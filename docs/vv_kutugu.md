@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 203 strict xfail (34 tanesi yavaş pakette), 64 atlama noktası.
+Toplam 205 strict xfail (34 tanesi yavaş pakette), 65 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -213,6 +213,8 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_heat_in_time.py::test_hl13_the_hottest_moment[2.0-2000.0]` | pre-registered check failed (test design) | CPU, Q9 | 2 s'lik adımlarla en sıcak anın hatası 2,0 K, sınıra kalan pay 1,4 K; hüküm FAIL yerine UNVERIFIED | low | açık kalan hüküm doğru, beklenti yanlıştı; 0,5 s ile FAIL ve PASS beklendiği gibi; satır kayıt olarak kalır | docs/foundations/prereg/FD_H01_heat.md | — |
 | `test_thermal_stress.py::test_hq5_warm_column[1e-09]` | pre-registered check failed (rounding) | CPU, Q9 | yasayla ve elle yazılmış sayılarla aynı parçanın frekansları 1,1e-9 ayrılıyor, sınır 1e-9 | low | özdeğer aramasının kayması ve denklemler başka yuvarlanıyor; 1e-8 içinde (aynı testin ikinci satırı); satır kayıt olarak kalır | docs/foundations/prereg/FD_H02_thermal_stress.md | — |
 | `test_part_life.py::test_lp9_a_hole` | pre-registered check failed (mesh) | CPU, T6 | Kirsch deliğinde ömür, delikte 0,2 yarıçaplık hücrelerle %10,4 kısa, sınır %10 | low | gerilme %1,85 büyük, ömür altıncı kuvvetiyle; yarı boy hücrede %4, çeyrek boyda %1 (test_lp9_finer_cells_and_the_interval); satır kayıt olarak kalır | docs/foundations/prereg/FD_F03_life.md | — |
+| `test_cad_meshes.py::test_cm2_straight_cells[octant]` | pre-registered check failed (limit of a cylinder used for a sphere) | CPU, gmsh, T4 | kürenin düz hücreli ağında hacim %2,4 eksik, sınır %1,3 | low | küre iki yönde eğri: 1 − (sin θ/θ)² = %2,3; T10 ile 5e-5 (CM1); satır kayıt olarak kalır | docs/foundations/prereg/FD_C05_cad_meshes.md | — |
+| `test_cad_meshes.py::test_cm8_a_hollow_sphere[2.0-limits0]` | pre-registered check failed (mesh) | CPU, gmsh, T10 | 863 hücreli içi boş kürede tek tek yer değiştirme %0,8, gerilme %6; sınır %0,5 ve %2 | low | yarı boy hücrede %0,10 ve %0,98 (aynı testin ikinci satırı); satır kayıt olarak kalır | docs/foundations/prereg/FD_C05_cad_meshes.md | — |
 
 ## 2. Atlama noktaları
 
@@ -282,3 +284,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_part_life.py | `package = pytest.importorskip("rainflow", reason=REASON)` | rainflow 3.3.0 (oracle) | LP1: 300 rastgele geçmişin çevrim sayımı bağımsız bir kodla | NOT VERIFIED |
 | test_part_life.py | `package, fatpack = pytest.importorskip("rainflow", reason=REASON), pytest.importorskip("fatpack", reason=REASON)` | rainflow 3.3.0, fatpack 1.3.0 (oracle) | LP2: tekrarlanan geçmişlerin sayımı iki bağımsız kodla | NOT VERIFIED |
 | test_part_life.py | `fatpack = pytest.importorskip("fatpack", reason=REASON)` | fatpack 1.3.0 (oracle) | LP5: 400 durumlu bir kaydın hasarı bağımsız bir kodla | NOT VERIFIED |
+| test_cad_meshes.py | `needs_gmsh = [pytest.mark.gmsh, pytest.mark.skipif(importlib.util.find_spec("gmsh") is None, reason="gmsh not installed")]` | gmsh (mesh extra) | CM1-CM9, CM11-CM13: STEP dosyalarından ve biçimlerden derecelendirilmiş dörtyüzlü ağlar | NOT VERIFIED |

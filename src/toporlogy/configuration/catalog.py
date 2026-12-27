@@ -1581,6 +1581,24 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1e-5 (measured 5.6e-6)',
         'fast',
     ),
+    (
+        'volumes_of_step_files',
+        'analytic',
+        'test_cad_meshes.py::test_cm1_volumes_and_areas',
+        'volumes of nine solids read from STEP files and meshed with curved T10 cells',
+        'closed forms',
+        '1e-3 (measured 1.2e-4)',
+        'fast',
+    ),
+    (
+        'hollow_sphere_from_a_step_file',
+        'analytic',
+        'test_cad_meshes.py::test_cm8_a_hollow_sphere',
+        'displacement and hoop stress at the inside of a sphere under inner pressure',
+        'Lame',
+        '0.2 and 2 % in cells of a tenth of the radius (measured 0.10 and 0.98 %)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

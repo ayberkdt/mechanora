@@ -163,7 +163,9 @@ def rests_on(a: Analysis, iterative: bool = False) -> list[dict[str, Any]]:
     kinds = {p.spec["type"] for p in a.parts}
     laws = {m["law"]["type"] for m in a.spec["materials"].values() if m["law"] is not None}
     use = {"mesh_elements": a.is_elastic, "part_analysis": a.is_elastic, "public_benchmarks": True,
-           "drawn_meshes": bool(kinds & {"drawing", "extruded", "revolved"}), "filled_solids": "solid" in kinds,
+           "drawn_meshes": bool(kinds & {"drawing", "extruded", "revolved"}),
+           "filled_solids": any(p.free for p in a.parts),
+           "cad_meshes": any(p.source is not None for p in a.parts),
            "estimated_error": bool(a.spec["loads"]), "large_models": iterative,
            "part_stability": bool(a.spec["buckling"]) or a.spec["modes_under"] is not None,
            "part_beyond_limit": a.spec["history"] is not None and a.spec["history"]["beyond"] is not None,

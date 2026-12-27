@@ -1286,6 +1286,27 @@ CLAIMS: tuple[Claim, ...] = (
         "plane parts in T6 and Q9; stresses without a mesh for shear and for loads out of phase",
         "The life of a real part: the curves are invented and no measured life was compared. Effects of the order of "
         "the loads, local yielding, cracks that grow, surfaces, welds and heat."),
+    Claim(
+        "cad_meshes",
+        "The solid of a STEP file is meshed with its volume, its faces, its bodies and its unit, or not at all; cells "
+        "whose size changes from place to place reach the same estimated error with a sixth of the unknowns.",
+        "V_mesh = V, A_mesh(face) = A(face) within 2 %",
+        P + "FD_C05_cad_meshes.md",
+        ("gmsh with its OpenCASCADE kernel is installed", "the geometry of the file is sound"),
+        ("toporlogy.fem.mesh.cad:cad_mesh", "toporlogy.fem.mesh._cad_worker"),
+        (Evidence(T + "test_cad_meshes.py::test_cm1_volumes_and_areas", "analytic",
+                  "volumes of nine solids in curved T10 cells against closed forms, worst relative difference",
+                  "1.2e-4", P + "FD_C05_cad_meshes.md",
+                  ("cylinder", "plate", "holed", "octant", "frustum", "torus", "rib", "sheet", "pinned"),
+                  shares=("gmsh wrote the files that gmsh reads",)),
+         Evidence(T + "test_cad_meshes.py::test_cm8_a_hollow_sphere", "analytic",
+                  "hoop stress at the inside of a hollow sphere against Lame, worst node, per cent", "0.98",
+                  P + "FD_C05_cad_meshes.md", ("1.0-limits1",)),
+         Evidence(T + "test_cad_meshes.py::test_cm7_refinement_with_graded_cells", "internal_oracle",
+                  "unknowns with graded cells over those with cells of one size, estimated error 3 %", "0.166",
+                  P + "FD_C05_cad_meshes.md")),
+        "solids of planes, cylinders, cones, spheres and tori; T4 and T10; gmsh 5.0.0",
+        "Files of other CAD programs, geometry with gaps, free-form surfaces, thin walls with more than one layer."),
 )
 
 

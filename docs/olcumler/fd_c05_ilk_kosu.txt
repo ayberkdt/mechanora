@@ -1,0 +1,152 @@
+cylinder 537 volume -8.440331921744093e-05 kernel 2.220446049250313e-16 worst area -0.0001553135632984537 worst cell 0.3477145630931646
+.plate 3231 volume 4.280754267727005e-06 kernel -1.1102230246251565e-15 worst area -3.842634646511467e-05 worst cell 0.34260975274349453
+.holed 729 volume 3.88628729841578e-06 kernel -1.7763568394002505e-15 worst area -3.885998877761754e-05 worst cell 0.38485747545185195
+.octant 169 volume 5.358970634117277e-05 kernel 2.220446049250313e-16 worst area -0.0006240167835658283 worst cell 0.4278242809387376
+.frustum 317 volume -0.00011508123018155736 kernel -5.623279619726418e-13 worst area -0.00015531356329789858 worst cell 0.4207981246599613
+.torus 2703 volume -9.648614514257137e-05 kernel 3.8413716652030416e-14 worst area -5.046262179941863e-05 worst cell 0.29227380532404196
+.rib 384 volume -2.220446049250313e-16 kernel -2.220446049250313e-16 worst area 2.220446049250313e-16 worst cell 0.23786215251429194
+.sheet 496 volume -3.3306690738754696e-16 kernel -3.3306690738754696e-16 worst area 2.220446049250313e-16 worst cell 0.35757542833553696
+.pinned 1216 volume -3.6870546362699486e-06 kernel -1.4432899320127035e-15 worst area -0.00015531356329867574 worst cell 0.3516125582130449
+.cylinder 3384 -0.008362423898100602
+.holed 1789 0.000404466552883731
+.octant 407 -0.02415238810505349
+Ftorus 19535 -0.008442254251938563
+....cells 6013 at the hole: mean 0.9786034574891267 largest 1.3591370377735874 over what is allowed 1.3591370377735874
+arc 30.0 largest turn 35.609830897841874
+arc 10.0 largest turn 11.182835102825813
+.unknowns [13434, 64371, 80868] displacements over the finest -0.000793784800372177 -0.00031226461094913116 stress [319.5641450284552, 338.98205854140076, 327.9015233878475]
+.cells 863 u -0.008246948177507818 0.0034314940562367724 hoop -0.06351276982107312 0.027687710092769713
+Fsheet 496 0.9396294031472767 1.0 94 % of the surface lies over a wall that is one cell thick, the thinnest 1; stresses across it are rough values
+F..cells 2496 19688 volume 2.685894211040818e-06 hole -3.778365851825338e-05 -1.0879531564866873e-05 u -0.0016204805812762846
+.F...[('von Mises stress', 39.09570835638091, 'PASS'), ('displacement', 0.18805875238889916, 'PASS')] {'element': 'T10', 'cells': 11571, 'nodes': 19801, 'unknowns': 59403, 'regions': ['body1'], 'made by': 'gmsh 5.0.0'}
+.
+=================================== FAILURES ===================================
+_______________________ test_cm2_straight_cells[octant] ________________________
+
+step = <function step.<locals>.make at 0x7fc3275882c0>, name = 'octant'
+
+    @gmsh_test
+    @pytest.mark.parametrize("name", ["cylinder", "holed", "octant", "torus"])
+    def test_cm2_straight_cells(step, name):
+        m, s = cad_mesh(step(name), SIZES[name], "T4", arc=15.0)
+        off = volume(m) / VOLUMES[name] - 1
+        print(name, m.n_cells, off)
+>       assert m.element == "T4" and abs(off) < 0.013
+E       AssertionError: assert ('T4' == 'T4'
+E         
+E           T4 and np.float64(0.02415238810505349) < 0.013)
+E        +  where np.float64(0.02415238810505349) = abs(np.float64(-0.02415238810505349))
+
+tests/toporlogy/test_cad_meshes.py:83: AssertionError
+___________________________ test_cm8_a_hollow_sphere ___________________________
+
+step = <function step.<locals>.make at 0x7fc3275882c0>
+
+    @gmsh_test
+    def test_cm8_a_hollow_sphere(step):
+        """Inner pressure p, radii a and b (Lamé): u(a) = p a³/(b³ − a³)/E ((1 − 2ν) a + (1 + ν) b³/(2 a²)), σ_θ(a) = p (b³/(2 a³) + 1) a³/(b³ − a³)."""
+        p, E, nu, a, b = 10.0, 1000.0, 0.3, 10.0, 20.0
+        s = cad_solid(step("octant"))
+        inner = next(f for f in s.faces if f.kind == "sphere" and abs(f.radius - a) < 1e-6)
+        m, _ = cad_mesh(step("octant"), 4.0, near={(inner.number,): 2.0})
+        model = ElasticModel(m, Elastic(E, nu))
+        for k, f in ((k, f) for f in s.faces if f.kind == "plane" for k in range(3) if abs(f.centre[k]) < 1e-9):
+            model.fix(f.name, "xyz"[k])
+        o = model.pressure(inner.name, p).solve()
+        c = a ** 3 / (b ** 3 - a ** 3) * p
+        want_u, want_s = c / E * ((1 - 2 * nu) * a + (1 + nu) * b ** 3 / (2 * a ** 2)), c * (1 + b ** 3 / (2 * a ** 3))
+        at = np.unique(m.facet_nodes(m.facet_sets[inner.name]))
+        u = np.linalg.norm(o.displacement()[at], axis=1)
+        r = recover_stress(o)
+        on = np.isin(m.cells, at)
+        T = r.full[on]
+        X = m.points[m.cells[on]] / a
+        A = np.zeros((len(T), 3, 3))
+        for v, (i, j) in enumerate(((0, 0), (1, 1), (2, 2), (1, 2), (0, 2), (0, 1))):
+            A[:, i, j] = A[:, j, i] = T[:, v]
+        hoop = 0.5 * (np.trace(A, axis1=1, axis2=2) - np.einsum("ni,nij,nj->n", X, A, X))
+        print("cells", m.n_cells, "u", u.min() / want_u - 1, u.max() / want_u - 1, "hoop", hoop.min() / want_s - 1, hoop.max() / want_s - 1)
+>       assert np.abs(u / want_u - 1).max() < 5e-3 and np.abs(hoop / want_s - 1).max() < 0.02
+E       AssertionError: assert (np.float64(0.008246948177507818) < 0.005)
+E        +  where np.float64(0.008246948177507818) = <built-in method max of numpy.ndarray object at 0x7fc32762be10>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7fc32762be10> = array([1.20790774e-03, 1.11174099e-03, 1.53644044e-03, 3.89060472e-04,\n       7.01064069e-04, 3.36417712e-04, 1.185990...147e-03, 2.32090384e-03,\n       1.62993126e-03, 4.15652361e-04, 1.25475729e-03, 2.45639076e-04,\n       2.29500393e-03]).max
+E        +      where array([1.20790774e-03, 1.11174099e-03, 1.53644044e-03, 3.89060472e-04,\n       7.01064069e-04, 3.36417712e-04, 1.185990...147e-03, 2.32090384e-03,\n       1.62993126e-03, 4.15652361e-04, 1.25475729e-03, 2.45639076e-04,\n       2.29500393e-03]) = <ufunc 'absolute'>(((array([0.07990337, 0.07991106, 0.07987708, 0.07996888, 0.07994391,\n       0.07997309, 0.07990512, 0.07996595, 0.079868...    0.08005721, 0.0800755 , 0.08011497, 0.07981433, 0.07986961,\n       0.08003325, 0.07989962, 0.08001965, 0.0798164 ]) / 0.07999999999999999) - 1))
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_cad_meshes.py:215: AssertionError
+_____________________________ test_cm9_thin_walls ______________________________
+
+step = <function step.<locals>.make at 0x7fc3275882c0>
+
+    @gmsh_test
+    def test_cm9_thin_walls(step):
+        m, _ = cad_mesh(step("sheet"), 5.0)
+        share, t, place = one_cell_walls(m)
+        said = [f for f in check_mesh(m) if f.code == "one_cell_wall"]
+        print("sheet", m.n_cells, share, t, said[0].text)
+        assert abs(volume(m) / 1600 - 1) < 1e-9 and share > 0.8 and abs(t - 1) < 1e-9 and place is not None and said[0].level == "note" and "the thinnest 1;" in said[0].text
+        fine, _ = cad_mesh(step("sheet"), 0.4, "T4", most=1e6)
+        assert one_cell_walls(fine)[0] < 0.05 and not [f for f in check_mesh(fine) if f.code == "one_cell_wall"]
+        r, s = cad_mesh(step("rib"), 5.0)
+        high = r.cell_centroids()[:, 2] > 10
+        assert abs(volume(r) / 16600 - 1) < 1e-9 and high.any() and abs(kn.geometry(r.ref, r.cell_points()[high], rule("tet", 4)).dV.sum() / 600 - 1) < 1e-9
+        own = {"part": {"type": "solid", "shapes": [{"type": "box", "lo": [0, 0, 0], "hi": [40, 40, 1]}, {"type": "box", "lo": [0, 19.5, 1], "hi": [40, 20.5, 40]}]}, "mesh": {"size": 5}, "material": {"E": 1, "nu": 0.3}, "modes": 0,
+               "loads": [{"type": "traction", "where": {"z": "max"}, "value": [1, 0, 0]}]}
+>       with pytest.raises(ConfigError, match="thinner than a"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'thinner than a'
+E         Actual message: 'part: nothing of the shape is inside the lattice; a smaller size is needed'
+
+tests/toporlogy/test_cad_meshes.py:233: AssertionError
+______________________________ test_cm12_mistakes ______________________________
+
+step = <function step.<locals>.make at 0x7fc3275882c0>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1310/test_cm12_mistakes0')
+
+    @gmsh_test
+    def test_cm12_mistakes(step, tmp_path):
+        p = step("holed")
+        (tmp_path / "no.step").write_text("solid of nothing")
+        known = file_with(p, names={"bore": 7})
+    
+        def wrong(spec, place, text):
+            with pytest.raises(ConfigError, match=text) as e:
+                read_analysis(spec, tmp_path)
+            assert any(at == place for at, _ in e.value.errors), e.value.errors
+        wrong(file_with("missing.step"), "part.path", "there is no file")
+        wrong(file_with("no.step"), "part.path", "gmsh")
+        wrong(file_with(step("surface")), "part.path", "no solid body")
+        wrong(file_with(p, names={"bore": 99}), "part.names.bore", "there is no face 99; the solid has 7")
+        wrong(file_with(p, names={"face3": 1}), "part.names.face3", "have already")
+>       wrong(file_with(p, names={"bore": "seven"}), "part.names.bore", "whole number|number")
+
+tests/toporlogy/test_cad_meshes.py:317: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'part': {'type': 'step', 'path': '/tmp/pytest-of-root/pytest-1310/step0/holed.step', 'names': {'bore': 'seven'}}, 'mesh': {'size': 10}, 'material': {'E': 1, 'nu': 0.3}, 'supports': [{'type': 'fixed', 'where': {'x': 'min'}}], ...}
+place = 'part.names.bore', text = 'whole number|number'
+
+    def wrong(spec, place, text):
+>       with pytest.raises(ConfigError, match=text) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'whole number|number'
+E         Actual message: 'part.names.bore: expected integer, got "seven"'
+
+tests/toporlogy/test_cad_meshes.py:309: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     FAILED        19 passed, 4 FAILED
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_cad_meshes.py::test_cm2_straight_cells[octant] - ...
+FAILED tests/toporlogy/test_cad_meshes.py::test_cm8_a_hollow_sphere - Asserti...
+FAILED tests/toporlogy/test_cad_meshes.py::test_cm9_thin_walls - AssertionErr...
+FAILED tests/toporlogy/test_cad_meshes.py::test_cm12_mistakes - AssertionErro...
+4 failed, 24 passed in 160.22s (0:02:40)

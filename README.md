@@ -212,7 +212,8 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
 <img src="docs/assets/analysis_flange.png" width="640" alt="Report of a flange: two limits passed, and the part coloured by von Mises stress, largest next to a bolt hole.">
 
 - **Part and mesh.** Drawings of lines, arcs, ellipses and splines with holes and regions inside; pushed up in layers or
-  turned; solids joined and cut from shapes; meshes from gmsh, Abaqus or CalculiX files. Triangles keep an angle of
+  turned; solids joined and cut from shapes; solids of CAD programs from their STEP file, whose faces `--check` lists
+  and `names` names (with gmsh, `pip install "toporlogy[mesh]"`); meshes from gmsh, Abaqus or CalculiX files. Triangles keep an angle of
   28° away from sharper corners, and named sides stay exactly the drawn ones.
 - **Supports, connections, loads.** Fixed, rollers on any face, springs, reference points; faces glued although their
   cells do not fit, sectors of a ring, bolts with a preload; pressure and traction as numbers or formulas, forces and
@@ -245,7 +246,7 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   number above -1 and below 0.5`. `analyse FILE --check` stops after the mesh; `analyse --keys load` shows what a load
   can be.
 
-21 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
+22 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
 [`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`. What was built for this in
 which order, against which registered limits and with which misses: [`docs/foundation_plan/`](docs/foundation_plan/README.md).
 
@@ -962,8 +963,8 @@ Three categories are kept apart, as in 08 of the research plan:
   and a part that yields has none. Heat acts on faces that do not change in time. A stiffness that depends on the temperature is that of one
   state in one analysis, and not for histories. Large displacements not for bodies of revolution, bolts and heat.
   Buckling starts from a linear solution; a path beyond the limit load does not follow a branch. The estimated
-  error is no bound, and in a history it is that of the elastic part. Free solids have cells of one size, and walls
-  thinner than a cell get holes. A bond that ends inside cells is known to one facet. No measured part was compared.
+  error is no bound, and in a history it is that of the elastic part. Without gmsh free solids have cells of one
+  size, and walls thinner than a cell get holes. No STEP file of another CAD program was tried. A bond that ends inside cells is known to one facet. No measured part was compared.
 - **Independent references.** The second implementation in the tests has the same author, so it is not another
   team's code; scikit-fem, CalculiX and NGSolve (elements, supports, heat), pyfe3d (shells) and NEML (nine inelastic
   laws) are. The Timoshenko–Goodier three-grid rate check failed (1.34–1.82) because the largest

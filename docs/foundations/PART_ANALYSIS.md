@@ -7,6 +7,7 @@ Status of 27 December 2026. Before, the library could analyse regular grids and 
 | Drawings: lines, arcs, ellipses, splines, holes, regions | `core/drawing.py`, `core/curves.py` | [GA2](prereg/GA2_planar_mesher.md), [GA8](prereg/GA8_curves.md) |
 | Triangles and quadrilaterals inside a drawing | `fem/mesh/planar.py` | [GA2](prereg/GA2_planar_mesher.md) |
 | Solids: pushed up, turned, joined and cut from shapes | `fem/mesh/solid.py`, `stuffing.py`, `creases.py`, `solids.py` | [GA3](prereg/GA3_solid_meshes.md), [GA12](prereg/GA12_shapes_in_files.md) |
+| Solids of STEP files; cells whose size changes from place to place, by gmsh | `fem/mesh/cad.py`, `_cad_worker.py` | [FD_C05](prereg/FD_C05_cad_meshes.md) |
 | Meshes of other programs: gmsh, Abaqus, CalculiX (for VTK: written only) | `fem/mesh/files.py` | [GA1](prereg/GA1_mesh_files.md) |
 | Supports, connections, loads, reference points, bolts | `fem/mesh/model.py`, `mortar.py` | [GA4](prereg/GA4_boundary_conditions.md), [GA13](prereg/GA13_found_by_use.md) |
 | Heat, steady and in time, k(T) and c(T), and its temperatures as a load | `fem/mesh/heat_model.py`, `nonlinear_heat.py` | [GA9](prereg/GA9_heat_and_fields.md), [FD_H01](prereg/FD_H01_heat.md) |
@@ -56,11 +57,11 @@ Kept here because each of these had passed the checks that came before it.
 * No contact (between faces that touch, use a tie or `fem.mesh.contact` from Python), no motion in time. Lives are those of elastic stresses and of a curve that the file brings; none comes with the library, and a part that yields has none. A stiffness that depends on temperature is that of one state in one analysis, and not for histories. Large displacements not for bodies of revolution, bolts, faces that move as a whole, and heat.
 * A path beyond the limit load shows equilibria. A part under a dead load jumps there, and where two paths part a real one takes the other; that is named, not followed.
 * The estimated error is an estimate and no bound; at a point the error can be larger than in energy. At sharp inner corners, ends of supports and point loads the stress has no finite value; sharp corners between free faces are found and named, the others only by the refinement.
-* Free solids have cells of one size. A wall thinner than a cell gets holes, and a mesh that has lost a tenth of the volume is refused. Next to drawn edges flat cells can remain; they are counted in the remarks.
+* Without gmsh free solids have cells of one size. A wall thinner than a cell gets holes, and a mesh that has lost a tenth of the volume is refused. Next to drawn edges flat cells can remain; they are counted in the remarks.
 * The edge of a bond that ends inside cells is known to one facet. Gaps are bridged without moving nodes, which resists rotation in proportion to the gap.
 * Regions inside a drawing must not touch its outline or each other.
 * Nothing was compared with a measured part.
 
 ## Next
 
-Contact in the file; regions that share sides with the outline; graded tetrahedra; the error of a chosen result (`goal_error` exists in Python) in the page; a life from the strains of a history. In the order of the plan: [open tasks](../foundation_plan/AUDIT.md).
+Contact in the file; regions that share sides with the outline; the error of a chosen result (`goal_error` exists in Python) in the page; a life from the strains of a history. In the order of the plan: [open tasks](../foundation_plan/AUDIT.md).

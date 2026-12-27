@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 38 |
+| PARTIAL | bir bölümü var | 56 | 37 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 29 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 30 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,13 +20,13 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 13 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 14 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: C04, C05, M02, M03, M07, S03, C07, S07.
+Önkoşulları bitmiş işler, planın sırasıyla: C04, C06, M02, M03, F05, M07, S03, C07, S07, A01, H03.
 
 ## Denetimde koşulan iddialar
 
@@ -61,7 +61,7 @@ Sekiz paketten on iddianın testleri, denetlenen commit'te ve bütün bağımsı
 
 ## WP01 — Computational Mechanics Core
 
-4 PARTIAL, 4 EXISTING_VERIFIED.
+3 PARTIAL, 5 EXISTING_VERIFIED.
 
 ### C01 — Ortak model, field ve operatör sözleşmesi
 
@@ -113,13 +113,15 @@ G2 · **PARTIAL** · önkoşul: C02, M01
 
 ### C05 — Graded ve yüksek kaliteli body-fitted mesh
 
-G2 · **PARTIAL** · önkoşul: C01, C02
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C01, C02
 
-- **Var:** Düzlemde en küçük açısı korunan, yerel boyut alanlı üçgenler; itme ve döndürme; biçimlerin içinde dörtyüzlü; gmsh, Abaqus, CalculiX dosyası okuma; hücre kalitesi ölçüsü; birim değişiminde aynı ağ.
-- **Eksik:** serbest katılarda hücreler tek boyda: derecelendirilmiş dörtyüzlü yok; ince duvar kaybı yalnız hacimden anlaşılıyor; gmsh doğrudan çağrılmıyor.
-- Kod: `fem/mesh/planar.py:mesh_outline`, `fem/mesh/stuffing.py:tetrahedra`, `fem/mesh/solid.py:extrude`, `fem/mesh/files.py:read_mesh`, `fem/mesh/quality.py`
-- Test: `test_planar_mesher.py`, `test_solid_meshes.py`, `test_mesh_files.py`, `test_found_by_use.py`
-- İddia: `drawn_meshes`, `filled_solids`
+- **Var:** Düzlemde yerel boyutlu üçgenler; itme ve döndürme; biçimlerden dörtyüzlü (tek boy) ve gmsh ile derecelendirilmiş dörtyüzlü; STEP okuma; gmsh, Abaqus, CalculiX dosyası; yüzey ve gövde adları; birim değişiminde aynı ağ; ince duvar ve bozuk hücre denetimi.
+- **Eksik:** başka bir CAD programının yazdığı STEP dosyası denenmedi; bozuk geometriyi onarma ve ince duvarda istenen sayıda katman yok; gmsh yoksa serbest katılarda hücreler tek boyda.
+- **Bu programda:** CAD programından çıkan STEP dosyası doğrudan parça olabiliyor: gmsh ayrı süreçte okuyor ve ağı kuruyor, yüzeyler numarası ve adıyla geliyor, gövdeler bölge oluyor. Dokuz katının hacmi en çok 1,2e-4, yüzey alanı 6e-4. İncelme artık katılarda da yere göre: aynı hata altıda bir bilinmeyenle. Tek hücre kalınlığındaki duvar söyleniyor; yüzeyi ya da hacmi eksik ağ reddediliyor. Karar: PASS.
+- Dilim: [FD_C05_cad_meshes](../foundations/prereg/FD_C05_cad_meshes.md)
+- Kod: `fem/mesh/cad.py:cad_mesh`, `fem/mesh/_cad_worker.py:run`, `fem/mesh/findings.py:one_cell_walls`, `fem/mesh/planar.py:mesh_outline`, `fem/mesh/stuffing.py:tetrahedra`, `fem/mesh/files.py:read_mesh`, `fem/mesh/quality.py`
+- Test: `test_cad_meshes.py`, `test_planar_mesher.py`, `test_solid_meshes.py`, `test_mesh_files.py`, `test_found_by_use.py`
+- İddia: `cad_meshes`, `drawn_meshes`, `filled_solids`
 - Eski dilimler: GA1, GA2, GA3, GA8, GA12
 
 ### C06 — Goal-oriented h/p adaptivity ve field transfer

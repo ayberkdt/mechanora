@@ -115,7 +115,7 @@ flowchart LR
   S02["S02 Robust Krylov ve preconditioner"]:::done
   T01["T01 Tek modelden doğrusal parça ve yük durumları"]:::done
   C04["C04 Plaka/kabuk ve solid-shell eleman kalitesi"]:::partly
-  C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::partly
+  C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::done
   C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::partly
   C08["C08 Mesh ve sonuç export determinism"]:::done
   M02["M02 Metal hardening ve anisotropic yield"]:::partly
@@ -301,7 +301,7 @@ flowchart LR
   H02 --> L06
   C02["C02 Element assembly, integration ve invariants"]:::done
   S02["S02 Robust Krylov ve preconditioner"]:::done
-  C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::partly
+  C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::done
   M04["M04 Time-dependent plastic, viscoelastic ve creep"]:::done
   H01["H01 Thermal operators and temperature-dependent materials"]:::done
   L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::partly
@@ -386,7 +386,7 @@ flowchart LR
   C01["C01 Ortak model, field ve operatör sözleşmesi"]:::done
   V02["V02 Preregistration and benchmark manifest"]:::done
   V03["V03 Independent solver adapter and reproducible runs"]:::done
-  C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::partly
+  C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::done
   C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::partly
   C08["C08 Mesh ve sonuç export determinism"]:::done
   M06["M06 Material data catalog, temperature ve provenance"]:::done

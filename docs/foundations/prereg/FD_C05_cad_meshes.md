@@ -50,3 +50,22 @@ That the solid of the file is the one that is meshed, with its faces, bodies and
 ## Not here
 
 Repair of bad geometry, features that should be left out, layers through a thin wall, p-refinement, hexahedra, IGES and native CAD formats, meshing in parallel.
+
+## Result
+
+First run (`docs/olcumler/fd_c05_ilk_kosu.txt`, gmsh 5.0.0): 24 of 28 passed. Two expected another wording of a message (CM9, CM12). Two are missed limits, CM2 and CM8.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| CM1 | volumes at most 1.2e-4 (cone), areas 6.2e-4 (sphere), the kernel itself 6e-13; no cell with a mean ratio below 0.23 | met |
+| CM2 | cylinder 0.84 %, plate 0.04 %, torus within the limit; sphere **2.4 %** (limit 1.3 %) | missed as registered for the sphere, strict expected failure: it is round in two directions, 1 − (sin θ/θ)² = 2.3 % |
+| CM3 to CM5 | as said | met |
+| CM6 | arcs of 30° and 10°: the largest turn of an edge 35.6° and 11.2°; the other sizes within their limit | met |
+| CM7 | estimated error of 3 % with 13 434 unknowns, with cells of one size 80 868, a sixth; displacement −0.08 % | met |
+| CM8 | cells of 2, 863 in all: single displacements **0.8 %**, single stresses **6 %** (limits 0.5 and 2 %), mean displacement −0.10 % | missed as registered, strict expected failure. Cells of 1: 0.10 and 0.98 % |
+| CM9 | the volumes to rounding; 94 % of the sheet lies over one cell of thickness 1, which is said; the wall of 1 on the block is there; the own mesher refuses the part | met |
+| CM10 to CM13 | as said | met |
+
+**Time.** A bracket with fifteen faces: 0.3 s for its list of faces, 2 s for 4000 T10 cells with reading; the example with one refinement 25 s in all.
+
+**State.** What the plan asks for is there: a gmsh adapter, sizes from place to place, faces and bodies with names that are not lost, curved cells, thin walls that are kept or refused and named, bad meshes that are refused. Without gmsh the solids of the library keep cells of one size. All STEP files of the tests were written by the kernel that reads them; a file of another CAD program was not available here (NOT VERIFIED).

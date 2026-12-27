@@ -183,6 +183,8 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | damage_of_a_record | external_solver | test_part_life.py::test_lp5_a_record_against_another_code | damage of a bar under 400 states of one load, Goodman, Miner | fatpack 1.3.0: count, mean, line and sum | 1e-9 (measured 2.3e-13) | fast | code verification |
 | life_beside_a_hole | analytic | test_part_life.py::test_lp9_finer_cells_and_the_interval | life at the edge of a hole in a pulled plate | Kirsch: three times the load | 2 % in cells of 0.05 of the radius (measured 1.0 %) | fast | code verification |
 | tension_and_shear_out_of_phase | analytic | test_part_life.py::test_lp7_out_of_phase | amplitude of the worst plane, normal and shear | closed form over the angle of the plane | 1e-5 (measured 5.6e-6) | fast | code verification |
+| volumes_of_step_files | analytic | test_cad_meshes.py::test_cm1_volumes_and_areas | volumes of nine solids read from STEP files and meshed with curved T10 cells | closed forms | 1e-3 (measured 1.2e-4) | fast | code verification |
+| hollow_sphere_from_a_step_file | analytic | test_cad_meshes.py::test_cm8_a_hollow_sphere | displacement and hoop stress at the inside of a sphere under inner pressure | Lame | 0.2 and 2 % in cells of a tenth of the radius (measured 0.10 and 0.98 %) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

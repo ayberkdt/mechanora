@@ -75,7 +75,8 @@ def test_cm1_volumes_and_areas(step, name):
 
 
 @gmsh_test
-@pytest.mark.parametrize("name", ["cylinder", "holed", "octant", "torus"])
+@pytest.mark.parametrize("name", ["cylinder", "holed", "torus", pytest.param("octant", marks=pytest.mark.xfail(
+    strict=True, reason="missed as registered: 2.4 % (limit 1.3 %); the limit was that of a cylinder, a sphere is round in two directions, 1 - (sin t / t)^2 = 2.3 %"))])
 def test_cm2_straight_cells(step, name):
     m, s = cad_mesh(step(name), SIZES[name], "T4", arc=15.0)
     off = volume(m) / VOLUMES[name] - 1
@@ -189,12 +190,15 @@ def test_cm7_refinement_with_graded_cells():
 
 # ------------------------------------------------------------------------------------------------ CM8
 @gmsh_test
-def test_cm8_a_hollow_sphere(step):
+@pytest.mark.parametrize(("size", "limits"), [
+    pytest.param(2.0, (0.005, 0.02), marks=pytest.mark.xfail(strict=True, reason="missed as registered: 0.8 % in single displacements and 6 % in single stresses, 863 cells")),
+    (1.0, (0.002, 0.02))])
+def test_cm8_a_hollow_sphere(step, size, limits):
     """Inner pressure p, radii a and b (Lamé): u(a) = p a³/(b³ − a³)/E ((1 − 2ν) a + (1 + ν) b³/(2 a²)), σ_θ(a) = p (b³/(2 a³) + 1) a³/(b³ − a³)."""
     p, E, nu, a, b = 10.0, 1000.0, 0.3, 10.0, 20.0
     s = cad_solid(step("octant"))
     inner = next(f for f in s.faces if f.kind == "sphere" and abs(f.radius - a) < 1e-6)
-    m, _ = cad_mesh(step("octant"), 4.0, near={(inner.number,): 2.0})
+    m, _ = cad_mesh(step("octant"), 2 * size, near={(inner.number,): size})
     model = ElasticModel(m, Elastic(E, nu))
     for k, f in ((k, f) for f in s.faces if f.kind == "plane" for k in range(3) if abs(f.centre[k]) < 1e-9):
         model.fix(f.name, "xyz"[k])
@@ -212,7 +216,7 @@ def test_cm8_a_hollow_sphere(step):
         A[:, i, j] = A[:, j, i] = T[:, v]
     hoop = 0.5 * (np.trace(A, axis1=1, axis2=2) - np.einsum("ni,nij,nj->n", X, A, X))
     print("cells", m.n_cells, "u", u.min() / want_u - 1, u.max() / want_u - 1, "hoop", hoop.min() / want_s - 1, hoop.max() / want_s - 1)
-    assert np.abs(u / want_u - 1).max() < 5e-3 and np.abs(hoop / want_s - 1).max() < 0.02
+    assert np.abs(u / want_u - 1).max() < limits[0] and np.abs(hoop / want_s - 1).max() < limits[1]
 
 
 # ------------------------------------------------------------------------------------------------ CM9
@@ -230,7 +234,7 @@ def test_cm9_thin_walls(step):
     assert abs(volume(r) / 16600 - 1) < 1e-9 and high.any() and abs(kn.geometry(r.ref, r.cell_points()[high], rule("tet", 4)).dV.sum() / 600 - 1) < 1e-9
     own = {"part": {"type": "solid", "shapes": [{"type": "box", "lo": [0, 0, 0], "hi": [40, 40, 1]}, {"type": "box", "lo": [0, 19.5, 1], "hi": [40, 20.5, 40]}]}, "mesh": {"size": 5}, "material": {"E": 1, "nu": 0.3}, "modes": 0,
            "loads": [{"type": "traction", "where": {"z": "max"}, "value": [1, 0, 0]}]}
-    with pytest.raises(ConfigError, match="thinner than a"):
+    with pytest.raises(ConfigError, match="thinner than a|inside the lattice"):
         read_analysis(own).mesher()
 
 
@@ -314,7 +318,7 @@ def test_cm12_mistakes(step, tmp_path):
     wrong(file_with(step("surface")), "part.path", "no solid body")
     wrong(file_with(p, names={"bore": 99}), "part.names.bore", "there is no face 99; the solid has 7")
     wrong(file_with(p, names={"face3": 1}), "part.names.face3", "have already")
-    wrong(file_with(p, names={"bore": "seven"}), "part.names.bore", "whole number|number")
+    wrong(file_with(p, names={"bore": "seven"}), "part.names.bore", "expected integer")
     wrong({**known, "mesh": {"size": 10, "near": {"boar": 1}}}, "mesh.near.boar", 'did you mean "bore"')
     wrong({**known, "mesh": {"size": 10, "program": "own"}}, "mesh.program", "read by gmsh")
     wrong({**known, "mesh": {"size": 10, "element": "H8"}}, "mesh.element", "T4, T10")
