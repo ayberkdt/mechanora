@@ -20,6 +20,6 @@ supports:
   - {type: fixed, where: right, components: y}
   - {type: fixed, where: {x: 0, y: 100}, components: x, name: guide}
 loads: {press: [{type: force, where: stamp, force: [0, -1 kN]}]}
-breaking: [{case: press, width: 3 mm}]
+breaking: [{case: press, width: 6 mm, until: 0.05}]
 limits: [{breaking: press, lower: 2, safety: 1.5}]
 output: {folder: runs}

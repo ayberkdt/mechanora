@@ -1,0 +1,22 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_breaking_breaking",
+ "summary": "The problem of one part (module notes): ``strength`` (force/length²), ``energy`` (force/length) and the ``width`` ℓ of the crack in the mesh. The model has one isotropic material of small strains. ``c",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.breaking.Breaking.crack_energy"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.breaking.Breaking.run"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-WU-2017",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the cohesive phase field; that the load follows the energy of the crack is the arc length of this problem, derived here; reading: not read"
+  }
+ ]
+}

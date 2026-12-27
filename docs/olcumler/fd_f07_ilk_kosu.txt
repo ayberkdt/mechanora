@@ -1,0 +1,81 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /home/claude/venv/bin/python
+hypothesis profile 'default'
+toporlogy git fbbed3547a531eb51ecdb879326bd532398cd124 | python 3.13.18 | numpy 2.5.3 | scipy 1.18.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh -, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve -, ykn - | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, platformdirs-4.13.5, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 10 items
+
+tests/toporlogy/test_breaking.py::test_br1_br2_a_bar[False] BR1 False 8.0 1.00856248458615 0.07286076791596821 1.0400390625000004 broken 371 44
+BR7 0.0015286802647808996 1.0017080210939264
+BR1 False 4.0 1.0033124863443155 0.06499365344713574 1.0400390625000004 broken 509 44
+BR7 0.001529151514220408 1.0017207650029103
+BR2 0.0052326651101128885
+PASSED
+tests/toporlogy/test_breaking.py::test_br1_br2_a_bar[True] BR1 True 8.0 1.0085632373466855 0.07286096732617157 1.0400390625000004 broken 371 44
+BR7 0.0015286760019193784 1.001711554526946
+BR1 True 4.0 1.0033129497106046 0.06499378265101702 1.0400390625000004 broken 509 44
+BR7 0.0015291503364012143 1.0017219992962156
+BR2 0.005232951132142061
+PASSED
+tests/toporlogy/test_breaking.py::test_br9_a_bar_in_space BR9 1.0107807640627817 1.092122395833334
+PASSED
+tests/toporlogy/test_breaking.py::test_br3_stiffness_that_is_left BR3 [1.         0.83491115 0.32419177 0.06635414 0.00917879] [ 0.00000000e+00 -3.55271368e-15 -1.70419234e-14 -2.20656826e-15
+ -1.49290302e-14]
+PASSED
+tests/toporlogy/test_breaking.py::test_br4_a_long_crack FAILED
+tests/toporlogy/test_breaking.py::test_br5_against_a_crack_band BR5 143.50823980096135 146.94795493189693 0.023968763993665432
+PASSED
+tests/toporlogy/test_breaking.py::test_br6_half_of_a_strip BR7 0.0032171799440199023 0.8690307260000212
+BR7 0.0032171799440195276 0.869030726000058
+BR6 [(np.float64(0.49864829737118027), np.float64(2.145)), (np.float64(0.49864829737118227), np.float64(2.145))]
+PASSED
+tests/toporlogy/test_breaking.py::test_br8_from_a_file BR8 1.4636393439501234 0.2059615790530451 [{'cells': 2598, 'width': 5.0, 'carries': 1.6872282221110386}, {'cells': 3961, 'width': 2.5, 'carries': 1.4636393439501234}] broken ['PASS', 'FAIL'] ['coarse', 'width_of_the_crack']
+PASSED
+tests/toporlogy/test_breaking.py::test_br8_refusals PASSED
+tests/toporlogy/test_breaking.py::test_br8_corners_only PASSED
+
+=================================== FAILURES ===================================
+____________________________ test_br4_a_long_crack _____________________________
+tests/toporlogy/test_breaking.py:121: in test_br4_a_long_crack
+    K = float(stress_intensities(model(mesh_outline(o, fine, "T6")).solve("direct"), "crack", "pull")[0].mean[0, 0])
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_breaking.py:118: in model
+    M.fix({"y": 0.0}, "y").fix(lambda x: np.abs(x[..., 1]) + np.abs(x[..., 0]) < 1e-9, "x")
+    ^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:395: in fix
+    nodes, comp = self.nodes(where), self._components(components)
+                  ^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:212: in nodes
+    a = np.asarray(where, np.int64)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: int() argument must be a string, a bytes-like object or a real number, not 'dict'
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 12 durations =============================
+41.69s call     tests/toporlogy/test_breaking.py::test_br5_against_a_crack_band
+19.38s call     tests/toporlogy/test_breaking.py::test_br1_br2_a_bar[True]
+17.46s call     tests/toporlogy/test_breaking.py::test_br1_br2_a_bar[False]
+10.50s call     tests/toporlogy/test_breaking.py::test_br8_from_a_file
+6.10s call     tests/toporlogy/test_breaking.py::test_br6_half_of_a_strip
+4.58s call     tests/toporlogy/test_breaking.py::test_br9_a_bar_in_space
+2.56s call     tests/toporlogy/test_breaking.py::test_br3_stiffness_that_is_left
+0.50s call     tests/toporlogy/test_breaking.py::test_br8_refusals
+0.04s call     tests/toporlogy/test_breaking.py::test_br4_a_long_crack
+
+(3 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_breaking.py::test_br4_a_long_crack - TypeError: i...
+=================== 1 failed, 9 passed in 103.75s (0:01:43) ====================

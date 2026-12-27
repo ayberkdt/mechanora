@@ -1,0 +1,100 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.breaking_parts",
+ "summary": "min over d of integral(g(d) lam^2 <s1>^2/(2E)) + (G/pi) integral((2d - d^2)/l + l |grad d|^2), with lam such that the crack has the energy of the step",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.breaking.until_it_breaks"
+  },
+  {
+   "symbol": "toporlogy.execution.part_breaking.break_part"
+  },
+  {
+   "symbol": "toporlogy.execution.part_breaking.breaking_findings"
+  },
+  {
+   "symbol": "toporlogy.execution.part_breaking.breaking_limit"
+  },
+  {
+   "symbol": "toporlogy.execution.part_breaking.describe_breaking"
+  },
+  {
+   "symbol": "toporlogy.core.phase_field.cohesive_degradation"
+  },
+  {
+   "symbol": "toporlogy.core.phase_field.crack_density"
+  },
+  {
+   "symbol": "toporlogy.core.phase_field.degradation"
+  },
+  {
+   "symbol": "toporlogy.core.phase_field.split_energy"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.breaking.Breaking.crack_energy"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.breaking.Breaking.run"
+  },
+  {
+   "symbol": "toporlogy.core.phase_field.CrackDensity.w"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-WU-2017",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.straight_softening",
+   "kind": "empirical",
+   "description": "A crack that opens carries less and less, along a straight line, until it has taken its energy. Otherwise: Concrete loses much of its strength at a small opening and the rest slowly; what a small part carries depends on the first part of that curve.",
+   "checker": null
+  },
+  {
+   "id": "A.one_strength",
+   "kind": "intended_use",
+   "description": "The strength is the same everywhere in the part. Otherwise: Brittle materials break at their weakest flaw: large parts are weaker than small ones, and two parts alike break at different loads.",
+   "checker": null
+  },
+  {
+   "id": "A.cracked_stays_soft",
+   "kind": "analytic",
+   "description": "Material that was cracked is soft under pressure, too. Otherwise: A crack that closes again would carry the pressure; a part whose crack is pressed together on the way is stiffer than the answer says.",
+   "checker": null
+  },
+  {
+   "id": "A.small_displacements",
+   "kind": "analytic",
+   "description": "The part moves so little that equilibrium can be written for its shape as drawn. Otherwise: A strut that is bent as well moves further, a strip between two walls less far: with a deflection of half its thickness a clamped strip is 12 % stiffer than the linear solution says, after a way of 1 % of its length.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: one brittle material in the plane or in space, cells of half the width of the crack or less, loads that grow together or supports that are moved. Not shown: How a real part breaks: no test was compared. Strength and energy scatter, and large parts are weaker. Metals that tear, cracks that close and several materials are not in it."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.breaking_parts#main",
+   "proposition": "The largest load of a brittle part and the way it breaks follow from its strength and the energy that a crack takes, whatever the width of the crack in the mesh.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_breaking.py::test_br4_a_long_crack",
+      "test_breaking.py::test_br1_br2_a_bar[False]",
+      "test_breaking.py::test_br1_br2_a_bar[True]",
+      "test_breaking.py::test_br5_against_a_crack_band"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

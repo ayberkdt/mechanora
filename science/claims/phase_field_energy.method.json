@@ -34,6 +34,9 @@
    "symbol": "toporlogy.fem.mesh.phase_field.PhaseFieldProblem.step"
   },
   {
+   "symbol": "toporlogy.core.phase_field.cohesive_degradation"
+  },
+  {
    "symbol": "toporlogy.core.phase_field.crack_density"
   },
   {

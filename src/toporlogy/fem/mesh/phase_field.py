@@ -123,7 +123,8 @@ class PhaseFieldProblem:
         self.min_ordered = smallest_ordered(solver)
         self.order_u, self.order_d = MeshOrder(mesh.points, self.dim), MeshOrder(mesh.points, 1)
         vol = assemble_vector(self.nd, self.ddofs, np.einsum("qn,eq->en", self.N, self.dV))
-        self.d_scale = self.Gc / self.ell * float(vol.max())           # scale of the damage residual
+        # scale of the damage residual: the largest cell. A cell that is 1e5 times smaller is then balanced to 1e5 tol
+        self.d_scale = self.Gc / self.ell * float(vol.max())
         self.u = np.zeros(self.nu_dof)
         self.d = np.zeros(self.nd)
         self.d_committed = np.zeros(self.nd)

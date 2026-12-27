@@ -3175,6 +3175,39 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "long_crack_breaks",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_breaking.py::test_br4_a_long_crack",
+   "quantity": "largest load of a plate with an edge crack of 300 mm",
+   "reference": "K = sqrt(E G)",
+   "tolerance": "5 % (measured 0.3 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "bar_with_a_nick",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_breaking.py::test_br1_br2_a_bar",
+   "quantity": "largest force and energy of a bar that breaks at its smallest section",
+   "reference": "strength times section, energy times section",
+   "tolerance": "2 %, 12 % (measured 0.9 %, 4 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "strip_against_a_crack_band",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_breaking.py::test_br5_against_a_crack_band",
+   "quantity": "largest force of a notched strip",
+   "reference": "crack band on even cells",
+   "tolerance": "5 % (measured 2.4 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

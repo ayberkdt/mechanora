@@ -179,6 +179,20 @@ growth: {slow: {crack: slit, programme: duty, until: 12, step: 6, retardation: {
 limits: [{growth: slow, lower: 10, safety: 2}]
 output: {folder: runs, vtu: false, report: false}
 """,
+    "breaking": """
+units: {length: mm, force: N}
+part: {type: drawing, outline: {type: rectangle, lo: [0, 0], hi: [60, 60]}, lines: {slit: [[0, 30], [20, 30]]}}
+plane: stress
+thickness: 2
+mesh: {size: 14, element: T3, near: {slit: 8}}
+material: {E: 3.0e4, nu: 0.2, fracture: {strength: 3, energy: 0.1, source: a guess}}
+cracks: {slit: {face: slit}}
+supports: [{type: fixed, where: bottom}]
+loads: {pull: [{type: traction, where: top, value: [0, 1]}]}
+breaking: [{case: pull, width: 12, first: 12, until: 0.8}]
+limits: [{breaking: pull, lower: 0.5, safety: 1.2}]
+output: {folder: runs, vtu: false, report: false}
+""",
     "welded": """
 units: {length: mm, force: N}
 part: {type: extruded, outline: {type: rectangle, lo: [0, 0], hi: [60, 40]}, layers: [{height: 2, name: root}, {height: 2, name: cap}]}

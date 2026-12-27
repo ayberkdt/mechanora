@@ -5592,6 +5592,27 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-WU-2017",
+  "aliases": [
+   "wu_2017"
+  ],
+  "kind": "other",
+  "title": "A unified phase-field theory for the mechanics of damage and quasi-brittle failure",
+  "authors": [
+   "J.-Y. Wu"
+  ],
+  "year": 2017,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-YEOH-1993",
   "aliases": [
    "yeoh_1993"

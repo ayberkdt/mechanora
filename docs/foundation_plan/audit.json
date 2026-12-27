@@ -1391,21 +1391,28 @@
   },
   "F07": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Çatlak bandı ile hasar, katmanların düzlem içi hasarı, faz alanı; hepsi parça çözümünde; yitim eksiye düşmez",
-   "missing": "yerel olmayan hasar yok; metal kupon ölçümüyle karşılaştırma yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "dosyada `material.fracture`, `breaking`, `limits: breaking`; kalan rijitlik, en büyük yük ve belirsizliği (çatlak genişliği ile hücre payı); hücre ve genişlik taraması; enerji denetimi; baştan var olan çatlaklar; çatlak bandı, kat hasarı ve kohezif ayrılma ayrı modüllerde",
+   "missing": "ölçülmüş kırılma deneyiyle karşılaştırma NOT VERIFIED; sünek metalde yırtılma yok; kapanan çatlak, çok malzemeli parça, dayanımın saçılması (Weibull) yok",
    "code": [
+    "fem/mesh/breaking.py:Breaking",
+    "fem/mesh/breaking.py:until_it_breaks",
+    "core/phase_field.py:cohesive_degradation",
+    "execution/part_breaking.py:break_part",
     "core/damage.py:IsotropicDamage",
     "core/ply_damage.py:LaminateDamage",
     "fem/mesh/phase_field.py"
    ],
    "tests": [
+    "test_breaking.py",
     "test_damage.py",
     "test_ply_damage.py",
     "test_open_hole.py",
-    "test_phase_field.py"
+    "test_phase_field.py",
+    "test_cohesive.py"
    ],
    "claims": [
+    "breaking_parts",
     "notched_laminate",
     "phase_field_energy"
    ],
@@ -1414,7 +1421,9 @@
     "SD3",
     "ASM P1"
    ],
-   "slice": ""
+   "slice": "FD_F07_breaking",
+   "decision": "PASS",
+   "result": "Kırılgan parça kopana kadar izleniyor; yük verilmiyor, çatlağın aldığı enerjiyi izliyor. Uzun çatlakta kırılma mekaniğinin 0,997'si, çentikli çubukta dayanımın 1,003–1,009'u, çentikli şeritte çatlak bandından %2,4 ayrı; geri gelmeyen iş çatlağın enerjisinin 0,99–1,0'ı. İlk koşuda uzun çatlak %16 fazla çıktı ve yanlışlama ölçütü konuştu: neden kodda bir ölçek hatasıydı (düğümün dengesi en büyük hücreyle ölçülüyordu), düzeltildi"
   },
   "L03": {
    "before": "PARTIAL",

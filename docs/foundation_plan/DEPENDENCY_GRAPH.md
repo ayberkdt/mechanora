@@ -238,7 +238,7 @@ flowchart LR
   D06["D06 Experimental modal analysis and model updating"]:::partly
   F04["F04 Multiaxial and spectral fatigue"]:::done
   F06["F06 Fatigue crack growth and residual life"]:::done
-  F07["F07 Damage evolution and component failure"]:::partly
+  F07["F07 Damage evolution and component failure"]:::done
   L03["L03 Ply failure, progressive damage, delamination"]:::partly
   L04["L04 Sandwich core mechanics ve face wrinkling"]:::partly
   L05["L05 Composite fatigue and stiffness degradation"]:::none

@@ -785,6 +785,8 @@ def _breaking(t: Mapping[str, Any]) -> str:
     e = t["energy"]
     rows = [["energy of the crack at the end", _n(e["crack"])], ["work that did not come back", _n(e["dissipated"])],
             ["work until the largest load", _n(e["work to the peak"])],
+            ["lost over the energy of the crack, at the largest load", _n(e["over the crack at the peak"])],
+            ["the crack began at", ", ".join(_n(v) for v in t["began"] or [])],
             ["E energy / strength²", _n(t["length of the material"])], ["steps", str(len(p["load"]))],
             ["step with the largest load", str(k)]]
     text = ("<p class=dim>The load is not given but follows the crack: every step gives the crack a little more energy "

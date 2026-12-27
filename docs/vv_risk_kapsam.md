@@ -8,10 +8,10 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | MP material point | 74/922 | — | — | 10/150 | 41/454 | 4/76 | 24/275 | 8/127 | 11/154 | 4/58 | 4/55 | — |
 | EL element patch / quadrature | 45/594 | 3/43 | — | 3/32 | 54/714 | 5/98 | 8/101 | 4/48 | 17/285 | 14/234 | 3/40 | — |
 | AS assembly / BC / reactions | 67/881 | 1/23 | 8/87 | 4/93 | 75/981 | 15/207 | 11/188 | 3/77 | 20/356 | 14/261 | 1/20 | — |
-| AN analytical / MMS | 173/2175 | 4/49 | 1/11 | 13/205 | 169/2066 | 33/414 | 75/879 | 18/228 | 74/1029 | 44/644 | 4/59 | 1/18 |
-| IS independent solver / implementation | 131/1642 | 3/35 | 2/24 | 9/159 | 126/1670 | 32/441 | 46/548 | 12/165 | 54/826 | 33/536 | 3/47 | 1/18 |
+| AN analytical / MMS | 174/2185 | 4/49 | 1/11 | 13/205 | 170/2076 | 33/414 | 75/879 | 18/228 | 75/1039 | 45/654 | 4/59 | 1/18 |
+| IS independent solver / implementation | 132/1652 | 3/35 | 2/24 | 9/159 | 127/1680 | 32/441 | 46/548 | 12/165 | 55/836 | 34/546 | 3/47 | 1/18 |
 | OG optimization / KKT / gradient | 65/743 | 1/8 | 4/40 | 27/305 | 85/901 | 12/144 | 92/920 | 36/399 | 51/580 | 16/185 | 4/69 | 1/18 |
-| E2E end-to-end geometry | 59/759 | 10/96 | — | 7/60 | 64/849 | 6/89 | 35/341 | 8/77 | 60/749 | 47/620 | 13/114 | 1/18 |
+| E2E end-to-end geometry | 60/769 | 10/96 | — | 7/60 | 65/859 | 6/89 | 35/341 | 8/77 | 61/759 | 48/630 | 13/114 | 1/18 |
 | IC integration / compatibility | 69/830 | 4/61 | 5/40 | 18/195 | 74/926 | 9/126 | 52/521 | 17/172 | 91/1079 | 56/694 | 4/35 | 2/29 |
 | PF performance | 8/84 | — | 2/25 | 1/14 | 11/122 | 9/103 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
 
@@ -53,6 +53,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_bifurcation.py`: U, AN, IS
 - `test_body_motion.py`: U, AN, IS, OG, E2E
 - `test_bolted_joint.py`: U, AN, IS, IC
+- `test_breaking.py`: AN, IS, E2E
 - `test_buckling.py`: EL, AN, OG
 - `test_buckling_geometry.py`: U, AN, IS, OG, E2E
 - `test_buckling_physics.py`: AN, OG

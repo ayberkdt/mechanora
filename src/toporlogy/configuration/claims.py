@@ -1262,6 +1262,29 @@ CLAIMS: tuple[Claim, ...] = (
         "number. Fronts in solids do not grow. Closure before K = 0 and short cracks are not in the law.",
         (Source("paris_erdogan_1963"), Source("walker_1970"), Source("wheeler_1972"), Source("erdogan_sih_1963"))),
     Claim(
+        "breaking_parts",
+        "The largest load of a brittle part and the way it breaks follow from its strength and the energy that a crack "
+        "takes, whatever the width of the crack in the mesh.",
+        "min over d of integral(g(d) lam^2 <s1>^2/(2E)) + (G/pi) integral((2d - d^2)/l + l |grad d|^2), with lam such "
+        "that the crack has the energy of the step",
+        P + "FD_F07_breaking.md",
+        ("straight_softening", "one_strength", "cracked_stays_soft", "small_displacements"),
+        ("toporlogy.fem.mesh.breaking", "toporlogy.execution.part_breaking", "toporlogy.core.phase_field"),
+        (Evidence(T + "test_breaking.py::test_br4_a_long_crack", "analytic",
+                  "largest load of a plate with an edge crack of 300 mm over that of K = sqrt(E G)", "0.997",
+                  P + "FD_F07_breaking.md"),
+         Evidence(T + "test_breaking.py::test_br1_br2_a_bar", "analytic",
+                  "largest force of a bar over strength times its smallest section", "1.0086",
+                  P + "FD_F07_breaking.md", ("False", "True")),
+         Evidence(T + "test_breaking.py::test_br5_against_a_crack_band", "internal_oracle",
+                  "largest force of a notched strip against a crack band on even cells, per cent", "+2.4",
+                  P + "FD_F07_breaking.md")),
+        "one brittle material in the plane or in space, cells of half the width of the crack or less, loads that grow "
+        "together or supports that are moved",
+        "How a real part breaks: no test was compared. Strength and energy scatter, and large parts are weaker. Metals "
+        "that tear, cracks that close and several materials are not in it.",
+        (Source("wu_2017"),)),
+    Claim(
         "vibration_of_parts",
         "Modes and frequency responses of parts and frames with ties, points, masses and loads that act all the time, "
         "the largest amplitude of a band between two bounds.",

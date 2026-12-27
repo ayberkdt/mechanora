@@ -824,9 +824,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.core.phase_field is not the code of the confirmed run"
+   ]
   },
   {
    "id": "delamination_dcb",
@@ -3478,6 +3480,78 @@
    "reasons": []
   },
   {
+   "id": "breaking_parts",
+   "statement": "The largest load of a brittle part and the way it breaks follow from its strength and the energy that a crack takes, whatever the width of the crack in the mesh.",
+   "equation": "min over d of integral(g(d) lam^2 <s1>^2/(2E)) + (G/pi) integral((2d - d^2)/l + l |grad d|^2), with lam such that the crack has the energy of the step",
+   "written_in": "docs/foundations/prereg/FD_F07_breaking.md",
+   "assumptions": [
+    "straight_softening",
+    "one_strength",
+    "cracked_stays_soft",
+    "small_displacements"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.breaking",
+    "toporlogy.execution.part_breaking",
+    "toporlogy.core.phase_field"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_breaking.py::test_br4_a_long_crack",
+     "kind": "analytic",
+     "shows": "largest load of a plate with an edge crack of 300 mm over that of K = sqrt(E G)",
+     "number": "0.997",
+     "record": "docs/foundations/prereg/FD_F07_breaking.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_breaking.py::test_br1_br2_a_bar",
+     "kind": "analytic",
+     "shows": "largest force of a bar over strength times its smallest section",
+     "number": "1.0086",
+     "record": "docs/foundations/prereg/FD_F07_breaking.md",
+     "cases": [
+      "False",
+      "True"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_breaking.py::test_br5_against_a_crack_band",
+     "kind": "internal_oracle",
+     "shows": "largest force of a notched strip against a crack band on even cells, per cent",
+     "number": "+2.4",
+     "record": "docs/foundations/prereg/FD_F07_breaking.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "one brittle material in the plane or in space, cells of half the width of the crack or less, loads that grow together or supports that are moved",
+   "not_shown": "How a real part breaks: no test was compared. Strength and energy scatter, and large parts are weaker. Metals that tear, cracks that close and several materials are not in it.",
+   "sources": [
+    {
+     "key": "wu_2017",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.core.phase_field is not the code of the confirmed run",
+    "no confirmed run of toporlogy.fem.mesh.breaking",
+    "no confirmed run of toporlogy.execution.part_breaking",
+    "no result of tests/toporlogy/test_breaking.py::test_br4_a_long_crack",
+    "no result of tests/toporlogy/test_breaking.py::test_br1_br2_a_bar[False]",
+    "no result of tests/toporlogy/test_breaking.py::test_br1_br2_a_bar[True]",
+    "no result of tests/toporlogy/test_breaking.py::test_br5_against_a_crack_band"
+   ]
+  },
+  {
    "id": "vibration_of_parts",
    "statement": "Modes and frequency responses of parts and frames with ties, points, masses and loads that act all the time, the largest amplitude of a band between two bounds.",
    "equation": "u = T z; det(T^T (K + K_s - w^2 M) T) = 0; H = C^T T [T^T ((1 + i eta) K + K_s - w^2 M) T]^-1 T^T B",
@@ -4839,9 +4913,12 @@
    "not_shown": "LE10 is 1.8 % away on the mesh of the file. The target of LE11 is itself 0.6 % away from the converged value. Benchmarks for plasticity, contact and shells.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.execution.analyse is not the code of the confirmed run",
+    "toporlogy.configuration.analysis is not the code of the confirmed run"
+   ]
   },
   {
    "id": "heat_in_parts",
@@ -5082,9 +5159,11 @@
    "not_shown": "Creep and other laws that act over time in a hot part; a Poisson's ratio that changes; a measured part.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.configuration.analysis is not the code of the confirmed run"
+   ]
   },
   {
    "id": "part_life",

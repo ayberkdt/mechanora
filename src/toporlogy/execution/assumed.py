@@ -250,6 +250,20 @@ def _growth(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
         yield "programme_repeats", OPEN, f"{len(told)} programme(s)"
 
 
+def _breaking(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
+    told = r.get("breaking", ())
+    if not told:
+        return
+    law = next(iter(o.analysis.spec["materials"].values()))["fracture"]
+    yield "straight_softening", OPEN, "; ".join(
+        f"{t['case']}: {100 * (1.0 - t['left at the peak']):.0f} % of the stiffness is gone at the largest load"
+        for t in told)
+    yield "one_strength", OPEN, f"strength {law['strength']:.4g}" + (f", {law['source']}" if law["source"] else "")
+    yield "cracked_stays_soft", OPEN, "; ".join(
+        f"{t['case']}: at the largest load the part has lost {t['energy']['over the crack at the peak']:.3g} times the "
+        "energy of its crack" for t in told)
+
+
 def assumed(o: Outcome, r: Mapping[str, Any]) -> list[dict[str, Any]]:
     """The assumptions of an analysis (module notes): name, sentence, state, what was looked at, what happens
     otherwise. ``r``: its summary up to the findings."""
@@ -264,7 +278,7 @@ def assumed(o: Outcome, r: Mapping[str, Any]) -> list[dict[str, Any]]:
     elif o.analysis.is_elastic:
         rows += [q for q in _part(o, r) if q[0] != "stress_free_start"]
         rows.append(next(iter(_material(o, r))))
-    rows += [*_vibration(o, r), *_heat(o, r), *_fatigue(o, r), *_growth(o, r)]
+    rows += [*_vibration(o, r), *_heat(o, r), *_fatigue(o, r), *_growth(o, r), *_breaking(o, r)]
     reasons = o.analysis.spec["assumptions"]
     return [{"name": name, "says": ASSUMPTIONS[name].says, "state": ACCEPTED if name in reasons and state != HOLDS
              else state, "looked at": told, "reason": reasons.get(name, ""), "otherwise": ASSUMPTIONS[name].otherwise}

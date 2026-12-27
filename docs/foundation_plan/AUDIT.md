@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 16 |
-| PARTIAL | bir bölümü var | 56 | 17 |
+| PARTIAL | bir bölümü var | 56 | 16 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 51 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 52 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -21,12 +21,12 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
-| G3 | dinamik ve ölçek | 14 / 21 | kapalı |
+| G3 | dinamik ve ölçek | 15 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: D06, F07, L04, T03, A01, E01, H03, H04, L06, O01.
+Önkoşulları bitmiş işler, planın sırasıyla: D06, L03, L04, T03, A01, E01, H03, H04, L06, O01.
 
 ## Denetimde koşulan iddialar
 
@@ -462,7 +462,7 @@ G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T02, T04, F01, F03
 
 ## WP05 — Strength, Failure & Durability
 
-1 PARTIAL, 6 EXISTING_VERIFIED.
+7 EXISTING_VERIFIED.
 
 ### F01 — Stress measures, failure criteria and reserve factors
 
@@ -541,13 +541,15 @@ G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: F03, F05
 
 ### F07 — Damage evolution and component failure
 
-G3 · **PARTIAL** · önkoşul: M05, F02, F05
+G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: M05, F02, F05
 
-- **Var:** Çatlak bandı ile hasar, katmanların düzlem içi hasarı, faz alanı; hepsi parça çözümünde; yitim eksiye düşmez.
-- **Eksik:** yerel olmayan hasar yok; metal kupon ölçümüyle karşılaştırma yok.
-- Kod: `core/damage.py:IsotropicDamage`, `core/ply_damage.py:LaminateDamage`, `fem/mesh/phase_field.py`
-- Test: `test_damage.py`, `test_ply_damage.py`, `test_open_hole.py`, `test_phase_field.py`
-- İddia: `notched_laminate`, `phase_field_energy`
+- **Var:** dosyada `material.fracture`, `breaking`, `limits: breaking`; kalan rijitlik, en büyük yük ve belirsizliği (çatlak genişliği ile hücre payı); hücre ve genişlik taraması; enerji denetimi; baştan var olan çatlaklar; çatlak bandı, kat hasarı ve kohezif ayrılma ayrı modüllerde.
+- **Eksik:** ölçülmüş kırılma deneyiyle karşılaştırma NOT VERIFIED; sünek metalde yırtılma yok; kapanan çatlak, çok malzemeli parça, dayanımın saçılması (Weibull) yok.
+- **Bu programda:** Kırılgan parça kopana kadar izleniyor; yük verilmiyor, çatlağın aldığı enerjiyi izliyor. Uzun çatlakta kırılma mekaniğinin 0,997'si, çentikli çubukta dayanımın 1,003–1,009'u, çentikli şeritte çatlak bandından %2,4 ayrı; geri gelmeyen iş çatlağın enerjisinin 0,99–1,0'ı. İlk koşuda uzun çatlak %16 fazla çıktı ve yanlışlama ölçütü konuştu: neden kodda bir ölçek hatasıydı (düğümün dengesi en büyük hücreyle ölçülüyordu), düzeltildi Karar: PASS.
+- Dilim: [FD_F07_breaking](../foundations/prereg/FD_F07_breaking.md)
+- Kod: `fem/mesh/breaking.py:Breaking`, `fem/mesh/breaking.py:until_it_breaks`, `core/phase_field.py:cohesive_degradation`, `execution/part_breaking.py:break_part`, `core/damage.py:IsotropicDamage`, `core/ply_damage.py:LaminateDamage`, `fem/mesh/phase_field.py`
+- Test: `test_breaking.py`, `test_damage.py`, `test_ply_damage.py`, `test_open_hole.py`, `test_phase_field.py`, `test_cohesive.py`
+- İddia: `breaking_parts`, `notched_laminate`, `phase_field_energy`
 - Eski dilimler: ASM D1, SD3, ASM P1
 
 

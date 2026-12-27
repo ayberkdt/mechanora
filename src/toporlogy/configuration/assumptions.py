@@ -292,6 +292,18 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
      "An overload slows the crack inside its plastic zone, by the ratio of the zones to a power (Wheeler).",
      "hypothesis",
      "The power belongs to one metal and one kind of programme; compressions after the overload are not in it."),
+    ("straight_softening",
+     "A crack that opens carries less and less, along a straight line, until it has taken its energy.", "hypothesis",
+     "Concrete loses much of its strength at a small opening and the rest slowly; what a small part carries depends on "
+     "the first part of that curve."),
+    ("one_strength",
+     "The strength is the same everywhere in the part.", "condition",
+     "Brittle materials break at their weakest flaw: large parts are weaker than small ones, and two parts alike break "
+     "at different loads."),
+    ("cracked_stays_soft",
+     "Material that was cracked is soft under pressure, too.", "idealization",
+     "A crack that closes again would carry the pressure; a part whose crack is pressed together on the way is stiffer "
+     "than the answer says."),
     ("pure_opening",
      "The crack opens and does not slide.", "condition",
      "With sliding the energy that the crack needs is another one, usually larger."),
@@ -460,6 +472,7 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
     small_scale_yielding=(T + "test_crack_front.py::test_cf8_units_and_refusals",),
     closed_faces_are_free=(T + "test_crack_front.py::test_cf7_a_buried_flaw_from_a_file",),
     overload_slows_in_its_zone=(T + "test_crack_growth.py::test_cg13_overloads_do_not_pass_a_limit",),
+    cracked_stays_soft=(T + "test_breaking.py::test_br8_a_support_that_breaks_out",),
 )
 
 OF_AN_ANALYSIS = ("small_displacements", "linear_elastic", "dead_loads", "quasi_static", "linear_vibration",
@@ -470,7 +483,8 @@ OF_AN_ANALYSIS = ("small_displacements", "linear_elastic", "dead_loads", "quasi_
                   "one_material_within_the_distance", "isotropic_hardening", "small_strains", "steady_heat",
                   "boundaries_from_the_start", "no_latent_heat", "constant_heat_properties", "elastic_cycles", "miner",
                   "plane_of_the_material", "programme_repeats", "small_scale_yielding", "closed_faces_are_free",
-                  "crack_is_long", "law_of_this_sheet", "cycles_grow_alone", "overload_slows_in_its_zone")
+                  "crack_is_long", "law_of_this_sheet", "cycles_grow_alone", "overload_slows_in_its_zone",
+                  "straight_softening", "one_strength", "cracked_stays_soft")
 """Those that an analysis file can bring with it; its section ``assumptions`` may give a reason for each."""
 
 CALCULATED = ("small_displacements", "linear_elastic", "dead_loads", "small_strains", "elastic_cycles",

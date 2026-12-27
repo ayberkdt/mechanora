@@ -2275,6 +2275,33 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1 %, 2 % (measured 0.39, 0.59 %)',
         'fast',
     ),
+    (
+        'long_crack_breaks',
+        'analytic',
+        'test_breaking.py::test_br4_a_long_crack',
+        'largest load of a plate with an edge crack of 300 mm',
+        'K = sqrt(E G)',
+        '5 % (measured 0.3 %)',
+        'fast',
+    ),
+    (
+        'bar_with_a_nick',
+        'analytic',
+        'test_breaking.py::test_br1_br2_a_bar',
+        'largest force and energy of a bar that breaks at its smallest section',
+        'strength times section, energy times section',
+        '2 %, 12 % (measured 0.9 %, 4 %)',
+        'fast',
+    ),
+    (
+        'strip_against_a_crack_band',
+        'internal_oracle',
+        'test_breaking.py::test_br5_against_a_crack_band',
+        'largest force of a notched strip',
+        'crack band on even cells',
+        '5 % (measured 2.4 %)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

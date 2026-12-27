@@ -4,19 +4,23 @@
 >>> r = b.run("pull")
 >>> r.factor.max(), r.left[-1], r.crack[-1]
 
-The material is elastic until the largest principal stress reaches its ``strength``; then a crack opens that carries
-less and less, along a straight line, until it has taken the ``energy`` per area. The part finds the place of the crack
-by itself. Nothing of this depends on the ``width`` ℓ over which the crack is drawn out in the mesh, as long as it is
-small beside the part and beside E energy/strength²; that is what the cohesive form of the phase field is for
+The material is elastic until it is pulled with its ``strength``; then a crack opens that carries less and less, along a
+straight line, until it has taken the ``energy`` per area. The part finds the place of the crack by itself. Nothing of
+this depends on the ``width`` ℓ over which the crack is drawn out in the mesh, as long as it is small beside the part
+and beside E energy/strength²; that is what the cohesive form of the phase field is for
 (:func:`toporlogy.core.phase_field.cohesive_degradation`).
 
 **Equations.** A nodal damage d between 0 and 1 weakens the material by g(d). Equilibrium: div(g(d) C:ε) = 0 with the
 loads λ F and moved supports λ u₀. Damage: d minimises ::
 
-    ∫ g(d) λ² Y₁ dV + U(d),    U(d) = (energy/π) ∫ ((2d − d²)/ℓ + ℓ |∇d|²) dV,    Y₁ = ⟨σ₁⟩²/(2 E)
+    ∫ g(d) λ² Y₁ dV + U(d),        U(d) = (energy/π) ∫ ((2d − d²)/ℓ + ℓ |∇d|²) dV,
 
-among all fields that are nowhere below the damage so far; σ₁ is the largest principal stress C:ε of the unit load at
-the present damage. U is the energy that the crack has taken by its own account.
+among all fields that are nowhere below the damage so far, with Y₁ = ⟨σ₁⟩²/(2 E) of the largest principal stress of C:ε
+under the unit load at the present damage: a crack begins where that stress reaches the strength, whatever acts in the
+other directions. U is the energy that the crack has taken by its own account.
+
+**Cracks that are there** (``cracks``) have the damage 1 on their faces and the profile of a crack around them. With a
+slit in a whole material the first piece of a crack would take a fifth more load than it should.
 
 **The load follows the crack.** Most brittle parts break at once when the load is put on, or even if they are pulled by
 a stiff machine. So the load is not given: every step lets the crack take the energy ``step`` more, and the factor λ of
@@ -25,21 +29,26 @@ to nothing, and its highest point is what the part carries.
 
 **What a step does.** In turns: the displacements for the unit load at the present damage (one linear system; the
 problem is linear at a given damage), then damage and λ² together, by Newton's method on the nodes that are free to
-grow (:meth:`Breaking._grow`), until the stiffness of no place
-changes by more than ``tolerance`` of that of the whole material.
+grow (:meth:`Breaking._grow`), until the stiffness of no place changes by more than ``tolerance`` of that of the whole
+material. Turns that are stopped early are not a small error: the energy of the step is then spread over too much
+material, and the part seems to carry a sixth more. So what a node lacks to balance is measured by its own volume, not
+by that of the largest cell.
 
 **What is left.** Unloading from any point goes straight back to zero with the stiffness of the damaged part:
 ``left`` is that stiffness against the loads over the one of the whole part. ``stored`` and ``dissipated`` are the
-elastic energy and the work that did not come back; ``crack`` is U. The last two differ where the stress around the
-crack is not that of a pulled bar, because the law drives the crack by its principal stress alone.
+elastic energy and the work that did not come back; ``crack`` is U. The last two are the same for a crack that opens
+(within 2 % in the examples). They differ if the steps are too large, or where material under pressure or shear gets
+soft, whose work is not in U: at the edge of a support, say. So their ratio tells whether a path can be believed.
 
 **Held faces.** Where a face is held in every direction or moved, nothing cracks: a grip does not let go, and a crack
 along the edge of a mesh would take half of its energy only. On a plane of symmetry (a roller) that is right: there the
 other half is the mirror image's.
 
 **Mesh.** The damage is linear in every cell, also in cells with curved sides. Cells have to be small beside ℓ where the
-crack goes, ℓ/4 or less, and ℓ small beside the part. :func:`until_it_breaks` breaks the part with a wide crack on an
-even mesh, looks where the crack went, halves the width and the cells there, and starts again.
+crack goes and three times ℓ on both sides of it: ℓ/3 with quadratic displacements (T6, Q9, T10), ℓ/5 with linear ones,
+which need more energy than the crack has where their cells lie askew to it. And ℓ has to be small beside the part.
+:func:`until_it_breaks` breaks the part with a wide crack on an even mesh, looks where the crack went, halves the width
+and the cells there, and starts again.
 
 **Limits.** Small displacements. Material that was cracked is soft under pressure, too, so a crack that closes again is
 not followed. A part much larger than E energy/strength² breaks at its sharpest corner like glass; then the mesh has to
@@ -49,12 +58,13 @@ rest goes, and how a crack branches, is not here.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
 import scipy.sparse as sp
+from scipy.spatial import cKDTree
 
 from toporlogy.core.phase_field import cohesive_degradation, crack_density
 from toporlogy.fem.mesh import kernels as kn
@@ -85,7 +95,7 @@ class BrokenPart:
     does work with the loads, their work at a factor of 1 being its unit; ``crack``: energy U that the crack has taken;
     ``stored`` and ``dissipated`` energy; ``damage`` (steps, nodes) and displacements ``u`` (steps, n) of the kept steps
     ``kept``. ``ended``: "broken" (``left`` below what was asked for), "steps" or "stuck" with the reason ``why``.
-    ``turns``: linear systems solved."""
+    ``turns``: linear systems solved; ``began``: the point where the damage grew most in the first step."""
 
     model: ElasticModel
     width: float
@@ -102,6 +112,7 @@ class BrokenPart:
     loaded: bool
     why: str = ""
     turns: int = 0
+    began: np.ndarray | None = None
     rounds: list[tuple[int, float, float]] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
@@ -125,9 +136,11 @@ class BrokenPart:
                       "this problem, derived here")
 class Breaking:
     """The problem of one part (module notes): ``strength`` (force/length²), ``energy`` (force/length) and the
-    ``width`` ℓ of the crack in the mesh. The model has one isotropic material of small strains."""
+    ``width`` ℓ of the crack in the mesh. The model has one isotropic material of small strains. ``cracks``: names of
+    cracks that were opened in the mesh (:func:`~toporlogy.fem.mesh.crack_front.open_crack`)."""
 
-    def __init__(self, model: ElasticModel, strength: float, energy: float, width: float) -> None:
+    def __init__(self, model: ElasticModel, strength: float, energy: float, width: float, cracks: Sequence[str] = ()
+                 ) -> None:
         m, mesh = model, model.mesh
         if not all(math.isfinite(v) and v > 0.0 for v in (strength, energy, width)):
             raise ModelError("strength, energy and width are positive numbers")
@@ -163,6 +176,8 @@ class Breaking:
                 self.used[a.nodes] = False
         self.volume = assemble_vector(mesh.n_nodes, self.cells, self.dV @ self.N)
         self.turns = 0
+        self.start = self._opened(np.unique(np.concatenate([mesh.facet_nodes(mesh.facet_sets[f"{k}_{q}"]).ravel()
+                                                            for k in cracks for q in "ab"] or [np.zeros(0, int)])))
 
     # ------------------------------------------------------------------------------------------ the two halves
     def _equilibrium(self, d: np.ndarray, f: np.ndarray, u0: np.ndarray, red: Any
@@ -179,13 +194,18 @@ class Breaking:
         z = Factorization(red.reduce_matrix(K), "spd").solve(np.asarray(red.T.T @ (f - K @ u0)).ravel())
         u = np.asarray(red.T @ z).ravel() + u0
         e = np.einsum("eqkj,ej->eqk", self.B, u[:m.n][m.problem.cell_dofs])
-        s = np.linalg.eigvalsh(stress_tensor(e @ self.C.T)[..., :m.dim, :m.dim])[..., -1]
+        s = np.linalg.eigvalsh(stress_tensor(e @ self.C.T)[..., :m.dim, :m.dim])
         self.turns += 1
-        return u, float(u @ (K @ u)), np.maximum(s, 0.0) ** 2 / (2.0 * self.E)
+        return u, float(u @ (K @ u)), np.maximum(s[..., -1], 0.0) ** 2 / (2.0 * self.E)
 
     def _soft(self, d: np.ndarray) -> np.ndarray:
         """g at the nodes: a small damage takes much of the stiffness where ℓ is small."""
         return cohesive_degradation(d, self.a1, _KEEP)[0]
+
+    def _push(self, d: np.ndarray, Y: np.ndarray) -> np.ndarray:
+        """What a load with the factor 1 does to the nodes: ∫ N g′(d) Y₁ dV."""
+        g1 = cohesive_degradation(d[self.cells] @ self.N.T, self.a1, _KEEP)[1]
+        return assemble_vector(len(d), self.cells, (g1 * Y * self.dV) @ self.N)
 
     def crack_energy(self, d: np.ndarray, slope: bool = False) -> tuple[float, np.ndarray, np.ndarray]:
         """U(d), its derivative with respect to the nodes and w″ at the points."""
@@ -196,32 +216,68 @@ class Breaking:
         fe = (c / self.width * w1 * self.dV) @ self.N + 2.0 * c * self.width * np.einsum("enm,em->en", self.GG, dn)
         return U, assemble_vector(len(d), self.cells, fe), w2
 
+    def _opened(self, nodes: np.ndarray) -> np.ndarray:
+        """Damage of a part with cracks: 1 on their faces, and around them what takes the least energy."""
+        d = np.zeros(self.model.mesh.n_nodes)
+        if not len(nodes):
+            return d
+        held = np.zeros(len(d), bool)
+        held[nodes] = True
+        d[nodes] = 1.0
+        c = self.energy / self.density.c_w
+        x = np.linalg.norm(self.model.mesh.points[:, None] - self.model.mesh.points[nodes][None], axis=2).min(axis=1) \
+            if len(nodes) * len(d) < 5_000_000 else cKDTree(self.model.mesh.points[nodes]).query(
+            self.model.mesh.points)[0]
+        d = np.where(held, 1.0, np.where(self.used & (x < 0.5 * math.pi * self.width), 1.0 - np.sin(np.minimum(
+            x / self.width, 0.5 * math.pi)), 0.0))                                    # that of a straight crack
+        for _ in range(50):
+            _, r, w2 = self.crack_energy(d)
+            free = self.used & ~held & ((d > 0.0) | (r < 0.0))
+            if not free.any() or float(np.abs(r[free] / self.volume[free]).max()) < 1e-8 * c / self.width:
+                break
+            on = np.flatnonzero(free)
+            H = self.pattern.assemble((c / self.width * w2 * self.dV @ self.NN).reshape(self.GG.shape)
+                                      + 2.0 * c * self.width * self.GG)
+            step = np.zeros(len(d))
+            step[on] = Factorization(H[on][:, on], "symmetric_indefinite").solve(-r[on])
+            d = np.clip(d + step, 0.0, 1.0)
+        return d
+
     def _grow(self, d: np.ndarray, mu: float, Y: np.ndarray, low: np.ndarray, U: float, tol: float
               ) -> tuple[np.ndarray, float]:
         """Damage ≥ ``low`` and μ = λ² with the energy ``U`` of the crack, from ``d`` and ``mu``. Newton's method for
         both; a node at its lower bound that the load does not push beyond it stays there."""
         c = self.energy / self.density.c_w
-        size = c / self.width * self.volume.max()
+        size = c / self.width * np.maximum(self.volume, 1e-300)
         for _ in range(200):
             now, r0, w2 = self.crack_energy(d)
-            _, g1, g2 = cohesive_degradation(d[self.cells] @ self.N.T, self.a1, _KEEP)
-            push = assemble_vector(len(d), self.cells, (g1 * Y * self.dV) @ self.N)
+            g2 = cohesive_degradation(d[self.cells] @ self.N.T, self.a1, _KEEP)[2]
+            push = self._push(d, Y)
             r = r0 + mu * push
             free = self.used & ((d > low) | (r < 0.0)) & (d < 1.0)
             if not free.any():                                                             # nothing grows at this load
-                ratio = np.where(self.used & (push < 0.0) & (d < 1.0), r0 / np.where(push < 0.0, -push, 1.0), np.inf)
-                mu = 1.02 * float(ratio.min())
+                ways = self.used & (push < 0.0) & (d < 1.0)
+                if not ways.any():
+                    raise ModelError("nothing that is left is pulled")
+                mu = 1.02 * float((r0[ways] / -push[ways]).min())
                 continue
-            off = max(float(np.abs(r[free]).max()) / size, abs(now - U) / U)
+            off = max(float(np.abs(r[free] / size[free]).max()), abs(now - U) / U)
             if off < tol:
                 return d, mu
-            H = self.pattern.assemble(((mu * g2 * Y + c / self.width * w2) * self.dV @ self.NN).reshape(self.GG.shape)
-                                      + 2.0 * c * self.width * self.GG)
+            own = (c / self.width * w2 * self.dV @ self.NN).reshape(self.GG.shape) + 2.0 * c * self.width * self.GG
+            H = self.pattern.assemble((mu * g2 * Y * self.dV @ self.NN).reshape(self.GG.shape) + own)
             on = np.flatnonzero(free)
             A = Factorization(H[on][:, on], "symmetric_indefinite")
             x = A.solve(np.column_stack([-r[on], -push[on]]))
-            along = float(r0[on] @ x[:, 1])
-            dmu = (U - now - float(r0[on] @ x[:, 0])) / along if abs(along) > 1e-300 else 0.0
+            # the energy grows with the load by along dμ + bend dμ²/2; around a crack that was there before it is in
+            # balance with itself, and there is no first term
+            lack, along = U - now - float(r0[on] @ x[:, 0]), float(r0[on] @ x[:, 1])
+            whole = np.zeros(len(d))
+            whole[on] = x[:, 1]
+            bend = float(np.einsum("en,enm,em->", whole[self.cells], own, whole[self.cells]))
+            root = max(along ** 2 + 2.0 * bend * lack, 0.0) ** 0.5
+            down = along + math.copysign(root, along if abs(along) > 0.1 * root else 1.0)
+            dmu = (2.0 * lack / down if root > 0.0 else lack / along) if down else 0.0
             step = np.zeros(len(d))
             step[on] = x[:, 0] + dmu * x[:, 1]
             t = min(1.0, 0.25 / max(float(np.abs(step).max()), 1e-300))
@@ -231,7 +287,7 @@ class Breaking:
 
     # ------------------------------------------------------------------------------------------ the path
     def run(self, case: str | None = None, step: float | None = None, until: float = 0.01, steps: int = 400,
-            tolerance: float = 3e-3, turns: int = 400, keep: int = 40, say: Callable[[str], None] = lambda s: None
+            tolerance: float = 3e-3, turns: int = 1000, keep: int = 40, say: Callable[[str], None] = lambda s: None
             ) -> BrokenPart:
         """The path until the part has only the share ``until`` of its stiffness left. ``step``: energy that the crack
         takes at a time, default half of energy · width · thickness (a crack that gets longer by half its width); the
@@ -248,23 +304,29 @@ class Breaking:
             raise ModelError(f"no load acts in {case!r}")
         thick = m.thickness if m.dim == 2 else 1.0
         step = float(step or 0.5 * self.energy * self.width * (thick if m.dim == 2 else self.width))
-        d = np.zeros(m.mesh.n_nodes)
+        d = self.start.copy()
         u, work, Y = self._equilibrium(d, f, u0, red)
         loaded = bool(np.any(f))
         if loaded and np.any(u0):
             raise ModelError(f"{case!r} has loads and moved supports; what the part carries needs one of the two")
-        whole, first = work, self.strength / math.sqrt(2.0 * self.E * float(Y.max()))
-        rows = [(first, 1.0, 0.0, 0.5 * first ** 2 * work)]
+        begun, whole = self.crack_energy(d)[0], work
+        whole_there = Y[d[self.cells].max(axis=1) < 0.01]                               # away from cracks from before
+        if not float(whole_there.max(initial=0.0)) > 0.0:
+            raise ModelError("nothing in the part is pulled")
+        first = self.strength / math.sqrt(2.0 * self.E * float(whole_there.max()))
+        mu = first ** 2
+        rows = [(first, 1.0, 0.0, 0.5 * mu * work)]
         fields, kept, every = [(d, first * u)], [0], 1
-        mu, ended, why = first ** 2, "steps", f"{steps} steps were not enough; a larger step helps"
+        ended, why = "steps", f"{steps} steps were not enough; a larger step helps"
         U, now, smallest, left, n = 0.0, step / 16.0, step / 256.0, 1.0, 0              # the first steps are small ones
+        began = None
         while n < steps:
             low, before = d.copy(), (mu, u, work, Y)
             try:
                 turn = 0
                 while turn < turns:
                     turn += 1
-                    new, mu = self._grow(d, mu, Y, low, U + now, 1e-2 * tolerance)
+                    new, mu = self._grow(d, mu, Y, low, begun + U + now, 1e-2 * tolerance)
                     change = float(np.abs(self._soft(new) - self._soft(d)).max())
                     d = new
                     u, work, Y = self._equilibrium(d, f, u0, red)
@@ -280,6 +342,7 @@ class Breaking:
                 ended, why = ("broken", "") if left < 0.1 else ("stuck", f"after {n} steps: {e}")
                 break
             n, U, now = n + 1, U + now, min(step, 2.0 * now)
+            began = m.mesh.points[int(np.argmax(d - low))] if began is None else began
             left = whole / work if loaded else work / whole
             lam = math.sqrt(mu)
             rows.append((lam, left, U, 0.5 * mu * work))
@@ -298,38 +361,48 @@ class Breaking:
         lam, left, crack, stored = np.array(rows).T
         # loads: P = λ, q = λ work; moved supports: P = λ work, q = λ (work: of a factor of 1 at that damage)
         P, q = (lam, 2.0 * stored / lam) if loaded else (2.0 * stored / lam, lam)
-        done = stored[0] + np.concatenate([[0.0], np.cumsum(0.5 * (P[1:] + P[:-1]) * np.diff(q))])
-        return BrokenPart(m, self.width, lam, left, q, crack, stored, done - stored, kept,
+        return BrokenPart(m, self.width, lam, left, q, crack, stored, _lost(P, q), kept,
                           np.array([v for v, _ in fields]), np.array([v for _, v in fields]), ended, loaded, why,
-                          self.turns)
+                          self.turns, began)
+
+
+def _lost(P: np.ndarray, q: np.ndarray) -> np.ndarray:
+    """Work that did not come back on a path from which unloading goes straight to zero: ∫ P² dC/2 with C = q/P, P a
+    power of C between two points of the path. A straight line between them would be far too much at the end, where P
+    goes to zero and q to infinity."""
+    C = np.log(q / P)
+    up, a = np.diff(C), 1.0 + 2.0 * np.diff(np.log(P)) / np.where(np.abs(np.diff(C)) > 1e-14, np.diff(C), np.inf)
+    each = np.where(np.abs(a * up) > 1e-9, np.expm1(a * up) / np.where(a != 0.0, a, 1.0), up)
+    return np.concatenate([[0.0], np.cumsum(0.5 * P[:-1] * q[:-1] * each)])
 
 
 def until_it_breaks(mesher: Callable[[Any], Mesh], setup: Callable[[Mesh], ElasticModel], strength: float,
                     energy: float, width: float, first: float | None = None, case: str | None = None,
-                    share: float = 0.25, max_cells: int = 200_000, growth: float = 0.35,
-                    say: Callable[[str], None] = lambda s: None, **how: Any) -> BrokenPart:
+                    share: float | None = None, max_cells: int = 200_000, growth: float = 0.35,
+                    say: Callable[[str], None] = lambda s: None, cracks: Sequence[str] = (), **how: Any) -> BrokenPart:
     """The path of a part whose crack is ``width`` wide in the mesh. It is broken first with a crack of the width
     ``first`` (default four times as wide) and a mesh that is even all over, with cells twice as large as they should be
     because this one only has to find the way; then with half of that width and cells that are small where the crack
     went before, and so on. ``rounds`` of the result has cells, width and largest factor of every one; how much the last
     two differ says how far the answer still depends on the width. ``mesher`` and ``setup`` as for
-    :func:`~toporlogy.fem.mesh.recovery.adapt`; ``share``: largest cells in the crack over its width; ``how``: for
-    :meth:`Breaking.run`."""
+    :func:`~toporlogy.fem.mesh.recovery.adapt`; ``share``: largest cells in the crack over its width (default
+    0.45 with quadratic displacements, 0.25 with linear ones); ``how``: for :meth:`Breaking.run`."""
     if not 0.0 < width <= (first or 4.0 * width):
         raise ModelError("the first width is not smaller than the last one")
-    now = float(first or 4.0 * width)
-    coarse = (0.7 if now <= width * (1.0 + 1e-9) else 1.4) * share * now
-    ask: Any = coarse
+    now, wide = float(first or 4.0 * width), None if share is None else float(share)
+    ask: Any = (0.3 if wide is None else 0.7 * wide) * now * (1.0 if now <= width * (1.0 + 1e-9) else 2.0)
+    coarse = ask
     rounds: list[tuple[int, float, float]] = []
     out: BrokenPart | None = None
     while True:
         mesh = mesher(ask)
+        wide = wide if wide is not None else 0.45 if mesh.ref.degree > 1 else 0.25
         if mesh.n_cells > max_cells:
             if out is None:
                 raise ModelError(f"{mesh.n_cells} cells for a crack {now:.3g} wide, more than {max_cells}")
             out.notes.append(f"stopped at a width of {out.width:.3g}: half of it needs {mesh.n_cells} cells")
             return out
-        out = Breaking(setup(mesh), strength, energy, now).run(case, **how)
+        out = Breaking(setup(mesh), strength, energy, now, cracks).run(case, **how)
         rounds.append((mesh.n_cells, now, float(out.load.max())))
         out.rounds = list(rounds)
         say(f"{mesh.n_cells} cells, crack {now:.3g} wide: the part carries {out.load.max():.5g} times the load")
@@ -337,4 +410,4 @@ def until_it_breaks(mesher: Callable[[Any], Mesh], setup: Callable[[Mesh], Elast
             return out
         near = np.flatnonzero(out.damage[-1][mesh.cells].max(axis=1) > 0.02)
         now = max(0.5 * now, float(width))
-        ask = SizeField(coarse, growth, mesh.cell_centroids()[near], np.full(len(near), 0.7 * share * now))
+        ask = SizeField(coarse, growth, mesh.cell_centroids()[near], np.full(len(near), 0.7 * wide * now))

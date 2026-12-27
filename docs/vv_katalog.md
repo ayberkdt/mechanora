@@ -261,6 +261,9 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | crack_through_a_plate | analytic | test_crack_growth.py::test_cg7_cg8_through_a_plate | programmes until a crack in the middle of a plate has grown from 5 to 30 mm | integral over Feddersen's K with Tada's correction | 1 % (measured 0.5 %) | fast | code verification |
 | crack_that_turns | analytic | test_crack_growth.py::test_cg10_it_finds_its_way | first turn of a crack at 30, 45 and 60 degrees to the load | largest hoop stress | 0.5 degrees (measured 0.03) | fast | code verification |
 | arc_crack | analytic | test_crack_growth.py::test_cg11_an_arc | K_I and K_II of an arc under pull from all sides | closed form | 1 %, 2 % (measured 0.39, 0.59 %) | fast | code verification |
+| long_crack_breaks | analytic | test_breaking.py::test_br4_a_long_crack | largest load of a plate with an edge crack of 300 mm | K = sqrt(E G) | 5 % (measured 0.3 %) | fast | code verification |
+| bar_with_a_nick | analytic | test_breaking.py::test_br1_br2_a_bar | largest force and energy of a bar that breaks at its smallest section | strength times section, energy times section | 2 %, 12 % (measured 0.9 %, 4 %) | fast | code verification |
+| strip_against_a_crack_band | internal_oracle | test_breaking.py::test_br5_against_a_crack_band | largest force of a notched strip | crack band on even cells | 5 % (measured 2.4 %) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

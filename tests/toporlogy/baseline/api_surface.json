@@ -4116,6 +4116,7 @@
    "attrs": [],
    "class": "SplitEnergy"
   },
+  "cohesive_degradation": "cohesive_degradation(d,a1,k)",
   "crack_density": "crack_density(model)",
   "degradation": "degradation(d,k)",
   "split_energy": "split_energy(eps,lam,mu,split,tangent)"
@@ -5310,6 +5311,12 @@
   "coarser": "coarser(raw,factor)",
   "study_meshes": "study_meshes(a,meshes,say,drawn)"
  },
+ "toporlogy.execution.part_breaking": {
+  "break_part": "break_part(a,q,say)",
+  "breaking_findings": "breaking_findings(t)",
+  "breaking_limit": "breaking_limit(t,q)",
+  "describe_breaking": "describe_breaking(t)"
+ },
  "toporlogy.execution.part_fatigue": {
   "FLOWS": "<float>",
   "life_findings": "life_findings(t,yields,flows)",
@@ -6458,6 +6465,27 @@
   "cantilever_energy": "cantilever_energy(P,D,L,E,nu,width)",
   "mms_case": "mms_case(method,n,nu,fixed,variant,distort,seed,dim,plane)",
   "moduli": "moduli(nu,fixed)"
+ },
+ "toporlogy.fem.mesh.breaking": {
+  "Breaking": {
+   "attrs": [
+    "crack_energy",
+    "run"
+   ],
+   "class": "Breaking"
+  },
+  "BrokenPart": {
+   "attrs": [
+    "began",
+    "cells_over_width",
+    "load",
+    "peak",
+    "turns",
+    "why"
+   ],
+   "class": "BrokenPart"
+  },
+  "until_it_breaks": "until_it_breaks(mesher,setup,strength,energy,width,first,case,share,max_cells,growth,say,cracks,how)"
  },
  "toporlogy.fem.mesh.cad": {
   "CadFace": {
