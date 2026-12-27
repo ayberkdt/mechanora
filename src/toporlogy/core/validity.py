@@ -430,7 +430,7 @@ def limits_of(model: Any, numeric: bool = False) -> tuple[Limit, ...]:
     from toporlogy.core.creep import NortonBaileyCreep, NortonCreep
     from toporlogy.core.creep_plasticity import CreepPlasticJ2
     from toporlogy.core.finite_plasticity import FinitePerzynaHencky
-    from toporlogy.core.hyperelastic import ArrudaBoyce, FiberTension, Gent, MooneyRivlin, Ogden
+    from toporlogy.core.hyperelastic import ArrudaBoyce, FiberTension, Gent, MooneyRivlin, Ogden, Yeoh
     from toporlogy.core.viscoplastic import Perzyna
     out: list[Limit] = []
     if isinstance(model, CohesiveLaw):
@@ -460,6 +460,10 @@ def limits_of(model: Any, numeric: bool = False) -> tuple[Limit, ...]:
         out.append(Limit("not proven", "strong ellipticity", "C01 multiplies the isochoric second invariant, which is "
                          "not polyconvex; ellipticity_range gives the stretches of this law", _HN + ", Lemma 2.4",
                          {"alpha": -2.0}))
+    if isinstance(base, Yeoh) and base.C20 < 0.0:
+        out.append(Limit("not proven", "strong ellipticity", f"C20 = {base.C20:g} is negative: the energy rises with "
+                         "the first invariant everywhere but is not convex in it; ellipticity_range gives the "
+                         "stretches of this law", _OWN, {"C20": base.C20}))
     if isinstance(base, Ogden):
         for a in (a for a in base.alpha if not ogden_term_polyconvex(a)):
             small = abs(a) < 1.0
@@ -468,7 +472,7 @@ def limits_of(model: Any, numeric: bool = False) -> tuple[Limit, ...]:
                              "body either" if small else "") + "; ellipticity_range gives the stretches of this law",
                              _OWN + (" and Ball (1977) as cited in arXiv 2612.12827" if small else ""),
                              {"alpha": float(a)}, warn=small))
-    if isinstance(base, (MooneyRivlin, Gent, ArrudaBoyce, Ogden)):
+    if isinstance(base, (MooneyRivlin, Yeoh, Gent, ArrudaBoyce, Ogden)):
         out.append(Limit("bounded", "volume", "the volumetric energy (ln J)^2 is convex up to J = e", _HN + ", Table 4",
                          {"J": math.e}))
     if isinstance(base, ArrudaBoyce):

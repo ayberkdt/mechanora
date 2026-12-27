@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 37 |
+| PARTIAL | bir bölümü var | 56 | 36 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 30 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 31 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,13 +20,13 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 14 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 15 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: C04, C06, M02, M03, F05, M07, S03, C07, S07, A01, H03.
+Önkoşulları bitmiş işler, planın sırasıyla: C04, C06, M02, F05, M07, S03, C07, S07, A01, H03.
 
 ## Denetimde koşulan iddialar
 
@@ -247,7 +247,7 @@ G3 · **PARTIAL** · önkoşul: S04, C01
 
 ## WP03 — Materials & Constitutive Mechanics
 
-5 PARTIAL, 3 EXISTING_VERIFIED.
+4 PARTIAL, 4 EXISTING_VERIFIED.
 
 ### M01 — Constitutive protocol, history ve tangent
 
@@ -275,13 +275,15 @@ G2 · **PARTIAL** · önkoşul: M01
 
 ### M03 — Finite-strain elastic/hyperelastic families
 
-G2 · **PARTIAL** · önkoşul: M01, C02
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: M01, C02
 
-- **Var:** Neo-Hooke, Mooney–Rivlin, Gent, Arruda–Boyce, Ogden ve lif katkısı; enerjiden bağımsız türevle; eliptikliğin kaybolduğu uzama; analiz dosyasında dört yasa; parça düzeyinde CalculiX ile karşılaştırma.
-- **Eksik:** Yeoh yok; büyük şekil değiştirmede neredeyse sıkışmaz karışık eleman (F-bar, u–p) yok.
-- Kod: `core/hyperelastic.py:MooneyRivlin`, `core/hyperelastic.py:Ogden`, `core/validity.py:ellipticity_range`, `fem/mesh/part_history.py:PartHistory`
-- Test: `test_hyperelastic.py`, `test_fea_finite_history.py`, `test_validity.py`, `test_part_history.py`
-- İddia: `ellipticity_limits`
+- **Var:** Neo-Hooke, Mooney–Rivlin, Yeoh, Gent, Arruda–Boyce, Ogden ve lif katkısı; enerjiden bağımsız türevle; Q4, Q9, T7, H8, T11'de hacim değişimi izdüşümlü (B̄ ve F̄), teğeti enerjiden; hacim ve ortalama gerilmenin hücre bilinmeyeni olduğu başlangıç turları; analiz dosyasında kendiliğinden.
+- **Eksik:** dönel cisimde büyük şekil değiştirme yok (O-ring yok); Mullins yumuşaması, kopma ve ısı–mekanik kauçuk yok; ölçülmüş kauçukla karşılaştırma yok.
+- **Bu programda:** Kauçuk benzeri malzemede (ν ≥ 0,45) hücrenin hacim değişimi tek sayıya ya da doğrusal fonksiyona indiriliyor; analiz dosyası T6 ve T10 yerine orta düğümlü T7 ve T11 kullanıyor. Aynı hücrelerle NGSolve'da kuvvet farkı 2e-14; Cook parçası büyük şekil değiştirmede NGSolve'a %0,1 ile %0,6. Eskiden ν = 0,4999'da doğrusal hücreler yer değiştirmenin %70'ini kaçırıyordu. Yeoh yasası eklendi. RU8 (referansın kendi hatası) ve RU11'in bir satırı kaçtı, iki yanlışlayıcı konuştu; hepsi yazıldı. Karar: PASS.
+- Dilim: [FD_M03_rubber](../foundations/prereg/FD_M03_rubber.md)
+- Kod: `core/hyperelastic.py:Yeoh`, `core/hyperelastic.py:MooneyRivlin`, `core/hyperelastic.py:Ogden`, `fem/mesh/kernels.py:mean_volume`, `fem/mesh/kernels.py:volume_degrees`, `fem/mesh/mesh.py:bubbled`, `fem/mesh/history.py:HistoryProblem`, `fem/mesh/part_history.py:PartHistory`, `core/validity.py:ellipticity_range`
+- Test: `test_rubber.py`, `test_hyperelastic.py`, `test_fea_finite_history.py`, `test_validity.py`, `test_part_history.py`
+- İddia: `nearly_incompressible`
 - Eski dilimler: ASM H1, SB2
 
 ### M04 — Time-dependent plastic, viscoelastic ve creep

@@ -19,7 +19,8 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`nozzle.yaml`](nozzle.yaml) | contour with splines, turned by 30°, symmetry on both cuts, hot gas and coolant | 6 444 T10 | passes |
 | [`bonded_plates.yaml`](bonded_plates.yaml) | two parts of two materials, glued where they touch, with cells that do not fit | 3 288 T10 | passes |
 | [`autofrettage.yaml`](autofrettage.yaml) | body of revolution; a metal that yields; pressed to 550 MPa, released, put to work: a `history` | 32 Q9 | passes; the inside is left in compression |
-| [`rubber_bush.yaml`](rubber_bush.yaml) | rubber with large strains, a pressure that turns with its walls: a `history` with `large` | 668 T6 | passes |
+| [`rubber_bush.yaml`](rubber_bush.yaml) | rubber with large strains, a pressure that turns with its walls: a `history` with `large` | 668 T7 | passes |
+| [`bridge_bearing.yaml`](bridge_bearing.yaml) | rubber with two steel plates in it under the weight of a bridge that moves sideways: a material that hardly changes its volume | 1 946 T7 | passes, reserve factor 1.46 |
 | [`strut.yaml`](strut.yaml) | slender strut with holes and a guided end: buckling factors, natural frequencies while the load acts, a limit on both | 2 142 T10 | passes; buckles at 3.6 times its load |
 | [`crooked_strut.yaml`](crooked_strut.yaml) | steel strut that is 1 mm crooked: a `history` with large displacements and yielding up to 1.5 times its load | 200 Q9 | passes |
 | [`inner_corner.yaml`](inner_corner.yaml) | angle bracket with an inner corner that was drawn sharp: a limit on the largest stress and one on the mean over a distance | 1438 T6 | the first limit cannot be judged |
@@ -30,7 +31,7 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`clamp.yaml`](clamp.yaml) | brittle frame with a strength in tension and another one in compression: index of failure after Mohr and Coulomb; mesh refined | 575 T6 | passes, reserve factor 1.18 |
 | `nafems_*.yaml` | five public benchmarks with known answers: LE1, LE10, LE11, FV32, T4 ([results](../../docs/foundations/prereg/GA10_benchmarks.md)) | 233 to 5 382 | within 0.05 to 1.8 % of the converged values |
 
-**What it does not do:** contact, fatigue, creep, vibration under loads that change in time, collapse of thin shells (a buckling factor is not that). Yielding and large displacements need a `history`; a file without one stays with an elastic part and small displacements, whatever the load. The page of every run says so, too. A limit is only ever compared with the numbers of the model.
+**What it does not do:** contact, creep, the growth of cracks, vibration under loads that change in time, collapse of thin shells (a buckling factor is not that). Yielding and large displacements need a `history`; a file without one stays with an elastic part and small displacements, whatever the load. The page of every run says so, too. A limit is only ever compared with the numbers of the model.
 
 **How places are named.** `where: bore` is a side of the drawing, a face or a set of a mesh file; `where: [bore, left]` several of them. `{x: min}`, `{z: [0, 5]}`, `{x: [80, max]}` and `{set: bore, z: max}` choose by position, `{shape: {type: cylinder, …}}` takes what lies on the surface of a shape. With `units`, every value may carry one: `210 GPa`, `5 kN`, `7850 kg/m^3`. A formula such as `field: "0.2 * (30 - z)"` uses x, y, z and r in the units of the file.
 
@@ -115,6 +116,7 @@ inside a drawing.
 | `j2` | hardening, saturation, rate | metal that yields at `yield` (of the material) by von Mises and hardens in all directions: stress = yield + hardening p + (saturation − yield)(1 − exp(−rate p)) with the plastic strain p; with `history.large` the same in large strains |
 | `chaboche` | **C**, **gamma**, Q, b | metal under loads that change their sign: one backstress for each pair `C`, `gamma`, and isotropic hardening `Q` (1 − exp(−`b` p)); small strains |
 | `mooney_rivlin` | **C10**, C01, **kappa** | rubber: C10 (I1 − 3) + C01 (I2 − 3) + kappa/2 (ln J)^2; without `C01` neo-Hookean |
+| `yeoh` | **C10**, C20, C30, **kappa** | rubber: C10 x + C20 x^2 + C30 x^3 + kappa/2 (ln J)^2 with x = I1 − 3; `C20` may be negative as long as the material does not get weaker |
 | `gent` | **mu**, **Jm**, **kappa** | rubber that locks at I1 − 3 = Jm |
 | `arruda_boyce` | **mu**, **N**, **kappa** | rubber of chains with N links |
 | `ogden` | **mu**, **alpha**, **kappa** | rubber: a sum of powers of the stretches |
@@ -182,7 +184,7 @@ inside a drawing.
 | `modes` | **number**, under | natural frequencies: `modes: 4`, or with `under` a load case or combination that acts all the time; every material needs `rho` |
 | `buckling` | case, held, modes = 2 | `buckling: [{case: push}]`: factors at which the load `case` (or combination) buckles the part, smallest first, `modes` of them; `held`: a case that acts with its full size from the start |
 | `imperfection` | case, held, shape = 1, **size** | `imperfection: [{case: push, size: 0.5 mm}]`: the part deviates from the drawing by its buckling shape number `shape` under the load `case` (with `held` acting), `size` where it moves most, negative to the other side; for a `history` with `large` |
-| `solve` | method = auto, error, peak, rounds = 12, max_cells = 200000 | `error` and `peak`: refine until the estimated energy error, and the change of the largest stress that the limits ask for, are this small; `method`: auto, direct or iterative |
+| `solve` | method = auto, error, peak, rounds = 12, max_cells = 200000, dilatation = auto | `error` and `peak`: refine until the estimated energy error, and the change of the largest stress that the limits ask for, are this small; `method`: auto, direct or iterative; `dilatation`: `auto` lets all points of a cell change their volume together where the material hardly changes it (nu from 0.45 on, rubber) or flows, `full` nowhere, `projected` everywhere |
 | `output` | folder = runs, vtu = True, report = True, points | folder of the runs, file for ParaView, HTML page; `points`: also `points.npz` with the stresses at the integration points as they were calculated |
 <!-- reference: end -->
 

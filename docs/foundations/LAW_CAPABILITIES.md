@@ -7,6 +7,7 @@ Written by `python tests/toporlogy/test_material_point.py --write`: every law is
 | SaintVenantKirchhoff | finite | yes |  | wrapped |  |  |  | yes |  | yes | tangent |
 | NeoHooke | finite | yes | yes | own |  |  |  | yes |  | yes | tangent |
 | MooneyRivlin | finite | yes | yes | wrapped |  | yes |  | yes |  | yes | tangent |
+| Yeoh | finite | yes | yes | wrapped |  | yes |  | yes |  | yes | tangent |
 | Gent | finite | yes | yes | wrapped |  | yes |  | yes |  | yes | tangent |
 | ArrudaBoyce | finite | yes | yes | wrapped |  | yes |  | yes |  | yes | tangent |
 | Ogden | finite | yes | yes | wrapped |  | yes |  | yes |  | yes | tangent |

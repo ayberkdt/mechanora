@@ -173,7 +173,7 @@ def rests_on(a: Analysis, iterative: bool = False) -> list[dict[str, Any]]:
            "heat_in_parts": a.spec["heat"] is not None,
            "heat_in_time": a.spec["heat"] is not None and (a.spec["heat"]["time"] is not None or any(
                isinstance(m["k"], Mapping) for m in a.spec["materials"].values())),
-           "part_life": bool(a.spec["fatigue"]),
+           "part_life": bool(a.spec["fatigue"]), "nearly_incompressible": a.holds_volume,
            "thermal_stress": any(isinstance(m[k], Mapping) for m in a.spec["materials"].values()
                                  for k in ("E", "alpha", "yield")),
            "history_newton": a.spec["history"] is not None,

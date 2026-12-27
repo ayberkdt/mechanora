@@ -68,3 +68,42 @@ RU2 shows that forces and tangents belong to the stated energy, by a second hand
 ## Not here
 
 Bodies of revolution at large strains (refused as before), so no O-ring yet; shells; the arc length still steps with displacements alone; T3 and T4 stay as stiff as they are and are named; contact between rubber faces. Rubber that heals, softens after its first stretch (Mullins) or fails is not in any law here. The texts of Hughes 1980, Simo, Taylor and Pister 1985, Crouzeix and Raviart 1973, Walkington 2000 and Yeoh 1993 were not read; the formulas are derived here.
+
+## Result
+
+First run (`docs/olcumler/fd_m03_ilk_kosu.txt`): 53 passed, 9 failed, 4 were left out for want of NGSolve; with NGSolve these four gave 2 passed and 2 failed.
+
+- Five of the nine (RU11) stopped at a fault of older code. A support that prescribes a cos(π/2) = 6e-17 beside another one that prescribes 0 was a contradiction: the elimination compared the difference with the two numbers and not with the size of the given values. A difference below 1e-14 of the largest given value is none now (`fem/mesh/constraints.py`). After that four passed and one is a missed limit.
+- Four were faults of the tests: a step so small that only rounding was left (RU2, H8), a random movement that turned cells inside out before the calculation (RU3, T11), and an attribute that the outcome of an analysis does not have (RU13, RU16).
+- Three are missed limits: RU8 twice, RU11 once.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| RU1 | at most 1.7e-15; the message names the strain | met |
+| RU2 | forces at most 2.1e-15, tangents 1.5e-15; the equations of the rounds 5.8e-15, order 2.00 | met |
+| RU3 | uniform states 8.5e-12, turned forces 1.9e-14, a turn alone 2.2e-15 κ | met |
+| RU4 | T7 0.387 and 0.388, Q9 0.520 and 0.492, T11 0.0189 and 0.0286; T6 with a linear pressure 0 | met |
+| RU5 | ν = 0.4999: Q9 −0.75 %, T7 +0.71 %, Q4 +2.19 %; with full cells +22.9 (Q9), +22.5 (T6) and +80.1 % (Q4). The theory of thin layers is 2.4 % off. T11 beside H8 0.8 and 1.9 % | met |
+| RU6 | mean stress at ν = 0.4999: Q9 0.084 %, T7 0.301 %, Q4 2.16 %; orders 2.00, 1.43 and 1.00; the tube around its axis at most 0.07 %, in space 0.27 % | met |
+| RU7 | κ/μ = 5000: Q9 −0.06 %, T7 −0.62 %, Q4 −0.57 %; κ/μ = 2: −0.13, −0.18, −0.69 % | met |
+| RU8 | H8 −1.4 % across and −5.1 % along, T11 +4.2 and +2.5 %: **missed** (limit 3 %) | missed as registered, two strict expected failures; see below |
+| RU9 | inner radius at most 0.20 % off, det F within 1.4e-5 of 1, three iterations a step | met |
+| RU10 | 3 or 4 iterations a step for κ/μ = 10, 1e3 and 1e5; Newton's method alone 62 iterations for the four steps; the same end | met |
+| RU11 | Q4 and H8 −0.38 %, Q9 −0.01 %, T6 +0.02 %. Q4 with full cells carries 1.094 times the pressure and not 1.3 times: **missed** | missed as registered, strict expected failure: at large strains the locking of such cells is smaller than S04 measured at small ones |
+| RU12 | Q4 −1.1 %, Q9 −0.03 %, T6 −0.15 %; Q4 with full cells −18.8 % | met |
+| RU13 | as said; gasket 14.01 with `auto` and `projected`, 17.60 with `full`, 13.69 with 504 cells Q9 | met |
+| RU14, RU15 | as said | met |
+| RU16 | reserve 1.46 against yielding of the plates; 36 iterations for ten steps | met |
+
+**RU8 and what came of it.** The forces of a bonded pad converge slowly, because the stress at the edges of the bond has no finite value. Both programs come from above: H8 with 6, 8 and 12 cells through the height gives −2.785, −2.729 and −2.673, NGSolve with finer meshes and higher orders −2.806, −2.790, −2.743 and −2.703, with small cells at the edges −2.671 and −2.591. All rows end between about −2.5 and −2.6; the reference that had been registered, −2.935, is itself about 15 % above that, further than the cells it was to judge. The check says nothing about them, and its limit is not touched.
+
+It was replaced by a sharper one: the same corners of cells in NGSolve, with the same functions and volumes of their own (`pad_on`, `test_ru8_the_same_cells_in_ngsolve`). The forces of the same pad agree to 2.2e-14 for H8 and 9.8e-15 for T11, at 20 % compression and 30 % shear. The two programs share the corners, the law's numbers and the degree of the rules; shape functions, derivatives, assembly and solution are their own.
+
+**Falsifiers.** Two of the four spoke.
+
+- "RU7 or RU8 off by more than 5 %": RU8, H8, 5.1 %. The cause is the reference, see above.
+- "An error in RU5 that grows from ν = 0.45 to 0.4999 by more than three times": Q9 from 0.09 to 0.75 %, Q4 from 0.32 to 2.19 %. The limits hold, but the words of the falsifier are fulfilled. What it was meant to find is an error without end; it was looked for afterwards: at ν = 0.499999 the three errors are 0.76, 0.72 and 2.23 % and fall to a third with cells half the size (`test_ru5_the_error_stops_growing`).
+
+**Before and after.** Of the fourteen older examples only `rubber_bush.yaml` changes: T7 instead of T6, largest principal stress 4.430 → 4.450 MPa, energy −0.43 %, estimated error 8.5 → 5.0 %. The numbers of the other thirteen are the same.
+
+**State.** The acceptance of the plan is met: laws with a declared split and domain, derivatives by a second hand, and nearly incompressible cells beside independent code. No measured piece of rubber was compared.

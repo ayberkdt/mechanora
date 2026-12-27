@@ -23,7 +23,7 @@ from toporlogy.core.cyclic_plasticity import Chaboche, Hill48
 from toporlogy.core.damage import IsotropicDamage
 from toporlogy.core.finite_plasticity import FiniteGTNHencky, FiniteJ2Hencky, FinitePerzynaHencky
 from toporlogy.core.finite_viscoelastic import FiniteMaxwellHencky
-from toporlogy.core.hyperelastic import ArrudaBoyce, FiberTension, Gent, MooneyRivlin, Ogden
+from toporlogy.core.hyperelastic import ArrudaBoyce, FiberTension, Gent, MooneyRivlin, Ogden, Yeoh
 from toporlogy.core.linear_elastic import isotropic_stiffness
 from toporlogy.core.material import OrthotropicStrength
 from toporlogy.core.plane_stress import PlaneStress
@@ -104,6 +104,8 @@ def cases() -> dict[str, LawCase]:
         "MooneyRivlin": LawCase(mooney, 0.20, invalid=(lambda: MooneyRivlin(-0.1 * GR, 0.6 * GR, KR),
                                                     lambda: MooneyRivlin(0.6 * GR, -0.1 * GR, KR),
                                                     lambda: MooneyRivlin(GR, 0.0, 0.0))),
+        "Yeoh": LawCase(Yeoh(0.5 * GR, -0.02 * GR, 0.002 * GR, KR), 0.20,
+                        invalid=(lambda: Yeoh(-GR, 0.0, 0.0, KR), lambda: Yeoh(0.5 * GR, -0.1 * GR, 0.002 * GR, KR))),
         "Gent": LawCase(Gent(GR, 20.0, KR), 0.20, invalid=(lambda: Gent(GR, -1.0, KR), lambda: Gent(-GR, 20.0, KR))),
         "ArrudaBoyce": LawCase(ArrudaBoyce(GR, 8.0, KR), 0.20, invalid=(lambda: ArrudaBoyce(-GR, 8.0, KR),)),
         "Ogden": LawCase(Ogden([0.6 * GR, 0.1 * GR], [2.5, -2.0], KR), 0.20,

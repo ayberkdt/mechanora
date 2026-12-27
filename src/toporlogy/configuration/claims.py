@@ -1307,6 +1307,36 @@ CLAIMS: tuple[Claim, ...] = (
                   P + "FD_C05_cad_meshes.md")),
         "solids of planes, cylinders, cones, spheres and tori; T4 and T10; gmsh 5.0.0",
         "Files of other CAD programs, geometry with gaps, free-form surfaces, thin walls with more than one layer."),
+    Claim(
+        "nearly_incompressible",
+        "Cells whose change of volume is replaced by its projection on a constant (Q4, H8) or a linear function (Q9, "
+        "T7, T11) stay as accurate when the material hardly changes its volume, at small and at large strains.",
+        "Theta = projection of det F in each cell; W(F_bar) with F_bar = (Theta / det F)^(1/3) F; forces and tangent "
+        "derived from that energy",
+        P + "FD_M03_rubber.md",
+        ("an isotropic law, or one that keeps its volume while it flows", "straight or slightly curved cells",
+         "not T3, T4, T6 and T10: an analysis file takes T7 and T11 instead of the last two"),
+        ("toporlogy.fem.mesh.kernels:mean_volume", "toporlogy.fem.mesh.kernels:volume_degrees",
+         "toporlogy.fem.mesh.history:HistoryProblem", "toporlogy.fem.mesh.model:ElasticModel"),
+        (Evidence(T + "test_rubber.py::test_ru8_the_same_cells_in_ngsolve", "external_solver",
+                  "forces of a pad pressed by 20 % and sheared by 30 % against NGSolve on the same cells, relative",
+                  "2.2e-14", P + "FD_M03_rubber.md", ("H8", "T11"), shares=("the corners of the cells",)),
+         Evidence(T + "test_rubber.py::test_ru7_cook_in_ngsolve", "external_solver",
+                  "Cook's membrane at large strains against NGSolve on its own mesh, T7, percent", "0.62",
+                  P + "FD_M03_rubber.md", ("2.0", "5000.0")),
+         Evidence(T + "test_rubber.py::test_ru6_a_spinning_tube", "analytic",
+                  "mean stress of a turning tube with a Poisson's ratio of 0.4999, T7, percent", "0.301",
+                  P + "FD_M03_rubber.md", ("Q4", "Q9", "T7")),
+         Evidence(T + "test_rubber.py::test_ru2_forces_and_tangents_by_other_derivatives", "gradient",
+                  "forces against derivatives of the energy written again in torch, relative", "2.1e-15",
+                  P + "FD_M03_rubber.md", tuple(f"{e}-{w}" for e in ("Q4", "Q9", "T7", "H8", "T11")
+                                                for w in ("all", "some"))),
+         Evidence(T + "test_rubber.py::test_ru5_the_error_stops_growing", "internal_oracle",
+                  "stiffness of a bonded pad with a Poisson's ratio of 0.499999 against a fine mesh, Q9, percent",
+                  "0.76", P + "FD_M03_rubber.md")),
+        "plane parts and small bodies; bulk modulus up to 1e5 times the shear modulus",
+        "A measured piece of rubber. Bodies of revolution at large strains, shells, softening after the first stretch, "
+        "tearing."),
 )
 
 

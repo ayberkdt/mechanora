@@ -258,7 +258,7 @@ def test_dc4_products_in_both_directions(name: str) -> None:
 METHODS = {
     "equations": {"PhysicalJ2", "J2Plasticity", "Perzyna", "DruckerPrager", "Chaboche", "Hill48", "NortonCreep",
                   "NortonBaileyCreep", "CreepPlasticJ2", "GeneralizedMaxwell", "AnisotropicMaxwell", "IsotropicDamage"},
-    "tangent": {"SaintVenantKirchhoff", "NeoHooke", "MooneyRivlin", "Gent", "ArrudaBoyce", "Ogden", "FiberTension",
+    "tangent": {"SaintVenantKirchhoff", "NeoHooke", "MooneyRivlin", "Yeoh", "Gent", "ArrudaBoyce", "Ogden", "FiberTension",
                 "LinearElastic", "ThermoElasticPoint"},
     "differences": {"PlaneStress", "GTN", "AdiabaticPerzyna", "CuringThermoElasticPoint", "CrystallisingThermoElasticPoint",
                     "FiniteJ2Hencky", "FinitePerzynaHencky", "FiniteGTNHencky", "FiniteMaxwellHencky",

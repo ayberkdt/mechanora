@@ -1449,6 +1449,7 @@
     "digest",
     "dim",
     "heat_model",
+    "holds_volume",
     "is_elastic",
     "mesher",
     "part_history",
@@ -3438,6 +3439,19 @@
     "state_fields"
    ],
    "class": "Ogden"
+  },
+  "Yeoh": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "response",
+    "state_fields"
+   ],
+   "class": "Yeoh"
   },
   "arruda_boyce_mu0": "arruda_boyce_mu0(mu,N)"
  },
@@ -5914,6 +5928,7 @@
     "n_rot",
     "nodes",
     "places",
+    "poisson",
     "pressure",
     "pretension",
     "reduce",
@@ -6429,12 +6444,14 @@
     "beyond",
     "factorize",
     "follow",
+    "gradient",
     "integrate",
     "linearize",
     "moves",
     "n_total",
     "respond",
     "restart",
+    "softness",
     "step",
     "tangent_check"
    ],
@@ -6539,12 +6556,14 @@
    ],
    "class": "InvertedElementError"
   },
+  "NEARLY_CONSTANT_VOLUME": "<float>",
   "all_around": "all_around(g)",
   "body_load": "body_load(g,b,ncomp,thickness)",
   "btcb": "btcb(B,C,w,left)",
   "bts": "bts(B,s,w)",
   "cell_blocks": "cell_blocks(ne,bytes_per_cell)",
   "cell_moments": "cell_moments(ref,X,thickness)",
+  "cell_rule": "cell_rule(ref,X,around)",
   "check_beside_axis": "check_beside_axis(X)",
   "check_jacobian": "check_jacobian(detJ,scale,cells,what)",
   "conduction": "conduction(g,k,thickness)",
@@ -6560,13 +6579,19 @@
   "is_curved": "is_curved(ref,X,rtol)",
   "lumped_mass_hrz": "lumped_mass_hrz(M)",
   "mass": "mass(g,rho,ncomp,thickness)",
+  "mean_volume": "mean_volume(v,own,degree,g,there)",
+  "mean_volume_back": "mean_volume_back(y,own,degree)",
   "part_of": "part_of(g,cells)",
   "prestress_stiffness": "prestress_stiffness(dNdx,s,w)",
   "ring_degree": "ring_degree(ref)",
   "ring_strain_matrix": "ring_strain_matrix(g)",
+  "soft_strains": "soft_strains(B,own,degree,n,g,there)",
   "stiffness": "stiffness(g,D,thickness,B)",
   "stiffness_degree": "stiffness_degree(ref)",
-  "strain_matrix": "strain_matrix(dNdx)"
+  "strain_matrix": "strain_matrix(dNdx)",
+  "volume_basis": "volume_basis(g,own,degree)",
+  "volume_degrees": "volume_degrees(ref,nu)",
+  "volume_fit": "volume_fit(own,degree)"
  },
  "toporlogy.fem.mesh.laminate_damage": {
   "NotchedLaminate": {
@@ -6662,6 +6687,7 @@
   }
  },
  "toporlogy.fem.mesh.mesh": {
+  "MIDDLE": "<dict>",
   "Mesh": {
    "attrs": [
     "boundary_facets",
@@ -6686,9 +6712,11 @@
    "class": "Mesh"
   },
   "box": "box(nx,ny,nz,lx,ly,lz,element,origin)",
+  "bubbled": "bubbled(mesh)",
   "perturb": "perturb(mesh,amplitude,seed,curved)",
   "rectangle": "rectangle(nx,ny,lx,ly,element,origin)",
-  "straighten": "straighten(mesh)"
+  "straighten": "straighten(mesh)",
+  "unbubbled": "unbubbled(mesh)"
  },
  "toporlogy.fem.mesh.mixed": {
   "MixedElasticity": {
@@ -6731,6 +6759,7 @@
    ],
    "class": "Act"
   },
+  "DILATATIONS": "<tuple>",
   "Elastic": {
    "attrs": [
     "D",
@@ -6772,6 +6801,7 @@
     "n_rot",
     "nodes",
     "places",
+    "poisson",
     "pressure",
     "pretension",
     "reduce",
@@ -6935,6 +6965,7 @@
   },
   "PartHistory": {
    "attrs": [
+    "calm",
     "checkpoint",
     "fingerprint",
     "reset",
@@ -7127,7 +7158,9 @@
   "ELEMENTS": "<dict>",
   "ReferenceElement": {
    "attrs": [
+    "bubble",
     "grad",
+    "highest",
     "n_nodes",
     "shape",
     "vertex_weights"

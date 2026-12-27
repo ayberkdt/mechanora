@@ -307,6 +307,18 @@ def test_ru5_a_bonded_pad():
     assert old["T6"] > 0.1 and old["Q9"] > 0.1 and old["Q4"] > 0.5
 
 
+def test_ru5_the_error_stops_growing():
+    """Written after the first run, because a falsifier spoke: from ν = 0.45 to 0.4999 the error of Q9 and Q4 grows more than three
+    times. It does not go on: with a bulk modulus a hundred times larger still it is the same."""
+    off = {}
+    for nu in (0.4999, 0.499999):
+        ref = pad("Q9", 12, nu)
+        off[nu] = np.array([pad(e, n, nu) / ref - 1 for e, n in (("Q9", 2), ("T7", 2), ("Q4", 8), ("Q9", 4), ("T7", 4), ("Q4", 16))])
+    near, far = off.values()
+    print("ν = 0.4999", near.round(5), "0.499999", far.round(5))
+    assert np.abs(far / near - 1).max() < 0.05 and (np.abs(near[3:]) < 0.45 * np.abs(near[:3])).all()
+
+
 def test_ru5_a_square_pad():
     for nu in (0.45, 0.4999):
         fine, tet = pad("H8", 8, nu, width=6.0, space=True), pad("T11", 3, nu, width=6.0, space=True)

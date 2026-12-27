@@ -2056,6 +2056,36 @@
    "resolution": "yarı boy hücrede %0,10 ve %0,98 (aynı testin ikinci satırı); satır kayıt olarak kalır",
    "record": "docs/foundations/prereg/FD_C05_cad_meshes.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_rubber.py::test_ru8_a_pad_pressed_and_sheared_in_ngsolve[H8]",
+   "kind": "pre-registered check failed (reference)",
+   "model_backend": "CPU, NGSolve",
+   "reason": "yapışık yastığın kuvveti H8 ile NGSolve'dan %5,1, sınır %3; NGSolve'un kayıtlı ağı kendi sınır değerinin %15 kadar üstünde",
+   "risk": "low",
+   "resolution": "aynı hücrelerle NGSolve'da fark 2e-14 (test_ru8_the_same_cells_in_ngsolve); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_M03_rubber.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_rubber.py::test_ru8_a_pad_pressed_and_sheared_in_ngsolve[T11]",
+   "kind": "pre-registered check failed (reference)",
+   "model_backend": "CPU, NGSolve",
+   "reason": "yapışık yastığın kuvveti T11 ile NGSolve'dan %4,2, sınır %3; NGSolve'un kayıtlı ağı kendi sınır değerinin %15 kadar üstünde",
+   "risk": "low",
+   "resolution": "aynı hücrelerle NGSolve'da fark 2e-14 (test_ru8_the_same_cells_in_ngsolve); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_M03_rubber.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_rubber.py::test_ru11_a_tube_that_flows[Q4-full]",
+   "kind": "pre-registered expectation wrong",
+   "model_backend": "CPU, Q4",
+   "reason": "hacmini her noktada koruyan Q4 hücreleri büyük şekil değiştirmede sınır basıncının 1,094 katını taşıyor, beklenen en az 1,3 kat",
+   "risk": "low",
+   "resolution": "izdüşümlü hücreler (varsayılan) %0,4 içinde; satır yanlış çıkan beklentinin kaydı",
+   "record": "docs/foundations/prereg/FD_M03_rubber.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -2512,6 +2542,13 @@
    "site": "needs_gmsh = [pytest.mark.gmsh, pytest.mark.skipif(importlib.util.find_spec(\"gmsh\") is None, reason=\"gmsh not installed\")]",
    "backend": "gmsh (mesh extra)",
    "covers": "CM1-CM9, CM11-CM13: STEP dosyalarından ve biçimlerden derecelendirilmiş dörtyüzlü ağlar",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_rubber.py",
+   "site": "needs_ngsolve = [pytest.mark.ngsolve, pytest.mark.skipif(ngsolve is None, reason=\"ngsolve not installed\")]",
+   "backend": "ngsolve",
+   "covers": "RU7, RU8: büyük şekil değiştirmede NGSolve ile karşılaştırma",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

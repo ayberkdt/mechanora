@@ -578,29 +578,37 @@
   },
   "M03": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Neo-Hooke, Mooney–Rivlin, Gent, Arruda–Boyce, Ogden ve lif katkısı; enerjiden bağımsız türevle; eliptikliğin kaybolduğu uzama; analiz dosyasında dört yasa; parça düzeyinde CalculiX ile karşılaştırma",
-   "missing": "Yeoh yok; büyük şekil değiştirmede neredeyse sıkışmaz karışık eleman (F-bar, u–p) yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "Neo-Hooke, Mooney–Rivlin, Yeoh, Gent, Arruda–Boyce, Ogden ve lif katkısı; enerjiden bağımsız türevle; Q4, Q9, T7, H8, T11'de hacim değişimi izdüşümlü (B̄ ve F̄), teğeti enerjiden; hacim ve ortalama gerilmenin hücre bilinmeyeni olduğu başlangıç turları; analiz dosyasında kendiliğinden",
+   "missing": "dönel cisimde büyük şekil değiştirme yok (O-ring yok); Mullins yumuşaması, kopma ve ısı–mekanik kauçuk yok; ölçülmüş kauçukla karşılaştırma yok",
    "code": [
+    "core/hyperelastic.py:Yeoh",
     "core/hyperelastic.py:MooneyRivlin",
     "core/hyperelastic.py:Ogden",
-    "core/validity.py:ellipticity_range",
-    "fem/mesh/part_history.py:PartHistory"
+    "fem/mesh/kernels.py:mean_volume",
+    "fem/mesh/kernels.py:volume_degrees",
+    "fem/mesh/mesh.py:bubbled",
+    "fem/mesh/history.py:HistoryProblem",
+    "fem/mesh/part_history.py:PartHistory",
+    "core/validity.py:ellipticity_range"
    ],
    "tests": [
+    "test_rubber.py",
     "test_hyperelastic.py",
     "test_fea_finite_history.py",
     "test_validity.py",
     "test_part_history.py"
    ],
    "claims": [
-    "ellipticity_limits"
+    "nearly_incompressible"
    ],
    "earlier": [
     "ASM H1",
     "SB2"
    ],
-   "slice": ""
+   "slice": "FD_M03_rubber",
+   "decision": "PASS",
+   "result": "Kauçuk benzeri malzemede (ν ≥ 0,45) hücrenin hacim değişimi tek sayıya ya da doğrusal fonksiyona indiriliyor; analiz dosyası T6 ve T10 yerine orta düğümlü T7 ve T11 kullanıyor. Aynı hücrelerle NGSolve'da kuvvet farkı 2e-14; Cook parçası büyük şekil değiştirmede NGSolve'a %0,1 ile %0,6. Eskiden ν = 0,4999'da doğrusal hücreler yer değiştirmenin %70'ini kaçırıyordu. Yeoh yasası eklendi. RU8 (referansın kendi hatası) ve RU11'in bir satırı kaçtı, iki yanlışlayıcı konuştu; hepsi yazıldı."
   },
   "M04": {
    "before": "EXISTING_VERIFIED",

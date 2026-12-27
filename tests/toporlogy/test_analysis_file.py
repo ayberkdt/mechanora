@@ -277,7 +277,9 @@ def test_an9_findings():
             "supports": [{"type": "fixed", "where": "left"}], "loads": [{"type": "force", "where": "right", "force": [0, 0, -1]}]}
     assert codes(run(base)) == set()
     assert "linear_cells" in codes(run(base, mesh={"element": "T4"})) and "coarse" in codes(run(base, mesh={"element": "T4"}))
-    assert "incompressible" in codes(run(base, material={"E": 1e5, "nu": 0.499}))
+    soft = {"E": 1e5, "nu": 0.499}                                                  # since FD_M03 the default cells can do this: a note only
+    assert "incompressible" not in codes(run(base, material=soft))
+    assert "incompressible" in codes(run(base, material=soft, solve={"dilatation": "full"}))
     big = run(base, loads=[{"type": "force", "where": "right", "force": [0, 0, -300]}])
     assert {"yield", "large_displacement"} <= codes(big) and "no yielding" in " ".join(describe(big.summary))
     a = box(2, 2, 2, element="T10")

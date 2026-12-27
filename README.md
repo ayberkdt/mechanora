@@ -50,7 +50,7 @@ is built by [`test_readme_workflow.py`](tests/toporlogy/test_readme_workflow.py)
   hyperelastic laws and small-strain J2 plasticity; classical lamination theory; property records with their
   sources, high-rate strength, crystal texture and lattices;
 - **mechanics:** linear and geometrically non-linear elasticity; Newton and arc-length path following; harmonic and
-  random vibration; modal analysis and linear buckling; periodic homogenisation, also of large voxel cells by FFT; general-mesh elements (Q4, Q9, T3, T6, H8, T4, T10) and a Taylor–Hood u-p formulation;
+  random vibration; modal analysis and linear buckling; periodic homogenisation, also of large voxel cells by FFT; general-mesh elements (Q4, Q9, T3, T6, H8, T4, T10; T7 and T11 for rubber) and a Taylor–Hood u-p formulation;
 - **dynamics:** mass, axes and momentum of bodies that turn; modes that are counted, so that none is missing; the
   largest vibration of a whole band between proven bounds; general damping; random loads on several axes at once;
   rotating structures; large amplitudes; fatigue under stresses out of phase; waves in periodic structures with band
@@ -226,7 +226,8 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   B-basis strengths of a record, with `at: 77 K` those that are known there; the page repeats table and page of every
   number, and what the record does not know is left out and said.
 - **Loads over time** (`history`). Every load case gets a course; metals yield with isotropic or cyclic hardening, rubber
-  and metals stretch far, pressures follow their faces. Stresses that remain are those of the report's last time.
+  and metals stretch far, pressures follow their faces. Rubber hardly changes its volume, which makes ordinary cells far
+  too stiff; such parts get cells that are not. Stresses that remain are those of the report's last time.
 - **How much does it carry?** Buckling factors, also with a load that is held; a part that deviates from its drawing
   (`imperfection`); after the last time of a history the factor of one load can be found instead of given, over the
   limit load and down behind it (`beyond`).
@@ -246,7 +247,7 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   number above -1 and below 0.5`. `analyse FILE --check` stops after the mesh; `analyse --keys load` shows what a load
   can be.
 
-22 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
+23 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
 [`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`. What was built for this in
 which order, against which registered limits and with which misses: [`docs/foundation_plan/`](docs/foundation_plan/README.md).
 
@@ -742,7 +743,7 @@ from toporlogy.core.constitutive import TimeStep
 from toporlogy.fem.mesh.history import HistoryProblem
 from toporlogy.optimization.history_adjoint import HistoryStep, SolvedHistory, external_work
 
-problem = HistoryProblem(mesh, law)                                  # mesh: T3 T6 Q4 Q9 T4 T10 H8, law: any physical law
+problem = HistoryProblem(mesh, law)                                  # any mesh, any physical law; rubber: dilatation="projected"
 path = [HistoryStep(TimeStep(n, 1.0), f, (fixed, zeros)) for n, f in enumerate(loads)]
 run = SolvedHistory(problem, path, scale)                            # scale: one factor per cell, the design
 values, gradients = run.gradients([external_work, lambda h: h.u[-1, tip]])     # one reverse pass for all responses
@@ -957,14 +958,15 @@ Three categories are kept apart, as in 08 of the research plan:
   designed by thickness and angle, not by density. Quadratic cells and load
   histories on a mesh are Python only. Incompatible
   modes do not remove volumetric locking in 3-D on the tested mesh (H8IM error 0.72 at ν = 0.4999); use the
-  Taylor–Hood elements there.
+  Taylor–Hood elements or the general mesh there.
 - **Analysis of a part** ([details](docs/foundations/PART_ANALYSIS.md)). No contact and no motion in time in `analyse`.
   Lives come from elastic stresses and a curve that you bring: none is in the library, no measured life was compared,
   and a part that yields has none. Heat acts on faces that do not change in time. A stiffness that depends on the temperature is that of one
   state in one analysis, and not for histories. Large displacements not for bodies of revolution, bolts and heat.
   Buckling starts from a linear solution; a path beyond the limit load does not follow a branch. The estimated
   error is no bound, and in a history it is that of the elastic part. Without gmsh free solids have cells of one
-  size, and walls thinner than a cell get holes. No STEP file of another CAD program was tried. A bond that ends inside cells is known to one facet. No measured part was compared.
+  size, and walls thinner than a cell get holes. No STEP file of another CAD program was tried. A bond that ends inside cells is known to one facet. Near ν = 0.5 the cells T3 and T4 miss most of the displacement; they are named and not
+  replaced. No measured part and no measured rubber was compared.
 - **Independent references.** The second implementation in the tests has the same author, so it is not another
   team's code; scikit-fem, CalculiX and NGSolve (elements, supports, heat), pyfe3d (shells) and NEML (nine inelastic
   laws) are. The Timoshenko–Goodier three-grid rate check failed (1.34–1.82) because the largest

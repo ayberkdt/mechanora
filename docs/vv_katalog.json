@@ -402,6 +402,52 @@
    "source": "fem/mesh (ElasticProblem, around=True)"
   },
   {
+   "id": "mesh:T7",
+   "dim": 2,
+   "geometry": "triangle",
+   "nodes": 7,
+   "dofs_per_node": 2,
+   "interpolation": "quadratic with a bubble; a linear change of volume in each cell of a material that hardly changes it",
+   "quadrature": "6-point (degree 4)",
+   "physics": [],
+   "locking": "none near nu = 0.5: error in the stiffness of a bonded pad with two layers below 1.5 % for nu = 0.3 to 0.4999",
+   "distortion": "general meshes (toporlogy.fem.mesh); signed detJ checked at every quadrature point and node, inverted or degenerate cells refused; distorted-mesh patch test and MMS rates measured; analysis files take them by themselves for nu from 0.45 on",
+   "references": [
+    "crouzeix_raviart_1973",
+    "hughes_1980",
+    "simo_taylor_pister_1985"
+   ],
+   "evidence": [
+    "tests/toporlogy/test_element_checks.py::test_c02_2_all_elements",
+    "tests/toporlogy/test_rubber.py::test_ru5_a_bonded_pad",
+    "tests/toporlogy/test_rubber.py::test_ru4_the_pairs_are_stable"
+   ],
+   "source": "fem/mesh/mesh.py (bubbled)"
+  },
+  {
+   "id": "mesh:T11",
+   "dim": 3,
+   "geometry": "tetrahedron",
+   "nodes": 11,
+   "dofs_per_node": 3,
+   "interpolation": "quadratic with a bubble; a linear change of volume in each cell of a material that hardly changes it",
+   "quadrature": "14-point (degree 5)",
+   "physics": [],
+   "locking": "none near nu = 0.5: error in the stiffness of a bonded pad with two layers below 1.5 % for nu = 0.3 to 0.4999",
+   "distortion": "general meshes (toporlogy.fem.mesh); signed detJ checked at every quadrature point and node, inverted or degenerate cells refused; distorted-mesh patch test and MMS rates measured; analysis files take them by themselves for nu from 0.45 on",
+   "references": [
+    "crouzeix_raviart_1973",
+    "hughes_1980",
+    "simo_taylor_pister_1985"
+   ],
+   "evidence": [
+    "tests/toporlogy/test_element_checks.py::test_c02_2_all_elements",
+    "tests/toporlogy/test_rubber.py::test_ru5_a_bonded_pad",
+    "tests/toporlogy/test_rubber.py::test_ru4_the_pairs_are_stable"
+   ],
+   "source": "fem/mesh/mesh.py (bubbled)"
+  },
+  {
    "id": "beam",
    "dim": 1,
    "geometry": "straight member in the plane or in space",
@@ -2312,6 +2358,61 @@
    "quantity": "displacement and hoop stress at the inside of a sphere under inner pressure",
    "reference": "Lame",
    "tolerance": "0.2 and 2 % in cells of a tenth of the radius (measured 0.10 and 0.98 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "rubber_on_the_same_cells",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_rubber.py::test_ru8_the_same_cells_in_ngsolve",
+   "quantity": "forces of a bonded pad of rubber, pressed by 20 % and sheared by 30 %, H8 and T11",
+   "reference": "NGSolve: the same corners, own functions, derivatives and equations (u, volume, mean stress)",
+   "tolerance": "1e-10 (measured 2.2e-14)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "cook_membrane_of_rubber",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_rubber.py::test_ru7_cook_in_ngsolve",
+   "quantity": "displacement of Cook's membrane at large strains, bulk modulus 2 and 5000 times the shear modulus",
+   "reference": "NGSolve on its own mesh, order 4 with a continuous mean stress",
+   "tolerance": "0.5 % Q9, 1 % T7, 2 % Q4 (measured at most 0.13, 0.62, 0.69 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "spinning_tube_that_keeps_its_volume",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_rubber.py::test_ru6_a_spinning_tube",
+   "quantity": "displacement, mean stress and hoop stress of a turning tube, nu = 0.4999",
+   "reference": "closed solution in plane strain",
+   "tolerance": "1 % (Q4 5 %), order 1.4 (Q4 0.8)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "tube_of_rubber_in_four_steps",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_rubber.py::test_ru9_a_tube_blown_up",
+   "quantity": "inner radius of a tube blown up to 1.5 times its size, bulk modulus 10 000 times the shear modulus",
+   "reference": "closed form of an incompressible Mooney-Rivlin tube",
+   "tolerance": "1 % (measured 0.20 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "ideal_metal_tube_widened",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_rubber.py::test_ru11_a_tube_that_flows",
+   "quantity": "pressure of an ideally plastic tube at large strains",
+   "reference": "(2/sqrt 3) yield stress ln(b/a) with the radii of now",
+   "tolerance": "2 % (measured 0.38 %)",
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
@@ -7261,6 +7362,21 @@
     "reason": "runs, but locks (L2 error 0.94-0.996 at nu = 0.4999): use the Taylor-Hood elements",
     "evidence": [
      "tests/toporlogy/test_mesh_locking.py::test_l1b_displacement_elements_lock"
+    ],
+    "enforced": ""
+   },
+   {
+    "id": "mesh_nearly_incompressible_mean_volume",
+    "when": {
+     "element": "mesh:Q4|mesh:Q9|mesh:H8|mesh:T7|mesh:T11",
+     "material": "nu_near_0.5",
+     "physics": "ElasticModel|PartHistory"
+    },
+    "status": "SUPPORTED",
+    "reason": "nu from 0.45 on: the change of volume of a cell is constant (Q4, H8) or linear (Q9, T7, T11); small and large strains, linear parts and histories",
+    "evidence": [
+     "tests/toporlogy/test_rubber.py::test_ru5_a_bonded_pad",
+     "tests/toporlogy/test_rubber.py::test_ru7_cook_in_ngsolve"
     ],
     "enforced": ""
    },
