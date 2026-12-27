@@ -1562,6 +1562,13 @@
   "resolve": "resolve(raw)",
   "study_from_dict": "study_from_dict(d,overrides)"
  },
+ "toporlogy.configuration.calibration_file": {
+  "CalibrationFile": {
+   "attrs": [],
+   "class": "CalibrationFile"
+  },
+  "read_calibration_file": "read_calibration_file(source,folder)"
+ },
  "toporlogy.configuration.catalog": {
   "BENCHMARKS": "<tuple>",
   "Benchmark": {
@@ -2040,7 +2047,7 @@
   "param_table": "param_table(params)",
   "read_mapping": "read_mapping(spec,table,path,errors,skip)",
   "read_outline": "read_outline(s,path,errors)",
-  "sides_of": "sides_of(spec,path,errors)",
+  "sides_of": "sides_of(spec,path,errors,of)",
   "typed": "typed(spec,tables,kind,path,errors)"
  },
  "toporlogy.configuration.fatigue_section": {
@@ -2049,6 +2056,7 @@
   "PROGRAMME": "<dict>",
   "life_curve": "life_curve(q)",
   "programme": "programme(q)",
+  "read_columns": "read_columns(path)",
   "read_curve": "read_curve(value,path,errors)",
   "read_programmes": "read_programmes(raw,cases,folder,errors)"
  },
@@ -4493,7 +4501,9 @@
    "class": "EllipticityRange"
   },
   "Excess": {
-   "attrs": [],
+   "attrs": [
+    "of"
+   ],
    "class": "Excess"
   },
   "Limit": {
@@ -5065,6 +5075,15 @@
   "read_tables": "read_tables(text)",
   "run_calculix": "run_calculix(m,folder,case,modes,timeout,threads,edit,own_plane_stress,buckling,held)",
   "with_its_points": "with_its_points(m)"
+ },
+ "toporlogy.execution.calibrate": {
+  "CalibrationRun": {
+   "attrs": [],
+   "class": "CalibrationRun"
+  },
+  "card_of": "card_of(f,c,summary)",
+  "run_calibration": "run_calibration(file)",
+  "write_calibration": "write_calibration(source,out,say)"
  },
  "toporlogy.execution.cli": {
   "main": "main(argv)"
@@ -6456,6 +6475,7 @@
     "follow",
     "gradient",
     "integrate",
+    "limit",
     "linearize",
     "moves",
     "n_total",
@@ -8157,6 +8177,42 @@
   "inverse_load_factors": "inverse_load_factors(ctx,n_modes,case,penal_g,E0,preload_case,cluster_tol,density_threshold,exclude)",
   "reliability": "reliability(mu,diag,spurious_share,localized_share)"
  },
+ "toporlogy.optimization.calibration": {
+  "Calibration": {
+   "attrs": [
+    "at_border",
+    "bend",
+    "determined",
+    "model",
+    "spread"
+   ],
+   "class": "Calibration"
+  },
+  "CalibrationError": {
+   "attrs": [],
+   "class": "CalibrationError"
+  },
+  "LAWS": "<dict>",
+  "LawOfTests": {
+   "attrs": [
+    "any_sign",
+    "inside",
+    "zero"
+   ],
+   "class": "LawOfTests"
+  },
+  "SpecimenTest": {
+   "attrs": [
+    "digest",
+    "held_out"
+   ],
+   "class": "SpecimenTest"
+  },
+  "TESTS": "<dict>",
+  "answer": "answer(law,kind,x)",
+  "calibrate": "calibrate(law,tests,fixed,terms,bounds,starts,seed,kind)",
+  "parameter_names": "parameter_names(law,terms)"
+ },
  "toporlogy.optimization.card_data": {
   "CARD_PROPERTIES": "<dict>",
   "CalibrationRecord": {
@@ -8752,7 +8808,7 @@
   },
   "RANK_RTOL": "<float>",
   "central_jacobian": "central_jacobian(model,theta,scale,rel_step)",
-  "identify": "identify(model,observations,theta0,bounds,names,jacobian,scale,prior,rank_rtol)",
+  "identify": "identify(model,observations,theta0,bounds,names,jacobian,scale,prior,rank_rtol,tolerance,most)",
   "multi_start_identify": "multi_start_identify(model,observations,bounds,names,n_starts,seed,agree_rtol,kwargs)",
   "verify_model_jacobian": "verify_model_jacobian(model,jacobian,theta,scale)",
   "weighted_rms": "weighted_rms(model,observations,theta)"

@@ -1681,6 +1681,33 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         'a third and 1.5 times (measured 0.11 and 0.67)',
         'slow',
     ),
+    (
+        'numbers_of_a_rubber_two_ways',
+        'analytic',
+        'test_calibration.py::test_cl5_two_other_ways_to_fit',
+        'numbers and error bars of four laws of rubber from invented tests',
+        'normal equations on closed forms, MINPACK',
+        '1e-2 of an error bar (measured 1.1e-4)',
+        'fast',
+    ),
+    (
+        'error_bars_against_chance',
+        'analytic',
+        'test_calibration.py::test_cl4_error_bars_are_as_large_as_they_should_be',
+        'distance of the fitted from the true numbers over 60 draws of the scatter',
+        'chi-square distribution',
+        'four standard deviations of the mean (measured 2.16 for 2 and 3.14 for 3)',
+        'fast',
+    ),
+    (
+        'force_with_a_calibrated_card',
+        'internal_oracle',
+        'test_calibration.py::test_cl9_the_card_in_a_part',
+        'force on a cell that uses the card of a calibration, seven laws',
+        'the law of the fit',
+        '1e-7',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

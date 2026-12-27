@@ -233,6 +233,10 @@ def check_history(s: HistorySolution) -> list[Finding]:
     if s.beyond is not None:
         out += _beyond(s.beyond)
     for quantity, (t, x) in s.left().items():
+        if x.of:
+            out.append(Finding("warning", "beyond_tests", f"from t = {t:.4g} on, {x}: the tests behind the numbers of "
+                                                          "this material do not go so far, there the law is a guess"))
+            continue
         why = "small strains and rotations; history.large: true is for larger ones" if quantity in (
             "rotation", "strain") else "the range of the law"
         out.append(Finding("warning", "range", f"from t = {t:.4g} on the part leaves the range of {why}: {x}"))

@@ -163,6 +163,7 @@ maximum member size. It keeps the part in one body and exports a smoothed STL wi
 | `run CONFIG [--set key.path=value] [--sweep key.path=v1,v2]` | one run, or every combination of a sweep (`sweep.csv`) |
 | `validate CONFIG` | build the study and check the boundary conditions without optimising |
 | `analyse FILE [--check]` | stresses, displacements, temperatures and frequencies of a part from one file ([below](#analysing-a-part)); `--check` only meshes it and looks at supports and names |
+| `calibrate FILE` | numbers of a material law from the tables of tests: error bars, what the tests cannot tell, tests that were held out, and a material card that `analyse` takes ([`examples/calibration/`](examples/calibration/README.md)) |
 | `crosscheck FILE` | the same file here and in CalculiX, number beside number; without that program NOT VERIFIED |
 | `benchmarks [NAME] [--run]` | benchmarks whose reference, limit and falsifier are written down in a file before the run ([`science/benchmarks/`](science/benchmarks/README.md)); every run is kept, also one that fails |
 | `datasets [NAME] [--check DIR]` | published measurements to compare with: source, licence, state of the files |
@@ -226,6 +227,9 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
 - **Materials** with their sources: `material: {catalog: al_6061_t6}` takes stiffness, density, conductivity and A- or
   B-basis strengths of a record, with `at: 77 K` those that are known there; the page repeats table and page of every
   number, and what the record does not know is left out and said.
+- **Your own material.** `toporlogy calibrate` fits a law of rubber or of a metal that is strained back and forth to
+  your tables and writes a card, `material: {card: FILE}`. It names the numbers that the tests cannot tell and gives no
+  card then, compares the law with tests that you held back, and an analysis says where a part goes beyond the tests.
 - **Loads over time** (`history`). Every load case gets a course; metals yield with isotropic or cyclic hardening, rubber
   and metals stretch far, pressures follow their faces. Rubber hardly changes its volume, which makes ordinary cells far
   too stiff; such parts get cells that are not. Stresses that remain are those of the report's last time.
@@ -944,6 +948,7 @@ Three categories are kept apart, as in 08 of the research plan:
 | Parts from a file | NAFEMS LE1, LE10, LE11, T4 and FV32 (targets as other programs publish them) and NGSolve with cells of order 5 to 10 | 0.05 %, 1.8 %, 0.4 %, 0.01 % and at most 0.1 % from the converged values | `test_fe_benchmarks.py` |
 | Supports, ties, loads, heat, frequencies | CalculiX 2.21 on the same mesh | to the digits of its files; up to 2e-3 where it integrates more coarsely | `test_mesh_model.py`, `test_fe_benchmarks.py` |
 | Parts that yield, stretch, buckle | CalculiX 2.21 on the same mesh: metal and rubber with large displacements, autofrettage, buckling factors also with a held load, an arch at and beyond its limit load | 3e-7 to 3e-5, except where that program calculates something else (its plane cell of four nodes in buckling, pressures that turn) | `test_part_history.py`, `test_stability.py`, `test_beyond.py` |
+| Numbers of a material from its tests | invented data: closed forms, the χ² distribution of the errors over 60 to 120 draws, normal equations and MINPACK on the same tables, a part that uses the card | numbers and error bars equal to 1e-4 of a bar; the force in the part to 1e-7 | `test_calibration.py` |
 | Limit loads, buckling, paths beyond them | closed forms: tubes, a sphere and a notched strip of an ideal metal; columns, a plate, rings, a narrow beam; a flat arch, a bar that necks, a rubber balloon | 0.998 to 1.042; at most 1.1 %; at most 1.1 % | `test_limit_loads.py`, `test_stability.py`, `test_beyond.py` |
 | Another team's shell | pyfe3d 0.12.3, quadrilateral with the same transverse shear stiffness | frequencies 0.02 %, buckling 0.03 % | `test_shell_crosscheck.py` |
 | Published tests: printed IN625 | yield stress at 30° and 60° from 0°, 45°, 90° with Hill 1948, blind (Moser et al. 2024) | failed: mean error 23.4 MPa, the isotropic criterion has 10.2 MPa | `test_in625_orientation.py` |
@@ -969,7 +974,7 @@ Three categories are kept apart, as in 08 of the research plan:
   Buckling starts from a linear solution; a path beyond the limit load does not follow a branch. The estimated
   error is no bound, and in a history it is that of the elastic part. Without gmsh free solids have cells of one
   size, and walls thinner than a cell get holes. No STEP file of another CAD program was tried. A bond that ends inside cells is known to one facet. Near ν = 0.5 the cells T3 and T4 miss most of the displacement; they are named and not
-  replaced. No measured part and no measured rubber was compared.
+  replaced. No measured part and no measured rubber was compared, and `calibrate` has seen invented tests only.
 - **Independent references.** The second implementation in the tests has the same author, so it is not another
   team's code; scikit-fem, CalculiX and NGSolve (elements, supports, heat), pyfe3d (shells) and NEML (nine inelastic
   laws) are. The Timoshenko–Goodier three-grid rate check failed (1.34–1.82) because the largest

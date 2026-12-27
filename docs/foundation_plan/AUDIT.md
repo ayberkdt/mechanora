@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 35 |
+| PARTIAL | bir bölümü var | 56 | 34 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 32 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 33 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,13 +20,13 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 16 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 17 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: C04, C06, M02, F05, M07, C07, M08, S06, S07, A01, H03.
+Önkoşulları bitmiş işler, planın sırasıyla: C04, C06, M02, F05, C07, M08, S06, S07, V06, A01, H03.
 
 ## Denetimde koşulan iddialar
 
@@ -249,7 +249,7 @@ G3 · **PARTIAL** · önkoşul: S04, C01
 
 ## WP03 — Materials & Constitutive Mechanics
 
-4 PARTIAL, 4 EXISTING_VERIFIED.
+3 PARTIAL, 5 EXISTING_VERIFIED.
 
 ### M01 — Constitutive protocol, history ve tangent
 
@@ -313,13 +313,15 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: V01, M01
 
 ### M07 — Parameter identification ve blind data validation
 
-G2 · **PARTIAL** · önkoşul: M01, M06
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: M01, M06
 
-- **Var:** Ağırlıklı en küçük kareler, önsel, duyarlık sırası, belirlenemeyen birleşimin adı; Prony ve Norton uydurma; dosyada tutulan iki ölçüm kümesi ve kör karşılaştırma.
-- **Eksik:** çok parçalı (kupon, yük yolu) ayırma ile uydurma tek yolda değil; belirsizliğin parçaya aktarımı elle.
-- Kod: `optimization/identification.py:identify`, `optimization/material_identification.py:identifiability_report`, `optimization/measured_data.py:read_measured`
-- Test: `test_identification.py`, `test_material_identification.py`, `test_measured_data.py`
-- İddia: `open_hole_strength`
+- **Var:** Beş kauçuk yasası (tek eksen, geniş şerit, iki eksen) ve J2 ile Chaboche (ileri geri çekilen çubuk); ağırlıklı en küçük kareler, birçok başlangıç, yasanın sınırı boyunca uydurma; çubukta güncellemenin kesin türevi; belirlenebilirlik, kovaryans ve eğriliği (`bend`); ayrı tutulan deney, bir deney çıkarılarak uydurma; özetleri olan kayıt, aynı dosyayla aynı baytlar; kartın analizde kullanımı ve deney aralığının her adımda denetimi; Prony ve Norton uydurma (ayrı işlevler).
+- **Eksik:** ölçülmüş kupon yok; hız, sıcaklık ve zaman içeren deneyler bu komutta yok; belirsizlik karttan parçaya kendiliğinden taşınmıyor; eğri boyunca giden (bağımlı) ölçüm hatası yok.
+- **Bu programda:** `python -m toporlogy calibrate DOSYA`: numune tablolarından yasanın sayıları, hata payları, belirlenemeyen sayıların adı, uydurmaya hiç girmeyen deneyle karşılaştırma ve malzeme kartı; `material: {card: …}` kartı parça analizine veriyor, parça deneylerin ötesine geçerse söylüyor. Bilinen sayılar 4e-13'e geri geliyor, hata payları 60–120 çekilişte olması gerektiği kadar; NumPy normal denklemleri ve MINPACK ile fark hata payının 1,1e-4'ü. %1,5 saçılmalı tek çekmede J2 beklentisi kaçtı (deney pekleşmeyi görmüyor). Gerçek malzeme verisi yok: NOT VERIFIED. Karar: PASS.
+- Dilim: [FD_M07_calibration](../foundations/prereg/FD_M07_calibration.md)
+- Kod: `optimization/calibration.py:calibrate`, `optimization/calibration.py:answer`, `configuration/calibration_file.py:read_calibration_file`, `execution/calibrate.py:write_calibration`, `optimization/identification.py:identify`, `optimization/material_identification.py:identifiability_report`, `core/update_derivative.py:update_derivative`, `fem/mesh/history.py:HistoryProblem`
+- Test: `test_calibration.py`, `test_identification.py`, `test_material_identification.py`, `test_measured_data.py`
+- İddia: `material_calibration`, `open_hole_strength`
 - Eski dilimler: D, SB5
 
 ### M05 — Finite-strain inelastic & regularized damage

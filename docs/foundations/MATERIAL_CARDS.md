@@ -122,6 +122,8 @@ The label of a card follows from these classes: `demonstration` as soon as one n
 kappa), `arruda_boyce` (mu, N, kappa), `ogden` (mu, alpha, kappa), `cohesive` (penalty [Pa/m], normal_strength, shear_strength, G_Ic, G_IIc
 [`units.toughness`], eta; `history`: `frozen` or `current`, whether the toughness follows a mode ratio that changes, `core/cohesive.py`), `orthotropic` (E1, E2, E3, G12, G13, G23, nu12, nu13, nu23). A card may also hold only properties, without a model.
 
+**In an analysis file.** `material: {card: FILE}` takes the law and its numbers from a card (`physical_j2`, `finite_j2`, `chaboche` and the five laws of rubber); `strength`, `alpha`, `rho` and so on can stand beside it. The results repeat every number with its class and error bar and the digest of the card. A history compares every step with the ranges `strain`, `stretch`, `volume` and `stress` of the card, for the cells of that material (`HistoryProblem.limit`), and says from when on the part leaves them; with `extrapolation: forbid` it stops there. `toporlogy calibrate` writes such cards from the tests of a material (`MATERIAL_IDENTIFICATION.md`). Numbers that depend on the temperature are not taken over from a card.
+
 **Limits in a calculation.** `HistoryProblem(mesh, card.model, validity=card.validity, on_outside=card.on_outside)` compares every step with the ranges of the
 card. With `extrapolation: forbid` a step outside is rejected, otherwise a warning is given. The rubber laws need a range of stretches, and a card is refused when its
 ranges contain a state at which the law loses strong ellipticity (`prereg/SB2_validity.md`).

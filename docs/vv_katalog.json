@@ -2449,6 +2449,39 @@
    "runtime": "slow",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "numbers_of_a_rubber_two_ways",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_calibration.py::test_cl5_two_other_ways_to_fit",
+   "quantity": "numbers and error bars of four laws of rubber from invented tests",
+   "reference": "normal equations on closed forms, MINPACK",
+   "tolerance": "1e-2 of an error bar (measured 1.1e-4)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "error_bars_against_chance",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_calibration.py::test_cl4_error_bars_are_as_large_as_they_should_be",
+   "quantity": "distance of the fitted from the true numbers over 60 draws of the scatter",
+   "reference": "chi-square distribution",
+   "tolerance": "four standard deviations of the mean (measured 2.16 for 2 and 3.14 for 3)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "force_with_a_calibrated_card",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_calibration.py::test_cl9_the_card_in_a_part",
+   "quantity": "force on a cell that uses the card of a calibration, seven laws",
+   "reference": "the law of the fit",
+   "tolerance": "1e-7",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

@@ -251,10 +251,13 @@ class _Sums:
 
 
 class PartHistory:
-    """See the module notes. ``laws``: a law, or region → law. ``dilatation``: auto | full | projected. :meth:`run` goes
-    on from the state that is there; :meth:`checkpoint` and :meth:`restore` keep it for another process."""
+    """See the module notes. ``laws``: a law, or region → law. ``dilatation``: auto | full | projected. ``within``:
+    region (None: all of the part) → (name, ranges, warn | stop), what the tests behind a law cover, see
+    :meth:`~toporlogy.fem.mesh.history.HistoryProblem.limit`. :meth:`run` goes on from the state that is there;
+    :meth:`checkpoint` and :meth:`restore` keep it for another process."""
 
-    def __init__(self, model: ElasticModel, laws: Any = None, large: bool = False, dilatation: str = "auto") -> None:
+    def __init__(self, model: ElasticModel, laws: Any = None, large: bool = False, dilatation: str = "auto",
+                 within: Mapping[Any, tuple[str, Mapping[str, tuple[float, float]], str]] | None = None) -> None:
         self.model, self.large = model, bool(large)
         mesh = model.mesh
         if model.factor is not None:
@@ -296,6 +299,9 @@ class PartHistory:
                                  dilatation=self._cells(flat) if dilatation == "auto" else dilatation)
         self.hp.in_space = model.dim == 2 and model.plane == "strain"
         self.hp.extra = model.n_total - model.n
+        for name, (who, ranges, how) in (within or {}).items():
+            self.hp.limit(who, np.arange(mesh.n_cells) if name is None else np.atleast_1d(mesh.region(str(name))),
+                          ranges, how)
         if model.springs_K:
             added = sp.csr_matrix((model.n_total, model.n_total))
             for S in model.springs_K:
@@ -400,8 +406,9 @@ class PartHistory:
 
     def fingerprint(self) -> str:
         """Digest of the part with its conditions and loads, and of the laws; not of courses and steps."""
+        stops = {name: [cells, ranges] for name, cells, ranges, how in self.hp.within if how == "stop"}
         return digest({"part": self.model.fingerprint(), "laws": [_told(v) for v in self.laws], "large": self.large,
-                       "of": self.law_of, "soft": self.hp.soft})
+                       "of": self.law_of, "soft": self.hp.soft, **({"stops": stops} if stops else {})})
 
     def checkpoint(self) -> dict[str, np.ndarray]:
         """The present state as plain arrays: ``numpy.savez(file, **p.checkpoint())``."""
@@ -839,12 +846,17 @@ class HistorySolution(ModelSolution):
         return None if p is None else self._spread(p[..., None], degree, geometry, cells)[..., 0]
 
     def left(self) -> dict[str, tuple[float, Excess]]:
-        """What left its range of validity: quantity → (first time, the largest excess)."""
+        """What left its range of validity: quantity (with the name of a material before it, if it is its range) →
+        (first time, the largest excess)."""
         out: dict[str, tuple[float, Excess]] = {}
+
+        def far(x: Excess) -> float:
+            return max(x.low - x.value, x.value - x.high)
         for q in self.log:
             for x in q["outside"]:
-                t, most = out.get(x.quantity, (q["t"], x))
-                out[x.quantity] = t, x if abs(x.value) >= abs(most.value) else most
+                key = f"{x.of}: {x.quantity}" if x.of else x.quantity
+                t, most = out.get(key, (q["t"], x))
+                out[key] = t, x if (far(x) >= far(most) if x.of else abs(x.value) >= abs(most.value)) else most
         return out
 
     def imbalance(self, case: str | None = None) -> float:

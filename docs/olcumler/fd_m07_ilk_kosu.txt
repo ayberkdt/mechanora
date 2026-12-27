@@ -1,0 +1,519 @@
+First run of tests/toporlogy/test_calibration.py on commit 9d435be, 27 December 2026, Python 3.13, NumPy 2.5.3, one thread.
+
+== -m 'not slow'
+E........................F................................               [100%]
+==================================== ERRORS ====================================
+__________________________ ERROR at setup of tests_of __________________________
+file /home/claude/toporlogy/tests/toporlogy/test_calibration.py, line 57
+  def tests_of(law: str, numbers: Mapping[str, float], which: Mapping[str, Any], part: float = 0.01, rng: Any = None, held: tuple[str, ...] = ()
+E       fixture 'law' not found
+>       available fixtures: _environment_in_the_junit_report, anyio_backend, anyio_backend_name, anyio_backend_options, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, testrun_uid, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, worker_id
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/claude/toporlogy/tests/toporlogy/test_calibration.py:57
+=================================== FAILURES ===================================
+________________ test_cl7_the_fit_does_not_see_what_is_held_out ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1536/test_cl7_the_fit_does_not_see_0')
+
+    def test_cl7_the_fit_does_not_see_what_is_held_out(tmp_path: Path) -> None:
+        """Other numbers in the table that is held out, another limit: the same fit to the last bit; only the verdict changes."""
+        p, rng = {**RUBBERS["yeoh"], "kappa": 1000.0}, np.random.default_rng(9)
+        T = tests_of("yeoh", p, {"uniaxial": UNI, "planar": PLANAR, "equibiaxial": EQUI}, 0.01, rng, ("equibiaxial",))
+        wild = [t if not t.held_out else SpecimenTest(t.name, t.kind, np.linspace(1.2, 6.0, 40), np.linspace(50.0, -90.0, 40), 7.0, True) for t in T]
+        same = [calibrate("yeoh", v, {"kappa": 1000.0}, kind="synthetic") for v in (T, wild, T[:2])]
+        for c in same[1:]:
+            assert c.values == same[0].values and c.std == same[0].std and c.at_border == same[0].at_border and c.agree == same[0].agree
+            assert c.left_out == same[0].left_out
+        more = {"fixed": {"kappa": 1000.0}, "accept": {"misfit": 0.04}}
+        good, _, code = run_file(tmp_path, spec("yeoh", write_tests(tmp_path, T), **more))
+        bad, _, other = run_file(tmp_path, spec("yeoh", write_tests(tmp_path, wild), **more))
+>       assert good["parameters"] == bad["parameters"] and good["correlation"] == bad["correlation"] and good["remarks"] == bad["remarks"]
+E       AssertionError: assert ({'C10': {'val... 'std': None}} == {'C10': {'val... 'std': None}}
+E
+E         Omitting 4 identical items, use -vv to show
+E         Use -v to get more diff and {'parameters'...353959, 1.0]]} == {'parameters'...353959, 1.0]]}
+E
+E         Omitting 2 identical items, use -vv to show
+E         Use -v to get more diff and [] == ['equibiaxial...an this test']
+E
+E         Right contains one more item: 'equibiaxial: neighbouring differences follow each other (correlation 0.93): the law has another shape than this test'
+E         Use -v to get more diff)
+
+tests/toporlogy/test_calibration.py:266: AssertionError
+==================================== PASSES ====================================
+________________ test_cl1_the_answer_of_a_rubber[arruda_boyce] _________________
+----------------------------- Captured stdout call -----------------------------
+CL1 arruda_boyce, uniaxial: 1.9e-03, 1.9e-04, 1.9e-05, 1.9e-06
+CL1 arruda_boyce, planar: 2.2e-03, 2.2e-04, 2.2e-05, 2.2e-06
+CL1 arruda_boyce, equibiaxial: 1.1e-02, 1.1e-03, 1.1e-04, 1.1e-05
+____________________ test_cl1_the_answer_of_a_rubber[gent] _____________________
+----------------------------- Captured stdout call -----------------------------
+CL1 gent, uniaxial: 1.7e-03, 1.7e-04, 1.7e-05, 1.7e-06
+CL1 gent, planar: 2.0e-03, 2.0e-04, 2.0e-05, 2.0e-06
+CL1 gent, equibiaxial: 9.5e-03, 9.7e-04, 9.7e-05, 9.7e-06
+________________ test_cl1_the_answer_of_a_rubber[mooney_rivlin] ________________
+----------------------------- Captured stdout call -----------------------------
+CL1 mooney_rivlin, uniaxial: 9.3e-04, 9.3e-05, 9.3e-06, 9.3e-07
+CL1 mooney_rivlin, planar: 1.7e-03, 1.7e-04, 1.7e-05, 1.7e-06
+CL1 mooney_rivlin, equibiaxial: 5.0e-03, 5.1e-04, 5.1e-05, 5.1e-06
+____________________ test_cl1_the_answer_of_a_rubber[ogden] ____________________
+----------------------------- Captured stdout call -----------------------------
+CL1 ogden, uniaxial: 1.6e-03, 1.6e-04, 1.6e-05, 1.6e-06
+CL1 ogden, planar: 2.0e-03, 2.0e-04, 2.0e-05, 2.0e-06
+CL1 ogden, equibiaxial: 8.7e-03, 8.8e-04, 8.8e-05, 8.8e-06
+____________________ test_cl1_the_answer_of_a_rubber[yeoh] _____________________
+----------------------------- Captured stdout call -----------------------------
+CL1 yeoh, uniaxial: 1.0e-03, 1.0e-04, 1.0e-05, 1.0e-06
+CL1 yeoh, planar: 1.5e-03, 1.5e-04, 1.5e-05, 1.5e-06
+CL1 yeoh, equibiaxial: 5.9e-03, 6.0e-04, 6.0e-05, 6.0e-06
+_________________ test_cl2_derivatives_along_a_path[chaboche] __________________
+----------------------------- Captured stdout call -----------------------------
+CL2 chaboche, E: 1.7e-11, largest 355
+CL2 chaboche, nu: 5.1e-11, largest 2.92e-10
+CL2 chaboche, yield: 1.4e-11, largest 223
+CL2 chaboche, Q: 3.1e-12, largest 14.2
+CL2 chaboche, b: 3.4e-12, largest 11.6
+CL2 chaboche, C[0]: 1.2e-11, largest 110
+CL2 chaboche, gamma[0]: 9.7e-12, largest 108
+CL2 chaboche, C[1]: 2.9e-12, largest 42.9
+CL2 chaboche, gamma[1]: 2.4e-12, largest 4.78
+____________________ test_cl2_derivatives_along_a_path[j2] _____________________
+----------------------------- Captured stdout call -----------------------------
+CL2 j2, E: 1.2e-12, largest 503
+CL2 j2, nu: 2.1e-12, largest 6.8e-14
+CL2 j2, yield: 1.3e-12, largest 183
+CL2 j2, hardening: 1.5e-12, largest 19.5
+CL2 j2, saturation: 1.4e-12, largest 237
+CL2 j2, rate: 1.2e-12, largest 26.8
+_______________ test_cl3_known_numbers_come_back[mooney_rivlin] ________________
+----------------------------- Captured stdout call -----------------------------
+CL3 mooney_rivlin: C10 5e-14, C01 3e-13; 4 of 4 starts
+____________________ test_cl3_known_numbers_come_back[yeoh] ____________________
+----------------------------- Captured stdout call -----------------------------
+CL3 yeoh: C10 2e-16, C20 3e-15, C30 4e-15; 4 of 4 starts
+____________________ test_cl3_known_numbers_come_back[gent] ____________________
+----------------------------- Captured stdout call -----------------------------
+CL3 gent: mu 1e-15, Jm 4e-14; 4 of 4 starts
+________________ test_cl3_known_numbers_come_back[arruda_boyce] ________________
+----------------------------- Captured stdout call -----------------------------
+CL3 arruda_boyce: mu 3e-16, N 1e-15; 4 of 4 starts
+___________________ test_cl3_known_numbers_come_back[ogden] ____________________
+----------------------------- Captured stdout call -----------------------------
+CL3 ogden: mu[0] 6e-14, alpha[0] 3e-14, mu[1] 4e-13, alpha[1] 3e-13; 4 of 4 starts
+_____________________ test_cl3_known_numbers_come_back[j2] _____________________
+----------------------------- Captured stdout call -----------------------------
+CL3 j2: E 7e-16, yield 2e-16, hardening 2e-14, saturation 2e-15, rate 8e-15; 3 of 4 starts
+__________________ test_cl3_known_numbers_come_back[chaboche] __________________
+----------------------------- Captured stdout call -----------------------------
+CL3 chaboche: E 7e-16, yield 2e-16, Q 3e-14, b 5e-14, C[0] 8e-16, gamma[0] 3e-16, C[1] 7e-16, gamma[1] 2e-15; 4 of 4 starts
+______ test_cl4_error_bars_are_as_large_as_they_should_be[mooney_rivlin] _______
+----------------------------- Captured stdout call -----------------------------
+CL4 mooney_rivlin: 60 draws, inside 95 %: 95, 95 %; mean square 2.16 for 2; mean 0.43; p of the distribution 0.574
+___________ test_cl4_error_bars_are_as_large_as_they_should_be[yeoh] ___________
+----------------------------- Captured stdout call -----------------------------
+CL4 yeoh: 60 draws, inside 95 %: 92, 87, 95 %; mean square 3.14 for 3; mean 0.06; p of the distribution 0.493
+________________ test_cl5_two_other_ways_to_fit[mooney_rivlin] _________________
+----------------------------- Captured stdout call -----------------------------
+CL5 mooney_rivlin: numbers 2.3e-04 of an error bar, error bars 8.1e-05, correlation 7.2e-07
+_____________________ test_cl5_two_other_ways_to_fit[yeoh] _____________________
+----------------------------- Captured stdout call -----------------------------
+CL5 yeoh: numbers 7.6e-13 of an error bar, error bars 7.8e-04, correlation 3.3e-04
+_____________________ test_cl5_two_other_ways_to_fit[gent] _____________________
+----------------------------- Captured stdout call -----------------------------
+CL5 gent: numbers 8.8e-05 of an error bar, error bars 1.9e-04, correlation 4.6e-05
+____________________ test_cl5_two_other_ways_to_fit[ogden] _____________________
+----------------------------- Captured stdout call -----------------------------
+CL5 ogden: numbers 1.1e-04 of an error bar, error bars 3.9e-05, correlation 5.5e-06
+________ test_cl6_what_the_tests_cannot_tell[Poisson's ratio of a bar] _________
+----------------------------- Captured stdout call -----------------------------
+CL6 Poisson's ratio of a bar: ['the tests do not see nu: its error bar is larger than its value; give it under fixed', 'nu ends at the border of what is allowed for it']
+________ test_cl6_what_the_tests_cannot_tell[a bar that does not yield] ________
+----------------------------- Captured stdout call -----------------------------
+CL6 a bar that does not yield: ['the tests do not tell saturation and hardening apart: a combination of them changes too little in the tests; fix one of them or add another kind of test', 'the tests do not see yield: its error bar is larger than its value; give it under fixed', 'the tests do not see rate: its error bar is larger than its value; give it under fixed', 'hardening is known only to 1777245286 %: other values of it fit the tests nearly as well']
+___________ test_cl6_what_the_tests_cannot_tell[a wide strip alone] ____________
+----------------------------- Captured stdout call -----------------------------
+CL6 a wide strip alone: ['the tests do not tell C01 and C10 apart: a combination of them changes too little in the tests; fix one of them or add another kind of test', 'C10 ends at the border of what is allowed for it', 'C01 is known only to 513 %: other values of it fit the tests nearly as well']
+______ test_cl6_what_the_tests_cannot_tell[the bulk modulus of a rubber] _______
+----------------------------- Captured stdout call -----------------------------
+CL6 the bulk modulus of a rubber: ['the tests do not tell kappa, C10, C30 and C20 apart: a combination of them changes too little in the tests; fix one of them or add another kind of test']
+_____________ test_cl8_a_wrong_law_and_a_scatter_that_is_too_small _____________
+----------------------------- Captured stdout call -----------------------------
+CL8 yeoh: spread 0.98, held out 1.6 % confirmed, remarks []
+CL8 mooney_rivlin: spread 1.73, held out 32.4 % refuted, remarks ['C01 is known only to 111 %: other values of it fit the tests nearly as well', 'the points lie 1.7 times farther from the law than their scatter says: another law, or a larger scatter than stated', 'uniaxial: neighbouring differences follow each other (correlation 0.55): the law has another shape than this test', 'planar: neighbouring differences follow each other (correlation 0.74): the law has another shape than this test', 'uniaxial far: neighbouring differences follow each other (correlation 0.79): the law has another shape than this test']
+CL8: spread 2.94 for a third of the scatter
+__________________ test_cl9_the_card_in_a_part[mooney_rivlin] __________________
+----------------------------- Captured stdout call -----------------------------
+1 cells H8, 8 nodes
+uniaxial_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 24 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                       0.029098  3.9983e+06    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -333.64, 0, 0
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_mo0/uniaxial
+CL9 mooney_rivlin, uniaxial: 333.63649 N and 333.63649 N
+1 cells H8, 8 nodes
+planar_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 19 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                       0.022355  2.7351e+06    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -307.14, 0, 0
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_mo0/planar
+CL9 mooney_rivlin, planar: 307.13634 N and 307.13634 N
+1 cells H8, 8 nodes
+equibiaxial_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 24 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                       0.018029  2.4169e+06    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -302.61, 0, 0
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_mo0/equibiaxial
+CL9 mooney_rivlin, equibiaxial: 302.60593 N and 302.60593 N
+1 cells H8, 8 nodes
+far_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 24 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                       0.049075  8.2455e+06    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -486.37, 0, 0
+warning: the material: stretches from 0.543 to 3.4; the tests of its card out_tests/card.yaml reach from 0.327 to 2.6, and beyond them the law is a guess
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_mo0/far
+______________________ test_cl9_the_card_in_a_part[yeoh] _______________________
+----------------------------- Captured stdout call -----------------------------
+1 cells H8, 8 nodes
+uniaxial_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 24 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                       0.029098  3.5872e+06    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -299.29, 0, 0
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_ye0/uniaxial
+CL9 yeoh, uniaxial: 299.29014 N and 299.29014 N
+1 cells H8, 8 nodes
+planar_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 18 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                       0.022356  2.3516e+06    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -256.84, 0, 0
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_ye0/planar
+CL9 yeoh, planar: 256.83965 N and 256.83965 N
+1 cells H8, 8 nodes
+equibiaxial_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 24 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                        0.01803   1.646e+06    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -205.97, 0, 0
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_ye0/equibiaxial
+CL9 yeoh, equibiaxial: 205.97489 N and 205.97489 N
+1 cells H8, 8 nodes
+far_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 24 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                       0.049075  9.7637e+06    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -576.21, 0, 0
+warning: the material: stretches from 0.543 to 3.4; the tests of its card out_tests/card.yaml reach from 0.327 to 2.6, and beyond them the law is a guess
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_ye0/far
+______________________ test_cl9_the_card_in_a_part[gent] _______________________
+----------------------------- Captured stdout call -----------------------------
+1 cells H8, 8 nodes
+uniaxial_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 24 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                       0.029097  4.9764e+06    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -415.39, 0, 0
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_ge0/uniaxial
+CL9 gent, uniaxial: 415.38862 N and 415.38862 N
+1 cells H8, 8 nodes
+planar_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 18 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                       0.022355   3.014e+06    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -329.27, 0, 0
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_ge0/planar
+CL9 gent, planar: 329.26597 N and 329.26597 N
+1 cells H8, 8 nodes
+equibiaxial_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 24 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                        0.01803  2.1127e+06    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -264.46, 0, 0
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_ge0/equibiaxial
+CL9 gent, equibiaxial: 264.46479 N and 264.46479 N
+1 cells H8, 8 nodes
+far_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 24 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                       0.049073   1.407e+07    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -831.54, 0, 0
+warning: the material: stretches from 0.544 to 3.4; the tests of its card out_tests/card.yaml reach from 0.327 to 2.6, and beyond them the law is a guess
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_ge0/far
+__________________ test_cl9_the_card_in_a_part[arruda_boyce] ___________________
+----------------------------- Captured stdout call -----------------------------
+1 cells H8, 8 nodes
+uniaxial_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 24 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                       0.029097  5.3344e+06    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -445.32, 0, 0
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_ar0/uniaxial
+CL9 arruda_boyce, uniaxial: 445.32496 N and 445.32496 N
+1 cells H8, 8 nodes
+planar_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 18 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                       0.022354  3.1934e+06    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -348.9, 0, 0
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_ar0/planar
+CL9 arruda_boyce, planar: 348.90077 N and 348.90077 N
+1 cells H8, 8 nodes
+equibiaxial_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 24 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                       0.018029  2.2389e+06    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -280.28, 0, 0
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_ar0/equibiaxial
+CL9 arruda_boyce, equibiaxial: 280.27761 N and 280.27761 N
+1 cells H8, 8 nodes
+far_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 24 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                       0.049072  1.6454e+07    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -973.22, 0, 0
+warning: the material: stretches from 0.544 to 3.4; the tests of its card out_tests/card.yaml reach from 0.327 to 2.6, and beyond them the law is a guess
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_ar0/far
+______________________ test_cl9_the_card_in_a_part[ogden] ______________________
+----------------------------- Captured stdout call -----------------------------
+1 cells H8, 8 nodes
+uniaxial_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 24 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                       0.029097  4.6988e+06    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -392.18, 0, 0
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_og0/uniaxial
+CL9 ogden, uniaxial: 392.17947 N and 392.17947 N
+1 cells H8, 8 nodes
+planar_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 19 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                       0.022355  2.8557e+06    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -315.27, 0, 0
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_og0/planar
+CL9 ogden, planar: 315.27056 N and 315.27056 N
+1 cells H8, 8 nodes
+equibiaxial_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 24 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                       0.018029  2.2531e+06    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -282.06, 0, 0
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_og0/equibiaxial
+CL9 ogden, equibiaxial: 282.05722 N and 282.05722 N
+1 cells H8, 8 nodes
+far_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 8 steps, 24 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                       0.049074  1.2331e+07    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -728.37, 0, 0
+warning: the material: stretches from 0.543 to 3.4; the tests of its card out_tests/card.yaml reach from 0.327 to 2.6, and beyond them the law is a guess
+evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks, nearly_incompressible (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_og0/far
+_______________________ test_cl9_the_card_in_a_part[j2] ________________________
+----------------------------- Captured stdout call -----------------------------
+1 cells H8, 8 nodes
+bar_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 24 steps, 26 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                      0.0001763  2.8776e+08    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -57552, 0, 0
+evidence: 0 of 5 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, part_analysis, estimated_error, public_benchmarks (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_j20/bar
+CL9 j2, bar: 57551.974 N and 57551.974 N
+1 cells H8, 8 nodes
+far_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 24 steps, 34 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                      0.0013624  4.8081e+08    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -96163, 0, 0
+warning: case 'end': the largest displacement is 7 % of the size of the body; the theory of small displacements does not hold
+warning: from t = 0.875 on the part leaves the range of small strains and rotations; history.large: true is for larger ones: strain 6 % against the limit 5 (cell 0, 100 % of the volume outside)
+warning: 'end': the work of the loads and the energies of the material differ by 5 % of the work, an error of the time steps; smaller steps make it smaller
+warning: the material: strains from -0.0288 to 0.06; the tests of its card out_tests/card.yaml reach from -0.05 to 0.05, and beyond them the law is a guess
+evidence: 0 of 5 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, part_analysis, estimated_error, public_benchmarks (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_j20/far
+____________________ test_cl9_the_card_in_a_part[chaboche] _____________________
+----------------------------- Captured stdout call -----------------------------
+1 cells H8, 8 nodes
+bar_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 24 steps, 44 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                     0.00017905  3.8272e+08    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -76545, 0, 0
+warning: 'end': the work of the loads and the energies of the material differ by 6 % of the work, an error of the time steps; smaller steps make it smaller
+evidence: 1 of 6 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, part_analysis, estimated_error, public_benchmarks (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_ch0/bar
+CL9 chaboche, bar: 76544.848 N and 76544.848 N
+1 cells H8, 8 nodes
+far_part: 1 cells H8, 24 unknowns, 0.1 s (length m, force N)
+history: 24 steps, 47 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                      0.0013684  5.5373e+08    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -1.1075e+05, 0, 0
+warning: case 'end': the largest displacement is 7 % of the size of the body; the theory of small displacements does not hold
+warning: from t = 0.875 on the part leaves the range of small strains and rotations; history.large: true is for larger ones: strain 6 % against the limit 5 (cell 0, 100 % of the volume outside)
+warning: 'end': the work of the loads and the energies of the material differ by 12 % of the work, an error of the time steps; smaller steps make it smaller
+warning: the material: strains from -0.0294 to 0.06; the tests of its card out_tests/card.yaml reach from -0.05 to 0.05, and beyond them the law is a guess
+evidence: 1 of 6 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, part_analysis, estimated_error, public_benchmarks (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl9_the_card_in_a_part_ch0/far
+___________________ test_cl12_cards_that_an_analysis_refuses ___________________
+----------------------------- Captured stdout call -----------------------------
+1 cells H8, 8 nodes
+a: 1 cells H8, 24 unknowns, 0.0 s (length m, force N)
+history: 8 steps, 2 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                      0.0004516  2.5111e+08    0.0%    0.0%  0, 0, 0
+reaction of left [end]: -50222, 0, 0
+evidence: 0 of 5 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, part_analysis, estimated_error, public_benchmarks (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1536/test_cl12_cards_that_an_analys0/c
+CL12: a card of the handbook 251.109704 MPa, by hand 251.109704 MPa
+_____________________ test_cl12_the_examples[rubber-true0] _____________________
+----------------------------- Captured stdout call -----------------------------
+CL12 rubber: C10 +0.8, C20 -1.0, C30 +1.3
+_____________________ test_cl12_the_examples[steel-true1] ______________________
+----------------------------- Captured stdout call -----------------------------
+CL12 steel: E +0.1, yield -0.2, C[0] +0.7, gamma[0] +0.7, Q +0.5, b -0.8
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_calibration.py::test_cl1_the_answer_of_a_rubber[arruda_boyce]
+PASSED tests/toporlogy/test_calibration.py::test_cl1_the_answer_of_a_rubber[gent]
+PASSED tests/toporlogy/test_calibration.py::test_cl1_the_answer_of_a_rubber[mooney_rivlin]
+PASSED tests/toporlogy/test_calibration.py::test_cl1_the_answer_of_a_rubber[ogden]
+PASSED tests/toporlogy/test_calibration.py::test_cl1_the_answer_of_a_rubber[yeoh]
+PASSED tests/toporlogy/test_calibration.py::test_cl2_derivatives_along_a_path[chaboche]
+PASSED tests/toporlogy/test_calibration.py::test_cl2_derivatives_along_a_path[j2]
+PASSED tests/toporlogy/test_calibration.py::test_cl3_known_numbers_come_back[mooney_rivlin]
+PASSED tests/toporlogy/test_calibration.py::test_cl3_known_numbers_come_back[yeoh]
+PASSED tests/toporlogy/test_calibration.py::test_cl3_known_numbers_come_back[gent]
+PASSED tests/toporlogy/test_calibration.py::test_cl3_known_numbers_come_back[arruda_boyce]
+PASSED tests/toporlogy/test_calibration.py::test_cl3_known_numbers_come_back[ogden]
+PASSED tests/toporlogy/test_calibration.py::test_cl3_known_numbers_come_back[j2]
+PASSED tests/toporlogy/test_calibration.py::test_cl3_known_numbers_come_back[chaboche]
+PASSED tests/toporlogy/test_calibration.py::test_cl4_error_bars_are_as_large_as_they_should_be[mooney_rivlin]
+PASSED tests/toporlogy/test_calibration.py::test_cl4_error_bars_are_as_large_as_they_should_be[yeoh]
+PASSED tests/toporlogy/test_calibration.py::test_cl5_two_other_ways_to_fit[mooney_rivlin]
+PASSED tests/toporlogy/test_calibration.py::test_cl5_two_other_ways_to_fit[yeoh]
+PASSED tests/toporlogy/test_calibration.py::test_cl5_two_other_ways_to_fit[gent]
+PASSED tests/toporlogy/test_calibration.py::test_cl5_two_other_ways_to_fit[ogden]
+PASSED tests/toporlogy/test_calibration.py::test_cl6_what_the_tests_cannot_tell[Poisson's ratio of a bar]
+PASSED tests/toporlogy/test_calibration.py::test_cl6_what_the_tests_cannot_tell[a bar that does not yield]
+PASSED tests/toporlogy/test_calibration.py::test_cl6_what_the_tests_cannot_tell[a wide strip alone]
+PASSED tests/toporlogy/test_calibration.py::test_cl6_what_the_tests_cannot_tell[the bulk modulus of a rubber]
+PASSED tests/toporlogy/test_calibration.py::test_cl8_a_wrong_law_and_a_scatter_that_is_too_small
+PASSED tests/toporlogy/test_calibration.py::test_cl9_the_card_in_a_part[mooney_rivlin]
+PASSED tests/toporlogy/test_calibration.py::test_cl9_the_card_in_a_part[yeoh]
+PASSED tests/toporlogy/test_calibration.py::test_cl9_the_card_in_a_part[gent]
+PASSED tests/toporlogy/test_calibration.py::test_cl9_the_card_in_a_part[arruda_boyce]
+PASSED tests/toporlogy/test_calibration.py::test_cl9_the_card_in_a_part[ogden]
+PASSED tests/toporlogy/test_calibration.py::test_cl9_the_card_in_a_part[j2]
+PASSED tests/toporlogy/test_calibration.py::test_cl9_the_card_in_a_part[chaboche]
+PASSED tests/toporlogy/test_calibration.py::test_cl9_the_uncertainty_travels_with_the_card
+PASSED tests/toporlogy/test_calibration.py::test_cl10_the_same_bytes_twice
+PASSED tests/toporlogy/test_calibration.py::test_cl11_units_and_columns
+PASSED tests/toporlogy/test_calibration.py::test_cl12_mistakes_have_a_place[units0]
+PASSED tests/toporlogy/test_calibration.py::test_cl12_mistakes_have_a_place[law1]
+PASSED tests/toporlogy/test_calibration.py::test_cl12_mistakes_have_a_place[terms2]
+PASSED tests/toporlogy/test_calibration.py::test_cl12_mistakes_have_a_place[fixed.C403]
+PASSED tests/toporlogy/test_calibration.py::test_cl12_mistakes_have_a_place[fixed.kappa4]
+PASSED tests/toporlogy/test_calibration.py::test_cl12_mistakes_have_a_place[bounds.C105]
+PASSED tests/toporlogy/test_calibration.py::test_cl12_mistakes_have_a_place[accept.misfit6]
+PASSED tests/toporlogy/test_calibration.py::test_cl12_mistakes_have_a_place[date7]
+PASSED tests/toporlogy/test_calibration.py::test_cl12_mistakes_have_a_place[tests8]
+PASSED tests/toporlogy/test_calibration.py::test_cl12_mistakes_have_a_place[data9]
+PASSED tests/toporlogy/test_calibration.py::test_cl12_mistakes_have_a_place[source.link10]
+PASSED tests/toporlogy/test_calibration.py::test_cl12_mistakes_have_a_place[tests.a.file11]
+PASSED tests/toporlogy/test_calibration.py::test_cl12_mistakes_have_a_place[tests.a.scatter12]
+PASSED tests/toporlogy/test_calibration.py::test_cl12_mistakes_have_a_place[tests.a.kind13]
+PASSED tests/toporlogy/test_calibration.py::test_cl12_mistakes_have_a_place[tests.a.scatter14]
+PASSED tests/toporlogy/test_calibration.py::test_cl12_mistakes_have_a_place[tests.a.x15]
+PASSED tests/toporlogy/test_calibration.py::test_cl12_mistakes_have_a_place[tests16]
+PASSED tests/toporlogy/test_calibration.py::test_cl12_mistakes_have_a_place[scater17]
+PASSED tests/toporlogy/test_calibration.py::test_cl12_cards_that_an_analysis_refuses
+PASSED tests/toporlogy/test_calibration.py::test_cl12_the_examples[rubber-true0]
+PASSED tests/toporlogy/test_calibration.py::test_cl12_the_examples[steel-true1]
+ERROR tests/toporlogy/test_calibration.py::tests_of
+FAILED tests/toporlogy/test_calibration.py::test_cl7_the_fit_does_not_see_what_is_held_out
+1 failed, 56 passed, 2 deselected, 1 error in 192.03s (0:03:12)
+
+== -m slow
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+____________________ test_cl4_error_bars_of_curved_laws[j2] ____________________
+
+law = 'j2'
+
+    @pytest.mark.slow
+    @pytest.mark.parametrize("law", ["gent", "j2"])
+    def test_cl4_error_bars_of_curved_laws(law: str) -> None:
+        if law == "j2":
+>           judge(law, *deviations(law, METALS["j2"], {"bar pulled": PULL}, {"nu": 0.33}, 120, 11))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_calibration.py:173:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+law = 'j2'
+p = {'E': 71000.0, 'nu': 0.33, 'yield': 210.0, 'hardening': 700.0, ...}
+which = {'bar pulled': array([0.0005    , 0.001     , 0.0015    , 0.002     , 0.0025    ,
+       0.003     , 0.0035    , 0.004...6, 0.02835294, 0.03105882, 0.03376471, 0.03647059,
+       0.03917647, 0.04188235, 0.04458824, 0.04729412, 0.05      ])}
+given = {'nu': 0.33}, draws = 120, seed = 11
+
+    def deviations(law: str, p: Mapping[str, float], which: Mapping[str, Any], given: dict[str, float], draws: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
+        """For every draw of the scatter: distance of the fit from the truth in error bars, and its square with their correlation."""
+        rng, one, all_ = np.random.default_rng(seed), [], []
+        for _ in range(draws):
+            c = calibrate(law, tests_of(law, p, which, 0.015, rng), given, starts=1, kind="synthetic")
+>           assert c.determined and c.report.std_nominal is not None and c.correlation is not None
+E           AssertionError: assert (False)
+E            +  where False = Calibration(law='j2', names=('E', 'yield', 'hardening', 'saturation', 'rate'), values={'E': 70128.57950044381, 'nu': 0...rdening': (0.0, 3221798.467823578), 'saturation': (0.3221798467823578, 3221.798467823578), 'rate': (1e-06, 1000000.0)}).determined
+
+tests/toporlogy/test_calibration.py:144: AssertionError
+==================================== PASSES ====================================
+___________________ test_cl4_error_bars_of_curved_laws[gent] ___________________
+----------------------------- Captured stdout call -----------------------------
+CL4 gent: 120 draws, inside 95 %: 95, 94 %; mean square 2.10 for 2; mean 0.08; p of the distribution 0.644
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_calibration.py::test_cl4_error_bars_of_curved_laws[gent]
+FAILED tests/toporlogy/test_calibration.py::test_cl4_error_bars_of_curved_laws[j2]
+1 failed, 1 passed, 58 deselected in 52.81s

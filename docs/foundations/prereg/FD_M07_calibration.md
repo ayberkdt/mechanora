@@ -59,3 +59,45 @@ CL1, CL4 and CL5 show that the fit is the one that statistics prescribes, for da
 ## Not here
 
 Tests with a rate, a temperature or a time (Prony series and creep have their own functions in `optimization/material_identification.py`); specimens that are not uniform, such as notched bars; compression with friction; damage by the first stretch of a rubber; Hill's law; profiles of the likelihood instead of a covariance; error bars of a part from those of its card (the covariance is in the card, nobody carries it through an analysis yet). Correlated errors along a curve, which real machines have, make the error bars too small; the page says that they rest on independent points.
+
+## Result
+
+First run (`docs/olcumler/fd_m07_ilk_kosu.txt`): 57 passed, 2 failed, 1 error.
+
+- The error was a fault of the tests: a helper was called `tests_of`, and pytest took it for a test.
+- CL7 failed by a fault of the test: the remarks may differ by one that speaks of the table that is held out itself ("another shape than this test"). Numbers, error bars, borders, starts and the fits without one test were the same to the last bit.
+- CL4 for J2 is a missed expectation, see below.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| CL1 | at most 1.1e-5 for κ = 1e6 MPa; every step of ten makes the difference ten times smaller | met |
+| CL2 | at most 1.7e-11 of 300 MPa; ν changes the stress by 3e-10 MPa | met |
+| CL3 | at most 4e-13 (Ogden, four numbers), J2 2e-14, Chaboche with eight numbers 5e-14 | met |
+| CL4 | Mooney–Rivlin: 95 and 95 % inside, mean square 2.16 for 2, p = 0.57. Yeoh: 92, 87 and 95 %, 3.14 for 3, p = 0.49. Gent: 95 and 94 %, 2.10 for 2, p = 0.64 | met |
+| CL4, J2 | not every draw determines the rate, and in about one of three the hardening ends at zero | **missed as registered**, strict expected failure |
+| CL5 | first run: numbers 2.3e-04 of an error bar, error bars 7.8e-4, correlations 3.3e-4 off; after the repair below 1.1e-04, 9.5e-6 and 2.2e-7 | met |
+| CL6 | the numbers are named in all 4 cases, no card, exit code 1; a card as soon as the missing test or number is there | met |
+| CL7 | as said; the held-out misfit is 1.1 % of the right table and 183 % of the nonsense | met after the correction of the test |
+| CL8 | Yeoh 1.6 % (confirmed), Mooney–Rivlin 32.4 % (refuted), its points 1.73 times farther away than the scatter; spread 2.94 for a third of the scatter | met |
+| CL9 | the forces agree in the eight digits that are printed, limit 1e-7, for seven laws | met |
+| CL10, CL11, CL12 | as said; handbook card 251.109704 MPa both ways; the examples at most 1.3 error bars off | met |
+
+**CL4 for J2.** The registration expected right error bars for a bar with 25 points and 1.5 % scatter. That test does not tell a hardening of 700 MPa from none: the error bar is about 1100 MPa, a third of the fits end at the border zero, and in some the rate has an error bar larger than itself. The command says both, so the expectation was wrong and not the command. Two draws of the same bar with less scatter were added after the first run (`test_cl4_a_metal_and_the_size_of_its_scatter`), and they showed something that was not expected either:
+
+| Scatter | Inside 95 % | Mean square in the ellipse, for 5 | Sum of squares at the truth above the best, for 5 |
+|---|---|---|---|
+| 0.05 % | 96, 93, 98, 99, 98 % | 5.44 (p = 0.10) | 5.27 (p = 0.16) |
+| 0.2 % | 96, 93, 98, 98, 98 % | **8.36** (p below 1e-3) | 5.27 (p = 0.16) |
+
+The single error bars are right in both. The best place is the best one: the sum of squares at the truth lies above it as the χ² distribution wants. But with 0.2 % the numbers that fit nearly as well no longer lie in the ellipse that the covariance describes, because hardening, saturation and rate can replace each other along a bent line. Whoever draws samples from the covariance of such a card gets metals that do not fit the tests. Therefore a fit now has `bend`: how much the sum of squares one standard deviation away along the axes of the ellipse differs from that of a straight law. It is 1e-5 for the laws that are linear in their numbers, about 0.1 for Gent's law and for J2 with 0.05 %, and 1.1 in the middle of the draws with 0.2 %. From 0.5 on the page says that the correlation must not be used to draw samples.
+
+**Found on the way**
+
+- In CL5 the numbers of Yeoh's law agreed with the normal equations to 7.6e-13 of an error bar, much better than they should with a finite κ. The fit had not moved from its start, which is that solution: for κ = 1e6 MPa the rounding of ln J was larger than the changes that the fit looks for. The stress that rounding leaves on the free sides acts in all directions and is now taken off the answer; its noise fell to 2e-14 MPa for every κ up to 1e9.
+- The first version of the warning about the range of the tests looked only at the times of the report, with a calculation of its own. `HistoryProblem` compares every step with ranges already; it now also has ranges for the cells of one material (`limit`), and the card brings them. With `extrapolation: forbid` in the card the history stops there. `test_cl9_whose_range_it_is` was added for this.
+- **A fault in older code.** In a drawing, the sides of a rectangular hole, or of a rectangle inside, had the names `left`, `right`, `bottom`, `top` like those of the part, unless the file named them. `where: left` then held and loaded the side of the hole too, without a word. A plate of 20 by 10 mm with a hole of 4 by 4 mm moved by 24 % less and had a stress 41 % too high. Such sides are called `hole1.left` and `ring.left` now (`test_found_by_use.py::test_fu11_a_hole_has_names_of_its_own`).
+- **A fault of this branch.** A support on a line inside a part ended the report with an exception, because G2 asked for the normal of its faces to find planes of symmetry. Lines inside are left out there.
+
+**Falsifiers.** None spoke for what the command promises: no card without determined numbers, no influence of a held-out table, no part that answers differently. The bars of CL4 are right within a quarter; the ellipse of J2 with 0.2 % scatter is not, which is why `bend` exists.
+
+**State.** The acceptance of the plan is met with invented data. "Real public coupon if available": none is available here, NOT VERIFIED.

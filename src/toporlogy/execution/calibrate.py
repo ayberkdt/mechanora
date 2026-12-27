@@ -22,6 +22,7 @@ import numpy as np
 import yaml
 
 from toporlogy.configuration.calibration_file import CalibrationFile, read_calibration_file
+from toporlogy.configuration.claims import CLAIMS, claim_state, confirmed_run, label
 from toporlogy.core.validity import limits_of
 from toporlogy.execution.analysis_report import _CSS, _STYLE, _card, _table
 from toporlogy.optimization.calibration import Calibration, answer, calibrate, parameter_names
@@ -32,9 +33,9 @@ __all__ = ["CalibrationRun", "card_of", "run_calibration", "write_calibration"]
 _PATHS = {"j2": ("physical_j2", {"E": "elasticity.E", "nu": "elasticity.nu", "yield": "yield_stress",
                                  "saturation": "saturation_stress", "rate": "saturation_rate"}),
           "chaboche": ("chaboche", {"E": "elasticity.E", "nu": "elasticity.nu", "yield": "yield_stress"})}
-_SEEN, _LOOSE = 0.5, 0.3
+_SEEN, _LOOSE, _BENT = 0.5, 0.3, 0.5
 """A correlation of neighbouring differences from here on is called a pattern; a number whose error bar is a larger part
-of it than this is called loose."""
+of it than this is called loose; from this ``bend`` on the covariance is not enough to draw numbers from."""
 
 
 @dataclass(frozen=True)
@@ -75,20 +76,25 @@ def _summary(f: CalibrationFile, c: Calibration) -> dict[str, Any]:
                       "confirmed" if ok else "refuted"}
     notes = [f"{x.what}: {x.detail}" for x in limits_of(c.model) if x.kind != "bounded"]
     said, told = [], []
-    weak = [k for k, v in sorted(c.report.weakest_combination().items(), key=lambda i: -abs(i[1])) if abs(v) > 0.1]
-    if len(weak) > 1 and (not c.report.identifiable or set(weak) & set(c.unseen)):
+    weak = [k for k, v in sorted(c.report.weakest_combination().items(), key=lambda i: -abs(i[1])) if abs(v) > 0.1
+            and (c.std is None or c.std[k] > abs(c.values[k]))]
+    if len(weak) > 1 and not c.determined:
         told = weak
         said.append(f"the tests do not tell {', '.join(weak[:-1])} and {weak[-1]} apart: a combination of them changes "
-                    + ("nothing" if not c.report.identifiable else "too little")
+                    + ("nothing" if c.std is None else "too little")
                     + " in the tests; fix one of them or add another kind of test")
     said += [f"the tests do not see {k}: " + ("it changes nothing in them" if c.std is None else "its error bar is "
              "larger than its value") + "; give it under fixed" for k in c.unseen if k not in told]
-    said += [f"{k} ends at the border of what is allowed for it" for k in c.at_border]
+    said += [f"{k} ends at the border of what is allowed for it; the error bars are those without that border"
+             for k in c.at_border if k not in c.unseen]
     if c.std is not None:
         loose = {k: v / abs(c.values[k]) for k, v in c.std.items()
-                 if k not in (*c.unseen, *c.at_border) and v > _LOOSE * abs(c.values[k])}
+                 if k not in (*c.unseen, *c.at_border, *told) and v > _LOOSE * abs(c.values[k])}
         said += [f"{k} is known only to {100 * v:.0f} %: other values of it fit the tests nearly as well" for k, v in
                  loose.items()]
+    if c.bend is not None and c.bend > _BENT:
+        said.append("numbers that fit nearly as well do not lie in an ellipse around these: the correlation holds for "
+                    "small changes only, do not draw samples from it")
     if c.spread > 1.5:
         said.append(f"the points lie {c.spread:.1f} times farther from the law than their scatter says: another law, "
                     "or a larger scatter than stated")
@@ -108,7 +114,8 @@ def _summary(f: CalibrationFile, c: Calibration) -> dict[str, Any]:
                                                            "matrix": c.correlation.tolist()},
         "determined": c.determined, "condition": c.report.condition if math.isfinite(c.report.condition) else None,
         "rank": c.report.rank, "weakest combination": c.report.weakest_combination(), "not seen": list(c.unseen),
-        "at border": list(c.at_border), "spread": c.spread, "starts": c.starts, "agree": c.agree, "seed": q["seed"],
+        "at border": list(c.at_border), "spread": c.spread, "bend": None if c.bend is None else min(c.bend, 1e6),
+        "starts": c.starts, "agree": c.agree, "seed": q["seed"],
         "left out": c.left_out, "held out": held, "covers": {what: list(reach)}, "notes": notes, "remarks": said}
 
 
@@ -299,6 +306,8 @@ def write_calibration(source: str | Path, out: str | Path | None = None, say: Ca
             "" if v["limit"] is None else f" (limit {100 * v['limit']:.3g} %)")))
     for t in s["remarks"]:
         say(f"  remark: {t}")
+    state = claim_state(next(c for c in CLAIMS if c.id == "material_calibration"), confirmed_run())
+    say(f"evidence: the claim material_calibration is {label(state)} (toporlogy evidence material_calibration)")
     say(f"written to {folder}" + ("" if r.card is not None else "; no card.yaml: see the remarks"))
     ok = s["determined"] and all(v["verdict"] != "refuted" for v in s["held out"].values())
     return r, folder, 0 if ok else 1

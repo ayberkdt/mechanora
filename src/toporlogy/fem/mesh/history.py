@@ -544,7 +544,7 @@ class _LoadPath:
             negative = self._factor(lin).report.negative
         except LinearSolveFailure:
             negative = None
-        outside = () if hp.on_outside == "ignore" else hp._outside(aux[0], aux[1], step)
+        outside = hp._outside(aux[0], aux[1], step)
         cost, self.since = self.since, StepCost()
         self.cost.add(cost)
         scale = float(np.linalg.norm(self.load))
@@ -732,6 +732,7 @@ class HistoryProblem:
         given: Mapping[str, tuple[float, float]] = getattr(validity, "ranges", validity) or {}
         default = {"rotation": (0.0, rotation_limit(model)), "strain": (0.0, DEFAULT_STRAIN)} if kin == "small" else {}
         self.validity, self.on_outside = effective_ranges({**default, **given}), on_outside
+        self.within: list[tuple[str, np.ndarray, dict[str, tuple[float, float]], str]] = []           # see limit()
         self._said: set[str] = set()                                       # quantities already warned about
         self.dim = int(mesh.dim)
         low = mesh.ref.degree - 1
@@ -1071,19 +1072,42 @@ class HistoryProblem:
         s[:, 2, 2] = r.diagnostics["sigma_zz"]
         return s
 
+    def limit(self, name: str, cells: np.ndarray, ranges: Mapping[str, tuple[float, float]], on_outside: str = "warn"
+              ) -> None:
+        """Ranges of one material (``cells``) beside those of the whole calculation, for example what the tests of its
+        card cover. A cell whose change of volume is projected is judged as its law sees it. What is outside is in
+        ``StepResult.outside`` under ``name``; ``on_outside`` warn | stop."""
+        if on_outside not in ("warn", "stop"):
+            raise ValueError(f"on_outside: warn | stop, got {on_outside!r}")
+        if not name or any(name == k[0] for k in self.within):
+            raise ValueError(f"limit: every material needs a name of its own, got {name!r}")
+        self.within.append((name, np.asarray(cells, int), effective_ranges(ranges), on_outside))
+
     def _outside(self, u: np.ndarray, r: Any, step: TimeStep) -> tuple[Excess, ...]:
-        """What leaves the ranges ``self.validity`` in the converged state ``u`` with the response ``r``."""
-        values: dict[str, Any] = {k: [] for k, (lo, hi) in self.validity.items() if lo > 0.0 or hi < math.inf}
+        """What leaves the ranges of the calculation and of its materials in the converged state ``u``, ``r``."""
+        found = [] if self.on_outside == "ignore" else self._beyond(u, r, step, self.validity, self._cell_blocks())
+        for name, cells, ranges, _ in self.within:
+            many = max(1, self._cell_blocks()[0].stop)
+            parts = [cells[i:i + many] for i in range(0, len(cells), many)]
+            found += [replace(x, cell=int(cells[x.cell]), of=name)
+                      for x in self._beyond(u, r, step, ranges, parts, cells)]
+        return tuple(found)
+
+    def _beyond(self, u: np.ndarray, r: Any, step: TimeStep, ranges: Mapping[str, tuple[float, float]],
+                blocks: Sequence[Any], cells: np.ndarray | None = None) -> list[Excess]:
+        """What leaves ``ranges`` in ``blocks`` of cells: all, or those of one material (``cells``)."""
+        values: dict[str, Any] = {k: [] for k, (lo, hi) in ranges.items() if lo > 0.0 or hi < math.inf}
         fields = [k for k in values if k not in ("temperature", "time")]
         sig = self._full_stress(r).reshape(self.ne, self.nq, 3, 3) if "stress" in fields else None
-        for s in self._cell_blocks() if fields else ():
-            H, H0 = self._full_grad(u, s), self._full_grad(self.u, s) if "rate" in fields else None
+        gradient = self._full_grad if cells is None else self.gradient
+        for s in blocks if fields else ():
+            H, H0 = gradient(u, s), gradient(self.u, s) if "rate" in fields else None
             shape, flat = H.shape[:2], (-1, *H.shape[2:])
             for k in fields:
                 v = point_values(k, H.reshape(flat), self.measure, step.dt, None if H0 is None else H0.reshape(flat),
-                                 None if sig is None else sig[s].reshape(-1, 3, 3), self.validity[k][1])
+                                 None if sig is None else sig[s].reshape(-1, 3, 3), ranges[k][1])
                 values[k].append(v.reshape(*shape, -1))
-        found = []
+        found, dV = [], self.dV if cells is None else self.dV[cells]
         for k, parts in values.items():
             if k in fields:
                 v = np.concatenate(parts)
@@ -1092,18 +1116,19 @@ class HistoryProblem:
                 if x is None:
                     continue
                 v = np.broadcast_to(np.asarray(x, float).reshape(-1), (self.ne * self.nq,)).reshape(self.ne, self.nq, 1)
-            e = excess(k, v, *self.validity[k], self.dV)
+                v = v if cells is None else v[cells]
+            e = excess(k, v, *ranges[k], dV)
             if e is not None:
                 found.append(e)
-        return tuple(found)
+        return found
 
     def _say(self, outside: tuple[Excess, ...], t: float) -> None:
         """One warning per quantity and problem."""
         for x in outside:
-            if x.quantity in self._said:
+            if f"{x.of}:{x.quantity}" in self._said:
                 continue
-            self._said.add(x.quantity)
-            small = self.measure == "small" and x.quantity in ("rotation", "strain")
+            self._said.add(f"{x.of}:{x.quantity}")
+            small = self.measure == "small" and x.quantity in ("rotation", "strain") and not x.of
             why = ("a small-strain law leaves out the strain of a rotation and the change of the areas; a law for "
                    "finite strains does not") if small else "the material law has not been established there"
             warnings.warn(f"t = {t:g} s: {x}: {why}", SmallStrainWarning if small else ValidityWarning, stacklevel=3)
@@ -1251,9 +1276,11 @@ class HistoryProblem:
             rec.notes.append(f"accepted at the rounding level: the residual is {rec.residuals[-1]:.1e} of the largest "
                              f"force and {rec.backward_errors[-1]:.1e} of |K| |u|")
         u, r, _, res, _, _ = out.lin.aux
-        outside = () if self.on_outside == "ignore" else self._outside(u, r, step)
-        if outside and self.on_outside == "stop":
-            raise self._rejected(step, "outside the range of validity: " + "; ".join(map(str, outside)), rec, cost)
+        outside = self._outside(u, r, step)
+        policy = {"": self.on_outside, **{name: how for name, _, _, how in self.within}}
+        if any(policy[x.of] == "stop" for x in outside):
+            raise self._rejected(step, "outside the range of validity: " + "; ".join(
+                str(x) for x in outside if policy[x.of] == "stop"), rec, cost)
         negative = self._negative(prob.assemble(out.lin), on, cost) if stability else None
         done = self._accept(step, out.lin.aux, on, en, kind, rec, prob.scale, cost, negative, outside)
         done.iterations += rounds

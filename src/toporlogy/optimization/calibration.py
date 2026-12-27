@@ -27,12 +27,18 @@ farther from the law than the scatter explains, the bars grow by that factor; th
 Whether the rest follows a pattern is said for every test: ``pattern`` is the correlation of neighbouring differences,
 near 0 for scatter and near 1 when the law has another shape than the data.
 
+The bars and their correlation describe an ellipse around the best numbers. A law that is curved in its numbers bends
+it: ``bend`` compares the sum of squares one standard deviation away along its axes, where it should grow by one, with
+that of a straight law. From about 0.5 on the single bars may still be right, but numbers drawn from the covariance do
+not fit the tests.
+
 **Tests that are held back** (``held_out``) are not part of the fit in any way: they are taken out before anything is
 calculated, bounds and starts included. Their distance to the law is the only number here that says something about a
 test that was not made yet. With two or more tests in the fit each one is also left out once (``left_out``), which shows
 how much the numbers hang on a single test; that is no blind check, because the choice of the law has seen them all."""
 from __future__ import annotations
 
+import math
 import warnings
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -226,7 +232,8 @@ def answer(law: Any, kind: str, x: np.ndarray) -> np.ndarray:
         s = s - np.clip(step, -0.5 * s, 0.5 * s)
         if np.abs(step / s).max() < 1e-13:
             break
-    return np.asarray(F[:, 0] * r.stress[:, 0])
+    # what is left on the free sides, a rounding of ln J times a large bulk modulus, acts in all directions: take it off
+    return np.asarray((F[:, 0] ** 2 * r.stress[:, 0] - F[:, free[0]] ** 2 * rest) / F[:, 0])
 
 
 @dataclass(frozen=True)
@@ -235,7 +242,8 @@ class Calibration:
     ``correlation`` of the fitted ones (None when the tests do not determine them), ``report`` on identifiability in
     parameters scaled so that each changes the points equally much, ``unseen`` parameters, for every test its ``misfit``
     (root mean square of the differences over that of the data), ``weighted`` (the same over the scatter) and
-    ``pattern``, the fits with one test ``left_out``, and how many of ``starts`` ended at the same place (``agree``)."""
+    ``pattern``, the fits with one test ``left_out``, how many of ``starts`` ended at the same place (``agree``), and
+    ``bend`` (module notes; None without error bars)."""
 
     law: str
     names: tuple[str, ...]
@@ -254,6 +262,7 @@ class Calibration:
     agree: int
     at_border: tuple[str, ...] = ()
     bounds: dict[str, tuple[float, float]] = field(default_factory=dict)
+    bend: float | None = None
 
     @property
     def model(self) -> Any:
@@ -365,6 +374,22 @@ def _derivatives(model: Callable[[np.ndarray], np.ndarray], theta: np.ndarray, s
         here = model(theta) if here is None else here
         cols.append((up - here) / h if np.isfinite(up).all() else (here - down) / h)
     return np.column_stack(cols)
+
+
+def _bend(misses: Callable[[np.ndarray], np.ndarray], theta: np.ndarray, rest: np.ndarray, J: np.ndarray, C: np.ndarray,
+          push: np.ndarray) -> float:
+    """How far the sum of squares is from that of a straight law one standard deviation away along the axes of the
+    covariance ``C`` (of theta times ``push``), where it grows by one."""
+    most = 0.0
+    values, axes = np.linalg.eigh(C)
+    for w, v in zip(values, axes.T, strict=True):
+        step = math.sqrt(max(w, 0.0)) * v / push
+        for way in (step, -step):
+            there, straight = misses(theta + way), rest + J @ way
+            if not np.isfinite(there).all():
+                return math.inf
+            most = max(most, abs(float(there @ there - straight @ straight)))
+    return most
 
 
 def calibrate(law: str, tests: Sequence[SpecimenTest], fixed: Mapping[str, float] | None = None, terms: int = 1,
@@ -481,10 +506,18 @@ def _calibrated(law: str, tests: Sequence[SpecimenTest], used: Sequence[Specimen
     runs.sort(key=lambda r: r.cost)
     best = fitted(used, runs[0].theta) or runs[0]
     p = _in_order(law, made(best.theta), held)
+    for k in (k for k in free if logs and k.partition("[")[0] + ("[]" if "[" in k else "") in LAWS[law].zero):
+        if p[k] <= 2e-9 * box[k][1]:                                        # a logarithm does not get to zero itself
+            try:
+                _made(law, {**p, k: 0.0})
+                p[k] = 0.0
+            except ValueError:
+                pass
     theta = np.array([p[k] for k in free])
     size = np.maximum(np.abs(theta), 1e-3 * np.abs(np.array([box[k] for k in free])).max(axis=1))
     agree = sum(bool(r.cost <= 1.01 * runs[0].cost + 1e-6) for r in runs)
-    low, high = (np.exp(lo), np.exp(hi)) if logs else (lo, hi)
+    low, high = (np.where(np.exp(lo) <= 1.1e-9 * np.array([box[k][1] for k in free]), 0.0, np.exp(lo)), np.exp(hi)) \
+        if logs else (lo, hi)
     at = theta if inside is None else best.theta                             # for Yeoh C20 counts as the way from there
     near = 1e-6 * np.minimum(np.maximum(np.abs(at), size), np.maximum(high - low, 1e-300))
     border = tuple(k for k, v, a, b, n in zip(free, at, low, high, near, strict=True) if v - a < n or b - v < n)
@@ -495,13 +528,14 @@ def _calibrated(law: str, tests: Sequence[SpecimenTest], used: Sequence[Specimen
     push = np.linalg.norm(J, axis=0)
     report = identifiability_report(J, free, 1.0 / np.where(push > 0.0, push, 1.0), rest)
     values = {k: p[k] for k in known}
-    std, corr, unseen = None, None, tuple(k for k, v in zip(free, push, strict=True) if v == 0.0)
+    std, corr, bend, unseen = None, None, None, tuple(k for k, v in zip(free, push, strict=True) if v == 0.0)
     if report.identifiable and report.std_nominal is not None:
         grow = max(1.0, report.residual_std or 1.0)
         std = {k: float(v) * grow for k, v in zip(free, report.std_nominal, strict=True)}
         q = np.linalg.pinv(J / push)
         C = q @ q.T
         corr = C / np.sqrt(np.outer(np.diag(C), np.diag(C)))
+        bend = _bend(lambda th: (f(th) - np.concatenate([t.y for t in used])) / sigma, theta, rest, J, C, push)
         own = LAWS[law]
         unseen = tuple(k for k in free if std[k] > abs(values[k]) and k.partition("[")[0] + ("[]" if "[" in k else "")
                        not in own.zero + own.any_sign)
@@ -525,4 +559,4 @@ def _calibrated(law: str, tests: Sequence[SpecimenTest], used: Sequence[Specimen
             left_out[t.name] = {"values": {k: v[k] for k in free}, "identifiable": bool(r.identifiable),
                                 "misfit": float(np.sqrt(np.mean(d ** 2) / np.mean(t.y ** 2)))}
     return Calibration(law, free, values, held, std, corr, report, unseen, misfit, weighted, pattern, left_out,
-                       tuple(t.name for t in tests if t.held_out), len(runs), agree, border, limits)
+                       tuple(t.name for t in tests if t.held_out), len(runs), agree, border, limits, bend)

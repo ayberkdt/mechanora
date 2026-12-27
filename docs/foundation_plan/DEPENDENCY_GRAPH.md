@@ -129,7 +129,7 @@ flowchart LR
   H01["H01 Thermal operators and temperature-dependent materials"]:::done
   L01["L01 Lamina/laminate tensor ve ABD"]:::done
   L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::partly
-  M07["M07 Parameter identification ve blind data validation"]:::partly
+  M07["M07 Parameter identification ve blind data validation"]:::done
   S03["S03 General-mesh AMG ve matrix-free MVP"]:::done
   S04["S04 Nonlinear Newton, line search ve continuation"]:::done
   M05["M05 Finite-strain inelastic & regularized damage"]:::partly
@@ -223,7 +223,7 @@ flowchart LR
   F05["F05 Fracture energy, SIF and mixed-mode"]:::partly
   L01["L01 Lamina/laminate tensor ve ABD"]:::done
   L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::partly
-  M07["M07 Parameter identification ve blind data validation"]:::partly
+  M07["M07 Parameter identification ve blind data validation"]:::done
   S03["S03 General-mesh AMG ve matrix-free MVP"]:::done
   S04["S04 Nonlinear Newton, line search ve continuation"]:::done
   M05["M05 Finite-strain inelastic & regularized damage"]:::partly
@@ -391,7 +391,7 @@ flowchart LR
   C08["C08 Mesh ve sonuç export determinism"]:::done
   M06["M06 Material data catalog, temperature ve provenance"]:::done
   F03["F03 Uniaxial fatigue and variable amplitude life"]:::done
-  M07["M07 Parameter identification ve blind data validation"]:::partly
+  M07["M07 Parameter identification ve blind data validation"]:::done
   H02["H02 Thermal stress and prestress transfer"]:::done
   T06["T06 Postbuckling, geometric defects and limit load"]:::partly
   D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::partly

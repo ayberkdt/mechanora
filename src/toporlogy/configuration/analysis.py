@@ -169,7 +169,7 @@ from toporlogy.fem.mesh.planar import MeshingError, SizeField, TooManyCells, mes
 from toporlogy.fem.mesh.sections import layer_of, points_through
 from toporlogy.fem.mesh.solid import SweepLayer, extrude, joined, revolve
 from toporlogy.fem.mesh.stuffing import tetrahedra
-from toporlogy.optimization.calibration import LAWS as LAWS_OF_TESTS
+from toporlogy.optimization import calibration
 from toporlogy.optimization.material_cards import load_material_card
 from toporlogy.optimization.strength import CRITERIA
 
@@ -695,8 +695,13 @@ class Analysis:
                     laws[name or None] = _law(v, h["large"])
                 except ValueError as e:
                     raise ConfigError(str(e), at) from e
+        within = {}
+        for name, v in self.spec["records"].items():
+            if v.get("covers"):
+                ranges = {k: (lo - 1e-6 * abs(lo), hi + 1e-6 * abs(hi)) for k, (lo, hi) in v["covers"].items()}
+                within[name or None] = f"{name or 'the part'}, card {v['id']}", ranges, v["on outside"]
         try:
-            return PartHistory(m, laws, h["large"], self.spec["solve"]["dilatation"])
+            return PartHistory(m, laws, h["large"], self.spec["solve"]["dilatation"], within)
         except ModelError as e:
             raise ConfigError(str(e), "history") from e
 
@@ -1525,10 +1530,10 @@ def _from_card(v: Mapping[str, Any], path: str, folder: Path, errors: list[tuple
         errors.append((at, f"{v['card']}: {e}"))
     names = {"physical_j2": "j2", "finite_j2": "j2"}
     law = "" if card is None else names.get(card.kind, card.kind)
-    if card is not None and law not in LAWS_OF_TESTS:
+    if card is not None and law not in calibration.LAWS:
         errors.append((at, f"{v['card']} " + (f"is a card of the model {card.kind!r}, which an analysis of a part does "
                                               "not know" if card.kind else "has no law")
-                       + f"; an analysis takes {', '.join(LAWS_OF_TESTS)} from a card"))
+                       + f"; an analysis takes {', '.join(calibration.LAWS)} from a card"))
     p = {} if card is None else dict(card.to_dict().get("parameters") or {})
     if any(isinstance(x, Mapping) for k, y in p.items() for x in (
             y.values() if k == "elasticity" and isinstance(y, Mapping) else [y])):
@@ -1548,10 +1553,10 @@ def _from_card(v: Mapping[str, Any], path: str, folder: Path, errors: list[tuple
                 "yield": said(p["yield_stress"], "stress")}
     of = {"saturation": "saturation_stress", "rate": "saturation_rate"} if law == "j2" else {}
     full["law"] = {"type": law, **{k: said(p[of.get(k, k)], kind) for k, kind in (
-        (k.removesuffix("[]"), kind) for k, kind in LAWS_OF_TESTS[law].parameters.items())
+        (k.removesuffix("[]"), kind) for k, kind in calibration.LAWS[law].parameters.items())
         if k not in ("E", "nu", "yield") and of.get(k, k) in p}}
     errors += [(join(path, k), "is given by the card already: one source for one value") for k in full if k in own]
-    kinds = {of.get(k.removesuffix("[]"), k.removesuffix("[]")): v for k, v in LAWS_OF_TESTS[law].parameters.items()}
+    kinds = {of.get(k.removesuffix("[]"), k.removesuffix("[]")): v for k, v in calibration.LAWS[law].parameters.items()}
     values: dict[str, Any] = {}
     for k, x in p.items():
         for name, y in x.items() if isinstance(x, Mapping) else [(k, x)]:
@@ -1561,10 +1566,15 @@ def _from_card(v: Mapping[str, Any], path: str, folder: Path, errors: list[tuple
                 one = name + (f"[{i}]" if isinstance(y, list) else "")
                 stress = kinds.get("yield" if name == "yield_stress" else str(name)) == "stress"
                 values[one] = {"property": one, "value": float(z), "unit": unit if stress else "1", "source": text}
+    system = units_module.active()
+    assert system is not None
+    covers = {k: [float(x) if k != "stress" else units_module.convert(f"{float(x)!r} Pa", "force/length^2", system)
+                  for x in box] for k, box in card.validity.ranges.items()
+              if k in ("strain", "stretch", "volume", "stress")}
     return {**own, **full}, {"id": str(v["card"]), "name": card.name, "condition": f"{law}, {card.label}", "note": "",
                              "at": None, "basis": None, "values": values, "left out": {},
-                             "digest": hashlib.sha256(data).hexdigest(), "covers": card.to_dict()["validity"],
-                             "validation": card.record()["validation"]}
+                             "digest": hashlib.sha256(data).hexdigest(), "covers": covers,
+                             "on outside": card.on_outside, "validation": card.record()["validation"]}
 
 
 def _from_catalog(v: Any, path: str, errors: list[tuple[str, str]]) -> tuple[Any, dict[str, Any] | None]:

@@ -314,6 +314,7 @@ class Outcome:
                 f = np.asarray(select(m, c["where"], True))
             except ModelError:                                                                             # nodes only
                 continue
+            f = f[m.mesh.is_boundary(f)]                                    # a line inside is no plane of symmetry
             normal = m.problem.facet_geometry(f, flat=True)[0].normal
             flat = np.ptp(normal, axis=1).max(axis=1) < 1e-6
             if c["type"] == "fixed":
@@ -466,7 +467,7 @@ class Outcome:
             findings += check_solution(s, yields if h is None or not any(
                 v["law"] for v in a.spec["materials"].values()) else None, largest)
             if h is not None:
-                findings += check_history(h) + self._beyond_tests(h)
+                findings += check_history(h)
                 out["history"] = self._history(h)
                 if self.crooked:
                     out["imperfection"] = self.crooked
@@ -546,33 +547,6 @@ class Outcome:
             both = self.analysis.spec["combinations"]
             out["cases"] = {k: one[k] if k in one else digest({one[c]: f for c, f in both[k].items()})
                             for k in s.names}
-        return out
-
-    def _beyond_tests(self, h: HistorySolution) -> list[Finding]:
-        """Where the material of a card is deformed farther than the tests that its numbers come from."""
-        m, out, names = self.model, [], {"stretch": "stretches", "strain": "strains"}
-        for region, v in self.analysis.spec["records"].items():
-            covers = v.get("covers") or {}
-            what = "stretch" if "stretch" in covers and h.large else "strain" if "strain" in covers else None
-            if what is None:
-                continue
-            cells = np.arange(m.mesh.n_cells) if not region else np.atleast_1d(m.mesh.region(region))
-            low, high = np.inf, -np.inf
-            for case in h.names:
-                H = h.part.hp.gradient(h.vector(case)[:m.n], cells)
-                F = np.eye(H.shape[-1]) + H
-                a = np.linalg.eigvalsh(np.swapaxes(F, -1, -2) @ F if what == "stretch" else
-                                       0.5 * (H + np.swapaxes(H, -1, -2)))
-                a = np.sqrt(np.maximum(a, 0.0)) if what == "stretch" else a
-                low, high = min(low, float(a.min())), max(high, float(a.max()))
-            lo, hi = covers[what]
-            if what == "strain":                                              # pulled and pressed alike for these laws
-                lo, hi = -max(-lo, hi), max(-lo, hi)
-            room = 0.005 * (hi - lo)
-            if low < lo - room or high > hi + room:
-                out.append(Finding("warning", "beyond_tests", f"{region or 'the material'}: {names[what]} from "
-                                   f"{low:.3g} to {high:.3g}; the tests of its card {v['id']} reach from {lo:.3g} to "
-                                   f"{hi:.3g}, and beyond them the law is a guess"))
         return out
 
     @staticmethod

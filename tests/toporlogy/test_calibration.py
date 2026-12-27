@@ -54,7 +54,7 @@ PULL = np.concatenate([np.linspace(0.0, 0.004, 9)[1:], np.linspace(0.004, 0.05, 
 CYCLES = path([0.009, -0.009] * 3, 10)
 
 
-def tests_of(law: str, numbers: Mapping[str, float], which: Mapping[str, Any], part: float = 0.01, rng: Any = None, held: tuple[str, ...] = ()
+def invented(law: str, numbers: Mapping[str, float], which: Mapping[str, Any], part: float = 0.01, rng: Any = None, held: tuple[str, ...] = ()
              ) -> list[SpecimenTest]:
     """Tests of an invented material: ``which`` is name → movements (the kind is the first word), scatter ``part`` of the largest stress."""
     m, out = cal._made(law, numbers), []
@@ -129,35 +129,43 @@ def test_cl3_known_numbers_come_back(law: str) -> None:
         p, given = METALS[law], {"nu": METALS[law]["nu"]}
         which = {"bar pulled": PULL} if law == "j2" else {"bar pulled": PULL, "bar cycled": CYCLES}
     terms = 2 if law in ("ogden", "chaboche") else 1
-    c = calibrate(law, tests_of(law, p, which), given, terms=terms, starts=4, kind="synthetic")
+    c = calibrate(law, invented(law, p, which), given, terms=terms, starts=4, kind="synthetic")
     off = {k: abs(c.values[k] / p[k] - 1.0) for k in c.names}
     print(f"CL3 {law}: " + ", ".join(f"{k} {v:.0e}" for k, v in off.items()) + f"; {c.agree} of {c.starts} starts")
     assert c.determined and max(off.values()) <= 1e-6 and max(c.misfit.values()) <= 1e-7
     assert list(c.names) == [k for k in cal.parameter_names(law, terms) if k not in given]
 
 
-def deviations(law: str, p: Mapping[str, float], which: Mapping[str, Any], given: dict[str, float], draws: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
-    """For every draw of the scatter: distance of the fit from the truth in error bars, and its square with their correlation."""
-    rng, one, all_ = np.random.default_rng(seed), [], []
+def deviations(law: str, p: Mapping[str, float], which: Mapping[str, Any], given: dict[str, float], draws: int, seed: int, part: float = 0.015
+               ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """For every draw of the scatter: distance of the fit from the truth in error bars, its square with their correlation, how much larger
+    the sum of squares is at the truth than at the fit, and ``bend``."""
+    rng, one, all_, more, bend = np.random.default_rng(seed), [], [], [], []
     for _ in range(draws):
-        c = calibrate(law, tests_of(law, p, which, 0.015, rng), given, starts=1, kind="synthetic")
+        T = invented(law, p, which, part, rng)
+        c = calibrate(law, T, given, starts=1, kind="synthetic")
         assert c.determined and c.report.std_nominal is not None and c.correlation is not None
         z = np.array([c.values[k] - p[k] for k in c.names]) / c.report.std_nominal
         one.append(z)
         all_.append(float(z @ np.linalg.solve(c.correlation, z)))
-    return np.array(one), np.array(all_)
+        true, best = (sum(float((((answer(cal._made(law, v), t.kind, t.x) - t.y) / t.scatter) ** 2).sum()) for t in T) for v in (p, c.values))
+        more.append(true - best)
+        bend.append(float(c.bend or 0.0))
+    return np.array(one), np.array(all_), np.array(more), np.array(bend)
 
 
-def judge(name: str, z: np.ndarray, q: np.ndarray) -> None:
+def judge(name: str, z: np.ndarray, q: np.ndarray, more: np.ndarray, bend: np.ndarray, ellipse: bool = True) -> None:
     n, p = z.shape
     inside = (np.abs(z) <= 1.959964).mean(axis=0)
-    fit = float(kstest(q, chi2(p).cdf).pvalue)
+    fit, best = float(kstest(q, chi2(p).cdf).pvalue), float(kstest(more, chi2(p).cdf).pvalue)
     print(f"CL4 {name}: {n} draws, inside 95 %: " + ", ".join(f"{100 * v:.0f}" for v in inside) + f" %; mean square {q.mean():.2f} for {p}; "
-          f"mean {np.abs(z.mean(axis=0)).max():.2f}; p of the distribution {fit:.3f}")
+          f"mean {np.abs(z.mean(axis=0)).max():.2f}; p of the distribution {fit:.3f}; sum of squares at the truth {more.mean():.2f} above the best, "
+          f"p {best:.3f}; bend {np.median(bend):.2g}, more than a half in {100 * (bend > 0.5).mean():.0f} %")
     assert inside.min() >= 0.95 - 4.0 * math.sqrt(0.95 * 0.05 / n)
-    assert abs(q.mean() - p) <= 4.0 * math.sqrt(2.0 * p / n)
     assert np.abs(z.mean(axis=0)).max() <= 4.0 / math.sqrt(n)
-    assert fit >= 1e-4
+    assert abs(more.mean() - p) <= 4.0 * math.sqrt(2.0 * p / n) and best >= 1e-4                              # after the first run: the best place is the best
+    assert (abs(q.mean() - p) <= 4.0 * math.sqrt(2.0 * p / n) and fit >= 1e-4) == ellipse
+    assert (np.median(bend) < 0.5) == ellipse
 
 
 @pytest.mark.parametrize("law", ["mooney_rivlin", "yeoh"])
@@ -167,7 +175,8 @@ def test_cl4_error_bars_are_as_large_as_they_should_be(law: str) -> None:
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("law", ["gent", "j2"])
+@pytest.mark.parametrize("law", ["gent", pytest.param("j2", marks=pytest.mark.xfail(
+    strict=True, reason="missed as registered: with 1.5 % scatter one pull does not determine the rate in every draw, and in one of three the hardening ends at zero"))])
 def test_cl4_error_bars_of_curved_laws(law: str) -> None:
     if law == "j2":
         judge(law, *deviations(law, METALS["j2"], {"bar pulled": PULL}, {"nu": 0.33}, 120, 11))
@@ -176,12 +185,20 @@ def test_cl4_error_bars_of_curved_laws(law: str) -> None:
         judge(law, *deviations(law, p, {"uniaxial": UNI, "equibiaxial": EQUI}, {"kappa": 1000.0}, 120, 12))
 
 
+@pytest.mark.slow
+@pytest.mark.parametrize("part,ellipse", [(0.0005, True), (0.002, False)])
+def test_cl4_a_metal_and_the_size_of_its_scatter(part: float, ellipse: bool) -> None:
+    """After the first run: the same bar with less scatter, so that every number is several error bars away from zero. The single bars and the
+    best place are right in both cases. With 0.2 % the numbers that fit do not lie in the ellipse of the covariance any more, and ``bend`` says so."""
+    judge(f"j2, {100 * part:g} %", *deviations("j2", METALS["j2"], {"bar pulled": PULL}, {"nu": 0.33}, 120, 11, part), ellipse)
+
+
 @pytest.mark.parametrize("law", ["mooney_rivlin", "yeoh", "gent", "ogden"])
 def test_cl5_two_other_ways_to_fit(law: str) -> None:
     """The closed forms of constant volume with the normal equations (Mooney-Rivlin, Yeoh) or with MINPACK (Gent, one term of Ogden)."""
     p = {k: v for k, v in RUBBERS[law].items() if not k.endswith("[1]")}
     kappa = 1e6
-    T = tests_of(law, {**p, "kappa": kappa}, {"uniaxial": UNI, "equibiaxial": EQUI}, 0.02, np.random.default_rng(3))
+    T = invented(law, {**p, "kappa": kappa}, {"uniaxial": UNI, "equibiaxial": EQUI}, 0.02, np.random.default_rng(3))
     c = calibrate(law, T, {"kappa": kappa}, starts=4, kind="synthetic")
     y, s, names = np.concatenate([t.y for t in T]), np.concatenate([t.scatter for t in T]), list(c.names)
 
@@ -242,19 +259,19 @@ def test_cl6_what_the_tests_cannot_tell(tmp_path: Path, case: str) -> None:
     """The numbers that the tests do not determine are named, there is no card; with what is missing there is one."""
     law, p, which, fixed, names, enough, further = CASES[case]
     rng = np.random.default_rng(5)
-    s, out, code = run_file(tmp_path, spec(law, write_tests(tmp_path, tests_of(law, p, which, 0.01, rng)), **fixed))
+    s, out, code = run_file(tmp_path, spec(law, write_tests(tmp_path, invented(law, p, which, 0.01, rng)), **fixed))
     said = " ".join(s["remarks"])
     print(f"CL6 {case}: {s['remarks']}")
     assert not s["determined"] and code == 1 and not (out / "card.yaml").exists()
     assert all(k in said for k in names)
-    s, out, code = run_file(tmp_path, spec(law, write_tests(tmp_path, tests_of(law, p, {**which, **further}, 0.01, rng)), **enough), "tests")
+    s, out, code = run_file(tmp_path, spec(law, write_tests(tmp_path, invented(law, p, {**which, **further}, 0.01, rng)), **enough), "tests")
     assert s["determined"] and code == 0 and (out / "card.yaml").exists()
 
 
 def test_cl7_the_fit_does_not_see_what_is_held_out(tmp_path: Path) -> None:
     """Other numbers in the table that is held out, another limit: the same fit to the last bit; only the verdict changes."""
     p, rng = {**RUBBERS["yeoh"], "kappa": 1000.0}, np.random.default_rng(9)
-    T = tests_of("yeoh", p, {"uniaxial": UNI, "planar": PLANAR, "equibiaxial": EQUI}, 0.01, rng, ("equibiaxial",))
+    T = invented("yeoh", p, {"uniaxial": UNI, "planar": PLANAR, "equibiaxial": EQUI}, 0.01, rng, ("equibiaxial",))
     wild = [t if not t.held_out else SpecimenTest(t.name, t.kind, np.linspace(1.2, 6.0, 40), np.linspace(50.0, -90.0, 40), 7.0, True) for t in T]
     same = [calibrate("yeoh", v, {"kappa": 1000.0}, kind="synthetic") for v in (T, wild, T[:2])]
     for c in same[1:]:
@@ -263,7 +280,8 @@ def test_cl7_the_fit_does_not_see_what_is_held_out(tmp_path: Path) -> None:
     more = {"fixed": {"kappa": 1000.0}, "accept": {"misfit": 0.04}}
     good, _, code = run_file(tmp_path, spec("yeoh", write_tests(tmp_path, T), **more))
     bad, _, other = run_file(tmp_path, spec("yeoh", write_tests(tmp_path, wild), **more))
-    assert good["parameters"] == bad["parameters"] and good["correlation"] == bad["correlation"] and good["remarks"] == bad["remarks"]
+    assert good["parameters"] == bad["parameters"] and good["correlation"] == bad["correlation"]
+    assert good["remarks"] == [t for t in bad["remarks"] if not t.startswith("equibiaxial: ")]        # a remark on the table that is held out may come
     assert good["held out"]["equibiaxial"]["verdict"] == "confirmed" and code == 0
     assert bad["held out"]["equibiaxial"]["verdict"] == "refuted" and other == 1
     none, _, code = run_file(tmp_path, spec("yeoh", write_tests(tmp_path, T), fixed={"kappa": 1000.0}))
@@ -276,7 +294,7 @@ def test_cl8_a_wrong_law_and_a_scatter_that_is_too_small(tmp_path: Path) -> None
     that is stated three times too small shows in the distance of the points, and the error bars grow with it."""
     p, rng = {"C10": 0.33, "C20": -0.009, "C30": 0.0009, "kappa": 1000.0}, np.random.default_rng(21)
     which = {"uniaxial": np.linspace(1.05, 2.6, 30), "planar": np.linspace(1.05, 2.4, 25), "uniaxial far": np.linspace(1.2, 4.0, 25)}
-    T, out = tests_of("yeoh", p, which, 0.01, rng, ("uniaxial far",)), {}
+    T, out = invented("yeoh", p, which, 0.01, rng, ("uniaxial far",)), {}
     for law in ("yeoh", "mooney_rivlin"):
         s, folder, code = run_file(tmp_path, spec(law, write_tests(tmp_path, T), fixed={"kappa": 1000.0}, accept={"misfit": 0.05}), law)
         out[law] = s
@@ -300,7 +318,7 @@ def test_cl8_a_wrong_law_and_a_scatter_that_is_too_small(tmp_path: Path) -> None
 def exact_fit(law: str) -> Calibration:
     p = {**RUBBERS[law], "kappa": 1000.0} if law in RUBBERS else METALS[law]
     which = SPECIMENS if law in RUBBERS else {"bar pulled": PULL} if law == "j2" else {"bar pulled": PULL, "bar cycled": CYCLES}
-    return calibrate(law, tests_of(law, p, which), {"kappa": 1000.0} if law in RUBBERS else {"nu": p["nu"]}, terms=2 if law in ("ogden", "chaboche") else 1,
+    return calibrate(law, invented(law, p, which), {"kappa": 1000.0} if law in RUBBERS else {"nu": p["nu"]}, terms=2 if law in ("ogden", "chaboche") else 1,
                      starts=2, kind="synthetic")
 
 
@@ -331,7 +349,7 @@ def test_cl9_the_card_in_a_part(tmp_path: Path, law: str) -> None:
     p = {**RUBBERS[law], "kappa": 1000.0} if law in RUBBERS else METALS[law]
     which = SPECIMENS if law in RUBBERS else {"bar pulled": PULL} if law == "j2" else {"bar pulled": PULL, "bar cycled": CYCLES}
     given = {"fixed": {"kappa": 1000.0}} if law in RUBBERS else {"fixed": {"nu": p["nu"]}}
-    s, out, code = run_file(tmp_path, spec(law, write_tests(tmp_path, tests_of(law, p, which)), terms=2 if law in ("ogden", "chaboche") else 1, **given))
+    s, out, code = run_file(tmp_path, spec(law, write_tests(tmp_path, invented(law, p, which)), terms=2 if law in ("ogden", "chaboche") else 1, **given))
     assert code == 0
     m = cal._made(law, {k: v["value"] for k, v in s["parameters"].items()})
     for kind, to in {"uniaxial": 2.4, "planar": 2.0, "equibiaxial": 1.6}.items() if law in RUBBERS else [("bar", 0.008)]:
@@ -350,9 +368,33 @@ def test_cl9_the_card_in_a_part(tmp_path: Path, law: str) -> None:
     assert any(f["code"] == "beyond_tests" for f in o.summary["findings"])
 
 
+def test_cl9_whose_range_it_is(tmp_path: Path) -> None:
+    """After the first run: two materials, a card for one of them, and a card that forbids what its tests do not cover."""
+    T = invented("yeoh", {**RUBBERS["yeoh"], "kappa": 1000.0}, {"uniaxial": np.linspace(1.05, 1.5, 12)})
+    _, out, _ = run_file(tmp_path, spec("yeoh", write_tests(tmp_path, T), fixed={"kappa": 1000.0, "C30": RUBBERS["yeoh"]["C30"]}))
+    f = tmp_path / "two.yaml"
+    f.write_text(yaml.safe_dump({
+        "name": "two", "units": {"length": "mm", "force": "N"}, "plane": "strain", "mesh": {"size": 3},
+        "part": {"type": "drawing", "outline": {"type": "rectangle", "lo": [0, 0], "hi": [20, 10], "names": ["bottom", "right", "top", "left"]},
+                 "inside": [{"region": "stiff", "type": "rectangle", "lo": [3, 3], "hi": [8, 7]}]},
+        "materials": {"part": {"card": f"{out.name}/card.yaml"}, "stiff": {"law": {"type": "yeoh", "C10": "20 MPa", "kappa": "50000 MPa"}}},
+        "supports": [{"type": "fixed", "where": "left", "components": "x"}, {"type": "fixed", "where": "bottom", "components": "y"}],
+        "loads": {"pull": [{"type": "displacement", "where": "right", "components": "x", "value": 14}]},
+        "history": {"loads": {"pull": {"table": [[0, 0], [1, 1]]}}, "step": 0.125, "large": True, "report": {"end": 1}}}, sort_keys=False))
+    o, _, _ = analyse(f, tmp_path / "a")
+    said = [x for x in o.summary["findings"] if x["code"] == "beyond_tests"]
+    print(f"CL9 two materials: {[x['text'] for x in said]}")
+    assert len(said) == 1 and "stretch" in said[0]["text"] and "card.yaml" in said[0]["text"] and "stiff" not in said[0]["text"]
+    card = out / "card.yaml"
+    card.write_text(card.read_text().replace("extrapolation: warn", "extrapolation: forbid"))
+    o, _, _ = analyse(f, tmp_path / "b")
+    assert o.history is not None and "outside the range of validity" in o.history.stopped and "card.yaml" in o.history.stopped
+    assert o.history.log[-1]["t"] < 1.0
+
+
 def test_cl9_the_uncertainty_travels_with_the_card(tmp_path: Path) -> None:
     """The covariance that the card gives is the one of the fit, in SI units."""
-    T = tests_of("yeoh", {**RUBBERS["yeoh"], "kappa": 1000.0}, {"uniaxial": UNI, "planar": PLANAR}, 0.01, np.random.default_rng(2))
+    T = invented("yeoh", {**RUBBERS["yeoh"], "kappa": 1000.0}, {"uniaxial": UNI, "planar": PLANAR}, 0.01, np.random.default_rng(2))
     (tmp_path / "a.yaml").write_text(yaml.safe_dump(spec("yeoh", write_tests(tmp_path, T), fixed={"kappa": 1000.0})))
     r = run_calibration(read_calibration_file(tmp_path / "a.yaml"))
     assert r.card is not None and r.result.std is not None and r.result.correlation is not None
@@ -363,7 +405,7 @@ def test_cl9_the_uncertainty_travels_with_the_card(tmp_path: Path) -> None:
 
 def test_cl10_the_same_bytes_twice(tmp_path: Path) -> None:
     """Two folders, the same file and tables: the same three files, without a time or a path; one digit in a table changes its digest."""
-    T = tests_of("mooney_rivlin", {**RUBBERS["mooney_rivlin"], "kappa": 1000.0}, SPECIMENS, 0.01, np.random.default_rng(4), ("planar",))
+    T = invented("mooney_rivlin", {**RUBBERS["mooney_rivlin"], "kappa": 1000.0}, SPECIMENS, 0.01, np.random.default_rng(4), ("planar",))
     seen = []
     for name in ("one", "another folder"):
         (tmp_path / name).mkdir()
@@ -389,7 +431,7 @@ def test_cl10_the_same_bytes_twice(tmp_path: Path) -> None:
 
 def test_cl11_units_and_columns(tmp_path: Path) -> None:
     """The same tests in kilopascals; a column of strains; a scatter as a part of the largest stress."""
-    T = tests_of("yeoh", {**RUBBERS["yeoh"], "kappa": 1000.0}, {"uniaxial": UNI, "planar": PLANAR}, 0.01, np.random.default_rng(8))
+    T = invented("yeoh", {**RUBBERS["yeoh"], "kappa": 1000.0}, {"uniaxial": UNI, "planar": PLANAR}, 0.01, np.random.default_rng(8))
     a, _, _ = run_file(tmp_path, spec("yeoh", write_tests(tmp_path, T), fixed={"kappa": 1000.0}), "mpa")
     b, out, _ = run_file(tmp_path, {**spec("yeoh", write_tests(tmp_path, T, 1e3), fixed={"kappa": 1e6}), "units": {"stress": "kPa"}}, "kpa")
     for k in a["parameters"]:
@@ -421,7 +463,7 @@ MISTAKES = [
 
 @pytest.mark.parametrize("change,place", MISTAKES, ids=[p + str(i) for i, (_, p) in enumerate(MISTAKES)])
 def test_cl12_mistakes_have_a_place(tmp_path: Path, change: dict[str, Any], place: str, capsys: pytest.CaptureFixture[str]) -> None:
-    T = tests_of("yeoh", {**RUBBERS["yeoh"], "kappa": 1000.0}, {"uniaxial": UNI, "planar": PLANAR})
+    T = invented("yeoh", {**RUBBERS["yeoh"], "kappa": 1000.0}, {"uniaxial": UNI, "planar": PLANAR})
     content = {**spec("yeoh", write_tests(tmp_path, T), fixed={"kappa": 1000.0}), **change}
     (tmp_path / "a.yaml").write_text(yaml.safe_dump(content), encoding="utf-8")
     with pytest.raises(ConfigError) as e:

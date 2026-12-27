@@ -10,6 +10,10 @@ Used by analyses (:mod:`toporlogy.configuration.analysis`) and by studies on a m
     holes: [{type: circle, centre: [15, 95], radius: 5, name: hole}]
     inside: [{region: ring, type: circle, centre: [15, 95], radius: 9}]
     marks: {load: [100, 12.5]}
+
+The sides of a rectangle are called ``bottom, right, top, left`` unless it has ``names``. Those of a rectangular hole
+are ``hole1.bottom`` and so on, those of a rectangle inside have the name of its region before them, ``ring.left``: a
+support ``where: left`` holds the side of the part and not those of a hole as well.
 """
 from __future__ import annotations
 
@@ -132,7 +136,8 @@ def _move(m: Any, path: str, errors: list[tuple[str, str]]) -> dict[str, Any]:
     return {k: v for k, v in got.items() if v is not None and (k != "name" or v)}
 
 
-def sides_of(spec: Any, path: str, errors: list[tuple[str, str]]) -> list[dr.Side]:
+def sides_of(spec: Any, path: str, errors: list[tuple[str, str]], of: str = "") -> list[dr.Side]:
+    """The closed line of an outline; ``of`` comes before the names of a rectangle that brings none."""
     s = typed(spec, OUTLINES, "outline", path, errors)
     n = len(errors)
     if not s or any(p.startswith(path) for p, _ in errors):
@@ -155,7 +160,7 @@ def sides_of(spec: Any, path: str, errors: list[tuple[str, str]]) -> list[dr.Sid
         if s["type"] == "rectangle":
             (x0, y0), (x1, y1) = s["lo"], s["hi"]
             s["points"] = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
-            s["names"] = s["names"] or ["bottom", "right", "top", "left"]
+            s["names"] = s["names"] or [of + k for k in ("bottom", "right", "top", "left")]
         points = s["points"]
         if s["type"] == "polygon" and len(points) > 3 and points[0] == points[-1]:
             points = points[:-1]                                          # closed by hand, as drawing programs write it
@@ -177,7 +182,7 @@ def read_outline(s: Mapping[str, Any], path: str, errors: list[tuple[str, str]])
     try:
         o = dr.Outline(sides, s["region"])
         for i, v in enumerate(s["holes"]):
-            loop = sides_of(v, f"{path}.holes.{i}", errors)
+            loop = sides_of(v, f"{path}.holes.{i}", errors, f"hole{i + 1}.")
             if loop:
                 o.hole(loop)
         for i, v in enumerate(s["inside"]):
@@ -185,7 +190,7 @@ def read_outline(s: Mapping[str, Any], path: str, errors: list[tuple[str, str]])
             if not region:
                 errors.append((f"{path}.inside.{i}.region", "is missing: the name of the region inside"))
                 continue
-            loop = sides_of({k: x for k, x in v.items() if k != "region"}, f"{path}.inside.{i}", errors)
+            loop = sides_of({k: x for k, x in v.items() if k != "region"}, f"{path}.inside.{i}", errors, f"{region}.")
             if loop:
                 o.inside(loop, str(region))
         for name, at in (s["marks"] or {}).items():

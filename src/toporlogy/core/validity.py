@@ -317,7 +317,8 @@ QUANTITIES: Mapping[str, tuple[str, str, float, bool]] = {
 @dataclass(frozen=True)
 class Excess:
     """A quantity outside its range: the ``value`` farthest out, the range, the cell with it and the share of the
-    volume that is outside."""
+    volume that is outside. ``of``: whose range it is, when it is not that of the whole calculation; the share is then
+    one of the volume to which it belongs."""
 
     quantity: str
     value: float
@@ -325,12 +326,14 @@ class Excess:
     high: float
     cell: int
     share: float
+    of: str = ""
 
     def __str__(self) -> str:
         _, unit, f, both = QUANTITIES[self.quantity]
         limit = f"[{self.low * f:.4g}, {self.high * f:.4g}]" if both else f"the limit {self.high * f:.4g}"
-        return (f"{self.quantity} {self.value * f:.4g}{' ' + unit if unit else ''} against {limit} (cell {self.cell}, "
-                f"{100.0 * self.share:.3g} % of the volume outside)")
+        return ((f"{self.of}: " if self.of else "") + f"{self.quantity} {self.value * f:.4g}"
+                f"{' ' + unit if unit else ''} against {limit} (cell {self.cell}, {100.0 * self.share:.3g} % of the "
+                "volume outside)")
 
 
 def effective_ranges(ranges: Mapping[str, tuple[float, float]]) -> dict[str, tuple[float, float]]:

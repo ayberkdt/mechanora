@@ -2096,6 +2096,16 @@
    "resolution": "uzun sayılarla düzeltilmiş çözüme göre doğrudan çözücü 3,0e-9, bu yol 5,8e-9 (test_mf4_a_contrast_of_a_million); satır kayıt olarak kalır",
    "record": "docs/foundations/prereg/FD_S03_matrix_free.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_calibration.py::test_cl4_error_bars_of_curved_laws[j2]",
+   "kind": "pre-registered expectation wrong",
+   "model_backend": "CPU, J2",
+   "reason": "%1,5 saçılmalı tek çekme her çekilişte doyma hızını belirlemiyor; üç çekilişten birinde pekleşme sıfırda bitiyor",
+   "risk": "low",
+   "resolution": "komut iki durumu da söylüyor ve kart yazmıyor; %0,05 ve %0,2 saçılmayla test_cl4_a_metal_and_the_size_of_its_scatter; satır yanlış çıkan beklentinin kaydı",
+   "record": "docs/foundations/prereg/FD_M07_calibration.md",
+   "slow": true
   }
  ],
  "skips": [
