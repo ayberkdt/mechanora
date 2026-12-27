@@ -165,7 +165,171 @@
     "git": "b5ad0e33725041c3b0bf137c3e83e26566c11f57"
    },
    "before": ""
+  },
+  {
+   "benchmark": "B03",
+   "manifest": "c8c86a0f4514fa9f",
+   "registered": {
+    "commit": "554645f0a633801b489a64fd27b2fc96f1996974",
+    "date": "2026-12-27T00:50:00+03:00"
+   },
+   "date": "2026-12-27T04:03:11+03:00",
+   "verdict": "PASS",
+   "message": "",
+   "level_of_evidence": "E2",
+   "judged": [
+    {
+     "name": "weak",
+     "unit": "1",
+     "metric": "relative",
+     "reference": 1151.4538467937584,
+     "limit": 0.005,
+     "value": 1151.7231355612223,
+     "difference": 0.00023386848566593938,
+     "passed": true
+    },
+    {
+     "name": "strong_and_weak",
+     "unit": "1",
+     "metric": "relative",
+     "reference": 4605.815387175034,
+     "limit": 0.005,
+     "value": 4601.6677313994805,
+     "difference": 0.0009005258411143419,
+     "passed": true
+    },
+    {
+     "name": "third",
+     "unit": "1",
+     "metric": "relative",
+     "reference": 4605.815387175034,
+     "limit": 0.005,
+     "value": 4610.107680655146,
+     "difference": 0.0009319291198827976,
+     "passed": true
+    },
+    {
+     "name": "bends_across_h",
+     "unit": "1",
+     "metric": "exact",
+     "reference": 1.0,
+     "limit": 0.0,
+     "value": 1.0,
+     "difference": 0.0,
+     "passed": true
+    },
+    {
+     "name": "none_missed",
+     "unit": "1",
+     "metric": "exact",
+     "reference": 1.0,
+     "limit": 0.0,
+     "value": 1.0,
+     "difference": 0.0,
+     "passed": true
+    },
+    {
+     "name": "pulled",
+     "unit": "1",
+     "metric": "exact",
+     "reference": 0.0,
+     "limit": 0.0,
+     "value": 0.0,
+     "difference": 0.0,
+     "passed": true
+    },
+    {
+     "name": "turned_around",
+     "unit": "1",
+     "metric": "relative",
+     "reference": 1151.4538467937584,
+     "limit": 0.005,
+     "value": 1151.7231338367378,
+     "difference": 0.0002338669880075695,
+     "passed": true
+    }
+   ],
+   "levels": [
+    {
+     "level": {
+      "cells": 10.0
+     },
+     "values": {
+      "weak": 1166.313341797703,
+      "strong_and_weak": 4650.1337258094745,
+      "third": 4844.235503303834,
+      "bends_across_h": 1.0,
+      "none_missed": 1.0,
+      "pulled": 1.0,
+      "turned_around": 1166.313342745416
+     },
+     "unknowns": 579,
+     "model": "2ca40d937a276756",
+     "seconds": 0.757
+    },
+    {
+     "level": {
+      "cells": 20.0
+     },
+     "values": {
+      "weak": 1154.463907667687,
+      "strong_and_weak": 4608.915686141561,
+      "third": 4653.890402320454,
+      "bends_across_h": 1.0,
+      "none_missed": 1.0,
+      "pulled": 1.0,
+      "turned_around": 1154.4639092006896
+     },
+     "unknowns": 1119,
+     "model": "14f873944a9815f4",
+     "seconds": 1.919
+    },
+    {
+     "level": {
+      "cells": 40.0
+     },
+     "values": {
+      "weak": 1151.7231355612223,
+      "strong_and_weak": 4601.6677313994805,
+      "third": 4610.107680655146,
+      "bends_across_h": 1.0,
+      "none_missed": 1.0,
+      "pulled": 0.0,
+      "turned_around": 1151.7231338367378
+     },
+     "unknowns": 2199,
+     "model": "47f4bfb332f991c1",
+     "seconds": 0.648
+    }
+   ],
+   "seconds": 3.526,
+   "peak_memory_bytes": 696639488,
+   "precision": "float64",
+   "seed": null,
+   "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.16.0+cu132",
+    "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+    "processor": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 2,
+    "blas": "scipy-openblas 0.3.34.106.0",
+    "threads": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": null
+    },
+    "torch_threads": 1,
+    "pardiso": {
+     "loaded": true,
+     "tried": true,
+     "reason": "ok"
+    },
+    "git": "525004336ae6dcdd522a1d1cc6e492cc2c0e3368"
+   },
+   "before": "acd7fe47a72ca491"
   }
  ],
- "last": "acd7fe47a72ca491"
+ "last": "0f09b6224f4c7b40"
 }

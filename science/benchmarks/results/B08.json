@@ -142,7 +142,148 @@
     "git": "72b38105add9c5162834f895e6b623175a6004c5"
    },
    "before": ""
+  },
+  {
+   "benchmark": "B08",
+   "manifest": "0720d4a88376448d",
+   "registered": {
+    "commit": "72b38105add9c5162834f895e6b623175a6004c5",
+    "date": "2026-12-26T20:38:01+03:00"
+   },
+   "date": "2026-12-27T04:03:13+03:00",
+   "verdict": "PASS",
+   "message": "",
+   "level_of_evidence": "E2",
+   "judged": [
+    {
+     "name": "natural",
+     "unit": "1/s",
+     "metric": "relative",
+     "reference": 20.0,
+     "limit": 1e-10,
+     "value": 20.0,
+     "difference": 0.0,
+     "passed": true
+    },
+    {
+     "name": "frequency",
+     "unit": "Hz",
+     "metric": "relative",
+     "reference": 3.183098861837907,
+     "limit": 1e-10,
+     "value": 3.183098861837907,
+     "difference": 0.0,
+     "passed": true
+    },
+    {
+     "name": "amplitude",
+     "unit": "m",
+     "metric": "relative",
+     "reference": 0.002816063585180762,
+     "limit": 1e-10,
+     "value": 0.002816063585180762,
+     "difference": 0.0,
+     "passed": true
+    },
+    {
+     "name": "phase",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": -0.16977827396833844,
+     "limit": 1e-10,
+     "value": -0.16977827396833847,
+     "difference": 2.7755575615628914e-17,
+     "passed": true
+    },
+    {
+     "name": "peak",
+     "unit": "m",
+     "metric": "relative",
+     "reference": 0.012515654358043972,
+     "limit": 1e-08,
+     "value": 0.01251565435803779,
+     "difference": 4.939857151302467e-13,
+     "passed": true
+    },
+    {
+     "name": "peak_at",
+     "unit": "1/s",
+     "metric": "relative",
+     "reference": 19.949937343260004,
+     "limit": 1e-05,
+     "value": 19.94993634800095,
+     "difference": 4.988782855369796e-08,
+     "passed": true
+    },
+    {
+     "name": "acceleration_peak_at",
+     "unit": "1/s",
+     "metric": "relative",
+     "reference": 20.050188284683422,
+     "limit": 1e-05,
+     "value": 20.050185546875007,
+     "difference": 1.3654776586926426e-07,
+     "passed": true
+    },
+    {
+     "name": "refused_without_damping",
+     "unit": "1",
+     "metric": "exact",
+     "reference": 1.0,
+     "limit": 0.0,
+     "value": 1.0,
+     "difference": 0.0,
+     "passed": true
+    }
+   ],
+   "levels": [
+    {
+     "level": {
+      "omega": 15.0
+     },
+     "values": {
+      "natural": 20.0,
+      "frequency": 3.183098861837907,
+      "amplitude": 0.002816063585180762,
+      "phase": -0.16977827396833847,
+      "peak": 0.01251565435803779,
+      "peak_at": 19.94993634800095,
+      "acceleration_peak_at": 20.050185546875007,
+      "refused_without_damping": 1.0
+     },
+     "unknowns": 3,
+     "model": "10bd11bcf7fa0eb0",
+     "seconds": 0.062
+    }
+   ],
+   "seconds": 0.262,
+   "peak_memory_bytes": 699375616,
+   "precision": "float64",
+   "seed": null,
+   "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.16.0+cu132",
+    "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+    "processor": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 2,
+    "blas": "scipy-openblas 0.3.34.106.0",
+    "threads": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": null
+    },
+    "torch_threads": 1,
+    "pardiso": {
+     "loaded": true,
+     "tried": true,
+     "reason": "ok"
+    },
+    "git": "525004336ae6dcdd522a1d1cc6e492cc2c0e3368"
+   },
+   "before": "4a80b91f01f0d9c3"
   }
  ],
- "last": "4a80b91f01f0d9c3"
+ "last": "3bc23a25c7b174ea"
 }
