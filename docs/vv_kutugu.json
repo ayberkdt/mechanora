@@ -2822,6 +2822,13 @@
    "backend": "CalculiX (ccx)",
    "covers": "SH8, RS5: menteşeli çatının yolu ve kaynaklı levha, C3D20R hücreleriyle karşılaştırma",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_common_dynamics.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"ccx (CalculiX) is not installed\")",
+   "backend": "calculix",
+   "covers": "frequencies, steady-state response and frequencies under load against CalculiX",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }

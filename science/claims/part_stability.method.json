@@ -25,6 +25,9 @@
    "symbol": "toporlogy.fem.mesh.stability.turned_pressures"
   },
   {
+   "symbol": "toporlogy.fem.mesh.stability.vibrating"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.stability.yielded_before"
   },
   {

@@ -1191,44 +1191,57 @@
   },
   "C07": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Uymayan ağlar için harç (mortar) bağı: sabit gerilme bozulmadan geçer, kuvvet ve moment dengesi denetlenir; doğrusal koşullar u = T z ile elendiği için kuvvetler Tᵀ ile taşınır",
-   "missing": "iki farklı fizik arasında kullanılabilecek ayrı bir aktarım nesnesi ve sanal iş denetimi yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "Dört aktarım türü tek tabloda: harç, en yakın yer, katı yüzey (nokta → yüzey), ortalama (yüzey → nokta); hepsinde iş, katı hareket, kuvvet ve moment denetimi",
+   "missing": "temas, akışkan ve sesin kendi kalıntısı bu nesnenin dışında (planın sınırı); zamanda aktarım yok",
    "code": [
+    "fem/interface_map.py:InterfaceMap",
+    "fem/interface_map.py:interface_map",
     "fem/mesh/mortar.py:mortar_weights",
+    "fem/mesh/mortar.py:arms_over",
     "fem/mesh/constraints.py:Reduction",
     "fem/mesh/model.py:ElasticModel"
    ],
    "tests": [
+    "test_interface_map.py",
     "test_mesh_model.py",
     "test_fem_assembly_constraints.py",
     "test_found_by_use.py"
    ],
    "claims": [
+    "interface_transfer",
     "part_analysis"
    ],
    "earlier": [
     "GA4",
     "GA13"
    ],
-   "slice": ""
+   "slice": "FD_C07_interface_map",
+   "decision": "PASS",
+   "result": "`InterfaceMap` iki ayrı model arasında yer değiştirmeyi T ile, kuvveti Tᵀ ile taşıyor: iş farkı 2e-16, kuvvet ve moment dengesi 1e-16, katı hareket 4e-15; düzgün çekme uymayan ağdan bozulmadan geçiyor (1e-14); yakınsama mertebesi doğrusal yüzeyde 1,95–2,00, karesel yüzeyde 2,97. Aralık üzerinden bağda moment kaybı vardı (F × aralık); artık yüzeyin dönüşü noktayı taşıyor, `tie` de bunu kullanıyor"
   },
   "D01": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Izgara, ağ ve kabuk için ortak K, M; altı yönde etkin kütle; doğrudan ve modal frekans yanıtı, kesme hatasının sınırı; ön gerilmeli frekans",
-   "missing": "kiriş yok; frekans yanıtı analiz dosyasından istenemiyor; parça modelinde ön gerilme yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "Her doğrusal yapı için sayılmış modlar, kütle payları, çok girişli yanıt ve sınırı; malzeme başına kayıp katsayısı (modlar bağlaşır, küçük model kullanılır); dosyadan modlar, yanıt, sınırlar, noktaya kütle",
+   "missing": "modları bağlayan tekil sönümleyici için modal yanıt yok (küçük model var); ölçülmüş bir frekans yanıtı karşılaştırılmadı",
    "code": [
     "fem/modal_analysis.py:StructuralModel",
     "fem/frequency_response.py:FrequencyResponse",
-    "fem/mesh/model.py:ElasticModel"
+    "fem/mesh/stability.py:vibrating",
+    "fem/mesh/swing.py:worst_instant",
+    "fem/frame.py:Frame",
+    "execution/vibration.py:shake"
    ],
    "tests": [
+    "test_common_dynamics.py",
     "test_modal_analysis.py",
     "test_frequency_response.py",
-    "test_fe_benchmarks.py"
+    "test_fe_benchmarks.py",
+    "test_frame.py"
    ],
    "claims": [
+    "vibration_of_parts",
     "counted_modes",
     "largest_response_of_a_band"
    ],
@@ -1237,7 +1250,9 @@
     "DY11",
     "GA10"
    ],
-   "slice": ""
+   "slice": "FD_D01_common_dynamics",
+   "decision": "PASS",
+   "result": "Modal analiz ve frekans yanıtı artık bağlı parça, referans noktası, eğik mesnet, mafsal ve kirişle çalışıyor; yük altındaki parça ve kiriş dahil. Kapalı çözümlerle %0,01–0,1 (serbest kiriş, çekilen kiriş, uçta kütle), ince plaka %0,8; CalculiX ile frekanslar 7e-5, %2 sönümlü yanıt 1e-4, ön yüklü frekanslar 3,4e-4. 6 modla yanıt doğrudan çözümden %0,98 ve hep sınırın içinde. Dosyada `response`: banttaki en büyük genlik kanıtlı aralıkla, rezonanslarda çevrimin en kötü anındaki gerilme"
   },
   "D02": {
    "before": "MISSING",

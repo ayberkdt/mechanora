@@ -52,6 +52,18 @@
    "symbol": "toporlogy.fem.modal_analysis.ModalReport.table"
   },
   {
+   "symbol": "toporlogy.fem.modal_analysis.StructuralModel.on_free"
+  },
+  {
+   "symbol": "toporlogy.fem.modal_analysis.StructuralModel.on_all"
+  },
+  {
+   "symbol": "toporlogy.fem.modal_analysis.StructuralModel.rigid"
+  },
+  {
+   "symbol": "toporlogy.fem.modal_analysis.StructuralModel.places"
+  },
+  {
    "symbol": "toporlogy.fem.modal_analysis.StructuralModel.plus"
   }
  ],

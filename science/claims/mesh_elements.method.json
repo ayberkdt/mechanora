@@ -22,6 +22,9 @@
    "symbol": "toporlogy.fem.mesh.problem.ElasticProblem.element_stiffness"
   },
   {
+   "symbol": "toporlogy.fem.mesh.problem.ElasticProblem.stiffness_of"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.problem.ElasticProblem.traction"
   },
   {

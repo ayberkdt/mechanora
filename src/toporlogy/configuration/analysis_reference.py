@@ -105,7 +105,7 @@ SAYS: dict[str, dict[str, str]] = {
         "displacement": "`size`, `x`, `y` or `z` (their magnitude)",
         "frequency": "number of the mode and its lowest allowed frequency",
         "response": "name of an entry of the section `response`: the largest amplitude in its band at the place "
-                    "`watch`, or the largest `stress: von_mises`; `upper` in the units of the file",
+                    "`watch`, or the largest `stress: von_mises`",
         "buckling": "load case of the section `buckling` and the smallest factor that is allowed; the limit counts for "
                     "its first factor",
         "life": "name of a programme of the section `fatigue` and how often it must be borne at least (`lower`), "
@@ -160,7 +160,8 @@ SAYS: dict[str, dict[str, str]] = {
         "block": "of a programme: `cycles` times through the states of `loads: {case: [0, 1], other: 1}` (factors of "
                  "load cases or combinations) or of a table in a `file` whose first line names the cases",
         "points": "`points: {name: {where: face, at: [x, y, z]}}` carries loads and supports; with `rigid: false` the "
-                  "face may deform and the point follows in the mean",
+                  "face may deform and the point follows in the mean; `mass`, and `inertia` about it "
+                  "along the axes, for what is fastened there and not drawn: it swings and weighs with the part",
         "heat": "see above; `reference`: the temperature without stress; `start`: the temperature at the time 0",
         "time": "of `heat`: `time: {step: 0.5 s, report: {warm: 10 s, end: 5 min}}` follows the temperatures from "
                 "`start` through the times of the report; the boundaries act from the first moment on",

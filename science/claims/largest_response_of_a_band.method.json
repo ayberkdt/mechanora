@@ -52,6 +52,9 @@
    "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.direct"
   },
   {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.field"
+  },
+  {
    "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.modes"
   },
   {
@@ -95,9 +98,6 @@
   },
   {
    "symbol": "toporlogy.solvers.enclosure.Arc.power"
-  },
-  {
-   "symbol": "toporlogy.solvers.dynamic_stiffness.DynamicStiffness.moduli"
   }
  ],
  "citations": [],

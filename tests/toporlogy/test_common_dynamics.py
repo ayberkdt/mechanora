@@ -58,7 +58,7 @@ def test_vr2_a_beam_under_tension():
         print("VR2", q, off)
         assert np.abs(off).max() < 1e-3
     red = f.reduce(["N"])
-    K, G = (red.reduce_matrix(A).toarray() for A in (f.stiffness(), f.stiffness_of_tension(-N)))
+    K, G = (red.reduce_matrix(A).toarray() for A in (f.stiffness(), f.stiffness_of_tension(N)))
     load = 1.0 / sla.eigh(G, K, eigvals_only=True)[-1]
     print("VR2 load", load / critical - 1.0)
     assert load == pytest.approx(critical, rel=1e-3)
@@ -239,8 +239,9 @@ def test_vr8_two_materials():
     assert abs(of[0]) < 1e-9 * sum(of)
 
 
-def test_vr9_a_plate_of_thin_cells():
-    a, h, n, nu = 1.0, 0.01, 16, 0.3
+def plate(n):
+    """Frequencies of bending of a plate on simple supports over those of the plate theory."""
+    a, h, nu = 1.0, 0.01, 0.3
     mesh = box(n, n, 1, a, a, h, "H8")
     m = ElasticModel(mesh, Elastic(E, nu, rho=RHO), thin=True)
     X = mesh.points
@@ -252,15 +253,21 @@ def test_vr9_a_plate_of_thin_cells():
     exact = math.pi / 2.0 * np.array([2.0, 5.0, 5.0, 8.0, 10.0]) * math.sqrt(D / (RHO * h)) / a ** 2
     bend = r.frequency[r.effective[:, 2] + (r.modes.reshape(-1, 3, r.modes.shape[1])[:, 2] ** 2).sum(axis=0) > 10.0 * (
         r.modes.reshape(-1, 3, r.modes.shape[1])[:, 0] ** 2).sum(axis=0)]
-    print("VR9", r.frequency, exact, bend[:5] / exact - 1.0)
-    assert np.abs(bend[:5] / exact - 1.0).max() < 0.01
+    return bend[:5] / exact - 1.0
+
+
+def test_vr9_a_plate_of_thin_cells():
+    coarse, fine = plate(16), plate(32)
+    print("VR9", coarse, fine, coarse / fine)
+    assert np.abs(fine).max() < 0.01
+    assert (np.abs(fine) < 0.35 * coarse).all()
 
 
 FILE = """
 name: shaker
 units: {length: mm, force: N, mass: t}
 part: {type: box, size: [120, 20, 10], cells: [10, 2, 1]}
-material: {E: 210000, nu: 0.3, rho: 7.85e-9, yield: 500}
+material: {E: 210000, nu: 0.3, rho: 7.85e-9, alpha: 1.2e-5, yield: 500}
 points: {head: {where: right, at: [130, 10, 5]}}
 supports: [{type: fixed, where: left}]
 loads:
@@ -324,13 +331,13 @@ def test_vr11_the_instant_of_the_largest_stress():
     ("load: push", "load: warm", "does not swing with the forces"),
     ("load: push", "load: shove", 'no load case "shove"'),
     ("from: 20", "from: 9000", "must lie above from"),
-    ("along: z, name: tip", "along: q", "one of"),
+    ("along: z, name: tip", "along: q", "x | y | z"),
     ("at: [120, 10, 5]", "point: hand", 'no point "hand"'),
     ("damping: 0.02", "loss: {iron: 0.1}", "no material of a region"),
 ])
 def test_vr12_what_it_refuses(tmp_path, old, new, says):
     assert old in PUSH
-    with pytest.raises(ConfigError, match=says):
+    with pytest.raises(ConfigError, match=re.escape(says)):
         run_analysis(read(tmp_path, f"response:\n  - {PUSH.replace(old, new)}\n"))
 
 
@@ -345,4 +352,4 @@ def test_vr12_limits_and_supports(tmp_path):
         read(tmp_path, f"response:\n  - {PUSH}\nlimits: [{{response: pul, watch: tip, upper: 1}}]\n")
     with pytest.raises(ConfigError, match="without a history"):
         read(tmp_path, f"response:\n  - {PUSH}\nhistory: {{step: 1, report: {{end: 1}}, loads: {{push: {{ramp: 1}}, "
-                       "pull: {ramp: 1}, warm: {ramp: 1}}}\n".replace("}}}\n", "}}\n"))
+                       "pull: {ramp: 1}, warm: {ramp: 1}}}\n")

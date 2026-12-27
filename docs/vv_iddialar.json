@@ -2104,9 +2104,11 @@
    "not_shown": "Large deformations together with a large rotation. The effective mass of grid models was wrong before this work (+1.68 % on the coarsest mesh).",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.body_motion is not the code of the confirmed run"
+   ]
   },
   {
    "id": "counted_modes",
@@ -2159,9 +2161,11 @@
    "not_shown": "The frequencies of the continuum: the count is one of the discrete model. The target values of FV32 were read in the manual of another program, not in the NAFEMS report.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.modal_analysis is not the code of the confirmed run"
+   ]
   },
   {
    "id": "largest_response_of_a_band",
@@ -2214,9 +2218,11 @@
    "not_shown": "Damping itself is an input. No measured frequency response was compared: a prediction for a published impact test is registered and not yet evaluated.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.frequency_response is not the code of the confirmed run"
+   ]
   },
   {
    "id": "design_for_a_band",
@@ -2374,9 +2380,11 @@
    "not_shown": "Crossings that come in clusters at a narrow resonance; loads that are not Gaussian apart from the two corrections; a measured flight or test.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.multi_axis_random is not the code of the confirmed run"
+   ]
   },
   {
    "id": "rotating_structures",
@@ -3545,6 +3553,182 @@
     "no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[shear]",
     "no result of tests/toporlogy/test_crack_front.py::test_cf5_an_edge_crack_from_a_file",
     "no result of tests/toporlogy/test_crack_front.py::test_cf4_the_energy_of_a_growing_crack"
+   ]
+  },
+  {
+   "id": "vibration_of_parts",
+   "statement": "Modes and frequency responses of parts and frames with ties, points, masses and loads that act all the time, the largest amplitude of a band between two bounds.",
+   "equation": "u = T z; det(T^T (K + K_s - w^2 M) T) = 0; H = C^T T [T^T ((1 + i eta) K + K_s - w^2 M) T]^-1 T^T B",
+   "written_in": "docs/foundations/prereg/FD_D01_common_dynamics.md",
+   "assumptions": [
+    "linear_vibration",
+    "modes_counted",
+    "one_damping_for_all_modes"
+   ],
+   "code": [
+    "toporlogy.fem.modal_analysis:structural_model",
+    "toporlogy.fem.frequency_response:FrequencyResponse",
+    "toporlogy.fem.mesh.stability:vibrating",
+    "toporlogy.fem.mesh.swing:worst_instant",
+    "toporlogy.execution.vibration:shake"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_common_dynamics.py::test_vr6_calculix",
+     "kind": "external_solver",
+     "shows": "largest relative difference of six natural frequencies from C3D10 cells of CalculiX",
+     "number": "7e-5",
+     "record": "docs/foundations/prereg/FD_D01_common_dynamics.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_common_dynamics.py::test_vr9_a_plate_of_thin_cells",
+     "kind": "analytic",
+     "shows": "largest difference of five frequencies of a thin plate from the theory, per cent",
+     "number": "0.77",
+     "record": "docs/foundations/prereg/FD_D01_common_dynamics.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_common_dynamics.py::test_vr2_a_beam_under_tension",
+     "kind": "analytic",
+     "shows": "buckling load of a beam from the load at which its lowest frequency vanishes, relative",
+     "number": "2e-6",
+     "record": "docs/foundations/prereg/FD_D01_common_dynamics.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_common_dynamics.py::test_vr5_two_forces_two_places",
+     "kind": "internal_oracle",
+     "shows": "six modes and a static answer against direct solutions, per cent of the largest response",
+     "number": "0.98",
+     "record": "docs/foundations/prereg/FD_D01_common_dynamics.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "linear vibrations about a state at rest; small and large parts, modes counted up to 60 000 unknowns",
+   "not_shown": "Damping is an input. No measured response was compared. The stresses are those at the natural frequencies, at the ends of the band and where a watched place moves most, not at every frequency.",
+   "sources": [
+    {
+     "key": "craig_kurdila_2006",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.modal_analysis is not the code of the confirmed run",
+    "toporlogy.fem.frequency_response is not the code of the confirmed run",
+    "toporlogy.fem.mesh.stability is not the code of the confirmed run",
+    "no confirmed run of toporlogy.fem.mesh.swing",
+    "no confirmed run of toporlogy.execution.vibration",
+    "no result of tests/toporlogy/test_common_dynamics.py::test_vr6_calculix",
+    "no result of tests/toporlogy/test_common_dynamics.py::test_vr9_a_plate_of_thin_cells",
+    "no result of tests/toporlogy/test_common_dynamics.py::test_vr2_a_beam_under_tension",
+    "no result of tests/toporlogy/test_common_dynamics.py::test_vr5_two_forces_two_places"
+   ]
+  },
+  {
+   "id": "interface_transfer",
+   "statement": "Motions pass between two models by T and forces by its transpose, so that no work is lost, rigid motions arrive as they are and force and moment as they left, also across a gap.",
+   "equation": "u_to = T u_from, f_from = T^T f_to; u(x) = u(y) + (d.t^a) du/ds^a - (d.n) (du/ds^a . n) t^a",
+   "written_in": "docs/foundations/prereg/FD_C07_interface_map.md",
+   "assumptions": [
+    "isotropic_stiffness"
+   ],
+   "code": [
+    "toporlogy.fem.interface_map:InterfaceMap",
+    "toporlogy.fem.interface_map:interface_map",
+    "toporlogy.fem.mesh.mortar:arms_over"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_interface_map.py::test_im4_a_wave",
+     "kind": "analytic",
+     "shows": "order of the error of a smooth motion on another mesh, quadratic facets (linear 1.95 to 2.00)",
+     "number": "2.97",
+     "record": "docs/foundations/prereg/FD_C07_interface_map.md",
+     "cases": [
+      "mortar-T4-1.8",
+      "mortar-H8-1.8",
+      "mortar-T10-2.7",
+      "nearest-T4-1.8",
+      "nearest-H8-1.8",
+      "nearest-T10-2.7"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions",
+     "kind": "analytic",
+     "shows": "largest error of a rigid motion of size 1, with and without a gap, flat and curved faces",
+     "number": "4e-15",
+     "record": "docs/foundations/prereg/FD_C07_interface_map.md",
+     "cases": [
+      "T3",
+      "T6",
+      "Q4",
+      "Q9",
+      "T4",
+      "T10",
+      "H8"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_interface_map.py::test_im5_two_systems_make_one",
+     "kind": "internal_oracle",
+     "shows": "two halves of a bar coupled by the map against one model with a tie, displacements",
+     "number": "3e-13",
+     "record": "docs/foundations/prereg/FD_C07_interface_map.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "faces of cells with matching kinds of facets for the mean, any points for the nearest place; small turns",
+   "not_shown": "No physics of an interface is in it: contact, a fluid and sound bring their own equations. Across a gap the face carries the other side as by rigid arms.",
+   "sources": [
+    {
+     "key": "popp_2012",
+     "used": ""
+    },
+    {
+     "key": "wohlmuth_2000",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.mortar is not the code of the confirmed run",
+    "no confirmed run of toporlogy.fem.interface_map",
+    "no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[mortar-T4-1.8]",
+    "no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[mortar-H8-1.8]",
+    "no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[mortar-T10-2.7]",
+    "no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[nearest-T4-1.8]",
+    "no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[nearest-H8-1.8]",
+    "no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[nearest-T10-2.7]",
+    "no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T3]",
+    "no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T6]",
+    "no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[Q4]",
+    "no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[Q9]",
+    "no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T4]",
+    "no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T10]",
+    "no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[H8]",
+    "no result of tests/toporlogy/test_interface_map.py::test_im5_two_systems_make_one"
    ]
   },
   {

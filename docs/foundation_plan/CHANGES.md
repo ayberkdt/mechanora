@@ -125,3 +125,7 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | [T06](../foundations/prereg/FD_T06b_shells_shapes_stresses.md) | `history_error` | iki noktası arasında neredeyse ters dönen hücrede kendi noktalarındaki değerler | köprü mesnedi örneği C06'dan beri istisnayla bitiyordu |
 | [T06](../foundations/prereg/FD_T06b_shells_shapes_stresses.md) | `fem.mesh.solid_shell.ThinCells` | `displaced`, `more`, `shape_gradient` ayrı | geçmiş aynı matrisleri kullanıyor |
 | [C07](../foundations/prereg/FD_C07_interface_map.md) | `ElasticModel.tie`, parça bağları | aralık üzerinden bağ, ana yüzeyin dönüşüyle de taşınıyor; aralık yoksa sayılar aynı | aralık g üzerinden geçen F kuvveti F g momentini kaybediyor, bütün olarak dönen gövde geriliyordu |
+| [D01](../foundations/prereg/FD_D01_common_dynamics.md) | `fem.modal_analysis.structural_model`, `FrequencyResponse` | bağlı, noktalı, mafsallı yapılar kabul ediliyor (önce: ret) | parçanın ve çerçevenin yanıtı alınamıyordu |
+| [D01](../foundations/prereg/FD_D01_common_dynamics.md) | analiz dosyası | yeni bölüm `response`; `points` girişinde `mass`, `inertia`; sınırlarda `response` | sarsılan parça ve üzerine takılan cihaz |
+| [D01](../foundations/prereg/FD_D01_common_dynamics.md) | analiz sonucu `frequencies` | 60 000 bilinmeyene kadar modlar sayılıyor, her modun eksenler boyunca kütle payı yazılıyor | atlanan mod görünmüyordu |
+| [D01](../foundations/prereg/FD_D01_common_dynamics.md) | `FrequencyResponse.beyond` | aynı mod sayısı için çarpan bir kez hesaplanıyor | hız |

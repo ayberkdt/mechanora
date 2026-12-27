@@ -1232,6 +1232,32 @@ CLAIMS: tuple[Claim, ...] = (
         "crack grows.",
         (Source("rice_1968"), Source("shih_1986"), Source("tada_paris_irwin_2000"), Source("he_hutchinson_2000"))),
     Claim(
+        "vibration_of_parts",
+        "Modes and frequency responses of parts and frames with ties, points, masses and loads that act all the time, "
+        "the largest amplitude of a band between two bounds.",
+        "u = T z; det(T^T (K + K_s - w^2 M) T) = 0; H = C^T T [T^T ((1 + i eta) K + K_s - w^2 M) T]^-1 T^T B",
+        P + "FD_D01_common_dynamics.md",
+        ("linear_vibration", "modes_counted", "one_damping_for_all_modes"),
+        ("toporlogy.fem.modal_analysis:structural_model", "toporlogy.fem.frequency_response:FrequencyResponse",
+         "toporlogy.fem.mesh.stability:vibrating", "toporlogy.fem.mesh.swing:worst_instant",
+         "toporlogy.execution.vibration:shake"),
+        (Evidence(T + "test_common_dynamics.py::test_vr6_calculix", "external_solver",
+                  "largest relative difference of six natural frequencies from C3D10 cells of CalculiX", "7e-5",
+                  P + "FD_D01_common_dynamics.md"),
+         Evidence(T + "test_common_dynamics.py::test_vr9_a_plate_of_thin_cells", "analytic",
+                  "largest difference of five frequencies of a thin plate from the theory, per cent", "0.77",
+                  P + "FD_D01_common_dynamics.md"),
+         Evidence(T + "test_common_dynamics.py::test_vr2_a_beam_under_tension", "analytic",
+                  "buckling load of a beam from the load at which its lowest frequency vanishes, relative", "2e-6",
+                  P + "FD_D01_common_dynamics.md"),
+         Evidence(T + "test_common_dynamics.py::test_vr5_two_forces_two_places", "internal_oracle",
+                  "six modes and a static answer against direct solutions, per cent of the largest response", "0.98",
+                  P + "FD_D01_common_dynamics.md")),
+        "linear vibrations about a state at rest; small and large parts, modes counted up to 60 000 unknowns",
+        "Damping is an input. No measured response was compared. The stresses are those at the natural frequencies, at "
+        "the ends of the band and where a watched place moves most, not at every frequency.",
+        (Source("craig_kurdila_2006"),)),
+    Claim(
         "interface_transfer",
         "Motions pass between two models by T and forces by its transpose, so that no work is lost, rigid motions "
         "arrive as they are and force and moment as they left, also across a gap.",

@@ -150,8 +150,7 @@ def shake(model: ElasticModel, solution: ModelSolution | None, q: Mapping[str, A
     U = size * np.hstack([fr.field(x, forces, k) for x in at_peaks])
     for i, (v, top, (C, at)) in enumerate(zip(q["watch"], peaks, patterns, strict=True)):
         n = ORDERS[v["take"]]
-        moved = 0.0 if base is None or n < 2 else float((C.T @ s.rigid()[:, :model.dim] @ (
-            direction / np.linalg.norm(direction)))[0])
+        moved = 0.0 if base is None or n < 2 else float(direction["xyz".index(v["along"])] / np.linalg.norm(direction))
         h = size * (H[i] * (1j * grid) ** n + moved)
         direct = abs(complex((C.T @ U[:, i])[0]) * (1j * top.at) ** n + size * moved)
         told["watch"].append({

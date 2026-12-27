@@ -5266,6 +5266,13 @@
   "write_resolved": "write_resolved(resolved,folder,source,overrides)",
   "write_sweep_csv": "write_sweep_csv(path,rows,keys)"
  },
+ "toporlogy.execution.vibration": {
+  "Shaken": {
+   "attrs": [],
+   "class": "Shaken"
+  },
+  "shake": "shake(model,solution,q)"
+ },
  "toporlogy.fem": {
   "Elasticity": {
    "attrs": [
@@ -5657,6 +5664,7 @@
     "solve",
     "spring",
     "stiffness",
+    "stiffness_of_tension",
     "temperature",
     "unknowns"
    ],
@@ -5673,6 +5681,7 @@
     "reaction",
     "rotation",
     "stress",
+    "tension",
     "torsion_stress"
    ],
    "class": "FrameSolution"
@@ -5729,6 +5738,7 @@
     "direct",
     "driven",
     "expansion",
+    "field",
     "modal",
     "modes",
     "modulus",
@@ -5852,6 +5862,26 @@
    "attrs": [],
    "class": "LimitPoint"
   }
+ },
+ "toporlogy.fem.interface_map": {
+  "InterfaceMap": {
+   "attrs": [
+    "check",
+    "force",
+    "gap",
+    "motion"
+   ],
+   "class": "InterfaceMap"
+  },
+  "MAPS": "<dict>",
+  "MeshFace": {
+   "attrs": [
+    "group",
+    "nodes"
+   ],
+   "class": "MeshFace"
+  },
+  "interface_map": "interface_map(kind,to,source,options)"
  },
  "toporlogy.fem.koiter": {
   "CriticalState": {
@@ -6052,6 +6082,7 @@
     "prestress",
     "set_D",
     "solve",
+    "stiffness_of",
     "strain",
     "strain_matrix",
     "strain_of",
@@ -7075,6 +7106,7 @@
   "interface_facets": "interface_facets(mesh,a,b)"
  },
  "toporlogy.fem.mesh.mortar": {
+  "arms_over": "arms_over(facet,X,faces,at,d)",
   "clip_convex": "clip_convex(P,Q)",
   "mortar_weights": "mortar_weights(facet,Xs,slave,Xm,master,tol,around)",
   "nearest_on_facets": "nearest_on_facets(facet,V,P,near)"
@@ -7287,6 +7319,7 @@
     "prestress",
     "set_D",
     "solve",
+    "stiffness_of",
     "strain",
     "strain_matrix",
     "strain_of",
@@ -7491,11 +7524,17 @@
   "mode_errors": "mode_errors(m,frequencies,shapes,solution,case)",
   "modes_under": "modes_under(solution,case,n)",
   "turned_pressures": "turned_pressures(solution,case)",
+  "vibrating": "vibrating(solution,case)",
   "yielded_before": "yielded_before(solution,b,yields)"
  },
  "toporlogy.fem.mesh.stuffing": {
   "dihedral_angles": "dihedral_angles(mesh)",
   "tetrahedra": "tetrahedra(shape,size,element,named,sharp,fit,bounds,pieces,max_loss)"
+ },
+ "toporlogy.fem.mesh.swing": {
+  "at_instant": "at_instant(model,U,names)",
+  "loss_parts": "loss_parts(model,structure,loss)",
+  "worst_instant": "worst_instant(model,U,names)"
  },
  "toporlogy.fem.mesh.thin_history": {
   "ThinHistory": {
@@ -7598,9 +7637,15 @@
   "StructuralModel": {
    "attrs": [
     "blocks",
+    "follow",
+    "groups",
     "ndof",
+    "on_all",
+    "on_free",
     "order",
-    "plus"
+    "places",
+    "plus",
+    "rigid"
    ],
    "class": "StructuralModel"
   },

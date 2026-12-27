@@ -397,7 +397,8 @@ class FrequencyResponse:
         ``direction``, and what the ``places`` (p, 1) would do if the structure were rigid."""
         s = self.structure
         v = np.asarray(direction, float).reshape(-1)
-        r = s.rigid()[:, :v.size] @ (v / np.linalg.norm(v))
+        r = np.zeros(s.ndof)
+        r[s.places()[:, :v.size]] = v / np.linalg.norm(v)
         load = -np.asarray(s.whole @ r).reshape(-1, 1)
         a = np.asarray(places)
         rigid = r[np.atleast_1d(a)] if a.dtype.kind in "iu" and a.ndim <= 1 else np.asarray(places, float).reshape(

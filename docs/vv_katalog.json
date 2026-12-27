@@ -2812,6 +2812,105 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "motions_across_an_interface",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions",
+   "quantity": "work, rigid motions, force and moment across meshes that do not fit, flat, curved, with a gap",
+   "reference": "virtual work, rigid motions",
+   "tolerance": "1e-10, 1e-8 (measured 4e-15, 1e-16)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "constant_traction_across_an_interface",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_interface_map.py::test_im3_a_constant_traction",
+   "quantity": "constant traction handed to another mesh",
+   "reference": "closed form",
+   "tolerance": "1e-10 (measured 1e-14)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "wave_across_an_interface",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_interface_map.py::test_im4_a_wave",
+   "quantity": "error of a smooth motion on another mesh, order",
+   "reference": "smooth functions",
+   "tolerance": "order 1.8 and 2.7 (measured 1.93 to 2.98)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "free_beam_modes",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_common_dynamics.py::test_vr1_a_free_beam",
+   "quantity": "six rigid motions and the first bending modes of a free beam",
+   "reference": "cos x cosh x = 1",
+   "tolerance": "0.2 % (measured 0.1 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "beam_under_tension",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_common_dynamics.py::test_vr2_a_beam_under_tension",
+   "quantity": "frequencies of a pinned beam from 0.9 of its buckling load to three times that in tension",
+   "reference": "sqrt(1 + N/N_cr)",
+   "tolerance": "0.1 % (measured 0.04 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "mass_at_the_tip",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_common_dynamics.py::test_vr3_a_mass_at_the_tip",
+   "quantity": "cantilever with a mass at its tip",
+   "reference": "roots of the closed form",
+   "tolerance": "0.1 % (measured 0.02 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "steady_state_in_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_common_dynamics.py::test_vr6_calculix",
+   "quantity": "natural frequencies, response with 2 % damping, frequencies under load",
+   "reference": "CalculiX, C3D10",
+   "tolerance": "0.1 % (measured 0.007, 0.01, 0.03 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "shaken_mass",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_common_dynamics.py::test_vr7_a_mass_that_is_shaken",
+   "quantity": "transmissibility of a mass on a light block and its largest value",
+   "reference": "oscillator with structural damping",
+   "tolerance": "0.1 % (measured 0.0007 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "plate_on_simple_supports",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_common_dynamics.py::test_vr9_a_plate_of_thin_cells",
+   "quantity": "five frequencies of a thin plate, one flat cell across",
+   "reference": "plate theory",
+   "tolerance": "1 % (measured 0.8 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

@@ -228,7 +228,7 @@ def assumed(o: Outcome, r: Mapping[str, Any]) -> list[dict[str, Any]]:
     elif o.analysis.is_elastic:
         rows += [q for q in _part(o, r) if q[0] != "stress_free_start"]
         rows.append(next(iter(_material(o, r))))
-    rows += [*_heat(o, r), *_fatigue(o, r)]
+    rows += [*_vibration(o, r), *_heat(o, r), *_fatigue(o, r)]
     reasons = o.analysis.spec["assumptions"]
     return [{"name": name, "says": ASSUMPTIONS[name].says, "state": ACCEPTED if name in reasons and state != HOLDS
              else state, "looked at": told, "reason": reasons.get(name, ""), "otherwise": ASSUMPTIONS[name].otherwise}

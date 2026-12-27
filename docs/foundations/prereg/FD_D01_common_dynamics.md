@@ -30,3 +30,30 @@ Task D01 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3). Bas
 **What the tests can show.** The equations are solved right and agree with beam theory, plate theory and another code. No measured frequency response was compared; damping is an input.
 
 **Not here.** Dampers that couple modes with a modal answer; gyroscopic terms; sound; contact.
+
+## Result
+
+First run (`docs/olcumler/fd_d01_ilk_kosu.txt`): 16 passed, 6 failed. No limit was changed.
+
+**Faults of tests.** VR2: the sign of the unit force in the eigenproblem for the critical load. VR9: 16 cells along a side are too coarse for the fifth mode, whose waves are 11 cells long: (k h)²/12 = 1.3 % for the shorter side alone; measured 0.3 to 3.8 %. The registered 1 % is that of a converged mesh, so 32 cells are taken, and the test asks that the errors fall to less than 0.35 of those with 16. VR10, VR12: the file had a change of temperature and no thermal expansion; the words of one message.
+
+**Faults of the library.** The assumptions of a response were made and never listed (VR10, VR12). A structure with nodes on a line in one dimension lost its moving base; the test of [DY11](DY11_frequency_response.md) found it.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| VR1 | rigid motions below 6e-6 Hz; bending 0.02 to 0.1 % below the closed form | met |
+| VR2 | −8e-5 and −3.6e-4 at every load; critical load 2e-6 | met |
+| VR3 | 1.7e-4 and 5.6e-5; solid 0.75 and 0.70 % above the beam | met |
+| VR4 | 1e-13, free and under load | met |
+| VR5 | 0.98 % of the largest with 6 modes and the static answer of the others, always inside the bound (0.9999 of it at the worst place); reciprocity 5e-13 | met |
+| VR6 | frequencies at most 7e-5; response 1e-4 of the largest; under load at most 3.4e-4, 26 % above those without | met |
+| VR7 | 7e-6; largest value 1e-6 | met |
+| VR8 | 9e-10; peak 2.8e-6 from the energies of the mode | met |
+| VR9 | at most 0.77 %; 5 to 8.6 times less than with 16 cells | met |
+| VR10 | the sweep stays 1.1e-4 below the value and below the upper bound | met |
+| VR11 | 4.5e-8 below the closed form | met |
+| VR12 | as said | met |
+
+**Falsifiers.** None spoke.
+
+**State.** The plan asks for modes and responses with several inputs on one model of beams, shells and solids, with a preload. Met; the modes are counted up to 60 000 unknowns, beyond that they are calculated and the page says that they were not counted.

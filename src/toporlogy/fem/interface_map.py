@@ -41,11 +41,11 @@ from toporlogy.fem.mesh.mortar import arms_over, mortar_weights, nearest_on_face
 from toporlogy.fem.mesh.reference import get
 from toporlogy.fem.structure import Unknowns, motions_of_the_whole
 
-__all__ = ["MAPS", "Face", "InterfaceMap", "interface_map"]
+__all__ = ["MAPS", "MeshFace", "InterfaceMap", "interface_map"]
 
 
 @dataclass(frozen=True)
-class Face:
+class MeshFace:
     """``facets`` (nf, 2) of a mesh, for example ``model.facets("top")``; the unknowns are the displacements of all
     nodes of the mesh."""
 
@@ -117,7 +117,7 @@ def _spread(rows: np.ndarray, cols: np.ndarray, blocks: np.ndarray, n: int, m: i
     return out
 
 
-def _mortar(to: Face, source: Face, tol: float | None = None, arms: bool = True) -> InterfaceMap:
+def _mortar(to: MeshFace, source: MeshFace, tol: float | None = None, arms: bool = True) -> InterfaceMap:
     d, facet = to.mesh.dim, to.mesh.ref.facet_element
     if source.mesh.ref.facet_element != facet:
         raise ValueError(f"mortar: both faces need the same kind of facets, {facet} and "
@@ -133,10 +133,10 @@ def _mortar(to: Face, source: Face, tol: float | None = None, arms: bool = True)
     return InterfaceMap("mortar", T, (to.group,), (source.group,), (d * nodes[:, None] + np.arange(d)).ravel(), gap)
 
 
-def _nearest(to: np.ndarray | Face, source: Face, tol: float | None = None, arms: bool = True) -> InterfaceMap:
+def _nearest(to: np.ndarray | MeshFace, source: MeshFace, tol: float | None = None, arms: bool = True) -> InterfaceMap:
     """``to``: points (n, dim), or a face, of which the nodes count."""
     Y, cm, facet, d = source.mesh.points, source.nodes, source.mesh.ref.facet_element, source.mesh.dim
-    if isinstance(to, Face):
+    if isinstance(to, MeshFace):
         group, nodes = to.group, np.unique(to.nodes)
     else:
         points = np.asarray(to, float).reshape(-1, d)
@@ -162,7 +162,7 @@ def _point(at: Any, dim: int) -> tuple[Unknowns, Unknowns]:
             Unknowns("rotation", ("x", "y", "z") if dim == 3 else ("z",), "1", p, dim, 0, "point"))
 
 
-def _rigid(to: Face, source: Any) -> InterfaceMap:
+def _rigid(to: MeshFace, source: Any) -> InterfaceMap:
     """``source``: the place of the point; its unknowns are its displacements and its rotations."""
     d, nodes = to.mesh.dim, np.unique(to.nodes)
     given = (d * nodes[:, None] + np.arange(d)).ravel()
@@ -172,7 +172,7 @@ def _rigid(to: Face, source: Any) -> InterfaceMap:
     return InterfaceMap("rigid", sp.csr_matrix(T), (to.group,), _point(source, d), given)
 
 
-def _mean(to: Any, source: Face) -> InterfaceMap:
+def _mean(to: Any, source: MeshFace) -> InterfaceMap:
     """``to``: the place of the point. The rigid motion that comes closest to that of the face, weighted by its area."""
     m, d = source.mesh, source.mesh.dim
     f = get(m.ref.facet_element)

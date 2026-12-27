@@ -6,10 +6,10 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | U unit / property | 119/1495 | 7/60 | 2/21 | 16/197 | 87/1031 | 28/314 | 60/709 | 16/183 | 48/565 | 24/262 | 7/91 | — |
 | MP material point | 74/922 | — | — | 10/150 | 41/454 | 4/76 | 24/275 | 8/127 | 11/154 | 4/58 | 4/55 | — |
-| EL element patch / quadrature | 42/558 | 3/43 | — | 3/32 | 49/659 | 5/98 | 8/101 | 4/48 | 14/249 | 11/198 | 3/40 | — |
+| EL element patch / quadrature | 43/571 | 3/43 | — | 3/32 | 51/679 | 5/98 | 8/101 | 4/48 | 15/262 | 12/211 | 3/40 | — |
 | AS assembly / BC / reactions | 67/881 | 1/23 | 8/87 | 4/93 | 75/981 | 15/207 | 11/188 | 3/77 | 20/356 | 14/261 | 1/20 | — |
-| AN analytical / MMS | 165/2085 | 4/49 | 1/11 | 13/205 | 159/1957 | 33/414 | 73/861 | 18/228 | 68/957 | 38/572 | 4/59 | 1/18 |
-| IS independent solver / implementation | 124/1565 | 3/35 | 2/24 | 9/159 | 116/1569 | 32/441 | 45/540 | 12/165 | 49/767 | 27/472 | 3/47 | 1/18 |
+| AN analytical / MMS | 166/2098 | 4/49 | 1/11 | 13/205 | 161/1977 | 33/414 | 73/861 | 18/228 | 69/970 | 39/585 | 4/59 | 1/18 |
+| IS independent solver / implementation | 125/1578 | 3/35 | 2/24 | 9/159 | 118/1589 | 32/441 | 45/540 | 12/165 | 50/780 | 28/485 | 3/47 | 1/18 |
 | OG optimization / KKT / gradient | 65/743 | 1/8 | 4/40 | 27/305 | 85/901 | 12/144 | 92/920 | 36/399 | 51/580 | 16/185 | 4/69 | 1/18 |
 | E2E end-to-end geometry | 55/714 | 10/96 | — | 7/60 | 59/799 | 6/89 | 34/331 | 8/77 | 56/704 | 42/570 | 13/114 | 1/18 |
 | IC integration / compatibility | 69/830 | 4/61 | 5/40 | 18/195 | 74/926 | 9/126 | 52/521 | 17/172 | 91/1079 | 56/694 | 4/35 | 2/29 |
@@ -74,6 +74,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_closed_forms.py`: U, AN
 - `test_cohesive.py`: U, MP, AS, AN
 - `test_cohesive_mode_history.py`: MP, AS, AN, IS
+- `test_common_dynamics.py`: EL, AN, IS
 - `test_compatibility.py`: IC
 - `test_compose.py`: U, OG
 - `test_composite_panel.py`: AS, AN, IS, OG, E2E
@@ -185,6 +186,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_independent_stress.py`: IS, MP
 - `test_independent_vv.py`: IS, AN
 - `test_interface.py`: U, EL, AS, AN
+- `test_interface_map.py`: EL, AN, IS
 - `test_invariants.py`: U
 - `test_jintegral.py`: EL, AS, AN
 - `test_johnson_cook.py`: U, MP, AN, IS

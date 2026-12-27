@@ -230,8 +230,8 @@ flowchart LR
   S05["S05 Sparse spectral solver ve mod kümeleri"]:::done
   T02["T02 Nonlinear static ve yük geçmişi entegrasyonu"]:::done
   T05["T05 Buckling and prestressed equilibrium"]:::done
-  C07["C07 Assembly ve interface sanal iş korunumu"]:::partly
-  D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::partly
+  C07["C07 Assembly ve interface sanal iş korunumu"]:::done
+  D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::done
   D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::none
   D03["D03 Random vibration, shock and multi-support excitation"]:::done
   D05["D05 Rotor and rotating structures extension"]:::done
@@ -309,8 +309,8 @@ flowchart LR
   S05["S05 Sparse spectral solver ve mod kümeleri"]:::done
   H02["H02 Thermal stress and prestress transfer"]:::done
   T05["T05 Buckling and prestressed equilibrium"]:::done
-  C07["C07 Assembly ve interface sanal iş korunumu"]:::partly
-  D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::partly
+  C07["C07 Assembly ve interface sanal iş korunumu"]:::done
+  D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::done
   D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::none
   T03["T03 Contact mechanics production integration"]:::partly
   D04["D04 Time integration, nonlinear vibration and contact dynamics"]:::partly
@@ -394,7 +394,7 @@ flowchart LR
   M07["M07 Parameter identification ve blind data validation"]:::done
   H02["H02 Thermal stress and prestress transfer"]:::done
   T06["T06 Postbuckling, geometric defects and limit load"]:::done
-  D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::partly
+  D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::done
   D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::none
   D03["D03 Random vibration, shock and multi-support excitation"]:::done
   F04["F04 Multiaxial and spectral fatigue"]:::done

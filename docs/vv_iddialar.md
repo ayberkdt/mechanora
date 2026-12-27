@@ -33,12 +33,12 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`derivative_events`](#derivative_events) | VERIFIED in its scope | 1e-3; 0.0203; no point softened | analytic |
 | [`mass_and_axes`](#mass_and_axes) | VERIFIED in its scope | 1.1e-15; 1.3e-11; 3.9e-15; 6.1e-9 | analytic, internal_oracle, gradient |
 | [`free_rotation`](#free_rotation) | VERIFIED in its scope | 4.3e-10; 5e-15; 4.9e-14 | external_solver, analytic |
-| [`momentum_of_flexible_bodies`](#momentum_of_flexible_bodies) | VERIFIED in its scope | 1.6e-14; −0.095 %; 8.6e-14; −0.018 % | analytic, internal_oracle |
-| [`counted_modes`](#counted_modes) | VERIFIED in its scope | no wrong count; 0.21; 0.007 % | external_solver, published |
-| [`largest_response_of_a_band`](#largest_response_of_a_band) | VERIFIED in its scope | 9.8e-7; 96 %; 3.7e-15 | analytic, internal_oracle |
+| [`momentum_of_flexible_bodies`](#momentum_of_flexible_bodies) | NOT VERIFIED | 1.6e-14; −0.095 %; 8.6e-14; −0.018 % | analytic, internal_oracle |
+| [`counted_modes`](#counted_modes) | NOT VERIFIED | no wrong count; 0.21; 0.007 % | external_solver, published |
+| [`largest_response_of_a_band`](#largest_response_of_a_band) | NOT VERIFIED | 9.8e-7; 96 %; 3.7e-15 | analytic, internal_oracle |
 | [`design_for_a_band`](#design_for_a_band) | VERIFIED in its scope | 1.5e-9; 0.232; 0.22 | gradient, internal_oracle |
 | [`linear_transients`](#linear_transients) | VERIFIED in its scope | 3.3e-15; 1.9e-15; 7.7e-15 | analytic |
-| [`random_vibration_on_several_axes`](#random_vibration_on_several_axes) | VERIFIED in its scope | 1.1e-7; 2.6e-14; 1.1 standard errors | analytic, internal_oracle |
+| [`random_vibration_on_several_axes`](#random_vibration_on_several_axes) | NOT VERIFIED | 1.1e-7; 2.6e-14; 1.1 standard errors | analytic, internal_oracle |
 | [`rotating_structures`](#rotating_structures) | VERIFIED in its scope | 4.5e-7; 5.5e-5; 0 wrong counts of 39; 3.9e-6 | analytic, external_solver |
 | [`vibration_with_large_amplitude`](#vibration_with_large_amplitude) | VERIFIED in its scope | 3.9e-12; 7.9e-12; 9e-9 | analytic, external_solver |
 | [`multiaxial_fatigue`](#multiaxial_fatigue) | VERIFIED in its scope | 4e-16; 2.0e-11; 0.76 | analytic, gradient, internal_oracle |
@@ -54,6 +54,8 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`thin_cells`](#thin_cells) | NOT VERIFIED | 0.9906; 0.9884; 0.76; 22.60 | analytic, published, external_solver |
 | [`layered_walls`](#layered_walls) | NOT VERIFIED | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
 | [`stress_intensities`](#stress_intensities) | NOT VERIFIED | 4.5; 0.9915; 0.994 | analytic, published, internal_oracle |
+| [`vibration_of_parts`](#vibration_of_parts) | NOT VERIFIED | 7e-5; 0.77; 2e-6; 0.98 | external_solver, analytic, internal_oracle |
+| [`interface_transfer`](#interface_transfer) | NOT VERIFIED | 2.97; 4e-15; 3e-13 | analytic, internal_oracle |
 | [`walls_that_turn_far`](#walls_that_turn_far) | NOT VERIFIED | 0.9987; 1.17; 0.14; 1.1547 | published, external_solver, analytic |
 | [`stresses_before_the_loads`](#stresses_before_the_loads) | NOT VERIFIED | 1.5e-8; 224.3 | analytic, external_solver |
 | [`large_models`](#large_models) | VERIFIED in its scope | 1e-11; 2e-11; 18; 8.0e-15; 3.0e-14 | external_solver, internal_oracle |
@@ -600,7 +602,7 @@ The free rotation of a rigid body is given in closed form, and the splitting int
 
 A meshed body has the mass, momentum and angular momentum of the continuum, its elastic motions carry none, and a free body under loads is solved without supports.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.body_motion is not the code of the confirmed run
 
 - **Denklem:** u = R a + v with R^T M v = 0; (K, M R; R^T M, 0)(v, a) = (f, ...); inertia relief f - M R (R^T M R)^-1 R^T f (`docs/foundations/prereg/DY3_body_motion.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -620,7 +622,7 @@ A meshed body has the mass, momentum and angular momentum of the continuum, its 
 
 No natural mode below a frequency is missed, repeated ones included, and every computed eigenvalue comes with a bound that holds.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.modal_analysis is not the code of the confirmed run
 
 - **Denklem:** number of negative pivots of K - s M = number of eigenvalues below s; |lambda - theta| <= rho^2/(g - rho) (`docs/foundations/prereg/DY4_eigen_count.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -639,7 +641,7 @@ No natural mode below a frequency is missed, repeated ones included, and every c
 
 The largest vibration in a band of frequencies is enclosed between two bounds, at resonances that no list of frequencies finds.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.frequency_response is not the code of the confirmed run
 
 - **Denklem:** H(w) = c^T (K(iw) - w^2 M)^-1 b; a bound of |H| over an interval from its poles; intervals are cut until the bounds meet (`docs/foundations/prereg/DY12_resonance.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -696,7 +698,7 @@ The time integrators have the order, the damping and the stability limit of thei
 
 The stresses of a structure that is shaken along several axes at once, with spectra that belong together, have the covariance and the crossing rates of the exact process.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.multi_axis_random is not the code of the confirmed run
 
 - **Denklem:** S_u = H S_ff H^H; covariance = integral(Re S); rate of the largest von Mises stress as an integral over a sphere (`docs/foundations/prereg/DY16_multi_axis_random.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1005,6 +1007,45 @@ K_I, K_II and K_III at the tip or along the front of a plane crack in an elastic
 | `test_crack_front.py::test_cf3_a_round_crack` (3 durum) | analytic | largest error of K_I, K_II, K_III along a round crack under tension, pressure and shear, per cent of the largest K | 4.5 | `docs/foundations/prereg/FD_F05_cracks.md` |
 | `test_crack_front.py::test_cf5_an_edge_crack_from_a_file` | published | K_I of an edge crack over the polynomial of the handbooks | 0.9915 | `docs/foundations/prereg/FD_F05_cracks.md` |
 | `test_crack_front.py::test_cf4_the_energy_of_a_growing_crack` | internal_oracle | J along the front over the energy that a longer crack sets free | 0.994 | `docs/foundations/prereg/FD_F05_cracks.md` |
+
+## vibration_of_parts
+
+Modes and frequency responses of parts and frames with ties, points, masses and loads that act all the time, the largest amplitude of a band between two bounds.
+
+**NOT VERIFIED** (`stale`): toporlogy.fem.modal_analysis is not the code of the confirmed run; toporlogy.fem.frequency_response is not the code of the confirmed run; toporlogy.fem.mesh.stability is not the code of the confirmed run; no confirmed run of toporlogy.fem.mesh.swing; no confirmed run of toporlogy.execution.vibration; no result of tests/toporlogy/test_common_dynamics.py::test_vr6_calculix; no result of tests/toporlogy/test_common_dynamics.py::test_vr9_a_plate_of_thin_cells; no result of tests/toporlogy/test_common_dynamics.py::test_vr2_a_beam_under_tension; no result of tests/toporlogy/test_common_dynamics.py::test_vr5_two_forces_two_places
+
+- **Denklem:** u = T z; det(T^T (K + K_s - w^2 M) T) = 0; H = C^T T [T^T ((1 + i eta) K + K_s - w^2 M) T]^-1 T^T B (`docs/foundations/prereg/FD_D01_common_dynamics.md`)
+- **Kaynak:** R. R. Craig, A. J. Kurdila (2006), not read
+- **Kabuller:** The motion is so small, and the damping such, that the response is proportional to the load. (`linear_vibration`) All modes below a limit are known, and were counted. (`modes_counted`) Every mode has the same damping ratio or loss factor. (`one_damping_for_all_modes`)
+- **Kod:** `toporlogy.fem.modal_analysis:structural_model`, `toporlogy.fem.frequency_response:FrequencyResponse`, `toporlogy.fem.mesh.stability:vibrating`, `toporlogy.fem.mesh.swing:worst_instant`, `toporlogy.execution.vibration:shake`
+- **Gösterildiği yer:** linear vibrations about a state at rest; small and large parts, modes counted up to 60 000 unknowns
+- **Göstermediği:** Damping is an input. No measured response was compared. The stresses are those at the natural frequencies, at the ends of the band and where a watched place moves most, not at every frequency.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_common_dynamics.py::test_vr6_calculix` | external_solver | largest relative difference of six natural frequencies from C3D10 cells of CalculiX | 7e-5 | `docs/foundations/prereg/FD_D01_common_dynamics.md` |
+| `test_common_dynamics.py::test_vr9_a_plate_of_thin_cells` | analytic | largest difference of five frequencies of a thin plate from the theory, per cent | 0.77 | `docs/foundations/prereg/FD_D01_common_dynamics.md` |
+| `test_common_dynamics.py::test_vr2_a_beam_under_tension` | analytic | buckling load of a beam from the load at which its lowest frequency vanishes, relative | 2e-6 | `docs/foundations/prereg/FD_D01_common_dynamics.md` |
+| `test_common_dynamics.py::test_vr5_two_forces_two_places` | internal_oracle | six modes and a static answer against direct solutions, per cent of the largest response | 0.98 | `docs/foundations/prereg/FD_D01_common_dynamics.md` |
+
+## interface_transfer
+
+Motions pass between two models by T and forces by its transpose, so that no work is lost, rigid motions arrive as they are and force and moment as they left, also across a gap.
+
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.mortar is not the code of the confirmed run; no confirmed run of toporlogy.fem.interface_map; no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[mortar-T4-1.8]; no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[mortar-H8-1.8]; no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[mortar-T10-2.7]; no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[nearest-T4-1.8]; no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[nearest-H8-1.8]; no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[nearest-T10-2.7]; no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T3]; no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T6]; no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[Q4]; no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[Q9]; no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T4]; no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T10]; no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[H8]; no result of tests/toporlogy/test_interface_map.py::test_im5_two_systems_make_one
+
+- **Denklem:** u_to = T u_from, f_from = T^T f_to; u(x) = u(y) + (d.t^a) du/ds^a - (d.n) (du/ds^a . n) t^a (`docs/foundations/prereg/FD_C07_interface_map.md`)
+- **Kaynak:** A. Popp, B. I. Wohlmuth, M. W. Gee, W. A. Wall (2012), not read; B. I. Wohlmuth (2000), not read
+- **Kabuller:** The stiffness is the same in all directions. (`isotropic_stiffness`)
+- **Kod:** `toporlogy.fem.interface_map:InterfaceMap`, `toporlogy.fem.interface_map:interface_map`, `toporlogy.fem.mesh.mortar:arms_over`
+- **Gösterildiği yer:** faces of cells with matching kinds of facets for the mean, any points for the nearest place; small turns
+- **Göstermediği:** No physics of an interface is in it: contact, a fluid and sound bring their own equations. Across a gap the face carries the other side as by rigid arms.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_interface_map.py::test_im4_a_wave` (6 durum) | analytic | order of the error of a smooth motion on another mesh, quadratic facets (linear 1.95 to 2.00) | 2.97 | `docs/foundations/prereg/FD_C07_interface_map.md` |
+| `test_interface_map.py::test_im1_im2_work_and_rigid_motions` (7 durum) | analytic | largest error of a rigid motion of size 1, with and without a gap, flat and curved faces | 4e-15 | `docs/foundations/prereg/FD_C07_interface_map.md` |
+| `test_interface_map.py::test_im5_two_systems_make_one` | internal_oracle | two halves of a bar coupled by the map against one model with a tie, displacements | 3e-13 | `docs/foundations/prereg/FD_C07_interface_map.md` |
 
 ## walls_that_turn_far
 

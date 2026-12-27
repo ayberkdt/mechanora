@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 27 |
+| PARTIAL | bir bölümü var | 56 | 25 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 40 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 42 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -21,12 +21,12 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
-| G3 | dinamik ve ölçek | 3 / 21 | kapalı |
+| G3 | dinamik ve ölçek | 5 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: C07, D01, F06, F07, L04, M08, S06, S07, V05, V06, A01, H03.
+Önkoşulları bitmiş işler, planın sırasıyla: D02, D06, F06, F07, L04, M08, S06, S07, T03, V05, V06, A01, E01, H03, H04, L06.
 
 ## Denetimde koşulan iddialar
 
@@ -61,7 +61,7 @@ Sekiz paketten on iddianın testleri, denetlenen commit'te ve bütün bağımsı
 
 ## WP01 — Computational Mechanics Core
 
-1 PARTIAL, 7 EXISTING_VERIFIED.
+8 EXISTING_VERIFIED.
 
 ### C01 — Ortak model, field ve operatör sözleşmesi
 
@@ -152,13 +152,15 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C01, C05
 
 ### C07 — Assembly ve interface sanal iş korunumu
 
-G3 · **PARTIAL** · önkoşul: C01, C02
+G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C01, C02
 
-- **Var:** Uymayan ağlar için harç (mortar) bağı: sabit gerilme bozulmadan geçer, kuvvet ve moment dengesi denetlenir; doğrusal koşullar u = T z ile elendiği için kuvvetler Tᵀ ile taşınır.
-- **Eksik:** iki farklı fizik arasında kullanılabilecek ayrı bir aktarım nesnesi ve sanal iş denetimi yok.
-- Kod: `fem/mesh/mortar.py:mortar_weights`, `fem/mesh/constraints.py:Reduction`, `fem/mesh/model.py:ElasticModel`
-- Test: `test_mesh_model.py`, `test_fem_assembly_constraints.py`, `test_found_by_use.py`
-- İddia: `part_analysis`
+- **Var:** Dört aktarım türü tek tabloda: harç, en yakın yer, katı yüzey (nokta → yüzey), ortalama (yüzey → nokta); hepsinde iş, katı hareket, kuvvet ve moment denetimi.
+- **Eksik:** temas, akışkan ve sesin kendi kalıntısı bu nesnenin dışında (planın sınırı); zamanda aktarım yok.
+- **Bu programda:** `InterfaceMap` iki ayrı model arasında yer değiştirmeyi T ile, kuvveti Tᵀ ile taşıyor: iş farkı 2e-16, kuvvet ve moment dengesi 1e-16, katı hareket 4e-15; düzgün çekme uymayan ağdan bozulmadan geçiyor (1e-14); yakınsama mertebesi doğrusal yüzeyde 1,95–2,00, karesel yüzeyde 2,97. Aralık üzerinden bağda moment kaybı vardı (F × aralık); artık yüzeyin dönüşü noktayı taşıyor, `tie` de bunu kullanıyor Karar: PASS.
+- Dilim: [FD_C07_interface_map](../foundations/prereg/FD_C07_interface_map.md)
+- Kod: `fem/interface_map.py:InterfaceMap`, `fem/interface_map.py:interface_map`, `fem/mesh/mortar.py:mortar_weights`, `fem/mesh/mortar.py:arms_over`, `fem/mesh/constraints.py:Reduction`, `fem/mesh/model.py:ElasticModel`
+- Test: `test_interface_map.py`, `test_mesh_model.py`, `test_fem_assembly_constraints.py`, `test_found_by_use.py`
+- İddia: `interface_transfer`, `part_analysis`
 - Eski dilimler: GA4, GA13
 
 
@@ -600,17 +602,19 @@ G4 · **PARTIAL** · önkoşul: L02, D01, H02
 
 ## WP07 — Structural Dynamics & Vibration
 
-1 MISSING, 3 PARTIAL, 3 EXISTING_VERIFIED.
+1 MISSING, 2 PARTIAL, 4 EXISTING_VERIFIED.
 
 ### D01 — Shared modal/FRF on beam shell solid and prestress
 
-G3 · **PARTIAL** · önkoşul: T05, S05, C03, C04
+G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T05, S05, C03, C04
 
-- **Var:** Izgara, ağ ve kabuk için ortak K, M; altı yönde etkin kütle; doğrudan ve modal frekans yanıtı, kesme hatasının sınırı; ön gerilmeli frekans.
-- **Eksik:** kiriş yok; frekans yanıtı analiz dosyasından istenemiyor; parça modelinde ön gerilme yok.
-- Kod: `fem/modal_analysis.py:StructuralModel`, `fem/frequency_response.py:FrequencyResponse`, `fem/mesh/model.py:ElasticModel`
-- Test: `test_modal_analysis.py`, `test_frequency_response.py`, `test_fe_benchmarks.py`
-- İddia: `counted_modes`, `largest_response_of_a_band`
+- **Var:** Her doğrusal yapı için sayılmış modlar, kütle payları, çok girişli yanıt ve sınırı; malzeme başına kayıp katsayısı (modlar bağlaşır, küçük model kullanılır); dosyadan modlar, yanıt, sınırlar, noktaya kütle.
+- **Eksik:** modları bağlayan tekil sönümleyici için modal yanıt yok (küçük model var); ölçülmüş bir frekans yanıtı karşılaştırılmadı.
+- **Bu programda:** Modal analiz ve frekans yanıtı artık bağlı parça, referans noktası, eğik mesnet, mafsal ve kirişle çalışıyor; yük altındaki parça ve kiriş dahil. Kapalı çözümlerle %0,01–0,1 (serbest kiriş, çekilen kiriş, uçta kütle), ince plaka %0,8; CalculiX ile frekanslar 7e-5, %2 sönümlü yanıt 1e-4, ön yüklü frekanslar 3,4e-4. 6 modla yanıt doğrudan çözümden %0,98 ve hep sınırın içinde. Dosyada `response`: banttaki en büyük genlik kanıtlı aralıkla, rezonanslarda çevrimin en kötü anındaki gerilme Karar: PASS.
+- Dilim: [FD_D01_common_dynamics](../foundations/prereg/FD_D01_common_dynamics.md)
+- Kod: `fem/modal_analysis.py:StructuralModel`, `fem/frequency_response.py:FrequencyResponse`, `fem/mesh/stability.py:vibrating`, `fem/mesh/swing.py:worst_instant`, `fem/frame.py:Frame`, `execution/vibration.py:shake`
+- Test: `test_common_dynamics.py`, `test_modal_analysis.py`, `test_frequency_response.py`, `test_fe_benchmarks.py`, `test_frame.py`
+- İddia: `vibration_of_parts`, `counted_modes`, `largest_response_of_a_band`
 - Eski dilimler: DY8, DY11, GA10
 
 ### D02 — Craig–Bampton, Guyan and component mode synthesis

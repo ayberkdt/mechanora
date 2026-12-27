@@ -356,7 +356,8 @@ _MATERIAL = _table(_p("E", None, OfTemperature(), _P), _p("nu", None, Number(abo
                    _p("card", None, _TEXT),
                    _p("at", None, POSITIVE, "temperature"), _p("basis", "A", Word(("A", "B"))))
 _STRENGTH = _table(_p("tension", None, POSITIVE, _P), _p("compression", None, POSITIVE, _P), _p("basis", None, _TEXT))
-_POINT = _table(_p("where"), _p("at", None, _VECTOR, _L), _p("rigid", True, bool))
+_POINT = _table(_p("where"), _p("at", None, _VECTOR, _L), _p("rigid", True, bool), _p("mass", None, POSITIVE, "mass"),
+                _p("inertia", None, Numbers(None, _NOT_NEGATIVE), "mass*length^2"))
 _SOLVE = _table(_p("method", "auto", Word(("auto", "direct", "iterative"))), _p("error", None, _SHARE),
                 _p("peak", None, _SHARE), _p("goal", None), _p("rounds", 12, _COUNT),
                 _p("max_cells", 200_000, Number(least=1, whole=True)), _p("dilatation", "auto", Word(DILATATIONS)))
@@ -806,6 +807,8 @@ class Analysis:
             for name, p in s["points"].items():
                 step = f"points.{name}"
                 m.remote(name, select(m, p["where"], True), at=p["at"], rigid=p["rigid"])
+                if p["mass"] is not None or p["inertia"] is not None:
+                    m.mass_remote(name, p["mass"] or 0.0, 0.0 if p["inertia"] is None else p["inertia"])
             for i, c in enumerate(s["supports"]):
                 step = f"supports.{i}"
                 self._support(m, c, i)
@@ -1635,6 +1638,9 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
     pts = section("points", "name → {where: face, at: place}")
     out["points"] = {k: places(fitting(read_mapping(v, _POINT, f"points.{k}", errors), _POINT, f"points.{k}"),
                                f"points.{k}") for k, v in pts.items()}
+    for k, v in out["points"].items():
+        if v.get("inertia") is not None and len(v["inertia"]) != (3 if dim == 3 else 1):
+            errors.append((f"points.{k}.inertia", "is one number for each axis: three in space, one in the plane"))
     out["supports"] = [places(entry(v, "support", f"supports.{i}"), f"supports.{i}")
                        for i, v in enumerate(entries("supports"))]
     out["connections"] = [places(entry(v, "connection", f"connections.{i}"), f"connections.{i}")
@@ -1735,7 +1741,7 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         out[key] = []
         for i, v in enumerate(entries(key)):
             path = f"{key}.{i}"
-            q = _by_key(v, tables, path, errors)
+            q = _by_key(v, _with_unit(v, tables, out), path, errors)
             out[key].append(places(fitting(q, tables[q["kind"]], path), path) if q else q)
             errors += _asked(q, key, path, out, names, bolts)
             if out["history"] is not None and out["history"].get("large") and q and q["kind"] in ("section", "line"):
@@ -1752,6 +1758,17 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
                                + suggest(str(q.get("point")), list(out["points"]))))
     out["output"] = read_mapping(raw.get("output") or {}, _OUTPUT, "output", errors)
     return out
+
+
+def _with_unit(v: Any, tables: Mapping[str, dict[str, Param]], out: Mapping[str, Any]
+               ) -> Mapping[str, dict[str, Param]]:
+    """The tables, the one of a limit on a ``response`` with the unit of the quantity that it is about."""
+    if not isinstance(v, Mapping) or "response" not in v or "response" not in tables:
+        return tables
+    unit = _P if v.get("stress") else next((
+        ("length", "length/time", "length/time^2")[ORDERS[w["take"]]] for r in out["response"]
+        if r["name"] == v["response"] for w in r["watch"] if w["name"] == v.get("watch")), "")
+    return {**tables, "response": {**tables["response"], **_table(_p("upper", ..., POSITIVE, unit))}}
 
 
 def _read_goal(out: Mapping[str, Any], cases: list[str], places: Callable[..., dict[str, Any]],

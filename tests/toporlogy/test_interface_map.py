@@ -7,7 +7,7 @@ import pytest
 import scipy.sparse as sp
 import scipy.sparse.linalg as spl
 
-from toporlogy.fem.interface_map import MAPS, Face, interface_map
+from toporlogy.fem.interface_map import MAPS, MeshFace, interface_map
 from toporlogy.fem.mesh.mesh import Mesh, box, perturb, rectangle
 from toporlogy.fem.mesh.model import Elastic, ElasticModel
 from toporlogy.fem.structure import resultant
@@ -28,7 +28,7 @@ def pair(element, gap=0.0, curved=False, n=(3, 5)):
         if curved:
             X = X + (0.1 * np.sin(2.0 * X[:, :1]) + (0.05 * X[:, 1:2] ** 2 if len(up) == 3 else 0.0)) * up
         out.append(replace(m, points=X))
-    return Face(out[1], out[1].facet_sets[upper]), Face(out[0], out[0].facet_sets[lower])
+    return MeshFace(out[1], out[1].facet_sets[upper]), MeshFace(out[0], out[0].facet_sets[lower])
 
 
 @pytest.mark.parametrize("element", ["T3", "T6", "Q4", "Q9", "T4", "T10", "H8"])
@@ -91,7 +91,7 @@ def test_im5_two_systems_make_one():
     a, b = halves()
     ma = ElasticModel(a, Elastic(1000.0, 0.3)).fix("left")
     mb = ElasticModel(b, Elastic(1000.0, 0.3)).traction("right", [0.5, 1.0, -2.0], case="F")
-    m = interface_map("mortar", Face(b, b.facet_sets["left"]), Face(a, a.facet_sets["right"]))
+    m = interface_map("mortar", MeshFace(b, b.facet_sets["left"]), MeshFace(a, a.facet_sets["right"]))
     free = np.setdiff1d(np.arange(ma.n), 3 * np.repeat(a.node_sets["left"], 3) + np.tile(np.arange(3), len(a.node_sets["left"])))
     own = np.setdiff1d(np.arange(mb.n), m.given)
     S = sp.bmat([[sp.eye(ma.n, format="csr")[:, free], None], [m.T[:, free], sp.eye(mb.n, format="csr")[:, own]]], format="csr")
@@ -163,6 +163,6 @@ def test_im8_what_it_refuses():
         interface_map("nearest", [[0.5, 0.5, 9.0]], source, tol=0.1)
     with pytest.raises(ValueError, match="mortar | nearest"):
         interface_map("glue", to, source)
-    line = Face(source.mesh, source.facets[:0])
+    line = MeshFace(source.mesh, source.facets[:0])
     with pytest.raises(ValueError, match="does not know how it turns"):
         interface_map("mean", [0.0, 0.0, 0.0], line)

@@ -23,6 +23,7 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`thin_channel.yaml`](thin_channel.yaml) | channel of 2 mm sheet pressed on its web: buckling by bending and by twisting, with flat cells that bend like plates (part `wall`, `mesh.thin`) | 1 120 H8 | passes; it bends at 11.9 times the load and turns at 22.3 |
 | [`layered_tube.yaml`](layered_tube.yaml) | tube of six carbon plies, pressed and twisted: stress along the fibres, shear between two plies, buckling (`orthotropic`, `plies`, `joint`) | 5 184 H8 | passes; it buckles at 3.9 times the load |
 | [`cracked_hole.yaml`](cracked_hole.yaml) | crack of 4 mm at the edge of a bolt hole: K at its tip against the toughness (`lines`, `cracks`) | 638 T6 | passes with a reserve factor of 1.4 |
+| [`shaken_bracket.yaml`](shaken_bracket.yaml) | instrument on an angle of sheet that is shaken by what it is bolted to, under the pull of a cable: largest acceleration of the band and the stresses at the resonances (`response`, a `mass` at a point) | 800 H8 | passes; the instrument feels 20.7 times the acceleration of the structure |
 | [`welded_panel.yaml`](welded_panel.yaml) | crooked plate with stresses along its welds, pushed over its largest load: measured shape and stresses from tables (`imperfection`, `residual`), thin cells that yield | 336 H8 | carries 511 kN, 15 % less at the end |
 | [`rubber_bush.yaml`](rubber_bush.yaml) | rubber with large strains, a pressure that turns with its walls: a `history` with `large` | 668 T7 | passes |
 | [`bridge_bearing.yaml`](bridge_bearing.yaml) | rubber with two steel plates in it under the weight of a bridge that moves sideways: a material that hardly changes its volume | 1 946 T7 | passes, reserve factor 1.46 |
@@ -37,7 +38,7 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`clamp.yaml`](clamp.yaml) | brittle frame with a strength in tension and another one in compression: index of failure after Mohr and Coulomb; mesh refined | 575 T6 | passes, reserve factor 1.18 |
 | `nafems_*.yaml` | five public benchmarks with known answers: LE1, LE10, LE11, FV32, T4 ([results](../../docs/foundations/prereg/GA10_benchmarks.md)) | 233 to 5 382 | within 0.05 to 1.8 % of the converged values |
 
-**What it does not do:** contact, creep, the growth of cracks, vibration under loads that change in time, collapse of thin shells (a buckling factor is not that). Yielding and large displacements need a `history`; a file without one stays with an elastic part and small displacements, whatever the load. The page of every run says so, too. A limit is only ever compared with the numbers of the model.
+**What it does not do:** contact, creep, the growth of cracks, vibration after a blow or under loads that do not repeat, collapse of thin shells (a buckling factor is not that). Yielding and large displacements need a `history`; a file without one stays with an elastic part and small displacements, whatever the load. The page of every run says so, too. A limit is only ever compared with the numbers of the model.
 
 **How places are named.** `where: bore` is a side of the drawing, a face or a set of a mesh file; `where: [bore, left]` several of them. `{x: min}`, `{z: [0, 5]}`, `{x: [80, max]}` and `{set: bore, z: max}` choose by position, `{shape: {type: cylinder, …}}` takes what lies on the surface of a shape. With `units`, every value may carry one: `210 GPa`, `5 kN`, `7850 kg/m^3`. A formula such as `field: "0.2 * (30 - z)"` uses x, y, z and r in the units of the file.
 
@@ -158,6 +159,7 @@ inside a drawing.
 | `failure` | **failure**, safety = 1.0, where, region, cases | how close the material is to its own `strength`, 1 where it fails: `von_mises` and `tresca` (metals that yield; `yield` if there is no `strength`), `max_principal` and `mohr_coulomb` (brittle), `drucker_prager` and `raghava` (pressure helps); UNVERIFIED without the strengths |
 | `displacement` | **displacement**, **upper**, safety = 1.0, where, cases | `size`, `x`, `y` or `z` (their magnitude) |
 | `frequency` | **frequency**, **lower** | number of the mode and its lowest allowed frequency |
+| `response` | **response**, watch, stress, **upper**, safety = 1.0 | name of an entry of the section `response`: the largest amplitude in its band at the place `watch`, or the largest `stress: von_mises` |
 | `buckling` | **buckling**, **lower** | load case of the section `buckling` and the smallest factor that is allowed; the limit counts for its first factor |
 | `life` | **life**, **lower**, safety = 1.0, where, region | name of a programme of the section `fatigue` and how often it must be borne at least (`lower`), `safety` times as often with a scatter factor; UNVERIFIED where the answer needs the life curve beyond its data |
 | `temperature` | **temperature**, upper, lower, where | `max`, `min` or `mean`; of heat in time the largest or smallest of all steps |
@@ -204,7 +206,7 @@ inside a drawing.
 | `life curve` | strength, life, k, range, cycles, amplitude, **mean**, ultimate, endurance, source | `material: {…, fatigue: {…}}`: the amplitude `strength` of a fully reversed stress is borne `life` cycles, `k` is the exponent of the line, `range` where it is known; or the measured points `cycles` and `amplitude`. `mean`: what a mean stress does, `goodman` or `gerber` with the `ultimate` strength, `swt` or `none`; `endurance`: an amplitude without damage as long as no cycle is above it |
 | `fatigue` | **blocks**, stress = worst | `fatigue: {name: {blocks: […]}}`: a programme that comes again until the part fails; `stress`: `normal`, `shear` (twice, as in a bar in tension) or the `worst` of both, on the worst plane |
 | `block` | cycles = 1.0, loads, file | of a programme: `cycles` times through the states of `loads: {case: [0, 1], other: 1}` (factors of load cases or combinations) or of a table in a `file` whose first line names the cases |
-| `points` | **where**, at, rigid = True | `points: {name: {where: face, at: [x, y, z]}}` carries loads and supports; with `rigid: false` the face may deform and the point follows in the mean |
+| `points` | **where**, at, rigid = True, mass, inertia | `points: {name: {where: face, at: [x, y, z]}}` carries loads and supports; with `rigid: false` the face may deform and the point follows in the mean; `mass`, and `inertia` about it along the axes, for what is fastened there and not drawn: it swings and weighs with the part |
 | `heat` | boundaries, source, reference, start, time | see above; `reference`: the temperature without stress; `start`: the temperature at the time 0 |
 | `time` | **step**, **report** | of `heat`: `time: {step: 0.5 s, report: {warm: 10 s, end: 5 min}}` follows the temperatures from `start` through the times of the report; the boundaries act from the first moment on |
 | `source` | value, field, region | heat made per volume |
@@ -216,6 +218,9 @@ inside a drawing.
 | `course` | ramp, hold, table | the factor of a load case over time: from 0 to 1 until `ramp`, always there with `hold: true`, or straight lines through the pairs `[time, factor]` of `table` |
 | `beyond` | case, **displacement**, points = 40 | of a `history`: after its last time the other loads stay, the factor of the load `case` is found, and the part is followed over its limit load until a node has moved by `displacement`, in about `points` points |
 | `modes` | **number**, under | natural frequencies: `modes: 4`, or with `under` a load case or combination that acts all the time; every material needs `rho` |
+| `response` | name, load, base, **from**, **to**, under, damping, loss, **watch**, points = 200 | `response: [{load: push, from: 10, to: 500, damping: 0.02, watch: […]}]`: the loads of the case (or combination) `load` swing as F cos(2πft), or with `base` in place of it all supports; `under`: loads that act all the time. `damping`: part of the critical damping of every mode, or `loss`: loss factor, one or material → number, which couples the modes. `points` of the curve |
+| `base` | **along**, **acceleration** | of a `response`: the supports move together `along` an axis with this amplitude of the `acceleration`; accelerations of the part are absolute then, displacements and velocities relative to the supports |
+| `watch` | name, at, point, **along**, take = displacement | of a `response`: the motion of the node nearest to `at`, or of a `point`, `along` an axis; `take`: `displacement`, `velocity` or `acceleration`; its largest amplitude in the band is enclosed by bounds |
 | `buckling` | case, held, modes = 2 | `buckling: [{case: push}]`: factors at which the load `case` (or combination) buckles the part, smallest first, `modes` of them; `held`: a case that acts with its full size from the start |
 | `imperfection` | case, held, shape = 1, size, file, where, factor = 1.0 | `imperfection: [{case: push, size: 0.5 mm}]`: the part deviates from the drawing by its buckling shape number `shape` under the load `case` (with `held` acting), `size` where it moves most, negative to the other side; or as it was measured, `{file: scan.csv, where: outside}`: a table with the places x, y, z and the ways dx, dy, dz, or the way n along the normal of the face `where`, or nothing else, which is a scan of that face; all `factor` times. For a `history` with `large` |
 | `residual` | file, region, factor = 1.0, xx, yy, zz, yz, xz, xy | stresses that are in the part before the loads of a `history`: `residual: [{file: weld.csv}]`, a table with the places (a missing one does not matter) and the stresses xx to xy, or numbers for a `region`; all `factor` times. The part finds its balance with them first |
@@ -232,6 +237,9 @@ Every report says what its calculation takes for granted. Some of it the program
 | `linear_elastic` | The material is linear elastic. | calculated |
 | `dead_loads` | Loads keep their size and direction while the part moves. | calculated |
 | `quasi_static` | The loads grow so slowly that inertia does not matter. | for you to judge |
+| `linear_vibration` | The motion is so small, and the damping such, that the response is proportional to the load. | for you to judge |
+| `one_damping_for_all_modes` | Every mode has the same damping ratio or loss factor. | for you to judge |
+| `supports_move_alike` | All supports have the same motion. | for you to judge |
 | `rigid_supports` | Supports do not give way, and what is held is held all over its face. | for you to judge |
 | `stress_free_start` | The part is free of stress before it is loaded. | for you to judge |
 | `no_new_contact` | Faces that do not touch at the start do not touch later, and what is tied stays together. | for you to judge |

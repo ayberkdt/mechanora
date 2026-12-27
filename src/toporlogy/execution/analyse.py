@@ -212,6 +212,8 @@ def rests_on(a: Analysis, iterative: bool = False) -> list[dict[str, Any]]:
            "error_of_a_goal": a.spec["solve"]["goal"] is not None, "error_beyond_yield": a.spec["history"] is not None,
            "thin_cells": any(p.mesh["thin"] for p in a.parts),
            "stress_intensities": bool(a.spec["cracks"]),
+           "vibration_of_parts": bool(a.spec["response"]) or bool(a.spec["modes"]) and a.is_elastic,
+           "interface_transfer": any(c["type"] == "tie" for c in a.spec["connections"]),
            "walls_that_turn_far": any(p.mesh["thin"] for p in a.parts) and a.spec["history"] is not None,
            "stresses_before_the_loads": bool(a.spec["residual"]),
            "layered_walls": any(m["orthotropic"] for m in a.spec["materials"].values()),

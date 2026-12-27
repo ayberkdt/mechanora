@@ -1,0 +1,160 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /home/claude/venv/bin/python
+hypothesis profile 'default'
+toporlogy git 372e4451fba5edd09bfc0106269806b9d3643365 | python 3.13.18 | numpy 2.5.3 | scipy 1.18.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh -, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve -, ykn - | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, platformdirs-4.13.5, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 22 items
+
+tests/toporlogy/test_common_dynamics.py::test_vr1_a_free_beam VR1 [-6.00058741e-06 -4.16618740e-06 -2.71282573e-06 -7.74808178e-07
+  7.04007187e-07  2.60084700e-06  2.66627153e+01  3.99837737e+01
+  7.34811144e+01  1.10159241e+02] [ 26.66807222  40.00210833  73.51156798 110.26735197] [-0.00020087 -0.00045834 -0.00041427 -0.00098045]
+PASSED
+tests/toporlogy/test_common_dynamics.py::test_vr2_a_beam_under_tension VR2 -0.9 [-8.22137108e-05 -3.48713923e-04]
+VR2 -0.5 [-9.04537400e-05 -3.51128914e-04]
+VR2 0.0 [-9.14837485e-05 -3.53468443e-04]
+VR2 1.0 [-9.19987532e-05 -3.56743793e-04]
+VR2 3.0 [-9.22562557e-05 -3.60487064e-04]
+VR2 load 2.1728225456421332e+16
+FAILED
+tests/toporlogy/test_common_dynamics.py::test_vr3_a_mass_at_the_tip[0.5] VR3 0.5 24.03348716383135 -0.0001669635754115717 0.007492843276830863
+PASSED
+tests/toporlogy/test_common_dynamics.py::test_vr3_a_mass_at_the_tip[2.0] VR3 2.0 13.805251882105285 -5.566291165204351e-05 0.007015198833600245
+PASSED
+tests/toporlogy/test_common_dynamics.py::test_vr4_the_modes_of_the_model VR4 [ 2400.05529099  4124.43337923  8851.59174891  9564.15790807
+ 14538.08191089 15840.09456695] [ 4.08562073e-14 -5.38458167e-14  6.88338275e-15 -1.03250741e-14
+  3.10862447e-15  0.00000000e+00] [0.99942675 0.99956081 0.99979806 0.99941637 0.99967199 0.99954992] [-2.22932783e-13 -6.35047570e-14 -3.98570066e-14 -1.88737914e-14
+ -2.66453526e-15 -5.44009282e-15]
+PASSED
+tests/toporlogy/test_common_dynamics.py::test_vr5_two_forces_two_places VR5 0.00975195350108925 0.9998784703778432 5.361745913174836e-13
+PASSED
+tests/toporlogy/test_common_dynamics.py::test_vr6_calculix VR6 [ 584.5929 1147.03   3555.483  5169.981  6446.213  9546.563 ] [-2.93348555e-07 -5.51241212e-07 -9.93419870e-06 -3.15163251e-05
+ -1.88276511e-05 -7.14328612e-05]
+VR6 response [ 100.      160.5741  221.1482  281.7223  342.2964  402.8706  463.4447
+  524.0188  584.5929  654.8975  725.2022  795.5068  865.8115  936.1161
+ 1006.421  1076.725  1147.03   1191.151  1235.273  1279.394  1323.515
+ 1367.636  1411.758  1455.879  1500.    ] 1.468951670660069e-05 0.011170775971013597
+VR6 under load [ 736.2225 1231.383  3748.211  5179.342 ] [0.00033655 0.00026651 0.00025595 0.00024   ] 1.259800609974717
+PASSED
+tests/toporlogy/test_common_dynamics.py::test_vr7_a_mass_that_is_shaken[0.02] VR7 0.02 [ 5.03163022e-09  4.01403875e-07  6.60135566e-06  1.66453739e-07
+ -5.34215908e-07  1.12433660e-06] -7.462430662075192e-06 0.9999607705851747
+PASSED
+tests/toporlogy/test_common_dynamics.py::test_vr7_a_mass_that_is_shaken[0.2] VR7 0.2 [ 4.83754103e-09  3.56100126e-07  4.58885931e-07  1.60250568e-07
+ -4.82342122e-07  1.06747798e-06] -5.6828890968585455e-06 1.0003416312577276
+PASSED
+tests/toporlogy/test_common_dynamics.py::test_vr8_two_materials VR8 9.035299659362568e-10
+VR8 peak 0.0036440127630086865 2.804327544181362e-06 -3.8154335750003216e-12
+PASSED
+tests/toporlogy/test_common_dynamics.py::test_vr9_a_plate_of_thin_cells VR9 [ 49.49409463 125.11545446 125.11546642 200.36319753 256.0057547
+ 256.00582549 278.66402471 330.66765341 330.66823232 449.96232896
+ 449.96336887 459.95717457] [ 49.32883962 123.32209905 123.32209905 197.31535849 246.64419811] [0.00335007 0.01454204 0.01454214 0.01544654 0.03795571]
+FAILED
+tests/toporlogy/test_common_dynamics.py::test_vr10_the_largest_amplitude FAILED
+tests/toporlogy/test_common_dynamics.py::test_vr11_the_instant_of_the_largest_stress VR11 [28.44663763] 0.0 -4.525945684896726e-08
+PASSED
+tests/toporlogy/test_common_dynamics.py::test_vr12_what_it_refuses[damping: 0.02, --needs one of damping] PASSED
+tests/toporlogy/test_common_dynamics.py::test_vr12_what_it_refuses[load: push, --needs one of load] PASSED
+tests/toporlogy/test_common_dynamics.py::test_vr12_what_it_refuses[load: push-load: warm-does not swing with the forces] FAILED
+tests/toporlogy/test_common_dynamics.py::test_vr12_what_it_refuses[load: push-load: shove-no load case "shove"] PASSED
+tests/toporlogy/test_common_dynamics.py::test_vr12_what_it_refuses[from: 20-from: 9000-must lie above from] PASSED
+tests/toporlogy/test_common_dynamics.py::test_vr12_what_it_refuses[along: z, name: tip-along: q-one of] FAILED
+tests/toporlogy/test_common_dynamics.py::test_vr12_what_it_refuses[at: [120, 10, 5]-point: hand-no point "hand"] PASSED
+tests/toporlogy/test_common_dynamics.py::test_vr12_what_it_refuses[damping: 0.02-loss: {iron: 0.1}-no material of a region] PASSED
+tests/toporlogy/test_common_dynamics.py::test_vr12_limits_and_supports FAILED
+
+=================================== FAILURES ===================================
+________________________ test_vr2_a_beam_under_tension _________________________
+tests/toporlogy/test_common_dynamics.py:64: in test_vr2_a_beam_under_tension
+    assert load == pytest.approx(critical, rel=1e-3)
+E   assert np.float64(5....791241765e+20) == 23316.940397573602 ± 23.3169
+E
+E     comparison failed
+E     Obtained: 5.0663573791241765e+20
+E     Expected: 23316.940397573602 ± 23.3169
+________________________ test_vr9_a_plate_of_thin_cells ________________________
+tests/toporlogy/test_common_dynamics.py:256: in test_vr9_a_plate_of_thin_cells
+    assert np.abs(bend[:5] / exact - 1.0).max() < 0.01
+E   AssertionError: assert np.float64(0.03795571380179874) < 0.01
+E    +  where np.float64(0.03795571380179874) = <built-in method max of numpy.ndarray object at 0x7fbc117c6a30>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7fbc117c6a30> = array([0.00335007, 0.01454204, 0.01454214, 0.01544654, 0.03795571]).max
+E    +      where array([0.00335007, 0.01454204, 0.01454214, 0.01544654, 0.03795571]) = <ufunc 'absolute'>(((array([ 49.49409463, 125.11545446, 125.11546642, 200.36319753,\n       256.0057547 ]) / array([ 49.32883962, 123.32209905, 123.32209905, 197.31535849,\n       246.64419811])) - 1.0))
+E    +        where <ufunc 'absolute'> = np.abs
+_______________________ test_vr10_the_largest_amplitude ________________________
+src/toporlogy/configuration/analysis.py:824: in setup
+    self._load(m, q, case)
+src/toporlogy/configuration/analysis.py:1086: in _load
+    m.temperature(np.zeros(m.mesh.n_nodes) if q["from"] is not None and state is None else
+src/toporlogy/fem/mesh/model.py:814: in temperature
+    raise ModelError("no material has a thermal expansion (alpha)")
+E   toporlogy.fem.mesh.model.ModelError: no material has a thermal expansion (alpha)
+
+The above exception was the direct cause of the following exception:
+tests/toporlogy/test_common_dynamics.py:283: in test_vr10_the_largest_amplitude
+    o = run_analysis(read(tmp_path, f"response:\n  - {PUSH}\n  - {PUSH.replace('name: push, load: push', 'name: twice, load: both')}\n"
+/usr/local/lib/python3.13/contextlib.py:85: in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+src/toporlogy/execution/analyse.py:1316: in run_analysis
+    model = a.setup(mesh)
+            ^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:845: in setup
+    raise ConfigError(str(e), step) from e
+E   toporlogy.configuration.registry.ConfigError: loads.warm.0: no material has a thermal expansion (alpha)
+_ test_vr12_what_it_refuses[load: push-load: warm-does not swing with the forces] _
+tests/toporlogy/test_common_dynamics.py:333: in test_vr12_what_it_refuses
+    with pytest.raises(ConfigError, match=says):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'does not swing with the forces'
+E     Actual message: 'loads.warm.0: no material has a thermal expansion (alpha)'
+________ test_vr12_what_it_refuses[along: z, name: tip-along: q-one of] ________
+tests/toporlogy/test_common_dynamics.py:333: in test_vr12_what_it_refuses
+    with pytest.raises(ConfigError, match=says):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'one of'
+E     Actual message: 'response.0.watch.0.along: expected x | y | z, got "q"'
+________________________ test_vr12_limits_and_supports _________________________
+src/toporlogy/configuration/analysis.py:824: in setup
+    self._load(m, q, case)
+src/toporlogy/configuration/analysis.py:1086: in _load
+    m.temperature(np.zeros(m.mesh.n_nodes) if q["from"] is not None and state is None else
+src/toporlogy/fem/mesh/model.py:814: in temperature
+    raise ModelError("no material has a thermal expansion (alpha)")
+E   toporlogy.fem.mesh.model.ModelError: no material has a thermal expansion (alpha)
+
+The above exception was the direct cause of the following exception:
+tests/toporlogy/test_common_dynamics.py:339: in test_vr12_limits_and_supports
+    o = run_analysis(read(tmp_path, f"response:\n  - {base.replace('along: z, name', 'along: z, take: acceleration, name')}\n"))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/contextlib.py:85: in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+src/toporlogy/execution/analyse.py:1316: in run_analysis
+    model = a.setup(mesh)
+            ^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:845: in setup
+    raise ConfigError(str(e), step) from e
+E   toporlogy.configuration.registry.ConfigError: loads.warm.0: no material has a thermal expansion (alpha)
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_common_dynamics.py::test_vr2_a_beam_under_tension
+FAILED tests/toporlogy/test_common_dynamics.py::test_vr9_a_plate_of_thin_cells
+FAILED tests/toporlogy/test_common_dynamics.py::test_vr10_the_largest_amplitude
+FAILED tests/toporlogy/test_common_dynamics.py::test_vr12_what_it_refuses[load: push-load: warm-does not swing with the forces]
+FAILED tests/toporlogy/test_common_dynamics.py::test_vr12_what_it_refuses[along: z, name: tip-along: q-one of]
+FAILED tests/toporlogy/test_common_dynamics.py::test_vr12_limits_and_supports
+========================= 6 failed, 16 passed in 7.20s =========================

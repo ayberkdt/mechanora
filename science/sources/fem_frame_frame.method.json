@@ -40,6 +40,9 @@
    "symbol": "toporlogy.fem.frame.Frame.mass"
   },
   {
+   "symbol": "toporlogy.fem.frame.Frame.stiffness_of_tension"
+  },
+  {
    "symbol": "toporlogy.fem.frame.Frame.cases"
   },
   {

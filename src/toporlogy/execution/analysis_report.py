@@ -474,7 +474,7 @@ def _deviation(r: Mapping[str, Any]) -> str:
     seen = [[_e(q["file"]), str(q["points"]), f"{q['size']:.4g}", f"{q['mean']:.4g}", f"{q['beyond']} of {q['nodes']}"]
             for q in r["imperfection"] if "file" in q]
     end = ("The history starts from a part that is crooked like this" + ("" if "residual" in r else
-           " and free of stress; stresses from its making are not in it") + ". Another shape can carry less.")
+           " and free of stress; stresses from its making are not in it") + ", and another shape can carry less.")
     return _card("Deviation from the drawing", (_table(
         ["buckling shape under", "number", "size where it moves most", "factor of the straight part"], rows, (1, 2, 3))
         if rows else "") + (_table(["measured", "points", "largest", "root mean square",
