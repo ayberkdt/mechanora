@@ -1,0 +1,592 @@
+{
+ "schema": 1,
+ "benchmark": "B02",
+ "runs": [
+  {
+   "benchmark": "B02",
+   "manifest": "0fec882b6319d56a",
+   "registered": {
+    "commit": "4a19da734546997bdf2ca3fc57441a9217ba997d",
+    "date": "2026-12-26T22:08:21+03:00"
+   },
+   "date": "2026-12-26T22:08:24+03:00",
+   "verdict": "PASS",
+   "message": "",
+   "level_of_evidence": "E2",
+   "judged": [
+    {
+     "name": "deflection",
+     "unit": "m",
+     "metric": "relative",
+     "reference": 0.0028571428571428567,
+     "limit": 1e-09,
+     "value": 0.0028571428571427418,
+     "difference": 4.022390059921222e-14,
+     "passed": true
+    },
+    {
+     "name": "deflection_across_b",
+     "unit": "m",
+     "metric": "relative",
+     "reference": 0.0007142857142857142,
+     "limit": 1e-09,
+     "value": 0.0007142857142856854,
+     "difference": 4.022390059921222e-14,
+     "passed": true
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "metric": "relative",
+     "reference": 0.004285714285714285,
+     "limit": 1e-09,
+     "value": 0.004285714285714159,
+     "difference": 2.934573880194099e-14,
+     "passed": true
+    },
+    {
+     "name": "reaction",
+     "unit": "N",
+     "metric": "relative",
+     "reference": -1.0,
+     "limit": 1e-08,
+     "value": -0.9999999999998295,
+     "difference": 1.7053025658242404e-13,
+     "passed": true
+    },
+    {
+     "name": "moment",
+     "unit": "N*m",
+     "metric": "relative",
+     "reference": 1.0,
+     "limit": 1e-08,
+     "value": 0.9999999999999258,
+     "difference": 7.416289804496046e-14,
+     "passed": true
+    },
+    {
+     "name": "stress",
+     "unit": "Pa",
+     "metric": "relative",
+     "reference": 2999999.9999999995,
+     "limit": 1e-08,
+     "value": 2999999.999999777,
+     "difference": 7.419536511103313e-14,
+     "passed": true
+    },
+    {
+     "name": "shear_part",
+     "unit": "m",
+     "metric": "relative",
+     "reference": 2.2800000000000003e-07,
+     "limit": 1e-05,
+     "value": 2.2799999967182405e-07,
+     "difference": 1.439368334786943e-09,
+     "passed": true
+    },
+    {
+     "name": "frequency",
+     "unit": "1/s",
+     "metric": "relative",
+     "reference": 8.225217652411406,
+     "limit": 0.001,
+     "value": 8.225075500286827,
+     "difference": 1.7282475745363045e-05,
+     "passed": true
+    }
+   ],
+   "levels": [
+    {
+     "level": {
+      "members": 1.0
+     },
+     "values": {
+      "deflection": 0.002857142857142857,
+      "deflection_across_b": 0.0007142857142857143,
+      "slope": 0.004285714285714286,
+      "reaction": -1.0000000000000004,
+      "moment": 1.0000000000000002,
+      "stress": 3000000.0000000005,
+      "shear_part": 2.2800000000055415e-07,
+      "frequency": 8.264157634548496
+     },
+     "unknowns": 12,
+     "model": "b7459c698924fdce",
+     "seconds": 0.025
+    },
+    {
+     "level": {
+      "members": 2.0
+     },
+     "values": {
+      "deflection": 0.0028571428571428645,
+      "deflection_across_b": 0.0007142857142857161,
+      "slope": 0.004285714285714298,
+      "reaction": -1.0000000000000018,
+      "moment": 1.0000000000000024,
+      "stress": 3000000.000000006,
+      "shear_part": 2.2799999998971213e-07,
+      "frequency": 8.229034283724678
+     },
+     "unknowns": 18,
+     "model": "f02e5e3486108f51",
+     "seconds": 0.018
+    },
+    {
+     "level": {
+      "members": 4.0
+     },
+     "values": {
+      "deflection": 0.0028571428571428224,
+      "deflection_across_b": 0.0007142857142857056,
+      "slope": 0.004285714285714245,
+      "reaction": -0.9999999999999716,
+      "moment": 0.9999999999999831,
+      "stress": 2999999.999999949,
+      "shear_part": 2.2800000000489096e-07,
+      "frequency": 8.225327369945012
+     },
+     "unknowns": 30,
+     "model": "a1214149e0192fe5",
+     "seconds": 0.016
+    },
+    {
+     "level": {
+      "members": 8.0
+     },
+     "values": {
+      "deflection": 0.0028571428571427418,
+      "deflection_across_b": 0.0007142857142856854,
+      "slope": 0.004285714285714159,
+      "reaction": -0.9999999999998295,
+      "moment": 0.9999999999999258,
+      "stress": 2999999.999999777,
+      "shear_part": 2.2799999967182405e-07,
+      "frequency": 8.225075500286827
+     },
+     "unknowns": 54,
+     "model": "8b2fdc73f174825f",
+     "seconds": 0.017
+    }
+   ],
+   "seconds": 0.168,
+   "peak_memory_bytes": 644476928,
+   "precision": "float64",
+   "seed": null,
+   "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.16.0+cu132",
+    "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+    "processor": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 2,
+    "blas": "scipy-openblas 0.3.34.106.0",
+    "threads": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": null
+    },
+    "torch_threads": 1,
+    "pardiso": {
+     "loaded": true,
+     "tried": true,
+     "reason": "ok"
+    },
+    "git": "4a19da734546997bdf2ca3fc57441a9217ba997d"
+   },
+   "before": ""
+  },
+  {
+   "benchmark": "B02",
+   "manifest": "0fec882b6319d56a",
+   "registered": {
+    "commit": "4a19da734546997bdf2ca3fc57441a9217ba997d",
+    "date": "2026-12-26T22:08:21+03:00"
+   },
+   "date": "2026-12-27T04:03:08+03:00",
+   "verdict": "PASS",
+   "message": "",
+   "level_of_evidence": "E2",
+   "judged": [
+    {
+     "name": "deflection",
+     "unit": "m",
+     "metric": "relative",
+     "reference": 0.0028571428571428567,
+     "limit": 1e-09,
+     "value": 0.0028571428571427418,
+     "difference": 4.022390059921222e-14,
+     "passed": true
+    },
+    {
+     "name": "deflection_across_b",
+     "unit": "m",
+     "metric": "relative",
+     "reference": 0.0007142857142857142,
+     "limit": 1e-09,
+     "value": 0.0007142857142856854,
+     "difference": 4.022390059921222e-14,
+     "passed": true
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "metric": "relative",
+     "reference": 0.004285714285714285,
+     "limit": 1e-09,
+     "value": 0.004285714285714159,
+     "difference": 2.934573880194099e-14,
+     "passed": true
+    },
+    {
+     "name": "reaction",
+     "unit": "N",
+     "metric": "relative",
+     "reference": -1.0,
+     "limit": 1e-08,
+     "value": -0.9999999999998295,
+     "difference": 1.7053025658242404e-13,
+     "passed": true
+    },
+    {
+     "name": "moment",
+     "unit": "N*m",
+     "metric": "relative",
+     "reference": 1.0,
+     "limit": 1e-08,
+     "value": 0.9999999999999258,
+     "difference": 7.416289804496046e-14,
+     "passed": true
+    },
+    {
+     "name": "stress",
+     "unit": "Pa",
+     "metric": "relative",
+     "reference": 2999999.9999999995,
+     "limit": 1e-08,
+     "value": 2999999.999999777,
+     "difference": 7.419536511103313e-14,
+     "passed": true
+    },
+    {
+     "name": "shear_part",
+     "unit": "m",
+     "metric": "relative",
+     "reference": 2.2800000000000003e-07,
+     "limit": 1e-05,
+     "value": 2.2799999967182405e-07,
+     "difference": 1.439368334786943e-09,
+     "passed": true
+    },
+    {
+     "name": "frequency",
+     "unit": "1/s",
+     "metric": "relative",
+     "reference": 8.225217652411406,
+     "limit": 0.001,
+     "value": 8.225075500286827,
+     "difference": 1.7282475745363045e-05,
+     "passed": true
+    }
+   ],
+   "levels": [
+    {
+     "level": {
+      "members": 1.0
+     },
+     "values": {
+      "deflection": 0.002857142857142857,
+      "deflection_across_b": 0.0007142857142857143,
+      "slope": 0.004285714285714286,
+      "reaction": -1.0000000000000004,
+      "moment": 1.0000000000000002,
+      "stress": 3000000.0000000005,
+      "shear_part": 2.2800000000055415e-07,
+      "frequency": 8.264157634548496
+     },
+     "unknowns": 12,
+     "model": "b7459c698924fdce",
+     "seconds": 0.035
+    },
+    {
+     "level": {
+      "members": 2.0
+     },
+     "values": {
+      "deflection": 0.0028571428571428645,
+      "deflection_across_b": 0.0007142857142857161,
+      "slope": 0.004285714285714298,
+      "reaction": -1.0000000000000018,
+      "moment": 1.0000000000000024,
+      "stress": 3000000.000000006,
+      "shear_part": 2.2799999998971213e-07,
+      "frequency": 8.229034283724678
+     },
+     "unknowns": 18,
+     "model": "f02e5e3486108f51",
+     "seconds": 0.032
+    },
+    {
+     "level": {
+      "members": 4.0
+     },
+     "values": {
+      "deflection": 0.0028571428571428224,
+      "deflection_across_b": 0.0007142857142857056,
+      "slope": 0.004285714285714245,
+      "reaction": -0.9999999999999716,
+      "moment": 0.9999999999999831,
+      "stress": 2999999.999999949,
+      "shear_part": 2.2800000000489096e-07,
+      "frequency": 8.225327369945012
+     },
+     "unknowns": 30,
+     "model": "a1214149e0192fe5",
+     "seconds": 0.028
+    },
+    {
+     "level": {
+      "members": 8.0
+     },
+     "values": {
+      "deflection": 0.0028571428571427418,
+      "deflection_across_b": 0.0007142857142856854,
+      "slope": 0.004285714285714159,
+      "reaction": -0.9999999999998295,
+      "moment": 0.9999999999999258,
+      "stress": 2999999.999999777,
+      "shear_part": 2.2799999967182405e-07,
+      "frequency": 8.225075500286827
+     },
+     "unknowns": 54,
+     "model": "8b2fdc73f174825f",
+     "seconds": 0.038
+    }
+   ],
+   "seconds": 0.488,
+   "peak_memory_bytes": 650117120,
+   "precision": "float64",
+   "seed": null,
+   "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.16.0+cu132",
+    "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+    "processor": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 2,
+    "blas": "scipy-openblas 0.3.34.106.0",
+    "threads": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": null
+    },
+    "torch_threads": 1,
+    "pardiso": {
+     "loaded": true,
+     "tried": true,
+     "reason": "ok"
+    },
+    "git": "525004336ae6dcdd522a1d1cc6e492cc2c0e3368"
+   },
+   "before": "3df100da238e0dbd"
+  },
+  {
+   "benchmark": "B02",
+   "manifest": "0fec882b6319d56a",
+   "registered": {
+    "commit": "4a19da734546997bdf2ca3fc57441a9217ba997d",
+    "date": "2026-12-26T22:08:21+03:00"
+   },
+   "date": "2026-12-27T12:55:54+03:00",
+   "verdict": "PASS",
+   "message": "",
+   "level_of_evidence": "E2",
+   "judged": [
+    {
+     "name": "deflection",
+     "unit": "m",
+     "metric": "relative",
+     "reference": 0.0028571428571428567,
+     "limit": 1e-09,
+     "value": 0.0028571428571427418,
+     "difference": 4.022390059921222e-14,
+     "passed": true
+    },
+    {
+     "name": "deflection_across_b",
+     "unit": "m",
+     "metric": "relative",
+     "reference": 0.0007142857142857142,
+     "limit": 1e-09,
+     "value": 0.0007142857142856854,
+     "difference": 4.022390059921222e-14,
+     "passed": true
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "metric": "relative",
+     "reference": 0.004285714285714285,
+     "limit": 1e-09,
+     "value": 0.004285714285714159,
+     "difference": 2.934573880194099e-14,
+     "passed": true
+    },
+    {
+     "name": "reaction",
+     "unit": "N",
+     "metric": "relative",
+     "reference": -1.0,
+     "limit": 1e-08,
+     "value": -0.9999999999998295,
+     "difference": 1.7053025658242404e-13,
+     "passed": true
+    },
+    {
+     "name": "moment",
+     "unit": "N*m",
+     "metric": "relative",
+     "reference": 1.0,
+     "limit": 1e-08,
+     "value": 0.9999999999999258,
+     "difference": 7.416289804496046e-14,
+     "passed": true
+    },
+    {
+     "name": "stress",
+     "unit": "Pa",
+     "metric": "relative",
+     "reference": 2999999.9999999995,
+     "limit": 1e-08,
+     "value": 2999999.999999777,
+     "difference": 7.419536511103313e-14,
+     "passed": true
+    },
+    {
+     "name": "shear_part",
+     "unit": "m",
+     "metric": "relative",
+     "reference": 2.2800000000000003e-07,
+     "limit": 1e-05,
+     "value": 2.2799999967182405e-07,
+     "difference": 1.439368334786943e-09,
+     "passed": true
+    },
+    {
+     "name": "frequency",
+     "unit": "1/s",
+     "metric": "relative",
+     "reference": 8.225217652411406,
+     "limit": 0.001,
+     "value": 8.225075500286827,
+     "difference": 1.7282475745363045e-05,
+     "passed": true
+    }
+   ],
+   "levels": [
+    {
+     "level": {
+      "members": 1.0
+     },
+     "values": {
+      "deflection": 0.002857142857142857,
+      "deflection_across_b": 0.0007142857142857143,
+      "slope": 0.004285714285714286,
+      "reaction": -1.0000000000000004,
+      "moment": 1.0000000000000002,
+      "stress": 3000000.0000000005,
+      "shear_part": 2.2800000000055415e-07,
+      "frequency": 8.264157634548496
+     },
+     "unknowns": 12,
+     "model": "b7459c698924fdce",
+     "seconds": 0.017
+    },
+    {
+     "level": {
+      "members": 2.0
+     },
+     "values": {
+      "deflection": 0.0028571428571428645,
+      "deflection_across_b": 0.0007142857142857161,
+      "slope": 0.004285714285714298,
+      "reaction": -1.0000000000000018,
+      "moment": 1.0000000000000024,
+      "stress": 3000000.000000006,
+      "shear_part": 2.2799999998971213e-07,
+      "frequency": 8.229034283724678
+     },
+     "unknowns": 18,
+     "model": "f02e5e3486108f51",
+     "seconds": 0.012
+    },
+    {
+     "level": {
+      "members": 4.0
+     },
+     "values": {
+      "deflection": 0.0028571428571428224,
+      "deflection_across_b": 0.0007142857142857056,
+      "slope": 0.004285714285714245,
+      "reaction": -0.9999999999999716,
+      "moment": 0.9999999999999831,
+      "stress": 2999999.999999949,
+      "shear_part": 2.2800000000489096e-07,
+      "frequency": 8.225327369945012
+     },
+     "unknowns": 30,
+     "model": "a1214149e0192fe5",
+     "seconds": 0.012
+    },
+    {
+     "level": {
+      "members": 8.0
+     },
+     "values": {
+      "deflection": 0.0028571428571427418,
+      "deflection_across_b": 0.0007142857142856854,
+      "slope": 0.004285714285714159,
+      "reaction": -0.9999999999998295,
+      "moment": 0.9999999999999258,
+      "stress": 2999999.999999777,
+      "shear_part": 2.2799999967182405e-07,
+      "frequency": 8.225075500286827
+     },
+     "unknowns": 54,
+     "model": "8b2fdc73f174825f",
+     "seconds": 0.014
+    }
+   ],
+   "seconds": 0.154,
+   "peak_memory_bytes": 646787072,
+   "precision": "float64",
+   "seed": null,
+   "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.16.0+cu132",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 2,
+    "blas": "scipy-openblas 0.3.34.106.0",
+    "threads": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": null
+    },
+    "torch_threads": 1,
+    "pardiso": {
+     "loaded": true,
+     "tried": true,
+     "reason": "ok"
+    },
+    "git": "ae4fdd1017b02299f616a9d8e34102bb1832343d"
+   },
+   "before": "9486c46fbe1eae1c"
+  }
+ ],
+ "last": "dc7ce3abfb6cd541"
+}

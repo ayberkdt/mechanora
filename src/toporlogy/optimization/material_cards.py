@@ -55,7 +55,7 @@ from toporlogy.core.cohesive import HISTORIES, CohesiveLaw
 from toporlogy.core.cure import (Arrhenius, ChemicalShrinkage, CuringThermoElasticPoint, KamalSourour, NthOrder)
 from toporlogy.core.cyclic_plasticity import Chaboche
 from toporlogy.core.finite_plasticity import FiniteJ2Hencky
-from toporlogy.core.hyperelastic import ArrudaBoyce, Gent, MooneyRivlin, Ogden
+from toporlogy.core.hyperelastic import ArrudaBoyce, Gent, MooneyRivlin, Ogden, Yeoh
 from toporlogy.core.linear_elastic import isotropic_moduli
 from toporlogy.core.material import Orthotropic
 from toporlogy.core.material_data import DataSource
@@ -74,7 +74,7 @@ __all__ = ["MATERIAL_MODELS", "MATERIAL_MODELS_2", "STRENGTH_RATIO_BOUNDS", "Mat
 
 MATERIAL_MODELS = ("thermoelastic", "generalized_maxwell", "norton", "norton_bailey", "physical_j2", "perzyna",
                    "drucker_prager", "curing_thermoelastic")
-MATERIAL_MODELS_2 = ("chaboche", "finite_j2", "mooney_rivlin", "gent", "arruda_boyce", "ogden", "cohesive",
+MATERIAL_MODELS_2 = ("chaboche", "finite_j2", "mooney_rivlin", "yeoh", "gent", "arruda_boyce", "ogden", "cohesive",
                      "orthotropic")
 STRENGTH_RATIO_BOUNDS = (1e-3, 1e3)                  # U2: strength scale / stress amplitude bound
 _TOP_KEYS = ("name", "model", "units", "parameters", "provenance", "validity")
@@ -517,6 +517,13 @@ def _build_mooney_rivlin(b: _Block, tdom: tuple[float, float] | None, info: _Inf
     return _rubber(info, _wrap(b.path, lambda: MooneyRivlin(c10, c01, kappa)))
 
 
+def _build_yeoh(b: _Block, tdom: tuple[float, float] | None, info: _Info) -> Any:
+    c10, c20 = b.number("C10", "stress"), b.number("C20", "stress", "any")
+    c30, kappa = b.number("C30", "stress", "nonneg"), b.number("kappa", "stress")
+    assert c10 is not None and c20 is not None and c30 is not None and kappa is not None
+    return _rubber(info, _wrap(b.path, lambda: Yeoh(c10, c20, c30, kappa)))
+
+
 def _build_gent(b: _Block, tdom: tuple[float, float] | None, info: _Info) -> Any:
     return _rubber(info, _from_numbers(b, Gent, mu="stress", Jm="1", kappa="stress"))
 
@@ -557,7 +564,8 @@ _MODELS: dict[str, tuple[Callable[..., Any], tuple[str, ...], bool]] = {
 }
 _MODELS_2: dict[str, tuple[Callable[..., Any], tuple[str, ...], bool]] = {
     "chaboche": (_build_chaboche, ("stress",), False), "finite_j2": (_build_finite_j2, ("stress",), False),
-    "mooney_rivlin": (_build_mooney_rivlin, ("stretch",), False), "gent": (_build_gent, ("stretch",), False),
+    "mooney_rivlin": (_build_mooney_rivlin, ("stretch",), False), "yeoh": (_build_yeoh, ("stretch",), False),
+    "gent": (_build_gent, ("stretch",), False),
     "arruda_boyce": (_build_arruda_boyce, ("stretch",), False), "ogden": (_build_ogden, ("stretch",), False),
     "cohesive": (_build_cohesive, (), False), "orthotropic": (_build_orthotropic, (), False),
 }

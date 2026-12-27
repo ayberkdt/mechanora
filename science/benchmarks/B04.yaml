@@ -1,0 +1,55 @@
+benchmark: B04
+title: Round hole in a wide plate under tension
+tasks: [C02, F01, F02]
+registered: 2026-12-26
+source:
+  kind: analytic
+  what: Kirsch's solution of the infinite plate with a round hole (stress 3 S and -S at the edge of the hole)
+  read: derived here
+level: E2
+data: synthetic
+geometry: {a: 10 mm}
+material: {E: 70 GPa, nu: 0.33}
+loads: {pull: 100 MPa}
+supports:
+  - a quarter of the plate; no motion across the two planes of symmetry
+run:
+  case: hole_in_a_plate
+  options: {element: T6}
+  levels:                                    # half width of the plate over the radius; cells on a quarter of the hole
+    - {width: 10, cells: 48}
+    - {width: 20, cells: 48}
+    - {width: 40, cells: 48}
+  budget: {seconds: 240, megabytes: 2000}
+quantities:
+  - name: peak
+    unit: Pa
+    value: 300 MPa
+    formula: 3 * pull
+    metric: relative
+    limit: 0.01
+    reason: the plan asks 3 % of a smooth stress away from singular points; an infinite plate is 0.1 % away at width 40
+  - name: peak_order
+    of: peak
+    unit: Pa
+    formula: 3 * pull
+    metric: order
+    refine: width
+    limit: 1.5
+    reason: the edge of the plate disturbs the stress at the hole like (a / W)^2; half an order is left for the mesh
+  - name: opposite
+    unit: Pa
+    formula: -pull
+    metric: relative
+    limit: 0.02
+    reason: a third of the peak with the same absolute error, rounded up
+  - name: at_the_free_edge
+    unit: Pa
+    value: 0 Pa
+    metric: absolute
+    limit: 3 MPa
+    reason: the stress normal to a free edge and the shear there; 1 % of the peak
+falsifier: a peak that does not approach three times the remote stress when the plate gets wider
+limits:
+  - plane stress, linear, one size of cells at the hole; no crack and no sharp notch
+  - the recovered stress of the library, not the one inside the cells

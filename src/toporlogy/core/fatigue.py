@@ -12,8 +12,15 @@ Paris–Erdogan 1963) were NOT read in this session; the ``cite`` keys name them
 amplitude √(σmax σa) is derived here from the SWT strain-life form with the elastic term only (εa = σa/E).
 **Rainflow**: a three-point stack rule (X the latest range, Y the previous one; X ≥ Y closes Y, as a half cycle when Y
 holds the first point of the stack, otherwise as a full cycle; the remaining stack is counted in half cycles). ASTM
-E1049 was not read, so the routine is NOT labelled ASTM-compatible. Morrow, Walker, multiaxial critical-plane methods,
+E1049 was not read, so the routine is NOT labelled ASTM-compatible; it gives the counts of two published packages
+(``test_part_life.py``). :func:`closed_cycles` counts histories that repeat, many of them at a time: from its largest
+value to the same value again such a history leaves no half cycles. Morrow, Walker, multiaxial critical-plane methods,
 ΔK thresholds, closure and NASGRO/Forman laws are NOT implemented (no source read).
+**Data of a curve** (:class:`LifeCurve`). A measured curve ends somewhere. A cycle beyond its last point does at most
+the damage of that point and at least none; one above its first point ends the life after at least one cycle. So every
+sum of damage has a lower and an upper value that rest on the data alone, and between them that of the prolonged line.
+An endurance limit holds as long as no cycle is above it; after a larger one the small ones count by the prolonged line
+(Miner's rule in its elementary form).
 
 Conventions (declared): plateau — a run of equal consecutive values counts as one point at its first index; the first
 and last points of a history are always kept. R = σmin/σmax of the two points of a range, NaN where σmax = 0. Goodman
@@ -39,7 +46,8 @@ __all__ = [
     "RainflowCount", "LifeEstimate", "CrackGrowthEvent",
     "turning_points", "rainflow",
     "basquin_amplitude", "basquin_life", "strain_life_amplitude", "swt_parameter", "strain_life",
-    "goodman_amplitude", "swt_amplitude", "stress_life", "miner_damage",
+    "goodman_amplitude", "gerber_amplitude", "swt_amplitude", "stress_life", "miner_damage", "closed_cycles",
+    "LifeCurve", "MEANS",
     "stress_intensity", "energy_release_rate", "paris_crack_length", "paris_cycles", "paris_life",
 ]
 
@@ -126,6 +134,46 @@ def rainflow(series: Any, times: Any = None) -> RainflowCount:
         R = np.where(hi != 0.0, lo / np.where(hi != 0.0, hi, 1.0), np.nan)
     return RainflowCount(rng, 0.5 * (xs + xe), 0.5 * rng, cnt, R, s, e, np.array(stack, dtype=int),
                          None if t is None else t[s], None if t is None else t[e])
+
+
+def closed_cycles(series: Any) -> tuple[np.ndarray, np.ndarray]:
+    """Rainflow count of histories (S, T) that repeat without end: every row a history, its last value followed by its
+    first one. All cycles are full. The two turning points of each of them as indices into the row, (S, ⌊T/2⌋) each,
+    −1 where a history has fewer cycles. The same count as :func:`rainflow` of a row that starts and ends at its largest
+    value."""
+    x = np.atleast_2d(np.asarray(series, float))
+    if x.ndim != 2 or x.shape[1] < 1 or not np.all(np.isfinite(x)):
+        raise ValueError("fatigue: histories (S, T) of finite values are required")
+    S, T = x.shape
+    first, second = np.full((S, T // 2), -1), np.full((S, T // 2), -1)
+    if T < 2:
+        return first, second
+    row, start, found = np.arange(S), np.argmax(x, axis=1), np.zeros(S, int)
+    held, value, top = np.empty((S, T + 1), int), np.empty((S, T + 1)), np.zeros(S, int)              # the stacks
+    held[:, 0], value[:, 0] = start, x[row, start]
+    for j in range(1, T + 1):
+        i = (start + j) % T
+        v, last = x[row, i], value[row, top]
+        go = np.flatnonzero(v != last)                                                          # a plateau is one point
+        on = go[(top[go] > 0)]
+        on = on[(v[on] - last[on]) * (last[on] - value[on, top[on] - 1]) > 0.0]                  # further the same way
+        top[on] -= 1
+        top[go] += 1
+        held[go, top[go]], value[go, top[go]] = i[go], v[go]
+        go = go[top[go] >= 2]
+        while len(go):
+            t = top[go]
+            a, b, c = value[go, t - 2], value[go, t - 1], value[go, t]
+            shut = np.abs(c - b) >= np.abs(b - a)
+            go, t = go[shut], t[shut]
+            if not len(go):
+                break
+            first[go, found[go]], second[go, found[go]] = held[go, t - 2], held[go, t - 1]
+            found[go] += 1
+            held[go, t - 2], value[go, t - 2] = held[go, t], value[go, t]
+            top[go] -= 2
+            go = go[top[go] >= 2]
+    return first, second
 
 
 # ============================================================================================ life models
@@ -279,6 +327,20 @@ def goodman_amplitude(sigma_a: Any, sigma_m: Any, ultimate_strength: float, *, c
     return sa / den
 
 
+def gerber_amplitude(sigma_a: Any, sigma_m: Any, ultimate_strength: float) -> np.ndarray:
+    """σa,eq = σa/(1 − (σm/Su)²) for a tensile mean below Su (Gerber's parabola). Compression counts as no mean stress:
+    the parabola as written would make it as bad as tension."""
+    su = float(ultimate_strength)
+    if not (math.isfinite(su) and su > 0.0):
+        raise ValueError("fatigue: ultimate_strength must be finite and > 0")
+    sa, sm = np.broadcast_arrays(np.asarray(sigma_a, float), np.asarray(sigma_m, float))
+    if not np.all(np.isfinite(sa) & (sa >= 0.0) & np.isfinite(sm)):
+        raise ValueError("fatigue: need finite sigma_a >= 0 and finite sigma_m")
+    if np.any(sm >= su):
+        raise ValueError("fatigue: Gerber undefined for sigma_m >= ultimate_strength")
+    return np.asarray(sa / (1.0 - (np.maximum(sm, 0.0) / su) ** 2))
+
+
 def swt_amplitude(sigma_a: Any, sigma_m: Any) -> np.ndarray:
     """σa,eq = √(σmax σa), σmax = σa + σm > 0 required (derived from the SWT form with the elastic term only)."""
     sa, sm = np.broadcast_arrays(np.asarray(sigma_a, float), np.asarray(sigma_m, float))
@@ -321,6 +383,92 @@ def miner_damage(counts: Any, lives: Any) -> float:
     if not (np.all(np.isfinite(n) & (n >= 0.0)) and np.all(~np.isnan(N) & (N > 0.0))):
         raise ValueError("fatigue: need finite counts >= 0 and lives > 0 (inf allowed)")
     return float(np.sum(n / N))
+
+
+MEANS = ("none", "goodman", "gerber", "swt")
+"""What a mean stress does to a cycle; a compressive one never helps."""
+
+
+@dataclass(frozen=True)
+class LifeCurve:
+    """Cycles to failure ``life`` (growing) over the ``amplitude`` (falling) of a fully reversed uniaxial stress, with
+    straight lines between the points in logarithmic scales; ``mean``: one of :data:`MEANS`, ``ultimate`` the strength
+    that Goodman's line and Gerber's parabola need; ``endurance``: an amplitude that does no damage if no cycle is above
+    it; ``source``: where the numbers come from. What it says beyond its first and last point is told apart
+    (module notes)."""
+
+    life: tuple[float, ...]
+    amplitude: tuple[float, ...]
+    mean: str = "none"
+    ultimate: float | None = None
+    endurance: float | None = None
+    source: str = ""
+
+    def __post_init__(self) -> None:
+        N, s = np.asarray(self.life, float), np.asarray(self.amplitude, float)
+        if N.ndim != 1 or N.shape != s.shape or len(N) < 2 or not np.all(np.isfinite(N) & np.isfinite(s)):
+            raise ValueError("a life curve has two points or more, each with cycles and an amplitude")
+        if not (N[0] >= 1.0 and np.all(np.diff(N) > 0.0) and s[-1] > 0.0 and np.all(np.diff(s) < 0.0)):
+            raise ValueError("the cycles of a life curve grow from 1 or more on, its amplitudes fall and stay above 0")
+        if self.mean not in MEANS:
+            raise ValueError(f"mean: one of {', '.join(MEANS)}")
+        if self.mean in ("goodman", "gerber") and not (self.ultimate or 0.0) > 0.0:
+            raise ValueError(f"the mean stress by {self.mean} needs the ultimate strength")
+        if self.endurance is not None and not self.endurance > 0.0:
+            raise ValueError("an endurance limit is > 0")
+
+    @classmethod
+    def line(cls, strength: float, life: float, k: float, between: tuple[float, float], **more: Any) -> LifeCurve:
+        """N = life (strength/σa)^k, known ``between`` two numbers of cycles. σ'f and b of a handbook are k = −1/b and
+        the strength σ'f (2 life)^b."""
+        if not (strength > 0.0 and life > 0.0 and k > 0.0 and 0.0 < between[0] < between[1]):
+            raise ValueError("strength, life and k > 0 and a range of cycles are required")
+        return cls(tuple(between), tuple(strength * (life / n) ** (1.0 / k) for n in between), **more)
+
+    def equivalent(self, sigma_a: Any, sigma_m: Any) -> np.ndarray:
+        """Amplitude of the fully reversed cycle that does the same damage; ∞ where the mean alone breaks the material,
+        0 for a cycle that never opens a crack by ``swt``."""
+        a, m = np.broadcast_arrays(np.asarray(sigma_a, float), np.asarray(sigma_m, float))
+        if self.mean == "none":
+            return np.array(a)
+        out = np.zeros(a.shape)
+        if self.mean == "swt":
+            on = (a > 0.0) & (a + m > 0.0)
+            out[on] = swt_amplitude(a[on], m[on])
+            return out
+        assert self.ultimate is not None
+        on = m < self.ultimate
+        out[on] = goodman_amplitude(a[on], m[on], self.ultimate, compressive_mean="zero") if self.mean == "goodman" \
+            else gerber_amplitude(a[on], m[on], self.ultimate)
+        out[~on] = np.where(a[~on] > 0.0, np.inf, 0.0)
+        return out
+
+    def cycles(self, amplitude: Any) -> np.ndarray:
+        """Cycles to failure at a fully reversed amplitude, by the prolonged line where there are no data."""
+        s, N, A = np.asarray(amplitude, float), np.log(self.life), np.log(self.amplitude)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            x = np.log(s)
+            i = np.clip(np.searchsorted(-A, -x, side="right") - 1, 0, len(A) - 2)
+            y = N[i] + (x - A[i]) * (N[i + 1] - N[i]) / (A[i + 1] - A[i])
+            return np.where(s <= 0.0, np.inf, np.where(np.isinf(s), 0.0, np.exp(np.minimum(y, 700.0))))
+
+    def damage(self, sigma_a: Any, sigma_m: Any, counts: Any) -> np.ndarray:
+        """Miner's sum over the last axis: (3, …) the least and the prolonged and the most (module notes)."""
+        s = self.equivalent(sigma_a, sigma_m)
+        n = np.broadcast_to(np.asarray(counts, float), s.shape)
+        N, (few, many) = self.cycles(s), (self.life[0], self.life[-1])
+        with np.errstate(divide="ignore"):
+            one = np.where(N > 0.0, 1.0 / N, np.inf)
+        low = np.where(many * (1.0 + 1e-12) < N, 0.0, np.minimum(one, 1.0 / few))
+        early = few > N * (1.0 + 1e-12)
+        high = np.where(s <= 0.0, 0.0, np.maximum(one, np.where(early, 1.0, 1.0 / many)))
+        if self.endurance is not None:
+            low = np.where(s <= self.endurance, 0.0, low)
+        with np.errstate(invalid="ignore"):
+            out = np.stack([np.where(n > 0.0, n * v, 0.0).sum(axis=-1) for v in (low, one, high)])
+        if self.endurance is not None:
+            out[:, np.where(n > 0.0, s, 0.0).max(axis=-1, initial=0.0) <= self.endurance] = 0.0
+        return out
 
 
 # ============================================================================================ LEFM, Paris

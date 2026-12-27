@@ -1,0 +1,130 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.part_beyond_limit",
+ "summary": "f_int(u) - f_held - lambda f(u) = 0 with |du| = ds; limit load: d lambda / ds = 0",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.restart"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.softness"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.gradient"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.respond"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.linearize"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.factorize"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.integrate"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.tangent_check"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.limit"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.step"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.moves"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.beyond"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.follow"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.advance"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.reset"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.fingerprint"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.checkpoint"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.restore"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.calm"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.stress_there"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.run"
+  },
+  {
+   "symbol": "toporlogy.solvers.continuation.arc_length"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-COOK-2002",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: no record"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.part_beyond_limit_1",
+   "kind": "analytic",
+   "description": "the load that is found grows as a whole",
+   "checker": null
+  },
+  {
+   "id": "A.part_beyond_limit_2",
+   "kind": "analytic",
+   "description": "rest: a part under a dead load jumps, it does not follow the path",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: arches, a bar, a tube, a rubber sphere; plane and space; dead loads and one pressure that follows. Not shown: Not which path a real part takes where two of them part: that is named and not followed. Nothing about the motion after a snap, and nothing about a shell beside a measured collapse load."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.part_beyond_limit#main",
+   "proposition": "A part on a general mesh is followed over its limit load and down behind it: the points of the path are those of closed forms, and of another finite element code when the same displacement is given.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_beyond.py::test_bl1_the_whole_path_of_an_arch",
+      "test_beyond.py::test_bl2_a_bar_until_it_would_neck",
+      "test_beyond.py::test_bl4_a_balloon",
+      "test_beyond.py::test_bl5_an_ideal_metal_stands_still[T6]",
+      "test_beyond.py::test_bl5_an_ideal_metal_stands_still[Q9]",
+      "test_beyond.py::test_bl3_the_same_displacement_in_calculix[3-T6]",
+      "test_beyond.py::test_bl3_the_same_displacement_in_calculix[3-Q4]",
+      "test_beyond.py::test_bl3_the_same_displacement_in_calculix[6-T6]",
+      "test_beyond.py::test_bl3_the_same_displacement_in_calculix[6-Q4]"
+     ]
+    }
+   },
+   "requirement": {
+    "any_of": [
+     {
+      "kind": "code_test"
+     },
+     {
+      "kind": "independent_numerical_test"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -18,7 +18,8 @@ stationarity of ``½ uᵀ K u − fᵀ u − λᵀ (C u − d)``. For a Dirichle
 system ``[K Cᵀ; C 0][u; μ] = [f; d]`` has ``μ = −λ``.
 
 Detection. A row that is empty after the substitution is either inconsistent
-(:class:`ContradictoryConstraints`, the right-hand side ``|d_i − …|`` exceeds ``rtol`` times the magnitudes added)
+(:class:`ContradictoryConstraints`, the right-hand side ``|d_i − …|`` exceeds ``rtol`` times the magnitudes added, and
+1e-14 times the largest of the system: cos(π/2) is no other value than 0)
 or dependent on earlier rows (:class:`RedundantConstraints`: duplicates, cycles ``a = b, b = c, c = a``; rank
 deficiency of ``C``). ``redundant="drop"`` accepts consistent dependent rows (periodic cells list their corner nodes
 several times) and records them; contradictions are always errors. The messages name the rows and the rows they
@@ -180,6 +181,7 @@ class LinearConstraints:
         users: dict[int, set[int]] = {}
         pivot_rows: list[int] = []
         dropped: list[int] = []
+        dust = np.maximum(1e-14 * np.abs(self.d).max(axis=0, initial=0.0), np.finfo(float).tiny)
         for i in range(self.m):
             lo, hi = C.indptr[i], C.indptr[i + 1]
             row = {int(j): float(v) for j, v in zip(C.indices[lo:hi], C.data[lo:hi], strict=True) if v != 0.0}
@@ -202,7 +204,7 @@ class LinearConstraints:
             row = {j: v for j, v in row.items() if abs(v) > rtol * cmag}
             if not row:
                 others = sorted(used - {i})
-                tol = rtol * np.maximum(mag, np.finfo(float).tiny)
+                tol = np.maximum(rtol * mag, dust)
                 if (np.abs(rhs) > tol).any():
                     raise ContradictoryConstraints(
                         f"{self.labels[i]} (row {i}) contradicts "
@@ -289,8 +291,8 @@ class Reduction:
 
     def reduce_matrix(self, K: sp.spmatrix, general: bool = False) -> sp.csr_matrix:
         """``K_r = Tᵀ K T``; for Dirichlet rows only the exact sub-matrix ``K[m][:, m]`` (``general=True`` forces the
-        triple product)."""
-        K = sp.csr_matrix(K)
+        triple product). An operator without entries is assembled for this (its ``matrix()``)."""
+        K = sp.csr_matrix(K.matrix() if hasattr(K, "matrix") else K)
         if self.pure_selection and not general:
             return sp.csr_matrix(K[self.masters][:, self.masters])
         Kr = sp.csr_matrix(self.T.T @ K @ self.T)
@@ -298,14 +300,18 @@ class Reduction:
         return Kr
 
     def reduce_load(self, K: sp.spmatrix, F: np.ndarray, general: bool = False) -> np.ndarray:
-        """``f_r = Tᵀ (f − K u0)`` for f (n,) or (n, k); (n_masters, k)."""
-        K = sp.csr_matrix(K)
+        """``f_r = Tᵀ (f − K u0)`` for f (n,) or (n, k); (n_masters, k). ``K`` may be an operator that only
+        multiplies."""
+        product = hasattr(K, "matrix")
+        K = K if product else sp.csr_matrix(K)
         F = np.asarray(F, float)
         F = F[:, None] if F.ndim == 1 else F
         k = F.shape[1]
         if self.u0.shape[1] not in (1, k):
             raise ValueError(f"the constraints carry {self.u0.shape[1]} right-hand-side column(s), the load {k}")
         U0 = np.broadcast_to(self.u0, (self.n, k))
+        if product:
+            return np.asarray(self.T.T @ (F - K @ np.array(U0)))
         if self.pure_selection and not general:
             return F[self.masters] - K[self.masters][:, self.slaves] @ U0[self.slaves]
         return np.asarray(self.T.T @ (F - K @ U0))

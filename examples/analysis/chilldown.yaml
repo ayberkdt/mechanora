@@ -1,0 +1,34 @@
+# An aluminium bracket on a pipe that is suddenly filled with liquid nitrogen. Conductivity, specific heat, modulus and
+# expansion fall with the temperature; all of them come from the record of the alloy (NIST, 4 to 300 K). Does the edge
+# that carries a sensor stay above -100 degC for two minutes, and what does the metal around the pipe feel after ten
+# seconds, when it is cold inside and still warm outside?
+name: bracket that is chilled down
+units: {length: mm, force: N, temperature: degC}
+part:
+  type: drawing
+  outline: {type: rectangle, lo: [0, 0], hi: [120, 60], names: [bottom, sensor, top, wall]}
+  holes: [{type: circle, centre: [35, 30], radius: 15, name: pipe}]
+thickness: 10 mm
+mesh: {size: 6 mm, near: {pipe: 2.5 mm}}
+material:
+  catalog: al_6061_t6
+  k: {law: "@al_6061_t6.k"}
+  c: {law: "@al_6061_t6.cp"}
+  E: {law: "@al_6061_t6.E"}
+  alpha: {law: "@al_6061_t6.alpha"}
+supports: [{type: fixed, where: wall}]
+heat:
+  start: 20 degC
+  boundaries:
+    - {type: convection, where: pipe, h: 1500 W/m^2/K, ambient: -196 degC}
+    - {type: convection, where: [bottom, top, sensor, wall], h: 10 W/m^2/K, ambient: 20 degC}
+  time: {step: 1 s, report: {10 s: 10 s, 1 min: 1 min, 2 min: 2 min}}
+  reference: 20 degC                                          # without stress when it was mounted
+loads:
+  after 10 s: {type: temperature, from: 10 s}
+results:
+  - {temperature: mean, where: sensor}
+  - {displacement: x, where: sensor, take: mean}
+limits:
+  - {temperature: min, where: sensor, lower: -100 degC}
+  - {stress: von_mises, where: pipe, upper: "@al_6061_t6.Fty", safety: 1.5}

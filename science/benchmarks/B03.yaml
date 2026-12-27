@@ -1,0 +1,74 @@
+benchmark: B03
+title: Euler's column with two ends that can turn
+tasks: [T05, S05]
+registered: 2026-12-27
+source:
+  kind: analytic
+  what: Euler's load of a slender column, n^2 pi^2 E I / L^2 for n half waves about each axis of the section
+  read: derived here
+level: E2
+data: synthetic
+geometry: {L: 1 m, b: 0.02 m, h: 0.01 m}
+material: {E: 70 GPa, nu: 0.33}
+loads: {F: 1 N}
+supports:
+  - the middle of both ends stays on the axis; the ends are plane and turn freely about y and z; one end does not turn about the axis
+run:
+  case: pinned_column
+  options: {element: T10}
+  levels:
+    - {cells: 10}
+    - {cells: 20}
+    - {cells: 40}
+  budget: {seconds: 60, megabytes: 1000}
+quantities:
+  - name: weak
+    unit: 1
+    value: 1151.4539
+    formula: pi**2 * E * (b * h**3 / 12) / L**2 / F
+    metric: relative
+    limit: 5e-3
+    reason: a quarter of the 2 % of the plan; shear takes 0.03 % and the plane ends hold the section back by about h / L
+  - name: strong_and_weak
+    unit: 1
+    value: 4605.8155
+    formula: pi**2 * E * (h * b**3 / 12) / L**2 / F
+    metric: relative
+    limit: 5e-3
+    reason: one half wave about the strong axis and two about the weak one have the same load because b = 2 h; shear takes 0.1 %
+  - name: third
+    unit: 1
+    value: 4605.8155
+    formula: 4 * pi**2 * E * (b * h**3 / 12) / L**2 / F
+    metric: relative
+    limit: 5e-3
+    reason: the other one of the two; an iteration that finds only one of them would show the next load, 2.25 times higher
+  - name: bends_across_h
+    unit: 1
+    value: 1
+    metric: exact
+    limit: 0
+    reason: the first shape moves across the thin side a hundred times more than across the other
+  - name: none_missed
+    unit: 1
+    value: 1
+    metric: exact
+    limit: 0
+    reason: the number of negative eigenvalues between the loads agrees with the number of loads that were found
+  - name: pulled
+    unit: 1
+    value: 0
+    metric: exact
+    limit: 0
+    reason: a bar that is pulled does not buckle; the sign of the load decides
+  - name: turned_around
+    unit: 1
+    value: 1151.4539
+    formula: pi**2 * E * (b * h**3 / 12) / L**2 / F
+    metric: relative
+    limit: 5e-3
+    reason: the pulled bar is told at which push it would buckle
+falsifier: a first load above Euler's by more than 2 % on the finest mesh, a factor for the bar that is pulled, or only one of the two equal loads
+limits:
+  - a load at which a straight elastic bar has a second equilibrium, not one at which a real one breaks down
+  - stresses stay below 6 MPa, so that nothing yields; short columns are another matter

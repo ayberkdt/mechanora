@@ -7,7 +7,8 @@
 **toporlogy** designs parts by topology optimisation: structures, heat paths and flow channels, on 2-D and 3-D grids
 and on unstructured meshes. One YAML file states the requirements, the material and the checks; the run returns the
 design with a verdict for every requirement. The methods are small, replaceable pieces, and what each one has been
-verified against is written down.
+verified against is written down. The repository is called Mechanora; the package, the command and the import stay
+`toporlogy`.
 
 The banner is one of its results ([`docs/assets/make_banner.py`](docs/assets/make_banner.py) re-runs and redraws
 it).
@@ -49,15 +50,17 @@ is built by [`test_readme_workflow.py`](tests/toporlogy/test_readme_workflow.py)
   hyperelastic laws and small-strain J2 plasticity; classical lamination theory; property records with their
   sources, high-rate strength, crystal texture and lattices;
 - **mechanics:** linear and geometrically non-linear elasticity; Newton and arc-length path following; harmonic and
-  random vibration; modal analysis and linear buckling; periodic homogenisation, also of large voxel cells by FFT; general-mesh elements (Q4, Q9, T3, T6, H8, T4, T10) and a Taylor–Hood u-p formulation;
+  random vibration; modal analysis and linear buckling; periodic homogenisation, also of large voxel cells by FFT; general-mesh elements (Q4, Q9, T3, T6, H8, T4, T10; T7 and T11 for rubber) and a Taylor–Hood u-p formulation;
 - **dynamics:** mass, axes and momentum of bodies that turn; modes that are counted, so that none is missing; the
   largest vibration of a whole band between proven bounds; general damping; random loads on several axes at once;
   rotating structures; large amplitudes; fatigue under stresses out of phase; waves in periodic structures with band
   gaps proven for all directions; what a structure carries with an imperfect shape
   ([below](#structural-dynamics));
 - **analysis of a part:** from a drawing, a solid made of shapes or a mesh file to stresses, temperatures and natural
-  frequencies, with a mesh that is refined where the estimated error asks for it and a verdict for every limit
+  frequencies, with a mesh that is refined where the estimated error asks for it and a verdict for every limit; loads
+  that come and go on metals that yield and rubber, buckling, crooked parts, limit loads and what comes after them
   ([below](#analysing-a-part));
+- **frames:** bars and beams with shear, oblique sections and pinned ends (`fem.frame`);
 - **heat and flow:** steady conduction with convection and radiation from surfaces that follow the design, transient
   heat, laminar flow, conjugate heat transfer, and thermoelasticity with the temperature of the design;
 - **design:** a differentiable design chain with density, phase and fibre-angle blocks; four optimisers (OC, MMA,
@@ -75,7 +78,8 @@ is built by [`test_readme_workflow.py`](tests/toporlogy/test_readme_workflow.py)
 - **checks of the finished part:** damage tolerance, random-vibration margin, bolts after NASA-STD-5020B, and the
   distance from the best structure that theory allows;
 - **solvers:** direct solvers with a nested-dissection order (SuperLU, supernodal Cholesky and LU, also for tangents
-  that are not symmetric), a GPU multigrid solver, and implicit differentiation of any residual;
+  that are not symmetric), multigrid for any mesh, with quadratic cells without the matrix, a GPU multigrid solver for
+  grids, and implicit differentiation of any residual;
 - **post-processing:** a pipeline that turns the density field into a checked, printable surface, VTU field
   export;
 - **verification:** pre-registered checks, a ledger of every expected failure, catalogs and a compatibility matrix
@@ -159,6 +163,10 @@ maximum member size. It keeps the part in one body and exports a smoothed STL wi
 | `run CONFIG [--set key.path=value] [--sweep key.path=v1,v2]` | one run, or every combination of a sweep (`sweep.csv`) |
 | `validate CONFIG` | build the study and check the boundary conditions without optimising |
 | `analyse FILE [--check]` | stresses, displacements, temperatures and frequencies of a part from one file ([below](#analysing-a-part)); `--check` only meshes it and looks at supports and names |
+| `calibrate FILE` | numbers of a material law from the tables of tests: error bars, what the tests cannot tell, tests that were held out, and a material card that `analyse` takes ([`examples/calibration/`](examples/calibration/README.md)) |
+| `crosscheck FILE` | the same file here and in CalculiX, number beside number; without that program NOT VERIFIED |
+| `benchmarks [NAME] [--run]` | benchmarks whose reference, limit and falsifier are written down in a file before the run ([`science/benchmarks/`](science/benchmarks/README.md)); every run is kept, also one that fails |
+| `datasets [NAME] [--check DIR]` | published measurements to compare with: source, licence, state of the files |
 | `show RUN_DIR` | summary of a finished run |
 | `compare RUN_DIR...` | several runs side by side |
 | `report RUN_DIR` | one self-contained HTML page: design, histories, checks, what is verified about the combination |
@@ -206,11 +214,38 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
 <img src="docs/assets/analysis_flange.png" width="640" alt="Report of a flange: two limits passed, and the part coloured by von Mises stress, largest next to a bolt hole.">
 
 - **Part and mesh.** Drawings of lines, arcs, ellipses and splines with holes and regions inside; pushed up in layers or
-  turned; solids joined and cut from shapes; meshes from gmsh, Abaqus or CalculiX files. Triangles keep an angle of
+  turned; solids joined and cut from shapes; solids of CAD programs from their STEP file, whose faces `--check` lists
+  and `names` names (with gmsh, `pip install "toporlogy[mesh]"`); meshes from gmsh, Abaqus or CalculiX files. Triangles keep an angle of
   28° away from sharper corners, and named sides stay exactly the drawn ones.
 - **Supports, connections, loads.** Fixed, rollers on any face, springs, reference points; faces glued although their
   cells do not fit, sectors of a ring, bolts with a preload; pressure and traction as numbers or formulas, forces and
-  moments, pins, fluids, weight, rotation; steady heat with convection, whose temperatures load the part.
+  moments, pins, fluids, weight, rotation.
+- **Heat**, steady or in time (`heat.time`), with held temperatures, convection, given flows and sources. The
+  temperatures of any time load the part. Conductivity, specific heat, expansion, modulus and yield stress may depend on
+  the temperature, from a table or the law of a record. The error of the time steps is estimated, and a temperature
+  outside a table is refused with its place.
+- **Materials** with their sources: `material: {catalog: al_6061_t6}` takes stiffness, density, conductivity and A- or
+  B-basis strengths of a record, with `at: 77 K` those that are known there; the page repeats table and page of every
+  number, and what the record does not know is left out and said.
+- **Your own material.** `toporlogy calibrate` fits a law of rubber or of a metal that is strained back and forth to
+  your tables and writes a card, `material: {card: FILE}`. It names the numbers that the tests cannot tell and gives no
+  card then, compares the law with tests that you held back, and an analysis says where a part goes beyond the tests.
+- **Loads over time** (`history`). Every load case gets a course; metals yield with isotropic or cyclic hardening, printed
+  and rolled ones earlier in one direction than in another (`law: {type: hill}`), rubber and metals stretch far, pressures follow their faces. Rubber hardly changes its volume, which makes ordinary cells far
+  too stiff; such parts get cells that are not. Stresses that remain are those of the report's last time.
+- **How much does it carry?** Buckling factors, also with a load that is held; a part that deviates from its drawing
+  (`imperfection`); after the last time of a history the factor of one load can be found instead of given, over the
+  limit load and down behind it (`beyond`).
+- **How long does it last?** A life curve of the material and a programme of the load cases, `fatigue: {day: {blocks:
+  [{cycles: 200, loads: {preload: 1, work: [0.1, 1]}}, …]}}`, or a record in a table: the cycles of the whole programme
+  are counted on the worst plane of the worst place, those between the blocks included. Where the answer needs the curve
+  beyond its data, a limit on the life is not judged.
+- **What is a limit about?** Von Mises, Tresca, principal stresses, plastic strain, the index of failure of materials
+  with different strengths in tension and compression, stresses along a line through a wall or on a plane such as a layer or a joint, forces in a
+  cut, the mean of a stress over a distance. At a corner that was drawn sharp no stress is finite: such a place is found and named,
+  and a limit on it is not judged.
+- **How large may it be?** Parts with quadratic cells are solved without their matrix: three million unknowns in 3.2 GB
+  and a minute and a half with one thread.
 - **How good is it?** The error is estimated from the difference between the stresses of the cells and a smooth stress.
   A limit is PASS or FAIL only if that uncertainty does not reach it, otherwise UNVERIFIED.
 - **What is known about the method.** The page names the claims of the library that the calculation rests on, whether
@@ -219,8 +254,9 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   number above -1 and below 0.5`. `analyse FILE --check` stops after the mesh; `analyse --keys load` shows what a load
   can be.
 
-Eleven files to start from, among them five NAFEMS benchmarks, and a table of every key:
-[`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`.
+24 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
+[`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`. What was built for this in
+which order, against which registered limits and with which misses: [`docs/foundation_plan/`](docs/foundation_plan/README.md).
 
 ## Configuration
 
@@ -548,7 +584,7 @@ constraints:
 | Heat conduction, modal analysis (eigenfrequencies with KS aggregation of repeated eigenvalues) | conduction second order on three grids; first bending frequency 0.997–1.001 of Euler–Bernoulli (H8IM) | `test_fem_mms_extended.py`, `test_modal.py` |
 | Follower pressure (`fem.follower`, `NonlinearElasticity(follower=...)`) | at u = 0 = the dead face pressure to 1e-14; load stiffness = central differences 3.7e-10 (2-D), 5.2e-10 (3-D); rotates with a rigid rotation; closed surface: zero net force, symmetric stiffness (open face: not symmetric); stretched strip and bar = semi-analytical stretch to 1e-10 (1.1530 against 1.1597 under a dead load); design gradient 7.2e-10 (post hoc load; the pre-registered load did not converge, also as a dead load: strict xfail) | [`takipci_yuk_onkayit.md`](docs/olcumler/takipci_yuk_onkayit.md) |
 | Newton and path following (`solvers.newton`, `solvers.continuation`: load control, displacement control, Crisfield arc length), failure codes, line search with residual or energy merit | shallow truss snap-through against its closed form; FE arch: arc length = displacement control to 7.3e-15 | [`nonlineer_cozucu.md`](docs/olcumler/nonlineer_cozucu.md) |
-| Critical points on the path (`solvers.continuation`: `find_critical`, `locate_critical`, limit / bifurcation classification by tangent inertia, `switch_branch`) | symmetric and asymmetric bifurcation and limit point against closed forms; FE column and the arch: its bifurcation is found and the secondary branch followed; 22 passed, 4 strict xfails (A1/A2: arc length lands exactly on the singular point; FC4 load 1.4e-9 > 1e-9) | [`catallanma_onkayit.md`](docs/olcumler/catallanma_onkayit.md) |
+| Critical points on the path (`solvers.continuation`: `find_critical`, `locate_critical`, limit / bifurcation classification by tangent inertia, `switch_branch`) | symmetric and asymmetric bifurcation and limit point against closed forms; FE column and the arch: its bifurcation is found and the secondary branch followed; 25 passed, 1 strict xfail (FC4 load 1.4e-9 > 1e-9) | [`catallanma_onkayit.md`](docs/olcumler/catallanma_onkayit.md) |
 | Imperfection sensitivity (`solvers.imperfection`: mode-shaped load imperfection, imperfect path, first limit point, Southwell) | asymmetric two-DOF model: limit loads = closed form to ≤ 6.5e-12 at a = −1e-4, −1e-3, −1e-2, exponent 0.476; 4 × 80 column: no limit point to 1.005 λ_lin, Southwell λ_lin − 5.1e-4, a − 8.3e-4; 12 passed, 1 strict xfail (IM1 forward error 2.6e-10 > 1e-12, cond(K₀) 2.2e7) | [`burkulma_kusur_onkayit.md`](docs/olcumler/burkulma_kusur_onkayit.md) |
 | Design sensitivities of J2 plasticity (`NonlinearElasticity.solve` with a stateful model: discrete path adjoint over the load increments; response `PlasticDissipation`, Python API) | against central differences: linear hardening 1.9e-8, Voce 3.0e-8, H8 9.8e-8; elastic path = `Elasticity` to 6e-13; the last-tangent shortcut is off by 1–2 % (PS6 strict xfail), so it is not used | [`plastik_duyarlilik_onkayit.md`](docs/olcumler/plastik_duyarlilik_onkayit.md) |
 | General-mesh FEM (`fem.mesh`: Q4, Q9, T3, T6, H8, T4, T10; signed-Jacobian check, tags, boundary facets, nonzero Dirichlet, consistent tractions, reactions, rigid-mode rank check); Taylor–Hood u-p (T6-T3, Q9-Q4, T10-T4) | `Mesh.from_domain` = grid path (K ≤ 8.9e-16, u ≤ 1.3e-13); scikit-fem on seven elements (K ≤ 7.1e-16); optimal MMS rates on distorted meshes; Taylor–Hood removes the volumetric locking that Q4/T3/H8/T4 show at ν = 0.4999 | [`fem_genel.md`](docs/olcumler/fem_genel.md) |
@@ -714,7 +750,7 @@ from toporlogy.core.constitutive import TimeStep
 from toporlogy.fem.mesh.history import HistoryProblem
 from toporlogy.optimization.history_adjoint import HistoryStep, SolvedHistory, external_work
 
-problem = HistoryProblem(mesh, law)                                  # mesh: T3 T6 Q4 Q9 T4 T10 H8, law: any physical law
+problem = HistoryProblem(mesh, law)                                  # any mesh, any physical law; rubber: dilatation="projected"
 path = [HistoryStep(TimeStep(n, 1.0), f, (fixed, zeros)) for n, f in enumerate(loads)]
 run = SolvedHistory(problem, path, scale)                            # scale: one factor per cell, the design
 values, gradients = run.gradients([external_work, lambda h: h.u[-1, tip]])     # one reverse pass for all responses
@@ -911,6 +947,9 @@ Three categories are kept apart, as in 08 of the research plan:
 | Published dynamics | bicycle benchmark (Meijaard et al. 2007): 44 eigenvalues; NAFEMS FV32: six frequencies, values taken from another program's manual | 8.6e-13; 0.007 % with Q9, 1.06 % with Q4 | `test_polynomial_eigen.py`, `test_modal_analysis.py` |
 | Parts from a file | NAFEMS LE1, LE10, LE11, T4 and FV32 (targets as other programs publish them) and NGSolve with cells of order 5 to 10 | 0.05 %, 1.8 %, 0.4 %, 0.01 % and at most 0.1 % from the converged values | `test_fe_benchmarks.py` |
 | Supports, ties, loads, heat, frequencies | CalculiX 2.21 on the same mesh | to the digits of its files; up to 2e-3 where it integrates more coarsely | `test_mesh_model.py`, `test_fe_benchmarks.py` |
+| Parts that yield, stretch, buckle | CalculiX 2.21 on the same mesh: metal and rubber with large displacements, autofrettage, buckling factors also with a held load, an arch at and beyond its limit load | 3e-7 to 3e-5, except where that program calculates something else (its plane cell of four nodes in buckling, pressures that turn) | `test_part_history.py`, `test_stability.py`, `test_beyond.py` |
+| Numbers of a material from its tests | invented data: closed forms, the χ² distribution of the errors over 60 to 120 draws, normal equations and MINPACK on the same tables, a part that uses the card | numbers and error bars equal to 1e-4 of a bar; the force in the part to 1e-7 | `test_calibration.py` |
+| Limit loads, buckling, paths beyond them | closed forms: tubes, a sphere and a notched strip of an ideal metal; columns, a plate, rings, a narrow beam; a flat arch, a bar that necks, a rubber balloon | 0.998 to 1.042; at most 1.1 %; at most 1.1 % | `test_limit_loads.py`, `test_stability.py`, `test_beyond.py` |
 | Another team's shell | pyfe3d 0.12.3, quadrilateral with the same transverse shear stiffness | frequencies 0.02 %, buckling 0.03 % | `test_shell_crosscheck.py` |
 | Published tests: printed IN625 | yield stress at 30° and 60° from 0°, 45°, 90° with Hill 1948, blind (Moser et al. 2024) | failed: mean error 23.4 MPa, the isotropic criterion has 10.2 MPa | `test_in625_orientation.py` |
 | Laminates, sampling, reduced models | single ply and symmetric / balanced laminates in closed form; ABD by a second integration path; seeded MC / LHS / Sobol convergence; POD with an error bound | see the record (four pre-registered checks failed and are strict xfail) | `test_laminate.py`, `test_uq.py`, `test_rom.py`, [`laminat_uq.md`](docs/olcumler/laminat_uq.md) |
@@ -927,10 +966,15 @@ Three categories are kept apart, as in 08 of the research plan:
   designed by thickness and angle, not by density. Quadratic cells and load
   histories on a mesh are Python only. Incompatible
   modes do not remove volumetric locking in 3-D on the tested mesh (H8IM error 0.72 at ν = 0.4999); use the
-  Taylor–Hood elements there.
-- **Analysis of a part** ([details](docs/foundations/PART_ANALYSIS.md)). Linear and static: no contact, yielding,
-  buckling or fatigue in `analyse`. The estimated error is no bound. Free solids have cells of one size, and walls thinner
-  than a cell get holes. A bond that ends inside cells is known to one facet. No measured part was compared.
+  Taylor–Hood elements or the general mesh there.
+- **Analysis of a part** ([details](docs/foundations/PART_ANALYSIS.md)). No contact and no motion in time in `analyse`.
+  Lives come from elastic stresses and a curve that you bring: none is in the library, no measured life was compared,
+  and a part that yields has none. Heat acts on faces that do not change in time. A stiffness that depends on the temperature is that of one
+  state in one analysis, and not for histories. Large displacements not for bodies of revolution, bolts and heat.
+  Buckling starts from a linear solution; a path beyond the limit load does not follow a branch. The estimated
+  error is no bound, and in a history it is that of the elastic part. Without gmsh free solids have cells of one
+  size, and walls thinner than a cell get holes. No STEP file of another CAD program was tried. A bond that ends inside cells is known to one facet. Near ν = 0.5 the cells T3 and T4 miss most of the displacement; they are named and not
+  replaced. No measured part and no measured rubber was compared, and `calibrate` has seen invented tests only.
 - **Independent references.** The second implementation in the tests has the same author, so it is not another
   team's code; scikit-fem, CalculiX and NGSolve (elements, supports, heat), pyfe3d (shells) and NEML (nine inelastic
   laws) are. The Timoshenko–Goodier three-grid rate check failed (1.34–1.82) because the largest
@@ -989,8 +1033,8 @@ Three categories are kept apart, as in 08 of the research plan:
   - No contact in `Study`; frictionless and frictional contact exist as an analysis on general meshes
     (`fem.mesh.contact`). Follower loads are one pressure on finite-strain hyperelastic models with one load case; they
     are not in path following (`continuation_problem` refuses them) and not with J2.
-  - Branch switching follows one vector at a multiple critical point (multiple branches are not tested), is refused
-    for path-dependent models, and arc length cannot leave an exactly singular accepted point (A1/A2 strict xfail).
+  - Branch switching follows one vector at a multiple critical point (multiple branches are not tested) and is refused
+    for path-dependent models.
   - Path-dependent sensitivities exist for J2 only (`evaluate_vjp`). They hold the set of yielding points fixed (a
     one-sided derivative) and treat the accepted load-step sequence as independent of the design;
     `PlasticDissipation` has no YAML entry.
@@ -999,7 +1043,7 @@ Three categories are kept apart, as in 08 of the research plan:
   - The neo-Hooke plane-stress tangent condenses σzz only, which is right for the isotropic model it serves.
 - **Heat, flow and service.**
   - No comparison with an experiment.
-  - The `Study` heat physics take constant conductivities (k(T) exists in `fem.mesh.nonlinear_heat`, an analysis).
+  - The `Study` heat physics take constant conductivities (k(T) exists in `analyse` and `fem.mesh.nonlinear_heat`).
     Radiation goes to one environment; the part's own faces do not see each other. Cooled inclined faces count with
     their staircase length.
   - Flow is laminar, steady and without buoyancy; the largest optimised cases are two-dimensional.

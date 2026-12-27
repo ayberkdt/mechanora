@@ -1,7 +1,8 @@
 """Command line: ``python -m toporlogy <command>``.
 
 Commands: ``run``, ``validate``, ``show``, ``report``, ``compare``, ``list``, ``explore``, ``materials``, ``bench``,
-``evidence`` and, for a part instead of a study, ``analyse`` (``python -m toporlogy <command> -h``).
+``benchmarks``, ``evidence``, ``datasets`` and, for a part instead of a study, ``analyse`` and ``crosscheck`` (the same
+part in another program); ``python -m toporlogy <command> -h`` tells more.
 Exit codes: 0 = ok; 1 = run finished but not converged, a constraint violated or unverified, an objective unverified
 or a post step failed (connectivity verdict FAIL, manufacturing checks); 2 = config or input error (incl.
 boundary-condition check errors).
@@ -36,7 +37,7 @@ __all__ = ["main"]
 
 PROG = "python -m toporlogy"
 COMMANDS = ("run", "validate", "show", "compare", "list", "explore", "materials", "report", "bench",
-            "evidence", "analyse")
+            "benchmarks", "evidence", "analyse", "crosscheck", "datasets")
 EXIT_OK, EXIT_FAIL, EXIT_CONFIG = 0, 1, 2
 LABEL = 14                       # width of the label column of key-value output (fits "CONFIG ERROR")
 
@@ -637,6 +638,13 @@ def cmd_show(a: argparse.Namespace) -> int:
     return EXIT_OK if s["status"] == STATUS_OK else EXIT_FAIL
 
 
+def cmd_crosscheck(a: argparse.Namespace) -> int:
+    from toporlogy.execution.crosscheck import crosscheck
+    if _wrong_command(read_config(a.config), a.config, part=True):
+        return EXIT_CONFIG
+    return crosscheck(a.config, a.out, a.case, out)[2]
+
+
 def cmd_report(a: argparse.Namespace) -> int:
     from toporlogy.execution.report import write_report
     try:
@@ -663,6 +671,17 @@ def cmd_analyse(a: argparse.Namespace) -> int:
         return check(a.config, out)
     _, _, code = analyse(a.config, a.out, out)
     return code
+
+
+def cmd_calibrate(a: argparse.Namespace) -> int:
+    """Tests of a material → the numbers of a law, a material card (toporlogy.execution.calibrate)."""
+    from toporlogy.execution.calibrate import write_calibration
+    from toporlogy.optimization.calibration import CalibrationError
+    try:
+        return write_calibration(a.config, a.out, out)[2]
+    except CalibrationError as e:
+        err(kv("ERROR", str(e)))
+        return EXIT_CONFIG
 
 
 def cmd_explore(a: argparse.Namespace) -> int:
@@ -1150,6 +1169,94 @@ def cmd_bench(a: argparse.Namespace) -> int:
     return EXIT_FAIL if any("failed" in b for b in bars) else EXIT_OK
 
 
+def cmd_datasets(a: argparse.Namespace) -> int:
+    """The measured data sets that are known, one of them, or whether downloaded files are the right ones."""
+    from toporlogy.configuration.datasets import check_files, read_datasets
+    known = read_datasets(a.file)
+    if a.name is None:
+        rows = [[e.name, e.family, e.state, e.licence[:28], e.numbers_seen, str(e.checked)] for e in known.values()]
+        for line in table(("name", "family", "state", "licence", "numbers seen", "checked"), rows, (False,) * 6):
+            out(line)
+        return EXIT_OK
+    if a.name not in known:
+        raise ConfigError(f'no data set "{a.name}"{suggest(a.name, list(known))} in {a.file}')
+    e = known[a.name]
+    if a.check is not None:
+        found = check_files(e, a.check)
+        for name, state in found.items():
+            out(f"{state:<20}{name}")
+        if not found:
+            out(f"{e.name} lists no files")
+        return EXIT_OK if found and set(found.values()) == {"as listed"} else EXIT_FAIL
+    for k in ("title", "link", "licence", "state", "blocker", "read", "specimens", "conditions", "repeats",
+              "uncertainty", "numbers_seen", "split", "compare_with", "notes"):
+        if getattr(e, k):
+            out(kv(k, str(getattr(e, k))))
+    out(kv("measured", ", ".join(f"{q} [{u}]" for q, u in e.measured.items())))
+    return EXIT_OK
+
+
+def cmd_benchmarks(a: argparse.Namespace) -> int:
+    from toporlogy.configuration.benchmarks import read_manifests
+    from toporlogy.execution import benchmark_runs as br
+    from toporlogy.execution.record import environment
+    try:
+        known = read_manifests(a.folder)
+        for name in a.name:
+            if name not in known:
+                raise ConfigError(f'no benchmark "{name}"{suggest(name, list(known))} in {a.folder}')
+        chosen = [known[n] for n in a.name] if a.name else list(known.values())
+        failed, machine = False, environment() if a.run else None
+        for m in chosen if a.run else ():
+            r = br.run_benchmark(m, Path(a.folder) / f"{m.benchmark}.yaml", machine=machine)
+            failed |= r["verdict"] != "PASS"
+            if not a.no_record:
+                br.append_run(a.folder, r)
+            out(kv(r["verdict"], f"{m.benchmark}  {m.title}  ({r['seconds']:.1f} s)"
+                   + (f": {r['message']}" if r["message"] else "")))
+            for line in table(*_judged(r)):
+                out("  " + line)
+        if a.run:
+            return EXIT_FAIL if failed else EXIT_OK
+        rows = []
+        for m in chosen:
+            s = br.standing(m, br.read_runs(a.folder, m.benchmark))
+            last = s["last"]
+            rows.append([m.benchmark, m.title, ",".join(m.tasks), m.level, s["verdict"],
+                         last["date"][:10] if last else "-", (last["environment"]["git"] or "-")[:8] if last else "-",
+                         str(s["runs"]), str(s["not_passed"]), s["why"]])
+            if a.name and last:
+                rows[-1][-1] = s["why"] or f"falsifier: {m.falsifier}"
+    except br.BrokenRecord as e:
+        err(kv("ERROR", str(e)))
+        return EXIT_CONFIG
+    except ConfigError as e:
+        err(kv("CONFIG ERROR", a.folder))
+        for where, message in e.errors:
+            err(f"  {where}  {message}" if where else f"  {message}")
+        return EXIT_CONFIG
+    for line in table(("name", "title", "tasks", "level", "state", "date", "code", "runs", "missed", "note"), rows,
+                      (False,) * 7 + (True, True, False)):
+        out(line)
+    for m in chosen if a.name else ():
+        last = br.standing(m, br.read_runs(a.folder, m.benchmark))["last"]
+        if last:
+            out()
+            for line in table(*_judged(last)):
+                out(line)
+    return EXIT_OK
+
+
+def _judged(run: dict[str, Any]) -> tuple[tuple[str, ...], list[list[str]], tuple[bool, ...]]:
+    """The quantities of one run of a benchmark as a table."""
+    def number(v: Any) -> str:
+        return "-" if v is None else f"{float(v):.6g}"
+    head = ("quantity", "value", "reference", "unit", "difference", "metric", "limit", "")
+    rows = [[j["name"], number(j["value"]), number(j["reference"]), j["unit"], number(j["difference"]), j["metric"],
+             number(j["limit"]), "ok" if j["passed"] else "MISSED"] for j in run["judged"]]
+    return head, rows, (False, True, True, False, True, False, True, False)
+
+
 # ============================================================================================== parser
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog=PROG, description="Density-based topology optimisation from a YAML/JSON "
@@ -1176,6 +1283,15 @@ def parser() -> argparse.ArgumentParser:
                    help="only read, mesh and check the model; prints the names of its faces and regions")
     y.add_argument("--keys", nargs="?", const="", metavar="WORD",
                    help="show the entries of an analysis file with their keys, all or those with a WORD (load, tie, …)")
+    ca = sub.add_parser("calibrate", help="numbers of a material law from tests, with error bars, what the tests "
+                                          "cannot say, tests that were held back, and a material card")
+    ca.add_argument("config", help="the file with the tests (examples/calibration)")
+    ca.add_argument("--out", default=None, metavar="DIR", help="folder of the results (runs/<file>_calibration)")
+    x = sub.add_parser("crosscheck", help="calculate a part here and in CalculiX and compare; without that program: "
+                       "NOT VERIFIED")
+    x.add_argument("config", help="the file of an analysis")
+    x.add_argument("--case", action="append", default=[], metavar="NAME", help="only this load case (repeatable)")
+    x.add_argument("--out", metavar="DIR", help="folder for input files, answers and the comparison")
     v = sub.add_parser("validate", help="check a config and print the problem summary (no solve)")
     v.add_argument("config", help="YAML or JSON config file")
     v.add_argument("--set", action="append", default=[], metavar="KEY.PATH=VALUE", help="override (repeatable)")
@@ -1230,6 +1346,17 @@ def parser() -> argparse.ArgumentParser:
                        "machine is the code that was tested")
     q.add_argument("name", nargs="?", help="a claim, a module or an object, e.g. open_hole_strength or Chaboche")
     q.add_argument("--ykn", metavar="DIR", help="write every citation and claim as notes for YKN")
+    k = sub.add_parser("benchmarks", help="benchmarks with a reference written down before the run: list, run, keep")
+    k.add_argument("name", nargs="*", help="only these, e.g. B01 (default: all)")
+    k.add_argument("--folder", default="science/benchmarks", metavar="DIR", help="where the files are "
+                   "(default science/benchmarks)")
+    k.add_argument("--run", action="store_true", help="calculate and compare; exit code 1 unless all pass")
+    k.add_argument("--no-record", action="store_true", help="with --run: do not add the run to the ones that are kept")
+    d = sub.add_parser("datasets", help="measurements to compare with: source, licence, state; --check for downloaded "
+                       "files")
+    d.add_argument("name", nargs="?", help="only this set, with all that is known about it")
+    d.add_argument("--file", default="science/datasets.yaml", help="the list (default: %(default)s)")
+    d.add_argument("--check", metavar="FOLDER", help="are the files in FOLDER those of the entry?")
     b = sub.add_parser("bench", help="measure ten parts of an analysis against references, and whole problems")
     b.add_argument("--part", action="append", default=[], metavar="NAME", help="only this part (repeatable)")
     b.add_argument("--quick", action="store_true", help="small sizes")
@@ -1259,7 +1386,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     a = parser().parse_args(args)
     handlers = {"run": cmd_run, "validate": cmd_validate, "show": cmd_show, "compare": cmd_compare,
                 "list": cmd_list, "explore": cmd_explore, "materials": cmd_materials, "report": cmd_report,
-                "bench": cmd_bench, "evidence": cmd_evidence, "analyse": cmd_analyse}
+                "bench": cmd_bench, "benchmarks": cmd_benchmarks, "evidence": cmd_evidence, "analyse": cmd_analyse,
+                "calibrate": cmd_calibrate, "crosscheck": cmd_crosscheck, "datasets": cmd_datasets}
     if a.command in ("run", "explore"):
         return _with_torch_threads(lambda: _dispatch(handlers, a))
     return _dispatch(handlers, a)
@@ -1287,7 +1415,8 @@ def _dispatch(handlers: dict[str, Any], a: argparse.Namespace) -> int:
         sys.stdout.flush()
         return code
     except ConfigError as e:
-        return report_config_error(e, getattr(a, "config", ""), "analyse" if a.command == "analyse" else "validate")
+        again = a.command if a.command in ("analyse", "calibrate", "crosscheck") else "validate"
+        return report_config_error(e, getattr(a, "config", ""), again)
     except OSError as e:                    # the reader closed the pipe ("toporlogy list | head"; EINVAL on Windows)
         closed = e.filename is None and e.errno in (errno.EPIPE, errno.EINVAL)
         if not closed or a.command in ("run", "explore", "report"):     # these leave files behind: not a normal end

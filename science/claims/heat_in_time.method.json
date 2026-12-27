@@ -1,0 +1,117 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.heat_in_time",
+ "summary": "d/dt int C dT = div(k(T) grad T) + s, backward Euler in the enthalpy",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.held"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.held_nodes"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.convection"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.flux"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.source"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.solve"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.march"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.within"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.quadrature_temperature"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.enthalpy_change"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.add_dirichlet"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.add_robin"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.add_flux"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.add_load"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.set_source"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.residual_jacobian"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.step"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.advance_to"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.steady"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.heat_in_time_1",
+   "kind": "analytic",
+   "description": "boundaries that act from the first moment on and do not change",
+   "checker": null
+  },
+  {
+   "id": "A.heat_in_time_2",
+   "kind": "analytic",
+   "description": "a density that does not change",
+   "checker": null
+  },
+  {
+   "id": "A.heat_in_time_3",
+   "kind": "analytic",
+   "description": "no latent heat",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: Q4, Q9, T6 and T10; plane parts, a body of revolution in the steady state, one solid mesh in time. Not shown: Whether a table describes a real alloy; no measured temperature was compared. Just after a sudden change the calculated temperature can overshoot where the cells are too large for the steps; that is recorded, not avoided."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.heat_in_time#main",
+   "proposition": "The temperatures of a part in time, with a conductivity and a heat capacity that may depend on the temperature, agree with exact series, with another method and with CalculiX, and the heat that enters is the heat that is stored.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_heat_in_time.py::test_hl2_pipe_with_a_table",
+      "test_heat_in_time.py::test_hl4_slab_against_the_series[None]",
+      "test_heat_in_time.py::test_hl4_slab_against_the_series[1.0]",
+      "test_heat_in_time.py::test_hl5_order_of_the_steps",
+      "test_heat_in_time.py::test_hl6_two_materials_against_finite_volumes",
+      "test_heat_in_time.py::test_hl7_heat_in_every_step",
+      "test_heat_in_time.py::test_hl8_calculix"
+     ]
+    }
+   },
+   "requirement": {
+    "any_of": [
+     {
+      "kind": "code_test"
+     },
+     {
+      "kind": "independent_numerical_test"
+     }
+    ]
+   }
+  }
+ ]
+}

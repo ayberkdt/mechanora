@@ -693,7 +693,7 @@
    "model_backend": "fem.mesh.linear.Factorization structure spd (DirectSolver SuperLU, CPU)",
    "reason": "the SPD path solved a symmetric indefinite 6x6 block matrix without an error (relative residual 9.3e-17, solution correct to 2.2e-16): it does not detect that the matrix is not SPD",
    "risk": "low",
-   "resolution": "the returned solution is residual-checked, so the defect is an unverified structural claim, not a wrong answer; an opt-in SPD verification (inertia or pivot signs) is the follow-up; callers that need definiteness use solvers.diagnostics.inertia",
+   "resolution": "the returned solution is residual-checked, so the defect is an unverified structural claim, not a wrong answer; an opt-in SPD verification (inertia or pivot signs) is the follow-up; callers that need definiteness use solvers.diagnostics.inertia; ortak kapı `LinearSolver(A, 'spd')` bu matrisi \"not definite\" diyerek reddediyor (FD_S01, S01-6)",
    "record": "docs/foundations/prereg/L_solver.md",
    "slow": false
   },
@@ -1776,6 +1776,336 @@
    "resolution": "geniş bant için sayımla ölçeklenmiş hasar ya da daha iyi bir formül; düzlemin seçimi etkilenmiyor",
    "record": "docs/foundations/prereg/DY19_fatigue.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_structure.py::test_c01_1_displacements_as_registered",
+   "kind": "pre-registered check failed (flaw of the check)",
+   "model_backend": "fem.structure (CPU)",
+   "reason": "aynı yapının iki kuruluşundan gelen yer değiştirmeler 1,7e-11 ayrılıyor, istenen 1e-12; sınır sistemin koşul sayısını hesaba katmamıştı",
+   "risk": "low",
+   "resolution": "yerine geçen ölçüt C01-1b: bir çözümün öteki sistemdeki geriye dönük hatası (2e-16); bu satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_C01_structure.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_element_checks.py::test_c02_2_t3_on_the_registered_meshes[plane stress]",
+   "kind": "pre-registered check failed (flaw of the check)",
+   "model_backend": "fem.element_checks, T3 (CPU)",
+   "reason": "bu çözümde T3 elemanının mertebesi kenar başına 4, 8, 16 hücrede görünmüyor: yer değiştirme 1,67, enerji 0,84; istenen 2 ve 1, pay 0,2",
+   "risk": "low",
+   "resolution": "ağ dizisi 16, 24, 32 oldu ve mertebe orada var; kayıtlı dizi beklenen başarısızlık olarak kalır",
+   "record": "docs/foundations/prereg/FD_C02_elements.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_element_checks.py::test_c02_2_t3_on_the_registered_meshes[plane strain]",
+   "kind": "pre-registered check failed (flaw of the check)",
+   "model_backend": "fem.element_checks, T3 (CPU)",
+   "reason": "bu çözümde T3 elemanının mertebesi kenar başına 4, 8, 16 hücrede görünmüyor: yer değiştirme 1,63, enerji 0,82; istenen 2 ve 1, pay 0,2",
+   "risk": "low",
+   "resolution": "ağ dizisi 16, 24, 32 oldu ve mertebe orada var; kayıtlı dizi beklenen başarısızlık olarak kalır",
+   "record": "docs/foundations/prereg/FD_C02_elements.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_material_point.py::test_m01_4_the_registered_path_back",
+   "kind": "pre-registered check failed (flaw of the check)",
+   "model_backend": "core.constitutive.drive_material_point, FiniteJ2Hencky (CPU)",
+   "reason": "kayıtlı yolda ortalama gerilme akma gerilmesinin altı katı ve pekleşme modülünden büyük; aynı nominal gerilmeye iki şekil değiştirme karşılık geliyor ve sürücü ötekini buluyor (ikisi de 1e-8 dengede)",
+   "risk": "low",
+   "resolution": "hacmi değişmeyen yol ve 20 GPa pekleşmeyle gidiş dönüş 1e-6 içinde; iki çözüm ayrı bir testte gösteriliyor; bu satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_M01_point.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_material_point.py::test_m01_6_thin_slab",
+   "kind": "pre-registered check failed",
+   "model_backend": "core.plane_stress.PlaneStress ve fem.mesh.history (CPU)",
+   "reason": "ince katı dilim ile düzlem gerilme kuvveti %0,63 ayrı, istenen %0,5: katı hücre düzleme dik gerilmeyi noktada değil hücre ortalamasında sıfırlıyor",
+   "risk": "low",
+   "resolution": "fark hücre boyuyla azalıyor (%1,04, %0,63, %0,24), kalınlıkla değişmiyor (test_m01_6b); CalculiX dilimle %0,03 içinde aynı",
+   "record": "docs/foundations/prereg/FD_M01_point.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_frame.py::test_fr8_frequencies_as_registered[2-2]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "fem.frame.Frame.modes (CPU)",
+   "reason": "2. eğilme frekansı 24 elemanla 2,6e-4 yüksek, istenen 2e-4: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "risk": "low",
+   "resolution": "hata ifadesi (kh)²/12 · kaymanın enerji payı + (kh)⁴/720 ölçümle %2 içinde (test_fr8_how_frequencies_depend_on_the_members); daha çok eleman yeter; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_frame.py::test_fr8_frequencies_as_registered[2-3]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "fem.frame.Frame.modes (CPU)",
+   "reason": "3. eğilme frekansı 24 elemanla 1,1e-3 yüksek, istenen 2e-4: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "risk": "low",
+   "resolution": "hata ifadesi (kh)²/12 · kaymanın enerji payı + (kh)⁴/720 ölçümle %2 içinde (test_fr8_how_frequencies_depend_on_the_members); daha çok eleman yeter; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_frame.py::test_fr8_frequencies_as_registered[3-2]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "fem.frame.Frame.modes (CPU)",
+   "reason": "2. eğilme frekansı 24 elemanla 2,6e-4 yüksek, istenen 2e-4: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "risk": "low",
+   "resolution": "hata ifadesi (kh)²/12 · kaymanın enerji payı + (kh)⁴/720 ölçümle %2 içinde (test_fr8_how_frequencies_depend_on_the_members); daha çok eleman yeter; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_frame.py::test_fr8_frequencies_as_registered[3-3]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "fem.frame.Frame.modes (CPU)",
+   "reason": "3. eğilme frekansı 24 elemanla 1,1e-3 yüksek, istenen 2e-4: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "risk": "low",
+   "resolution": "hata ifadesi (kh)²/12 · kaymanın enerji payı + (kh)⁴/720 ölçümle %2 içinde (test_fr8_how_frequencies_depend_on_the_members); daha çok eleman yeter; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_element_checks.py::test_c02_2_beams_with_shear_of_the_registered_order[beam tube]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "fem.frame.Frame (CPU)",
+   "reason": "iddia edilen mertebe 4, ölçülen 2,58: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "risk": "low",
+   "resolution": "hata ifadesi (kh)²/12 · kaymanın enerji payı + (kh)⁴/720 ölçümle %2 içinde (test_fr8_how_frequencies_depend_on_the_members); daha çok eleman yeter; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_element_checks.py::test_c02_2_beams_with_shear_of_the_registered_order[beam rectangle]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "fem.frame.Frame (CPU)",
+   "reason": "iddia edilen mertebe 4, ölçülen 2,58: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "risk": "low",
+   "resolution": "hata ifadesi (kh)²/12 · kaymanın enerji payı + (kh)⁴/720 ölçümle %2 içinde (test_fr8_how_frequencies_depend_on_the_members); daha çok eleman yeter; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_element_checks.py::test_c02_2_beams_with_shear_of_the_registered_order[beam in the plane]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "fem.frame.Frame (CPU)",
+   "reason": "iddia edilen mertebe 4, ölçülen 2,58: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "risk": "low",
+   "resolution": "hata ifadesi (kh)²/12 · kaymanın enerji payı + (kh)⁴/720 ölçümle %2 içinde (test_fr8_how_frequencies_depend_on_the_members); daha çok eleman yeter; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_sections.py::test_tl6_membrane_von_mises_in_the_corner",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "fem.mesh.sections.linearized (CPU)",
+   "reason": "keskin köşeden başlayan çizgide membran von Mises gerilmesi 2, 0,5 ve 0,05 mm hücrelerle %19 ve %7 değişiyor, istenen %5 ve %2: duvara dik gerilmenin ortalaması köşeye kadar bir integral, mertebesi 0,54",
+   "risk": "low",
+   "resolution": "duvar boyunca gerilme ve kayma kuvvetten geliyor ve ağdan bağımsız; geri kalanın belirsizliği ikinci bir integralle gösteriliyor (test_tl6_the_uncertainty_shows_what_is_missing); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_T01_linear_parts.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_crosscheck.py::test_op2_cells_that_are_not_the_same[stress]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "CalculiX 2.21 (ccx), CPS6",
+   "reason": "düzlem gerilmede fark ağla en az 6 kat küçülmeliydi; 0,16, 0,21, 0,24 % kalıyor: CalculiX'in bu hücreleri kalınlığı hisseden katılar",
+   "risk": "low",
+   "resolution": "karşılaştırma düzlem gerilmeyi eşdeğer sabitlerle düzlem şekil değiştirme olarak aktarıyor (4e-7 içinde aynı); kalınlığın etkisi ayrı testte (test_op2_the_thickness_is_what_its_plane_stress_feels); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_V03_other_program.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_crosscheck.py::test_op5_frequencies[T4-1e-05]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "CalculiX 2.21 (ccx), C3D4",
+   "reason": "T4 frekansları 1e-5 içinde aynı beklenmişti; %3 farklı: CalculiX bu hücrenin kütlesini tek noktayla topluyor",
+   "risk": "low",
+   "resolution": "aynı sayıda noktayla bütün hücrelerde 5e-7 içinde aynı (test_op5_the_mass_is_the_only_difference); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_V03_other_program.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_part_history.py::test_nh2_newton_converges_quadratically",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "Newton (CPU), T6, Mooney–Rivlin",
+   "reason": "artık a sonrası artığın 30 a^1,7'nin altında kalması beklenmişti; ilk çift 1,6e-4 → 1,8e-5 üstünde: sabit, kauçuğun hacim ve kayma modülü oranıyla (500) büyüyor",
+   "risk": "low",
+   "resolution": "teğet ayrı testte farklarla karşılaştırılıyor (test_nh2_the_tangent_of_a_step, en çok 6e-8); sonraki çift 1,8e-5 → 5,8e-12; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_T02_nonlinear_parts.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_stability.py::test_bk7_on_the_registered_mesh",
+   "kind": "pre-registered check failed (mesh)",
+   "model_backend": "CPU, T10",
+   "reason": "yana devrilen dar kiriş 36 × 4 hücreyle tek boyutlu problemden %2,3 yüksek, sınır %2",
+   "risk": "low",
+   "resolution": "60 × 6 hücreyle aynı sınır sağlanıyor (%1,1); ağ inceldikçe %0,7 ve %0,3; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_T05_stability.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_stability.py::test_bk10_the_same_cells_in_calculix[Q4]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "CalculiX 2.21 (ccx), CPE4",
+   "reason": "altı hücrenin de aynı burkulma katsayısını vermesi beklenmişti; CalculiX dört düğümlü düzlem hücrede tam iki katını veriyor",
+   "risk": "low",
+   "resolution": "aynı hücrelerle H8 dilim iki programda da bizim katsayımızı veriyor (test_bk10_plane_cells_of_four_nodes); crosscheck bu hücreyi dışarıda bırakıp söylüyor",
+   "record": "docs/foundations/prereg/FD_T05_stability.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_beyond.py::test_bl8_the_point_after_the_branch",
+   "kind": "pre-registered check failed (resolution)",
+   "model_backend": "CPU, Q9",
+   "reason": "dallanmanın yeri diye ondan sonraki nokta veriliyordu; 60 noktalı yolda kapalı çözümün %35 üstünde, sınır %10",
+   "risk": "low",
+   "resolution": "artık dallanmanın iki yanındaki noktalar veriliyor; kapalı çözüm aralarında (test_bl8_a_branch_is_named); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_S04_beyond.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_beyond.py::test_bl8_the_largest_load_with_one_half_wave",
+   "kind": "pre-registered check failed (wrong expectation)",
+   "model_backend": "CPU, Q9",
+   "reason": "yüksek kemerin tek yarım dalgayla en büyük yüküne varması beklenmişti; kemer onun 0,42'sinde üç yarım dalgayla veriyor",
+   "risk": "low",
+   "resolution": "üçüncü Euler yükünün kapalı çözümüyle karşılaştırılıyor (0,969; test_bl8_a_branch_is_named)",
+   "record": "docs/foundations/prereg/FD_S04_beyond.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_notches.py::test_nt5_an_elliptic_hole[28-0.03]",
+   "kind": "pre-registered check failed (mesh)",
+   "model_backend": "CPU, Q9",
+   "reason": "eliptik delikte en büyük gerilme, delikten kenara 28 hücreyle 5'in %4,4 altında, sınır %3",
+   "risk": "low",
+   "resolution": "70 hücreyle %0,2; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_F02_notches.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_material_records.py::test_mr18_the_same_part[1e-12]",
+   "kind": "pre-registered check failed (rounding)",
+   "model_backend": "CPU, Q9",
+   "reason": "aynı parça metre ve inç ile yer değiştirmede 7,4e-12 ayrılıyor, sınır 1e-12",
+   "risk": "low",
+   "resolution": "birimler başka yuvarlanıyor, çözüm bunu büyütüyor; 1e-10 içinde (aynı testin ikinci satırı); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_M06_records.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_in_time.py::test_hl1_slab_with_a_table[T6]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "CPU, T6",
+   "reason": "k(T)'li levhada üçgenlerle hata 2,3e-5, sınır 1e-6",
+   "risk": "low",
+   "resolution": "sınırın gerekçesi (düğümde tam çözüm) yalnız sıralı hücreler için doğru; hata 2,91 mertebeyle düşüyor (HL1b); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_H01_heat.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_in_time.py::test_hl13_the_hottest_moment[2.0-2000.0]",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "CPU, Q9",
+   "reason": "2 s'lik adımlarla en sıcak anın hatası 2,0 K, sınıra kalan pay 1,4 K; hüküm FAIL yerine UNVERIFIED",
+   "risk": "low",
+   "resolution": "açık kalan hüküm doğru, beklenti yanlıştı; 0,5 s ile FAIL ve PASS beklendiği gibi; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_H01_heat.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thermal_stress.py::test_hq5_warm_column[1e-09]",
+   "kind": "pre-registered check failed (rounding)",
+   "model_backend": "CPU, Q9",
+   "reason": "yasayla ve elle yazılmış sayılarla aynı parçanın frekansları 1,1e-9 ayrılıyor, sınır 1e-9",
+   "risk": "low",
+   "resolution": "özdeğer aramasının kayması ve denklemler başka yuvarlanıyor; 1e-8 içinde (aynı testin ikinci satırı); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_H02_thermal_stress.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_part_life.py::test_lp9_a_hole",
+   "kind": "pre-registered check failed (mesh)",
+   "model_backend": "CPU, T6",
+   "reason": "Kirsch deliğinde ömür, delikte 0,2 yarıçaplık hücrelerle %10,4 kısa, sınır %10",
+   "risk": "low",
+   "resolution": "gerilme %1,85 büyük, ömür altıncı kuvvetiyle; yarı boy hücrede %4, çeyrek boyda %1 (test_lp9_finer_cells_and_the_interval); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_F03_life.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_meshes.py::test_cm2_straight_cells[octant]",
+   "kind": "pre-registered check failed (limit of a cylinder used for a sphere)",
+   "model_backend": "CPU, gmsh, T4",
+   "reason": "kürenin düz hücreli ağında hacim %2,4 eksik, sınır %1,3",
+   "risk": "low",
+   "resolution": "küre iki yönde eğri: 1 − (sin θ/θ)² = %2,3; T10 ile 5e-5 (CM1); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_C05_cad_meshes.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_meshes.py::test_cm8_a_hollow_sphere[2.0-limits0]",
+   "kind": "pre-registered check failed (mesh)",
+   "model_backend": "CPU, gmsh, T10",
+   "reason": "863 hücreli içi boş kürede tek tek yer değiştirme %0,8, gerilme %6; sınır %0,5 ve %2",
+   "risk": "low",
+   "resolution": "yarı boy hücrede %0,10 ve %0,98 (aynı testin ikinci satırı); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_C05_cad_meshes.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_rubber.py::test_ru8_a_pad_pressed_and_sheared_in_ngsolve[H8]",
+   "kind": "pre-registered check failed (reference)",
+   "model_backend": "CPU, NGSolve",
+   "reason": "yapışık yastığın kuvveti H8 ile NGSolve'dan %5,1, sınır %3; NGSolve'un kayıtlı ağı kendi sınır değerinin %15 kadar üstünde",
+   "risk": "low",
+   "resolution": "aynı hücrelerle NGSolve'da fark 2e-14 (test_ru8_the_same_cells_in_ngsolve); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_M03_rubber.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_rubber.py::test_ru8_a_pad_pressed_and_sheared_in_ngsolve[T11]",
+   "kind": "pre-registered check failed (reference)",
+   "model_backend": "CPU, NGSolve",
+   "reason": "yapışık yastığın kuvveti T11 ile NGSolve'dan %4,2, sınır %3; NGSolve'un kayıtlı ağı kendi sınır değerinin %15 kadar üstünde",
+   "risk": "low",
+   "resolution": "aynı hücrelerle NGSolve'da fark 2e-14 (test_ru8_the_same_cells_in_ngsolve); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_M03_rubber.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_rubber.py::test_ru11_a_tube_that_flows[Q4-full]",
+   "kind": "pre-registered expectation wrong",
+   "model_backend": "CPU, Q4",
+   "reason": "hacmini her noktada koruyan Q4 hücreleri büyük şekil değiştirmede sınır basıncının 1,094 katını taşıyor, beklenen en az 1,3 kat",
+   "risk": "low",
+   "resolution": "izdüşümlü hücreler (varsayılan) %0,4 içinde; satır yanlış çıkan beklentinin kaydı",
+   "record": "docs/foundations/prereg/FD_M03_rubber.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_matrix_free.py::test_mf4_a_bar_of_blocks[5-1000000.0]",
+   "kind": "pre-registered check failed (rounding)",
+   "model_backend": "CPU, T10",
+   "reason": "modüller 1 : 10⁶ iken enerji doğrudan çözücüden 1,4e-8 farklı, sınır 1e-9",
+   "risk": "low",
+   "resolution": "uzun sayılarla düzeltilmiş çözüme göre doğrudan çözücü 3,0e-9, bu yol 5,8e-9 (test_mf4_a_contrast_of_a_million); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_S03_matrix_free.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_calibration.py::test_cl4_error_bars_of_curved_laws[j2]",
+   "kind": "pre-registered expectation wrong",
+   "model_backend": "CPU, J2",
+   "reason": "%1,5 saçılmalı tek çekme her çekilişte doyma hızını belirlemiyor; üç çekilişten birinde pekleşme sıfırda bitiyor",
+   "risk": "low",
+   "resolution": "komut iki durumu da söylüyor ve kart yazmıyor; %0,05 ve %0,2 saçılmayla test_cl4_a_metal_and_the_size_of_its_scatter; satır yanlış çıkan beklentinin kaydı",
+   "record": "docs/foundations/prereg/FD_M07_calibration.md",
+   "slow": true
   }
  ],
  "skips": [
@@ -2106,6 +2436,146 @@
    "site": "pytest.importorskip(\"ykn\")",
    "backend": "ykn",
    "covers": "YK4: YKN bütün sözleşmeleri ve kuramları okur; bir iddia gösterilmiş, açık ve çelişmiş duruma doğru geçer",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_element_checks.py",
+   "site": "pytest.importorskip(\"skfem\")",
+   "backend": "scikit-fem (dev extra)",
+   "covers": "C02-5: yedi hücrenin rijitliği ve yer değiştirmesi scikit-fem ile (science/benchmarks/C02-other-code.yaml)",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_material_point.py",
+   "site": "@pytest.mark.skipif(cx.CCX is None, reason=\"CalculiX (ccx) is not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "M01-6: akmanın ötesinde delikli şerit, düzlem gerilme, CPS4 ile kuvvet",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_frame.py",
+   "site": "pytest.importorskip(\"pyfe3d\")",
+   "backend": "pyfe3d",
+   "covers": "FR3: uzay çerçevesinin rijitlik ve kütle matrisi pyfe3d ile",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_axisymmetric.py",
+   "site": "pytest.importorskip(\"skfem\")",
+   "backend": "scikit-fem (dev extra)",
+   "covers": "AX2: eksenel simetrik dört hücrenin matrisleri scikit-fem ile",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_axisymmetric.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "AX7: basınçlı küre aynı üçgenlerle CAX6",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_sections.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "TL7: iç yüzeylerden geçen kuvvet ve moment, aynı T10 ağında",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_crosscheck.py",
+   "site": "without = pytest.mark.skipif(not HERE, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "OP1–OP8: aynı parça CalculiX'te, hatalı girdiler, frekanslar, komut",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_limit_loads.py",
+   "site": "@pytest.mark.parametrize(\"element\", [pytest.param(e, marks=[pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")]) for e in (\"H8\", \"Q4\")])",
+   "backend": "CalculiX (ccx)",
+   "covers": "LL6: J2, tam integralli aynı H8 ve Q4 hücreleri, yükleme ve boşaltma",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_part_history.py",
+   "site": "needs = [pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")]",
+   "backend": "CalculiX (ccx)",
+   "covers": "NH7: aynı hücrelerle akma, büyük yer değiştirme, kauçuk ve otofretaj",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_stability.py",
+   "site": "needs = [pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")]",
+   "backend": "CalculiX (ccx)",
+   "covers": "BK10: aynı hücrelerle burkulma katsayıları, tutulan yükle ve yük altında frekanslar, dosyadan crosscheck",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_crooked_parts.py",
+   "site": "needs = [pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")]",
+   "backend": "CalculiX (ccx)",
+   "covers": "PF4: aynı kusurlu kolon, büyük yer değiştirme",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_beyond.py",
+   "site": "needs = [pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")]",
+   "backend": "CalculiX (ccx)",
+   "covers": "BL3: limit yükte ve ötesinde aynı kemer, yer değiştirme verilerek",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_heat_in_time.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "HL8, HL19: aynı düzensiz T10 ağında zamanda k(T), c(T); bir zamanın sıcaklıklarıyla crosscheck",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_thermal_stress.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "HQ4, HQ13: aynı düzensiz T10 ağında E(T), α(T); α(T) ile crosscheck",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_part_life.py",
+   "site": "package = pytest.importorskip(\"rainflow\", reason=REASON)",
+   "backend": "rainflow 3.3.0 (oracle)",
+   "covers": "LP1: 300 rastgele geçmişin çevrim sayımı bağımsız bir kodla",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_part_life.py",
+   "site": "package, fatpack = pytest.importorskip(\"rainflow\", reason=REASON), pytest.importorskip(\"fatpack\", reason=REASON)",
+   "backend": "rainflow 3.3.0, fatpack 1.3.0 (oracle)",
+   "covers": "LP2: tekrarlanan geçmişlerin sayımı iki bağımsız kodla",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_part_life.py",
+   "site": "fatpack = pytest.importorskip(\"fatpack\", reason=REASON)",
+   "backend": "fatpack 1.3.0 (oracle)",
+   "covers": "LP5: 400 durumlu bir kaydın hasarı bağımsız bir kodla",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_cad_meshes.py",
+   "site": "needs_gmsh = [pytest.mark.gmsh, pytest.mark.skipif(importlib.util.find_spec(\"gmsh\") is None, reason=\"gmsh not installed\")]",
+   "backend": "gmsh (mesh extra)",
+   "covers": "CM1-CM9, CM11-CM13: STEP dosyalarından ve biçimlerden derecelendirilmiş dörtyüzlü ağlar",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_rubber.py",
+   "site": "needs_ngsolve = [pytest.mark.ngsolve, pytest.mark.skipif(ngsolve is None, reason=\"ngsolve not installed\")]",
+   "backend": "ngsolve",
+   "covers": "RU7, RU8: büyük şekil değiştirmede NGSolve ile karşılaştırma",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_matrix_free.py",
+   "site": "pytest.skip(\"peak memory cannot be read on this platform\")",
+   "backend": "/proc (Linux)",
+   "covers": "MF5: en büyük bellek, matrisli ve matrissiz",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

@@ -1,0 +1,101 @@
+................NT3 T6 largest (3.005333656621402, array([0., 1.]))
+NT3 T6 0.1 off [0.0002199301122460806, 0.00019526416838200333, 0.00019526416838200333] cells 14 smooth 0.0002355638375359237 coarse 0.005325332886272349
+NT3 T6 0.3 off [0.0007274783604596102, 0.0006433867916866287, 0.0006433867916866287] cells 62 smooth 3.9922027422978346e-05 coarse 0.008612426010843333
+NT3 T6 1.0 off [7.07337812224651e-05, 6.434675291444591e-05, 6.434675291444591e-05] cells 502 smooth 1.1118815631983026e-05 coarse 0.0016663808707080563
+.NT3 Q9 largest (2.999518541874312, array([0., 1.]))
+NT3 Q9 0.1 off [0.0016359355538460019, 0.0012564151425831227, 0.0012564151425831227] cells 2 smooth 0.0006352293617508664 coarse 0.007803109067954228
+NT3 Q9 0.3 off [-0.0005604291266729788, -0.0004850929607576049, -0.0004850929607576049] cells 18 smooth 0.00015251465632196148 coarse 0.0008462838475100654
+NT3 Q9 1.0 off [0.00011670633562199662, -8.593697066294759e-06, -8.593697066294759e-06] cells 120 smooth 2.927502536306803e-05 coarse 0.001020047954468195
+.FNT4 largest [2.656103747222831, 3.6795417367469248, 5.071335805450086] [1.385315517360412, 1.3782520129622564] 1.3712734224405683
+.NT5 (4.780265931665461, array([0., 2.]))
+FNT6 T6 0.25 -0.001150231298540083 0.01803072852154819 4
+.NT6 T6 0.4 -0.0009682560098983606 -0.0034243920529729577 15
+.NT6 T10 0.3 0.001712676790804224 -0.05488229451039528 12
+.NT6 T10 0.5 0.002587346931487655 -0.013138707424221185 24
+.NT7 [[1.00000000e+00 1.34497219e-15 2.66595324e-15]
+ [3.00000000e+00 3.08958120e-15 7.65858254e-15]] [[1.00000000e+00 1.34161315e-15 2.34859404e-15]
+ [3.00000000e+00 3.16237308e-15 6.83516374e-15]]
+.NT8 [('largest principal stress', 108.09156805650943, 1.1603698196448518, 'UNVERIFIED'), ('largest principal stress', 108.09156805650943, 1.1603698196448518, 'UNVERIFIED'), ('largest principal stress', 108.09156805650943, 1.1603698196448518, 'UNVERIFIED'), ('largest principal stress, mean over 1', 77.80282506772389, 0.035812075545799155, 'FAIL'), ('largest principal stress, mean over 1', 77.80282506772389, 0.035812075545799155, 'PASS'), ('largest principal stress', 89.09897241242643, 0.03834763530025825, 'PASS')]
+.NT8 fillet [('largest principal stress', 100.0313023291342, 'PASS'), ('largest principal stress, mean over 1', 74.63042209013764, 'PASS')]
+..NT9 {'what': 'von Mises stress, mean over 0.01', 'value': nan, 'limit': 1000000.0, 'safety': 1.0, 'uncertainty': 1.0, 'reserve': None, 'verdict': 'UNVERIFIED', 'case': 'push', 'at': [12.0, 0.0], 'why': 'the cells there are larger than the distance'}
+..NT10 19553 nodes; largest mean at [12.0, 15.818181818181811] by all nodes [12.         16.09090909] largest stress at [12. 12.] 43.9106517977426 43.87191009236267
+.
+=================================== FAILURES ===================================
+___________________________ test_nt4_a_sharp_corner ____________________________
+
+    def test_nt4_a_sharp_corner():
+        n = 10
+>       s = l_part(n).solve()
+            ^^^^^^^^^
+
+tests/toporlogy/test_notches.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_notches.py:156: in l_part
+    model = ElasticModel(m, Elastic(1000.0, 0.3))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:234: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    super().__init__(mesh, mesh.dim, thickness, degree, solver, around)
+src/toporlogy/fem/mesh/problem.py:150: in __init__
+    self.geom = self.at((symmetric_rule if self.around else rule)(self.ref.cell, self.degree))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:166: in at
+    g = kn.geometry(self.ref, self.mesh.cell_points(cells), q, cells=cells)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/kernels.py:142: in geometry
+    check_jacobian(np.concatenate([detJ, np.linalg.det(Jn)], axis=1), element_scale(ref, X), cells)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+detJ = array([[ 2.14733862e-02,  1.98558993e-02,  1.82384125e-02, ...,
+         1.64293750e-02,  2.02911250e-02,  1.83602500e...22309987e-05, -1.00748878e-05, ...,
+        -3.38750000e-05,  6.06250000e-05,  6.77500000e-05]],
+      shape=(300, 18))
+scale = array([7.3441e-02, 7.3441e-02, 7.3441e-02, 7.3441e-02, 7.3441e-02,
+       7.3441e-02, 7.3441e-02, 7.3441e-02, 7.3441e-...02, 7.3441e-02, 7.3441e-02, 7.3441e-02, 7.3441e-02,
+       7.3441e-02, 7.3441e-02, 7.3441e-02, 7.3441e-02, 7.3441e-02])
+cells = None, what = ''
+
+    def check_jacobian(detJ: np.ndarray, scale: np.ndarray, cells: np.ndarray | None = None, what: str = "") -> None:
+        """Raise if any detJ (ne, npts) is negative or ≈ 0 relative to the cell scale (ne,). ``cells``: global cell
+        numbers for the message (default 0 … ne − 1)."""
+        ids = np.arange(len(detJ)) if cells is None else np.asarray(cells)
+        rel = detJ / scale[:, None]
+        neg = (rel < -DETJ_TOL).any(axis=1)
+        if neg.any():
+            bad = ids[neg]
+>           raise InvertedElementError(f"{int(neg.sum())} inverted cell(s){what} (detJ < 0 at a quadrature point or "
+                                       f"node), first: {bad[:10].tolist()}; min detJ/s_e = {rel.min():.3e}", bad)
+E           toporlogy.fem.mesh.kernels.InvertedElementError: 57 inverted cell(s) (detJ < 0 at a quadrature point or node), first: [9, 10, 29, 30, 49, 50, 69, 70, 89, 90]; min detJ/s_e = -3.125e-01
+
+src/toporlogy/fem/mesh/kernels.py:81: InvertedElementError
+__________________________ test_nt5_an_elliptic_hole ___________________________
+
+    def test_nt5_an_elliptic_hole():
+        """Half axes 2 across the load and 1 along it: 1 + 2 * 2 / 1 = 5."""
+        m = ring("Q9", 28, 1.0, 60.0)
+        t = np.log(np.linalg.norm(m.points, axis=1)) / np.log(60.0)
+        m = replace(m, points=m.points * np.column_stack([np.ones(m.n_nodes), 2 - t]))
+        model = ElasticModel(m, Elastic(1000.0, 0.3)).roller("bottom").roller("top")
+        model.traction("right", lambda X: np.stack([X[..., 0], 0 * X[..., 0]], axis=-1) / np.linalg.norm(X, axis=-1, keepdims=True), case="pull")
+        r = recover_stress(model.solve(), "pull")
+        print("NT5", r.largest())
+>       assert abs(r.largest()[0] / 5 - 1) < 0.03 and np.allclose(r.largest()[1], [0, 2]) and not sharp_corners(m)
+E       assert (0.04394681366690778 < 0.03)
+E        +  where 0.04394681366690778 = abs(((4.780265931665461 / 5) - 1))
+
+tests/toporlogy/test_notches.py:206: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_notches.py::test_nt4_a_sharp_corner - toporlogy.f...
+FAILED tests/toporlogy/test_notches.py::test_nt5_an_elliptic_hole - assert (0...
+2 failed, 30 passed in 14.62s

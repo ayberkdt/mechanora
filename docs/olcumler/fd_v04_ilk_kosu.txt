@@ -1,0 +1,75 @@
+EEEFFFE
+==================================== ERRORS ====================================
+_____________ ERROR at setup of test_ds1_every_family_of_the_plan ______________
+tests/toporlogy/test_datasets.py:24: in sets
+    return read_datasets(LIST)
+           ^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/datasets.py:155: in read_datasets
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: sets.cyclic_steel_epfl.measured.true strain: expected "<number> <unit>", got "1"; sets.open_hole_three_layups.measured.strain at gauges: expected "<number> <unit>", got "1"; sets.tube_screens_and_backings.measured.absorption: expected "<number> <unit>", got "1"; sets.tube_screens_and_backings.measured.reflection: expected "<number> <unit>", got "1"; sets.tube_screens_and_backings.measured.surface impedance over that of air: expected "<number> <unit>", got "1"; sets.tube_foam_02.measured.absorption: expected "<number> <unit>", got "1"; sets.wing_agard_445_6.measured.flutter speed index: expected "<number> <unit>", got "1"; sets.wing_agard_445_6.measured.flutter frequency ratio: expected "<number> <unit>", got "1"; sets.wing_agard_445_6.measured.mass ratio: expected "<number> <unit>", got "1"
+____________________ ERROR at setup of test_ds2_sets_in_use ____________________
+tests/toporlogy/test_datasets.py:24: in sets
+    return read_datasets(LIST)
+           ^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/datasets.py:155: in read_datasets
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: sets.cyclic_steel_epfl.measured.true strain: expected "<number> <unit>", got "1"; sets.open_hole_three_layups.measured.strain at gauges: expected "<number> <unit>", got "1"; sets.tube_screens_and_backings.measured.absorption: expected "<number> <unit>", got "1"; sets.tube_screens_and_backings.measured.reflection: expected "<number> <unit>", got "1"; sets.tube_screens_and_backings.measured.surface impedance over that of air: expected "<number> <unit>", got "1"; sets.tube_foam_02.measured.absorption: expected "<number> <unit>", got "1"; sets.wing_agard_445_6.measured.flutter speed index: expected "<number> <unit>", got "1"; sets.wing_agard_445_6.measured.flutter frequency ratio: expected "<number> <unit>", got "1"; sets.wing_agard_445_6.measured.mass ratio: expected "<number> <unit>", got "1"
+_______ ERROR at setup of test_ds3_the_sets_in_the_repository_are_sound ________
+tests/toporlogy/test_datasets.py:24: in sets
+    return read_datasets(LIST)
+           ^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/datasets.py:155: in read_datasets
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: sets.cyclic_steel_epfl.measured.true strain: expected "<number> <unit>", got "1"; sets.open_hole_three_layups.measured.strain at gauges: expected "<number> <unit>", got "1"; sets.tube_screens_and_backings.measured.absorption: expected "<number> <unit>", got "1"; sets.tube_screens_and_backings.measured.reflection: expected "<number> <unit>", got "1"; sets.tube_screens_and_backings.measured.surface impedance over that of air: expected "<number> <unit>", got "1"; sets.tube_foam_02.measured.absorption: expected "<number> <unit>", got "1"; sets.wing_agard_445_6.measured.flutter speed index: expected "<number> <unit>", got "1"; sets.wing_agard_445_6.measured.flutter frequency ratio: expected "<number> <unit>", got "1"; sets.wing_agard_445_6.measured.mass ratio: expected "<number> <unit>", got "1"
+_________________ ERROR at setup of test_ds7_command_and_page __________________
+tests/toporlogy/test_datasets.py:24: in sets
+    return read_datasets(LIST)
+           ^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/datasets.py:155: in read_datasets
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: sets.cyclic_steel_epfl.measured.true strain: expected "<number> <unit>", got "1"; sets.open_hole_three_layups.measured.strain at gauges: expected "<number> <unit>", got "1"; sets.tube_screens_and_backings.measured.absorption: expected "<number> <unit>", got "1"; sets.tube_screens_and_backings.measured.reflection: expected "<number> <unit>", got "1"; sets.tube_screens_and_backings.measured.surface impedance over that of air: expected "<number> <unit>", got "1"; sets.tube_foam_02.measured.absorption: expected "<number> <unit>", got "1"; sets.wing_agard_445_6.measured.flutter speed index: expected "<number> <unit>", got "1"; sets.wing_agard_445_6.measured.flutter frequency ratio: expected "<number> <unit>", got "1"; sets.wing_agard_445_6.measured.mass ratio: expected "<number> <unit>", got "1"
+=================================== FAILURES ===================================
+______________________ test_ds4_what_the_spot_check_finds ______________________
+tests/toporlogy/test_datasets.py:75: in test_ds4_what_the_spot_check_finds
+    assert spot_check(made(tmp_path / "a", good)) == []
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_datasets.py:70: in made
+    return read_measured(folder)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/optimization/measured_data.py:121: in read_measured
+    raise ValueError(f"{path}: cannot read the header {text!r} (name [unit])")
+E   ValueError: /tmp/pytest-of-root/pytest-821/test_ds4_what_the_spot_check_f0/a/values.csv: cannot read the header 'lay-up' (name [unit])
+______________________________ test_ds5_refusals _______________________________
+tests/toporlogy/test_datasets.py:101: in test_ds5_refusals
+    assert [where for where, _ in e.value.errors] == [f"sets.{one[kind]}.{at}"], (change, e.value.errors)
+E   AssertionError: ({'licence': 'not seen'}, [('sets.cyclic_steel_epfl.measured.true strain', 'expected "<number> <unit>", got "1"'), ('s...unit>", got "1"'), ('sets.tube_screens_and_backings.measured.reflection', 'expected "<number> <unit>", got "1"'), ...])
+E   assert ['sets.cyclic...lection', ...] == ['sets.plate_...elft.licence']
+E     
+E     At index 0 diff: 'sets.cyclic_steel_epfl.measured.true strain' != 'sets.plate_free_delft.licence'
+E     Left contains 9 more items, first extra item: 'sets.open_hole_three_layups.measured.strain at gauges'
+E     Use -v to get more diff
+__________________________ test_ds6_downloaded_files ___________________________
+tests/toporlogy/test_datasets.py:116: in test_ds6_downloaded_files
+    assert check_files(read_datasets(p)["plate_free_delft"], tmp_path) == {
+                       ^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/datasets.py:155: in read_datasets
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: sets.cyclic_steel_epfl.measured.true strain: expected "<number> <unit>", got "1"; sets.open_hole_three_layups.measured.strain at gauges: expected "<number> <unit>", got "1"; sets.tube_foam_02.measured.absorption: expected "<number> <unit>", got "1"; sets.tube_screens_and_backings.measured.absorption: expected "<number> <unit>", got "1"; sets.tube_screens_and_backings.measured.reflection: expected "<number> <unit>", got "1"; sets.tube_screens_and_backings.measured.surface impedance over that of air: expected "<number> <unit>", got "1"; sets.wing_agard_445_6.measured.flutter frequency ratio: expected "<number> <unit>", got "1"; sets.wing_agard_445_6.measured.flutter speed index: expected "<number> <unit>", got "1"; sets.wing_agard_445_6.measured.mass ratio: expected "<number> <unit>", got "1"
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+ERROR tests/toporlogy/test_datasets.py::test_ds1_every_family_of_the_plan - t...
+ERROR tests/toporlogy/test_datasets.py::test_ds2_sets_in_use - toporlogy.conf...
+ERROR tests/toporlogy/test_datasets.py::test_ds3_the_sets_in_the_repository_are_sound
+ERROR tests/toporlogy/test_datasets.py::test_ds7_command_and_page - toporlogy...
+FAILED tests/toporlogy/test_datasets.py::test_ds4_what_the_spot_check_finds
+FAILED tests/toporlogy/test_datasets.py::test_ds5_refusals - AssertionError: ...
+FAILED tests/toporlogy/test_datasets.py::test_ds6_downloaded_files - toporlog...
+3 failed, 4 errors in 0.44s

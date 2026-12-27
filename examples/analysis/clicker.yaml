@@ -1,0 +1,35 @@
+# A flat arch of spring steel that clicks: up to which load does it hold, how much load is left when it has snapped
+# through, and what does it carry in its new shape? A history alone ends at the load that the arch does not carry; with
+# `beyond` the factor of the load is found instead of given, and the arch is followed down behind its limit load.
+#   python -m toporlogy analyse examples/analysis/clicker.yaml
+name: clicker
+units: {length: mm, force: N}
+part:
+  type: drawing
+  outline:                                                     # 60 mm wide, 1.2 mm high in the middle, 0.5 mm thick
+    type: path
+    start: [0, 0]
+    moves:
+      - {to: [60, 0], through: [30, 1.2], name: under}
+      - {to: [60, 0.5], name: right}
+      - {to: [0, 0.5], through: [30, 1.7], name: top}
+      - {to: [0, 0], name: left}
+thickness: 10
+mesh: {element: T6, size: 0.6}
+material: {E: 206 GPa, nu: 0.3, yield: 1200 MPa}
+supports:
+  - {type: fixed, where: left}
+  - {type: fixed, where: right}
+loads:
+  press: [{type: traction, where: top, value: [0, -0.02 MPa]}]
+history:
+  loads: {press: {ramp: 1}}
+  step: 0.2
+  report: {at work: 1}
+  large: true
+  beyond: {case: press, displacement: 2 mm, points: 50}
+results:
+  - {displacement: y, take: min}
+  - {reaction: left}
+limits:
+  - {stress: von_mises, upper: 1200 MPa, safety: 1.5}

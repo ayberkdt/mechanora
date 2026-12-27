@@ -159,16 +159,7 @@ class MeshBuckling(LinearBuckling):
 
     def element_matrices(self, EG_active: np.ndarray, u: np.ndarray) -> np.ndarray:
         """(ne, nloc, nloc) stress stiffness of every cell."""
-        sig, (ne, nq, nn, dim) = self.element_stress(EG_active, u), self._dN.shape
-        S = np.zeros((ne, nq, dim, dim))
-        for v, (i, j) in enumerate(self._pairs):
-            S[..., i, j] = S[..., j, i] = sig[..., v]
-        out = np.zeros((ne, nn, dim, nn, dim))
-        for s in self._blocks():
-            k = kn.btcb(np.ascontiguousarray(self._dN[s].transpose(0, 1, 3, 2)), S[s], self._dV[s])   # ∇N S ∇Nᵀ
-            for c in range(dim):
-                out[s, :, c, :, c] = k
-        return out.reshape(ne, nn * dim, nn * dim)
+        return kn.prestress_stiffness(self._dN, self.element_stress(EG_active, u), self._dV)
 
     def geometric_matrix(self, EG_active: np.ndarray, u: np.ndarray) -> sp.csr_matrix:
         fr = self.model.free

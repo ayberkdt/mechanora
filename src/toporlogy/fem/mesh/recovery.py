@@ -42,7 +42,11 @@ __all__ = ["Adapted", "AdaptStep", "ErrorEstimate", "RecoveredStress", "adapt", 
            "local_spread", "recover_stress", "refined_sizes", "smooth_field", "von_mises_of"]
 
 # degree of the rule whose points are the good ones for the stresses of an element
-_SAMPLES = {"T3": 1, "T6": 2, "Q4": 1, "Q9": 3, "T4": 1, "T10": 2, "H8": 1}
+_SAMPLES = {"T3": 1, "T6": 2, "T7": 2, "Q4": 1, "Q9": 3, "T4": 1, "T10": 2, "T11": 2, "H8": 1}
+
+
+_PATCHES = 1 << 11
+"""Patches that are fitted at once."""
 
 
 def _powers(dim: int, degree: int) -> np.ndarray:
@@ -62,12 +66,23 @@ def _monomials(x: np.ndarray, e: np.ndarray) -> np.ndarray:
 @dataclass(frozen=True)
 class RecoveredStress:
     """``cells`` (n_cells, nodes per cell, k): the recovered Voigt stress at the nodes of every cell, one value per node
-    within a material. ``plane``: plane stress or strain (for the stress across the plane)."""
+    within a material. ``plane``: plane stress or strain or axisymmetric; ``across`` (n_cells, nodes per cell): in
+    plane strain the stress across the plane, without it ν (σ_xx + σ_yy)."""
 
     mesh: Mesh
     cells: np.ndarray
     plane: str
     nu: np.ndarray                                                                # per cell, for plane strain
+    across: np.ndarray | None = None
+
+    @property
+    def full(self) -> np.ndarray:
+        """``cells``, in plane strain with the stress across the plane: xx, yy, zz, xy."""
+        s = self.cells
+        if self.plane != "strain" or s.shape[-1] != 3:
+            return s
+        zz = self.nu[:, None] * (s[..., 0] + s[..., 1]) if self.across is None else self.across
+        return np.stack([s[..., 0], s[..., 1], zz, s[..., 2]], axis=-1)
 
     def nodal(self) -> np.ndarray:
         """(n_nodes, k) mean over the cells around each node (across materials, too); NaN at unused nodes."""
@@ -80,7 +95,7 @@ class RecoveredStress:
 
     def von_mises(self) -> np.ndarray:
         """(n_cells, nodes per cell)"""
-        return von_mises_of(self.cells, self.plane, self.nu[:, None])
+        return von_mises_of(self.full, self.plane)
 
     def largest(self) -> tuple[float, np.ndarray]:
         """Largest von Mises stress and its place."""
@@ -90,8 +105,9 @@ class RecoveredStress:
 
 
 def von_mises_of(s: np.ndarray, plane: str = "stress", nu: Any = 0.3) -> np.ndarray:
-    """Von Mises stress of Voigt stresses (…, 3 or 6). Plane strain: σ_zz = ν (σ_xx + σ_yy) (without thermal strain)."""
-    if s.shape[-1] == 6:
+    """Von Mises stress of Voigt stresses (…, 3, 4 or 6). Of three in plane strain σ_zz = ν (σ_xx + σ_yy), which holds
+    for an elastic part that is not heated; give four otherwise (:meth:`ModelSolution.full_stress`)."""
+    if s.shape[-1] > 3:
         a, b, c = s[..., 0], s[..., 1], s[..., 2]
         shear = (s[..., 3:] ** 2).sum(axis=-1)
     else:
@@ -104,9 +120,11 @@ def von_mises_of(s: np.ndarray, plane: str = "stress", nu: Any = 0.3) -> np.ndar
 def recover_stress(solution: ModelSolution, case: str | None = None) -> RecoveredStress:
     """The smooth stress of one load case (module notes)."""
     m = solution.model
-    s = solution.stress(case, _SAMPLES[m.mesh.element])
-    nu = np.array([a.nu for a in m.materials])[m.material_of]
-    return RecoveredStress(m.mesh, _recover(m.mesh, s, m.material_of), m.plane, nu)
+    v = _recover(m.mesh, solution.full_stress(case, _SAMPLES[m.mesh.element]), m.material_of)
+    nu, across = np.array([a.nu for a in m.materials])[m.material_of], None
+    if m.dim == 2 and m.plane == "strain":
+        across, v = v[..., 2], v[..., [0, 1, 3]]
+    return RecoveredStress(m.mesh, v, m.plane, nu, across)
 
 
 def local_spread(solution: ModelSolution, recovered: RecoveredStress, case: str | None = None,
@@ -115,17 +133,23 @@ def local_spread(solution: ModelSolution, recovered: RecoveredStress, case: str 
     the smooth value. ``at``: a cell and the number of its node; default is the place of the largest smooth stress. The
     smooth value is usually several times closer to the truth than this; where the difference is large the mesh is too
     coarse to say much about that point."""
+    return spread_of(solution, recovered.von_mises(), lambda g, cells: von_mises_of(
+        solution.full_stress(case, geometry=g, cells=cells), solution.model.plane), at)
+
+
+def spread_of(solution: ModelSolution, smooth: np.ndarray, own: Callable[[kn.Geometry, np.ndarray], np.ndarray],
+              at: tuple[int, int] | None = None) -> float:
+    """:func:`local_spread` of any field: its ``smooth`` values (n_cells, nodes per cell), and ``own(geometry, cells)``,
+    those (cells, points) of the single cells."""
     m = solution.model
     ref = m.mesh.ref
-    v = recovered.von_mises()
-    c, a = np.unravel_index(int(np.argmax(v)), v.shape) if at is None else at
+    c, a = np.unravel_index(int(np.argmax(smooth)), smooth.shape) if at is None else at
     node = m.mesh.cells[c, a]
     cells = np.flatnonzero((m.mesh.cells == node).any(axis=1) & (m.material_of == m.material_of[c]))
     q = QuadratureRule(ref.cell, ref.nodes, np.ones(len(ref.nodes)), 0, "nodes")
     g = kn.geometry(ref, m.mesh.points[m.mesh.cells[cells]], q, check=False)
-    s = solution.stress(case, geometry=g, cells=cells)
-    raw = von_mises_of(s, m.plane, recovered.nu[cells][:, None])[m.mesh.cells[cells] == node]
-    top = float(v[c, a])
+    raw = own(g, cells)[m.mesh.cells[cells] == node]
+    top = float(smooth[c, a])
     return float(np.abs(raw - top).max() / top) if top > 0.0 else 0.0
 
 
@@ -161,7 +185,10 @@ def _recover(mesh: Mesh, s: np.ndarray, region: np.ndarray) -> np.ndarray:
             for ring in rings:
                 if not len(todo):
                     break
-                c, a, good = _fit(_wider(P, S, ring), X, s, centre[todo], terms, start * near)
+                P1 = _wider(P, S, ring)
+                fits = [_fit(P1[i:i + _PATCHES], X, s, centre[todo[i:i + _PATCHES]], terms, start * near)
+                        for i in range(0, len(todo), _PATCHES)]
+                c, a, good = (np.concatenate(v) for v in zip(*fits, strict=True))
                 coef[todo[good], :c.shape[1]], axes[todo[good]] = c[good], a[good]
                 todo, P = todo[~good], P[~good]
     # every node of a cell: vertices from their own patch, the others from the vertices of their edge (or of the cell)
@@ -251,26 +278,32 @@ def estimate_error(solution: ModelSolution, case: str | None = None, recovered: 
     """See the module notes."""
     m = solution.model
     r = recover_stress(solution, case) if recovered is None else recovered
-    d, s, g, S = _difference(solution, case, r)
-    w = g.dV * (m.thickness if m.dim == 2 else 1.0)
-    cells = (((d @ S) * d).sum(axis=2) * w).sum(axis=1)
-    energy = float((((s @ S) * s).sum(axis=2) * w).sum())
+    parts, energy = [], 0.0
+    for piece in m.problem.pieces():
+        d, s, g, S = _difference(solution, case, r, piece)
+        w = g.dV * (m.thickness if m.dim == 2 else 1.0)
+        parts.append((((d @ S) * d).sum(axis=2) * w).sum(axis=1))
+        energy += float((((s @ S) * s).sum(axis=2) * w).sum())
+    cells = np.concatenate(parts)
     return ErrorEstimate(np.sqrt(np.maximum(cells, 0.0)), float(np.sqrt(max(cells.sum(), 0.0))),
                          float(np.sqrt(max(energy, 0.0))))
 
 
-def _difference(solution: ModelSolution, case: str | None, r: RecoveredStress
+def _difference(solution: ModelSolution, case: str | None, r: RecoveredStress, cells: np.ndarray | None = None
                 ) -> tuple[np.ndarray, np.ndarray, kn.Geometry, np.ndarray]:
-    """σ* − σ_h and σ_h at a rule of twice the order, its geometry, and D⁻¹ (k, k), or per cell if there are several
-    materials."""
+    """σ* − σ_h and σ_h at a rule of twice the order in ``cells`` (default all), its geometry, and D⁻¹ (k, k), or per
+    cell if there are several materials."""
     m = solution.model
-    g = kn.geometry(m.mesh.ref, m.mesh.cell_points(), rule(m.mesh.ref.cell, 2 * m.mesh.ref.degree))
+    pick: Any = slice(None) if cells is None else cells
+    g = m.problem.at(rule(m.mesh.ref.cell, 2 * m.mesh.ref.degree), cells)
     first = np.unique(m.material_of, return_index=True)[1]
     each = np.zeros((len(m.materials), m.problem.k, m.problem.k))
-    each[m.material_of[first]] = np.linalg.inv(m.problem.D[first] if m.problem.D.ndim == 3 else m.problem.D[None])
-    S = each[m.material_of] if m.problem.D.ndim == 3 else each[0]
-    s = solution.stress(case, geometry=g)
-    return g.N @ r.cells - s, s, g, S
+    own = 1.0 if m.factor is None else m.factor[:, None, None]                             # of the matrix of a material
+    each[m.material_of[first]] = np.linalg.inv(m.problem.D[None] if m.problem.D.ndim == 2 else m.problem.D[first]
+                                               / (1.0 if m.factor is None else m.factor[first][:, None, None]))
+    S = (each[m.material_of] / own)[pick] if m.problem.D.ndim == 3 else each[0]
+    s = solution.stress(case, geometry=g, cells=cells)
+    return g.N @ r.cells[pick] - s, s, g, S
 
 
 def goal_error(solution: ModelSolution, goal: np.ndarray, case: str | None = None) -> tuple[float, np.ndarray, float]:
@@ -285,7 +318,7 @@ def goal_error(solution: ModelSolution, goal: np.ndarray, case: str | None = Non
     j[:len(goal)] = goal
     red = solution.reduction
     fr = np.asarray(red.T.T @ j)[:, None]
-    z, _ = m._linear_solve(red.reduce_matrix(solution.K), fr, red, "auto")
+    z, _ = m._linear_solve(solution.K, fr, red, "auto")
     Z = np.asarray(red.T @ z)
     dual = ModelSolution(m, ["goal"], Z, j[:, None], solution.K, red, solution.group)
     d1, _, g, S = _difference(solution, case, recover_stress(solution, case))

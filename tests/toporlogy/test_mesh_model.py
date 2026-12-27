@@ -5,6 +5,7 @@ from dataclasses import replace
 
 import numpy as np
 import pytest
+from scipy.spatial import cKDTree
 
 from _calculix import CCX, deck, run
 from toporlogy.core.drawing import Outline, circle, path, polygon
@@ -15,6 +16,8 @@ from toporlogy.fem.mesh.model import Elastic, ElasticModel, ModelError, cut_open
 from toporlogy.fem.mesh.mortar import clip_convex
 from toporlogy.fem.mesh.planar import mesh_outline
 from toporlogy.fem.mesh.problem import rigid_modes
+from toporlogy.fem.mesh.recovery import recover_stress
+from toporlogy.fem.mesh.sections import linearized
 from toporlogy.fem.mesh.solid import SweepLayer, extrude, joined, revolve
 
 STEEL = Elastic(E=200.0, nu=0.3, rho=7.8, alpha=1.2e-3)
@@ -352,6 +355,33 @@ def test_bc8_loads():
     assert np.allclose(r.displacement(), 1.3 * 1.2e-2 * flat.mesh.points, atol=1e-12) and np.abs(r.stress()).max() < 1e-10
 
 
+def test_bc8_heated_in_plane_strain():
+    """Across its plane a part in plane strain cannot grow: σ_zz = ν (σ_xx + σ_yy) − E α ΔT. Before 26 December 2026 the second
+    term was missing in the von Mises stress: 0 instead of E α ΔT for a part that is free in the plane."""
+    E, nu, a, T = 200.0, 0.3, 1.2e-3, 50.0
+    hot, mesh = E * a * T, rectangle(3, 3, 2.0, 1.0, "T6")
+    ends = [np.array([int(np.argmin(np.linalg.norm(mesh.points - x, axis=1)))]) for x in ([0, 0], [2, 0])]
+    free = solved(ElasticModel(mesh, STEEL, plane="strain").fix(ends[0]).fix(ends[1], "y").temperature(T))
+    held = solved(ElasticModel(rectangle(3, 3, 2.0, 1.0, "Q9"), STEEL, plane="strain").roller("left").roller("right").roller("bottom").roller("top")
+                  .temperature(T))
+    for r, inside, across, mises, energy in ((free, 0.0, -hot, hot, 0.5 * hot * a * T * 2.0),
+                                             (held, -hot / (1 - 2 * nu), -hot / (1 - 2 * nu), 0.0, 1.5 * hot / (1 - 2 * nu) * a * T * 2.0)):
+        s, smooth = r.full_stress(), recover_stress(r)
+        assert s.shape[-1] == 4 and r.stress().shape[-1] == 3
+        assert np.allclose(s, [inside, inside, across, 0.0], atol=1e-10 * hot) and np.allclose(smooth.full, [inside, inside, across, 0.0], atol=1e-10 * hot)
+        assert smooth.von_mises() == pytest.approx(np.full(smooth.cells.shape[:2], mises), abs=1e-9 * hot)
+        assert r.energy() == pytest.approx(energy, rel=1e-10)
+        assert linearized(r, [1.0, 0.0], [1.0, 1.0]).membrane[2, 2] == pytest.approx(across, rel=1e-10)
+    # a slab between two planes, one cell thick, is the same calculation in space
+    flat, slab = rectangle(6, 3, 6.0, 2.0, "Q4"), box(6, 3, 1, 6.0, 2.0, 0.5, "H8")
+    x = lambda X: 10.0 + 7.0 * X[:, 0] ** 2 * (1.0 + X[:, 1])                                                                       # noqa: E731
+    p = solved(ElasticModel(flat, STEEL, plane="strain", thickness=0.5).fix("left").pressure("top", 0.3).temperature(x))
+    q = solved(ElasticModel(slab, STEEL).fix("left").pressure("top", 0.3).temperature(x).roller("front").roller("back"))
+    near = cKDTree(slab.cell_centroids()[:, :2]).query(flat.cell_centroids())[1]
+    s, t = p.full_stress(degree=1)[:, 0], q.stress(degree=1)[near, 0][:, [0, 1, 2, 5]]
+    assert np.abs(s - t).max() < 1e-10 * np.abs(t).max() and p.energy() == pytest.approx(q.energy(), rel=1e-10)
+
+
 def test_bc8_thermostat_strip():
     """Two strips of equal thickness: curvature 24 Δα ΔT / (h (12 + (1 + n)² … )) of Timoshenko (1925), here with n = E1/E2."""
     L, h = 20.0, 1.0
@@ -471,7 +501,7 @@ def test_bc12_refusals_and_free_motions():
             (lambda: M().force("left", [1, 2, 3]), "2 components"), (lambda: M().springs("left"), "not both zero"),
             (lambda: M().gravity([0, -1]) and ElasticModel(mesh, Elastic()).gravity([0, -1]), "density"),
             (lambda: ElasticModel(mesh, Elastic()).temperature(1.0), "thermal expansion"),
-            (lambda: ElasticModel(mesh, {"steel": STEEL}), "no region 'steel'"), (lambda: ElasticModel(mesh, STEEL, "axis"), "stress or strain"),
+            (lambda: ElasticModel(mesh, {"steel": STEEL}), "no region 'steel'"), (lambda: ElasticModel(mesh, STEEL, "axis"), r"stress \| strain"),
             (lambda: M().bearing("left", [-1.0, 0.0]), "only press"), (lambda: M().bearing("left", [0, 0]), "not zero"),
             (lambda: M().load_remote("p", [1, 0]), "no reference point"), (lambda: M().tie("left", "right"), "do not lie on each other"),
             (lambda: M().remote("p", "left").remote("p", "right"), "exists already"), (lambda: M().solve("magic"), "method"),

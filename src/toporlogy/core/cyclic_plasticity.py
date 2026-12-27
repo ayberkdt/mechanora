@@ -40,12 +40,13 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from toporlogy.core import tensor as T
 from toporlogy.core.constitutive import (HistoryUpdate, Kinematics, MaterialRequest, MaterialResponse,
                                          ReturnMappingFailure, settled, small_strain_history_evaluate)
 
-__all__ = ["Chaboche", "Hill48", "hill48_from_yields", "hill_matrix"]
+__all__ = ["Chaboche", "Hill48", "hill48_from_ratios", "hill48_from_yields", "hill_axes", "hill_matrix"]
 
 _DEFAULT_REQUEST = MaterialRequest()
 _EYE = np.eye(3)
@@ -253,6 +254,39 @@ def hill48_from_yields(along: float, between: float, across: float, angle: float
     H = (y0 / y2) ** 2 - G
     M = ((y0 / y1) ** 2 - F * c ** 4 - G * (c * c - s * s) ** 2 - H * s ** 4) / (2.0 * s * s * c * c)
     return F, G, H, M, M, F + 2.0 * H
+
+
+def hill48_from_ratios(r0: float, r45: float, r90: float) -> tuple[float, float, float, float, float, float]:
+    """(F, G, H, L, M, N) of :class:`Hill48` for a rolled sheet from its r-values, the plastic strain across the width
+    over that through the thickness of strips pulled at 0, 45 and 90 degrees to the rolling direction. Axis 1 is that
+    direction, axis 3 the normal of the sheet, and ``yield_stress`` is the one along axis 1:
+
+        H = r0 / (1 + r0) ,  G = 1 - H ,  F = H / r90 ,  N = (r45 + 1/2) (F + G) .
+
+    Strips say nothing about shear through the thickness; L = M = 3/2 is the value of a sheet without a direction."""
+    a, b, c = float(r0), float(r45), float(r90)
+    if not min(a, b, c) > 0.0 or not math.isfinite(a + b + c):
+        raise ValueError(f"hill48_from_ratios: positive r-values are required, got {r0}, {r45}, {r90}")
+    H = a / (1.0 + a)
+    F, G = H / c, 1.0 - H
+    return F, G, H, 1.5, 1.5, (b + 0.5) * (F + G)
+
+
+def hill_axes(axis: ArrayLike, normal: ArrayLike | None = None) -> np.ndarray:
+    """(3, 3), the material axes as columns: ``axis`` as the third one and any two across it (for
+    :func:`hill48_from_yields`), or with the ``normal`` of a sheet ``axis`` as the first and ``normal`` as the third."""
+    a = np.asarray(axis, float)
+    a = a / np.linalg.norm(a)
+    if normal is None:
+        side = np.eye(3)[int(np.argmin(np.abs(a)))]
+        one = np.cross(side, a)
+        one = one / np.linalg.norm(one)
+        return np.column_stack([one, np.cross(a, one), a])
+    n = np.asarray(normal, float)
+    n = n / np.linalg.norm(n)
+    if abs(float(a @ n)) > 1e-6:
+        raise ValueError("hill_axes: the axis has to lie in the sheet, at a right angle to its normal")
+    return np.column_stack([a, np.cross(n, a), n])
 
 
 class Hill48(_Base):

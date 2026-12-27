@@ -1,0 +1,213 @@
+# python -m toporlogy benchmarks C02-patch C02-orders C02-other-code --run
+PASS          C02-patch  Patch test of the seven cells of a mesh  (0.8 s)
+  quantity           value  reference  unit   difference  metric    limit
+  patch_Q4     2.77556e-16          0  1     2.77556e-16  absolute  1e-10  ok
+  patch_Q9      1.1719e-15          0  1      1.1719e-15  absolute  1e-10  ok
+  patch_T3     3.70074e-16          0  1     3.70074e-16  absolute  1e-10  ok
+  patch_T6      1.0177e-15          0  1      1.0177e-15  absolute  1e-10  ok
+  patch_H8     2.37905e-16          0  1     2.37905e-16  absolute  1e-10  ok
+  patch_T4     2.46716e-16          0  1     2.46716e-16  absolute  1e-10  ok
+  patch_T10    7.40149e-16          0  1     7.40149e-16  absolute  1e-10  ok
+  energy_Q4    7.77156e-16          0  1     7.77156e-16  absolute  1e-10  ok
+  energy_Q9    2.66454e-15          0  1     2.66454e-15  absolute  1e-10  ok
+  energy_T3    6.66134e-16          0  1     6.66134e-16  absolute  1e-10  ok
+  energy_T6    1.55431e-15          0  1     1.55431e-15  absolute  1e-10  ok
+  energy_H8    4.44089e-16          0  1     4.44089e-16  absolute  1e-10  ok
+  energy_T4    6.66134e-16          0  1     6.66134e-16  absolute  1e-10  ok
+  energy_T10   1.11022e-15          0  1     1.11022e-15  absolute  1e-10  ok
+  motions_Q4             0          0  1               0  exact         0  ok
+  motions_Q9             0          0  1               0  exact         0  ok
+  motions_T3             0          0  1               0  exact         0  ok
+  motions_T6             0          0  1               0  exact         0  ok
+  motions_H8             0          0  1               0  exact         0  ok
+  motions_T4             0          0  1               0  exact         0  ok
+  motions_T10            0          0  1               0  exact         0  ok
+PASS          C02-orders  Order of convergence of the seven cells on distorted meshes  (18.2 s)
+  quantity                value  reference  unit  difference  metric  limit
+  order_l2_Q4        0.00638546          0  1        1.98769  order     1.8  ok
+  order_l2_Q9       5.04292e-05          0  1        3.00348  order     2.8  ok
+  order_l2_T3          0.013989          0  1        1.93377  order     1.8  ok
+  order_l2_T6       0.000109037          0  1        3.07693  order     2.8  ok
+  order_l2_H8         0.0419383          0  1        1.93502  order     1.8  ok
+  order_l2_T4         0.0394922          0  1        1.87078  order     1.8  ok
+  order_l2_T10       0.00359951          0  1        3.06719  order     2.8  ok
+  order_energy_Q4      0.083225          0  1       0.992893  order     0.8  ok
+  order_energy_Q9    0.00198571          0  1        2.00006  order     1.8  ok
+  order_energy_T3      0.117487          0  1       0.972107  order     0.8  ok
+  order_energy_T6     0.0045141          0  1        1.99323  order     1.8  ok
+  order_energy_H8      0.210289          0  1       0.967765  order     0.8  ok
+  order_energy_T4      0.201866          0  1       0.938717  order     0.8  ok
+  order_energy_T10    0.0422051          0  1        1.86362  order     1.8  ok
+PASS          C02-other-code  The seven cells of a mesh in scikit-fem  (0.5 s)
+  quantity             value  reference  unit   difference  metric    limit
+  motion_Q4      1.62138e-15          0  1     2.49509e-15  absolute  1e-10  ok
+  motion_Q9      1.85583e-14          0  1     3.57393e-14  absolute  1e-10  ok
+  motion_T3      2.81056e-15          0  1     8.81246e-15  absolute  1e-10  ok
+  motion_T6      7.61709e-14          0  1     7.61709e-14  absolute  1e-10  ok
+  motion_H8       3.8068e-15          0  1     4.60299e-15  absolute  1e-10  ok
+  motion_T4       3.3384e-15          0  1     4.71774e-15  absolute  1e-10  ok
+  motion_T10     1.04681e-14          0  1      2.9276e-14  absolute  1e-10  ok
+  stiffness_Q4   2.60479e-16          0  1     2.60479e-16  absolute  1e-12  ok
+  stiffness_Q9   5.67412e-16          0  1     5.67412e-16  absolute  1e-12  ok
+  stiffness_T3   2.33432e-16          0  1     2.33432e-16  absolute  1e-12  ok
+  stiffness_T6   5.90596e-16          0  1     6.46439e-16  absolute  1e-12  ok
+  stiffness_H8   2.52092e-16          0  1     2.78912e-16  absolute  1e-12  ok
+  stiffness_T4   2.69448e-16          0  1     2.69448e-16  absolute  1e-12  ok
+  stiffness_T10  4.66628e-16          0  1     4.90615e-16  absolute  1e-12  ok
+exit 0
+
+# pytest tests/toporlogy/test_element_checks.py -m 'slow or not slow'
+.........FF........FFFFF............................                     [100%]
+=================================== FAILURES ===================================
+________________ test_c02_2_all_elements[mesh:T3 plane stress] _________________
+
+name = 'mesh:T3 plane stress'
+
+    @pytest.mark.parametrize("name", [pytest.param(n, marks=[pytest.mark.slow] if n in SLOW else []) for n in CASES])
+    def test_c02_2_all_elements(name):
+        found = check_element(CASES[name]())
+        print(name, {k: (f.value, f.note) for k, f in found.items()})
+        assert set(found) == set(ELEMENT_CHECKS)
+>       assert not failed_checks(found), {k: (f.value, f.limit, f.note) for k, f in found.items() if f.ok is False}
+E       AssertionError: {'convergence': (0.3288100610818574, 0.2, 'l2 1.67 (claimed 2), energy 0.84 (claimed 1)')}
+E       assert not ['convergence']
+E        +  where ['convergence'] = failed_checks({'symmetric': LawFinding(value=0.0, limit=1e-12, ok=True, note=''), 'motions': LawFinding(value=1.0031059792666719e-16...argest'), 'exact states': LawFinding(value=3.7007434154171886e-16, limit=1e-10, ok=True, note='worst: strain xy'), ...})
+
+tests/toporlogy/test_element_checks.py:54: AssertionError
+----------------------------- Captured stdout call -----------------------------
+mesh:T3 plane stress {'symmetric': (0.0, ''), 'motions': (1.0031059792666719e-16, ''), 'no other motion': (0.0, 'next eigenvalue 2.9e-01 of the largest'), 'exact states': (3.7007434154171886e-16, 'worst: strain xy'), 'energy': (6.661338147750939e-16, 'worst: strain xy'), 'mass': (1.9783566732341188e-16, ''), 'loads': (4.283267841918043e-16, ''), 'assembled': (0.0, ''), 'numbering': (2.9703528209162786e-16, '3 ways to number a cell'), 'turned': (5.82233222936544e-16, ''), 'refused': (0.0, 'mirrored, collapsed, folded'), 'convergence': (0.3288100610818574, 'l2 1.67 (claimed 2), energy 0.84 (claimed 1)')}
+________________ test_c02_2_all_elements[mesh:T3 plane strain] _________________
+
+name = 'mesh:T3 plane strain'
+
+    @pytest.mark.parametrize("name", [pytest.param(n, marks=[pytest.mark.slow] if n in SLOW else []) for n in CASES])
+    def test_c02_2_all_elements(name):
+        found = check_element(CASES[name]())
+        print(name, {k: (f.value, f.note) for k, f in found.items()})
+        assert set(found) == set(ELEMENT_CHECKS)
+>       assert not failed_checks(found), {k: (f.value, f.limit, f.note) for k, f in found.items() if f.ok is False}
+E       AssertionError: {'convergence': (0.3741463635119924, 0.2, 'l2 1.63 (claimed 2), energy 0.82 (claimed 1)')}
+E       assert not ['convergence']
+E        +  where ['convergence'] = failed_checks({'symmetric': LawFinding(value=0.0, limit=1e-12, ok=True, note=''), 'motions': LawFinding(value=1.0079309872382402e-16...argest'), 'exact states': LawFinding(value=2.7755575615628914e-16, limit=1e-10, ok=True, note='worst: strain xx'), ...})
+
+tests/toporlogy/test_element_checks.py:54: AssertionError
+----------------------------- Captured stdout call -----------------------------
+mesh:T3 plane strain {'symmetric': (0.0, ''), 'motions': (1.0079309872382402e-16, ''), 'no other motion': (0.0, 'next eigenvalue 2.6e-01 of the largest'), 'exact states': (2.7755575615628914e-16, 'worst: strain xx'), 'energy': (3.3306690738754696e-16, 'worst: strain xy'), 'mass': (1.9783566732341188e-16, ''), 'loads': (4.283267841918043e-16, ''), 'assembled': (0.0, ''), 'numbering': (1.2474565713031426e-16, '3 ways to number a cell'), 'turned': (5.82233222936544e-16, ''), 'refused': (0.0, 'mirrored, collapsed, folded'), 'convergence': (0.3741463635119924, 'l2 1.63 (claimed 2), energy 0.82 (claimed 1)')}
+_______________________ test_c02_2_all_elements[grid Q4] _______________________
+
+name = 'grid Q4'
+
+    @pytest.mark.parametrize("name", [pytest.param(n, marks=[pytest.mark.slow] if n in SLOW else []) for n in CASES])
+    def test_c02_2_all_elements(name):
+        found = check_element(CASES[name]())
+        print(name, {k: (f.value, f.note) for k, f in found.items()})
+        assert set(found) == set(ELEMENT_CHECKS)
+>       assert not failed_checks(found), {k: (f.value, f.limit, f.note) for k, f in found.items() if f.ok is False}
+E       AssertionError: {'numbering': (0.36111111111111105, 1e-12, '4 ways to number a cell'), 'turned': (0.36111111111111105, 1e-12, '')}
+E       assert not ['numbering', 'turned']
+E        +  where ['numbering', 'turned'] = failed_checks({'symmetric': LawFinding(value=0.0, limit=1e-12, ok=True, note=''), 'motions': LawFinding(value=8.350658984603417e-17,...argest'), 'exact states': LawFinding(value=2.4671622769447924e-16, limit=1e-10, ok=True, note='worst: strain 11'), ...})
+
+tests/toporlogy/test_element_checks.py:54: AssertionError
+----------------------------- Captured stdout call -----------------------------
+grid Q4 {'symmetric': (0.0, ''), 'motions': (8.350658984603417e-17, ''), 'no other motion': (0.0, 'next eigenvalue 3.5e-01 of the largest'), 'exact states': (2.4671622769447924e-16, 'worst: strain 11'), 'energy': (6.661338147750939e-16, 'worst: strain 01'), 'mass': (5.076465590421388e-16, ''), 'loads': (None, 'no load of its own'), 'assembled': (0.0, ''), 'numbering': (0.36111111111111105, '4 ways to number a cell'), 'turned': (0.36111111111111105, ''), 'refused': (None, 'a grid has no broken cells'), 'convergence': (None, 'test_fem_mms.py, test_fem_mms_extended.py')}
+______________________ test_c02_2_all_elements[grid Q4IM] ______________________
+
+name = 'grid Q4IM'
+
+    @pytest.mark.parametrize("name", [pytest.param(n, marks=[pytest.mark.slow] if n in SLOW else []) for n in CASES])
+    def test_c02_2_all_elements(name):
+        found = check_element(CASES[name]())
+        print(name, {k: (f.value, f.note) for k, f in found.items()})
+        assert set(found) == set(ELEMENT_CHECKS)
+>       assert not failed_checks(found), {k: (f.value, f.limit, f.note) for k, f in found.items() if f.ok is False}
+E       AssertionError: {'numbering': (0.3931451612903225, 1e-12, '4 ways to number a cell'), 'turned': (0.3931451612903225, 1e-12, '')}
+E       assert not ['numbering', 'turned']
+E        +  where ['numbering', 'turned'] = failed_checks({'symmetric': LawFinding(value=0.0, limit=1e-12, ok=True, note=''), 'motions': LawFinding(value=8.820390691267096e-17,...argest'), 'exact states': LawFinding(value=2.4671622769447924e-16, limit=1e-10, ok=True, note='worst: strain 01'), ...})
+
+tests/toporlogy/test_element_checks.py:54: AssertionError
+----------------------------- Captured stdout call -----------------------------
+grid Q4IM {'symmetric': (0.0, ''), 'motions': (8.820390691267096e-17, ''), 'no other motion': (0.0, 'next eigenvalue 2.3e-01 of the largest'), 'exact states': (2.4671622769447924e-16, 'worst: strain 01'), 'energy': (1.3322676295501878e-15, 'worst: strain 01'), 'mass': (5.076465590421388e-16, ''), 'loads': (None, 'no load of its own'), 'assembled': (0.0, ''), 'numbering': (0.3931451612903225, '4 ways to number a cell'), 'turned': (0.3931451612903225, ''), 'refused': (None, 'a grid has no broken cells'), 'convergence': (None, 'test_fem_mms.py, test_fem_mms_extended.py')}
+_______________________ test_c02_2_all_elements[grid H8] _______________________
+
+name = 'grid H8'
+
+    @pytest.mark.parametrize("name", [pytest.param(n, marks=[pytest.mark.slow] if n in SLOW else []) for n in CASES])
+    def test_c02_2_all_elements(name):
+        found = check_element(CASES[name]())
+        print(name, {k: (f.value, f.note) for k, f in found.items()})
+        assert set(found) == set(ELEMENT_CHECKS)
+>       assert not failed_checks(found), {k: (f.value, f.limit, f.note) for k, f in found.items() if f.ok is False}
+E       AssertionError: {'numbering': (0.34090909090909094, 1e-12, '24 ways to number a cell'), 'turned': (0.34090909090909094, 1e-12, '')}
+E       assert not ['numbering', 'turned']
+E        +  where ['numbering', 'turned'] = failed_checks({'symmetric': LawFinding(value=9.225574849513021e-18, limit=1e-12, ok=True, note=''), 'motions': LawFinding(value=9.37...argest'), 'exact states': LawFinding(value=2.4671622769447924e-16, limit=1e-10, ok=True, note='worst: strain 01'), ...})
+
+tests/toporlogy/test_element_checks.py:54: AssertionError
+----------------------------- Captured stdout call -----------------------------
+grid H8 {'symmetric': (9.225574849513021e-18, ''), 'motions': (9.379920987240319e-17, ''), 'no other motion': (0.0, 'next eigenvalue 5.1e-02 of the largest'), 'exact states': (2.4671622769447924e-16, 'worst: strain 01'), 'energy': (9.992007221626409e-16, 'worst: strain 00'), 'mass': (2.9287301483200296e-16, ''), 'loads': (None, 'no load of its own'), 'assembled': (0.0, ''), 'numbering': (0.34090909090909094, '24 ways to number a cell'), 'turned': (0.34090909090909094, ''), 'refused': (None, 'a grid has no broken cells'), 'convergence': (None, 'test_fem_mms.py, test_fem_mms_extended.py')}
+______________________ test_c02_2_all_elements[grid H8IM] ______________________
+
+name = 'grid H8IM'
+
+    @pytest.mark.parametrize("name", [pytest.param(n, marks=[pytest.mark.slow] if n in SLOW else []) for n in CASES])
+    def test_c02_2_all_elements(name):
+        found = check_element(CASES[name]())
+        print(name, {k: (f.value, f.note) for k, f in found.items()})
+        assert set(found) == set(ELEMENT_CHECKS)
+>       assert not failed_checks(found), {k: (f.value, f.limit, f.note) for k, f in found.items() if f.ok is False}
+E       AssertionError: {'numbering': (0.32084095063985374, 1e-12, '24 ways to number a cell'), 'turned': (0.32084095063985374, 1e-12, '')}
+E       assert not ['numbering', 'turned']
+E        +  where ['numbering', 'turned'] = failed_checks({'symmetric': LawFinding(value=0.0, limit=1e-12, ok=True, note=''), 'motions': LawFinding(value=9.793527179474762e-17,...largest'), 'exact states': LawFinding(value=9.251858538542972e-17, limit=1e-10, ok=True, note='worst: strain 12'), ...})
+
+tests/toporlogy/test_element_checks.py:54: AssertionError
+----------------------------- Captured stdout call -----------------------------
+grid H8IM {'symmetric': (0.0, ''), 'motions': (9.793527179474762e-17, ''), 'no other motion': (0.0, 'next eigenvalue 5.1e-02 of the largest'), 'exact states': (9.251858538542972e-17, 'worst: strain 12'), 'energy': (1.7763568394002505e-15, 'worst: bending'), 'mass': (2.9287301483200296e-16, ''), 'loads': (None, 'no load of its own'), 'assembled': (0.0, ''), 'numbering': (0.32084095063985374, '24 ways to number a cell'), 'turned': (0.32084095063985374, ''), 'refused': (None, 'a grid has no broken cells'), 'convergence': (None, 'test_fem_mms.py, test_fem_mms_extended.py')}
+________________________ test_c02_2_all_elements[MITC4] ________________________
+
+name = 'MITC4'
+
+    @pytest.mark.parametrize("name", [pytest.param(n, marks=[pytest.mark.slow] if n in SLOW else []) for n in CASES])
+    def test_c02_2_all_elements(name):
+        found = check_element(CASES[name]())
+        print(name, {k: (f.value, f.note) for k, f in found.items()})
+        assert set(found) == set(ELEMENT_CHECKS)
+>       assert not failed_checks(found), {k: (f.value, f.limit, f.note) for k, f in found.items() if f.ok is False}
+E       AssertionError: {'exact states': (3.1784615494690596, 1e-10, 'worst: shear y')}
+E       assert not ['exact states']
+E        +  where ['exact states'] = failed_checks({'symmetric': LawFinding(value=0.0, limit=1e-12, ok=True, note=''), 'motions': LawFinding(value=1.3181565563528532e-16...the largest'), 'exact states': LawFinding(value=3.1784615494690596, limit=1e-10, ok=False, note='worst: shear y'), ...})
+
+tests/toporlogy/test_element_checks.py:54: AssertionError
+----------------------------- Captured stdout call -----------------------------
+MITC4 {'symmetric': (0.0, ''), 'motions': (1.3181565563528532e-16, ''), 'no other motion': (0.0, 'next eigenvalue 3.2e-03 of the largest'), 'exact states': (3.1784615494690596, 'worst: shear y'), 'energy': (2.09277040141842e-13, 'worst: twist'), 'mass': (3.4673392827594666e-16, ''), 'loads': (None, 'test_laminated_shell.py'), 'assembled': (1.2763601143056453e-16, ''), 'numbering': (3.829080342916936e-16, '4 ways to number a cell'), 'turned': (8.364447676514723e-16, ''), 'refused': (None, 'test_element_checks.py::test_c02_6_refusals'), 'convergence': (-0.025947916971112317, 'l2 2.03 (claimed 2)')}
+=============================== warnings summary ===============================
+tests/toporlogy/test_element_checks.py: 572 warnings
+  /home/claude/venv/lib/python3.13/site-packages/skfem/element/discrete_field.py:77: DeprecationWarning: Writing 'u.value' is unnecessary and can be replaced by 'u'.
+    warn("Writing 'u.value' is unnecessary "
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+============================= slowest 12 durations =============================
+17.62s call     tests/toporlogy/test_element_checks.py::test_c02_5_benchmarks[C02-orders]
+11.20s call     tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[mesh:T4 solid]
+6.08s call     tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[mesh:T10 solid]
+5.25s call     tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[mesh:T4 heat]
+2.70s call     tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[mesh:T10 heat]
+0.76s call     tests/toporlogy/test_element_checks.py::test_c02_5_benchmarks[C02-patch]
+0.63s call     tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[mesh:H8 solid]
+0.49s call     tests/toporlogy/test_element_checks.py::test_c02_5_benchmarks[C02-other-code]
+0.31s call     tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[mesh:H8 heat]
+0.20s call     tests/toporlogy/test_element_checks.py::test_c02_2_solids_without_the_three_meshes[mesh:T10 solid]
+0.14s call     tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[MITC4]
+0.11s call     tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[mesh:T6 plane strain]
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[mesh:T3 plane stress]
+FAILED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[mesh:T3 plane strain]
+FAILED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[grid Q4]
+FAILED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[grid Q4IM]
+FAILED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[grid H8]
+FAILED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[grid H8IM]
+FAILED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[MITC4]
+7 failed, 45 passed, 572 warnings in 47.75s
+
+real	0m51.522s
+user	0m48.333s
+sys	0m2.706s

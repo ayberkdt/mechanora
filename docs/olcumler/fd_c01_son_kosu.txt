@@ -1,0 +1,49 @@
+
+  C01-1b backward error of one solution in the system of the other: 2.0e-16
+.
+  C01-1 displacements: 1.7e-11
+x
+  C01-2 tip: grid -0.165625, triangles -0.166258, 0.38 %
+.
+  grid 2-D: numbers 0.0e+00, symmetric 0.0e+00, rigid motions 8.5e-17, positive 6.3e-02, mass 0.0e+00, conditions 0.0e+00, balance 2.4e-12, repeatable 0.0e+00
+.
+  grid 3-D: numbers 0.0e+00, symmetric 1.0e-17, rigid motions 5.2e-17, positive 7.3e-02, mass 0.0e+00, conditions 0.0e+00, balance 2.6e-15, repeatable 0.0e+00
+.
+  grid, oblique roller and springs: numbers 0.0e+00, symmetric 7.4e-18, rigid motions -, positive 4.3e-01, mass 0.0e+00, conditions 0.0e+00, balance -, repeatable 0.0e+00
+.
+  mesh: numbers 0.0e+00, symmetric 0.0e+00, rigid motions 1.7e-16, positive 2.7e-01, mass 0.0e+00, conditions 0.0e+00, balance 5.5e-15, repeatable 0.0e+00
+.
+  mesh, tie and point: numbers 0.0e+00, symmetric 0.0e+00, rigid motions 1.1e-16, positive 4.1e-03, mass 0.0e+00, conditions 1.9e-16, balance 2.9e-14, repeatable 0.0e+00
+.
+  bolt: numbers 0.0e+00, symmetric 0.0e+00, rigid motions 1.4e-16, positive 5.6e-02, mass 0.0e+00, conditions 5.7e-17, balance 1.1e-16, repeatable 0.0e+00
+.
+  shell: numbers 0.0e+00, symmetric 0.0e+00, rigid motions 6.8e-17, positive 2.4e-03, mass 0.0e+00, conditions 0.0e+00, balance 1.8e-15, repeatable 0.0e+00
+.
+  symmetric: LawFinding(value=9.99999999998651e-07, limit=1e-12, ok=False, note='')
+.
+  rigid motions: LawFinding(value=9.15754229361698e-07, limit=1e-12, ok=False, note='')
+.
+  mass: LawFinding(value=1.9999970001166026e-06, limit=1e-12, ok=False, note='mass 19.44')
+.
+  numbers: LawFinding(value=1.0, limit=0.0, ok=False, note='the groups, the matrices and the loads do not have the same unknowns')
+.
+  conditions: LawFinding(value=1.0, limit=1e-12, ok=False, note='')
+.
+  numbers: LawFinding(value=1.0, limit=0.0, ok=False, note='a value that is not finite')
+.
+  positive: LawFinding(value=-0.259018278240673, limit=1e-13, ok=False, note='smallest pivot of the matrix with a unit diagonal')
+.
+  repeatable: LawFinding(value=1.0, limit=0.0, ok=False, note='two calls gave two digests')
+........
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_structure.py::test_c01_1_displacements_as_registered - pre-registered C01-1, displacements: 1.7e-11 against 1e-12; the limit left out the condition of the system (about 1e5 times the rounding of the matrix); see C01-1b (FD_C01_structure.md)
+24 passed, 1 xfailed in 2.27s

@@ -1,0 +1,34 @@
+# A lug of printed metal. It yields at 654 MPa along the direction in which it was built and at 747 MPa across it, so
+# the way it stands in the printer decides how far its bore flows. Here it lies: built across the pull. Try
+# axis: [1, 0, 0] for one that stands.
+# The yield stresses are published means of 12 specimens of IN625, laser powder bed fusion, as built, scan strategy XY
+# (Moser et al. 2024, doi 10.1007/s40192-023-00333-3, CC BY 4.0). Between the measured directions Hill's law missed
+# that metal by 23 MPa in a blind comparison (docs/foundations/prereg/SB5b_in625_orientation.md). One modulus for all
+# directions and a straight line for the hardening are simplifications.
+#   python -m toporlogy analyse examples/analysis/printed_lug.yaml
+name: printed lug
+units: {length: mm, force: N}
+plane: stress
+thickness: 5
+part:
+  type: drawing
+  outline: {type: rectangle, lo: [0, 0], hi: [60, 30], radii: [0, 8, 8, 0]}
+  holes: [{type: circle, centre: [44, 15], radius: 7, name: bore}]
+mesh: {size: 4, near: {bore: 1.2}}
+material:
+  E: 165 GPa
+  nu: 0.3
+  yield: 653.8 MPa                                                                  # along the axis
+  law: {type: hill, between: 721.1 MPa, across: 746.8 MPa, hardening: 2.7 GPa, axis: [0, 1, 0]}
+supports: [{type: fixed, where: left}]
+loads: {pull: [{type: bearing, where: bore, force: [36 kN, 0]}]}
+history:
+  loads: {pull: {table: [[0, 0], [1, 1], [2, 0]]}}
+  step: 0.2
+  report: {at work: 1, released: 2}
+results:
+  - {strain: plastic, where: bore}
+  - {stress: normal, direction: [0, 1, 0], where: bore, name: pull between the layers}
+limits:
+  - {strain: plastic, upper: 0.01}
+  - {stress: shear, direction: [0, 1, 0], upper: 450 MPa, cases: [at work]}          # along the layers

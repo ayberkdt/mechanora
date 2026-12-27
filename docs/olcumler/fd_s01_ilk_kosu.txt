@@ -1,0 +1,130 @@
+........FF.F..F.......                                                   [100%]
+=================================== FAILURES ===================================
+_______________________ test_s01_3_bodies_that_can_move ________________________
+
+    def test_s01_3_bodies_that_can_move():
+        m = perturb(rectangle(12, 8), 0.015, seed=2)
+        p = ElasticProblem(m, isotropic_plane_strain(1.0, 0.3))
+        K, N = p.K, rigid_modes(m.points, 2)
+        balanced = p.body_force(lambda X: np.stack([np.cos(2 * np.pi * X[:, 0]), 0 * X[:, 0]], axis=1))
+        balanced -= N @ np.linalg.lstsq(N, balanced, rcond=None)[0]
+        for kind in ("spd", "symmetric_indefinite", "general"):
+            r = solve_linear(K, balanced, kind)
+>           assert r.report.status == "singular" and not r.report.ok and np.isnan(r.raw).all(), (kind, r.report)
+E           AssertionError: ('spd', LinearReport(kind='spd', numbers='real', n=234, cases=1, method='direct', status='not definite', reason='decla...itioner='', condition=None, null_space=0, factor_nnz=8550, work_bytes=None, setup_s=0.001373722000153066, solve_s=0.0))
+E           assert ('not definite' == 'singular'
+E             
+E             - singular
+E             + not definite)
+
+tests/toporlogy/test_linear_system.py:186: AssertionError
+_________________________ test_s01_4_units_and_scales __________________________
+
+    def test_s01_4_units_and_scales():
+        for name in ("elastic", "mixed", "damped", "flowing"):
+            kind, A = matrices()[name]
+            x, b = known(A, 1, 7)
+            for factor in (1e-12, 1e12):
+                r = solve_linear(factor * A, factor * b, kind)
+                assert np.abs(r.x - x).max() <= 1e-9 * np.abs(x).max(), (name, factor)
+            d = 10.0 ** RNG(8).uniform(-6, 6, A.shape[0])
+            e = d if kind != "general" else 10.0 ** RNG(9).uniform(-6, 6, A.shape[0])
+            S = sp.csr_matrix(sp.diags(d) @ A @ sp.diags(e))                                   # other units for every unknown
+            if kind != "general":
+                T = S.conj().T if kind != "complex_symmetric" else S.T
+                S = sp.csr_matrix(0.5 * (S + T))
+            r = solve_linear(S, d[:, None] * b, kind)
+            far = np.abs(e[:, None] * r.x - x).max() / np.abs(x).max()
+            print(f"{name}: twelve decades of units, error {far:.1e}, condition of the scaled matrix {r.report.condition:.1e}, plain "
+                  f"{solve_linear(A, b, kind).report.condition:.1e}")
+            assert r.report.ok and far <= 1e-8, (name, far)
+            E, r1, c1 = equilibrated(S, kind != "general")
+            top = np.asarray(abs(E).max(axis=1).todense()).ravel(), np.asarray(abs(E).max(axis=0).todense()).ravel()
+>           assert min(t.min() for t in top) >= 0.35 and max(t.max() for t in top) <= 2.9
+E           assert (np.float64(0.2898094444726331) >= 0.35)
+E            +  where np.float64(0.2898094444726331) = min(<generator object test_s01_4_units_and_scales.<locals>.<genexpr> at 0x7fd0b93c2670>)
+
+tests/toporlogy/test_linear_system.py:241: AssertionError
+----------------------------- Captured stdout call -----------------------------
+elastic: twelve decades of units, error 3.8e-14, condition of the scaled matrix 5.6e+04, plain 4.1e+04
+mixed: twelve decades of units, error 2.7e-13, condition of the scaled matrix 8.9e+03, plain 1.5e+03
+__________________________ test_s01_6_definite_or_not __________________________
+
+    def test_s01_6_definite_or_not():
+        """The answer of the pivots against the eigenvalues; the block matrix of L2c, which the old path solves in silence."""
+        rng, seen = RNG(6), {True: 0, False: 0}
+        for i in range(300):
+            n = int(rng.integers(2, 25))
+            Q = np.linalg.qr(rng.normal(size=(n, n)) + (1j * rng.normal(size=(n, n)) if i % 3 == 0 else 0))[0]
+            w = 10.0 ** rng.uniform(-3, 3, n)
+            if i % 2:
+                w[: int(rng.integers(1, n + 1))] *= -1
+            A = Q @ np.diag(w) @ Q.conj().T
+            A = 0.5 * (A + A.conj().T)
+            want = bool(np.linalg.eigvalsh(A)[0] > 0)
+            r = solve_linear(A, np.ones(n), "spd").report
+            assert (r.status == "converged") is want and (want or r.status == "not definite"), (i, r.status, r.reason, np.linalg.eigvalsh(A)[:2])
+            seen[want] += 1
+            if i % 3:
+>               assert (symmetric_pivots(A).min() > 0) is want or not want
+E               assert ((np.float64(0.0008645997089624657) > 0) is True or not True)
+E                +  where np.float64(0.0008645997089624657) = <built-in method min of numpy.ndarray object at 0x7fd0b9132c70>()
+E                +    where <built-in method min of numpy.ndarray object at 0x7fd0b9132c70> = array([1.00000000e+00, 6.60656057e-01, 2.81738231e-01, 4.39619968e-02,\n       4.96079783e-03, 8.64599709e-04]).min
+E                +      where array([1.00000000e+00, 6.60656057e-01, 2.81738231e-01, 4.39619968e-02,\n       4.96079783e-03, 8.64599709e-04]) = symmetric_pivots(array([[  40.41999999,   26.70935656,  -65.78555638,   57.91392804,\n          49.62357161,  -11.75158003],\n       [  2....26451467],\n       [ -11.75158003,   -6.88735094,   22.64899541,  -16.48906787,\n         -14.26451467,   10.06829924]]))
+
+tests/toporlogy/test_linear_system.py:304: AssertionError
+______________________ test_s01_9_reports_reach_the_user _______________________
+
+    def test_s01_9_reports_reach_the_user():
+        m = rectangle(16, 8, 2.0, 1.0)
+        part = ElasticModel(m, Elastic(200e3, 0.3)).fix("left").force("right", [0.0, -10.0]).force("top", [5.0, 0.0], case="other")
+        s = static_solution(part)
+        r = s.info["solve"]
+        assert r.ok and r.method == "direct" and r.kind == "spd" and r.cases == 2 and r.backward_error <= 1e-15 and r.condition > 1e2
+        it = static_solution(part, "cg")
+        assert it.info["solve"].method == "cg" and np.abs(it.U - s.U).max() <= 1e-5 * np.abs(s.U).max()
+        sol = part.solve()
+        assert np.abs(sol.U - s.U).max() <= 1e-10 * np.abs(s.U).max()
+        assert sol.info["solve"].ok and sol.info["solve"].backward_error <= 1e-13 and sol.info["solve"].method.startswith("direct")
+>       assert part.solve("iterative").info["solve"].preconditioner == "multigrid"
+E       AssertionError: assert '' == 'multigrid'
+E         
+E         - multigrid
+
+tests/toporlogy/test_linear_system.py:413: AssertionError
+=============================== warnings summary ===============================
+tests/toporlogy/test_linear_system.py::test_s01_7_no_false_success
+  /usr/local/lib/python3.13/site-packages/numpy/linalg/_linalg.py:2831: RuntimeWarning: overflow encountered in dot
+    sqnorm = x.dot(x)
+
+tests/toporlogy/test_linear_system.py::test_s01_7_no_false_success
+  /home/claude/toporlogy/src/toporlogy/solvers/linear_system.py:207: RuntimeWarning: overflow encountered in matmul
+    h = V[:j + 1].conj() @ w
+
+tests/toporlogy/test_linear_system.py::test_s01_7_no_false_success
+  /home/claude/toporlogy/src/toporlogy/solvers/linear_system.py:208: RuntimeWarning: invalid value encountered in subtract
+    w = w - h @ V[:j + 1]
+
+tests/toporlogy/test_linear_system.py::test_s01_7_no_false_success
+  /home/claude/toporlogy/src/toporlogy/solvers/linear_system.py:209: RuntimeWarning: invalid value encountered in add
+    H[:j + 1, j] += h
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+============================= slowest 6 durations ==============================
+0.12s call     tests/toporlogy/test_linear_system.py::test_s02_3_restarts_memory_and_standstill
+0.12s call     tests/toporlogy/test_linear_system.py::test_s01_1_every_method_that_fits[elastic]
+0.09s call     tests/toporlogy/test_linear_system.py::test_s01_1_every_method_that_fits[vibrating]
+0.09s call     tests/toporlogy/test_linear_system.py::test_s01_1_every_method_that_fits[mixed]
+0.08s call     tests/toporlogy/test_linear_system.py::test_s01_1_every_method_that_fits[damped]
+0.08s call     tests/toporlogy/test_linear_system.py::test_s02_6_iterations_and_size
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_linear_system.py::test_s01_3_bodies_that_can_move
+FAILED tests/toporlogy/test_linear_system.py::test_s01_4_units_and_scales - a...
+FAILED tests/toporlogy/test_linear_system.py::test_s01_6_definite_or_not - as...
+FAILED tests/toporlogy/test_linear_system.py::test_s01_9_reports_reach_the_user
+4 failed, 18 passed, 4 warnings in 1.23s
+
+real	0m4.054s
+user	0m3.706s
+sys	0m0.319s

@@ -8,14 +8,18 @@ legacy normalized :class:`toporlogy.core.constitutive.NeoHooke` and :class:`Sain
 Contract (that of :mod:`toporlogy.core.constitutive` for ``finite`` kinematics): input the displacement gradient
 H = F − I; output the second Piola–Kirchhoff stress S (Voigt, physical shear) and ℂ = ∂S/∂E (Voigt, engineering-shear
 E), the energy ψ per unit reference volume on request. Other measures follow from :mod:`toporlogy.core.tensor`
-(P = F S, σ = F S Fᵀ / J). 3-D and 2-D plane strain (F₃₃ = 1); plane stress is refused (not implemented for these
-laws).
+(P = F S, σ = F S Fᵀ / J). 3-D and 2-D plane strain (F₃₃ = 1); plane stress through
+:class:`~toporlogy.core.plane_stress.PlaneStress`.
 
 Energy split (decoupled, compressible): ψ = ψ_iso(C̄) + U(J) [+ ψ_f(I₄)], C̄ = J^(−2/3) C, Ī₁ = tr C̄,
 Ī₂ = ½((tr C̄)² − tr C̄²), U(J) = ½κ (ln J)² (the chosen volumetric option; it is not a polyconvexity statement).
 Small-strain limit: shear modulus μ₀, bulk modulus κ (each law states its μ₀).
 
 * :class:`MooneyRivlin`: ψ_iso = C10 (Ī₁ − 3) + C01 (Ī₂ − 3), μ₀ = 2(C10 + C01); admissible C10 > 0, C01 ≥ 0.
+* :class:`Yeoh`: ψ_iso = C10 x + C20 x² + C30 x³ with x = Ī₁ − 3, μ₀ = 2 C10; admissible C10 > 0, C30 ≥ 0 and
+  C20 > −√(3 C10 C30), so that ∂ψ/∂Ī₁ > 0 at every stretch (the shear stress never turns back). Measured rubber often
+  has C20 < 0: softer at middle strains, stiffer at large ones
+  (``docs/foundations/prereg/FD_M03_rubber.md``).
 * :class:`Ogden`: ψ_iso = Σ_i (2μ_i/α_i²)(λ̄₁^α_i + λ̄₂^α_i + λ̄₃^α_i − 3), μ₀ = Σ μ_i; α_i ≠ 0 and μ_i > 0
   (in this convention each term contributes μ_i to the small-strain shear modulus for either sign of α_i; the other
   common convention Σ (μ_i/α_i)(…) needs μ_i α_i > 0 instead — the two are not mixed). Evaluated as
@@ -48,8 +52,9 @@ from toporlogy.core import tensor as T
 from toporlogy.core.constitutive import (InadmissibleState, Kinematics, MaterialRequest, MaterialResponse)
 from toporlogy.core.spectral import spectral_frechet, spectral_function
 from toporlogy.core.validity import warn_unusual
+from toporlogy.references import cite
 
-__all__ = ["MooneyRivlin", "Ogden", "Gent", "ArrudaBoyce", "FiberTension", "ARRUDA_BOYCE_COEFFICIENTS",
+__all__ = ["MooneyRivlin", "Yeoh", "Ogden", "Gent", "ArrudaBoyce", "FiberTension", "ARRUDA_BOYCE_COEFFICIENTS",
            "arruda_boyce_mu0"]
 
 ARRUDA_BOYCE_COEFFICIENTS = (1.0 / 2.0, 1.0 / 20.0, 11.0 / 1050.0, 19.0 / 7000.0, 519.0 / 673750.0)
@@ -178,7 +183,8 @@ class _PhysicalHyperelastic:
         if kin.measure != "finite":
             raise ValueError(f"{self.name} is a finite-strain model, got {kin.measure} kinematics")
         if kin.dim == 2 and kin.plane != "strain":
-            raise ValueError(f"{self.name}: 2-D plane strain only (plane stress is not implemented for this law)")
+            raise ValueError(f"{self.name}: 2-D plane strain only; for plane stress wrap the law, "
+                             "toporlogy.core.plane_stress.PlaneStress(law)")
         C, J = _kinematic_c(kin)
         S3, C4, psi, diag = self.response(C, J, tangent=request.tangent)
         C6 = None if C4 is None else T.tensor_to_stiffness(C4)
@@ -204,6 +210,31 @@ class MooneyRivlin(_PhysicalHyperelastic):
     def _iso(self, I1b: np.ndarray, I2b: np.ndarray) -> tuple[np.ndarray, ...]:
         z = np.zeros_like(I1b)
         return (self.C10 * (I1b - 3.0) + self.C01 * (I2b - 3.0), self.C10 + z, self.C01 + z, z, z, z)
+
+
+@cite("yeoh_1993")
+class Yeoh(_PhysicalHyperelastic):
+    """ψ = C10 x + C20 x² + C30 x³ + ½κ (ln J)² with x = Ī₁ − 3; μ₀ = 2 C10. C10 > 0, C30 ≥ 0, κ > 0 [Pa] and
+    C20 > −√(3 C10 C30) (module notes)."""
+
+    name = "yeoh"
+
+    def __init__(self, C10: float, C20: float, C30: float, kappa: float) -> None:
+        self.C10, self.C20, self.C30 = _pos("C10", C10), float(C20), _pos("C30", C30, strict=False)
+        self.kappa = _pos("kappa", kappa)
+        self.mu0 = 2.0 * self.C10
+        if not math.isfinite(self.C20) or (self.C20 < 0.0 and self.C20 ** 2 >= 3.0 * self.C10 * self.C30):
+            at = -self.C10 / (2.0 * self.C20) if self.C30 == 0.0 and self.C20 < 0.0 else \
+                (-self.C20 - math.sqrt(self.C20 ** 2 - 3.0 * self.C10 * self.C30)) / (3.0 * self.C30) \
+                if math.isfinite(self.C20) else math.nan
+            raise ValueError(f"Yeoh: C20 must be above -sqrt(3 C10 C30) = {-math.sqrt(3.0 * self.C10 * self.C30):.6g}, "
+                             f"got {C20!r}: from I1 - 3 = {at:.4g} on the material would pull itself apart (the energy "
+                             "falls with the strain)")
+
+    def _iso(self, I1b: np.ndarray, I2b: np.ndarray) -> tuple[np.ndarray, ...]:
+        x, z = I1b - 3.0, np.zeros_like(I1b)
+        return (x * (self.C10 + x * (self.C20 + x * self.C30)),
+                self.C10 + x * (2.0 * self.C20 + 3.0 * self.C30 * x), z, 2.0 * self.C20 + 6.0 * self.C30 * x, z, z)
 
 
 class Gent(_PhysicalHyperelastic):

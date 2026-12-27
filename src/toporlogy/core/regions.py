@@ -35,6 +35,7 @@ class MaterialRegions:
             raise ValueError("MaterialRegions: all laws must use the same strain measure and the same kind of units, "
                              "got " + ", ".join(sorted({f"{m.name}: {m.kinematics}" for m in self.laws})))
         self.kinematics, self.physical = kinds.pop()
+        self.plane_stress = all(getattr(m, "plane_stress", False) for m in self.laws)
         self.points = [np.flatnonzero(self.index == k) for k in range(len(self.laws))]
         shapes: dict[str, tuple[int, ...]] = {}
         for m in self.laws:

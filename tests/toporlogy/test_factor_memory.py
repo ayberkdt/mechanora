@@ -14,7 +14,7 @@ from toporlogy.core.linear_elastic import isotropic_stiffness
 from toporlogy.core.viscoplastic import DruckerPrager, PhysicalJ2
 from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.assembly import Pattern
-from toporlogy.fem.mesh.history import HistoryProblem, _StepProblem
+from toporlogy.fem.mesh.history import HistoryProblem, _Free, _StepProblem
 from toporlogy.fem.mesh.mesh import box, rectangle
 from toporlogy.fem.mesh.problem import ElasticProblem
 from toporlogy.solvers.diagnostics import StepCost
@@ -172,7 +172,7 @@ def test_mm6_what_is_kept() -> None:
     assert kept == []
     held = m.dofs(m.nodes_where(lambda X: X[:, 0] < 1e-9))
     free = np.setdiff1d(np.arange(p.ndof), held)
-    prob = _StepProblem(p, TimeStep(0.0, 1.0), np.ones(p.ndof), free, np.zeros(p.ndof), False, StepCost())
+    prob = _StepProblem(p, TimeStep(0.0, 1.0), np.ones(p.ndof), _Free(free, np.zeros(p.ndof), held), False, StepCost())
     lin = prob.linearize(np.zeros(len(free)))
     assert lin.matrix.shape == (p.ne, 24, 24)
     prob.solve(lin, lin.residual)

@@ -4,6 +4,9 @@
  "summary": "conjugate gradients with smoothed aggregation on the rigid motions, quadratic cells over their linear ones",
  "implementations": [
   {
+   "symbol": "toporlogy.solvers.amg.columns"
+  },
+  {
    "symbol": "toporlogy.solvers.amg.conjugate_gradients"
   },
   {
@@ -19,13 +22,25 @@
    "symbol": "toporlogy.fem.mesh.iterative.solve_with_multigrid"
   },
   {
+   "symbol": "toporlogy.fem.mesh.iterative.solve_without_matrix"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.assembly.assemble_vector"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.matrix_free.why_not"
   },
   {
    "symbol": "toporlogy.fem.mesh.assembly.Pattern.assemble"
   },
   {
    "symbol": "toporlogy.fem.mesh.assembly.Pattern.assemble_parts"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.matrix_free.CellProducts.matrices"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.matrix_free.CellStiffness.matrix"
   }
  ],
  "citations": [
@@ -53,7 +68,7 @@
   }
  ],
  "limitations": [
-  "Shown for: blocks, slender beams, plates, ties, bolts, cyclic sectors; up to 980 100 unknowns. Not shown: Thin walls with one layer of cells and nearly incompressible material need several times as many iterations. Times were measured on one shared machine only."
+  "Shown for: blocks, slender beams, plates, ties, bolts, cyclic sectors; up to 3 149 280 unknowns. Not shown: Thin walls with one layer of cells and nearly incompressible material need several times as many iterations. Times were measured on one shared machine only."
  ],
  "required_claims": [
   {
@@ -72,7 +87,33 @@
       "test_multigrid.py::test_mg7_natural_frequencies[True]",
       "test_multigrid.py::test_mg7_natural_frequencies[False]",
       "test_multigrid.py::test_mg3_iterations_do_not_grow[T10]",
-      "test_multigrid.py::test_mg3_iterations_do_not_grow[H8]"
+      "test_multigrid.py::test_mg3_iterations_do_not_grow[H8]",
+      "test_matrix_free.py::test_mf1_products[T3-straight]",
+      "test_matrix_free.py::test_mf1_products[T3-curved]",
+      "test_matrix_free.py::test_mf1_products[T6-straight]",
+      "test_matrix_free.py::test_mf1_products[T6-curved]",
+      "test_matrix_free.py::test_mf1_products[T7-straight]",
+      "test_matrix_free.py::test_mf1_products[T7-curved]",
+      "test_matrix_free.py::test_mf1_products[Q4-straight]",
+      "test_matrix_free.py::test_mf1_products[Q4-curved]",
+      "test_matrix_free.py::test_mf1_products[Q9-straight]",
+      "test_matrix_free.py::test_mf1_products[Q9-curved]",
+      "test_matrix_free.py::test_mf1_products[T4-straight]",
+      "test_matrix_free.py::test_mf1_products[T4-curved]",
+      "test_matrix_free.py::test_mf1_products[T10-straight]",
+      "test_matrix_free.py::test_mf1_products[T10-curved]",
+      "test_matrix_free.py::test_mf1_products[T11-straight]",
+      "test_matrix_free.py::test_mf1_products[T11-curved]",
+      "test_matrix_free.py::test_mf1_products[H8-straight]",
+      "test_matrix_free.py::test_mf1_products[H8-curved]",
+      "test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix[tie]",
+      "test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix[rigid point]",
+      "test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix[elastic point]",
+      "test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix[sector]",
+      "test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix[bolt]",
+      "test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix[oblique]",
+      "test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix[flat]",
+      "test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix[plate]"
      ]
     }
    },

@@ -113,3 +113,8 @@ rejected step.
 off (`monkeypatch` of `_singular_predictor`) and keeps the same asserts and thresholds; renamed
 `test_n4b_r07_exactly_singular_accepted_point_breaks_the_old_predictor`. The desired behaviour is R1 / R6a here.
 
+## Closed later (27 December 2026)
+
+The finding above, a step whose predicted point lies within a few ulps of a limit point, is closed: the corrector solves the
+bordered system of the equations and the length where K is singular up to rounding. `test_path_direction.py` takes 98 step
+lengths within 3000 ulps of w₁; 38 of them did not reach the end before, now all do. Record: `FD_S04_beyond.md`, "Found later".

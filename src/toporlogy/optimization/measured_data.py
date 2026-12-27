@@ -62,6 +62,11 @@ class MeasuredData:
     def __len__(self) -> int:
         return len(self.roles)
 
+    @property
+    def names(self) -> tuple[tuple[str, ...], tuple[str, ...]]:
+        """The columns of numbers and those of text."""
+        return tuple(self._numbers), tuple(self._texts)
+
     def rows(self, role: str | None = None) -> np.ndarray:
         """Numbers of the rows with this role (all rows without one)."""
         if role is not None and role not in MEASURED_ROLES:

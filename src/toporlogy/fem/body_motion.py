@@ -45,17 +45,20 @@ __all__ = ["BodyFrame", "BodyMotion", "MeanMotion", "determinate_supports", "rig
 
 def rigid_motions(X: Any, about: Any = None, per_node: int | None = None) -> np.ndarray:
     """(nn · per_node, 3 or 6) unit translations and unit rotations about the point ``about`` (default the origin) of
-    the nodes ``X`` (nn, dim), numbered node by node. ``per_node`` = 6 in space: displacements and rotations."""
+    the nodes ``X`` (nn, dim), numbered node by node. ``per_node`` = 6 in space, 3 in the plane: displacements and
+    rotations."""
     X = np.asarray(X, float)
     nn, dim = X.shape
     c = dim if per_node is None else int(per_node)
-    if dim not in (2, 3) or c not in ((2,) if dim == 2 else (3, 6)):
-        raise ValueError(f"nodes in the plane have 2 degrees of freedom, in space 3 or 6; got dim {dim}, {c}")
+    if dim not in (2, 3) or c not in ((2, 3) if dim == 2 else (3, 6)):
+        raise ValueError(f"nodes in the plane have 2 or 3 degrees of freedom, in space 3 or 6; got dim {dim}, {c}")
     Y = X - (0.0 if about is None else np.asarray(about, float).reshape(-1)[:dim])
     R = np.zeros((nn, c, 3 if dim == 2 else 6))
     R[:, :dim, :dim] = np.eye(dim)
     if dim == 2:
         R[:, 0, 2], R[:, 1, 2] = -Y[:, 1], Y[:, 0]
+        if c == 3:
+            R[:, 2, 2] = 1.0
     else:
         for i, j, k in ((0, 1, 2), (1, 2, 0), (2, 0, 1)):                             # e_i × y = y_j e_k − y_k e_j
             R[:, k, 3 + i], R[:, j, 3 + i] = Y[:, j], -Y[:, k]
@@ -150,6 +153,8 @@ class BodyMotion:
     @property
     def distribution(self) -> MassDistribution:
         """Mass, centre and inertia of the mass matrix. Plane bodies lie in z = 0 and have no thickness."""
+        if self.dim == 2 and self.per_node == 3:
+            raise ValueError("a plane frame has a moment of inertia about z only (A[2, 2]), not those about x and y")
         if self.per_node == 6:
             S = 0.5 * np.trace(self.A[3:, 3:]) * np.eye(3) - self.A[3:, 3:]
         else:

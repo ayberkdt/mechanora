@@ -1,0 +1,87 @@
+benchmark: B05
+title: Heat through a slab, and a bar warmed between fixed ends
+tasks: [H01, H02]
+registered: 2026-12-26
+source:
+  kind: analytic
+  what: Fourier's law with constant conductivity; Hooke's law with a free thermal strain
+  read: derived here
+level: E2
+data: synthetic
+geometry: {L: 0.1 m, H: 0.02 m}
+material: {k: 10 W/(m K), E: 70 GPa, nu: 0.33, alpha: 23e-6 1/K}
+loads: {T_left: 300 K, T_right: 400 K, warming: 50 delta_degC}
+supports:
+  - slab with given temperatures at x = 0 and x = L and no heat through its sides
+  - bar without motion along x at both ends, free to grow across (one side face without motion along y, one along z)
+run:
+  case: slab_and_held_bar
+  options: {plane: Q4, solid: H8}
+  levels:
+    - {cells: 1}
+    - {cells: 3}
+  budget: {seconds: 60, megabytes: 1000}
+quantities:
+  - name: flux
+    unit: W/m^2
+    value: -10000 W/m^2
+    formula: -k * (T_right - T_left) / L
+    metric: relative
+    limit: 1e-10
+    every: true
+    reason: the elements hold a linear temperature exactly
+  - name: flux_deviation
+    unit: W/m^2
+    value: 0 W/m^2
+    metric: absolute
+    limit: 1e-6 W/m^2
+    every: true
+    reason: largest difference of any component at any point from the mean; 1e-10 of the flux
+  - name: middle
+    unit: K
+    value: 350 K
+    formula: (T_left + T_right) / 2
+    metric: relative
+    limit: 1e-10
+    every: true
+    reason: as for the flux
+  - name: heat_balance
+    unit: 1
+    value: 0
+    metric: absolute
+    limit: 1e-10
+    every: true
+    reason: heat into the slab over the heat through it; a sum without discretisation error
+  - name: held_stress
+    unit: Pa
+    value: -80.5 MPa
+    formula: -E * alpha * warming
+    metric: relative
+    limit: 1e-10
+    every: true
+    reason: constant strain and stress, held exactly by the elements
+  - name: held_across
+    unit: Pa
+    value: 0 Pa
+    metric: absolute
+    limit: 0.01 Pa
+    every: true
+    reason: free sides, 1e-10 of the stress along the bar
+  - name: free_stress
+    unit: Pa
+    value: 0 Pa
+    metric: absolute
+    limit: 0.01 Pa
+    every: true
+    reason: a body that may grow has no stress; same measure as above
+  - name: free_expansion
+    unit: m
+    formula: alpha * warming * L
+    metric: relative
+    limit: 1e-10
+    every: true
+    reason: as for the held stress
+falsifier: a stress in the free bar, a flux along the temperature gradient, or a stress in the held bar with the wrong sign
+limits:
+  - constant numbers of the material, steady state, small strains
+  - temperature and stress are calculated one after the other; the coupling back is not looked at

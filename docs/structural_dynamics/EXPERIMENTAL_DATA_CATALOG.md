@@ -1,5 +1,7 @@
 # Deneysel veri kataloğu
 
+Bütün ölçüm verilerinin güncel ve denetlenen listesi: [DATASETS.md](../foundation_plan/DATASETS.md) (`science/datasets.yaml`). Bu sayfa titreşim programının ilk araştırmasını ve ED1 için kör tahmini saklar.
+
 Erişim durumu 25 Aralık 2026. "Kapalı": bu oturumun ağ ayarı siteye izin vermiyor; veri açık olabilir.
 
 | No | Veri | Ölçülen | Lisans | Kaynak | Durum |

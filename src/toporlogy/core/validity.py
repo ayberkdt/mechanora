@@ -317,7 +317,8 @@ QUANTITIES: Mapping[str, tuple[str, str, float, bool]] = {
 @dataclass(frozen=True)
 class Excess:
     """A quantity outside its range: the ``value`` farthest out, the range, the cell with it and the share of the
-    volume that is outside."""
+    volume that is outside. ``of``: whose range it is, when it is not that of the whole calculation; the share is then
+    one of the volume to which it belongs."""
 
     quantity: str
     value: float
@@ -325,12 +326,14 @@ class Excess:
     high: float
     cell: int
     share: float
+    of: str = ""
 
     def __str__(self) -> str:
         _, unit, f, both = QUANTITIES[self.quantity]
         limit = f"[{self.low * f:.4g}, {self.high * f:.4g}]" if both else f"the limit {self.high * f:.4g}"
-        return (f"{self.quantity} {self.value * f:.4g}{' ' + unit if unit else ''} against {limit} (cell {self.cell}, "
-                f"{100.0 * self.share:.3g} % of the volume outside)")
+        return ((f"{self.of}: " if self.of else "") + f"{self.quantity} {self.value * f:.4g}"
+                f"{' ' + unit if unit else ''} against {limit} (cell {self.cell}, {100.0 * self.share:.3g} % of the "
+                "volume outside)")
 
 
 def effective_ranges(ranges: Mapping[str, tuple[float, float]]) -> dict[str, tuple[float, float]]:
@@ -430,7 +433,7 @@ def limits_of(model: Any, numeric: bool = False) -> tuple[Limit, ...]:
     from toporlogy.core.creep import NortonBaileyCreep, NortonCreep
     from toporlogy.core.creep_plasticity import CreepPlasticJ2
     from toporlogy.core.finite_plasticity import FinitePerzynaHencky
-    from toporlogy.core.hyperelastic import ArrudaBoyce, FiberTension, Gent, MooneyRivlin, Ogden
+    from toporlogy.core.hyperelastic import ArrudaBoyce, FiberTension, Gent, MooneyRivlin, Ogden, Yeoh
     from toporlogy.core.viscoplastic import Perzyna
     out: list[Limit] = []
     if isinstance(model, CohesiveLaw):
@@ -460,6 +463,10 @@ def limits_of(model: Any, numeric: bool = False) -> tuple[Limit, ...]:
         out.append(Limit("not proven", "strong ellipticity", "C01 multiplies the isochoric second invariant, which is "
                          "not polyconvex; ellipticity_range gives the stretches of this law", _HN + ", Lemma 2.4",
                          {"alpha": -2.0}))
+    if isinstance(base, Yeoh) and base.C20 < 0.0:
+        out.append(Limit("not proven", "strong ellipticity", f"C20 = {base.C20:g} is negative: the energy rises with "
+                         "the first invariant everywhere but is not convex in it; ellipticity_range gives the "
+                         "stretches of this law", _OWN, {"C20": base.C20}))
     if isinstance(base, Ogden):
         for a in (a for a in base.alpha if not ogden_term_polyconvex(a)):
             small = abs(a) < 1.0
@@ -468,7 +475,7 @@ def limits_of(model: Any, numeric: bool = False) -> tuple[Limit, ...]:
                              "body either" if small else "") + "; ellipticity_range gives the stretches of this law",
                              _OWN + (" and Ball (1977) as cited in arXiv 2612.12827" if small else ""),
                              {"alpha": float(a)}, warn=small))
-    if isinstance(base, (MooneyRivlin, Gent, ArrudaBoyce, Ogden)):
+    if isinstance(base, (MooneyRivlin, Yeoh, Gent, ArrudaBoyce, Ogden)):
         out.append(Limit("bounded", "volume", "the volumetric energy (ln J)^2 is convex up to J = e", _HN + ", Table 4",
                          {"J": math.e}))
     if isinstance(base, ArrudaBoyce):

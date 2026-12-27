@@ -1,0 +1,57 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.cad_meshes",
+ "summary": "V_mesh = V, A_mesh(face) = A(face) within 2 %",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.cad.cad_mesh"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.cad_worker.run"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.cad_meshes_1",
+   "kind": "analytic",
+   "description": "gmsh with its OpenCASCADE kernel is installed",
+   "checker": null
+  },
+  {
+   "id": "A.cad_meshes_2",
+   "kind": "analytic",
+   "description": "the geometry of the file is sound",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: solids of planes, cylinders, cones, spheres and tori; T4 and T10; gmsh 5.0.0. Not shown: Files of other CAD programs, geometry with gaps, free-form surfaces, thin walls with more than one layer."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.cad_meshes#main",
+   "proposition": "The solid of a STEP file is meshed with its volume, its faces, its bodies and its unit, or not at all; cells whose size changes from place to place reach the same estimated error with a sixth of the unknowns.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_cad_meshes.py::test_cm1_volumes_and_areas[cylinder]",
+      "test_cad_meshes.py::test_cm1_volumes_and_areas[plate]",
+      "test_cad_meshes.py::test_cm1_volumes_and_areas[holed]",
+      "test_cad_meshes.py::test_cm1_volumes_and_areas[octant]",
+      "test_cad_meshes.py::test_cm1_volumes_and_areas[frustum]",
+      "test_cad_meshes.py::test_cm1_volumes_and_areas[torus]",
+      "test_cad_meshes.py::test_cm1_volumes_and_areas[rib]",
+      "test_cad_meshes.py::test_cm1_volumes_and_areas[sheet]",
+      "test_cad_meshes.py::test_cm1_volumes_and_areas[pinned]",
+      "test_cad_meshes.py::test_cm8_a_hollow_sphere[1.0-limits1]",
+      "test_cad_meshes.py::test_cm7_refinement_with_graded_cells"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

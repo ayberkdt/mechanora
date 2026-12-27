@@ -20,7 +20,7 @@ from toporlogy.core.cohesive import CohesiveLaw
 from toporlogy.core.constitutive import TimeStep
 from toporlogy.core.cyclic_plasticity import Chaboche
 from toporlogy.core.finite_plasticity import FiniteJ2Hencky
-from toporlogy.core.hyperelastic import ArrudaBoyce, Gent, MooneyRivlin, Ogden
+from toporlogy.core.hyperelastic import ArrudaBoyce, Gent, MooneyRivlin, Ogden, Yeoh
 from toporlogy.core.linear_elastic import isotropic_moduli
 from toporlogy.core.material import Orthotropic
 from toporlogy.core.properties import Constant, IsotropicModuliOfT, PropertyFunction, ThermoElasticPoint
@@ -291,6 +291,7 @@ BUILT: dict[str, tuple[dict[str, Any], Any]] = {
                              {"stress": [-900.0, 900.0]}), FiniteJ2Hencky(iso.K, iso.G, 400e6, hardening=2e9)),
     "mooney_rivlin": (model_card("mooney_rivlin", {"C10": 0.35, "C01": 0.15, "kappa": 1000.0}, RUBBER),
                       MooneyRivlin(0.35e6, 0.15e6, 1e9)),
+    "yeoh": (model_card("yeoh", {"C10": 0.5, "C20": -0.02, "C30": 0.002, "kappa": 1000.0}, RUBBER), Yeoh(5e5, -2e4, 2e3, 1e9)),
     "gent": (model_card("gent", {"mu": 1.0, "Jm": 20.0, "kappa": 1000.0}, RUBBER), Gent(1e6, 20.0, 1e9)),
     "arruda_boyce": (model_card("arruda_boyce", {"mu": 1.0, "N": 8.0, "kappa": 1000.0}, RUBBER), ArrudaBoyce(1e6, 8.0, 1e9)),
     "ogden": (model_card("ogden", {"mu": [0.5, 0.1], "alpha": [1.3, -2.0], "kappa": 1000.0}, RUBBER),

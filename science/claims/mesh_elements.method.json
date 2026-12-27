@@ -7,6 +7,12 @@
    "symbol": "toporlogy.fem.mesh.problem.ElasticProblem.set_D"
   },
   {
+   "symbol": "toporlogy.fem.mesh.problem.ElasticProblem.strain_matrix"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.problem.ElasticProblem.strain_of"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.problem.ElasticProblem.element_stiffness"
   },
   {

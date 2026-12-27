@@ -21,6 +21,11 @@ bolt that was cut with :func:`cut_open`.
 **Loads** belong to a load case (``case="load"`` unless given). Total forces and moments on a face are spread as the
 traction t = a + b × (x − c) with exactly that resultant.
 
+**Bodies of revolution.** With ``plane="axisymmetric"`` the mesh is half of a section: x is the distance from the axis
+x = 0 and y runs along it. Stresses are (xx, yy, zz, xy) with z around the axis. Forces, reactions, masses and energies
+are those of the whole turn, and forces have a resultant along the axis only. Points on the axis stay there. Loads,
+supports and modes that are not the same all the way around do not fit into such a model; it does not find them.
+
 **How it is solved.** The conditions are linear equations C u = d. They are eliminated
 (:mod:`toporlogy.fem.mesh.constraints`) and leave a symmetric positive definite system. What the supports carry comes
 from the multipliers of the equations, so that every support has its own reaction, also where two of them meet. The
@@ -37,23 +42,33 @@ from typing import Any
 
 import numpy as np
 import scipy.sparse as sp
+from scipy.sparse.linalg import LinearOperator
 from scipy.spatial import cKDTree
 
+from toporlogy.core.digest import digest
 from toporlogy.fem.elements import D_iso, D_plane_strain, D_plane_stress
 from toporlogy.fem.mechanisms import MechanismError
 from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.assembly import Pattern, assemble_vector
 from toporlogy.fem.mesh.constraints import LinearConstraints, Reduction
 from toporlogy.fem.mesh.linear import Factorization
+from toporlogy.fem.mesh.matrix_free import CellStiffness, why_not
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.mortar import mortar_weights, nearest_on_facets
-from toporlogy.fem.mesh.iterative import modes_with_multigrid, solve_with_multigrid
+from toporlogy.fem.mesh.iterative import modes_with_multigrid, solve_with_multigrid, solve_without_matrix
 from toporlogy.fem.mesh.problem import ElasticProblem, rigid_modes
 from toporlogy.fem.mesh.reference import get
+from toporlogy.fem.structure import Unknowns, resultant
 from toporlogy.solvers.amg import IterationError
+from toporlogy.solvers.linear_system import common_report
 
-__all__ = ["Elastic", "ElasticModel", "ModelError", "ModelSolution", "OnMesh", "cut_open", "interface_facets"]
+__all__ = ["DILATATIONS", "PLANES", "Act", "Elastic", "ElasticModel", "ModelError", "ModelSolution", "OnMesh",
+           "cut_open", "interface_facets"]
 
+PLANES = ("stress", "strain", "axisymmetric")
+"""What a plane mesh stands for."""
+DILATATIONS = ("auto", "full", "projected")
+"""What cells do with their change of volume: auto, as their material needs it; full, nothing; projected, all."""
 Where = str | np.ndarray | Sequence[int] | Callable[[np.ndarray], np.ndarray]
 
 
@@ -66,8 +81,8 @@ class ModelError(ValueError):
 @dataclass(frozen=True)
 class Elastic:
     """Material: isotropic with ``E`` and ``nu``, or any ``D`` (Voigt matrix of the model's dimension; in plane stress
-    or plane strain already reduced). ``rho`` density, ``alpha`` thermal expansion (a number, or one per normal
-    strain)."""
+    or plane strain already reduced; of a body of revolution (4, 4) for xx, yy, zz, xy with z around the axis). ``rho``
+    density, ``alpha`` thermal expansion (a number, or one per normal strain)."""
 
     E: float = 1.0
     nu: float = 0.3
@@ -80,11 +95,15 @@ class Elastic:
             return np.asarray(self.D, float)
         if not self.E > 0.0:
             raise ModelError(f"E must be positive, got {self.E!r}")
+        if plane == "axisymmetric":
+            return np.asarray(self.E * D_iso(self.nu)[np.ix_([0, 1, 2, 5], [0, 1, 2, 5])])
         unit = D_iso(self.nu) if dim == 3 else D_plane_strain(self.nu) if plane == "strain" else D_plane_stress(self.nu)
         return np.asarray(self.E * unit)
 
     def expansion(self, dim: int, plane: str) -> np.ndarray:
         """Free thermal strain per degree, Voigt. Plane strain: the part that the plane feels, (1 + ν) α."""
+        if plane == "axisymmetric":
+            return np.append(np.broadcast_to(np.asarray(self.alpha, float), (3,)), 0.0)
         a = np.broadcast_to(np.asarray(self.alpha, float), (dim,)) * (1.0 + self.nu if dim == 2 and plane == "strain"
                                                                       and self.D is None else 1.0)
         return np.concatenate([a, np.zeros(1 if dim == 2 else 3)])
@@ -109,18 +128,39 @@ class _Point:
     first: int
 
 
+@dataclass(frozen=True)
+class Act:
+    """A support or a load as it was asked for: ``kind`` (the method of the model), the ``nodes`` it is put on (None:
+    the whole part), its ``facets`` and ``value``, its ``case`` and the load ``vector`` that was made of it (None for a
+    support). Another program can make its own of it (:mod:`toporlogy.execution.calculix`)."""
+
+    kind: str
+    nodes: np.ndarray | None = None
+    facets: np.ndarray | None = None
+    value: Any = None
+    case: str | None = None
+    vector: np.ndarray | None = None
+
+
 # unknowns above which "auto" takes the iterative solver (measured: docs/foundations/prereg/GA6_multigrid.md)
 _ITERATE_2D, _ITERATE_3D = 600_000, 100_000
 
 
 class OnMesh:
-    """Faces and nodes of ``mesh`` by a name, by a function of the points, or as numbers."""
+    """Faces and nodes of ``mesh`` by a name, by a function of the points, or as numbers. ``drawn``: the same mesh
+    before its nodes were moved a little (a deviation from the drawn shape); places are looked up there."""
 
     mesh: Mesh
+    drawn: Mesh | None = None
+
+    @property
+    def places(self) -> Mesh:
+        """The mesh on which places are looked up."""
+        return self.mesh if self.drawn is None else self.drawn
 
     def facets(self, where: Where) -> np.ndarray:
         """(cell, facet) pairs on the boundary."""
-        m = self.mesh
+        m = self.places
         if isinstance(where, str):
             if where in m.facet_sets:
                 f = m.facet_sets[where]
@@ -137,7 +177,7 @@ class OnMesh:
         return np.asarray(f)
 
     def nodes(self, where: Where) -> np.ndarray:
-        m = self.mesh
+        m = self.places
         if isinstance(where, str):
             if where in m.node_sets:
                 n = m.node_sets[where]
@@ -158,13 +198,31 @@ class OnMesh:
 
 
 class ElasticModel(OnMesh):
-    """See the module notes. ``materials`` is one :class:`Elastic` or a mapping from region to :class:`Elastic`."""
+    """See the module notes. ``materials`` is one :class:`Elastic` or a mapping from region to :class:`Elastic`.
+    ``factor`` (n_cells,): how much stiffer or softer than its material a cell is, for a part that is not equally warm
+    everywhere; Poisson's ratio stays. ``dilatation``: auto, the change of volume of the cells of a material that hardly
+    changes its volume (ν from 0.45 on) is reduced to what the cells can follow
+    (:func:`~toporlogy.fem.mesh.kernels.volume_degrees`); full, nowhere; projected, in all cells. A
+    :class:`~toporlogy.fem.structure.LinearStructure`."""
+
+    kind = "spd"
 
     def __init__(self, mesh: Mesh, materials: Elastic | Mapping[str, Elastic], plane: str = "stress",
-                 thickness: float = 1.0, degree: int | None = None) -> None:
-        if plane not in ("stress", "strain"):
-            raise ModelError(f"plane: stress or strain, got {plane!r}")
+                 thickness: float = 1.0, degree: int | None = None, drawn: Mesh | None = None,
+                 factor: np.ndarray | None = None, dilatation: str = "auto") -> None:
+        if dilatation not in DILATATIONS:
+            raise ModelError(f"dilatation: {' | '.join(DILATATIONS)}, got {dilatation!r}")
+        if drawn is not None and not (np.array_equal(drawn.cells, mesh.cells) and drawn.points.shape
+                                      == mesh.points.shape):
+            raise ModelError("the drawn mesh has the same cells, only its nodes lie elsewhere")
+        self.drawn = drawn
+        if plane not in PLANES:
+            raise ModelError(f"plane: {' | '.join(PLANES)}, got {plane!r}")
         self.mesh, self.plane, self.thickness, self.dim = mesh, plane, float(thickness), mesh.dim
+        self.around = plane == "axisymmetric"
+        if self.around and (mesh.dim != 2 or self.thickness != 1.0):
+            raise ModelError("an axisymmetric part is a plane mesh, x: distance from the axis, y: along it, and has no "
+                             "thickness")
         table = {None: materials} if isinstance(materials, Elastic) else dict(materials)
         cell = np.zeros(mesh.n_cells, np.int64)
         self.materials: list[Elastic] = list(table.values())
@@ -181,21 +239,49 @@ class ElasticModel(OnMesh):
                                  f"{', '.join(missing) or 'cells of no region'})")
         self.material_of = cell
         D = np.stack([m.matrix(self.dim, plane) for m in self.materials])
-        k = 3 if self.dim == 2 else 6
+        k = 4 if self.around else 3 if self.dim == 2 else 6
         if D.shape[1:] != (k, k):
             raise ModelError(f"D must be ({k}, {k}), got {D.shape[1:]}")
-        self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree)
+        self.factor = None if factor is None else np.asarray(factor, float)
+        if self.factor is not None and (self.factor.shape != (mesh.n_cells,) or not (
+                np.isfinite(self.factor) & (self.factor > 0.0)).all()):
+            raise ModelError(f"factor: a positive number for each of the {mesh.n_cells} cells")
+        self._elasticities = D
+        self.problem = ElasticProblem(
+            mesh, D[cell] * self.factor[:, None, None] if self.factor is not None else D[0] if len(D) == 1 else D[cell],
+            thickness, degree, around=self.around, volume=None if dilatation == "full" else kn.volume_degrees(
+                mesh.ref, np.full(mesh.n_cells, 0.5) if dilatation == "projected" and plane != "stress" else
+                self.poisson()))
         self.n = self.problem.ndof
         self.n_total = self.n
         self.rows: list[_Row] = []
         self.points: dict[str, _Point] = {}
         self.cases: dict[str, list[np.ndarray]] = {}
-        self.thermal: dict[str, np.ndarray] = {}                                # case → nodal temperature change
+        self.thermal: dict[str, np.ndarray] = {}                            # case → temperature change, see _warmth
         self.springs_K: list[sp.csr_matrix] = []
+        self.acts: list[Act] = []                                              # supports and loads as they were given
         self.point_mass: list[tuple[int, np.ndarray]] = []
         self.notes: list[str] = []
         self.warnings: list[str] = []
         self.heat: Any = None                         # the HeatSolution that its temperatures come from
+        self.heat_history: Any = None                           # and the HeatHistory, whose last state is ``heat``
+        self._kept: tuple[str, Factorization] | None = None                     # factors of the last direct solution
+        self.mass_degree: int | None = None                               # of the rule for mass and weight; None: exact
+        if self.around:
+            used = mesh.used_nodes()
+            on = used[mesh.points[used, 0] <= 1e-9 * float(np.ptp(mesh.points[used], axis=0).max())]
+            if len(on):
+                self._equations(np.arange(len(on)), 2 * on, np.ones(len(on)), len(on), {}, "axis", False)
+
+    def poisson(self) -> np.ndarray:
+        """(cells,) Poisson's ratio of the cells where the plane does not give way: −1 in plane stress and for a
+        material with a matrix D."""
+        free = self.dim == 2 and self.plane == "stress"
+        return np.array([-1.0 if free or m.D is not None else float(m.nu) for m in self.materials])[self.material_of]
+
+    def _same_all_around(self, what: str) -> None:
+        if self.around:
+            raise ModelError(f"{what} is not the same all the way around, so it does not fit into an axisymmetric part")
 
     def _components(self, components: Any) -> list[int]:
         axes = "xyz"[:self.dim]
@@ -209,6 +295,19 @@ class ElasticModel(OnMesh):
     def _case(self, case: str) -> list[np.ndarray]:
         return self.cases.setdefault(str(case), [])
 
+    def _on(self, kind: str, where: Where, value: Any = None, case: str | None = None) -> np.ndarray:
+        """The facets ``where`` for a support or a connection of this ``kind``."""
+        f = self.facets(where)
+        self.acts.append(Act(kind, np.unique(self.mesh.facet_nodes(f)), f, value, case))
+        return f
+
+    def _put(self, kind: str, case: str, vector: np.ndarray, value: Any = None, facets: np.ndarray | None = None,
+             nodes: np.ndarray | None = None) -> None:
+        """A load of this ``kind`` with its ``vector``."""
+        self._case(case).append(vector)
+        n = nodes if facets is None else np.unique(self.mesh.facet_nodes(facets))
+        self.acts.append(Act(kind, n, facets, value, str(case), vector))
+
     def _equations(self, r: Any, c: Any, v: Any, m: int, d: Mapping[str, Any], label: str, support: bool) -> None:
         C = sp.csr_matrix((np.asarray(v, float).ravel(), (np.asarray(r).ravel(), np.asarray(c).ravel())),
                           shape=(m, self.n_total))
@@ -221,6 +320,7 @@ class ElasticModel(OnMesh):
         points that gives (n, components)). With a value the condition belongs to ``case``; in other cases it holds
         zero."""
         nodes, comp = self.nodes(where), self._components(components)
+        self.acts.append(Act("fix", nodes, value=(tuple(comp), value), case=case))
         if callable(value):
             v = np.asarray(value(self.mesh.points[nodes]), float).reshape(len(nodes), len(comp))
         else:
@@ -237,7 +337,7 @@ class ElasticModel(OnMesh):
         """No displacement normal to the face (a symmetry plane, a frictionless guide); ``offset`` along the outward
         normal. On a curved face every node has the mean normal of the facets around it; where flat pieces meet at an
         angle of more than 30° the node is held normal to each."""
-        f = self.facets(where)
+        f = self._on("roller", where, offset, case)
         nodes, normals = self._nodal_normals(f)
         rows = np.repeat(np.arange(len(nodes)), self.dim)
         cols = (self.dim * nodes[:, None] + np.arange(self.dim)).ravel()
@@ -252,7 +352,7 @@ class ElasticModel(OnMesh):
 
     def _nodal_normals(self, f: np.ndarray, angle: float = 30.0) -> tuple[np.ndarray, np.ndarray]:
         """Nodes and unit normals; a node on a kink appears once per piece."""
-        fg, _ = self.problem.facet_geometry(f)
+        fg, _ = self.problem.facet_geometry(f, flat=True)
         facet_n = np.einsum("fqi,fq->fi", fg.normal, fg.dS)
         facet_n /= np.linalg.norm(facet_n, axis=1)[:, None]
         conn = self.mesh.facet_nodes(f)
@@ -280,7 +380,7 @@ class ElasticModel(OnMesh):
         """An elastic foundation: force per area ``normal`` · u_n and ``tangential`` · u_t against the displacement."""
         if normal < 0.0 or tangential < 0.0 or normal + tangential <= 0.0:
             raise ModelError("springs need stiffnesses >= 0, not both zero")
-        fg, f = self.problem.facet_geometry(self.facets(where))
+        fg, f = self.problem.facet_geometry(self._on("springs", where, (normal, tangential)))
         nn = np.einsum("fqi,fqj->fqij", fg.normal, fg.normal)
         k = normal * nn + tangential * (np.eye(self.dim) - nn)
         w = fg.dS * (self.thickness if self.dim == 2 else 1.0)
@@ -299,9 +399,10 @@ class ElasticModel(OnMesh):
         """A reference point ``name`` at ``at`` (default: the middle of the face) with ``dim`` displacements and 1 or 3
         rotations. ``rigid``: the face moves with it as a rigid body. Otherwise the point takes the mean motion of the
         face (least squares over the area) and the face stays free to deform."""
+        self._same_all_around("a face that moves with a point")
         if name in self.points:
             raise ModelError(f"a reference point {name!r} exists already")
-        f = self.facets(where)
+        f = self._on("remote", where, name)
         fg, _ = self.problem.facet_geometry(f, 2 * get(self.mesh.ref.facet_element).degree + 2)
         centre = np.einsum("fqi,fq->i", fg.x, fg.dS) / fg.dS.sum()
         p = centre if at is None else np.asarray(at, float)
@@ -402,6 +503,8 @@ class ElasticModel(OnMesh):
         its displacements."""
         if method not in ("mortar", "nodes"):
             raise ModelError(f"method: mortar or nodes, got {method!r}")
+        if turn is not None:
+            self._same_all_around("a turned face")
         sf, mf = self.facets(slave), self.facets(master)
         R = np.eye(self.dim) if turn is None else _turn(self.dim, *turn)
         X, Y = self.mesh.points, self.mesh.points @ R.T
@@ -413,7 +516,7 @@ class ElasticModel(OnMesh):
         share = 1.0
         if method == "mortar":
             try:
-                nodes, i, j, w, gap, share = mortar_weights(facet, X, cs, Y, cm, limit)
+                nodes, i, j, w, gap, share = mortar_weights(facet, X, cs, Y, cm, limit, self.around)
             except ValueError as e:
                 raise ModelError(f"tie: {e} within {limit:.3g}") from None
         else:
@@ -468,6 +571,8 @@ class ElasticModel(OnMesh):
         fg, _ = self.problem.facet_geometry(self.facets(a))
         n = np.einsum("fqi,fq->i", fg.normal, fg.dS)
         n /= np.linalg.norm(n)
+        if self.around and abs(n[0]) > 1e-9:
+            raise ModelError("a bolt of an axisymmetric part is cut across the axis")
         na, nb = self.nodes(a), self.nodes(b)
         far, partner = cKDTree(self.mesh.points[nb]).query(self.mesh.points[na])
         if len(na) != len(nb) or far.max() > 1e-6 * np.ptp(self.mesh.points, axis=0).max() or \
@@ -499,7 +604,8 @@ class ElasticModel(OnMesh):
 
     def pressure(self, where: Where, p: Any, case: str = "load") -> ElasticModel:
         """Pressure against the face (positive: into the body); a number or a function of the points."""
-        self._case(case).append(self.problem.pressure(self.facets(where), p))
+        f = self.facets(where)
+        self._put("pressure", case, self.problem.pressure(f, p), p, f)
         return self
 
     def hydrostatic(self, where: Where, density: float, g: float, level: float, up: Any = None,
@@ -507,33 +613,41 @@ class ElasticModel(OnMesh):
         """The pressure ρ g (level − height) of a liquid below its ``level``; ``up`` is the direction of the height
         (default the last axis)."""
         u = np.eye(self.dim)[-1] if up is None else np.asarray(up, float) / np.linalg.norm(up)
+        if self.around and u[0] != 0.0:
+            raise ModelError("the surface of a liquid around an axisymmetric part lies across the axis: up is along y")
         return self.pressure(where, lambda x: density * g * np.maximum(level - x @ u, 0.0), case)
 
     def traction(self, where: Where, t: Any, case: str = "load") -> ElasticModel:
         """Force per area, a vector or a function of the points."""
-        self._case(case).append(self.problem.traction(self.facets(where), t))
+        f = self.facets(where)
+        self._put("traction", case, self.problem.traction(f, t), t, f)
         return self
 
     def force(self, where: Where, force: Any = None, moment: Any = None, about: Any = None,
               case: str = "load") -> ElasticModel:
         """A total ``force`` and ``moment`` (about ``about``, default the middle of the face) on a face, spread as the
         traction a + b × (x − c). On a set of nodes without faces the force is shared equally and a moment is refused.
-        """
+        On a body of revolution: ``[0, force along the axis]`` of the whole turn, as an even traction."""
         F = np.zeros(self.dim) if force is None else np.asarray(force, float)
         M = np.zeros(self.n_rot) if moment is None else np.atleast_1d(np.asarray(moment, float))
         if F.shape != (self.dim,) or M.shape != (self.n_rot,):
             raise ModelError(f"a force has {self.dim} components and a moment {self.n_rot}")
+        if self.around and (F[0] != 0.0 or M.any() or about is not None):
+            raise ModelError("the resultant of a load on an axisymmetric part is a force along the axis, [0, F]; for "
+                             "one outwards give a traction or a pressure")
         if isinstance(where, str) and where not in self.mesh.facet_sets and where in self.mesh.node_sets:
             if M.any():
                 raise ModelError(f"a moment needs a face; {where!r} is a set of nodes")
             n = self.nodes(where)
             f = np.zeros(self.n)
             f.reshape(-1, self.dim)[n] += F / len(n)
-            self._case(case).append(f)
+            self._put("force", case, f, (F, M), nodes=n)
             return self
         facets = self.facets(where)
         fg, _ = self.problem.facet_geometry(facets, 2 * get(self.mesh.ref.facet_element).degree + 2)
         w = fg.dS * (self.thickness if self.dim == 2 else 1.0)
+        if not w.sum() > 0.0:
+            raise ModelError("the face lies on the axis and has no area")
         c = np.einsum("fqi,fq->i", fg.x, w) / w.sum()
         p = c if about is None else np.asarray(about, float)
         arm = _arm((fg.x - c).reshape(-1, self.dim)).reshape(*fg.x.shape[:2], self.dim, self.n_rot)
@@ -547,12 +661,14 @@ class ElasticModel(OnMesh):
 
         def t(x: np.ndarray) -> np.ndarray:
             return np.asarray(F / w.sum() + _arm(x - c) @ b)
-        self._case(case).append(self.problem.traction(facets, t, 2 * get(self.mesh.ref.facet_element).degree + 2))
+        v = self.problem.traction(facets, t, 2 * get(self.mesh.ref.facet_element).degree + 2)
+        self._put("force", case, v, (F, M), facets)
         return self
 
     def bearing(self, where: Where, force: Any, case: str = "load") -> ElasticModel:
         """The ``force`` of a pin on a bore: pressure in proportion to the cosine of the angle to the force, on the
         half of the bore that the pin presses."""
+        self._same_all_around("the force of a pin")
         F = np.asarray(force, float)
         size = float(np.linalg.norm(F))
         if F.shape != (self.dim,) or not size > 0.0:
@@ -567,55 +683,86 @@ class ElasticModel(OnMesh):
         fe = np.einsum("qa,fqi,fq,fq->fai", fg.N, -fg.normal, q * size / along, w).reshape(len(f), -1)
         load = assemble_vector(self.n, self.problem.facet_dofs(f), fe)
         side = load.reshape(-1, self.dim).sum(axis=0) - F
+        if np.linalg.norm(side) > size:
+            raise ModelError("a pin presses across its bore, and this force points more along the bore than across it")
         if np.linalg.norm(side) > 0.05 * size:
-            self.notes.append("bearing: the pressed half is not symmetric about the force; "
-                              f"{np.round(side, 6).tolist()} of the resultant point elsewhere")
-        self._case(case).append(load)
+            self.warnings.append("bearing: a pin cannot press in the direction of this force alone, or the pressed "
+                                 f"half is not symmetric about it; {np.round(side, 6).tolist()} of the resultant "
+                                 "point elsewhere")
+        self._put("bearing", case, load, F, f)
         return self
 
     def gravity(self, g: Any, case: str = "load") -> ElasticModel:
         """The weight ρ g of all regions (``g``: acceleration vector) and of the masses at reference points."""
         a = np.asarray(g, float)
-        return self._inertia(lambda x: np.broadcast_to(a, x.shape), case)
+        if self.around and a[0] != 0.0:
+            self._same_all_around("gravity across the axis")
+        return self._inertia("gravity", a, case)
 
     def spin(self, omega: float, axis: Any = "z", point: Any = None, case: str = "load") -> ElasticModel:
         """The centrifugal force ρ ω² r of a steady rotation (rad per time) about the axis through ``point`` (in the
-        plane: about the point)."""
+        plane: about the point; a body of revolution: about its own axis)."""
+        if self.around:
+            if point is not None or not (isinstance(axis, str) and axis in ("y", "z")):
+                self._same_all_around("a rotation about another axis than its own")
+            return self._inertia("spin", (float(omega), np.zeros(2), np.array([0.0, 1.0])), case)
         p = np.zeros(self.dim) if point is None else np.asarray(point, float)
         e = None if self.dim == 2 else np.eye(3)["xyz".index(axis)] if isinstance(axis, str) else \
             np.asarray(axis, float) / np.linalg.norm(axis)
+        return self._inertia("spin", (float(omega), p, e), case)
 
-        def b(x: np.ndarray) -> np.ndarray:
-            r = x - p
-            if e is not None:
-                r = r - (r @ e)[:, None] * e
-            return np.asarray(omega ** 2 * r)
-        return self._inertia(b, case)
+    @staticmethod
+    def _acceleration(kind: str, value: Any, x: np.ndarray) -> np.ndarray:
+        """(n, dim) at the points x: of a ``"gravity"`` g, or of a ``"spin"`` (ω, point, axis; None: across the
+        plane)."""
+        if kind == "gravity":
+            return np.broadcast_to(value, x.shape)
+        omega, p, e = value
+        r = x - p
+        if e is not None:
+            r = r - (r @ e)[:, None] * e
+        return np.asarray(omega ** 2 * r)
 
-    def _inertia(self, a: Callable[[np.ndarray], np.ndarray], case: str) -> ElasticModel:
+    def body_load(self, kind: str, value: Any) -> np.ndarray:
+        """(n,) load of the weight or the rotation of all regions, from ρ and the acceleration; :attr:`mass_degree`
+        points."""
         rho = np.array([m.rho for m in self.materials])[self.material_of]
-        if not rho.any() and not self.point_mass:
-            raise ModelError("no region has a density (rho)")
-        g = kn.geometry(self.mesh.ref, self.mesh.cell_points(), kn.rule(self.mesh.ref.cell, 2 * self.mesh.ref.degree))
-        acc = a(g.x.reshape(-1, self.dim)).reshape(g.x.shape)
+        d = 2 * self.mesh.ref.highest + self.around if self.mass_degree is None else self.mass_degree
+        g = self.problem.at(kn.rule(self.mesh.ref.cell, d))
+        acc = self._acceleration(kind, value, g.x.reshape(-1, self.dim)).reshape(g.x.shape)
         w = g.dV * rho[:, None] * (self.thickness if self.dim == 2 else 1.0)
         fe = np.einsum("qa,eqi,eq->eai", g.N, acc, w).reshape(self.mesh.n_cells, -1)
-        self._case(case).append(assemble_vector(self.n, self.problem.cell_dofs, fe))
+        return np.asarray(assemble_vector(self.n, self.problem.cell_dofs, fe))
+
+    def _inertia(self, kind: str, value: Any, case: str) -> ElasticModel:
+        if not any(m.rho for m in self.materials) and not self.point_mass:
+            raise ModelError("no region has a density (rho)")
+        self._put(kind, case, self.body_load(kind, value), value)
         for first, M in self.point_mass:
             name = next(k for k, v in self.points.items() if v.first == first)
-            at = a(self.points[name].at[None])[0]
+            at = self._acceleration(kind, value, self.points[name].at[None])[0]
             self._extra_load(case, first + np.arange(self.dim), M[0, 0] * at)
         return self
 
     def temperature(self, change: Any, case: str = "load") -> ElasticModel:
-        """A change of temperature: a number, one per node, or a function of the points."""
-        t = change(self.mesh.points) if callable(change) else change
-        t = np.broadcast_to(np.asarray(t, float), (self.mesh.n_nodes,)).copy()
+        """A change of temperature: a number, one per node, or a function of the points. For a material whose expansion
+        is no constant: free strain over ``alpha``, one value for every node of every cell (n_cells, nodes)."""
+        t = np.asarray(change(self.mesh.points) if callable(change) else change, float)
+        t = np.array(np.broadcast_to(t, self.mesh.cells.shape if t.ndim == 2 else (self.mesh.n_nodes,)))
         if not any(np.any(m.alpha) for m in self.materials):
             raise ModelError("no material has a thermal expansion (alpha)")
         self._case(case)
-        self.thermal[case] = self.thermal.get(case, 0.0) + t
+        self.thermal[case] = self._sum([self.thermal[case], t]) if case in self.thermal else t
         return self
+
+    def _warmth(self, change: np.ndarray, pick: Any = slice(None)) -> np.ndarray:
+        """(cells, nodes of a cell) of a change of temperature that is given for the nodes of the mesh or for those of
+        every cell."""
+        return np.asarray(change[pick] if change.ndim == 2 else change[self.mesh.cells[pick]])
+
+    def _sum(self, changes: Sequence[np.ndarray]) -> np.ndarray:
+        """Changes of temperature together, for the nodes if all of them are."""
+        return np.asarray(sum(changes if all(c.ndim == 1 for c in changes) else [self._warmth(c) for c in changes]))
 
     def load_remote(self, name: str, force: Any = None, moment: Any = None, case: str = "load") -> ElasticModel:
         """Force and moment at a reference point."""
@@ -635,11 +782,11 @@ class ElasticModel(OnMesh):
 
     # ------------------------------------------------------------------ system
     def _thermal_strain(self, change: np.ndarray | None) -> np.ndarray | None:
-        """(ne, nq, k) free strain at the points of the stiffness rule for a nodal change of temperature."""
+        """(ne, nq, k) free strain at the points of the stiffness rule for a change of temperature."""
         if change is None:
             return None
         a = np.stack([m.expansion(self.dim, self.plane) for m in self.materials])[self.material_of]
-        T = np.einsum("qn,en->eq", self.problem.geom.N, change[self.mesh.cells])
+        T = np.einsum("qn,en->eq", self.problem.geom.N, self._warmth(change))
         return np.asarray(T[:, :, None] * a[:, None, :])
 
     def loads(self) -> tuple[list[str], np.ndarray]:
@@ -652,7 +799,7 @@ class ElasticModel(OnMesh):
                 F[:len(f), c] += f
             e0 = self._thermal_strain(self.thermal.get(name))
             if e0 is not None:
-                B = kn.strain_matrix(self.problem.geom.dNdx) if B is None else B
+                B = self.problem.strain_matrix(self.problem.geom) if B is None else B
                 D = np.broadcast_to(self.problem.D, (self.mesh.n_cells, self.problem.k, self.problem.k))
                 w = self.problem.geom.dV * (self.thickness if self.dim == 2 else 1.0)
                 fe = np.einsum("eqkj,ekl,eql,eq->ej", B, D, e0, w)
@@ -672,8 +819,8 @@ class ElasticModel(OnMesh):
     def mass(self) -> sp.csr_matrix:
         """Consistent mass matrix with the masses of the reference points."""
         rho = np.array([m.rho for m in self.materials])[self.material_of]
-        M = self.problem.mass(rho).tolil() if self.point_mass else self.problem.mass(rho)
-        M = sp.csr_matrix(M)
+        M = self.problem.mass(rho, degree=self.mass_degree)
+        M = sp.csr_matrix(M.tolil() if self.point_mass else M)
         M.resize((self.n_total, self.n_total))
         for first, P in self.point_mass:
             i = first + np.arange(len(P))
@@ -705,6 +852,7 @@ class ElasticModel(OnMesh):
         for c in range(n_piece):
             nodes = np.unique(self.mesh.cells[lab == c])
             R = rigid_modes(self.mesh.points[nodes], self.dim)
+            R = R[:, 1:2] if self.around else R
             V = np.zeros((self.n_total, R.shape[1]))
             V[(self.dim * nodes[:, None] + np.arange(self.dim)).ravel()] = R
             cols.append(V)
@@ -746,7 +894,58 @@ class ElasticModel(OnMesh):
     def check_constraints(self) -> None:
         """Raise :class:`~toporlogy.fem.mesh.constraints.ConstraintError` if supports, connections and given
         displacements contradict each other in a load case."""
-        self._reduce(self.loads()[0])
+        self.reduce(self.loads()[0])
+
+    # ------------------------------------------------------------------ as a structure (toporlogy.fem.structure)
+    @property
+    def grounded(self) -> bool:
+        """Springs tie the model to the ground."""
+        return bool(self.springs_K)
+
+    def _is_bolt(self, name: str) -> bool:
+        return any(r.label == f"bolt {name!r}" for r in self.rows)
+
+    def unknowns(self) -> tuple[Unknowns, ...]:
+        """The displacements of the nodes, then those of every reference point (displacements and rotations) and bolt
+        (its shortening)."""
+        axes = tuple("xyz"[:self.dim])
+        out = [Unknowns("displacement", ("r", "y") if self.around else axes, "length", self.mesh.points)]
+        for name, p in self.points.items():
+            at, k = p.at[None], self.dim + self.n_rot
+            if self._is_bolt(name):
+                out.append(Unknowns("shortening", ("along",), "length", at, p.first, 1, name))
+                continue
+            out += [Unknowns("displacement", axes, "length", at, p.first, k, name),
+                    Unknowns("rotation", ("z",) if self.dim == 2 else axes, "1", at, p.first + self.dim, k, name)]
+        return tuple(out)
+
+    def fingerprint(self) -> str:
+        """Digest of everything that a solution depends on: mesh, materials, conditions, springs, masses, loads."""
+        names, F = self.loads()
+        return digest({
+            **self._mean_volume(),
+            "mesh": [self.mesh.element, self.mesh.points, self.mesh.cells], "plane": [self.plane, self.thickness],
+            "degree": self.problem.degree, "D": self.problem.D, "of": self.material_of,
+            "rho": [m.rho for m in self.materials], "heat": [[m.alpha for m in self.materials], self.thermal],
+            "conditions": [[r.label, r.C, r.d] for r in self.rows],
+            "springs": self.springs_K, "masses": [[first, M] for first, M in self.point_mass], "cases": names, "F": F})
+
+    def _mean_volume(self) -> dict[str, Any]:
+        return {} if self.problem.volume is None else {"volume": self.problem.volume}
+
+    def case_digests(self) -> dict[str, str]:
+        """Load case → digest of what its solution depends on: the part with its materials, supports, connections and
+        springs, and the loads, temperatures and given displacements of this case. The names of the cases and the other
+        cases do not count."""
+        names, F = self.loads()
+        part = digest({
+            **self._mean_volume(),
+            "mesh": [self.mesh.element, self.mesh.points, self.mesh.cells], "plane": [self.plane, self.thickness],
+            "degree": self.problem.degree, "D": self.problem.D, "of": self.material_of,
+            "heat": [m.alpha for m in self.materials], "conditions": [r.C for r in self.rows],
+            "springs": self.springs_K})
+        return {k: digest({"part": part, "F": F[:, c], "warmed": self.thermal.get(k),
+                           "given": [r.d.get(k) for r in self.rows]}) for c, k in enumerate(names)}
 
     def supports(self) -> list[str]:
         """Names under which a solution has the reactions."""
@@ -756,51 +955,86 @@ class ElasticModel(OnMesh):
     def solve(self, method: str = "auto") -> ModelSolution:
         """All load cases. ``method``: ``"direct"``, ``"iterative"`` (conjugate gradients with algebraic multigrid) or
         ``"auto"``: iterative above 100 000 unknowns in space and 600 000 in the plane, and direct after all if that
-        does not converge in 150 iterations (thin walls). ``info`` of the solution says what was done."""
+        does not converge in 150 iterations (thin walls). With nodes on the edges of the cells the iterative method
+        works without the matrix (:mod:`toporlogy.fem.mesh.matrix_free`). ``info`` of the solution says what was done.
+        The factors of a direct solution are kept and used again while the matrix stays the same (further load cases);
+        :meth:`forget` frees them."""
         if method not in ("auto", "direct", "iterative"):
             raise ModelError(f"method: auto, direct or iterative, got {method!r}")
         names, F = self.loads()
         if not F.any() and not any(np.any(v) for r in self.rows for v in r.d.values()):
             raise ModelError("the model has no load")
         self.check_motions()
-        red = self._reduce(names)
-        K = self.stiffness()
-        Kr, fr = red.reduce_matrix(K), red.reduce_load(K, F)
-        z, info = self._linear_solve(Kr, fr, red, method)
+        red = self.reduce(names)
+        K = self._stiffness_for(method, len(red.masters))
+        z, info = self._linear_solve(K, red.reduce_load(K, F), red, method)
         U = red.expand(z)
         U = np.broadcast_to(U if U.ndim == 2 else U[:, None], F.shape).copy()
         return ModelSolution(self, names, U, F, K, red, self._group_of(red), info)
 
-    def _reduce(self, names: Sequence[str]) -> Reduction:
-        C, self._groups = self.constraints(names)
+    def reduce(self, cases: Sequence[str]) -> Reduction:
+        """All conditions of the load cases eliminated: u = T z + u0."""
+        C, self._groups = self.constraints(cases)
         active = np.concatenate([self.problem.active, np.arange(self.n, self.n_total)])
         return C.eliminate(active, redundant="drop")
 
     def _group_of(self, red: Reduction) -> np.ndarray:
         return np.asarray(self._groups[red.rows] if len(red.rows) else np.zeros(0, int))
 
-    def _linear_solve(self, K: sp.csr_matrix, f: np.ndarray, red: Reduction, method: str
+    def _iterates(self, method: str, n: int) -> bool:
+        return method == "iterative" or (method == "auto" and n > (_ITERATE_3D if self.dim == 3 else _ITERATE_2D))
+
+    def _stiffness_for(self, method: str, n: int) -> sp.csr_matrix | CellStiffness:
+        """What a solution with ``n`` unknowns needs: the matrix, or products cell by cell where the iterative method
+        can do without it."""
+        if self._iterates(method, n) and self.mesh.ref.degree > 1 and why_not(self.problem) is None:
+            return CellStiffness(self, (self._elasticities, self.material_of, self.factor))
+        return self.stiffness()
+
+    def _linear_solve(self, K: sp.csr_matrix | CellStiffness, f: np.ndarray, red: Reduction, method: str
                       ) -> tuple[np.ndarray, dict[str, Any]]:
+        """Tᵀ K T z = f for the stiffness ``K`` of the whole model and the conditions ``red``."""
         n = len(red.masters)
         if not n:
             return np.zeros((0, f.shape[1])), {"method": "none", "unknowns": 0}
-        note = {}
-        if method == "iterative" or (method == "auto" and n > (_ITERATE_3D if self.dim == 3 else _ITERATE_2D)):
+        note, free = {}, isinstance(K, CellStiffness)
+        A: Any = LinearOperator((n, n), matvec=lambda z: red.T.T @ (K @ (red.T @ z)), dtype=float) if free else \
+            red.reduce_matrix(K)
+        if self._iterates(method, n):
+            most = 400 if method == "iterative" else 150
+            beside = self._following(red), self._rigid()
             try:
-                z, report = solve_with_multigrid(self.mesh, K, f, red.masters, self._following(red), self._rigid(),
-                                                 max_iterations=400 if method == "iterative" else 150)
-                return z, {"method": "iterative", "unknowns": n, "iterations": report.iterations,
-                           "residual": report.residual, "levels": report.levels, "report": report}
+                z, report = solve_without_matrix(self.mesh, K, red.T, f, red.masters, *beside, max_iterations=most) \
+                    if isinstance(K, CellStiffness) else \
+                    solve_with_multigrid(self.mesh, A, f, red.masters, *beside, max_iterations=most)
+                return z, {"method": "iterative", "matrix": not free, "unknowns": n, "iterations": report.iterations,
+                           "residual": report.residual, "levels": report.levels, "report": report,
+                           "solve": common_report(report, A, f, z, "spd")}
             except IterationError as e:
                 if method == "iterative":
                     raise
                 note = {"fallback": str(e)}
-        plain = red.pure_selection and self.n_total == self.n
-        if plain:
-            fact = Factorization(K, "spd") if self.springs_K else self.problem.factorize(self.problem.K, red.masters)
-        else:
-            fact = Factorization(K, "spd")
-        return fact.solve(f).reshape(f.shape), {"method": "direct", "unknowns": n, **note}
+        K = red.reduce_matrix(K) if free else A
+        fact, again = self.factors(K, red)
+        z = fact.solve(f).reshape(f.shape)
+        return z, {"method": "direct", "unknowns": n, "factors": "used again" if again else "new", **note,
+                   "solve": common_report(fact, K, f, z, "spd")}
+
+    def factors(self, K: sp.csr_matrix, red: Reduction) -> tuple[Factorization, bool]:
+        """The factors of the stiffness ``K`` on the unknowns of ``red``, and whether they were there already."""
+        key = digest({"K": K, "unknowns": red.masters})
+        again = self._kept is not None and self._kept[0] == key
+        if not again:
+            self._kept = None                                                         # not two of them at the same time
+            plain = red.pure_selection and self.n_total == self.n and not self.springs_K
+            self._kept = key, self.problem.factorize(self.problem.K, red.masters) if plain else Factorization(K, "spd")
+        assert self._kept is not None
+        return self._kept[1], again
+
+    def forget(self) -> ElasticModel:
+        """Free the factors that :meth:`solve` keeps."""
+        self._kept = None
+        return self
 
     def _rigid(self) -> np.ndarray:
         """(n_total, 3 or 6) rigid motions of the whole model about the middle of the mesh, reference points included.
@@ -814,21 +1048,28 @@ class ElasticModel(OnMesh):
         V[:self.n] = np.concatenate([np.broadcast_to(np.eye(t), (len(X), t, t)), _arm((X - c) / size)],
                                     axis=2).reshape(self.n, -1)
         for name, p in self.points.items():
-            if any(r.label == f"bolt {name!r}" for r in self.rows):                          # its shortening: no motion
+            if self._is_bolt(name):                                                          # its shortening: no motion
                 continue
             V[p.first:p.first + t] = np.hstack([np.eye(t), _arm((p.at[None] - c) / size)[0]])
             V[p.first + t:p.first + t + k, t:] = np.eye(k) / size
         return V
 
-    def modes(self, n: int = 6, shift: float | None = None, method: str = "auto") -> tuple[np.ndarray, np.ndarray]:
+    def modes(self, n: int = 6, shift: float | None = None, method: str = "auto", added: Any = None
+              ) -> tuple[np.ndarray, np.ndarray]:
         """The ``n`` lowest natural frequencies (cycles per time) and shapes (n_nodes, dim, n) with unit modal mass.
         Without enough supports the rigid motions come first, with frequency zero. Loads and prescribed values play no
-        part. ``method`` as in :meth:`solve`."""
+        part. ``method`` as in :meth:`solve`. ``added``: a matrix (n_total, n_total) that is added to the stiffness
+        (:func:`~toporlogy.fem.mesh.stability.modes_under`); the direct method then."""
         from scipy.sparse.linalg import LinearOperator, eigsh
         if method not in ("auto", "direct", "iterative"):
             raise ModelError(f"method: auto, direct or iterative, got {method!r}")
-        red = self._reduce(["load"])
-        K, M = red.reduce_matrix(self.stiffness()), red.reduce_matrix(self.mass())
+        if added is not None:
+            if method == "iterative":
+                raise ModelError("modes with an added stiffness take the direct method")
+            method = "direct"
+        red = self.reduce(["load"])
+        K = red.reduce_matrix(self.stiffness() if added is None else self.stiffness() + added)
+        M = red.reduce_matrix(self.mass())
         if not M.nnz:
             raise ModelError("no region has a density (rho)")
         small = 1e-6 * float(np.abs(K.diagonal()).sum() / max(M.diagonal().sum(), 1e-300)) if shift is None else shift
@@ -915,13 +1156,6 @@ def _describe(X: np.ndarray, U: np.ndarray, piece: int, pieces: int) -> str:
     return f"{who} turns about the axis through {_place(c + np.cross(w, t) / (w @ w), size)} along {_along(w)}"
 
 
-def _voigt_strain(G: np.ndarray) -> np.ndarray:
-    """Engineering strain (..., 3 or 6) from the gradient (..., i, j) = ∂u_i/∂x_j."""
-    pairs = ((0, 1),) if G.shape[-1] == 2 else ((1, 2), (0, 2), (0, 1))
-    return np.stack([*(G[..., i, i] for i in range(G.shape[-1])), *(G[..., i, j] + G[..., j, i] for i, j in pairs)],
-                    axis=-1)
-
-
 def interface_facets(mesh: Mesh, a: str, b: str) -> np.ndarray:
     """Facets of the region ``a`` that it shares with the region ``b``."""
     pairs, keys = mesh._all_facets()
@@ -981,20 +1215,23 @@ class ModelSolution:
     names: list[str]
     U: np.ndarray                                                                # (n_total, cases)
     F: np.ndarray
-    K: sp.csr_matrix
+    K: sp.csr_matrix | CellStiffness                                        # the matrix, or products cell by cell
     reduction: Reduction
     group: np.ndarray                                                            # support of each equation that is used
     info: dict[str, Any] = field(default_factory=dict)
-    thermal: dict[str, np.ndarray] = field(default_factory=dict)                 # case → nodal change of temperature
+    thermal: dict[str, np.ndarray] = field(default_factory=dict)       # case → change of temperature, as in the model
+    made_of: dict[str, dict[str, float]] = field(default_factory=dict)           # combination → load cases, factors
 
     def __post_init__(self) -> None:
         self.thermal = {**{k: v for k, v in self.model.thermal.items() if k in self.names}, **self.thermal}
+        self.made_of = {**{k: {k: 1.0} for k in self.names}, **self.made_of}
         r = np.asarray(self.K @ self.U) - self.F
         self.multipliers, self.multiplier_residual = self.reduction.multipliers(r)
 
     def combined(self, combinations: Mapping[str, Mapping[str, float]]) -> ModelSolution:
         """The solution with more cases: every combination is a sum of cases with factors. Nothing is solved again."""
         U, F, names, thermal = [self.U], [self.F], list(self.names), dict(self.thermal)
+        made_of = dict(self.made_of)
         for name, factors in combinations.items():
             if name in names:
                 raise ModelError(f"there is a load case {name!r} already")
@@ -1007,10 +1244,14 @@ class ModelSolution:
             F.append((self.F @ w)[:, None])
             hot = [float(f) * self.thermal[c] for c, f in factors.items() if c in self.thermal]
             if hot:
-                thermal[name] = np.asarray(sum(hot))
+                thermal[name] = self.model._sum(hot)
             names.append(name)
+            made_of[name] = {}
+            for case, f in factors.items():
+                for k, v in self.made_of[case].items():
+                    made_of[name][k] = made_of[name].get(k, 0.0) + float(f) * v
         return ModelSolution(self.model, names, np.hstack(U), np.hstack(F), self.K, self.reduction, self.group,
-                             self.info, thermal)
+                             self.info, thermal, made_of)
 
     def _c(self, case: str | None) -> int:
         if case is None:
@@ -1031,7 +1272,7 @@ class ModelSolution:
         """Displacements and rotations of a reference point; of a bolt its shortening and force."""
         p = self.model._point(name)
         c = self._c(case)
-        if any(r.label == f"bolt {name!r}" for r in self.model.rows):
+        if self.model._is_bolt(name):
             force = -sum(float((self._row_force(g, c))[p.first]) for g, r in enumerate(self.model.rows)
                          if r.label == f"bolt {name!r}")
             return np.array([self.U[p.first, c], force])
@@ -1042,20 +1283,14 @@ class ModelSolution:
         on = self.group == g
         return np.asarray(self.reduction.C_used[on].T @ self.multipliers[on, c])
 
-    def _resultant(self, f: np.ndarray, about: Any = None) -> tuple[np.ndarray, np.ndarray]:
-        m = self.model
-        p = np.zeros(m.dim) if about is None else np.asarray(about, float)
-        v = f[:m.n].reshape(-1, m.dim)
-        r = m.mesh.points - p
-        F = v.sum(axis=0)
-        M = np.array([(r[:, 0] * v[:, 1] - r[:, 1] * v[:, 0]).sum()]) if m.dim == 2 else np.cross(r, v).sum(axis=0)
-        for name, q in m.points.items():
-            if any(row.label == f"bolt {name!r}" for row in m.rows):
-                continue
-            e = f[q.first:q.first + m.dim + m.n_rot]
-            F = F + e[:m.dim]
-            M = M + e[m.dim:] + _cross(q.at - p, e[:m.dim], m.dim)
-        return F, M
+    def _resultant(self, f: np.ndarray, about: Any = None, case: int = 0) -> tuple[np.ndarray, np.ndarray]:
+        """Force and moment of the nodal forces ``f``; small displacements: at the places of the undeformed body."""
+        return resultant(self.model.unknowns(), f, about)
+
+    @property
+    def large(self) -> bool:
+        """Forces act on the deformed body (:class:`~toporlogy.fem.mesh.part_history.HistorySolution`); not here."""
+        return False
 
     def supports(self) -> list[str]:
         return self.model.supports()
@@ -1077,28 +1312,31 @@ class ModelSolution:
                 S = S.copy()
                 S.resize((self.model.n_total, self.model.n_total))
                 f -= S @ self.U[:, c]
-        return self._resultant(f, about)
+        return self._resultant(f, about, c)
 
     def balance(self, case: str | None = None) -> dict[str, Any]:
         """Applied and supporting forces and moments about the origin, and what is left over in parts of the sum of all
         nodal loads. Cyclic conditions carry forces from one side of the sector to the other and are counted with the
         supports."""
         c = self._c(case)
-        load = self._resultant(self.F[:, c])
+        load = self._resultant(self.F[:, c], None, c)
         held = self.reaction(None, case)
         extra = np.zeros(self.model.n_total)
         for g, r in enumerate(self.model.rows):
             if not r.support:
                 extra += self._row_force(g, c)
-        inner = self._resultant(extra)
-        size = float(np.abs(self.F[:self.model.n, c]).sum() + np.abs(self.F[self.model.n:, c]).sum()) or \
-            float(np.abs(self.multipliers[:, c]).sum()) or 1.0
+        inner = self._resultant(extra, None, c)
+        size = self._forces(c)
         span = float(np.ptp(self.model.mesh.points, axis=0).max())
         rest = (load[0] + held[0] + inner[0], load[1] + held[1] + inner[1])
         return {"load": load, "supports": held, "connections": inner,
                 "force error": float(np.abs(rest[0]).max() / size),
                 "moment error": float(np.abs(rest[1]).max() / (size * max(span, float(np.abs(
                     self.model.mesh.points).max()))))}
+
+    def _forces(self, c: int) -> float:
+        """The size that the balance of a case is compared with."""
+        return float(np.abs(self.F[:, c]).sum()) or float(np.abs(self.multipliers[:, c]).sum()) or 1.0
 
     def energy(self, case: str | None = None) -> float:
         """Strain energy of the body and the springs, ½ uᵀ K u − ∫ σ₀ : ε + … (thermal parts included)."""
@@ -1113,23 +1351,60 @@ class ModelSolution:
         dv = pr.geom.dV * (self.model.thickness if self.model.dim == 2 else 1.0)
         eps, _ = pr.strain(self.vector(case))
         s0 = np.einsum("ekl,eql->eqk", D, e0)
-        return w - float(np.einsum("eqk,eqk,eq->", s0, eps - 0.5 * e0, dv))
+        w -= float(np.einsum("eqk,eqk,eq->", s0, eps - 0.5 * e0, dv))
+        across = self._held_across(self.names[c], pr.geom, slice(None))
+        return w if across is None else w + float(np.einsum("eq,eq,eq->", across[0], across[1], 0.5 * dv))
+
+    def _held_across(self, case: str, g: kn.Geometry, pick: Any) -> tuple[np.ndarray, np.ndarray] | None:
+        """(E α ΔT, α ΔT) at the points of a heated part in plane strain: what keeps it from growing across the plane.
+        None for other parts, and zero where the material has a matrix D."""
+        m = self.model
+        if m.dim == 3 or m.plane != "strain" or case not in self.thermal:
+            return None
+        free = np.array([0.0 if v.D is not None else float(np.max(v.alpha)) for v in m.materials])
+        of = m.material_of[pick]
+        E = np.array([v.E for v in m.materials])[of] * (1.0 if m.factor is None else m.factor[pick])
+        T = m._warmth(self.thermal[case], pick) @ g.N.T
+        return (E * free[of])[:, None] * T, free[of][:, None] * T
 
     def stress(self, case: str | None = None, degree: int | None = None, geometry: kn.Geometry | None = None,
                cells: np.ndarray | None = None) -> np.ndarray:
         """Voigt stress (cells, points, k) at the points of a quadrature rule (default that of the stiffness), or of a
-        ``geometry`` that is there already; ``cells``: the cells it belongs to (default all)."""
+        ``geometry`` that is there already; ``cells``: the cells it belongs to (default all). k = 6, in the plane 3, of
+        a body of revolution 4 (xx, yy, zz, xy)."""
         pr, c = self.model.problem, self.names[self._c(case)]
+        parts = pr.pieces() if geometry is None and cells is None else [None]
+        if len(parts) > 1:
+            return np.concatenate([self.stress(case, degree, None, p) for p in parts])
         pick: Any = slice(None) if cells is None else cells
         nodes, g = pr.mesh.cells[pick], geometry
         if g is None:
-            q = kn.rule(pr.ref.cell, pr.degree if degree is None else degree)
+            q = pr.rule if degree is None else kn.rule(pr.ref.cell, degree)
             g = pr.geom if degree is None and cells is None else kn.geometry(pr.ref, pr.mesh.points[nodes], q)
-        u = self.vector(case)[:pr.ndof].reshape(-1, pr.ncomp)[nodes]
-        eps = _voigt_strain(np.swapaxes(u, 1, 2)[:, None] @ g.dNdx)
+        eps = pr.strain_of(g, self.vector(case)[:pr.ndof].reshape(-1, pr.ncomp)[nodes], pick)
         if c in self.thermal:
             a = np.stack([m.expansion(self.model.dim, self.model.plane) for m in self.model.materials])[
                 self.model.material_of[pick]]
-            eps -= (self.thermal[c][nodes] @ g.N.T)[..., None] * a[:, None, :]
+            eps -= (self.model._warmth(self.thermal[c], pick) @ g.N.T)[..., None] * a[:, None, :]
         D = pr.D if pr.D.ndim == 2 else pr.D[pick]
         return np.asarray(eps @ np.swapaxes(D, -1, -2))
+
+    def full_stress(self, case: str | None = None, degree: int | None = None, geometry: kn.Geometry | None = None,
+                    cells: np.ndarray | None = None) -> np.ndarray:
+        """:meth:`stress` with all that is not zero: in plane strain k = 4 (xx, yy, zz, xy) with the stress across the
+        plane, σ_zz = ν (σ_xx + σ_yy) − E α ΔT."""
+        s, m = self.stress(case, degree, geometry, cells), self.model
+        if m.dim == 3 or m.plane != "strain":
+            return s
+        pick: Any = slice(None) if cells is None else cells
+        nu = np.array([v.nu for v in m.materials])[m.material_of[pick]][:, None]
+        zz = nu * (s[..., 0] + s[..., 1])
+        if self.thermal:
+            g = geometry
+            if g is None:
+                g = m.problem.geom if degree is None and cells is None else kn.geometry(
+                    m.mesh.ref, m.mesh.points[m.mesh.cells[pick]],
+                    m.problem.rule if degree is None else kn.rule(m.mesh.ref.cell, degree))
+            across = self._held_across(self.names[self._c(case)], g, pick)
+            zz = zz if across is None else zz - across[0]
+        return np.stack([s[..., 0], s[..., 1], zz, s[..., 2]], axis=-1)

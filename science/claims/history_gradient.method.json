@@ -25,6 +25,15 @@
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.restart"
   },
   {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.softness"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.gradient"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.respond"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.linearize"
   },
   {
@@ -37,7 +46,16 @@
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.tangent_check"
   },
   {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.limit"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.step"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.moves"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.beyond"
   },
   {
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.follow"
@@ -80,18 +98,6 @@
   },
   {
    "symbol": "toporlogy.core.update_derivative.UpdateDerivative.jvp"
-  },
-  {
-   "symbol": "toporlogy.core.regions.MaterialRegions.of_cells"
-  },
-  {
-   "symbol": "toporlogy.core.regions.MaterialRegions.initial_state"
-  },
-  {
-   "symbol": "toporlogy.core.regions.MaterialRegions.part"
-  },
-  {
-   "symbol": "toporlogy.core.regions.MaterialRegions.evaluate"
   }
  ],
  "citations": [],

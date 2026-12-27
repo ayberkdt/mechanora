@@ -12,33 +12,64 @@ a drawing that crosses itself, a missing support, supports that contradict each 
 not reach the limit. For a stress the uncertainty is the difference between the single cells and the smooth stress at
 its largest place (:func:`~toporlogy.fem.mesh.recovery.local_spread`), for a displacement the estimated energy error,
 for a natural frequency half the square of it, for a temperature the estimated error of the heat flux times the range of
-the temperature. Otherwise, and where the largest stress still grows with every refinement, the verdict is
-``UNVERIFIED``. No verdict says that a part is safe: it compares the numbers of this model with the limit of the file.
+the temperature, in time also the error of the steps. Otherwise, and where the largest stress still grows with every
+refinement, the verdict is ``UNVERIFIED``. No verdict says that a part is safe: it compares the numbers of this model
+with the limit of the file.
+
+**Histories.** With a section ``history`` the states at the times of its report take the place of the load cases.
+``results.json`` has every step with its iterations, the largest displacement, stress and plastic strain, the reactions
+and the energies, ``history.csv`` has the same as a table. A limit is judged at the times of the report only, not at
+the states beyond them. If the history ends early, a limit that is kept so far is ``UNVERIFIED``. The steps of heat in
+time (``heat.time``) are in ``heat.csv``; a limit on its hottest or coldest place holds for all of them.
+
+**Digests.** ``results.json`` holds the digest of the file and, for every load case, of the part and the loads that its
+numbers belong to (:meth:`~toporlogy.fem.mesh.model.ElasticModel.case_digests`); a combination has one of its factors
+and cases. Two results with the same digest are results of the same problem.
 
 **Evidence** (:func:`rests_on`): the main claims of the library that speak of what this calculation used, what they do
 not show, and whether their tests were passed by the code on this machine (:mod:`toporlogy.configuration.claims`).
 """
 from __future__ import annotations
 
+import csv
 import json
 import time
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
+from functools import cached_property
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+import torch
 
-from toporlogy.configuration.analysis import Analysis, place_text, read_analysis, select
+from toporlogy.configuration.analysis import (
+    ON_A_PLANE,
+    ONE_STRENGTH,
+    YIELDING,
+    Analysis,
+    axis_of,
+    place_text,
+    read_analysis,
+    select,
+)
 from toporlogy.configuration.claims import CLAIMS, claim_state, confirmed_run, label
+from toporlogy.configuration.fatigue_section import programme
 from toporlogy.configuration.registry import ConfigError
+from toporlogy.core.digest import digest
+from toporlogy.core.material import Strength
+from toporlogy.execution.part_fatigue import life_findings, life_limit, worst_life
+from toporlogy.execution.record import environment
 from toporlogy.execution.runs import new_folder
 from toporlogy.fem.mechanisms import MechanismError, SolveResidualError
 from toporlogy.fem.mesh.constraints import ConstraintError
 from toporlogy.fem.mesh.files import write_mesh
-from toporlogy.fem.mesh.findings import Finding, check_mesh, check_model, check_solution
-from toporlogy.fem.mesh.heat_model import HeatSolution
+from toporlogy.fem.mesh.findings import Finding, check_history, check_mesh, check_model, check_solution
+from toporlogy.fem.mesh.heat_model import HeatHistory, HeatSolution
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
+from toporlogy.fem.mesh.notches import ball_means, corner_exponent, first_means, planes_of, sharp_corners
+from toporlogy.fem.mesh.part_history import HistorySolution
+from toporlogy.fem.mesh.sections import LineStress, linearized, section_forces
 from toporlogy.fem.mesh.recovery import (
     Adapted,
     RecoveredStress,
@@ -46,45 +77,123 @@ from toporlogy.fem.mesh.recovery import (
     estimate_error,
     local_spread,
     recover_stress,
+    smooth_field,
+    spread_of,
     von_mises_of,
 )
+from toporlogy.fem.mesh.kernels import DegenerateElementError, Geometry, InvertedElementError
+from toporlogy.fem.mesh.life import largest_amplitude
+from toporlogy.fem.mesh.stability import (
+    Buckling,
+    buckling,
+    deviated,
+    mode_errors,
+    modes_under,
+    yielded_before,
+)
+from toporlogy.optimization.strength import Criterion
 from toporlogy.solvers.amg import IterationError
 
-__all__ = ["Outcome", "analyse", "check", "describe", "rests_on", "run_analysis", "stress_measure"]
+__all__ = ["LINE_PARTS", "Outcome", "analyse", "check", "describe", "failure_index", "history_rows", "line_measure",
+           "rests_on", "run_analysis", "stress_measure"]
 
 NAMES = {"von_mises": "von Mises stress", "max_principal": "largest principal stress",
-         "min_principal": "smallest principal stress", "size": "displacement"}
+         "min_principal": "smallest principal stress", "size": "displacement",
+         "plastic": "equivalent plastic strain", "tresca": "Tresca stress",
+         "mean": "mean of the normal stresses", "normal": "normal stress", "shear": "shear stress"}
+FAILS = {"von_mises": "von Mises", "tresca": "Tresca", "max_principal": "principal stresses",
+         "mohr_coulomb": "Mohr-Coulomb", "drucker_prager": "Drucker-Prager", "raghava": "Raghava"}
 _VOIGT = ((0, 0), (1, 1), (2, 2), (1, 2), (0, 2), (0, 1))
+_MANY = 150                                            # nodes whose mean over a distance is calculated with a fine rule
 EXIT_OK, EXIT_CHECK = 0, 1
 
 
-def stress_measure(s: np.ndarray, what: str, plane: str, nu: Any) -> np.ndarray:
-    """One number from Voigt stresses (…, 3 or 6): ``von_mises``, ``max_principal``, ``min_principal`` or a component
-    (``xx`` … ``xy``). In the plane σ_zz is zero (stress) or ν (σ_xx + σ_yy) (strain)."""
-    if what == "von_mises":
-        return von_mises_of(s, plane, nu)
+def _six(s: np.ndarray, plane: str, nu: Any) -> np.ndarray:
+    """All six components of Voigt stresses (…, 3, 4 or 6). Of three in the plane σ_zz is zero (stress) or ν (σ_xx +
+    σ_yy) (strain, elastic and not heated); of four zz is the third, in a body of revolution around the axis."""
     if s.shape[-1] == 3:
         zz = nu * (s[..., 0] + s[..., 1]) if plane == "strain" else np.zeros(s.shape[:-1])
-        full = np.stack([s[..., 0], s[..., 1], zz, 0 * zz, 0 * zz, s[..., 2]], axis=-1)
-    else:
-        full = s
+        return np.stack([s[..., 0], s[..., 1], zz, 0 * zz, 0 * zz, s[..., 2]], axis=-1)
+    if s.shape[-1] == 4:
+        return np.concatenate([s[..., :3], np.zeros((*s.shape[:-1], 2)), s[..., 3:]], axis=-1)
+    return s
+
+
+def stress_measure(s: np.ndarray, what: str, plane: str, nu: Any, direction: Any = None) -> np.ndarray:
+    """One number from Voigt stresses (…, 3, 4 or 6): ``von_mises``, ``tresca`` (largest less smallest principal
+    stress), ``max_principal``, ``min_principal``, ``mean``, a component (``xx`` … ``xy``), or on the plane with the
+    normal ``direction`` the stress at a right angle to it (``normal``) and the size of that along it (``shear``)."""
+    if what == "von_mises":
+        return von_mises_of(s, plane, nu)
+    full = _six(s, plane, nu)
     names = ("xx", "yy", "zz", "yz", "xz", "xy")
     if what in names:
         return np.asarray(full[..., names.index(what)])
+    if what == "mean":
+        return np.asarray(full[..., :3].mean(axis=-1))
     T = np.zeros((*full.shape[:-1], 3, 3))
     for k, (i, j) in enumerate(_VOIGT):
         T[..., i, j] = T[..., j, i] = full[..., k]
-    return np.asarray(np.linalg.eigvalsh(T)[..., -1 if what == "max_principal" else 0])
+    if what in ON_A_PLANE:
+        n = axis_of(direction)
+        t = T @ n
+        across = t @ n
+        return np.asarray(across if what == "normal" else np.linalg.norm(t - across[..., None] * n, axis=-1))
+    p = np.linalg.eigvalsh(T)
+    return np.asarray(p[..., 2] - p[..., 0] if what == "tresca" else p[..., 2 if what == "max_principal" else 0])
+
+
+def place_of_normal(q: Mapping[str, Any]) -> str:
+    """The ``direction`` of a result as text."""
+    v = q["direction"]
+    return v if isinstance(v, str) else "(" + ", ".join(f"{x:g}" for x in v) + ")"
+
+
+def failure_index(s: np.ndarray, kind: str, plane: str, nu: Any, tension: float, compression: float) -> np.ndarray:
+    """How close Voigt stresses (…, 3, 4 or 6) bring a material with these strengths to failure: 1 where it fails, in
+    proportion to the stresses (:mod:`toporlogy.optimization.strength`)."""
+    full = _six(s, plane, nu)
+    with torch.no_grad():
+        i = Criterion(kind, Strength(tension, compression), eps=0.0).index(torch.as_tensor(full.reshape(-1, 6)))
+    return np.asarray(i.numpy().reshape(full.shape[:-1]))
+
+
+LINE_PARTS = ("membrane", "membrane + bending, first end", "membrane + bending, second end", "all, first end",
+              "all, second end")
+
+
+def line_measure(T: np.ndarray, what: str) -> np.ndarray:
+    """One number for each tensor (…, 3, 3) in the axes of a line: ``von_mises``, ``max_principal``, ``min_principal``
+    or the normal stress ``through``, ``along`` or ``across``."""
+    own = ("through", "along", "across")
+    if what in own:
+        return np.asarray(T[..., own.index(what), own.index(what)])
+    return stress_measure(np.stack([T[..., i, j] for i, j in _VOIGT], axis=-1), what, "solid", 0.0)
 
 
 def rests_on(a: Analysis, iterative: bool = False) -> list[dict[str, Any]]:
     """The claims that speak of what an analysis uses: statement, whether the code on this machine passed their tests,
     and what they do not show. A part from a mesh file brings no claim about its mesh."""
     kinds = {p.spec["type"] for p in a.parts}
+    laws = {m["law"]["type"] for m in a.spec["materials"].values() if m["law"] is not None}
     use = {"mesh_elements": a.is_elastic, "part_analysis": a.is_elastic, "public_benchmarks": True,
-           "drawn_meshes": bool(kinds & {"drawing", "extruded", "revolved"}), "filled_solids": "solid" in kinds,
+           "drawn_meshes": bool(kinds & {"drawing", "extruded", "revolved"}),
+           "filled_solids": any(p.free for p in a.parts),
+           "cad_meshes": any(p.source is not None for p in a.parts),
            "estimated_error": bool(a.spec["loads"]), "large_models": iterative,
-           "heat_in_parts": a.spec["heat"] is not None}
+           "part_stability": bool(a.spec["buckling"]) or a.spec["modes_under"] is not None,
+           "part_beyond_limit": a.spec["history"] is not None and a.spec["history"]["beyond"] is not None,
+           "mean_stress": any(q.get("average") for q in [*a.spec["results"], *a.spec["limits"]]),
+           "heat_in_parts": a.spec["heat"] is not None,
+           "heat_in_time": a.spec["heat"] is not None and (a.spec["heat"]["time"] is not None or any(
+               isinstance(m["k"], Mapping) for m in a.spec["materials"].values())),
+           "part_life": bool(a.spec["fatigue"]), "nearly_incompressible": a.holds_volume,
+           "thermal_stress": any(isinstance(m[k], Mapping) for m in a.spec["materials"].values()
+                                 for k in ("E", "alpha", "yield")),
+           "history_newton": a.spec["history"] is not None,
+           "directional_yield": "hill" in laws,
+           "chaboche_update": "chaboche" in laws, "finite_j2": "j2" in laws and bool(a.spec["history"]["large"]),
+           "ellipticity_limits": bool(laws - set(YIELDING))}
     run = confirmed_run()
     out = []
     for c in CLAIMS:
@@ -99,10 +208,17 @@ class Outcome:
     """Everything a run knows: the analysis, the solution with its combinations, smooth stresses, the summary."""
 
     def __init__(self, analysis: Analysis, solution: ModelSolution | None, model: ElasticModel,
-                 adapted: Adapted | None, frequencies: np.ndarray, shapes: np.ndarray, seconds: float) -> None:
+                 adapted: Adapted | None, frequencies: np.ndarray, shapes: np.ndarray, seconds: float,
+                 buckled: Sequence[Buckling] = (), crooked: Sequence[dict[str, Any]] = ()) -> None:
         self.analysis, self.solution, self.model, self.adapted = analysis, solution, model, adapted
-        self.frequencies, self.shapes = frequencies, shapes
+        self.frequencies, self.shapes, self.buckled = frequencies, shapes, list(buckled)
+        self.crooked = list(crooked)
         self.stress: dict[str, RecoveredStress] = {}
+        self.lines: dict[tuple[Any, ...], tuple[LineStress, ...]] = {}
+        self.strain: dict[str, np.ndarray] = {}
+        self.fails: dict[tuple[str, str], np.ndarray] = {}
+        self.means: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+        self.lives: dict[tuple[str, str, str], dict[str, Any]] = {}
         self.seconds = seconds
         self.notes = list(adapted.notes) if adapted else []
         self.summary = self._summary()
@@ -113,6 +229,74 @@ class Outcome:
         if case not in self.stress:
             self.stress[case] = recover_stress(self.solution, case)
         return self.stress[case]
+
+    @property
+    def history(self) -> HistorySolution | None:
+        """The solution, if it is that of a history."""
+        return self.solution if isinstance(self.solution, HistorySolution) else None
+
+    def plastic(self, case: str) -> np.ndarray:
+        """Smooth equivalent plastic strain (n_cells, nodes per cell), as the smooth stress."""
+        assert self.history is not None
+        h, m = self.history, self.model
+        if case not in self.strain:
+            def own(degree: int) -> np.ndarray:
+                p = h.plastic_strain(case, degree)
+                return np.zeros((m.mesh.n_cells, 1, 1)) if p is None else p[..., None]
+            self.strain[case] = np.maximum(smooth_field(m.mesh, own, m.material_of)[..., 0], 0.0)
+        return self.strain[case]
+
+    @cached_property
+    def yields(self) -> list[Any]:
+        """The yield stress of every material: a number, None, or one for every node of a part that is warm."""
+        return self.analysis.yields(self.model)
+
+    def strengths(self, kind: str) -> list[tuple[Any, Any] | None]:
+        """(tension, compression) of every material for a criterion of failure; None: the file does not say. For the
+        nodes where a yield stress depends on the temperature."""
+        out: list[tuple[Any, Any] | None] = []
+        for v, own in zip(self.analysis.spec["materials"].values(), self.yields, strict=True):
+            q = v.get("strength") or {}
+            t, c = q.get("tension"), q.get("compression")
+            if kind in ONE_STRENGTH:
+                t = c = t or c or own
+            out.append(None if t is None or c is None else (t, c))
+        return out
+
+    def _index(self, s: np.ndarray, kind: str, cells: np.ndarray) -> np.ndarray:
+        """The index of stresses (cells, nodes, k), each with the strengths of its material; NaN without them."""
+        m = self.model
+        out, of = np.full(s.shape[:-1], np.nan), m.material_of[cells]
+        for i, pair in enumerate(self.strengths(kind)):
+            on = of == i
+            if pair is None or not on.any():
+                continue
+            warm = isinstance(pair[0], np.ndarray)                              # a yield stress: an index of one number
+            out[on] = failure_index(s[on], kind, m.plane, m.materials[i].nu, *((1.0, 1.0) if warm else pair)) / (
+                pair[0][m.mesh.cells[cells[on]]] if warm else 1.0)
+        return out
+
+    def failure(self, case: str, kind: str) -> np.ndarray:
+        """(n_cells, nodes per cell) index of failure from the smooth stress."""
+        if (case, kind) not in self.fails:
+            self.fails[case, kind] = self._index(self.recovered(case).full, kind, np.arange(self.model.mesh.n_cells))
+        return self.fails[case, kind]
+
+    def criteria(self) -> list[str]:
+        """The criteria of failure that the file asks for."""
+        return list(dict.fromkeys(q["failure"] for key in ("limits", "results") for q in self.analysis.spec[key]
+                                  if q["kind"] == "failure"))
+
+    def line(self, case: str, q: Mapping[str, Any]) -> tuple[LineStress, ...]:
+        """The stresses of a line through a wall and the two others that show how much the mesh matters."""
+        assert self.solution is not None
+        a, b = q["line"]
+        key = (case, tuple(a), tuple(b))
+        if key not in self.lines:
+            smooth = self.recovered(case)
+            self.lines[key] = tuple(linearized(self.solution, a, b, case, smooth, k)
+                                    for k in ("smooth", "cells", "corner"))
+        return self.lines[key]
 
     def _nodes(self, q: Mapping[str, Any]) -> np.ndarray | None:
         """Nodes that a result or a limit is about (None: all)."""
@@ -125,8 +309,83 @@ class Outcome:
 
     def stress_values(self, case: str, q: Mapping[str, Any]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """(values, places, (cell, node of the cell)) of a stress measure at the nodes that a result is about."""
-        r, mesh = self.recovered(case), self.model.mesh
-        v = stress_measure(r.cells, q["stress"], r.plane, r.nu[:, None])
+        r = self.recovered(case)
+        return self._chosen(stress_measure(r.full, q["stress"], r.plane, r.nu[:, None], q.get("direction")), q)
+
+    @cached_property
+    def corners(self) -> dict[int, float]:
+        """Nodes at sharp corners that turn inwards, with the angle of the material around them."""
+        return sharp_corners(self.model.mesh, mirrors=self._mirrors[0]) if self.analysis.is_elastic else {}
+
+    @cached_property
+    def _mirrors(self) -> tuple[np.ndarray, list[tuple[np.ndarray, float]]]:
+        """Facets that a support keeps in their plane and lets slide there, as in a plane of symmetry; the planes."""
+        m, out = self.model, [np.zeros((0, 2), int)]
+        normals = [np.zeros((0, m.mesh.dim))]
+        for c in self.analysis.spec["supports"]:
+            if c["type"] != "roller" and not (c["type"] == "fixed" and len(c["components"]) == 1):
+                continue
+            try:
+                f = np.asarray(select(m, c["where"], True))
+            except ModelError:                                                                             # nodes only
+                continue
+            f = f[m.mesh.is_boundary(f)]                                    # a line inside is no plane of symmetry
+            normal = m.problem.facet_geometry(f, flat=True)[0].normal
+            flat = np.ptp(normal, axis=1).max(axis=1) < 1e-6
+            if c["type"] == "fixed":
+                flat &= np.abs(normal[:, 0, "xyz".index(c["components"][0])]) > 1.0 - 1e-6
+            out.append(f[flat])
+            normals.append(normal[flat, 0])
+        facets = np.concatenate(out)
+        return facets, planes_of(m.mesh, facets, np.concatenate(normals))
+
+    def _at_corner(self, node: int) -> str:
+        """Why the stress at this node is not a stress of the part, or nothing."""
+        if node not in self.corners:
+            return ""
+        w = self.corners[node]
+        grows = f"in cells of half the size it is about {2.0 ** (1.0 - corner_exponent(w)):.2f} times as large"
+        helps = "A round corner has one, and so has a mean over a distance (`average`)"
+        if w >= 240.0:
+            return (f"a sharp corner with {w:.0f} degrees of material around it: the stress has no finite value there, "
+                    f"{grows}. {helps}")
+        return (f"a corner with {w:.0f} degrees of material around it. If the drawing is round there, the cells are "
+                f"too large to follow it; if it is sharp, the stress has no finite value, {grows}. {helps}")
+
+    def averaged(self, case: str, q: Mapping[str, Any], sign: float | None = 1.0
+                 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """(values, places, uncertainties) of a measure of the mean stress over the distance ``q["average"]``
+        (:mod:`toporlogy.fem.mesh.notches`) at the nodes that a result is about; of many nodes those with the largest
+        value by a first estimate, times ``sign`` or, for None, in magnitude."""
+        key = repr((case, sign, [q.get(k) for k in ("stress", "average", "direction", "where", "at", "region")]))
+        if key in self.means:
+            return self.means[key]
+        s, m, r = self.solution, self.model, self.recovered(case)
+        assert s is not None
+        index, nu = self._chosen(np.zeros(m.mesh.cells.shape), q)[2], np.array([v.nu for v in m.materials])
+        pairs, one = np.unique(np.column_stack([m.mesh.cells[index[:, 0], index[:, 1]], m.material_of[index[:, 0]]]),
+                               axis=0, return_index=True)
+        only = np.asarray(m.mesh.region(q["region"])) if q.get("region") else None
+        own = r.full[index[one, 0], index[one, 1]]                                         # the stress at the node
+
+        def measure(t: np.ndarray) -> np.ndarray:
+            return stress_measure(t, q["stress"], r.plane, nu[pairs[:, 1]], q.get("direction"))
+        if len(pairs) > _MANY:
+            t = first_means(s, pairs[:, 0], pairs[:, 1], q["average"], case, only)
+            v = measure(np.where(np.isnan(t), own, t))                             # NaN: cells larger than the distance
+            some = np.sort(np.argsort(np.abs(v) if sign is None else sign * v)[-_MANY:])
+            pairs, own = pairs[some], own[some]
+        b = ball_means(s, r.full, pairs[:, 0], pairs[:, 1], q["average"], case, only, self._mirrors[1])
+        v = measure(np.where(np.isnan(b.stress), own, b.stress))
+        others = [measure(np.nan_to_num(t)) for t in (b.smooth, b.coarse)]
+        off = np.maximum(*(np.abs(o - v) for o in others)) / np.maximum(np.abs(v), 1e-300)
+        off = np.where(np.isnan(b.coarse).any(axis=1), 1.0, np.where(v == 0.0, 0.0, off))
+        self.means[key] = v, m.mesh.points[pairs[:, 0]], off
+        return self.means[key]
+
+    def _chosen(self, v: np.ndarray, q: Mapping[str, Any]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Those of the values ``v`` (n_cells, nodes per cell) that a result is about."""
+        mesh = self.model.mesh
         on = np.ones(v.shape, bool)
         nodes = self._nodes(q)
         if nodes is not None:
@@ -151,48 +410,118 @@ class Outcome:
         i = int(np.argmax(v) if how == "max" else np.argmin(v))
         return float(v[i]), [float(c) for c in x[i]]
 
+    # ------------------------------------------------------------------ life
+    def six_of(self, cases: Sequence[str]) -> np.ndarray:
+        """(cases, n_cells, nodes per cell, 6) smooth stresses with all their components."""
+        r = [self.recovered(c) for c in cases]
+        return np.stack([_six(v.full, v.plane, v.nu[:, None]) for v in r])
+
+    def six_of_cells(self, cases: Sequence[str], geometry: Geometry, cells: np.ndarray) -> np.ndarray:
+        """(cases, cells, points, 6) stresses of single cells, as calculated."""
+        assert self.solution is not None
+        return np.stack([_six(self.solution.full_stress(c, geometry=geometry, cells=cells), self.model.plane, 0.0)
+                         for c in cases])
+
+    def life(self, name: str, q: Mapping[str, Any]) -> dict[str, Any]:
+        """The worst place of a programme of loads among those that a limit is about
+        (:func:`toporlogy.execution.part_fatigue.worst_life`)."""
+        key = (name, repr(q.get("where")), repr(q.get("region")))
+        if key not in self.lives:
+            self.lives[key] = worst_life(self, name, self._chosen(np.zeros(self.model.mesh.cells.shape), q)[2])
+        return self.lives[key]
+
     # ------------------------------------------------------------------ summary
     def _summary(self) -> dict[str, Any]:
         a, m, s = self.analysis, self.model, self.solution
         mesh = m.mesh
-        yields = [v.get("yield") for v in a.spec["materials"].values()]
+        yields = [float(v[np.unique(mesh.cells[m.material_of == i])].min()) if isinstance(v, np.ndarray) else v
+                  for i, v in enumerate(self.yields)] if a.is_elastic else []                  # of the warmest place
         findings = check_model(m) if a.is_elastic else check_mesh(mesh)
         out: dict[str, Any] = {
             "name": a.name, "units": list(a.units.names) if a.units else None,
             "mesh": {"element": mesh.element, "cells": mesh.n_cells, "nodes": len(mesh.used_nodes()),
                      "unknowns": m.n_total, "regions": list(mesh.regions)},
-            "cases": {}, "results": [], "limits": [], "frequencies": []}
+            "digests": self._digests(), "cases": {}, "results": [], "limits": [], "frequencies": []}
+        kernels = {p.solid.by for p in a.parts if p.solid is not None}
+        if kernels:
+            out["mesh"]["made by"] = ", ".join(sorted(kernels))
+        if m.factor is not None:
+            out["stiffness"] = {"at": a.spec["heat"]["state"] or "heat", "least": float(m.factor.min()),
+                                "most": float(m.factor.max())}
+        if a.spec["records"]:
+            out["records"] = {k or "material": v for k, v in a.spec["records"].items()}
+        for k, v in a.spec["records"].items():
+            gone = [key for key in v["left out"] if key != "c" and a.spec["materials"][k].get(key) in (None, 0.0)]
+            if gone:
+                findings.append(Finding("note", "left_out", f"{k or 'material'}: the record {v['id']} has no value of "
+                                        f"{', '.join(gone)}" + ("" if v["at"] is None else f" at {v['at']:g} K")
+                                        + "; nothing took its place"))
         largest: dict[str, tuple[float, Any]] = {}
         if s is not None:
-            out["solver"] = {k: v for k, v in s.info.items() if k != "report"}
+            out["solver"] = {k: v for k, v in s.info.items() if k not in ("report", "solve")}
+            if s.info.get("solve") is not None:
+                out["solver"].update(status=s.info["solve"].status, backward_error=s.info["solve"].backward_error)
             for case in s.names:
                 r = self.recovered(case)
                 top, place = r.largest()
                 largest[case] = (top, place)
                 e = estimate_error(s, case, r)
+                empty = self.history is not None and top < 1e-6 * max(q["von Mises"] for q in self.history.log)
                 u = np.linalg.norm(s.displacement(case), axis=1)
                 k = int(np.argmax(u))
                 b = s.balance(case)
                 out["cases"][case] = {
                     "largest displacement": float(u[k]), "at": [float(v) for v in mesh.points[k]],
                     "largest von Mises stress": top, "stress at": [float(v) for v in place],
-                    "stress spread": local_spread(s, r, case), "energy error": e.relative, "energy": s.energy(case),
+                    "stress spread": 0.0 if empty else local_spread(s, r, case),                # a state without stress
+                    "energy error": 0.0 if empty else e.relative, "energy": s.energy(case),
                     "balance error": max(b["force error"], b["moment error"]),
                     "reactions": {name: self._reaction(name, case) for name in s.supports()},
                     "points": {name: [float(v) for v in s.remote(name, case)] for name in m.points}}
-            findings += check_solution(s, yields, largest)
+            h = self.history
+            findings += check_solution(s, yields if h is None or not any(
+                v["law"] for v in a.spec["materials"].values()) else None, largest)
+            if h is not None:
+                findings += check_history(h)
+                out["history"] = self._history(h)
+                if self.crooked:
+                    out["imperfection"] = self.crooked
+                    findings += [Finding("note", "deviation", f"the deviation has the shape {q['shape']} of "
+                                         f"{q['case']!r}; shapes {', '.join(map(str, q['together']))} buckle at the "
+                                         "same load, and another mixture of them can carry less")
+                                 for q in self.crooked if len(q["together"]) > 1]
+                for case in h.names:
+                    state = h.state(case)
+                    out["cases"][case].update({"time": state.t, "work": state.work, "energy imbalance":
+                                               h.imbalance(case), "state": state.digest})
+                    if state.plastic is not None:
+                        out["cases"][case]["largest plastic strain"] = float(self.plastic(case).max())
+            findings += self._sharp()
             findings += [Finding("warning", "coarse", f"case {k!r}: the mesh misses about "
                                  f"{100 * c['energy error']:.0f} % of the energy norm; stresses are rough values. "
                                  "Smaller cells or solve.error help")
                          for k, c in out["cases"].items() if c["energy error"] > 0.1]
         if self.heat is not None:
-            out["heat"] = self._heat_summary(self.heat)
-            if out["heat"]["energy error"] > 0.1:
-                findings.append(Finding("warning", "coarse", "heat: the mesh misses about "
-                                        f"{100 * out['heat']['energy error']:.0f} % of the heat flux; smaller cells "
-                                        "help"))
+            out["heat"] = self._heat_summary()
+            findings += self._heat_findings(out["heat"])
+        under = a.spec["modes_under"]
+        errors = mode_errors(m, self.frequencies, self.shapes, *(() if under is None else (s, under)))
         for i, f in enumerate(self.frequencies):
-            out["frequencies"].append({"mode": i + 1, "frequency": float(f), "error": self._mode_error(i)})
+            out["frequencies"].append({"mode": i + 1, "frequency": float(f), "error": float(errors[i])})
+        if under is not None:
+            out["frequencies under"] = under
+            if s is not None and any(q.kind == "spin" and s.made_of[under].get(str(q.case)) for q in m.acts):
+                findings.append(Finding("warning", "coriolis", f"the natural frequencies under {under!r} are those in "
+                                        "the turning frame without the forces of Coriolis"))
+        out["buckling"] = []
+        for shape in self.buckled:
+            told, more = self._buckling(shape, yields)
+            out["buckling"].append(told)
+            findings += more
+        if a.spec["fatigue"]:
+            out["fatigue"] = [self.life(name, {}) for name in a.spec["fatigue"]]
+            by = dict(zip(a.spec["materials"], yields, strict=True))
+            findings += [f for t in out["fatigue"] for f in life_findings(t, by)]
         for q in a.spec["results"]:
             out["results"].append(self._result(q))
         for q in a.spec["limits"]:
@@ -211,56 +540,198 @@ class Outcome:
         out["status"] = "check" if bad else "ok"
         return out
 
+    def _sharp(self) -> list[Finding]:
+        """Load cases whose largest stress lies at a sharp corner."""
+        found: dict[int, list[str]] = {}
+        assert self.solution is not None
+        for case in self.solution.names if self.corners else ():
+            v = self.recovered(case).von_mises()
+            c, a = np.unravel_index(int(np.argmax(v)), v.shape)
+            found.setdefault(int(self.model.mesh.cells[c, a]), []).append(case)
+        return [Finding("warning", "sharp_corner", f"the largest stress of {', '.join(map(repr, cases))} lies at "
+                        + self._at_corner(node), tuple(float(v) for v in self.model.mesh.points[node]))
+                for node, cases in found.items() if node in self.corners]
+
+    def _digests(self) -> dict[str, Any]:
+        s = self.solution
+        out: dict[str, Any] = {"file": self.analysis.digest, "cases": {}}
+        if self.history is not None:
+            out["cases"] = self.history.digests()
+        elif s is not None:
+            one = self.model.case_digests()
+            both = self.analysis.spec["combinations"]
+            out["cases"] = {k: one[k] if k in one else digest({one[c]: f for c, f in both[k].items()})
+                            for k in s.names}
+        return out
+
+    @staticmethod
+    def _history(h: HistorySolution) -> dict[str, Any]:
+        """Every step, and how the history went as a whole."""
+        return {"large": h.large, "stopped": h.stopped or None, "steps": len(h.log),
+                "iterations": sum(q["iterations"] for q in h.log), "rejected": sum(q["rejected"] for q in h.log),
+                "times": {k: s.t for k, s in h.states.items()},
+                "factors at the end": {k: c(h.log[-1]["t"]) for k, c in zip(h.part.cases, h.part.courses, strict=True)},
+                "beyond": None if h.beyond is None else {
+                    **{k: v for k, v in vars(h.beyond).items() if k != "names"}, "states": list(h.beyond.names),
+                    "factors": [h.part.courses[h.part.cases.index(h.beyond.case)](q["t"]) for q in h.log]},
+                "log": [{**q, "outside": [str(x) for x in q["outside"]],
+                         **{k: None if q[k] != q[k] else q[k] for k in ("stored", "dissipated")}} for q in h.log]}
+
     @property
     def heat(self) -> HeatSolution | None:
         """The solution of the section ``heat``."""
         h: HeatSolution | None = self.model.heat
         return h
 
-    def _heat_summary(self, h: HeatSolution) -> dict[str, Any]:
-        n = self.model.mesh.used_nodes()
-        T, X = h.T[n], self.model.mesh.points[n]
-        hot, cold = int(np.argmax(T)), int(np.argmin(T))
-        return {"hottest": float(T[hot]), "at": [float(v) for v in X[hot]], "coldest": float(T[cold]),
-                "coldest at": [float(v) for v in X[cold]], "heat into the part": dict(h.power),
-                "energy error": h.estimate_error().relative, "balance error": h.balance}
+    @property
+    def heat_history(self) -> HeatHistory | None:
+        """The solution of the section ``heat`` in time."""
+        h: HeatHistory | None = self.model.heat_history
+        return h
 
-    def _temperature(self, q: Mapping[str, Any]) -> tuple[float, list[float] | None, bool]:
-        """Value, place, and whether it is a temperature that the file holds (exact)."""
-        assert self.heat is not None
-        nodes = self._nodes(q)
+    def heat_states(self) -> dict[str, HeatSolution]:
+        """The temperatures by name: one state, or those at the times of the report."""
+        return self.heat_history.states if self.heat_history is not None else {} if self.heat is None else {
+            "heat": self.heat}
+
+    def _heat_summary(self) -> dict[str, Any]:
+        n, past = self.model.mesh.used_nodes(), self.heat_history
+        X, states = self.model.mesh.points, self.heat_states()
+        errors = {k: s.estimate_error() for k, s in states.items()}
+        size = max(float(np.hypot(e.energy, e.total)) for e in errors.values())
+        if all(np.ptp(s.T[n]) <= 1e-9 * np.abs(s.T[n]).max() for s in states.values()):       # equally warm: no flux
+            size = 0.0
+
+        def place(i: int) -> list[float]:
+            return [float(v) for v in X[i]]
+        every: dict[str, dict[str, Any]] = {}
+        for k, s in states.items():
+            hot, cold = n[int(np.argmax(s.T[n]))], n[int(np.argmin(s.T[n]))]
+            every[k] = {"hottest": float(s.T[hot]), "at": place(hot), "coldest": float(s.T[cold]),
+                        "coldest at": place(cold), "heat into the part": dict(s.power),
+                        "energy error": errors[k].total / size if size > 0.0 else 0.0, "balance error": s.balance}
+        if past is None:
+            return every["heat"]
+        for k, s in states.items():
+            every[k] = {"time": s.t, **every[k], "stored": s.stored, "time error": past.time_error[k]}
+        last = max(every.values(), key=lambda v: v["time"])
+        (hottest, t1, i1, _), (coldest, t0, i0, _) = past.extreme(n, True), past.extreme(n, False)
+        over = max(past.log, key=lambda q: q["overshoot"])
+        return {"hottest": hottest, "at": place(i1), "hottest time": t1, "coldest": coldest, "coldest at": place(i0),
+                "coldest time": t0, "heat into the part": last["heat into the part"],
+                "energy error": max(v["energy error"] for v in every.values()),
+                "balance error": max(q["balance"] for q in past.log),
+                "overshoot": {"size": over["overshoot"], "time": over["t"]}, "states": every, "log": past.log}
+
+    @staticmethod
+    def _heat_findings(h: Mapping[str, Any]) -> list[Finding]:
+        out, wide = [], h["hottest"] - h["coldest"]
+        if h["energy error"] > 0.1:
+            out.append(Finding("warning", "coarse", f"heat: the mesh misses about {100 * h['energy error']:.0f} % of "
+                               "the heat flux; smaller cells help"))
+        if "states" not in h:
+            return out
+        known = {k: s["time error"] for k, s in h["states"].items()}
+        if None in known.values():
+            out.append(Finding("warning", "time_steps", "heat: a single step leads to the first time of the report, "
+                               "and its error is not known; a shorter heat.time.step tells it"))
+        worst = max(known, key=lambda k: known[k] or 0.0)
+        if (known[worst] or 0.0) > 0.05 * wide:
+            out.append(Finding("warning", "time_steps", f"heat: at {worst!r} the time steps are off by about "
+                               f"{known[worst]:.3g}, {100 * known[worst] / wide:.0f} % of the temperatures between "
+                               "the coldest and the hottest; a shorter heat.time.step helps"))
+        if h["overshoot"]["size"] > 0.01 * wide:
+            out.append(Finding("warning", "overshoot", f"heat: at t = {h['overshoot']['time']:.4g} a calculated "
+                               f"temperature is {h['overshoot']['size']:.3g} beyond what the boundaries and the start "
+                               "allow: after a sudden change the cells at the surface are too large for the first "
+                               "steps. Later times are not touched by it; smaller cells there or longer steps avoid "
+                               "it"))
+        return out
+
+    def _temperature_limit(self, q: Mapping[str, Any], h: Mapping[str, Any]) -> dict[str, Any]:
+        """A limit on a temperature; in a history the hottest and the coldest are those of all steps."""
+        past, up, take = self.heat_history, q["upper"] is not None, q["temperature"]
+        nodes, X = self._nodes(q), self.model.mesh.points
         nodes = self.model.mesh.used_nodes() if nodes is None else nodes
-        T = self.heat.T[nodes]
-        value, at = self._take(T, self.model.mesh.points[nodes], q["temperature"])
-        return value, at, at is not None and bool(np.isin(nodes[value == T], self.heat.model.held_nodes()).all())
+        limit, case, exact, step = q["upper"] if up else q["lower"], "heat", False, 0.0 if past is None else None
+        assert self.heat is not None
+        held = self.heat.model.held_nodes()
+        if past is not None and take != "mean":
+            value, t, i, step = past.extreme(nodes, take == "max")
+            at: list[float] | None = [float(v) for v in X[i]]
+            case, exact = f"heat at t = {t:.4g}", t == 0.0 or i in held
+        else:                                                  # one state, or the one with the least room for a mean
+            every = {k: self._take(s.T[nodes], X[nodes], take) for k, s in self.heat_states().items()}
+            name = (max if up else min)(every, key=lambda k: every[k][0])
+            value, at = every[name]
+            if past is None:
+                exact = at is not None and bool(np.isin(nodes[value == self.heat.T[nodes]], held).all())
+            else:
+                case, step = name, past.time_error[name]
+        room = limit - value if up else value - limit
+        unsure = 0.0 if exact else h["energy error"] * (h["hottest"] - h["coldest"]) + (step or 0.0)
+        out = {"what": f"{take} temperature", "value": value, "limit": limit,
+               "uncertainty": unsure / abs(value) if value else 0.0, "reserve": None, "case": case, "at": at,
+               "verdict": "PASS" if room >= unsure else "FAIL" if room < -unsure else "UNVERIFIED"}
+        if step is None and not exact:
+            out.update(verdict="UNVERIFIED", uncertainty=1.0, why="the error of a single time step is not known")
+        return out
 
     def _reaction(self, name: str, case: str) -> dict[str, list[float]]:
         assert self.solution is not None
         F, M = self.solution.reaction(name, case)
         return {"force": [float(v) for v in F], "moment about the origin": [float(v) for v in M]}
 
-    def _mode_error(self, i: int) -> float:
-        """Estimated part by which the frequency is too high: half the square of the energy error of the shape."""
-        if self.frequencies[i] <= 0.0:
-            return 0.0
-        m = self.model
-        U = np.zeros((m.n_total, 1))
-        U[:m.n, 0] = self.shapes[:, :, i].ravel()
-        red = m._reduce(["mode"])
-        s = ModelSolution(m, ["mode"], U, np.zeros_like(U), m.stiffness(), red, m._group_of(red))
-        return 0.5 * estimate_error(s, "mode").relative ** 2
+    def _buckling(self, b: Buckling, yields: Sequence[Any]) -> tuple[dict[str, Any], list[Finding]]:
+        """The factors of one case, and what they mean for the rest of the calculation."""
+        assert self.solution is not None
+        out = {"case": b.case, "held": b.held, "factors": [float(v) for v in b.factors],
+               "errors": [float(v) for v in b.errors], "together": [[i + 1 for i in g] for g in b.groups],
+               "reverse": b.reverse, "counted": b.counted,
+               "turning pressure": None if b.turning is None else [float(v) for v in b.turning],
+               "straight pressure": None if b.turning is None else [float(v) for v in b.straight]}
+        what = f"buckling under {b.case!r}" + (f" with {b.held!r} held" if b.held is not None else "")
+        said = [Finding(f.level, f"buckling_{f.code}", f"{what}: {f.text}", f.place) for f in b.findings]
+        if not len(b.factors):
+            said.append(Finding("note", "buckling_none", f"{what}: these loads do not buckle the part in their own "
+                                "direction" + ("" if b.reverse is None else "; turned around they do at "
+                                               f"{b.reverse:.4g} times their size")))
+            return out, said
+        first = float(b.factors[0])
+        if first <= 1.0:
+            said.append(Finding("error", "buckled", f"{what}: the first factor is {first:.4g}; the part has buckled "
+                                "before the loads have their size, and the displacements and stresses of this case are "
+                                "not those of a real part"))
+        elif first < 10.0:
+            said.append(Finding("warning" if first < 3.0 else "note", "second_order", f"{what}: at {first:.4g} times "
+                                "the load a part that is a little crooked, or is bent as well, moves up to "
+                                f"{1.0 / (1.0 - 1.0 / first):.3g} times as far as this linear solution says"))
+        share = yielded_before(self.solution, b, yields)
+        if share > 0.01:
+            said.append(Finding("warning", "yields_first", f"{what}: at the first factor {first:.4g} the von Mises "
+                                f"stress is above the yield stress in {100 * share:.0f} % of the volume; the part "
+                                "yields first and carries less than this factor says"))
+        return out, said
 
     def _result(self, q: Mapping[str, Any]) -> dict[str, Any]:
         s, kind = self.solution, q["kind"]
         place = "" if q.get("where") is None else f" at {place_text(q['where'])}"
         if kind == "temperature":
-            value, at, _ = self._temperature(q)
+            nodes, X = self._nodes(q), self.model.mesh.points
+            nodes = self.model.mesh.used_nodes() if nodes is None else nodes
+            each = {k: self._take(h.T[nodes], X[nodes], q["temperature"]) for k, h in self.heat_states().items()}
             return {"name": q.get("name") or f"{q['temperature']} temperature{place}", "kind": kind,
-                    "cases": {"heat": {"value": value, "at": at}}}
+                    "cases": {k: {"value": value, "at": at} for k, (value, at) in each.items()}}
         assert s is not None
         measure = str(q.get("stress"))
+        on = f" on the plane with the normal {place_of_normal(q)}" if measure in ON_A_PLANE else ""
+        if kind in ("section", "line"):
+            return self._through(q)
+        mean = f", mean over {q['average']:g}" if q.get("average") else ""
         plain = {"reaction": f"reaction of {q.get('reaction')}", "point": f"point {q.get('point')}",
-                 "stress": f"{q.get('take')} {NAMES.get(measure, 'stress ' + measure)}{place}",
+                 "stress": f"{q.get('take')} {NAMES.get(measure, 'stress ' + measure)}{on}{mean}{place}",
+                 "strain": f"{q.get('take')} {NAMES.get(str(q.get('strain')))}{place}",
+                 "failure": f"{q.get('take')} index of failure ({FAILS.get(str(q.get('failure')))}){place}",
                  "displacement": f"{q.get('take')} displacement {q.get('displacement')}{place}"}
         name = q.get("name") or plain[kind]
         out: dict[str, Any] = {"name": name, "kind": kind, "cases": {}}
@@ -270,10 +741,38 @@ class Outcome:
                 out["cases"][case] = {"value": [float(v) for v in F], "moment": [float(v) for v in M]}
             elif kind == "point":
                 out["cases"][case] = {"value": [float(v) for v in s.remote(q["point"], case)]}
+            elif q.get("average"):
+                v, x, doubt = self.averaged(case, q, 1.0 if q["take"] == "max" else -1.0)
+                value, at = self._take(v, x, q["take"])
+                i = int(np.argmax(v) if q["take"] == "max" else np.argmin(v))
+                out["cases"][case] = {"value": value, "at": at, "uncertainty": float(doubt[i])}
             else:
-                v, x = self.stress_values(case, q)[:2] if kind == "stress" else self.displacement_values(case, q)
+                v, x = self.stress_values(case, q)[:2] if kind == "stress" else self._chosen(
+                    self.plastic(case), q)[:2] if kind == "strain" else self._chosen(np.nan_to_num(self.failure(
+                        case, q["failure"])), q)[:2] if kind == "failure" else self.displacement_values(case, q)
                 value, at = self._take(v, x, q["take"])
                 out["cases"][case] = {"value": value, "at": at}
+        return out
+
+    def _through(self, q: Mapping[str, Any]) -> dict[str, Any]:
+        """Forces in a cut, or the parts of the stress along a line, with their names."""
+        assert self.solution is not None
+        out: dict[str, Any] = {"kind": q["kind"], "cases": {}}
+        if q["kind"] == "section":
+            place = ", ".join(f"{v:.4g}" for v in q["section"])
+            out["name"] = q.get("name") or f"cut at ({place})"
+            for case in self.solution.names:
+                f = section_forces(self.solution, q["section"], q["normal"], case, q["region"], q["about"], q["up"])
+                at = [float(v) for v in f.centroid[:f.dim]]
+                out["cases"][case] = {"value": [float(v) for v in f.values], "parts": list(f.names), "at": at,
+                                      "area": f.area, "offset": f.offset}
+            return out
+        what = str(q["stress"])
+        out["name"] = q.get("name") or f"{NAMES.get(what, 'stress ' + what)} through the wall"
+        for case in self.solution.names:
+            r = self.line(case, q)[0]
+            v = [float(x) for name in ("membrane", "linear", "total") for x in line_measure(r.part(name), what)]
+            out["cases"][case] = {"value": v, "parts": list(LINE_PARTS), "at": None, "thickness": r.thickness}
         return out
 
     def _limit(self, q: Mapping[str, Any], out: Mapping[str, Any]) -> dict[str, Any]:
@@ -286,39 +785,128 @@ class Outcome:
                     "uncertainty": f["error"], "reserve": f["frequency"] / q["lower"] if q["lower"] else None,
                     "verdict": verdict, "case": None, "at": None}
         if kind == "temperature":
-            value, at, exact = self._temperature(q)
-            h, up = out["heat"], q["upper"] is not None
-            limit = q["upper"] if up else q["lower"]
-            unsure = 0.0 if exact else h["energy error"] * (h["hottest"] - h["coldest"])
-            room = limit - value if up else value - limit
-            return {"what": f"{q['temperature']} temperature", "value": value, "limit": limit,
-                    "uncertainty": unsure / abs(value) if value else 0.0, "reserve": None, "case": "heat", "at": at,
-                    "verdict": "PASS" if room >= unsure else "FAIL" if room < -unsure else "UNVERIFIED"}
+            return self._temperature_limit(q, out["heat"])
+        if kind == "buckling":
+            b = next(v for v in out["buckling"] if v["case"] == q["buckling"])
+            name = f"buckling factor of {q['buckling']}" + (f" with {b['held']} held" if b["held"] else "")
+            if not b["factors"]:                                               # nothing to buckle in this direction
+                return {"what": name, "value": None, "limit": q["lower"], "uncertainty": 0.0, "reserve": None,
+                        "verdict": "PASS", "case": q["buckling"], "at": None}
+            first, error = b["factors"][0], b["errors"][0]
+            verdict = "FAIL" if first * (1.0 + error) < q["lower"] else "PASS" if first * (
+                1.0 - 2.0 * error) >= q["lower"] and b["counted"] else "UNVERIFIED"
+            return {"what": name, "value": first, "limit": q["lower"], "uncertainty": error,
+                    "reserve": first / q["lower"], "verdict": verdict, "case": q["buckling"], "at": None}
+        if kind == "failure":
+            return self._fails(q)
+        if kind == "life":
+            return life_limit(self.life(q["life"], q), q, self._grows(q))
         assert self.solution is not None
-        allowed, sign = q["upper"] / q["safety"], {"max_principal": 1.0, "min_principal": -1.0}.get(q[kind])
-        worst: tuple[float, float, str, Any, Any] | None = None
-        for case in q.get("cases") or self.solution.names:
-            index = None
-            if kind == "stress":
+        what = q["stress"] if kind == "line" else q[kind]
+        allowed, sign = q["upper"] / q["safety"], {"max_principal": 1.0, "min_principal": -1.0}.get(what)
+        worst: tuple[float, float, str, Any, Any, float] | None = None
+        asked = q.get("cases") or self._judged()
+        if not set(asked) & set(self.solution.names):                               # the history ended before them
+            return {"what": NAMES.get(what, f"{kind} {what}"), "value": None, "limit": q["upper"],
+                    "safety": q["safety"], "uncertainty": 0.0, "reserve": None, "verdict": "UNVERIFIED",
+                    "case": ", ".join(asked), "at": None}
+        for case in [c for c in asked if c in self.solution.names]:
+            index: Any = None
+            doubt = np.zeros(0)
+            if q.get("average"):
+                v, x, doubt = self.averaged(case, q, sign)
+            elif kind == "stress":
                 v, x, index = self.stress_values(case, q)
+            elif kind == "strain":
+                v, x, index = self._chosen(self.plastic(case), q)
+            elif kind == "line":
+                v, *others = (line_measure(r.part(q["take"]), what) for r in self.line(case, q))
+                x, index = np.array(q["line"]), np.stack(others, axis=1)                                 # (ends, ways)
             else:
                 v, x = self.displacement_values(case, q)
             size = np.abs(v) if sign is None else sign * v
             i = int(np.argmax(size))
             if worst is None or size[i] > worst[0]:
                 worst = (float(size[i]), float(v[i]), case, [float(c) for c in x[i]],
-                         None if index is None else index[i])
+                         None if index is None else index[i], float(doubt[i]) if len(doubt) else 0.0)
         assert worst is not None
-        judged, value, case, at, index = worst
-        unsure = out["cases"][case]["energy error"] if index is None else \
-            local_spread(self.solution, self.recovered(case), case, (int(index[0]), int(index[1])))
+        judged, value, case, at, index, unsure = worst
+        why = ""
+        if kind == "stress" and index is not None:
+            why = self._at_corner(int(self.model.mesh.cells[index[0], index[1]]))
+        if q.get("average"):
+            why = "the cells there are larger than the distance" if unsure >= 1.0 else ""
+        elif kind == "line":
+            off = float(np.abs(index - value).max()) / abs(value) if value else 0.0
+            unsure = max(off, float(out["cases"][case]["energy error"]))
+            at = None if q["take"] == "membrane" else at
+        elif index is None:
+            unsure = out["cases"][case]["energy error"]
+        elif kind == "strain":
+            h = self.history
+            assert h is not None
+            unsure = spread_of(h, self.plastic(case), lambda g, cells: np.zeros((len(cells), g.N.shape[0])) if (
+                p := h.plastic_strain(case, geometry=g, cells=cells)) is None else p, (int(index[0]), int(index[1])))
+        else:
+            unsure = local_spread(self.solution, self.recovered(case), case, (int(index[0]), int(index[1])))
         lo, hi = judged - abs(judged) * unsure, judged + abs(judged) * unsure
         verdict = "PASS" if hi <= allowed else "FAIL" if lo > allowed else "UNVERIFIED"
-        if kind == "stress" and self._grows(q):
+        if why or (kind == "stress" and not q.get("average") and self._grows(q)) or (
+                verdict == "PASS" and self.history is not None and self.history.stopped):
             verdict = "UNVERIFIED"
-        what = NAMES.get(q[kind], f"stress {q[kind]}" if kind == "stress" else f"displacement {q[kind]}")
-        return {"what": what, "value": value, "limit": q["upper"], "safety": q["safety"], "uncertainty": unsure,
-                "reserve": allowed / judged if judged > 0.0 else None, "verdict": verdict, "case": case, "at": at}
+        name = NAMES.get(what, f"displacement {what}" if kind == "displacement" else f"stress {what}")
+        if kind == "line":
+            name = f"{q['take']} {name} through the wall"
+        if what in ON_A_PLANE:
+            name += f" on the plane with the normal {place_of_normal(q)}"
+        if q.get("average"):
+            name += f", mean over {q['average']:g}"
+        return {"what": name, "value": value, "limit": q["upper"], "safety": q["safety"], "uncertainty": unsure,
+                "reserve": allowed / judged if judged > 0.0 else None, "verdict": verdict, "case": case, "at": at,
+                "why": why}
+
+    def _fails(self, q: Mapping[str, Any]) -> dict[str, Any]:
+        """A limit on the index of failure: every place against the strengths of its own material."""
+        s, kind, safety = self.solution, q["failure"], float(q["safety"])
+        assert s is not None
+        asked = q.get("cases") or self._judged()
+        out: dict[str, Any] = {"what": f"index of failure ({FAILS[kind]})", "value": None, "limit": 1.0,
+                               "safety": safety, "uncertainty": 0.0, "reserve": None, "verdict": "UNVERIFIED",
+                               "case": ", ".join(asked), "at": None, "why": ""}
+        worst: tuple[float, str, Any, Any] | None = None
+        unknown: set[int] = set()
+        for case in [c for c in asked if c in s.names]:
+            v, x, index = self._chosen(self.failure(case, kind), q)
+            unknown |= set(self.model.material_of[index[np.isnan(v), 0]].tolist())
+            if np.isnan(v).all():
+                continue
+            i = int(np.nanargmax(v))
+            if worst is None or v[i] > worst[0]:
+                worst = (float(v[i]), case, [float(c) for c in x[i]], index[i])
+        names = list(self.analysis.spec["materials"])
+        if unknown:
+            which = ", ".join(names[i] or "the material" for i in sorted(unknown))
+            missing = "strength" if kind in ONE_STRENGTH else "strengths in tension and compression"
+            out["why"] = f"the file has no {missing} for {which}"
+        if worst is None:
+            return out
+        value, case, at, (c, a) = worst
+        unsure = spread_of(s, np.nan_to_num(self.failure(case, kind)), lambda g, cells: self._index(
+            s.full_stress(case, geometry=g, cells=cells), kind, cells), (int(c), int(a)))
+        verdict = "PASS" if value * (1.0 + unsure) <= 1.0 / safety else "FAIL" if value * (
+            1.0 - unsure) > 1.0 / safety else "UNVERIFIED"
+        corner = self._at_corner(int(self.model.mesh.cells[int(c), int(a)]))
+        if corner or self._grows(q) or (verdict == "PASS" and (unknown or (self.history is not None
+                                                                           and self.history.stopped))):
+            verdict = "UNVERIFIED"
+        out["why"] = "; ".join(v for v in (out["why"], corner) if v)
+        return {**out, "value": value, "uncertainty": unsure, "case": case, "at": at, "verdict": verdict,
+                "reserve": 1.0 / (value * safety) if value > 0.0 else None}
+
+    def _judged(self) -> list[str]:
+        """The states that a limit is about if it names none."""
+        h, names = self.history, [] if self.solution is None else self.solution.names
+        return [n for n in names if h is None or h.beyond is None or n not in h.beyond.names]
 
     def _grows(self, q: Mapping[str, Any]) -> bool:
         """The stress of this limit has no finite value: its place was watched and grew, or it is the whole part."""
@@ -343,25 +931,99 @@ class Outcome:
                 point[f"{case} displacement"] = three(self.solution.displacement(case))
                 nodal = np.nan_to_num(r.nodal())
                 point[f"{case} stress"] = nodal
-                vm = stress_measure(r.cells, "von_mises", r.plane, r.nu[:, None])
+                vm = stress_measure(r.full, "von_mises", r.plane, r.nu[:, None])
+                if r.across is not None:
+                    each = np.maximum(np.bincount(r.mesh.cells.ravel(), minlength=n), 1)
+                    point[f"{case} stress across the plane"] = np.bincount(
+                        r.mesh.cells.ravel(), r.across.ravel(), n) / each
                 count = np.maximum(np.bincount(r.mesh.cells.ravel(), minlength=n), 1)
                 point[f"{case} von Mises"] = np.bincount(r.mesh.cells.ravel(), vm.ravel(), n) / count
                 cell[f"{case} energy error"] = estimate_error(self.solution, case, r).cells
-        if self.heat is not None:
-            point["temperature"] = self.heat.T
-            q = self.heat.smooth_flux()
+                own, dV = self.solution.full_stress(case), self.model.problem.geom.dV
+                cell[f"{case} stress of the cell"] = np.einsum("eqk,eq->ek", own, dV) / dV.sum(axis=1)[:, None]
+                if self.history is not None and self.history.state(case).plastic is not None:
+                    point[f"{case} plastic strain"] = np.bincount(
+                        r.mesh.cells.ravel(), self.plastic(case).ravel(), n) / count
+                for kind in self.criteria():
+                    point[f"{case} index of failure {FAILS[kind]}"] = np.bincount(
+                        r.mesh.cells.ravel(), np.nan_to_num(self.failure(case, kind)).ravel(), n) / count
+        for name, f in self.analysis.spec["fatigue"].items():
+            p = programme(f)
+            S = self.six_of(p.cases)
+            v = largest_amplitude(S.reshape(len(S), -1, 6), p)
+            if v is not None:
+                nodes = self.model.mesh.cells.ravel()
+                point[f"{name} largest amplitude"] = np.bincount(nodes, v, n) / np.maximum(
+                    np.bincount(nodes, minlength=n), 1)
+        for name, h in self.heat_states().items():
+            before = "" if self.heat_history is None else f"{name} "
+            point[f"{before}temperature"] = h.T
+            q = h.smooth_flux()
             count = np.maximum(np.bincount(self.model.mesh.cells.ravel(), minlength=n), 1)
-            point["heat flux"] = three(np.stack([np.bincount(self.model.mesh.cells.ravel(), q[..., i].ravel(), n)
-                                                 for i in range(q.shape[2])], axis=1) / count[:, None])
+            point[f"{before}heat flux"] = three(np.stack([np.bincount(
+                self.model.mesh.cells.ravel(), q[..., i].ravel(), n) for i in range(q.shape[2])], axis=1)
+                / count[:, None])
         for i in range(len(self.frequencies)):
             point[f"mode {i + 1}"] = three(self.shapes[:, :, i])
+        for b in self.buckled:
+            for i in range(len(b.factors)):
+                point[f"{b.case} buckling {i + 1}"] = three(b.shapes[:, :, i])
         return point, cell
+
+    def about_fields(self) -> dict[str, Any]:
+        """What the names in :meth:`fields` and in ``points.npz`` mean, for whoever reads the file without us."""
+        k = 6 if self.model.dim == 3 else 4 if self.model.around else 3
+        order = {3: ["xx", "yy", "xy"], 4: ["xx", "yy", "zz", "xy"], 6: ["xx", "yy", "zz", "yz", "xz", "xy"]}
+        full = order[4 if self.model.dim == 2 and self.model.plane == "strain" else k]
+        axes = "axes of the file" + ("; x is the distance from the axis, zz is around it" if self.model.around else "")
+        return {"axes": axes, "stress": {"components": order[k], "what": "at the nodes: smooth stress, recovered from "
+                                         "the points of the cells around a node, mean over the materials that meet"},
+                "stress of the cell": {"components": full, "what": "mean over the integration points of a cell, as "
+                                       "calculated"},
+                "von Mises": "at the nodes, from the smooth stress of every cell, mean over the cells",
+                **({"largest amplitude": "of a programme of loads: half the largest range that any plane sees, of its "
+                                         "normal stress or of twice its shear stress; left out for more than 12 states"}
+                   if self.analysis.spec["fatigue"] else {}),
+                "energy error": "estimated error of the cell in the energy norm",
+                "points.npz": {"components": full, "what": "stress at every integration point as calculated: (cell, "
+                               "point, component); x: their places, dV: their volumes (all around for a body of "
+                               "revolution, times the thickness of a plane part)"}}
+
+    def at_points(self) -> dict[str, np.ndarray]:
+        """The calculated stresses at the integration points of every case, without any smoothing."""
+        m = self.model
+        g = m.problem.geom
+        N = g.N
+        out = {"x": np.einsum("qa,eai->eqi", N, m.mesh.points[m.mesh.cells]),
+               "dV": g.dV * (m.thickness if m.dim == 2 else 1.0)}
+        s, h = self.solution, self.history
+        for case in s.names if s is not None else ():
+            assert s is not None
+            out[f"stress {case}"] = s.full_stress(case)
+            p = None if h is None else h.plastic_strain(case)
+            if p is not None:
+                out[f"plastic strain {case}"] = p
+        return out
+
+
+def made_by() -> dict[str, Any]:
+    """Which code and which libraries made a result: version of the package, commit ("-dirty" with changes) if there is
+    a repository, a digest of all its source files, and the versions of what it calculates with."""
+    from importlib.metadata import PackageNotFoundError, version
+    e = environment()
+    try:
+        own: str | None = version("toporlogy")
+    except PackageNotFoundError:                                                                   # run from its folder
+        own = None
+    root = Path(__file__).resolve().parents[1]
+    code = digest({f.relative_to(root).as_posix(): f.read_text(encoding="utf-8") for f in sorted(root.rglob("*.py"))})
+    return {"toporlogy": own, "code": code, **{k: e[k] for k in ("git", "python", "numpy", "scipy", "platform")}}
 
 
 def _watched(a: Analysis) -> Callable[[ElasticModel], np.ndarray] | None:
     """Nodes of the places that the stress limits are about; None if one of them is about the whole part, or without
     such limits."""
-    limits = [q for q in a.spec["limits"] if q["kind"] == "stress"]
+    limits = [q for q in a.spec["limits"] if q["kind"] in ("stress", "failure") and not q.get("average")]
     if not limits or any(q["where"] is None and q["region"] is None for q in limits):
         return None
 
@@ -390,6 +1052,17 @@ def _with_places() -> Iterator[None]:
         raise ConfigError(str(e), "solve") from e
 
 
+@contextmanager
+def _at(place: str) -> Iterator[None]:
+    """Problems of one entry of the file."""
+    try:
+        yield
+    except MechanismError:
+        raise
+    except ModelError as e:
+        raise ConfigError(str(e), place) from e
+
+
 @_with_places()
 def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Outcome:
     """Mesh, solve (with refinement if the file asks for it), modes, checks. A problem raises a
@@ -397,6 +1070,7 @@ def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Ou
     a.check_size()
     t0 = time.perf_counter()
     s, adapted = a.spec["solve"], None
+    crooked: list[dict[str, Any]] = []
     loaded = bool(a.spec["loads"]) or any(c["type"] == "bolt" for c in a.spec["connections"])
     if loaded and s["error"] is not None:
         adapted = adapt(a.mesher, a.setup, a.size, error=s["error"], peak=s["peak"], watch=_watched(a),
@@ -408,12 +1082,43 @@ def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Ou
         mesh = a.mesher()
         say(f"{mesh.n_cells} cells {mesh.element}, {mesh.n_nodes} nodes")
         model = a.setup(mesh)
-        solution = model.solve(s["method"]) if loaded else None
+        if a.spec["imperfection"]:
+            model, crooked = _crooked(a, model)
+        h = a.spec["history"]
+        solution = None if not loaded else model.solve(s["method"]) if h is None else a.part_history(model).run(
+            a.courses(), h["step"], h["report"], h["smallest"], beyond=a.beyond())
     if solution is not None and a.spec["combinations"]:
         solution = solution.combined(a.spec["combinations"])
-    n = a.spec["modes"]
-    f, U = model.modes(n, method=s["method"]) if n else (np.zeros(0), np.zeros((model.mesh.n_nodes, model.dim, 0)))
-    return Outcome(a, solution, model, adapted, f, U, time.perf_counter() - t0)
+    n, under = a.spec["modes"], a.spec["modes_under"]
+    f, U = np.zeros(0), np.zeros((model.mesh.n_nodes, model.dim, 0))
+    if n:
+        with _at("modes.under"):
+            f, U = model.modes(n, method=s["method"]) if under is None or solution is None else modes_under(
+                solution, under, n)
+    buckled = []
+    for i, q in enumerate(a.spec["buckling"]):
+        with _at(f"buckling.{i}"):
+            assert solution is not None
+            buckled.append(buckling(solution, q["case"], q["modes"], q["held"]))
+    return Outcome(a, solution, model, adapted, f, U, time.perf_counter() - t0, buckled, crooked)
+
+
+def _crooked(a: Analysis, model: ElasticModel) -> tuple[ElasticModel, list[dict[str, Any]]]:
+    """The model on the mesh that deviates from the drawing by buckling shapes, and what was done."""
+    straight, told, moves = model.solve(a.spec["solve"]["method"]), [], []
+    for i, q in enumerate(a.spec["imperfection"]):
+        with _at(f"imperfection.{i}"):
+            b = buckling(straight, q["case"], q["shape"], q["held"])
+            if len(b.factors) < q["shape"]:
+                raise ModelError(f"{q['case']!r} has {len(b.factors)} buckling shape(s)")
+        k = q["shape"] - 1
+        moves.append((b.shapes[:, :, k], q["size"]))
+        told.append({"case": q["case"], "held": q["held"], "shape": q["shape"], "size": q["size"],
+                     "factor": float(b.factors[k]), "together": [i + 1 for g in b.groups if k in g for i in g]})
+    try:
+        return a.setup(deviated(model.mesh, moves), model.mesh), told
+    except (DegenerateElementError, InvertedElementError, ConfigError) as e:                 # the drawing had none
+        raise ConfigError(f"the deviation is so large that it turns cells inside out: {e}", "imperfection") from e
 
 
 def analyse(file: str | Path, out: str | Path | None = None, say: Callable[[str], None] = print
@@ -424,10 +1129,23 @@ def analyse(file: str | Path, out: str | Path | None = None, say: Callable[[str]
     o = a.spec["output"]
     folder = Path(out) if out is not None else new_folder(o["folder"], a.name)
     folder.mkdir(parents=True, exist_ok=True)
+    outcome.summary["made by"], outcome.summary["fields"] = made_by(), outcome.about_fields()
     (folder / "results.json").write_text(json.dumps(outcome.summary, indent=1, ensure_ascii=False) + "\n",
                                          encoding="utf-8")
+    if outcome.history is not None:
+        with (folder / "history.csv").open("w", encoding="utf-8", newline="") as f:
+            csv.writer(f).writerows(history_rows(outcome.summary))
+    if outcome.heat_history is not None:
+        log = outcome.heat_history.log
+        with (folder / "heat.csv").open("w", encoding="utf-8", newline="") as f:
+            csv.writer(f).writerows([["time", *list(log[0])[1:]], *(list(q.values()) for q in log)])
     if o["vtu"]:
-        write_mesh(folder / "fields.vtu", outcome.model.mesh, *outcome.fields())
+        write_mesh(folder / "fields.vtu", outcome.model.mesh, *outcome.fields(), {
+            "name": a.name, "units": outcome.summary["units"], "digests": outcome.summary["digests"],
+            "made by": outcome.summary["made by"], "fields": outcome.summary["fields"]})
+    if o["points"]:
+        arrays: dict[str, Any] = outcome.at_points()
+        np.savez_compressed(folder / "points.npz", **arrays)
     if o["report"]:
         from toporlogy.execution.analysis_report import write_analysis_report
         write_analysis_report(folder / "report.html", outcome)
@@ -435,6 +1153,24 @@ def analyse(file: str | Path, out: str | Path | None = None, say: Callable[[str]
         say(line)
     say(f"written to {folder}")
     return outcome, folder, EXIT_OK if outcome.summary["status"] == "ok" else EXIT_CHECK
+
+
+def history_rows(r: Mapping[str, Any]) -> list[list[Any]]:
+    """The steps of a history as a table with a head: ``history.csv``."""
+    log = r["history"]["log"]
+    plain = ("t", "iterations", "start", "residual", "rejected", "displacement", "von Mises", "plastic strain", "loads",
+             "supports", "expansion", "stored", "dissipated")
+    head = ["time", *plain[1:5], "largest displacement", "largest von Mises stress", *plain[7:8], "work of the loads",
+            "work of the supports", "work of the expansion", "stored energy", "dissipated energy"]
+    names = list(log[0]["reactions"])
+    n = len(log[0]["reactions"][names[0]]) if names else 0
+    parts = ["Fx", "Fy", "Mz"] if n == 3 else ["Fx", "Fy", "Fz", "Mx", "My", "Mz"]
+    b = r["history"]["beyond"]
+    found: list[list[float]] = [[] for _ in log] if b is None else [[v] for v in b["factors"]]
+    return [head + [f"{name} {p}" for name in names for p in parts[:n]] + ([] if b is None else
+                                                                           [f"factor of {b['case']}"]),
+            *([q[k] for k in plain] + [v for name in names for v in q["reactions"][name]] + f
+              for q, f in zip(log, found, strict=True))]
 
 
 def check(file: str | Path, say: Callable[[str], None] = print) -> int:
@@ -445,11 +1181,31 @@ def check(file: str | Path, say: Callable[[str], None] = print) -> int:
     say(f"{a.name}: {mesh.n_cells} cells {mesh.element}, {mesh.n_nodes} nodes")
     say("faces and sets: " + (", ".join(sorted({*mesh.facet_sets, *mesh.node_sets})) or "none"))
     say("regions: " + (", ".join(mesh.regions) or "none"))
-    model = a.setup(mesh)
+    for part in a.parts:
+        if part.solid is not None:
+            say(f"solid {part.name or a.name}, by {part.solid.by}: " + ", ".join(
+                f"{k} with the volume {v:.6g}" for k, v in part.solid.bodies.items()))
+            names = {n: [k for k, v in part.names_of_faces.items() if n in v] for n in range(len(part.solid.faces) + 1)}
+            for face in part.solid.faces:
+                own = ", ".join(k for k in names[face.number] if k != face.name)
+                say(f"  {face}" + (f" = {own}" if own else ""))
+    model = a.setup(mesh, dry=True)
+    t = None if a.spec["heat"] is None else a.spec["heat"]["time"]
+    if t is not None:
+        say(f"heat: {len(t['report'])} time(s) to report, up to t = {max(t['report'].values()):g} in steps of "
+            f"{t['step']:g}")
     if not a.is_elastic:
         for f in check_mesh(mesh):
             say(str(f))
         return EXIT_OK
+    if a.spec["history"] is not None:
+        h = a.spec["history"]
+        a.part_history(model)
+        say(f"history: {len(h['report'])} time(s) to report, up to t = {max(h['report'].values()):g} in steps of "
+            f"{h['step']:g}, {'large' if h['large'] else 'small'} displacements")
+    for name, f in a.spec["fatigue"].items():
+        p = programme(f)
+        say(f"fatigue: {name}, {len(p.blocks)} block(s), {len(p.states)} states of {', '.join(p.cases)}")
     with _with_places():
         model.check_constraints()
     try:
@@ -471,30 +1227,66 @@ def describe(r: Mapping[str, Any]) -> list[str]:
     unit = r["units"]
     length, force = (f" {unit[0]}", f" {unit[1]}") if unit else ("", "")
     out = [f"{r['name']}: {m['cells']} cells {m['element']}, {m['unknowns']} unknowns, {r['seconds']:.1f} s"]
+    for q in r.get("imperfection", ()):
+        out.append(f"deviation from the drawing: {q['size']:g} in the shape {q['shape']} in which {q['case']} buckles "
+                   f"the straight part at {q['factor']:.5g} times the load")
+    if "history" in r:
+        h, b = r["history"], r["history"]["beyond"]
+        end = h["log"][-1]["t"] if b is None else b["start"]
+        out.append(f"history: {h['steps']} steps, {h['iterations']} iterations, {h['rejected']} step(s) made shorter"
+                   + ("" if h["stopped"] is None else f"; ends at t = {end:.6g}, before its last time"))
+        if b is not None:
+            out.append(f"beyond t = {b['start']:.6g}: " + (
+                f"the limit load is {b['limit']:.6g} times {b['case']}" if b["limit"] is not None else
+                f"{b['case']} stands still at {b['last']:.6g} times" if b["still"] else
+                f"no limit load up to {b['last']:.6g} times {b['case']}") + f"; the path ends at {b['last']:.6g} times")
     if r["cases"]:
-        out.append(f"{'load case':<20} {'displacement':>13} {'von Mises':>11} {'spread':>7} {'error':>7}  place of "
-                   "the stress")
+        out.append(f"{'state' if 'history' in r else 'load case':<20} {'displacement':>13} {'von Mises':>11} "
+                   f"{'spread':>7} {'error':>7}  place of the stress")
     for case, c in r["cases"].items():
         at = ", ".join(f"{v:.4g}" for v in c["stress at"])
         out.append(f"{case[:20]:<20} {c['largest displacement']:>13.5g} {c['largest von Mises stress']:>11.5g} "
                    f"{100 * c['stress spread']:>6.1f}% {100 * c['energy error']:>6.1f}%  {at}")
     if "heat" in r:
         h = r["heat"]
-        out.append(f"temperature {h['coldest']:.5g} to {h['hottest']:.5g}, estimated error of the heat flux "
-                   f"{100 * h['energy error']:.1f}%; heat into the part: "
-                   + ", ".join(f"{k} {v:.5g}" for k, v in h["heat into the part"].items()))
+        out.append(f"temperature {h['coldest']:.5g} to {h['hottest']:.5g}"
+                   + (f" in {len(h['log'])} steps" if "states" in h else "") + ", estimated error of the heat flux "
+                   f"{100 * h['energy error']:.1f}%; heat into the part" + (" at the end" if "states" in h else "")
+                   + ": " + ", ".join(f"{k} {v:.5g}" for k, v in h["heat into the part"].items()))
+        for name, v in h.get("states", {}).items():
+            step = "not known" if v["time error"] is None else f"about {v['time error']:.2g}"
+            out.append(f"{name}: t = {v['time']:.6g}, {v['coldest']:.5g} to {v['hottest']:.5g}, error of the time "
+                       f"steps {step}")
     for f in r["frequencies"]:
-        out.append(f"mode {f['mode']}: {f['frequency']:.6g} Hz")
+        out.append(f"mode {f['mode']}: {f['frequency']:.6g} Hz"
+                   + (f" under {r['frequencies under']}" if "frequencies under" in r else ""))
+    for b in r["buckling"]:
+        out.append(f"buckling under {b['case']}" + (f" with {b['held']} held" if b["held"] else "") + ": "
+                   + (", ".join(f"{v:.5g}" for v in b["factors"]) + " times the load" if b["factors"] else "none"))
+    for t in r.get("fatigue", ()):
+        if "at" not in t:
+            continue
+        top = max(t["cycles"], key=lambda c: c["share"], default=None)
+        much = "without end, no cycle does damage" if t["life"] is None else f"{t['life']:.3g} programmes" + (
+            "" if t["least"] is None else f", at least {t['least']:.3g}")
+        out.append(f"life under {t['name']}: {much} at {', '.join(f'{v:.4g}' for v in t['at'])}, {t['kind']} stress"
+                   + ("" if top is None or not top["share"] > 0.0 else f"; {100 * top['share']:.0f} % of the damage by "
+                      f"cycles of +-{top['amplitude']:.4g} around {top['mean']:.4g}"))
     for q in r["results"]:
         for case, v in q["cases"].items():
             value = v["value"]
             text = ", ".join(f"{x:.5g}" for x in value) if isinstance(value, list) else f"{value:.5g}"
+            if "parts" in v:
+                text = ", ".join(f"{k} {x:.5g}" for k, x in zip(v["parts"], value, strict=True))
             out.append(f"{q['name']} [{case}]: {text}")
     for q in r["limits"]:
         case = f" [{q['case']}]" if q["case"] else ""
         reserve = "" if q["reserve"] is None else f", reserve factor {q['reserve']:.3g}"
-        out.append(f"{q['verdict']}: {q['what']}{case} {q['value']:.5g} against {q['limit']:.5g}"
-                   + (f" / {q['safety']:g}" if q.get("safety", 1.0) != 1.0 else "") + reserve)
+        value = "without end" if q["what"].startswith("life under") and q["value"] is None and q["at"] else \
+            "not reached" if q["value"] is None else f"{q['value']:.5g}"
+        out.append(f"{q['verdict']}: {q['what']}{case} {value} against {q['limit']:.5g}"
+                   + (f" / {q['safety']:g}" if q.get("safety", 1.0) != 1.0 else "") + reserve
+                   + (f" ({q['why']})" if q.get("why") else ""))
     for f in r["findings"]:
         if f["level"] != "note":
             out.append(f"{f['level']}: {f['text']}")

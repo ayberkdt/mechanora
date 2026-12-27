@@ -27,10 +27,10 @@ from typing import Any
 
 import numpy as np
 
-from toporlogy.fem.mesh.mesh import Mesh
+from toporlogy.fem.mesh.mesh import Mesh, unbubbled
 from toporlogy.fem.mesh.reference import get
 
-__all__ = ["MeshFile", "MeshFileError", "read_mesh", "read_mesh_file", "write_mesh"]
+__all__ = ["MeshFile", "MeshFileError", "read_mesh", "read_mesh_file", "side_numbers", "write_mesh"]
 
 
 class MeshFileError(ValueError):
@@ -524,20 +524,22 @@ def _name_blocks(raw: _Raw, elsets: dict[str, np.ndarray], label: dict[str, str]
 
 # ------------------------------------------------------------------------------------------------ writing
 def write_mesh(path: str | Path, mesh: Mesh, point_data: Mapping[str, Any] | None = None,
-               cell_data: Mapping[str, Any] | None = None) -> Path:
+               cell_data: Mapping[str, Any] | None = None, meta: Mapping[str, Any] | None = None) -> Path:
     """Write ``mesh`` as ``.msh`` (gmsh, ASCII 2.2), ``.inp`` (Abaqus, CalculiX) or ``.vtu`` (ParaView). Regions, facet
-    sets and node sets are kept in the first two; ``point_data`` and ``cell_data`` go to a ``.vtu`` only."""
+    sets and node sets are kept in the first two; ``point_data``, ``cell_data`` and ``meta`` (what the reader of the
+    file has to know, :func:`~toporlogy.core.vtu.read_vtu` gives it back) go to a ``.vtu`` only."""
     p = Path(path)
     kind = p.suffix.lower()
     if kind == ".vtu":
         from toporlogy.core.vtu import write_cells_vtu
+        mesh = unbubbled(mesh)                                        # the points in the middle stay, for no cell
         cells = mesh.cells[:, _SWAP] if mesh.element == "T10" else mesh.cells
         if mesh.element not in _VTK:
             raise ValueError(f"{mesh.element} meshes are not written as .vtu")
         write_cells_vtu(p, mesh.points, cells, _VTK[mesh.element], point_data, {"region": mesh.cell_tags,
-                                                                               **(cell_data or {})})
+                                                                               **(cell_data or {})}, meta)
         return p
-    if point_data or cell_data:
+    if point_data or cell_data or meta:
         raise ValueError("fields are written to .vtu files only")
     if kind not in (".msh", ".inp"):
         raise ValueError(f"{p.name}: .msh, .inp or .vtu")
@@ -590,17 +592,27 @@ def _msh_text(mesh: Mesh) -> str:
     low = _GMSH_CODE[mesh.ref.facet_element or "point"]
     for i, f in enumerate(facets.values(), 1):
         add(low, i, mesh.facet_nodes(f))
+    if mesh.element not in _GMSH_CODE:
+        raise ValueError(f"gmsh has no element for {mesh.element}; toporlogy.fem.mesh.mesh.unbubbled leaves the middle "
+                         "nodes out")
     code = _GMSH_CODE[mesh.element]
     for tag, r in zip(mesh.cell_tags.tolist(), (mesh.cells + 1).tolist(), strict=True):
         rows.append(f"{len(rows) + 1} {code} 2 {tag} {tag} " + " ".join(map(str, r)))
     return "\n".join([*out, "$Elements", str(len(rows)), *rows, "$EndElements", ""])
 
 
+def _short(v: float) -> str:
+    """All digits if they fit into the 20 characters that CalculiX reads of a number, else as many as do."""
+    s = repr(v)
+    return s if len(s) <= 20 else next(t for n in range(16, 0, -1) if len(t := f"{v:.{n}g}") <= 20)
+
+
 def _inp_text(mesh: Mesh) -> str:
     if mesh.element not in _ABAQUS_CODE:
-        raise ValueError(f"Abaqus has no element for {mesh.element}")
+        raise ValueError(f"Abaqus has no element for {mesh.element}" + (
+            "; toporlogy.fem.mesh.mesh.unbubbled leaves the middle nodes out" if mesh.ref.bubble else ""))
     out = ["*HEADING", "written by toporlogy", "*NODE"]
-    out += [f"{i}, " + ", ".join(p.split()[:mesh.dim]) for i, p in enumerate(_points(mesh), 1)]
+    out += [f"{i}, " + ", ".join(map(_short, x)) for i, x in enumerate(mesh.points.tolist(), 1)]
     cells = mesh.cells[:, _SWAP] if mesh.element == "T10" else mesh.cells
     names = _region_names(mesh)
     for tag in np.unique(mesh.cell_tags).tolist():
@@ -615,14 +627,19 @@ def _inp_text(mesh: Mesh) -> str:
         out.append(f"*NSET, NSET={name}")
         v = [str(i + 1) for i in np.asarray(nodes).tolist()]
         out += [", ".join(v[i:i + 12]) for i in range(0, len(v), 12)]
-    sides = [frozenset(s) for s in _SIDES[mesh.ref.cell]]
-    nv = 1 if mesh.dim == 1 else get(mesh.ref.facet_element).n_vertices
-    side_of = [sides.index(frozenset(f[:nv])) + 1 for f in mesh.ref.facets]
+    side_of = side_numbers(mesh)
     for name, f in mesh.facet_sets.items():
         if len(f):
             out.append(f"*SURFACE, NAME={name}, TYPE=ELEMENT")
             out += [f"{c + 1}, S{side_of[k]}" for c, k in f.tolist()]
     return "\n".join([*out, ""])
+
+
+def side_numbers(mesh: Mesh) -> list[int]:
+    """The number of each facet of a cell in Abaqus and CalculiX (S1, S2, … or P1, P2, …)."""
+    sides = [frozenset(s) for s in _SIDES[mesh.ref.cell]]
+    nv = 1 if mesh.dim == 1 else get(mesh.ref.facet_element).n_vertices
+    return [sides.index(frozenset(f[:nv])) + 1 for f in mesh.ref.facets]
 
 
 def renamed(mesh: Mesh, names: Mapping[str, str]) -> Mesh:

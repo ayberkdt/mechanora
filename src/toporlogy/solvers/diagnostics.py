@@ -30,7 +30,7 @@ import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
 __all__ = ["FORWARD_TOL", "SYMMETRY_TOL", "SolveReport", "solve_report", "FactorReport", "StepCost", "TangentCheck",
-           "tangent_check", "condition_1norm_estimate", "inertia",
+           "tangent_check", "condition_1norm_estimate", "inertia", "symmetric_factor", "symmetric_pivots",
            "KrylovResult", "KRYLOV", "krylov_solve", "check_compatible", "solve_with_gauge", "RefinementResult",
            "iterative_refinement"]
 
@@ -44,7 +44,7 @@ KRYLOV = {"cg": ("spd",), "minres": ("spd", "symmetric_indefinite"),
 
 
 def _mat(A: Any) -> Any:
-    return A if sp.issparse(A) else np.asarray(A, float)
+    return A if sp.issparse(A) or isinstance(A, spla.LinearOperator) else np.asarray(A, float)
 
 
 def _norm_inf(A: Any) -> float:
@@ -240,6 +240,30 @@ def inertia(A: Any, zero_tol: float | None = None) -> tuple[int, int, int]:
     return pos, neg, zer
 
 
+def symmetric_factor(A: Any) -> Any:
+    """SuperLU factor of a symmetric or Hermitian matrix, eliminated without exchanging rows; its pivots
+    ``.U.diagonal()`` are all positive if and only if the matrix is positive definite. RuntimeError at a pivot that is
+    exactly zero."""
+    f = spla.splu(sp.csc_matrix(A), permc_spec="MMD_AT_PLUS_A", diag_pivot_thresh=0.0, options={"SymmetricMode": True})
+    if not np.array_equal(f.perm_r, f.perm_c):                          # it exchanges rows only where a pivot is zero
+        raise RuntimeError("a zero on the diagonal during the elimination")
+    return f
+
+
+def symmetric_pivots(A: Any) -> np.ndarray:
+    """Pivots of a symmetric matrix that is scaled to a unit diagonal, eliminated without exchanging rows: all positive
+    if and only if it is positive definite; the smallest one tells how near it is to being singular."""
+    A = sp.csr_matrix(A)
+    d = A.diagonal()
+    if not (d > 0.0).all():
+        return np.asarray(np.minimum(d, 0.0))
+    S = sp.diags(1.0 / np.sqrt(d))
+    try:
+        return np.asarray(symmetric_factor(S @ A @ S).U.diagonal())
+    except RuntimeError:                                                                        # an exact zero pivot
+        return np.zeros(1)
+
+
 @dataclass
 class KrylovResult:
     x: np.ndarray
@@ -255,7 +279,7 @@ class KrylovResult:
 
 
 def _check_symmetric(A: Any, structure: str) -> None:
-    if structure in ("spd", "symmetric_indefinite"):
+    if structure in ("spd", "symmetric_indefinite") and not isinstance(A, spla.LinearOperator):
         d = A - A.T
         nd = float(sp.linalg.norm(d)) if sp.issparse(d) else float(np.linalg.norm(d))
         na = float(sp.linalg.norm(A)) if sp.issparse(A) else float(np.linalg.norm(A))
@@ -267,8 +291,9 @@ def krylov_solve(A: Any, b: np.ndarray, method: str, structure: str, M: Any = No
                  maxiter: int | None = None, x0: np.ndarray | None = None) -> KrylovResult:
     """Solve A x = b by ``method`` (cg | minres | gmres | bicgstab) for a matrix of the declared ``structure``
     (spd | symmetric_indefinite | general). CG needs spd, MINRES a symmetric matrix (and an SPD preconditioner);
-    a declared symmetry is checked numerically. ``rtol``: relative residual target; the reported residual is
-    recomputed from the returned x."""
+    a declared symmetry is checked numerically (not that of a LinearOperator, whose entries are not known; see
+    :class:`~toporlogy.solvers.linear_system.LinearSolver`). ``rtol``: relative residual target; the reported residual
+    is recomputed from the returned x."""
     if method not in KRYLOV:
         raise ValueError(f"method: {' | '.join(KRYLOV)}, got {method!r}")
     if structure not in ("spd", "symmetric_indefinite", "general"):

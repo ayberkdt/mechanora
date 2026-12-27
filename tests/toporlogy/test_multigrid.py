@@ -31,7 +31,7 @@ def both(m, limit=1e-8, most=25):
 
 def cycle(m):
     """The preconditioner of a model and its matrix."""
-    red = m._reduce(["load"])
+    red = m.reduce(["load"])
     K = red.reduce_matrix(m.stiffness())
     return iterative._preconditioner(m.mesh, K, red.masters, m._following(red), m._rigid(), 2)
 
@@ -208,6 +208,6 @@ def test_mg9_refusals_and_the_way_back(monkeypatch):
     slow = ElasticModel(mesh, Elastic(E=1.0, nu=0.49999)).fix("left").force("right", [0, 0, -1.0])
     s = slow.solve()
     assert s.info["method"] == "direct" and "nearly incompressible" in s.info["fallback"]
-    red = m._reduce(["load"])
+    red = m.reduce(["load"])
     P = padded(red.reduce_matrix(m.stiffness()), red.masters, m.n_total + 2, 3)
     assert P.shape[0] % 3 == 0 and P.shape[0] >= m.n_total + 2

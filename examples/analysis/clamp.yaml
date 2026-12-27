@@ -1,0 +1,29 @@
+# The frame of a screw clamp in a brittle material: it carries much more in compression than in tension, so the pulled
+# throat decides and not the pressed back.
+#   python -m toporlogy analyse examples/analysis/clamp.yaml
+name: clamp
+units: {length: mm, force: N}
+part:
+  type: drawing
+  outline:
+    type: polygon
+    points: [[0, 0], [90, 0], [90, 25], [28, 25], [28, 95], [90, 95], [90, 120], [0, 120]]
+    names: [under, nose, lower jaw, back of the throat, upper jaw, end, over, spine]
+    radii: [12, 0, 0, 10, 10, 0, 0, 12]
+    corners: [heel, a, b, throat below, throat above, c, d, shoulder]
+  marks: {foot: [80, 25], screw: [80, 95]}
+thickness: 14
+mesh: {size: 8, element: T6}
+material:
+  E: 110 GPa
+  nu: 0.26
+  strength: {tension: 240 MPa, compression: 800 MPa, basis: numbers for this example and not from a table}
+supports:
+  - {type: fixed, where: end}
+loads:
+  squeeze: [{type: force, where: nose, force: [0, -1.5 kN]}]
+solve: {error: 0.03, peak: 0.03}
+results:
+  - {stress: von_mises, where: spine}
+limits:
+  - {failure: mohr_coulomb, safety: 2}

@@ -131,7 +131,7 @@ def _isometric(x: np.ndarray, level: float = 0.5, most: int = 24000) -> str:
             f'</style>{body}</svg>' + (f'<p class="dim">drawn on every {step}. voxel</p>' if step > 1 else ""))
 
 
-_CORNERS = {"T3": 3, "T6": 3, "Q4": 4, "Q9": 4, "T4": 4, "T10": 4, "H8": 8}
+_CORNERS = {"T3": 3, "T6": 3, "T7": 3, "Q4": 4, "Q9": 4, "T4": 4, "T10": 4, "T11": 4, "H8": 8}
 _FACES = {"tet": ((0, 2, 1), (0, 1, 3), (1, 2, 3), (0, 3, 2)),
           "hex": ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))}
 

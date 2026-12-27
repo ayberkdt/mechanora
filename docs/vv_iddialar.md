@@ -2,12 +2,15 @@
 
 Hiçbir iddiada "doğrulandı" alanı yoktur. Durum, zincirden, eldeki kodun özetinden ve son onaylı koşudan her seferinde yeniden türetilir: kod ya da test değiştiyse `stale`, bir halka eksikse ya da test geçmediyse `incomplete`, ikisi de yoksa `grounded`. Yalnız sonuncusu VERIFIED diye yazılır ve yalnız iddianın kapsamı içinde geçerlidir. Yeniden üretim: `python -m toporlogy.configuration.claims --write docs`.
 
-Son onaylı koşu: date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 292499e; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2ee7a1a; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 86d7655; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 6eaf5d0; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2f54e36.
+Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit a7f8df3; date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 6fcde3f; date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 5e85914; date 2026-12-27, python 3.13.18, system Linux, numpy 2.5.5, scipy 1.18.1, torch 2.16.0+cu132, commit 5e85914; date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 564b575; date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit b72429a; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 292499e; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2ee7a1a; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 86d7655; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 6eaf5d0; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2f54e36.
 
 | İddia | Durum | Ölçülen | Kanıtın türü |
 |:---|:---|:---|:---|
 | [`mesh_elements`](#mesh_elements) | VERIFIED in its scope | 1.7e-14; 1.902 | external_solver, mms |
 | [`linear_buckling`](#linear_buckling) | VERIFIED in its scope | 1.007; 0.9975 | analytic |
+| [`part_stability`](#part_stability) | VERIFIED in its scope | 0.19 %; 0.09 %; 1e-13; 3.3e-7; 0 and 1 | analytic, external_solver, internal_oracle |
+| [`part_beyond_limit`](#part_beyond_limit) | VERIFIED in its scope | 1.1 %; 2.2e-12; 0.9 %; 0.99999; 3.7e-7 | analytic, external_solver |
+| [`mean_stress`](#mean_stress) | VERIFIED in its scope | 0.17 %; 0.54 %; 1.378; 0.26 % | analytic |
 | [`history_newton`](#history_newton) | VERIFIED in its scope | 1.5e-9; 2.4e-10; 9e-13; 2.9e-12 | internal_oracle, gradient, analytic |
 | [`mesh_factorisation`](#mesh_factorisation) | VERIFIED in its scope | 5.4e-13; 5.0e-14; 1.7e-14 | external_solver, internal_oracle |
 | [`chaboche_update`](#chaboche_update) | VERIFIED in its scope | 3.2e-13; 5.6e-9 | external_solver, gradient |
@@ -46,11 +49,18 @@ Son onaylı koşu: date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`imperfection_sensitivity`](#imperfection_sensitivity) | VERIFIED in its scope | 9.4e-7; 1.00003; 9.2e-9; 6.6e-4 | analytic, gradient, internal_oracle |
 | [`part_analysis`](#part_analysis) | VERIFIED in its scope | 1e-5; 5.6e-8; 6e-14; 1e-9; 0.96 | external_solver, analytic, internal_oracle |
 | [`estimated_error`](#estimated_error) | VERIFIED in its scope | 0.97; 1.0; 2.997 | analytic |
-| [`large_models`](#large_models) | VERIFIED in its scope | 1e-11; 2e-11; 18 | external_solver, internal_oracle |
+| [`large_models`](#large_models) | VERIFIED in its scope | 1e-11; 2e-11; 18; 8.0e-15; 3.0e-14 | external_solver, internal_oracle |
+| [`directional_yield`](#directional_yield) | VERIFIED in its scope | 1.2e-11; 0.9984; 5.3e-16 | analytic, internal_oracle |
+| [`material_calibration`](#material_calibration) | VERIFIED in its scope | 1.1e-04; 3.14; 3.1e-10; 4; 1e-7 | analytic, internal_oracle |
 | [`drawn_meshes`](#drawn_meshes) | VERIFIED in its scope | 28; 2.02; 5.007; 3.03 | analytic |
 | [`filled_solids`](#filled_solids) | VERIFIED in its scope | 9.32; 0.2; 98.5 | analytic |
 | [`public_benchmarks`](#public_benchmarks) | VERIFIED in its scope | 92.61; 44.618; 92.658 | published, external_solver |
 | [`heat_in_parts`](#heat_in_parts) | VERIFIED in its scope | 18.2536; 2.09; 0.2; 2.5e-7 | analytic, external_solver |
+| [`heat_in_time`](#heat_in_time) | VERIFIED in its scope | 8.8e-8; 0.27; 1.99; 0.13; 4.4e-16; 0.16 | analytic, internal_oracle, external_solver |
+| [`thermal_stress`](#thermal_stress) | VERIFIED in its scope | 8.3e-13; 0.34; 0.30; 0.016; 2.00 | analytic, external_solver |
+| [`part_life`](#part_life) | VERIFIED in its scope | 0; 0; 2.3e-13; 5.6e-6; 0.9895 | external_solver, internal_oracle, analytic |
+| [`cad_meshes`](#cad_meshes) | VERIFIED in its scope | 1.2e-4; 0.98; 0.166 | analytic, internal_oracle |
+| [`nearly_incompressible`](#nearly_incompressible) | VERIFIED in its scope | 2.2e-14; 0.62; 0.301; 2.1e-15; 0.76 | external_solver, analytic, gradient, internal_oracle |
 
 ## mesh_elements
 
@@ -87,6 +97,68 @@ The lowest eigenvalue of the linear buckling analysis converges to Euler's load 
 |:---|:---|:---|---:|:---|
 | `test_buckling.py::test_euler_column_2d_converges` | analytic | critical load over Euler's load, eight elements across the section | 1.007 | `docs/literatur_2026-11-21.md` |
 | `test_buckling.py::test_euler_column_3d_h8im` | analytic | critical load over Euler's load, elements with incompatible modes | 0.9975 | `README.md` |
+
+## part_stability
+
+A part on a general mesh buckles at the factors of closed forms and of another finite element code with the same cells; pressures that turn with their faces and arms of loads beside the part are taken in.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** (K + G(held) + lambda G(case)) phi = 0, G = integral(grad phi sigma grad phi) - (change of the loads); (K + G) phi = omega^2 M phi (`docs/foundations/prereg/FD_T05_stability.md`)
+- **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record
+- **Kabuller:** linear elastic, straight and at rest before it buckles; pressures keep the value of their place
+- **Kod:** `toporlogy.fem.mesh.stability`, `toporlogy.fem.buckling:largest_inverse_factors`, `toporlogy.fem.mesh.history:follower_loads`
+- **Gösterildiği yer:** columns, a plate, rings, a narrow beam that moves sideways, a turning strip; plane and space
+- **Göstermediği:** Not the load at which a real part collapses: it is crooked and yields. No flutter, no waves around a body of revolution, no other phase from sector to sector. CalculiX gives twice our factors for its plane cell of four nodes; a slab of the same cells agrees.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_stability.py::test_bk2_columns` (10 durum) | analytic | first factor of five kinds of columns over Euler's load with shear, worst difference | 0.19 % | `docs/foundations/prereg/FD_T05_stability.md` |
+| `test_stability.py::test_bk5_a_ring_in_water` (2 durum) | analytic | ring under outer pressure: 3 E I/R^3 with turning and 4 E I/R^3 (R/R_o)^2 with straight pressure, worst difference | 0.09 % | `docs/foundations/prereg/FD_T05_stability.md` |
+| `test_stability.py::test_bk1_an_arm` (4 durum) | analytic | energy of a turn of a part with a force beside it, relative | 1e-13 | `docs/foundations/prereg/FD_T05_stability.md` |
+| `test_stability.py::test_bk10_the_same_cells_in_calculix` (5 durum) | external_solver | three factors under traction, weight and pressure against CalculiX, worst relative difference | 3.3e-7 | `docs/foundations/prereg/FD_T05_stability.md` |
+| `test_stability.py::test_bk9_the_tangent_of_a_history_says_the_same` | internal_oracle | negative eigenvalues of the tangent of a history with large displacements at 0.98 and 1.02 of the factor | 0 and 1 | `docs/foundations/prereg/FD_T05_stability.md` |
+
+## part_beyond_limit
+
+A part on a general mesh is followed over its limit load and down behind it: the points of the path are those of closed forms, and of another finite element code when the same displacement is given.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** f_int(u) - f_held - lambda f(u) = 0 with |du| = ds; limit load: d lambda / ds = 0 (`docs/foundations/prereg/FD_S04_beyond.md`)
+- **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record
+- **Kabuller:** the load that is found grows as a whole; rest: a part under a dead load jumps, it does not follow the path
+- **Kod:** `toporlogy.fem.mesh.history:HistoryProblem`, `toporlogy.fem.mesh.part_history:PartHistory`, `toporlogy.solvers.continuation:arc_length`
+- **Gösterildiği yer:** arches, a bar, a tube, a rubber sphere; plane and space; dead loads and one pressure that follows
+- **Göstermediği:** Not which path a real part takes where two of them part: that is named and not followed. Nothing about the motion after a snap, and nothing about a shell beside a measured collapse load.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_beyond.py::test_bl1_the_whole_path_of_an_arch` | analytic | load of a flat sine arch at 50 points of its path, worst difference over the limit load | 1.1 % | `docs/foundations/prereg/FD_S04_beyond.md` |
+| `test_beyond.py::test_bl2_a_bar_until_it_would_neck` | analytic | load of a bar of a metal with hardening, also beyond its largest load, worst relative difference | 2.2e-12 | `docs/foundations/prereg/FD_S04_beyond.md` |
+| `test_beyond.py::test_bl4_a_balloon` | analytic | pressure of a rubber sphere to three times its size, worst difference over the largest pressure | 0.9 % | `docs/foundations/prereg/FD_S04_beyond.md` |
+| `test_beyond.py::test_bl5_an_ideal_metal_stands_still` (2 durum) | analytic | pressure of a tube of an ideal metal over (2/sqrt 3) sigma_y ln(b/a) | 0.99999 | `docs/foundations/prereg/FD_S04_beyond.md` |
+| `test_beyond.py::test_bl3_the_same_displacement_in_calculix` (4 durum) | external_solver | arch under a force on a node, at and beyond its limit load, against CalculiX, worst relative difference | 3.7e-7 | `docs/foundations/prereg/FD_S04_beyond.md` |
+
+## mean_stress
+
+Sharp corners of a part, where no stress is finite, are found from its cells, and the mean of the stress over a distance is that of the exact field there and at the edge of a hole.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** mean = integral(sigma dV) / V over |x - x0| < d; at a corner sigma ~ r^(q - 1) with sin(q w) = -q sin(w) (`docs/foundations/prereg/FD_F02_notches.md`)
+- **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record
+- **Kabuller:** free faces at the corner, or a plane of symmetry beside it; one material within the distance
+- **Kod:** `toporlogy.fem.mesh.notches`
+- **Gösterildiği yer:** a round hole, a corner of 270 degrees, bending; plane, and one linear field in space
+- **Göstermediği:** Not which distance belongs to a material or a kind of failure: the user gives it. Corners between two materials, ends of clamped faces and single forces are not found.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_notches.py::test_nt3_a_hole` (2 durum) | analytic | means over 0.1, 0.3 and 1 radius at the edge of a hole, three measures, worst difference | 0.17 % | `docs/foundations/prereg/FD_F02_notches.md` |
+| `test_notches.py::test_nt4_a_sharp_corner` | analytic | means over 0.5, 0.1 and 0.02 at a corner of 270 degrees, worst difference | 0.54 % | `docs/foundations/prereg/FD_F02_notches.md` |
+| `test_notches.py::test_nt4_the_largest_stress_of_the_mesh` | analytic | growth of the largest stress when the cells are half as large; 1.371 predicted | 1.378 | `docs/foundations/prereg/FD_F02_notches.md` |
+| `test_notches.py::test_nt6_bending` (4 durum) | analytic | mean over a half disc and a half ball at the surface of a bent bar, worst difference | 0.26 % | `docs/foundations/prereg/FD_F02_notches.md` |
 
 ## history_newton
 
@@ -836,8 +908,8 @@ The multigrid solver for general meshes gives the displacements and frequencies 
 - **Denklem:** conjugate gradients with smoothed aggregation on the rigid motions, quadratic cells over their linear ones (`docs/foundations/prereg/GA6_multigrid.md`)
 - **Kaynak:** P. Vaněk, J. Mandel, M. Brezina (1996), not read; A. V. Knyazev (2001), not read
 - **Kabuller:** symmetric positive definite after elimination of the constraints
-- **Kod:** `toporlogy.solvers.amg`, `toporlogy.fem.mesh.iterative`, `toporlogy.fem.mesh.assembly`
-- **Gösterildiği yer:** blocks, slender beams, plates, ties, bolts, cyclic sectors; up to 980 100 unknowns
+- **Kod:** `toporlogy.solvers.amg`, `toporlogy.fem.mesh.iterative`, `toporlogy.fem.mesh.assembly`, `toporlogy.fem.mesh.matrix_free`
+- **Gösterildiği yer:** blocks, slender beams, plates, ties, bolts, cyclic sectors; up to 3 149 280 unknowns
 - **Göstermediği:** Thin walls with one layer of cells and nearly incompressible material need several times as many iterations. Times were measured on one shared machine only.
 
 | Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
@@ -845,6 +917,48 @@ The multigrid solver for general meshes gives the displacements and frequencies 
 | `test_multigrid.py::test_mg2_same_as_direct` (7 durum) | external_solver | displacements against a direct solution (SuperLU), relative | 1e-11 | `docs/foundations/prereg/GA6_multigrid.md` |
 | `test_multigrid.py::test_mg7_natural_frequencies` (2 durum) | external_solver | frequencies against Lanczos with a factorization (ARPACK), relative | 2e-11 | `docs/foundations/prereg/GA6_multigrid.md` |
 | `test_multigrid.py::test_mg3_iterations_do_not_grow` (2 durum) | internal_oracle | iterations for a block of 980 100 unknowns; 17 for 209 088 | 18 | `docs/foundations/prereg/GA6_multigrid.md` |
+| `test_matrix_free.py::test_mf1_products` (18 durum) | internal_oracle | products worked out cell by cell against the assembled matrix, relative | 8.0e-15 | `docs/foundations/prereg/FD_S03_matrix_free.md` |
+| `test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix` (8 durum) | internal_oracle | condensed products of eight models with ties, points, bolts and oblique supports, relative | 3.0e-14 | `docs/foundations/prereg/FD_S03_matrix_free.md` |
+
+## directional_yield
+
+A part whose yield stress depends on the direction flows as Hill's law of 1948 says: strips cut at an angle, the thinning of a sheet, the limit load of a tube.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** q^2 = F (s22 - s33)^2 + G (s33 - s11)^2 + H (s11 - s22)^2 + 2 L s23^2 + 2 M s13^2 + 2 N s12^2 in the axes of the material, flow along the normal of q = yield stress (`docs/foundations/prereg/FD_M02_directional_yield.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** small strains; a stiffness that is the same in all directions; hardening that forgets its direction
+- **Kod:** `toporlogy.core.cyclic_plasticity:Hill48`, `toporlogy.core.cyclic_plasticity:hill48_from_ratios`, `toporlogy.core.cyclic_plasticity:hill48_from_yields`, `toporlogy.core.plane_stress:PlaneStress`
+- **Gösterildiği yer:** strips, a plate with a hole, a tube; r-values from 0.4 to 4
+- **Göstermediği:** Whether Hill's law describes a given metal: for printed IN625 it missed the yield stress between the measured directions by 23 MPa on average (SB5b). No other program was used for comparison.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_directional_yield.py::test_dy2_strips_at_an_angle` (20 durum) | analytic | elongation of strips at five angles against the flow rule, relative, at most | 1.2e-11 | `docs/foundations/prereg/FD_M02_directional_yield.md` |
+| `test_directional_yield.py::test_dy5_a_tube_of_a_metal_with_its_own_way_through_the_thickness` (3 durum) | analytic | largest pressure of a tube of an ideal metal with r = 0.4 over the formula | 0.9984 | `docs/foundations/prereg/FD_M02_directional_yield.md` |
+| `test_directional_yield.py::test_dy4_a_part_that_is_turned_with_its_material` | internal_oracle | displacements of a part turned with its material, relative difference | 5.3e-16 | `docs/foundations/prereg/FD_M02_directional_yield.md` |
+
+## material_calibration
+
+toporlogy calibrate finds the numbers of a law from the tests of a material by weighted least squares with error bars of the right size, and names the numbers that the tests do not determine instead of writing a card.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** min over theta of the sum of ((law(theta) - stress) / scatter)^2; covariance (J^T J)^-1 with J the derivative of the answers of the law; bars from the rate equations, exactly between their points (`docs/foundations/prereg/FD_M07_calibration.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** the law is the right one and its scatter was stated; points that scatter independently; specimens in which the state is the same everywhere
+- **Kod:** `toporlogy.optimization.calibration`, `toporlogy.optimization.identification:identify`, `toporlogy.configuration.calibration_file`, `toporlogy.execution.calibrate`
+- **Gösterildiği yer:** invented data of five laws of rubber and two of metals, up to eight numbers and 90 points
+- **Göstermediği:** Any measured material. Errors that run along a whole curve, rates, temperatures, damage by the first stretch, specimens that neck or bulge.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_calibration.py::test_cl5_two_other_ways_to_fit` (4 durum) | analytic | numbers against the normal equations or MINPACK on closed forms, in error bars | 1.1e-04 | `docs/foundations/prereg/FD_M07_calibration.md` |
+| `test_calibration.py::test_cl4_error_bars_are_as_large_as_they_should_be` (2 durum) | analytic | mean square distance from the truth over 60 draws, Yeoh with three numbers, expected 3 | 3.14 | `docs/foundations/prereg/FD_M07_calibration.md` |
+| `test_calibration.py::test_cl13_the_spacing_of_the_points_does_not_matter` | analytic | stress of a bar strained back and forth against the rate equations integrated by SciPy, MPa | 3.1e-10 | `docs/foundations/prereg/FD_M07_calibration.md` |
+| `test_calibration.py::test_cl6_what_the_tests_cannot_tell` (4 durum) | internal_oracle | sets of tests that do not determine all numbers; none got a card | 4 | `docs/foundations/prereg/FD_M07_calibration.md` |
+| `test_calibration.py::test_cl9_the_card_in_a_part` (7 durum) | internal_oracle | force on a cell that uses the card against the law of the fit, relative, at most | 1e-7 | `docs/foundations/prereg/FD_M07_calibration.md` |
 
 ## drawn_meshes
 
@@ -915,7 +1029,7 @@ Steady conduction with held temperatures, convection, heat flows and sources on 
 - **Kabuller:** steady state; k, h and alpha do not depend on the temperature
 - **Kod:** `toporlogy.fem.mesh.heat_model:HeatModel`, `toporlogy.fem.mesh.problem:HeatProblem`
 - **Gösterildiği yer:** T3, T6, Q4, Q9, T10; plane and solid parts
-- **Göstermediği:** Radiation, melting, transients in this path. Convection differs by 9e-4 from CalculiX, which integrates it with three points per face.
+- **Göstermediği:** Radiation, melting. Convection differs by 9e-4 from CalculiX, which integrates it with three points per face.
 
 | Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
 |:---|:---|:---|---:|:---|
@@ -923,3 +1037,107 @@ Steady conduction with held temperatures, convection, heat flows and sources on 
 | `test_heat_analysis.py::test_he2_error_estimate_and_order` | analytic | order of the error of the heat flux in a pipe with T6 (theory: 2) | 2.09 | `docs/foundations/prereg/GA9_heat_and_fields.md` |
 | `test_heat_analysis.py::test_he4_thermal_stress_of_a_pipe` | analytic | hoop stress of a hot pipe against the closed formula, per cent of the largest | 0.2 | `docs/foundations/prereg/GA9_heat_and_fields.md` |
 | `test_fe_benchmarks.py::test_bm7_heat_in_calculix` (2 durum) | external_solver | temperatures against CalculiX on the same irregular mesh, relative | 2.5e-7 | `docs/foundations/prereg/GA10_benchmarks.md` |
+
+## heat_in_time
+
+The temperatures of a part in time, with a conductivity and a heat capacity that may depend on the temperature, agree with exact series, with another method and with CalculiX, and the heat that enters is the heat that is stored.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** d/dt int C dT = div(k(T) grad T) + s, backward Euler in the enthalpy (`docs/foundations/prereg/FD_H01_heat.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** boundaries that act from the first moment on and do not change; a density that does not change; no latent heat
+- **Kod:** `toporlogy.fem.mesh.heat_model:HeatModel`, `toporlogy.fem.mesh.nonlinear_heat:NonlinearHeat`
+- **Gösterildiği yer:** Q4, Q9, T6 and T10; plane parts, a body of revolution in the steady state, one solid mesh in time
+- **Göstermediği:** Whether a table describes a real alloy; no measured temperature was compared. Just after a sudden change the calculated temperature can overshoot where the cells are too large for the steps; that is recorded, not avoided.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_heat_in_time.py::test_hl2_pipe_with_a_table` | analytic | steady temperatures of a pipe with k(T) and convection, relative | 8.8e-8 | `docs/foundations/prereg/FD_H01_heat.md` |
+| `test_heat_in_time.py::test_hl4_slab_against_the_series` (2 durum) | analytic | slab that is suddenly heated, per cent of the jump | 0.27 | `docs/foundations/prereg/FD_H01_heat.md` |
+| `test_heat_in_time.py::test_hl5_order_of_the_steps` | analytic | ratio of the errors for steps half as long (theory: 2) | 1.99 | `docs/foundations/prereg/FD_H01_heat.md` |
+| `test_heat_in_time.py::test_hl6_two_materials_against_finite_volumes` | internal_oracle | two materials with k(T) and c(T) against finite volumes with SciPy's BDF, per cent of the range | 0.13 | `docs/foundations/prereg/FD_H01_heat.md` |
+| `test_heat_in_time.py::test_hl7_heat_in_every_step` | analytic | stored heat of the whole run against an integral over the part, relative | 4.4e-16 | `docs/foundations/prereg/FD_H01_heat.md` |
+| `test_heat_in_time.py::test_hl8_calculix` | external_solver | k(T) and c(T) in time against CalculiX on the same irregular mesh, per cent of the range | 0.16 | `docs/foundations/prereg/FD_H01_heat.md` |
+
+## thermal_stress
+
+A warm part whose expansion, modulus and yield stress depend on the temperature has no stress when it is free, and the stresses and displacements of closed solutions and of CalculiX when it is not.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** strain = int_{T_ref}^{T} alpha dT, sigma = D(T) (eps - strain) (`docs/foundations/prereg/FD_H02_thermal_stress.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** small displacements; Poisson's ratio does not depend on the temperature; one stiffness for a cell, the mean of the modulus over its points; one temperature state for the stiffness of all load cases
+- **Kod:** `toporlogy.fem.mesh.model:ElasticModel`, `toporlogy.configuration.analysis:Analysis`
+- **Gösterildiği yer:** Q9, T6, T10; plane parts, a body of revolution, one solid; histories with alpha(T) only
+- **Göstermediği:** Creep and other laws that act over time in a hot part; a Poisson's ratio that changes; a measured part.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_thermal_stress.py::test_hq1_free_parts` | analytic | largest stress in free parts over E alpha dT | 8.3e-13 | `docs/foundations/prereg/FD_H02_thermal_stress.md` |
+| `test_thermal_stress.py::test_hq3_ring` (2 durum) | analytic | hoop stress of a hot ring with alpha(T), and with E(T) too, per cent of the largest | 0.34 | `docs/foundations/prereg/FD_H02_thermal_stress.md` |
+| `test_thermal_stress.py::test_hq4_calculix` | external_solver | displacements against CalculiX on the same irregular mesh, per cent of the largest | 0.30 | `docs/foundations/prereg/FD_H02_thermal_stress.md` |
+| `test_thermal_stress.py::test_hq10_two_materials` | analytic | curvature of a strip of two materials against beam theory, per cent | 0.016 | `docs/foundations/prereg/FD_H02_thermal_stress.md` |
+| `test_thermal_stress.py::test_hq11_cells_of_different_stiffness` | analytic | order of the error from one stiffness per cell (theory: 2) | 2.00 | `docs/foundations/prereg/FD_H02_thermal_stress.md` |
+
+## part_life
+
+The damage of a programme of loads in an elastic part is that of its load cases added with their factors: the cycles are counted as two published codes count them, and the place and the plane are the worst ones.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** sigma(t) = sum_c f_c(t) sigma_c; D = sum n_i / N(s_i); count(B1 n1 times, ...) = sum (n_b - 1) count(B_b) + count(B1 B2 ...) (`docs/foundations/prereg/FD_F03_life.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** elastic stresses; Miner's rule: the order of the loads does not count; normal stress, or twice the shear stress, of a material plane; a curve from bars in tension; the programme comes again without end
+- **Kod:** `toporlogy.core.fatigue:closed_cycles`, `toporlogy.fem.mesh.life:part_life`, `toporlogy.execution.part_fatigue:worst_life`
+- **Gösterildiği yer:** plane parts in T6 and Q9; stresses without a mesh for shear and for loads out of phase
+- **Göstermediği:** The life of a real part: the curves are invented and no measured life was compared. Effects of the order of the loads, local yielding, cracks that grow, surfaces, welds and heat.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_part_life.py::test_lp2_repeated_histories_in_two_other_codes` | external_solver | difference of the counted ranges and means of 300 repeated histories to rainflow and fatpack | 0 | `docs/foundations/prereg/FD_F03_life.md` |
+| `test_part_life.py::test_lp3_blocks_and_a_written_out_programme` | internal_oracle | difference to 300 programmes written out block by block | 0 | `docs/foundations/prereg/FD_F03_life.md` |
+| `test_part_life.py::test_lp5_a_record_against_another_code` | external_solver | damage of a bar under a record of 400 states against fatpack, relative | 2.3e-13 | `docs/foundations/prereg/FD_F03_life.md` |
+| `test_part_life.py::test_lp7_out_of_phase` (3 durum) | analytic | amplitude of the worst plane under tension and shear out of phase, relative | 5.6e-6 | `docs/foundations/prereg/FD_F03_life.md` |
+| `test_part_life.py::test_lp9_finer_cells_and_the_interval` (5 durum) | analytic | life at the edge of a hole over the exact one, finest mesh | 0.9895 | `docs/foundations/prereg/FD_F03_life.md` |
+
+## cad_meshes
+
+The solid of a STEP file is meshed with its volume, its faces, its bodies and its unit, or not at all; cells whose size changes from place to place reach the same estimated error with a sixth of the unknowns.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** V_mesh = V, A_mesh(face) = A(face) within 2 % (`docs/foundations/prereg/FD_C05_cad_meshes.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** gmsh with its OpenCASCADE kernel is installed; the geometry of the file is sound
+- **Kod:** `toporlogy.fem.mesh.cad:cad_mesh`, `toporlogy.fem.mesh.cad_worker`
+- **Gösterildiği yer:** solids of planes, cylinders, cones, spheres and tori; T4 and T10; gmsh 5.0.0
+- **Göstermediği:** Files of other CAD programs, geometry with gaps, free-form surfaces, thin walls with more than one layer.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_cad_meshes.py::test_cm1_volumes_and_areas` (9 durum) | analytic | volumes of nine solids in curved T10 cells against closed forms, worst relative difference | 1.2e-4 | `docs/foundations/prereg/FD_C05_cad_meshes.md` |
+| `test_cad_meshes.py::test_cm8_a_hollow_sphere` (1 durum) | analytic | hoop stress at the inside of a hollow sphere against Lame, worst node, per cent | 0.98 | `docs/foundations/prereg/FD_C05_cad_meshes.md` |
+| `test_cad_meshes.py::test_cm7_refinement_with_graded_cells` | internal_oracle | unknowns with graded cells over those with cells of one size, estimated error 3 % | 0.166 | `docs/foundations/prereg/FD_C05_cad_meshes.md` |
+
+## nearly_incompressible
+
+Cells whose change of volume is replaced by its projection on a constant (Q4, H8) or a linear function (Q9, T7, T11) stay as accurate when the material hardly changes its volume, at small and at large strains.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** Theta = projection of det F in each cell; W(F_bar) with F_bar = (Theta / det F)^(1/3) F; forces and tangent derived from that energy (`docs/foundations/prereg/FD_M03_rubber.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** an isotropic law, or one that keeps its volume while it flows; straight or slightly curved cells; not T3, T4, T6 and T10: an analysis file takes T7 and T11 instead of the last two
+- **Kod:** `toporlogy.fem.mesh.kernels:mean_volume`, `toporlogy.fem.mesh.kernels:volume_degrees`, `toporlogy.fem.mesh.history:HistoryProblem`, `toporlogy.fem.mesh.model:ElasticModel`
+- **Gösterildiği yer:** plane parts and small bodies; bulk modulus up to 1e5 times the shear modulus
+- **Göstermediği:** A measured piece of rubber. Bodies of revolution at large strains, shells, softening after the first stretch, tearing.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_rubber.py::test_ru8_the_same_cells_in_ngsolve` (2 durum) | external_solver | forces of a pad pressed by 20 % and sheared by 30 % against NGSolve on the same cells, relative | 2.2e-14 | `docs/foundations/prereg/FD_M03_rubber.md` |
+| `test_rubber.py::test_ru7_cook_in_ngsolve` (2 durum) | external_solver | Cook's membrane at large strains against NGSolve on its own mesh, T7, percent | 0.62 | `docs/foundations/prereg/FD_M03_rubber.md` |
+| `test_rubber.py::test_ru6_a_spinning_tube` (3 durum) | analytic | mean stress of a turning tube with a Poisson's ratio of 0.4999, T7, percent | 0.301 | `docs/foundations/prereg/FD_M03_rubber.md` |
+| `test_rubber.py::test_ru2_forces_and_tangents_by_other_derivatives` (10 durum) | gradient | forces against derivatives of the energy written again in torch, relative | 2.1e-15 | `docs/foundations/prereg/FD_M03_rubber.md` |
+| `test_rubber.py::test_ru5_the_error_stops_growing` | internal_oracle | stiffness of a bonded pad with a Poisson's ratio of 0.499999 against a fine mesh, Q9, percent | 0.76 | `docs/foundations/prereg/FD_M03_rubber.md` |

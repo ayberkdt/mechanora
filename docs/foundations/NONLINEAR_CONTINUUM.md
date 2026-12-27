@@ -58,11 +58,13 @@ were not repeated; the record lists them.
   tangent with a tiny nonzero pivot keeps the old predictor, which is accurate there. The switch is the solver's own failure
   (`LinearSolveFailure` or a non-finite K⁻¹q), not a condition-number threshold; the rank decision on the dense bordered
   matrix (n + 1 ≤ 4000) uses singular values ≤ (n + 1) ε σ_max.
-  Not fixed: (1) the strict xfails `test_a1_*` / `test_a2_*` of `test_bifurcation.py` still fail, now in `locate_critical`,
-  which raises "crossing eigenvalue not bracketed" when the critical eigenvalue is exactly 0 at an accepted point; (2) the
-  corrector is unchanged: a predicted point within a few ulps of a limit point (ψ = 0) can raise an uncaught
-  `ZeroDivisionError` in the root-angle selection (2 of 6 sampled offsets); (3) `displacement_control` has the same
-  `K⁻¹q` predictor and was not changed. Repeated-eigenvalue subspace diagnostics are NOT VERIFIED (not implemented).
+  Left open then and closed since: (1) `test_a1_*` / `test_a2_*` of `test_bifurcation.py` failed in `locate_critical` when the
+  critical eigenvalue is exactly 0 at an accepted point; they pass (`test_locate_zero.py`). (2) A predicted point within a few
+  ulps of a limit point (ψ = 0) could raise a `ZeroDivisionError` in the root-angle selection, or send the path back; where
+  ‖K⁻¹q‖ is more than 10⁶ times that of the first predictor, the corrector now solves the bordered system of equations and
+  length (27 December 2026, `test_path_direction.py`, `prereg/FD_S04_beyond.md`). (3) `displacement_control` has the same
+  `K⁻¹q` and was not changed: with the same tangents and step lengths it shows neither fault (same test file).
+  Repeated-eigenvalue subspace diagnostics are NOT VERIFIED (not implemented).
   The truss test uses a test-only subclass that sets tangent entries ≤ 1e-12 ‖K‖₁ to 0.0 (the rounding of an exact zero at
   w₁); the truss cannot be driven onto its limit point by ds alone.
 * **Finite-strain plasticity and viscoelasticity are NOT implemented.** J2 is small strain (no multiplicative split, no

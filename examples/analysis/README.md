@@ -18,9 +18,21 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`flange.yaml`](flange.yaml) | solid joined and cut from shapes, circle of holes, faces named by shapes, a moment | 16 762 T10 | passes, with remarks on coarse cells at the holes |
 | [`nozzle.yaml`](nozzle.yaml) | contour with splines, turned by 30°, symmetry on both cuts, hot gas and coolant | 6 444 T10 | passes |
 | [`bonded_plates.yaml`](bonded_plates.yaml) | two parts of two materials, glued where they touch, with cells that do not fit | 3 288 T10 | passes |
+| [`autofrettage.yaml`](autofrettage.yaml) | body of revolution; a metal that yields; pressed to 550 MPa, released, put to work: a `history` | 32 Q9 | passes; the inside is left in compression |
+| [`rubber_bush.yaml`](rubber_bush.yaml) | rubber with large strains, a pressure that turns with its walls: a `history` with `large` | 668 T7 | passes |
+| [`bridge_bearing.yaml`](bridge_bearing.yaml) | rubber with two steel plates in it under the weight of a bridge that moves sideways: a material that hardly changes its volume | 1 946 T7 | passes, reserve factor 1.46 |
+| [`printed_lug.yaml`](printed_lug.yaml) | a lug of printed metal that yields earlier along the direction in which it was built (published yield stresses): `law: {type: hill}`, stresses on the plane of the layers | 412 T6 | passes, reserve factor 1.09 |
+| [`strut.yaml`](strut.yaml) | slender strut with holes and a guided end: buckling factors, natural frequencies while the load acts, a limit on both | 2 142 T10 | passes; buckles at 3.6 times its load |
+| [`crooked_strut.yaml`](crooked_strut.yaml) | steel strut that is 1 mm crooked: a `history` with large displacements and yielding up to 1.5 times its load | 200 Q9 | passes |
+| [`inner_corner.yaml`](inner_corner.yaml) | angle bracket with an inner corner that was drawn sharp: a limit on the largest stress and one on the mean over a distance | 1438 T6 | the first limit cannot be judged |
+| [`cad_bracket.yaml`](cad_bracket.yaml) | aluminium bracket from a STEP file ([`cad_bracket.step`](cad_bracket.step)), meshed by gmsh with cells that are small where the refinement wants them | 11 600 T10 | passes |
+| [`rocker_arm.yaml`](rocker_arm.yaml) | steel arm with a steady and a repeated load, started and stopped every day: how many days its fillet lasts (`fatigue`, `life`) | 597 T6 | passes |
+| [`chilldown.yaml`](chilldown.yaml) | aluminium bracket on a pipe that is filled with liquid nitrogen: temperatures in time (`heat.time`) and the stresses after ten seconds, with all properties from the laws of the alloy's record | 508 T6 | passes |
+| [`clicker.yaml`](clicker.yaml) | flat arch of spring steel that clicks: its limit load, the load that is left behind it, its new shape (`beyond` in a `history`) | 826 T6 | passes |
+| [`clamp.yaml`](clamp.yaml) | brittle frame with a strength in tension and another one in compression: index of failure after Mohr and Coulomb; mesh refined | 575 T6 | passes, reserve factor 1.18 |
 | `nafems_*.yaml` | five public benchmarks with known answers: LE1, LE10, LE11, FV32, T4 ([results](../../docs/foundations/prereg/GA10_benchmarks.md)) | 233 to 5 382 | within 0.05 to 1.8 % of the converged values |
 
-**What it does not do:** contact, yielding, buckling, fatigue, large displacements, loads that change in time. The page of every run says so, too. A limit is only ever compared with the numbers of the model.
+**What it does not do:** contact, creep, the growth of cracks, vibration under loads that change in time, collapse of thin shells (a buckling factor is not that). Yielding and large displacements need a `history`; a file without one stays with an elastic part and small displacements, whatever the load. The page of every run says so, too. A limit is only ever compared with the numbers of the model.
 
 **How places are named.** `where: bore` is a side of the drawing, a face or a set of a mesh file; `where: [bore, left]` several of them. `{x: min}`, `{z: [0, 5]}`, `{x: [80, max]}` and `{set: bore, z: max}` choose by position, `{shape: {type: cylinder, …}}` takes what lies on the surface of a shape. With `units`, every value may carry one: `210 GPa`, `5 kN`, `7850 kg/m^3`. A formula such as `field: "0.2 * (30 - z)"` uses x, y, z and r in the units of the file.
 
@@ -40,8 +52,9 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | `drawing` | **outline**, holes, inside, marks, region = part | plane part with a drawn outline, holes, regions inside and named points (`marks`) |
 | `extruded` | **outline**, holes, inside, marks, region = part, height, n = 1, layers, start | a drawing pushed up in z; the sides keep their names, the ends are `lower` and `upper`; `layers` with own heights and regions make steps |
 | `revolved` | **outline**, holes, inside, marks, region = part, angle = 360.0, n = 24 | a drawing in (radius, z) turned about z; the cuts are `start` and `end` |
-| `solid` | **shapes**, faces, bounds, sharp = 40.0 | shapes joined and cut in order, filled with tetrahedra of one size; `faces` names faces by shapes; edges sharper than `sharp` degrees are kept |
+| `solid` | **shapes**, faces, bounds, sharp = 40.0 | shapes joined and cut in order, filled with tetrahedra of one size, or with `mesh: {program: gmsh}` with cells whose size changes from place to place; `faces` names faces by shapes; edges sharper than `sharp` degrees are kept |
 | `file` | **path**, scale = 1.0, names | a mesh from gmsh (.msh), Abaqus or CalculiX (.inp); `names` renames its sets |
+| `step` | **path**, scale = 1.0, names | a solid of a CAD program (.step), meshed by gmsh (`pip install "toporlogy[mesh]"`). Its faces are `face1`, `face2`, …: `analyse FILE --check` lists them with their kind, size and centre, and `names: {bore: 15, holes: [11, 12]}` gives them names. Several bodies are the regions of the mesh |
 
 ### Outlines and holes
 
@@ -91,9 +104,24 @@ inside a drawing.
 | `bearing` | **where**, **force** | a pin in a bore: presses on the half that faces the force |
 | `gravity` | **acceleration** | weight; needs `rho` |
 | `spin` | **rate**, axis = z, point | steady rotation about an axis; needs `rho` |
-| `temperature` | change, field, from | a change, a formula, or `from: heat`; needs `alpha` |
+| `temperature` | change, field, from | a change, a formula, or `from: heat`, of heat in time `from:` a name of its report; needs `alpha` |
 | `displacement` | **where**, components = all, **value**, name | moves a face by given values |
 | `point` | **point**, force, moment | force and moment on a reference point |
+
+### Laws of materials
+
+`material: {…, law: {type: …}}`, with a section `history`.
+
+| Type | Keys | |
+|---|---|---|
+| `j2` | hardening, saturation, rate | metal that yields at `yield` (of the material) by von Mises and hardens in all directions: stress = yield + hardening p + (saturation − yield)(1 − exp(−rate p)) with the plastic strain p; with `history.large` the same in large strains |
+| `chaboche` | **C**, **gamma**, Q, b | metal under loads that change their sign: one backstress for each pair `C`, `gamma`, and isotropic hardening `Q` (1 − exp(−`b` p)); small strains |
+| `hill` | hardening, saturation, rate, across, between, angle = 45.0, r, coefficients, axis = x, normal | metal whose yield stress depends on the direction (Hill 1948), printed or rolled: `yield` of the material along `axis`; for one that is the same all around its axis `across` it and `between`, at `angle` degrees from it; for a sheet with the given `normal` three r-values at 0, 45 and 90 degrees to the axis; or `coefficients` F, G, H, L, M, N; hardening as j2; small strains |
+| `mooney_rivlin` | **C10**, C01, **kappa** | rubber: C10 (I1 − 3) + C01 (I2 − 3) + kappa/2 (ln J)^2; without `C01` neo-Hookean |
+| `yeoh` | **C10**, C20, C30, **kappa** | rubber: C10 x + C20 x^2 + C30 x^3 + kappa/2 (ln J)^2 with x = I1 − 3; `C20` may be negative as long as the material does not get weaker |
+| `gent` | **mu**, **Jm**, **kappa** | rubber that locks at I1 − 3 = Jm |
+| `arruda_boyce` | **mu**, **N**, **kappa** | rubber of chains with N links |
+| `ogden` | **mu**, **alpha**, **kappa** | rubber: a sum of powers of the stretches |
 
 ### Heat
 
@@ -111,10 +139,15 @@ inside a drawing.
 
 | Type | Keys | |
 |---|---|---|
-| `stress` | **stress**, **upper**, safety = 1.0, where, region, cases | `von_mises`, `max_principal` (the largest tension), `min_principal` (the largest compression) or a component (its magnitude); `where` or `region` leave out places where the stress has no finite value |
+| `stress` | **stress**, **upper**, safety = 1.0, average, direction, where, region, cases | `von_mises`, `tresca`, `max_principal` (the largest tension), `min_principal` (the largest compression), `mean` of the three normal stresses or a component (their magnitude); `normal` and `shear` act on the plane with the normal `direction`, a layer or a joint; `where` or `region` leave out places where the stress has no finite value, and with `average: distance` the mean of the stress over the material within that distance is judged |
+| `strain` | **strain**, **upper**, safety = 1.0, where, region, cases | `plastic`: the equivalent plastic strain at the times of the history |
+| `failure` | **failure**, safety = 1.0, where, region, cases | how close the material is to its own `strength`, 1 where it fails: `von_mises` and `tresca` (metals that yield; `yield` if there is no `strength`), `max_principal` and `mohr_coulomb` (brittle), `drucker_prager` and `raghava` (pressure helps); UNVERIFIED without the strengths |
 | `displacement` | **displacement**, **upper**, safety = 1.0, where, cases | `size`, `x`, `y` or `z` (their magnitude) |
 | `frequency` | **frequency**, **lower** | number of the mode and its lowest allowed frequency |
-| `temperature` | **temperature**, upper, lower, where | `max`, `min` or `mean` |
+| `buckling` | **buckling**, **lower** | load case of the section `buckling` and the smallest factor that is allowed; the limit counts for its first factor |
+| `life` | **life**, **lower**, safety = 1.0, where, region | name of a programme of the section `fatigue` and how often it must be borne at least (`lower`), `safety` times as often with a scatter factor; UNVERIFIED where the answer needs the life curve beyond its data |
+| `temperature` | **temperature**, upper, lower, where | `max`, `min` or `mean`; of heat in time the largest or smallest of all steps |
+| `line` | **line**, stress = von_mises, take = linear, **upper**, safety = 1.0, cases | from one side of a wall to the other: its `membrane` part, or `linear` (membrane and bending, the larger end); also beside a sharp corner |
 
 ### Results
 
@@ -123,23 +156,38 @@ inside a drawing.
 | Type | Keys | |
 |---|---|---|
 | `displacement` | **displacement**, where, at, take = max, name | `take`: `max`, `min` or `mean` |
-| `stress` | **stress**, where, at, region, take = max, name | as for limits; `at`: the nearest node |
+| `stress` | **stress**, average, direction, where, at, region, take = max, name | as for limits; `at`: the nearest node |
+| `strain` | **strain**, where, at, region, take = max, name | `plastic`, as for limits |
+| `failure` | **failure**, where, at, region, take = max, name | the index, as for limits |
 | `reaction` | **reaction**, about, name | force and moment of a support |
 | `point` | **point**, name | motion of a reference point |
-| `temperature` | **temperature**, where, at, name | `max`, `min` or `mean` |
+| `temperature` | **temperature**, where, at, name | `max`, `min` or `mean`, of heat in time at every time of the report |
+| `section` | **section**, **normal**, up, about, region, name | what passes through the cut at a point with a normal: N, V, M in the plane, N, Vy, Vz, T, My, Mz in space (y is the part of `up` across the normal), N of a body of revolution; moments about the centroid or `about`; `region`: only there |
+| `line` | **line**, stress = von_mises, name | from one side of a wall to the other: membrane, membrane with bending, and all of the stress at both ends; `through`, `along` and `across`: normal stresses in the axes of the line |
 
 ### Mesh, material and the rest
 
 | Section | Keys | |
 |---|---|---|
-| `mesh` | size, element, near, growth = 0.3, arc, layers = 2.0, min_angle = 28.0 | `size` of the cells; `element`: T3, T6, Q4, Q9 in the plane, T4, T10, H8 in space; `near: {side: size}`: finer there; `growth`: how fast cells become larger away from it; `arc`: largest angle of a cell on an arc in degrees; `layers` of cells through a thin wall; smallest angle of the triangles |
-| `material` | E, nu, rho, alpha, yield, k | Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with the result), conductivity; several: `materials: {region: {…}}` |
+| `mesh` | size, element, near, growth = 0.3, arc, layers = 2.0, min_angle = 28.0, program | `size` of the cells; `element`: T3, T6, Q4, Q9 in the plane, T4, T10, H8 in space; `near: {side: size}`: finer there; `growth`: how fast cells become larger away from it; `arc`: largest angle of a cell on an arc in degrees; `layers` of cells through a thin wall; smallest angle of the triangles; `program: gmsh` for solids of simple shapes |
+| `material` | E, nu, rho, alpha, yield, k, c, law, strength, fatigue, catalog, card, at, basis = A | Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with the result, or where the `law` yields), conductivity `k`, specific heat `c`; several: `materials: {region: {…}}`. `k`, `c`, `alpha`, `E` and `yield` may depend on temperature: `{table: [[20 degC, 160 W/m/K], …]}`, straight between the pairs, or `{law: "@al_6061_t6.k"}` from a record; `k` may be one number for every axis. `catalog: al_6061_t6` takes them from a record with sources (`python -m toporlogy materials`), `at: 77 K` those that are known at that temperature, `basis: B` the B-basis strengths |
+| `strength` | tension, compression, basis | of a material: `tension` and `compression` where it fails, both positive; `basis` in words (tabulated minimum, mean of tests, …) is repeated in the report |
+| `life curve` | strength, life, k, range, cycles, amplitude, **mean**, ultimate, endurance, source | `material: {…, fatigue: {…}}`: the amplitude `strength` of a fully reversed stress is borne `life` cycles, `k` is the exponent of the line, `range` where it is known; or the measured points `cycles` and `amplitude`. `mean`: what a mean stress does, `goodman` or `gerber` with the `ultimate` strength, `swt` or `none`; `endurance`: an amplitude without damage as long as no cycle is above it |
+| `fatigue` | **blocks**, stress = worst | `fatigue: {name: {blocks: […]}}`: a programme that comes again until the part fails; `stress`: `normal`, `shear` (twice, as in a bar in tension) or the `worst` of both, on the worst plane |
+| `block` | cycles = 1.0, loads, file | of a programme: `cycles` times through the states of `loads: {case: [0, 1], other: 1}` (factors of load cases or combinations) or of a table in a `file` whose first line names the cases |
 | `points` | **where**, at, rigid = True | `points: {name: {where: face, at: [x, y, z]}}` carries loads and supports; with `rigid: false` the face may deform and the point follows in the mean |
-| `heat` | boundaries, source, reference | see above; `reference`: the temperature without stress |
+| `heat` | boundaries, source, reference, start, time | see above; `reference`: the temperature without stress; `start`: the temperature at the time 0 |
+| `time` | **step**, **report** | of `heat`: `time: {step: 0.5 s, report: {warm: 10 s, end: 5 min}}` follows the temperatures from `start` through the times of the report; the boundaries act from the first moment on |
 | `source` | value, field, region | heat made per volume |
 | `layers` | **height**, n = 1, regions | of an extruded part, from below |
-| `solve` | method = auto, error, peak, rounds = 12, max_cells = 200000 | `error` and `peak`: refine until the estimated energy error, and the change of the largest stress that the limits ask for, are this small; `method`: auto, direct or iterative |
-| `output` | folder = runs, vtu = True, report = True | folder of the runs, file for ParaView, HTML page |
+| `history` | loads, **step**, smallest, **report**, large, beyond | loads that come and go, with laws that yield or stretch far: a `course` for every load case, the largest `step` of time and the `smallest` after a step that failed, the times to `report` by name; `large`: large displacements |
+| `course` | ramp, hold, table | the factor of a load case over time: from 0 to 1 until `ramp`, always there with `hold: true`, or straight lines through the pairs `[time, factor]` of `table` |
+| `beyond` | case, **displacement**, points = 40 | of a `history`: after its last time the other loads stay, the factor of the load `case` is found, and the part is followed over its limit load until a node has moved by `displacement`, in about `points` points |
+| `modes` | **number**, under | natural frequencies: `modes: 4`, or with `under` a load case or combination that acts all the time; every material needs `rho` |
+| `buckling` | case, held, modes = 2 | `buckling: [{case: push}]`: factors at which the load `case` (or combination) buckles the part, smallest first, `modes` of them; `held`: a case that acts with its full size from the start |
+| `imperfection` | case, held, shape = 1, **size** | `imperfection: [{case: push, size: 0.5 mm}]`: the part deviates from the drawing by its buckling shape number `shape` under the load `case` (with `held` acting), `size` where it moves most, negative to the other side; for a `history` with `large` |
+| `solve` | method = auto, error, peak, rounds = 12, max_cells = 200000, dilatation = auto | `error` and `peak`: refine until the estimated energy error, and the change of the largest stress that the limits ask for, are this small; `method`: auto, direct or iterative; `dilatation`: `auto` lets all points of a cell change their volume together where the material hardly changes it (nu from 0.45 on, rubber) or flows, `full` nowhere, `projected` everywhere |
+| `output` | folder = runs, vtu = True, report = True, points | folder of the runs, file for ParaView, HTML page; `points`: also `points.npz` with the stresses at the integration points as they were calculated |
 <!-- reference: end -->
 
 Shapes of a `solid` part: `box`, `ball`, `cylinder`, `capsule`, `halfspace`, `prism`, `slot`, `cone`, `torus`, `extruded` and `revolved` drawings, `surface` (an STL file); made from others: `moved`, `turned`, `mirrored`, `scaled`, `repeated`, `grown`, `hollow`, `blended`, `group`; `op: cut` takes away, `op: intersect` keeps what is common. `python -m toporlogy list shape` prints their keys.

@@ -3,7 +3,9 @@
 A problem supplies ``linearize(x, lam) -> Linearization`` (residual on the unknowns, tangent K = ∂R/∂x, ‖K‖₁), the
 load vector ``load`` = q = −∂R/∂λ on the unknowns, ``solve(lin, rhs)`` (rhs (n,) or (n, k)) and optionally
 ``det_sign(lin)`` (sign of det K, for the stability of a point) and ``commit(x, lam)`` (called once per accepted
-point: a path-dependent material commits its trial state there; nothing is committed for a rejected step).
+point: a path-dependent material commits its trial state there; nothing is committed for a rejected step). A problem
+whose load turns with the body gives q at a linearisation with ``load_at(lin)``, and one that wants the record of an
+accepted step has ``accepted(x, lam, record)`` in place of ``commit``; both are for :func:`arc_length`.
 
 * :func:`load_control`: λ from ``start`` to ``end`` in increments of at most ``max_step``; a failed increment is
   halved (failure below ``min_step`` ends the path with ``ok = False``), two successes in a row grow it by 1.5. It
@@ -27,6 +29,12 @@ point: a path-dependent material commits its trial state there; nothing is commi
   bifurcation point (the bordered matrix is singular), and, at a start without a previous increment, the null vector
   of [K, −q] (``direction`` orients it; a bifurcation start without ``start_tangent`` has no unique direction and
   fails as before). The corrector is unchanged and K is not regularised; where the solve succeeds nothing changes.
+  Tangent singular up to rounding (a metal without hardening that flows as a whole: ‖K⁻¹q‖ is more than 10⁶ times that
+  of the first predictor): K⁻¹q is huge, the sign of its large part is a matter of rounding, and the quadratic has lost
+  the digits that keep the length. The correction is then the Newton step of the bordered system of the equations and
+  the linearised constraint, by mixed block elimination (:func:`_bordered`). A point is accepted only if it also keeps
+  Δs² within 10⁻⁶. Everywhere: where only one of the two roots goes forward from the predictor, that one is taken, and
+  a step that would end behind its start is rejected (code ``turned_back``).
   The method follows ONE path through limit points; at a bifurcation point of a symmetric problem it continues on
   the primary path; branch switching is a separate step (below). ``start_tangent`` = (Δx, Δλ) orients the first
   predictor as a previous increment would (used after a branch switch).
@@ -76,10 +84,11 @@ import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
 from toporlogy.core.constitutive import ConstitutiveFailure
-from toporlogy.solvers.newton import LinearSolveFailure, Linearization, StepRecord
+from toporlogy.solvers.newton import EXCUSED, LinearSolveFailure, Linearization, StepRecord
 
 __all__ = ["ContinuationError", "ContinuationProblem", "LoadControlResult", "load_control", "ContinuationPoint",
-           "ContinuationPath", "ArcLengthSettings", "arc_length", "displacement_control", "IndefiniteDirectSolver",
+           "ContinuationPath", "ArcLengthSettings", "DENSE_UP_TO", "arc_length", "displacement_control",
+           "IndefiniteDirectSolver",
            "full_tangent", "sparse_inertia", "Spectrum", "TangentSpectrum", "find_critical", "CriticalSettings",
            "CriticalPoint", "locate_critical", "BranchSwitch", "switch_branch"]
 
@@ -183,10 +192,19 @@ def _det_sign(problem: Any, lin: Linearization) -> int | None:
     return None if f is None else f(lin)
 
 
-def _commit(problem: Any, x: np.ndarray, lam: float) -> None:
+def _commit(problem: Any, x: np.ndarray, lam: float, rec: StepRecord | None = None) -> None:
+    told = getattr(problem, "accepted", None)
+    if told is not None:
+        told(x, lam, rec)
+        return
     f = getattr(problem, "commit", None)
     if f is not None:
         f(x, lam)
+
+
+def _load_at(problem: Any, lin: Linearization) -> np.ndarray:
+    f = getattr(problem, "load_at", None)
+    return np.asarray(problem.load if f is None else f(lin), float)
 
 
 def _linearize(problem: ContinuationProblem, x: np.ndarray, lam: float, rec: StepRecord) -> Linearization | None:
@@ -200,12 +218,33 @@ def _linearize(problem: ContinuationProblem, x: np.ndarray, lam: float, rec: Ste
 def _solve2(problem: ContinuationProblem, lin: Linearization, R: np.ndarray, rec: StepRecord
             ) -> tuple[np.ndarray, np.ndarray] | None:
     try:
-        X = problem.solve(lin, np.column_stack([-R, problem.load]))
+        X = problem.solve(lin, np.column_stack([-R, _load_at(problem, lin)]))
     except LinearSolveFailure as e:
         rec.code, rec.reason = "singular_tangent", f"tangent solve failed ({e})"
         return None
     X = np.asarray(X).reshape(len(R), 2)
     return X[:, 0], X[:, 1]
+
+
+_NEARLY_SINGULAR = 1e6                    # ‖K⁻¹ q‖ over that of the first predictor
+
+
+def _bordered(problem: ContinuationProblem, lin: Linearization, R: np.ndarray, dqk: np.ndarray, c: np.ndarray, d: float,
+              gap: float, rec: StepRecord) -> tuple[np.ndarray, float] | None:
+    """Solution of [[K, −q], [cᵀ, d]] (δx, δλ) = (−R, gap), the Newton step for the equations and the length together,
+    by mixed block elimination: a first δλ with the row Kᵀ⁻¹c, then block elimination of what is left. Two solves more
+    with the same factors, and accurate where K alone is nearly singular but the whole matrix is not. Kᵀ is taken for
+    K, which is exact for loads that keep their direction."""
+    q = _load_at(problem, lin)
+    try:
+        xi = np.asarray(problem.solve(lin, c)).reshape(q.shape)
+        y = (gap + float(xi @ R)) / (d + float(xi @ q))
+        w = np.asarray(problem.solve(lin, y * q - R)).reshape(q.shape)
+        y1 = (gap - d * y - float(c @ w)) / (d + float(c @ dqk))
+    except (LinearSolveFailure, ZeroDivisionError) as e:
+        rec.code, rec.reason = "singular_tangent", f"tangent solve failed ({e})"
+        return None
+    return w + y1 * dqk, y + y1
 
 
 @dataclass(frozen=True)
@@ -227,10 +266,10 @@ def _converged(R: np.ndarray, lin: Linearization, x: np.ndarray, nq: float, rtol
     nr = float(np.linalg.norm(R))
     rel = nr / nq
     eta = nr / (lin.norm1 * float(np.linalg.norm(x)) + nq)
-    return (rel <= rtol or eta <= eta_tol), rel, eta
+    return (rel <= rtol or (eta <= eta_tol and rel <= EXCUSED)), rel, eta
 
 
-_BORDER_DENSE_MAX = 4000        # n + 1 above this: no dense bordered system, the previous increment is used
+DENSE_UP_TO = 4000             # n + 1 above this: no dense bordered system, the previous increment is used
 
 
 def _singular_predictor(lin: Linearization, q: np.ndarray, psi2: float, dx_prev: np.ndarray | None,
@@ -246,7 +285,7 @@ def _singular_predictor(lin: Linearization, q: np.ndarray, psi2: float, dx_prev:
       or, for t_λ = 0 (a limit point), through the sign of the largest component of tₓ. Null space of dimension two or
       more: None (no arbitrary unique mode).
 
-    Numerical rank: singular values ≤ (n + 1) ε σ_max count as zero. Dense (n + 1 ≤ ``_BORDER_DENSE_MAX``)."""
+    Numerical rank: singular values ≤ (n + 1) ε σ_max count as zero. Dense (n + 1 ≤ ``DENSE_UP_TO``)."""
     n = len(q)
     qq = float(q @ q)
 
@@ -255,7 +294,7 @@ def _singular_predictor(lin: Linearization, q: np.ndarray, psi2: float, dx_prev:
         return (tx / g, tl / g) if g > 0.0 and math.isfinite(g) else None
 
     if dx_prev is not None:
-        if n + 1 <= _BORDER_DENSE_MAX:
+        if n + 1 <= DENSE_UP_TO:
             K = _dense(lin.matrix)
             B = np.zeros((n + 1, n + 1))
             B[:n, :n] = K
@@ -272,7 +311,7 @@ def _singular_predictor(lin: Linearization, q: np.ndarray, psi2: float, dx_prev:
                     return u[0], u[1], "bordered null vector"
         u = unit(np.asarray(dx_prev, float), float(dlam_prev))
         return None if u is None else (u[0], u[1], "previous increment")
-    if n + 1 > _BORDER_DENSE_MAX:
+    if n + 1 > DENSE_UP_TO:
         return None
     A = np.column_stack([_dense(lin.matrix), -q])
     _, s, Vt = np.linalg.svd(A)
@@ -318,6 +357,7 @@ def arc_length(problem: ContinuationProblem, x0: np.ndarray, lam0: float, settin
     _observe(path.points[-1], spectrum, lin0)
     dx_prev: np.ndarray | None = None
     dlam_prev = 0.0
+    usual: float | None = None                                                       # ‖K⁻¹ q‖ of the first predictor
     if start_tangent is not None:
         dx_prev, dlam_prev = np.asarray(start_tangent[0], float), float(start_tangent[1])
     while len(path.points) <= st.max_steps:
@@ -326,6 +366,7 @@ def arc_length(problem: ContinuationProblem, x0: np.ndarray, lam0: float, settin
         ok = False
         dx: np.ndarray | None = None
         dlam = 0.0
+        q = _load_at(problem, lin0)
         try:
             dq = np.asarray(problem.solve(lin0, q)).reshape(q.shape)
         except LinearSolveFailure as e:
@@ -347,13 +388,18 @@ def arc_length(problem: ContinuationProblem, x0: np.ndarray, lam0: float, settin
                 dx, dlam = ds * tan[0], ds * tan[1]
                 rec.notes.append(f"predictor: {tan[2]} (K singular: {rec.reason})")
                 rec.code, rec.reason = "", ""
+        if dq is not None and usual is None:
+            usual = float(np.linalg.norm(dq))
         if dx is not None:
+            ahead, ahead_lam = dx, dlam
             for it in range(st.max_iter + 1):
                 lin = _linearize(problem, x + dx, lam + dlam, rec)
                 if lin is None:
                     break
                 R = lin.residual
                 conv, rel, eta = _converged(R, lin, x + dx, nq, st.rtol, st.eta_tol)
+                gap = ds * ds - float(dx @ dx) - psi2 * dlam * dlam * qq
+                conv = conv and abs(gap) <= 1e-6 * ds * ds                # where K is nearly singular rounding opens it
                 rec.residuals.append(rel)
                 rec.backward_errors.append(eta)
                 if not math.isfinite(rel):
@@ -372,6 +418,13 @@ def arc_length(problem: ContinuationProblem, x0: np.ndarray, lam0: float, settin
                 if sol is None:
                     break
                 dr, dqk = sol
+                if usual is not None and float(np.linalg.norm(dqk)) > _NEARLY_SINGULAR * usual:
+                    both = _bordered(problem, lin, R, dqk, 2.0 * dx, 2.0 * psi2 * qq * dlam, gap, rec)
+                    if both is None:
+                        break
+                    dx, dlam = dx + both[0], dlam + both[1]
+                    rec.updates.append(float(np.linalg.norm(both[0])))
+                    continue
                 a = float(dqk @ dqk) + psi2 * qq
                 v = dx + dr
                 b = 2.0 * (float(dqk @ v) + psi2 * dlam * qq)
@@ -387,14 +440,20 @@ def arc_length(problem: ContinuationProblem, x0: np.ndarray, lam0: float, settin
                 cos = [(float(cx @ dx) + psi2 * cl * dlam * qq) / (nd * math.sqrt(float(cx @ cx) + psi2 * cl * cl * qq))
                        for cx, cl in cands]
                 k = 0 if cos[0] >= cos[1] else 1
+                on = [float(cx @ ahead) + psi2 * cl * ahead_lam * qq > 0.0 for cx, cl in cands]
+                if on[0] != on[1]:                                         # the other one leads back along the path
+                    k = 0 if on[0] else 1
                 if abs(cos[0] - cos[1]) <= 1e-12:
                     rec.notes.append(f"iteration {it}: path ambiguity (both roots at angle cosine {cos[0]:.6f})")
                 dx, dlam = cands[k]
                 rec.updates.append(float(np.linalg.norm(dr + roots[k] * dqk)))
+            if ok and dx is not None and float(dx @ ahead) + psi2 * dlam * ahead_lam * qq <= 0.0:
+                ok = False
+                rec.code, rec.reason = "turned_back", "the corrector went back along the path"
         if ok and lin is not None:
             x, lam = x + dx, lam + dlam
             rec.load_factor, rec.converged, rec.code = lam, True, "converged"
-            _commit(problem, x, lam)
+            _commit(problem, x, lam, rec)
             lin0 = lin
             path.points.append(ContinuationPoint(lam, x.copy(), _det_sign(problem, lin), len(rec.residuals) - 1, ds,
                                                  rec.residuals[-1]))

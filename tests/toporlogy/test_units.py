@@ -28,8 +28,9 @@ def _mbb() -> dict:
 def _examples() -> list[Path]:
     """Every Study / mesh example config. examples/foundations holds material cards (not configs) and history-path
     configs (``analysis: {type: history}``), whose resolution is tested in test_history_yaml.py (HY8);
-    examples/analysis holds analyses of parts, read by another module (test_analysis_file.py)."""
-    skip = {REPO / "examples" / "foundations", REPO / "examples" / "analysis"}
+    examples/analysis holds analyses of parts, read by another module (test_analysis_file.py), examples/calibration
+    tests of materials (test_calibration.py)."""
+    skip = {REPO / "examples" / k for k in ("foundations", "analysis", "calibration")}
     return sorted(p.relative_to(REPO) for p in (REPO / "examples").glob("**/*.y*ml") if not skip & set(p.parents))
 
 

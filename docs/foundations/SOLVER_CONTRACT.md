@@ -4,8 +4,13 @@ Code: `src/toporlogy/solvers/diagnostics.py`, `src/toporlogy/solvers/saddle.py`,
 `src/toporlogy/fem/mesh/linear.py` (`Factorization.solve_transpose`). Preregistration and results: `prereg/L_solver.md`,
 `prereg/L6_saddle.md`, `prereg/L6e_eigen.md`.
 
+**The front** (December 2026, `solvers/linear_system.py`, `prereg/FD_S01_solvers.md`): `LinearSolver(A, kind)` checks the declared class (spd, symmetric_indefinite, complex_symmetric, general), refuses methods that do not fit, and answers with one `LinearReport`; `x` of a system that was not solved cannot be read (`NotSolved`). A solution counts by its backward error on the system as given. The functions below are what it calls, or are for special cases.
+
 | Need | Function | Requirement enforced |
 |---|---|---|
+| Any linear system | `LinearSolver`, `solve_linear` | class checked; zero load, singular matrix, known null space, incompatible load, negative pivot, too few iterations each with a status of their own |
+| A preconditioner that changes from step to step | `flexible_gmres` | true residual, bounded memory, standstill reported |
+| One report for the older solvers | `common_report` | errors worked out again from A, b, x |
 | Is the residual meaningful? | `solve_report` | η_N, Oettli–Prager ω on the original A; κ labelled given / 1-norm estimate; `forward_established` only if κ η_N ≤ 1e-8 |
 | Definiteness | `inertia` (small dense) | Bunch–Kaufman LDLᵀ, 2×2 pivot blocks counted by their eigenvalues |
 | Krylov solve | `krylov_solve` | CG: spd; MINRES: symmetric; GMRES/BiCGSTAB: any; declared symmetry checked numerically; residual recomputed; status converged / max_iterations / breakdown / not_finite |
@@ -17,7 +22,7 @@ Code: `src/toporlogy/solvers/diagnostics.py`, `src/toporlogy/solvers/saddle.py`,
 | Buckling pencil (K + λ K_G) φ = 0 | `buckling_load_factors` | K SPD (Cholesky up to 2500 unknowns, else Lanczos evidence), K_G symmetric, indefinite allowed; solved as (−K_G) φ = μ K φ, load factor 1/μ for μ > 0, μ < 0 reported as reversed load, none positive gives an empty result; K-orthonormal modes; load convention in `EIGEN_RELIABILITY.md` |
 
 Known limit (L2c, recorded failure): the SPD factorization path accepts a symmetric indefinite matrix without
-detecting it. Its answer is still residual-checked. Use `inertia` where definiteness matters.
+detecting it. Its answer is still residual-checked. The front refuses such a matrix; `inertia` counts for small ones.
 
 Saddle-point limits (`SADDLE_POINT.md`): the Ŝ = cM equivalence is derived for `MixedKG` in 2-D plane strain and holds on pressures
 orthogonal to constants (the constant has the eigenvalue G/(G+K)); ILU is valid as Â only with GMRES; no AMG or incomplete Cholesky;

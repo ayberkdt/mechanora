@@ -20,7 +20,7 @@ from toporlogy.core.creep_plasticity import CreepPlasticJ2
 from toporlogy.core.cyclic_plasticity import Chaboche, Hill48
 from toporlogy.core.damage import IsotropicDamage
 from toporlogy.core.finite_plasticity import FiniteJ2Hencky, FinitePerzynaHencky
-from toporlogy.core.hyperelastic import ArrudaBoyce, FiberTension, Gent, MooneyRivlin, Ogden
+from toporlogy.core.hyperelastic import ArrudaBoyce, FiberTension, Gent, MooneyRivlin, Ogden, Yeoh
 from toporlogy.core.linear_elastic import isotropic_stiffness
 from toporlogy.core.porous_plasticity import GTN
 from toporlogy.core.viscoplastic import DruckerPrager, Perzyna, PhysicalJ2
@@ -37,7 +37,7 @@ def svk(nu: float = 0.3) -> SaintVenantKirchhoff:
 
 def rubbers() -> dict[str, Any]:
     return {"MooneyRivlin": MooneyRivlin(0.5 * GR, 0.0, KR), "MooneyRivlin C01": MooneyRivlin(0.35 * GR, 0.15 * GR, KR),
-            "Gent": Gent(GR, 20.0, KR), "ArrudaBoyce": ArrudaBoyce(GR, 8.0, KR), "Ogden": Ogden([0.7 * GR], [2.0], KR)}
+            "Gent": Gent(GR, 20.0, KR), "Yeoh": Yeoh(0.5 * GR, 0.01 * GR, 0.002 * GR, KR), "ArrudaBoyce": ArrudaBoyce(GR, 8.0, KR), "Ogden": Ogden([0.7 * GR], [2.0], KR)}
 
 
 # ------------------------------------------------------------------------------------------------ ellipticity
@@ -134,7 +134,7 @@ def test_vd4_other_exponents_lose_ellipticity(alpha: float) -> None:
     assert got is not None and got <= _first_loss(alpha) * (1.0 + 1e-5)
 
 
-@pytest.mark.parametrize("name", ["MooneyRivlin", "Gent", "ArrudaBoyce", "Ogden", "NeoHooke"])
+@pytest.mark.parametrize("name", ["MooneyRivlin", "Gent", "Yeoh", "ArrudaBoyce", "Ogden", "NeoHooke"])
 def test_vd5_polyconvex_laws_have_no_limit(name: str) -> None:
     model = NeoHooke(0.3) if name == "NeoHooke" else rubbers()[name]
     names = tuple(n for n in V.DEFORMATIONS if n != "uniform expansion" or name == "NeoHooke")

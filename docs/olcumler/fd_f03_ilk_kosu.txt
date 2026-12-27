@@ -1,0 +1,281 @@
+.F..-1.0 none 7526.70569263407 -2.1449508835758024e-13
+.-1.0 goodman 7526.70569263407 -2.1449508835758024e-13
+.-1.0 gerber 7526.70569263407 -2.1449508835758024e-13
+.-1.0 swt 7526.70569263407 -2.1449508835758024e-13
+.0.0 none 481709.16432857903 -2.1749269052406817e-13
+.0.0 goodman 181676.37799864038 -2.540190280342358e-13
+.0.0 gerber 420228.5019895225 -2.289279876777073e-13
+.0.0 swt 60213.64554107247 -2.1538326677728037e-13
+.0.5 none 30829386.517028965 -2.204902926905561e-13
+.0.5 goodman 6679979.008015981 -2.760014439218139e-13
+.0.5 gerber 22573122.057276282 -2.3858692799194614e-13
+.0.5 swt 481709.16432857903 -2.1749269052406817e-13
+.10.0 none 30829386.517028965 -2.204902926905561e-13
+.10.0 goodman 30829386.517028965 -2.204902926905561e-13
+.10.0 gerber 30829386.517028965 -2.204902926905561e-13
+.Flife 78941.76630987068 other code 78941.76630988905 -2.327027459614328e-13 kinds of cycles 133
+.life -5.130340596792848e-13 [40.0, 0.0]
+..100.0 80.0 shear 0.0
+100.0 80.0 normal -2.0073235567075187e-06
+.100.0 40.0 shear 2.220446049250313e-16
+100.0 40.0 normal 0.0
+.60.0 90.0 shear 0.0
+60.0 90.0 normal -2.2219954540214637e-05
+FFlooked at 128 of 400 places
+.life / Kirsch 0.8958526204014967 at [0.0, 1.0] between 0.7855028403193077 1.0247175737009935
+F...Fmetres -5.020428517354958e-12
+.F.coarse: life 1.5011444059720072 between 0.5033019111265216 5.7166598278245635 spread 0.1997727178837012
+............F.........rocker arm: 597 cells T6, 2620 unknowns, 0.2 s (length mm, force N)
+load case             displacement   von Mises  spread   error  place of the stress
+preload                  0.0092209      12.009   19.3%    1.0%  0, 0
+work                       0.47743      343.11    0.9%    1.3%  59.2, 30.33
+life under day: 9.63e+03 programmes, at least 8.81e+03 at 59.2, 30.33, shear stress; 99 % of the damage by cycles of +-156.8 around 209.1
+PASS: life under day, in programmes [day] 9625.9 against 2500 / 3, reserve factor 1.28
+evidence: 4 of 5 claims behind this calculation were confirmed with this code; NOT VERIFIED: public_benchmarks (toporlogy evidence NAME)
+..
+=================================== FAILURES ===================================
+________________________ test_lp1_against_another_code _________________________
+
+    def test_lp1_against_another_code():
+        package = pytest.importorskip("rainflow", reason=REASON)
+        for x in histories(np.random.default_rng(11), 300):
+            c = rainflow(x)
+            other = list(package.extract_cycles(x))
+            if np.ptp(x) == 0.0:
+>               assert not other and not len(c.count)
+E               assert (not [(np.float64(0.0), np.float64(-1.0), 0.5, 0, 1)])
+
+tests/toporlogy/test_part_life.py:64: AssertionError
+____________________ test_lp4_constant_amplitude[10.0-swt] _____________________
+
+R = 10.0, mean = 'swt'
+
+    @pytest.mark.parametrize("mean", ["none", "goodman", "gerber", "swt"])
+    @pytest.mark.parametrize("R", [-1.0, 0.0, 0.5, 10.0])
+    def test_lp4_constant_amplitude(R, mean):
+        """R = 10: from −100 to −10, compression only."""
+        top, low = (1.8, 1.8 * R) if R < 1 else (-0.1, -1.0)
+        curve = {**LINE, "mean": mean, **({"ultimate": 600.0} if mean in ("goodman", "gerber") else {})}
+        t = run(bar({"blocks": [{"cycles": 250, "loads": {"pull": [low, top]}}]}, curve)).summary["fatigue"][0]
+        a, m = 50.0 * (top - low), 50.0 * (top + low)
+        eq = {"none": a, "goodman": a / (1 - max(m, 0) / 600), "gerber": a / (1 - (max(m, 0) / 600) ** 2), "swt": sqrt(max((a + m) * a, 0))}[mean]
+        if eq == 0.0:
+>           assert t["life"] is None and t["least"] is None
+E           assert (5.557344400448505e+96 is None)
+
+tests/toporlogy/test_part_life.py:127: AssertionError
+_______________________ test_lp7_out_of_phase[60.0-90.0] _______________________
+
+sigma = 60.0, tau = 90.0
+
+    @pytest.mark.parametrize(("sigma", "tau"), [(100.0, 80.0), (100.0, 40.0), (60.0, 90.0)])
+    def test_lp7_out_of_phase(sigma, tau):
+        """σ sin t with τ cos t: twice the shear has the amplitude max(σ, 2τ); the normal stress of the plane at θ has √(σ² c² + 4τ² c (1 − c)), c = cos² θ."""
+        t = np.arange(720) * 2 * pi / 720
+        p = LoadProgramme.of([(1.0, {"tension": np.sin(t), "shear": np.cos(t)})])
+        c = 2 * tau ** 2 / (4 * tau ** 2 - sigma ** 2) if sigma ** 2 < 2 * tau ** 2 else 1.0
+        want = {"shear": max(sigma, 2 * tau), "normal": sqrt(sigma ** 2 * c ** 2 + 4 * tau ** 2 * c * (1 - c))}
+        for kind, amplitude in want.items():
+            f = part_life(history(sigma, tau), p, CURVE, (kind,))
+            got = max(r.amplitude for r in f.cycles)
+            print(sigma, tau, kind, got / amplitude - 1)
+>           assert abs(got / amplitude - 1) < 1e-5
+E           assert 2.2219954540214637e-05 < 1e-05
+E            +  where 2.2219954540214637e-05 = abs(((95.45729435631196 / 95.45941546018392) - 1))
+
+tests/toporlogy/test_part_life.py:194: AssertionError
+______________________ test_lp7_against_the_older_search _______________________
+
+    def test_lp7_against_the_older_search():
+        rng = np.random.default_rng(17)
+        curve = LifeCurve.line(200.0, 1.0e6, 8.0, (1.0, 1.0e14), mean="goodman", ultimate=2000.0)
+        for _ in range(10):
+            S = rng.normal(size=(2, 1, 6)) * 100
+            p = LoadProgramme(("a", "b"), ((1.0, rng.uniform(-1, 1, (6, 2))), (50.0, rng.uniform(-1, 1, (3, 2)))))
+    
+            def damage(q, S=S, p=p):
+                x, out = plane_signal(S[:, 0], p, "normal", q.normal, q.normal), 0.0
+                for w, on in p.passes:
+                    k = int(np.argmax(x[on]))
+                    c = rainflow(np.r_[x[on][k:], x[on][:k], x[on][k]])
+                    out += w * curve.damage(c.amplitude, c.mean, c.count)[1]
+                return out
+            want = worst_plane(p.states @ S[:, 0], damage, level=10, rounds=25)[0]
+            got = part_life(S, p, curve, ("normal",)).damage[1]
+>           assert got > want * (1 - 1e-6), (got, want)
+E           AssertionError: (np.float64(2.547539488381188e-06), 2.5475423655854137e-06)
+E           assert np.float64(2.547539488381188e-06) > (2.5475423655854137e-06 * (1 - 1e-06))
+
+tests/toporlogy/test_part_life.py:213: AssertionError
+_______________________________ test_lp9_a_hole ________________________________
+
+    def test_lp9_a_hole():
+        o = run(plate())
+        t, want = o.summary["fatigue"][0], 1e6 * (200.0 / 150.0) ** 6 / 100
+        print("life / Kirsch", t["life"] / want, "at", t["at"], "between", t["least"] / want, t["most"] / want)
+>       assert abs(t["life"] / want - 1) < 0.10 and abs(t["at"][0]) < 0.05 and abs(t["at"][1] - 1) < 0.01
+E       assert (0.10414737959850329 < 0.1)
+E        +  where 0.10414737959850329 = abs(((50334.87425465746 / 56186.55692729764) - 1))
+
+tests/toporlogy/test_part_life.py:257: AssertionError
+______________________ test_lp10_strength_and_compression ______________________
+
+    def test_lp10_strength_and_compression():
+        goodman = {**LINE, "mean": "goodman", "ultimate": 150.0}
+        q, r = verdict(goodman, [1.0, 2.2], 1)
+        assert q["verdict"] == "FAIL" and q["value"] == 0.0 and r["fatigue"][0]["cycles"][0]["equivalent"] is None and json.dumps(r)
+>       assert verdict({**LINE, "mean": "swt"}, [-3.0, -0.1], 1e30)[0]["verdict"] == "PASS"
+E       AssertionError: assert 'UNVERIFIED' == 'PASS'
+E         
+E         - PASS
+E         + UNVERIFIED
+
+tests/toporlogy/test_part_life.py:311: AssertionError
+___________________________ test_lp11_two_materials ____________________________
+
+    def test_lp11_two_materials():
+        """Two bars side by side with the same strain: the stiffer one has twice the stress, the other one the weaker curve."""
+        halves = {"type": "drawing", "outline": {"type": "rectangle", "lo": [0, 0], "hi": [40, 10], "names": ["bottom", "right", "top", "left"]},
+                  "inside": [{"region": "upper", "type": "rectangle", "lo": [0, 5], "hi": [40, 10]}]}
+        strong, weak = {**LINE, "mean": "none"}, {**LINE, "strength": 60.0, "mean": "none"}
+    
+        def two(a, b):
+            return {"part": halves, "mesh": {"size": 5, "element": "T6"}, "materials": {"part": {"E": 100e3, "nu": 0.0, "fatigue": a}, "upper": {"E": 200e3, "nu": 0.0, "fatigue": b}},
+                    "supports": [{"type": "fixed", "where": "left", "components": "x"}, {"type": "fixed", "where": {"x": "min", "y": 0}, "components": "y"}],
+                    "loads": {"stretch": [{"type": "displacement", "where": "right", "components": "x", "value": 0.02}]},
+                    "fatigue": {"p": {"blocks": [{"loads": {"stretch": [-1, 1]}}]}}, "limits": [{"life": "p", "lower": 100}]}
+        for a, b, name, amplitude, strength in ((strong, strong, "upper", 100.0, 200.0), (weak, strong, "part", 50.0, 60.0)):
+>           t = run(two(a, b)).summary["fatigue"][0]
+                ^^^^^^^^^^^^^^
+
+tests/toporlogy/test_part_life.py:356: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_part_life.py:114: in run
+    return run_analysis(read_analysis(spec, folder), say=lambda s: None)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'part': {'type': 'drawing', 'outline': {'type': 'rectangle', 'lo': [0, 0], 'hi': [40, 10], 'names': ['bottom', 'right...fixed', 'where': 'left', 'components': 'x'}, {'type': 'fixed', 'where': {'x': 'min', 'y': 0}, 'components': 'y'}], ...}
+folder = None
+
+    def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | None = None) -> Analysis:
+        """Read and check a file (or its content as a mapping, with the ``folder`` for relative paths). Raises
+        :class:`~toporlogy.configuration.registry.ConfigError` with all problems and their places."""
+        from toporlogy.configuration.components import register_all
+        register_all()
+        if isinstance(source, Mapping):
+            raw, base, stem = dict(source), Path(folder or "."), "analysis"
+        else:
+            path = Path(source)
+            raw = read_config(path)                                               # a key given twice is an error, too
+            base, stem = Path(folder) if folder is not None else path.parent, path.stem
+        errors: list[tuple[str, str]] = []
+        for k in raw:
+            if k not in ANALYSIS_KEYS:
+                errors.append((str(k), f'unknown key "{k}"{suggest(str(k), ANALYSIS_KEYS)}'))
+        try:
+            units_module.check_schema_version(raw.get("schema_version"))
+            system = None if raw.get("units") is None else units_module.UnitSystem.from_config(raw["units"])
+        except units_module.UnitError as e:
+            raise ConfigError(str(e), "units") from e
+        context = BuildContext(extra={"folder": base})
+        with units_module.use(system):
+            a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system, raw)
+            a.spec = _rest(raw, a, errors, context)
+        if errors:
+>           raise ConfigError(errors)
+E           toporlogy.configuration.registry.ConfigError: part.outline: the drawing crosses or touches itself near (40, 5)
+
+src/toporlogy/configuration/analysis.py:1116: ConfigError
+___________ test_lp13_mistakes[<lambda>-fatigue.p.blocks.0.cycles-1] ___________
+
+change = <function <lambda> at 0x7f6ca4038680>
+place = 'fatigue.p.blocks.0.cycles', text = '1'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1251/test_lp13_mistakes__lambda__fa4')
+
+    @pytest.mark.parametrize(("change", "place", "text"), [
+        (lambda s: s["material"]["fatigue"].pop("mean"), "material.fatigue.mean", "missing|required"),
+        (lambda s: s["material"]["fatigue"].update(mean="goodmann"), "material.fatigue.mean", "goodman"),
+        (lambda s: s["material"]["fatigue"].update(mean="goodman"), "material.fatigue", "ultimate"),
+        (lambda s: s["material"]["fatigue"].update(cycles=[1e4, 1e5], amplitude=[2, 1]), "material.fatigue", "or the measured points"),
+        (lambda s: s["material"].update(fatigue={"cycles": [1e4, 1e5], "amplitude": [100, 200], "mean": "none"}), "material.fatigue", "fall"),
+        (lambda s: s["material"].update(fatigue={"cycles": [1e4, 1e5], "amplitude": [100], "mean": "none"}), "material.fatigue", "two points"),
+        (lambda s: s["material"]["fatigue"].pop("range"), "material.fatigue.range", "missing"),
+        (lambda s: s["material"].pop("fatigue"), "fatigue", "no material has a life curve"),
+        (lambda s: s["fatigue"].update(p={"blocks": [{"loads": {"pul": [0, 1]}}]}), "fatigue.p.blocks.0.loads", 'did you mean "pull"'),
+        (lambda s: s["fatigue"].update(p={"blocks": [{"loads": {"pull": [0, 1], "bend": [0, 1, 2]}}]}), "fatigue.p", "different lengths"),
+        (lambda s: s["fatigue"].update(p={"blocks": [{"loads": {"pull": "up"}}]}), "fatigue.p.blocks.0.loads.pull", "number"),
+        (lambda s: s["fatigue"].update(p={"blocks": [{"cycles": 0.5, "loads": {"pull": 1}}]}), "fatigue.p.blocks.0.cycles", "1"),
+        (lambda s: s["fatigue"].update(p={"blocks": []}), "fatigue.p.blocks", "no block"),
+        (lambda s: s["fatigue"].update(p={"blocks": [{"cycles": 2}]}), "fatigue.p.blocks.0", "one of loads and file"),
+        (lambda s: s["fatigue"].update(p={"blocks": [{"file": "none.csv"}]}), "fatigue.p.blocks.0.file", "none.csv"),
+        (lambda s: s["fatigue"].update(p={"blocks": [{"file": "bad.csv"}]}), "fatigue.p.blocks.0.file", "bad.csv"),
+        (lambda s: s["fatigue"].update(p={"blocks": [{"file": "short.csv"}]}), "fatigue.p.blocks.0.file", "has 1 values for 2 names"),
+        (lambda s: s["fatigue"].update(p={**BLOCK, "stress": "von_mises"}), "fatigue.p.stress", "worst"),
+        (lambda s: s.update(limits=[{"life": "q", "lower": 1}]), "limits.0.life", "no programme"),
+        (lambda s: s.update(history={"step": 1, "report": {"end": 1}}), "fatigue", "do not add"),
+    ])
+    def test_lp13_mistakes(change, place, text, tmp_path):
+        (tmp_path / "bad.csv").write_text("pull\nmuch\n")
+        (tmp_path / "short.csv").write_text("pull,bend\n1\n")
+        spec = bar(copy.deepcopy(BLOCK), {**LINE, "mean": "none"})
+        change(spec)
+        with pytest.raises(ConfigError, match=text) as e:
+>           read_analysis(spec, tmp_path)
+
+tests/toporlogy/test_part_life.py:419: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/configuration/analysis.py:1114: in read_analysis
+    a.spec = _rest(raw, a, errors, context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:1281: in _rest
+    out["fatigue"] = read_programmes(raw.get("fatigue"), both, a.folder, errors)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = {'p': {'blocks': [{'cycles': 0.5, 'loads': {'pull': 1}}]}}
+cases = ['pull', 'bend']
+folder = PosixPath('/tmp/pytest-of-root/pytest-1251/test_lp13_mistakes__lambda__fa4')
+errors = [('fatigue.p.blocks.0.cycles', 'expected a number from 1, got 0.5')]
+
+    def read_programmes(raw: Any, cases: Sequence[str], folder: Path, errors: list[tuple[str, str]]
+                        ) -> dict[str, dict[str, Any]]:
+        """The section ``fatigue``: name → its blocks as (cycles, {case: factors}) and the kind of stress."""
+        if raw is None:
+            return {}
+        if not isinstance(raw, Mapping):
+            errors.append(("fatigue", f"expected a mapping name → {{blocks: …}}, got {raw!r}"))
+            return {}
+        out: dict[str, dict[str, Any]] = {}
+        for name, v in raw.items():
+            path, before = f"fatigue.{name}", len(errors)
+            q = read_mapping(v, PROGRAMME, path, errors)
+            blocks = []
+            for i, b in enumerate(q.get("blocks") or []):
+                at = f"{path}.blocks.{i}"
+                one = read_mapping(b, BLOCK, at, errors)
+                if one:
+>                   blocks.append((one["cycles"], _loads(one, cases, folder, at, errors)))
+                                   ^^^^^^^^^^^^^
+E                   KeyError: 'cycles'
+
+src/toporlogy/configuration/fatigue_section.py:104: KeyError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_part_life.py::test_lp1_against_another_code - ass...
+FAILED tests/toporlogy/test_part_life.py::test_lp4_constant_amplitude[10.0-swt]
+FAILED tests/toporlogy/test_part_life.py::test_lp7_out_of_phase[60.0-90.0] - ...
+FAILED tests/toporlogy/test_part_life.py::test_lp7_against_the_older_search
+FAILED tests/toporlogy/test_part_life.py::test_lp9_a_hole - assert (0.1041473...
+FAILED tests/toporlogy/test_part_life.py::test_lp10_strength_and_compression
+FAILED tests/toporlogy/test_part_life.py::test_lp11_two_materials - toporlogy...
+FAILED tests/toporlogy/test_part_life.py::test_lp13_mistakes[<lambda>-fatigue.p.blocks.0.cycles-1]
+8 failed, 52 passed in 46.21s

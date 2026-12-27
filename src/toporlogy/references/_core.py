@@ -55,6 +55,10 @@ REFERENCES = (
               "ASME J. Fluids Eng. 130(7):078001", doi="10.1115/1.2960953", note="GCI, apparent order"),
     Reference("roache_1998", "P. J. Roache", 1998, "Verification and Validation in Computational Science and "
               "Engineering", "Hermosa Publishers, Albuquerque"),
+    Reference("ruiz_2001", "D. Ruiz", 2001,
+              "A Scaling Algorithm to Equilibrate Both Rows and Columns Norms in Matrices",
+              "Rutherford Appleton Laboratory, Report RAL-TR-2001-034", note="text not read; scaling by square roots "
+              "of the largest entries, known from its use in other programs"),
     Reference("saad_2003", "Y. Saad", 2003, "Iterative Methods for Sparse Linear Systems", "SIAM, Philadelphia",
               "2nd ed.", doi="10.1137/1.9780898718003"),
     Reference("golub_vanloan_2013", "G. H. Golub, C. F. Van Loan", 2013, "Matrix Computations",

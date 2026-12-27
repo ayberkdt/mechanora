@@ -1,0 +1,1681 @@
+{
+  "format": "mechanora.foundation-plan.v1",
+  "baseline_commit": "4a26224ee376cbd015247e2c32cbe06b39e7c207",
+  "note": "Planning manifest only; not Antevia import, not evidence of implemented code. Estimates are proposed.",
+  "packages": [
+    {
+      "id": "WP01",
+      "name": "Computational Mechanics Core",
+      "priority": "P0",
+      "scope": "Tek geometri/mesh/DOF/assembly temeli. Baz regular grid, general mesh, Q4/Q9/T3/T6/H8/T4/T10, Taylor–Hood ve recovery korunur. Yeni eleman seçenekleri ölçüme dayanır.",
+      "math": "Weak form: K=∫ Bᵀ C B dΩ, M=∫ρNᵀN dΩ; element mapping x(ξ), det J>0. Patch test: affine u için constant strain. Mixed u-p: saddle-point operatör ve inf-sup/stabilizasyon. h, p ve hp refinement: hata ve QoI birlikte izlenir.",
+      "integration": "core/, boundary/, fem/mesh/, fem/elastic.py, configuration/analysis.py, execution/analyse.py; mevcut layer kuralları.",
+      "file": "02_WORK_PACKAGES/WP01_Computational_Mechanics_Core.md"
+    },
+    {
+      "id": "WP02",
+      "name": "High-performance Solvers & Numerical Linear Algebra",
+      "priority": "P0→P1",
+      "scope": "Mevcut PARDISO/SuperLU, GMG/AMG, eigen count ve autograd çözücüleriyle ortak sözleşme; büyük genel ağlar ve farklı operatör sınıfları.",
+      "math": "Scaled residual ||Ax-b||/(||A||||x||+||b||), SPD vs symmetric indefinite vs nonsymmetric/complex. Newton: K_t Δu=-R; globalization; inexact forcing. Eigen residual ||Kφ−λMφ||, M-orthogonality. Scalability aynı QoI toleransında.",
+      "integration": "solvers/, fem/mesh/iterative.py, execution/bench, optional PETSc/SLEPc adaptörleri; backends CI.",
+      "file": "02_WORK_PACKAGES/WP02_High_performance_Solvers.md"
+    },
+    {
+      "id": "WP03",
+      "name": "Materials & Constitutive Mechanics",
+      "priority": "P0",
+      "scope": "Mekanik tensor ve NEML karşılaştırmaları korunur. Önce state/tangent ve calibrated data, sonra model aileleri. Malzeme noktası, eleman ve parça sonuçları ayrı.",
+      "math": "Small strain eps=eps_e+eps_p+eps_th; hyperelastic P=dW/dF; yield f(σ,α)≤0, flow & hardening; consistent dσ/dε. Viskoelastic internal variables, dissipation≥0 under stated assumptions. Material parameters unit, temperature/rate validity, covariance.",
+      "integration": "materials/, constitutive protocol, fem/mesh/history, science/claims, material catalog; NumPy/Torch orientation consistency.",
+      "file": "02_WORK_PACKAGES/WP03_Materials.md"
+    },
+    {
+      "id": "WP04",
+      "name": "Structural Mechanics & Structural Stability",
+      "priority": "P0→P1",
+      "scope": "Python-only nonlinear/contact features become first-class part analyses. State-based prestress and post-buckling with explicit limitations. Beam/shell/solid assemblies.",
+      "math": "R=f_int−f_ext, K_t=dR/du; contact gap g_n≥0, λ_n≥0, λ_n g_n=0; Coulomb |t|≤μλ_n. Buckling on equilibrated state: (K+λK_g)φ=0; nonlinear limit path requires continuation, imperfections.",
+      "integration": "fem/mesh/problem, contact, nonlinear_solvers, fem/buckling.py, configuration/analysis, execution/analyse, optimization responses.",
+      "file": "02_WORK_PACKAGES/WP04_Structural_Mechanics.md"
+    },
+    {
+      "id": "WP05",
+      "name": "Strength, Failure & Durability",
+      "priority": "P1",
+      "scope": "Mukavemet, akma, yorulma, hasar ve kırılma. Uygulanabilir model ve veri limitini ayır; mechanics history ve stress recovery üzerine otur.",
+      "math": "Stress invariants I1,J2,J3; Mises=sqrt(3J2). Fatigue Δσ/2, R=σmin/σmax; Miner D=Σn_i/N_i empirical. Fracture K_I,K_II,K_III, G and J under assumptions; da/dN=C(ΔK)^m within validity; variable amplitude effects explicit.",
+      "integration": "Existing optimization/stress, fatigue, fracture, damage models; fem/mesh state and material catalog; reports reserve factors.",
+      "file": "02_WORK_PACKAGES/WP05_Strength.md"
+    },
+    {
+      "id": "WP06",
+      "name": "Composite & Sandwich Structures",
+      "priority": "P1",
+      "scope": "Baz CLT, laminated shells, open-hole damage ve sandwich fonksiyonlarını mekanik, dinamik, yorulma ve termal iş akışlarıyla birleştir.",
+      "math": "ABD via through-thickness integration of transformed ply Qbar; N,M=[A B; B D][eps0;κ] minus thermal resultants. Failure criterion by material axis. Cohesive Gc and mixed-mode interaction calibrated; sandwich face/core shear and wrinkling model scope.",
+      "integration": "fem/laminated_shell.py, current composites/material catalog, mesh/shell, fatigue, damage, dynamics, optimization angle/phase.",
+      "file": "02_WORK_PACKAGES/WP06_Composite.md"
+    },
+    {
+      "id": "WP07",
+      "name": "Structural Dynamics & Vibration",
+      "priority": "P1",
+      "scope": "DY1–DY21/RB1–RB5 base retained. Focus on generalized structures, component mode synthesis, measurement and integration; no reimplementation of current spectral research.",
+      "math": "Mü+Cũ+K u=f; dynamic stiffness D(ω)=K+iωC−ω²M. Modal superposition under supported damping; CSD H S_ff Hᴴ; σ²=∫S_yy df (Hz convention). Craig–Bampton transformation from constraint modes and fixed-interface modes.",
+      "integration": "fem/modal_analysis, frequency_response, resonance, random_response, dynamics time solver, solvers/eigen_count and eigen derivatives.",
+      "file": "02_WORK_PACKAGES/WP07_Structural_Dynamics.md"
+    },
+    {
+      "id": "WP08",
+      "name": "Acoustics & Vibroacoustics",
+      "priority": "P2",
+      "scope": "New independent scalar acoustic physics with structurally coupled interface. Separate cavity modal, exterior radiation, passive boundary and frequency coupling; do not treat structural Bloch analysis as general acoustics.",
+      "math": "For homogeneous quiescent fluid: ∇²p+k²p=0, k=ω/c. With exp(iωt), v=−∇p/(iωρ). Intensity I=0.5 Re(p v*); SPL=20 log10(p_rms/p_ref) with declared ref. Interface normal velocity continuous, traction −p n. Use work/power conservation and radiation sign tests.",
+      "integration": "Add acoustic operators at appropriate existing fem/physics layer, reused mesh, constraints, solver S01/S02, transfer C07, optional BEM. Config via registry.",
+      "file": "02_WORK_PACKAGES/WP08_Acoustics.md"
+    },
+    {
+      "id": "WP09",
+      "name": "Aeroelasticity",
+      "priority": "P2",
+      "scope": "First principles aeroelasticity, progressively from typical section to beam/wing, then unsteady lifting-surface. No claim of full CFD/flightworthiness; scope subsonic linear attached flow first.",
+      "math": "Structural modal equation Mq¨+Cq˙+Kq=qbar Q(k,Mach)q+f_gust; depending on formulation load coordinates and reference area/chord included explicitly. qbar=ρV²/2, k=ωb/V (b=semi-chord). Divergence: static tangent singular. Flutter: sign change of eigenvalue real part on a tracked branch; verify convention.",
+      "integration": "Structural D01/D02/S05, C07 load transfer, optional aero model namespace following architecture ADR. Aeroelastic cases independent of flight dynamics.",
+      "file": "02_WORK_PACKAGES/WP09_Aeroelasticity.md"
+    },
+    {
+      "id": "WP10",
+      "name": "Thermomechanics & Coupled Multiphysics",
+      "priority": "P1→P2",
+      "scope": "Build on conduction/heat/one-way thermomechanical. Extend temperature-dependent materials, thermal prestress, transient coupling and flow interfaces in stages.",
+      "math": "ρc_p Tdot−∇·(k∇T)=Q; thermal strain eps_th=∫alpha(T)dT for chosen small-strain law. Radiation exchange from Stefan–Boltzmann and view factor reciprocity in applicable geometry. Coupled residual block [R_u,R_T,R_p]; compare staggered and monolithic. Interface virtual work and heat balance.",
+      "integration": "Current fem/heat, nonlinear_heat, heat_model, thermomechanical, flow; material table M06 and shared state, S04.",
+      "file": "02_WORK_PACKAGES/WP10_Thermomechanics.md"
+    },
+    {
+      "id": "WP11",
+      "name": "Structural Design Optimization",
+      "priority": "P1 enabling → P3 integrated",
+      "scope": "Existing OC/MMA/GCMMA/SiMPL, responses, design chains retained. Generic design variables, production geometry, nonlinear and multiphysics responses, reliable feasibility on returned design.",
+      "math": "min J(x,y), R(y,x)=0, g_j≤0; KKT residual with scaling, multipliers and primal feas.; implicit derivative via R_yᵀψ=J_yᵀ. Filter/projection and robust erosion/intermediate/dilation not conflated. UQ risk: probability, quantile/CVaR under specified distribution.",
+      "integration": "design/, optimization/, optimizers/, configuration registry, execution/Study, post/ surface, Uncertis optional.",
+      "file": "02_WORK_PACKAGES/WP11_Structural_Design_Optimization.md"
+    },
+    {
+      "id": "WP12",
+      "name": "Verification, Validation, Data and Scientific Assurance",
+      "priority": "P0 continuous",
+      "scope": "Always active. Maintain preregistration, strict xfail and evidence ledger, independent model verification, experimental validation and uncertainty communication.",
+      "math": "Verification = equation/algorithm solved correctly; validation = model adequacy vs real data in specified domain. Error split discretization, algebraic, temporal, statistical, parameter and model-form. Independent reference and true experiment labeled. Coverage of claimed domain rather than number of tests.",
+      "integration": "docs/foundations/prereg, docs/olcumler, docs/vv*, science/claims, tests/toporlogy, backend CI, YKN/Uncertis optional.",
+      "file": "02_WORK_PACKAGES/WP12_Verification.md"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "V01",
+      "package": "WP12",
+      "gate": "G0",
+      "size": "L",
+      "title": "Baseline audit and capability reconciliation",
+      "depends_on": [],
+      "method": "Snapshot HEAD, AGENTS, API, layers, risk map, registered claims, actual test outputs; map capability to existing files, old WP/DY/GA/RB IDs and status. Inventory third-party backends and resources.",
+      "deliverable": "Machine-readable baseline capability matrix with code/test links and provenance; initial ADR list.",
+      "verification": "Sample 10 claims against code + test, baseline small suite/known failures; dependencies/tool status.",
+      "acceptance": "Every proposed package has observed evidence and known gaps or UNKNOWN; no false upgrade; base hash recorded.",
+      "limitations": "Audit is not independent validation; full test suite may need budget.",
+      "status": "planned",
+      "recommended_order": 1
+    },
+    {
+      "id": "C01",
+      "package": "WP01",
+      "gate": "G0",
+      "size": "L",
+      "title": "Ortak model, field ve operatör sözleşmesi",
+      "depends_on": [
+        "V01"
+      ],
+      "method": "Mevcut Domain, mesh, load, material ve Study sınıflarını audit et; stable region ID, units, frame, field association, operator metadata, model/state hashes ve read-only assembly sözleşmesi oluştur.",
+      "deliverable": "ADR, public protocol, backward-compatible adaptör ve iki örnek model.",
+      "verification": "Aynı küçük bracket regular/general mesh Python ile setup; dönüşüm, duplicate IDs, unsupported field, BC hataları; API snapshot.",
+      "acceptance": "Mevcut public API sonuçları baseline toleransı içinde; incompatible model fail-closed; duplicate hesap kaynakları kaldırılır veya tek adaptör olarak belgelenir.",
+      "limitations": "Yeni büyük rewrite, package rename veya bütün API migration bu görev değil.",
+      "status": "planned",
+      "recommended_order": 2
+    },
+    {
+      "id": "V02",
+      "package": "WP12",
+      "gate": "G0",
+      "size": "M",
+      "title": "Preregistration and benchmark manifest",
+      "depends_on": [
+        "V01"
+      ],
+      "method": "Create one benchmark schema including reference provenance, units, BC/material, mesh/time/tolerance, QoI/metric/ref, independence, falsifier, resource budget and expected stop.",
+      "deliverable": "Reusable manifest template and first five reference cases before new code.",
+      "verification": "Schema safety, missing reference, inconsistent units, seed reproducibility, baseline hash mismatch.",
+      "acceptance": "Every case has preregistered metric and evidence level; failed outcome retained; synthetic labeled.",
+      "limitations": "No retroactive threshold loosening; preregistering after prototype state disclosed.",
+      "status": "planned",
+      "recommended_order": 3
+    },
+    {
+      "id": "C02",
+      "package": "WP01",
+      "gate": "G1",
+      "size": "L",
+      "title": "Element assembly, integration ve invariants",
+      "depends_on": [
+        "C01",
+        "V02"
+      ],
+      "method": "Shape functions, quadrature, Jacobian, grad mapping, sparse scatter ve consistent/lumped mass için tek test protokolü; orientation ve Voigt conventions.",
+      "deliverable": "Q4/Q9/T3/T6/H8/T4/T10 için patch/MMS manifest ve assembly raporu.",
+      "verification": "Constant strain, rigid body nullspace, unit cube volume, force/moment balance; distorted mesh ve inverted element; bağımsız scikit-fem/NGSolve.",
+      "acceptance": "Geçerli elemanlarda affine patch normalized error 1e-10 hedef; yanlış Jacobian reddi; stiffness/mass symmetry scaled 1e-12 hedef; referans ile ayrışma kaydedilir.",
+      "limitations": "İyi koşullu float64 küçük benchmark için; locking/curved mapping ayrı.",
+      "status": "planned",
+      "recommended_order": 4
+    },
+    {
+      "id": "C03",
+      "package": "WP01",
+      "gate": "G1",
+      "size": "L",
+      "title": "Beam, bar ve axisymmetric elemanlar",
+      "depends_on": [
+        "C02"
+      ],
+      "method": "Truss/bar, Euler–Bernoulli ve Timoshenko beam (uygun interpolation/reduced integration), local frame, axisymmetric B ve 2πr ağırlığı.",
+      "deliverable": "Ortak DOF, nodal loads, section properties; static/mass/stress recovery API.",
+      "verification": "Axial/torsional rod, cantilever, simply supported transverse point load, thick cylinder Lamé; shear-locking slenderness sweep.",
+      "acceptance": "Analitik yük/reaksiyon ve limit doğruluğu mesh-refined 1% hedef; rijit hareket ve section force balance; r=0 düzgün treatment.",
+      "limitations": "Warping ve open-section torsion sonraki kapsam.",
+      "status": "planned",
+      "recommended_order": 5
+    },
+    {
+      "id": "M01",
+      "package": "WP03",
+      "gate": "G1",
+      "size": "L",
+      "title": "Constitutive protocol, history ve tangent",
+      "depends_on": [
+        "C01",
+        "V02"
+      ],
+      "method": "Tensor/Voigt mapping, frame rotation and objective stress rates, trial/commit/rollback, state shape and version, consistent tangent, materials parameter validation.",
+      "deliverable": "One point-driver, batch material states, algorithmic tangent interface, capability flags.",
+      "verification": "Uniaxial elastic/J2, cyclic unload, pure shear, rigid rotation, failed-step rollback; FD/AD independent tangent.",
+      "acceptance": "Stress/tangent relative 1e-6 smooth test target; objectivity and dissipation; committed state unchanged on rejection.",
+      "limitations": "Nonsmooth yield points one-sided; temperature-dependent law not implicitly supported.",
+      "status": "planned",
+      "recommended_order": 6
+    },
+    {
+      "id": "S01",
+      "package": "WP02",
+      "gate": "G1",
+      "size": "L",
+      "title": "Solver contract, matrix class ve residual",
+      "depends_on": [
+        "C01",
+        "V02"
+      ],
+      "method": "LinearOperator/assembled mode; solver metadata SPD/indefinite/complex, tolerance semantics, zero RHS, nullspace, preconditioner options, failure reason; exact direct reference.",
+      "deliverable": "Unified SolveReport + adapters existing direct/iterative.",
+      "verification": "Manufactured SPD, saddle point, complex Helmholtz-like, singular matrix; matrix scaling and zero RHS.",
+      "acceptance": "Backward error target 1e-10 direct/1e-8 iterative on conditioned examples; invalid method stops; no false success.",
+      "limitations": "Residual tek başına forward/QoI hatası garanti etmez.",
+      "status": "planned",
+      "recommended_order": 7
+    },
+    {
+      "id": "S02",
+      "package": "WP02",
+      "gate": "G1",
+      "size": "L",
+      "title": "Robust Krylov ve preconditioner",
+      "depends_on": [
+        "S01",
+        "C02"
+      ],
+      "method": "PCG for SPD, MINRES symmetric indefinite, flexible GMRES/GMRES nonsymmetric, block Schur for u-p; reuse and memory controls; existing SciPy adapters.",
+      "deliverable": "Matrix-type solver routing + documented preconditioning.",
+      "verification": "Poisson/elastic patch, mixed u-p, nonsym tangent, indefinite scalar; direct compare and iteration curves.",
+      "acceptance": "QoI reference target 1e-6 relative for well-conditioned grid; solver rejects wrong class; restart budget logs.",
+      "limitations": "MINRES requires appropriate SPD preconditioner.",
+      "status": "planned",
+      "recommended_order": 8
+    },
+    {
+      "id": "T01",
+      "package": "WP04",
+      "gate": "G1",
+      "size": "L",
+      "title": "Tek modelden doğrusal parça ve yük durumları",
+      "depends_on": [
+        "C01",
+        "C02",
+        "S01",
+        "M01",
+        "V02"
+      ],
+      "method": "Existing analyse, Study, supports, ties and load case reconcile; distributed pressure/traction/body/thermal imports, reactions and section outputs; matrix reuse when state unchanged.",
+      "deliverable": "CLI/Python linear multi-case analysis report with case hashes.",
+      "verification": "Kirsch plate, thick cylinder, cantilever, rigid constraints; independent CalculiX/NGSolve on matched mesh.",
+      "acceptance": "Force/moment equilibrium 1e-8 normalized; converged displacement/reaction goal ≤1%; stress average away singularity; unsupported combos refused.",
+      "limitations": "Point stresses at sharp corners not finite; no PASS from raw mesh maximum.",
+      "status": "planned",
+      "recommended_order": 9
+    },
+    {
+      "id": "V03",
+      "package": "WP12",
+      "gate": "G1",
+      "size": "L",
+      "title": "Independent solver adapter and reproducible runs",
+      "depends_on": [
+        "V02",
+        "C01"
+      ],
+      "method": "CCX existing, NGSolve/scikit-fem/FEniCSx optional; model mapping and versions; deck/export/input hash, independent formulation, result alignment, consistency of mass/BC/stress.",
+      "deliverable": "One reference runner + comparison report for elastic case, later nonlinear/thermal/acoustic adapters.",
+      "verification": "Analytic model and matched deck; deliberate unit/BC mismatch detection; unavailable backend.",
+      "acceptance": "Reference code executed or NOT_VERIFIED; compare same geometry/material/load, no shared kernel as independent; manifest includes raw outputs.",
+      "limitations": "Abaqus permission/license required; proprietary outputs redistributed only if allowed.",
+      "status": "planned",
+      "recommended_order": 10
+    },
+    {
+      "id": "V04",
+      "package": "WP12",
+      "gate": "G1",
+      "size": "L",
+      "title": "Experimental data acquisition and calibration protocol",
+      "depends_on": [
+        "V02"
+      ],
+      "method": "Select lawfully accessible public datasets: plate impact modal, laminate/open-hole, metal cyclic coupon, crack growth, sandwich bending, acoustic tube, aeroelastic benchmark. Record metadata, train/holdout split, uncertainty and access.",
+      "deliverable": "Data manifest (not raw redistributed copyrighted datasets), one accessible validation candidate per relevant family or blocker.",
+      "verification": "Spot-check units/digitization, sample condition, repeat measurements, train/holdout leakage, missing data.",
+      "acceptance": "Source/location/license and test conditions explicit; no invented measurement; source access denied recorded.",
+      "limitations": "Availability not guaranteed; synthetic test cannot be labeled experimental.",
+      "status": "planned",
+      "recommended_order": 11
+    },
+    {
+      "id": "C04",
+      "package": "WP01",
+      "gate": "G2",
+      "size": "XL",
+      "title": "Plaka/kabuk ve solid-shell eleman kalitesi",
+      "depends_on": [
+        "C02",
+        "M01"
+      ],
+      "method": "Mevcut flat-facet/laminated shell'i audit et; Kirchhoff limit, Mindlin/Reissner, MITC veya doğrulanmış assumed strain; drilling DOF, shear locking, thickness integration, solid-shell enhanced strain.",
+      "deliverable": "Bir tutarlı shell family, solid-shell prototipi ve benchmark tablosu, mevcut shell ile interoperability.",
+      "verification": "Scordelis-Lo, pinched cylinder, cantilever plate, thin/thick sweep; ply/solid karşılaştırması, patch ve hourglass modes.",
+      "acceptance": "İncelik oranı 10–1000 sweep'te locking trendi kontrol; seçili converged QoI ≤3% hedef; hourglass/rigid mode tespiti.",
+      "limitations": "Curved shell ayrı doğrulama.",
+      "status": "planned",
+      "recommended_order": 12
+    },
+    {
+      "id": "C05",
+      "package": "WP01",
+      "gate": "G2",
+      "size": "L",
+      "title": "Graded ve yüksek kaliteli body-fitted mesh",
+      "depends_on": [
+        "C01",
+        "C02"
+      ],
+      "method": "Mevcut mesh dosya/CSG yollarını koru; Gmsh adapter, local size map, boundary labels, interfaces, curvature, thin features, quadratic surface mapping; sliver quality ve geometry measure.",
+      "deliverable": "Adaptif 3D mesh giriş/çıkışı, tag preservation, mesh diagnostics.",
+      "verification": "Cylinder/holed plate/thin rib: volume/area, normals, coherent tags; meter/mm invariance; deliberately bad elements.",
+      "acceptance": "Mesh volume/area hedefi case'e göre preregister; named faces kaybolmaz; ince duvar sessiz silinmez; invalid mesh reddedilir.",
+      "limitations": "Tam CAD kernel kurma; Gmsh optional.",
+      "status": "planned",
+      "recommended_order": 13
+    },
+    {
+      "id": "C06",
+      "package": "WP01",
+      "gate": "G2",
+      "size": "XL",
+      "title": "Goal-oriented h/p adaptivity ve field transfer",
+      "depends_on": [
+        "C02",
+        "C05",
+        "S01"
+      ],
+      "method": "Recovery mevcut; residual/equilibrated estimator, goal_error adjoint, Dörfler marking, h refinement, smoothness-based p pilot; prolongation/restriction ve history projection.",
+      "deliverable": "Estimator raporu, adapt loop ve QoI convergence, generation-aware field transfer.",
+      "verification": "Manufactured solution smooth vs corner singular, plate displacement vs averaged stress; uniform vs adaptive budget; mass/energy/hist transfer.",
+      "acceptance": "Hedef QoI için hata azalır ve aynı DOF'ta en az baseline kadar; estimator effectivity raporlanır; garantili bound değilse estimate olarak kalır.",
+      "limitations": "hp yalnız desteklenen elementler; singular point stress QoI olarak reddedilir veya average kullanılır.",
+      "status": "planned",
+      "recommended_order": 14
+    },
+    {
+      "id": "C08",
+      "package": "WP01",
+      "gate": "G2",
+      "size": "M",
+      "title": "Mesh ve sonuç export determinism",
+      "depends_on": [
+        "C01",
+        "C05"
+      ],
+      "method": "VTU/NPZ field association, local/global tensors, integration point vs extrapolation, time histories; metadata export ve source hashes.",
+      "deliverable": "Roundtrip ve report visualization contract.",
+      "verification": "Known vector/tensor fields, units, node permutation, restart/resume, missing physical tags.",
+      "acceptance": "Nodal data kayıpsız float64 toleransı; derived stress source/averaging açık; frame dönüşümü doğru.",
+      "limitations": "Viewer veya smooth surface CAD kapsam dışı.",
+      "status": "planned",
+      "recommended_order": 15
+    },
+    {
+      "id": "M02",
+      "package": "WP03",
+      "gate": "G2",
+      "size": "L",
+      "title": "Metal hardening ve anisotropic yield",
+      "depends_on": [
+        "M01"
+      ],
+      "method": "Existing J2/Voce/Chaboche/Perzyna/NEML mapping audit; Hill48/Barlat as data-supported alternatives; isotropic & kinematic, combined cyclic hardening; plane stress local solve.",
+      "deliverable": "Calibratable models; independent NEML comparisons for overlapping laws; rotated stress outputs.",
+      "verification": "Uniaxial/cyclic/reverse, shear, biaxial yield, directional coupons; yield surface convexity check.",
+      "acceptance": "Closed-form cases 1e-5 stress/tangent, comparison 1e-3 or stricter preregistered; fitted vs holdout residual separate.",
+      "limitations": "Barlat form and parameter count chosen by data.",
+      "status": "planned",
+      "recommended_order": 16
+    },
+    {
+      "id": "M03",
+      "package": "WP03",
+      "gate": "G2",
+      "size": "L",
+      "title": "Finite-strain elastic/hyperelastic families",
+      "depends_on": [
+        "M01",
+        "C02"
+      ],
+      "method": "Compressible neo-Hookean, Mooney–Rivlin/Ogden/Yeoh with declared split and parameter domain; P/tangent; near incompressible mixed solve; finite plane stress reduction where derivable.",
+      "deliverable": "Material point plus element/part examples, AD oracle without shared tangent implementation.",
+      "verification": "Uniaxial/planar/equibiaxial, volumetric, rigid motion, simple shear; stability and inversion reject.",
+      "acceptance": "Energy/tangent checks 1e-6 smooth; expected stress response and J>0; mixed formulation compared to independent code.",
+      "limitations": "Finite plasticity is distinct.",
+      "status": "planned",
+      "recommended_order": 17
+    },
+    {
+      "id": "M04",
+      "package": "WP03",
+      "gate": "G2",
+      "size": "L",
+      "title": "Time-dependent plastic, viscoelastic ve creep",
+      "depends_on": [
+        "M01",
+        "M02"
+      ],
+      "method": "Audit existing creep, Chaboche, Perzyna; generalized Maxwell/Prony, Kelvin-Voigt baseline, Norton creep, Anand only after primary derivation; time integration and temperature validity.",
+      "deliverable": "Time/rate/hold history solver; state and tangent; catalog of supported rate domains.",
+      "verification": "Relaxation, creep hold, unloading, time-step sweep; NEML where overlapping; passivity/energy in intended class.",
+      "acceptance": "Analytic single branch ≤1%; temporal convergence and nonnegative dissipation; out-of-range rates flagged.",
+      "limitations": "No polymer extrapolation; Prony shift only if data valid.",
+      "status": "planned",
+      "recommended_order": 18
+    },
+    {
+      "id": "M06",
+      "package": "WP03",
+      "gate": "G2",
+      "size": "L",
+      "title": "Material data catalog, temperature ve provenance",
+      "depends_on": [
+        "V01",
+        "M01"
+      ],
+      "method": "Catalog IDs with units, form, process, orientation, temperature/rate, sample size, test conditions, source table/license, uncertainty, validity; absent values null; allowables vs nominal separate.",
+      "deliverable": "Schema, validation, example cards for metal/composite/foam with actual or labeled synthetic data.",
+      "verification": "Invalid dimensions/missing temp extrapolation, independent transcription spot-check, table/unit conversions.",
+      "acceptance": "Every numerical value traceable; no silent fallback or unbounded extrapolation.",
+      "limitations": "Source acquisition may block; synthetic explicitly labeled; not production certification.",
+      "status": "planned",
+      "recommended_order": 19
+    },
+    {
+      "id": "F01",
+      "package": "WP05",
+      "gate": "G2",
+      "size": "L",
+      "title": "Stress measures, failure criteria and reserve factors",
+      "depends_on": [
+        "T01",
+        "M01",
+        "M06"
+      ],
+      "method": "Invariants, principal stresses, Mises/Tresca, pressure-dependent criteria as separate calibrated models; plane stress vs 3D; region-based integration-point/section results.",
+      "deliverable": "Strength response registry with tensile/compressive allowables and validity.",
+      "verification": "Uniaxial tension/compression, pure shear, hydrostatic, rotated tensors, Mohr–Coulomb/Drucker–Prager equivalence only under chosen fit.",
+      "acceptance": "Analytic invariants machine precision; reserve factors dimensionally right; invalid/missing allowables NOT_VERIFIED.",
+      "limitations": "Failure surface not arbitrary calibrated; safety factor not certification.",
+      "status": "planned",
+      "recommended_order": 20
+    },
+    {
+      "id": "F02",
+      "package": "WP05",
+      "gate": "G2",
+      "size": "L",
+      "title": "Stress concentrations, notch and structural assessment",
+      "depends_on": [
+        "F01",
+        "C06"
+      ],
+      "method": "Separate local singularities from finite notch radii; averaged QoI, hot-spot method where justified; mesh convergence and fatigue notch sensitivity from sourced data.",
+      "deliverable": "Notch assessment and stress recovery report.",
+      "verification": "Kirsch hole, fillet with finite radius, sharp reentrant corner singularity, bearing hotspot.",
+      "acceptance": "Kirsch converged stress ≤3% target; sharp corner flagged with no mesh max PASS; area-average documented.",
+      "limitations": "Do not assign universal averaging distance or fatigue Kf.",
+      "status": "planned",
+      "recommended_order": 21
+    },
+    {
+      "id": "F03",
+      "package": "WP05",
+      "gate": "G2",
+      "size": "L",
+      "title": "Uniaxial fatigue and variable amplitude life",
+      "depends_on": [
+        "F01",
+        "M06"
+      ],
+      "method": "Existing rainflow, S-N/epsilon-N, Miner audit; mean stress Goodman/Gerber/SWT or strain-life fit with validity; histories, block spectrum, cycle counting and load ratios.",
+      "deliverable": "Cycle report and life calculation; data-backed curves and histories.",
+      "verification": "Lawfully available rainflow examples, constant amplitude closed form, reversed/superposed loads, zero range, mean stress.",
+      "acceptance": "Exact counts for reference histories; baseline analytic life and damage; no extrapolation outside data without flag.",
+      "limitations": "Miner ignores sequence and overload; report model limitation.",
+      "status": "planned",
+      "recommended_order": 22
+    },
+    {
+      "id": "F05",
+      "package": "WP05",
+      "gate": "G2",
+      "size": "XL",
+      "title": "Fracture energy, SIF and mixed-mode",
+      "depends_on": [
+        "F01",
+        "C05"
+      ],
+      "method": "Existing J-integral/cohesive/phase field audit; interaction integral KI/KII/KIII, VCCT, path independence range, fracture mode criteria, cohesive traction-separation and regularization.",
+      "deliverable": "Unified crack tip response, energy release rate and contour diagnostics.",
+      "verification": "Mode I edge/center crack analytic correction, mixed-mode inclined crack, contour sweep, DCB with data.",
+      "acceptance": "SIF convergence ≤5% target matched geometry; J contour variation; mixed-mode sign convention.",
+      "limitations": "LEFM requires small-scale yielding; path independence not assumed for arbitrary inelasticity.",
+      "status": "planned",
+      "recommended_order": 23
+    },
+    {
+      "id": "H01",
+      "package": "WP10",
+      "gate": "G2",
+      "size": "L",
+      "title": "Thermal operators and temperature-dependent materials",
+      "depends_on": [
+        "T01",
+        "M06",
+        "S01"
+      ],
+      "method": "Audit steady/transient conduction; k(T), cp(T), anisotropy, volumetric/surface heat, convection, units and signed flux; nonlinear tangent and time integration.",
+      "deliverable": "Unified thermal solve using common geometry/regions and field output.",
+      "verification": "Slab, cylinder, transient 1D diffusion analytic, discontinuous k interface; independent CCX/NGSolve.",
+      "acceptance": "Energy balance and converged temperature ≤1% matched ref; time-step convergence, invalid temp/property flagged.",
+      "limitations": "No phase change until enthalpy model validated.",
+      "status": "planned",
+      "recommended_order": 24
+    },
+    {
+      "id": "L01",
+      "package": "WP06",
+      "gate": "G2",
+      "size": "L",
+      "title": "Lamina/laminate tensor ve ABD",
+      "depends_on": [
+        "M01",
+        "M06",
+        "C04"
+      ],
+      "method": "Through-thickness integration, orientation transform, engineering shear, thermal/hygroscopic strains, unsymmetric coupling, per-ply recovery; preserve existing CLT verification.",
+      "deliverable": "Single laminate card and ABD/strain/stress report.",
+      "verification": "Isotropic layer, symmetric/balanced laminates, 0/90 and ±θ, unsymmetric curvature, hand integration.",
+      "acceptance": "ABD symmetry and reference 1e-10 scaled; ply orientation and top/bottom sign; thermal free expansion benchmark.",
+      "limitations": "CLT thin-plate assumptions declared.",
+      "status": "planned",
+      "recommended_order": 25
+    },
+    {
+      "id": "L02",
+      "package": "WP06",
+      "gate": "G2",
+      "size": "XL",
+      "title": "Shear-deformable, thick laminate ve solid-shell",
+      "depends_on": [
+        "L01",
+        "C04"
+      ],
+      "method": "FSDT/HSDT or layerwise model chosen after thickness sweep; transverse shear correction, integration, interlaminar traction; compare layer-resolved solids.",
+      "deliverable": "Shell/solid interoperability, transverse shear and interface outputs.",
+      "verification": "Simply supported laminates, thick beam/sandwich; mesh/thickness and shear-locking comparisons.",
+      "acceptance": "Converged target displacement/frequency ≤3%, interlaminar stress convergence measured; no extrapolation at free edge singularity.",
+      "limitations": "FSDT stress recovery not exact through thickness; edge singularity separate.",
+      "status": "planned",
+      "recommended_order": 26
+    },
+    {
+      "id": "M07",
+      "package": "WP03",
+      "gate": "G2",
+      "size": "L",
+      "title": "Parameter identification ve blind data validation",
+      "depends_on": [
+        "M01",
+        "M06"
+      ],
+      "method": "Weighted least squares with scaling, constrained fits, sensitivity/Fisher rank, covariance or profile, holdout by coupon/load path, crossvalidation; uncertainty transfer to WP12.",
+      "deliverable": "Reproducible calibration artifact (data hash, params, fit, holdout, identifiability).",
+      "verification": "Synthetic recovery noise, rank-deficient example, real public coupon if available; no leakage.",
+      "acceptance": "Recover identifiable synthetic parameters within statistical tolerance; report nonidentifiable; holdout metric preregistered, not fitted threshold.",
+      "limitations": "No real material law certified from synthetic fit alone.",
+      "status": "planned",
+      "recommended_order": 27
+    },
+    {
+      "id": "S03",
+      "package": "WP02",
+      "gate": "G2",
+      "size": "XL",
+      "title": "General-mesh AMG ve matrix-free MVP",
+      "depends_on": [
+        "S01",
+        "S02",
+        "C02"
+      ],
+      "method": "Element batched gather/scatter, diagonal/near-nullspace basis, AMG coarse hierarchy, matrix-free JVP; CPU reference then optional GPU backend; coefficient contrasts and constraints.",
+      "deliverable": "Matrix-free linear elasticity + AMG adapter, sparse/reference equivalence.",
+      "verification": "3D heterogeneous bar 10k/100k; assembled vs matrix-free random vectors, rotations, constraint elimination.",
+      "acceptance": "Scaled operator error ≤1e-10 float64; QoI within solver tolerance; report peak memory and timings vs assembled.",
+      "limitations": "GPU speedup not guaranteed; restricted materials/backend state explicitly.",
+      "status": "planned",
+      "recommended_order": 28
+    },
+    {
+      "id": "S04",
+      "package": "WP02",
+      "gate": "G2",
+      "size": "L",
+      "title": "Nonlinear Newton, line search ve continuation",
+      "depends_on": [
+        "S01",
+        "S02",
+        "M01"
+      ],
+      "method": "Unified Newton/modified Newton/inexact Newton; line search, trust region pilot, arc-length predictor/corrector, state rollback and load step cutback.",
+      "deliverable": "NonlinearSolver with step diagnostics and selected existing adapters.",
+      "verification": "Nonlinear scalar, hyperelastic bar, snap-through arch and path-dependent reversal; energy/residual; tangent consistency.",
+      "acceptance": "Converged solution meets relative residual and displacement criteria; rollback after forced rejection; stable path tracked; singular cases flagged.",
+      "limitations": "Limit point branch selection not global proof of lowest collapse.",
+      "status": "planned",
+      "recommended_order": 29
+    },
+    {
+      "id": "M05",
+      "package": "WP03",
+      "gate": "G2",
+      "size": "XL",
+      "title": "Finite-strain inelastic & regularized damage",
+      "depends_on": [
+        "M01",
+        "M02",
+        "M03",
+        "S04"
+      ],
+      "method": "Multiplicative F=Fe Fp, objective return mapping in accepted variables; scalar damage with characteristic length/nonlocal option; energy dissipation and tangent.",
+      "deliverable": "Prototype finite J2 and one regularized damage model, part-level state transfer.",
+      "verification": "Large shear/rotation, uniaxial large deformation; two mesh sizes for softening; NEML/Abaqus independent comparison if available.",
+      "acceptance": "Frame invariance, mesh-objective energy trend or explicit not-objective; no negative energy/time-step pathology.",
+      "limitations": "No generic anisotropic finite plasticity claims; no local softening mesh-objective claim.",
+      "status": "planned",
+      "recommended_order": 30
+    },
+    {
+      "id": "S05",
+      "package": "WP02",
+      "gate": "G2",
+      "size": "L",
+      "title": "Sparse spectral solver ve mod kümeleri",
+      "depends_on": [
+        "S01",
+        "C02"
+      ],
+      "method": "Existing eigen_count, modes_in_band and QEP retained; block LOBPCG, shift-invert, optional SLEPc/JD, subspace validation; complex and rigid nullspace.",
+      "deliverable": "Common SolverReport with complete-count flag and mass normalization.",
+      "verification": "Repeated/near repeated eigenvalues, free-free brick, prestress, QEP; compare dense eigenpairs, orthogonality.",
+      "acceptance": "Residual ≤1e-8 and M-orthogonality ≤1e-8 on conditioned small systems; mode count validated where applicable; compare subspaces not labels.",
+      "limitations": "General nonsymmetric count may not be certified; do not claim completeness blindly.",
+      "status": "planned",
+      "recommended_order": 31
+    },
+    {
+      "id": "T02",
+      "package": "WP04",
+      "gate": "G2",
+      "size": "XL",
+      "title": "Nonlinear static ve yük geçmişi entegrasyonu",
+      "depends_on": [
+        "T01",
+        "S04",
+        "M02",
+        "M03"
+      ],
+      "method": "Expose material history, TL/UL chosen formulation, follower load tangent, load/unload, step controls, gravity/pressure, checkpoint; use accepted state.",
+      "deliverable": "analyse nonlinear workflow with history output, material/state-aware stress and iteration log.",
+      "verification": "Large deflection cantilever, J2 unloading, pressurized hyperelastic block; path vs ref solver; energy/work and step refinement.",
+      "acceptance": "Residual met at each accepted step; work-energy dissipation within preregistered tolerance; ref QoI ≤2% on converged matched case.",
+      "limitations": "Unsupported follower/contact combo explicitly rejected; no automatic statics after unconverged step.",
+      "status": "planned",
+      "recommended_order": 32
+    },
+    {
+      "id": "H02",
+      "package": "WP10",
+      "gate": "G2",
+      "size": "L",
+      "title": "Thermal stress and prestress transfer",
+      "depends_on": [
+        "H01",
+        "T02"
+      ],
+      "method": "Thermal expansion with reference temperature and integral of α(T); temperature-dependent E/yield; constrained/free expansion, import thermal field to accepted state and geometric stiffness.",
+      "deliverable": "Temperature→stress→prestressed modal/buckling handoff with state hash.",
+      "verification": "Free expansion zero stress, constrained bar analytic, thick cylinder temp gradient, thermal buckling.",
+      "acceptance": "Free expansion stress scaling ≤1e-8 ideal; converged reactions/temperature and reference ≤2%; no wrong temperature units.",
+      "limitations": "One-way thermoelastic for this task; nonlinear history needs supported law.",
+      "status": "planned",
+      "recommended_order": 33
+    },
+    {
+      "id": "T05",
+      "package": "WP04",
+      "gate": "G2",
+      "size": "L",
+      "title": "Buckling and prestressed equilibrium",
+      "depends_on": [
+        "T01",
+        "S05",
+        "T02"
+      ],
+      "method": "Geometric stiffness from equilibrated stress, linear bifurcation, follower loads where supported, mode counting/grouping; tangent around nonlinear or thermal state; shell support.",
+      "deliverable": "Buckling and prestressed modal state transfer, mode/bifurcation report.",
+      "verification": "Euler columns several BC, plate buckling, preloaded beam; compare NL tangent and published/independent ref.",
+      "acceptance": "Converged critical load ≤2% target; sign/factor convention clear; repeated modes treated via subspace.",
+      "limitations": "Eigenvalue buckling is not ultimate collapse; loads may not be proportional.",
+      "status": "planned",
+      "recommended_order": 34
+    },
+    {
+      "id": "T06",
+      "package": "WP04",
+      "gate": "G2",
+      "size": "XL",
+      "title": "Postbuckling, geometric defects and limit load",
+      "depends_on": [
+        "T02",
+        "T05",
+        "S04",
+        "C04"
+      ],
+      "method": "Arc-length with step reduction, imperfection shapes incl measured/imported, residual stress equilibrium, branch detection; monitor first limit point and alternative branches when possible.",
+      "deliverable": "Shallow arch + shell example, imperfection sensitivity and collapse report.",
+      "verification": "Arch snap-through, elastica, nonlinear shell with amplitude sweep, compare ref code; path reproducibility.",
+      "acceptance": "Trace passing limit point; equilibrium residual and convergence; reference peak load ≤5% if matched; unresolved branches labeled.",
+      "limitations": "Local first max not global minimum; no collapse safety assessment from one imperfection.",
+      "status": "planned",
+      "recommended_order": 35
+    },
+    {
+      "id": "C07",
+      "package": "WP01",
+      "gate": "G3",
+      "size": "L",
+      "title": "Assembly ve interface sanal iş korunumu",
+      "depends_on": [
+        "C01",
+        "C02"
+      ],
+      "method": "Nonmatching interpolation/mortar transfer; displacement/velocity map T, conjugate force Tᵀ; translational/rotational frames ve rigid-body consistency.",
+      "deliverable": "InterfaceMap operatörü ve bağlantı registry.",
+      "verification": "Uniform traction across mismatch, patch, rigid translate/rotate; work fᵀTu=(Tᵀf)ᵀu; gap bias test.",
+      "acceptance": "İyi koşullu work mismatch 1e-10; kuvvet/moment balance 1e-8; interface refinement convergence.",
+      "limitations": "Temas, FSI, acoustic coupling fizik özel residual ve sign ile eklenir.",
+      "status": "planned",
+      "recommended_order": 36
+    },
+    {
+      "id": "D01",
+      "package": "WP07",
+      "gate": "G3",
+      "size": "L",
+      "title": "Shared modal/FRF on beam shell solid and prestress",
+      "depends_on": [
+        "T05",
+        "S05",
+        "C03",
+        "C04"
+      ],
+      "method": "Unify existing modal report across FE types; static/thermal prestress state; complex damping where supported; modes counted/mass normalization, generalized loads; direct vs modal FRF.",
+      "deliverable": "Production modal + MIMO FRF analysis on common model.",
+      "verification": "Free-free beam, plate, FV32, mounted mass, prestress; compare dense/direct and independent solver.",
+      "acceptance": "Frequency ≤1% converged target; direct-modal FRF normalized ≤1% within truncation assumptions; modes count and residual logged.",
+      "limitations": "No modal decoupling for general non-proportional damping without derivation.",
+      "status": "planned",
+      "recommended_order": 37
+    },
+    {
+      "id": "D02",
+      "package": "WP07",
+      "gate": "G3",
+      "size": "XL",
+      "title": "Craig–Bampton, Guyan and component mode synthesis",
+      "depends_on": [
+        "D01",
+        "C07"
+      ],
+      "method": "Partition interface/internal DOFs, constraint modes −Kii⁻¹Kib and fixed-interface modes; transform M/K/C and loads; assembly boundary DOFs preserve work; mode truncation estimator where possible.",
+      "deliverable": "ROM/CMS class for two or more connected parts, interface recovery and frequency response comparison.",
+      "verification": "Two beams/plate-frame assembly; interface exact unit motion, full vs reduced modes/FRF; retained vs discarded modes sweep.",
+      "acceptance": "Static constraint recovery exact to solver error; chosen band QoI ≤2% vs full with cutoff and error metric; report reduction ratio and cost.",
+      "limitations": "Guyan valid for low-frequency assumptions; cannot claim true bound without proof.",
+      "status": "planned",
+      "recommended_order": 38
+    },
+    {
+      "id": "D03",
+      "package": "WP07",
+      "gate": "G3",
+      "size": "L",
+      "title": "Random vibration, shock and multi-support excitation",
+      "depends_on": [
+        "D01"
+      ],
+      "method": "Existing DY16 and shock audit; PSD/CSD matrix, coherence, base motion and independent supports; covariance Hermitian PSD test; SRS, cross-axis response and stress recovery.",
+      "deliverable": "One multi-input random and transient shock workflow incl response spectrum.",
+      "verification": "SDOF white-noise analytic/Lyapunov, correlated loads and time simulation seeds, half-sine shock exact.",
+      "acceptance": "CSD positive semidefinite, RMS integral and analytic within 1–2% target; SRS time-step convergence.",
+      "limitations": "Stationarity and linearity assumptions; broad-band fatigue handled WP05.",
+      "status": "planned",
+      "recommended_order": 39
+    },
+    {
+      "id": "D05",
+      "package": "WP07",
+      "gate": "G3",
+      "size": "L",
+      "title": "Rotor and rotating structures extension",
+      "depends_on": [
+        "D01",
+        "C03"
+      ],
+      "method": "Existing DY17 audit; gyroscopic skew matrix, spin softening/centrifugal prestress, bearings and Campbell chart; forward/backward whirl tracking, speed sweep.",
+      "deliverable": "Common rotor model for beam + reduced assemblies and critical speed report.",
+      "verification": "Jeffcott rotor, analytical gyroscopic splitting, rotating beam; direct QEP comparison.",
+      "acceptance": "Gyro skew-symmetry; frequencies/critical speeds convergence ≤2% target; complex roots sign convention.",
+      "limitations": "Blade aerodynamics/flexible frame separate; rotating shells only after dedicated verification.",
+      "status": "planned",
+      "recommended_order": 40
+    },
+    {
+      "id": "D06",
+      "package": "WP07",
+      "gate": "G3",
+      "size": "L",
+      "title": "Experimental modal analysis and model updating",
+      "depends_on": [
+        "D01",
+        "M07",
+        "V04"
+      ],
+      "method": "Read calibrated time/FRF data, window/H1/H2/coherence, peak pick then multi-mode fit, MAC/subspace matching; Bayesian/least-squares parameter update with Uncertis adapter optional.",
+      "deliverable": "Modal data reader, identification and heldout sensor/load case report.",
+      "verification": "Synthetic MIMO FRF/noise/modal overlap, public free plate impact dataset when accessible.",
+      "acceptance": "Synthetic frequencies and damping quantified; holdout FRF/MAC preregistered; sensor/sample-rate/units provenance.",
+      "limitations": "No modal data validation claim if dataset inaccessible; damping identifiable only if data sufficient.",
+      "status": "planned",
+      "recommended_order": 41
+    },
+    {
+      "id": "F04",
+      "package": "WP05",
+      "gate": "G3",
+      "size": "XL",
+      "title": "Multiaxial and spectral fatigue",
+      "depends_on": [
+        "F03",
+        "D03"
+      ],
+      "method": "Existing DY19 audit; critical-plane Findley/Fatemi–Socie/Brown–Miller with component mapping and calibrated constants; correlated PSD/CSD, spectral damage and time-domain rainflow comparison.",
+      "deliverable": "Critical plane convergence & multi-axis fatigue API separate stress history/spectrum.",
+      "verification": "In-phase/out-of-phase axial-torsion, two narrow separated bands, multi-axis synthetic process, seed replicated rainflow.",
+      "acceptance": "Plane sampling convergence, independent history agreement within preregistered model-specific tolerance; bias reported.",
+      "limitations": "Wide-band formula insufficient for some spectra; nonlinear response PSD not automatically valid.",
+      "status": "planned",
+      "recommended_order": 42
+    },
+    {
+      "id": "F06",
+      "package": "WP05",
+      "gate": "G3",
+      "size": "XL",
+      "title": "Fatigue crack growth and residual life",
+      "depends_on": [
+        "F03",
+        "F05"
+      ],
+      "method": "Paris threshold and closure limitations; Forman/NASGRO-type model only primary equation/data; variable amplitude, overload retardation separate law, crack advance remesh/restart and termination.",
+      "deliverable": "Crack-growth stepper with a(N), ΔK, Kmax, event records and remaining life.",
+      "verification": "Analytic constant ΔK and simple geometry integral, variable amplitude step refinement, public growth curve holdout.",
+      "acceptance": "Analytic growth ≤1%; event handling and monotone growth under valid law; validation error separate.",
+      "limitations": "No universal threshold or crack closure parameter; no unsupported life guarantee.",
+      "status": "planned",
+      "recommended_order": 43
+    },
+    {
+      "id": "F07",
+      "package": "WP05",
+      "gate": "G3",
+      "size": "L",
+      "title": "Damage evolution and component failure",
+      "depends_on": [
+        "M05",
+        "F02",
+        "F05"
+      ],
+      "method": "Existing damage/phase field and fail-safe deletion distinct; characteristic length/nonlocal or fracture energy regularization; irreversible state, degraded stiffness, fracture energy accounting.",
+      "deliverable": "Progressive failure under load, remaining stiffness and uncertainty.",
+      "verification": "Notched coupons, cohesive delamination, mesh refinement, unloading/reload.",
+      "acceptance": "Dissipation nonnegative; energy and mesh-objectivity quantified; independent/experimental comparison if available.",
+      "limitations": "Element deletion alone not fracture validation.",
+      "status": "planned",
+      "recommended_order": 44
+    },
+    {
+      "id": "L03",
+      "package": "WP06",
+      "gate": "G3",
+      "size": "XL",
+      "title": "Ply failure, progressive damage, delamination",
+      "depends_on": [
+        "L01",
+        "F05",
+        "F07"
+      ],
+      "method": "Hashin/Puck/LaRC families only source-verified stress state; fracture-energy regularization, damage degradation, cohesive interface, compression/tension/matrix/fiber separation.",
+      "deliverable": "Progressive laminate model and open-hole/DCB/ENF reports.",
+      "verification": "Existing Wisnom/Camanho benchmarks unchanged; blind layups/geometry where data; independent solver with matched parameters.",
+      "acceptance": "Ply criterion closed-form roots; mesh convergence of failure load/energy; report blind errors and strict xfails, no fit/holdout leakage.",
+      "limitations": "Notched strength not enough to validate delamination and all failure modes.",
+      "status": "planned",
+      "recommended_order": 45
+    },
+    {
+      "id": "L04",
+      "package": "WP06",
+      "gate": "G3",
+      "size": "L",
+      "title": "Sandwich core mechanics ve face wrinkling",
+      "depends_on": [
+        "L02",
+        "M05",
+        "F01"
+      ],
+      "method": "Orthotropic honeycomb/core, shear, compression/crushing; face wrinkling and core shear as analytical screening; geometry-resolved vs homogenized core.",
+      "deliverable": "Design cards for face/core and load cases; failure mode map.",
+      "verification": "3/4-point bending, flatwise compression, core shear, wrinkling sensitivity; independent solid model.",
+      "acceptance": "Converged stiffness comparison ≤5% target; independent failure data if available; no universal crushing curve.",
+      "limitations": "Honeycomb strength requires orientation/process data; no invented properties.",
+      "status": "planned",
+      "recommended_order": 46
+    },
+    {
+      "id": "L05",
+      "package": "WP06",
+      "gate": "G3",
+      "size": "XL",
+      "title": "Composite fatigue and stiffness degradation",
+      "depends_on": [
+        "L03",
+        "F03",
+        "F04",
+        "M06"
+      ],
+      "method": "Ply stress ratios, mode-dependent S-N/strain-life or residual strength law, damage accumulation and stiffness reduction; derived modal changes only from accepted state.",
+      "deliverable": "Coupon history + fatigue damage report and degraded stiffness benchmark.",
+      "verification": "0/90/±45 data with stress ratio and environment; calibration/holdout split; synthetic invariants if missing data.",
+      "acceptance": "Measured dataset required to claim predictive life; monotone damage and stiffness/dissipation checks; discrepancy log.",
+      "limitations": "Data access gates; isotropic metal fatigue not substituted.",
+      "status": "planned",
+      "recommended_order": 47
+    },
+    {
+      "id": "M08",
+      "package": "WP03",
+      "gate": "G3",
+      "size": "XL",
+      "title": "RVE ve homogenization genişletme",
+      "depends_on": [
+        "C02",
+        "M01",
+        "M06",
+        "S03"
+      ],
+      "method": "Existing periodic homogenization/FFT audit; Hill–Mandel macro work, periodic/Dirichlet/Neumann BC, phase orientation, thermal/effective tensor; strength only after local law and localization validated.",
+      "deliverable": "Common RVE contract, effective elastic tensor and energy consistency report.",
+      "verification": "Uniform limit, laminate mixture, dual bounds and RVE size sweep; compare FEM/FFT for same geometry.",
+      "acceptance": "Tensor symmetry, energy consistency scaled 1e-6, homogeneous exact and convergence; compare bounds only under assumptions.",
+      "limitations": "Effective strength not inferred from elastic homogenization; RVE size/stochastic variation recorded.",
+      "status": "planned",
+      "recommended_order": 48
+    },
+    {
+      "id": "S06",
+      "package": "WP02",
+      "gate": "G3",
+      "size": "XL",
+      "title": "DOF scaling ve multi-backend performance",
+      "depends_on": [
+        "S03",
+        "S05",
+        "V02"
+      ],
+      "method": "10³→10⁴→10⁵→10⁶ DOF sweep static and selected modes; optional MPI/distributed; setup/solve separate, CPU/GPU memory, thread and hardware record.",
+      "deliverable": "Reproducible benchmark runner, CSV/JSON, cost-to-accuracy curves.",
+      "verification": "Heterogeneous SPD and ill-conditioned comparisons, no baseline cherry-picking; warm/cold starts separated.",
+      "acceptance": "At least 10k and 100k demonstrated if feasible; 1M target with fixed budget and explicit blocked status if hardware limit; identical QoI tolerance.",
+      "limitations": "Do not extrapolate 1M without run. Large indefinite nonlinear separate.",
+      "status": "planned",
+      "recommended_order": 49
+    },
+    {
+      "id": "S07",
+      "package": "WP02",
+      "gate": "G3",
+      "size": "L",
+      "title": "Checkpoint ve discrete-adjoint memory",
+      "depends_on": [
+        "S04",
+        "C01"
+      ],
+      "method": "Existing adjoints and checkpoint_every extend generic accepted-step history; VJP through solve, deterministic checkpoints/recomputation; active changes flagged.",
+      "deliverable": "Gradient harness, restart artifacts, memory comparison.",
+      "verification": "Linear adjoint analytic, nonlinear smooth path Taylor tests; failed-step rollback, checkpoint vs full tape.",
+      "acceptance": "Second-order Taylor residual smooth case until rounding; checkpoint and full tape gradients agree 1e-6 scaled target; state hashes match.",
+      "limitations": "Non-smooth state, changing step sequence and unstable branch not treated as smooth.",
+      "status": "planned",
+      "recommended_order": 50
+    },
+    {
+      "id": "T03",
+      "package": "WP04",
+      "gate": "G3",
+      "size": "XL",
+      "title": "Contact mechanics production integration",
+      "depends_on": [
+        "T01",
+        "S04",
+        "C07"
+      ],
+      "method": "Existing contact audit; penalty vs AL/mortar, unilateral constraints, friction return/projection, finite sliding, detection search and tangent; contact history transaction.",
+      "deliverable": "Small contact benchmark and CLI constraints, pressure/gap/slip/traction outputs.",
+      "verification": "Hertz contact where assumptions valid, two blocks with friction, patch and rigid motion, nonmatching mesh; independent CCX/Code_Aster.",
+      "acceptance": "Penetration relative to local size and residual criterion preregistered; contact force balance; Hertz converged force/contact radius ≤3% target; slip criterion verified.",
+      "limitations": "Self contact and large sliding if unsupported remain partial.",
+      "status": "planned",
+      "recommended_order": 51
+    },
+    {
+      "id": "D04",
+      "package": "WP07",
+      "gate": "G3",
+      "size": "L",
+      "title": "Time integration, nonlinear vibration and contact dynamics",
+      "depends_on": [
+        "T03",
+        "S04",
+        "D01"
+      ],
+      "method": "Audit Newmark/generalized-α and harmonic balance; energy-momentum options, contact event handling, consistent init, explicit stability only verified; damping and time/adaptive steps.",
+      "deliverable": "Time-domain assembly with force/energy state and optional contact.",
+      "verification": "SDOF/multimode, Duffing, impact with well-defined restitution model, contact energy/time convergence.",
+      "acceptance": "Integrator order under smooth case; stable energy behavior for conservative/no damping; event convergence and no hidden energy injection.",
+      "limitations": "No blanket unconditional stability for nonlinear contact; impact law stated.",
+      "status": "planned",
+      "recommended_order": 52
+    },
+    {
+      "id": "T04",
+      "package": "WP04",
+      "gate": "G3",
+      "size": "L",
+      "title": "Mechanical connections: bolts, pins, ties, springs",
+      "depends_on": [
+        "T01",
+        "T03",
+        "C07"
+      ],
+      "method": "Reference points, MPC, bolted assembly preload torque relation only calibrated; preload/load transfer, bearing, slip, cohesive-like bond where supported; force/moment conservation.",
+      "deliverable": "Reusable connection models in analyse; connector reaction and reserve-factor inputs.",
+      "verification": "Bolt + two plates, tie patch, pin joint, spring series; compare closed equilibrium and ref code.",
+      "acceptance": "Force/moment balance 1e-8; preloaded state retained; material allowables and torque assumptions explicit.",
+      "limitations": "No automatic certification or thread stripping without geometry/data.",
+      "status": "planned",
+      "recommended_order": 53
+    },
+    {
+      "id": "T07",
+      "package": "WP04",
+      "gate": "G3",
+      "size": "L",
+      "title": "Fatigue/strength/post-processing links to accepted state",
+      "depends_on": [
+        "T02",
+        "T04",
+        "F01",
+        "F03"
+      ],
+      "method": "Stress at integration points, local/global coordinates, history and cycle path; strain-energy/membrane-bending sections; explicit load frame and metadata.",
+      "deliverable": "Native analyse response pipeline for safety factors and fatigue when supported.",
+      "verification": "Static plus repeated load, notch average, history export and direct library compare.",
+      "acceptance": "Analysis and post use same accepted state hash; invalid material property or out-of-range load yields NOT_VERIFIED.",
+      "limitations": "Strength and fatigue methods in WP05; no duplication.",
+      "status": "planned",
+      "recommended_order": 54
+    },
+    {
+      "id": "V05",
+      "package": "WP12",
+      "gate": "G3",
+      "size": "L",
+      "title": "Error budgets and engineering reporting",
+      "depends_on": [
+        "V03",
+        "C06",
+        "S01"
+      ],
+      "method": "Separate discretization, algebraic, timestep/truncation, measurement/model-form errors; GCI only where asymptotic behavior observed; goal uncertainty range; PASS/FAIL/UNVERIFIED with evidence level.",
+      "deliverable": "Reusable error/report contract, convergence and sensitivity plot templates.",
+      "verification": "Three meshes non-asymptotic/oscillatory, zero true value, error interval crossing limit, source mismatch.",
+      "acceptance": "Unknown contributions explicit; PASS only if applicable criterion and conservative error policy satisfied; estimate not certified bound.",
+      "limitations": "Do not add independent errors statistically unless independence justified.",
+      "status": "planned",
+      "recommended_order": 55
+    },
+    {
+      "id": "V06",
+      "package": "WP12",
+      "gate": "G3",
+      "size": "L",
+      "title": "UQ, sensitivity and calibration bridge",
+      "depends_on": [
+        "V04",
+        "M07"
+      ],
+      "method": "Input distributions/correlation from data, MC/LHS/Sobol where valid, uncertainty separation and confidence, surrogate validation, global/local sensitivity; optional Uncertis connector and common sample/result hash.",
+      "deliverable": "One stochastic structure experiment and calibration pipeline with heldout model outputs.",
+      "verification": "Analytic propagation linear Gaussian, independent MC, sample count/seed convergence and correlated input validation.",
+      "acceptance": "Mean/variance/quantile errors within preregistered CI; uncertainty assumptions, not just point estimates.",
+      "limitations": "Rare-event tails not certified by small samples; do not misuse Sobol with correlations.",
+      "status": "planned",
+      "recommended_order": 56
+    },
+    {
+      "id": "A01",
+      "package": "WP08",
+      "gate": "G4",
+      "size": "L",
+      "title": "Acoustic scalar FE and cavity modes",
+      "depends_on": [
+        "C02",
+        "S05",
+        "C05"
+      ],
+      "method": "Pressure-field FEM Helmholtz and mass/stiffness, sound-hard Neumann, sound-soft Dirichlet, rigid/free surfaces and source units; zero mode handling.",
+      "deliverable": "Acoustic cavity eigen and harmonic pressure solver plus unit-aware SPL outputs.",
+      "verification": "1D rigid/soft tube, rectangular cavity f=c/2 sqrt((nx/Lx)^2+...), eigen cluster and null mode.",
+      "acceptance": "Converged cavity frequencies ≤1%; pressure residual/normal sign; mode count only when verified.",
+      "limitations": "Stationary linear acoustic medium, not turbulent flow or nonlinear sound.",
+      "status": "planned",
+      "recommended_order": 57
+    },
+    {
+      "id": "A02",
+      "package": "WP08",
+      "gate": "G4",
+      "size": "L",
+      "title": "Acoustic impedance, absorption and damping",
+      "depends_on": [
+        "A01",
+        "S02"
+      ],
+      "method": "Complex impedance boundary with declared convention; passive real power, source spectrum, admittance and reflection; verify complex solve.",
+      "deliverable": "Impedance/absorbing boundary types, reflected/transmitted power report.",
+      "verification": "1D tube termination, matched boundary, rigid limit, analytic reflection coefficient, absorption 1−abs(R)^2 under appropriate assumptions.",
+      "acceptance": "Reflection amplitude/phase ≤1% reference after refinement; passive absorption in [0,1] within numerical error.",
+      "limitations": "Liner data and frequence-dependent causality not inferred; time-domain model requires realizable state.",
+      "status": "planned",
+      "recommended_order": 58
+    },
+    {
+      "id": "A03",
+      "package": "WP08",
+      "gate": "G4",
+      "size": "XL",
+      "title": "Exterior radiation and PML",
+      "depends_on": [
+        "A01",
+        "A02"
+      ],
+      "method": "Radiating boundary (Sommerfeld) / PML coordinate stretching, outer boundary and mesh dependence; optional BEM Helmholtz kernels with singular quadrature and combined-field methods if needed.",
+      "deliverable": "Radiation solver for finite source; open-space pressure/power near and far fields.",
+      "verification": "Monopole/pulsating sphere analytical field, PML thickness and wavelength sweep, boundary reflection; BEM separate if implemented.",
+      "acceptance": "Pressure amplitude/phase target ≤3% at points away singularities; energy outflow/power convergence and domain truncation measured.",
+      "limitations": "PML sign convention crucial; BEM for homogeneous exterior, irregular frequencies handled or flagged.",
+      "status": "planned",
+      "recommended_order": 59
+    },
+    {
+      "id": "A04",
+      "package": "WP08",
+      "gate": "G4",
+      "size": "XL",
+      "title": "Two-way vibroacoustic coupling",
+      "depends_on": [
+        "A01",
+        "C07",
+        "D01"
+      ],
+      "method": "Structural displacement-to-acoustic normal acceleration and pressure-to-traction interface; consistent density/frequency scaling and adjoint mapping; monolithic block or partitioned solver with convergence.",
+      "deliverable": "Coupled structural-acoustic cavity/plate assembly and FRF.",
+      "verification": "Piston in cavity, flexible panel with fluid loading; limiting uncoupled case, interface power balance, direct ref solver.",
+      "acceptance": "Normalized interface work/power imbalance ≤1e-5 in converged cases; coupled eigen/FRF target ≤3% ref; stable passive system.",
+      "limitations": "Linear acoustics and structure at first; no generally valid CFD FSI.",
+      "status": "planned",
+      "recommended_order": 60
+    },
+    {
+      "id": "A05",
+      "package": "WP08",
+      "gate": "G4",
+      "size": "L",
+      "title": "Transmission loss, sound power and vibroacoustic outputs",
+      "depends_on": [
+        "A03",
+        "A04"
+      ],
+      "method": "Incident/reflected/transmitted power normalization, STL in dB, radiation efficiency and directivity; broadband integration in physical units before dB; external microphone convention.",
+      "deliverable": "Frequency reports with power, SPL and insertion loss; units/geometry provenance.",
+      "verification": "Mass-law panel at normal incidence within assumptions, baffled piston trend and energy balance.",
+      "acceptance": "Energy balance and reference dB target ≤1 dB within analytic valid regime; no negative absorbed power unless active system explicitly.",
+      "limitations": "Different definitions of loss/insertion not interchangeable, finite panel effects documented.",
+      "status": "planned",
+      "recommended_order": 61
+    },
+    {
+      "id": "E01",
+      "package": "WP09",
+      "gate": "G4",
+      "size": "L",
+      "title": "Typical section: plunge/pitch and steady aerodynamics",
+      "depends_on": [
+        "D01",
+        "S05"
+      ],
+      "method": "2-DOF typical section with mass/inertia/static imbalance, elastic and aerodynamic center, signed physical units; steady lift/moment derivatives and static divergence.",
+      "deliverable": "Analytic section objects plus static and eigen solution; input reference conventions.",
+      "verification": "Uncoupled roots, static divergence formula, parameter sweep, zero-density and zero-speed limits.",
+      "acceptance": "Closed-form divergence/roots ≤1e-6 relative on conditioned small cases; positive mass and static consistency.",
+      "limitations": "Small perturbation, linear attached flow; not stall/transonic predictions.",
+      "status": "planned",
+      "recommended_order": 62
+    },
+    {
+      "id": "E02",
+      "package": "WP09",
+      "gate": "G4",
+      "size": "L",
+      "title": "Unsteady typical section and flutter",
+      "depends_on": [
+        "E01"
+      ],
+      "method": "Theodorsen complex function (Hankel convention) / Wagner indicial realization; p-k or state-space flutter tracking, frequency-dependent aerodynamic loads and root crossing interpolation.",
+      "deliverable": "Flutter speed/frequency curve and critical mode report with convergence.",
+      "verification": "Published 2DOF parameters after reading source; independently coded dense roots, k limits, timestep/frequency and speed refinement.",
+      "acceptance": "Root residual ≤1e-6 scaled; flutter crossing brackets and reference ≤3% if same model; damping sign and branch identity explicit.",
+      "limitations": "Do not label first sampled unstable root global lowest across untracked modes.",
+      "status": "planned",
+      "recommended_order": 63
+    },
+    {
+      "id": "E03",
+      "package": "WP09",
+      "gate": "G4",
+      "size": "L",
+      "title": "Lifting-line/strip and VLM steady aero",
+      "depends_on": [
+        "E01",
+        "C07"
+      ],
+      "method": "Strip model then horseshoe/vortex lattice influence with Kutta condition, panel normals, wake discretization, incompressible lift and induced drag; transfer virtual work to structural beam/shell.",
+      "deliverable": "Steady lift distribution and integrated loads; aero structural maps.",
+      "verification": "Elliptic wing lifting-line induced drag, symmetric wing, panel refinement, force/moment transfer; independent lifting-surface solver if available.",
+      "acceptance": "Integrated lift/drag trend and reference within 3–5% defined for valid aspect ratio; transfer force/moment tolerance.",
+      "limitations": "Inviscid subsonic attached flow; no viscous drag or transonic accuracy claim.",
+      "status": "planned",
+      "recommended_order": 64
+    },
+    {
+      "id": "E04",
+      "package": "WP09",
+      "gate": "G4",
+      "size": "XL",
+      "title": "Static aeroelastic wing and divergence",
+      "depends_on": [
+        "E03",
+        "D02",
+        "T05"
+      ],
+      "method": "Couple aero loads and deformation (small deflection first), tangent aerodynamic stiffness, static fixed point/Newton with work-consistent transfer; dominant torsion/bending mode.",
+      "deliverable": "Beam-wing deformation/divergence, stiffness/mass sensitivity.",
+      "verification": "Typical section limit, uniform torsion beam, rigid wing limit, grid refinement, comparison external code when available.",
+      "acceptance": "Converged static equilibrium, transfer balance; divergence bracket convergence, eligible analytic reference ≤3%.",
+      "limitations": "Large deflection effects, compressibility, stall not implicitly covered.",
+      "status": "planned",
+      "recommended_order": 65
+    },
+    {
+      "id": "E05",
+      "package": "WP09",
+      "gate": "G4",
+      "size": "XL",
+      "title": "DLM or rational unsteady lifting-surface coupling",
+      "depends_on": [
+        "E02",
+        "E03",
+        "D02"
+      ],
+      "method": "Implement frequency-dependent panel aerodynamic influence only after source derivation; alternatively verified external DLM adapter. Reduced frequency grids, complex generalized aero forces, p-k/root locus; rational fit causal/stability checks for time.",
+      "deliverable": "Small 3D flutter benchmark and GAF matrix provenance.",
+      "verification": "Rigid-wing perturbation, section limit, mesh/k refinement, AGARD 445.6 subsonic experiment and published matched model if data.",
+      "acceptance": "GAF sign/units validated; flutter vs matched reference within preregistered tolerances; experimental discrepancy separate. Transonic results excluded unless model supports.",
+      "limitations": "AGARD 445.6 experiments include regimes model may not cover; do not force-fit a benchmark.",
+      "status": "planned",
+      "recommended_order": 66
+    },
+    {
+      "id": "E06",
+      "package": "WP09",
+      "gate": "G4",
+      "size": "L",
+      "title": "Gust response and aeroelastic time domain",
+      "depends_on": [
+        "E02",
+        "E04",
+        "D04"
+      ],
+      "method": "Wagner/Küssner validated state model, gust input (one-minus-cosine and spectral under assumptions), state augmentation, load factor/time response; rational approximation validation.",
+      "deliverable": "Transient wing/section gust response and energy/stability report.",
+      "verification": "Step gust/indicial analytic, harmonic steady match, time-step and realization order, zero aero limit.",
+      "acceptance": "Time and frequency solution convergence; response target ≤3% matched ref; causality and stable filter where appropriate.",
+      "limitations": "No flight certification; turbulent gust model and load assumptions explicit.",
+      "status": "planned",
+      "recommended_order": 67
+    },
+    {
+      "id": "H03",
+      "package": "WP10",
+      "gate": "G4",
+      "size": "L",
+      "title": "Surface radiation and thermal network",
+      "depends_on": [
+        "H01",
+        "C05"
+      ],
+      "method": "Enclosure view factors using verified quadrature/ray geometry with reciprocity row-sum; gray diffuse radiosity assumptions; external environment convection/radiation and thermal contacts.",
+      "deliverable": "Enclosure radiation and thermal resistances with flux report.",
+      "verification": "Two equal plates/closed enclosure, limiting emissivity, conservation and view factor geometry refinement.",
+      "acceptance": "Reciprocity and row sum tolerance declared; net power conservation ≤1e-5 normalized; analytic flux ≤2%.",
+      "limitations": "Specular/spectral radiation and shadowing only if modeled; no arbitrary view factor approximations.",
+      "status": "planned",
+      "recommended_order": 68
+    },
+    {
+      "id": "H04",
+      "package": "WP10",
+      "gate": "G4",
+      "size": "XL",
+      "title": "Two-way thermomechanical and dissipation coupling",
+      "depends_on": [
+        "H02",
+        "M04",
+        "S04",
+        "C07"
+      ],
+      "method": "Couple plastic/viscoelastic heat using declared heat conversion, thermal expansion work, state consistency and solve strategy (partitioned with relaxation vs monolithic blocks).",
+      "deliverable": "Coupled stepper and energy ledger for a heated/deforming coupon.",
+      "verification": "Manufactured coupled small case, zero-coupling limit, transient self-heating and timestep convergence.",
+      "acceptance": "Converged residual per field, total energy mismatch tolerance preregistered; both coupling methods agree for stable benchmark.",
+      "limitations": "Adiabatic heat fraction not universal; irreversible terms require calibrated law.",
+      "status": "planned",
+      "recommended_order": 69
+    },
+    {
+      "id": "H05",
+      "package": "WP10",
+      "gate": "G4",
+      "size": "XL",
+      "title": "Fluid-structure coupling pilot",
+      "depends_on": [
+        "C07",
+        "T03",
+        "D04",
+        "H01"
+      ],
+      "method": "Partitioned low-speed small displacement FSI or acoustic fluid loading first, interpolation/mesh movement, traction-velocity work, added-mass instability mitigation; choose reference model explicitly.",
+      "deliverable": "One verified coupled fluid/elastic benchmark; convergence log and reject conditions.",
+      "verification": "Piston/added mass analytical, flow-induced structural load simple case, uncoupled limit; compare external code if available.",
+      "acceptance": "Interface work and fluid/solid residuals pass, time-step/mesh convergence, fail closed if partition iterations fail.",
+      "limitations": "Not full turbulent compressible CFD/large ALE; avoid CFD claims unsupported by flow solver.",
+      "status": "planned",
+      "recommended_order": 70
+    },
+    {
+      "id": "L06",
+      "package": "WP06",
+      "gate": "G4",
+      "size": "L",
+      "title": "Layup, thermal prestress and modal coupling",
+      "depends_on": [
+        "L02",
+        "D01",
+        "H02"
+      ],
+      "method": "Ply angle/thickness variables; laminate mass/stiffness with thermal resultants, import equilibrated state for mode solve and prestress; continuity across regions.",
+      "deliverable": "Shared composite thermal/static/modal case and sensitivity hooks.",
+      "verification": "Free thermal curvature, constrained plate modes, ply orientation derivatives; compare layered solid/ref shell.",
+      "acceptance": "Energy equivalent, convergence, smooth gradients 1e-5 scaled; state coherent.",
+      "limitations": "Damage-dependent modes tangent selected explicitly; flutter optimization in WP11.",
+      "status": "planned",
+      "recommended_order": 71
+    },
+    {
+      "id": "A06",
+      "package": "WP08",
+      "gate": "G5",
+      "size": "L",
+      "title": "Acoustic and vibroacoustic design responses",
+      "depends_on": [
+        "A05",
+        "S07"
+      ],
+      "method": "Acoustic power, band SPL (pressure amplitude vs power distinction), STL and vibration constraints; adjoint coupled complex residual with real objective; mesh/domain recheck.",
+      "deliverable": "Native Response hooks and one optimized panel demo.",
+      "verification": "FD smooth adjoint, pressure/velocity interface derivative, band sampling and refined PML verification.",
+      "acceptance": "Smooth gradient ≤1e-5 scaled; returned geometry independently recalculated, band maxima not assumed certified.",
+      "limitations": "No acoustic metamaterial-specific claim until shared module verified.",
+      "status": "planned",
+      "recommended_order": 72
+    },
+    {
+      "id": "D07",
+      "package": "WP07",
+      "gate": "G5",
+      "size": "L",
+      "title": "Generalized vibration responses for design",
+      "depends_on": [
+        "D01",
+        "D02",
+        "D03",
+        "S07"
+      ],
+      "method": "Existing peak, band and uncertainty methods integrated as Response, with modal clusters, mass/stiffness/PSD derivatives; choose direct/modal/certified route by capability.",
+      "deliverable": "Modal, band-peak, RMS, SRS and stress responses with gradient contract where justified.",
+      "verification": "FD Taylor smooth points, repeated modes, switched peak, post-design independent mesh FRF.",
+      "acceptance": "Smooth gradients 1e-5 scaled target; nonsmooth handled by subgradient/aggregation or refusal; full band checked separately.",
+      "limitations": "RB certificates limited pixel/voxel and damping assumptions; no extrapolation.",
+      "status": "planned",
+      "recommended_order": 73
+    },
+    {
+      "id": "H06",
+      "package": "WP10",
+      "gate": "G5",
+      "size": "L",
+      "title": "Thermal/FSI design response and thermal fatigue",
+      "depends_on": [
+        "H02",
+        "H04",
+        "F03",
+        "S07"
+      ],
+      "method": "Temperature, thermal stress, thermal cycle damage, thermal buckling, coupled load constraint; gradient support per model, adjoint checkpoint and re-evaluation.",
+      "deliverable": "Multi-physics response registry with limits and independent verification.",
+      "verification": "Analytic expansion sensitivities, thermoelastic bracket, variable temperature history and returned-design checks.",
+      "acceptance": "Smooth Taylor target 1e-5 scaled; thermal and mechanical constraints on returned design; metadata coherence.",
+      "limitations": "No gradients through unsupported changing contact history; FSI design optional after H05.",
+      "status": "planned",
+      "recommended_order": 74
+    },
+    {
+      "id": "O01",
+      "package": "WP11",
+      "gate": "G5",
+      "size": "L",
+      "title": "Unified response and derivative contract",
+      "depends_on": [
+        "C01",
+        "S07",
+        "V02"
+      ],
+      "method": "Define objective/constraint values, units, signs, scaling, input sources and capabilities; abstract implicit solve and adjoints, response aggregation, max/non-smooth flags; existing components migrate only where needed.",
+      "deliverable": "Response metadata and generic gradients harness, multiple load cases.",
+      "verification": "Beam compliance analytic, thermal objective, constrained small optimizer FD/Taylor, switched max, model hash mismatch.",
+      "acceptance": "Smooth derivative 1e-6 scaled for simple cases, 1e-5 for coupled; unsupported derivative explicit; no false PASS.",
+      "limitations": "Nonsmooth contact and eigen crossings require specialized handling.",
+      "status": "planned",
+      "recommended_order": 75
+    },
+    {
+      "id": "E07",
+      "package": "WP09",
+      "gate": "G5",
+      "size": "XL",
+      "title": "Aeroelastic design and composite tailoring",
+      "depends_on": [
+        "E04",
+        "E05",
+        "L06",
+        "O01"
+      ],
+      "method": "Mass/stiffness/ply angle safety constraints, divergence and flutter margin response, branch switch sensitivity via validated derivative/finite difference; include independent post-evaluation.",
+      "deliverable": "Aeroelastic optimization pilot, Pareto mass/margin cases and baseline comparison.",
+      "verification": "Typical section analytic sensitivity, perturbed wing FDs, mode crossing; off-design speed/density samples.",
+      "acceptance": "Returned design meets chosen benchmark constraint by independent resolution and root tracking; no claim global optimality.",
+      "limitations": "LCO/nonlinear aero added only after verified damping/aero law; flutter margin not flight clearance.",
+      "status": "planned",
+      "recommended_order": 76
+    },
+    {
+      "id": "O02",
+      "package": "WP11",
+      "gate": "G5",
+      "size": "L",
+      "title": "Size, shape and multi-material design",
+      "depends_on": [
+        "O01",
+        "C05",
+        "M06"
+      ],
+      "method": "Thickness/section dimensions and material phases; shape parameterization with mesh quality and shape derivative; SIMP/RAMP and tensor phases; separate discrete selection from continuous relaxation.",
+      "deliverable": "Structural sizing and shape design pilot plus material selection metadata.",
+      "verification": "Beam section analytic, pressure vessel-style mathematical benchmark, shape FD, phase interpolation bounds.",
+      "acceptance": "Constraint feasibility and KKT for smooth known case; mesh validity; material identities preserved.",
+      "limitations": "No real hardware safety design certification; interpolation not real mixture law.",
+      "status": "planned",
+      "recommended_order": 77
+    },
+    {
+      "id": "O03",
+      "package": "WP11",
+      "gate": "G5",
+      "size": "XL",
+      "title": "General mesh black-white topology and manufacturing",
+      "depends_on": [
+        "O01",
+        "C06",
+        "C08"
+      ],
+      "method": "General mesh Helmholtz or consistent density filter/projection/continuation; volume constraint and region masks, connectivity, min feature size, erosion/dilation, surface export and body-fitted remesh.",
+      "deliverable": "2D/3D unstructured topology design and returned surface re-analysis.",
+      "verification": "MBB/cantilever plus holed geometry; two meshes with same physical filter radius; connectivity/volume and stress validation on remesh.",
+      "acceptance": "Grey fraction target preregistered e.g. <5% interior by volume, min size and connectivity verified geometrically; constraints rechecked on actual design.",
+      "limitations": "Grey fraction alone does not prove manufacturability; support/removal/process constraints only if modeled.",
+      "status": "planned",
+      "recommended_order": 78
+    },
+    {
+      "id": "O04",
+      "package": "WP11",
+      "gate": "G5",
+      "size": "XL",
+      "title": "Strength, buckling, fatigue and nonlinear limit responses",
+      "depends_on": [
+        "O01",
+        "T06",
+        "T07",
+        "F04"
+      ],
+      "method": "Stress aggregation scale and local constraints, signed failure index/reserve, buckling clusters, direct nonlinear collapse load under supported branch and defects; fatigue differentiability and life uncertainty.",
+      "deliverable": "Mass/compliance design under explicit mechanical constraints, side-by-side baseline.",
+      "verification": "Stress MBB and nonlinear arch, load path perturbation, fatigue block, post-remesh verification.",
+      "acceptance": "Primal feasibility on returned design with error estimate; KKT/step stop separately; branch switches and gradient failures reported.",
+      "limitations": "Nonlinear collapse, fatigue and reliability are separate response scopes; no smooth derivative assumed.",
+      "status": "planned",
+      "recommended_order": 79
+    },
+    {
+      "id": "O05",
+      "package": "WP11",
+      "gate": "G5",
+      "size": "L",
+      "title": "Dynamic, acoustic and coupled design orchestration",
+      "depends_on": [
+        "O01",
+        "D07",
+        "A06",
+        "H06"
+      ],
+      "method": "Use shared objective graph for frequency/FRF band peak, acceleration/PSD, acoustic power, thermal and mechanical objectives; scenario load cases; reuse matrices where hash allows.",
+      "deliverable": "Multi-physics design case and per-response result audit.",
+      "verification": "Vibration bracket, panel thermal + static, one acoustic panel; equal-cost baselines.",
+      "acceptance": "All constraints recomputed for returned geometry, gradient tests on supported responses, errors separate; no cached objective accepted.",
+      "limitations": "Specialized flutter E07 independent task, fluid design gated.",
+      "status": "planned",
+      "recommended_order": 80
+    },
+    {
+      "id": "O06",
+      "package": "WP11",
+      "gate": "G5",
+      "size": "L",
+      "title": "Robust, reliability and uncertainty-aware optimization",
+      "depends_on": [
+        "O01",
+        "M07",
+        "V06"
+      ],
+      "method": "Distinguish worst-case scenario, probabilistic reliability, sample average and confidence levels; correlated inputs, sensitivity and adaptive sampling; uncertainty quantification through Uncertis optional.",
+      "deliverable": "One robust design and one reliability pilot with risk estimates + confidence/validation.",
+      "verification": "Analytic linear Gaussian example, MC seeds/intervals, robust bracket over material/load scatter, independent out-of-sample tests.",
+      "acceptance": "Report feasibility on holdout scenarios and confidence interval; no zero-failure implies zero risk; solver error tracked.",
+      "limitations": "Distribution validity and rare-event confidence limit claims, no probability guarantee without model.",
+      "status": "planned",
+      "recommended_order": 81
+    },
+    {
+      "id": "O07",
+      "package": "WP11",
+      "gate": "G5",
+      "size": "L",
+      "title": "Optimizer convergence, feasibility and independent evaluation",
+      "depends_on": [
+        "O01",
+        "O03"
+      ],
+      "method": "Audit OC/MMA/GCMMA/SiMPL restrict capabilities; scaling, filter continuation, KKT, multiplier/complementarity, merit and trust-region option if needed; independent validation on returned geometry.",
+      "deliverable": "Optimizer regression and Pareto reporting protocol.",
+      "verification": "Convex analytic constraints, nonconvex multi-start beam, infeasible problem, optimum vs max-iter, multi-objective fronts.",
+      "acceptance": "KKT scaled target 1e-4 for well-scaled smooth convex test; mark infeasible/not converged; no stopping on design-change alone.",
+      "limitations": "Nonconvex global optimality not guaranteed; compare effort and starts.",
+      "status": "planned",
+      "recommended_order": 82
+    },
+    {
+      "id": "V07",
+      "package": "WP12",
+      "gate": "G6",
+      "size": "L",
+      "title": "Scientific claim and regression release audit",
+      "depends_on": [
+        "V03",
+        "V05",
+        "O07"
+      ],
+      "method": "YKN claim IDs, evidence scope, math source/read level, independent proof review for new theorem, risk matrix, API snapshot, pinned dependency and package smoke test, xfail inventory.",
+      "deliverable": "Release evidence dashboard + repeatable clean environment and known limitations.",
+      "verification": "Run selected and full suites when resources permit, optional backend CI; compare baseline; deliberate failure and stale evidence.",
+      "acceptance": "No unexplained regression; all acceptance tests with logs or explicit blocked state; capabilities updated by domain not blanket.",
+      "limitations": "No release/merge approval implied; tests not certification.",
+      "status": "planned",
+      "recommended_order": 83
+    },
+    {
+      "id": "V08",
+      "package": "WP12",
+      "gate": "G6",
+      "size": "XL",
+      "title": "Integrated demonstrators and validation freeze",
+      "depends_on": [
+        "V07",
+        "O04",
+        "O05",
+        "O06",
+        "E07",
+        "L05"
+      ],
+      "method": "Run six defined demos on frozen configs: single geometry model, staged load and design, independent cross-check, documented resource and data limits; report actual experimental comparisons where available.",
+      "deliverable": "Six demo reports and reproducibility bundles, coverage matrix.",
+      "verification": "Re-run small reduced case in clean environment, independent comparison at selected QoIs, data holdout; archive failures.",
+      "acceptance": "Each demo core gate satisfied or marked partial with blocked fields; separate simulation from experiment and from real safety.",
+      "limitations": "Demonstrator models are research prototypes, not certified design deliverables.",
+      "status": "planned",
+      "recommended_order": 84
+    }
+  ]
+}

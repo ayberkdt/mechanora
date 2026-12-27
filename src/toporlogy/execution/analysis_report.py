@@ -9,14 +9,15 @@ from __future__ import annotations
 
 import base64
 import json
+import math
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
-from toporlogy.execution.analyse import Outcome, stress_measure
-from toporlogy.execution.report import _CSS, _e
+from toporlogy.execution.analyse import FAILS, Outcome, stress_measure
+from toporlogy.execution.report import _CSS, _e, _ticks
 from toporlogy.fem.mesh.mesh import Mesh
 
 __all__ = ["surface", "write_analysis_report"]
@@ -24,11 +25,13 @@ __all__ = ["surface", "write_analysis_report"]
 _TRIANGLES = {
     "T3": ((0, 1, 2),), "T6": ((0, 3, 5), (3, 1, 4), (5, 4, 2), (3, 4, 5)), "Q4": ((0, 1, 2), (0, 2, 3)),
     "Q9": ((0, 4, 8), (4, 1, 8), (1, 5, 8), (5, 2, 8), (2, 6, 8), (6, 3, 8), (3, 7, 8), (7, 0, 8)),
+    "T7": ((0, 3, 6), (3, 1, 6), (1, 4, 6), (4, 2, 6), (2, 5, 6), (5, 0, 6)),
 }
 _EDGES = {
     "T3": ((0, 1), (1, 2), (2, 0)), "T6": ((0, 3), (3, 1), (1, 4), (4, 2), (2, 5), (5, 0)),
     "Q4": ((0, 1), (1, 2), (2, 3), (3, 0)),
     "Q9": ((0, 4), (4, 1), (1, 5), (5, 2), (2, 6), (6, 3), (3, 7), (7, 0)),
+    "T7": ((0, 3), (3, 1), (1, 4), (4, 2), (2, 5), (5, 0)),
 }
 MOST_TRIANGLES = 600_000
 
@@ -47,8 +50,8 @@ def surface(mesh: Mesh, region: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.
         cell = f[:, 0]
         local = np.array(ref.facets)[f[:, 1]]
         kind = ref.facet_element
-    if len(cell) * len(_TRIANGLES[kind]) > MOST_TRIANGLES and kind in ("T6", "Q9"):              # corners only
-        kind = {"T6": "T3", "Q9": "Q4"}[kind]
+    if len(cell) * len(_TRIANGLES[kind]) > MOST_TRIANGLES and kind in ("T6", "T7", "Q9"):        # corners only
+        kind = {"T6": "T3", "T7": "T3", "Q9": "Q4"}[kind]
         local = local[:, :3 if kind == "T3" else 4]
     nodes = mesh.cells[cell[:, None], local]
     code = nodes * (int(region.max()) + 1) + region[cell][:, None]
@@ -82,7 +85,7 @@ def _data(o: Outcome) -> dict[str, Any]:
     few = len(X) < 40_000
     names = ["von_mises", "max_principal", "min_principal"]
     if few:
-        names += ["xx", "yy", "xy"] + (["zz", "yz", "xz"] if m.dim == 3 else [])
+        names += ["xx", "yy", "xy"] + (["zz", "yz", "xz"] if m.dim == 3 else ["zz"] if m.plane != "stress" else [])
     label = {"von_mises": "von Mises stress", "max_principal": "largest principal stress",
              "min_principal": "smallest principal stress", "size": "displacement"}
     shown: list[dict[str, Any]] = []
@@ -94,27 +97,42 @@ def _data(o: Outcome) -> dict[str, Any]:
     if o.solution is not None:
         for case in o.solution.names:
             r = o.recovered(case)
-            s = r.cells[at[:, 0], at[:, 1]]
+            s = r.full[at[:, 0], at[:, 1]]
             u = o.solution.displacement(case)[points[:, 0]]
             fields = [{"name": label.get(n, f"stress σ{n}"), "sign": n != "von_mises",
                        **_short(stress_measure(s, n, r.plane, r.nu[at[:, 0]]))} for n in names]
+            if o.history is not None and o.history.state(case).plastic is not None:
+                fields.append({"name": "equivalent plastic strain", "sign": False,
+                               **_short(o.plastic(case)[at[:, 0], at[:, 1]])})
+            fields += [{"name": f"index of failure ({FAILS[k]})", "sign": False,
+                        **_short(np.nan_to_num(o.failure(case, k))[at[:, 0], at[:, 1]])} for k in o.criteria()]
             fields.append({"name": "displacement", "sign": False, **_short(np.linalg.norm(u, axis=1))})
             shown.append({"name": case, "move": move(u), "fields": fields})
-    if o.heat is not None:
-        q = np.linalg.norm(o.heat.smooth_flux()[at[:, 0], at[:, 1]], axis=1)
-        shown.append({"name": "temperature", "move": move(np.zeros((len(X), 3))), "fields": [
-            {"name": "temperature", "sign": False, "low": True, **_short(o.heat.T[points[:, 0]])},      # not from zero
+    for name, h in o.heat_states().items():
+        q = np.linalg.norm(h.smooth_flux()[at[:, 0], at[:, 1]], axis=1)
+        shown.append({"name": "temperature" + ("" if h.t is None else f" at {name}, t = {h.t:.4g}"),
+                      "move": move(np.zeros((len(X), 3))), "fields": [
+            {"name": "temperature", "sign": False, "low": True, **_short(h.T[points[:, 0]])},           # not from zero
             {"name": "heat flux", "sign": False, **_short(q)}]})
     for i, f in enumerate(o.frequencies):
         u = o.shapes[points[:, 0], :, i]
         size = np.linalg.norm(u, axis=1)
         shown.append({"name": f"mode {i + 1}: {f:.4g} Hz", "wave": True, "move": move(u), "fields": [
             {"name": "displacement (any scale)", "sign": False, **_short(size / (size.max(initial=0.0) or 1.0))}]})
+    for b in o.buckled:
+        for i, f in enumerate(b.factors):
+            u = b.shapes[points[:, 0], :, i]
+            size = np.linalg.norm(u, axis=1)
+            shown.append({"name": f"{b.case} buckles at {f:.4g} times the load", "wave": True, "move": move(u),
+                          "fields": [{"name": "displacement (any scale)", "sign": False,
+                                      **_short(size / (size.max(initial=0.0) or 1.0))}]})
     return {"dim": m.dim, "x": _b64(X, "f4"), "tri": _b64(tri, "u4"), "edge": _b64(edge, "u4"), "n": len(X),
             "node": _b64(points[:, 0], "u4"), "cases": shown}
 
 
 _STYLE = """
+.curves{display:flex;flex-wrap:wrap;gap:8px 20px}.curve{flex:1 1 300px;max-width:520px;margin:0 0 10px}
+.curve svg{width:100%;display:block;font-size:12px;fill:var(--dim)}.curve figcaption{font-weight:600;font-size:13.5px}
 .view{position:relative;height:min(70vh,620px);border-radius:8px;overflow:hidden;background:var(--bg);
 touch-action:none}.view canvas{width:100%;height:100%;display:block;cursor:grab;outline-offset:-2px}
 .view canvas:active{cursor:grabbing}
@@ -274,13 +292,14 @@ def _card(title: str, inner: str) -> str:
 
 def _limits(r: Mapping[str, Any]) -> str:
     sign = {"PASS": "✓", "FAIL": "✕", "UNVERIFIED": "?"}
-    rows = [[f"<span class='v {q['verdict']}'>{sign[q['verdict']]} {q['verdict']}</span>", _e(q["what"]),
+    rows = [[f"<span class='v {q['verdict']}'>{sign[q['verdict']]} {q['verdict']}</span>",
+             _e(q["what"]) + (f"<br><span class=dim>{_e(q['why'])}</span>" if q.get("why") else ""),
              _n(q["value"]), _n(q["limit"]) + (f" / {q['safety']:g}" if q.get("safety", 1.0) != 1.0 else ""),
              _n(q["reserve"]), f"{100 * q['uncertainty']:.1f} %", _e(q["case"] or "–"), _at(q["at"])]
             for q in r["limits"]]
     text = ("<p class=dim>A verdict compares the numbers of this model with the limit of the file. UNVERIFIED: the "
-            "uncertainty of the value reaches the limit, or the largest stress still grows when the mesh is refined."
-            "</p>")
+            "uncertainty of the value reaches the limit, the largest stress still grows when the mesh is refined, or "
+            "the strength of a material is missing. An index of failure is 1 where the material fails.</p>")
     return _card("Limits", _table(["", "what", "value", "limit", "reserve factor", "uncertainty", "case", "place"],
                                   rows, (2, 3, 4, 5)) + text)
 
@@ -292,20 +311,113 @@ def _cases(r: Mapping[str, Any]) -> str:
     text = ("<p class=dim>Spread: how far the stresses of the single cells are from the smooth stress at its largest "
             "place. Energy error: estimated part of the strain energy norm that the mesh misses. Balance: what is left "
             "of loads and reactions.</p>")
-    return _card("Load cases", _table(["case", "largest displacement", "largest von Mises stress", "place", "spread",
-                                       "energy error", "balance"], rows, (1, 2, 4, 5, 6)) + text)
+    return _card("States" if "history" in r else "Load cases", _table(
+        ["state" if "history" in r else "case", "largest displacement", "largest von Mises stress", "place", "spread",
+         "energy error", "balance"], rows, (1, 2, 4, 5, 6)) + text)
+
+
+def _curve(title: str, across: str, x: list[float], y: list[float], zero: bool = True) -> str:
+    """One line of the steps of a history; every step is a mark that tells its values, of many steps some. ``zero``:
+    the scale holds the zero."""
+    w, h, x0, x1, y0, y1 = 520, 250, 66, 500, 18, 206
+    if len(x) < 2 or max(x) <= min(x) or not np.isfinite([*x, *y]).all():
+        return ""
+    lo, hi = (min(*y, 0.0), max(*y, 0.0)) if zero else (min(y), max(y))
+    hi = hi if hi > lo else lo + 1.0
+
+    def X(v: float) -> float:
+        return x0 + (x1 - x0) * (v - min(x)) / (max(x) - min(x))
+
+    def Y(v: float) -> float:
+        return y1 - (y1 - y0) * (v - lo) / (hi - lo)
+    out = [f'<line x1="{x0}" x2="{x1}" y1="{Y(m):.1f}" y2="{Y(m):.1f}" stroke="var(--line)"/><text x="{x0 - 8}" '
+           f'y="{Y(m) + 4:.1f}" text-anchor="end">{m:.4g}</text>' for m in _ticks(lo, hi)]
+    out += [f'<text x="{X(m):.1f}" y="{y1 + 18}" text-anchor="middle">{m:.4g}</text>' for m in _ticks(min(x), max(x))]
+    d = "L".join(f"{X(a):.1f} {Y(b):.1f}" for a, b in zip(x, y, strict=True))
+    out.append(f'<path d="M{d}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>')
+    out += [f'<circle cx="{X(a):.1f}" cy="{Y(b):.1f}" r="3.5" fill="var(--s1)"><title>{_e(across)} {a:.5g}: {b:.5g}'
+            '</title></circle>' for a, b in list(zip(x, y, strict=True))[::max(1, len(x) // 100)]]
+    return (f'<figure class=curve><figcaption>{_e(title)}</figcaption><svg viewBox="0 0 {w} {h}" role="img" '
+            f'aria-label="{_e(title)} over {_e(across)}; the table has the numbers">{"".join(out)}'
+            f'<text x="{(x0 + x1) / 2}" y="{h - 6}" text-anchor="middle">{_e(across)}</text></svg></figure>')
+
+
+def _history(r: Mapping[str, Any]) -> str:
+    """Curves of the steps, the states of the report, and every step in a table."""
+    if "history" not in r:
+        return ""
+    h, b = r["history"], r["history"]["beyond"]
+    every = h["log"]
+    log = every if b is None else [q for q in every if q["t"] <= b["start"]]
+    t, u = [q["t"] for q in log], [q["displacement"] for q in log]
+    curves = _curve("Largest displacement", "time", [0.0, *t], [0.0, *u])
+    curves += _curve("Largest von Mises stress in a point of a cell", "time", [0.0, *t],
+                     [0.0, *(q["von Mises"] for q in log)])
+    if any(q["plastic strain"] for q in log):
+        curves += _curve("Largest equivalent plastic strain", "time", [0.0, *t],
+                         [0.0, *(q["plastic strain"] or 0.0 for q in log)])
+    if b is not None:
+        curves += _curve(f"Factor of {b['case']}, beyond t = {_n(b['start'])} as it was found", "largest displacement",
+                         [0.0, *(q["displacement"] for q in every)], [0.0, *b["factors"]])
+    states = [[_e(k), _n(c["time"]), _n(c.get("largest plastic strain")), _n(c["work"]["loads"]
+              + c["work"]["supports"]), _n(c["work"]["stored"]), _n(c["work"]["dissipated"]),
+              f"{100 * c['energy imbalance']:.1f} %"] for k, c in r["cases"].items()]
+    steps = [[_n(q["t"]), str(q["iterations"]), str(q["rejected"]), f"{q['residual']:.0e}", _n(q["displacement"]),
+              _n(q["von Mises"]), _n(q["plastic strain"])] for q in every]
+    if b is not None:
+        steps = [[*row, _n(f)] for row, f in zip(steps, b["factors"], strict=True)]
+    end = "" if h["stopped"] is None else (f"<p class=bad>The history ends at t = {_n(t[-1])}, before its last time: "
+                                           f"{_e(h['stopped'])}.</p>")
+    text = ("<p class=dim>Time puts the loads in order. Work: of loads and supports since the start. Difference: work "
+            "minus the energies (and minus the work against thermal expansion), over the largest work; an error of the "
+            "time steps.</p>")
+    return _card("Load history", f"{end}<div class=curves>{curves}</div>" + _table(
+        ["state", "time", "largest plastic strain", "work", "stored", "dissipated", "difference"], states,
+        (1, 2, 3, 4, 5, 6)) + text + f"<details><summary>All {len(every)} steps</summary>" + _table(
+        ["time", "iterations", "made shorter", "residual", "largest displacement", "largest von Mises stress",
+         "largest plastic strain", *([] if b is None else [f"factor of {_e(b['case'])}"])], steps,
+        tuple(range(7 + (b is not None)))) + "</details>")
 
 
 def _heat(r: Mapping[str, Any]) -> str:
     if "heat" not in r:
         return ""
     h = r["heat"]
+    if "states" in h:
+        return _heat_in_time(h)
     rows = [[_e(k), _n(v)] for k, v in h["heat into the part"].items()]
     text = (f"<p>Temperatures from {_n(h['coldest'])} at ({_at(h['coldest at'])}) to {_n(h['hottest'])} at "
             f"({_at(h['at'])}).</p><p class=dim>Heat per time that enters through each boundary (negative: leaves); "
             f"together they miss {h['balance error']:.0e} of the sum. Estimated part of the heat flux that the mesh "
             f"misses: {100 * h['energy error']:.2f} %.</p>")
     return _card("Heat", _table(["boundary", "heat into the part"], rows, (1,)) + text)
+
+
+def _heat_in_time(h: Mapping[str, Any]) -> str:
+    """Curves of the steps, the states of the report with the heat through every boundary, and all steps in a table."""
+    log, states = h["log"], h["states"]
+    t = [q["t"] for q in log]
+    total = list(np.cumsum([q["stored"] for q in log]))
+    curves = _curve("Hottest place of the part", "time", t, [q["hottest"] for q in log], False)
+    curves += _curve("Coldest place of the part", "time", t, [q["coldest"] for q in log], False)
+    curves += _curve("Heat stored since the start", "time", [0.0, *t], [0.0, *total])
+    rows = [[_e(k), _n(v["time"]), _n(v["coldest"]), _n(v["hottest"]), "–" if v["time error"] is None else
+             f"{v['time error']:.2g}", f"{100 * v['energy error']:.1f} %", *(_n(p) for p in v["heat into the part"]
+                                                                            .values()), _n(v["stored"])]
+            for k, v in states.items()]
+    through = [f"through {k}" for k in next(iter(states.values()))["heat into the part"]]
+    steps = [[_n(q["t"]), str(q["iterations"]), _n(q["coldest"]), _n(q["hottest"]), _n(q["held"]), _n(q["convection"]),
+              _n(q["given"]), _n(q["stored"]), f"{q['balance']:.0e}"] for q in log]
+    text = (f"<p>Over all steps the temperatures reach from {_n(h['coldest'])} at ({_at(h['coldest at'])}), "
+            f"t = {_n(h['coldest time'])}, to {_n(h['hottest'])} at ({_at(h['at'])}), t = {_n(h['hottest time'])}.</p>"
+            "<p class=dim>Heat per time that enters through each boundary at the time of the state (negative: leaves), "
+            "and what the part stores of it. Error of the steps: largest difference to a run with half as many, for a "
+            "method of first order. Error of the mesh: estimated part of the heat flux.</p>")
+    return _card("Heat in time", f"<div class=curves>{curves}</div>" + _table(
+        ["state", "time", "coldest", "hottest", "error of the steps", "error of the mesh", *through, "stored"], rows,
+        tuple(range(1, 7 + len(through)))) + text + f"<details><summary>All {len(log)} steps</summary>" + _table(
+        ["time", "iterations", "coldest", "hottest", "heat from held places", "from convection", "given", "stored",
+         "missing"], steps, tuple(range(9))) + "</details>")
 
 
 def _reactions(r: Mapping[str, Any]) -> str:
@@ -318,8 +430,11 @@ def _reactions(r: Mapping[str, Any]) -> str:
 
 
 def _results(r: Mapping[str, Any]) -> str:
-    rows = [[_e(q["name"]), _e(k), _at(v["value"]) if isinstance(v["value"], list) else _n(v["value"]),
-             _at(v.get("at"))] for q in r["results"] for k, v in q["cases"].items()]
+    def value(v: Mapping[str, Any]) -> str:
+        if "parts" in v:
+            return "<br>".join(f"{_e(p)}: {_n(x)}" for p, x in zip(v["parts"], v["value"], strict=True))
+        return _at(v["value"]) if isinstance(v["value"], list) else _n(v["value"])
+    rows = [[_e(q["name"]), _e(k), value(v), _at(v.get("at"))] for q in r["results"] for k, v in q["cases"].items()]
     return _card("Results asked for", _table(["result", "case", "value", "place"], rows, (2,))) if rows else ""
 
 
@@ -334,29 +449,213 @@ def _refinement(r: Mapping[str, Any]) -> str:
                                       rows, (0, 1, 2, 3, 4)) + f"<p class=dim>{end}</p>")
 
 
+def _deviation(r: Mapping[str, Any]) -> str:
+    """By how much the part is not the drawn one."""
+    if "imperfection" not in r:
+        return ""
+    rows = [[_e(q["case"]) + (f" with {_e(q['held'])}" if q["held"] else ""), str(q["shape"]), f"{q['size']:g}",
+             f"{q['factor']:.5g}"] for q in r["imperfection"]]
+    return _card("Deviation from the drawing", _table(
+        ["buckling shape under", "number", "size where it moves most", "factor of the straight part"], rows, (1, 2, 3))
+        + "<p class=dim>The history starts from a part that is crooked like this and free of stress. Measured "
+        "deviations and stresses from its making are not in it; another shape can carry less.</p>")
+
+
+def _records(r: Mapping[str, Any]) -> str:
+    """Materials of the catalogue: every number with its source."""
+    out = []
+    for region, v in r.get("records", {}).items():
+        rows = [[_e(q["property"]), (f"law from {q['range'][0]:g} to {q['range'][1]:g} K, " if q["value"] is None else
+                                     f"{q['value']:.6g} ") + _e(q["unit"] if q["unit"] != "1" else ""), _e(q["source"])]
+                for q in v["values"].values()]
+        gone = "; ".join(f"{k}: {why}" for k, why in v["left out"].items())
+        at = "at room temperature" if v["at"] is None else f"at {v['at']:g} K"
+        out.append(f"<p><b>{_e(region)}</b>: {_e(v['name'])} ({_e(v['id'])}), {_e(v['condition'])}, {at}</p>"
+                   + _table(["property", "value", "source"], rows, (1,))
+                   + (f"<p class=dim>Left out: {_e(gone)}.</p>" if gone else ""))
+    if not out:
+        return ""
+    return _card("Material data", "".join(out) + "<p class=dim>A basis: 99 % of the material is at least as strong, "
+                 "with 95 % confidence; B basis: 90 %. Taken from the sources that are named, not from tests of this "
+                 "material; not for the substantiation of airworthiness.</p>")
+
+
+def _buckling(b: Mapping[str, Any]) -> str:
+    """The factors of one load case."""
+    title = f"Buckling under {b['case']}" + (f" with {b['held']} acting all the time" if b["held"] else "")
+    if not b["factors"]:
+        return _card(title, "<p>These loads do not buckle the part in their own direction"
+                     + ("" if b["reverse"] is None else f"; turned around they do at {b['reverse']:.4g} times their "
+                                                        "size") + ".</p>")
+    with_ = {i: [k for k in g if k != i] for g in b["together"] for i in g}
+    pressed = b["turning pressure"] is not None
+    rows = [[str(i + 1), f"{f:.5g}", f"{100 * e:.2g} %", ", ".join(map(str, with_.get(i + 1) or [])) or "–"]
+            for i, (f, e) in enumerate(zip(b["factors"], b["errors"], strict=True))]
+    text = ("<p class=dim>The load times a factor makes the part, as straight and as elastic as it was drawn, leave "
+            "its shape for the one shown above. A real part is crooked and yields; thin shells collapse at a small "
+            "part of the factor. Shapes with the same factor belong together: any mixture of them is one, too.</p>")
+    if pressed:
+        both = [", ".join(f"{v:.5g}" for v in b[k]) or "none" for k in ("turning pressure", "straight pressure")]
+        text = (f"<p>With pressures that turn with their faces: {both[0]}. With pressures that keep their direction: "
+                f"{both[1]}. The case that buckles first is shown.</p>") + text
+    known = {True: "✓ counted: no smaller factor was missed", False: "! a factor was missed",
+             None: "? it could not be counted whether a factor was missed"}[b["counted"]]
+    return _card(title, _table(["shape", "factor", "estimated error", "same as"], rows, (0, 1, 2)) + f"<p>{known}</p>"
+                 + text)
+
+
+def _life(t: Mapping[str, Any]) -> str:
+    """The worst place of one programme of loads: life, the cycles there, and the curve of the material with them."""
+    title = f"Life under {t['name']}"
+    if "at" not in t:
+        return _card(title, "<p>No material of the part has a life curve.</p>")
+    n = "normal to (" + _at(t["normal"]) + ")"
+    plane = f"the normal stress of the plane {n}" if t["kind"] == "normal" else \
+        f"twice the shear stress of the plane {n} in the direction ({_at(t['direction'])})"
+    said = "Without end: no cycle does damage" if t["life"] is None else f"{t['life']:.3g} programmes" + (
+        "" if t["least"] is None else f", at least {t['least']:.3g}") + (
+        "" if t["most"] is None else f" and at most {t['most']:.3g}")
+    rows = [[_n(c["count"]), _n(c["amplitude"]), _n(c["mean"]), _n(c["equivalent"]), "without end" if c["life"] is None
+             else _n(c["life"]), f"{100 * c['share']:.1f} %",
+             _e("; ".join(", ".join(f"{k} {v:g}" for k, v in c[w].items() if v != 0.0) or "no load"
+                          for w in ("from", "to")))] for c in t["cycles"]]
+    c = t["curve"]
+    more = "" if t["kinds of cycles"] <= len(rows) else f" The {len(rows)} that do most of {t['kinds of cycles']}."
+    head = f"<p>{_e(said)}, at ({_at(t['at'])}), by {_e(plane)}.</p>"
+    text = (f"<p class=dim>Cycles of one programme there, those between its blocks included.{more} Equivalent: the "
+            f"fully reversed amplitude that does the same, mean stress by {_e(c['mean'])}. At least and at most: "
+            "without the prolonged part of the curve, and with the stress larger and smaller by "
+            f"{100 * t['mesh']:.1f} %, the difference between single cells and the smooth stress at this place. "
+            "Miner's rule: the order of the loads does not count. Curve: "
+            f"{_e(c['source'] or 'the file does not say where it comes from')}.</p>")
+    names = ["cycles", "amplitude", "mean", "equivalent", "cycles to failure", "share of the damage",
+             "between the loads"]
+    return _card(title, head + _life_chart(t) + _table(names, rows, (0, 1, 2, 3, 4, 5)) + text)
+
+
+def _life_chart(t: Mapping[str, Any]) -> str:
+    """Amplitude over cycles, both logarithmic: the curve, prolonged where it has no data, and how often every cycle
+    comes in one programme."""
+    N, s = np.array(t["curve"]["cycles"]), np.array(t["curve"]["amplitude"])
+    own = [(c["count"], c["equivalent"], c["life"]) for c in t["cycles"] if c["equivalent"] and c["share"] > 1e-6]
+    if not own:
+        return ""
+    w, h, x0, x1, y0, y1 = 520, 270, 66, 500, 18, 222
+    slope = [math.log(s[i + 1] / s[i]) / math.log(N[i + 1] / N[i]) for i in (0, len(N) - 2)]
+    low, high = min(1.0, *(q[0] for q in own)), max(N[-1], *(q[2] or 0.0 for q in own)) * 2.0
+    left = s[0] * (low / N[0]) ** slope[0]
+    right = s[-1] * (high / N[-1]) ** slope[1]
+    ends = [math.log10(v) for v in (low, high)]
+    top = min(left, 3.0 * max(s[0], *(q[1] for q in own)))
+    up = [math.log10(0.8 * min(right, *(q[1] for q in own))), math.log10(1.2 * top)]
+
+    def X(v: float) -> float:
+        return x0 + (x1 - x0) * (math.log10(v) - ends[0]) / (ends[1] - ends[0])
+
+    def Y(v: float) -> float:
+        return y1 - (y1 - y0) * (math.log10(v) - up[0]) / (up[1] - up[0])
+    out = [f'<line x1="{x0}" x2="{x1}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="var(--line)"/><text x="{x0 - 8}" '
+           f'y="{Y(v) + 4:.1f}" text-anchor="end">{v:.4g}</text>' for v in _decades(up)]
+    step = max(1, math.ceil((ends[1] - ends[0]) / 7))
+    out += [f'<text x="{X(10.0 ** k):.1f}" y="{y1 + 18}" text-anchor="middle">10<tspan dy="-5" font-size="9">{k}'
+            '</tspan></text>' for k in range(math.ceil(ends[0]), math.floor(ends[1]) + 1, step)]
+
+    def line(points: list[tuple[float, float]], dash: str = "") -> str:
+        d = "L".join(f"{X(a):.1f} {Y(b):.1f}" for a, b in points)
+        return f'<path d="M{d}" fill="none" stroke="var(--s1)" stroke-width="2"{dash} stroke-linejoin="round"/>'
+    start = max(low, N[0] * (top / s[0]) ** (1.0 / slope[0]))
+    beyond = ' stroke-dasharray="3 5"'
+    if start < N[0]:
+        out.append(line([(start, s[0] * (start / N[0]) ** slope[0]), (N[0], s[0])], beyond))
+    out += [line(list(zip(N, s, strict=True))), line([(N[-1], s[-1]), (high, right)], beyond)]
+    out += [f'<circle cx="{X(n):.1f}" cy="{Y(e):.1f}" r="4.5" fill="var(--s2)" stroke="var(--card)" stroke-width="2">'
+            f'<title>{n:.5g} cycles of the equivalent amplitude {e:.5g}</title></circle>' for n, e, _ in own]
+    key = ('<p class=dim><svg width=26 height=10 aria-hidden=true><path d="M1 5H25" stroke="var(--s1)" stroke-width=2 '
+           '/></svg> life curve, dotted where it has no data &ensp; <svg width=12 height=12 aria-hidden=true><circle '
+           'cx=6 cy=6 r=4.5 fill="var(--s2)"/></svg> cycles of one programme; the farther left of the curve, the less '
+           "damage</p>")
+    return (f'<figure class=curve><figcaption>Equivalent amplitude over cycles</figcaption><svg viewBox="0 0 {w} {h}" '
+            f'role="img" aria-label="life curve and the cycles of one programme; the table has the numbers">'
+            f'{"".join(out)}<text x="{(x0 + x1) / 2}" y="{h - 6}" text-anchor="middle">cycles</text></svg></figure>'
+            + key)
+
+
+def _decades(up: list[float]) -> list[float]:
+    """Round values for a logarithmic axis from 10^up[0] to 10^up[1]."""
+    marks = [m * 10.0 ** k for k in range(math.floor(up[0]), math.ceil(up[1]) + 1) for m in (1, 2, 5)]
+    marks = [v for v in marks if up[0] <= math.log10(v) <= up[1]]
+    return marks if len(marks) <= 7 else [v for v in marks if f"{v:e}"[0] == "1"]
+
+
 def _model(o: Outcome) -> str:
     r, a = o.summary, o.analysis
     m = r["mesh"]
     unit = "as given in the file (one consistent set)"
     if r["units"]:
         unit = f"length {r['units'][0]}, force {r['units'][1]}, time s"
+
+    def said(sign: str, v: Any) -> str:
+        if not isinstance(v, Mapping):
+            return f"{sign} = {v:g}"
+        t = v.get("table")
+        return f"{sign} = law {v['law']}" if t is None else f"{sign} = {t[0][1]:g} at {t[0][0]:g} to {t[-1][1]:g} at " \
+            f"{t[-1][0]:g} ({len(t)} pairs)"
     mats = "; ".join((f"{k}: " if k else "") + ", ".join(
-        f"{sign} = {v[key]:g}" for sign, key in (("E", "E"), ("ν", "nu"), ("ρ", "rho"), ("α", "alpha"), ("k", "k"))
+        said(sign, v[key]) for sign, key in (("E", "E"), ("ν", "nu"), ("ρ", "rho"), ("α", "alpha"), ("k", "k"),
+                                             ("c", "c"))
         if v.get(key) is not None and (v[key] or key in ("E", "nu"))) for k, v in a.spec["materials"].items())
     solver = r.get("solver", {})
-    how = solver.get("method", "–") + (f", {solver['iterations']} iterations" if "iterations" in solver else "")
+    how = solver.get("method", "–") + (f", {solver['iterations']} iterations" if "iterations" in solver else "") + (
+        f", backward error {solver['backward_error']:.0e}" if "backward_error" in solver else "")
+    around = a.spec["plane"] == "axisymmetric"
+    kind = "solid" if a.dim == 3 else "body of revolution; x is the distance from the axis, stress σzz is around " \
+        "it, forces are those of the whole turn" if around else \
+        f"plane {a.spec['plane']}, thickness {a.spec['thickness']:g}"
     rows = [["mesh", f"{m['cells']} cells {m['element']}, {m['nodes']} nodes, {m['unknowns']} unknowns"],
             ["material", _e(mats)], ["solver", _e(how)], ["units", _e(unit)],
-            ["kind", "plane " + a.spec["plane"] + f", thickness {a.spec['thickness']:g}" if a.dim == 2 else "solid"],
+            *([["strengths", _e(_strengths(a.spec["materials"]))]] if o.criteria() else []),
+            *([["laws", _e(_laws(a.spec["materials"]))]] if a.spec["history"] is not None else []),
+            ["kind", _e(kind)],
             ["time", f"{r['seconds']:.1f} s"]]
     if not a.is_elastic:
         return _card("Model", _table(["", ""], rows) + "<p class=dim>Steady conduction; conductivities do not depend "
                      "on the temperature. Faces without a condition are insulated. No radiation.</p>")
+    if a.spec["history"] is not None:
+        text = ("Large displacements: equilibrium of the deformed part, true stresses, pressures turn with their "
+                "faces, other loads keep their direction. " if a.spec["history"]["large"] else "Small displacements "
+                "and strains, loads that do not follow the part. ")
+        return _card("Model", _table(["", ""], rows) + f"<p class=dim>{text}The laws are as good as their numbers; "
+                     "nothing here was compared with a test of the material. No creep, no rate effects, no damage, no "
+                     "contact. Stresses at sharp corners grow with every refinement as long as the material hardens."
+                     "</p>")
+    left = "Contact, yielding and fatigue" if a.spec["buckling"] else "Contact, yielding, buckling and fatigue"
     text = ("<p class=dim>Linear elastic material, small displacements, loads that do not follow the part and do not "
-            "change in time. Contact, yielding, buckling and fatigue are not looked at. Stresses at sharp inner "
+            f"change in time. {left} are not looked at. Stresses at sharp inner "
             "corners and at the ends of supports are infinite in this theory; the numbers there only depend on the "
             "mesh.</p>")
     return _card("Model", _table(["", ""], rows) + text)
+
+
+def _strengths(materials: Mapping[str, Any]) -> str:
+    def one(v: Mapping[str, Any]) -> str:
+        q = v.get("strength")
+        if not q:
+            y = v.get("yield")
+            return "yield " + ("not given" if not y else "by the temperature" if isinstance(y, Mapping) else f"{y:g}")
+        return ", ".join(f"{k} {q[k]:g}" for k in ("tension", "compression") if q.get(k)) + \
+            f" ({q['basis'] or 'the file does not say whether these are means or minima'})"
+    return "; ".join((f"{k}: " if k else "") + one(v) for k, v in materials.items())
+
+
+def _laws(materials: Mapping[str, Any]) -> str:
+    def one(v: Mapping[str, Any]) -> str:
+        q = v["law"]
+        if q is None:
+            return "elastic"
+        own = {"yield": v["yield"]} if v["yield"] is not None else {}
+        return f"{q['type']} (" + ", ".join(f"{k} = {x:g}" if isinstance(x, float) else f"{k} = {x}" for k, x in {
+            **own, **q}.items() if k != "type" and x is not None) + ")"
+    return "; ".join((f"{k}: " if k else "") + one(v) for k, v in materials.items())
 
 
 def _findings(r: Mapping[str, Any]) -> str:
@@ -409,11 +708,14 @@ def write_analysis_report(path: str | Path, o: Outcome) -> Path:
     body.append(view)
     if r["cases"]:
         body.append(_cases(r))
-    body.append(_heat(r))
+    body += [_deviation(r), _history(r), _heat(r), *(_life(t) for t in r.get("fatigue", ()))]
     if r["frequencies"]:
         rows = [[str(f["mode"]), f"{f['frequency']:.6g} Hz", f"{100 * f['error']:.2f} %"] for f in r["frequencies"]]
-        body.append(_card("Natural frequencies", _table(["mode", "frequency", "estimated error"], rows, (0, 1, 2))))
-    body += [_results(r), _reactions(r), _refinement(r), _findings(r), _model(o), _evidence(r)]
+        under = f" while {r['frequencies under']} acts" if "frequencies under" in r else ""
+        body.append(_card(f"Natural frequencies{under}", _table(["mode", "frequency", "estimated error"], rows,
+                                                                (0, 1, 2))))
+    body += [_buckling(b) for b in r["buckling"]]
+    body += [_results(r), _reactions(r), _refinement(r), _findings(r), _model(o), _records(r), _evidence(r)]
     page = ("<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,"
             f"initial-scale=1'><title>{_e(r['name'])} – analysis</title><style>{_CSS}{_STYLE}</style><main>"
             + "".join(body) + f"</main><script type='application/json' id=data>{data}</script>"

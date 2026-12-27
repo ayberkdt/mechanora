@@ -233,7 +233,7 @@ def _initial_tangent(d: _Driver) -> LawFinding:
 def _objectivity(d: _Driver) -> LawFinding:
     if not d.finite:
         return _na("small strain: not objective by definition; see the rotation limit of the solver")
-    r = d.run(d.steps, spin=np.stack(_rotations(1, d.steps)))
+    r = d.run(d.steps, spin=np.stack(_rotations(1, d.steps, d.dim)))
     v = max(float(np.abs(s[1] - s[0]).max()) for s in r["S"]) / d.size
     return LawFinding(v, 1e-10, v <= 1e-10)
 

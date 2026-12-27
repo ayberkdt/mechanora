@@ -1,0 +1,116 @@
+# python -m toporlogy benchmarks --run
+PASS          B01  Bar in tension  (0.1 s)
+  quantity                value  reference  unit   difference  metric    limit
+  elongation              5e-05      5e-05  m     3.22279e-13  relative  1e-10  ok
+  stress                  1e+07      1e+07  Pa     3.2261e-13  relative  1e-10  ok
+  stress_deviation  2.04992e-06          0  Pa    3.23541e-06  absolute  0.001  ok
+  energy                  0.025      0.025  J     8.54039e-13  relative  1e-10  ok
+  reaction                -1000      -1000  N     4.15298e-13  relative  1e-10  ok
+PASS          B04  Round hole in a wide plate under tension  (0.4 s)
+  quantity                 value  reference  unit  difference  metric    limit
+  peak               3.00857e+08      3e+08  Pa    0.00285573  relative   0.01  ok
+  peak_order         3.00857e+08      3e+08  Pa       1.52792  order       1.5  ok
+  opposite          -1.00686e+08     -1e+08  Pa    0.00686385  relative   0.02  ok
+  at_the_free_edge       19088.2          0  Pa       19088.2  absolute  3e+06  ok
+PASS          B05  Heat through a slab, and a bar warmed between fixed ends  (0.1 s)
+  quantity              value  reference  unit    difference  metric    limit
+  flux                 -10000     -10000  W/m^2  3.63798e-16  relative  1e-10  ok
+  flux_deviation  3.45608e-10          0  W/m^2  3.45608e-10  absolute  1e-06  ok
+  middle                  350        350  K      1.13687e-15  relative  1e-10  ok
+  heat_balance    5.77316e-15          0  1      5.77316e-15  absolute  1e-10  ok
+  held_stress       -8.05e+07  -8.05e+07  Pa     3.88726e-15  relative  1e-10  ok
+  held_across     9.81781e-07          0  Pa     9.81781e-07  absolute   0.01  ok
+  free_stress     1.03184e-06          0  Pa     1.03184e-06  absolute   0.01  ok
+  free_expansion     0.000115   0.000115  m      1.00171e-14  relative  1e-10  ok
+PASS          B07  Perfectly plastic metal, pulled and released  (0.1 s)
+  quantity               value  reference  unit    difference  metric    limit
+  slope                  2e+11      2e+11  Pa     1.52588e-16  relative  1e-08  ok
+  plateau              2.5e+08    2.5e+08  Pa     3.57628e-16  relative  1e-08  ok
+  unloading_slope        2e+11      2e+11  Pa     2.89917e-15  relative  1e-08  ok
+  strain_left            0.005      0.005  1      3.46945e-16  relative  1e-08  ok
+  plastic_strain         0.005      0.005  1      1.73472e-16  relative  1e-08  ok
+  dissipation         1.25e+06   1.25e+06  J/m^3  5.58794e-16  relative  1e-08  ok
+  across           5.96046e-08          0  Pa      8.9407e-08  absolute      1  ok
+PASS          B08  Mass on a spring and a damper  (0.2 s)
+  quantity                      value   reference  unit   difference  metric    limit
+  natural                          20          20  1/s             0  relative  1e-10  ok
+  frequency                    3.1831      3.1831  Hz              0  relative  1e-10  ok
+  amplitude                0.00281606  0.00281606  m               0  relative  1e-10  ok
+  phase                     -0.169778   -0.169778  1     2.77556e-17  absolute  1e-10  ok
+  peak                      0.0125157   0.0125157  m     4.93986e-13  relative  1e-08  ok
+  peak_at                     19.9499     19.9499  1/s   4.98878e-08  relative  1e-05  ok
+  acceleration_peak_at        20.0502     20.0502  1/s   1.36548e-07  relative  1e-05  ok
+  refused_without_damping           1           1  1               0  exact         0  ok
+exit 0
+
+# pytest tests/toporlogy/test_benchmark_manifests.py
+...........F.................F...............                            [100%]
+=================================== FAILURES ===================================
+______________ test_v02_1_refused[a relative difference to zero] _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-753/test_v02_1_refused_a_relative_0')
+what = 'a relative difference to zero'
+
+    @pytest.mark.parametrize("what", MISTAKES)
+    def test_v02_1_refused(tmp_path, what):
+        change, place, message = MISTAKES[what]
+        raw = bar()
+        read_manifest(written(tmp_path, raw))
+        change(raw)
+        with pytest.raises(ConfigError) as e:
+            read_manifest(written(tmp_path, raw))
+>       assert any(p.startswith(place) and message in m for p, m in e.value.errors), e.value.errors
+E       AssertionError: [('quantities.2.limit', 'for the metric relative it is a dimensionless, got a pressure (force/length^2)')]
+E       assert False
+E        +  where False = any(<generator object test_v02_1_refused.<locals>.<genexpr> at 0x7f545b316200>)
+
+tests/toporlogy/test_benchmark_manifests.py:102: AssertionError
+______________________________ test_v02_4_metrics ______________________________
+
+    def test_v02_4_metrics():
+        one = [{"n": 1.0}]
+        assert judge(quantity("relative", 2.0, 0.1), one, [2.1])["difference"] == pytest.approx(0.05)
+        assert judge(quantity("relative", 2.0, 0.1), one, [1.7])["passed"] is False
+        assert judge(quantity("relative", 0.0, 0.1, scale=10.0), one, [0.5])["difference"] == pytest.approx(0.05)
+        assert judge(quantity("absolute", 2.0, 0.1), one, [2.09])["passed"] and not judge(quantity("absolute", 2.0, 0.1), one, [2.11])["passed"]
+        assert judge(quantity("exact", 1.0, 0.0), one, [1.0])["passed"] and not judge(quantity("exact", 1.0, 0.0), one, [0.0])["passed"]
+        three = [{"n": 1.0}, {"n": 2.0}, {"n": 4.0}]
+        assert judge(quantity("relative", 1.0, 0.1), three, [9.0, 9.0, 1.0])["passed"]
+        assert not judge(quantity("relative", 1.0, 0.1, every=True), three, [9.0, 1.0, 1.0])["passed"]
+        for p in (1.0, 2.0, 3.5):                                                        # an error that falls like n^-p
+            r = judge(quantity("order", 5.0, 1.9, refine="n"), three, [5 + 0.3 * lv["n"] ** -p for lv in three])
+            assert r["difference"] == pytest.approx(p, rel=1e-9) and r["passed"] is (p >= 1.9)
+        for bad in (math.nan, math.inf):
+            for metric in ("relative", "absolute", "exact"):
+                assert judge(quantity(metric, 1.0, 1.0), one, [bad])["passed"] is False
+>           assert judge(quantity("order", 1.0, 1.0, refine="n"), three, [3.0, 2.0, bad])["passed"] is False
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_benchmark_manifests.py:202: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+q = Judgement(name='q', unit='1', reference=Dimensioned(si=1.0, powers=(0.0, 0.0, 0.0, 0.0)), metric='order', limit=1.0, reason='a reason', scale=0.0, every=False, refine='n', of='')
+levels = [{'n': 1.0}, {'n': 2.0}, {'n': 4.0}], values = [3.0, 2.0, inf]
+
+    def judge(q: Judgement, levels: Sequence[Mapping[str, float]], values: Sequence[float]) -> dict[str, Any]:
+        """The difference of the ``values`` at the levels from the reference, in the metric of ``q``. For ``order``: the
+        rate at which it falls between the last two levels."""
+        ref = q.reference.si
+        apart = [abs(v - ref) for v in values]
+        out: dict[str, Any] = {"name": q.name, "unit": q.unit, "metric": q.metric, "reference": ref, "limit": q.limit,
+                               "value": values[-1] if len(values) else None}
+        if q.metric == "order":
+            if len(values) < 2:
+                return {**out, "difference": None, "passed": False}
+            a, b = apart[-2], apart[-1]
+            grown = float(levels[-1][q.refine]) / float(levels[-2][q.refine])
+>           rate = math.inf if b == 0.0 else -math.inf if a == 0.0 else math.log(a / b) / math.log(grown)
+                                                                        ^^^^^^^^^^^^^^^
+E           ValueError: math domain error
+
+src/toporlogy/execution/benchmark_runs.py:60: ValueError
+----------------------------- verification status ------------------------------
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_benchmark_manifests.py::test_v02_1_refused[a relative difference to zero]
+FAILED tests/toporlogy/test_benchmark_manifests.py::test_v02_4_metrics - Valu...
+2 failed, 43 passed in 5.15s

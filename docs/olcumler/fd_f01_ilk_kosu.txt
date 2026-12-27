@@ -1,0 +1,256 @@
+First run of tests/toporlogy/test_failure_limits.py at 10a0264, 2026-12-26T22:13Z, venv 3.13
+.FC2 {'von_mises': 2.4813840522735494e-15, 'tresca': 3.7526599719228206e-15, 'max_principal': 1.95160594898739e-15, 'mohr_coulomb': 1.8729734105358727e-15, 'drucker_prager': 2.093622016688339e-15, 'raghava': 1.629233496378842e-15}
+.........FFtube 160.04005237703785 160.0
+FF.{'what': 'index of failure (von Mises)', 'value': 0.5590498398332223, 'limit': 1.0, 'safety': 1.2, 'uncertainty': 0.014206996894974714, 'reserve': 1.4906244022571158, 'verdict': 'PASS', 'case': 'down', 'at': [7.5, 0.0], 'why': ''} {'what': 'index of failure (von Mises)', 'value': 1.1163470390675105, 'limit': 1.0, 'safety': 1.0, 'uncertainty': 9.645289265494426e-05, 'reserve': 0.8957787901110968, 'verdict': 'FAIL', 'case': 'up', 'at': [7.5, 5.0], 'why': ''}
+{'what': 'index of failure (Mohr-Coulomb)', 'value': 0.4220054246837551, 'limit': 1.0, 'safety': 2.0, 'uncertainty': 0.0030456872626373017, 'reserve': 1.1848188927303314, 'verdict': 'PASS', 'case': 'squeeze', 'at': [28.343371509533075, 32.402014973656996], 'why': ''} [28.343371509533075, 32.402014973656996]
+.......F...
+  drucker_prager p-norm gradient: 4.49e-08
+.
+  raghava p-norm gradient: 3.94e-08
+.
+  tsai_wu p-norm gradient: 3.34e-08
+.
+=================================== FAILURES ===================================
+________________ test_fc5_every_place_against_its_own_material _________________
+
+    def test_fc5_every_place_against_its_own_material():
+        strong = {"strength": {"tension": 900.0, "compression": 900.0, "basis": "made up"}}
+        weak = {"strength": {"tension": 120.0, "compression": 700.0}}
+        spec = {**layers(part=strong, core=weak), "limits": [{"failure": "max_principal"}, {"failure": "max_principal", "region": "part"}, {"stress": "max_principal", "upper": 900.0}]}
+>       a, b, c = run_analysis(read_analysis(spec)).summary["limits"]
+                               ^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_failure_limits.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'name': 'layers', 'part': {'type': 'drawing', 'outline': {'type': 'rectangle', 'lo': [0, 0], 'hi': [60, 20], 'names':...0, 'basis': 'made up'}}, 'core': {'E': 70000.0, 'nu': 0.0, 'strength': {'tension': 120.0, 'compression': 700.0}}}, ...}
+folder = None
+
+    def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | None = None) -> Analysis:
+        """Read and check a file (or its content as a mapping, with the ``folder`` for relative paths). Raises
+        :class:`~toporlogy.configuration.registry.ConfigError` with all problems and their places."""
+        from toporlogy.configuration.components import register_all
+        register_all()
+        if isinstance(source, Mapping):
+            raw, base, stem = dict(source), Path(folder or "."), "analysis"
+        else:
+            path = Path(source)
+            raw = read_config(path)                                               # a key given twice is an error, too
+            base, stem = Path(folder) if folder is not None else path.parent, path.stem
+        errors: list[tuple[str, str]] = []
+        for k in raw:
+            if k not in ANALYSIS_KEYS:
+                errors.append((str(k), f'unknown key "{k}"{suggest(str(k), ANALYSIS_KEYS)}'))
+        try:
+            units_module.check_schema_version(raw.get("schema_version"))
+            system = None if raw.get("units") is None else units_module.UnitSystem.from_config(raw["units"])
+        except units_module.UnitError as e:
+            raise ConfigError(str(e), "units") from e
+        context = BuildContext(extra={"folder": base})
+        with units_module.use(system):
+            a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system, raw)
+            a.spec = _rest(raw, a, errors, context)
+        if errors:
+>           raise ConfigError(errors)
+E           toporlogy.configuration.registry.ConfigError: part.inside.0.region: is missing: the name of the region inside
+
+src/toporlogy/configuration/analysis.py:892: ConfigError
+_____________________ test_fc5_a_strength_that_is_missing ______________________
+
+    def test_fc5_a_strength_that_is_missing():
+        known = {"strength": {"tension": 900.0, "compression": 900.0}}
+        one = {"strength": {"tension": 120.0}}
+        kinds = [{"failure": k} for k in ("mohr_coulomb", "von_mises")]
+    
+        def verdicts(spec):
+            return [(q["verdict"], q["why"], q["value"]) for q in run_analysis(read_analysis({**spec, "limits": kinds})).summary["limits"]]
+>       mc, vm = verdicts(layers(part=known, core=one))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_failure_limits.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_failure_limits.py:191: in verdicts
+    return [(q["verdict"], q["why"], q["value"]) for q in run_analysis(read_analysis({**spec, "limits": kinds})).summary["limits"]]
+                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'name': 'layers', 'part': {'type': 'drawing', 'outline': {'type': 'rectangle', 'lo': [0, 0], 'hi': [60, 20], 'names':...h': {'tension': 900.0, 'compression': 900.0}}, 'core': {'E': 70000.0, 'nu': 0.0, 'strength': {'tension': 120.0}}}, ...}
+folder = None
+
+    def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | None = None) -> Analysis:
+        """Read and check a file (or its content as a mapping, with the ``folder`` for relative paths). Raises
+        :class:`~toporlogy.configuration.registry.ConfigError` with all problems and their places."""
+        from toporlogy.configuration.components import register_all
+        register_all()
+        if isinstance(source, Mapping):
+            raw, base, stem = dict(source), Path(folder or "."), "analysis"
+        else:
+            path = Path(source)
+            raw = read_config(path)                                               # a key given twice is an error, too
+            base, stem = Path(folder) if folder is not None else path.parent, path.stem
+        errors: list[tuple[str, str]] = []
+        for k in raw:
+            if k not in ANALYSIS_KEYS:
+                errors.append((str(k), f'unknown key "{k}"{suggest(str(k), ANALYSIS_KEYS)}'))
+        try:
+            units_module.check_schema_version(raw.get("schema_version"))
+            system = None if raw.get("units") is None else units_module.UnitSystem.from_config(raw["units"])
+        except units_module.UnitError as e:
+            raise ConfigError(str(e), "units") from e
+        context = BuildContext(extra={"folder": base})
+        with units_module.use(system):
+            a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system, raw)
+            a.spec = _rest(raw, a, errors, context)
+        if errors:
+>           raise ConfigError(errors)
+E           toporlogy.configuration.registry.ConfigError: part.inside.0.region: is missing: the name of the region inside
+
+src/toporlogy/configuration/analysis.py:892: ConfigError
+___________________ test_fc6_a_tube_and_a_strip_that_is_warm ___________________
+
+    def test_fc6_a_tube_and_a_strip_that_is_warm():
+        """Tresca stress at the bore of a thick tube, 2 p b²/(b² − a²), and a strip in plane strain that gets warm: its
+        only stress is across the plane, − E α ΔT."""
+        tube = {"name": "tube", "plane": "strain", "part": {"type": "drawing", "outline": {"type": "circle", "centre": [0, 0], "radius": 20}, "holes": [{"type": "circle", "centre": [0, 0], "radius": 10, "name": "bore"}]},
+                "mesh": {"size": 2.0, "element": "T6", "near": {"bore": 0.8}}, "material": {"E": 210e3, "nu": 0.3, "strength": {"tension": 300.0, "compression": 300.0}},
+                "supports": [{"type": "springs", "where": "bore", "normal": 1e-3, "tangential": 1e-3}], "loads": {"p": [{"type": "pressure", "where": "bore", "value": 60.0}]},
+                "limits": [{"stress": "tresca", "upper": 300.0, "where": "bore"}, {"failure": "tresca", "where": "bore"}]}
+        a, b = run_analysis(read_analysis(tube)).summary["limits"]
+        want = 2 * 60.0 * 400.0 / 300.0
+        print("tube", a["value"], want)
+        assert abs(a["value"] / want - 1.0) < 0.01 and abs(b["value"] * 300.0 / a["value"] - 1.0) < 1e-12
+        warm = bar(0.0, plane="strain", material={"E": 200e3, "nu": 0.3, "alpha": 1e-5, "strength": {"tension": 100.0, "compression": 400.0}},
+                   supports=[{"type": "roller", "where": "left"}, {"type": "roller", "where": "bottom"}], loads={"warm": [{"type": "temperature", "value": 50.0}]},
+                   limits=[{"failure": "mohr_coulomb"}, {"failure": "max_principal"}])
+>       q = run_analysis(read_analysis(warm)).summary["limits"]
+                         ^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_failure_limits.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'name': 'bar', 'part': {'type': 'rectangle', 'size': [60, 10], 'cells': [12, 4]}, 'mesh': {'element': 'Q9'}, 'material': {'E': 200000.0, 'nu': 0.3, 'alpha': 1e-05, 'strength': {'tension': 100.0, 'compression': 400.0}}, ...}
+folder = None
+
+    def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | None = None) -> Analysis:
+        """Read and check a file (or its content as a mapping, with the ``folder`` for relative paths). Raises
+        :class:`~toporlogy.configuration.registry.ConfigError` with all problems and their places."""
+        from toporlogy.configuration.components import register_all
+        register_all()
+        if isinstance(source, Mapping):
+            raw, base, stem = dict(source), Path(folder or "."), "analysis"
+        else:
+            path = Path(source)
+            raw = read_config(path)                                               # a key given twice is an error, too
+            base, stem = Path(folder) if folder is not None else path.parent, path.stem
+        errors: list[tuple[str, str]] = []
+        for k in raw:
+            if k not in ANALYSIS_KEYS:
+                errors.append((str(k), f'unknown key "{k}"{suggest(str(k), ANALYSIS_KEYS)}'))
+        try:
+            units_module.check_schema_version(raw.get("schema_version"))
+            system = None if raw.get("units") is None else units_module.UnitSystem.from_config(raw["units"])
+        except units_module.UnitError as e:
+            raise ConfigError(str(e), "units") from e
+        context = BuildContext(extra={"folder": base})
+        with units_module.use(system):
+            a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system, raw)
+            a.spec = _rest(raw, a, errors, context)
+        if errors:
+>           raise ConfigError(errors)
+E           toporlogy.configuration.registry.ConfigError: loads.warm.0.value: unknown key "value"; loads.warm.0: needs one of change, field, from
+
+src/toporlogy/configuration/analysis.py:892: ConfigError
+__________________________ test_fc7_what_a_user_sees ___________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-934/test_fc7_what_a_user_sees0')
+capsys = <_pytest.capture.CaptureFixture object at 0x7f4e2a0bef90>
+
+    def test_fc7_what_a_user_sees(tmp_path, capsys):
+        out = {"output": {"folder": str(tmp_path)}}
+>       o, folder, code = analyse({**layers(part={"strength": {"tension": 900.0, "compression": 900.0, "basis": "made up"}}), "limits": [{"failure": "raghava", "safety": 2}], **out})
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_failure_limits.py:224: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/execution/analyse.py:759: in analyse
+    a = read_analysis(file)
+        ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'name': 'layers', 'part': {'type': 'drawing', 'outline': {'type': 'rectangle', 'lo': [0, 0], 'hi': [60, 20], 'names':....0, 'strength': {'tension': 900.0, 'compression': 900.0, 'basis': 'made up'}}, 'core': {'E': 70000.0, 'nu': 0.0}}, ...}
+folder = None
+
+    def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | None = None) -> Analysis:
+        """Read and check a file (or its content as a mapping, with the ``folder`` for relative paths). Raises
+        :class:`~toporlogy.configuration.registry.ConfigError` with all problems and their places."""
+        from toporlogy.configuration.components import register_all
+        register_all()
+        if isinstance(source, Mapping):
+            raw, base, stem = dict(source), Path(folder or "."), "analysis"
+        else:
+            path = Path(source)
+            raw = read_config(path)                                               # a key given twice is an error, too
+            base, stem = Path(folder) if folder is not None else path.parent, path.stem
+        errors: list[tuple[str, str]] = []
+        for k in raw:
+            if k not in ANALYSIS_KEYS:
+                errors.append((str(k), f'unknown key "{k}"{suggest(str(k), ANALYSIS_KEYS)}'))
+        try:
+            units_module.check_schema_version(raw.get("schema_version"))
+            system = None if raw.get("units") is None else units_module.UnitSystem.from_config(raw["units"])
+        except units_module.UnitError as e:
+            raise ConfigError(str(e), "units") from e
+        context = BuildContext(extra={"folder": base})
+        with units_module.use(system):
+            a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system, raw)
+            a.spec = _rest(raw, a, errors, context)
+        if errors:
+>           raise ConfigError(errors)
+E           toporlogy.configuration.registry.ConfigError: part.inside.0.region: is missing: the name of the region inside
+
+src/toporlogy/configuration/analysis.py:892: ConfigError
+_________________________ test_criterion_input_checks __________________________
+
+    def test_criterion_input_checks():
+        with pytest.raises(ValueError):
+            make_criterion("tsai_wu", Strength(1.0))
+        with pytest.raises(ValueError):
+            make_criterion("von_mises", OrthotropicStrength(1, 1, 1, 1, 1))
+        with pytest.raises(ValueError):
+            make_criterion("hill", Strength(1.0))
+>       assert set(CRITERIA) == {"von_mises", "tresca", "drucker_prager", "raghava", "tsai_wu"}
+E       AssertionError: assert {'drucker_pra...tsai_wu', ...} == {'drucker_pra..., 'von_mises'}
+E         
+E         Extra items in the left set:
+E         'max_principal'
+E         'mohr_coulomb'
+E         Use -v to get more diff
+
+tests/toporlogy/test_strength.py:90: AssertionError
+=============================== warnings summary ===============================
+tests/toporlogy/test_failure_limits.py::test_fc2_any_stress_in_any_axes
+  /home/claude/toporlogy/tests/toporlogy/test_failure_limits.py:70: RuntimeWarning: overflow encountered in scalar multiply
+    t = (1 if h >= 0 else -1) / (abs(h) + np.sqrt(h * h + 1))
+
+tests/toporlogy/test_strength.py::test_failure_index_gradient[drucker_prager]
+  /home/claude/toporlogy/src/toporlogy/optimization/diagnostics.py:38: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+    return {"max_rel_error": max(r["rel"] for r in rows), "directions": rows, "f": float(f)}
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_failure_limits.py::test_fc5_every_place_against_its_own_material
+FAILED tests/toporlogy/test_failure_limits.py::test_fc5_a_strength_that_is_missing
+FAILED tests/toporlogy/test_failure_limits.py::test_fc6_a_tube_and_a_strip_that_is_warm
+FAILED tests/toporlogy/test_failure_limits.py::test_fc7_what_a_user_sees - to...
+FAILED tests/toporlogy/test_strength.py::test_criterion_input_checks - Assert...
+5 failed, 24 passed, 2 warnings in 2.55s

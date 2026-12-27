@@ -1,0 +1,190 @@
+First run of tests/toporlogy/test_directional_yield.py on commit c65227f, 27 December 2026, Python 3.13, NumPy 2.5.3, one thread.
+
+.....................F.........F........                                 [100%]
+=================================== FAILURES ===================================
+___________________ test_dy3_a_material_without_a_direction ____________________
+
+    def test_dy3_a_material_without_a_direction() -> None:
+        """r = 1, 1, 1 and three equal yield stresses are J2, in a part with a hole."""
+>       j2 = run(notched({"type": "j2", "hardening": H, "saturation": 800.0, "rate": 30.0}))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_directional_yield.py:141:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_directional_yield.py:93: in run
+    return run_analysis(read_analysis(content), lambda _: None)
+                        ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+source = {'name': 'strip', 'units': {'length': 'mm', 'force': 'N'}, 'plane': 'stress', 'part': {'type': 'drawing', 'outline': {...e': 'top'}, {'to': [0, 5], 'name': 'left'}, {'to': 'start', 'centre': [0, 0], 'turn': 'right', 'name': 'hole'}]}}, ...}
+folder = None
+
+    def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | None = None) -> Analysis:
+        """Read and check a file (or its content as a mapping, with the ``folder`` for relative paths). Raises
+        :class:`~toporlogy.configuration.registry.ConfigError` with all problems and their places."""
+        from toporlogy.configuration.components import register_all
+        register_all()
+        if isinstance(source, Mapping):
+            raw, base, stem = dict(source), Path(folder or "."), "analysis"
+        else:
+            path = Path(source)
+            raw = read_config(path)                                               # a key given twice is an error, too
+            base, stem = Path(folder) if folder is not None else path.parent, path.stem
+        errors: list[tuple[str, str]] = []
+        for k in raw:
+            if k not in ANALYSIS_KEYS:
+                errors.append((str(k), f'unknown key "{k}"{suggest(str(k), ANALYSIS_KEYS)}'))
+        try:
+            units_module.check_schema_version(raw.get("schema_version"))
+            system = None if raw.get("units") is None else units_module.UnitSystem.from_config(raw["units"])
+        except units_module.UnitError as e:
+            raise ConfigError(str(e), "units") from e
+        context = BuildContext(extra={"folder": base})
+        with units_module.use(system):
+            a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system, raw)
+            a.spec = _rest(raw, a, errors, context)
+        if errors:
+>           raise ConfigError(errors)
+E           toporlogy.configuration.registry.ConfigError: part.outline.moves.4.turn: unknown key "turn"
+
+src/toporlogy/configuration/analysis.py:1289: ConfigError
+______________________ test_dy7_mistakes_have_a_place[4] _______________________
+
+law = {'type': 'hill', 'hardening': 2000.0, 'r': [1.0, -1.0, 1.0]}
+place = 'material.law.r'
+
+    @pytest.mark.parametrize("law,place", MISTAKES, ids=[f"{i}" for i in range(len(MISTAKES))])
+    def test_dy7_mistakes_have_a_place(law: dict[str, Any], place: str) -> None:
+        with pytest.raises(ConfigError) as e:
+            read_analysis(part(law, [{"type": "traction", "where": "right", "value": [1.0, 0]}]))
+>       assert place in [p for p, _ in e.value.errors]
+E       AssertionError: assert 'material.law.r' in ['material.law.r.1']
+
+tests/toporlogy/test_directional_yield.py:231: AssertionError
+==================================== PASSES ====================================
+_________________ test_dy2_strips_at_an_angle[0.0-plane-sheet] _________________
+----------------------------- Captured stdout call -----------------------------
+DY2 sheet, plane, 0: p 0.02600000 and 0.02600000, longer -4.2e-14, r 1.700000 and 1.700000
+________________ test_dy2_strips_at_an_angle[0.0-plane-printed] ________________
+----------------------------- Captured stdout call -----------------------------
+DY2 printed, plane, 0: p 0.02600000 and 0.02600000, longer -2.5e-13, r 1.000000 and 1.000000
+_________________ test_dy2_strips_at_an_angle[0.0-space-sheet] _________________
+----------------------------- Captured stdout call -----------------------------
+DY2 sheet, space, 0: p 0.02600000 and 0.02600000, longer 4.9e-15, r 1.700000 and 1.700000
+________________ test_dy2_strips_at_an_angle[0.0-space-printed] ________________
+----------------------------- Captured stdout call -----------------------------
+DY2 printed, space, 0: p 0.02600000 and 0.02600000, longer 9.1e-14, r 1.000000 and 1.000000
+________________ test_dy2_strips_at_an_angle[25.0-plane-sheet] _________________
+----------------------------- Captured stdout call -----------------------------
+DY2 sheet, plane, 25: p 0.02600000 and 0.02600000, longer -1.4e-12, r 1.386698 and 1.386698
+_______________ test_dy2_strips_at_an_angle[25.0-plane-printed] ________________
+----------------------------- Captured stdout call -----------------------------
+DY2 printed, plane, 25: p 0.02600000 and 0.02600000, longer -2.4e-12, r 1.009068 and 1.009068
+________________ test_dy2_strips_at_an_angle[25.0-space-sheet] _________________
+----------------------------- Captured stdout call -----------------------------
+DY2 sheet, space, 25: p 0.02600000 and 0.02600000, longer -1.2e-12, r 1.386698 and 1.386698
+_______________ test_dy2_strips_at_an_angle[25.0-space-printed] ________________
+----------------------------- Captured stdout call -----------------------------
+DY2 printed, space, 25: p 0.02600000 and 0.02600000, longer -2.2e-12, r 1.009068 and 1.009068
+________________ test_dy2_strips_at_an_angle[45.0-plane-sheet] _________________
+----------------------------- Captured stdout call -----------------------------
+DY2 sheet, plane, 45: p 0.02600000 and 0.02600000, longer -2.4e-13, r 1.200000 and 1.200000
+_______________ test_dy2_strips_at_an_angle[45.0-plane-printed] ________________
+----------------------------- Captured stdout call -----------------------------
+DY2 printed, plane, 45: p 0.02600000 and 0.02600000, longer -2.4e-13, r 1.141300 and 1.141300
+________________ test_dy2_strips_at_an_angle[45.0-space-sheet] _________________
+----------------------------- Captured stdout call -----------------------------
+DY2 sheet, space, 45: p 0.02600000 and 0.02600000, longer -3.9e-13, r 1.200000 and 1.200000
+_______________ test_dy2_strips_at_an_angle[45.0-space-printed] ________________
+----------------------------- Captured stdout call -----------------------------
+DY2 printed, space, 45: p 0.02600000 and 0.02600000, longer -5.6e-14, r 1.141300 and 1.141300
+________________ test_dy2_strips_at_an_angle[70.0-plane-sheet] _________________
+----------------------------- Captured stdout call -----------------------------
+DY2 sheet, plane, 70: p 0.02600000 and 0.02600000, longer -1.2e-12, r 1.738618 and 1.738618
+_______________ test_dy2_strips_at_an_angle[70.0-plane-printed] ________________
+----------------------------- Captured stdout call -----------------------------
+DY2 printed, plane, 70: p 0.02600000 and 0.02600000, longer -8.0e-14, r 1.635414 and 1.635414
+________________ test_dy2_strips_at_an_angle[70.0-space-sheet] _________________
+----------------------------- Captured stdout call -----------------------------
+DY2 sheet, space, 70: p 0.02600000 and 0.02600000, longer -1.2e-12, r 1.738618 and 1.738618
+_______________ test_dy2_strips_at_an_angle[70.0-space-printed] ________________
+----------------------------- Captured stdout call -----------------------------
+DY2 printed, space, 70: p 0.02600000 and 0.02600000, longer -1.8e-14, r 1.635414 and 1.635414
+________________ test_dy2_strips_at_an_angle[90.0-plane-sheet] _________________
+----------------------------- Captured stdout call -----------------------------
+DY2 sheet, plane, 90: p 0.02600000 and 0.02600000, longer -1.2e-11, r 2.100000 and 2.100000
+_______________ test_dy2_strips_at_an_angle[90.0-plane-printed] ________________
+----------------------------- Captured stdout call -----------------------------
+DY2 printed, plane, 90: p 0.02600000 and 0.02600000, longer -1.1e-13, r 1.914044 and 1.914044
+________________ test_dy2_strips_at_an_angle[90.0-space-sheet] _________________
+----------------------------- Captured stdout call -----------------------------
+DY2 sheet, space, 90: p 0.02600000 and 0.02600000, longer -1.2e-11, r 2.100000 and 2.100000
+_______________ test_dy2_strips_at_an_angle[90.0-space-printed] ________________
+----------------------------- Captured stdout call -----------------------------
+DY2 printed, space, 90: p 0.02600000 and 0.02600000, longer -3.6e-14, r 1.914044 and 1.914044
+_______________ test_dy4_a_part_that_is_turned_with_its_material _______________
+----------------------------- Captured stdout call -----------------------------
+DY4: 5.3e-16, plastic strain [0.03313143458846509, 0.033131434588465146, 0.02646243817752244]
+____ test_dy5_a_tube_of_a_metal_with_its_own_way_through_the_thickness[0.4] ____
+----------------------------- Captured stdout call -----------------------------
+DY5 r = 0.4: 0.9984 of 561.93 MPa
+____ test_dy5_a_tube_of_a_metal_with_its_own_way_through_the_thickness[1.0] ____
+----------------------------- Captured stdout call -----------------------------
+DY5 r = 1.0: 0.9984 of 520.25 MPa
+____ test_dy5_a_tube_of_a_metal_with_its_own_way_through_the_thickness[4.0] ____
+----------------------------- Captured stdout call -----------------------------
+DY5 r = 4.0: 1.0000 of 474.92 MPa
+_____________________________ test_dy7_the_example _____________________________
+----------------------------- Captured stdout call -----------------------------
+DY7: plastic strain 7.60e-03 built across the pull, 9.02e-03 along it
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_directional_yield.py::test_dy1_r_values_and_axes
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[0.0-plane-sheet]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[0.0-plane-printed]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[0.0-space-sheet]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[0.0-space-printed]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[25.0-plane-sheet]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[25.0-plane-printed]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[25.0-space-sheet]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[25.0-space-printed]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[45.0-plane-sheet]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[45.0-plane-printed]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[45.0-space-sheet]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[45.0-space-printed]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[70.0-plane-sheet]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[70.0-plane-printed]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[70.0-space-sheet]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[70.0-space-printed]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[90.0-plane-sheet]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[90.0-plane-printed]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[90.0-space-sheet]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle[90.0-space-printed]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy4_a_part_that_is_turned_with_its_material
+PASSED tests/toporlogy/test_directional_yield.py::test_dy5_a_tube_of_a_metal_with_its_own_way_through_the_thickness[0.4]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy5_a_tube_of_a_metal_with_its_own_way_through_the_thickness[1.0]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy5_a_tube_of_a_metal_with_its_own_way_through_the_thickness[4.0]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy6_the_stress_on_a_plane
+PASSED tests/toporlogy/test_directional_yield.py::test_dy7_mistakes_have_a_place[0]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy7_mistakes_have_a_place[1]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy7_mistakes_have_a_place[2]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy7_mistakes_have_a_place[3]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy7_mistakes_have_a_place[5]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy7_mistakes_have_a_place[6]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy7_mistakes_have_a_place[7]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy7_mistakes_have_a_place[8]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy7_mistakes_have_a_place[9]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy7_mistakes_have_a_place[10]
+PASSED tests/toporlogy/test_directional_yield.py::test_dy7_what_does_not_go_together
+PASSED tests/toporlogy/test_directional_yield.py::test_dy7_the_example
+FAILED tests/toporlogy/test_directional_yield.py::test_dy3_a_material_without_a_direction
+FAILED tests/toporlogy/test_directional_yield.py::test_dy7_mistakes_have_a_place[4]
+2 failed, 38 passed in 40.59s

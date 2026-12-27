@@ -87,7 +87,7 @@ def test_criterion_input_checks():
         make_criterion("von_mises", OrthotropicStrength(1, 1, 1, 1, 1))
     with pytest.raises(ValueError):
         make_criterion("hill", Strength(1.0))
-    assert set(CRITERIA) == {"von_mises", "tresca", "drucker_prager", "raghava", "tsai_wu"}
+    assert set(CRITERIA) == {"von_mises", "tresca", "max_principal", "mohr_coulomb", "drucker_prager", "raghava", "tsai_wu"}
 
 
 # ================================================================================ the stress field

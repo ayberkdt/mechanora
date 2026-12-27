@@ -1,6 +1,7 @@
 """GA13: gaps that examples and changed formulas found (docs/foundations/prereg/GA13_found_by_use.md)."""
 from __future__ import annotations
 
+import importlib.util
 from dataclasses import replace
 from pathlib import Path
 
@@ -10,6 +11,7 @@ import yaml
 
 from toporlogy.configuration.analysis import read_analysis
 from toporlogy.configuration.analysis_reference import write_reference
+from toporlogy.configuration.registry import ConfigError
 from toporlogy.core.drawing import Outline, circle, ellipse, polygon, spline
 from toporlogy.execution.analyse import run_analysis
 from toporlogy.fem.mesh import (
@@ -240,9 +242,9 @@ def test_fu8_spin_about_any_axis_and_a_pin_on_part_of_a_bore():
     ring.hole(circle((0.0, 0.0), 1.0, "bore"))
     flat = mesh_outline(ring, 0.3, "T6")
     whole = ElasticModel(flat, STEEL).bearing("bore", [3.0, 1.0])
-    assert not whole.notes and np.allclose(whole.fix("left").solve().reaction("left")[0], [-3.0, -1.0], atol=1e-3)
+    assert not whole.notes and not whole.warnings and np.allclose(whole.fix("left").solve().reaction("left")[0], [-3.0, -1.0], atol=1e-3)
     upper = ElasticModel(flat, STEEL).bearing(lambda x: (np.abs(np.hypot(*x.T) - 1) < 1e-9) & (x[:, 1] > 0), [3.0, 1.0])
-    assert any("not symmetric" in n for n in upper.notes)
+    assert any("not symmetric" in n for n in upper.warnings)                       # a note until FD_C05_cad_meshes.md
 
 
 def test_fu8_totals_of_forces():
@@ -291,11 +293,40 @@ def test_fu10_curved_drawings_have_one_mesh_in_any_unit():
             assert np.array_equal(mesh_outline(drawing(u), 0.7 * u, "T3").cells, want), (seed, u)
 
 
+def test_fu11_a_hole_has_names_of_its_own():
+    """A rectangular hole and a rectangle inside without ``names``: ``where: left`` is the side of the part alone. Before, the support
+    held the side of the hole too, and this plate moved by 24 % less."""
+    def plate(**more):
+        return {"name": "x", "units": {"length": "mm", "force": "N"}, "plane": "stress", "mesh": {"size": 1.0},
+                "part": {"type": "drawing", "outline": {"type": "rectangle", "lo": [0, 0], "hi": [20, 10]}, **more},
+                "material": {"E": "200 GPa", "nu": 0.3}, "supports": [{"type": "fixed", "where": "left"}],
+                "loads": {"pull": [{"type": "force", "where": "right", "force": ["1 kN", 0]}]}}
+    hole = {"type": "rectangle", "lo": [8, 3], "hi": [12, 7]}
+    mine, named = (run_analysis(read_analysis(plate(holes=[h])), lambda _: None) for h in (hole, {**hole, "names": ["b", "r", "t", "l"]}))
+    a, b = (next(iter(o.summary["cases"].values())) for o in (mine, named))
+    assert a["largest displacement"] == b["largest displacement"] and a["largest von Mises stress"] == b["largest von Mises stress"]
+    sets = mine.model.mesh.facet_sets
+    assert {"left", "right", "bottom", "top", "hole1.left", "hole1.right"} <= set(sets)
+    X = mine.model.mesh.points[np.unique(mine.model.mesh.facet_nodes(sets["left"]))]
+    assert np.abs(X[:, 0]).max() < 1e-9
+    inner = run_analysis(read_analysis(plate(inside=[{"region": "ring", **hole}])), lambda _: None).model.mesh
+    X = inner.points[np.unique(inner.facet_nodes(inner.facet_sets["left"]))]
+    assert np.abs(X[:, 0]).max() < 1e-9 and "ring.left" in {*inner.facet_sets, *inner.node_sets}
+    held = plate(inside=[{"region": "ring", **hole}])
+    held["supports"] = [{"type": "fixed", "where": "ring.left", "components": "x"}, {"type": "fixed", "where": "bottom", "components": "y"}]
+    o = run_analysis(read_analysis(held), lambda _: None)                                  # a support on a line inside ends no report
+    assert abs(next(iter(o.summary["cases"].values()))["reactions"]["ring.left"]["force"][0] + 1000.0) < 1e-6
+
+
 def test_fu9_examples_and_their_pages():
     """Every example can be read, the reference names the keys that the reader knows, the README shows a file that runs."""
     files = sorted((ROOT / "examples" / "analysis").glob("*.yaml"))
     assert len(files) >= 11
     for f in files:
+        if "type: step" in f.read_text(encoding="utf-8") and importlib.util.find_spec("gmsh") is None:
+            with pytest.raises(ConfigError, match="needs gmsh"):
+                read_analysis(f)
+            continue
         a = read_analysis(f)
         assert a.spec["limits"] or a.name.startswith("nafems"), f
     assert write_reference(ROOT / "examples" / "analysis" / "README.md", write=False)

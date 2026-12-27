@@ -1,0 +1,22 @@
+# An angle bracket whose inner corner was drawn sharp. The largest stress of the mesh lies there and is a number of the
+# mesh: with finer cells it grows without end, so a limit on it cannot be judged. What the corner does to the material is
+# judged by the mean over a distance; how long that is depends on the material and comes from tests, not from here.
+#   python -m toporlogy analyse examples/analysis/inner_corner.yaml
+name: inner_corner
+units: {length: mm, force: N}
+part:
+  type: drawing
+  outline: {type: polygon, points: [[0, 0], [60, 0], [60, 12], [12, 12], [12, 60], [0, 60]],
+            names: [bottom, tip, upper, inner, top, wall]}
+thickness: 8
+mesh: {element: T6, size: 3, near: {upper: 0.5, inner: 0.5}}
+material: {E: 72 GPa, nu: 0.33}
+supports: [{type: fixed, where: top}]
+loads:
+  push: [{type: force, where: tip, force: [0, -200]}]
+results:
+  - {stress: max_principal, take: max, name: largest of the mesh}
+  - {stress: max_principal, average: 1 mm, take: max, name: mean over 1 mm}
+limits:
+  - {stress: max_principal, upper: 160 MPa}
+  - {stress: max_principal, upper: 160 MPa, average: 1 mm}

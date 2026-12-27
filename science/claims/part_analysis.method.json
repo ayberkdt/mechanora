@@ -4,6 +4,9 @@
  "summary": "K u = f with C u = d; tie: integral(m (u_a - u_b)) = 0 for dual multipliers m; f from faces, volume and D alpha dT",
  "implementations": [
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.poisson"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.fix"
   },
   {
@@ -55,6 +58,9 @@
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.spin"
   },
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.body_load"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.temperature"
   },
   {
@@ -79,25 +85,19 @@
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.check_constraints"
   },
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.unknowns"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.fingerprint"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.case_digests"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.supports"
   },
   {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.solve"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.modes"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.mortar.clip_convex"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.mortar.mortar_weights"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.mortar.nearest_on_facets"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.files.read_mesh"
   }
  ],
  "citations": [

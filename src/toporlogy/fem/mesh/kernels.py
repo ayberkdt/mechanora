@@ -8,6 +8,16 @@ kept, never its absolute value: an inverted cell raises :class:`InvertedElementE
 Voigt order and strain convention of :mod:`toporlogy.core.tensor`: 3-D ``[εx, εy, εz, γyz, γxz, γxy]``, 2-D
 ``[εx, εy, γxy]`` (engineering shear). Element DOFs are node-major: (u, v[, w]) per node in local node order.
 2-D integrals carry the thickness ``t`` (plane stress or plane strain is decided by the D the caller passes).
+
+**Bodies of revolution.** A mesh in the plane is half of the section of the body: x is the distance from the axis x = 0
+and y runs along it (:func:`check_beside_axis`). :func:`all_around` and :func:`facets_all_around` make volumes and areas
+of the whole turn, dV = 2π x dA, so that every integral above is one over the whole body. There are four strains,
+``[εx, εy, εz, γxy]`` with z around the axis and εz = u/x (:func:`ring_strain_matrix`).
+
+**Cells that keep their volume.** A material that hardly changes its volume makes cells stiff that ask for this at more
+points than their displacements can serve. :func:`mean_volume` replaces a change of volume in every cell by the nearest
+constant or linear function, :func:`soft_strains` does so in strain matrices (B̄ of Hughes 1980), and
+:func:`volume_degrees` knows what each kind of cell can bear (``docs/foundations/prereg/FD_M03_rubber.md``).
 """
 from __future__ import annotations
 
@@ -17,13 +27,18 @@ from typing import Any
 import numpy as np
 
 from toporlogy.core.mass_properties import ElementMoments
-from toporlogy.fem.mesh.quadrature import QuadratureRule, rule
+from toporlogy.core.tensor import voigt_pairs
+from toporlogy.fem.mesh.quadrature import QuadratureRule, rule, symmetric_rule
 from toporlogy.fem.mesh.reference import ReferenceElement, get
+from toporlogy.references import cite
 
 __all__ = ["InvertedElementError", "DegenerateElementError", "DETJ_TOL", "Geometry", "geometry", "check_jacobian",
            "element_scale", "strain_matrix", "stiffness", "mass", "cell_moments", "lumped_mass_hrz", "conduction",
            "body_load", "FacetGeometry", "facet_geometry", "facet_load", "facet_mass", "facet_reference", "gradients",
-           "stiffness_degree", "is_curved", "default_degree", "BLOCK_BYTES", "cell_blocks", "btcb", "bts", "part_of"]
+           "stiffness_degree", "is_curved", "default_degree", "BLOCK_BYTES", "cell_blocks", "btcb", "bts", "part_of",
+           "cell_rule", "check_beside_axis", "all_around", "facets_all_around", "ring_strain_matrix", "ring_degree",
+           "prestress_stiffness", "NEARLY_CONSTANT_VOLUME", "volume_degrees", "mean_volume", "mean_volume_back",
+           "soft_strains", "volume_basis", "volume_fit"]
 
 DETJ_TOL = 1e-12
 """detJ < −DETJ_TOL · s_e is an inverted cell, |detJ| ≤ DETJ_TOL · s_e a degenerate one; s_e = (longest edge)^dim."""
@@ -94,9 +109,23 @@ class Geometry:
     dV: np.ndarray
 
 
-def part_of(g: Geometry, cells: slice) -> Geometry:
+def part_of(g: Geometry, cells: slice | np.ndarray) -> Geometry:
     """The data of some of the cells."""
     return replace(g, x=g.x[cells], J=g.J[cells], detJ=g.detJ[cells], dNdx=g.dNdx[cells], dV=g.dV[cells])
+
+
+def check_beside_axis(X: np.ndarray) -> None:
+    """Refuse cells with nodes ``X`` (ne, n_nodes, 2) of a body of revolution that reach over the axis x = 0."""
+    over = (X[..., 0] < -1e-9 * float(np.ptp(X.reshape(-1, 2), axis=0).max())).any(axis=1)
+    if over.any():
+        bad = np.flatnonzero(over)
+        raise InvertedElementError(f"{len(bad)} cell(s) of a body of revolution reach over the axis x = 0, first: "
+                                   f"{bad[:10].tolist()}", bad)
+
+
+def all_around(g: Geometry) -> Geometry:
+    """``g`` for a body of revolution: dV is the volume of the ring that a point makes, 2π x dA."""
+    return replace(g, dV=2.0 * np.pi * g.x[..., 0] * g.dV)
 
 
 def _jacobian(X: np.ndarray, dN: np.ndarray) -> np.ndarray:
@@ -125,19 +154,30 @@ def geometry(ref: ReferenceElement, X: np.ndarray, q: QuadratureRule, cells: np.
 
 
 def stiffness_degree(ref: ReferenceElement) -> int:
-    """Quadrature degree that integrates Bᵀ D B exactly on affine simplices / parallelograms."""
+    """Quadrature degree that integrates Bᵀ D B exactly on affine simplices / parallelograms. T11 would need 6 for the
+    square of its bubble alone; 5 are enough for all products with the other functions and a linear stress."""
+    if ref.bubble:
+        return 4 if ref.dim == 2 else 5
     return 2 * ref.degree if ref.kind == "Q" else 2 * (ref.degree - 1)
+
+
+def cell_rule(ref: ReferenceElement, X: np.ndarray, around: bool = False) -> QuadratureRule:
+    """The points for the stiffness of cells ``X`` if none are asked for: :func:`rule` with :func:`default_degree`;
+    around an axis and in T7 and T11 a rule that is the same from every corner."""
+    if not (around or ref.bubble):
+        return rule(ref.cell, default_degree(ref, X))
+    return symmetric_rule(ref.cell, stiffness_degree(ref) if ref.bubble else ring_degree(ref))
 
 
 def is_curved(ref: ReferenceElement, X: np.ndarray, rtol: float = 1e-12) -> bool:
     """Whether any cell's higher-order nodes lie off the straight-sided (vertex-interpolated) position by more than
-    ``rtol`` of the cell scale. X: (ne, n_nodes, dim) cell node coordinates."""
+    ``rtol`` of the longest edge of the cell. X: (ne, n_nodes, dim) cell node coordinates."""
     if ref.degree == 1:
         return False
     W = ref.vertex_weights()
     Xn = np.einsum("nv,evi->eni", W, X[:, :ref.n_vertices])
     dev = np.abs(X - Xn).max(axis=(1, 2))
-    return bool(np.any(dev > rtol * element_scale(ref, X)))
+    return bool(np.any(dev > rtol * element_scale(ref, X) ** (1.0 / ref.dim)))
 
 
 def default_degree(ref: ReferenceElement, X: np.ndarray) -> int:
@@ -148,6 +188,99 @@ def default_degree(ref: ReferenceElement, X: np.ndarray) -> int:
     if ref.name == "T10" and is_curved(ref, X):
         d += 1
     return d
+
+
+def ring_degree(ref: ReferenceElement) -> int:
+    """Quadrature degree of the stiffness of a body of revolution. The way around adds one to :func:`stiffness_degree`,
+    which the points of quadrilaterals hold already. Triangles get two more: one point would leave a linear one a motion
+    without energy, and quadratic ones with curved sides need it for a constant stress."""
+    return stiffness_degree(ref) + (1 if ref.kind == "Q" else 2)
+
+
+def ring_strain_matrix(g: Geometry) -> np.ndarray:
+    """B (ne, nq, 4, 2 · n_nodes) of a body of revolution for the strains ∂u/∂x, ∂v/∂y, u/x, ∂u/∂y + ∂v/∂x. On the axis,
+    where u = 0, u/x is its limit ∂u/∂x."""
+    ne, nq, n, _ = g.dNdx.shape
+    B = np.zeros((ne, nq, 4, 2 * n))
+    B[..., [0, 1, 3], :] = strain_matrix(g.dNdx)
+    x = g.x[..., 0]
+    far = x > 1e-9 * np.abs(g.x[..., 0]).max(initial=0.0)
+    around = np.divide(np.broadcast_to(g.N, (ne, nq, n)), np.where(far, x, 1.0)[..., None])
+    B[..., 2, 0::2] = np.where(far[..., None], around, g.dNdx[..., 0])
+    return B
+
+
+NEARLY_CONSTANT_VOLUME = 0.45
+"""Poisson's ratio from which on the cells of a part change their volume together (bulk over shear modulus 29/3)."""
+
+
+def volume_degrees(ref: ReferenceElement, nu: np.ndarray) -> np.ndarray:
+    """(cells,) what :func:`mean_volume` does with cells of Poisson's ratio ``nu``: −1 nothing, below
+    :data:`NEARLY_CONSTANT_VOLUME`; otherwise 0, a constant change of volume, in Q4 and H8 and 1, a linear one, in Q9,
+    T7 and T11. T3, T4, T6 and T10 have no such pair that is good: the first two are too stiff in any case, the others
+    are with a linear one, and with a constant one their stresses lose an order (T7 and T11 are made for this)."""
+    kept = ref.degree - 1 if ref.kind == "Q" or ref.bubble else -1
+    return np.where(np.asarray(nu, float) >= NEARLY_CONSTANT_VOLUME - 1e-12, kept, -1)
+
+
+def volume_basis(g: Geometry, own: Geometry, degree: Any) -> np.ndarray:
+    """(cells, points of ``g``, n) the functions 1 and, for cells of ``degree`` 1, the coordinates."""
+    d = np.asarray(degree)
+    if not (d == 1).any():
+        return np.ones((*g.x.shape[:2], 1))
+    middle = np.einsum("eqi,eq->ei", own.x, own.dV) / own.dV.sum(axis=1)[:, None]
+    size = np.ptp(own.x, axis=1).max(axis=1)
+    P = np.concatenate([np.ones((*g.x.shape[:2], 1)), (g.x - middle[:, None]) / size[:, None, None]], axis=2)
+    if d.ndim:
+        P[d < 1, :, 1:] = 0.0
+    return P
+
+
+def volume_fit(own: Geometry, degree: Any) -> tuple[np.ndarray, np.ndarray]:
+    """Weighted functions (cells, n, points) and their matrix (cells, n, n)."""
+    P = volume_basis(own, own, degree)
+    PW = np.swapaxes(P, 1, 2) * own.dV[:, None]
+    A = PW @ P
+    if np.ndim(degree) and A.shape[1] > 1:
+        few, i = np.flatnonzero(np.asarray(degree) < 1), np.arange(1, A.shape[1])
+        A[few[:, None], i, i] = 1.0                                                     # functions that are not there
+    return PW, A
+
+
+def mean_volume(v: np.ndarray, own: Geometry, degree: Any, g: Geometry | None = None,
+                there: np.ndarray | None = None) -> np.ndarray:
+    """``v`` (cells, points of ``own``, m) replaced by the nearest polynomials of ``degree`` (0 or 1; one number or one
+    per cell), at the points of ``g`` (default ``own``). Cells of degree −1 keep ``v``, or ``there`` at the points of
+    ``g``. Nearest: the smallest mean square over the volume of the cell."""
+    PW, A = volume_fit(own, degree)
+    out = volume_basis(own if g is None else g, own, degree) @ np.linalg.solve(A, PW @ v)
+    if np.ndim(degree):
+        kept = np.asarray(degree) < 0
+        out[kept] = (v if there is None else there)[kept]
+    return np.asarray(out)
+
+
+def mean_volume_back(y: np.ndarray, own: Geometry, degree: Any) -> np.ndarray:
+    """The transposed of :func:`mean_volume` at its own points: Σ_q y_q (mean v)_q = Σ_q (back y)_q v_q."""
+    PW, A = volume_fit(own, degree)
+    out = np.swapaxes(PW, 1, 2) @ np.linalg.solve(A, np.swapaxes(volume_basis(own, own, degree), 1, 2) @ y)
+    if np.ndim(degree):
+        kept = np.asarray(degree) < 0
+        out[kept] = y[kept]
+    return np.asarray(out)
+
+
+@cite("hughes_1980")
+def soft_strains(B: np.ndarray, own: Geometry, degree: Any, n: int, g: Geometry | None = None,
+                 there: np.ndarray | None = None) -> np.ndarray:
+    """Strain matrices ``B`` (cells, points of ``own``, k, …) whose change of volume, the sum of the first ``n`` rows,
+    is that of :func:`mean_volume`; what it differs by is shared by these rows, so shears and differences of the normal
+    strains stay. ``there``: the matrices at the points of ``g``, which are changed and returned instead."""
+    out = B if g is None or there is None else there
+    b = B[:, :, :n].sum(axis=2)
+    old = b if out is B else out[:, :, :n].sum(axis=2)
+    out[:, :, :n] += ((mean_volume(b, own, degree, None if out is B else g, old) - old) / float(n))[:, :, None]
+    return out
 
 
 def strain_matrix(dNdx: np.ndarray) -> np.ndarray:
@@ -233,14 +366,30 @@ def _per_cell(D: np.ndarray, ne: int, k: int) -> np.ndarray:
     raise ValueError(f"D must be ({k}, {k}) or ({ne}, {k}, {k}), got {D.shape}")
 
 
-def stiffness(g: Geometry, D: np.ndarray, thickness: float = 1.0) -> np.ndarray:
-    """Element stiffness (ne, nloc, nloc), ``Σ_q Bᵀ D B dV`` (· t in 2-D); D (k, k) or one per cell (ne, k, k)."""
+def stiffness(g: Geometry, D: np.ndarray, thickness: float = 1.0, B: np.ndarray | None = None) -> np.ndarray:
+    """Element stiffness (ne, nloc, nloc), ``Σ_q Bᵀ D B dV`` (· t in 2-D); D (k, k) or one per cell (ne, k, k); ``B``
+    (ne, nq, k, nloc) other than :func:`strain_matrix`."""
     dim = g.ref.dim
-    B = strain_matrix(g.dNdx)                                    # (ne, nq, k, nloc)
+    B = strain_matrix(g.dNdx) if B is None else B
     Dc = _per_cell(D, B.shape[0], B.shape[2])
     w = g.dV * (thickness if dim == 2 else 1.0)
     K = np.einsum("eqki,ekl,eqlj,eq->eij", B, Dc, B, w, optimize=True)
     return 0.5 * (K + np.swapaxes(K, 1, 2))
+
+
+def prestress_stiffness(dNdx: np.ndarray, s: np.ndarray, w: np.ndarray) -> np.ndarray:
+    """What the stresses ``s`` (ne, nq, Voigt) that are there already add to the stiffness, ``Σ_q ∂N_a/∂x_i s_ij
+    ∂N_b/∂x_j w`` in every component (ne, nn · dim, nn · dim); ``dNdx`` (ne, nq, nn, dim), ``w`` the volumes."""
+    ne, nq, nn, dim = dNdx.shape
+    S = np.zeros((ne, nq, dim, dim))
+    for v, (i, j) in enumerate(voigt_pairs(dim)):
+        S[..., i, j] = S[..., j, i] = s[..., v]
+    out = np.zeros((ne, nn, dim, nn, dim))
+    for b in cell_blocks(ne, 8 * nq * len(voigt_pairs(dim)) * nn * dim):
+        k = btcb(np.ascontiguousarray(dNdx[b].transpose(0, 1, 3, 2)), S[b], w[b])
+        for c in range(dim):
+            out[b, :, c, :, c] = k
+    return out.reshape(ne, nn * dim, nn * dim)
 
 
 def mass(g: Geometry, rho: float | np.ndarray = 1.0, ncomp: int | None = None, thickness: float = 1.0) -> np.ndarray:
@@ -360,6 +509,11 @@ def facet_geometry(facet_ref: ReferenceElement, Xf: np.ndarray, cell_centroid: n
     side = np.einsum("fi,fi->f", flat, V.mean(axis=1) - cell_centroid)
     n = np.where((side < 0)[:, None, None], -n, n)
     return FacetGeometry(facet_ref, x, n, q.weights[None, :] * js, N)
+
+
+def facets_all_around(fg: FacetGeometry) -> FacetGeometry:
+    """``fg`` for a body of revolution: dS is the area of the ring that a point makes, 2π x ds."""
+    return replace(fg, dS=2.0 * np.pi * np.maximum(fg.x[..., 0], 0.0) * fg.dS)
 
 
 def facet_load(fg: FacetGeometry, traction: Any = None, pressure: Any = None, ncomp: int | None = None,

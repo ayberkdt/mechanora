@@ -28,20 +28,19 @@ LAWS: dict[str, Callable[[], Any]] = {
     "finite J2": lambda: FiniteJ2Hencky(K, G, SY, hardening=2e9)}
 
 
-def old_start(self: HistoryProblem, kind: str, prob: Any, pd: np.ndarray) -> np.ndarray | None:
+def old_start(self: HistoryProblem, kind: str, prob: Any) -> np.ndarray | None:
     """``HistoryProblem._start`` before this slice, for the start "tangent"; the others are those of the class."""
-    if kind != "tangent" or not len(prob.free):
-        return NEW(self, kind, prob, pd)
-    u0, free = self.u, prob.free
-    dp = prob.u[pd] - u0[pd]
+    if kind != "tangent" or not prob.on.n:
+        return NEW(self, kind, prob)
+    u0 = self.u
     try:
         lin = prob.at(u0)
     except ConstitutiveFailure:
         return None
     prob.scale = max(prob.scale, float(np.abs(lin.aux[2]).max()))
     tangent = [prob.assemble(lin)]
-    rhs = lin.residual + tangent[0][free][:, pd] @ dp
-    return np.asarray(u0[free] - prob.solve_with(tangent.pop(), rhs))
+    rhs = lin.residual + prob.on.push(tangent[0], u0)
+    return np.asarray(u0[prob.on.free] - prob.solve_with(tangent.pop(), rhs))
 
 
 NEW = HistoryProblem._start

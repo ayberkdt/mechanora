@@ -11,6 +11,8 @@ Reference cells: line, quadrilateral and hexahedron are ``[-1, 1]^d``; triangle 
   (, p + 2) in r, s (, t), so the number of points per direction is chosen for exactness up to the requested degree.
   The classical centroid rule (degree 1), the 3-point triangle rule at (1/6, 1/6) … (degree 2) and the 4-point Keast
   rule (degree 2, the constants of :mod:`toporlogy.post.verify`) are used where they suffice.
+* The collapsed rules do not treat the corners of a cell alike. An integrand that is no polynomial then depends on the
+  corner that a cell begins with; :func:`symmetric_rule` has the triangle with six points (degree 4) for these.
 
 Exactness of every rule up to its declared degree is a test (``tests/toporlogy/test_mesh_elements.py``, E5).
 """
@@ -19,12 +21,13 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from functools import cache
+from itertools import combinations
 
 import numpy as np
 
 from toporlogy.references import cite
 
-__all__ = ["QuadratureRule", "gauss_legendre", "rule", "MEASURE"]
+__all__ = ["QuadratureRule", "gauss_legendre", "rule", "symmetric_rule", "MEASURE"]
 
 MEASURE = {"line": 2.0, "quad": 4.0, "hex": 8.0, "tri": 0.5, "tet": 1.0 / 6.0}
 _DIM = {"line": 1, "quad": 2, "hex": 3, "tri": 2, "tet": 3}
@@ -108,6 +111,37 @@ def _rule_cached(cell: str, degree: int) -> QuadratureRule:
         return QuadratureRule(cell, P, np.full(4, 1 / 24), 2, "keast 4-point")
     P, W = _collapsed(cell, degree)
     return QuadratureRule(cell, P, W, degree, f"collapsed gauss-legendre ({len(W)} points)")
+
+
+_TET14 = ((0.3108859192633006098, 0.0187813209530026418), (0.092735250310891226402, 0.012248840519393658257),
+          (0.045503704125649649492, 0.007091003462846911073))
+"""Distances and weights of the 14 points of degree 5: two orbits (a, a, a, 1 - 3a), one (a, a, 1/2 - a, 1/2 - a)."""
+
+
+@cite("dunavant_1985", "walkington_2000", note="six points of degree 4 on the triangle, from their closed form; 14 of "
+      "degree 5 on the tetrahedron, solved again from the 56 moments in forty digits")
+def symmetric_rule(cell: str, degree: int) -> QuadratureRule:
+    """:func:`rule` with points that stay the same when the cell is turned: hypercubes, triangles up to degree 4 and
+    tetrahedra up to 5."""
+    if cell == "tet" and 2 < degree <= 5:
+        a, w = np.array(_TET14).T
+        corner = [np.where(np.eye(4)[i] > 0.0, 1.0 - 3.0 * a[k], a[k]) for k in (0, 1) for i in range(4)]
+        edge = [np.where(np.isin(np.arange(4), pair), a[2], 0.5 - a[2]) for pair in combinations(range(4), 2)]
+        return QuadratureRule(cell, np.array(corner + edge)[:, 1:], np.repeat(w, (4, 4, 6)), 5, "tetrahedron 14-point")
+    if cell != "tri" or degree <= 2:
+        if cell == "tet" and degree > 2:
+            raise ValueError("no symmetric rule for a tetrahedron above degree 5")
+        return rule(cell, degree)
+    if degree > 4:
+        raise ValueError(f"no symmetric rule for a triangle above degree 4, got {degree}")
+    r = math.sqrt(10.0)
+    P, W = [], []
+    for sign in (1.0, -1.0):
+        a = (8.0 - r + sign * math.sqrt(38.0 - 44.0 * math.sqrt(0.4))) / 18.0
+        w = (620.0 + sign * math.sqrt(213125.0 - 53320.0 * r)) / 7440.0
+        P += [(a, a), (1.0 - 2.0 * a, a), (a, 1.0 - 2.0 * a)]
+        W += [w] * 3
+    return QuadratureRule(cell, np.array(P), np.array(W), 4, "triangle 6-point")
 
 
 def rule(cell: str, degree: int) -> QuadratureRule:

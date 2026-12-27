@@ -1,0 +1,277 @@
+# Measured data to compare with. What each entry has to say and what the states mean: toporlogy.configuration.datasets.
+# The pages were read through a web reader on the day given; the workspace itself cannot reach zenodo.org or
+# data.mendeley.com (its network settings refuse both), so no file of a set that is "ready" was downloaded or seen.
+sets:
+  plate_free_delft:
+    family: plate modal
+    state: ready
+    access: open
+    kind: experiment
+    title: "Impact hammer test of an Aluminium 6082 T6 plate, 260 x 246 x 1.5 mm, free boundary conditions (Castro, TU Delft)"
+    link: https://doi.org/10.5281/zenodo.7758683
+    licence: CC BY 4.0
+    checked: 2026-12-26
+    read: the page of the record
+    measured: {hammer force: N, acceleration: m/s^2, time: s}
+    specimens: "one plate, Al 6082-T6, 260 x 246 mm, thickness 1.50 mm (+-0.01 mm)"
+    conditions: "hung on soft cotton wires at two corners; accelerometer at a corner (point 5), hammer at a grid of 5 x 5 points; 32 768 samples over 3.84 s"
+    repeats: three time histories at every point
+    uncertainty: "sensitivity of the accelerometer +-10 %; E = 70 GPa, nu = 0.33 and rho = 2700 kg/m^3 are nominal values of the page"
+    numbers_seen: none
+    split: "nothing is fitted before the comparison; the prediction of docs/olcumler/ed1_kor_tahmin.py was written down on 25 December 2026. The ratios of the frequencies are the test, because E is nominal"
+    compare_with: fem/modal_analysis.py:modal_analysis
+    notes: "ED1 of docs/structural_dynamics/EXPERIMENTAL_DATA_CATALOG.md. Not on the page: the mass of the accelerometer"
+  plate_four_bolts_wildau:
+    family: plate modal
+    state: blocked
+    access: open, licence not seen
+    kind: experiment
+    title: "Full-field laser-Doppler-vibrometry FRF dataset for a four-bolt aluminum plate under bolt-torque variation"
+    link: https://zenodo.org/records/20038951
+    licence: not seen
+    checked: 2026-12-26
+    read: "the table of specifications in arXiv 2609.05378"
+    measured: {displacement over force: m/N, frequency: Hz}
+    specimens: one aluminium plate with four bolts
+    conditions: "free on soft sponges, automatic hammer, scanning vibrometer; torque of the bolts varied, up to two of them loose"
+    repeats: not stated in what was read
+    uncertainty: not stated in what was read
+    numbers_seen: none
+    split: "all bolts tight may calibrate the joint, loose bolts are kept for the comparison"
+    compare_with: "none yet: joints with loose bolts are D-tasks of the plan"
+    blocker: the licence of the record was not seen; look at it before the files are used
+  cyclic_steel_epfl:
+    family: cyclic metal
+    state: ready
+    access: open
+    kind: experiment
+    title: "Database of Uniaxial Cyclic and Tensile Coupon Tests for Structural Metallic Materials (Hartloper, Ozden, de Castro e Sousa, Lignos)"
+    link: https://doi.org/10.5281/zenodo.6965147
+    licence: CC BY 4.0
+    checked: 2026-12-26
+    read: "the page of the record and the abstract of the paper, doi 10.1061/JSENDH.STENG-12037"
+    measured: {true stress: MPa, true strain: "1", engineering stress: MPa, force: kN, time: s}
+    specimens: "round coupons M8, M12, M20 of 11 structural steels and one iron-based shape memory alloy; 353 tests"
+    conditions: "tension or one of nine cyclic histories as in earthquakes, named LP_<number>; the temperature is recorded in some files"
+    repeats: "several tests of one steel and one history; the file of the campaigns has their number and a coefficient of variation of yield stress and modulus"
+    uncertainty: "the reduced data keep the strain energy within 0.5 % of the full ones; nothing is said about the accuracy of force and strain"
+    numbers_seen: summary
+    split: "per steel: the tension tests and two cyclic histories, chosen by their numbers before a curve is looked at, may fit a law; all other histories of that steel are kept for the comparison; no test is used for both"
+    compare_with: core/cyclic_plasticity.py:Chaboche
+    files:
+      Clean_Data_v1-0-0.zip: {}
+      Overall_Summary_2022-08-30_v1-0-0.csv: {}
+      Summarized_Mechanical_Props_Campaign_2022-08-30_v1-0-0.csv: {}
+    notes: "seen of the numbers: the abstract says that S355 has a yield stress of 305 to 430 MPa and E of 190 to 230 GPa. The task that needs this set is M02"
+  crack_growth_fatacrack:
+    family: crack growth
+    state: ready
+    access: open
+    kind: experiment
+    title: "Multi-partner benchmark experiment of fatigue crack growth measurements from GDR 3651 FATACRACK"
+    link: https://doi.org/10.5281/zenodo.3891441
+    licence: CC BY 4.0
+    checked: 2026-12-26
+    read: the page of the record
+    measured: {crack path: mm, range of the stress intensity factor: not stated, crack growth rate: not stated}
+    specimens: "a stainless steel and an aluminium alloy, two geometries that make the crack turn; the grades and drawings are in the PDF of the record"
+    conditions: "two levels of the largest load; three of the eight combinations have results in detail"
+    repeats: "about ten laboratories with their own instruments"
+    uncertainty: "the differences between the laboratories; the page names the instruments and unequal loads as reasons"
+    numbers_seen: none
+    split: "the growth law of a material may be fitted to one combination, path and rate of the other two are kept; whole laboratories are left out to see the scatter"
+    compare_with: "none yet: crack paths are F03 and F04 of the plan (fem/mesh/jintegral.py gives the stress intensity)"
+    files: {data.zip: {}, Fatigue_Crack_Propagation_Benchmark.pdf: {}, figures.zip: {}}
+  open_hole_three_layups:
+    family: open hole laminate
+    state: ready
+    access: open
+    kind: experiment
+    title: "Experimental data on fracture of open-hole composite laminates subjected to tension loading (Zheng Li, Xianyue Su and others 2021)"
+    link: https://doi.org/10.17632/bxrwgtynp6.1
+    licence: CC BY 4.0
+    checked: 2026-12-26
+    read: the page of the record; its list of files was empty in the reader
+    measured: {force: kN, displacement: mm, strain at gauges: "1"}
+    specimens: "large open-hole CFRP laminates, three lay-ups; material, dimensions and the number of specimens are in the Excel file or the paper"
+    conditions: tension to fracture, image correlation and strain gauges at several places
+    repeats: not stated on the page
+    uncertainty: not stated on the page
+    numbers_seen: none
+    split: "ply properties from another source; one lay-up may calibrate a length, the other two are kept for the comparison"
+    compare_with: fem/mesh/open_hole.py:OpenHole
+  open_hole_im7_camanho:
+    family: open hole laminate
+    state: in use
+    access: in the repository
+    kind: experiment
+    title: "P. P. Camanho, P. Maimi, C. G. Davila (2007), Prediction of size effects in notched laminates using continuum damage mechanics, Composites Science and Technology 67(13):2715-2727, accepted manuscript"
+    link: https://ntrs.nasa.gov/citations/20070035071
+    licence: "accepted manuscript on the NASA technical reports server; single measured values are quoted with their source"
+    checked: 2026-12-24
+    read: "Table 7 and Section 2.2 of the manuscript, by an automatic reader, in two separate readings with the same numbers"
+    measured: {strength: MPa, diameter: mm, width: mm}
+    specimens: "quasi-isotropic IM7/8552, width 6 diameters"
+    conditions: tension at room temperature
+    repeats: five specimens for each hole
+    uncertainty: standard deviation in the table
+    numbers_seen: all
+    split: "the hole of 6 mm fits the length, the others are kept"
+    compare_with: fem/mesh/open_hole.py:OpenHole
+    folder: examples/foundations/measured/im7_8552_open_hole_camanho_2007
+    tests: [test_open_hole.py, test_ply_damage.py]
+  open_hole_im7_wisnom:
+    family: open hole laminate
+    state: in use
+    access: in the repository
+    kind: experiment
+    title: "M. R. Wisnom, S. R. Hallett and others (2010), Scaling effects in notched composites, Journal of Composite Materials, preprint"
+    link: https://research-information.bris.ac.uk/ws/files/22917156/Wisnom_JCM_2010_Notched_scaling_overview_preprint.pdf
+    licence: "author's preprint in the repository of the University of Bristol; five measured mean values are quoted with their source"
+    checked: 2026-12-24
+    read: "Table 1, row t = 4 mm of the sublaminate-scaled laminates, and the description of the tests, by an automatic reader. The rows for 1, 2 and 8 mm came out garbled and were not used. The row used agrees with a statement of the text: 31 % less strength from 3.175 to 25.4 mm"
+    measured: {strength: MPa, diameter: mm, width: mm}
+    specimens: "quasi-isotropic IM7/8552, width 5 diameters, hole 3.175 to 12.7 mm"
+    conditions: tension at room temperature
+    repeats: six specimens for each hole
+    uncertainty: coefficient of variation in the table
+    numbers_seen: all
+    split: "nothing of this set is fitted; all holes validate"
+    compare_with: fem/mesh/open_hole.py:OpenHole
+    folder: examples/foundations/measured/im7_8552_open_hole_wisnom_2010
+    tests: [test_open_hole.py, test_ply_damage.py]
+  ply_im7_camanho:
+    family: ply properties
+    state: in use
+    access: in the repository
+    kind: experiment
+    title: "P. P. Camanho, P. Maimi, C. G. Davila (2007), Prediction of size effects in notched laminates using continuum damage mechanics, Composites Science and Technology 67(13):2715-2727, accepted manuscript"
+    link: https://ntrs.nasa.gov/citations/20070035071
+    licence: "accepted manuscript on the NASA technical reports server; single measured values are quoted with their source"
+    checked: 2026-12-24
+    read: "Tables 1, 2, 3 and 5 of the manuscript, by an automatic reader, in two separate readings with the same numbers"
+    measured: {E1: GPa, E2: GPa, G12: GPa, strengths: MPa, fracture energies: kJ/m^2}
+    specimens: unidirectional and cross-ply coupons
+    conditions: room temperature
+    repeats: not stated in the table
+    uncertainty: standard deviations in the tables; none for the two fracture energies of the matrix
+    numbers_seen: all
+    split: "input of a model; nothing is compared with it"
+    compare_with: core/ply_damage.py:LaminateDamage
+    folder: examples/foundations/measured/im7_8552_ply_camanho_2007
+    tests: [test_open_hole.py]
+  in625_orientation:
+    family: static metal
+    state: in use
+    access: in the repository
+    kind: experiment
+    title: "N. Moser, J. Benzing, O. L. Kafka, J. Weaver, N. Derimow, R. Rentz, N. Hrabe (2024), AM Bench 2022 Macroscale Tensile Challenge at Different Orientations (CHAL-AMB2022-04-MaTTO) and Summary of Predictions, Integrating Materials and Manufacturing Innovation 13:155-174"
+    link: https://doi.org/10.1007/s40192-023-00333-3
+    licence: "CC BY 4.0"
+    checked: 2026-12-24
+    read: "Tables 3 and 4 with their notes, the sections on the build, the specimens and the tests, and the published correction (doi 10.1007/s40192-024-00346-6), which concerns the chemical composition only"
+    measured: {E: GPa, yield stress: MPa, stress at 5 10 and 20 percent: MPa, ultimate: MPa}
+    specimens: "miniature specimens, 1.5 mm thick, 3 mm gauge length, three blocks, four specimens each"
+    conditions: "tension at room temperature, about 0.001 1/s, angle to the build direction"
+    repeats: twelve (nine at 30 degrees)
+    uncertainty: standard deviation over the specimens
+    numbers_seen: all
+    split: "0, 45 and 90 degrees calibrate, the other angles validate; fixed before the tables were read"
+    compare_with: core/cyclic_plasticity.py:Chaboche
+    folder: examples/foundations/measured/in625_orientation_moser_2024
+    tests: [test_in625_orientation.py]
+  sandwich_syntactic_foam:
+    family: sandwich bending
+    state: blocked
+    access: open, licence not seen
+    kind: experiment
+    title: "Data characterizing flexural properties of Al/Al2O3 syntactic foam core metal matrix sandwich (Omar and others 2015)"
+    link: https://pmc.ncbi.nlm.nih.gov/articles/PMC4773369
+    licence: not seen
+    checked: 2026-12-26
+    read: the article in PubMed Central
+    measured: {force: N, displacement: mm}
+    specimens: "five beams 110 x 15 x 11 mm; one layer of carbon fabric on each side of a core of aluminium with hollow alumina spheres"
+    conditions: "three-point bending, span 80 mm, rollers of 12.5 mm; the rate is not reported"
+    repeats: five
+    uncertainty: "strength and modulus with a +- that is not called a standard deviation"
+    numbers_seen: summary
+    split: "faces and core would have to be calibrated on their own, but the article has no tests of them"
+    compare_with: core/sandwich.py:SandwichSection
+    blocker: "the licence is not on the page that was read, and without tests of the core alone its stiffness would be fitted to the same five curves that are to be predicted"
+  sandwich_printed_cores:
+    family: sandwich bending
+    state: blocked
+    access: open, licence not seen
+    kind: experiment
+    title: "Lightweight hybrid composite sandwich structures with additively manufactured cellular cores (Fores-Garriga, Gomez-Gras, Perez 2023)"
+    link: https://doi.org/10.17632/x4gwwdf3km.2
+    licence: not seen
+    checked: 2026-12-26
+    read: the summary of the record in a search
+    measured: {force: not stated, displacement: not stated}
+    specimens: "CFRP faces on printed cores with cells in two and three dimensions, several densities"
+    conditions: bending
+    repeats: not stated in what was read
+    uncertainty: not stated in what was read
+    numbers_seen: none
+    split: "one density of a core may calibrate it, the others are kept for the comparison"
+    compare_with: core/sandwich.py:SandwichSection
+    blocker: licence, dimensions and the kind of bending were not seen
+  tube_screens_and_backings:
+    family: acoustic tube
+    state: ready
+    access: open
+    kind: experiment
+    title: "Statistical characterisation and responses of acoustic screens and two-layers systems (Gaborit, Jaouen, Dazel, Goransson)"
+    link: https://doi.org/10.5281/zenodo.3967083
+    licence: CC BY 4.0
+    checked: 2026-12-26
+    read: the page of the record
+    measured: {absorption: "1", reflection: "1", surface impedance over that of air: "1", frequency: Hz}
+    specimens: "a woven and a non-woven film, 40 samples of each; melamine foam (3 samples) and glass wool (2 samples) behind them"
+    conditions: "impedance tube of 44.44 mm with three microphones, 4 to 4520 Hz; the film before 200 mm of air, before a rigid wall, on foam and on glass wool"
+    repeats: "40 samples of each film alone, 20 on each backing"
+    uncertainty: "the scatter over the samples; the convention for the sign of the time is not on the page"
+    numbers_seen: none
+    split: "film and backing are characterised alone (the record has these measurements), the two together are the comparison"
+    compare_with: "none yet: P01 to P04 of the plan"
+    files: {dataset.zip: {sum: "md5:a2706f38b7145dcd5b8ed168b935e1fc"}, README.md: {}}
+    notes: "the page gives 10.5281/zenodo.3967083 and, in the text to cite, 10.5281/zenodo.3358921"
+  tube_foam_02:
+    family: acoustic tube
+    state: ready
+    access: open
+    kind: experiment
+    title: "FOAM 02: impedance tube measurements of two porous materials with diameter variation (Caiazzo and others 2025)"
+    link: https://zenodo.org/record/14190551
+    licence: Apache License 2.0
+    checked: 2026-12-26
+    read: "the summary of the record in a search and the abstract of doi 10.1051/aacus/2025033"
+    measured: {absorption: "1", frequency: Hz}
+    specimens: "two foams, four thicknesses, three diameters, three specimens each (72)"
+    conditions: "two microphones, ISO 10534-2, four angles of the specimen in the tube"
+    repeats: three at every angle, 864 in all
+    uncertainty: "from cutting, diameter and rotation; that is what the set was made for"
+    numbers_seen: none
+    split: "one thickness of a foam characterises it, the other three are the comparison"
+    compare_with: "none yet: P01 to P04 of the plan"
+    files: {alphas.csv: {}, targets.csv: {}}
+  wing_agard_445_6:
+    family: aeroelastic
+    state: ready
+    access: open
+    kind: experiment
+    title: "AGARD Standard Aeroelastic Configurations for Dynamic Response: Candidate Configuration I.-Wing 445.6 (Yates 1987, NASA-TM-100492)"
+    link: https://ntrs.nasa.gov/citations/19880001820
+    licence: "Work of the US Gov. Public Use Permitted"
+    checked: 2026-12-26
+    read: "the page of the report in NTRS with its abstract; not the report itself"
+    measured: {flutter speed index: "1", flutter frequency ratio: "1", mass ratio: "1"}
+    specimens: "wings swept by 45 degrees; natural frequencies and shapes are part of the report"
+    conditions: wind tunnel, air and freon, subsonic to supersonic
+    repeats: "another report calls the repeatability of the data very good (NASA 19890009875); no number was seen"
+    uncertainty: not stated in what was read
+    numbers_seen: none
+    split: "the measured modes may be used as input, flutter speeds are the comparison"
+    compare_with: "none yet: A01 to A04 of the plan"

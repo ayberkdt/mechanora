@@ -5,6 +5,8 @@ record `docs/foundations/prereg/D_identification.md`. It extends `optimization/i
 `identify`, `weighted_rms`). **Every number in the tests is synthetic. No real material data exists in this repository
 slice; real-data validation (WP23 D8) is NOT VERIFIED.**
 
+**From the tables of several specimens to a material card** there is one command, `python -m toporlogy calibrate FILE`; see the last section.
+
 ## Methods
 
 | Problem | Reference fit | Nonlinear fit |
@@ -59,3 +61,21 @@ relative; free-time recovery from three stated start sets; held-out prediction a
 standard deviation equals a dense numpy reference, held-out error 0.2 %. Not verified: any real material, correlated or
 non-Gaussian noise, model discrepancy, profile likelihood or bootstrap, joint creep + relaxation fits, WLF / cure kinetics,
 Stats-Lab adapters.
+
+## From the tests of specimens to a card (M07)
+
+`optimization/calibration.py`, `configuration/calibration_file.py`, `execution/calibrate.py`; tests `tests/toporlogy/test_calibration.py`, record `docs/foundations/prereg/FD_M07_calibration.md`, examples and the keys of the file in [`examples/calibration/`](../../examples/calibration/README.md). The other functions of this page are for laws with a time or a temperature and stay as they are.
+
+| Question | What the command does |
+|---|---|
+| Which laws and tests | Mooney–Rivlin, Yeoh, Gent, Arruda–Boyce, Ogden: pulled in one direction, a wide strip, in two directions. J2 with saturation and Chaboche: a bar along any path of strains. The law itself answers, with its free sides solved by Newton's method |
+| How the numbers are found | weighted least squares (`identification.py`) from several starts; Yeoh's law along its border C20 = −√(3 C10 C30), metals in logarithms of their numbers. A bar is integrated exactly from one point of its table to the next, so its numbers do not depend on how many points were recorded |
+| What the tests cannot tell | rank and condition of the derivatives, and error bars larger than a number that must be positive. The numbers are named and there is no card |
+| How good the law is | misfit of every test; the distance of the points in units of their scatter (`spread`); the correlation of neighbouring differences (`pattern`), which is near 1 when the law has another shape than the data; the fits without one test |
+| Tests that nobody looked at | `held_out: true` takes a test away before bounds, starts and fit; `accept` in the file is the limit for it |
+
+**Error bars** come from the derivatives at the best place. They are right where the law is nearly linear in its numbers over the length of the bars. Next to a border they are not: a bar of metal with 1.5 % scatter does not tell a hardening of 700 MPa from none, a third of the fits end at zero, and the bars are those without the border. The command says that a number ends at its border. Points of a curve that follow each other, because a machine records faster than its error changes, count as fewer; the page says as how many. An error that is the same along a whole curve is in no error bar.
+
+**Steps of a history.** The implicit steps of an analysis have an error that the fit does not have: the numbers belong to the rate equations. For Chaboche's law the page says when the steps are too large for the backstress (finding `steps`).
+
+**Checked** (invented data): numbers come back to 2e-14 without scatter; with scatter the true numbers lie inside 95 % bars as often as they should (60 to 120 draws a law); the same numbers and bars from the normal equations and from MINPACK to 1e-4 of a bar; the force in a part that uses the card is that of the law to seven digits. **Not checked:** a measured material.

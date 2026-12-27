@@ -33,7 +33,8 @@ Models: :class:`SaintVenantKirchhoff` (finite, any unit D; per-point D by index)
 compressible, isotropic; plane strain, plane stress by a local Newton on S₃₃ = 0, 3-D), :class:`LinearElastic`
 (small strain, any unit D), :class:`J2Plasticity` (small strain, associative von Mises plasticity with isotropic
 hardening, linear plus optional Voce saturation; radial return with the consistent algorithmic tangent; 3-D and
-plane strain; plane stress is refused — it needs a local condensation that is not implemented). J2 is a
+plane strain; plane stress through :class:`~toporlogy.core.plane_stress.PlaneStress`, which condenses any law of three
+dimensions). J2 is a
 small-strain model: no large-deformation support is claimed. Optional protocol method of a path-dependent model,
 ``evaluate_vjp(kin, params, committed, stress_bar, state_bar, dissipation_bar) -> (grad_bar, committed_bar)``: the
 vector-Jacobian product of one update (J2: :meth:`J2Plasticity.evaluate_vjp`, closed form); the design-sensitivity
@@ -278,6 +279,13 @@ class StateStore:
         return {k: v.copy() for k, v in self.committed.items()}
 
     def restore(self, cp: Mapping[str, np.ndarray]) -> None:
+        """Take over a committed state; refused when its fields or their shapes are not those of this law and body."""
+        want = {k: v.shape for k, v in self.committed.items()}
+        got = {k: np.shape(v) for k, v in cp.items()}
+        if got != want:
+            wrong = sorted(k for k in want.keys() | got.keys() if want.get(k) != got.get(k))
+            raise ValueError("this is the state of another law or body: " + "; ".join(
+                f"{k} {got.get(k, 'missing')}, expected {want.get(k, 'no such field')}" for k in wrong))
         self.committed = _readonly(cp)
         self.trial = None
 
@@ -561,8 +569,8 @@ class J2Plasticity:
     # ---------------------------------------------------------------- update
     def _strain3(self, kin: Kinematics) -> np.ndarray:
         if kin.dim == 2 and kin.plane != "strain":
-            raise ValueError("J2 plasticity in 2-D: plane strain only (plane stress needs a local condensation that "
-                             "is not implemented)")
+            raise ValueError("J2 plasticity in 2-D: plane strain only; for plane stress wrap the law, "
+                             "toporlogy.core.plane_stress.PlaneStress(law)")
         eps = 0.5 * (kin.grad + np.swapaxes(kin.grad, 1, 2))
         if kin.dim == 3:
             return eps
@@ -800,11 +808,11 @@ def small_strain_history_evaluate(model: Any, kin: Kinematics, committed: Mappin
                                   request: MaterialRequest) -> MaterialResponse:
     """The ``evaluate`` of a 3-D small-strain model with ``update(eps (n, 3, 3), committed, request) ->
     HistoryUpdate``: eps = sym H; 2-D plane strain is embedded (eps_zz = 0; sigma_zz in the diagnostics), 2-D plane
-    stress is refused (stress control of a material point: :func:`drive_material_point`)."""
+    stress is refused (:class:`~toporlogy.core.plane_stress.PlaneStress` wraps such a law)."""
     _check_kin(model, kin)
     if kin.dim == 2 and kin.plane != "strain":
-        raise ValueError(f"{model.name}: in 2-D plane strain only (plane stress needs a local condensation of the "
-                         "history that is not implemented)")
+        raise ValueError(f"{model.name}: in 2-D plane strain only; for plane stress wrap the law, "
+                         "toporlogy.core.plane_stress.PlaneStress(law)")
     eps = 0.5 * (kin.grad + np.swapaxes(kin.grad, 1, 2))
     if kin.dim == 2:
         e3 = np.zeros((kin.n, 3, 3))
@@ -825,8 +833,10 @@ def small_strain_history_evaluate(model: Any, kin: Kinematics, committed: Mappin
 # ----------------------------------------------------------------------------------------------- material point
 @dataclass
 class MaterialPointHistory:
-    """Converged path of :func:`drive_material_point`: strains and stresses (k, 6) (3-D Voigt), states per step,
-    energies, dissipation increments, local Newton iterations per step."""
+    """Converged path of :func:`drive_material_point`: strains and stresses (k, 6), or (k, 3) for a law of plane
+    stress, states per step, energies, dissipation increments, local Newton iterations per step. For a finite-strain law
+    ``strain`` holds the entries of F − 1 (F upper triangular) and ``stress`` those of the first Piola–Kirchhoff stress
+    P; ``F`` (k, dim, dim) and ``S`` (k, 6 or 3) are the whole gradient and the second Piola–Kirchhoff stress."""
 
     strain: np.ndarray
     stress: np.ndarray
@@ -839,6 +849,30 @@ class MaterialPointHistory:
     times: np.ndarray | None = None
     temperatures: np.ndarray | None = None
     diagnostics: list[dict[str, float]] = field(default_factory=list)
+    F: np.ndarray | None = None
+    S: np.ndarray | None = None
+
+    @property
+    def cauchy(self) -> np.ndarray:
+        """Cauchy stress (k, dim, dim); in plane stress J counts the change of the thickness."""
+        if self.F is None or self.S is None:
+            return np.asarray(T.voigt_to_stress(self.stress))
+        J = np.linalg.det(self.F)
+        if self.F.shape[1] == 2:
+            J = J * np.array([1.0 + d["thickness_strain"] for d in self.diagnostics])
+        return np.asarray(self.F @ T.voigt_to_stress(self.S) @ np.swapaxes(self.F, 1, 2) / J[:, None, None])
+
+
+def _nominal(grad: np.ndarray, r: MaterialResponse, pairs: tuple[tuple[int, int], ...]
+             ) -> tuple[np.ndarray, np.ndarray]:
+    """First Piola–Kirchhoff stress P = F S at the entries ``pairs`` (i ≤ j) and its derivative by those of F."""
+    F = np.eye(len(grad)) + grad
+    S = np.asarray(T.voigt_to_stress(r.stress))[0]
+    assert r.tangent is not None
+    FC = np.einsum("iK,KJLM,mL->iJmM", F, np.asarray(T.stiffness_to_tensor(r.tangent))[0], F)
+    P = F @ S
+    A = np.array([[FC[i, j, m, n] + (S[n, j] if i == m else 0.0) for m, n in pairs] for i, j in pairs])
+    return np.array([P[i, j] for i, j in pairs]), A
 
 
 def drive_material_point(model: Any, strain: ArrayLike, stress: ArrayLike, control: ArrayLike, tol: float = 1e-14,
@@ -846,22 +880,32 @@ def drive_material_point(model: Any, strain: ArrayLike, stress: ArrayLike, contr
                          t0: float = 0.0, temperature0: float | None = None,
                          store: StateStore | None = None, strain0: ArrayLike | None = None
                          ) -> MaterialPointHistory:
-    """Integrate a small-strain 3-D material point along a mixed path. ``control`` (6,) marks the Voigt components
+    """Integrate one material point along a mixed path. ``control`` (6,) marks the Voigt components
     whose STRAIN is prescribed (True) — the others have their STRESS prescribed. ``strain`` / ``stress`` (k, 6):
     targets per step (only the controlled entries of each are read). The unknown strains are found per step by Newton
     with the model's tangent (the elastic one ``Ce6`` in the first iteration when the model has it;
     ‖σ_free − target‖∞ ≤ ``tol``); the state is committed after each converged step, never inside the Newton loop.
+
+    A law of plane stress (``plane_stress = True``) has the three components xx, yy, xy. For a finite-strain law the
+    strain components are the entries of F − 1 in the order 11, 22, 33, 23, 13, 12 with F upper triangular (which leaves
+    out rotations only: F₁₂ alone is a simple shear), and the stresses are the entries of the first Piola–Kirchhoff
+    stress P at the same places, force per undeformed area.
 
     ``times`` (k,): the physical time at the end of each step (non-decreasing, >= ``t0``); every evaluation of step k
     then gets ``MaterialRequest(step=TimeStep(t_{k-1}, t_k - t_{k-1}, T_k, T_{k-1}))`` with ``temperatures`` (k,) in
     kelvin and the initial temperature ``temperature0`` (required with ``temperatures``). Without ``times`` the
     request carries no step (rate-independent laws). Restart: ``store`` (a :class:`StateStore` holding the committed
     state to continue from) and ``strain0`` (6,), the strain of that state (the first Newton guess)."""
+    finite, plane = model.kinematics == "finite", "stress" if getattr(model, "plane_stress", False) else "3d"
+    pairs = T.voigt_pairs(3 if plane == "3d" else 2)
     ctrl = np.asarray(control, bool)
     free = ~ctrl
     eps_t = np.asarray(strain, float)
     sig_t = np.asarray(stress, float)
     k_steps = len(eps_t)
+    if ctrl.shape != (len(pairs),) or eps_t.shape != sig_t.shape or eps_t.shape[1:] != (len(pairs),):
+        raise ValueError(f"{model.name}: control ({len(pairs)},), strain and stress (steps, {len(pairs)}) are needed, "
+                         f"got {ctrl.shape}, {eps_t.shape} and {sig_t.shape}")
     tt = None if times is None else np.asarray(times, float).reshape(-1)
     TT = None if temperatures is None else np.asarray(temperatures, float).reshape(-1)
     if tt is not None and (tt.shape != (k_steps,) or not np.all(np.isfinite(tt))
@@ -873,8 +917,17 @@ def drive_material_point(model: Any, strain: ArrayLike, stress: ArrayLike, contr
         if TT.shape != (k_steps,) or temperature0 is None:
             raise ValueError(f"temperatures must be {k_steps} values and temperature0 the initial temperature")
     store = StateStore(model, 1) if store is None else store
-    e = np.zeros(6) if strain0 is None else np.asarray(strain0, float).reshape(6).copy()
+    e = np.zeros(len(pairs)) if strain0 is None else np.asarray(strain0, float).reshape(len(pairs)).copy()
     out_e, out_s, states, en, dis, wp, yr, its = [], [], [], [], [], [], [], []
+    out_F, out_S = [], []
+
+    def gradient(v: np.ndarray) -> np.ndarray:
+        if not finite:
+            return np.asarray(T.voigt_to_strain(v))
+        H = np.zeros((3, 3) if plane == "3d" else (2, 2))
+        for a, (i, j) in enumerate(pairs):
+            H[i, j] = v[a]
+        return H
     dg: list[dict[str, float]] = []
     for k in range(k_steps):
         e = e.copy()
@@ -889,23 +942,30 @@ def drive_material_point(model: Any, strain: ArrayLike, stress: ArrayLike, contr
                 step = TimeStep(tp, float(tt[k]) - tp, float(TT[k]), Tp)
         req = MaterialRequest(energy=True, step=step)
         for it in range(max_iter + 1):
-            H = T.voigt_to_strain(e)[None]
-            r = model.evaluate(Kinematics(H, "small"), None, store.committed, req)
-            res = r.stress[0, free] - sig_t[k, free]
+            H = gradient(e)
+            r = model.evaluate(Kinematics(H[None], model.kinematics, plane), None, store.committed, req)
+            slope: np.ndarray | None = None if r.tangent is None else r.tangent[0]
+            sig = r.stress[0]
+            if finite:
+                sig, slope = _nominal(H, r, pairs)
+            res = sig[free] - sig_t[k, free]
             if not free.any() or np.abs(res).max() <= tol:
                 break
             if it == max_iter:
                 raise ReturnMappingFailure(f"material point step {k}: mixed control not converged ({res})")
-            assert r.tangent is not None
+            assert slope is not None
             # first iteration of a step: the elastic tangent when the model has one (the start point lies on the
             # yield surface after a plastic step; its plastic tangent sends an unloading step far into reverse yield)
             Ce = getattr(model, "Ce6", None)
-            Cff = (Ce if (it == 0 and Ce is not None) else r.tangent[0])[np.ix_(free, free)]
+            Cff = (Ce if (it == 0 and Ce is not None) else slope)[np.ix_(free, free)]
             e[free] -= np.linalg.solve(Cff, res)
         store.set_trial(r.trial_state)
         store.commit()
         out_e.append(e.copy())
-        out_s.append(r.stress[0].copy())
+        out_s.append(sig.copy())
+        if finite:
+            out_F.append(np.eye(len(H)) + H)
+            out_S.append(r.stress[0].copy())
         states.append(store.checkpoint())
         en.append(float(r.energy[0]) if r.energy is not None else np.nan)
         dis.append(float(r.dissipation[0]) if r.dissipation is not None else 0.0)
@@ -916,4 +976,5 @@ def drive_material_point(model: Any, strain: ArrayLike, stress: ArrayLike, contr
                    if np.asarray(v).size >= 1})
     return MaterialPointHistory(np.array(out_e), np.array(out_s), states, np.array(en), np.array(dis), np.array(wp),
                                 np.array(yr), its, None if tt is None else tt.copy(),
-                                None if TT is None else TT.copy(), dg)
+                                None if TT is None else TT.copy(), dg, np.array(out_F) if finite else None,
+                                np.array(out_S) if finite else None)

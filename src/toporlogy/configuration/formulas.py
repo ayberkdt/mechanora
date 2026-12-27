@@ -1,6 +1,7 @@
 """Fields in configuration files as formulas of the place: ``field: "100 * exp(-z / 20) + 0.5 * r"``.
 
-A formula knows ``x``, ``y``, ``z``, ``r`` (distance from the z axis, in the plane from the origin), ``pi``, numbers,
+A formula knows ``x``, ``y``, ``z``, ``r`` (distance from the z axis, in the plane from the origin, and in the section
+of a body of revolution from its axis, so ``x``), ``pi``, numbers,
 ``+ - * / **``, comparisons (1 where true, 0 elsewhere) and the functions of :data:`FUNCTIONS`. Lengths and the value
 are in the units of the file. The text is parsed and checked piece by piece; nothing else than these words can run.
 """
@@ -30,10 +31,11 @@ _COMPARE: dict[type, Callable[[Any, Any], Any]] = {ast.Lt: np.less, ast.LtE: np.
 
 class Formula:
     """``Formula("sqrt(x**2 + y**2) + z")(X)`` for points X (n, dim) gives (n,) numbers. A text with other words, or a
-    value that is no number at a point, is refused with a message."""
+    value that is no number at a point, is refused with a message. ``around``: the points lie in the section of a body
+    of revolution."""
 
-    def __init__(self, text: str, dim: int = 3, path: str = "field") -> None:
-        self.text, self.path = str(text), path
+    def __init__(self, text: str, dim: int = 3, path: str = "field", around: bool = False) -> None:
+        self.text, self.path, self.around = str(text), path, bool(around)
         self.names = ("x", "y", "z")[:dim] + ("r", "pi")
         if len(self.text) > 2000:
             raise ConfigError("a formula of more than 2000 characters", path)
@@ -52,7 +54,7 @@ class Formula:
     def __call__(self, X: np.ndarray) -> np.ndarray:
         X = np.atleast_2d(np.asarray(X, float))
         known: dict[str, Any] = dict(zip("xyz", X.T, strict=False))
-        known.update(r=np.hypot(X[:, 0], X[:, 1]), pi=np.pi)
+        known.update(r=X[:, 0] if self.around else np.hypot(X[:, 0], X[:, 1]), pi=np.pi)
         with np.errstate(all="ignore"):
             v = np.broadcast_to(np.asarray(self._value(self._tree, known), float), (len(X),))
         bad = ~np.isfinite(v)

@@ -1,0 +1,218 @@
+"""Solids of CAD files, and solids built from shapes, in tetrahedra whose size may change from place to place: by gmsh
+and its OpenCASCADE kernel, in a process of their own (``pip install "toporlogy[mesh]"``; nothing else needs it).
+
+A STEP file has numbered faces: ``face1``, ``face2``, … are the names of the facet sets, and :func:`cad_solid` tells
+which one is where. Its bodies are the regions of the mesh; where they touch they share their nodes. The file knows its
+own unit; ``factor`` is the length of a millimetre in the unit of the caller.
+
+**Sizes.** The size of a cell is at most ``size``. It is smaller near named faces (``near``, growing with ``growth``)
+and on curved ones (no cell turns by more than ``arc`` degrees), and a refinement gives a size for every place.
+
+**What is checked.** Every face has cells, the area of each and the volume of every body are those of the kernel within
+2 % (T4: and what straight edges miss of a round face), no cell is turned inside out; a curved cell that is gets
+straight edges. Otherwise there is no mesh but a :class:`~toporlogy.fem.mesh.planar.MeshingError` that says where.
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, replace
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from toporlogy.fem.mesh import kernels as kn
+from toporlogy.fem.mesh.files import read_mesh
+from toporlogy.fem.mesh.mesh import Mesh
+from toporlogy.fem.mesh.planar import MeshingError, TooManyCells
+from toporlogy.fem.mesh.quadrature import rule
+from toporlogy.fem.mesh.quality import cell_quality
+from toporlogy.fem.mesh.reference import get
+
+__all__ = ["CadFace", "CadSolid", "NoKernel", "SHAPES", "cad_mesh", "cad_solid"]
+
+SHAPES = ("box", "ball", "cylinder", "cone", "torus")
+"""Shapes that the kernel builds."""
+_WRONG = 0.02
+
+
+class NoKernel(MeshingError):
+    """gmsh is not there, or it does not run."""
+
+    code = "no_kernel"
+
+
+@dataclass(frozen=True)
+class CadFace:
+    """``kind``: plane, cylinder, cone, sphere, torus or another surface; ``radius`` of a cylinder or sphere;
+    ``bodies``: numbers of the bodies on its sides."""
+
+    number: int
+    kind: str
+    area: float
+    centre: tuple[float, float, float]
+    radius: float | None
+    bodies: tuple[int, ...]
+
+    @property
+    def name(self) -> str:
+        return f"face{self.number}"
+
+    def __str__(self) -> str:
+        r = "" if self.radius is None else f" of radius {self.radius:.6g}"
+        at = ", ".join(f"{v:.6g}" for v in self.centre)
+        return f"{self.name}: {self.kind}{r}, area {self.area:.6g}, centre ({at})"
+
+
+@dataclass(frozen=True)
+class CadSolid:
+    """What the kernel says of a solid: its ``faces``, the volumes of its ``bodies`` by name, its box, the program."""
+
+    faces: tuple[CadFace, ...]
+    bodies: Mapping[str, float]
+    lo: tuple[float, float, float]
+    hi: tuple[float, float, float]
+    by: str
+
+
+def _ask(request: Mapping[str, Any], folder: Path, wait: float) -> dict[str, Any]:
+    q, a = folder / "request.json", folder / "answer.json"
+    q.write_text(json.dumps(request), encoding="utf-8")
+    try:
+        r = subprocess.run([sys.executable, str(Path(__file__).with_name("cad_worker.py")),  # noqa: S603 - ours
+                            str(q), str(a)], capture_output=True, text=True, timeout=wait, cwd=folder)
+    except subprocess.TimeoutExpired as e:
+        raise MeshingError(f"gmsh did not finish within {wait:.0f} s; larger cells help") from e
+    if r.returncode != 0:
+        said = r.stderr.strip().splitlines()
+        last = said[-1] if said else f"it ended with {r.returncode}"
+        if last.startswith("import: "):
+            raise NoKernel("this needs gmsh, which is not installed for this Python: pip install \"toporlogy[mesh]\" "
+                           f"({last.removeprefix('import: ')})")
+        raise MeshingError(f"gmsh: {last}")
+    return dict(json.loads(a.read_text(encoding="utf-8")))
+
+
+def _said(v: Mapping[str, Any], factor: float) -> CadSolid:
+    f, box = float(factor), v["box"]
+    faces = tuple(CadFace(q["number"], q["kind"], q["area"] * f * f, (q["centre"][0] * f, q["centre"][1] * f,
+                                                                      q["centre"][2] * f),
+                          None if q["radius"] is None else q["radius"] * f, tuple(q["solids"])) for q in v["faces"])
+    bodies: dict[str, float] = {}
+    for b in v["bodies"]:
+        bodies[b["name"]] = bodies.get(b["name"], 0.0) + b["volume"] * f ** 3
+    return CadSolid(faces, bodies, (box[0] * f, box[1] * f, box[2] * f), (box[3] * f, box[4] * f, box[5] * f), v["by"])
+
+
+def _source(source: str | Path | Sequence[Mapping[str, Any]], factor: float) -> dict[str, Any]:
+    if isinstance(source, str | Path):
+        p = Path(source).resolve()
+        if not p.is_file():
+            raise MeshingError(f"there is no file {p}")
+        return {"step": str(p), "shapes": None}
+    odd = [s["kind"] for s in source if s["kind"] not in SHAPES]
+    if odd:
+        raise MeshingError(f"the kernel builds {', '.join(SHAPES)}, and not {odd[0]}")
+
+
+    def smaller(values: Mapping[str, Any]) -> dict[str, Any]:
+        return {k: list(v) if k == "axis" else (np.asarray(v, float) / factor).tolist() for k, v in values.items()}
+    return {"step": None, "shapes": [{**s, "values": smaller(s["values"])} for s in source]}
+
+
+def cad_solid(source: str | Path | Sequence[Mapping[str, Any]], factor: float = 1.0, wait: float = 300.0) -> CadSolid:
+    """The faces and bodies of a STEP file, or of shapes ``[{kind, op, values}, …]``, without a mesh. Shapes are in
+    the unit of the caller; the kernel works best when ``factor`` makes them about 100 long."""
+    with tempfile.TemporaryDirectory() as d:
+        return _said(_ask({**_source(source, factor), "mesh": None}, Path(d), wait), factor)
+
+
+def cad_mesh(source: str | Path | Sequence[Mapping[str, Any]], size: float, element: str = "T10", *,
+             factor: float = 1.0, near: Mapping[tuple[int, ...], float] | None = None, growth: float = 0.3,
+             arc: float | None = 30.0, sizes: Callable[[np.ndarray], np.ndarray] | None = None,
+             last: Mesh | None = None, most: float = 200_000, wait: float = 900.0) -> tuple[Mesh, CadSolid]:
+    """The mesh (module notes) and what it is a mesh of.
+
+    ``near``: {numbers of faces: size}. ``sizes`` with ``last``: the wanted size as a function of the place, taken at
+    the corners of the ``last`` mesh of the same solid. Lengths are in the unit of the caller."""
+    if element not in ("T4", "T10"):
+        raise ValueError(f"element T4 or T10, got {element!r}")
+    if not (np.isfinite(size) and size > 0.0 and factor > 0.0):
+        raise ValueError(f"size and factor must be positive, got {size!r}, {factor!r}")
+    with tempfile.TemporaryDirectory() as d:
+        folder, background = Path(d), None
+        if sizes is not None:
+            if last is None:
+                raise ValueError("sizes are taken at the nodes of the last mesh; there is none")
+            background = str(folder / "sizes.pos")
+            _write_sizes(Path(background), last, np.minimum(np.asarray(sizes(last.points), float), size), factor)
+        ask = {**_source(source, factor), "mesh": str(folder / "part.msh"), "size": size / factor, "growth": growth,
+               "near": [{"faces": [int(v) for v in k], "size": float(h) / factor} for k, h in (near or {}).items()],
+               "arc": arc, "order": 1 if element == "T4" else 2, "background": background, "most": most}
+        got = _ask(ask, folder, wait)
+        solid = _said(got, factor)
+        if "too many" in got:
+            raise TooManyCells(most, "larger cells help")
+        mesh = read_mesh(folder / "part.msh", factor)
+    if mesh.element != element:
+        raise MeshingError(f"gmsh made {mesh.element} cells instead of {element}")
+    mesh = _sound(mesh)
+    turn = np.radians(arc or 60.0)
+    _complete(mesh, solid, _WRONG + (0.0 if element == "T10" else 1.0 - float(np.sin(turn) / turn)))
+    return mesh, solid
+
+
+def _write_sizes(path: Path, last: Mesh, h: np.ndarray, factor: float) -> None:
+    """Sizes at the corners of the tetrahedra of a mesh as a view of gmsh."""
+    c = last.cells[:, :4]
+    X, v = last.points[c] / factor, h[c] / factor
+    row = np.concatenate([X.reshape(len(c), 12), v], axis=1)
+    line = "SS(" + ",".join(["%.9g"] * 12) + "){" + ",".join(["%.6g"] * 4) + "};\n"
+    with path.open("w", encoding="ascii") as f:
+        f.write('View "sizes" {\n')
+        f.writelines(line % tuple(r) for r in row.tolist())
+        f.write("};\n")
+
+
+def _sound(mesh: Mesh) -> Mesh:
+    """The mesh, with straight edges where curved ones turn a cell inside out."""
+    q = cell_quality(mesh)
+    bad = np.flatnonzero(q.scaled_jacobian_min <= 0.0)
+    if len(bad) and mesh.element == "T10":
+        X, ends = mesh.points.copy(), np.array(mesh.ref._edges)
+        for _ in range(3):                                                    # neighbours of a straightened cell, too
+            c = mesh.cells[bad]
+            X[c[:, 4:]] = 0.5 * (X[c[:, ends[:, 0]]] + X[c[:, ends[:, 1]]])
+            mesh = replace(mesh, points=X.copy())
+            bad = np.flatnonzero(cell_quality(mesh).scaled_jacobian_min <= 0.0)
+            if not len(bad):
+                break
+    if len(bad):
+        at = ", ".join(f"{v:.4g}" for v in mesh.points[mesh.cells[bad[0]]].mean(axis=0))
+        raise MeshingError(f"{len(bad)} cell(s) are turned inside out, the first near ({at}); smaller cells help")
+    return mesh
+
+
+def _areas(mesh: Mesh, facets: np.ndarray) -> np.ndarray:
+    ref = get(mesh.ref.facet_element)
+    g = kn.facet_geometry(ref, mesh.points[mesh.facet_nodes(facets)], mesh.cell_centroids()[facets[:, 0]],
+                          2 * ref.degree + 2)
+    return np.asarray(g.dS.sum(axis=1))
+
+
+def _complete(mesh: Mesh, solid: CadSolid, wrong: float = _WRONG) -> None:
+    """Every face and every body is there with its size, but for a part ``wrong`` of it."""
+    area = {k: float(_areas(mesh, v).sum()) for k, v in mesh.facet_sets.items()}
+    for f in solid.faces:
+        a = area.get(f.name, 0.0)
+        if abs(a - f.area) > wrong * f.area:
+            raise MeshingError(f"{f}: {'it has no cells' if a == 0.0 else f'an area of {a:.6g}'} in the mesh")
+    volume = kn.geometry(mesh.ref, mesh.cell_points(), rule(mesh.ref.cell, 2 * mesh.ref.degree)).dV.sum(axis=1)
+    for name, v in solid.bodies.items():
+        own = float(volume[mesh.cell_tags == mesh.regions[name]].sum()) if name in mesh.regions else 0.0
+        if abs(own - v) > wrong * v:
+            raise MeshingError(f"the body {name} has the volume {v:.6g}, and {own:.6g} in the mesh; smaller cells help")

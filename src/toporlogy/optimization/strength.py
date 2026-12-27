@@ -11,6 +11,10 @@ Criteria (σt, σc: allowable tension / compression magnitudes; I1 = tr σ, J2 =
 
 ``von_mises``        I = σ_vM / σt
 ``tresca``           I = (σ_max − σ_min) / σt            (principal stresses; τ_allow = σt / 2)
+``max_principal``    I = max(σ_max / σt, −σ_min / σc, 0)          (Rankine: brittle, no word about shear)
+``mohr_coulomb``     I = max(σ_max / σt, σ_max / σt − σ_min / σc, 0)      (the hexagonal cone through both uniaxial
+                     strengths, cut off at σ_max = σt, where the bare cone would allow more tension from all sides
+                     than from one)
 ``drucker_prager``   I = (σ_vM + β I1) / k,  β = (σc − σt)/(σc + σt),  k = 2 σt σc / (σc + σt)
                      (the cone through uniaxial tension σt and uniaxial compression σc)
 ``raghava``          paraboloid 3 J2 + (σc − σt) I1 = σt σc, as a strength ratio:
@@ -26,16 +30,19 @@ instead of returning a negative index (``docs/olcumler/tsai_wu_kabul_onkayit.md`
 
 The two quadratic criteria are solved for the strength ratio R (failure at R·σ: a R² + b R − 1 = 0, Tsai-Wu; the
 Raghava form divides by c), whose reciprocal in the rationalised form above is smooth and has no cancellation.
-Drucker-Prager and Raghava reduce to von Mises for σc = σt; the paraboloid is the form associated with Raghava,
-Caddell & Yeh (1973) for polymers (citation from memory, not checked); Tsai-Wu: Tsai & Wu (1971) (repository
-record ``tsai_wu_1971``; text not read). The formulas are written
-from the criteria's definitions and verified in ``tests/toporlogy/test_strength.py`` (index 1 on the uniaxial,
-shear and biaxial reference states, homogeneity, symmetry under rotation for the isotropic criteria, gradients).
+Drucker-Prager and Raghava reduce to von Mises for σc = σt, Mohr-Coulomb to Tresca (but for tension from all sides).
+Drucker-Prager and Mohr-Coulomb are laid through the same two uniaxial strengths and agree there; elsewhere they
+differ: in pure shear the cone of Drucker-Prager allows 2/√3 times as much, and for σc ≥ 3 σt it is open, so that
+pressure from two sides never makes it fail. The paraboloid is the form associated with Raghava, Caddell & Yeh (1973)
+for polymers (citation from memory, not checked); Tsai-Wu: Tsai & Wu (1971) (repository
+record ``tsai_wu_1971``; text not read). The formulas are written from the criteria's definitions and verified in
+``tests/toporlogy/test_strength.py`` and ``test_failure_limits.py`` (index 1 on the uniaxial, shear and biaxial
+reference states, homogeneity, symmetry under rotation for the isotropic criteria, gradients).
 
 Smoothing: von Mises and the square roots use ``sqrt(x + (eps·scale)²)`` (``eps`` default 1e-6) so the index is
-differentiable at zero stress, as :class:`toporlogy.optimization.stress.VonMises` does. Tresca is not
-differentiable where two principal stresses coincide (the gradient there is that of one branch); prefer von Mises
-or Drucker-Prager inside an optimisation, Tresca for checks.
+differentiable at zero stress, as :class:`toporlogy.optimization.stress.VonMises` does. The criteria of principal
+stresses (Tresca, Rankine, Mohr-Coulomb) are not differentiable where two of them coincide (the gradient there is that
+of one branch); prefer von Mises or Drucker-Prager inside an optimisation, the others for checks.
 """
 from __future__ import annotations
 
@@ -51,7 +58,7 @@ from toporlogy.references import cite
 __all__ = ["CRITERIA", "Criterion", "make_criterion", "expand_plane", "rotate_stress_to_material",
            "von_mises_equivalent", "tresca_equivalent"]
 
-CRITERIA = ("von_mises", "tresca", "drucker_prager", "raghava", "tsai_wu")
+CRITERIA = ("von_mises", "tresca", "max_principal", "mohr_coulomb", "drucker_prager", "raghava", "tsai_wu")
 
 
 def expand_plane(s3: torch.Tensor, szz: torch.Tensor | None = None) -> torch.Tensor:
@@ -93,7 +100,7 @@ class Criterion:
     kind : str
         One of :data:`CRITERIA`.
     strength : Strength | OrthotropicStrength
-        Isotropic strengths for the first four, orthotropic for ``tsai_wu``.
+        Isotropic strengths, orthotropic ones for ``tsai_wu``.
     R : array, optional
         Material axes (columns, global coordinates) for ``tsai_wu``; None = aligned with x, y, z. (n, 3, 3): one
         frame per element (fibre orientation field); :class:`~toporlogy.optimization.stress.FailureIndex` then
@@ -160,6 +167,11 @@ class Criterion:
             return torch.sqrt(j3 + e ** 2) / st
         if self.kind == "tresca":
             return tresca_equivalent(sn) / st
+        if self.kind in ("max_principal", "mohr_coulomb"):
+            p = torch.linalg.eigvalsh(T.voigt_to_stress(sn))
+            pulled, pressed = p[:, 2] / st, -p[:, 0] / sc
+            both = torch.maximum(pulled, pressed if self.kind == "max_principal" else pulled + pressed)
+            return torch.clamp(both, min=0.0)
         if self.kind == "drucker_prager":
             beta = (sc - st) / (sc + st)
             k = 2.0 * st * sc / (sc + st)

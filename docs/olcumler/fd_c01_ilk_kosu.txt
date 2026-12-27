@@ -1,0 +1,152 @@
+F.......FFFFFFFFF.....FF                                                 [100%]
+=================================== FAILURES ===================================
+_______________ test_c01_1_grid_and_mesh_are_the_same_structure ________________
+tests/toporlogy/test_structure.py:77: in test_c01_1_grid_and_mesh_are_the_same_structure
+    assert np.abs(u - v).max() <= 1e-12 * np.abs(v).max()
+E   AssertionError: assert np.float64(2.832789558482318e-12) <= (1e-12 * np.float64(0.1659722540227561))
+E    +  where np.float64(2.832789558482318e-12) = <built-in method max of numpy.ndarray object at 0x7f77f3b7ff90>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f77f3b7ff90> = array([[1.96871686e-12, 5.40838208e-13],\n       [4.51961385e-13, 1.23939053e-13],\n       [1.92039440e-12, 5.27508592e-...0, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00]], shape=(7442, 2)).max
+E    +      where array([[1.96871686e-12, 5.40838208e-13],\n       [4.51961385e-13, 1.23939053e-13],\n       [1.92039440e-12, 5.27508592e-...0, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00]], shape=(7442, 2)) = <ufunc 'absolute'>((array([[-0.09372391, -0.02368723],\n       [ 0.02349708,  0.00498527],\n       [-0.09121359, -0.02305201],\n       ...,\n       [ 0.        ,  0.        ],\n       [ 0.        ,  0.        ],\n       [ 0.        ,  0.        ]], shape=(7442, 2)) - array([[-0.09372391, -0.02368723],\n       [ 0.02349708,  0.00498527],\n       [-0.09121359, -0.02305201],\n       ...,\n       [ 0.        ,  0.        ],\n       [ 0.        ,  0.        ],\n       [ 0.        ,  0.        ]], shape=(7442, 2))))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +  and   np.float64(0.1659722540227561) = <built-in method max of numpy.ndarray object at 0x7f77f3b7e9d0>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f77f3b7e9d0> = array([[0.09372391, 0.02368723],\n       [0.02349708, 0.00498527],\n       [0.09121359, 0.02305201],\n       ...,\n       [0.        , 0.        ],\n       [0.        , 0.        ],\n       [0.        , 0.        ]], shape=(7442, 2)).max
+E    +      where array([[0.09372391, 0.02368723],\n       [0.02349708, 0.00498527],\n       [0.09121359, 0.02305201],\n       ...,\n       [0.        , 0.        ],\n       [0.        , 0.        ],\n       [0.        , 0.        ]], shape=(7442, 2)) = <ufunc 'absolute'>(array([[-0.09372391, -0.02368723],\n       [ 0.02349708,  0.00498527],\n       [-0.09121359, -0.02305201],\n       ...,\n       [ 0.        ,  0.        ],\n       [ 0.        ,  0.        ],\n       [ 0.        ,  0.        ]], shape=(7442, 2)))
+E    +        where <ufunc 'absolute'> = np.abs
+----------------------------- Captured stdout call -----------------------------
+
+  C01-1 displacements: 1.7e-11
+_____________ test_c01_3_every_structure_passes_the_checks[shell] ______________
+tests/toporlogy/test_structure.py:138: in test_c01_3_every_structure_passes_the_checks
+    s = STRUCTURES[name]()
+        ^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_structure.py:125: in shell_structure
+    mesh = cylinder_surface(4.0, 60.0, 5.0, 8, 6)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/shell.py:277: in cylinder_surface
+    return ShellMesh(nodes, facets, sets, np.column_stack([np.cos(T.ravel()), np.sin(T.ravel()), np.zeros(T.size)]))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:7: in __init__
+    ???
+src/toporlogy/fem/shell.py:200: in __post_init__
+    raise ValueError(f"facets must be a non-empty integer (ne, 4) array, got shape {F.shape}")
+E   ValueError: facets must be a non-empty integer (ne, 4) array, got shape (40, 4)
+____________ test_c01_4_planted_faults_are_seen[changed0-symmetric] ____________
+tests/toporlogy/test_structure.py:194: in test_c01_4_planted_faults_are_seen
+    assert not failed_checks(check_structure(Spoiled(s)))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/structure.py:532: in check_structure
+    raise TypeError(f"{type(s).__name__} does not answer the questions of a LinearStructure")
+E   TypeError: Spoiled does not answer the questions of a LinearStructure
+__________ test_c01_4_planted_faults_are_seen[changed1-rigid motions] __________
+tests/toporlogy/test_structure.py:194: in test_c01_4_planted_faults_are_seen
+    assert not failed_checks(check_structure(Spoiled(s)))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/structure.py:532: in check_structure
+    raise TypeError(f"{type(s).__name__} does not answer the questions of a LinearStructure")
+E   TypeError: Spoiled does not answer the questions of a LinearStructure
+______________ test_c01_4_planted_faults_are_seen[changed2-mass] _______________
+tests/toporlogy/test_structure.py:194: in test_c01_4_planted_faults_are_seen
+    assert not failed_checks(check_structure(Spoiled(s)))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/structure.py:532: in check_structure
+    raise TypeError(f"{type(s).__name__} does not answer the questions of a LinearStructure")
+E   TypeError: Spoiled does not answer the questions of a LinearStructure
+_____________ test_c01_4_planted_faults_are_seen[changed3-numbers] _____________
+tests/toporlogy/test_structure.py:194: in test_c01_4_planted_faults_are_seen
+    assert not failed_checks(check_structure(Spoiled(s)))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/structure.py:532: in check_structure
+    raise TypeError(f"{type(s).__name__} does not answer the questions of a LinearStructure")
+E   TypeError: Spoiled does not answer the questions of a LinearStructure
+___________ test_c01_4_planted_faults_are_seen[changed4-conditions] ____________
+tests/toporlogy/test_structure.py:194: in test_c01_4_planted_faults_are_seen
+    assert not failed_checks(check_structure(Spoiled(s)))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/structure.py:532: in check_structure
+    raise TypeError(f"{type(s).__name__} does not answer the questions of a LinearStructure")
+E   TypeError: Spoiled does not answer the questions of a LinearStructure
+_____________ test_c01_4_planted_faults_are_seen[changed5-numbers] _____________
+tests/toporlogy/test_structure.py:194: in test_c01_4_planted_faults_are_seen
+    assert not failed_checks(check_structure(Spoiled(s)))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/structure.py:532: in check_structure
+    raise TypeError(f"{type(s).__name__} does not answer the questions of a LinearStructure")
+E   TypeError: Spoiled does not answer the questions of a LinearStructure
+____________ test_c01_4_planted_faults_are_seen[changed6-positive] _____________
+tests/toporlogy/test_structure.py:194: in test_c01_4_planted_faults_are_seen
+    assert not failed_checks(check_structure(Spoiled(s)))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/structure.py:532: in check_structure
+    raise TypeError(f"{type(s).__name__} does not answer the questions of a LinearStructure")
+E   TypeError: Spoiled does not answer the questions of a LinearStructure
+___________ test_c01_4_planted_faults_are_seen[changed7-repeatable] ____________
+tests/toporlogy/test_structure.py:194: in test_c01_4_planted_faults_are_seen
+    assert not failed_checks(check_structure(Spoiled(s)))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/structure.py:532: in check_structure
+    raise TypeError(f"{type(s).__name__} does not answer the questions of a LinearStructure")
+E   TypeError: Spoiled does not answer the questions of a LinearStructure
+__________________ test_c01_7_the_dynamics_takes_any_of_them ___________________
+tests/toporlogy/test_structure.py:259: in test_c01_7_the_dynamics_takes_any_of_them
+    s = shell_structure()
+        ^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_structure.py:125: in shell_structure
+    mesh = cylinder_surface(4.0, 60.0, 5.0, 8, 6)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/shell.py:277: in cylinder_surface
+    return ShellMesh(nodes, facets, sets, np.column_stack([np.cos(T.ravel()), np.sin(T.ravel()), np.zeros(T.size)]))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:7: in __init__
+    ???
+src/toporlogy/fem/shell.py:200: in __post_init__
+    raise ValueError(f"facets must be a non-empty integer (ne, 4) array, got shape {F.shape}")
+E   ValueError: facets must be a non-empty integer (ne, 4) array, got shape (40, 4)
+_____________________________ test_c01_8_refusals ______________________________
+tests/toporlogy/test_structure.py:269: in test_c01_8_refusals
+    two = ElasticModel(replace(rectangle(2, 2), cells=np.array([[0, 3, 4, 1], [4, 7, 8, 5]])), Elastic()).fix(np.array([0]))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/dataclasses.py:1645: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/dataclasses.py:1679: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:10: in __init__
+    ???
+src/toporlogy/fem/mesh/mesh.py:71: in __post_init__
+    self.cell_tags = np.asarray(self.cell_tags, np.int64).reshape(len(self.cells))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ValueError: cannot reshape array of size 4 into shape (2,)
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+0.94s call     tests/toporlogy/test_structure.py::test_c01_7_the_dynamics_takes_any_of_them
+0.16s call     tests/toporlogy/test_structure.py::test_c01_2_a_finer_mesh_through_the_same_calls
+0.11s call     tests/toporlogy/test_structure.py::test_c01_1_grid_and_mesh_are_the_same_structure
+0.07s call     tests/toporlogy/test_structure.py::test_c01_5_digest_of_models
+0.07s call     tests/toporlogy/test_structure.py::test_c01_3_every_structure_passes_the_checks[grid 2-D]
+0.02s call     tests/toporlogy/test_structure.py::test_c01_3_every_structure_passes_the_checks[mesh, tie and point]
+0.02s call     tests/toporlogy/test_structure.py::test_c01_3_every_structure_passes_the_checks[grid, oblique roller and springs]
+0.02s call     tests/toporlogy/test_structure.py::test_c01_6_against_the_solution_of_the_model[joined_mesh]
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_structure.py::test_c01_1_grid_and_mesh_are_the_same_structure
+FAILED tests/toporlogy/test_structure.py::test_c01_3_every_structure_passes_the_checks[shell]
+FAILED tests/toporlogy/test_structure.py::test_c01_4_planted_faults_are_seen[changed0-symmetric]
+FAILED tests/toporlogy/test_structure.py::test_c01_4_planted_faults_are_seen[changed1-rigid motions]
+FAILED tests/toporlogy/test_structure.py::test_c01_4_planted_faults_are_seen[changed2-mass]
+FAILED tests/toporlogy/test_structure.py::test_c01_4_planted_faults_are_seen[changed3-numbers]
+FAILED tests/toporlogy/test_structure.py::test_c01_4_planted_faults_are_seen[changed4-conditions]
+FAILED tests/toporlogy/test_structure.py::test_c01_4_planted_faults_are_seen[changed5-numbers]
+FAILED tests/toporlogy/test_structure.py::test_c01_4_planted_faults_are_seen[changed6-positive]
+FAILED tests/toporlogy/test_structure.py::test_c01_4_planted_faults_are_seen[changed7-repeatable]
+FAILED tests/toporlogy/test_structure.py::test_c01_7_the_dynamics_takes_any_of_them
+FAILED tests/toporlogy/test_structure.py::test_c01_8_refusals - ValueError: c...
+12 failed, 12 passed in 2.33s
+EXIT 1

@@ -1,0 +1,121 @@
+HL1 Q4 1.766206228889392e-14 3.774758283725532e-15 1.2992781453898941e-15
+.HL1 Q9 2.486699673097194e-07 -2.55351295663786e-15 9.744586090424245e-16
+.HL1 T6 2.3075017127536868e-05 -7.771561172376096e-16 5.684341886080809e-16
+FHL2 8.805499958172099e-08 2.8525881212715376e-08 4.172760764743167e-15 165.66838504636786
+.HL3 1.931180361823767e-13 1.319842441202683e-07 392.5915009225342
+.HL4 None 0.1 0.0026644106215918837 0.0026710653442130194
+HL4 None 0.5 0.0011252043918352683 0.0011206630281341745
+.HL4 1.0 0.1 0.0008057040878057364 0.0008039167913940304
+HL4 1.0 0.5 0.00019802474612269804 0.00019822086183332032
+.HL5 [np.float64(0.028707219232995018), np.float64(0.014686268528420032), np.float64(0.0074250476169098745), np.float64(0.0037327647536090636)] [np.float64(1.9546979668417774), np.float64(1.977935938750532), np.float64(1.9891549848489347)] [np.float64(0.9253699553548373), np.float64(0.9546979668417773), np.float64(0.9779359387505319), np.float64(0.9891549848489347)]
+.HL6 5 s 0.001265642946017979 0.001252415675775372 20.002401830108056 210.48358916511984
+HL6 60 s 0.00028221996039867747 0.0002824315733517343 174.5130202104071 461.607488716563
+.HL7 4.2390298311255805e-11 4.440892098500626e-16 -3.2677194283792232e-12
+.HL8 0.0016405471963909894 121.2491 300.0 121.6249319704259
+.HL9 42.65007688923595 (20.0, 0.0, 0, 0.0)
+.HL10 2.6645352591003757e-15 1.27675647831893e-13 194.9054571215606
+.HL11 False 1.6551466080058805e-14 1.1126885126494276e-13 3.175237850427948e-14
+.HL11 True 3.343730521224001e-16 4.624847644943454e-14 -2.398081733190338e-14
+..HL13 31.953720295491337 33.122684845337076 27.978708015274194 [27.43470781993102, -49.99999999708595] heat at t = 14 0.06342800944871295
+FHL14 [154.5700623322398, -73.17389165226574] [154.36238389141099, -73.47090315286188] 240.0
+.HL15 -5.551115123125783e-15 2.220446049250313e-16 9.992007221626409e-16
+.HL16 (np.float64(1.8272797579546624e-15), np.float64(9.054670575374597e-16), np.float64(1.7510325288033976e-11)) 1 2.0301221021717148e-16
+..HL18 104 143 0.07868355402672479
+.HL19
+1
+32 cells Q9, 153 nodes
+bracket: 32 cells Q9, 306 unknowns, against CalculiX
+NOT VERIFIED: CalculiX has no element like Q9
+written to /tmp/pytest-of-root/pytest-1039/test_hl19_crosscheck0/there/20261227-030702_bracket_crosscheck
+F
+=================================== FAILURES ===================================
+________________________ test_hl1_slab_with_a_table[T6] ________________________
+
+element = 'T6'
+
+    @pytest.mark.parametrize("element", ["Q4", "Q9", "T6"])
+    def test_hl1_slab_with_a_table(element):
+        pairs = [[20, 50], [300, 30]]
+        a = read_analysis(bar(["100 mm", "20 mm"], [8, 2], element, thickness="5 mm", material={"E": 1.0, "nu": 0.0, "k": {"table": [[f"{t} degC", f"{k} W/m/K"] for t, k in pairs]}},
+                              heat={"boundaries": [{"type": "temperature", "where": "left", "value": "20 degC"}, {"type": "temperature", "where": "right", "value": "300 degC"}]}))
+        h = run_analysis(a, say=lambda s: None).heat
+        F, back = potential(pairs)
+        want = np.array([back(F(300.0) * x / 100.0) for x in h.model.mesh.points[:, 0]])
+        q = F(300.0) / 0.1 * 0.02 * 0.005 * 1e3                                                              # mW
+        print("HL1", element, np.abs(h.T - want).max() / 280, h.power["right"] / q - 1, h.balance)
+>       assert np.abs(h.T - want).max() < 1e-6 * 280 and abs(h.power["right"] / q - 1) < 1e-9 and h.balance < 1e-9
+E       AssertionError: assert (np.float64(0.006461004795710323) < (1e-06 * 280))
+E        +  where np.float64(0.006461004795710323) = <built-in method max of numpy.ndarray object at 0x7fb53cf9f2d0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7fb53cf9f2d0> = array([0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00,\n       0.00000000e+00, 6.48996539e-04, 1.579921...612e-03, 6.38366536e-03,\n       0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00,\n       0.00000000e+00]).max
+E        +      where array([0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00,\n       0.00000000e+00, 6.48996539e-04, 1.579921...612e-03, 6.38366536e-03,\n       0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00,\n       0.00000000e+00]) = <ufunc 'absolute'>((array([ 20.        ,  20.        ,  20.        ,  20.        ,\n        20.        ,  34.14222302,  34.14271403,  34.14...13272, 277.28271782, 277.28751124,\n       300.        , 300.        , 300.        , 300.        ,\n       300.        ]) - array([ 20.        ,  20.        ,  20.        ,  20.        ,\n        20.        ,  34.14287202,  34.14287202,  34.14...12758, 277.28112758, 277.28112758,\n       300.        , 300.        , 300.        , 300.        ,\n       300.        ])))
+E        +        where <ufunc 'absolute'> = np.abs
+E        +        and   array([ 20.        ,  20.        ,  20.        ,  20.        ,\n        20.        ,  34.14222302,  34.14271403,  34.14...13272, 277.28271782, 277.28751124,\n       300.        , 300.        , 300.        , 300.        ,\n       300.        ]) = HeatSolution(model=<toporlogy.fem.mesh.heat_model.HeatModel object at 0x7fb53cf83750>, T=array([ 20.        ,  20.    ...    300.        ]), power={'left': -11199.99999999998, 'right': 11199.999999999993}, t=None, stored=0.0, overshoot=0.0).T
+
+tests/toporlogy/test_heat_in_time.py:67: AssertionError
+_________________________ test_hl13_the_hottest_moment _________________________
+
+    def test_hl13_the_hottest_moment():
+        q, L, k, C, cold = 5e4, 0.05, 50.0, 4e6, -100.0
+        unit = L * L * C / k
+        n = np.arange(1, 200)
+        mu = (n - 0.5) * math.pi
+    
+        def left(t):
+            """Temperature of the heated face: steady state and a series, the start is 20 everywhere."""
+            c = 2 * ((20.0 - cold) * (-1.0) ** (n + 1) / mu - q * L / k / mu ** 2)
+            return cold + q * L / k + float((c * np.exp(-mu ** 2 * t / unit)).sum())
+        t = np.linspace(0.02, 2.0, 4000) * unit
+        peak = max(left(v) for v in t)
+        spec = bar(["50 mm", "5 mm"], [20, 1], material={"E": 1.0, "nu": 0.0, "rho": "8000 kg/m^3", "c": "500 J/kg/K", "k": "50 W/m/K"},
+                   heat={"start": "20 degC", "time": {"step": "2 s", "report": {"first": "4 s", "last": "2000 s"}},
+                         "boundaries": [{"type": "flux", "where": "left", "value": "5e4 W/m^2"}, {"type": "temperature", "where": "right", "value": "-100 degC"}]})
+        early = left(4.0)
+        spec["limits"] = [{"temperature": "max", "where": "left", "upper": f"{(early + peak) / 2} degC"}, {"temperature": "max", "where": "left", "upper": f"{peak + 4} degC"}]
+        o = run_analysis(read_analysis(spec), say=lambda s: None)
+        a, b = o.summary["limits"]
+        shown = [v["hottest"] for v in o.summary["heat"]["states"].values()]
+        print("HL13", a["value"], peak, early, shown, a["case"], a["uncertainty"])
+>       assert abs(a["value"] - peak) < 0.01 * 140 and max(shown) < (early + peak) / 2 and a["verdict"] == "FAIL" and b["verdict"] == "PASS"
+E       AssertionError: assert (1.1689645498457395 < (0.01 * 140) and 27.43470781993102 < ((27.978708015274194 + 33.122684845337076) / 2) and 'UNVERIFIED' == 'FAIL'
+E        +  where 1.1689645498457395 = abs((31.953720295491337 - 33.122684845337076))
+E        +  and   27.43470781993102 = max([27.43470781993102, -49.99999999708595])
+E         
+E         - FAIL
+E         + UNVERIFIED)
+
+tests/toporlogy/test_heat_in_time.py:360: AssertionError
+_____________________________ test_hl19_crosscheck _____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1039/test_hl19_crosscheck0')
+
+    @pytest.mark.calculix
+    @pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")
+    def test_hl19_crosscheck(tmp_path):
+        from toporlogy.execution.crosscheck import crosscheck
+        lines = []
+        _, _, code = crosscheck(BRACKET, tmp_path / "there", (), lines.append)
+        print("HL19", code, *lines, sep="\n")
+>       assert code == 0 and any("AGREES" in s for s in lines)
+E       assert (1 == 0)
+
+tests/toporlogy/test_heat_in_time.py:459: AssertionError
+=============================== warnings summary ===============================
+tests/toporlogy/test_heat_in_time.py::test_hl6_two_materials_against_finite_volumes
+  /home/claude/toporlogy/tests/toporlogy/test_heat_in_time.py:176: FutureWarning: Input has data type int64, but the output has been cast to float64.  In the future, the output data type will match the input. To avoid this warning, set the `dtype` parameter to `None` to have the output dtype match the input, or set it to the desired output data type.
+    s = solve_ivp(rate, (0, 60), np.full(n, 20.0), "BDF", t_eval=[5.0, 60.0], rtol=1e-8, atol=1e-6, jac_sparsity=sp.diags([1, 1, 1], [-1, 0, 1], (n, n)))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix FAILED        1 passed, 1 FAILED
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_heat_in_time.py::test_hl1_slab_with_a_table[T6]
+FAILED tests/toporlogy/test_heat_in_time.py::test_hl13_the_hottest_moment - A...
+FAILED tests/toporlogy/test_heat_in_time.py::test_hl19_crosscheck - assert (1...
+3 failed, 20 passed, 1 warning in 22.43s

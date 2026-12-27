@@ -14,6 +14,10 @@ Local node order (counter-clockwise / right-handed, so a positively oriented cel
 * ``T3`` 0, e₁, e₂; ``T6`` the vertices, then the midpoints of edges 01, 12, 20.
 * ``T4`` 0, e₁, e₂, e₃; ``T10`` the vertices, then the midpoints of edges 01, 12, 20, 30, 32, 31 (gmsh order, as in
   :mod:`toporlogy.post.verify`, so a :class:`~toporlogy.post.verify.TetMesh` is a T10 mesh as it stands).
+* ``T7`` and ``T11`` are T6 and T10 with one more node in the middle and a function that is zero on the whole boundary,
+  b = 27 L₁L₂L₃ or 256 L₁L₂L₃L₄ (a bubble). The other functions lose their value at the middle, N − N(middle) b, so the
+  displacement of every node is still its displacement. They are for material that hardly changes its volume, with a
+  linear change of volume in each cell (Crouzeix & Raviart 1973); on a face they are T6 and T10.
 
 ``degree`` is the complete polynomial degree k (P_k is in the span); ``kind`` "Q" elements also contain the tensor
 products of degree k per variable. Facets list the local nodes of each facet; the outward orientation is decided
@@ -89,10 +93,16 @@ class ReferenceElement:
     facets: tuple[tuple[int, ...], ...]
     facet_element: str
     _edges: tuple[tuple[int, int], ...] = field(default=(), repr=False)
+    bubble: bool = False
 
     @property
     def n_nodes(self) -> int:
         return len(self.nodes)
+
+    @property
+    def highest(self) -> int:
+        """The largest degree of a shape function: ``degree``, but 3 in T7 and 4 in T11."""
+        return self.dim + 1 if self.bubble else self.degree
 
     # ------------------------------------------------------------------ shape functions
     def shape(self, xi: np.ndarray) -> np.ndarray:
@@ -138,6 +148,14 @@ class ReferenceElement:
         for k, (i, j) in enumerate(self._edges):
             N[:, d + 1 + k] = 4 * L[:, i] * L[:, j]
             dN[:, d + 1 + k] = 4 * (L[:, i, None] * dL[j] + L[:, j, None] * dL[i])
+        if self.bubble:
+            size, n = float((d + 1) ** (d + 1)), self.n_nodes - 1
+            N[:, n] = size * L.prod(axis=1)
+            dN[:, n] = size * sum(np.delete(L, i, axis=1).prod(axis=1)[:, None] * dL[i] for i in range(d + 1))
+            m = 1.0 / (d + 1)                                                                # every L in the middle
+            middle = np.array([m * (2 * m - 1)] * (d + 1) + [4 * m * m] * len(self._edges))
+            N[:, :n] -= N[:, n:] * middle
+            dN[:, :n] -= dN[:, n:] * middle[:, None]
         return N, dN
 
     def vertex_weights(self) -> np.ndarray:
@@ -184,6 +202,11 @@ def _build() -> dict[str, ReferenceElement]:
         ReferenceElement("T10", "tet", 3, "P", 2, np.vstack([_TET, _mid(_TET, _TET_EDGES)]), 4, "T4",
                          ((0, 2, 1, 6, 5, 4), (0, 1, 3, 4, 9, 7), (1, 2, 3, 5, 8, 9), (0, 3, 2, 7, 8, 6)), "T6",
                          _TET_EDGES),
+        ReferenceElement("T7", "tri", 2, "P", 2, np.vstack([_TRI, _mid(_TRI, _TRI_EDGES), [[1 / 3, 1 / 3]]]), 3, "T3",
+                         ((0, 1, 3), (1, 2, 4), (2, 0, 5)), "L3", _TRI_EDGES, True),
+        ReferenceElement("T11", "tet", 3, "P", 2, np.vstack([_TET, _mid(_TET, _TET_EDGES), [[1 / 4, 1 / 4, 1 / 4]]]), 4,
+                         "T4", ((0, 2, 1, 6, 5, 4), (0, 1, 3, 4, 9, 7), (1, 2, 3, 5, 8, 9), (0, 3, 2, 7, 8, 6)), "T6",
+                         _TET_EDGES, True),
     ]
     return {e.name: e for e in els}
 
@@ -193,7 +216,7 @@ ELEMENTS: dict[str, ReferenceElement] = _build()
 
 @cite("zienkiewicz_taylor_2013", "cook_2002", note="Lagrange elements on reference cells")
 def get(name: str) -> ReferenceElement:
-    """The reference element ``name`` (``L2 L3 Q4 Q9 H8 T3 T6 T4 T10``)."""
+    """The reference element ``name`` (``L2 L3 Q4 Q9 H8 T3 T6 T4 T10 T7 T11``)."""
     try:
         return ELEMENTS[name]
     except KeyError:

@@ -1,0 +1,19 @@
+# Her PR için teslim şablonu
+- Görev ID / ebeveyn paket / bağımlılıklar:
+- Baz commit / PR / environment:
+- Problem ve kullanıcı değeri:
+- Başlangıçta bulunan mevcut codepath ve doğrulama durumu:
+- Matematiksel model / varsayımlar / birimler / sınır koşulları:
+- Okunan kaynak (tam metin/abstract/title), sürüm, sayfa/denklem:
+- Önceden belirlenen hipotez, kabul eşiği, metrik ve falsifier:
+- Değişen public API/schema ve migration (yoksa yok):
+- Yeni/yenilenen testler, çalıştırılan komut ve ham log:
+- Analitik, MMS, bağımsız kod, deneysel verinin ayrı sonuçları:
+- Ağ/zaman adımı/iteratif yakınsama:
+- Türev + nonsmooth limiti:
+- Süre ve peak memory; donanım, dtype, backend, thread, tolerance:
+- Kalan strict xfail/NOT_VERIFIED ve neden; başarısız hipotez:
+- Güncellenen claims, risk map, capability matrix, docs:
+- Uçtan uca yeniden üretim komutu:
+- Karar: PASS / PARTIAL / FAIL / BLOCKED (kanıtla):
+- Takip işleri ve sorumlu reviewer:

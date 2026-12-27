@@ -1,0 +1,88 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.material_calibration",
+ "summary": "min over theta of the sum of ((law(theta) - stress) / scatter)^2; covariance (J^T J)^-1 with J the derivative of the answers of the law; bars from the rate equations, exactly between their points",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.calibration.answer"
+  },
+  {
+   "symbol": "toporlogy.optimization.calibration.calibrate"
+  },
+  {
+   "symbol": "toporlogy.optimization.calibration.parameter_names"
+  },
+  {
+   "symbol": "toporlogy.optimization.identification.identify"
+  },
+  {
+   "symbol": "toporlogy.configuration.calibration_file.read_calibration_file"
+  },
+  {
+   "symbol": "toporlogy.execution.calibrate.card_of"
+  },
+  {
+   "symbol": "toporlogy.execution.calibrate.run_calibration"
+  },
+  {
+   "symbol": "toporlogy.execution.calibrate.write_calibration"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.material_calibration_1",
+   "kind": "analytic",
+   "description": "the law is the right one and its scatter was stated",
+   "checker": null
+  },
+  {
+   "id": "A.material_calibration_2",
+   "kind": "analytic",
+   "description": "points that scatter independently",
+   "checker": null
+  },
+  {
+   "id": "A.material_calibration_3",
+   "kind": "analytic",
+   "description": "specimens in which the state is the same everywhere",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: invented data of five laws of rubber and two of metals, up to eight numbers and 90 points. Not shown: Any measured material. Errors that run along a whole curve, rates, temperatures, damage by the first stretch, specimens that neck or bulge."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.material_calibration#main",
+   "proposition": "toporlogy calibrate finds the numbers of a law from the tests of a material by weighted least squares with error bars of the right size, and names the numbers that the tests do not determine instead of writing a card.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_calibration.py::test_cl5_two_other_ways_to_fit[mooney_rivlin]",
+      "test_calibration.py::test_cl5_two_other_ways_to_fit[yeoh]",
+      "test_calibration.py::test_cl5_two_other_ways_to_fit[gent]",
+      "test_calibration.py::test_cl5_two_other_ways_to_fit[ogden]",
+      "test_calibration.py::test_cl4_error_bars_are_as_large_as_they_should_be[mooney_rivlin]",
+      "test_calibration.py::test_cl4_error_bars_are_as_large_as_they_should_be[yeoh]",
+      "test_calibration.py::test_cl13_the_spacing_of_the_points_does_not_matter",
+      "test_calibration.py::test_cl6_what_the_tests_cannot_tell[Poisson's ratio of a bar]",
+      "test_calibration.py::test_cl6_what_the_tests_cannot_tell[a bar that does not yield]",
+      "test_calibration.py::test_cl6_what_the_tests_cannot_tell[a wide strip alone]",
+      "test_calibration.py::test_cl6_what_the_tests_cannot_tell[the bulk modulus of a rubber]",
+      "test_calibration.py::test_cl9_the_card_in_a_part[mooney_rivlin]",
+      "test_calibration.py::test_cl9_the_card_in_a_part[yeoh]",
+      "test_calibration.py::test_cl9_the_card_in_a_part[gent]",
+      "test_calibration.py::test_cl9_the_card_in_a_part[arruda_boyce]",
+      "test_calibration.py::test_cl9_the_card_in_a_part[ogden]",
+      "test_calibration.py::test_cl9_the_card_in_a_part[j2]",
+      "test_calibration.py::test_cl9_the_card_in_a_part[chaboche]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

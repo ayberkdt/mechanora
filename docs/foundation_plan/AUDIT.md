@@ -1,0 +1,1005 @@
+# Denetim: planın 84 işi ve deponun durumu (üretilmiş dosya)
+
+Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tests/toporlogy/test_foundation_plan.py --write`. Adı geçen her dosyanın, fonksiyonun, testin ve iddianın var olduğunu bir test denetler; kapıların durumu işlerden hesaplanır, elle yazılmaz.
+
+*Önce*: denetlenen commit `4a26224` (26 Aralık 2026); *şimdi*: bu dal.
+
+| Sınıf | Anlamı | Önce | Şimdi |
+|:---|:---|---:|---:|
+| MISSING | yok | 18 | 17 |
+| PARTIAL | bir bölümü var | 56 | 33 |
+| EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 34 |
+| NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
+
+EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
+
+## Kapılar
+
+| Kapı | Hedef | Biten iş | Durum |
+|:---|:---|---:|:---|
+| G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
+| G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 18 / 24 | kapalı |
+| G3 | dinamik ve ölçek | 3 / 21 | kapalı |
+| G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
+| G5 | tasarım | 1 / 11 | kapalı |
+| G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
+
+Önkoşulları bitmiş işler, planın sırasıyla: C04, C06, F05, M05, C07, M08, S06, S07, V06, A01, H03.
+
+## Denetimde koşulan iddialar
+
+Sekiz paketten on iddianın testleri, denetlenen commit'te ve bütün bağımsız kodların kurulu olduğu ortamda (Python 3.11) koşuldu.
+
+| İddia | Paket | Test | Sonuç |
+|:---|:---|---:|:---|
+| `mesh_elements` | WP01 | 11 | hepsi geçti |
+| `large_models` | WP02 | 11 | hepsi geçti |
+| `chaboche_update` | WP03 | 5 | hepsi geçti |
+| `finite_j2` | WP03 | 4 | hepsi geçti |
+| `part_analysis` | WP04 | 12 | hepsi geçti |
+| `linear_buckling` | WP04 | 2 | hepsi geçti |
+| `laminated_shell` | WP06 | 26 | hepsi geçti |
+| `rotating_structures` | WP07 | 4 | hepsi geçti |
+| `heat_in_parts` | WP10 | 8 | hepsi geçti |
+| `mesh_responses` | WP11 | 14 | hepsi geçti |
+
+## Ortam
+
+| | |
+|:---|:---|
+| Commit | `4a26224ee376cbd015247e2c32cbe06b39e7c207` (`main`, PR #35 birleştikten sonra) |
+| Talimat dosyası | AGENTS.md yok; kurallar README, `docs/mimari_plan.md` ve ön kayıtlarda |
+| Dallar ve PR | sunucuda yalnız `main` var; açık PR ve CI sonucu buradan okunamadı: **NOT VERIFIED** |
+| Makine | Linux, 2 çekirdek (Xeon 2,1 GHz), 8 GB bellek, GPU yok |
+| Python ortamları | 3.13 (NumPy 2.5.3, SciPy 1.18.1, torch 2.16.0) ve desteklenen en eski sürümler: 3.11 (NumPy 1.26.4, SciPy 1.12.0, torch 2.2.2) |
+| Bağımsız kodlar | CalculiX 2.21, NGSolve 6.2.2608, scikit-fem 12.0.2, pyfe3d 0.12.3, NEML 1.5.4 |
+| Öteki arka uçlar | PARDISO (pypardiso 0.4.7) ve gmsh 5.0.0 var; CUDA yok: **NOT VERIFIED**; Windows'ta bu turda koşulmadı: **NOT VERIFIED** |
+| Test takımı | bu denetim için yeniden koşulmadı. `src` ve `tests` ağacı `7cd6aad` ile aynı (fark tek belge satırı); hızlı takım ondan iki commit önce, `e6b54de` üzerinde koştu: 6782 geçti, 3 kaldı, 137 beklenen başarısızlık; kalan üç test `7cd6aad` üzerinde geçiyor |
+| Sürüm | 0.2.0; paket, komut ve `import` adı `toporlogy` kalıyor (depo adı mechanora) |
+
+## WP01 — Computational Mechanics Core
+
+3 PARTIAL, 5 EXISTING_VERIFIED.
+
+### C01 — Ortak model, field ve operatör sözleşmesi
+
+G0 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: V01
+
+- **Var:** Bilinmeyenlerin tanımı, `LinearStructure` protokolü, ızgara ve kabuk uyarlayıcıları, her yapı için aynı çözüm ve aynı denetim, platformdan bağımsız model özeti; parça modeli (`ElasticModel`) protokolü doğrudan sağlıyor.
+- **Eksik:** dinamik; bağ, referans noktası ve eğik mesnetli yapıyı D01 işine kadar reddediyor.
+- **Bu programda:** Izgara, ağ ve kabuk aynı yedi soruyu cevaplıyor; aynı braket iki yoldan aynı K, M ve yükü veriyor, yedi farklı yapı aynı sekiz denetimden geçiyor, modelin özeti son basamaktaki değişikliği görüyor. Kayıtlı bir sınır (yer değiştirme 1e-12) kaçtı: 1,7e-11; sınırın kendisi yanlıştı. Karar: PASS.
+- Dilim: [FD_C01_structure](../foundations/prereg/FD_C01_structure.md)
+- Kod: `fem/structure.py:check_structure`, `fem/structure.py:static_solution`, `fem/structure.py:GridStructure`, `core/digest.py:digest`, `fem/mesh/model.py:ElasticModel`, `fem/modal_analysis.py:structural_model`
+- Test: `test_structure.py`, `test_mesh_model.py`, `test_bc.py`, `test_modal_analysis.py`
+- İddia: `part_analysis`
+- Eski dilimler: GA4, GA7, DY8
+
+### C02 — Element assembly, integration ve invariants
+
+G1 · **EXISTING_VERIFIED** · önkoşul: C01, V02
+
+- **Var:** Eleman türünü bilmeyen tek denetim (`check_element`): simetri, enerjisiz hareketler, sahte mod, yama, enerji, kütle ve atalet, yük bileşkesi, montaj, numaralama, döndürme, bozuk hücrenin reddi, yakınsama; yedi ağ hücresi (gerilme, şekil değiştirme, katı, ısı), dört ızgara elemanı ve katmanlı kabuk için durumlar; katalogda olup durumu olmayan eleman testi düşürür.
+- **Eksik:** eğri kenarlı hücreler ve kilitlenme ayrı testlerde (elastisitede C02, akmada S04); büyük şekil değiştirme için karışık hücre yok.
+- **Bu programda:** Bütün elemanlar artık aynı on iki denetimden geçiyor (24 durum); denetimlerin her biri kendisi için konmuş hatayı yakalıyor. Yedi hücre yamada 1e-15, scikit-fem ile 8e-14 içinde. Kayıtlı bir sınır kaçtı: T3'ün mertebesi 4, 8, 16 hücrede görünmüyor (1,63–1,67), 16, 24, 32 hücrede var. Karar: PASS.
+- Dilim: [FD_C02_elements](../foundations/prereg/FD_C02_elements.md)
+- Kod: `fem/element_checks.py:check_element`, `fem/element_checks.py:mesh_element`, `execution/independent_codes.py:scikit_fem_elasticity`, `fem/mesh/reference.py:get`, `fem/mesh/kernels.py:stiffness`, `fem/mesh/manufactured.py:Manufactured`
+- Test: `test_element_checks.py`, `test_mesh_elements.py`, `test_mesh_assembly.py`, `test_mesh_verification.py`, `test_element_products.py`
+- İddia: `mesh_elements`
+- Eski dilimler: SE1, GA6
+
+### C03 — Beam, bar ve axisymmetric elemanlar
+
+G1 · **MISSING → EXISTING_VERIFIED** · önkoşul: C02
+
+- **Var:** Tek esneklik matrisinden Euler–Bernoulli ve Timoshenko kirişi (eğik kesit, ağırlık ve kayma merkezi kaçıklığı, mafsal, rijit kol, çizgisel yük, sıcaklık, kütle), çubuk, kesit özellikleri, kesit kuvveti ve gerilme; genel ağ hücrelerinde eksenel simetri (2πr, u/r, r = 0 koşulu), ısı iletimi, yapıştırma, hata tahmini ve analiz dosyasında `plane: axisymmetric`; ikisi de ortak yapı sözleşmesini sağlıyor.
+- **Eksik:** çarpılma ve ince açık kesitte burulma, eğri çubuk, büyük dönme; eksen çevresinde değişen yük (Fourier); çerçeve analiz dosyasından kurulamıyor.
+- **Bu programda:** Çubuk, kiriş ve eksenel simetrik parça artık var. Kiriş yer değiştirmesi her narinlikte (L/h 1–10⁴) 2e-13 içinde kesin, pyfe3d ile 3e-14 içinde aynı. NAFEMS LE11 yarım kesitte 648 üçgenle NGSolve değerinin %0,013'ü içinde. Kayıtlı bir iddia kaçtı: kaymalı kirişin frekansı dördüncü değil ikinci mertebeden yakınsıyor; nedeni ifadeyle gösterildi. Karar: PASS.
+- Dilim: [FD_C03_frames](../foundations/prereg/FD_C03_frames.md), [FD_C03_revolution](../foundations/prereg/FD_C03_revolution.md)
+- Kod: `fem/frame.py:Frame`, `fem/frame.py:Section`, `fem/mesh/kernels.py:ring_strain_matrix`, `fem/mesh/quadrature.py:symmetric_rule`, `fem/mesh/model.py:ElasticModel`, `execution/independent_codes.py:pyfe3d_frame`, `execution/benchmark_cases.py:cantilever`
+- Test: `test_frame.py`, `test_axisymmetric.py`, `test_element_checks.py`
+
+### C04 — Plaka/kabuk ve solid-shell eleman kalitesi
+
+G2 · **PARTIAL** · önkoşul: C02, M01
+
+- **Var:** Katmanlı MITC4 kabuk (altı serbestlik, varsayılan zar alanı): Scordelis–Lo çatısı, delikli yarım küre ve burulmuş kiriş %0,5 içinde, pyfe3d ile karşılaştırma; düz yüzeyli kabuk; ızgarada Mindlin plakası; orta dönmeli doğrusal olmayan kabuk.
+- **Eksik:** katı-kabuk elemanı yok; sıkıştırılmış silindir ölçüldü ama kullanılmıyor (kaymaya esnek kabukta nokta yükün altında sınır yok); incelik taraması tek tabloda değil.
+- Kod: `fem/laminated_shell.py:LaminatedShell`, `fem/shell.py:FlatShell`, `fem/plate.py:MindlinPlate`, `fem/shell_nonlinear.py:NonlinearShell`
+- Test: `test_laminated_shell.py`, `test_shell.py`, `test_plate.py`, `test_shell_crosscheck.py`, `test_shell_nonlinear.py`
+- İddia: `laminated_shell`
+- Eski dilimler: SD1, SD7a
+
+### C05 — Graded ve yüksek kaliteli body-fitted mesh
+
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C01, C02
+
+- **Var:** Düzlemde yerel boyutlu üçgenler; itme ve döndürme; biçimlerden dörtyüzlü (tek boy) ve gmsh ile derecelendirilmiş dörtyüzlü; STEP okuma; gmsh, Abaqus, CalculiX dosyası; yüzey ve gövde adları; birim değişiminde aynı ağ; ince duvar ve bozuk hücre denetimi.
+- **Eksik:** başka bir CAD programının yazdığı STEP dosyası denenmedi; bozuk geometriyi onarma ve ince duvarda istenen sayıda katman yok; gmsh yoksa serbest katılarda hücreler tek boyda.
+- **Bu programda:** CAD programından çıkan STEP dosyası doğrudan parça olabiliyor: gmsh ayrı süreçte okuyor ve ağı kuruyor, yüzeyler numarası ve adıyla geliyor, gövdeler bölge oluyor. Dokuz katının hacmi en çok 1,2e-4, yüzey alanı 6e-4. İncelme artık katılarda da yere göre: aynı hata altıda bir bilinmeyenle. Tek hücre kalınlığındaki duvar söyleniyor; yüzeyi ya da hacmi eksik ağ reddediliyor. Karar: PASS.
+- Dilim: [FD_C05_cad_meshes](../foundations/prereg/FD_C05_cad_meshes.md)
+- Kod: `fem/mesh/cad.py:cad_mesh`, `fem/mesh/cad_worker.py:run`, `fem/mesh/findings.py:one_cell_walls`, `fem/mesh/planar.py:mesh_outline`, `fem/mesh/stuffing.py:tetrahedra`, `fem/mesh/files.py:read_mesh`, `fem/mesh/quality.py`
+- Test: `test_cad_meshes.py`, `test_planar_mesher.py`, `test_solid_meshes.py`, `test_mesh_files.py`, `test_found_by_use.py`
+- İddia: `cad_meshes`, `drawn_meshes`, `filled_solids`
+- Eski dilimler: GA1, GA2, GA3, GA8, GA12
+
+### C06 — Goal-oriented h/p adaptivity ve field transfer
+
+G2 · **PARTIAL** · önkoşul: C02, C05, S01
+
+- **Var:** Yumuşatılmış gerilmeden enerji hatası ve hedefe göre h-incelme; seçilen bir sonucun hatası için eşlenik (`goal_error`); Poisson için artık göstergesi, Dörfler işaretleme.
+- **Eksik:** p-incelme, hp ve geçmiş değişkenlerinin ağdan ağa aktarımı yok; seçilen sonuç analiz dosyasından istenemiyor.
+- Kod: `fem/mesh/recovery.py:adapt`, `fem/mesh/recovery.py:goal_error`, `fem/mesh/adaptivity.py:residual_indicators`, `fem/mesh/adaptivity.py:dorfler_mark`
+- Test: `test_mesh_recovery.py`, `test_adaptivity.py`
+- İddia: `estimated_error`
+- Eski dilimler: GA5
+
+### C08 — Mesh ve sonuç export determinism
+
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C01, C05
+
+- **Var:** VTU yazma ve okuma (tam geri okuma, VTK ile karşılaştırılmış), gmsh ve Abaqus biçiminde gidiş dönüş, analizin JSON sonucu; kaynağın ve yüklerin özeti, alanların açıklaması, integrasyon noktası değerleri (`points.npz`), geçmişin adım tablosu ve kaldığı yerden sürdürme.
+- **Bu programda:** Analizin sonuç dosyası artık onu hangi kodun ürettiğini (sürüm, commit, kaynağın özeti, kitaplık sürümleri) ve her alanın ne olduğunu söylüyor; ParaView dosyasında yumuşatılmış gerilmenin yanında hücrenin hesaplanan ortalaması var; istenirse integrasyon noktalarındaki gerilmeler kayıpsız yazılıyor. Geri okunan bütün diziler bit bit aynı. Karar: PASS.
+- Dilim: [FD_C08_results](../foundations/prereg/FD_C08_results.md)
+- Kod: `execution/analyse.py:made_by`, `execution/analyse.py:Outcome`, `core/vtu.py:write_cells_vtu`, `core/vtu.py:read_vtu`, `fem/mesh/files.py:write_mesh`
+- Test: `test_result_files.py`, `test_vtu.py`, `test_mesh_files.py`, `test_part_history.py`
+- Eski dilimler: GA1, GA7
+
+### C07 — Assembly ve interface sanal iş korunumu
+
+G3 · **PARTIAL** · önkoşul: C01, C02
+
+- **Var:** Uymayan ağlar için harç (mortar) bağı: sabit gerilme bozulmadan geçer, kuvvet ve moment dengesi denetlenir; doğrusal koşullar u = T z ile elendiği için kuvvetler Tᵀ ile taşınır.
+- **Eksik:** iki farklı fizik arasında kullanılabilecek ayrı bir aktarım nesnesi ve sanal iş denetimi yok.
+- Kod: `fem/mesh/mortar.py:mortar_weights`, `fem/mesh/constraints.py:Reduction`, `fem/mesh/model.py:ElasticModel`
+- Test: `test_mesh_model.py`, `test_fem_assembly_constraints.py`, `test_found_by_use.py`
+- İddia: `part_analysis`
+- Eski dilimler: GA4, GA13
+
+
+## WP02 — High-performance Solvers & Numerical Linear Algebra
+
+2 PARTIAL, 5 EXISTING_VERIFIED.
+
+### S01 — Solver contract, matrix class ve residual
+
+G1 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C01, V02
+
+- **Var:** Matris sınıfını denetleyen tek çözücü kapısı (gerçek, karmaşık, simetrik, simetrik olmayan, bilinen boş uzay, sıfır yük), geriye dönük hataya bağlı kabul, tekil ve belirsiz matrisin bildirilmesi, eski beş raporun ortak rapora çevrilmesi; ortak yapı bu kapıdan çözüyor, parça çözümü ve `analyse` raporu taşıyor.
+- **Eksik:** büyük ağların iç içe bölmeli çarpanlaması kendi nesnesinde kalıyor (raporu çevriliyor); `Factorization(A, 'spd')` belirsiz matrisi hâlâ sessizce çözüyor (L2c).
+- **Bu programda:** Tek kapı, tek rapor: bildirilen sınıf denetleniyor, uymayan yöntem reddediliyor, çözülmemiş sistemin cevabı okunamıyor. Altı gerçek matriste doğrudan çözüm 1,6e-16, yineleme en çok 4,3e-9 geriye dönük hata; 300 rastgele matriste tanımlılık kararı özdeğerlerle aynı. Karar: PASS.
+- Dilim: [FD_S01_solvers](../foundations/prereg/FD_S01_solvers.md)
+- Kod: `solvers/linear_system.py:LinearSolver`, `solvers/linear_system.py:LinearReport`, `solvers/linear_system.py:common_report`, `solvers/diagnostics.py:krylov_solve`, `fem/mesh/linear.py:Factorization`, `solvers/saddle.py:saddle_solve`, `solvers/amg.py:conjugate_gradients`
+- Test: `test_linear_system.py`, `test_solver_diagnostics.py`, `test_mesh_factorization.py`, `test_saddle.py`, `test_residual.py`
+- İddia: `mesh_factorisation`
+- Eski dilimler: SE2, SE9
+
+### S02 — Robust Krylov ve preconditioner
+
+G1 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: S01, C02
+
+- **Var:** Sınıfa göre yöntem seçimi, esnek GMRES (gerçek ve karmaşık, bellek sınırı, yeniden başlatma ve durma bildirimi), önkoşullayıcının tanımlılık denetimi; CG, MINRES, u-p için blok önkoşullayıcılar, elastisite için çok ızgara.
+- **Eksik:** karmaşık ve belirsiz sistemler için eksik çarpan dışında önkoşullayıcı yok.
+- **Bu programda:** Sınıfa göre CG, MINRES ya da esnek GMRES seçiliyor; ilgilenilen büyüklükler doğrudan çözümle en çok 1,3e-9 ayrı (hedef 1e-6). Adımdan adıma değişen önkoşullayıcıyla esnek GMRES 6e-11'e iniyor, SciPy'nin GMRES'i 2e-11 bildirirken gerçek kalan 0,24. Karar: PASS.
+- Dilim: [FD_S01_solvers](../foundations/prereg/FD_S01_solvers.md)
+- Kod: `solvers/linear_system.py:flexible_gmres`, `solvers/linear_system.py:LinearSolver`, `solvers/diagnostics.py:krylov_solve`, `solvers/saddle.py:block_diagonal_preconditioner`, `solvers/amg.py:SmoothedAggregation`
+- Test: `test_linear_system.py`, `test_solver_diagnostics.py`, `test_saddle.py`, `test_multigrid.py`
+- İddia: `large_models`
+- Eski dilimler: GA6
+
+### S03 — General-mesh AMG ve matrix-free MVP
+
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: S01, S02, C02
+
+- **Var:** Genel ağlarda rijit hareketleri bilen çok ızgara; ikinci dereceden hücrelerde matris kurmadan çarpım ve en ince düzey; bağlı, eğik mesnetli ve yaylı hücrelerde küçük bir matris; bellek ve süre karşılaştırması; büyük ağda gerilme ve hata parça parça; ızgarada GPU çok ızgarası.
+- **Eksik:** geçmişlerin teğeti, kauçuk, dönel cisim, frekans ve burkulma için matris hâlâ kuruluyor; GPU'da denenmedi.
+- **Bu programda:** Kenarında düğümü olan hücrelerde (T6, T10, Q9) büyük parçalar rijitlik matrisi kurulmadan çözülüyor: aynı yineleme sayısı, belleğin onda biri. 540 675 bilinmeyende 0,32 GB (matrisle 2,83), 10,6 sn (15,8); 3,15 milyon bilinmeyen 8 GB'lık makinede 87 sn ve 3,23 GB. Koşullu işleç, sonraki düzey ve yumuşatıcı, matrisli yolla 1e-13. Moduller 1 : 10⁶ iken enerji sınırı kaçtı: sınır, iki çözümün yuvarlamasının altında. Karar: PASS.
+- Dilim: [FD_S03_matrix_free](../foundations/prereg/FD_S03_matrix_free.md)
+- Kod: `fem/mesh/matrix_free.py:CellProducts`, `fem/mesh/matrix_free.py:CellLevel`, `fem/mesh/iterative.py:solve_without_matrix`, `solvers/amg.py:SmoothedAggregation`, `fem/mesh/iterative.py:solve_with_multigrid`, `solvers/gmg.py:GMGSolver`
+- Test: `test_matrix_free.py`, `test_multigrid.py`, `test_gmg.py`
+- İddia: `large_models`
+- Eski dilimler: GA6
+
+### S04 — Nonlinear Newton, line search ve continuation
+
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: S01, S02, M01
+
+- **Var:** Newton, çizgi araması, yük denetimi, yer değiştirme denetimi, yay uzunluğu (ızgara, kabuk ve parça), kritik noktanın bulunması, dal değiştirme (ızgara), reddedilen adımda geri dönüş; parçada adım denetimi, limit yük ve ötesi, dallanma uyarısı, tekil teğette yön.
+- **Eksik:** güven bölgesi yöntemi (planda pilot olarak geçiyor, kabul ölçütünde yok); parçada dal izlenmiyor.
+- **Bu programda:** Parça modeli artık limit yükün ötesini izliyor: bir yükün katsayısı bilinmeyen olur, yay uzunluğuyla yol limit yükü aşıp arkasından iner. Basık kemerin 50 noktası kapalı çözümden en çok %1,1 ayrılıyor, akan çubuk 2e-12, lastik balonun en büyük basıncı %0,5, ideal metal boru limit basınçta duruyor (0,99999); aynı yer değiştirme verildiğinde CalculiX ile fark 4e-7. Yanından geçilen dallanma aralık olarak söyleniyor, dal izlenmiyor. Önceki dilimde Newton'un dengesiz adımı kabul etmesi ve hacmi kilitlenen hücrelerin limit yük tanımaması düzeltilmişti. Teğet yuvarlamaya kadar tekil olduğunda yol artık geri dönmüyor; üç ortamda aynı sonuç. Karar: PASS.
+- Dilim: [FD_S04_limit_loads](../foundations/prereg/FD_S04_limit_loads.md), [FD_S04_beyond](../foundations/prereg/FD_S04_beyond.md)
+- Kod: `solvers/newton.py:newton`, `solvers/continuation.py:arc_length`, `solvers/continuation.py:locate_critical`, `fem/mesh/history.py:HistoryProblem`, `fem/mesh/part_history.py:PartHistory`, `fem/mesh/part_history.py:Beyond`
+- Test: `test_beyond.py`, `test_path_direction.py`, `test_limit_loads.py`, `test_nonlinear_solvers.py`, `test_continuation_singular.py`, `test_bifurcation.py`, `test_history_newton.py`, `test_nonlinear_foundations.py`
+- İddia: `history_newton`, `part_beyond_limit`
+- Eski dilimler: SE3, SE8, SE10
+
+### S05 — Sparse spectral solver ve mod kümeleri
+
+G2 · **EXISTING_VERIFIED** · önkoşul: S01, C02
+
+- **Var:** Sayılmış özdeğerler: eksik mod kalmaz, tekrarlı mod kümesi altuzay olarak; karesel problem; geriye dönük hata ve kütle normu; bantta bütün modlar; çok ızgaralı LOBPCG.
+- **Eksik:** SLEPc yok (isteğe bağlı); simetrik olmayan problemde sayım kanıtı yok ve öyle söyleniyor.
+- Kod: `solvers/eigen_count.py`, `solvers/eigen.py:eigen_report`, `solvers/polynomial_eigen.py`, `solvers/hermitian_modes.py`
+- Test: `test_eigen_count.py`, `test_polynomial_eigen.py`, `test_eigen.py`, `test_multigrid.py`
+- İddia: `counted_modes`
+- Eski dilimler: DY4, DY5
+
+### S06 — DOF scaling ve multi-backend performance
+
+G3 · **PARTIAL** · önkoşul: S03, S05, V02
+
+- **Var:** `toporlogy bench`: parçaların süresi ve belleği, elastik-plastik çubukta 38 000, 107 000 ve 256 000 serbestlik; doğrusal çok ızgara için ayrı ölçüm.
+- **Eksik:** aynı hedef doğrulukta 1 000 → 1 000 000 merdiveni yok; 1 000 000 denenmedi.
+- Kod: `execution/bench.py`
+- Test: `test_bench.py`, `test_factor_memory.py`
+- Eski dilimler: SE4, SE5, GA6
+
+### S07 — Checkpoint ve discrete-adjoint memory
+
+G3 · **PARTIAL** · önkoşul: S04, C01
+
+- **Var:** Yük geçmişinin tam türevi, viskoelastik ve geçici problemlerde kontrol noktası ile bellek azaltma, optimizasyonun durdurulup sürdürülmesi.
+- **Eksik:** genel ağdaki geçmiş türevinde kontrol noktası yok; durumların özeti (hash) yok.
+- Kod: `optimization/history_adjoint.py:SolvedHistory`, `optimization/checkpoint.py`, `optimization/implicit.py`
+- Test: `test_history_adjoint.py`, `test_checkpoint_adjoint.py`, `test_transient_checkpoint.py`, `test_checkpoint.py`, `test_implicit.py`
+- İddia: `history_gradient`
+- Eski dilimler: SC2, D3
+
+
+## WP03 — Materials & Constitutive Mechanics
+
+2 PARTIAL, 6 EXISTING_VERIFIED.
+
+### M01 — Constitutive protocol, history ve tangent
+
+G1 · **EXISTING_VERIFIED** · önkoşul: C01, V02
+
+- **Var:** Tek protokol, salt okunur onaylı durum, deneme / onay / geri alma, fiziksel zaman, her yasa için aynı 17 denetim; her üç boyutlu yasa için düzlem gerilme (`PlaneStress`), küçük ve sonlu şekil değiştirme için tek nokta sürücüsü, yasaya sorularak çıkarılan yetenek tablosu, başka yasanın durumunu reddeden depo.
+- **Eksik:** sonlu şekil değiştirmede düzleme dik kayan yasa ve sarılmış yasanın denklemlerinden türev yok.
+- **Bu programda:** Üç boyutlu her yasa artık düzlem gerilmede kullanılabiliyor: 19 sarılmış yasa aynı denetimlerden geçiyor, bükülen ince boru kapalı biçime birinci mertebeyle yaklaşıyor, akmanın ötesindeki delikli şerit CalculiX ile %0,7 içinde. Tek nokta sürücüsü sonlu şekil değiştirmeyi de alıyor. İki kayıtlı sınır kaçtı. Karar: PASS.
+- Dilim: [FD_M01_point](../foundations/prereg/FD_M01_point.md)
+- Kod: `core/constitutive.py:StateStore`, `core/constitutive.py:drive_material_point`, `core/plane_stress.py:PlaneStress`, `core/capabilities.py:capabilities`, `core/conformance.py:check_law`, `core/tensor.py`
+- Test: `test_material_point.py`, `test_conformance.py`, `test_material_contract.py`, `test_constitutive.py`, `test_frame_invariance.py`, `test_update_derivative.py`
+- İddia: `chaboche_update`
+- Eski dilimler: SB1, P01
+
+### M02 — Metal hardening ve anisotropic yield
+
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: M01
+
+- **Var:** J2, Voce, Chaboche, Hill 1948, Perzyna, Drucker–Prager; düzlem gerilmede herhangi bir yasa (`PlaneStress`); analiz dosyasında J2, Chaboche ve Hill, yönü ve bir düzlemdeki gerilmeyle; NEML ile 47 geçmiş; J2 ve Chaboche sayılarının deneyden bulunması; Hill katsayılarının ölçülen akma gerilmelerinden bulunması ve kör sınama (başarısız, kayıtlı).
+- **Eksik:** Barlat yok (gerektiren veri yok); Hill ile kinematik pekleşme bir arada yok; yöne bağlı akmada büyük şekil değiştirme yok; Hill başka programla karşılaştırılmadı (NEML ve CalculiX'te bu yüzey yok).
+- **Bu programda:** Analiz dosyasında yöne bağlı akma (Hill 1948): üç akma gerilmesi, üç r değeri ya da katsayılarla, eksenin yönüyle birlikte; bir düzlemdeki normal ve kayma gerilmesi sonuç ve sınır olarak. Açıyla kesilmiş şeritler kapalı biçimle 1e-11'de, normal anizotropisi 0,4, 1 ve 4 olan ideal metal borunun limit basıncı formülün 0,998 ile 1,000'ı. Hill yasasının gerçek metali ölçülen yönler arasında 23 MPa kaçırdığı kayıtta ve örnekte yazıyor. Karar: PASS.
+- Dilim: [FD_M02_directional_yield](../foundations/prereg/FD_M02_directional_yield.md)
+- Kod: `core/cyclic_plasticity.py:Hill48`, `core/cyclic_plasticity.py:hill48_from_ratios`, `core/cyclic_plasticity.py:hill48_from_yields`, `core/cyclic_plasticity.py:Chaboche`, `core/viscoplastic.py:PhysicalJ2`, `core/plane_stress.py:PlaneStress`, `execution/analyse.py:stress_measure`
+- Test: `test_directional_yield.py`, `test_in625_orientation.py`, `test_neml_crosscheck.py`, `test_calibration.py`
+- İddia: `directional_yield`, `chaboche_update`
+- Eski dilimler: ASM C1, ASM C2, SB4, SB5b
+
+### M03 — Finite-strain elastic/hyperelastic families
+
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: M01, C02
+
+- **Var:** Neo-Hooke, Mooney–Rivlin, Yeoh, Gent, Arruda–Boyce, Ogden ve lif katkısı; enerjiden bağımsız türevle; Q4, Q9, T7, H8, T11'de hacim değişimi izdüşümlü (B̄ ve F̄), teğeti enerjiden; hacim ve ortalama gerilmenin hücre bilinmeyeni olduğu başlangıç turları; analiz dosyasında kendiliğinden.
+- **Eksik:** dönel cisimde büyük şekil değiştirme yok (O-ring yok); Mullins yumuşaması, kopma ve ısı–mekanik kauçuk yok; ölçülmüş kauçukla karşılaştırma yok.
+- **Bu programda:** Kauçuk benzeri malzemede (ν ≥ 0,45) hücrenin hacim değişimi tek sayıya ya da doğrusal fonksiyona indiriliyor; analiz dosyası T6 ve T10 yerine orta düğümlü T7 ve T11 kullanıyor. Aynı hücrelerle NGSolve'da kuvvet farkı 2e-14; Cook parçası büyük şekil değiştirmede NGSolve'a %0,1 ile %0,6. Eskiden ν = 0,4999'da doğrusal hücreler yer değiştirmenin %70'ini kaçırıyordu. Yeoh yasası eklendi. RU8 (referansın kendi hatası) ve RU11'in bir satırı kaçtı, iki yanlışlayıcı konuştu; hepsi yazıldı. Karar: PASS.
+- Dilim: [FD_M03_rubber](../foundations/prereg/FD_M03_rubber.md)
+- Kod: `core/hyperelastic.py:Yeoh`, `core/hyperelastic.py:MooneyRivlin`, `core/hyperelastic.py:Ogden`, `fem/mesh/kernels.py:mean_volume`, `fem/mesh/kernels.py:volume_degrees`, `fem/mesh/mesh.py:bubbled`, `fem/mesh/history.py:HistoryProblem`, `fem/mesh/part_history.py:PartHistory`, `core/validity.py:ellipticity_range`
+- Test: `test_rubber.py`, `test_hyperelastic.py`, `test_fea_finite_history.py`, `test_validity.py`, `test_part_history.py`
+- İddia: `nearly_incompressible`
+- Eski dilimler: ASM H1, SB2
+
+### M04 — Time-dependent plastic, viscoelastic ve creep
+
+G2 · **EXISTING_VERIFIED** · önkoşul: M01, M02
+
+- **Var:** Prony / genelleştirilmiş Maxwell (yönlü de), Norton, Norton–Bailey, Arrhenius, Perzyna, Eyring, kesirli türevli modeller; zaman adımında yakınsama, yitim, NEML ile örtüşen yasalar; geçerlilik aralığı dışında uyarı.
+- **Eksik:** Anand yasası yok; polimer verisi yok.
+- Kod: `core/viscoelastic.py`, `core/creep.py:NortonCreep`, `core/viscoplastic.py:Perzyna`, `core/creep_plasticity.py`
+- Test: `test_viscoelastic.py`, `test_creep.py`, `test_viscoplastic.py`, `test_creep_plasticity.py`, `test_neml_crosscheck.py`, `test_conformance.py`
+- İddia: `creep_gradient`
+- Eski dilimler: V, C, R, C8
+
+### M06 — Material data catalog, temperature ve provenance
+
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: V01, M01
+
+- **Var:** Sıcaklığa bağlı kayıtlar (NIST) ve A/B dayanımları (MIL-HDBK-5J), her sayının tablosu ve lisansı; analiz dosyasında bütün kayıt ya da tek değer (`@al_6061_t6.Fty`); malzeme kartının ikinci şeması: birim, geçerlilik kutusu, sayının sınıfı; metal, kompozit lamina, basılmış alaşım, kauçuk ve köpük kartları (son ikisi 'synthetic').
+- **Eksik:** analiz dosyası kart okuyamıyor; yorulma ve kırılma için kaynaklı veri yok.
+- **Bu programda:** Analiz dosyasında `material: {catalog: al_6061_t6}` bir kaydın bütün sayılarını birimleriyle alıyor; `at: 77 K` yalnız o sıcaklıkta yasası olanları kullanıyor, ötekiler doldurulmuyor ve söyleniyor. Sonuç dosyası ve sayfa her sayıyı özelliği, dayanağı, tablosu ve sayfasıyla tekrar ediyor. El kitabının basılı sayılarıyla 2e-16, NIST denklemiyle 2e-16. Karar: PASS.
+- Dilim: [FD_M06_records](../foundations/prereg/FD_M06_records.md)
+- Kod: `core/material_data.py:engineering_material`, `configuration/analysis.py:Analysis`, `optimization/card_data.py`, `optimization/material_cards.py`
+- Test: `test_material_records.py`, `test_material_data.py`, `test_material_card2.py`, `test_material_cards.py`
+- Eski dilimler: SB3, TMD T2, P05
+
+### M07 — Parameter identification ve blind data validation
+
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: M01, M06
+
+- **Var:** Beş kauçuk yasası (tek eksen, geniş şerit, iki eksen) ve J2 ile Chaboche (ileri geri çekilen çubuk); ağırlıklı en küçük kareler, birçok başlangıç, yasanın sınırı boyunca uydurma; çubuk, tablonun noktaları arasında hız denklemlerinin kesin çözümüyle; belirlenebilirlik, kovaryans ve eğriliği (`bend`), birbirini izleyen noktaların az sayılması (`counts`); ayrı tutulan deney, bir deney çıkarılarak uydurma; özetleri olan kayıt, aynı dosyayla aynı baytlar; kartın analizde kullanımı ve deney aralığının her adımda denetimi; Prony ve Norton uydurma (ayrı işlevler).
+- **Eksik:** ölçülmüş kupon yok; hız, sıcaklık ve zaman içeren deneyler bu komutta yok; belirsizlik karttan parçaya kendiliğinden taşınmıyor; bütün eğride aynı olan ölçüm hatası (yük hücresi, kalınlık) hiçbir hata payında yok.
+- **Bu programda:** `python -m toporlogy calibrate DOSYA`: numune tablolarından yasanın sayıları, hata payları, belirlenemeyen sayıların adı, uydurmaya hiç girmeyen deneyle karşılaştırma ve malzeme kartı; `material: {card: …}` kartı parça analizine veriyor, parça deneylerin ötesine geçerse söylüyor. Bilinen sayılar 4e-13'e geri geliyor, hata payları 60–120 çekilişte olması gerektiği kadar; NumPy normal denklemleri ve MINPACK ile fark hata payının 1,1e-4'ü. Dilim kapandıktan sonra ilkeden bir hata bulundu ve düzeltildi: çubuk, noktaların aralığı kadar adımla çözülüyordu ve Chaboche'nin C ile gamma'sı %25–30 büyük çıkıyordu; uydurma veri aynı adımla üretildiği için testler görmemişti. %1,5 saçılmalı tek çekmede J2 beklentisi kaçtı (deney pekleşmeyi görmüyor). Gerçek malzeme verisi yok: NOT VERIFIED. Karar: PASS.
+- Dilim: [FD_M07_calibration](../foundations/prereg/FD_M07_calibration.md)
+- Kod: `optimization/calibration.py:calibrate`, `optimization/calibration.py:answer`, `configuration/calibration_file.py:read_calibration_file`, `execution/calibrate.py:write_calibration`, `optimization/identification.py:identify`, `optimization/material_identification.py:identifiability_report`, `fem/mesh/history.py:HistoryProblem`, `fem/mesh/findings.py:check_history`
+- Test: `test_calibration.py`, `test_identification.py`, `test_material_identification.py`, `test_measured_data.py`
+- İddia: `material_calibration`, `open_hole_strength`
+- Eski dilimler: D, SB5
+
+### M05 — Finite-strain inelastic & regularized damage
+
+G2 · **PARTIAL** · önkoşul: M01, M02, M03, S04
+
+- **Var:** Çarpımsal J2 (Hencky), sonlu Perzyna ve Gurson; çatlak bandı ile düzenlenmiş hasar; faz alanı; genel ağda çözülür.
+- **Eksik:** sonlu plastisite bağımsız kodla karşılaştırılmadı; yerel olmayan hasar yok; durumun ağdan ağa aktarımı yok.
+- Kod: `core/finite_plasticity.py:FiniteJ2Hencky`, `core/damage.py:IsotropicDamage`, `fem/mesh/phase_field.py`
+- Test: `test_finite_plasticity.py`, `test_damage.py`, `test_fea_finite_history.py`, `test_phase_field.py`
+- İddia: `finite_j2`, `phase_field_energy`
+- Eski dilimler: ASM F1, ASM F2, ASM D1, ASM P1
+
+### M08 — RVE ve homogenization genişletme
+
+G3 · **PARTIAL** · önkoşul: C02, M01, M06, S03
+
+- **Var:** Izgarada ve genel ağda periyodik homojenleştirme, FFT ile büyük hücreler, Hill–Mandel denetimi, sabit yer değiştirme ve sabit gerilme sınırları.
+- **Eksik:** hücre boyu ve rastgele dağılım taraması yok; ısıl etkin tensör yok; iki yolun ortak sözleşmesi yok.
+- Kod: `fem/homogenization.py`, `fem/homogenization_fft.py`, `fem/mesh/homogenization.py`
+- Test: `test_homogenization.py`, `test_mesh_homogenization.py`, `test_mesh_bounds.py`, `test_lattice.py`
+- Eski dilimler: MH, MB, TMD T10
+
+
+## WP04 — Structural Mechanics & Structural Stability
+
+4 PARTIAL, 3 EXISTING_VERIFIED.
+
+### T01 — Tek modelden doğrusal parça ve yük durumları
+
+G1 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C01, C02, S01, M01, V02
+
+- **Var:** `analyse`: çizimden ya da dosyadan ağa, mesnet, bağ, yük durumları ve birleşimleri, tepkiler, hata kestirimi, sınır kararı; kesit kuvvetleri, doğrusallaştırılmış gerilme ve buna konan sınır, yük durumu özetleri, değişmeyen matrisin çarpanlarını yeniden kullanma; CalculiX ile aynı ağda; NAFEMS LE1, LE10, LE11, T4, FV32.
+- **Eksik:** başka programdan basınç ya da sıcaklık alanı okuma; uzayda köşeden başlayan duvar çizgisinde kuvvetten hesap (yalnız integral); kabuk ve çerçeve analiz dosyasından kurulamıyor; gerilme sınıfları ve tasarım kodu sınırları yok.
+- **Bu programda:** Rapor artık bir kesitten geçen kuvvet ve momenti, duvar boyunca membran ve eğilme gerilmesini ve her yük durumunun özetini (digest) taşıyor. Kesit kuvveti her ağda yükle 1e-9 içinde dengede; keskin köşede en büyük gerilme ağ inceldikçe 111'den 585'e çıkarken duvar boyunca doğrusal gerilme 4 ± 84 MPa'da kalıyor (statiğin verdiği değer). İlk koşu iki gerçek açık buldu: yüke yakın kesitte %1,6 hata ve küçük hücrelerde bulunamayan noktalar. Kayıtlı bir sınır kaçtı: köşeden başlayan çizgide membran von Mises gerilmesi ağa %7–19 bağlı. Karar: PASS.
+- Dilim: [FD_T01_linear_parts](../foundations/prereg/FD_T01_linear_parts.md)
+- Kod: `fem/mesh/sections.py:section_forces`, `fem/mesh/sections.py:linearized`, `fem/mesh/model.py:ElasticModel`, `configuration/analysis.py:read_analysis`, `execution/analyse.py:run_analysis`
+- Test: `test_sections.py`, `test_analysis_file.py`, `test_mesh_model.py`, `test_fe_benchmarks.py`, `test_wrong_files.py`
+- İddia: `part_analysis`, `public_benchmarks`
+- Eski dilimler: GA4, GA7, GA10, GA14
+
+### T02 — Nonlinear static ve yük geçmişi entegrasyonu
+
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T01, S04, M02, M03
+
+- **Var:** Parça modelinde ve analiz dosyasında yük geçmişi (`history`): adım denetimi, plastisite, kauçuk yasaları, büyük yer değiştirme, takip eden basınç ve teğeti, enerji dökümü, denetim noktası; Python'dan ayrıca sürünme, hasar ve hız etkisi.
+- **Eksik:** dosyada temas, sürünme ve hız etkisi yok; geçici sıcaklık alanı geçmişe elle bağlanıyor (her zaman için bir yük durumu ve ona bir çizelge); büyük yer değiştirmede kesit ve çizgi sonucu yok.
+- **Bu programda:** Analiz dosyasındaki parça artık yük geçmişi boyunca akabiliyor, geri yaylanabiliyor ve büyük yer değiştirme yapabiliyor (bağ, roller, referans noktası, cıvata ve yaylarla birlikte). CalculiX ile aynı hücrelerde 4e-7; elastika 1e-4; kalın tüpün limit yükü 0,9998. Kayıtlı bir sınır kaçtı: Newton'un ilk adım çifti yazdığım karesel sınırın üstünde. Karar: PASS.
+- Dilim: [FD_T02_nonlinear_parts](../foundations/prereg/FD_T02_nonlinear_parts.md)
+- Kod: `fem/mesh/part_history.py:PartHistory`, `fem/mesh/history.py:HistoryProblem`, `fem/mesh/history.py:follower_loads`, `core/regions.py:MaterialRegions`, `fem/nonlinear.py:NonlinearElasticity`, `execution/analyse.py:run_analysis`
+- Test: `test_part_history.py`, `test_limit_loads.py`, `test_history_fem.py`, `test_history_newton.py`, `test_fea_finite_history.py`, `test_follower.py`, `test_history_time_convergence.py`
+- İddia: `history_newton`
+- Eski dilimler: H, SE3, ASM FE-A
+
+### T05 — Buckling and prestressed equilibrium
+
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T01, S05, T02
+
+- **Var:** Izgarada, genel ağda (tasarım yanıtı olarak) ve katmanlı kabukta doğrusal burkulma; parça modelinde ve analiz dosyasında burkulma katsayıları (dönen basınç, merkezkaç kuvveti, referans noktasının kolu, tekrarlı mod kümeleri, sayılmış özdeğerler, hata tahmini) ve yük altında frekanslar; geçmişte kararsız dengenin sayılması.
+- **Eksik:** burkulma bir geçmişin durumundan başlatılamıyor (yalnız negatif özdeğer sayılıyor); eksenel simetrik parçada çevresel dalgalar, dosyadan kiriş ve katmanlı kabuk yok; çırpınma (flutter) aranmıyor.
+- **Bu programda:** Analiz dosyası artık burkulma katsayısı, tutulan bir yük varken burkulma ve yük altında doğal frekans verebiliyor; hiçbir katsayının atlanmadığı sayılarak gösteriliyor. Beş kolon Euler'e %0,19, sudaki halka 3EI/R³'e %0,05 içinde; CalculiX ile beş hücrede 3e-7. Karşılaştırma yöntemde bir hata buldu: tutulan yük varken büyüyen yükün gerilmesi değişmiş rijitlikle hesaplanmalıydı (%1,6 fark), düzeltildi. Karar: PASS.
+- Dilim: [FD_T05_stability](../foundations/prereg/FD_T05_stability.md)
+- Kod: `fem/mesh/stability.py:buckling`, `fem/mesh/stability.py:modes_under`, `fem/buckling.py:LinearBuckling`, `optimization/mesh_responses.py:MeshBuckling`, `fem/laminated_shell.py:LaminatedShell`, `fem/modal_analysis.py:structural_model`
+- Test: `test_stability.py`, `test_buckling.py`, `test_mesh_responses.py`, `test_laminated_shell.py`, `test_modal_analysis.py`, `test_buckling_geometry.py`
+- İddia: `part_stability`, `linear_buckling`, `mesh_responses`
+- Eski dilimler: SC3, DY4, DY8
+
+### T06 — Postbuckling, geometric defects and limit load
+
+G2 · **PARTIAL** · önkoşul: T02, T05, S04, C04
+
+- **Var:** Koiter katsayıları, kusurlu yapının en büyük yükü ve en kötü kusur, elastika (ızgara); kabukta orta dönmeler; yay uzunluğu (ızgara, kabuk, parça); genel ağda ve analiz dosyasında burkulma biçiminde sapma, akma ve büyük yer değiştirmeyle limit yük ve ötesi.
+- **Eksik:** ölçülmüş sapma dosyadan okunamıyor; artık gerilme yok; ince kabuğun çökmesi yayımlanmış sonuçla karşılaştırılmadı.
+- **Bu programda:** Analiz dosyasındaki parça çiziminden sapabiliyor ve limit yükünün ötesine izlenebiliyor: basık kemerin yayılması kapalı biçimin 0,990'ı, yana devrilmesi 0,971'i, bütün yolu %1,1 içinde; sapmaya duyarlığın üssü 0,654 (kuram 2/3); eğri kolon ve kemerin limit yük ötesindeki noktaları CalculiX ile 4e-7 içinde; dallanma olan aralık söyleniyor. Karar: PARTIAL.
+- Dilim: [FD_T06_crooked_parts](../foundations/prereg/FD_T06_crooked_parts.md), [FD_S04_beyond](../foundations/prereg/FD_S04_beyond.md)
+- Kod: `fem/mesh/stability.py:deviated`, `fem/mesh/part_history.py:PartHistory`, `fem/mesh/part_history.py:Beyond`, `fem/koiter.py:PostBuckling`, `fem/imperfect.py:ImperfectStructure`, `fem/shell_nonlinear.py:NonlinearShell`
+- Test: `test_crooked_parts.py`, `test_beyond.py`, `test_imperfections.py`, `test_imperfection.py`, `test_imperfect_panel.py`, `test_cylinder.py`
+- İddia: `imperfection_sensitivity`, `imperfect_panel`, `part_beyond_limit`
+- Eski dilimler: DY21, SD11, SD12
+
+### T03 — Contact mechanics production integration
+
+G3 · **PARTIAL** · önkoşul: T01, S04, C07
+
+- **Var:** Aynı düğümlü düz arayüzde sürtünmesiz ve (düzlemde) sürtünmeli temas, etkin küme yöntemi.
+- **Eksik:** uymayan ağ, eğri yüzey, büyük kayma, üç boyutlu sürtünme, Hertz karşılaştırması ve dosyadan kullanım yok.
+- Kod: `fem/mesh/contact.py:solve_contact`, `fem/mesh/contact.py:solve_friction`
+- Test: `test_contact.py`, `test_friction.py`
+- Eski dilimler: ASM Z13, ASM Z13b
+
+### T04 — Mechanical connections: bolts, pins, ties, springs
+
+G3 · **PARTIAL** · önkoşul: T01, T03, C07
+
+- **Var:** Ön yüklü cıvata (kesik gövde), rijit ya da ortalama referans noktası, zemin ve nokta yayları, bağ; NASA-STD-5020B hesabı.
+- **Eksik:** temas olmadığı için levhalar ayrılamaz ve kaymaz; pim boşluğu yok; bağlantının dayanım kararı dosyada yok.
+- Kod: `fem/mesh/model.py:cut_open`, `core/bolted_joint.py`, `fem/mesh/model.py:ElasticModel`
+- Test: `test_mesh_model.py`, `test_bolted_joint.py`, `test_found_by_use.py`
+- İddia: `part_analysis`
+- Eski dilimler: GA4, TMD T7
+
+### T07 — Fatigue/strength/post-processing links to accepted state
+
+G3 · **PARTIAL** · önkoşul: T02, T04, F01, F03
+
+- **Var:** Dayanım ölçütleri analiz dosyasında sınır ve sonuç (F01), kesitte membran ve eğilme payları (T01), kabul edilmiş durumun özeti `results.json` içinde; yorulma ayrı fonksiyonlar olarak.
+- **Eksik:** analizin gerilme geçmişi yorulmaya bağlanmıyor.
+- Kod: `execution/analyse.py:failure_index`, `core/fatigue.py:rainflow`, `optimization/strength.py:Criterion`
+- Test: `test_analysis_file.py`, `test_fatigue.py`, `test_strength.py`, `test_failure_limits.py`
+- Eski dilimler: ASM L1, DY19
+
+
+## WP05 — Strength, Failure & Durability
+
+3 PARTIAL, 4 EXISTING_VERIFIED.
+
+### F01 — Stress measures, failure criteria and reserve factors
+
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T01, M01, M06
+
+- **Var:** Von Mises, Tresca, en büyük asal gerilme (Rankine), Mohr–Coulomb, Drucker–Prager, Raghava, Tsai–Wu (tasarım yanıtları); Tsai–Wu dışındakiler analiz dosyasında sınır ve sonuç olarak, bölgeye göre dayanımla.
+- **Eksik:** sıcaklığa, kalınlığa ya da yöne bağlı dayanım yok; katalog kaydı dosyadan okunamıyor (M06); ölçütün malzemeye uyduğunu gösteren deney verisi yok.
+- **Bu programda:** Analiz dosyası artık çekme ve basma dayanımını ayrı alıyor; altı ölçütten biriyle her yeri kendi malzemesinin dayanımıyla karşılaştırıp rezerv katsayısı veriyor. Dayanım eksikse karar UNVERIFIED ve hangi malzemede olduğu yazıyor. Ölçütler 400 rastgele gerilmede kendi yazdığım özdeğer hesabıyla 4e-15 içinde. Karar: PASS.
+- Dilim: [FD_F01_failure_limits](../foundations/prereg/FD_F01_failure_limits.md)
+- Kod: `optimization/strength.py:Criterion`, `execution/analyse.py:failure_index`, `execution/analyse.py:stress_measure`
+- Test: `test_failure_limits.py`, `test_strength.py`, `test_independent_stress.py`, `test_analysis_file.py`
+- Eski dilimler: GA7
+
+### F02 — Stress concentrations, notch and structural assessment
+
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: F01, C06
+
+- **Var:** Delik kenarında gerilme yığılması, uyarlamalı ağda gerilmenin büyüyüp büyümediği, duvar içinden doğrusallaştırma; keskin köşenin bulunması ve büyüme üssü, malzeme içinde uzaklık üstünden ortalama gerilme ve belirsizliği, sonuçta ve sınırda.
+- **Eksik:** kaynakta sıcak nokta yöntemi ve çentik duyarlığı yok (plan bunlar için kaynaklı veri istiyor); iki malzemenin köşesi, tutulan yüzün ucu ve tekil kuvvet bulunmuyor.
+- **Bu programda:** Keskin iç köşeler hücrelerin açılarından bulunuyor (düzlemde düğüm, uzayda kenar; simetri düzleminde yarım çatlak da) ve oradaki en büyük gerilme artık yargılanmıyor: sınır, sayı ne olursa olsun UNVERIFIED. Bunun yerine verilen uzaklık içindeki ortalama gerilme isteniyor: Kirsch deliğinde kesin alanın ortalamasından %0,17, 270° köşenin kesin alanından en çok %0,54 ayrılıyor; uzaklığın varsayılan değeri yok. Karar: PASS.
+- Dilim: [FD_F02_notches](../foundations/prereg/FD_F02_notches.md)
+- Kod: `fem/mesh/notches.py:sharp_corners`, `fem/mesh/notches.py:ball_means`, `fem/mesh/notches.py:corner_exponent`, `fem/mesh/recovery.py:adapt`, `execution/analyse.py:Outcome`
+- Test: `test_notches.py`, `test_mesh_model.py`, `test_analysis_file.py`
+- İddia: `mean_stress`
+- Eski dilimler: GA5
+
+### F03 — Uniaxial fatigue and variable amplitude life
+
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: F01, M06
+
+- **Var:** Yağmur akışı sayımı, Basquin ve ölçülmüş noktalarla eğri, şekil değiştirme-ömür, Goodman, Gerber, SWT, Miner; parça analizinde `fatigue` bölümü ve `life` sınırı; kayıt dosyasından yük geçmişi; veri aralığının dışı ve ağın belirsizliği ömrün alt ve üst değerinde.
+- **Eksik:** kütüphanede ölçülmüş eğri ve ölçülmüş ömür yok; geçmişlerin (akan parça) şekil değiştirmesinden ömür yok; Walker, Morrow ve dağılım bandı yok.
+- **Bu programda:** Analiz dosyasındaki parçanın ömrü hesaplanıyor: yük durumlarının katsayılarından bir program, bütün programın çevrim sayımı (bloklar arasındakiler dahil), en kötü yer ve düzlem, Goodman, Gerber, SWT, Miner. Sayım iki yayımlanmış kodla (rainflow, fatpack) 600 geçmişte aynı, 400 durumlu bir kaydın hasarı fatpack ile 2e-13. Eğrinin verisi yetmediğinde sınır UNVERIFIED. Karar: PASS.
+- Dilim: [FD_F03_life](../foundations/prereg/FD_F03_life.md)
+- Kod: `core/fatigue.py:rainflow`, `core/fatigue.py:closed_cycles`, `core/fatigue.py:LifeCurve`, `fem/mesh/life.py:part_life`, `configuration/fatigue_section.py:read_programmes`, `execution/part_fatigue.py:worst_life`
+- Test: `test_part_life.py`, `test_fatigue.py`, `test_multiaxial_fatigue.py`
+- İddia: `part_life`
+- Eski dilimler: ASM L1
+
+### F05 — Fracture energy, SIF and mixed-mode
+
+G2 · **PARTIAL** · önkoşul: F01, C05
+
+- **Var:** J-integrali ve etkileşim integrali (K_I, K_II), sanal çatlak kapanması, karışık modlu kohezif yasa, faz alanı.
+- **Eksik:** K_III ve üç boyutlu çatlak yok; çatlak analizi dosyadan yapılamıyor.
+- Kod: `fem/mesh/jintegral.py:domain_integrals`, `fem/mesh/crack_closure.py:crack_closure`, `core/cohesive.py`
+- Test: `test_jintegral.py`, `test_cohesive_mode_history.py`, `test_mmb.py`, `test_dcb.py`
+- İddia: `delamination_dcb`, `delamination_mixed_mode`
+- Eski dilimler: ASM L2b, ASM Z1, SD4
+
+### F04 — Multiaxial and spectral fatigue
+
+G3 · **EXISTING_VERIFIED** · önkoşul: F03, D03
+
+- **Var:** Kritik düzlem (Findley, Fatemi–Socie, Brown–Miller), Crossland, Sines, Dang Van; bağlı spektrumlarda Tovo–Benasciutti ve Dirlik; benzetilmiş geçmişte sayımla karşılaştırma.
+- **Eksik:** iki ayrık tepeli geniş spektrumda formüller sayımın %76-98'ini veriyor (kayıtlı sıkı xfail); ölçülmüş ömür yok.
+- Kod: `core/critical_plane.py:EnduranceLimits`, `core/spectral_fatigue.py:damage_rate`
+- Test: `test_multiaxial_fatigue.py`
+- İddia: `multiaxial_fatigue`
+- Eski dilimler: DY19
+
+### F06 — Fatigue crack growth and residual life
+
+G3 · **PARTIAL** · önkoşul: F03, F05
+
+- **Var:** Paris yasasının kapalı ömrü, eşik ve kırılma tokluğunda duruş.
+- **Eksik:** değişken genlik, gecikme, sonlu elemanla ilerleyen çatlak yok.
+- Kod: `core/fatigue.py:paris_life`
+- Test: `test_fatigue.py`
+- Eski dilimler: ASM L1
+
+### F07 — Damage evolution and component failure
+
+G3 · **PARTIAL** · önkoşul: M05, F02, F05
+
+- **Var:** Çatlak bandı ile hasar, katmanların düzlem içi hasarı, faz alanı; hepsi parça çözümünde; yitim eksiye düşmez.
+- **Eksik:** yerel olmayan hasar yok; metal kupon ölçümüyle karşılaştırma yok.
+- Kod: `core/damage.py:IsotropicDamage`, `core/ply_damage.py:LaminateDamage`, `fem/mesh/phase_field.py`
+- Test: `test_damage.py`, `test_ply_damage.py`, `test_open_hole.py`, `test_phase_field.py`
+- İddia: `notched_laminate`, `phase_field_energy`
+- Eski dilimler: ASM D1, SD3, ASM P1
+
+
+## WP06 — Composite & Sandwich Structures
+
+1 MISSING, 4 PARTIAL, 1 EXISTING_VERIFIED.
+
+### L01 — Lamina/laminate tensor ve ABD
+
+G2 · **EXISTING_VERIFIED** · önkoşul: M01, M06, C04
+
+- **Var:** Klasik laminasyon: ABD, dönüşüm, ısıl bileşke, katman gerilmeleri, simetrik olmayan dizilim; iki ayrı integrasyonla ve kapalı biçimlerle.
+- **Eksik:** nem genleşmesi ayrı bir girdi değil.
+- Kod: `core/laminate.py`, `core/laminate_section.py`
+- Test: `test_laminate.py`, `test_laminated_shell.py`
+- İddia: `laminated_shell`
+- Eski dilimler: SD1
+
+### L02 — Shear-deformable, thick laminate ve solid-shell
+
+G2 · **PARTIAL** · önkoşul: L01, C04
+
+- **Var:** Kayma düzeltmeli birinci mertebe kuram, üç boyutlu tam elastisite ile fark, denge denkleminden katman arası gerilme.
+- **Eksik:** katı-kabuk ve katman katman model yok.
+- Kod: `fem/laminated_shell.py:LaminatedShell`, `core/laminate_elasticity.py`
+- Test: `test_laminated_shell.py`
+- İddia: `laminated_shell`
+- Eski dilimler: SD1
+
+### L03 — Ply failure, progressive damage, delamination
+
+G3 · **PARTIAL** · önkoşul: L01, F05, F07
+
+- **Var:** LaRC04, Hashin, Tsai–Wu; delikli laminatın kör tahmini; DCB, ENF, MMB; katman bandı hasarı.
+- **Eksik:** basma yönünde ilerleyen hasar ve katman hasarı ile delaminasyonun birlikte ilerlemesi yok; bazı kör tahminler başarısız ve kayıtlı.
+- Kod: `core/larc04.py`, `optimization/laminate_failure.py:first_ply_failure`, `fem/mesh/open_hole.py`, `fem/mesh/delamination.py`
+- Test: `test_larc04.py`, `test_open_hole.py`, `test_ply_damage.py`, `test_mmb.py`, `test_enf_tie.py`
+- İddia: `larc04`, `open_hole_strength`, `notched_laminate`
+- Eski dilimler: SD3, SB5, ASM K1c
+
+### L04 — Sandwich core mechanics ve face wrinkling
+
+G3 · **PARTIAL** · önkoşul: L02, M05, F01
+
+- **Var:** Yüz buruşması, hücre içi burkulma, kayma kırışması ve bunların tasarım yanıtları; panelin bağımsız katı çözümle karşılaştırılması.
+- **Eksik:** çekirdeğin ezilmesi ve doğrusal olmayan kayması yok; 3 ve 4 noktalı eğilme ölçümü yok.
+- Kod: `core/sandwich.py:SandwichSection`, `optimization/sandwich_responses.py`
+- Test: `test_sandwich.py`, `test_composite_panel.py`
+- Eski dilimler: SD5, SD7b
+
+### L05 — Composite fatigue and stiffness degradation
+
+G3 · **MISSING** · önkoşul: L03, F03, F04, M06
+
+- **Var:** Yok (metal yorulması kompozite uygulanmıyor).
+- **Eksik:** kompozit yorulması, rijitlik kaybı ve veri yok.
+
+### L06 — Layup, thermal prestress and modal coupling
+
+G4 · **PARTIAL** · önkoşul: L02, D01, H02
+
+- **Var:** Katman kalınlığı ve açısı tasarım değişkeni; ısıl yük, titreşim ve burkulma aynı kabukta; türevler.
+- **Eksik:** ısıl ön gerilmenin titreşim frekansına etkisi yok.
+- Kod: `optimization/laminate_design.py`, `optimization/laminate_responses.py`
+- Test: `test_laminate_study.py`, `test_laminate_yaml.py`
+- İddia: `laminated_shell`
+- Eski dilimler: SD2, SD8
+
+
+## WP07 — Structural Dynamics & Vibration
+
+1 MISSING, 3 PARTIAL, 3 EXISTING_VERIFIED.
+
+### D01 — Shared modal/FRF on beam shell solid and prestress
+
+G3 · **PARTIAL** · önkoşul: T05, S05, C03, C04
+
+- **Var:** Izgara, ağ ve kabuk için ortak K, M; altı yönde etkin kütle; doğrudan ve modal frekans yanıtı, kesme hatasının sınırı; ön gerilmeli frekans.
+- **Eksik:** kiriş yok; frekans yanıtı analiz dosyasından istenemiyor; parça modelinde ön gerilme yok.
+- Kod: `fem/modal_analysis.py:StructuralModel`, `fem/frequency_response.py:FrequencyResponse`, `fem/mesh/model.py:ElasticModel`
+- Test: `test_modal_analysis.py`, `test_frequency_response.py`, `test_fe_benchmarks.py`
+- İddia: `counted_modes`, `largest_response_of_a_band`
+- Eski dilimler: DY8, DY11, GA10
+
+### D02 — Craig–Bampton, Guyan and component mode synthesis
+
+G3 · **MISSING** · önkoşul: D01, C07
+
+- **Var:** Hatası sınırlı küçük frekans yanıtı modeli tek gövde için var.
+- **Eksik:** Craig–Bampton, Guyan ve parçaların ayrı ayrı indirgenip birleştirilmesi yok.
+
+### D03 — Random vibration, shock and multi-support excitation
+
+G3 · **EXISTING_VERIFIED** · önkoşul: D01
+
+- **Var:** Birbirine bağlı girdiler, taban ve ayrı mesnet hareketi, zarfla değişen girdi, Lyapunov ve benzetim ile; şok spektrumu ve mod birleştirme.
+- **Eksik:** ölçülmüş titreşim yok.
+- Kod: `fem/multi_axis_random.py:MultiAxisRandom`, `core/cross_spectra.py`, `core/shock.py:shock_spectrum`, `fem/base_motion.py:BaseMotion`
+- Test: `test_multi_axis_random.py`, `test_base_motion.py`, `test_vibration.py`
+- İddia: `random_vibration_on_several_axes`, `base_motion`
+- Eski dilimler: DY16, SD9
+
+### D05 — Rotor and rotating structures extension
+
+G3 · **EXISTING_VERIFIED** · önkoşul: D01, C03
+
+- **Var:** Dönen katılar: girdap, sayım, kritik hız, yataklar, dönmenin sertleştirmesi, Floquet; iki serbestlikli rotor, gerilmeli kiriş, Bryan halkası.
+- **Eksik:** dönen kabuk reddediliyor; kiriş rotor yok.
+- Kod: `fem/rotating.py:RotatingStructure`
+- Test: `test_rotating.py`
+- İddia: `rotating_structures`
+- Eski dilimler: DY17
+
+### D06 — Experimental modal analysis and model updating
+
+G3 · **PARTIAL** · önkoşul: D01, M07, V04
+
+- **Var:** Örneklerden kutup bulan rasyonel uydurma; mod karşılaştırma ölçüleri.
+- **Eksik:** ölçüm okuma, H1/H2, uyum (coherence), çok modlu uydurma ve model güncelleme yok; açık veri kümesine buradan ulaşılamıyor.
+- Kod: `solvers/rational.py`, `solvers/mode_identity.py`
+- Test: `test_reduced_response.py`, `test_mode_identity.py`
+- Eski dilimler: DY13, DY9
+
+### D04 — Time integration, nonlinear vibration and contact dynamics
+
+G3 · **PARTIAL** · önkoşul: T03, S04, D01
+
+- **Var:** Genelleştirilmiş-α, Newmark, merkezi fark; harmonik denge, dallar, Floquet; ani yük.
+- **Eksik:** temaslı ve plastik dinamik yok.
+- Kod: `solvers/time_schemes.py:TimeStepper`, `fem/transient.py:TransientResponse`, `solvers/periodic.py`
+- Test: `test_transient_response.py`, `test_nonlinear_vibration.py`
+- İddia: `linear_transients`, `vibration_with_large_amplitude`
+- Eski dilimler: DY15, DY18
+
+### D07 — Generalized vibration responses for design
+
+G5 · **EXISTING_VERIFIED** · önkoşul: D01, D02, D03, S07
+
+- **Var:** Bant tepesi, bant ortalaması, izlenen mod, gerilme ve yorulma yanıtları, tam türevleri; modların kesiştiği yerde de.
+- **Eksik:** şok spektrumu yanıtı yok; kanıtlı sınırlar yalnız piksel ve voksel parçalarda.
+- Kod: `optimization/band.py`, `optimization/mode_tracking.py`, `optimization/fatigue.py`
+- Test: `test_band_design.py`, `test_mode_identity.py`, `test_multiaxial_fatigue.py`
+- İddia: `design_for_a_band`
+- Eski dilimler: DY14, DY9, DY19
+
+
+## WP08 — Acoustics & Vibroacoustics
+
+6 MISSING.
+
+### A01 — Acoustic scalar FE and cavity modes
+
+G4 · **MISSING** · önkoşul: C02, S05, C05
+
+- **Var:** Yok. Periyodik yapılarda elastik dalga var; akustik alan denklemi değildir.
+- **Eksik:** akustik eleman, boşluk modları, ses düzeyi yok.
+
+### A02 — Acoustic impedance, absorption and damping
+
+G4 · **MISSING** · önkoşul: A01, S02
+
+- **Var:** Yok. Periyodik yapılarda elastik dalga var; akustik alan denklemi değildir.
+- **Eksik:** empedans sınırı ve soğurma yok.
+
+### A03 — Exterior radiation and PML
+
+G4 · **MISSING** · önkoşul: A01, A02
+
+- **Var:** Yok. Periyodik yapılarda elastik dalga var; akustik alan denklemi değildir.
+- **Eksik:** dış ortama ışıma, PML yok.
+
+### A04 — Two-way vibroacoustic coupling
+
+G4 · **MISSING** · önkoşul: A01, C07, D01
+
+- **Var:** Yok. Periyodik yapılarda elastik dalga var; akustik alan denklemi değildir.
+- **Eksik:** yapı ile akışkanın iki yönlü bağı yok.
+
+### A05 — Transmission loss, sound power and vibroacoustic outputs
+
+G4 · **MISSING** · önkoşul: A03, A04
+
+- **Var:** Yok. Periyodik yapılarda elastik dalga var; akustik alan denklemi değildir.
+- **Eksik:** ses iletim kaybı, ses gücü yok.
+
+### A06 — Acoustic and vibroacoustic design responses
+
+G5 · **MISSING** · önkoşul: A05, S07
+
+- **Var:** Yok. Periyodik yapılarda elastik dalga var; akustik alan denklemi değildir.
+- **Eksik:** akustik tasarım yanıtları yok.
+
+
+## WP09 — Aeroelasticity
+
+7 MISSING.
+
+### E01 — Typical section: plunge/pitch and steady aerodynamics
+
+G4 · **MISSING** · önkoşul: D01, S05
+
+- **Var:** Yok (yalnız kaynakça).
+- **Eksik:** tipik kesit, durağan aerodinamik, ıraksama yok.
+
+### E02 — Unsteady typical section and flutter
+
+G4 · **MISSING** · önkoşul: E01
+
+- **Var:** Yok (yalnız kaynakça).
+- **Eksik:** Theodorsen / Wagner, çırpınma hızı yok.
+
+### E03 — Lifting-line/strip and VLM steady aero
+
+G4 · **MISSING** · önkoşul: E01, C07
+
+- **Var:** Yok (yalnız kaynakça).
+- **Eksik:** şerit ve girdap ağı yöntemi, yük aktarımı yok.
+
+### E04 — Static aeroelastic wing and divergence
+
+G4 · **MISSING** · önkoşul: E03, D02, T05
+
+- **Var:** Yok (yalnız kaynakça).
+- **Eksik:** esnek kanadın durağan dengesi yok.
+
+### E05 — DLM or rational unsteady lifting-surface coupling
+
+G4 · **MISSING** · önkoşul: E02, E03, D02
+
+- **Var:** Yok (yalnız kaynakça).
+- **Eksik:** çift kutuplu ağ yöntemi ve üç boyutlu çırpınma yok.
+
+### E06 — Gust response and aeroelastic time domain
+
+G4 · **MISSING** · önkoşul: E02, E04, D04
+
+- **Var:** Yok (yalnız kaynakça).
+- **Eksik:** sağanak yanıtı yok.
+
+### E07 — Aeroelastic design and composite tailoring
+
+G5 · **MISSING** · önkoşul: E04, E05, L06, O01
+
+- **Var:** Yok (yalnız kaynakça).
+- **Eksik:** aeroelastik tasarım yok.
+
+
+## WP10 — Thermomechanics & Coupled Multiphysics
+
+1 MISSING, 3 PARTIAL, 2 EXISTING_VERIFIED.
+
+### H01 — Thermal operators and temperature-dependent materials
+
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T01, M06, S01
+
+- **Var:** Durağan ve zamanda ısı iletimi, parça ve dönel cisim, bölge başına k(T) ve c(T), eksenler boyunca iletkenlik, tutulan sıcaklık, taşınım, akı, kaynak; adım hatası, aşma ve en sıcak an sonuçlarda; bir zamanın sıcaklıkları yük olur.
+- **Eksik:** zamanla değişen sınır koşulları, döndürülmüş eksenli iletkenlik, ışınım (H03), erime.
+- **Bu programda:** Analiz dosyasında sıcaklığa bağlı `k` ve `c` (tablo ya da kayıt yasası), eksenler boyunca iletkenlik ve zamanda ısı (`heat.time`). Seriyle en çok %0,27, sonlu hacim + SciPy BDF ile %0,13, CalculiX ile %0,16; her adımda ısı dengesi 4e-11; adım hatası birinci mertebe ve kestirimi gerçeğin 1,01–1,02 katı. Tablonun dışındaki sıcaklık yeri ve zamanıyla reddediliyor. Karar: PASS.
+- Dilim: [FD_H01_heat](../foundations/prereg/FD_H01_heat.md)
+- Kod: `fem/mesh/heat_model.py:HeatModel`, `fem/mesh/nonlinear_heat.py:NonlinearHeat`, `configuration/analysis.py:Analysis`
+- Test: `test_heat_in_time.py`, `test_heat_analysis.py`, `test_nonlinear_heat.py`, `test_fe_benchmarks.py`
+- İddia: `heat_in_parts`, `heat_in_time`
+- Eski dilimler: GA9, NH
+
+### H02 — Thermal stress and prestress transfer
+
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: H01, T02
+
+- **Var:** Hesaplanan sıcaklık parçaya yük olur; serbest şekil değişimi α(T)'nin integrali; hücre başına E(T); akma gerilmesi yerinin sıcaklığında; ısıl ön gerilmeyle burkulma ve yük altında frekans; geçmişlerde α(T).
+- **Eksik:** ν(T); geçmişlerde E(T) ve σ_y(T); bir dosyada birden çok rijitlik durumu; yöne bağlı genleşme dosyadan verilemiyor.
+- **Bu programda:** `alpha`, `E` ve `yield` dosyada tablo ya da kayıt yasası olabiliyor. Serbest parça gerilmesiz (8e-13), ince halka kapalı çözümle %0,06 (α(T)) ve SciPy ile %0,34 (α(T) + E(T)), CalculiX ile %0,30, ısınan kolonun burkulması %0,13. Bir kaydın oda sıcaklığındaki α'sı %5'ten çok sapıyorsa söyleniyor. Karar: PASS.
+- Dilim: [FD_H02_thermal_stress](../foundations/prereg/FD_H02_thermal_stress.md)
+- Kod: `fem/mesh/model.py:ElasticModel`, `configuration/analysis.py:Analysis`, `fem/mesh/stability.py:modes_under`
+- Test: `test_thermal_stress.py`, `test_heat_analysis.py`, `test_stability.py`, `test_mesh_model.py`
+- İddia: `thermal_stress`, `heat_in_parts`
+- Eski dilimler: GA9, P
+
+### H03 — Surface radiation and thermal network
+
+G4 · **PARTIAL** · önkoşul: H01, C05
+
+- **Var:** Gri yüzeylerden oluşan kapalı hacim (radyosite), çokgenler arası görüş çarpanı, temas iletkenliği.
+- **Eksik:** sonlu eleman yüzeylerine bağlı değil; gölgeleme yok.
+- Kod: `core/heat_transfer.py:Enclosure`, `fem/steady_heat.py`
+- Test: `test_heat_transfer.py`, `test_steady_heat.py`
+- Eski dilimler: TMD T8, TMD T1
+
+### H04 — Two-way thermomechanical and dissipation coupling
+
+G4 · **PARTIAL** · önkoşul: H02, M04, S04, C07
+
+- **Var:** Malzeme noktasında plastik ısınma; reçine levhasında ısı ile kürlenmenin bağı.
+- **Eksik:** parçada ısı ile şekil değiştirmenin iki yönlü çözümü yok.
+- Kod: `core/thermomechanics.py:AdiabaticPerzyna`, `fem/mesh/cure_slab.py`
+- Test: `test_adiabatic.py`, `test_cure_slab.py`
+- Eski dilimler: R5, TS04
+
+### H05 — Fluid-structure coupling pilot
+
+G4 · **MISSING** · önkoşul: C07, T03, D04, H01
+
+- **Var:** Izgarada yavaş akış ve ısı taşınımı var; yapıya kuvvet aktarmıyor.
+- **Eksik:** akışkan-yapı bağı yok.
+
+### H06 — Thermal/FSI design response and thermal fatigue
+
+G5 · **PARTIAL** · önkoşul: H02, H04, F03, S07
+
+- **Var:** Isı ile yükün birlikte tasarımı, sıcaklık sınırı; türevler.
+- **Eksik:** ısıl çevrim hasarı ve ısıl burkulma yanıtı yok.
+- Kod: `fem/thermomechanical.py`, `optimization/thermal.py`
+- Test: `test_thermomechanical.py`, `test_steady_heat.py`
+- Eski dilimler: TMD T4
+
+
+## WP11 — Structural Design Optimization
+
+7 PARTIAL.
+
+### O01 — Unified response and derivative contract
+
+G5 · **PARTIAL** · önkoşul: C01, S07, V02
+
+- **Var:** Tek `Response` arayüzü, yanıtların cebiri, sonlu fark ve Taylor denetimi, eşlenikli örtük türev, tekil yerlerin tanınması.
+- **Eksik:** yanıtın birimi ve geçerliliği veri olarak taşınmıyor; model özeti yok.
+- Kod: `optimization/responses.py`, `optimization/compose.py`, `optimization/implicit.py`, `optimization/events.py`
+- Test: `test_gradients.py`, `test_taylor_remainder.py`, `test_compose.py`, `test_implicit.py`, `test_events.py`
+- İddia: `derivative_events`
+- Eski dilimler: SC4
+
+### O02 — Size, shape and multi-material design
+
+G5 · **PARTIAL** · önkoşul: O01, C05, M06
+
+- **Var:** Katman kalınlığı ve açısı, çok fazlı malzeme, lif yönü.
+- **Eksik:** biçim (shape) tasarımı ve kesit ölçüleri yok.
+- Kod: `optimization/laminate_design.py`, `design/phases.py`, `design/orientation.py`
+- Test: `test_laminate_study.py`, `test_multi_material.py`, `test_material_design.py`
+- Eski dilimler: SD2
+
+### O03 — General mesh black-white topology and manufacturing
+
+G5 · **PARTIAL** · önkoşul: O01, C06, C08
+
+- **Var:** Izgarada siyah-beyaz, en küçük boy, bağlantı, üretim kuralları, yüzey ve dörtyüzlü yeniden çözüm; genel ağda yoğunluk tasarımı.
+- **Eksik:** genel ağda izdüşüm yok: tasarım gri kalıyor; dönen yüzeyin yeniden çözümü oradan yapılmıyor.
+- Kod: `optimization/mesh_topology.py:optimize_mesh`, `optimization/robust.py`, `optimization/connectivity.py`, `post/pipeline.py:finalize`, `post/verify.py`
+- Test: `test_mesh_topology.py`, `test_robust.py`, `test_connectivity.py`, `test_post_pipeline.py`, `test_t10_convergence.py`
+- İddia: `mesh_responses`
+- Eski dilimler: MS, SC3
+
+### O04 — Strength, buckling, fatigue and nonlinear limit responses
+
+G5 · **PARTIAL** · önkoşul: O01, T06, T07, F04
+
+- **Var:** Gerilme, burkulma, yorulma, plastik geçmiş yanıtları; en büyük yükün türevi.
+- **Eksik:** hepsi bir arada ve dönen parça üzerinde denetlenmiş bir örnek yok.
+- Kod: `optimization/stress.py`, `optimization/buckling.py`, `optimization/fatigue.py`, `optimization/imperfect_panel.py`
+- Test: `test_stress.py`, `test_buckling.py`, `test_multiaxial_fatigue.py`, `test_overload_bracket.py`, `test_imperfections.py`
+- İddia: `imperfection_sensitivity`
+- Eski dilimler: SC6, DY21
+
+### O05 — Dynamic, acoustic and coupled design orchestration
+
+G5 · **PARTIAL** · önkoşul: O01, D07, A06, H06
+
+- **Var:** Isı ve yük, titreşim ve rijitlik ayrı ayrı; yanıtlar aynı çalışmada toplanabilir.
+- **Eksik:** akustik yok; üç fiziğin birlikte örneği yok.
+- Kod: `fem/thermomechanical.py`, `optimization/band.py`
+- Test: `test_thermomechanical.py`, `test_band_design.py`
+- İddia: `design_for_a_band`
+- Eski dilimler: DY14, TMD T4
+
+### O06 — Robust, reliability and uncertainty-aware optimization
+
+G5 · **PARTIAL** · önkoşul: O01, M07, V06
+
+- **Var:** En kötü hal, ortalama, kuantil ve CVaR; örnekleme, güven aralığı, Sobol.
+- **Eksik:** güvenilirlik (olasılık) kısıtı ve örneklem dışı sınama tek yolda değil.
+- Kod: `optimization/uq.py`, `optimization/robust.py`
+- Test: `test_uq.py`, `test_robust.py`, `test_viscoelastic_uncertain.py`
+- Eski dilimler: laminat_uq
+
+### O07 — Optimizer convergence, feasibility and independent evaluation
+
+G5 · **PARTIAL** · önkoşul: O01, O03
+
+- **Var:** OC, MMA, GCMMA, SiMPL; optimizatörden bağımsız KKT artığı, uygun olmayanın işaretlenmesi, 0/1 tasarımla adil karşılaştırma, çok başlangıç.
+- **Eksik:** KKT artığı durma ölçütü olarak yalnız viskoelastik yolda; biçilmiş dışbükey problemde 1e-4 hedefi ortak testte değil.
+- Kod: `optimizers/mma.py`, `optimizers/gcmma.py`, `optimization/benchmark.py`, `optimization/pareto.py`
+- Test: `test_mma.py`, `test_gcmma.py`, `test_kkt_estimate.py`, `test_kkt_stop.py`, `test_benchmark.py`, `test_pareto.py`
+- Eski dilimler: KS
+
+
+## WP12 — Verification, Validation, Data and Scientific Assurance
+
+1 MISSING, 2 PARTIAL, 5 EXISTING_VERIFIED.
+
+### V01 — Baseline audit and capability reconciliation
+
+G0 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: yok
+
+- **Var:** İki eski program için makine-okur kayıt (93 iş ve 589 madde), iddia listesi, risk haritası, uyumluluk matrisi ve bu programın 84 işinin kaydı.
+- **Bu programda:** 84 işin hepsinin kaydı var ve her kaydın dayandığı dosya, fonksiyon, test ve iddia bir testle denetleniyor; on iddianın 97 testi denetlenen commit'te bütün bağımsız kodlarla geçti. Karar: PASS.
+- Dilim: [FD_V01_audit](../foundations/prereg/FD_V01_audit.md)
+- Kod: `configuration/catalog.py`, `configuration/claims.py`
+- Test: `test_foundation_plan.py`, `test_backlog.py`, `test_dynamics_program.py`, `test_catalog.py`, `test_claims.py`
+- Eski dilimler: SB6, DY
+
+### V02 — Preregistration and benchmark manifest
+
+G0 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: V01
+
+- **Var:** Birimleri ve boyutları denetlenen kıyas dosyaları (`science/benchmarks`), referansı görmeyen hesap fonksiyonları, bütün koşuları saklayan kayıt, `python -m toporlogy benchmarks` komutu; ayrıca 200'den fazla ön kayıt ve kıyas listesi.
+- **Eksik:** planın 18 kıyasından beşi yazıldı; ötekiler kendi işleriyle gelecek.
+- **Bu programda:** Beş kıyas ilk koşudan önce dosya olarak yazıldı ve hepsi sınırının içinde kaldı; birimsiz, referanssız, gerekçesiz ya da fazla iddialı dosya reddediliyor, çıkarılan ya da değiştirilen koşu fark ediliyor. Karar: PASS.
+- Dilim: [FD_V02_benchmarks](../foundations/prereg/FD_V02_benchmarks.md)
+- Kod: `configuration/benchmarks.py:read_manifest`, `execution/benchmark_runs.py:run_benchmark`, `execution/benchmark_cases.py:hole_in_a_plate`, `configuration/catalog.py:Benchmark`
+- Test: `test_benchmark_manifests.py`, `test_limits_have_reasons.py`, `test_catalog.py`, `test_catalog_ledger.py`
+- Eski dilimler: WP16, GA10
+
+### V03 — Independent solver adapter and reproducible runs
+
+G1 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: V02, C01
+
+- **Var:** CalculiX, NGSolve, scikit-fem, pyfe3d ve NEML ile karşılaştırmalar testlerin içinde; kullanıcı kendi analiz dosyasını `crosscheck` ile CalculiX'e hesaplatabiliyor: yer değiştirme, düğüm kuvveti, hücre gerilmesi, frekans; birim, yük, mesnet hatasını adıyla söyleyen rapor; bitmiş biçimde aktarılan her şey raporda yazılı.
+- **Eksik:** temas, cıvata, yay, ısı iletimi ve doğrusal olmayan yasa aktarılmıyor; aynı komutun arkasında ikinci bir program yok; Abaqus yok (lisans).
+- **Bu programda:** `python -m toporlogy crosscheck DOSYA` aynı parçayı CalculiX'e veriyor, sonucu her düğüm ve hücrede karşılaştırıyor ve girdi ile yanıtların özetini saklıyor. Depodaki on örnek (eğri hücre, yapıştırma, sıcaklık) yazılan bütün basamaklarda aynı: en çok 3,5e-7. Dosyaya elle konan on hatanın onu da bulundu, sekizinin nedeni sözle doğru söylendi. Program yoksa ya da parça aktarılamıyorsa NOT VERIFIED. Karar: PASS.
+- Dilim: [FD_V03_other_program](../foundations/prereg/FD_V03_other_program.md)
+- Kod: `execution/calculix.py:run_calculix`, `execution/calculix.py:with_its_points`, `execution/crosscheck.py:crosscheck`, `execution/crosscheck.py:likely_cause`, `execution/independent_codes.py:NotAvailable`
+- Test: `test_crosscheck.py`, `test_mesh_model.py`, `test_fe_benchmarks.py`, `test_mesh_verification.py`, `test_neml_crosscheck.py`, `test_shell_crosscheck.py`
+- İddia: `part_analysis`, `public_benchmarks`
+- Eski dilimler: GA10, SB4
+
+### V04 — Experimental data acquisition and calibration protocol
+
+G1 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: V02
+
+- **Var:** Dört ölçüm kümesi dosyada (IM7/8552 katman ve iki delikli laminat, basılmış IN625), kaynağı ve ayrımı ile; yedi hazır ve üç engelli aday listede; indirilen dosyayı denetleyen komut; kümede sızıntı, birim ve eksik hücre denetimi.
+- **Eksik:** hazır kümelerin dosyaları indirilmedi (ağ izni); sandviç eğilmesi için lisansı görülmüş küme yok.
+- **Bu programda:** Ölçüm verilerinin tek listesi `science/datasets.yaml`: 14 küme, her birinin kaynağı, lisansı, koşulları, tekrar sayısı ve veri görülmeden yazılmış ayrımı var. Planın istediği yedi ailenin altısında kullanılabilir bir aday var; sandviç eğilmesinde lisans görülmediği için yok. Yeni bir ölçümle karşılaştırma YAPILMADI: çalışma ortamı zenodo.org'a erişemiyor. Karar: PASS.
+- Dilim: [FD_V04_measured_data](../foundations/prereg/FD_V04_measured_data.md)
+- Kod: `configuration/datasets.py:read_datasets`, `configuration/datasets.py:spot_check`, `optimization/measured_data.py:read_measured`
+- Test: `test_datasets.py`, `test_measured_data.py`, `test_open_hole.py`, `test_ply_damage.py`, `test_in625_orientation.py`
+- İddia: `open_hole_strength`
+- Eski dilimler: SB5, SB5b
+
+### V05 — Error budgets and engineering reporting
+
+G3 · **PARTIAL** · önkoşul: V03, C06, S01
+
+- **Var:** Ayrıklaştırma hatası kestirimi, geriye dönük hata, tekil gerilmede karar vermeme, PASS / FAIL / UNVERIFIED.
+- **Eksik:** hata paylarının ayrı ayrı gösterildiği tek kayıt, üç ağdan mertebe ve GCI yok.
+- Kod: `fem/mesh/recovery.py:estimate_error`, `core/verdict.py`, `execution/analyse.py:Outcome`
+- Test: `test_mesh_recovery.py`, `test_analysis_file.py`, `test_result_contract.py`
+- İddia: `estimated_error`
+- Eski dilimler: GA5, GA7
+
+### V06 — UQ, sensitivity and calibration bridge
+
+G3 · **PARTIAL** · önkoşul: V04, M07
+
+- **Var:** Örnekleme, yayılım, güven aralıklı ortalama, kuantil ve olasılık, Sobol, başarısız örneklerin saklanması.
+- **Eksik:** bağıntılı girdiler yok; ölçülmüş dağılımdan başlayan bir örnek yok.
+- Kod: `optimization/uq.py`
+- Test: `test_uq.py`
+- Eski dilimler: laminat_uq
+
+### V07 — Scientific claim and regression release audit
+
+G6 · **EXISTING_VERIFIED** · önkoşul: V03, V05, O07
+
+- **Var:** 45 ana iddia, dayandığı kodun özetiyle; kod değişince 'eski' olur; YKN sözleşmeleri; API anlık görüntüsü; CI'de dört ortam ve ayrı arka uçlar.
+- **Eksik:** sürüm yayınlama ortamı ve temiz ortamda paket denemesi elle.
+- Kod: `configuration/claims.py:claim_state`, `configuration/ykn_contracts.py`
+- Test: `test_claims.py`, `test_ykn_contracts.py`, `test_api_surface.py`, `test_catalog_ledger.py`
+- Eski dilimler: SB6, GA11
+
+### V08 — Integrated demonstrators and validation freeze
+
+G6 · **MISSING** · önkoşul: V07, O04, O05, O06, E07, L05
+
+- **Var:** Uydu paneli ve aşırı yüklenen braket ayrı örnekler.
+- **Eksik:** altı bütünleşik gösterimin hiçbiri yok.

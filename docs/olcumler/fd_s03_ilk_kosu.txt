@@ -1,0 +1,625 @@
+FFFFFFFFFFT4 False 3.5e-16
+.T4 True 3.5e-16
+.T10 False 1.0e-15
+.T10 True 4.8e-16
+.T11 False 4.5e-15
+.T11 True 3.7e-16
+.H8 False 5.5e-16
+.H8 True 5.5e-16
+.FFT10 1.2718660603807627e-15 3.8101177956791266e-17
+.FFelastic point {'product': '8.1e-16', 'next level': '4.1e-16', 'smoother': '1.4e-20'} cells with a matrix 0 of 324
+.FFFFF14883 1.0 iterations 15 with the matrix 15 displacement [2.42348816e-12 5.90452512e-12] energy [-8.277822871605167e-13, -3.597122599785507e-14]
+.14883 1000.0 iterations 23 with the matrix 23 displacement [6.77083452e-11 5.55987745e-12] energy [6.694378384963784e-11, 2.2537527399890678e-13]
+.14883 1000000.0 iterations 26 with the matrix 26 displacement [8.75833988e-09 6.08524993e-10] energy [1.3506014528985588e-08, -8.02703459257259e-11]
+F107163 1000.0 iterations 24 with the matrix 24 displacement [1.16029403e-11 1.02500684e-10] energy [2.815792043975307e-11, -1.0043077480759166e-12]
+.cells [143811.0, 2.474536, 2.474536, 5.095037320999836, 17.0, 37.44074603630238] matrix [143811.0, 2.474536, 2.474536, 5.311278582999876, 17.0, 37.44074603632263]
+F.F.{'method': 'iterative', 'matrix': False, 'unknowns': 1200, 'iterations': 18, 'residual': 1.3939367472441508e-09, 'levels': [1275, 243], 'status': 'converged', 'backward_error': 3.1033634527593585e-14}
+.F
+=================================== FAILURES ===================================
+________________________ test_mf1_products[T3-straight] ________________________
+
+element = 'T3', curved = False
+
+    @pytest.mark.parametrize("curved", [False, True], ids=["straight", "curved"])
+    @pytest.mark.parametrize("element", PLANE + SPACE)
+    def test_mf1_products(element, curved):
+        m = mesh_of(element, curved)
+        rng = np.random.default_rng(1)
+>       kinds = [D_plane_stress(1.0, 0.3), D_plane_strain(1e6, 0.4)] if m.dim == 2 else [isotropic_stiffness(1.0, 0.3), isotropic_stiffness(1e6, 0.4)]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: D_plane_stress() takes 1 positional argument but 2 were given
+
+tests/toporlogy/test_matrix_free.py:50: TypeError
+_________________________ test_mf1_products[T3-curved] _________________________
+
+element = 'T3', curved = True
+
+    @pytest.mark.parametrize("curved", [False, True], ids=["straight", "curved"])
+    @pytest.mark.parametrize("element", PLANE + SPACE)
+    def test_mf1_products(element, curved):
+        m = mesh_of(element, curved)
+        rng = np.random.default_rng(1)
+>       kinds = [D_plane_stress(1.0, 0.3), D_plane_strain(1e6, 0.4)] if m.dim == 2 else [isotropic_stiffness(1.0, 0.3), isotropic_stiffness(1e6, 0.4)]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: D_plane_stress() takes 1 positional argument but 2 were given
+
+tests/toporlogy/test_matrix_free.py:50: TypeError
+________________________ test_mf1_products[T6-straight] ________________________
+
+element = 'T6', curved = False
+
+    @pytest.mark.parametrize("curved", [False, True], ids=["straight", "curved"])
+    @pytest.mark.parametrize("element", PLANE + SPACE)
+    def test_mf1_products(element, curved):
+        m = mesh_of(element, curved)
+        rng = np.random.default_rng(1)
+>       kinds = [D_plane_stress(1.0, 0.3), D_plane_strain(1e6, 0.4)] if m.dim == 2 else [isotropic_stiffness(1.0, 0.3), isotropic_stiffness(1e6, 0.4)]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: D_plane_stress() takes 1 positional argument but 2 were given
+
+tests/toporlogy/test_matrix_free.py:50: TypeError
+_________________________ test_mf1_products[T6-curved] _________________________
+
+element = 'T6', curved = True
+
+    @pytest.mark.parametrize("curved", [False, True], ids=["straight", "curved"])
+    @pytest.mark.parametrize("element", PLANE + SPACE)
+    def test_mf1_products(element, curved):
+        m = mesh_of(element, curved)
+        rng = np.random.default_rng(1)
+>       kinds = [D_plane_stress(1.0, 0.3), D_plane_strain(1e6, 0.4)] if m.dim == 2 else [isotropic_stiffness(1.0, 0.3), isotropic_stiffness(1e6, 0.4)]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: D_plane_stress() takes 1 positional argument but 2 were given
+
+tests/toporlogy/test_matrix_free.py:50: TypeError
+________________________ test_mf1_products[T7-straight] ________________________
+
+element = 'T7', curved = False
+
+    @pytest.mark.parametrize("curved", [False, True], ids=["straight", "curved"])
+    @pytest.mark.parametrize("element", PLANE + SPACE)
+    def test_mf1_products(element, curved):
+        m = mesh_of(element, curved)
+        rng = np.random.default_rng(1)
+>       kinds = [D_plane_stress(1.0, 0.3), D_plane_strain(1e6, 0.4)] if m.dim == 2 else [isotropic_stiffness(1.0, 0.3), isotropic_stiffness(1e6, 0.4)]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: D_plane_stress() takes 1 positional argument but 2 were given
+
+tests/toporlogy/test_matrix_free.py:50: TypeError
+_________________________ test_mf1_products[T7-curved] _________________________
+
+element = 'T7', curved = True
+
+    @pytest.mark.parametrize("curved", [False, True], ids=["straight", "curved"])
+    @pytest.mark.parametrize("element", PLANE + SPACE)
+    def test_mf1_products(element, curved):
+        m = mesh_of(element, curved)
+        rng = np.random.default_rng(1)
+>       kinds = [D_plane_stress(1.0, 0.3), D_plane_strain(1e6, 0.4)] if m.dim == 2 else [isotropic_stiffness(1.0, 0.3), isotropic_stiffness(1e6, 0.4)]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: D_plane_stress() takes 1 positional argument but 2 were given
+
+tests/toporlogy/test_matrix_free.py:50: TypeError
+________________________ test_mf1_products[Q4-straight] ________________________
+
+element = 'Q4', curved = False
+
+    @pytest.mark.parametrize("curved", [False, True], ids=["straight", "curved"])
+    @pytest.mark.parametrize("element", PLANE + SPACE)
+    def test_mf1_products(element, curved):
+        m = mesh_of(element, curved)
+        rng = np.random.default_rng(1)
+>       kinds = [D_plane_stress(1.0, 0.3), D_plane_strain(1e6, 0.4)] if m.dim == 2 else [isotropic_stiffness(1.0, 0.3), isotropic_stiffness(1e6, 0.4)]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: D_plane_stress() takes 1 positional argument but 2 were given
+
+tests/toporlogy/test_matrix_free.py:50: TypeError
+_________________________ test_mf1_products[Q4-curved] _________________________
+
+element = 'Q4', curved = True
+
+    @pytest.mark.parametrize("curved", [False, True], ids=["straight", "curved"])
+    @pytest.mark.parametrize("element", PLANE + SPACE)
+    def test_mf1_products(element, curved):
+        m = mesh_of(element, curved)
+        rng = np.random.default_rng(1)
+>       kinds = [D_plane_stress(1.0, 0.3), D_plane_strain(1e6, 0.4)] if m.dim == 2 else [isotropic_stiffness(1.0, 0.3), isotropic_stiffness(1e6, 0.4)]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: D_plane_stress() takes 1 positional argument but 2 were given
+
+tests/toporlogy/test_matrix_free.py:50: TypeError
+________________________ test_mf1_products[Q9-straight] ________________________
+
+element = 'Q9', curved = False
+
+    @pytest.mark.parametrize("curved", [False, True], ids=["straight", "curved"])
+    @pytest.mark.parametrize("element", PLANE + SPACE)
+    def test_mf1_products(element, curved):
+        m = mesh_of(element, curved)
+        rng = np.random.default_rng(1)
+>       kinds = [D_plane_stress(1.0, 0.3), D_plane_strain(1e6, 0.4)] if m.dim == 2 else [isotropic_stiffness(1.0, 0.3), isotropic_stiffness(1e6, 0.4)]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: D_plane_stress() takes 1 positional argument but 2 were given
+
+tests/toporlogy/test_matrix_free.py:50: TypeError
+_________________________ test_mf1_products[Q9-curved] _________________________
+
+element = 'Q9', curved = True
+
+    @pytest.mark.parametrize("curved", [False, True], ids=["straight", "curved"])
+    @pytest.mark.parametrize("element", PLANE + SPACE)
+    def test_mf1_products(element, curved):
+        m = mesh_of(element, curved)
+        rng = np.random.default_rng(1)
+>       kinds = [D_plane_stress(1.0, 0.3), D_plane_strain(1e6, 0.4)] if m.dim == 2 else [isotropic_stiffness(1.0, 0.3), isotropic_stiffness(1e6, 0.4)]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: D_plane_stress() takes 1 positional argument but 2 were given
+
+tests/toporlogy/test_matrix_free.py:50: TypeError
+___________________ test_mf2_symmetric_and_rigid_motions[T6] ___________________
+
+element = 'T6'
+
+    @pytest.mark.parametrize("element", ["T6", "Q9", "T10"])
+    def test_mf2_symmetric_and_rigid_motions(element):
+        m = mesh_of(element, True)
+>       p = ElasticProblem(m, D_plane_stress(3.0, 0.3) if m.dim == 2 else isotropic_stiffness(3.0, 0.3))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: D_plane_stress() takes 1 positional argument but 2 were given
+
+tests/toporlogy/test_matrix_free.py:76: TypeError
+___________________ test_mf2_symmetric_and_rigid_motions[Q9] ___________________
+
+element = 'Q9'
+
+    @pytest.mark.parametrize("element", ["T6", "Q9", "T10"])
+    def test_mf2_symmetric_and_rigid_motions(element):
+        m = mesh_of(element, True)
+>       p = ElasticProblem(m, D_plane_stress(3.0, 0.3) if m.dim == 2 else isotropic_stiffness(3.0, 0.3))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: D_plane_stress() takes 1 positional argument but 2 were given
+
+tests/toporlogy/test_matrix_free.py:76: TypeError
+_______________ test_mf3_the_level_is_the_condensed_matrix[tie] ________________
+
+name = 'tie'
+
+    @pytest.mark.parametrize("name", list(MODELS))
+    def test_mf3_the_level_is_the_condensed_matrix(name):
+        """Products, smoother and next level of :class:`CellLevel` against Tᵀ K T from the matrix."""
+        m = MODELS[name]()
+        names, F = m.loads()
+        red = m.reduce(names)
+        K, op = m.stiffness(), CellStiffness(m, (m._elasticities, m.material_of, m.factor))
+        x = np.random.default_rng(4).normal(size=(m.n_total, 2))
+        size = (abs(K) @ np.abs(x)).max()
+        assert np.abs(op @ x - K @ x).max() < 1e-13 * size and np.array_equal(op @ x[:, 0], (op @ x)[:, 0])
+        f0, f1 = red.reduce_load(K, F), red.reduce_load(op, F)
+        assert np.abs(f0 - f1).max() < 1e-12 * max(np.abs(f0).max(), 1e-300)
+        follow, modes = m._following(red), m._rigid()
+        keep, slaves, B, X = iterative._padded_model(m.mesh, red.masters, follow, modes)
+        first = iterative.linear_level(m.mesh, keep, slaves)
+        A, C = padded(red.reduce_matrix(K), red.masters, m.n_total, m.dim), CellLevel(op, red.T, red.masters, slaves, first)
+        y = np.random.default_rng(5).normal(size=(A.shape[0], 2))
+        off = {"product": np.abs(A @ y - C @ y).max() / (abs(A) @ np.abs(y)).max()}
+        G = sp.csr_matrix(first.T @ (A @ first))
+        off["next level"] = abs(G - C.coarse).max() / abs(G).max()
+        lab = amg._columns(A, X, 4.0)
+>       assert np.array_equal(lab, C.labels) and (lab.max() + 1 < len(lab)) == (name == "flat")
+E       assert (False)
+E        +  where False = <function array_equal at 0x7f67fd201db0>(array([  0,   1,   2,   2,   3,  15,  16,  17,   2,  18,  19,  20,  21,\n        22,   3,  23,  24,  25,  26,   4,  27,...543, 544,   9,\n        13, 545, 546,   4,   9,  14, 547, 548, 549,   9,  14, 550, 551,\n         5,  10,  14, 552, 553]), array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,\n        13,  14,  15,  16,  17,  18,  19,  20,...829, 830, 831,\n       832, 833, 834, 835, 836, 837, 838, 839, 840, 841, 842, 843, 844,\n       845, 846, 847, 848, 849]))
+E        +    where <function array_equal at 0x7f67fd201db0> = np.array_equal
+E        +    and   array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,\n        13,  14,  15,  16,  17,  18,  19,  20,...829, 830, 831,\n       832, 833, 834, 835, 836, 837, 838, 839, 840, 841, 842, 843, 844,\n       845, 846, 847, 848, 849]) = <toporlogy.fem.mesh.matrix_free.CellLevel object at 0x7f6728da4ec0>.labels
+
+tests/toporlogy/test_matrix_free.py:160: AssertionError
+___________ test_mf3_the_level_is_the_condensed_matrix[rigid point] ____________
+
+name = 'rigid point'
+
+    @pytest.mark.parametrize("name", list(MODELS))
+    def test_mf3_the_level_is_the_condensed_matrix(name):
+        """Products, smoother and next level of :class:`CellLevel` against Tᵀ K T from the matrix."""
+        m = MODELS[name]()
+        names, F = m.loads()
+        red = m.reduce(names)
+        K, op = m.stiffness(), CellStiffness(m, (m._elasticities, m.material_of, m.factor))
+        x = np.random.default_rng(4).normal(size=(m.n_total, 2))
+        size = (abs(K) @ np.abs(x)).max()
+        assert np.abs(op @ x - K @ x).max() < 1e-13 * size and np.array_equal(op @ x[:, 0], (op @ x)[:, 0])
+        f0, f1 = red.reduce_load(K, F), red.reduce_load(op, F)
+        assert np.abs(f0 - f1).max() < 1e-12 * max(np.abs(f0).max(), 1e-300)
+        follow, modes = m._following(red), m._rigid()
+        keep, slaves, B, X = iterative._padded_model(m.mesh, red.masters, follow, modes)
+        first = iterative.linear_level(m.mesh, keep, slaves)
+        A, C = padded(red.reduce_matrix(K), red.masters, m.n_total, m.dim), CellLevel(op, red.T, red.masters, slaves, first)
+        y = np.random.default_rng(5).normal(size=(A.shape[0], 2))
+        off = {"product": np.abs(A @ y - C @ y).max() / (abs(A) @ np.abs(y)).max()}
+        G = sp.csr_matrix(first.T @ (A @ first))
+        off["next level"] = abs(G - C.coarse).max() / abs(G).max()
+        lab = amg._columns(A, X, 4.0)
+>       assert np.array_equal(lab, C.labels) and (lab.max() + 1 < len(lab)) == (name == "flat")
+E       assert (False)
+E        +  where False = <function array_equal at 0x7f67fd201db0>(array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,\n        13,  14,  15,  16,  17,  18,  19,  20,...523, 524, 525, 526, 527, 528,\n       529, 530, 531, 532, 533, 534, 490, 535, 536, 537, 538, 539, 540,\n       541, 542]), array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,\n        13,  14,  15,  16,  17,  18,  19,  20,...618, 619, 620, 621, 622, 623,\n       624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636,\n       637, 638]))
+E        +    where <function array_equal at 0x7f67fd201db0> = np.array_equal
+E        +    and   array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,\n        13,  14,  15,  16,  17,  18,  19,  20,...618, 619, 620, 621, 622, 623,\n       624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636,\n       637, 638]) = <toporlogy.fem.mesh.matrix_free.CellLevel object at 0x7f6728ee0910>.labels
+
+tests/toporlogy/test_matrix_free.py:160: AssertionError
+______________ test_mf3_the_level_is_the_condensed_matrix[sector] ______________
+
+name = 'sector'
+
+    @pytest.mark.parametrize("name", list(MODELS))
+    def test_mf3_the_level_is_the_condensed_matrix(name):
+        """Products, smoother and next level of :class:`CellLevel` against Tᵀ K T from the matrix."""
+        m = MODELS[name]()
+        names, F = m.loads()
+        red = m.reduce(names)
+        K, op = m.stiffness(), CellStiffness(m, (m._elasticities, m.material_of, m.factor))
+        x = np.random.default_rng(4).normal(size=(m.n_total, 2))
+        size = (abs(K) @ np.abs(x)).max()
+        assert np.abs(op @ x - K @ x).max() < 1e-13 * size and np.array_equal(op @ x[:, 0], (op @ x)[:, 0])
+        f0, f1 = red.reduce_load(K, F), red.reduce_load(op, F)
+        assert np.abs(f0 - f1).max() < 1e-12 * max(np.abs(f0).max(), 1e-300)
+        follow, modes = m._following(red), m._rigid()
+        keep, slaves, B, X = iterative._padded_model(m.mesh, red.masters, follow, modes)
+        first = iterative.linear_level(m.mesh, keep, slaves)
+        A, C = padded(red.reduce_matrix(K), red.masters, m.n_total, m.dim), CellLevel(op, red.T, red.masters, slaves, first)
+        y = np.random.default_rng(5).normal(size=(A.shape[0], 2))
+        off = {"product": np.abs(A @ y - C @ y).max() / (abs(A) @ np.abs(y)).max()}
+        G = sp.csr_matrix(first.T @ (A @ first))
+        off["next level"] = abs(G - C.coarse).max() / abs(G).max()
+        lab = amg._columns(A, X, 4.0)
+>       assert np.array_equal(lab, C.labels) and (lab.max() + 1 < len(lab)) == (name == "flat")
+E       assert (False)
+E        +  where False = <function array_equal at 0x7f67fd201db0>(array([  0,   0,   0, ...,  33,  33, 678], shape=(1185,)), array([  0,   1,   2, ..., 103, 103, 880], shape=(1185,)))
+E        +    where <function array_equal at 0x7f67fd201db0> = np.array_equal
+E        +    and   array([  0,   1,   2, ..., 103, 103, 880], shape=(1185,)) = <toporlogy.fem.mesh.matrix_free.CellLevel object at 0x7f6728dfaea0>.labels
+
+tests/toporlogy/test_matrix_free.py:160: AssertionError
+_______________ test_mf3_the_level_is_the_condensed_matrix[bolt] _______________
+
+name = 'bolt'
+
+    @pytest.mark.parametrize("name", list(MODELS))
+    def test_mf3_the_level_is_the_condensed_matrix(name):
+        """Products, smoother and next level of :class:`CellLevel` against Tᵀ K T from the matrix."""
+        m = MODELS[name]()
+        names, F = m.loads()
+        red = m.reduce(names)
+        K, op = m.stiffness(), CellStiffness(m, (m._elasticities, m.material_of, m.factor))
+        x = np.random.default_rng(4).normal(size=(m.n_total, 2))
+        size = (abs(K) @ np.abs(x)).max()
+        assert np.abs(op @ x - K @ x).max() < 1e-13 * size and np.array_equal(op @ x[:, 0], (op @ x)[:, 0])
+        f0, f1 = red.reduce_load(K, F), red.reduce_load(op, F)
+        assert np.abs(f0 - f1).max() < 1e-12 * max(np.abs(f0).max(), 1e-300)
+        follow, modes = m._following(red), m._rigid()
+        keep, slaves, B, X = iterative._padded_model(m.mesh, red.masters, follow, modes)
+        first = iterative.linear_level(m.mesh, keep, slaves)
+        A, C = padded(red.reduce_matrix(K), red.masters, m.n_total, m.dim), CellLevel(op, red.T, red.masters, slaves, first)
+        y = np.random.default_rng(5).normal(size=(A.shape[0], 2))
+        off = {"product": np.abs(A @ y - C @ y).max() / (abs(A) @ np.abs(y)).max()}
+        G = sp.csr_matrix(first.T @ (A @ first))
+        off["next level"] = abs(G - C.coarse).max() / abs(G).max()
+        lab = amg._columns(A, X, 4.0)
+>       assert np.array_equal(lab, C.labels) and (lab.max() + 1 < len(lab)) == (name == "flat")
+E       assert (False)
+E        +  where False = <function array_equal at 0x7f67fd201db0>(array([  0,   1,   2, ..., 881, 882, 883], shape=(1315,)), array([  0,   1,   1, ..., 853, 854, 855], shape=(1315,)))
+E        +    where <function array_equal at 0x7f67fd201db0> = np.array_equal
+E        +    and   array([  0,   1,   1, ..., 853, 854, 855], shape=(1315,)) = <toporlogy.fem.mesh.matrix_free.CellLevel object at 0x7f6728dfa060>.labels
+
+tests/toporlogy/test_matrix_free.py:160: AssertionError
+_____________ test_mf3_the_level_is_the_condensed_matrix[oblique] ______________
+
+name = 'oblique'
+
+    @pytest.mark.parametrize("name", list(MODELS))
+    def test_mf3_the_level_is_the_condensed_matrix(name):
+        """Products, smoother and next level of :class:`CellLevel` against Tᵀ K T from the matrix."""
+>       m = MODELS[name]()
+            ^^^^^^^^^^^^^^
+
+tests/toporlogy/test_matrix_free.py:142:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_matrix_free.py:120: in oblique
+    m = extrude(mesh_outline(o, 0.4, "T6"), 0.6, n=1)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+outline = <toporlogy.core.drawing.Outline object at 0x7f672912a8b0>, size = 0.4
+element = 'T6', near = None, growth = 0.3, arc = None, layers = 2.0
+min_angle = 28.0, smooth = 5, rounds = 80, most = 5000000.0
+
+    @cite("ruppert_1995", "shewchuk_2002", "spielman_teng_ungor_2007", "chen_holst_2011",
+          note="Delaunay refinement in rounds of independent points; patch-centre smoothing")
+    def mesh_outline(outline: Outline, size: float | Callable[[np.ndarray], np.ndarray], element: str = "T3",
+                     near: Mapping[str, float] | None = None, growth: float = 0.3, arc: float | None = None,
+                     layers: float = 2.0, min_angle: float = 28.0, smooth: int = 5, rounds: int = 80,
+                     most: float = 5e6) -> Mesh:
+        """Mesh of ``outline`` (module notes) with cells ``T3``, ``T6``, ``Q4`` or ``Q9``.
+
+        Parameters
+        ----------
+        size : float or callable
+            Largest edge; a function of (n, 2) points for a field of your own (:class:`SizeField` is one).
+        near : mapping, optional
+            Edge length at named sides or points; it grows from there with the slope ``growth``.
+        arc : float, optional
+            Largest angle of an arc in one element, degrees (default 15 for straight edges, 30 for curved ones).
+        layers : float
+            Edges across the thickness of a wall, at least about this many (0: the size alone decides).
+        min_angle : float
+            Smallest angle of the triangles in degrees, at most 33.
+        most : float
+            Raise :class:`TooManyCells` when the mesh would have more cells than this (default five million).
+        """
+        if element not in ("T3", "T6", "Q4", "Q9"):
+            raise ValueError(f"element T3, T6, Q4 or Q9, got {element!r}")
+        if not 0.0 <= min_angle <= 33.0:
+            raise ValueError(f"min_angle between 0 and 33 degrees, got {min_angle!r}")
+        outline.check()
+        outline = outline.cut_at_points()
+        quads = element in ("Q4", "Q9")
+        curved = element != "T3"                                # Q4 takes the middles of the arcs for its corners
+        arc_rad = np.radians(arc if arc is not None else 15.0 if element in ("T3", "Q4") else 30.0)
+        arc_rad = arc_rad * (2.0 if quads else 1.0)
+        k = 1.9 if quads else 1.0                         # a triangle gives three quadrilaterals of half its size
+        unit, lo, scale = _unit(outline)
+        top: Any = ((lambda X: k * np.asarray(size(lo + scale * X)) / scale) if callable(size)
+                    else _rounded(k * size / scale))
+        triangles = most / (3.0 if quads else 1.0)
+        h = _outline_field(unit, top, growth, {n: _rounded(k * v / scale) for n, v in (near or {}).items()}, arc_rad,
+                           layers / k, triangles)
+        s = _divide(unit, h, arc_rad, triangles)
+        s.lo, s.scale = lo, scale
+        s.X = np.vstack([s.X, _lattice(unit, s, h, top, triangles)])
+        s.fixed = np.concatenate([s.fixed, np.zeros(len(s.X) - len(s.fixed), bool)])
+        _refine(unit, s, h, min(min_angle, 20.0), rounds, triangles)
+        for _ in range(int(smooth)):
+            tri, _ = _triangulate(unit, s)
+            if _patch_centres(s, tri, h) < 0.05:
+                break
+        for _ in range(6):
+            tri, lab = _refine(unit, s, h, min_angle, rounds, triangles)
+            mesh, ends, on_arc = _to_mesh(outline, _placed(outline, s), tri, lab, "T6" if curved else "T3")
+            folded = _folded(mesh) if curved else np.zeros(0, np.int64)
+            if not len(folded):
+                break
+            seg = np.flatnonzero(np.isin(s.ends, mesh.cells[folded][:, :3]).all(axis=1)
+                                 & np.array([s.sides[i].curved for i in s.side]))
+            if not len(seg):
+                raise MeshingError("cells at an arc fold over; a smaller arc angle or size is needed")
+            _halve(s, seg)
+        else:
+>           raise MeshingError("cells at an arc fold over; a smaller arc angle or size is needed")
+E           toporlogy.fem.mesh.planar.MeshingError: cells at an arc fold over; a smaller arc angle or size is needed
+
+src/toporlogy/fem/mesh/planar.py:279: MeshingError
+_______________ test_mf3_the_level_is_the_condensed_matrix[flat] _______________
+
+name = 'flat'
+
+    @pytest.mark.parametrize("name", list(MODELS))
+    def test_mf3_the_level_is_the_condensed_matrix(name):
+        """Products, smoother and next level of :class:`CellLevel` against Tᵀ K T from the matrix."""
+        m = MODELS[name]()
+        names, F = m.loads()
+        red = m.reduce(names)
+        K, op = m.stiffness(), CellStiffness(m, (m._elasticities, m.material_of, m.factor))
+        x = np.random.default_rng(4).normal(size=(m.n_total, 2))
+        size = (abs(K) @ np.abs(x)).max()
+        assert np.abs(op @ x - K @ x).max() < 1e-13 * size and np.array_equal(op @ x[:, 0], (op @ x)[:, 0])
+        f0, f1 = red.reduce_load(K, F), red.reduce_load(op, F)
+        assert np.abs(f0 - f1).max() < 1e-12 * max(np.abs(f0).max(), 1e-300)
+        follow, modes = m._following(red), m._rigid()
+        keep, slaves, B, X = iterative._padded_model(m.mesh, red.masters, follow, modes)
+        first = iterative.linear_level(m.mesh, keep, slaves)
+        A, C = padded(red.reduce_matrix(K), red.masters, m.n_total, m.dim), CellLevel(op, red.T, red.masters, slaves, first)
+        y = np.random.default_rng(5).normal(size=(A.shape[0], 2))
+        off = {"product": np.abs(A @ y - C @ y).max() / (abs(A) @ np.abs(y)).max()}
+        G = sp.csr_matrix(first.T @ (A @ first))
+        off["next level"] = abs(G - C.coarse).max() / abs(G).max()
+        lab = amg._columns(A, X, 4.0)
+>       assert np.array_equal(lab, C.labels) and (lab.max() + 1 < len(lab)) == (name == "flat")
+E       assert (False)
+E        +  where False = <function array_equal at 0x7f67fd201db0>(array([  0,   1,   2, ..., 272, 272, 272], shape=(1521,), dtype=int32), array([  0,   0,   0, ..., 168, 168, 168], shape=(1521,), dtype=int32))
+E        +    where <function array_equal at 0x7f67fd201db0> = np.array_equal
+E        +    and   array([  0,   0,   0, ..., 168, 168, 168], shape=(1521,), dtype=int32) = <toporlogy.fem.mesh.matrix_free.CellLevel object at 0x7f67290d1a30>.labels
+
+tests/toporlogy/test_matrix_free.py:160: AssertionError
+______________ test_mf3_the_level_is_the_condensed_matrix[plate] _______________
+
+name = 'plate'
+
+    @pytest.mark.parametrize("name", list(MODELS))
+    def test_mf3_the_level_is_the_condensed_matrix(name):
+        """Products, smoother and next level of :class:`CellLevel` against Tᵀ K T from the matrix."""
+        m = MODELS[name]()
+        names, F = m.loads()
+        red = m.reduce(names)
+        K, op = m.stiffness(), CellStiffness(m, (m._elasticities, m.material_of, m.factor))
+        x = np.random.default_rng(4).normal(size=(m.n_total, 2))
+        size = (abs(K) @ np.abs(x)).max()
+        assert np.abs(op @ x - K @ x).max() < 1e-13 * size and np.array_equal(op @ x[:, 0], (op @ x)[:, 0])
+        f0, f1 = red.reduce_load(K, F), red.reduce_load(op, F)
+        assert np.abs(f0 - f1).max() < 1e-12 * max(np.abs(f0).max(), 1e-300)
+        follow, modes = m._following(red), m._rigid()
+        keep, slaves, B, X = iterative._padded_model(m.mesh, red.masters, follow, modes)
+        first = iterative.linear_level(m.mesh, keep, slaves)
+        A, C = padded(red.reduce_matrix(K), red.masters, m.n_total, m.dim), CellLevel(op, red.T, red.masters, slaves, first)
+        y = np.random.default_rng(5).normal(size=(A.shape[0], 2))
+        off = {"product": np.abs(A @ y - C @ y).max() / (abs(A) @ np.abs(y)).max()}
+        G = sp.csr_matrix(first.T @ (A @ first))
+        off["next level"] = abs(G - C.coarse).max() / abs(G).max()
+        lab = amg._columns(A, X, 4.0)
+>       assert np.array_equal(lab, C.labels) and (lab.max() + 1 < len(lab)) == (name == "flat")
+E       AssertionError: assert (True and ((np.int32(532) + 1) < 551) == ('plate' == 'flat'
+E        +  where True = <function array_equal at 0x7f67fd201db0>(array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,\n        13,  14,  15,  16,  17,  18,  19,  20,...,\n       515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527,\n       528, 529, 530, 531, 532], dtype=int32), array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,\n        13,  14,  15,  16,  17,  18,  19,  20,...,\n       515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527,\n       528, 529, 530, 531, 532], dtype=int32))
+E        +    where <function array_equal at 0x7f67fd201db0> = np.array_equal
+E        +    and   array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,\n        13,  14,  15,  16,  17,  18,  19,  20,...,\n       515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527,\n       528, 529, 530, 531, 532], dtype=int32) = <toporlogy.fem.mesh.matrix_free.CellLevel object at 0x7f67291289e0>.labels
+E        +  and   np.int32(532) = <built-in method max of numpy.ndarray object at 0x7f67290c0870>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f67290c0870> = array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,\n        13,  14,  15,  16,  17,  18,  19,  20,...,\n       515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527,\n       528, 529, 530, 531, 532], dtype=int32).max
+E        +  and   551 = len(array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,\n        13,  14,  15,  16,  17,  18,  19,  20,...,\n       515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527,\n       528, 529, 530, 531, 532], dtype=int32))
+E
+E         - flat
+E         + plate))
+
+tests/toporlogy/test_matrix_free.py:160: AssertionError
+____________________ test_mf4_a_bar_of_blocks[5-1000000.0] _____________________
+
+n = 5, contrast = 1000000.0
+
+    @pytest.mark.parametrize(("n", "contrast"), [(5, 1.0), (5, 1e3), (5, 1e6), (10, 1e3)])
+    def test_mf4_a_bar_of_blocks(n, contrast):
+        m = bar(n, contrast)
+        s = m.solve("iterative")
+        names, F = m.loads()
+        red = m.reduce(names)
+        K = m.stiffness()
+        Kr = red.reduce_matrix(K)
+        z, report = iterative.solve_with_multigrid(m.mesh, Kr, red.reduce_load(K, F), red.masters, m._following(red), m._rigid())
+        d = m.solve("direct")
+        off = np.abs(s.U - d.U).max(axis=0) / np.abs(d.U).max(axis=0)
+        work = [s.energy(c) / d.energy(c) - 1 for c in names]
+        print(m.n, contrast, "iterations", s.info["iterations"], "with the matrix", report.iterations, "displacement", off, "energy", work)
+        assert s.info["matrix"] is False and d.info["method"] == "direct"
+>       assert off.max() < 1e-7 and np.abs(work).max() < 1e-9 and s.info["iterations"] <= report.iterations + 1
+E       AssertionError: assert (np.float64(8.758339875146395e-09) < 1e-07 and np.float64(1.3506014528985588e-08) < 1e-09)
+E        +  where np.float64(8.758339875146395e-09) = <built-in method max of numpy.ndarray object at 0x7f6728e55fb0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f6728e55fb0> = array([8.75833988e-09, 6.08524993e-10]).max
+E        +  and   np.float64(1.3506014528985588e-08) = <built-in method max of numpy.ndarray object at 0x7f6728e57510>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f6728e57510> = array([1.35060145e-08, 8.02703459e-11]).max
+E        +      where array([1.35060145e-08, 8.02703459e-11]) = <ufunc 'absolute'>([1.3506014528985588e-08, -8.02703459257259e-11])
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_matrix_free.py:191: AssertionError
+_______________________________ test_mf5_memory ________________________________
+
+    def test_mf5_memory():
+        if not sys.platform.startswith("linux"):
+            pytest.skip("peak memory cannot be read on this platform")
+        a, b = peaks(14, "cells"), peaks(14, "matrix")
+        print("cells", a, "matrix", b)
+        assert a[5] == pytest.approx(b[5], rel=1e-8) and a[4] <= b[4] + 1
+>       assert a[2] - a[1] < (b[2] - b[1]) / 3
+E       assert (2.474536 - 2.474536) < ((2.474536 - 2.474536) / 3)
+
+tests/toporlogy/test_matrix_free.py:232: AssertionError
+_______________________ test_mf6_what_follows_a_solution _______________________
+
+    def test_mf6_what_follows_a_solution():
+        """Combinations, the error of a chosen result, buckling and more cases from a solution without a matrix."""
+        m = ElasticModel(box(16, 2, 2, 8.0, 1.0, 1.0, "T10"), STEEL).fix("left").force("right", [-1.0, 0.0, 0.0], case="push")
+        m.force("right", [0.0, 1.0, 0.0], case="bend")
+        a, b = m.solve("iterative"), m.solve("direct")
+        assert a.info["matrix"] is False
+        for s, t in ((a, b), (a.combined({"both": {"push": 1.3, "bend": -2.0}}), b.combined({"both": {"push": 1.3, "bend": -2.0}}))):
+            for case in t.names:
+                f, g = s.reaction("left", case), t.reaction("left", case)
+                assert np.allclose(f[0], g[0], atol=1e-7) and np.allclose(f[1], g[1], atol=1e-6)
+                assert s.energy(case) == pytest.approx(t.energy(case), rel=1e-9)
+                assert np.abs(s.stress(case) - t.stress(case)).max() < 1e-6 * np.abs(t.stress(case)).max()
+>       x, y = buckling(a, 2, case="push"), buckling(b, 2, case="push")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: buckling() got multiple values for argument 'case'
+
+tests/toporlogy/test_matrix_free.py:285: TypeError
+_______________ test_mf9_a_law_with_a_history_still_has_a_matrix _______________
+
+    def test_mf9_a_law_with_a_history_still_has_a_matrix():
+        """Histories are not part of this slice: they solve as before."""
+        from toporlogy.fem.mesh.part_history import Course, PartHistory
+        law = MooneyRivlin(0.4, 0.1, 10.0)
+        m = ElasticModel(box(2, 1, 1, 2.0, 1.0, 1.0, "T10"), Elastic(E=2.9, nu=0.45)).fix("left").fix("right", "x", 0.2, case="pull")
+>       s = PartHistory(m, law, large=True).run({"pull": Course([0, 1], [0, 1])}, 0.5, {"end": 1.0})
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_matrix_free.py:334:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <toporlogy.fem.mesh.part_history.PartHistory object at 0x7f6726b31550>
+model = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f6726b54910>
+laws = <toporlogy.core.hyperelastic.MooneyRivlin object at 0x7f6726b31160>
+large = True, dilatation = 'auto'
+
+    def __init__(self, model: ElasticModel, laws: Any = None, large: bool = False, dilatation: str = "auto") -> None:
+        self.model, self.large = model, bool(large)
+        mesh = model.mesh
+        if model.factor is not None:
+            raise ModelError("a history has one stiffness for all cells of a material")
+        if self.large:
+            self._refuse_small_rotations()
+        flat = model.dim == 2 and model.plane == "stress"
+        table = dict(laws) if isinstance(laws, Mapping) else {} if laws is None else {None: laws}
+        of = np.array(model.material_of)
+        every: list[Any] = []
+        for i, m in enumerate(model.materials):
+            left = of == i
+            for name in table:
+                left &= ~(np.ones(mesh.n_cells, bool) if name is None else
+                          np.isin(np.arange(mesh.n_cells), mesh.region(str(name))))
+            every.append(_Linear(m, model.dim, model.plane, self.large) if left.any() else None)
+        for name, law in table.items():
+            cells = np.arange(mesh.n_cells) if name is None else np.atleast_1d(mesh.region(str(name)))
+            what = "the part" if name is None else f"region {name!r}"
+            if str(getattr(law, "kinematics", None)) != ("finite" if self.large else "small"):
+                raise ModelError(f"{what}: {law.name} is a law of {getattr(law, 'kinematics', '?')} strain, the "
+                                 f"history has {'large' if self.large else 'small'} displacements")
+            own = _stiffness_of(law)
+            for m in {id(model.materials[i]): model.materials[i] for i in np.unique(of[cells]).tolist()}.values():
+                if own is not None and m.D is None and not np.allclose(own, (m.E, m.nu), rtol=1e-6, atol=1e-9):
+>                   raise ModelError(f"{what}: the law has E = {own[0]:.6g}, nu = {own[1]:.6g}, the material of the "
+                                     f"model {m.E:.6g}, {m.nu:.6g}")
+E                   toporlogy.fem.mesh.model.ModelError: the part: the law has E = 2.90323, nu = 0.451613, the material of the model 2.9, 0.45
+
+src/toporlogy/fem/mesh/part_history.py:283: ModelError
+==================================== PASSES ====================================
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_matrix_free.py::test_mf1_products[T4-straight]
+PASSED tests/toporlogy/test_matrix_free.py::test_mf1_products[T4-curved]
+PASSED tests/toporlogy/test_matrix_free.py::test_mf1_products[T10-straight]
+PASSED tests/toporlogy/test_matrix_free.py::test_mf1_products[T10-curved]
+PASSED tests/toporlogy/test_matrix_free.py::test_mf1_products[T11-straight]
+PASSED tests/toporlogy/test_matrix_free.py::test_mf1_products[T11-curved]
+PASSED tests/toporlogy/test_matrix_free.py::test_mf1_products[H8-straight]
+PASSED tests/toporlogy/test_matrix_free.py::test_mf1_products[H8-curved]
+PASSED tests/toporlogy/test_matrix_free.py::test_mf2_symmetric_and_rigid_motions[T10]
+PASSED tests/toporlogy/test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix[elastic point]
+PASSED tests/toporlogy/test_matrix_free.py::test_mf4_a_bar_of_blocks[5-1.0]
+PASSED tests/toporlogy/test_matrix_free.py::test_mf4_a_bar_of_blocks[5-1000.0]
+PASSED tests/toporlogy/test_matrix_free.py::test_mf4_a_bar_of_blocks[10-1000.0]
+PASSED tests/toporlogy/test_matrix_free.py::test_mf6_who_goes_without_a_matrix
+PASSED tests/toporlogy/test_matrix_free.py::test_mf7_a_large_problem_keeps_little
+PASSED tests/toporlogy/test_matrix_free.py::test_mf8_a_file
+FAILED tests/toporlogy/test_matrix_free.py::test_mf1_products[T3-straight] - ...
+FAILED tests/toporlogy/test_matrix_free.py::test_mf1_products[T3-curved] - Ty...
+FAILED tests/toporlogy/test_matrix_free.py::test_mf1_products[T6-straight] - ...
+FAILED tests/toporlogy/test_matrix_free.py::test_mf1_products[T6-curved] - Ty...
+FAILED tests/toporlogy/test_matrix_free.py::test_mf1_products[T7-straight] - ...
+FAILED tests/toporlogy/test_matrix_free.py::test_mf1_products[T7-curved] - Ty...
+FAILED tests/toporlogy/test_matrix_free.py::test_mf1_products[Q4-straight] - ...
+FAILED tests/toporlogy/test_matrix_free.py::test_mf1_products[Q4-curved] - Ty...
+FAILED tests/toporlogy/test_matrix_free.py::test_mf1_products[Q9-straight] - ...
+FAILED tests/toporlogy/test_matrix_free.py::test_mf1_products[Q9-curved] - Ty...
+FAILED tests/toporlogy/test_matrix_free.py::test_mf2_symmetric_and_rigid_motions[T6]
+FAILED tests/toporlogy/test_matrix_free.py::test_mf2_symmetric_and_rigid_motions[Q9]
+FAILED tests/toporlogy/test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix[tie]
+FAILED tests/toporlogy/test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix[rigid point]
+FAILED tests/toporlogy/test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix[sector]
+FAILED tests/toporlogy/test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix[bolt]
+FAILED tests/toporlogy/test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix[oblique]
+FAILED tests/toporlogy/test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix[flat]
+FAILED tests/toporlogy/test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix[plate]
+FAILED tests/toporlogy/test_matrix_free.py::test_mf4_a_bar_of_blocks[5-1000000.0]
+FAILED tests/toporlogy/test_matrix_free.py::test_mf5_memory - assert (2.47453...
+FAILED tests/toporlogy/test_matrix_free.py::test_mf6_what_follows_a_solution
+FAILED tests/toporlogy/test_matrix_free.py::test_mf9_a_law_with_a_history_still_has_a_matrix
+23 failed, 16 passed, 1 deselected in 56.50s

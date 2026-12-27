@@ -1,0 +1,23 @@
+# A thick tube is pressed beyond its yield stress once. When the pressure is gone the inside stays in compression, and
+# the working pressure then causes less stress there. The tube is half a section of a body of revolution.
+#   python -m toporlogy analyse examples/analysis/autofrettage.yaml
+name: autofrettage
+units: {length: mm, force: N}
+plane: axisymmetric                                             # x is the radius, y runs along the tube
+part: {type: rectangle, origin: [10, 0], size: [10, 2], cells: [16, 2]}
+mesh: {element: Q9}
+material: {E: 205 GPa, nu: 0.29, yield: 800 MPa, law: {type: j2, hardening: 2 GPa}}
+supports:
+  - {type: fixed, where: [bottom, top], components: y, name: neighbours}                       # a piece of a long tube
+loads:
+  pressure: [{type: pressure, where: left, value: 100 MPa}]
+history:
+  loads: {pressure: {table: [[0, 0], [1, 5.5], [2, 0], [3, 3]]}}                        # 550 MPa, nothing, 300 MPa
+  step: 0.1
+  report: {pressed: 1, released: 2, at work: 3}
+results:
+  - {stress: zz, where: left, take: mean, name: hoop stress inside}
+  - {strain: plastic, where: left}
+limits:
+  - {strain: plastic, upper: 0.01}
+  - {stress: von_mises, upper: 800 MPa, safety: 1.2, cases: [at work]}

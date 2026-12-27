@@ -13,6 +13,7 @@ import numpy as np
 
 import toporlogy.core as core
 from toporlogy.core import properties as P
+from toporlogy.core import tensor as T
 from toporlogy.core.conformance import LawCase
 from toporlogy.core.constitutive import J2Plasticity, LinearElastic, NeoHooke, SaintVenantKirchhoff
 from toporlogy.core.creep import NortonBaileyCreep, NortonCreep
@@ -22,9 +23,10 @@ from toporlogy.core.cyclic_plasticity import Chaboche, Hill48
 from toporlogy.core.damage import IsotropicDamage
 from toporlogy.core.finite_plasticity import FiniteGTNHencky, FiniteJ2Hencky, FinitePerzynaHencky
 from toporlogy.core.finite_viscoelastic import FiniteMaxwellHencky
-from toporlogy.core.hyperelastic import ArrudaBoyce, FiberTension, Gent, MooneyRivlin, Ogden
+from toporlogy.core.hyperelastic import ArrudaBoyce, FiberTension, Gent, MooneyRivlin, Ogden, Yeoh
 from toporlogy.core.linear_elastic import isotropic_stiffness
 from toporlogy.core.material import OrthotropicStrength
+from toporlogy.core.plane_stress import PlaneStress
 from toporlogy.core.ply_damage import LaminateDamage, PlyElasticity, PlyToughness
 from toporlogy.core.porous_plasticity import GTN
 from toporlogy.core.thermomechanics import AdiabaticPerzyna
@@ -54,6 +56,13 @@ def about(axis: int, angle: float) -> np.ndarray:
     R = np.eye(3)
     R[i, i], R[j, j], R[i, j], R[j, i] = c, c, -s, s
     return R
+
+
+def leaning(C: np.ndarray, angle: float = 0.4) -> np.ndarray:
+    """The stiffness of a ply whose fibres leave the plane by ``angle``: it shears across the plane when it is pulled."""
+    Q = about(1, angle)
+    C4 = np.asarray(T.stiffness_to_tensor(np.asarray(C)[None]))[0]
+    return np.asarray(T.tensor_to_stiffness(np.einsum("iI,jJ,kK,lL,IJKL->ijkl", Q, Q, Q, Q, C4)[None]))[0]
 
 
 ORTHOTROPIC = tuple(np.diag(d).astype(float) for d in ((1, -1, -1), (-1, 1, -1), (-1, -1, 1)))
@@ -95,6 +104,8 @@ def cases() -> dict[str, LawCase]:
         "MooneyRivlin": LawCase(mooney, 0.20, invalid=(lambda: MooneyRivlin(-0.1 * GR, 0.6 * GR, KR),
                                                     lambda: MooneyRivlin(0.6 * GR, -0.1 * GR, KR),
                                                     lambda: MooneyRivlin(GR, 0.0, 0.0))),
+        "Yeoh": LawCase(Yeoh(0.5 * GR, -0.02 * GR, 0.002 * GR, KR), 0.20,
+                        invalid=(lambda: Yeoh(-GR, 0.0, 0.0, KR), lambda: Yeoh(0.5 * GR, -0.1 * GR, 0.002 * GR, KR))),
         "Gent": LawCase(Gent(GR, 20.0, KR), 0.20, invalid=(lambda: Gent(GR, -1.0, KR), lambda: Gent(-GR, 20.0, KR))),
         "ArrudaBoyce": LawCase(ArrudaBoyce(GR, 8.0, KR), 0.20, invalid=(lambda: ArrudaBoyce(-GR, 8.0, KR),)),
         "Ogden": LawCase(Ogden([0.6 * GR, 0.1 * GR], [2.5, -2.0], KR), 0.20,
@@ -168,6 +179,42 @@ def cases() -> dict[str, LawCase]:
                                             CrystallineMixture(_moduli(1e9, 0.4), _moduli(5e9, 0.3), "hs_lower"), expansion,
                                             -0.02, 1.3e5), 0.005, 2.0, 300.0, counters=("X",),
             skip={"zero": "crystallisation shrinks the material: stress without strain is right"}),
+        **{f"PlaneStress({n})": c for n, c in _in_the_plane(mooney, neo, prony, bulk, ortho, flow, skew).items()},
+    }
+
+
+def _in_the_plane(mooney: Any, neo: Any, prony: Any, bulk: Any, ortho: np.ndarray, flow: dict[str, Any], skew: dict[str, Any]
+                  ) -> dict[str, LawCase]:
+    """Laws of three dimensions under plane stress (docs/foundations/prereg/FD_M01_point.md). The strain across the plane is a
+    state that only says how thick the plate is."""
+    mirrors = tuple(np.diag(d).astype(float) for d in ((1, -1), (-1, 1), (-1, -1)))
+    w: dict[str, Any] = {"counters": ("through",)}
+
+    def case(law: Any, amplitude: float, *a: Any, counters: tuple[str, ...] = (), **more: Any) -> LawCase:
+        return LawCase(PlaneStress(law), amplitude, *a, counters=(*counters, "through"), **more)
+    return {
+        "LinearElastic, a ply that leans": case(LinearElastic(leaning(ortho)), 0.01, elastic=0.01, symmetry=(np.diag([1.0, -1.0]), -np.eye(2))),
+        "PhysicalJ2": LawCase(PlaneStress(PhysicalJ2(K, G, SY, hardening=2e9)), METAL, **flow, **w,
+                              invalid=(lambda: PlaneStress(laminate()), lambda: PlaneStress(PlaneStress(PhysicalJ2(K, G, SY))),
+                                       lambda: PlaneStress(object()), lambda: PlaneStress(PhysicalJ2(K, G, SY), tol=0.0))),
+        "PhysicalJ2, no hardening": case(PhysicalJ2(K, G, SY), METAL, **flow),
+        "J2Plasticity": case(J2Plasticity(0.3, 0.002, hardening=0.01), 0.008, **flow),
+        "Chaboche": case(Chaboche(K, G, SY, C=(60e9, 10e9), gamma=(600.0, 60.0), Q=60e6, b=8.0), METAL, **flow, **skew),
+        "Hill48": case(Hill48(K, G, SY, (0.40, 0.55, 0.60, 1.6, 1.5, 1.4), hardening=2e9), METAL, symmetry=mirrors, **flow),
+        "DruckerPrager, not associated": case(DruckerPrager(K, G, 0.2, SY, hardening=2e9, a_flow=0.05), METAL, **flow, **skew),
+        "Perzyna": case(Perzyna(K, G, SY, 2e9, 1.0, SY, 5.0), METAL, 1.0, elastic=YIELD),
+        "NortonCreep": case(NortonCreep(K, G, 1e-3, SY, 5.0), METAL, 10.0),
+        "GTN": case(GTN(K, G, SY, 1.5, 1.0, 2.25, 0.02), METAL, **flow, **skew),
+        "IsotropicDamage": case(IsotropicDamage(20e9, 12e9, 3e6, 100.0, 0.01), 6 * 3e6 / 30e9, elastic=0.6 * 3e6 / 30e9, reloads=True,
+                                counters=("kappa",), **skew),
+        "GeneralizedMaxwell": case(GeneralizedMaxwell(prony, bulk), 0.005, 2.0),
+        "AnisotropicMaxwell": case(AnisotropicMaxwell(ortho, [(0.3 * ortho, 0.5)]), 0.005, 2.0, symmetry=mirrors),
+        "NeoHooke": case(NeoHooke(0.3), 0.15),
+        "MooneyRivlin": case(mooney, 0.20),
+        "Ogden": case(Ogden([0.6 * GR, 0.1 * GR], [2.5, -2.0], KR), 0.20),
+        "FiniteMaxwellHencky": case(FiniteMaxwellHencky(neo, [GR, 0.5 * GR], [0.2 * GR, 1.0 * GR]), 0.15, 1.0),
+        "FiniteJ2Hencky": case(FiniteJ2Hencky(K, G, SY, hardening=2e9), 0.05, **flow),
+        "FinitePerzynaHencky": case(FinitePerzynaHencky(K, G, SY, 2e9, 1.0, SY, 5.0), 0.05, 1.0, elastic=YIELD),
     }
 
 

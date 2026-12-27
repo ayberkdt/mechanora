@@ -56,7 +56,8 @@ def inverse_map(ref: ReferenceElement, X: np.ndarray, p: np.ndarray,
     with step halving (the residual norm must not grow). Returns (ξ (m, dim), converged (m,)); converged means the
     last step was below 1e-13 and the residual below 1e-9 of the cell size."""
     X = np.asarray(X, float)
-    p = np.asarray(p, float)
+    middle = X.mean(axis=1)                                     # so that small cells far from the origin lose no digits
+    X, p = X - middle[:, None], np.asarray(p, float) - middle
     m = len(p)
     xi = np.tile(ref.nodes[:ref.n_vertices].mean(axis=0), (m, 1))
     h = np.linalg.norm(X.max(axis=1) - X.min(axis=1), axis=1)

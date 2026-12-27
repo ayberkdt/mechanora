@@ -160,7 +160,8 @@ Records: `prereg/SE1` … `SE11`, `SB1` … `SB6`, `SC1` … `SC7`. Open and fin
 | D1 damage in a structure | L3 on a bar; a sudden drop of the load is found and its derivative refused | SC4 |
 | Design with J2 plasticity on a general mesh | L4: one demonstration in two dimensions | SC6 |
 
-Still open in the same rows: finite-strain gradients, F-bar for nearly incompressible plastic flow, contact in a history,
+Still open in the same rows: finite-strain gradients, contact in a history (nearly incompressible flow at large strains:
+since [FD_M03](prereg/FD_M03_rubber.md)),
 splitting the strain increment of a failing material point, a derivative through a jump.
 
 ## 24 December 2026 — implementation program, sprint D (composites)
