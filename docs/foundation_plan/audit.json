@@ -859,23 +859,31 @@
   },
   "L02": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Kayma düzeltmeli birinci mertebe kuram, üç boyutlu tam elastisite ile fark, denge denkleminden katman arası gerilme",
-   "missing": "katı-kabuk ve katman katman model yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "Yönlü malzeme (hücre başına eksen takımı, eğri duvarda da), kat kat katı-kabuk, sandviç, kat eksenlerinde gerilme, iki bölge arasındaki gerilme (denge kuvvetlerinden) sonuç ve sınır olarak; kayma düzeltmeli birinci mertebe kabuk ve üç boyutlu tam çözüm",
+   "missing": "kalın katlarda kat başına birden çok sıra gerekiyor ve hata tahmini bunu görmüyor; kat hasarı L03'te; ısı iletimi dosyadan yönlü değil; ölçümle karşılaştırma yok",
    "code": [
+    "fem/mesh/directions.py:wall_frames",
+    "fem/mesh/directions.py:turned_stiffness",
+    "fem/mesh/joints.py:joint_stress",
+    "fem/mesh/solid_shell.py:ThinCells",
     "fem/laminated_shell.py:LaminatedShell",
     "core/laminate_elasticity.py"
    ],
    "tests": [
+    "test_layered_solids.py",
     "test_laminated_shell.py"
    ],
    "claims": [
+    "layered_walls",
     "laminated_shell"
    ],
    "earlier": [
     "SD1"
    ],
-   "slice": ""
+   "slice": "FD_L02_layered_walls",
+   "decision": "PASS",
+   "result": "Katmanlı duvarlar dosyadan: `material.orthotropic`, `wall.plies`, `extruded.layers.angle`. Kesin elastisiteye karşı a/h ≥ 10'da sehim %1,6, frekans %1,0; a/h = 4'te kat başına bir sıra %5,6 katı (kayıtlı %3 kaçırıldı), dört sırayla %1,3. Katlar arası gerilme hücre gerilmelerinden %5–82 yanlıştı; komşu katların birbirine uyguladığı kuvvetlerden (`joint`) bir sırayla bile %0,6–2. CalculiX ile aynı ağda 3e-7. Serbest kenarda sayı verilmiyor, uzaklık üzerinden ortalama veriliyor"
   },
   "M07": {
    "before": "PARTIAL",

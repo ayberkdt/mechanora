@@ -4,6 +4,9 @@
  "summary": "K u = f with C u = d; tie: integral(m (u_a - u_b)) = 0 for dual multipliers m; f from faces, volume and D alpha dT",
  "implementations": [
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.expansions"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.poisson"
   },
   {
@@ -95,9 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.supports"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.solve"
   }
  ],
  "citations": [

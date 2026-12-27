@@ -494,9 +494,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.notches is not the code of the confirmed run"
+   ]
   },
   {
    "id": "history_newton",
@@ -3341,6 +3343,95 @@
     "no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[twisted beam, L/t = 3750, across]",
     "no result of tests/toporlogy/test_thin_cells.py::test_tc4_a_panel_with_a_hole_in_calculix",
     "no result of tests/toporlogy/test_thin_cells.py::test_tc10_a_channel_buckles_by_twisting"
+   ]
+  },
+  {
+   "id": "layered_walls",
+   "statement": "Walls of layers with directions of their own have the deflections and frequencies of three-dimensional elasticity, and the stress between two layers follows from the forces that they put on each other.",
+   "equation": "D = T^T D' T in every cell; integral(N_a t) = sum over the cells of one side of integral(B^T s) at the nodes of the joint",
+   "written_in": "docs/foundations/prereg/FD_L02_layered_walls.md",
+   "assumptions": [
+    "small_displacements",
+    "linear_elastic"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.directions:wall_frames",
+    "toporlogy.fem.mesh.directions:turned_stiffness",
+    "toporlogy.fem.mesh.joints:joint_stress"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates",
+     "kind": "analytic",
+     "shows": "deflection of supported laminates over the exact solution, spans of ten and a hundred thicknesses, one row of cells per ply, the lowest",
+     "number": "0.9842",
+     "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+     "cases": [
+      "0/90-10-1",
+      "0/90-100-1",
+      "0/90/90/0-10-1",
+      "0/90/90/0-100-1",
+      "sandwich-4-1",
+      "sandwich-10-1",
+      "sandwich-100-1"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint",
+     "kind": "analytic",
+     "shows": "stress between two plies at every node of the joint against the exact solution, the largest error, per cent of the largest stress",
+     "number": "3.8",
+     "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+     "cases": [
+      "0/90/90/0-4-12-1",
+      "0/90/90/0-4-16-4",
+      "0/90/90/0-100-12-1",
+      "0/90-4-12-2",
+      "sandwich-10-12-1"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_layered_solids.py::test_lm6_the_same_cells_in_calculix",
+     "kind": "external_solver",
+     "shows": "displacements of off-axis plies, bent and heated, against CalculiX with the same cells",
+     "number": "2.9e-7",
+     "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "elastic plies; one row of thin cells per ply where the span is ten thicknesses or more",
+   "not_shown": "A ply as thick as an eighth of its span needs several rows, and the estimated error does not show it. At a free edge the stress between plies has no finite value. No ply fails here, and nothing was measured.",
+   "sources": [
+    {
+     "key": "pagano_1970",
+     "used": "values quoted by others"
+    }
+   ],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.fem.mesh.directions",
+    "no confirmed run of toporlogy.fem.mesh.joints",
+    "no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90-10-1]",
+    "no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90-100-1]",
+    "no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90/90/0-10-1]",
+    "no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90/90/0-100-1]",
+    "no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[sandwich-4-1]",
+    "no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[sandwich-10-1]",
+    "no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[sandwich-100-1]",
+    "no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[0/90/90/0-4-12-1]",
+    "no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[0/90/90/0-4-16-4]",
+    "no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[0/90/90/0-100-12-1]",
+    "no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[0/90-4-12-2]",
+    "no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[sandwich-10-12-1]",
+    "no result of tests/toporlogy/test_layered_solids.py::test_lm6_the_same_cells_in_calculix"
    ]
   },
   {

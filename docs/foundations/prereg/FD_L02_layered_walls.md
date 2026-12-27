@@ -30,3 +30,34 @@ Task L02 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G2). Bas
 **What the tests can show.** Exact solutions of elasticity and one other program. Not a measurement; no ply fails here (L03).
 
 **Not here.** Histories, large displacements, heat conduction along fibres in a file.
+
+## Result
+
+First run (`docs/olcumler/fd_l02_ilk_kosu.txt`): 16 passed, 9 failed.
+
+**The stress between plies is not in the cells.** Smooth stresses were registered as its source. They were wrong by 21 % with one row of cells per ply (LM3), and by 82 % on one side of the joint of two angle plies (LM5): the shear stress of a cell is constant through its thickness, that of the ply is a parabola, and the joint is where a straight line through the middles of the cells misses most. The stresses at the middles were within 1 to 5 % at the same time. The forces that the two plies put on each other are in equilibrium with the load however coarse the rows are; `fem/mesh/joints.py` turns them into a traction (LM9). The measures `s33`, `s13`, `s23` and `interlaminar` were taken out of the file format before anybody could use them; `joint: shear | normal, between: [a, b]` takes their place, for any two regions that touch.
+
+**Faults of tests.** LM6 asked for a field by a wrong name; LM8 called the run wrongly, and a file with an error in its plies stopped the reading of the rest (corrected in the library).
+
+| ID | Measured | Verdict |
+|---|---|---|
+| LM1 | 1e-15 | met |
+| LM2 | a/h = 100: 0.9985 to 0.9987; 10: 0.9842 to 0.9989; 4: sandwich 0.9984 | met |
+| LM2 | a/h = 4, one row per ply: 0/90 0.9439, 0/90/90/0 0.9689 | **missed** (3 %), strict xfail; 0/90 with four rows 0.9875, 0/90/90/0 with two 0.9902 |
+| LM3 | σ₁₁, σ₂₂: 9.6 and 8.0 % with 8 cells, 2.3 and 2.2 % with 16 | met |
+| LM3 | shear between the plies from smooth stresses: 21 % with one row, 5.2 % with four | **missed** (5 %), strict xfail |
+| LM4 | sandwich 1.002; 0/90/90/0 1.017 and 1.008; 0/90 1.029 and 1.010 | met |
+| LM5 | oblique wave, displacements 1.1 and 1.0 % | met |
+| LM5 | shear between angle plies from smooth stresses | **missed**, strict xfail |
+| LM5 | rings: widening 0.9986, stress along the fibres 0.9996 and 0.9995 | met |
+| LM5 | tube of one helix: strain 1.0013, twist 1.0026, with the right sign | met |
+| LM6 | CalculiX: bent 2.8e-7, heated 2.9e-7 | met |
+| LM7 | free edge, shear stress at the edge 0.0050, 0.0069, 0.0088 (smooth) and 0.038, 0.067, 0.124 (joint) | grows, as registered |
+| LM7 | mean of the smooth stress over one ply thickness 0.0043, 0.0046 | **missed** (7.4 % instead of 5 %), strict xfail |
+| LM8 | panel from a file 1.3 % and 2 % from the exact solution; the shear stress at the end of the joint UNVERIFIED | met |
+| LM9 | after the first run: traction of the joint at every node, one row per ply: 0.7, 2.0, 0.8 % (shear, shear, normal) at a/h = 4, 0.6 to 1.5 % at 100, sandwich 0.8 %; 0/90 with two rows 3.8 %; angle plies 2.1 and 0.9 % | — |
+| LM7 | after the first run: mean of the joint over one ply thickness at the free edge 0.00514, 0.00500, 0.00505 | 1.1 % between the last two |
+
+**Falsifiers.** The signs of the angles are right. The error does not grow as the plate gets thinner. The two sides of a joint do come nearer to each other, slowly.
+
+**State.** The plan asks for shells and solids that agree and for transverse shear and interface outputs; it accepts 3 % on displacement and frequency, a measured convergence of the stress between layers, and no number at a free edge. Met, with more than one row per ply where a ply is as thick as an eighth of its span. Exact elasticity is the reference on both sides; the shell of the library is compared with it in `test_laminated_shell.py`. No measurement.

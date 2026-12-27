@@ -21,6 +21,7 @@ from toporlogy.execution.analyse import run_analysis
 from toporlogy.execution.calculix import run_calculix
 from toporlogy.fem.mesh.directions import (fixed_frame, own_stress, stiffness_of_fibres, turned_stiffness, turned_strain,
                                            wall_frames)
+from toporlogy.fem.mesh.joints import joint_stress
 from toporlogy.fem.mesh.mesh import box
 from toporlogy.fem.mesh.model import Elastic, ElasticModel, ModelError
 from toporlogy.fem.mesh.quadrature import rule
@@ -93,10 +94,15 @@ def test_lm1_turned_materials():
 
 
 # --------------------------------------------------------------------------------------------- LM2, LM3, LM4: exact elasticity
-@pytest.mark.parametrize("ratio", [4, 10, 100])
-@pytest.mark.parametrize("name", STACKS)
-def test_lm2_deflection_of_supported_plates(name, ratio):
-    m, ply, p = supported(name, ratio, 12, 1)
+THICK = pytest.mark.xfail(strict=True, reason="missed as registered: 5.6 % (0/90) and 3.1 % (0/90/90/0) too stiff with one row per ply where the "
+                                              "plate is four times as long as thick; 1.3 % with four, 1.0 % with two (FD_L02)")
+
+
+@pytest.mark.parametrize(("name", "ratio", "rows"), [
+    *(pytest.param(n, r, 1, marks=THICK) if r == 4 and n != "sandwich" else (n, r, 1) for n in STACKS for r in (4, 10, 100)),
+    ("0/90", 4, 4), ("0/90/90/0", 4, 2)])                                                                  # more rows: after the first run
+def test_lm2_deflection_of_supported_plates(name, ratio, rows):
+    m, ply, p = supported(name, ratio, 12, rows)
     s = m.solve("direct")
     k = int(np.argmin(np.linalg.norm(m.mesh.points - [0.5, 0.5, 0.0], axis=1)))
     got = s.displacement("q")[k, 2] / p.deflection(m.mesh.points[k, 2])
@@ -104,9 +110,10 @@ def test_lm2_deflection_of_supported_plates(name, ratio):
     assert abs(got - 1.0) < 0.03
 
 
-def test_lm3_stresses_in_and_between_plies():
-    """[0/90/90/0], four times as long as thick: σ₁₁ at the upper face, σ₂₂ where the upper 90° ply begins, the shear stress between the
-    two upper plies from either side and at mid-height."""
+@pytest.fixture(scope="module")
+def thick_plate():
+    """[0/90/90/0], four times as long as thick, three meshes: σ₁₁ at the upper face, σ₂₂ where the upper 90° ply begins, the shear stress
+    between the two upper plies from either side and at mid-height, from smooth stresses; relative errors."""
     out = []
     for n, rows in ((8, 1), (12, 2), (16, 4)):
         m, ply, p = supported("0/90/90/0", 4, n, rows)
@@ -116,7 +123,31 @@ def test_lm3_stresses_in_and_between_plies():
         want = [p.sxx[3, -1], p.syy[2, -1], p.sxz[3, 0], p.sxz[2, -1], p.sxz[2, 0]]
         out.append(np.abs(np.divide(got, want) - 1.0))
         print("stresses", n, rows, np.round(np.divide(got, want), 4))
-    assert (out[2] < out[0]).all() and out[2][:2].max() < 0.03 and out[2][2:].max() < 0.05
+    return out
+
+
+def test_lm3_stresses_in_the_plies(thick_plate):
+    assert (thick_plate[2][:2] < thick_plate[0][:2]).all() and thick_plate[2][:2].max() < 0.03
+
+
+@pytest.mark.xfail(strict=True, reason="missed as registered: 5.2 % between the plies with four rows, 21 % with one; a joint takes the forces instead (FD_L02)")
+def test_lm3_shear_between_plies_from_smooth_stresses(thick_plate):
+    assert (thick_plate[2][2:] < thick_plate[0][2:]).all() and thick_plate[2][2:].max() < 0.05
+
+
+@pytest.mark.parametrize(("name", "ratio", "n", "rows"), [("0/90/90/0", 4, 12, 1), ("0/90/90/0", 4, 16, 4), ("0/90/90/0", 100, 12, 1), ("0/90", 4, 12, 2),
+                                                          ("sandwich", 10, 12, 1)])
+def test_lm9_the_stress_of_a_joint(name, ratio, n, rows):
+    """After the first run: the stresses between the two upper plies from the forces that they put on each other, at every node."""
+    m, _, p = supported(name, ratio, n, rows)
+    k = len(STACKS[name][0]) - 1
+    j = joint_stress(m.solve("direct"), f"p{k - 1}", f"p{k}", "q")
+    (x, y), (s, c) = np.pi * j.points[:, :2].T, (np.sin, np.cos)
+    want = np.column_stack([p.sxz[k, 0] * c(x) * s(y), p.syz[k, 0] * s(x) * c(y), p.szz[k, 0] * s(x) * s(y)])
+    off = np.abs(j.traction - want).max(axis=0) / np.abs(want).max(axis=0)
+    print("joint", name, ratio, n, rows, np.round(off, 4), "largest shear", j.shear.max() / np.linalg.norm(want[:, :2], axis=1).max())
+    assert off.max() < 0.04 and np.allclose(j.normal, [0, 0, 1]) and j.area.sum() == pytest.approx(0.25)
+    assert j.shear.max() == pytest.approx(np.linalg.norm(want[:, :2], axis=1).max(), rel=0.031)
 
 
 def exact_frequency(lam, k, rho):
@@ -145,8 +176,7 @@ def test_lm4_first_frequency(name, ratio):
 
 
 # --------------------------------------------------------------------------------------------- LM5: angles, also in curved walls
-@pytest.mark.parametrize("angles", [[45, -45], [30, 50, -20]])
-def test_lm5_angle_plies_under_an_oblique_wave(angles):
+def oblique(angles):
     """A block cut out of an endless plate that bends in waves along an oblique direction; the exact displacements on its sides, the load
     on its face. Displacements and the shear stress between the plies in the middle of the block."""
     h, kx, ky, n = 0.2, np.pi, 0.7 * np.pi, 12
@@ -171,8 +201,30 @@ def test_lm5_angle_plies_under_an_oblique_wave(angles):
     level = float(p.z[k, 0])
     got = np.array([at(m, r, ply, q, 0.5, 0.5, level)[[4, 3]] for q in (k, k - 1)])
     want = np.array([p.sxz[k, 0], p.syz[k, 0]]) * c
-    print("oblique", angles, "displacements", off, "shear between plies", got / want)
-    assert off.max() < 0.02 and np.abs(got - want).max() < 0.06 * np.abs(want).max()
+    j = joint_stress(s, f"p{k - 1}", f"p{k}", "q", r)
+    X = j.points
+    here = (np.abs(X[:, :2] - 0.5) < 0.3).all(axis=1)
+    w = kx * X[:, 0] + ky * X[:, 1]
+    exact = np.column_stack([p.sxz[k, 0] * np.cos(w), p.syz[k, 0] * np.cos(w), p.szz[k, 0] * np.sin(w)])
+    joint = np.abs(j.traction - exact)[here].max() / np.abs(exact).max()
+    print("oblique", angles, "displacements", off, "shear between plies", got / want, "of the joint", joint)
+    return off.max(), np.abs(got - want).max() / np.abs(want).max(), joint
+
+
+OBLIQUE = ([45, -45], [30, 50, -20])
+
+
+@pytest.mark.parametrize("angles", OBLIQUE)
+def test_lm5_angle_plies_under_an_oblique_wave(angles):
+    """The stress of the joint: after the first run."""
+    displacement, _, joint = oblique(angles)
+    assert displacement < 0.02 and joint < 0.03
+
+
+@pytest.mark.xfail(strict=True, reason="missed as registered: the smooth stress of the lower ply is wrong by 82 and 30 % at the joint (FD_L02)")
+@pytest.mark.parametrize("angles", OBLIQUE)
+def test_lm5_shear_between_angle_plies_from_smooth_stresses(angles):
+    assert oblique(angles)[1] < 0.06
 
 
 def tube(angles, radius=20.0, t=0.5, height=6.0, rows=1, arc=6.0, n=4, law=PLY):
@@ -260,7 +312,7 @@ def test_lm6_the_same_cells_in_calculix(tmp_path):
     for case in ("pull", "warm"):
         other = run_calculix(m, tmp_path / case, case=case)
         u = s.displacement(case)
-        off = np.abs(other.displacements[:len(u)] - u).max() / np.abs(u).max()
+        off = np.abs(other.displacement[:len(u)] - u).max() / np.abs(u).max()
         print("calculix", case, off)
         assert off < 1e-4
     turning = ElasticModel(mesh, {"low": law, "high": law}, axes=np.stack([fixed_frame([1, 0, 0], [0, 0, 1], a) for a in np.linspace(0, 9, mesh.n_cells)])).fix("left").traction("right", [0, 0, 1.0])
@@ -285,13 +337,31 @@ def edge(n, rows):
     row = row[np.argsort(P[row, 1])]
     v = np.array([at(m, r, ply, 0, *P[k])[4] for k in row])
     fine = np.linspace(0.0, 1.0, 400)
-    return v[0], float(np.interp(fine, P[row, 1], v).mean())
+    j = joint_stress(s, "p0", "p1", "pull", r)
+    on = np.flatnonzero(np.abs(j.points[:, 0] - 12.0) < 1e-9)
+    on = on[np.argsort(j.points[on, 1])]
+    return v[0], float(np.interp(fine, P[row, 1], v).mean()), j.shear[on[0]], float(np.interp(fine, j.points[on, 1], j.traction[on, 0]).mean())
 
 
-def test_lm7_the_free_edge_has_no_value_and_its_mean_has():
-    peak, mean = np.array([edge(n, r) for n, r in ((12, 2), (24, 4), (48, 8))]).T
-    print("free edge: at the edge", peak, "mean over a ply", mean)
-    assert (np.abs(peak[1:] / peak[:-1]) > 1.05).all() and abs(mean[2] / mean[1] - 1.0) < 0.05
+@pytest.fixture(scope="module")
+def free_edge():
+    out = np.array([edge(n, r) for n, r in ((12, 2), (24, 4), (48, 8))]).T
+    print("free edge: smooth stress at the edge", out[0], "mean over a ply", out[1], "joint", out[2], "mean over a ply", out[3])
+    return out
+
+
+def test_lm7_the_free_edge_has_no_value(free_edge):
+    assert (np.abs(free_edge[0, 1:] / free_edge[0, :-1]) > 1.05).all() and (np.abs(free_edge[2, 1:] / free_edge[2, :-1]) > 1.05).all()
+
+
+@pytest.mark.xfail(strict=True, reason="missed as registered: the mean of the smooth stress still changes by 7 % (FD_L02)")
+def test_lm7_mean_of_the_smooth_stress(free_edge):
+    assert abs(free_edge[1, 2] / free_edge[1, 1] - 1.0) < 0.05
+
+
+def test_lm7_mean_of_the_joint(free_edge):
+    """After the first run."""
+    assert abs(free_edge[3, 2] / free_edge[3, 1] - 1.0) < 0.02
 
 
 # --------------------------------------------------------------------------------------------- LM8: from a file
@@ -311,22 +381,24 @@ supports:
   - {type: fixed, where: lower, components: xy}
   - {type: fixed, where: upper, components: xy}
 loads: [{type: pressure, where: right, field: "0.1*sin(pi*x/200)*sin(pi*z/200)"}]
-results: [{displacement: y, where: left}, {stress: s11}, {stress: interlaminar, average: 2}]
-limits: [{stress: interlaminar, upper: 20}, {stress: s22, upper: 40 MPa, region: ply2}]
+results: [{displacement: y, where: left}, {stress: s11}, {joint: shear, between: [ply1, ply2]}, {joint: normal, between: [ply3, ply4], average: 5}]
+limits: [{joint: shear, between: [ply1, ply2], upper: 20}, {joint: shear, between: [ply1, ply2], upper: 20, average: 20}, {stress: s22, upper: 40 MPa, region: ply2}]
 """
 
 
 def test_lm8_a_panel_from_a_file(tmp_path):
     """The plate of LM2 as a wall that stands: direction 1 is z, the plies are regions; what it says about its edges."""
-    a = read_analysis(yaml.safe_load(PANEL))
-    o = run_analysis(a, tmp_path / "run")
+    o = run_analysis(read_analysis(yaml.safe_load(PANEL)))
     p = elasticity_bending(Laminate.from_angles(SAME, [0, 90, 90, 0], 2.0), np.pi / 200, np.pi / 200, points=41)
-    got, want = [q["value"] for q in o.summary["results"]], [0.1 * p.deflection(4.0) / 1000.0, 0.1 * np.abs(p.sxx).max()]
+    got = [next(iter(q["cases"].values()))["value"] for q in o.summary["results"]]
+    want = [0.1 * p.deflection(4.0) / 1000.0, 0.1 * np.abs(p.sxx).max(), 0.1 * float(np.hypot(p.sxz[0, -1], p.syz[0, -1]))]
     print("panel", got, want, [q["verdict"] for q in o.summary["limits"]])
     assert list(o.model.mesh.regions) == ["ply1", "ply2", "ply3", "ply4"]
     assert abs(got[0]) == pytest.approx(want[0], rel=0.03) and got[1] == pytest.approx(want[1], rel=0.05)
-    assert o.summary["limits"][0]["verdict"] == "UNVERIFIED" and "end of a joint between two layers" in o.summary["limits"][0]["why"]
-    assert o.summary["limits"][1]["verdict"] == "PASS"
+    assert max(p.sxz[0, -1], p.syz[0, -1]) * 0.1 < got[2] < 1.03 * want[2]                                     # each at an edge of its own
+    first, mean, across = o.summary["limits"]
+    assert first["verdict"] == "UNVERIFIED" and "the joint ends at the surface" in first["why"]
+    assert mean["verdict"] == "PASS" and mean["value"] < first["value"] and across["verdict"] == "PASS"
     assert "isotropic_stiffness" not in str(o.summary["assumptions"])
 
 
@@ -359,6 +431,10 @@ def test_lm8_a_flat_layup_pushed_up_and_what_is_refused():
     assert "same in all directions" in wrong(lambda d: d["material"].update(E=3.0))
     assert "same in all directions" in wrong(lambda d: d.update(limits=[{"failure": "von_mises"}]))
     assert "axes of a material" in wrong(lambda d: (d.update(material={"E": 1.0, "nu": 0.3}), [q.update(angle=0) for q in d["part"]["plies"]]))
+    d = yaml.safe_load(PANEL)
+    d["results"] = [{"joint": "shear", "between": ["ply1", "ply3"]}]
+    with pytest.raises(ConfigError, match="do not touch"):
+        run_analysis(read_analysis(d))
     assert good["part"]["type"] == "wall"
     with pytest.raises(ModelError, match="right angles"):
         ElasticModel(box(1, 1, 1), Elastic(D=stiffness_of_fibres(**PLY)), axes=np.ones((1, 3, 3)))

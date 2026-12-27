@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 223 strict xfail (35 tanesi yavaş pakette), 70 atlama noktası.
+Toplam 229 strict xfail (35 tanesi yavaş pakette), 71 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -233,6 +233,12 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_thin_cells.py::test_tc5_estimated_error[16]` | pre-registered check failed (limit) | estimate_error, ince H8 | Tahmin gerçek hatanın 1,27 katı; kayıtlı sınır 1,25 | low | fazla tahmin; ince ağda 1,15 | docs/foundations/prereg/FD_C04_thin_cells.md | — |
 | `test_thin_cells.py::test_tc6_a_temperature_across_the_wall[1000]` | pre-registered check failed (limit) | ThinCells, H8 | 1/1000 incelikte serbest plakada yuvarlama gerilmesi E α ΔT'nin 6,5e-5'i; kayıtlı sınır 1e-6 | low | yuvarlama inceliğin karesiyle büyüyor; sonucu etkilemiyor | docs/foundations/prereg/FD_C04_thin_cells.md | — |
 | `test_thin_cells.py::test_tc9_more_layers_come_nearer_to_the_series` | pre-registered expectation wrong | ThinCells, H8 | Kalın plakada katman sayısı seriye yaklaştırmıyor: katı çözümün kendisi seriden %0,9 ayrı | low | beklenti yanlıştı; T10 katı ile %0,6 içinde | docs/foundations/prereg/FD_C04_thin_cells.md | — |
+| `test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90-4-1]` | pre-registered check failed (limit) | ThinCells, kat başına bir sıra | Kalınlığının dört katı uzunlukta 0/90 plaka %5,6 katı; kayıtlı sınır %3 | medium | kat başına dört sırayla %1,3; hata tahmini bunu görmüyor, belge söylüyor | docs/foundations/prereg/FD_L02_layered_walls.md | — |
+| `test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90/90/0-4-1]` | pre-registered check failed (limit) | ThinCells, kat başına bir sıra | Kalınlığının dört katı uzunlukta 0/90/90/0 plaka %3,1 katı; kayıtlı sınır %3 | low | kat başına iki sırayla %1,0 | docs/foundations/prereg/FD_L02_layered_walls.md | — |
+| `test_layered_solids.py::test_lm3_shear_between_plies_from_smooth_stresses` | pre-registered check failed (limit) | recover_stress, ince H8 | Katlar arası kayma yumuşatılmış gerilmeden %5,2 yanlış; kayıtlı sınır %5 | low | katlar arası gerilme artık `joint_stress` ile, %0,6–2 | docs/foundations/prereg/FD_L02_layered_walls.md | — |
+| `test_layered_solids.py::test_lm5_shear_between_angle_plies_from_smooth_stresses[angles0]` | pre-registered check failed (limit) | recover_stress, ince H8 | 45/−45 katlar arasında yumuşatılmış gerilme bir yandan %82 yanlış; kayıtlı sınır %6 | low | `joint_stress` %2,1 | docs/foundations/prereg/FD_L02_layered_walls.md | — |
+| `test_layered_solids.py::test_lm5_shear_between_angle_plies_from_smooth_stresses[angles1]` | pre-registered check failed (limit) | recover_stress, ince H8 | 30/50/−20 katlar arasında yumuşatılmış gerilme %30 yanlış; kayıtlı sınır %6 | low | `joint_stress` %0,9 | docs/foundations/prereg/FD_L02_layered_walls.md | — |
+| `test_layered_solids.py::test_lm7_mean_of_the_smooth_stress` | pre-registered check failed (limit) | recover_stress, ince H8 | Serbest kenarda yumuşatılmış gerilmenin ortalaması son iki ağ arasında %7,4 değişiyor; kayıtlı sınır %5 | low | `joint_stress(...).mean` %1,1 | docs/foundations/prereg/FD_L02_layered_walls.md | — |
 
 ## 2. Atlama noktaları
 
@@ -308,3 +314,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_assumptions.py | `pytest.importorskip("ykn")` | ykn | YKN'nin sözleşmeleri, kaynakları ve kuramları okuması; yedi fonksiyonun kuramdan türetilmesi | NOT VERIFIED |
 | test_state_transfer.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | calculix | LP1: boyun veren şerit CalculiX yanında | NOT VERIFIED |
 | test_thin_cells.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | CalculiX (ccx) | TC4: delikli panel, C3D10 hücreleriyle karşılaştırma | NOT VERIFIED |
+| test_layered_solids.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | CalculiX (ccx) | LM6: eğik katlar, eğilme ve sıcaklık, aynı T10 ağı | NOT VERIFIED |

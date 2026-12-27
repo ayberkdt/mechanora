@@ -1825,6 +1825,42 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '3 % (measured 1.5 %)',
         'fast',
     ),
+    (
+        'laminate_exact',
+        'analytic',
+        'test_layered_solids.py::test_lm2_deflection_of_supported_plates',
+        'deflection of supported laminates and a sandwich, a/h 4 to 100',
+        'three-dimensional elasticity (state space in every ply)',
+        '3 % (measured 1.6 % from a/h = 10 on)',
+        'fast',
+    ),
+    (
+        'joint_exact',
+        'analytic',
+        'test_layered_solids.py::test_lm9_the_stress_of_a_joint',
+        'shear and normal stress between two plies at every node',
+        'three-dimensional elasticity',
+        '4 % (measured 0.6 to 3.8 %)',
+        'fast',
+    ),
+    (
+        'wound_ring',
+        'analytic',
+        'test_layered_solids.py::test_lm5_a_ring_with_hoop_and_axial_plies_under_pressure',
+        'three orthotropic rings under pressure',
+        "Lekhnitskii's solution for each ring",
+        '1 % and 2 % (measured 0.14 and 0.05 %)',
+        'fast',
+    ),
+    (
+        'laminate_calculix',
+        'external_solver',
+        'test_layered_solids.py::test_lm6_the_same_cells_in_calculix',
+        'off-axis plies, bent and heated, same T10 cells',
+        'CalculiX',
+        '1e-4 (measured 3e-7)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

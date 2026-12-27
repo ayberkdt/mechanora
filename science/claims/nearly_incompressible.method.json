@@ -52,6 +52,9 @@
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.advance"
   },
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.expansions"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.poisson"
   },
   {
@@ -95,9 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.force"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.bearing"
   }
  ],
  "citations": [],

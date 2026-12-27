@@ -2236,6 +2236,66 @@
    "resolution": "beklenti yanlıştı; T10 katı ile %0,6 içinde",
    "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90-4-1]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "ThinCells, kat başına bir sıra",
+   "reason": "Kalınlığının dört katı uzunlukta 0/90 plaka %5,6 katı; kayıtlı sınır %3",
+   "risk": "medium",
+   "resolution": "kat başına dört sırayla %1,3; hata tahmini bunu görmüyor, belge söylüyor",
+   "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90/90/0-4-1]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "ThinCells, kat başına bir sıra",
+   "reason": "Kalınlığının dört katı uzunlukta 0/90/90/0 plaka %3,1 katı; kayıtlı sınır %3",
+   "risk": "low",
+   "resolution": "kat başına iki sırayla %1,0",
+   "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_layered_solids.py::test_lm3_shear_between_plies_from_smooth_stresses",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "recover_stress, ince H8",
+   "reason": "Katlar arası kayma yumuşatılmış gerilmeden %5,2 yanlış; kayıtlı sınır %5",
+   "risk": "low",
+   "resolution": "katlar arası gerilme artık `joint_stress` ile, %0,6–2",
+   "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_layered_solids.py::test_lm5_shear_between_angle_plies_from_smooth_stresses[angles0]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "recover_stress, ince H8",
+   "reason": "45/−45 katlar arasında yumuşatılmış gerilme bir yandan %82 yanlış; kayıtlı sınır %6",
+   "risk": "low",
+   "resolution": "`joint_stress` %2,1",
+   "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_layered_solids.py::test_lm5_shear_between_angle_plies_from_smooth_stresses[angles1]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "recover_stress, ince H8",
+   "reason": "30/50/−20 katlar arasında yumuşatılmış gerilme %30 yanlış; kayıtlı sınır %6",
+   "risk": "low",
+   "resolution": "`joint_stress` %0,9",
+   "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_layered_solids.py::test_lm7_mean_of_the_smooth_stress",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "recover_stress, ince H8",
+   "reason": "Serbest kenarda yumuşatılmış gerilmenin ortalaması son iki ağ arasında %7,4 değişiyor; kayıtlı sınır %5",
+   "risk": "low",
+   "resolution": "`joint_stress(...).mean` %1,1",
+   "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -2727,6 +2787,13 @@
    "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
    "backend": "CalculiX (ccx)",
    "covers": "TC4: delikli panel, C3D10 hücreleriyle karşılaştırma",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_layered_solids.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "LM6: eğik katlar, eğilme ve sıcaklık, aynı T10 ağı",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

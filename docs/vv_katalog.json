@@ -2625,6 +2625,50 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "laminate_exact",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates",
+   "quantity": "deflection of supported laminates and a sandwich, a/h 4 to 100",
+   "reference": "three-dimensional elasticity (state space in every ply)",
+   "tolerance": "3 % (measured 1.6 % from a/h = 10 on)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "joint_exact",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint",
+   "quantity": "shear and normal stress between two plies at every node",
+   "reference": "three-dimensional elasticity",
+   "tolerance": "4 % (measured 0.6 to 3.8 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "wound_ring",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_layered_solids.py::test_lm5_a_ring_with_hoop_and_axial_plies_under_pressure",
+   "quantity": "three orthotropic rings under pressure",
+   "reference": "Lekhnitskii's solution for each ring",
+   "tolerance": "1 % and 2 % (measured 0.14 and 0.05 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "laminate_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_layered_solids.py::test_lm6_the_same_cells_in_calculix",
+   "quantity": "off-axis plies, bent and heated, same T10 cells",
+   "reference": "CalculiX",
+   "tolerance": "1e-4 (measured 3e-7)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

@@ -109,6 +109,9 @@ SAYS: dict[str, dict[str, str]] = {
                 "`safety` times as often with a scatter factor; UNVERIFIED where the answer needs the life curve "
                 "beyond its data",
         "temperature": "`max`, `min` or `mean`; of heat in time the largest or smallest of all steps",
+        "joint": "between two regions that touch, such as two plies: `shear` along their face or `normal` to it (what "
+                 "pulls it open), from the forces that they put on each other; where the joint ends at the surface it "
+                 "has no finite value, a mean over a distance (`average`) has",
         "line": "from one side of a wall to the other: its `membrane` part, or `linear` (membrane and bending, the "
                 "larger end); also beside a sharp corner"},
     "result": {
@@ -119,6 +122,7 @@ SAYS: dict[str, dict[str, str]] = {
         "section": "what passes through the cut at a point with a normal: N, V, M in the plane, N, Vy, Vz, T, My, Mz "
                    "in space (y is the part of `up` across the normal), N of a body of revolution; moments about the "
                    "centroid or `about`; `region`: only there",
+        "joint": "`shear` or `normal` between two regions, as for limits",
         "line": "from one side of a wall to the other: membrane, membrane with bending, and all of the stress at both "
                 "ends; `through`, `along` and `across`: normal stresses in the axes of the line"},
     "goal": {
@@ -155,7 +159,15 @@ SAYS: dict[str, dict[str, str]] = {
         "time": "of `heat`: `time: {step: 0.5 s, report: {warm: 10 s, end: 5 min}}` follows the temperatures from "
                 "`start` through the times of the report; the boundaries act from the first moment on",
         "source": "heat made per volume",
-        "layers": "of an extruded part, from below",
+        "layers": "of an extruded part, from below; with an `angle` (degrees from x towards y) a layer turns the "
+                  "directions of its material, and with a `name` it is a region of its own",
+        "plies": "of a part `wall`, in place of `thickness`: from the face `right` to `left`, in a closed wall from "
+                 "`inner` to `outer`; `angle` in degrees from z towards the direction of the line, `n` rows of cells; "
+                 "each is a region (`ply1`, … without a `name`)",
+        "orthotropic": "of a material with directions of its own (fibres, grain, rolled sheet), in place of `E`, `nu` "
+                       "and `alpha`: `E` (E1, E2, E3), `nu` (nu12, nu13, nu23; nu12 = -e2/e1 when pulled along 1), "
+                       "`G` (G12, G13, G23), `alpha` along 1, 2, 3. In plies 1 is turned by their angle and 3 goes "
+                       "through the wall; elsewhere 1 is `axis` (default x) and 3 `normal` (default z)",
         "history": "loads that come and go, with laws that yield or stretch far: a `course` for every load case, the "
                    "largest `step` of time and the `smallest` after a step that failed, the times to `report` by name; "
                    "`large`: large displacements",

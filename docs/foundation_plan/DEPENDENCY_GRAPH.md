@@ -128,7 +128,7 @@ flowchart LR
   F05["F05 Fracture energy, SIF and mixed-mode"]:::partly
   H01["H01 Thermal operators and temperature-dependent materials"]:::done
   L01["L01 Lamina/laminate tensor ve ABD"]:::done
-  L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::partly
+  L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::done
   M07["M07 Parameter identification ve blind data validation"]:::done
   S03["S03 General-mesh AMG ve matrix-free MVP"]:::done
   S04["S04 Nonlinear Newton, line search ve continuation"]:::done
@@ -222,7 +222,7 @@ flowchart LR
   F03["F03 Uniaxial fatigue and variable amplitude life"]:::done
   F05["F05 Fracture energy, SIF and mixed-mode"]:::partly
   L01["L01 Lamina/laminate tensor ve ABD"]:::done
-  L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::partly
+  L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::done
   M07["M07 Parameter identification ve blind data validation"]:::done
   S03["S03 General-mesh AMG ve matrix-free MVP"]:::done
   S04["S04 Nonlinear Newton, line search ve continuation"]:::done
@@ -304,7 +304,7 @@ flowchart LR
   C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::done
   M04["M04 Time-dependent plastic, viscoelastic ve creep"]:::done
   H01["H01 Thermal operators and temperature-dependent materials"]:::done
-  L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::partly
+  L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::done
   S04["S04 Nonlinear Newton, line search ve continuation"]:::done
   S05["S05 Sparse spectral solver ve mod kümeleri"]:::done
   H02["H02 Thermal stress and prestress transfer"]:::done

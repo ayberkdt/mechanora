@@ -194,9 +194,11 @@ ANALYSIS_KEYS = ("name", "schema_version", "units", "part", "parts", "plane", "t
 
 
 STRESSES = ("von_mises", "tresca", "max_principal", "min_principal", "mean", "xx", "yy", "zz", "yz", "xz", "xy",
-            "normal", "shear", "s11", "s22", "s33", "s23", "s13", "s12", "interlaminar")
-OWN_STRESSES = STRESSES[-7:]
-"""Stresses in the axes of a material that has directions of its own."""
+            "normal", "shear", "s11", "s22", "s12")
+OWN_STRESSES = STRESSES[-3:]
+"""Stresses in the axes of a material that has directions of its own, along its layer; those between layers are of a
+``joint``."""
+JOINTS = ("shear", "normal")
 ON_A_PLANE = ("normal", "shear")
 """Stresses that belong to a plane through the point; its normal is ``direction``."""
 LINE_STRESSES = ("von_mises", "max_principal", "min_principal", "through", "along", "across")
@@ -377,6 +379,8 @@ LIMITS = {
                    _p("region", None, _TEXT)),
     "temperature": _table(_p("temperature", ..., Word(TAKES)), _p("upper", None, _ANY, "temperature"),
                           _p("lower", None, _ANY, "temperature"), _p("where", None)),
+    "joint": _table(_p("joint", ..., Word(JOINTS)), _p("between", ..., Words(2)), _p("upper", ..., POSITIVE, _P),
+                    _p("safety", 1.0, POSITIVE), _p("average", None, POSITIVE, _L), _p("cases", None, _CASES)),
     "line": _table(_p("line", ..., _LINE, _L), _p("stress", "von_mises", Word(LINE_STRESSES)),
                    _p("take", "linear", Word(("membrane", "linear"))), _p("upper", ..., POSITIVE, _P),
                    _p("safety", 1.0, POSITIVE), _p("cases", None, _CASES)),
@@ -398,10 +402,13 @@ RESULTS = {
     "section": _table(_p("section", ..., _VECTOR, _L), _p("normal", ..., DIRECTION), _p("up", None, DIRECTION),
                       _p("about", None, _VECTOR, _L), _p("region", None, _TEXT), _p("name", None, _TEXT)),
     "line": _table(_p("line", ..., _LINE, _L), _p("stress", "von_mises", Word(LINE_STRESSES)), _p("name", None, _TEXT)),
+    "joint": _table(_p("joint", ..., Word(JOINTS)), _p("between", ..., Words(2)), _p("average", None, POSITIVE, _L),
+                    _p("name", None, _TEXT)),
 }
 SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "strength": _STRENGTH, "life curve": LIFE_CURVE,
             "fatigue": PROGRAMME, "block": BLOCK, "points": _POINT, "heat": _HEAT,
-            "time": _TIME, "source": _SOURCE, "layers": _LAYER, "history": _HISTORY, "course": _COURSE,
+            "time": _TIME, "source": _SOURCE, "layers": _LAYER, "plies": _PLY, "orthotropic": _ORTHOTROPIC,
+            "history": _HISTORY, "course": _COURSE,
             "beyond": _BEYOND, "modes": _MODES, "buckling": _BUCKLING, "imperfection": _IMPERFECTION, "solve": _SOLVE,
             "output": _OUTPUT}
 """Entries without a type."""
@@ -945,6 +952,13 @@ class Analysis:
             select(m, q["where"], False)
         if q.get("region"):
             m.mesh.region(q["region"])
+        if q["kind"] == "joint":
+            if m.dim != 3:
+                raise ModelError("the stress of a joint is one of a solid")
+            for name in q["between"]:
+                if name not in m.mesh.regions:
+                    raise ModelError(f"no region {name!r}; the mesh has {', '.join(m.mesh.regions) or 'none'}")
+            interface_facets(m.mesh, *q["between"])
         if q["kind"] == "line":
             points_through(m.mesh, *q["line"])
         if q["kind"] == "section":
@@ -1338,6 +1352,8 @@ def _prepare(p: _Part, path: str, folder: Path, errors: list[tuple[str, str]], c
 def _name_plies(plies: list[dict[str, Any]], path: str, errors: list[tuple[str, str]]) -> None:
     """A name for every ply without one; one name, one angle."""
     angles: dict[str, float] = {}
+    if any(at.startswith(path) for at, _ in errors):
+        return
     for i, v in enumerate(plies):
         v["name"] = v["name"] or f"ply{i + 1}"
         if angles.setdefault(v["name"], v["angle"]) != v["angle"]:
@@ -1660,8 +1676,10 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
         wrong.append((path, "there is no section heat"))
     if kind == "temperature" and key == "limits" and (v.get("upper") is None) == (v.get("lower") is None):
         wrong.append((path, "needs one of upper and lower"))
-    if kind in ("stress", "failure", "displacement", "reaction", "point", "section", "line", "strain") and not (
-            out["loads"] or bolts):
+    if kind == "joint" and out["history"] is not None:
+        wrong.append((path, "the stress of a joint is one of an elastic solid without a history"))
+    if kind in ("stress", "failure", "displacement", "reaction", "point", "section", "line", "strain",
+                "joint") and not (out["loads"] or bolts):
         wrong.append((path, "there are no loads"))
     if kind == "stress" and (v.get("stress") in ON_A_PLANE) != (v.get("direction") is not None):
         wrong.append((join(path, "direction"), "is the normal of the plane on which the stresses normal and shear act; "
@@ -1888,8 +1906,10 @@ def _read_imperfection(given: list[Any], out: Mapping[str, Any], cases: list[str
 
 def _spread_plies(a: Analysis, out: dict[str, Any], errors: list[tuple[str, str]]) -> None:
     """A material for every ply: the same one, turned by the angle of the ply (``angle``)."""
+    if any(at.startswith("part") for at, _ in errors):
+        return
     of = {(f"{p.name}.{k}" if p.name else k): v for p in a.parts for k, v in p.layup.items()}
-    if not of or any(at.startswith("part") for at, _ in errors):
+    if not of:
         return
     if "" in out["materials"]:
         if len(a.parts) > 1:
@@ -1900,8 +1920,8 @@ def _spread_plies(a: Analysis, out: dict[str, Any], errors: list[tuple[str, str]
         if k in out["materials"] and out["materials"][k]:
             out["materials"][k]["angle"] = angle
             if angle and out["materials"][k].get("orthotropic") is None:
-                errors.append((f"materials.{k}" if k else "material", f"the ply {k!r} has an angle, and its material no "
-                               "directions (orthotropic)"))
+                errors.append((f"materials.{k}" if k else "material", f"the ply {k!r} has an angle, and its material "
+                               "no directions (orthotropic)"))
 
 
 def _read_orthotropic(m: dict[str, Any], path: str, dim: int, history: bool, errors: list[tuple[str, str]]

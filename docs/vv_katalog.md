@@ -211,6 +211,10 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | thin_shells | published | test_thin_cells.py::test_tc3_published_shells | roof, hemisphere with a hole, twisted beam, pinched cylinder with thin H8 cells | MacNeal and Harder 1985 and later corrections | 1 %; cylinder 3 % (measured 0.5 %; 1.2 %) | fast | code verification |
 | thin_panel_calculix | external_solver | test_thin_cells.py::test_tc4_a_panel_with_a_hole_in_calculix | displacements of a bent and twisted panel with a hole | CalculiX, C3D10 | 2 % (measured 0.8 %) | fast | code verification |
 | channel_that_twists | analytic | test_thin_cells.py::test_tc10_a_channel_buckles_by_twisting | buckling of a channel by bending and by twisting | Vlasov's equations of thin-walled bars | 3 % (measured 1.5 %) | fast | code verification |
+| laminate_exact | analytic | test_layered_solids.py::test_lm2_deflection_of_supported_plates | deflection of supported laminates and a sandwich, a/h 4 to 100 | three-dimensional elasticity (state space in every ply) | 3 % (measured 1.6 % from a/h = 10 on) | fast | code verification |
+| joint_exact | analytic | test_layered_solids.py::test_lm9_the_stress_of_a_joint | shear and normal stress between two plies at every node | three-dimensional elasticity | 4 % (measured 0.6 to 3.8 %) | fast | code verification |
+| wound_ring | analytic | test_layered_solids.py::test_lm5_a_ring_with_hoop_and_axial_plies_under_pressure | three orthotropic rings under pressure | Lekhnitskii's solution for each ring | 1 % and 2 % (measured 0.14 and 0.05 %) | fast | code verification |
+| laminate_calculix | external_solver | test_layered_solids.py::test_lm6_the_same_cells_in_calculix | off-axis plies, bent and heated, same T10 cells | CalculiX | 1e-4 (measured 3e-7) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

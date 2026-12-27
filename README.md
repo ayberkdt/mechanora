@@ -248,6 +248,9 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
 - **Thin walls.** With `mesh: {thin: true}` flat cells bend like plates at any thickness and keep the faces of a solid, for
   loads, bolts and parts beside them. The part `wall` makes profiles, tubes and curved shells from a middle line and a
   thickness. A channel that buckles by twisting takes 4 000 unknowns instead of 60 000.
+- **Fibres and layers.** `material: {orthotropic: {E, nu, G}}` has directions of its own, `plies: [{thickness, angle}]`
+  stacks them through a wall, flat or curved. Stresses come along the fibres (`s11`, `s22`, `s12`), and between two
+  layers from the forces that they put on each other (`joint: shear`), which is right with one row of cells per ply.
 - **How large may it be?** Parts with quadratic cells are solved without their matrix: three million unknowns in 3.2 GB
   and a minute and a half with one thread.
 - **How good is it?** The error is estimated from the difference between the stresses of the cells and a smooth stress,
@@ -264,7 +267,7 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   number above -1 and below 0.5`. `analyse FILE --check` stops after the mesh; `analyse --keys load` shows what a load
   can be.
 
-26 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
+27 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
 [`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`. What was built for this in
 which order, against which registered limits and with which misses: [`docs/foundation_plan/`](docs/foundation_plan/README.md).
 

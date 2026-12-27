@@ -126,7 +126,7 @@ def _material(m: ElasticModel, i: int, as_strain: bool) -> list[str]:
         raise NotAvailable("CalculiX takes no reduced matrix of elasticity for a plane part")
     if a.rho:
         out += ["*DENSITY", _number(a.rho)]
-    if np.any(a.alpha) and turned is not None:                                       # its shear strains are half of ours
+    if np.any(a.alpha) and turned is not None:                                      # its shear strains are half of ours
         out += ["*EXPANSION, ZERO=0., TYPE=ANISO", ", ".join(_number(x) for x in turned[[0, 1, 2, 5, 4, 3]]
                                                              * [1.0, 1.0, 1.0, 0.5, 0.5, 0.5])]
     elif np.any(a.alpha):

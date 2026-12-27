@@ -5015,6 +5015,8 @@
     "heat_history",
     "heat_states",
     "history",
+    "joint",
+    "layer_ends",
     "life",
     "line",
     "plastic",
@@ -5967,6 +5969,7 @@
     "constraints",
     "cyclic",
     "drawn",
+    "expansions",
     "facets",
     "factors",
     "fingerprint",
@@ -6447,6 +6450,14 @@
   "propagate_mmb": "propagate_mmb(model,levers,lever_max,increment,tol,max_iter,max_cuts,sep_cuts,max_steps)",
   "separation_control": "separation_control(model,opening_max,increment,tol,max_iter,max_cuts,max_steps,path,component)"
  },
+ "toporlogy.fem.mesh.directions": {
+  "fixed_frame": "fixed_frame(axis,normal,angle)",
+  "own_stress": "own_stress(s,R)",
+  "stiffness_of_fibres": "stiffness_of_fibres(E,nu,G)",
+  "turned_stiffness": "turned_stiffness(D,R)",
+  "turned_strain": "turned_strain(e,R)",
+  "wall_frames": "wall_frames(line,X,angle)"
+ },
  "toporlogy.fem.mesh.files": {
   "MeshFile": {
    "attrs": [],
@@ -6656,6 +6667,17 @@
   "plateau_weight": "plateau_weight(points,tip,r_in,r_out)",
   "williams_displacement": "williams_displacement(x,K_I,K_II,E,nu,plane)",
   "williams_stress": "williams_stress(x,K_I,K_II)"
+ },
+ "toporlogy.fem.mesh.joints": {
+  "JointStress": {
+   "attrs": [
+    "across",
+    "mean",
+    "shear"
+   ],
+   "class": "JointStress"
+  },
+  "joint_stress": "joint_stress(solution,first,second,case,smooth,mirrors)"
  },
  "toporlogy.fem.mesh.kernels": {
   "BLOCK_BYTES": "<int>",
@@ -6926,6 +6948,7 @@
     "constraints",
     "cyclic",
     "drawn",
+    "expansions",
     "facets",
     "factors",
     "fingerprint",
@@ -7368,6 +7391,7 @@
   "SweepLayer": {
    "attrs": [
     "n",
+    "name",
     "regions"
    ],
    "class": "SweepLayer"
@@ -7445,7 +7469,7 @@
   "transfer_state": "transfer_state(old,new,tol,max_iter)"
  },
  "toporlogy.fem.mesh.wall": {
-  "wall_along": "wall_along(line,thickness,size,through,element,arc)"
+  "wall_along": "wall_along(line,thickness,size,through,element,arc,names)"
  },
  "toporlogy.fem.modal": {
   "Modal": {

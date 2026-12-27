@@ -4,6 +4,9 @@
  "summary": "strain = int_{T_ref}^{T} alpha dT, sigma = D(T) (eps - strain)",
  "implementations": [
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.expansions"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.poisson"
   },
   {
@@ -95,9 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.supports"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.solve"
   }
  ],
  "citations": [],

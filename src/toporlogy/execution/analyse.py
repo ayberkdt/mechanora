@@ -36,6 +36,7 @@ import json
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
+from dataclasses import replace
 from functools import cached_property
 from pathlib import Path
 from typing import Any
@@ -72,6 +73,7 @@ from toporlogy.fem.mesh.goals import GoalError
 from toporlogy.fem.mesh.heat_model import HeatHistory, HeatSolution
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
 from toporlogy.fem.mesh.directions import own_stress
+from toporlogy.fem.mesh.joints import JointStress, joint_stress
 from toporlogy.fem.mesh.notches import (ball_means, corner_exponent, first_means, interface_ends, planes_of,
                                         sharp_corners)
 from toporlogy.fem.mesh.part_history import HistorySolution
@@ -152,10 +154,13 @@ def stress_measure(s: np.ndarray, what: str, plane: str, nu: Any, direction: Any
 
 
 def measure_in_axes(s: np.ndarray, what: str, axes: np.ndarray) -> np.ndarray:
-    """One number from Voigt stresses (…, 6) in the axes (…, 3, 3) of the material: ``s11`` … ``s12``, or
-    ``interlaminar``, the size of the shear stress between layers, whose normal is direction 3."""
-    own = own_stress(s, axes)
-    return np.hypot(own[..., 3], own[..., 4]) if what == "interlaminar" else own[..., OWN_STRESSES.index(what)]
+    """One number from Voigt stresses (…, 6) in the axes (…, 3, 3) of the material: ``s11``, ``s22`` or ``s12``."""
+    return np.asarray(own_stress(s, axes)[..., {"s11": 0, "s22": 1, "s12": 5}[what]])
+
+
+def _joint_name(q: Mapping[str, Any]) -> str:
+    mean = "" if q.get("average") is None else f", mean over {q['average']:g}"
+    return f"{q['joint']} stress between {' and '.join(q['between'])}{mean}"
 
 
 def place_of_normal(q: Mapping[str, Any]) -> str:
@@ -198,6 +203,7 @@ def rests_on(a: Analysis, iterative: bool = False) -> list[dict[str, Any]]:
            "estimated_error": bool(a.spec["loads"]) and a.spec["history"] is None, "large_models": iterative,
            "error_of_a_goal": a.spec["solve"]["goal"] is not None, "error_beyond_yield": a.spec["history"] is not None,
            "thin_cells": any(p.mesh["thin"] for p in a.parts),
+           "layered_walls": any(m["orthotropic"] for m in a.spec["materials"].values()),
            "part_stability": bool(a.spec["buckling"]) or a.spec["modes_under"] is not None,
            "part_beyond_limit": a.spec["history"] is not None and a.spec["history"]["beyond"] is not None,
            "mean_stress": any(q.get("average") for q in [*a.spec["results"], *a.spec["limits"]]),
@@ -232,6 +238,7 @@ class Outcome:
         self.crooked = list(crooked)
         self.stress: dict[str, RecoveredStress] = {}
         self.lines: dict[tuple[Any, ...], tuple[LineStress, ...]] = {}
+        self.joints: dict[tuple[str, ...], JointStress] = {}
         self.strain: dict[str, np.ndarray] = {}
         self.fails: dict[tuple[str, str], np.ndarray] = {}
         self.means: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
@@ -787,7 +794,8 @@ class Outcome:
                  "stress": f"{q.get('take')} {NAMES.get(measure, 'stress ' + measure)}{on}{mean}{place}",
                  "strain": f"{q.get('take')} {NAMES.get(str(q.get('strain')))}{place}",
                  "failure": f"{q.get('take')} index of failure ({FAILS.get(str(q.get('failure')))}){place}",
-                 "displacement": f"{q.get('take')} displacement {q.get('displacement')}{place}"}
+                 "displacement": f"{q.get('take')} displacement {q.get('displacement')}{place}",
+                 "joint": _joint_name(q) if kind == "joint" else ""}
         name = q.get("name") or plain[kind]
         out: dict[str, Any] = {"name": name, "kind": kind, "cases": {}}
         for case in s.names:
@@ -796,6 +804,9 @@ class Outcome:
                 out["cases"][case] = {"value": [float(v) for v in F], "moment": [float(v) for v in M]}
             elif kind == "point":
                 out["cases"][case] = {"value": [float(v) for v in s.remote(q["point"], case)]}
+            elif kind == "joint":
+                worst = self.joint(case, q)
+                out["cases"][case] = {k: worst[k] for k in ("value", "at", "uncertainty")}
             elif q.get("average"):
                 v, x, doubt = self.averaged(case, q, 1.0 if q["take"] == "max" else -1.0)
                 value, at = self._take(v, x, q["take"])
@@ -830,6 +841,38 @@ class Outcome:
             out["cases"][case] = {"value": v, "parts": list(LINE_PARTS), "at": None, "thickness": r.thickness}
         return out
 
+    def joint(self, case: str, q: Mapping[str, Any]) -> dict[str, Any]:
+        """The largest stress between two regions (:mod:`toporlogy.fem.mesh.joints`): value, place, what its change
+        within a cell is of it, whether it is at the end of the joint, and the largest one that is not."""
+        assert self.solution is not None
+        a, b = q["between"]
+        key = (case, a, b)
+        if key not in self.joints:
+            self.joints[key] = joint_stress(self.solution, a, b, case, self.recovered(case), self._mirrors[0])
+        j = self.joints[key] if q.get("average") is None else self.joints[key].mean(q["average"])
+        v, other = ((k.shear if q["joint"] == "shear" else k.across) for k in (j, replace(j, traction=j.around)))
+        i, inside = int(np.argmax(v)), v[~j.rim]
+        return {"value": float(v[i]), "at": [float(c) for c in j.points[i]], "end": bool(j.rim[i]),
+                "uncertainty": abs(float(other[i]) / float(v[i]) - 1.0) if v[i] else 0.0,
+                "inside": float(inside.max()) if len(inside) else None}
+
+    def _joint_limit(self, q: Mapping[str, Any]) -> dict[str, Any]:
+        assert self.solution is not None
+        asked = [c for c in q.get("cases") or self._judged() if c in self.solution.names]
+        found = {c: self.joint(c, q) for c in asked}
+        case = max(found, key=lambda c: found[c]["value"])
+        v, allowed, why = found[case], q["upper"] / q["safety"], ""
+        value, unsure = v["value"], v["uncertainty"]
+        if v["end"] and q.get("average") is None:
+            why = ("the joint ends at the surface there, where its stress has no finite value in general"
+                   + (f"; the largest one inside is {v['inside']:.4g}" if v["inside"] is not None else "")
+                   + ". A mean over a distance has one (`average`)")
+        verdict = "UNVERIFIED" if why else "FAIL" if value * (1.0 - unsure) > allowed else "PASS" if value * (
+            1.0 + unsure) <= allowed else "UNVERIFIED"
+        return {"what": _joint_name(q), "value": value, "limit": q["upper"], "safety": q["safety"],
+                "uncertainty": unsure, "reserve": allowed / value if value > 0.0 else None, "verdict": verdict,
+                "case": case, "at": v["at"], "why": why}
+
     def _limit(self, q: Mapping[str, Any], out: Mapping[str, Any]) -> dict[str, Any]:
         kind = q["kind"]
         if kind == "frequency":
@@ -854,6 +897,8 @@ class Outcome:
                     "reserve": first / q["lower"], "verdict": verdict, "case": q["buckling"], "at": None}
         if kind == "failure":
             return self._fails(q)
+        if kind == "joint":
+            return self._joint_limit(q)
         if kind == "life":
             return life_limit(self.life(q["life"], q), q, self._grows(q))
         assert self.solution is not None

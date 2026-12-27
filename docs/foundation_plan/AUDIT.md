@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 30 |
+| PARTIAL | bir bölümü var | 56 | 29 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 37 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 38 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,13 +20,13 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 21 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 22 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: F05, L02, T06, C07, D01, M08, S06, S07, V05, V06, A01, H03.
+Önkoşulları bitmiş işler, planın sırasıyla: F05, T06, C07, D01, L04, M08, S06, S07, V05, V06, A01, H03.
 
 ## Denetimde koşulan iddialar
 
@@ -530,7 +530,7 @@ G3 · **PARTIAL** · önkoşul: M05, F02, F05
 
 ## WP06 — Composite & Sandwich Structures
 
-1 MISSING, 4 PARTIAL, 1 EXISTING_VERIFIED.
+1 MISSING, 3 PARTIAL, 2 EXISTING_VERIFIED.
 
 ### L01 — Lamina/laminate tensor ve ABD
 
@@ -545,13 +545,15 @@ G2 · **EXISTING_VERIFIED** · önkoşul: M01, M06, C04
 
 ### L02 — Shear-deformable, thick laminate ve solid-shell
 
-G2 · **PARTIAL** · önkoşul: L01, C04
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: L01, C04
 
-- **Var:** Kayma düzeltmeli birinci mertebe kuram, üç boyutlu tam elastisite ile fark, denge denkleminden katman arası gerilme.
-- **Eksik:** katı-kabuk ve katman katman model yok.
-- Kod: `fem/laminated_shell.py:LaminatedShell`, `core/laminate_elasticity.py`
-- Test: `test_laminated_shell.py`
-- İddia: `laminated_shell`
+- **Var:** Yönlü malzeme (hücre başına eksen takımı, eğri duvarda da), kat kat katı-kabuk, sandviç, kat eksenlerinde gerilme, iki bölge arasındaki gerilme (denge kuvvetlerinden) sonuç ve sınır olarak; kayma düzeltmeli birinci mertebe kabuk ve üç boyutlu tam çözüm.
+- **Eksik:** kalın katlarda kat başına birden çok sıra gerekiyor ve hata tahmini bunu görmüyor; kat hasarı L03'te; ısı iletimi dosyadan yönlü değil; ölçümle karşılaştırma yok.
+- **Bu programda:** Katmanlı duvarlar dosyadan: `material.orthotropic`, `wall.plies`, `extruded.layers.angle`. Kesin elastisiteye karşı a/h ≥ 10'da sehim %1,6, frekans %1,0; a/h = 4'te kat başına bir sıra %5,6 katı (kayıtlı %3 kaçırıldı), dört sırayla %1,3. Katlar arası gerilme hücre gerilmelerinden %5–82 yanlıştı; komşu katların birbirine uyguladığı kuvvetlerden (`joint`) bir sırayla bile %0,6–2. CalculiX ile aynı ağda 3e-7. Serbest kenarda sayı verilmiyor, uzaklık üzerinden ortalama veriliyor Karar: PASS.
+- Dilim: [FD_L02_layered_walls](../foundations/prereg/FD_L02_layered_walls.md)
+- Kod: `fem/mesh/directions.py:wall_frames`, `fem/mesh/directions.py:turned_stiffness`, `fem/mesh/joints.py:joint_stress`, `fem/mesh/solid_shell.py:ThinCells`, `fem/laminated_shell.py:LaminatedShell`, `core/laminate_elasticity.py`
+- Test: `test_layered_solids.py`, `test_laminated_shell.py`
+- İddia: `layered_walls`, `laminated_shell`
 - Eski dilimler: SD1
 
 ### L03 — Ply failure, progressive damage, delamination

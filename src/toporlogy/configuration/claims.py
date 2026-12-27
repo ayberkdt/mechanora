@@ -1175,6 +1175,32 @@ CLAIMS: tuple[Claim, ...] = (
         (Source("dvorkin_bathe_1984"), Source("simo_rifai_1990"), Source("betsch_stein_1995"),
          Source("macneal_harder_1985"), Source("vlasov_1961"))),
     Claim(
+        "layered_walls",
+        "Walls of layers with directions of their own have the deflections and frequencies of three-dimensional "
+        "elasticity, and the stress between two layers follows from the forces that they put on each other.",
+        "D = T^T D' T in every cell; integral(N_a t) = sum over the cells of one side of integral(B^T s) at the nodes "
+        "of the joint",
+        P + "FD_L02_layered_walls.md",
+        ("small_displacements", "linear_elastic"),
+        ("toporlogy.fem.mesh.directions:wall_frames", "toporlogy.fem.mesh.directions:turned_stiffness",
+         "toporlogy.fem.mesh.joints:joint_stress"),
+        (Evidence(T + "test_layered_solids.py::test_lm2_deflection_of_supported_plates", "analytic",
+                  "deflection of supported laminates over the exact solution, spans of ten and a hundred thicknesses, "
+                  "one row of cells per ply, the lowest", "0.9842", P + "FD_L02_layered_walls.md",
+                  ("0/90-10-1", "0/90-100-1", "0/90/90/0-10-1", "0/90/90/0-100-1", "sandwich-4-1", "sandwich-10-1",
+                   "sandwich-100-1")),
+         Evidence(T + "test_layered_solids.py::test_lm9_the_stress_of_a_joint", "analytic",
+                  "stress between two plies at every node of the joint against the exact solution, the largest error, "
+                  "per cent of the largest stress", "3.8", P + "FD_L02_layered_walls.md",
+                  ("0/90/90/0-4-12-1", "0/90/90/0-4-16-4", "0/90/90/0-100-12-1", "0/90-4-12-2", "sandwich-10-12-1")),
+         Evidence(T + "test_layered_solids.py::test_lm6_the_same_cells_in_calculix", "external_solver",
+                  "displacements of off-axis plies, bent and heated, against CalculiX with the same cells",
+                  "2.9e-7", P + "FD_L02_layered_walls.md")),
+        "elastic plies; one row of thin cells per ply where the span is ten thicknesses or more",
+        "A ply as thick as an eighth of its span needs several rows, and the estimated error does not show it. At a "
+        "free edge the stress between plies has no finite value. No ply fails here, and nothing was measured.",
+        (Source("pagano_1970", "values quoted by others"),)),
+    Claim(
         "large_models",
         "The multigrid solver for general meshes gives the displacements and frequencies of the direct solvers, with a "
         "number of iterations that hardly grows with the size.",

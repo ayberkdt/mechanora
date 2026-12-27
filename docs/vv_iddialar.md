@@ -10,7 +10,7 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`linear_buckling`](#linear_buckling) | VERIFIED in its scope | 1.007; 0.9975 | analytic |
 | [`part_stability`](#part_stability) | NOT VERIFIED | 0.19 %; 0.09 %; 1e-13; 3.3e-7; 0 and 1 | analytic, external_solver, internal_oracle |
 | [`part_beyond_limit`](#part_beyond_limit) | NOT VERIFIED | 1.1 %; 2.2e-12; 0.9 %; 0.99999; 3.7e-7 | analytic, external_solver |
-| [`mean_stress`](#mean_stress) | VERIFIED in its scope | 0.17 %; 0.54 %; 1.378; 0.26 % | analytic |
+| [`mean_stress`](#mean_stress) | NOT VERIFIED | 0.17 %; 0.54 %; 1.378; 0.26 % | analytic |
 | [`history_newton`](#history_newton) | NOT VERIFIED | 1.5e-9; 2.4e-10; 9e-13; 2.9e-12 | internal_oracle, gradient, analytic |
 | [`mesh_factorisation`](#mesh_factorisation) | NOT VERIFIED | 5.4e-13; 5.0e-14; 1.7e-14 | external_solver, internal_oracle |
 | [`chaboche_update`](#chaboche_update) | VERIFIED in its scope | 3.2e-13; 5.6e-9 | external_solver, gradient |
@@ -52,6 +52,7 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`error_of_a_goal`](#error_of_a_goal) | NOT VERIFIED | 1.14; 0.098 | internal_oracle |
 | [`error_beyond_yield`](#error_beyond_yield) | NOT VERIFIED | 0.75; 3.96 | internal_oracle |
 | [`thin_cells`](#thin_cells) | NOT VERIFIED | 0.9906; 0.9884; 0.76; 22.60 | analytic, published, external_solver |
+| [`layered_walls`](#layered_walls) | NOT VERIFIED | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
 | [`large_models`](#large_models) | VERIFIED in its scope | 1e-11; 2e-11; 18; 8.0e-15; 3.0e-14 | external_solver, internal_oracle |
 | [`directional_yield`](#directional_yield) | VERIFIED in its scope | 1.2e-11; 0.9984; 5.3e-16 | analytic, internal_oracle |
 | [`state_on_another_mesh`](#state_on_another_mesh) | NOT VERIFIED | 1.2e-10; 0.18 | analytic, internal_oracle |
@@ -149,7 +150,7 @@ A part on a general mesh is followed over its limit load and down behind it: the
 
 Sharp corners of a part, where no stress is finite, are found from its cells, and the mean of the stress over a distance is that of the exact field there and at the edge of a hole.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.notches is not the code of the confirmed run
 
 - **Denklem:** mean = integral(sigma dV) / V over |x - x0| < d; at a corner sigma ~ r^(q - 1) with sin(q w) = -q sin(w) (`docs/foundations/prereg/FD_F02_notches.md`)
 - **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record
@@ -961,6 +962,25 @@ H8 cells with assumed and added strains bend like plates and shells at any thick
 | `test_thin_cells.py::test_tc3_published_shells` (7 durum) | published | deflection of a pinched cylinder over the published value, the worst of four shells | 0.9884 | `docs/foundations/prereg/FD_C04_thin_cells.md` |
 | `test_thin_cells.py::test_tc4_a_panel_with_a_hole_in_calculix` | external_solver | displacements of a panel with a hole against C3D10 cells of CalculiX, the largest difference, per cent | 0.76 | `docs/foundations/prereg/FD_C04_thin_cells.md` |
 | `test_thin_cells.py::test_tc10_a_channel_buckles_by_twisting` | analytic | load at which a channel buckles by twisting over that of the theory of thin-walled bars: 22.60 against 22.46 | 22.60 | `docs/foundations/prereg/FD_C04_thin_cells.md` |
+
+## layered_walls
+
+Walls of layers with directions of their own have the deflections and frequencies of three-dimensional elasticity, and the stress between two layers follows from the forces that they put on each other.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.mesh.directions; no confirmed run of toporlogy.fem.mesh.joints; no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90-10-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90-100-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90/90/0-10-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90/90/0-100-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[sandwich-4-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[sandwich-10-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[sandwich-100-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[0/90/90/0-4-12-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[0/90/90/0-4-16-4]; no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[0/90/90/0-100-12-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[0/90-4-12-2]; no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[sandwich-10-12-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm6_the_same_cells_in_calculix
+
+- **Denklem:** D = T^T D' T in every cell; integral(N_a t) = sum over the cells of one side of integral(B^T s) at the nodes of the joint (`docs/foundations/prereg/FD_L02_layered_walls.md`)
+- **Kaynak:** N. J. Pagano (1970), not read: values quoted by others
+- **Kabuller:** The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`) The material is linear elastic. (`linear_elastic`)
+- **Kod:** `toporlogy.fem.mesh.directions:wall_frames`, `toporlogy.fem.mesh.directions:turned_stiffness`, `toporlogy.fem.mesh.joints:joint_stress`
+- **Gösterildiği yer:** elastic plies; one row of thin cells per ply where the span is ten thicknesses or more
+- **Göstermediği:** A ply as thick as an eighth of its span needs several rows, and the estimated error does not show it. At a free edge the stress between plies has no finite value. No ply fails here, and nothing was measured.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_layered_solids.py::test_lm2_deflection_of_supported_plates` (7 durum) | analytic | deflection of supported laminates over the exact solution, spans of ten and a hundred thicknesses, one row of cells per ply, the lowest | 0.9842 | `docs/foundations/prereg/FD_L02_layered_walls.md` |
+| `test_layered_solids.py::test_lm9_the_stress_of_a_joint` (5 durum) | analytic | stress between two plies at every node of the joint against the exact solution, the largest error, per cent of the largest stress | 3.8 | `docs/foundations/prereg/FD_L02_layered_walls.md` |
+| `test_layered_solids.py::test_lm6_the_same_cells_in_calculix` | external_solver | displacements of off-axis plies, bent and heated, against CalculiX with the same cells | 2.9e-7 | `docs/foundations/prereg/FD_L02_layered_walls.md` |
 
 ## large_models
 

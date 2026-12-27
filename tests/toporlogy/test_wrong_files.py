@@ -135,6 +135,21 @@ supports: [{type: fixed, where: left}]
 loads: {pull: [{type: force, where: right, force: [100, 0, 0]}]}
 history: {loads: {pull: {ramp: 1}}, step: 0.5, report: {end: 1}}
 """,
+    "plies": """
+units: {length: mm, force: N, temperature: K}
+part:
+  type: wall
+  line: {type: circle, centre: [0, 0], radius: 20, name: tube}
+  plies: [{thickness: 0.5, angle: 30, n: 1, name: in}, {thickness: 0.5, angle: -30}]
+  height: 30
+  n: 3
+mesh: {size: 12, arc: 45, thin: true}
+material: {orthotropic: {E: [100 GPa, 10 GPa, 10 GPa], nu: [0.3, 0.3, 0.4], G: [5 GPa, 5 GPa, 3 GPa], alpha: [1e-6, 2e-5, 2e-5]}, rho: 1.6e-9}
+supports: [{type: fixed, where: lower}]
+loads: [{type: traction, where: upper, value: [0, 0, 1]}, {type: temperature, change: 10}]
+results: [{stress: s11, region: in}, {joint: normal, between: [in, ply2], average: 3, name: peel}]
+limits: [{joint: shear, between: [in, ply2], upper: 10 MPa, safety: 1.5, cases: [load]}]
+""",
     "walls": """
 units: {length: mm, force: N}
 part:

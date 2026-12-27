@@ -10,6 +10,9 @@
    "symbol": "toporlogy.configuration.analysis.read_analysis"
   },
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.expansions"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.poisson"
   },
   {
@@ -95,9 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.fingerprint"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.case_digests"
   }
  ],
  "citations": [],
