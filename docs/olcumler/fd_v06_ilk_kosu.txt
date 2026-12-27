@@ -1,0 +1,71 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /home/claude/venv/bin/python
+hypothesis profile 'default'
+toporlogy git a02fda301a3ef9568e0692c502c1916d9bb825ce | python 3.13.18 | numpy 2.5.3 | scipy 1.18.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh -, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve -, ykn - | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, platformdirs-4.13.5, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 23 items
+
+tests/toporlogy/test_part_scatter.py::test_up1_a_normal_force UP1 200.21932098360085 19.050038001695714 0.01 0.02275013194817921 (np.float64(0.0025), np.float64(0.05)) PASS
+PASSED
+tests/toporlogy/test_part_scatter.py::test_up2_up3_correlated_logarithms UP2 -0.0007707310367415232 0.1238133856562407 0.11977263176962372 0.1869215057312434 0.0825 0.05779240787526252
+UP3 0.0591 0.05779240787526252
+PASSED
+tests/toporlogy/test_part_scatter.py::test_up4_draws_and_seeds UP4 -0.448997929120193 [np.float64(0.1721237426595201), np.float64(0.1277293690443746), np.float64(0.09116153606024381), np.float64(0.07483195599126082), np.float64(0.05638291718387446), np.float64(0.035753089230875994), np.float64(0.025854514733786974)]
+FAILED
+tests/toporlogy/test_part_scatter.py::test_up5_the_next_specimen[5] UP5 5 0.05175 0.10325
+PASSED
+tests/toporlogy/test_part_scatter.py::test_up5_the_next_specimen[12] UP5 12 0.04925 0.0705
+PASSED
+tests/toporlogy/test_part_scatter.py::test_up5_two_columns_that_belong_together UP5 [199.55093352 298.83663691] [ 3.91515882 11.72629567] 0.7993691010111675
+PASSED
+tests/toporlogy/test_part_scatter.py::test_up6_numbers_that_move_together UP6 [0.88290132 0.78118901 0.36465727] [0.90618729 0.00122855 0.91312542]
+PASSED
+tests/toporlogy/test_part_scatter.py::test_up7_from_tests_to_a_part UP7 0.975 0.006653453780558143 23800.230633730553
+PASSED
+tests/toporlogy/test_part_scatter.py::test_up8_verdicts UP8 [('PASS', [0.0, 0.03621669264517641], ''), ('FAIL', [0.3313910166313832, 0.5328662616751536], ''), ('UNVERIFIED', [0.011004493986188201, 0.09925715671265992], '100 draws leave 0.011 to 0.099'), ('UNVERIFIED', [0.0, 0.03621669264517641], '100 draws leave 0 to 0.036; 368 without a miss would do')]
+FAILED
+tests/toporlogy/test_part_scatter.py::test_up9_refused[scatter0-scatter-needs values, a table or both] PASSED
+tests/toporlogy/test_part_scatter.py::test_up9_refused[scatter1-scatter.values.material.EE-no number at this place] PASSED
+tests/toporlogy/test_part_scatter.py::test_up9_refused[scatter2-scatter.values.material-no number at this place] PASSED
+tests/toporlogy/test_part_scatter.py::test_up9_refused[scatter3-scatter.values.material.E.normal-needs the unit that the file has there, GPa] PASSED
+tests/toporlogy/test_part_scatter.py::test_up9_refused[scatter4-scatter.values.material.nu-expected {normal] PASSED
+tests/toporlogy/test_part_scatter.py::test_up9_refused[scatter5-scatter.values.material.nu.normal-above zero] PASSED
+tests/toporlogy/test_part_scatter.py::test_up9_refused[scatter6-scatter.values.material.nu.uniform-lower < upper] PASSED
+tests/toporlogy/test_part_scatter.py::test_up9_refused[scatter7-scatter.samples-from 20] PASSED
+tests/toporlogy/test_part_scatter.py::test_up9_refused[scatter8-scatter.correlation.0.between-'material.E' has no distribution] PASSED
+tests/toporlogy/test_part_scatter.py::test_up9_refused[scatter9-scatter.table.file-none.csv] PASSED
+tests/toporlogy/test_part_scatter.py::test_up9_refused[scatter10-scatter.table-3 specimens for 1 numbers] PASSED
+tests/toporlogy/test_part_scatter.py::test_up9_refused[scatter11-scatter.table.columns.material.nu-no column 'mu'] PASSED
+tests/toporlogy/test_part_scatter.py::test_up9_refused[scatter12-scatter.table.unit.material.E-the file has GPa there] PASSED
+tests/toporlogy/test_part_scatter.py::test_up9_the_command UP9 {'source': 'input', 'size': 10.461980985733163, 'known': 'estimate', 'basis': '95 % of the draws of the numbers that scatter are nearer'} [{'place': 'loads.pull.0.force.0', 'rank': -1.0, 'partial': -0.9999999999999998}, {'place': 'material.nu', 'rank': 0.0348968105065666, 'partial': 0.0}]
+PASSED
+
+=================================== FAILURES ===================================
+___________________________ test_up4_draws_and_seeds ___________________________
+tests/toporlogy/test_part_scatter.py:91: in test_up4_draws_and_seeds
+    assert abs(slope + 0.5) < 0.05
+E   assert np.float64(0.051002070879807015) < 0.05
+E    +  where np.float64(0.051002070879807015) = abs((np.float64(-0.448997929120193) + 0.5))
+______________________________ test_up8_verdicts _______________________________
+tests/toporlogy/test_part_scatter.py:175: in test_up8_verdicts
+    assert "367 without a miss" in few.told["limits"][0]["why"] and draws_needed(0.001) == 3688
+E   AssertionError: assert ('367 without a miss' in '100 draws leave 0 to 0.036; 368 without a miss would do')
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_part_scatter.py::test_up4_draws_and_seeds - asser...
+FAILED tests/toporlogy/test_part_scatter.py::test_up8_verdicts - AssertionErr...
+======================== 2 failed, 21 passed in 55.98s =========================

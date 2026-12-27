@@ -2185,6 +2185,33 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         'inside the interval',
         'fast',
     ),
+    (
+        'bar_with_a_normal_force',
+        'analytic',
+        'test_part_scatter.py::test_up1_a_normal_force',
+        '400 runs of a bar whose force is normal: mean, deviation, share above a limit',
+        'closed form',
+        '99.9 % intervals',
+        'fast',
+    ),
+    (
+        'next_specimen_of_five',
+        'analytic',
+        'test_part_scatter.py::test_up5_the_next_specimen',
+        'how often the next specimen lies above the 95 % quantile drawn from a table of five',
+        '5 % exactly',
+        '1 % (measured 0.2 %)',
+        'fast',
+    ),
+    (
+        'part_after_a_calibration',
+        'internal_oracle',
+        'test_part_scatter.py::test_up7_from_tests_to_a_part',
+        'force of a notched bar inside the interval that a calibration from bars leaves, forty invented laboratories',
+        'the part with the true law',
+        '0.85 to 1 (measured 0.975)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

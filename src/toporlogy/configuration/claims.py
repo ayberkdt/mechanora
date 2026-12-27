@@ -1262,6 +1262,27 @@ CLAIMS: tuple[Claim, ...] = (
         "the ends of the band and where a watched place moves most, not at every frequency.",
         (Source("craig_kurdila_2006"),)),
     Claim(
+        "numbers_that_scatter",
+        "Scatter that is stated for the numbers of a file, or read from a table of specimens, is carried through the "
+        "part correctly, and the share of draws that miss a limit comes with its interval.",
+        "x = mean + L z sqrt(nu/chi2), S (1 + 1/n), nu = n - d for a table; P(miss) by Clopper-Pearson",
+        P + "FD_V06_scatter.md",
+        ("independent_scatter", "even_specimens"),
+        ("toporlogy.execution.part_scatter:study_scatter", "toporlogy.configuration.scatter_section:Specimens",
+         "toporlogy.optimization.uq:ParameterSpace"),
+        (Evidence(T + "test_part_scatter.py::test_up2_up3_correlated_logarithms", "analytic",
+                  "deviation of the logarithm of a stress from two correlated numbers, 0.1198 in theory", "0.1238",
+                  P + "FD_V06_scatter.md"),
+         Evidence(T + "test_part_scatter.py::test_up5_the_next_specimen", "analytic",
+                  "next specimen above the 95 % quantile from a table of five, per cent", "5.2",
+                  P + "FD_V06_scatter.md", ("5", "12")),
+         Evidence(T + "test_part_scatter.py::test_up7_from_tests_to_a_part", "internal_oracle",
+                  "laboratories of 40 whose interval holds the force of a part that was not tested", "39",
+                  P + "FD_V06_scatter.md")),
+        "independent draws; normal, lognormal and uniform numbers and tables of specimens",
+        "The distributions are statements of the file, and none was measured. Rare events need many draws; one in a "
+        "thousand needs 3688 without a miss."),
+    Claim(
         "order_and_budget",
         "Three meshes or more whose cells are divided show the order of convergence of a number, and the interval of "
         "the grid convergence index holds the true value; where they show no order the error stays unknown.",

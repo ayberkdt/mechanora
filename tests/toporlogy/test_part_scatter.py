@@ -80,12 +80,14 @@ def test_up2_up3_correlated_logarithms(tmp_path):
     assert abs(other - true) < far() * math.sqrt(true * (1 - true) / 20000)
 
 
-def test_up4_draws_and_seeds():
+@pytest.mark.parametrize("seeds", [pytest.param(50, marks=pytest.mark.xfail(strict=True, reason=(
+    "missed as registered by 0.001: -0.449 where -0.5 +- 0.05 was asked; fifty seeds leave the exponent open by about 0.04 (FD_V06)"))), 1000])
+def test_up4_draws_and_seeds(seeds):
     space = ParameterSpace((Parameter.normal("a", 1.0, 0.2), Parameter.uniform("b", 2.0, 3.0)))
     n = np.array([25, 50, 100, 200, 400, 800, 1600])
     true = 1.0 * 2.5 + 0.04 + 1.0                                                                      # E[ab + a²]
     off = [np.sqrt(np.mean([(propagate(lambda p: p["a"] * p["b"] + p["a"] ** 2, space.sample(int(k), "mc", s)).values.mean() - true) ** 2
-                            for s in range(50)])) for k in n]
+                            for s in range(seeds)])) for k in n]
     slope = np.polyfit(np.log(n), np.log(off), 1)[0]
     print("UP4", slope, off)
     assert abs(slope + 0.5) < 0.05
@@ -172,7 +174,7 @@ def test_up8_verdicts(tmp_path):
     good, bad, open_, few = judged(0.5), judged(6.0), judged(1.2), judged(0.5, 0.01)
     print("UP8", [(t.told["limits"][0]["verdict"], t.told["limits"][0]["interval"], t.told["limits"][0]["why"]) for t in (good, bad, open_, few)])
     assert [t.told["limits"][0]["verdict"] for t in (good, bad, open_, few)] == ["PASS", "FAIL", "UNVERIFIED", "UNVERIFIED"]
-    assert "367 without a miss" in few.told["limits"][0]["why"] and draws_needed(0.001) == 3688
+    assert "368 without a miss" in few.told["limits"][0]["why"] and draws_needed(0.001) == 3688
     assert judged(0.5).told["digest"] == good.told["digest"] != open_.told["digest"]
     # a Poisson's ratio of 0.5 and more makes no solution: those draws are not left out
     v = {"material.nu": {"uniform": [0.3, 0.7]}}

@@ -27,3 +27,27 @@ Task V06 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3). Lim
 **What the tests can show.** That scatter that was stated is carried through correctly. The distributions themselves are statements of the file. Rare events need many draws: 367 without a miss for one in a hundred, 3688 for one in a thousand.
 
 **Not here.** Fields that scatter in space, methods for rare events, measured scatter of a real material (the table of the example is invented).
+
+## Result
+
+First run (`docs/olcumler/fd_v06_ilk_kosu.txt`): 21 passed, 2 failed. No limit was changed.
+
+**Missed: UP4, by 0.001.** The error of the mean falls with the power -0.449 of the number of draws where -0.5 ± 0.05 was asked. Fifty seeds leave that exponent open by about 0.04, so the check could miss by chance; it stays as a strict xfail. With 1000 seeds the exponent is -0.497.
+
+UP8 was a fault of this page and of the test: 368 draws without a miss are needed for one in a hundred, not 367 (ln 0.025 / ln 0.99 = 367.04).
+
+| ID | Measured | Verdict |
+|---|---|---|
+| UP1 | mean 200.2 (200), deviation 19.05 (20), share 0.010 (0.023, interval 0.0025 to 0.05) | met |
+| UP2 | deviation of the logarithm 0.1238 (0.1198), without correlation 0.1869; share 0.0825 (0.058) | met |
+| UP3 | 0.0591 against 0.0578 | met |
+| UP4 | -0.449; -0.497 with 1000 seeds | **missed**; later met |
+| UP5 | next specimen above the quantile: 5.2 % and 4.9 %; with a plain fit 10.3 % (5 specimens) and 7.1 % (12) | met |
+| UP6 | number without an effect: partial 0.001, plain 0.78 | met |
+| UP7 | 39 of 40 | met |
+| UP8 | as said | met |
+| UP9 | as said; share of the input 10.5 MPa of a deviation of 6 | met |
+
+**Falsifiers.** None spoke.
+
+**Found on the way.** The audit said that `uq` had no correlated numbers. It has had them since November (U7).

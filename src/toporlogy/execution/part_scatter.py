@@ -94,7 +94,7 @@ def study_scatter(a: Analysis, say: Callable[[str], None] = lambda s: None) -> S
             put(raw, place, float(v))
         try:
             limits = run_analysis(read_analysis(raw, a.folder)).summary["limits"]
-        except (ValueError, ArithmeticError, RuntimeError) as e:                       # a draw that fails is a miss
+        except (ConfigError, ValueError, ArithmeticError, RuntimeError) as e:          # a draw that fails is a miss
             failed[i] = f"{type(e).__name__}: {e}"
             continue
         names = [q["what"] for q in limits]

@@ -2366,6 +2366,16 @@
    "resolution": "1e-5 is asked as well",
    "record": "docs/foundations/prereg/FD_T04_connections.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_part_scatter.py::test_up4_draws_and_seeds[50]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "optimization/uq.py",
+   "reason": "exponent -0.449 where -0.5 +- 0.05 was asked; fifty seeds leave it open by about 0.04",
+   "risk": "low",
+   "resolution": "1000 seeds give -0.497",
+   "record": "docs/foundations/prereg/FD_V06_scatter.md",
+   "slow": false
   }
  ],
  "skips": [

@@ -372,7 +372,8 @@ def _scatter(r: Mapping[str, Any]) -> str:
     lost = f" {t['failed']} draws failed and count as missed." if t["failed"] else ""
     return _card("Numbers that scatter", text + f"<p class=dim>{t['samples']} independent draws{who}. A limit is met "
                  f"if the upper end of the interval is not above {100 * t['probability']:.3g} %.{lost} A question "
-                 "mark: fewer than ten draws lie beyond this quantile. Correlations are those of ranks with the reserve; the "
+                 "mark: fewer than ten draws lie beyond this quantile. Correlations are those of ranks with the "
+                 "reserve; the "
                  "partial ones have the effect of the other numbers taken out. The scatter is that of the input: "
                  "errors of the mesh and of the model are not in it.</p>")
 
