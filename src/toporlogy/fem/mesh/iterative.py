@@ -13,6 +13,7 @@ import numpy as np
 import scipy.sparse as sp
 from scipy.sparse.linalg import LinearOperator, lobpcg
 
+from toporlogy.fem.mesh.matrix_free import CellLevel, CellStiffness
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.references import cite
 from toporlogy.solvers.amg import (
@@ -23,7 +24,7 @@ from toporlogy.solvers.amg import (
     padded,
 )
 
-__all__ = ["linear_level", "modes_with_multigrid", "solve_with_multigrid"]
+__all__ = ["linear_level", "modes_with_multigrid", "solve_with_multigrid", "solve_without_matrix"]
 
 
 def linear_level(mesh: Mesh, keep: np.ndarray, follow: np.ndarray) -> Any:
@@ -59,20 +60,27 @@ def linear_level(mesh: Mesh, keep: np.ndarray, follow: np.ndarray) -> Any:
     return sp.bsr_matrix((data[G.data - 1], G.indices, G.indptr), shape=(n * dim, G.shape[1] * dim))
 
 
-def _preconditioner(mesh: Mesh, K: sp.csr_matrix, masters: np.ndarray, follow: np.ndarray, modes: np.ndarray,
-                    degree: int) -> SmoothedAggregation:
-    """The multigrid cycle for the matrix of the unknowns ``masters``, padded to whole nodes."""
+def _padded_model(mesh: Mesh, masters: np.ndarray, follow: np.ndarray, modes: np.ndarray
+                  ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """For whole nodes: which unknowns are in the matrix, which follow others, the motions and the places."""
     n, dim = len(modes), mesh.dim
-    A = padded(K, masters, n, dim)
-    N = A.shape[0]
+    N = -(-n // dim) * dim
     keep, slaves = np.zeros(N, bool), np.zeros(N, bool)
     keep[masters] = True
     slaves[:n] = follow
     B, X = np.zeros((N, modes.shape[1])), np.zeros((N // dim, dim))
     B[masters] = modes[masters]
     X[:mesh.n_nodes] = mesh.points
+    return keep, slaves, B, X
+
+
+def _preconditioner(mesh: Mesh, K: sp.csr_matrix, masters: np.ndarray, follow: np.ndarray, modes: np.ndarray,
+                    degree: int) -> SmoothedAggregation:
+    """The multigrid cycle for the matrix of the unknowns ``masters``, padded to whole nodes."""
+    keep, slaves, B, X = _padded_model(mesh, masters, follow, modes)
     first = linear_level(mesh, keep, slaves) if mesh.ref.degree > 1 else None
-    return SmoothedAggregation(A, B, dim, first=first, points=X, degree=degree)
+    return SmoothedAggregation(padded(K, masters, len(modes), mesh.dim), B, mesh.dim, first=first, points=X,
+                               degree=degree)
 
 
 def solve_with_multigrid(mesh: Mesh, K: sp.csr_matrix, F: np.ndarray, masters: np.ndarray, follow: np.ndarray,
@@ -84,6 +92,23 @@ def solve_with_multigrid(mesh: Mesh, K: sp.csr_matrix, F: np.ndarray, masters: n
     f = np.zeros((M.sizes[0], F.shape[1]))
     f[masters] = F
     z, report = conjugate_gradients(M.levels[0].A, f, M, rtol, max_iterations)
+    return z[masters], report
+
+
+def solve_without_matrix(mesh: Mesh, K: CellStiffness, T: sp.csr_matrix, F: np.ndarray, masters: np.ndarray,
+                         follow: np.ndarray, modes: np.ndarray, rtol: float = 1e-10, degree: int = 2,
+                         max_iterations: int = 400) -> tuple[np.ndarray, IterationReport]:
+    """:func:`solve_with_multigrid` for Tᵀ K T z = F with products cell by cell instead of the matrix
+    (:mod:`toporlogy.fem.mesh.matrix_free`): the same iteration, with a few per cent of the memory for the finest
+    level."""
+    keep, slaves, B, X = _padded_model(mesh, masters, follow, modes)
+    first = linear_level(mesh, keep, slaves)
+    A = CellLevel(K, T, masters, slaves, first)
+    M = SmoothedAggregation(A, B, mesh.dim, first=first, points=X, degree=degree)
+    M.setup_s += A.setup_s
+    f = np.zeros((A.n, F.shape[1]))
+    f[masters] = F
+    z, report = conjugate_gradients(A, f, M, rtol, max_iterations)
     return z[masters], report
 
 

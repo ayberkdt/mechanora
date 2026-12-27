@@ -32,7 +32,7 @@ from scipy.sparse.csgraph import connected_components
 from toporlogy.references import cite
 from toporlogy.solvers.direct import DirectSolver
 
-__all__ = ["IterationError", "IterationReport", "SmoothedAggregation", "conjugate_gradients", "padded"]
+__all__ = ["IterationError", "IterationReport", "SmoothedAggregation", "columns", "conjugate_gradients", "padded"]
 
 
 class IterationError(RuntimeError):
@@ -72,6 +72,10 @@ class SmoothedAggregation:
 
     Parameters
     ----------
+    A : sparse, or a finest level without a matrix
+        The second needs ``shape``, products ``A @ x``, the blocks of the smoother ``local`` with the ``labels`` of the
+        nodes, the first coarse matrix ``coarse`` and a size ``nnz``
+        (:class:`toporlogy.fem.mesh.matrix_free.CellLevel`).
     first : sparse (n, n₁), optional
         Prolongation from a coarse level that is known, for example linear elements in quadratic ones.
     points : (n / block, dim), optional
@@ -96,9 +100,23 @@ class SmoothedAggregation:
                              f"got {A.shape}, {np.shape(modes)}")
         self.degree, self.levels = int(degree), []
         B, X = np.asarray(modes, float), points
-        M = A.tobsr(blocksize=(block, block))
+        start = 0
+        if hasattr(A, "coarse"):
+            if first is None:
+                raise ValueError("a finest level without a matrix needs the prolongation from the next one")
+            level = _Level(A, _inverse_blocks(A.local, A.labels), 0.0)
+            level.top = 1.05 * _largest(A, level.Dinv)
+            P = first.tobsr(blocksize=(block, block))
+            level.P, level.R = P, P.T.tobsr(blocksize=(block, block))
+            B = _inject(P, B)
+            X = None if X is None else _inject(P, np.repeat(X, block, axis=0))[::block]
+            _to_rows(level)
+            self.levels.append(level)
+            M, first, start = _with_unit_rows(A.coarse), None, 1
+        else:
+            M = A.tobsr(blocksize=(block, block))
         M.sort_indices()
-        for k in range(max_levels):
+        for k in range(start, max_levels):
             level = _Level(M, _inverse_blocks(M, _columns(M, X, flat)), 0.0)
             level.top = 1.05 * _largest(level.A, level.Dinv)
             self.levels.append(level)
@@ -191,7 +209,7 @@ def _to_rows(lv: _Level) -> None:
     """Blocks are fast to multiply by each other, plain rows are fast (by 1.7) to multiply by a vector."""
     for name in ("A", "Dinv", "P", "R"):
         M = getattr(lv, name)
-        if M is not None:
+        if sp.issparse(M):
             M = M.tocsr()
             M.eliminate_zeros()
             setattr(lv, name, M)
@@ -207,14 +225,29 @@ def _columns(A: Any, X: np.ndarray | None, flat: float, most: int = 24) -> np.nd
     row = np.repeat(np.arange(n), np.diff(A.indptr))
     d = np.linalg.norm(X[row] - X[A.indices], axis=1)
     on = (row != A.indices) & (d > 0.0) & (np.einsum("kij,kij->k", A.data, A.data) > 0.0)
+    row, col, d = row[on], A.indices[on], d[on]
+    return columns(n, X, lambda: [(row, col, d)], flat, most)
+
+
+def columns(n: int, X: np.ndarray, pairs: Any, flat: float, most: int = 24) -> np.ndarray:
+    """:func:`_columns` for ``n`` nodes at ``X`` whose neighbours are not taken from a matrix: ``pairs()`` gives them,
+    as often as it is called, in pieces (i, j, distance), each pair in one order or in both."""
     near, far = np.full(n, np.inf), np.zeros(n)
-    np.minimum.at(near, row[on], d[on])
-    np.maximum.at(far, row[on], d[on])
+    for i, j, d in pairs():
+        for a in (i, j):
+            np.minimum.at(near, a, d)
+            np.maximum.at(far, a, d)
     thin = far > flat * near
-    edge = on & thin[row] & thin[A.indices] & (d <= 1.5 * np.minimum(near[row], near[A.indices]))
-    if not edge.any():
+    if not thin.any():
         return np.arange(n)
-    _, lab = connected_components(sp.csr_matrix((np.ones(int(edge.sum())), (row[edge], A.indices[edge])), shape=(n, n)),
+    found = []
+    for i, j, d in pairs():
+        edge = thin[i] & thin[j] & (d <= 1.5 * np.minimum(near[i], near[j]))
+        found.append(np.unique(i[edge].astype(np.int64) * n + j[edge]))
+    code = np.unique(np.concatenate(found))
+    if not len(code):
+        return np.arange(n)
+    _, lab = connected_components(sp.csr_matrix((np.ones(len(code)), (code // n, code % n)), shape=(n, n)),
                                   directed=False)
     size = np.bincount(lab)
     if size.max() > most:                                                      # cut long ones along their direction

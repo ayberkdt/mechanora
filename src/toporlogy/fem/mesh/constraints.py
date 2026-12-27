@@ -291,8 +291,8 @@ class Reduction:
 
     def reduce_matrix(self, K: sp.spmatrix, general: bool = False) -> sp.csr_matrix:
         """``K_r = Tᵀ K T``; for Dirichlet rows only the exact sub-matrix ``K[m][:, m]`` (``general=True`` forces the
-        triple product)."""
-        K = sp.csr_matrix(K)
+        triple product). An operator without entries is assembled for this (its ``matrix()``)."""
+        K = sp.csr_matrix(K.matrix() if hasattr(K, "matrix") else K)
         if self.pure_selection and not general:
             return sp.csr_matrix(K[self.masters][:, self.masters])
         Kr = sp.csr_matrix(self.T.T @ K @ self.T)
@@ -300,14 +300,18 @@ class Reduction:
         return Kr
 
     def reduce_load(self, K: sp.spmatrix, F: np.ndarray, general: bool = False) -> np.ndarray:
-        """``f_r = Tᵀ (f − K u0)`` for f (n,) or (n, k); (n_masters, k)."""
-        K = sp.csr_matrix(K)
+        """``f_r = Tᵀ (f − K u0)`` for f (n,) or (n, k); (n_masters, k). ``K`` may be an operator that only
+        multiplies."""
+        product = hasattr(K, "matrix")
+        K = K if product else sp.csr_matrix(K)
         F = np.asarray(F, float)
         F = F[:, None] if F.ndim == 1 else F
         k = F.shape[1]
         if self.u0.shape[1] not in (1, k):
             raise ValueError(f"the constraints carry {self.u0.shape[1]} right-hand-side column(s), the load {k}")
         U0 = np.broadcast_to(self.u0, (self.n, k))
+        if product:
+            return np.asarray(self.T.T @ (F - K @ np.array(U0)))
         if self.pure_selection and not general:
             return F[self.masters] - K[self.masters][:, self.slaves] @ U0[self.slaves]
         return np.asarray(self.T.T @ (F - K @ U0))

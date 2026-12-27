@@ -42,6 +42,7 @@ from typing import Any
 
 import numpy as np
 import scipy.sparse as sp
+from scipy.sparse.linalg import LinearOperator
 from scipy.spatial import cKDTree
 
 from toporlogy.core.digest import digest
@@ -51,9 +52,10 @@ from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.assembly import Pattern, assemble_vector
 from toporlogy.fem.mesh.constraints import LinearConstraints, Reduction
 from toporlogy.fem.mesh.linear import Factorization
+from toporlogy.fem.mesh.matrix_free import CellStiffness, why_not
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.mortar import mortar_weights, nearest_on_facets
-from toporlogy.fem.mesh.iterative import modes_with_multigrid, solve_with_multigrid
+from toporlogy.fem.mesh.iterative import modes_with_multigrid, solve_with_multigrid, solve_without_matrix
 from toporlogy.fem.mesh.problem import ElasticProblem, rigid_modes
 from toporlogy.fem.mesh.reference import get
 from toporlogy.fem.structure import Unknowns, resultant
@@ -244,6 +246,7 @@ class ElasticModel(OnMesh):
         if self.factor is not None and (self.factor.shape != (mesh.n_cells,) or not (
                 np.isfinite(self.factor) & (self.factor > 0.0)).all()):
             raise ModelError(f"factor: a positive number for each of the {mesh.n_cells} cells")
+        self._elasticities = D
         self.problem = ElasticProblem(
             mesh, D[cell] * self.factor[:, None, None] if self.factor is not None else D[0] if len(D) == 1 else D[cell],
             thickness, degree, around=self.around, volume=None if dilatation == "full" else kn.volume_degrees(
@@ -952,8 +955,9 @@ class ElasticModel(OnMesh):
     def solve(self, method: str = "auto") -> ModelSolution:
         """All load cases. ``method``: ``"direct"``, ``"iterative"`` (conjugate gradients with algebraic multigrid) or
         ``"auto"``: iterative above 100 000 unknowns in space and 600 000 in the plane, and direct after all if that
-        does not converge in 150 iterations (thin walls). ``info`` of the solution says what was done. The factors of a
-        direct solution are kept and used again while the matrix stays the same (further load cases);
+        does not converge in 150 iterations (thin walls). With nodes on the edges of the cells the iterative method
+        works without the matrix (:mod:`toporlogy.fem.mesh.matrix_free`). ``info`` of the solution says what was done.
+        The factors of a direct solution are kept and used again while the matrix stays the same (further load cases);
         :meth:`forget` frees them."""
         if method not in ("auto", "direct", "iterative"):
             raise ModelError(f"method: auto, direct or iterative, got {method!r}")
@@ -962,9 +966,8 @@ class ElasticModel(OnMesh):
             raise ModelError("the model has no load")
         self.check_motions()
         red = self.reduce(names)
-        K = self.stiffness()
-        Kr, fr = red.reduce_matrix(K), red.reduce_load(K, F)
-        z, info = self._linear_solve(Kr, fr, red, method)
+        K = self._stiffness_for(method, len(red.masters))
+        z, info = self._linear_solve(K, red.reduce_load(K, F), red, method)
         U = red.expand(z)
         U = np.broadcast_to(U if U.ndim == 2 else U[:, None], F.shape).copy()
         return ModelSolution(self, names, U, F, K, red, self._group_of(red), info)
@@ -978,23 +981,40 @@ class ElasticModel(OnMesh):
     def _group_of(self, red: Reduction) -> np.ndarray:
         return np.asarray(self._groups[red.rows] if len(red.rows) else np.zeros(0, int))
 
-    def _linear_solve(self, K: sp.csr_matrix, f: np.ndarray, red: Reduction, method: str
+    def _iterates(self, method: str, n: int) -> bool:
+        return method == "iterative" or (method == "auto" and n > (_ITERATE_3D if self.dim == 3 else _ITERATE_2D))
+
+    def _stiffness_for(self, method: str, n: int) -> sp.csr_matrix | CellStiffness:
+        """What a solution with ``n`` unknowns needs: the matrix, or products cell by cell where the iterative method
+        can do without it."""
+        if self._iterates(method, n) and self.mesh.ref.degree > 1 and why_not(self.problem) is None:
+            return CellStiffness(self, (self._elasticities, self.material_of, self.factor))
+        return self.stiffness()
+
+    def _linear_solve(self, K: sp.csr_matrix | CellStiffness, f: np.ndarray, red: Reduction, method: str
                       ) -> tuple[np.ndarray, dict[str, Any]]:
+        """Tᵀ K T z = f for the stiffness ``K`` of the whole model and the conditions ``red``."""
         n = len(red.masters)
         if not n:
             return np.zeros((0, f.shape[1])), {"method": "none", "unknowns": 0}
-        note = {}
-        if method == "iterative" or (method == "auto" and n > (_ITERATE_3D if self.dim == 3 else _ITERATE_2D)):
+        note, free = {}, isinstance(K, CellStiffness)
+        A: Any = LinearOperator((n, n), matvec=lambda z: red.T.T @ (K @ (red.T @ z)), dtype=float) if free else \
+            red.reduce_matrix(K)
+        if self._iterates(method, n):
+            most = 400 if method == "iterative" else 150
+            beside = self._following(red), self._rigid()
             try:
-                z, report = solve_with_multigrid(self.mesh, K, f, red.masters, self._following(red), self._rigid(),
-                                                 max_iterations=400 if method == "iterative" else 150)
-                return z, {"method": "iterative", "unknowns": n, "iterations": report.iterations,
+                z, report = solve_without_matrix(self.mesh, K, red.T, f, red.masters, *beside, max_iterations=most) \
+                    if isinstance(K, CellStiffness) else \
+                    solve_with_multigrid(self.mesh, A, f, red.masters, *beside, max_iterations=most)
+                return z, {"method": "iterative", "matrix": not free, "unknowns": n, "iterations": report.iterations,
                            "residual": report.residual, "levels": report.levels, "report": report,
-                           "solve": common_report(report, K, f, z, "spd")}
+                           "solve": common_report(report, A, f, z, "spd")}
             except IterationError as e:
                 if method == "iterative":
                     raise
                 note = {"fallback": str(e)}
+        K = red.reduce_matrix(K) if free else A
         fact, again = self.factors(K, red)
         z = fact.solve(f).reshape(f.shape)
         return z, {"method": "direct", "unknowns": n, "factors": "used again" if again else "new", **note,
@@ -1195,7 +1215,7 @@ class ModelSolution:
     names: list[str]
     U: np.ndarray                                                                # (n_total, cases)
     F: np.ndarray
-    K: sp.csr_matrix
+    K: sp.csr_matrix | CellStiffness                                        # the matrix, or products cell by cell
     reduction: Reduction
     group: np.ndarray                                                            # support of each equation that is used
     info: dict[str, Any] = field(default_factory=dict)

@@ -20,6 +20,7 @@ with a displacement-only element: use :mod:`toporlogy.fem.mesh.mixed`).
 """
 from __future__ import annotations
 
+import functools
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -40,6 +41,8 @@ from toporlogy.solvers.ordering import MeshOrder
 __all__ = ["Dirichlet", "UnsupportedBoundaryCondition", "Solution", "ElasticProblem", "HeatProblem",
            "rigid_modes", "stiffness_nullity"]
 
+FEW_CELLS = 200_000
+"""Up to here the points of all cells are kept from the start."""
 PART = 1 << 23
 """Entries of element matrices that are held in the memory together (64 MB)."""
 
@@ -149,19 +152,45 @@ class _Linear:
             q = kn.cell_rule(self.ref, mesh.cell_points(), self.around)
             self.degree = q.degree if self.ref.bubble else kn.ring_degree(self.ref) if self.around else \
                 kn.default_degree(self.ref, mesh.cell_points())
-            self.geom = self.at(q)
         else:
             self.degree = int(degree)
-            self.geom = self.at(rule(self.ref.cell, self.degree))
-        self.cell_dofs = mesh.cell_dofs(self.ncomp)
+            q = rule(self.ref.cell, self.degree)
+        self.rule = q
+        self._geom: kn.Geometry | None = None
+        if mesh.n_cells <= FEW_CELLS:
+            self._geom = self.at(q)
+        else:                                                                 # only looked at here; kept when asked for
+            for s in range(0, mesh.n_cells, FEW_CELLS // 8):
+                self.at(q, np.arange(s, min(s + FEW_CELLS // 8, mesh.n_cells)))
         self.ndof = mesh.n_nodes * self.ncomp
-        self.active = np.unique(self.cell_dofs)
-        self.pattern = Pattern(self.cell_dofs, (self.ndof, self.ndof))
+        self.active = (np.unique(mesh.cells)[:, None] * self.ncomp + np.arange(self.ncomp)).ravel()
         self._K: sp.csr_matrix | None = None
         self._fact: tuple[tuple[int, bytes], Factorization] | None = None
         self._version = 0
         self._checked: set[bytes] = set()
         self.n_factorizations = 0
+
+    @property
+    def geom(self) -> kn.Geometry:
+        """The points of the rule for the stiffness in all cells (a kilobyte for a tetrahedron of ten nodes)."""
+        if self._geom is None:
+            self._geom = self.at(self.rule)
+        return self._geom
+
+    @functools.cached_property
+    def cell_dofs(self) -> np.ndarray:
+        """(cells, m) the unknowns of every cell."""
+        return self.mesh.cell_dofs(self.ncomp)
+
+    def dofs_of(self, cells: np.ndarray) -> np.ndarray:
+        """The same for some cells."""
+        c = self.mesh.cells[cells]
+        return np.asarray((c[:, :, None] * self.ncomp + np.arange(self.ncomp)).reshape(len(c), -1))
+
+    @functools.cached_property
+    def pattern(self) -> Pattern:
+        """The places of the entries of the matrix."""
+        return Pattern(self.cell_dofs, (self.ndof, self.ndof))
 
     def at(self, q: QuadratureRule, cells: np.ndarray | None = None) -> kn.Geometry:
         """The points of a rule in the cells (default all), dV with the way around the axis of a body of revolution."""

@@ -68,6 +68,10 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("dunavant_1985", "D. A. Dunavant", 1985,
               "High degree efficient symmetrical Gaussian quadrature rules for the triangle",
               "Int. J. Numer. Methods Eng. 21(6):1129-1148", doi="10.1002/nme.1620210612"),
+    Reference("kronbichler_2012", "M. Kronbichler, K. Kormann", 2012, "A generic interface for parallel cell-based "
+              "finite element operator application", "Computers & Fluids 63:135-147",
+              note="products with the matrix of a mesh worked out cell by cell; from memory, not looked up, the text "
+                   "not read"),
     Reference("walkington_2000", "N. J. Walkington", 2000, "Quadrature on simplices of arbitrary dimension",
               "Technical Report 00-CNA-023, Carnegie Mellon University",
               note="14 points of degree 5 with positive weights on the tetrahedron; from memory, not looked up"),

@@ -269,7 +269,7 @@ def buckling(solution: ModelSolution, case: str | None = None, n: int = 3, held:
             A = red.reduce_matrix(solution.K)
             fact = m.factors(A, red)[0]
         else:
-            K = sp.csr_matrix(solution.K + there.all(turning))
+            K = sp.csr_matrix((solution.K if sp.issparse(solution.K) else solution.K.matrix()) + there.all(turning))
             A = red.reduce_matrix(K)
             below = _negative(m, A, red.masters)
             if below:
