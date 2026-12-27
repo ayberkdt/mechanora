@@ -2,19 +2,19 @@
 
 Hiçbir iddiada "doğrulandı" alanı yoktur. Durum, zincirden, eldeki kodun özetinden ve son onaylı koşudan her seferinde yeniden türetilir: kod ya da test değiştiyse `stale`, bir halka eksikse ya da test geçmediyse `incomplete`, ikisi de yoksa `grounded`. Yalnız sonuncusu VERIFIED diye yazılır ve yalnız iddianın kapsamı içinde geçerlidir. Yeniden üretim: `python -m toporlogy.configuration.claims --write docs`.
 
-Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit a7f8df3; date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 6fcde3f; date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 5e85914; date 2026-12-27, python 3.13.18, system Linux, numpy 2.5.5, scipy 1.18.1, torch 2.16.0+cu132, commit 5e85914; date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 564b575; date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit b72429a; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 292499e; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2ee7a1a; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 86d7655; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 6eaf5d0; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2f54e36.
+Son onaylı koşu: date 2026-12-27, python 3.13.18, system Linux, numpy 2.5.5, scipy 1.18.1, torch 2.16.0+cu132, commit b17678a; date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit b17678a.
 
 | İddia | Durum | Ölçülen | Kanıtın türü |
 |:---|:---|:---|:---|
-| [`mesh_elements`](#mesh_elements) | NOT VERIFIED | 1.7e-14; 1.902 | external_solver, mms |
+| [`mesh_elements`](#mesh_elements) | VERIFIED in its scope | 1.7e-14; 1.902 | external_solver, mms |
 | [`linear_buckling`](#linear_buckling) | VERIFIED in its scope | 1.007; 0.9975 | analytic |
-| [`part_stability`](#part_stability) | NOT VERIFIED | 0.19 %; 0.09 %; 1e-13; 3.3e-7; 0 and 1 | analytic, external_solver, internal_oracle |
-| [`part_beyond_limit`](#part_beyond_limit) | NOT VERIFIED | 1.1 %; 2.2e-12; 0.9 %; 0.99999; 3.7e-7 | analytic, external_solver |
-| [`mean_stress`](#mean_stress) | NOT VERIFIED | 0.17 %; 0.54 %; 1.378; 0.26 % | analytic |
-| [`history_newton`](#history_newton) | NOT VERIFIED | 1.5e-9; 2.4e-10; 9e-13; 2.9e-12 | internal_oracle, gradient, analytic |
-| [`mesh_factorisation`](#mesh_factorisation) | NOT VERIFIED | 5.4e-13; 5.0e-14; 1.7e-14 | external_solver, internal_oracle |
+| [`part_stability`](#part_stability) | VERIFIED in its scope | 0.19 %; 0.09 %; 1e-13; 3.3e-7; 0 and 1 | analytic, external_solver, internal_oracle |
+| [`part_beyond_limit`](#part_beyond_limit) | VERIFIED in its scope | 1.1 %; 2.2e-12; 0.9 %; 0.99999; 3.7e-7 | analytic, external_solver |
+| [`mean_stress`](#mean_stress) | VERIFIED in its scope | 0.17 %; 0.54 %; 1.378; 0.26 % | analytic |
+| [`history_newton`](#history_newton) | VERIFIED in its scope | 1.5e-9; 2.4e-10; 9e-13; 2.9e-12 | internal_oracle, gradient, analytic |
+| [`mesh_factorisation`](#mesh_factorisation) | VERIFIED in its scope | 5.4e-13; 5.0e-14; 1.7e-14 | external_solver, internal_oracle |
 | [`chaboche_update`](#chaboche_update) | VERIFIED in its scope | 3.2e-13; 5.6e-9 | external_solver, gradient |
-| [`finite_j2`](#finite_j2) | NOT VERIFIED | 2.2e-13; 1.1e-12; 3.9e-9; 1.6e-12; 0.4905; 7.0e-12 | analytic, gradient, external_solver, internal_oracle |
+| [`finite_j2`](#finite_j2) | VERIFIED in its scope | 2.2e-13; 1.1e-12; 3.9e-9; 1.6e-12; 0.4905; 7.0e-12 | analytic, gradient, external_solver, internal_oracle |
 | [`ellipticity_limits`](#ellipticity_limits) | VERIFIED in its scope | 4.7e-7; 3.6e-7; 2.109 | analytic, published |
 | [`phase_field_energy`](#phase_field_energy) | VERIFIED in its scope | 2.60e-3; 1.95e-3; 1.3e-10 | analytic, gradient |
 | [`delamination_dcb`](#delamination_dcb) | VERIFIED in its scope | 2.22e-3; 2.97e-5 | analytic |
@@ -28,17 +28,17 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`base_motion`](#base_motion) | VERIFIED in its scope | 0.081 %; 0.35 %; −0.017 % | analytic, internal_oracle |
 | [`larc04`](#larc04) | VERIFIED in its scope | 4.4e-16; 1.0e-11; 7.097 | analytic, published |
 | [`creep_gradient`](#creep_gradient) | VERIFIED in its scope | 7.1e-11; 5.9e-16; 1.3e-2 | gradient, internal_oracle |
-| [`history_gradient`](#history_gradient) | NOT VERIFIED | 9.9e-13; 1e-10; 3.1e-9; 3.2e-9; 1.3 | internal_oracle, analytic, gradient |
+| [`history_gradient`](#history_gradient) | VERIFIED in its scope | 9.9e-13; 1e-10; 3.1e-9; 3.2e-9; 1.3 | internal_oracle, analytic, gradient |
 | [`mesh_responses`](#mesh_responses) | VERIFIED in its scope | 4.3e-13; 5.7e-7; −0.05 % | internal_oracle, gradient, analytic |
-| [`derivative_events`](#derivative_events) | NOT VERIFIED | 1e-3; 0.0203; no point softened | analytic |
+| [`derivative_events`](#derivative_events) | VERIFIED in its scope | 1e-3; 0.0203; no point softened | analytic |
 | [`mass_and_axes`](#mass_and_axes) | VERIFIED in its scope | 1.1e-15; 1.3e-11; 3.9e-15; 6.1e-9 | analytic, internal_oracle, gradient |
 | [`free_rotation`](#free_rotation) | VERIFIED in its scope | 4.3e-10; 5e-15; 4.9e-14 | external_solver, analytic |
-| [`momentum_of_flexible_bodies`](#momentum_of_flexible_bodies) | NOT VERIFIED | 1.6e-14; −0.095 %; 8.6e-14; −0.018 % | analytic, internal_oracle |
-| [`counted_modes`](#counted_modes) | NOT VERIFIED | no wrong count; 0.21; 0.007 % | external_solver, published |
-| [`largest_response_of_a_band`](#largest_response_of_a_band) | NOT VERIFIED | 9.8e-7; 96 %; 3.7e-15 | analytic, internal_oracle |
+| [`momentum_of_flexible_bodies`](#momentum_of_flexible_bodies) | VERIFIED in its scope | 1.6e-14; −0.095 %; 8.6e-14; −0.018 % | analytic, internal_oracle |
+| [`counted_modes`](#counted_modes) | VERIFIED in its scope | no wrong count; 0.21; 0.007 % | external_solver, published |
+| [`largest_response_of_a_band`](#largest_response_of_a_band) | VERIFIED in its scope | 9.8e-7; 96 %; 3.7e-15 | analytic, internal_oracle |
 | [`design_for_a_band`](#design_for_a_band) | VERIFIED in its scope | 1.5e-9; 0.232; 0.22 | gradient, internal_oracle |
 | [`linear_transients`](#linear_transients) | VERIFIED in its scope | 3.3e-15; 1.9e-15; 7.7e-15 | analytic |
-| [`random_vibration_on_several_axes`](#random_vibration_on_several_axes) | NOT VERIFIED | 1.1e-7; 2.6e-14; 1.1 standard errors | analytic, internal_oracle |
+| [`random_vibration_on_several_axes`](#random_vibration_on_several_axes) | VERIFIED in its scope | 1.1e-7; 2.6e-14; 1.1 standard errors | analytic, internal_oracle |
 | [`rotating_structures`](#rotating_structures) | VERIFIED in its scope | 4.5e-7; 5.5e-5; 0 wrong counts of 39; 3.9e-6 | analytic, external_solver |
 | [`vibration_with_large_amplitude`](#vibration_with_large_amplitude) | VERIFIED in its scope | 3.9e-12; 7.9e-12; 9e-9 | analytic, external_solver |
 | [`multiaxial_fatigue`](#multiaxial_fatigue) | VERIFIED in its scope | 4e-16; 2.0e-11; 0.76 | analytic, gradient, internal_oracle |
@@ -47,44 +47,44 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`cells_designed_where_the_gap_is_narrowest`](#cells_designed_where_the_gap_is_narrowest) | VERIFIED in its scope | 1.6e-5; 3.9 %; 0.0295 | gradient, internal_oracle |
 | [`response_of_a_part`](#response_of_a_part) | VERIFIED in its scope | 3.99; 52 of 52; 1.9 %; 1.8 %; 11 % | analytic, internal_oracle |
 | [`imperfection_sensitivity`](#imperfection_sensitivity) | VERIFIED in its scope | 9.4e-7; 1.00003; 9.2e-9; 6.6e-4 | analytic, gradient, internal_oracle |
-| [`part_analysis`](#part_analysis) | NOT VERIFIED | 1e-5; 5.6e-8; 6e-14; 1e-9; 0.96 | external_solver, analytic, internal_oracle |
-| [`estimated_error`](#estimated_error) | NOT VERIFIED | 0.97; 1.0; 2.997 | analytic |
-| [`error_of_a_goal`](#error_of_a_goal) | NOT VERIFIED | 0.80; 1.14; 0.098 | analytic, internal_oracle |
-| [`error_beyond_yield`](#error_beyond_yield) | NOT VERIFIED | 0.91; 0.75; 3.96 | analytic, internal_oracle |
-| [`thin_cells`](#thin_cells) | NOT VERIFIED | 0.9906; 0.9884; 0.76; 22.60 | analytic, published, external_solver |
-| [`layered_walls`](#layered_walls) | NOT VERIFIED | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
-| [`stress_intensities`](#stress_intensities) | NOT VERIFIED | 4.5; 0.9915; 0.994; 0.59 | analytic, published, internal_oracle |
-| [`crack_growth`](#crack_growth) | NOT VERIFIED | +0.57; 53.11; -3.4e-4 | analytic, internal_oracle |
-| [`vibration_of_parts`](#vibration_of_parts) | NOT VERIFIED | 7e-5; 0.77; 2e-6; 0.98 | external_solver, analytic, internal_oracle |
-| [`effective_cells`](#effective_cells) | NOT VERIFIED | 1.0e-13; 6.5e-14; 2.000006; 5e-14 | analytic, internal_oracle |
-| [`numbers_that_scatter`](#numbers_that_scatter) | NOT VERIFIED | 0.1238; 5.2; 39 | analytic, internal_oracle |
-| [`order_and_budget`](#order_and_budget) | NOT VERIFIED | 0.991; 1.091; 0.041 | analytic, published |
-| [`parts_that_touch`](#parts_that_touch) | NOT VERIFIED | 0.43; 1.29; 1.8e-7; 0.641 | analytic, external_solver |
-| [`bolts_keep_their_length`](#bolts_keep_their_length) | NOT VERIFIED | 4.2e-7; 5.0e-8; 104.9 | analytic, external_solver |
-| [`parts_reduced_one_by_one`](#parts_reduced_one_by_one) | NOT VERIFIED | 0.093; 1.4; 3.8e-4 | analytic, internal_oracle |
-| [`interface_transfer`](#interface_transfer) | NOT VERIFIED | 2.97; 4e-15; 3e-13 | analytic, internal_oracle |
-| [`walls_that_turn_far`](#walls_that_turn_far) | NOT VERIFIED | 0.9987; 1.17; 0.14; 1.1547 | published, external_solver, analytic |
-| [`stresses_before_the_loads`](#stresses_before_the_loads) | NOT VERIFIED | 1.5e-8; 224.3 | analytic, external_solver |
-| [`large_models`](#large_models) | NOT VERIFIED | 1e-11; 7.4e-10; 3.6e-10; 18; 8.0e-15; 3.0e-14 | external_solver, internal_oracle |
+| [`part_analysis`](#part_analysis) | VERIFIED in its scope | 1e-5; 5.6e-8; 6e-14; 1e-9; 0.96 | external_solver, analytic, internal_oracle |
+| [`estimated_error`](#estimated_error) | VERIFIED in its scope | 0.97; 1.0; 2.997 | analytic |
+| [`error_of_a_goal`](#error_of_a_goal) | VERIFIED in its scope | 0.80; 1.14; 0.098 | analytic, internal_oracle |
+| [`error_beyond_yield`](#error_beyond_yield) | VERIFIED in its scope | 0.91; 0.75; 3.96 | analytic, internal_oracle |
+| [`thin_cells`](#thin_cells) | VERIFIED in its scope | 0.9906; 0.9884; 0.76; 22.60 | analytic, published, external_solver |
+| [`layered_walls`](#layered_walls) | VERIFIED in its scope | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
+| [`stress_intensities`](#stress_intensities) | VERIFIED in its scope | 4.5; 0.9915; 0.994; 0.59 | analytic, published, internal_oracle |
+| [`crack_growth`](#crack_growth) | VERIFIED in its scope | +0.57; 53.11; -3.4e-4 | analytic, internal_oracle |
+| [`vibration_of_parts`](#vibration_of_parts) | VERIFIED in its scope | 7e-5; 0.77; 2e-6; 0.98 | external_solver, analytic, internal_oracle |
+| [`effective_cells`](#effective_cells) | VERIFIED in its scope | 1.0e-13; 6.5e-14; 2.000006; 5e-14 | analytic, internal_oracle |
+| [`numbers_that_scatter`](#numbers_that_scatter) | VERIFIED in its scope | 0.1238; 5.2; 39 | analytic, internal_oracle |
+| [`order_and_budget`](#order_and_budget) | VERIFIED in its scope | 0.991; 1.091; 0.041 | analytic, published |
+| [`parts_that_touch`](#parts_that_touch) | VERIFIED in its scope | 0.43; 1.29; 1.8e-7; 0.641 | analytic, external_solver |
+| [`bolts_keep_their_length`](#bolts_keep_their_length) | VERIFIED in its scope | 4.2e-7; 5.0e-8; 104.9 | analytic, external_solver |
+| [`parts_reduced_one_by_one`](#parts_reduced_one_by_one) | VERIFIED in its scope | 0.093; 1.4; 3.8e-4 | analytic, internal_oracle |
+| [`interface_transfer`](#interface_transfer) | VERIFIED in its scope | 2.97; 4e-15; 3e-13 | analytic, internal_oracle |
+| [`walls_that_turn_far`](#walls_that_turn_far) | VERIFIED in its scope | 0.9987; 1.17; 0.14; 1.1547 | published, external_solver, analytic |
+| [`stresses_before_the_loads`](#stresses_before_the_loads) | VERIFIED in its scope | 1.5e-8; 224.3 | analytic, external_solver |
+| [`large_models`](#large_models) | VERIFIED in its scope | 1e-11; 7.4e-10; 3.6e-10; 18; 8.0e-15; 3.0e-14 | external_solver, internal_oracle |
 | [`directional_yield`](#directional_yield) | VERIFIED in its scope | 1.2e-11; 0.9984; 5.3e-16 | analytic, internal_oracle |
-| [`state_on_another_mesh`](#state_on_another_mesh) | NOT VERIFIED | 1.2e-10; 0.18 | analytic, internal_oracle |
-| [`first_terms_of_large_displacements`](#first_terms_of_large_displacements) | NOT VERIFIED | 2.9e-08; 0.05924; 0.2221 | gradient, analytic |
+| [`state_on_another_mesh`](#state_on_another_mesh) | VERIFIED in its scope | 1.2e-10; 0.18 | analytic, internal_oracle |
+| [`first_terms_of_large_displacements`](#first_terms_of_large_displacements) | VERIFIED in its scope | 2.9e-08; 0.05924; 0.2221 | gradient, analytic |
 | [`material_calibration`](#material_calibration) | VERIFIED in its scope | 1.1e-04; 3.14; 3.1e-10; 4; 1e-7 | analytic, internal_oracle |
-| [`drawn_meshes`](#drawn_meshes) | NOT VERIFIED | 28; 2.02; 5.007; 3.03 | analytic |
+| [`drawn_meshes`](#drawn_meshes) | VERIFIED in its scope | 28; 2.02; 5.007; 3.03 | analytic |
 | [`filled_solids`](#filled_solids) | VERIFIED in its scope | 9.32; 0.2; 98.5 | analytic |
-| [`public_benchmarks`](#public_benchmarks) | NOT VERIFIED | 92.61; 44.618; 92.658 | published, external_solver |
-| [`heat_in_parts`](#heat_in_parts) | NOT VERIFIED | 18.2536; 2.09; 0.2; 2.5e-7 | analytic, external_solver |
+| [`public_benchmarks`](#public_benchmarks) | VERIFIED in its scope | 92.61; 44.618; 92.658 | published, external_solver |
+| [`heat_in_parts`](#heat_in_parts) | VERIFIED in its scope | 18.2536; 2.09; 0.2; 2.5e-7 | analytic, external_solver |
 | [`heat_in_time`](#heat_in_time) | VERIFIED in its scope | 8.8e-8; 0.27; 1.99; 0.13; 4.4e-16; 0.16 | analytic, internal_oracle, external_solver |
-| [`thermal_stress`](#thermal_stress) | NOT VERIFIED | 8.3e-13; 0.34; 0.30; 0.016; 2.00 | analytic, external_solver |
-| [`part_life`](#part_life) | NOT VERIFIED | 0; 0; 2.3e-13; 5747; 5.6e-6; 0.9895 | external_solver, internal_oracle, analytic |
+| [`thermal_stress`](#thermal_stress) | VERIFIED in its scope | 8.3e-13; 0.34; 0.30; 0.016; 2.00 | analytic, external_solver |
+| [`part_life`](#part_life) | VERIFIED in its scope | 0; 0; 2.3e-13; 5747; 5.6e-6; 0.9895 | external_solver, internal_oracle, analytic |
 | [`cad_meshes`](#cad_meshes) | VERIFIED in its scope | 1.2e-4; 0.98; 0.166 | analytic, internal_oracle |
-| [`nearly_incompressible`](#nearly_incompressible) | NOT VERIFIED | 2.2e-14; 0.62; 0.301; 2.1e-15; 0.76 | external_solver, analytic, gradient, internal_oracle |
+| [`nearly_incompressible`](#nearly_incompressible) | VERIFIED in its scope | 2.2e-14; 0.62; 0.301; 2.1e-15; 0.76 | external_solver, analytic, gradient, internal_oracle |
 
 ## mesh_elements
 
 The displacement elements of the general mesh have the stiffness, the loads and the solution of an independent finite element code, and the plane ones converge at the rates of their degree.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.problem is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** find u with integral(eps(v) : D : eps(u)) = integral(v . b); error of order k + 1 in the displacement and k in energy (`docs/olcumler/fem_genel_onkayit.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -120,7 +120,7 @@ The lowest eigenvalue of the linear buckling analysis converges to Euler's load 
 
 A part on a general mesh buckles at the factors of closed forms and of another finite element code with the same cells; pressures that turn with their faces and arms of loads beside the part are taken in.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.stability is not the code of the confirmed run; toporlogy.fem.mesh.history is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** (K + G(held) + lambda G(case)) phi = 0, G = integral(grad phi sigma grad phi) - (change of the loads); (K + G) phi = omega^2 M phi (`docs/foundations/prereg/FD_T05_stability.md`)
 - **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record
@@ -141,7 +141,7 @@ A part on a general mesh buckles at the factors of closed forms and of another f
 
 A part on a general mesh is followed over its limit load and down behind it: the points of the path are those of closed forms, and of another finite element code when the same displacement is given.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.history is not the code of the confirmed run; toporlogy.fem.mesh.part_history is not the code of the confirmed run; toporlogy.solvers.continuation is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** f_int(u) - f_held - lambda f(u) = 0 with |du| = ds; limit load: d lambda / ds = 0 (`docs/foundations/prereg/FD_S04_beyond.md`)
 - **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record
@@ -162,7 +162,7 @@ A part on a general mesh is followed over its limit load and down behind it: the
 
 Sharp corners of a part, where no stress is finite, are found from its cells, and the mean of the stress over a distance is that of the exact field there and at the edge of a hole.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.notches is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** mean = integral(sigma dV) / V over |x - x0| < d; at a corner sigma ~ r^(q - 1) with sin(q w) = -q sin(w) (`docs/foundations/prereg/FD_F02_notches.md`)
 - **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record
@@ -182,7 +182,7 @@ Sharp corners of a part, where no stress is finite, are found from its cells, an
 
 The step of the nonlinear history solver reaches equilibrium with a consistent tangent, and the state it finds does not depend on the start of the iteration.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.history is not the code of the confirmed run; toporlogy.fem.mesh.kernels is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** r(u) = f_int(u, state) - f = 0, K = dr/du; correction K du = -r with a line search on the residual (`docs/foundations/prereg/SE3_history_newton.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -202,7 +202,7 @@ The step of the nonlinear history solver reaches equilibrium with a consistent t
 
 The own factorisation with nested dissection returns the solution of SuperLU for symmetric and unsymmetric matrices of general meshes.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.linear is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** P K P^T = L L^T, or L U with row exchanges inside a block; separators from the graph of the nodes (`docs/foundations/prereg/SE2_mesh_factorization.md`)
 - **Kaynak:** A. George (1973), not read: idea of the ordering
@@ -239,7 +239,7 @@ The implicit update of the Chaboche law solves the backward Euler equations of t
 
 The finite-strain J2 update satisfies the multiplicative flow equations with the exponential map, keeps plastic volume and turns with the body.
 
-**NOT VERIFIED** (`incomplete`): no result of tests/toporlogy/test_state_transfer.py::test_lp1_a_neck_in_calculix; no result of tests/toporlogy/test_state_transfer.py::test_lp2_a_rotation_on_top[1.5707963267948966]; no result of tests/toporlogy/test_state_transfer.py::test_lp2_a_rotation_on_top[2.5]
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** F = F_e F_p, tau = dW/d(ln V_e), F_p(n+1) = exp(dp N) F_p(n), |dev tau|_vM = sigma_y(p) (`docs/foundations/prereg/ASM_F1_finite_j2.md`)
 - **Kaynak:** J. C. Simo (1992), not read: form of the update; J. C. Simo, T. J. R. Hughes (1998), not read: form of the update
@@ -512,7 +512,7 @@ The gradient of a compliance after creep includes the history of the creep strai
 
 The gradient of any response of a load history on a general mesh is that of the computed path, by the factor of every cell, the parameters of the law, the loads, the supports and the initial state.
 
-**NOT VERIFIED** (`stale`): toporlogy.optimization.history_adjoint is not the code of the confirmed run; toporlogy.fem.mesh.history is not the code of the confirmed run; no result of tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[oblique]; no result of tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[ring]; no result of tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[tied]; no result of tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[warm]
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** K_n(T) lambda_n = -(dJ/du_n + terms of the state at n), stepping backwards through the derivative of the update x_n = g(x_(n-1), eps_n, theta) (`docs/foundations/prereg/SC2_history_adjoint.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -552,7 +552,7 @@ Stress of any criterion, linear buckling with a held load and natural frequencie
 
 A gradient of a load history is refused when the path jumps inside a step, and one next to a switch of the law is marked as one-sided.
 
-**NOT VERIFIED** (`stale`): toporlogy.optimization.history_adjoint is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** a jump needs a point with (sigma(eps_n) - sigma(eps_(n-1))) : (eps_n - eps_(n-1)) < 0; such a step is repeated in parts until its strain change shrinks with the part (`docs/foundations/prereg/SC4_events.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -610,7 +610,7 @@ The free rotation of a rigid body is given in closed form, and the splitting int
 
 A meshed body has the mass, momentum and angular momentum of the continuum, its elastic motions carry none, and a free body under loads is solved without supports.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.body_motion is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** u = R a + v with R^T M v = 0; (K, M R; R^T M, 0)(v, a) = (f, ...); inertia relief f - M R (R^T M R)^-1 R^T f (`docs/foundations/prereg/DY3_body_motion.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -630,7 +630,7 @@ A meshed body has the mass, momentum and angular momentum of the continuum, its 
 
 No natural mode below a frequency is missed, repeated ones included, and every computed eigenvalue comes with a bound that holds.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.modal_analysis is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** number of negative pivots of K - s M = number of eigenvalues below s; |lambda - theta| <= rho^2/(g - rho) (`docs/foundations/prereg/DY4_eigen_count.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -649,7 +649,7 @@ No natural mode below a frequency is missed, repeated ones included, and every c
 
 The largest vibration in a band of frequencies is enclosed between two bounds, at resonances that no list of frequencies finds.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.frequency_response is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** H(w) = c^T (K(iw) - w^2 M)^-1 b; a bound of |H| over an interval from its poles; intervals are cut until the bounds meet (`docs/foundations/prereg/DY12_resonance.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -706,7 +706,7 @@ The time integrators have the order, the damping and the stability limit of thei
 
 The stresses of a structure that is shaken along several axes at once, with spectra that belong together, have the covariance and the crossing rates of the exact process.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.multi_axis_random is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** S_u = H S_ff H^H; covariance = integral(Re S); rate of the largest von Mises stress as an integral over a sphere (`docs/foundations/prereg/DY16_multi_axis_random.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -884,7 +884,7 @@ What an elastic structure carries beyond its critical load and with an imperfect
 
 A part on a general mesh, with supports, ties between meshes that do not fit, weight, pressure and temperature, has the displacements and reactions of another finite element code on the same mesh.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.model is not the code of the confirmed run; toporlogy.fem.mesh.mortar is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** K u = f with C u = d; tie: integral(m (u_a - u_b)) = 0 for dual multipliers m; f from faces, volume and D alpha dT (`docs/foundations/prereg/GA4_boundary_conditions.md`)
 - **Kaynak:** B. I. Wohlmuth (2000), not read
@@ -905,7 +905,7 @@ A part on a general mesh, with supports, ties between meshes that do not fit, we
 
 The error that is estimated from the smooth stress follows the true error in energy, and refining where it is large gives the best order also for a solution with a singular corner.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.recovery is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** estimate^2 = integral((s* - s_h) : D^-1 : (s* - s_h)), s* from polynomials fitted to patches of cells (`docs/foundations/prereg/GA5_error_and_adaptivity.md`)
 - **Kaynak:** O. C. Zienkiewicz, J. Z. Zhu (1992), not read; O. C. Zienkiewicz, J. Z. Zhu (1987), not read
@@ -924,7 +924,7 @@ The error that is estimated from the smooth stress follows the true error in ene
 
 The error of one wanted number (the mean displacement of a face, the force of a support, the motion of a reference point, a mean stress) is estimated with its sign, and a mesh refined for it reaches the wanted accuracy.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.recovery is not the code of the confirmed run; no confirmed run of toporlogy.fem.mesh.goals; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[force-T3]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[force-T6]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T3-6.0]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T3-3.0]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T6-3.0]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number[mean motion]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number[force of a support]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number[motion of a point]
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** J(u) - J(u_h) = a(e, e*) with a second solution whose load is J; force of a support: R - R_h = -a(e, e*) with the shape of the part when the support moves by one (`docs/foundations/prereg/FD_C06_goals_degrees_histories.md`)
 - **Kaynak:** R. Becker, R. Rannacher (2001), abstract only
@@ -943,7 +943,7 @@ The error of one wanted number (the mean displacement of a face, the force of a 
 
 The error of a state of a history is estimated from its smooth stresses and strains, and a mesh refined for the history does better than an even one with as many cells.
 
-**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.mesh.adapt_history; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha6_a_hollow_sphere; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-half]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-full]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-half]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-full]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-back]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[large strains-half]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[large strains-full]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[large strains-back]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way[plane strain]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way[round bar]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way[large strains]
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** eta^2 = (|s* - s_h|^2/|s|^2 + |e* - e_h|^2/|e|^2)/2 in the norms of the elastic energy, against the largest state so far (`docs/foundations/prereg/FD_C06_goals_degrees_histories.md`)
 - **Kaynak:** O. C. Zienkiewicz, J. Z. Zhu (1992), not read
@@ -962,7 +962,7 @@ The error of a state of a history is estimated from its smooth stresses and stra
 
 H8 cells with assumed and added strains bend like plates and shells at any thickness, with the faces and unknowns of a solid.
 
-**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.mesh.solid_shell; no confirmed run of toporlogy.fem.mesh.wall; no result of tests/toporlogy/test_thin_cells.py::test_tc2_supported_plate_from_10_to_1000[0.0]; no result of tests/toporlogy/test_thin_cells.py::test_tc2_supported_plate_from_10_to_1000[0.6]; no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[Scordelis-Lo roof, R/t = 100]; no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[hemisphere with a hole, R/t = 250]; no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[pinched cylinder, R/t = 100]; no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[twisted beam, L/t = 37, along]; no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[twisted beam, L/t = 37, across]; no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[twisted beam, L/t = 3750, along]; no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[twisted beam, L/t = 3750, across]; no result of tests/toporlogy/test_thin_cells.py::test_tc4_a_panel_with_a_hole_in_calculix; no result of tests/toporlogy/test_thin_cells.py::test_tc10_a_channel_buckles_by_twisting
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** K = integral(B^T D B), B = B~ - M H^-1 L: transverse shear from the middles of the edges, thickness strain from the corners of the middle plane, eight added strains eliminated in every cell (`docs/foundations/prereg/FD_C04_thin_cells.md`)
 - **Kaynak:** E. N. Dvorkin, K.-J. Bathe (1984), abstract only; J. C. Simo, M. S. Rifai (1990), not read; P. Betsch, E. Stein (1995), not read; R. H. MacNeal, R. L. Harder (1985), no record; V. Z. Vlasov (1961), no record
@@ -982,7 +982,7 @@ H8 cells with assumed and added strains bend like plates and shells at any thick
 
 Walls of layers with directions of their own have the deflections and frequencies of three-dimensional elasticity, and the stress between two layers follows from the forces that they put on each other.
 
-**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.mesh.directions; no confirmed run of toporlogy.fem.mesh.joints; no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90-10-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90-100-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90/90/0-10-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90/90/0-100-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[sandwich-4-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[sandwich-10-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[sandwich-100-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[0/90/90/0-4-12-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[0/90/90/0-4-16-4]; no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[0/90/90/0-100-12-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[0/90-4-12-2]; no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[sandwich-10-12-1]; no result of tests/toporlogy/test_layered_solids.py::test_lm6_the_same_cells_in_calculix
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** D = T^T D' T in every cell; integral(N_a t) = sum over the cells of one side of integral(B^T s) at the nodes of the joint (`docs/foundations/prereg/FD_L02_layered_walls.md`)
 - **Kaynak:** N. J. Pagano (1970), not read: values quoted by others
@@ -1001,7 +1001,7 @@ Walls of layers with directions of their own have the deflections and frequencie
 
 K_I, K_II and K_III at the tip or along the front of a crack in an elastic part follow from an integral over a tube around it, for a front of any shape.
 
-**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.mesh.crack_front; no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[tension]; no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[pressure]; no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[shear]; no result of tests/toporlogy/test_crack_front.py::test_cf5_an_edge_crack_from_a_file; no result of tests/toporlogy/test_crack_front.py::test_cf4_the_energy_of_a_growing_crack; no result of tests/toporlogy/test_crack_growth.py::test_cg11_an_arc[30]; no result of tests/toporlogy/test_crack_growth.py::test_cg11_an_arc[60]
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** K = E' I / (2 L), I = integral((s_ij ua_i,k + sa_ij u_i,k - s:ea delta_kj) q_k,j + sa_ij,j u_i,k q_k) - the same over the faces of the crack and the ends of the front (`docs/foundations/prereg/FD_F05_cracks.md`)
 - **Kaynak:** J. R. Rice (1968), not read; C. F. Shih, B. Moran, T. Nakamura (1986), abstract only; H. Tada, P. C. Paris, G. R. Irwin (2000), no record; M. Y. He, J. W. Hutchinson (2000), parts read
@@ -1021,7 +1021,7 @@ K_I, K_II and K_III at the tip or along the front of a crack in an elastic part 
 
 A crack in the plane that is lengthened mesh by mesh goes the way of the largest hoop stress, and takes as many rounds of a programme of loads as the law of its material says.
 
-**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.core.crack_growth; no confirmed run of toporlogy.execution.part_growth; no confirmed run of toporlogy.fem.mesh.crack_front; no result of tests/toporlogy/test_crack_growth.py::test_cg7_cg8_through_a_plate; no result of tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way[30]; no result of tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way[45]; no result of tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way[60]; no result of tests/toporlogy/test_crack_growth.py::test_cg6_overloads_against_every_cycle[50]; no result of tests/toporlogy/test_crack_growth.py::test_cg6_overloads_against_every_cycle[500]
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** da/dN = rate (K_max (1 - R)^g / at)^m; N = integral da / sum over the cycles; tan(turn/2) = -2 K_II / (K_I + sqrt(K_I^2 + 8 K_II^2)); after an overload times (r/(z - a))^p (`docs/foundations/prereg/FD_F06_crack_growth.md`)
 - **Kaynak:** P. Paris, F. Erdogan (1963), no record; K. Walker (1970), no record; O. E. Wheeler (1972), not read; F. Erdogan, G. C. Sih (1963), not read
@@ -1040,7 +1040,7 @@ A crack in the plane that is lengthened mesh by mesh goes the way of the largest
 
 Modes and frequency responses of parts and frames with ties, points, masses and loads that act all the time, the largest amplitude of a band between two bounds.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.modal_analysis is not the code of the confirmed run; toporlogy.fem.frequency_response is not the code of the confirmed run; toporlogy.fem.mesh.stability is not the code of the confirmed run; no confirmed run of toporlogy.fem.mesh.swing; no confirmed run of toporlogy.execution.vibration; no result of tests/toporlogy/test_common_dynamics.py::test_vr6_calculix; no result of tests/toporlogy/test_common_dynamics.py::test_vr9_a_plate_of_thin_cells; no result of tests/toporlogy/test_common_dynamics.py::test_vr2_a_beam_under_tension; no result of tests/toporlogy/test_common_dynamics.py::test_vr5_two_forces_two_places
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** u = T z; det(T^T (K + K_s - w^2 M) T) = 0; H = C^T T [T^T ((1 + i eta) K + K_s - w^2 M) T]^-1 T^T B (`docs/foundations/prereg/FD_D01_common_dynamics.md`)
 - **Kaynak:** R. R. Craig, A. J. Kurdila (2006), not read
@@ -1060,7 +1060,7 @@ Modes and frequency responses of parts and frames with ties, points, masses and 
 
 Stiffness, thermal expansion and conductivity of a periodic cell of several materials are those of the discrete cell, by finite elements on a mesh and by iteration in Fourier space.
 
-**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.rve; no confirmed run of toporlogy.fem.homogenization_fft; no confirmed run of toporlogy.fem.mesh.homogenization; no result of tests/toporlogy/test_rve.py::test_rv2_layers[fft]; no result of tests/toporlogy/test_rve.py::test_rv2_layers[mesh]; no result of tests/toporlogy/test_rve.py::test_rv6_levin[shape0]; no result of tests/toporlogy/test_rve.py::test_rv6_levin[shape1]; no result of tests/toporlogy/test_rve.py::test_rv8_a_checkerboard; no result of tests/toporlogy/test_rve.py::test_rv3_rv4_two_solvers[shape0]; no result of tests/toporlogy/test_rve.py::test_rv3_rv4_two_solvers[shape1]
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** C* = <eps(u_i) : C : eps(u_j)>, C* alpha* = <sigma_i : alpha>, k* = <grad T_i . k grad T_j> (`docs/foundations/prereg/FD_M08_effective_cells.md`)
 - **Kaynak:** Z. Hashin, S. Shtrikman (1963), not read
@@ -1080,7 +1080,7 @@ Stiffness, thermal expansion and conductivity of a periodic cell of several mate
 
 Scatter that is stated for the numbers of a file, or read from a table of specimens, is carried through the part correctly, and the share of draws that miss a limit comes with its interval.
 
-**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.execution.part_scatter; no confirmed run of toporlogy.configuration.scatter_section; no confirmed run of toporlogy.optimization.uq; no result of tests/toporlogy/test_part_scatter.py::test_up2_up3_correlated_logarithms; no result of tests/toporlogy/test_part_scatter.py::test_up5_the_next_specimen[5]; no result of tests/toporlogy/test_part_scatter.py::test_up5_the_next_specimen[12]; no result of tests/toporlogy/test_part_scatter.py::test_up7_from_tests_to_a_part
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** x = mean + L z sqrt(nu/chi2), S (1 + 1/n), nu = n - d for a table; P(miss) by Clopper-Pearson (`docs/foundations/prereg/FD_V06_scatter.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1099,7 +1099,7 @@ Scatter that is stated for the numbers of a file, or read from a table of specim
 
 Three meshes or more whose cells are divided show the order of convergence of a number, and the interval of the grid convergence index holds the true value; where they show no order the error stays unknown.
 
-**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.core.error_budget; no confirmed run of toporlogy.fem.mesh.nested; no confirmed run of toporlogy.execution.mesh_study; no result of tests/toporlogy/test_error_budget.py::test_eb5_a_tube_with_a_known_answer; no result of tests/toporlogy/test_error_budget.py::test_eb7_a_sharp_corner; no result of tests/toporlogy/test_error_budget.py::test_eb6_a_published_value
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** (f3 - f2)/(f2 - f1) = r21^p (r32^p - 1)/(r21^p - 1); u = 1.25 |f2 - f1|/(r21^p - 1) (`docs/foundations/prereg/FD_V05_error_budget.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1118,7 +1118,7 @@ Three meshes or more whose cells are divided show the order of convergence of a 
 
 Parts whose meshes do not fit press on each other, part, stick and slide by the law of Coulomb, within the error of the mesh.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.model is not the code of the confirmed run; no confirmed run of toporlogy.fem.mesh.touching; no result of tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-Q4]; no result of tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-Q9]; no result of tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-T6]; no result of tests/toporlogy/test_touching.py::test_tf3_hertz[strain-Q4]; no result of tests/toporlogy/test_touching.py::test_tf3_hertz[strain-Q9]; no result of tests/toporlogy/test_touching.py::test_tf3_hertz[strain-T6]; no result of tests/toporlogy/test_touching.py::test_tf6_calculix[0.0-0.01]; no result of tests/toporlogy/test_touching.py::test_tf6_calculix[0.3-0.03]; no result of tests/toporlogy/test_touching.py::test_tf7_a_press_fit[Q9-0.0001]; no result of tests/toporlogy/test_touching.py::test_tf4_partial_slip
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** g_i >= 0, p_i >= 0, g_i p_i = 0; |t_i| <= mu p_i, t_i against the slip of the step (weighted by the mortar) (`docs/foundations/prereg/FD_T03_contact.md`)
 - **Kaynak:** P. Alart, A. Curnier (1991), not read; H. Hertz (1882), no record; K. L. Johnson (1985), no record
@@ -1138,7 +1138,7 @@ Parts whose meshes do not fit press on each other, part, stick and slide by the 
 
 A bolt tightened by a force keeps its length, not its force, under all other loads, also when its plates part and when it yields.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.model is not the code of the confirmed run; toporlogy.fem.mesh.part_history is not the code of the confirmed run; no result of tests/toporlogy/test_connections.py::test_bj1_a_joint_that_opens; no result of tests/toporlogy/test_connections.py::test_bj11_calculix; no result of tests/toporlogy/test_connections.py::test_bj9_a_bolt_that_yields_loses_its_preload
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** N = F0 + P k_b/(k_b + k_c) while the plates touch, N = P after that (`docs/foundations/prereg/FD_T04_connections.md`)
 - **Kaynak:** NASA (2021), no record
@@ -1157,7 +1157,7 @@ A bolt tightened by a force keeps its length, not its force, under all other loa
 
 Parts are reduced one by one and joined; every natural frequency of the whole lies between two bounds that need the small matrices only.
 
-**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.component_modes; no result of tests/toporlogy/test_component_modes.py::test_cb5_a_free_beam_of_two_halves; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[0-H8]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[0-T10]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[0-three]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[3-H8]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[3-T10]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[3-three]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[8-H8]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[8-T10]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[8-three]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[20-H8]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[20-T10]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[20-three]; no result of tests/toporlogy/test_component_modes.py::test_cb4b_a_band_with_a_proof
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** nu_k <= lambda_k <= theta_k; nu_k of (K_V, M_V + theta_k l_c/(l_c - theta_k) R), R = C K_W^-1 C^T (`docs/foundations/prereg/FD_D02_component_modes.md`)
 - **Kaynak:** R. R. Craig, M. C. C. Bampton (1968), not read; R. J. Guyan (1965), not read; K. Elssel, H. Voss (2006), abstract only
@@ -1176,7 +1176,7 @@ Parts are reduced one by one and joined; every natural frequency of the whole li
 
 Motions pass between two models by T and forces by its transpose, so that no work is lost, rigid motions arrive as they are and force and moment as they left, also across a gap.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.mortar is not the code of the confirmed run; no confirmed run of toporlogy.fem.interface_map; no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[mortar-T4-1.8]; no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[mortar-H8-1.8]; no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[mortar-T10-2.7]; no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[nearest-T4-1.8]; no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[nearest-H8-1.8]; no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[nearest-T10-2.7]; no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T3]; no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T6]; no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[Q4]; no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[Q9]; no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T4]; no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T10]; no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[H8]; no result of tests/toporlogy/test_interface_map.py::test_im5_two_systems_make_one
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** u_to = T u_from, f_from = T^T f_to; u(x) = u(y) + (d.t^a) du/ds^a - (d.n) (du/ds^a . n) t^a (`docs/foundations/prereg/FD_C07_interface_map.md`)
 - **Kaynak:** A. Popp, B. I. Wohlmuth, M. W. Gee, W. A. Wall (2012), not read; B. I. Wohlmuth (2000), not read
@@ -1195,7 +1195,7 @@ Motions pass between two models by T and forces by its transpose, so that no wor
 
 Thin cells follow plates and shells through large turns, over their largest load and, with a law that yields, to the load that a crooked panel carries.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.part_history is not the code of the confirmed run; no confirmed run of toporlogy.fem.mesh.thin_history; no confirmed run of toporlogy.fem.mesh.solid_shell; no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh7_hinged_roofs[12.7-cells0-table0]; no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh7_hinged_roofs[6.35-cells1-table1]; no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh8_a_roof_in_calculix; no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh4_a_cantilever; no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh10_the_plastic_moment[1-1.155-0.03]; no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh10_the_plastic_moment[2-1.0-0.02]; no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh10_the_plastic_moment[4-1.0-0.02]
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** E_ij = (g_i g_j - G_i G_j)/2 at chosen places + M alpha, integral(M^T S) dV = 0 in every cell; the law sees sqrt(I + 2 E) (`docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md`)
 - **Kaynak:** K. Y. Sze, X. H. Liu, S. H. Lo (2004), parts read; E. N. Dvorkin, K.-J. Bathe (1984), abstract only; P. Betsch, E. Stein (1995), not read; J. C. Simo, M. S. Rifai (1990), not read; D. Magisano, L. Leonetti, G. Garcea (2017), not read
@@ -1215,7 +1215,7 @@ Thin cells follow plates and shells through large turns, over their largest load
 
 A part starts from the balanced stress field that is nearest to the given one, and the part of the given field that was taken away is told.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.part_history is not the code of the confirmed run; no confirmed run of toporlogy.fem.mesh.measured; no result of tests/toporlogy/test_shells_shapes_stresses.py::test_rs2_what_a_free_strip_keeps; no result of tests/toporlogy/test_shells_shapes_stresses.py::test_rs5_a_welded_panel_in_calculix
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** free strain -D^-1 s0, equilibrium without loads: the projection of s0 on the fields in balance in the norm of the energy (`docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md`)
 - **Kaynak:** J. Duchon (1977), not read
@@ -1233,7 +1233,7 @@ A part starts from the balanced stress field that is nearest to the given one, a
 
 The multigrid solver for general meshes gives the displacements and frequencies of the direct solvers, with a number of iterations that hardly grows with the size.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.iterative is not the code of the confirmed run; toporlogy.fem.mesh.matrix_free is not the code of the confirmed run; no result of tests/toporlogy/test_ladder.py::test_ld1_ld2_ld6_two_solvers[4-T10]; no result of tests/toporlogy/test_ladder.py::test_ld1_ld2_ld6_two_solvers[12-H8]
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** conjugate gradients with smoothed aggregation on the rigid motions, quadratic cells over their linear ones (`docs/foundations/prereg/GA6_multigrid.md`)
 - **Kaynak:** P. Vaněk, J. Mandel, M. Brezina (1996), abstract only; A. V. Knyazev (2001), not read
@@ -1274,7 +1274,7 @@ A part whose yield stress depends on the direction flows as Hill's law of 1948 s
 
 A history that changes its mesh on the way goes on as if it had used the new mesh from the start, up to an error that falls with the cells and that the change itself reports.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.part_history is not the code of the confirmed run; no confirmed run of toporlogy.fem.mesh.transfer; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Chaboche]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Drucker-Prager]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Perzyna]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[creep]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, plane stress]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, large]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, large, plane strain]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, large, plane stress]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Perzyna, large]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[pores, large]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[viscoelastic, large]; no result of tests/toporlogy/test_state_transfer.py::test_ts4_a_finer_mesh_goes_on[small]; no result of tests/toporlogy/test_state_transfer.py::test_ts4_a_finer_mesh_goes_on[large]; no result of tests/toporlogy/test_state_transfer.py::test_ts4_a_finer_mesh_goes_on[plane stress]
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** elastic strain moved, eps_p = eps_p(x) + dev(eps(u) - eps(x)) where the material has yielded, Fp = exp(-e) F; then one step at constant loads (`docs/foundations/prereg/FD_M05_large_plasticity_and_transfer.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1292,7 +1292,7 @@ A history that changes its mesh on the way goes on as if it had used the new mes
 
 What large displacements would change first is calculated from a linear solution and its factors: how much further the loads move, how much the largest stress changes, and what pressures add that turn.
 
-**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.mesh.second_order; no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[stress]; no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[strain]; no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[solid]; no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[ring]; no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[cells]; no result of tests/toporlogy/test_assumptions.py::test_as2_closed_forms_of_beams; no result of tests/toporlogy/test_assumptions.py::test_as5_a_ring_in_water
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** u = L u1 + L^2 u2 + L^3 u3: K u2 = -(int B' D (H1'H1)/2 + grad N' H1 S1), then the same with u2; softer = (f u2 + f u3)/(f u1) (`docs/foundations/prereg/FD_V01b_assumptions_and_sources.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1332,7 +1332,7 @@ toporlogy calibrate finds the numbers of a law from the tests of a material by w
 
 Drawings of lines, arcs, ellipses and splines are meshed with a smallest angle that is kept, named sides that are exactly the drawn ones, and the convergence orders of the cells.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.planar is not the code of the confirmed run; toporlogy.core.drawing is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** Delaunay refinement until no angle is below 28 degrees; nodes of curved cells on the arcs (`docs/foundations/prereg/GA2_planar_mesher.md`)
 - **Kaynak:** J. Ruppert (1995), not read; J. R. Shewchuk (2002), not read; D. S. Meek, D. J. Walton (1995), abstract only
@@ -1371,7 +1371,7 @@ A solid that is joined and cut from shapes is filled with tetrahedra that fit to
 
 Analysis files reach the published values of four NAFEMS benchmarks for stresses and natural frequencies, and the converged values that another code gives for them.
 
-**NOT VERIFIED** (`stale`): toporlogy.execution.analyse is not the code of the confirmed run; toporlogy.configuration.analysis is not the code of the confirmed run; toporlogy.fem.mesh.model is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** LE1, LE10, LE11: a stress at a point; FV32: six frequencies (`docs/foundations/prereg/GA10_benchmarks.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1390,7 +1390,7 @@ Analysis files reach the published values of four NAFEMS benchmarks for stresses
 
 Steady conduction with held temperatures, convection, heat flows and sources on a general mesh gives exact and independent solutions, a balance of the heat, and the stresses of a hot part.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.problem is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** -div(k grad T) = s, k dT/dn = q + h (T_air - T); strain alpha (T - T_ref) (`docs/foundations/prereg/GA9_heat_and_fields.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1432,7 +1432,7 @@ The temperatures of a part in time, with a conductivity and a heat capacity that
 
 A warm part whose expansion, modulus and yield stress depend on the temperature has no stress when it is free, and the stresses and displacements of closed solutions and of CalculiX when it is not.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.model is not the code of the confirmed run; toporlogy.configuration.analysis is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** strain = int_{T_ref}^{T} alpha dT, sigma = D(T) (eps - strain) (`docs/foundations/prereg/FD_H02_thermal_stress.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1453,7 +1453,7 @@ A warm part whose expansion, modulus and yield stress depend on the temperature 
 
 The damage of a programme of loads in an elastic part is that of its load cases added with their factors, in a part that has yielded that of its finished states: the cycles are counted as two published codes count them, and the place and the plane are the worst ones.
 
-**NOT VERIFIED** (`stale`): toporlogy.core.fatigue is not the code of the confirmed run; toporlogy.execution.part_fatigue is not the code of the confirmed run; no result of tests/toporlogy/test_life_from_states.py::test_lh2_yielded_once
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** sigma(t) = sum_c f_c(t) sigma_c; D = sum n_i / N(s_i); count(B1 n1 times, ...) = sum (n_b - 1) count(B_b) + count(B1 B2 ...) (`docs/foundations/prereg/FD_F03_life.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1494,7 +1494,7 @@ The solid of a STEP file is meshed with its volume, its faces, its bodies and it
 
 Cells whose change of volume is replaced by its projection on a constant (Q4, H8) or a linear function (Q9, T7, T11) stay as accurate when the material hardly changes its volume, at small and at large strains.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.kernels is not the code of the confirmed run; toporlogy.fem.mesh.history is not the code of the confirmed run; toporlogy.fem.mesh.model is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** Theta = projection of det F in each cell; W(F_bar) with F_bar = (Theta / det F)^(1/3) F; forces and tangent derived from that energy (`docs/foundations/prereg/FD_M03_rubber.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı

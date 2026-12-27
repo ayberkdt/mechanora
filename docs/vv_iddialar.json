@@ -3,42 +3,12 @@
  "runs": [
   {
    "date": "2026-12-27",
-   "python": "3.11.18",
-   "system": "Linux",
-   "numpy": "1.26.4",
-   "scipy": "1.12.0",
-   "torch": "2.2.2+cu121",
-   "neml": "1.5.4",
-   "commit": "a7f8df3"
-  },
-  {
-   "date": "2026-12-27",
-   "python": "3.11.18",
-   "system": "Linux",
-   "numpy": "1.26.4",
-   "scipy": "1.12.0",
-   "torch": "2.2.2+cu121",
-   "neml": "1.5.4",
-   "commit": "6fcde3f"
-  },
-  {
-   "date": "2026-12-27",
-   "python": "3.11.18",
-   "system": "Linux",
-   "numpy": "1.26.4",
-   "scipy": "1.12.0",
-   "torch": "2.2.2+cu121",
-   "neml": "1.5.4",
-   "commit": "5e85914"
-  },
-  {
-   "date": "2026-12-27",
    "python": "3.13.18",
    "system": "Linux",
    "numpy": "2.5.5",
    "scipy": "1.18.1",
    "torch": "2.16.0+cu132",
-   "commit": "5e85914"
+   "commit": "b17678a"
   },
   {
    "date": "2026-12-27",
@@ -48,67 +18,7 @@
    "scipy": "1.12.0",
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
-   "commit": "564b575"
-  },
-  {
-   "date": "2026-12-27",
-   "python": "3.11.18",
-   "system": "Linux",
-   "numpy": "1.26.4",
-   "scipy": "1.12.0",
-   "torch": "2.2.2+cu121",
-   "neml": "1.5.4",
-   "commit": "b72429a"
-  },
-  {
-   "date": "2026-12-26",
-   "python": "3.11.18",
-   "system": "Linux",
-   "numpy": "1.26.4",
-   "scipy": "1.12.0",
-   "torch": "2.2.2+cu121",
-   "neml": "1.5.4",
-   "commit": "292499e"
-  },
-  {
-   "date": "2026-12-26",
-   "python": "3.11.18",
-   "system": "Linux",
-   "numpy": "1.26.4",
-   "scipy": "1.12.0",
-   "torch": "2.2.2+cu121",
-   "neml": "1.5.4",
-   "commit": "2ee7a1a"
-  },
-  {
-   "date": "2026-12-26",
-   "python": "3.11.18",
-   "system": "Linux",
-   "numpy": "1.26.4",
-   "scipy": "1.12.0",
-   "torch": "2.2.2+cu121",
-   "neml": "1.5.4",
-   "commit": "86d7655"
-  },
-  {
-   "date": "2026-12-26",
-   "python": "3.11.18",
-   "system": "Linux",
-   "numpy": "1.26.4",
-   "scipy": "1.12.0",
-   "torch": "2.2.2+cu121",
-   "neml": "1.5.4",
-   "commit": "6eaf5d0"
-  },
-  {
-   "date": "2026-12-26",
-   "python": "3.11.18",
-   "system": "Linux",
-   "numpy": "1.26.4",
-   "scipy": "1.12.0",
-   "torch": "2.2.2+cu121",
-   "neml": "1.5.4",
-   "commit": "2f54e36"
+   "commit": "b17678a"
   }
  ],
  "claims": [
@@ -166,11 +76,9 @@
    "not_shown": "The rates of the solid elements are in the slow suite; T4 and T10 missed their registered limit on the coarse series and met it one refinement later. Elements of low order lock in bending and near incompressibility.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.problem is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "linear_buckling",
@@ -325,12 +233,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.stability is not the code of the confirmed run",
-    "toporlogy.fem.mesh.history is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "part_beyond_limit",
@@ -417,13 +322,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.history is not the code of the confirmed run",
-    "toporlogy.fem.mesh.part_history is not the code of the confirmed run",
-    "toporlogy.solvers.continuation is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "mean_stress",
@@ -496,11 +397,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.notches is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "history_newton",
@@ -566,12 +465,9 @@
    "not_shown": "No path following past a limit load, no contact inside this step, no inertia.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.history is not the code of the confirmed run",
-    "toporlogy.fem.mesh.kernels is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "mesh_factorisation",
@@ -637,11 +533,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.linear is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "chaboche_update",
@@ -794,13 +688,9 @@
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no result of tests/toporlogy/test_state_transfer.py::test_lp1_a_neck_in_calculix",
-    "no result of tests/toporlogy/test_state_transfer.py::test_lp2_a_rotation_on_top[1.5707963267948966]",
-    "no result of tests/toporlogy/test_state_transfer.py::test_lp2_a_rotation_on_top[2.5]"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "ellipticity_limits",
@@ -1779,16 +1669,9 @@
    "not_shown": "No adjoint of another program was compared, and no finite strain. One of eight Taylor series misses its registered order (1.76 instead of 1.8).",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.optimization.history_adjoint is not the code of the confirmed run",
-    "toporlogy.fem.mesh.history is not the code of the confirmed run",
-    "no result of tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[oblique]",
-    "no result of tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[ring]",
-    "no result of tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[tied]",
-    "no result of tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[warm]"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "mesh_responses",
@@ -1918,11 +1801,9 @@
    "not_shown": "Smaller jumps are not seen. The derivative through a jump itself is not available.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.optimization.history_adjoint is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "mass_and_axes",
@@ -2126,11 +2007,9 @@
    "not_shown": "Large deformations together with a large rotation. The effective mass of grid models was wrong before this work (+1.68 % on the coarsest mesh).",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.body_motion is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "counted_modes",
@@ -2183,11 +2062,9 @@
    "not_shown": "The frequencies of the continuum: the count is one of the discrete model. The target values of FV32 were read in the manual of another program, not in the NAFEMS report.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.modal_analysis is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "largest_response_of_a_band",
@@ -2240,11 +2117,9 @@
    "not_shown": "Damping itself is an input. No measured frequency response was compared: a prediction for a published impact test is registered and not yet evaluated.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.frequency_response is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "design_for_a_band",
@@ -2402,11 +2277,9 @@
    "not_shown": "Crossings that come in clusters at a narrow resonance; loads that are not Gaussian apart from the two corrections; a measured flight or test.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.multi_axis_random is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "rotating_structures",
@@ -3044,12 +2917,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.model is not the code of the confirmed run",
-    "toporlogy.fem.mesh.mortar is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "estimated_error",
@@ -3118,11 +2988,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.recovery is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "error_of_a_goal",
@@ -3193,20 +3061,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.recovery is not the code of the confirmed run",
-    "no confirmed run of toporlogy.fem.mesh.goals",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[force-T3]",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[force-T6]",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T3-6.0]",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T3-3.0]",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T6-3.0]",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number[mean motion]",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number[force of a support]",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number[motion of a point]"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "error_beyond_yield",
@@ -3275,23 +3132,9 @@
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.fem.mesh.adapt_history",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha6_a_hollow_sphere",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-half]",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-full]",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-half]",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-full]",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-back]",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[large strains-half]",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[large strains-full]",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[large strains-back]",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way[plane strain]",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way[round bar]",
-    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way[large strains]"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "thin_cells",
@@ -3386,23 +3229,9 @@
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.fem.mesh.solid_shell",
-    "no confirmed run of toporlogy.fem.mesh.wall",
-    "no result of tests/toporlogy/test_thin_cells.py::test_tc2_supported_plate_from_10_to_1000[0.0]",
-    "no result of tests/toporlogy/test_thin_cells.py::test_tc2_supported_plate_from_10_to_1000[0.6]",
-    "no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[Scordelis-Lo roof, R/t = 100]",
-    "no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[hemisphere with a hole, R/t = 250]",
-    "no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[pinched cylinder, R/t = 100]",
-    "no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[twisted beam, L/t = 37, along]",
-    "no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[twisted beam, L/t = 37, across]",
-    "no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[twisted beam, L/t = 3750, along]",
-    "no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[twisted beam, L/t = 3750, across]",
-    "no result of tests/toporlogy/test_thin_cells.py::test_tc4_a_panel_with_a_hole_in_calculix",
-    "no result of tests/toporlogy/test_thin_cells.py::test_tc10_a_channel_buckles_by_twisting"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "layered_walls",
@@ -3473,25 +3302,9 @@
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.fem.mesh.directions",
-    "no confirmed run of toporlogy.fem.mesh.joints",
-    "no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90-10-1]",
-    "no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90-100-1]",
-    "no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90/90/0-10-1]",
-    "no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90/90/0-100-1]",
-    "no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[sandwich-4-1]",
-    "no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[sandwich-10-1]",
-    "no result of tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[sandwich-100-1]",
-    "no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[0/90/90/0-4-12-1]",
-    "no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[0/90/90/0-4-16-4]",
-    "no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[0/90/90/0-100-12-1]",
-    "no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[0/90-4-12-2]",
-    "no result of tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[sandwich-10-12-1]",
-    "no result of tests/toporlogy/test_layered_solids.py::test_lm6_the_same_cells_in_calculix"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "stress_intensities",
@@ -3579,18 +3392,9 @@
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.fem.mesh.crack_front",
-    "no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[tension]",
-    "no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[pressure]",
-    "no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[shear]",
-    "no result of tests/toporlogy/test_crack_front.py::test_cf5_an_edge_crack_from_a_file",
-    "no result of tests/toporlogy/test_crack_front.py::test_cf4_the_energy_of_a_growing_crack",
-    "no result of tests/toporlogy/test_crack_growth.py::test_cg11_an_arc[30]",
-    "no result of tests/toporlogy/test_crack_growth.py::test_cg11_an_arc[60]"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "crack_growth",
@@ -3669,19 +3473,9 @@
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.core.crack_growth",
-    "no confirmed run of toporlogy.execution.part_growth",
-    "no confirmed run of toporlogy.fem.mesh.crack_front",
-    "no result of tests/toporlogy/test_crack_growth.py::test_cg7_cg8_through_a_plate",
-    "no result of tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way[30]",
-    "no result of tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way[45]",
-    "no result of tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way[60]",
-    "no result of tests/toporlogy/test_crack_growth.py::test_cg6_overloads_against_every_cycle[50]",
-    "no result of tests/toporlogy/test_crack_growth.py::test_cg6_overloads_against_every_cycle[500]"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "vibration_of_parts",
@@ -3751,19 +3545,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.modal_analysis is not the code of the confirmed run",
-    "toporlogy.fem.frequency_response is not the code of the confirmed run",
-    "toporlogy.fem.mesh.stability is not the code of the confirmed run",
-    "no confirmed run of toporlogy.fem.mesh.swing",
-    "no confirmed run of toporlogy.execution.vibration",
-    "no result of tests/toporlogy/test_common_dynamics.py::test_vr6_calculix",
-    "no result of tests/toporlogy/test_common_dynamics.py::test_vr9_a_plate_of_thin_cells",
-    "no result of tests/toporlogy/test_common_dynamics.py::test_vr2_a_beam_under_tension",
-    "no result of tests/toporlogy/test_common_dynamics.py::test_vr5_two_forces_two_places"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "effective_cells",
@@ -3839,20 +3623,9 @@
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.fem.rve",
-    "no confirmed run of toporlogy.fem.homogenization_fft",
-    "no confirmed run of toporlogy.fem.mesh.homogenization",
-    "no result of tests/toporlogy/test_rve.py::test_rv2_layers[fft]",
-    "no result of tests/toporlogy/test_rve.py::test_rv2_layers[mesh]",
-    "no result of tests/toporlogy/test_rve.py::test_rv6_levin[shape0]",
-    "no result of tests/toporlogy/test_rve.py::test_rv6_levin[shape1]",
-    "no result of tests/toporlogy/test_rve.py::test_rv8_a_checkerboard",
-    "no result of tests/toporlogy/test_rve.py::test_rv3_rv4_two_solvers[shape0]",
-    "no result of tests/toporlogy/test_rve.py::test_rv3_rv4_two_solvers[shape1]"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "numbers_that_scatter",
@@ -3907,17 +3680,9 @@
    "not_shown": "The distributions are statements of the file, and none was measured. Rare events need many draws; one in a thousand needs 3688 without a miss.",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.execution.part_scatter",
-    "no confirmed run of toporlogy.configuration.scatter_section",
-    "no confirmed run of toporlogy.optimization.uq",
-    "no result of tests/toporlogy/test_part_scatter.py::test_up2_up3_correlated_logarithms",
-    "no result of tests/toporlogy/test_part_scatter.py::test_up5_the_next_specimen[5]",
-    "no result of tests/toporlogy/test_part_scatter.py::test_up5_the_next_specimen[12]",
-    "no result of tests/toporlogy/test_part_scatter.py::test_up7_from_tests_to_a_part"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "order_and_budget",
@@ -3968,16 +3733,9 @@
    "not_shown": "An estimate is no bound. Meshes of a generator for three sizes follow no order. Time steps of a history with plastic flow seldom do.",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.core.error_budget",
-    "no confirmed run of toporlogy.fem.mesh.nested",
-    "no confirmed run of toporlogy.execution.mesh_study",
-    "no result of tests/toporlogy/test_error_budget.py::test_eb5_a_tube_with_a_known_answer",
-    "no result of tests/toporlogy/test_error_budget.py::test_eb7_a_sharp_corner",
-    "no result of tests/toporlogy/test_error_budget.py::test_eb6_a_published_value"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "parts_that_touch",
@@ -4064,22 +3822,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.model is not the code of the confirmed run",
-    "no confirmed run of toporlogy.fem.mesh.touching",
-    "no result of tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-Q4]",
-    "no result of tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-Q9]",
-    "no result of tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-T6]",
-    "no result of tests/toporlogy/test_touching.py::test_tf3_hertz[strain-Q4]",
-    "no result of tests/toporlogy/test_touching.py::test_tf3_hertz[strain-Q9]",
-    "no result of tests/toporlogy/test_touching.py::test_tf3_hertz[strain-T6]",
-    "no result of tests/toporlogy/test_touching.py::test_tf6_calculix[0.0-0.01]",
-    "no result of tests/toporlogy/test_touching.py::test_tf6_calculix[0.3-0.03]",
-    "no result of tests/toporlogy/test_touching.py::test_tf7_a_press_fit[Q9-0.0001]",
-    "no result of tests/toporlogy/test_touching.py::test_tf4_partial_slip"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "bolts_keep_their_length",
@@ -4135,15 +3880,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.model is not the code of the confirmed run",
-    "toporlogy.fem.mesh.part_history is not the code of the confirmed run",
-    "no result of tests/toporlogy/test_connections.py::test_bj1_a_joint_that_opens",
-    "no result of tests/toporlogy/test_connections.py::test_bj11_calculix",
-    "no result of tests/toporlogy/test_connections.py::test_bj9_a_bolt_that_yields_loses_its_preload"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "parts_reduced_one_by_one",
@@ -4221,25 +3960,9 @@
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.fem.component_modes",
-    "no result of tests/toporlogy/test_component_modes.py::test_cb5_a_free_beam_of_two_halves",
-    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[0-H8]",
-    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[0-T10]",
-    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[0-three]",
-    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[3-H8]",
-    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[3-T10]",
-    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[3-three]",
-    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[8-H8]",
-    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[8-T10]",
-    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[8-three]",
-    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[20-H8]",
-    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[20-T10]",
-    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[20-three]",
-    "no result of tests/toporlogy/test_component_modes.py::test_cb4b_a_band_with_a_proof"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "interface_transfer",
@@ -4314,26 +4037,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.mortar is not the code of the confirmed run",
-    "no confirmed run of toporlogy.fem.interface_map",
-    "no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[mortar-T4-1.8]",
-    "no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[mortar-H8-1.8]",
-    "no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[mortar-T10-2.7]",
-    "no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[nearest-T4-1.8]",
-    "no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[nearest-H8-1.8]",
-    "no result of tests/toporlogy/test_interface_map.py::test_im4_a_wave[nearest-T10-2.7]",
-    "no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T3]",
-    "no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T6]",
-    "no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[Q4]",
-    "no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[Q9]",
-    "no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T4]",
-    "no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T10]",
-    "no result of tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[H8]",
-    "no result of tests/toporlogy/test_interface_map.py::test_im5_two_systems_make_one"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "walls_that_turn_far",
@@ -4424,20 +4130,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.part_history is not the code of the confirmed run",
-    "no confirmed run of toporlogy.fem.mesh.thin_history",
-    "no confirmed run of toporlogy.fem.mesh.solid_shell",
-    "no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh7_hinged_roofs[12.7-cells0-table0]",
-    "no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh7_hinged_roofs[6.35-cells1-table1]",
-    "no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh8_a_roof_in_calculix",
-    "no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh4_a_cantilever",
-    "no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh10_the_plastic_moment[1-1.155-0.03]",
-    "no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh10_the_plastic_moment[2-1.0-0.02]",
-    "no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh10_the_plastic_moment[4-1.0-0.02]"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "stresses_before_the_loads",
@@ -4483,14 +4178,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.part_history is not the code of the confirmed run",
-    "no confirmed run of toporlogy.fem.mesh.measured",
-    "no result of tests/toporlogy/test_shells_shapes_stresses.py::test_rs2_what_a_free_strip_keeps",
-    "no result of tests/toporlogy/test_shells_shapes_stresses.py::test_rs5_a_welded_panel_in_calculix"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "large_models",
@@ -4626,14 +4316,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.iterative is not the code of the confirmed run",
-    "toporlogy.fem.mesh.matrix_free is not the code of the confirmed run",
-    "no result of tests/toporlogy/test_ladder.py::test_ld1_ld2_ld6_two_solvers[4-T10]",
-    "no result of tests/toporlogy/test_ladder.py::test_ld1_ld2_ld6_two_solvers[12-H8]"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "directional_yield",
@@ -4772,27 +4457,9 @@
    "not_shown": "Right after the change the state differs by 2 to 6 per cent on these meshes. Nothing is moved for a law whose crack band differs from cell to cell.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.part_history is not the code of the confirmed run",
-    "no confirmed run of toporlogy.fem.mesh.transfer",
-    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2]",
-    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Chaboche]",
-    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Drucker-Prager]",
-    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Perzyna]",
-    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[creep]",
-    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, plane stress]",
-    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, large]",
-    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, large, plane strain]",
-    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, large, plane stress]",
-    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Perzyna, large]",
-    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[pores, large]",
-    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[viscoelastic, large]",
-    "no result of tests/toporlogy/test_state_transfer.py::test_ts4_a_finer_mesh_goes_on[small]",
-    "no result of tests/toporlogy/test_state_transfer.py::test_ts4_a_finer_mesh_goes_on[large]",
-    "no result of tests/toporlogy/test_state_transfer.py::test_ts4_a_finer_mesh_goes_on[plane stress]"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "first_terms_of_large_displacements",
@@ -4848,18 +4515,9 @@
    "not_shown": "Shells with many buckling shapes at nearly the same load. The third term is missing for models with reference points, and nothing is calculated after an iterative solution.",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.fem.mesh.second_order",
-    "no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[stress]",
-    "no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[strain]",
-    "no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[solid]",
-    "no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[ring]",
-    "no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[cells]",
-    "no result of tests/toporlogy/test_assumptions.py::test_as2_closed_forms_of_beams",
-    "no result of tests/toporlogy/test_assumptions.py::test_as5_a_ring_in_water"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "material_calibration",
@@ -5049,12 +4707,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.planar is not the code of the confirmed run",
-    "toporlogy.core.drawing is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "filled_solids",
@@ -5184,13 +4839,9 @@
    "not_shown": "LE10 is 1.8 % away on the mesh of the file. The target of LE11 is itself 0.6 % away from the converged value. Benchmarks for plasticity, contact and shells.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.execution.analyse is not the code of the confirmed run",
-    "toporlogy.configuration.analysis is not the code of the confirmed run",
-    "toporlogy.fem.mesh.model is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "heat_in_parts",
@@ -5261,11 +4912,9 @@
    "not_shown": "Radiation, melting. Convection differs by 9e-4 from CalculiX, which integrates it with three points per face.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.problem is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "heat_in_time",
@@ -5433,12 +5082,9 @@
    "not_shown": "Creep and other laws that act over time in a hot part; a Poisson's ratio that changes; a measured part.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.model is not the code of the confirmed run",
-    "toporlogy.configuration.analysis is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "part_life",
@@ -5534,13 +5180,9 @@
    "not_shown": "The life of a real part: the curves are invented and no measured life was compared. Effects of the order of the loads, local yielding, cracks that grow, surfaces, welds and heat.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.core.fatigue is not the code of the confirmed run",
-    "toporlogy.execution.part_fatigue is not the code of the confirmed run",
-    "no result of tests/toporlogy/test_life_from_states.py::test_lh2_yielded_once"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "cad_meshes",
@@ -5704,13 +5346,9 @@
    "not_shown": "A measured piece of rubber. Bodies of revolution at large strains, shells, softening after the first stretch, tearing.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.kernels is not the code of the confirmed run",
-    "toporlogy.fem.mesh.history is not the code of the confirmed run",
-    "toporlogy.fem.mesh.model is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   }
  ]
 }
