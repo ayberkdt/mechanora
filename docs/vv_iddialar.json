@@ -3548,6 +3548,163 @@
    ]
   },
   {
+   "id": "walls_that_turn_far",
+   "statement": "Thin cells follow plates and shells through large turns, over their largest load and, with a law that yields, to the load that a crooked panel carries.",
+   "equation": "E_ij = (g_i g_j - G_i G_j)/2 at chosen places + M alpha, integral(M^T S) dV = 0 in every cell; the law sees sqrt(I + 2 E)",
+   "written_in": "docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md",
+   "assumptions": [
+    "isotropic_stiffness",
+    "rigid_supports",
+    "stress_free_start"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.thin_history:ThinHistory",
+    "toporlogy.fem.mesh.solid_shell:ThinCells",
+    "toporlogy.fem.mesh.part_history:PartHistory"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_sh7_hinged_roofs",
+     "kind": "published",
+     "shows": "largest load of a hinged roof 6.35 thick over the tabulated one",
+     "number": "0.9987",
+     "record": "docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md",
+     "cases": [
+      "12.7-cells0-table0",
+      "6.35-cells1-table1"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_sh8_a_roof_in_calculix",
+     "kind": "external_solver",
+     "shows": "largest difference of the load along the path of the roof 12.7 thick from C3D20R cells of CalculiX, per cent of the largest load",
+     "number": "1.17",
+     "record": "docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_sh4_a_cantilever",
+     "kind": "analytic",
+     "shows": "largest difference from the elastica, deflections up to two thirds of the length, per cent",
+     "number": "0.14",
+     "record": "docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_sh10_the_plastic_moment",
+     "kind": "analytic",
+     "shows": "moment of a strip that has yielded all through, one cell across, over the theory",
+     "number": "1.1547",
+     "record": "docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md",
+     "cases": [
+      "1-1.155-0.03",
+      "2-1.0-0.02",
+      "4-1.0-0.02"
+     ],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "eight-node cells, one or more across a wall 10 to 300 times as wide as thick",
+   "not_shown": "No experiment was compared. The tables come from another shell element, and two solids agree with each other better than with them (2.5 %). A quarter of a part knows symmetric shapes only. One cell across a wall that yields in bending carries 15 % too much.",
+   "sources": [
+    {
+     "key": "sze_2004",
+     "used": ""
+    },
+    {
+     "key": "dvorkin_bathe_1984",
+     "used": ""
+    },
+    {
+     "key": "betsch_stein_1995",
+     "used": ""
+    },
+    {
+     "key": "simo_rifai_1990",
+     "used": ""
+    },
+    {
+     "key": "magisano_2017",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.part_history is not the code of the confirmed run",
+    "no confirmed run of toporlogy.fem.mesh.thin_history",
+    "no confirmed run of toporlogy.fem.mesh.solid_shell",
+    "no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh7_hinged_roofs[12.7-cells0-table0]",
+    "no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh7_hinged_roofs[6.35-cells1-table1]",
+    "no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh8_a_roof_in_calculix",
+    "no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh4_a_cantilever",
+    "no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh10_the_plastic_moment[1-1.155-0.03]",
+    "no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh10_the_plastic_moment[2-1.0-0.02]",
+    "no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh10_the_plastic_moment[4-1.0-0.02]"
+   ]
+  },
+  {
+   "id": "stresses_before_the_loads",
+   "statement": "A part starts from the balanced stress field that is nearest to the given one, and the part of the given field that was taken away is told.",
+   "equation": "free strain -D^-1 s0, equilibrium without loads: the projection of s0 on the fields in balance in the norm of the energy",
+   "written_in": "docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md",
+   "assumptions": [
+    "isotropic_stiffness"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.part_history:PartHistory",
+    "toporlogy.fem.mesh.part_history:Settled",
+    "toporlogy.fem.mesh.measured:Measured"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_rs2_what_a_free_strip_keeps",
+     "kind": "analytic",
+     "shows": "stress left in the middle of a free strip against the field less its mean and linear part, over the size of the field",
+     "number": "1.5e-8",
+     "record": "docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_rs5_a_welded_panel_in_calculix",
+     "kind": "external_solver",
+     "shows": "largest force of a panel with stresses along its welds, MPa of its section (CalculiX 222.9)",
+     "number": "224.3",
+     "record": "docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "stresses with elastic strains below a tenth; histories with small and large displacements",
+   "not_shown": "A measurement of one component, or of a part of a section, says nothing of the others; they are taken as zero, and the balance takes away what does not fit. Linear calculations and buckling do not know these stresses. No measured field was compared.",
+   "sources": [
+    {
+     "key": "duchon_1977",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.part_history is not the code of the confirmed run",
+    "no confirmed run of toporlogy.fem.mesh.measured",
+    "no result of tests/toporlogy/test_shells_shapes_stresses.py::test_rs2_what_a_free_strip_keeps",
+    "no result of tests/toporlogy/test_shells_shapes_stresses.py::test_rs5_a_welded_panel_in_calculix"
+   ]
+  },
+  {
    "id": "large_models",
    "statement": "The multigrid solver for general meshes gives the displacements and frequencies of the direct solvers, with a number of iterations that hardly grows with the size.",
    "equation": "conjugate gradients with smoothed aggregation on the rigid motions, quadratic cells over their linear ones",

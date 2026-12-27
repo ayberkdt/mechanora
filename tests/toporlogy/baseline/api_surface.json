@@ -1452,6 +1452,7 @@
     "heat_model",
     "holds_volume",
     "is_elastic",
+    "measured_stresses",
     "mesher",
     "part_history",
     "setup",
@@ -2172,6 +2173,23 @@
   "is_laminate_config": "is_laminate_config(raw)",
   "laid_study": "laid_study(r,thickness,half,core,refine)",
   "resolve_laminate": "resolve_laminate(raw)"
+ },
+ "toporlogy.configuration.measured_section": {
+  "Deviation": {
+   "attrs": [
+    "of"
+   ],
+   "class": "Deviation"
+  },
+  "STRESS_NAMES": "<tuple>",
+  "Stresses": {
+   "attrs": [
+    "at"
+   ],
+   "class": "Stresses"
+  },
+  "read_deviation": "read_deviation(q,path,folder,dim,errors)",
+  "read_stresses": "read_stresses(q,path,folder,dim,plane,errors)"
  },
  "toporlogy.configuration.mesh_build": {
   "MESH_KEYS": "<tuple>",
@@ -6875,6 +6893,17 @@
   },
   "why_not": "why_not(problem)"
  },
+ "toporlogy.fem.mesh.measured": {
+  "AROUND": "<int>",
+  "Measured": {
+   "attrs": [
+    "at"
+   ],
+   "class": "Measured"
+  },
+  "REACH": "<float>",
+  "beside": "beside(mesh,facets,points)"
+ },
  "toporlogy.fem.mesh.mesh": {
   "MIDDLE": "<dict>",
   "Mesh": {
@@ -7145,6 +7174,7 @@
     "plastic_strain",
     "reaction",
     "remote",
+    "settled",
     "state",
     "stopped",
     "stress",
@@ -7163,20 +7193,28 @@
     "reset",
     "restore",
     "run",
+    "settled_at",
     "stress_there",
     "t"
    ],
    "class": "PartHistory"
   },
   "PartState": {
-   "attrs": [],
+   "attrs": [
+    "extra"
+   ],
    "class": "PartState"
   },
   "Path": {
    "attrs": [],
    "class": "Path"
   },
-  "same_laws": "same_laws(a,b)"
+  "Settled": {
+   "attrs": [],
+   "class": "Settled"
+  },
+  "same_laws": "same_laws(a,b)",
+  "to_points": "to_points(ref,own,x)"
  },
  "toporlogy.fem.mesh.phase_field": {
   "PhaseFieldProblem": {
@@ -7426,9 +7464,12 @@
  "toporlogy.fem.mesh.solid_shell": {
   "ThinCells": {
    "attrs": [
+    "displaced",
     "free",
     "matrix",
-    "prestress"
+    "more",
+    "prestress",
+    "shape_gradient"
    ],
    "class": "ThinCells"
   },
@@ -7446,7 +7487,7 @@
   "added_stiffness": "added_stiffness(solution,case,turning)",
   "arms_stiffness": "arms_stiffness(solution,c)",
   "buckling": "buckling(solution,case,n,held)",
-  "deviated": "deviated(mesh,moves)",
+  "deviated": "deviated(mesh,moves,by)",
   "mode_errors": "mode_errors(m,frequencies,shapes,solution,case)",
   "modes_under": "modes_under(solution,case,n)",
   "turned_pressures": "turned_pressures(solution,case)",
@@ -7455,6 +7496,23 @@
  "toporlogy.fem.mesh.stuffing": {
   "dihedral_angles": "dihedral_angles(mesh)",
   "tetrahedra": "tetrahedra(shape,size,element,named,sharp,fit,bounds,pieces,max_loss)"
+ },
+ "toporlogy.fem.mesh.thin_history": {
+  "ThinHistory": {
+   "attrs": [
+    "back",
+    "checkpoint",
+    "forces",
+    "forget",
+    "gradient",
+    "keep",
+    "reset",
+    "respond",
+    "restore",
+    "solved"
+   ],
+   "class": "ThinHistory"
+  }
  },
  "toporlogy.fem.mesh.topology": {
   "MeshReport": {

@@ -4,6 +4,15 @@
  "summary": "K = integral(B^T D B), B = B~ - M H^-1 L: transverse shear from the middles of the edges, thickness strain from the corners of the middle plane, eight added strains eliminated in every cell",
  "implementations": [
   {
+   "symbol": "toporlogy.fem.mesh.solid_shell.ThinCells.displaced"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.solid_shell.ThinCells.more"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.solid_shell.ThinCells.shape_gradient"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.solid_shell.ThinCells.matrix"
   },
   {

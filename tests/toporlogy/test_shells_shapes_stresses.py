@@ -48,9 +48,14 @@ def gutter(cells=(6, 4, 2)):
     return bent(cells, lambda a, b, c: ((40.0 + 2.0 * c) * np.sin(1.2 * a), 30.0 * b, (40.0 + 2.0 * c) * np.cos(1.2 * a)))[0]
 
 
-def turn(angle, axis):
+def across(axis):
+    """v × as a matrix."""
     v = np.asarray(axis, float) / np.linalg.norm(axis)
-    X = np.array([[0.0, -v[2], v[1]], [v[2], 0.0, -v[0]], [-v[1], v[0], 0.0]])
+    return np.array([[0.0, -v[2], v[1]], [v[2], 0.0, -v[0]], [-v[1], v[0], 0.0]])
+
+
+def turn(angle, axis):
+    X = across(axis)
     return np.eye(3) + math.sin(angle) * X + (1.0 - math.cos(angle)) * X @ X
 
 
@@ -58,20 +63,27 @@ def turn(angle, axis):
 def test_sh1_a_rigid_turn(law):
     m = gutter()
     p = PartHistory(ElasticModel(m, Elastic(E, NU), thin=True), law, large=True)
-    Q = turn(math.radians(100.0), [1.0, 2.0, -0.5])
+    axis, angle, times = [1.0, 2.0, -0.5], math.radians(100.0), np.linspace(0.0, 1.0, 51)
+    Q, V = turn(angle, axis), across(axis)
     u = m.points @ (Q - np.eye(3)).T + [30.0, -20.0, 5.0]
     f = np.abs(p.hp.linearize(u.ravel(), TimeStep(0.0, 1.0))[0]).max() / (E * 2.0)
     out = []
     for q in (np.eye(3), Q):
-        a = ElasticModel(m, Elastic(E, NU), thin=True).fix("left", value=lambda x, q=q: x @ (q - np.eye(3)).T, case="turn")
-        a.traction("right", q @ np.array([0.0, 4.0, 12.0]), case="F")
-        s = PartHistory(a, law, large=True).run({"turn": Course([0, 1], [0, 1]) if q is Q else 0.0, "F": Course([1, 2], [0, 1])} if q is Q else {
-            "F": Course([1, 2], [0, 1])}, 0.02 if q is Q else 0.25, {"end": 2.0})
+        a = ElasticModel(m, Elastic(E, NU), thin=True).fix("left")
+        if q is Q:                                                     # sin φ V + (1 − cos φ) V² is a turn at every step, φ (Q − I) is none
+            a = ElasticModel(m, Elastic(E, NU), thin=True).fix("left", value=lambda x: x @ V.T, case="sine").fix(
+                "left", value=lambda x: x @ (V @ V).T, case="cosine")
+        a.traction("right", q @ np.array([0.0, 4.0, 12.0]) * (1.0 if law is None else 0.33), case="F")                # it carries 0.37
+        turned = {"sine": Course(times, np.sin(angle * times)), "cosine": Course(times, 1.0 - np.cos(angle * times))} if q is Q else {}
+        p, courses = PartHistory(a, law, large=True), {**turned, "F": Course([1, 2], [0, 1])}
+        p.run(courses, 0.02 if turned else 1.0, {"turned": 1.0})
+        s = p.run(courses, 0.1, {"end": 2.0})                                                      # the same steps for both
         out.append((s.displacement("end") + m.points) @ q)
         plastic = s.log[-1]["plastic strain"]
     way = np.abs(out[0] - m.points).max()
     print("SH1", f, "way", way, "difference", np.abs(out[1] - out[0]).max() / way, "plastic", plastic)
     assert f < 1e-10 and way > 1.0 and (law is None or plastic > 1e-3)
+    assert np.abs(out[1] - out[0]).max() < 1e-6 * way
 
 
 @pytest.mark.parametrize("name", ["elastic, large", "metal, large", "metal, small"])
@@ -412,8 +424,9 @@ def test_tl2_a_heated_strut():
     middle = np.abs(at[:, 2] - 0.5) < 1e-9
     picked(m, ends=middle & ((at[:, 0] < 1e-9) | (at[:, 0] > 1 - 1e-9)), mid=middle & (np.abs(at[:, 0] - 0.5) < 1e-9))
     alpha = 1e-5
+    slowly = Course([0.0, 1.0, 1.9], [0.0, 0.1, 1.0])                       # it turns aside at 8 K; a step over that may end on either side
     s = PartHistory(ElasticModel(m, Elastic(E, 0.0, alpha=alpha), thin=True).fix("ends").temperature(300.0, case="hot"), large=True).run(
-        {"hot": ONCE}, 0.05, {f"{k}": k / 10 for k in range(1, 11)})
+        {"hot": slowly}, 0.05, {f"{k}": 0.9 + 0.1 * k for k in range(1, 11)})
     for k in range(1, 11):
         a = a0 + s.displacement(f"{k}")[m.node_sets["mid"], 2].mean()
         need = (math.pi ** 2 * (a * a - a0 * a0) / (4 * L * L) + (math.pi / L) ** 2 * t * t / 12.0 * (1.0 - a0 / a)) / alpha
@@ -494,7 +507,7 @@ def test_ms3_three_kinds_of_tables(tmp_path):
     for name, (head, columns) in tables.items():
         (tmp_path / name).write_text(head + "\n" + "\n".join((";" if ";" in head else ",").join(
             f"{v:.9g}".replace(".", ",") if ";" in head else f"{v:.9g}" for v in row) for row in zip(*columns, strict=True)) + "\n")
-        (tmp_path / "a.yaml").write_text(PLATE + f"imperfection: [{{file: {name}{'' if name == 'ways.csv' else ', where: front'}, factor: 0.5}}]\n")
+        (tmp_path / "a.yaml").write_text(PLATE + f"imperfection: [{{file: {name}{'' if name == 'ways.csv' else ', where: upper'}, factor: 0.5}}]\n")
         o = run_analysis(read_analysis(tmp_path / "a.yaml"))
         X[name] = o.model.mesh.points
         q = o.summary["imperfection"][0]
@@ -512,12 +525,12 @@ def test_ms4_wrong_tables(tmp_path):
             "odd.csv": "x,y,z,up\n0,0,2,1\n", "none.csv": "dz\n1\n", "line.csv": "x,n\n0,1\n", "stress.csv": "y,xx\n0,1\n60,-1\n", "only.csv": "y\n0\n1\n"}
     for name, text in good.items():
         (tmp_path / name).write_text(text)
-    im = [({"file": "scan.csv"}, "imperfection.0.where", "is missing"), ({"file": "far.csv", "where": "front"}, "imperfection.0.file", "away from the face"),
-          ({"file": "both.csv", "where": "front"}, "imperfection.0.file", "not both"), ({"file": "odd.csv"}, "imperfection.0.file", "no column 'up'"),
-          ({"file": "none.csv"}, "imperfection.0.file", "needs the places"), ({"file": "line.csv", "where": "front"}, "imperfection.0.file", "all of x, y, z"),
+    im = [({"file": "scan.csv"}, "imperfection.0.where", "is missing"), ({"file": "far.csv", "where": "upper"}, "imperfection.0.file", "away from the face"),
+          ({"file": "both.csv", "where": "upper"}, "imperfection.0.file", "not both"), ({"file": "odd.csv"}, "imperfection.0.file", "no column 'up'"),
+          ({"file": "none.csv"}, "imperfection.0.file", "needs the places"), ({"file": "line.csv", "where": "upper"}, "imperfection.0.file", "all of x, y, z"),
           ({"file": "gone.csv"}, "imperfection.0.file", "gone.csv"), ({"file": "scan.csv", "where": "roof"}, "imperfection.0.where", "roof"),
-          ({"file": "scan.csv", "where": "front", "size": 1}, "imperfection.0.size", "buckling shape"), ({"case": "push"}, "imperfection.0.size", "is missing"),
-          ({"case": "push", "size": 1, "where": "front"}, "imperfection.0.where", "measured deviation")]
+          ({"file": "scan.csv", "where": "upper", "size": 1}, "imperfection.0.size", "buckling shape"), ({"case": "push"}, "imperfection.0.size", "is missing"),
+          ({"case": "push", "size": 1, "where": "upper"}, "imperfection.0.where", "measured deviation")]
     rs = [({"file": "stress.csv", "xx": 1}, "residual.0", "one of the two"), ({}, "residual.0", "one of the two"), ({"file": "only.csv"}, "residual.0.file", "needs stresses"),
           ({"xx": 1, "region": "weld"}, "residual.0.region", "weld"), ({"file": "odd.csv"}, "residual.0.file", "no column 'up'")]
     for section, cases in (("imperfection", im), ("residual", rs)):

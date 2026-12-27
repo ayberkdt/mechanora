@@ -1,0 +1,164 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.walls_that_turn_far",
+ "summary": "E_ij = (g_i g_j - G_i G_j)/2 at chosen places + M alpha, integral(M^T S) dV = 0 in every cell; the law sees sqrt(I + 2 E)",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.thin_history.ThinHistory.reset"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.thin_history.ThinHistory.keep"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.thin_history.ThinHistory.forget"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.thin_history.ThinHistory.back"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.thin_history.ThinHistory.gradient"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.thin_history.ThinHistory.respond"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.thin_history.ThinHistory.solved"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.thin_history.ThinHistory.forces"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.thin_history.ThinHistory.checkpoint"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.thin_history.ThinHistory.restore"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.solid_shell.ThinCells.displaced"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.solid_shell.ThinCells.more"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.solid_shell.ThinCells.shape_gradient"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.solid_shell.ThinCells.matrix"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.solid_shell.ThinCells.prestress"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.solid_shell.ThinCells.free"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.reset"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.fingerprint"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.checkpoint"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.restore"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.calm"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.gradients"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.stress_there"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.normal_stresses"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.run"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-SZE-2004",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: parts read"
+  },
+  {
+   "reference_id": "REF-DVORKIN-BATHE-1984",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: abstract only"
+  },
+  {
+   "reference_id": "REF-BETSCH-STEIN-1995",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  },
+  {
+   "reference_id": "REF-SIMO-RIFAI-1990",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  },
+  {
+   "reference_id": "REF-MAGISANO-2017",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.isotropic_stiffness",
+   "kind": "analytic",
+   "description": "The stiffness is the same in all directions. Otherwise: Rolled, printed, cast and fibrous materials are stiffer in one direction than in another.",
+   "checker": null
+  },
+  {
+   "id": "A.rigid_supports",
+   "kind": "analytic",
+   "description": "Supports do not give way, and what is held is held all over its face. Otherwise: A real fixture gives way: the part moves further, its frequencies are lower, and the stress beside the support is another one.",
+   "checker": null
+  },
+  {
+   "id": "A.stress_free_start",
+   "kind": "analytic",
+   "description": "The part is free of stress before it is loaded. Otherwise: Stresses from casting, welding, printing or rolling add to those of the loads; yielding, buckling and fatigue begin earlier or later.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: eight-node cells, one or more across a wall 10 to 300 times as wide as thick. Not shown: No experiment was compared. The tables come from another shell element, and two solids agree with each other better than with them (2.5 %). A quarter of a part knows symmetric shapes only. One cell across a wall that yields in bending carries 15 % too much."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.walls_that_turn_far#main",
+   "proposition": "Thin cells follow plates and shells through large turns, over their largest load and, with a law that yields, to the load that a crooked panel carries.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_shells_shapes_stresses.py::test_sh7_hinged_roofs[12.7-cells0-table0]",
+      "test_shells_shapes_stresses.py::test_sh7_hinged_roofs[6.35-cells1-table1]",
+      "test_shells_shapes_stresses.py::test_sh8_a_roof_in_calculix",
+      "test_shells_shapes_stresses.py::test_sh4_a_cantilever",
+      "test_shells_shapes_stresses.py::test_sh10_the_plastic_moment[1-1.155-0.03]",
+      "test_shells_shapes_stresses.py::test_sh10_the_plastic_moment[2-1.0-0.02]",
+      "test_shells_shapes_stresses.py::test_sh10_the_plastic_moment[4-1.0-0.02]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

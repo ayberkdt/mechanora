@@ -251,6 +251,9 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
 - **Fibres and layers.** `material: {orthotropic: {E, nu, G}}` has directions of its own, `plies: [{thickness, angle}]`
   stacks them through a wall, flat or curved. Stresses come along the fibres (`s11`, `s22`, `s12`), and between two
   layers from the forces that they put on each other (`joint: shear`), which is right with one row of cells per ply.
+- **Thin walls that give way.** Thin cells follow a shell through large turns and yielding, over its largest load and
+  back. The part may start as crooked as a table or a scan says and with the stresses that a weld left in it; the result
+  says how much of them could be in balance, and where another path begins that the calculation did not follow.
 - **Cracks.** A line in a drawing, or the face between two regions, is opened as a crack (`cracks`). K_I, K_II and K_III
   come at the tip or along a front of any shape, from several rings around it that have to agree, and a limit compares
   them with the toughness, unless the faces press on each other or too much of the part yields.
@@ -270,7 +273,7 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   number above -1 and below 0.5`. `analyse FILE --check` stops after the mesh; `analyse --keys load` shows what a load
   can be.
 
-28 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
+29 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
 [`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`. What was built for this in
 which order, against which registered limits and with which misses: [`docs/foundation_plan/`](docs/foundation_plan/README.md).
 

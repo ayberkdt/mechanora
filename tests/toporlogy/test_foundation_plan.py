@@ -229,6 +229,7 @@ def test_v01_5_gates_are_worked_out() -> None:
     for i, t in tasks.items():
         if t["gate"] <= "G1":
             some["tasks"][i]["now"] = DONE
+    some["tasks"]["T06"]["now"] = "PARTIAL"
     assert gates(some, tasks)["G1"][2] and not gates(some, tasks)["G2"][2]
     some["tasks"]["V02"]["now"] = "PARTIAL"
     assert not gates(some, tasks)["G0"][2] and not gates(some, tasks)["G1"][2]              # no gate opens over a gap

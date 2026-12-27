@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 28 |
+| PARTIAL | bir bölümü var | 56 | 27 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 39 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 40 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,13 +20,13 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 23 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: T06, C07, D01, F06, F07, L04, M08, S06, S07, V05, V06, A01, H03.
+Önkoşulları bitmiş işler, planın sırasıyla: C07, D01, F06, F07, L04, M08, S06, S07, V05, V06, A01, H03.
 
 ## Denetimde koşulan iddialar
 
@@ -356,7 +356,7 @@ G3 · **PARTIAL** · önkoşul: C02, M01, M06, S03
 
 ## WP04 — Structural Mechanics & Structural Stability
 
-4 PARTIAL, 3 EXISTING_VERIFIED.
+3 PARTIAL, 4 EXISTING_VERIFIED.
 
 ### T01 — Tek modelden doğrusal parça ve yük durumları
 
@@ -399,15 +399,15 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T01, S05, T02
 
 ### T06 — Postbuckling, geometric defects and limit load
 
-G2 · **PARTIAL** · önkoşul: T02, T05, S04, C04
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T02, T05, S04, C04
 
-- **Var:** Koiter katsayıları, kusurlu yapının en büyük yükü ve en kötü kusur, elastika (ızgara); kabukta orta dönmeler; yay uzunluğu (ızgara, kabuk, parça); genel ağda ve analiz dosyasında burkulma biçiminde sapma, akma ve büyük yer değiştirmeyle limit yük ve ötesi.
-- **Eksik:** ölçülmüş sapma dosyadan okunamıyor; artık gerilme yok; ince kabuğun çökmesi yayımlanmış sonuçla karşılaştırılmadı.
-- **Bu programda:** Analiz dosyasındaki parça çiziminden sapabiliyor ve limit yükünün ötesine izlenebiliyor: basık kemerin yayılması kapalı biçimin 0,990'ı, yana devrilmesi 0,971'i, bütün yolu %1,1 içinde; sapmaya duyarlığın üssü 0,654 (kuram 2/3); eğri kolon ve kemerin limit yük ötesindeki noktaları CalculiX ile 4e-7 içinde; dallanma olan aralık söyleniyor. Karar: PARTIAL.
-- Dilim: [FD_T06_crooked_parts](../foundations/prereg/FD_T06_crooked_parts.md), [FD_S04_beyond](../foundations/prereg/FD_S04_beyond.md)
-- Kod: `fem/mesh/stability.py:deviated`, `fem/mesh/part_history.py:PartHistory`, `fem/mesh/part_history.py:Beyond`, `fem/koiter.py:PostBuckling`, `fem/imperfect.py:ImperfectStructure`, `fem/shell_nonlinear.py:NonlinearShell`
-- Test: `test_crooked_parts.py`, `test_beyond.py`, `test_imperfections.py`, `test_imperfection.py`, `test_imperfect_panel.py`, `test_cylinder.py`
-- İddia: `imperfection_sensitivity`, `imperfect_panel`, `part_beyond_limit`
+- **Var:** Koiter katsayıları, kusurlu yapının en büyük yükü ve en kötü kusur; yay uzunluğu; burkulma biçiminde ya da ölçülmüş (yer değiştirme, normal, tarama) sapma; dengelenmiş artık gerilme; ince hücrelerle büyük dönme ve akma; büyük yer değiştirmede sıcaklık; dallanan yolun adı; yer değiştirmeyle itilen parçanın en büyük kuvveti.
+- **Eksik:** ikinci yol izlenmiyor (adı veriliyor, sapma oraya götürüyor); doğrusal hesapta ve burkulmada artık gerilme yok; ölçülmüş bir kabuk çökmesiyle karşılaştırma yok.
+- **Bu programda:** İnce hücreler artık geçmişte de var: istenildiği kadar dönüyor ve her yasayla akıyor. Menteşeli çatının çökmesi yayımlanmış çizelgenin 0,977 ve 0,9987'si (12,7 ve 6,35 mm), geri sıçrama dahil; aynı çatı CalculiX katısıyla yol boyunca %1,2 içinde. Akan levhanın en büyük yükü CalculiX ile %0,5, kaynak gerilmesiyle %0,6. Bütün çatı, tepe yükünden önce başka bir yola ayrıldığını söylüyor (0,18; kalınlığın %1'i kadar sapmayla 0,180, sapmasız 0,206). Ölçülmüş sapma üç tür çizelgeden, kaynak gerilmesi dosyadan; dengeye ne kadarının girdiği yazılıyor Karar: PASS.
+- Dilim: [FD_T06_crooked_parts](../foundations/prereg/FD_T06_crooked_parts.md), [FD_S04_beyond](../foundations/prereg/FD_S04_beyond.md), [FD_T06b_shells_shapes_stresses](../foundations/prereg/FD_T06b_shells_shapes_stresses.md)
+- Kod: `fem/mesh/thin_history.py:ThinHistory`, `fem/mesh/part_history.py:PartHistory`, `fem/mesh/part_history.py:Settled`, `fem/mesh/part_history.py:Beyond`, `fem/mesh/measured.py:Measured`, `configuration/measured_section.py:read_deviation`, `fem/mesh/stability.py:deviated`, `fem/koiter.py:PostBuckling`, `fem/imperfect.py:ImperfectStructure`, `fem/shell_nonlinear.py:NonlinearShell`
+- Test: `test_shells_shapes_stresses.py`, `test_crooked_parts.py`, `test_beyond.py`, `test_imperfections.py`, `test_imperfection.py`, `test_imperfect_panel.py`, `test_cylinder.py`
+- İddia: `imperfection_sensitivity`, `imperfect_panel`, `part_beyond_limit`, `walls_that_turn_far`, `stresses_before_the_loads`
 - Eski dilimler: DY21, SD11, SD12
 
 ### T03 — Contact mechanics production integration

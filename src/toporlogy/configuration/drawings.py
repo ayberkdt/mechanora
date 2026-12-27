@@ -205,7 +205,7 @@ def read_outline(s: Mapping[str, Any], path: str, errors: list[tuple[str, str]])
             loop = sides_of({k: x for k, x in v.items() if k != "region"}, f"{path}.inside.{i}", errors, f"{region}.")
             if loop:
                 o.inside(loop, str(region))
-        for name, v in (s["lines"] or {}).items():
+        for name, v in (s.get("lines") or {}).items():
             sides = line_of(v, f"{path}.lines.{name}", errors)
             if sides:
                 o.line(sides, str(name))

@@ -1535,6 +1535,7 @@
     "ring"
    ],
    "layers": 2.0,
+   "lines": null,
    "marks": null,
    "near": {
     "pin": 0.7

@@ -31,8 +31,9 @@ equations had foreseen, S′ = S + ∂S/∂u δu, not with those that the law sa
 is Newton's method for displacements and stresses as two unknowns, with the stresses gone from the equations (Magisano,
 Leonetti and Garcea 2017); forces, and so the result, do not know of it.
 
-**Yielding through the thickness.** A cell has two points across the wall. A wall that yields in bending needs several
-cells: with one the plastic moment is reached where it should begin, with four it is a few per cent off (see the tests).
+**Yielding through the thickness.** A cell has two points across the wall, at ± t/√12 from its middle. With one cell
+the moment of a wall that has yielded all through is 2/√3 = 1.155 of what it should be. With two it is right, and so is
+every even number; the first yield at the surface comes a little late with few of them.
 """
 from __future__ import annotations
 
@@ -52,9 +53,9 @@ __all__ = ["ThinHistory"]
 
 _ROUNDS = 25
 _ENOUGH = 1e-11                                          # work on M over that of the amounts of its parts
-_DUST = 2e-13                                                          # strains that are rounding: Ê is a part of 1
+_DUST = 1e-14                                                     # strain that is rounding: laws see F, whose size is 1
 _BLOCK = 1024                                                                    # cells at once (9 kB of matrices each)
-_REMEMBER = 40000                                             # more cells than that go without the foreseen stresses
+_REMEMBER = 20000                  # more cells than that go without the foreseen stresses, and make their matrices anew
 
 
 def _tensor(e: np.ndarray) -> np.ndarray:
@@ -66,11 +67,13 @@ def _tensor(e: np.ndarray) -> np.ndarray:
 
 
 def _stretch(e: np.ndarray) -> np.ndarray:
-    """Û = (I + 2 Ê)^½ of Voigt strains Ê (…, 6)."""
-    w, v = np.linalg.eigh(np.eye(3) + 2.0 * _tensor(e))
-    if not (np.isfinite(w).all() and w.min(initial=1.0) > 0.0):
+    """Û − I = (I + 2 Ê)^½ − I of Voigt strains Ê (…, 6), with all digits of a small strain."""
+    if not np.isfinite(e).all():
         raise InadmissibleState("a thin cell is turned inside out")
-    return np.asarray(np.einsum("...ik,...k,...jk->...ij", v, np.sqrt(w), v))
+    w, v = np.linalg.eigh(_tensor(e))
+    if not w.min(initial=0.0) > -0.5:
+        raise InadmissibleState("a thin cell is turned inside out")
+    return np.asarray(np.einsum("...ik,...k,...jk->...ij", v, 2.0 * w / (1.0 + np.sqrt(1.0 + 2.0 * w)), v))
 
 
 class ThinHistory:
@@ -81,6 +84,7 @@ class ThinHistory:
         self.cells, self.of = np.asarray(cells, np.int64), of
         self.every = np.arange(len(self.cells))
         self.M = of.more(of.points, self.every)
+        self.still = of.displaced(of.points, self.every) if len(self.cells) <= _REMEMBER else None              # B̃(X)
         self.reset()
 
     def reset(self) -> None:
@@ -88,12 +92,18 @@ class ThinHistory:
         self.alpha = np.zeros((len(self.cells), self.M.shape[-1]))
         self._elastic = np.zeros_like(self.alpha)                           # what an elastic wall has at the same place
         self._kept = self.alpha, self._elastic
+        self._moved: tuple[np.ndarray, np.ndarray] | None = None                       # u and B̃(X + u) of the last call
         self._now: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None            # u, S and ∂S/∂u of the last call
         self._from: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None         # the same where K was solved last
 
-    def keep(self) -> None:
-        """The last displacements that were tried are accepted."""
+    def keep(self, u: np.ndarray) -> None:
+        """The displacements ``u``, the last that were tried, are accepted; the next step begins there."""
         self._kept = self.alpha, self._elastic
+        self.solved(u)
+
+    def forget(self) -> None:
+        """Nothing is foreseen from here on, so that a history that goes on from a checkpoint does the same."""
+        self._now = self._from = None
 
     def back(self) -> None:
         """They are not: go on from the last accepted ones."""
@@ -103,17 +113,30 @@ class ThinHistory:
     def _displacements(self, hp: HistoryProblem, u: np.ndarray, rows: np.ndarray) -> np.ndarray:
         return np.asarray(u[hp.cell_dofs[self.cells[rows]]].reshape(len(rows), 8, 3))
 
-    def _strain(self, hp: HistoryProblem, u: np.ndarray, rows: np.ndarray, x: np.ndarray) -> np.ndarray:
-        """Ẽ (rows, points, 6) at the reference points ``x``."""
+    def _strain(self, hp: HistoryProblem, u: np.ndarray, rows: np.ndarray, x: np.ndarray | None = None) -> np.ndarray:
+        """Ẽ (rows, points, 6) at the reference points ``x``, None: at those of the stiffness."""
         ue = self._displacements(hp, u, rows)
-        B = self.of.displaced(x, rows)
+        still = self.still[rows] if x is None and self.still is not None else self.of.displaced(
+            self.of.points if x is None else x, rows)
+        e = np.einsum("cpkj,cj->cpk", still, ue.reshape(len(rows), 24), optimize=True)
         if hp.measure == "finite":
-            B = 0.5 * (B + self.of.displaced(x, rows, self.of.X[rows] + ue))
-        return np.asarray(np.einsum("cpkj,cj->cpk", B, ue.reshape(len(rows), 24)))
+            B = self._matrices(hp, u, rows, ue) if x is None else self.of.displaced(x, rows, self.of.X[rows] + ue)
+            e = 0.5 * (e + np.einsum("cpkj,cj->cpk", B, ue.reshape(len(rows), 24), optimize=True))
+        return np.asarray(e)
+
+    def _matrices(self, hp: HistoryProblem, u: np.ndarray, rows: np.ndarray, ue: np.ndarray) -> np.ndarray:
+        """B̃(X + u) at the points of the stiffness, kept for the next question about the same displacements."""
+        if self.still is None:
+            return self.of.displaced(self.of.points, rows, self.of.X[rows] + ue)
+        if self._moved is None or not np.array_equal(self._moved[0], u):
+            every = self._displacements(hp, u, self.every)
+            self._moved = np.array(u), np.concatenate([self.of.displaced(self.of.points, r, self.of.X[r] + every[r])
+                                                       for r in self._blocks()])
+        return self._moved[1][rows]
 
     def _seen(self, hp: HistoryProblem, e: np.ndarray) -> np.ndarray:
         """Strains as the gradients that a law is asked with."""
-        return _stretch(e) - np.eye(3) if hp.measure == "finite" else _tensor(e)
+        return _stretch(e) if hp.measure == "finite" else _tensor(e)
 
     def gradient(self, hp: HistoryProblem, u: np.ndarray, rows: np.ndarray, x: np.ndarray, alpha: np.ndarray | None
                  ) -> np.ndarray:
@@ -134,7 +157,7 @@ class ThinHistory:
         points, 3, 3): the gradients of the other cells."""
         E, start = np.empty(self.M.shape[:3]), np.empty_like(self.alpha)
         for rows in self._blocks():
-            E[rows] = self._strain(hp, u, rows, self.of.points)
+            E[rows] = self._strain(hp, u, rows)
             start[rows] = -np.einsum("cij,cpkj,ckl,cpl,cp->ci", self.of.Hinv[rows], self.M[rows], self.of._stiff(rows),
                                      E[rows], hp.dV[self.cells[rows]], optimize=True)
         a = self._kept[0] + start - self._kept[1]
@@ -174,8 +197,8 @@ class ThinHistory:
         last = self._from if remember else None
         for rows in self._blocks():
             c = self.cells[rows]
-            B = self.of.displaced(self.of.points, rows, self.of.X[rows] + self._displacements(hp, u, rows) if large else
-                                  None)
+            B = self._matrices(hp, u, rows, self._displacements(hp, u, rows)) if large else \
+                self.of.displaced(self.of.points, rows) if self.still is None else self.still[rows]
             w, M = hp._dVs[c], self.M[rows]
             wC = C[c] * w[:, :, None, None]
             CB = wC @ B

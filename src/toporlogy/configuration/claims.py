@@ -1232,6 +1232,55 @@ CLAIMS: tuple[Claim, ...] = (
         "crack grows.",
         (Source("rice_1968"), Source("shih_1986"), Source("tada_paris_irwin_2000"), Source("he_hutchinson_2000"))),
     Claim(
+        "walls_that_turn_far",
+        "Thin cells follow plates and shells through large turns, over their largest load and, with a law that yields, "
+        "to the load that a crooked panel carries.",
+        "E_ij = (g_i g_j - G_i G_j)/2 at chosen places + M alpha, integral(M^T S) dV = 0 in every cell; the law sees "
+        "sqrt(I + 2 E)",
+        P + "FD_T06b_shells_shapes_stresses.md",
+        ("isotropic_stiffness", "rigid_supports", "stress_free_start"),
+        ("toporlogy.fem.mesh.thin_history:ThinHistory", "toporlogy.fem.mesh.solid_shell:ThinCells",
+         "toporlogy.fem.mesh.part_history:PartHistory"),
+        (Evidence(T + "test_shells_shapes_stresses.py::test_sh7_hinged_roofs", "published",
+                  "largest load of a hinged roof 6.35 thick over the tabulated one", "0.9987",
+                  P + "FD_T06b_shells_shapes_stresses.md", ("12.7-cells0-table0", "6.35-cells1-table1")),
+         Evidence(T + "test_shells_shapes_stresses.py::test_sh8_a_roof_in_calculix", "external_solver",
+                  "largest difference of the load along the path of the roof 12.7 thick from C3D20R cells of "
+                  "CalculiX, per cent of the largest load", "1.17", P + "FD_T06b_shells_shapes_stresses.md"),
+         Evidence(T + "test_shells_shapes_stresses.py::test_sh4_a_cantilever", "analytic",
+                  "largest difference from the elastica, deflections up to two thirds of the length, per cent", "0.14",
+                  P + "FD_T06b_shells_shapes_stresses.md"),
+         Evidence(T + "test_shells_shapes_stresses.py::test_sh10_the_plastic_moment", "analytic",
+                  "moment of a strip that has yielded all through, one cell across, over the theory", "1.1547",
+                  P + "FD_T06b_shells_shapes_stresses.md", ("1-1.155-0.03", "2-1.0-0.02", "4-1.0-0.02"))),
+        "eight-node cells, one or more across a wall 10 to 300 times as wide as thick",
+        "No experiment was compared. The tables come from another shell element, and two solids agree with each other "
+        "better than with them (2.5 %). A quarter of a part knows symmetric shapes only. One cell across a wall that "
+        "yields in bending carries 15 % too much.",
+        (Source("sze_2004"), Source("dvorkin_bathe_1984"), Source("betsch_stein_1995"), Source("simo_rifai_1990"),
+         Source("magisano_2017"))),
+    Claim(
+        "stresses_before_the_loads",
+        "A part starts from the balanced stress field that is nearest to the given one, and the part of the given "
+        "field that was taken away is told.",
+        "free strain -D^-1 s0, equilibrium without loads: the projection of s0 on the fields in balance in the norm of "
+        "the energy",
+        P + "FD_T06b_shells_shapes_stresses.md",
+        ("isotropic_stiffness",),
+        ("toporlogy.fem.mesh.part_history:PartHistory", "toporlogy.fem.mesh.part_history:Settled",
+         "toporlogy.fem.mesh.measured:Measured"),
+        (Evidence(T + "test_shells_shapes_stresses.py::test_rs2_what_a_free_strip_keeps", "analytic",
+                  "stress left in the middle of a free strip against the field less its mean and linear part, over the "
+                  "size of the field", "1.5e-8", P + "FD_T06b_shells_shapes_stresses.md"),
+         Evidence(T + "test_shells_shapes_stresses.py::test_rs5_a_welded_panel_in_calculix", "external_solver",
+                  "largest force of a panel with stresses along its welds, MPa of its section (CalculiX 222.9)",
+                  "224.3", P + "FD_T06b_shells_shapes_stresses.md")),
+        "stresses with elastic strains below a tenth; histories with small and large displacements",
+        "A measurement of one component, or of a part of a section, says nothing of the others; they are taken as "
+        "zero, and the balance takes away what does not fit. Linear calculations and buckling do not know these "
+        "stresses. No measured field was compared.",
+        (Source("duchon_1977"),)),
+    Claim(
         "large_models",
         "The multigrid solver for general meshes gives the displacements and frequencies of the direct solvers, with a "
         "number of iterations that hardly grows with the size.",

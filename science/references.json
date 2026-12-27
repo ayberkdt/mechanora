@@ -1494,6 +1494,29 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-DUCHON-1977",
+  "aliases": [
+   "duchon_1977"
+  ],
+  "kind": "other",
+  "title": "Splines minimizing rotation-invariant semi-norms in Sobolev spaces",
+  "authors": [
+   "J. Duchon"
+  ],
+  "year": 1977,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/BFb0086566"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-DUFFY-1982",
   "aliases": [
    "duffy_1982"
@@ -3211,6 +3234,31 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-MAGISANO-2017",
+  "aliases": [
+   "magisano_2017"
+  ],
+  "kind": "other",
+  "title": "How to improve efficiency and robustness of the Newton method in geometrically non-linear structural problem discretized via displacement-based finite elements",
+  "authors": [
+   "D. Magisano",
+   "L. Leonetti",
+   "G. Garcea"
+  ],
+  "year": 2017,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/j.cma.2016.10.023"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-MANSON-1953",
   "aliases": [
    "manson_1953"
@@ -4616,6 +4664,31 @@
   "edition": null,
   "identifiers": {
    "url": "https://people.kth.se/~krille/mmagcmma.pdf"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SZE-2004",
+  "aliases": [
+   "sze_2004"
+  ],
+  "kind": "article",
+  "title": "Popular benchmark problems for geometric nonlinear analysis of shells",
+  "authors": [
+   "K. Y. Sze",
+   "X. H. Liu",
+   "S. H. Lo"
+  ],
+  "year": 2004,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/j.finel.2003.11.001"
   },
   "license": null,
   "bibliographic_check": {

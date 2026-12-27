@@ -24,7 +24,7 @@ Second part of task T06 of the [foundation plan](../../foundation_plan/AUDIT.md)
 | SH2 | tangent against differences of the forces: elastic and yielding, small and large | 1e-6 | central differences |
 | SH3 | small displacements: a history of an elastic law gives the linear solution of the same cells | 1e-9 | the same strains |
 | SH4 | cantilever to a tip deflection of two thirds of its length, 16 cells: elastica in closed form at three loads; Sze table 2a | 1 %; 1 % | trial; one cell across |
-| SH5 | slit ring plate, 6 × 40 cells, ends lifted by 17: Sze table 4a at three loads | 3 % | trial |
+| SH5 | slit ring plate, 6 × 40 cells, ends lifted by 17: Sze table 4a at three loads | 3 % | trial, at most 2.2 % |
 | SH6 | hemisphere with a hole, 16 × 16 cells: Sze table 5a at three loads | 5 % | trial; the table has an element of reduced order |
 | SH7 | hinged roofs of 12.7 and 6.35: first largest load; lowest load after it | 5 %; 5 % of the largest load | the plan; the lowest load is a difference |
 | SH7 | the same roof with steps half as long: largest load | 0.2 % | the path does not depend on the steps |
@@ -50,3 +50,49 @@ Second part of task T06 of the [foundation plan](../../foundation_plan/AUDIT.md)
 **What the tests can show.** Elastic shells against tables that were calculated with another shell element, one shell and one yielding panel against another code. No experiment is compared. The deviations and stresses of the example are invented.
 
 **Not here.** Following a second path (it is named, and a deviation leads onto it); residual stresses in a linear calculation and in its buckling; thin cells that move to another mesh; contact.
+
+## Result
+
+First run (`docs/olcumler/fd_t06b_ilk_kosu.txt`): 27 passed, 8 failed. No limit was changed.
+
+**Faults of the library that the tests found.**
+
+* *Lost digits.* The stretch √(I + 2E) was made as a number near 1, from which the law takes 1 away again. A strain then has an error of 1e-16 of 1 and not of itself, and a long thin plate under a small load did not reach its equilibrium (TL2, MS3). It is now calculated as what it differs from 1 by.
+* *No scale for a part without loads* (RS2). Convergence was measured by the largest force, and a part with stresses and no loads has none. The forces with which the cells hold each other's stresses are the scale now.
+* *Points in a row* (MS1). For a place beside the end of a table the nearest points stood in a row, which has no plane, and the equations were singular.
+* *Points of a scan between two facets* (MS2). The foot was looked for on the facet of the nearest place only; now on the nearest few.
+* *Stresses away from the integration points* did not have the residual stress in them, found by the first example: the estimated error of the energy was 36 % instead of 6 %.
+* *The time of the balance* hung on the times of the report, so a history that went on from a checkpoint differed in the twelfth digit (RS4).
+
+**Faults of tests.** SH1: the load was three times what the metal wall carries; then a turn was given as a share of its last displacements, which is no turn and presses the wall together. TL2: one step went over the load at which the strut turns aside, and it may do so to either side. MS4: the face has another name.
+
+**Found by the whole suite, which had not been run for a while.** The three bodies of revolution of [FD_V01b](FD_V01b_assumptions_and_sources.md); an outline without the new key `lines` (F05); the number in the message about too many cells (F05); the estimated error of a rubber part one of whose cells is nearly inside out between its points (C06). All are corrected.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| SH1 | forces 1.9e-13; turned loads 5e-14 and 3e-13 (metal, plastic strain 1.0e-3) | met |
+| SH2 | 1.8e-9, 1.7e-8, 7.9e-11 | met |
+| SH3 | within the limits | met |
+| SH4 | elastica at most 0.14 %, table at most 0.13 % | met; 3 to 7 iterations in a step |
+| SH5 | at most 2.3 % below the table | met |
+| SH6 | at most 4.4 % below the table | met |
+| SH7 | 12.7: largest load 0.977 of the table, lowest 2.7 % of the largest load above it. 6.35: 0.9987, and 1.7 %; it snaps back at a deflection of 16.9 (table 17.0) | met |
+| SH7 | steps half as long: 0.03 % | met |
+| SH8 | 1.17 % of the largest load at the worst place of the path; largest load 0.7247 against 0.7202 | met. Two solids agree within 0.6 % and are 2.5 % below the shell of the table |
+| SH9 | another path between 0.182 and 0.185 of 3000, the largest load without it is 0.206; with 1 % of the thickness of a shape that is not symmetric 0.180 | met |
+| SH10 | 1.1547, 1.0000, 1.0000 | met |
+| SH11 | 248.7, 238.8, 208.3, 186.9 MPa for 0.02, 0.1, 0.4, 0.8 thicknesses | met |
+| RS1 | 9e-16 and 2e-13 | met |
+| RS2 | 1.5e-8 | met |
+| RS3 | 1 + 8e-12 | met |
+| RS4 | 0.21 and 0.25 %; the same digits | met |
+| RS5 | force before the loads −1.000 against −1.006; largest 224.3 against 222.9 (0.6 %), without the stresses 227.2 against 226.2 (0.5 %); all of the stresses in a deck with `*PLASTIC`: −2.034 | met |
+| TL1 | 1e-15 | met |
+| TL2 | at most 0.1 % up to 3.4 thicknesses | met |
+| MS1 | linear exact; 0.08 % on a plane, 0.25 % on a cylinder, 0.003 % on a line | met |
+| MS2 | 1.2e-4 and 5e-6 | met |
+| MS3, MS4, MS5 | as said | met |
+
+**Falsifiers.** None spoke.
+
+**State.** The plan accepts a path over the limit point with small residuals, a reference peak load within 5 %, and labels on branches that were not resolved. Met for elastic shells against tables and another code, and for a yielding panel against another code. No experiment was compared, so nothing here says how far a real shell falls below its calculated load.

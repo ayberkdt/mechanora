@@ -38,6 +38,7 @@ AROUND = 24
 REACH = 2.0
 """Distances between points up to which a place still counts as measured."""
 _FLAT = 1e-3                              # extent of the points around a place over the largest one that counts as none
+_FACETS = 6                                                        # places near a point of a scan that are looked at
 _PLANE = 8                                                                      # points that make the plane of a foot
 
 
@@ -68,12 +69,18 @@ class Measured:
         self.apart = near[:, 1:].mean(axis=1) if near.shape[1] > 1 else np.full(1, np.inf)   # of each point from others
 
     def _normal(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        """The plane (in the plane: the line) that lies closest to the points around ``x``: a place and its normal."""
+        """The plane (in the plane: the line) that lies closest to the points around ``x``: a place and its normal, zero
+        where the points say nothing of a plane because they stand in a row."""
         k = min(_PLANE, len(self.points))
-        _, i = self.tree.query(x, k=k)
-        around = self.points[i.reshape(len(x), k)]
-        c = around.mean(axis=1)
-        return c, np.linalg.svd(around - c[:, None], full_matrices=True)[2][:, -1]        # where they differ least
+        while True:
+            _, i = self.tree.query(x, k=k)
+            around = self.points[i.reshape(len(x), k)]
+            c = around.mean(axis=1)
+            _, s, W = np.linalg.svd(around - c[:, None], full_matrices=True)
+            row = s[:, x.shape[1] - 2] <= _FLAT * s[:, 0]
+            if not row.any() or k == min(AROUND, len(self.points)):
+                return c, W[:, -1] * ~row[:, None]                                            # where they differ least
+            k = min(AROUND, len(self.points))
 
     @cite("duchon_1977", note="the function through scattered values that bends least; here through the points nearby")
     def at(self, x: np.ndarray) -> Place:
@@ -136,7 +143,9 @@ def beside(mesh: Mesh, facets: np.ndarray, points: np.ndarray) -> tuple[np.ndarr
         grid = grid[grid.sum(axis=1) < 1.0]
     seeds = np.einsum("qa,fai->fqi", f.shape(grid), X)
     p = np.asarray(points, float)
-    _, i = cKDTree(seeds.reshape(-1, mesh.dim)).query(p)
+    k = min(_FACETS, seeds.shape[0] * seeds.shape[1])
+    _, i = cKDTree(seeds.reshape(-1, mesh.dim)).query(p, k=k)
+    i, p = i.reshape(-1), np.repeat(p, k, axis=0)                              # the foot may lie on the facet beside it
     of, xi = X[i // len(grid)], grid[i % len(grid)].copy()
 
     def point(xi: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -158,7 +167,8 @@ def beside(mesh: Mesh, facets: np.ndarray, points: np.ndarray) -> tuple[np.ndarr
     inside = mesh.cell_centroids()[np.asarray(facets)[i // len(grid), 0]]
     n *= np.sign(np.einsum("ni,ni->n", n, of.mean(axis=1) - inside))[:, None]
     n /= np.linalg.norm(n, axis=1)[:, None]
-    return x, n, np.einsum("ni,ni->n", p - x, n)
+    best = np.linalg.norm(p - x, axis=1).reshape(-1, k).argmin(axis=1) + k * np.arange(len(p) // k)
+    return x[best], n[best], np.einsum("ni,ni->n", p - x, n)[best]
 
 
 def _each(f: Callable[[np.ndarray], np.ndarray], xi: np.ndarray) -> np.ndarray:

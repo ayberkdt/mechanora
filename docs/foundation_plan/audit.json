@@ -1149,18 +1149,23 @@
   },
   "T06": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Koiter katsayıları, kusurlu yapının en büyük yükü ve en kötü kusur, elastika (ızgara); kabukta orta dönmeler; yay uzunluğu (ızgara, kabuk, parça); genel ağda ve analiz dosyasında burkulma biçiminde sapma, akma ve büyük yer değiştirmeyle limit yük ve ötesi",
-   "missing": "ölçülmüş sapma dosyadan okunamıyor; artık gerilme yok; ince kabuğun çökmesi yayımlanmış sonuçla karşılaştırılmadı",
+   "now": "EXISTING_VERIFIED",
+   "has": "Koiter katsayıları, kusurlu yapının en büyük yükü ve en kötü kusur; yay uzunluğu; burkulma biçiminde ya da ölçülmüş (yer değiştirme, normal, tarama) sapma; dengelenmiş artık gerilme; ince hücrelerle büyük dönme ve akma; büyük yer değiştirmede sıcaklık; dallanan yolun adı; yer değiştirmeyle itilen parçanın en büyük kuvveti",
+   "missing": "ikinci yol izlenmiyor (adı veriliyor, sapma oraya götürüyor); doğrusal hesapta ve burkulmada artık gerilme yok; ölçülmüş bir kabuk çökmesiyle karşılaştırma yok",
    "code": [
-    "fem/mesh/stability.py:deviated",
+    "fem/mesh/thin_history.py:ThinHistory",
     "fem/mesh/part_history.py:PartHistory",
+    "fem/mesh/part_history.py:Settled",
     "fem/mesh/part_history.py:Beyond",
+    "fem/mesh/measured.py:Measured",
+    "configuration/measured_section.py:read_deviation",
+    "fem/mesh/stability.py:deviated",
     "fem/koiter.py:PostBuckling",
     "fem/imperfect.py:ImperfectStructure",
     "fem/shell_nonlinear.py:NonlinearShell"
    ],
    "tests": [
+    "test_shells_shapes_stresses.py",
     "test_crooked_parts.py",
     "test_beyond.py",
     "test_imperfections.py",
@@ -1171,16 +1176,18 @@
    "claims": [
     "imperfection_sensitivity",
     "imperfect_panel",
-    "part_beyond_limit"
+    "part_beyond_limit",
+    "walls_that_turn_far",
+    "stresses_before_the_loads"
    ],
    "earlier": [
     "DY21",
     "SD11",
     "SD12"
    ],
-   "slice": "FD_T06_crooked_parts FD_S04_beyond",
-   "decision": "PARTIAL",
-   "result": "Analiz dosyasındaki parça çiziminden sapabiliyor ve limit yükünün ötesine izlenebiliyor: basık kemerin yayılması kapalı biçimin 0,990'ı, yana devrilmesi 0,971'i, bütün yolu %1,1 içinde; sapmaya duyarlığın üssü 0,654 (kuram 2/3); eğri kolon ve kemerin limit yük ötesindeki noktaları CalculiX ile 4e-7 içinde; dallanma olan aralık söyleniyor."
+   "slice": "FD_T06_crooked_parts FD_S04_beyond FD_T06b_shells_shapes_stresses",
+   "decision": "PASS",
+   "result": "İnce hücreler artık geçmişte de var: istenildiği kadar dönüyor ve her yasayla akıyor. Menteşeli çatının çökmesi yayımlanmış çizelgenin 0,977 ve 0,9987'si (12,7 ve 6,35 mm), geri sıçrama dahil; aynı çatı CalculiX katısıyla yol boyunca %1,2 içinde. Akan levhanın en büyük yükü CalculiX ile %0,5, kaynak gerilmesiyle %0,6. Bütün çatı, tepe yükünden önce başka bir yola ayrıldığını söylüyor (0,18; kalınlığın %1'i kadar sapmayla 0,180, sapmasız 0,206). Ölçülmüş sapma üç tür çizelgeden, kaynak gerilmesi dosyadan; dengeye ne kadarının girdiği yazılıyor"
   },
   "C07": {
    "before": "PARTIAL",

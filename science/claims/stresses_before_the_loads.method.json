@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.stresses_before_the_loads",
+ "summary": "free strain -D^-1 s0, equilibrium without loads: the projection of s0 on the fields in balance in the norm of the energy",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.reset"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.fingerprint"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.checkpoint"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.restore"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.calm"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.gradients"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.stress_there"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.normal_stresses"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.run"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.measured.Measured.at"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-DUCHON-1977",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.isotropic_stiffness",
+   "kind": "analytic",
+   "description": "The stiffness is the same in all directions. Otherwise: Rolled, printed, cast and fibrous materials are stiffer in one direction than in another.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: stresses with elastic strains below a tenth; histories with small and large displacements. Not shown: A measurement of one component, or of a part of a section, says nothing of the others; they are taken as zero, and the balance takes away what does not fit. Linear calculations and buckling do not know these stresses. No measured field was compared."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.stresses_before_the_loads#main",
+   "proposition": "A part starts from the balanced stress field that is nearest to the given one, and the part of the given field that was taken away is told.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_shells_shapes_stresses.py::test_rs2_what_a_free_strip_keeps",
+      "test_shells_shapes_stresses.py::test_rs5_a_welded_panel_in_calculix"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

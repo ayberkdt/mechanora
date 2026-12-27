@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_measured_measured_at",
+ "summary": "The values at the places ``x`` (m, dim).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.measured.Measured.at"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-DUCHON-1977",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the function through scattered values that bends least; here through the points nearby; reading: not read"
+  }
+ ]
+}

@@ -84,19 +84,22 @@ from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.history import (HistoryPath, HistoryProblem, StepRejected, StepResult, _Increment,
                                         pressure_at)
 from toporlogy.fem.mesh.model import Elastic, ElasticModel, ModelError, ModelSolution
-from toporlogy.fem.mesh.quadrature import rule
+from toporlogy.fem.mesh.quadrature import QuadratureRule, rule
 from toporlogy.fem.mesh.recovery import von_mises_of
+from toporlogy.fem.mesh.reference import ReferenceElement
 from toporlogy.fem.mesh.sections import stress_tensor
 from toporlogy.fem.mesh.thin_history import ThinHistory
 from toporlogy.fem.structure import resultant
 from toporlogy.solvers.newton import LinearSolveFailure
 
-__all__ = ["Beyond", "Course", "HistorySolution", "PartHistory", "PartState", "Path", "Settled", "same_laws"]
+__all__ = ["Beyond", "Course", "HistorySolution", "PartHistory", "PartState", "Path", "Settled", "same_laws",
+           "to_points"]
 
 _AROUND = np.array([0, 1, 2, 5])
 _STILL = 0.01                                          # a factor that grows by less over half of a path stands still
 _TURNS = 50                                                        # of a fixed point that comes closer by σ/E each time
-_SOON = 1e-9                                        # when stresses before the loads are in balance, over the last time
+_MOST = 0.1                                                    # elastic strain that goes with stresses before the loads
+_SOON = 1e-9                                       # when stresses before the loads are in balance, over the first step
 _FLAT = 1e-7                                    # changes of a factor below this part of it: rounding, and no direction
 
 
@@ -255,6 +258,17 @@ def _voigt_of(s: np.ndarray) -> np.ndarray:
     return np.stack([s[:, 0, 0], s[:, 1, 1], s[:, 2, 2], s[:, 1, 2], s[:, 0, 2], s[:, 0, 1]], axis=1)
 
 
+def to_points(ref: ReferenceElement, own: QuadratureRule, x: np.ndarray) -> np.ndarray:
+    """(places ``x``, points of ``own``): values at the points of a rule → those of the polynomial of one degree less
+    than the displacements that comes closest to them."""
+    p, tensor = ref.degree - 1, ref.cell in ("quad", "hex")
+    e = np.array([k for k in product(range(max(p, 1) + 1), repeat=ref.dim)
+                  if (sum(k) <= max(p, int(tensor)) if p == 0 or not tensor else max(k) <= p)])
+    A, B = (np.prod(q[:, None, :] ** e[None], axis=2) for q in (own.points, x))
+    r = np.sqrt(own.weights)[:, None]
+    return np.asarray(B @ np.linalg.lstsq(r * A, np.diag(r[:, 0]), rcond=None)[0])
+
+
 def _relaxed_poisson(law: Any) -> float:
     """Poisson's ratio after a long time, which is larger where the shear stiffness fades; 0 if the law does not say."""
     slow = getattr(law, "equilibrium_moduli", None)
@@ -386,6 +400,11 @@ class PartHistory:
         self.residual = residual
         self.before = None if residual is None else self._strains_before(self.hp.geom.N, np.arange(mesh.n_cells))
         self.settled: Settled | None = None
+        if self.before is not None:
+            hp = self.hp
+            s = self._stresses_before(hp.geom.N, np.arange(mesh.n_cells)).reshape(hp.ne, hp.nq, 6)
+            sig = stress_tensor(s)[..., :model.dim, :model.dim]
+            self.hp.floor = float(np.abs(np.einsum("eqij,eqaj,eq->eai", sig, hp.geom.dNdx, hp.dV)).max())
         self.reset()
 
     def _cells(self, flat: bool) -> Any:
@@ -492,18 +511,22 @@ class PartHistory:
             if v.D is not None and m.dim == 2:
                 raise ModelError("residual stresses: a plane part needs E and nu")
             C = np.linalg.inv(v.matrix(3, "strain") if v.D is not None else np.asarray(v.E * D_iso(v.nu)))
+            far = float(np.abs(s[of == i] @ C).max(initial=0.0))
+            if not far < _MOST:
+                raise ModelError(f"residual stresses: the material strains by {far:.3g} under them, more than {_MOST:g}"
+                                 "; are they in the unit of the stiffness?")
             for one in (False, True):
                 at = np.flatnonzero((of == i) & (plain == one))
                 if len(at):
                     out[at] = _freed(s[at], C, one) if self.large else -_symmetric(s[at] @ C)
         return out
 
-    def _settle(self, end: float, tol: float, max_iter: int) -> None:
+    def _settle(self, step: float, tol: float, max_iter: int) -> None:
         """Bring the stresses before the loads into balance."""
         c = [Course([0.0], [0.0]) for _ in self.cases]
         one = {**self._at(c, 0.0), "tol": tol, "max_iter": max_iter, "energy": True}
         try:
-            r = self.hp.step(TimeStep(0.0, _SOON * end), **one)
+            r = self.hp.step(TimeStep(0.0, _SOON * step), **one)
         except StepRejected as e:
             raise ModelError(f"the stresses before the loads find no balance: {e}") from e
         s, w = self._stress(r), self.hp.dV
@@ -739,7 +762,9 @@ class PartHistory:
             raise ModelError(f"{what}; there are {', '.join(self.cases)}")
         self.courses = [_course(courses[c]) for c in self.cases]
         if self.before is not None and self.settled is None and report:
-            self._settle(max(report.values()), tol, max_iter)
+            self._settle(step, tol, max_iter)
+        if self.hp.thin is not None:
+            self.hp.thin.forget()
         start = self.t
         if not report or not min(report.values()) > start:
             raise ModelError(f"the times to report come after the present one, {start:g}")
@@ -766,6 +791,8 @@ class PartHistory:
             for name, v in report.items():
                 if abs(t - v) <= 1e-12 * end:
                     states[name] = self._state(t, r, work)
+                    if self.hp.thin is not None:
+                        self.hp.thin.forget()
             tell()
 
         def tell(more: str = "") -> None:
@@ -982,13 +1009,7 @@ class HistorySolution(ModelSolution):
         w = v if cells is None else v[cells]
         if x.shape == own.points.shape and np.abs(x - own.points).max() < 1e-12:
             return np.array(w)
-        p, tensor = ref.degree - 1, ref.cell in ("quad", "hex")
-        e = np.array([k for k in product(range(max(p, 1) + 1), repeat=ref.dim)
-                      if (sum(k) <= max(p, int(tensor)) if p == 0 or not tensor else max(k) <= p)])
-        A, B = (np.prod(q[:, None, :] ** e[None], axis=2) for q in (own.points, x))
-        r = np.sqrt(own.weights)[:, None]
-        fit = B @ np.linalg.lstsq(r * A, np.diag(r[:, 0]), rcond=None)[0]                         # (points, own points)
-        return np.asarray(np.einsum("pq,eqk->epk", fit, w))
+        return np.asarray(np.einsum("pq,eqk->epk", to_points(ref, own, x), w))
 
     def stress(self, case: str | None = None, degree: int | None = None, geometry: kn.Geometry | None = None,
                cells: np.ndarray | None = None) -> np.ndarray:

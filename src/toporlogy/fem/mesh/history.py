@@ -296,7 +296,7 @@ class _StepProblem:
         self.energy, self.cost, self.tol, self.followers, self.free_strain = energy, cost, tol, followers, free_strain
         self.conservative = energy and bool(getattr(hp.model, "conservative", False)) and not followers and \
             free_strain is None and hp.added is None
-        self.scale = max(float(np.abs(f).max(initial=0.0)), 1e-300)
+        self.scale = max(float(np.abs(f).max(initial=0.0)), hp.floor, 1e-300)
 
     def linearize(self, x: np.ndarray) -> Linearization:
         return self.at(self.on.full(x))
@@ -812,6 +812,7 @@ class HistoryProblem:
         self.ne, self.nq = self.dV.shape
         self.extra, self.added, self.in_space = 0, None, False                      # module notes; set by the caller
         self.thin: ThinHistory | None = None                                              # the same: walls and shells
+        self.floor = 0.0                                 # forces of the cells that cancel where no load is: a scale
         self.pattern = Pattern(self.cell_dofs, (self.ndof, self.ndof))
         self.min_ordered = smallest_ordered(solver)
         self.order = MeshOrder(mesh.points, self.dim)
@@ -979,8 +980,9 @@ class HistoryProblem:
         if free is not None and self.measure == "small":
             H = H - free[:, :d, :d]
         elif free is not None:
-            back = np.linalg.inv(np.eye(3) + free)
-            H = (np.eye(d) + H) @ back[:, :d, :d] - np.eye(d)
+            less = -free @ np.linalg.inv(np.eye(3) + free)                                                # F*⁻¹ − I
+            back = np.eye(3) + less
+            H = H @ back[:, :d, :d] + less[:, :d, :d]                              # F F*⁻¹ − I without a loss of digits
         r = model.evaluate(Kinematics(H, self.measure, plane), None, committed,
                            MaterialRequest(step=step, energy=energy))
         if free is not None and self.measure == "finite":
@@ -1371,7 +1373,7 @@ class HistoryProblem:
         self.store.set_trial(r.trial_state)
         self.store.commit()
         if self.thin is not None:
-            self.thin.keep()
+            self.thin.keep(u)
         old = self._last
         f_old = old.f if old is not None else np.zeros(self.n_total)
         self._last = _Increment(u, f.copy(), u - self.u, f - f_old, step.dt, float(np.abs(fint).max()),

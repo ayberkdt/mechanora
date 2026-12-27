@@ -54,6 +54,8 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`thin_cells`](#thin_cells) | NOT VERIFIED | 0.9906; 0.9884; 0.76; 22.60 | analytic, published, external_solver |
 | [`layered_walls`](#layered_walls) | NOT VERIFIED | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
 | [`stress_intensities`](#stress_intensities) | NOT VERIFIED | 4.5; 0.9915; 0.994 | analytic, published, internal_oracle |
+| [`walls_that_turn_far`](#walls_that_turn_far) | NOT VERIFIED | 0.9987; 1.17; 0.14; 1.1547 | published, external_solver, analytic |
+| [`stresses_before_the_loads`](#stresses_before_the_loads) | NOT VERIFIED | 1.5e-8; 224.3 | analytic, external_solver |
 | [`large_models`](#large_models) | VERIFIED in its scope | 1e-11; 2e-11; 18; 8.0e-15; 3.0e-14 | external_solver, internal_oracle |
 | [`directional_yield`](#directional_yield) | VERIFIED in its scope | 1.2e-11; 0.9984; 5.3e-16 | analytic, internal_oracle |
 | [`state_on_another_mesh`](#state_on_another_mesh) | NOT VERIFIED | 1.2e-10; 0.18 | analytic, internal_oracle |
@@ -1003,6 +1005,44 @@ K_I, K_II and K_III at the tip or along the front of a plane crack in an elastic
 | `test_crack_front.py::test_cf3_a_round_crack` (3 durum) | analytic | largest error of K_I, K_II, K_III along a round crack under tension, pressure and shear, per cent of the largest K | 4.5 | `docs/foundations/prereg/FD_F05_cracks.md` |
 | `test_crack_front.py::test_cf5_an_edge_crack_from_a_file` | published | K_I of an edge crack over the polynomial of the handbooks | 0.9915 | `docs/foundations/prereg/FD_F05_cracks.md` |
 | `test_crack_front.py::test_cf4_the_energy_of_a_growing_crack` | internal_oracle | J along the front over the energy that a longer crack sets free | 0.994 | `docs/foundations/prereg/FD_F05_cracks.md` |
+
+## walls_that_turn_far
+
+Thin cells follow plates and shells through large turns, over their largest load and, with a law that yields, to the load that a crooked panel carries.
+
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.part_history is not the code of the confirmed run; no confirmed run of toporlogy.fem.mesh.thin_history; no confirmed run of toporlogy.fem.mesh.solid_shell; no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh7_hinged_roofs[12.7-cells0-table0]; no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh7_hinged_roofs[6.35-cells1-table1]; no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh8_a_roof_in_calculix; no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh4_a_cantilever; no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh10_the_plastic_moment[1-1.155-0.03]; no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh10_the_plastic_moment[2-1.0-0.02]; no result of tests/toporlogy/test_shells_shapes_stresses.py::test_sh10_the_plastic_moment[4-1.0-0.02]
+
+- **Denklem:** E_ij = (g_i g_j - G_i G_j)/2 at chosen places + M alpha, integral(M^T S) dV = 0 in every cell; the law sees sqrt(I + 2 E) (`docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md`)
+- **Kaynak:** K. Y. Sze, X. H. Liu, S. H. Lo (2004), parts read; E. N. Dvorkin, K.-J. Bathe (1984), abstract only; P. Betsch, E. Stein (1995), not read; J. C. Simo, M. S. Rifai (1990), not read; D. Magisano, L. Leonetti, G. Garcea (2017), not read
+- **Kabuller:** The stiffness is the same in all directions. (`isotropic_stiffness`) Supports do not give way, and what is held is held all over its face. (`rigid_supports`) The part is free of stress before it is loaded. (`stress_free_start`)
+- **Kod:** `toporlogy.fem.mesh.thin_history:ThinHistory`, `toporlogy.fem.mesh.solid_shell:ThinCells`, `toporlogy.fem.mesh.part_history:PartHistory`
+- **Gösterildiği yer:** eight-node cells, one or more across a wall 10 to 300 times as wide as thick
+- **Göstermediği:** No experiment was compared. The tables come from another shell element, and two solids agree with each other better than with them (2.5 %). A quarter of a part knows symmetric shapes only. One cell across a wall that yields in bending carries 15 % too much.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_shells_shapes_stresses.py::test_sh7_hinged_roofs` (2 durum) | published | largest load of a hinged roof 6.35 thick over the tabulated one | 0.9987 | `docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md` |
+| `test_shells_shapes_stresses.py::test_sh8_a_roof_in_calculix` | external_solver | largest difference of the load along the path of the roof 12.7 thick from C3D20R cells of CalculiX, per cent of the largest load | 1.17 | `docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md` |
+| `test_shells_shapes_stresses.py::test_sh4_a_cantilever` | analytic | largest difference from the elastica, deflections up to two thirds of the length, per cent | 0.14 | `docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md` |
+| `test_shells_shapes_stresses.py::test_sh10_the_plastic_moment` (3 durum) | analytic | moment of a strip that has yielded all through, one cell across, over the theory | 1.1547 | `docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md` |
+
+## stresses_before_the_loads
+
+A part starts from the balanced stress field that is nearest to the given one, and the part of the given field that was taken away is told.
+
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.part_history is not the code of the confirmed run; no confirmed run of toporlogy.fem.mesh.measured; no result of tests/toporlogy/test_shells_shapes_stresses.py::test_rs2_what_a_free_strip_keeps; no result of tests/toporlogy/test_shells_shapes_stresses.py::test_rs5_a_welded_panel_in_calculix
+
+- **Denklem:** free strain -D^-1 s0, equilibrium without loads: the projection of s0 on the fields in balance in the norm of the energy (`docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md`)
+- **Kaynak:** J. Duchon (1977), not read
+- **Kabuller:** The stiffness is the same in all directions. (`isotropic_stiffness`)
+- **Kod:** `toporlogy.fem.mesh.part_history:PartHistory`, `toporlogy.fem.mesh.part_history:Settled`, `toporlogy.fem.mesh.measured:Measured`
+- **Gösterildiği yer:** stresses with elastic strains below a tenth; histories with small and large displacements
+- **Göstermediği:** A measurement of one component, or of a part of a section, says nothing of the others; they are taken as zero, and the balance takes away what does not fit. Linear calculations and buckling do not know these stresses. No measured field was compared.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_shells_shapes_stresses.py::test_rs2_what_a_free_strip_keeps` | analytic | stress left in the middle of a free strip against the field less its mean and linear part, over the size of the field | 1.5e-8 | `docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md` |
+| `test_shells_shapes_stresses.py::test_rs5_a_welded_panel_in_calculix` | external_solver | largest force of a panel with stresses along its welds, MPa of its section (CalculiX 222.9) | 224.3 | `docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md` |
 
 ## large_models
 

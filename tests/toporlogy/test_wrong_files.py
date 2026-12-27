@@ -164,6 +164,21 @@ loads: [{type: traction, where: top, value: [0, 10]}]
 results: [{crack: slit, name: K}]
 limits: [{crack: slit, upper: 20 MPa*m^0.5, safety: 1.5, cases: [load]}]
 """,
+    "welded": """
+units: {length: mm, force: N}
+part: {type: extruded, outline: {type: rectangle, lo: [0, 0], hi: [60, 40]}, layers: [{height: 2, name: root}, {height: 2, name: cap}]}
+mesh: {size: 40, element: H8, thin: true}
+material: {E: 210 GPa, nu: 0.3, alpha: 1.2e-5, yield: 250 MPa, law: {type: j2, hardening: 1 GPa}}
+supports: [{type: fixed, where: left}]
+loads:
+  push: [{type: displacement, where: right, components: x, value: -0.02}]
+  warm: [{type: temperature, change: 10}]
+imperfection: [{case: push, size: 0.2}]
+residual: [{region: root, xx: 40 MPa, yy: 5}, {region: cap, xx: -40 MPa, factor: 1.1}]
+history: {loads: {push: {ramp: 1}, warm: {hold: true}}, step: 1, report: {end: 1}, large: true, beyond: null}
+results: [{displacement: z, take: max}]
+limits: [{stress: von_mises, upper: 260 MPa}]
+""",
     "walls": """
 units: {length: mm, force: N}
 part:

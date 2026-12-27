@@ -2735,6 +2735,83 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "roof_of_a_shell",
+   "kind": "published",
+   "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_sh7_hinged_roofs",
+   "quantity": "largest load and snap-back of hinged roofs, 12.7 and 6.35 thick",
+   "reference": "tables of Sze, Liu and Lo 2004",
+   "tolerance": "5 % (measured 2.3 and 0.1 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "ring_and_hemisphere",
+   "kind": "published",
+   "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_sh5_a_slit_ring",
+   "quantity": "slit ring plate whose cut edges are lifted by 17, at three loads",
+   "reference": "table of Sze, Liu and Lo 2004",
+   "tolerance": "3 % (measured 2.3 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "roof_in_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_sh8_a_roof_in_calculix",
+   "quantity": "the path of the roof over its limit point",
+   "reference": "CalculiX, C3D20R",
+   "tolerance": "2 % of the largest load (measured 1.2 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "elastica_of_thin_cells",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_sh4_a_cantilever",
+   "quantity": "cantilever bent to two thirds of its length",
+   "reference": "elastica (Bisshopp and Drucker)",
+   "tolerance": "1 % (measured 0.14 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "welded_panel",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_rs5_a_welded_panel_in_calculix",
+   "quantity": "largest force of a crooked panel that yields, with stresses along its welds",
+   "reference": "CalculiX, C3D20R",
+   "tolerance": "1 % (measured 0.6 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "free_strip_with_stresses",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_rs2_what_a_free_strip_keeps",
+   "quantity": "stresses that a free strip keeps of a given field",
+   "reference": "beam theory",
+   "tolerance": "1e-3 (measured 1.5e-8)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "heated_strut",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_tl2_a_heated_strut",
+   "quantity": "deflection of a heated strut between walls up to three thicknesses",
+   "reference": "shallow theory",
+   "tolerance": "2 % (measured 0.1 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

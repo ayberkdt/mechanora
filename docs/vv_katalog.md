@@ -221,6 +221,13 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | crack_energy | internal_oracle | test_crack_front.py::test_cf4_the_energy_of_a_growing_crack | J and K along the front of an edge crack in a block | difference of the energies of three lengths | 2 and 4 % (measured 0.6 and 1.6 %) | fast | code verification |
 | goal_force_closed | analytic | test_goals_degrees_histories.py::test_gq6_a_thick_tube | estimated over true error of the force that widens a thick tube | Lamé | 0.6 to 1.4 (T3), 0.7 to 1.3 (T6) | fast | code verification |
 | history_error_sphere | analytic | test_goals_degrees_histories.py::test_ha6_a_hollow_sphere | estimated over true error of a perfectly plastic hollow sphere | Hill 1950 | 0.6 to 1.4 (measured 0.91, 0.98) | fast | code verification |
+| roof_of_a_shell | published | test_shells_shapes_stresses.py::test_sh7_hinged_roofs | largest load and snap-back of hinged roofs, 12.7 and 6.35 thick | tables of Sze, Liu and Lo 2004 | 5 % (measured 2.3 and 0.1 %) | fast | code verification |
+| ring_and_hemisphere | published | test_shells_shapes_stresses.py::test_sh5_a_slit_ring | slit ring plate whose cut edges are lifted by 17, at three loads | table of Sze, Liu and Lo 2004 | 3 % (measured 2.3 %) | fast | code verification |
+| roof_in_calculix | external_solver | test_shells_shapes_stresses.py::test_sh8_a_roof_in_calculix | the path of the roof over its limit point | CalculiX, C3D20R | 2 % of the largest load (measured 1.2 %) | fast | code verification |
+| elastica_of_thin_cells | analytic | test_shells_shapes_stresses.py::test_sh4_a_cantilever | cantilever bent to two thirds of its length | elastica (Bisshopp and Drucker) | 1 % (measured 0.14 %) | fast | code verification |
+| welded_panel | external_solver | test_shells_shapes_stresses.py::test_rs5_a_welded_panel_in_calculix | largest force of a crooked panel that yields, with stresses along its welds | CalculiX, C3D20R | 1 % (measured 0.6 %) | fast | code verification |
+| free_strip_with_stresses | analytic | test_shells_shapes_stresses.py::test_rs2_what_a_free_strip_keeps | stresses that a free strip keeps of a given field | beam theory | 1e-3 (measured 1.5e-8) | fast | code verification |
+| heated_strut | analytic | test_shells_shapes_stresses.py::test_tl2_a_heated_strut | deflection of a heated strut between walls up to three thicknesses | shallow theory | 2 % (measured 0.1 %) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

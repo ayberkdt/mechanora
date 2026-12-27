@@ -137,7 +137,7 @@ flowchart LR
   T02["T02 Nonlinear static ve yük geçmişi entegrasyonu"]:::done
   H02["H02 Thermal stress and prestress transfer"]:::done
   T05["T05 Buckling and prestressed equilibrium"]:::done
-  T06["T06 Postbuckling, geometric defects and limit load"]:::partly
+  T06["T06 Postbuckling, geometric defects and limit load"]:::done
   classDef done fill:#1f6f4a,color:#ffffff,stroke:#1f6f4a
   classDef partly fill:#d9e8df,color:#1a1a1a,stroke:#1f6f4a
   classDef none fill:#ffffff,color:#1a1a1a,stroke:#8a8a8a,stroke-dasharray:4 3
@@ -393,7 +393,7 @@ flowchart LR
   F03["F03 Uniaxial fatigue and variable amplitude life"]:::done
   M07["M07 Parameter identification ve blind data validation"]:::done
   H02["H02 Thermal stress and prestress transfer"]:::done
-  T06["T06 Postbuckling, geometric defects and limit load"]:::partly
+  T06["T06 Postbuckling, geometric defects and limit load"]:::done
   D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::partly
   D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::none
   D03["D03 Random vibration, shock and multi-support excitation"]:::done

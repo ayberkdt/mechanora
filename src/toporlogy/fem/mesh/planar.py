@@ -337,7 +337,7 @@ def _divide(o: Outline, h: SizeField, arc: float, most: float) -> _State:
     for loop in o.loops:
         first = count
         for i, s in enumerate(loop.sides):
-            t = _cut(s, h, arc, most - count)
+            t = _cut(s, h, arc, most, count)
             n = len(t) - 1
             X.append(s.at(t[:-1]))
             a = np.arange(count, count + n)
@@ -353,7 +353,7 @@ def _divide(o: Outline, h: SizeField, arc: float, most: float) -> _State:
     for line in o.lines:                                                 # open: its ends may be corners that are there
         last = corner.get(line.sides[0].a)
         for s in line.sides:
-            t = _cut(s, h, arc, most)
+            t = _cut(s, h, arc, most, count)
             if last is None:
                 X.append(np.array([s.a]))
                 last, count = count, count + 1
@@ -383,15 +383,15 @@ def _divide(o: Outline, h: SizeField, arc: float, most: float) -> _State:
     return st
 
 
-def _cut(s: Side, h: SizeField, arc: float, most: float) -> np.ndarray:
-    """Parameters at which a side is cut into pieces of the size field."""
+def _cut(s: Side, h: SizeField, arc: float, most: float, there: int) -> np.ndarray:
+    """Parameters at which a side is cut into pieces of the size field; ``there`` are so many already."""
     q, rate = _sampled(s, h, most)
     step = np.diff(q)
     total = np.concatenate([[0.0], np.cumsum((rate[1:] + rate[:-1]) / 2.0 * step)])
     n = max(1, int(np.ceil(total[-1] - 1e-6)))
     if s.curved:
         n = max(n, int(np.ceil(s.sweep / arc - 1e-9)))
-    if n > most:
+    if there + n > most:
         raise TooManyCells(most, "larger cells on the arcs or at the sides help")
     goal = np.linspace(0.0, total[-1], n + 1)                            # the rate is linear in between: a quadratic
     j = np.clip(np.searchsorted(total, goal, side="right") - 1, 0, len(step) - 1)

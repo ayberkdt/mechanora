@@ -178,7 +178,8 @@ SAYS: dict[str, dict[str, str]] = {
                        "through the wall; elsewhere 1 is `axis` (default x) and 3 `normal` (default z)",
         "history": "loads that come and go, with laws that yield or stretch far: a `course` for every load case, the "
                    "largest `step` of time and the `smallest` after a step that failed, the times to `report` by name; "
-                   "`large`: large displacements",
+                   "`large`: large displacements. Thin walls stay `mesh.thin`; a wall that yields needs two or more "
+                   "of them across",
         "beyond": "of a `history`: after its last time the other loads stay, the factor of the load `case` is found, "
                   "and the part is followed over its limit load until a node has moved by `displacement`, in about "
                   "`points` points",
@@ -190,7 +191,13 @@ SAYS: dict[str, dict[str, str]] = {
                     "smallest first, `modes` of them; `held`: a case that acts with its full size from the start",
         "imperfection": "`imperfection: [{case: push, size: 0.5 mm}]`: the part deviates from the drawing by its "
                         "buckling shape number `shape` under the load `case` (with `held` acting), `size` where it "
-                        "moves most, negative to the other side; for a `history` with `large`",
+                        "moves most, negative to the other side; or as it was measured, `{file: scan.csv, where: "
+                        "outside}`: a table with the places x, y, z and the ways dx, dy, dz, or the way n along the "
+                        "normal of the face `where`, or nothing else, which is a scan of that face; all `factor` "
+                        "times. For a `history` with `large`",
+        "residual": "stresses that are in the part before the loads of a `history`: `residual: [{file: weld.csv}]`, a "
+                    "table with the places (a missing one does not matter) and the stresses xx to xy, or numbers for "
+                    "a `region`; all `factor` times. The part finds its balance with them first",
         "solve": "`error` and `peak`: refine until the estimated energy error, and the change of the largest stress "
                  "that the limits ask for, are this small; with a `history` the whole history again on finer meshes "
                  "until the error of every state is; `goal`: refine for one number instead; `method`: auto, direct or "

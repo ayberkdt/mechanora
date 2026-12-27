@@ -27,9 +27,10 @@ from typing import Any
 
 import numpy as np
 
+from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
-from toporlogy.fem.mesh.part_history import Course, HistorySolution, PartHistory, PartState
+from toporlogy.fem.mesh.part_history import Course, HistorySolution, PartHistory, PartState, to_points
 from toporlogy.fem.mesh.planar import SizeField, TooManyCells
 from toporlogy.fem.mesh.quadrature import rule
 from toporlogy.fem.mesh.recovery import (Adapted, ErrorEstimate, RecoveredStress, adapt, cell_size, recover_stress,
@@ -45,8 +46,21 @@ _AROUND = ((0, 0), (1, 1), (2, 2), (0, 1))
 
 def _strain(p: PartHistory, s: PartState, g: Any, cells: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Strains (cells, points, k) of a state in the components of the stress, shear as it stands in the tensor times
-    two, and what the volume at the points has become."""
-    m = p.model
+    two, and what the volume at the points has become. In a cell that is nearly inside out at one of the points
+    (:meth:`~toporlogy.fem.mesh.part_history.PartHistory.calm`) from the values at its own points."""
+    m, own = p.model, p.hp.geom
+    if p.large and not np.array_equal(g.rule.points, own.rule.points):
+        rough = np.flatnonzero(~p.calm(s, g, cells))
+        if len(rough):
+            fine = np.setdiff1d(np.arange(len(cells)), rough)
+            e, J = _strain(p, s, kn.part_of(own, cells[rough]), cells[rough])
+            to = to_points(m.mesh.ref, own.rule, g.rule.points)
+            out = np.empty((len(cells), len(to), e.shape[2])), np.empty((len(cells), len(to)))
+            out[0][rough], out[1][rough] = np.einsum("pq,eqk->epk", to, e), np.repeat(
+                J.mean(axis=1)[:, None], len(to), axis=1)
+            if len(fine):
+                out[0][fine], out[1][fine] = _strain(p, s, kn.part_of(g, fine), cells[fine])
+            return out
     H = p.gradients(s.u, g, cells, s.extra)
     J = np.ones(len(H))
     if p.large:

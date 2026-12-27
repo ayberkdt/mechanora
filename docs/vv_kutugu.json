@@ -2815,6 +2815,13 @@
    "backend": "CalculiX (ccx)",
    "covers": "LM6: eğik katlar, eğilme ve sıcaklık, aynı T10 ağı",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_shells_shapes_stresses.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "SH8, RS5: menteşeli çatının yolu ve kaynaklı levha, C3D20R hücreleriyle karşılaştırma",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }
