@@ -880,6 +880,7 @@
    ],
    "tests": [
     "test_beyond.py",
+    "test_path_direction.py",
     "test_limit_loads.py",
     "test_nonlinear_solvers.py",
     "test_continuation_singular.py",
@@ -898,7 +899,7 @@
    ],
    "slice": "FD_S04_limit_loads FD_S04_beyond",
    "decision": "PASS",
-   "result": "Parça modeli artık limit yükün ötesini izliyor: bir yükün katsayısı bilinmeyen olur, yay uzunluğuyla yol limit yükü aşıp arkasından iner. Basık kemerin 50 noktası kapalı çözümden en çok %1,1 ayrılıyor, akan çubuk 2e-12, lastik balonun en büyük basıncı %0,5, ideal metal boru limit basınçta duruyor (0,99999); aynı yer değiştirme verildiğinde CalculiX ile fark 4e-7. Yanından geçilen dallanma aralık olarak söyleniyor, dal izlenmiyor. Önceki dilimde Newton'un dengesiz adımı kabul etmesi ve hacmi kilitlenen hücrelerin limit yük tanımaması düzeltilmişti."
+   "result": "Parça modeli artık limit yükün ötesini izliyor: bir yükün katsayısı bilinmeyen olur, yay uzunluğuyla yol limit yükü aşıp arkasından iner. Basık kemerin 50 noktası kapalı çözümden en çok %1,1 ayrılıyor, akan çubuk 2e-12, lastik balonun en büyük basıncı %0,5, ideal metal boru limit basınçta duruyor (0,99999); aynı yer değiştirme verildiğinde CalculiX ile fark 4e-7. Yanından geçilen dallanma aralık olarak söyleniyor, dal izlenmiyor. Önceki dilimde Newton'un dengesiz adımı kabul etmesi ve hacmi kilitlenen hücrelerin limit yük tanımaması düzeltilmişti. Teğet yuvarlamaya kadar tekil olduğunda yol artık geri dönmüyor; üç ortamda aynı sonuç."
   },
   "M05": {
    "before": "PARTIAL",

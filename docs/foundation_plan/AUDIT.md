@@ -203,10 +203,10 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: S01, S02, M01
 
 - **Var:** Newton, çizgi araması, yük denetimi, yer değiştirme denetimi, yay uzunluğu (ızgara, kabuk ve parça), kritik noktanın bulunması, dal değiştirme (ızgara), reddedilen adımda geri dönüş; parçada adım denetimi, limit yük ve ötesi, dallanma uyarısı, tekil teğette yön.
 - **Eksik:** güven bölgesi yöntemi (planda pilot olarak geçiyor, kabul ölçütünde yok); parçada dal izlenmiyor.
-- **Bu programda:** Parça modeli artık limit yükün ötesini izliyor: bir yükün katsayısı bilinmeyen olur, yay uzunluğuyla yol limit yükü aşıp arkasından iner. Basık kemerin 50 noktası kapalı çözümden en çok %1,1 ayrılıyor, akan çubuk 2e-12, lastik balonun en büyük basıncı %0,5, ideal metal boru limit basınçta duruyor (0,99999); aynı yer değiştirme verildiğinde CalculiX ile fark 4e-7. Yanından geçilen dallanma aralık olarak söyleniyor, dal izlenmiyor. Önceki dilimde Newton'un dengesiz adımı kabul etmesi ve hacmi kilitlenen hücrelerin limit yük tanımaması düzeltilmişti. Karar: PASS.
+- **Bu programda:** Parça modeli artık limit yükün ötesini izliyor: bir yükün katsayısı bilinmeyen olur, yay uzunluğuyla yol limit yükü aşıp arkasından iner. Basık kemerin 50 noktası kapalı çözümden en çok %1,1 ayrılıyor, akan çubuk 2e-12, lastik balonun en büyük basıncı %0,5, ideal metal boru limit basınçta duruyor (0,99999); aynı yer değiştirme verildiğinde CalculiX ile fark 4e-7. Yanından geçilen dallanma aralık olarak söyleniyor, dal izlenmiyor. Önceki dilimde Newton'un dengesiz adımı kabul etmesi ve hacmi kilitlenen hücrelerin limit yük tanımaması düzeltilmişti. Teğet yuvarlamaya kadar tekil olduğunda yol artık geri dönmüyor; üç ortamda aynı sonuç. Karar: PASS.
 - Dilim: [FD_S04_limit_loads](../foundations/prereg/FD_S04_limit_loads.md), [FD_S04_beyond](../foundations/prereg/FD_S04_beyond.md)
 - Kod: `solvers/newton.py:newton`, `solvers/continuation.py:arc_length`, `solvers/continuation.py:locate_critical`, `fem/mesh/history.py:HistoryProblem`, `fem/mesh/part_history.py:PartHistory`, `fem/mesh/part_history.py:Beyond`
-- Test: `test_beyond.py`, `test_limit_loads.py`, `test_nonlinear_solvers.py`, `test_continuation_singular.py`, `test_bifurcation.py`, `test_history_newton.py`, `test_nonlinear_foundations.py`
+- Test: `test_beyond.py`, `test_path_direction.py`, `test_limit_loads.py`, `test_nonlinear_solvers.py`, `test_continuation_singular.py`, `test_bifurcation.py`, `test_history_newton.py`, `test_nonlinear_foundations.py`
 - İddia: `history_newton`, `part_beyond_limit`
 - Eski dilimler: SE3, SE8, SE10
 
