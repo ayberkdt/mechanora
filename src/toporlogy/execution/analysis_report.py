@@ -105,10 +105,11 @@ def _data(o: Outcome) -> dict[str, Any]:
                         **_short(np.nan_to_num(o.failure(case, k))[at[:, 0], at[:, 1]])} for k in o.criteria()]
             fields.append({"name": "displacement", "sign": False, **_short(np.linalg.norm(u, axis=1))})
             shown.append({"name": case, "move": move(u), "fields": fields})
-    if o.heat is not None:
-        q = np.linalg.norm(o.heat.smooth_flux()[at[:, 0], at[:, 1]], axis=1)
-        shown.append({"name": "temperature", "move": move(np.zeros((len(X), 3))), "fields": [
-            {"name": "temperature", "sign": False, "low": True, **_short(o.heat.T[points[:, 0]])},      # not from zero
+    for name, h in o.heat_states().items():
+        q = np.linalg.norm(h.smooth_flux()[at[:, 0], at[:, 1]], axis=1)
+        shown.append({"name": "temperature" + ("" if h.t is None else f" at {name}, t = {h.t:.4g}"),
+                      "move": move(np.zeros((len(X), 3))), "fields": [
+            {"name": "temperature", "sign": False, "low": True, **_short(h.T[points[:, 0]])},           # not from zero
             {"name": "heat flux", "sign": False, **_short(q)}]})
     for i, f in enumerate(o.frequencies):
         u = o.shapes[points[:, 0], :, i]
@@ -312,13 +313,14 @@ def _cases(r: Mapping[str, Any]) -> str:
          "energy error", "balance"], rows, (1, 2, 4, 5, 6)) + text)
 
 
-def _curve(title: str, across: str, x: list[float], y: list[float]) -> str:
-    """One line of the steps of a history; every step is a mark that tells its values."""
+def _curve(title: str, across: str, x: list[float], y: list[float], zero: bool = True) -> str:
+    """One line of the steps of a history; every step is a mark that tells its values, of many steps some. ``zero``:
+    the scale holds the zero."""
     w, h, x0, x1, y0, y1 = 520, 250, 66, 500, 18, 206
     if len(x) < 2 or max(x) <= min(x) or not np.isfinite([*x, *y]).all():
         return ""
-    lo, hi = min(*y, 0.0), max(*y, 0.0)
-    hi = hi if hi > lo else 1.0
+    lo, hi = (min(*y, 0.0), max(*y, 0.0)) if zero else (min(y), max(y))
+    hi = hi if hi > lo else lo + 1.0
 
     def X(v: float) -> float:
         return x0 + (x1 - x0) * (v - min(x)) / (max(x) - min(x))
@@ -331,7 +333,7 @@ def _curve(title: str, across: str, x: list[float], y: list[float]) -> str:
     d = "L".join(f"{X(a):.1f} {Y(b):.1f}" for a, b in zip(x, y, strict=True))
     out.append(f'<path d="M{d}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>')
     out += [f'<circle cx="{X(a):.1f}" cy="{Y(b):.1f}" r="3.5" fill="var(--s1)"><title>{_e(across)} {a:.5g}: {b:.5g}'
-            '</title></circle>' for a, b in zip(x, y, strict=True)]
+            '</title></circle>' for a, b in list(zip(x, y, strict=True))[::max(1, len(x) // 100)]]
     return (f'<figure class=curve><figcaption>{_e(title)}</figcaption><svg viewBox="0 0 {w} {h}" role="img" '
             f'aria-label="{_e(title)} over {_e(across)}; the table has the numbers">{"".join(out)}'
             f'<text x="{(x0 + x1) / 2}" y="{h - 6}" text-anchor="middle">{_e(across)}</text></svg></figure>')
@@ -378,12 +380,41 @@ def _heat(r: Mapping[str, Any]) -> str:
     if "heat" not in r:
         return ""
     h = r["heat"]
+    if "states" in h:
+        return _heat_in_time(h)
     rows = [[_e(k), _n(v)] for k, v in h["heat into the part"].items()]
     text = (f"<p>Temperatures from {_n(h['coldest'])} at ({_at(h['coldest at'])}) to {_n(h['hottest'])} at "
             f"({_at(h['at'])}).</p><p class=dim>Heat per time that enters through each boundary (negative: leaves); "
             f"together they miss {h['balance error']:.0e} of the sum. Estimated part of the heat flux that the mesh "
             f"misses: {100 * h['energy error']:.2f} %.</p>")
     return _card("Heat", _table(["boundary", "heat into the part"], rows, (1,)) + text)
+
+
+def _heat_in_time(h: Mapping[str, Any]) -> str:
+    """Curves of the steps, the states of the report with the heat through every boundary, and all steps in a table."""
+    log, states = h["log"], h["states"]
+    t = [q["t"] for q in log]
+    total = list(np.cumsum([q["stored"] for q in log]))
+    curves = _curve("Hottest place of the part", "time", t, [q["hottest"] for q in log], False)
+    curves += _curve("Coldest place of the part", "time", t, [q["coldest"] for q in log], False)
+    curves += _curve("Heat stored since the start", "time", [0.0, *t], [0.0, *total])
+    rows = [[_e(k), _n(v["time"]), _n(v["coldest"]), _n(v["hottest"]), "–" if v["time error"] is None else
+             f"{v['time error']:.2g}", f"{100 * v['energy error']:.1f} %", *(_n(p) for p in v["heat into the part"]
+                                                                            .values()), _n(v["stored"])]
+            for k, v in states.items()]
+    through = [f"through {k}" for k in next(iter(states.values()))["heat into the part"]]
+    steps = [[_n(q["t"]), str(q["iterations"]), _n(q["coldest"]), _n(q["hottest"]), _n(q["held"]), _n(q["convection"]),
+              _n(q["given"]), _n(q["stored"]), f"{q['balance']:.0e}"] for q in log]
+    text = (f"<p>Over all steps the temperatures reach from {_n(h['coldest'])} at ({_at(h['coldest at'])}), "
+            f"t = {_n(h['coldest time'])}, to {_n(h['hottest'])} at ({_at(h['at'])}), t = {_n(h['hottest time'])}.</p>"
+            "<p class=dim>Heat per time that enters through each boundary at the time of the state (negative: leaves), "
+            "and what the part stores of it. Error of the steps: largest difference to a run with half as many, for a "
+            "method of first order. Error of the mesh: estimated part of the heat flux.</p>")
+    return _card("Heat in time", f"<div class=curves>{curves}</div>" + _table(
+        ["state", "time", "coldest", "hottest", "error of the steps", "error of the mesh", *through, "stored"], rows,
+        tuple(range(1, 7 + len(through)))) + text + f"<details><summary>All {len(log)} steps</summary>" + _table(
+        ["time", "iterations", "coldest", "hottest", "heat from held places", "from convection", "given", "stored",
+         "missing"], steps, tuple(range(9))) + "</details>")
 
 
 def _reactions(r: Mapping[str, Any]) -> str:
@@ -431,7 +462,8 @@ def _records(r: Mapping[str, Any]) -> str:
     """Materials of the catalogue: every number with its source."""
     out = []
     for region, v in r.get("records", {}).items():
-        rows = [[_e(q["property"]), f"{q['value']:.6g} {_e(q['unit'] if q['unit'] != '1' else '')}", _e(q["source"])]
+        rows = [[_e(q["property"]), (f"law from {q['range'][0]:g} to {q['range'][1]:g} K, " if q["value"] is None else
+                                     f"{q['value']:.6g} ") + _e(q["unit"] if q["unit"] != "1" else ""), _e(q["source"])]
                 for q in v["values"].values()]
         gone = "; ".join(f"{k}: {why}" for k, why in v["left out"].items())
         at = "at room temperature" if v["at"] is None else f"at {v['at']:g} K"
@@ -475,8 +507,16 @@ def _model(o: Outcome) -> str:
     unit = "as given in the file (one consistent set)"
     if r["units"]:
         unit = f"length {r['units'][0]}, force {r['units'][1]}, time s"
+
+    def said(sign: str, v: Any) -> str:
+        if not isinstance(v, Mapping):
+            return f"{sign} = {v:g}"
+        t = v.get("table")
+        return f"{sign} = law {v['law']}" if t is None else f"{sign} = {t[0][1]:g} at {t[0][0]:g} to {t[-1][1]:g} at " \
+            f"{t[-1][0]:g} ({len(t)} pairs)"
     mats = "; ".join((f"{k}: " if k else "") + ", ".join(
-        f"{sign} = {v[key]:g}" for sign, key in (("E", "E"), ("ν", "nu"), ("ρ", "rho"), ("α", "alpha"), ("k", "k"))
+        said(sign, v[key]) for sign, key in (("E", "E"), ("ν", "nu"), ("ρ", "rho"), ("α", "alpha"), ("k", "k"),
+                                             ("c", "c"))
         if v.get(key) is not None and (v[key] or key in ("E", "nu"))) for k, v in a.spec["materials"].items())
     solver = r.get("solver", {})
     how = solver.get("method", "–") + (f", {solver['iterations']} iterations" if "iterations" in solver else "") + (

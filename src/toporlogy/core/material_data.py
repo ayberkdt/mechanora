@@ -98,6 +98,7 @@ class _Fit(PropertyFunction):
 
     smoothness = "C-infinity"
     _x, _w = np.polynomial.legendre.leggauss(16)
+    _few = np.polynomial.legendre.leggauss(6)                                     # for a ratio of temperatures < e^0.02
 
     def _breaks(self) -> tuple[float, ...]:
         return ()
@@ -123,8 +124,16 @@ class _Fit(PropertyFunction):
 
     def _integral(self, T0: np.ndarray, T1: np.ndarray) -> np.ndarray:
         a, b = np.broadcast_arrays(T0, T1)
-        return np.array([self._one_integral(float(x), float(y))
-                         for x, y in zip(a.ravel(), b.ravel(), strict=True)]).reshape(a.shape)
+        out, lo, hi = np.empty(a.shape), np.minimum(a, b), np.maximum(a, b)
+        near = hi <= lo * math.exp(0.25)                         # one panel, inside one piece: all of them at once
+        for t in self._breaks():
+            near &= ~((lo < t) & (t < hi))
+        s, half = 0.5 * np.log(a[near] * b[near]), 0.5 * np.log(b[near] / a[near])
+        x, w = self._few if np.abs(half).max(initial=0.0) < 0.01 else (self._x, self._w)
+        at = np.exp(s[:, None] + half[:, None] * x)
+        out[near] = half * ((at * self._value(at)) @ w)
+        out[~near] = [self._one_integral(float(x), float(y)) for x, y in zip(a[~near], b[~near], strict=True)]
+        return out
 
 
 class LogPolynomial(_Fit):

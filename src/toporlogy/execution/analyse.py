@@ -12,13 +12,15 @@ a drawing that crosses itself, a missing support, supports that contradict each 
 not reach the limit. For a stress the uncertainty is the difference between the single cells and the smooth stress at
 its largest place (:func:`~toporlogy.fem.mesh.recovery.local_spread`), for a displacement the estimated energy error,
 for a natural frequency half the square of it, for a temperature the estimated error of the heat flux times the range of
-the temperature. Otherwise, and where the largest stress still grows with every refinement, the verdict is
-``UNVERIFIED``. No verdict says that a part is safe: it compares the numbers of this model with the limit of the file.
+the temperature, in time also the error of the steps. Otherwise, and where the largest stress still grows with every
+refinement, the verdict is ``UNVERIFIED``. No verdict says that a part is safe: it compares the numbers of this model
+with the limit of the file.
 
 **Histories.** With a section ``history`` the states at the times of its report take the place of the load cases.
 ``results.json`` has every step with its iterations, the largest displacement, stress and plastic strain, the reactions
 and the energies, ``history.csv`` has the same as a table. A limit is judged at the times of the report only, not at
-the states beyond them. If the history ends early, a limit that is kept so far is ``UNVERIFIED``.
+the states beyond them. If the history ends early, a limit that is kept so far is ``UNVERIFIED``. The steps of heat in
+time (``heat.time``) are in ``heat.csv``; a limit on its hottest or coldest place holds for all of them.
 
 **Digests.** ``results.json`` holds the digest of the file and, for every load case, of the part and the loads that its
 numbers belong to (:meth:`~toporlogy.fem.mesh.model.ElasticModel.case_digests`); a combination has one of its factors
@@ -59,7 +61,7 @@ from toporlogy.fem.mechanisms import MechanismError, SolveResidualError
 from toporlogy.fem.mesh.constraints import ConstraintError
 from toporlogy.fem.mesh.files import write_mesh
 from toporlogy.fem.mesh.findings import Finding, check_history, check_mesh, check_model, check_solution
-from toporlogy.fem.mesh.heat_model import HeatSolution
+from toporlogy.fem.mesh.heat_model import HeatHistory, HeatSolution
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
 from toporlogy.fem.mesh.notches import ball_means, corner_exponent, first_means, planes_of, sharp_corners
 from toporlogy.fem.mesh.part_history import HistorySolution
@@ -385,7 +387,7 @@ class Outcome:
         if a.spec["records"]:
             out["records"] = {k or "material": v for k, v in a.spec["records"].items()}
         for k, v in a.spec["records"].items():
-            gone = [key for key in v["left out"] if a.spec["materials"][k].get(key) in (None, 0.0)]
+            gone = [key for key in v["left out"] if key != "c" and a.spec["materials"][k].get(key) in (None, 0.0)]
             if gone:
                 findings.append(Finding("note", "left_out", f"{k or 'material'}: the record {v['id']} has no value of "
                                         f"{', '.join(gone)}" + ("" if v["at"] is None else f" at {v['at']:g} K")
@@ -436,11 +438,8 @@ class Outcome:
                                  "Smaller cells or solve.error help")
                          for k, c in out["cases"].items() if c["energy error"] > 0.1]
         if self.heat is not None:
-            out["heat"] = self._heat_summary(self.heat)
-            if out["heat"]["energy error"] > 0.1:
-                findings.append(Finding("warning", "coarse", "heat: the mesh misses about "
-                                        f"{100 * out['heat']['energy error']:.0f} % of the heat flux; smaller cells "
-                                        "help"))
+            out["heat"] = self._heat_summary()
+            findings += self._heat_findings(out["heat"])
         under = a.spec["modes_under"]
         errors = mode_errors(m, self.frequencies, self.shapes, *(() if under is None else (s, under)))
         for i, f in enumerate(self.frequencies):
@@ -516,22 +515,97 @@ class Outcome:
         h: HeatSolution | None = self.model.heat
         return h
 
-    def _heat_summary(self, h: HeatSolution) -> dict[str, Any]:
-        n = self.model.mesh.used_nodes()
-        T, X = h.T[n], self.model.mesh.points[n]
-        hot, cold = int(np.argmax(T)), int(np.argmin(T))
-        return {"hottest": float(T[hot]), "at": [float(v) for v in X[hot]], "coldest": float(T[cold]),
-                "coldest at": [float(v) for v in X[cold]], "heat into the part": dict(h.power),
-                "energy error": h.estimate_error().relative, "balance error": h.balance}
+    @property
+    def heat_history(self) -> HeatHistory | None:
+        """The solution of the section ``heat`` in time."""
+        h: HeatHistory | None = self.model.heat_history
+        return h
 
-    def _temperature(self, q: Mapping[str, Any]) -> tuple[float, list[float] | None, bool]:
-        """Value, place, and whether it is a temperature that the file holds (exact)."""
-        assert self.heat is not None
-        nodes = self._nodes(q)
+    def heat_states(self) -> dict[str, HeatSolution]:
+        """The temperatures by name: one state, or those at the times of the report."""
+        return self.heat_history.states if self.heat_history is not None else {} if self.heat is None else {
+            "heat": self.heat}
+
+    def _heat_summary(self) -> dict[str, Any]:
+        n, past = self.model.mesh.used_nodes(), self.heat_history
+        X, states = self.model.mesh.points, self.heat_states()
+        errors = {k: s.estimate_error() for k, s in states.items()}
+        size = max(float(np.hypot(e.energy, e.total)) for e in errors.values())
+
+        def place(i: int) -> list[float]:
+            return [float(v) for v in X[i]]
+        every: dict[str, dict[str, Any]] = {}
+        for k, s in states.items():
+            hot, cold = n[int(np.argmax(s.T[n]))], n[int(np.argmin(s.T[n]))]
+            every[k] = {"hottest": float(s.T[hot]), "at": place(hot), "coldest": float(s.T[cold]),
+                        "coldest at": place(cold), "heat into the part": dict(s.power),
+                        "energy error": errors[k].total / size if size > 0.0 else 0.0, "balance error": s.balance}
+        if past is None:
+            return every["heat"]
+        for k, s in states.items():
+            every[k] = {"time": s.t, **every[k], "stored": s.stored, "time error": past.time_error[k]}
+        last = max(every.values(), key=lambda v: v["time"])
+        (hottest, t1, i1, _), (coldest, t0, i0, _) = past.extreme(n, True), past.extreme(n, False)
+        over = max(past.log, key=lambda q: q["overshoot"])
+        return {"hottest": hottest, "at": place(i1), "hottest time": t1, "coldest": coldest, "coldest at": place(i0),
+                "coldest time": t0, "heat into the part": last["heat into the part"],
+                "energy error": max(v["energy error"] for v in every.values()),
+                "balance error": max(q["balance"] for q in past.log),
+                "overshoot": {"size": over["overshoot"], "time": over["t"]}, "states": every, "log": past.log}
+
+    @staticmethod
+    def _heat_findings(h: Mapping[str, Any]) -> list[Finding]:
+        out, wide = [], h["hottest"] - h["coldest"]
+        if h["energy error"] > 0.1:
+            out.append(Finding("warning", "coarse", f"heat: the mesh misses about {100 * h['energy error']:.0f} % of "
+                               "the heat flux; smaller cells help"))
+        if "states" not in h:
+            return out
+        known = {k: s["time error"] for k, s in h["states"].items()}
+        if None in known.values():
+            out.append(Finding("warning", "time_steps", "heat: a single step leads to the first time of the report, "
+                               "and its error is not known; a shorter heat.time.step tells it"))
+        worst = max(known, key=lambda k: known[k] or 0.0)
+        if (known[worst] or 0.0) > 0.05 * wide:
+            out.append(Finding("warning", "time_steps", f"heat: at {worst!r} the time steps are off by about "
+                               f"{known[worst]:.3g}, {100 * known[worst] / wide:.0f} % of the temperatures between "
+                               "the coldest and the hottest; a shorter heat.time.step helps"))
+        if h["overshoot"]["size"] > 0.01 * wide:
+            out.append(Finding("warning", "overshoot", f"heat: at t = {h['overshoot']['time']:.4g} a calculated "
+                               f"temperature is {h['overshoot']['size']:.3g} beyond what the boundaries and the start "
+                               "allow: after a sudden change the cells at the surface are too large for the first "
+                               "steps. Later times are not touched by it; smaller cells there or longer steps avoid "
+                               "it"))
+        return out
+
+    def _temperature_limit(self, q: Mapping[str, Any], h: Mapping[str, Any]) -> dict[str, Any]:
+        """A limit on a temperature; in a history the hottest and the coldest are those of all steps."""
+        past, up, take = self.heat_history, q["upper"] is not None, q["temperature"]
+        nodes, X = self._nodes(q), self.model.mesh.points
         nodes = self.model.mesh.used_nodes() if nodes is None else nodes
-        T = self.heat.T[nodes]
-        value, at = self._take(T, self.model.mesh.points[nodes], q["temperature"])
-        return value, at, at is not None and bool(np.isin(nodes[value == T], self.heat.model.held_nodes()).all())
+        limit, case, exact, step = q["upper"] if up else q["lower"], "heat", False, 0.0 if past is None else None
+        assert self.heat is not None
+        held = self.heat.model.held_nodes()
+        if past is not None and take != "mean":
+            value, t, i, step = past.extreme(nodes, take == "max")
+            at: list[float] | None = [float(v) for v in X[i]]
+            case, exact = f"heat at t = {t:.4g}", t == 0.0 or i in held
+        else:                                                  # one state, or the one with the least room for a mean
+            every = {k: self._take(s.T[nodes], X[nodes], take) for k, s in self.heat_states().items()}
+            name = (max if up else min)(every, key=lambda k: every[k][0])
+            value, at = every[name]
+            if past is None:
+                exact = at is not None and bool(np.isin(nodes[value == self.heat.T[nodes]], held).all())
+            else:
+                case, step = name, past.time_error[name]
+        room = limit - value if up else value - limit
+        unsure = 0.0 if exact else h["energy error"] * (h["hottest"] - h["coldest"]) + (step or 0.0)
+        out = {"what": f"{take} temperature", "value": value, "limit": limit,
+               "uncertainty": unsure / abs(value) if value else 0.0, "reserve": None, "case": case, "at": at,
+               "verdict": "PASS" if room >= unsure else "FAIL" if room < -unsure else "UNVERIFIED"}
+        if step is None and not exact:
+            out.update(verdict="UNVERIFIED", uncertainty=1.0, why="the error of a single time step is not known")
+        return out
 
     def _reaction(self, name: str, case: str) -> dict[str, list[float]]:
         assert self.solution is not None
@@ -573,9 +647,11 @@ class Outcome:
         s, kind = self.solution, q["kind"]
         place = "" if q.get("where") is None else f" at {place_text(q['where'])}"
         if kind == "temperature":
-            value, at, _ = self._temperature(q)
+            nodes, X = self._nodes(q), self.model.mesh.points
+            nodes = self.model.mesh.used_nodes() if nodes is None else nodes
+            each = {k: self._take(h.T[nodes], X[nodes], q["temperature"]) for k, h in self.heat_states().items()}
             return {"name": q.get("name") or f"{q['temperature']} temperature{place}", "kind": kind,
-                    "cases": {"heat": {"value": value, "at": at}}}
+                    "cases": {k: {"value": value, "at": at} for k, (value, at) in each.items()}}
         assert s is not None
         measure = str(q.get("stress"))
         if kind in ("section", "line"):
@@ -638,14 +714,7 @@ class Outcome:
                     "uncertainty": f["error"], "reserve": f["frequency"] / q["lower"] if q["lower"] else None,
                     "verdict": verdict, "case": None, "at": None}
         if kind == "temperature":
-            value, at, exact = self._temperature(q)
-            h, up = out["heat"], q["upper"] is not None
-            limit = q["upper"] if up else q["lower"]
-            unsure = 0.0 if exact else h["energy error"] * (h["hottest"] - h["coldest"])
-            room = limit - value if up else value - limit
-            return {"what": f"{q['temperature']} temperature", "value": value, "limit": limit,
-                    "uncertainty": unsure / abs(value) if value else 0.0, "reserve": None, "case": "heat", "at": at,
-                    "verdict": "PASS" if room >= unsure else "FAIL" if room < -unsure else "UNVERIFIED"}
+            return self._temperature_limit(q, out["heat"])
         if kind == "buckling":
             b = next(v for v in out["buckling"] if v["case"] == q["buckling"])
             name = f"buckling factor of {q['buckling']}" + (f" with {b['held']} held" if b["held"] else "")
@@ -803,12 +872,14 @@ class Outcome:
                 for kind in self.criteria():
                     point[f"{case} index of failure {FAILS[kind]}"] = np.bincount(
                         r.mesh.cells.ravel(), np.nan_to_num(self.failure(case, kind)).ravel(), n) / count
-        if self.heat is not None:
-            point["temperature"] = self.heat.T
-            q = self.heat.smooth_flux()
+        for name, h in self.heat_states().items():
+            before = "" if self.heat_history is None else f"{name} "
+            point[f"{before}temperature"] = h.T
+            q = h.smooth_flux()
             count = np.maximum(np.bincount(self.model.mesh.cells.ravel(), minlength=n), 1)
-            point["heat flux"] = three(np.stack([np.bincount(self.model.mesh.cells.ravel(), q[..., i].ravel(), n)
-                                                 for i in range(q.shape[2])], axis=1) / count[:, None])
+            point[f"{before}heat flux"] = three(np.stack([np.bincount(
+                self.model.mesh.cells.ravel(), q[..., i].ravel(), n) for i in range(q.shape[2])], axis=1)
+                / count[:, None])
         for i in range(len(self.frequencies)):
             point[f"mode {i + 1}"] = three(self.shapes[:, :, i])
         for b in self.buckled:
@@ -978,6 +1049,10 @@ def analyse(file: str | Path, out: str | Path | None = None, say: Callable[[str]
     if outcome.history is not None:
         with (folder / "history.csv").open("w", encoding="utf-8", newline="") as f:
             csv.writer(f).writerows(history_rows(outcome.summary))
+    if outcome.heat_history is not None:
+        log = outcome.heat_history.log
+        with (folder / "heat.csv").open("w", encoding="utf-8", newline="") as f:
+            csv.writer(f).writerows([["time", *list(log[0])[1:]], *(list(q.values()) for q in log)])
     if o["vtu"]:
         write_mesh(folder / "fields.vtu", outcome.model.mesh, *outcome.fields(), {
             "name": a.name, "units": outcome.summary["units"], "digests": outcome.summary["digests"],
@@ -1073,9 +1148,14 @@ def describe(r: Mapping[str, Any]) -> list[str]:
                    f"{100 * c['stress spread']:>6.1f}% {100 * c['energy error']:>6.1f}%  {at}")
     if "heat" in r:
         h = r["heat"]
-        out.append(f"temperature {h['coldest']:.5g} to {h['hottest']:.5g}, estimated error of the heat flux "
-                   f"{100 * h['energy error']:.1f}%; heat into the part: "
-                   + ", ".join(f"{k} {v:.5g}" for k, v in h["heat into the part"].items()))
+        out.append(f"temperature {h['coldest']:.5g} to {h['hottest']:.5g}"
+                   + (f" in {len(h['log'])} steps" if "states" in h else "") + ", estimated error of the heat flux "
+                   f"{100 * h['energy error']:.1f}%; heat into the part" + (" at the end" if "states" in h else "")
+                   + ": " + ", ".join(f"{k} {v:.5g}" for k, v in h["heat into the part"].items()))
+        for name, v in h.get("states", {}).items():
+            step = "not known" if v["time error"] is None else f"about {v['time error']:.2g}"
+            out.append(f"{name}: t = {v['time']:.6g}, {v['coldest']:.5g} to {v['hottest']:.5g}, error of the time "
+                       f"steps {step}")
     for f in r["frequencies"]:
         out.append(f"mode {f['mode']}: {f['frequency']:.6g} Hz"
                    + (f" under {r['frequencies under']}" if "frequencies under" in r else ""))

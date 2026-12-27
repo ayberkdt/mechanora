@@ -17,9 +17,11 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from toporlogy.configuration.registry import ConfigError, Param, join, suggest
+from toporlogy.configuration.units import active, dimension_name, kind_dimension, parse_quantity
+from toporlogy.core.material_data import ENGINEERING_MATERIALS, PROPERTY_UNITS
 
-__all__ = ["DIM", "DIRECTION", "ONE_OR_DIM", "TURNS", "Kind", "Name", "Number", "Numbers", "Rows", "Table", "Word",
-           "Words", "axis_letters", "misfits"]
+__all__ = ["DIM", "DIRECTION", "ONE_OR_DIM", "TURNS", "Kind", "Name", "Number", "Numbers", "OfTemperature", "Rows",
+           "Table", "Word", "Words", "axis_letters", "misfits"]
 
 DIM, TURNS, ONE_OR_DIM = "dim", "turns", "one or dim"
 LARGEST = 1e100
@@ -132,6 +134,56 @@ class Rows(Kind):
         if not isinstance(value, list | tuple) or not self.least <= len(value) <= (self.most or len(value)):
             raise ConfigError(f"expected {self.says()}, got {_show(value)}", path)
         return [self.item(v, f"{path}.{i}") for i, v in enumerate(value)]
+
+
+@dataclass(frozen=True)
+class OfTemperature(Kind):
+    """A positive number, or a law of the temperature: a table, or a law of a record of the materials. ``axes``: or one
+    number for every axis."""
+
+    number: Number = Number(above=0.0)
+    axes: bool = False
+
+    def of(self, unit: str) -> OfTemperature:
+        return replace(self, number=self.number.of(unit))
+
+    def says(self) -> str:
+        return 'a number above 0, {table: [[temperature, value], ...]}' + (", a number for every axis" if self.axes else
+                                                                           "") + ' or {law: "@record.property"}'
+
+    def __call__(self, value: Any, path: str) -> Any:
+        if self.axes and isinstance(value, list | tuple):
+            return Numbers(None, self.number)(value, path)
+        if not isinstance(value, Mapping):
+            return self.number(value, path)
+        if len(value) != 1 or next(iter(value)) not in ("table", "law"):
+            raise ConfigError(f"expected {self.says()}, got {_show(value)}", path)
+        if "law" in value:
+            return {"law": self._of_record(str(value["law"]), f"{path}.law")}
+        rows, at = value["table"], f"{path}.table"
+        if not isinstance(rows, list | tuple) or len(rows) < 2 or any(not isinstance(r, list | tuple) or len(r) != 2
+                                                                      for r in rows):
+            raise ConfigError("expected two or more pairs [temperature, value]", at)
+        kinds = Number(unit="temperature"), self.number
+        out = [[kind(v, f"{at}.{i}.{j}") for j, (kind, v) in enumerate(zip(kinds, row, strict=True))]
+               for i, row in enumerate(rows)]
+        if any(b[0] <= a[0] for a, b in zip(out, out[1:], strict=False)):
+            raise ConfigError("the temperatures must increase from pair to pair", at)
+        return {"table": out}
+
+    def _of_record(self, text: str, path: str) -> str:
+        name, _, key = text.strip().removeprefix("@").partition(".")
+        record = ENGINEERING_MATERIALS.get(name)
+        if record is None or key not in record.laws:
+            known = [f"@{k}.{p}" for k, m in ENGINEERING_MATERIALS.items() for p in m.laws]
+            raise ConfigError(f"no law {_show(text)}{suggest(text, known)}; python -m toporlogy materials RECORD shows "
+                              "what a record has", path)
+        if active() is None:
+            raise ConfigError("a record is in SI units; the file needs units, for example {length: mm, force: N}", path)
+        got, want = parse_quantity(f"1 {PROPERTY_UNITS[key]}")[1], kind_dimension(self.number.unit)
+        if want is not None and got != want:
+            raise ConfigError(f"{_show(text)} is a {dimension_name(got)}, not a {dimension_name(want)}", path)
+        return f"@{name}.{key}"
 
 
 @dataclass(frozen=True)

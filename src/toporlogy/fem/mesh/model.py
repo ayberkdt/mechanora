@@ -244,6 +244,7 @@ class ElasticModel(OnMesh):
         self.notes: list[str] = []
         self.warnings: list[str] = []
         self.heat: Any = None                         # the HeatSolution that its temperatures come from
+        self.heat_history: Any = None                           # and the HeatHistory, whose last state is ``heat``
         self._kept: tuple[str, Factorization] | None = None                     # factors of the last direct solution
         self.mass_degree: int | None = None                               # of the rule for mass and weight; None: exact
         if self.around:

@@ -33,9 +33,11 @@ class NewtonResult(Generic[Payload]):
 
 def newton_free(x: np.ndarray, free: np.ndarray,
                 evaluate: Callable[[np.ndarray], tuple[np.ndarray, float, float, Payload]],
-                jacobian: Callable[[np.ndarray], sp.csr_matrix], rtol: float, max_iter: int) -> NewtonResult[Payload]:
+                jacobian: Callable[[np.ndarray], sp.csr_matrix], rtol: float, max_iter: int,
+                correction: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> NewtonResult[Payload]:
     """Newton on ``x[free]``. ``evaluate(x)`` returns (full residual, stop scale, rounding noise, payload);
-    ``jacobian(x)`` the full Jacobian. ``x`` is not modified; raises :class:`StepRejected` without converging."""
+    ``jacobian(x)`` the full Jacobian. ``x`` is not modified; raises :class:`StepRejected` without converging.
+    ``correction(x, −R_free)``: the correction from the caller, who has a factorisation already."""
     history: list[float] = []
     for it in range(max_iter + 1):
         R, scale, noise, payload = evaluate(x)
@@ -49,7 +51,7 @@ def newton_free(x: np.ndarray, free: np.ndarray,
         if it == max_iter:
             raise StepRejected(f"no convergence in {max_iter} Newton iterations (residual {rmax:.3e}, "
                                f"target {rtol * scale + noise:.3e})")
-        J = jacobian(x)
+        d = spla.splu(jacobian(x)[free][:, free].tocsc()).solve(-Rf) if correction is None else correction(x, -Rf)
         x = x.copy()
-        x[free] += spla.splu(J[free][:, free].tocsc()).solve(-Rf)
+        x[free] += d
     raise AssertionError("unreachable")  # pragma: no cover

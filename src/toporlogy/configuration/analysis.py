@@ -31,7 +31,7 @@ formula of the place (:mod:`toporlogy.configuration.formulas`) in the units of t
 cut, ``{line: [[50, 0], [58, 0]]}`` the membrane and bending parts of the stress through a wall. A limit on a line
 judges these parts, which have a value also beside a sharp corner (:mod:`toporlogy.fem.mesh.sections`).
 
-**Heat.** Steady conduction, alone or as a load. Faces that are not named are insulated::
+**Heat.** Conduction, alone or as a load. Faces that are not named are insulated::
 
     material: {E: 210 GPa, nu: 0.3, alpha: 1.2e-5, k: 45 W/m/K}
     heat:
@@ -41,6 +41,14 @@ judges these parts, which have a value also beside a sharp corner (:mod:`toporlo
         - {type: flux, where: bore, value: 2e4 W/m^2}
       reference: 293 K                        # the temperature at which the part has no stress
     loads: {hot: [{type: temperature, from: heat}]}
+
+``k`` may depend on temperature, ``k: {table: [[20 degC, 45 W/m/K], [400 degC, 38 W/m/K]]}`` or
+``k: {law: "@al_6061_t6.k"}``. With ``start`` and ``time`` the temperatures are followed in time; the material needs its
+density and its specific heat ``c``, and a load names a time of the report
+(:mod:`toporlogy.fem.mesh.heat_model`)::
+
+    heat: {boundaries: …, start: 293 K, time: {step: 0.5 s, report: {warm: 10 s, end: 5 min}}, reference: 293 K}
+    loads: {warm: [{type: temperature, from: warm}], end: [{type: temperature, from: end}]}
 
 **A material from the catalogue.** ``material: {catalog: al_6061_t6}`` takes E, nu, rho, alpha, k, the yield stress and
 the strength of a record with traceable sources (:mod:`toporlogy.core.material_data`; ``basis: B`` for the B-basis
@@ -100,7 +108,6 @@ from typing import Any
 import numpy as np
 
 from toporlogy.configuration import units as units_module
-from toporlogy.core.material_data import ENGINEERING_MATERIALS, PROPERTY_UNITS
 from toporlogy.configuration.drawings import POSITIVE, SIDES, read_mapping, read_outline, typed
 from toporlogy.configuration.drawings import param as _p
 from toporlogy.configuration.drawings import param_table as _table
@@ -114,6 +121,7 @@ from toporlogy.configuration.values import (
     Name,
     Number,
     Numbers,
+    OfTemperature,
     Rows,
     Table,
     Word,
@@ -126,6 +134,8 @@ from toporlogy.core.cyclic_plasticity import Chaboche
 from toporlogy.core.digest import digest
 from toporlogy.core.finite_plasticity import FiniteJ2Hencky
 from toporlogy.core.hyperelastic import ArrudaBoyce, Gent, MooneyRivlin, Ogden
+from toporlogy.core.material_data import ENGINEERING_MATERIALS, PROPERTY_UNITS
+from toporlogy.core.properties import PiecewiseLinear, PropertyFunction
 from toporlogy.core.viscoplastic import PhysicalJ2
 from toporlogy.fem.mechanisms import SolveResidualError
 from toporlogy.fem.mesh.files import read_mesh, renamed
@@ -133,6 +143,7 @@ from toporlogy.fem.mesh.heat_model import HeatModel
 from toporlogy.fem.mesh.kernels import DegenerateElementError, InvertedElementError
 from toporlogy.fem.mesh.mesh import Mesh, box, rectangle
 from toporlogy.fem.mesh.model import PLANES, Elastic, ElasticModel, ModelError, OnMesh, cut_open, interface_facets
+from toporlogy.fem.mesh.nonlinear_heat import CAPACITY_UNITS, CONDUCTIVITY_UNITS
 from toporlogy.fem.mesh.part_history import Beyond, Course, PartHistory
 from toporlogy.fem.mesh.planar import SizeField, TooManyCells, mesh_outline
 from toporlogy.fem.mesh.sections import layer_of, points_through
@@ -165,6 +176,8 @@ YIELDING = ("j2", "chaboche")
 """Laws with a plastic strain; the others are for large elastic strains."""
 MODES = 500
 """Most natural frequencies of one run."""
+STEPS = 100_000
+"""Most steps of heat in time."""
 
 _ANY, _NOT_NEGATIVE = Number(), Number(least=0.0)
 _COUNT, _SHARE = Number(least=1, most=100_000, whole=True), Number(above=0.0, below=1.0)
@@ -219,7 +232,7 @@ TABLES: dict[str, dict[str, dict[str, Param]]] = {
         "gravity": _table(_p("acceleration", ..., _VECTOR, "length/time^2")),
         "spin": _table(_p("rate", ..., _ANY, "1/time"), _p("axis", "z", DIRECTION), _p("point", None, _VECTOR, _L)),
         "temperature": _table(_p("change", None, _ANY, "temperature difference"), _p("field", None, _TEXT),
-                              _p("from", None, Word(("heat",)))),
+                              _p("from", None, _TEXT)),
         "displacement": _table(_p("where"), _p("components", "all", axis_letters), _p("value", ..., Numbers(), _L),
                                _p("name", None, _TEXT)),
         "point": _table(_p("point", ..., _TEXT), _p("force", None, _VECTOR, "force"),
@@ -248,7 +261,9 @@ TABLES: dict[str, dict[str, dict[str, Param]]] = {
 ONE_OF = {"pressure": ("value", "field"), "traction": ("value", "field"), "temperature": ("change", "field", "from"),
           "boundary temperature": ("value", "field"), "boundary flux": ("value", "field")}
 """Entries that need exactly one of these keys."""
-_HEAT = _table(_p("boundaries", [], list), _p("source", None), _p("reference", None, _ANY, "temperature"))
+_HEAT = _table(_p("boundaries", [], list), _p("source", None), _p("reference", None, _ANY, "temperature"),
+               _p("start", None, _ANY, "temperature"), _p("time", None))
+_TIME = _table(_p("step", ..., POSITIVE, "time"), _p("report", ..., Table(POSITIVE.of("time"), "time")))
 _SOURCE = _table(_p("value", None, _ANY, "power/length^3"), _p("field", None, _TEXT), _p("region", None, _TEXT))
 
 _MESH = _table(_p("size", None, POSITIVE, _L), _p("element", None, _TEXT),
@@ -257,7 +272,8 @@ _MESH = _table(_p("size", None, POSITIVE, _L), _p("element", None, _TEXT),
                _p("layers", 2.0, Number(least=0.0, most=100.0)), _p("min_angle", 28.0, Number(least=0.0, most=33.0)))
 _MATERIAL = _table(_p("E", None, POSITIVE, _P), _p("nu", None, Number(above=-1.0, below=0.5)),
                    _p("rho", 0.0, _NOT_NEGATIVE, "mass/length^3"), _p("alpha", 0.0, _ANY, "1/temperature"),
-                   _p("yield", None, POSITIVE, _P), _p("k", None, POSITIVE, "power/length/temperature"),
+                   _p("yield", None, POSITIVE, _P), _p("k", None, OfTemperature(axes=True), "power/length/temperature"),
+                   _p("c", None, OfTemperature(), "energy/mass/temperature"),
                    _p("law", None), _p("strength", None), _p("catalog", None, _TEXT),
                    _p("at", None, POSITIVE, "temperature"), _p("basis", "A", Word(("A", "B"))))
 _STRENGTH = _table(_p("tension", None, POSITIVE, _P), _p("compression", None, POSITIVE, _P), _p("basis", None, _TEXT))
@@ -315,8 +331,8 @@ RESULTS = {
     "line": _table(_p("line", ..., _LINE, _L), _p("stress", "von_mises", Word(LINE_STRESSES)), _p("name", None, _TEXT)),
 }
 SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "strength": _STRENGTH, "points": _POINT, "heat": _HEAT,
-            "source": _SOURCE, "layers": _LAYER, "history": _HISTORY, "course": _COURSE, "beyond": _BEYOND,
-            "modes": _MODES, "buckling": _BUCKLING, "imperfection": _IMPERFECTION, "solve": _SOLVE,
+            "time": _TIME, "source": _SOURCE, "layers": _LAYER, "history": _HISTORY, "course": _COURSE,
+            "beyond": _BEYOND, "modes": _MODES, "buckling": _BUCKLING, "imperfection": _IMPERFECTION, "solve": _SOLVE,
             "output": _OUTPUT}
 """Entries without a type."""
 
@@ -514,8 +530,12 @@ class Analysis:
         try:
             m = ElasticModel(mesh, mats[""] if one else mats, plane=s["plane"], thickness=s["thickness"], drawn=drawn)
             if s["heat"] is not None:
-                step = "heat"
-                m.heat = self.heat_model(mesh).solve()
+                step, h, heat = "heat", s["heat"], self.heat_model(mesh)
+                if h["time"] is None:
+                    m.heat = heat.solve()
+                else:
+                    m.heat_history = heat.march(h["start"], h["time"]["step"], h["time"]["report"])
+                    m.heat = m.heat_history.last
             for name, p in s["points"].items():
                 step = f"points.{name}"
                 m.remote(name, select(m, p["where"], True), at=p["at"], rigid=p["rigid"])
@@ -587,10 +607,16 @@ class Analysis:
     def heat_model(self, mesh: Mesh) -> HeatModel:
         """Conduction on a mesh, from the section ``heat``."""
         s, step = self.spec, "materials"
-        k = {name: v["k"] for name, v in s["materials"].items()}
+        zero = 0.0 if self.units is None else self.units.temperature_offset
+
+        def every(key: str, label: str) -> Any:
+            """A property of the part, or region by region; the heat capacity per volume."""
+            out = {name: _of_temperature(v[key], label, self.units, zero, 1.0 if key == "k" else v["rho"])
+                   for name, v in s["materials"].items()}
+            return out[""] if len(out) == 1 and "" in out else out
         try:
-            m = HeatModel(mesh, k[""] if len(k) == 1 and "" in k else k, s["thickness"],
-                          around=s["plane"] == "axisymmetric")
+            m = HeatModel(mesh, every("k", CONDUCTIVITY_UNITS[0]), s["thickness"], s["plane"] == "axisymmetric",
+                          None if s["heat"]["time"] is None else every("c", CAPACITY_UNITS[0]), zero)
             for i, b in enumerate(s["heat"]["boundaries"]):
                 step = f"heat.boundaries.{i}"
                 name = b["name"] or place_text(b["where"])
@@ -650,7 +676,8 @@ class Analysis:
         elif kind == "spin":
             m.spin(q["rate"], q["axis"], q["point"], case=case)
         elif kind == "temperature":
-            m.temperature(m.heat.T - self.spec["heat"]["reference"] if q["from"] is not None else
+            state = m.heat if q["from"] in (None, "heat") else m.heat_history.states[q["from"]]
+            m.temperature(state.T - self.spec["heat"]["reference"] if q["from"] is not None else
                           q["change"] if q["field"] is None else q["field"], case=case)
         elif kind == "point":
             m.load_remote(q["point"], q["force"], q["moment"], case=case)
@@ -689,6 +716,39 @@ def _law(v: Mapping[str, Any], large: bool) -> Any:
     if kind == "ogden":
         return Ogden(q["mu"], q["alpha"], q["kappa"])
     return Gent(q["mu"], q["Jm"], q["kappa"]) if kind == "gent" else ArrudaBoyce(q["mu"], q["N"], q["kappa"])
+
+
+class _Scaled(PropertyFunction):
+    """A law of a record in the units of a file: ``factor`` times it."""
+
+    def __init__(self, law: PropertyFunction, factor: float, units: str) -> None:
+        super().__init__(units, law.source, law.domain, "error", True, "K")
+        self.law, self.factor = law, factor
+
+    def _value(self, T: np.ndarray) -> np.ndarray:
+        return np.asarray(self.factor * np.asarray(self.law.value(T)))
+
+    def _derivative(self, T: np.ndarray) -> np.ndarray:
+        return np.asarray(self.factor * np.asarray(self.law.derivative(T)))
+
+    def _integral(self, T0: np.ndarray, T1: np.ndarray) -> np.ndarray:
+        return np.asarray(self.factor * np.asarray(self.law.integral(T0, T1)))
+
+
+def _of_temperature(v: Any, label: str, units: units_module.UnitSystem | None, zero: float, times: float) -> Any:
+    """A number or a law of the file, ``times`` a number, as :class:`~toporlogy.fem.mesh.heat_model.HeatModel` wants it:
+    laws of the absolute temperature with values in the units of the file."""
+    if isinstance(v, list):
+        return [x * times for x in v]
+    if not isinstance(v, Mapping):
+        return v * times
+    if "table" in v:
+        T, y = np.array(v["table"], float).T
+        return PiecewiseLinear(T + zero, y * times, label, "a table of the file", positive=True)
+    name, _, key = v["law"][1:].partition(".")
+    assert units is not None
+    return _Scaled(ENGINEERING_MATERIALS[name].laws[key], times * units.from_si(1.0, units_module.parse_quantity(
+        f"1 {PROPERTY_UNITS[key]}")[1]), label)
 
 
 def support_name(c: Mapping[str, Any], i: int) -> str:
@@ -1149,7 +1209,8 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
 def _from_catalog(v: Any, path: str, errors: list[tuple[str, str]]) -> tuple[Any, dict[str, Any] | None]:
     """A material that names a record of :mod:`toporlogy.core.material_data`: the mapping with the numbers of the
     record in SI units, and what they are and where they come from. Without ``at`` the values at room temperature; with
-    it those that have a law there, and no value of another temperature in place of the others."""
+    it those that have a law there, and no value of another temperature in place of the others. ``k`` and ``c`` may be
+    asked for as the laws of the same record."""
     if not isinstance(v, Mapping) or v.get("catalog") is None:
         if isinstance(v, Mapping):
             errors += [(join(path, k), "belongs to a record: catalog is missing") for k in ("at", "basis") if k in v]
@@ -1169,9 +1230,15 @@ def _from_catalog(v: Any, path: str, errors: list[tuple[str, str]]) -> tuple[Any
         return {"E": 1.0, "nu": 0.0, **own}, None                                      # said once, not again below
     m, left = ENGINEERING_MATERIALS[name], {}
     values: dict[str, dict[str, Any]] = {}
-    for key, prop in (("E", "E"), ("nu", "nu"), ("rho", "rho"), ("alpha", "alpha"), ("k", "k"),
+    for key, prop in (("E", "E"), ("nu", "nu"), ("rho", "rho"), ("alpha", "alpha"), ("k", "k"), ("c", "cp"),
                       ("yield", "Fty"), ("strength", "Ftu")):
         what = prop + ("_B" if basis == "B" and prop in ("Fty", "Ftu") else "")
+        asks = own.get(key)
+        if isinstance(asks, Mapping) and str(asks.get("law")).strip().startswith(f"@{name}."):    # read with the others
+            if str(asks["law"]).strip() == f"@{name}.{prop}" and prop in m.laws:
+                values[key] = {"property": prop, "value": None, "range": list(m.laws[prop].domain),
+                               "unit": PROPERTY_UNITS[prop], "source": m.laws[prop].source}
+            continue
         try:
             value = m.at(what, T)
         except KeyError:
@@ -1181,13 +1248,14 @@ def _from_catalog(v: Any, path: str, errors: list[tuple[str, str]]) -> tuple[Any
         else:
             values[key] = {"property": what, "value": value, "unit": PROPERTY_UNITS[what],
                            "source": m.source_of(what, T)}
-    errors += [(join(path, k), f"is given by the record {name} already: one source for one value") for k in values
-               if k in own]
+    errors += [(join(path, k), f"is given by the record {name} already: one source for one value") for k, q in
+               values.items() if k in own and q["value"] is not None]
     if "E" in left and "E" not in own:
         errors.append((join(path, "E"), f"{name}: {left['E']}"))
     if "nu" in left and "nu" not in own:
         errors.append((join(path, "nu"), f"{name}: {left['nu']}; give the one you mean"))
-    full = {k: f"{q['value']!r} {q['unit']}" if q["unit"] != "1" else q["value"] for k, q in values.items()}
+    full = {k: f"{q['value']!r} {q['unit']}" if q["unit"] != "1" else q["value"] for k, q in values.items()
+            if q["value"] is not None}
     if "strength" in full:
         full["strength"] = {"tension": full["strength"], "basis": f"{basis}-basis, {values['strength']['source']}"}
     if len(errors) > before:
@@ -1363,8 +1431,8 @@ def _read_history(raw: Mapping[str, Any], out: dict[str, Any], cases: list[str],
 def _heat(raw: Mapping[str, Any], out: dict[str, Any], entry: Any, places: Any, formulas: Any,
           errors: list[tuple[str, str]]) -> dict[str, Any] | None:
     """The section ``heat``, and the loads that need it."""
-    wants = [f"loads.{case}.{i}.from" for case, items in out["loads"].items() for i, q in enumerate(items)
-             if q.get("from") is not None]
+    wants = {f"loads.{case}.{i}.from": q["from"] for case, items in out["loads"].items()
+             for i, q in enumerate(items) if q.get("from") is not None}
     if raw.get("heat") is None:
         errors += [(p, "there is no section heat") for p in wants]
         return None
@@ -1377,8 +1445,18 @@ def _heat(raw: Mapping[str, Any], out: dict[str, Any], entry: Any, places: Any, 
     given = [] if given is None else given if isinstance(given, list) else [given]
     h["source"] = [formulas(read_mapping(v if isinstance(v, Mapping) else {"value": v}, _SOURCE, f"heat.source.{i}",
                                          errors), ("value", "field"), f"heat.source.{i}") for i, v in enumerate(given)]
-    if not any(b.get("type") in ("temperature", "convection") for b in h["boundaries"]):
-        errors.append(("heat.boundaries", "need a temperature or a convection, else no temperature is defined"))
+    if h.get("time") is None:
+        if not any(b.get("type") in ("temperature", "convection") for b in h["boundaries"]):
+            errors.append(("heat.boundaries", "need a temperature or a convection, else no temperature is defined"))
+        if h.get("start") is not None:
+            errors.append(("heat.start", "is the temperature at the time 0 and needs heat.time"))
+    else:
+        h["time"] = _heat_time(h, out, errors)
+    names = ["heat"] if h["time"] is None else list(h["time"].get("report") or {})
+    for path, name in wants.items():
+        if name not in names and (names or not errors):
+            errors.append((path, f'"{name}" is no temperature of the section heat{suggest(name, names)}; there is '
+                           + ("" if h["time"] is None else "heat.time.report with ") + ", ".join(names)))
     if wants and h.get("reference") is None:
         errors.append(("heat.reference", "is missing: the temperature at which the part has no stress"))
     if out["connections"]:
@@ -1387,3 +1465,19 @@ def _heat(raw: Mapping[str, Any], out: dict[str, Any], entry: Any, places: Any, 
         if "k" in m and m["k"] is None:
             errors.append((join(f"materials.{name}" if name else "material", "k"), "is missing: the conductivity"))
     return h
+
+
+def _heat_time(h: Mapping[str, Any], out: Mapping[str, Any], errors: list[tuple[str, str]]) -> dict[str, Any]:
+    """The part ``time`` of the section ``heat``: what a history of temperatures needs."""
+    t = read_mapping(h["time"], _TIME, "heat.time", errors)
+    if h.get("start") is None:
+        errors.append(("heat.start", "is missing: the temperature of the part at the time 0"))
+    if t.get("report") and t.get("step") and max(t["report"].values()) > STEPS * t["step"]:
+        errors.append(("heat.time.step", f"makes more than {STEPS} steps to the last time"))
+    for name, m in out["materials"].items():
+        path = f"materials.{name}" if name else "material"
+        if any(p.startswith(path) for p, _ in errors):                         # wrong already: not two errors for one
+            continue
+        errors += [(join(path, k), f"is missing: heat in time needs the {what}") for k, what in (
+            ("c", "specific heat"), ("rho", "density")) if not m.get(k)]
+    return t

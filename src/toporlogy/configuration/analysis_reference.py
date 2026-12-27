@@ -55,7 +55,8 @@ SAYS: dict[str, dict[str, str]] = {
         "hydrostatic": "pressure of a fluid with this surface level",
         "bearing": "a pin in a bore: presses on the half that faces the force",
         "gravity": "weight; needs `rho`", "spin": "steady rotation about an axis; needs `rho`",
-        "temperature": "a change, a formula, or `from: heat`; needs `alpha`",
+        "temperature": "a change, a formula, or `from: heat`, of heat in time `from:` a name of its report; needs "
+                       "`alpha`",
         "displacement": "moves a face by given values", "point": "force and moment on a reference point"},
     "law": {
         "j2": "metal that yields at `yield` (of the material) by von Mises and hardens in all directions: stress = "
@@ -82,14 +83,14 @@ SAYS: dict[str, dict[str, str]] = {
         "frequency": "number of the mode and its lowest allowed frequency",
         "buckling": "load case of the section `buckling` and the smallest factor that is allowed; the limit counts for "
                     "its first factor",
-        "temperature": "`max`, `min` or `mean`",
+        "temperature": "`max`, `min` or `mean`; of heat in time the largest or smallest of all steps",
         "line": "from one side of a wall to the other: its `membrane` part, or `linear` (membrane and bending, the "
                 "larger end); also beside a sharp corner"},
     "result": {
         "displacement": "`take`: `max`, `min` or `mean`", "stress": "as for limits; `at`: the nearest node",
         "strain": "`plastic`, as for limits", "failure": "the index, as for limits",
         "reaction": "force and moment of a support", "point": "motion of a reference point",
-        "temperature": "`max`, `min` or `mean`",
+        "temperature": "`max`, `min` or `mean`, of heat in time at every time of the report",
         "section": "what passes through the cut at a point with a normal: N, V, M in the plane, N, Vy, Vz, T, My, Mz "
                    "in space (y is the part of `up` across the normal), N of a body of revolution; moments about the "
                    "centroid or `about`; `region`: only there",
@@ -101,14 +102,19 @@ SAYS: dict[str, dict[str, str]] = {
                 "largest angle of a cell on an arc in degrees; `layers` of cells through a thin wall; smallest angle "
                 "of the triangles",
         "material": "Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with "
-                    "the result, or where the `law` yields), conductivity; several: `materials: {region: {…}}`. "
+                    "the result, or where the `law` yields), conductivity `k`, specific heat `c`; several: "
+                    "`materials: {region: {…}}`. `k` and `c` may depend on temperature: `{table: [[20 degC, 160 "
+                    "W/m/K], …]}`, straight between the pairs, or `{law: \"@al_6061_t6.k\"}` from a record. "
                     "`catalog: al_6061_t6` takes them from a record with sources (`python -m toporlogy materials`), "
                     "`at: 77 K` those that are known at that temperature, `basis: B` the B-basis strengths",
         "strength": "of a material: `tension` and `compression` where it fails, both positive; `basis` in words "
                     "(tabulated minimum, mean of tests, …) is repeated in the report",
         "points": "`points: {name: {where: face, at: [x, y, z]}}` carries loads and supports; with `rigid: false` the "
                   "face may deform and the point follows in the mean",
-        "heat": "see above; `reference`: the temperature without stress", "source": "heat made per volume",
+        "heat": "see above; `reference`: the temperature without stress; `start`: the temperature at the time 0",
+        "time": "of `heat`: `time: {step: 0.5 s, report: {warm: 10 s, end: 5 min}}` follows the temperatures from "
+                "`start` through the times of the report; the boundaries act from the first moment on",
+        "source": "heat made per volume",
         "layers": "of an extruded part, from below",
         "history": "loads that come and go, with laws that yield or stretch far: a `course` for every load case, the "
                    "largest `step` of time and the `smallest` after a step that failed, the times to `report` by name; "

@@ -23,6 +23,7 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`strut.yaml`](strut.yaml) | slender strut with holes and a guided end: buckling factors, natural frequencies while the load acts, a limit on both | 2 142 T10 | passes; buckles at 3.6 times its load |
 | [`crooked_strut.yaml`](crooked_strut.yaml) | steel strut that is 1 mm crooked: a `history` with large displacements and yielding up to 1.5 times its load | 200 Q9 | passes |
 | [`inner_corner.yaml`](inner_corner.yaml) | angle bracket with an inner corner that was drawn sharp: a limit on the largest stress and one on the mean over a distance | 1438 T6 | the first limit cannot be judged |
+| [`chilldown.yaml`](chilldown.yaml) | aluminium bracket on a pipe that is filled with liquid nitrogen: temperatures in time (`heat.time`) with conductivity and specific heat from the record of the alloy | 508 T6 | passes |
 | [`clicker.yaml`](clicker.yaml) | flat arch of spring steel that clicks: its limit load, the load that is left behind it, its new shape (`beyond` in a `history`) | 826 T6 | passes |
 | [`clamp.yaml`](clamp.yaml) | brittle frame with a strength in tension and another one in compression: index of failure after Mohr and Coulomb; mesh refined | 575 T6 | passes, reserve factor 1.18 |
 | `nafems_*.yaml` | five public benchmarks with known answers: LE1, LE10, LE11, FV32, T4 ([results](../../docs/foundations/prereg/GA10_benchmarks.md)) | 233 to 5 382 | within 0.05 to 1.8 % of the converged values |
@@ -98,7 +99,7 @@ inside a drawing.
 | `bearing` | **where**, **force** | a pin in a bore: presses on the half that faces the force |
 | `gravity` | **acceleration** | weight; needs `rho` |
 | `spin` | **rate**, axis = z, point | steady rotation about an axis; needs `rho` |
-| `temperature` | change, field, from | a change, a formula, or `from: heat`; needs `alpha` |
+| `temperature` | change, field, from | a change, a formula, or `from: heat`, of heat in time `from:` a name of its report; needs `alpha` |
 | `displacement` | **where**, components = all, **value**, name | moves a face by given values |
 | `point` | **point**, force, moment | force and moment on a reference point |
 
@@ -137,7 +138,7 @@ inside a drawing.
 | `displacement` | **displacement**, **upper**, safety = 1.0, where, cases | `size`, `x`, `y` or `z` (their magnitude) |
 | `frequency` | **frequency**, **lower** | number of the mode and its lowest allowed frequency |
 | `buckling` | **buckling**, **lower** | load case of the section `buckling` and the smallest factor that is allowed; the limit counts for its first factor |
-| `temperature` | **temperature**, upper, lower, where | `max`, `min` or `mean` |
+| `temperature` | **temperature**, upper, lower, where | `max`, `min` or `mean`; of heat in time the largest or smallest of all steps |
 | `line` | **line**, stress = von_mises, take = linear, **upper**, safety = 1.0, cases | from one side of a wall to the other: its `membrane` part, or `linear` (membrane and bending, the larger end); also beside a sharp corner |
 
 ### Results
@@ -152,7 +153,7 @@ inside a drawing.
 | `failure` | **failure**, where, at, region, take = max, name | the index, as for limits |
 | `reaction` | **reaction**, about, name | force and moment of a support |
 | `point` | **point**, name | motion of a reference point |
-| `temperature` | **temperature**, where, at, name | `max`, `min` or `mean` |
+| `temperature` | **temperature**, where, at, name | `max`, `min` or `mean`, of heat in time at every time of the report |
 | `section` | **section**, **normal**, up, about, region, name | what passes through the cut at a point with a normal: N, V, M in the plane, N, Vy, Vz, T, My, Mz in space (y is the part of `up` across the normal), N of a body of revolution; moments about the centroid or `about`; `region`: only there |
 | `line` | **line**, stress = von_mises, name | from one side of a wall to the other: membrane, membrane with bending, and all of the stress at both ends; `through`, `along` and `across`: normal stresses in the axes of the line |
 
@@ -161,10 +162,11 @@ inside a drawing.
 | Section | Keys | |
 |---|---|---|
 | `mesh` | size, element, near, growth = 0.3, arc, layers = 2.0, min_angle = 28.0 | `size` of the cells; `element`: T3, T6, Q4, Q9 in the plane, T4, T10, H8 in space; `near: {side: size}`: finer there; `growth`: how fast cells become larger away from it; `arc`: largest angle of a cell on an arc in degrees; `layers` of cells through a thin wall; smallest angle of the triangles |
-| `material` | E, nu, rho, alpha, yield, k, law, strength, catalog, at, basis = A | Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with the result, or where the `law` yields), conductivity; several: `materials: {region: {…}}`. `catalog: al_6061_t6` takes them from a record with sources (`python -m toporlogy materials`), `at: 77 K` those that are known at that temperature, `basis: B` the B-basis strengths |
+| `material` | E, nu, rho, alpha, yield, k, c, law, strength, catalog, at, basis = A | Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with the result, or where the `law` yields), conductivity `k`, specific heat `c`; several: `materials: {region: {…}}`. `k` and `c` may depend on temperature: `{table: [[20 degC, 160 W/m/K], …]}`, straight between the pairs, or `{law: "@al_6061_t6.k"}` from a record. `catalog: al_6061_t6` takes them from a record with sources (`python -m toporlogy materials`), `at: 77 K` those that are known at that temperature, `basis: B` the B-basis strengths |
 | `strength` | tension, compression, basis | of a material: `tension` and `compression` where it fails, both positive; `basis` in words (tabulated minimum, mean of tests, …) is repeated in the report |
 | `points` | **where**, at, rigid = True | `points: {name: {where: face, at: [x, y, z]}}` carries loads and supports; with `rigid: false` the face may deform and the point follows in the mean |
-| `heat` | boundaries, source, reference | see above; `reference`: the temperature without stress |
+| `heat` | boundaries, source, reference, start, time | see above; `reference`: the temperature without stress; `start`: the temperature at the time 0 |
+| `time` | **step**, **report** | of `heat`: `time: {step: 0.5 s, report: {warm: 10 s, end: 5 min}}` follows the temperatures from `start` through the times of the report; the boundaries act from the first moment on |
 | `source` | value, field, region | heat made per volume |
 | `layers` | **height**, n = 1, regions | of an extruded part, from below |
 | `history` | loads, **step**, smallest, **report**, large, beyond | loads that come and go, with laws that yield or stretch far: a `course` for every load case, the largest `step` of time and the `smallest` after a step that failed, the times to `report` by name; `large`: large displacements |
