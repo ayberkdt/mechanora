@@ -101,4 +101,9 @@ REFERENCES: tuple[Reference, ...] = (
               "International Journal for Numerical Methods in Engineering 50(7):1701-1736",
               note="cohesive layers with two straight branches; from memory, not looked up, the text not read",
               read="not read"),
+    Reference("peric_1996", "D. Perić, C. Hochard, M. Dutko, D. R. J. Owen", 1996, "Transfer operators for evolving "
+              "meshes in small strain elasto-placticity",
+              "Computer Methods in Applied Mechanics and Engineering 137(3-4):331-344",
+              doi="10.1016/S0045-7825(96)01070-5", note="that a transfer has to respect equilibrium and the law; the formulas in fem.mesh.transfer are not "
+                   "taken from it", read="abstract only"),
 )

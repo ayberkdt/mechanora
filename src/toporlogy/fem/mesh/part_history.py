@@ -78,7 +78,7 @@ from toporlogy.fem.mesh.sections import stress_tensor
 from toporlogy.fem.structure import resultant
 from toporlogy.solvers.newton import LinearSolveFailure
 
-__all__ = ["Beyond", "Course", "HistorySolution", "PartHistory", "PartState", "Path"]
+__all__ = ["Beyond", "Course", "HistorySolution", "PartHistory", "PartState", "Path", "same_laws"]
 
 _AROUND = np.array([0, 1, 2, 5])
 _STILL = 0.01                                          # a factor that grows by less over half of a path stands still
@@ -211,6 +211,11 @@ def _told(v: Any) -> Any:
         return [_told(x) for x in v]
     return [type(v).__name__, _told(vars(v))] if hasattr(v, "evaluate") else v if isinstance(
         v, bool | int | float | str | np.ndarray | None) else repr(type(v))
+
+
+def same_laws(a: Any, b: Any) -> bool:
+    """Whether two laws are of one kind and have the same numbers."""
+    return a is b or digest({"law": _told(a)}) == digest({"law": _told(b)})
 
 
 @dataclass
@@ -508,6 +513,12 @@ class PartHistory:
         name = "alpha" if {"plastic_strain", "alpha"} <= set(s) else "p" if {"Fp", "p"} <= set(s) else None
         return None if name is None else np.array(s[name]).reshape(self.hp.ne, self.hp.nq)
 
+    def normal_stresses(self, r: StepResult) -> np.ndarray:
+        """σ_xx, σ_yy, σ_zz (points, 3) of a step of the solver."""
+        s = r.stress if r.stress.shape[-1] > 3 else np.stack(
+            [r.stress[..., 0], r.stress[..., 1], r.diagnostics.get("sigma_zz", 0.0 * r.stress[..., 0])], axis=-1)
+        return np.array(s[..., :3].reshape(-1, 3))
+
     def _account(self, r: StepResult, free: np.ndarray | None) -> dict[str, float]:
         """Work and energy up to the end of the step ``r``."""
         a, hp = self.sums, self.hp
@@ -516,11 +527,9 @@ class PartHistory:
         a.loads += 0.5 * float((r.load + a.f) @ du)
         a.supports += 0.5 * float((r.reactions + a.rest) @ du)
         if free is not None:
-            s = r.stress if r.stress.shape[-1] > 3 else np.stack(
-                [r.stress[..., 0], r.stress[..., 1], r.diagnostics.get("sigma_zz", 0.0 * r.stress[..., 0])], axis=-1)
-            s = s[..., :3].reshape(-1, 3)
+            s = self.normal_stresses(r)
             a.expansion += 0.5 * hp.integrate(((s + a.stress) * (free - a.free)).sum(axis=1))
-            a.stress, a.free = s.copy(), np.array(free)
+            a.stress, a.free = s, np.array(free)
         d = r.diagnostics
         known = "energy" in d and ("dissipation" in d or bool(getattr(hp.model, "conservative", False)))
         a.dissipated += hp.integrate(d["dissipation"]) if "dissipation" in d else 0.0 if known else math.nan
