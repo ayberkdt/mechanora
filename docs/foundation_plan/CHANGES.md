@@ -66,3 +66,7 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | F02 | analiz dosyası | gerilme sonucunda ve sınırında yeni `average: uzaklık`; sınırlarda yeni `why` | keskin köşede de yakınsayan bir ölçü |
 | F02 | `fem.mesh.notches` | yeni modül | aynı |
 | [M06](../foundations/prereg/FD_M06_records.md) | analiz dosyası | malzemede yeni `catalog`, `at`, `basis`; `results.json` içinde, kayıt kullanıldıysa, yeni `records`; yeni bulgu `left_out` | her sayının kaynağı |
+| [H01](../foundations/prereg/FD_H01_heat.md) | analiz dosyası | `material` altında `c`; `k` ve `c` için `{table: …}`, `{law: …}`, `k` için eksen başına sayı; `heat.start`, `heat.time`; yükte `from:` bir zamanın adı; yeni dosya `heat.csv`; bulgular `overshoot`, `time_steps` | sıcaklığa bağlı özellikler ve zaman |
+| [H01](../foundations/prereg/FD_H01_heat.md) | `HeatSolution.conductivity` | yeni; `flux` ve hata kestirimi eksenler boyunca iletkenlikle çalışır. Durağan, sayılı hesapların sonuçları aynı (iki sayı 16. basamakta) | yönlü iletkenlik |
+| [H01](../foundations/prereg/FD_H01_heat.md) | `NonlinearHeat` | bölge başına yasa, dönel cisim, eksen çarpanları, düğüm yükü; sabit özellikte tek çarpanlara ayırma; toplamlar matris çarpımıyla (sonuç 1e-15 içinde aynı) | ikinci bir çözücü yazmamak ve hız |
+| [H01](../foundations/prereg/FD_H01_heat.md) | `core/material_data.py` | kayıt yasalarının integrali bütün noktalar için birlikte (tek tek hesapla fark 1,4e-11 altında) | hız |

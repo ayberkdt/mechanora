@@ -1198,8 +1198,37 @@ CLAIMS: tuple[Claim, ...] = (
                   "temperatures against CalculiX on the same irregular mesh, relative", "2.5e-7",
                   P + "GA10_benchmarks.md", ("False", "True"), shares=("the mesh file is written by this library",))),
         "T3, T6, Q4, Q9, T10; plane and solid parts",
-        "Radiation, melting, transients in this path. Convection differs by 9e-4 from CalculiX, which integrates it "
-        "with three points per face."),
+        "Radiation, melting. Convection differs by 9e-4 from CalculiX, which integrates it with three points per "
+        "face."),
+    Claim(
+        "heat_in_time",
+        "The temperatures of a part in time, with a conductivity and a heat capacity that may depend on the "
+        "temperature, agree with exact series, with another method and with CalculiX, and the heat that enters is the "
+        "heat that is stored.",
+        "d/dt int C dT = div(k(T) grad T) + s, backward Euler in the enthalpy",
+        P + "FD_H01_heat.md",
+        ("boundaries that act from the first moment on and do not change", "a density that does not change",
+         "no latent heat"),
+        ("toporlogy.fem.mesh.heat_model:HeatModel", "toporlogy.fem.mesh.nonlinear_heat:NonlinearHeat"),
+        (Evidence(T + "test_heat_in_time.py::test_hl2_pipe_with_a_table", "analytic",
+                  "steady temperatures of a pipe with k(T) and convection, relative", "8.8e-8", P + "FD_H01_heat.md"),
+         Evidence(T + "test_heat_in_time.py::test_hl4_slab_against_the_series", "analytic",
+                  "slab that is suddenly heated, per cent of the jump", "0.27", P + "FD_H01_heat.md", ("None", "1.0")),
+         Evidence(T + "test_heat_in_time.py::test_hl5_order_of_the_steps", "analytic",
+                  "ratio of the errors for steps half as long (theory: 2)", "1.99", P + "FD_H01_heat.md"),
+         Evidence(T + "test_heat_in_time.py::test_hl6_two_materials_against_finite_volumes", "independent_same_author",
+                  "two materials with k(T) and c(T) against finite volumes with SciPy's BDF, per cent of the range",
+                  "0.13", P + "FD_H01_heat.md", shares=("NumPy and SciPy",)),
+         Evidence(T + "test_heat_in_time.py::test_hl7_heat_in_every_step", "analytic",
+                  "stored heat of the whole run against an integral over the part, relative", "4.4e-16",
+                  P + "FD_H01_heat.md"),
+         Evidence(T + "test_heat_in_time.py::test_hl8_calculix", "external_solver",
+                  "k(T) and c(T) in time against CalculiX on the same irregular mesh, per cent of the range", "0.16",
+                  P + "FD_H01_heat.md", shares=("the mesh file is written by this library",))),
+        "Q4, Q9, T6 and T10; plane parts, a body of revolution in the steady state, one solid mesh in time",
+        "Whether a table describes a real alloy; no measured temperature was compared. Just after a sudden change the "
+        "calculated temperature can overshoot where the cells are too large for the steps; that is recorded, not "
+        "avoided."),
 )
 
 

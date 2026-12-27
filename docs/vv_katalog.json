@@ -2150,6 +2150,61 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "pipe_with_a_table_of_conductivity",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_heat_in_time.py::test_hl2_pipe_with_a_table",
+   "quantity": "pipe with k(T) in three pairs, held inside, convection outside",
+   "reference": "Kirchhoff transform and one scalar equation",
+   "tolerance": "1e-4 (measured 8.8e-8)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "slab_heated_suddenly",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_heat_in_time.py::test_hl4_slab_against_the_series",
+   "quantity": "held surface and convection with Biot number 1, Fourier numbers 0.1 and 0.5",
+   "reference": "series of the slab",
+   "tolerance": "1 % of the jump (measured 0.27 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "two_materials_heated_by_gas",
+   "kind": "independent_same_author",
+   "test": "tests/toporlogy/test_heat_in_time.py::test_hl6_two_materials_against_finite_volumes",
+   "quantity": "k(T) and c(T) in time, two materials",
+   "reference": "finite volumes with SciPy's BDF",
+   "tolerance": "0.5 % of the range (measured 0.13 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "heating_with_tables_in_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_heat_in_time.py::test_hl8_calculix",
+   "quantity": "k(T), c(T) in time on an irregular mesh of T10",
+   "reference": "CalculiX 2.21",
+   "tolerance": "1 % of the range (measured 0.16 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "stress_of_a_quenched_strip",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_heat_in_time.py::test_hl14_stress_of_a_quenched_strip",
+   "quantity": "stress at surface and middle 0.1 diffusion times after a jump",
+   "reference": "E alpha (mean T - T) with the series",
+   "tolerance": "2 % of E alpha dT (measured 0.1 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

@@ -126,7 +126,7 @@ flowchart LR
   F02["F02 Stress concentrations, notch and structural assessment"]:::done
   F03["F03 Uniaxial fatigue and variable amplitude life"]:::partly
   F05["F05 Fracture energy, SIF and mixed-mode"]:::partly
-  H01["H01 Thermal operators and temperature-dependent materials"]:::partly
+  H01["H01 Thermal operators and temperature-dependent materials"]:::done
   L01["L01 Lamina/laminate tensor ve ABD"]:::done
   L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::partly
   M07["M07 Parameter identification ve blind data validation"]:::partly
@@ -303,7 +303,7 @@ flowchart LR
   S02["S02 Robust Krylov ve preconditioner"]:::done
   C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::partly
   M04["M04 Time-dependent plastic, viscoelastic ve creep"]:::done
-  H01["H01 Thermal operators and temperature-dependent materials"]:::partly
+  H01["H01 Thermal operators and temperature-dependent materials"]:::done
   L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::partly
   S04["S04 Nonlinear Newton, line search ve continuation"]:::done
   S05["S05 Sparse spectral solver ve mod kümeleri"]:::done

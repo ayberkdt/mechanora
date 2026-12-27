@@ -1996,6 +1996,26 @@
    "resolution": "birimler başka yuvarlanıyor, çözüm bunu büyütüyor; 1e-10 içinde (aynı testin ikinci satırı); satır kayıt olarak kalır",
    "record": "docs/foundations/prereg/FD_M06_records.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_in_time.py::test_hl1_slab_with_a_table[T6]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "CPU, T6",
+   "reason": "k(T)'li levhada üçgenlerle hata 2,3e-5, sınır 1e-6",
+   "risk": "low",
+   "resolution": "sınırın gerekçesi (düğümde tam çözüm) yalnız sıralı hücreler için doğru; hata 2,91 mertebeyle düşüyor (HL1b); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_H01_heat.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_in_time.py::test_hl13_the_hottest_moment[2.0-2000.0]",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "CPU, Q9",
+   "reason": "2 s'lik adımlarla en sıcak anın hatası 2,0 K, sınıra kalan pay 1,4 K; hüküm FAIL yerine UNVERIFIED",
+   "risk": "low",
+   "resolution": "açık kalan hüküm doğru, beklenti yanlıştı; 0,5 s ile FAIL ve PASS beklendiği gibi; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_H01_heat.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -2410,6 +2430,13 @@
    "site": "needs = [pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")]",
    "backend": "CalculiX (ccx)",
    "covers": "BL3: limit yükte ve ötesinde aynı kemer, yer değiştirme verilerek",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_heat_in_time.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "HL8, HL19: aynı düzensiz T10 ağında zamanda k(T), c(T); bir zamanın sıcaklıklarıyla crosscheck",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

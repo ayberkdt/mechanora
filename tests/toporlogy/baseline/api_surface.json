@@ -2378,6 +2378,15 @@
    "class": "Numbers"
   },
   "ONE_OR_DIM": "<str>",
+  "OfTemperature": {
+   "attrs": [
+    "axes",
+    "number",
+    "of",
+    "says"
+   ],
+   "class": "OfTemperature"
+  },
   "Rows": {
    "attrs": [
     "item",
@@ -4922,6 +4931,8 @@
     "failure",
     "fields",
     "heat",
+    "heat_history",
+    "heat_states",
     "history",
     "line",
     "plastic",
@@ -5919,6 +5930,7 @@
     "flux",
     "held",
     "held_nodes",
+    "march",
     "nodes",
     "places",
     "solve",
@@ -5946,9 +5958,13 @@
   "HeatSolution": {
    "attrs": [
     "balance",
+    "conductivity",
     "estimate_error",
     "flux",
-    "smooth_flux"
+    "overshoot",
+    "smooth_flux",
+    "stored",
+    "t"
    ],
    "class": "HeatSolution"
   },
@@ -6288,6 +6304,14 @@
   "check_solution": "check_solution(solution,yield_stress,largest)"
  },
  "toporlogy.fem.mesh.heat_model": {
+  "HeatHistory": {
+   "attrs": [
+    "coarse",
+    "extreme",
+    "last"
+   ],
+   "class": "HeatHistory"
+  },
   "HeatModel": {
    "attrs": [
     "convection",
@@ -6296,6 +6320,7 @@
     "flux",
     "held",
     "held_nodes",
+    "march",
     "nodes",
     "places",
     "solve",
@@ -6306,9 +6331,13 @@
   "HeatSolution": {
    "attrs": [
     "balance",
+    "conductivity",
     "estimate_error",
     "flux",
-    "smooth_flux"
+    "overshoot",
+    "smooth_flux",
+    "stored",
+    "t"
    ],
    "class": "HeatSolution"
   }
@@ -6712,7 +6741,9 @@
  },
  "toporlogy.fem.mesh.nonlinear_heat": {
   "HeatStepResult": {
-   "attrs": [],
+   "attrs": [
+    "supplied"
+   ],
    "class": "HeatStepResult"
   },
   "NonlinearHeat": {
@@ -6721,6 +6752,7 @@
     "T",
     "add_dirichlet",
     "add_flux",
+    "add_load",
     "add_robin",
     "advance_to",
     "enthalpy_change",
@@ -6736,7 +6768,9 @@
    "class": "NonlinearHeat"
   },
   "SteadyResult": {
-   "attrs": [],
+   "attrs": [
+    "supplied"
+   ],
    "class": "SteadyResult"
   }
  },

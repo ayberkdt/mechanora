@@ -9,7 +9,7 @@ Status of 27 December 2026. Before, the library could analyse regular grids and 
 | Solids: pushed up, turned, joined and cut from shapes | `fem/mesh/solid.py`, `stuffing.py`, `creases.py`, `solids.py` | [GA3](prereg/GA3_solid_meshes.md), [GA12](prereg/GA12_shapes_in_files.md) |
 | Meshes of other programs: gmsh, Abaqus, CalculiX (for VTK: written only) | `fem/mesh/files.py` | [GA1](prereg/GA1_mesh_files.md) |
 | Supports, connections, loads, reference points, bolts | `fem/mesh/model.py`, `mortar.py` | [GA4](prereg/GA4_boundary_conditions.md), [GA13](prereg/GA13_found_by_use.md) |
-| Steady heat, and its temperatures as a load | `fem/mesh/heat_model.py` | [GA9](prereg/GA9_heat_and_fields.md) |
+| Heat, steady and in time, k(T) and c(T), and its temperatures as a load | `fem/mesh/heat_model.py`, `nonlinear_heat.py` | [GA9](prereg/GA9_heat_and_fields.md), [FD_H01](prereg/FD_H01_heat.md) |
 | Smooth stresses, estimated error, refinement | `fem/mesh/recovery.py` | [GA5](prereg/GA5_error_and_adaptivity.md) |
 | Laws, courses of loads, large displacements | `fem/mesh/history.py`, `part_history.py` | [FD_T02](prereg/FD_T02_nonlinear_parts.md), [FD_S04](prereg/FD_S04_limit_loads.md) |
 | Buckling, frequencies under load | `fem/mesh/stability.py` | [FD_T05](prereg/FD_T05_stability.md) |
@@ -50,7 +50,7 @@ Kept here because each of these had passed the checks that came before it.
 
 ## Limits
 
-* No contact (between faces that touch, use a tie or `fem.mesh.contact` from Python), no fatigue, no motion in time, no properties that depend on temperature in this path. Large displacements not for bodies of revolution, bolts, faces that move as a whole, and heat.
+* No contact (between faces that touch, use a tie or `fem.mesh.contact` from Python), no fatigue, no motion in time; the stiffness and the expansion do not depend on temperature in this path. Large displacements not for bodies of revolution, bolts, faces that move as a whole, and heat.
 * A path beyond the limit load shows equilibria. A part under a dead load jumps there, and where two paths part a real one takes the other; that is named, not followed.
 * The estimated error is an estimate and no bound; at a point the error can be larger than in energy. At sharp inner corners, ends of supports and point loads the stress has no finite value; sharp corners between free faces are found and named, the others only by the refinement.
 * Free solids have cells of one size. A wall thinner than a cell gets holes, and a mesh that has lost a tenth of the volume is refused. Next to drawn edges flat cells can remain; they are counted in the remarks.
@@ -60,4 +60,4 @@ Kept here because each of these had passed the checks that came before it.
 
 ## Next
 
-Contact in the file; regions that share sides with the outline; graded tetrahedra; the error of a chosen result (`goal_error` exists in Python) in the page; properties that depend on temperature; fatigue from the stresses of a history. In the order of the plan: [open tasks](../foundation_plan/AUDIT.md).
+Contact in the file; regions that share sides with the outline; graded tetrahedra; the error of a chosen result (`goal_error` exists in Python) in the page; stiffness and expansion that depend on temperature; fatigue from the stresses of a history. In the order of the plan: [open tasks](../foundation_plan/AUDIT.md).

@@ -55,3 +55,41 @@ That the equations are solved, for the plane, for bodies of revolution and for o
 ## Not here
 
 Boundaries that change in time, radiation, melting, a density that changes, contact resistance between parts, anisotropy with axes that are turned, laws and time across ties and bolts. α(T) and E(T) of the stress analysis (H02).
+
+## Result
+
+First run (`docs/olcumler/fd_h01_ilk_kosu.txt`): 20 of 23 passed. HL19 had asked CalculiX for an element that it does not have; the answer was NOT VERIFIED, as it should be, and the check now asks for T6 as well. The two others were missed as registered.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| HL1 | Q4 2e-14, Q9 2.5e-7, heat 4e-15; T6 **2.3e-5** (limit 1e-6) | met for Q4 and Q9; missed as registered for T6, strict expected failure: only cells in a row have exact nodes. After the run: the error on triangles falls with order 2.77 and 2.91 |
+| HL2 | temperatures 8.8e-8, heat 2.9e-8 | met |
+| HL3 | 1.9e-13; estimated error 1.3e-7 | met |
+| HL4 | held surface 0.27 % and 0.11 %, convection 0.08 % and 0.02 %; the estimated error of the steps says 0.267, 0.112, 0.080 and 0.020 % | met |
+| HL5 | ratios 1.95, 1.98, 1.99; estimate over true error 1.01 to 1.02 | met |
+| HL6 | 0.13 % at 5 s, 0.03 % at 60 s | met |
+| HL7 | every step 4.2e-11; whole run 4.4e-16, what came in 3.3e-12 | met |
+| HL8 | 0.16 % | met |
+| HL9 | overshoot 42.7 K accepted and reported; three refusals with place, range, source and the right step | met |
+| HL10 | table 2.7e-15, record law 1.3e-13 | met |
+| HL11 | temperatures 1.7e-14, displacements 1.1e-13, stress 3.2e-14 | met |
+| HL12 | 23 wrong files, one message each | met |
+| HL13 | with steps of 2 s: value 31.95 instead of 33.12 (0.8 % of the range), verdict UNVERIFIED instead of FAIL, because the error of the steps (2.0 K) is larger than the room (1.4 K): **missed as registered**, strict expected failure. With steps of 0.5 s, chosen after the run: 32.80, FAIL and PASS as expected | the open verdict is right, the expectation was not |
+| HL14 | surface 154.6 for 154.4 MPa, middle −73.2 for −73.5 MPa | met (0.1 % of EαΔT) |
+| HL15 | 6e-15 | met |
+| HL16 | residual 1.8e-15, tangent 9e-16 and 1.8e-11 beside differences, one factorisation, same temperatures 2e-16 | met |
+| HL17 | as said | met |
+| HL18 | 104 to 143 cells, 7.9 % for 8 % | met |
+| HL19 | T6 AGREES; Q9 NOT VERIFIED | met |
+
+**Speed**, one thread, double precision, the same steps and tolerance (1e-12), CPU seconds with a test run on the other core; temperatures the same to 1e-15; meshes of 4913 nodes:
+
+| Case | Before | After | Peak memory |
+|---|---|---|---|
+| H8, numbers, 20 steps | 15.3 s | 2.3 s | 696 → 693 MiB |
+| T10, tables for k and c, 8 steps, 24 iterations | 43.3 s | 12.1 s | 827 → 827 MiB |
+| T10, table for k, record law for c, 3 steps, 9 iterations | 139 s | 6.8 s | 835 → 937 MiB |
+
+**Older results.** The fourteen older example files give the same 1742 numbers; two differ in the sixteenth digit (the sum of the estimated error of the heat).
+
+**State.** The acceptance of the plan is met for slab, pipe, interface and one solid mesh: heat balanced to 4e-11 in every step, converged temperatures within 0.27 % of references, first order in time shown, temperatures outside a law refused with place and time. Conductivity along the axes of the file; turned axes are not there.

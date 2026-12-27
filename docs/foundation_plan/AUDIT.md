@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 41 |
+| PARTIAL | bir bölümü var | 56 | 40 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 26 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 27 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,13 +20,13 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 10 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 11 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: C04, C05, M02, M03, F03, H01, M07, S03, C07, S07.
+Önkoşulları bitmiş işler, planın sırasıyla: C04, C05, M02, M03, F03, M07, S03, H02, C07, S07.
 
 ## Denetimde koşulan iddialar
 
@@ -755,17 +755,19 @@ G5 · **MISSING** · önkoşul: E04, E05, L06, O01
 
 ## WP10 — Thermomechanics & Coupled Multiphysics
 
-1 MISSING, 5 PARTIAL.
+1 MISSING, 4 PARTIAL, 1 EXISTING_VERIFIED.
 
 ### H01 — Thermal operators and temperature-dependent materials
 
-G2 · **PARTIAL** · önkoşul: T01, M06, S01
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T01, M06, S01
 
-- **Var:** Parçada durağan ısı iletimi (tutulan sıcaklık, taşınım, akı, kaynak; CalculiX ve NGSolve ile); k(T), c(T) ile geçici doğrusal olmayan iletim (Python).
-- **Eksik:** sıcaklığa bağlı özellikler ve zaman, analiz dosyasında yok; yöne bağlı iletkenlik yalnız Python'dan.
-- Kod: `fem/mesh/heat_model.py:HeatModel`, `fem/mesh/nonlinear_heat.py:NonlinearHeat`
-- Test: `test_heat_analysis.py`, `test_nonlinear_heat.py`, `test_fe_benchmarks.py`
-- İddia: `heat_in_parts`
+- **Var:** Durağan ve zamanda ısı iletimi, parça ve dönel cisim, bölge başına k(T) ve c(T), eksenler boyunca iletkenlik, tutulan sıcaklık, taşınım, akı, kaynak; adım hatası, aşma ve en sıcak an sonuçlarda; bir zamanın sıcaklıkları yük olur.
+- **Eksik:** zamanla değişen sınır koşulları, döndürülmüş eksenli iletkenlik, ışınım (H03), erime.
+- **Bu programda:** Analiz dosyasında sıcaklığa bağlı `k` ve `c` (tablo ya da kayıt yasası), eksenler boyunca iletkenlik ve zamanda ısı (`heat.time`). Seriyle en çok %0,27, sonlu hacim + SciPy BDF ile %0,13, CalculiX ile %0,16; her adımda ısı dengesi 4e-11; adım hatası birinci mertebe ve kestirimi gerçeğin 1,01–1,02 katı. Tablonun dışındaki sıcaklık yeri ve zamanıyla reddediliyor. Karar: PASS.
+- Dilim: [FD_H01_heat](../foundations/prereg/FD_H01_heat.md)
+- Kod: `fem/mesh/heat_model.py:HeatModel`, `fem/mesh/nonlinear_heat.py:NonlinearHeat`, `configuration/analysis.py:Analysis`
+- Test: `test_heat_in_time.py`, `test_heat_analysis.py`, `test_nonlinear_heat.py`, `test_fe_benchmarks.py`
+- İddia: `heat_in_parts`, `heat_in_time`
 - Eski dilimler: GA9, NH
 
 ### H02 — Thermal stress and prestress transfer

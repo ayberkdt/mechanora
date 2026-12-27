@@ -752,26 +752,31 @@
   },
   "H01": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Parçada durağan ısı iletimi (tutulan sıcaklık, taşınım, akı, kaynak; CalculiX ve NGSolve ile); k(T), c(T) ile geçici doğrusal olmayan iletim (Python)",
-   "missing": "sıcaklığa bağlı özellikler ve zaman, analiz dosyasında yok; yöne bağlı iletkenlik yalnız Python'dan",
+   "now": "EXISTING_VERIFIED",
+   "has": "Durağan ve zamanda ısı iletimi, parça ve dönel cisim, bölge başına k(T) ve c(T), eksenler boyunca iletkenlik, tutulan sıcaklık, taşınım, akı, kaynak; adım hatası, aşma ve en sıcak an sonuçlarda; bir zamanın sıcaklıkları yük olur",
+   "missing": "zamanla değişen sınır koşulları, döndürülmüş eksenli iletkenlik, ışınım (H03), erime",
    "code": [
     "fem/mesh/heat_model.py:HeatModel",
-    "fem/mesh/nonlinear_heat.py:NonlinearHeat"
+    "fem/mesh/nonlinear_heat.py:NonlinearHeat",
+    "configuration/analysis.py:Analysis"
    ],
    "tests": [
+    "test_heat_in_time.py",
     "test_heat_analysis.py",
     "test_nonlinear_heat.py",
     "test_fe_benchmarks.py"
    ],
    "claims": [
-    "heat_in_parts"
+    "heat_in_parts",
+    "heat_in_time"
    ],
    "earlier": [
     "GA9",
     "NH"
    ],
-   "slice": ""
+   "slice": "FD_H01_heat",
+   "decision": "PASS",
+   "result": "Analiz dosyasında sıcaklığa bağlı `k` ve `c` (tablo ya da kayıt yasası), eksenler boyunca iletkenlik ve zamanda ısı (`heat.time`). Seriyle en çok %0,27, sonlu hacim + SciPy BDF ile %0,13, CalculiX ile %0,16; her adımda ısı dengesi 4e-11; adım hatası birinci mertebe ve kestirimi gerçeğin 1,01–1,02 katı. Tablonun dışındaki sıcaklık yeri ve zamanıyla reddediliyor."
   },
   "L01": {
    "before": "EXISTING_VERIFIED",

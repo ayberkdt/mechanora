@@ -216,7 +216,10 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   28° away from sharper corners, and named sides stay exactly the drawn ones.
 - **Supports, connections, loads.** Fixed, rollers on any face, springs, reference points; faces glued although their
   cells do not fit, sectors of a ring, bolts with a preload; pressure and traction as numbers or formulas, forces and
-  moments, pins, fluids, weight, rotation; steady heat with convection, whose temperatures load the part.
+  moments, pins, fluids, weight, rotation.
+- **Heat**, steady or in time (`heat.time`), with held temperatures, convection, given flows and sources; conductivity and
+  specific heat may depend on the temperature, from a table or the law of a record. The temperatures of any time load
+  the part. The error of the time steps is estimated, and a temperature outside a table is refused with its place.
 - **Materials** with their sources: `material: {catalog: al_6061_t6}` takes stiffness, density, conductivity and A- or
   B-basis strengths of a record, with `at: 77 K` those that are known there; the page repeats table and page of every
   number, and what the record does not know is left out and said.
@@ -237,7 +240,7 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   number above -1 and below 0.5`. `analyse FILE --check` stops after the mesh; `analyse --keys load` shows what a load
   can be.
 
-19 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
+20 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
 [`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`. What was built for this in
 which order, against which registered limits and with which misses: [`docs/foundation_plan/`](docs/foundation_plan/README.md).
 
