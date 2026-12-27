@@ -958,7 +958,7 @@
    "before": "PARTIAL",
    "now": "EXISTING_VERIFIED",
    "has": "Parça modelinde ve analiz dosyasında yük geçmişi (`history`): adım denetimi, plastisite, kauçuk yasaları, büyük yer değiştirme, takip eden basınç ve teğeti, enerji dökümü, denetim noktası; Python'dan ayrıca sürünme, hasar ve hız etkisi",
-   "missing": "dosyada temas, sürünme ve hız etkisi yok; geçici sıcaklık alanı geçmişe bağlanamıyor; büyük yer değiştirmede kesit ve çizgi sonucu yok",
+   "missing": "dosyada temas, sürünme ve hız etkisi yok; geçici sıcaklık alanı geçmişe elle bağlanıyor (her zaman için bir yük durumu ve ona bir çizelge); büyük yer değiştirmede kesit ve çizgi sonucu yok",
    "code": [
     "fem/mesh/part_history.py:PartHistory",
     "fem/mesh/history.py:HistoryProblem",

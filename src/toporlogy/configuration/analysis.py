@@ -73,6 +73,8 @@ Time only puts the loads in order. A history that does not converge ends where i
 calculated in another way (:mod:`toporlogy.fem.mesh.part_history`), unless the file asks for it: ``beyond: {case: pull,
 displacement: 20}`` goes on after the last time with the factor of that load as an unknown, over the limit load and
 down behind it, until a node has moved by 20 mm. This gives two more states, ``limit of pull`` and ``beyond, pull``.
+The temperatures of heat in time go into a history as one load case for each of its times, with courses that hand over
+from one to the next, ``{a: {table: [[0, 0], [2, 1], [20, 0]]}, b: {table: [[2, 0], [20, 1]]}}``.
 
 **Buckling, and vibrations under load.** ``buckling: [{case: push, modes: 3}]`` finds the factors of a load case or a
 combination at which the part buckles; ``held: weight`` names a case that is there all the time with its full size. A

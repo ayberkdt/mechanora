@@ -324,6 +324,20 @@ def test_hq13_crosscheck(tmp_path):
     assert code == 0 and r["verdict"] == "AGREES" and bad == 1 and any("NOT VERIFIED" in t and "stiffness that depends on the temperature" in t for t in lines)
 
 
+def test_temperatures_of_several_times_in_a_history():
+    """Not registered: one load case for each time, and courses that hand over from one to the next."""
+    s = copy.deepcopy(BRACKET)
+    s["material"]["alpha"] = {"law": "@al_6061_t6.alpha"}
+    s["loads"] = {"a": [{"type": "temperature", "from": "early"}], "b": [{"type": "temperature", "from": "late"}]}
+    plain = go(s)
+    s["material"]["law"] = {"type": "j2", "hardening": "500 MPa"}
+    s["history"] = {"loads": {"a": {"table": [[0, 0], [2, 1], [20, 0]]}, "b": {"table": [[2, 0], [20, 1]]}}, "step": 1, "report": {"at 2 s": 2, "at 20 s": 20}}
+    o = go(s)
+    for case, time in (("a", "at 2 s"), ("b", "at 20 s")):
+        u, v = plain.solution.displacement(case), o.solution.displacement(time)
+        assert o.summary["cases"][time]["largest plastic strain"] == 0.0 and np.abs(u - v).max() < 1e-9 * np.abs(u).max()
+
+
 def test_hq14_history():
     E, Y, H, T = 200e3, 250.0, 2e3, 220.0
     material = {**STEEL, "E": f"{E} MPa", "nu": 0.0, "yield": f"{Y} MPa", "law": {"type": "j2", "hardening": f"{H} MPa"}}

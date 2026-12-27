@@ -360,7 +360,7 @@ G1 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C01, C02, S01, M01, V02
 G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T01, S04, M02, M03
 
 - **Var:** Parça modelinde ve analiz dosyasında yük geçmişi (`history`): adım denetimi, plastisite, kauçuk yasaları, büyük yer değiştirme, takip eden basınç ve teğeti, enerji dökümü, denetim noktası; Python'dan ayrıca sürünme, hasar ve hız etkisi.
-- **Eksik:** dosyada temas, sürünme ve hız etkisi yok; geçici sıcaklık alanı geçmişe bağlanamıyor; büyük yer değiştirmede kesit ve çizgi sonucu yok.
+- **Eksik:** dosyada temas, sürünme ve hız etkisi yok; geçici sıcaklık alanı geçmişe elle bağlanıyor (her zaman için bir yük durumu ve ona bir çizelge); büyük yer değiştirmede kesit ve çizgi sonucu yok.
 - **Bu programda:** Analiz dosyasındaki parça artık yük geçmişi boyunca akabiliyor, geri yaylanabiliyor ve büyük yer değiştirme yapabiliyor (bağ, roller, referans noktası, cıvata ve yaylarla birlikte). CalculiX ile aynı hücrelerde 4e-7; elastika 1e-4; kalın tüpün limit yükü 0,9998. Kayıtlı bir sınır kaçtı: Newton'un ilk adım çifti yazdığım karesel sınırın üstünde. Karar: PASS.
 - Dilim: [FD_T02_nonlinear_parts](../foundations/prereg/FD_T02_nonlinear_parts.md)
 - Kod: `fem/mesh/part_history.py:PartHistory`, `fem/mesh/history.py:HistoryProblem`, `fem/mesh/history.py:follower_loads`, `core/regions.py:MaterialRegions`, `fem/nonlinear.py:NonlinearElasticity`, `execution/analyse.py:run_analysis`
