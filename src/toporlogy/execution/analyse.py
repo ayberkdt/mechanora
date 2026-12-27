@@ -72,6 +72,7 @@ from toporlogy.fem.mesh.findings import Finding, check_history, check_mesh, chec
 from toporlogy.fem.mesh.goals import GoalError
 from toporlogy.fem.mesh.heat_model import HeatHistory, HeatSolution
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
+from toporlogy.fem.mesh.crack_front import FrontResponse, stress_intensities
 from toporlogy.fem.mesh.directions import own_stress
 from toporlogy.fem.mesh.joints import JointStress, joint_stress
 from toporlogy.fem.mesh.notches import (ball_means, corner_exponent, first_means, interface_ends, planes_of,
@@ -107,6 +108,7 @@ from toporlogy.solvers.amg import IterationError
 __all__ = ["LINE_PARTS", "Outcome", "analyse", "check", "describe", "failure_index", "history_rows", "line_measure",
            "rests_on", "run_analysis", "stress_measure"]
 
+CRACK_PARTS = ("K_I", "K_II", "K_III", "all modes")
 NAMES = {"von_mises": "von Mises stress", "max_principal": "largest principal stress",
          "min_principal": "smallest principal stress", "size": "displacement",
          "plastic": "equivalent plastic strain", "tresca": "Tresca stress",
@@ -239,6 +241,7 @@ class Outcome:
         self.stress: dict[str, RecoveredStress] = {}
         self.lines: dict[tuple[Any, ...], tuple[LineStress, ...]] = {}
         self.joints: dict[tuple[str, ...], JointStress] = {}
+        self.fronts: dict[tuple[str, str], list[FrontResponse]] = {}
         self.strain: dict[str, np.ndarray] = {}
         self.fails: dict[tuple[str, str], np.ndarray] = {}
         self.means: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
@@ -787,6 +790,9 @@ class Outcome:
         assert s is not None
         measure = str(q.get("stress"))
         on = f" on the plane with the normal {place_of_normal(q)}" if measure in ON_A_PLANE else ""
+        if kind == "crack":
+            return {"kind": kind, "name": q.get("name") or f"stress intensities of crack {q['crack']}",
+                    "cases": {c: self.crack(c, q["crack"]) for c in s.names}}
         if kind in ("section", "line"):
             return self._through(q)
         mean = f", mean over {q['average']:g}" if q.get("average") else ""
@@ -840,6 +846,61 @@ class Outcome:
             v = [float(x) for name in ("membrane", "linear", "total") for x in line_measure(r.part(name), what)]
             out["cases"][case] = {"value": v, "parts": list(LINE_PARTS), "at": None, "thickness": r.thickness}
         return out
+
+    def crack(self, case: str, name: str) -> dict[str, Any]:
+        """The place of a crack at which the most energy is set free, with K_I, K_II, K_III and K = √(E′ G) there
+        (:mod:`toporlogy.fem.mesh.crack_front`), how much K changes with the radius or differs from the J-integral, and
+        the numbers along all fronts."""
+        assert self.solution is not None
+        if (case, name) not in self.fronts:
+            self.fronts[case, name] = stress_intensities(self.solution, name, case,
+                                                         self.analysis.spec["cracks"][name]["radii"])
+        out: dict[str, Any] = {"value": None, "fronts": []}
+        for r in self.fronts[case, name]:
+            k, f = r.mean, r.front
+            each = np.sqrt((r.K[..., 0] ** 2 + r.K[..., 1] ** 2) + r.K[..., 2] ** 2 * r.E / (2.0 * r.mu))
+            total = np.sqrt((k[:, 0] ** 2 + k[:, 1] ** 2) + k[:, 2] ** 2 * r.E / (2.0 * r.mu))
+            i = int(np.argmax(np.where(f.ends, -1.0, total)))
+            top = max(float(total.max()), 1e-300)
+            unsure = max(float(np.ptp(each[1:, i]) if len(each) > 1 else 0.0), abs(
+                float(np.sqrt(max(r.energy[i], 0.0) * r.E)) - float(total[i]))) / top
+            shut = np.flatnonzero((k[:, 0] < -0.02 * top) & ~f.ends)
+            if out["value"] is None or total[i] > out["value"][3]:
+                out |= {"value": [*(float(v) for v in k[i]), float(total[i])], "parts": list(CRACK_PARTS),
+                        "at": [float(v) for v in f.points[i]], "uncertainty": unsure, "room": f.free}
+            out["fronts"].append({
+                "at": f.points.tolist(), "closed": f.closed, "K": k.tolist(), "energy": r.energy.tolist(),
+                "radii": r.radii.tolist(), "shut": bool(len(shut)),
+                "ends": np.flatnonzero(f.ends).tolist()})
+        return out
+
+    def _crack_limit(self, q: Mapping[str, Any]) -> dict[str, Any]:
+        assert self.solution is not None
+        asked = [c for c in q.get("cases") or self._judged() if c in self.solution.names]
+        found = {c: self.crack(c, q["crack"]) for c in asked}
+        case = max(found, key=lambda c: found[c]["value"][3])
+        v, allowed, why = found[case], q["upper"] / q["safety"], ""
+        value, unsure = v["value"][3], v["uncertainty"]
+        flow = [float(np.min(y)) for y in self.yields if y is not None]
+        if any(f["shut"] for f in v["fronts"]):
+            why = ("the faces of the crack press on each other somewhere (K_I < 0), and nothing keeps them apart in "
+                   "this calculation")
+        elif flow and 2.5 * (value / min(flow)) ** 2 > (room := self._crack_room(q["crack"], v)):
+            why = (f"the plastic zone is not small: 2.5 (K / yield)^2 = {2.5 * (value / min(flow)) ** 2:.3g} should be "
+                   f"less than the crack and the material around it ({room:.3g}); K does not decide there")
+        verdict = "UNVERIFIED" if why else "FAIL" if value * (1.0 - unsure) > allowed else "PASS" if value * (
+            1.0 + unsure) <= allowed else "UNVERIFIED"
+        return {"what": f"stress intensity of crack {q['crack']}", "value": value, "limit": q["upper"],
+                "safety": q["safety"], "uncertainty": unsure, "reserve": allowed / value if value > 0.0 else None,
+                "verdict": verdict, "case": case, "at": v["at"], "why": why}
+
+    def _crack_room(self, name: str, v: Mapping[str, Any]) -> float:
+        """The smaller one of the size of a crack and of the way from its front to the next surface or front."""
+        m = self.model.mesh
+        P = np.concatenate([np.asarray(f["at"]) for f in v["fronts"]])
+        X = m.points[m.node_sets[f"{name}_a"]]
+        size = max(float(np.linalg.norm(P - x, axis=1).min()) for x in X)
+        return min(size, float(v["room"]))
 
     def joint(self, case: str, q: Mapping[str, Any]) -> dict[str, Any]:
         """The largest stress between two regions (:mod:`toporlogy.fem.mesh.joints`): value, place, what its change
@@ -899,6 +960,8 @@ class Outcome:
             return self._fails(q)
         if kind == "joint":
             return self._joint_limit(q)
+        if kind == "crack":
+            return self._crack_limit(q)
         if kind == "life":
             return life_limit(self.life(q["life"], q), q, self._grows(q))
         assert self.solution is not None

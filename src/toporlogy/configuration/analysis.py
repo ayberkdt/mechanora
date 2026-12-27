@@ -175,6 +175,7 @@ from toporlogy.fem.mesh.nonlinear_heat import CAPACITY_UNITS, CONDUCTIVITY_UNITS
 from toporlogy.fem.mesh.part_history import Beyond, Course, PartHistory
 from toporlogy.fem.mesh.planar import MeshingError, SizeField, TooManyCells, mesh_outline
 from toporlogy.fem.mesh.sections import layer_of, points_through
+from toporlogy.fem.mesh.crack_front import open_crack
 from toporlogy.fem.mesh.directions import fixed_frame, stiffness_of_fibres, wall_frames
 from toporlogy.fem.mesh.solid import SweepLayer, extrude, joined, revolve
 from toporlogy.fem.mesh.wall import wall_along
@@ -189,7 +190,7 @@ __all__ = ["Analysis", "ANALYSIS_KEYS", "GOALS", "LIMITS", "MODES", "RESULTS", "
 _L, _P = "length", "force/length^2"
 
 ANALYSIS_KEYS = ("name", "schema_version", "units", "part", "parts", "plane", "thickness", "mesh", "material",
-                 "materials", "points", "supports", "connections", "heat", "loads", "combinations", "history",
+                 "materials", "cracks", "points", "supports", "connections", "heat", "loads", "combinations", "history",
                  "fatigue", "solve", "modes", "buckling", "imperfection", "results", "limits", "assumptions", "output")
 
 
@@ -199,6 +200,7 @@ OWN_STRESSES = STRESSES[-3:]
 """Stresses in the axes of a material that has directions of its own, along its layer; those between layers are of a
 ``joint``."""
 JOINTS = ("shear", "normal")
+_TOUGHNESS = "force/length^1.5"
 ON_A_PLANE = ("normal", "shear")
 """Stresses that belong to a plane through the point; its normal is ``direction``."""
 LINE_STRESSES = ("von_mises", "max_principal", "min_principal", "through", "along", "across")
@@ -356,6 +358,9 @@ _IMPERFECTION = _table(_p("case", None, _TEXT), _p("held", None, _TEXT),
                        _p("shape", 1, Number(least=1, most=50, whole=True)), _p("size", ..., _ANY, _L))
 _OUTPUT = _table(_p("folder", "runs", _TEXT), _p("vtu", True, bool), _p("report", True, bool),
                  _p("points", False, bool))
+_CRACK = _table(_p("face", None, _TEXT), _p("between", None, Words(2)),
+                _p("where", None, Table(Numbers(2), "x, y or z"), _L),
+                _p("radii", None, Numbers(None, POSITIVE), _L))
 _LAYER = _table(_p("height", ..., POSITIVE, _L), _p("n", 1, _COUNT), _p("regions", None, Words()),
                 _p("angle", None, _ANY), _p("name", "", str))
 _PLY = _table(_p("thickness", ..., POSITIVE, _L), _p("angle", 0.0, _ANY), _p("n", 1, _COUNT), _p("name", "", str))
@@ -379,6 +384,8 @@ LIMITS = {
                    _p("region", None, _TEXT)),
     "temperature": _table(_p("temperature", ..., Word(TAKES)), _p("upper", None, _ANY, "temperature"),
                           _p("lower", None, _ANY, "temperature"), _p("where", None)),
+    "crack": _table(_p("crack", ..., _TEXT), _p("upper", ..., POSITIVE, _TOUGHNESS), _p("safety", 1.0, POSITIVE),
+                    _p("cases", None, _CASES)),
     "joint": _table(_p("joint", ..., Word(JOINTS)), _p("between", ..., Words(2)), _p("upper", ..., POSITIVE, _P),
                     _p("safety", 1.0, POSITIVE), _p("average", None, POSITIVE, _L), _p("cases", None, _CASES)),
     "line": _table(_p("line", ..., _LINE, _L), _p("stress", "von_mises", Word(LINE_STRESSES)),
@@ -404,10 +411,12 @@ RESULTS = {
     "line": _table(_p("line", ..., _LINE, _L), _p("stress", "von_mises", Word(LINE_STRESSES)), _p("name", None, _TEXT)),
     "joint": _table(_p("joint", ..., Word(JOINTS)), _p("between", ..., Words(2)), _p("average", None, POSITIVE, _L),
                     _p("name", None, _TEXT)),
+    "crack": _table(_p("crack", ..., _TEXT), _p("name", None, _TEXT)),
 }
 SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "strength": _STRENGTH, "life curve": LIFE_CURVE,
             "fatigue": PROGRAMME, "block": BLOCK, "points": _POINT, "heat": _HEAT,
-            "time": _TIME, "source": _SOURCE, "layers": _LAYER, "plies": _PLY, "orthotropic": _ORTHOTROPIC,
+            "time": _TIME, "source": _SOURCE, "cracks": _CRACK,
+            "layers": _LAYER, "plies": _PLY, "orthotropic": _ORTHOTROPIC,
             "history": _HISTORY, "course": _COURSE,
             "beyond": _BEYOND, "modes": _MODES, "buckling": _BUCKLING, "imperfection": _IMPERFECTION, "solve": _SOLVE,
             "output": _OUTPUT}
@@ -560,7 +569,9 @@ class _Part:
     def layup(self) -> dict[str, float]:
         """Name and angle of every ply; empty without plies."""
         rows = self.spec.get("plies") or [v for v in self.spec.get("layers") or [] if v["angle"] is not None]
-        return {v["name"]: float(v["angle"]) for v in rows}
+        drawn = [q.name for q in self.outline.loops if q.kind != "hole"] if self.outline is not None else []
+        return {(f"{r}.{v['name']}" if len(drawn) > 1 else v["name"]): float(v["angle"])
+                for v in rows for r in ((v.get("regions") or drawn) if len(drawn) > 1 else ("",))}
 
     def _by_gmsh(self, h: Any, sizes: SizeField | None, most: float) -> Mesh:
         """Tetrahedra by gmsh, with the names of the file on the faces."""
@@ -682,7 +693,26 @@ class Analysis:
                     whole = cut_open(whole, interface_facets(whole, a, b), c["name"])
                 except ValueError as e:
                     raise MeshProblem(str(e), f"connections.{i}") from e
+        for name, k in self.spec["cracks"].items():
+            try:
+                whole = open_crack(whole, self._crack_facets(whole, k), name)
+            except ValueError as e:
+                raise MeshProblem(str(e), f"cracks.{name}") from e
         return bubbled(whole) if whole.element in MIDDLE and self.holds_volume else whole
+
+    @staticmethod
+    def _crack_facets(mesh: Mesh, k: Mapping[str, Any]) -> np.ndarray:
+        """The named facets inside the mesh or those between two regions whose nodes lie in the ranges ``where``."""
+        if k["face"] is not None and k["face"] not in mesh.facet_sets:
+            raise ModelError(f"no line or face {k['face']!r}{suggest(k['face'], list(mesh.facet_sets))}")
+        f = interface_facets(mesh, *k["between"]) if k["face"] is None else mesh.facet_sets[k["face"]]
+        X, tol = mesh.points[mesh.facet_nodes(f)], 1e-6 * float(np.ptp(mesh.points, axis=0).max())
+        for axis, (lo, hi) in (k["where"] or {}).items():
+            on = ((X[..., "xyz".index(axis)] >= lo - tol) & (X[..., "xyz".index(axis)] <= hi + tol)).all(axis=1)
+            f, X = f[on], X[on]
+        if not len(f):
+            raise ModelError("no face of a cell lies there; a mark at the tip makes the cells end there")
+        return np.asarray(f)
 
     @property
     def holds_volume(self) -> bool:
@@ -1542,6 +1572,20 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
             if k in spec and (spec[k] is not None or k != "where" or "kind" not in spec):
                 spec[k] = _place(spec[k], dim, join(path, k), errors, context)
         return spec
+    out["cracks"] = {str(k): read_mapping(v, _CRACK, f"cracks.{k}", errors)
+                     for k, v in section("cracks", "name → {face: line of the drawing}").items()}
+    for k, v in out["cracks"].items():
+        if v and (v.get("face") is None) == (v.get("between") is None):
+            errors.append((f"cracks.{k}", "one of face (a line of the drawing) and between (two regions) is needed"))
+        for q, (lo, hi) in ((v or {}).get("where") or {}).items():
+            if q not in "xyz"[:dim or 3]:
+                errors.append((f"cracks.{k}.where.{q}", "is no axis of this part; there are "
+                               + ", ".join("xyz"[:dim or 3])))
+            elif not lo < hi:
+                errors.append((f"cracks.{k}.where.{q}", "needs a smaller and a larger number"))
+    if out["cracks"] and out["plane"] == "axisymmetric":
+        errors.append(("cracks", "in a section of a body of revolution are rings, which are not supported; make a "
+                       "solid of it (revolved)"))
     pts = section("points", "name → {where: face, at: place}")
     out["points"] = {k: places(fitting(read_mapping(v, _POINT, f"points.{k}", errors), _POINT, f"points.{k}"),
                                f"points.{k}") for k, v in pts.items()}
@@ -1680,10 +1724,16 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
         wrong.append((path, "there is no section heat"))
     if kind == "temperature" and key == "limits" and (v.get("upper") is None) == (v.get("lower") is None):
         wrong.append((path, "needs one of upper and lower"))
+    if kind == "crack":
+        if v.get("crack") not in out["cracks"]:
+            wrong.append((join(path, "crack"), f'no crack "{v.get("crack")}"'
+                          + suggest(str(v.get("crack")), list(out["cracks"]))))
+        if out["history"] is not None:
+            wrong.append((path, "stress intensities are those of an elastic part without a history"))
     if kind == "joint" and out["history"] is not None:
         wrong.append((path, "the stress of a joint is one of an elastic solid without a history"))
     if kind in ("stress", "failure", "displacement", "reaction", "point", "section", "line", "strain",
-                "joint") and not (out["loads"] or bolts):
+                "joint", "crack") and not (out["loads"] or bolts):
         wrong.append((path, "there are no loads"))
     if kind == "stress" and (v.get("stress") in ON_A_PLANE) != (v.get("direction") is not None):
         wrong.append((join(path, "direction"), "is the normal of the plane on which the stresses normal and shear act; "

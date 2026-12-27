@@ -459,12 +459,14 @@ class _Loop:
 
 
 class Outline:
-    """A plane part: ``Outline(polygon(...))``, then :meth:`hole`, :meth:`inside` (another material), :meth:`point`.
+    """A plane part: ``Outline(polygon(...))``, then :meth:`hole`, :meth:`inside` (another material), :meth:`line`,
+    :meth:`point`.
 
     ``region`` names the material of the part. Boundaries do not cross or touch each other."""
 
     def __init__(self, sides: Sequence[Side], region: str = "part") -> None:
         self.loops: list[_Loop] = []
+        self.lines: list[_Loop] = []
         self.points: dict[str, tuple[float, float]] = {}
         self._add(sides, "part", region)
 
@@ -492,17 +494,27 @@ class Outline:
         self._add(sides, "region", region)
         return self
 
+    def line(self, sides: Sequence[Side], name: str) -> Outline:
+        """A line in the material that the edges of the cells follow, such as a crack: from anywhere to anywhere, also
+        from or to a boundary, which it may not cross. It cuts nothing by itself."""
+        sides = [replace(s, name=str(name)) for s in sides]
+        if not sides or any(a.b != b.a for a, b in zip(sides[:-1], sides[1:], strict=True)):
+            raise DrawingError(f"the pieces of the line {name!r} do not meet")
+        self.lines.append(_Loop(sides, "line", str(name)))
+        return self
+
     def point(self, at: Point, name: str) -> Outline:
         """A named point, inside or on a side, that becomes a node (for a point load or a reading)."""
         self.points[str(name)] = _pair(at)
         return self
 
     def cut_at_points(self) -> Outline:
-        """The same drawing, its sides cut where a named point lies on them. Both parts keep the name."""
+        """The same drawing, its sides cut where a named point or the end of a line lies on them. Both parts keep the
+        name."""
         out = copy(self)
-        out.loops = [replace(p, sides=list(p.sides)) for p in self.loops]
-        for x in self.points.values():
-            for loop in out.loops:
+        out.loops, out.lines = ([replace(p, sides=list(p.sides)) for p in v] for v in (self.loops, self.lines))
+        for x in [*self.points.values(), *(q for p in self.lines for q in (p.sides[0].a, p.sides[-1].b))]:
+            for loop in [*out.loops, *out.lines]:
                 size = float(np.ptp([s.a for s in loop.sides], axis=0).max())
                 for k, s in enumerate(loop.sides):
                     if side_distance(s, np.array([x]))[0] <= 1e-9 * size:
@@ -513,7 +525,7 @@ class Outline:
 
     @property
     def sides(self) -> list[Side]:
-        return [s for loop in self.loops for s in loop.sides]
+        return [s for loop in [*self.loops, *self.lines] for s in loop.sides]
 
     @property
     def area(self) -> float:
@@ -604,6 +616,22 @@ class Outline:
             for i, q in enumerate(self.loops[1:], 1):
                 if q.kind == "hole" and i != j and inside_polygon(chains[i], chains[j][:1])[0]:
                     raise DrawingError(f"{which} lies in another hole")
+        for k, line in enumerate(self.lines):
+            P = np.vstack([s.at(np.linspace(0.0, 1.0, 1 + (24 if s.curved else 1)))[:-1] for s in line.sides]
+                          + [np.array([line.sides[-1].b])])
+            others = [np.vstack([np.vstack([s.at(np.linspace(0.0, 1.0, 1 + (24 if s.curved else 1)))[:-1]
+                                            for s in p.sides]), np.array([p.sides[-1].b])]) for p in self.lines[:k]]
+            c = np.concatenate([A, *(p[:-1] for p in others)])
+            d = np.concatenate([B, *(p[1:] for p in others)])
+            for a, b in zip(P[:-1], P[1:], strict=True):
+                hit = _segment_distance(a, b, c, d) <= 1e-9 * scale
+                for other in np.flatnonzero(hit).tolist():
+                    m = _meeting(a, b, c[other], d[other])
+                    if min(np.linalg.norm(m - P[0]), np.linalg.norm(m - P[-1])) > 1e-8 * scale:
+                        raise DrawingError(f"the line {line.name!r} crosses another one near ({m[0]:.4g}, {m[1]:.4g})")
+            middle = self.label((P[:-1] + P[1:]) / 2.0)
+            if any(j < 0 or self.loops[j].kind == "hole" for j in middle.tolist()):
+                raise DrawingError(f"the line {line.name!r} is not in the part")
         for name, x in self.points.items():
             at = self.label(np.array([x]))[0]
             on_side = min(side_distance(s, np.array([x]))[0] for s in self.sides) <= 1e-9 * scale

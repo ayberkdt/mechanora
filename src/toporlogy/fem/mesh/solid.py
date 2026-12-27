@@ -32,7 +32,7 @@ __all__ = ["SweepLayer", "extrude", "joined", "revolve"]
 @dataclass(frozen=True)
 class SweepLayer:
     """``n`` rows of cells with the total ``height``; only the named ``regions`` (default: all). With a ``name`` they
-    are the region of this name and not those of the drawing."""
+    are a region: ``NAME``, or ``REGION.NAME`` if the drawing has several."""
 
     height: float
     n: int = 1
@@ -136,8 +136,12 @@ def extrude(mesh: Mesh, height: float | Sequence[SweepLayer], n: int = 1, start:
     if (named != "").any():
         if not mesh.regions:
             m.regions["part"] = int(m.cell_tags.max(initial=0))
+        drawn, tags = {v: k for k, v in mesh.regions.items()}, m.cell_tags.copy()
         for name in dict.fromkeys(named[named != ""].tolist()):
-            m.cell_tags[named == name] = m.regions[name] = max([*m.regions.values(), int(m.cell_tags.max())]) + 1
+            for tag in np.unique(tags[named == name]).tolist():
+                own = f"{drawn[tag]}.{name}" if len(drawn) > 1 else name
+                m.cell_tags[(named == name) & (tags == tag)] = m.regions[own] = max(
+                    [*m.regions.values(), int(m.cell_tags.max())]) + 1
         m.regions = {k: v for k, v in m.regions.items() if (m.cell_tags == v).any()}
     # free horizontal faces by level
     pairs, keys = m._all_facets()

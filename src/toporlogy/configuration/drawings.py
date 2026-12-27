@@ -9,6 +9,7 @@ Used by analyses (:mod:`toporlogy.configuration.analysis`) and by studies on a m
               names: [bottom, tip, upper, inner, top, wall], radii: [0, 4, 4, 8, 4, 0]}
     holes: [{type: circle, centre: [15, 95], radius: 5, name: hole}]
     inside: [{region: ring, type: circle, centre: [15, 95], radius: 9}]
+    lines: {slit: [[60, 0], [60, 8]]}                  # the cells follow it; it is no boundary by itself
     marks: {load: [100, 12.5]}
 
 The sides of a rectangle are called ``bottom, right, top, left`` unless it has ``names``. Those of a rectangular hole
@@ -70,7 +71,8 @@ _MOVE = param_table(
     param("spline", None, Rows(Numbers(2)), _L),
     param("leave", None, Numbers(2, some=True)), param("arrive", None, Numbers(2, some=True)))
 SIDES = param_table(param("outline"), param("holes", [], list), param("inside", [], list),
-                    param("marks", None, Table(POINT, "point"), _L), param("region", "part", Name()))
+                    param("marks", None, Table(POINT, "point"), _L), param("lines", None, Table(None, "line")),
+                    param("region", "part", Name()))
 """Keys of a drawing."""
 
 
@@ -203,6 +205,10 @@ def read_outline(s: Mapping[str, Any], path: str, errors: list[tuple[str, str]])
             loop = sides_of({k: x for k, x in v.items() if k != "region"}, f"{path}.inside.{i}", errors, f"{region}.")
             if loop:
                 o.inside(loop, str(region))
+        for name, v in (s["lines"] or {}).items():
+            sides = line_of(v, f"{path}.lines.{name}", errors)
+            if sides:
+                o.line(sides, str(name))
         for name, at in (s["marks"] or {}).items():
             o.point(at, name)
         o.check()

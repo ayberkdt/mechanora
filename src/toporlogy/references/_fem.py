@@ -5,6 +5,21 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("higham_tisseur_2000", "N. J. Higham, F. Tisseur", 2000,
               "A block algorithm for matrix 1-norm estimation, with an application to 1-norm pseudospectra",
               "SIAM J. Matrix Anal. Appl. 21(4):1185-1201", doi="10.1137/S0895479899356080"),
+    # --- cracks --------------------------------------------------------------------------------
+    Reference("rice_1968", "J. R. Rice", 1968, "A Path Independent Integral and the Approximate Analysis of Strain "
+              "Concentration by Notches and Cracks", "J. Appl. Mech. 35(2):379-386", doi="10.1115/1.3601206",
+              note="the J-integral; from memory, the text not read", read="not read"),
+    Reference("shih_1986", "C. F. Shih, B. Moran, T. Nakamura", 1986, "Energy release rate along a three-dimensional "
+              "crack front in a thermally stressed body", "International Journal of Fracture 30(2):79-102",
+              doi="10.1007/BF00034019", note="the J-integral over a volume along a front; only the abstract was read, "
+              "the form with a virtual growth and the term for a curved front are derived in fem.mesh.crack_front",
+              read="abstract only"),
+    Reference("he_hutchinson_2000", "M. Y. He, J. W. Hutchinson", 2000, "Surface crack subject to mixed mode loading",
+              "Engineering Fracture Mechanics 65:1-14",
+              url="https://groups.seas.harvard.edu/hutchinson/papers/he_surface_crack.pdf",
+              note="quotes the exact factors of an elliptic crack under shear; only the lines of a search result were "
+                   "seen, and the circular crack is their limit (4/(2 - nu) and 4 (1 - nu)/(2 - nu))",
+              read="parts read"),
     # --- element formulations -------------------------------------------------------------------
     Reference("hughes_1980", "T. J. R. Hughes", 1980, "Generalization of selective integration procedures to "
               "anisotropic and nonlinear media", "International Journal for Numerical Methods in Engineering "
