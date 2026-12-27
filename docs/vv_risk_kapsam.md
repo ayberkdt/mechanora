@@ -4,7 +4,7 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 119/1494 | 7/60 | 2/21 | 16/197 | 87/1030 | 28/314 | 60/709 | 16/183 | 48/564 | 24/261 | 7/91 | — |
+| U unit / property | 119/1495 | 7/60 | 2/21 | 16/197 | 87/1031 | 28/314 | 60/709 | 16/183 | 48/565 | 24/262 | 7/91 | — |
 | MP material point | 73/909 | — | — | 10/150 | 40/441 | 4/76 | 24/275 | 8/127 | 11/154 | 4/58 | 4/55 | — |
 | EL element patch / quadrature | 37/463 | 2/22 | — | 3/32 | 44/564 | 5/98 | 8/101 | 4/48 | 9/154 | 6/103 | 3/40 | — |
 | AS assembly / BC / reactions | 66/868 | 1/23 | 8/87 | 4/93 | 74/968 | 15/207 | 11/188 | 3/77 | 20/356 | 14/261 | 1/20 | — |
@@ -12,7 +12,7 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | IS independent solver / implementation | 118/1457 | 2/14 | 2/24 | 9/159 | 109/1443 | 32/441 | 45/540 | 12/165 | 43/654 | 21/359 | 3/47 | — |
 | OG optimization / KKT / gradient | 65/743 | 1/8 | 4/40 | 27/305 | 84/883 | 12/144 | 92/920 | 36/399 | 50/562 | 15/167 | 4/69 | — |
 | E2E end-to-end geometry | 50/619 | 9/75 | — | 7/60 | 53/686 | 6/89 | 34/331 | 8/77 | 50/591 | 36/457 | 13/114 | — |
-| IC integration / compatibility | 63/721 | 3/40 | 5/40 | 18/195 | 67/799 | 9/126 | 52/521 | 17/172 | 85/965 | 50/580 | 4/35 | 1/11 |
+| IC integration / compatibility | 63/722 | 3/40 | 5/40 | 18/195 | 67/800 | 9/126 | 52/521 | 17/172 | 85/966 | 50/581 | 4/35 | 1/11 |
 | PF performance | 8/84 | — | 2/25 | 1/14 | 11/122 | 9/103 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
