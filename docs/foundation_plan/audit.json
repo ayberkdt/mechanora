@@ -849,8 +849,8 @@
   "M07": {
    "before": "PARTIAL",
    "now": "EXISTING_VERIFIED",
-   "has": "Beş kauçuk yasası (tek eksen, geniş şerit, iki eksen) ve J2 ile Chaboche (ileri geri çekilen çubuk); ağırlıklı en küçük kareler, birçok başlangıç, yasanın sınırı boyunca uydurma; çubuk, tablonun noktaları arasında hız denklemlerinin kesin çözümüyle; belirlenebilirlik, kovaryans ve eğriliği (`bend`); ayrı tutulan deney, bir deney çıkarılarak uydurma; özetleri olan kayıt, aynı dosyayla aynı baytlar; kartın analizde kullanımı ve deney aralığının her adımda denetimi; Prony ve Norton uydurma (ayrı işlevler)",
-   "missing": "ölçülmüş kupon yok; hız, sıcaklık ve zaman içeren deneyler bu komutta yok; belirsizlik karttan parçaya kendiliğinden taşınmıyor; eğri boyunca giden (bağımlı) ölçüm hatası yok",
+   "has": "Beş kauçuk yasası (tek eksen, geniş şerit, iki eksen) ve J2 ile Chaboche (ileri geri çekilen çubuk); ağırlıklı en küçük kareler, birçok başlangıç, yasanın sınırı boyunca uydurma; çubuk, tablonun noktaları arasında hız denklemlerinin kesin çözümüyle; belirlenebilirlik, kovaryans ve eğriliği (`bend`), birbirini izleyen noktaların az sayılması (`counts`); ayrı tutulan deney, bir deney çıkarılarak uydurma; özetleri olan kayıt, aynı dosyayla aynı baytlar; kartın analizde kullanımı ve deney aralığının her adımda denetimi; Prony ve Norton uydurma (ayrı işlevler)",
+   "missing": "ölçülmüş kupon yok; hız, sıcaklık ve zaman içeren deneyler bu komutta yok; belirsizlik karttan parçaya kendiliğinden taşınmıyor; bütün eğride aynı olan ölçüm hatası (yük hücresi, kalınlık) hiçbir hata payında yok",
    "code": [
     "optimization/calibration.py:calibrate",
     "optimization/calibration.py:answer",

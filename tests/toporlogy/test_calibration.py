@@ -257,6 +257,31 @@ def test_cl4_a_metal_and_the_size_of_its_scatter(part: float, ellipse: bool) -> 
     judge(f"j2, {100 * part:g} %", *deviations("j2", METALS["j2"], {"bar pulled": PULL}, {"nu": 0.33}, 120, 11, part), ellipse)
 
 
+@pytest.mark.parametrize("seed", [17, 18])
+def test_cl14_points_that_follow_each_other(seed: int) -> None:
+    """After the slice was closed: curves with 200 points whose errors run along the curve (correlation 0.9 from one to the next), as a machine
+    records them. The bars of points that scatter on their own would be four times too small; those of the fit hold the truth."""
+    p, rng = {**RUBBERS["mooney_rivlin"], "kappa": 1000.0}, np.random.default_rng(seed)
+    which = {"uniaxial": np.linspace(1.02, 2.6, 200), "equibiaxial": np.linspace(1.02, 1.75, 200)}
+    inside, plain, counts = [], [], []
+    for _ in range(60):
+        T = []
+        for t in invented("mooney_rivlin", p, which, 0.015):
+            e = rng.normal(size=200)
+            for i in range(1, 200):
+                e[i] = 0.9 * e[i - 1] + math.sqrt(1.0 - 0.81) * e[i]
+            T.append(SpecimenTest(t.name, t.kind, t.x, t.y + e * t.scatter, t.scatter))
+        c = calibrate("mooney_rivlin", T, {"kappa": 1000.0}, starts=1, kind="synthetic")
+        assert c.std is not None and c.report.std_nominal is not None
+        off = np.array([c.values[k] - p[k] for k in c.names])
+        inside.append(np.abs(off) <= 1.96 * np.array([c.std[k] for k in c.names]))
+        plain.append(np.abs(off) <= 1.96 * c.report.std_nominal)
+        counts += list(c.counts.values())
+    a, b = np.mean(inside, axis=0), np.mean(plain, axis=0)
+    print(f"CL14: inside 95 %: {100 * a.min():.0f} %, with bars of single points {100 * b.max():.0f} %; 200 points count as {np.median(counts):.0f}, by theory {200 * 0.1 / 1.9:.0f}")
+    assert a.min() >= 0.95 - 4.0 * math.sqrt(0.95 * 0.05 / 60) and b.max() <= 0.7 and 5.0 <= np.median(counts) <= 25.0
+
+
 @pytest.mark.parametrize("law", ["mooney_rivlin", "yeoh", "gent", "ogden"])
 def test_cl5_two_other_ways_to_fit(law: str) -> None:
     """The closed forms of constant volume with the normal equations (Mooney-Rivlin, Yeoh) or with MINPACK (Gent, one term of Ogden)."""
@@ -330,6 +355,7 @@ def test_cl6_what_the_tests_cannot_tell(tmp_path: Path, case: str) -> None:
     assert all(k in said for k in names)
     s, out, code = run_file(tmp_path, spec(law, write_tests(tmp_path, invented(law, p, {**which, **further}, 0.01, rng)), **enough), "tests")
     assert s["determined"] and code == 0 and (out / "card.yaml").exists()
+    assert any("stretched in another way" in t for t in s["remarks"]) == (len({t["kind"] for t in s["tests"].values()}) == 1 and law not in METALS)
 
 
 def test_cl7_the_fit_does_not_see_what_is_held_out(tmp_path: Path) -> None:

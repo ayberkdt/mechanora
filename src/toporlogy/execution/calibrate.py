@@ -98,8 +98,18 @@ def _summary(f: CalibrationFile, c: Calibration) -> dict[str, Any]:
     if c.spread > 1.5:
         said.append(f"the points lie {c.spread:.1f} times farther from the law than their scatter says: another law, "
                     "or a larger scatter than stated")
-    said += [f"{k}: neighbouring differences follow each other (correlation {v:.2f}): the law has another shape than "
-             "this test" for k, v in c.pattern.items() if v is not None and v > _SEEN and c.weighted[k] > 1.5]
+    for t in f.tests:
+        v = c.pattern[t.name]
+        other = v is not None and v > _SEEN and c.weighted[t.name] > 1.5
+        fewer = c.counts.get(t.name, len(t.x)) < 0.99 * len(t.x)
+        if other or fewer:
+            said.append(f"{t.name}: neighbouring differences follow each other (correlation {v:.2f})" + (
+                f"; its {len(t.x)} points count as {c.counts[t.name]:.0f} for the error bars" if fewer else "") + (
+                "; the law has another shape than this test" if other else ""))
+    shapes = {t.kind for t in f.tests if not t.held_out}
+    if len(shapes) == 1 and shapes != {"bar"}:
+        said.append(f"only tests of the kind {next(iter(shapes))}: what the law says about a rubber that is stretched "
+                    "in another way rests on the law and not on a test")
     if c.agree < max(2, c.starts // 2) and c.starts > 1:
         said.append(f"only {c.agree} of {c.starts} starts ended at the best place; there may be a better one")
     return {
@@ -107,7 +117,8 @@ def _summary(f: CalibrationFile, c: Calibration) -> dict[str, Any]:
         "law": c.law, "terms": q["terms"], "unit of stress": f.unit,
         "tests": {t.name: {**f.files[t.name], "kind": t.kind, "used": "held out" if t.held_out else "fit",
                            "scatter": float(np.max(t.scatter)), "misfit": c.misfit[t.name],
-                           "misfit over scatter": c.weighted[t.name], "pattern": c.pattern[t.name]} for t in f.tests},
+                           "misfit over scatter": c.weighted[t.name], "pattern": c.pattern[t.name],
+                           "counts as": None if t.held_out else c.counts[t.name]} for t in f.tests},
         "parameters": {k: {"value": v, "unit": unit[k], "from": "given" if k in c.fixed else "fit",
                            "std": None if c.std is None or k in c.fixed else c.std[k]} for k, v in c.values.items()},
         "correlation": None if c.correlation is None else {"parameters": list(c.names),
@@ -245,8 +256,8 @@ def _page(r: CalibrationRun) -> str:
         body.append(_card("Remarks", "<ul>" + "".join(f"<li>{e(t)}</li>" for t in s["remarks"]) + "</ul>"))
     body.append(_card(f"The law: {e(c.law)}",
                       _table(["", "value", "± one standard deviation", "unit", "from"], rows, (1, 2))
-                      + "<p class=dim>Error bars rest on the scatter that the file states and on points that do not "
-                        "depend on each other. They say nothing about another batch of the material.</p>"))
+                      + "<p class=dim>Error bars rest on the scatter that the file states; points that follow each "
+                        "other count as fewer. They say nothing about another batch of the material.</p>"))
     if s["held out"]:
         rows = [[e(k), f"{100 * v['misfit']:.1f} %", "none in the file" if v["limit"] is None else
                  f"{100 * v['limit']:.3g} %", v["verdict"]] for k, v in s["held out"].items()]

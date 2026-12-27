@@ -50,8 +50,10 @@ source: {title: …, link: …, licence: …, read: …}
 
 The tables have a line with the names of the columns. Commas separate the columns; with semicolons or tabs between the names, as Excel writes them in many countries, `1,05` is read as 1.05.
 
+Numbers under `fixed`, `bounds` and `scatter` are in the unit of the file.
+
 `strain: true` says that a column has the change of length over the first length where the first three kinds ask for the length.
 
 ## What the result does not say
 
-Error bars rest on the scatter that the file states and on points that do not depend on each other. Errors that run along a whole curve, as those of a load cell or of a clip that slips, make them too small. A test that is held out says something about tests like it, not about another batch, another temperature or another speed.
+Error bars rest on the scatter that the file states. A curve with thousands of points does not make them vanish: points that follow each other count as fewer, and the page says as how many. An error that is the same along a whole curve, such as a load cell that reads 2 % too much or a wrong thickness, cannot be seen in one test and is in no error bar. A test that is held out says something about tests like it, not about another batch, another temperature or another speed.

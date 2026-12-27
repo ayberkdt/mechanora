@@ -24,10 +24,11 @@ error bar is given, but the name of that combination. A parameter that has to be
 than itself is not seen by the tests either. The bulk modulus of a rubber is the usual case: a specimen whose sides are
 free does not feel it, so it has to be given.
 
-**Error bars** assume that the scatter was stated correctly and that the points are independent. If the points lie
-farther from the law than the scatter explains, the bars grow by that factor; that does not make a wrong law right.
-Whether the rest follows a pattern is said for every test: ``pattern`` is the correlation of neighbouring differences,
-near 0 for scatter and near 1 when the law has another shape than the data.
+**Error bars** assume that the scatter was stated correctly. If the points lie farther from the law than the scatter
+explains, the bars grow by that factor; that does not make a wrong law right. Whether the rest follows a pattern is said
+for every test: ``pattern`` is the correlation of neighbouring differences, near 0 for scatter and near 1 when the law
+has another shape than the data or the machine recorded faster than its error changes. Points that follow each other
+count as fewer (``counts``), so a curve with thousands of points does not make the bars vanish.
 
 The bars and their correlation describe an ellipse around the best numbers. A law that is curved in its numbers bends
 it: ``bend`` compares the sum of squares one standard deviation away along its axes, where it should grow by one, with
@@ -272,7 +273,8 @@ class Calibration:
     parameters scaled so that each changes the points equally much, ``unseen`` parameters, for every test its ``misfit``
     (root mean square of the differences over that of the data), ``weighted`` (the same over the scatter) and
     ``pattern``, the fits with one test ``left_out``, how many of ``starts`` ended at the same place (``agree``), and
-    ``bend`` (module notes; None without error bars)."""
+    ``bend`` (module notes; None without error bars). ``counts``: as how many points that scatter on their own the
+    points of a test count."""
 
     law: str
     names: tuple[str, ...]
@@ -292,6 +294,7 @@ class Calibration:
     at_border: tuple[str, ...] = ()
     bounds: dict[str, tuple[float, float]] = field(default_factory=dict)
     bend: float | None = None
+    counts: dict[str, float] = field(default_factory=dict)
 
     @property
     def model(self) -> Any:
@@ -403,6 +406,21 @@ def _derivatives(model: Callable[[np.ndarray], np.ndarray], theta: np.ndarray, s
         here = model(theta) if here is None else here
         cols.append((up - here) / h if np.isfinite(up).all() else (here - down) / h)
     return np.column_stack(cols)
+
+
+def _apart(z: np.ndarray) -> float:
+    """The part of the points of a curve that count for the error bars: with a correlation r of neighbouring differences
+    ``z`` the mean of n points is as uncertain as that of n (1 - r)/(1 + r) that scatter on their own. What a fit has
+    left over is less correlated than the errors were, by about (2 + 4 r)/n when a mean and a trend were taken off; that
+    is put back (CL14 of the registration measures it). An r that chance can give in so many points is taken as none."""
+    size, n = float(z @ z), len(z)
+    if n < 8 or size == 0.0:
+        return 1.0
+    r = float(z[1:] @ z[:-1]) / size
+    if r <= 2.0 / math.sqrt(n):
+        return 1.0
+    r = min(r + (2.0 + 4.0 * r) / n, 0.99)
+    return (1.0 - r) / (1.0 + r)
 
 
 def _bend(misses: Callable[[np.ndarray], np.ndarray], theta: np.ndarray, rest: np.ndarray, J: np.ndarray, C: np.ndarray,
@@ -543,13 +561,22 @@ def _calibrated(law: str, tests: Sequence[SpecimenTest], used: Sequence[Specimen
     report = identifiability_report(J, free, 1.0 / np.where(push > 0.0, push, 1.0), rest)
     values = {k: p[k] for k in known}
     std, corr, bend, unseen = None, None, None, tuple(k for k, v in zip(free, push, strict=True) if v == 0.0)
+    counts, spans, done = {}, [], 0
+    for t in used:
+        spans.append(slice(done, done + len(t.x)))
+        done += len(t.x)
+        counts[t.name] = len(t.x) * _apart(rest[spans[-1]])
     if report.identifiable and report.std_nominal is not None:
         grow = max(1.0, report.residual_std or 1.0)
-        std = {k: float(v) * grow for k, v in zip(free, report.std_nominal, strict=True)}
         q = np.linalg.pinv(J / push)
         C = q @ q.T
-        corr = C / np.sqrt(np.outer(np.diag(C), np.diag(C)))
         bend = _bend(lambda th: (f(th) - np.concatenate([t.y for t in used])) / sigma, theta, rest, J, C, push)
+        B = np.zeros_like(C)
+        for s, t in zip(spans, used, strict=True):
+            B += (J[s] / push).T @ (J[s] / push) * len(t.x) / counts[t.name]
+        C = C @ B @ C                                      # the same as C where all points scatter on their own
+        std = {k: grow * float(v) for k, v in zip(free, np.sqrt(np.diag(C)) / push, strict=True)}
+        corr = C / np.sqrt(np.outer(np.diag(C), np.diag(C)))
         own = LAWS[law]
         unseen = tuple(k for k in free if std[k] > abs(values[k]) and k.partition("[")[0] + ("[]" if "[" in k else "")
                        not in own.zero + own.any_sign)
@@ -573,4 +600,4 @@ def _calibrated(law: str, tests: Sequence[SpecimenTest], used: Sequence[Specimen
             left_out[t.name] = {"values": {k: v[k] for k in free}, "identifiable": bool(r.identifiable),
                                 "misfit": float(np.sqrt(np.mean(d ** 2) / np.mean(t.y ** 2)))}
     return Calibration(law, free, values, held, std, corr, report, unseen, misfit, weighted, pattern, left_out,
-                       tuple(t.name for t in tests if t.held_out), len(runs), agree, border, limits, bend)
+                       tuple(t.name for t in tests if t.held_out), len(runs), agree, border, limits, bend, counts)
