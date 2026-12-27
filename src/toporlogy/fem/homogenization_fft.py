@@ -23,18 +23,22 @@ __all__ = ["FFTHomogenized", "homogenize_fft"]
 
 @dataclass(frozen=True)
 class FFTHomogenized:
-    """Effective stiffness ``C`` (Voigt), iterations and final relative residual of every unit strain."""
+    """Effective stiffness ``C`` (Voigt), iterations and final relative residual of every unit strain; ``fields``
+    (n_elements, nloc, cases): displacements of the corners of every element of size 1, if they were asked for."""
 
     C: np.ndarray
     iterations: tuple[int, ...]
     residual: tuple[float, ...]
+    fields: np.ndarray | None = None
 
 
 class _PeriodicGrid:
-    """Matrix-free Σ_e E_e k on a periodic grid; vectors have the shape (dim, n₁, …)."""
+    """Matrix-free Σ_e E_e k_p(e) on a periodic grid; vectors have the shape (dim, n₁, …). ``KE`` (p, nloc, nloc) with
+    the number ``phase`` (n_elements,) of each element, or one for all."""
 
-    def __init__(self, shape: tuple[int, ...], KE: np.ndarray) -> None:
-        self.shape, self.dim, self.KE = shape, len(shape), KE
+    def __init__(self, shape: tuple[int, ...], KE: np.ndarray, phase: np.ndarray | None = None) -> None:
+        self.shape, self.dim, self.KE = shape, len(shape), KE if KE.ndim == 3 else KE[None]
+        self.of = [slice(None)] if phase is None else [np.flatnonzero(phase == p) for p in range(len(self.KE))]
         self.corners = np.asarray(Domain((1,) * self.dim).corners)
         self.axes = tuple(range(1, self.dim + 1))
 
@@ -50,8 +54,15 @@ class _PeriodicGrid:
             out += np.roll(g[a].reshape(self.dim, *self.shape), tuple(c), axis=self.axes)
         return out
 
+    def forces(self, E: np.ndarray, ue: np.ndarray) -> np.ndarray:
+        """(n_elements, nloc) nodal forces of the elements for their corner values."""
+        f = np.empty((len(E), self.KE.shape[1]))
+        for of, K in zip(self.of, self.KE, strict=True):
+            f[of] = E[of, None] * (ue[of] @ K if len(ue) > 1 else ue @ K)
+        return f
+
     def apply(self, E: np.ndarray, u: np.ndarray) -> np.ndarray:
-        return self.scatter(E[:, None] * (self.gather(u) @ self.KE))
+        return self.scatter(self.forces(E, self.gather(u)))
 
     def inverse_symbol(self) -> np.ndarray:
         """Pseudo-inverse of the uniform operator for every wave number, (…, dim, dim); zero for the mean."""
@@ -70,19 +81,30 @@ class _PeriodicGrid:
 @cite("ladecky_2023", note="periodic finite elements preconditioned by the uniform material in Fourier space; from "
                            "memory, derived in the module")
 def homogenize_fft(E: Any, nu: float = 0.3, D: np.ndarray | None = None, cases: Any = None, rtol: float = 1e-8,
-                   max_iter: int = 5000) -> FFTHomogenized:
+                   max_iter: int = 5000, phase: Any = None, keep: bool = False) -> FFTHomogenized:
     """Effective stiffness of the periodic cell with element moduli ``E`` (array of the shape of the grid, > 0) and one
-    Poisson's ratio (or one unit-modulus elasticity ``D``). ``cases``: unit strains to solve (None = all); rows and
-    columns of the others stay NaN.
+    Poisson's ratio (or one unit-modulus elasticity ``D``; or several, (p, k, k), and the number ``phase`` of each
+    element, in the shape of the grid). ``cases``: unit strains to solve (None = all); rows and columns of the others
+    stay NaN. ``keep``: also the displacements.
     Stops at ‖r‖ <= ``rtol`` ‖b‖; RuntimeError after ``max_iter``."""
     e = np.asarray(E, float)
     dim = e.ndim
     if dim not in (2, 3) or min(e.shape) < 2 or not np.all(np.isfinite(e)) or np.any(e <= 0):
         raise ValueError("E: a 2-D or 3-D grid of positive moduli, at least 2 elements per axis")
     D = (D_iso(nu) if dim == 3 else D_plane_stress(nu)) if D is None else np.asarray(D, float)
-    KE = element_matrix_from_D(dim, "Q4" if dim == 2 else "H8", D)
-    grid, El = _PeriodicGrid(e.shape, KE), e.ravel()
-    inv = grid.inverse_symbol()
+    cell, El = "Q4" if dim == 2 else "H8", e.ravel()
+    if D.ndim == 3:
+        of = np.asarray(phase)
+        if phase is None or of.shape != e.shape or of.dtype.kind not in "iu" or of.min() < 0 or of.max() >= len(D):
+            raise ValueError(f"phase: for every element the number of one of the {len(D)} elasticities")
+        KE = np.array([element_matrix_from_D(dim, cell, d) for d in D])
+        grid = _PeriodicGrid(e.shape, KE, of.ravel())
+        share = np.bincount(of.ravel(), weights=El, minlength=len(D)) / El.sum()
+        inv = _PeriodicGrid(e.shape, np.einsum("p,pij->ij", share, KE)).inverse_symbol()          # beside the mean
+    else:
+        KE = element_matrix_from_D(dim, cell, D)
+        grid = _PeriodicGrid(e.shape, KE)
+        inv = grid.inverse_symbol()
     nv = 3 if dim == 2 else 6
     todo = tuple(range(nv)) if cases is None else tuple(int(c) for c in cases)
     pairs = [(0, 0), (1, 1), (0, 1)] if dim == 2 else [(0, 0), (1, 1), (2, 2), (1, 2), (0, 2), (0, 1)]
@@ -96,7 +118,7 @@ def homogenize_fft(E: Any, nu: float = 0.3, D: np.ndarray | None = None, cases: 
         eps = np.zeros((dim, dim))
         eps[i, j] = eps[j, i] = 1.0 if i == j else 0.5                        # engineering shear strain 1
         affine = (grid.corners @ eps).reshape(-1)                         # displacement of the corners of any element
-        b = -grid.scatter(El[:, None] * (affine @ KE)[None, :])
+        b = -grid.scatter(grid.forces(El, affine[None, :]))
         x, r = np.zeros_like(b), b.copy()
         nb, n = float(np.linalg.norm(b)), 0
         floor = 1e-14 * float(np.linalg.norm(El)) * float(np.abs(KE).max())           # a uniform cell: b is rounding
@@ -121,7 +143,7 @@ def homogenize_fft(E: Any, nu: float = 0.3, D: np.ndarray | None = None, cases: 
         res.append(0.0 if nb <= floor else rr / nb)
     C = np.full((nv, nv), np.nan)
     for a_, ua in fields.items():
-        f = El[:, None] * (ua @ KE)
+        f = grid.forces(El, ua)
         for b_, ub in fields.items():
             C[a_, b_] = float((f * ub).sum()) / El.size
-    return FFTHomogenized(C, tuple(its), tuple(res))
+    return FFTHomogenized(C, tuple(its), tuple(res), np.stack([fields[c] for c in todo], axis=2) if keep else None)
