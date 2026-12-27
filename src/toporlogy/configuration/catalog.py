@@ -2162,7 +2162,7 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         'tube_on_three_meshes',
         'analytic',
         'test_error_budget.py::test_eb5_a_tube_with_a_known_answer',
-        'thick tube on 144 sets of three meshes: how often the interval of the grid convergence index holds the true value',
+        'thick tube on 144 sets of three meshes: how often the interval of the index holds the true value',
         'Lame',
         '0.9 (measured 0.991)',
         'fast',

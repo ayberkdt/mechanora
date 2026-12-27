@@ -1161,8 +1161,27 @@ def cmd_evidence(a: argparse.Namespace) -> int:
     return EXIT_FAIL
 
 
+def cmd_ladder(a: argparse.Namespace) -> int:
+    """``bench --ladder`` (toporlogy.execution.ladder)."""
+    from toporlogy.execution.ladder import ladder_table, run_ladder, write_ladder
+
+    def say(r: dict[str, Any]) -> None:
+        out(kv("STEP", f"{r['element']} {r['method']}, {r['unknowns']} unknowns: {r['status']}"))
+    rec = run_ladder(a.ladder, modes=a.modes, modes_up_to=1e5, say=say, memory=a.memory, timeout=a.timeout)
+    head, rows = ladder_table(rec)
+    for line in table(head, rows, (False, False, *[True] * (len(head) - 3), False)):
+        out(line)
+    for path in (a.json, a.csv):
+        if path:
+            write_ladder(rec, path)
+            out(kv("RECORD", str(path)))
+    return EXIT_FAIL if any(r["status"].startswith(("failed", "less exact")) for r in rec["steps"]) else EXIT_OK
+
+
 def cmd_bench(a: argparse.Namespace) -> int:
     from toporlogy.execution import bench
+    if a.ladder:
+        return cmd_ladder(a)
     if (a.old or a.law != "j2" or a.element != "H8") and not a.bar:
         err(kv("ERROR", "--law, --element and --old belong to --bar N"))
         return EXIT_CONFIG
@@ -1407,7 +1426,15 @@ def parser() -> argparse.ArgumentParser:
     b.add_argument("--element", default="H8", choices=("H8", "T10"))
     b.add_argument("--old", action="store_true", help="the bar also with the element products and the factorisation "
                    "of the library before December 2026 (slow)")
-    b.add_argument("--timeout", type=float, metavar="S", help="give up a bar after S seconds")
+    b.add_argument("--timeout", type=float, metavar="S",
+                   help="give up a bar or a step of the ladder after S seconds")
+    b.add_argument("--ladder", type=float, nargs="+", default=[], metavar="N",
+                   help="only this: a block with stiff cubes at about N unknowns each (1e3 1e4 1e5 1e6), H8 and T10, "
+                        "iterative and direct, all to the same accuracy; with --modes, --memory, --csv")
+    b.add_argument("--modes", type=int, default=0, metavar="N",
+                   help="also N natural frequencies on steps of the ladder with at most 100 000 unknowns")
+    b.add_argument("--memory", type=float, metavar="GB", help="a step of the ladder that needs more is blocked")
+    b.add_argument("--csv", metavar="FILE", help="the steps of the ladder as a table")
     b.add_argument("--json", metavar="FILE", help="write the record")
     b.add_argument("--compare", metavar="FILE", help="ratios and counts against an earlier record; exit code 1 when "
                    "one is worse by more than --worse")

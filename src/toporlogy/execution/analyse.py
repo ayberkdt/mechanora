@@ -1525,7 +1525,7 @@ def analyse(file: str | Path, out: str | Path | None = None, say: Callable[[str]
         study = study_meshes(a, meshes, say=say)
         outcome = study.runs[0]
         outcome.summary["mesh study"] = study.told
-        for own, q in zip(outcome.summary["limits"], study.limits, strict=True):              # the more careful one counts
+        for own, q in zip(outcome.summary["limits"], study.limits, strict=True):          # the more careful one counts
             if q["verdict"] != "PASS":
                 own["verdict"], outcome.summary["status"] = q["verdict"], "check"
                 own["why"] = "; ".join(v for v in (own.get("why"), f"on several meshes: {q['verdict why']}") if v)
