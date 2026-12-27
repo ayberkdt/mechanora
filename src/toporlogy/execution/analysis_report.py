@@ -461,11 +461,31 @@ def _deviation(r: Mapping[str, Any]) -> str:
     if "imperfection" not in r:
         return ""
     rows = [[_e(q["case"]) + (f" with {_e(q['held'])}" if q["held"] else ""), str(q["shape"]), f"{q['size']:g}",
-             f"{q['factor']:.5g}"] for q in r["imperfection"]]
-    return _card("Deviation from the drawing", _table(
+             f"{q['factor']:.5g}"] for q in r["imperfection"] if "file" not in q]
+    seen = [[_e(q["file"]), str(q["points"]), f"{q['size']:.4g}", f"{q['mean']:.4g}", f"{q['beyond']} of {q['nodes']}"]
+            for q in r["imperfection"] if "file" in q]
+    end = ("The history starts from a part that is crooked like this" + ("" if "residual" in r else
+           " and free of stress; stresses from its making are not in it") + ". Another shape can carry less.")
+    return _card("Deviation from the drawing", (_table(
         ["buckling shape under", "number", "size where it moves most", "factor of the straight part"], rows, (1, 2, 3))
-        + "<p class=dim>The history starts from a part that is crooked like this and free of stress. Measured "
-        "deviations and stresses from its making are not in it; another shape can carry less.</p>")
+        if rows else "") + (_table(["measured", "points", "largest", "root mean square",
+                                    "nodes without a point near them"], seen, (1, 2, 3, 4)) if seen else "")
+        + f"<p class=dim>{end}</p>")
+
+
+def _before(r: Mapping[str, Any]) -> str:
+    """Stresses in the part before any load comes."""
+    if "residual" not in r:
+        return ""
+    q = r["residual"]
+    rows = [["largest von Mises stress given", f"{q['given']:.5g}"], ["the same in balance", f"{q['left']:.5g}"],
+            ["taken away, share of the field", f"{100 * q['changed']:.2g} %"],
+            ["largest way on the way there", f"{q['moved']:.3g}"]]
+    if q["plastic"] is not None:
+        rows.append(["largest plastic strain", f"{q['plastic']:.3g}"])
+    return _card("Stresses before the loads", _table(["", ""], rows, (1,)) + "<p class=dim>Stresses that are given or "
+                 "measured are not in balance to the last digit. The part finds its balance before the loads come; if "
+                 "nothing yields this is the balanced field nearest to the given one, measured by its energy.</p>")
 
 
 def _records(r: Mapping[str, Any]) -> str:
@@ -732,7 +752,7 @@ def write_analysis_report(path: str | Path, o: Outcome) -> Path:
     body.append(view)
     if r["cases"]:
         body.append(_cases(r))
-    body += [_deviation(r), _history(r), _heat(r), *(_life(t) for t in r.get("fatigue", ()))]
+    body += [_deviation(r), _before(r), _history(r), _heat(r), *(_life(t) for t in r.get("fatigue", ()))]
     if r["frequencies"]:
         rows = [[str(f["mode"]), f"{f['frequency']:.6g} Hz", f"{100 * f['error']:.2f} %"] for f in r["frequencies"]]
         under = f" while {r['frequencies under']} acts" if "frequencies under" in r else ""

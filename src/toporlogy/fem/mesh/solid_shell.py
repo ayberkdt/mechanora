@@ -31,12 +31,14 @@ the surface on both sides, in each of the three directions, and the shortest of 
 direction everywhere. Cells need no neighbours of the same kind: faces and unknowns are those of H8.
 
 **What it does not do.** One cell through the thickness has a constant transverse shear and no factor 5/6 for it; a
-plate that is ten times as long as thick comes out 0.8 % stiffer than the theory with that factor. The strains hold for
-an elastic law: α was eliminated with D. Warped or tapered cells do not hold a constant strain exactly; the error falls
-with their size. Long cells with strongly crooked sides are less exact, as those of every shell with four nodes.
+plate that is ten times as long as thick comes out 0.8 % stiffer than the theory with that factor. Here the strains hold
+for an elastic law, because α was eliminated with D; in a history, whose law may flow and whose cells may turn far,
+:mod:`toporlogy.fem.mesh.thin_history` finds α. Warped or tapered cells do not hold a constant strain exactly; the error
+falls with their size. Long cells with strongly crooked sides are less exact, as those of every shell with four nodes.
 """
 from __future__ import annotations
 
+from collections.abc import Iterator
 from typing import Any
 
 import numpy as np
@@ -159,35 +161,51 @@ class ThinCells:
         self.D = np.asarray(D, float)
         self.G, self.Hinv = self._condensed()
 
-    def _assumed(self, x: np.ndarray, cells: np.ndarray, about: np.ndarray | None = None
-                 ) -> tuple[np.ndarray, np.ndarray]:
-        """B̃ and M (len(cells), points, 6, 24 and 8) at the reference points ``x``. ``about`` (len(cells), 8, 3):
-        displacements w that take the place of the shape in B̃, which then makes sym(∇wᵀ ∇u) of u."""
-        B = np.empty((len(cells), len(x), 6, 24))
-        M = np.empty((len(cells), len(x), 6, _EXTRA))
+    def _by_axis(self, cells: np.ndarray) -> Iterator[tuple[np.ndarray, tuple[int, int, int]]]:
+        """Which of ``cells`` have one direction as their thickness, and the directions r, s, t of these."""
         for a in range(3):
             on = np.flatnonzero(self.axis[cells] == a)
-            if not len(on):
-                continue
-            axes = ((a + 1) % 3, (a + 2) % 3, a)
+            if len(on):
+                yield on, ((a + 1) % 3, (a + 2) % 3, a)
+
+    def displaced(self, x: np.ndarray, cells: np.ndarray, about: np.ndarray | None = None) -> np.ndarray:
+        """B̃ (len(cells), points, 6, 24) at the reference points ``x``. ``about`` (len(cells), 8, 3): displacements w
+        that take the place of the shape, which then makes sym(∇wᵀ ∇u) of u."""
+        B = np.empty((len(cells), len(x), 6, 24))
+        for on, axes in self._by_axis(cells):
             X = self.X[cells[on]]
             W = X if about is None else about[on]
-            y = x[:, list(axes)]                                                                        # r, s, t
-
             e = np.empty((len(on), len(x), 6, 24))
             for k, pair, q, share in _places(x, axes):
                 v = _pairs(W, q, axes, (pair,))[:, :, 0]
                 e[:, :, k] = v if share is None else np.einsum("pq,cqj->cpj", share, v)
             J = np.einsum("pai,cax->cpix", _grad(x), X)                                             # ∂x/∂ξ_i in rows
-            Ji = np.linalg.inv(J).swapaxes(2, 3)[:, :, list(axes)]                                  # ∂(r, s, t)/∂x
-            B[on] = _to_space(Ji) @ e
-            r, s, t = y.T
+            B[on] = _to_space(np.linalg.inv(J).swapaxes(2, 3)[:, :, list(axes)]) @ e                # by ∂(r, s, t)/∂x
+        return B
+
+    def more(self, x: np.ndarray, cells: np.ndarray) -> np.ndarray:
+        """M (len(cells), points, 6, 8) at the reference points ``x``."""
+        M = np.empty((len(cells), len(x), 6, _EXTRA))
+        for on, axes in self._by_axis(cells):
+            r, s, t = x[:, list(axes)].T
             m = np.zeros((len(x), 6, _EXTRA))
             m[:, 0, 0], m[:, 1, 1], m[:, 5, 2], m[:, 5, 3] = r, s, r, s
             m[:, 2, 4], m[:, 2, 5], m[:, 2, 6], m[:, 2, 7] = t, t * r, t * s, t * r * s
-            ratio = self.detJ0[cells[on]][:, None] / np.linalg.det(J)
+            detJ = np.linalg.det(np.einsum("pai,cax->cpix", _grad(x), self.X[cells[on]]))
+            ratio = self.detJ0[cells[on]][:, None] / detJ
             M[on] = ratio[:, :, None, None] * (self.T0[cells[on]][:, None] @ m[None])
-        return B, M
+        return M
+
+    def _assumed(self, x: np.ndarray, cells: np.ndarray, about: np.ndarray | None = None
+                 ) -> tuple[np.ndarray, np.ndarray]:
+        """B̃ and M of :meth:`displaced` and :meth:`more`."""
+        return self.displaced(x, cells, about), self.more(x, cells)
+
+    def shape_gradient(self, x: np.ndarray, cells: np.ndarray, ue: np.ndarray) -> np.ndarray:
+        """∂u/∂x (len(cells), points, 3, 3) of the displacements ``ue`` (len(cells), 8, 3) as they are."""
+        dN = _grad(x)
+        J = np.einsum("pai,cax->cpix", dN, self.X[cells])
+        return np.asarray(np.einsum("cak,pai,cpxi->cpkx", ue, dN, np.linalg.inv(J), optimize=True))
 
     def _volumes(self, x: np.ndarray, w: np.ndarray, cells: np.ndarray) -> np.ndarray:
         return np.asarray(np.linalg.det(np.einsum("pai,cax->cpix", _grad(x), self.X[cells])) * w)
@@ -228,11 +246,7 @@ class ThinCells:
         c = np.arange(len(self.X)) if cells is None else np.arange(len(self.X))[cells]
         out = np.zeros((len(c), 8, 8))
         x, sw = self.points, s * self._volumes(self.points, self.weights, c)[:, :, None]
-        for a in range(3):
-            on = np.flatnonzero(self.axis[c] == a)
-            if not len(on):
-                continue
-            axes = ((a + 1) % 3, (a + 2) % 3, a)
+        for on, axes in self._by_axis(c):
             Ji = np.linalg.inv(np.einsum("pai,cax->cpix", _grad(x), self.X[c[on]])).swapaxes(2, 3)[:, :, list(axes)]
             own = np.einsum("cpki,cpk->cpi", _to_space(Ji), sw[on])                             # on natural strains
             for k, (i, j), q, share in _places(x, axes):

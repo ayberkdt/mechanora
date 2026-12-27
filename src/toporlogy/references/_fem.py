@@ -55,6 +55,23 @@ REFERENCES: tuple[Reference, ...] = (
               "29(8):1595-1638", doi="10.1002/nme.1620290802",
               note="strains that no displacement makes, eliminated in every cell; from memory, seen in the lists of "
                    "other papers, the text not read", read="not read"),
+    Reference("duchon_1977", "J. Duchon", 1977, "Splines minimizing rotation-invariant semi-norms in Sobolev spaces",
+              "Constructive Theory of Functions of Several Variables, Lecture Notes in Mathematics 571, Springer, "
+              "85-100", doi="10.1007/BFb0086566",
+              note="functions through scattered values that bend as little as they can; from memory, the text not read",
+              read="not read"),
+    Reference("magisano_2017", "D. Magisano, L. Leonetti, G. Garcea", 2017, "How to improve efficiency and robustness "
+              "of the Newton method in geometrically non-linear structural problem discretized via displacement-based "
+              "finite elements", "Computer Methods in Applied Mechanics and Engineering 313:986-1005",
+              doi="10.1016/j.cma.2016.10.023",
+              note="the stresses at the integration points as unknowns of the iteration, gone from the equations; from "
+                   "memory, the text not read", read="not read"),
+    Reference("sze_2004", "K. Y. Sze, X. H. Liu, S. H. Lo", 2004, "Popular benchmark problems for geometric nonlinear "
+              "analysis of shells", "Finite Elements in Analysis and Design 40(11):1551-1569",
+              doi="10.1016/j.finel.2003.11.001",
+              note="tables of loads and displacements of a cantilever, a slit ring plate, a hemisphere and hinged "
+                   "roofs, calculated with a shell element of four nodes; problem definitions and single rows read, "
+                   "not the whole text", read="parts read"),
     Reference("betsch_stein_1995", "P. Betsch, E. Stein", 1995, "An assumed strain approach avoiding artificial "
               "thickness straining for a non-linear 4-node shell element", "Communications in Numerical Methods in "
               "Engineering 11(11):899-909", doi="10.1002/cnm.1640111104",

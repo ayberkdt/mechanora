@@ -352,7 +352,8 @@ def check_history(s: HistorySolution) -> list[Finding]:
         if m.mesh.element in ("T3", "T4"):
             out.append(Finding("warning", "cells_that_cannot_flow", f"{m.mesh.element} cells are too stiff when a "
                                "material flows and keeps its volume; use second-order cells"))
-        elif hp.soft is None and hp.nq > math.comb(m.mesh.ref.degree - 1 + dim, dim):
+        elif hp.soft is None and hp.nq > math.comb(m.mesh.ref.degree - 1 + dim, dim) and (
+                hp.thin is None or len(hp.thin.cells) < hp.ne):                   # thin cells get thinner by themselves
             out.append(Finding("warning", "cells_that_cannot_flow", f"{m.mesh.element} cells with {hp.nq} points hold "
                                "their volume at too many places to flow; without solve.dilatation: full they can"))
     return out

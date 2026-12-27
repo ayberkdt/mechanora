@@ -43,11 +43,11 @@ _VOIGT = {2: ((0, 0), (1, 1), (0, 1)), 3: ((0, 0), (1, 1), (2, 2), (1, 2), (0, 2
 _AROUND = ((0, 0), (1, 1), (2, 2), (0, 1))
 
 
-def _strain(p: PartHistory, u: np.ndarray, g: Any, cells: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Strains (cells, points, k) in the components of the stress, shear as it stands in the tensor times two, and what
-    the volume at the points has become."""
+def _strain(p: PartHistory, s: PartState, g: Any, cells: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Strains (cells, points, k) of a state in the components of the stress, shear as it stands in the tensor times
+    two, and what the volume at the points has become."""
     m = p.model
-    H = p.gradients(u, g, cells)
+    H = p.gradients(s.u, g, cells, s.extra)
     J = np.ones(len(H))
     if p.large:
         F = np.eye(H.shape[1]) + H
@@ -70,7 +70,7 @@ def _norms(m: ElasticModel, s: np.ndarray, e: np.ndarray, w: np.ndarray, cells: 
 def sizes(p: PartHistory, s: PartState) -> np.ndarray:
     """S² and E² of the module notes of one state, at the own points of the cells."""
     c = np.arange(p.model.mesh.n_cells)
-    e, J = _strain(p, s.u, p.hp.geom, c)
+    e, J = _strain(p, s, p.hp.geom, c)
     v = s.stress[..., [0, 1, 3]] if p.model.dim == 2 and p.model.plane == "strain" else s.stress
     return np.asarray(_norms(p.model, v, e, p.hp.dV * J, c).sum(axis=1))
 
@@ -90,14 +90,14 @@ def history_error(solution: ModelSolution, case: str | None = None, recovered: R
     every = np.arange(m.mesh.n_cells)
 
     def strain_at(degree: int) -> np.ndarray:
-        return np.concatenate([_strain(p, now.u, m.problem.at(rule(m.mesh.ref.cell, degree), c), c)[0]
+        return np.concatenate([_strain(p, now, m.problem.at(rule(m.mesh.ref.cell, degree), c), c)[0]
                                for c in np.array_split(every, max(1, len(every) // 8192))])
     smooth = smooth_field(m.mesh, strain_at, m.material_of)
     parts = []
     for piece in m.problem.pieces():
         c = every if piece is None else every[piece]
         g = m.problem.at(rule(m.mesh.ref.cell, 2 * m.mesh.ref.degree), c)
-        e, J = _strain(p, now.u, g, c)
+        e, J = _strain(p, now, g, c)
         w = g.dV * J * (m.thickness if m.dim == 2 else 1.0)
         ds = g.N @ r.cells[c] - solution.stress(case, geometry=g, cells=c)
         parts.append(_norms(m, ds, g.N @ smooth[c] - e, w, c))

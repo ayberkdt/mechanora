@@ -445,11 +445,12 @@ def mode_errors(m: ElasticModel, frequencies: np.ndarray, shapes: np.ndarray, so
     return out
 
 
-def deviated(mesh: Mesh, moves: Sequence[tuple[np.ndarray, float]]) -> Mesh:
+def deviated(mesh: Mesh, moves: Sequence[tuple[np.ndarray, float]], by: np.ndarray | None = None) -> Mesh:
     """``mesh`` with its nodes moved by size · shape for every pair of a shape (n_nodes, dim), for example one of
     :func:`buckling`, and a size, the way of the place that moves most. The sign of a shape is arbitrary, so it is
-    taken such that the larger component of that place is positive: a negative size moves it to the other side."""
-    X = mesh.points.copy()
+    taken such that the larger component of that place is positive: a negative size moves it to the other side. ``by``
+    (n_nodes, dim): further ways, as they are (:mod:`toporlogy.fem.mesh.measured`)."""
+    X = mesh.points + (0.0 if by is None else np.asarray(by, float).reshape(mesh.points.shape))
     for shape, size in moves:
         a = np.asarray(shape, float).reshape(X.shape)
         i = int(np.argmax(np.linalg.norm(a, axis=1)))

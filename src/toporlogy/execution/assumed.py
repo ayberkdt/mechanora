@@ -102,7 +102,9 @@ def _part(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
     held = [support_name(q, i) for i, q in enumerate(spec["supports"]) if q["type"] == "fixed"]
     if held:
         yield "rigid_supports", OPEN, "fixed: " + ", ".join(held)
-    yield "stress_free_start", OPEN, "the file cannot give residual stresses"
+    if not spec["residual"]:
+        yield "stress_free_start", OPEN, ("the file gives none (residual)" if o.history is not None else
+                                          "a history can start with them (residual)")
     if len(o.analysis.parts) > 1:
         yield "no_new_contact", OPEN, f"{len(o.analysis.parts)} parts, and no contact between them"
     if m.dim == 2 and m.plane != "axisymmetric":

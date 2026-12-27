@@ -108,6 +108,8 @@ from toporlogy.solvers.amg import IterationError
 __all__ = ["LINE_PARTS", "Outcome", "analyse", "check", "describe", "failure_index", "history_rows", "line_measure",
            "rests_on", "run_analysis", "stress_measure"]
 
+_FELL = 0.99                                       # of a largest force; less than that is a fall and no wobble
+_TAKEN = 0.2                                      # share of the given stresses that is worth a word if it was lost
 CRACK_PARTS = ("K_I", "K_II", "K_III", "all modes")
 NAMES = {"von_mises": "von Mises stress", "max_principal": "largest principal stress",
          "min_principal": "smallest principal stress", "size": "displacement",
@@ -540,10 +542,27 @@ class Outcome:
                 out["history"] = self._history(h)
                 if self.crooked:
                     out["imperfection"] = self.crooked
+                    findings += [Finding("warning", "not_measured", f"{q['beyond']} of {q['nodes']} nodes have no "
+                                         f"point of {q['file']} near them and took the value of the nearest one")
+                                 for q in self.crooked if q.get("beyond")]
                     findings += [Finding("note", "deviation", f"the deviation has the shape {q['shape']} of "
                                          f"{q['case']!r}; shapes {', '.join(map(str, q['together']))} buckle at the "
                                          "same load, and another mixture of them can carry less")
-                                 for q in self.crooked if len(q["together"]) > 1]
+                                 for q in self.crooked if len(q.get("together", ())) > 1]
+                if h.settled is not None:
+                    given = a.measured_stresses
+                    assert given is not None
+                    out["residual"] = {**vars(h.settled),
+                                       "files": [v["file"] for v in a.spec["residual"] if v["file"]]}
+                    findings += [Finding("warning", "not_measured", f"{far} of {n} points for the stresses before the "
+                                         f"loads have no point of {name} near them and took the value of the nearest "
+                                         "one") for name, (far, n) in given.beyond.items() if far]
+                    if h.settled.changed > _TAKEN:
+                        findings.append(Finding(
+                            "warning", "out_of_balance", "the stresses before the loads are not in balance with each "
+                            f"other: {100 * h.settled.changed:.0f} % of the field (measured by its energy) was taken "
+                            "away before the part stood still. What is left is the nearest field that can be there; a "
+                            "measurement of one component or of a part of the section needs the others"))
                 for case in h.names:
                     state = h.state(case)
                     out["cases"][case].update({"time": state.t, "work": state.work, "energy imbalance":
@@ -640,6 +659,7 @@ class Outcome:
                 "beyond": None if h.beyond is None else {
                     **{k: v for k, v in vars(h.beyond).items() if k != "names"}, "states": list(h.beyond.names),
                     "factors": [h.part.courses[h.part.cases.index(h.beyond.case)](q["t"]) for q in h.log]},
+                "most": _most_carried(h),
                 "log": [{**q, "outside": [str(x) for x in q["outside"]],
                          **{k: None if q[k] != q[k] else q[k] for k in ("stored", "dissipated")}} for q in h.log]}
 
@@ -1275,11 +1295,40 @@ def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Ou
     return Outcome(a, solution, model, adapted, f, U, time.perf_counter() - t0, buckled, crooked)
 
 
+def _most_carried(h: HistorySolution) -> list[dict[str, Any]]:
+    """Supports that are moved by a given way and whose force along an axis fell again after it had been largest: what
+    the part carried at most."""
+    out, dim = [], h.model.dim
+    moved = dict.fromkeys(r.label for r in h.model.rows if r.support and any(np.any(v) for v in r.d.values()))
+    of = [q for q in h.log if q["t"] > h.part.settled_at]
+    for name in moved if len(of) > 2 else ():
+        f = np.array([q["reactions"][name][:dim] for q in of])
+        for k in np.flatnonzero(np.abs(f).max(axis=0) > 1e-3 * np.abs(f).max()).tolist():
+            i = int(np.argmax(np.abs(f[:, k])))
+            if 0 < i < len(f) - 1 and np.abs(f[i:, k]).min() < _FELL * abs(f[i, k]):
+                out.append({"support": name, "along": "xyz"[k], "force": float(f[i, k]), "t": of[i]["t"],
+                            "displacement": of[i]["displacement"], "last": float(f[-1, k])})
+    return out
+
+
 def _crooked(a: Analysis, model: ElasticModel) -> tuple[ElasticModel, list[dict[str, Any]]]:
-    """The model on the mesh that deviates from the drawing by buckling shapes, and what was done."""
-    straight, told, moves = model.solve(a.spec["solve"]["method"]), [], []
+    """The model on the mesh that deviates from the drawing by buckling shapes or as it was measured, and what was
+    done."""
+    told, moves, by = [], [], np.zeros_like(model.mesh.points)
+    straight = None
     for i, q in enumerate(a.spec["imperfection"]):
+        if q["file"] is not None:
+            with _at(f"imperfection.{i}.where"):
+                face = None if q["where"] is None else model.facets(select(model, q["where"], True))
+            try:
+                way, one = q["measured"].of(model.mesh, face)
+            except ValueError as e:
+                raise ConfigError(str(e), f"imperfection.{i}.file") from e
+            by += way
+            told.append(one)
+            continue
         with _at(f"imperfection.{i}"):
+            straight = model.solve(a.spec["solve"]["method"]) if straight is None else straight
             b = buckling(straight, q["case"], q["shape"], q["held"])
             if len(b.factors) < q["shape"]:
                 raise ModelError(f"{q['case']!r} has {len(b.factors)} buckling shape(s)")
@@ -1288,7 +1337,7 @@ def _crooked(a: Analysis, model: ElasticModel) -> tuple[ElasticModel, list[dict[
         told.append({"case": q["case"], "held": q["held"], "shape": q["shape"], "size": q["size"],
                      "factor": float(b.factors[k]), "together": [i + 1 for g in b.groups if k in g for i in g]})
     try:
-        return a.setup(deviated(model.mesh, moves), model.mesh), told
+        return a.setup(deviated(model.mesh, moves, by), model.mesh), told
     except (DegenerateElementError, InvertedElementError, ConfigError) as e:                 # the drawing had none
         raise ConfigError(f"the deviation is so large that it turns cells inside out: {e}", "imperfection") from e
 
@@ -1400,8 +1449,15 @@ def describe(r: Mapping[str, Any]) -> list[str]:
     length, force = (f" {unit[0]}", f" {unit[1]}") if unit else ("", "")
     out = [f"{r['name']}: {m['cells']} cells {m['element']}, {m['unknowns']} unknowns, {r['seconds']:.1f} s"]
     for q in r.get("imperfection", ()):
-        out.append(f"deviation from the drawing: {q['size']:g} in the shape {q['shape']} in which {q['case']} buckles "
+        out.append(f"deviation from the drawing: {q['size']:.4g} at most, {q['mean']:.4g} in the mean, measured at "
+                   f"{q['points']} points ({q['file']})" if "file" in q else
+                   f"deviation from the drawing: {q['size']:g} in the shape {q['shape']} in which {q['case']} buckles "
                    f"the straight part at {q['factor']:.5g} times the load")
+    if "residual" in r:
+        q = r["residual"]
+        out.append(f"stresses before the loads: von Mises {q['given']:.5g} given, {q['left']:.5g} in balance; "
+                   f"{100 * q['changed']:.2g} % of the given field was taken away, and the part moved by "
+                   f"{q['moved']:.3g}" + (f", plastic strain {q['plastic']:.3g}" if q["plastic"] else ""))
     if "history" in r:
         h, b = r["history"], r["history"]["beyond"]
         end = h["log"][-1]["t"] if b is None else b["start"]
@@ -1412,6 +1468,9 @@ def describe(r: Mapping[str, Any]) -> list[str]:
                 f"the limit load is {b['limit']:.6g} times {b['case']}" if b["limit"] is not None else
                 f"{b['case']} stands still at {b['last']:.6g} times" if b["still"] else
                 f"no limit load up to {b['last']:.6g} times {b['case']}") + f"; the path ends at {b['last']:.6g} times")
+        out += [f"largest force of {q['support']} along {q['along']}: {q['force']:.6g}{force} at t = {q['t']:.6g}, "
+                f"where the part had moved by {q['displacement']:.4g}; it fell to {q['last']:.6g} at the end"
+                for q in h["most"]]
     if "goal" in r.get("refinement", {}):
         q = r["refinement"]["goal"]
         out.append(f"the mesh was made for the {q['name']}" + (f", case {q['case']}" if q["case"] else "")

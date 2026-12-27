@@ -92,10 +92,15 @@ limit asks for the smallest one that is allowed: ``{buckling: push, lower: 3}``.
 of the part without loads, ``modes: {number: 4, under: pull}`` those while a case acts
 (:mod:`toporlogy.fem.mesh.stability`).
 
+**Stresses from its making.** ``residual: [{file: weld.csv}]`` or ``[{region: weld, xx: 250 MPa}]`` gives the part
+stresses before the loads of a history (:mod:`toporlogy.configuration.measured_section`). It finds its balance with them
+first, and the result says how much of the given field was left.
+
 **A part that is not straight.** ``imperfection: [{case: push, shape: 1, size: 0.5 mm}]`` moves the drawn part by its
 first buckling shape under a load case, 0.5 mm where it moves most, before a history with ``large: true`` starts. The
 history then ends at the load that the crooked part does not carry any more
-(:func:`toporlogy.fem.mesh.stability.deviated`).
+(:func:`toporlogy.fem.mesh.stability.deviated`). ``imperfection: [{file: scan.csv, where: outside}]`` moves it to where
+it was measured (:mod:`toporlogy.configuration.measured_section`).
 
 **Strength.** ``material: {…, strength: {tension: 240 MPa, compression: 820 MPa}}`` and a limit ``{failure:
 mohr_coulomb, safety: 2}`` compare every place with the strengths of its own material. The value is the index of
@@ -136,6 +141,7 @@ from toporlogy.configuration.drawings import param as _p
 from toporlogy.configuration.drawings import param_table as _table
 from toporlogy.configuration.fatigue_section import BLOCK, LIFE_CURVE, PROGRAMME, read_curve, read_programmes
 from toporlogy.configuration.formulas import Formula
+from toporlogy.configuration.measured_section import STRESS_NAMES, Stresses, read_deviation, read_stresses
 from toporlogy.configuration.registry import REGISTRY, BuildContext, ConfigError, Param, join, suggest
 from toporlogy.configuration.resolve import read_config
 from toporlogy.configuration.values import (
@@ -191,7 +197,8 @@ _L, _P = "length", "force/length^2"
 
 ANALYSIS_KEYS = ("name", "schema_version", "units", "part", "parts", "plane", "thickness", "mesh", "material",
                  "materials", "cracks", "points", "supports", "connections", "heat", "loads", "combinations", "history",
-                 "fatigue", "solve", "modes", "buckling", "imperfection", "results", "limits", "assumptions", "output")
+                 "fatigue", "solve", "modes", "buckling", "imperfection", "residual", "results", "limits",
+                 "assumptions", "output")
 
 
 STRESSES = ("von_mises", "tresca", "max_principal", "min_principal", "mean", "xx", "yy", "zz", "yz", "xz", "xy",
@@ -355,7 +362,10 @@ _MODES = _table(_p("number", ..., Number(least=1, most=MODES, whole=True)), _p("
 _BUCKLING = _table(_p("case", None, _TEXT), _p("held", None, _TEXT),
                    _p("modes", 2, Number(least=1, most=100, whole=True)))
 _IMPERFECTION = _table(_p("case", None, _TEXT), _p("held", None, _TEXT),
-                       _p("shape", 1, Number(least=1, most=50, whole=True)), _p("size", ..., _ANY, _L))
+                       _p("shape", 1, Number(least=1, most=50, whole=True)), _p("size", None, _ANY, _L),
+                       _p("file", None, _TEXT), _p("where", None), _p("factor", 1.0, _ANY))
+_RESIDUAL = _table(_p("file", None, _TEXT), _p("region", None, _TEXT), _p("factor", 1.0, _ANY),
+                   *(_p(k, None, _ANY, _P) for k in STRESS_NAMES))
 _OUTPUT = _table(_p("folder", "runs", _TEXT), _p("vtu", True, bool), _p("report", True, bool),
                  _p("points", False, bool))
 _CRACK = _table(_p("face", None, _TEXT), _p("between", None, Words(2)),
@@ -418,8 +428,8 @@ SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "strength": _STRENGTH, "life c
             "time": _TIME, "source": _SOURCE, "cracks": _CRACK,
             "layers": _LAYER, "plies": _PLY, "orthotropic": _ORTHOTROPIC,
             "history": _HISTORY, "course": _COURSE,
-            "beyond": _BEYOND, "modes": _MODES, "buckling": _BUCKLING, "imperfection": _IMPERFECTION, "solve": _SOLVE,
-            "output": _OUTPUT}
+            "beyond": _BEYOND, "modes": _MODES, "buckling": _BUCKLING, "imperfection": _IMPERFECTION,
+            "residual": _RESIDUAL, "solve": _SOLVE, "output": _OUTPUT}
 """Entries without a type."""
 
 
@@ -631,6 +641,7 @@ class Analysis:
     parts: list[_Part]
     units: units_module.UnitSystem | None
     raw: Mapping[str, Any] = field(default_factory=dict)                                     # the file as it was read
+    measured_stresses: Stresses | None = None                                              # of the last part_history
 
     @property
     def digest(self) -> str:
@@ -798,7 +809,16 @@ class Analysis:
                 for i, q in enumerate(s[key]):
                     step = f"{key}.{i}"
                     self._asks(m, q)
+            for i, q in enumerate(s["residual"]):
+                step = f"residual.{i}.region"
+                if q["region"] is not None:
+                    m.mesh.region(q["region"])
+            for i, q in enumerate(s["imperfection"]):
+                step = f"imperfection.{i}.where"
+                if q["where"] is not None:
+                    m.facets(select(m, q["where"], True))
             if s["solve"]["goal"] is not None:
+                step = "solve.goal"
                 self.goal(m)
         except (InvertedElementError, DegenerateElementError) as e:
             raise ConfigError(str(e), "part" if len(self.parts) == 1 else "parts") from e
@@ -830,10 +850,19 @@ class Analysis:
             if v.get("covers"):
                 ranges = {k: (lo - 1e-6 * abs(lo), hi + 1e-6 * abs(hi)) for k, (lo, hi) in v["covers"].items()}
                 within[name or None] = f"{name or 'the part'}, card {v['id']}", ranges, v["on outside"]
+        given = self.measured_stresses = Stresses(self.spec["residual"]) if self.spec["residual"] else None
+
+        def before(x: np.ndarray, cells: np.ndarray) -> np.ndarray:
+            """The stresses before the loads at the places ``x`` of some cells."""
+            assert given is not None
+            here = {q["region"]: np.repeat(np.isin(cells, m.places.region(q["region"])), x.shape[1])
+                    for q in given.entries if q["region"] is not None}
+            return given.at(x.reshape(-1, x.shape[2]), here).reshape(*x.shape[:2], 6)
         try:
-            return PartHistory(m, laws, h["large"], self.spec["solve"]["dilatation"], within)
+            return PartHistory(m, laws, h["large"], self.spec["solve"]["dilatation"], within,
+                               None if given is None else before)
         except ModelError as e:
-            raise ConfigError(str(e), "history") from e
+            raise ConfigError(str(e), "residual" if str(e).startswith("residual") else "history") from e
 
     def beyond(self) -> Beyond | None:
         """What is asked for after the last time of the history."""
@@ -1654,14 +1683,23 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
     if out["modes"] and any(not m.get("rho") for m in out["materials"].values()):
         errors.append(("modes", "every material needs a density (rho)"))
     out["buckling"] = _read_buckling(entries("buckling"), out["plane"], both, errors)
-    out["history"] = _read_history(raw, out, cases, errors, any(p.mesh["thin"] for p in a.parts))
+    out["history"] = _read_history(raw, out, cases, errors)
     out["fatigue"] = read_programmes(raw.get("fatigue"), both, a.folder, errors)
     if out["fatigue"] and out["history"] is not None:
         errors.append(("fatigue", "adds the elastic stresses of load cases, and those of a history do not add; a life "
                        "from the strains of a history is not calculated"))
     if out["fatigue"] and all((m or {}).get("fatigue") is None for m in out["materials"].values()):
         errors.append(("fatigue", "no material has a life curve (material.fatigue)"))
-    out["imperfection"] = _read_imperfection(entries("imperfection"), out, cases, errors)
+    out["imperfection"] = _read_imperfection(entries("imperfection"), out, cases, a.folder, dim, errors)
+    out["residual"] = []
+    for i, v in enumerate(entries("residual")):
+        path = f"residual.{i}"
+        q = read_mapping(v, _RESIDUAL, path, errors)
+        r = read_stresses(q, path, a.folder, dim, out["plane"], errors) if q else None
+        out["residual"] += [] if r is None else [r]
+    if out["residual"] and out["history"] is None:
+        errors.append(("residual", "needs a section history: the part finds its balance with these stresses first, and "
+                       "then the loads come"))
     out["assumptions"] = {}
     for k, v in section("assumptions", "assumption → why it holds here").items():
         if k not in OF_AN_ANALYSIS:
@@ -1933,9 +1971,10 @@ def _read_buckling(given: list[Any], plane: str, cases: list[str], errors: list[
     return out
 
 
-def _read_imperfection(given: list[Any], out: Mapping[str, Any], cases: list[str], errors: list[tuple[str, str]]
-                       ) -> list[dict[str, Any]]:
-    """The section ``imperfection``: deviations from the drawn shape in the form of buckling shapes."""
+def _read_imperfection(given: list[Any], out: Mapping[str, Any], cases: list[str], folder: Path, dim: int,
+                       errors: list[tuple[str, str]]) -> list[dict[str, Any]]:
+    """The section ``imperfection``: deviations from the drawn shape in the form of buckling shapes or as they were
+    measured."""
     got: list[dict[str, Any]] = []
     if given and not (out["history"] and out["history"].get("large")):
         errors.append(("imperfection", "needs a history with large: true; small displacements do not feel it"))
@@ -1944,6 +1983,17 @@ def _read_imperfection(given: list[Any], out: Mapping[str, Any], cases: list[str
         q = read_mapping(v, _IMPERFECTION, path, errors)
         if not q:
             continue
+        if q.get("file") is not None:
+            errors += [(join(path, k), "belongs to a buckling shape, not to a measured one") for k in
+                       ("case", "held", "shape", "size") if isinstance(v, Mapping) and k in v]
+            q["measured"] = read_deviation(q, path, folder, dim, errors)
+            got.append(q)
+            continue
+        errors += [(join(path, k), "belongs to a measured deviation (file)") for k in ("where", "factor")
+                   if isinstance(v, Mapping) and k in v]
+        if q.get("size") is None and not any(p.startswith(path) for p, _ in errors):
+            errors.append((join(path, "size"), "is missing: how far the place moves that moves most (or a file with "
+                           "measured deviations)"))
         if q.get("case") is None and len(cases) == 1:
             q["case"] = cases[0]
         elif q.get("case") is None:
@@ -2050,10 +2100,9 @@ def _read_law(m: dict[str, Any], path: str, errors: list[tuple[str, str]]) -> No
         errors.append((path, "kappa is too small for this shear modulus"))
 
 
-def _read_history(raw: Mapping[str, Any], out: dict[str, Any], cases: list[str], errors: list[tuple[str, str]],
-                  thin: bool = False) -> dict[str, Any] | None:
-    """The section ``history``, and what does not go together with it. ``thin``: a part has cells that bend like
-    shells."""
+def _read_history(raw: Mapping[str, Any], out: dict[str, Any], cases: list[str], errors: list[tuple[str, str]]
+                  ) -> dict[str, Any] | None:
+    """The section ``history``, and what does not go together with it."""
     laws = {k: m["law"]["type"] for k, m in out["materials"].items() if m and m.get("law")}
 
     def at(k: str, *keys: str) -> str:
@@ -2108,8 +2157,6 @@ def _read_history(raw: Mapping[str, Any], out: dict[str, Any], cases: list[str],
                            "solve.error"))
     if out["solve"].get("method") == "iterative":
         errors.append(("solve.method", "a history is solved directly"))
-    if thin:
-        errors.append(("mesh.thin", "is for elastic parts; a history needs ordinary cells, and T10 bend well"))
     large = bool(h.get("large"))
     for k, name in laws.items():
         if name not in YIELDING and not large:
@@ -2125,7 +2172,7 @@ def _read_history(raw: Mapping[str, Any], out: dict[str, Any], cases: list[str],
         errors += [(f"connections.{i}", f"a bolt {no}: it holds for small rotations")
                    for i, c in enumerate(out["connections"]) if c.get("type") == "bolt"]
         errors += [(f"loads.{case}.{i}", f"{q['type']} {no}") for case, items in out["loads"].items()
-                   for i, q in enumerate(items) if q.get("type") in ("spin", "temperature")]
+                   for i, q in enumerate(items) if q.get("type") == "spin"]
     return h
 
 
