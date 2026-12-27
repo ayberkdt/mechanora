@@ -2504,6 +2504,17 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "bar_strained_back_and_forth",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_calibration.py::test_cl13_the_spacing_of_the_points_does_not_matter",
+   "quantity": "stress of a bar of Chaboche's law along a path with five turns",
+   "reference": "rate equations integrated by SciPy (DOP853); implicit steps of the library, extrapolated",
+   "tolerance": "1e-6 MPa (measured 3.1e-10); 0.3 MPa (measured 0.04)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

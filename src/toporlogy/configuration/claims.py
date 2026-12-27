@@ -1151,20 +1151,22 @@ CLAIMS: tuple[Claim, ...] = (
         "toporlogy calibrate finds the numbers of a law from the tests of a material by weighted least squares with "
         "error bars of the right size, and names the numbers that the tests do not determine instead of writing a "
         "card.",
-        "min over theta of the sum of ((law(theta) - stress) / scatter)^2; covariance (J^T J)^-1 with J from the "
-        "update of the law itself",
+        "min over theta of the sum of ((law(theta) - stress) / scatter)^2; covariance (J^T J)^-1 with J the derivative "
+        "of the answers of the law; bars from the rate equations, exactly between their points",
         P + "FD_M07_calibration.md",
         ("the law is the right one and its scatter was stated", "points that scatter independently",
          "specimens in which the state is the same everywhere"),
         ("toporlogy.optimization.calibration", "toporlogy.optimization.identification:identify",
-         "toporlogy.core.update_derivative", "toporlogy.configuration.calibration_file",
-         "toporlogy.execution.calibrate"),
+         "toporlogy.configuration.calibration_file", "toporlogy.execution.calibrate"),
         (Evidence(T + "test_calibration.py::test_cl5_two_other_ways_to_fit", "analytic",
                   "numbers against the normal equations or MINPACK on closed forms, in error bars", "1.1e-04",
                   P + "FD_M07_calibration.md", ("mooney_rivlin", "yeoh", "gent", "ogden")),
          Evidence(T + "test_calibration.py::test_cl4_error_bars_are_as_large_as_they_should_be", "analytic",
                   "mean square distance from the truth over 60 draws, Yeoh with three numbers, expected 3", "3.14",
                   P + "FD_M07_calibration.md", ("mooney_rivlin", "yeoh")),
+         Evidence(T + "test_calibration.py::test_cl13_the_spacing_of_the_points_does_not_matter", "analytic",
+                  "stress of a bar strained back and forth against the rate equations integrated by SciPy, MPa",
+                  "3.1e-10", P + "FD_M07_calibration.md"),
          Evidence(T + "test_calibration.py::test_cl6_what_the_tests_cannot_tell", "internal_oracle",
                   "sets of tests that do not determine all numbers; none got a card", "4",
                   P + "FD_M07_calibration.md",

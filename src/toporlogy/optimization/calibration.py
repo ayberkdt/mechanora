@@ -12,9 +12,11 @@ are refused by the law and count as infinitely bad; for Yeoh, whose border is kn
 (C20 = t - sqrt(3 C10 C30), t > 0). The numbers of a metal differ by powers of ten and are fitted as logarithms.
 Parameters that end at a border are named (``at_border``). Terms of a sum come out in a fixed order.
 
-**Derivatives.** For a bar that is strained back and forth the update of the law is differentiated at all steps at once
-(:mod:`toporlogy.core.update_derivative`) and the state carried along, so one path gives the derivatives by all numbers,
-exact to rounding. The other tests have no history and take differences.
+**A bar that is strained back and forth** is integrated exactly from one point of its table to the next. The law of the
+library makes an implicit step instead, whose error grows with the spacing of the points: with 16 points a cycle a fit
+of that step to the curves of the law itself gave C and gamma 25 to 30 % too large, at a misfit of 0.4 %, and nothing in
+the outcome said so. A history of a part has that error of its steps, too, but there the steps can be made small. The
+derivatives of a bar by its numbers come from complex steps and are exact to rounding; the other tests take differences.
 
 **What the tests do not say.** The derivatives of all points by the parameters show whether some combination of
 parameters changes nothing (:func:`~toporlogy.optimization.material_identification.identifiability_report`). Then no
@@ -48,11 +50,9 @@ import numpy as np
 from scipy.optimize import lsq_linear
 from scipy.stats import qmc
 
-from toporlogy.core import tensor as T
-from toporlogy.core.constitutive import Kinematics, MaterialPointHistory, MaterialRequest, drive_material_point
+from toporlogy.core.constitutive import Kinematics, MaterialRequest
 from toporlogy.core.cyclic_plasticity import Chaboche
 from toporlogy.core.hyperelastic import ArrudaBoyce, Gent, MooneyRivlin, Ogden, Yeoh
-from toporlogy.core.update_derivative import UpdateDerivative, derivative_parameters, update_derivative
 from toporlogy.core.validity import ValidityWarning
 from toporlogy.core.viscoplastic import PhysicalJ2
 from toporlogy.optimization.identification import Identification, Observations, identify
@@ -109,8 +109,8 @@ class SpecimenTest:
 @dataclass(frozen=True)
 class LawOfTests:
     """A law that can be fitted: the ``tests`` it answers, its ``parameters`` (name → "stress" or "1"; a name with []
-    comes once for every term), how it is built from numbers, those that may be zero or negative, ``inside``, which
-    turns coordinates that only have to be positive into parameters of a law, and ``own``: their names in the law."""
+    comes once for every term), how it is built from numbers, those that may be zero or negative, and ``inside``, which
+    turns coordinates that only have to be positive into parameters of a law."""
 
     tests: tuple[str, ...]
     parameters: Mapping[str, str]
@@ -118,7 +118,6 @@ class LawOfTests:
     zero: tuple[str, ...] = ()
     any_sign: tuple[str, ...] = ()
     inside: Callable[[dict[str, float]], dict[str, float]] | None = None
-    own: Mapping[str, str] = field(default_factory=dict)
 
 
 def _yeoh_inside(p: dict[str, float]) -> dict[str, float]:
@@ -143,12 +142,11 @@ LAWS: Mapping[str, LawOfTests] = {
     "j2": LawOfTests(("bar",), {"E": "stress", "nu": "1", "yield": "stress", "hardening": "stress",
                                 "saturation": "stress", "rate": "1"},
                      lambda p: PhysicalJ2(*_lame(p), p["yield"], p["hardening"], p["saturation"], p["rate"]),
-                     ("hardening",), own={"yield": "yield_stress", "saturation": "saturation_stress",
-                                          "rate": "saturation_rate"}),
+                     ("hardening",)),
     "chaboche": LawOfTests(("bar",), {"E": "stress", "nu": "1", "yield": "stress", "C[]": "stress", "gamma[]": "1",
                                       "Q": "stress", "b": "1"},
                            lambda p: Chaboche(*_lame(p), p["yield"], C=p["C"], gamma=p["gamma"], Q=p["Q"], b=p["b"]),
-                           ("gamma[]", "Q", "b"), own={"yield": "yield_stress"})}
+                           ("gamma[]", "Q", "b"))}
 
 
 def parameter_names(law: str, terms: int = 1) -> dict[str, str]:
@@ -161,63 +159,94 @@ def parameter_names(law: str, terms: int = 1) -> dict[str, str]:
 
 def _made(law: str, values: Mapping[str, float]) -> Any:
     """The law of the library with these numbers."""
-    p: dict[str, Any] = {}
+    return LAWS[law].build(_grouped({k: float(v) for k, v in values.items()}))
+
+
+def _bar(p: Mapping[str, Any], x: np.ndarray) -> np.ndarray:
+    """The stress of a bar whose strain follows ``x`` from one point to the next while nothing acts on its sides, for
+    the parameters ``p`` of J2 or Chaboche by the names of :data:`LAWS`, each a number or an array (n,) for n sets.
+
+    Between two points the bar flows in one direction s, and the rate equations have a solution: with the plastic
+    strain p since the last point, every backstress is s C/gamma + (a - s C/gamma) exp(-gamma p), the yield stress
+    follows its law, and p is the root of one equation. The spacing of the points does not matter, as it does for the
+    implicit steps of a history."""
+    n = max(np.size(v) for k in p for v in (p[k] if k in ("C", "gamma") else [p[k]]))
+
+    def one(v: Any) -> np.ndarray:
+        return np.broadcast_to(np.asarray(v), (n,))
+    E, sy, H = one(p["E"]), one(p["yield"]), one(p.get("hardening", 0.0))
+    C, g = (np.array([one(v) for v in p.get(k, ())]).reshape(-1, n) for k in ("C", "gamma"))
+    Q, b = (one(p["saturation"]) - sy, one(p["rate"])) if "saturation" in p else (one(p.get("Q", 0.0)),
+                                                                                  one(p.get("b", 0.0)))
+    kind = complex if any(np.iscomplexobj(v) for v in (E, sy, C, g, H, Q, b)) else float
+    size = np.abs(np.real(sy)).max()
+    a, plastic, total = np.zeros((len(C), n), kind), np.zeros(n, kind), np.zeros(n, kind)
+    out = np.zeros((len(x), n), kind)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        end = np.where(g != 0.0, C / np.where(g != 0.0, g, 1.0), 0.0)
+    for k, e in enumerate(np.asarray(x, float)):
+        try_ = E * (e - plastic) - a.sum(axis=0)
+        s = np.where(np.real(try_) >= 0.0, 1.0, -1.0)
+        room = s * try_ - (sy + H * total - Q * np.expm1(-b * total))
+        flows = np.real(room) > 1e-14 * size
+        dp = np.zeros(n, kind)
+        if flows.any():
+            low, high = np.zeros(n), np.real(room / E)                          # the root of a falling function
+            dp = np.where(flows, room / (E + (C - s * g * a).sum(axis=0) + H + Q * b * np.exp(-b * total)), 0.0)
+            for _ in range(60):
+                f = np.exp(-g * dp)
+                hard = np.where(g != 0.0, s * end * (1.0 - f) + a * (f - 1.0), s * C * dp).sum(axis=0)
+                rest = s * try_ - E * dp - s * hard - (sy + H * (total + dp) - Q * np.expm1(-b * (total + dp)))
+                slope = E + ((C - s * g * a) * f).sum(axis=0) + H + Q * b * np.exp(-b * (total + dp))
+                low = np.where(np.real(rest) > 0.0, np.real(dp), low)
+                high = np.where(np.real(rest) < 0.0, np.real(dp), high)
+                new = dp + rest / slope
+                new = np.where((np.real(new) < low) | (np.real(new) > high), 0.5 * (low + high), new)
+                step, dp = np.where(flows, new - dp, 0.0), np.where(flows, new, 0.0)
+                if np.abs(step).max() <= 1e-15 * max(np.abs(dp).max(), 1e-6):
+                    break
+            f = np.exp(-g * dp)
+            a = np.where(g != 0.0, s * end + (a - s * end) * f, a + s * C * dp)
+            plastic, total = plastic + s * dp, total + dp
+        out[k] = E * (e - plastic)
+    return out
+
+
+def _numbers(law: Any) -> dict[str, Any]:
+    """The parameters of a law of the library by the names of :data:`LAWS`."""
+    E = 9.0 * law.K * law.G / (3.0 * law.K + law.G)
+    if isinstance(law, Chaboche):
+        return {"E": E, "yield": law.sy, "C": list(law.C), "gamma": list(law.gamma), "Q": law.Q, "b": law.b}
+    out = {"E": E, "yield": law.sy, "hardening": law.H}
+    return out if law.s_inf is None else {**out, "saturation": law.s_inf, "rate": law.delta}
+
+
+def _bar_derivative(p: Mapping[str, float], x: np.ndarray, names: Sequence[str]) -> np.ndarray:
+    """(points, names): derivatives of the stress of a bar by its numbers, all at once by complex steps, exact to
+    rounding."""
+    n, sets = len(names), {k: np.full(len(names), v, complex) for k, v in p.items()}
+    for j, k in enumerate(names):
+        sets[k][j] += 1e-30j
+    return np.asarray(_bar(_grouped(sets), x).reshape(len(x), n).imag / 1e-30)
+
+
+def _grouped(values: Mapping[str, Any]) -> dict[str, Any]:
+    """``C[0]``, ``C[1]`` … as one list ``C``."""
+    out: dict[str, Any] = {}
     for k, v in values.items():
         name, _, at = k.partition("[")
         if at:
-            p.setdefault(name, []).append(float(v))
+            out.setdefault(name, []).append(v)
         else:
-            p[k] = float(v)
-    return LAWS[law].build(p)
-
-
-def _bar(law: Any, x: np.ndarray) -> MaterialPointHistory:
-    """A bar whose length follows ``x`` while nothing acts on its sides."""
-    e = np.zeros((len(x), 6))
-    e[:, 0] = x
-    return drive_material_point(law, e, np.zeros_like(e), np.arange(6) == 0, tol=1e-10 * float(getattr(law, "sy", 1.0)))
-
-
-def _bar_derivative(law: Any, path: MaterialPointHistory) -> dict[str, np.ndarray]:
-    """Derivatives of the stress of a bar by the numbers of the law: the update is differentiated at all steps of the
-    ``path`` at once (:mod:`toporlogy.core.update_derivative`), and what a step inherits is carried along the path."""
-    first = law.initial_state(1)
-    old = {k: np.concatenate([np.asarray(first[k]), *(np.asarray(s[k]) for s in path.states[:-1])]) for k in first}
-    d = update_derivative(law, Kinematics(T.voigt_to_strain(path.strain), law.kinematics), old, MaterialRequest())
-    assert isinstance(d, UpdateDerivative)
-    D, names = d.matrix(), list(derivative_parameters(law))
-    n = D.shape[2] - len(names)
-    z, out = np.zeros((n - 6, len(names))), np.zeros((len(D), len(names)))
-    for k, A in enumerate(D):
-        rest = A[:, 6:n] @ z + A[:, n:]
-        e = np.zeros((6, len(names)))
-        e[1:] = -np.linalg.solve(A[1:6, 1:6], rest[1:6])
-        new = A[:, :6] @ e + rest
-        out[k], z = new[0], new[6:]
-    return dict(zip(names, out.T, strict=True))
-
-
-def _by_names(law: str, p: Mapping[str, float], d: Mapping[str, np.ndarray], names: Sequence[str]) -> np.ndarray:
-    """Derivatives by the numbers of a law of the library → by the ``names`` that a calibration uses (points, names)."""
-    cols = []
-    for k in names:
-        if k == "E":
-            K, G = _lame(p)
-            cols.append((d["K"] * K + d["G"] * G) / p["E"])
-        elif k == "nu":
-            cols.append(d["K"] * 2.0 * p["E"] / (3.0 * (1.0 - 2.0 * p["nu"]) ** 2)
-                        - d["G"] * p["E"] / (2.0 * (1.0 + p["nu"]) ** 2))
-        else:
-            name, _, at = k.partition("[")
-            cols.append(d[f"{name}_{int(at[:-1]) + 1}" if at else LAWS[law].own.get(k, k)])
-    return np.column_stack(cols)
+            out[k] = v
+    return out
 
 
 def answer(law: Any, kind: str, x: np.ndarray) -> np.ndarray:
     """The stress y that ``law`` (an object of :mod:`toporlogy.core`) gives for the movements ``x`` of a test."""
     x = np.asarray(x, float)
     if kind == "bar":
-        return np.asarray(_bar(law, x).stress[:, 0])
+        return np.asarray(_bar(_numbers(law), x)[:, 0])
     free = _FREE[kind]
     F = np.ones((len(x), 3))
     F[:, _PULLED[kind]] = x[:, None]
@@ -438,24 +467,11 @@ def _calibrated(law: str, tests: Sequence[SpecimenTest], used: Sequence[Specimen
         p = {**held, **{k: float(v) for k, v in zip(free, np.exp(theta) if logs else theta, strict=True)}}
         return p if inside is None else inside(p)
 
-    paths: dict[tuple[str, bytes], tuple[Any, MaterialPointHistory]] = {}            # of the bars calculated last
-
-    def asked(t: SpecimenTest, p: Mapping[str, float]) -> np.ndarray:
-        m = _made(law, p)
-        if t.kind != "bar":
-            return answer(m, t.kind, t.x)
-        key = (t.name, np.array(list(p.values())).tobytes())
-        if key not in paths:
-            while len(paths) >= 4 * len(tests):
-                del paths[next(iter(paths))]
-            paths[key] = m, _bar(m, t.x)
-        return np.asarray(paths[key][1].stress[:, 0])
-
     def model(which: Sequence[SpecimenTest], plain: bool = False) -> Callable[[np.ndarray], np.ndarray]:
         def f(theta: np.ndarray) -> np.ndarray:
             try:
-                p = {**held, **dict(zip(free, theta, strict=True))} if plain else made(theta)
-                out = np.concatenate([asked(t, p) for t in which])
+                m = _made(law, {**held, **dict(zip(free, theta, strict=True))} if plain else made(theta))
+                out = np.concatenate([answer(m, t.kind, t.x) for t in which])
             except (ValueError, ArithmeticError, np.linalg.LinAlgError):
                 return np.full(sum(len(t.x) for t in which), np.inf)
             return np.where(np.isfinite(out), out, np.inf)
@@ -468,10 +484,8 @@ def _calibrated(law: str, tests: Sequence[SpecimenTest], used: Sequence[Specimen
         def g(theta: np.ndarray) -> np.ndarray:
             if any(t.kind != "bar" for t in which):
                 return _derivatives(f, theta, np.maximum(np.abs(theta), size))
-            f(theta)                                                                 # its paths are kept
             p = {**held, **{k: float(v) for k, v in zip(free, theta, strict=True)}} if plain else made(theta)
-            key = np.array(list(p.values())).tobytes()
-            J = np.vstack([_by_names(law, p, _bar_derivative(*paths[t.name, key]), free) for t in which])
+            J = np.vstack([_bar_derivative(p, t.x, free) for t in which])
             return J if plain else J * np.array([p[k] for k in free])                # by the logarithms
         return g
 

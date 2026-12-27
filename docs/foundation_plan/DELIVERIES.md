@@ -26,6 +26,10 @@ Planın teslim şablonundaki ([DELIVERY_TEMPLATE](plan/03_EXECUTION/DELIVERY_TEM
 | Kapı | İş | Kayıt | Önce → sonuç | İlk koşu | Testler | Kaçan | Karar |
 |:---|:---|:---|:---|:---|:---|:---|:---|
 | G0 | V01 | [FD_V01_audit](../foundations/prereg/FD_V01_audit.md) | `9212d58` → `3cfb49b` | [ham kayıt](../olcumler/fd_v01_ilk_kosu.txt) | `test_foundation_plan.py` | — | V01 PASS |
+| G2 | M03 | [FD_M03_rubber](../foundations/prereg/FD_M03_rubber.md) | `9910083` → `f2ef464` | [ham kayıt](../olcumler/fd_m03_ilk_kosu.txt) | `test_rubber.py` | `test_ru8_a_pad_pressed_and_sheared_in_ngsolve[H8]`, `test_ru8_a_pad_pressed_and_sheared_in_ngsolve[T11]`, `test_ru11_a_tube_that_flows[Q4-full]` | M03 PASS |
+| G2 | S03 | [FD_S03_matrix_free](../foundations/prereg/FD_S03_matrix_free.md) | `bfcdf6a` → `2a3ad5d` | [ham kayıt](../olcumler/fd_s03_ilk_kosu.txt) | `test_matrix_free.py` | `test_mf4_a_bar_of_blocks[5-1000000.0]` | S03 PASS |
+| G2 | M07 | [FD_M07_calibration](../foundations/prereg/FD_M07_calibration.md) | `9d435be` → `8b87218` | [ham kayıt](../olcumler/fd_m07_ilk_kosu.txt) | `test_calibration.py` | `test_cl4_error_bars_of_curved_laws[j2]` | M07 PASS |
+| G2 | M02 | [FD_M02_directional_yield](../foundations/prereg/FD_M02_directional_yield.md) | `c65227f` → `6fcde3f` | [ham kayıt](../olcumler/fd_m02_ilk_kosu.txt) | `test_directional_yield.py` | — | M02 PASS |
 | G0 | V02 | [FD_V02_benchmarks](../foundations/prereg/FD_V02_benchmarks.md) | `72b3810` → `a4954ab` | [ham kayıt](../olcumler/fd_v02_ilk_kosu.txt) | `test_benchmark_manifests.py` | — | V02 PASS |
 | G0 | C01 | [FD_C01_structure](../foundations/prereg/FD_C01_structure.md) | `479bd71` → `b9df60e` | [ham kayıt](../olcumler/fd_c01_ilk_kosu.txt) | `test_structure.py` | `test_c01_1_displacements_as_registered` | C01 PASS |
 | G1 | C02 | [FD_C02_elements](../foundations/prereg/FD_C02_elements.md) | `9efbc87` → `a7da2fb` | [ham kayıt](../olcumler/fd_c02_ilk_kosu.txt) | `test_element_checks.py` | `test_c02_2_t3_on_the_registered_meshes[plane stress]`, `test_c02_2_t3_on_the_registered_meshes[plane strain]` | C02 PASS |
@@ -50,4 +54,4 @@ Planın teslim şablonundaki ([DELIVERY_TEMPLATE](plan/03_EXECUTION/DELIVERY_TEM
 | G2 | F03 | [FD_F03_life](../foundations/prereg/FD_F03_life.md) | `6d42172` → `f5c07af` | [ham kayıt](../olcumler/fd_f03_ilk_kosu.txt) | `test_part_life.py` | `test_lp9_a_hole` | F03 PASS |
 | G2 | C05 | [FD_C05_cad_meshes](../foundations/prereg/FD_C05_cad_meshes.md) | `f55e848` → `5e85914` | [ham kayıt](../olcumler/fd_c05_ilk_kosu.txt) | `test_cad_meshes.py` | `test_cm2_straight_cells[octant]`, `test_cm8_a_hollow_sphere[2.0-limits0]` | C05 PASS |
 
-Kabul ölçütü karşılanan işler (30 / 84): V01, C01, V02, C02, C03, M01, S01, S02, T01, V03, V04, C05, C08, M04, M06, F01, F02, F03, H01, L01, S04, S05, T02, H02, T05, D03, D05, F04, D07, V07. Bunların bir bölümü bu daldan önce de karşılanıyordu; hangisi olduğu [AUDIT.md](AUDIT.md) içinde.
+Kabul ölçütü karşılanan işler (34 / 84): V01, C01, V02, C02, C03, M01, S01, S02, T01, V03, V04, C05, C08, M02, M03, M04, M06, F01, F02, F03, H01, L01, M07, S03, S04, S05, T02, H02, T05, D03, D05, F04, D07, V07. Bunların bir bölümü bu daldan önce de karşılanıyordu; hangisi olduğu [AUDIT.md](AUDIT.md) içinde.

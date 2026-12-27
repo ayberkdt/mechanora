@@ -223,9 +223,25 @@ def _end_of(s: HistorySolution) -> str:
             "like a limit load; smaller steps may go on")
 
 
+def _late(law: Any, steps: np.ndarray) -> float:
+    """How far a stress can be off because the backstresses of ``law`` (C, gamma) follow in implicit steps, for the
+    growth of the plastic strain in every step: after n equal steps dp a backstress has (1 + gamma dp)^-n of its way
+    before it and not exp(-n gamma dp), and that way is 2 C/gamma at most."""
+    C, g = np.asarray(getattr(law, "C", ())), np.asarray(getattr(law, "gamma", ()))
+    if C.shape != g.shape or C.ndim != 1 or not len(C) or not len(steps):
+        return 0.0
+    most = 0.0
+    for c, z in zip(C[g > 0.0] / g[g > 0.0], g[g > 0.0] * float(steps.max()), strict=True):
+        if z > 0.0:
+            n = np.arange(1, 4 + int(4.0 / z)) if z > 1e-3 else np.array([1.0 / z])
+            most += 2.0 * float(c) * float(((1.0 + z) ** -n - np.exp(-z * n)).max())
+    return most
+
+
 def check_history(s: HistorySolution) -> list[Finding]:
     """Whether the history reached its end, what left the range of small strains, the balance of work and energy,
-    unstable states, a stress that was larger between the times of the report, cells that lock in plastic flow."""
+    steps that are too large for a backstress, unstable states, a stress that was larger between the times of the
+    report, cells that lock in plastic flow."""
     m, out = s.model, []
     if s.stopped:
         out.append(Finding("error", "history", f"the history ends at t = {_given(s)[-1]['t']:.6g}, before its last "
@@ -252,6 +268,12 @@ def check_history(s: HistorySolution) -> list[Finding]:
                                "left it already"))
     seen = {s.states[name].t: q["von Mises"] for name in s.names for q in s.log if q["t"] == s.states[name].t}
     top = max(_given(s), key=lambda q: q["von Mises"])
+    grown = np.diff([0.0, *(q["plastic strain"] or 0.0 for q in s.log)])
+    off = max((_late(law, grown) for law in s.part.laws), default=0.0)
+    if off > 0.03 * top["von Mises"]:
+        out.append(Finding("warning", "steps", f"the plastic strain grows by up to {float(grown.max()):.2g} in one "
+                           f"step, much for the backstress of this material: stresses can be off by up to {off:.3g}. "
+                           "A smaller history.step makes that smaller in proportion"))
     if seen and top["von Mises"] > 1.02 * max(seen.values()):
         out.append(Finding("note", "between", f"the stress was largest at t = {top['t']:.4g} (von Mises "
                            f"{top['von Mises']:.4g} in a point of a cell), which is not a time of the report; limits "

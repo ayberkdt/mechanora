@@ -17,7 +17,7 @@ The exit code is 0, 1 when a number is not determined or a test that was held ou
 | Example | What it shows |
 |:---|:---|
 | `rubber.yaml` | Yeoh's law from two strips and a wide strip; an inflated sheet is held out. The bulk modulus is given, because specimens with free sides do not feel it |
-| `steel.yaml` | Chaboche's law from a pull and a test back and forth; a second test back and forth is held out. The page shows that the pull alone would have given `b = 177` instead of 12 |
+| `steel.yaml` | Chaboche's law from a pull and a test back and forth; a second test back and forth is held out. The page shows that the pull alone would have given `b = 146` instead of 12 |
 
 **Both data sets are invented** (with the numbers in the head of each file and a random scatter). They show the way and are no properties of a material.
 
@@ -47,6 +47,8 @@ source: {title: …, link: …, licence: …, read: …}
 | `planar` | the same for a wide strip whose width is held | force over first area |
 | `equibiaxial` | the same in both directions of a sheet | force of one direction over first area |
 | `bar` | strain of a bar along any path, back and forth as well (metals) | stress |
+
+The tables have a line with the names of the columns. Commas separate the columns; with semicolons or tabs between the names, as Excel writes them in many countries, `1,05` is read as 1.05.
 
 `strain: true` says that a column has the change of length over the first length where the first three kinds ask for the length.
 

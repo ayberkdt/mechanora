@@ -69,11 +69,13 @@ Stats-Lab adapters.
 | Question | What the command does |
 |---|---|
 | Which laws and tests | Mooney–Rivlin, Yeoh, Gent, Arruda–Boyce, Ogden: pulled in one direction, a wide strip, in two directions. J2 with saturation and Chaboche: a bar along any path of strains. The law itself answers, with its free sides solved by Newton's method |
-| How the numbers are found | weighted least squares (`identification.py`) from several starts; Yeoh's law along its border C20 = −√(3 C10 C30), metals in logarithms of their numbers; for bars derivatives without differences (`core/update_derivative.py`) |
+| How the numbers are found | weighted least squares (`identification.py`) from several starts; Yeoh's law along its border C20 = −√(3 C10 C30), metals in logarithms of their numbers. A bar is integrated exactly from one point of its table to the next, so its numbers do not depend on how many points were recorded |
 | What the tests cannot tell | rank and condition of the derivatives, and error bars larger than a number that must be positive. The numbers are named and there is no card |
 | How good the law is | misfit of every test; the distance of the points in units of their scatter (`spread`); the correlation of neighbouring differences (`pattern`), which is near 1 when the law has another shape than the data; the fits without one test |
 | Tests that nobody looked at | `held_out: true` takes a test away before bounds, starts and fit; `accept` in the file is the limit for it |
 
 **Error bars** come from the derivatives at the best place. They are right where the law is nearly linear in its numbers over the length of the bars. Next to a border they are not: a bar of metal with 1.5 % scatter does not tell a hardening of 700 MPa from none, a third of the fits end at zero, and the bars are those without the border. The command says that a number ends at its border.
+
+**Steps of a history.** The implicit steps of an analysis have an error that the fit does not have: the numbers belong to the rate equations. For Chaboche's law the page says when the steps are too large for the backstress (finding `steps`).
 
 **Checked** (invented data): numbers come back to 2e-14 without scatter; with scatter the true numbers lie inside 95 % bars as often as they should (60 to 120 draws a law); the same numbers and bars from the normal equations and from MINPACK to 1e-4 of a bar; the force in a part that uses the card is that of the law to seven digits. **Not checked:** a measured material.

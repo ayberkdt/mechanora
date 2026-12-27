@@ -18,15 +18,18 @@ from typing import Any
 import numpy as np
 import pytest
 import yaml
+from scipy.integrate import solve_ivp
 from scipy.optimize import curve_fit
 from scipy.stats import chi2, kstest
 
 from toporlogy.configuration.calibration_file import read_calibration_file
 from toporlogy.configuration.registry import ConfigError
+from toporlogy.core.constitutive import drive_material_point
 from toporlogy.core.validity import ValidityWarning
-from toporlogy.execution.analyse import analyse
+from toporlogy.execution.analyse import Outcome, analyse
 from toporlogy.execution.calibrate import run_calibration, write_calibration
 from toporlogy.execution.cli import main
+from toporlogy.fem.mesh.findings import _late
 from toporlogy.optimization import calibration as cal
 from toporlogy.optimization.calibration import Calibration, SpecimenTest, answer, calibrate
 from toporlogy.optimization.material_cards import load_material_card
@@ -106,8 +109,7 @@ def test_cl1_the_answer_of_a_rubber(law: str) -> None:
 def test_cl2_derivatives_along_a_path(law: str) -> None:
     """The derivative of every stress of a bar by every number of the law, against differences of fourth order."""
     p, x = METALS[law], path([0.009, -0.009, 0.004, -0.002, 0.012], 7)
-    m = cal._made(law, p)
-    D = cal._by_names(law, p, cal._bar_derivative(m, cal._bar(m, x)), list(p))
+    D = cal._bar_derivative(p, x, list(p))
     for j, k in enumerate(p):
         def y(t: float, k: str = k) -> np.ndarray:
             return answer(cal._made(law, {**p, k: p[k] * (1.0 + t)}), "bar", x)
@@ -117,6 +119,68 @@ def test_cl2_derivatives_along_a_path(law: str) -> None:
         print(f"CL2 {law}, {k}: {np.abs(e - d).max() / 300.0:.1e}, largest {np.abs(e).max():.3g}")
         assert np.abs(e - d).max() <= 1e-7 * 300.0
         assert np.abs(e).max() <= 1e-9 * 300.0 if k == "nu" else np.abs(e).max() >= 1.0
+
+
+def in_steps(law: Any, x: np.ndarray, finer: int) -> np.ndarray:
+    """The bar with the implicit steps of the library, ``finer`` of them from one point to the next."""
+    ends = np.concatenate([[0.0], x])
+    way = np.concatenate([np.linspace(a, b, finer + 1)[1:] for a, b in zip(ends[:-1], ends[1:], strict=True)])
+    e = np.zeros((len(way), 6))
+    e[:, 0] = way
+    return np.asarray(drive_material_point(law, e, np.zeros_like(e), np.arange(6) == 0, tol=1e-9 * law.sy).stress[finer - 1::finer, 0])
+
+
+def by_rates(p: Mapping[str, float], x: np.ndarray) -> np.ndarray:
+    """The same from the rate equations of Chaboche's law, written again and integrated by SciPy from turn to turn."""
+    E, sy, Q, b = p["E"], p["yield"], p["Q"], p["b"]
+    C, g = (np.array([p[f"{k}[{i}]"] for i in range(2)]) for k in ("C", "gamma"))
+    z, before, out = np.zeros(4), 0.0, []                                                     # plastic strain, its length, two backstresses
+    for e in x:
+        s = math.copysign(1.0, e - before)
+        first = z[0] + (s * (sy + Q * (1.0 - math.exp(-b * z[1]))) + z[2:].sum()) / E                                  # yields from this strain on
+        start = first if s * (first - before) > 0.0 else before
+        if s * (e - start) > 0.0:
+            def rate(_: float, y: np.ndarray, s: float = s) -> np.ndarray:
+                dp = E / (E + (C - s * g * y[2:]).sum() + Q * b * math.exp(-b * y[1]))
+                return np.concatenate([[s * dp, dp], C * s * dp - g * y[2:] * dp]) * s
+            z = solve_ivp(rate, (start, e), z, method="DOP853", rtol=1e-12, atol=1e-13).y[:, -1]
+        before = e
+        out.append(E * (e - z[0]))
+    return np.array(out)
+
+
+def test_cl13_the_spacing_of_the_points_does_not_matter() -> None:
+    """After the slice was closed: a bar is integrated exactly between its points. Against the rate equations by SciPy, and against the implicit
+    steps of the library, which come closer with their number (J2 has no such error)."""
+    p, x = METALS["chaboche"], path([0.009, -0.009, 0.004, -0.002, 0.012], 7)
+    law = cal._made("chaboche", p)
+    y = answer(law, "bar", x)
+    off = float(np.abs(by_rates(p, x) - y).max())
+    steps = [in_steps(law, x, k) for k in (1, 8, 16, 32)]
+    d = [float(np.abs(s - y).max()) for s in steps]
+    limit = float(np.abs(2.0 * steps[3] - steps[2] - y).max())
+    grown = np.abs(np.diff(x - y / p["E"], prepend=0.0)).max()
+    bound = _late(law, np.array([grown]))
+    whole = np.sort(np.concatenate([x[:7], np.linspace(0.0, 0.009, 50)[1:]]))
+    dense = answer(law, "bar", whole)[np.searchsorted(whole, x[:7])]
+    print(f"CL13: SciPy {off:.1e} MPa; implicit steps {', '.join(f'{v:.3g}' for v in d)} MPa, their limit {limit:.2g} MPa; more points {np.abs(dense - y[:7]).max():.1e}; "
+          f"the page would say up to {bound:.3g} MPa for the first")
+    assert off <= 1e-6 and 1.7 <= d[2] / d[3] <= 2.3 and limit <= 0.3 and d[0] > 10.0 and d[0] <= bound <= 4.0 * d[0]
+    assert np.abs(dense - y[:7]).max() <= 1e-9
+    j2 = cal._made("j2", METALS["j2"])
+    assert np.abs(in_steps(j2, x, 1) - answer(j2, "bar", x)).max() <= 1e-8 * 300.0
+
+
+def test_cl13_tests_that_the_fit_did_not_make() -> None:
+    """Curves of the law with 64 steps between two points: the numbers come back, whatever the spacing. With the step of the points, as the slice had
+    it first, C and gamma were 25 to 30 % too large and nothing said so."""
+    p = {"E": 205e3, "nu": 0.3, "yield": 240.0, "Q": 60.0, "b": 12.0, "C[0]": 45e3, "gamma[0]": 300.0}
+    law = cal._made("chaboche", p)
+    T = [SpecimenTest(k, "bar", x, in_steps(law, x, 64), 3.0) for k, x in (("pulled", PULL), ("cycled", path([0.008, -0.008] * 3, 8)))]
+    c = calibrate("chaboche", T, {"nu": 0.3}, starts=3, kind="synthetic")
+    off = {k: c.values[k] / p[k] - 1.0 for k in c.names}
+    print("CL13: " + ", ".join(f"{k} {100 * v:+.2f} %" for k, v in off.items()))
+    assert max(abs(off[k]) for k in ("E", "yield", "C[0]", "gamma[0]")) <= 0.01 and max(abs(off[k]) for k in ("Q", "b")) <= 0.03
 
 
 # ------------------------------------------------------------------------------------ CL3, CL4, CL5: numbers come back
@@ -322,7 +386,7 @@ def exact_fit(law: str) -> Calibration:
                      starts=2, kind="synthetic")
 
 
-def part_file(folder: Path, card: str, kind: str, to: float, name: str) -> Path:
+def part_file(folder: Path, card: str, kind: str, to: float, name: str, step: float = 0.125) -> Path:
     """One cell, two centimetres long, in metres and newtons, held and moved as the test does; a bar goes back and forth."""
     sides = {"uniaxial": (), "planar": ("front",), "equibiaxial": (), "bar": ()}[kind]
     length = 0.02
@@ -335,7 +399,7 @@ def part_file(folder: Path, card: str, kind: str, to: float, name: str) -> Path:
         "mesh": {"element": "H8"}, "material": {"card": card},
         "supports": [{"type": "fixed", "where": "left", "components": "x"}, {"type": "fixed", "where": "bottom", "components": "y"},
                      {"type": "fixed", "where": "back", "components": "z"}, *({"type": "fixed", "where": s, "components": "z"} for s in sides)],
-        "loads": {"move": loads}, "history": {"loads": {"move": {"table": table}}, "step": 0.125, "large": kind != "bar", "report": {"end": table[-1][0]}},
+        "loads": {"move": loads}, "history": {"loads": {"move": {"table": table}}, "step": step, "large": kind != "bar", "report": {"end": table[-1][0]}},
         "results": [{"reaction": "left"}]}
     f = folder / f"{name}.yaml"
     f.write_text(yaml.safe_dump(content, sort_keys=False), encoding="utf-8")
@@ -353,12 +417,21 @@ def test_cl9_the_card_in_a_part(tmp_path: Path, law: str) -> None:
     assert code == 0
     m = cal._made(law, {k: v["value"] for k, v in s["parameters"].items()})
     for kind, to in {"uniaxial": 2.4, "planar": 2.0, "equibiaxial": 1.6}.items() if law in RUBBERS else [("bar", 0.008)]:
-        o, _, _ = analyse(part_file(tmp_path, f"{out.name}/card.yaml", kind, to, f"{kind}_part"), tmp_path / kind)
+        def pulled(step: float, kind: str = kind, to: float = to) -> tuple[Outcome, float]:
+            o, _, _ = analyse(part_file(tmp_path, f"{out.name}/card.yaml", kind, to, f"{kind}_part", step), tmp_path / kind)
+            return o, -float(o.summary["results"][0]["cases"]["end"]["value"][0])
+        o, got = pulled(0.125)
         x = path([to, -to, to], 8) if kind == "bar" else np.array([to])
         force = answer(m, kind, x)[-1] * 1e6 * 0.02 * 0.01                                                      # MPa on 2 cm by 1 cm
-        got = -float(o.summary["results"][0]["cases"]["end"]["value"][0])
+        if law == "chaboche":                                       # after the slice was closed: the history has an error of its steps, the fit has none
+            (_, two), (fine, four) = pulled(1 / 32), pulled(1 / 64)
+            said = [[f["text"] for f in q.summary["findings"] if f["code"] == "steps"] for q in (o, fine)]
+            assert said[0] and "history.step" in said[0][0] and not said[1]
+            print(f"CL9 chaboche: {got / force - 1:.1e}, {two / force - 1:.1e} and {four / force - 1:.1e} off with 8, 32 and 64 steps a turn")
+            assert abs(four / force - 1.0) <= 0.01 and 1.6 <= (two - force) / (four - force) <= 2.4
+            got = 2.0 * four - two
         print(f"CL9 {law}, {kind}: {got:.8g} N and {force:.8g} N")
-        assert abs(got / force - 1.0) <= 1e-7
+        assert abs(got / force - 1.0) <= (1e-3 if law == "chaboche" else 1e-7)
         assert not any(f["code"] == "beyond_tests" for f in o.summary["findings"])
         assert o.summary["records"]["material"]["digest"] and "law" not in o.summary["records"]["material"]["values"]
     far = ("uniaxial", 3.4) if law in RUBBERS else ("bar", 0.06)
@@ -446,6 +519,11 @@ def test_cl11_units_and_columns(tmp_path: Path) -> None:
     c, _, _ = run_file(tmp_path, {**spec("yeoh", tests, fixed={"kappa": 1000.0}), "scatter": "1 %"}, "strain")
     for k in ("C10", "C20", "C30"):
         assert abs(c["parameters"][k]["value"] - a["parameters"][k]["value"]) <= 0.1 * a["parameters"][k]["std"]
+    for t, mark in zip(T, (";", "\t"), strict=True):                               # as a spreadsheet writes it where 1,5 is one and a half
+        rows = "".join(f"{x!r}{mark}{y!r}\n" for x, y in zip(t.x.tolist(), t.y.tolist(), strict=True)).replace(".", ",")
+        (tmp_path / f"{t.name}_t.csv").write_text(f"stretch{mark}stress\n" + rows, encoding="utf-8-sig")
+    d, _, _ = run_file(tmp_path, spec("yeoh", {t.name: {"file": f"{t.name}_t.csv", "kind": t.kind, "scatter": float(t.scatter[0])} for t in T}, fixed={"kappa": 1000.0}), "marks")
+    assert d["parameters"] == a["parameters"]
 
 
 MISTAKES = [

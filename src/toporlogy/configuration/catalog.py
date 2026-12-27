@@ -1726,6 +1726,15 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1 % (measured 0.16 %)',
         'fast',
     ),
+    (
+        'bar_strained_back_and_forth',
+        'analytic',
+        'test_calibration.py::test_cl13_the_spacing_of_the_points_does_not_matter',
+        "stress of a bar of Chaboche's law along a path with five turns",
+        'rate equations integrated by SciPy (DOP853); implicit steps of the library, extrapolated',
+        '1e-6 MPa (measured 3.1e-10); 0.3 MPa (measured 0.04)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

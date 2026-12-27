@@ -101,3 +101,22 @@ The single error bars are right in both. The best place is the best one: the sum
 **Falsifiers.** None spoke for what the command promises: no card without determined numbers, no influence of a held-out table, no part that answers differently. The bars of CL4 are right within a quarter; the ellipse of J2 with 0.2 % scatter is not, which is why `bend` exists.
 
 **State.** The acceptance of the plan is met with invented data. "Real public coupon if available": none is available here, NOT VERIFIED.
+
+## Correction after the slice was closed
+
+A second look on the same day found an error of principle that none of the checks above could see. The fit integrated a bar with one implicit step of the library from each point of its table to the next. Such a step is wrong by an amount that grows with its length, and the invented tests were made with the same steps, so data and fit shared the error and the numbers came back to 1e-14. With curves that did not come from the fit, here the same law with 40 steps between two points, the numbers of the steel in the example were these (true value 100 %):
+
+| | E | yield stress | C | gamma | Q | b | misfit |
+|---|---|---|---|---|---|---|---|
+| steps of the points (as closed) | +0.1 % | −2.9 % | **+28.8 %** | **+26.2 %** | −20.7 % | +87.1 % | 0.4 % |
+| exact between the points (now) | −0.0 % | +0.1 % | −0.6 % | −0.6 % | +1.5 % | −2.8 % | 0.01 % |
+
+The misfit of 0.4 % would have looked like a very good fit. J2 without a backstress and linear backstresses are not touched: their implicit step is exact when a bar is pulled.
+
+- **Repair.** Between two points a bar flows in one direction, and the rate equations of J2 and Chaboche have a solution there: exponentials in the plastic strain, which is the root of one equation (`calibration._bar`). The derivatives by the numbers come from complex steps through it. `core/update_derivative.py` is not used for this any more; it is right for the implicit step, and that was the wrong thing to fit. A fit is four to ten times faster as well.
+- **New checks** (CL13, limits written with the test): against the rate equations integrated by SciPy (DOP853) 3.1e-10 MPa (limit 1e-6); the implicit steps of the library come closer in proportion to their number, 27, 4.57, 2.36 and 1.2 MPa for 1, 8, 16 and 32 steps between two points, and their extrapolated limit is 0.04 MPa off (limit 0.3); more points in the table change nothing (1.7e-13); curves made with 64 steps give E, yield stress, C and gamma to 0.4 % and Q and b to 1.6 % (limits 1 and 3 %).
+- **Changed checks.** CL2 compares the new derivatives (at most 4.8e-12 of 300 MPa). CL9 for Chaboche can no longer ask for 1e-7, because the history of the part has the error of its steps and the fit has not: with 8, 32 and 64 steps a turn the force is 3.3e-3, 5.4e-4 and 2.5e-4 off, of first order, and the extrapolated force agrees to 4e-5 (limit 1e-3). The tables of `steel.yaml` were made again with the exact answer: C 45 596 ± 1000, gamma 303 ± 5.
+- **What it means for an analysis.** The same error sits in every history with Chaboche's law, and the page only spoke when work and energies were 5 % apart. It now says when the steps are too large for a backstress: a bound from the growth of the plastic strain in a step (finding `steps`, above 3 % of the largest stress; in CL13 the bound is 48 MPa where the error is 27).
+
+**What to learn from it.** Invented data that are made with the function that is fitted test the search for the minimum and nothing else. The registration should have asked for data from another way of calculating; it does now.
+

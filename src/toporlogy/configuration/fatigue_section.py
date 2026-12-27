@@ -152,9 +152,15 @@ def _loads(b: Mapping[str, Any], cases: Sequence[str], folder: Path, path: str, 
 
 
 def read_columns(path: Path) -> dict[str, np.ndarray]:
-    """Columns of a table with a line of names."""
+    """Columns of a table with a line of names. Commas separate the columns; where the names are separated by semicolons
+    or tabs, as spreadsheets of many countries write them, a comma inside a number is its decimal point."""
     with path.open(encoding="utf-8-sig", newline="") as f:
-        rows = [r for r in csv.reader(f) if any(c.strip() for c in r)]
+        lines = f.read().splitlines()
+    first = next((line for line in lines if line.strip()), "")
+    mark = next((m for m in (";", "\t") if m in first), ",")
+    rows = [r for r in csv.reader(lines, delimiter=mark) if any(c.strip() for c in r)]
+    if mark != ",":
+        rows[1:] = [[c.replace(",", ".") for c in r] for r in rows[1:]]
     if len(rows) < 2:
         raise ValueError("needs a line with the names of the columns and one line for every state")
     names = [c.strip() for c in rows[0]]
