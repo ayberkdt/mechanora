@@ -349,6 +349,34 @@ def _meshes(r: Mapping[str, Any]) -> str:
                  "what is unknown is not in the sum.</p>" + "".join(f"<p>{_e(v)}</p>" for v in t["notes"]))
 
 
+def _scatter(r: Mapping[str, Any]) -> str:
+    """How often the limits are missed when numbers of the file scatter, and which of them matter."""
+    if "scatter" not in r:
+        return ""
+    t, rows, more = r["scatter"], [], []
+    for q in t["limits"]:
+        a, b = q["interval"]
+        at = {v["at"]: v for v in q["quantiles"]}
+        rows.append([f"<span class='v {q['verdict']}'>{q['verdict']}</span>",
+                     _e(q["what"]) + (f"<br><span class=dim>{_e(q['why'])}</span>" if q["why"] else ""),
+                     f"{100 * q['missed']:.3g} %", f"{100 * a:.2g} – {100 * b:.2g} %", _n(q["mean"]),
+                     _n(q["deviation"]),
+                     *("–" if k not in at else _n(at[k]["value"]) + ("" if at[k]["reliable"] else " ?")
+                       for k in (0.05, 0.5, 0.95))])
+        more += [[_e(q["what"]) if i == 0 else "", _e(v["place"]), f"{v['partial']:+.2f}", f"{v['rank']:+.2f}"]
+                 for i, v in enumerate(sorted(q["influence"], key=lambda v: -abs(v["partial"])))]
+    text = _table(["", "limit", "missed", "95 % interval", "mean", "deviation", "5 %", "median", "95 %"], rows,
+                  tuple(range(2, 9)))
+    text += "<h3>Which numbers matter</h3>" + _table(["limit", "number", "partial", "plain"], more, (2, 3))
+    who = f"; those of the table are like the next one after {t['specimens']} specimens" if t["specimens"] else ""
+    lost = f" {t['failed']} draws failed and count as missed." if t["failed"] else ""
+    return _card("Numbers that scatter", text + f"<p class=dim>{t['samples']} independent draws{who}. A limit is met "
+                 f"if the upper end of the interval is not above {100 * t['probability']:.3g} %.{lost} A question "
+                 "mark: fewer than ten draws lie beyond this quantile. Correlations are those of ranks with the reserve; the "
+                 "partial ones have the effect of the other numbers taken out. The scatter is that of the input: "
+                 "errors of the mesh and of the model are not in it.</p>")
+
+
 def _cases(r: Mapping[str, Any]) -> str:
     rows = [[_e(k), _n(c["largest displacement"]), _n(c["largest von Mises stress"]), _at(c["stress at"]),
              f"{100 * c['stress spread']:.1f} %", f"{100 * c['energy error']:.2f} %", f"{c['balance error']:.0e}"]
@@ -872,6 +900,7 @@ def write_analysis_report(path: str | Path, o: Outcome) -> Path:
     if r["limits"]:
         body.append(_limits(r))
         body.append(_meshes(r))
+        body.append(_scatter(r))
     body.append(view)
     if r["cases"]:
         body.append(_cases(r))

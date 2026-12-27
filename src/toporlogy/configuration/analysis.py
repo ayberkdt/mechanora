@@ -149,6 +149,7 @@ from toporlogy.configuration.formulas import Formula
 from toporlogy.configuration.measured_section import STRESS_NAMES, Stresses, read_deviation, read_stresses
 from toporlogy.configuration.registry import REGISTRY, BuildContext, ConfigError, Param, join, suggest
 from toporlogy.configuration.resolve import read_config
+from toporlogy.configuration.scatter_section import SCATTER, SCATTER_TABLE, read_scatter
 from toporlogy.configuration.values import (
     DIM,
     DIRECTION,
@@ -206,7 +207,7 @@ _L, _P = "length", "force/length^2"
 ANALYSIS_KEYS = ("name", "schema_version", "units", "part", "parts", "plane", "thickness", "mesh", "material",
                  "materials", "cracks", "points", "supports", "connections", "heat", "loads", "combinations", "history",
                  "fatigue", "solve", "modes", "response", "buckling", "imperfection", "residual", "results", "limits",
-                 "assumptions", "output")
+                 "scatter", "assumptions", "output")
 
 
 STRESSES = ("von_mises", "tresca", "max_principal", "min_principal", "mean", "xx", "yy", "zz", "yz", "xz", "xy",
@@ -463,7 +464,7 @@ SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "strength": _STRENGTH, "life c
             "history": _HISTORY, "course": _COURSE,
             "beyond": _BEYOND, "modes": _MODES, "response": _RESPONSE, "base": _BASE, "watch": _WATCH,
             "buckling": _BUCKLING, "imperfection": _IMPERFECTION,
-            "residual": _RESIDUAL, "solve": _SOLVE, "output": _OUTPUT}
+            "residual": _RESIDUAL, "scatter": SCATTER, "specimens": SCATTER_TABLE, "solve": _SOLVE, "output": _OUTPUT}
 """Entries without a type."""
 
 
@@ -1765,6 +1766,7 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         "stresses with contact do not add" if any(c.get("type") == "contact" for c in out["connections"]) else ""
     out["fatigue"] = read_programmes(raw.get("fatigue"), both if out["history"] is None else
                                      list(out["history"].get("report") or []), a.folder, errors, adds)
+    out["scatter"] = read_scatter(raw.get("scatter"), raw, a.folder, errors)
     if out["fatigue"] and all((m or {}).get("fatigue") is None for m in out["materials"].values()):
         errors.append(("fatigue", "no material has a life curve (material.fatigue)"))
     out["imperfection"] = _read_imperfection(entries("imperfection"), out, cases, a.folder, dim, errors)

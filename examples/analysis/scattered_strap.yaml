@@ -1,0 +1,33 @@
+# A strap with a hole whose load, thickness and yield stress scatter: how often does it yield? The yield stresses come
+# from a table of twelve specimens, so the draws also have what twelve specimens leave open.
+#   python -m toporlogy analyse examples/analysis/scattered_strap.yaml --scatter
+name: scattered strap
+units: {length: mm, force: N}
+part:                                                                     # a quarter of it; the hole has 10 mm
+  type: drawing
+  outline:
+    type: path
+    start: [5, 0]
+    moves:
+      - {to: [60, 0], name: middle}
+      - {to: [60, 20], name: end}
+      - {to: [0, 20], name: edge}
+      - {to: [0, 5], name: neck}
+      - {to: start, centre: [0, 0], clockwise: true, name: hole}
+mesh: {size: 5, near: {hole: 1}, element: T6}
+thickness: 5 mm
+material: {E: 205 GPa, nu: 0.29, yield: 387 MPa}
+supports:
+  - {type: roller, where: middle}
+  - {type: roller, where: neck}
+loads:
+  pull: [{type: force, where: end, force: [10 kN, 0]}]
+limits:
+  - {failure: von_mises, safety: 1.0}
+scatter:
+  samples: 400
+  probability: 0.05
+  values:
+    thickness: {uniform: [4.8 mm, 5.2 mm]}
+    loads.pull.0.force.0: {lognormal: [10 kN, 0.7 kN]}
+  table: {file: scattered_strap.csv, columns: {material.yield: yield}, unit: {material.yield: MPa}, like: lognormal}

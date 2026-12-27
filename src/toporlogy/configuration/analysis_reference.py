@@ -229,6 +229,14 @@ SAYS: dict[str, dict[str, str]] = {
         "residual": "stresses that are in the part before the loads of a `history`: `residual: [{file: weld.csv}]`, a "
                     "table with the places (a missing one does not matter) and the stresses xx to xy, or numbers for "
                     "a `region`; all `factor` times. The part finds its balance with them first",
+        "scatter": "which numbers of the file scatter; with `analyse FILE --scatter` the whole file is run `samples` "
+                   "times and every limit may be missed with a `probability` at most. `values: {material.E: {normal: "
+                   "[210 GPa, 6 GPa]}}`: the place of a number, with mean and standard deviation (`normal`, "
+                   "`lognormal`) or `uniform: [low, high]`; `correlation: [{between: [place, place], value: 0.3}]`; "
+                   "`table`: from specimens",
+        "specimens": "of `scatter`, `table: {file: specimens.csv, columns: {material.yield: Rp02}}`: one line for each "
+                     "specimen, normal or `like: lognormal`; the draws are like the next specimen, so few of them "
+                     "scatter more; `unit: {material.yield: MPa}` says what the columns are in",
         "solve": "`error` and `peak`: refine until the estimated energy error, and the change of the largest stress "
                  "that the limits ask for, are this small; with a `history` the whole history again on finer meshes "
                  "until the error of every state is; `goal`: refine for one number instead; `method`: auto, direct or "

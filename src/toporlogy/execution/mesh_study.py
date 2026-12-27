@@ -12,8 +12,8 @@ The numbers go to :func:`~toporlogy.core.error_budget.mesh_study`.
 **Shares** of the budget of a limit: the cells from the study; the equations from the balance of the solution; the time
 steps of a history from two more runs of the coarsest mesh with a half and a quarter of the step, by the same rules as
 for the cells: first order is what backward Euler and the return to the yield surface have, and where the numbers do
-not follow it the share is unknown. Scatter of the input, measurements and what the model leaves out
-are unknown to a file and are listed as that.
+not follow it the share is unknown; scatter of the input from the draws of ``--scatter``, if they were made.
+Measurements and what the model leaves out are unknown to a file and are listed as that.
 
 The orders that a smooth solution has with cells of degree k: stresses and strains k to 2k (recovered at the nodes, one
 more than the cells give), everything else k + 1 to 2k.
@@ -32,6 +32,7 @@ from toporlogy.configuration.analysis import Analysis, read_analysis
 from toporlogy.configuration.registry import ConfigError
 from toporlogy.core.error_budget import ErrorBudget, MeshStudy, Share, mesh_study
 from toporlogy.execution.analyse import Outcome, run_analysis
+from toporlogy.execution.part_scatter import ScatterStudy, shares_of_the_input
 
 __all__ = ["StudiedMeshes", "coarser", "study_meshes"]
 
@@ -107,8 +108,9 @@ def _formal(kind: str, degree: int) -> tuple[float, float]:
     return (float(degree), 2.0 * degree) if kind in _LOCAL else (float(degree + 1), 2.0 * max(degree, 1))
 
 
-def study_meshes(a: Analysis, meshes: int = 3, say: Callable[[str], None] = lambda s: None) -> StudiedMeshes:
-    """See the module notes."""
+def study_meshes(a: Analysis, meshes: int = 3, say: Callable[[str], None] = lambda s: None,
+                 drawn: ScatterStudy | None = None) -> StudiedMeshes:
+    """See the module notes. ``drawn``: the study of the scatter of the input, for its share."""
     if meshes < 3:
         raise ConfigError("a mesh study needs three meshes or more", "solve")
     if a.spec["solve"]["error"] is not None:
@@ -133,8 +135,9 @@ def study_meshes(a: Analysis, meshes: int = 3, say: Callable[[str], None] = lamb
     notes = [f"the curved faces of {', '.join(kept)} keep the shape that they have on the coarsest mesh; what that "
              "changes is not in these numbers"] if kept else []
     out = StudiedMeshes(runs, sizes, [], [], tuple(shorter), notes)
+    inputs = [None] * len(a.spec["limits"]) if drawn is None else shares_of_the_input(drawn, runs[0].summary["limits"])
     for i, q in enumerate(a.spec["limits"]):
-        out.limits.append(_limit(out, i, q, degree))
+        out.limits.append(_limit(out, i, q, degree, inputs[i]))
     for i, q in enumerate(a.spec["results"]):
         out.results += _result(out, i, q["kind"], degree)
     return out
@@ -154,7 +157,7 @@ def _row(what: str, case: str | None, values: list[Any], m: MeshStudy | str) -> 
             "limit": m.limit, "uncertainty": m.uncertainty, "why": m.why, "notes": list(m.notes)}
 
 
-def _limit(s: StudiedMeshes, i: int, q: Mapping[str, Any], degree: int) -> dict[str, Any]:
+def _limit(s: StudiedMeshes, i: int, q: Mapping[str, Any], degree: int, scatter: float | None) -> dict[str, Any]:
     """The study of a limit, the shares of the error of its number, and the verdict with them."""
     rows = [o.summary["limits"][i] for o in s.runs]
     fine, values = rows[0], [r["value"] for r in rows]
@@ -170,7 +173,8 @@ def _limit(s: StudiedMeshes, i: int, q: Mapping[str, Any], degree: int) -> dict[
     shares = [Share.unknown("discretization", m) if isinstance(m, str) else m.share,
               Share("algebraic", off * abs(value), "estimate", f"balance of loads and reactions {off:.0e}")]
     shares.append(_steps([rows[-1]["value"], *(o.summary["limits"][i]["value"] for o in s.shorter)]))
-    shares += [Share.unknown("input", "the file says nothing of the scatter of its numbers"),
+    shares += [Share.unknown("input", "no study of the scatter of the numbers in the file") if scatter is None else
+               Share("input", scatter, "estimate", "95 % of the draws of the numbers that scatter are nearer"),
                Share.unknown("measurement", "no measurement was used"),
                Share.unknown("model form", "not compared with a test")]
     b_ = ErrorBudget(abs(value), tuple(shares))

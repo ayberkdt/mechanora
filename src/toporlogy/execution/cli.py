@@ -669,7 +669,7 @@ def cmd_analyse(a: argparse.Namespace) -> int:
         return EXIT_CONFIG
     if a.check:
         return check(a.config, out)
-    _, _, code = analyse(a.config, a.out, out, a.meshes)
+    _, _, code = analyse(a.config, a.out, out, a.meshes, a.scatter)
     return code
 
 
@@ -1338,6 +1338,8 @@ def parser() -> argparse.ArgumentParser:
                    help="show the entries of an analysis file with their keys, all or those with a WORD (load, tie, …)")
     y.add_argument("--meshes", type=int, default=0, metavar="N",
                    help="also on N - 1 coarser meshes (N from 3 on): order of convergence and an error budget")
+    y.add_argument("--scatter", action="store_true",
+                   help="also with every draw of the numbers in its section scatter: how often limits are missed")
     ca = sub.add_parser("calibrate", help="numbers of a material law from tests, with error bars, what the tests "
                                           "cannot say, tests that were held back, and a material card")
     ca.add_argument("config", help="the file with the tests (examples/calibration)")
