@@ -171,13 +171,13 @@ def cell_rule(ref: ReferenceElement, X: np.ndarray, around: bool = False) -> Qua
 
 def is_curved(ref: ReferenceElement, X: np.ndarray, rtol: float = 1e-12) -> bool:
     """Whether any cell's higher-order nodes lie off the straight-sided (vertex-interpolated) position by more than
-    ``rtol`` of the cell scale. X: (ne, n_nodes, dim) cell node coordinates."""
+    ``rtol`` of the longest edge of the cell. X: (ne, n_nodes, dim) cell node coordinates."""
     if ref.degree == 1:
         return False
     W = ref.vertex_weights()
     Xn = np.einsum("nv,evi->eni", W, X[:, :ref.n_vertices])
     dev = np.abs(X - Xn).max(axis=(1, 2))
-    return bool(np.any(dev > rtol * element_scale(ref, X)))
+    return bool(np.any(dev > rtol * element_scale(ref, X) ** (1.0 / ref.dim)))
 
 
 def default_degree(ref: ReferenceElement, X: np.ndarray) -> int:

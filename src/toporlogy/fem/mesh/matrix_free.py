@@ -39,7 +39,7 @@ from toporlogy.solvers.amg import columns
 
 __all__ = ["CellLevel", "CellProducts", "CellStiffness", "why_not"]
 
-BLOCK = 2048
+BLOCK = 4096
 """Cells that are worked on together: their numbers should stay in the cache."""
 _KINDS = 256
 """With more different materials than this every cell keeps its own."""
@@ -92,6 +92,7 @@ class CellProducts:
         self.keep = None if keep is None or keep.all() else np.asarray(keep, bool).reshape(-1, self.dim)
         self.rule = problem.rule
         self._dN = np.swapaxes(ref.grad(self.rule.points), 1, 2).reshape(-1, ref.n_nodes).copy()     # (q · dim, nodes)
+        self._store = np.empty(0)
         cells = np.arange(mesh.n_cells) if cells is None else np.asarray(cells, np.int64)
         table, kind, factor = self._materials(cells) if kinds is None else (kinds[0], kinds[1][cells], kinds[2])
         order = np.lexsort((self._curved(cells), kind))                                # straight cells of a kind first
@@ -153,34 +154,41 @@ class CellProducts:
             Y *= self.keep[:, :, None]
         return Y.reshape(np.shape(x))
 
+    def _room(self, c: int) -> tuple[np.ndarray, ...]:
+        """Arrays for a block of ``c`` cells: new ones for every step would cost more than the sums in them."""
+        dim, k, (nqd, nn) = self.dim, self.k, self._dN.shape
+        shapes = ((dim, nn, c), (dim, nqd, c), (k, nqd // dim, c), (k, nqd // dim, c), (nqd // dim, c))
+        sizes = [int(np.prod(v)) for v in shapes]
+        if self._store.size < sum(sizes):
+            self._store = np.empty(sum(sizes))
+        at = np.cumsum([0, *sizes])
+        return tuple(self._store[a:a + n].reshape(v) for a, n, v in zip(at, sizes, shapes, strict=False))
+
     def _add(self, b: _Block, own: np.ndarray, Y: np.ndarray, m: int) -> None:
         """Y[:, :, m] += the forces of the cells of a block for the displacements ``own`` of its nodes."""
         dim, J, pairs = self.dim, b.J, _PAIRS[self.dim]
-        nn, c = b.place.shape
-        G = (self._dN @ own[b.place].reshape(nn, c * dim)).reshape(-1, dim, c, dim)                   # ∂u_i/∂ξ_r
-        P = [G[:, r, :, :] for r in range(dim)]
-
-        def slope(i: int, j: int) -> np.ndarray:                                                      # ∂u_i/∂x_j
-            g = P[0][..., i] * J[0, j]
-            for r in range(1, dim):
-                g += P[r][..., i] * J[r, j]
-            return g
-        e = np.stack([slope(i, i) if i == j else slope(i, j) + slope(j, i) for i, j in pairs])
-        s = (b.D @ e.reshape(self.k, -1)).reshape(e.shape) if b.D.ndim == 2 else np.einsum("abc,bqc->aqc", b.D, e)
+        c = b.place.shape[1]
+        U, H, e, s, t = self._room(c)
+        for i in range(dim):
+            np.take(own[:, i], b.place, out=U[i], mode="clip")
+        G = np.matmul(self._dN, U, out=H).reshape(dim, -1, dim, c)                               # [i, :, r]: ∂u_i/∂ξ_r
+        for a, (i, j) in enumerate(pairs):
+            parts = [(G[i, :, r], J[r, j]) for r in range(dim)]
+            _sum_of_products(parts if i == j else parts + [(G[j, :, r], J[r, i]) for r in range(dim)], e[a], t)
+        if b.D.ndim == 2:
+            np.matmul(b.D, e.reshape(self.k, -1), out=s.reshape(self.k, -1))
+        else:
+            np.einsum("abc,bqc->aqc", b.D, e, out=s)
         s *= b.w
         of = {(i, j): s[a] for a, (i, j) in enumerate(pairs)}
         of.update({(j, i): v for (i, j), v in of.items()})
-        F = np.empty_like(G)
         for i in range(dim):
             for r in range(dim):
-                f = of[i, 0] * J[r, 0]
-                for j in range(1, dim):
-                    f += of[i, j] * J[r, j]
-                F[:, r, :, i] = f
-        fe = (self._dN.T @ F.reshape(len(self._dN), -1)).reshape(nn * c, dim)
+                _sum_of_products([(of[i, j], J[r, j]) for j in range(dim)], G[i, :, r], t)
+        np.matmul(self._dN.T, H, out=U)
         place = b.place.ravel()
         for i in range(dim):
-            Y[b.nodes, i, m] += np.bincount(place, fe[:, i], len(b.nodes))
+            Y[b.nodes, i, m] += np.bincount(place, U[i].ravel(), len(b.nodes))
 
     def matrices(self) -> Iterator[tuple[_Block, np.ndarray]]:
         """The matrices (cells, m, m) of the cells of each block, with zeros for unknowns that take no part."""
@@ -193,6 +201,13 @@ class CellProducts:
                 on = self.keep[mesh.cells[b.cells]].reshape(len(Ke), -1)
                 Ke *= on[:, :, None] & on[:, None, :]
             yield b, Ke
+
+
+def _sum_of_products(pairs: list[tuple[np.ndarray, np.ndarray]], out: np.ndarray, t: np.ndarray) -> None:
+    for n, (a, b) in enumerate(pairs):
+        np.multiply(a, b, out=t if n else out)
+        if n:
+            out += t
 
 
 class CellStiffness(LinearOperator):
