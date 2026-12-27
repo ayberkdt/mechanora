@@ -971,6 +971,22 @@ class HistoryProblem:
         """What a law makes of the displacement gradients ``H`` (n, dim, dim) and the state ``committed`` of n points,
         in the components of this mesh. ``free_strain`` (n, 3) along x, y and z, or (n, 3, 3): what the material does
         without a stress. Large strains: F = F̂ (I + free strain), the law sees F̂."""
+        kin, pick, back, free = self.seen(H, free_strain)
+        r = model.evaluate(kin, None, committed, MaterialRequest(step=step, energy=energy))
+        if back is not None and free is not None:
+            d = kin.grad.shape[1]
+            _on_the_whole(r, back[:, :d, :d], 1.0 / np.linalg.det(back), 1.0 / back[:, 2, 2])
+        if pick is not None:
+            if not self.around:
+                r.diagnostics["S_zz" if self.measure == "finite" else "sigma_zz"] = np.array(r.stress[:, 2])
+            r.stress = np.asarray(r.stress[:, pick])
+            r.tangent = None if r.tangent is None else np.asarray(r.tangent[:, pick[:, None], pick])
+        return r
+
+    def seen(self, H: np.ndarray, free_strain: Any = None
+             ) -> tuple[Kinematics, np.ndarray | None, np.ndarray | None, np.ndarray | None]:
+        """What a law gets for the displacement gradients ``H``; which of its six components the mesh has (None: all
+        that it returns); of large strains F*⁻¹; the free strains as tensors."""
         plane = self.plane
         if plane == "strain" and H.shape[1] == 3:                                          # all strains are there
             plane = "3d"
@@ -978,7 +994,7 @@ class HistoryProblem:
             wide = np.zeros((len(H), 3, 3))
             wide[:, :2, :2] = H
             H, plane = wide, "3d"
-        free = None if free_strain is None else _as_tensors(free_strain, len(H))
+        free, back = None if free_strain is None else _as_tensors(free_strain, len(H)), None
         d = H.shape[1]
         if free is not None and self.measure == "small":
             H = H - free[:, :d, :d]
@@ -986,17 +1002,8 @@ class HistoryProblem:
             less = -free @ np.linalg.inv(np.eye(3) + free)                                                # F*⁻¹ − I
             back = np.eye(3) + less
             H = H @ back[:, :d, :d] + less[:, :d, :d]                              # F F*⁻¹ − I without a loss of digits
-        r = model.evaluate(Kinematics(H, self.measure, plane), None, committed,
-                           MaterialRequest(step=step, energy=energy))
-        if free is not None and self.measure == "finite":
-            _on_the_whole(r, back[:, :d, :d], 1.0 / np.linalg.det(back), 1.0 / back[:, 2, 2])
-        if plane != self.plane or self.around:                                     # what the mesh has of six components
-            pick = np.array([0, 1, 2, 5] if self.k == 4 else [0, 1, 5])
-            if not self.around:
-                r.diagnostics["S_zz" if self.measure == "finite" else "sigma_zz"] = np.array(r.stress[:, 2])
-            r.stress = np.asarray(r.stress[:, pick])
-            r.tangent = None if r.tangent is None else np.asarray(r.tangent[:, pick[:, None], pick])
-        return r
+        pick = None if plane == self.plane and not self.around else np.array([0, 1, 2, 5] if self.k == 4 else [0, 1, 5])
+        return Kinematics(H, self.measure, plane), pick, back, free
 
     def _nonlinear_B(self, F: np.ndarray, dN: np.ndarray) -> np.ndarray:
         """δE = B δu (Voigt, engineering shear) at the deformation gradients F (m, nq, dim, dim) of m cells with shape
