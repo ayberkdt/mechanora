@@ -274,23 +274,32 @@ class CellLevel:
         return sp.csr_matrix(E @ sp.csr_matrix(T.T @ rest @ T) @ E.T + ones)
 
     def _labels(self, mesh: Any, flat: float) -> np.ndarray:
-        """The block of the smoother for each node (:func:`toporlogy.solvers.amg.columns`), from the cells."""
-        n, step = self.n // self.dim, 8 * BLOCK
+        """The block of the smoother for each node (:func:`toporlogy.solvers.amg.columns`): neighbours are nodes with a
+        common entry of the condensed matrix, from the cells and from what keeps a matrix."""
+        n = self.n // self.dim
         X = np.zeros((n, self.dim))
         X[:mesh.n_nodes] = mesh.points
         a, b = np.triu_indices(mesh.ref.n_nodes, 1)
+        live = self.keep.reshape(n, self.dim).any(axis=1)
+        R = self.rest.tobsr(blocksize=(self.dim, self.dim))
+        row = np.repeat(np.arange(n), np.diff(R.indptr))
+        full = (row < R.indices) & (np.abs(R.data).max(axis=(1, 2)) > 0.0)
 
         def pairs() -> Iterator[tuple[np.ndarray, np.ndarray, np.ndarray]]:
-            for s in range(0, mesh.n_cells, step):
-                i, j = mesh.cells[s:s + step][:, a].ravel(), mesh.cells[s:s + step][:, b].ravel()
-                yield i, j, np.linalg.norm(X[i] - X[j], axis=1)
+            for block in self.cells.blocks:
+                i, j = mesh.cells[block.cells][:, a].ravel(), mesh.cells[block.cells][:, b].ravel()
+                on = live[i] & live[j]
+                yield i[on], j[on], np.linalg.norm(X[i[on]] - X[j[on]], axis=1)
+            i, j = row[full], R.indices[full]
+            d = np.linalg.norm(X[i] - X[j], axis=1)
+            yield i[d > 0.0], j[d > 0.0], d[d > 0.0]
         return columns(n, X, pairs, flat)
 
     def _corners(self, mesh: Any, P: sp.csr_matrix) -> tuple[np.ndarray, np.ndarray]:
         """The coarse number of each corner, (nodes,), and which of its unknowns take part, (nodes, dim)."""
         corners = np.unique(mesh.cells[:, :mesh.ref.n_vertices])
         number, held = np.full(mesh.n_nodes, -1), np.zeros((mesh.n_nodes, self.dim), bool)
-        number[corners] = P.indices[P.indptr[corners * self.dim]] // self.dim                 # a corner is a coarse node
+        number[corners] = P.indices[P.indptr[corners * self.dim]] // self.dim                # a corner is a coarse node
         held[corners] = self.keep[corners[:, None] * self.dim + np.arange(self.dim)]
         return number, held
 
@@ -300,7 +309,7 @@ class CellLevel:
         number, held = self._corners(mesh, P)
         alone = bool(np.array_equal(self.labels, np.arange(n)))
         diagonal, off = np.zeros((n, dim, dim)), []
-        W = np.kron(mesh.ref.vertex_weights(), np.eye(dim))                               # (nodes · dim, corners · dim)
+        W = np.kron(mesh.ref.vertex_weights(), np.eye(dim))                            # (nodes · dim, corners · dim)
         every = np.arange(nn)
 
         def parts() -> Iterator[np.ndarray]:
