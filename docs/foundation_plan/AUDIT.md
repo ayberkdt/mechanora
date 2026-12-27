@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 36 |
+| PARTIAL | bir bölümü var | 56 | 35 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 31 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 32 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,13 +20,13 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 15 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 16 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: C04, C06, M02, F05, M07, S03, C07, S07, A01, H03.
+Önkoşulları bitmiş işler, planın sırasıyla: C04, C06, M02, F05, M07, C07, M08, S06, S07, A01, H03.
 
 ## Denetimde koşulan iddialar
 
@@ -160,7 +160,7 @@ G3 · **PARTIAL** · önkoşul: C01, C02
 
 ## WP02 — High-performance Solvers & Numerical Linear Algebra
 
-3 PARTIAL, 4 EXISTING_VERIFIED.
+2 PARTIAL, 5 EXISTING_VERIFIED.
 
 ### S01 — Solver contract, matrix class ve residual
 
@@ -190,12 +190,14 @@ G1 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: S01, C02
 
 ### S03 — General-mesh AMG ve matrix-free MVP
 
-G2 · **PARTIAL** · önkoşul: S01, S02, C02
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: S01, S02, C02
 
-- **Var:** Genel ağlarda rijit hareketleri bilen çok ızgara (doğrudan çözücü ve CalculiX ile aynı sonuç); ızgarada matris kurmadan çalışan GPU çok ızgarası.
-- **Eksik:** genel ağda matris kurmadan çarpım yok; bellek karşılaştırması yok.
-- Kod: `solvers/amg.py:SmoothedAggregation`, `fem/mesh/iterative.py:solve_with_multigrid`, `solvers/gmg.py:GMGSolver`
-- Test: `test_multigrid.py`, `test_gmg.py`
+- **Var:** Genel ağlarda rijit hareketleri bilen çok ızgara; ikinci dereceden hücrelerde matris kurmadan çarpım ve en ince düzey; bağlı, eğik mesnetli ve yaylı hücrelerde küçük bir matris; bellek ve süre karşılaştırması; büyük ağda gerilme ve hata parça parça; ızgarada GPU çok ızgarası.
+- **Eksik:** geçmişlerin teğeti, kauçuk, dönel cisim, frekans ve burkulma için matris hâlâ kuruluyor; GPU'da denenmedi.
+- **Bu programda:** Kenarında düğümü olan hücrelerde (T6, T10, Q9) büyük parçalar rijitlik matrisi kurulmadan çözülüyor: aynı yineleme sayısı, belleğin onda biri. 540 675 bilinmeyende 0,32 GB (matrisle 2,83), 10,6 sn (15,8); 3,15 milyon bilinmeyen 8 GB'lık makinede 87 sn ve 3,23 GB. Koşullu işleç, sonraki düzey ve yumuşatıcı, matrisli yolla 1e-13. Moduller 1 : 10⁶ iken enerji sınırı kaçtı: sınır, iki çözümün yuvarlamasının altında. Karar: PASS.
+- Dilim: [FD_S03_matrix_free](../foundations/prereg/FD_S03_matrix_free.md)
+- Kod: `fem/mesh/matrix_free.py:CellProducts`, `fem/mesh/matrix_free.py:CellLevel`, `fem/mesh/iterative.py:solve_without_matrix`, `solvers/amg.py:SmoothedAggregation`, `fem/mesh/iterative.py:solve_with_multigrid`, `solvers/gmg.py:GMGSolver`
+- Test: `test_matrix_free.py`, `test_multigrid.py`, `test_gmg.py`
 - İddia: `large_models`
 - Eski dilimler: GA6
 

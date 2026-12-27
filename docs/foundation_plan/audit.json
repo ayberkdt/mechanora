@@ -868,15 +868,19 @@
   },
   "S03": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Genel ağlarda rijit hareketleri bilen çok ızgara (doğrudan çözücü ve CalculiX ile aynı sonuç); ızgarada matris kurmadan çalışan GPU çok ızgarası",
-   "missing": "genel ağda matris kurmadan çarpım yok; bellek karşılaştırması yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "Genel ağlarda rijit hareketleri bilen çok ızgara; ikinci dereceden hücrelerde matris kurmadan çarpım ve en ince düzey; bağlı, eğik mesnetli ve yaylı hücrelerde küçük bir matris; bellek ve süre karşılaştırması; büyük ağda gerilme ve hata parça parça; ızgarada GPU çok ızgarası",
+   "missing": "geçmişlerin teğeti, kauçuk, dönel cisim, frekans ve burkulma için matris hâlâ kuruluyor; GPU'da denenmedi",
    "code": [
+    "fem/mesh/matrix_free.py:CellProducts",
+    "fem/mesh/matrix_free.py:CellLevel",
+    "fem/mesh/iterative.py:solve_without_matrix",
     "solvers/amg.py:SmoothedAggregation",
     "fem/mesh/iterative.py:solve_with_multigrid",
     "solvers/gmg.py:GMGSolver"
    ],
    "tests": [
+    "test_matrix_free.py",
     "test_multigrid.py",
     "test_gmg.py"
    ],
@@ -886,7 +890,9 @@
    "earlier": [
     "GA6"
    ],
-   "slice": ""
+   "slice": "FD_S03_matrix_free",
+   "decision": "PASS",
+   "result": "Kenarında düğümü olan hücrelerde (T6, T10, Q9) büyük parçalar rijitlik matrisi kurulmadan çözülüyor: aynı yineleme sayısı, belleğin onda biri. 540 675 bilinmeyende 0,32 GB (matrisle 2,83), 10,6 sn (15,8); 3,15 milyon bilinmeyen 8 GB'lık makinede 87 sn ve 3,23 GB. Koşullu işleç, sonraki düzey ve yumuşatıcı, matrisli yolla 1e-13. Moduller 1 : 10⁶ iken enerji sınırı kaçtı: sınır, iki çözümün yuvarlamasının altında."
   },
   "S04": {
    "before": "PARTIAL",

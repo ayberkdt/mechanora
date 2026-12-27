@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 208 strict xfail (34 tanesi yavaş pakette), 66 atlama noktası.
+Toplam 209 strict xfail (34 tanesi yavaş pakette), 67 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -218,6 +218,7 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_rubber.py::test_ru8_a_pad_pressed_and_sheared_in_ngsolve[H8]` | pre-registered check failed (reference) | CPU, NGSolve | yapışık yastığın kuvveti H8 ile NGSolve'dan %5,1, sınır %3; NGSolve'un kayıtlı ağı kendi sınır değerinin %15 kadar üstünde | low | aynı hücrelerle NGSolve'da fark 2e-14 (test_ru8_the_same_cells_in_ngsolve); satır kayıt olarak kalır | docs/foundations/prereg/FD_M03_rubber.md | — |
 | `test_rubber.py::test_ru8_a_pad_pressed_and_sheared_in_ngsolve[T11]` | pre-registered check failed (reference) | CPU, NGSolve | yapışık yastığın kuvveti T11 ile NGSolve'dan %4,2, sınır %3; NGSolve'un kayıtlı ağı kendi sınır değerinin %15 kadar üstünde | low | aynı hücrelerle NGSolve'da fark 2e-14 (test_ru8_the_same_cells_in_ngsolve); satır kayıt olarak kalır | docs/foundations/prereg/FD_M03_rubber.md | — |
 | `test_rubber.py::test_ru11_a_tube_that_flows[Q4-full]` | pre-registered expectation wrong | CPU, Q4 | hacmini her noktada koruyan Q4 hücreleri büyük şekil değiştirmede sınır basıncının 1,094 katını taşıyor, beklenen en az 1,3 kat | low | izdüşümlü hücreler (varsayılan) %0,4 içinde; satır yanlış çıkan beklentinin kaydı | docs/foundations/prereg/FD_M03_rubber.md | — |
+| `test_matrix_free.py::test_mf4_a_bar_of_blocks[5-1000000.0]` | pre-registered check failed (rounding) | CPU, T10 | modüller 1 : 10⁶ iken enerji doğrudan çözücüden 1,4e-8 farklı, sınır 1e-9 | low | uzun sayılarla düzeltilmiş çözüme göre doğrudan çözücü 3,0e-9, bu yol 5,8e-9 (test_mf4_a_contrast_of_a_million); satır kayıt olarak kalır | docs/foundations/prereg/FD_S03_matrix_free.md | — |
 
 ## 2. Atlama noktaları
 
@@ -289,3 +290,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_part_life.py | `fatpack = pytest.importorskip("fatpack", reason=REASON)` | fatpack 1.3.0 (oracle) | LP5: 400 durumlu bir kaydın hasarı bağımsız bir kodla | NOT VERIFIED |
 | test_cad_meshes.py | `needs_gmsh = [pytest.mark.gmsh, pytest.mark.skipif(importlib.util.find_spec("gmsh") is None, reason="gmsh not installed")]` | gmsh (mesh extra) | CM1-CM9, CM11-CM13: STEP dosyalarından ve biçimlerden derecelendirilmiş dörtyüzlü ağlar | NOT VERIFIED |
 | test_rubber.py | `needs_ngsolve = [pytest.mark.ngsolve, pytest.mark.skipif(ngsolve is None, reason="ngsolve not installed")]` | ngsolve | RU7, RU8: büyük şekil değiştirmede NGSolve ile karşılaştırma | NOT VERIFIED |
+| test_matrix_free.py | `pytest.skip("peak memory cannot be read on this platform")` | /proc (Linux) | MF5: en büyük bellek, matrisli ve matrissiz | NOT VERIFIED |

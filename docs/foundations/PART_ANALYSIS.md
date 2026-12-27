@@ -23,7 +23,7 @@ Status of 27 December 2026. Before, the library could analyse regular grids and 
 | Indices of failure; sharp corners and means over a distance | `execution/analyse.py`, `fem/mesh/notches.py` | [FD_F01](prereg/FD_F01_failure_limits.md), [FD_F02](prereg/FD_F02_notches.md) |
 | How long a part lasts under loads that come again | `configuration/fatigue_section.py`, `fem/mesh/life.py`, `execution/part_fatigue.py`, `core/fatigue.py` | [FD_F03](prereg/FD_F03_life.md) |
 | What a results file says of itself | `execution/analyse.py` | [FD_C08](prereg/FD_C08_results.md) |
-| Large systems | `solvers/amg.py`, `fem/mesh/iterative.py` | [GA6](prereg/GA6_multigrid.md) |
+| Large systems | `solvers/amg.py`, `fem/mesh/iterative.py`, `fem/mesh/matrix_free.py` | [GA6](prereg/GA6_multigrid.md), [FD_S03](prereg/FD_S03_matrix_free.md) |
 | File, command, page | `configuration/analysis.py`, `configuration/values.py`, `execution/analyse.py` | [GA7](prereg/GA7_analysis_file.md), [GA14](prereg/GA14_wrong_files.md) |
 | Evidence: claims for YKN, theories, what a calculation rests on | `configuration/ykn_contracts.py`, `science/` | [GA11](prereg/GA11_ykn.md) |
 
@@ -54,6 +54,7 @@ Kept here because each of these had passed the checks that came before it.
 * A heated part in plane strain had its stress across the plane without the part that the heat makes; von Mises came out too small (FD_T01).
 * Newton accepted a step with 4 to 100 % of the load out of balance once the displacements were huge, "at the rounding level"; and most cells knew no limit load for a metal, because they hold their volume at too many points (FD_S04). Both let a part carry more than it does.
 * Cells that hold their volume at every point can hardly deform when the material keeps its volume. With ν = 0.4999 linear cells missed about 70 % of the displacement of Cook's membrane, and the page estimated 16 to 18 % for triangles and tetrahedra; a thin bonded pad of T6 cells was up to 14 times too stiff (FD_M03). There was a warning from ν = 0.49 on, and nothing that a file could do about it.
+* Whether a tetrahedron is curved was decided by comparing a length with a volume: a part drawn in metres was worked out with 18 points in every cell instead of 4, with the same result and four times the work (FD_S03).
 * A support that prescribes cos(π/2) contradicted one that prescribes 0 (FD_M03).
 * Buckling under a load that grows beside one that is held took the stresses of the part without the held one, up to 1.6 % beside CalculiX (FD_T05, found before it was merged).
 

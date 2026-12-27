@@ -41,7 +41,7 @@ The older tests of GA6 with quadratic cells (ties, a cyclic sector, a bolt, refe
 | MF5 | Memory on top of mesh and model in processes of their own, for 143 000 unknowns, and (slow) for a million with the time | at most a third; at most 1.5 times as long | matrix, condensed matrix and two copies in blocks are five times the matrix; the products took as long as those of the matrix |
 | MF6 | Who goes without a matrix; the way back to the direct solver; combinations, reactions, stresses, buckling factors and `goal_error` after such a solution beside the direct one | as said; 1e-6 | users of the solution must not notice |
 | MF7 | A mesh above the size where points are kept: nothing is stored until asked, the matrix is the same bit for bit, inverted cells are refused at once | none | only the time of the work changes |
-| MF8 | An analysis file with `method: iterative` | same result to 1e-8; the way in `results.json` | — |
+| MF8 | An analysis file with `method: iterative` | same result to 1e-8; the way in `results.json` | the tolerance of the iteration, 1e-10 in energy |
 | MF9 | A history still works | runs | it solves with its own tangent |
 | MF10 | By hand: a block with more than three million unknowns on this machine (two cores, 8 GB) | runs through below 7 GB | the old way would need about 20 GB |
 
@@ -54,3 +54,36 @@ MF1 to MF3 show that the operator is the one of the assembled matrix, by compari
 ## Not here
 
 Products for the tangent of a history, for rubber and for bodies of revolution. A graphics card: the plan leaves it open, and there is none here. Natural frequencies and buckling of large parts still assemble the matrix. The method of Kronbichler and Kormann (2012) is known from memory; the text was not read.
+
+## Result
+
+First run (`docs/olcumler/fd_s03_ilk_kosu.txt`): 16 passed, 23 failed.
+
+- Seventeen were faults of the tests: a function called with an argument it does not have (MF1 and MF2 in the plane, twelve), a drawing with a corner of no angle, a number of buckling factors in the wrong place, a law that did not fit its model, the expectation that only the flat model needs larger blocks, and a peak of memory that began with that of the calling process.
+- Five (MF3) showed that the smoother did not see the same neighbours as with a matrix: across a tie the matrix has entries that no cell has, and at a held node it has none. The neighbours now come from the condensed operator, and the blocks are the same.
+- One is a missed limit, MF4.
+- The slow comparison at a million unknowns ended with the way that uses the matrix being killed for want of memory. It is made at 540 675 unknowns now, with the same limits.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| MF1 | at most 8.0e-15 | met |
+| MF2 | 9e-16; 6e-17 | met |
+| MF3 | products 3.0e-14, next level 1.7e-14, smoother 1.5e-13 at most (oblique rollers, flat cells); the same blocks everywhere | met after a repair |
+| MF4 | displacements at most 1.0e-10 and energies 6.7e-11 for moduli 1 : 10³, 5.9e-12 without contrast; the same number of iterations as with the matrix (15, 23, 26, 24). For 1 : 10⁶ displacements 8.8e-9, energy **1.4e-8** (limit 1e-9) | missed as registered for 1 : 10⁶, strict expected failure. Beside a solution refined with residuals in long numbers the direct solver is off by 3.0e-9 and this one by 5.8e-9: the limit lies below the rounding of both |
+| MF5 | on top of mesh and model: 143 811 unknowns 0.08 GB beside 0.71 GB, 2.6 beside 3.6 s; 540 675 unknowns 0.32 GB beside 2.83 GB, 10.6 beside 15.8 s | met |
+| MF6 to MF9 | as said | met |
+| MF10 | 3 149 280 unknowns: 17 iterations, 87 s, 3.23 GB for the whole process | met |
+
+**Time and memory** (one thread, two shared cores, 8 GB; block 2 : 1 : 1 of T10; the whole process with Python and torch, which need 0.6 GB):
+
+| Unknowns | Iterations | Seconds | Largest memory |
+|---|---|---|---|
+| 540 675 | 18 | 10.6 | 1.07 GB |
+| 989 175 | 18 | 23.9 | 1.44 GB (GA6: 6.3 GB) |
+| 3 149 280 | 17 | 87 | 3.23 GB |
+
+A product takes about 400 ns for a cell. An analysis from a file did not get smaller by this alone, because the smooth stresses and the estimated error asked for the points of all cells at once. They work in pieces now: the lug of the examples in fine cells (321 657 unknowns, two load cases and their combination) takes 39 s and 1.55 GB instead of 59 s and 2.73 GB, and with 1 161 825 unknowns 159 s and 2.18 GB.
+
+**Found on the way.** Whether a tetrahedron is curved was decided by comparing a length with a volume (`kernels.is_curved`). In a part drawn in metres, or in cells smaller than one unit, rounding was enough to make every T10 cell curved: 18 points for each cell instead of 4, with the same result to rounding and four times the work and memory. It compares lengths now. The fourteen older examples have the same 1742 numbers as before.
+
+**State.** The acceptance of the plan is met. Products without a matrix exist for linear elasticity on the processor; nothing was tried on a graphics card.

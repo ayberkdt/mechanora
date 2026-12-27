@@ -5952,7 +5952,9 @@
     "K",
     "at",
     "body_force",
+    "cell_dofs",
     "constrain",
+    "dofs_of",
     "element_stiffness",
     "element_values",
     "errors",
@@ -5960,7 +5962,10 @@
     "facet_geometry",
     "factorization",
     "factorize",
+    "geom",
     "mass",
+    "pattern",
+    "pieces",
     "pressure",
     "set_D",
     "solve",
@@ -5995,12 +6000,17 @@
     "at",
     "body_force",
     "capacity",
+    "cell_dofs",
+    "dofs_of",
     "element_values",
     "facet_dofs",
     "facet_geometry",
     "factorization",
     "factorize",
     "flux",
+    "geom",
+    "pattern",
+    "pieces",
     "robin",
     "solve"
    ],
@@ -6518,7 +6528,8 @@
  "toporlogy.fem.mesh.iterative": {
   "linear_level": "linear_level(mesh,keep,follow)",
   "modes_with_multigrid": "modes_with_multigrid(mesh,K,M,masters,follow,modes,n,shift,rtol,rounds)",
-  "solve_with_multigrid": "solve_with_multigrid(mesh,K,F,masters,follow,modes,rtol,degree,max_iterations)"
+  "solve_with_multigrid": "solve_with_multigrid(mesh,K,F,masters,follow,modes,rtol,degree,max_iterations)",
+  "solve_without_matrix": "solve_without_matrix(mesh,K,T,F,masters,follow,modes,rtol,degree,max_iterations)"
  },
  "toporlogy.fem.mesh.jintegral": {
   "DomainResult": {
@@ -6685,6 +6696,26 @@
    ],
    "class": "Manufactured"
   }
+ },
+ "toporlogy.fem.mesh.matrix_free": {
+  "CellLevel": {
+   "attrs": [],
+   "class": "CellLevel"
+  },
+  "CellProducts": {
+   "attrs": [
+    "matrices",
+    "stored"
+   ],
+   "class": "CellProducts"
+  },
+  "CellStiffness": {
+   "attrs": [
+    "matrix"
+   ],
+   "class": "CellStiffness"
+  },
+  "why_not": "why_not(problem)"
  },
  "toporlogy.fem.mesh.mesh": {
   "MIDDLE": "<dict>",
@@ -7037,7 +7068,9 @@
     "K",
     "at",
     "body_force",
+    "cell_dofs",
     "constrain",
+    "dofs_of",
     "element_stiffness",
     "element_values",
     "errors",
@@ -7045,7 +7078,10 @@
     "facet_geometry",
     "factorization",
     "factorize",
+    "geom",
     "mass",
+    "pattern",
+    "pieces",
     "pressure",
     "set_D",
     "solve",
@@ -7063,12 +7099,17 @@
     "at",
     "body_force",
     "capacity",
+    "cell_dofs",
+    "dofs_of",
     "element_values",
     "facet_dofs",
     "facet_geometry",
     "factorization",
     "factorize",
     "flux",
+    "geom",
+    "pattern",
+    "pieces",
     "robin",
     "solve"
    ],
@@ -11013,6 +11054,7 @@
    "attrs": [],
    "class": "SmoothedAggregation"
   },
+  "columns": "columns(n,X,pairs,flat,most)",
   "conjugate_gradients": "conjugate_gradients(A,b,M,rtol,max_iterations)",
   "padded": "padded(A,rows,n,block)"
  },

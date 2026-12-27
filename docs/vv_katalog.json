@@ -2416,6 +2416,39 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "products_without_a_matrix",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_matrix_free.py::test_mf1_products",
+   "quantity": "stiffness times random vectors on uneven and curved meshes, nine kinds of cells",
+   "reference": "the assembled matrix",
+   "tolerance": "1e-13 (measured 8.0e-15)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "bar_of_four_materials",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_matrix_free.py::test_mf4_a_bar_of_blocks",
+   "quantity": "displacements and energy of a bar of 32 blocks, moduli 1 to 1000, 15 000 and 107 000 unknowns",
+   "reference": "direct solver",
+   "tolerance": "1e-7 and 1e-9 (measured 1.0e-10 and 6.7e-11)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "memory_of_a_large_solution",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_matrix_free.py::test_mf5_half_a_million_unknowns",
+   "quantity": "largest memory and time for 540 675 unknowns",
+   "reference": "the same solution with the assembled matrix",
+   "tolerance": "a third and 1.5 times (measured 0.11 and 0.67)",
+   "runtime": "slow",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

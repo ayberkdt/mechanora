@@ -130,7 +130,7 @@ flowchart LR
   L01["L01 Lamina/laminate tensor ve ABD"]:::done
   L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::partly
   M07["M07 Parameter identification ve blind data validation"]:::partly
-  S03["S03 General-mesh AMG ve matrix-free MVP"]:::partly
+  S03["S03 General-mesh AMG ve matrix-free MVP"]:::done
   S04["S04 Nonlinear Newton, line search ve continuation"]:::done
   M05["M05 Finite-strain inelastic & regularized damage"]:::partly
   S05["S05 Sparse spectral solver ve mod kümeleri"]:::done
@@ -224,7 +224,7 @@ flowchart LR
   L01["L01 Lamina/laminate tensor ve ABD"]:::done
   L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::partly
   M07["M07 Parameter identification ve blind data validation"]:::partly
-  S03["S03 General-mesh AMG ve matrix-free MVP"]:::partly
+  S03["S03 General-mesh AMG ve matrix-free MVP"]:::done
   S04["S04 Nonlinear Newton, line search ve continuation"]:::done
   M05["M05 Finite-strain inelastic & regularized damage"]:::partly
   S05["S05 Sparse spectral solver ve mod kümeleri"]:::done

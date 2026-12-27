@@ -1654,6 +1654,33 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '2 % (measured 0.38 %)',
         'fast',
     ),
+    (
+        'products_without_a_matrix',
+        'internal_oracle',
+        'test_matrix_free.py::test_mf1_products',
+        'stiffness times random vectors on uneven and curved meshes, nine kinds of cells',
+        'the assembled matrix',
+        '1e-13 (measured 8.0e-15)',
+        'fast',
+    ),
+    (
+        'bar_of_four_materials',
+        'external_solver',
+        'test_matrix_free.py::test_mf4_a_bar_of_blocks',
+        'displacements and energy of a bar of 32 blocks, moduli 1 to 1000, 15 000 and 107 000 unknowns',
+        'direct solver',
+        '1e-7 and 1e-9 (measured 1.0e-10 and 6.7e-11)',
+        'fast',
+    ),
+    (
+        'memory_of_a_large_solution',
+        'internal_oracle',
+        'test_matrix_free.py::test_mf5_half_a_million_unknowns',
+        'largest memory and time for 540 675 unknowns',
+        'the same solution with the assembled matrix',
+        'a third and 1.5 times (measured 0.11 and 0.67)',
+        'slow',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

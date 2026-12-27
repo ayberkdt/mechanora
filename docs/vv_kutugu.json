@@ -2086,6 +2086,16 @@
    "resolution": "izdüşümlü hücreler (varsayılan) %0,4 içinde; satır yanlış çıkan beklentinin kaydı",
    "record": "docs/foundations/prereg/FD_M03_rubber.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_matrix_free.py::test_mf4_a_bar_of_blocks[5-1000000.0]",
+   "kind": "pre-registered check failed (rounding)",
+   "model_backend": "CPU, T10",
+   "reason": "modüller 1 : 10⁶ iken enerji doğrudan çözücüden 1,4e-8 farklı, sınır 1e-9",
+   "risk": "low",
+   "resolution": "uzun sayılarla düzeltilmiş çözüme göre doğrudan çözücü 3,0e-9, bu yol 5,8e-9 (test_mf4_a_contrast_of_a_million); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_S03_matrix_free.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -2549,6 +2559,13 @@
    "site": "needs_ngsolve = [pytest.mark.ngsolve, pytest.mark.skipif(ngsolve is None, reason=\"ngsolve not installed\")]",
    "backend": "ngsolve",
    "covers": "RU7, RU8: büyük şekil değiştirmede NGSolve ile karşılaştırma",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_matrix_free.py",
+   "site": "pytest.skip(\"peak memory cannot be read on this platform\")",
+   "backend": "/proc (Linux)",
+   "covers": "MF5: en büyük bellek, matrisli ve matrissiz",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

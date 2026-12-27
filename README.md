@@ -78,7 +78,8 @@ is built by [`test_readme_workflow.py`](tests/toporlogy/test_readme_workflow.py)
 - **checks of the finished part:** damage tolerance, random-vibration margin, bolts after NASA-STD-5020B, and the
   distance from the best structure that theory allows;
 - **solvers:** direct solvers with a nested-dissection order (SuperLU, supernodal Cholesky and LU, also for tangents
-  that are not symmetric), a GPU multigrid solver, and implicit differentiation of any residual;
+  that are not symmetric), multigrid for any mesh, with quadratic cells without the matrix, a GPU multigrid solver for
+  grids, and implicit differentiation of any residual;
 - **post-processing:** a pipeline that turns the density field into a checked, printable surface, VTU field
   export;
 - **verification:** pre-registered checks, a ledger of every expected failure, catalogs and a compatibility matrix
@@ -239,6 +240,8 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   with different strengths in tension and compression, stresses along a line through a wall, forces in a cut, the mean
   of a stress over a distance. At a corner that was drawn sharp no stress is finite: such a place is found and named,
   and a limit on it is not judged.
+- **How large may it be?** Parts with quadratic cells are solved without their matrix: three million unknowns in 3.2 GB
+  and a minute and a half with one thread.
 - **How good is it?** The error is estimated from the difference between the stresses of the cells and a smooth stress.
   A limit is PASS or FAIL only if that uncertainty does not reach it, otherwise UNVERIFIED.
 - **What is known about the method.** The page names the claims of the library that the calculation rests on, whether

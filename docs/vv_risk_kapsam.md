@@ -7,13 +7,13 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | U unit / property | 119/1493 | 7/60 | 2/21 | 16/197 | 87/1029 | 28/314 | 60/709 | 16/183 | 48/563 | 24/260 | 7/91 | — |
 | MP material point | 72/900 | — | — | 10/150 | 39/432 | 4/76 | 24/275 | 8/127 | 10/145 | 3/49 | 4/55 | — |
 | EL element patch / quadrature | 37/463 | 2/22 | — | 3/32 | 44/564 | 5/98 | 8/101 | 4/48 | 9/154 | 6/103 | 3/40 | — |
-| AS assembly / BC / reactions | 65/854 | 1/23 | 8/87 | 4/93 | 73/954 | 14/194 | 11/188 | 3/77 | 20/355 | 14/260 | 1/20 | — |
+| AS assembly / BC / reactions | 66/867 | 1/23 | 8/87 | 4/93 | 74/967 | 15/207 | 11/188 | 3/77 | 20/355 | 14/260 | 1/20 | — |
 | AN analytical / MMS | 157/1946 | 3/28 | 1/11 | 13/205 | 150/1800 | 33/414 | 72/840 | 18/228 | 60/813 | 30/428 | 4/59 | — |
-| IS independent solver / implementation | 116/1423 | 2/14 | 2/24 | 9/159 | 107/1409 | 31/428 | 44/519 | 12/165 | 42/633 | 20/338 | 3/47 | — |
+| IS independent solver / implementation | 117/1436 | 2/14 | 2/24 | 9/159 | 108/1422 | 32/441 | 44/519 | 12/165 | 42/633 | 20/338 | 3/47 | — |
 | OG optimization / KKT / gradient | 64/722 | 1/8 | 4/40 | 27/305 | 83/862 | 12/144 | 91/899 | 36/399 | 49/541 | 14/146 | 4/69 | — |
-| E2E end-to-end geometry | 47/575 | 9/75 | — | 7/60 | 50/642 | 5/76 | 33/310 | 8/77 | 48/560 | 34/426 | 13/114 | — |
+| E2E end-to-end geometry | 48/588 | 9/75 | — | 7/60 | 51/655 | 6/89 | 33/310 | 8/77 | 48/560 | 34/426 | 13/114 | — |
 | IC integration / compatibility | 61/691 | 3/40 | 5/40 | 18/195 | 65/769 | 9/126 | 51/500 | 17/172 | 83/935 | 48/550 | 4/35 | 1/11 |
-| PF performance | 7/71 | — | 2/25 | 1/14 | 10/109 | 8/90 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
+| PF performance | 8/84 | — | 2/25 | 1/14 | 11/122 | 9/103 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
 
@@ -218,6 +218,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_material_identification.py`: U, MP, OG
 - `test_material_point.py`: MP, AN, IS, AS
 - `test_material_records.py`: U, AN, E2E, IC
+- `test_matrix_free.py`: AS, IS, PF, E2E
 - `test_measured_data.py`: U, IC, AN
 - `test_mechanisms.py`: AS
 - `test_medium_bands.py`: U, EL, AN, IS, IC
