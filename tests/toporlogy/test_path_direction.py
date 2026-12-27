@@ -1,12 +1,18 @@
-"""The arc length where the tangent is singular up to rounding: a bar of an ideal metal that flows as a whole.
-Found by running the tests of FD_S04_beyond with older libraries; see its section "Found later"."""
+"""The arc length where the tangent is singular up to rounding: a bar of an ideal metal that flows as a whole, and a step
+that ends on a limit point. Found by running the tests of FD_S04_beyond with older libraries; see its section "Found later"."""
+import sys
+from pathlib import Path
+
 import numpy as np
 import pytest
 
 from toporlogy.configuration.analysis import read_analysis
 from toporlogy.execution.analyse import run_analysis
-from toporlogy.solvers.continuation import ArcLengthSettings, _bordered, arc_length
+from toporlogy.solvers.continuation import ArcLengthSettings, _bordered, arc_length, displacement_control
 from toporlogy.solvers.newton import Linearization, StepRecord
+
+sys.path.insert(0, str(Path(__file__).parent))
+from _truss import TwoBarTruss  # noqa: E402
 
 
 class Bar:
@@ -36,6 +42,34 @@ def test_a_path_does_not_turn_back(rounding, ds):
     steps = np.linalg.norm(np.diff(X, axis=0), axis=1)
     assert X[-1, 0] > 4.0 and (np.diff(X[:, 0]) > 0).all() and np.abs(steps / ds - 1).max() < 1e-6 and path.rejected == 0
     assert np.abs(lam - np.minimum(X[:, 0], 1.0)).max() < 1e-8 and np.abs(X[:, 1] - 0.15 * lam).max() < 1e-8
+
+
+def test_a_step_that_ends_on_a_limit_point():
+    """The finding that R07_bordered.md left open: a first step of the length w1 of the truss ends where K is singular up to rounding.
+    Of these 98 lengths, all within 3000 units in the last place, 38 did not reach the end before."""
+    tr = TwoBarTruss()
+    worst = 0.0
+    for k in [*range(-24, 25), *range(-3000, 3001, 125)]:
+        path = arc_length(tr, np.zeros(2), 0.0, ArcLengthSettings(ds=tr.w1 + k * np.spacing(tr.w1), rtol=1e-12, eta_tol=0.0, max_steps=60),
+                          lambda x, lam: -x[1] >= 2.5 * tr.h)
+        w = -path.component(1)
+        assert w[-1] >= 2.5 * tr.h and (np.diff(w) > 0).all() and path.rejected == 0, k
+        worst = max(worst, float(np.abs(path.lam - tr.P(w) / tr.P_ref).max()))
+    print("largest distance from the closed form", worst)
+    assert worst < 1e-11
+
+
+def test_displacement_control_has_no_such_fault():
+    for rounding in (1e-9, -1e-9, 1e-13, -1e-13, 1e-16, -1e-16):
+        path = displacement_control(Bar(rounding), np.zeros(2), 0.0, 0, list(np.linspace(0, 4, 10)[1:]))
+        x = path.component(0)
+        assert np.abs(x - np.linspace(0, 4, 10)).max() < 1e-12 and np.abs(path.lam - np.minimum(x, 1.0)).max() < 1e-11
+    tr = TwoBarTruss()
+    for k in [*range(-24, 25), *range(-3000, 3001, 125)]:
+        a = tr.w1 + k * np.spacing(tr.w1)
+        path = displacement_control(tr, np.zeros(2), 0.0, 1, [-a, -1.5 * a, -2.0 * a, -2.5 * tr.h])
+        w = -path.component(1)
+        assert len(w) == 5 and np.abs(path.lam - tr.P(w) / tr.P_ref).max() < 1e-11
 
 
 def test_nearly_singular_block_elimination():
