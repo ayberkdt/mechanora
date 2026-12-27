@@ -28,7 +28,7 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`base_motion`](#base_motion) | VERIFIED in its scope | 0.081 %; 0.35 %; −0.017 % | analytic, internal_oracle |
 | [`larc04`](#larc04) | VERIFIED in its scope | 4.4e-16; 1.0e-11; 7.097 | analytic, published |
 | [`creep_gradient`](#creep_gradient) | VERIFIED in its scope | 7.1e-11; 5.9e-16; 1.3e-2 | gradient, internal_oracle |
-| [`history_gradient`](#history_gradient) | VERIFIED in its scope | 9.9e-13; 1e-10; 3.1e-9; 1.3 | internal_oracle, analytic, gradient |
+| [`history_gradient`](#history_gradient) | NOT VERIFIED | 9.9e-13; 1e-10; 3.1e-9; 1.3 | internal_oracle, analytic, gradient |
 | [`mesh_responses`](#mesh_responses) | VERIFIED in its scope | 4.3e-13; 5.7e-7; −0.05 % | internal_oracle, gradient, analytic |
 | [`derivative_events`](#derivative_events) | VERIFIED in its scope | 1e-3; 0.0203; no point softened | analytic |
 | [`mass_and_axes`](#mass_and_axes) | VERIFIED in its scope | 1.1e-15; 1.3e-11; 3.9e-15; 6.1e-9 | analytic, internal_oracle, gradient |
@@ -49,8 +49,8 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`imperfection_sensitivity`](#imperfection_sensitivity) | VERIFIED in its scope | 9.4e-7; 1.00003; 9.2e-9; 6.6e-4 | analytic, gradient, internal_oracle |
 | [`part_analysis`](#part_analysis) | NOT VERIFIED | 1e-5; 5.6e-8; 6e-14; 1e-9; 0.96 | external_solver, analytic, internal_oracle |
 | [`estimated_error`](#estimated_error) | NOT VERIFIED | 0.97; 1.0; 2.997 | analytic |
-| [`error_of_a_goal`](#error_of_a_goal) | NOT VERIFIED | 1.14; 0.098 | internal_oracle |
-| [`error_beyond_yield`](#error_beyond_yield) | NOT VERIFIED | 0.75; 3.96 | internal_oracle |
+| [`error_of_a_goal`](#error_of_a_goal) | NOT VERIFIED | 0.80; 1.14; 0.098 | analytic, internal_oracle |
+| [`error_beyond_yield`](#error_beyond_yield) | NOT VERIFIED | 0.91; 0.75; 3.96 | analytic, internal_oracle |
 | [`thin_cells`](#thin_cells) | NOT VERIFIED | 0.9906; 0.9884; 0.76; 22.60 | analytic, published, external_solver |
 | [`layered_walls`](#layered_walls) | NOT VERIFIED | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
 | [`stress_intensities`](#stress_intensities) | NOT VERIFIED | 4.5; 0.9915; 0.994 | analytic, published, internal_oracle |
@@ -109,7 +109,7 @@ The lowest eigenvalue of the linear buckling analysis converges to Euler's load 
 
 A part on a general mesh buckles at the factors of closed forms and of another finite element code with the same cells; pressures that turn with their faces and arms of loads beside the part are taken in.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.stability is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.stability is not the code of the confirmed run; toporlogy.fem.mesh.history is not the code of the confirmed run
 
 - **Denklem:** (K + G(held) + lambda G(case)) phi = 0, G = integral(grad phi sigma grad phi) - (change of the loads); (K + G) phi = omega^2 M phi (`docs/foundations/prereg/FD_T05_stability.md`)
 - **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record
@@ -130,7 +130,7 @@ A part on a general mesh buckles at the factors of closed forms and of another f
 
 A part on a general mesh is followed over its limit load and down behind it: the points of the path are those of closed forms, and of another finite element code when the same displacement is given.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.part_history is not the code of the confirmed run; toporlogy.solvers.continuation is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.history is not the code of the confirmed run; toporlogy.fem.mesh.part_history is not the code of the confirmed run; toporlogy.solvers.continuation is not the code of the confirmed run
 
 - **Denklem:** f_int(u) - f_held - lambda f(u) = 0 with |du| = ds; limit load: d lambda / ds = 0 (`docs/foundations/prereg/FD_S04_beyond.md`)
 - **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record
@@ -171,7 +171,7 @@ Sharp corners of a part, where no stress is finite, are found from its cells, an
 
 The step of the nonlinear history solver reaches equilibrium with a consistent tangent, and the state it finds does not depend on the start of the iteration.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.kernels is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.history is not the code of the confirmed run; toporlogy.fem.mesh.kernels is not the code of the confirmed run
 
 - **Denklem:** r(u) = f_int(u, state) - f = 0, K = dr/du; correction K du = -r with a line search on the residual (`docs/foundations/prereg/SE3_history_newton.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -501,7 +501,7 @@ The gradient of a compliance after creep includes the history of the creep strai
 
 The gradient of any response of a load history on a general mesh is that of the computed path, by the factor of every cell, the parameters of the law, the loads, the supports and the initial state.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.history is not the code of the confirmed run
 
 - **Denklem:** K_n(T) lambda_n = -(dJ/du_n + terms of the state at n), stepping backwards through the derivative of the update x_n = g(x_(n-1), eps_n, theta) (`docs/foundations/prereg/SC2_history_adjoint.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -912,17 +912,18 @@ The error that is estimated from the smooth stress follows the true error in ene
 
 The error of one wanted number (the mean displacement of a face, the force of a support, the motion of a reference point, a mean stress) is estimated with its sign, and a mesh refined for it reaches the wanted accuracy.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.recovery is not the code of the confirmed run; no evidence from outside the library's own code; no confirmed run of toporlogy.fem.mesh.goals; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T3-6.0]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T3-3.0]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T6-3.0]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number[mean motion]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number[force of a support]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number[motion of a point]
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.recovery is not the code of the confirmed run; no confirmed run of toporlogy.fem.mesh.goals; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[force-T3]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[force-T6]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T3-6.0]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T3-3.0]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T6-3.0]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number[mean motion]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number[force of a support]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number[motion of a point]
 
 - **Denklem:** J(u) - J(u_h) = a(e, e*) with a second solution whose load is J; force of a support: R - R_h = -a(e, e*) with the shape of the part when the support moves by one (`docs/foundations/prereg/FD_C06_goals_degrees_histories.md`)
 - **Kaynak:** R. Becker, R. Rannacher (2001), abstract only
 - **Kabuller:** The material is linear elastic. (`linear_elastic`) The mesh has the exact boundary, or curved cells on it. (`exact_boundary`)
 - **Kod:** `toporlogy.fem.mesh.goals:Goal`, `toporlogy.fem.mesh.goals:force_of_support`, `toporlogy.fem.mesh.goals:mean_displacement`, `toporlogy.fem.mesh.goals:mean_stress`, `toporlogy.fem.mesh.goals:motion_of_point`, `toporlogy.fem.mesh.recovery:goal_error`
 - **Gösterildiği yer:** plane parts with T3 and T6 cells
-- **Göstermediği:** It is no bound: on coarse quadratic cells at sharp corners it was up to 1.42 times the true error, and for a goal made of two motions whose errors take each other away it says little.
+- **Göstermediği:** It is no bound: on coarse quadratic cells at sharp corners it was up to 1.42 times the true error, for the mean motion of a loaded curved face down to 0.56 of it, and for a goal made of two motions whose errors take each other away it says little.
 
 | Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
 |:---|:---|:---|---:|:---|
+| `test_goals_degrees_histories.py::test_gq6_a_thick_tube` (2 durum) | analytic | estimated over true error of the force that widens a thick tube (Lame), the lowest | 0.80 | `docs/foundations/prereg/FD_C06_goals_degrees_histories.md` |
 | `test_goals_degrees_histories.py::test_gq2_estimate_over_true_error` (3 durum) | internal_oracle | estimated over true error of six goals of a part with four sharp corners, T6 cells of 3 mm, the largest | 1.14 | `docs/foundations/prereg/FD_C06_goals_degrees_histories.md` |
 | `test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number` (3 durum) | internal_oracle | true error of a goal on a mesh refined for it to 0.1 per cent, the largest of three, per cent | 0.098 | `docs/foundations/prereg/FD_C06_goals_degrees_histories.md` |
 
@@ -930,7 +931,7 @@ The error of one wanted number (the mean displacement of a face, the force of a 
 
 The error of a state of a history is estimated from its smooth stresses and strains, and a mesh refined for the history does better than an even one with as many cells.
 
-**NOT VERIFIED** (`incomplete`): no evidence from outside the library's own code; no confirmed run of toporlogy.fem.mesh.adapt_history; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-half]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-full]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-half]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-full]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-back]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[large strains-half]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[large strains-full]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[large strains-back]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way[plane strain]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way[round bar]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way[large strains]
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.mesh.adapt_history; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha6_a_hollow_sphere; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-half]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-full]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-half]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-full]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-back]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[large strains-half]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[large strains-full]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[large strains-back]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way[plane strain]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way[round bar]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way[large strains]
 
 - **Denklem:** eta^2 = (|s* - s_h|^2/|s|^2 + |e* - e_h|^2/|e|^2)/2 in the norms of the elastic energy, against the largest state so far (`docs/foundations/prereg/FD_C06_goals_degrees_histories.md`)
 - **Kaynak:** O. C. Zienkiewicz, J. Z. Zhu (1992), not read
@@ -941,6 +942,7 @@ The error of a state of a history is estimated from its smooth stresses and stra
 
 | Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
 |:---|:---|:---|---:|:---|
+| `test_goals_degrees_histories.py::test_ha6_a_hollow_sphere` | analytic | estimated over true error of a perfectly plastic hollow sphere, yielded to half its wall, the lowest | 0.91 | `docs/foundations/prereg/FD_C06_goals_degrees_histories.md` |
 | `test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield` (8 durum) | internal_oracle | estimated over true error at half and full load, two meshes, three parts, the lowest | 0.75 | `docs/foundations/prereg/FD_C06_goals_degrees_histories.md` |
 | `test_goals_degrees_histories.py::test_ha3_refined_on_the_way` (3 durum) | internal_oracle | true error of notched bars whose mesh was refined on the way to a wanted 3 per cent, the largest, per cent | 3.96 | `docs/foundations/prereg/FD_C06_goals_degrees_histories.md` |
 
@@ -1265,7 +1267,7 @@ The solid of a STEP file is meshed with its volume, its faces, its bodies and it
 
 Cells whose change of volume is replaced by its projection on a constant (Q4, H8) or a linear function (Q9, T7, T11) stay as accurate when the material hardly changes its volume, at small and at large strains.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.kernels is not the code of the confirmed run; toporlogy.fem.mesh.model is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.kernels is not the code of the confirmed run; toporlogy.fem.mesh.history is not the code of the confirmed run; toporlogy.fem.mesh.model is not the code of the confirmed run
 
 - **Denklem:** Theta = projection of det F in each cell; W(F_bar) with F_bar = (Theta / det F)^(1/3) F; forces and tangent derived from that energy (`docs/foundations/prereg/FD_M03_rubber.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı

@@ -328,7 +328,8 @@
    "state": "stale",
    "label": "NOT VERIFIED",
    "reasons": [
-    "toporlogy.fem.mesh.stability is not the code of the confirmed run"
+    "toporlogy.fem.mesh.stability is not the code of the confirmed run",
+    "toporlogy.fem.mesh.history is not the code of the confirmed run"
    ]
   },
   {
@@ -419,6 +420,7 @@
    "state": "stale",
    "label": "NOT VERIFIED",
    "reasons": [
+    "toporlogy.fem.mesh.history is not the code of the confirmed run",
     "toporlogy.fem.mesh.part_history is not the code of the confirmed run",
     "toporlogy.solvers.continuation is not the code of the confirmed run"
    ]
@@ -567,6 +569,7 @@
    "state": "stale",
    "label": "NOT VERIFIED",
    "reasons": [
+    "toporlogy.fem.mesh.history is not the code of the confirmed run",
     "toporlogy.fem.mesh.kernels is not the code of the confirmed run"
    ]
   },
@@ -1761,9 +1764,11 @@
    "not_shown": "No adjoint of another program was compared, and no finite strain. One of eight Taylor series misses its registered order (1.76 instead of 1.8).",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.history is not the code of the confirmed run"
+   ]
   },
   {
    "id": "mesh_responses",
@@ -3108,6 +3113,19 @@
    ],
    "evidence": [
     {
+     "test": "tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube",
+     "kind": "analytic",
+     "shows": "estimated over true error of the force that widens a thick tube (Lame), the lowest",
+     "number": "0.80",
+     "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+     "cases": [
+      "force-T3",
+      "force-T6"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
      "test": "tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error",
      "kind": "internal_oracle",
      "shows": "estimated over true error of six goals of a part with four sharp corners, T6 cells of 3 mm, the largest",
@@ -3137,7 +3155,7 @@
     }
    ],
    "scope": "plane parts with T3 and T6 cells",
-   "not_shown": "It is no bound: on coarse quadratic cells at sharp corners it was up to 1.42 times the true error, and for a goal made of two motions whose errors take each other away it says little.",
+   "not_shown": "It is no bound: on coarse quadratic cells at sharp corners it was up to 1.42 times the true error, for the mean motion of a loaded curved face down to 0.56 of it, and for a goal made of two motions whose errors take each other away it says little.",
    "sources": [
     {
      "key": "becker_rannacher_2001",
@@ -3149,8 +3167,9 @@
    "label": "NOT VERIFIED",
    "reasons": [
     "toporlogy.fem.mesh.recovery is not the code of the confirmed run",
-    "no evidence from outside the library's own code",
     "no confirmed run of toporlogy.fem.mesh.goals",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[force-T3]",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[force-T6]",
     "no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T3-6.0]",
     "no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T3-3.0]",
     "no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T6-3.0]",
@@ -3173,6 +3192,16 @@
     "toporlogy.fem.mesh.adapt_history:adapt_history"
    ],
    "evidence": [
+    {
+     "test": "tests/toporlogy/test_goals_degrees_histories.py::test_ha6_a_hollow_sphere",
+     "kind": "analytic",
+     "shows": "estimated over true error of a perfectly plastic hollow sphere, yielded to half its wall, the lowest",
+     "number": "0.91",
+     "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
     {
      "test": "tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield",
      "kind": "internal_oracle",
@@ -3219,8 +3248,8 @@
    "state": "incomplete",
    "label": "NOT VERIFIED",
    "reasons": [
-    "no evidence from outside the library's own code",
     "no confirmed run of toporlogy.fem.mesh.adapt_history",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha6_a_hollow_sphere",
     "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-half]",
     "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-full]",
     "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-half]",
@@ -4704,6 +4733,7 @@
    "label": "NOT VERIFIED",
    "reasons": [
     "toporlogy.fem.mesh.kernels is not the code of the confirmed run",
+    "toporlogy.fem.mesh.history is not the code of the confirmed run",
     "toporlogy.fem.mesh.model is not the code of the confirmed run"
    ]
   }

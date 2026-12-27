@@ -2298,23 +2298,23 @@
    "slow": false
   },
   {
-   "nodeid": "test_goals_degrees_histories.py::test_gq6_a_thick_tube[motion-T3]",
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[motion-T3]",
    "kind": "pre-registered check failed (limit)",
-   "model_backend": "fem/mesh/recovery.py",
-   "reason": "both errors sit in the cells at the loaded curved face, where the smooth stresses are poorest",
+   "model_backend": "tahminci: düzgünleştirilmiş gerilme (fem/mesh/recovery.py)",
+   "reason": "yüklü eğri yüzdeki hücrelerde iki çözümün hatası da en büyük, düzgün gerilme de en zayıf; tahmin gerçeğin 0,56–0,78'i (T3) ve 0,69–0,77'si (T6), sınır 0,6 ve 0,7",
    "risk": "low",
-   "resolution": "the estimate can be a third too low",
-   "record": "FD_C06_goals_degrees_histories",
+   "resolution": "sınır değiştirilmedi; iddia sınırlarında yazılı: yüklü eğri yüzün ortalama hareketinde tahmin üçte bir düşük kalabilir",
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
    "slow": false
   },
   {
-   "nodeid": "test_goals_degrees_histories.py::test_gq6_a_thick_tube[motion-T6]",
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[motion-T6]",
    "kind": "pre-registered check failed (limit)",
-   "model_backend": "fem/mesh/recovery.py",
-   "reason": "both errors sit in the cells at the loaded curved face, where the smooth stresses are poorest",
+   "model_backend": "tahminci: düzgünleştirilmiş gerilme (fem/mesh/recovery.py)",
+   "reason": "yüklü eğri yüzdeki hücrelerde iki çözümün hatası da en büyük, düzgün gerilme de en zayıf; tahmin gerçeğin 0,56–0,78'i (T3) ve 0,69–0,77'si (T6), sınır 0,6 ve 0,7",
    "risk": "low",
-   "resolution": "the estimate can be a third too low",
-   "record": "FD_C06_goals_degrees_histories",
+   "resolution": "sınır değiştirilmedi; iddia sınırlarında yazılı: yüklü eğri yüzün ortalama hareketinde tahmin üçte bir düşük kalabilir",
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
    "slow": false
   }
  ],

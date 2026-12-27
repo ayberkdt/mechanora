@@ -52,7 +52,7 @@
   }
  ],
  "limitations": [
-  "Shown for: plane parts with T3 and T6 cells. Not shown: It is no bound: on coarse quadratic cells at sharp corners it was up to 1.42 times the true error, and for a goal made of two motions whose errors take each other away it says little."
+  "Shown for: plane parts with T3 and T6 cells. Not shown: It is no bound: on coarse quadratic cells at sharp corners it was up to 1.42 times the true error, for the mean motion of a loaded curved face down to 0.56 of it, and for a goal made of two motions whose errors take each other away it says little."
  ],
  "required_claims": [
   {
@@ -61,6 +61,8 @@
    "scope": {
     "check": {
      "set": [
+      "test_goals_degrees_histories.py::test_gq6_a_thick_tube[force-T3]",
+      "test_goals_degrees_histories.py::test_gq6_a_thick_tube[force-T6]",
       "test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T3-6.0]",
       "test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T3-3.0]",
       "test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T6-3.0]",

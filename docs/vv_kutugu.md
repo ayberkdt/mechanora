@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 229 strict xfail (35 tanesi yavaş pakette), 71 atlama noktası.
+Toplam 231 strict xfail (35 tanesi yavaş pakette), 71 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -239,6 +239,8 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_layered_solids.py::test_lm5_shear_between_angle_plies_from_smooth_stresses[angles0]` | pre-registered check failed (limit) | recover_stress, ince H8 | 45/−45 katlar arasında yumuşatılmış gerilme bir yandan %82 yanlış; kayıtlı sınır %6 | low | `joint_stress` %2,1 | docs/foundations/prereg/FD_L02_layered_walls.md | — |
 | `test_layered_solids.py::test_lm5_shear_between_angle_plies_from_smooth_stresses[angles1]` | pre-registered check failed (limit) | recover_stress, ince H8 | 30/50/−20 katlar arasında yumuşatılmış gerilme %30 yanlış; kayıtlı sınır %6 | low | `joint_stress` %0,9 | docs/foundations/prereg/FD_L02_layered_walls.md | — |
 | `test_layered_solids.py::test_lm7_mean_of_the_smooth_stress` | pre-registered check failed (limit) | recover_stress, ince H8 | Serbest kenarda yumuşatılmış gerilmenin ortalaması son iki ağ arasında %7,4 değişiyor; kayıtlı sınır %5 | low | `joint_stress(...).mean` %1,1 | docs/foundations/prereg/FD_L02_layered_walls.md | — |
+| `test_goals_degrees_histories.py::test_gq6_a_thick_tube[motion-T3]` | pre-registered check failed (limit) | tahminci: düzgünleştirilmiş gerilme (fem/mesh/recovery.py) | yüklü eğri yüzdeki hücrelerde iki çözümün hatası da en büyük, düzgün gerilme de en zayıf; tahmin gerçeğin 0,56–0,78'i (T3) ve 0,69–0,77'si (T6), sınır 0,6 ve 0,7 | low | sınır değiştirilmedi; iddia sınırlarında yazılı: yüklü eğri yüzün ortalama hareketinde tahmin üçte bir düşük kalabilir | docs/foundations/prereg/FD_C06_goals_degrees_histories.md | — |
+| `test_goals_degrees_histories.py::test_gq6_a_thick_tube[motion-T6]` | pre-registered check failed (limit) | tahminci: düzgünleştirilmiş gerilme (fem/mesh/recovery.py) | yüklü eğri yüzdeki hücrelerde iki çözümün hatası da en büyük, düzgün gerilme de en zayıf; tahmin gerçeğin 0,56–0,78'i (T3) ve 0,69–0,77'si (T6), sınır 0,6 ve 0,7 | low | sınır değiştirilmedi; iddia sınırlarında yazılı: yüklü eğri yüzün ortalama hareketinde tahmin üçte bir düşük kalabilir | docs/foundations/prereg/FD_C06_goals_degrees_histories.md | — |
 
 ## 2. Atlama noktaları
 

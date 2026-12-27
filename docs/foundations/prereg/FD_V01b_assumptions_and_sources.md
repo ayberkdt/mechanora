@@ -89,3 +89,5 @@ First run (`docs/olcumler/fd_v01b_ilk_kosu.txt`): 11 passed, 16 failed, 1 skippe
 |---|---|---|---|
 | AS18 | a tube under pressure whose ends cannot move, once as a ring in plane strain and once as the section of a body of revolution: all shares of `second_order` against each other | 1e-3 | the same mechanics; both meshes are fine |
 | AS18 | the derivative of follower loads around an axis against differences of the loads | 1e-8 | the loads are a polynomial of the third degree in the displacements |
+
+**Result.** Both met: the shares agree to 1e-9 (−0.0525, 0.0054, −0.0249, 0.0357, 0.0454), and the two examples and the files with a pressure run again.

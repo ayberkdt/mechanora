@@ -2713,6 +2713,28 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "goal_force_closed",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube",
+   "quantity": "estimated over true error of the force that widens a thick tube",
+   "reference": "Lamé",
+   "tolerance": "0.6 to 1.4 (T3), 0.7 to 1.3 (T6)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "history_error_sphere",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_goals_degrees_histories.py::test_ha6_a_hollow_sphere",
+   "quantity": "estimated over true error of a perfectly plastic hollow sphere",
+   "reference": "Hill 1950",
+   "tolerance": "0.6 to 1.4 (measured 0.91, 0.98)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

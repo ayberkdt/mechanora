@@ -40,6 +40,7 @@
    "scope": {
     "check": {
      "set": [
+      "test_goals_degrees_histories.py::test_ha6_a_hollow_sphere",
       "test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-half]",
       "test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-full]",
       "test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-half]",

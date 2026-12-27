@@ -219,6 +219,8 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | edge_crack | published | test_crack_front.py::test_cf5_an_edge_crack_from_a_file | K_I of an edge crack over 0.3 of a strip | polynomial of the handbooks (Tada) | 1 % (measured 0.9 %) | fast | code verification |
 | slanted_crack | analytic | test_crack_front.py::test_cf6_a_slanted_crack_from_a_file | K_I and K_II at both tips of a crack at 45 degrees | closed form | 2 % (measured 0.3 %) | fast | code verification |
 | crack_energy | internal_oracle | test_crack_front.py::test_cf4_the_energy_of_a_growing_crack | J and K along the front of an edge crack in a block | difference of the energies of three lengths | 2 and 4 % (measured 0.6 and 1.6 %) | fast | code verification |
+| goal_force_closed | analytic | test_goals_degrees_histories.py::test_gq6_a_thick_tube | estimated over true error of the force that widens a thick tube | Lamé | 0.6 to 1.4 (T3), 0.7 to 1.3 (T6) | fast | code verification |
+| history_error_sphere | analytic | test_goals_degrees_histories.py::test_ha6_a_hollow_sphere | estimated over true error of a perfectly plastic hollow sphere | Hill 1950 | 0.6 to 1.4 (measured 0.91, 0.98) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 
