@@ -2149,6 +2149,15 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1e-6 (measured 3.2e-9)',
         'fast',
     ),
+    (
+        'overload_of_a_notch',
+        'internal_oracle',
+        'test_life_from_states.py::test_lh2_yielded_once',
+        'life of a notched bar after an overload that leaves compression in the notch',
+        'the count by hand from the states of the solution',
+        '1e-9 (measured 1e-15)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

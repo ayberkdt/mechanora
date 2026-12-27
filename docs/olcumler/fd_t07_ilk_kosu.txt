@@ -1,0 +1,140 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /home/claude/venv/bin/python
+hypothesis profile 'default'
+toporlogy git 86b42753caa1d8714a4be060942742a2b2cbff7d | python 3.13.18 | numpy 2.5.3 | scipy 1.18.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh -, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve -, ykn - | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, platformdirs-4.13.5, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 15 items
+
+tests/toporlogy/test_life_from_states.py::test_lh1_a_linear_history FAILED
+tests/toporlogy/test_life_from_states.py::test_lh2_yielded_once FAILED
+tests/toporlogy/test_life_from_states.py::test_lh3_the_verdict_stays_open[change0-ends with other loads] FAILED
+tests/toporlogy/test_life_from_states.py::test_lh3_the_verdict_stays_open[change1-loads turn at 3.5, 3.8] FAILED
+tests/toporlogy/test_life_from_states.py::test_lh3_the_verdict_stays_open[change2-flows by] FAILED
+tests/toporlogy/test_life_from_states.py::test_lh3_the_verdict_stays_open[change3-does not follow the time] FAILED
+tests/toporlogy/test_life_from_states.py::test_lh3_a_state_that_is_not_reached FAILED
+tests/toporlogy/test_life_from_states.py::test_lh4_the_same_states FAILED
+tests/toporlogy/test_life_from_states.py::test_lh5_beyond_what_is_known FAILED
+tests/toporlogy/test_life_from_states.py::test_lh6_a_joint_with_contact LH6 29297.624221133356 29297.624221133356 [8.5, 24.0] {'tighten': 'ec3b0c8b11ca2645', 'service': '8d00af6c9c4d2989'}
+PASSED
+tests/toporlogy/test_life_from_states.py::test_lh7_refused[states: [low, high, low again]-states: [low, hihg, low again]-fatigue.duty.blocks.1.states-did you mean "high"] PASSED
+tests/toporlogy/test_life_from_states.py::test_lh7_refused[states: [over]-states: []-fatigue.duty.blocks.0.states-has no state] PASSED
+tests/toporlogy/test_life_from_states.py::test_lh7_refused[states: [over]-loads: {pull: 1}-fatigue.duty.blocks.0-do not add] PASSED
+tests/toporlogy/test_life_from_states.py::test_lh7_refused[states: [over]-states: [over], loads: {pull: 1}-fatigue.duty.blocks.0-needs one of states, loads and file] PASSED
+tests/toporlogy/test_life_from_states.py::test_lh8_the_example LH8 PASS 6.642921215587966 FAIL 2.0670606061257457
+PASSED
+
+=================================== FAILURES ===================================
+__________________________ test_lh1_a_linear_history ___________________________
+tests/toporlogy/test_life_from_states.py:43: in test_lh1_a_linear_history
+    a = run(tmp_path, file("law: {type: j2, hardening: 1 GPa}, ", """
+tests/toporlogy/test_life_from_states.py:39: in run
+    return run_analysis(read_analysis(p))
+                        ^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:1549: in read_analysis
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: part.outline.points.4: needs 2 numbers, got 1
+____________________________ test_lh2_yielded_once _____________________________
+tests/toporlogy/test_life_from_states.py:68: in test_lh2_yielded_once
+    o = run(tmp_path, file("law: {type: j2, hardening: 2 GPa}, ", ONCE.replace("TOP", "1.9")))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_life_from_states.py:39: in run
+    return run_analysis(read_analysis(p))
+                        ^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:1549: in read_analysis
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: part.outline.points.4: needs 2 numbers, got 1; history.loads.side: expected a mapping with ramp, hold, table; got 0
+________ test_lh3_the_verdict_stays_open[change0-ends with other loads] ________
+tests/toporlogy/test_life_from_states.py:98: in test_lh3_the_verdict_stays_open
+    o = run(tmp_path, file("law: {type: j2, hardening: 2 GPa}, ", text.replace(*change)))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_life_from_states.py:39: in run
+    return run_analysis(read_analysis(p))
+                        ^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:1549: in read_analysis
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: part.outline.points.4: needs 2 numbers, got 1; history.loads.side: expected a mapping with ramp, hold, table; got 0
+_______ test_lh3_the_verdict_stays_open[change1-loads turn at 3.5, 3.8] ________
+tests/toporlogy/test_life_from_states.py:98: in test_lh3_the_verdict_stays_open
+    o = run(tmp_path, file("law: {type: j2, hardening: 2 GPa}, ", text.replace(*change)))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_life_from_states.py:39: in run
+    return run_analysis(read_analysis(p))
+                        ^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:1549: in read_analysis
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: part.outline.points.4: needs 2 numbers, got 1; history.loads.side: expected a mapping with ramp, hold, table; got 0
+______________ test_lh3_the_verdict_stays_open[change2-flows by] _______________
+tests/toporlogy/test_life_from_states.py:98: in test_lh3_the_verdict_stays_open
+    o = run(tmp_path, file("law: {type: j2, hardening: 2 GPa}, ", text.replace(*change)))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_life_from_states.py:39: in run
+    return run_analysis(read_analysis(p))
+                        ^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:1549: in read_analysis
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: part.outline.points.4: needs 2 numbers, got 1; history.loads.side: expected a mapping with ramp, hold, table; got 0
+______ test_lh3_the_verdict_stays_open[change3-does not follow the time] _______
+tests/toporlogy/test_life_from_states.py:98: in test_lh3_the_verdict_stays_open
+    o = run(tmp_path, file("law: {type: j2, hardening: 2 GPa}, ", text.replace(*change)))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_life_from_states.py:39: in run
+    return run_analysis(read_analysis(p))
+                        ^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:1549: in read_analysis
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: part.outline.points.4: needs 2 numbers, got 1; history.loads.side: expected a mapping with ramp, hold, table; got 0
+_____________________ test_lh3_a_state_that_is_not_reached _____________________
+tests/toporlogy/test_life_from_states.py:106: in test_lh3_a_state_that_is_not_reached
+    o = run(tmp_path, file("law: {type: j2, hardening: 0 GPa}, ", ONCE.replace("TOP", "6.0")))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_life_from_states.py:39: in run
+    return run_analysis(read_analysis(p))
+                        ^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:1549: in read_analysis
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: part.outline.points.4: needs 2 numbers, got 1; history.loads.side: expected a mapping with ramp, hold, table; got 0
+___________________________ test_lh4_the_same_states ___________________________
+tests/toporlogy/test_life_from_states.py:113: in test_lh4_the_same_states
+    o = run(tmp_path, file("law: {type: j2, hardening: 2 GPa}, ", ONCE.replace("TOP", "1.9")))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_life_from_states.py:39: in run
+    return run_analysis(read_analysis(p))
+                        ^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:1549: in read_analysis
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: part.outline.points.4: needs 2 numbers, got 1; history.loads.side: expected a mapping with ramp, hold, table; got 0
+________________________ test_lh5_beyond_what_is_known _________________________
+tests/toporlogy/test_life_from_states.py:121: in test_lh5_beyond_what_is_known
+    o = run(tmp_path, file("law: {type: j2, hardening: 2 GPa}, ", more).replace("range: [1.0e3, 1.0e7]", "range: [9.0e5, 1.1e6]").replace(
+tests/toporlogy/test_life_from_states.py:39: in run
+    return run_analysis(read_analysis(p))
+                        ^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:1549: in read_analysis
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: part.outline.points.4: needs 2 numbers, got 1; history.loads.side: expected a mapping with ramp, hold, table; got 0
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_life_from_states.py::test_lh1_a_linear_history - ...
+FAILED tests/toporlogy/test_life_from_states.py::test_lh2_yielded_once - topo...
+FAILED tests/toporlogy/test_life_from_states.py::test_lh3_the_verdict_stays_open[change0-ends with other loads]
+FAILED tests/toporlogy/test_life_from_states.py::test_lh3_the_verdict_stays_open[change1-loads turn at 3.5, 3.8]
+FAILED tests/toporlogy/test_life_from_states.py::test_lh3_the_verdict_stays_open[change2-flows by]
+FAILED tests/toporlogy/test_life_from_states.py::test_lh3_the_verdict_stays_open[change3-does not follow the time]
+FAILED tests/toporlogy/test_life_from_states.py::test_lh3_a_state_that_is_not_reached
+FAILED tests/toporlogy/test_life_from_states.py::test_lh4_the_same_states - t...
+FAILED tests/toporlogy/test_life_from_states.py::test_lh5_beyond_what_is_known
+========================= 9 failed, 6 passed in 4.55s ==========================

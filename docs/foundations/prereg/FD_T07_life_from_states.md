@@ -27,3 +27,20 @@ Task T07 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3). Lim
 **What the tests can show.** That the numbers are those of the states and the curve. Whether a stress life describes a material that has flowed once is a question for tests of the material.
 
 **Not here.** Lives from strains: the function is there (`core.fatigue.strain_life`), the file does not reach it. Growth under a history of many cycles (ratcheting) is only seen as far as the history goes.
+
+## Result
+
+First run (`docs/olcumler/fd_t07_ilk_kosu.txt`): 6 passed, 9 failed, all nine for the same reason: the drawing of the notched bar in the tests was no valid file. After that the count by hand of LH2 was wrong once: the mean of a shear stress is the trace of the stress, and the test took the shear. No limit was changed, and the library was not.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| LH1 | 1e-13; the same plane and cycles | met |
+| LH2 | 1e-15; 5747 programmes against 630 without the overload | met |
+| LH3 | all five UNVERIFIED with their reasons | met |
+| LH4 | the same | met |
+| LH5 | UNVERIFIED | met |
+| LH6 | the same to the last digit | met |
+| LH7 | as said | met |
+| LH8 | PASS with 6.64, FAIL with 2.07 programmes without the pressing, ratio 3.2 | met |
+
+**Falsifiers.** None spoke.

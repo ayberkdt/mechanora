@@ -1515,11 +1515,20 @@ def _crooked(a: Analysis, model: ElasticModel) -> tuple[ElasticModel, list[dict[
         raise ConfigError(f"the deviation is so large that it turns cells inside out: {e}", "imperfection") from e
 
 
-def analyse(file: str | Path, out: str | Path | None = None, say: Callable[[str], None] = print
+def analyse(file: str | Path, out: str | Path | None = None, say: Callable[[str], None] = print, meshes: int = 0
             ) -> tuple[Outcome, Path, int]:
-    """Read, run and write (module notes): the outcome, its folder, and 0, or 1 where something needs a look."""
+    """Read, run and write (module notes): the outcome, its folder, and 0, or 1 where something needs a look.
+    ``meshes``: on so many, for an order of convergence and an error budget (:mod:`~toporlogy.execution.mesh_study`)."""
     a = read_analysis(file)
-    outcome = run_analysis(a, say)
+    if meshes:
+        from toporlogy.execution.mesh_study import describe_study, study_meshes
+        study = study_meshes(a, meshes, say=say)
+        outcome = study.runs[0]
+        outcome.summary["mesh study"] = study.told
+        if any(q["verdict"] != "PASS" for q in study.limits):
+            outcome.summary["status"] = "check"
+    else:
+        outcome = run_analysis(a, say)
     o = a.spec["output"]
     folder = Path(out) if out is not None else new_folder(o["folder"], a.name)
     folder.mkdir(parents=True, exist_ok=True)
@@ -1545,6 +1554,9 @@ def analyse(file: str | Path, out: str | Path | None = None, say: Callable[[str]
         write_analysis_report(folder / "report.html", outcome)
     for line in describe(outcome.summary):
         say(line)
+    if meshes:
+        for line in describe_study(outcome.summary["mesh study"]):
+            say(line)
     say(f"written to {folder}")
     return outcome, folder, EXIT_OK if outcome.summary["status"] == "ok" else EXIT_CHECK
 

@@ -1678,8 +1678,9 @@ CLAIMS: tuple[Claim, ...] = (
         "Creep and other laws that act over time in a hot part; a Poisson's ratio that changes; a measured part."),
     Claim(
         "part_life",
-        "The damage of a programme of loads in an elastic part is that of its load cases added with their factors: the "
-        "cycles are counted as two published codes count them, and the place and the plane are the worst ones.",
+        "The damage of a programme of loads in an elastic part is that of its load cases added with their factors, in "
+        "a part that has yielded that of its finished states: the cycles are counted as two published codes count "
+        "them, and the place and the plane are the worst ones.",
         "sigma(t) = sum_c f_c(t) sigma_c; D = sum n_i / N(s_i); count(B1 n1 times, ...) = sum (n_b - 1) count(B_b) + "
         "count(B1 B2 ...)",
         P + "FD_F03_life.md",
@@ -1694,6 +1695,9 @@ CLAIMS: tuple[Claim, ...] = (
          Evidence(T + "test_part_life.py::test_lp5_a_record_against_another_code", "external_solver",
                   "damage of a bar under a record of 400 states against fatpack, relative", "2.3e-13",
                   P + "FD_F03_life.md", shares=("the stress of the bar is ours",)),
+         Evidence(T + "test_life_from_states.py::test_lh2_yielded_once", "internal_oracle",
+                  "programmes that a notched bar bears after an overload, as counted by hand from its states", "5747",
+                  P + "FD_T07_life_from_states.md"),
          Evidence(T + "test_part_life.py::test_lp7_out_of_phase", "analytic",
                   "amplitude of the worst plane under tension and shear out of phase, relative", "5.6e-6",
                   P + "FD_F03_life.md", ("100.0-80.0", "100.0-40.0", "60.0-90.0")),

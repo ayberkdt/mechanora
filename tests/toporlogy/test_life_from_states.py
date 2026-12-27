@@ -16,7 +16,10 @@ name: bar
 units: {length: mm, force: N}
 part:
   type: drawing
-  outline: {type: polygon, points: [[0, 0], [40, 0], [40, 9], [23, 9], {arc: [17, 9], through: [20, 6]}, [0, 9]]}
+  outline:
+    type: path
+    start: [0, 0]
+    moves: [{to: [40, 0]}, {to: [40, 9]}, {to: [23, 9]}, {to: [17, 9], through: [20, 6], name: notch}, {to: [0, 9]}, {to: start}]
 mesh: {size: 3, element: T6}
 thickness: 5
 material: {E: 200 GPa, nu: 0.3, yield: 300 MPa, LAWfatigue: {strength: 200 MPa, life: 1.0e6, k: 6, range: [1.0e3, 1.0e7], mean: swt}}
@@ -58,7 +61,7 @@ fatigue: {duty: {blocks: [{cycles: 500, states: [a, b, c, d]}]}}""").replace("yi
 
 ONCE = """
 history:
-  loads: {pull: {table: [[0, 0], [1, TOP], [2, 0.2], [3, 1.2], [4, 0.2]]}, side: 0}
+  loads: {pull: {table: [[0, 0], [1, TOP], [2, 0.2], [3, 1.2], [4, 0.2]]}, side: {table: [[0, 0]]}}
   step: 0.1
   report: {over: 1, low: 2, high: 3, low again: 4}
 fatigue: {duty: {blocks: [{states: [over]}, {cycles: 1000, states: [low, high, low again]}]}}"""
@@ -75,10 +78,12 @@ def test_lh2_yielded_once(tmp_path):
     x = plane_signal(six, p, t["kind"], np.array(t["normal"]), np.array(t["direction"]))
     curve = LifeCurve.line(200.0, 1e6, 6.0, (1e3, 1e7), mean="swt")
 
-    def damage(x):
-        amplitude, mean = closed_cycles(x)
-        return float(np.sum(curve.damage(amplitude, mean, np.ones(len(amplitude)))))
-    total = 999.0 * damage(x[1:]) + damage(x)
+    mean = x if t["kind"] == "normal" else six[:, :3].sum(axis=1)                     # of a shear stress: that of the trace
+
+    def damage(x, m):
+        i, j = (k[0][k[0] >= 0] for k in closed_cycles(x))
+        return sum(1.0 / float(curve.cycles(curve.equivalent(0.5 * abs(x[a] - x[b]), 0.5 * (m[a] + m[b])))) for a, b in zip(i, j, strict=True))
+    total = 999.0 * damage(x[1:], mean[1:]) + damage(x, mean)
     o2 = run(tmp_path, file("law: {type: j2, hardening: 2 GPa}, ", ONCE.replace("TOP", "1.2")))
     plain = o2.summary["fatigue"][0]
     print("LH2", t["life"], 1.0 / total, "without the overload", plain["life"], t["open"], plain["open"], float(o.plastic("over").max()))

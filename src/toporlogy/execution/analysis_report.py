@@ -313,6 +313,42 @@ def _limits(r: Mapping[str, Any]) -> str:
                                   rows, (2, 3, 4, 5)) + text)
 
 
+def _meshes(r: Mapping[str, Any]) -> str:
+    """The study on several meshes: what the numbers do, and every share of what they may be off by."""
+    if "mesh study" not in r:
+        return ""
+    t = r["mesh study"]
+    size = [m["size"] for m in t["meshes"]]
+    rows, curves = [], ""
+    for q in (*t["limits"], *t["results"]):
+        numbers = all(isinstance(v, int | float) for v in q["values"])
+        rows.append([_e(q["what"]) + (f"<br><span class=dim>{_e(q['case'])}</span>" if q["case"] else ""),
+                     *(_n(v) for v in q["values"]), "–" if q["order"] is None else f"{q['order']:.2f}",
+                     _n(q["limit"]), "unknown" if q["uncertainty"] is None else "± " + _n(q["uncertainty"]),
+                     _e(q["why"])])
+        if numbers and len(curves) < 60_000:
+            x, y = list(size), [float(v) for v in q["values"]]
+            if q["limit"] is not None:
+                x, y = [0.0, *x], [q["limit"], *y]
+            curves += _curve(q["what"] + (f", {q['case']}" if q["case"] else ""), "size of the cells", x, y, zero=False)
+    n = len(t["meshes"])
+    head = ["number", *(f"{m['cells']} cells" for m in t["meshes"]), "order", "tends to", "cells", "why"]
+    text = _table(head, rows, tuple(range(1, n + 4)))
+    budget = []
+    for q in t["limits"]:
+        for i, s in enumerate(q["shares"]):
+            first = "" if i else f"<span class='v {q['verdict']}'>{q['verdict']}</span> {_e(q['what'])}"
+            budget.append([first, _e(s["source"]), "unknown" if s["size"] is None else _n(s["size"]), _e(s["known"]),
+                           _e(s["basis"])])
+        budget.append(["", "<b>sum of the known</b>", _n(q.get("total")), "", _e(q["verdict why"])])
+    text += "<h3>What the limits may be off by</h3>" + _table(["limit", "share", "size", "known by", "basis"], budget,
+                                                              (2,))
+    return _card("On several meshes", text + f"<div class=curves>{curves}</div><p class=dim>The point at size zero is "
+                 "the extrapolated value. The uncertainty of the cells is 1.25 times the distance to it, and is given "
+                 "only where the numbers follow an order. Shares are added as they are; an estimate is no bound, and "
+                 "what is unknown is not in the sum.</p>")
+
+
 def _cases(r: Mapping[str, Any]) -> str:
     rows = [[_e(k), _n(c["largest displacement"]), _n(c["largest von Mises stress"]), _at(c["stress at"]),
              f"{100 * c['stress spread']:.1f} %", f"{100 * c['energy error']:.2f} %", f"{c['balance error']:.0e}"]
@@ -835,6 +871,7 @@ def write_analysis_report(path: str | Path, o: Outcome) -> Path:
     body = [f"<h1>{_e(r['name'])}</h1><p>{tag} <span class=dim>analysis with toporlogy</span></p>"]
     if r["limits"]:
         body.append(_limits(r))
+        body.append(_meshes(r))
     body.append(view)
     if r["cases"]:
         body.append(_cases(r))
