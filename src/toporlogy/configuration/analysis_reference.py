@@ -30,7 +30,8 @@ SAYS: dict[str, dict[str, str]] = {
     "part": {
         "rectangle": "regular grid of a rectangle; sides `left right bottom top`",
         "box": "regular grid of a box; faces `left right bottom top back front`",
-        "drawing": "plane part with a drawn outline, holes, regions inside and named points (`marks`)",
+        "drawing": "plane part with a drawn outline, holes, regions inside, named points (`marks`) and `lines` that "
+                   "the cells follow (points, or a path), such as a crack",
         "extruded": "a drawing pushed up in z; the sides keep their names, the ends are `lower` and `upper`; `layers` "
                     "with own heights and regions make steps",
         "wall": "a wall of one thickness along `line`, the middle of it, pushed up in z, for profiles, tubes and "
@@ -109,6 +110,8 @@ SAYS: dict[str, dict[str, str]] = {
                 "`safety` times as often with a scatter factor; UNVERIFIED where the answer needs the life curve "
                 "beyond its data",
         "temperature": "`max`, `min` or `mean`; of heat in time the largest or smallest of all steps",
+        "crack": "K = sqrt(E' G) of all modes at the worst place of a front against the toughness `upper` (such as 30 "
+                 "MPa*m^0.5); UNVERIFIED where the faces press on each other or the plastic zone is not small",
         "joint": "between two regions that touch, such as two plies: `shear` along their face or `normal` to it (what "
                  "pulls it open), from the forces that they put on each other; where the joint ends at the surface it "
                  "has no finite value, a mean over a distance (`average`) has",
@@ -123,6 +126,7 @@ SAYS: dict[str, dict[str, str]] = {
                    "in space (y is the part of `up` across the normal), N of a body of revolution; moments about the "
                    "centroid or `about`; `region`: only there",
         "joint": "`shear` or `normal` between two regions, as for limits",
+        "crack": "K_I, K_II, K_III and K of all modes at the worst place; along the whole front in results.json",
         "line": "from one side of a wall to the other: membrane, membrane with bending, and all of the stress at both "
                 "ends; `through`, `along` and `across`: normal stresses in the axes of the line"},
     "goal": {
@@ -159,6 +163,10 @@ SAYS: dict[str, dict[str, str]] = {
         "time": "of `heat`: `time: {step: 0.5 s, report: {warm: 10 s, end: 5 min}}` follows the temperatures from "
                 "`start` through the times of the report; the boundaries act from the first moment on",
         "source": "heat made per volume",
+        "cracks": "by name: a `face`, that is one of the `lines` of a drawing or a named side of a region in it, or "
+                  "the face `between` two regions, where its places lie in the ranges `where: {x: [0, 10]}`. The cells "
+                  "are opened there; `NAME_a` and `NAME_b` are its faces, b the upper one. `radii` of the rings "
+                  "around the front (default: four, up to six cells wide)",
         "layers": "of an extruded part, from below; with an `angle` (degrees from x towards y) a layer turns the "
                   "directions of its material, and with a `name` it is a region of its own",
         "plies": "of a part `wall`, in place of `thickness`: from the face `right` to `left`, in a closed wall from "

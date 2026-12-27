@@ -22,6 +22,7 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`notched_bar.yaml`](notched_bar.yaml) | round bar with a groove, overloaded once and released; mesh refined for the whole `history` (`solve.error`) | 74 T6 | passes; the groove keeps a compressive stress of 346 MPa |
 | [`thin_channel.yaml`](thin_channel.yaml) | channel of 2 mm sheet pressed on its web: buckling by bending and by twisting, with flat cells that bend like plates (part `wall`, `mesh.thin`) | 1 120 H8 | passes; it bends at 11.9 times the load and turns at 22.3 |
 | [`layered_tube.yaml`](layered_tube.yaml) | tube of six carbon plies, pressed and twisted: stress along the fibres, shear between two plies, buckling (`orthotropic`, `plies`, `joint`) | 5 184 H8 | passes; it buckles at 3.9 times the load |
+| [`cracked_hole.yaml`](cracked_hole.yaml) | crack of 4 mm at the edge of a bolt hole: K at its tip against the toughness (`lines`, `cracks`) | 638 T6 | passes with a reserve factor of 1.4 |
 | [`rubber_bush.yaml`](rubber_bush.yaml) | rubber with large strains, a pressure that turns with its walls: a `history` with `large` | 668 T7 | passes |
 | [`bridge_bearing.yaml`](bridge_bearing.yaml) | rubber with two steel plates in it under the weight of a bridge that moves sideways: a material that hardly changes its volume | 1 946 T7 | passes, reserve factor 1.46 |
 | [`printed_lug.yaml`](printed_lug.yaml) | a lug of printed metal that yields earlier along the direction in which it was built (published yield stresses): `law: {type: hill}`, stresses on the plane of the layers | 412 T6 | passes, reserve factor 1.09 |
@@ -52,10 +53,10 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 |---|---|---|
 | `rectangle` | **size**, **cells**, origin | regular grid of a rectangle; sides `left right bottom top` |
 | `box` | **size**, **cells**, origin | regular grid of a box; faces `left right bottom top back front` |
-| `drawing` | **outline**, holes, inside, marks, region = part | plane part with a drawn outline, holes, regions inside and named points (`marks`) |
-| `extruded` | **outline**, holes, inside, marks, region = part, height, n = 1, layers, start | a drawing pushed up in z; the sides keep their names, the ends are `lower` and `upper`; `layers` with own heights and regions make steps |
+| `drawing` | **outline**, holes, inside, marks, lines, region = part | plane part with a drawn outline, holes, regions inside, named points (`marks`) and `lines` that the cells follow (points, or a path), such as a crack |
+| `extruded` | **outline**, holes, inside, marks, lines, region = part, height, n = 1, layers, start | a drawing pushed up in z; the sides keep their names, the ends are `lower` and `upper`; `layers` with own heights and regions make steps |
 | `wall` | **line**, thickness, through = 1, plies, **height**, n, start | a wall of one thickness along `line`, the middle of it, pushed up in z, for profiles, tubes and curved shells: a list of points, a polyline, a path that may end anywhere, or a closed outline. `through` rows of cells through the wall, `n` along z (default: from the size). Faces `left right start end` as seen along the line, `inner outer` of a closed one, `lower upper`; a piece of the line with a name is a region with the faces `NAME.left` … |
-| `revolved` | **outline**, holes, inside, marks, region = part, angle = 360.0, n = 24 | a drawing in (radius, z) turned about z; the cuts are `start` and `end` |
+| `revolved` | **outline**, holes, inside, marks, lines, region = part, angle = 360.0, n = 24 | a drawing in (radius, z) turned about z; the cuts are `start` and `end` |
 | `solid` | **shapes**, faces, bounds, sharp = 40.0 | shapes joined and cut in order, filled with tetrahedra of one size, or with `mesh: {program: gmsh}` with cells whose size changes from place to place; `faces` names faces by shapes; edges sharper than `sharp` degrees are kept |
 | `file` | **path**, scale = 1.0, names | a mesh from gmsh (.msh), Abaqus or CalculiX (.inp); `names` renames its sets |
 | `step` | **path**, scale = 1.0, names | a solid of a CAD program (.step), meshed by gmsh (`pip install "toporlogy[mesh]"`). Its faces are `face1`, `face2`, …: `analyse FILE --check` lists them with their kind, size and centre, and `names: {bore: 15, holes: [11, 12]}` gives them names. Several bodies are the regions of the mesh |
@@ -159,6 +160,7 @@ inside a drawing.
 | `buckling` | **buckling**, **lower** | load case of the section `buckling` and the smallest factor that is allowed; the limit counts for its first factor |
 | `life` | **life**, **lower**, safety = 1.0, where, region | name of a programme of the section `fatigue` and how often it must be borne at least (`lower`), `safety` times as often with a scatter factor; UNVERIFIED where the answer needs the life curve beyond its data |
 | `temperature` | **temperature**, upper, lower, where | `max`, `min` or `mean`; of heat in time the largest or smallest of all steps |
+| `crack` | **crack**, **upper**, safety = 1.0, cases | K = sqrt(E' G) of all modes at the worst place of a front against the toughness `upper` (such as 30 MPa*m^0.5); UNVERIFIED where the faces press on each other or the plastic zone is not small |
 | `joint` | **joint**, **between**, **upper**, safety = 1.0, average, cases | between two regions that touch, such as two plies: `shear` along their face or `normal` to it (what pulls it open), from the forces that they put on each other; where the joint ends at the surface it has no finite value, a mean over a distance (`average`) has |
 | `line` | **line**, stress = von_mises, take = linear, **upper**, safety = 1.0, cases | from one side of a wall to the other: its `membrane` part, or `linear` (membrane and bending, the larger end); also beside a sharp corner |
 
@@ -178,6 +180,7 @@ inside a drawing.
 | `section` | **section**, **normal**, up, about, region, name | what passes through the cut at a point with a normal: N, V, M in the plane, N, Vy, Vz, T, My, Mz in space (y is the part of `up` across the normal), N of a body of revolution; moments about the centroid or `about`; `region`: only there |
 | `line` | **line**, stress = von_mises, name | from one side of a wall to the other: membrane, membrane with bending, and all of the stress at both ends; `through`, `along` and `across`: normal stresses in the axes of the line |
 | `joint` | **joint**, **between**, average, name | `shear` or `normal` between two regions, as for limits |
+| `crack` | **crack**, name | K_I, K_II, K_III and K of all modes at the worst place; along the whole front in results.json |
 
 ### Goals of the refinement
 
@@ -204,6 +207,7 @@ inside a drawing.
 | `heat` | boundaries, source, reference, start, time | see above; `reference`: the temperature without stress; `start`: the temperature at the time 0 |
 | `time` | **step**, **report** | of `heat`: `time: {step: 0.5 s, report: {warm: 10 s, end: 5 min}}` follows the temperatures from `start` through the times of the report; the boundaries act from the first moment on |
 | `source` | value, field, region | heat made per volume |
+| `cracks` | face, between, where, radii | by name: a `face`, that is one of the `lines` of a drawing or a named side of a region in it, or the face `between` two regions, where its places lie in the ranges `where: {x: [0, 10]}`. The cells are opened there; `NAME_a` and `NAME_b` are its faces, b the upper one. `radii` of the rings around the front (default: four, up to six cells wide) |
 | `layers` | **height**, n = 1, regions, angle, name | of an extruded part, from below; with an `angle` (degrees from x towards y) a layer turns the directions of its material, and with a `name` it is a region of its own |
 | `plies` | **thickness**, angle, n = 1, name | of a part `wall`, in place of `thickness`: from the face `right` to `left`, in a closed wall from `inner` to `outer`; `angle` in degrees from z towards the direction of the line, `n` rows of cells; each is a region (`ply1`, … without a `name`) |
 | `orthotropic` | **E**, **nu**, **G**, alpha, axis, normal | of a material with directions of its own (fibres, grain, rolled sheet), in place of `E`, `nu` and `alpha`: `E` (E1, E2, E3), `nu` (nu12, nu13, nu23; nu12 = -e2/e1 when pulled along 1), `G` (G12, G13, G23), `alpha` along 1, 2, 3. In plies 1 is turned by their angle and 3 goes through the wall; elsewhere 1 is `axis` (default x) and 3 `normal` (default z) |
@@ -246,6 +250,8 @@ Every report says what its calculation takes for granted. Some of it the program
 | `miner` | Damages add up, and the order of the loads does not count (Miner's rule). | for you to judge |
 | `plane_of_the_material` | The normal stress, or twice the shear stress, of a plane of the material counts against a curve from bars in tension. | for you to judge |
 | `programme_repeats` | The programme of loads comes again without end. | for you to judge |
+| `small_scale_yielding` | The metal yields only in a zone around the tip of the crack that is small against the crack and the material around it. | calculated |
+| `closed_faces_are_free` | The faces of the crack do not press on each other. | calculated |
 <!-- reference: end -->
 
 Shapes of a `solid` part: `box`, `ball`, `cylinder`, `capsule`, `halfspace`, `prism`, `slot`, `cone`, `torus`, `extruded` and `revolved` drawings, `surface` (an STL file); made from others: `moved`, `turned`, `mirrored`, `scaled`, `repeated`, `grown`, `hollow`, `blended`, `group`; `op: cut` takes away, `op: intersect` keeps what is common. `python -m toporlogy list shape` prints their keys.

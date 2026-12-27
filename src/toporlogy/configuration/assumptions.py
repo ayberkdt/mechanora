@@ -259,6 +259,15 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
      "In a block of loads all stresses grow together.", "condition",
      "Stresses out of phase turn the principal axes and need a criterion that searches the planes."),
     # ---------------------------------------------------------------- cracks and laminates
+    ("small_scale_yielding",
+     "The metal yields only in a zone around the tip of the crack that is small against the crack and the material "
+     "around it.", "condition",
+     "Then K decides whether the crack runs. In a tough or thin part it yields far around the tip first, and a limit "
+     "on K says nothing."),
+    ("closed_faces_are_free",
+     "The faces of the crack do not press on each other.", "condition",
+     "A crack under pressure closes; its faces carry the load, and K_I < 0 of a calculation without contact has no "
+     "meaning."),
     ("pure_opening",
      "The crack opens and does not slide.", "condition",
      "With sliding the energy that the crack needs is another one, usually larger."),
@@ -424,6 +433,8 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
     first_three_terms=(T + "test_assumptions.py::test_as3_what_it_says_beforehand",),
     quasi_static=(T + "test_assumptions.py::test_as10_a_load_that_comes_slowly",),
     dead_loads=(T + "test_assumptions.py::test_as5_a_ring_in_water",),
+    small_scale_yielding=(T + "test_crack_front.py::test_cf8_units_and_refusals",),
+    closed_faces_are_free=(T + "test_crack_front.py::test_cf7_a_buried_flaw_from_a_file",),
 )
 
 OF_AN_ANALYSIS = ("small_displacements", "linear_elastic", "dead_loads", "quasi_static", "rigid_supports",
@@ -431,9 +442,9 @@ OF_AN_ANALYSIS = ("small_displacements", "linear_elastic", "dead_loads", "quasi_
                   "isotropic_stiffness", "constant_properties", "free_faces_at_the_corner",
                   "one_material_within_the_distance", "isotropic_hardening", "small_strains", "steady_heat",
                   "boundaries_from_the_start", "no_latent_heat", "constant_heat_properties", "elastic_cycles", "miner",
-                  "plane_of_the_material", "programme_repeats")
+                  "plane_of_the_material", "programme_repeats", "small_scale_yielding", "closed_faces_are_free")
 """Those that an analysis file can bring with it; its section ``assumptions`` may give a reason for each."""
 
 CALCULATED = ("small_displacements", "linear_elastic", "dead_loads", "small_strains", "elastic_cycles",
-              "straight_before_it_buckles")
+              "straight_before_it_buckles", "small_scale_yielding", "closed_faces_are_free")
 """Those of them that the program looks at itself, as far as the file gives what it needs."""

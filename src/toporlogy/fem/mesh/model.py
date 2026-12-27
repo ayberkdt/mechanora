@@ -1226,6 +1226,9 @@ def _describe(X: np.ndarray, U: np.ndarray, piece: int, pieces: int) -> str:
 
 def interface_facets(mesh: Mesh, a: str, b: str) -> np.ndarray:
     """Facets of the region ``a`` that it shares with the region ``b``."""
+    for name in (a, b):
+        if name not in mesh.regions:
+            raise ModelError(f"no region {name!r}; the mesh has {', '.join(mesh.regions) or 'none'}")
     pairs, keys = mesh._all_facets()
     tag = mesh.cell_tags[pairs[:, 0]]
     _, back = np.unique(keys, axis=0, return_inverse=True)

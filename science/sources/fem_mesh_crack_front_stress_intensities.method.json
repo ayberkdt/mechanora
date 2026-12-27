@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_crack_front_stress_intensities",
+ "summary": "The response of every front of the crack ``name`` (module notes). ``radii``: of the tubes, default four between half and all of five cells or of the way to the next surface.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.crack_front.stress_intensities"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-RICE-1968",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "path-independent integral and its form over a domain; the interaction with an auxiliary field and the term for a curved front were derived here, the papers were not read; reading: not read"
+  },
+  {
+   "reference_id": "REF-SHIH-1986",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "path-independent integral and its form over a domain; the interaction with an auxiliary field and the term for a curved front were derived here, the papers were not read; reading: abstract only"
+  }
+ ]
+}

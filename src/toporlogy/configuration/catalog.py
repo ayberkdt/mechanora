@@ -1861,6 +1861,42 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1e-4 (measured 3e-7)',
         'fast',
     ),
+    (
+        'round_crack',
+        'analytic',
+        'test_crack_front.py::test_cf3_a_round_crack',
+        'K_I, K_II, K_III along a round crack under tension, pressure on its faces and shear',
+        'closed solutions for an endless body',
+        '5 % (measured 4.5 %, finer 2.8 %)',
+        'fast',
+    ),
+    (
+        'edge_crack',
+        'published',
+        'test_crack_front.py::test_cf5_an_edge_crack_from_a_file',
+        'K_I of an edge crack over 0.3 of a strip',
+        'polynomial of the handbooks (Tada)',
+        '1 % (measured 0.9 %)',
+        'fast',
+    ),
+    (
+        'slanted_crack',
+        'analytic',
+        'test_crack_front.py::test_cf6_a_slanted_crack_from_a_file',
+        'K_I and K_II at both tips of a crack at 45 degrees',
+        'closed form',
+        '2 % (measured 0.3 %)',
+        'fast',
+    ),
+    (
+        'crack_energy',
+        'internal_oracle',
+        'test_crack_front.py::test_cf4_the_energy_of_a_growing_crack',
+        'J and K along the front of an edge crack in a block',
+        'difference of the energies of three lengths',
+        '2 and 4 % (measured 0.6 and 1.6 %)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

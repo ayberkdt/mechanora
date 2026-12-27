@@ -112,3 +112,7 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | [L02](../foundations/prereg/FD_L02_layered_walls.md) | analiz dosyası | yeni `material.orthotropic`, `wall.plies`, `extruded.layers` içinde `angle` ve `name`; gerilme `s11`, `s22`, `s12`; sonuç ve sınır `joint` | lifli ve katmanlı parçalar dosyadan kurulamıyordu |
 | [L02](../foundations/prereg/FD_L02_layered_walls.md) | `toporlogy.fem.mesh` | yeni `directions`, `joints`; `ElasticModel(axes=…)`; `wall_along` katman kalınlıkları ve adları alıyor | yukarıdaki işler |
 | [L02](../foundations/prereg/FD_L02_layered_walls.md) | CalculiX uyarlayıcısı | eksenleri döndürülmüş malzemeleri ve genleşmelerini veriyor | bağımsız karşılaştırma |
+| [F05](../foundations/prereg/FD_F05_cracks.md) | analiz dosyası | yeni bölüm `cracks`, sonuç ve sınır `crack`; çizimlerde yeni `lines`; `extruded.layers` adları çizimde birden çok bölge varsa `BÖLGE.AD` | çatlak analizi dosyadan yapılamıyordu |
+| [F05](../foundations/prereg/FD_F05_cracks.md) | birimler | yarım üsler (`MPa*m^0.5`) | kırılma tokluğu |
+| [F05](../foundations/prereg/FD_F05_cracks.md) | `toporlogy.fem.mesh`, `core.drawing` | yeni `crack_front`; `Outline.line` | yukarıdaki işler |
+| [F05](../foundations/prereg/FD_F05_cracks.md) | uyarılar | açılan bir çatlağın ya da civata kesiğinin iki yüzü artık `gap` uyarısı vermiyor | istenen bir açıklık |

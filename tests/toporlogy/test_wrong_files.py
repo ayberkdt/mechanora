@@ -150,6 +150,20 @@ loads: [{type: traction, where: upper, value: [0, 0, 1]}, {type: temperature, ch
 results: [{stress: s11, region: in}, {joint: normal, between: [in, ply2], average: 3, name: peel}]
 limits: [{joint: shear, between: [in, ply2], upper: 10 MPa, safety: 1.5, cases: [load]}]
 """,
+    "crack": """
+units: {length: mm, force: N}
+part:
+  type: drawing
+  outline: {type: rectangle, lo: [0, 0], hi: [40, 30]}
+  lines: {slit: {type: polyline, points: [[0, 15], [10, 15]]}, scribe: [[20, 5], [30, 5]]}
+mesh: {size: 8, near: {slit: 2.5}}
+material: {E: 210 GPa, nu: 0.3, yield: 500 MPa}
+cracks: {slit: {face: slit, where: {x: [0, 10], y: [10, 20]}, radii: [5, 8]}}
+supports: [{type: fixed, where: bottom}]
+loads: [{type: traction, where: top, value: [0, 10]}]
+results: [{crack: slit, name: K}]
+limits: [{crack: slit, upper: 20 MPa*m^0.5, safety: 1.5, cases: [load]}]
+""",
     "walls": """
 units: {length: mm, force: N}
 part:

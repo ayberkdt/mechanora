@@ -695,7 +695,7 @@ class Analysis:
                     raise MeshProblem(str(e), f"connections.{i}") from e
         for name, k in self.spec["cracks"].items():
             try:
-                whole = open_crack(whole, self._crack_facets(whole, k), name)
+                whole = open_crack(whole, self._crack_facets(whole, k), name, below=k["face"] is not None)
             except ValueError as e:
                 raise MeshProblem(str(e), f"cracks.{name}") from e
         return bubbled(whole) if whole.element in MIDDLE and self.holds_volume else whole

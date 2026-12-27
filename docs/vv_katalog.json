@@ -2669,6 +2669,50 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "round_crack",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack",
+   "quantity": "K_I, K_II, K_III along a round crack under tension, pressure on its faces and shear",
+   "reference": "closed solutions for an endless body",
+   "tolerance": "5 % (measured 4.5 %, finer 2.8 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "edge_crack",
+   "kind": "published",
+   "test": "tests/toporlogy/test_crack_front.py::test_cf5_an_edge_crack_from_a_file",
+   "quantity": "K_I of an edge crack over 0.3 of a strip",
+   "reference": "polynomial of the handbooks (Tada)",
+   "tolerance": "1 % (measured 0.9 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "slanted_crack",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_crack_front.py::test_cf6_a_slanted_crack_from_a_file",
+   "quantity": "K_I and K_II at both tips of a crack at 45 degrees",
+   "reference": "closed form",
+   "tolerance": "2 % (measured 0.3 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "crack_energy",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_crack_front.py::test_cf4_the_energy_of_a_growing_crack",
+   "quantity": "J and K along the front of an edge crack in a block",
+   "reference": "difference of the energies of three lengths",
+   "tolerance": "2 and 4 % (measured 0.6 and 1.6 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

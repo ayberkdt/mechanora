@@ -3435,6 +3435,90 @@
    ]
   },
   {
+   "id": "stress_intensities",
+   "statement": "K_I, K_II and K_III at the tip or along the front of a plane crack in an elastic part follow from an integral over a tube around it, for a front of any shape.",
+   "equation": "K = E' I / (2 L), I = integral((s_ij ua_i,k + sa_ij u_i,k - s:ea delta_kj) q_k,j + sa_ij,j u_i,k q_k) - the same over the faces of the crack and the ends of the front",
+   "written_in": "docs/foundations/prereg/FD_F05_cracks.md",
+   "assumptions": [
+    "small_displacements",
+    "linear_elastic",
+    "isotropic_stiffness",
+    "closed_faces_are_free"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.crack_front:stress_intensities",
+    "toporlogy.fem.mesh.crack_front:open_crack",
+    "toporlogy.fem.mesh.crack_front:crack_fronts"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack",
+     "kind": "analytic",
+     "shows": "largest error of K_I, K_II, K_III along a round crack under tension, pressure and shear, per cent of the largest K",
+     "number": "4.5",
+     "record": "docs/foundations/prereg/FD_F05_cracks.md",
+     "cases": [
+      "tension",
+      "pressure",
+      "shear"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_crack_front.py::test_cf5_an_edge_crack_from_a_file",
+     "kind": "published",
+     "shows": "K_I of an edge crack over the polynomial of the handbooks",
+     "number": "0.9915",
+     "record": "docs/foundations/prereg/FD_F05_cracks.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_crack_front.py::test_cf4_the_energy_of_a_growing_crack",
+     "kind": "internal_oracle",
+     "shows": "J along the front over the energy that a longer crack sets free",
+     "number": "0.994",
+     "record": "docs/foundations/prereg/FD_F05_cracks.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "plane cracks in one isotropic material, T6 and T10 cells of a fifth of the crack or less",
+   "not_shown": "The numbers go up and down by a few per cent from node to node of a front. Cracks between two materials, contact of the faces, temperature and weight inside the tube are refused. No measured K was compared, and no crack grows.",
+   "sources": [
+    {
+     "key": "rice_1968",
+     "used": ""
+    },
+    {
+     "key": "shih_1986",
+     "used": ""
+    },
+    {
+     "key": "tada_paris_irwin_2000",
+     "used": ""
+    },
+    {
+     "key": "he_hutchinson_2000",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.fem.mesh.crack_front",
+    "no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[tension]",
+    "no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[pressure]",
+    "no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[shear]",
+    "no result of tests/toporlogy/test_crack_front.py::test_cf5_an_edge_crack_from_a_file",
+    "no result of tests/toporlogy/test_crack_front.py::test_cf4_the_energy_of_a_growing_crack"
+   ]
+  },
+  {
    "id": "large_models",
    "statement": "The multigrid solver for general meshes gives the displacements and frequencies of the direct solvers, with a number of iterations that hardly grows with the size.",
    "equation": "conjugate gradients with smoothed aggregation on the rigid motions, quadratic cells over their linear ones",
@@ -3976,6 +4060,7 @@
    "state": "stale",
    "label": "NOT VERIFIED",
    "reasons": [
+    "toporlogy.fem.mesh.planar is not the code of the confirmed run",
     "toporlogy.core.drawing is not the code of the confirmed run"
    ]
   },

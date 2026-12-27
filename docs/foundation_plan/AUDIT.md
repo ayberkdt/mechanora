@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 29 |
+| PARTIAL | bir bölümü var | 56 | 28 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 38 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 39 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,13 +20,13 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 22 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 23 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: F05, T06, C07, D01, L04, M08, S06, S07, V05, V06, A01, H03.
+Önkoşulları bitmiş işler, planın sırasıyla: T06, C07, D01, F06, F07, L04, M08, S06, S07, V05, V06, A01, H03.
 
 ## Denetimde koşulan iddialar
 
@@ -444,7 +444,7 @@ G3 · **PARTIAL** · önkoşul: T02, T04, F01, F03
 
 ## WP05 — Strength, Failure & Durability
 
-3 PARTIAL, 4 EXISTING_VERIFIED.
+2 PARTIAL, 5 EXISTING_VERIFIED.
 
 ### F01 — Stress measures, failure criteria and reserve factors
 
@@ -486,13 +486,15 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: F01, M06
 
 ### F05 — Fracture energy, SIF and mixed-mode
 
-G2 · **PARTIAL** · önkoşul: F01, C05
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: F01, C05
 
-- **Var:** J-integrali ve etkileşim integrali (K_I, K_II), sanal çatlak kapanması, karışık modlu kohezif yasa, faz alanı.
-- **Eksik:** K_III ve üç boyutlu çatlak yok; çatlak analizi dosyadan yapılamıyor.
-- Kod: `fem/mesh/jintegral.py:domain_integrals`, `fem/mesh/crack_closure.py:crack_closure`, `core/cohesive.py`
-- Test: `test_jintegral.py`, `test_cohesive_mode_history.py`, `test_mmb.py`, `test_dcb.py`
-- İddia: `delamination_dcb`, `delamination_mixed_mode`
+- **Var:** Etkileşim integrali eğri cephede, uç yüzeyde ve yüzü basınçlı çatlakta; J; dört halka ile yayılma; tokluk sınırı küçük akma bölgesi ve kapanma denetimiyle; sanal çatlak kapanması, karışık modlu kohezif yasa, faz alanı.
+- **Eksik:** farklı malzemeler arasında, dönel kesitte, sıcaklık ve ağırlık altında K yok (reddediliyor); yüzlerin teması yok; ölçülmüş K ile karşılaştırma yok; çatlak ilerlemesi F06'da.
+- **Bu programda:** Herhangi bir ağda düz çatlak, dosyadan da (`lines`, `cracks`, `{crack: AD}`): K_I, K_II, K_III eğri cephe boyunca. Para biçimli çatlak: çekme %4,5, yüzde basınç %4,5, kayma %4,0 (en kötü düğüm; ince ağda %2,8 ve %2,1); kenar çatlağı 0,9915; 45° çatlak 1,003 ve 1,000; enerji dengesine J 0,994. Sınama, kütüphanede dört hata buldu (çok geniş halka, yüzdeki basınç, numaraya bağlı işaret, bölge adı); düzeltildi Karar: PASS.
+- Dilim: [FD_F05_cracks](../foundations/prereg/FD_F05_cracks.md)
+- Kod: `fem/mesh/crack_front.py:open_crack`, `fem/mesh/crack_front.py:crack_fronts`, `fem/mesh/crack_front.py:stress_intensities`, `fem/mesh/jintegral.py:domain_integrals`, `fem/mesh/crack_closure.py:crack_closure`, `core/cohesive.py`
+- Test: `test_crack_front.py`, `test_jintegral.py`, `test_cohesive_mode_history.py`, `test_mmb.py`, `test_dcb.py`
+- İddia: `stress_intensities`, `delamination_dcb`, `delamination_mixed_mode`
 - Eski dilimler: ASM L2b, ASM Z1, SD4
 
 ### F04 — Multiaxial and spectral fatigue

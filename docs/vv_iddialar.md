@@ -53,6 +53,7 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`error_beyond_yield`](#error_beyond_yield) | NOT VERIFIED | 0.75; 3.96 | internal_oracle |
 | [`thin_cells`](#thin_cells) | NOT VERIFIED | 0.9906; 0.9884; 0.76; 22.60 | analytic, published, external_solver |
 | [`layered_walls`](#layered_walls) | NOT VERIFIED | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
+| [`stress_intensities`](#stress_intensities) | NOT VERIFIED | 4.5; 0.9915; 0.994 | analytic, published, internal_oracle |
 | [`large_models`](#large_models) | VERIFIED in its scope | 1e-11; 2e-11; 18; 8.0e-15; 3.0e-14 | external_solver, internal_oracle |
 | [`directional_yield`](#directional_yield) | VERIFIED in its scope | 1.2e-11; 0.9984; 5.3e-16 | analytic, internal_oracle |
 | [`state_on_another_mesh`](#state_on_another_mesh) | NOT VERIFIED | 1.2e-10; 0.18 | analytic, internal_oracle |
@@ -982,6 +983,25 @@ Walls of layers with directions of their own have the deflections and frequencie
 | `test_layered_solids.py::test_lm9_the_stress_of_a_joint` (5 durum) | analytic | stress between two plies at every node of the joint against the exact solution, the largest error, per cent of the largest stress | 3.8 | `docs/foundations/prereg/FD_L02_layered_walls.md` |
 | `test_layered_solids.py::test_lm6_the_same_cells_in_calculix` | external_solver | displacements of off-axis plies, bent and heated, against CalculiX with the same cells | 2.9e-7 | `docs/foundations/prereg/FD_L02_layered_walls.md` |
 
+## stress_intensities
+
+K_I, K_II and K_III at the tip or along the front of a plane crack in an elastic part follow from an integral over a tube around it, for a front of any shape.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.mesh.crack_front; no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[tension]; no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[pressure]; no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[shear]; no result of tests/toporlogy/test_crack_front.py::test_cf5_an_edge_crack_from_a_file; no result of tests/toporlogy/test_crack_front.py::test_cf4_the_energy_of_a_growing_crack
+
+- **Denklem:** K = E' I / (2 L), I = integral((s_ij ua_i,k + sa_ij u_i,k - s:ea delta_kj) q_k,j + sa_ij,j u_i,k q_k) - the same over the faces of the crack and the ends of the front (`docs/foundations/prereg/FD_F05_cracks.md`)
+- **Kaynak:** J. R. Rice (1968), not read; C. F. Shih, B. Moran, T. Nakamura (1986), abstract only; H. Tada, P. C. Paris, G. R. Irwin (2000), no record; M. Y. He, J. W. Hutchinson (2000), parts read
+- **Kabuller:** The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`) The material is linear elastic. (`linear_elastic`) The stiffness is the same in all directions. (`isotropic_stiffness`) The faces of the crack do not press on each other. (`closed_faces_are_free`)
+- **Kod:** `toporlogy.fem.mesh.crack_front:stress_intensities`, `toporlogy.fem.mesh.crack_front:open_crack`, `toporlogy.fem.mesh.crack_front:crack_fronts`
+- **Gösterildiği yer:** plane cracks in one isotropic material, T6 and T10 cells of a fifth of the crack or less
+- **Göstermediği:** The numbers go up and down by a few per cent from node to node of a front. Cracks between two materials, contact of the faces, temperature and weight inside the tube are refused. No measured K was compared, and no crack grows.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_crack_front.py::test_cf3_a_round_crack` (3 durum) | analytic | largest error of K_I, K_II, K_III along a round crack under tension, pressure and shear, per cent of the largest K | 4.5 | `docs/foundations/prereg/FD_F05_cracks.md` |
+| `test_crack_front.py::test_cf5_an_edge_crack_from_a_file` | published | K_I of an edge crack over the polynomial of the handbooks | 0.9915 | `docs/foundations/prereg/FD_F05_cracks.md` |
+| `test_crack_front.py::test_cf4_the_energy_of_a_growing_crack` | internal_oracle | J along the front over the energy that a longer crack sets free | 0.994 | `docs/foundations/prereg/FD_F05_cracks.md` |
+
 ## large_models
 
 The multigrid solver for general meshes gives the displacements and frequencies of the direct solvers, with a number of iterations that hardly grows with the size.
@@ -1084,7 +1104,7 @@ toporlogy calibrate finds the numbers of a law from the tests of a material by w
 
 Drawings of lines, arcs, ellipses and splines are meshed with a smallest angle that is kept, named sides that are exactly the drawn ones, and the convergence orders of the cells.
 
-**NOT VERIFIED** (`stale`): toporlogy.core.drawing is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.planar is not the code of the confirmed run; toporlogy.core.drawing is not the code of the confirmed run
 
 - **Denklem:** Delaunay refinement until no angle is below 28 degrees; nodes of curved cells on the arcs (`docs/foundations/prereg/GA2_planar_mesher.md`)
 - **Kaynak:** J. Ruppert (1995), not read; J. R. Shewchuk (2002), not read; D. S. Meek, D. J. Walton (1995), abstract only

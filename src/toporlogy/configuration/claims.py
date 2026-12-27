@@ -1201,6 +1201,29 @@ CLAIMS: tuple[Claim, ...] = (
         "free edge the stress between plies has no finite value. No ply fails here, and nothing was measured.",
         (Source("pagano_1970", "values quoted by others"),)),
     Claim(
+        "stress_intensities",
+        "K_I, K_II and K_III at the tip or along the front of a plane crack in an elastic part follow from an integral "
+        "over a tube around it, for a front of any shape.",
+        "K = E' I / (2 L), I = integral((s_ij ua_i,k + sa_ij u_i,k - s:ea delta_kj) q_k,j + sa_ij,j u_i,k q_k) - the "
+        "same over the faces of the crack and the ends of the front",
+        P + "FD_F05_cracks.md",
+        ("small_displacements", "linear_elastic", "isotropic_stiffness", "closed_faces_are_free"),
+        ("toporlogy.fem.mesh.crack_front:stress_intensities", "toporlogy.fem.mesh.crack_front:open_crack",
+         "toporlogy.fem.mesh.crack_front:crack_fronts"),
+        (Evidence(T + "test_crack_front.py::test_cf3_a_round_crack", "analytic",
+                  "largest error of K_I, K_II, K_III along a round crack under tension, pressure and shear, per cent "
+                  "of the largest K", "4.5", P + "FD_F05_cracks.md", ("tension", "pressure", "shear")),
+         Evidence(T + "test_crack_front.py::test_cf5_an_edge_crack_from_a_file", "published",
+                  "K_I of an edge crack over the polynomial of the handbooks", "0.9915", P + "FD_F05_cracks.md"),
+         Evidence(T + "test_crack_front.py::test_cf4_the_energy_of_a_growing_crack", "internal_oracle",
+                  "J along the front over the energy that a longer crack sets free", "0.994",
+                  P + "FD_F05_cracks.md")),
+        "plane cracks in one isotropic material, T6 and T10 cells of a fifth of the crack or less",
+        "The numbers go up and down by a few per cent from node to node of a front. Cracks between two materials, "
+        "contact of the faces, temperature and weight inside the tube are refused. No measured K was compared, and no "
+        "crack grows.",
+        (Source("rice_1968"), Source("shih_1986"), Source("tada_paris_irwin_2000"), Source("he_hutchinson_2000"))),
+    Claim(
         "large_models",
         "The multigrid solver for general meshes gives the displacements and frequencies of the direct solvers, with a "
         "number of iterations that hardly grows with the size.",

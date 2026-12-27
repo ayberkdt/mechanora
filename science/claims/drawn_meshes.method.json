@@ -61,6 +61,9 @@
    "symbol": "toporlogy.core.drawing.Outline.inside"
   },
   {
+   "symbol": "toporlogy.core.drawing.Outline.line"
+  },
+  {
    "symbol": "toporlogy.core.drawing.Outline.point"
   },
   {

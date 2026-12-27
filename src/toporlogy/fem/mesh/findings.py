@@ -73,6 +73,9 @@ def check_mesh(mesh: Mesh, most: int = 60_000, thin: np.ndarray | None = None) -
     X = mesh.points[used]
     size = float(np.ptp(X, axis=0).max())
     pairs = cKDTree(X).query_pairs(1e-7 * size, output_type="ndarray")
+    for name in [k[:-2] for k in mesh.node_sets if k.endswith("_a") and f"{k[:-2]}_b" in mesh.node_sets]:
+        cut = np.union1d(mesh.node_sets[f"{name}_a"], mesh.node_sets[f"{name}_b"])                # a crack or a bolt
+        pairs = pairs[~np.isin(used[pairs], cut).all(axis=1)]
     if len(pairs):
         out.append(Finding("warning", "gap", f"{len(pairs)} pair(s) of nodes lie on each other without being one: "
                            "the body is open there, unless a connection closes it", _tuple(X[pairs[0, 0]])))

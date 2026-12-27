@@ -2031,6 +2031,30 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-HE-HUTCHINSON-2000",
+  "aliases": [
+   "he_hutchinson_2000"
+  ],
+  "kind": "other",
+  "title": "Surface crack subject to mixed mode loading",
+  "authors": [
+   "M. Y. He",
+   "J. W. Hutchinson"
+  ],
+  "year": 2000,
+  "edition": null,
+  "identifiers": {
+   "url": "https://groups.seas.harvard.edu/hutchinson/papers/he_surface_crack.pdf"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-HIGHAM-2002",
   "aliases": [
    "higham_2002"
@@ -3858,6 +3882,29 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-RICE-1968",
+  "aliases": [
+   "rice_1968"
+  ],
+  "kind": "article",
+  "title": "A Path Independent Integral and the Approximate Analysis of Strain Concentration by Notches and Cracks",
+  "authors": [
+   "J. R. Rice"
+  ],
+  "year": 1968,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1115/1.3601206"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-RIKS-1979",
   "aliases": [
    "riks_1979"
@@ -4116,6 +4163,31 @@
   "edition": null,
   "identifiers": {
    "doi": "10.1016/S0925-7721(01)00047-5"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SHIH-1986",
+  "aliases": [
+   "shih_1986"
+  ],
+  "kind": "article",
+  "title": "Energy release rate along a three-dimensional crack front in a thermally stressed body",
+  "authors": [
+   "C. F. Shih",
+   "B. Moran",
+   "T. Nakamura"
+  ],
+  "year": 1986,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/BF00034019"
   },
   "license": null,
   "bibliographic_check": {

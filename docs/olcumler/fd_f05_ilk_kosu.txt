@@ -1,0 +1,225 @@
+.mode 1 [[1.0144, -0.0084, -0.0025], [1.0171, -0.0017, 0.0029], [1.0234, -0.0028, 0.0021], [1.0128, -0.0046, 0.0002], [1.0007, 0.006, -0.0008]] spread 0.004513938164671694 closure 0.00878343214771726
+.mode 2 [[-0.0095, 1.018, 0.01], [-0.005, 1.0162, 0.0013], [-0.0053, 1.0247, 0.0041], [-0.0044, 1.0167, 0.0028], [0.0063, 1.0022, -0.0077]] spread 0.0035743163483251596 closure 0.00783622903718365
+.mode 3 [[0.0032, 0.0062, 1.0104], [0.0035, -0.0052, 1.0013], [0.0033, 0.0004, 1.0129], [0.0031, -0.0053, 0.9969], [0.0029, -0.0071, 0.9795]] spread 0.005846473259625943 closure 0.015299968245239227
+.round crack tension largest error for each radius [0.045  0.044  0.0397 0.0426] mean 0.0402 closure 0.04876582274200197
+Fround crack pressure largest error for each radius [0.0678 0.0692 0.0833 0.0946] mean 0.0824 closure 0.08612316156652274
+Fround crack shear largest error for each radius [0.0393 0.0393 0.0392 0.0559] mean 0.0391 closure 0.06334997069549528
+F.energy 0.03939166453473996 J 0.9941149187590588 K 0.9842473175318214
+.edge crack 0.9915837247056759 -2.097822156101332e-06 uncertainty 0.00046217784194371497 PASS 1.5265875402225106
+Fslanted crack {-5: (1.0034401807680962, 0.9999906939724593), 5: (1.0034012417843063, -0.9994307706881764)}
+Fburied flaw 1.0584011549819974 along the front 0.490051151256406 1.1085661806880438 at [27.74737862973286, 34.79769279394267, 30.0]
+FF.
+=================================== FAILURES ===================================
+_______________________ test_cf3_a_round_crack[tension] ________________________
+
+load = 'tension'
+
+    @pytest.mark.parametrize("load", ["tension", "pressure", "shear"])
+    def test_cf3_a_round_crack(load):
+        """Against the closed solutions for an endless body: K_I = 2 √(a/π) under tension and under the same pressure on the faces; under
+        shear K_II = 4/(2 - ν) √(a/π) cos φ and K_III = 4 (1 - ν)/(2 - ν) √(a/π) sin φ. Every radius, all nodes but the ends."""
+        r, = stress_intensities(penny(0.2, load=load).solve())
+        P = r.front.points
+        phi, root = np.arctan2(P[:, 1], P[:, 0]), math.sqrt(1 / math.pi)
+        want = np.column_stack([0 * phi, 4 / (2 - NU) * root * np.cos(phi), 4 * (1 - NU) / (2 - NU) * root * np.sin(phi)]) if load == "shear" else \
+            np.column_stack([2 * root + 0 * phi, 0 * phi, 0 * phi])
+        top, on = np.abs(want).max(), ~r.front.ends
+        off = np.abs(r.K - want)[:, on].max(axis=(1, 2)) / top
+        print("round crack", load, "largest error for each radius", np.round(off, 4), "mean", np.round(np.abs(r.mean - want)[on].max() / top, 4),
+              "closure", np.abs(r.closure[on]).max())
+>       assert off[1:].max() < 0.05 and np.ptp(r.K[1:], axis=0)[on].max() < 0.02 * top
+E       assert (np.float64(0.043988378826950135) < 0.05 and np.float64(0.04335701265558755) < (0.02 * np.float64(1.1283791670955126)))
+E        +  where np.float64(0.043988378826950135) = <built-in method max of numpy.ndarray object at 0x7f090882ec10>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f090882ec10> = array([0.04398838, 0.03972222, 0.0425789 ]).max
+E        +  and   np.float64(0.04335701265558755) = <built-in method max of numpy.ndarray object at 0x7f090882fe70>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f090882fe70> = array([[0.00119516, 0.00033266, 0.000458  ],\n       [0.00176219, 0.00030073, 0.00111145],\n       [0.00147041, 0.000643...53, 0.0015818 , 0.00313885],\n       [0.01550462, 0.00584841, 0.01180324],\n       [0.02092365, 0.00760745, 0.01616382]]).max
+
+tests/toporlogy/test_crack_front.py:122: AssertionError
+_______________________ test_cf3_a_round_crack[pressure] _______________________
+
+load = 'pressure'
+
+    @pytest.mark.parametrize("load", ["tension", "pressure", "shear"])
+    def test_cf3_a_round_crack(load):
+        """Against the closed solutions for an endless body: K_I = 2 √(a/π) under tension and under the same pressure on the faces; under
+        shear K_II = 4/(2 - ν) √(a/π) cos φ and K_III = 4 (1 - ν)/(2 - ν) √(a/π) sin φ. Every radius, all nodes but the ends."""
+        r, = stress_intensities(penny(0.2, load=load).solve())
+        P = r.front.points
+        phi, root = np.arctan2(P[:, 1], P[:, 0]), math.sqrt(1 / math.pi)
+        want = np.column_stack([0 * phi, 4 / (2 - NU) * root * np.cos(phi), 4 * (1 - NU) / (2 - NU) * root * np.sin(phi)]) if load == "shear" else \
+            np.column_stack([2 * root + 0 * phi, 0 * phi, 0 * phi])
+        top, on = np.abs(want).max(), ~r.front.ends
+        off = np.abs(r.K - want)[:, on].max(axis=(1, 2)) / top
+        print("round crack", load, "largest error for each radius", np.round(off, 4), "mean", np.round(np.abs(r.mean - want)[on].max() / top, 4),
+              "closure", np.abs(r.closure[on]).max())
+>       assert off[1:].max() < 0.05 and np.ptp(r.K[1:], axis=0)[on].max() < 0.02 * top
+E       assert (np.float64(0.09462133047228304) < 0.05)
+E        +  where np.float64(0.09462133047228304) = <built-in method max of numpy.ndarray object at 0x7f09087a2d30>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f09087a2d30> = array([0.06923864, 0.08333508, 0.09462133]).max
+
+tests/toporlogy/test_crack_front.py:122: AssertionError
+________________________ test_cf3_a_round_crack[shear] _________________________
+
+load = 'shear'
+
+    @pytest.mark.parametrize("load", ["tension", "pressure", "shear"])
+    def test_cf3_a_round_crack(load):
+        """Against the closed solutions for an endless body: K_I = 2 √(a/π) under tension and under the same pressure on the faces; under
+        shear K_II = 4/(2 - ν) √(a/π) cos φ and K_III = 4 (1 - ν)/(2 - ν) √(a/π) sin φ. Every radius, all nodes but the ends."""
+        r, = stress_intensities(penny(0.2, load=load).solve())
+        P = r.front.points
+        phi, root = np.arctan2(P[:, 1], P[:, 0]), math.sqrt(1 / math.pi)
+        want = np.column_stack([0 * phi, 4 / (2 - NU) * root * np.cos(phi), 4 * (1 - NU) / (2 - NU) * root * np.sin(phi)]) if load == "shear" else \
+            np.column_stack([2 * root + 0 * phi, 0 * phi, 0 * phi])
+        top, on = np.abs(want).max(), ~r.front.ends
+        off = np.abs(r.K - want)[:, on].max(axis=(1, 2)) / top
+        print("round crack", load, "largest error for each radius", np.round(off, 4), "mean", np.round(np.abs(r.mean - want)[on].max() / top, 4),
+              "closure", np.abs(r.closure[on]).max())
+>       assert off[1:].max() < 0.05 and np.ptp(r.K[1:], axis=0)[on].max() < 0.02 * top
+E       assert (np.float64(0.05592933158409295) < 0.05)
+E        +  where np.float64(0.05592933158409295) = <built-in method max of numpy.ndarray object at 0x7f09087a7330>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f09087a7330> = array([0.03925277, 0.03920207, 0.05592933]).max
+
+tests/toporlogy/test_crack_front.py:122: AssertionError
+______________________ test_cf5_an_edge_crack_from_a_file ______________________
+
+    def test_cf5_an_edge_crack_from_a_file():
+        """K_I of an edge crack over 0.3 of a strip that is pulled: the polynomial of the handbooks, right to half a per cent."""
+        o = run_analysis(read_analysis(yaml.safe_load(EDGE)))
+        x = 0.3
+        want = 100.0 * math.sqrt(math.pi * 15.0) * (1.12 - 0.231 * x + 10.55 * x ** 2 - 21.72 * x ** 3 + 30.39 * x ** 4)
+        v, q = o.summary["results"][0]["cases"]["load"], o.summary["limits"][0]
+        print("edge crack", v["value"][0] / want, v["value"][1] / want, "uncertainty", v["uncertainty"], q["verdict"], q["reserve"])
+        assert abs(v["value"][0] / want - 1.0) < 0.01 and abs(v["value"][1]) < 0.01 * want and v["uncertainty"] < 0.02
+>       assert v["at"] == pytest.approx([15.0, 0.0]) and q["verdict"] == "FAIL" and q["value"] == pytest.approx(want, rel=0.01)
+E       AssertionError: assert ([15.0, 0.0] == approx([15.0 ....0 ± 1.0e-12])
+E
+E         comparison failed. Mismatched elements: 0 / 2:
+E         Max absolute difference: -inf
+E         Max relative difference: -inf
+E         Index | Obtained | Expected and 'PASS' == 'FAIL'
+E
+E         - FAIL
+E         + PASS)
+
+tests/toporlogy/test_crack_front.py:205: AssertionError
+_____________________ test_cf6_a_slanted_crack_from_a_file _____________________
+
+    def test_cf6_a_slanted_crack_from_a_file():
+        """A crack at 45 degrees in a wide pulled plate: K_I = σ √(πa) sin² β and K_II = σ √(πa) sin β cos β at both tips, the first with its
+        sign: the upper side slides back against the way of growth of the right tip."""
+        o = run_analysis(read_analysis(yaml.safe_load(SLANTED)))
+        fronts = o.summary["results"][0]["cases"]["load"]["fronts"]
+        half = 5.0 * math.sqrt(2.0)
+        want = 100.0 * math.sqrt(math.pi * half) * 0.5
+        got = {round(f["at"][0][0]): f["K"][0] for f in fronts}
+        print("slanted crack", {k: (v[0] / want, v[1] / want) for k, v in got.items()})
+        assert set(got) == {-5, 5} and all(abs(v[0] / want - 1.0) < 0.02 and abs(abs(v[1]) / want - 1.0) < 0.02 for v in got.values())
+>       assert got[5][1] * got[-5][1] > 0.0 and o.summary["results"][0]["cases"]["load"]["parts"] == ["K_I", "K_II", "K_III", "all modes"]
+E       assert ((-235.52670600580052 * 235.65865800350846) > 0.0)
+
+tests/toporlogy/test_crack_front.py:218: AssertionError
+______________________ test_cf7_a_buried_flaw_from_a_file ______________________
+
+    def test_cf7_a_buried_flaw_from_a_file():
+        """An elliptic crack drawn as a region between two layers. K_I at the end of its short axis against the exact σ √(πb)/E(k); a pressed
+        crack is not judged, a tough and a brittle material are."""
+        o = run_analysis(read_analysis(yaml.safe_load(EMBEDDED)))
+        from scipy.special import ellipe
+        want = 200.0 * math.sqrt(math.pi * 5.0) / ellipe(1 - (5 / 8) ** 2)
+        v = o.summary["results"][0]["cases"]["pull"]
+        k = np.array(v["fronts"][0]["K"])
+        P = np.array(v["fronts"][0]["at"])[:, :2] - 30.0
+        along = want * ((P[:, 1] / 5) ** 2 + (P[:, 0] / 8) ** 2 * (5 / 8) ** 2) ** 0.25
+        print("buried flaw", v["value"][0] / want, "along the front", (k[:, 0] / along).min(), (k[:, 0] / along).max(), "at", v["at"])
+>       assert v["fronts"][0]["closed"] and np.abs(k[:, 0] / along - 1.0).max() < 0.06 and abs(v["at"][1] - 30.0) > 4.0
+E       AssertionError: assert (True and np.float64(0.5099488487435939) < 0.06)
+E        +  where np.float64(0.5099488487435939) = <built-in method max of numpy.ndarray object at 0x7f09087b9cb0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f09087b9cb0> = array([0.29453077, 0.05842583, 0.05812964, 0.07557917, 0.10155785,\n       0.06798657, 0.04102456, 0.05278793, 0.057092...78, 0.0322323 , 0.04530187, 0.03806821, 0.0191252 ,\n       0.01998138, 0.06620549, 0.03996154, 0.34600204, 0.50994885]).max
+E        +      where array([0.29453077, 0.05842583, 0.05812964, 0.07557917, 0.10155785,\n       0.06798657, 0.04102456, 0.05278793, 0.057092...78, 0.0322323 , 0.04530187, 0.03806821, 0.0191252 ,\n       0.01998138, 0.06620549, 0.03996154, 0.34600204, 0.50994885]) = <ufunc 'absolute'>(((array([341.82328789, 460.51474725, 530.23661725, 560.81026334,\n       597.63721866, 602.67133137, 606.02407089, 627.24...632.76097884, 618.41968159, 593.18543725, 575.4391662 ,\n       578.24685787, 500.37017473, 327.60957605, 239.65360914]) / array([484.53323421, 489.09025102, 501.10742466, 521.40305107,\n       542.53820466, 564.3060975 , 582.14195481, 595.78...605.33803244, 595.74089419, 582.05354938, 564.1663468 ,\n       542.34090986, 521.19805064, 500.93363293, 489.03794742])) - 1.0))
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_crack_front.py:250: AssertionError
+_________________________ test_cf8_units_and_refusals __________________________
+
+    def test_cf8_units_and_refusals():
+        assert parse_quantity("60 MPa*m^0.5")[0] == pytest.approx(60e6)
+        good = yaml.safe_load(EMBEDDED)
+        a = read_analysis(good)
+        assert a.spec["limits"][0]["upper"] == pytest.approx(40 * math.sqrt(1000.0)) and set(a.spec["cracks"]) == {"flaw"}
+
+        def wrong(change):
+            d = yaml.safe_load(EMBEDDED)
+            change(d)
+            with pytest.raises(ConfigError) as e:
+                run_analysis(read_analysis(d))
+            return str(e.value)
+        assert "no crack" in wrong(lambda d: d.update(results=[{"crack": "floor"}]))
+        assert "one of face" in wrong(lambda d: d["cracks"]["flaw"].update(face="rim"))
+        assert "no line or face" in wrong(lambda d: d.update(cracks={"flaw": {"face": "slot"}}))
+>       assert "no region" in wrong(lambda d: d["cracks"]["flaw"].update(between=["flaw.low", "flaw.top"]))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_crack_front.py:271:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_crack_front.py:266: in wrong
+    run_analysis(read_analysis(d))
+/usr/local/lib/python3.13/contextlib.py:85: in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+src/toporlogy/execution/analyse.py:1256: in run_analysis
+    mesh = a.mesher()
+           ^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:698: in mesher
+    whole = open_crack(whole, self._crack_facets(whole, k), name)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:708: in _crack_facets
+    f = interface_facets(mesh, *k["between"]) if k["face"] is None else mesh.facet_sets[k["face"]]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+mesh = Mesh(points=array([[ 0.        ,  0.        ,  0.        ],
+       [12.69636442,  0.        ,  0.        ],
+       [24...,
+       7015, 7016, 7017, 7018, 7019, 7020])}, regions={'part.low': 3, 'flaw.low': 4, 'part.high': 5, 'flaw.high': 6})
+a = 'flaw.low', b = 'flaw.top'
+
+    def interface_facets(mesh: Mesh, a: str, b: str) -> np.ndarray:
+        """Facets of the region ``a`` that it shares with the region ``b``."""
+        pairs, keys = mesh._all_facets()
+        tag = mesh.cell_tags[pairs[:, 0]]
+        _, back = np.unique(keys, axis=0, return_inverse=True)
+        back = back.ravel()
+        in_b = np.zeros(back.max() + 1, bool)
+>       in_b[back[tag == mesh.regions[b]]] = True
+                         ^^^^^^^^^^^^^^^
+E       KeyError: 'flaw.top'
+
+src/toporlogy/fem/mesh/model.py:1234: KeyError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+10.38s call     tests/toporlogy/test_crack_front.py::test_cf7_a_buried_flaw_from_a_file
+2.70s call     tests/toporlogy/test_crack_front.py::test_cf3_control_without_the_faces
+2.45s call     tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[pressure]
+2.40s call     tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[shear]
+2.32s call     tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[tension]
+1.28s call     tests/toporlogy/test_crack_front.py::test_cf4_the_energy_of_a_growing_crack
+0.66s call     tests/toporlogy/test_crack_front.py::test_cf2_known_fields_around_a_straight_front[0]
+0.62s call     tests/toporlogy/test_crack_front.py::test_cf2_known_fields_around_a_straight_front[1]
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[tension]
+FAILED tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[pressure]
+FAILED tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[shear] - a...
+FAILED tests/toporlogy/test_crack_front.py::test_cf5_an_edge_crack_from_a_file
+FAILED tests/toporlogy/test_crack_front.py::test_cf6_a_slanted_crack_from_a_file
+FAILED tests/toporlogy/test_crack_front.py::test_cf7_a_buried_flaw_from_a_file
+FAILED tests/toporlogy/test_crack_front.py::test_cf8_units_and_refusals - Key...
+7 failed, 7 passed in 24.97s

@@ -783,21 +783,26 @@
   },
   "F05": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "J-integrali ve etkileşim integrali (K_I, K_II), sanal çatlak kapanması, karışık modlu kohezif yasa, faz alanı",
-   "missing": "K_III ve üç boyutlu çatlak yok; çatlak analizi dosyadan yapılamıyor",
+   "now": "EXISTING_VERIFIED",
+   "has": "Etkileşim integrali eğri cephede, uç yüzeyde ve yüzü basınçlı çatlakta; J; dört halka ile yayılma; tokluk sınırı küçük akma bölgesi ve kapanma denetimiyle; sanal çatlak kapanması, karışık modlu kohezif yasa, faz alanı",
+   "missing": "farklı malzemeler arasında, dönel kesitte, sıcaklık ve ağırlık altında K yok (reddediliyor); yüzlerin teması yok; ölçülmüş K ile karşılaştırma yok; çatlak ilerlemesi F06'da",
    "code": [
+    "fem/mesh/crack_front.py:open_crack",
+    "fem/mesh/crack_front.py:crack_fronts",
+    "fem/mesh/crack_front.py:stress_intensities",
     "fem/mesh/jintegral.py:domain_integrals",
     "fem/mesh/crack_closure.py:crack_closure",
     "core/cohesive.py"
    ],
    "tests": [
+    "test_crack_front.py",
     "test_jintegral.py",
     "test_cohesive_mode_history.py",
     "test_mmb.py",
     "test_dcb.py"
    ],
    "claims": [
+    "stress_intensities",
     "delamination_dcb",
     "delamination_mixed_mode"
    ],
@@ -806,7 +811,9 @@
     "ASM Z1",
     "SD4"
    ],
-   "slice": ""
+   "slice": "FD_F05_cracks",
+   "decision": "PASS",
+   "result": "Herhangi bir ağda düz çatlak, dosyadan da (`lines`, `cracks`, `{crack: AD}`): K_I, K_II, K_III eğri cephe boyunca. Para biçimli çatlak: çekme %4,5, yüzde basınç %4,5, kayma %4,0 (en kötü düğüm; ince ağda %2,8 ve %2,1); kenar çatlağı 0,9915; 45° çatlak 1,003 ve 1,000; enerji dengesine J 0,994. Sınama, kütüphanede dört hata buldu (çok geniş halka, yüzdeki basınç, numaraya bağlı işaret, bölge adı); düzeltildi"
   },
   "H01": {
    "before": "PARTIAL",

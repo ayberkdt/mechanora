@@ -133,6 +133,21 @@ def _material(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
         change = max((float(np.abs(v).max()) for v in warm.values()), default=0.0)
         yield "constant_properties", OPEN, (f"the temperature changes by up to {change:.4g}, and E or alpha is one "
                                             "number")
+    asked = dict.fromkeys(q["crack"] for q in [*spec["results"], *spec["limits"]] if q["kind"] == "crack")
+    for name in asked if o.solution is not None else ():
+        found = {c: o.crack(c, name) for c in r["cases"]}
+        case = max(found, key=lambda c: found[c]["value"][3])
+        shut = [c for c, v in found.items() if any(f["shut"] for f in v["fronts"])]
+        yield "closed_faces_are_free", BROKEN if shut else HOLDS, (
+            f"crack {name}: K_I < 0 in {', '.join(shut)}" if shut else f"crack {name}: K_I > 0 wherever it counts")
+        flow = [float(np.min(y)) for y in o.yields if y is not None]
+        if not flow:
+            yield "small_scale_yielding", OPEN, f"crack {name}: the file gives no yield stress"
+            continue
+        need, room = 2.5 * (found[case]["value"][3] / min(flow)) ** 2, o._crack_room(name, found[case])
+        yield "small_scale_yielding", HOLDS if need <= room else BROKEN, (
+            f"crack {name}: 2.5 (K / yield)^2 = {need:.3g} in {case!r}, the crack and the material around it "
+            f"{room:.3g}")
     if any(q.get("average") for q in [*spec["results"], *spec["limits"]]):
         yield "free_faces_at_the_corner", OPEN, "stresses are averaged over a distance"
         if len(spec["materials"]) > 1:

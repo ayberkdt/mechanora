@@ -30,3 +30,32 @@ Task F05 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G2). Bas
 **What the tests can show.** Closed forms and an energy balance. Not a measurement, no growth of cracks (F06), no plasticity at the tip.
 
 **Not here.** Cracks between different materials, in rubber, in histories, in bodies of revolution as sections, curved crack faces, contact of the faces.
+
+## Result
+
+First run (`docs/olcumler/fd_f05_ilk_kosu.txt`): 7 passed, 7 failed.
+
+**Faults of the library that the tests found.**
+
+* *Tubes that were too wide* (CF3, CF7). The width was limited by surfaces and other fronts, not by the front itself. Around a flat ellipse the tube reached over the opposite side of the crack and K_I at the sharp ends came out half as large. It is now limited to three quarters of the smallest circle that touches the front and meets it again.
+* *Pressure on the faces* (CF3: 9.5 % off and different for every radius). The work of the pressure on the auxiliary field goes with r^-1/2 at the front, and the points of an ordinary rule miss it. It is now integrated in √r, with the shape functions of the cells; the result is that of a pull from outside to 0.1 %, as it has to be.
+* *A sign that hung on the numbering* (CF6). Which side of a drawn line was b depended on the first cell found. b is now the upper side.
+* A region that does not exist ended in another exception (CF8).
+
+**Faults of tests.** CF5: the toughness of the test was larger than K. CF6: the test wanted K_II with the same sign at both tips; the axes turn with the front, and the signs are opposite. CF7: the cells were too large for the tubes that are allowed now; finer cells, ellipse 6 × 5 instead of 8 × 5.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| CF1 | as counted | met |
+| CF2 | K within 0.025 at all nodes, the ends too; radii 0.6 %; J against K 1.5 % | met |
+| CF3 | tension 4.5 %, pressure 4.5 %, shear 4.0 %; radii within 1.8 % | met. The errors go up and down from node to node (T10 of a fifth of the radius); 2.8 and 2.1 % with cells of 0.12 |
+| CF3 | control without the term on the faces: K_II changes by a quarter of itself with the radius | registered was half, with wider tubes; it does matter |
+| CF4 | J 0.994, K 0.984 of the energy | met |
+| CF5 | 0.9915 of the polynomial | met |
+| CF6 | K_I 1.003, K_II 1.000 and 0.999 | met |
+| CF7 | 1.009 to 1.057 of the exact factor of an endless body along the front | met (6 %), about 1 to 2 % of it is the size of the block |
+| CF8, CF9 | as said | met |
+
+**Falsifiers.** The first spoke in CF3 and CF7 and led to the limits of the tubes. The others did not.
+
+**State.** The plan asks for a unified response of a crack tip, the energy it sets free and contour diagnostics; it accepts a stress intensity within 5 %, a variation of J between contours, and a sign convention for mixed modes. Met for elastic parts with plane cracks, in the plane and in space. Cohesive laws, delamination with measured data and phase fields were there before. No measurement of a K was compared.

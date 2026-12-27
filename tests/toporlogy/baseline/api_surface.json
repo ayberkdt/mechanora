@@ -3216,6 +3216,7 @@
     "hole",
     "inside",
     "label",
+    "line",
     "point",
     "sides",
     "signed_distance"
@@ -5007,6 +5008,7 @@
     "at_points",
     "averaged",
     "corners",
+    "crack",
     "criteria",
     "displacement_values",
     "failure",
@@ -6353,6 +6355,27 @@
   "SPECIMENS": "<tuple>",
   "crack_closure": "crack_closure(points,minus_faces,plus_faces,u,force,tip,width,tol)",
   "energy_release": "energy_release(specimen,spec,D,nx,ny_arm,cracks,alpha,element,bond,tol)"
+ },
+ "toporlogy.fem.mesh.crack_front": {
+  "CrackFront": {
+   "attrs": [
+    "ends",
+    "s"
+   ],
+   "class": "CrackFront"
+  },
+  "FrontResponse": {
+   "attrs": [
+    "closure",
+    "energy",
+    "mean",
+    "spread"
+   ],
+   "class": "FrontResponse"
+  },
+  "crack_fronts": "crack_fronts(m,name)",
+  "open_crack": "open_crack(mesh,facets,name,below)",
+  "stress_intensities": "stress_intensities(solution,name,case,radii)"
  },
  "toporlogy.fem.mesh.creases": {
   "cell_shape": "cell_shape(X,T)",

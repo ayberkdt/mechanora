@@ -42,6 +42,7 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 from toporlogy.fem.mesh import kernels as kn
+from toporlogy.fem.mesh.locate import locate
 from toporlogy.fem.mesh.jintegral import domain_integrals, effective_modulus, kolosov
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
@@ -53,9 +54,10 @@ __all__ = ["CrackFront", "FrontResponse", "crack_fronts", "open_crack", "stress_
 
 
 # ------------------------------------------------------------------------------------------------ opening
-def open_crack(mesh: Mesh, facets: np.ndarray, name: str = "crack") -> Mesh:
-    """The mesh with the inside facets ``facets`` (cell, facet) opened (module notes). The facet sets ``name_a`` (the
-    given ones) and ``name_b`` are the two sides."""
+def open_crack(mesh: Mesh, facets: np.ndarray, name: str = "crack", below: bool = False) -> Mesh:
+    """The mesh with the inside facets ``facets`` (cell, facet) opened (module notes). The facet sets ``name_a`` and
+    ``name_b`` are the two sides, a that of the cell of the first given facet; ``below``: side b lies above, towards
+    larger z, or in a plane towards larger y, or if that is no difference towards larger x."""
     f = np.asarray(facets, np.int64).reshape(-1, 2)
     pairs, keys = mesh._all_facets()
     many = len(mesh.ref.facets)
@@ -75,7 +77,11 @@ def open_crack(mesh: Mesh, facets: np.ndarray, name: str = "crack") -> Mesh:
     other = pairs[[sides[int(face[i])][1 if sides[int(face[i])][0] == i else 0] for i in at]]
     n = kn.facet_geometry(get(mesh.ref.facet_element), mesh.points[mesh.facet_nodes(f)], mesh.cell_centroids()[f[:, 0]],
                           1).normal[:, 0]
-    back = (n @ n[0] < 0.0)[:, None]                                    # all of side a on one side of a plane crack
+    up = n[0]
+    if below:
+        k = int(np.flatnonzero(np.abs(up) > 1e-6)[-1])
+        up = up * np.sign(up[k])
+    back = (n @ up < 0.0)[:, None]                                      # all of side a on one side of a plane crack
     f, other = np.where(back, other, f), np.where(back, f, other)
     nodes, nn = np.unique(mesh.facet_nodes(f)), mesh.cells.shape[1]
     corner = np.flatnonzero(np.isin(mesh.cells.ravel(), nodes))                              # (cell, node) at the crack
@@ -109,8 +115,8 @@ def open_crack(mesh: Mesh, facets: np.ndarray, name: str = "crack") -> Mesh:
                   cells=cells.reshape(mesh.cells.shape),
                   cell_tags=mesh.cell_tags.copy(), facet_sets={**mesh.facet_sets, f"{name}_a": f, f"{name}_b": other},
                   node_sets={k: np.union1d(v, mesh.n_nodes + copies[v].indices) for k, v in mesh.node_sets.items()})
-    for k in (f"{name}_a", f"{name}_b"):
-        out.node_sets[k] = np.unique(out.facet_nodes(out.facet_sets[k]))
+    for q in (f"{name}_a", f"{name}_b"):
+        out.node_sets[q] = np.unique(out.facet_nodes(out.facet_sets[q]))
     return out
 
 
@@ -118,8 +124,8 @@ def open_crack(mesh: Mesh, facets: np.ndarray, name: str = "crack") -> Mesh:
 @dataclass(frozen=True)
 class CrackFront:
     """One front of a crack: its ``nodes`` in order (one in the plane), ``points``, ``closed``; ``normal`` (dim,) of the
-    crack from side a to side b; ``ahead`` (n, dim) at the nodes, ``cell``: the size of the cells there, ``free``: how
-    far the nearest surface or other front is that a tube around it may not reach, ``weights`` (n,) that integrate a
+    crack from side a to side b; ``ahead`` (n, dim) at the nodes, ``cell``: the length of the edges there, ``free``: how
+    wide a tube around it may be before it reaches a surface, another front or itself, ``weights`` (n,) that integrate a
     function of the cells along the front."""
 
     nodes: np.ndarray
@@ -146,9 +152,9 @@ class CrackFront:
         return out
 
 
-def crack_fronts(model: ElasticModel, name: str) -> list[CrackFront]:
+def crack_fronts(m: ElasticModel, name: str) -> list[CrackFront]:
     """The fronts of the crack ``name`` of a model whose mesh was opened by :func:`open_crack`."""
-    mesh = model.mesh
+    mesh = m.mesh
     if f"{name}_a" not in mesh.facet_sets:
         raise ModelError(f"no crack {name!r} in the mesh")
     fa, fb = mesh.facet_sets[f"{name}_a"], mesh.facet_sets[f"{name}_b"]
@@ -186,13 +192,12 @@ def crack_fronts(model: ElasticModel, name: str) -> list[CrackFront]:
             ahead /= np.linalg.norm(ahead, axis=1, keepdims=True)
         ahead = ahead * np.where((ahead * back).sum(axis=1) > 0.0, -1.0, 1.0)[:, None]
         beside = np.flatnonzero(np.isin(mesh.cells, nodes).any(axis=1))
-        X = mesh.cell_points(beside)[:, :mesh.ref.n_vertices]
-        flat = X - np.einsum("cni,ci->cn", X, _along(P, X.mean(axis=1), closed))[..., None] * _along(
-            P, X.mean(axis=1), closed)[:, None] if dim == 3 else X
-        size = float(np.median(np.linalg.norm(np.ptp(flat, axis=1), axis=1)))
+        volume = float(np.median(m.problem.geom.dV[beside].sum(axis=1)))
+        size = (volume * {"tri": 2.31, "quad": 1.0, "tet": 8.49, "hex": 1.0}[mesh.ref.cell]) ** (1.0 / dim)
         rest = mesh.points[np.setdiff1d(every, nodes)]
         free = float(cKDTree(rest).query(P)[0].min()) if len(rest) else np.inf
-        out.append(CrackFront(nodes, P, closed, normal, ahead, size, min(free, _room(model, name, P, ahead)),
+        free = min(free, _room(m, name, P, ahead), _turns(P, ahead))
+        out.append(CrackFront(nodes, P, closed, normal, ahead, size, free,
                               _weights(P, closed, on.shape[1] > face.n_vertices)))
     return out
 
@@ -218,11 +223,17 @@ def _weights(P: np.ndarray, closed: bool, quadratic: bool) -> np.ndarray:
     return w
 
 
-def _along(P: np.ndarray, X: np.ndarray, closed: bool) -> np.ndarray:
-    """Direction of the front at the point next to ``X``."""
-    t = np.roll(P, -1, axis=0) - np.roll(P, 1, axis=0) if closed else np.gradient(P, axis=0)
-    t = t[cKDTree(P).query(X)[1]]
-    return np.asarray(t / np.linalg.norm(t, axis=1, keepdims=True))
+def _turns(P: np.ndarray, ahead: np.ndarray) -> float:
+    """Three quarters of the radius of the smallest circle that touches a front and goes through another point of it:
+    beyond it a point has no single nearest place on the front, because the front bends or comes back, and near it the
+    axes turn fast from point to point."""
+    d = P[None] - P[:, None]
+    across = np.abs(np.einsum("ijk,ik->ij", d, ahead))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        r = (d ** 2).sum(axis=2) / (2.0 * across)
+    size = float(np.ptp(P, axis=0).max()) or 1.0
+    r = r[across > 1e-9 * size]
+    return 0.75 * float(r.min()) if len(r) else np.inf
 
 
 def _chains(ends: np.ndarray, middle: np.ndarray | None) -> list[tuple[np.ndarray, bool]]:
@@ -396,10 +407,11 @@ def _radii(front: CrackFront, radii: Any) -> np.ndarray:
         if not (out > 0.0).all() or out.max() > front.free * (1.0 + 1e-9):
             raise ModelError(f"radii between 0 and {front.free:.4g}, the distance to the next surface or front")
         return np.sort(out)
-    most = min(4.0 * front.cell, 0.9 * front.free)
+    most = min(6.0 * front.cell, 0.9 * front.free)
     if most < 2.0 * front.cell:
         raise ModelError(f"the cells at the front of the crack ({front.cell:.3g}) are too large: the next surface or "
-                         f"front is {front.free:.3g} away, and the integrals need two cells and more")
+                         f"front is {front.free:.3g} away, or the front bends that much, and the integrals need two "
+                         "cells and more")
     return np.linspace(most / 2.0, most, 4)
 
 
@@ -434,8 +446,9 @@ def stress_intensities(solution: ModelSolution, name: str = "crack", case: str |
     out = []
     for front in crack_fronts(m, name):
         rs = _radii(front, radii)
-        near = np.flatnonzero((cKDTree(front.points).query(m.mesh.points[m.mesh.cells])[0] < 1.3 * rs.max()
-                               + front.cell).any(axis=1))
+        gap = np.linalg.norm(np.diff(front.points, axis=0), axis=1).max(initial=0.0)
+        near = np.flatnonzero((cKDTree(front.points).query(m.mesh.points[m.mesh.cells])[0] < rs.max() + gap
+                               ).any(axis=1))
         of = np.unique(m.material_of[near])
         a = m.materials[of[0]]
         if len(of) > 1 or a.D is not None or m.factor is not None or m.problem.thin is not None:
@@ -494,14 +507,17 @@ def _solid(solution: ModelSolution, front: CrackFront, case: str, rs: np.ndarray
     R = np.zeros((4, mesh.n_nodes, 3))
     for q in range(4):
         np.add.at(R[q], mesh.cells[near], part[q])
-    for cells, x, n, dS, push in _surface(m, front, near, solution.made_of[case]):
+    for a in m.acts:
+        if (w := solution.made_of[case].get(str(a.case), 0.0)) and a.kind == "pressure" and a.facets is not None:
+            R[:3] -= w * _pressed(m, front, curve, a, mu, nu)
+    for cells, x, n, dS, push, touches in _surface(m, front, near, solution.made_of[case]):
         g = m.problem.at(QuadratureRule(mesh.ref.cell, x, np.ones(len(x)), 1, "on a facet"), cells)
         T, _, (H, Ha, Sa) = flow(g, cells)
         if push is None:
             v = np.einsum("mcpkj,cpj->mcpk", T, n)
-        else:                                                      # a face of the crack: σ n is known there
-            v = np.concatenate([np.einsum("cpi,mcpik->mcpk", push, Ha) + np.einsum("mcpij,cpj,cpik->mcpk", Sa, n, H),
-                                np.einsum("cpi,cpik->cpk", push, H)[None]])
+        else:                                       # a face of the crack: σ n is known; at the front see _pressed
+            v = np.concatenate([np.einsum("mcpij,cpj,cpik->mcpk", Sa, n, H) + np.einsum(
+                "cpi,mcpik->mcpk", push * ~touches[:, None, None], Ha), np.einsum("cpi,cpik->cpk", push, H)[None]])
         part = np.einsum("mcpk,cp,pa->mcak", v, dS, g.N, optimize=True)
         for q in range(4):
             np.add.at(R[q], mesh.cells[cells], -part[q])
@@ -517,18 +533,65 @@ def _solid(solution: ModelSolution, front: CrackFront, case: str, rs: np.ndarray
     return FrontResponse(front, rs, K, J, Ep, mu)
 
 
+def _on_crack(m: ElasticModel, front: CrackFront, f: np.ndarray) -> np.ndarray:
+    """Which of the facets ``f`` lie in the plane of the crack."""
+    X, size = m.mesh.points[m.mesh.facet_nodes(f)], float(np.ptp(m.mesh.points, axis=0).max())
+    return np.asarray(np.abs((X - front.points[0]) @ front.normal).max(axis=1) < 1e-9 * size)
+
+
+def _pressed(m: ElasticModel, front: CrackFront, curve: _Curve, a: Any, mu: float, nu: float) -> np.ndarray:
+    """(modes, n_nodes, 3) ∫ t_i u^a_i,k N dS of a pressure, t = −p n, over the facets of the crack that touch its
+    front. ∂u^a/∂x goes with r^-1/2 there: the integral is made along the front and in ρ = √r away from it, in which it
+    is smooth."""
+    mesh, out = m.mesh, np.zeros((3, m.mesh.n_nodes, 3))
+    f = np.asarray(a.facets)
+    f = f[_on_crack(m, front, f) & np.isin(mesh.facet_nodes(f), front.nodes).any(axis=1)]
+    if not len(f):
+        return out
+    at = front.s
+    x, w = np.polynomial.legendre.leggauss(8)
+    s = (at[:-1, None] + 0.5 * (x + 1.0) * np.diff(at)[:, None]).ravel()
+    ds = (0.5 * w * np.diff(at)[:, None]).ravel()
+    P = mesh.points[mesh.facet_nodes(f)].reshape(-1, 3)
+    far = float(np.linalg.norm(P - curve.C(curve.nearest(P)), axis=1).max())
+    rho = np.sqrt(far) * (np.arange(80) + 0.5) / 80.0
+    S, r = np.repeat(s, 80), np.tile(rho ** 2, len(s))
+    R, eps, h = curve.axes(S), 1e-5 * curve.length, 1e-4 * r[:, None]
+    X = curve.C(S) - r[:, None] * R[:, 0]
+    slope = curve.dC(S) - r[:, None] * (curve.axes(S + eps)[:, 0] - curve.axes(S - eps)[:, 0]) / (2.0 * eps)
+    area = np.linalg.norm(np.cross(slope, R[:, 0]), axis=1) * np.repeat(ds, 80) * np.tile(
+        2.0 * rho * np.sqrt(far) / 80.0, len(s))
+    p = area * np.broadcast_to(np.asarray(a.value(X) if callable(a.value) else a.value, float).reshape(-1), (len(X),))
+    sides = np.sign((mesh.cell_centroids()[f[:, 0]] - front.points[0]) @ front.normal)
+    for side in np.unique(sides).tolist():                                # the normal out of side b (above) points down
+        cells = f[sides == side, 0]
+        part = Mesh(mesh.points, mesh.cells[cells], mesh.element)
+        here = locate(part, X + 1e-7 * front.cell * side * front.normal)
+        on = np.flatnonzero(here.cell >= 0)
+        N = mesh.ref.shape(here.xi[on])
+        many = np.full(len(on), side)
+        for k in range(3):
+            step = np.eye(3)[k] * h[on]
+            grown = (_fields(curve, X[on] + step, S[on], many, mu, nu)
+                     - _fields(curve, X[on] - step, S[on], many, mu, nu)) / (2.0 * h[on])
+            v = np.einsum("mni,i,n,na->mna", grown, side * front.normal, p[on], N)
+            for mode in range(3):
+                np.add.at(out[mode, :, k], part.cells[here.cell[on]], v[mode])
+    return out
+
+
 def _surface(m: ElasticModel, front: CrackFront, near: np.ndarray, weights: Mapping[str, float]
-             ) -> Iterator[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray | None]]:
+             ) -> Iterator[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray | None, np.ndarray]]:
     """Facets of the surface on the cells ``near``, one of the facets of the cell after the other: cells, points in the
-    reference cell, normals (cells, points, 3), areas, and on the faces of the crack the traction of the loads."""
+    reference cell, normals (cells, points, 3), areas, on the faces of the crack the traction of the loads, and which
+    facets touch the front."""
     mesh, face = m.mesh, get(m.mesh.ref.facet_element)
     f = mesh.boundary_facets()
     f = f[np.isin(f[:, 0], near)]
     q = kn.rule(face.cell, 2 * face.degree + 2)
     corner = get({"tri": "T3", "quad": "Q4"}[face.cell]).shape(q.points)
     X, middle = mesh.points[mesh.facet_nodes(f)], mesh.cell_centroids()[f[:, 0]]
-    size = float(np.ptp(mesh.points, axis=0).max())
-    crack = np.abs((X - front.points[0]) @ front.normal).max(axis=1) < 1e-9 * size
+    crack = _on_crack(m, front, f)
     many = len(mesh.ref.facets)
     for i, local in enumerate(mesh.ref.facets):
         for own in (False, True):
@@ -545,7 +608,8 @@ def _surface(m: ElasticModel, front: CrackFront, near: np.ndarray, weights: Mapp
                     p = a.value(x.reshape(-1, 3)) if callable(a.value) else a.value
                     push[hit] -= w * np.broadcast_to(np.asarray(p, float).reshape(-1), (
                         x.shape[0] * x.shape[1],)).reshape(x.shape[:2])[..., None] * g.normal[hit]
-            yield f[on, 0], corner @ np.asarray(mesh.ref.nodes)[list(local[:face.n_vertices])], g.normal, g.dS, push
+            yield f[on, 0], corner @ np.asarray(mesh.ref.nodes)[list(local[:face.n_vertices])], g.normal, g.dS, push, \
+                np.isin(mesh.facet_nodes(f[on]), front.nodes).any(axis=1)
 
 
 def _hats(at: np.ndarray, s: np.ndarray, closed: bool) -> np.ndarray:

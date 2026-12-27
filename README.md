@@ -251,6 +251,9 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
 - **Fibres and layers.** `material: {orthotropic: {E, nu, G}}` has directions of its own, `plies: [{thickness, angle}]`
   stacks them through a wall, flat or curved. Stresses come along the fibres (`s11`, `s22`, `s12`), and between two
   layers from the forces that they put on each other (`joint: shear`), which is right with one row of cells per ply.
+- **Cracks.** A line in a drawing, or the face between two regions, is opened as a crack (`cracks`). K_I, K_II and K_III
+  come at the tip or along a front of any shape, from several rings around it that have to agree, and a limit compares
+  them with the toughness, unless the faces press on each other or too much of the part yields.
 - **How large may it be?** Parts with quadratic cells are solved without their matrix: three million unknowns in 3.2 GB
   and a minute and a half with one thread.
 - **How good is it?** The error is estimated from the difference between the stresses of the cells and a smooth stress,
@@ -267,7 +270,7 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   number above -1 and below 0.5`. `analyse FILE --check` stops after the mesh; `analyse --keys load` shows what a load
   can be.
 
-27 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
+28 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
 [`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`. What was built for this in
 which order, against which registered limits and with which misses: [`docs/foundation_plan/`](docs/foundation_plan/README.md).
 

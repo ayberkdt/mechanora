@@ -215,6 +215,10 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | joint_exact | analytic | test_layered_solids.py::test_lm9_the_stress_of_a_joint | shear and normal stress between two plies at every node | three-dimensional elasticity | 4 % (measured 0.6 to 3.8 %) | fast | code verification |
 | wound_ring | analytic | test_layered_solids.py::test_lm5_a_ring_with_hoop_and_axial_plies_under_pressure | three orthotropic rings under pressure | Lekhnitskii's solution for each ring | 1 % and 2 % (measured 0.14 and 0.05 %) | fast | code verification |
 | laminate_calculix | external_solver | test_layered_solids.py::test_lm6_the_same_cells_in_calculix | off-axis plies, bent and heated, same T10 cells | CalculiX | 1e-4 (measured 3e-7) | fast | code verification |
+| round_crack | analytic | test_crack_front.py::test_cf3_a_round_crack | K_I, K_II, K_III along a round crack under tension, pressure on its faces and shear | closed solutions for an endless body | 5 % (measured 4.5 %, finer 2.8 %) | fast | code verification |
+| edge_crack | published | test_crack_front.py::test_cf5_an_edge_crack_from_a_file | K_I of an edge crack over 0.3 of a strip | polynomial of the handbooks (Tada) | 1 % (measured 0.9 %) | fast | code verification |
+| slanted_crack | analytic | test_crack_front.py::test_cf6_a_slanted_crack_from_a_file | K_I and K_II at both tips of a crack at 45 degrees | closed form | 2 % (measured 0.3 %) | fast | code verification |
+| crack_energy | internal_oracle | test_crack_front.py::test_cf4_the_energy_of_a_growing_crack | J and K along the front of an edge crack in a block | difference of the energies of three lengths | 2 and 4 % (measured 0.6 and 1.6 %) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

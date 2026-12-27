@@ -616,17 +616,17 @@ class Outline:
             for i, q in enumerate(self.loops[1:], 1):
                 if q.kind == "hole" and i != j and inside_polygon(chains[i], chains[j][:1])[0]:
                     raise DrawingError(f"{which} lies in another hole")
-        for k, line in enumerate(self.lines):
+        for nth, line in enumerate(self.lines):
             P = np.vstack([s.at(np.linspace(0.0, 1.0, 1 + (24 if s.curved else 1)))[:-1] for s in line.sides]
                           + [np.array([line.sides[-1].b])])
             others = [np.vstack([np.vstack([s.at(np.linspace(0.0, 1.0, 1 + (24 if s.curved else 1)))[:-1]
-                                            for s in p.sides]), np.array([p.sides[-1].b])]) for p in self.lines[:k]]
+                                            for s in p.sides]), np.array([p.sides[-1].b])]) for p in self.lines[:nth]]
             c = np.concatenate([A, *(p[:-1] for p in others)])
             d = np.concatenate([B, *(p[1:] for p in others)])
             for a, b in zip(P[:-1], P[1:], strict=True):
                 hit = _segment_distance(a, b, c, d) <= 1e-9 * scale
-                for other in np.flatnonzero(hit).tolist():
-                    m = _meeting(a, b, c[other], d[other])
+                for at_ in np.flatnonzero(hit).tolist():
+                    m = _meeting(a, b, c[at_], d[at_])
                     if min(np.linalg.norm(m - P[0]), np.linalg.norm(m - P[-1])) > 1e-8 * scale:
                         raise DrawingError(f"the line {line.name!r} crosses another one near ({m[0]:.4g}, {m[1]:.4g})")
             middle = self.label((P[:-1] + P[1:]) / 2.0)

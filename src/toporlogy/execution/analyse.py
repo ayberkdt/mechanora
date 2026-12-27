@@ -205,6 +205,7 @@ def rests_on(a: Analysis, iterative: bool = False) -> list[dict[str, Any]]:
            "estimated_error": bool(a.spec["loads"]) and a.spec["history"] is None, "large_models": iterative,
            "error_of_a_goal": a.spec["solve"]["goal"] is not None, "error_beyond_yield": a.spec["history"] is not None,
            "thin_cells": any(p.mesh["thin"] for p in a.parts),
+           "stress_intensities": bool(a.spec["cracks"]),
            "layered_walls": any(m["orthotropic"] for m in a.spec["materials"].values()),
            "part_stability": bool(a.spec["buckling"]) or a.spec["modes_under"] is not None,
            "part_beyond_limit": a.spec["history"] is not None and a.spec["history"]["beyond"] is not None,
