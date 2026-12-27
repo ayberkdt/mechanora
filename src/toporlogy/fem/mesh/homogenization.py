@@ -132,7 +132,8 @@ def homogenize_mesh_elasticity(mesh: Mesh, D: Any, lattice: Any, E: Any = None, 
     """Effective Voigt stiffness of the periodic cell ``mesh`` with lattice vectors ``lattice`` (dim, dim), one per
     row, and cell moduli ``E`` (n_cells,) times ``D`` (k, k; plane stress or strain as the caller builds it in 2-D;
     or (n_cells, k, k), one for every cell). ``sensitivities``: also dC/dE per cell. Raises ``ConstraintError`` when a
-    lattice vector matches no node pair, ``ValueError`` for invalid inputs. ``bc``: "periodic" (default), "kubc" or "subc" (module notes)."""
+    lattice vector matches no node pair, ``ValueError`` for invalid inputs. ``bc``: "periodic" (default), "kubc" or
+    "subc" (module notes)."""
     _thickness(thickness)
     L = _lattice(mesh, lattice) if bc == "periodic" else np.eye(mesh.dim)
     Ev = _factors(E, mesh.n_cells, "E")

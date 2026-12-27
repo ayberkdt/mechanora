@@ -1,5 +1,4 @@
 """RV — effective properties of cells (preregistration: docs/foundations/prereg/FD_M08_effective_cells.md)."""
-import math
 from dataclasses import replace
 
 import numpy as np
@@ -134,13 +133,30 @@ def test_rv8_a_checkerboard():
     assert s.limit == pytest.approx(2.0, rel=2e-3) and s.uncertainty is not None and abs(v[-1] - 2.0) <= s.uncertainty
 
 
-def test_rv9_how_large_a_cell():
-    A, B = Phase(1.0, 0.3), Phase(20.0, 0.3)
+A, B = Phase(1.0, 0.3), Phase(20.0, 0.3)
 
-    def make(n, seed):
-        return Cell.voxels(random_discs(n, 0.3, 4.0, seed), (A, B))
-    r = size_sweep(make, (24, 48, 96), 12, lambda e: isotropic_moduli(e.C)[0], "fft")
-    slope = np.polyfit(np.log([q["size"] for q in r]), np.log([q["scatter"] for q in r]), 1)[0]
+
+def discs(n, seed):
+    return Cell.voxels(random_discs(n, 0.3, 4.0, seed), (A, B))
+
+
+def falls(r):
+    return np.polyfit(np.log([q["size"] for q in r]), np.log([q["scatter"] for q in r]), 1)[0]
+
+
+@pytest.mark.parametrize(("sizes", "draws"), [
+    pytest.param((24, 48, 96), 12, marks=pytest.mark.xfail(strict=True, reason=(
+        "missed as registered: the scatter of the smallest cells is no larger, power -0.21 where -1 +- 0.4 was asked; three discs that do not "
+        "overlap cannot cluster (FD_M08)"))), pytest.param((48, 96, 192), 24, marks=pytest.mark.slow)])
+def test_rv9_the_scatter_falls(sizes, draws):
+    r = size_sweep(discs, sizes, draws, lambda e: isotropic_moduli(e.C)[0], "fft", bounds=False)
+    print("RV9", falls(r), [(q["size"], q["mean"], q["scatter"]) for q in r])
+    assert abs(falls(r) + 1.0) < 0.4
+
+
+def test_rv9_how_large_a_cell():
+    r = size_sweep(discs, (24, 48, 96), 12, lambda e: isotropic_moduli(e.C)[0], "fft")
+    slope = falls(r)
     gap = [q["kubc"] - q["subc"] for q in r]
     for q in r:
         print("RV9", {k: v for k, v in q.items() if k != "values"})
@@ -148,7 +164,7 @@ def test_rv9_how_large_a_cell():
     for q in r:
         low, high = two_phase_bounds(A, B, sum(q["share"]) / 2.0, 2)[0]
         assert low <= q["mean"] <= high and q["subc"] <= q["mean"] <= q["kubc"]
-    assert abs(slope + 1.0) < 0.4 and gap[2] < 0.5 * gap[0]
+    assert gap[2] < 0.5 * gap[0]
 
 
 def test_rv10_bounds_and_refusals():

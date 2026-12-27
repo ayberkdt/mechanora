@@ -38,7 +38,9 @@ class _PeriodicGrid:
 
     def __init__(self, shape: tuple[int, ...], KE: np.ndarray, phase: np.ndarray | None = None) -> None:
         self.shape, self.dim, self.KE = shape, len(shape), KE if KE.ndim == 3 else KE[None]
-        self.of = [slice(None)] if phase is None else [np.flatnonzero(phase == p) for p in range(len(self.KE))]
+        self.of: list[Any] = [slice(None)]
+        if phase is not None:
+            self.of = [np.flatnonzero(phase == p) for p in range(len(self.KE))]
         self.corners = np.asarray(Domain((1,) * self.dim).corners)
         self.axes = tuple(range(1, self.dim + 1))
 

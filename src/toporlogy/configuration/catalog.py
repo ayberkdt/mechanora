@@ -2212,6 +2212,33 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '0.85 to 1 (measured 0.975)',
         'fast',
     ),
+    (
+        'laminate_of_three_phases',
+        'analytic',
+        'test_rve.py::test_rv2_layers',
+        "stiffness, thermal expansion and conductivity of layers with different Poisson's ratios",
+        'closed form of a laminate',
+        '1e-9 (measured 1e-13)',
+        'fast',
+    ),
+    (
+        'levin_two_phases',
+        'analytic',
+        'test_rve.py::test_rv6_levin',
+        'thermal expansion of two isotropic phases at random from their stiffness',
+        'Levin',
+        '1e-9 (measured 6.5e-14)',
+        'fast',
+    ),
+    (
+        'checkerboard_conductivity',
+        'analytic',
+        'test_rve.py::test_rv8_a_checkerboard',
+        'conductivity of a checkerboard on divided meshes',
+        'sqrt(k1 k2), Dykhne',
+        '0.2 % (measured 0.0003 %)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

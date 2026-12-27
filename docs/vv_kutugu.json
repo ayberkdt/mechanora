@@ -2018,16 +2018,6 @@
    "slow": false
   },
   {
-   "nodeid": "tests/toporlogy/test_thermal_stress.py::test_hq5_warm_column[1e-09]",
-   "kind": "pre-registered check failed (rounding)",
-   "model_backend": "CPU, Q9",
-   "reason": "yasayla ve elle yazılmış sayılarla aynı parçanın frekansları 1,1e-9 ayrılıyor, sınır 1e-9",
-   "risk": "low",
-   "resolution": "özdeğer aramasının kayması ve denklemler başka yuvarlanıyor; 1e-8 içinde (aynı testin ikinci satırı); satır kayıt olarak kalır",
-   "record": "docs/foundations/prereg/FD_H02_thermal_stress.md",
-   "slow": false
-  },
-  {
    "nodeid": "tests/toporlogy/test_part_life.py::test_lp9_a_hole",
    "kind": "pre-registered check failed (mesh)",
    "model_backend": "CPU, T6",
@@ -2375,6 +2365,16 @@
    "risk": "low",
    "resolution": "1000 seeds give -0.497",
    "record": "docs/foundations/prereg/FD_V06_scatter.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_rve.py::test_rv9_the_scatter_falls[sizes0-12]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "fem/rve.py",
+   "reason": "scatter of cells of 24 to 96 voxels falls with the power -0.21, asked -1 +- 0.4: three discs cannot cluster",
+   "risk": "low",
+   "resolution": "-1.21 from 48 to 288 voxels",
+   "record": "docs/foundations/prereg/FD_M08_effective_cells.md",
    "slow": false
   }
  ],

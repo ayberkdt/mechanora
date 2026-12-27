@@ -29,3 +29,26 @@ Task M08 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3). Lim
 **What the tests can show.** Linear effective properties of the discrete cell. Voxels have steps at round boundaries; that error is one of the mesh and is not in RV3.
 
 **Not here.** Strength, damage and plastic flow of a cell; plane strain with temperature; cells whose phases slide.
+
+## Result
+
+First run (`docs/olcumler/fd_m08_ilk_kosu.txt`): 19 passed, 1 failed. No limit was changed.
+
+**Missed: the scatter of small cells (RV9).** From 24 to 96 voxels it falls with the power -0.21, where -1 ± 0.4 was asked. The smallest cells hold three discs that do not overlap; three discs cannot cluster, so these cells are more alike than pieces of a large one would be. The limit stays as a strict xfail. From 48 to 288 voxels, with 24 cells of each size, the power is -1.21, and the mean stays within 0.06 % from 96 voxels on. A small scatter between small cells therefore says nothing about how large a cell has to be.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| RV1 | 1e-9 | met |
+| RV2 | stiffness 8e-15, expansion 1.0e-13, conductivity 2.2e-14 | met |
+| RV3 | stiffness 5e-14 and 7e-15, expansion 8e-12 and 9e-12; 148 and 69 iterations | met |
+| RV4 | energy at most 1.5e-11, symmetry 8e-16, order kept | met |
+| RV5 | smallest eigenvalues 0.064, 0.129; 0.099, 0.073 of the size | met |
+| RV6 | 6.5e-14 | met |
+| RV7 | 5.8e-15 | met |
+| RV8 | 2.000006, order 1.19; 2.0014 ± 0.0018 on the finest mesh | met |
+| RV9 | inside the bounds, between the boundary conditions at every size | met |
+| RV9 | power of the scatter -0.21 | **missed**; -1.21 for larger cells |
+| RV9 | gap 0.34 | met |
+| RV10 | 1e-12; as said | met |
+
+**Falsifiers.** None spoke.

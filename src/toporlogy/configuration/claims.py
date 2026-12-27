@@ -1262,6 +1262,28 @@ CLAIMS: tuple[Claim, ...] = (
         "the ends of the band and where a watched place moves most, not at every frequency.",
         (Source("craig_kurdila_2006"),)),
     Claim(
+        "effective_cells",
+        "Stiffness, thermal expansion and conductivity of a periodic cell of several materials are those of the "
+        "discrete cell, by finite elements on a mesh and by iteration in Fourier space.",
+        "C* = <eps(u_i) : C : eps(u_j)>, C* alpha* = <sigma_i : alpha>, k* = <grad T_i . k grad T_j>",
+        P + "FD_M08_effective_cells.md",
+        ("linear_elastic", "discrete_cell"),
+        ("toporlogy.fem.rve", "toporlogy.fem.homogenization_fft", "toporlogy.fem.mesh.homogenization"),
+        (Evidence(T + "test_rve.py::test_rv2_layers", "analytic",
+                  "expansion of a laminate of three phases against the closed form, relative", "1.0e-13",
+                  P + "FD_M08_effective_cells.md", ("fft", "mesh")),
+         Evidence(T + "test_rve.py::test_rv6_levin", "analytic",
+                  "expansion of two phases at random against Levin's relation, relative", "6.5e-14",
+                  P + "FD_M08_effective_cells.md", ("shape0", "shape1")),
+         Evidence(T + "test_rve.py::test_rv8_a_checkerboard", "analytic",
+                  "conductivity of a checkerboard, 2 in theory", "2.000006", P + "FD_M08_effective_cells.md"),
+         Evidence(T + "test_rve.py::test_rv3_rv4_two_solvers", "internal_oracle",
+                  "stiffness in Fourier space against the mesh, relative", "5e-14", P + "FD_M08_effective_cells.md",
+                  ("shape0", "shape1"))),
+        "phases with contrasts up to 200, in the plane (plane stress) and in space",
+        "Strength and yielding of a cell. How large a cell of a real material must be; small cells scatter less than "
+        "they should. No measured composite was compared.", (Source("hashin_shtrikman_1963"),)),
+    Claim(
         "numbers_that_scatter",
         "Scatter that is stated for the numbers of a file, or read from a table of specimens, is carried through the "
         "part correctly, and the share of draws that miss a limit comes with its interval.",
