@@ -548,24 +548,26 @@
   },
   "M02": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "J2, Voce, Chaboche, Hill 1948, Perzyna, Drucker–Prager; düzlem gerilmede herhangi bir yasa (`PlaneStress`); analiz dosyasında J2 ve Chaboche; NEML ile 47 geçmiş; Hill katsayılarının ölçülen akma gerilmelerinden bulunması ve kör sınama (başarısız, kayıtlı)",
-   "missing": "Barlat yok; Hill ile kinematik pekleşme bir arada yok; analiz dosyasında yöne bağlı akma yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "J2, Voce, Chaboche, Hill 1948, Perzyna, Drucker–Prager; düzlem gerilmede herhangi bir yasa (`PlaneStress`); analiz dosyasında J2, Chaboche ve Hill, yönü ve bir düzlemdeki gerilmeyle; NEML ile 47 geçmiş; J2 ve Chaboche sayılarının deneyden bulunması; Hill katsayılarının ölçülen akma gerilmelerinden bulunması ve kör sınama (başarısız, kayıtlı)",
+   "missing": "Barlat yok (gerektiren veri yok); Hill ile kinematik pekleşme bir arada yok; yöne bağlı akmada büyük şekil değiştirme yok; Hill başka programla karşılaştırılmadı (NEML ve CalculiX'te bu yüzey yok)",
    "code": [
-    "core/viscoplastic.py:PhysicalJ2",
-    "core/cyclic_plasticity.py:Chaboche",
     "core/cyclic_plasticity.py:Hill48",
-    "core/plane_stress.py:PlaneStress"
+    "core/cyclic_plasticity.py:hill48_from_ratios",
+    "core/cyclic_plasticity.py:hill48_from_yields",
+    "core/cyclic_plasticity.py:Chaboche",
+    "core/viscoplastic.py:PhysicalJ2",
+    "core/plane_stress.py:PlaneStress",
+    "execution/analyse.py:stress_measure"
    ],
    "tests": [
-    "test_cyclic_plasticity.py",
-    "test_viscoplastic.py",
-    "test_neml_crosscheck.py",
+    "test_directional_yield.py",
     "test_in625_orientation.py",
-    "test_material_point.py",
-    "test_part_history.py"
+    "test_neml_crosscheck.py",
+    "test_calibration.py"
    ],
    "claims": [
+    "directional_yield",
     "chaboche_update"
    ],
    "earlier": [
@@ -574,7 +576,9 @@
     "SB4",
     "SB5b"
    ],
-   "slice": ""
+   "slice": "FD_M02_directional_yield",
+   "decision": "PASS",
+   "result": "Analiz dosyasında yöne bağlı akma (Hill 1948): üç akma gerilmesi, üç r değeri ya da katsayılarla, eksenin yönüyle birlikte; bir düzlemdeki normal ve kayma gerilmesi sonuç ve sınır olarak. Açıyla kesilmiş şeritler kapalı biçimle 1e-11'de, normal anizotropisi 0,4, 1 ve 4 olan ideal metal borunun limit basıncı formülün 0,998 ile 1,000'ı. Hill yasasının gerçek metali ölçülen yönler arasında 23 MPa kaçırdığı kayıtta ve örnekte yazıyor."
   },
   "M03": {
    "before": "PARTIAL",

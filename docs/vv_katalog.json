@@ -2482,6 +2482,28 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "strips_of_a_directional_metal",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle",
+   "quantity": "plastic strain, elongation and r-value of strips cut at five angles from a sheet and from a printed metal",
+   "reference": "flow rule of Hill (1948) written from the definition",
+   "tolerance": "1e-6 (measured 1.2e-11)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "tube_with_normal_anisotropy",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_directional_yield.py::test_dy5_a_tube_of_a_metal_with_its_own_way_through_the_thickness",
+   "quantity": "largest pressure of a tube of an ideal metal in plane strain, r = 0.4, 1 and 4",
+   "reference": "yield stress sqrt(2 (1 + r)/(1 + 2 r)) ln(b/a), derived in the registration",
+   "tolerance": "1 % (measured 0.16 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

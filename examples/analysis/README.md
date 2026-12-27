@@ -21,6 +21,7 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`autofrettage.yaml`](autofrettage.yaml) | body of revolution; a metal that yields; pressed to 550 MPa, released, put to work: a `history` | 32 Q9 | passes; the inside is left in compression |
 | [`rubber_bush.yaml`](rubber_bush.yaml) | rubber with large strains, a pressure that turns with its walls: a `history` with `large` | 668 T7 | passes |
 | [`bridge_bearing.yaml`](bridge_bearing.yaml) | rubber with two steel plates in it under the weight of a bridge that moves sideways: a material that hardly changes its volume | 1 946 T7 | passes, reserve factor 1.46 |
+| [`printed_lug.yaml`](printed_lug.yaml) | a lug of printed metal that yields earlier along the direction in which it was built (published yield stresses): `law: {type: hill}`, stresses on the plane of the layers | 412 T6 | passes, reserve factor 1.09 |
 | [`strut.yaml`](strut.yaml) | slender strut with holes and a guided end: buckling factors, natural frequencies while the load acts, a limit on both | 2 142 T10 | passes; buckles at 3.6 times its load |
 | [`crooked_strut.yaml`](crooked_strut.yaml) | steel strut that is 1 mm crooked: a `history` with large displacements and yielding up to 1.5 times its load | 200 Q9 | passes |
 | [`inner_corner.yaml`](inner_corner.yaml) | angle bracket with an inner corner that was drawn sharp: a limit on the largest stress and one on the mean over a distance | 1438 T6 | the first limit cannot be judged |
@@ -115,6 +116,7 @@ inside a drawing.
 |---|---|---|
 | `j2` | hardening, saturation, rate | metal that yields at `yield` (of the material) by von Mises and hardens in all directions: stress = yield + hardening p + (saturation − yield)(1 − exp(−rate p)) with the plastic strain p; with `history.large` the same in large strains |
 | `chaboche` | **C**, **gamma**, Q, b | metal under loads that change their sign: one backstress for each pair `C`, `gamma`, and isotropic hardening `Q` (1 − exp(−`b` p)); small strains |
+| `hill` | hardening, saturation, rate, across, between, angle = 45.0, r, coefficients, axis = x, normal | metal whose yield stress depends on the direction (Hill 1948), printed or rolled: `yield` of the material along `axis`; for one that is the same all around its axis `across` it and `between`, at `angle` degrees from it; for a sheet with the given `normal` three r-values at 0, 45 and 90 degrees to the axis; or `coefficients` F, G, H, L, M, N; hardening as j2; small strains |
 | `mooney_rivlin` | **C10**, C01, **kappa** | rubber: C10 (I1 − 3) + C01 (I2 − 3) + kappa/2 (ln J)^2; without `C01` neo-Hookean |
 | `yeoh` | **C10**, C20, C30, **kappa** | rubber: C10 x + C20 x^2 + C30 x^3 + kappa/2 (ln J)^2 with x = I1 − 3; `C20` may be negative as long as the material does not get weaker |
 | `gent` | **mu**, **Jm**, **kappa** | rubber that locks at I1 − 3 = Jm |
@@ -137,7 +139,7 @@ inside a drawing.
 
 | Type | Keys | |
 |---|---|---|
-| `stress` | **stress**, **upper**, safety = 1.0, average, where, region, cases | `von_mises`, `tresca`, `max_principal` (the largest tension), `min_principal` (the largest compression), `mean` of the three normal stresses or a component (their magnitude); `where` or `region` leave out places where the stress has no finite value, and with `average: distance` the mean of the stress over the material within that distance is judged |
+| `stress` | **stress**, **upper**, safety = 1.0, average, direction, where, region, cases | `von_mises`, `tresca`, `max_principal` (the largest tension), `min_principal` (the largest compression), `mean` of the three normal stresses or a component (their magnitude); `normal` and `shear` act on the plane with the normal `direction`, a layer or a joint; `where` or `region` leave out places where the stress has no finite value, and with `average: distance` the mean of the stress over the material within that distance is judged |
 | `strain` | **strain**, **upper**, safety = 1.0, where, region, cases | `plastic`: the equivalent plastic strain at the times of the history |
 | `failure` | **failure**, safety = 1.0, where, region, cases | how close the material is to its own `strength`, 1 where it fails: `von_mises` and `tresca` (metals that yield; `yield` if there is no `strength`), `max_principal` and `mohr_coulomb` (brittle), `drucker_prager` and `raghava` (pressure helps); UNVERIFIED without the strengths |
 | `displacement` | **displacement**, **upper**, safety = 1.0, where, cases | `size`, `x`, `y` or `z` (their magnitude) |
@@ -154,7 +156,7 @@ inside a drawing.
 | Type | Keys | |
 |---|---|---|
 | `displacement` | **displacement**, where, at, take = max, name | `take`: `max`, `min` or `mean` |
-| `stress` | **stress**, average, where, at, region, take = max, name | as for limits; `at`: the nearest node |
+| `stress` | **stress**, average, direction, where, at, region, take = max, name | as for limits; `at`: the nearest node |
 | `strain` | **strain**, where, at, region, take = max, name | `plastic`, as for limits |
 | `failure` | **failure**, where, at, region, take = max, name | the index, as for limits |
 | `reaction` | **reaction**, about, name | force and moment of a support |

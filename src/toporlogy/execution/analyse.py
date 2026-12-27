@@ -191,6 +191,7 @@ def rests_on(a: Analysis, iterative: bool = False) -> list[dict[str, Any]]:
            "thermal_stress": any(isinstance(m[k], Mapping) for m in a.spec["materials"].values()
                                  for k in ("E", "alpha", "yield")),
            "history_newton": a.spec["history"] is not None,
+           "directional_yield": "hill" in laws,
            "chaboche_update": "chaboche" in laws, "finite_j2": "j2" in laws and bool(a.spec["history"]["large"]),
            "ellipticity_limits": bool(laws - set(YIELDING))}
     run = confirmed_run()

@@ -1122,6 +1122,31 @@ CLAIMS: tuple[Claim, ...] = (
         "Times were measured on one shared machine only.",
         (Source("vanek_1996", "not read"), Source("knyazev_2001", "not read"))),
     Claim(
+        "directional_yield",
+        "A part whose yield stress depends on the direction flows as Hill's law of 1948 says: strips cut at an angle, "
+        "the thinning of a sheet, the limit load of a tube.",
+        "q^2 = F (s22 - s33)^2 + G (s33 - s11)^2 + H (s11 - s22)^2 + 2 L s23^2 + 2 M s13^2 + 2 N s12^2 in the axes of "
+        "the material, flow along the normal of q = yield stress",
+        P + "FD_M02_directional_yield.md",
+        ("small strains", "a stiffness that is the same in all directions", "hardening that forgets its direction"),
+        ("toporlogy.core.cyclic_plasticity:Hill48", "toporlogy.core.cyclic_plasticity:hill48_from_ratios",
+         "toporlogy.core.cyclic_plasticity:hill48_from_yields", "toporlogy.core.plane_stress:PlaneStress"),
+        (Evidence(T + "test_directional_yield.py::test_dy2_strips_at_an_angle", "analytic",
+                  "elongation of strips at five angles against the flow rule, relative, at most", "1.2e-11",
+                  P + "FD_M02_directional_yield.md",
+                  tuple(f"{a}-{w}-{k}" for a in ("0.0", "25.0", "45.0", "70.0", "90.0") for w in ("plane", "space")
+                        for k in ("sheet", "printed"))),
+         Evidence(T + "test_directional_yield.py::"
+                  "test_dy5_a_tube_of_a_metal_with_its_own_way_through_the_thickness", "analytic",
+                  "largest pressure of a tube of an ideal metal with r = 0.4 over the formula", "0.9984",
+                  P + "FD_M02_directional_yield.md", ("0.4", "1.0", "4.0")),
+         Evidence(T + "test_directional_yield.py::test_dy4_a_part_that_is_turned_with_its_material", "internal_oracle",
+                  "displacements of a part turned with its material, relative difference", "5.3e-16",
+                  P + "FD_M02_directional_yield.md")),
+        "strips, a plate with a hole, a tube; r-values from 0.4 to 4",
+        "Whether Hill's law describes a given metal: for printed IN625 it missed the yield stress between the measured "
+        "directions by 23 MPa on average (SB5b). No other program was used for comparison."),
+    Claim(
         "material_calibration",
         "toporlogy calibrate finds the numbers of a law from the tests of a material by weighted least squares with "
         "error bars of the right size, and names the numbers that the tests do not determine instead of writing a "

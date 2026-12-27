@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 34 |
+| PARTIAL | bir bölümü var | 56 | 33 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 33 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 34 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,13 +20,13 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 17 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 18 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: C04, C06, M02, F05, C07, M08, S06, S07, V06, A01, H03.
+Önkoşulları bitmiş işler, planın sırasıyla: C04, C06, F05, M05, C07, M08, S06, S07, V06, A01, H03.
 
 ## Denetimde koşulan iddialar
 
@@ -249,7 +249,7 @@ G3 · **PARTIAL** · önkoşul: S04, C01
 
 ## WP03 — Materials & Constitutive Mechanics
 
-3 PARTIAL, 5 EXISTING_VERIFIED.
+2 PARTIAL, 6 EXISTING_VERIFIED.
 
 ### M01 — Constitutive protocol, history ve tangent
 
@@ -266,13 +266,15 @@ G1 · **EXISTING_VERIFIED** · önkoşul: C01, V02
 
 ### M02 — Metal hardening ve anisotropic yield
 
-G2 · **PARTIAL** · önkoşul: M01
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: M01
 
-- **Var:** J2, Voce, Chaboche, Hill 1948, Perzyna, Drucker–Prager; düzlem gerilmede herhangi bir yasa (`PlaneStress`); analiz dosyasında J2 ve Chaboche; NEML ile 47 geçmiş; Hill katsayılarının ölçülen akma gerilmelerinden bulunması ve kör sınama (başarısız, kayıtlı).
-- **Eksik:** Barlat yok; Hill ile kinematik pekleşme bir arada yok; analiz dosyasında yöne bağlı akma yok.
-- Kod: `core/viscoplastic.py:PhysicalJ2`, `core/cyclic_plasticity.py:Chaboche`, `core/cyclic_plasticity.py:Hill48`, `core/plane_stress.py:PlaneStress`
-- Test: `test_cyclic_plasticity.py`, `test_viscoplastic.py`, `test_neml_crosscheck.py`, `test_in625_orientation.py`, `test_material_point.py`, `test_part_history.py`
-- İddia: `chaboche_update`
+- **Var:** J2, Voce, Chaboche, Hill 1948, Perzyna, Drucker–Prager; düzlem gerilmede herhangi bir yasa (`PlaneStress`); analiz dosyasında J2, Chaboche ve Hill, yönü ve bir düzlemdeki gerilmeyle; NEML ile 47 geçmiş; J2 ve Chaboche sayılarının deneyden bulunması; Hill katsayılarının ölçülen akma gerilmelerinden bulunması ve kör sınama (başarısız, kayıtlı).
+- **Eksik:** Barlat yok (gerektiren veri yok); Hill ile kinematik pekleşme bir arada yok; yöne bağlı akmada büyük şekil değiştirme yok; Hill başka programla karşılaştırılmadı (NEML ve CalculiX'te bu yüzey yok).
+- **Bu programda:** Analiz dosyasında yöne bağlı akma (Hill 1948): üç akma gerilmesi, üç r değeri ya da katsayılarla, eksenin yönüyle birlikte; bir düzlemdeki normal ve kayma gerilmesi sonuç ve sınır olarak. Açıyla kesilmiş şeritler kapalı biçimle 1e-11'de, normal anizotropisi 0,4, 1 ve 4 olan ideal metal borunun limit basıncı formülün 0,998 ile 1,000'ı. Hill yasasının gerçek metali ölçülen yönler arasında 23 MPa kaçırdığı kayıtta ve örnekte yazıyor. Karar: PASS.
+- Dilim: [FD_M02_directional_yield](../foundations/prereg/FD_M02_directional_yield.md)
+- Kod: `core/cyclic_plasticity.py:Hill48`, `core/cyclic_plasticity.py:hill48_from_ratios`, `core/cyclic_plasticity.py:hill48_from_yields`, `core/cyclic_plasticity.py:Chaboche`, `core/viscoplastic.py:PhysicalJ2`, `core/plane_stress.py:PlaneStress`, `execution/analyse.py:stress_measure`
+- Test: `test_directional_yield.py`, `test_in625_orientation.py`, `test_neml_crosscheck.py`, `test_calibration.py`
+- İddia: `directional_yield`, `chaboche_update`
 - Eski dilimler: ASM C1, ASM C2, SB4, SB5b
 
 ### M03 — Finite-strain elastic/hyperelastic families

@@ -33,7 +33,7 @@ What it means for a user today: printed and rolled metals yield 5 to 15 % earlie
 | DY3 | A quarter of a plate with a hole, r = (1, 1, 1), three equal yield stresses and the coefficients of von Mises, against J2 with the same hardening | displacements 1e-9, plastic strain 1e-8 | the laws are the same then; both are solved to about 1e-10 |
 | DY4 | A strip and its material turned together by 90°, loaded unevenly; the same strip with another direction | 1e-9 and 1e-8; more than 1 % different | nothing prefers a direction of space; the direction must matter |
 | DY5 | Largest pressure of a tube of an ideal metal in plane strain, normal anisotropy r = 0.4, 1 and 4, against σ_y √(2 (1 + r)/(1 + 2 r)) ln(b/a) | 1 % | S04 met 1 % with these four cells for r = 1 |
-| DY6 | Stress on a plane against its definition for random stresses; on a strip from a file with a limit that fails and one that holds | 1e-13 and 1e-7 (the root of a difference); 1e-9 of 100 MPa | algebra |
+| DY6 | Stress on a plane against its definition for random stresses; on a strip from a file with a limit that fails and one that holds | 1e-13 and 1e-7 (the root of a difference); 1e-9 of 100 MPa | algebra of a product; the root of a difference of squares keeps half of the digits |
 | DY7 | Eleven mistakes in the law, large strains, a direction where none belongs or is missing; the example | each at its place; more plastic strain when built along the pull | the rules of this file; the metal yields earlier there |
 
 **Falsifiers.** DY2 above 1e-4 at any angle. DY5 off by more than 3 % for r = 0.4 or 4 while r = 1 is right: then the flow through the thickness is wrong. DY4 above 1e-6.
@@ -45,3 +45,21 @@ DY1 and DY2 show that a file means what it says about directions, in closed form
 ## Not here
 
 Barlat's yield functions: the plan makes them depend on data, and there are none here that ask for more than three numbers. Hill's law with hardening that remembers its direction (backstress). A stiffness that depends on the direction beside a yield stress that does. Large strains, forming and necks. Finding the coefficients from the curves of strips in one fit (`toporlogy calibrate` knows bars of J2 and Chaboche only).
+
+## Result
+
+First run (`docs/olcumler/fd_m02_ilk_kosu.txt`): 38 passed, 2 failed. Both were faults of the tests: a key that the pieces of an outline do not have (DY3), and the place of a wrong r-value, which is `material.law.r.1` and not `material.law.r` (DY7). No limit was missed and none was changed.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| DY1 | within 1e-13 and 1e-14 | met |
+| DY2 | plastic strain to all eight printed digits, elongation at most 1.2e-11, r-values to all seven printed digits, at all angles, in the plane and in space | met |
+| DY3 | displacements at most 7.9e-16, plastic strain 1.4e-15 | met |
+| DY4 | 5.3e-16; the same strip with the axis at 60° instead of 30° has 20 % less plastic strain | met |
+| DY5 | 0.9984 for r = 0.4 and r = 1, 1.0000 for r = 4 of the formula | met |
+| DY6 | as said | met |
+| DY7 | as said; the lug of the example has a plastic strain of 0.0076 at its bore when it was built across the pull and 0.0090 when built along it | met |
+
+**Falsifiers.** None spoke.
+
+**State.** The acceptance of the plan is met: closed forms to better than 1e-5; the laws that NEML has were compared with it before (47 histories, `test_neml_crosscheck.py`); fit and held-out angles are separate in `SB5b`, where Hill's law did not describe the metal well between the measured directions. Barlat stays out until there are data that need it.

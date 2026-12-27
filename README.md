@@ -230,8 +230,8 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
 - **Your own material.** `toporlogy calibrate` fits a law of rubber or of a metal that is strained back and forth to
   your tables and writes a card, `material: {card: FILE}`. It names the numbers that the tests cannot tell and gives no
   card then, compares the law with tests that you held back, and an analysis says where a part goes beyond the tests.
-- **Loads over time** (`history`). Every load case gets a course; metals yield with isotropic or cyclic hardening, rubber
-  and metals stretch far, pressures follow their faces. Rubber hardly changes its volume, which makes ordinary cells far
+- **Loads over time** (`history`). Every load case gets a course; metals yield with isotropic or cyclic hardening, printed
+  and rolled ones earlier in one direction than in another (`law: {type: hill}`), rubber and metals stretch far, pressures follow their faces. Rubber hardly changes its volume, which makes ordinary cells far
   too stiff; such parts get cells that are not. Stresses that remain are those of the report's last time.
 - **How much does it carry?** Buckling factors, also with a load that is held; a part that deviates from its drawing
   (`imperfection`); after the last time of a history the factor of one load can be found instead of given, over the
@@ -241,8 +241,8 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   are counted on the worst plane of the worst place, those between the blocks included. Where the answer needs the curve
   beyond its data, a limit on the life is not judged.
 - **What is a limit about?** Von Mises, Tresca, principal stresses, plastic strain, the index of failure of materials
-  with different strengths in tension and compression, stresses along a line through a wall, forces in a cut, the mean
-  of a stress over a distance. At a corner that was drawn sharp no stress is finite: such a place is found and named,
+  with different strengths in tension and compression, stresses along a line through a wall or on a plane such as a layer or a joint, forces in a
+  cut, the mean of a stress over a distance. At a corner that was drawn sharp no stress is finite: such a place is found and named,
   and a limit on it is not judged.
 - **How large may it be?** Parts with quadratic cells are solved without their matrix: three million unknowns in 3.2 GB
   and a minute and a half with one thread.
@@ -254,7 +254,7 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   number above -1 and below 0.5`. `analyse FILE --check` stops after the mesh; `analyse --keys load` shows what a load
   can be.
 
-23 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
+24 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
 [`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`. What was built for this in
 which order, against which registered limits and with which misses: [`docs/foundation_plan/`](docs/foundation_plan/README.md).
 

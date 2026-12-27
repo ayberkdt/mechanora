@@ -68,6 +68,10 @@ SAYS: dict[str, dict[str, str]] = {
               "`history.large` the same in large strains",
         "chaboche": "metal under loads that change their sign: one backstress for each pair `C`, `gamma`, and "
                     "isotropic hardening `Q` (1 − exp(−`b` p)); small strains",
+        "hill": "metal whose yield stress depends on the direction (Hill 1948), printed or rolled: `yield` of the "
+                "material along `axis`; for one that is the same all around its axis `across` it and `between`, at "
+                "`angle` degrees from it; for a sheet with the given `normal` three r-values at 0, 45 and 90 degrees "
+                "to the axis; or `coefficients` F, G, H, L, M, N; hardening as j2; small strains",
         "mooney_rivlin": "rubber: C10 (I1 − 3) + C01 (I2 − 3) + kappa/2 (ln J)^2; without `C01` neo-Hookean",
         "yeoh": "rubber: C10 x + C20 x^2 + C30 x^3 + kappa/2 (ln J)^2 with x = I1 − 3; `C20` may be negative as long "
                 "as the material does not get weaker",
@@ -78,7 +82,8 @@ SAYS: dict[str, dict[str, str]] = {
         "flux": "heat per area into the part"},
     "limit": {
         "stress": "`von_mises`, `tresca`, `max_principal` (the largest tension), `min_principal` (the largest "
-                  "compression), `mean` of the three normal stresses or a component (their magnitude); `where` or "
+                  "compression), `mean` of the three normal stresses or a component (their magnitude); `normal` and "
+                  "`shear` act on the plane with the normal `direction`, a layer or a joint; `where` or "
                   "`region` leave out places where the stress has no finite value, and with `average: distance` the "
                   "mean of the stress over the material within that distance is judged",
         "strain": "`plastic`: the equivalent plastic strain at the times of the history",

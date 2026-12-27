@@ -1708,6 +1708,24 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1e-7',
         'fast',
     ),
+    (
+        'strips_of_a_directional_metal',
+        'analytic',
+        'test_directional_yield.py::test_dy2_strips_at_an_angle',
+        'plastic strain, elongation and r-value of strips cut at five angles from a sheet and from a printed metal',
+        'flow rule of Hill (1948) written from the definition',
+        '1e-6 (measured 1.2e-11)',
+        'fast',
+    ),
+    (
+        'tube_with_normal_anisotropy',
+        'analytic',
+        'test_directional_yield.py::test_dy5_a_tube_of_a_metal_with_its_own_way_through_the_thickness',
+        'largest pressure of a tube of an ideal metal in plane strain, r = 0.4, 1 and 4',
+        'yield stress sqrt(2 (1 + r)/(1 + 2 r)) ln(b/a), derived in the registration',
+        '1 % (measured 0.16 %)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

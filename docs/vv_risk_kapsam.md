@@ -5,14 +5,14 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | U unit / property | 119/1494 | 7/60 | 2/21 | 16/197 | 87/1030 | 28/314 | 60/709 | 16/183 | 48/564 | 24/261 | 7/91 | — |
-| MP material point | 72/900 | — | — | 10/150 | 39/432 | 4/76 | 24/275 | 8/127 | 10/145 | 3/49 | 4/55 | — |
+| MP material point | 73/909 | — | — | 10/150 | 40/441 | 4/76 | 24/275 | 8/127 | 11/154 | 4/58 | 4/55 | — |
 | EL element patch / quadrature | 37/463 | 2/22 | — | 3/32 | 44/564 | 5/98 | 8/101 | 4/48 | 9/154 | 6/103 | 3/40 | — |
 | AS assembly / BC / reactions | 66/868 | 1/23 | 8/87 | 4/93 | 74/968 | 15/207 | 11/188 | 3/77 | 20/356 | 14/261 | 1/20 | — |
-| AN analytical / MMS | 158/1965 | 3/28 | 1/11 | 13/205 | 150/1801 | 33/414 | 73/858 | 18/228 | 61/832 | 31/447 | 4/59 | — |
+| AN analytical / MMS | 159/1974 | 3/28 | 1/11 | 13/205 | 151/1810 | 33/414 | 73/858 | 18/228 | 62/841 | 32/456 | 4/59 | — |
 | IS independent solver / implementation | 118/1454 | 2/14 | 2/24 | 9/159 | 108/1422 | 32/441 | 45/537 | 12/165 | 43/651 | 21/356 | 3/47 | — |
 | OG optimization / KKT / gradient | 65/740 | 1/8 | 4/40 | 27/305 | 83/862 | 12/144 | 92/917 | 36/399 | 50/559 | 15/164 | 4/69 | — |
-| E2E end-to-end geometry | 49/607 | 9/75 | — | 7/60 | 51/656 | 6/89 | 34/328 | 8/77 | 49/579 | 35/445 | 13/114 | — |
-| IC integration / compatibility | 62/709 | 3/40 | 5/40 | 18/195 | 65/769 | 9/126 | 52/518 | 17/172 | 84/953 | 49/568 | 4/35 | 1/11 |
+| E2E end-to-end geometry | 50/616 | 9/75 | — | 7/60 | 52/665 | 6/89 | 34/328 | 8/77 | 50/588 | 36/454 | 13/114 | — |
+| IC integration / compatibility | 63/718 | 3/40 | 5/40 | 18/195 | 66/778 | 9/126 | 52/518 | 17/172 | 85/962 | 50/577 | 4/35 | 1/11 |
 | PF performance | 8/84 | — | 2/25 | 1/14 | 11/122 | 9/103 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
@@ -109,6 +109,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_dcb_separation.py`: EL, AS, AN
 - `test_deriving_methods.py`: OG, IC
 - `test_design_space.py`: U
+- `test_directional_yield.py`: AN, MP, E2E, IC
 - `test_dynamics_program.py`: U, IC
 - `test_eigen.py`: AN, IS
 - `test_eigen_count.py`: U, IS, AN

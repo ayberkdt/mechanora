@@ -118,7 +118,7 @@ flowchart LR
   C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::done
   C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::partly
   C08["C08 Mesh ve sonuç export determinism"]:::done
-  M02["M02 Metal hardening ve anisotropic yield"]:::partly
+  M02["M02 Metal hardening ve anisotropic yield"]:::done
   M03["M03 Finite-strain elastic/hyperelastic families"]:::done
   M04["M04 Time-dependent plastic, viscoelastic ve creep"]:::done
   M06["M06 Material data catalog, temperature ve provenance"]:::done

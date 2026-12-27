@@ -130,7 +130,7 @@ def notched(law: dict[str, Any], **more: Any) -> dict[str, Any]:
     content = part(law, [{"type": "traction", "where": "right", "value": [0.55 * SY, 0]}], **more)
     content["part"] = {"type": "drawing", "outline": {"type": "path", "start": [5, 0], "moves": [
         {"to": [20, 0], "name": "bottom"}, {"to": [20, 20], "name": "right"}, {"to": [0, 20], "name": "top"}, {"to": [0, 5], "name": "left"},
-        {"to": "start", "centre": [0, 0], "turn": "right", "name": "hole"}]}}
+        {"to": "start", "centre": [0, 0], "clockwise": True, "name": "hole"}]}}
     content["mesh"] = {"size": 2.5}
     content["supports"] = [{"type": "fixed", "where": "left", "components": "x"}, {"type": "fixed", "where": "bottom", "components": "y"}]
     return content
@@ -219,7 +219,7 @@ def test_dy6_the_stress_on_a_plane() -> None:
 GOOD = {"type": "hill", "hardening": H, "r": [*SHEET]}
 MISTAKES = [
     ({**GOOD, "across": 700.0}, "material.law"), ({"type": "hill"}, "material.law"), ({"type": "hill", "across": 700.0}, "material.law"),
-    ({"type": "hill", **PRINTED, "normal": "z"}, "material.law.normal"), ({**GOOD, "r": [1.0, -1.0, 1.0]}, "material.law.r"), ({**GOOD, "r": [1.0, 1.0]}, "material.law.r"),
+    ({"type": "hill", **PRINTED, "normal": "z"}, "material.law.normal"), ({**GOOD, "r": [1.0, -1.0, 1.0]}, "material.law.r.1"), ({**GOOD, "r": [1.0, 1.0]}, "material.law.r"),
     ({"type": "hill", "coefficients": [0.5, 0.5, -0.4, 1.5, 1.5, 1.5]}, "material.law"), ({**GOOD, "axis": [1, 0, 1]}, "material.law"),
     ({**GOOD, "saturation": 800.0}, "material.law"), ({"type": "hill", "across": 200.0, "between": 900.0}, "material.law"), ({**GOOD, "axis": "w"}, "material.law.axis")]
 

@@ -3021,7 +3021,9 @@
    ],
    "class": "Hill48"
   },
+  "hill48_from_ratios": "hill48_from_ratios(r0,r45,r90)",
   "hill48_from_yields": "hill48_from_yields(along,between,across,angle)",
+  "hill_axes": "hill_axes(axis,normal)",
   "hill_matrix": "hill_matrix(F,G,H,L,M,N)"
  },
  "toporlogy.core.damage": {
@@ -5004,7 +5006,7 @@
   "line_measure": "line_measure(T,what)",
   "rests_on": "rests_on(a,iterative)",
   "run_analysis": "run_analysis(a,say)",
-  "stress_measure": "stress_measure(s,what,plane,nu)"
+  "stress_measure": "stress_measure(s,what,plane,nu,direction)"
  },
  "toporlogy.execution.analysis_report": {
   "surface": "surface(mesh,region)",
