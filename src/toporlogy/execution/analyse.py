@@ -618,7 +618,7 @@ class Outcome:
         if a.spec["fatigue"]:
             out["fatigue"] = [self.life(name, {}) for name in a.spec["fatigue"]]
             by = dict(zip(a.spec["materials"], yields, strict=True))
-            findings += [f for t in out["fatigue"] for f in life_findings(t, by)]
+            findings += [f for t in out["fatigue"] for f in life_findings(t, by, self.history is not None)]
         for q in a.spec["results"]:
             out["results"].append(self._result(q))
         for q in a.spec["limits"]:
@@ -660,6 +660,12 @@ class Outcome:
         return [Finding("warning", "sharp_corner", f"the largest stress of {', '.join(map(repr, cases))} lies at "
                         + self._at_corner(node), tuple(float(v) for v in self.model.mesh.points[node]))
                 for node, cases in found.items() if node in self.corners]
+
+    def digest_of(self, case: str) -> str:
+        """The digest of what a case or a combination says: of a history the one of the accepted state."""
+        if self.history is not None:
+            return self.history.state(case).digest
+        return str(self._digests()["cases"][case])
 
     def _digests(self) -> dict[str, Any]:
         s = self.solution
@@ -1257,6 +1263,8 @@ class Outcome:
                         r.mesh.cells.ravel(), np.nan_to_num(self.failure(case, kind)).ravel(), n) / count
         for name, f in self.analysis.spec["fatigue"].items():
             p = programme(f)
+            if self.solution is None or any(c not in self.solution.names for c in p.cases):
+                continue
             S = self.six_of(p.cases)
             v = largest_amplitude(S.reshape(len(S), -1, 6), p)
             if v is not None:

@@ -1,0 +1,31 @@
+# The tube of autofrettage.yaml in service: how often may its working pressure come and go? The history goes through one
+# whole cycle after the pressing, and the life is that of the stresses the part really has then.
+#   python -m toporlogy analyse examples/analysis/pressed_tube.yaml
+name: pressed tube
+units: {length: mm, force: N}
+plane: axisymmetric                                             # x is the radius, y runs along the tube
+part: {type: rectangle, origin: [10, 0], size: [10, 2], cells: [16, 2]}
+mesh: {element: Q9}
+material:
+  E: 205 GPa
+  nu: 0.29
+  yield: 800 MPa
+  law: {type: j2, hardening: 2 GPa}
+  fatigue: {strength: 380 MPa, life: 1.0e6, k: 8, range: [1.0e4, 1.0e7], mean: goodman, ultimate: 950 MPa}
+supports:
+  - {type: fixed, where: [bottom, top], components: y, name: neighbours}                       # a piece of a long tube
+loads:
+  pressure: [{type: pressure, where: left, value: 100 MPa}]
+history:
+  loads: {pressure: {table: [[0, 0], [1, 5.5], [2, 0], [3, 3], [4, 0], [5, 3]]}}           # 550 MPa once, then 300
+  step: 0.1
+  report: {released: 2, at work: 3, stopped: 4, at work again: 5}
+fatigue:
+  service:
+    blocks:
+      - {cycles: 1, states: [released]}
+      - {cycles: 1.0e5, states: [at work, stopped, at work again]}
+results:
+  - {stress: zz, where: left, take: mean, name: hoop stress inside}
+limits:
+  - {life: service, lower: 1, safety: 3}

@@ -1742,13 +1742,11 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
             errors.append(("history", "does not know contact yet"))
         if out["solve"].get("goal") is not None:
             errors.append(("solve.goal", "needs answers that are proportional to the loads; with contact they are not"))
-        if raw.get("fatigue") is not None:
-            errors.append(("fatigue", "adds the stresses of load cases, and those with contact do not add"))
     out["history"] = _read_history(raw, out, cases, errors)
-    out["fatigue"] = read_programmes(raw.get("fatigue"), both, a.folder, errors)
-    if out["fatigue"] and out["history"] is not None:
-        errors.append(("fatigue", "adds the elastic stresses of load cases, and those of a history do not add; a life "
-                       "from the strains of a history is not calculated"))
+    adds = "the stresses of the times of a history do not add" if out["history"] is not None else \
+        "stresses with contact do not add" if any(c.get("type") == "contact" for c in out["connections"]) else ""
+    out["fatigue"] = read_programmes(raw.get("fatigue"), both if out["history"] is None else
+                                     list(out["history"].get("report") or []), a.folder, errors, adds)
     if out["fatigue"] and all((m or {}).get("fatigue") is None for m in out["materials"].values()):
         errors.append(("fatigue", "no material has a life curve (material.fatigue)"))
     out["imperfection"] = _read_imperfection(entries("imperfection"), out, cases, a.folder, dim, errors)

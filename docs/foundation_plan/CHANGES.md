@@ -133,3 +133,4 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | [T04](../foundations/prereg/FD_T04_connections.md) | Geçmişin yakınsama ölçütü | artık, o ana kadarki en büyük kuvvetin en az binde birine bölünüyor | yükünü bırakıp yalnız hareket eden parçada geçmiş duruyordu |
 | [T03](../foundations/prereg/FD_T03_contact.md) | `HistoryProblem.step(free_strain=…)` | yanlış boyutlu dizi reddediliyor | sessizce yalnız x yönünde şekil değiştirme sayılıyordu |
 | [T03](../foundations/prereg/FD_T03_contact.md) | Temaslı dosyada birleşimler | her birleşim durumları yazıldığı sırayla yükleyip kendi hesaplanıyor | temas ve sürtünme toplanmaz |
+| [S07](../foundations/prereg/FD_S07_adjoint_of_parts.md) | `optimization.history_adjoint` | adım `conditions` ve `free_strain` alıyor; `of_part`, `by_case`, `marks`, `digests`, `kept_bytes`; özet tutmuyorsa `StateMismatch` | parçanın türevi ve durumların denetimi |

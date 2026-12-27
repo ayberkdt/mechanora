@@ -175,7 +175,8 @@ SAYS: dict[str, dict[str, str]] = {
         "fatigue": "`fatigue: {name: {blocks: […]}}`: a programme that comes again until the part fails; `stress`: "
                    "`normal`, `shear` (twice, as in a bar in tension) or the `worst` of both, on the worst plane",
         "block": "of a programme: `cycles` times through the states of `loads: {case: [0, 1], other: 1}` (factors of "
-                 "load cases or combinations) or of a table in a `file` whose first line names the cases",
+                 "load cases or combinations), of a table in a `file` whose first line names the cases, or of "
+                 "`states`: times of the report of a `history`, or load cases as they are, where stresses do not add",
         "points": "`points: {name: {where: face, at: [x, y, z]}}` carries loads and supports; with `rigid: false` the "
                   "face may deform and the point follows in the mean; `mass`, and `inertia` about it "
                   "along the axes, for what is fastened there and not drawn: it swings and weighs with the part",

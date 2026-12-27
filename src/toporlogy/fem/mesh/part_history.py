@@ -120,6 +120,13 @@ class Course:
     def __call__(self, t: float) -> float:
         return float(np.interp(t, self.times, self.factors))
 
+    def turns(self, start: float, end: float) -> list[float]:
+        """The times between ``start`` and ``end`` at which the course changes its direction."""
+        way = np.sign(np.diff(self.factors))
+        k = [i for i in range(len(way)) if way[i] != 0.0]
+        return [float(self.times[b]) for a, b in zip(k, k[1:], strict=False)
+                if way[a] != way[b] and start < self.times[b] < end]
+
 
 @dataclass(frozen=True)
 class Beyond:

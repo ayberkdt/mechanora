@@ -29,7 +29,7 @@ def tied(p=1.0):
     m = ElasticModel(mesh, Elastic(E, NU)).fix(lambda x: x[:, 2] < 1e-9)
     m.tie(f[low & (np.abs(c[:, 2] - 6.0) < 1e-9)], f[~low & (np.abs(c[:, 2] - 6.0) < 1e-9)])
     m.remote("P", f[~low & (np.abs(c[:, 2] - 12.0) < 1e-9)], [6.0, 4.0, 20.0]).spring_remote("P", {"ux": 3e4})
-    return m.load_remote("P", force=[2600.0 * p, 700.0 * p, 5000.0 * p], case="load")
+    return m.load_remote("P", force=[4200.0 * p, 1100.0 * p, 8000.0 * p], case="load")
 
 
 def oblique(p=1.0):
@@ -142,18 +142,15 @@ class Forgetful(PhysicalJ2):
 
     def evaluate(self, kinematics, fields, state, request):
         self.calls += 1
-        self.sy = SY * (1.0 - 1e-6 * self.calls)
+        self.sy = SY * (1.0 - 1e-13 * self.calls)
         return super().evaluate(kinematics, fields, state, request)
 
 
 def test_aj5_a_hidden_memory():
-    part = PartHistory(oblique(), law())
-    part.run({"load": WAYS["load"]}, 0.1, {"end": 1.0})
-    part.hp.model.sy                                                                # the law itself
     bad = Forgetful(E / (3 * (1 - 2 * NU)), E / (2 * (1 + NU)), SY, hardening=H)
     q = PartHistory(oblique(), bad)
     q.run({"load": WAYS["load"]}, 0.1, {"end": 1.0})
-    run = SolvedHistory.of_part(q, every=5)
+    run = SolvedHistory.of_part(q, every=5, differences=True)
     with pytest.raises(StateMismatch, match="remembers something"):
         run.gradients([answer])
 
@@ -189,7 +186,7 @@ def test_aj7_a_law_found_from_the_test_of_a_part():
         e.fix("top", "y", value=0.05, case="pull")
         part = PartHistory(e, law(sy, h))
         part.run({"pull": UP}, 0.1, {"end": 1.0}, tol=1e-12)
-        top = 2 * mesh.nodes_on("top") + 1 if hasattr(mesh, "nodes_on") else 2 * np.flatnonzero(np.abs(mesh.points[:, 1] - 12.0) < 1e-9) + 1
+        top = 2 * np.flatnonzero(np.abs(mesh.points[:, 1] - 12.0) < 1e-9) + 1
         run = SolvedHistory.of_part(part, tol=1e-12)
         J = [lambda view, n=n: view.reactions(n)[top].sum() for n in range(10)]
         v, g = run.gradients(J)

@@ -645,6 +645,10 @@ CLAIMS: tuple[Claim, ...] = (
          Evidence(T + "test_history_adjoint.py::test_ha7_parameters_loads_supports_and_initial_state", "gradient",
                   "six parameters, loads, supports and initial strain against differences, worst relative", "3.1e-9",
                   P + "SC2_history_adjoint.md"),
+         Evidence(T + "test_adjoint_of_parts.py::test_aj2_parts_that_yield", "gradient",
+                  "yield stress, hardening and load of four parts with ties, points, springs, oblique supports and "
+                  "heat against differences, worst relative", "3.2e-9", P + "FD_S07_adjoint_of_parts.md",
+                  ("oblique", "ring", "tied", "warm")),
          Evidence(T + "test_history_adjoint.py::test_ha8_a_forgotten_history_is_seen", "gradient",
                   "negative control: gradient without the history, relative error", "1.3",
                   P + "SC2_history_adjoint.md")),

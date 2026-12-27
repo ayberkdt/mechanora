@@ -28,3 +28,23 @@ Task S07 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3). Lim
 **What the tests can show.** Smooth paths with fixed steps. A point that stands on its yield surface, another sequence of steps and an unstable branch are not smooth; SC2 counts and refuses them.
 
 **Not here.** Large displacements, contact, bolts, thin cells; the derivative by a temperature.
+
+## Result
+
+First run (`docs/olcumler/fd_s07_ilk_kosu.txt`): 12 passed, 2 failed, both faults of the tests: the block with the tie had yielded in 1 % of its volume only, where 5 % were asked (its load is 1.6 times as large now), and the law with the hidden memory has no derivative of its own, so the refusal came earlier. No limit was changed.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| AJ1 | 1e-16; 4e-15 | met |
+| AJ2 | twelve derivatives: at most 3.2e-9 from the differences | met |
+| AJ2 | orders 1.972 to 2.076 | met |
+| AJ3 | the same bits and digests; 0.56 MB instead of 1.86 MB (0.30), every 4th 0.71 MB | met |
+| AJ4 | the same in all four parts | met |
+| AJ5 | refused | met |
+| AJ6 | 26 rejected steps, 60 accepted; the same digests; 1.2e-10 | met |
+| AJ7 | 250 MPa and 8000 MPa after four corrections, 4e-14 | met |
+| AJ8 | refused | met |
+
+**Falsifiers.** None spoke.
+
+**Found on the way.** The plan's own audit was wrong about the checkpoints; it says what is there now.

@@ -2140,6 +2140,15 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1e-4 (measured 5.0e-8)',
         'fast',
     ),
+    (
+        'gradient_of_a_part',
+        'gradient',
+        'test_adjoint_of_parts.py::test_aj2_parts_that_yield',
+        'yield stress, hardening and load of four parts with ties, points, springs, oblique supports, heat',
+        'central differences',
+        '1e-6 (measured 3.2e-9)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)
