@@ -1,0 +1,903 @@
+commit 9910083, 2026-12-27T05:10:42Z, Python 3.13, NumPy 2.5.3, without NGSolve
+mooney_rivlin uniaxial 1.2125182008244495e-15
+.mooney_rivlin planar 2.919630528490139e-16
+.mooney_rivlin equibiaxial 6.585831588587782e-16
+.yeoh uniaxial 1.6690217195991994e-15
+.yeoh planar 3.170452022827859e-16
+.yeoh equibiaxial 1.670435888225427e-15
+.gent uniaxial 1.1288020621245373e-15
+.gent planar 4.394341866860158e-16
+.gent equibiaxial 1.0457374554841918e-15
+.arruda_boyce uniaxial 1.149416967915372e-15
+.arruda_boyce planar 4.733982142512923e-16
+.arruda_boyce equibiaxial 1.5767618166737904e-15
+.ogden uniaxial 3.7679867253668836e-16
+.ogden planar 3.271811634143794e-16
+.ogden equibiaxial 1.4050521511130995e-15
+..Q4 all 0 1.1790434191694666e-15 4.663402595079647e-16
+.Q4 some [-1, 0, -1, 0] 4.526431385586463e-16 4.372882010158118e-16
+.Q9 all 1 1.3771267559688178e-15 1.6577599996841858e-15
+.Q9 some [-1, 0, -1, 1] 5.882710163859395e-16 3.883850359411157e-16
+.T7 all 1 7.160558157889072e-16 4.367848880783864e-16
+.T7 some [-1, 0, -1, 1, -1, 1, -1, 1] 6.184118409086016e-16 4.367848880783864e-16
+.H8 all 0 1.0160271408022802e-15 1.0896043244679733e-15
+.H8 some [-1, 0] 5.013052084670985e-16 2.9475443717145383e-16
+.T11 all 1 1.9566636503551443e-15 1.1740147317375997e-15
+.T11 some [-1, 0, -1, 1, -1, 1] 5.059310025527934e-16 5.438757505421845e-16
+.Q4 MooneyRivlin (np.float64(6.803399938567751e-16), np.float64(4.885295587958947e-15)) [(np.float64(6.130105179025236e-08), np.float64(1.0100453586989623e-06)), (np.float64(9.44338607311579e-10), np.float64(2.2501074615695952e-08))] [1.8123401808416635, 1.65213761751397]
+Q4 FiniteJ2Hencky (np.float64(3.726247776441717e-16), np.float64(4.3247610846205684e-15)) [(np.float64(5.536203206979451e-08), np.float64(6.615981989700864e-06)), (np.float64(7.041786043160414e-10), np.float64(9.562525177879255e-08))] [1.8955291971908248, 1.8400217226425255]
+.Q9 MooneyRivlin (np.float64(1.1695326484571748e-15), np.float64(2.1176341101587315e-15)) [(np.float64(5.236341540926226e-07), np.float64(6.229250273737601e-06)), (np.float64(1.0996886318226373e-08), np.float64(3.9493148095154744e-08))] [1.6777582302051863, 2.1979140261654586]
+Q9 FiniteJ2Hencky (np.float64(6.313751044494794e-16), np.float64(1.2158225703460098e-15)) [(np.float64(8.28921919354686e-07), np.float64(9.370131858859016e-06)), (np.float64(4.750419502208558e-09), np.float64(2.8675519610520967e-08))] [2.241781660734078, 2.514234406218606]
+.T7 MooneyRivlin (np.float64(1.2372349121219708e-15), np.float64(1.0075458973641443e-15)) [(np.float64(2.2993599879117532e-06), np.float64(2.6188010102840233e-05)), (np.float64(4.7802588082346276e-08), np.float64(1.8170244014515845e-07))] [1.68215555934936, 2.1587417401540216]
+T7 FiniteJ2Hencky (np.float64(3.2465079741186565e-15), np.float64(1.6202200212086668e-15)) [(np.float64(3.3372679936749527e-06), np.float64(4.878643823546411e-05)), (np.float64(1.945645211609559e-08), np.float64(6.524226415802512e-07))] [2.2343274337844545, 1.8737700882941386]
+.H8 MooneyRivlin (np.float64(4.977231777017347e-16), np.float64(1.8620303724280034e-15)) [(np.float64(8.372771698184067e-09), np.float64(2.5466285118823942e-08)), (np.float64(9.477807427771268e-11), np.float64(1.7939316129308686e-08))] [1.9461613690270863, 0.15215971396297628]
+FT11 MooneyRivlin (np.float64(6.931973135124554e-16), np.float64(2.608298609448901e-15)) [(np.float64(2.4053673969848255e-06), np.float64(1.0501705162110194e-05)), (np.float64(1.29916426852561e-08), np.float64(4.408460239254069e-08))] [2.267517352653316, 2.3769728930395346]
+T11 FiniteJ2Hencky (np.float64(1.9485953223896658e-15), np.float64(9.427079356715067e-16)) [(np.float64(1.9054440253407634e-06), np.float64(5.516698702323063e-06)), (np.float64(9.542292248032602e-09), np.float64(4.2123646744895994e-08))] [2.3003434819914683, 2.1171533033086467]
+.Q4 uniform (np.float64(3.5915714846623814e-14), np.float64(2.274526246360943e-14)) turned 4.441166362726015e-15 turn alone 1.6787249367454947e-16
+.Q9 uniform (np.float64(5.8085758425363565e-12), np.float64(8.527381270242687e-12)) turned 4.643999741958917e-15 turn alone 9.494078278523782e-16
+.T7 uniform (np.float64(1.892930256985892e-14), np.float64(2.9432259099040595e-14)) turned 6.152770793217896e-15 turn alone 2.2176887114194505e-15
+.H8 uniform (np.float64(3.469446951953614e-16), np.float64(1.0263395072090335e-15)) turned 9.098457618378959e-15 turn alone 1.1294910382499321e-16
+.F{('T7', 3): [0.0, 0.3866, 0.4313], ('T7', 6): [0.0, 0.3875, 0.4066], ('Q9', 3): [0.0, 0.5197, 0.5209], ('Q9', 6): [0.0, 0.4919, 0.4946], ('T6', 3): [0.0, 0.0, 0.0], ('T6', 6): [0.0, 0.0, 0.0], ('T11', 3): [0.0, 0.0189, 0.0205], ('T11', 4): [0.0, 0.0286, 0.0306]}
+.thin layer 0.024040082921755745
+{0.3: {'Q9': '+0.10 %', 'T7': '+0.12 %', 'Q4': '+0.09 %'}, 0.45: {'Q9': '-0.09 %', 'T7': '+0.32 %', 'Q4': '+0.32 %'}, 0.49: {'Q9': '-0.29 %', 'T7': '+0.44 %', 'Q4': '+0.80 %'}, 0.4999: {'Q9': '-0.75 %', 'T7': '+0.71 %', 'Q4': '+2.19 %'}} without {'Q9': '+22.9 %', 'T6': '+22.5 %', 'Q4': '+80.1 %'}
+.0.45 T11 beside H8 0.007868285330613123
+0.4999 T11 beside H8 0.019338697810834304
+.Q4 0.45 [['0.198 %', '3.955 %', '0.447 %'], ['0.050 %', '1.979 %', '0.126 %']] order of the mean stress 0.9993239545252623
+Q4 0.4999 [['0.201 %', '4.308 %', '0.430 %'], ['0.050 %', '2.156 %', '0.122 %']] order of the mean stress 0.9989786485028552
+.Q9 0.45 [['0.004 %', '0.308 %', '0.089 %'], ['0.001 %', '0.077 %', '0.013 %']] order of the mean stress 1.9959218676610777
+Q9 0.4999 [['0.005 %', '0.336 %', '0.094 %'], ['0.001 %', '0.084 %', '0.014 %']] order of the mean stress 1.9961086351198243
+.T7 0.45 [['0.112 %', '0.568 %', '0.412 %'], ['0.020 %', '0.190 %', '0.082 %']] order of the mean stress 1.5788778568382364
+T7 0.4999 [['0.150 %', '0.809 %', '0.476 %'], ['0.028 %', '0.301 %', '0.102 %']] order of the mean stress 1.4252223545486655
+.Q4 -0.0006907248880207995
+.Q9 -1.1083693198021827e-05
+.T7 -0.0005705197911868298
+.H8 -0.002749242760026527
+.ssssQ4 -0.0020165003263152848 4.440892098500626e-16 -0.0008552055367293532 volume 1.076217121798173e-05 iterations [3, 3, 3, 3]
+.Q9 3.7887572397865554e-05 2.553662287274605e-05 2.2341543976178713e-05 volume 1.21275730999848e-05 iterations [3, 3, 3, 3]
+.T7 -7.303810655279186e-06 0.0003872691674295936 3.5373183282505494e-05 volume 1.314115680139949e-05 iterations [3, 3, 3, 3]
+.{10.0: ([3, 3, 3, 3], 4), 1000.0: ([3, 3, 4, 4], 4), 100000.0: ([4, 4, 4, 4], 4)} alone 62 steps 4 same end 2.220446049250313e-16
+.FFFFF{('Q4', 'auto'): '-1.05 %', ('Q9', 'auto'): '-0.03 %', ('T6', 'auto'): '-0.15 %', ('Q4', 'full'): '-18.78 %'}
+.14 cells T7, 55 nodes
+block: 14 cells T7, 110 unknowns, 0.0 s (length mm, force N)
+history: 2 steps, 7 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                         3.1868      1.5394   27.4%   13.3%  20, 10
+reaction of low [end]: -1.8975, -22.681
+PASS: largest principal stress [end] 2.4217 against 50, reserve factor 20.6
+warning: case 'end': the mesh misses about 13 % of the energy norm; stresses are rough values. Smaller cells or solve.error help
+evidence: 1 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1417/test_ru13_a_file_with_rubber0/a
+14 cells T6, 41 nodes
+block: 14 cells T6, 82 unknowns, 0.0 s (length mm, force N)
+history: 2 steps, 9 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+end                         3.6056      1.4443    2.8%   37.4%  0, 2.5
+reaction of low [end]: -1.9136, -24.068
+PASS: largest principal stress [end] 3.5886 against 50, reserve factor 13.9
+warning: Poisson's ratio 0.499001: these T6 cells ask for a constant volume at more points than they can serve, are too stiff, and their mean stress jumps up and down; T7 cells do not (toporlogy.fem.mesh.mesh.bubbled, and an analysis file takes them), unless dilatation is full
+warning: case 'end': the mesh misses about 37 % of the energy norm; stresses are rough values. Smaller cells or solve.error help
+evidence: 1 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1417/test_ru13_a_file_with_rubber0/b
+F38 cells T7, 139 nodes
+gasket: 38 cells T7, 278 unknowns, 0.0 s (length mm, force N)
+load case             displacement   von Mises  spread   error  place of the stress
+press                      0.39411     0.56335    1.8%   15.1%  19, 4
+reaction of low [press]: -5.2042e-13, 14.012
+warning: case 'press': the mesh misses about 15 % of the energy norm; stresses are rough values. Smaller cells or solve.error help
+evidence: 1 of 5 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, part_analysis, estimated_error, public_benchmarks (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1417/test_ru13_a_linear_part_with_r0/auto
+38 cells T6, 101 nodes
+gasket: 38 cells T6, 202 unknowns, 0.0 s (length mm, force N)
+load case             displacement   von Mises  spread   error  place of the stress
+press                      0.45985     0.42493    4.5%   30.3%  0, 1
+reaction of low [press]: -8.9928e-14, 17.599
+warning: Poisson's ratio 0.4995: these T6 cells ask for a constant volume at more points than they can serve, are too stiff, and their mean stress jumps up and down; T7 cells do not (toporlogy.fem.mesh.mesh.bubbled, and an analysis file takes them), unless dilatation is full
+warning: case 'press': the mesh misses about 30 % of the energy norm; stresses are rough values. Smaller cells or solve.error help
+evidence: 1 of 5 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, part_analysis, estimated_error, public_benchmarks (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1417/test_ru13_a_linear_part_with_r0/full
+38 cells T7, 139 nodes
+gasket: 38 cells T7, 278 unknowns, 0.0 s (length mm, force N)
+load case             displacement   von Mises  spread   error  place of the stress
+press                      0.39411     0.56335    1.8%   15.1%  19, 4
+reaction of low [press]: -5.2042e-13, 14.012
+warning: case 'press': the mesh misses about 15 % of the energy norm; stresses are rough values. Smaller cells or solve.error help
+evidence: 1 of 5 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, part_analysis, estimated_error, public_benchmarks (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1417/test_ru13_a_linear_part_with_r0/projected
+504 cells Q9, 2125 nodes
+gasket: 504 cells Q9, 4250 unknowns, 0.0 s (length mm, force N)
+load case             displacement   von Mises  spread   error  place of the stress
+press                      0.35475     0.72953   66.7%    5.1%  20, 4
+reaction of low [press]: -7.1054e-14, 13.688
+evidence: 1 of 5 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, part_analysis, estimated_error, public_benchmarks (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1417/test_ru13_a_linear_part_with_r0/fine
+{'auto': (14.011828796545654, 'T7'), 'full': (17.59893640658074, 'T6'), 'projected': (14.011828796545654, 'T7')} 13.687950893977142
+...stopped  det F at the corner -0.49999999999999994 calm [ True False] largest stress 11.56992168000815 at the points 14.291830662677281
+.1946 cells T7, 5925 nodes
+bridge bearing: 1946 cells T7, 11850 unknowns, 10.6 s (length mm, force N)
+history: 10 steps, 36 iterations, 0 step(s) made shorter
+state                 displacement   von Mises  spread   error  place of the stress
+pressed                     6.7644      75.893    0.1%   19.2%  50, 22
+pushed                      15.669       161.1    0.3%   21.3%  30.12, 8
+reaction of lower [pressed]: 0.0096789, 4.1098e+05
+reaction of lower [pushed]: -8197.8, 3.9937e+05
+max displacement size at right [pressed]: 4.9914
+max displacement size at right [pushed]: 13.409
+PASS: von Mises stress [pushed] 161.1 against 235, reserve factor 1.46
+warning: case 'pressed': the mesh misses about 19 % of the energy norm; stresses are rough values. Smaller cells or solve.error help
+warning: case 'pushed': the mesh misses about 21 % of the energy norm; stresses are rough values. Smaller cells or solve.error help
+evidence: 1 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, history_newton, ellipticity_limits, part_analysis, estimated_error, public_benchmarks (toporlogy evidence NAME)
+written to /tmp/pytest-of-root/pytest-1417/test_ru16_the_bearing0/a
+F
+=================================== FAILURES ===================================
+_______________ test_ru2_the_rounds_solve_the_same_equations[H8] _______________
+
+element = 'H8'
+
+    @pytest.mark.parametrize("element", [*PLANE, *SPACE])
+    def test_ru2_the_rounds_solve_the_same_equations(element):
+        """Volumes and mean stresses as unknowns of their own: at the fields that belong to a displacement the condensed equations are those
+        of the cells, and a small change moves the fields as the exact ones."""
+        m, rng = small_mesh(element), np.random.default_rng(5)
+        for law in (MooneyRivlin(0.4, 0.1, KAPPA), FiniteJ2Hencky(1000.0, 400.0, 3.0, hardening=10.0)):
+            p = HistoryProblem(m, law, 3.0 if m.dim == 2 else 1.0, dilatation="projected", scale=rng.uniform(0.5, 2.0, m.n_cells))
+            u, st = 0.02 * rng.standard_normal(p.ndof), TimeStep(0.0, 1.0)
+            f, K = p.linearize(u, st)
+            on = hist._Free(np.arange(p.ndof), np.zeros(p.ndof), np.zeros(0, int))
+
+            def fields(v):
+                q = hist._OwnVolumes(p, st, np.zeros(p.ndof), on, False, StepCost())
+                q.begin(v, v)
+                return q
+            q = fields(u)
+            lin = q.at(u)
+            same = abs(p.pattern.assemble(lin.matrix) - K).max() / abs(K).max(), np.abs(lin.residual - f).max() / np.abs(f).max()
+            errors = []
+            for h in (1e-4, 1e-5):
+                du = h * rng.standard_normal(p.ndof)
+                q = fields(u)
+                q.at(u)
+                q.move(du)
+                z = fields(u + du)
+                errors.append((np.abs(q.theta - z.theta).max(), np.abs(q.p - z.p).max() / np.abs(z.p).max()))
+            order = [math.log10(a / b) for a, b in zip(*errors, strict=True)]
+            print(element, type(law).__name__, same, errors, order)
+>           assert max(same) < 1e-12 and min(order) > 1.5
+E           assert (np.float64(1.8620303724280034e-15) < 1e-12 and 0.15215971396297628 > 1.5)
+E            +  where np.float64(1.8620303724280034e-15) = max((np.float64(4.977231777017347e-16), np.float64(1.8620303724280034e-15)))
+E            +  and   0.15215971396297628 = min([1.9461613690270863, 0.15215971396297628])
+
+tests/toporlogy/test_rubber.py:204: AssertionError
+___________________ test_ru3_a_uniform_state_and_a_turn[T11] ___________________
+
+element = 'T11'
+
+    @pytest.mark.parametrize("element", [*PLANE, *SPACE])
+    def test_ru3_a_uniform_state_and_a_turn(element):
+        m = perturb(rectangle(3, 3, 1.0, 1.0, element) if element in PLANE else box(2, 2, 2, 1.0, 1.0, 1.0, element), 0.06, seed=2)
+        law, d = MooneyRivlin(0.4, 0.1, KAPPA), m.dim
+        p = HistoryProblem(m, law, dilatation="projected")
+        F = np.eye(3)
+        F[:d, :d] = np.array([[1.3, 0.4, 0.1], [-0.1, 0.8, 0.2], [0.05, 0.1, 0.98]])[:d, :d]
+        held, want = m.boundary_nodes(), m.points @ (F[:d, :d] - np.eye(d)).T
+        dofs = m.dofs(held)
+        for k in range(1, 6):
+            r = p.step(TimeStep((k - 1) / 5, 0.2), None, (dofs, k / 5 * want[held].ravel()))
+        one = law.evaluate(Kinematics((F - np.eye(3))[None], "finite"), None, None, MaterialRequest())
+        s = T.voigt_to_stress(one.stress)[0]
+        pick = [s[0, 0], s[1, 1], s[2, 2], s[0, 1]] if d == 2 else [s[0, 0], s[1, 1], s[2, 2], s[1, 2], s[0, 2], s[0, 1]]
+        off = np.abs(r.u.reshape(-1, d) - want).max(), np.abs(r.stress - pick).max() / KAPPA
+        # a turned body has turned forces, and a turn alone has none
+        rng = np.random.default_rng(6)
+        Q = np.linalg.qr(rng.standard_normal((d, d)))[0]
+        Q[:, 0] *= np.sign(np.linalg.det(Q))
+        u = 0.02 * rng.standard_normal(m.points.shape)
+>       f = p.linearize(u.ravel(), TimeStep(1.0, 1.0))[0].reshape(-1, d)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_rubber.py:228:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/toporlogy/fem/mesh/history.py:1033: in linearize
+    fint, Ke = self._internal(self._evaluate(u, step), u)
+                              ^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/history.py:893: in _evaluate
+    H = self.gradient(u[:self.ndof])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <toporlogy.fem.mesh.history.HistoryProblem object at 0x7f102b9ff4d0>
+u = array([ 1.10253426e-02,  3.57475375e-03, -2.14771740e-02, -1.69325793e-02,
+        7.59168492e-03, -1.16039040e-02,  2...6123e-02,  1.23185865e-02,  6.34559814e-03, -3.88329791e-03,
+        3.94039948e-02, -6.93682801e-03, -2.01617348e-02])
+cells = slice(None, None, None)
+g = Geometry(ref=ReferenceElement(name='T11', cell='tet', dim=3, kind='P', degree=2, nodes=array([[0.  , 0.  , 0.  ],
+    ... 0.00141564, 0.00141564, 0.00141564, 0.00081953, 0.00081953,
+        0.00081953, 0.00081953, 0.00081953, 0.00081953]]))
+
+    def gradient(self, u: np.ndarray, cells: Any = slice(None), g: kn.Geometry | None = None) -> np.ndarray:
+        """The displacement gradients (cells, points, n, n) that a law of large strains sees, at its points or those of
+        ``g``: F̄ − I if the change of volume is projected (module notes; n = 3 in plane strain, too), else ∂u/∂X."""
+        if g is None and self.soft is None:
+            return self._full_grad(u, cells)
+        own = kn.part_of(self.geom, cells)
+        U = u[self.cell_dofs[cells]].reshape(len(own.dV), -1, self.dim)
+        g = own if g is None else g
+        H = np.einsum("eni,eqnj->eqij", U, g.dNdx)
+        if self.soft is None:
+            return np.asarray(H)
+        F = np.eye(self.dim) + H
+        there = F if g is own else np.eye(self.dim) + np.einsum("eni,eqnj->eqij", U, own.dNdx)
+        J, at_own = np.linalg.det(F), np.linalg.det(there)
+        if not (np.isfinite(at_own).all() and at_own.min() > 0.0 and J.min() > 0.0):
+>           raise InadmissibleState("a cell is turned inside out (det F <= 0)")
+E           toporlogy.core.constitutive.InadmissibleState: a cell is turned inside out (det F <= 0)
+
+src/toporlogy/fem/mesh/history.py:880: InadmissibleState
+_____________________ test_ru11_a_tube_that_flows[Q4-auto] _____________________
+
+element = 'Q4', dilatation = 'auto'
+
+    @pytest.mark.parametrize("element, dilatation", [("Q4", "auto"), ("Q9", "auto"), ("T6", "auto"), ("H8", "auto"), ("Q4", "full")])
+    def test_ru11_a_tube_that_flows(element, dilatation):
+        """Ideally plastic, plane strain, widened by a tenth of its inner radius: p = (2/√3) σ_y ln(b/a) with the radii of now."""
+        a, b, sy, E, nu = 10.0, 20.0, 1.0, 1000.0, 0.3
+        law = FiniteJ2Hencky(E / (3 * (1 - 2 * nu)), E / (2 * (1 + nu)), sy)
+        flat = ring(8 if element in ("Q4", "H8") else 4, 8, "Q4" if element == "H8" else element, a, b)
+        if element == "H8":
+            X = np.vstack([np.column_stack([flat.points, np.full(flat.n_nodes, z)]) for z in (0.0, 1.0)])
+            m = Mesh(X, np.column_stack([flat.cells, flat.cells + flat.n_nodes]), "H8")
+            M = ElasticModel(m, Elastic(E, nu)).fix(m.facets_where(lambda Y: np.abs(Y[:, 2] * (1 - Y[:, 2])) < 1e-9), "z")
+            inner = np.flatnonzero(np.hypot(X[:, 0], X[:, 1]) < a + 1e-9)
+        else:
+            m, inner = flat, flat.node_sets["left"]
+            M = ElasticModel(m, Elastic(E, nu), plane="strain")
+        M.fix(m.facets_where(lambda Y: np.abs(Y[:, 0]) < 1e-9), "x").fix(m.facets_where(lambda Y: np.abs(Y[:, 1]) < 1e-9), "y")
+        f = m.boundary_facets()
+        r = np.hypot(m.points[:, 0], m.points[:, 1])
+        face = f[(r[m.facet_nodes(f)] < a + 1e-9).all(axis=1)]
+        M.fix(face, "all", lambda Y: 1.0 * np.column_stack([Y[:, :2] / np.hypot(Y[:, 0], Y[:, 1])[:, None], np.zeros((len(Y), m.dim - 2))]), case="F")
+>       part = PartHistory(M, law, large=True, dilatation=dilatation)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_rubber.py:477:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/toporlogy/fem/mesh/part_history.py:307: in __init__
+    self._loads()
+src/toporlogy/fem/mesh/part_history.py:368: in _loads
+    self.reduction = m.reduce(self.cases)
+                     ^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:976: in reduce
+    return C.eliminate(active, redundant="drop")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <toporlogy.fem.mesh.constraints.LinearConstraints object at 0x7f102915f950>
+universe = array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,
+        13,  14,  15,  16,  17,  18,  19,  20,...141, 142,
+       143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155,
+       156, 157, 158, 159, 160, 161])
+rtol = 1e-10, redundant = 'drop'
+
+    def eliminate(self, universe: Any = None, rtol: float = 1e-10, redundant: str = "error") -> Reduction:
+        """Sparse Gauss-Jordan elimination to ``u = T z + u0`` (see the module docstring).
+
+        ``universe``: the DOFs that are unknowns (default all); a constraint on any other DOF is a ``ConstraintError``.
+        ``redundant``: ``"error"`` (default) or ``"drop"`` for consistent dependent rows."""
+        if redundant not in ("error", "drop"):
+            raise ValueError("redundant: 'error' | 'drop'")
+        n, k = self.n, self.n_cases
+        uni = np.arange(n) if universe is None else np.unique(np.asarray(universe, np.int64))
+        in_uni = np.zeros(n, bool)
+        in_uni[uni] = True
+        C = self.C
+        terms: dict[int, dict[int, float]] = {}
+        const: dict[int, np.ndarray] = {}
+        deps: dict[int, set[int]] = {}
+        users: dict[int, set[int]] = {}
+        pivot_rows: list[int] = []
+        dropped: list[int] = []
+        for i in range(self.m):
+            lo, hi = C.indptr[i], C.indptr[i + 1]
+            row = {int(j): float(v) for j, v in zip(C.indices[lo:hi], C.data[lo:hi], strict=True) if v != 0.0}
+            outside = [j for j in row if not in_uni[j]]
+            if outside:
+                raise ConstraintError(f"{self.labels[i]} (row {i}) constrains DOF(s) {outside[:5]} that belong to no "
+                                      "cell (not unknowns of the problem)")
+            rhs = self.d[i].copy()
+            mag = np.abs(rhs).copy()
+            cmag = max((abs(v) for v in row.values()), default=0.0)
+            used = {i}
+            for dof in [j for j in row if j in terms]:
+                a = row.pop(dof)
+                for kk, v in terms[dof].items():
+                    row[kk] = row.get(kk, 0.0) + a * v
+                    cmag = max(cmag, abs(a * v))
+                rhs = rhs - a * const[dof]
+                mag = mag + np.abs(a) * np.abs(const[dof])
+                used |= deps[dof]
+            row = {j: v for j, v in row.items() if abs(v) > rtol * cmag}
+            if not row:
+                others = sorted(used - {i})
+                tol = rtol * np.maximum(mag, np.finfo(float).tiny)
+                if (np.abs(rhs) > tol).any():
+>                   raise ContradictoryConstraints(
+                        f"{self.labels[i]} (row {i}) contradicts "
+                        f"{[self.labels[j] + f' (row {j})' for j in others] or 'itself'}: after substitution it "
+                        f"reads 0 = {rhs.tolist()}")
+E                   toporlogy.fem.mesh.constraints.ContradictoryConstraints: fix (3) (row 34) contradicts ['fix (row 0)']: after substitution it reads 0 = [6.123233995736766e-17]
+
+src/toporlogy/fem/mesh/constraints.py:207: ContradictoryConstraints
+_____________________ test_ru11_a_tube_that_flows[Q9-auto] _____________________
+
+element = 'Q9', dilatation = 'auto'
+
+    @pytest.mark.parametrize("element, dilatation", [("Q4", "auto"), ("Q9", "auto"), ("T6", "auto"), ("H8", "auto"), ("Q4", "full")])
+    def test_ru11_a_tube_that_flows(element, dilatation):
+        """Ideally plastic, plane strain, widened by a tenth of its inner radius: p = (2/√3) σ_y ln(b/a) with the radii of now."""
+        a, b, sy, E, nu = 10.0, 20.0, 1.0, 1000.0, 0.3
+        law = FiniteJ2Hencky(E / (3 * (1 - 2 * nu)), E / (2 * (1 + nu)), sy)
+        flat = ring(8 if element in ("Q4", "H8") else 4, 8, "Q4" if element == "H8" else element, a, b)
+        if element == "H8":
+            X = np.vstack([np.column_stack([flat.points, np.full(flat.n_nodes, z)]) for z in (0.0, 1.0)])
+            m = Mesh(X, np.column_stack([flat.cells, flat.cells + flat.n_nodes]), "H8")
+            M = ElasticModel(m, Elastic(E, nu)).fix(m.facets_where(lambda Y: np.abs(Y[:, 2] * (1 - Y[:, 2])) < 1e-9), "z")
+            inner = np.flatnonzero(np.hypot(X[:, 0], X[:, 1]) < a + 1e-9)
+        else:
+            m, inner = flat, flat.node_sets["left"]
+            M = ElasticModel(m, Elastic(E, nu), plane="strain")
+        M.fix(m.facets_where(lambda Y: np.abs(Y[:, 0]) < 1e-9), "x").fix(m.facets_where(lambda Y: np.abs(Y[:, 1]) < 1e-9), "y")
+        f = m.boundary_facets()
+        r = np.hypot(m.points[:, 0], m.points[:, 1])
+        face = f[(r[m.facet_nodes(f)] < a + 1e-9).all(axis=1)]
+        M.fix(face, "all", lambda Y: 1.0 * np.column_stack([Y[:, :2] / np.hypot(Y[:, 0], Y[:, 1])[:, None], np.zeros((len(Y), m.dim - 2))]), case="F")
+>       part = PartHistory(M, law, large=True, dilatation=dilatation)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_rubber.py:477:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/toporlogy/fem/mesh/part_history.py:307: in __init__
+    self._loads()
+src/toporlogy/fem/mesh/part_history.py:368: in _loads
+    self.reduction = m.reduce(self.cases)
+                     ^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:976: in reduce
+    return C.eliminate(active, redundant="drop")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <toporlogy.fem.mesh.constraints.LinearConstraints object at 0x7f102b790bf0>
+universe = array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,
+        13,  14,  15,  16,  17,  18,  19,  20,...285,
+       286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298,
+       299, 300, 301, 302, 303, 304, 305])
+rtol = 1e-10, redundant = 'drop'
+
+    def eliminate(self, universe: Any = None, rtol: float = 1e-10, redundant: str = "error") -> Reduction:
+        """Sparse Gauss-Jordan elimination to ``u = T z + u0`` (see the module docstring).
+
+        ``universe``: the DOFs that are unknowns (default all); a constraint on any other DOF is a ``ConstraintError``.
+        ``redundant``: ``"error"`` (default) or ``"drop"`` for consistent dependent rows."""
+        if redundant not in ("error", "drop"):
+            raise ValueError("redundant: 'error' | 'drop'")
+        n, k = self.n, self.n_cases
+        uni = np.arange(n) if universe is None else np.unique(np.asarray(universe, np.int64))
+        in_uni = np.zeros(n, bool)
+        in_uni[uni] = True
+        C = self.C
+        terms: dict[int, dict[int, float]] = {}
+        const: dict[int, np.ndarray] = {}
+        deps: dict[int, set[int]] = {}
+        users: dict[int, set[int]] = {}
+        pivot_rows: list[int] = []
+        dropped: list[int] = []
+        for i in range(self.m):
+            lo, hi = C.indptr[i], C.indptr[i + 1]
+            row = {int(j): float(v) for j, v in zip(C.indices[lo:hi], C.data[lo:hi], strict=True) if v != 0.0}
+            outside = [j for j in row if not in_uni[j]]
+            if outside:
+                raise ConstraintError(f"{self.labels[i]} (row {i}) constrains DOF(s) {outside[:5]} that belong to no "
+                                      "cell (not unknowns of the problem)")
+            rhs = self.d[i].copy()
+            mag = np.abs(rhs).copy()
+            cmag = max((abs(v) for v in row.values()), default=0.0)
+            used = {i}
+            for dof in [j for j in row if j in terms]:
+                a = row.pop(dof)
+                for kk, v in terms[dof].items():
+                    row[kk] = row.get(kk, 0.0) + a * v
+                    cmag = max(cmag, abs(a * v))
+                rhs = rhs - a * const[dof]
+                mag = mag + np.abs(a) * np.abs(const[dof])
+                used |= deps[dof]
+            row = {j: v for j, v in row.items() if abs(v) > rtol * cmag}
+            if not row:
+                others = sorted(used - {i})
+                tol = rtol * np.maximum(mag, np.finfo(float).tiny)
+                if (np.abs(rhs) > tol).any():
+>                   raise ContradictoryConstraints(
+                        f"{self.labels[i]} (row {i}) contradicts "
+                        f"{[self.labels[j] + f' (row {j})' for j in others] or 'itself'}: after substitution it "
+                        f"reads 0 = {rhs.tolist()}")
+E                   toporlogy.fem.mesh.constraints.ContradictoryConstraints: fix (3) (row 50) contradicts ['fix (row 0)']: after substitution it reads 0 = [6.123233995736766e-17]
+
+src/toporlogy/fem/mesh/constraints.py:207: ContradictoryConstraints
+_____________________ test_ru11_a_tube_that_flows[T6-auto] _____________________
+
+element = 'T6', dilatation = 'auto'
+
+    @pytest.mark.parametrize("element, dilatation", [("Q4", "auto"), ("Q9", "auto"), ("T6", "auto"), ("H8", "auto"), ("Q4", "full")])
+    def test_ru11_a_tube_that_flows(element, dilatation):
+        """Ideally plastic, plane strain, widened by a tenth of its inner radius: p = (2/√3) σ_y ln(b/a) with the radii of now."""
+        a, b, sy, E, nu = 10.0, 20.0, 1.0, 1000.0, 0.3
+        law = FiniteJ2Hencky(E / (3 * (1 - 2 * nu)), E / (2 * (1 + nu)), sy)
+        flat = ring(8 if element in ("Q4", "H8") else 4, 8, "Q4" if element == "H8" else element, a, b)
+        if element == "H8":
+            X = np.vstack([np.column_stack([flat.points, np.full(flat.n_nodes, z)]) for z in (0.0, 1.0)])
+            m = Mesh(X, np.column_stack([flat.cells, flat.cells + flat.n_nodes]), "H8")
+            M = ElasticModel(m, Elastic(E, nu)).fix(m.facets_where(lambda Y: np.abs(Y[:, 2] * (1 - Y[:, 2])) < 1e-9), "z")
+            inner = np.flatnonzero(np.hypot(X[:, 0], X[:, 1]) < a + 1e-9)
+        else:
+            m, inner = flat, flat.node_sets["left"]
+            M = ElasticModel(m, Elastic(E, nu), plane="strain")
+        M.fix(m.facets_where(lambda Y: np.abs(Y[:, 0]) < 1e-9), "x").fix(m.facets_where(lambda Y: np.abs(Y[:, 1]) < 1e-9), "y")
+        f = m.boundary_facets()
+        r = np.hypot(m.points[:, 0], m.points[:, 1])
+        face = f[(r[m.facet_nodes(f)] < a + 1e-9).all(axis=1)]
+        M.fix(face, "all", lambda Y: 1.0 * np.column_stack([Y[:, :2] / np.hypot(Y[:, 0], Y[:, 1])[:, None], np.zeros((len(Y), m.dim - 2))]), case="F")
+>       part = PartHistory(M, law, large=True, dilatation=dilatation)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_rubber.py:477:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/toporlogy/fem/mesh/part_history.py:307: in __init__
+    self._loads()
+src/toporlogy/fem/mesh/part_history.py:368: in _loads
+    self.reduction = m.reduce(self.cases)
+                     ^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:976: in reduce
+    return C.eliminate(active, redundant="drop")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <toporlogy.fem.mesh.constraints.LinearConstraints object at 0x7f1029191eb0>
+universe = array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,
+        13,  14,  15,  16,  17,  18,  19,  20,...285,
+       286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298,
+       299, 300, 301, 302, 303, 304, 305])
+rtol = 1e-10, redundant = 'drop'
+
+    def eliminate(self, universe: Any = None, rtol: float = 1e-10, redundant: str = "error") -> Reduction:
+        """Sparse Gauss-Jordan elimination to ``u = T z + u0`` (see the module docstring).
+
+        ``universe``: the DOFs that are unknowns (default all); a constraint on any other DOF is a ``ConstraintError``.
+        ``redundant``: ``"error"`` (default) or ``"drop"`` for consistent dependent rows."""
+        if redundant not in ("error", "drop"):
+            raise ValueError("redundant: 'error' | 'drop'")
+        n, k = self.n, self.n_cases
+        uni = np.arange(n) if universe is None else np.unique(np.asarray(universe, np.int64))
+        in_uni = np.zeros(n, bool)
+        in_uni[uni] = True
+        C = self.C
+        terms: dict[int, dict[int, float]] = {}
+        const: dict[int, np.ndarray] = {}
+        deps: dict[int, set[int]] = {}
+        users: dict[int, set[int]] = {}
+        pivot_rows: list[int] = []
+        dropped: list[int] = []
+        for i in range(self.m):
+            lo, hi = C.indptr[i], C.indptr[i + 1]
+            row = {int(j): float(v) for j, v in zip(C.indices[lo:hi], C.data[lo:hi], strict=True) if v != 0.0}
+            outside = [j for j in row if not in_uni[j]]
+            if outside:
+                raise ConstraintError(f"{self.labels[i]} (row {i}) constrains DOF(s) {outside[:5]} that belong to no "
+                                      "cell (not unknowns of the problem)")
+            rhs = self.d[i].copy()
+            mag = np.abs(rhs).copy()
+            cmag = max((abs(v) for v in row.values()), default=0.0)
+            used = {i}
+            for dof in [j for j in row if j in terms]:
+                a = row.pop(dof)
+                for kk, v in terms[dof].items():
+                    row[kk] = row.get(kk, 0.0) + a * v
+                    cmag = max(cmag, abs(a * v))
+                rhs = rhs - a * const[dof]
+                mag = mag + np.abs(a) * np.abs(const[dof])
+                used |= deps[dof]
+            row = {j: v for j, v in row.items() if abs(v) > rtol * cmag}
+            if not row:
+                others = sorted(used - {i})
+                tol = rtol * np.maximum(mag, np.finfo(float).tiny)
+                if (np.abs(rhs) > tol).any():
+>                   raise ContradictoryConstraints(
+                        f"{self.labels[i]} (row {i}) contradicts "
+                        f"{[self.labels[j] + f' (row {j})' for j in others] or 'itself'}: after substitution it "
+                        f"reads 0 = {rhs.tolist()}")
+E                   toporlogy.fem.mesh.constraints.ContradictoryConstraints: fix (3) (row 50) contradicts ['fix (row 0)']: after substitution it reads 0 = [6.123233995736766e-17]
+
+src/toporlogy/fem/mesh/constraints.py:207: ContradictoryConstraints
+_____________________ test_ru11_a_tube_that_flows[H8-auto] _____________________
+
+element = 'H8', dilatation = 'auto'
+
+    @pytest.mark.parametrize("element, dilatation", [("Q4", "auto"), ("Q9", "auto"), ("T6", "auto"), ("H8", "auto"), ("Q4", "full")])
+    def test_ru11_a_tube_that_flows(element, dilatation):
+        """Ideally plastic, plane strain, widened by a tenth of its inner radius: p = (2/√3) σ_y ln(b/a) with the radii of now."""
+        a, b, sy, E, nu = 10.0, 20.0, 1.0, 1000.0, 0.3
+        law = FiniteJ2Hencky(E / (3 * (1 - 2 * nu)), E / (2 * (1 + nu)), sy)
+        flat = ring(8 if element in ("Q4", "H8") else 4, 8, "Q4" if element == "H8" else element, a, b)
+        if element == "H8":
+            X = np.vstack([np.column_stack([flat.points, np.full(flat.n_nodes, z)]) for z in (0.0, 1.0)])
+            m = Mesh(X, np.column_stack([flat.cells, flat.cells + flat.n_nodes]), "H8")
+            M = ElasticModel(m, Elastic(E, nu)).fix(m.facets_where(lambda Y: np.abs(Y[:, 2] * (1 - Y[:, 2])) < 1e-9), "z")
+            inner = np.flatnonzero(np.hypot(X[:, 0], X[:, 1]) < a + 1e-9)
+        else:
+            m, inner = flat, flat.node_sets["left"]
+            M = ElasticModel(m, Elastic(E, nu), plane="strain")
+        M.fix(m.facets_where(lambda Y: np.abs(Y[:, 0]) < 1e-9), "x").fix(m.facets_where(lambda Y: np.abs(Y[:, 1]) < 1e-9), "y")
+        f = m.boundary_facets()
+        r = np.hypot(m.points[:, 0], m.points[:, 1])
+        face = f[(r[m.facet_nodes(f)] < a + 1e-9).all(axis=1)]
+        M.fix(face, "all", lambda Y: 1.0 * np.column_stack([Y[:, :2] / np.hypot(Y[:, 0], Y[:, 1])[:, None], np.zeros((len(Y), m.dim - 2))]), case="F")
+>       part = PartHistory(M, law, large=True, dilatation=dilatation)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_rubber.py:477:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/toporlogy/fem/mesh/part_history.py:307: in __init__
+    self._loads()
+src/toporlogy/fem/mesh/part_history.py:368: in _loads
+    self.reduction = m.reduce(self.cases)
+                     ^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:976: in reduce
+    return C.eliminate(active, redundant="drop")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <toporlogy.fem.mesh.constraints.LinearConstraints object at 0x7f102918d5b0>
+universe = array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,
+        13,  14,  15,  16,  17,  18,  19,  20,...465, 466, 467,
+       468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480,
+       481, 482, 483, 484, 485])
+rtol = 1e-10, redundant = 'drop'
+
+    def eliminate(self, universe: Any = None, rtol: float = 1e-10, redundant: str = "error") -> Reduction:
+        """Sparse Gauss-Jordan elimination to ``u = T z + u0`` (see the module docstring).
+
+        ``universe``: the DOFs that are unknowns (default all); a constraint on any other DOF is a ``ConstraintError``.
+        ``redundant``: ``"error"`` (default) or ``"drop"`` for consistent dependent rows."""
+        if redundant not in ("error", "drop"):
+            raise ValueError("redundant: 'error' | 'drop'")
+        n, k = self.n, self.n_cases
+        uni = np.arange(n) if universe is None else np.unique(np.asarray(universe, np.int64))
+        in_uni = np.zeros(n, bool)
+        in_uni[uni] = True
+        C = self.C
+        terms: dict[int, dict[int, float]] = {}
+        const: dict[int, np.ndarray] = {}
+        deps: dict[int, set[int]] = {}
+        users: dict[int, set[int]] = {}
+        pivot_rows: list[int] = []
+        dropped: list[int] = []
+        for i in range(self.m):
+            lo, hi = C.indptr[i], C.indptr[i + 1]
+            row = {int(j): float(v) for j, v in zip(C.indices[lo:hi], C.data[lo:hi], strict=True) if v != 0.0}
+            outside = [j for j in row if not in_uni[j]]
+            if outside:
+                raise ConstraintError(f"{self.labels[i]} (row {i}) constrains DOF(s) {outside[:5]} that belong to no "
+                                      "cell (not unknowns of the problem)")
+            rhs = self.d[i].copy()
+            mag = np.abs(rhs).copy()
+            cmag = max((abs(v) for v in row.values()), default=0.0)
+            used = {i}
+            for dof in [j for j in row if j in terms]:
+                a = row.pop(dof)
+                for kk, v in terms[dof].items():
+                    row[kk] = row.get(kk, 0.0) + a * v
+                    cmag = max(cmag, abs(a * v))
+                rhs = rhs - a * const[dof]
+                mag = mag + np.abs(a) * np.abs(const[dof])
+                used |= deps[dof]
+            row = {j: v for j, v in row.items() if abs(v) > rtol * cmag}
+            if not row:
+                others = sorted(used - {i})
+                tol = rtol * np.maximum(mag, np.finfo(float).tiny)
+                if (np.abs(rhs) > tol).any():
+>                   raise ContradictoryConstraints(
+                        f"{self.labels[i]} (row {i}) contradicts "
+                        f"{[self.labels[j] + f' (row {j})' for j in others] or 'itself'}: after substitution it "
+                        f"reads 0 = {rhs.tolist()}")
+E                   toporlogy.fem.mesh.constraints.ContradictoryConstraints: fix (4) (row 222) contradicts ['fix (2) (row 162)']: after substitution it reads 0 = [6.123233995736766e-17]
+
+src/toporlogy/fem/mesh/constraints.py:207: ContradictoryConstraints
+_____________________ test_ru11_a_tube_that_flows[Q4-full] _____________________
+
+element = 'Q4', dilatation = 'full'
+
+    @pytest.mark.parametrize("element, dilatation", [("Q4", "auto"), ("Q9", "auto"), ("T6", "auto"), ("H8", "auto"), ("Q4", "full")])
+    def test_ru11_a_tube_that_flows(element, dilatation):
+        """Ideally plastic, plane strain, widened by a tenth of its inner radius: p = (2/√3) σ_y ln(b/a) with the radii of now."""
+        a, b, sy, E, nu = 10.0, 20.0, 1.0, 1000.0, 0.3
+        law = FiniteJ2Hencky(E / (3 * (1 - 2 * nu)), E / (2 * (1 + nu)), sy)
+        flat = ring(8 if element in ("Q4", "H8") else 4, 8, "Q4" if element == "H8" else element, a, b)
+        if element == "H8":
+            X = np.vstack([np.column_stack([flat.points, np.full(flat.n_nodes, z)]) for z in (0.0, 1.0)])
+            m = Mesh(X, np.column_stack([flat.cells, flat.cells + flat.n_nodes]), "H8")
+            M = ElasticModel(m, Elastic(E, nu)).fix(m.facets_where(lambda Y: np.abs(Y[:, 2] * (1 - Y[:, 2])) < 1e-9), "z")
+            inner = np.flatnonzero(np.hypot(X[:, 0], X[:, 1]) < a + 1e-9)
+        else:
+            m, inner = flat, flat.node_sets["left"]
+            M = ElasticModel(m, Elastic(E, nu), plane="strain")
+        M.fix(m.facets_where(lambda Y: np.abs(Y[:, 0]) < 1e-9), "x").fix(m.facets_where(lambda Y: np.abs(Y[:, 1]) < 1e-9), "y")
+        f = m.boundary_facets()
+        r = np.hypot(m.points[:, 0], m.points[:, 1])
+        face = f[(r[m.facet_nodes(f)] < a + 1e-9).all(axis=1)]
+        M.fix(face, "all", lambda Y: 1.0 * np.column_stack([Y[:, :2] / np.hypot(Y[:, 0], Y[:, 1])[:, None], np.zeros((len(Y), m.dim - 2))]), case="F")
+>       part = PartHistory(M, law, large=True, dilatation=dilatation)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_rubber.py:477:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/toporlogy/fem/mesh/part_history.py:307: in __init__
+    self._loads()
+src/toporlogy/fem/mesh/part_history.py:368: in _loads
+    self.reduction = m.reduce(self.cases)
+                     ^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:976: in reduce
+    return C.eliminate(active, redundant="drop")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <toporlogy.fem.mesh.constraints.LinearConstraints object at 0x7f102915c470>
+universe = array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,
+        13,  14,  15,  16,  17,  18,  19,  20,...141, 142,
+       143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155,
+       156, 157, 158, 159, 160, 161])
+rtol = 1e-10, redundant = 'drop'
+
+    def eliminate(self, universe: Any = None, rtol: float = 1e-10, redundant: str = "error") -> Reduction:
+        """Sparse Gauss-Jordan elimination to ``u = T z + u0`` (see the module docstring).
+
+        ``universe``: the DOFs that are unknowns (default all); a constraint on any other DOF is a ``ConstraintError``.
+        ``redundant``: ``"error"`` (default) or ``"drop"`` for consistent dependent rows."""
+        if redundant not in ("error", "drop"):
+            raise ValueError("redundant: 'error' | 'drop'")
+        n, k = self.n, self.n_cases
+        uni = np.arange(n) if universe is None else np.unique(np.asarray(universe, np.int64))
+        in_uni = np.zeros(n, bool)
+        in_uni[uni] = True
+        C = self.C
+        terms: dict[int, dict[int, float]] = {}
+        const: dict[int, np.ndarray] = {}
+        deps: dict[int, set[int]] = {}
+        users: dict[int, set[int]] = {}
+        pivot_rows: list[int] = []
+        dropped: list[int] = []
+        for i in range(self.m):
+            lo, hi = C.indptr[i], C.indptr[i + 1]
+            row = {int(j): float(v) for j, v in zip(C.indices[lo:hi], C.data[lo:hi], strict=True) if v != 0.0}
+            outside = [j for j in row if not in_uni[j]]
+            if outside:
+                raise ConstraintError(f"{self.labels[i]} (row {i}) constrains DOF(s) {outside[:5]} that belong to no "
+                                      "cell (not unknowns of the problem)")
+            rhs = self.d[i].copy()
+            mag = np.abs(rhs).copy()
+            cmag = max((abs(v) for v in row.values()), default=0.0)
+            used = {i}
+            for dof in [j for j in row if j in terms]:
+                a = row.pop(dof)
+                for kk, v in terms[dof].items():
+                    row[kk] = row.get(kk, 0.0) + a * v
+                    cmag = max(cmag, abs(a * v))
+                rhs = rhs - a * const[dof]
+                mag = mag + np.abs(a) * np.abs(const[dof])
+                used |= deps[dof]
+            row = {j: v for j, v in row.items() if abs(v) > rtol * cmag}
+            if not row:
+                others = sorted(used - {i})
+                tol = rtol * np.maximum(mag, np.finfo(float).tiny)
+                if (np.abs(rhs) > tol).any():
+>                   raise ContradictoryConstraints(
+                        f"{self.labels[i]} (row {i}) contradicts "
+                        f"{[self.labels[j] + f' (row {j})' for j in others] or 'itself'}: after substitution it "
+                        f"reads 0 = {rhs.tolist()}")
+E                   toporlogy.fem.mesh.constraints.ContradictoryConstraints: fix (3) (row 34) contradicts ['fix (row 0)']: after substitution it reads 0 = [6.123233995736766e-17]
+
+src/toporlogy/fem/mesh/constraints.py:207: ContradictoryConstraints
+_________________________ test_ru13_a_file_with_rubber _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1417/test_ru13_a_file_with_rubber0')
+
+    def test_ru13_a_file_with_rubber(tmp_path):
+        o, folder, _ = analyse(rubber_file(tmp_path), tmp_path / "a")
+        r = json.loads((folder / "results.json").read_text(encoding="utf-8"))
+        f = {x["code"]: x for x in r["findings"]}
+        assert o.model.mesh.element == "T7" and o.history.part.hp.soft == 1 and "T7" in json.dumps(r["mesh"])
+        assert f["incompressible"]["level"] == "note" and "linear function" in f["incompressible"]["text"]
+        assert "cells_that_cannot_flow" not in f and (folder / "report.html").is_file()
+        # the file for ParaView has cells that it knows and all nodes
+        assert len(read_vtu(folder / "fields.vtu").points) == o.model.mesh.n_nodes
+        old, _, _ = analyse(rubber_file(tmp_path, solve="solve: {dilatation: full}"), tmp_path / "b")
+>       codes = {x.code: x for x in old.findings}
+                                    ^^^^^^^^^^^^
+E       AttributeError: 'Outcome' object has no attribute 'findings'
+
+tests/toporlogy/test_rubber.py:545: AttributeError
+____________________________ test_ru16_the_bearing _____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1417/test_ru16_the_bearing0')
+
+    def test_ru16_the_bearing(tmp_path):
+        o, folder, _ = analyse(ROOT / "examples" / "analysis" / "bridge_bearing.yaml", tmp_path / "a")
+        down, side = (o.history.reaction("lower", k)[0] for k in ("pressed", "pushed"))
+        r, rows = json.loads((folder / "results.json").read_text(encoding="utf-8")), o.history.log
+>       print(down, side, [q["iterations"] for q in rows], [f.code for f in o.findings], r["limits"])
+                                                                            ^^^^^^^^^^
+E       AttributeError: 'Outcome' object has no attribute 'findings'
+
+tests/toporlogy/test_rubber.py:674: AttributeError
+==================================== PASSES ====================================
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  ngsolve not installed
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_rubber.py::test_ru1_closed_forms[mooney_rivlin-uniaxial]
+PASSED tests/toporlogy/test_rubber.py::test_ru1_closed_forms[mooney_rivlin-planar]
+PASSED tests/toporlogy/test_rubber.py::test_ru1_closed_forms[mooney_rivlin-equibiaxial]
+PASSED tests/toporlogy/test_rubber.py::test_ru1_closed_forms[yeoh-uniaxial]
+PASSED tests/toporlogy/test_rubber.py::test_ru1_closed_forms[yeoh-planar]
+PASSED tests/toporlogy/test_rubber.py::test_ru1_closed_forms[yeoh-equibiaxial]
+PASSED tests/toporlogy/test_rubber.py::test_ru1_closed_forms[gent-uniaxial]
+PASSED tests/toporlogy/test_rubber.py::test_ru1_closed_forms[gent-planar]
+PASSED tests/toporlogy/test_rubber.py::test_ru1_closed_forms[gent-equibiaxial]
+PASSED tests/toporlogy/test_rubber.py::test_ru1_closed_forms[arruda_boyce-uniaxial]
+PASSED tests/toporlogy/test_rubber.py::test_ru1_closed_forms[arruda_boyce-planar]
+PASSED tests/toporlogy/test_rubber.py::test_ru1_closed_forms[arruda_boyce-equibiaxial]
+PASSED tests/toporlogy/test_rubber.py::test_ru1_closed_forms[ogden-uniaxial]
+PASSED tests/toporlogy/test_rubber.py::test_ru1_closed_forms[ogden-planar]
+PASSED tests/toporlogy/test_rubber.py::test_ru1_closed_forms[ogden-equibiaxial]
+PASSED tests/toporlogy/test_rubber.py::test_ru1_yeoh_that_would_pull_itself_apart
+PASSED tests/toporlogy/test_rubber.py::test_ru2_forces_and_tangents_by_other_derivatives[Q4-all]
+PASSED tests/toporlogy/test_rubber.py::test_ru2_forces_and_tangents_by_other_derivatives[Q4-some]
+PASSED tests/toporlogy/test_rubber.py::test_ru2_forces_and_tangents_by_other_derivatives[Q9-all]
+PASSED tests/toporlogy/test_rubber.py::test_ru2_forces_and_tangents_by_other_derivatives[Q9-some]
+PASSED tests/toporlogy/test_rubber.py::test_ru2_forces_and_tangents_by_other_derivatives[T7-all]
+PASSED tests/toporlogy/test_rubber.py::test_ru2_forces_and_tangents_by_other_derivatives[T7-some]
+PASSED tests/toporlogy/test_rubber.py::test_ru2_forces_and_tangents_by_other_derivatives[H8-all]
+PASSED tests/toporlogy/test_rubber.py::test_ru2_forces_and_tangents_by_other_derivatives[H8-some]
+PASSED tests/toporlogy/test_rubber.py::test_ru2_forces_and_tangents_by_other_derivatives[T11-all]
+PASSED tests/toporlogy/test_rubber.py::test_ru2_forces_and_tangents_by_other_derivatives[T11-some]
+PASSED tests/toporlogy/test_rubber.py::test_ru2_the_rounds_solve_the_same_equations[Q4]
+PASSED tests/toporlogy/test_rubber.py::test_ru2_the_rounds_solve_the_same_equations[Q9]
+PASSED tests/toporlogy/test_rubber.py::test_ru2_the_rounds_solve_the_same_equations[T7]
+PASSED tests/toporlogy/test_rubber.py::test_ru2_the_rounds_solve_the_same_equations[T11]
+PASSED tests/toporlogy/test_rubber.py::test_ru3_a_uniform_state_and_a_turn[Q4]
+PASSED tests/toporlogy/test_rubber.py::test_ru3_a_uniform_state_and_a_turn[Q9]
+PASSED tests/toporlogy/test_rubber.py::test_ru3_a_uniform_state_and_a_turn[T7]
+PASSED tests/toporlogy/test_rubber.py::test_ru3_a_uniform_state_and_a_turn[H8]
+PASSED tests/toporlogy/test_rubber.py::test_ru4_the_pairs_are_stable
+PASSED tests/toporlogy/test_rubber.py::test_ru5_a_bonded_pad
+PASSED tests/toporlogy/test_rubber.py::test_ru5_a_square_pad
+PASSED tests/toporlogy/test_rubber.py::test_ru6_a_spinning_tube[Q4]
+PASSED tests/toporlogy/test_rubber.py::test_ru6_a_spinning_tube[Q9]
+PASSED tests/toporlogy/test_rubber.py::test_ru6_a_spinning_tube[T7]
+PASSED tests/toporlogy/test_rubber.py::test_ru6_a_tube_around_its_axis[Q4]
+PASSED tests/toporlogy/test_rubber.py::test_ru6_a_tube_around_its_axis[Q9]
+PASSED tests/toporlogy/test_rubber.py::test_ru6_a_tube_around_its_axis[T7]
+PASSED tests/toporlogy/test_rubber.py::test_ru6_a_tube_around_its_axis[H8]
+PASSED tests/toporlogy/test_rubber.py::test_ru9_a_tube_blown_up[Q4]
+PASSED tests/toporlogy/test_rubber.py::test_ru9_a_tube_blown_up[Q9]
+PASSED tests/toporlogy/test_rubber.py::test_ru9_a_tube_blown_up[T7]
+PASSED tests/toporlogy/test_rubber.py::test_ru10_rounds_do_not_grow_with_the_bulk_modulus
+PASSED tests/toporlogy/test_rubber.py::test_ru12_a_tube_that_creeps
+PASSED tests/toporlogy/test_rubber.py::test_ru13_a_linear_part_with_rubber
+PASSED tests/toporlogy/test_rubber.py::test_ru14_cells_that_only_we_have
+PASSED tests/toporlogy/test_rubber.py::test_ru14_what_a_part_says
+PASSED tests/toporlogy/test_rubber.py::test_ru15_a_cell_that_is_nearly_inside_out
+SKIPPED [2] tests/toporlogy/test_rubber.py:391: ngsolve not installed
+SKIPPED [2] tests/toporlogy/test_rubber.py:401: ngsolve not installed
+FAILED tests/toporlogy/test_rubber.py::test_ru2_the_rounds_solve_the_same_equations[H8]
+FAILED tests/toporlogy/test_rubber.py::test_ru3_a_uniform_state_and_a_turn[T11]
+FAILED tests/toporlogy/test_rubber.py::test_ru11_a_tube_that_flows[Q4-auto]
+FAILED tests/toporlogy/test_rubber.py::test_ru11_a_tube_that_flows[Q9-auto]
+FAILED tests/toporlogy/test_rubber.py::test_ru11_a_tube_that_flows[T6-auto]
+FAILED tests/toporlogy/test_rubber.py::test_ru11_a_tube_that_flows[H8-auto]
+FAILED tests/toporlogy/test_rubber.py::test_ru11_a_tube_that_flows[Q4-full]
+FAILED tests/toporlogy/test_rubber.py::test_ru13_a_file_with_rubber - Attribu...
+FAILED tests/toporlogy/test_rubber.py::test_ru16_the_bearing - AttributeError...
+9 failed, 53 passed, 4 skipped in 20.31s
+Second part of the first run: the checks against NGSolve (vall: Python 3.11, NGSolve), 27 December 2026
+2.0 8.934910359768045 {'Q9': ('-0.13 %', 24), 'T7': ('-0.18 %', 24), 'Q4': ('-0.69 %', 24)}
+.5000.0 6.937361670506851 {'Q9': ('-0.06 %', 24), 'T7': ('-0.62 %', 24), 'Q4': ('-0.57 %', 24)}
+.H8 NGSolve (0.46895371047363665, -2.9347482923115527) here [ 0.46216771 -0.64034315 -2.78450008] off (-0.014470517362094037, -0.051196285343446) [3, 3, 3, 3]
+FT11 NGSolve (0.46895371047363665, -2.9347482923115527) here [ 0.48874395 -0.57521296 -3.00850775] off (0.0422008346789815, 0.0251331447107217) [3, 3, 3, 3]
+F
+=================================== FAILURES ===================================
+______________ test_ru8_a_pad_pressed_and_sheared_in_ngsolve[H8] _______________
+
+element = 'H8'
+
+    @pytest.mark.parametrize("element", [pytest.param(e, marks=needs_ngsolve) for e in SPACE])
+    def test_ru8_a_pad_pressed_and_sheared_in_ngsolve(element):
+        from _ngsolve_rubber import pad as theirs
+        law = MooneyRivlin(0.4, 0.1, 1000.0)
+        want = theirs(0.4, 0.1, 1000.0, 0.2, 0.3)
+        m = box(12, 6, 6, 2.0, 1.0, 1.0, "H8") if element == "H8" else box(6, 3, 3, 2.0, 1.0, 1.0, "T11")
+        M = ElasticModel(m, moduli(law.mu0, law.kappa)).fix("bottom", "y").fix("back").fix("front", "all", [0.3, 0.0, -0.2], case="F")
+        s = PartHistory(M, law, large=True).run({"F": RAMP}, 0.25, {"end": 1.0})
+        got = s.reaction(s.supports()[-1], "end")[0]
+        off = got[0] / want[0] - 1, got[2] / want[1] - 1
+        print(element, "NGSolve", want, "here", got, "off", off, [q["iterations"] for q in s.log])
+>       assert max(map(abs, off)) < 0.03
+E       assert 0.051196285343446 < 0.03
+E        +  where 0.051196285343446 = max(<map object at 0x7f9cb3245150>)
+E        +    where <map object at 0x7f9cb3245150> = map(abs, (-0.014470517362094037, -0.051196285343446))
+
+tests/toporlogy/test_rubber.py:412: AssertionError
+______________ test_ru8_a_pad_pressed_and_sheared_in_ngsolve[T11] ______________
+
+element = 'T11'
+
+    @pytest.mark.parametrize("element", [pytest.param(e, marks=needs_ngsolve) for e in SPACE])
+    def test_ru8_a_pad_pressed_and_sheared_in_ngsolve(element):
+        from _ngsolve_rubber import pad as theirs
+        law = MooneyRivlin(0.4, 0.1, 1000.0)
+        want = theirs(0.4, 0.1, 1000.0, 0.2, 0.3)
+        m = box(12, 6, 6, 2.0, 1.0, 1.0, "H8") if element == "H8" else box(6, 3, 3, 2.0, 1.0, 1.0, "T11")
+        M = ElasticModel(m, moduli(law.mu0, law.kappa)).fix("bottom", "y").fix("back").fix("front", "all", [0.3, 0.0, -0.2], case="F")
+        s = PartHistory(M, law, large=True).run({"F": RAMP}, 0.25, {"end": 1.0})
+        got = s.reaction(s.supports()[-1], "end")[0]
+        off = got[0] / want[0] - 1, got[2] / want[1] - 1
+        print(element, "NGSolve", want, "here", got, "off", off, [q["iterations"] for q in s.log])
+>       assert max(map(abs, off)) < 0.03
+E       assert 0.0422008346789815 < 0.03
+E        +  where 0.0422008346789815 = max(<map object at 0x7f9cb33a6410>)
+E        +    where <map object at 0x7f9cb33a6410> = map(abs, (0.0422008346789815, 0.0251331447107217))
+
+tests/toporlogy/test_rubber.py:412: AssertionError
+==================================== PASSES ====================================
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  FAILED        2 passed, 2 FAILED
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_rubber.py::test_ru7_cook_in_ngsolve[2.0]
+PASSED tests/toporlogy/test_rubber.py::test_ru7_cook_in_ngsolve[5000.0]
+FAILED tests/toporlogy/test_rubber.py::test_ru8_a_pad_pressed_and_sheared_in_ngsolve[H8]
+FAILED tests/toporlogy/test_rubber.py::test_ru8_a_pad_pressed_and_sheared_in_ngsolve[T11]
+2 failed, 2 passed, 62 deselected in 24.71s
+
+Afterwards, to find out why RU8 missed: this library on uniform cells, NGSolve on finer meshes, both with cells graded to the bonded edges
+H8  uniform (8,4,4)    fx 0.48387 fz -2.89806
+H8  uniform (12,6,6)   fx 0.46217 fz -2.78450
+H8  uniform (16,8,8)   fx 0.45345 fz -2.72947
+H8  uniform (24,12,12) fx 0.44537 fz -2.67284
+T11 uniform (4,2,2)    fx 0.50878 fz -3.37893
+T11 uniform (6,3,3)    fx 0.48874 fz -3.00851
+T11 uniform (8,4,4)    fx 0.47735 fz -2.86897
+H8  graded  (8,4,4)    fx 0.45362 fz -2.82368
+H8  graded  (12,6,6)   fx 0.44557 fz -2.70158
+H8  graded  (16,8,8)   fx 0.43986 fz -2.64836
+T11 graded  (4,2,2)    fx 0.49995 fz -3.28751
+T11 graded  (6,3,3)    fx 0.48714 fz -2.90809
+T11 graded  (8,4,4)    fx 0.46475 fz -2.78695
+NGSolve 0.5 2 (0.505849369958348, -3.1815741345549124) 1 s
+NGSolve 0.5 3 (0.46895371047363665, -2.9347482923115527) 3 s
+NGSolve 0.35 3 (0.4580941006998144, -2.805529762119306) 13 s
+NGSolve 0.5 4 (0.45479902605406275, -2.7897302724724007) 14 s
+NGSolve 0.25 3 (0.4369706195773001, -2.624265020399743) 63 s
+NGSolve 0.35 4 (0.4443753352122898, -2.703449634832791) 62 s
+NGSolve 0.5 5 (0.44946094212190435, -2.7427065840113) 30 s
+NGSolve graded to the edges: h, order, -, h at the edges: 0.6 3 0 0.25 (219, 4869, [0.454258694548529, -2.7766852804364803]) 6 s
+NGSolve graded to the edges: h, order, -, h at the edges: 0.6 3 0 0.15 (824, 15596, [0.44459426316084366, -2.671414724736232]) 35 s
+NGSolve graded to the edges: h, order, -, h at the edges: 0.6 4 0 0.2 (659, 28704, [0.434803141744918, -2.5962433214382683]) 167 s
+NGSolve graded to the edges: h, order, -, h at the edges: 0.6 3 0 0.1 (1479, 27799, [0.4280626537711818, -2.5914026449063723]) 79 s

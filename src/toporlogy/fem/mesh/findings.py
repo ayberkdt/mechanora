@@ -124,10 +124,10 @@ def check_model(model: ElasticModel) -> list[Finding]:
                                f"use {_LINEAR[m.element]}"))
         else:
             more = "T7" if m.element == "T6" else "T11"
-            out.append(Finding("warning", "incompressible", f"Poisson's ratio {nu:g}: these {m.element} cells ask for a "
-                               "constant volume at more points than they can serve, are too stiff, and their mean "
-                               "stress jumps up and down; " + (
-                                   f"{more} cells do not (toporlogy.fem.mesh.mesh.bubbled, and an analysis file takes "
+            out.append(Finding("warning", "incompressible", f"Poisson's ratio {nu:g}: these {m.element} cells ask "
+                               "for a constant volume at more points than they can serve, are too stiff, and their "
+                               "mean stress jumps up and down; " + (
+                                   f"{more} cells do not (toporlogy.fem.mesh.mesh.bubbled; an analysis file takes "
                                    "them)" if m.element in ("T6", "T10") else "they need not") + ", unless dilatation "
                                "is full"))
     for a in model.materials:

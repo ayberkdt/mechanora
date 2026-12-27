@@ -18,7 +18,8 @@ stationarity of ``½ uᵀ K u − fᵀ u − λᵀ (C u − d)``. For a Dirichle
 system ``[K Cᵀ; C 0][u; μ] = [f; d]`` has ``μ = −λ``.
 
 Detection. A row that is empty after the substitution is either inconsistent
-(:class:`ContradictoryConstraints`, the right-hand side ``|d_i − …|`` exceeds ``rtol`` times the magnitudes added)
+(:class:`ContradictoryConstraints`, the right-hand side ``|d_i − …|`` exceeds ``rtol`` times the magnitudes added, and
+1e-14 times the largest of the system: cos(π/2) is no other value than 0)
 or dependent on earlier rows (:class:`RedundantConstraints`: duplicates, cycles ``a = b, b = c, c = a``; rank
 deficiency of ``C``). ``redundant="drop"`` accepts consistent dependent rows (periodic cells list their corner nodes
 several times) and records them; contradictions are always errors. The messages name the rows and the rows they
@@ -180,6 +181,7 @@ class LinearConstraints:
         users: dict[int, set[int]] = {}
         pivot_rows: list[int] = []
         dropped: list[int] = []
+        dust = np.maximum(1e-14 * np.abs(self.d).max(axis=0, initial=0.0), np.finfo(float).tiny)
         for i in range(self.m):
             lo, hi = C.indptr[i], C.indptr[i + 1]
             row = {int(j): float(v) for j, v in zip(C.indices[lo:hi], C.data[lo:hi], strict=True) if v != 0.0}
@@ -202,7 +204,7 @@ class LinearConstraints:
             row = {j: v for j, v in row.items() if abs(v) > rtol * cmag}
             if not row:
                 others = sorted(used - {i})
-                tol = rtol * np.maximum(mag, np.finfo(float).tiny)
+                tol = np.maximum(rtol * mag, dust)
                 if (np.abs(rhs) > tol).any():
                     raise ContradictoryConstraints(
                         f"{self.labels[i]} (row {i}) contradicts "
