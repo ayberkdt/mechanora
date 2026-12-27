@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 16 |
-| PARTIAL | bir bölümü var | 56 | 25 |
+| PARTIAL | bir bölümü var | 56 | 24 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 43 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 44 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -21,12 +21,12 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
-| G3 | dinamik ve ölçek | 6 / 21 | kapalı |
+| G3 | dinamik ve ölçek | 7 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: D06, F06, F07, L04, M08, S06, S07, T03, V05, V06, A01, E01, H03, H04, L06.
+Önkoşulları bitmiş işler, planın sırasıyla: D06, F06, F07, L04, M08, S06, S07, T03, T07, V05, V06, A01, E01, H03, H04, L06.
 
 ## Denetimde koşulan iddialar
 
@@ -358,7 +358,7 @@ G3 · **PARTIAL** · önkoşul: C02, M01, M06, S03
 
 ## WP04 — Structural Mechanics & Structural Stability
 
-3 PARTIAL, 4 EXISTING_VERIFIED.
+2 PARTIAL, 5 EXISTING_VERIFIED.
 
 ### T01 — Tek modelden doğrusal parça ve yük durumları
 
@@ -416,21 +416,26 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T02, T05, S04, C04
 
 G3 · **PARTIAL** · önkoşul: T01, S04, C07
 
-- **Var:** Aynı düğümlü düz arayüzde sürtünmesiz ve (düzlemde) sürtünmeli temas, etkin küme yöntemi.
-- **Eksik:** uymayan ağ, eğri yüzey, büyük kayma, üç boyutlu sürtünme, Hertz karşılaştırması ve dosyadan kullanım yok.
-- Kod: `fem/mesh/contact.py:solve_contact`, `fem/mesh/contact.py:solve_friction`
-- Test: `test_contact.py`, `test_friction.py`
+- **Var:** `ElasticModel.contact`, dosyada `contact`; basınç, boşluk, kayma, kullanılan sürtünme sonuç ve sınır olarak; her birleşim kendi sırasıyla hesaplanıyor.
+- **Eksik:** hücreler boyunca kayma, kendine temas; akma, büyük yer değiştirme, geçmiş ve titreşimle birlikte temas; ölçülmüş veri.
+- **Bu programda:** Uymayan ağlarda, eğri yüzlerde, uzayda sürtünmeli temas dosyadan: Hertz en büyük basıncı %0,12–0,43, yarıçap bir hücre içinde; CalculiX %0,42 ve %1,29; sıkı geçme 1,8e-7; kuvvet dengesi 2e-14. Kaymanın yönü sınırı (2°) kaçtı: 4,8° ve 3,9° Karar: PARTIAL.
+- Dilim: [FD_T03_contact](../foundations/prereg/FD_T03_contact.md)
+- Kod: `fem/mesh/touching.py:solve_touching`, `fem/mesh/touching.py:ContactState`, `fem/mesh/model.py:ElasticModel`
+- Test: `test_touching.py`
+- İddia: `parts_that_touch`
 - Eski dilimler: ASM Z13, ASM Z13b
 
 ### T04 — Mechanical connections: bolts, pins, ties, springs
 
-G3 · **PARTIAL** · önkoşul: T01, T03, C07
+G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T01, T03, C07
 
-- **Var:** Ön yüklü cıvata (kesik gövde), rijit ya da ortalama referans noktası, zemin ve nokta yayları, bağ; NASA-STD-5020B hesabı.
-- **Eksik:** temas olmadığı için levhalar ayrılamaz ve kaymaz; pim boşluğu yok; bağlantının dayanım kararı dosyada yok.
-- Kod: `fem/mesh/model.py:cut_open`, `core/bolted_joint.py`, `fem/mesh/model.py:ElasticModel`
-- Test: `test_mesh_model.py`, `test_bolted_joint.py`, `test_found_by_use.py`
-- İddia: `part_analysis`
+- **Var:** `joint` (pim, küresel, rijit), noktalar arası yay, tork–çap–katsayıdan kuvvet, cıvata sonuçları ve NASA-STD-5020B etkileşimiyle yedek katsayısı; tork kabulü kayıtta ve raporda.
+- **Eksik:** diş sıyrılması, eğilmeyi içeren etkileşim, tork saçılımı dosyadan; ölçülmüş bağlantı.
+- **Bu programda:** Kuvvetle sıkılan cıvata öteki yüklerde boyunu koruyor: açılan bağlantı kapalı çözüme 4,2e-7, CalculiX'in dondurulmuş ön gerilmesine 5,0e-8; denge 1,3e-14; akan cıvata ön yükünü kaybediyor (1,5e-14). BJ2'nin 1e-8 sınırı kaçtı (5,5e-8) Karar: PASS.
+- Dilim: [FD_T04_connections](../foundations/prereg/FD_T04_connections.md)
+- Kod: `fem/mesh/model.py:ElasticModel`, `fem/mesh/model.py:ModelSolution`, `fem/mesh/part_history.py:PartHistory`
+- Test: `test_connections.py`
+- İddia: `bolts_keep_their_length`
 - Eski dilimler: GA4, TMD T7
 
 ### T07 — Fatigue/strength/post-processing links to accepted state

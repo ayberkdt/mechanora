@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 233 strict xfail (35 tanesi yavaş pakette), 73 atlama noktası.
+Toplam 236 strict xfail (35 tanesi yavaş pakette), 75 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -243,6 +243,9 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_goals_degrees_histories.py::test_gq6_a_thick_tube[motion-T6]` | pre-registered check failed (limit) | tahminci: düzgünleştirilmiş gerilme (fem/mesh/recovery.py) | yüklü eğri yüzdeki hücrelerde iki çözümün hatası da en büyük, düzgün gerilme de en zayıf; tahmin gerçeğin 0,56–0,78'i (T3) ve 0,69–0,77'si (T6), sınır 0,6 ve 0,7 | low | sınır değiştirilmedi; iddia sınırlarında yazılı: yüklü eğri yüzün ortalama hareketinde tahmin üçte bir düşük kalabilir | docs/foundations/prereg/FD_C06_goals_degrees_histories.md | — |
 | `test_component_modes.py::test_cb4_the_band` | pre-registered check failed (limit) | fem/component_modes.py | all modes up to twice the band do not give 2 %: the lowest modes left out move the interface too much | low | synthesis(band=…, error=…) proves what is asked | docs/foundations/prereg/FD_D02_component_modes.md | — |
 | `test_component_modes.py::test_cb8_two_dampings[twice]` | pre-registered check failed (limit) | fem/component_modes.py | all modes up to twice the band do not give 2 % with light damping | low | synthesis(band=…, error=…) proves what is asked | docs/foundations/prereg/FD_D02_component_modes.md | — |
+| `test_touching.py::test_tf8_friction_in_space[H8-True]` | pre-registered check failed (limit) | fem/mesh/touching.py | the slip points 4.8 degrees beside the push; the limit of 2 took the block for rigid, it also widens under the pressure | low | the law is checked node by node in one step instead | docs/foundations/prereg/FD_T03_contact.md | — |
+| `test_touching.py::test_tf8_friction_in_space[T10-True]` | pre-registered check failed (limit) | fem/mesh/touching.py | the slip points 3.9 degrees beside the push; the limit of 2 took the block for rigid, it also widens under the pressure | low | the law is checked node by node in one step instead | docs/foundations/prereg/FD_T03_contact.md | — |
+| `test_connections.py::test_bj2_without_contact[1e-08]` | pre-registered check failed (limit) | fem/mesh/model.py | plates 1e7 times as stiff as the shank leave 5.5e-8 to rounding and 2.1e-6 to their own strain | low | 1e-5 is asked as well | docs/foundations/prereg/FD_T04_connections.md | — |
 
 ## 2. Atlama noktaları
 
@@ -321,3 +324,5 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_layered_solids.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | CalculiX (ccx) | LM6: eğik katlar, eğilme ve sıcaklık, aynı T10 ağı | NOT VERIFIED |
 | test_shells_shapes_stresses.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | CalculiX (ccx) | SH8, RS5: menteşeli çatının yolu ve kaynaklı levha, C3D20R hücreleriyle karşılaştırma | NOT VERIFIED |
 | test_common_dynamics.py | `@pytest.mark.skipif(CCX is None, reason="ccx (CalculiX) is not installed")` | calculix | frequencies, steady-state response and frequencies under load against CalculiX | NOT VERIFIED |
+| test_touching.py | `@pytest.mark.skipif(CCX is None, reason="ccx (CalculiX) is not installed")` | CalculiX (ccx) | TF6: uymayan ağlarla iki blok, sürtünmesiz ve sürtünmeli | NOT VERIFIED |
+| test_connections.py | `@pytest.mark.skipif(CCX is None, reason="ccx (CalculiX) is not installed")` | CalculiX (ccx) | BJ11: ön gerilme kesiti, dondurulup yüklenen çubuk | NOT VERIFIED |

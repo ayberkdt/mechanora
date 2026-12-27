@@ -24,6 +24,7 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`layered_tube.yaml`](layered_tube.yaml) | tube of six carbon plies, pressed and twisted: stress along the fibres, shear between two plies, buckling (`orthotropic`, `plies`, `joint`) | 5 184 H8 | passes; it buckles at 3.9 times the load |
 | [`cracked_hole.yaml`](cracked_hole.yaml) | crack of 4 mm at the edge of a bolt hole: K at its tip against the toughness (`lines`, `cracks`) | 638 T6 | passes with a reserve factor of 1.4 |
 | [`shaken_bracket.yaml`](shaken_bracket.yaml) | instrument on an angle of sheet that is shaken by what it is bolted to, under the pull of a cable: largest acceleration of the band and the stresses at the resonances (`response`, a `mass` at a point) | 800 H8 | passes; the instrument feels 20.7 times the acceleration of the structure |
+| [`bolted_joint.yaml`](bolted_joint.yaml) | bolt tightened with a torque through two plates that may part, pulled by a force: what the bolt gets of it, how much of the plates still touches (`contact`, `bolt` with a `cut`) | 1 008 T6 | passes; the bolt keeps 17.97 kN of its 18 kN, and 10 % of the plates touch |
 | [`welded_panel.yaml`](welded_panel.yaml) | crooked plate with stresses along its welds, pushed over its largest load: measured shape and stresses from tables (`imperfection`, `residual`), thin cells that yield | 336 H8 | carries 511 kN, 15 % less at the end |
 | [`rubber_bush.yaml`](rubber_bush.yaml) | rubber with large strains, a pressure that turns with its walls: a `history` with `large` | 668 T7 | passes |
 | [`bridge_bearing.yaml`](bridge_bearing.yaml) | rubber with two steel plates in it under the weight of a bridge that moves sideways: a material that hardly changes its volume | 1 946 T7 | passes, reserve factor 1.46 |
@@ -38,7 +39,7 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`clamp.yaml`](clamp.yaml) | brittle frame with a strength in tension and another one in compression: index of failure after Mohr and Coulomb; mesh refined | 575 T6 | passes, reserve factor 1.18 |
 | `nafems_*.yaml` | five public benchmarks with known answers: LE1, LE10, LE11, FV32, T4 ([results](../../docs/foundations/prereg/GA10_benchmarks.md)) | 233 to 5 382 | within 0.05 to 1.8 % of the converged values |
 
-**What it does not do:** contact, creep, the growth of cracks, vibration after a blow or under loads that do not repeat, collapse of thin shells (a buckling factor is not that). Yielding and large displacements need a `history`; a file without one stays with an elastic part and small displacements, whatever the load. The page of every run says so, too. A limit is only ever compared with the numbers of the model.
+**What it does not do:** contact of parts that yield, move far or vibrate (of elastic parts with small displacements it does), creep, the growth of cracks, vibration after a blow or under loads that do not repeat, collapse of thin shells (a buckling factor is not that). Yielding and large displacements need a `history`; a file without one stays with an elastic part and small displacements, whatever the load. The page of every run says so, too. A limit is only ever compared with the numbers of the model.
 
 **How places are named.** `where: bore` is a side of the drawing, a face or a set of a mesh file; `where: [bore, left]` several of them. `{x: min}`, `{z: [0, 5]}`, `{x: [80, max]}` and `{set: bore, z: max}` choose by position, `{shape: {type: cylinder, …}}` takes what lies on the surface of a shape. With `units`, every value may carry one: `210 GPa`, `5 kN`, `7850 kg/m^3`. A formula such as `field: "0.2 * (30 - z)"` uses x, y, z and r in the units of the file.
 
@@ -104,7 +105,10 @@ inside a drawing.
 |---|---|---|
 | `tie` | **from**, **to**, tol, method = mortar | glues two faces whose cells need not fit; `from` is best the smaller or finer one |
 | `cyclic` | **low**, **high**, **degrees**, axis = z | one sector of a ring: `high` moves like `low`, turned |
-| `bolt` | **name**, **between**, force, shortening, case | cuts a shank between two regions and pulls the halves together with a force or by a length |
+| `contact` | **from**, **to**, name, friction, gap, within | two faces press on each other where they touch and part where they do not; they slide where the force along them reaches `friction` times the pressing one. `gap`: a clearance, negative an interference; faces farther apart than `within` cannot meet. Each load case and each combination is calculated for itself, the cases of a combination in the order in which they are written |
+| `bolt` | **name**, between, cut, force, shortening, case, torque, diameter, nut_factor | cuts a shank between two regions, or along a line of its drawing across it (`cut`), and pulls the halves together with a `force`, a `torque` over `nut_factor` times `diameter`, or by a length; in the other load cases the shank keeps its length, and in a `history` while the factor of its force stays the same |
+| `joint` | **points**, free | two of the `points` move together but for the `free` motions: `rz` is a pin along z, `[rx, ry, rz]` a ball |
+| `spring` | **points**, **stiffness** | between two of the `points`, `stiffness: {ux: …, rz: …}` |
 
 ### Loads
 
@@ -165,6 +169,8 @@ inside a drawing.
 | `temperature` | **temperature**, upper, lower, where | `max`, `min` or `mean`; of heat in time the largest or smallest of all steps |
 | `crack` | **crack**, **upper**, safety = 1.0, cases | K = sqrt(E' G) of all modes at the worst place of a front against the toughness `upper` (such as 30 MPa*m^0.5); UNVERIFIED where the faces press on each other or the plastic zone is not small |
 | `joint` | **joint**, **between**, **upper**, safety = 1.0, average, cases | between two regions that touch, such as two plies: `shear` along their face or `normal` to it (what pulls it open), from the forces that they put on each other; where the joint ends at the surface it has no finite value, a mean over a distance (`average`) has |
+| `contact` | **contact**, upper, closed, friction_used, safety = 1.0, cases | of a connection `contact`: the largest pressure (`upper`), the least share of the area that has to stay `closed`, or the largest share of the friction that may be used (`friction_used`, 1 slides) |
+| `bolt` | **bolt**, **tension**, shear, safety = 1.0, cases | of a connection `bolt`: `tension` and `shear` that its shank bears; index (V/shear)^2.5 + (N/tension)^1.5 of NASA-STD-5020B for a shank in the shear plane, bending left out and told |
 | `line` | **line**, stress = von_mises, take = linear, **upper**, safety = 1.0, cases | from one side of a wall to the other: its `membrane` part, or `linear` (membrane and bending, the larger end); also beside a sharp corner |
 
 ### Results
@@ -184,6 +190,8 @@ inside a drawing.
 | `line` | **line**, stress = von_mises, name | from one side of a wall to the other: membrane, membrane with bending, and all of the stress at both ends; `through`, `along` and `across`: normal stresses in the axes of the line |
 | `joint` | **joint**, **between**, average, name | `shear` or `normal` between two regions, as for limits |
 | `crack` | **crack**, name | K_I, K_II, K_III and K of all modes at the worst place; along the whole front in results.json |
+| `contact` | **contact**, name | of a connection `contact`: the force that presses, friction and the share of it that is used, the largest pressure and its place, the share of the area that touches |
+| `bolt` | **bolt**, name | of a connection `bolt` where its shank is cut: tension, shear, bending, torsion, shortening |
 
 ### Goals of the refinement
 
@@ -218,7 +226,7 @@ inside a drawing.
 | `course` | ramp, hold, table | the factor of a load case over time: from 0 to 1 until `ramp`, always there with `hold: true`, or straight lines through the pairs `[time, factor]` of `table` |
 | `beyond` | case, **displacement**, points = 40 | of a `history`: after its last time the other loads stay, the factor of the load `case` is found, and the part is followed over its limit load until a node has moved by `displacement`, in about `points` points |
 | `modes` | **number**, under | natural frequencies: `modes: 4`, or with `under` a load case or combination that acts all the time; every material needs `rho` |
-| `response` | name, load, base, **from**, **to**, under, damping, loss, **watch**, points = 200 | `response: [{load: push, from: 10, to: 500, damping: 0.02, watch: […]}]`: the loads of the case (or combination) `load` swing as F cos(2πft), or with `base` in place of it all supports; `under`: loads that act all the time. `damping`: part of the critical damping of every mode, or `loss`: loss factor, one or material → number, which couples the modes. `points` of the curve |
+| `response` | name, load, base, **from**, **to**, under, damping, loss, **watch**, points = 200 | `response: [{load: push, from: 10, to: 500, damping: 0.02, watch: […]}]`: the loads of the case (or combination) `load` swing as F cos(2 pi f t), or with `base` in place of it all supports; `under`: loads that act all the time. `damping`: part of the critical damping of every mode, or `loss`: loss factor, one or material → number, which couples the modes. `points` of the curve |
 | `base` | **along**, **acceleration** | of a `response`: the supports move together `along` an axis with this amplitude of the `acceleration`; accelerations of the part are absolute then, displacements and velocities relative to the supports |
 | `watch` | name, at, point, **along**, take = displacement | of a `response`: the motion of the node nearest to `at`, or of a `point`, `along` an axis; `take`: `displacement`, `velocity` or `acceleration`; its largest amplitude in the band is enclosed by bounds |
 | `buckling` | case, held, modes = 2 | `buckling: [{case: push}]`: factors at which the load `case` (or combination) buckles the part, smallest first, `modes` of them; `held`: a case that acts with its full size from the start |
@@ -240,6 +248,8 @@ Every report says what its calculation takes for granted. Some of it the program
 | `linear_vibration` | The motion is so small, and the damping such, that the response is proportional to the load. | for you to judge |
 | `one_damping_for_all_modes` | Every mode has the same damping ratio or loss factor. | for you to judge |
 | `supports_move_alike` | All supports have the same motion. | for you to judge |
+| `coulomb_friction` | Friction has one coefficient, the same at rest and in motion, and does not wear. | for you to judge |
+| `torque_makes_the_force` | The force in a bolt is its torque over the nut factor and the diameter. | for you to judge |
 | `rigid_supports` | Supports do not give way, and what is held is held all over its face. | for you to judge |
 | `stress_free_start` | The part is free of stress before it is loaded. | for you to judge |
 | `no_new_contact` | Faces that do not touch at the start do not touch later, and what is tied stays together. | for you to judge |

@@ -79,7 +79,16 @@
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.mass_remote"
   },
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.joint"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.spring_between"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.tie"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.contact"
   },
   {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.cyclic"
@@ -89,15 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.pressure"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.hydrostatic"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.traction"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.force"
   }
  ],
  "citations": [],

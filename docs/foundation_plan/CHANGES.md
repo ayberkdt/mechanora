@@ -129,3 +129,7 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | [D01](../foundations/prereg/FD_D01_common_dynamics.md) | analiz dosyası | yeni bölüm `response`; `points` girişinde `mass`, `inertia`; sınırlarda `response` | sarsılan parça ve üzerine takılan cihaz |
 | [D01](../foundations/prereg/FD_D01_common_dynamics.md) | analiz sonucu `frequencies` | 60 000 bilinmeyene kadar modlar sayılıyor, her modun eksenler boyunca kütle payı yazılıyor | atlanan mod görünmüyordu |
 | [D01](../foundations/prereg/FD_D01_common_dynamics.md) | `FrequencyResponse.beyond` | aynı mod sayısı için çarpan bir kez hesaplanıyor | hız |
+| [T04](../foundations/prereg/FD_T04_connections.md) | Kuvvetle sıkılan cıvata | öteki yük durumlarında ve geçmişte katsayısı sabitken boyunu koruyor; önce kuvveti sabit kalıyordu | sıkılmış cıvata böyle davranır |
+| [T04](../foundations/prereg/FD_T04_connections.md) | Geçmişin yakınsama ölçütü | artık, o ana kadarki en büyük kuvvetin en az binde birine bölünüyor | yükünü bırakıp yalnız hareket eden parçada geçmiş duruyordu |
+| [T03](../foundations/prereg/FD_T03_contact.md) | `HistoryProblem.step(free_strain=…)` | yanlış boyutlu dizi reddediliyor | sessizce yalnız x yönünde şekil değiştirme sayılıyordu |
+| [T03](../foundations/prereg/FD_T03_contact.md) | Temaslı dosyada birleşimler | her birleşim durumları yazıldığı sırayla yükleyip kendi hesaplanıyor | temas ve sürtünme toplanmaz |

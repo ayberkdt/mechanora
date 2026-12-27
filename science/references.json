@@ -49,6 +49,30 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-ALART-CURNIER-1991",
+  "aliases": [
+   "alart_curnier_1991"
+  ],
+  "kind": "article",
+  "title": "A mixed formulation for frictional contact problems prone to Newton like solution methods",
+  "authors": [
+   "P. Alart",
+   "A. Curnier"
+  ],
+  "year": 1991,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/0045-7825(91)90022-X"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-ALEXANDERSEN-2022",
   "aliases": [
    "alexandersen_2022"
@@ -2150,6 +2174,27 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-HERTZ-1882",
+  "aliases": [
+   "hertz_1882"
+  ],
+  "kind": "other",
+  "title": "Über die Berührung fester elastischer Körper",
+  "authors": [
+   "H. Hertz"
+  ],
+  "year": 1882,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-HIGHAM-2002",
   "aliases": [
    "higham_2002"
@@ -2532,6 +2577,27 @@
   "identifiers": {
    "doi": "10.1007/s00158-013-1001-y"
   },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-JOHNSON-1985",
+  "aliases": [
+   "johnson_1985"
+  ],
+  "kind": "other",
+  "title": "Contact Mechanics",
+  "authors": [
+   "K. L. Johnson"
+  ],
+  "year": 1985,
+  "edition": null,
+  "identifiers": {},
   "license": null,
   "bibliographic_check": {
    "status": "unchecked",

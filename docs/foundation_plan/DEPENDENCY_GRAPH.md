@@ -247,7 +247,7 @@ flowchart LR
   S07["S07 Checkpoint ve discrete-adjoint memory"]:::partly
   T03["T03 Contact mechanics production integration"]:::partly
   D04["D04 Time integration, nonlinear vibration and contact dynamics"]:::partly
-  T04["T04 Mechanical connections: bolts, pins, ties, springs"]:::partly
+  T04["T04 Mechanical connections: bolts, pins, ties, springs"]:::done
   T07["T07 Fatigue/strength/post-processing links to accepted state"]:::partly
   V05["V05 Error budgets and engineering reporting"]:::partly
   V06["V06 UQ, sensitivity and calibration bridge"]:::partly

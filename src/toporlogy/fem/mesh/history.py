@@ -690,11 +690,14 @@ def pressure_at(mesh: Mesh, facets: np.ndarray, value: Any) -> np.ndarray:
 
 
 def _as_tensors(free: Any, n: int) -> np.ndarray:
-    """Free strains (n, 3) along the axes or (n, 3, 3) as (n, 3, 3)."""
-    v = np.asarray(free, float).reshape(n, -1)
-    if v.shape[1] == 9:
+    """Free strains (n, 2 or 3) along the axes or (n, 3, 3) as (n, 3, 3)."""
+    v = np.asarray(free, float)
+    if v.ndim > 2 and v.shape[-2:] == (3, 3) and v.size == 9 * n:
         return v.reshape(n, 3, 3)
-    out = np.zeros((n, 3, 3))
+    if v.ndim < 2 or v.shape[-1] not in (2, 3) or v.size != n * v.shape[-1]:
+        raise ValueError(f"free strains of {n} points: ({n}, 3) along the axes or ({n}, 3, 3) as tensors, got an array "
+                         f"of shape {v.shape}")
+    v, out = v.reshape(n, -1), np.zeros((n, 3, 3))
     out[:, range(v.shape[1]), range(v.shape[1])] = v
     return out
 

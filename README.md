@@ -253,6 +253,8 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   layers from the forces that they put on each other (`joint: shear`), which is right with one row of cells per ply.
 - **Parts that shake.** Loads or supports that swing, also while other loads act: the largest amplitude in a band of
   frequencies is enclosed by bounds, the modes are counted, and the stresses are those of the worst instant.
+- **Joints that open.** Parts press on each other, part, stick and slide although their meshes do not fit; a tightened
+  bolt keeps its length and not its force, and is judged with tension and shear together.
 - **Assemblies from reduced parts.** Parts are made small one by one, joined across meshes that do not fit, and every
   natural frequency of the whole comes with a lower and an upper bound that is proven without assembling it.
 - **Thin walls that give way.** Thin cells follow a shell through large turns and yielding, over its largest load and
@@ -277,7 +279,7 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   number above -1 and below 0.5`. `analyse FILE --check` stops after the mesh; `analyse --keys load` shows what a load
   can be.
 
-30 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
+31 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
 [`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`. What was built for this in
 which order, against which registered limits and with which misses: [`docs/foundation_plan/`](docs/foundation_plan/README.md).
 
@@ -990,7 +992,8 @@ Three categories are kept apart, as in 08 of the research plan:
   histories on a mesh are Python only. Incompatible
   modes do not remove volumetric locking in 3-D on the tested mesh (H8IM error 0.72 at ν = 0.4999); use the
   Taylor–Hood elements or the general mesh there.
-- **Analysis of a part** ([details](docs/foundations/PART_ANALYSIS.md)). No contact and no motion in time in `analyse`.
+- **Analysis of a part** ([details](docs/foundations/PART_ANALYSIS.md)). Contact in `analyse` is that of elastic parts
+  that slide by less than a cell; not with a `history`, vibration or buckling. No motion in time.
   Lives come from elastic stresses and a curve that you bring: none is in the library, no measured life was compared,
   and a part that yields has none. Heat acts on faces that do not change in time. A stiffness that depends on the temperature is that of one
   state in one analysis, and not for histories. Large displacements not for bodies of revolution, bolts and heat.
@@ -1054,8 +1057,7 @@ Three categories are kept apart, as in 08 of the research plan:
   `tensor_phases` for phases with their own tensors. Stress, buckling, modal, robust, connectivity, manufacturing
   ties and the geometry post steps refuse several phases.
 - **Non-linearity.**
-  - No contact in `Study`; frictionless and frictional contact exist as an analysis on general meshes
-    (`fem.mesh.contact`). Follower loads are one pressure on finite-strain hyperelastic models with one load case; they
+  - No contact in `Study`; it exists as an analysis on general meshes (`ElasticModel.contact`, `fem.mesh.contact`). Follower loads are one pressure on finite-strain hyperelastic models with one load case; they
     are not in path following (`continuation_problem` refuses them) and not with J2.
   - Branch switching follows one vector at a multiple critical point (multiple branches are not tested) and is refused
     for path-dependent models.

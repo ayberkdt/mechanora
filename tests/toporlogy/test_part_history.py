@@ -112,7 +112,10 @@ def test_nh1_a_linear_law_gives_the_linear_solution(name):
     m = MODELS[name]()
     w = {c: 0.7 - 0.45 * i for i, c in enumerate(m.cases)}
     linear = m.solve().combined({"all": w})
-    s = PartHistory(m).run({c: Course([0, 1], [0, f]) for c, f in w.items()}, 0.5, {"half": 0.5, "end": 1.0})
+    # first the bolt is tightened, then it keeps its length while the other loads come (FD_T04)
+    ways = {c: Course([0, 1], [0, f]) for c, f in w.items()} if name != "bolt" else {
+        "tight": Course([0, 0.5, 1], [0, w["tight"], w["tight"]]), "p": Course([0, 0.5, 1], [0, 0, w["p"]])}
+    s = PartHistory(m).run(ways, 0.5, {"half": 0.5, "end": 1.0})
     values = {"displacement": (s.U[:, 1], linear.U[:, -1]), "stress": (s.full_stress("end"), linear.full_stress("all")), "energy": (s.energy("end"), linear.energy("all")),
               "smooth": (s.full_stress("end", 1), linear.full_stress("all", 1)) if name != "Q9 strain" else (0.0, 0.0)}
     for k in m.supports():
@@ -124,7 +127,8 @@ def test_nh1_a_linear_law_gives_the_linear_solution(name):
     b = s.balance("end")
     print(name, {k: f"{v:.0e}" for k, v in found.items()}, "imbalance", f"{s.imbalance('end'):.0e}", "balance", f"{b['force error']:.0e} {b['moment error']:.0e}", s.log[-1]["iterations"])
     assert max(found.values()) < 1e-9, found
-    assert s.imbalance("end") < 1e-9 and max(b["force error"], b["moment error"]) < 1e-10 and np.abs(s.U[:, 0] - 0.5 * s.U[:, 1]).max() < 1e-9 * np.abs(s.U).max()
+    assert s.imbalance("end") < 1e-9 and max(b["force error"], b["moment error"]) < 1e-10
+    assert name == "bolt" or np.abs(s.U[:, 0] - 0.5 * s.U[:, 1]).max() < 1e-9 * np.abs(s.U).max()
 
 
 # ------------------------------------------------------------------------------------------------------ NH2
@@ -577,8 +581,9 @@ def test_nh12_refusals():
     for bad, words in (({"followers": [(square.facet_sets["left"], np.ones((2, 4)))]}, "faces do not turn"), ({"conditions": (None, None, None), "prescribed": ([0], [0.0])}, "belong into the conditions")):
         with pytest.raises(ValueError, match=words):
             HistoryProblem(square, j2).step(TimeStep(0.0, 1.0), **bad)
-    with pytest.raises(ValueError, match="small strains only"):
-        HistoryProblem(square, law).step(TimeStep(0.0, 1.0), free_strain=np.zeros((8, 3)))
+    for wrong in ((8, 3), (24,), (24, 1)):                                    # 8 cells with 3 points; (8, 3) went through
+        with pytest.raises(ValueError, match="free strains of 24 points"):
+            HistoryProblem(square, law).step(TimeStep(0.0, 1.0), free_strain=np.zeros(wrong))
     # a roller on flat faces that meet, a tie and a cyclic face hold for large displacements
     PartHistory(ElasticModel(square, STEEL).roller(np.concatenate([square.facet_sets["left"], square.facet_sets["bottom"]])).pressure("right", 1.0), large=True)
 

@@ -3638,6 +3638,172 @@
    ]
   },
   {
+   "id": "parts_that_touch",
+   "statement": "Parts whose meshes do not fit press on each other, part, stick and slide by the law of Coulomb, within the error of the mesh.",
+   "equation": "g_i >= 0, p_i >= 0, g_i p_i = 0; |t_i| <= mu p_i, t_i against the slip of the step (weighted by the mortar)",
+   "written_in": "docs/foundations/prereg/FD_T03_contact.md",
+   "assumptions": [
+    "small_displacements",
+    "linear_elastic",
+    "coulomb_friction"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.touching:solve_touching",
+    "toporlogy.fem.mesh.model:ElasticModel"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_touching.py::test_tf3_hertz",
+     "kind": "analytic",
+     "shows": "largest pressure under a sphere and a cylinder, difference from Hertz, per cent",
+     "number": "0.43",
+     "record": "docs/foundations/prereg/FD_T03_contact.md",
+     "cases": [
+      "axisymmetric-Q4",
+      "axisymmetric-Q9",
+      "axisymmetric-T6",
+      "strain-Q4",
+      "strain-Q9",
+      "strain-T6"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_touching.py::test_tf6_calculix",
+     "kind": "external_solver",
+     "shows": "displacements of two blocks with friction against CalculiX, per cent",
+     "number": "1.29",
+     "record": "docs/foundations/prereg/FD_T03_contact.md",
+     "cases": [
+      "0.0-0.01",
+      "0.3-0.03"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_touching.py::test_tf7_a_press_fit",
+     "kind": "analytic",
+     "shows": "pressure of a press fit against Lame",
+     "number": "1.8e-7",
+     "record": "docs/foundations/prereg/FD_T03_contact.md",
+     "cases": [
+      "Q9-0.0001"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_touching.py::test_tf4_partial_slip",
+     "kind": "analytic",
+     "shows": "half width of the part that sticks, 0.632 of the contact in theory",
+     "number": "0.641",
+     "record": "docs/foundations/prereg/FD_T03_contact.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "elastic parts, small displacements, slips that are small beside the cells",
+   "not_shown": "Sliding over many cells, faces that touch themselves, contact with yielding, in histories or vibrations are not there. The direction of the slip missed its registered limit. No measured contact was compared.",
+   "sources": [
+    {
+     "key": "alart_curnier_1991",
+     "used": ""
+    },
+    {
+     "key": "hertz_1882",
+     "used": ""
+    },
+    {
+     "key": "johnson_1985",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.model is not the code of the confirmed run",
+    "no confirmed run of toporlogy.fem.mesh.touching",
+    "no result of tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-Q4]",
+    "no result of tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-Q9]",
+    "no result of tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-T6]",
+    "no result of tests/toporlogy/test_touching.py::test_tf3_hertz[strain-Q4]",
+    "no result of tests/toporlogy/test_touching.py::test_tf3_hertz[strain-Q9]",
+    "no result of tests/toporlogy/test_touching.py::test_tf3_hertz[strain-T6]",
+    "no result of tests/toporlogy/test_touching.py::test_tf6_calculix[0.0-0.01]",
+    "no result of tests/toporlogy/test_touching.py::test_tf6_calculix[0.3-0.03]",
+    "no result of tests/toporlogy/test_touching.py::test_tf7_a_press_fit[Q9-0.0001]",
+    "no result of tests/toporlogy/test_touching.py::test_tf4_partial_slip"
+   ]
+  },
+  {
+   "id": "bolts_keep_their_length",
+   "statement": "A bolt tightened by a force keeps its length, not its force, under all other loads, also when its plates part and when it yields.",
+   "equation": "N = F0 + P k_b/(k_b + k_c) while the plates touch, N = P after that",
+   "written_in": "docs/foundations/prereg/FD_T04_connections.md",
+   "assumptions": [
+    "small_displacements",
+    "torque_makes_the_force"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.model:ElasticModel",
+    "toporlogy.fem.mesh.part_history:PartHistory"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_connections.py::test_bj1_a_joint_that_opens",
+     "kind": "analytic",
+     "shows": "tension of the bolt before and after its plates part, largest relative difference",
+     "number": "4.2e-7",
+     "record": "docs/foundations/prereg/FD_T04_connections.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_connections.py::test_bj11_calculix",
+     "kind": "external_solver",
+     "shows": "displacements of a rod tightened and then pulled, against CalculiX",
+     "number": "5.0e-8",
+     "record": "docs/foundations/prereg/FD_T04_connections.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_connections.py::test_bj9_a_bolt_that_yields_loses_its_preload",
+     "kind": "analytic",
+     "shows": "stress of a shank that was pulled beyond its yield stress and let back, MPa",
+     "number": "104.9",
+     "record": "docs/foundations/prereg/FD_T04_connections.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "ideal shanks that are cut where they are tightened; the force is known",
+   "not_shown": "Threads, embedding and creep are not there, and the scatter of a torque is not in the result. No measured joint was compared.",
+   "sources": [
+    {
+     "key": "nasa_std5020b_2021",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.model is not the code of the confirmed run",
+    "toporlogy.fem.mesh.part_history is not the code of the confirmed run",
+    "no result of tests/toporlogy/test_connections.py::test_bj1_a_joint_that_opens",
+    "no result of tests/toporlogy/test_connections.py::test_bj11_calculix",
+    "no result of tests/toporlogy/test_connections.py::test_bj9_a_bolt_that_yields_loses_its_preload"
+   ]
+  },
+  {
    "id": "parts_reduced_one_by_one",
    "statement": "Parts are reduced one by one and joined; every natural frequency of the whole lies between two bounds that need the small matrices only.",
    "equation": "nu_k <= lambda_k <= theta_k; nu_k of (K_V, M_V + theta_k l_c/(l_c - theta_k) R), R = C K_W^-1 C^T",
@@ -4105,9 +4271,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.matrix_free is not the code of the confirmed run"
+   ]
   },
   {
    "id": "directional_yield",

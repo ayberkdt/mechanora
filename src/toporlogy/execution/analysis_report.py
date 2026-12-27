@@ -736,9 +736,14 @@ def _model(o: Outcome) -> str:
                      "nothing here was compared with a test of the material. No creep, no rate effects, no damage, no "
                      "contact. Stresses at sharp corners grow with every refinement as long as the material hardens."
                      "</p>")
-    left = "Contact, yielding and fatigue" if a.spec["buckling"] else "Contact, yielding, buckling and fatigue"
-    text = ("<p class=dim>Linear elastic material, small displacements, loads that do not follow the part and do not "
-            f"change in time. {left} are not looked at. Stresses at sharp inner "
+    touch = any(q["type"] == "contact" for q in a.spec["connections"])
+    left = [] if touch else ["contact"]
+    left += ["yielding"] + ["buckling"] * (not a.spec["buckling"]) + ["fatigue"] * (not a.spec["fatigue"])
+    words = " and ".join([", ".join(left[:-1])] * (len(left) > 1) + left[-1:])
+    text = ("<p class=dim>Linear elastic material, small displacements" + (
+            ", faces that touch and slide by less than their cells are large" if touch else "") +
+            ", loads that do not follow the part and do not change in time. "
+            f"{words[0].upper()}{words[1:]} {'are' if len(left) > 1 else 'is'} not looked at. Stresses at sharp inner "
             "corners and at the ends of supports are infinite in this theory; the numbers there only depend on the "
             "mesh.</p>")
     return _card("Model", _table(["", ""], rows) + text)

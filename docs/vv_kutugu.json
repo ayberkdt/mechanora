@@ -2336,6 +2336,36 @@
    "resolution": "synthesis(band=…, error=…) proves what is asked",
    "record": "docs/foundations/prereg/FD_D02_component_modes.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_touching.py::test_tf8_friction_in_space[H8-True]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "fem/mesh/touching.py",
+   "reason": "the slip points 4.8 degrees beside the push; the limit of 2 took the block for rigid, it also widens under the pressure",
+   "risk": "low",
+   "resolution": "the law is checked node by node in one step instead",
+   "record": "docs/foundations/prereg/FD_T03_contact.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_touching.py::test_tf8_friction_in_space[T10-True]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "fem/mesh/touching.py",
+   "reason": "the slip points 3.9 degrees beside the push; the limit of 2 took the block for rigid, it also widens under the pressure",
+   "risk": "low",
+   "resolution": "the law is checked node by node in one step instead",
+   "record": "docs/foundations/prereg/FD_T03_contact.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_connections.py::test_bj2_without_contact[1e-08]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "fem/mesh/model.py",
+   "reason": "plates 1e7 times as stiff as the shank leave 5.5e-8 to rounding and 2.1e-6 to their own strain",
+   "risk": "low",
+   "resolution": "1e-5 is asked as well",
+   "record": "docs/foundations/prereg/FD_T04_connections.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -2848,6 +2878,20 @@
    "site": "@pytest.mark.skipif(CCX is None, reason=\"ccx (CalculiX) is not installed\")",
    "backend": "calculix",
    "covers": "frequencies, steady-state response and frequencies under load against CalculiX",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_touching.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"ccx (CalculiX) is not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "TF6: uymayan ağlarla iki blok, sürtünmesiz ve sürtünmeli",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_connections.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"ccx (CalculiX) is not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "BJ11: ön gerilme kesiti, dondurulup yüklenen çubuk",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

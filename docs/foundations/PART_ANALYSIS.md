@@ -60,7 +60,7 @@ Kept here because each of these had passed the checks that came before it.
 
 ## Limits
 
-* No contact (between faces that touch, use a tie or `fem.mesh.contact` from Python), no motion in time. Lives are those of elastic stresses and of a curve that the file brings; none comes with the library, and a part that yields has none. A stiffness that depends on temperature is that of one state in one analysis, and not for histories. Large displacements not for bodies of revolution, bolts, faces that move as a whole, and heat.
+* Contact of elastic parts that slide by less than a cell ([FD_T03](prereg/FD_T03_contact.md)); not with a `history`, vibration or buckling. No motion in time. Lives are those of elastic stresses and of a curve that the file brings; none comes with the library, and a part that yields has none. A stiffness that depends on temperature is that of one state in one analysis, and not for histories. Large displacements not for bodies of revolution, bolts, faces that move as a whole, and heat.
 * A path beyond the limit load shows equilibria. A part under a dead load jumps there, and where two paths part a real one takes the other; that is named, not followed.
 * The estimated error is an estimate and no bound; at a point the error can be larger than in energy. At sharp inner corners, ends of supports and point loads the stress has no finite value; sharp corners between free faces are found and named, the others only by the refinement.
 * Near ν = 0.5 the cells T3 and T4 stay as stiff as they are; the page names them. Rubber in a body of revolution only at small strains.

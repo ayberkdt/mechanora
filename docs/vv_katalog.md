@@ -240,6 +240,12 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | free_beam_of_two_parts | analytic | test_component_modes.py::test_cb5_a_free_beam_of_two_halves | free beam joined from two halves with six modes each | cos x cosh x = 1 | 0.2 % (measured 0.09 %) | fast | code verification |
 | bounds_of_joined_parts | internal_oracle | test_component_modes.py::test_cb3_cb10_bounds | frequencies of parts joined after a reduction between two bounds that need small matrices only | the whole, not reduced | inside (all of 144) | fast | code verification |
 | plate_on_legs | internal_oracle | test_component_modes.py::test_cb6_a_plate_on_four_legs | plate of flat cells on four beams, ten frequencies | the whole, not reduced | 2 % (measured 0.006 %) | fast | code verification |
+| hertz_sphere_and_cylinder | analytic | test_touching.py::test_tf3_hertz | sphere and cylinder pressed on a block: largest pressure, radius of the contact | Hertz | 3 % (measured 0.43 %) | fast | code verification |
+| partial_slip_of_a_cylinder | analytic | test_touching.py::test_tf4_partial_slip | cylinder pushed sideways with 0.6 of what friction holds: the part that sticks | Cattaneo and Mindlin | 5 % or half a cell (measured 1.3 %) | fast | code verification |
+| press_fit_of_two_rings | analytic | test_touching.py::test_tf7_a_press_fit | pressure of two rings pressed into each other | Lame | 0.01 % (measured 1.8e-7) | fast | code verification |
+| contact_in_calculix | external_solver | test_touching.py::test_tf6_calculix | two blocks whose meshes do not fit, one lifted at its end, without and with friction | CalculiX 2.21, mortar contact | 1 % and 3 % (measured 0.42 and 1.29 %) | fast | code verification |
+| bolted_joint_that_opens | analytic | test_connections.py::test_bj1_a_joint_that_opens | tension of a bolt before and after its plates part | springs in parallel | 1e-6 (measured 4.2e-7) | fast | code verification |
+| bolt_in_calculix | external_solver | test_connections.py::test_bj11_calculix | bolt tightened in one step, frozen and pulled in the next | CalculiX 2.21, pre-tension section | 1e-4 (measured 5.0e-8) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

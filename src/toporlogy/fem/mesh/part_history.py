@@ -81,6 +81,7 @@ from toporlogy.core.regions import MaterialRegions
 from toporlogy.core.validity import Excess, SmallStrainWarning
 from toporlogy.fem.elements import D_iso
 from toporlogy.fem.mesh import kernels as kn
+from toporlogy.fem.mesh.constraints import LinearConstraints, Reduction
 from toporlogy.fem.mesh.history import (HistoryPath, HistoryProblem, StepRejected, StepResult, _Increment,
                                         pressure_at)
 from toporlogy.fem.mesh.model import Elastic, ElasticModel, ModelError, ModelSolution
@@ -100,6 +101,7 @@ _STILL = 0.01                                          # a factor that grows by 
 _TURNS = 50                                                        # of a fixed point that comes closer by σ/E each time
 _MOST = 0.1                                                    # elastic strain that goes with stresses before the loads
 _SOON = 1e-9                                       # when stresses before the loads are in balance, over the first step
+_BESIDE = 1e-3                                # a residual counts beside this part of the largest force so far at least
 _FLAT = 1e-7                                    # changes of a factor below this part of it: rounding, and no direction
 
 
@@ -330,6 +332,8 @@ class _Sums:
     u: np.ndarray | float = 0.0
     stress: np.ndarray | float = 0.0
     free: np.ndarray | float = 0.0
+    factors: np.ndarray | float = 0.0                                             # of the load cases at the last step
+    largest: float = 0.0                                                                   # force at an unknown so far
 
 
 class PartHistory:
@@ -346,6 +350,8 @@ class PartHistory:
         mesh = model.mesh
         if model.factor is not None:
             raise ModelError("a history has one stiffness for all cells of a material")
+        if model.contacts:
+            raise ModelError("a history has no faces that touch yet; a model with elastic materials has")
         if self.large:
             self._refuse_small_rotations()
         flat = model.dim == 2 and model.plane == "stress"
@@ -388,23 +394,18 @@ class PartHistory:
         for name, (who, ranges, how) in (within or {}).items():
             self.hp.limit(who, np.arange(mesh.n_cells) if name is None else np.atleast_1d(mesh.region(str(name))),
                           ranges, how)
-        if model.springs_K:
-            added = sp.csr_matrix((model.n_total, model.n_total))
-            for S in model.springs_K:
-                S = S.copy()
-                S.resize(added.shape)
-                added = added + S
-            self.hp.added = sp.csr_matrix(added)
+        self.hp.added = model.springs_together()
         self.cases = list(model.cases) or ["load"]
         self._loads()
         self.residual = residual
         self.before = None if residual is None else self._strains_before(self.hp.geom.N, np.arange(mesh.n_cells))
         self.settled: Settled | None = None
+        self.floor = 0.0
         if self.before is not None:
             hp = self.hp
             s = self._stresses_before(hp.geom.N, np.arange(mesh.n_cells)).reshape(hp.ne, hp.nq, 6)
             sig = stress_tensor(s)[..., :model.dim, :model.dim]
-            self.hp.floor = float(np.abs(np.einsum("eqij,eqaj,eq->eai", sig, hp.geom.dNdx, hp.dV)).max())
+            self.floor = float(np.abs(np.einsum("eqij,eqaj,eq->eai", sig, hp.geom.dNdx, hp.dV)).max())
         self.reset()
 
     def _cells(self, flat: bool) -> Any:
@@ -464,9 +465,36 @@ class PartHistory:
                                else np.broadcast_to(np.asarray(v.alpha, float), (3,)) for v in m.materials])
         every = np.arange(m.mesh.n_cells)
         self.warm = {self.cases.index(k): self._grown(v, self.hp.geom.N, every) for k, v in m.thermal.items()}
-        self.reduction = m.reduce(self.cases, locked=False)                 # a bolt has the force of its course
-        self.group = m._group_of(self.reduction)
+        self.bolts = [(first, np.flatnonzero(self.dead[first])) for first in (m.points[b].first for b in m.bolts)]
+        self._lengths: dict[tuple[int, ...], tuple[Reduction, np.ndarray]] = {}
+        self.reduction, self.group = self._with_lengths(())
+        self.whole, self.groups = self._with_lengths(tuple(range(len(self.bolts))))            # what may hold the part
         self.u0 = np.broadcast_to(self.reduction.u0, (m.n_total, len(self.cases)))
+
+    def _with_lengths(self, bolts: tuple[int, ...]) -> tuple[Reduction, np.ndarray]:
+        """The conditions of the load cases with the lengths of these ``bolts``, whose shortenings of 1 have a column of
+        u0 each, and the group of every equation (-1: a length)."""
+        if bolts not in self._lengths:
+            m, n = self.model, len(bolts)
+            C, group = m.constraints(self.cases, locked=False)
+            if n:
+                L = sp.csr_matrix((np.ones(n), (np.arange(n), [self.bolts[i][0] for i in bolts])), (n, m.n_total))
+                d = np.block([[C.d, np.zeros((len(C.d), n))], [np.zeros((n, len(self.cases))), np.eye(n)]])
+                C = LinearConstraints(sp.vstack([C.C, L], format="csr"), d, [*C.labels, *["length of a bolt"] * n])
+                group = np.concatenate([group, np.full(n, -1)])
+            red = C.eliminate(np.concatenate([m.problem.active, np.arange(m.n, m.n_total)]), redundant="drop")
+            self._lengths[bolts] = red, np.asarray(group[red.rows] if len(red.rows) else np.zeros(0, int))
+        return self._lengths[bolts]
+
+    def _held(self, w: np.ndarray) -> tuple[Any, np.ndarray, np.ndarray]:
+        """The conditions of a step to the factors ``w``: a bolt follows its force while the factor of that changes, and
+        keeps its length while it does not."""
+        last, many = np.broadcast_to(self.sums.factors, w.shape), len(self.cases)
+        stay = tuple(i for i, (_, of) in enumerate(self.bolts) if last[of].any() and np.array_equal(w[of], last[of]))
+        if not stay:
+            return self.reduction.T, self.reduction.masters, self.u0 @ w
+        red, _ = self._with_lengths(stay)
+        return red.T, red.masters, red.u0[:, :many] @ w + red.u0[:, many:] @ self.hp.u[[self.bolts[i][0] for i in stay]]
 
     def _grown(self, change: np.ndarray, N: np.ndarray, cells: np.ndarray) -> np.ndarray:
         """(points of the cells, 3) free strains of a change of temperature at the nodes; ``N`` (points, nodes)."""
@@ -476,8 +504,9 @@ class PartHistory:
     def _at(self, courses: Sequence[Course], t: float) -> dict[str, Any]:
         """The arguments of a step that ends at ``t``."""
         w = np.array([c(t) for c in courses])
+        self.hp.floor = max(self.floor, _BESIDE * self.sums.largest)
         out: dict[str, Any] = {
-            "f_ext": self.dead @ w, "conditions": (self.reduction.T, self.reduction.masters, self.u0 @ w),
+            "f_ext": self.dead @ w, "conditions": self._held(w),
             "followers": [(f, w[c] * p) for c, f, p in self.pressures]}
         if self.warm or self.before is not None:
             free = np.zeros((self.hp.ne * self.hp.nq, 3)) + sum(w[c] * v for c, v in self.warm.items())
@@ -720,6 +749,13 @@ class PartHistory:
         return {"loads": a.loads, "supports": a.supports, "expansion": a.expansion, "stored": stored - a.before,
                 "dissipated": a.dissipated}
 
+    def _go_on(self, t: float) -> None:
+        """What the next step has to know of the one that ended at ``t``: the factors, and the largest force so far. If
+        a part has let go of its loads and only moves, no residual is small beside its present forces."""
+        a, last = self.sums, self.hp._last
+        a.factors = np.array([c(t) for c in self.courses])
+        a.largest = max(a.largest, 0.0 if last is None else float(last.fmax))
+
     def _pushed(self, r: StepResult, free: np.ndarray) -> np.ndarray:
         """(points, 3): Ĉ Ŝ − Ŵ I along the axes for each volume of the undeformed body, the work of the stresses when
         the material stretches there by itself (Ŝ, Ŵ: of the law, which sees F̂ = F F*⁻¹, F* = I + free strain)."""
@@ -786,6 +822,7 @@ class PartHistory:
         def watch(t: float, r: StepResult) -> None:
             free = self._at(self.courses, t).get("free_strain")
             work = self._account(r, free)
+            self._go_on(t)
             latest[:] = [t, r, work]
             self.log.append(self._row(t, r, work))
             for name, v in report.items():
@@ -863,7 +900,7 @@ class PartHistory:
         except LinearSolveFailure:                                                    # it stands at its largest load
             assert hp._last is not None
             way = hp._last.du
-        first = float(np.linalg.norm(way[self.reduction.masters])) / far(way) * (b.displacement - now) / b.points
+        first = float(np.linalg.norm(way[rest["conditions"][1]])) / far(way) * (b.displacement - now) / b.points
         limit, last = self._two(b)
         seen: list[tuple[float, float, int | None]] = [(start, factor, None)]
         kept: list[PartState] = [begin]                                                   # of the point before this one
@@ -874,6 +911,7 @@ class PartHistory:
             k = self.courses[c]
             self.courses[c] = Course([*k.times, t], [*k.factors, lam])
             work = self._account(r, rest.get("free_strain"))
+            self._go_on(t)
             self.log.append(self._row(t, r, work))
             if limit not in states and lam < top[0] - _FLAT * abs(top[0]):
                 states[limit] = top[1]
@@ -958,8 +996,8 @@ class HistorySolution(ModelSolution):
         self.rest = np.stack([s.rest for s in states.values()], axis=1)
         n = part.model.n_total
         super().__init__(part.model, list(states), np.stack([s.u for s in states.values()], axis=1),
-                         np.stack([s.f for s in states.values()], axis=1), sp.csr_matrix((n, n)), part.reduction,
-                         part.group, {"method": "history", "unknowns": len(part.reduction.masters),
+                         np.stack([s.f for s in states.values()], axis=1), sp.csr_matrix((n, n)), part.whole,
+                         part.groups, {"method": "history", "unknowns": len(part.reduction.masters),
                                       "steps": len(part.log)},
                          {k: s.thermal for k, s in states.items() if s.thermal is not None})
 

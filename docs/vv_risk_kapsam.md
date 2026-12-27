@@ -6,10 +6,10 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | U unit / property | 119/1495 | 7/60 | 2/21 | 16/197 | 87/1031 | 28/314 | 60/709 | 16/183 | 48/565 | 24/262 | 7/91 | — |
 | MP material point | 74/922 | — | — | 10/150 | 41/454 | 4/76 | 24/275 | 8/127 | 11/154 | 4/58 | 4/55 | — |
-| EL element patch / quadrature | 44/583 | 3/43 | — | 3/32 | 52/691 | 5/98 | 8/101 | 4/48 | 15/262 | 12/211 | 3/40 | — |
+| EL element patch / quadrature | 45/594 | 3/43 | — | 3/32 | 54/714 | 5/98 | 8/101 | 4/48 | 17/285 | 14/234 | 3/40 | — |
 | AS assembly / BC / reactions | 67/881 | 1/23 | 8/87 | 4/93 | 75/981 | 15/207 | 11/188 | 3/77 | 20/356 | 14/261 | 1/20 | — |
-| AN analytical / MMS | 167/2110 | 4/49 | 1/11 | 13/205 | 162/1989 | 33/414 | 73/861 | 18/228 | 69/970 | 39/585 | 4/59 | 1/18 |
-| IS independent solver / implementation | 126/1590 | 3/35 | 2/24 | 9/159 | 119/1601 | 32/441 | 45/540 | 12/165 | 50/780 | 28/485 | 3/47 | 1/18 |
+| AN analytical / MMS | 168/2121 | 4/49 | 1/11 | 13/205 | 164/2012 | 33/414 | 73/861 | 18/228 | 71/993 | 41/608 | 4/59 | 1/18 |
+| IS independent solver / implementation | 127/1601 | 3/35 | 2/24 | 9/159 | 121/1624 | 32/441 | 45/540 | 12/165 | 52/803 | 30/508 | 3/47 | 1/18 |
 | OG optimization / KKT / gradient | 65/743 | 1/8 | 4/40 | 27/305 | 85/901 | 12/144 | 92/920 | 36/399 | 51/580 | 16/185 | 4/69 | 1/18 |
 | E2E end-to-end geometry | 55/714 | 10/96 | — | 7/60 | 59/799 | 6/89 | 34/331 | 8/77 | 56/704 | 42/570 | 13/114 | 1/18 |
 | IC integration / compatibility | 69/830 | 4/61 | 5/40 | 18/195 | 74/926 | 9/126 | 52/521 | 17/172 | 91/1079 | 56/694 | 4/35 | 2/29 |
@@ -81,6 +81,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_composite_panel.py`: AS, AN, IS, OG, E2E
 - `test_config.py`: IC
 - `test_conformance.py`: MP, AN
+- `test_connections.py`: EL, AN, IS
 - `test_connectivity.py`: U, OG, E2E
 - `test_constitutive.py`: U, MP, AN
 - `test_contact.py`: EL, AS, AN
@@ -376,6 +377,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_thermoplastic.py`: U, MP, AN
 - `test_thin_cells.py`: EL, AN, IS, E2E, IC
 - `test_timoshenko_cantilever.py`: AN
+- `test_touching.py`: EL, AN, IS
 - `test_transient_checkpoint.py`: OG, PF, IC
 - `test_transient_heat.py`: AN, OG
 - `test_transient_response.py`: U, AN, IS

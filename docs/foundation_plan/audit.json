@@ -1539,22 +1539,26 @@
   "T03": {
    "before": "PARTIAL",
    "now": "PARTIAL",
-   "has": "Aynı düğümlü düz arayüzde sürtünmesiz ve (düzlemde) sürtünmeli temas, etkin küme yöntemi",
-   "missing": "uymayan ağ, eğri yüzey, büyük kayma, üç boyutlu sürtünme, Hertz karşılaştırması ve dosyadan kullanım yok",
+   "has": "`ElasticModel.contact`, dosyada `contact`; basınç, boşluk, kayma, kullanılan sürtünme sonuç ve sınır olarak; her birleşim kendi sırasıyla hesaplanıyor",
+   "missing": "hücreler boyunca kayma, kendine temas; akma, büyük yer değiştirme, geçmiş ve titreşimle birlikte temas; ölçülmüş veri",
    "code": [
-    "fem/mesh/contact.py:solve_contact",
-    "fem/mesh/contact.py:solve_friction"
+    "fem/mesh/touching.py:solve_touching",
+    "fem/mesh/touching.py:ContactState",
+    "fem/mesh/model.py:ElasticModel"
    ],
    "tests": [
-    "test_contact.py",
-    "test_friction.py"
+    "test_touching.py"
    ],
-   "claims": [],
+   "claims": [
+    "parts_that_touch"
+   ],
    "earlier": [
     "ASM Z13",
     "ASM Z13b"
    ],
-   "slice": ""
+   "slice": "FD_T03_contact",
+   "decision": "PARTIAL",
+   "result": "Uymayan ağlarda, eğri yüzlerde, uzayda sürtünmeli temas dosyadan: Hertz en büyük basıncı %0,12–0,43, yarıçap bir hücre içinde; CalculiX %0,42 ve %1,29; sıkı geçme 1,8e-7; kuvvet dengesi 2e-14. Kaymanın yönü sınırı (2°) kaçtı: 4,8° ve 3,9°"
   },
   "D04": {
    "before": "PARTIAL",
@@ -1582,27 +1586,27 @@
   },
   "T04": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Ön yüklü cıvata (kesik gövde), rijit ya da ortalama referans noktası, zemin ve nokta yayları, bağ; NASA-STD-5020B hesabı",
-   "missing": "temas olmadığı için levhalar ayrılamaz ve kaymaz; pim boşluğu yok; bağlantının dayanım kararı dosyada yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "`joint` (pim, küresel, rijit), noktalar arası yay, tork–çap–katsayıdan kuvvet, cıvata sonuçları ve NASA-STD-5020B etkileşimiyle yedek katsayısı; tork kabulü kayıtta ve raporda",
+   "missing": "diş sıyrılması, eğilmeyi içeren etkileşim, tork saçılımı dosyadan; ölçülmüş bağlantı",
    "code": [
-    "fem/mesh/model.py:cut_open",
-    "core/bolted_joint.py",
-    "fem/mesh/model.py:ElasticModel"
+    "fem/mesh/model.py:ElasticModel",
+    "fem/mesh/model.py:ModelSolution",
+    "fem/mesh/part_history.py:PartHistory"
    ],
    "tests": [
-    "test_mesh_model.py",
-    "test_bolted_joint.py",
-    "test_found_by_use.py"
+    "test_connections.py"
    ],
    "claims": [
-    "part_analysis"
+    "bolts_keep_their_length"
    ],
    "earlier": [
     "GA4",
     "TMD T7"
    ],
-   "slice": ""
+   "slice": "FD_T04_connections",
+   "decision": "PASS",
+   "result": "Kuvvetle sıkılan cıvata öteki yüklerde boyunu koruyor: açılan bağlantı kapalı çözüme 4,2e-7, CalculiX'in dondurulmuş ön gerilmesine 5,0e-8; denge 1,3e-14; akan cıvata ön yükünü kaybediyor (1,5e-14). BJ2'nin 1e-8 sınırı kaçtı (5,5e-8)"
   },
   "T07": {
    "before": "PARTIAL",

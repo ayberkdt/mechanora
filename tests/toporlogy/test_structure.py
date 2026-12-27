@@ -278,8 +278,9 @@ def test_c01_8_refusals() -> None:
     assert free_motions(m).shape[1] == 1 and free_motions(ElasticModel(rectangle(4, 4), Elastic())).shape[1] == 3
     two = ElasticModel(Mesh(rectangle(2, 2).points, np.array([[0, 3, 4, 1], [4, 7, 8, 5]]), "Q4"), Elastic()).fix(np.array([0]))
     assert free_motions(two).shape[1] == 1                                            # one body: they share a node
-    with pytest.raises(ValueError, match="ties, reference points"):
-        structural_model(joined_mesh())
+    # refused up to FD_D01: a part with a tie and a body at a reference point
+    m = joined_mesh()
+    np.testing.assert_allclose(modal_analysis(structural_model(m), 4).frequency[:4], m.modes(4)[0], rtol=1e-8)
     with pytest.raises(ValueError, match="its own moduli"):
         structural_model(mesh_bracket(rectangle(3, 3, SIZE, SIZE, "Q4")), 2.0)
     with pytest.raises(ValueError, match="has no mass"):

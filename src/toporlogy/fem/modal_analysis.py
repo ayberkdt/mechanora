@@ -138,6 +138,8 @@ def structural_model(model: Any, E: Any = 1.0, rho: Any = 1.0) -> StructuralMode
 
 
 def _of_structure(s: LinearStructure) -> StructuralModel:
+    if getattr(s, "contacts", None):
+        raise ValueError("a part with faces that touch has no natural frequencies; tie them or leave them out")
     red, groups = s.reduce(["load"]), s.unknowns()
     if any("r" in g.components for g in groups):
         raise ValueError("the dynamics needs a body that can move in every direction; the natural frequencies of an "

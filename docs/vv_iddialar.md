@@ -55,11 +55,13 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`layered_walls`](#layered_walls) | NOT VERIFIED | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
 | [`stress_intensities`](#stress_intensities) | NOT VERIFIED | 4.5; 0.9915; 0.994 | analytic, published, internal_oracle |
 | [`vibration_of_parts`](#vibration_of_parts) | NOT VERIFIED | 7e-5; 0.77; 2e-6; 0.98 | external_solver, analytic, internal_oracle |
+| [`parts_that_touch`](#parts_that_touch) | NOT VERIFIED | 0.43; 1.29; 1.8e-7; 0.641 | analytic, external_solver |
+| [`bolts_keep_their_length`](#bolts_keep_their_length) | NOT VERIFIED | 4.2e-7; 5.0e-8; 104.9 | analytic, external_solver |
 | [`parts_reduced_one_by_one`](#parts_reduced_one_by_one) | NOT VERIFIED | 0.093; 1.4; 3.8e-4 | analytic, internal_oracle |
 | [`interface_transfer`](#interface_transfer) | NOT VERIFIED | 2.97; 4e-15; 3e-13 | analytic, internal_oracle |
 | [`walls_that_turn_far`](#walls_that_turn_far) | NOT VERIFIED | 0.9987; 1.17; 0.14; 1.1547 | published, external_solver, analytic |
 | [`stresses_before_the_loads`](#stresses_before_the_loads) | NOT VERIFIED | 1.5e-8; 224.3 | analytic, external_solver |
-| [`large_models`](#large_models) | VERIFIED in its scope | 1e-11; 2e-11; 18; 8.0e-15; 3.0e-14 | external_solver, internal_oracle |
+| [`large_models`](#large_models) | NOT VERIFIED | 1e-11; 2e-11; 18; 8.0e-15; 3.0e-14 | external_solver, internal_oracle |
 | [`directional_yield`](#directional_yield) | VERIFIED in its scope | 1.2e-11; 0.9984; 5.3e-16 | analytic, internal_oracle |
 | [`state_on_another_mesh`](#state_on_another_mesh) | NOT VERIFIED | 1.2e-10; 0.18 | analytic, internal_oracle |
 | [`first_terms_of_large_displacements`](#first_terms_of_large_displacements) | NOT VERIFIED | 2.9e-08; 0.05924; 0.2221 | gradient, analytic |
@@ -1029,6 +1031,45 @@ Modes and frequency responses of parts and frames with ties, points, masses and 
 | `test_common_dynamics.py::test_vr2_a_beam_under_tension` | analytic | buckling load of a beam from the load at which its lowest frequency vanishes, relative | 2e-6 | `docs/foundations/prereg/FD_D01_common_dynamics.md` |
 | `test_common_dynamics.py::test_vr5_two_forces_two_places` | internal_oracle | six modes and a static answer against direct solutions, per cent of the largest response | 0.98 | `docs/foundations/prereg/FD_D01_common_dynamics.md` |
 
+## parts_that_touch
+
+Parts whose meshes do not fit press on each other, part, stick and slide by the law of Coulomb, within the error of the mesh.
+
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.model is not the code of the confirmed run; no confirmed run of toporlogy.fem.mesh.touching; no result of tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-Q4]; no result of tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-Q9]; no result of tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-T6]; no result of tests/toporlogy/test_touching.py::test_tf3_hertz[strain-Q4]; no result of tests/toporlogy/test_touching.py::test_tf3_hertz[strain-Q9]; no result of tests/toporlogy/test_touching.py::test_tf3_hertz[strain-T6]; no result of tests/toporlogy/test_touching.py::test_tf6_calculix[0.0-0.01]; no result of tests/toporlogy/test_touching.py::test_tf6_calculix[0.3-0.03]; no result of tests/toporlogy/test_touching.py::test_tf7_a_press_fit[Q9-0.0001]; no result of tests/toporlogy/test_touching.py::test_tf4_partial_slip
+
+- **Denklem:** g_i >= 0, p_i >= 0, g_i p_i = 0; |t_i| <= mu p_i, t_i against the slip of the step (weighted by the mortar) (`docs/foundations/prereg/FD_T03_contact.md`)
+- **Kaynak:** P. Alart, A. Curnier (1991), not read; H. Hertz (1882), no record; K. L. Johnson (1985), no record
+- **Kabuller:** The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`) The material is linear elastic. (`linear_elastic`) Friction has one coefficient, the same at rest and in motion, and does not wear. (`coulomb_friction`)
+- **Kod:** `toporlogy.fem.mesh.touching:solve_touching`, `toporlogy.fem.mesh.model:ElasticModel`
+- **Gösterildiği yer:** elastic parts, small displacements, slips that are small beside the cells
+- **Göstermediği:** Sliding over many cells, faces that touch themselves, contact with yielding, in histories or vibrations are not there. The direction of the slip missed its registered limit. No measured contact was compared.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_touching.py::test_tf3_hertz` (6 durum) | analytic | largest pressure under a sphere and a cylinder, difference from Hertz, per cent | 0.43 | `docs/foundations/prereg/FD_T03_contact.md` |
+| `test_touching.py::test_tf6_calculix` (2 durum) | external_solver | displacements of two blocks with friction against CalculiX, per cent | 1.29 | `docs/foundations/prereg/FD_T03_contact.md` |
+| `test_touching.py::test_tf7_a_press_fit` (1 durum) | analytic | pressure of a press fit against Lame | 1.8e-7 | `docs/foundations/prereg/FD_T03_contact.md` |
+| `test_touching.py::test_tf4_partial_slip` | analytic | half width of the part that sticks, 0.632 of the contact in theory | 0.641 | `docs/foundations/prereg/FD_T03_contact.md` |
+
+## bolts_keep_their_length
+
+A bolt tightened by a force keeps its length, not its force, under all other loads, also when its plates part and when it yields.
+
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.model is not the code of the confirmed run; toporlogy.fem.mesh.part_history is not the code of the confirmed run; no result of tests/toporlogy/test_connections.py::test_bj1_a_joint_that_opens; no result of tests/toporlogy/test_connections.py::test_bj11_calculix; no result of tests/toporlogy/test_connections.py::test_bj9_a_bolt_that_yields_loses_its_preload
+
+- **Denklem:** N = F0 + P k_b/(k_b + k_c) while the plates touch, N = P after that (`docs/foundations/prereg/FD_T04_connections.md`)
+- **Kaynak:** NASA (2021), no record
+- **Kabuller:** The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`) The force in a bolt is its torque over the nut factor and the diameter. (`torque_makes_the_force`)
+- **Kod:** `toporlogy.fem.mesh.model:ElasticModel`, `toporlogy.fem.mesh.part_history:PartHistory`
+- **Gösterildiği yer:** ideal shanks that are cut where they are tightened; the force is known
+- **Göstermediği:** Threads, embedding and creep are not there, and the scatter of a torque is not in the result. No measured joint was compared.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_connections.py::test_bj1_a_joint_that_opens` | analytic | tension of the bolt before and after its plates part, largest relative difference | 4.2e-7 | `docs/foundations/prereg/FD_T04_connections.md` |
+| `test_connections.py::test_bj11_calculix` | external_solver | displacements of a rod tightened and then pulled, against CalculiX | 5.0e-8 | `docs/foundations/prereg/FD_T04_connections.md` |
+| `test_connections.py::test_bj9_a_bolt_that_yields_loses_its_preload` | analytic | stress of a shank that was pulled beyond its yield stress and let back, MPa | 104.9 | `docs/foundations/prereg/FD_T04_connections.md` |
+
 ## parts_reduced_one_by_one
 
 Parts are reduced one by one and joined; every natural frequency of the whole lies between two bounds that need the small matrices only.
@@ -1109,7 +1150,7 @@ A part starts from the balanced stress field that is nearest to the given one, a
 
 The multigrid solver for general meshes gives the displacements and frequencies of the direct solvers, with a number of iterations that hardly grows with the size.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.matrix_free is not the code of the confirmed run
 
 - **Denklem:** conjugate gradients with smoothed aggregation on the rigid motions, quadratic cells over their linear ones (`docs/foundations/prereg/GA6_multigrid.md`)
 - **Kaynak:** P. Vaněk, J. Mandel, M. Brezina (1996), abstract only; A. V. Knyazev (2001), not read

@@ -31,7 +31,16 @@
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.mass_remote"
   },
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.joint"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.spring_between"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.tie"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.contact"
   },
   {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.cyclic"
@@ -76,6 +85,9 @@
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.stiffness"
   },
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.springs_together"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.mass"
   },
   {
@@ -86,18 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.check_constraints"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.unknowns"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.fingerprint"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.case_digests"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.supports"
   }
  ],
  "citations": [

@@ -261,6 +261,9 @@ def buckling(solution: ModelSolution, case: str | None = None, n: int = 3, held:
     n = int(n)
     if n < 1:
         raise ModelError(f"buckling needs a number of shapes of 1 or more, got {n}")
+    if m.contacts:
+        raise ModelError("the buckling of a part with faces that touch is not linear in the load; tie them or leave "
+                         "them out")
     name = solution.names[solution._c(case)]
     if held is not None and solution._c(held) == solution._c(case):
         raise ModelError(f"the case {name!r} cannot grow and be held at the same time")

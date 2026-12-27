@@ -6046,6 +6046,7 @@
     "check_constraints",
     "check_motions",
     "constraints",
+    "contact",
     "cyclic",
     "drawn",
     "expansions",
@@ -6059,6 +6060,7 @@
     "gravity",
     "grounded",
     "hydrostatic",
+    "joint",
     "kind",
     "load_remote",
     "loads",
@@ -6076,8 +6078,10 @@
     "roller",
     "solve",
     "spin",
+    "spring_between",
     "spring_remote",
     "springs",
+    "springs_together",
     "stiffness",
     "supports",
     "temperature",
@@ -6215,6 +6219,7 @@
   "ModelSolution": {
    "attrs": [
     "balance",
+    "bolt",
     "combined",
     "displacement",
     "energy",
@@ -7058,6 +7063,7 @@
     "check_constraints",
     "check_motions",
     "constraints",
+    "contact",
     "cyclic",
     "drawn",
     "expansions",
@@ -7071,6 +7077,7 @@
     "gravity",
     "grounded",
     "hydrostatic",
+    "joint",
     "kind",
     "load_remote",
     "loads",
@@ -7088,8 +7095,10 @@
     "roller",
     "solve",
     "spin",
+    "spring_between",
     "spring_remote",
     "springs",
+    "springs_together",
     "stiffness",
     "supports",
     "temperature",
@@ -7108,6 +7117,7 @@
   "ModelSolution": {
    "attrs": [
     "balance",
+    "bolt",
     "combined",
     "displacement",
     "energy",
@@ -7137,6 +7147,7 @@
  "toporlogy.fem.mesh.mortar": {
   "arms_over": "arms_over(facet,X,faces,at,d)",
   "clip_convex": "clip_convex(P,Q)",
+  "mortar_pairs": "mortar_pairs(facet,Xs,slave,Xm,master,tol,around)",
   "mortar_weights": "mortar_weights(facet,Xs,slave,Xm,master,tol,around)",
   "nearest_on_facets": "nearest_on_facets(facet,V,P,near)"
  },
@@ -7223,6 +7234,7 @@
    "attrs": [
     "balance",
     "beyond",
+    "bolt",
     "combined",
     "digests",
     "displacement",
@@ -7609,6 +7621,42 @@
   "renumber": "renumber(mesh,cell_perm,node_perm)",
   "require_valid": "require_valid(mesh,node_tol)",
   "validate_mesh": "validate_mesh(mesh,node_tol,hanging)"
+ },
+ "toporlogy.fem.mesh.touching": {
+  "ContactSolution": {
+   "attrs": [
+    "balance",
+    "bolt",
+    "by",
+    "combined",
+    "displacement",
+    "energy",
+    "full_stress",
+    "large",
+    "reaction",
+    "remote",
+    "stress",
+    "supports",
+    "vector"
+   ],
+   "class": "ContactSolution"
+  },
+  "ContactState": {
+   "attrs": [
+    "closed",
+    "force",
+    "held",
+    "told"
+   ],
+   "class": "ContactState"
+  },
+  "ContactStuck": {
+   "attrs": [
+    "code"
+   ],
+   "class": "ContactStuck"
+  },
+  "solve_touching": "solve_touching(model,steps)"
  },
  "toporlogy.fem.mesh.transfer": {
   "Transferred": {

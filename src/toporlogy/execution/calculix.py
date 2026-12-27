@@ -225,8 +225,10 @@ def hand_over(m: ElasticModel, folder: str | Path, case: str = "load", modes: in
             "; with solve.dilatation: full the cells are such that it knows" if m.mesh.ref.bubble else ""))
     if m.factor is not None:
         raise NotAvailable("a stiffness that depends on the temperature is not handed over yet")
-    if m.springs_K:
-        raise NotAvailable("springs to the ground are not handed over")
+    if m.springs_K or m.inner:
+        raise NotAvailable("springs are not handed over")
+    if m.contacts:
+        raise NotAvailable("faces that touch are not handed over")
     if m.point_mass:
         raise NotAvailable("bodies at points are not handed over")
     if any(m._is_bolt(k) for k in m.points):

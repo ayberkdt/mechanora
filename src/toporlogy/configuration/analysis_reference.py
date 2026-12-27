@@ -69,7 +69,8 @@ SAYS: dict[str, dict[str, str]] = {
                    "is calculated for itself, the cases of a combination in the order in which they are written",
         "bolt": "cuts a shank between two regions, or along a line of its drawing across it (`cut`), and pulls the "
                 "halves together with a `force`, a `torque` over "
-                "`nut_factor` times `diameter`, or by a length; in the other load cases the shank keeps its length",
+                "`nut_factor` times `diameter`, or by a length; in the other load cases the shank keeps its length, "
+                "and in a `history` while the factor of its force stays the same",
         "joint": "two of the `points` move together but for the `free` motions: `rz` is a pin along z, `[rx, ry, rz]` "
                  "a ball",
         "spring": "between two of the `points`, `stiffness: {ux: …, rz: …}`"},
@@ -140,6 +141,9 @@ SAYS: dict[str, dict[str, str]] = {
         "section": "what passes through the cut at a point with a normal: N, V, M in the plane, N, Vy, Vz, T, My, Mz "
                    "in space (y is the part of `up` across the normal), N of a body of revolution; moments about the "
                    "centroid or `about`; `region`: only there",
+        "contact": "of a connection `contact`: the force that presses, friction and the share of it that is used, the "
+                   "largest pressure and its place, the share of the area that touches",
+        "bolt": "of a connection `bolt` where its shank is cut: tension, shear, bending, torsion, shortening",
         "joint": "`shear` or `normal` between two regions, as for limits",
         "crack": "K_I, K_II, K_III and K of all modes at the worst place; along the whole front in results.json",
         "line": "from one side of a wall to the other: membrane, membrane with bending, and all of the stress at both "
@@ -204,7 +208,7 @@ SAYS: dict[str, dict[str, str]] = {
         "modes": "natural frequencies: `modes: 4`, or with `under` a load case or combination that acts all the time; "
                  "every material needs `rho`",
         "response": "`response: [{load: push, from: 10, to: 500, damping: 0.02, watch: […]}]`: the loads of the case "
-                    "(or combination) `load` swing as F cos(2πft), or with `base` in place of it all supports; "
+                    "(or combination) `load` swing as F cos(2 pi f t), or with `base` in place of it all supports; "
                     "`under`: loads that act all the time. `damping`: part of the critical damping of every mode, or "
                     "`loss`: loss factor, one or material → number, which couples the modes. `points` of the curve",
         "base": "of a `response`: the supports move together `along` an axis with this amplitude of the "

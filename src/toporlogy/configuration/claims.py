@@ -1258,6 +1258,50 @@ CLAIMS: tuple[Claim, ...] = (
         "the ends of the band and where a watched place moves most, not at every frequency.",
         (Source("craig_kurdila_2006"),)),
     Claim(
+        "parts_that_touch",
+        "Parts whose meshes do not fit press on each other, part, stick and slide by the law of Coulomb, within the "
+        "error of the mesh.",
+        "g_i >= 0, p_i >= 0, g_i p_i = 0; |t_i| <= mu p_i, t_i against the slip of the step (weighted by the mortar)",
+        P + "FD_T03_contact.md",
+        ("small_displacements", "linear_elastic", "coulomb_friction"),
+        ("toporlogy.fem.mesh.touching:solve_touching", "toporlogy.fem.mesh.model:ElasticModel"),
+        (Evidence(T + "test_touching.py::test_tf3_hertz", "analytic",
+                  "largest pressure under a sphere and a cylinder, difference from Hertz, per cent", "0.43",
+                  P + "FD_T03_contact.md", tuple(f"{p}-{e}" for p in ("axisymmetric", "strain")
+                                                 for e in ("Q4", "Q9", "T6"))),
+         Evidence(T + "test_touching.py::test_tf6_calculix", "external_solver",
+                  "displacements of two blocks with friction against CalculiX, per cent", "1.29",
+                  P + "FD_T03_contact.md", ("0.0-0.01", "0.3-0.03")),
+         Evidence(T + "test_touching.py::test_tf7_a_press_fit", "analytic",
+                  "pressure of a press fit against Lame", "1.8e-7", P + "FD_T03_contact.md", ("Q9-0.0001",)),
+         Evidence(T + "test_touching.py::test_tf4_partial_slip", "analytic",
+                  "half width of the part that sticks, 0.632 of the contact in theory", "0.641",
+                  P + "FD_T03_contact.md")),
+        "elastic parts, small displacements, slips that are small beside the cells",
+        "Sliding over many cells, faces that touch themselves, contact with yielding, in histories or vibrations are "
+        "not there. The direction of the slip missed its registered limit. No measured contact was compared.",
+        (Source("alart_curnier_1991"), Source("hertz_1882"), Source("johnson_1985"))),
+    Claim(
+        "bolts_keep_their_length",
+        "A bolt tightened by a force keeps its length, not its force, under all other loads, also when its plates "
+        "part and when it yields.",
+        "N = F0 + P k_b/(k_b + k_c) while the plates touch, N = P after that",
+        P + "FD_T04_connections.md",
+        ("small_displacements", "torque_makes_the_force"),
+        ("toporlogy.fem.mesh.model:ElasticModel", "toporlogy.fem.mesh.part_history:PartHistory"),
+        (Evidence(T + "test_connections.py::test_bj1_a_joint_that_opens", "analytic",
+                  "tension of the bolt before and after its plates part, largest relative difference", "4.2e-7",
+                  P + "FD_T04_connections.md"),
+         Evidence(T + "test_connections.py::test_bj11_calculix", "external_solver",
+                  "displacements of a rod tightened and then pulled, against CalculiX", "5.0e-8",
+                  P + "FD_T04_connections.md"),
+         Evidence(T + "test_connections.py::test_bj9_a_bolt_that_yields_loses_its_preload", "analytic",
+                  "stress of a shank that was pulled beyond its yield stress and let back, MPa", "104.9",
+                  P + "FD_T04_connections.md")),
+        "ideal shanks that are cut where they are tightened; the force is known",
+        "Threads, embedding and creep are not there, and the scatter of a torque is not in the result. No measured "
+        "joint was compared.", (Source("nasa_std5020b_2021"),)),
+    Claim(
         "parts_reduced_one_by_one",
         "Parts are reduced one by one and joined; every natural frequency of the whole lies between two bounds that "
         "need the small matrices only.",

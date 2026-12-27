@@ -600,6 +600,7 @@ class ElasticModel(OnMesh):
         G[:, :n], G[np.arange(len(rows)), n + np.array(rows)] = -A[rows], 1.0
         at = np.concatenate([p.first + np.arange(n), q.first + np.arange(n)])
         S = G.T @ (k[:, None] * G)
+        S = 0.5 * (S + S.T)
         i, j = np.meshgrid(at, at, indexing="ij")
         self.inner.append(sp.csr_matrix((S.ravel(), (i.ravel(), j.ravel())), shape=(self.n_total, self.n_total)))
         return self
@@ -975,11 +976,19 @@ class ElasticModel(OnMesh):
         """K with springs and the (empty) rows of the reference points."""
         K = self.problem.K.copy()
         K.resize((self.n_total, self.n_total))
+        S = self.springs_together()
+        return sp.csr_matrix(K if S is None else K + S)
+
+    def springs_together(self) -> sp.csr_matrix | None:
+        """The stiffness of all springs, to the ground and between points; None without any."""
+        if not (self.springs_K or self.inner):
+            return None
+        out = sp.csr_matrix((self.n_total, self.n_total))
         for S in [*self.springs_K, *self.inner]:
             S = S.copy()
-            S.resize((self.n_total, self.n_total))
-            K = K + S
-        return sp.csr_matrix(K)
+            S.resize(out.shape)
+            out = out + S
+        return sp.csr_matrix(out)
 
     def mass(self) -> sp.csr_matrix:
         """Consistent mass matrix with the masses of the reference points."""
@@ -1309,6 +1318,8 @@ class ElasticModel(OnMesh):
         from scipy.sparse.linalg import LinearOperator, eigsh
         if method not in ("auto", "direct", "iterative"):
             raise ModelError(f"method: auto, direct or iterative, got {method!r}")
+        if self.contacts:
+            raise ModelError("a part with faces that touch has no natural frequencies; tie them or leave them out")
         if added is not None:
             if method == "iterative":
                 raise ModelError("modes with an added stiffness take the direct method")
