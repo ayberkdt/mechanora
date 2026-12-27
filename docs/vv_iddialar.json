@@ -9,7 +9,7 @@
    "scipy": "1.12.0",
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
-   "commit": "5544bf7"
+   "commit": "a7f8df3"
   },
   {
    "date": "2026-12-27",
@@ -3337,11 +3337,9 @@
    "not_shown": "Any measured material. Errors that run along a whole curve, rates, temperatures, damage by the first stretch, specimens that neck or bulge.",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "tests/toporlogy/test_calibration.py::test_cl6_what_the_tests_cannot_tell[Poisson's ratio of a bar]: failed"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "drawn_meshes",

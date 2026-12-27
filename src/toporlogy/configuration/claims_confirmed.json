@@ -9,7 +9,7 @@
    "scipy": "1.12.0",
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
-   "commit": "5544bf7"
+   "commit": "a7f8df3"
   },
   {
    "date": "2026-12-27",
@@ -113,12 +113,12 @@
  ],
  "modules": {
   "toporlogy.configuration.analysis": {
-   "digest": "3226f70aa5373dd4",
-   "rev": 6
+   "digest": "8ef9204101a5ce76",
+   "rev": 7
   },
   "toporlogy.configuration.calibration_file": {
-   "digest": "c5d49aea5c5c7043",
-   "rev": 1
+   "digest": "918eeb23f40f0e34",
+   "rev": 2
   },
   "toporlogy.core.cohesive": {
    "digest": "d5f540475cec1a99",
@@ -803,7 +803,8 @@
   "tests/toporlogy/test_calibration.py::test_cl6_what_the_tests_cannot_tell[Poisson's ratio of a bar]": {
    "digest": "da2a601fe6d57755",
    "rev": 1,
-   "outcome": "failed"
+   "outcome": "passed",
+   "run": 0
   },
   "tests/toporlogy/test_calibration.py::test_cl6_what_the_tests_cannot_tell[a bar that does not yield]": {
    "digest": "da2a601fe6d57755",
@@ -1241,49 +1242,49 @@
    "digest": "875e1cfe79a4f401",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_fe_benchmarks.py::test_bm1_to_bm4_nafems_stress_and_temperature[nafems_le11]": {
    "digest": "875e1cfe79a4f401",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_fe_benchmarks.py::test_bm1_to_bm4_nafems_stress_and_temperature[nafems_le1]": {
    "digest": "875e1cfe79a4f401",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_fe_benchmarks.py::test_bm5_nafems_frequencies": {
    "digest": "ab5fa7f953ef9c1d",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_fe_benchmarks.py::test_bm6_references_by_ngsolve[fv32]": {
    "digest": "22eb7b05cccbf162",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_fe_benchmarks.py::test_bm6_references_by_ngsolve[le10]": {
    "digest": "22eb7b05cccbf162",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_fe_benchmarks.py::test_bm6_references_by_ngsolve[le11]": {
    "digest": "22eb7b05cccbf162",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_fe_benchmarks.py::test_bm6_references_by_ngsolve[le1]": {
    "digest": "22eb7b05cccbf162",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_fe_benchmarks.py::test_bm7_heat_in_calculix[False]": {
    "digest": "92f273ec8d3037c9",
@@ -3239,37 +3240,37 @@
    "digest": "af0b44ef788b55c1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_thermal_stress.py::test_hq11_cells_of_different_stiffness": {
    "digest": "9a306e802815a56f",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_thermal_stress.py::test_hq1_free_parts": {
    "digest": "479e287c46b7c8dd",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_thermal_stress.py::test_hq3_ring[False]": {
    "digest": "062e41b43e0e39d2",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_thermal_stress.py::test_hq3_ring[True]": {
    "digest": "062e41b43e0e39d2",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_thermal_stress.py::test_hq4_calculix": {
    "digest": "2f31657c25f8dc9e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_transient_response.py::test_ti1_what_the_schemes_do": {
    "digest": "3802eff8b5618800",
