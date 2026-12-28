@@ -38,8 +38,8 @@ class MaterialRegions:
         self.plane_stress = all(getattr(m, "plane_stress", False) for m in self.laws)
         self.points = [np.flatnonzero(self.index == k) for k in range(len(self.laws))]
         shapes: dict[str, tuple[int, ...]] = {}
-        for m in self.laws:
-            for f, v in m.initial_state(1).items():
+        for m, i in zip(self.laws, self.points, strict=True):
+            for f, v in m.initial_state(max(1, len(i))).items():                       # some laws know their points
                 if shapes.setdefault(f, v.shape[1:]) != v.shape[1:]:
                     raise ValueError(f"MaterialRegions: the state field {f!r} has the shapes {shapes[f]} and "
                                      f"{v.shape[1:]} in two laws")

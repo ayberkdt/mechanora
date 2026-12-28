@@ -1,0 +1,94 @@
+HC1 1200.0516182076747 199.67512500000004 1201.3000999999997 199.675125
+.HC2 stress, end displacement, energy over G [(np.float64(0.00017637421079771018), np.float64(1.798306451948544e-05), 1.0020226683413105), (np.float64(0.00030649297494334866), np.float64(3.279802840552452e-05), 1.0050167091877464), (np.float64(0.00045067202744830014), np.float64(4.903646975942684e-05), 1.0100301524906603)]
+Fhole 6.4 mm, band 0.81, cells 0.4, length 6 d, Xc 1200.1: 349.5 MPa, passed True , kinked 2.14 mm, 66 points, jumps 0, spent [0.0000e+00 4.4037e+01 2.9000e-02 3.1890e+00 2.2920e+00]
+hole 6.4 mm, band 0.81, cells 0.2, length 6 d, Xc 1200.1: 349.3 MPa, passed True , kinked 1.84 mm, 67 points, jumps 0, spent [0.0000e+00 4.4673e+01 3.0000e-02 3.2550e+00 2.3380e+00]
+hole 6.4 mm, band 0.81, cells 0.4, length 12 d, Xc 1200.1: 363.3 MPa, passed True , kinked 2.14 mm, 67 points, jumps 0, spent [0.0000e+00 4.8799e+01 3.1000e-02 3.4530e+00 2.4650e+00]
+HC3 349.49445231906236 349.2635676024355 363.2733203713486 measured 351
+Fhole 6.4 mm, band 0.41, cells 0.2, length 6 d, Xc 1200.1: 357.7 MPa, passed True , kinked 1.57 mm, 53 points, jumps 0, spent [0.0000e+00 3.6029e+01 1.2000e-02 1.7020e+00 1.2890e+00]
+hole 6.4 mm, band 0.81, cells 0.2, length 6 d, Xc 1200.1: 349.3 MPa, passed True , kinked 1.84 mm, 67 points, jumps 0, spent [0.0000e+00 4.4673e+01 3.0000e-02 3.2550e+00 2.3380e+00]
+hole 6.4 mm, band 1.63, cells 0.2, length 6 d, Xc 1200.1: 347.9 MPa, passed True , kinked 2.74 mm, 82 points, jumps 0, spent [0.0000e+00 5.7248e+01 5.1000e-02 5.1090e+00 3.9440e+00]
+HC4 {0.5: 357.655267781565, 1.0: 349.2635676024355, 2.0: 347.90583237089305}
+.HC5 strength 590.8611795029824 strain 0.024765575778788938 measured 675
+Fhole 3.2 mm, band 0.81, cells 0.2, length 6 d, Xc 1200.1: 386.4 MPa, passed True , kinked 1.85 mm, 61 points, jumps 0, spent [0.0000e+00 3.5233e+01 2.9000e-02 2.4730e+00 1.8640e+00]
+FHC7 damage (np.float64(0.9268513928737852), np.float64(0.993042331044086)) spent [0.00000000e+00 4.40369881e+01 2.87831438e-02 3.18881350e+00
+ 2.29180376e+00] kinked 2.13900012623019
+F
+=================================== FAILURES ===================================
+__________________________ test_hc2_a_bar_that_kinks ___________________________
+tests/toporlogy/test_ply_damage_compression.py:64: in test_hc2_a_bar_that_kinks
+    assert max(max(a, b) for a, b, _ in out) <= 2e-3 and max(abs(v - 1) for *_, v in out) <= 0.01
+E   assert (np.float64(0.00045067202744830014) <= 0.002 and 0.010030152490660305 <= 0.01)
+E    +  where np.float64(0.00045067202744830014) = max(<generator object test_hc2_a_bar_that_kinks.<locals>.<genexpr> at 0x7f129338a980>)
+E    +  and   0.010030152490660305 = max(<generator object test_hc2_a_bar_that_kinks.<locals>.<genexpr> at 0x7f1293045700>)
+_____________ test_hc3_the_mesh_along_the_ligament_and_the_length ______________
+tests/toporlogy/test_ply_damage_compression.py:85: in test_hc3_the_mesh_along_the_ligament_and_the_length
+    assert abs(a.strength / b.strength - 1) <= 0.03 and abs(c.strength / a.strength - 1) <= 0.03
+E   AssertionError: assert (0.0006610615536335462 <= 0.03 and 0.03942514097393213 <= 0.03)
+E    +  where 0.0006610615536335462 = abs(((349.49445231906236 / 349.2635676024355) - 1))
+E    +    where 349.49445231906236 = NotchedResult(strength=349.49445231906236, ok=True, reason='', jumps=[], opening=array([0.    , 0.0005, 0.001 , 0.0015..., 0.        , 0.        , 0.        , 0.        ,\n       0.        , 0.        , 0.        , 0.        , 0.        ])}).strength
+E    +    and   349.2635676024355 = NotchedResult(strength=349.2635676024355, ok=True, reason='', jumps=[], opening=array([0.    , 0.0005, 0.001 , 0.0015,..., 0.        , 0.        , 0.        , 0.        ,\n       0.        , 0.        , 0.        , 0.        , 0.        ])}).strength
+E    +  and   0.03942514097393213 = abs(((363.2733203713486 / 349.49445231906236) - 1))
+E    +    where 363.2733203713486 = NotchedResult(strength=363.2733203713486, ok=True, reason='', jumps=[], opening=array([0.    , 0.0005, 0.001 , 0.0015,...00000000e+00, 0.00000000e+00, 0.00000000e+00,\n       0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00])}).strength
+E    +    and   349.49445231906236 = NotchedResult(strength=349.49445231906236, ok=True, reason='', jumps=[], opening=array([0.    , 0.0005, 0.001 , 0.0015..., 0.        , 0.        , 0.        , 0.        ,\n       0.        , 0.        , 0.        , 0.        , 0.        ])}).strength
+_____________________ test_hc5_the_laminate_without_a_hole _____________________
+tests/toporlogy/test_ply_damage_compression.py:102: in test_hc5_the_laminate_without_a_hole
+    assert abs(s / 675.0 - 1) <= 0.10
+E   assert 0.12465010444002611 <= 0.1
+E    +  where 0.12465010444002611 = abs(((590.8611795029824 / 675.0) - 1))
+_____________________________ test_hc6_four_holes ______________________________
+tests/toporlogy/test_ply_damage_compression.py:111: in test_hc6_four_holes
+    r = _pressed(float(d))
+        ^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_ply_damage_compression.py:73: in _pressed
+    m = NotchedLaminate(d, 5.0 * d, length * d, [(a, f) for a, f, _ in WISNOM], EL, [ply(s) for *_, s in WISNOM], TOUGH, H, first,
+src/toporlogy/fem/mesh/laminate_damage.py:164: in __init__
+    self.mesh, self.ligament = strip_mesh(diameter, width, length, first, growth, around, 0.5 * band)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/open_hole.py:146: in strip_mesh
+    raise ValueError("strip_mesh: 0 < d < w, length >= 1.2 w, a first cell smaller than the ligament and growth "
+E   ValueError: strip_mesh: 0 < d < w, length >= 1.2 w, a first cell smaller than the ligament and growth >= 1 are required
+________________________ test_hc7_what_the_result_says _________________________
+tests/toporlogy/test_ply_damage_compression.py:125: in test_hc7_what_the_result_says
+    assert first[0] > 0.5 and first[1] == 0.0 and r.dissipated[-1][0] == 0.0 and r.dissipated[-1][1] > 0.0
+E   assert (np.float64(0.9268513928737852) > 0.5 and np.float64(0.993042331044086) == 0.0)
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_ply_damage_compression.py::test_hc2_a_bar_that_kinks
+FAILED tests/toporlogy/test_ply_damage_compression.py::test_hc3_the_mesh_along_the_ligament_and_the_length
+FAILED tests/toporlogy/test_ply_damage_compression.py::test_hc5_the_laminate_without_a_hole
+FAILED tests/toporlogy/test_ply_damage_compression.py::test_hc6_four_holes - ...
+FAILED tests/toporlogy/test_ply_damage_compression.py::test_hc7_what_the_result_says
+5 failed, 2 passed in 28.92s
+hole 3.2 mm, band 0.81, cells 0.2, length 6 d, Xc 1200.1: 386.4 MPa, passed True , kinked 1.85 mm, 61 points, jumps 0, spent [0.0000e+00 3.5233e+01 2.9000e-02 2.4730e+00 1.8640e+00]
+hole 6.4 mm, band 0.81, cells 0.2, length 6 d, Xc 1200.1: 349.3 MPa, passed True , kinked 1.84 mm, 67 points, jumps 0, spent [0.0000e+00 4.4673e+01 3.0000e-02 3.2550e+00 2.3380e+00]
+hole 12.7 mm, band 0.81, cells 0.2, length 6 d, Xc 1200.1: 329.3 MPa, passed True , kinked 2.19 mm, 55 points, jumps 0, spent [0.0000e+00 4.3092e+01 2.2000e-02 2.3010e+00 2.0580e+00]
+hole 25.4 mm, band 0.81, cells 0.2, length 6 d, Xc 1200.1: 324.6 MPa, passed True , kinked 3.48 mm, 107 points, jumps 13, spent [0.00000e+00 5.55097e+02 2.00000e-03 3.63490e+01 2.05940e+01]
+HC6 {3.2: 0.019435932396464572, 6.4: -0.004947100847762065, 12.7: 0.09781623004244122, 25.4: 0.1387994475369685}
+F
+=================================== FAILURES ===================================
+_____________________________ test_hc6_four_holes ______________________________
+tests/toporlogy/test_ply_damage_compression.py:115: in test_hc6_four_holes
+    assert len(out) == 4 and max(abs(v) for v in out.values()) <= 0.10
+E   assert (4 == 4 and 0.1387994475369685 <= 0.1)
+E    +  where 4 = len({3.2: 0.019435932396464572, 6.4: -0.004947100847762065, 12.7: 0.09781623004244122, 25.4: 0.1387994475369685})
+E    +  and   0.1387994475369685 = max(<generator object test_hc6_four_holes.<locals>.<genexpr> at 0x7efb4984b6b0>)
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_ply_damage_compression.py::test_hc6_four_holes - ...
+1 failed, 6 deselected in 54.31s

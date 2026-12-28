@@ -142,7 +142,7 @@ def strip_mesh(diameter: float, width: float, length: float, first: float, growt
     ligament has this height everywhere, for a crack band of constant width; ``around`` counts the cells above it. The
     mesh and the nodes of the ligament y = 0 from the hole edge to the strip edge."""
     a, W, H = 0.5 * diameter, 0.5 * width, 0.5 * length
-    if not (0.0 < a < W and H >= 1.2 * W and 0.0 < first < W - a and growth >= 1.0):
+    if not (0.0 < a < W and H >= 1.2 * W * (1.0 - 1e-12) and 0.0 < first < W - a and growth >= 1.0):
         raise ValueError("strip_mesh: 0 < d < w, length >= 1.2 w, a first cell smaller than the ligament and growth "
                          ">= 1 are required")
     if around < 4 or around % 2:

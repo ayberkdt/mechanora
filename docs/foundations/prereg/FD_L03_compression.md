@@ -20,6 +20,13 @@ Task L03 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3), fir
 | HC6 (slow) | **blind:** holes of 3.2, 6.4, 12.7 and 25.4 mm | 10 % each | the criterion of the tension tests (WP03-T3) |
 | HC7 | results are magnitudes; the ligament kinks and no fibre tears; warning for a band higher than half the hole | as said | definitions |
 
+**Added after the first run and before the runs they name (28 December 2026).** The first run gave errors that grow with the hole (+1.9, −0.5, +9.8, +13.9 %), so the second falsifier spoke. Its explanation can be tested. In the band of the model every ply spends its own energy: Σ share · G_xc |cos θ| = 64 kJ/m² for this laminate, where the slit tests of Xu and others (2020) give 31.3 kJ/m² for the laminate. The strengths of the slit tests are not used anywhere here.
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| HC8 (slow) | the four holes again with G_xc = 31.3/Σ share |cos θ| = 51.9 kJ/m² from the slit tests, between grips with a free length of 5 diameters as tested | 10 % each, and the largest error not at the largest hole with the smallest at the smallest | the same criterion; if the errors still grow, the explanation is wrong |
+| HC9 | with stiff grips: free length 5 against 11 diameters; two meshes | 3 %; 3 % | what HC3 asked for; run once by hand: 358.6 and 361.2 MPa |
+
 **Falsifiers.** HC3: a strength that goes on falling with the cell size. HC6: errors that grow steadily with the size of the hole (then the energy of the kink band is wrong, not the strength).
 
 **What the tests can show.** Whether the same law and the same ply data that gave four tension strengths blind within 8 % also give the strengths in compression. If they do not, the errors stay as they are; nothing is fitted.

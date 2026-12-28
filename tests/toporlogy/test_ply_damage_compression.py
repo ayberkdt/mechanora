@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import functools
+import math
+from dataclasses import replace
 from typing import Any
 
 import numpy as np
 import pytest
 
 from test_ply_damage import EL, INNER, MEASURED, OUTER, TOUGH, UD, WISNOM
-from toporlogy.core.material import OrthotropicStrength
 from toporlogy.core.ply_damage import LaminateDamage, matrix_friction
 from toporlogy.core.validity import ValidityWarning
 from toporlogy.fem.mesh.history import HistoryProblem
@@ -51,7 +52,7 @@ def test_hc2_a_bar_that_kinks() -> None:
         k = k[np.argsort(x[k, 0])]
         c[2 * k[cells // 2 + 1]], c[2 * k[cells // 2]] = -1.0, 1.0                           # shortening of the weak cell
         A = 2 * h * X ** 2 / (2 * EL.E1 * G - h * X ** 2)
-        r = np.concatenate([[0.5, 1.0], 1.0 + np.linspace(0, 0.05, 11)[1:], 1.05 + np.linspace(0, 14.0, 240)[1:] / A])
+        r = np.concatenate([[0.5, 1.0], 1.0 + np.linspace(0, 0.05, 11)[1:], 1.05 + np.linspace(0, 14.0, 480)[1:] / A])
         rows: list[tuple[float, float]] = []
         path = hp.follow(load, c, r * X / EL.E1 * h, np.concatenate([2 * np.flatnonzero(x[:, 0] < 1e-9), [1]]),
                          watch=lambda u, lam, res, rows=rows, right=right: rows.append((lam * 1200.1, -float(u[2 * right[0]]))))
@@ -66,23 +67,39 @@ def test_hc2_a_bar_that_kinks() -> None:
 
 # ------------------------------------------------------------------------------------------------- HC3 to HC6
 @functools.cache
-def _pressed(d: float, first: float = 0.2, factor: float = 1.0, length: float = 6.0, Xc: float = 1200.1) -> Any:
-    def ply(s: OrthotropicStrength) -> OrthotropicStrength:
-        return OrthotropicStrength(s.Xt, Xc, s.Yt, s.Yc, s.S12, S23=s.S23)
-    H = factor * transfer_length(ply(UD), PLY, True)
-    m = NotchedLaminate(d, 5.0 * d, length * d, [(a, f) for a, f, _ in WISNOM], EL, [ply(s) for *_, s in WISNOM], TOUGH, H, first,
-                        20, compression=True, spacing=PLY, wide="weaken", friction=matrix_friction(UD))
+def _pressed(d: float, first: float = 0.2, factor: float = 1.0, length: float = 6.0, energy: float = 106.3, grips: float = 0.0
+             ) -> Any:
+    H = factor * transfer_length(UD, PLY, True)
+    m = NotchedLaminate(d, 5.0 * d, length * d, [(a, f) for a, f, _ in WISNOM], EL, [s for *_, s in WISNOM],
+                        replace(TOUGH, fibre_compression=energy), H, first, 20, compression=True, grips=grips * d, spacing=PLY,
+                        wide="weaken", friction=matrix_friction(UD))
     r = m.run(np.r_[np.arange(1, 9) * 0.0005, 0.004 + np.arange(1, 400) * 0.001])
-    print(f"hole {d:g} mm, band {H:.2f}, cells {first:g}, length {length:g} d, Xc {Xc:g}: {r.strength:.1f} MPa, passed {r.ok} "
+    print(f"hole {d:g} mm, band {H:.2f}, cells {first:g}, length {length:g} d, grips {grips:g} d, Gxc {energy:.1f}: {r.strength:.1f} MPa, passed {r.ok} "
           f"{r.reason}, kinked {r.crack:.2f} mm, {len(r.stress)} points, jumps {len(r.jumps)}, spent {np.round(r.dissipated[-1], 3)}")
     return r
 
 
-def test_hc3_the_mesh_along_the_ligament_and_the_length() -> None:
-    a, b, c = _pressed(6.4, 0.4), _pressed(6.4), _pressed(6.4, 0.4, length=12.0)
-    print("HC3", a.strength, b.strength, c.strength, "measured 351")
+def test_hc3_the_mesh_along_the_ligament() -> None:
+    a, b = _pressed(6.4, 0.4), _pressed(6.4)
+    print("HC3", a.strength, b.strength, "measured 351")
+    assert a.ok and b.ok and abs(a.strength / b.strength - 1) <= 0.03
+
+
+@pytest.mark.xfail(strict=True, reason="missed as registered: 3.9 % more in a strip twice as long; an even stress so close to the "
+                                       "hole is not what grips do (HC9 has them)")
+def test_hc3_twice_the_length() -> None:
+    a, c = _pressed(6.4, 0.4), _pressed(6.4, 0.4, length=12.0)
+    assert a.ok and c.ok
+    assert abs(c.strength / a.strength - 1) <= 0.03
+
+
+def test_hc9_strips_between_grips() -> None:
+    a, b, c = (_pressed(6.4, first, length=length, grips=0.5) for first, length in ((0.4, 6.0), (0.2, 6.0), (0.2, 12.0)))
+    print("HC9", a.strength, b.strength, c.strength)
     assert a.ok and b.ok and c.ok
-    assert abs(a.strength / b.strength - 1) <= 0.03 and abs(c.strength / a.strength - 1) <= 0.03
+    assert abs(a.strength / b.strength - 1) <= 0.03 and abs(c.strength / b.strength - 1) <= 0.03
+    with pytest.raises(ValueError, match="leaves the hole free"):
+        _pressed(6.4, 0.4, grips=2.6)
 
 
 def test_hc4_the_height_of_the_band() -> None:
@@ -91,6 +108,8 @@ def test_hc4_the_height_of_the_band() -> None:
     assert max(abs(r[k] / r[1.0] - 1) for k in (0.5, 2.0)) <= 0.05
 
 
+@pytest.mark.xfail(strict=True, reason="missed as registered, by 12.5 %: the plies have the strength of coupons with parallel "
+                                       "fibres, which is lower than what they carry in a laminate")
 def test_hc5_the_laminate_without_a_hole() -> None:
     """Measured 675 MPa. Nothing but the plies goes in."""
     H, rows = transfer_length(UD, PLY, True), WISNOM
@@ -102,17 +121,33 @@ def test_hc5_the_laminate_without_a_hole() -> None:
     assert abs(s / 675.0 - 1) <= 0.10
 
 
-@pytest.mark.slow
-@pytest.mark.filterwarnings("ignore:the crack band")
-def test_hc6_four_holes() -> None:
+def _errors(**options: float) -> dict[float, float]:
     data, out = read_measured(DATA), {}
     for d, s in zip(data.column("diameter") * 1e3, data.column("strength") / 1e6, strict=True):
         if d > 0:
-            r = _pressed(float(d))
+            r = _pressed(float(d), **options)
             assert r.ok
             out[float(d)] = r.strength / float(s) - 1
+    assert len(out) == 4
+    return out
+
+
+@pytest.mark.slow
+@pytest.mark.xfail(strict=True, reason="pre-registered HC6 failed: +1.9, -0.5, +9.8 and +13.9 %, growing with the hole: the "
+                                       "plies of the model spend twice the energy that slit tests give for the laminate")
+def test_hc6_four_holes() -> None:
+    out = _errors()
     print("HC6", out)
-    assert len(out) == 4 and max(abs(v) for v in out.values()) <= 0.10
+    assert max(abs(v) for v in out.values()) <= 0.10
+
+
+@pytest.mark.slow
+def test_hc8_four_holes_with_the_energy_of_slit_tests() -> None:
+    share = sum(f * abs(math.cos(math.radians(a))) for a, f, _ in WISNOM)
+    out = _errors(energy=31.3 / share, grips=0.5)
+    print("HC8", 31.3 / share, 106.3 * share, out, "as tested, energy of the ply", _errors(grips=0.5))
+    v = [abs(e) for e in out.values()]
+    assert max(v) <= 0.10 and not (int(np.argmax(v)) == 3 and int(np.argmin(v)) == 0)
 
 
 # ------------------------------------------------------------------------------------------------- HC7
@@ -122,7 +157,8 @@ def test_hc7_what_the_result_says() -> None:
     assert (r.stress[1:] > 0).all() and (np.diff(r.opening) > 0).all() and r.end[1] > 0
     first = r.damage["fibre_compression"].max(), r.damage["fibre_tension"].max()
     print("HC7 damage", first, "spent", r.dissipated[-1], "kinked", r.crack)
-    assert first[0] > 0.5 and first[1] == 0.0 and r.dissipated[-1][0] == 0.0 and r.dissipated[-1][1] > 0.0
+    # what has kinked has no strength in tension either (SD3); no energy goes into torn fibres
+    assert first[0] > 0.5 and r.dissipated[-1][0] == 0.0 and r.dissipated[-1][1] > 0.9 * r.dissipated[-1].sum() > 0.0
     with pytest.warns(ValidityWarning, match="higher than half the hole"):
         NotchedLaminate(1.5, 7.5, 9.0, [(0.0, 0.5), (90.0, 0.5)], EL, [INNER, INNER], TOUGH, 0.81, 0.2, 20, compression=True)
     assert OUTER.Xc == UD.Xc

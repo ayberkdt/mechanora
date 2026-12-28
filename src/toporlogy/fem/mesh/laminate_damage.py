@@ -45,7 +45,7 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -53,12 +53,14 @@ import numpy as np
 from toporlogy.core.constitutive import Kinematics
 from toporlogy.core.material import OrthotropicStrength
 from toporlogy.core.ply_damage import DAMAGE_MODES, LaminateDamage, PlyElasticity, PlyToughness
+from toporlogy.core.regions import MaterialRegions
 from toporlogy.core.validity import ValidityWarning
 from toporlogy.fem.mesh.history import HistoryProblem
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.open_hole import strip_mesh
 
 __all__ = ["band_widths", "transfer_length", "laminate_strength", "NotchedLaminate", "NotchedResult"]
+_STIFF = 1e3                                                                     # the plates that hold a strip
 
 
 def transfer_length(strength: OrthotropicStrength, ply_thickness: float, compression: bool = False) -> float:
@@ -146,13 +148,15 @@ class NotchedLaminate:
     the ligament at the hole; ``around``: cells along the quarter of its edge; ``spacing``, ``wide`` and further
     options go to :class:`~toporlogy.core.ply_damage.LaminateDamage`. ``mirrored=False`` gives the row half its energy
     width, for the negative control. ``compression``: the strip is pressed together; stresses, openings and
-    displacements of the result are magnitudes then, and ``crack`` counts kinked fibres. The strip stays flat."""
+    displacements of the result are magnitudes then, and ``crack`` counts kinked fibres. The strip stays flat.
+    ``grips``: this much of the ``length`` is held between stiff plates at each end, which matters for strips that are
+    not much longer than wide; without them the stress at the ends is even."""
 
     def __init__(self, diameter: float, width: float, length: float, layers: Sequence[tuple[float, float]],
                  elastic: PlyElasticity, strength: OrthotropicStrength | Sequence[OrthotropicStrength],
                  toughness: PlyToughness, band: float, first: float, around: int = 28, growth: float = 1.05,
                  thickness: float = 1.0, mirrored: bool = True, solver: str = "auto", compression: bool = False,
-                 **options: Any) -> None:
+                 grips: float = 0.0, **options: Any) -> None:
         self.sign = -1.0 if compression else 1.0
         balance: dict[float, float] = {}
         for a, f in layers:
@@ -169,7 +173,26 @@ class NotchedLaminate:
         turned = [(90.0 + a, f) for a, f in layers]                                       # the load is along y
         w = band_widths(self.mesh, [a for a, _ in turned], (0.0, 1.0), (0.0, 0.0) if mirrored else None)
         self.law = LaminateDamage(elastic, strength, toughness, turned, w, **{"viscosity": 1e-3, **options})
-        self.problem = HistoryProblem(self.mesh, self.law, thickness, "stress", solver=solver, on_outside="ignore")
+        model: Any = self.law
+        if grips:
+            if not 0.0 < 2.0 * grips < length - diameter:
+                raise ValueError("grips: a length at each end that leaves the hole free")
+            stiff = self.mesh.cell_centroids()[:, 1] > 0.5 * length - grips
+            if not stiff.any():
+                raise ValueError(f"grips of {grips:g}: shorter than half a cell at the ends of the strip")
+            free = np.repeat(~stiff, len(w) // self.mesh.n_cells)
+            more = {"viscosity": 1e-3, **options}
+            if np.ndim(more.get("quality", 1.0)):
+                more["quality"] = np.asarray(more["quality"], float)[free]
+            hard = replace(elastic, E1=_STIFF * elastic.E1, E2=_STIFF * elastic.E2, G12=_STIFF * elastic.G12)
+            never = 1e3 * _STIFF * float(self.law.X["fibre_tension"].max())
+            whole = OrthotropicStrength(never, never, never, never, never, S23=never)
+            model = MaterialRegions.of_cells(
+                [LaminateDamage(elastic, strength, toughness, turned, w[free], **more),
+                 LaminateDamage(hard, whole, PlyToughness(1e30, 1e30, 1e30, 1e30, 1e30), turned, w[~free],
+                                viscosity=more["viscosity"], kinking=False, friction=0.0)],
+                stiff, len(w) // self.mesh.n_cells)
+        self.problem = HistoryProblem(self.mesh, model, thickness, "stress", solver=solver, on_outside="ignore")
         x, tol = self.mesh.points, 1e-9 * width
         self.held = np.concatenate([2 * np.flatnonzero(np.abs(x[:, 0]) <= tol), 2 * self.ligament + 1])
         top = np.flatnonzero(x[:, 1] >= x[:, 1].max() - tol)
