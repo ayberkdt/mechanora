@@ -35,7 +35,7 @@ import numpy as np
 from toporlogy.cad.assembly import CadAssembly, CadNode
 from toporlogy.cad.fcstd import FcDocument, look_into
 from toporlogy.cad.files import CadSource, write_cad
-from toporlogy.cad.kernel import cad_kernel, occ
+from toporlogy.cad.kernel import brep_shape, cad_kernel
 from toporlogy.cad.model import CadPart, cad_part
 from toporlogy.cad.parameters import CadParameter, Made, complete, judged
 from toporlogy.core.digest import digest, file_digest
@@ -280,12 +280,11 @@ def _assembly(got: Mapping[str, Any], look: FcDocument | None, program: FreeCadP
     """The tree of the export with its BREP files."""
     if not got["tree"]:
         return None
-    K = occ()
     parts: dict[str, CadPart] = {}
     key: dict[str, str] = {}
     for k, v in got["parts"].items():
-        shape = K.TopoDS_Shape()
-        if not K.BRepTools.Read_s(shape, v["file"], K.BRep_Builder()) or shape.IsNull():
+        shape = brep_shape(Path(v["file"]).read_bytes())
+        if shape is None:
             raise FreeCadError(f"the shape of {v['label']} did not arrive", "export")
         name, n = v["label"], 1
         while name in parts:

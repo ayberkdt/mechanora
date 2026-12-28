@@ -5,17 +5,21 @@ without it, and a call that needs it raises :class:`NoCadKernel` with the way to
 from __future__ import annotations
 
 import importlib
+import re
+import tempfile
 from dataclasses import dataclass
 from functools import cache
+from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-__all__ = ["LENGTH", "CadKernel", "NoCadKernel", "cad_kernel", "occ"]
+__all__ = ["LENGTH", "CadKernel", "NoCadKernel", "brep_shape", "cad_kernel", "occ"]
 
 LENGTH = "mm"
 """Every length that comes out of a CAD file is in this unit, whatever the unit of the file is."""
 _TESTED = "8.0"
 _RANGE = ((7, 8), (9, 0))                              # from the first up to, and without, the second
+_LONG = re.compile(rb"[-+]?(?=[0-9.]{25})[0-9]+(?:\.[0-9]*)?(?:[eE][-+]?[0-9]+)?")
 
 
 class NoCadKernel(ImportError):
@@ -71,3 +75,29 @@ def cad_kernel() -> CadKernel:
     ocp = importlib.import_module("OCP")
     version = str(ocp.__version__)
     return CadKernel("OpenCASCADE", version, "cadquery-ocp", version.startswith(_TESTED + "."))
+
+
+def brep_shape(data: bytes, binary: bool = False) -> Any | None:
+    """The shape of a BREP file from its content; None where the kernel does not find one in it.
+
+    The reader of the kernel (8.0.1) does not come to an end, or loses its place, at a number of thirty or more
+    characters, and FreeCAD writes the ends of a line without end with a hundred digits. Such numbers are handed on in
+    their short form, which is the same double. It also reads for ever in some files that were cut off: a text that
+    holds fewer shapes than it announces is not handed on."""
+    K = occ()
+    shape = K.TopoDS_Shape()
+    if not binary:
+        said = re.search(rb"^TShapes (\d+)", data, re.M)
+        if said is None or len(re.findall(rb"\*[ \t\r]*$", data[said.end():], re.M)) < int(said.group(1)):
+            return None
+        data = _LONG.sub(lambda m: repr(float(m.group())).encode(), data)
+    with tempfile.TemporaryDirectory() as folder:
+        f = Path(folder) / "shape"
+        f.write_bytes(data)
+        try:
+            ok = K.BinTools.Read_s(shape, str(f)) if binary else K.BRepTools.Read_s(shape, str(f), K.BRep_Builder())
+        except Exception as e:
+            if type(e).__module__.startswith("OCP"):                                  # a number that points nowhere
+                return None
+            raise
+    return None if not ok or shape.IsNull() else shape

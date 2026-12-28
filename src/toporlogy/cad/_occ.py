@@ -3,6 +3,7 @@ call needs them, never before: loading them takes most of a second."""
 # ruff: noqa: F401 - this module only gathers names
 from __future__ import annotations
 
+from OCP.BinTools import BinTools
 from OCP.Bnd import Bnd_Box, Bnd_OBB
 from OCP.BRep import BRep_Builder, BRep_Tool
 from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Curve2d, BRepAdaptor_Surface
@@ -75,13 +76,14 @@ from OCP.GProp import GProp_GProps
 from OCP.IFSelect import IFSelect_ReturnStatus
 from OCP.IGESCAFControl import IGESCAFControl_Reader, IGESCAFControl_Writer
 from OCP.IGESControl import IGESControl_Controller
+from OCP.IntCurvesFace import IntCurvesFace_ShapeIntersector
 from OCP.Interface import Interface_Static
 from OCP.Message import Message, Message_Gravity
 from OCP.Precision import Precision
 from OCP.Quantity import Quantity_Color, Quantity_TypeOfColor
 from OCP.ShapeAnalysis import ShapeAnalysis_Edge, ShapeAnalysis_FreeBounds, ShapeAnalysis_Surface
 from OCP.ShapeFix import ShapeFix_Shape, ShapeFix_Shell, ShapeFix_Solid
-from OCP.ShapeUpgrade import ShapeUpgrade_UnifySameDomain
+from OCP.ShapeUpgrade import ShapeUpgrade_ShapeDivideAngle, ShapeUpgrade_UnifySameDomain
 from OCP.STEPCAFControl import STEPCAFControl_Reader, STEPCAFControl_Writer
 from OCP.STEPControl import STEPControl_StepModelType
 from OCP.TCollection import TCollection_AsciiString, TCollection_ExtendedString, TCollection_HAsciiString

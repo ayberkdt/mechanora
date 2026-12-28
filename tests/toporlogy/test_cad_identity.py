@@ -27,15 +27,15 @@ def test_ad1_angles_of_the_material(K):
     parts = {k.name: k.shape for k in known_parts(K)}
     slope = math.atan(2 / 7)
     want = {"box": {pi / 2}, "frustum": {pi / 2 + slope, pi / 2 - slope}, "cone with a tip": {pi / 2 - math.atan(3 / 7)}, "elliptic prism": {pi / 2}, "tube": {pi / 2}}
-    block = box(K, 60, 60, 60, (-20, -20, -20))
+    block = box(K, 160, 160, 160, (-60, -60, -60))
     for name, angles in want.items():
         own = FaceGraph(cad_part(parts[name], name))
         got = [e.angle for e in own.edges.values()]
         assert got and all(min(abs(g - a) for a in angles) < 1e-9 for g in got) and all(e.kind == "convex" and e.high - e.low < 1e-9 for e in own.edges.values()), name
         shape = cut(K, block, parts[name])                                    # the part as a cavity: every angle is the rest of the full turn
         hollow = cad_part(shape, "hollow")
-        outer = set(hollow.shells[hollow.solids[0].shells[0]].faces)
-        inner = [e for e in FaceGraph(hollow).edges.values() if not {(e.faces[0], hollow.faces[e.faces[0]].sense)} & outer]
+        cavity = {f for h in hollow.solids[0].shells[1:] for f, _ in hollow.shells[h].faces}
+        inner = [e for e in FaceGraph(hollow).edges.values() if set(e.faces) <= cavity]
         assert len(inner) == len(got) and all(min(abs(e.angle - (2 * pi - a)) for a in angles) < 1e-9 and e.kind == "concave" for e in inner), name
 
 
@@ -163,7 +163,7 @@ def roles_of(drawing, part, v):
 def test_id1_no_wrong_face_in_random_changes(K, d, record_property):
     from toporlogy.cad.identity import remember
     from toporlogy.cad.model import cad_part
-    rng = np.random.default_rng(len(d.name))
+    rng = np.random.default_rng(1000 + len(d.name))
     asked = found = wrong = skipped = 0
     why: Counter[str] = Counter()
     for _ in range(100):

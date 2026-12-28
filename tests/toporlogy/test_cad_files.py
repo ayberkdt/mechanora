@@ -279,6 +279,57 @@ def test_fw1_a_brep_file_in_another_unit(parts, tmp_path):
         write_cad(parts["box"][1], tmp_path / "c.brep", unit="inch")
 
 
+@cad_test
+def test_fr8_numbers_that_the_reader_of_the_kernel_does_not_bear(K, parts, tmp_path):
+    """Found in a document of the FreeCAD library: a line without end, its ends written with a hundred digits, on which
+    the kernel (8.0.1) reads for ever. Numbers of thirty characters are enough for that."""
+    import re
+
+    from toporlogy.cad.files import read_cad, write_cad
+    from toporlogy.cad.kernel import brep_shape
+    f = write_cad(parts["frustum"][1], tmp_path / "f.brep")
+    long = re.sub(rb"-?\d+\.\d+(e[-+]\d+)?", lambda m: b"%.32f" % float(m.group()), f.read_bytes())
+    (tmp_path / "long.brep").write_bytes(long)
+    assert max(len(w) for w in long.split()) > 33 and abs(read_cad(tmp_path / "long.brep").one().volume / parts["frustum"][1].volume - 1) < 1e-14
+    line = K.BRepBuilderAPI_MakeEdge(K.gp_Lin(K.gp_Pnt(0, 0, 0), K.gp_Dir(0, 0, 1)), -2e100, 2e100).Edge()
+    K.BRepTools.Write_s(line, str(tmp_path / "line.brep"))
+    text = re.sub(rb"-?[0-9.]+e\+100", lambda m: b"%.15f" % float(m.group()), (tmp_path / "line.brep").read_bytes())
+    assert max(len(w) for w in text.split()) > 100
+    back = brep_shape(text)
+    assert back is not None and tuple(K.BRep_Tool.Range_s(K.as_edge(back))) == (-2e100, 2e100)
+    K.BinTools.Write_s(parts["frustum"][1].shape, str(tmp_path / "f.bin"))
+    kept = brep_shape((tmp_path / "f.bin").read_bytes(), binary=True)
+    assert kept is not None and brep_shape((tmp_path / "f.bin").read_bytes()[:90], binary=True) is None
+
+
+@cad_test
+def test_fr9_damaged_files_do_not_take_the_program_with_them(parts, tmp_path):
+    from toporlogy.cad.assembly import CadAssembly
+    from toporlogy.cad.files import CadFileError, read_cad, write_cad
+    from toporlogy.cad.kernel import brep_shape
+    b = write_cad(parts["frustum"][1], tmp_path / "f.brep").read_bytes()
+    assert all(brep_shape(b[:n]) is None for n in range(0, len(b) - 20, 97))                # no cut makes it read for ever
+    s = write_cad(parts["frustum"][1], tmp_path / "f.step").read_bytes()
+    lines = s.split(b"\n")
+    k = next(i for i, x in enumerate(lines) if b"= CARTESIAN_POINT(" in x and x.endswith(b";"))
+    (tmp_path / "gone.step").write_bytes(b"\n".join(lines[:k] + lines[k + 1:]))
+    with pytest.raises(CadFileError, match="gone.step is damaged: it names 1 entities"):
+        read_cad(tmp_path / "gone.step")
+    at = b.split(b"\n")                                                       # a knot of a curve is missing: reads for ever
+    first = next(i for i, x in enumerate(at) if x.startswith(b"Curve2ds"))
+    cases = {"knot.brep": b"\n".join(at[:first + 1] + at[first + 2:]), "whole.brep": b, "whole.step": s}
+    x = s.index(b"= LINE(")
+    cases["noise.step"] = s[:x + 12] + b",#6[ukcVa1e4db#" + s[x + 12:]
+    for name, data in cases.items():
+        (tmp_path / name).write_bytes(data)
+        try:
+            out = read_cad(tmp_path / name, limit=20)
+        except CadFileError as e:
+            assert not name.startswith("whole") and name in str(e)
+        else:
+            assert isinstance(out, CadAssembly)
+
+
 # ------------------------------------------------------------------------------------------------ triangles
 def cube():
     P = np.array([[x, y, z] for x in (0, 1) for y in (0, 1) for z in (0, 1)], float) * (2.0, 3.0, 4.0) + 1 / 3

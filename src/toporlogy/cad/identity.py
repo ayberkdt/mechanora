@@ -19,9 +19,10 @@ not; the caller shows them to somebody or gives up.
 **How.** Faces are compared by kind, side of the material, direction, size, radius, place in the part's box, number of
 borders, and what they border on (:meth:`~toporlogy.cad.adjacency.FaceGraph.words`). The likeness of two faces is then
 mixed with that of their neighbours, a few times over, so that surroundings count; the best assignment of all faces at
-once follows from these numbers. A face is found when the assignment gives it one face, when the second best is at least
-three times less alike from both sides, when its surface carries as many faces as before, and when it moved less than 40
-% of the way to the nearest face that looks the same.
+once follows from these numbers. A face is found when the assignment gives it one face, when any other is at least three
+times less alike from both sides, when its surface carries as many faces as before, and when it moved less than 40 % of
+the way to its nearest twin. Twins are faces that look the same but for their place; they are held apart by this last
+condition alone.
 
 **Names.** FreeCAD names faces by how they were made (since version 1.0) and keeps these names when a dimension changes.
 Given for both parts they decide; the geometry only has to agree on the kind of face.
@@ -223,9 +224,9 @@ def _likeness(A: Sequence[_Look], B: Sequence[_Look]) -> np.ndarray:
     return S
 
 
-def _twin(A: Sequence[_Look], i: int) -> float:
-    """Way to the nearest face that looks the same but for its place."""
-    a, best = A[i], math.inf
+def _twins(A: Sequence[_Look], i: int) -> dict[int, float]:
+    """Faces that look the same but for their place, and how far away they are."""
+    a, out = A[i], {}
     for j, b in enumerate(A):
         if j == i or a.kind != b.kind or a.inside is not b.inside or a.words != b.words or a.borders != b.borders:
             continue
@@ -233,8 +234,8 @@ def _twin(A: Sequence[_Look], i: int) -> float:
             c = sum(x * y for x, y in zip(a.way, b.way, strict=True))
             if (abs(c) if a.kind in ("cylinder", "torus") else c) < 0.99:
                 continue
-        best = min(best, math.dist(a.place, b.place))
-    return best
+        out[j] = math.dist(a.place, b.place)
+    return out
 
 
 def find_again(memory: FaceMemory, part: CadPart, names: Sequence[str] | None = None) -> dict[str, FaceFound]:
@@ -262,9 +263,10 @@ def _by_geometry(role: str, i: int, A: Sequence[_Look], B: Sequence[_Look], S: n
     j = given.get(i)
     if j is None or S[i, j] < LEAST:
         return answer("lost", f"no face resembles this {A[i].kind}")
-    best = float(S[i, j])
-    row = float(np.delete(S[i], j).max(initial=0.0))
-    column = float(np.delete(S[:, j], i).max(initial=0.0))
+    # twins differ by their place alone; for them the way that the face moved decides, for the others the likeness
+    best, mine, its = float(S[i, j]), _twins(A, i), _twins(B, j)
+    row = float(np.delete(S[i], [j, *its]).max(initial=0.0))
+    column = float(np.delete(S[:, j], [i, *mine]).max(initial=0.0))
     if B[j].sheet > A[i].sheet:
         return answer("divided", f"its surface carries {B[j].sheet} faces now and {A[i].sheet} before")
     if B[j].sheet < A[i].sheet:
@@ -272,7 +274,7 @@ def _by_geometry(role: str, i: int, A: Sequence[_Look], B: Sequence[_Look], S: n
     if max(row, column) * RATIO > best:
         return answer("ambiguous", f"faces {', '.join(str(k) for k, _ in listed[:3])} come into question"
                       if row >= column else f"face {j} resembles another remembered face as much")
-    moved, twin = math.dist(A[i].place, B[j].place), min(_twin(A, i), _twin(B, j))
+    moved, twin = math.dist(A[i].place, B[j].place), min([*mine.values(), *its.values()], default=math.inf)
     if moved > TWIN * twin:
         return answer("ambiguous", f"face {j} is {moved:.2f} of the part away from the old place, and a face that "
                       f"looks the same is {twin:.2f} away")

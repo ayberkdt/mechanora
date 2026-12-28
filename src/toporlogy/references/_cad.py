@@ -55,6 +55,9 @@ REFERENCES: tuple[Reference, ...] = (
               read="not read"),
     Reference("3mf_core_2015", "3MF Consortium", 2015, "3D Manufacturing Format, core specification", "3MF Consortium",
               note="package, unit, objects, components, build items; from memory", read="not read"),
+    Reference("iso_273", "ISO", 1979, "Fasteners, clearance holes for bolts and screws",
+              "International Organization for Standardization, ISO 273:1979",
+              note="diameters of the fine, medium and coarse series from M3 to M24; from memory", read="not read"),
     # --- surfaces through points --------------------------------------------------------------
     Reference("pottmann_randrup_1998", "H. Pottmann, T. Randrup", 1998, "Rotational and helical surface approximation "
               "for reverse engineering", "Computing 60(4):307-322", doi="10.1007/BF02684378",

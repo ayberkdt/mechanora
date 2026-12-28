@@ -23,7 +23,8 @@ from xml.etree import ElementTree
 
 import numpy as np
 
-from toporlogy.cad.kernel import occ
+from toporlogy.cad._trial import trouble
+from toporlogy.cad.kernel import brep_shape
 from toporlogy.cad.model import CadPart, cad_part
 from toporlogy.core.digest import file_digest
 
@@ -189,20 +190,20 @@ def _dimensions(d: ElementTree.Element, o: FcObject) -> dict[str, float]:
     return out
 
 
-def stored_shapes(path: str | Path) -> Iterator[tuple[FcObject, CadPart]]:
-    """Every object of a document that has a shape with faces, and that shape as it was saved."""
-    import tempfile
+def stored_shapes(path: str | Path, limit: float | None = None) -> Iterator[tuple[FcObject, CadPart | None]]:
+    """Every object of a document that has a shape with faces, and that shape as it was saved; None in place of a
+    shape that is in the file but that the kernel cannot read. ``limit``: as in
+    :func:`toporlogy.cad.files.read_cad`."""
     doc = look_into(path)
-    K = occ()
-    with zipfile.ZipFile(path) as z, tempfile.TemporaryDirectory() as folder:
+    why = None if limit is None else trouble(path, limit)
+    if why is not None:
+        raise FcStdError(f"{Path(path).name}: {why}")
+    with zipfile.ZipFile(path) as z:
+        names = set(z.namelist())
         for o in doc.objects:
-            if o.shape is None or o.shape not in z.namelist() or z.getinfo(o.shape).file_size == 0:
+            if o.shape is None or o.shape not in names or z.getinfo(o.shape).file_size == 0:
                 continue
-            f = Path(folder) / "shape.brp"
-            f.write_bytes(z.read(o.shape))
-            shape = K.TopoDS_Shape()
-            if not K.BRepTools.Read_s(shape, str(f), K.BRep_Builder()) or shape.IsNull():
-                continue
-            part = cad_part(shape, o.label)
-            if part.faces:
+            shape = brep_shape(z.read(o.shape), o.shape.lower().endswith(".bin"))
+            part = None if shape is None else cad_part(shape, o.label)
+            if part is None or part.faces:
                 yield o, part

@@ -17,7 +17,8 @@ faces and the solids. If the kernel dropped one, ``left_out`` says so.
 curves on surfaces, which it does for every file. What is wrong with a shape is found by
 :func:`toporlogy.cad.findings.examine`.
 
-STEP, IGES and BREP files hold no code. A crash of the kernel ends the process that reads."""
+STEP, IGES and BREP files hold no code. A damaged file can crash the kernel, and with it the process that reads, or
+keep it reading for ever: ``read_cad(path, limit=60)`` has it read in a process of its own first."""
 from __future__ import annotations
 
 import re
@@ -28,10 +29,11 @@ from typing import Any
 
 import numpy as np
 
+from toporlogy.cad._trial import trouble
 from toporlogy.cad.assembly import CadAssembly, CadNode
-from toporlogy.cad.kernel import cad_kernel, occ
+from toporlogy.cad.kernel import brep_shape, cad_kernel, occ
 from toporlogy.cad.model import CadPart, _trsf, cad_part, placement_error
-from toporlogy.cad.step_text import StepText
+from toporlogy.cad.step_text import StepError, StepText
 from toporlogy.core.digest import file_digest
 
 __all__ = ["CadFileError", "CadSource", "LeftOut", "read_cad", "write_cad"]
@@ -115,9 +117,12 @@ def _document() -> Any:
     return doc
 
 
-def read_cad(path: str | Path, unit: str | None = None) -> CadAssembly:
+def read_cad(path: str | Path, unit: str | None = None, limit: float | None = None) -> CadAssembly:
     """The parts of a CAD file and how they stand together. ``unit``: for a file that states none (BREP), what its
-    numbers mean: "mm" (taken when nothing is said), "m", "cm", "um", "inch", "ft"."""
+    numbers mean: "mm" (taken when nothing is said), "m", "cm", "um", "inch", "ft".
+
+    ``limit``: seconds. The file is then read in a process of its own first, and one on which the kernel crashes or
+    does not come to an end is a :class:`CadFileError` here and no more; it takes twice the time."""
     p = Path(path)
     kind = KINDS.get(p.suffix.lower())
     if kind is None:
@@ -128,12 +133,21 @@ def read_cad(path: str | Path, unit: str | None = None) -> CadAssembly:
     if unit is not None and (kind != "BREP" or unit not in UNITS):
         raise CadFileError(f"{p.name}: the file states its own unit" if kind != "BREP" else
                            f"unit: one of {', '.join(UNITS)}")
-    return _read_brep(p, unit or "mm") if kind == "BREP" else _read_document(p, kind)
+    why = None if limit is None else trouble(p, limit)
+    if why is not None:
+        raise CadFileError(why if p.name in why else f"{p.name}: {why}")
+    try:
+        return _read_brep(p, unit or "mm") if kind == "BREP" else _read_document(p, kind)
+    except StepError as e:
+        raise CadFileError(str(e) if p.name in str(e) else f"{p.name}: {e}") from e
 
 
 def _read_document(p: Path, kind: str) -> CadAssembly:
     K = occ()
     text = StepText.read(p) if kind == "STEP" else None
+    if text is not None and text.missing:                                     # the kernel follows a pointer to nothing
+        raise CadFileError(f"{p.name} is damaged: it names {len(text.missing)} entities that it does not hold, "
+                           f"#{text.missing[0]} is the first")
     K.Interface_Static.SetCVal_s("xstep.cascade.unit", "MM")
     before = K.Interface_Static.IVal_s("read.stepcaf.subshapes.name")
     K.Interface_Static.SetIVal_s("read.stepcaf.subshapes.name", 1)
@@ -393,8 +407,8 @@ def _declared(text: StepText) -> dict[str, dict[str, Any]]:
 
 def _read_brep(p: Path, unit: str) -> CadAssembly:
     K = occ()
-    shape = K.TopoDS_Shape()
-    if not K.BRepTools.Read_s(shape, str(p), K.BRep_Builder()) or shape.IsNull():
+    shape = brep_shape(p.read_bytes())
+    if shape is None:
         raise CadFileError(f"{p.name}: the kernel cannot read this BREP file")
     size = {"mm": 1.0, "m": 1000.0, "cm": 10.0, "um": 1e-3, "inch": 25.4, "ft": 304.8}[unit]
     if size != 1.0:

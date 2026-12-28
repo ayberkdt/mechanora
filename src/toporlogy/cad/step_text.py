@@ -42,6 +42,7 @@ _ENTITY = re.compile(rb"#(\d+)\s*=\s*")
 _TOKEN = re.compile(r"\s*(?:(?P<str>'(?:[^']|'')*')|(?P<ref>#\d+)|(?P<num>[-+]?\d+(?:\.\d*)?(?:[eE][-+]?\d+)?)"
                     r"|(?P<enum>\.[A-Za-z0-9_]+\.)|(?P<name>[A-Za-z_][A-Za-z0-9_\-]*)|(?P<bin>\"[0-9A-Fa-f]*\")"
                     r"|(?P<p>[(),$*]))")
+_REF, _QUOTED = re.compile(r"#(\d+)"), re.compile(r"'(?:[^']|'')*'")
 _X2 = re.compile(r"\\X2\\([0-9A-Fa-f]*)\\X0\\")
 _X = re.compile(r"\\X\\([0-9A-Fa-f]{2})")
 METRES = {"METRE": 1.0, "INCH": 0.0254, "FOOT": 0.3048, "MIL": 2.54e-5}
@@ -141,6 +142,14 @@ class StepText:
         return self._read[i]
 
     # ------------------------------------------------------------------------------------------ kinds of entities
+    @cached_property
+    def missing(self) -> tuple[int, ...]:
+        """Numbers of entities that others name and that the file does not hold; a sound file has none."""
+        named: set[str] = set()
+        for s in self.raw.values():
+            named.update(_REF.findall(_QUOTED.sub("", s) if "'" in s else s))
+        return tuple(sorted({int(n) for n in named} - self.raw.keys()))
+
     @cached_property
     def kinds(self) -> Counter[str]:
         """How many entities of each type there are; one of several types counts for each."""

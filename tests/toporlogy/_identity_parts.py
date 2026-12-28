@@ -125,6 +125,49 @@ def _wedge_roles(v: dict[str, float]) -> dict[str, Any]:
     return {**{k: near(p) for k, p in mid.items()}, "below": plane(2, 0, -1), "above": plane(2, v["h"], 1), "hole": hole(2, v["a"] / 2, v["b"] / 2)}
 
 
+def _flange(K: Any, v: dict[str, float]) -> Any:
+    """Drawn after the thresholds were fixed: a flange with a neck, a ring of six holes and a groove."""
+    s = cut(K, fuse(K, rod(K, v["R"], v["t"]), rod(K, v["n"], v["t"] + v["k"])), rod(K, v["b"], 200, (0, 0, -50)))
+    P = v["b"] + 0.5 * (v["R"] + v["n"]) - v["b"]
+    s = cut(K, s, *(rod(K, v["h"], 60, (P * np.cos(a), P * np.sin(a), -20)) for a in np.arange(6) * np.pi / 3 + 0.2))
+    return cut(K, s, cut(K, rod(K, v["b"] + 0.7 * (v["n"] - v["b"]), 1.0, (0, 0, v["t"] + v["k"] - 1.0)), rod(K, v["b"] + 0.3 * (v["n"] - v["b"]), 3.0, (0, 0, v["t"] + v["k"] - 2.0))))
+
+
+def _flange_roles(v: dict[str, float]) -> dict[str, Any]:
+    t, k = v["t"], v["k"]
+    P = 0.5 * (v["R"] + v["n"])
+    ring = lambda r, inside: (lambda f: f.kind == "cylinder" and f.inside is inside and abs(f.form.radius - r) < 1e-9 and np.hypot(*f.form.origin[:2]) < 1e-6)     # noqa: E731
+    edge = lambda f, a, b: abs(f.area - np.pi * (b * b - a * a)) < 1e-6 * f.area                                                                              # noqa: E731
+    g0, g1 = v["b"] + 0.3 * (v["n"] - v["b"]), v["b"] + 0.7 * (v["n"] - v["b"])
+    return {"below": plane(2, 0, -1), "flange above": plane(2, t, 1), "rim": ring(v["R"], True), "neck": ring(v["n"], True), "bore": ring(v["b"], False),
+            "groove floor": plane(2, t + k - 1.0, 1), "inner lip": lambda f: plane(2, t + k, 1)(f) and edge(f, v["b"], g0), "outer lip": lambda f: plane(2, t + k, 1)(f) and edge(f, g1, v["n"]),
+            **{f"hole {i}": hole(2, P * np.cos(a), P * np.sin(a)) for i, a in enumerate(np.arange(6) * np.pi / 3 + 0.2)}}
+
+
+def _tee(K: Any, v: dict[str, float]) -> Any:
+    """Drawn after the thresholds were fixed: a tee with two different slots in its web and one bevelled corner."""
+    s = fuse(K, box(K, v["w"], v["L"], v["t"], (-v["w"] / 2, 0, 0)), box(K, v["s"], v["L"], v["h"], (-v["s"] / 2, 0, 0)))
+    s = cut(K, s, box(K, 60, v["p"], v["q"], (-30, v["L"] * 0.2, v["h"] * 0.5)), box(K, 60, v["p"] * 1.5, v["q"], (-30, v["L"] * 0.6, v["h"] * 0.5)))
+    f = K.BRepFilletAPI_MakeChamfer(s)
+    from _cad_samples import edges_of
+    for e in edges_of(K, s):
+        c = K.BRepAdaptor_Curve(e)
+        p = c.Value(0.5 * (c.FirstParameter() + c.LastParameter()))
+        if abs(p.X() - v["w"] / 2) < 1e-9 and abs(p.Y()) < 1e-9 and abs(p.Z() - v["t"] / 2) < 1e-9:
+            f.Add(v["c"], e)
+    return f.Shape()
+
+
+def _tee_roles(v: dict[str, float]) -> dict[str, Any]:
+    w, L, t, h, s, p, q = (v[k] for k in ("w", "L", "t", "h", "s", "p", "q"))
+    a, b, z = L * 0.2, L * 0.6, h * 0.5
+    return {"below": plane(2, 0, -1), "crest": plane(2, h, 1), "web 0": plane(0, -s / 2, -1), "web 1": plane(0, s / 2, 1), "edge 0": plane(0, -w / 2, -1), "edge 1": plane(0, w / 2, 1),
+            "flange 0": plane(2, t, 1, hi=(0, None, None)), "flange 1": plane(2, t, 1, lo=(0, None, None)), "back": plane(1, L, 1), "front": plane(1, 0, -1),
+            "slot A floor": plane(2, z, 1, hi=(None, b, None)), "slot B floor": plane(2, z, 1, lo=(None, b, None)), "slot A roof": plane(2, z + q, -1, hi=(None, b, None)),
+            "slot B roof": plane(2, z + q, -1, lo=(None, b, None)), "slot A end": plane(1, a, 1), "slot B end": plane(1, b + 1.5 * p, -1),
+            "bevel": lambda f: f.kind == "plane" and abs(abs(f.form.axis[0]) - 0.5 ** 0.5) < 1e-6}
+
+
 DRAWINGS = (
     Drawing("plate with four holes", _plate, _plate_roles, {"w": (60, 140), "d": (50, 100), "t": (4, 15), "hole": (4, 12), "m": (9, 20)}),
     Drawing("angle bracket", _angle, _angle_roles, {"w": (50, 110), "d": (40, 80), "h": (40, 110), "t": (4, 9), "r": (1, 6), "e": (12, 20), "hole": (4, 10), "bore": (6, 16)}),
@@ -132,4 +175,6 @@ DRAWINGS = (
     Drawing("channel with a rib", _channel, _channel_roles, {"w": (40, 90), "h": (25, 60), "g": (25, 60), "t": (2, 5), "L": (80, 200), "y": (20, 50), "s": (2, 6)}),
     Drawing("housing", _housing, _housing_roles, {"a": (70, 130), "b": (50, 90), "h": (30, 60), "t": (3, 7), "f": (3, 8), "R": (6, 9), "r": (2, 4), "k": (6, 14), "deep": (3, 5), "x": (22, 40), "u": (10, 25), "q": (6, 12)}),
     Drawing("five sides", _wedge, _wedge_roles, {"a": (30, 60), "b": (25, 60), "p": (5, 20), "q": (8, 25), "n": (3, 20), "h": (5, 25), "r": (3, 8)}),
+    Drawing("flange", _flange, _flange_roles, {"R": (45, 80), "n": (22, 32), "b": (8, 16), "t": (6, 16), "k": (10, 40), "h": (2, 5)}),
+    Drawing("slotted tee", _tee, _tee_roles, {"w": (40, 90), "L": (100, 220), "t": (3, 8), "s": (3, 7), "h": (30, 70), "p": (10, 18), "q": (5, 9), "c": (4, 9)}),
 )

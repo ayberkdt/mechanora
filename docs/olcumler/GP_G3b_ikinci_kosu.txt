@@ -1,0 +1,43 @@
+GP_G3b: second run after the rule for twins was changed, 29 Dec 2026, venvfull (Python 3.13, OCP 8.0.1.2, FreeCAD 1.1.4)
+......................                                                   [100%]
+==================================== PASSES ====================================
+_______ test_id1_no_wrong_face_in_random_changes[plate with four holes] ________
+----------------------------- Captured stdout call -----------------------------
+@@ plate with four holes: 952 of 1000 found, 0 wrong, 0 skipped, {'found': 952, 'ambiguous': 48}
+___________ test_id1_no_wrong_face_in_random_changes[angle bracket] ____________
+----------------------------- Captured stdout call -----------------------------
+@@ angle bracket: 1196 of 1200 found, 0 wrong, 0 skipped, {'found': 1196, 'ambiguous': 4}
+___________ test_id1_no_wrong_face_in_random_changes[stepped shaft] ____________
+----------------------------- Captured stdout call -----------------------------
+@@ stepped shaft: 786 of 800 found, 0 wrong, 0 skipped, {'found': 786, 'ambiguous': 14}
+_________ test_id1_no_wrong_face_in_random_changes[channel with a rib] _________
+----------------------------- Captured stdout call -----------------------------
+@@ channel with a rib: 1101 of 1200 found, 0 wrong, 0 skipped, {'found': 1101, 'ambiguous': 99}
+______________ test_id1_no_wrong_face_in_random_changes[housing] _______________
+----------------------------- Captured stdout call -----------------------------
+@@ housing: 1700 of 1700 found, 0 wrong, 0 skipped, {'found': 1700}
+_____________ test_id1_no_wrong_face_in_random_changes[five sides] _____________
+----------------------------- Captured stdout call -----------------------------
+@@ five sides: 800 of 800 found, 0 wrong, 0 skipped, {'found': 800}
+_______________ test_id1_no_wrong_face_in_random_changes[flange] _______________
+----------------------------- Captured stdout call -----------------------------
+@@ flange: 1129 of 1400 found, 0 wrong, 0 skipped, {'found': 1129, 'ambiguous': 271}
+____________ test_id1_no_wrong_face_in_random_changes[slotted tee] _____________
+----------------------------- Captured stdout call -----------------------------
+@@ slotted tee: 1700 of 1700 found, 0 wrong, 0 skipped, {'found': 1700}
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      16 passed
+freecad  VERIFIED      1 passed
+22 passed in 135.10s (0:02:15)
+real	2m22.010s
+user	1m8.737s
+sys	0m1.430s

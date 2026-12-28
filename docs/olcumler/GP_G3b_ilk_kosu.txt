@@ -1,0 +1,117 @@
+F................F.F                                                     [100%]
+=================================== FAILURES ===================================
+_______________________ test_ad1_angles_of_the_material ________________________
+
+K = <module 'toporlogy.cad._occ' from '/home/claude/toporlogy/src/toporlogy/cad/_occ.py'>
+
+    @cad_test
+    def test_ad1_angles_of_the_material(K):
+        from toporlogy.cad.adjacency import FaceGraph
+        from toporlogy.cad.model import cad_part
+        parts = {k.name: k.shape for k in known_parts(K)}
+        slope = math.atan(2 / 7)
+        want = {"box": {pi / 2}, "frustum": {pi / 2 + slope, pi / 2 - slope}, "cone with a tip": {pi / 2 - math.atan(3 / 7)}, "elliptic prism": {pi / 2}, "tube": {pi / 2}}
+        block = box(K, 60, 60, 60, (-20, -20, -20))
+        for name, angles in want.items():
+            own = FaceGraph(cad_part(parts[name], name))
+            got = [e.angle for e in own.edges.values()]
+            assert got and all(min(abs(g - a) for a in angles) < 1e-9 for g in got) and all(e.kind == "convex" and e.high - e.low < 1e-9 for e in own.edges.values()), name
+            shape = cut(K, block, parts[name])                                    # the part as a cavity: every angle is the rest of the full turn
+            hollow = cad_part(shape, "hollow")
+            outer = set(hollow.shells[hollow.solids[0].shells[0]].faces)
+            inner = [e for e in FaceGraph(hollow).edges.values() if not {(e.faces[0], hollow.faces[e.faces[0]].sense)} & outer]
+>           assert len(inner) == len(got) and all(min(abs(e.angle - (2 * pi - a)) for a in angles) < 1e-9 and e.kind == "concave" for e in inner), name
+E           AssertionError: box
+E           assert (0 == 12)
+E            +  where 0 = len([])
+E            +  and   12 = len([1.5707963267948966, 1.5707963267948966, 1.5707963267948966, 1.5707963267948966, 1.5707963267948966, 1.5707963267948966, ...])
+
+tests/toporlogy/test_cad_identity.py:39: AssertionError
+________________ test_id4_a_hole_near_the_old_place_of_its_twin ________________
+
+K = <module 'toporlogy.cad._occ' from '/home/claude/toporlogy/src/toporlogy/cad/_occ.py'>
+
+    @cad_test
+    def test_id4_a_hole_near_the_old_place_of_its_twin(K):
+        from toporlogy.cad.identity import remember
+        from toporlogy.cad.model import cad_part
+        draw = lambda x, y: cad_part(cut(K, box(K, 100, 40, 10), rod(K, 4, 30, (x, 20, -5)), rod(K, 4, 30, (y, 20, -5))), "p")                    # noqa: E731
+        at = lambda p, x: next(f.id for f in p.faces if f.kind == "cylinder" and abs(f.form.origin[0] - x) < 1e-6)                             # noqa: E731
+        a = draw(20, 60)
+        m = remember(a, {"one": at(a, 20), "two": at(a, 60)})
+        b = draw(50, 90)                                                        # both moved: 'one' is now nearer to where 'two' was
+        got = m.find(b)
+        assert all(x.state != "found" or x.face == at(b, {"one": 50, "two": 90}[k]) for k, x in got.items())
+        assert got["one"].state == "ambiguous"
+        c = draw(24, 57)
+        got = m.find(c)
+>       assert {k: (x.state, x.face) for k, x in got.items()} == {"one": ("found", at(c, 24)), "two": ("found", at(c, 57))}
+E       AssertionError: assert {'one': ('amb...guous', None)} == {'one': ('fou... ('found', 7)}
+E         
+E         Differing items:
+E         {'two': ('ambiguous', None)} != {'two': ('found', 7)}
+E         {'one': ('ambiguous', None)} != {'one': ('found', 6)}
+E         Use -v to get more diff
+
+tests/toporlogy/test_cad_identity.py:242: AssertionError
+__________________________ test_id6_memory_in_a_file ___________________________
+
+K = <module 'toporlogy.cad._occ' from '/home/claude/toporlogy/src/toporlogy/cad/_occ.py'>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2888/test_id6_memory_in_a_file0')
+
+    @cad_test
+    def test_id6_memory_in_a_file(K, tmp_path):
+        from toporlogy.cad.identity import FaceMemory, remember
+        from toporlogy.cad.model import cad_part
+        d = DRAWINGS[1]
+        v = {k: 0.5 * (a + b) for k, (a, b) in d.ranges.items()}
+        a, b = cad_part(d.draw(K, v), "a"), cad_part(d.draw(K, {**v, "w": 100.0, "t": 8.0}), "b")
+        m = remember(a, roles_of(d, a, v))
+        n = FaceMemory.from_json(m.to_json(tmp_path / "m.json"))
+>       assert n.roles == dict(m.roles) and n.find(b) == m.find(b) and all(x.state == "found" for x in m.find(a).values())
+E       AssertionError: assert ({'foot below'...fore': 0, ...} == {'foot below'...fore': 0, ...}
+E         
+E         Omitting 12 identical items, use -vv to show
+E         Use -v to get more diff and {'foot below'...face 0'), ...} == {'foot below'...face 0'), ...}
+E         
+E         Omitting 12 identical items, use -vv to show
+E         Use -v to get more diff and False)
+E        +  where False = all(<generator object test_id6_memory_in_a_file.<locals>.<genexpr> at 0x7f4a0edc3c60>)
+
+tests/toporlogy/test_cad_identity.py:299: AssertionError
+==================================== PASSES ====================================
+_______ test_id1_no_wrong_face_in_random_changes[plate with four holes] ________
+----------------------------- Captured stdout call -----------------------------
+@@ plate with four holes: 892 of 1000 found, 0 wrong, 0 skipped, {'found': 892, 'ambiguous': 108}
+___________ test_id1_no_wrong_face_in_random_changes[angle bracket] ____________
+----------------------------- Captured stdout call -----------------------------
+@@ angle bracket: 1000 of 1200 found, 0 wrong, 0 skipped, {'found': 1000, 'ambiguous': 200}
+___________ test_id1_no_wrong_face_in_random_changes[stepped shaft] ____________
+----------------------------- Captured stdout call -----------------------------
+@@ stepped shaft: 787 of 800 found, 0 wrong, 0 skipped, {'found': 787, 'ambiguous': 13}
+_________ test_id1_no_wrong_face_in_random_changes[channel with a rib] _________
+----------------------------- Captured stdout call -----------------------------
+@@ channel with a rib: 1037 of 1200 found, 0 wrong, 0 skipped, {'found': 1037, 'ambiguous': 163}
+______________ test_id1_no_wrong_face_in_random_changes[housing] _______________
+----------------------------- Captured stdout call -----------------------------
+@@ housing: 1700 of 1700 found, 0 wrong, 0 skipped, {'found': 1700}
+_____________ test_id1_no_wrong_face_in_random_changes[five sides] _____________
+----------------------------- Captured stdout call -----------------------------
+@@ five sides: 800 of 800 found, 0 wrong, 0 skipped, {'found': 800}
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        11 passed, 3 FAILED
+freecad  VERIFIED      1 passed
+3 failed, 17 passed in 43.31s
+
+real	0m48.793s
+user	0m41.783s
+sys	0m1.276s
