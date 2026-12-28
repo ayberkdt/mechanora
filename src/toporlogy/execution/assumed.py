@@ -220,8 +220,10 @@ def _material(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
 def _unwarmed(o: Outcome, r: Mapping[str, Any]) -> _Row:
     """What the plastic work would do to the temperature if it stayed where it is made."""
     name, spec = "work_warms_nothing", o.analysis.spec
-    rows = [(c.get("largest plastic strain", 0.0) * c["largest von Mises stress"] / (m["rho"] * m["c"]), k)
-            for k, c in r["cases"].items() for m in spec["materials"].values() if m["rho"] and m.get("c")]
+    seen = (r["heat"]["coldest"], r["heat"]["hottest"]) if r.get("heat") else None
+    holds = [q for q in (o.analysis.heat_per_volume(m, seen) for m in spec["materials"]) if q is not None]
+    rows = [(c.get("largest plastic strain", 0.0) * c["largest von Mises stress"] / q, k)
+            for k, c in r["cases"].items() for q in holds]
     if not rows:
         return name, OPEN, "history.heating needs the density and the specific heat `c` of the material"
     most, case = max(rows)

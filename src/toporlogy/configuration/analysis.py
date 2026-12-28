@@ -952,6 +952,18 @@ class Analysis:
         """The heat goes along with the history, ``history.heating``."""
         return self.spec["history"] is not None and self.spec["history"]["heating"] is not None
 
+    def heat_per_volume(self, name: str, between: tuple[float, float] | None = None) -> float | None:
+        """The least density times specific heat of a material between two temperatures of the file (None: wherever its
+        law is valid); None: one of the two is not given."""
+        v, zero = self.spec["materials"][name], 0.0 if self.units is None else self.units.temperature_offset
+        if not v["rho"] or v.get("c") is None:
+            return None
+        law = _of_temperature(v["c"], CAPACITY_UNITS[0], self.units, zero, v["rho"])
+        if not isinstance(law, PropertyFunction):
+            return float(law)
+        low, high = law.domain if between is None else np.clip(np.add(between, zero), *law.domain)
+        return float(np.min(law.value(np.linspace(low, high, 101))))
+
     def heated(self, part: PartHistory) -> HistorySolution:
         """``history.heating``: the history with the heat of its own work (:mod:`toporlogy.fem.mesh.self_heating`); the
         model gets the temperatures."""
