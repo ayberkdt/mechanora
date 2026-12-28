@@ -477,6 +477,50 @@ Measured behaviour, the five pre-registered checks that failed, and an MBB demon
 injection, modularity measure): [`kesif_saglamlik.md`](docs/olcumler/kesif_saglamlik.md). Sources, with what was read of each:
 [`kesif_kaynakca.md`](docs/olcumler/kesif_kaynakca.md).
 
+## Limits that hold on the finished part
+
+Densities can hold every limit that the part made of them breaks. In `examples/research/strong_mbb2d.yaml` the first
+part had 1.48 times the stress that was allowed. So the limits of a design are asked for again on the part:
+
+- **The part.** `post: [{type: returned_part}]` cuts it out of the mesh along the outline of the design, with the loads
+  and supports of the file on faces of the same names, and calculates every limit on cells that are halved until the
+  values change by less than `within`. The last value plus its last change is held against the limit. With `rounds` the
+  design goes on with stresses that are corrected where the part broke a limit; the beam needs one such round.
+- **Why a run ended.** `run: {kkt_tol: 1.0e-4}` stops at the conditions of an optimum instead of at a small step.
+  `summary.json` says which of the two it was, that the count of iterations ran out, or that the constraints cannot be
+  met together.
+- **Derivatives.** Every response states its quantity, its assumptions and where it has no derivative.
+  `python -m toporlogy validate FILE --derivatives` holds all derivatives of a file against differences first.
+- **What can be a limit** besides compliance, volume, stress, displacement and frequency: life under blocks of load and
+  under starts and stops, buckling also because of heat, the stress while a part warms up, and the probability that a
+  limit is missed (`reliability`). From Python also the load at which a structure with a crooked shape gives way
+  (`optimization.collapse`), the sound that a panel lets through (`optimization.sound`), and divergence and flutter of
+  a wing (`optimization.flutter`).
+- **Outlines and sections** instead of densities: `shape_study` and `sizing_study`, from Python.
+- **An audit** of a stored design: `optimization.audit` builds its study anew, compares every stored value, tests the
+  derivatives, puts the values of the part and their errors beside them, and gives a rival the same number of
+  evaluations.
+
+| Example | What came out |
+|---|---|
+| [`arch_against_collapse.py`](examples/foundations/arch_against_collapse.py) | an arch for 100 N: 16.6 g with one width, 14.9 g designed by its collapse load; the 7.6 g that linear buckling asks for give way at 39 N |
+| [`tailored_wing.py`](examples/foundations/tailored_wing.py) | a wing swept forward without divergence and flutter below 30 m/s: 37.5 g with equal plies, 26.3 g balanced, 24.4 g with free angles |
+| [`quiet_panel.py`](examples/foundations/quiet_panel.py) | a stepped panel keeps back 21.2 dB between 100 and 300 Hz, the even one of the same mass 17.2 dB |
+
+None of these was made or measured. What was asked before the first run, what came out and what was missed:
+[gate G5](docs/foundation_plan/gates/G5.md).
+
+### Six parts from the load to the design
+
+[`examples/demonstrators/`](examples/demonstrators) takes six parts through the whole library, each with one file of
+numbers and targets that was written before the first run: the support of an instrument box, a composite wing, a
+sandwich panel, a shaft with a disc, a bolted joint and an optimized bracket. Where it is possible another program
+calculates the same mesh. The reports, with the targets that were missed: [demonstrators](docs/foundation_plan/demos/README.md).
+
+```powershell
+python examples/demonstrators/a_equipment_support.py --reduced
+```
+
 ## Architecture
 
 The library follows the optimisation pipeline. Every stage is a module that can be used alone or replaced. Every

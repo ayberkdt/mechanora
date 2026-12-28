@@ -168,10 +168,11 @@ def run(d: Demonstrator) -> None:
         beam = Frame(X, np.column_stack([np.arange(n), np.arange(1, n + 1)]), Section(
             A, w.D / E, w.D / E, 1e-12, ky=w.S / (G * A), kz=w.S / (G * A)), Elastic(E, 0.3, rho=w.m / A))
         beam.fix([0], "x").fix([n], "x").fix([0], "y")
-        air2, coming2 = qp.duct(S["air"], gap=gap)
+        thin = 1e-4                                                          # the beam has no thickness for the air
+        air2, coming2 = qp.duct(S["air"], gap=thin)
         single = WetStructure(beam, air2, P["loss"])
-        single.join(qp.beside(qp.MIDDLE - gap), ("L2", beam.members), "front", reach=0.2)
-        single.join(qp.beside(qp.MIDDLE + gap), ("L2", beam.members), "back", reach=0.2)
+        single.join(qp.beside(qp.MIDDLE - thin), ("L2", beam.members), "front", reach=0.2)
+        single.join(qp.beside(qp.MIDDLE + thin), ("L2", beam.members), "back", reach=0.2)
         a, b, left = [], [], 0.0
         for x in listed:
             p = layers.at(float(x))

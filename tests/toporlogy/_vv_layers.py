@@ -134,6 +134,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_reliability.py": ("AN", "OG", "E2E"), "test_shape_and_sizes.py": ("AN", "MP", "OG"),
     "test_black_and_white.py": ("AN", "MP", "OG", "E2E"), "test_heat_as_a_limit.py": ("AN", "OG", "E2E"), "test_sound_of_a_design.py": ("AN", "OG", "E2E"), "test_wings_as_a_design.py": ("AN", "OG", "E2E"),
     "test_limit_states_of_a_design.py": ("AN", "OG", "E2E"), "test_audit_of_a_design.py": ("AN", "OG", "E2E"),
+    "test_demonstrators.py": ("E2E", "IS", "AN"),
     "test_timoshenko_cantilever.py": ("AN",), "test_anisotropy.py": ("U", "MP"), "test_linear_elastic.py": ("U", "MP"),
     "test_tensor.py": ("U",), "test_stress_recovery.py": ("EL", "AN"), "test_stress_singularity.py": ("AN",),
     "test_stress_lbracket.py": ("OG", "E2E"),

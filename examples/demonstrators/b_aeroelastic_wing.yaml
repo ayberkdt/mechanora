@@ -27,7 +27,7 @@ targets:
   - {id: B8, what: "largest growth of a followed motion below the required speed", value: largest growth, upper: 0.0, reason: "stable means that all of them fall"}
   - {id: B9, what: "after a push at 0.95 and 1.05 of the flutter speed: late over early size, below", value: push below, upper: 0.9, reason: "time and frequency have to say the same"}
   - {id: B10, what: "the same above", value: push above, lower: 1.1, reason: "time and frequency have to say the same"}
-  - {id: B11, what: "gust: energy that is missing over the work of the air", value: gust energy, upper: 1.0e-3, reason: "trapezoidal rule over the steps"}
+  - {id: B11, what: "gust, the same plies without sweep: energy that is missing over the work of the air", value: gust energy, upper: 1.0e-3, reason: "trapezoidal rule over the steps"}
   - {id: B12, what: "gust: largest deflection of the tip with 8 modes against twice as many", value: gust tip, against: gust tip more modes, within: 0.02, reason: "convergence"}
   - {id: B13, what: "flutter speed with the doublets of PanelAero on the same panels", value: tailored flutter, against: panelaero flutter, within: 0.02, reason: "another program; 1 percent for a plain wing (FD_E03)"}
   - {id: B14, what: "mass of the tailored wing over the balanced one", value: mass ratio, upper: 0.96, reason: "7 percent were found (FD_E07)"}
@@ -36,6 +36,7 @@ assumed:
   - "Plies of any thickness and angle: a lay-up that can be made has whole plies."
   - "Air without viscosity and thickness of the wing, attached flow, no shock waves, no tunnel walls; no damping in the structure."
 open:
+  - "A gust on the wing with its sweep: fem/flexible_wing.py has gusts only for strips that all meet it at once. Changed after the first run, which stopped there."
   - "Buckling of a skin panel: a plate wing has none."
   - "AGARD 445.6 is compared in FD_E03 with numbers that were not read in the report; it is not repeated here."
   - "Twist and camber of the wing, a fuselage, control surfaces."

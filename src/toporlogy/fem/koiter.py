@@ -60,8 +60,8 @@ from toporlogy.fem.cubic_model import StVKSolid
 from toporlogy.references import cite
 from toporlogy.solvers.eigen_count import certified_modes
 
-__all__ = ["CriticalState", "PostBuckling", "bordered_solver", "critical_state", "second_force", "shape_fields",
-           "stress_stiffness"]
+__all__ = ["CriticalState", "PostBuckling", "bordered_solver", "critical_state", "deviation_norm", "second_force",
+           "shape_fields", "stress_stiffness"]
 
 
 

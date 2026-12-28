@@ -6,8 +6,9 @@ plan that are not calculated, with the reason. It is written before the first ru
 
 The script goes through its stages on one part and puts every number that it finds under a name. A target compares two
 of them, or one with a limit. A number that is not there, because a program is not installed or a stage was left out,
-makes a target NOT VERIFIED and never PASS. ``by`` says where a number comes from: this library, a closed form, another
-program, a measurement. None of the six has a measurement of its own part, and each report says so.
+or that stands beside a zero, makes a target NOT VERIFIED and never PASS. ``by`` says where a number comes from: this
+library, a closed form, another program, a measurement. None of the six has a measurement of its own part, and each
+report says so.
 
     python examples/demonstrators/a_equipment_support.py                 # the full size
     python examples/demonstrators/a_equipment_support.py --reduced       # coarser, in about a minute
@@ -19,6 +20,7 @@ import hashlib
 import json
 import math
 import platform
+import re
 import time
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
@@ -33,6 +35,15 @@ import yaml
 HERE = Path(__file__).resolve().parent
 OURS, CLOSED, OTHER, MEASURED = "this library", "closed form", "another program", "measurement"
 PASS, FAIL, UNKNOWN = "PASS", "FAIL", "NOT VERIFIED"
+
+
+def _numbers(v: Any) -> Any:
+    """What was read, with 70.0e9 as a number: without a sign after the e it is a word for YAML."""
+    if isinstance(v, dict):
+        return {k: _numbers(q) for k, q in v.items()}
+    if isinstance(v, list):
+        return [_numbers(q) for q in v]
+    return float(v) if isinstance(v, str) and re.fullmatch(r"[-+]?\d+\.?\d*[eE]\d+", v) else v
 
 
 @dataclass(frozen=True)
@@ -50,7 +61,7 @@ class Demonstrator:
     def __init__(self, name: str, reduced: bool = False, out: str | Path | None = None) -> None:
         text = (HERE / f"{name}.yaml").read_text(encoding="utf-8")
         self.name, self.reduced = name, reduced
-        self.frozen: dict[str, Any] = yaml.safe_load(text)
+        self.frozen: dict[str, Any] = _numbers(yaml.safe_load(text))
         self.digest = hashlib.sha256(text.encode()).hexdigest()[:16]
         self.part: dict[str, Any] = self.frozen["part"]
         self.size: dict[str, Any] = self.frozen["sizes"]["reduced" if reduced else "full"]
@@ -90,8 +101,9 @@ class Demonstrator:
             if "against" in t:
                 w = self.values.get(t["against"]) if isinstance(t["against"], str) else Value(
                     float(t["against"]), "", CLOSED, "")
-                if v is not None and w is not None:
-                    row |= {"beside": w.value, "by": w.by, "off": v.value / w.value - 1.0 if w.value else v.value}
+                if v is not None and w is not None:                         # beside a zero there is nothing to compare
+                    off = v.value / w.value - 1.0 if w.value else math.nan
+                    row |= {"beside": w.value, "by": w.by, "off": off if math.isfinite(off) else None}
                 row["limit"] = f"within {t['within']:g}"
                 ok = None if row["off"] is None else abs(row["off"]) <= t["within"]
             else:

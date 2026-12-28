@@ -10,6 +10,9 @@
    "symbol": "toporlogy.fem.koiter.critical_state"
   },
   {
+   "symbol": "toporlogy.fem.koiter.deviation_norm"
+  },
+  {
    "symbol": "toporlogy.fem.koiter.second_force"
   },
   {
@@ -95,9 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.cubic_model.StVKSolid.shapes"
-  },
-  {
-   "symbol": "toporlogy.fem.cubic_model.StVKSolid.on"
   }
  ],
  "citations": [],

@@ -2761,6 +2761,15 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1e-7 (measured 2.5e-11)',
         'fast',
     ),
+    (
+        'shallow_arch_with_a_deviation',
+        'analytic',
+        'test_limit_states_of_a_design.py::test_ls1_a_shallow_arch_by_the_theory_of_shallow_arches',
+        'largest load of clamped arches with L/h = 50, 100 and 200, as drawn and with a deviation',
+        'theory of shallow arches (equilibrium with the crown deflection as parameter)',
+        '2, 0.5 and 0.2 per cent (measured 1.40, 0.26, 0.12)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

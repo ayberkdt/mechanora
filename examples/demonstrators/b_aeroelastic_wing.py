@@ -16,7 +16,11 @@ import numpy as np
 from common import CLOSED, OTHER, Demonstrator, NotInstalled, main
 
 from toporlogy.fem.aeroelastic import TypicalSection
+from toporlogy.fem.flexible_wing import StripAir
 from toporlogy.fem.lifting_surface import LiftingSurface
+from toporlogy.fem.shell import flat_rectangle
+from toporlogy.optimization.flutter import DesignedWing
+from toporlogy.optimization.laminate_design import DesignVariable, LaminateModel, LayUp
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "foundations"))
 import tailored_wing as tw  # noqa: E402
@@ -29,6 +33,21 @@ def numbers(d: Demonstrator, kind: str) -> dict[str, Any]:
     given = d.part["designs"][kind]
     names = tw.wing(kind)[0].names
     return {"kind": kind, "p": np.array([given[n] * (1.0 if n.startswith("angle") else 1e-3) for n in names])}
+
+
+def without_sweep(p: np.ndarray, mesh: tuple[int, int], strips: int) -> tuple[Any, Any, float]:
+    """The same plies on a wing that stands across the wind, with strips of air: all of them meet a gust at once. Its
+    mesh, the wing, and its lowest critical speed, which is lower than that of the wing it was designed for."""
+    m = flat_rectangle(tw.CHORD, tw.SPAN, mesh[1], mesh[0])
+    held = (6 * m.node_sets["bottom"][:, None] + np.arange(6)).ravel()
+    middle = m.nodes[m.facets].mean(axis=1)[:, 1]
+    ups = [LayUp(tw.layers("tailored", h), symmetric=True) for h in (1, 2)]
+    v = [DesignVariable(n, *((-90.0, 90.0) if n.startswith("angle") else (tw.THINNEST, tw.THICKEST)))
+         for n in sorted({n for y in ups for n in y.names})]
+    model = LaminateModel(m, ups, v, held, np.where(middle < 0.5 * tw.SPAN, 0, 1), axis=(0.0, 1.0, 0.0))
+    air = StripAir(np.linspace(0.0, tw.SPAN, strips + 1), 0.0, tw.CHORD)
+    d = DesignedWing(model, air, RHO, np.linspace(8.0, 60.0, 10), 8)
+    return m, d.wing(p), float(d.search(p).speeds[0].speed)
 
 
 def flutter_with_panelaero(wing: Any, near: Any) -> tuple[float, float]:
@@ -121,15 +140,18 @@ def run(d: Demonstrator) -> None:
             r = np.abs(a.response(part * f.speed, RHO, t, start=(np.full(6, 1e-3), np.zeros(6))).q)
             d.put(name, r[1067:].max() / r[400:800].max())
     with d.stage("gust"):
-        g, tip = P["gust"], int(np.argmax(model.shell.mesh.nodes[:, 1]))
-        H = g["chords"] * tw.CHORD / speed
+        g = P["gust"]
+        flat, straight, first = without_sweep(q["p"], tuple(S["mesh"]), S["panels"][1])
+        slow = P["flown"] * d.put("lowest speed without sweep", first, "m/s")
+        tip = int(np.argmax(flat.nodes[:, 1]))
+        H = g["chords"] * tw.CHORD / slow
         t = np.linspace(0.0, 6 * H, 2401)
 
         def shape(x: Any) -> np.ndarray:
             return np.where(x < H, 0.5 * g["speed"] * (1 - np.cos(2 * math.pi * np.asarray(x) / H)), 0.0)
         for k, name in ((8, "gust tip"), (16, "gust tip more modes")):
-            r = wing.in_stream(k).response(speed, RHO, t, gust=shape)
-            Phi = wing.s.on_all(wing.modes(k)[1])[6 * tip + 2]
+            r = straight.in_stream(k).response(slow, RHO, t, gust=shape)
+            Phi = straight.s.on_all(straight.modes(k)[1])[6 * tip + 2]
             d.put(name, np.abs(r.q @ Phi).max(), "m")
             if k == 8:
                 E, work, lost = r.energy.T

@@ -64,19 +64,27 @@ def run(d: Demonstrator) -> None:
         d.put("cells of the part", part.n_cells)
         print(f"    {drawn.name} {file_digest(drawn)[:16]}, design {s['model']}")
         q = part_study(setup.config, part)
+        with_buckling = copy.deepcopy(file)
+        with_buckling["constraints"].append({"response": P["buckling"]})
+        b = part_study(build_setup(with_buckling).config, part)
+        got = b.evaluate(np.ones(b.n_var), gradients=False).values
+        d.put("buckling on the part", next(got[c.key] / c.upper for c in b.constraints if c.key.startswith("buckling")))
         e = as_model(q, part)
         sol = e.solve()
         d.put("reaction error", max(sol.balance(c)["force error"] for c in ("down", "pull")))
-        sizes = measured_sizes(part, P["pitch"], margin=1.0)
+        sizes = measured_sizes(part, S["pitch"], margin=1.0)
         d.put("thinnest wall", sizes.solid_min, "mm")
         d.put("narrowest gap", sizes.void_min, "mm")
     with d.stage("outline a little outside and inside"):
         x = np.load(d.folder / "design" / "result.npz")["x"]
         for level in P["other levels"]:
-            other = returned_part(setup.study, x, level)
-            v = limits_of_the_part(setup.config, other.mesh, 0.03)
+            other = returned_part(setup.study, x, level)                        # the largest piece if it fell apart
+            whole = all(len(other.mesh.facet_sets.get(k, ())) for k in ("bolt", "pin"))
             d.put(f"area at {level:g}", other.share)
-            d.put(f"worst at {level:g}", max(v.value(k) / limits[k] for k in v.meshes[-1]))
+            d.put(f"both holes in one piece at {level:g}", whole)
+            if whole:
+                v = limits_of_the_part(setup.config, other.mesh, 0.03)
+                d.put(f"worst at {level:g}", max(v.value(k) / limits[k] for k in v.meshes[-1]))
     with d.stage("stiffest bracket of the same area"):
         rival = copy.deepcopy(file)
         rival["objective"] = "compliance"

@@ -254,8 +254,8 @@ class _Condensed:
         x, kappa, far = tau.copy(), 1.0, 0
         seen: set[bytes] = set()
         fresh = not tau.any()                                           # the first guess: what lies on each other holds
-        size = float(np.abs(a).max(initial=0.0)) + float(np.abs(self.gap0).max(initial=0.0)) + float(np.abs(pull).max(
-            initial=0.0)) + 1e-300
+        # of the loads, the gaps, the bolts and the last state: loads may have come back to nothing under tight bolts
+        size = sum(float(np.abs(v).max(initial=0.0)) for v in (a, self.gap0, pull, lock, before)) + 1e-300
         last, was = b"", np.inf
         for k in range(_ROUNDS + (0 if any(p.mu > 0.0 for p, _, _ in self.pairs) else min(m, 1000))):
             y = a - C @ x

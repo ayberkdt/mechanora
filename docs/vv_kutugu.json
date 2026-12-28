@@ -2746,6 +2746,36 @@
    "resolution": "beklenti yanlıştı: eşit rijitlikte sessizlik kütle istiyor; SP7 rijitlik koşulu olmadan 4 dB buluyor",
    "record": "docs/foundations/prereg/FD_A06_sound_of_a_design.md",
    "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_limit_states_of_a_design.py::test_ls1_a_third_each_time",
+   "kind": "pre-registered check failed",
+   "model_backend": "sığ kemer kuramı, göçme yükü",
+   "reason": "L/h 100'den 200'e geçerken fark üçte bire değil yarıya iniyor ve işaret değiştiriyor",
+   "risk": "low",
+   "resolution": "kalan, ağın hatası: iki kat hücreyle fark kuramın işaretini alıyor ve % 0,06'ya iniyor (LS1b)",
+   "record": "docs/foundations/prereg/FD_O04_limit_states.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_limit_states_of_a_design.py::test_ls9_with_their_real_widths_in_calculix[one]",
+   "kind": "pre-registered check failed",
+   "model_backend": "göçme yükü, CalculiX tuğlaları",
+   "reason": "tek genişlikli kemerin tuğlaları % 3,4 fazla taşıyor, sınır % 3'tü",
+   "risk": "low",
+   "resolution": "geniş şerit eğilirken serbestçe kıvrılamıyor; Poisson oranı olmadan fark % 0,05 (LS9b). Fark güvenli tarafta",
+   "record": "docs/foundations/prereg/FD_O04_limit_states.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_audit_of_a_design.py::test_ma3_beside_the_stiffest_bracket",
+   "kind": "pre-registered check failed",
+   "model_backend": "ısınan braket, eşit maliyetli rakip",
+   "reason": "yalnız katı olan braket sıcaklığı % 2,1, yorulmayı % 3,1 aşıyor; % 5 bekleniyordu",
+   "risk": "low",
+   "resolution": "dört sınırla tasarlamanın kazancı bu örnekte 2–3 %; sonuç böyle yazıldı",
+   "record": "docs/foundations/prereg/FD_O05_audit.md",
+   "slow": true
   }
  ],
  "skips": [
@@ -3342,6 +3372,13 @@
    "site": "pytest.importorskip(\"panelaero\", reason=\"PanelAero not installed\")",
    "backend": "panelaero",
    "covers": "tasarlanan kanadın çırpınma hızı başka bir programın çift kutuplarıyla",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_limit_states_of_a_design.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "calculix",
+   "covers": "göçme yüküne göre tasarlanan kemerler başka bir programda tuğlalarla",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

@@ -1499,9 +1499,11 @@
    "not_shown": "No other program and no vibration test was compared. Damping is an input.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.base_motion is not the code of the confirmed run"
+   ]
   },
   {
    "id": "larc04",
@@ -2045,7 +2047,8 @@
    "state": "stale",
    "label": "NOT VERIFIED",
    "reasons": [
-    "toporlogy.fem.free_body is not the code of the confirmed run"
+    "toporlogy.fem.free_body is not the code of the confirmed run",
+    "toporlogy.fem.base_motion is not the code of the confirmed run"
    ]
   },
   {
@@ -2379,9 +2382,11 @@
    "not_shown": "Shells, fluid films, parts that turn at different rates, a measured rotor.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.rotating is not the code of the confirmed run"
+   ]
   },
   {
    "id": "vibration_with_large_amplitude",
@@ -3654,9 +3659,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.vibroacoustics is not the code of the confirmed run"
+   ]
   },
   {
    "id": "sound_through_a_wall",
@@ -3698,9 +3705,11 @@
    "not_shown": "Real walls are tested with sound from all sides and in an opening with an edge: neither is here, and no measured transmission loss was compared.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.vibroacoustics is not the code of the confirmed run"
+   ]
   },
   {
    "id": "declared_derivatives",
@@ -4150,6 +4159,84 @@
    ]
   },
   {
+   "id": "limit_states_of_a_design",
+   "statement": "The load at which an imperfect structure gives way, strength, life and buckling are limits of a design, and they hold on the part that is drawn from it, on meshes whose cells are halved until the values settle.",
+   "equation": "K(u) du/ds = f dl/ds; dl/ds = 0; dl = phi' dr / phi' f; v = v(h/2) + |v(h/2) - v(h)|",
+   "written_in": "docs/foundations/prereg/FD_O04_limit_states.md",
+   "assumptions": [
+    "large_rotations_small_strains",
+    "dead_loads",
+    "stress_free_deviation",
+    "linear_elastic",
+    "miner",
+    "proportional_blocks"
+   ],
+   "code": [
+    "toporlogy.optimization.collapse",
+    "toporlogy.optimization.returned_part",
+    "toporlogy.optimization.mesh_responses",
+    "toporlogy.configuration.mesh_post"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_limit_states_of_a_design.py::test_ls1_a_shallow_arch_by_the_theory_of_shallow_arches",
+     "kind": "analytic",
+     "shows": "largest load of a clamped arch of L/h = 200 against the theory of shallow arches, per cent",
+     "number": "0.12",
+     "record": "docs/foundations/prereg/FD_O04_limit_states.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_limit_states_of_a_design.py::test_ls9b_it_is_the_width",
+     "kind": "external_solver",
+     "shows": "three designed arches as bricks in CalculiX without Poisson's ratio, per cent",
+     "number": "0.10",
+     "record": "docs/foundations/prereg/FD_O04_limit_states.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_limit_states_of_a_design.py::test_ls2_derivatives",
+     "kind": "gradient",
+     "shows": "derivatives of the collapse load by the widths of 40 columns, for a given and for the worst deviation, against differences",
+     "number": "1.4e-6",
+     "record": "docs/foundations/prereg/FD_O04_limit_states.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_limit_states_of_a_design.py::test_ls4_fatigue_on_a_general_mesh",
+     "kind": "internal_oracle",
+     "shows": "damage index on a general mesh against the one of the grid",
+     "number": "5.6e-16",
+     "record": "docs/foundations/prereg/FD_O04_limit_states.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "plane arches that stay elastic until they give way; plane parts with loads in blocks",
+   "not_shown": "Yielding during the collapse, collapse out of the plane, and any measured strength, life or collapse of a designed part. A real width bore up to 3.4 per cent more than the plane model.",
+   "sources": [],
+   "gaps": [],
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.optimization.mesh_responses is not the code of the confirmed run",
+    "no confirmed run of toporlogy.optimization.collapse",
+    "no confirmed run of toporlogy.optimization.returned_part",
+    "no confirmed run of toporlogy.configuration.mesh_post",
+    "no result of tests/toporlogy/test_limit_states_of_a_design.py::test_ls1_a_shallow_arch_by_the_theory_of_shallow_arches",
+    "no result of tests/toporlogy/test_limit_states_of_a_design.py::test_ls9b_it_is_the_width",
+    "no result of tests/toporlogy/test_limit_states_of_a_design.py::test_ls2_derivatives",
+    "no result of tests/toporlogy/test_limit_states_of_a_design.py::test_ls4_fatigue_on_a_general_mesh"
+   ]
+  },
+  {
    "id": "wings_as_a_design",
    "statement": "The speeds of divergence and flutter of a flexible wing are limits of a design of its members or plies; their derivatives are those of the whole structure under the exact forces, also where two motions become critical at one speed.",
    "equation": "y^H Z(i w, U) x = 0, dU = Re k y^H (dK - w^2 dM) x",
@@ -4285,9 +4372,10 @@
    "not_shown": "The value of a band belongs to its list of frequencies and is no proof of a maximum between them. The loss factor is an input. No measured transmission loss was compared.",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
+   "state": "stale",
    "label": "NOT VERIFIED",
    "reasons": [
+    "toporlogy.fem.mesh.vibroacoustics is not the code of the confirmed run",
     "no confirmed run of toporlogy.optimization.sound",
     "no confirmed run of toporlogy.optimization.sizing",
     "no result of tests/toporlogy/test_sound_of_a_design.py::test_sp1_a_wall_that_slides",
@@ -5566,9 +5654,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.touching is not the code of the confirmed run"
+   ]
   },
   {
    "id": "bolts_keep_their_length",

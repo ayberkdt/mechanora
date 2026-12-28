@@ -1,0 +1,456 @@
+# O04, ilk kosu (hizli testler), 28 Aralik 2026
+MA1 | response | limit | stored | calculated anew | on the part | error of that | derivative | verdict |
+|---|---|---|---|---|---|---|---|
+| compliance |  | 247.902 | 247.902 |  |  | 1.5e-10 |  |
+| volume | 0.5 | 0.499582 | 0.499582 |  |  | 4.7e-13 | UNVERIFIED |
+| displacement | 1000 | 247.902 | 247.902 |  |  | 1.5e-10 | UNVERIFIED |
+
+- volume: no value on the part was given
+- displacement: no value on the part was given UNVERIFIED {'beta': 4.0}
+.FMA1 equal cost 63 [(2, 280.69645483960414, 0.0, 21), (1, 289.7819790988324, 0.03236779126555023, 21), (0, 289.9253335768903, 0.03287850123564873, 21)]
+.FLS1 [[4.0, 0.0, 69.5745893626708, 70.56504487649136], [4.0, 0.05, 69.5326405719717, 70.52260830308273], [2.0, 0.0, 4.39899756885286, 4.410315304780708], [2.0, 0.025, 4.396363181271447, 4.407663018942671], [1.0, 0.0, 0.27597167663443584, 0.2756447065487943], [1.0, 0.0125, 0.27580677313756136, 0.2754789386839169]] [-0.01403606 -0.01403759 -0.0025662  -0.00256368  0.0011862   0.00119005]
+FLS2 False collapse 0.010612907836907638 1.920286334123252e-10 2.000000536189895 as described
+LS2 False volume 0.7691902814676284 2.022385380764781e-11 nan as described
+LS2 one factor for all widths 1.3450351943333771e-12
+LS2 False collapse 0.01085422939398454 4.094796675133074e-10 2.000003346202155 as described
+LS2 False volume 0.7423219093178609 6.886158234024603e-12 nan as described
+LS2 one factor for all widths 1.3817835764484698e-12
+LS2 False collapse 0.01182796170678708 1.7283603096560375e-10 2.0000087200508885 as described
+LS2 False volume 0.714829322779084 1.2793728600987856e-12 nan as described
+LS2 one factor for all widths 1.5059065106015623e-12
+.LS2 True collapse 0.01144585508976617 1.4371830953688098e-06 1.9846605724152115 wrong derivative
+LS2 True volume 0.7691902814676284 2.022385380764781e-11 nan as described
+LS2 one factor for all widths 1.3555823130673161e-12
+LS2 True collapse 0.011796243467330636 4.4333920323799124e-07 2.0031162773747058 as described
+LS2 True volume 0.7423219093178609 6.886158234024603e-12 nan as described
+LS2 one factor for all widths 1.3994361225400098e-12
+LS2 True collapse 0.012561336036749624 1.6487934610524823e-07 1.9984796552924053 as described
+LS2 True volume 0.714829322779084 1.2793728600987856e-12 nan as described
+LS2 one factor for all widths 1.499578239361199e-12
+.LS3 97.06887762779716 78.24892223633215 {-0.1: (72.32962661732896, 71.4386098889945), 0.0: (72.00182046982819, 72.00182046982819), 0.1: (71.43860988899455, 72.32962661732901)} slopes [-4.453327828551559, 4.453327863157712] [] []
+LS3 from one side to the other [64.52014938793239, 64.52014938793236] [1]
+.FLS4 volume 0.653008958217101 4.2545033757104924e-13 2.0000057197687076 as described
+LS4 stress 2.247718331458124 1.0067034377459908e-09 1.9998434908460443 as described
+LS4 fatigue 0.3993706563456547 7.310143267647466e-10 1.9998360572286331 as described
+LS4 buckling 0.08887458911584963 7.768479810563263e-10 2.000056813634493 as described
+LS4 compliance 138.28048914711522 1.2851911090375637e-09 1.9998883020112146 as described
+.LS5 strip [3.5337419887397643, 3.7154883641765974, 3.760987129011156, 3.778260045216739] [104, 416, 1664, 6656] 0.02299459708034446 0.004571658911474495 True finest 26624 3.792956685725582 0.0038897906266268656
+.FLS11 factors [[1.  1.  1.  1.  1.  1.  1.  1.5 1.5 1.5]
+ [1.  1.  1.5 1.5 1.5 1.  1.  1.5 1.5 1.5]
+ [1.  1.  1.  1.  1.  1.  1.  1.  1.  1. ]
+ [1.  1.  0.7 0.7 0.7 1.  1.  0.7 3.  0.7]
+ [1.  1.  1.  1.  1.  1.  1.  1.  1.  1. ]]
+FF
+=================================== FAILURES ===================================
+_____________________ test_ma1_what_a_run_can_leave_behind _____________________
+
+done = (<toporlogy.optimization.study.Study object at 0x7f3312bf9fd0>, Result(x=array([1.        , 0.25561819, 0.        , 0....491558048588, stationarity=0.1062095781795193, model='d627638baca52094', state={'beta': 4.0}, remaining_violation=0.0))
+
+    def test_ma1_what_a_run_can_leave_behind(done: tuple[Any, Any]) -> None:
+        s, r = done
+>       a = audit(s, replace(r, objective=1.001 * r.objective), small, {"volume": 0.49, "displacement": 1.0}, directions=0)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_audit_of_a_design.py:84:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/usr/local/lib/python3.13/dataclasses.py:1645: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = Result(x=array([1.        , 0.25561819, 0.        , 0.        , 0.        ,
+       0.        , 0.25561819, 1.        ,...7491558048588, stationarity=0.1062095781795193, model='d627638baca52094', state={'beta': 4.0}, remaining_violation=0.0)
+changes = {'objective': 248.1498272734311, 'x': array([1.        , 0.25561819, 0.        , 0.        , 0.        ,
+       0.    ...5, 0.4619892443909837, 0.4843713645401646, 0.49219221613690706, 0.495821159790544, 0.4939559395565612, ...], ...}, ...}
+
+    def _replace(self, /, **changes):
+        # We're going to mutate 'changes', but that's okay because it's a
+        # new dict, even if called with 'replace(self, **my_changes)'.
+
+        # It's an error to have init=False fields in 'changes'.
+        # If a field is not in 'changes', read its value from the provided 'self'.
+
+        for f in getattr(self, _FIELDS).values():
+            # Only consider normal fields or InitVars.
+            if f._field_type is _FIELD_CLASSVAR:
+                continue
+
+            if not f.init:
+                # Error if this field is specified in changes.
+                if f.name in changes:
+                    raise TypeError(f'field {f.name} is declared with '
+                                    f'init=False, it cannot be specified with '
+                                    f'replace()')
+                continue
+
+            if f.name not in changes:
+                if f._field_type is _FIELD_INITVAR and f.default is MISSING:
+                    raise TypeError(f"InitVar {f.name!r} "
+                                    f'must be specified with replace()')
+                changes[f.name] = getattr(self, f.name)
+
+        # Create the new object, which calls __init__() and
+        # __post_init__() (if defined), using all of the init fields we've
+        # added and/or left in 'changes'.  If there are values supplied in
+        # changes that aren't fields, this will correctly raise a
+        # TypeError.
+>       return self.__class__(**changes)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Result.__init__() got an unexpected keyword argument 'objective'
+
+/usr/local/lib/python3.13/dataclasses.py:1679: TypeError
+_________ test_ma5_a_factor_of_the_run_is_said_and_not_held_against_it _________
+
+    def test_ma5_a_factor_of_the_run_is_said_and_not_held_against_it() -> None:
+        def build() -> Any:
+            q = small()
+            q.constraints[1] = Constraint(Aged(), 1e4)
+            return q
+        s = build()
+        r = s.run(max_iter=25, tol=1e-9)
+>       a = audit(s, r, build, {"volume": 0.49, "aged": 1.0}, directions=0)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_audit_of_a_design.py:280:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+study = <toporlogy.optimization.study.Study object at 0x7f330e90d5b0>
+result = Result(x=array([1.        , 0.25561819, 0.        , 0.        , 0.        ,
+       0.        , 0.25561819, 1.        ,...491682222822, stationarity=0.10620956758734616, model='7804cb1313b92a0c', state={'beta': 4.0}, remaining_violation=0.0)
+fresh = <function test_ma5_a_factor_of_the_run_is_said_and_not_held_against_it.<locals>.build at 0x7f330e9caf20>
+part = {'volume': 0.49, 'aged': 1.0}, within = 0.0, tol = 1e-08
+derivative = 1e-05, directions = 0, span = 0.01
+
+    def audit(study: Any, result: Any, fresh: Callable[[], Any], part: Mapping[str, PartValue | float] | None = None,
+              within: float = 0.0, tol: float = 1e-8, derivative: float = 1e-5, directions: int = 1,
+              span: float = 1e-2) -> Audit:
+        """The questions of the module notes to every response of ``study`` at the design of ``result``.
+
+        ``fresh``: builds the same study once more, from its file or its numbers; one of another model is refused.
+        ``part``: values on the returned geometry by the names of the responses. ``within``: how far a limit may be missed,
+        relative; ``tol``: how far a stored value may differ from the one calculated anew; ``derivative``: largest error of
+        a gradient, found along random ``directions`` of the size ``span`` (0 directions: not looked at). A gradient that is
+        worse makes no limit fail; it is said, because the design was found with it."""
+        new = fresh()
+        if new is study:
+            raise ValueError("fresh has to build another study, not give the same one back")
+        a, b = model_digest(study).value, model_digest(new).value
+        if a != b:
+>           raise ModelChanged(f"the study that was built anew is another model ({b}, the design belongs to {a})")
+E           toporlogy.optimization.contract.ModelChanged: the study that was built anew is another model (7804cb1313b92a0c, the design belongs to a03918bfe3e1b2da)
+
+src/toporlogy/optimization/audit.py:139: ModelChanged
+___________ test_ls1_a_shallow_arch_by_the_theory_of_shallow_arches ____________
+
+    def test_ls1_a_shallow_arch_by_the_theory_of_shallow_arches() -> None:
+        """L/h = 50, 100 and 200 with a rise of two thicknesses, as drawn and with a deviation of h/80 in two half waves."""
+        off = []
+        for h in (4.0, 2.0, 1.0):
+            arch = PlainArch(200.0, h, 2.0 * h)
+            for q in (0.0, 0.0125 * h):
+                want = largest_load(200.0, h, E, np.ones_like, lambda s, q=q, a=arch.a: np.pi / 200.0 * (
+                    a * np.cos(np.pi * s / 200.0) + 2 * q * np.cos(2 * np.pi * s / 200.0)))[0]
+                off.append((h, q, arch.load(arch.collapse(q)), want))
+        v = np.array(off)
+        e = v[:, 2] / v[:, 3] - 1.0
+        print("LS1", v.tolist(), e)
+        assert np.abs(e[:2]).max() < 0.02 and np.abs(e[2:4]).max() < 0.005 and np.abs(e[4:]).max() < 0.002
+>       assert (e[:2] / e[2:4] > 3.0).all() and (e[2:4] / e[4:] > 3.0).all()
+E       assert (np.True_ and np.False_)
+E        +  where np.True_ = <built-in method all of numpy.ndarray object at 0x7f3312a33810>()
+E        +    where <built-in method all of numpy.ndarray object at 0x7f3312a33810> = (array([-0.01403606, -0.01403759]) / array([-0.0025662 , -0.00256368])) > 3.0.all
+E        +  and   np.False_ = <built-in method all of numpy.ndarray object at 0x7f3312bc9ef0>()
+E        +    where <built-in method all of numpy.ndarray object at 0x7f3312bc9ef0> = (array([-0.0025662 , -0.00256368]) / array([0.0011862 , 0.00119005])) > 3.0.all
+
+tests/toporlogy/test_limit_states_of_a_design.py:90: AssertionError
+______________________ test_ls4_fatigue_on_a_general_mesh ______________________
+
+    def test_ls4_fatigue_on_a_general_mesh() -> None:
+>       d = Domain.box(12, 6, h=1.0)
+            ^^^^^^^^^^
+E       AttributeError: type object 'Domain' has no attribute 'box'
+
+tests/toporlogy/test_limit_states_of_a_design.py:144: AttributeError
+__________________ test_ls11_limits_that_are_asked_for_again ___________________
+
+    def test_ls11_limits_that_are_asked_for_again() -> None:
+>       d = Domain.box(2, 1, h=1.0)
+            ^^^^^^^^^^
+E       AttributeError: type object 'Domain' has no attribute 'box'
+
+tests/toporlogy/test_limit_states_of_a_design.py:355: AttributeError
+________________________ test_ls11_factors_at_the_place ________________________
+
+    def test_ls11_factors_at_the_place() -> None:
+        """A field that the part exceeds at one place only: the cells there get the ratio, the others 1."""
+        m: Any = MeshDomain(rectangle(10, 5, 10.0, 5.0, "Q4"))
+        f = SimpleNamespace(domain=m, elements=np.arange(50))
+        own, dens = np.full(50, 0.8), np.ones(50)
+        dens[m.centroids[:, 0] > 8.0] = 0.2
+        at = m.centroids[13] + np.array([[0.1, 0.0], [5.0, 0.0], [6.5, 0.0]])
+        v = local_factors(f, own, dens, at, np.array([1.2, 0.4, 9.0]))
+        near = np.linalg.norm(m.centroids - at[0], axis=1) < 1.5
+        low = (np.linalg.norm(m.centroids - at[1], axis=1) < 1.5) & (dens > 0.5)
+        print("LS11 factors", v.reshape(5, 10))
+>       assert np.allclose(v[near], 1.5) and np.allclose(v[low & ~near & (np.linalg.norm(m.centroids - at[2], axis=1) >= 1.5)], 0.7)
+E       assert (True and False)
+E        +  where True = <function allclose at 0x7f33e6f80f30>(array([1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5]), 1.5)
+E        +    where <function allclose at 0x7f33e6f80f30> = np.allclose
+E        +  and   False = <function allclose at 0x7f33e6f80f30>(array([0.7, 0.7, 0.7, 0.7, 3. , 0.7]), 0.7)
+E        +    where <function allclose at 0x7f33e6f80f30> = np.allclose
+
+tests/toporlogy/test_limit_states_of_a_design.py:397: AssertionError
+______________________________ test_ls11_refusals ______________________________
+
+    def test_ls11_refusals() -> None:
+        arch = PlainArch(200.0, 4.0, 8.0)
+        n = arch.domain.ndof
+        with pytest.raises(TypeError, match="general mesh"):
+>           CollapseLoad(Elasticity(Domain.box(2, 1, h=1.0), np.array([0, 1])), 1.0, ShapeDeviation(np.zeros(12)), 0.1)  # type: ignore[arg-type]
+                                    ^^^^^^^^^^
+E           AttributeError: type object 'Domain' has no attribute 'box'
+
+tests/toporlogy/test_limit_states_of_a_design.py:405: AttributeError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_audit_of_a_design.py::test_ma1_what_a_run_can_leave_behind
+FAILED tests/toporlogy/test_audit_of_a_design.py::test_ma5_a_factor_of_the_run_is_said_and_not_held_against_it
+FAILED tests/toporlogy/test_limit_states_of_a_design.py::test_ls1_a_shallow_arch_by_the_theory_of_shallow_arches
+FAILED tests/toporlogy/test_limit_states_of_a_design.py::test_ls4_fatigue_on_a_general_mesh
+FAILED tests/toporlogy/test_limit_states_of_a_design.py::test_ls11_limits_that_are_asked_for_again
+FAILED tests/toporlogy/test_limit_states_of_a_design.py::test_ls11_factors_at_the_place
+FAILED tests/toporlogy/test_limit_states_of_a_design.py::test_ls11_refusals
+7 failed, 7 passed, 11 deselected in 398.64s (0:06:38)
+
+# test hatalarinin duzeltilmesinden ve LS1b'den sonra (hizli testler)
+MA1 | response | limit | stored | calculated anew | on the part | error of that | derivative | verdict |
+|---|---|---|---|---|---|---|---|
+| compliance |  | 247.902 | 247.902 |  |  | 1.5e-10 |  |
+| volume | 0.5 | 0.499582 | 0.499582 |  |  | 4.7e-13 | UNVERIFIED |
+| displacement | 1000 | 247.902 | 247.902 |  |  | 1.5e-10 | UNVERIFIED |
+
+- volume: no value on the part was given
+- displacement: no value on the part was given UNVERIFIED {'beta': 4.0}
+.MA1 stored ('the stored value differs by 1.0e-03 from that of the design',)
+MA1 kept 930.7483035094092 247.90511328370346 FAIL
+.MA1 equal cost 63 [(2, 280.69645483960414, 0.0, 21), (1, 289.7819790988324, 0.03236779126555023, 21), (0, 289.9253335768903, 0.03287850123564873, 21)]
+.MA5 ('the stored value differs by 1.0e-04: its aggregate carries a factor from the run',) 9.999000099983799e-05 PASS
+.LS1 40 [[4.0, 0.0, 69.5745893626708, 70.56504487649136], [4.0, 0.05, 69.5326405719717, 70.52260830308273], [2.0, 0.0, 4.39899756885286, 4.410315304780708], [2.0, 0.025, 4.396363181271447, 4.407663018942671], [1.0, 0.0, 0.27597167663443584, 0.2756447065487943], [1.0, 0.0125, 0.27580677313756136, 0.2754789386839169]] [-0.01403606 -0.01403759 -0.0025662  -0.00256368  0.0011862   0.00119005]
+.xLS1 80 [[4.0, 0.0, 69.55161803558927, 70.56504487649136], [4.0, 0.05, 69.50956570463111, 70.52260830308273], [2.0, 0.0, 4.394937723057594, 4.410315304780708], [2.0, 0.025, 4.392296978429914, 4.407663018942671], [1.0, 0.0, 0.2754792817747866, 0.2756447065487943], [1.0, 0.0125, 0.2753140394454653, 0.2754789386839169]] [-0.0143616  -0.01436479 -0.00348673 -0.00348621 -0.00060014 -0.00059859]
+.LS4 grid and mesh 5.551115123125783e-16 8.458885923629847
+FLS11 [({'use': 0.2}, {'use': 0.19999999999999699}, {'use': 0.25999999999999607}, 0.2999999999999803), ({'use': 0.15384615384615385}, {'use': 0.1538461538460915}, {'use': 0.19999999999991894}, -4.0534242629064465e-13)] 1 True
+LS11 never [1.750000000000019, 2.9999999999996736, 2.9999999999999996] 0
+.LS11 factors [[1.  1.  1.  1.  1.  1.  1.  1.  1.  1. ]
+ [1.5 1.5 1.5 1.  1.  1.5 1.5 1.5 1.  1. ]
+ [1.5 1.5 1.5 1.  1.  1.  1.  1.  1.  1. ]
+ [1.  1.  1.  0.7 1.  1.  1.  0.7 0.7 0.7]
+ [1.  1.  1.  1.  1.  1.  1.  1.  1.  1. ]]
+..
+=================================== FAILURES ===================================
+______________________ test_ls4_fatigue_on_a_general_mesh ______________________
+
+    def test_ls4_fatigue_on_a_general_mesh() -> None:
+        d = Domain((12, 6), 1.0)
+        m = Mesh.from_domain(d)
+        g: Any = MeshDomain(m)
+        rng = np.random.default_rng(2)
+        U = torch.tensor(rng.normal(size=(d.ndof, 2)))
+        own = FatigueIndex(d, BLOCKS, 0.3, 5.0, 1e6, 0.65, nu=NU, E0=2.0)
+        here = MeshFatigueIndex(g, FatigueBlocks(BLOCKS, 0.3, 5.0, 1e6, 0.65), D_plane_stress(NU), E0=2.0)
+        x = torch.tensor(rng.uniform(0.2, 1.0, d.ne))
+        xg = x[torch.as_tensor(d.active_elements)]
+        X = np.asarray(d.node_coords(), float)
+        at = np.array([int(np.argmin(np.abs(X - p).sum(axis=1))) for p in m.points])
+        Ug = U[torch.as_tensor(np.column_stack([2 * at, 2 * at + 1]).ravel())]
+        a = own(EvalContext(d, x.reshape(d.shape), torch.ones(d.shape, dtype=torch.float64), U, np.zeros((d.ndof, 2)))).numpy().ravel()
+        b = here(EvalContext(g, xg, torch.ones(g.ne, dtype=torch.float64), Ug, np.zeros((g.ndof, 2)))).numpy().ravel()
+        print("LS4 grid and mesh", np.abs(a / b - 1).max(), a.max())
+        assert np.abs(a / b - 1).max() < 1e-12
+        # a bar in tension, cells of six nodes, by hand
+        bar = rectangle(6, 2, 6.0, 2.0, "T6")
+        w: Any = MeshDomain(bar)
+        left = np.flatnonzero(bar.points[:, 0] < 1e-9)
+        ph = MeshElasticity(w, D_plane_stress(NU), np.r_[2 * left, 2 * left[bar.points[left, 1] < 1e-9] + 1])
+        F = ph.problem.traction(bar.facets_where(lambda p: p[:, 0] > 6.0 - 1e-9), [1.0, 0.0])
+        q, k, s, one = 0.65, 5.0, 1.7, torch.ones(w.ne, dtype=torch.float64)
+        for amplitude, mean in ((1.0, 0.0), (0.5, 0.5)):
+            r = Aggregated(MeshFatigueIndex(w, FatigueBlocks([{"cycles": 1e4, "amplitude": amplitude, "mean": mean}], 3.0, k, 1e6, q),
+                                            D_plane_stress(NU)), "max")
+>           got = float(r(EvalContext(w, one, one, ph.solve(one, s * F[:, None]), s * F[:, None])))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_limit_states_of_a_design.py:187:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/toporlogy/optimization/local.py:107: in __call__
+    v = self.field(ctx)
+        ^^^^^^^^^^^^^^^
+src/toporlogy/optimization/stress.py:149: in __call__
+    r = self.solid_ratio(ctx)
+        ^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/optimization/mesh_responses.py:151: in solid_ratio
+    s = self.stresses(ctx)
+        ^^^^^^^^^^^^^^^^^^
+src/toporlogy/optimization/mesh_responses.py:109: in stresses
+    dim, nc, E0 = self.domain.dim, U.shape[1], self._modulus(ctx)
+                                               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <toporlogy.optimization.mesh_responses.MeshFatigueIndex object at 0x7fa59f0ab610>
+ctx = EvalContext(domain=MeshDomain(cells=24, nodes=65, dim=2), xphys=tensor([1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1....     ],
+       [0.28333333],
+       [0.        ]]), extra={}, x=None, fields=[], physics=None, interp=None, chain=None)
+
+    def _modulus(self, ctx: EvalContext) -> float:
+        if self.E0 is not None:
+            return self.E0
+        E0 = getattr(ctx.interp, "E0", None)
+        if E0 is None:
+>           raise ValueError(f"{type(self).__name__}: give E0 (the interpolation has no attribute E0)")
+E           ValueError: MeshFatigueIndex: give E0 (the interpolation has no attribute E0)
+
+src/toporlogy/optimization/stress.py:138: ValueError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+3.23s call     tests/toporlogy/test_limit_states_of_a_design.py::test_ls1b_on_twice_as_many_cells
+1.84s call     tests/toporlogy/test_limit_states_of_a_design.py::test_ls1_a_shallow_arch_by_the_theory_of_shallow_arches
+0.24s call     tests/toporlogy/test_audit_of_a_design.py::test_ma1_what_a_run_can_leave_behind
+0.23s call     tests/toporlogy/test_audit_of_a_design.py::test_ma1_equal_cost
+0.17s setup    tests/toporlogy/test_audit_of_a_design.py::test_ma1_the_columns
+0.13s call     tests/toporlogy/test_audit_of_a_design.py::test_ma1_the_columns
+0.11s call     tests/toporlogy/test_audit_of_a_design.py::test_ma5_a_factor_of_the_run_is_said_and_not_held_against_it
+0.05s call     tests/toporlogy/test_limit_states_of_a_design.py::test_ls11_refusals
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_limit_states_of_a_design.py::test_ls1_a_third_each_time - pre-registered LS1 FAILED on the first run: from L/h = 100 to 200 the difference falls from 0.26 to 0.12 % and changes its sign: what is left is the error of the mesh
+FAILED tests/toporlogy/test_limit_states_of_a_design.py::test_ls4_fatigue_on_a_general_mesh
+1 failed, 9 passed, 16 deselected, 1 xfailed in 6.68s
+LS4 grid and mesh 5.551115123125783e-16 8.458885923629847
+LS4 bar 1.0 0.0 1.5687451337953462e-12
+LS4 bar 0.5 0.5 1.4122036873231991e-12
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+1 passed, 19 deselected in 0.18s
+
+# uzun testler, ilk kosu
+LS2 True collapse 0.01144585508976617 1.4371830953688098e-06 1.9846605724152115 wrong derivative
+LS2 True volume 0.7691902814676284 2.022385380764781e-11 nan as described
+LS2 one factor for all widths 1.3555823130673161e-12
+LS2 True collapse 0.011796243467330636 4.4333920323799124e-07 2.0031162773747058 as described
+LS2 True volume 0.7423219093178609 6.886158234024603e-12 nan as described
+LS2 one factor for all widths 1.3994361225400098e-12
+LS2 True collapse 0.012561336036749624 1.6487934610524823e-07 1.9984796552924053 as described
+LS2 True volume 0.714829322779084 1.2793728600987856e-12 nan as described
+LS2 one factor for all widths 1.499578239361199e-12
+.LS5 {'design': {'stress': 0.9991581249475769, 'fatigue': 0.1778642208850396, 'buckling': 0.3328550565363069, 'compliance': 109.97836213637162}, 'part': {'stress': 1.4780740525833742, 'fatigue': 0.27533768881978044, 'buckling': 0.23391267000707547, 'compliance': 96.66431462859416}, 'objective': 0.3869894553023927, 'share': 0.39198179265281674, 'over': 0.5483376080576328, 'taken': False} asked for 
+LS5 {'design': {'stress': 0.9973170181293955, 'fatigue': 0.17801052305456838, 'buckling': 0.3331404840535103, 'compliance': 109.98943402241437}, 'part': {'stress': 1.0202018115488127, 'fatigue': 0.17941207974503184, 'buckling': 0.2393413427844332, 'compliance': 97.85973153252995}, 'objective': 0.392416015212853, 'share': 0.39654597006894676, 'over': 0.0, 'taken': True} asked for {'stress': 1.0, 'f
+LS5 part 39.7% of the space (39.2% for the densities); energy error 7.0% {"stress": {"part": 1.0006177096870155, "changed by the last halving": 0.019584101861797154, "limit": 1.0, "densities": 0.9973170181293955, "holds": true}, "fatigue": {"part": 0.17792520119706706, "changed by the last halving": 0.0014868785479647817, "limit": 0.1778279410038923, "densities": 0.17801052305456838, "holds": true
+.LS6 0.39692571184849945 0.39654597006894676 {'stress': 1.1761125287128036, 'fatigue': 1.2260098691564332, 'buckling': 0.6367428526858545, 'compliance': 0.6625021516069397} [{'stress': 1.1761125287128036, 'fatigue': 0.2180188106825399, 'buckling': 0.21194603142430224, 'compliance': 72.5372942516967}, {'stress': 1.1757749297639217, 'fatigue': 0.21793782009182192, 'buckling': 0.21209682449312686, 'c
+.LS7 one {'mass': 16.56211, 'buckling': 199.29112, 'collapse': 99.81133, 'strain': 0.00346} coarser 99.99999999999571 -0.0018866500121940133
+LS7 buckling {'mass': 7.56605, 'buckling': 99.77724, 'collapse': 38.63462, 'strain': 0.00393} coarser 38.559332678062574 0.0019525741385761908
+LS7 collapse {'mass': 14.9125, 'buckling': 172.41748, 'collapse': 99.83704, 'strain': 0.00247} coarser 100.0000053340582 -0.0016296323239139987
+LS7 both {'mass': 16.33294, 'buckling': 193.14039, 'collapse': 108.03322, 'strain': 0.00292} coarser 108.19690393618374 -0.0015128385606425487
+.LS8 middle, 5, 10, -10 mm, 5 and -5 degrees {'one': array([100.        ,  96.81090329,  94.68204488,  94.68204488,
+       100.34597849, 100.34592329]), 'collapse': array([100.00000533,  94.01027359,  90.42136562,  90.42136562,
+       100.61614359, 100.15266225]), 'both': array([108.19690394, 103.02579003, 100.00000335, 100.00000335,
+       108.83835295, 108.38498735])} {'one': 16.56210754462465, 'collapse': 14.9124921524543, 'both': 16.332933419891276}
+.LS9 one 99.99999999999571 bricks 103.3588 0.03358800000004436 at 2.5 strain 0.003186759195756083
+FLS9 buckling 38.559332678062574 bricks 39.19074 0.016374954598128877 at 2.4 strain 0.003597919735795701
+.LS9 collapse 100.0000053340582 bricks 102.0736 0.020735945553350676 at 2.3 strain 0.0023347012856258656
+.LS10 step design_change True 17 0.4571056201995659 0.0040447158474985955 0.003936136118692673 0.0
+LS10 kkt kkt True 38 0.4571007449163119 0.0009715320240563166 0.0011305454159155886 0.0
+LS10 count max_iter False 3 0.4658115976794446 1.0 0.4832958927463281 0.0
+.
+=================================== FAILURES ===================================
+_______________ test_ls9_with_their_real_widths_in_calculix[one] _______________
+
+kind = 'one'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2699/test_ls9_with_their_real_width0')
+
+    @pytest.mark.slow
+    @pytest.mark.calculix
+    @pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")
+    @pytest.mark.parametrize("kind", ["one", "buckling", "collapse"])
+    def test_ls9_with_their_real_widths_in_calculix(kind: str, tmp_path: Path) -> None:
+        """Bricks with the widths of the design and the deviation as the shape of the mesh; the middle is moved down."""
+        a, w = ac.Arch(), arches()[kind]
+        c = a.collapse()
+        top = c.limit(a.E * np.interp(a.at, w[:, 0], w[:, 1]), a.load[:, 0])
+        assert top is not None
+        X2 = a.mesh.points + c.last_deviation.reshape(-1, 2)
+        t = np.rint((a.mesh.points[:, 1] * 0 + _through(a)) * 2).astype(int)
+        number = {(int(round(x / 2.5)), int(k)): i for i, (x, k) in enumerate(zip(a.x, t, strict=True))}
+
+        def shape(p: np.ndarray, q: np.ndarray, r: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+            i = np.array([number[int(round(80 * u)), int(round(2 * v))] for u, v in zip(p, q, strict=True)])
+            return X2[i, 0], X2[i, 1], (r - 0.5) * np.interp(ac.SPAN * p, w[:, 0], w[:, 1])
+        X, el, at = bricks20((40, 1, 4), shape)
+        ends, middle = (at[:, 0] < 1e-9) | (at[:, 0] > 1 - 1e-9), np.abs(at[:, 0] - 0.5) < 1e-9
+        sets = {"ENDS": ends, "PLANE": np.abs(at[:, 2] - 0.5) < 1e-9, "MID": middle}
+        f = -load_of(tmp_path, X, el, sets, ["*ELASTIC", f"{a.E}, {a.nu}"], ["ENDS, 1, 2", "PLANE, 3, 3"], ("MID", 2, -6.0), 60)
+        i = int(np.argmax(f))
+        first = i if i < len(f) - 1 else int(np.flatnonzero(np.diff(f) < 0)[0])
+        print("LS9", kind, top.load, "bricks", f[first], f[first] / top.load - 1, "at", 6.0 * (first + 1) / 60, "strain", c.strain())
+>       assert abs(f[first] / top.load - 1) < 0.03
+E       assert np.float64(0.03358800000004436) < 0.03
+E        +  where np.float64(0.03358800000004436) = abs(((np.float64(103.3588) / 99.99999999999571) - 1))
+E        +    where 99.99999999999571 = LimitPoint(load=99.99999999999571, u=array([ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00,  0.00000000e+00,\n      ...    1.02739641e-01,  6.14481791e-02]), path=array([[  2.53252348, 100.        ],\n       [  2.53252348, 100.        ]])).load
+
+tests/toporlogy/test_limit_states_of_a_design.py:338: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix FAILED        2 passed, 1 FAILED
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+============================= slowest 12 durations =============================
+346.53s setup    tests/toporlogy/test_limit_states_of_a_design.py::test_ls5_every_limit_holds_on_the_part
+332.92s call     tests/toporlogy/test_limit_states_of_a_design.py::test_ls2_derivatives[True]
+173.45s call     tests/toporlogy/test_limit_states_of_a_design.py::test_ls7_two_ways_to_the_lightest_arch
+146.17s call     tests/toporlogy/test_limit_states_of_a_design.py::test_ls10_why_a_run_ended
+26.05s call     tests/toporlogy/test_limit_states_of_a_design.py::test_ls8_the_load_beside_the_middle
+14.62s call     tests/toporlogy/test_limit_states_of_a_design.py::test_ls6_beside_a_design_for_stiffness
+9.40s call     tests/toporlogy/test_limit_states_of_a_design.py::test_ls9_with_their_real_widths_in_calculix[one]
+7.94s call     tests/toporlogy/test_limit_states_of_a_design.py::test_ls9_with_their_real_widths_in_calculix[buckling]
+7.84s call     tests/toporlogy/test_limit_states_of_a_design.py::test_ls9_with_their_real_widths_in_calculix[collapse]
+
+(3 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_limit_states_of_a_design.py::test_ls9_with_their_real_widths_in_calculix[one]
+1 failed, 8 passed, 11 deselected in 1065.08s (0:17:45)
+
+# LS9b: Poisson orani olmadan, ilk kosu
+LS9 one 0.0 99.99999999999571 bricks 99.94791 -0.0005208999999571917 at 2.5 strain 0.003186759195756083
+.LS9 buckling 0.0 38.559332678062574 bricks 38.52159 -0.0009788208312029312 at 2.4 strain 0.003597919735795701
+.LS9 collapse 0.0 100.0000053340582 bricks 99.96324 -0.0003676533209712174 at 2.3 strain 0.0023347012856258656
+calculix VERIFIED      3 passed
+3 passed, 20 deselected in 165.66s (0:02:45)

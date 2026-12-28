@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 274 strict xfail (41 tanesi yavaş pakette), 85 atlama noktası.
+Toplam 277 strict xfail (43 tanesi yavaş pakette), 86 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -284,6 +284,9 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[2-0.5]` | pre-registered check failed | aynısı, yarı boyda hücreler | 1,3 %: neden hücre boyu değildi | low | TR4c'ye bakın | docs/foundations/prereg/FD_H06_heat_as_a_limit.md | — |
 | `test_heat_as_a_limit.py::test_tr6_the_returned_bracket_by_other_solvers[factor-0.05]` | pre-registered check failed | dönen braketin burkulma çarpanı, T6 | 46,2'ye karşı 44,0: 5,1 % (sınır 5 %) | low | çarpan sınırdan (3) çok uzak; tasarımın değeri güvenli yanda | docs/foundations/prereg/FD_H06_heat_as_a_limit.md | evet |
 | `test_sound_of_a_design.py::test_sp9_light_quiet_and_stiff[mass]` | pre-registered check failed | 2 dB daha sessiz, aynı rijitlikte ve titreşimde en hafif levha | levhadan 3,3 % ağır; dört başlangıç da aynı kütlede bitiyor | low | beklenti yanlıştı: eşit rijitlikte sessizlik kütle istiyor; SP7 rijitlik koşulu olmadan 4 dB buluyor | docs/foundations/prereg/FD_A06_sound_of_a_design.md | evet |
+| `test_limit_states_of_a_design.py::test_ls1_a_third_each_time` | pre-registered check failed | sığ kemer kuramı, göçme yükü | L/h 100'den 200'e geçerken fark üçte bire değil yarıya iniyor ve işaret değiştiriyor | low | kalan, ağın hatası: iki kat hücreyle fark kuramın işaretini alıyor ve % 0,06'ya iniyor (LS1b) | docs/foundations/prereg/FD_O04_limit_states.md | — |
+| `test_limit_states_of_a_design.py::test_ls9_with_their_real_widths_in_calculix[one]` | pre-registered check failed | göçme yükü, CalculiX tuğlaları | tek genişlikli kemerin tuğlaları % 3,4 fazla taşıyor, sınır % 3'tü | low | geniş şerit eğilirken serbestçe kıvrılamıyor; Poisson oranı olmadan fark % 0,05 (LS9b). Fark güvenli tarafta | docs/foundations/prereg/FD_O04_limit_states.md | evet |
+| `test_audit_of_a_design.py::test_ma3_beside_the_stiffest_bracket` | pre-registered check failed | ısınan braket, eşit maliyetli rakip | yalnız katı olan braket sıcaklığı % 2,1, yorulmayı % 3,1 aşıyor; % 5 bekleniyordu | low | dört sınırla tasarlamanın kazancı bu örnekte 2–3 %; sonuç böyle yazıldı | docs/foundations/prereg/FD_O05_audit.md | evet |
 
 ## 2. Atlama noktaları
 
@@ -374,3 +377,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_black_and_white.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | CalculiX (ccx, sistem paketi) | BW4: dönen parça CalculiX'te | NOT VERIFIED |
 | test_sound_of_a_design.py | `pytest.importorskip("ngsolve", reason="NGSolve not installed")` | ngsolve | tasarlanan levhanın iletim kaybı başka bir programla | NOT VERIFIED |
 | test_wings_as_a_design.py | `pytest.importorskip("panelaero", reason="PanelAero not installed")` | panelaero | tasarlanan kanadın çırpınma hızı başka bir programın çift kutuplarıyla | NOT VERIFIED |
+| test_limit_states_of_a_design.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | calculix | göçme yüküne göre tasarlanan kemerler başka bir programda tuğlalarla | NOT VERIFIED |

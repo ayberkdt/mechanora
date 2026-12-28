@@ -117,11 +117,12 @@ class BaseMotion:
 
 
 def base_motion(solve: Callable[[np.ndarray], np.ndarray], M: Any, r: np.ndarray, free: np.ndarray, lam: np.ndarray,
-                Phi: np.ndarray, zeta: Any = 0.02) -> BaseMotion:
+                Phi: np.ndarray, zeta: Any = 0.02, follow: Any = None) -> BaseMotion:
     """:class:`BaseMotion` of a structure with the mass matrix ``M`` (n, n) over all degrees of freedom, those of the
     supports included, the rigid motion ``r`` (n,) of the supports, the free degrees of freedom ``free``, eigenvalues
     ``lam`` (k,) and mass-normalised modes ``Phi`` (free, k); ``solve(b)`` = K⁻¹ b on the free ones; ``zeta``: one
-    damping ratio or one for every mode."""
+    damping ratio or one for every mode. ``follow`` (n, free): all degrees of freedom from the free ones, where rigid
+    faces, ties or points tie them to each other (that of :class:`~toporlogy.fem.modal_analysis.StructuralModel`)."""
     r = np.asarray(r, float)
     if M.shape != (r.size, r.size):
         raise ValueError(f"the mass matrix must cover all {r.size} degrees of freedom, got {M.shape}: the elements "
@@ -132,13 +133,18 @@ def base_motion(solve: Callable[[np.ndarray], np.ndarray], M: Any, r: np.ndarray
     if not (np.asarray(lam) > 0.0).all():
         raise ValueError("a structure that is not held has no motion relative to its supports")
     carried = np.asarray(M @ r).reshape(-1)
-    Mr, total = carried[free], float(r @ carried)
+    Mr, total = carried[free] if follow is None else np.asarray(follow.T @ carried).reshape(-1), float(r @ carried)
     gam = Phi.T @ Mr
     us = np.asarray(solve(Mr)).reshape(-1)
-    n, k = r.size, lam.size
-    disp, acc = np.zeros((n, k + 1)), np.zeros((n, k + 1))
-    disp[free] = -np.column_stack([Phi * gam, us - Phi @ (gam / lam)])
-    acc[free] = np.column_stack([Phi * gam, r[free] - Phi @ gam])
-    held = np.setdiff1d(np.arange(n), free)
-    acc[held, -1] = r[held]
-    return BaseMotion(np.asarray(lam, float), z, gam ** 2, total, disp, acc)
+
+    def whole(V: np.ndarray) -> np.ndarray:
+        if follow is not None:
+            return np.asarray(follow @ V)
+        out = np.zeros((r.size, V.shape[1]))
+        out[free] = V
+        return out
+    moved = Phi * gam
+    acc = whole(np.column_stack([moved, -Phi @ gam]))
+    acc[:, -1] += r
+    return BaseMotion(np.asarray(lam, float), z, gam ** 2, total, -whole(np.column_stack([moved, us - Phi @ (
+        gam / lam)])), acc)

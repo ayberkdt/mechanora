@@ -81,9 +81,10 @@ def by_springs(P: dict[str, Any]) -> float:
     return 1.0 / (1.0 / bolt + 2.0 / frustum_stiffness(E, 2 * P["hole"], 2 * P["head"]["radius"], t, 30.0))
 
 
-def in_calculix(s: Any, P: dict[str, Any], share: float, d: Demonstrator) -> tuple[float, float]:
-    """(largest difference of the displacements over the largest, tension of the pulled bolt) on the same mesh: the cut
-    of the shank is closed by the shortening that ours has, which then stays, and the rims are pulled."""
+def in_calculix(s: Any, P: dict[str, Any], share: float, d: Demonstrator) -> tuple[float, list[float]]:
+    """(largest difference of the displacements over the largest, tightened and pulled; tension of the bolt tightened,
+    pulled, pulled until the plates part, let go) on the same mesh. The cut of the shank is closed by the shortening
+    that ours has, which then stays, and the rims are pulled."""
     m, mu = s.model, P["friction"]
     names = {"plates": ("over.joint", "under.joint"), "head": ("bolt.head", "over.out"),
              "nut": ("bolt.nut", "under.out")}
@@ -104,17 +105,19 @@ def in_calculix(s: Any, P: dict[str, Any], share: float, d: Demonstrator) -> tup
     for k, (one, other) in names.items():
         for w, f in (("S", m.facets(one)), ("M", m.facets(other))):
             cards.append(f"*SURFACE, NAME={w}{k}\n" + "\n".join(f"{c + 1}, S{side[q]}" for c, q in f.tolist()))
-        cards.append(f"*SURFACE INTERACTION, NAME=I{k}\n*SURFACE BEHAVIOR, PRESSURE-OVERCLOSURE=LINEAR\n1.e8, 0.\n"
-                     f"*FRICTION\n{mu}, 1.e7\n*CONTACT PAIR, INTERACTION=I{k}, TYPE=SURFACE TO SURFACE\nS{k}, M{k}")
+        cards.append(f"*SURFACE INTERACTION, NAME=I{k}\n*SURFACE BEHAVIOR, PRESSURE-OVERCLOSURE=LINEAR\n1.e7, 0.\n"
+                     f"*FRICTION\n{mu}, 1.e5\n*CONTACT PAIR, INTERACTION=I{k}, TYPE=NODE TO SURFACE\nS{k}, M{k}")
     short = abs(s.bolt("screw", "tighten")["shortening"])
-    told = "*NODE PRINT, NSET=NALL\nU\n*NODE PRINT, NSET=EXTRA\nRF\n"
+    told = "*NODE PRINT, NSET=NALL\nU, RF\n"
 
     def edit(text: str) -> str:
         head, step = text.split("*STEP\n*STATIC\n", 1)
-        load = step.split("*NODE PRINT", 1)[0]
-        begin = "*STEP, INC=1000\n*STATIC\n0.1, 1.\n"
-        return (head + "\n".join(cards) + f"\n{begin}*BOUNDARY\n{new}, 1, 1, {short:.12e}\n{told}*END STEP\n"
-                f"{begin}{load}{told}*NODE PRINT, NSET=NALL\nU, RF\n*EL PRINT, ELSET=EVERY\nS\n*END STEP\n")
+        load = [q.split(", ") for q in step.split("*NODE PRINT", 1)[0].splitlines() if q[:1].isdigit()]
+        begin = "*STEP, INC=1000\n*STATIC\n0.05, 1.\n"
+        steps = [f"*BOUNDARY\n{new}, 1, 1, {short:.12e}\n", *("*CLOAD\n" + "".join(
+            f"{n}, {c}, {float(v) * f:.12e}\n" for n, c, v in load) for f in (1.0, P["pulls"][-1] / share, 0.0))]
+        return head + "\n".join(cards) + "\n" + "".join(f"{begin}{q}{told}*END STEP\n" for q in steps[:-1]) \
+            + f"{begin}{steps[-1]}{told}*EL PRINT, ELSET=EVERY\nS\n*END STEP\n"
     where = d.folder / "calculix"
     try:
         run_calculix(plain, where, edit=edit, timeout=1500.0)
@@ -123,14 +126,17 @@ def in_calculix(s: Any, P: dict[str, Any], share: float, d: Demonstrator) -> tup
     text = (where / "job.dat").read_text().split("S T E P")
     parts = [read_tables(q) for q in text[1:]]
     off, tension = 0.0, []
-    for case, t in zip(("tighten", f"pull {share:g}"), parts, strict=True):
-        u = next(v for k, v in t.items() if k.startswith("displacements"))
-        v = np.zeros((new, 2))
-        v[u[:, 0].astype(int) - 1] = u[:, 1:3]
-        own = s.displacement(case)
-        off = max(off, float(np.abs(own - v[:new - 1]).max() / np.abs(own).max()))
-        tension.append(abs(next(v for k, v in t.items() if "EXTRA" in k)[0, 1]))
-    return off, tension[1] / tension[0] * P["preload"]
+    for case, t in zip(("tighten", f"pull {share:g}", None, None), parts, strict=True):
+        got = {}
+        for what in ("displacements", "forces"):
+            q = next(v for k, v in t.items() if k.startswith(what))
+            got[what] = np.zeros((new, 2))
+            got[what][q[:, 0].astype(int) - 1] = q[:, 1:3]
+        if case is not None:
+            own = s.displacement(case)
+            off = max(off, float(np.abs(own - got["displacements"][:new - 1]).max() / np.abs(own).max()))
+        tension.append(180.0 * abs(float(got["forces"][a, 1].sum())))                       # its wedge has 2 degrees
+    return off, tension
 
 
 def run(d: Demonstrator) -> None:
@@ -170,7 +176,9 @@ def run(d: Demonstrator) -> None:
         d.put("tension pulled", s.bolt("screw", f"pull {share:g}")["tension"], "N")
         off, tension = in_calculix(s, P, share, d)
         d.put("calculix displacement", off, by=OTHER)
-        d.put("tension pulled in CalculiX", tension, "N", by=OTHER)
+        d.put("tension tightened in CalculiX", tension[0], "N", by=OTHER)
+        d.put("tension pulled in CalculiX", tension[1], "N", by=OTHER)
+        d.put("tension let go in CalculiX", tension[3], "N", by=OTHER)
     with d.stage("pushed aside"):
         aside = tuple(S["aside"])
         lap = calculated(joint(P, S["lap"], S["around"], aside=aside))
@@ -183,7 +191,8 @@ def run(d: Demonstrator) -> None:
             pushed = d.put(f"side force at {v:g} mm", 2 * abs(lap.reaction("push", c)[0][0]), "N")
             d.put(f"tension at {v:g} mm", 2 * b["tension"], "N")
             d.put(f"shank on the hole at {v:g} mm", 2 * abs(float(t["shank over"].force[0])), "N")
-            left = max(left, abs(pushed - 2 * abs(float(t["plates"].force[0])) - 2 * b["shear"]) / pushed)
+            on = lap.reaction("push", c)[0][0] + float((t["plates"].force - t["head"].force - t["shank over"].force)[0])
+            left = max(left, 2 * abs(on) / pushed)
         d.put("side force left over", left)
         d.put("side force sliding", d["side force at 0.2 mm"], "N")
         d.put("side force sliding by hand", 2 * P["friction"] * F, "N", by=CLOSED)

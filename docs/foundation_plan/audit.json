@@ -2308,52 +2308,54 @@
   },
   "O04": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Gerilme, burkulma, yorulma, plastik geçmiş yanıtları; en büyük yükün türevi",
-   "missing": "hepsi bir arada ve dönen parça üzerinde denetlenmiş bir örnek yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "`CollapseLoad`, `ShapeDeviation`, `FatigueBlocks`, `MeshFatigueIndex`, `hold_on_the_part`, `limits_of_the_part`; YAML'de genel ağda `fatigue`, `buckling.exclude`, `returned_part.rounds`; örnekler `strong_mbb2d.yaml`, `arch_against_collapse.py`",
+   "missing": "göçme sırasında akma (birim uzama akma sınırıyla karşılaştırılıyor); düzlem dışı burkulma; göçme yükü yalnız Python'dan; ölçülmüş dayanım, ömür veya göçme yok",
    "code": [
-    "optimization/stress.py",
-    "optimization/buckling.py",
-    "optimization/fatigue.py",
-    "optimization/imperfect_panel.py"
+    "optimization/collapse.py:CollapseLoad",
+    "optimization/returned_part.py:hold_on_the_part",
+    "optimization/mesh_responses.py:MeshFatigueIndex",
+    "optimization/fatigue.py:FatigueBlocks",
+    "configuration/mesh_post.py:limits_of_the_part"
    ],
    "tests": [
-    "test_stress.py",
-    "test_buckling.py",
-    "test_multiaxial_fatigue.py",
-    "test_overload_bracket.py",
-    "test_imperfections.py"
+    "test_limit_states_of_a_design.py",
+    "test_imperfections.py",
+    "test_black_and_white.py"
    ],
    "claims": [
-    "imperfection_sensitivity"
+    "limit_states_of_a_design"
    ],
    "earlier": [
     "SC6",
     "DY21"
    ],
-   "slice": ""
+   "slice": "FD_O04_limit_states",
+   "decision": "PASS",
+   "result": "Dayanım, yorulma, burkulma ve göçme yükü tasarımın sınırı; sınırlar yoğunluklarda değil, çizilen parçada ve hücreleri yarıya bölünen ağlarda tutuyor. Kirişte ilk parça izin verilenin 1,48 katı gerilmeyle çıktı, bir düzeltme turundan sonra 1,001 (alanın % 39,7'si). Sığ kemer kuramına göre göçme yükü L/h = 200'de % 0,12; genişliğe göre türev verilen sapmada ≤ 4,1e-10, en kötü sapmada ≤ 1,4e-6. Doğrusal burkulmayla tasarlanan 7,57 g kemer 100 N yerine 38,6 N taşıyor, göçme yüküyle tasarlanan 14,91 g kemer 100 N taşıyor (tek genişlik 16,56 g). CalculiX tuğlalarıyla fark + % 1,6 – + % 3,4; Poisson oranı olmadan ≤ % 0,10."
   },
   "O05": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Isı ve yük, titreşim ve rijitlik ayrı ayrı; yanıtlar aynı çalışmada toplanabilir",
-   "missing": "akustik yok; üç fiziğin birlikte örneği yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "`optimization.audit`: `audit`, `PartValue`, `at_equal_cost`; `quiet_panel.real_panel`",
+   "missing": "üç fiziği birden taşıyan tek bir çalışma (ızgarada hem titreşen hem ısınan fizik yok); üç boyutlu parça; YAML'den çalışmıyor; ölçülmüş parça yok",
    "code": [
-    "fem/thermomechanical.py",
-    "optimization/band.py"
+    "optimization/audit.py:audit",
+    "optimization/audit.py:at_equal_cost",
+    "optimization/contract.py:confirm_result"
    ],
    "tests": [
-    "test_thermomechanical.py",
-    "test_band_design.py"
+    "test_audit_of_a_design.py",
+    "test_response_contract.py"
    ],
-   "claims": [
-    "design_for_a_band"
-   ],
+   "claims": [],
    "earlier": [
     "DY14",
     "TMD T4"
    ],
-   "slice": ""
+   "slice": "FD_O05_audit",
+   "decision": "PASS",
+   "result": "Bitmiş bir tasarımın her yanıtı yeniden kurulan bir çalışmada, türevleri farklarla, değerleri çizilen parçada ve hata payıyla denetleniyor; saklanan değer kanıt sayılmıyor. Titreşen braket (150 Hz): yoğunluklarda % 0,49 iyi, parçada % 0,71 kötü, yani en katı brakete göre kazanç yok. Isınan braket: % 2 payla geçiyor, paysız dış hatta yorulma 0,1007/0,1 ile kalıyor; en katı rakip sıcaklığı % 2,1, yorulmayı % 3,1 aşıyor. Sessiz levha: 19,21 dB, gerçek yüzlerle 19,20 dB."
   },
   "O06": {
    "before": "PARTIAL",

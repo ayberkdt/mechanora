@@ -62,7 +62,8 @@ _J = np.array([[0.0, -1.0], [1.0, 0.0]])
 
 @dataclass(frozen=True)
 class Bearing:
-    """A support that stands still while the structure turns. It feels the mean motion of ``nodes`` across the axis;
+    """A support that stands still while the structure turns. It feels the mean motion of ``nodes`` across the axis,
+    with weights whose centre lies on the axis.
     ``stiffness`` and ``damping``: a number, or (2, 2) along the fixed directions a and b of
     :attr:`RotatingStructure.frame`. Off-diagonal terms of opposite sign are the cross-coupling of a fluid film."""
 
@@ -179,7 +180,7 @@ class RotatingStructure:
         R = rigid_motions(Y)
         fixed = np.setdiff1d(self._used_dofs(), fr)
         rows = [R[fixed]] + [P @ R[fr] for P, (k0, _) in zip(self._feel, self._k, strict=True) if k0[0, 0] > 0.0]
-        self._loose = R[fr] @ _null(np.vstack(rows)) if rows[0].size or len(rows) > 1 else R[fr]
+        self._loose = R[fr] @ _null(np.vstack(rows), np.abs(R).max(axis=0)) if rows[0].size or len(rows) > 1 else R[fr]
         f, L = self.load[fr], self._loose
         if L.shape[1]:
             unit = np.linalg.norm(np.abs(L), axis=0) * np.linalg.norm(f)
@@ -233,12 +234,19 @@ class RotatingStructure:
         return np.unique(self.model.edof)
 
     def _mean(self, nodes: np.ndarray) -> sp.csr_matrix:
-        """(2, free): mean motion of the nodes along a and b."""
+        """(2, free): mean motion of the nodes along a and b. The weights are as even as they can be with their centre
+        on the axis: in an irregular mesh the plain mean would feel the turning itself, which moves no bearing."""
         if not nodes.size:
             raise ValueError("a bearing needs nodes")
+        n, Y = nodes.size, (self.nodes[nodes] - self.point) @ self.frame[:2, :self.dim].T
+        A = np.vstack([np.ones(n), Y.T / max(float(np.abs(Y).max()), 1e-300)])
+        w, wanted = np.full(n, 1.0 / n), np.array([1.0, 0.0, 0.0])
+        even = w + np.linalg.lstsq(A, wanted - A @ w, rcond=None)[0]
+        if np.abs(A @ even - wanted).max() < 1e-9:                          # else they lie on one side of the axis
+            w = even
         P = np.zeros((2, self.ndof))
         for c in range(self.dim):
-            P[:, nodes * self.dim + c] = self.frame[:2, c][:, None] / nodes.size
+            P[:, nodes * self.dim + c] = self.frame[:2, c][:, None] * w
         return sp.csr_matrix(P[:, self.free])
 
     def _static(self) -> ShiftedPencil:
@@ -426,9 +434,9 @@ class RotatingStructure:
         return lam[order], share[order]
 
 
-def _null(A: np.ndarray) -> np.ndarray:
-    """Orthonormal basis of the null space, with columns scaled to size one."""
-    size = np.maximum(np.abs(A).max(axis=0), 1e-300)
+def _null(A: np.ndarray, size: np.ndarray) -> np.ndarray:
+    """Basis of the null space, the largest entry of each column one. ``size`` (k,): what is large in a column of A."""
+    size = np.maximum(size, 1e-300)
     _, s, Vt = np.linalg.svd(A / size)
     rank = int((s > 1e-10 * max(float(s[0]) if s.size else 0.0, 1e-300)).sum())
     N = Vt[rank:].T / size[:, None]

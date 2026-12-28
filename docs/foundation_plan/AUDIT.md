@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 1 |
-| PARTIAL | bir bölümü var | 56 | 2 |
+| PARTIAL | bir bölümü var | 56 | 0 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 81 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 83 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -23,10 +23,10 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
 | G3 | dinamik ve ölçek | 21 / 21 | açık |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 15 / 15 | açık |
-| G5 | tasarım | 9 / 11 | kapalı |
+| G5 | tasarım | 11 / 11 | açık |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: O04, O05.
+Önkoşulları bitmiş işler, planın sırasıyla: V08.
 
 ## Denetimde koşulan iddialar
 
@@ -972,7 +972,7 @@ G5 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: H02, H04, F03, S07
 
 ## WP11 — Structural Design Optimization
 
-2 PARTIAL, 5 EXISTING_VERIFIED.
+7 EXISTING_VERIFIED.
 
 ### O01 — Unified response and derivative contract
 
@@ -1015,24 +1015,27 @@ G5 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: O01, C06, C08
 
 ### O04 — Strength, buckling, fatigue and nonlinear limit responses
 
-G5 · **PARTIAL** · önkoşul: O01, T06, T07, F04
+G5 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: O01, T06, T07, F04
 
-- **Var:** Gerilme, burkulma, yorulma, plastik geçmiş yanıtları; en büyük yükün türevi.
-- **Eksik:** hepsi bir arada ve dönen parça üzerinde denetlenmiş bir örnek yok.
-- Kod: `optimization/stress.py`, `optimization/buckling.py`, `optimization/fatigue.py`, `optimization/imperfect_panel.py`
-- Test: `test_stress.py`, `test_buckling.py`, `test_multiaxial_fatigue.py`, `test_overload_bracket.py`, `test_imperfections.py`
-- İddia: `imperfection_sensitivity`
+- **Var:** `CollapseLoad`, `ShapeDeviation`, `FatigueBlocks`, `MeshFatigueIndex`, `hold_on_the_part`, `limits_of_the_part`; YAML'de genel ağda `fatigue`, `buckling.exclude`, `returned_part.rounds`; örnekler `strong_mbb2d.yaml`, `arch_against_collapse.py`.
+- **Eksik:** göçme sırasında akma (birim uzama akma sınırıyla karşılaştırılıyor); düzlem dışı burkulma; göçme yükü yalnız Python'dan; ölçülmüş dayanım, ömür veya göçme yok.
+- **Bu programda:** Dayanım, yorulma, burkulma ve göçme yükü tasarımın sınırı; sınırlar yoğunluklarda değil, çizilen parçada ve hücreleri yarıya bölünen ağlarda tutuyor. Kirişte ilk parça izin verilenin 1,48 katı gerilmeyle çıktı, bir düzeltme turundan sonra 1,001 (alanın % 39,7'si). Sığ kemer kuramına göre göçme yükü L/h = 200'de % 0,12; genişliğe göre türev verilen sapmada ≤ 4,1e-10, en kötü sapmada ≤ 1,4e-6. Doğrusal burkulmayla tasarlanan 7,57 g kemer 100 N yerine 38,6 N taşıyor, göçme yüküyle tasarlanan 14,91 g kemer 100 N taşıyor (tek genişlik 16,56 g). CalculiX tuğlalarıyla fark + % 1,6 – + % 3,4; Poisson oranı olmadan ≤ % 0,10. Karar: PASS.
+- Dilim: [FD_O04_limit_states](../foundations/prereg/FD_O04_limit_states.md)
+- Kod: `optimization/collapse.py:CollapseLoad`, `optimization/returned_part.py:hold_on_the_part`, `optimization/mesh_responses.py:MeshFatigueIndex`, `optimization/fatigue.py:FatigueBlocks`, `configuration/mesh_post.py:limits_of_the_part`
+- Test: `test_limit_states_of_a_design.py`, `test_imperfections.py`, `test_black_and_white.py`
+- İddia: `limit_states_of_a_design`
 - Eski dilimler: SC6, DY21
 
 ### O05 — Dynamic, acoustic and coupled design orchestration
 
-G5 · **PARTIAL** · önkoşul: O01, D07, A06, H06
+G5 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: O01, D07, A06, H06
 
-- **Var:** Isı ve yük, titreşim ve rijitlik ayrı ayrı; yanıtlar aynı çalışmada toplanabilir.
-- **Eksik:** akustik yok; üç fiziğin birlikte örneği yok.
-- Kod: `fem/thermomechanical.py`, `optimization/band.py`
-- Test: `test_thermomechanical.py`, `test_band_design.py`
-- İddia: `design_for_a_band`
+- **Var:** `optimization.audit`: `audit`, `PartValue`, `at_equal_cost`; `quiet_panel.real_panel`.
+- **Eksik:** üç fiziği birden taşıyan tek bir çalışma (ızgarada hem titreşen hem ısınan fizik yok); üç boyutlu parça; YAML'den çalışmıyor; ölçülmüş parça yok.
+- **Bu programda:** Bitmiş bir tasarımın her yanıtı yeniden kurulan bir çalışmada, türevleri farklarla, değerleri çizilen parçada ve hata payıyla denetleniyor; saklanan değer kanıt sayılmıyor. Titreşen braket (150 Hz): yoğunluklarda % 0,49 iyi, parçada % 0,71 kötü, yani en katı brakete göre kazanç yok. Isınan braket: % 2 payla geçiyor, paysız dış hatta yorulma 0,1007/0,1 ile kalıyor; en katı rakip sıcaklığı % 2,1, yorulmayı % 3,1 aşıyor. Sessiz levha: 19,21 dB, gerçek yüzlerle 19,20 dB. Karar: PASS.
+- Dilim: [FD_O05_audit](../foundations/prereg/FD_O05_audit.md)
+- Kod: `optimization/audit.py:audit`, `optimization/audit.py:at_equal_cost`, `optimization/contract.py:confirm_result`
+- Test: `test_audit_of_a_design.py`, `test_response_contract.py`
 - Eski dilimler: DY14, TMD T4
 
 ### O06 — Robust, reliability and uncertainty-aware optimization

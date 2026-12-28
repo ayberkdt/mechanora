@@ -64,6 +64,9 @@
    "symbol": "toporlogy.optimization.sizing.SizedFrame.changes"
   },
   {
+   "symbol": "toporlogy.optimization.sizing.SizingPhysics.at_rest"
+  },
+  {
    "symbol": "toporlogy.optimization.sizing.SizingPhysics.total_load"
   },
   {
@@ -95,9 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.vibroacoustics.WetStructure.in_turns"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.vibroacoustics.WetStructure.modes"
   }
  ],
  "citations": [],

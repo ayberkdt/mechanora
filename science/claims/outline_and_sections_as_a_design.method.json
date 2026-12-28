@@ -61,6 +61,9 @@
    "symbol": "toporlogy.optimization.sizing.SizedFrame.changes"
   },
   {
+   "symbol": "toporlogy.optimization.sizing.SizingPhysics.at_rest"
+  },
+  {
    "symbol": "toporlogy.optimization.sizing.SizingPhysics.total_load"
   },
   {
@@ -95,9 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.frame.Frame.line_load"
-  },
-  {
-   "symbol": "toporlogy.fem.frame.Frame.gravity"
   }
  ],
  "citations": [],

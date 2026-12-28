@@ -66,3 +66,36 @@ A part that misses its limits on a finer mesh than the one it was judged on. An 
 ## Not here
 
 Plasticity at the collapse: the strain is compared with yielding, and the example stays below. Collapse of designs with densities near zero. Buckling out of the plane. Smoothing of the returned outline; a CAD outline. Any claim of a global optimum, and any design data: the strengths of the beam are made up.
+
+## Result
+
+Runs: `docs/olcumler/fd_o04_ilk_kosu.txt`. No limit was changed.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| LS1 | -1.40, -0.26 and +0.12 % for L/h = 50, 100 and 200; no maximum for the flat arch | met |
+| LS1 | a third each time: from 100 to 200 only a half, and the sign changes | **missed** |
+| LS2 | given deviation at most 4.1e-10, worst deviation at most 1.4e-6; one factor for all widths 1.5e-12 | met |
+| LS3 | 72.00 to both sides; lopsided 72.33 to one and 71.44 to the other; the change of the side is named | met |
+| LS4 | grid and mesh 5.6e-16, bar 1.6e-12, derivatives at most 1.3e-9 | met |
+| LS5 | beam: the first part has 1.48 times the stress and 1.55 times the damage index that are allowed; after one correction stress 1.001 (last halving 0.020), damage index 0.1779 for 0.1778, buckling factor 4.2 for 3, compliance 97.6 for 110, at 39.7 % of the space | met |
+| LS5 | strip: 3.534, 3.715, 3.761, 3.778; 2.3 % above Heywood's fit; one more halving adds 0.39 %, the last one had added 0.46 % | met |
+| LS6 | the stiffest beam of that volume: 1.18 times the stress and 1.23 times the damage index | met |
+| LS7 | half the cells: at most 0.2 % in the collapse load | met |
+| LS7 | one width 16.56 g; by linear buckling 7.57 g, gives way at 38.6 N instead of 100 N, 19.6 g when widened until it holds; by collapse 14.91 g; the arches that hold strain by at most 0.35 %, the material yields at 0.354 % (the one by linear buckling reaches 0.39 %) | met |
+| LS8 | load 5 and 10 mm beside the middle: 94.0 and 90.4 N for the arch of one place, 103.0 and 100.0 N for the one of two, which has 16.33 g; leaning by 5 degrees 108.4 N | met |
+| LS9 | bricks of CalculiX: +3.4 % (one width), +1.6 %, +2.1 % | **missed** by the arch of one width |
+| LS10 | step 17 iterations, optimality 38, count 3; the masses of the first two differ by 0.001 % | met |
+| LS11 | two rounds; nothing holds; as said | met |
+| LS1b | -1.44, -0.35 and -0.06 % | met (later) |
+| LS9b | without Poisson's ratio -0.05, -0.10 and -0.04 % | met (later) |
+
+**What the missed ones say.** LS1: the last step of the comparison was as small as the error of the mesh; with twice as many cells the sign is that of the theory. LS9: the arch is calculated in plane stress. A real width cannot curl freely when it bends, which makes it stiffer; without Poisson's ratio both agree to 0.1 %. The difference is on the safe side for these arches.
+
+**Falsifiers.** None spoke. The beam holds its limits on a mesh finer than the last one it was judged on; the arches give way in the other program where the design was made for, but for the width.
+
+**Faults of the tests**, corrected before the numbers above: a domain made by a function that does not exist, a load at a boundary shared by two cells, a view of a result that cannot be replaced.
+
+**What LS5 says about the densities.** They held every limit, and the part made of them did not: 48 % too much stress. A verdict on densities is no verdict on a part.
+
+**State of O04.** The criteria of the plan are met: the returned design holds its limits with an estimate of the error, the reasons why a run ended are told apart, changes of the branch are named, wrong derivatives are found. NOT VERIFIED: any measured strength, life or collapse of a designed part.

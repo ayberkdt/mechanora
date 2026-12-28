@@ -25,7 +25,7 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`stacking_search`](#stacking_search) | VERIFIED in its scope | 242 823.101; 2e-16; 4; 17 | published, internal_oracle |
 | [`delamination_growth`](#delamination_growth) | VERIFIED in its scope | 7e-12; 1.3329; 2.5e-9; 0.96 | analytic, internal_oracle |
 | [`imperfect_panel`](#imperfect_panel) | VERIFIED in its scope | −0.40 %; 0.989; 4.4e-8; +1.7 % | analytic, internal_oracle |
-| [`base_motion`](#base_motion) | VERIFIED in its scope | 0.081 %; 0.35 %; −0.017 % | analytic, internal_oracle |
+| [`base_motion`](#base_motion) | NOT VERIFIED | 0.081 %; 0.35 %; −0.017 % | analytic, internal_oracle |
 | [`larc04`](#larc04) | VERIFIED in its scope | 4.4e-16; 1.0e-11; 7.097 | analytic, published |
 | [`creep_gradient`](#creep_gradient) | VERIFIED in its scope | 7.1e-11; 5.9e-16; 1.3e-2 | gradient, internal_oracle |
 | [`history_gradient`](#history_gradient) | VERIFIED in its scope | 9.9e-13; 1e-10; 3.1e-9; 3.2e-9; 1.3 | internal_oracle, analytic, gradient |
@@ -39,7 +39,7 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`design_for_a_band`](#design_for_a_band) | NOT VERIFIED | 1.5e-9; 0.232; 0.22 | gradient, internal_oracle |
 | [`linear_transients`](#linear_transients) | VERIFIED in its scope | 3.3e-15; 1.9e-15; 7.7e-15 | analytic |
 | [`random_vibration_on_several_axes`](#random_vibration_on_several_axes) | VERIFIED in its scope | 1.1e-7; 2.6e-14; 1.1 standard errors | analytic, internal_oracle |
-| [`rotating_structures`](#rotating_structures) | VERIFIED in its scope | 4.5e-7; 5.5e-5; 0 wrong counts of 39; 3.9e-6 | analytic, external_solver |
+| [`rotating_structures`](#rotating_structures) | NOT VERIFIED | 4.5e-7; 5.5e-5; 0 wrong counts of 39; 3.9e-6 | analytic, external_solver |
 | [`vibration_with_large_amplitude`](#vibration_with_large_amplitude) | VERIFIED in its scope | 3.9e-12; 7.9e-12; 9e-9 | analytic, external_solver |
 | [`multiaxial_fatigue`](#multiaxial_fatigue) | NOT VERIFIED | 4e-16; 2.0e-11; 0.76 | analytic, gradient, internal_oracle |
 | [`waves_in_periodic_structures`](#waves_in_periodic_structures) | NOT VERIFIED | 2.7e-15; 4.4e-13; 0.04 to 1.24 %; 3.6e-9 | analytic, internal_oracle, gradient |
@@ -56,14 +56,15 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`stress_intensities`](#stress_intensities) | VERIFIED in its scope | 4.5; 0.9915; 0.994; 0.59 | analytic, published, internal_oracle |
 | [`crack_growth`](#crack_growth) | VERIFIED in its scope | +0.57; 53.11; -3.4e-4 | analytic, internal_oracle |
 | [`sound_in_a_fluid`](#sound_in_a_fluid) | VERIFIED in its scope | 0.73; 3e-4; 4.8e-3; 5.6e-4 | analytic, external_solver |
-| [`structure_and_fluid_together`](#structure_and_fluid_together) | VERIFIED in its scope | 0.22; 2.99998; 0.9999; 0.20 | analytic, external_solver |
-| [`sound_through_a_wall`](#sound_through_a_wall) | VERIFIED in its scope | 2.7e-4; 1.3e-4 | analytic |
+| [`structure_and_fluid_together`](#structure_and_fluid_together) | NOT VERIFIED | 0.22; 2.99998; 0.9999; 0.20 | analytic, external_solver |
+| [`sound_through_a_wall`](#sound_through_a_wall) | NOT VERIFIED | 2.7e-4; 1.3e-4 | analytic |
 | [`declared_derivatives`](#declared_derivatives) | NOT VERIFIED | 1e-11; 8e-10; 2.3e-10; 1e-13 | analytic, gradient, external_solver, internal_oracle |
 | [`optimum_and_its_bound`](#optimum_and_its_bound) | NOT VERIFIED | 1.8e-11; 1e-4; 4.1e-5; 0.210 | analytic, internal_oracle |
 | [`design_for_a_failure_probability`](#design_for_a_failure_probability) | NOT VERIFIED | 1e-15; 1.7; 1e-6; 95 | analytic, gradient |
 | [`outline_and_sections_as_a_design`](#outline_and_sections_as_a_design) | NOT VERIFIED | 4e-12; 1.997; 9.2e-5; 1e-10; 1e-10 | analytic, gradient, external_solver |
 | [`part_of_a_design`](#part_of_a_design) | NOT VERIFIED | 1.9e-5; 2.8e-13; 3.0e-7; 0.26 | analytic, external_solver, internal_oracle |
 | [`heated_laminates`](#heated_laminates) | NOT VERIFIED | 6e-11; 0.97; 3e-11; 0.65 | analytic, gradient, internal_oracle |
+| [`limit_states_of_a_design`](#limit_states_of_a_design) | NOT VERIFIED | 0.12; 0.10; 1.4e-6; 5.6e-16 | analytic, external_solver, gradient, internal_oracle |
 | [`wings_as_a_design`](#wings_as_a_design) | NOT VERIFIED | 2.5e-11; 0.26; 3.2e-11; 2.7e-13 | analytic, external_solver, gradient, internal_oracle |
 | [`sound_as_a_limit`](#sound_as_a_limit) | NOT VERIFIED | 2.6e-6; 0.13; 4.3e-9; 2.0e-11 | analytic, external_solver, gradient, internal_oracle |
 | [`heat_as_a_limit`](#heat_as_a_limit) | NOT VERIFIED | 5.9e-14; 0.34; 1.7e-10; 0.14 | analytic, gradient, internal_oracle |
@@ -83,7 +84,7 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`effective_cells`](#effective_cells) | VERIFIED in its scope | 1.0e-13; 6.5e-14; 2.000006; 5e-14 | analytic, internal_oracle |
 | [`numbers_that_scatter`](#numbers_that_scatter) | NOT VERIFIED | 0.1238; 5.2; 39 | analytic, internal_oracle |
 | [`order_and_budget`](#order_and_budget) | VERIFIED in its scope | 0.991; 1.091; 0.041 | analytic, published |
-| [`parts_that_touch`](#parts_that_touch) | VERIFIED in its scope | 0.43; 1.29; 1.8e-7; 0.641; 7.5e-4; 2.1e-8 | analytic, external_solver, internal_oracle |
+| [`parts_that_touch`](#parts_that_touch) | NOT VERIFIED | 0.43; 1.29; 1.8e-7; 0.641; 7.5e-4; 2.1e-8 | analytic, external_solver, internal_oracle |
 | [`bolts_keep_their_length`](#bolts_keep_their_length) | VERIFIED in its scope | 4.2e-7; 5.0e-8; 104.9 | analytic, external_solver |
 | [`parts_reduced_one_by_one`](#parts_reduced_one_by_one) | VERIFIED in its scope | 0.093; 1.4; 3.8e-4 | analytic, internal_oracle |
 | [`interface_transfer`](#interface_transfer) | VERIFIED in its scope | 2.97; 4e-15; 3e-13 | analytic, internal_oracle |
@@ -480,7 +481,7 @@ A shell that is not perfectly flat is followed under a growing load to the first
 
 A few modes and the static answer of the others give the motion of a structure on moving supports as all modes do, for harmonic, random and transient motion.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.base_motion is not the code of the confirmed run
 
 - **Denklem:** u(w) = sum of Gamma_i phi_i h_i(w) a + (static answer of the modes left out) a (`docs/foundations/prereg/SD9_base_motion.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -635,7 +636,7 @@ The free rotation of a rigid body is given in closed form, and the splitting int
 
 A meshed body has the mass, momentum and angular momentum of the continuum, its elastic motions carry none, and a free body under loads is solved without supports.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.free_body is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.fem.free_body is not the code of the confirmed run; toporlogy.fem.base_motion is not the code of the confirmed run
 
 - **Denklem:** u = R a + v with R^T M v = 0; (K, M R; R^T M, 0)(v, a) = (f, ...); inertia relief f - M R (R^T M R)^-1 R^T f (`docs/foundations/prereg/DY3_body_motion.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -750,7 +751,7 @@ The stresses of a structure that is shaken along several axes at once, with spec
 
 Whirl frequencies, critical speeds and the onset of instability of turning meshes agree with rotor and beam theory, and no whirl frequency is missed.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.rotating is not the code of the confirmed run
 
 - **Denklem:** M x'' + (C + 2 W G) x' + (K + K_s(W^2) - W^2 M_c) x = f, W the rate; det = 0 at a critical speed (`docs/foundations/prereg/DY17_rotating.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1085,7 +1086,7 @@ Sound in closed rooms, at linings and from vibrating bodies into the open is sol
 
 A structure and the fluid beside it are solved together, in a cycle and in time, on meshes that need not match: common natural frequencies are counted, and what the structure gives the fluid gets.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.vibroacoustics is not the code of the confirmed run
 
 - **Denklem:** (K_s - w^2 M_s) u + A p = F; A^T u + (K_f - w^2 M_f) p / w^2 = i b / w (`docs/foundations/prereg/FD_A04_wet_structures.md`)
 - **Kaynak:** P. Causin, J.-F. Gerbeau, F. Nobile (2005), not read: from memory
@@ -1105,7 +1106,7 @@ A structure and the fluid beside it are solved together, in a cycle and in time,
 
 The sound that gets through one or two walls at a right angle, and what a vibrating face sends out, agree with the closed forms to a small part of a decibel; bands are summed as powers.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.vibroacoustics is not the code of the confirmed run
 
 - **Denklem:** TL = 10 log10(W_in / W_out); mass law 10 log10(1 + (w m / (2 rho c))^2) (`docs/foundations/prereg/FD_A04_wet_structures.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1240,6 +1241,26 @@ A laminated shell between supports that do not give way vibrates under the membr
 | `test_heated_laminates.py::test_lp4_derivatives` (1 durum) | gradient | derivatives by an angle and two thicknesses, two zones, behind buckling, against differences | 3e-11 | `docs/foundations/prereg/FD_L06_heated_laminates.md` |
 | `test_heated_laminates.py::test_lp9_layered_solid_in_the_limit` | internal_oracle | a clamped plate pressed by cold against thin solid cells through every ply, both in the limit of two meshes, per cent | 0.65 | `docs/foundations/prereg/FD_L06_heated_laminates.md` |
 
+## limit_states_of_a_design
+
+The load at which an imperfect structure gives way, strength, life and buckling are limits of a design, and they hold on the part that is drawn from it, on meshes whose cells are halved until the values settle.
+
+**NOT VERIFIED** (`stale`): toporlogy.optimization.mesh_responses is not the code of the confirmed run; no confirmed run of toporlogy.optimization.collapse; no confirmed run of toporlogy.optimization.returned_part; no confirmed run of toporlogy.configuration.mesh_post; no result of tests/toporlogy/test_limit_states_of_a_design.py::test_ls1_a_shallow_arch_by_the_theory_of_shallow_arches; no result of tests/toporlogy/test_limit_states_of_a_design.py::test_ls9b_it_is_the_width; no result of tests/toporlogy/test_limit_states_of_a_design.py::test_ls2_derivatives; no result of tests/toporlogy/test_limit_states_of_a_design.py::test_ls4_fatigue_on_a_general_mesh
+
+- **Denklem:** K(u) du/ds = f dl/ds; dl/ds = 0; dl = phi' dr / phi' f; v = v(h/2) + |v(h/2) - v(h)| (`docs/foundations/prereg/FD_O04_limit_states.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** Rotations may be large, strains are small (material of St. Venant and Kirchhoff). (`large_rotations_small_strains`) Loads keep their size and direction while the part moves. (`dead_loads`) The deviation of the shape was there before any stress. (`stress_free_deviation`) The material is linear elastic. (`linear_elastic`) Damages add up, and the order of the loads does not count (Miner's rule). (`miner`) In a block of loads all stresses grow together. (`proportional_blocks`)
+- **Kod:** `toporlogy.optimization.collapse`, `toporlogy.optimization.returned_part`, `toporlogy.optimization.mesh_responses`, `toporlogy.configuration.mesh_post`
+- **Gösterildiği yer:** plane arches that stay elastic until they give way; plane parts with loads in blocks
+- **Göstermediği:** Yielding during the collapse, collapse out of the plane, and any measured strength, life or collapse of a designed part. A real width bore up to 3.4 per cent more than the plane model.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_limit_states_of_a_design.py::test_ls1_a_shallow_arch_by_the_theory_of_shallow_arches` | analytic | largest load of a clamped arch of L/h = 200 against the theory of shallow arches, per cent | 0.12 | `docs/foundations/prereg/FD_O04_limit_states.md` |
+| `test_limit_states_of_a_design.py::test_ls9b_it_is_the_width` | external_solver | three designed arches as bricks in CalculiX without Poisson's ratio, per cent | 0.10 | `docs/foundations/prereg/FD_O04_limit_states.md` |
+| `test_limit_states_of_a_design.py::test_ls2_derivatives` | gradient | derivatives of the collapse load by the widths of 40 columns, for a given and for the worst deviation, against differences | 1.4e-6 | `docs/foundations/prereg/FD_O04_limit_states.md` |
+| `test_limit_states_of_a_design.py::test_ls4_fatigue_on_a_general_mesh` | internal_oracle | damage index on a general mesh against the one of the grid | 5.6e-16 | `docs/foundations/prereg/FD_O04_limit_states.md` |
+
 ## wings_as_a_design
 
 The speeds of divergence and flutter of a flexible wing are limits of a design of its members or plies; their derivatives are those of the whole structure under the exact forces, also where two motions become critical at one speed.
@@ -1264,7 +1285,7 @@ The speeds of divergence and flutter of a flexible wing are limits of a design o
 
 The sound that gets through a panel or leaves it is a limit or the aim of a design of its thicknesses, with derivatives from one adjoint solution of the coupled equations; the panel that was found keeps its loss when it is calculated again with its real faces.
 
-**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.optimization.sound; no confirmed run of toporlogy.optimization.sizing; no result of tests/toporlogy/test_sound_of_a_design.py::test_sp1_a_wall_that_slides; no result of tests/toporlogy/test_sound_of_a_design.py::test_sp7_in_another_program[0.001-3.0-5]; no result of tests/toporlogy/test_sound_of_a_design.py::test_sp3_derivatives; no result of tests/toporlogy/test_sound_of_a_design.py::test_sp2_the_condensed_fluid
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.vibroacoustics is not the code of the confirmed run; no confirmed run of toporlogy.optimization.sound; no confirmed run of toporlogy.optimization.sizing; no result of tests/toporlogy/test_sound_of_a_design.py::test_sp1_a_wall_that_slides; no result of tests/toporlogy/test_sound_of_a_design.py::test_sp7_in_another_program[0.001-3.0-5]; no result of tests/toporlogy/test_sound_of_a_design.py::test_sp3_derivatives; no result of tests/toporlogy/test_sound_of_a_design.py::test_sp2_the_condensed_fluid
 
 - **Denklem:** [(1 + i eta) K - w^2 M - w^2 A Q^-1 A^T] u = f, W = a^H H a, dW = -2 Re l^T dS u (`docs/foundations/prereg/FD_A06_sound_of_a_design.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1617,7 +1638,7 @@ Three meshes or more whose cells are divided show the order of convergence of a 
 
 Parts whose meshes do not fit press on each other, part, stick and slide by the law of Coulomb, within the error of the mesh.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.touching is not the code of the confirmed run
 
 - **Denklem:** g_i >= 0, p_i >= 0, g_i p_i = 0; |t_i| <= mu p_i, t_i against the slip of the step (weighted by the mortar) (`docs/foundations/prereg/FD_T03_contact.md`)
 - **Kaynak:** P. Alart, A. Curnier (1991), not read; H. Hertz (1882), no record; K. L. Johnson (1985), no record

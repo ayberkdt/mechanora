@@ -1466,6 +1466,31 @@ CLAIMS: tuple[Claim, ...] = (
         "A real panel deviates from its drawing: its frequency does not reach zero at the critical temperature but "
         "turns up again. No measured frequency was compared."),
     Claim(
+        "limit_states_of_a_design",
+        "The load at which an imperfect structure gives way, strength, life and buckling are limits of a design, and "
+        "they hold on the part that is drawn from it, on meshes whose cells are halved until the values settle.",
+        "K(u) du/ds = f dl/ds; dl/ds = 0; dl = phi' dr / phi' f; v = v(h/2) + |v(h/2) - v(h)|",
+        P + "FD_O04_limit_states.md",
+        ("large_rotations_small_strains", "dead_loads", "stress_free_deviation", "linear_elastic", "miner",
+         "proportional_blocks"),
+        ("toporlogy.optimization.collapse", "toporlogy.optimization.returned_part",
+         "toporlogy.optimization.mesh_responses", "toporlogy.configuration.mesh_post"),
+        (Evidence(T + "test_limit_states_of_a_design.py::test_ls1_a_shallow_arch_by_the_theory_of_shallow_arches",
+                  "analytic", "largest load of a clamped arch of L/h = 200 against the theory of shallow arches, "
+                  "per cent", "0.12", P + "FD_O04_limit_states.md"),
+         Evidence(T + "test_limit_states_of_a_design.py::test_ls9b_it_is_the_width", "external_solver",
+                  "three designed arches as bricks in CalculiX without Poisson's ratio, per cent", "0.10",
+                  P + "FD_O04_limit_states.md"),
+         Evidence(T + "test_limit_states_of_a_design.py::test_ls2_derivatives", "gradient",
+                  "derivatives of the collapse load by the widths of 40 columns, for a given and for the worst "
+                  "deviation, against differences", "1.4e-6", P + "FD_O04_limit_states.md"),
+         Evidence(T + "test_limit_states_of_a_design.py::test_ls4_fatigue_on_a_general_mesh", "internal_oracle",
+                  "damage index on a general mesh against the one of the grid", "5.6e-16",
+                  P + "FD_O04_limit_states.md")),
+        "plane arches that stay elastic until they give way; plane parts with loads in blocks",
+        "Yielding during the collapse, collapse out of the plane, and any measured strength, life or collapse of a "
+        "designed part. A real width bore up to 3.4 per cent more than the plane model."),
+    Claim(
         "wings_as_a_design",
         "The speeds of divergence and flutter of a flexible wing are limits of a design of its members or plies; "
         "their derivatives are those of the whole structure under the exact forces, also where two motions become "

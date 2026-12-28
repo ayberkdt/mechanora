@@ -3769,6 +3769,17 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "shallow_arch_with_a_deviation",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_limit_states_of_a_design.py::test_ls1_a_shallow_arch_by_the_theory_of_shallow_arches",
+   "quantity": "largest load of clamped arches with L/h = 50, 100 and 200, as drawn and with a deviation",
+   "reference": "theory of shallow arches (equilibrium with the crown deflection as parameter)",
+   "tolerance": "2, 0.5 and 0.2 per cent (measured 1.40, 0.26, 0.12)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [
@@ -9015,10 +9026,10 @@
     "id": "mesh_yaml",
     "when": {
      "domain": "mesh in YAML",
-     "response": "compliance|volume|stress|buckling|min_frequency|maximize min_eigenvalue_ks"
+     "response": "compliance|volume|stress|fatigue|buckling|min_frequency|maximize min_eigenvalue_ks"
     },
     "status": "SUPPORTED",
-    "reason": "linear cells; stress at their centres against sigma_lim (von Mises, Tresca); optimizer mma or gcmma",
+    "reason": "stress and fatigue at the centres of the cells, on the returned part at its nodes; stress against sigma_lim (von Mises, Tresca); optimizer mma or gcmma",
     "evidence": [
      "tests/toporlogy/test_mesh_yaml_responses.py::test_my1_the_configuration_is_the_python_study",
      "tests/toporlogy/test_mesh_yaml_responses.py::test_my2_the_example_from_the_command_line"

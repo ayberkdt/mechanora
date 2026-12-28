@@ -22,6 +22,9 @@
    "symbol": "toporlogy.optimization.returned_part.hold_on_the_part"
   },
   {
+   "symbol": "toporlogy.optimization.returned_part.local_factors"
+  },
+  {
    "symbol": "toporlogy.optimization.returned_part.measured_sizes"
   },
   {

@@ -66,7 +66,7 @@ class Support:
         s = structural_model(self.model)
         use, lu = r.frequency < up_to, spla.splu(sp.csc_matrix(s.K))
         return base_motion(lambda b: np.asarray(lu.solve(b)), s.whole, s.rigid()[:, axis], s.free, r.eigenvalue[use],
-                           r.modes[s.free][:, use], self.d.part["damping"])
+                           r.modes[s.free][:, use], self.d.part["damping"], s.follow)
 
     def damage(self, r: ModalReport, psd: PSD) -> float:
         """Damage of the random load along the three axes, at the worst place, by Dirlik's formula for the stress that
@@ -77,7 +77,7 @@ class Support:
         for axis in range(3):
             b = self.shaken(axis, r)
             states = at_instant(self.model, b.displacement, [f"q{i}" for i in range(b.displacement.shape[1])])
-            S = np.stack([states.full_stress(c) for c in states.cases], axis=-1)                 # (cells, points, 6, q)
+            S = np.stack([states.full_stress(c) for c in states.names], axis=-1)                 # (cells, points, 6, q)
             f = b.frequency[(b.frequency > 20.0) & (b.frequency < 2000.0)]
             f = np.unique(np.concatenate([np.geomspace(20.0, 2000.0, 1500), f]))
             q = b.coordinates(f)[0] * G
@@ -108,12 +108,13 @@ def run(d: Demonstrator) -> None:
         worst = 0.0
         for k, axis in (("x", 0), ("y", 1), ("z", 2)):
             assert a.outcome.solution is not None
-            R = np.asarray(a.outcome.solution.reaction("seat", k)["force"], float)
+            R = a.outcome.solution.reaction("seat", k)[0]
             W = (1e-6 * a.mass + 1.5e-3) * 147100.0
             worst = max(worst, abs(abs(R[axis]) / W - 1.0))
         d.put("reaction error", worst)
     with d.stage("another program"):
-        told = in_calculix(a.spec, d.folder)
+        sheet = {k: v for k, v in a.spec.items() if k != "points"}                    # it takes no body at a point
+        told = in_calculix(sheet, d.folder)
         d.put("agrees in CalculiX", 1.0 if told["verdict"] == "AGREES" else 0.0, by=OTHER)
     with d.stage("modes"):
         r = a.modes()
@@ -126,7 +127,8 @@ def run(d: Demonstrator) -> None:
         d.put("first frequency coarser", Support(d, 1.5 * size).modes(4).frequency[0], "Hz")
     with d.stage("reduced model"):
         s, p = structural_model(a.model), a.model.points["box"]
-        dofs = np.arange(p.first, p.first + 6)
+        face = (3 * a.model.nodes("web.left")[:, None] + np.arange(3)).ravel()
+        dofs = np.intersect1d(face, s.free)                      # the six motions of the face that moves with the box
         small = join_parts([reduce_part(s, dofs, modes=6)], [])
         F = np.zeros((s.ndof, 1))
         F[p.first] = 1.0

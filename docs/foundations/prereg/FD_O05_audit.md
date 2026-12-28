@@ -49,3 +49,28 @@ A stored value that no new study gives. A limit that holds on the densities and 
 ## Not here
 
 One study with all three physics at once: the library has no grid physics that vibrates and is heated. Parts in three dimensions. Rivals by other programs.
+
+## Result
+
+Runs: `docs/olcumler/fd_o05_ilk_kosu.txt`. No limit was changed.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| MA1 | as said; stored values and those of a new study are equal to the last digit | met |
+| MA2 | anew to the last digit, derivatives at most 1.3e-7; the part 2.1 % beside the densities in the answer at 150 Hz and 1.1 % in the compliance, its limits hold | met |
+| MA2 | against the stiffest bracket with 341 evaluations for 303: 0.49 % better on the densities, 0.71 % worse on the parts | met: no gain |
+| MA3 | verdict PASS with 2 % of room; without it the fatigue on the outline has 0.1007 for 0.1 and fails; derivatives at most 8.8e-8 | met |
+| MA3 | the stiffest bracket (801 evaluations, 800 for the design): temperature 2.1 % and fatigue 3.1 % over the limit | **missed**: 5 % were asked |
+| MA4 | 19.21 dB for the 19.21 dB asked for, at 3.3 % more mass than the even sheet; on the solid with real faces 19.20 dB, motion of the face 0.665 of the limit (0.663), compliance 0.6 % over it | met |
+| MA5 | as said | met |
+| MA1b | one digest; equal to the last digit | met (later) |
+
+**What the missed one says.** Heating is not much of a rival problem here: a bracket that is only stiff misses two of the four limits, but by 2 and 3 per cent. That is what the design for all four gains, and no more.
+
+**What MA2 says.** Designing this bracket for its answer at 150 Hz gained nothing over designing it for stiffness: the difference is smaller than the one between densities and part. It was said before that it might be so.
+
+**A fault of the library**, found by MA4 before anything was compared: the digest of a frame that is sized had the sizes of the last design in it, so a stored design was refused as one of another model. A physics can now say what it looks like at rest (`SizingPhysics.at_rest`); MA1b holds it.
+
+**Falsifiers.** None spoke.
+
+**State of O05.** The criteria of the plan are met: every response is calculated anew for the returned design and on its part, errors stand beside the values, derivatives are tested, rivals had the same cost, and a stored value counts for nothing. NOT VERIFIED: any measurement on a designed part.

@@ -415,8 +415,8 @@ flowchart LR
   E07["E07 Aeroelastic design and composite tailoring"]:::done
   O02["O02 Size, shape and multi-material design"]:::done
   O03["O03 General mesh black-white topology and manufacturing"]:::done
-  O04["O04 Strength, buckling, fatigue and nonlinear limit responses"]:::partly
-  O05["O05 Dynamic, acoustic and coupled design orchestration"]:::partly
+  O04["O04 Strength, buckling, fatigue and nonlinear limit responses"]:::done
+  O05["O05 Dynamic, acoustic and coupled design orchestration"]:::done
   O06["O06 Robust, reliability and uncertainty-aware optimization"]:::done
   O07["O07 Optimizer convergence, feasibility and independent evaluation"]:::done
   V07["V07 Scientific claim and regression release audit"]:::done

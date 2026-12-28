@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 
 from _calculix import CCX, deck, tables
 from toporlogy.configuration.analysis import read_analysis
@@ -327,3 +328,22 @@ def test_bj11_calculix(tmp_path):
         u = s.displacement(k)[side]
         print("BJ11", k, np.abs(u - v[order]).max() / np.abs(v).max(), np.abs(v).max())
         assert np.abs(u - v[order]).max() < 1e-4 * np.abs(v).max()
+
+
+def test_bj12_a_pull_that_is_let_go_again():
+    """Found by demonstrator E (docs/foundations/prereg/FD_V08_demonstrators.md): with friction, a state whose loads have come back to
+    nothing under a tight bolt was refused, since only the loads said what counts as small."""
+    raw = yaml.safe_load(FILE.read_text(encoding="utf-8"))
+    for c in raw["connections"]:
+        if c["type"] == "contact":
+            c["friction"] = 0.15
+    pull = raw["loads"]["pull"][0]
+    raw["loads"]["let go"] = [{**pull, "force": [0, "-9 kN"]}]
+    raw["combinations"] = {"far": {"tighten": 1, "pull": 3}, "back": {"tighten": 1, "pull": 3, "let go": 3}}
+    raw["limits"], raw["mesh"]["size"] = [], 2.0
+    s = run_analysis(read_analysis(raw), lambda q: None).solution
+    b = s.balance("back")
+    print("BJ12", s.info["without a state"], s.bolt("screw", "far")["tension"], s.bolt("screw", "back")["tension"], b["force error"], b["moment error"])
+    assert not s.info["without a state"] and s.bolt("screw", "far")["tension"] == pytest.approx(27000.0, rel=1e-9)
+    assert 0.9 * 18000.0 < s.bolt("screw", "back")["tension"] < 18000.0
+    assert b["force error"] < 1e-8 and b["moment error"] < 1e-8

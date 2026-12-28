@@ -2246,7 +2246,16 @@
   "resolve_mesh": "resolve_mesh(raw)"
  },
  "toporlogy.configuration.mesh_post": {
-  "limits_of_the_part": "limits_of_the_part(resolved)",
+  "PartLimits": {
+   "attrs": [
+    "change",
+    "settled",
+    "value"
+   ],
+   "class": "PartLimits"
+  },
+  "limits_of_the_part": "limits_of_the_part(resolved,mesh,within,most)",
+  "local_corrections": "local_corrections(study,x,part)",
   "part_study": "part_study(resolved,mesh)",
   "returned_part_step": "returned_part_step(spec,resolved)"
  },
@@ -5773,7 +5782,7 @@
    ],
    "class": "BaseMotion"
   },
-  "base_motion": "base_motion(solve,M,r,free,lam,Phi,zeta)"
+  "base_motion": "base_motion(solve,M,r,free,lam,Phi,zeta,follow)"
  },
  "toporlogy.fem.bloch": {
   "BandGap": {
@@ -6439,6 +6448,7 @@
   },
   "bordered_solver": "bordered_solver(K,Q,R)",
   "critical_state": "critical_state(solid,f,modes,steps,near,limit)",
+  "deviation_norm": "deviation_norm(solid,length)",
   "second_force": "second_force(solid,H,X,Y,unit)",
   "shape_fields": "shape_fields(points,direction,deviation,length,measured,keep)",
   "stress_stiffness": "stress_stiffness(solid,S)"
@@ -8118,6 +8128,7 @@
    "class": "QuadratureRule"
   },
   "gauss_legendre": "gauss_legendre(n)",
+  "nodal_rule": "nodal_rule(ref)",
   "rule": "rule(cell,degree)",
   "symmetric_rule": "symmetric_rule(cell,degree)"
  },
@@ -8448,7 +8459,8 @@
     "history",
     "in_turns",
     "join",
-    "modes"
+    "modes",
+    "not_the_model"
    ],
    "class": "WetStructure"
   },
@@ -9322,6 +9334,33 @@
   "pmean": "pmean(g,p,weights)",
   "pnorm": "pnorm(g,p,weights)"
  },
+ "toporlogy.optimization.audit": {
+  "Audit": {
+   "attrs": [
+    "as_dict",
+    "table",
+    "verdict"
+   ],
+   "class": "Audit"
+  },
+  "AuditRow": {
+   "attrs": [
+    "by_the_part",
+    "forgotten"
+   ],
+   "class": "AuditRow"
+  },
+  "PartValue": {
+   "attrs": [
+    "by",
+    "error"
+   ],
+   "class": "PartValue"
+  },
+  "at_equal_cost": "at_equal_cost(study,evaluations,start,run)",
+  "at_the_state": "at_the_state(study,state)",
+  "audit": "audit(study,result,fresh,part,within,tol,derivative,directions,span)"
+ },
  "toporlogy.optimization.band": {
   "BandMeanSquare": {
    "attrs": [
@@ -9549,12 +9588,12 @@
    ],
    "class": "CollapseLoad"
   },
-  "Deviation": {
+  "ShapeDeviation": {
    "attrs": [
     "length",
     "worst"
    ],
-   "class": "Deviation"
+   "class": "ShapeDeviation"
   }
  },
  "toporlogy.optimization.compose": {
@@ -9934,10 +9973,20 @@
   "damage_scan": "damage_scan(physics,E_active,F,patches,loss,E_floor,weights,gradient)"
  },
  "toporlogy.optimization.fatigue": {
+  "FatigueBlocks": {
+   "attrs": [
+    "amplitudes",
+    "highest_case",
+    "index",
+    "programmes"
+   ],
+   "class": "FatigueBlocks"
+  },
   "FatigueIndex": {
    "attrs": [
     "amplitudes",
     "density",
+    "factor",
     "meaning",
     "name",
     "needs",
@@ -9946,15 +9995,6 @@
     "weights"
    ],
    "class": "FatigueIndex"
-  },
-  "LoadProgramme": {
-   "attrs": [
-    "amplitudes",
-    "highest_case",
-    "index",
-    "programmes"
-   ],
-   "class": "LoadProgramme"
   }
  },
  "toporlogy.optimization.fiber_steering": {
@@ -10657,6 +10697,7 @@
   "MeshFailureIndex": {
    "attrs": [
     "density",
+    "factor",
     "meaning",
     "name",
     "needs",
@@ -10669,6 +10710,7 @@
   "MeshFatigueIndex": {
    "attrs": [
     "density",
+    "factor",
     "meaning",
     "name",
     "needs",
@@ -10949,7 +10991,8 @@
    "class": "ReturnedPart"
   },
   "grey_share": "grey_share(volume,densities,beside)",
-  "hold_on_the_part": "hold_on_the_part(study,measure,x0,rounds,within,first,draw,later,run)",
+  "hold_on_the_part": "hold_on_the_part(study,measure,x0,rounds,within,first,draw,factors,later,shrink,run)",
+  "local_factors": "local_factors(field,own,density,places,values,reach,between)",
   "measured_sizes": "measured_sizes(mesh,pitch,outside,margin,radii,box)",
   "returned_part": "returned_part(study,x,level,degree,snap,pieces,name)"
  },
@@ -11208,6 +11251,7 @@
   "SizingPhysics": {
    "attrs": [
     "assumes",
+    "at_rest",
     "name",
     "solve",
     "total_load"
@@ -11315,6 +11359,7 @@
   "FailureIndex": {
    "attrs": [
     "density",
+    "factor",
     "meaning",
     "name",
     "needs",
@@ -11326,6 +11371,7 @@
   "RelaxedIndex": {
    "attrs": [
     "density",
+    "factor",
     "meaning",
     "name",
     "needs",
@@ -11337,6 +11383,7 @@
   "VonMises": {
    "attrs": [
     "density",
+    "factor",
     "meaning",
     "name",
     "needs",

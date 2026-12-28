@@ -64,13 +64,13 @@
    "symbol": "toporlogy.optimization.fatigue.FatigueIndex.programmes"
   },
   {
-   "symbol": "toporlogy.optimization.fatigue.LoadProgramme.amplitudes"
+   "symbol": "toporlogy.optimization.fatigue.FatigueBlocks.amplitudes"
   },
   {
-   "symbol": "toporlogy.optimization.fatigue.LoadProgramme.index"
+   "symbol": "toporlogy.optimization.fatigue.FatigueBlocks.index"
   },
   {
-   "symbol": "toporlogy.optimization.fatigue.LoadProgramme.programmes"
+   "symbol": "toporlogy.optimization.fatigue.FatigueBlocks.programmes"
   }
  ],
  "citations": [

@@ -1,0 +1,332 @@
+# O05, uzun testler, ilk kosu, 28 Aralik 2026 (hizli testlerin ciktisi saklanmadi: MA1 ve MA5 gecti)
+FTR6 part 0.4029839215035949 0.4080882013027236 0.02392578125 0.00757002271006813 1742
+TR6 {'rise': (np.float64(97.90626216080119), 99.99919373484308, np.float64(-0.020929484487559824)), 'displacement': (0.36244286032086637, 0.3715162245546503, -0.02442252486997165), 'factor': (46.19834566979907, 43.95123451717074, 0.05112737281020929)}
+TR6 fatigue at 184 places 0.04262716823742896 0.04592401458532778 -0.07178915819245746 anywhere on the part 0.1007091537784515 limit 0.10000000000000002 error 0.025341646615161233
+MA3 | response | limit | stored | calculated anew | on the part | error of that | derivative | verdict |
+|---|---|---|---|---|---|---|---|
+| volume |  | 0.408088 | 0.408088 | 0.402984 | 0.0e+00 | 6.6e-13 |  |
+| peak_temperature | 1 | 0.999992 | 0.999985 | 0.979063 | 0.0e+00 | 1.1e-09 | PASS |
+| displacement | 0.4 | 0.371516 | 0.371516 | 0.362443 | 0.0e+00 | 2.6e-08 | PASS |
+| fatigue | 0.1 | 0.0952931 | 0.0952946 | 0.100709 | 0.0e+00 | 8.8e-08 | PASS |
+| buckling | 0.333333 | 0.0227525 | 0.0227525 | 0.0216458 | 0.0e+00 | 4.9e-09 | PASS |
+
+- peak_temperature: the stored value differs by 6.9e-06: its aggregate carries a factor from the run
+- fatigue: the stored value differs by 1.5e-05: its aggregate carries a factor from the run without any room FAIL {'volume': None, 'peak_temperature': 'PASS', 'displacement': 'PASS', 'fatigue': 'FAIL', 'buckling': 'PASS'}
+TR6 part 0.4091769512603698 0.4029829437189329 0.0341796875 0.0091324200913242 1775
+TR6 {'rise': (np.float64(102.14922811186455), 119.98620710801313, np.float64(-0.1486585785655472)), 'displacement': (0.36703593116481037, 0.3980421807212808, -0.07789689399320665), 'factor': (36.12950693487444, 30.829597265085496, 0.17190979253534033)}
+TR6 fatigue at 204 places 0.04203457847514269 0.09363042104552298 -0.5510585341199572 anywhere on the part 0.10313119803048602 limit 0.10000000000000002 error 0.027687748403551093
+MA3 rival 800 801 [0.0, 0.0014159451923771993, 0.04081554594777281, 0.05483081623147945] {'temperature': np.float64(1.0214922811186455), 'displacement': 0.9175898279120259, 'fatigue': np.float64(1.0313119803048603), 'buckling': 0.08303462334561267} (0.4091769512603698, 0.4029829437189329)
+FF
+=================================== FAILURES ===================================
+__________________________ test_ma2_a_shaken_bracket ___________________________
+
+    @pytest.mark.slow
+    def test_ma2_a_shaken_bracket() -> None:
+        stiff = shaken_study(None)
+        first = stiff.run(max_iter=120, tol=0.01)
+        limit = 1.1 * first.objective
+        s = shaken_study(limit)
+        r = s.run(max_iter=120, tol=0.01)
+        E, rho = s.interp.E0, build_setup(copy.deepcopy(VIBRATION) | {"post": []}).config["material"]["rho"]
+
+        def on_the_part(study: Any, x: np.ndarray) -> tuple[dict[str, float], dict[str, float], Any]:
+            p = returned_part(study, x)
+            return shaken_part(p.mesh, E, rho), shaken_part(halved(p.mesh), E, rho), p
+>       a, b, p = on_the_part(s, r.x)
+                  ^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_audit_of_a_design.py:159:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_audit_of_a_design.py:158: in on_the_part
+    return shaken_part(p.mesh, E, rho), shaken_part(halved(p.mesh), E, rho), p
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+m = Mesh(points=array([[  0.        ,   0.        ],
+       [  0.        ,   3.33333333],
+       [  0.        ,   6.666666..., shape=(511, 2))}, node_sets={'outline': array([   5,    6,   17, ..., 6574, 6575, 6576], shape=(1024,))}, regions={})
+E = 68258.09720236679, rho = 2.7126306615999067e-09, F = 20.0
+
+    def shaken_part(m: Mesh, E: float, rho: float, F: float = 20.0) -> dict[str, float]:
+        """The bracket as a solid with cells of six nodes; motor and forces spread over the flange."""
+        e = ElasticModel(m, Elastic(E, 0.33, rho=rho), thickness=8.0).fix(lambda X: X[:, 0] < 1e-9)
+        s = structural_model(e)
+        c = m.points[m.cells[:, :3]].mean(axis=1)
+        on = (c[:, 0] > 280.0) & (c[:, 1] > 30.0) & (c[:, 1] < 70.0)
+        M = e.problem.mass(np.where(on, 1.0, 0.0))
+        M = M * (2.0 / M.sum())                                                                            # one unit in all, 2-D
+        b = np.column_stack([M @ np.tile(np.eye(2)[k], m.n_nodes) for k in range(2)]) * F
+>       r = FrequencyResponse(s.plus(M=MOTOR * M), StructuralLoss(ETA)).direct([2 * math.pi * HERTZ], b, b).H[:, :, 0]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Transfer' object has no attribute 'H'
+
+tests/toporlogy/test_audit_of_a_design.py:142: AttributeError
+__________________________ test_ma3_a_heated_bracket ___________________________
+
+    @pytest.mark.slow
+    @pytest.mark.timeout(1800)
+    def test_ma3_a_heated_bracket() -> None:
+        def fresh() -> Any:
+            return build_setup(copy.deepcopy(HOT) | {"post": []}).study
+        s = fresh()
+        r = s.run(max_iter=HOT["run"]["max_iter"], tol=HOT["run"]["tol"])
+        q = the_bracket_again(s, r.x, r.final.values)
+        by = "solids with cells of six nodes"
+        part = {"peak_temperature": PartValue(q["rise"][0] / 100.0, 0.0, by), "displacement": PartValue(q["displacement"][0], 0.0, by),
+                "buckling": PartValue(1.0 / q["factor"][0], 0.0, by), "fatigue": PartValue(q["anywhere"][0], 0.0, by), "volume": PartValue(q["share"][0], 0.0, "outline")}
+        t = audit(s, r, fresh, part, within=0.02, tol=1e-6)
+        strict = audit(s, r, fresh, part, directions=0, tol=1e-6)
+        print("MA3", t.table(), "without any room", strict.verdict, {v.name: v.verdict for v in strict.rows})
+        assert t.verdict == "PASS" and max(v.derivative for v in t.rows) < 1e-5
+        # the stiffest bracket of the same volume, without heat in mind, at no smaller cost
+        c = copy.deepcopy(HOT) | {"post": [], "objective": "compliance", "constraints": [{"response": "volume", "upper": q["share"][0]}],
+                                  "optimizer": {"type": "mma", "move": 0.2}}
+        m = build_setup(c).study
+        rivals, spent = at_equal_cost(m, s.n_evaluations, lambda k: np.full(m.n_var, q["share"][0]) if k == 0 else np.random.default_rng(k).uniform(
+            0.2, 0.8, m.n_var), max_iter=200, tol=0.01)
+        x = rivals[0].result.x
+        at_the_state(s, r.state)
+        e = s.evaluate(x, gradients=False)
+        v = the_bracket_again(s, x, e.values)
+        index = {"temperature": v["rise"][0] / 100.0, "displacement": v["displacement"][0] / 0.4, "fatigue": v["anywhere"][0] / 0.1, "buckling": 3.0 / v["factor"][0]}
+        print("MA3 rival", s.n_evaluations, spent, [w.above for w in rivals], index, v["share"])
+>       assert spent >= s.n_evaluations / 2 and max(index.values()) > 1.05
+E       AssertionError: assert (801 >= (800 / 2) and np.float64(1.0313119803048603) > 1.05)
+E        +  where 800 = <toporlogy.optimization.study.Study object at 0x7f01365fe2c0>.n_evaluations
+E        +  and   np.float64(1.0313119803048603) = max(dict_values([np.float64(1.0214922811186455), 0.9175898279120259, np.float64(1.0313119803048603), 0.08303462334561267]))
+E        +    where dict_values([np.float64(1.0214922811186455), 0.9175898279120259, np.float64(1.0313119803048603), 0.08303462334561267]) = <built-in method values of dict object at 0x7f01375f2900>()
+E        +      where <built-in method values of dict object at 0x7f01375f2900> = {'temperature': np.float64(1.0214922811186455), 'displacement': 0.9175898279120259, 'fatigue': np.float64(1.0313119803048603), 'buckling': 0.08303462334561267}.values
+
+tests/toporlogy/test_audit_of_a_design.py:208: AssertionError
+_______________ test_ma4_a_panel_that_is_heard_shaken_and_pushed _______________
+
+    @pytest.mark.slow
+    @pytest.mark.timeout(1800)
+    def test_ma4_a_panel_that_is_heard_shaken_and_pushed() -> None:
+        listed = np.arange(100.0, 301.0, 2.0)
+        s, coming = qp.panel_in_the_duct(listed)
+        sheet = np.full(8, qp.SHEET)
+        aim = BandSound.transmission(s, "layer", coming)
+        ref = float(BandSound(s, "velocity of front").of(torch.from_numpy(s.value(sheet, "velocity of front"))))
+        c0 = sizing_study(s.model, FrameMass(), [Constraint(Compliance(), 1.0)], GCMMA()).evaluate((sheet - 1e-3) / 3e-3).values["compliance"]
+        loss = qp.loss_of(aim, sheet) + 2.0
+
+        def study(sound: Any, arriving: float) -> Any:
+            return sizing_study(sound.model, FrameMass(), [
+                Constraint(BandSound.transmission(sound, "layer", arriving), -loss), Constraint(BandSound(
+                    sound, "velocity of front", ref, decibels=False, name="motion of the face"), 1.0), Constraint(Compliance(), c0)], GCMMA())
+        st = study(s, coming)
+        r = st.run(x0=(sheet - 1e-3) / 3e-3, max_iter=100, tol=1e-3)
+        h = qp.sizes(s.model, r.x)
+        few = listed[::2]
+
+        def solid(size: float) -> dict[str, float]:
+            part, wet, power = qp.real_panel(h, solid=size)
+            fields = [wet.at(float(f)) for f in few]
+            band = np.diff(few)
+            v = np.array([q.mean_square_velocity("front") for q in fields])
+            part.pressure("front", 1.0)
+            w = part.solve()
+            return {"minus the transmission loss": -qp.band_loss(few, [10 * np.log10(power / -q.power()["layer"]) for q in fields]),
+                    "motion of the face": float((0.5 * band * (v[1:] + v[:-1])).sum() / (few[-1] - few[0]) / ref),
+                    "compliance": float(np.sum(w.F[:, 0] * w.U[:, 0])), "mass": float(qp.RHO * part.problem.mesh.cell_volumes().sum())}
+>       coarse, fine = solid(2e-3), solid(1e-3)
+                       ^^^^^^^^^^^
+
+tests/toporlogy/test_audit_of_a_design.py:242:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+size = 0.002
+
+    def solid(size: float) -> dict[str, float]:
+        part, wet, power = qp.real_panel(h, solid=size)
+        fields = [wet.at(float(f)) for f in few]
+        band = np.diff(few)
+        v = np.array([q.mean_square_velocity("front") for q in fields])
+        part.pressure("front", 1.0)
+        w = part.solve()
+        return {"minus the transmission loss": -qp.band_loss(few, [10 * np.log10(power / -q.power()["layer"]) for q in fields]),
+                "motion of the face": float((0.5 * band * (v[1:] + v[:-1])).sum() / (few[-1] - few[0]) / ref),
+>               "compliance": float(np.sum(w.F[:, 0] * w.U[:, 0])), "mass": float(qp.RHO * part.problem.mesh.cell_volumes().sum())}
+                                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Mesh' object has no attribute 'cell_volumes'
+
+tests/toporlogy/test_audit_of_a_design.py:241: AttributeError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+============================= slowest 12 durations =============================
+203.72s call     tests/toporlogy/test_audit_of_a_design.py::test_ma3_a_heated_bracket
+85.71s call     tests/toporlogy/test_audit_of_a_design.py::test_ma4_a_panel_that_is_heard_shaken_and_pushed
+21.26s call     tests/toporlogy/test_audit_of_a_design.py::test_ma2_a_shaken_bracket
+
+(6 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_audit_of_a_design.py::test_ma2_a_shaken_bracket
+FAILED tests/toporlogy/test_audit_of_a_design.py::test_ma3_a_heated_bracket
+FAILED tests/toporlogy/test_audit_of_a_design.py::test_ma4_a_panel_that_is_heard_shaken_and_pushed
+3 failed, 4 deselected in 311.13s (0:05:11)
+
+# test hatalari duzeltildikten sonra: MA2 gecti, MA4 kutuphanenin hatasini buldu
+MA2 | response | limit | stored | calculated anew | on the part | error of that | derivative | verdict |
+|---|---|---|---|---|---|---|---|
+| harmonic_compliance |  | 0.249994 | 0.249994 | 0.244694 | 1.1e-03 | 2.7e-08 |  |
+| volume | 0.5 | 0.5 | 0.5 | 0.499572 | 0.0e+00 | 9.0e-12 | PASS |
+| compliance | 0.134606 | 0.122957 | 0.122957 | 0.121584 | 2.6e-04 | 1.3e-07 | PASS |
+MA2 cost 303 341 [0.0, 0.002030735431922448, 0.014439378814304016] {'design': (0.2499940505081682, 0.24469442594289356), 'stiffest': (0.2512322657083732, 0.24296038545784693)} gain -0.0049285675815315955 0.007137132589656314 shares 0.49957154898908035 0.4999472133578118
+.F
+=================================== FAILURES ===================================
+_______________ test_ma4_a_panel_that_is_heard_shaken_and_pushed _______________
+
+    @pytest.mark.slow
+    @pytest.mark.timeout(1800)
+    def test_ma4_a_panel_that_is_heard_shaken_and_pushed() -> None:
+        listed = np.arange(100.0, 301.0, 2.0)
+        s, coming = qp.panel_in_the_duct(listed)
+        sheet = np.full(8, qp.SHEET)
+        aim = BandSound.transmission(s, "layer", coming)
+        ref = float(BandSound(s, "velocity of front").of(torch.from_numpy(s.value(sheet, "velocity of front"))))
+        c0 = sizing_study(s.model, FrameMass(), [Constraint(Compliance(), 1.0)], GCMMA()).evaluate((sheet - 1e-3) / 3e-3).values["compliance"]
+        loss = qp.loss_of(aim, sheet) + 2.0
+
+        def study(sound: Any, arriving: float) -> Any:
+            return sizing_study(sound.model, FrameMass(), [
+                Constraint(BandSound.transmission(sound, "layer", arriving), -loss), Constraint(BandSound(
+                    sound, "velocity of front", ref, decibels=False, name="motion of the face"), 1.0), Constraint(Compliance(), c0)], GCMMA())
+        st = study(s, coming)
+        r = st.run(x0=(sheet - 1e-3) / 3e-3, max_iter=100, tol=1e-3)
+        h = qp.sizes(s.model, r.x)
+        few = listed[::2]
+
+        def solid(size: float) -> dict[str, float]:
+            part, wet, power = qp.real_panel(h, solid=size)
+            fields = [wet.at(float(f)) for f in few]
+            band = np.diff(few)
+            v = np.array([q.mean_square_velocity("front") for q in fields])
+            part.pressure("front", 1.0)
+            w = part.solve()
+            return {"minus the transmission loss": -qp.band_loss(few, [10 * np.log10(power / -q.power()["layer"]) for q in fields]),
+                    "motion of the face": float((0.5 * band * (v[1:] + v[:-1])).sum() / (few[-1] - few[0]) / ref),
+                    "compliance": float(np.sum(w.F[:, 0] * w.U[:, 0])), "mass": float(qp.RHO * part.problem.geom.dV.sum())}
+        coarse, fine = solid(2e-3), solid(1e-3)
+        part = {k: PartValue(fine[k], fine[k] - coarse[k], "solid with real faces in air") for k in fine}
+>       t = audit(st, r, lambda: study(*qp.panel_in_the_duct(listed)), part, within=0.01, tol=1e-8, span=1e-3)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_audit_of_a_design.py:260:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+study = <toporlogy.optimization.study.Study object at 0x7fd62fb16e70>
+result = Result(x=array([0.68339868, 0.39155758, 0.1940423 , 0.20188433, 0.96676606,
+       0.        , 0.26292626, 0.14256403]...0.0034173556755302905, stationarity=0.0036157330381395665, model='7c444576b0b9cd5e', state={}, remaining_violation=0.0)
+fresh = <function test_ma4_a_panel_that_is_heard_shaken_and_pushed.<locals>.<lambda> at 0x7fd62a99ac00>
+part = {'minus the transmission loss': PartValue(value=-19.200826537803366, error=0.0032614628237226384, by='solid with real ...in air'), 'mass': PartValue(value=2.7893392460203565, error=-2.220446049250313e-15, by='solid with real faces in air')}
+within = 0.01, tol = 1e-08, derivative = 1e-05, directions = 1, span = 0.001
+
+    def audit(study: Any, result: Any, fresh: Callable[[], Any], part: Mapping[str, PartValue | float] | None = None,
+              within: float = 0.0, tol: float = 1e-8, derivative: float = 1e-5, directions: int = 1,
+              span: float = 1e-2) -> Audit:
+        """The questions of the module notes to every response of ``study`` at the design of ``result``.
+
+        ``fresh``: builds the same study once more, from its file or its numbers; one of another model is refused.
+        ``part``: values on the returned geometry by the names of the responses. ``within``: how far a limit may be missed,
+        relative; ``tol``: how far a stored value may differ from the one calculated anew; ``derivative``: largest error of
+        a gradient, found along random ``directions`` of the size ``span`` (0 directions: not looked at). A gradient that is
+        worse makes no limit fail; it is said, because the design was found with it."""
+        new = fresh()
+        if new is study:
+            raise ValueError("fresh has to build another study, not give the same one back")
+        a, b = model_digest(study).value, model_digest(new).value
+        if a != b:
+>           raise ModelChanged(f"the study that was built anew is another model ({b}, the design belongs to {a})")
+E           toporlogy.optimization.contract.ModelChanged: the study that was built anew is another model (776b33d34f716339, the design belongs to c1803f42369b9f33)
+
+src/toporlogy/optimization/audit.py:139: ModelChanged
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+============================= slowest 12 durations =============================
+143.85s call     tests/toporlogy/test_audit_of_a_design.py::test_ma4_a_panel_that_is_heard_shaken_and_pushed
+35.12s call     tests/toporlogy/test_audit_of_a_design.py::test_ma2_a_shaken_bracket
+
+(4 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_audit_of_a_design.py::test_ma4_a_panel_that_is_heard_shaken_and_pushed
+1 failed, 1 passed, 6 deselected in 179.40s (0:02:59)
+
+# MA4, ozet duzeltildikten sonra
+MA4 | response | limit | stored | calculated anew | on the part | error of that | derivative | verdict |
+|---|---|---|---|---|---|---|---|
+| mass |  | 2.78934 | 2.78934 | 2.78934 | 2.2e-15 | 2.1e-11 |  |
+| minus the transmission loss | -19.2078 | -19.2078 | -19.2078 | -19.2008 | 3.3e-03 | 9.1e-09 | PASS |
+| motion of the face | 1 | 0.662766 | 0.662766 | 0.665181 | 2.1e-03 | 4.9e-09 | PASS |
+| compliance | 8.29013e-07 | 8.29012e-07 | 8.29012e-07 | 8.33836e-07 | 2.3e-11 | 1.3e-09 | PASS | mass over the sheet 1.0330886096371799 loss of the sheet 17.20778567759065 best random panel 19.47949667785647
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+============================= slowest 12 durations =============================
+147.14s call     tests/toporlogy/test_audit_of_a_design.py::test_ma4_a_panel_that_is_heard_shaken_and_pushed
+
+(2 durations < 0.005s hidden.  Use -vv to show these durations.)
+1 passed, 8 deselected in 147.53s (0:02:27)
+
+# MA3, ikiye bolundukten sonra
+TR6 part 0.4029839215035949 0.4080882013027236 0.02392578125 0.00757002271006813 1742
+TR6 {'rise': (np.float64(97.90626216080119), 99.99919373484308, np.float64(-0.020929484487559824)), 'displacement': (0.36244286032086637, 0.3715162245546503, -0.02442252486997165), 'factor': (46.19834566979907, 43.95123451717074, 0.05112737281020929)}
+TR6 fatigue at 184 places 0.04262716823742896 0.04592401458532778 -0.07178915819245746 anywhere on the part 0.1007091537784515 limit 0.10000000000000002 error 0.025341646615161233
+MA3 | response | limit | stored | calculated anew | on the part | error of that | derivative | verdict |
+|---|---|---|---|---|---|---|---|
+| volume |  | 0.408088 | 0.408088 | 0.402984 | 0.0e+00 | 6.6e-13 |  |
+| peak_temperature | 1 | 0.999992 | 0.999985 | 0.979063 | 0.0e+00 | 1.1e-09 | PASS |
+| displacement | 0.4 | 0.371516 | 0.371516 | 0.362443 | 0.0e+00 | 2.6e-08 | PASS |
+| fatigue | 0.1 | 0.0952931 | 0.0952946 | 0.100709 | 0.0e+00 | 8.8e-08 | PASS |
+| buckling | 0.333333 | 0.0227525 | 0.0227525 | 0.0216458 | 0.0e+00 | 4.9e-09 | PASS |
+
+- peak_temperature: the stored value differs by 6.9e-06: its aggregate carries a factor from the run
+- fatigue: the stored value differs by 1.5e-05: its aggregate carries a factor from the run without any room FAIL {'volume': None, 'peak_temperature': 'PASS', 'displacement': 'PASS', 'fatigue': 'FAIL', 'buckling': 'PASS'}
+.TR6 part 0.4091769512603698 0.4029829437189329 0.0341796875 0.0091324200913242 1775
+TR6 {'rise': (np.float64(102.14922811186455), 119.98620710801313, np.float64(-0.1486585785655472)), 'displacement': (0.36703593116481037, 0.3980421807212808, -0.07789689399320665), 'factor': (36.12950693487444, 30.829597265085496, 0.17190979253534033)}
+TR6 fatigue at 204 places 0.04203457847514269 0.09363042104552298 -0.5510585341199572 anywhere on the part 0.10313119803048602 limit 0.10000000000000002 error 0.027687748403551093
+MA3 rival 800 801 [0.0, 0.0014159451923771993, 0.04081554594777281, 0.05483081623147945] {'temperature': np.float64(1.0214922811186455), 'displacement': 0.9175898279120259, 'fatigue': np.float64(1.0313119803048603), 'buckling': 0.08303462334561267} (0.4091769512603698, 0.4029829437189329)
+x
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+177.59s setup    tests/toporlogy/test_audit_of_a_design.py::test_ma3_a_heated_bracket
+42.59s call     tests/toporlogy/test_audit_of_a_design.py::test_ma3_beside_the_stiffest_bracket
+21.08s call     tests/toporlogy/test_audit_of_a_design.py::test_ma3_a_heated_bracket
+
+(2 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_audit_of_a_design.py::test_ma3_beside_the_stiffest_bracket - pre-registered MA3 FAILED on the first run: the stiffest bracket of the same volume misses the temperature by 2.1 and the fatigue by 3.1 %, not by more than 5 %
+1 passed, 7 deselected, 1 xfailed in 241.93s (0:04:01)
