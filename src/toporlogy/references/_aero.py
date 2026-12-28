@@ -118,4 +118,29 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("anderson_1999", "J. D. Anderson Jr.", 1999, "Aircraft Performance and Design", "WCB/McGraw-Hill, Boston",
               note="named by the Ansys challenge card; Breguet range/endurance for propeller aircraft (equation "
                    "numbers not checked in this session)"),
+    # --- unsteady air and structures in it --------------------------------------------------------
+    Reference("theodorsen_1935", "T. Theodorsen", 1935, "General theory of aerodynamic instability and the mechanism "
+              "of flutter", "NACA Report 496", note="the function C(k), lift and moment of a moving flat plate; "
+              "memory, not confirmed; tested against a second way of writing them", read="not read"),
+    Reference("wagner_1925", "H. Wagner", 1925, "Über die Entstehung des dynamischen Auftriebes von Tragflügeln",
+              "Zeitschrift für Angewandte Mathematik und Mechanik 5(1):17-35", doi="10.1002/zamm.19250050103",
+              note="the lift after a sudden start; memory, not confirmed; derived and tested here", read="not read"),
+    Reference("kussner_1936", "H. G. Küssner", 1936, "Zusammenfassender Bericht über den instationären Auftrieb von "
+              "Flügeln", "Luftfahrtforschung 13(12):410-424", note="the lift in a gust with a sharp edge; memory, not "
+              "confirmed; derived and tested here", read="not read"),
+    Reference("sears_1941", "W. R. Sears", 1941, "Some aspects of non-stationary airfoil theory and its practical "
+              "application", "Journal of the Aeronautical Sciences 8(3):104-108", doi="10.2514/8.10655",
+              note="the lift in a gust that varies as a sine; memory, not confirmed; tested here", read="not read"),
+    Reference("jones_1940", "R. T. Jones", 1940, "The unsteady lift of a wing of finite aspect ratio",
+              "NACA Report 681", note="two decays for Wagner's function, 0.165 and 0.335 with the rates 0.0455 and "
+              "0.3; memory, not confirmed; used in a test only", read="not read"),
+    Reference("roger_1977", "K. L. Roger", 1977, "Airplane math modeling methods for active control design",
+              "AGARD-CP-228", note="the form of a rational fit with common lags; memory, not confirmed",
+              read="not read"),
+    Reference("pratt_walker_1954", "K. G. Pratt, W. G. Walker", 1954, "A revised gust-load formula and a re-evaluation "
+              "of V-G data taken on civil transport airplanes from 1933 to 1950", "NACA Report 1206",
+              note="gust factor 0.88 mu/(5.3 + mu); memory, not confirmed; used in a test only", read="not read"),
+    Reference("hodges_pierce_2011", "D. H. Hodges, G. A. Pierce", 2011, "Introduction to Structural Dynamics and "
+              "Aeroelasticity", "Cambridge University Press", edition="2nd ed.", note="flutter speed of one section, "
+              "2.165 b omega_theta; memory, not confirmed; used in a test only", read="not read"),
 )
