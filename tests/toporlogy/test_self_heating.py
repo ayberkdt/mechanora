@@ -397,6 +397,9 @@ def test_tm16_analysis_file(tmp_path):
     told = next(q for q in cold["assumptions"] if q["name"] == "work_warms_nothing")
     print("TM16 together", off, told)
     assert off < 1e-6 and told["state"] == "does not hold"
+    raw["material"]["c"] = {"table": [[0, f"{raw['material']['c']}"], [500, "900 J/kg/K"]]}     # it may depend on the
+    again = run_analysis(read_analysis(raw, EXAMPLE.parent)).summary["assumptions"]                       # temperature
+    assert next(q for q in again if q["name"] == "work_warms_nothing")["looked at"] == told["looked at"]
     for change, place, says in (
             (lambda d: d["heat"].pop("start"), "heat.start", "is missing"),
             (lambda d: d["heat"].pop("reference"), "heat.reference", "is missing"),
