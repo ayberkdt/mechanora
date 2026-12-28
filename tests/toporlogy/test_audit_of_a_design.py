@@ -81,7 +81,7 @@ class Kept(Compliance):
 
 def test_ma1_what_a_run_can_leave_behind(done: tuple[Any, Any]) -> None:
     s, r = done
-    a = audit(s, replace(r, objective=1.001 * r.objective), small, {"volume": 0.49, "displacement": 1.0}, directions=0)
+    a = audit(s, replace(r, final=replace(r.final, f0=1.001 * r.final.f0)), small, {"volume": 0.49, "displacement": 1.0}, directions=0)
     print("MA1 stored", a.rows[0].notes)
     assert a.verdict == "FAIL" and "differs by 1.0e-03" in a.rows[0].notes[0]
 
@@ -253,6 +253,7 @@ class Aged(Response):
     """Compliance times a factor that the run changed."""
 
     name = "aged"
+    not_the_model = ("scale",)
 
     def __init__(self) -> None:
         self.of, self.scale = Compliance(), 1.0
