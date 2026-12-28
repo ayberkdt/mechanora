@@ -45,7 +45,7 @@ from toporlogy.optimization.laminate_responses import laminate_state
 from toporlogy.optimization.responses import EvalContext, Meaning, Response
 from toporlogy.optimization.sizing import SizedFrame, member_matrices
 
-__all__ = ["CriticalSpeed", "DesignedWing", "SpeedRatio"]
+__all__ = ["CriticalSpeed", "DesignedWing", "Search", "SpeedRatio"]
 
 _Form = Callable[[EdgeChange], torch.Tensor]
 
@@ -59,6 +59,17 @@ class CriticalSpeed:
     speed: float
     omega: float
     by_modes: float
+
+
+@dataclass(frozen=True, eq=False)
+class Search:
+    """What :meth:`DesignedWing.search` has found: ``speeds`` ascending with their ``changes``; ``left_out``: speeds at
+    which the modes see a motion begin that the whole structure does not have near them; ``report``: the count."""
+
+    speeds: list[CriticalSpeed]
+    changes: list[EdgeChange]
+    left_out: list[float]
+    report: FlutterReport
 
 
 class DesignedWing:
@@ -145,9 +156,8 @@ class DesignedWing:
         return w
 
     # ------------------------------------------------------------------ the speeds
-    def edges(self, design: Any) -> tuple[list[tuple[CriticalSpeed, EdgeChange]], FlutterReport]:
-        """All speeds at which a motion begins to grow or the wing turns away, up to the highest one looked at,
-        ascending, and the report of the search with the modes."""
+    def search(self, design: Any) -> Search:
+        """All speeds at which a motion begins to grow or the wing turns away, up to the highest one looked at."""
         self.n_searches += 1
         w = self.wing(design)
         a = w.in_stream(self.modes, self.b, self.k)
@@ -159,9 +169,14 @@ class DesignedWing:
         if r.counts[0]:
             raise ValueError(f"a motion grows at every speed from {low[0]:.3g} on")
         found: list[tuple[CriticalSpeed, EdgeChange]] = []
+        left_out: list[float] = []
         for c in r.points:
             if c.begins and c.kind == "flutter":
-                e = w.whole(c, self.rho, self.b, self.k)
+                try:
+                    e = w.whole(c, self.rho, self.b, self.k)
+                except ValueError:
+                    left_out.append(c.speed)
+                    continue
                 if not any(abs(e.speed / q.speed - 1.0) + abs(e.omega / q.omega - 1.0) < 1e-9 for _, q in found):
                     found.append((CriticalSpeed("flutter", e.speed, e.omega, c.speed), e))
         d = w.divergence(4)
@@ -170,7 +185,8 @@ class DesignedWing:
             if self.speeds[-1] >= U:
                 found.append((CriticalSpeed("divergence", U, 0.0, U), EdgeChange(
                     U, 0.0, d.free[:, i], d.left[:, i], 0.5 * U / (float(q) * float(d.size[i])), 0.0)))
-        return sorted(found, key=lambda v: v[0].speed), r
+        found.sort(key=lambda v: v[0].speed)
+        return Search([c for c, _ in found], [e for _, e in found], left_out, r)
 
     def damping(self, design: Any, speeds: Sequence[float], rho: float | None = None) -> np.ndarray:
         """Smallest damping −Re p/|p| of all motions at each of the ``speeds`` (negative: one grows), by the modes."""
@@ -181,10 +197,12 @@ class DesignedWing:
 class SpeedRatio(Response):
     """p-norm of (``required``/U_i)² over the critical speeds of a :class:`DesignedWing` (module notes), for a
     constraint with ``upper`` 1; as an objective it makes the lowest of them large. ``kinds``: which ones count.
-    0 when none lies below the highest speed looked at. ``last``: the speeds of the last evaluation, ascending."""
+    0 when none lies below the highest speed looked at. ``last``: the :class:`Search` of the last evaluation. A motion
+    that the modes see begin and the whole structure does not have is an error up to a quarter above ``required``, and
+    counted in ``left_out`` beyond."""
 
     needs: frozenset[str] = frozenset()
-    not_the_model = ("last", "lowest", "unsure")
+    not_the_model = ("last", "left_out", "lowest", "unsure")
 
     def __init__(self, wing: DesignedWing, required: float, p: float = 8.0,
                  kinds: Sequence[str] = ("flutter", "divergence"), name: str = "speed_ratio") -> None:
@@ -197,17 +215,21 @@ class SpeedRatio(Response):
         self.wing, self.required, self.p, self.kinds, self.name = wing, float(required), float(p), tuple(kinds), name
         self.meaning = Meaning("1", "kinks", "where a motion begins to grow that did not before, or passes the highest "
                                "speed looked at", ("small_motion", "air_follows_the_surface", "no_shock_waves"))
-        self.last: list[CriticalSpeed] = []
+        self.last: Search | None = None
         self.lowest: list[CriticalSpeed | None] = []
-        self.unsure = 0
+        self.unsure = self.left_out = 0
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
         s, form = self.wing.structure(ctx, "SpeedRatio")
-        found, report = self.wing.edges(s)
-        found = [f for f in found if f[0].kind in self.kinds]
-        self.last = [c for c, _ in found]
-        self.lowest.append(self.last[0] if found else None)
-        self.unsure += len(report.unsure)
+        self.last = r = self.wing.search(s)
+        near = [u for u in r.left_out if u < 1.25 * self.required]
+        if near:
+            raise ValueError(f"with {self.wing.modes} modes a motion begins to grow at {near[0]:.4g}, and the whole "
+                             "structure has no such edge near it: other modes, other speeds or a finer list k")
+        found = [(c, e) for c, e in zip(r.speeds, r.changes, strict=True) if c.kind in self.kinds]
+        self.lowest.append(found[0][0] if found else None)
+        self.unsure += len(r.report.unsure)
+        self.left_out += len(r.left_out)
         if not found:
             return 0.0 * ctx.E.sum()
         U = []
