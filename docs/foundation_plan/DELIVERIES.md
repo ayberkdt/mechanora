@@ -5,7 +5,7 @@ Planın teslim şablonundaki ([DELIVERY_TEMPLATE](plan/03_EXECUTION/DELIVERY_TEM
 | Alan | Yeri |
 |:---|:---|
 | Görev, ebeveyn paket, bağımlılıklar | [AUDIT.md](AUDIT.md), her işin başlığında |
-| Baz commit, ortam | bütün dal: `4a26224` (`main`); her dilimin kendi baz commit'i kaydının ilk satırında; ortam [AUDIT.md](AUDIT.md) içinde |
+| Baz commit, ortam | G0–G3: `4a26224`, G4–G6: `579788a` (ikisi de `main`); her dilimin kendi baz commit'i kaydının ilk satırında; ortam [AUDIT.md](AUDIT.md) içinde |
 | Problem, başlangıçtaki durum | kayıtta *Need*; [AUDIT.md](AUDIT.md) içinde *Var* ve *Eksik* |
 | Model, varsayımlar, birimler | kayıtta *Method*; modülün kendi açıklaması |
 | Okunan kaynaklar ve ne kadarının okunduğu | kayıtta ve `src/toporlogy/references`; okunmayan kaynak "record level" diye yazılı |
@@ -16,7 +16,7 @@ Planın teslim şablonundaki ([DELIVERY_TEMPLATE](plan/03_EXECUTION/DELIVERY_TEM
 | Ağ, adım ve iterasyon yakınsaması | kayıtta *Result* |
 | Türevler | bu dalda yeni tasarım türevi yok; `V01` listesindeki türevler değişmedi |
 | Süre, bellek | kayıtta *Time*, ölçüldüyse |
-| Kalan xfail ve NOT VERIFIED | [kütük](../vv_kutugu.md), kapı değerlendirmeleri [G0](gates/G0.md), [G1](gates/G1.md), [G2](gates/G2.md), [G3](gates/G3.md), [G4](gates/G4.md) |
+| Kalan xfail ve NOT VERIFIED | [kütük](../vv_kutugu.md), kapı değerlendirmeleri [G0](gates/G0.md), [G1](gates/G1.md), [G2](gates/G2.md), [G3](gates/G3.md), [G4](gates/G4.md), [G5](gates/G5.md), [G6](gates/G6.md) |
 | İddialar, risk haritası, uyumluluk | [vv_iddialar](../vv_iddialar.md), [vv_risk_kapsam](../vv_risk_kapsam.md), [vv_katalog](../vv_katalog.md) |
 | Karar ve kalan işler | aşağıdaki tablo; [AUDIT.md](AUDIT.md) içinde *Eksik* |
 | Gözden geçiren | atanmadı; kararı depo sahibi verir |
@@ -81,5 +81,23 @@ Planın teslim şablonundaki ([DELIVERY_TEMPLATE](plan/03_EXECUTION/DELIVERY_TEM
 | G3 | L04 | [FD_L04_sandwich_beam](../foundations/prereg/FD_L04_sandwich_beam.md) | `d846c04` → `2bb4070` | [ham kayıt](../olcumler/fd_l04_ilk_kosu.txt) | — | `test_sb3_a_core_with_holes[200.0-4]` | L04 PASS |
 | G3 | L03 | [FD_L03_compression](../foundations/prereg/FD_L03_compression.md) | `e01065d` → `ad17a5f` | [ham kayıt](../olcumler/fd_l03a_ilk_kosu.txt) | — | `test_hc3_twice_the_length`, `test_hc5_the_laminate_without_a_hole`, `test_hc6_four_holes[25.4]`, `test_hc8_four_holes_with_the_energy_of_slit_tests[6.4]` | L03 PASS |
 | G3 | L03 | [FD_L03_layers](../foundations/prereg/FD_L03_layers.md) | `1ce4884` → `ad17a5f` | [ham kayıt](../olcumler/fd_l03b_ilk_kosu.txt) | — | `test_ld3_stiffness_between_cracks[0.25-0.25]`, `test_ld7_strength_and_energy_with_the_size_of_the_cells` | L03 PASS |
+| G4 | A01 A02 A03 | [FD_A01_sound](../foundations/prereg/FD_A01_sound.md) | `fd6be14` → `7ea748f` | [ham kayıt](../olcumler/fd_a01_ilk_kosu.txt) | — | — | A01 PASS; A02 PASS; A03 PASS |
+| G4 | A04 A05 H05 | [FD_A04_wet_structures](../foundations/prereg/FD_A04_wet_structures.md) | `6fd6afc` → `7ea748f` | [ham kayıt](../olcumler/fd_a04_ilk_kosu.txt) | — | `test_va13_energy_of_a_very_stiff_slab`, `test_va13_the_front_half_a_metre_away`, `test_va13_order_for_a_push_at_once` | A04 PASS; A05 PASS; H05 PASS |
+| G4 | E01 E02 E06 | [FD_E01_section](../foundations/prereg/FD_E01_section.md) | `b9ad0ac` → `7af4cd8` | [ham kayıt](../olcumler/fd_e01_ilk_kosu.txt) | — | `test_se16_a_fit_with_three_decays` | E01 PASS; E02 PASS; E06 PASS |
+| G4 | E03 E04 E05 E06 | [FD_E03_wings](../foundations/prereg/FD_E03_wings.md) | `fe02db2` → `7af4cd8` | [ham kayıt](../olcumler/fd_e03_ilk_kosu.txt) | — | `test_ws2_rectangles_against_the_lifting_line[10.0-0.03]`, `test_ws2_drag_of_rectangles`, `test_wf2_two_lattices`, `test_wf5_the_flutter_frequency` | E03 PASS; E04 PASS; E05 PASS; E06 PASS |
+| G4 | H03 | [FD_H03_radiation](../foundations/prereg/FD_H03_radiation.md) | `ac9386b` → `beb386b` | [ham kayıt](../olcumler/fd_h03_ilk_kosu.txt) | — | — | H03 PASS |
+| G4 | H04 | [FD_H04_self_heating](../foundations/prereg/FD_H04_self_heating.md) | `528c7b7` → `beb386b` | [ham kayıt](../olcumler/fd_h04_ilk_kosu.txt) | — | `test_tm4_early_and_thickness`, `test_tm9_made_up_solution[Q9-3]`, `test_tm9_made_up_solution[T6-3]` | H04 PASS |
+| G4 | L06 | [FD_L06_heated_laminates](../foundations/prereg/FD_L06_heated_laminates.md) | `2d6c3cc` → `beb386b` | [ham kayıt](../olcumler/fd_l06_ilk_kosu.txt) | — | `test_lp5_layered_solid` | L06 PASS |
+| G5 | O01 | [FD_O01_responses](../foundations/prereg/FD_O01_responses.md) | `bb529ed` → `60bd97a` | [ham kayıt](../olcumler/fd_o01_ilk_kosu.txt) | — | `test_rc1_energy_as_registered` | O01 PASS |
+| G5 | O07 | [FD_O07_optimality](../foundations/prereg/FD_O07_optimality.md) | `f8b5253` → `60bd97a` | [ham kayıt](../olcumler/fd_o07_ilk_kosu.txt) | — | `test_op1_an_exact_optimum[oc]`, `test_op1_an_exact_optimum[simpl]`, `test_op8_a_front_with_mma`, `test_op9_no_unit` | O07 PASS |
+| G5 | O06 | [FD_O06_reliability](../foundations/prereg/FD_O06_reliability.md) | `8cc60ff` → `60bd97a` | [ham kayıt](../olcumler/fd_o06_ilk_kosu.txt) | — | `test_rb9_each_is_best_in_its_own_measure` | O06 PASS |
+| G5 | O02 | [FD_O02_shape_and_sizes](../foundations/prereg/FD_O02_shape_and_sizes.md) | `93e4523` → `60bd97a` | [ham kayıt](../olcumler/fd_o02_ilk_kosu.txt) | — | `test_sh4_the_hole_of_even_stress[SH4]`, `test_sh4_the_hole_of_even_stress[SH4b]`, `test_sh5_lame[SH5-inner]`, `test_sh5_lame[SH5b-outer]`, `test_sh5_lame[SH5b-inner]` | O02 PASS |
+| G5 | O03 | [FD_O03_black_and_white](../foundations/prereg/FD_O03_black_and_white.md) | `59c895c` → `ebc6fab` | [ham kayıt](../olcumler/fd_o03_ilk_kosu.txt) | — | `test_bw6_in_space[walls]` | O03 PASS |
+| G5 | H06 | [FD_H06_heat_as_a_limit](../foundations/prereg/FD_H06_heat_as_a_limit.md) | `c932801` → `16a9091` | [ham kayıt](../olcumler/fd_h06_ilk_kosu.txt) | — | `test_tr4_against_the_other_solvers[1-0.5]`, `test_tr4_against_the_other_solvers[2-0.5]`, `test_tr6_the_returned_bracket_by_other_solvers[factor-0.05]` | H06 PASS |
+| G5 | A06 | [FD_A06_sound_of_a_design](../foundations/prereg/FD_A06_sound_of_a_design.md) | `09060a9` → `deb2dab` | [ham kayıt](../olcumler/fd_a06_ilk_kosu.txt) | — | `test_sp9_light_quiet_and_stiff[mass]` | A06 PASS |
+| G5 | E07 | [FD_E07_wings_as_a_design](../foundations/prereg/FD_E07_wings_as_a_design.md) | `71776d4` → `7c18b69` | [ham kayıt](../olcumler/fd_e07_ilk_kosu.txt) | — | — | E07 PASS |
+| G5 | O04 | [FD_O04_limit_states](../foundations/prereg/FD_O04_limit_states.md) | `7c18b69` → `b6bf489` | [ham kayıt](../olcumler/fd_o04_ilk_kosu.txt) | — | `test_ls1_a_third_each_time`, `test_ls9_with_their_real_widths_in_calculix[one]` | O04 PASS |
+| G5 | O05 | [FD_O05_audit](../foundations/prereg/FD_O05_audit.md) | `7c18b69` → `b6bf489` | [ham kayıt](../olcumler/fd_o05_ilk_kosu.txt) | — | `test_ma3_beside_the_stiffest_bracket` | O05 PASS |
+| G6 | V08 | [FD_V08_demonstrators](../foundations/prereg/FD_V08_demonstrators.md) | `2f7ebf7` → `257d237` | [ham kayıt](../olcumler/fd_v08_ilk_kosu.txt) | — | — | V08 PASS |
 
-Kabul ölçütü karşılanan işler (58 / 84): V01, C01, V02, C02, C03, M01, S01, S02, T01, V03, V04, C04, C05, C06, C08, M02, M03, M04, M06, F01, F02, F03, F05, H01, L01, L02, M07, S03, S04, M05, S05, T02, H02, T05, T06, C07, D01, D02, D03, D05, D06, F04, F06, F07, L03, L04, L05, M08, S06, S07, T03, D04, T04, T07, V05, V06, D07, V07. Bunların bir bölümü bu daldan önce de karşılanıyordu; hangisi olduğu [AUDIT.md](AUDIT.md) içinde.
+Kabul ölçütü karşılanan işler (84 / 84): V01, C01, V02, C02, C03, M01, S01, S02, T01, V03, V04, C04, C05, C06, C08, M02, M03, M04, M06, F01, F02, F03, F05, H01, L01, L02, M07, S03, S04, M05, S05, T02, H02, T05, T06, C07, D01, D02, D03, D05, D06, F04, F06, F07, L03, L04, L05, M08, S06, S07, T03, D04, T04, T07, V05, V06, A01, A02, A03, A04, A05, E01, E02, E03, E04, E05, E06, H03, H04, H05, L06, A06, D07, H06, O01, E07, O02, O03, O04, O05, O06, O07, V07, V08. Bunların bir bölümü bu daldan önce de karşılanıyordu; hangisi olduğu [AUDIT.md](AUDIT.md) içinde.

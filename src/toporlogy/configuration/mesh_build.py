@@ -120,7 +120,7 @@ from typing import Any
 
 import numpy as np
 
-from toporlogy.configuration.build import Setup, _constraint, _resultant
+from toporlogy.configuration.build import Setup, _check_realisations, _constraint, _resultant
 from toporlogy.configuration.drawings import SIDES, read_outline
 from toporlogy.configuration.registry import BuildContext, ConfigError, Param, REGISTRY, join, normalise_name, suggest
 from toporlogy.configuration.resolve import _list, _robust_settings, _section
@@ -1206,6 +1206,7 @@ def _finish(r: dict[str, Any], d: Any, physics: Any, F: np.ndarray, fixed: np.nd
         if c.get("name"):
             resp.name = c["name"]
         constraints.append(_constraint(c, cp, resp, objective.name, cnames))
+    _check_realisations(ctx)
     optimizer = REGISTRY.build("optimizer", r["optimizer"], ctx, "optimizer")
     if not constraints and getattr(optimizer, "min_constraints", 1) > 0:
         raise ConfigError(f"optimizer {r['optimizer']['type']} needs at least one constraint", "constraints")

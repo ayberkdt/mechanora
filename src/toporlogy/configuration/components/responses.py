@@ -399,7 +399,7 @@ def register_responses() -> None:
         from toporlogy.configuration.scatter_section import factor_space
         from toporlogy.optimization.reliability import ReliableResponse, UncertainLimit
         names = [c["name"] for c in ctx.config["load_cases"]]
-        if ctx.n_cases != len(names):
+        if names and ctx.n_cases != len(names):        # heat and flow have none, and are refused by the catalog
             raise ValueError("reliability combines the load cases itself: leave out the section combinations")
         if not isinstance(loads, dict) or not set(loads) <= set(names):
             raise ValueError(f"loads: a table of the load cases {names}, got {loads!r}")

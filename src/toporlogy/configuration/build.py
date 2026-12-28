@@ -215,6 +215,19 @@ def _constraint(c: dict[str, Any], cp: str, resp: Any, objective_name: str, cnam
     return Constraint(resp, float(upper), scale)
 
 
+def _check_realisations(ctx: BuildContext) -> None:
+    """The eroded and the dilated design are projections of one filtered field: a file without a filter or a projection
+    is refused here, and not at the first evaluation. For both paths, grid and mesh."""
+    from toporlogy.design.chain import DensityFilter, HeavisideProjection
+    from toporlogy.optimization.mesh_study import MeshFilterLink
+    if ctx.robust is None:
+        return
+    if ctx.chain.find(DensityFilter) is None and ctx.chain.find(MeshFilterLink) is None:
+        raise ConfigError("robust realisations need a density_filter link", "chain")
+    if ctx.robust.beta is None and ctx.chain.find(HeavisideProjection) is None:
+        raise ConfigError("robust realisations need a heaviside_projection link (or robust.beta)", "chain")
+
+
 def build(resolved: dict[str, Any]) -> Setup:
     """Construct every component of a resolved config (see :func:`resolve`) into a :class:`Setup` (an
     ``analysis: history`` config into a :class:`~toporlogy.configuration.history_build.HistorySetup`)."""
@@ -228,7 +241,7 @@ def build(resolved: dict[str, Any]) -> Setup:
         from toporlogy.configuration.laminate_build import build_laminate
         return build_laminate(resolved)
     from toporlogy.boundary import AllNodes, Combination, LoadCase
-    from toporlogy.design.chain import Chain, DensityFilter, HeavisideProjection
+    from toporlogy.design.chain import Chain, HeavisideProjection
     from toporlogy.design.manufacturing import GroupAverage, Tying, validate_chain
     from toporlogy.configuration.helpers import SpreadForce
     from toporlogy.optimization.study import Study
@@ -386,11 +399,7 @@ def build(resolved: dict[str, Any]) -> Setup:
                 raise ConfigError(f'constraint name "{con.key}" is used twice', "connectivity")
             cnames.append(con.key)
             constraints.append(con)
-    if ctx.robust is not None:
-        if ctx.chain.find(DensityFilter) is None:
-            raise ConfigError("robust realisations need a density_filter link", "chain")
-        if ctx.robust.beta is None and ctx.chain.find(HeavisideProjection) is None:
-            raise ConfigError("robust realisations need a heaviside_projection link (or robust.beta)", "chain")
+    _check_realisations(ctx)
     optimizer = B("optimizer", r["optimizer"], ctx, "optimizer")
     if not constraints and getattr(optimizer, "min_constraints", 1) > 0:
         raise ConfigError(f"optimizer {r['optimizer']['type']} needs at least one constraint", "constraints")

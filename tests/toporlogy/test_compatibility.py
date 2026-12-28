@@ -115,6 +115,8 @@ STATE = {  # response spec (objective) for a state response
     "displacement": {"type": "displacement", "where": {"type": "point", "at": ["max", "min"]}, "direction": "y"},
     "stress": {"type": "stress", "sigma_lim": 1.0},
     "fatigue": {"type": "fatigue", "blocks": [{"amplitude": 1.0, "cycles": 1e4}], "strength": 1.0, "k": 5, "life": 1e6},
+    "reliability": {"type": "reliability", "of": "compliance", "limit": 1.0, "probability": 0.01, "loads": {},
+                    "modulus": {"normal": [1.0, 0.1]}},
     "stress_augmented_lagrangian": {"type": "stress_augmented_lagrangian", "objective": "volume",
                                     "sigma_lim": 1.0},
     "end_compliance": "end_compliance",
@@ -325,7 +327,7 @@ RULE_PROBES: dict[str, tuple[Callable[[], Any], type[BaseException], str]] = {
     "mesh_grid_stress": (lambda: VonMises(MeshDomain(rectangle(2, 1)), 1.0), ValueError, r"MeshFailureIndex"),
     "shell_responses": (_shell_responses, TypeError, r"MeshModal needs a MeshElasticity .* got ShellPhysics"),
     "mesh_yaml_responses": (lambda: _yaml_responses(
-        "mesh_cantilever2d", {"objective": "robust_compliance"}, {"physics": "thermoelastic"}, {"optimizer": "oc"},
+        "mesh_cantilever2d", {"objective": "harmonic_compliance"}, {"physics": "thermoelastic"}, {"optimizer": "oc"},
         {"constraints": [{"response": "displacement"}]}), ConfigError,
         r"response 'displacement' .* not supported by the mesh path"),
     "shell_yaml_responses": (lambda: _yaml_responses(
