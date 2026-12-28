@@ -123,7 +123,8 @@ def test_he4_verdicts():
     moved = {"p": [{"type": "displacement", "where": "right", "value": [0.001, 0]}]}
     assert limits(points={}, supports=fixed, loads=moved).summary["limits"][0]["verdict"] == "UNVERIFIED"
     o = limits(points={}, supports=fixed, loads=pull, modes=3,
-               response=[{"load": "p", "name": "swing", "from": 1000, "to": 20000, "damping": 0.02}],
+               response=[{"load": "p", "name": "swing", "from": 1000, "to": 20000, "damping": 0.02,
+                          "watch": [{"at": [40, 10], "along": "x"}]}],
                limits=[{"response": "swing", "stress": "von_mises", "upper": 1e4}])
     assert o.summary["limits"][0]["verdict"] == "UNVERIFIED" and "90 degrees" in o.summary["limits"][0]["why"]
     o = limits(points={}, supports=fixed, loads=pull, motion={"hit": {"loads": {"p": {"hold": True}}, "until": 2e-5, "step": 5e-8}},

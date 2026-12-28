@@ -20,6 +20,6 @@ history:
   large: true
 results:
   - {displacement: y, take: max}
-limits:
-  - {stress: von_mises, upper: 235 MPa, cases: [at work], safety: 1.1}
+limits:                                                                 # the edge of a rigid clamp has no finite stress
+  - {stress: von_mises, upper: 235 MPa, cases: [at work], safety: 1.1, where: {x: [10, 500]}}
   - {strain: plastic, upper: 0.002}

@@ -42,6 +42,7 @@ from typing import Any
 
 import numpy as np
 import scipy.sparse as sp
+from scipy.sparse.csgraph import connected_components
 from scipy.sparse.linalg import LinearOperator
 from scipy.spatial import cKDTree
 
@@ -126,7 +127,8 @@ class _Row:
 class _Pair:
     """Two faces that may touch, or a face and a rigid plane (:mod:`toporlogy.fem.mesh.touching`): at every node of the
     slave its place, normal, tangents (n, dim − 1, dim) and area, the gap at the start, the relative motion as weights
-    (n, n_nodes) of the displacements of all nodes, and ``means`` (n, n) that smooth a pressure."""
+    (n, n_nodes) of the displacements of all nodes, and ``means`` (n, n) that smooth a pressure. ``at``: the same pair
+    with the nodes at other places, for faces that slide far."""
 
     name: str
     nodes: np.ndarray
@@ -138,6 +140,7 @@ class _Pair:
     relative: sp.csr_matrix
     mu: float
     means: sp.csr_matrix
+    at: Callable[[np.ndarray], _Pair] | None = None
 
 
 @dataclass
@@ -423,13 +426,14 @@ class ElasticModel(OnMesh):
                         True)
         return self
 
-    def _nodal_normals(self, f: np.ndarray, angle: float = 30.0) -> tuple[np.ndarray, np.ndarray]:
+    def _nodal_normals(self, f: np.ndarray, angle: float = 30.0, points: np.ndarray | None = None
+                       ) -> tuple[np.ndarray, np.ndarray]:
         """Nodes and unit normals; a node on a kink appears once per piece. A curved facet has a normal of its own at
-        each of its nodes: with its mean the ends of an arc were held askew."""
+        each of its nodes: with its mean the ends of an arc were held askew. ``points``: other places of the nodes."""
         fg, _ = self.problem.facet_geometry(f, flat=True)
         conn, shape = self.mesh.facet_nodes(f), get(self.mesh.ref.facet_element)
         area = fg.dS.sum(axis=1)
-        t = np.einsum("fai,naj->fnji", self.mesh.points[conn], shape.grad(shape.nodes))
+        t = np.einsum("fai,naj->fnji", (self.mesh.points if points is None else points)[conn], shape.grad(shape.nodes))
         at = np.stack([t[:, :, 0, 1], -t[:, :, 0, 0]], axis=2) if self.dim == 2 else np.cross(t[:, :, 0], t[:, :, 1])
         at *= np.sign(np.einsum("fni,fqi,fq->fn", at, fg.normal, fg.dS))[:, :, None]
         at = (at / np.linalg.norm(at, axis=2)[:, :, None]).reshape(-1, self.dim)
@@ -680,32 +684,83 @@ class ElasticModel(OnMesh):
         return self
 
     def contact(self, slave: Where, master: Where, friction: float = 0.0, gap: float = 0.0,
-                within: float | None = None, name: str | None = None) -> ElasticModel:
+                within: float | None = None, name: str | None = None, far: bool = False) -> ElasticModel:
         """The two faces press on each other where they touch and part where they do not; with ``friction`` they stick
         until the friction force reaches so many times the pressing one (:mod:`toporlogy.fem.mesh.touching`). Their
         meshes need not fit; the finer or softer face should be the slave. ``gap`` is added to the distance that the
         mesh has: a clearance, or negative an interference. Faces farther apart than ``within`` (default the size of a
-        facet) cannot meet."""
+        facet) cannot meet. One face for both: a face that can touch itself, such as the sides of a slot, is split by
+        who looks at whom. ``far``: the faces may slide over many cells, and who meets whom is found again at the
+        places that they have reached; otherwise it stays as it is drawn."""
         if not friction >= 0.0:
             raise ModelError("friction must not be negative")
         sf, mf = self.facets(slave), self.facets(master)
-        X, cs, cm = self.mesh.points, self.mesh.facet_nodes(sf), self.mesh.facet_nodes(mf)
-        facet = self.mesh.ref.facet_element
+        X, facet = self.mesh.points, self.mesh.ref.facet_element
         nv = get(facet).n_vertices
-        size = max(float(np.linalg.norm(X[c[:, :nv]] - X[c[:, :nv]].mean(axis=1, keepdims=True), axis=2).max())
-                   for c in (cs, cm))
-        limit = 2.0 * size if within is None else float(within)
+        corners = X[self.mesh.facet_nodes(np.concatenate([sf, mf]))[:, :nv]]
+        limit = 2.0 * float(np.linalg.norm(corners - corners.mean(axis=1, keepdims=True), axis=2).max()) \
+            if within is None else float(within)
+        if len(sf) == len(mf) and np.array_equal(np.unique(sf, axis=0), np.unique(mf, axis=0)):
+            sf, mf = self._two_sides(sf, limit)
+        cs, cm = self.mesh.facet_nodes(sf), self.mesh.facet_nodes(mf)
         if len(np.intersect1d(cs, cm)):
             raise ModelError("contact: the two faces share nodes, so they are one body there; draw them as two parts")
+        told = name or f"contact {len(self.contacts) + 1}"
+
+        def pair(Y: np.ndarray) -> _Pair:
+            nodes, A, B, area, means = mortar_pairs(facet, Y, cs, Y, cm, limit, self.around)
+            which, normals = self._nodal_normals(sf, 180.0, Y)
+            n = normals[np.searchsorted(which, nodes)]
+            R = sp.csr_matrix(A - B)
+            return self._pair(told, nodes, n, area, gap - np.einsum("ni,ni->n", n, np.asarray(R @ X)), R, friction,
+                              means, pair if far else None)
         try:
-            nodes, A, B, area, means = mortar_pairs(facet, X, cs, X, cm, limit, self.around)
+            return self._touches(pair(X))
         except ValueError as e:
             raise ModelError(f"contact: {e} within {limit:.3g}") from None
-        which, normals = self._nodal_normals(sf, 180.0)
-        n = normals[np.searchsorted(which, nodes)]
-        R = sp.csr_matrix(A - B)
-        return self._touches(name or f"contact {len(self.contacts) + 1}", nodes, n, area, gap - np.einsum(
-            "ni,ni->n", n, np.asarray(R @ X)), R, friction, means)
+
+    def _two_sides(self, f: np.ndarray, limit: float) -> tuple[np.ndarray, np.ndarray]:
+        """The facets ``f`` of a face that can touch itself as two sides that look at each other within ``limit``.
+        Neighbours that look the same way are on the same side; facets that look at nobody, such as the round end of a
+        slot, are on none."""
+        g, _ = self.problem.facet_geometry(f, flat=True)
+        area = g.dS.sum(axis=1)
+        n = np.einsum("fqi,fq->fi", g.normal, g.dS)
+        n /= np.linalg.norm(n, axis=1)[:, None]
+        c = np.einsum("fqi,fq->fi", g.x, g.dS) / area[:, None]
+        reach = area if self.dim == 2 else np.sqrt(area)
+        on = self.mesh.facet_nodes(f)
+        tree = cKDTree(c)
+        pairs = tree.query_pairs(limit + 2.0 * float(reach.max()), output_type="ndarray")
+        i, j = np.concatenate([pairs, pairs[:, ::-1]]).T
+        d, turn = c[j] - c[i], (n[i] * n[j]).sum(axis=1)
+        ahead = (d * n[i]).sum(axis=1)
+        aside = np.linalg.norm(d - ahead[:, None] * n[i], axis=1)
+        touch = (on[i][:, :, None] == on[j][:, None, :]).any(axis=(1, 2))
+        faces = (turn < -0.5) & (ahead > -1e-9 * limit) & (ahead <= limit) & (aside <= 0.6 * (
+            reach[i] + reach[j])) & ~touch
+        beside, N = (turn > 0.7) & touch & np.isin(i, i[faces]) & np.isin(j, i[faces]), len(f)
+        together = connected_components(sp.csr_matrix((np.ones(int(beside.sum())), (i[beside], j[beside])),
+                                                      shape=(N, N)), directed=False)[1]
+        side = np.zeros(together.max() + 1, int)
+        a, b = together[i[faces]], together[j[faces]]
+        if not len(a):
+            raise ModelError(f"contact: no two parts of this face look at each other within {limit:.3g}")
+        for start in np.unique(a).tolist():
+            stack = [start] if not side[start] else []
+            side[start] = side[start] or 1
+            while stack:
+                k = stack.pop()
+                for m in np.unique(b[a == k]).tolist():
+                    if side[m] == side[k]:
+                        raise ModelError("contact: this face does not split into two sides that look at each other; "
+                                         "name the two that can touch")
+                    if not side[m]:
+                        side[m] = -side[k]
+                        stack.append(m)
+        one, other = f[side[together] == 1], f[side[together] == -1]
+        shared = np.isin(self.mesh.facet_nodes(one), self.mesh.facet_nodes(other)).any(axis=1)       # beside a tip
+        return one[~shared], other
 
     def floor(self, face: Where, normal: Any = None, gap: float = 0.0, friction: float = 0.0, name: str | None = None
               ) -> ElasticModel:
@@ -735,11 +790,17 @@ class ElasticModel(OnMesh):
         # the conditions of the face itself: its nodes against a copy of it
         nodes, A, _, area, means = mortar_pairs(facet, X, c, X.copy(), c, 1e-9 * size, self.around)
         level = float(height[self.mesh.facet_nodes(f)].min()) - gap
-        return self._touches(name or f"floor {len(self.contacts) + 1}", nodes, np.tile(-up, (len(nodes), 1)), area,
-                             np.asarray(A @ height) - level, sp.csr_matrix(A), friction, means)
+        return self._touches(self._pair(name or f"floor {len(self.contacts) + 1}", nodes, np.tile(-up, (len(nodes), 1)),
+                                        area, np.asarray(A @ height) - level, sp.csr_matrix(A), friction, means))
 
-    def _touches(self, name: str, nodes: np.ndarray, n: np.ndarray, area: np.ndarray, gap: np.ndarray, R: sp.csr_matrix,
-                 friction: float, means: sp.csr_matrix) -> ElasticModel:
+    def _touches(self, pair: _Pair) -> ElasticModel:
+        if pair.name in [p.name for p in self.contacts]:
+            raise ModelError(f"there is a contact {pair.name!r} already")
+        self.contacts.append(pair)
+        return self
+
+    def _pair(self, name: str, nodes: np.ndarray, n: np.ndarray, area: np.ndarray, gap: np.ndarray, R: sp.csr_matrix,
+              friction: float, means: sp.csr_matrix, at: Callable[[np.ndarray], _Pair] | None = None) -> _Pair:
         if self.dim == 2:
             t = np.stack([n[:, 1], -n[:, 0]], axis=1)[:, None]
         else:
@@ -748,11 +809,7 @@ class ElasticModel(OnMesh):
             a /= np.linalg.norm(a, axis=1)[:, None]
             t = np.stack([a, np.cross(n, a)], axis=1)
         k = self.thickness if self.dim == 2 and not self.around else 2.0 * np.pi if self.around else 1.0
-        if name in [p.name for p in self.contacts]:
-            raise ModelError(f"there is a contact {name!r} already")
-        self.contacts.append(_Pair(name, nodes, self.mesh.points[nodes], n, t, area * k, gap, R, float(friction),
-                                   means))
-        return self
+        return _Pair(name, nodes, self.mesh.points[nodes], n, t, area * k, gap, R, float(friction), means, at)
 
     def cyclic(self, low: Where, high: Where, degrees: float, axis: Any = "z") -> ElasticModel:
         """One sector of a ring of 360 / ``degrees`` equal ones, equally loaded: the face ``high`` is ``low`` turned

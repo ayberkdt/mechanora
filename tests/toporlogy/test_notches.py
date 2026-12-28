@@ -265,7 +265,8 @@ def outcome(spec):
 def test_nt8_verdicts():
     many = [{"stress": "max_principal", "upper": u} for u in (1.0, 160.0, 1e6)]
     mean = [{"stress": "max_principal", "upper": u, "average": 1.0} for u in (1.0, 160.0)]
-    o = outcome(bracket(limits=[*many, *mean, {"stress": "max_principal", "upper": 160.0, "where": "top"}]))
+    # the last one was on the clamped face "top" before; its ends have no finite stress either (test_held_edges.py)
+    o = outcome(bracket(limits=[*many, *mean, {"stress": "max_principal", "upper": 160.0, "where": "bottom"}]))
     got = o.summary["limits"]
     print("NT8", [(q["what"], q["value"], q["uncertainty"], q["verdict"]) for q in got])
     assert [q["verdict"] for q in got] == ["UNVERIFIED"] * 3 + ["FAIL", "PASS", "PASS"]

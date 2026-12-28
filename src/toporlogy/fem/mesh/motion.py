@@ -134,6 +134,9 @@ class Motion:
             raise ModelError("the restitution lies between 0 and 1")
         if any(p.mu > 0.0 for p in model.contacts):
             raise ModelError("friction does not act in a motion yet; give contacts without friction")
+        if any(p.at is not None for p in model.contacts):
+            raise ModelError("in a motion the faces keep the partners that they have at the start; leave out the far "
+                             "sliding")
         if model.bolts or model.thermal:
             raise ModelError("bolts that are tightened and temperatures have no place in a motion")
         self.model, self.e = model, float(restitution)

@@ -129,10 +129,11 @@ def _weights(facet: str, Xs: np.ndarray, slave: np.ndarray, Xm: np.ndarray, mast
     psi = np.einsum("pab,pb->pa", C[f], Nt)
     size = np.zeros((ns, k))
     np.add.at(size, f, W[:, None] * np.abs(psi))
-    with np.errstate(divide="ignore", invalid="ignore"):
-        use &= (size / D).max(axis=1) <= _SOUND * _largest_dual(facet, _changed(ref, around))
+    with np.errstate(divide="ignore", invalid="ignore"):                  # over a part of a facet D can be negative
+        use &= (D > 0.0).all(axis=1) & ((size / D).max(axis=1) <= _SOUND * _largest_dual(facet, _changed(ref, around)))
     share = float(covered[use].sum() / covered.sum())
-    each = np.bincount(slave.ravel(), D.ravel(), int(slave.max()) + 1)                    # areas of what is covered
+    each = np.bincount(slave.ravel(), (covered[:, None] * _shares(facet, _changed(ref, around))).ravel(),
+                       int(slave.max()) + 1)                                              # areas of what is covered
     nodes = np.unique(slave[covered > 1e-6 * whole])
     mean = np.isin(nodes, slave[use])
     which, at_m, dist, _ = nearest_on_facets(facet, B, Xs[nodes])
@@ -159,6 +160,15 @@ def _weights(facet: str, Xs: np.ndarray, slave: np.ndarray, Xm: np.ndarray, mast
     w = np.bincount(back.ravel(), value, len(uniq))
     area = np.where(single, each[nodes], total)
     return nodes, uniq // n_col, uniq % n_col, w, gap, share, area, (slave[use], single), D
+
+
+@cache
+def _shares(facet: str, changed: bool) -> np.ndarray:
+    """(k,) Which part of the area of a whole facet belongs to each of its functions."""
+    ref = get(facet)
+    q = rule(ref.cell, 12)
+    N = _positive(ref, ref.shape(q.points)) if changed else ref.shape(q.points)
+    return np.asarray(q.weights @ N / q.weights.sum())
 
 
 @cache

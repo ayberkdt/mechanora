@@ -402,9 +402,11 @@ class Outcome:
         m, s = self.model, self.analysis.spec
         if not self.analysis.is_elastic:
             return {}
-        every = [c["where"] for c in s["supports"] if c["type"] == "fixed" and len(c["components"]) == m.dim]
-        every += [q["where"] for v in s["loads"].values() for q in v
-                  if q["type"] == "displacement" and len(q["components"]) == m.dim]
+
+        def whole(q: Mapping[str, Any]) -> bool:
+            return q["components"] == "all" or set("xyz"[:m.dim]) <= set(q["components"])
+        every = [c["where"] for c in s["supports"] if c["type"] == "fixed" and whole(c)]
+        every += [q["where"] for v in s["loads"].values() for q in v if q["type"] == "displacement" and whole(q)]
         every += [p["where"] for p in s["points"].values() if p["rigid"]]
         held = [np.zeros((0, 2), int)]
         for where in every:
@@ -1043,14 +1045,15 @@ class Outcome:
     def _contact_findings(s: ContactSolution) -> list[Finding]:
         found = [Finding("warning", "no_state", f"case {k!r} has no state at rest alone: {v}. It is left out")
                  for k, v in s.info["without a state"].items()]
+        followed = {p.name for p in s.model.contacts if p.at is not None}
         for case in s.names:
             for name, c in s.touch[case].items():
                 far = float(np.linalg.norm(c.slip[c.status != 0], axis=1).max(initial=0.0))
                 size = float(np.sqrt(np.median(c.area))) if s.model.dim == 3 else float(np.median(c.area))
-                if far > 0.5 * size:
+                if far > 0.5 * size and name not in followed:
                     found.append(Finding("warning", "slides_far", f"case {case!r}: {name} slides by {far:.3g}, more "
                                          "than half a cell; its faces keep the partners that they have at the start, "
-                                         "so this is a rough answer"))
+                                         "so this is a rough answer (`sliding: finite` finds the partners again)"))
                 if not c.press.any():
                     found.append(Finding("note", "apart", f"case {case!r}: the faces of {name} do not touch"))
         return found
@@ -1237,7 +1240,7 @@ class Outcome:
         assert worst is not None
         judged, value, case, at, index, unsure = worst
         why = ""
-        if kind == "stress" and index is not None:
+        if kind in ("stress", "strain") and index is not None and judged > 0.0:
             why = self._at_corner(int(self.model.mesh.cells[index[0], index[1]]), self._nodes(q))
         if q.get("average"):
             why = "the cells there are larger than the distance" if unsure >= 1.0 else ""

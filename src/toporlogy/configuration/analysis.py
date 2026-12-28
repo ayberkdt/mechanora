@@ -302,7 +302,7 @@ TABLES: dict[str, dict[str, dict[str, Param]]] = {
         "cyclic": _table(_p("low"), _p("high"), _p("degrees", ..., _ANY), _p("axis", "z", DIRECTION)),
         "contact": _table(_p("from"), _p("to"), _p("name", None, _TEXT),
                           _p("friction", 0.0, Number(least=0.0, most=2.0)), _p("gap", 0.0, _ANY, _L),
-                          _p("within", None, POSITIVE, _L)),
+                          _p("within", None, POSITIVE, _L), _p("sliding", "small", Word(("small", "finite")))),
         "bolt": _table(_p("name", ..., _TEXT), _p("between", None, Words(2)), _p("cut", None, _TEXT),
                        _p("force", None, _ANY, "force"),
                        _p("shortening", None, _ANY, _L), _p("case", None, _TEXT),
@@ -883,7 +883,7 @@ class Analysis:
                     m.cyclic(select(m, c["low"], True), select(m, c["high"], True), c["degrees"], c["axis"])
                 elif c["type"] == "contact":
                     m.contact(select(m, c["from"], True), select(m, c["to"], True), c["friction"], c["gap"],
-                              c["within"], c["name"])
+                              c["within"], c["name"], c["sliding"] == "finite")
                 elif c["type"] == "joint":
                     m.joint(c["points"][0], c["points"][1], c["free"])
                 elif c["type"] == "spring":

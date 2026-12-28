@@ -9,8 +9,13 @@ outward normal of the slave and g⁰_c the gap at the start ::
 
 F_c the force with which the faces press on each other (over the area of the node: the pressure), S_c the friction and
 Δs the slip since the last state. A floor (:meth:`~toporlogy.fem.mesh.model.ElasticModel.floor`) is a master that does
-not move, with one normal for all. The faces keep the pairing that they have at the start: sliding has to stay small
-against the cells. A uniform pressure passes across meshes that do not fit.
+not move, with one normal for all. A uniform pressure passes across meshes that do not fit.
+
+**Who meets whom.** The faces keep the pairing that they have in the drawing: sliding has to stay small against the
+cells. With ``far`` the pairs, their normals and their gaps are made again at the places that the nodes have reached,
+x = X + u, and the state is solved again until these places do not move any more (:class:`_Far`). The gap is then that
+of the moved faces, g = −n(x)·(A(x) − B(x)) x, so that a pin follows the shape of a cam over any way. The parts
+themselves stay in the theory of small strains and small turns; a part that slides far is moved, not turned.
 
 **Condensed.** With all conditions of the model eliminated, u = T z + u₀, and B the rows of all y, K z = f − Bᵀλ. A part
 that is held by contact alone makes K singular, so K_ρ = K + BᵀRB is factorised (once), R of the size of the stiffness
@@ -31,7 +36,7 @@ is left out and named in ``info["without a state"]``. In a combination the cases
 in which they are written: first tighten, then pull. Without friction and with bolts tightened first the order does not
 matter. Results of contact do not add up: every combination is calculated for itself.
 
-Not here: sliding over many cells, faces that touch themselves, parts that yield or turn far while they touch.
+Not here: parts that yield or turn far while they touch.
 """
 from __future__ import annotations
 
@@ -52,6 +57,8 @@ OPEN, STICKS, SLIDES = 0, 1, 2
 _ROUNDS = 60               # of the Newton method for one step; without friction as many more as there are conditions,
 _AGAIN = 1e-8              # for a thin part that is peeled off opens cell by cell. What rounding may leave at the end
 _HALVED = 8                                                                   # times that a step may be halved
+_MOVED = 20                                                      # times that the pairs are made again within a step
+_STAYS = 1e-8                                     # of the size of the parts: the places of the faces are found
 _MOST = 6000                                                                  # rows of the condensed system
 
 
@@ -128,7 +135,8 @@ class ContactSolution(ModelSolution):
 class _Condensed:
     """The condensed system of a model (module notes) and the states that were calculated with it."""
 
-    def __init__(self, model: ElasticModel, steps: int) -> None:
+    def __init__(self, model: ElasticModel, steps: int, pairs: Any = None, like: _Condensed | None = None) -> None:
+        """``pairs``: the contacts as they meet now, for the same model as ``like``; default as they are drawn."""
         self.model, self.steps = model, steps
         self.names, F = model.loads()
         self.bolts = list(model.bolts)
@@ -142,7 +150,7 @@ class _Condensed:
         rows: list[sp.csr_matrix] = []
         self.pairs, scale, first = [], [], 0
         E = min(float(np.min(v.E)) for v in model.materials)
-        for p in model.contacts:
+        for p in model.contacts if pairs is None else pairs:
             many = len(p.nodes)
             frames = [p.normals, *([] if p.mu == 0.0 else [p.tangents[:, a] for a in range(d - 1)])]
             for e in frames:
@@ -163,12 +171,12 @@ class _Condensed:
             raise ModelError(f"{self.m} conditions of contact; more than {_MOST} do not fit into one dense system: "
                              "take a coarser mesh on the slave faces, or smaller faces")
         self.r = np.sqrt(np.concatenate(scale))                                                          # R = r²
-        self.red = model.reduce(self.names, locked=False)
-        self.K = model.stiffness()
-        Kr = self.red.reduce_matrix(self.K)
+        self.red: Any = model.reduce(self.names, locked=False) if like is None else like.red
+        self.K: Any = model.stiffness() if like is None else like.K
+        Kr: Any = self.red.reduce_matrix(self.K) if like is None else like.Kr
         self.Bz = sp.csr_matrix(sp.diags(self.r) @ (self.B @ self.red.T))                                   # scaled
         self.fact = Factorization(sp.csr_matrix(Kr + self.Bz.T @ self.Bz), "spd")
-        self.Kr = Kr
+        self.Kr: Any = Kr
         C = np.zeros((self.m, self.m))
         for a in range(0, self.m, 128):
             C[:, a:a + 128] = self.Bz @ self.fact.solve(np.asarray(self.Bz[a:a + 128].T.todense()))
@@ -182,9 +190,10 @@ class _Condensed:
         for p, i, _ in self.pairs:
             self.gap0[i:i + len(p.nodes)] = p.gap * self.r[i:i + len(p.nodes)]
         self.made: dict[str, dict[str, float]] = {k: {k: 1.0} for k in self.names}
+        self._last = np.zeros(0, np.int8)
         self.states: dict[str, dict[str, Any]] = {}
         self.none: dict[str, str] = {}                                                # names without a state, and why
-        for name in self.names:
+        for name in self.names if like is None else ():
             self._try(name)
 
     # --------------------------------------------------------------------------------------------- one state
@@ -232,7 +241,7 @@ class _Condensed:
             tightened = pull != 0.0
             lock = np.where(tightened, met[self.bolt_rows], lock)
         y = self._y(w, tau)
-        return {"w": w, "tau": tau, "y": y, "rounds": rounds, "status": self._last}
+        return {"w": w, "tau": tau, "y": y, "rounds": rounds, "status": self._last, "by": self, "slid": None}
 
     def _y(self, w: np.ndarray, tau: np.ndarray) -> np.ndarray:
         return np.asarray(self.a @ w - self.C @ tau)
@@ -330,16 +339,11 @@ class _Condensed:
         worst = 0.0
         for k, name in enumerate(names):
             s = self.states[name]
-            lam = s["tau"] + s["y"]
-            z = self.zf @ s["w"] - self.fact.solve(self.Bz.T @ (s["tau"] + self.b0 @ s["w"])).ravel()
-            fz = self.fz @ s["w"] - self.Bz.T @ lam
-            r = fz - self.Kr @ z
-            z = z + self.fact.solve(r).ravel()                                  # once more, for the rounding of τ
-            worst = max(worst, float(np.abs(fz - self.Kr @ z).max()) / max(float(np.abs(fz).max()), 1e-300))
-            U[:, k] = self.red.T @ z + self.U0 @ s["w"]
-            force = lam * self.r
-            F[:, k] = self.F @ s["w"] - self.B.T @ force
-            touch[name] = {p.name: self._state(p, i, parts, s, force) for p, i, parts in self.pairs}
+            by = s["by"]                                                           # the system with its own pairs
+            U[:, k], left = by.moved(s["w"], s["tau"], s["y"])
+            worst, force = max(worst, left), (s["tau"] + s["y"]) * by.r
+            F[:, k] = self.F @ s["w"] - by.B.T @ force
+            touch[name] = {p.name: by._state(p, i, parts, s, force) for p, i, parts in by.pairs}
         thermal: dict[str, np.ndarray] = {}
         for name in names:
             hot = [v * m.thermal[c] for c, v in self.made[name].items() if c in m.thermal]
@@ -351,6 +355,14 @@ class _Condensed:
         return ContactSolution(m, names, U, F, self.K, self.red, m._group_of(self.red), info, thermal,
                                {k: dict(self.made[k]) for k in names}, touch, self)
 
+    def moved(self, w: np.ndarray, tau: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, float]:
+        """The displacements (n_total,) that belong to a state, and what is left of the equations."""
+        z = self.zf @ w - self.fact.solve(self.Bz.T @ (tau + self.b0 @ w)).ravel()
+        fz = self.fz @ w - self.Bz.T @ (tau + y)
+        z = z + self.fact.solve(fz - self.Kr @ z).ravel()                       # once more, for the rounding of τ
+        left = float(np.abs(fz - self.Kr @ z).max()) / max(float(np.abs(fz).max()), 1e-300)
+        return np.asarray(self.red.T @ z + self.U0 @ w), left
+
     def _state(self, p: Any, i: int, parts: int, s: Mapping[str, Any], force: np.ndarray) -> ContactState:
         n = len(p.nodes)
         at = np.arange(i, i + n)
@@ -360,10 +372,83 @@ class _Condensed:
         for a, t in enumerate(T):
             slip += (s["y"][t] / self.r[t])[:, None] * p.tangents[:, a]
             rub -= (force[t] * on)[:, None] * p.tangents[:, a]
+        if p.at is not None and s["slid"] is not None:
+            slip = s["slid"][p.name][p.nodes]
         press = np.maximum(force[at], 0.0) * on
         return ContactState(p.name, p.nodes, p.places, p.normals, p.area, press, rub,
                             p.gap - s["y"][at] / self.r[at], slip, s["status"][at].astype(int), p.mu,
                             np.asarray(p.means @ (press / p.area)))
+
+
+class _Far(_Condensed):
+    """Contacts of which some slide far (module notes, who meets whom). Every step finds its own pairs."""
+
+    def _way(self, name: str) -> dict[str, Any]:
+        m, d = self.model, self.model.dim
+        slid = any(p.mu > 0.0 for p in m.contacts)
+        size = float(np.ptp(m.mesh.points[m.mesh.used_nodes()], axis=0).max())
+        w, u, lock, rounds = np.zeros(len(self.names)), np.zeros(m.n_total), np.zeros(len(self.bolts)), 0
+        by: _Condensed = self
+        tau, y = np.zeros(self.m), np.zeros(self.m)
+        way = {p.name: np.zeros((m.mesh.n_nodes, d)) for p in m.contacts}
+        for case, factor in self.made[name].items():
+            c = self.names.index(case)
+            pull = self.tight[:, c] * factor
+            w0, target = w.copy(), w.copy()
+            target[c] += factor
+            t, step, halved = 0.0, 1.0 / (self.steps if slid else 1), 0
+            while t < 1.0 - 1e-12:
+                now = min(1.0, t + step)
+                try:
+                    here, new, end, moved, count = self._step(by, w0 + now * (target - w0), tau, y, u, pull * now, lock,
+                                                              size)
+                except ContactStuck:
+                    halved += 1
+                    step *= 0.5
+                    if halved > _HALVED:
+                        raise
+                    continue
+                for p in [q for q, _, _ in here.pairs]:
+                    s = np.asarray(p.relative @ (moved - u)[:m.n].reshape(-1, d))
+                    way[p.name][p.nodes] += s - np.einsum("ni,ni->n", s, p.normals)[:, None] * p.normals
+                by, tau, y, u, t, rounds = here, new, end, moved, now, rounds + count
+            w = target
+            lock = np.where(pull != 0.0, y[by.bolt_rows], lock)
+        return {"w": w, "tau": tau, "y": y, "rounds": rounds, "status": by._last, "by": by, "slid": way}
+
+    def _step(self, by: _Condensed, w: np.ndarray, tau: np.ndarray, y: np.ndarray, u: np.ndarray, pull: np.ndarray,
+              lock: np.ndarray, size: float) -> tuple[_Condensed, np.ndarray, np.ndarray, np.ndarray, int]:
+        """A state under the loads ``w`` after the displacements ``u``, with the pairs at the places it reaches."""
+        n, last, rounds = self.model.n, None, 0
+        for _ in range(_MOVED):
+            x, info = by._solve(w, tau, by.r * np.asarray(by.B @ u), pull, lock, y)
+            rounds += info["rounds"] + 1
+            now, _left = by.moved(w, x, info["y"])
+            if last is not None and float(np.abs(now - last)[:n].max()) <= _STAYS * size:
+                return by, x, info["y"], now, rounds
+            last, force = now, (x + info["y"]) * by.r
+            Y = self.model.mesh.points + now[:n].reshape(-1, self.model.dim)
+            try:
+                pairs = [p if p.at is None else p.at(Y) for p, _, _ in by.pairs]
+            except ValueError as e:
+                raise ContactStuck("the faces of a contact have left each other: nothing presses any more") from e
+            new = _Condensed(self.model, self.steps, pairs, self)
+            tau, y = self._carried(by, new, force, now)
+            by = new
+        raise ContactStuck("the places where the faces meet do not come to rest: smaller steps, a finer mesh on the "
+                           "face that is slid along, or a rounder edge may help")
+
+    def _carried(self, old: _Condensed, new: _Condensed, force: np.ndarray, u: np.ndarray
+                 ) -> tuple[np.ndarray, np.ndarray]:
+        """A first guess of τ and y for other pairs: the forces go with their nodes."""
+        lam = np.zeros(new.m)
+        for (p, i, parts), (q, j, _) in zip(old.pairs, new.pairs, strict=True):
+            _, a, b = np.intersect1d(p.nodes, q.nodes, return_indices=True)
+            for k in range(parts):
+                lam[j + k * len(q.nodes) + b] = force[i + k * len(p.nodes) + a]
+        lam[new.bolt_rows] = force[old.bolt_rows]
+        y = new.r * np.asarray(new.B @ u)
+        return lam / new.r - y, y
 
 
 def _component(R: sp.csr_matrix, i: int, d: int, n: int) -> sp.csr_matrix:
@@ -375,5 +460,6 @@ def _component(R: sp.csr_matrix, i: int, d: int, n: int) -> sp.csr_matrix:
 def solve_touching(model: ElasticModel, steps: int = 10) -> ContactSolution:
     """All load cases of a model with contacts (:meth:`~toporlogy.fem.mesh.model.ElasticModel.contact`), each for
     itself. ``steps``: in how many steps a case comes when there is friction."""
-    return _Condensed(model, int(steps)).solution()
+    far = any(p.at is not None for p in model.contacts)
+    return (_Far if far else _Condensed)(model, int(steps)).solution()
 
