@@ -81,7 +81,9 @@ class RationalAir:
     @cite("roger_1977", note="the form with one lag of every motion for each rate; the fit is written here")
     def fit(k: Sequence[float] | np.ndarray, A: np.ndarray, rates: Sequence[float] | np.ndarray) -> RationalAir:
         """Least squares through the matrices ``A`` (len(k), n, n) at the reduced frequencies ``k``; k = 0 has to be
-        among them and is met exactly. ``rates`` > 0: the decays."""
+        among them and is met exactly. ``rates`` > 0: the decays. Of many decays some do nearly the same between the
+        given frequencies; their factors are held down by a hundredth of the size of the terms, or they would grow
+        against each other and swing between the points. :meth:`off` tells how good it is."""
         kk, B, x = np.asarray(k, float), np.asarray(A, complex), np.asarray(rates, float)
         n = B.shape[1]
         if B.shape != (len(kk), n, n) or not (x > 0.0).all():
@@ -92,18 +94,30 @@ class RationalAir:
         A0, s = B[zero[0]].real, 1j * kk[kk > 0.0]
         basis = np.column_stack([s, s * s, *(s / (s + r) for r in x)])                             # all vanish at s = 0
         right = (B[kk > 0.0] - A0).reshape(len(s), -1)
-        c, *_ = np.linalg.lstsq(np.vstack([basis.real, basis.imag]), np.vstack([right.real, right.imag]), rcond=None)
-        D = c.reshape(len(x) + 2, n, n)
+        size = np.sqrt(np.mean(np.abs(basis) ** 2, axis=0))
+        rows = np.vstack([basis.real, basis.imag]) / size
+        hold = 0.01 * math.sqrt(len(rows)) * np.eye(len(size))
+        c, *_ = np.linalg.lstsq(np.vstack([rows, hold]),
+                                np.vstack([right.real, right.imag, np.zeros((len(size), n * n))]), rcond=None)
+        D = (c / size[:, None]).reshape(len(x) + 2, n, n)
         N = len(x)
         return RationalAir(A0, D[0], D[1], np.concatenate([d for d in D[2:]], axis=1) if N else np.zeros((n, 0)),
                            np.zeros((N * n, n)), np.tile(np.eye(n), (N, 1)), np.repeat(x, n))
+
+
+    def off(self, k: Sequence[float] | np.ndarray, A: np.ndarray) -> float:
+        """Largest difference to the matrices ``A`` at the reduced frequencies ``k`` over the largest number in them."""
+        B = np.asarray(A)
+        return max(float(np.abs(self(1j * float(q)) - a).max()) for q, a in zip(np.asarray(k, float), B, strict=True)
+                   ) / float(np.abs(B).max())
 
 
 @dataclass(frozen=True, eq=False)
 class Motions:
     """All motions e^{pt} at one ``speed``: ``p`` (k,) with Im p ≥ 0, growing ones first in each frequency, ``shapes``
     (n, k), the scaled ``residual`` of the exact equation, how many of all eigenvalues ``grow`` (a pair counts twice),
-    and the ``margin`` of this count (module notes): it holds below 1."""
+    and the ``margin`` of this count (module notes): it holds below 1. Infinite: the sum of decays has another
+    number."""
 
     speed: float
     p: np.ndarray
@@ -270,7 +284,9 @@ class Aeroelastic:
             raise ValueError("a speed > 0 and a density >= 0 are required")
         lam, X = np.linalg.eig(self.states(U, rho))
         size = float(np.abs(lam).max())
-        grow = int((lam.real > _GROWS * np.maximum(np.abs(lam), 1e-9 * size)).sum())
+
+        def growing(p: np.ndarray) -> np.ndarray:
+            return np.asarray(p.real > _GROWS * np.maximum(np.abs(p), 1e-9 * size))
         keep = (lam.imag > 1e-9 * np.maximum(np.abs(lam), 1e-9 * size)) | (
             (np.abs(lam.imag) <= 1e-9 * np.maximum(np.abs(lam), 1e-9 * size)) & (lam.real > 1e-9 * size))
         out = []
@@ -281,7 +297,9 @@ class Aeroelastic:
         out.sort(key=lambda r: (r[0].imag, -r[0].real))
         p = np.array([r[0] for r in out], complex)
         S = np.array([r[1] for r in out], complex).reshape(len(out), self.n).T
-        return Motions(float(U), p, S, np.array([r[2] for r in out]), grow, self._margin(lam, U, rho))
+        grow = int((growing(p) * np.where(p.imag > 1e-9 * np.maximum(np.abs(p), 1e-9 * size), 2, 1)).sum())
+        margin = self._margin(lam, U, rho) if grow == int(growing(lam).sum()) else math.inf
+        return Motions(float(U), p, S, np.array([r[2] for r in out]), grow, margin)
 
     def _rest(self, p: complex, x: np.ndarray, U: float, rho: float) -> float:
         return float(np.linalg.norm(self.matrix(p, U, rho) @ x) / (self._scale(p, U, rho) * np.linalg.norm(x)))

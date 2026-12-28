@@ -1,0 +1,128 @@
+..FF....F..FF....F                                                       [100%]
+=================================== FAILURES ===================================
+____________________________ test_se3_the_functions ____________________________
+tests/toporlogy/test_aeroelastic_section.py:89: in test_se3_the_functions
+    assert max(e1, e2) <= 1e-12 and np.abs(wagner(tau) - got).max() <= 1e-4 and np.abs(kussner(tau) - gust).max() <= 2e-3
+E   AssertionError: assert (np.float64(7.386573500742137e-16) <= 1e-12 and np.float64(nan) <= 0.0001)
+E    +  where np.float64(7.386573500742137e-16) = max(np.float64(3.3639225616201925e-16), np.float64(7.386573500742137e-16))
+E    +  and   np.float64(nan) = <built-in method max of numpy.ndarray object at 0x7f026831cb10>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f026831cb10> = array([nan, nan, nan, nan]).max
+E    +      where array([nan, nan, nan, nan]) = <ufunc 'absolute'>((array([nan, nan, nan, nan]) - array([0.55567181, 0.66932133, 0.78828259, 0.93696696])))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +        and   array([nan, nan, nan, nan]) = wagner(array([ 0.5,  2. ,  5. , 20. ]))
+----------------------------- Captured stdout call -----------------------------
+SE3 3.3639225616201925e-16 7.386573500742137e-16 Wagner [nan nan nan nan] [nan nan nan nan] Kussner [nan nan nan nan] [nan nan nan nan]
+___________________________ test_se4_sums_of_decays ____________________________
+tests/toporlogy/test_aeroelastic_section.py:110: in test_se4_sums_of_decays
+    assert np.abs(wagner_lags(8).after(tau) - wagner(tau)).max() <= 1e-3
+E   AssertionError: assert np.float64(nan) <= 0.001
+E    +  where np.float64(nan) = <built-in method max of numpy.ndarray object at 0x7f026831ecd0>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f026831ecd0> = array([nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan,\n       nan, nan, nan, nan, nan, nan, nan, nan,..., nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan,\n       nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan]).max
+E    +      where array([nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan,\n       nan, nan, nan, nan, nan, nan, nan, nan,..., nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan,\n       nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan]) = <ufunc 'absolute'>((array([0.51217354, 0.59349755, 0.65289912, 0.69841541, 0.73443105,\n       0.76362405, 0.78774307, 0.80798029, 0.825175...16, 0.96380483, 0.96476429, 0.96567777, 0.96654825,\n       0.96737845, 0.96817088, 0.96892785,
+E    +        where <ufunc 'absolute'> = np.abs
+E    +        and   array([0.51217354, 0.59349755, 0.65289912, 0.69841541, 0.73443105,\n       0.76362405, 0.78774307, 0.80798029, 0.825175...16, 0.96380483, 0.96476429, 0.96567777, 0.96654825,\n       0.96737845, 0.96817088, 0.96892785, 0.9696515 , 0.97034381]) = after(array([ 0.1       ,  0.91428571,  1.72857143,  2.54285714,  3.35714286,\n        4.17142857,  4.98571429,  5.8       , ...571429, 34.3       , 35.11428571, 35.92857143,\n       36.74285714, 37.55714286, 38.37142857, 39.18571429, 
+E    +          where after = LagTerms(rates=array([1.36100000e-03, 3.76072892e-03, 1.03916840e-02, 2.87144060e-02,\n       7.93439362e-02, 2.1924396...00162428, 0.01426491, 0.03274993, 0.12601617,\n       0.22756093, 0.08836627, 0.00608905]), error=0.0003394570989428636).after
+E    +            where LagTerms(rates=array([1.36100000e-03, 3.76072892e-03, 1.03916840e-02, 2.87144060e-02,\n       7.93439362e-02, 2.1924396...00162428, 0.01426491, 0.03274993, 0.12601617,\n       0.22756093, 0.08836627, 0.00608905]), error=0.0003394570989428636) = wagner_lags(8)
+E    +        and   array([nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan,\n       nan, nan, nan, nan, nan, nan, nan, nan,..., nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan,\n       nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan]) = wagner(array([ 0.1       ,  0.91428571,  1.72857143,  2.54285714,  3.35714286,\n        4.17142857,  4.98571429,  5.8       , ...571429, 34.3       , 35.11428571, 35.92857143,\n       36.74285714, 37.55714286, 38.37142857, 39.18571429,
+----------------------------- Captured stdout call -----------------------------
+SE4 {2: (0.0126150649194037, 0.06266233949556302), 4: (0.0027103718181574693, 0.022827617344952696), 8: (0.00033946402986169926, 0.005197457573733371), 16: (1.0254278065448517e-05, 0.00035974586595243727)} Jones 0.01452630731692939 in time nan
+______________ test_se7_the_sum_of_decays_and_the_exact_function _______________
+tests/toporlogy/test_aeroelastic_section.py:157: in test_se7_the_sum_of_decays_and_the_exact_function
+    assert np.ptp(list(exact.values())) <= 1e-9 * exact[8] and abs(alone[8]) <= 1e-3 and abs(alone[16]) <= 1e-4
+E   assert (np.float64(0.016207433830555562) <= (1e-09 * 2.183914959274358))
+E    +  where np.float64(0.016207433830555562) = <function ptp at 0x7f033b990ab0>([2.1677075254438023, 2.183914959274358, 2.183914959274358, 2.183914959274358])
+E    +    where <function ptp at 0x7f033b990ab0> = np.ptp
+E    +    and   [2.1677075254438023, 2.183914959274358, 2.183914959274358, 2.183914959274358] = list(dict_values([2.1677075254438023, 2.183914959274358, 2.183914959274358, 2.183914959274358]))
+E    +      where dict_values([2.1677075254438023, 2.183914959274358, 2.183914959274358, 2.183914959274358]) = <built-in method values of dict object at 0x7f026828ecc0>()
+E    +        where <built-in method values of dict object at 0x7f026828ecc0> = {2: 2.1677075254438023, 4: 2.183914959274358, 8: 2.183914959274358, 16: 2.183914959274358}.values
+----------------------------- Captured stdout call -----------------------------
+SE7 {2: 2.1677075254438023, 4: 2.183914959274358, 8: 2.183914959274358, 16: 2.183914959274358} {2: -8.562734998829313e-08, 4: -0.00018725057550628144, 8: 0.0002680654805973237, 16: 5.34496856841038e-06}
+______________________ test_se10_motions_keep_their_names ______________________
+tests/toporlogy/test_aeroelastic_section.py:209: in test_se10_motions_keep_their_names
+    assert crossed and step.max() <= 0.1 and apart <= 1e-9 and np.array_equal(pitch.p, b.p, equal_nan=True)
+E   assert (np.False_)
+----------------------------- Captured stdout call -----------------------------
+SE10 [[-0.00162985+0.78808103j -0.00289998+0.99199983j]
+ [-0.49833429+0.58191277j  0.0443091 +0.8393128j ]] crossed False largest step [0.02983567 0.02411935] from the list 1.8044459848467814e-16 ['', ''] ['', '']
+_____________________ test_se11_lift_after_a_sudden_change _____________________
+tests/toporlogy/test_aeroelastic_section.py:228: in test_se11_lift_after_a_sudden_change
+    assert np.abs(lift - wagner(tau))[i].max() <= 1e-3 and np.abs(push - kussner(tau))[i].max() <= 3e-3
+E   assert (np.float64(nan) <= 0.001)
+E    +  where np.float64(nan) = <built-in method max of numpy.ndarray object at 0x7f02682b5f50>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f02682b5f50> = array([nan, nan, nan, ..., nan, nan, nan], shape=(4967,)).max
+----------------------------- Captured stdout call -----------------------------
+SE11 nan nan 0.19999943236963927 0.19999999996017478
+______________________________ test_se16_refusals ______________________________
+tests/toporlogy/test_aeroelastic_section.py:340: in test_se16_refusals
+    assert err <= 0.05 and np.allclose(fit(0.0), s.air(0.0))
+E   assert (0.38246176326793735 <= 0.05)
+----------------------------- Captured stdout call -----------------------------
+SE16 fit with common decays 0.38246176326793735
+==================================== PASSES ====================================
+_____________________________ test_se1_divergence ______________________________
+----------------------------- Captured stdout call -----------------------------
+SE1 2.220446049250313e-16
+___________________ test_se2_steady_flow_no_air_and_no_speed ___________________
+----------------------------- Captured stdout call -----------------------------
+SE2 6.838193259738621e-16 [ 1.11022302e-15 -6.66133815e-15] [ 6.66133815e-16 -6.66133815e-16]
+_______________ test_se5_forces_from_the_vorticity_on_the_plate ________________
+----------------------------- Captured stdout call -----------------------------
+SE5 2.903917135921344e-06
+____________________ test_se6_flutter_against_the_plate[0] _____________________
+----------------------------- Captured stdout call -----------------------------
+SE6 0 2.183914959274358 [(np.float64(2.1839158846959092), 0.6489833303461655, np.float64(0.2971649846470761))] -4.237441367793693e-07 3.1812756073890114e-07 residual 6.708870023431994e-17 (2.1839469062283623, 2.1857151335781873) (0, 2) [0.40781273 0.0236685 ] [ 0.48044889 -0.02234751] margin 0.013863923556617341 12 speeds from 0.131035 to 2.6207 were looked at, at most 0.226333 apart; flutter begins at 2.18391 with 0.648984 rad per time (reduced frequency 0.2972)
+____________________ test_se6_flutter_against_the_plate[1] _____________________
+----------------------------- Captured stdout call -----------------------------
+SE6 1 2.9266632260501564 [(np.float64(2.9266629490439002), 0.839130938036176, np.float64(0.2867193635366547))] 9.464918271362421e-08 -1.1203355265720916e-07 residual 4.349751657511901e-17 (2.92670452096079, 2.92907412022351) (0, 2) [0.04643858 0.07464395] [-0.02503892  0.15400234] margin 0.010888795560663791 12 speeds from 0.1756 to 3.512 were looked at, at most 0.303309 apart; flutter begins at 2.92666 with 0.839131 rad per time (reduced frequency 0.2867)
+____________________ test_se6_flutter_against_the_plate[2] _____________________
+----------------------------- Captured stdout call -----------------------------
+SE6 2 1.4553214203178877 [(np.float64(1.455322044943561), 0.9381135377226705, np.float64(0.6446088966920387))] -4.2920099752041807e-07 3.893955780043257e-08 residual 1.8053279840110012e-16 (1.4541644024078106, 1.4553427171316997) (0, 2) [0.31582979 0.00767613] [ 0.3488417  -0.00865255] margin 0.019906815185418633 12 speeds from 0.0873193 to 1.74639 were looked at, at most 0.150824 apart; flutter begins at 1.45532 with 0.938114 rad per time (reduced frequency 0.6446)
+________________________ test_se8_the_number_that_grows ________________________
+----------------------------- Captured stdout call -----------------------------
+SE8 wrong 0 not claimed 0 numbers [63 22 17 18]
+____________________ test_se9_flutter_that_begins_and_ends _____________________
+----------------------------- Captured stdout call -----------------------------
+SE9 [1.5283982080723661, 3.2603072510757594] 21 speeds from 0.5 to 4.5 were looked at, at most 0.2 apart; flutter begins at 1.5284 with 1.0014 rad per time (reduced frequency 0.6552); flutter ends at 3.26031 with 0.775431 rad per time (reduced frequency 0.2378); divergence begins at 3.90814
+__________________ test_se12_a_gust_in_time_and_in_frequency ___________________
+----------------------------- Captured stdout call -----------------------------
+SE12 [0.00034996 0.00037039] step 7.974001364811615e-06 four decays [0.02897422 0.02292897] energy 8.484653923244318e-06 left 3.428457711153854e-07
+______________________ test_se13_no_air_keeps_the_energy _______________________
+----------------------------- Captured stdout call -----------------------------
+SE13 2.0644207155018102e-13 2.504328087288674e-08
+___________ test_se14_the_load_of_a_gust_on_an_airfoil_that_may_rise ___________
+----------------------------- Captured stdout call -----------------------------
+SE14 {10.0: (0.5666749163496293, 0.5751633986928105), 30.0: (0.7440663561643321, 0.7478753541076487), 100.0: (0.834716689841321, 0.835707502374169)}
+_____________________________ test_se15_turbulence _____________________________
+----------------------------- Captured stdout call -----------------------------
+SE15 dryden 0.9999987275557393
+SE15 von_karman 0.9999614156870769
+SE15 [0.05446719 0.01163767 0.01056847 0.00569099] [0.05448859 0.01164372 0.01056739 0.0056947 ] [-0.00039267 -0.00052002  0.00010251 -0.00065158]
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_aeroelastic_section.py::test_se1_divergence
+PASSED tests/toporlogy/test_aeroelastic_section.py::test_se2_steady_flow_no_air_and_no_speed
+PASSED tests/toporlogy/test_aeroelastic_section.py::test_se5_forces_from_the_vorticity_on_the_plate
+PASSED tests/toporlogy/test_aeroelastic_section.py::test_se6_flutter_against_the_plate[0]
+PASSED tests/toporlogy/test_aeroelastic_section.py::test_se6_flutter_against_the_plate[1]
+PASSED tests/toporlogy/test_aeroelastic_section.py::test_se6_flutter_against_the_plate[2]
+PASSED tests/toporlogy/test_aeroelastic_section.py::test_se8_the_number_that_grows
+PASSED tests/toporlogy/test_aeroelastic_section.py::test_se9_flutter_that_begins_and_ends
+PASSED tests/toporlogy/test_aeroelastic_section.py::test_se12_a_gust_in_time_and_in_frequency
+PASSED tests/toporlogy/test_aeroelastic_section.py::test_se13_no_air_keeps_the_energy
+PASSED tests/toporlogy/test_aeroelastic_section.py::test_se14_the_load_of_a_gust_on_an_airfoil_that_may_rise
+PASSED tests/toporlogy/test_aeroelastic_section.py::test_se15_turbulence
+FAILED tests/toporlogy/test_aeroelastic_section.py::test_se3_the_functions - ...
+FAILED tests/toporlogy/test_aeroelastic_section.py::test_se4_sums_of_decays
+FAILED tests/toporlogy/test_aeroelastic_section.py::test_se7_the_sum_of_decays_and_the_exact_function
+FAILED tests/toporlogy/test_aeroelastic_section.py::test_se10_motions_keep_their_names
+FAILED tests/toporlogy/test_aeroelastic_section.py::test_se11_lift_after_a_sudden_change
+FAILED tests/toporlogy/test_aeroelastic_section.py::test_se16_refusals - asse...
+6 failed, 12 passed in 22.74s

@@ -91,7 +91,8 @@ def _weights() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """x on an even grid in ln x, and w(x) dx, w_K(x) dx there; the trapezoidal rule is exact to rounding for them."""
     h = 0.02
     x = np.exp(np.arange(-46.0, 46.0, h))
-    i, k = ive(0, x) + ive(1, x), kve(0, x) - kve(1, x)
+    z = np.minimum(x, 1e6)                                          # behind it the first term, 2/sqrt(2 pi x), is exact
+    i, k = (ive(0, z) + ive(1, z)) * np.sqrt(z / x), kve(0, z) - kve(1, z)
     with np.errstate(under="ignore"):
         q = x * h / (x * x * (np.exp(-4.0 * x) * k * k + np.pi ** 2 * i * i))
         return x, np.exp(-2.0 * x) * q, i * q
