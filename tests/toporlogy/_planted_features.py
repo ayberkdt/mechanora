@@ -151,9 +151,10 @@ def _shift(p: Planted, x: float, y: float, angle: float) -> Planted:
     return Planted(p.kind, (c * X - s * Y + x, s * X + c * Y + y, Z), p.measures, p.way, p.through, p.more)
 
 
-def random_plate(K: Any, rng: np.random.Generator) -> tuple[Any, list[Planted]]:
+def random_plate(K: Any, rng: np.random.Generator, info: dict[str, float] | None = None) -> tuple[Any, list[Planted]]:
     """A plate of 2 to 4 by 2 to 3 fields with one feature or none in each, roundings and chamfers at its upright edges,
-    and things that look like a feature and are none: a half hole at the border and a step."""
+    and things that look like a feature and are none: a half hole at the border and a step. ``info`` gets the volume of
+    the plate without its features ("bare")."""
     u, half = rng.uniform, 11.0
     nx, ny, T = int(rng.integers(2, 5)), int(rng.integers(2, 4)), rng.uniform(5.0, 16.0)
     a, b = 24.0 * nx + 10.0, 24.0 * ny + 10.0
@@ -176,15 +177,22 @@ def random_plate(K: Any, rng: np.random.Generator) -> tuple[Any, list[Planted]]:
             f.Add(size, here[0])
             shape = f.Shape()
             out.append(Planted("chamfer", (x + sx * size / 2, y + sy * size / 2, T / 2), {"width": size * math.sqrt(2), "leg": size, "other_leg": size, "length": T}, more={"near": 1e-6}))
+    bare = a * b * T
     if rng.integers(2):                                                            # looks like a hole, is open along its side
-        shape = cut(K, shape, rod(K, u(1.0, 3.0), 3 * T, (a / 2, 0, -T)))
+        half_hole = u(1.0, 3.0)
+        shape = cut(K, shape, rod(K, half_hole, 3 * T, (a / 2, 0, -T)))
+        bare -= pi * half_hole ** 2 / 2 * T
     side = rng.integers(3)
     if side == 1:                                                                  # a piece out of the far edge
         e, h = u(0.5, 3.0), u(0.2, 0.7) * T
         shape = cut(K, shape, box(K, 0.3 * a, 10.0, T, (0.3 * a, b - e, T - h)))
         out.append(Planted("notch", (0.45 * a, b - e, T - h), {"width": 0.3 * a, "leg": min(e, h), "other_leg": max(e, h)}))
     elif side == 2 and not any(p.place[1] > 0.5 * b for p in out):                  # a step along all of it is no feature
-        shape = cut(K, shape, box(K, a + 2.0, 10.0, T, (-1.0, b - u(0.5, 3.0), u(0.3, 0.8) * T)))
+        e, h = u(0.5, 3.0), u(0.3, 0.8) * T
+        shape = cut(K, shape, box(K, a + 2.0, 10.0, T, (-1.0, b - e, h)))
+        bare -= a * e * (T - h)
+    if info is not None:
+        info["bare"] = bare
     for i in range(nx):
         for j in range(ny):
             what = str(rng.choice(KINDS))

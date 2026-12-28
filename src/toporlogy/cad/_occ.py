@@ -10,9 +10,9 @@ from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Curve2d, BRepAdaptor_
 from OCP.BRepAlgoAPI import (
     BRepAlgoAPI_Common,
     BRepAlgoAPI_Cut,
-    BRepAlgoAPI_Defeaturing,
     BRepAlgoAPI_Fuse,
     BRepAlgoAPI_Section,
+    BRepAlgoAPI_Defeaturing,
 )
 from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepBuilderAPI import (
@@ -82,7 +82,7 @@ from OCP.Message import Message, Message_Gravity
 from OCP.Precision import Precision
 from OCP.Quantity import Quantity_Color, Quantity_TypeOfColor
 from OCP.ShapeAnalysis import ShapeAnalysis_Edge, ShapeAnalysis_FreeBounds, ShapeAnalysis_Surface
-from OCP.ShapeFix import ShapeFix_Shape, ShapeFix_Shell, ShapeFix_Solid
+from OCP.ShapeFix import ShapeFix_Shape, ShapeFix_Shell, ShapeFix_Solid, ShapeFix_Wireframe
 from OCP.ShapeUpgrade import ShapeUpgrade_ShapeDivideAngle, ShapeUpgrade_UnifySameDomain
 from OCP.STEPCAFControl import STEPCAFControl_Reader, STEPCAFControl_Writer
 from OCP.STEPControl import STEPControl_StepModelType
