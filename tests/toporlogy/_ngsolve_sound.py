@@ -29,3 +29,48 @@ def cabin(corners, points, f: float, rho: float, c: float, Z: complex, v: float,
     g = ngs.GridFunction(V)
     g.vec.data = A.mat.Inverse() * B.vec
     return np.array([g(mesh(*x)) for x in points])
+
+
+def wall_between_rooms(points, f: float, fluid: tuple[float, float], solid: tuple[float, float, float], Z: complex, v: float,
+                       order: int = 4, h: float = 0.12) -> tuple[np.ndarray, np.ndarray]:
+    """An elastic wall x = 1 ... 1.02 (plane strain, held below and above) between two rooms of the height 0.8 that end at
+    x = 0, where the border moves with the velocity v, and at x = 1.8, where it has the impedance Z. Pressure at the
+    ``points``, and the displacement across the wall in its middle."""
+    import netgen.occ as occ
+    import ngsolve as ngs
+    faces = []
+    for x0, x1, name in ((0.0, 1.0, "room1"), (1.0, 1.02, "wall"), (1.02, 1.8, "room2")):
+        q = occ.WorkPlane().MoveTo(x0, 0.0).Rectangle(x1 - x0, 0.8).Face()
+        q.faces.name = name
+        faces.append(q)
+    whole = occ.Glue(faces)
+    for e in whole.edges:
+        q = e.center
+        for name, hit in (("drum", abs(q.x) < 1e-9), ("end", abs(q.x - 1.8) < 1e-9), ("wet1", abs(q.x - 1.0) < 1e-9),
+                          ("wet2", abs(q.x - 1.02) < 1e-9), ("held", 1.0 < q.x < 1.02)):
+            if hit:
+                e.name = name
+    mesh = ngs.Mesh(occ.OCCGeometry(whole, dim=2).GenerateMesh(maxh=h))
+    rho, c = fluid
+    E, nu, rs = solid
+    lam, mu = E * nu / ((1 + nu) * (1 - 2 * nu)), E / (2 * (1 + nu))
+    V = ngs.VectorH1(mesh, order=order, definedon="wall", dirichlet="held", complex=True)
+    Q = ngs.H1(mesh, order=order, definedon="room1|room2", complex=True)
+    X = V * Q
+    (u, p), (s, q) = X.TnT()
+    om = 2 * np.pi * f
+
+    def eps(a):
+        return 0.5 * (ngs.Grad(a) + ngs.Grad(a).trans)
+    air, wall = ngs.dx("room1|room2"), ngs.dx("wall")
+    A = ngs.BilinearForm(X)
+    A += (2 * mu * ngs.InnerProduct(eps(u), eps(s)) + lam * ngs.Trace(eps(u)) * ngs.Trace(eps(s))) * wall
+    A += -om ** 2 * rs * u * s * wall
+    # the normal out of the wall is -x at the left face and +x at the right one
+    A += -p * s[0] * ngs.ds("wet1") + p * s[0] * ngs.ds("wet2") - u[0] * q * ngs.ds("wet1") + u[0] * q * ngs.ds("wet2")
+    A += (ngs.grad(p) * ngs.grad(q) / (rho * om ** 2) - p * q / (rho * c ** 2)) * air + 1j / (om * Z) * p * q * ngs.ds("end")
+    A.Assemble()
+    B = ngs.LinearForm(1j / om * v * q * ngs.ds("drum")).Assemble()
+    g = ngs.GridFunction(X)
+    g.vec.data = A.mat.Inverse(X.FreeDofs()) * B.vec
+    return np.array([g.components[1](mesh(*x)) for x in points]), np.array(g.components[0](mesh(1.01, 0.4)))

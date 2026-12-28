@@ -249,6 +249,19 @@ class SoundModel(OnMesh):
         self._line(f, lambda omega: 1.0 / (1.0 / (rho * c) + turn / (1j * omega * rho * R)),
                    self._named(name, "open", where))
 
+    def plane_wave(self, where: Where, amplitude: complex, name: str = "wave") -> float:
+        """A flat border at which a plane wave of this pressure ``amplitude`` comes in at a right angle, and through
+        which what comes back leaves: v_n = (2 p₀ − p)/(ρc). The power that it brings, |p₀|² S/(2ρc)."""
+        f = self.facets(where)
+        rho, c = self._at_wall(f)
+        fg, _ = self.problem.facet_geometry(f)
+        if np.ptp(fg.normal.reshape(-1, self.mesh.dim), axis=0).max() > 1e-6:
+            raise ModelError("plane_wave: the border is not flat")
+        self._line(f, lambda omega: rho * c, self._named(f"back of {name}", "wave", where))
+        self.moves(f, 2.0 * complex(amplitude) / (rho * c), name)
+        w = float(fg.dS.sum()) * (self.thickness if self.mesh.dim == 2 else 1.0)
+        return abs(amplitude) ** 2 * w / (2.0 * rho * c)
+
     def _at_wall(self, facets: np.ndarray) -> tuple[float, float]:
         v = np.unique(np.column_stack([self.rho[facets[:, 0]], self.c[facets[:, 0]]]), axis=0)
         if len(v) > 1:
@@ -366,17 +379,16 @@ class SoundModel(OnMesh):
         lam = np.where(np.abs(r.lam) <= 1e-9 * size, 0.0, r.lam)
         return CavityModes(np.sqrt(np.maximum(lam, 0.0)) / (2.0 * np.pi), P, r)
 
-    def at(self, frequency: float) -> SoundField:
-        """The field at one ``frequency`` [1/time]."""
+    def system(self, frequency: float) -> tuple[dict[str, Any], np.ndarray, np.ndarray, np.ndarray]:
+        """The matrix at one ``frequency`` by its origin, ∮ v_n N dS + Σ Q N of all walls and sources, the unknowns that
+        are given, and p (n,) with their values."""
         if not frequency > 0.0:
             raise ValueError("a frequency > 0 is required")
-        if not (self.movers or self.sources or any(v != 0.0 for _, v in self._given)):
-            raise ModelError("nothing makes a sound: a moving wall, a source or a given pressure is needed")
         omega = 2.0 * np.pi * float(frequency)
         late = self.lag(frequency)
         if late > 10.0:
             warnings.warn(f"at {frequency:g} Hz the waves are about {late:.0f} degrees out of step after they have "
-                          "crossed the mesh: smaller or quadratic cells", ValidityWarning, stacklevel=2)
+                          "crossed the mesh: smaller or quadratic cells", ValidityWarning, stacklevel=3)
         K, M = self.matrices
         loss = np.unique(self.loss)
         if len(loss) > 1:                                                # every fluid with its own loss
@@ -388,30 +400,38 @@ class SoundModel(OnMesh):
             Mc = M / (1.0 + 1j * loss[0]) if loss[0] > 0.0 else M
         parts: dict[str, Any] = {"fluid": K - omega ** 2 * Mc}
         for w in self.linings:
-            z = complex(w.Z(omega))
-            if not (np.isfinite(z) and z != 0.0) or z.real < -1e-12 * abs(z):
-                raise ModelError(f"{w.name}: an impedance has to be finite, not zero and with a real part >= 0, got "
-                                 f"{z:.4g} at {frequency:g} Hz; for a soft wall give the pressure 0")
-            parts[w.name] = (1j * omega / z) * w.B
+            parts[w.name] = (1j * omega / self._resistance(w, omega)) * w.B
         layer = self._absorbing(omega)
         if layer is not None:
             parts["layer"] = layer
-        A = sp.csr_matrix(sum(parts.values()))
         b = np.sum([np.zeros(self.n, complex), *(m.b for m in self.movers),
                     *(q * N for _, _, q, N in self.sources)], axis=0)
-        p = np.zeros(self.n, complex)
-        fixed = np.zeros(self.n, bool)
+        p, fixed = np.zeros(self.n, complex), np.zeros(self.n, bool)
         for nodes, v in self._given:
             fixed[nodes], p[nodes] = True, v
-        free = np.setdiff1d(self.mesh.used_nodes(), np.flatnonzero(fixed))
-        rhs = 1j * omega * b[free] - A[free][:, np.flatnonzero(fixed)] @ p[fixed]
-        kind = "symmetric_indefinite"
+        return parts, b, np.flatnonzero(fixed), p
+
+    @staticmethod
+    def _resistance(w: _Lining, omega: float) -> complex:
+        """Z of a lining, looked at."""
+        z = complex(w.Z(omega))
+        if not (np.isfinite(z) and z != 0.0) or z.real < -1e-12 * abs(z):
+            raise ModelError(f"{w.name}: an impedance has to be finite, not zero and with a real part >= 0, got "
+                             f"{z:.4g} at {omega / (2.0 * np.pi):g} Hz; for a soft wall give the pressure 0")
+        return z
+
+    def at(self, frequency: float) -> SoundField:
+        """The field at one ``frequency`` [1/time]."""
+        if not (self.movers or self.sources or any(v != 0.0 for _, v in self._given)):
+            raise ModelError("nothing makes a sound: a moving wall, a source or a given pressure is needed")
+        parts, b, fixed, p = self.system(frequency)
+        A = sp.csr_matrix(sum(parts.values()))
+        free = np.setdiff1d(self.mesh.used_nodes(), fixed)
+        rhs = 2j * np.pi * frequency * b[free] - A[free][:, fixed] @ p[fixed]
         F = A[free][:, free]
-        if np.iscomplexobj(F):
-            kind = "complex_symmetric"
-        s = LinearSolver(F, kind, "direct").solve(rhs)
+        s = LinearSolver(F, "complex_symmetric" if np.iscomplexobj(F) else "symmetric_indefinite", "direct").solve(rhs)
         p[free] = s.x
-        return SoundField(self, float(frequency), p, parts, A, np.flatnonzero(fixed), s.report)
+        return SoundField(self, float(frequency), p, parts, A, fixed, s.report)
 
     def sweep(self, frequencies: Sequence[float]) -> list[SoundField]:
         """The fields at several frequencies."""

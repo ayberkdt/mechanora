@@ -44,7 +44,7 @@ def test_ac1_natural_frequencies_of_a_box(element: str, n: tuple[int, ...]) -> N
 
 
 def test_ac1_a_cube_has_equal_frequencies() -> None:
-    r = SoundModel(box(5, 5, 5, 1.0, 1.0, 1.0, "T10"), AIR).modes(4)
+    r = SoundModel(box(8, 8, 8, 1.0, 1.0, 1.0, "H8"), AIR).modes(4)                # tetrahedra are not the same along x, y and z
     print("AC1 cube", r.frequencies, [g.tolist() for g in r.proof.groups])
     assert [len(g) for g in r.proof.groups][:2] == [1, 3] and np.ptp(r.frequencies[1:4]) <= 1e-3 * r.frequencies[1]
     two = SoundModel(rectangle(8, 8, 1.0, 1.0, "Q9"), AIR)
