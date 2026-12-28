@@ -158,6 +158,7 @@ class FlexibleWing:
             raise ModelError("a wing needs a structure in space")
         self.L = self.lifts(air.lift_at)
         self.R = sp.csr_matrix(sp.diags(1.0 / air.apart) @ (self.lifts(air.behind) - self.lifts(air.before)))
+        self.H = self.lifts(air.middle if isinstance(air, StripAir) else air.flow_at)           # where the air is moved
         self._K: LinearSolver | None = None
 
     # ------------------------------------------------------------------ from one mesh to the other
@@ -282,8 +283,7 @@ class FlexibleWing:
         ref, kk = self._reduced(b, k)
         if isinstance(self.air, StripAir):
             air, plates = self.air, self.air.plates()
-            B = np.stack([-self.lifts(air.middle).toarray(), -self.R.toarray()], axis=1) * np.sqrt(air.width)[
-                :, None, None]                                                                      # (strips, 2, n)
+            B = np.stack([-self.H.toarray(), -self.R.toarray()], axis=1) * np.sqrt(air.width)[:, None, None]
 
             def at(w: float) -> np.ndarray:
                 return np.concatenate([p(1j * w * p.b) @ q for p, q in zip(plates, B, strict=True)])
@@ -292,7 +292,7 @@ class FlexibleWing:
                 h = 1e-5 * (w + 1e-3 / ref)
                 return at(w), (at(w + h) - at(w - h)) / (2.0 * h)
             return B.reshape(-1, B.shape[2]).T, strips
-        G, up, slope = self.air.between(kk / ref), self.lifts(self.air.flow_at).toarray(), self.R.toarray()
+        G, up, slope = self.air.between(kk / ref), self.H.toarray(), self.R.toarray()
 
         def lattice(w: float) -> tuple[np.ndarray, np.ndarray]:
             if w > kk[-1] / ref * (1.0 + 1e-12):
@@ -348,12 +348,12 @@ class FlexibleWing:
     def forces(self, Phi: np.ndarray, w: Sequence[float] | np.ndarray) -> np.ndarray:
         """A (len(w), m, m): forces of the lattice on the motions ``Phi`` (free unknowns, m) at ω/U = ``w``."""
         assert isinstance(self.air, LatticeAir)
-        up, slope, act = self.lifts(self.air.flow_at) @ Phi, self.R @ Phi, self.L @ Phi
+        up, slope, act = self.H @ Phi, self.R @ Phi, self.L @ Phi
         return np.array([act.T @ self.air.swinging(float(q), slope, up) for q in w], complex)
 
     def _strips(self, air: StripAir, M: np.ndarray, K: np.ndarray, C: np.ndarray, Phi: np.ndarray, ref: float,
                 terms: int, gust_terms: int) -> Aeroelastic:
-        h, turn = -(self.lifts(air.middle) @ Phi), -(self.R @ Phi)                                  # (strips, modes)
+        h, turn = -(self.H @ Phi), -(self.R @ Phi)                                                  # (strips, modes)
         plates, n = air.plates(), Phi.shape[1]
         both = np.stack([h, turn], axis=1) * np.sqrt(air.width)[:, None, None]                  # (strips, 2, modes)
 

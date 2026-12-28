@@ -120,7 +120,7 @@ def spar_wing(air: str) -> tuple[SizedFrame, DesignedWing]:
     return model, DesignedWing(model, a, RHO, np.linspace(30.0, 300.0, 10), modes=5)
 
 
-@pytest.mark.parametrize("air", ["strips", "lattice"])
+@pytest.mark.parametrize("air", [pytest.param("strips", marks=pytest.mark.slow), "lattice"])
 def test_wd3_a_spar(air: str) -> None:
     model, wing = spar_wing(air)
     st = sizing_study(model, SpeedRatio(wing, 120.0), [Constraint(FrameMass(), 100.0)], GCMMA())

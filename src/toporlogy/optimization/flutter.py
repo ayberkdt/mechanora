@@ -14,6 +14,9 @@ as well. The value is the p-norm of (U₀/U_i)² over all of them, U₀ the spee
 none lies below U₀. So a second motion is seen before it becomes the first one, and the order of the two does not make
 a kink.
 
+What the panels see of the motion of a frame depends a little on the shear that its members give way to; it is taken for
+the sizes in the middle of their ranges and kept, so that the air knows nothing of the design.
+
 **Derivatives** are those of the edges, dU = Re κ yᴴ (dK − ω² dM) x (:class:`~toporlogy.fem.aeroelastic.EdgeChange`), by
 the matrices of members or the forms of the shell, which are differentiated by the design in torch.
 

@@ -50,3 +50,7 @@ A design that holds its speed with its own modes and loses it with more of them.
 ## Not here
 
 Outlines as a design. Nonlinear air, limit cycles, transonic speeds. Lay-ups of whole plies. Any clearance for flight; any claim that a design is the best one of all.
+
+## Corrections after the first run
+
+WD3 in the lattice missed its limit (2.4e-5). The map from the members of the frame to the panels follows the shear that the members give way to, and one of its three parts was made anew for every design while the others were kept. All three are those of the middle of the ranges now, and the derivative agrees. What that leaves out was measured on the spar at three designs: 5e-6 of the speed at most.
