@@ -11,7 +11,7 @@
  "tasks": {
   "G0.1": {
    "title": "Audit of geometry, CAD, meshes and exchange",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
     "2": [],
@@ -23,7 +23,7 @@
   },
   "G0.2": {
    "title": "Decisions: kernel, layers, optional packages, licences",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
     "2": [],
@@ -35,10 +35,14 @@
   },
   "G1.1": {
    "title": "Exact kernel as an optional package",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_cad_geometry.py: the library without the kernel"
+    ],
+    "2": [
+     "test_cad_geometry.py: kernel beside torch and PARDISO in three orders"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -47,10 +51,14 @@
   },
   "G1.2": {
    "title": "Canonical topology: vertex, edge, wire, face, shell, solid",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_cad_geometry.py: Euler and Poincaré, senses, numbers of entities by construction, rigid motions"
+    ],
+    "2": [
+     "test_cad_geometry.py: Euler number of triangles, which know nothing of the topology"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -59,10 +67,14 @@
   },
   "G1.3": {
    "title": "Measures and queries on exact geometry",
-   "decision": null,
+   "decision": "PARTIAL",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_cad_geometry.py: closed forms of 14 parts"
+    ],
+    "2": [
+     "test_cad_geometry.py: our integration against the kernel's, our splines against the kernel's"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -71,10 +83,14 @@
   },
   "G1.4": {
    "title": "From exact to approximate, with the error",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_cad_geometry.py: closed forms of the distance"
+    ],
+    "2": [
+     "test_cad_geometry.py: 20 000 random places against the 15 of each triangle"
+    ],
     "3": [],
     "4": [],
     "5": [],

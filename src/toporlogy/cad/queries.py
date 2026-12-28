@@ -20,10 +20,10 @@ from typing import Any
 import numpy as np
 
 from toporlogy.cad.kernel import occ
-from toporlogy.cad.model import ANALYTIC, CadPart, _xyz, part_of
+from toporlogy.cad.model import ANALYTIC, CadPart, _xyz, cad_part
 
-__all__ = ["AtEdge", "AtFace", "Between", "Nearest", "at_edge", "at_face", "between", "common_part", "inside_part",
-           "nearest_on"]
+__all__ = ["AtEdge", "AtFace", "Between", "NearestPoints", "at_edge", "at_face", "between", "common_part",
+           "inside_part", "nearest_on"]
 
 
 def _points(P: Any) -> np.ndarray:
@@ -61,7 +61,7 @@ def inside_part(part: CadPart, points: Any, tolerance: float | None = None) -> n
 
 
 @dataclass(frozen=True)
-class Nearest:
+class NearestPoints:
     """``point``: the nearest one of the part; ``distance``: negative inside; ``face``: the number of the face that it
     lies on, -1 when it lies on an edge or in a corner; ``normal``: out of the material there, or from an edge towards
     the asked point."""
@@ -74,7 +74,7 @@ class Nearest:
     error: float
 
 
-def nearest_on(part: CadPart, points: Any, signed: bool = True) -> Nearest:
+def nearest_on(part: CadPart, points: Any, signed: bool = True) -> NearestPoints:
     """The nearest point of the surface for each of ``points``."""
     K, P = occ(), _points(points)
     support, n = K.BRepExtrema_SupportType.BRepExtrema_IsInFace, len(P)
@@ -99,7 +99,7 @@ def nearest_on(part: CadPart, points: Any, signed: bool = True) -> Nearest:
     edge = f < 0
     N[edge] = (P[edge] - Q[edge]) / np.maximum(d[edge], 1e-300)[:, None] * np.where(side[edge] > 0, -1.0, 1.0)[:, None]
     exact = all(x.kind in ANALYTIC for x in part.faces)
-    return Nearest(Q, np.where(side > 0, -d, d), f, N, "closed_form" if exact else "kernel", _tolerance(part))
+    return NearestPoints(Q, np.where(side > 0, -d, d), f, N, "closed_form" if exact else "kernel", _tolerance(part))
 
 
 def _shells(part: CadPart) -> Any:
@@ -260,5 +260,5 @@ def common_part(a: CadPart, b: CadPart) -> CadPart | None:
     if not op.IsDone():
         raise RuntimeError(f"the kernel could not intersect {a.name} and {b.name}")
     shape = op.Shape()
-    out = part_of(shape, f"{a.name} & {b.name}") if shape is not None and not shape.IsNull() else None
+    out = cad_part(shape, f"{a.name} & {b.name}") if shape is not None and not shape.IsNull() else None
     return out if out is not None and out.solids else None

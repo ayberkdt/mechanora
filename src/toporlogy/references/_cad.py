@@ -53,4 +53,8 @@ REFERENCES: tuple[Reference, ...] = (
               note="the formula of Euler and Poincaré with loops, shells and handles; from memory, checked on parts "
                    "of known genus",
               read="not read"),
+    Reference("deboor_1978", "C. de Boor", 1978, "A Practical Guide to Splines", "Springer, New York",
+              note="recursion of B-spline basis functions and of their derivatives; from memory, checked against the "
+                   "kernel and against differences",
+              read="not read"),
 )

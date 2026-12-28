@@ -541,6 +541,7 @@
  ],
  "note": "Read in the code and tried on files. The class says how much of the item is there and proven, not how good it is.",
  "measured": [
-  "to be filled"
+  "Files of known content, read by the reader of `fem/mesh/cad.py`: a plate in millimetres, in inches, as AP203, AP214 and AP242 gives the right volume and seven faces; of a machine with two joints of two plates and a pin each, six bodies called body1 to body6 are left; a hollow ball is right; a box without a lid is refused with \"there is no solid body in it\"",
+  "171 STEP files of the FreeCAD library, drawn by lot from its 106 categories: 169 are read, two reach the time limit of 90 s (5.6 and 51 MB); 74 hold several bodies, and in 52 of these none keeps a name; median 7 s for each"
  ]
 }

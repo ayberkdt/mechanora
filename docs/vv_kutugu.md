@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Bir xfail ancak karşılaştırmasında ya da işaretinde adı yazılı istisnayla kalabilir: başka nedenle bozulan test kayıtlı bir kaçan sınır değil, kalmış bir testtir. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 277 strict xfail (43 tanesi yavaş pakette), 88 atlama noktası.
+Toplam 278 strict xfail (43 tanesi yavaş pakette), 89 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -287,6 +287,7 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_limit_states_of_a_design.py::test_ls1_a_third_each_time` | pre-registered check failed | sığ kemer kuramı, göçme yükü | L/h 100'den 200'e geçerken fark üçte bire değil yarıya iniyor ve işaret değiştiriyor | low | kalan, ağın hatası: iki kat hücreyle fark kuramın işaretini alıyor ve % 0,06'ya iniyor (LS1b) | docs/foundations/prereg/FD_O04_limit_states.md | — |
 | `test_limit_states_of_a_design.py::test_ls9_with_their_real_widths_in_calculix[one]` | pre-registered check failed | göçme yükü, CalculiX tuğlaları | tek genişlikli kemerin tuğlaları % 3,4 fazla taşıyor, sınır % 3'tü | low | geniş şerit eğilirken serbestçe kıvrılamıyor; Poisson oranı olmadan fark % 0,05 (LS9b). Fark güvenli tarafta | docs/foundations/prereg/FD_O04_limit_states.md | evet |
 | `test_audit_of_a_design.py::test_ma3_beside_the_stiffest_bracket` | pre-registered check failed | ısınan braket, eşit maliyetli rakip | yalnız katı olan braket sıcaklığı % 2,1, yorulmayı % 3,1 aşıyor; % 5 bekleniyordu | low | dört sınırla tasarlamanın kazancı bu örnekte 2–3 %; sonuç böyle yazıldı | docs/foundations/prereg/FD_O05_audit.md | evet |
+| `test_cad_geometry.py::test_gm5_common_volume_of_two_balls` | pre-registered check failed | OpenCASCADE 8.0.1 | GM5: iki kürenin ortak hacmi 4,4e-9 sapıyor (sınır 1e-9) | low | çekirdek kesişim çemberini iki kürede de 1e-7 mm toleranslı bir spline olarak tutuyor; sınır değiştirilmedi | docs/foundations/prereg/GP_G1_geometry.md | — |
 
 ## 2. Atlama noktaları
 
@@ -380,3 +381,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_limit_states_of_a_design.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | calculix | göçme yüküne göre tasarlanan kemerler başka bir programda tuğlalarla | NOT VERIFIED |
 | test_demonstrators.py | `pytest.xfail(f"missed as registered with other versions than those of the report, whose run follows the rounding errors: {missed[:3]}")` | raporların ortamı (Python 3.11, NumPy 1.26, SciPy 1.12) | F gösteriminin küçük boyunun başka sürümlerle aynı sayıyı %5 içinde vermesi: koşu yineleme sayısıyla bitiyor, yuvarlama hataları onu başka bir tasarıma götürüyor. Raporun sürümlerinde eşiklerin tümü aranır, başka sürümlerde tutmayan eşik xfail olarak raporlanır | XFAIL (raporlanır) |
 | test_sweep_post.py | `needs_gmsh = [pytest.mark.gmsh, pytest.mark.skipif(importlib.util.find_spec("gmsh") is None, reason="gmsh not installed")]` | gmsh | taramadaki iki parçanın (r1_cantilever, r2_mbb) ikinci dereceden dörtyüzlülerle yeniden hesabı | NOT VERIFIED |
+| _cad_samples.py | `needs_cad = pytest.mark.skipif(importlib.util.find_spec("OCP") is None, reason="cadquery-ocp-novtk not installed (extra cad)")` | OpenCASCADE (extra cad) | kesin geometri: topoloji, ölçüler, sorgular, üçgenler | NOT VERIFIED |

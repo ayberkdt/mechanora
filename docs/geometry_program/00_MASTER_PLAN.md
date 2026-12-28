@@ -16,8 +16,8 @@ Audited commit `742cc92a`, 29 December 2026.
 
 | Gate | About | Tasks | Pass | Partial | Fail | State |
 |:---|:---|---:|---:|---:|---:|:---|
-| G0 | Audit and decisions | 2 | 0 | 0 | 0 | not begun |
-| G1 | Canonical geometry | 4 | 0 | 0 | 0 | not begun |
+| G0 | Audit and decisions | 2 | 2 | 0 | 0 | open |
+| G1 | Canonical geometry | 4 | 3 | 1 | 0 | open with limits |
 | G2 | CAD import and export | 5 | 0 | 0 | 0 | not begun |
 | G3 | FreeCAD | 6 | 0 | 0 | 0 | not begun |
 | G4 | Features | 5 | 0 | 0 | 0 | not begun |
@@ -38,59 +38,87 @@ Audited commit `742cc92a`, 29 December 2026.
 
 PASS: every criterion is kept. PARTIAL: works, and a criterion was missed or a part is not there. FAIL: tried and not reached.
 
-Tasks whose needs are met: G0.1.
+Tasks whose needs are met: G3.6, G7.1, G9.1, G2.1, G3.3, G4.1, G10.1.
 
 ## G0: Audit and decisions
 
 ### G0.1 Audit of geometry, CAD, meshes and exchange
 
-*Before* MISSING · *now* MISSING · *decision* none yet · *needs* nothing
+*Before* MISSING · *now* EXISTING_VERIFIED · *decision* PASS · *needs* nothing
 
 **To do.** Read the code, run the reader on files of known content, classify every item of the programme, write the plan as data and let a test check it.
 
 **Criterion.** Every item that the programme names for the audit has a class and evidence; every task has an acceptance criterion and its dependencies; the pages are made from the data and a test holds them to the code.
 
+**Found.** 24 items and 72 tasks with classes, evidence, criteria and dependencies; the present reader was tried on ten files of known content and on 171 files that others have drawn. It reads 169 of them, and loses names, levels and repeated parts.
+
+Records: [GP_G0_audit](../foundations/prereg/GP_G0_audit.md). Code: none. Tests: `test_geometry_program.py`. Claims: none.
+
 ### G0.2 Decisions: kernel, layers, optional packages, licences
 
-*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G0.1
+*Before* MISSING · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G0.1
 
 **To do.** Decision records on the kernel, the place of exact geometry in the layers, process isolation, FreeCAD versions, licences.
 
 **Criterion.** Each decision names what was rejected and why, and the licence of every package that is asked for.
 
+**Found.** Four decisions: OpenCASCADE through its Python binding as an optional kernel, three new packages and nothing moved, only permissive and LGPL packages inside the process, FreeCAD as a program beside the library. gmsh 5.0.0 names two different licences for itself; the question that follows for distribution is the owner's.
+
+Records: [GP_G0_audit](../foundations/prereg/GP_G0_audit.md). Code: none. Tests: none. Claims: none.
+
 ## G1: Canonical geometry
 
 ### G1.1 Exact kernel as an optional package
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G0.2
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G0.2
 
 **To do.** toporlogy.cad.kernel: OpenCASCADE through its Python binding, loaded when it is needed, with version, abilities and one sentence when it is absent.
 
 **Criterion.** The library imports and works without the package; calls that need it say how to get it; the kernel, torch and PARDISO run in one process in either order.
 
+**Found.** The kernel is loaded by the first call that needs it; without it the library loads and works, and the call names the extra. Kernel, torch and PARDISO calculate in one process in three orders of loading. All names of the kernel stand in one module.
+
+Records: [GP_G1_geometry](../foundations/prereg/GP_G1_geometry.md). Code: `cad/kernel.py:occ`, `cad/kernel.py:cad_kernel`, `cad/_occ.py`. Tests: `test_cad_geometry.py`. Claims: none.
+
 ### G1.2 Canonical topology: vertex, edge, wire, face, shell, solid
 
-*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G1.1
+*Before* MISSING · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G1.1
 
 **To do.** toporlogy.cad.model: entities with their kinds, measures, names and relations both ways, apart from any triangles; placement by rigid motions.
 
 **Criterion.** On at least ten parts: relations agree in both directions, V - E + F - (L - F) - 2 (S - G) = 0, every edge of a closed solid is used twice; measures do not change under rigid motions (1e-10).
 
+**Found.** Fourteen parts: relations agree from both sides, handles by Euler and Poincaré are the known ones and those of the triangles, every edge is used once in each sense, and nothing changes under rigid motions beyond 1e-10. The first run found that the sense in which a face uses a wire was lost.
+
+Records: [GP_G1_geometry](../foundations/prereg/GP_G1_geometry.md). Code: `cad/model.py:cad_part`, `cad/model.py:CadPart`, `cad/model.py:BrepFace`. Tests: `test_cad_geometry.py`. Claims: none.
+
 ### G1.3 Measures and queries on exact geometry
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G1.2
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* PARTIAL · *needs* G1.2
 
 **To do.** Queries on the kernel with the way they were found (closed form, kernel tolerance, triangles) and an error.
 
 **Criterion.** Volume, area, centroid and inertia of closed forms to 1e-9; containment right for all of 1e5 points beyond the tolerance; projections, normals and curvatures against closed forms to 1e-9; separation of two bodies to 1e-9; every answer names its kind.
 
+**Found.** Volume, area, centre and second moments to 1e-11, containment of 98 000 points, nearest points to 1e-9, curvatures to 1e-9. The kernel's own integration is wrong by up to 4e-3 on splines, on extruded curves and on cylinders with free edges, while it reports 1e-16; those faces are integrated by a method of our own, whose error is measured. Every volume and area comes with a bound that covers the true error.
+
+**Missed or missing.**
+
+* GM5: the volume that two balls have in common is 4.4e-9 off, the limit was 1e-9: the kernel puts the circle where they meet as a spline on both, right to 1e-7 mm. The bound that is reported covers it.
+
+Records: [GP_G1_geometry](../foundations/prereg/GP_G1_geometry.md). Code: `cad/queries.py:inside_part`, `cad/queries.py:nearest_on`, `cad/queries.py:at_face`, `cad/queries.py:at_edge`, `cad/queries.py:between`, `cad/measures.py:face_integrals`, `cad/splines.py:SplineSurface`. Tests: `test_cad_geometry.py`. Claims: none.
+
 ### G1.4 From exact to approximate, with the error
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G1.3
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G1.3
 
 **To do.** Triangles within a given distance and angle; the measured distance both ways; the B-rep as a Shape of toporlogy.geometry.
 
 **Criterion.** Measured deviation never above the one that was asked for on ten parts; volume of the triangles within the bound that follows from it; the implicit shape agrees with the exact distance to the same bound.
+
+**Found.** Triangles whose measured distance never exceeds the one that was asked for, on 14 parts and two settings; the kernel's own triangles were twice as far off as asked. Random places of the triangles confirm the reported distance; the part as a signed distance is right to it.
+
+Records: [GP_G1_geometry](../foundations/prereg/GP_G1_geometry.md). Code: `cad/tessellation.py:triangles_of`, `cad/tessellation.py:as_shape`. Tests: `test_cad_geometry.py`. Claims: none.
 
 ## G2: CAD import and export
 

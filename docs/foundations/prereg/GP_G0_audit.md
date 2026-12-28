@@ -30,3 +30,9 @@ The reading of the code; the results of the first measurement; 25 files of the s
 ## What the tests can show
 
 That the records fit together and to the code. Not that the reading of the code was right: a wrong class with an existing test passes.
+
+## Result
+
+All six checks pass. The second measurement ran after this record was committed: of the 171 files 169 are read, two reach the time limit of 90 s. 74 hold several bodies; in 52 of them none keeps its name.
+
+While the licences were read, gmsh 5.0.0 was found to contradict itself (GPL 2 or later in its licence file, AGPL 3 or later in the metadata of its wheel); ADR-007 says what follows and whose question it is.

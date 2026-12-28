@@ -2,7 +2,7 @@
 
     vertex -> edge -> wire -> face -> shell -> solid          (part; assemblies: :mod:`toporlogy.cad.assembly`)
 
-:func:`part_of` reads them out of an object of the kernel. Every entity is a small frozen record; numbers of others in
+:func:`cad_part` reads them out of an object of the kernel. Every entity is a small frozen record; numbers of others in
 it are positions in the tuples of the :class:`CadPart`. Lengths are in millimetres, angles in radians. The kernel's
 object stays in :attr:`CadPart.shape` for the queries of :mod:`toporlogy.cad.queries`; nothing outside this package
 touches it. Triangles are a different thing and live elsewhere (:mod:`toporlogy.cad.tessellation`).
@@ -26,12 +26,13 @@ from typing import Any
 import numpy as np
 
 from toporlogy.cad.kernel import occ
+from toporlogy.cad.measures import face_integrals, plain, solid_moments
 from toporlogy.core.digest import digest
 from toporlogy.core.mass_properties import MassDistribution
 from toporlogy.references import cite
 
 __all__ = ["BrepEdge", "BrepFace", "BrepShell", "BrepSolid", "BrepVertex", "BrepWire", "CadPart", "CurveForm",
-           "SurfaceForm", "part_of", "placement", "placement_error"]
+           "SurfaceForm", "cad_part", "placement", "placement_error"]
 
 Point = tuple[float, float, float]
 SURFACES = ("plane", "cylinder", "cone", "sphere", "torus", "bezier", "bspline", "revolution", "extrusion", "offset",
@@ -109,13 +110,16 @@ class BrepWire:
 class BrepFace:
     """``wires[0]`` is the outer one, the others are the borders of openings. ``inside``: on the side of the axis (of
     the centre, of the tube) is material, as for a shaft; ``False`` for a hole; ``None`` for planes and free surfaces.
-    ``uv``: the range of the surface's own coordinates; for a cylinder the angle and the way along the axis."""
+    ``uv``: the range of the surface's own coordinates; for a cylinder the angle and the way along the axis.
+    ``wire_senses``: how the face uses each wire; :meth:`CadPart.loops` puts the senses together."""
 
     id: int
     form: SurfaceForm
     wires: tuple[int, ...]
+    wire_senses: tuple[int, ...]
     sense: int
     area: float
+    area_error: float
     centre: Point
     uv: tuple[float, float, float, float]
     inside: bool | None
@@ -200,6 +204,16 @@ class CadPart:
                     out[f].append(s.id)
         return tuple(tuple(x) for x in out)
 
+    def loops(self, face: int) -> tuple[tuple[tuple[int, int], ...], ...]:
+        """The borders of a face as they are seen from outside the material: edges in the order of travel, each with +1
+        when it is walked along its own direction, the face always on the left. The first one is the outer border."""
+        f, out = self.faces[face], []
+        for w, s in zip(f.wires, f.wire_senses, strict=True):
+            turn = s * f.sense
+            uses = [(e, k * turn) for e, k in self.wires[w].edges]
+            out.append(tuple(uses if turn > 0 else uses[::-1]))
+        return tuple(out)
+
     def neighbours(self, face: int) -> tuple[int, ...]:
         """Faces that share an edge with this one."""
         return tuple(sorted({g for e in self.face_edges[face] for g in self.edge_faces[e] if g != face}))
@@ -237,13 +251,43 @@ class CadPart:
         return math.fsum(f.area for f in self.faces)
 
     @cached_property
+    def _solids(self) -> tuple[tuple[MassDistribution, float], ...]:
+        return tuple(self._measured(s.id) for s in self.solids)
+
+    @property
     def solid_volumes(self) -> tuple[MassDistribution, ...]:
-        """Volume, centre and second moments of each solid for the density 1 (mm³, mm, mm⁵)."""
-        return tuple(_volume(s) for s in self.parts_of_shape["solids"])
+        """Volume, centre and second moments of each solid for the density 1 (mm³, mm, mm⁵). A solid that is turned
+        inside out has a negative volume."""
+        return tuple(m for m, _ in self._solids)
 
     @property
     def volume(self) -> float:
         return math.fsum(m.mass for m in self.solid_volumes)
+
+    @cached_property
+    def errors(self) -> dict[str, float]:
+        """How far ``area`` (mm²) and ``volume`` (mm³) can be off: the error of the integration, and what the faces
+        leave open or cover twice where they meet, which is the tolerance of an edge times its length on each of its
+        faces."""
+        open_strip = math.fsum(e.tolerance * e.length * len(f)
+                               for e, f in zip(self.edges, self.edge_faces, strict=True))
+        half = 0.5 * float(np.linalg.norm(self.box[1] - self.box[0]))
+        return {"area": math.fsum(f.area_error for f in self.faces) + open_strip,
+                "volume": math.fsum(e for _, e in self._solids) + open_strip * half / 3.0}
+
+    def _measured(self, solid: int) -> tuple[MassDistribution, float]:
+        uses = [u for h in self.solids[solid].shells for u in self.shells[h].faces]
+        if all(plain(self.faces[f].kind, self._edge_kinds(f)) for f, _ in uses):
+            m = _volume(self.parts_of_shape["solids"][solid])
+            return m, 1e-13 * abs(m.mass)
+        o = 0.5 * (self.box[0] + self.box[1])
+        V, first, second, error = solid_moments([self.parts_of_shape["faces"][f] for f, _ in uses],
+                                                [self.faces[f].sense for f, _ in uses], o)
+        c = first / V
+        return MassDistribution(V, o + c, second - V * np.outer(c, c)), error
+
+    def _edge_kinds(self, face: int) -> set[str]:
+        return {self.edges[e].form.kind for e in self.face_edges[face] if not self.edges[e].degenerate}
 
     def mass(self, density: float = 1.0) -> MassDistribution:
         """Mass, centre and second moments of all solids together; ``density``: mass per mm³."""
@@ -283,7 +327,7 @@ class CadPart:
 
     def _again(self, shape: Any) -> CadPart:
         """The same part with another object of the kernel that has the same entities in the same order."""
-        new = part_of(shape, self.name)
+        new = cad_part(shape, self.name)
         if new.counts != self.counts:
             raise ValueError(f"{self.name}: the entities changed with the shape")
         faces = tuple(replace(f, name=o.name, colour=o.colour) for f, o in zip(new.faces, self.faces, strict=True))
@@ -378,9 +422,10 @@ class _Numbers:
 
 
 def _volume(solid: Any) -> MassDistribution:
+    """By the kernel's plain rule, for solids on whose faces it is right (:mod:`toporlogy.cad.measures`)."""
     K = occ()
     p = K.GProp_GProps()
-    K.BRepGProp.VolumeProperties_s(solid, p, 1e-12, False, False)
+    K.BRepGProp.VolumeProperties_s(solid, p)
     m = p.MatrixOfInertia()                                                                       # about the centre
     J = np.array([[m.Value(i, j) for j in (1, 2, 3)] for i in (1, 2, 3)])
     return MassDistribution.from_inertia(p.Mass(), np.array(_xyz(p.CentreOfMass())), 0.5 * (J + J.T))
@@ -415,9 +460,25 @@ def _foot(origin: Any, axis: Any, p: Any) -> Point:
     return (float(q[0]), float(q[1]), float(q[2]))
 
 
-def _surface_form(s: Any, centre: Point) -> SurfaceForm:
+def _surface_kind(s: Any) -> str:
     raw = str(s.GetType()).rsplit("_", 1)[-1].lower()
-    kind = _SURFACE_NAME.get(raw, raw)
+    return _SURFACE_NAME.get(raw, raw)
+
+
+def _area(face: Any, by_kernel: bool) -> tuple[float, float, Point]:
+    """Area, its error and the centre of a face."""
+    K = occ()
+    if by_kernel:
+        g = K.GProp_GProps()
+        K.BRepGProp.SurfaceProperties_s(face, g)
+        return abs(g.Mass()), 1e-13 * abs(g.Mass()), _xyz(g.CentreOfMass())
+    m = face_integrals(face)
+    c = m.origin + m.area_first / m.area
+    return m.area, m.error[0], (float(c[0]), float(c[1]), float(c[2]))
+
+
+def _surface_form(s: Any, centre: Point) -> SurfaceForm:
+    kind = _surface_kind(s)
     if kind == "plane":
         g = s.Plane()
         n = np.array(_xyz(g.Axis().Direction())) * (1.0 if g.Position().Direct() else -1.0)
@@ -467,7 +528,7 @@ def _inside(s: Any, form: SurfaceForm, uv: tuple[float, ...], sense: int) -> boo
     return bool(n @ _from_axis(form, np.array(_xyz(p.Value()))) > 0.0)
 
 
-def part_of(shape: Any, name: str = "part") -> CadPart:
+def cad_part(shape: Any, name: str = "part") -> CadPart:
     """The entities of an object of the kernel and their relations."""
     K = occ()
     E, forward = K.TopAbs_ShapeEnum, K.TopAbs_Orientation.TopAbs_FORWARD
@@ -504,16 +565,16 @@ def part_of(shape: Any, name: str = "part") -> CadPart:
     faces = []
     for i, raw in enumerate(index["faces"].shapes):
         f = K.as_face(raw)
-        g = K.GProp_GProps()
-        K.BRepGProp.SurfaceProperties_s(f, g, 1e-12, False)
         surface = K.BRepAdaptor_Surface(f, True)
         uv = tuple(float(v) for v in K.BRepTools.UVBounds_s(f))
-        centre = _xyz(g.CentreOfMass())
-        shaped = _surface_form(surface, centre)
         outer = K.BRepTools.OuterWire_s(f)
-        own = [wire_of[w] for w in _children(f) if w.ShapeType() == E.TopAbs_WIRE]
-        own.sort(key=lambda w: outer.IsNull() or w != wire_of.find(outer))
-        faces.append(BrepFace(i, shaped, tuple(own), sense(raw), abs(g.Mass()), centre, (uv[0], uv[1], uv[2], uv[3]),
+        used = [(wire_of[w], sense(w)) for w in _children(f.Oriented(forward)) if w.ShapeType() == E.TopAbs_WIRE]
+        used.sort(key=lambda w: outer.IsNull() or w[0] != wire_of.find(outer))
+        border = {edges[e].form.kind for w, _ in used for e, _ in wires[w].edges if not edges[e].degenerate}
+        area, error, centre = _area(f, plain(_surface_kind(surface), border))
+        shaped = _surface_form(surface, centre)
+        faces.append(BrepFace(i, shaped, tuple(w for w, _ in used), tuple(s for _, s in used), sense(raw), area,
+                              error, centre, (uv[0], uv[1], uv[2], uv[3]),
                               _inside(surface, shaped, uv, sense(raw)), K.BRep_Tool.Tolerance_s(f)))
     shells = [BrepShell(i, tuple((index["faces"][f], sense(f)) for f in _children(h) if f.ShapeType() == E.TopAbs_FACE),
                         bool(K.BRep_Tool.IsClosed_s(h))) for i, h in enumerate(index["shells"].shapes)]

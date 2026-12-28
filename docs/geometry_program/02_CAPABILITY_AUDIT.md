@@ -48,7 +48,8 @@ Read in the code and tried on files. The class says how much of the item is ther
 
 ## What was measured
 
-* to be filled
+* Files of known content, read by the reader of `fem/mesh/cad.py`: a plate in millimetres, in inches, as AP203, AP214 and AP242 gives the right volume and seven faces; of a machine with two joints of two plates and a pin each, six bodies called body1 to body6 are left; a hollow ball is right; a box without a lid is refused with "there is no solid body in it"
+* 171 STEP files of the FreeCAD library, drawn by lot from its 106 categories: 169 are read, two reach the time limit of 90 s (5.6 and 51 MB); 74 hold several bodies, and in 52 of these none keeps a name; median 7 s for each
 
 ## Technical debt
 
@@ -63,21 +64,21 @@ Read in the code and tried on files. The class says how much of the item is ther
 
 | Class | Meaning | Before | Now |
 |:---|:---|---:|---:|
-| EXISTING_VERIFIED | there, with evidence that does not come from itself | 0 | 0 |
-| EXISTING_PARTIAL | part of it is there | 31 | 31 |
+| EXISTING_VERIFIED | there, with evidence that does not come from itself | 0 | 5 |
+| EXISTING_PARTIAL | part of it is there | 31 | 29 |
 | EXISTING_UNVERIFIED | there, without independent evidence | 1 | 1 |
-| MISSING | not there | 29 | 29 |
+| MISSING | not there | 29 | 26 |
 | ARCHITECTURAL_LIMITATION | the present design cannot hold it | 1 | 1 |
 | RESEARCH_REQUIRED | nobody has a finished method | 10 | 10 |
 
 | Task | Title | Before | Now | Decision |
 |:---|:---|:---|:---|:---|
-| G0.1 | Audit of geometry, CAD, meshes and exchange | MISSING | MISSING |  |
-| G0.2 | Decisions: kernel, layers, optional packages, licences | MISSING | MISSING |  |
-| G1.1 | Exact kernel as an optional package | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
-| G1.2 | Canonical topology: vertex, edge, wire, face, shell, solid | MISSING | MISSING |  |
-| G1.3 | Measures and queries on exact geometry | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
-| G1.4 | From exact to approximate, with the error | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
+| G0.1 | Audit of geometry, CAD, meshes and exchange | MISSING | EXISTING_VERIFIED | PASS |
+| G0.2 | Decisions: kernel, layers, optional packages, licences | MISSING | EXISTING_VERIFIED | PASS |
+| G1.1 | Exact kernel as an optional package | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
+| G1.2 | Canonical topology: vertex, edge, wire, face, shell, solid | MISSING | EXISTING_VERIFIED | PASS |
+| G1.3 | Measures and queries on exact geometry | EXISTING_PARTIAL | EXISTING_PARTIAL | PARTIAL |
+| G1.4 | From exact to approximate, with the error | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
 | G2.1 | Reading STEP with assemblies, names, units and placements | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
 | G2.2 | Writing CAD and surface files | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
 | G2.3 | What is wrong with a file | EXISTING_PARTIAL | EXISTING_PARTIAL |  |

@@ -68,6 +68,7 @@ from OCP.gp import (
     gp_Quaternion,
     gp_Trsf,
     gp_Vec,
+    gp_Vec2d,
     gp_XYZ,
 )
 from OCP.GProp import GProp_GProps

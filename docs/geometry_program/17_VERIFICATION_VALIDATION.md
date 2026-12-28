@@ -27,12 +27,12 @@ The number of tests behind each task by level; the names are in `validation_matr
 
 | Task | 1 | 2 | 3 | 4 | 5 | 6 | Decision |
 |:---|---:|---:|---:|---:|---:|---:|:---|
-| G0.1 Audit of geometry, CAD, meshes and exchange |  |  |  |  |  |  |  |
-| G0.2 Decisions: kernel, layers, optional packages, licences |  |  |  |  |  |  |  |
-| G1.1 Exact kernel as an optional package |  |  |  |  |  |  |  |
-| G1.2 Canonical topology: vertex, edge, wire, face, shell, solid |  |  |  |  |  |  |  |
-| G1.3 Measures and queries on exact geometry |  |  |  |  |  |  |  |
-| G1.4 From exact to approximate, with the error |  |  |  |  |  |  |  |
+| G0.1 Audit of geometry, CAD, meshes and exchange |  |  |  |  |  |  | PASS |
+| G0.2 Decisions: kernel, layers, optional packages, licences |  |  |  |  |  |  | PASS |
+| G1.1 Exact kernel as an optional package | 1 | 1 |  |  |  |  | PASS |
+| G1.2 Canonical topology: vertex, edge, wire, face, shell, solid | 1 | 1 |  |  |  |  | PASS |
+| G1.3 Measures and queries on exact geometry | 1 | 1 |  |  |  |  | PARTIAL |
+| G1.4 From exact to approximate, with the error | 1 | 1 |  |  |  |  | PASS |
 | G2.1 Reading STEP with assemblies, names, units and placements |  |  |  |  |  |  |  |
 | G2.2 Writing CAD and surface files |  |  |  |  |  |  |  |
 | G2.3 What is wrong with a file |  |  |  |  |  |  |  |

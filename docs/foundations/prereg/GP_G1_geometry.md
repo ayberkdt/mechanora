@@ -9,7 +9,7 @@ A CAD part was a list of numbered faces with areas. Holes, thin walls, repairs, 
 ## Method
 
 * **Kernel.** OpenCASCADE 8.0.1 through its Python binding, loaded by the first call that needs it (ADR-005). All its names are in one module, so that another version either has them or is refused with a sentence.
-* **Topology.** `part_of` numbers vertices, edges, wires, faces, shells and solids in the order in which the kernel meets them and stores for each what it is made of, with senses. Formulas of planes, cylinders, cones, balls and rings are kept in a form that does not depend on how the file wrote them: a cone by its tip and half angle, an axis by its point nearest to the face's centre. `inside` tells a shaft from a hole by the normal.
+* **Topology.** `cad_part` numbers vertices, edges, wires, faces, shells and solids in the order in which the kernel meets them and stores for each what it is made of, with senses. Formulas of planes, cylinders, cones, balls and rings are kept in a form that does not depend on how the file wrote them: a cone by its tip and half angle, an axis by its point nearest to the face's centre. `inside` tells a shaft from a hole by the normal.
 * **Measures.** Volume, centre and second moments by the kernel's integration with an error of 1e-12 asked for, handed over as `MassDistribution` of `core/mass_properties.py`; no second representation of a mass.
 * **Queries.** Inside or outside by the kernel's classifier; nearest points by its extrema; normals and curvatures by our own formulas on analytic faces, by the kernel on splines. Each answer names its kind.
 * **Triangles.** The kernel's mesh on a copy of the part, its distance from the faces measured at 15 places of every triangle, and again with a finer setting until the measured distance is within the wanted one.
@@ -54,3 +54,18 @@ A handle more or less after a motion. A point inside that is called outside. A r
 ## What the tests can show
 
 That we ask the kernel correctly and turn its answers round correctly. The kernel itself is checked by closed forms on simple parts, not on trimmed spline faces of real ones.
+
+## Result
+
+First run (`docs/olcumler/GP_G1_ilk_kosu.txt`): 121 passed, 5 failed.
+
+* **GT3**, frustum and cone: an edge was used twice in the same sense. `cad_part` turned every wire forwards and forgot how the face uses it. Now `wire_senses` holds it and `CadPart.loops` gives the borders as they are seen from outside. A fault of ours.
+* **GT4** asked for eight parts with known numbers, seven had been written down. The rounded box was added (24, 48, 26, 26).
+* **GM1**, elliptic prism: area 1.0e-3 off; ball of splines: 1.1e-9. **The kernel's integration is wrong and says that it is right.** Its adaptive rule gives the area of the extruded ellipse with an error of 1.5e-3 and reports 1.7e-16; its plain rule is 3.7e-3 off on the ball of splines. On 1 909 faces of 39 files of the FreeCAD library the plain rule is right to 2e-14 on analytic surfaces with lines and circles, and up to 2e-3 off on 26 of 45 cylinders with other edges. So those faces are integrated by a method of our own (`cad/measures.py`): Green's theorem along the edges, Gauss's theorem for the volume, splines evaluated by arrays, pieces halved until nothing changes. Our first version of it was wrong, too, by 4e-5 on the ball of splines, while it reported 1e-16, because only the integral along the edges was checked and not the one across; the second one checks both.
+* **GM5**, two balls: 4.4e-9 where 1e-9 was the limit. Stays missed (strict expected failure).
+
+Added after the first run: GM7 (the reported bound of area and volume covers the true error on all parts), MI1 (our integration on every face of all parts without the kernel's rules: 1e-11), MI2 (splines against the kernel and against differences).
+
+Second run: 142 passed, 1 expected failure; the same with Python 3.11 and NumPy 1.26, and beside gmsh and PARDISO.
+
+**Decision.** G1.1, G1.2, G1.4: PASS. G1.3: PARTIAL (GM5).

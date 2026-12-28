@@ -43,13 +43,17 @@
    "missing": "No list of what the library knows of geometry, format by format and representation by representation",
    "do": "Read the code, run the reader on files of known content, classify every item of the programme, write the plan as data and let a test check it",
    "accept": "Every item that the programme names for the audit has a class and evidence; every task has an acceptance criterion and its dependencies; the pages are made from the data and a test holds them to the code",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G0_audit"
+   ],
    "code": [],
-   "tests": [],
+   "tests": [
+    "test_geometry_program.py"
+   ],
    "claims": [],
-   "result": "",
+   "result": "24 items and 72 tasks with classes, evidence, criteria and dependencies; the present reader was tried on ten files of known content and on 171 files that others have drawn. It reads 169 of them, and loses names, levels and repeated parts.",
    "limits": [],
    "evidence": []
   },
@@ -66,13 +70,15 @@
    "missing": "Nothing is decided about an exact kernel, FreeCAD or the new packages",
    "do": "Decision records on the kernel, the place of exact geometry in the layers, process isolation, FreeCAD versions, licences",
    "accept": "Each decision names what was rejected and why, and the licence of every package that is asked for",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G0_audit"
+   ],
    "code": [],
    "tests": [],
    "claims": [],
-   "result": "",
+   "result": "Four decisions: OpenCASCADE through its Python binding as an optional kernel, three new packages and nothing moved, only permissive and LGPL packages inside the process, FreeCAD as a program beside the library. gmsh 5.0.0 names two different licences for itself; the question that follows for distribution is the owner's.",
    "limits": [],
    "evidence": []
   },
@@ -89,15 +95,34 @@
    "missing": "No access to edges, wires, shells, projections, normals, curvature, distances, names of an assembly or repairs",
    "do": "toporlogy.cad.kernel: OpenCASCADE through its Python binding, loaded when it is needed, with version, abilities and one sentence when it is absent",
    "accept": "The library imports and works without the package; calls that need it say how to get it; the kernel, torch and PARDISO run in one process in either order",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G1_geometry"
+   ],
+   "code": [
+    "cad/kernel.py:occ",
+    "cad/kernel.py:cad_kernel",
+    "cad/_occ.py"
+   ],
+   "tests": [
+    "test_cad_geometry.py"
+   ],
    "claims": [],
-   "result": "",
+   "result": "The kernel is loaded by the first call that needs it; without it the library loads and works, and the call names the extra. Kernel, torch and PARDISO calculate in one process in three orders of loading. All names of the kernel stand in one module.",
    "limits": [],
-   "evidence": []
+   "evidence": [
+    {
+     "level": 2,
+     "test": "test_cad_geometry.py",
+     "what": "kernel beside torch and PARDISO in three orders"
+    },
+    {
+     "level": 1,
+     "test": "test_cad_geometry.py",
+     "what": "the library without the kernel"
+    }
+   ]
   },
   {
    "id": "G1.2",
@@ -112,15 +137,34 @@
    "missing": "No representation of a solid by its topology, and none of its relations",
    "do": "toporlogy.cad.model: entities with their kinds, measures, names and relations both ways, apart from any triangles; placement by rigid motions",
    "accept": "On at least ten parts: relations agree in both directions, V - E + F - (L - F) - 2 (S - G) = 0, every edge of a closed solid is used twice; measures do not change under rigid motions (1e-10)",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G1_geometry"
+   ],
+   "code": [
+    "cad/model.py:cad_part",
+    "cad/model.py:CadPart",
+    "cad/model.py:BrepFace"
+   ],
+   "tests": [
+    "test_cad_geometry.py"
+   ],
    "claims": [],
-   "result": "",
+   "result": "Fourteen parts: relations agree from both sides, handles by Euler and Poincaré are the known ones and those of the triangles, every edge is used once in each sense, and nothing changes under rigid motions beyond 1e-10. The first run found that the sense in which a face uses a wire was lost.",
    "limits": [],
-   "evidence": []
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_geometry.py",
+     "what": "Euler and Poincaré, senses, numbers of entities by construction, rigid motions"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_geometry.py",
+     "what": "Euler number of triangles, which know nothing of the topology"
+    }
+   ]
   },
   {
    "id": "G1.3",
@@ -136,14 +180,39 @@
    "do": "Queries on the kernel with the way they were found (closed form, kernel tolerance, triangles) and an error",
    "accept": "Volume, area, centroid and inertia of closed forms to 1e-9; containment right for all of 1e5 points beyond the tolerance; projections, normals and curvatures against closed forms to 1e-9; separation of two bodies to 1e-9; every answer names its kind",
    "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "decision": "PARTIAL",
+   "record": [
+    "GP_G1_geometry"
+   ],
+   "code": [
+    "cad/queries.py:inside_part",
+    "cad/queries.py:nearest_on",
+    "cad/queries.py:at_face",
+    "cad/queries.py:at_edge",
+    "cad/queries.py:between",
+    "cad/measures.py:face_integrals",
+    "cad/splines.py:SplineSurface"
+   ],
+   "tests": [
+    "test_cad_geometry.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Volume, area, centre and second moments to 1e-11, containment of 98 000 points, nearest points to 1e-9, curvatures to 1e-9. The kernel's own integration is wrong by up to 4e-3 on splines, on extruded curves and on cylinders with free edges, while it reports 1e-16; those faces are integrated by a method of our own, whose error is measured. Every volume and area comes with a bound that covers the true error.",
+   "limits": [
+    "GM5: the volume that two balls have in common is 4.4e-9 off, the limit was 1e-9: the kernel puts the circle where they meet as a spline on both, right to 1e-7 mm. The bound that is reported covers it."
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_geometry.py",
+     "what": "closed forms of 14 parts"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_geometry.py",
+     "what": "our integration against the kernel's, our splines against the kernel's"
+    }
+   ]
   },
   {
    "id": "G1.4",
@@ -158,15 +227,33 @@
    "missing": "No triangulation of a B-rep with a known deviation; no implicit shape of a B-rep",
    "do": "Triangles within a given distance and angle; the measured distance both ways; the B-rep as a Shape of toporlogy.geometry",
    "accept": "Measured deviation never above the one that was asked for on ten parts; volume of the triangles within the bound that follows from it; the implicit shape agrees with the exact distance to the same bound",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G1_geometry"
+   ],
+   "code": [
+    "cad/tessellation.py:triangles_of",
+    "cad/tessellation.py:as_shape"
+   ],
+   "tests": [
+    "test_cad_geometry.py"
+   ],
    "claims": [],
-   "result": "",
+   "result": "Triangles whose measured distance never exceeds the one that was asked for, on 14 parts and two settings; the kernel's own triangles were twice as far off as asked. Random places of the triangles confirm the reported distance; the part as a signed distance is right to it.",
    "limits": [],
-   "evidence": []
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_geometry.py",
+     "what": "closed forms of the distance"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_geometry.py",
+     "what": "20 000 random places against the 15 of each triangle"
+    }
+   ]
   },
   {
    "id": "G2.1",

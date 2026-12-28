@@ -1467,6 +1467,189 @@
   "SymmetrySupport": "SymmetrySupport(point,normal,tol,name)",
   "annotations": "<_Feature>"
  },
+ "toporlogy.cad": {},
+ "toporlogy.cad.kernel": {
+  "CadKernel": {
+   "attrs": [],
+   "class": "CadKernel"
+  },
+  "LENGTH": "<str>",
+  "NoCadKernel": {
+   "attrs": [],
+   "class": "NoCadKernel"
+  },
+  "cad_kernel": "cad_kernel()",
+  "occ": "<_lru_cache_wrapper>"
+ },
+ "toporlogy.cad.measures": {
+  "FaceIntegrals": {
+   "attrs": [],
+   "class": "FaceIntegrals"
+  },
+  "face_integrals": "face_integrals(face,origin,rtol,rounds)",
+  "plain": "plain(kind,edges)",
+  "solid_moments": "solid_moments(faces,senses,origin,rtol)",
+  "spline_surface": "spline_surface(face)"
+ },
+ "toporlogy.cad.model": {
+  "BrepEdge": {
+   "attrs": [
+    "closed"
+   ],
+   "class": "BrepEdge"
+  },
+  "BrepFace": {
+   "attrs": [
+    "colour",
+    "kind",
+    "name",
+    "turn"
+   ],
+   "class": "BrepFace"
+  },
+  "BrepShell": {
+   "attrs": [],
+   "class": "BrepShell"
+  },
+  "BrepSolid": {
+   "attrs": [
+    "name"
+   ],
+   "class": "BrepSolid"
+  },
+  "BrepVertex": {
+   "attrs": [],
+   "class": "BrepVertex"
+  },
+  "BrepWire": {
+   "attrs": [],
+   "class": "BrepWire"
+  },
+  "CadPart": {
+   "attrs": [
+    "area",
+    "box",
+    "closed",
+    "colour",
+    "common_edges",
+    "counts",
+    "density",
+    "edge_faces",
+    "errors",
+    "face",
+    "face_edges",
+    "face_solids",
+    "fingerprint",
+    "handles",
+    "loops",
+    "mass",
+    "material",
+    "moved",
+    "named",
+    "neighbours",
+    "parts_of_shape",
+    "solid_faces",
+    "solid_volumes",
+    "vertex_edges",
+    "volume"
+   ],
+   "class": "CadPart"
+  },
+  "CurveForm": {
+   "attrs": [
+    "axis",
+    "degree",
+    "minor",
+    "origin",
+    "poles",
+    "radius"
+   ],
+   "class": "CurveForm"
+  },
+  "SurfaceForm": {
+   "attrs": [
+    "angle",
+    "axis",
+    "degrees",
+    "minor",
+    "origin",
+    "poles",
+    "radius"
+   ],
+   "class": "SurfaceForm"
+  },
+  "cad_part": "cad_part(shape,name)",
+  "placement": "placement(R,t)",
+  "placement_error": "placement_error(T)"
+ },
+ "toporlogy.cad.queries": {
+  "AtEdge": {
+   "attrs": [],
+   "class": "AtEdge"
+  },
+  "AtFace": {
+   "attrs": [],
+   "class": "AtFace"
+  },
+  "Between": {
+   "attrs": [],
+   "class": "Between"
+  },
+  "NearestPoints": {
+   "attrs": [],
+   "class": "NearestPoints"
+  },
+  "at_edge": "at_edge(part,edge,share)",
+  "at_face": "at_face(part,face,points)",
+  "between": "between(a,b,tolerance)",
+  "common_part": "common_part(a,b)",
+  "inside_part": "inside_part(part,points,tolerance)",
+  "nearest_on": "nearest_on(part,points,signed)"
+ },
+ "toporlogy.cad.splines": {
+  "SplineCurve": {
+   "attrs": [
+    "at",
+    "weights"
+   ],
+   "class": "SplineCurve"
+  },
+  "SplineSurface": {
+   "attrs": [
+    "at",
+    "basis",
+    "weights"
+   ],
+   "class": "SplineSurface"
+  },
+  "spline_basis": "spline_basis(knots,degree,x,derivatives)"
+ },
+ "toporlogy.cad.tessellation": {
+  "CadTriangles": {
+   "attrs": [
+    "closed",
+    "euler"
+   ],
+   "class": "CadTriangles"
+  },
+  "NotClose": {
+   "attrs": [],
+   "class": "NotClose"
+  },
+  "PartShape": {
+   "attrs": [
+    "bbox",
+    "dim",
+    "from_stl",
+    "inside",
+    "sdf"
+   ],
+   "class": "PartShape"
+  },
+  "as_shape": "as_shape(part,deviation,cells)",
+  "triangles_needed": "triangles_needed(part,deviation)",
+  "triangles_of": "triangles_of(part,deviation,angle,rounds,most)"
+ },
  "toporlogy.configuration": {
   "REGISTRY": "<Registry>"
  },

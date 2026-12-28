@@ -2,16 +2,24 @@
 content. The parts are drawn with the kernel; the closed forms next to them come from no kernel."""
 from __future__ import annotations
 
+import importlib.util
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
+import pytest
 
 from toporlogy.core.mass_properties import MassDistribution
 
 pi = math.pi
+needs_cad = pytest.mark.skipif(importlib.util.find_spec("OCP") is None, reason="cadquery-ocp-novtk not installed (extra cad)")
+
+
+def cad_test(f: Any) -> Any:
+    """A test that needs the exact kernel."""
+    return pytest.mark.cad(needs_cad(f))
 
 
 # ------------------------------------------------------------------------------------------------ closed forms
@@ -155,7 +163,7 @@ def known_parts(K: Any) -> list[Known]:
     out.append(Known("rounded box", rounded_box(K, a + 2 * r, b + 2 * r, c + 2 * r, r), a * b * c + 2 * r * (a * b + b * c + c * a) + pi * r * r * (a + b + c) + 4 / 3 * pi * r ** 3,
                      2 * (a * b + b * c + c * a) + 2 * pi * r * (a + b + c) + 4 * pi * r * r, 0, None,
                      lambda P: _box_distance(P, (a / 2, b / 2, c / 2), (a / 2 + r, b / 2 + r, c / 2 + r)) < r,
-                     lambda P: _box_distance(P, (a / 2, b / 2, c / 2), (a / 2 + r, b / 2 + r, c / 2 + r)) - r))
+                     lambda P: _box_distance(P, (a / 2, b / 2, c / 2), (a / 2 + r, b / 2 + r, c / 2 + r)) - r, counts=(24, 48, 26, 26)))
     from scipy.special import ellipe
     e = K.gp_Elips(_at(K, 0, 0, 0), 8.0, 5.0)
     wire = K.BRepBuilderAPI_MakeWire(K.BRepBuilderAPI_MakeEdge(e).Edge()).Wire()

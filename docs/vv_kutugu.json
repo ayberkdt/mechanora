@@ -2776,6 +2776,16 @@
    "resolution": "dört sınırla tasarlamanın kazancı bu örnekte 2–3 %; sonuç böyle yazıldı",
    "record": "docs/foundations/prereg/FD_O05_audit.md",
    "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_geometry.py::test_gm5_common_volume_of_two_balls",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1",
+   "reason": "GM5: iki kürenin ortak hacmi 4,4e-9 sapıyor (sınır 1e-9)",
+   "risk": "low",
+   "resolution": "çekirdek kesişim çemberini iki kürede de 1e-7 mm toleranslı bir spline olarak tutuyor; sınır değiştirilmedi",
+   "record": "docs/foundations/prereg/GP_G1_geometry.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -3396,8 +3406,8 @@
    "status_when_skipped": "NOT VERIFIED"
   },
   {
-   "file": "tests/toporlogy/test_cad_geometry.py",
-   "site": "pytest.mark.skipif(not HAVE, reason=\"cadquery-ocp-novtk not installed (extra cad)\")",
+   "file": "tests/toporlogy/_cad_samples.py",
+   "site": "needs_cad = pytest.mark.skipif(importlib.util.find_spec(\"OCP\") is None, reason=\"cadquery-ocp-novtk not installed (extra cad)\")",
    "backend": "OpenCASCADE (extra cad)",
    "covers": "kesin geometri: topoloji, ölçüler, sorgular, üçgenler",
    "status_when_skipped": "NOT VERIFIED"
