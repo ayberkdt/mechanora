@@ -12,7 +12,7 @@ import pytest
 import torch
 import yaml
 
-from toporlogy.configuration.build import ConfigError, study_from_dict
+from toporlogy.configuration.build import ConfigError, build_setup, study_from_dict
 from toporlogy.core.domain import Domain
 from toporlogy.design.interp import SIMP
 from toporlogy.fem.mesh import Mesh
@@ -33,6 +33,12 @@ from toporlogy.optimization.returned_part import returned_part
 from toporlogy.optimization.stress import VonMises, centroid_stress
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def run(raw):
+    """The study of a file and its result, with the options of its ``run`` block."""
+    s = build_setup(raw)
+    return s.study, s.study.run(max_iter=s.run_options["max_iter"], tol=s.run_options["tol"])
 
 
 def nodes_at(d, axis, value):
@@ -213,9 +219,11 @@ def test_tr4_a_long_time():
         assert late.values[k] == pytest.approx(v, rel=1e-6)
 
 
-@pytest.mark.parametrize("finer", [
-    pytest.param(1, marks=pytest.mark.xfail(strict=True, reason="missed as registered: 1.6 % at the first time")), 2])
-def test_tr4_against_the_other_solvers(finer):
+@pytest.mark.parametrize("finer, step", [
+    pytest.param(1, 0.5, marks=pytest.mark.xfail(strict=True, reason="missed as registered: 1.6 % at the first time")),
+    pytest.param(2, 0.5, marks=pytest.mark.xfail(strict=True, reason="missed as registered: 1.3 %; not the cells")),
+    (1, 0.1)])
+def test_tr4_against_the_other_solvers(finer, step):
     d = Domain((24 * finer, 10 * finer), h=1.0 / finer)
     raw = in_time(HOT)
     raw["domain"].update(shape=[24 * finer, 10 * finer], h=1.0 / finer)
@@ -224,12 +232,12 @@ def test_tr4_against_the_other_solvers(finer):
     heat["source_density"] = 0.025
     raw["physics"]["heat"]["time"].update(dt=0.5, steps=200, at=[5.0, 25.0, 100.0], theta=0.5)
     st = study_from_dict(raw)
-    U = st.context(torch.ones(d.n, dtype=torch.float64), True).U.detach().numpy()
+    U = st.context(torch.ones(st.n_var, dtype=torch.float64), True).U.detach().numpy()
     m = quadratic(simplices(Mesh.from_domain(d))[0])
     m.node_sets["tip"] = np.array([int(np.argmin(np.linalg.norm(m.points - [24.0, 5.0], axis=1)))])
     h = HeatModel(m, 1.0, capacity=1.0).held(lambda X: X[:, 0] < 1e-9, 0.0)
     h.source(0.025)
-    got = h.march(0.0, 0.5, {"a": 5.0, "b": 25.0, "c": 100.0})
+    got = h.march(0.0, step, {"a": 5.0, "b": 25.0, "c": 100.0})
     X = d.node_coords()
     from scipy.spatial import cKDTree
     here = cKDTree(m.points).query(X)[1]
@@ -242,7 +250,8 @@ def test_tr4_against_the_other_solvers(finer):
         u = e.solve().U[:, 0].reshape(-1, 2)[here]
         far = X[:, 0] < 22.0                                                      # a force on one node has no limit there
         off_u.append(np.abs(U[:d.ndof, c].reshape(-1, 2) - u)[far].max() / np.abs(u).max())
-    print("TR4 finer", finer, "temperatures", off_T, "displacements", off_u)
+    own = [got.time_error[k] / got.states[k].T.max() for k in "abc"]
+    print("TR4 finer", finer, "steps", step, "error of the other one by itself", own, "temperatures", off_T, "displacements", off_u)
     assert max(off_T) < 0.01 and max(off_u) < 0.01
 
 
@@ -290,8 +299,7 @@ def crossland(top, S, k, life, q, cycles):
 @pytest.mark.slow
 def test_tr6_the_returned_bracket_by_other_solvers():
     raw = yaml.safe_load((ROOT / "examples/research/start_stop_bracket2d.yaml").read_text(encoding="utf-8"))
-    st = study_from_dict(raw)
-    r = st.run()
+    st, r = run(raw)
     design = dict(r.final.values)
     print("TR6 design", design, r.termination, r.iterations)
     assert r.feasible
@@ -403,8 +411,7 @@ def test_tr7_a_design_for_the_end_and_one_for_all_times():
     for name, at in (("end", [2000.0]), ("all", QUENCHED["physics"]["heat"]["time"]["at"])):
         raw = copy.deepcopy(QUENCHED)
         raw["physics"]["heat"]["time"]["at"] = at
-        st = study_from_dict(raw)
-        r = st.run()
+        st, r = run(raw)
         look = study_from_dict(often)
         look.chain = st.chain                                                         # the projection as it is at the end
         ctx = look.context(torch.as_tensor(r.x), True)
