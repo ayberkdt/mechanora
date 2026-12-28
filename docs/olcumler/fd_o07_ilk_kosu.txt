@@ -1,0 +1,195 @@
+=== first ===
+OP1 oc kkt 30 8.483829855691192e-05 2.9938131420825798e-05 5.7577803772246305e-05 0.00011379922145682286 at a bound: 6
+FOP1 mma kkt 24 3.762800725066212e-05 1.8446355554146976e-11 2.64242654779423e-06 4.04628459982348e-06 at a bound: 6
+.OP1 gcmma kkt 21 5.9040180809387445e-05 2.0578367898593797e-09 2.0736691499267934e-05 -4.10877804613019e-06 at a bound: 6
+.OP1 simpl max_iter 2000 0.6108664379706836 0.005816277249353963 0.0814287919201836 0.026442962354250588 at a bound: 6
+FOP2 oc kkt 169 158.29157386996806 9.801512732770928e-05 above the bound 4.1207544914767524e-05 above MMA 2.0533864000027435e-05
+.OP2 mma kkt 78 158.2883235990585 9.003404903753677e-05 above the bound 2.1145435571412463e-05 above MMA 0.0
+.OP2 gcmma kkt 72 158.28832310613382 6.149676127405529e-05 above the bound 1.7785041881879238e-05 above MMA -3.1140936496143468e-09
+.OP2 simpl kkt 157 158.288322233474 9.353451305604672e-05 above the bound 1.879021188955221e-05 above MMA -8.627196623756106e-09
+.FOP4 design_change 15 0.05191785657628121 kkt 78 0.00017305518439458822 max_iter 0.4123449354683908
+.OP5 0.7 infeasible 51 0.33266975262459114 0.20966964662942802 1.414202330685982
+OP5 least violation 0.21826171875
+.OP5 1.05 max_iter 600 1.9700710628381906e-06 0.0 0.6932510760466921
+FOP6 mma max_iter 200 0.07110446887697977 0.00444473166188758
+.OP6 gcmma kkt 10 5.88131280174195e-05 3.6758205012588085e-06
+.OP7 4 239.48763607494976 0.0 0.0008558253767758062 kkt 66
+OP7 0 240.54723165452916 0.00442442706832602 0.0007246961587453616 kkt 68
+OP7 1 240.8096058016883 0.0055199915469741345 0.00045887873438212116 kkt 69
+OP7 3 246.48363737937092 0.02921236945289185 0.00098638829986787 kkt 125
+OP7 2 248.41950804513243 0.037295754037955264 0.0008947527979681442 kkt 51
+.OP8 20.380161714538517 (337.16651963362546, 20.380161713666663) True 0.009233629313958403 0.0003025018258751011 max_iter 2001 False
+OP8 21.71385863526515 (194.36079704314395, 21.713858635303023) True 8.048870590058727e-05 1.9866440102100924e-05 kkt 144 False
+OP8 23.492121196233995 (168.0347768044909, 23.492121196317534) True 9.914110946796276e-05 1.2600938121831717e-06 kkt 255 False
+OP8 25.27038375720284 (161.07019971470555, 25.27038376307219) True 9.86405373196253e-05 2.5046287129404377e-05 kkt 90 False
+OP8 27.048646318171684 (158.7885257659383, 27.048646319509086) True 0.011815525303438962 0.00013236582668718633 max_iter 2001 False
+OP8 17.942036466866675 (1173.7525569614284, 20.005139497716335) False 0.11856454402672807 -1.0 infeasible 37 True
+FOP9 78 78 9.375689514201646e-06
+FOP10 gaps of random designs 0.5849380487846197 52.979833334275185
+OP10 least violation 0.13810634990605475 seen from tangents 0.0 0.0
+F.
+=================================== FAILURES ===================================
+________________________ test_op1_an_exact_optimum[oc] _________________________
+tests/toporlogy/test_optimality.py:82: in test_op1_an_exact_optimum
+    assert abs(r.objective / f - 1) < 1e-5 and np.abs(r.x - x).max() < 5e-3
+E   AssertionError: assert (2.9938131420825798e-05 < 1e-05)
+E    +  where 2.9938131420825798e-05 = abs(((68.21438813328584 / 68.21234598310727) - 1))
+E    +    where 68.21438813328584 = Result(x=array([0.04294869, 1.        , 0.03670778, 0.02226849, 0.0573502 ,\n       0.03170566, 0.32419859, 0.01468147,...=0.002042270878815623, stationarity=8.483829855691192e-05, model='fc3eb68295de411a', state={}, remaining_violation=0.0).objective
+_______________________ test_op1_an_exact_optimum[simpl] _______________________
+tests/toporlogy/test_optimality.py:81: in test_op1_an_exact_optimum
+    assert r.termination == "kkt" and r.converged and r.history["kkt"][-1] <= 1e-4
+E   AssertionError: assert ('max_iter' == 'kkt'
+E
+E     - kkt
+E     + max_iter)
+________________________ test_op3_what_they_cannot_take ________________________
+tests/toporlogy/test_optimality.py:129: in test_op3_what_they_cannot_take
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+______________ test_op5_constraints_that_exclude_each_other[1.05] ______________
+tests/toporlogy/test_optimality.py:165: in test_op5_constraints_that_exclude_each_other
+    assert r.termination == "kkt" and r.converged and r.remaining_violation == 0.0
+E   AssertionError: assert ('max_iter' == 'kkt'
+E
+E     - kkt
+E     + max_iter)
+_______________________________ test_op8_a_front _______________________________
+tests/toporlogy/test_optimality.py:223: in test_op8_a_front
+    assert all(q.termination == "kkt" and q.feasible and not q.dominated for q in good)
+E   assert False
+E    +  where False = all(<generator object test_op8_a_front.<locals>.<genexpr> at 0x7f57a1a54a00>)
+_______________________________ test_op9_no_unit _______________________________
+tests/toporlogy/test_optimality.py:252: in test_op9_no_unit
+    assert a.iterations == b.iterations and np.abs(a.x - b.x).max() < 1e-6
+E   AssertionError: assert (78 == 78 and np.float64(9.375689514201646e-06) < 1e-06)
+E    +  where 78 = Result(x=array([1.00000000e+00, 1.00000000e+00, 3.46295594e-01, 0.00000000e+00,\n       0.00000000e+00, 0.00000000e+00,...9.014653956064749e-05, stationarity=9.003404903753677e-05, model='c3abfd9ffd47945b', state={}, remaining_violation=0.0).iterations
+E    +  and   78 = Result(x=array([1.00000000e+00, 1.00000000e+00, 3.46295685e-01, 0.00000000e+00,\n       0.00000000e+00, 0.00000000e+00,...9.003037490893506e-05, stationarity=8.997000912669555e-05, model='c91ef3893e1e1846', state={}, remaining_violation=0.0).iterations
+E    +  and   np.float64(9.375689514201646e-06) = <built-in method max of numpy.ndarray object at 0x7f57a40864f0>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f57a40864f0> = array([0.00000000e+00, 0.00000000e+00, 9.02227377e-08, 0.00000000e+00,\n       0.00000000e+00, 0.00000000e+00, 0.000000...1.28724231e-07, 3.30568620e-09, 1.47108829e-09,\n       3.16042448e-09, 3.48559932e-10, 0.00000000e+00, 0.00000000e+00]).max
+E    +      where array([0.00000000e+00, 0.00000000e+00, 9.02227377e-08, 0.00000000e+00,\n       0.00000000e+00, 0.00000000e+00, 0.000000...1.28724231e-07, 3.30568620e-09, 1.47108829e-09,\n       3.16042448e-09, 3.48559932e-10, 0.00000000e+00, 0.00000000e+00]) = <ufunc 'absolute'>((array([1.00000000e+00, 1.00000000e+00, 3.46295594e-01, 0.00000000e+00,\n       0.00000000e+00, 0.00000000e+00, 0.000000...4.00878962e-01, 1.44986249e-01, 3.94204326e-02,\n       7.42725906e-03, 5.80638552e-04, 0.00000000e+00, 0.00000000e+00]) - array([1.00000000e+00, 1.00000000e+00, 3.46295685e-01, 0.00000000e+00,\n       0.00000000e+00, 0.00000000e+00, 0.000000...4.00878833e-01, 1.44986253e-01, 3.94204341e-02,\n 
+E    +        where <ufunc 'absolute'> = np.abs
+E    +        and   array([1.00000000e+00, 1.00000000e+00, 3.46295594e-01, 0.00000000e+00,\n       0.00000000e+00, 0.00000000e+00, 0.000000...4.00878962e-01, 1.44986249e-01, 3.94204326e-02,\n       7.42725906e-03, 5.80638552e-04, 0.00000000e+00, 0.00000000e+00]) = Result(x=array([1.00000000e+00, 1.00000000e+00, 3.46295594e-01, 0.00000000e+00,\n       0.00000000e+00, 0.00000000e+00,...9.014653956064749e-05, stationarity=9.003404903753677e-05, model='c3abfd9ffd47945b', state={}, remaining_violation=0.0).x
+E    +        and   array([1.00000000e+00, 1.00000000e+00, 3.46295685e-01, 0.00000000e+00,\n       0.00000000e+00, 0.00000000e+00, 0.000000...4.00878833e-01, 1.44986253e-01, 3.94204341e-02,\n       7.42725590e-03, 5.80638204e-04, 0.00000000e+00, 0.00000000e+00]) = Result(x=array([1.00000000e+00, 1.00000000e+00, 3.46295685e-01, 0.00000000e+00,\n       0.00000000e+00, 0.00000000e+00,...9.003037490893506e-05, stationarity=8.997000912669555e-05, model='c91ef3893e1e1846', state={}, remaining_violation=0.0).x
+__________________________ test_op10_the_bounds_hold ___________________________
+tests/toporlogy/test_optimality.py:288: in test_op10_the_bounds_hold
+    assert max(seen) > 0.0
+E   assert 0.0 > 0.0
+E    +  where 0.0 = max([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, ...])
+=============================== warnings summary ===============================
+tests/toporlogy/test_optimality.py::test_op5_constraints_that_exclude_each_other[0.7]
+  /home/claude/toporlogy/src/toporlogy/optimization/study.py:577: MMASubproblemWarning: MMA step 5: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 2.44e-01 > 1.3e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_optimality.py::test_op8_a_front
+  /home/claude/toporlogy/src/toporlogy/optimization/study.py:482: ObjectiveWeightWarning: MMA: the multiplier of a constraint that can be met reached the penalty c = 1000; the weight of the objective was reduced by 1e-03. Its first value, by which it is divided, was probably close to zero
+    return self._run(x0, max_iter, tol, feasibility_tol, callback, checkpoint, int(checkpoint_every), resume,
+
+tests/toporlogy/test_optimality.py::test_op8_a_front
+  /home/claude/toporlogy/src/toporlogy/optimization/study.py:577: MMASubproblemWarning: MMA step 2: the subproblem dual did not converge (ABNORMAL: , 5 L-BFGS-B iterations, residual 1.31e-01 > 1.4e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_optimality.py::test_op8_a_front
+  /home/claude/toporlogy/src/toporlogy/optimization/study.py:577: MMASubproblemWarning: MMA step 1: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 1.71e-01 > 1.5e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_optimality.py::test_op8_a_front
+  /home/claude/toporlogy/src/toporlogy/optimization/study.py:577: MMASubproblemWarning: MMA step 1: the subproblem dual did not converge (ABNORMAL: , 1 L-BFGS-B iterations, residual 6.20e-01 > 2.2e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_optimality.py::test_op8_a_front
+  /home/claude/toporlogy/src/toporlogy/optimization/study.py:577: MMASubproblemWarning: MMA step 22: the subproblem dual did not converge (ABNORMAL: , 6 L-BFGS-B iterations, residual 1.14e-01 > 1.1e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_optimality.py::test_op8_a_front
+  /home/claude/toporlogy/src/toporlogy/optimization/study.py:577: MMASubproblemWarning: MMA step 27: the subproblem dual did not converge (ABNORMAL: , 5 L-BFGS-B iterations, residual 1.15e-01 > 1.1e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_optimality.py::test_op8_a_front
+  /home/claude/toporlogy/src/toporlogy/optimization/study.py:577: MMASubproblemWarning: MMA step 30: the subproblem dual did not converge (ABNORMAL: , 5 L-BFGS-B iterations, residual 1.15e-01 > 1.1e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_optimality.py::test_op8_a_front
+  /home/claude/toporlogy/src/toporlogy/optimization/study.py:577: MMASubproblemWarning: MMA step 33: the subproblem dual did not converge (ABNORMAL: , 5 L-BFGS-B iterations, residual 1.14e-01 > 1.1e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_optimality.py::test_op1_an_exact_optimum[oc] - As...
+FAILED tests/toporlogy/test_optimality.py::test_op1_an_exact_optimum[simpl]
+FAILED tests/toporlogy/test_optimality.py::test_op3_what_they_cannot_take - F...
+FAILED tests/toporlogy/test_optimality.py::test_op5_constraints_that_exclude_each_other[1.05]
+FAILED tests/toporlogy/test_optimality.py::test_op8_a_front - assert False
+FAILED tests/toporlogy/test_optimality.py::test_op9_no_unit - AssertionError:...
+FAILED tests/toporlogy/test_optimality.py::test_op10_the_bounds_hold - assert...
+7 failed, 12 passed, 9 warnings in 165.35s (0:02:45)
+
+=== second: OC refuses a falling constraint; OP1b, OP8b, OP9b; objective of OP5 and designs of OP10 corrected ===
+OP1 oc kkt 30 8.483829855691192e-05 2.9938131420825798e-05 5.7577803772246305e-05 0.00011379922145682286 at a bound: 6
+xOP1 mma kkt 24 3.762800725066212e-05 1.8446355554146976e-11 2.64242654779423e-06 4.04628459982348e-06 at a bound: 6
+.OP1 gcmma kkt 21 5.9040180809387445e-05 2.0578367898593797e-09 2.0736691499267934e-05 -4.10877804613019e-06 at a bound: 6
+.OP1 simpl max_iter 2000 0.6108664379706836 0.005816277249353963 0.0814287919201836 0.026442962354250588 at a bound: 6
+xOP1b oc kkt 2.9938131420825798e-05
+.OP1b mma kkt 1.8446355554146976e-11
+.OP1b gcmma kkt 2.0578367898593797e-09
+.OP1b simpl max_iter 0.005816277249353963
+.OP2 oc kkt 169 158.29157386996806 9.801512732770928e-05 above the bound 4.1207544914767524e-05 above MMA 2.0533864000027435e-05
+.OP2 mma kkt 78 158.2883235990585 9.003404903753677e-05 above the bound 2.1145435571412463e-05 above MMA 0.0
+.OP2 gcmma kkt 72 158.28832310613382 6.149676127405529e-05 above the bound 1.7785041881879238e-05 above MMA -3.1140936496143468e-09
+.OP2 simpl kkt 157 158.288322233474 9.353451305604672e-05 above the bound 1.879021188955221e-05 above MMA -8.627196623756106e-09
+..OP4 design_change 15 0.05191785657628121 kkt 78 0.00017305518439458822 max_iter 0.4123449354683908
+.OP5 0.7 infeasible 36 0.3326489333699297 0.2103501082137612 1.0404029968890778
+OP5 least violation 0.21826171875
+.OP5 1.05 kkt 27 0.0 0.0 0.0006186844911339002
+.OP6 mma max_iter 200 0.07110446887697977 0.00444473166188758
+.OP6 gcmma kkt 10 5.88131280174195e-05 3.6758205012588085e-06
+.OP7 4 239.48763607494976 0.0 0.0008558253767758062 kkt 66
+OP7 0 240.54723165452916 0.00442442706832602 0.0007246961587453616 kkt 68
+OP7 1 240.8096058016883 0.0055199915469741345 0.00045887873438212116 kkt 69
+OP7 3 246.48363737937092 0.02921236945289185 0.00098638829986787 kkt 125
+OP7 2 248.41950804513243 0.037295754037955264 0.0008947527979681442 kkt 51
+.OP8 max_iter 0.009233629313958403 0.0003025018258751011
+xOP8 20.380161785196133 (337.1664856197805, 20.380161763096662) True 9.842696220176218e-05 5.6945384806939003e-05 kkt 573 False
+OP8 21.713858744288 (194.36079432912695, 21.713858697346485) True 9.244125101058702e-05 1.6346486660712145e-05 kkt 492 False
+OP8 23.492121356410493 (168.03477618837522, 23.492121355506168) True 8.962576557090925e-05 2.2653548028106485e-05 kkt 315 False
+OP8 25.270383968532983 (161.07019924319238, 25.27038396847043) True 9.99244960110966e-05 2.2315979064213565e-05 kkt 287 False
+OP8 27.048646580655475 (158.78852473538376, 27.04864690451448) True 9.074897095404092e-05 2.4270539244808376e-05 kkt 278 False
+OP8 17.94203651894896 (1259.6747202710353, 20.08789260646294) False 0.4416614816038355 -1.0 infeasible 88 True
+OP8 weighted 6.647971583159286 [-5.60050654e-07  6.35506289e-07]
+.OP9 78 78 9.375689514201646e-06
+xOP9b 5.2542636908015083e-11 9.003404903753677e-05 8.997000912669555e-05
+.OP10 gaps of random designs 0.5849380487846197 52.979833334275185
+OP10 least violation 0.13810634990605475 seen from tangents 0.012819901628256525 0.13563881388492136
+..
+=============================== warnings summary ===============================
+tests/toporlogy/test_optimality.py::test_op8_a_front_with_mma
+  /home/claude/toporlogy/src/toporlogy/optimization/study.py:482: ObjectiveWeightWarning: MMA: the multiplier of a constraint that can be met reached the penalty c = 1000; the weight of the objective was reduced by 1e-03. Its first value, by which it is divided, was probably close to zero
+    return self._run(x0, max_iter, tol, feasibility_tol, callback, checkpoint, int(checkpoint_every), resume,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_optimality.py::test_op1_an_exact_optimum[oc] - missed as registered: 3.0e-5 above the optimum (limit 1e-5): the bisection leaves 1e-4 of the weight unused; OP1b
+XFAIL tests/toporlogy/test_optimality.py::test_op1_an_exact_optimum[simpl] - missed as registered: SiMPL has a residual of 0.61 and is 0.6 % too high after 2000 iterations, the gradients differ by four decades; it says max_iter; OP1b
+XFAIL tests/toporlogy/test_optimality.py::test_op8_a_front_with_mma - missed as registered with MMA: a residual of 0.009 after 2000 iterations at the first limit (0.012 at the last), 3e-4 above the bound; MMA swings around optima inside the box; OP8b
+XFAIL tests/toporlogy/test_optimality.py::test_op9_no_unit - missed as registered: x differs by up to 9.4e-6 (limit 1e-6), the dual of the subproblem stops at another rounding; OP9b
+21 passed, 4 xfailed, 1 warning in 145.98s (0:02:25)

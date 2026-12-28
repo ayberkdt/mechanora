@@ -23,7 +23,7 @@ def check_volume_like(dg: np.ndarray, who: str) -> None:
     """ValueError unless every row of ``dg`` is ≥ 0 (to round-off)."""
     scale = max(float(np.abs(dg).max()), 1e-300)
     if float(dg.min()) < -1e-12 * scale:
-        raise ValueError(f"{who} with several constraints needs volume-like constraints (dg/dx >= 0 everywhere)")
+        raise ValueError(f"{who} needs volume-like constraints (dg/dx >= 0 everywhere); use MMA or GCMMA")
 
 
 def gauss_seidel_multipliers(x_of: Callable[[np.ndarray], np.ndarray],

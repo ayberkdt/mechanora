@@ -71,16 +71,39 @@ def sizing(optimizer):
     return numbers(N, f, {"weight": (Functional(lambda c: (w * c.xphys).sum(), "weight", (), Meaning("1")), V)}, optimizer)
 
 
-@pytest.mark.parametrize("name", OPTIMIZERS)
+SIZED: dict = {}
+
+
+def sized(name):
+    if name not in SIZED:
+        SIZED[name] = sizing(OPTIMIZERS[name]()).run(np.full(N, 0.3), max_iter=2000, kkt_tol=1e-4)
+    return SIZED[name]
+
+
+@pytest.mark.parametrize("name", [
+    pytest.param("oc", marks=pytest.mark.xfail(strict=True, reason="missed as registered: 3.0e-5 above the optimum (limit "
+                                               "1e-5): the bisection leaves 1e-4 of the weight unused; OP1b")),
+    "mma", "gcmma",
+    pytest.param("simpl", marks=pytest.mark.xfail(strict=True, reason="missed as registered: SiMPL has a residual of 0.61 "
+                                                  "and is 0.6 % too high after 2000 iterations, the gradients differ by "
+                                                  "four decades; it says max_iter; OP1b"))])
 def test_op1_an_exact_optimum(name):
     x, f, lam = exact()
-    r = sizing(OPTIMIZERS[name]()).run(np.full(N, 0.3), max_iter=2000, kkt_tol=1e-4)
+    r = sized(name)
     k = kkt_estimate(r.x, r.final.df0, r.final.g, r.final.dg, 1e-4)
     print("OP1", name, r.termination, r.iterations, r.stationarity, r.objective / f - 1, np.abs(r.x - x).max(),
           k["multipliers"][0] / (lam * V) - 1, "at a bound:", int(((x == 0) | (x == 1)).sum()))
     assert r.termination == "kkt" and r.converged and r.history["kkt"][-1] <= 1e-4
     assert abs(r.objective / f - 1) < 1e-5 and np.abs(r.x - x).max() < 5e-3
     assert abs(k["multipliers"][0] / (lam * V) - 1) < 1e-3
+
+
+@pytest.mark.parametrize("name", OPTIMIZERS)
+def test_op1b_what_it_says_is_true(name):
+    r, f = sized(name), exact()[1]
+    print("OP1b", name, r.termination, r.objective / f - 1)
+    assert r.converged == (r.termination == "kkt") == (name != "simpl")
+    assert not r.converged or r.objective / f - 1 < 1e-4
 
 
 # ------------------------------------------------------------------------------------------------ the convex sheet
@@ -126,7 +149,7 @@ def test_op3_what_they_cannot_take():
         thin_sheet(objective=None, constraints=needs_state, optimizer=SiMPL())
     falling = lambda d: [Constraint(Shifted(MeshVolume(d), -1.0), -0.2)]                               # noqa: E731
     for name in ("oc", "simpl"):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="needs (a )?volume-like constraint"):
             thin_sheet(constraints=falling, optimizer=OPTIMIZERS[name]()).run(max_iter=2)
     with pytest.raises(ValueError, match="needs value_fn"):
         GCMMA().step(np.full(3, 0.5), 1.0, -np.ones(3), np.zeros(1), np.ones((1, 3)))
@@ -157,8 +180,9 @@ def least_compliance(volume):
 @pytest.mark.parametrize("share", [0.7, 1.05])
 def test_op5_constraints_that_exclude_each_other(share):
     c = least_compliance(0.3)
-    st = thin_sheet(objective=Functional(lambda q: (q.xphys * (1 - q.xphys)).sum() + 1.0, "grey", (), Meaning("1")),
-                    constraints=lambda d: [Constraint(MeshVolume(d), 0.3), Constraint(Compliance(), share * c)])
+    st = thin_sheet(objective=Functional(lambda q: ((q.xphys - 0.3) ** 2).mean() + 1.0, "even", (), Meaning("1")),
+                    constraints=lambda d: [Constraint(MeshVolume(d), 0.3), Constraint(Compliance(), share * c)],
+                    optimizer=GCMMA())
     r = st.run(max_iter=600, tol=1e-3, kkt_tol=1e-3)
     print("OP5", share, r.termination, r.iterations, r.max_violation, r.remaining_violation, r.stationarity)
     if share > 1:
@@ -206,9 +230,23 @@ def test_op7_five_starts():
 
 
 # ------------------------------------------------------------------------------------------------ OP8: a front
-def test_op8_a_front():
+def two_cases(objective, more=(), optimizer=None):
+    return thin_sheet(objective, lambda d: [Constraint(MeshVolume(d), 0.5), *more], optimizer, cases=2)
+
+
+@pytest.mark.xfail(strict=True, reason="missed as registered with MMA: a residual of 0.009 after 2000 iterations at the "
+                                       "first limit (0.012 at the last), 3e-4 above the bound; MMA swings around optima "
+                                       "inside the box; OP8b")
+def test_op8_a_front_with_mma():
+    st = two_cases(CaseCompliance(0), [Constraint(CaseCompliance(1), 1.0)])
+    q = study_front(st, "compliance_case1", [20.380161714538517], max_iter=2000, kkt_tol=1e-4)[0]
+    print("OP8", q.termination, q.residual, q.objectives[0] / q.lower - 1)
+    assert q.termination == "kkt"
+
+
+def test_op8b_a_front():
     def make(objective, more=()):
-        return thin_sheet(objective, lambda d: [Constraint(MeshVolume(d), 0.5), *more], cases=2)
+        return two_cases(objective, more, GCMMA())
     one = make(CaseCompliance(0)).run(max_iter=2000, kkt_tol=1e-4)
     two = make(CaseCompliance(1)).run(max_iter=2000, kkt_tol=1e-4)
     at_one = float(Compliance().per_case(thin_context(make(CaseCompliance(0)), one.x))[1])
@@ -245,11 +283,25 @@ def thin_context(st, x):
 
 
 # ------------------------------------------------------------------------------------------------ OP9, OP10
+@pytest.mark.xfail(strict=True, reason="missed as registered: x differs by up to 9.4e-6 (limit 1e-6), the dual of the "
+                                       "subproblem stops at another rounding; OP9b")
 def test_op9_no_unit():
-    a = solved_sheet("mma")
-    b = thin_sheet(objective=Shifted(Compliance(), 1e5)).run(max_iter=2000, kkt_tol=1e-4)
+    a, b = solved_sheet("mma"), scaled_sheet()
     print("OP9", a.iterations, b.iterations, np.abs(a.x - b.x).max())
     assert a.iterations == b.iterations and np.abs(a.x - b.x).max() < 1e-6
+
+
+def scaled_sheet():
+    if "scaled" not in SHEETS:
+        SHEETS["scaled"] = thin_sheet(objective=Shifted(Compliance(), 1e5)).run(max_iter=2000, kkt_tol=1e-4)
+    return SHEETS["scaled"]
+
+
+def test_op9b_no_unit():
+    a, b = solved_sheet("mma"), scaled_sheet()
+    print("OP9b", b.objective / a.objective / 1e5 - 1, a.stationarity, b.stationarity)
+    assert a.iterations == b.iterations and abs(b.objective / a.objective / 1e5 - 1) < 1e-8
+    assert abs(a.stationarity / b.stationarity - 1) < 0.01
 
 
 def test_op10_the_bounds_hold():
@@ -278,14 +330,14 @@ def test_op10_the_bounds_hold():
         lo, hi = (t, hi) if (A / (xx + B)).sum() > 0.8 * f * (1 + t) else (lo, t)
     seen = []
     for _ in range(50):
-        x = np.clip(exact()[0] + rng.normal(0, 0.05, N), 0.0, 1.0)
+        x = np.clip(xx * rng.normal(1.0, 0.01, N), 0.0, 1.0)                                # near the least violation
         e = st.evaluate(x)
         for most in (200_000, 0):
             b = convex_bounds(x, e.f0, e.df0, e.g, e.dg, most)
             assert 0.0 <= b.violation <= hi * (1 + 1e-9)
             seen.append(b.violation)
     print("OP10 least violation", hi, "seen from tangents", min(seen), max(seen))
-    assert max(seen) > 0.0
+    assert max(seen) > 0.9 * hi
 
 
 # ------------------------------------------------------------------------------------------------ OP11: files

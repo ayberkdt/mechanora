@@ -53,3 +53,15 @@ A stop with `kkt` at a design that is more than 1e-3 above the bound of a convex
 ## Not here
 
 Global optima of problems that are not convex. Second-order conditions: a stationary point can be a saddle. A trust region was not needed: GCMMA only accepts steps on which its approximation is conservative.
+
+## Added after the first run, before its own first run
+
+OP1 expected an objective of second order in the residual. That holds for the stationarity, not for the slack of a constraint: what is left of the weight counts in first order. OP5's second part had a concave objective, which has no optimum an optimizer settles at; it is a convex one now. OP10 looked for the least violation at designs far from it, where tangents of 1/(x + 0.01) say nothing. OP3 found that OC took a single constraint that falls with the material and returned a meaningless design; it refuses it now, as it did with several.
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| OP1b | the four optimizers: `converged` is said only at `kkt`, and then the objective is right | 1e-4 | the residual allowed |
+| OP5 | second part with a mean square as objective, GCMMA | as registered | |
+| OP8b | OP8 with GCMMA | as registered | MMA is known to swing around optima inside the box |
+| OP9b | objective times 1e5: the same iterations and objective | 1e-8 | |
+| OP10 | designs within 1 % of the one with the least violation: the largest violation seen from tangents | above 0.9 of it | near it the bound has to say something |
