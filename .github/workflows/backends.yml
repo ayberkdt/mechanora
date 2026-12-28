@@ -171,7 +171,9 @@ jobs:
       - name: Comparison with the other codes
         run: >-
           python -m pytest tests/toporlogy/test_fe_benchmarks.py tests/toporlogy/test_mesh_model.py
-          tests/toporlogy/test_mesh_files.py -k "calculix or ngsolve or nafems" -q -rs --junitxml=codes.xml
+          tests/toporlogy/test_mesh_files.py tests/toporlogy/test_common_dynamics.py tests/toporlogy/test_motion.py
+          tests/toporlogy/test_connections.py tests/toporlogy/test_sound.py tests/toporlogy/test_wet_structures.py
+          tests/toporlogy/test_radiation.py -k "calculix or ngsolve or nafems" -q -rs --junitxml=codes.xml
       - name: Refuse a run that skipped something
         run: |
           python - <<'END'
