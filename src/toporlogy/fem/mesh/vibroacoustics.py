@@ -25,7 +25,8 @@ fluid for the last motion. That converges only while the fluid is light. For a f
 round multiplies the error by (added mass)/(mass of the structure + k Δt²/4), so no step in time is small enough for a
 fluid that is heavier than the structure. The rounds are therefore put together so that the rest becomes smallest (the
 method of generalised minimal residuals). When that does not reach its tolerance either, there is no answer but
-:class:`NotCoupled`. Both ways are there in a cycle (:meth:`WetStructure.in_turns`) and in time.
+:class:`NotCoupled`. The rest is the one of the pressure on the wet faces: a closed fluid answers a tiny error in the
+motion with a large pressure. Both ways are there in a cycle (:meth:`WetStructure.in_turns`) and in time.
 
 **In time** (:meth:`WetStructure.history`). With the time integral ψ of the pressure, p = dψ/dt,
 
@@ -147,6 +148,35 @@ def _alike_all_around(part: ElasticModel) -> StructuralModel:
                            follow=None if red.pure_selection else sp.csr_matrix(red.T))
 
 
+class _AtOnce:
+    """Solves [[S, A], [Aᵀ, Q]] with one factorization. The rows of a metal and of a gas differ by a factor of 10¹⁵ and
+    are brought to the same size first. ``fine``: twice the answer is corrected by a residual with more digits (where
+    the machine has them, 80 bits): a stiff body on a soft spring in water leaves the pressure six digits otherwise."""
+
+    def __init__(self, S: Any, A: Any, Q: Any) -> None:
+        H = sp.csr_matrix(sp.bmat([[S, A], [A.T, Q]], format="csr"))
+        self.d = 1.0 / np.sqrt(np.maximum(abs(H).max(axis=1).toarray().ravel(), 1e-300))
+        self.H = sp.csr_matrix(sp.diags(self.d) @ H @ sp.diags(self.d))
+        self.n = H.shape[0]
+        self.solver = LinearSolver(self.H, "complex_symmetric" if np.iscomplexobj(H) else "symmetric_indefinite",
+                                   "direct")
+
+    def solve(self, b: np.ndarray, fine: bool = False) -> tuple[np.ndarray, LinearReport]:
+        r = self.solver.solve(self.d * b)
+        x = r.x
+        if fine:
+            wide: Any = np.clongdouble if np.iscomplexobj(x) else np.longdouble
+            H, y, right = self.H.astype(wide), x.astype(wide), (self.d * b).astype(wide)
+            for _ in range(2):
+                y = y + self.solver.solve((right - H @ y).astype(x.dtype)).x
+            x = y.astype(x.dtype)
+        return np.asarray(self.d * x), r.report
+
+    def below_zero(self) -> int:
+        """How many eigenvalues are negative."""
+        return SpectrumCounter(self.H, sp.identity(self.n, format="csr")).below(0.0)
+
+
 @dataclass(frozen=True, eq=False)
 class _Joint:
     name: str
@@ -260,12 +290,11 @@ class WetStructure:
         if not (np.any(F) or np.any(g[free]) or np.any(given)):
             raise ModelError("nothing moves the structure or makes a sound")
         Af, n = A[:, free], S.shape[0]
-        H = sp.csr_matrix(sp.bmat([[S, Af], [Af.T, Q[free][:, free] / omega ** 2]], format="csr"))
-        rhs = np.concatenate([F - A[:, fixed] @ given[fixed], g[free] / omega ** 2])
-        r = LinearSolver(H, "complex_symmetric" if np.iscomplexobj(H) else "symmetric_indefinite", "direct").solve(rhs)
+        x, report = _AtOnce(S, Af, Q[free][:, free] / omega ** 2).solve(
+            np.concatenate([F - A[:, fixed] @ given[fixed], g[free] / omega ** 2]), fine=True)
         p = given.copy()
-        p[free] = r.x[n:]
-        return self._field(frequency, parts, Q, fixed, p, r.x[:n], F, r.report)
+        p[free] = x[n:]
+        return self._field(frequency, parts, Q, fixed, p, x[:n], F, report)
 
     def _field(self, frequency: float, parts: dict[str, Any], Q: Any, fixed: np.ndarray, p: np.ndarray,
                z: np.ndarray, F: np.ndarray, report: LinearReport, rounds: Sequence[float] = ()) -> WetField:
@@ -292,26 +321,23 @@ class WetStructure:
         own, other = (LinearSolver(m, "complex_symmetric" if np.iscomplexobj(m) else "symmetric_indefinite", "direct")
                       for m in (S, inner))
         wet = np.flatnonzero(np.asarray(abs(Af).sum(axis=0)).ravel())
-        F0 = F - A[:, fixed] @ given[fixed]
+        F0, Aw = F - A[:, fixed] @ given[fixed], Af[:, wet]
 
-        def pressure(move: np.ndarray, driven: bool) -> np.ndarray:
-            """p of the fluid for Aᵀ u on the wet nodes."""
-            b = g[free].copy() if driven else np.zeros(len(free), complex)
-            b[wet] -= omega ** 2 * move
-            return np.asarray(other.solve(b).x)
+        def motion(q: np.ndarray, driven: bool) -> np.ndarray:
+            """The structure under the pressure ``q`` on the wet nodes."""
+            return np.asarray(own.solve((F0 if driven else 0.0) - Aw @ q).x)
 
-        def structure(p: np.ndarray, driven: bool) -> np.ndarray:
-            return np.asarray(own.solve((F0 if driven else 0.0) - Af @ p).x)
+        def load(z: np.ndarray, driven: bool) -> np.ndarray:
+            return np.asarray((g[free] if driven else 0.0) - omega ** 2 * (Af.T @ z))
 
-        def once(move: np.ndarray, driven: bool) -> np.ndarray:
-            return np.asarray((Af.T @ structure(pressure(move, driven), driven))[wet])
-        move, rounds = _together(once, len(wet), complex, accelerate, rtol, most, f"at {frequency:g} Hz")
-        q = pressure(move, True)
+        def once(q: np.ndarray, driven: bool) -> np.ndarray:
+            return np.asarray(other.solve(load(motion(q, driven), driven)).x[wet])
+        q, rounds = _together(once, len(wet), complex, accelerate, rtol, most, f"at {frequency:g} Hz")
+        z = motion(q, True)
+        r = other.solve(load(z, True))
         p = given.copy()
-        p[free] = q
-        b = g[free].copy()
-        b[wet] -= omega ** 2 * move
-        return self._field(frequency, parts, Q, fixed, p, structure(q, True), F, other.solve(b).report, rounds)
+        p[free] = r.x
+        return self._field(frequency, parts, Q, fixed, p, z, F, r.report, rounds)
 
     def modes(self, k: int = 6, near: float | None = None) -> WetModes:
         """The ``k`` lowest natural frequencies above zero of both together, counted (module notes). ``near``: a
@@ -328,13 +354,12 @@ class WetStructure:
         s0 = (2.0 * np.pi * near) ** 2
         n = Ks.shape[0]
         # (K + s0 M)⁻¹ M with both lines made symmetric: the second one times −1/s0
-        H = LinearSolver(sp.bmat([[Ks + s0 * Ms, A], [A.T, -(Kf + s0 * Mf) / s0]], format="csr"),
-                         "symmetric_indefinite", "direct")
+        H = _AtOnce(Ks + s0 * Ms, A, -(Kf + s0 * Mf) / s0)
 
         def back(x: np.ndarray) -> np.ndarray:
             x = np.asarray(x).reshape(-1)
             top, low = Ms @ x[:n], Mf @ x[n:] - A.T @ x[:n]
-            return np.asarray(H.solve(np.concatenate([top, -low / s0])).x)
+            return H.solve(np.concatenate([top, -low / s0]))[0]
         want = min(k + 6, H.n - 2)
         while True:
             mu, V = spla.eigs(spla.LinearOperator((H.n, H.n), matvec=back, dtype=float), k=want, which="LM",
@@ -356,9 +381,7 @@ class WetStructure:
         while last < len(w2) and w2[last] - w2[last - 1] < 1e-5 * w2[last]:
             last += 1
         sigma = 0.5 * (w2[last - 1] + w2[last]) if last < len(w2) else 1.001 * w2[last - 1]
-        D = sp.csr_matrix(sp.bmat([[Ks - sigma * Ms, A], [A.T, (Kf - sigma * Mf) / sigma]], format="csr"))
-        d = 1.0 / np.sqrt(np.maximum(abs(D).max(axis=1).toarray().ravel(), 1e-300))
-        counted = SpectrumCounter(sp.diags(d) @ D @ sp.diags(d), sp.identity(D.shape[0], format="csr")).below(0.0)
+        counted = _AtOnce(Ks - sigma * Ms, A, (Kf - sigma * Mf) / sigma).below_zero()
         if counted != last + zero:
             raise RuntimeError(f"{last + zero} frequencies of structure and fluid together were found below "
                                f"{math.sqrt(sigma) / (2.0 * np.pi):.6g} Hz, and there are {counted}")
@@ -423,33 +446,30 @@ class WetStructure:
         low = sp.csr_matrix(2.0 / dt * Mf + Cf + 0.5 * dt * Kf)
         out = WetHistory(dt * np.arange(steps + 1), [], np.zeros((steps + 1, 4)))
         if rounds is None:
-            both = LinearSolver(sp.bmat([[top, A], [A.T, -low]], format="csr"), "symmetric_indefinite", "direct")
+            both = _AtOnce(top, A, -low)
 
             def step(r: np.ndarray, q: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
-                x = both.solve(np.concatenate([r, -q])).x
+                x = both.solve(np.concatenate([r, -q]))[0]
                 return x[:n], x[n:]
         else:
             own, other = LinearSolver(top, "spd", "direct"), LinearSolver(low, "spd", "direct")
             wet = np.flatnonzero(np.asarray(abs(A).sum(axis=0)).ravel())
-            last: list[np.ndarray] = []
+            Aw, last = A[:, wet], [np.zeros(len(wet))]
 
             def step(r: np.ndarray, q: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
-                def fluid(move: np.ndarray, driven: bool) -> np.ndarray:
-                    x = q.copy() if driven else np.zeros(len(q))
-                    x[wet] += move
-                    return np.asarray(other.solve(x).x)
-
                 def solid(p: np.ndarray, driven: bool) -> np.ndarray:
-                    return np.asarray(own.solve((r if driven else 0.0) - A @ p).x)
+                    return np.asarray(own.solve((r if driven else 0.0) - Aw @ p).x)
 
-                def once(move: np.ndarray, driven: bool) -> np.ndarray:
-                    return np.asarray((A.T @ solid(fluid(move, driven), driven))[wet])
-                move, log = _together(once, len(wet), float, rounds == "accelerated", rtol, most,
-                                      f"in step {k}, t = {k * dt:g}", last[-1] if last else None)
-                last[:] = [move]
+                def fluid(v: np.ndarray, driven: bool) -> np.ndarray:
+                    return np.asarray(other.solve((q if driven else 0.0) + A.T @ v).x)
+
+                def once(p: np.ndarray, driven: bool) -> np.ndarray:
+                    return np.asarray(fluid(solid(p, driven), driven)[wet])
+                last[0], log = _together(once, len(wet), float, rounds == "accelerated", rtol, most,
+                                         f"in step {k}, t = {k * dt:g}", last[0])
                 out.rounds.append(log)
-                p = fluid(move, True)
-                return solid(p, True), p
+                v = solid(last[0], True)
+                return v, fluid(v, True)
         u, v, a, p = np.zeros(n), np.zeros(n), np.zeros(len(free)), np.zeros(len(free))              # a: ψ, p = dψ/dt
         F, w = push(0.0)
 

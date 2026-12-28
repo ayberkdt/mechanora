@@ -34,3 +34,11 @@ Tasks A04, A05 and H05 of the [foundation plan](../../foundation_plan/AUDIT.md) 
 **What the tests can show.** That the equations of linear sound and a linear structure are solved together. No measurement is compared: not of a transmission loss, nor of a structure in water.
 
 **Not here.** Flow, waves on a free surface, sound at an angle to a wall (field incidence), porous fillings, leaks, a mesh of the fluid that moves, analysis files.
+
+## Added after the first run, before its own first run
+
+The first run (`docs/olcumler/fd_a04_ilk_kosu.txt`) showed that VA13 is badly made for an order: a push that comes at once lets the slab ring and sends a kink through the water. One more check was written for that:
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| VA17 | the slab of VA13 under a smooth push of 200 µs: velocity and pressure at 0, 0.2 and 0.5 m for steps of 8, 4 and 2 µs | 1 %; order 1.8 | closed form without a kink; second order |
