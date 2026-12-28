@@ -56,6 +56,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
+from scipy.integrate import trapezoid
 from scipy.linalg import solve_banded
 
 from toporlogy.core.laminate import Laminate, Ply
@@ -112,7 +113,7 @@ class CoreCurve:
         if not 0.0 <= strain <= self.strain[-1]:
             raise ValueError(f"the test ends at the strain {self.strain[-1]:g}")
         e = np.array([v for v in self.strain if v < strain] + [strain])
-        return float(np.trapezoid(np.interp(e, self.strain, self.stress), e))
+        return float(trapezoid(np.interp(e, self.strain, self.stress), e))
 
 
 @dataclass(frozen=True)
@@ -234,7 +235,7 @@ class SandwichBeam:
         band[:, 0], band[0, 1], rhs[0] = [0.0, 1.0, 0.0], 0.0, 0.0                               # g = 0 in the middle
         band[2, -2] = 2.0 * k                                                                    # g' = 0 at the end
         g = solve_banded((1, 1), band, rhs)
-        return float(np.trapezoid(g[:n + 1], at))
+        return float(trapezoid(g[:n + 1], at))
 
     def stiffness(self, test: Bending) -> float:
         """Load over the deflection in the middle, at the start."""

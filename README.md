@@ -58,8 +58,9 @@ is built by [`test_readme_workflow.py`](tests/toporlogy/test_readme_workflow.py)
   ([below](#structural-dynamics));
 - **analysis of a part:** from a drawing, a solid made of shapes or a mesh file to stresses, temperatures and natural
   frequencies, with a mesh that is refined where the estimated error asks for it and a verdict for every limit; loads
-  that come and go on metals that yield and rubber, buckling, crooked parts, limit loads and what comes after them
-  ([below](#analysing-a-part));
+  that come and go on metals that yield and rubber, buckling, crooked parts, limit loads and what comes after them;
+  parts that touch, slide, are bolted or hit each other; vibration of assemblies; cracks that grow and parts that
+  break; what a result may be off by, source by source ([below](#analysing-a-part));
 - **frames:** bars and beams with shear, oblique sections and pinned ends (`fem.frame`);
 - **heat and flow:** steady conduction with convection and radiation from surfaces that follow the design, transient
   heat, laminar flow, conjugate heat transfer, and thermoelasticity with the temperature of the design;
