@@ -2,23 +2,23 @@
  "schema": 1,
  "runs": [
   {
-   "date": "2026-12-27",
+   "date": "2026-12-28",
    "python": "3.13.18",
    "system": "Linux",
    "numpy": "2.5.5",
    "scipy": "1.18.1",
    "torch": "2.16.0+cu132",
-   "commit": "b17678a"
+   "commit": "2676788"
   },
   {
-   "date": "2026-12-27",
+   "date": "2026-12-28",
    "python": "3.11.18",
    "system": "Linux",
    "numpy": "1.26.4",
    "scipy": "1.12.0",
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
-   "commit": "b17678a"
+   "commit": "2676788"
   }
  ],
  "claims": [
@@ -824,11 +824,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.core.phase_field is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "delamination_dcb",
@@ -3557,16 +3555,9 @@
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.solvers.modal_test",
-    "no confirmed run of toporlogy.execution.part_modal_test",
-    "no result of tests/toporlogy/test_modal_test.py::test_mt4_modes_from_responses[0.01]",
-    "no result of tests/toporlogy/test_modal_test.py::test_mt12_against_another_code",
-    "no result of tests/toporlogy/test_modal_test.py::test_mt5_a_window_is_part_of_the_sum",
-    "no result of tests/toporlogy/test_modal_test.py::test_mt9_from_a_file"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "breaking_parts",
@@ -3628,17 +3619,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.core.phase_field is not the code of the confirmed run",
-    "no confirmed run of toporlogy.fem.mesh.breaking",
-    "no confirmed run of toporlogy.execution.part_breaking",
-    "no result of tests/toporlogy/test_breaking.py::test_br4_a_long_crack",
-    "no result of tests/toporlogy/test_breaking.py::test_br1_br2_a_bar[False]",
-    "no result of tests/toporlogy/test_breaking.py::test_br1_br2_a_bar[True]",
-    "no result of tests/toporlogy/test_breaking.py::test_br5_against_a_crack_band"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "vibration_of_parts",
@@ -5002,12 +4985,9 @@
    "not_shown": "LE10 is 1.8 % away on the mesh of the file. The target of LE11 is itself 0.6 % away from the converged value. Benchmarks for plasticity, contact and shells.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.execution.analyse is not the code of the confirmed run",
-    "toporlogy.configuration.analysis is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "heat_in_parts",
@@ -5248,11 +5228,9 @@
    "not_shown": "Creep and other laws that act over time in a hot part; a Poisson's ratio that changes; a measured part.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.configuration.analysis is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "part_life",

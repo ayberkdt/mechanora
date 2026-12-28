@@ -2,7 +2,7 @@
 
 Hiçbir iddiada "doğrulandı" alanı yoktur. Durum, zincirden, eldeki kodun özetinden ve son onaylı koşudan her seferinde yeniden türetilir: kod ya da test değiştiyse `stale`, bir halka eksikse ya da test geçmediyse `incomplete`, ikisi de yoksa `grounded`. Yalnız sonuncusu VERIFIED diye yazılır ve yalnız iddianın kapsamı içinde geçerlidir. Yeniden üretim: `python -m toporlogy.configuration.claims --write docs`.
 
-Son onaylı koşu: date 2026-12-27, python 3.13.18, system Linux, numpy 2.5.5, scipy 1.18.1, torch 2.16.0+cu132, commit b17678a; date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit b17678a.
+Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, scipy 1.18.1, torch 2.16.0+cu132, commit 2676788; date 2026-12-28, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2676788.
 
 | İddia | Durum | Ölçülen | Kanıtın türü |
 |:---|:---|:---|:---|
@@ -16,7 +16,7 @@ Son onaylı koşu: date 2026-12-27, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`chaboche_update`](#chaboche_update) | VERIFIED in its scope | 3.2e-13; 5.6e-9 | external_solver, gradient |
 | [`finite_j2`](#finite_j2) | VERIFIED in its scope | 2.2e-13; 1.1e-12; 3.9e-9; 1.6e-12; 0.4905; 7.0e-12 | analytic, gradient, external_solver, internal_oracle |
 | [`ellipticity_limits`](#ellipticity_limits) | VERIFIED in its scope | 4.7e-7; 3.6e-7; 2.109 | analytic, published |
-| [`phase_field_energy`](#phase_field_energy) | NOT VERIFIED | 2.60e-3; 1.95e-3; 1.3e-10 | analytic, gradient |
+| [`phase_field_energy`](#phase_field_energy) | VERIFIED in its scope | 2.60e-3; 1.95e-3; 1.3e-10 | analytic, gradient |
 | [`delamination_dcb`](#delamination_dcb) | VERIFIED in its scope | 2.22e-3; 2.97e-5 | analytic |
 | [`open_hole_strength`](#open_hole_strength) | VERIFIED in its scope | +0.3 %; −1.2 %; 2.1e-14 | experimental, internal_oracle |
 | [`notched_laminate`](#notched_laminate) | VERIFIED in its scope | +7.9; +3.4 %; +0.4 % | experimental, analytic |
@@ -55,8 +55,8 @@ Son onaylı koşu: date 2026-12-27, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`layered_walls`](#layered_walls) | VERIFIED in its scope | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
 | [`stress_intensities`](#stress_intensities) | VERIFIED in its scope | 4.5; 0.9915; 0.994; 0.59 | analytic, published, internal_oracle |
 | [`crack_growth`](#crack_growth) | VERIFIED in its scope | +0.57; 53.11; -3.4e-4 | analytic, internal_oracle |
-| [`modes_of_a_test`](#modes_of_a_test) | NOT VERIFIED | 1.02; 1.1e-4; 0.88; 66.006 | analytic, external_solver, internal_oracle |
-| [`breaking_parts`](#breaking_parts) | NOT VERIFIED | 0.997; 1.0086; +2.4 | analytic, internal_oracle |
+| [`modes_of_a_test`](#modes_of_a_test) | VERIFIED in its scope | 1.02; 1.1e-4; 0.88; 66.006 | analytic, external_solver, internal_oracle |
+| [`breaking_parts`](#breaking_parts) | VERIFIED in its scope | 0.997; 1.0086; +2.4 | analytic, internal_oracle |
 | [`vibration_of_parts`](#vibration_of_parts) | VERIFIED in its scope | 7e-5; 0.77; 2e-6; 0.98 | external_solver, analytic, internal_oracle |
 | [`effective_cells`](#effective_cells) | VERIFIED in its scope | 1.0e-13; 6.5e-14; 2.000006; 5e-14 | analytic, internal_oracle |
 | [`numbers_that_scatter`](#numbers_that_scatter) | VERIFIED in its scope | 0.1238; 5.2; 39 | analytic, internal_oracle |
@@ -74,10 +74,10 @@ Son onaylı koşu: date 2026-12-27, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`material_calibration`](#material_calibration) | VERIFIED in its scope | 1.1e-04; 3.14; 3.1e-10; 4; 1e-7 | analytic, internal_oracle |
 | [`drawn_meshes`](#drawn_meshes) | VERIFIED in its scope | 28; 2.02; 5.007; 3.03 | analytic |
 | [`filled_solids`](#filled_solids) | VERIFIED in its scope | 9.32; 0.2; 98.5 | analytic |
-| [`public_benchmarks`](#public_benchmarks) | NOT VERIFIED | 92.61; 44.618; 92.658 | published, external_solver |
+| [`public_benchmarks`](#public_benchmarks) | VERIFIED in its scope | 92.61; 44.618; 92.658 | published, external_solver |
 | [`heat_in_parts`](#heat_in_parts) | VERIFIED in its scope | 18.2536; 2.09; 0.2; 2.5e-7 | analytic, external_solver |
 | [`heat_in_time`](#heat_in_time) | VERIFIED in its scope | 8.8e-8; 0.27; 1.99; 0.13; 4.4e-16; 0.16 | analytic, internal_oracle, external_solver |
-| [`thermal_stress`](#thermal_stress) | NOT VERIFIED | 8.3e-13; 0.34; 0.30; 0.016; 2.00 | analytic, external_solver |
+| [`thermal_stress`](#thermal_stress) | VERIFIED in its scope | 8.3e-13; 0.34; 0.30; 0.016; 2.00 | analytic, external_solver |
 | [`part_life`](#part_life) | VERIFIED in its scope | 0; 0; 2.3e-13; 5747; 5.6e-6; 0.9895 | external_solver, internal_oracle, analytic |
 | [`cad_meshes`](#cad_meshes) | VERIFIED in its scope | 1.2e-4; 0.98; 0.166 | analytic, internal_oracle |
 | [`nearly_incompressible`](#nearly_incompressible) | VERIFIED in its scope | 2.2e-14; 0.62; 0.301; 2.1e-15; 0.76 | external_solver, analytic, gradient, internal_oracle |
@@ -282,7 +282,7 @@ The stretch at which a hyperelastic law loses strong ellipticity is found where 
 
 The phase-field model of a crack dissipates the given fracture energy, and its residuals and tangents are derivatives of one energy.
 
-**NOT VERIFIED** (`stale`): toporlogy.core.phase_field is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** integral(g(d) psi+ + psi- + Gc / c_w (w(d) / l + l |grad d|^2)), AT1: w = d, c_w = 8/3; AT2: w = d^2, c_w = 2 (`docs/foundations/prereg/ASM_P1_phase_field.md`)
 - **Kaynak:** C. Miehe, F. Welschinger, M. Hofacker (2010), not read: split of the energy
@@ -1042,7 +1042,7 @@ A crack in the plane that is lengthened mesh by mesh goes the way of the largest
 
 Frequencies, dampings and shapes of a vibration test, each with the error bar that its scatter gives, and the number of a calculation that would agree with them.
 
-**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.solvers.modal_test; no confirmed run of toporlogy.execution.part_modal_test; no result of tests/toporlogy/test_modal_test.py::test_mt4_modes_from_responses[0.01]; no result of tests/toporlogy/test_modal_test.py::test_mt12_against_another_code; no result of tests/toporlogy/test_modal_test.py::test_mt5_a_window_is_part_of_the_sum; no result of tests/toporlogy/test_modal_test.py::test_mt9_from_a_file
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** H(s) = sum(A/(s - p) + A*/(s - p*)) + L/s^2 + U, seen through the autocorrelation of the window; min over p of sum |H - H_measured|^2/variance (`docs/foundations/prereg/FD_D06_modal_test.md`)
 - **Kaynak:** J. S. Bendat, A. G. Piersol (2010), not read; P. D. Welch (1967), not read; G. H. Golub, V. Pereyra (1973), not read; G. Schwarz (1978), not read
@@ -1062,7 +1062,7 @@ Frequencies, dampings and shapes of a vibration test, each with the error bar th
 
 The largest load of a brittle part and the way it breaks follow from its strength and the energy that a crack takes, whatever the width of the crack in the mesh.
 
-**NOT VERIFIED** (`stale`): toporlogy.core.phase_field is not the code of the confirmed run; no confirmed run of toporlogy.fem.mesh.breaking; no confirmed run of toporlogy.execution.part_breaking; no result of tests/toporlogy/test_breaking.py::test_br4_a_long_crack; no result of tests/toporlogy/test_breaking.py::test_br1_br2_a_bar[False]; no result of tests/toporlogy/test_breaking.py::test_br1_br2_a_bar[True]; no result of tests/toporlogy/test_breaking.py::test_br5_against_a_crack_band
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** min over d of integral(g(d) lam^2 <s1>^2/(2E)) + (G/pi) integral((2d - d^2)/l + l |grad d|^2), with lam such that the crack has the energy of the step (`docs/foundations/prereg/FD_F07_breaking.md`)
 - **Kaynak:** J.-Y. Wu (2017), not read
@@ -1412,7 +1412,7 @@ A solid that is joined and cut from shapes is filled with tetrahedra that fit to
 
 Analysis files reach the published values of four NAFEMS benchmarks for stresses and natural frequencies, and the converged values that another code gives for them.
 
-**NOT VERIFIED** (`stale`): toporlogy.execution.analyse is not the code of the confirmed run; toporlogy.configuration.analysis is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** LE1, LE10, LE11: a stress at a point; FV32: six frequencies (`docs/foundations/prereg/GA10_benchmarks.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1473,7 +1473,7 @@ The temperatures of a part in time, with a conductivity and a heat capacity that
 
 A warm part whose expansion, modulus and yield stress depend on the temperature has no stress when it is free, and the stresses and displacements of closed solutions and of CalculiX when it is not.
 
-**NOT VERIFIED** (`stale`): toporlogy.configuration.analysis is not the code of the confirmed run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** strain = int_{T_ref}^{T} alpha dT, sigma = D(T) (eps - strain) (`docs/foundations/prereg/FD_H02_thermal_stress.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
