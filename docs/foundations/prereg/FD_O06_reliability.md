@@ -59,3 +59,12 @@ That the probabilities are those of the distributions given. Not that a load, a 
 ## Not here
 
 Second-order corrections. Random geometry (the erosion and dilation of `robust.py` is something else). Dependence on time: a load that comes back a thousand times has a thousand chances.
+
+## Added after the first run, before its own first run
+
+The first run took ten minutes: SciPy builds a distribution object for every quantile. The marginals are written out now (`_marginal`), with their derivatives, and without the share of the distribution, which has no digits left in the upper tail. All checks were run again.
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| RB9b | RB9 with p = 1 (convex: a mean and a CVaR of convex functions are convex) and GCMMA to a first-order residual of 2e-3 | 0.2 % | what is left is the difference between 64 draws and all of them |
+| RB13 | marginals of five distributions with two correlations against `ParameterSpace.transform` at 400 points; slopes against differences; 9 and 12 standard deviations out against the closed form | 1e-9; 1e-7; 1e-9 | the same distributions in another writing |

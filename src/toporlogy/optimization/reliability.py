@@ -37,36 +37,57 @@ from dataclasses import dataclass, replace
 import numpy as np
 from scipy import stats
 from scipy.optimize import brentq
+from scipy.special import ndtr, ndtri
 import torch
 
 from toporlogy.optimization.compose import Displacement
 from toporlogy.optimization.pareto import CaseCompliance
 from toporlogy.optimization.responses import Compliance, EvalContext, Response, meaning_of_parts
-from toporlogy.optimization.uq import Estimate, ParameterSpace, exceedance_probability
+from toporlogy.optimization.uq import Estimate, Parameter, ParameterSpace, exceedance_probability
 from toporlogy.references import cite
 
 __all__ = ["DesignPoint", "FailureReport", "ReliableResponse", "UncertainLimit", "design_points",
            "failure_probability", "judge_probability", "worst_at_distance"]
 
 Limit = Callable[[torch.Tensor], torch.Tensor]
-_STEP = 1e-4                                         # for the derivative of the marginals, in standard deviations
 
 
 # ------------------------------------------------------------------------------------------------ standard normal space
+def _marginal(p: Parameter, s: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(ξ, dξ/ds) of a parameter for standard normal scores ``s``: the quantile of the share Φ(s), written without the
+    share itself, which has no digits left in the upper tail."""
+    if p.kind == "fixed":
+        return np.full(s.shape, p.nominal), np.zeros(s.shape)
+    phi = np.exp(-0.5 * s * s) / math.sqrt(2.0 * math.pi)
+    if p.kind == "uniform":
+        return p.loc + p.scale * ndtr(s), p.scale * phi
+    log = p.kind == "lognormal"
+    ends = [math.log(v) if log and v > 0.0 else -math.inf if log else v for v in (p.lower, p.upper)]
+    a, b = ((v - p.loc) / p.scale for v in ends)
+    w = float(ndtr(b) - ndtr(a))
+    x = np.where(s <= 0.0, ndtri(ndtr(a) + ndtr(np.minimum(s, 0.0)) * w),
+                 -ndtri(ndtr(-b) + ndtr(-np.maximum(s, 0.0)) * w))
+    slope = p.scale * w * phi * math.sqrt(2.0 * math.pi) * np.exp(0.5 * x * x)
+    v = p.loc + p.scale * x
+    return (np.exp(v), np.exp(v) * slope) if log else (v, slope)
+
+
+def _mix(space: ParameterSpace) -> np.ndarray:
+    return np.eye(space.dim) if space.correlation is None else np.linalg.cholesky(space.correlation)
+
+
 def _values(space: ParameterSpace, z: np.ndarray) -> np.ndarray:
-    """Parameter values of points (n, d) of the standard normal space."""
-    u = np.clip(stats.norm.cdf(np.atleast_2d(z)), 2.0 ** -53, 1.0 - 2.0 ** -53)
-    return space.transform(u)
+    """Parameter values of points (n, d) of the standard normal space (those of :meth:`ParameterSpace.transform`)."""
+    s = np.atleast_2d(z) @ _mix(space).T
+    return np.column_stack([_marginal(p, s[:, j])[0] for j, p in enumerate(space.parameters)])
 
 
 def _chain(space: ParameterSpace, z: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """(ξ, ∂ξ/∂z) at one point ``z`` (d,). Free of the copula the marginals depend on one score each."""
-    L = np.eye(space.dim) if space.correlation is None else np.linalg.cholesky(space.correlation)
+    """(ξ, ∂ξ/∂z) at one point ``z`` (d,)."""
+    L = _mix(space)
     s = L @ z
-    free = replace(space, correlation=None)
-    xi = _values(free, s)[0]
-    slope = (_values(free, s + _STEP)[0] - _values(free, s - _STEP)[0]) / (2.0 * _STEP)
-    return xi, slope[:, None] * L
+    q = [_marginal(p, s[j:j + 1]) for j, p in enumerate(space.parameters)]
+    return np.array([v[0] for v, _ in q]), np.array([[k[0]] for _, k in q]) * L
 
 
 class _InScores:
