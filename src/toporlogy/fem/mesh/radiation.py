@@ -148,22 +148,21 @@ def _seen(P: np.ndarray, n: np.ndarray, X: np.ndarray) -> np.ndarray:
     r = X - P
     h = r @ n
     a, b, ha, hb = r, np.roll(r, -1, axis=1), h, np.roll(h, -1, axis=1)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        cross = a + (ha / (ha - hb))[..., None] * (b - a)
     ina, inb = ha > 0.0, hb > 0.0
+    cross = a + (ha / np.where(ina != inb, ha - hb, 1.0) * (ina != inb))[..., None] * (b - a)             # at the plane
 
     def turn(p: np.ndarray, q: np.ndarray) -> np.ndarray:
         c = np.cross(p, q)
         size = np.linalg.norm(c, axis=-1)
         return np.where(size > 0.0, np.arctan2(size, np.einsum("...i,...i->...", p, q)) * (c @ n) / np.where(
             size > 0.0, size, 1.0), 0.0)
-    p, q = np.where(ina[..., None], a, np.nan_to_num(cross)), np.where(inb[..., None], b, np.nan_to_num(cross))
+    p, q = np.where(ina[..., None], a, cross), np.where(inb[..., None], b, cross)
     total = np.where(ina | inb, turn(p, q), 0.0).sum(axis=1)
     leave, come = ina & ~inb, ~ina & inb
     split = leave.any(axis=1)
     if split.any():
         at = np.arange(len(X))
-        out, back = np.nan_to_num(cross)[at, leave.argmax(axis=1)], np.nan_to_num(cross)[at, come.argmax(axis=1)]
+        out, back = cross[at, leave.argmax(axis=1)], cross[at, come.argmax(axis=1)]
         total = total + np.where(split, turn(out, back), 0.0)
     return np.asarray(np.abs(total) / (2.0 * np.pi))
 
@@ -244,8 +243,8 @@ def _visible(X: np.ndarray, P: np.ndarray, dA: np.ndarray, n: np.ndarray, both: 
             with np.errstate(divide="ignore", invalid="ignore"):
                 x, y = np.einsum("pli,pli->pl", s, c) / det, np.einsum("pli,pli->pl", d, q) / det
                 z = np.einsum("pi,pli->pl", e2[t], q) / det
-            hit = (np.abs(det) > 1e-14 * size ** 3) & (x >= -1e-9) & (y >= -1e-9) & (x + y <= 1.0 + 1e-9) & (
-                z > 1e-9) & (z < 1.0 - 1e-9)
+                hit = (np.abs(det) > 1e-14 * size ** 3) & (x >= -1e-9) & (y >= -1e-9) & (x + y <= 1.0 + 1e-9) & (
+                    z > 1e-9) & (z < 1.0 - 1e-9)
             np.logical_or.at(blocked, p, hit)
         total = w.sum(axis=1)
         free = (w * ~blocked).sum(axis=1)

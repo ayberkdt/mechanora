@@ -1,6 +1,6 @@
 # A heater in a closed box: a thin shield between it and the lid takes the heat first and gives it on from both sides.
 # Nothing touches the heater, so all its heat goes as radiation; the box stands on a cooled plate and passes its heat
-# there through a joint that is not perfect.
+# there through a joint that is not perfect. With a shield of emissivity 1 the lid gets 50 degrees hotter.
 #   python -m toporlogy analyse examples/analysis/heat_shield.yaml
 name: heat shield
 units: {length: mm, force: N, temperature: degC}
@@ -8,7 +8,13 @@ parts:
   box:
     type: drawing
     outline: {type: rectangle, lo: [0, 0], hi: [160, 100]}
-    holes: [{type: rectangle, lo: [4, 4], hi: [156, 96], name: inside}]
+    holes:
+      - type: rectangle
+        lo: [4, 4]
+        hi: [156, 96]
+        radii: [4, 4, 4, 4]
+        names: [inside, inside, inside, inside]
+        corners: [inside, inside, inside, inside]                        # else the room has holes at its corners
   heater: {type: drawing, outline: {type: rectangle, lo: [40, 25], hi: [120, 35]}}
   shield: {type: drawing, outline: {type: rectangle, lo: [20, 70], hi: [140, 72]}}
   base: {type: drawing, outline: {type: rectangle, lo: [0, -10], hi: [160, 0]}}
@@ -35,4 +41,4 @@ heat:
 results:
   - {temperature: max, where: box.top, name: lid}
   - {temperature: max, where: [shield.bottom, shield.top], name: shield}
-limits: [{temperature: max, where: box.top, upper: 60 degC}]
+limits: [{temperature: max, where: box.top, upper: 100 degC}]

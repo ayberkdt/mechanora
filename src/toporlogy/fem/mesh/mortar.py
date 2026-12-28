@@ -39,7 +39,7 @@ from toporlogy.fem.mesh.quadrature import rule
 from toporlogy.fem.mesh.reference import ReferenceElement, get
 from toporlogy.references import cite
 
-__all__ = ["arms_over", "clip_convex", "mortar_pairs", "mortar_weights", "nearest_on_facets"]
+__all__ = ["arms_over", "clip_convex", "common_points", "mortar_pairs", "mortar_weights", "nearest_on_facets"]
 
 _ALPHA = 0.2
 _SOUND = 2.5                                        # largest ∫|ψ| / ∫ψ of a facet against a wholly covered one
@@ -95,6 +95,21 @@ def mortar_pairs(facet: str, Xs: np.ndarray, slave: np.ndarray, Xm: np.ndarray, 
     around_node = sp.csr_matrix((each[f], (at[slave[f, a]], f)), shape=(n, len(slave)))
     total = np.maximum(np.asarray(around_node.sum(axis=1)).ravel(), 1e-300)
     return nodes, A, B, area, sp.csr_matrix(sp.diags(1.0 / total) @ around_node @ sp.diags(1.0 / each) @ to)
+
+
+def common_points(facet: str, Xs: np.ndarray, slave: np.ndarray, Xm: np.ndarray, master: np.ndarray, tol: float
+                  ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Points and weights of an integral over what two faces have in common (module notes): (points, weights, shape
+    functions of the slave facet and of the master facet at each point, numbers of these facets). Empty where the faces
+    are farther apart than ``tol``."""
+    ref = get(facet)
+    A, B = Xs[slave], Xm[master]
+    s, m = _near(ref, A, B, tol)
+    if not len(s):
+        z = np.zeros((0, ref.n_nodes))
+        return np.zeros((0, A.shape[2])), np.zeros(0), z, z, np.zeros(0, int), np.zeros(0, int)
+    P, W, own, xi, eta, _ = (_pieces_line if ref.cell == "line" else _pieces_face)(ref, A, B, s, m, tol)
+    return P, W, ref.shape(xi), ref.shape(eta), s[own], m[own]
 
 
 def _weights(facet: str, Xs: np.ndarray, slave: np.ndarray, Xm: np.ndarray, master: np.ndarray, tol: float, around: bool

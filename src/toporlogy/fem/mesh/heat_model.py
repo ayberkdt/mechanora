@@ -46,12 +46,13 @@ from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.history import StepRejected
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import ModelError, OnMesh, Where
-from toporlogy.fem.mesh.mortar import nearest_on_facets
+from toporlogy.fem.mesh.mortar import common_points
 from toporlogy.fem.mesh.nonlinear_heat import CAPACITY_UNITS, CONDUCTIVITY_UNITS, NonlinearHeat
 from toporlogy.fem.mesh.problem import Dirichlet, HeatProblem
 from toporlogy.fem.mesh.quadrature import QuadratureRule, rule
 from toporlogy.fem.mesh.radiation import STEFAN_BOLTZMANN, SurfaceExchange, Surroundings
 from toporlogy.fem.mesh.recovery import ErrorEstimate, smooth_field
+from toporlogy.fem.mesh.reference import get
 
 __all__ = ["HeatHistory", "HeatModel", "HeatSolution"]
 
@@ -229,24 +230,29 @@ class HeatModel(OnMesh):
                              f"{self.zero:g} lies below absolute zero")
 
     def joint(self, one: Where, other: Where, h: float, name: str | None = None, reach: float = 0.1) -> HeatModel:
-        """Heat h (T_other − T_one) per area across the faces ``one`` and ``other`` of parts that touch; the meshes need
-        not match. ``reach``: how far apart they may be, in sizes of a facet."""
+        """Heat h (T_other − T_one) per area across the faces ``one`` and ``other`` of parts that touch, where they lie
+        on each other; the meshes need not match. ``reach``: how far apart they may be, in sizes of a facet."""
         if not (np.isfinite(h) and h > 0.0):
             raise ModelError(f"joint: a conductance > 0 is required, got {h!r}")
-        a, b = self.facets(one), self.facets(other)
         ref = self.mesh.ref.facet_element
         assert ref is not None
-        fg, a = self.problem.facet_geometry(a)
-        there = self.mesh.facet_nodes(b)
-        which, N, far, size = nearest_on_facets(ref, self.mesh.points[there], fg.x.reshape(-1, self.dim))
-        if (far > reach * size).any():
-            raise ModelError(f"joint: the faces are up to {far.max():.3g} apart, more than {reach:g} times the size of "
-                             "a facet")
-        w = h * fg.dS.reshape(-1) * (self.thickness if self.dim == 2 else 1.0)
-        mine = np.repeat(self.mesh.facet_nodes(a), fg.x.shape[1], axis=0)
-        rows = np.repeat(np.arange(len(w)), mine.shape[1] + N.shape[1])
-        D = sp.csr_matrix((np.hstack([np.tile(fg.N, (len(a), 1)), -N]).ravel(),
-                           (rows, np.hstack([mine, there[which]]).ravel())), shape=(len(w), self.mesh.n_nodes))
+        fg, a = self.problem.facet_geometry(self.facets(one))
+        mine, there = self.mesh.facet_nodes(a), self.mesh.facet_nodes(self.facets(other))
+        X, nv = self.mesh.points, get(ref).n_vertices
+        ends = np.concatenate([X[mine[:, :nv]], X[there[:, :nv]]])
+        size = float(np.linalg.norm(ends - ends.mean(axis=1, keepdims=True), axis=2).max())
+        P, w, N, M, i, j = common_points(ref, X, mine, X, there, reach * size)
+        if not len(w):
+            raise ModelError(f"joint: the two faces do not lie on each other; they may be {reach * size:.3g} apart")
+        flat = np.linalg.norm(ends[:len(a), 1] - ends[:len(a), 0], axis=1) if nv == 2 else 0.5 * sum(
+            np.linalg.norm(np.cross(ends[:len(a), k] - ends[:len(a), 0], ends[:len(a), k + 1] - ends[:len(a), 0]), axis=1)
+            for k in range(1, nv - 1))
+        true = self.problem.facet_geometry(a, flat=True)[0].dS.sum(axis=1)                     # of curved facets
+        w = h * w * (true / flat)[i] * (2.0 * np.pi * P[:, 0] if self.around else self.thickness if self.dim == 2
+                                        else 1.0)
+        rows = np.repeat(np.arange(len(w)), 2 * N.shape[1])
+        D = sp.csr_matrix((np.hstack([N, -M]).ravel(), (rows, np.hstack([mine[i], there[j]]).ravel())),
+                          shape=(len(w), self.mesh.n_nodes))
         B = sp.csr_matrix(D.T @ sp.diags(w) @ D)
         self.problem.bond(B)
         self._joints.append((self._label(name or (f"{one} to {other}" if isinstance(one, str) and isinstance(other, str)

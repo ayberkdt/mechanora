@@ -108,7 +108,7 @@ SAYS: dict[str, dict[str, str]] = {
     "boundary": {
         "temperature": "holds the temperature", "convection": "heat `h` (ambient − T) per area",
         "flux": "heat per area into the part",
-        "radiation": "heat `emissivity` σ (surroundings⁴ − T⁴) per area, absolute temperatures, from large "
+        "radiation": "heat `emissivity` sigma (`surroundings`^4 - T^4) per area, absolute temperatures, from large "
                      "surroundings; needs `units`",
         "room": "faces that see each other, each {`where`, `emissivity`}, with what stands between them; they close a "
                 "room, or their openings show the `surroundings`"},

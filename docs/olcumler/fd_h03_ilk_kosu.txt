@@ -1,0 +1,148 @@
+RD1 opposite 1.0 0.0 0.41421356237309515 -1.1102230246251565e-16
+RD1 opposite 0.2 0.0 0.8198039027185571 0.0
+RD1 opposite 0.5 0.7 0.3173173253714699 4.440892098500626e-16
+RD1 corner 0.21690481051546995 2.220446049250313e-16
+RD1 past a strip 0.2288080366460673 1.6067890185045286e-05 159
+RD1 past a strip 0.27081572235226786 -9.035335000628919e-06 140
+.RD2 opposite False 1.0 0.1998248956983875 4.1115713056427694e-08
+RD2 opposite False 0.25 0.6320364300138603 -5.625602206293934e-08
+RD2 corner False 0.1461866791057133 2.0718801563290867e-07
+.RD2 opposite True 1.0 0.1998248956983875 2.0856194549168094e-08
+RD2 opposite True 0.25 0.6320364300138603 -7.639589572061567e-08
+RD2 corner True 0.1461866791057133 1.1063789440157734e-08
+.RD3 0.10185894739212126 0.1998248956983875 [-0.0008197929360952427, 0.000292606506441917] 2601
+.RD4 [(0.00016461961690039661, 0.00016461961322451757), (4.477269801628214e-05, 4.477269679624765e-05), (4.934751947072158e-07, 2.6587609803610666e-07), (4.190334768061632e-08, 5.721218056089627e-08)]
+.RD5 (0.8, 0.3) (31829.828500186704, -8897.813821579446) [0.0027744021313078258, 0.0007105748366723145, 0.0001786262253249543, 4.4718202142666735e-05] [1.9651184069046959, 1.9920426921086034, 1.9980098157005104]
+RD5 (1.0, 1.0) (54156.01133246056, -34994.658707804236) [3.2244432048069793e-15, 2.687036004005816e-16, 2.687036004005816e-16, 2.687036004005816e-16] [3.584962500721156, 0.0, 0.0]
+RD5 (1.0, 0.05) (31162.419968267568, -1749.7329353902132) [0.00472973512768101, 0.0012073832570887746, 0.0003032479846087568, 7.589983400551874e-05] [1.9698756923256762, 1.9933137380827852, 1.9983294216485425]
+.FRD6 cube 1.0000000000000007 0.16000000000000014 0.16 {'reciprocity': 0.0005587328701239981, 'row': 0.006314080678517575} 1578
+.RD7 slab 927.003950452064 -2.1094237467877974e-15 {'left': 811.7160709730501, 'right': -811.7160709730497} 2.8011478837750053e-16
+RD7 fin -3.153308737502414e-05 0.0017827407406230122 527.9276660083505
+.RD8 725.3775482891866 1.883458461523901 1.8579012683251221 4.378506907551773e-10
+.RD9 2.3387269914768e-11
+RD9 2.2141784476559773e-11
+.RD10 4.57987734613352e-15 345.56962025316454 -1.609237187949475e-10 1.6046897144406103e-10 555.6911536961652 4000
+.RD11 slabs 0.0029062857868211722 -3.9953166131034834e-07 {'heat': -4.347824349862413, 'area': 0.0010000000000000002, 'drop': -8.695648699724824, 'resistance': 1.9999999999999996}
+FRD12 grid 1.1368683772161603e-13
+FRD13 1.0 3.38074976755665e-16 3.9478015301241953e-10 1.9734685339695972e-09 4.366801783094006e-16
+RD13 0.2 7.214137506739116e-16 3.9478015301241953e-10 0.01888652675111039 7.450851393678993e-16
+.RD14 [906.63529118 418.20544771] [906.7007551  418.31589796] 0.14586959708748282 {'hot': 27905.069654538514, 'cold': -5785.91586329127, 'enclosure: face 1': -27905.0696545385, 'enclosure: face 2': 5785.915863291109}
+.F.
+=================================== FAILURES ===================================
+________________ test_rd6_tubes_and_the_view_past_the_inner_one ________________
+tests/toporlogy/test_radiation.py:155: in test_rd6_tubes_and_the_view_past_the_inner_one
+    h = HeatModel(m, 2.0).held(at(r[0]), 900.0, "hot").held(at(r[3]), 300.0, "cold").enclosure([(at(r[1]), 0.7), (at(r[2]), 0.4)])
+        ^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/heat_model.py:116: in __init__
+    self.problem = HeatProblem(mesh, self._tensor(np.nan_to_num(self.k, nan=1.0)), self.thickness, around=around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:595: in __init__
+    super().__init__(mesh, 1, thickness, degree, solver, around)
+src/toporlogy/fem/mesh/problem.py:164: in __init__
+    g = self.at(q, piece)
+        ^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:203: in at
+    g = kn.geometry(self.ref, self.mesh.cell_points(cells), q, cells=cells)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/kernels.py:149: in geometry
+    check_jacobian(np.concatenate([detJ, np.linalg.det(Jn)], axis=1), element_scale(ref, X), cells)
+src/toporlogy/fem/mesh/kernels.py:88: in check_jacobian
+    raise InvertedElementError(f"{int(neg.sum())} inverted cell(s){what} (detJ < 0 at a quadrature point or "
+E   toporlogy.fem.mesh.kernels.InvertedElementError: 24 inverted cell(s) (detJ < 0 at a quadrature point or node), first: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; min detJ/s_e = -9.988e-02
+_______________________________ test_rd11_joints _______________________________
+tests/toporlogy/test_radiation.py:266: in test_rd11_joints
+    assert np.abs(s.T - exact).max() < 1e-9 * 400 and abs(j["heat"] / -q - 1) < 1e-9 and abs(j["drop"] * H * A / -q - 1) < 1e-9
+E   AssertionError: assert (np.float64(0.0029062857868211722) < (1e-09 * 400))
+E    +  where np.float64(0.0029062857868211722) = <built-in method max of numpy.ndarray object at 0x7fe5ea70b2d0>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7fe5ea70b2d0> = array([0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00,\n       0.00000000e+00, 2.36491819e-05, 1.702855...0.00000000e+00, 0.00000000e+00, 0.00000000e+00,\n       0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00]).max
+E    +      where array([0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00,\n       0.00000000e+00, 2.36491819e-05, 1.702855...0.00000000e+00, 0.00000000e+00, 0.00000000e+00,\n       0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00]) = <ufunc 'absolute'>((array([400.        , 400.        , 400.        , 400.        ,\n       400.        , 371.0145164 , 371.01450978, 371.01...300.        , 300.        , 300.        , 300.        ,\n       300.        , 300.        , 300.        , 300.        ]) - array([400.        , 400.        , 400.        , 400.        ,\n       400.        , 371.01449275, 371.01449275, 371.01...300.        , 300.        , 300.        , 300.        ,\n       300.        , 300.        , 300.        , 300.        ])))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +        and   array([400.        , 400.        , 400.        , 400.        ,\n       400.        , 371.0145164 , 371.01450978, 371.01...300.        , 300.        , 300.        , 300.        ,\n       300.        , 300.        , 300.        , 300.        ]) = HeatSolution(model=<toporlogy.fem.mesh.heat_model.HeatModel object at 0x7fe5ec9b8ef0>, T=array([400.        , 400.    ...), power={'hot': 4.347824349862343, 'cold': -4.347824349868233}, t=None, stored=0.0, overshoot=0.0, bounds=(-inf, inf)).T
+__________________ test_rd12_same_as_the_grid_and_scikit_fem ___________________
+tests/toporlogy/test_radiation.py:296: in test_rd12_same_as_the_grid_and_scikit_fem
+    s = HeatModel(m, 3.0).held("left", 700.0).radiation("right", 0.7, 230.0, "a").radiation("top", 0.4, 500.0, "b").solve()
+        ^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/heat_model.py:116: in __init__
+    self.problem = HeatProblem(mesh, self._tensor(np.nan_to_num(self.k, nan=1.0)), self.thickness, around=around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:595: in __init__
+    super().__init__(mesh, 1, thickness, degree, solver, around)
+src/toporlogy/fem/mesh/problem.py:164: in __init__
+    g = self.at(q, piece)
+        ^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:203: in at
+    g = kn.geometry(self.ref, self.mesh.cell_points(cells), q, cells=cells)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/kernels.py:149: in geometry
+    check_jacobian(np.concatenate([detJ, np.linalg.det(Jn)], axis=1), element_scale(ref, X), cells)
+src/toporlogy/fem/mesh/kernels.py:88: in check_jacobian
+    raise InvertedElementError(f"{int(neg.sum())} inverted cell(s){what} (detJ < 0 at a quadrature point or "
+E   toporlogy.fem.mesh.kernels.InvertedElementError: 18 inverted cell(s) (detJ < 0 at a quadrature point or node), first: [2, 13, 16, 17, 21, 23, 24, 26, 28, 32]; min detJ/s_e = -7.389e-01
+___________________________ test_rd15_analysis_file ____________________________
+tests/toporlogy/test_radiation.py:380: in test_rd15_analysis_file
+    out, _, _ = analyse(EXAMPLE, tmp_path, say=lambda s: None)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/execution/analyse.py:1658: in analyse
+    a, more = read_analysis(file), list[str]()
+              ^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:1625: in read_analysis
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: parts.box.holes.0.name: unknown key "name"; did you mean "names"?
+=============================== warnings summary ===============================
+tests/toporlogy/test_radiation.py::test_rd4_rooms_are_closed
+  /usr/local/lib/python3.13/site-packages/numpy/_core/numeric.py:1716: RuntimeWarning: overflow encountered in multiply
+    multiply(a0, b1, out=cp2)
+
+tests/toporlogy/test_radiation.py::test_rd4_rooms_are_closed
+  /usr/local/lib/python3.13/site-packages/numpy/_core/numeric.py:1717: RuntimeWarning: overflow encountered in multiply
+    multiply(a1, b0, out=tmp)
+
+tests/toporlogy/test_radiation.py::test_rd4_rooms_are_closed
+  /usr/local/lib/python3.13/site-packages/numpy/_core/numeric.py:1718: RuntimeWarning: invalid value encountered in subtract
+    cp2 -= tmp
+
+tests/toporlogy/test_radiation.py::test_rd4_rooms_are_closed
+  /usr/local/lib/python3.13/site-packages/numpy/_core/numeric.py:1713: RuntimeWarning: overflow encountered in multiply
+    multiply(a2, b0, out=cp1)
+
+tests/toporlogy/test_radiation.py::test_rd4_rooms_are_closed
+  /usr/local/lib/python3.13/site-packages/numpy/_core/numeric.py:1714: RuntimeWarning: overflow encountered in multiply
+    multiply(a0, b2, out=tmp)
+
+tests/toporlogy/test_radiation.py::test_rd4_rooms_are_closed
+  /usr/local/lib/python3.13/site-packages/numpy/_core/numeric.py:1715: RuntimeWarning: invalid value encountered in subtract
+    cp1 -= tmp
+
+tests/toporlogy/test_radiation.py::test_rd4_rooms_are_closed
+  /usr/local/lib/python3.13/site-packages/numpy/_core/numeric.py:1710: RuntimeWarning: overflow encountered in multiply
+    multiply(a1, b2, out=cp0)
+
+tests/toporlogy/test_radiation.py::test_rd4_rooms_are_closed
+  /usr/local/lib/python3.13/site-packages/numpy/_core/numeric.py:1711: RuntimeWarning: overflow encountered in multiply
+    tmp = np.multiply(a2, b1, out=...)
+
+tests/toporlogy/test_radiation.py::test_rd4_rooms_are_closed
+  /usr/local/lib/python3.13/site-packages/numpy/_core/numeric.py:1712: RuntimeWarning: invalid value encountered in subtract
+    cp0 -= tmp
+
+tests/toporlogy/test_radiation.py::test_rd6_a_cube_in_a_room
+  /home/claude/toporlogy/src/toporlogy/fem/mesh/radiation.py:247: RuntimeWarning: invalid value encountered in add
+    hit = (np.abs(det) > 1e-14 * size ** 3) & (x >= -1e-9) & (y >= -1e-9) & (x + y <= 1.0 + 1e-9) & (
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix VERIFIED      1 passed
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_radiation.py::test_rd6_tubes_and_the_view_past_the_inner_one
+FAILED tests/toporlogy/test_radiation.py::test_rd11_joints - AssertionError: ...
+FAILED tests/toporlogy/test_radiation.py::test_rd12_same_as_the_grid_and_scikit_fem
+FAILED tests/toporlogy/test_radiation.py::test_rd15_analysis_file - toporlogy...
+4 failed, 14 passed, 10 warnings in 12.09s

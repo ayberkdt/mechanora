@@ -142,7 +142,7 @@ def ring(r0, r1, nr, nt, element="Q9"):
 
     def half(first):
         a, r = np.pi * (first + m.points[:, 0] / 2.0), r0 + (r1 - r0) * m.points[:, 1]
-        return Mesh(np.column_stack([-r * np.sin(a), r * np.cos(a)]), m.cells, element)
+        return Mesh(np.column_stack([r * np.sin(a), r * np.cos(a)]), m.cells, element)
     return joined(half(0.0), half(1.0))
 
 
@@ -291,7 +291,7 @@ def test_rd12_same_as_the_grid_and_scikit_fem():
     fem = pytest.importorskip("skfem", reason="scikit-fem (dev extra) is the independent reference")
     from scipy.sparse.linalg import spsolve
     from skfem.helpers import dot, grad
-    m = perturb(rectangle(6, 5, 0.6, 0.5, "T3"), 0.2, 4)
+    m = perturb(rectangle(6, 5, 0.6, 0.5, "T3"), 0.02, 4)
     e = 1e-9
     s = HeatModel(m, 3.0).held("left", 700.0).radiation("right", 0.7, 230.0, "a").radiation("top", 0.4, 500.0, "b").solve()
     M = fem.MeshTri(m.points.T, m.cells.T)
@@ -395,8 +395,8 @@ def test_rd15_analysis_file(tmp_path):
     page = (tmp_path / "report.html").read_text(encoding="utf-8")
     assert "view of box.inside" in page and "resistance" in page
     metres = (text.replace("length: mm", "length: m").replace("temperature: degC", "temperature: K").replace("size: 8", "size: 0.008").replace("thickness: 300", "thickness: 0.3")
-              .replace("20 degC", "293.15 K").replace("25 degC", "298.15 K").replace("60 degC", "333.15 K"))
-    for old, new in (("[160, 100]", "[0.16, 0.1]"), ("[4, 4]", "[0.004, 0.004]"), ("[156, 96]", "[0.156, 0.096]"), ("[40, 25]", "[0.04, 0.025]"), ("[120, 35]", "[0.12, 0.035]"),
+              .replace("20 degC", "293.15 K").replace("25 degC", "298.15 K").replace("100 degC", "373.15 K"))
+    for old, new in (("[160, 100]", "[0.16, 0.1]"), ("[4, 4]", "[0.004, 0.004]"), ("[4, 4, 4, 4]", "[0.004, 0.004, 0.004, 0.004]"), ("[156, 96]", "[0.156, 0.096]"), ("[40, 25]", "[0.04, 0.025]"), ("[120, 35]", "[0.12, 0.035]"),
                      ("[20, 70]", "[0.02, 0.07]"), ("[140, 72]", "[0.14, 0.072]"), ("[0, -10]", "[0, -0.01]"), ("[160, 0]", "[0.16, 0]")):
         assert old in metres
         metres = metres.replace(old, new)

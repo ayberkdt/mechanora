@@ -577,6 +577,10 @@ class Outcome:
         yields = [float(v[np.unique(mesh.cells[m.material_of == i])].min()) if isinstance(v, np.ndarray) else v
                   for i, v in enumerate(self.yields)] if a.is_elastic else []                  # of the warmest place
         findings = check_model(m) if a.is_elastic else check_mesh(mesh)
+        if not a.is_elastic and a.spec["heat"] is not None and a.spec["heat"]["joints"]:
+            findings = [Finding("note", f.code, f.text.replace("the body is open there, unless a connection closes it",
+                                                               "heat passes there as heat.joints says"), f.place)
+                        if f.code == "gap" else f for f in findings]
         out: dict[str, Any] = {
             "name": a.name, "units": list(a.units.names) if a.units else None,
             "mesh": {"element": mesh.element, "cells": mesh.n_cells, "nodes": len(mesh.used_nodes()),
