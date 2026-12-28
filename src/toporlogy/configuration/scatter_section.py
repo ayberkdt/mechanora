@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -43,7 +43,7 @@ from toporlogy.configuration.registry import join, suggest
 from toporlogy.configuration.values import Name, Number, Word
 from toporlogy.optimization.uq import Parameter, ParameterSpace
 
-__all__ = ["SCATTER", "SCATTER_TABLE", "Scatter", "Specimens", "put", "read_scatter"]
+__all__ = ["SCATTER", "SCATTER_TABLE", "Scatter", "Specimens", "factor_space", "put", "read_scatter"]
 
 DISTRIBUTIONS = ("normal", "lognormal", "uniform")
 SCATTER = _table(_p("samples", 200, Number(least=20, most=100_000, whole=True)),
@@ -177,6 +177,27 @@ def _distribution(place: str, v: Any, raw: Mapping[str, Any], path: str, errors:
     except ValueError as e:
         errors.append((join(path, kind), str(e)))
         return None
+
+
+def factor_space(factors: Mapping[str, Any], correlation: Sequence[Any] | None = None) -> ParameterSpace:
+    """Random factors without a unit, in the words of this section (``{normal: [1.0, 0.1]}``), for the reliability of a
+    design (:mod:`toporlogy.optimization.reliability`). Every mistake is in the message."""
+    errors: list[tuple[str, str]] = []
+    found = []
+    for name, v in factors.items():
+        q = _distribution(name, v, {name: 1.0}, name, errors)
+        if q is not None:
+            p = q[0]
+            middle = p.loc if p.kind == "normal" else math.exp(p.loc) if p.kind == "lognormal" else 0.5 * (
+                p.lower + p.upper)
+            found.append(replace(p, nominal=float(min(max(middle, p.lower), p.upper))))
+    C = _matrix(correlation or [], [p.name for p in found], errors) if not errors else np.eye(1)
+    if errors:
+        raise ValueError("; ".join(f"{at}: {what}" for at, what in errors))
+    try:
+        return ParameterSpace(tuple(found), None if not correlation else C)
+    except ValueError as e:
+        raise ValueError(f"correlation: {e}") from None
 
 
 def _matrix(rows: Sequence[Any], names: Sequence[str], errors: list[tuple[str, str]]) -> np.ndarray:

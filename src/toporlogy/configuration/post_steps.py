@@ -477,6 +477,38 @@ def register_post_steps() -> None:
     register("post", "reverify", "toporlogy.configuration.post_steps:reverify_step", units={"E": "force/length^2",
                                                                                 "size": length})
     register("post", "export", "toporlogy.configuration.post_steps:export_step")
+    def reliability_check(ctx: BuildContext, draws: int = 100_000, seed: int = 1, within: float = 0.1) -> Any:
+        """How often the returned design misses the limits of its reliability constraints, by draws that the
+        optimisation has not seen (optimization.reliability): plain Monte Carlo and draws around the most likely failing
+        values. Fails unless the 95 % interval is below (1 + within) times the allowed probability."""
+        from toporlogy.optimization.reliability import ReliableResponse, judge_probability
+
+        def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+            import torch
+            found = {c.key: c.response for c in study.constraints if isinstance(c.response, ReliableResponse)}
+            if not found:
+                raise ValueError("reliability_check: the study has no constraint of type reliability")
+            with torch.no_grad():
+                state = study.context(torch.as_tensor(res.x, dtype=torch.float64), True)
+            out: dict[str, Any] = {"draws": int(draws), "limits": {}}
+            words = []
+            for name, r in found.items():
+                f = r.uncertain.probability(state, int(draws), int(seed))
+                e = f.decides
+                said = judge_probability(e, r.probability, float(within))
+                out["limits"][name] = {
+                    "allowed": r.probability, "verdict": said, "probability": e.value, "low": e.ci_low,
+                    "high": e.ci_high, "by": e.method, "first_order": f.first_order, "failures": f.failures,
+                    "plain": [f.plain.value, f.plain.ci_low, f.plain.ci_high],
+                    "most_likely": [{"values": p.values, "beta": p.beta, "shares": p.shares} for p in f.points]}
+                words.append(f"{name}: {e.value:.3g} ({e.ci_low:.3g} to {e.ci_high:.3g}, allowed {r.probability:.3g}) "
+                             f"{said}")
+            out["passed"] = all(q["verdict"] == "holds" for q in out["limits"].values())
+            out["summary"] = "; ".join(words) + "; of the distributions in the file"
+            return out
+        return step
+
     register("post", "discrete_check", discrete_check, types={"volume": None})
+    register("post", "reliability_check", reliability_check)
     register("post", "vtu", vtu_step)
     register("post", "homogenize", homogenize_step)

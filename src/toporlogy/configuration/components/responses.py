@@ -374,7 +374,39 @@ def register_responses() -> None:
             raise ValueError(f"case {case}: the config has {ctx.n_cases} load case(s)")
         return CaseCompliance(int(case))
 
+    def reliability(ctx: BuildContext, of: Any, limit: Any, probability: float, loads: dict,
+                    modulus: Any = None, strength: Any = None, correlation: Any = None) -> Any:
+        """A static response (of: displacement, compliance, stress ...) that misses its limit with at most the given
+        probability when loads, stiffness and strength scatter (optimization.reliability, first order). loads:
+        {load case: distribution of its factor}, modulus, strength: distributions of a factor, all as
+        {normal: [mean, standard deviation]}, {lognormal: [mean, standard deviation]} or {uniform: [low, high]};
+        correlation: [{between: [tip, modulus], value: 0.3}]. Bound: upper 0 (the default). Test the design with the
+        post step reliability_check."""
+        from toporlogy.configuration import units as U
+        from toporlogy.configuration.scatter_section import factor_space
+        from toporlogy.optimization.reliability import ReliableResponse, UncertainLimit
+        names = [c["name"] for c in ctx.config["load_cases"]]
+        if ctx.n_cases != len(names):
+            raise ValueError("reliability combines the load cases itself: leave out the section combinations")
+        if not isinstance(loads, dict) or not set(loads) <= set(names):
+            raise ValueError(f"loads: a table of the load cases {names}, got {loads!r}")
+        extra = {k: v for k, v in (("modulus", modulus), ("strength", strength)) if v is not None}
+        if set(extra) & set(loads):
+            raise ValueError("a load case must not be called modulus or strength here")
+        space = factor_space({**loads, **extra}, correlation)
+        kind = of.meaning.quantity
+        units = ctx.config.get("units")
+        value = float(limit) if units is None or not isinstance(limit, str) else U.convert(
+            limit, kind, U.UnitSystem.from_config(units))
+        r = ReliableResponse(UncertainLimit(of, value, space, {n: names.index(n) for n in loads},
+                                            "modulus" if modulus is not None else None,
+                                            "strength" if strength is not None else None), float(probability))
+        r.config_upper, r.config_scale = 0.0, 1.0
+        return r
+
     register("response", "scenario_compliance", scenario_compliance)
+    register("response", "reliability", reliability, nested={"of": "response"},
+             types={"limit": None, "loads": None, "modulus": None, "strength": None, "correlation": None})
     register("response", "compliance_case", compliance_case)
     def effective_stiffness(ctx: BuildContext, i: int = 0, j: int = 0, negate: bool = False) -> Any:
         """Component C_ij (Voigt) of the design homogenised as a periodic cell (the whole box; fem.homogenization);
