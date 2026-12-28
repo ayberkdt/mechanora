@@ -32,3 +32,36 @@ Task L03 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3), fir
 **What the tests can show.** Whether the same law and the same ply data that gave four tension strengths blind within 8 % also give the strengths in compression. If they do not, the errors stay as they are; nothing is fitted.
 
 **Not here.** Buckling of the strip or of loose plies, delamination (part b), fatigue, other materials. A second series, [90/0/−45/45]3s, was seen as a quotation in a thesis; its source could not be read, so it is not used.
+
+## Result
+
+Runs: `docs/olcumler/fd_l03a_ilk_kosu.txt` (all, one after the other). First run: 2 passed, 5 failed. No limit was changed and no number of the material was adjusted.
+
+**The blind strengths (HC6).** The strips as registered:
+
+| Hole (mm) | Test (MPa) | Model | Error | HC8: energy of the slit tests, between grips |
+|---:|---:|---:|---:|---:|
+| 3.2 | 379 | 386.4 | +1.9 % | 350.6, −7.5 % |
+| 6.4 | 351 | 349.3 | −0.5 % | 311.5, −11.2 % |
+| 12.7 | 300 | 329.3 | +9.8 % | 296.6, −1.1 % |
+| 25.4 | 285 | 324.6 | +13.9 %, limit missed | 286.0, +0.3 % |
+
+**A falsifier spoke.** The errors grow with the hole. In the band every ply spends its own energy, 64 kJ/m² for the laminate, while slit tests give 31.3. With that value (HC8) the two large holes agree within 1.1 % and the trend is gone, but the hole of 6.4 mm becomes 11.2 % too weak and misses the limit. So the energy of the kink band explains the large holes, and no single set of ply values gives all four strengths. Between grips with the energy of the plies the errors are +3.3, +2.2, +12.5 and +16.7 %. A calculation after the fact with a ply strength of 1790 MPa, which gives the laminate without a hole its 675 MPa, does not help the hole of 6.4 mm either (−12.4 %).
+
+**The laminate without a hole (HC5)** comes out at 591 MPa, 12.5 % too low, as expected. The 0° plies of the model begin to kink at 452 MPa, and the others take over while the load goes on rising; whether real plies do that is not known here.
+
+**What the first run corrected.** HC3: an even stress three diameters from the hole is not what grips do, and a strip twice as long carries 3.9 % more. `NotchedLaminate` has `grips` now: the free length of 5 and of 11 diameters then differ by 0.7 %. The path of the largest hole stopped between grips, because a body of several materials did not pass on the viscosity of its laws. The events without equilibrium were corrected as part (b) says; that moved the largest hole of HC8 from 287.6 to 286.0 MPa and nothing in the tests with a hole in tension.
+
+**Faults of the tests.** HC2 had steps so large that the trapezoidal rule was 1.003 % off (4.2, 1.0, 0.2 % with 120, 240, 480 steps); it takes 480 now. HC6 asked for a length that rounding made too short. HC7 expected tension strength in fibres that have kinked, which the law takes away.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| HC1 | strength −0.004 and −0.06 %, strain +0.1 % | met |
+| HC2 | 1e-4 to 2.9e-4 of the strength; energy 1.0004, 1.0010, 1.0021 | met after the correction of the steps |
+| HC3 | cells 0.07 %; length 3.9 % | met; missed |
+| HC4 | +2.4 and −0.4 % | met |
+| HC5 | −12.5 % | missed, as expected |
+| HC6 | +1.9, −0.5, +9.8 %; +13.9 % | met for three; missed |
+| HC7 | as said | met after the correction of the test |
+| HC8 | −7.5, −1.1, +0.3 %; −11.2 % | met for three; missed |
+| HC9 | cells 0.04 %, length 0.7 % | met |

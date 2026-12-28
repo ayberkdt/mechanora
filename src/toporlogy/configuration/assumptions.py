@@ -111,6 +111,14 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
      "A node that meets another face keeps the given share of its speed (Newton's law of impact).", "hypothesis",
      "The number belongs to the nodes and not to the part. What a real impact loses in heat, noise and small dents is "
      "not in it."),
+    ("layers_that_only_slide",
+     "The layers of a laminate stay flat and in contact, each moves as one through its thickness, and only shear acts "
+     "between them.", "idealization",
+     "Faces that open, peel at an edge or carry bending come loose earlier; how stress comes back beside a crack is "
+     "right to some per cent."),
+    ("strip_stays_flat",
+     "A strip that is pressed together stays flat, and so do its plies.", "condition",
+     "A thin strip without a guide buckles, and plies that have come loose buckle: both carry less."),
     ("ways_of_failing_alone",
      "Each way in which a sandwich fails begins as if the others were not there, and the core under a load feels the "
      "mean pressure of the pad.", "idealization",

@@ -3296,6 +3296,39 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "open_hole_compression_im7_8552",
+   "kind": "published",
+   "test": "tests/toporlogy/test_ply_damage_compression.py::test_hc6_four_holes",
+   "quantity": "strength of [45/90/-45/0]4s with holes of 3.2 to 25.4 mm in compression, from ply data",
+   "reference": "Lee and Soutis 2008, quoted by Xu and others 2020",
+   "tolerance": "10 % each (measured +1.9, -0.5, +9.8; +13.9 missed)",
+   "runtime": "slow",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "crack_and_loose_face",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it",
+   "quantity": "a 90 degree layer that cracks and whose face comes loose, thin and thick",
+   "reference": "energy balance of the shear lag",
+   "tolerance": "1 % (measured 0.22 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "ten_cracks_in_a_row",
+   "kind": "independent_same_author",
+   "test": "tests/toporlogy/test_laminate_layers.py::test_ld5_cracks_one_after_another",
+   "quantity": "places, order and loads of ten cracks in a layer of random strength",
+   "reference": "exact solution of the shear lag, crack by crack",
+   "tolerance": "2 % of the loads (measured 0.4 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

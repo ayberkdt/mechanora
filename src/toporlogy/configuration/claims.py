@@ -439,7 +439,7 @@ CLAIMS: tuple[Claim, ...] = (
                                             "matrix_compression", "shear"))),
         "laminates of plies of 0.13 mm in tension",
         "On the first laminate two of five holes miss the registered limit of 10 % (+14.5 % at 2 mm, +10.2 % at 8 mm). "
-        "Thick blocks of plies, compression and delamination around the hole were not tried.",
+        "Thick blocks of plies and delamination around the hole were not compared with tests.",
         (Source("camanho_2007", "Tables 1, 2, 3, 5, 7, 8 and Section 2.2"),
          Source("wisnom_2010", "Table 1, one row, and the description of the tests"))),
     Claim(
@@ -1264,6 +1264,53 @@ CLAIMS: tuple[Claim, ...] = (
         "How a real metal grows its cracks: no measured curve was compared, and the scatter of the law is not in the "
         "number. Fronts in solids do not grow. Closure before K = 0 and short cracks are not in the law.",
         (Source("paris_erdogan_1963"), Source("walker_1970"), Source("wheeler_1972"), Source("erdogan_sih_1963"))),
+    Claim(
+        "pressed_laminate",
+        "The compressive strength of an IM7/8552 laminate with holes of 3 to 13 mm follows from the stiffness, the "
+        "strengths and the fracture energies of its plies to within 10 % of the mean of the tests, with no number "
+        "adjusted.",
+        "the law of notched_laminate with kink bands of the fibres; height of the band X_c t / (2 S_L)",
+        P + "FD_L03_compression.md",
+        ("strip_stays_flat", "plies_stay_together", "crack_along_the_cells", "height_of_the_band"),
+        ("toporlogy.core.ply_damage:LaminateDamage", "toporlogy.fem.mesh.laminate_damage:NotchedLaminate"),
+        (Evidence(T + "test_ply_damage_compression.py::test_hc6_four_holes", "experimental",
+                  "strength with holes of 3.2, 6.4 and 12.7 mm, blind, largest difference to the mean of the tests in "
+                  "per cent (slow test)", "+9.8", P + "FD_L03_compression.md", ("3.2", "6.4", "12.7")),
+         Evidence(T + "test_ply_damage_compression.py::test_hc2_a_bar_that_kinks", "analytic",
+                  "energy of a kink band over its fracture energy, three meshes, worst", "1.0021",
+                  P + "FD_L03_compression.md"),
+         Evidence(T + "test_ply_damage_compression.py::test_hc9_strips_between_grips", "mms",
+                  "strength with cells of 0.4 and 0.2 mm at the hole, per cent apart", "0.04",
+                  P + "FD_L03_compression.md")),
+        "one laminate of plies of 0.125 mm, holes of 3.2 to 12.7 mm in strips of 5 diameters",
+        "The errors grow with the hole: 25.4 mm misses the registered limit of 10 % with +13.9 %, for the plies spend "
+        "twice the energy that slit tests give for the laminate; with that energy large holes agree and the one of "
+        "6.4 mm is 11.2 % too weak. Without a hole the strength is 12.5 % too low. Buckling and delamination are not "
+        "there.",
+        (Source("xu_2020", "Tables 1 and 2"), Source("camanho_2007", "Tables 1, 2, 3 and 5"))),
+    Claim(
+        "layers_that_come_loose",
+        "Plies that crack and layers that come loose from them are solved in one calculation: the cracks come where "
+        "and when the shear lag says, and a face comes loose at the force of the energy balance.",
+        "div N_k + tau(u_{k+1} - u_k) - tau(u_k - u_{k-1}) = 0; P = sqrt(2 G A1 (A1 + A2) / A2)",
+        P + "FD_L03_layers.md",
+        ("layers_that_only_slide", "bilinear_law", "crack_along_the_cells"),
+        ("toporlogy.fem.mesh.laminate_layers", "toporlogy.core.ply_damage:LaminateDamage",
+         "toporlogy.core.cohesive:CohesiveLaw"),
+        (Evidence(T + "test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it", "analytic",
+                  "force at which the face of a cracked layer comes loose, thin and thick layer, worst, per cent",
+                  "0.22", P + "FD_L03_layers.md", ("0.25-98.7", "2.0-98.7")),
+         Evidence(T + "test_laminate_layers.py::test_ld5_cracks_one_after_another", "independent_same_author",
+                  "ten cracks in the same cells and order; their loads, worst, per cent", "0.4",
+                  P + "FD_L03_layers.md"),
+         Evidence(T + "test_laminate_layers.py::test_ld3_stiffness_between_cracks", "internal_oracle",
+                  "loss of stiffness between cracks against plane elements of the section, two laminates, worst, per "
+                  "cent", "5.1", P + "FD_L03_layers.md", ("0.25-0.75", "0.125-0.5"))),
+        "layers of 0.125 to 2 mm of IM7/8552 that are pulled in their plane",
+        "No laminate that delaminates was compared with a measurement. Faces do not open or peel, layers do not bend. "
+        "With two equally thick layers the loss of stiffness is up to 14 % off. The strength of a strip with a hole "
+        "whose layers come loose changes by 3.4 % with the size of the cells, without a trend.",
+        (Source("turon_2006", "idea of a law for mixed modes"),)),
     Claim(
         "sandwich_in_bending",
         "Sandwich beams in three- and four-point bending have the stiffness of solid elements, also with a core that "

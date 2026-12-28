@@ -121,36 +121,33 @@ def test_hc5_the_laminate_without_a_hole() -> None:
     assert abs(s / 675.0 - 1) <= 0.10
 
 
-def _errors(**options: float) -> dict[float, float]:
-    data, out = read_measured(DATA), {}
-    for d, s in zip(data.column("diameter") * 1e3, data.column("strength") / 1e6, strict=True):
-        if d > 0:
-            r = _pressed(float(d), **options)
-            assert r.ok
-            out[float(d)] = r.strength / float(s) - 1
-    assert len(out) == 4
-    return out
+def _measured() -> dict[float, float]:
+    data = read_measured(DATA)
+    return {float(d): float(s) for d, s in zip(data.column("diameter") * 1e3, data.column("strength") / 1e6, strict=True) if d > 0}
 
 
 @pytest.mark.slow
-@pytest.mark.xfail(strict=True, reason="pre-registered HC6 failed: +1.9, -0.5, +9.8 and +13.9 %, growing with the hole: the "
-                                       "plies of the model spend twice the energy that slit tests give for the laminate")
-def test_hc6_four_holes() -> None:
-    out = _errors()
-    print("HC6", out)
-    assert max(abs(v) for v in out.values()) <= 0.10
+@pytest.mark.parametrize("d", [3.2, 6.4, 12.7, pytest.param(25.4, marks=pytest.mark.xfail(strict=True, reason=(
+    "pre-registered HC6 failed: +1.9, -0.5, +9.8 and +13.9 %, growing with the hole: the plies of the model spend twice the energy "
+    "that slit tests give for the laminate")))])
+def test_hc6_four_holes(d: float) -> None:
+    r, s = _pressed(d), _measured()[d]
+    print("HC6", d, r.strength, s, r.strength / s - 1)
+    assert r.ok
+    assert abs(r.strength / s - 1) <= 0.10
 
 
 @pytest.mark.slow
-@pytest.mark.xfail(strict=True, reason="HC8 missed: -7.5, -11.2, -1.1 and +0.9 %; the errors no longer grow with the hole, but the "
-                                       "hole of 6.4 mm comes out too weak")
-def test_hc8_four_holes_with_the_energy_of_slit_tests() -> None:
+@pytest.mark.parametrize("d", [3.2, pytest.param(6.4, marks=pytest.mark.xfail(strict=True, reason=(
+    "HC8 missed: -7.5, -11.2, -1.1 and +0.3 %; the errors no longer grow with the hole, but the hole of 6.4 mm comes out too weak"))),
+    12.7, 25.4])
+def test_hc8_four_holes_with_the_energy_of_slit_tests(d: float) -> None:
+    """Between grips, as tested. The laminate spends 31.3 kJ/m2 (slit tests), each ply its share by the cosine."""
     share = sum(f * abs(math.cos(math.radians(a))) for a, f, _ in WISNOM)
-    out = _errors(energy=31.3 / share, grips=0.5)
-    print("HC8", 31.3 / share, 106.3 * share, out)
-    v = [abs(e) for e in out.values()]
-    assert not (int(np.argmax(v)) == 3 and int(np.argmin(v)) == 0)
-    assert max(v) <= 0.10
+    r, s = _pressed(d, energy=31.3 / share, grips=0.5), _measured()[d]
+    print("HC8", d, 31.3 / share, 106.3 * share, r.strength, s, r.strength / s - 1)
+    assert r.ok
+    assert abs(r.strength / s - 1) <= 0.10
 
 
 # ------------------------------------------------------------------------------------------------- HC7

@@ -7,12 +7,12 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | U unit / property | 123/1531 | 7/60 | 2/21 | 16/197 | 93/1092 | 28/314 | 61/719 | 16/183 | 53/618 | 29/315 | 7/91 | — |
 | MP material point | 74/922 | — | — | 10/150 | 41/454 | 4/76 | 24/275 | 8/127 | 11/154 | 4/58 | 4/55 | — |
 | EL element patch / quadrature | 45/594 | 3/43 | — | 3/32 | 54/714 | 5/98 | 8/101 | 4/48 | 17/285 | 14/234 | 3/40 | — |
-| AS assembly / BC / reactions | 67/881 | 1/23 | 8/87 | 4/93 | 77/1010 | 15/207 | 11/188 | 3/77 | 22/385 | 16/290 | 1/20 | — |
-| AN analytical / MMS | 176/2199 | 4/49 | 1/11 | 13/205 | 176/2138 | 34/427 | 75/879 | 18/228 | 80/1093 | 50/708 | 4/59 | 1/18 |
-| IS independent solver / implementation | 134/1666 | 3/35 | 2/24 | 9/159 | 131/1726 | 33/454 | 46/548 | 12/165 | 58/874 | 37/584 | 3/47 | 1/18 |
+| AS assembly / BC / reactions | 69/900 | 1/23 | 8/87 | 4/93 | 79/1029 | 15/207 | 12/198 | 3/77 | 22/385 | 16/290 | 1/20 | — |
+| AN analytical / MMS | 178/2218 | 4/49 | 1/11 | 13/205 | 178/2157 | 34/427 | 76/889 | 18/228 | 80/1093 | 50/708 | 4/59 | 1/18 |
+| IS independent solver / implementation | 136/1685 | 3/35 | 2/24 | 9/159 | 133/1745 | 33/454 | 47/558 | 12/165 | 58/874 | 37/584 | 3/47 | 1/18 |
 | OG optimization / KKT / gradient | 65/743 | 1/8 | 4/40 | 27/305 | 85/901 | 12/144 | 92/920 | 36/399 | 51/580 | 16/185 | 4/69 | 1/18 |
 | E2E end-to-end geometry | 61/775 | 10/96 | — | 7/60 | 70/913 | 7/102 | 35/341 | 8/77 | 66/813 | 53/684 | 13/114 | 1/18 |
-| IC integration / compatibility | 69/830 | 4/61 | 5/40 | 18/195 | 77/961 | 9/126 | 52/521 | 17/172 | 94/1114 | 59/729 | 4/35 | 2/29 |
+| IC integration / compatibility | 70/839 | 4/61 | 5/40 | 18/195 | 78/970 | 9/126 | 52/521 | 17/172 | 94/1114 | 59/729 | 4/35 | 2/29 |
 | PF performance | 8/84 | — | 2/25 | 1/14 | 11/122 | 9/103 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
@@ -204,6 +204,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_kkt_stop.py`: OG, IC
 - `test_ladder.py`: IS, E2E
 - `test_laminate.py`: U, MP, AN
+- `test_laminate_layers.py`: AS, AN, IS, IC
 - `test_laminate_optimization.py`: U, AN, IS, OG
 - `test_laminate_study.py`: U, AN, IS, OG
 - `test_laminate_yaml.py`: U, AN, IS, IC, OG, E2E
@@ -305,6 +306,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_plastic_sensitivity.py`: MP, OG, IC
 - `test_plate.py`: U, AN, OG
 - `test_ply_damage.py`: U, MP, AS, AN, IS
+- `test_ply_damage_compression.py`: AS, AN, IS
 - `test_ply_fatigue.py`: U, AN, IS
 - `test_poisson_convention.py`: U, AN, OG, IC
 - `test_polynomial_eigen.py`: U, IS, AN

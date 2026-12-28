@@ -487,7 +487,8 @@ def displacement_control(problem: ContinuationProblem, x0: np.ndarray, lam0: flo
     ``targets`` in turn and λ unknown (module notes). A failed step is bisected (at most ``max_bisections`` levels).
     ``spectrum``: evaluated at every accepted point; the path ends early where ``stop(x, lam)`` is true. ``window`` > 0:
     a step whose residual has not halved over that many iterations is given up at once (code ``stagnation``), which
-    saves the rest of the iterations when a law with corners goes round in circles."""
+    saves the rest of the iterations when a law with corners goes round in circles. A ``problem`` with a method
+    ``refuses()`` can turn a converged step down with a reason: it counts as failed."""
     q = np.asarray(problem.load, float)
     nq = float(np.linalg.norm(q))
     one = np.ndim(dof) == 0
@@ -539,6 +540,10 @@ def displacement_control(problem: ContinuationProblem, x0: np.ndarray, lam0: flo
                 dl = -(at(x) + at(dx) + at(dr) - w) / at(dqk)
                 dx = dx + dr + dl * dqk
                 dlam += dl
+        if ok and hasattr(problem, "refuses"):
+            rec.reason = str(problem.refuses())
+            if rec.reason:
+                ok, rec.code = False, "refused"
         if ok and lin is not None:
             x, lam = x + dx, lam + dlam
             rec.load_factor, rec.converged, rec.code = lam, True, "converged"

@@ -74,7 +74,8 @@ is built by [`test_readme_workflow.py`](tests/toporlogy/test_readme_workflow.py)
   ([below](#load-histories-on-general-meshes));
 - **composites:** laminated and sandwich shells with ply and interlaminar stresses, face and core failure, delamination,
   buckling, large deflections, vibration and shock; design of ply thicknesses, angles, stacking sequences and fibre
-  paths; progressive damage of notched laminates ([below](#laminated-and-sandwich-shells));
+  paths; progressive damage of notched laminates in tension and compression, layers that come loose, lives of plies
+  ([below](#laminated-and-sandwich-shells));
 - **checks of the finished part:** damage tolerance, random-vibration margin, bolts after NASA-STD-5020B, and the
   distance from the best structure that theory allows;
 - **solvers:** direct solvers with a nested-dissection order (SuperLU, supernodal Cholesky and LU, also for tangents
@@ -871,6 +872,10 @@ of the honeycomb and the loads are assumed, and the file says which. It is a dem
 | Stacking sequences with the rules of manufacture, by an integer program with a bound; steered fibres with a smallest radius | 64 plies: the best of all 43 046 721 sequences; 24 plies found and 22 excluded; of the 64 % that steering promises on one panel, 16 % are left at a radius of 635 mm | [`SD6`](docs/foundations/prereg/SD6_laminate_optimization.md) |
 | Sandwich: core shear, wrinkling, dimpling, crimping | wrinkling 0.1 to 2.5 % above a bifurcation in three dimensions; plate within 0.5 % of Allen's formula | [`SD5`](docs/foundations/prereg/SD5_sandwich.md) |
 | Progressive damage of the plies around a hole (`core.ply_damage`, `fem.mesh.laminate_damage`) | nine published tests, nothing fitted to a hole: −1.1 to +7.9 % on the second laminate, blind; −0.3 to +14.5 % on the first, where the limit of 10 % was missed at 2 and 8 mm | [`SD3`](docs/foundations/prereg/SD3_ply_damage.md) |
+| The same in compression, between grips (`NotchedLaminate(compression=True)`) | four published tests, blind: +1.9, −0.5, +9.8 and +13.9 % for holes of 3.2 to 25.4 mm; the last missed the limit of 10 %, and the plies of the model take twice the energy that slit tests give for the laminate | [`L03`](docs/foundations/prereg/FD_L03_compression.md) |
+| Layers that crack and come loose from each other in one calculation (`fem.mesh.laminate_layers`): one membrane per layer, faces that carry shear | force at which a face comes loose from a ply crack 0.2 % from the closed form; ten cracks in the places and the order of an exact solution; loss of stiffness between cracks within 5 % of plane elasticity, 14 % where both layers are equally thick (limit 10 %, missed). No opening of a face, no measured laminate | [`L03`](docs/foundations/prereg/FD_L03_layers.md) |
+| Life of plies under repeated loads from measured curves (`core.ply_fatigue`): constant life diagram, strength and stiffness that are left, loads that move to other plies | two-level loads 1e-12 from the closed form, a cross-ply 1.2e-5 from SciPy. Every result says that no measured coupon stands behind it | [`L05`](docs/foundations/prereg/FD_L05_ply_fatigue.md) |
+| Sandwich beams in three- and four-point bending (`core.sandwich_beam`), cores by their measured curves, map of the first failure | stiffness 0.2 to 3.9 % from solid elements, with a core that yields 4.8 %; 8.5 % for a short beam with a core drawn cell by cell (limit 5 %, missed) | [`L04`](docs/foundations/prereg/FD_L04_sandwich_beam.md) |
 | Delamination when the mode ratio changes on the way (`CohesiveLaw(history="current")`), crack closure | mixed-mode bending: load of propagation −1.1 to +3.9 % from fracture mechanics at four mode ratios, three of them blind; the older rule, still the default, was 54 % off | [`SD4`](docs/foundations/prereg/SD4_cohesive_mode_history.md) |
 | Delaminations under compression (`core.sublaminate`): the size that opens, a bound of the energy that one of any size and shape releases, a growth limit from it | circle and ellipse 7e-12 from exact solutions; ellipses with large deflections release 0.50 to 0.66 of the bound at 20 times their buckling load; the growth limit is exact for straight blisters and an estimate for others | [`SD7b`](docs/foundations/prereg/SD7b_composite_panel.md) |
 | Large deflections, limit points, imperfections (`fem.shell_nonlinear`) | strip 0.02 %, limit loads of an arch 0.34 %, buckling load from Southwell's line −0.30 % | [`SD7a`](docs/foundations/prereg/SD7a_nonlinear_shell.md) |
@@ -879,10 +884,10 @@ of the honeycomb and the loads are assumed, and the file says which. It is a dem
 | Moving supports: harmonic, random, shock (`fem.base_motion`, `core.shock`) | half sine and rectangle 0.08 % from closed forms; eight modes and the rest against all modes: random 0.3 %, shocks 0.02 % | [`SD9`](docs/foundations/prereg/SD9_base_motion.md) |
 | The same from a file | value and derivative have the bits of the Python study; 34 faulty files refused at the right key | [`SD8`](docs/foundations/prereg/SD8_laminate_yaml.md) |
 
-**Limits.** The plies of the shell stay elastic: damage is computed on a solid mesh of the notched laminate. A buckling
+**Limits.** The plies of the shell stay elastic: damage is computed on a plane mesh of the notched laminate. A buckling
 factor is not a collapse load. The instabilities of the faces were compared with theory and not with tests, whose scatter
 is about a factor of two, so the knock-down factors are the user's. The delamination limit is for one loading, not for
-repeated ones. No debonding of a face from its core, no inserts or joints, and no strength of a hole in compression. On
+repeated ones. No debonding of a face from its core, no inserts or joints; a pressed strip with a hole stays flat. On
 strongly distorted meshes the interlaminar stresses are 4 to 7 % off. Steering, damage and moving supports are Python.
 The optima are local; only the search over sequences has a bound.
 
@@ -988,6 +993,7 @@ Three categories are kept apart, as in 08 of the research plan:
 | Another team's constitutive code | NEML 1.5.4 (Argonne): J2, Voce, Chaboche, Perzyna, creep; 47 histories with load reversals and holds | stress ≤ 4.3e-13, tangent ≤ 1.1e-12, plastic strain ≤ 1.7e-13; one history at a kink of the tangent is a strict xfail | `test_neml_crosscheck.py` (Python 3.11) |
 | Published tests: open holes | IM7/8552 with holes of 3.2 to 25.4 mm (Wisnom et al. 2010, one lay-up); no fitted number | −1.2 to +0.6 % for three holes, +9.5 % for the smallest (strict xfail) | `test_open_hole.py` |
 | Published tests: open holes, ply by ply | the same four and five of Camanho et al. 2007 (2 to 10 mm) | −1.1 to +7.9 % (blind); +14.5, +1.1, −0.3, +10.2, +5.2 % (strict xfail: the limit was 10 %) | `test_ply_damage.py` |
+| Published tests: open holes in compression | IM7/8552 with holes of 3.2 to 25.4 mm (Lee and Soutis 2008, quoted by Xu et al. 2020), ply by ply, no fitted number | +1.9, −0.5, +9.8 % (blind) and +13.9 % (strict xfail: the limit was 10 %) | `test_ply_damage_compression.py` |
 | Published dynamics | bicycle benchmark (Meijaard et al. 2007): 44 eigenvalues; NAFEMS FV32: six frequencies, values taken from another program's manual | 8.6e-13; 0.007 % with Q9, 1.06 % with Q4 | `test_polynomial_eigen.py`, `test_modal_analysis.py` |
 | Parts from a file | NAFEMS LE1, LE10, LE11, T4 and FV32 (targets as other programs publish them) and NGSolve with cells of order 5 to 10 | 0.05 %, 1.8 %, 0.4 %, 0.01 % and at most 0.1 % from the converged values | `test_fe_benchmarks.py` |
 | Supports, ties, loads, heat, frequencies | CalculiX 2.21 on the same mesh | to the digits of its files; up to 2e-3 where it integrates more coarsely | `test_mesh_model.py`, `test_fe_benchmarks.py` |
@@ -1012,15 +1018,19 @@ Three categories are kept apart, as in 08 of the research plan:
   modes do not remove volumetric locking in 3-D on the tested mesh (H8IM error 0.72 at ν = 0.4999); use the
   Taylor–Hood elements or the general mesh there.
 - **Analysis of a part** ([details](docs/foundations/PART_ANALYSIS.md)). Contact in `analyse` is that of elastic parts
-  that slide by less than a cell; not with a `history`, vibration or buckling. No motion in time.
-  Lives come from elastic stresses and a curve that you bring: none is in the library, no measured life was compared,
-  and a part that yields has none. Heat acts on faces that do not change in time. A stiffness that depends on the temperature is that of one
-  state in one analysis, and not for histories. Large displacements not for bodies of revolution, bolts and heat.
+  that turn little; not with a `history`, vibration or buckling. Parts in motion are elastic, too. Their dry friction and
+  the law of an impact are models, and no measured contact, impact or bolted joint was compared.
+  Lives come from a curve that you bring: none is in the library, no measured life was compared, and a part that goes on
+  yielding with every cycle has none. Heat acts on faces that do not change in time. A stiffness that depends on the
+  temperature is that of one state in one analysis, and not for histories. Large displacements not for bodies of
+  revolution, bolts, rigid faces and spin. Cracks and growth are for linear elastic materials; a crack in space does not
+  grow.
   Buckling starts from a linear solution; a path beyond the limit load does not follow a branch. The estimated
-  error is no bound; in a history it says nothing about the time steps. Thin cells (`mesh.thin`) are elastic, without a
-  history. Without gmsh free solids have cells of one
-  size, and walls thinner than a cell get holes. No STEP file of another CAD program was tried. A bond that ends inside cells is known to one facet. Near ν = 0.5 the cells T3 and T4 miss most of the displacement; they are named and not
-  replaced. No measured part and no measured rubber was compared, and `calibrate` has seen invented tests only.
+  error is no bound; in a history it says nothing about the time steps. Without gmsh free solids have cells of one
+  size, and walls thinner than a cell get holes. No STEP file of another CAD program was tried. A bond that ends inside
+  cells is known to one facet. Near ν = 0.5 the cells T3 and T4 miss most of the displacement; they are named and not
+  replaced. No measured part and no measured rubber was compared, and `calibrate` and `modal_test` have seen invented
+  tests only.
 - **Independent references.** The second implementation in the tests has the same author, so it is not another
   team's code; scikit-fem, CalculiX and NGSolve (elements, supports, heat), pyfe3d (shells) and NEML (nine inelastic
   laws) are. The Timoshenko–Goodier three-grid rate check failed (1.34–1.82) because the largest
@@ -1065,7 +1075,7 @@ Three categories are kept apart, as in 08 of the research plan:
     files.
   - With several phases, one angle field turns every rotating phase together (no angle per phase), and
     `density: false` is refused (rule `angle_phases_no_density`).
-  - Laminated shells stay elastic; damage after the first ply failure is computed for notched laminates only
+  - Laminated shells stay elastic; damage after the first ply failure is computed for laminates in their plane only
     ([limits](#laminated-and-sandwich-shells)).
   - The Tsai–Wu interaction f12 = −0.5 is a common choice, not a measured value.
   - The multigrid solver takes one D only.
@@ -1096,8 +1106,7 @@ Three categories are kept apart, as in 08 of the research plan:
     not against the original papers.
   - Bolts: no thread stripping, prying or fatigue. The steps `random_vibration` and the shock analysis take one axis at a
     time with all supports moving alike; `multi_axis_random` takes several.
-  - Fail-safe design removes square patches one at a time; it does not follow a crack or a load redistribution with
-    plasticity.
+  - Fail-safe design removes square patches one at a time; no crack and no load redistribution with plasticity.
   - The Michell reference is not a strict bound for a plane sheet at a finite volume fraction.
   - The continuation of the exponent is a heuristic: it finds the merged double pipe and makes the half MBB beam 3.7 %
     worse.
@@ -1111,14 +1120,13 @@ Three categories are kept apart, as in 08 of the research plan:
   - Rotating shells are refused; no fluid, no blades that turn at another rate than the shaft.
   - Imperfections: elastic solids and dead loads, in Python only. The largest load is the first maximum of one path and
     the worst deviation a stationary one, neither proven to be the lowest; both depend on the size and the smoothness
-    that are assumed for the deviation. Thin shells need many solid elements; residual stresses are missing.
+    that are assumed for the deviation. `analyse` has thin cells, stresses from a weld and measured shapes for this.
   - Proofs for the medium or the part (options `medium`, `bounds`, `part`) hold for pixels and voxels, linear and with
     the same damping for all modes; at corners the two bounds close slowly. The inequalities are proven, the arithmetic
     is double precision with margins, not interval arithmetic. In space a gap takes 200 to 700 solutions, a quarter of
     an hour to an hour for 6 x 6 x 6 voxels.
-  - Not started: aeroelasticity, fatigue of composites, solid-shell elements, contact vibration, component mode
-    synthesis, updating of models from measurements
-    ([list](docs/structural_dynamics/DEVELOPMENT_ROADMAP.md)).
+  - Not started: aeroelasticity, vibration with contact in a band of frequencies
+    ([list](docs/structural_dynamics/DEVELOPMENT_ROADMAP.md)); parts in contact move in time only.
 - **Coupled and transient physics.** Thermoelasticity is one-way (temperature → displacement). Transient heat and
   Newmark dynamics keep the whole time history in the autograd graph by default; `checkpoint_every: m` keeps only
   every m-th state (one more forward march; the backward peak of a segment is not measured).

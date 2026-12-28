@@ -7174,8 +7174,47 @@
    "class": "NotchedResult"
   },
   "band_widths": "band_widths(mesh,angles,normal,mirror,points)",
-  "laminate_strength": "laminate_strength(law,direction,steps,largest)",
-  "transfer_length": "transfer_length(strength,ply_thickness)"
+  "laminate_strength": "laminate_strength(law,direction,steps,largest,compression)",
+  "transfer_length": "transfer_length(strength,ply_thickness,compression)"
+ },
+ "toporlogy.fem.mesh.laminate_layers": {
+  "LayeredLaminate": {
+   "attrs": [
+    "dofs",
+    "follow",
+    "pull"
+   ],
+   "class": "LayeredLaminate"
+  },
+  "LayeredPath": {
+   "attrs": [
+    "work"
+   ],
+   "class": "LayeredPath"
+  },
+  "PlyLayer": {
+   "attrs": [
+    "quality",
+    "spacing"
+   ],
+   "class": "PlyLayer"
+  },
+  "SlidingFaces": {
+   "attrs": [
+    "forces",
+    "grown",
+    "keep",
+    "loose",
+    "loosen",
+    "reset",
+    "slip",
+    "spent"
+   ],
+   "class": "SlidingFaces"
+  },
+  "face_law": "face_law(strength,toughness,t1,G1,t2,G2)",
+  "face_stiffness": "face_stiffness(t1,G1,t2,G2)",
+  "loosening_force": "loosening_force(toughness,whole,cracked)"
  },
  "toporlogy.fem.mesh.life": {
   "CycleRow": {

@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 240 strict xfail (35 tanesi yavaş pakette), 77 atlama noktası.
+Toplam 246 strict xfail (38 tanesi yavaş pakette), 77 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -250,6 +250,12 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_crack_growth.py::test_cg5_one_overload[False]` | pre-registered check failed (limit) | core/crack_growth.py | delay after one overload 2.9e-3 from the closed integral, asked 1e-3: single cycles are no flow | low | with the term of single cycles 4e-5 | docs/foundations/prereg/FD_F06_crack_growth.md | — |
 | `test_far_sliding.py::test_fs4_the_force_along_the_wave[24]` | pre-registered check failed | temas, tek düğüme basan uç | kayıtlı sınır %2, ölçülen %6,0: hafif basılan uç tek düğüme dayanıyor, kuvvet o düğümün normalini alıyor | low | ucun ağı incelince azalıyor (48 hücre %2,0; 96 hücre %1,1); yükseklik etkilenmiyor | docs/foundations/prereg/FD_T03_far_sliding.md | — |
 | `test_sandwich_beam.py::test_sb3_a_core_with_holes[200.0-4]` | pre-registered check failed | sandviç, delikli çekirdek | kayıtlı sınır %5, ölçülen %8,5: yüzler yanlarındaki hücre sırasını tutuyor, tek hücrenin etkin malzemesi bunu bilmiyor | low | hücre sayısı artınca azalıyor (sekiz hücre %5,5; uzun kirişte %4,0 ve %2,4) | docs/foundations/prereg/FD_L04_sandwich_beam.md | — |
+| `test_ply_damage_compression.py::test_hc3_twice_the_length` | pre-registered check failed | delikli laminat, basma | kayıtlı sınır %3, ölçülen %3,9: deliğe üç çap uzakta düzgün gerilme, çenelerin yaptığı şey değil | low | çeneler modelde (`grips`); serbest boy o zaman %0,7 değiştiriyor | docs/foundations/prereg/FD_L03_compression.md | — |
+| `test_ply_damage_compression.py::test_hc5_the_laminate_without_a_hole` | pre-registered check failed | deliksiz laminat, basma | kayıtlı sınır %10, ölçülen −%12,5: tek yönlü kuponun basma dayanımı laminattakinden düşük | medium | beklenen sonuç; laminatın dayanımı ayrıca ölçülmeli | docs/foundations/prereg/FD_L03_compression.md | — |
+| `test_ply_damage_compression.py::test_hc6_four_holes[25.4]` | pre-registered check failed | delikli laminat, basma | kayıtlı sınır %10, ölçülen +%13,9: hata delikle büyüyor; tabakalar laminatın ölçülen enerjisinin iki katını harcıyor | medium | büyük delikte yarık deneyinin enerjisi kullanılmalı (HC8: +%0,3) | docs/foundations/prereg/FD_L03_compression.md | evet |
+| `test_ply_damage_compression.py::test_hc8_four_holes_with_the_energy_of_slit_tests[6.4]` | pre-registered check failed | delikli laminat, basma | kayıtlı sınır %10, ölçülen −%11,2: laminatın enerjisiyle büyük delikler tutuyor, bu delik zayıf çıkıyor | medium | tek takım tabaka değeri dört dayanımı birden vermiyor; açık | docs/foundations/prereg/FD_L03_compression.md | evet |
+| `test_laminate_layers.py::test_ld3_stiffness_between_cracks[0.25-0.25]` | pre-registered check failed | çatlaklı katmanlar, kayma aktarımı | kayıtlı sınır kaybın %10'u, ölçülen %9,4–13,7: eşit kalın katmanlarda kayma aktarımı kaba | low | kaybın kendisi rijitliğin %1–3'ü; öteki iki laminatta en çok %5,1 | docs/foundations/prereg/FD_L03_layers.md | — |
+| `test_laminate_layers.py::test_ld7_strength_and_energy_with_the_size_of_the_cells` | pre-registered check failed | delikli ve ayrılan laminat | kayıtlı sınır %3 ve %10, ölçülen %3,4 ve %27: küçük çatlakların sırası hücrelere bağlı | medium | üçüncü ağda dayanım ilk ağınkiyle aynı (457 MPa), eğilim yok; dayanım ±%2 ile okunmalı | docs/foundations/prereg/FD_L03_layers.md | evet |
 
 ## 2. Atlama noktaları
 

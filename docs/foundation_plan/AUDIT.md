@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 15 |
-| PARTIAL | bir bölümü var | 56 | 12 |
+| PARTIAL | bir bölümü var | 56 | 11 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 57 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 58 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -21,12 +21,12 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
-| G3 | dinamik ve ölçek | 20 / 21 | kapalı |
+| G3 | dinamik ve ölçek | 21 / 21 | açık |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: L03, A01, E01, H03, H04, H05, L06, O01.
+Önkoşulları bitmiş işler, planın sırasıyla: A01, E01, H03, H04, H05, L06, O01.
 
 ## Denetimde koşulan iddialar
 
@@ -555,7 +555,7 @@ G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: M05, F02, F05
 
 ## WP06 — Composite & Sandwich Structures
 
-2 PARTIAL, 4 EXISTING_VERIFIED.
+1 PARTIAL, 5 EXISTING_VERIFIED.
 
 ### L01 — Lamina/laminate tensor ve ABD
 
@@ -583,13 +583,15 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: L01, C04
 
 ### L03 — Ply failure, progressive damage, delamination
 
-G3 · **PARTIAL** · önkoşul: L01, F05, F07
+G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: L01, F05, F07
 
-- **Var:** LaRC04, Hashin, Tsai–Wu; delikli laminatın kör tahmini; DCB, ENF, MMB; katman bandı hasarı.
-- **Eksik:** basma yönünde ilerleyen hasar ve katman hasarı ile delaminasyonun birlikte ilerlemesi yok; bazı kör tahminler başarısız ve kayıtlı.
-- Kod: `core/larc04.py`, `optimization/laminate_failure.py:first_ply_failure`, `fem/mesh/open_hole.py`, `fem/mesh/delamination.py`
-- Test: `test_larc04.py`, `test_open_hole.py`, `test_ply_damage.py`, `test_mmb.py`, `test_enf_tie.py`
-- İddia: `larc04`, `open_hole_strength`, `notched_laminate`
+- **Var:** LaRC04, Hashin, Tsai–Wu; çekmede ve basmada delikli laminat (`NotchedLaminate`); DCB, ENF, MMB; katman bandı hasarı; birlikte ilerleyen hasar ve ayrılma (`fem/mesh/laminate_layers.py`).
+- **Eksik:** katman hasarıyla birlikte açılma (mod I), serbest kenarda soyulma, eğilme; tek başına ±θ katmanı çeyrek modelde olmaz; ayrılan bir laminatın ölçümüyle karşılaştırma NOT VERIFIED.
+- **Bu programda:** Basmada delikli laminat, ölçüme bakmadan: 3,2–25,4 mm delikte +1,9, −0,5, +9,8 ve +13,9 % (sınır %10; sonuncusu kaçtı ve yanlışlama ölçütü konuştu: tabakalar, yarık deneylerinin laminat için verdiğinin iki katı enerji harcıyor). Katman hasarı ile delaminasyon artık birlikte ilerliyor: her katman kendi yer değiştirmesiyle, aralarında kayan ve ayrılan yüzler. Ayrılma kuvveti kapalı çözümden %0,2; on çatlak kesin çözümle aynı yerde ve sırada. İlk koşu eski yol izleyicide bir hata buldu: denge kaybolunca çatlaklar yanlış yere düşebiliyordu; düzeltildi. Kaçan sınırlar: eşit kalın katmanlarda rijitlik kaybı %14 (sınır %10), delikli ve ayrılan laminatta iki ağ arasında dayanım %3,4 (sınır %3) Karar: PASS.
+- Dilim: [FD_L03_compression](../foundations/prereg/FD_L03_compression.md), [FD_L03_layers](../foundations/prereg/FD_L03_layers.md)
+- Kod: `core/larc04.py`, `core/ply_damage.py:LaminateDamage`, `optimization/laminate_failure.py:first_ply_failure`, `fem/mesh/laminate_damage.py:NotchedLaminate`, `fem/mesh/laminate_layers.py:LayeredLaminate`, `fem/mesh/open_hole.py`, `fem/mesh/delamination.py`
+- Test: `test_larc04.py`, `test_open_hole.py`, `test_ply_damage.py`, `test_ply_damage_compression.py`, `test_laminate_layers.py`, `test_mmb.py`, `test_enf_tie.py`
+- İddia: `larc04`, `open_hole_strength`, `notched_laminate`, `pressed_laminate`, `layers_that_come_loose`
 - Eski dilimler: SD3, SB5, ASM K1c
 
 ### L04 — Sandwich core mechanics ve face wrinkling

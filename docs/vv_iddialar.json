@@ -233,9 +233,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.history is not the code of the confirmed run"
+   ]
   },
   {
    "id": "part_beyond_limit",
@@ -322,9 +324,12 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.history is not the code of the confirmed run",
+    "toporlogy.solvers.continuation is not the code of the confirmed run"
+   ]
   },
   {
    "id": "mean_stress",
@@ -480,9 +485,11 @@
    "not_shown": "No path following past a limit load, no contact inside this step, no inertia.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.history is not the code of the confirmed run"
+   ]
   },
   {
    "id": "mesh_factorisation",
@@ -956,9 +963,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.open_hole is not the code of the confirmed run"
+   ]
   },
   {
    "id": "notched_laminate",
@@ -1013,7 +1022,7 @@
     }
    ],
    "scope": "laminates of plies of 0.13 mm in tension",
-   "not_shown": "On the first laminate two of five holes miss the registered limit of 10 % (+14.5 % at 2 mm, +10.2 % at 8 mm). Thick blocks of plies, compression and delamination around the hole were not tried.",
+   "not_shown": "On the first laminate two of five holes miss the registered limit of 10 % (+14.5 % at 2 mm, +10.2 % at 8 mm). Thick blocks of plies and delamination around the hole were not compared with tests.",
    "sources": [
     {
      "key": "camanho_2007",
@@ -1025,9 +1034,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.laminate_damage is not the code of the confirmed run"
+   ]
   },
   {
    "id": "delamination_mixed_mode",
@@ -1684,9 +1695,13 @@
    "not_shown": "No adjoint of another program was compared, and no finite strain. One of eight Taylor series misses its registered order (1.76 instead of 1.8).",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.optimization.history_adjoint is not the code of the confirmed run",
+    "toporlogy.core.regions is not the code of the confirmed run",
+    "toporlogy.fem.mesh.history is not the code of the confirmed run"
+   ]
   },
   {
    "id": "mesh_responses",
@@ -1816,9 +1831,11 @@
    "not_shown": "Smaller jumps are not seen. The derivative through a jump itself is not available.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.optimization.history_adjoint is not the code of the confirmed run"
+   ]
   },
   {
    "id": "mass_and_axes",
@@ -3494,6 +3511,155 @@
    "state": "grounded",
    "label": "VERIFIED in its scope",
    "reasons": []
+  },
+  {
+   "id": "pressed_laminate",
+   "statement": "The compressive strength of an IM7/8552 laminate with holes of 3 to 13 mm follows from the stiffness, the strengths and the fracture energies of its plies to within 10 % of the mean of the tests, with no number adjusted.",
+   "equation": "the law of notched_laminate with kink bands of the fibres; height of the band X_c t / (2 S_L)",
+   "written_in": "docs/foundations/prereg/FD_L03_compression.md",
+   "assumptions": [
+    "strip_stays_flat",
+    "plies_stay_together",
+    "crack_along_the_cells",
+    "height_of_the_band"
+   ],
+   "code": [
+    "toporlogy.core.ply_damage:LaminateDamage",
+    "toporlogy.fem.mesh.laminate_damage:NotchedLaminate"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_ply_damage_compression.py::test_hc6_four_holes",
+     "kind": "experimental",
+     "shows": "strength with holes of 3.2, 6.4 and 12.7 mm, blind, largest difference to the mean of the tests in per cent (slow test)",
+     "number": "+9.8",
+     "record": "docs/foundations/prereg/FD_L03_compression.md",
+     "cases": [
+      "3.2",
+      "6.4",
+      "12.7"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_ply_damage_compression.py::test_hc2_a_bar_that_kinks",
+     "kind": "analytic",
+     "shows": "energy of a kink band over its fracture energy, three meshes, worst",
+     "number": "1.0021",
+     "record": "docs/foundations/prereg/FD_L03_compression.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_ply_damage_compression.py::test_hc9_strips_between_grips",
+     "kind": "mms",
+     "shows": "strength with cells of 0.4 and 0.2 mm at the hole, per cent apart",
+     "number": "0.04",
+     "record": "docs/foundations/prereg/FD_L03_compression.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "one laminate of plies of 0.125 mm, holes of 3.2 to 12.7 mm in strips of 5 diameters",
+   "not_shown": "The errors grow with the hole: 25.4 mm misses the registered limit of 10 % with +13.9 %, for the plies spend twice the energy that slit tests give for the laminate; with that energy large holes agree and the one of 6.4 mm is 11.2 % too weak. Without a hole the strength is 12.5 % too low. Buckling and delamination are not there.",
+   "sources": [
+    {
+     "key": "xu_2020",
+     "used": "Tables 1 and 2"
+    },
+    {
+     "key": "camanho_2007",
+     "used": "Tables 1, 2, 3 and 5"
+    }
+   ],
+   "gaps": [],
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.laminate_damage is not the code of the confirmed run",
+    "no result of tests/toporlogy/test_ply_damage_compression.py::test_hc6_four_holes[3.2]",
+    "no result of tests/toporlogy/test_ply_damage_compression.py::test_hc6_four_holes[6.4]",
+    "no result of tests/toporlogy/test_ply_damage_compression.py::test_hc6_four_holes[12.7]",
+    "no result of tests/toporlogy/test_ply_damage_compression.py::test_hc2_a_bar_that_kinks",
+    "no result of tests/toporlogy/test_ply_damage_compression.py::test_hc9_strips_between_grips"
+   ]
+  },
+  {
+   "id": "layers_that_come_loose",
+   "statement": "Plies that crack and layers that come loose from them are solved in one calculation: the cracks come where and when the shear lag says, and a face comes loose at the force of the energy balance.",
+   "equation": "div N_k + tau(u_{k+1} - u_k) - tau(u_k - u_{k-1}) = 0; P = sqrt(2 G A1 (A1 + A2) / A2)",
+   "written_in": "docs/foundations/prereg/FD_L03_layers.md",
+   "assumptions": [
+    "layers_that_only_slide",
+    "bilinear_law",
+    "crack_along_the_cells"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.laminate_layers",
+    "toporlogy.core.ply_damage:LaminateDamage",
+    "toporlogy.core.cohesive:CohesiveLaw"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it",
+     "kind": "analytic",
+     "shows": "force at which the face of a cracked layer comes loose, thin and thick layer, worst, per cent",
+     "number": "0.22",
+     "record": "docs/foundations/prereg/FD_L03_layers.md",
+     "cases": [
+      "0.25-98.7",
+      "2.0-98.7"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_laminate_layers.py::test_ld5_cracks_one_after_another",
+     "kind": "independent_same_author",
+     "shows": "ten cracks in the same cells and order; their loads, worst, per cent",
+     "number": "0.4",
+     "record": "docs/foundations/prereg/FD_L03_layers.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_laminate_layers.py::test_ld3_stiffness_between_cracks",
+     "kind": "internal_oracle",
+     "shows": "loss of stiffness between cracks against plane elements of the section, two laminates, worst, per cent",
+     "number": "5.1",
+     "record": "docs/foundations/prereg/FD_L03_layers.md",
+     "cases": [
+      "0.25-0.75",
+      "0.125-0.5"
+     ],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "layers of 0.125 to 2 mm of IM7/8552 that are pulled in their plane",
+   "not_shown": "No laminate that delaminates was compared with a measurement. Faces do not open or peel, layers do not bend. With two equally thick layers the loss of stiffness is up to 14 % off. The strength of a strip with a hole whose layers come loose changes by 3.4 % with the size of the cells, without a trend.",
+   "sources": [
+    {
+     "key": "turon_2006",
+     "used": "idea of a law for mixed modes"
+    }
+   ],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "tests/toporlogy/test_laminate_layers.py::test_ld5_cracks_one_after_another: kind 'independent_same_author'",
+    "no confirmed run of toporlogy.fem.mesh.laminate_layers",
+    "no result of tests/toporlogy/test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it[0.25-98.7]",
+    "no result of tests/toporlogy/test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it[2.0-98.7]",
+    "no result of tests/toporlogy/test_laminate_layers.py::test_ld5_cracks_one_after_another",
+    "no result of tests/toporlogy/test_laminate_layers.py::test_ld3_stiffness_between_cracks[0.25-0.75]",
+    "no result of tests/toporlogy/test_laminate_layers.py::test_ld3_stiffness_between_cracks[0.125-0.5]"
+   ]
   },
   {
    "id": "sandwich_in_bending",
@@ -5772,6 +5938,7 @@
    "state": "stale",
    "label": "NOT VERIFIED",
    "reasons": [
+    "toporlogy.fem.mesh.history is not the code of the confirmed run",
     "toporlogy.fem.mesh.model is not the code of the confirmed run"
    ]
   }

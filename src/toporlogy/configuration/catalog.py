@@ -2374,6 +2374,33 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '5 % (measured 3.9 % at most)',
         'fast',
     ),
+    (
+        'open_hole_compression_im7_8552',
+        'published',
+        'test_ply_damage_compression.py::test_hc6_four_holes',
+        'strength of [45/90/-45/0]4s with holes of 3.2 to 25.4 mm in compression, from ply data',
+        'Lee and Soutis 2008, quoted by Xu and others 2020',
+        '10 % each (measured +1.9, -0.5, +9.8; +13.9 missed)',
+        'slow',
+    ),
+    (
+        'crack_and_loose_face',
+        'analytic',
+        'test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it',
+        'a 90 degree layer that cracks and whose face comes loose, thin and thick',
+        'energy balance of the shear lag',
+        '1 % (measured 0.22 %)',
+        'fast',
+    ),
+    (
+        'ten_cracks_in_a_row',
+        'independent_same_author',
+        'test_laminate_layers.py::test_ld5_cracks_one_after_another',
+        'places, order and loads of ten cracks in a layer of random strength',
+        'exact solution of the shear lag, crack by crack',
+        '2 % of the loads (measured 0.4 %)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

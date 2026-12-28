@@ -57,10 +57,13 @@ and the displacement of the grips go back, and no prescribed grip displacement c
 of time. Where the chosen opening goes back as well, because the damage jumps to the next elements, there is no
 equilibrium next to the last one, or Newton's method goes round in circles between points that load and unload. In a
 test the grips move on slowly, the damage runs and the load drops. A law with a ``viscosity`` does the same here: the
-displacement of the load, qᵀu, grows by 0.2 % and is held there, and the damage goes on in steps whose time grows from
-a small part of the viscosity to a full unit, until the law holds again. ``FollowedPath.jumps`` lists the points where
-this happened. :meth:`HistoryProblem.beyond` does the same for the conditions, the pressures and the large displacements
-of a whole part, by arc length (``docs/foundations/prereg/FD_S04_beyond.md``).
+displacement of the load, qᵀu, grows by 0.2 % and is held there, and the damage goes on in steps whose time grows from a
+small part of the viscosity to a full unit, until the law holds again. No history of the law may more than double in
+such a step and no face lose more than half of what holds it: with larger ones the implicit step can land in another
+equilibrium, with cracks where nothing had reached its strength (``docs/foundations/prereg/FD_L03_layers.md``).
+``FollowedPath.jumps`` lists the points where this happened. :meth:`HistoryProblem.beyond` does the same for the
+conditions, the pressures and the large displacements of a whole part, by arc length
+(``docs/foundations/prereg/FD_S04_beyond.md``).
 
 Finite strain (ASM task FE-A slice; ``docs/foundations/prereg/ASM_FEA_finite_history.md``): a model with
 ``kinematics == "finite"`` and physical parameters (``physical = True``; the unit-modulus NeoHooke and SVK stay with
@@ -159,6 +162,7 @@ _OWN_VOLUMES, _OWN_ENOUGH, _OWN_WORSE = 12, 1e-7, 3.0       # rounds at most; of
 _SECANT_COS, _SECANT_MAX = 0.95, 5.0
 _PROBES, _PROBE, _PROBE_CHANGE = 4, 1e-4, 1e-3            # at most; of the predicted step; of the trace of a cell
 _ROUNDING = 8.0 * float(np.finfo(float).eps)                       # of |K| |u|: no iteration gets below it
+_EVENT = 0.5                           # largest growth of a history in one step of an event, as a part of its new value
 
 
 class StepRejected(ArithmeticError):
@@ -579,6 +583,7 @@ class _PathProblem:
         self.watched: list[Any] = []
         self.cost, self.n, self.dt = StepCost(), len(hp.times), 1.0
         self.last: Any = None
+        self.event, self.grown = False, 0.0                                 # see refuses(); growth in the last step
 
     def full(self, x: np.ndarray) -> np.ndarray:
         u = self.hp.u.copy()
@@ -620,6 +625,18 @@ class _PathProblem:
         if not np.isfinite(x).all():
             raise LinearSolveFailure("the solution is not finite")
         return np.asarray(x)
+
+    def refuses(self) -> str:
+        """Why the last step, which is in equilibrium, is not taken: in an event nothing may change too much at once.
+        With r = r₀ + β(φ − r₀) the history r has grown by the part (φ/r − 1) β/(1 − β) of itself, β/(1 − β) = Δt/η."""
+        self.grown = 0.0
+        if self.event:
+            _, r, beside = self.last
+            if "overstress" in r.diagnostics:
+                self.grown = float(np.max(r.diagnostics["overstress"])) * self.dt / float(self.hp.model.viscosity)
+            if beside is not None:
+                self.grown = max(self.grown, self.hp.between.grown(beside[2]))
+        return "the damage runs too far in one step" if self.grown > _EVENT else ""
 
     def commit(self, x: np.ndarray, lam: float) -> None:
         _, r, beside = self.last
@@ -1526,15 +1543,19 @@ class HistoryProblem:
         def settle() -> str:
             """The event at constant grips, a little further on."""
             grip, dt, reason = 1.002 * float(c_grip @ self.u), eta, "no step"
-            for _ in range(200):
-                prob.dt = dt
+            prob.event = True
+            for _ in range(1000):
+                prob.dt, prob.grown = dt, 0.0
                 reason = go([grip], 0, c_grip)
                 if done[0] or (not reason and dt >= 1.0):
                     break
-                dt = min(4.0 * dt, 1.0) if not reason else dt / 8.0
+                if reason and prob.grown <= _EVENT:                                          # no equilibrium found
+                    dt /= 8.0
+                else:
+                    dt = min(dt * min(4.0, max(0.1, 0.7 * _EVENT / max(prob.grown, 1e-300))), 1.0)
                 if dt < 1e-6 * eta:
                     break
-            prob.dt = 1.0
+            prob.dt, prob.event = 1.0, False
             return reason
         while True:
             here = float(c @ self.u)

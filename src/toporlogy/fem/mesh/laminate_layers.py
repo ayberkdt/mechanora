@@ -1,9 +1,9 @@
 """Plies that crack and layers that come loose from each other, in one calculation in the plane of the laminate.
 
 :mod:`toporlogy.fem.mesh.laminate_damage` gives all plies of a point the same strain, so a broken ply can only be
-relieved by its neighbours breaking too. Here the laminate is a stack of membranes (:class:`Layer`), each with its own
-displacements and with the damage of its plies (:class:`~toporlogy.core.ply_damage.LaminateDamage`), and between two of
-them there is a face that carries shear and can come loose (:class:`SlidingFaces`):
+relieved by its neighbours breaking too. Here the laminate is a stack of membranes (:class:`PlyLayer`), each with its
+own displacements and with the damage of its plies (:class:`~toporlogy.core.ply_damage.LaminateDamage`), and between two
+of them there is a face that carries shear and can come loose (:class:`SlidingFaces`):
 
     div N_k + τ_{k,k+1} − τ_{k−1,k} = 0 ,    τ = τ(δ) ,   δ = u_{k+1} − u_k .
 
@@ -18,7 +18,9 @@ behind that of the face. Two such layers give :func:`face_stiffness`,
 
 with the shear moduli out of the plane. This is a shear lag, not elasticity: how the stress comes back beside a crack is
 right to some per cent of what the crack costs in stiffness (compared with sections of finite elements). The load at
-which a long face comes loose does not depend on K or S, only on G_IIc and the stiffness of the layers.
+which a long face comes loose does not depend on K or S, only on G_IIc and the stiffness of the layers. Thick layers are
+so soft in shear that they hold more energy at the strength, S²/(2K), than the face can take, and no law with these
+three numbers exists; :func:`face_law` lowers the strength then, which moves the onset and not the force.
 
 **What a crack in a ply does then** (A = E t of the layers, per width; 1 goes on, 2 is cracked). The crack stops at the
 face; the cracked layer takes its load back over some lengths 1/ω, ω² = K(1/A₁ + 1/A₂), so the next crack needs room.
@@ -38,6 +40,7 @@ Faces with a ``viscosity`` follow their law with the delay of the ply damage, fo
 """
 from __future__ import annotations
 
+import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -50,13 +53,15 @@ from toporlogy.core.constitutive import Kinematics, MaterialRequest, TimeStep
 from toporlogy.core.material import OrthotropicStrength
 from toporlogy.core.ply_damage import LaminateDamage, PlyElasticity, PlyToughness
 from toporlogy.core.regions import MaterialRegions
+from toporlogy.core.validity import ValidityWarning
 from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.assembly import Pattern, assemble_vector
 from toporlogy.fem.mesh.history import HistoryProblem
 from toporlogy.fem.mesh.laminate_damage import band_widths
 from toporlogy.fem.mesh.mesh import Mesh
 
-__all__ = ["Layer", "LayeredLaminate", "LayeredPath", "SlidingFaces", "face_stiffness", "loosening_force"]
+__all__ = ["LayeredLaminate", "LayeredPath", "PlyLayer", "SlidingFaces", "face_law", "face_stiffness",
+           "loosening_force"]
 
 
 def face_stiffness(t1: float, G1: float, t2: float, G2: float) -> float:
@@ -68,12 +73,31 @@ def face_stiffness(t1: float, G1: float, t2: float, G2: float) -> float:
     return 3.0 / (t1 / G1 + t2 / G2)
 
 
+def face_law(strength: float, toughness: float, t1: float, G1: float, t2: float, G2: float) -> CohesiveLaw:
+    """The cohesive law of a face with the shear ``strength`` S and the ``toughness`` G_IIc between two layers
+    (:func:`face_stiffness`). S is lowered to √(0.8 · 2 G_IIc K) where it is higher, with a warning (module notes)."""
+    K = face_stiffness(t1, G1, t2, G2)
+    most = float(np.sqrt(0.8 * 2.0 * toughness * K))
+    if strength > most:
+        warnings.warn(f"the layers hold more energy in shear at {strength:.4g} than their face can take: its strength "
+                      f"is set to {most:.4g}; the force at which it comes loose stays", ValidityWarning, stacklevel=2)
+    s = min(float(strength), most)
+    return CohesiveLaw(K, s, s, toughness, toughness, 1.0)
+
+
 def loosening_force(toughness: float, whole: float, cracked: float) -> float:
     """√(2 G A₁(A₁ + A₂)/A₂): the force per width at which a face comes loose from a crack through the layer of the
     stiffness A₂ = ``cracked`` beside a layer of A₁ = ``whole`` (force per width and strain)."""
     if min(toughness, whole, cracked) <= 0.0:
         raise ValueError("loosening_force: toughness and stiffnesses > 0 are required")
     return float(np.sqrt(2.0 * toughness * whole * (whole + cracked) / cracked))
+
+
+def _along(law: CohesiveLaw, damage: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(½ K λ², ∫ ½ K λ² dd) at the separation λ at which ``law`` has this damage in shear."""
+    first, last = law.S / law.K, 2.0 * law.GIIc / law.S
+    at = first * last / (last - damage * (last - first))
+    return 0.5 * law.K * at ** 2, 0.5 * law.K * first * last * (at - first) / (last - first)
 
 
 class SlidingFaces:
@@ -106,8 +130,8 @@ class SlidingFaces:
     def reset(self) -> None:
         """Whole faces."""
         n = self.dA.size
-        self.committed: list[dict[str, np.ndarray]] = [
-            {**law.initial_state(n), "force": np.zeros(n), "spent": np.zeros(n)} for law in self.laws]
+        self.committed: list[dict[str, np.ndarray]] = [{**law.initial_state(n), "spent": np.zeros(n)}
+                                                       for law in self.laws]
 
     def loosen(self, face: int, points: np.ndarray) -> None:
         """Points (cells, points of a cell) of ``face`` that never were bonded; no energy counts for them."""
@@ -133,9 +157,10 @@ class SlidingFaces:
             now = old["damage"] + beta * (goal - old["damage"])
             C = beta * r.tangent[:, 1:, 1:]
             C[:, [0, 1], [0, 1]] += (law.K * (1.0 - now - beta * (1.0 - goal)))[:, None]
-            Y = 0.5 * law.K * np.einsum("nc,nc->n", d, d)
-            state.append({**r.trial_state, "damage": now, "force": Y,
-                          "spent": old["spent"] + 0.5 * (old["force"] + Y) * (now - old["damage"])})
+            # exact along the law; what a face takes on top while it lags behind (viscosity) is an estimate
+            (here, spent), was, more = _along(law, now), _along(law, old["damage"])[1], _along(law, goal)[0]
+            state.append({**r.trial_state, "damage": now,
+                          "spent": old["spent"] + spent - was + (more - here) * (now - old["damage"])})
             w, t = self.dA, (law.K * (1.0 - now))[:, None] * d
             fe.append(np.einsum("eqc,qcj,eq->ej", t.reshape(*w.shape, 2), self.B, w))
             Ke.append(np.einsum("qcj,eqcd,qdl,eq->ejl", self.B, C.reshape(*w.shape, 2, 2), self.B, w, optimize=True))
@@ -144,6 +169,10 @@ class SlidingFaces:
 
     def keep(self, state: list[dict[str, np.ndarray]]) -> None:
         self.committed = state
+
+    def grown(self, state: list[dict[str, np.ndarray]]) -> float:
+        """The largest growth of the damage of a point from the present state to ``state``."""
+        return max(float(np.max(new["damage"] - old["damage"])) for new, old in zip(state, self.committed, strict=True))
 
     def spent(self) -> np.ndarray:
         """Energy that has gone into each face."""
@@ -155,7 +184,7 @@ class SlidingFaces:
 
 
 @dataclass(frozen=True)
-class Layer:
+class PlyLayer:
     """Plies that stay together: ``plies`` = [(angle in degrees from x, share of the thickness), ...], ``thickness`` of
     the layer, ``strength`` one or one per ply, ``spacing`` the smallest distance of its matrix cracks (None: the size
     of the cells), ``quality`` a factor on the strengths, one or one per integration point."""
@@ -168,7 +197,7 @@ class Layer:
 
     def __post_init__(self) -> None:
         if not self.plies or not self.thickness > 0.0:
-            raise ValueError("Layer: at least one ply and a thickness > 0 are required")
+            raise ValueError("PlyLayer: at least one ply and a thickness > 0 are required")
 
 
 @dataclass
@@ -200,7 +229,7 @@ class LayeredLaminate:
     the same for all layers; further options go to :class:`~toporlogy.core.ply_damage.LaminateDamage`. Displacements of
     layer k at the nodes n are the unknowns ``dofs(k, n, axis)`` of ``problem``."""
 
-    def __init__(self, mesh: Mesh, layers: Sequence[Layer], elastic: PlyElasticity, toughness: PlyToughness,
+    def __init__(self, mesh: Mesh, layers: Sequence[PlyLayer], elastic: PlyElasticity, toughness: PlyToughness,
                  laws: Sequence[CohesiveLaw], normal: Any = None, mirror: Any = None, viscosity: float = 1e-3,
                  solver: str = "auto", **options: Any) -> None:
         m, n = len(layers), mesh.n_nodes

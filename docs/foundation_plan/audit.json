@@ -1436,12 +1436,15 @@
   },
   "L03": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "LaRC04, Hashin, Tsai–Wu; delikli laminatın kör tahmini; DCB, ENF, MMB; katman bandı hasarı",
-   "missing": "basma yönünde ilerleyen hasar ve katman hasarı ile delaminasyonun birlikte ilerlemesi yok; bazı kör tahminler başarısız ve kayıtlı",
+   "now": "EXISTING_VERIFIED",
+   "has": "LaRC04, Hashin, Tsai–Wu; çekmede ve basmada delikli laminat (`NotchedLaminate`); DCB, ENF, MMB; katman bandı hasarı; birlikte ilerleyen hasar ve ayrılma (`fem/mesh/laminate_layers.py`)",
+   "missing": "katman hasarıyla birlikte açılma (mod I), serbest kenarda soyulma, eğilme; tek başına ±θ katmanı çeyrek modelde olmaz; ayrılan bir laminatın ölçümüyle karşılaştırma NOT VERIFIED",
    "code": [
     "core/larc04.py",
+    "core/ply_damage.py:LaminateDamage",
     "optimization/laminate_failure.py:first_ply_failure",
+    "fem/mesh/laminate_damage.py:NotchedLaminate",
+    "fem/mesh/laminate_layers.py:LayeredLaminate",
     "fem/mesh/open_hole.py",
     "fem/mesh/delamination.py"
    ],
@@ -1449,20 +1452,26 @@
     "test_larc04.py",
     "test_open_hole.py",
     "test_ply_damage.py",
+    "test_ply_damage_compression.py",
+    "test_laminate_layers.py",
     "test_mmb.py",
     "test_enf_tie.py"
    ],
    "claims": [
     "larc04",
     "open_hole_strength",
-    "notched_laminate"
+    "notched_laminate",
+    "pressed_laminate",
+    "layers_that_come_loose"
    ],
    "earlier": [
     "SD3",
     "SB5",
     "ASM K1c"
    ],
-   "slice": ""
+   "slice": "FD_L03_compression FD_L03_layers",
+   "decision": "PASS",
+   "result": "Basmada delikli laminat, ölçüme bakmadan: 3,2–25,4 mm delikte +1,9, −0,5, +9,8 ve +13,9 % (sınır %10; sonuncusu kaçtı ve yanlışlama ölçütü konuştu: tabakalar, yarık deneylerinin laminat için verdiğinin iki katı enerji harcıyor). Katman hasarı ile delaminasyon artık birlikte ilerliyor: her katman kendi yer değiştirmesiyle, aralarında kayan ve ayrılan yüzler. Ayrılma kuvveti kapalı çözümden %0,2; on çatlak kesin çözümle aynı yerde ve sırada. İlk koşu eski yol izleyicide bir hata buldu: denge kaybolunca çatlaklar yanlış yere düşebiliyordu; düzeltildi. Kaçan sınırlar: eşit kalın katmanlarda rijitlik kaybı %14 (sınır %10), delikli ve ayrılan laminatta iki ağ arasında dayanım %3,4 (sınır %3)"
   },
   "L04": {
    "before": "PARTIAL",

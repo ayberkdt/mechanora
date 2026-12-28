@@ -8,18 +8,18 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 |:---|:---|:---|:---|
 | [`mesh_elements`](#mesh_elements) | VERIFIED in its scope | 1.7e-14; 1.902 | external_solver, mms |
 | [`linear_buckling`](#linear_buckling) | VERIFIED in its scope | 1.007; 0.9975 | analytic |
-| [`part_stability`](#part_stability) | VERIFIED in its scope | 0.19 %; 0.09 %; 1e-13; 3.3e-7; 0 and 1 | analytic, external_solver, internal_oracle |
-| [`part_beyond_limit`](#part_beyond_limit) | VERIFIED in its scope | 1.1 %; 2.2e-12; 0.9 %; 0.99999; 3.7e-7 | analytic, external_solver |
+| [`part_stability`](#part_stability) | NOT VERIFIED | 0.19 %; 0.09 %; 1e-13; 3.3e-7; 0 and 1 | analytic, external_solver, internal_oracle |
+| [`part_beyond_limit`](#part_beyond_limit) | NOT VERIFIED | 1.1 %; 2.2e-12; 0.9 %; 0.99999; 3.7e-7 | analytic, external_solver |
 | [`mean_stress`](#mean_stress) | NOT VERIFIED | 0.17 %; 0.54 %; 1.378; 0.26 %; 1.2238 | analytic |
-| [`history_newton`](#history_newton) | VERIFIED in its scope | 1.5e-9; 2.4e-10; 9e-13; 2.9e-12 | internal_oracle, gradient, analytic |
+| [`history_newton`](#history_newton) | NOT VERIFIED | 1.5e-9; 2.4e-10; 9e-13; 2.9e-12 | internal_oracle, gradient, analytic |
 | [`mesh_factorisation`](#mesh_factorisation) | VERIFIED in its scope | 5.4e-13; 5.0e-14; 1.7e-14 | external_solver, internal_oracle |
 | [`chaboche_update`](#chaboche_update) | VERIFIED in its scope | 3.2e-13; 5.6e-9 | external_solver, gradient |
 | [`finite_j2`](#finite_j2) | VERIFIED in its scope | 2.2e-13; 1.1e-12; 3.9e-9; 1.6e-12; 0.4905; 7.0e-12 | analytic, gradient, external_solver, internal_oracle |
 | [`ellipticity_limits`](#ellipticity_limits) | VERIFIED in its scope | 4.7e-7; 3.6e-7; 2.109 | analytic, published |
 | [`phase_field_energy`](#phase_field_energy) | VERIFIED in its scope | 2.60e-3; 1.95e-3; 1.3e-10 | analytic, gradient |
 | [`delamination_dcb`](#delamination_dcb) | VERIFIED in its scope | 2.22e-3; 2.97e-5 | analytic |
-| [`open_hole_strength`](#open_hole_strength) | VERIFIED in its scope | +0.3 %; −1.2 %; 2.1e-14 | experimental, internal_oracle |
-| [`notched_laminate`](#notched_laminate) | VERIFIED in its scope | +7.9; +3.4 %; +0.4 % | experimental, analytic |
+| [`open_hole_strength`](#open_hole_strength) | NOT VERIFIED | +0.3 %; −1.2 %; 2.1e-14 | experimental, internal_oracle |
+| [`notched_laminate`](#notched_laminate) | NOT VERIFIED | +7.9; +3.4 %; +0.4 % | experimental, analytic |
 | [`delamination_mixed_mode`](#delamination_mixed_mode) | VERIFIED in its scope | −4.0; 702.63; 5e-4 | analytic |
 | [`laminated_shell`](#laminated_shell) | VERIFIED in its scope | 0.08 %; 682 MPa; 0.1222 in; 0.03 %; 1.1e-8 | analytic, published, external_solver, gradient |
 | [`stacking_search`](#stacking_search) | VERIFIED in its scope | 242 823.101; 2e-16; 4; 17 | published, internal_oracle |
@@ -28,9 +28,9 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`base_motion`](#base_motion) | VERIFIED in its scope | 0.081 %; 0.35 %; −0.017 % | analytic, internal_oracle |
 | [`larc04`](#larc04) | VERIFIED in its scope | 4.4e-16; 1.0e-11; 7.097 | analytic, published |
 | [`creep_gradient`](#creep_gradient) | VERIFIED in its scope | 7.1e-11; 5.9e-16; 1.3e-2 | gradient, internal_oracle |
-| [`history_gradient`](#history_gradient) | VERIFIED in its scope | 9.9e-13; 1e-10; 3.1e-9; 3.2e-9; 1.3 | internal_oracle, analytic, gradient |
+| [`history_gradient`](#history_gradient) | NOT VERIFIED | 9.9e-13; 1e-10; 3.1e-9; 3.2e-9; 1.3 | internal_oracle, analytic, gradient |
 | [`mesh_responses`](#mesh_responses) | VERIFIED in its scope | 4.3e-13; 5.7e-7; −0.05 % | internal_oracle, gradient, analytic |
-| [`derivative_events`](#derivative_events) | VERIFIED in its scope | 1e-3; 0.0203; no point softened | analytic |
+| [`derivative_events`](#derivative_events) | NOT VERIFIED | 1e-3; 0.0203; no point softened | analytic |
 | [`mass_and_axes`](#mass_and_axes) | VERIFIED in its scope | 1.1e-15; 1.3e-11; 3.9e-15; 6.1e-9 | analytic, internal_oracle, gradient |
 | [`free_rotation`](#free_rotation) | VERIFIED in its scope | 4.3e-10; 5e-15; 4.9e-14 | external_solver, analytic |
 | [`momentum_of_flexible_bodies`](#momentum_of_flexible_bodies) | VERIFIED in its scope | 1.6e-14; −0.095 %; 8.6e-14; −0.018 % | analytic, internal_oracle |
@@ -55,6 +55,8 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`layered_walls`](#layered_walls) | VERIFIED in its scope | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
 | [`stress_intensities`](#stress_intensities) | VERIFIED in its scope | 4.5; 0.9915; 0.994; 0.59 | analytic, published, internal_oracle |
 | [`crack_growth`](#crack_growth) | VERIFIED in its scope | +0.57; 53.11; -3.4e-4 | analytic, internal_oracle |
+| [`pressed_laminate`](#pressed_laminate) | NOT VERIFIED | +9.8; 1.0021; 0.04 | experimental, analytic, mms |
+| [`layers_that_come_loose`](#layers_that_come_loose) | NOT VERIFIED | 0.22; 0.4; 5.1 | analytic, independent_same_author, internal_oracle |
 | [`sandwich_in_bending`](#sandwich_in_bending) | NOT VERIFIED | 3.9; 4.8; 0.29 | internal_oracle, analytic |
 | [`plies_that_wear`](#plies_that_wear) | NOT VERIFIED | 1.10; 1.2e-5; 0.943 | analytic, independent_same_author |
 | [`parts_in_motion`](#parts_in_motion) | NOT VERIFIED | 1.4e-3; 1.4e-7; 2.5e-4; 5.9e-13 | analytic, external_solver, independent_same_author |
@@ -125,7 +127,7 @@ The lowest eigenvalue of the linear buckling analysis converges to Euler's load 
 
 A part on a general mesh buckles at the factors of closed forms and of another finite element code with the same cells; pressures that turn with their faces and arms of loads beside the part are taken in.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.history is not the code of the confirmed run
 
 - **Denklem:** (K + G(held) + lambda G(case)) phi = 0, G = integral(grad phi sigma grad phi) - (change of the loads); (K + G) phi = omega^2 M phi (`docs/foundations/prereg/FD_T05_stability.md`)
 - **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record
@@ -146,7 +148,7 @@ A part on a general mesh buckles at the factors of closed forms and of another f
 
 A part on a general mesh is followed over its limit load and down behind it: the points of the path are those of closed forms, and of another finite element code when the same displacement is given.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.history is not the code of the confirmed run; toporlogy.solvers.continuation is not the code of the confirmed run
 
 - **Denklem:** f_int(u) - f_held - lambda f(u) = 0 with |du| = ds; limit load: d lambda / ds = 0 (`docs/foundations/prereg/FD_S04_beyond.md`)
 - **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record
@@ -188,7 +190,7 @@ Sharp corners of a part, where no stress is finite, are found from its cells, an
 
 The step of the nonlinear history solver reaches equilibrium with a consistent tangent, and the state it finds does not depend on the start of the iteration.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.history is not the code of the confirmed run
 
 - **Denklem:** r(u) = f_int(u, state) - f = 0, K = dr/du; correction K du = -r with a line search on the residual (`docs/foundations/prereg/SE3_history_newton.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -323,7 +325,7 @@ A cohesive layer reproduces linear elastic fracture mechanics while a delaminati
 
 A straight cohesive crack with the fibre-breaking energy of the plies predicts the tensile strength of a second IM7/8552 laminate with holes of 6 to 25 mm to about 1 % of the mean of the tests, with no number adjusted.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.open_hole is not the code of the confirmed run
 
 - **Denklem:** elastic strip, traction on the crack line falls linearly from the strength without a hole to zero; area = sum over plies of t_k cos(angle_k) G_fibre / h (`docs/foundations/prereg/SB5_measured_data.md`)
 - **Kaynak:** P. P. Camanho, P. Maimí, C. G. Dávila (2007), parts read: Tables 1, 2, 3, 5, 7, 8 and Section 2.2; M. R. Wisnom, S. R. Hallett and others (2010), parts read: Table 1, one row, and the description of the tests
@@ -342,14 +344,14 @@ A straight cohesive crack with the fibre-breaking energy of the plies predicts t
 
 The tensile strength of a second IM7/8552 laminate with holes of 3 to 25 mm follows from the stiffness, the strengths and the fracture energies of its plies to within 8 % of the mean of the tests, with no number adjusted.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.laminate_damage is not the code of the confirmed run
 
 - **Denklem:** m(r) = exp(A (1 - r)) / r for four damage modes of every ply, A = 2 l X^2 / (2 E G - l X^2): the energy G per crack area does not depend on the band l; height of the band X_t t / (2 S_L) (`docs/foundations/prereg/SD3_ply_damage.md`)
 - **Kaynak:** P. P. Camanho, P. Maimí, C. G. Dávila (2007), parts read: Tables 1, 2, 3, 5, 7, 8 and Section 2.2; M. R. Wisnom, S. R. Hallett and others (2010), parts read: Table 1, one row, and the description of the tests
 - **Kabuller:** Plies stay together, and are thin. (`plies_stay_together`) The crack of the laminate runs along a row of cells. (`crack_along_the_cells`) The height of the damaged band is a property of the plies, not of the mesh. (`height_of_the_band`)
 - **Kod:** `toporlogy.core.ply_damage:LaminateDamage`, `toporlogy.fem.mesh.laminate_damage:NotchedLaminate`
 - **Gösterildiği yer:** laminates of plies of 0.13 mm in tension
-- **Göstermediği:** On the first laminate two of five holes miss the registered limit of 10 % (+14.5 % at 2 mm, +10.2 % at 8 mm). Thick blocks of plies, compression and delamination around the hole were not tried.
+- **Göstermediği:** On the first laminate two of five holes miss the registered limit of 10 % (+14.5 % at 2 mm, +10.2 % at 8 mm). Thick blocks of plies and delamination around the hole were not compared with tests.
 
 | Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
 |:---|:---|:---|---:|:---|
@@ -518,7 +520,7 @@ The gradient of a compliance after creep includes the history of the creep strai
 
 The gradient of any response of a load history on a general mesh is that of the computed path, by the factor of every cell, the parameters of the law, the loads, the supports and the initial state.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.optimization.history_adjoint is not the code of the confirmed run; toporlogy.core.regions is not the code of the confirmed run; toporlogy.fem.mesh.history is not the code of the confirmed run
 
 - **Denklem:** K_n(T) lambda_n = -(dJ/du_n + terms of the state at n), stepping backwards through the derivative of the update x_n = g(x_(n-1), eps_n, theta) (`docs/foundations/prereg/SC2_history_adjoint.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -558,7 +560,7 @@ Stress of any criterion, linear buckling with a held load and natural frequencie
 
 A gradient of a load history is refused when the path jumps inside a step, and one next to a switch of the law is marked as one-sided.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.optimization.history_adjoint is not the code of the confirmed run
 
 - **Denklem:** a jump needs a point with (sigma(eps_n) - sigma(eps_(n-1))) : (eps_n - eps_(n-1)) < 0; such a step is repeated in parts until its strain change shrinks with the part (`docs/foundations/prereg/SC4_events.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1041,6 +1043,44 @@ A crack in the plane that is lengthened mesh by mesh goes the way of the largest
 | `test_crack_growth.py::test_cg7_cg8_through_a_plate` | analytic | programmes from 5 to 30 mm in a plate of 100 mm against the closed integral, per cent | +0.57 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
 | `test_crack_growth.py::test_cg10_it_finds_its_way` (3 durum) | analytic | first turn of a crack at 45 degrees to the load, 53.13 degrees in theory | 53.11 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
 | `test_crack_growth.py::test_cg6_overloads_against_every_cycle` (2 durum) | internal_oracle | programmes with overloads against a loop over every cycle, relative | -3.4e-4 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
+
+## pressed_laminate
+
+The compressive strength of an IM7/8552 laminate with holes of 3 to 13 mm follows from the stiffness, the strengths and the fracture energies of its plies to within 10 % of the mean of the tests, with no number adjusted.
+
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.laminate_damage is not the code of the confirmed run; no result of tests/toporlogy/test_ply_damage_compression.py::test_hc6_four_holes[3.2]; no result of tests/toporlogy/test_ply_damage_compression.py::test_hc6_four_holes[6.4]; no result of tests/toporlogy/test_ply_damage_compression.py::test_hc6_four_holes[12.7]; no result of tests/toporlogy/test_ply_damage_compression.py::test_hc2_a_bar_that_kinks; no result of tests/toporlogy/test_ply_damage_compression.py::test_hc9_strips_between_grips
+
+- **Denklem:** the law of notched_laminate with kink bands of the fibres; height of the band X_c t / (2 S_L) (`docs/foundations/prereg/FD_L03_compression.md`)
+- **Kaynak:** X. Xu, A. Paul, X. Sun, M. R. Wisnom (2020), parts read: Tables 1 and 2; P. P. Camanho, P. Maimí, C. G. Dávila (2007), parts read: Tables 1, 2, 3 and 5
+- **Kabuller:** A strip that is pressed together stays flat, and so do its plies. (`strip_stays_flat`) Plies stay together, and are thin. (`plies_stay_together`) The crack of the laminate runs along a row of cells. (`crack_along_the_cells`) The height of the damaged band is a property of the plies, not of the mesh. (`height_of_the_band`)
+- **Kod:** `toporlogy.core.ply_damage:LaminateDamage`, `toporlogy.fem.mesh.laminate_damage:NotchedLaminate`
+- **Gösterildiği yer:** one laminate of plies of 0.125 mm, holes of 3.2 to 12.7 mm in strips of 5 diameters
+- **Göstermediği:** The errors grow with the hole: 25.4 mm misses the registered limit of 10 % with +13.9 %, for the plies spend twice the energy that slit tests give for the laminate; with that energy large holes agree and the one of 6.4 mm is 11.2 % too weak. Without a hole the strength is 12.5 % too low. Buckling and delamination are not there.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_ply_damage_compression.py::test_hc6_four_holes` (3 durum) | experimental | strength with holes of 3.2, 6.4 and 12.7 mm, blind, largest difference to the mean of the tests in per cent (slow test) | +9.8 | `docs/foundations/prereg/FD_L03_compression.md` |
+| `test_ply_damage_compression.py::test_hc2_a_bar_that_kinks` | analytic | energy of a kink band over its fracture energy, three meshes, worst | 1.0021 | `docs/foundations/prereg/FD_L03_compression.md` |
+| `test_ply_damage_compression.py::test_hc9_strips_between_grips` | mms | strength with cells of 0.4 and 0.2 mm at the hole, per cent apart | 0.04 | `docs/foundations/prereg/FD_L03_compression.md` |
+
+## layers_that_come_loose
+
+Plies that crack and layers that come loose from them are solved in one calculation: the cracks come where and when the shear lag says, and a face comes loose at the force of the energy balance.
+
+**NOT VERIFIED** (`incomplete`): tests/toporlogy/test_laminate_layers.py::test_ld5_cracks_one_after_another: kind 'independent_same_author'; no confirmed run of toporlogy.fem.mesh.laminate_layers; no result of tests/toporlogy/test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it[0.25-98.7]; no result of tests/toporlogy/test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it[2.0-98.7]; no result of tests/toporlogy/test_laminate_layers.py::test_ld5_cracks_one_after_another; no result of tests/toporlogy/test_laminate_layers.py::test_ld3_stiffness_between_cracks[0.25-0.75]; no result of tests/toporlogy/test_laminate_layers.py::test_ld3_stiffness_between_cracks[0.125-0.5]
+
+- **Denklem:** div N_k + tau(u_{k+1} - u_k) - tau(u_k - u_{k-1}) = 0; P = sqrt(2 G A1 (A1 + A2) / A2) (`docs/foundations/prereg/FD_L03_layers.md`)
+- **Kaynak:** A. Turon, P. P. Camanho, J. Costa, C. G. Davila (2006), abstract only: idea of a law for mixed modes
+- **Kabuller:** The layers of a laminate stay flat and in contact, each moves as one through its thickness, and only shear acts between them. (`layers_that_only_slide`) The interface pulls with a force that grows and falls along two straight lines. (`bilinear_law`) The crack of the laminate runs along a row of cells. (`crack_along_the_cells`)
+- **Kod:** `toporlogy.fem.mesh.laminate_layers`, `toporlogy.core.ply_damage:LaminateDamage`, `toporlogy.core.cohesive:CohesiveLaw`
+- **Gösterildiği yer:** layers of 0.125 to 2 mm of IM7/8552 that are pulled in their plane
+- **Göstermediği:** No laminate that delaminates was compared with a measurement. Faces do not open or peel, layers do not bend. With two equally thick layers the loss of stiffness is up to 14 % off. The strength of a strip with a hole whose layers come loose changes by 3.4 % with the size of the cells, without a trend.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it` (2 durum) | analytic | force at which the face of a cracked layer comes loose, thin and thick layer, worst, per cent | 0.22 | `docs/foundations/prereg/FD_L03_layers.md` |
+| `test_laminate_layers.py::test_ld5_cracks_one_after_another` | independent_same_author | ten cracks in the same cells and order; their loads, worst, per cent | 0.4 | `docs/foundations/prereg/FD_L03_layers.md` |
+| `test_laminate_layers.py::test_ld3_stiffness_between_cracks` (2 durum) | internal_oracle | loss of stiffness between cracks against plane elements of the section, two laminates, worst, per cent | 5.1 | `docs/foundations/prereg/FD_L03_layers.md` |
 
 ## sandwich_in_bending
 
@@ -1599,7 +1639,7 @@ The solid of a STEP file is meshed with its volume, its faces, its bodies and it
 
 Cells whose change of volume is replaced by its projection on a constant (Q4, H8) or a linear function (Q9, T7, T11) stay as accurate when the material hardly changes its volume, at small and at large strains.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.model is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.history is not the code of the confirmed run; toporlogy.fem.mesh.model is not the code of the confirmed run
 
 - **Denklem:** Theta = projection of det F in each cell; W(F_bar) with F_bar = (Theta / det F)^(1/3) F; forces and tangent derived from that energy (`docs/foundations/prereg/FD_M03_rubber.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı

@@ -5787,6 +5787,33 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-XU-2020",
+  "aliases": [
+   "xu_2020"
+  ],
+  "kind": "other",
+  "title": "An experimental study of scaling effects in notched quasi-isotropic carbon/epoxy laminates under compressive loads",
+  "authors": [
+   "X. Xu",
+   "A. Paul",
+   "X. Sun",
+   "M. R. Wisnom"
+  ],
+  "year": 2020,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/j.compositesa.2020.106029",
+   "url": "https://research-information.bris.ac.uk/ws/portalfiles/portal/241493465/CNC_Scaling_CompA_Manuscript_AuthorsVersion.pdf"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-YEOH-1993",
   "aliases": [
    "yeoh_1993"

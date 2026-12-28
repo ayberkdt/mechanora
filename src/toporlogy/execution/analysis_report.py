@@ -971,8 +971,10 @@ def _model(o: Outcome) -> str:
     left = [] if touch else ["contact"]
     left += ["yielding"] + ["buckling"] * (not a.spec["buckling"]) + ["fatigue"] * (not a.spec["fatigue"])
     words = " and ".join([", ".join(left[:-1])] * (len(left) > 1) + left[-1:])
+    far = any(c.get("sliding") == "finite" for c in a.spec["connections"])
     text = ("<p class=dim>Linear elastic material, small displacements" + (
-            ", faces that touch and slide by less than their cells are large" if touch else "") +
+            "" if not touch else ", faces that touch and slide, small turns" if far else
+            ", faces that touch and slide by less than their cells are large") +
             ", loads that do not follow the part and do not change in time. "
             f"{words[0].upper()}{words[1:]} {'are' if len(left) > 1 else 'is'} not looked at. Stresses at sharp inner "
             "corners and at the ends of supports are infinite in this theory; the numbers there only depend on the "
