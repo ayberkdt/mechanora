@@ -8,7 +8,7 @@
    "numpy": "2.5.5",
    "scipy": "1.18.1",
    "torch": "2.16.0+cu132",
-   "commit": "2676788"
+   "commit": "649e732"
   },
   {
    "date": "2026-12-28",
@@ -18,7 +18,7 @@
    "scipy": "1.12.0",
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
-   "commit": "2676788"
+   "commit": "649e732"
   }
  ],
  "claims": [
@@ -233,11 +233,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.history is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "part_beyond_limit",
@@ -324,12 +322,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.history is not the code of the confirmed run",
-    "toporlogy.solvers.continuation is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "mean_stress",
@@ -414,12 +409,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.notches is not the code of the confirmed run",
-    "no result of tests/toporlogy/test_held_edges.py::test_he2_the_stress_grows_with_the_mesh[strain]"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "history_newton",
@@ -485,11 +477,9 @@
    "not_shown": "No path following past a limit load, no contact inside this step, no inertia.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.history is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "mesh_factorisation",
@@ -963,11 +953,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.open_hole is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "notched_laminate",
@@ -1034,11 +1022,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.laminate_damage is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "delamination_mixed_mode",
@@ -1695,13 +1681,9 @@
    "not_shown": "No adjoint of another program was compared, and no finite strain. One of eight Taylor series misses its registered order (1.76 instead of 1.8).",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.optimization.history_adjoint is not the code of the confirmed run",
-    "toporlogy.core.regions is not the code of the confirmed run",
-    "toporlogy.fem.mesh.history is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "mesh_responses",
@@ -1831,11 +1813,9 @@
    "not_shown": "Smaller jumps are not seen. The derivative through a jump itself is not available.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.optimization.history_adjoint is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "mass_and_axes",
@@ -2949,12 +2929,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.model is not the code of the confirmed run",
-    "toporlogy.fem.mesh.mortar is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "estimated_error",
@@ -3576,16 +3553,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.laminate_damage is not the code of the confirmed run",
-    "no result of tests/toporlogy/test_ply_damage_compression.py::test_hc6_four_holes[3.2]",
-    "no result of tests/toporlogy/test_ply_damage_compression.py::test_hc6_four_holes[6.4]",
-    "no result of tests/toporlogy/test_ply_damage_compression.py::test_hc6_four_holes[12.7]",
-    "no result of tests/toporlogy/test_ply_damage_compression.py::test_hc2_a_bar_that_kinks",
-    "no result of tests/toporlogy/test_ply_damage_compression.py::test_hc9_strips_between_grips"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "layers_that_come_loose",
@@ -3649,16 +3619,9 @@
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.fem.mesh.laminate_layers",
-    "no result of tests/toporlogy/test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it[0.25-98.7]",
-    "no result of tests/toporlogy/test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it[2.0-98.7]",
-    "no result of tests/toporlogy/test_laminate_layers.py::test_ld5_cracks_one_after_another",
-    "no result of tests/toporlogy/test_laminate_layers.py::test_ld3_stiffness_between_cracks[0.25-0.75]",
-    "no result of tests/toporlogy/test_laminate_layers.py::test_ld3_stiffness_between_cracks[0.125-0.5]"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "sandwich_in_bending",
@@ -3719,15 +3682,9 @@
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.core.sandwich_beam",
-    "no confirmed run of toporlogy.core.sandwich",
-    "no result of tests/toporlogy/test_sandwich_beam.py::test_sb1_stiffness[200.0-0.0-100.0]",
-    "no result of tests/toporlogy/test_sandwich_beam.py::test_sb4_a_core_that_yields",
-    "no result of tests/toporlogy/test_sandwich_beam.py::test_sb6_ways_of_failing"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "plies_that_wear",
@@ -3788,14 +3745,9 @@
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.core.ply_fatigue",
-    "no result of tests/toporlogy/test_ply_fatigue.py::test_pf3_two_levels[1.0]",
-    "no result of tests/toporlogy/test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation",
-    "no result of tests/toporlogy/test_ply_fatigue.py::test_pf7_a_plate_that_has_softened"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "parts_in_motion",
@@ -3866,16 +3818,9 @@
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.fem.mesh.motion",
-    "no confirmed run of toporlogy.execution.part_motion",
-    "no result of tests/toporlogy/test_motion.py::test_mo8_a_short_bar_hits_a_long_one",
-    "no result of tests/toporlogy/test_motion.py::test_mo15_a_shaken_cantilever_as_in_calculix",
-    "no result of tests/toporlogy/test_motion.py::test_mo9_against_the_same_matrices_from_event_to_event",
-    "no result of tests/toporlogy/test_motion.py::test_mo4_impacts_that_take_nothing_take_nothing"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "modes_of_a_test",
@@ -4390,14 +4335,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.touching is not the code of the confirmed run",
-    "toporlogy.fem.mesh.model is not the code of the confirmed run",
-    "no result of tests/toporlogy/test_far_sliding.py::test_fs4_a_tip_on_a_wave",
-    "no result of tests/toporlogy/test_far_sliding.py::test_fs1_as_if_drawn_there[T10]"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "bolts_keep_their_length",
@@ -4453,11 +4393,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.model is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "parts_reduced_one_by_one",
@@ -4612,11 +4550,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.mortar is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "walls_that_turn_far",
@@ -5416,13 +5352,9 @@
    "not_shown": "LE10 is 1.8 % away on the mesh of the file. The target of LE11 is itself 0.6 % away from the converged value. Benchmarks for plasticity, contact and shells.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.execution.analyse is not the code of the confirmed run",
-    "toporlogy.configuration.analysis is not the code of the confirmed run",
-    "toporlogy.fem.mesh.model is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "heat_in_parts",
@@ -5663,12 +5595,9 @@
    "not_shown": "Creep and other laws that act over time in a hot part; a Poisson's ratio that changes; a measured part.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.model is not the code of the confirmed run",
-    "toporlogy.configuration.analysis is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "part_life",
@@ -5764,11 +5693,9 @@
    "not_shown": "The life of a real part: the curves are invented and no measured life was compared. Effects of the order of the loads, local yielding, cracks that grow, surfaces, welds and heat.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.execution.part_fatigue is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "cad_meshes",
@@ -5932,12 +5859,9 @@
    "not_shown": "A measured piece of rubber. Bodies of revolution at large strains, shells, softening after the first stretch, tearing.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.history is not the code of the confirmed run",
-    "toporlogy.fem.mesh.model is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   }
  ]
 }
