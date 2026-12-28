@@ -21,13 +21,19 @@ growing and falling motions a sum of decays stands in (:meth:`~toporlogy.fem.aer
 ``fit_error`` says how far that is off. At the edge of flutter s = ik holds, so speed and frequency there do not depend
 on the sum of decays.
 
+**Without a choice of modes** (:meth:`FlexibleWing.whole`): the edge that a few modes have found is moved to where the
+whole structure has it. With the motions that the air sees, few as they are, S = K − ω² M and the forces P Q(ω/U) u per
+dynamic pressure, the edge is where I − ½ρU² Q S⁻¹ P loses its rank, a matrix of the size of the panels. The left
+vector of the whole wing comes with it, and so does what a change of the structure does to the speed
+(:class:`~toporlogy.fem.aeroelastic.EdgeChange`).
+
 Small motions about a flat wing, thin, no separation, no shock waves. The steady lift does not change the modes. Checks:
-``docs/foundations/prereg/FD_E03_wings.md``.
+``docs/foundations/prereg/FD_E03_wings.md``, the whole wing ``FD_E07_wings_as_a_design.md``.
 """
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -37,7 +43,7 @@ import scipy.sparse as sp
 from scipy.interpolate import CubicSpline
 
 from toporlogy.core.unsteady_airfoil import kussner_lags, sears
-from toporlogy.fem.aeroelastic import Aeroelastic, PlateAir, RationalAir
+from toporlogy.fem.aeroelastic import Aeroelastic, Critical, EdgeChange, PlateAir, RationalAir, edge_factor
 from toporlogy.fem.frame import Frame
 from toporlogy.fem.interface_map import MeshFace, interface_map
 from toporlogy.fem.lifting_surface import LiftingSurface
@@ -58,6 +64,17 @@ class LatticeAir:
         self.lift_at, self.flow_at = surface.points(0.25), surface.points(0.75)
         # the slope there from the places a quarter of the panel before and behind it
         self.before, self.behind, self.apart = surface.points(0.5), surface.points(1.0), 0.5 * surface.chord
+        self._between: dict[bytes, CubicSpline] = {}
+
+    def between(self, k: np.ndarray) -> CubicSpline:
+        """G(ω/U) (panels, panels), lift of the panels for the angle of the flow, slope + ik · motion: solved at the
+        values ``k`` and interpolated between them. It belongs to the surface alone and is kept."""
+        key = np.asarray(k, float).tobytes()
+        if key not in self._between:
+            one = np.eye(len(self.surface))
+            G = [self.surface.area[:, None] * self.surface.pressures(one, float(q), self.M) for q in k]
+            self._between[key] = CubicSpline(np.asarray(k, float), np.array(G, complex), axis=0)
+        return self._between[key]
 
     def steady(self) -> np.ndarray:
         """G (panels, panels): lift of the panels over the dynamic pressure for the slopes ∂z/∂x."""
@@ -233,14 +250,9 @@ class FlexibleWing:
         lam, Phi = self.modes(modes)
         M, K = np.eye(modes), np.diag(lam)
         C = np.diag(2.0 * damping * np.sqrt(np.maximum(lam, 0.0)))
+        ref, kk = self._reduced(b, k)
         if isinstance(self.air, StripAir):
-            ref = float(b or 0.5 * self.air.chord.max())
             return self._strips(self.air, M, K, C, Phi, ref, terms, gust_terms)
-        surface = self.air.surface
-        ref = float(b or 0.5 * np.bincount(surface.strip, surface.chord).max())
-        kk = np.unique(np.asarray([0.0, 0.02, 0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1.0] if k is None else k, float))
-        if kk[0] != 0.0:
-            raise ValueError("in_stream: the reduced frequency 0 is needed among k")
         A = self.forces(Phi, kk / ref)
         fit = RationalAir.fit(kk, A, np.geomspace(max(0.5 * kk[1], 1e-3), kk[-1], 6) if rates is None else np.asarray(
             rates, float))
@@ -254,6 +266,84 @@ class FlexibleWing:
         out = Aeroelastic(M, K, air, fit, ref, C)
         out.shapes, out.fit_error = self.s.on_all(Phi), fit.off(kk, A)
         return out
+
+    def _reduced(self, b: float | None, k: Sequence[float] | None) -> tuple[float, np.ndarray]:
+        """The length of the reduced frequency, and the values at which a lattice is solved."""
+        if isinstance(self.air, StripAir):
+            return float(b or 0.5 * self.air.chord.max()), np.zeros(0)
+        surface = self.air.surface
+        kk = np.unique(np.asarray([0.0, 0.02, 0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1.0] if k is None else k, float))
+        if kk[0] != 0.0:
+            raise ValueError("in_stream: the reduced frequency 0 is needed among k")
+        return float(b or 0.5 * np.bincount(surface.strip, surface.chord).max()), kk
+
+    def _seen(self, b: float | None, k: Sequence[float] | None) -> tuple[np.ndarray, Callable[[float], Any]]:
+        """P and w ↦ (Q, ∂Q/∂w) with the forces P Q u per dynamic pressure on the free unknowns, w = ω/U."""
+        ref, kk = self._reduced(b, k)
+        if isinstance(self.air, StripAir):
+            air, plates = self.air, self.air.plates()
+            B = np.stack([-self.lifts(air.middle).toarray(), -self.R.toarray()], axis=1) * np.sqrt(air.width)[
+                :, None, None]                                                                      # (strips, 2, n)
+
+            def at(w: float) -> np.ndarray:
+                return np.concatenate([p(1j * w * p.b) @ q for p, q in zip(plates, B, strict=True)])
+
+            def strips(w: float) -> tuple[np.ndarray, np.ndarray]:
+                h = 1e-5 * (w + 1e-3 / ref)
+                return at(w), (at(w + h) - at(w - h)) / (2.0 * h)
+            return B.reshape(-1, B.shape[2]).T, strips
+        G, up, slope = self.air.between(kk / ref), self.lifts(self.air.flow_at).toarray(), self.R.toarray()
+
+        def lattice(w: float) -> tuple[np.ndarray, np.ndarray]:
+            if w > kk[-1] / ref * (1.0 + 1e-12):
+                raise ValueError(f"the reduced frequency {w * ref:.3g} lies above the last one at which the air was "
+                                 f"solved, {kk[-1]:g}")
+            g = np.asarray(G(w))
+            return g @ (slope + 1j * w * up), np.asarray(G(w, 1)) @ (slope + 1j * w * up) + 1j * (g @ up)
+        return self.L.toarray().T, lattice
+
+    def whole(self, edge: Critical, rho: float, b: float | None = None, k: Sequence[float] | None = None,
+              rtol: float = 1e-12) -> EdgeChange:
+        """The ``edge`` that :meth:`in_stream` has found with some modes, for the whole structure (module notes), with
+        its vectors on the free unknowns. ``b``, ``k``: as given there. Structures without damping."""
+        if edge.kind == "divergence":
+            d = self.divergence(8)
+            if not len(d.q):
+                raise ValueError("the whole wing has no divergence")
+            i = int(np.argmin(np.abs(np.sqrt(2.0 * d.q / rho) - edge.speed)))
+            q = float(d.q[i])
+            U = math.sqrt(2.0 * q / rho)
+            return EdgeChange(U, 0.0, d.free[:, i], d.left[:, i], 0.5 * U / (q * float(d.size[i])), 0.0)
+        P, seen = self._seen(b, k)
+        K, M = sp.csr_matrix(self.s.K), sp.csr_matrix(self.s.M)
+        U, w, one = edge.speed, edge.omega, np.eye(P.shape[1])
+        for _ in range(40):
+            S = LinearSolver(sp.csr_matrix(K - w * w * M), "symmetric_indefinite", "direct")
+            Y = np.asarray(S.solve(P).x)
+            Q, dQ = seen(w / U)
+            q = 0.5 * rho * U * U
+            left, s, right = np.linalg.svd(one - q * (Q @ Y))
+            v, g = right[-1].conj(), left[:, -1]
+            x, y = Y @ v, np.asarray(S.solve(q * (Q.conj().T @ g)).x)
+            back = P.T @ y
+            by_speed = -complex(back.conj() @ (rho * U * (Q @ x) - q * w / U ** 2 * (dQ @ x)))
+            by_omega = -2.0 * w * complex(y.conj() @ (M @ x)) - q / U * complex(back.conj() @ (dQ @ x))
+            J = np.array([[by_speed.real, by_omega.real], [by_speed.imag, by_omega.imag]])
+            kappa = edge_factor(by_speed, by_omega, w)
+            step = -np.linalg.solve(J, [float(s[-1]), 0.0])
+            most = max(abs(step[0]) / U, abs(step[1]) / w)
+            if most <= rtol:
+                break
+            step *= min(1.0, 0.05 / most)
+            U, w = U + float(step[0]), w + float(step[1])
+            if not (0.5 * edge.speed < U < 2.0 * edge.speed and w > 0.0):
+                raise ValueError("the edge of the whole wing lies far from the one of these modes: more modes")
+        else:
+            if most > 1e-8:
+                raise ValueError("the edge of the whole wing was not found: more modes")
+        terms = [K @ x, w * w * (M @ x), q * (P @ (Q @ x))]
+        rest = float(np.linalg.norm(terms[0] - terms[1] - terms[2]) / max(np.linalg.norm(t) for t in terms))
+        return EdgeChange(U, w, x, y, kappa, rest)
 
     def forces(self, Phi: np.ndarray, w: Sequence[float] | np.ndarray) -> np.ndarray:
         """A (len(w), m, m): forces of the lattice on the motions ``Phi`` (free unknowns, m) at ω/U = ``w``."""

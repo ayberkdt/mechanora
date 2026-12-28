@@ -331,8 +331,8 @@ class BandSound(Response):
         if not self.decibels:
             return r
         if not bool(r > 0.0):
-            raise ValueError(f"{self.name}: {float(r):.3g} has no level; the sign of {self.what!r} says which way the "
-                             "power goes (> 0 what comes in)")
+            raise ValueError(f"{self.name}: {float(r.detach()):.3g} has no level; the sign of {self.what!r} says which "
+                             "way the power goes (> 0 what comes in)")
         return 10.0 * torch.log10(r)
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:

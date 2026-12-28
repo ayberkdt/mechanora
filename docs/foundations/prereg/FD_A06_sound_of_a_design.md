@@ -50,3 +50,11 @@ A derivative that follows only one of the two halves. A panel that is quiet in t
 ## Not here
 
 Designs that change the shape of the air or its materials. Panels in space (plates): the module takes frames. Metamaterials: no claim is made. Sound that arrives from all directions.
+
+## Added after the first run, before its own first run
+
+The first run of the slow checks used designs that were found with wrong factors: `Constraint(..., scale=)` multiplies the violation, and the example and SP9 gave the limit itself instead of nothing. For the mass this changed little (the factor 2.7 in place of 0.37), in SP9 it switched the stiffness off: no start was feasible. Both take the default now, and the slow checks are run again with the designs that follow. With the first design SP7 held against the sheet (21.20 dB for 17.21), against 521 random panels (19.48) and with its real faces (21.21), SP8 held (2e-4 dB), and NGSolve differed by 0.23 dB at 160 Hz, beside a resonance, for a limit of 0.2 dB. The reason was looked for: both programs come from the stiff side at the corners of the steps, T6 cells of 1 mm instead of 2 mm take 0.1 dB of it, order 5 instead of 4 changes NGSolve by 0.04 dB; the cells of the air do nothing.
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| SP7b | the comparison with NGSolve, cells of 1 mm with at least three across, order 5 | 0.2 dB | see above |

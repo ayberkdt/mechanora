@@ -197,14 +197,16 @@ def test_sp7_with_its_real_faces(quiet: dict) -> None:
 
 @pytest.mark.slow
 @pytest.mark.ngsolve
-def test_sp7_in_another_program(quiet: dict) -> None:
+@pytest.mark.parametrize("solid, across, order", [(2e-3, 2.0, 4), (1e-3, 3.0, 5)])
+def test_sp7_in_another_program(quiet: dict, solid: float, across: float, order: int) -> None:
     pytest.importorskip("ngsolve", reason="NGSolve not installed")
     from _ngsolve_sound import wave_through_a_panel
     f = [120.0, 160.0, 200.0, 240.0, 280.0]
-    a = qp.with_real_faces(quiet["h"], f)
+    a = qp.with_real_faces(quiet["h"], f, solid=solid, across=across)
     faces = [np.array([[s.a[0], s.a[1]], [s.b[0], s.b[1]]]) for s in qp.outlines(quiet["h"], 0.6)[1].loops[0].sides]
-    b = np.array([wave_through_a_panel([q[0] for q in faces], x, (qp.AIR.rho, qp.AIR.c), (qp.E, qp.NU, qp.RHO), qp.LOSS) for x in f])
-    print("SP7 NGSolve", a, b, a - b)
+    b = np.array([wave_through_a_panel([q[0] for q in faces], x, (qp.AIR.rho, qp.AIR.c), (qp.E, qp.NU, qp.RHO), qp.LOSS, order=order)
+                  for x in f])
+    print("SP7 NGSolve", solid, order, a, b, a - b)
     assert np.abs(a - b).max() <= 0.2
 
 
@@ -234,8 +236,8 @@ def test_sp9_light_quiet_and_stiff() -> None:
     for k in range(4):
         x0 = (sheet - 1e-3) / 3e-3 if k == 0 else np.random.default_rng(k).uniform(0.2, 0.8, 8)
         st = sizing_study(s.model, FrameMass(), [
-            Constraint(aim, -(qp.loss_of(aim, sheet) + 2.0), scale=10.0), Constraint(shaking, 1.0),
-            Constraint(Compliance(), c0, scale=c0)], GCMMA())
+            Constraint(aim, -(qp.loss_of(aim, sheet) + 2.0)), Constraint(shaking, 1.0), Constraint(Compliance(), c0)],
+            GCMMA())
         r = st.run(x0=x0, max_iter=100, tol=1e-3)
         print("SP9 start", k, r.final.values["mass"] / mass, r.feasible, r.termination)
         if r.feasible and (best is None or r.final.f0 < best.final.f0):

@@ -27,6 +27,11 @@ exact A. It says at which speeds it looked. A hump that rises and falls between 
 eigenvalue and shape, with smaller steps where the shape changes, so its name stays with it. The one that begins to
 grow is known by its frequency at the lowest speed, not by a place in a sorted list.
 
+**What a change of the structure does** (:meth:`Aeroelastic.change`). At the edge Z(iω) x = 0 and yᴴ Z(iω) = 0. For
+small changes yᴴ (∂Z/∂U dU + ∂Z/∂ω dω + dK + iω dC − ω² dM) x = 0, one complex equation for the two real numbers dU and
+dω; so dU = Re κ yᴴ (dK + iω dC − ω² dM) x with one κ for all changes. Where two motions meet without damping there is
+no κ, and it is refused.
+
 **Gusts** (:meth:`Aeroelastic.response`): a vertical speed w(t) that all of the airfoil meets one after the other, and
 forces of any course. The states are carried over each step by the exponential of the matrix, exact for inputs that are
 straight between the times given. :meth:`Aeroelastic.gain` is the answer to a gust that varies as a sine with the exact
@@ -38,7 +43,7 @@ span. The forces are Theodorsen's for a flat plate in a stream that cannot be co
 choice in the part that comes from circulation, or the steady ones, which know no lag and no damping.
 
 Small motions, flow that follows the airfoil. No stall, no shock waves, no wind-tunnel test is compared. Checks:
-``docs/foundations/prereg/FD_E01_section.md``.
+``docs/foundations/prereg/FD_E01_section.md``, changes of the edge ``FD_E07_wings_as_a_design.md``.
 """
 from __future__ import annotations
 
@@ -54,8 +59,8 @@ import scipy.linalg as sla
 from toporlogy.core.unsteady_airfoil import LagTerms, kussner_lags, sears, theodorsen, wagner_lags
 from toporlogy.references import cite
 
-__all__ = ["Aeroelastic", "Critical", "FlutterReport", "FollowedMotions", "GustResponse", "Motions", "PlateAir",
-           "RationalAir", "TypicalSection"]
+__all__ = ["Aeroelastic", "Critical", "EdgeChange", "FlutterReport", "FollowedMotions", "GustResponse", "Motions",
+           "PlateAir", "RationalAir", "TypicalSection"]
 
 _GROWS = 1e-7                                  # a motion grows when Re p > this |p|: below, rounding of a double root
 
@@ -151,6 +156,37 @@ class Critical:
     bracket: tuple[float, float]
     counts: tuple[int, int]
     residual: float
+
+
+@dataclass(frozen=True, eq=False)
+class EdgeChange:
+    """An edge at ``speed`` and ``omega`` with its vectors ``right`` (n,) and ``left`` (n,), and the ``factor`` κ of the
+    module notes; ``residual``: ‖Z x‖ over the size of its terms."""
+
+    speed: float
+    omega: float
+    right: np.ndarray
+    left: np.ndarray
+    factor: complex
+    residual: float
+
+    def change(self, dK: Any = None, dM: Any = None, dC: Any = None) -> float:
+        """The change of the speed for small changes of the stiffness, the mass and the damping."""
+        out = 0.0 + 0.0j
+        for c, d in ((1.0, dK), (-self.omega ** 2, dM), (1j * self.omega, dC)):
+            if d is not None:
+                out += c * complex(self.left.conj() @ (d @ self.right))
+        return float(np.real(self.factor * out))
+
+
+def edge_factor(by_speed: complex, by_omega: complex, omega: float) -> complex:
+    """κ from yᴴ ∂Z/∂U x and yᴴ ∂Z/∂ω x (module notes); without a frequency only the first one counts."""
+    if omega == 0.0:
+        return complex(-1.0 / by_speed)
+    D = (by_speed * np.conj(by_omega)).imag
+    if abs(D) <= 1e-9 * abs(by_speed) * abs(by_omega):
+        raise ValueError("two motions meet here without damping: the speed has no derivative")
+    return complex(1j * np.conj(by_omega) / D)
 
 
 @dataclass(frozen=True, eq=False)
@@ -407,6 +443,23 @@ class Aeroelastic:
         j = int(np.argmin(np.abs(r.p - 1j * p.imag)))
         return Critical(0.5 * (lo + hi), float(r.p[j].imag), float(r.p[j].imag) * self.b / lo, "flutter",
                         r.shapes[:, j], begins, (lo, hi), counts, math.nan)
+
+    def change(self, edge: Critical, rho: float) -> EdgeChange:
+        """What small changes of the structure do to the speed of an ``edge`` that :meth:`flutter` has found (module
+        notes)."""
+        U, w = edge.speed, edge.omega
+        if edge.kind == "flutter" and not math.isfinite(edge.residual):
+            raise ValueError("this edge is known from the count of growing motions alone: it has no derivative")
+        size = self._scale(1j * w, U, rho)
+        left, _, right = np.linalg.svd(self.matrix(1j * w, U, rho) / size)
+        x, y = right[-1].conj(), left[:, -1]
+        hu, hw = 1e-5 * U, 1e-5 * w
+
+        def by(du: float, dw: float) -> complex:
+            d = self.matrix(1j * (w + dw), U + du, rho) - self.matrix(1j * (w - dw), U - du, rho)
+            return complex(y.conj() @ (d @ x)) / (2.0 * (du + dw))
+        return EdgeChange(U, w, x, y, edge_factor(by(hu, 0.0), by(0.0, hw) if w > 0.0 else 0.0, w),
+                          self._rest(1j * w, x, U, rho))
 
     def follow(self, rho: float, speeds: Sequence[float] | np.ndarray) -> FollowedMotions:
         """The motions of the lowest speed, followed to the others (module notes)."""

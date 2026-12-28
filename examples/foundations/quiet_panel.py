@@ -117,7 +117,7 @@ def design(response: BandSound, starts: int = 6, most: int = 80, seed: int = 0) 
     best, looked, found = None, 0, []
     for k in range(starts):
         x0 = np.full(n, (SHEET - THIN) / (THICK - THIN)) if k == 0 else rng.uniform(0.0, 1.0, n)
-        study = sizing_study(model, response, [Constraint(FrameMass(), sheet, scale=sheet)], GCMMA())
+        study = sizing_study(model, response, [Constraint(FrameMass(), sheet)], GCMMA())
         r = study.run(x0=x0, max_iter=most, tol=1e-3)
         looked += study.n_evaluations
         found.append(-r.final.values[response.name] if r.feasible else -np.inf)
@@ -162,10 +162,12 @@ def outlines(h: Any, layer: float) -> tuple[Outline, Outline, Outline]:
     return before, solid, behind
 
 
-def with_real_faces(h: Any, frequencies: Sequence[float], layer: float = 0.6, size: float = 0.04) -> np.ndarray:
-    """Transmission loss at every frequency of the panel as a solid of T6 cells between air of T6 cells."""
-    before, solid, behind = outlines(h, layer)
-    m = mesh_outline(solid, 2e-3, "T6", layers=2.0)
+def with_real_faces(h: Any, frequencies: Sequence[float], layer: float = 0.6, size: float = 0.04,
+                    solid: float = 1e-3, across: float = 3.0) -> np.ndarray:
+    """Transmission loss at every frequency of the panel as a solid of T6 cells between air of T6 cells. ``size``: of
+    the cells of the air, ``solid``: of those of the panel, with at least ``across`` over the thickness."""
+    before, body, behind = outlines(h, layer)
+    m = mesh_outline(body, solid, "T6", layers=across)
     a, b = (mesh_outline(o, size, "T6", near={k: 5e-3}, layers=0.0) for o, k in ((before, "front"), (behind, "back")))
     part = ElasticModel(m, Elastic(E, NU, rho=RHO), "strain").fix("low").fix("high")
     both = together(a, b)
