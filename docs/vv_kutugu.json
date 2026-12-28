@@ -2993,7 +2993,7 @@
    "file": "tests/toporlogy/_anchors.py",
    "site": "pytest.xfail(f\"{', '.join(missed)} missed outside the reference environment: {why}\")",
    "backend": "başvuru ortamı (baseline/examples.json meta: Windows, Python 3.12.1, NumPy 2.2.6, SciPy 1.14.1, torch 2.5.1)",
-   "covers": "yakınsamadan duran ve yolu yuvarlama hatalarını izleyen iki eniyilemenin son tasarımı: IA2/IA3 (test_cell_auxetic.py) ve IB2/IB3 (test_cell_auxetic_stress.py). Başvuru ortamında eşiklerin tümü aranır, başka ortamda tutmayan eşik xfail olarak raporlanır",
+   "covers": "yakınsamadan duran ve yolu yuvarlama hatalarını izleyen eniyilemelerin son tasarımı: IA2/IA3 (test_cell_auxetic.py), IB2/IB3 (test_cell_auxetic_stress.py) ve IP3/IP4'ün hacmi (test_cell_projection.py; 28 Aralık 2026'da 7,6e-6 fazla, sınır 1e-6). Başvuru ortamında eşiklerin tümü aranır, başka ortamda tutmayan eşik xfail olarak raporlanır",
    "status_when_skipped": "XFAIL (raporlanır)"
   },
   {
