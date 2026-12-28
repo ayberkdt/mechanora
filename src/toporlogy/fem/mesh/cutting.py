@@ -166,6 +166,8 @@ def _snapped(X: np.ndarray, T: np.ndarray, v: np.ndarray, forced: np.ndarray, sn
     near = np.where(t < 0.5, t, 1.0 - t)
     who = np.where(t < 0.5, E[:, 0], E[:, 1])
     close = near < snap
+    if not close.any():
+        return X, v, on
     who, P, far = who[close], P[close], np.linalg.norm(P[close] - X[who[close]], axis=1)
     # a vertex of the outside moves within all the faces that it belongs to
     d = (P - X[who]) / np.maximum(far, 1e-300)[:, None]

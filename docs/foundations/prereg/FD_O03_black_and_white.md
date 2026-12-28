@@ -58,3 +58,15 @@ That the outline, the volume and the numbers belong together. Not that the part 
 ## Not here
 
 Overhang on general meshes. Connectivity as a constraint on general meshes (pieces are counted at the end). Smoothing of the outline beyond the filter. STEP files of the outline.
+
+## Added after the first run, before its own first run
+
+The fields of CU2 were negative everywhere on some meshes; they now are positive at half of the nodes. The cut without moved vertices stopped when none was near (a fault of the code). BW2 had cells wider than its load. BW5 measured the ring with a circle that cuts cells; it counts the ring's own cells now. BW6 as registered found no connected design in 90 and in 150 iterations, also with a larger volume and with GCMMA: the compliance of the eroded design jumps by powers of ten when the projection sharpens. On the way the solver called a matrix singular that is not: the right sides of a load case whose weight in the soft maximum was 1e-310. They are scaled now (`fem/mesh/linear.py`).
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| BW6, projected | the same box, 40 % of its volume, filter of 2.5 cells, plain projection: grey inside, one piece, volume, compliance against the densities | below 5 %; one; 3 %; 10 % | as BW6; the thinnest wall is measured, not promised |
+| BW6, projected | compliance | below 20 | seen in a study: 13.1, so not blind |
+| BW8 | a right side of 1e-310 and one of 1e-250 beside an ordinary one | 1e-8 of the solution for the scaled ones | denormal numbers have few digits |
+
+The median of the fields of CU2 is the value of one node, so that a cell of 1e-9 of its size was cut off there and dropped, as it should be; the fields are shifted by 0.0137 for the comparison with the closed form. BW5 looks for the middles of the ring's cells in the part, because the vertices between the ring and the rest are moved at the end.

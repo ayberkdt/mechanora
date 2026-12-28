@@ -26,5 +26,5 @@ objective: robust_compliance
 constraints: [{response: dilated_volume, upper: 0.5}]
 optimizer: {type: mma, move: 0.2}
 schedule: {type: robust_continuation, beta_max: 32, every: 30}
-run: {max_iter: 260, tol: 0.002}
+run: {max_iter: 400, tol: 0.005}
 post: [{type: vtu}, {type: returned_part, within: 0.02}]

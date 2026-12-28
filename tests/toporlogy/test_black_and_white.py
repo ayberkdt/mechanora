@@ -67,9 +67,11 @@ def test_cu1_disc_and_ball(dim):
         assert (order > (1.8 if el in ("T3", "T4") else 3.0)).all()
 
 
-def waves(rng, dim):
-    k, a, p = rng.normal(size=(6, dim)) * 2.5, rng.normal(size=6), rng.uniform(0, 2 * np.pi, 6)
-    return lambda P: (a * np.sin(P @ k.T + p)).sum(axis=1) + 0.3
+def waves(rng, points):
+    """A field of six waves that is positive at half of the points."""
+    k, a, p = rng.normal(size=(6, points.shape[1])) * 2.5, rng.normal(size=6), rng.uniform(0, 2 * np.pi, 6)
+    level = np.median((a * np.sin(points @ k.T + p)).sum(axis=1))
+    return lambda P: (a * np.sin(P @ k.T + p)).sum(axis=1) - level
 
 
 def positive_part(f):
@@ -95,7 +97,8 @@ def test_cu2_cu3_random_surfaces(dim):
     off, faces, worst, miss, seen = 0.0, 0.0, 1.0, 0.0, 0
     for seed in range(20):
         m, _ = simplices(some_mesh(dim, seed))
-        v = waves(np.random.default_rng(seed), dim)(m.points)
+        field = waves(np.random.default_rng(seed), m.points)
+        v = field(m.points) + 0.0137
         V = np.abs(np.linalg.det(m.points[m.cells][:, 1:] - m.points[m.cells][:, :1])) / math.factorial(dim)
         want = float((V * positive_part(v[m.cells])).sum())
         c = cut_mesh(m, v, snap=0.0, pieces="all", sweeps=0)
@@ -116,15 +119,15 @@ def test_cu2_cu3_random_surfaces(dim):
                 here = float((np.linalg.norm(e[:, 0], axis=1) if dim == 2 else np.linalg.norm(np.cross(
                     e[:, 0], e[:, 1]), axis=1) / 2).sum())
             faces = max(faces, abs(here - float((area * positive_part(v[n])).sum())) / area.sum())
-        c = cut_mesh(m, v, waves(np.random.default_rng(seed), dim), pieces="all")
+        c = cut_mesh(m, field(m.points), field, pieces="all")
         rep = validate_mesh(c.mesh)
         assert rep.ok, (seed, rep.summary())
         shape = simplex_shape(c.mesh.points, c.mesh.cells)
         worst = min(worst, float(shape.min()))
         b = c.mesh.boundary_facets()
         assert sum(len(g) for g in c.mesh.facet_sets.values()) == len(b)
-        fg, n = ElasticProblem(c.mesh, np.eye(3 * dim - 3)).facet_geometry(b)
-        miss = max(miss, float(np.abs(np.einsum("fq,fqi->i", fg.dS, n)).max()) / float(fg.dS.sum()))
+        fg = ElasticProblem(c.mesh, np.eye(3 * dim - 3)).facet_geometry(b)[0]
+        miss = max(miss, float(np.abs(np.einsum("fq,fqi->i", fg.dS, fg.normal)).max()) / float(fg.dS.sum()))
         seen += 1
     print("CU2", dim, seen, "volume", off, "faces", faces, "closed", miss, "worst shape", worst)
     assert off < 1e-12 and faces < 1e-12 and miss < 1e-12 and worst > 0.02
@@ -217,7 +220,7 @@ def solved(mesh):
 
 
 def test_bw2_derivatives():
-    st = beam(perturb(rectangle(20, 7, LX, LY, "Q4"), 0.4, seed=2), 6.0)
+    st = beam(perturb(rectangle(30, 10, LX, LY, "Q4"), 0.3, seed=2), 6.0)
     st.chain.find(HeavisideProjection).beta = 4.0
     x = np.random.default_rng(1).uniform(0.2, 0.8, st.n_var)
     for c in check_responses(st, x, directions=3, span=5e-2):
@@ -291,24 +294,35 @@ def test_bw5_a_hook_with_a_pin(tmp_path):
     st = study_from_dict(raw)
     r = st.run(st.domain.uniform_start(0.4, True), max_iter=160, tol=0.005)
     p = returned_part(st, r.x, pieces="one")
-    ring = np.linalg.norm(p.mesh.cell_centroids() - np.array([48.0, 12.0]), axis=1) < 6.9
-    V = np.asarray(ElasticProblem(p.mesh, np.eye(3)).geom.dV).sum(axis=1)
-    pin = p.mesh.facet_sets["pin"]
-    print("BW5", r.termination, r.iterations, p.share, p.design_share, "ring", V[ring].sum() / (math.pi * (6.9 ** 2 - 16)),
-          "pin", len(pin), len(st.domain.mesh.facet_sets["pin"]), "grey", p.grey, p.grey_inside)
+    ring, pin = st.domain.keep, p.mesh.facet_sets["pin"]
+    kept = (locate(p.mesh, st.domain.centroids[ring]).cell >= 0).mean()
+    print("BW5", r.termination, r.iterations, p.share, p.design_share, "ring", kept, "pin", len(pin),
+          len(st.domain.mesh.facet_sets["pin"]), "grey", p.grey, p.grey_inside)
     assert p.share < 0.4 * 1.02 and p.grey_inside < 0.05 and len(pin) == len(st.domain.mesh.facet_sets["pin"])
-    assert abs(V[ring].sum() / (math.pi * (6.9 ** 2 - 16)) - 1) < 0.03
+    assert kept == 1.0 and ring.sum() > 50
 
 
-def test_bw6_in_space():
+PROJECTED = {"chain": [{"type": "density_filter", "rmin": 2.5, "by_volume": True}, {"type": "heaviside_projection"}],
+             "objective": "compliance", "constraints": [{"response": "volume", "upper": 0.4}],
+             "optimizer": {"type": "mma", "move": 0.2}, "schedule": {"type": "beta_continuation", "beta_max": 32, "every": 20}}
+WALLS = {"chain": [{"type": "density_filter", "by_volume": True}], "robust": {"min_solid": 3.0},
+         "objective": "robust_compliance", "constraints": [{"response": "dilated_volume", "upper": 0.4}],
+         "optimizer": {"type": "mma", "move": 0.2},
+         "schedule": {"type": "robust_continuation", "beta_max": 16, "every": 30, "volume_every": 10}}
+
+
+@pytest.mark.parametrize("how,iterations", [
+    pytest.param(WALLS, 150, id="walls", marks=[pytest.mark.slow, pytest.mark.xfail(strict=True, reason=(
+        "missed as registered: MMA found no connected design for walls of 3 cells in a box 6 cells thick; the compliance "
+        "of the eroded design jumped by powers of ten"))]),
+    pytest.param(PROJECTED, 130, id="projected")])
+def test_bw6_in_space(how, iterations):
     raw = {"domain": {"type": "mesh", "generator": "box", "n": [24, 6, 12], "size": [24.0, 6.0, 12.0], "element": "H8"},
            "material": {"E0": 1.0, "nu": 0.3}, "supports": [{"set": "left", "fix": "all"}],
            "load_cases": [{"name": "tip", "loads": [{"set": "right", "force": [0, 0, -1], "distribute": "traction"}]}],
-           "chain": [{"type": "density_filter", "by_volume": True}], "robust": {"min_solid": 3.0},
-           "objective": "robust_compliance", "constraints": [{"response": "dilated_volume", "upper": 0.35}],
-           "schedule": {"type": "robust_continuation", "beta_max": 16, "every": 15, "volume_every": 10}}
+           **how}
     st = study_from_dict(raw)
-    r = st.run(np.full(st.n_var, 0.35), max_iter=90, tol=0.01)
+    r = st.run(np.full(st.n_var, 0.4), max_iter=iterations, tol=0.01)
     p = returned_part(st, r.x)
     from toporlogy.configuration.mesh_post import part_study
     from toporlogy.configuration.resolve import resolve
@@ -319,15 +333,32 @@ def test_bw6_in_space():
     print("BW6", r.termination, r.iterations, p.mesh.n_cells, "volume", p.share, p.design_share, "grey", p.grey, p.grey_inside,
           "pieces", p.cut.pieces_dropped, "compliance", now.f0, c, now.f0 / c - 1, "walls", q.solid_min,
           q.solid_percentiles, "shape", simplex_shape(p.mesh.points, p.mesh.cells[:, :4]).min())
-    assert p.grey_inside < 0.05 and p.share < 0.35 * 1.03 and p.cut.pieces_dropped == 0 and abs(now.f0 / c - 1) < 0.1
+    assert p.grey_inside < 0.05 and p.share < 0.4 * 1.03 and p.cut.pieces_dropped == 0 and abs(now.f0 / c - 1) < 0.1
+    assert now.f0 < 20.0                                                                    # 13 for the densities of BW6
+
+
+def test_bw8_right_sides_next_to_nothing():
+    p = ElasticProblem(rectangle(6, 6), D_plane_stress(0.3))
+    K, free = p.pattern.assemble(np.asarray(p.element_stiffness())), np.arange(20, p.ndof)
+    b = np.random.default_rng(0).normal(size=len(free))
+    f = p.factorize(K, free)
+    x = f.solve(b)
+    B = np.column_stack([b, 1e-250 * b, 1e-310 * b])
+    X = f.solve(B)
+    off = [np.abs(X[:, i] / s - x).max() / np.abs(x).max() for i, s in enumerate((1.0, 1e-250, 1e-310))]
+    print("BW8", off)
+    assert max(off[:2]) < 1e-10 and off[2] < 1e-8
 
 
 def test_bw7_from_a_file(tmp_path):
-    raw = yaml.safe_load((ROOT / "examples/research/black_white_mbb2d.yaml").read_text(encoding="utf-8"))
+    example = ROOT / "examples/research/black_white_mbb2d.yaml"
+    assert main(["run", str(example), "--out", str(tmp_path / "e")]) == 0
+    raw = yaml.safe_load(example.read_text(encoding="utf-8"))
     raw["domain"]["h"] = 1.6
     raw["run"] = {"max_iter": 60, "tol": 0.01}
     raw["schedule"] = {"type": "robust_continuation", "beta_max": 16, "every": 12, "volume_every": 5}
     raw["robust"] = {"min_solid": 4.0}
+    raw["post"][1]["level"] = 0.4                                                       # more than the limit of the volume
     path = tmp_path / "a.yaml"
     path.write_text(yaml.safe_dump(raw), encoding="utf-8")
     code = main(["run", str(path), "--out", str(tmp_path / "a")])
@@ -336,7 +367,8 @@ def test_bw7_from_a_file(tmp_path):
     part = next(v for k, v in s["post"].items() if "returned_part" in k) if isinstance(s["post"], dict) else next(
         v for v in s["post"] if v.get("type") == "returned_part" or "returned_part" in str(v))
     print("BW7", code, part)
-    assert (tmp_path / "a" / "part.msh").is_file()
+    assert (tmp_path / "a" / "part.msh").is_file() and code == 1 and not part["passed"]
+    assert not part["limits"]["dilated_volume"]["holds"] and part["share"] > 0.51
 
     def said(change):
         c = copy.deepcopy(raw)

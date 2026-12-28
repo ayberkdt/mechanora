@@ -242,6 +242,13 @@ class Factorization:
         """X with A X = B, B (n,) or (n, k); residual-checked."""
         B = np.asarray(B, float)
         Bm = B.reshape(self.n, -1)
+        top = np.abs(Bm).max(axis=0, initial=0.0)
+        low = (top > 0.0) & (top < 1e-200)
+        if low.any():
+            # next to the smallest number a machine can write (the weight of a load case that does not count in a soft
+            # maximum, say) digits are lost on the way, and the check would call the matrix singular
+            size = np.where(low, top, 1.0)
+            return np.asarray((self.solve(Bm / size) * size).reshape(B.shape))
         if self._ordered:
             self.n_solves += 1
             return self._solve_ordered(Bm, False).reshape(B.shape)
