@@ -2142,22 +2142,31 @@
   },
   "H06": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Isı ile yükün birlikte tasarımı, sıcaklık sınırı; türevler",
-   "missing": "ısıl çevrim hasarı ve ısıl burkulma yanıtı yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "`thermoelastic`, `thermomechanical` ve yanıtları; `heat.time`; `fatigue … between`; ısıyla `buckling`; ızgara tasarımı için `returned_part`",
+   "missing": "ısınan parçada ölçülmüş ömür yok; sıcaklıkla değişen malzeme tasarımda yok; dönen parçanın dış çizgisinde yorulma endeksi sınırın 0,7 % üstünde (pay ayrıca istenmeli); akışkan–yapı tasarımı yok (planda isteğe bağlı)",
    "code": [
-    "fem/thermomechanical.py",
-    "optimization/thermal.py"
+    "fem/thermomechanical.py:ThermoMechanicalInTime",
+    "fem/thermoelastic.py:ThermoElasticPhysics",
+    "optimization/fatigue.py:FatigueIndex",
+    "optimization/buckling.py",
+    "optimization/returned_part.py:returned_part",
+    "configuration/components/thermal.py"
    ],
    "tests": [
+    "test_heat_as_a_limit.py",
     "test_thermomechanical.py",
-    "test_steady_heat.py"
+    "test_multiaxial_fatigue.py"
    ],
-   "claims": [],
+   "claims": [
+    "heat_as_a_limit"
+   ],
    "earlier": [
     "TMD T4"
    ],
-   "slice": ""
+   "slice": "FD_H06_heat_as_a_limit",
+   "decision": "PASS",
+   "result": "Isıl burkulma, başlat–durdur yorulması ve ısınırken oluşan gerilme artık tasarımın sınırı olabiliyor. Duvarlar arasında ısınan çubuk kapalı çözümle 6e-14; ısınan kolon Euler'in 0,34 % altında, çerçeve T6 hücreli bağımsız çözücüyle 0,14 %; bütün türevler ≤ 2,1e-10 (sınır 1e-5). Braketin dönen parçası öteki çözücülerle yeniden hesaplandı: sıcaklık −2,1 %, yer değiştirme −2,4 %, yorulma endeksi −7,2 %, burkulma çarpanı +5,1 % (sınır 5 %: kaçırıldı). Yolda en büyük gerilme sondakinin 1,47 katı olan bir örnekte, yalnız sona göre yapılan tasarım sınırı 1,21 kat aşıyor, bütün zamanlara göre yapılan 0,914'te kalıyor. Bulunan eksik: delikli parçalarda (csg, stl) ısıl gerilme “tekil matris” diye duruyordu; düzeltildi."
   },
   "O01": {
    "before": "PARTIAL",

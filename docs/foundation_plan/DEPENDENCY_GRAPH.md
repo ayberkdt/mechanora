@@ -410,7 +410,7 @@ flowchart LR
   L06["L06 Layup, thermal prestress and modal coupling"]:::done
   A06["A06 Acoustic and vibroacoustic design responses"]:::none
   D07["D07 Generalized vibration responses for design"]:::done
-  H06["H06 Thermal/FSI design response and thermal fatigue"]:::partly
+  H06["H06 Thermal/FSI design response and thermal fatigue"]:::done
   O01["O01 Unified response and derivative contract"]:::done
   E07["E07 Aeroelastic design and composite tailoring"]:::none
   O02["O02 Size, shape and multi-material design"]:::done

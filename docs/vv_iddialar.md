@@ -7,8 +7,8 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | İddia | Durum | Ölçülen | Kanıtın türü |
 |:---|:---|:---|:---|
 | [`mesh_elements`](#mesh_elements) | VERIFIED in its scope | 1.7e-14; 1.902 | external_solver, mms |
-| [`linear_buckling`](#linear_buckling) | VERIFIED in its scope | 1.007; 0.9975 | analytic |
-| [`part_stability`](#part_stability) | VERIFIED in its scope | 0.19 %; 0.09 %; 1e-13; 3.3e-7; 0 and 1 | analytic, external_solver, internal_oracle |
+| [`linear_buckling`](#linear_buckling) | NOT VERIFIED | 1.007; 0.9975 | analytic |
+| [`part_stability`](#part_stability) | NOT VERIFIED | 0.19 %; 0.09 %; 1e-13; 3.3e-7; 0 and 1 | analytic, external_solver, internal_oracle |
 | [`part_beyond_limit`](#part_beyond_limit) | VERIFIED in its scope | 1.1 %; 2.2e-12; 0.9 %; 0.99999; 3.7e-7 | analytic, external_solver |
 | [`mean_stress`](#mean_stress) | VERIFIED in its scope | 0.17 %; 0.54 %; 1.378; 0.26 %; 1.2238 | analytic |
 | [`history_newton`](#history_newton) | VERIFIED in its scope | 1.5e-9; 2.4e-10; 9e-13; 2.9e-12 | internal_oracle, gradient, analytic |
@@ -41,7 +41,7 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`random_vibration_on_several_axes`](#random_vibration_on_several_axes) | VERIFIED in its scope | 1.1e-7; 2.6e-14; 1.1 standard errors | analytic, internal_oracle |
 | [`rotating_structures`](#rotating_structures) | VERIFIED in its scope | 4.5e-7; 5.5e-5; 0 wrong counts of 39; 3.9e-6 | analytic, external_solver |
 | [`vibration_with_large_amplitude`](#vibration_with_large_amplitude) | VERIFIED in its scope | 3.9e-12; 7.9e-12; 9e-9 | analytic, external_solver |
-| [`multiaxial_fatigue`](#multiaxial_fatigue) | VERIFIED in its scope | 4e-16; 2.0e-11; 0.76 | analytic, gradient, internal_oracle |
+| [`multiaxial_fatigue`](#multiaxial_fatigue) | NOT VERIFIED | 4e-16; 2.0e-11; 0.76 | analytic, gradient, internal_oracle |
 | [`waves_in_periodic_structures`](#waves_in_periodic_structures) | NOT VERIFIED | 2.7e-15; 4.4e-13; 0.04 to 1.24 %; 3.6e-9 | analytic, internal_oracle, gradient |
 | [`gap_of_a_medium_of_pixels`](#gap_of_a_medium_of_pixels) | VERIFIED in its scope | -2e-13; 2.7e-3; 3.5e-3; 36; 17.2676 | internal_oracle, analytic, published |
 | [`cells_designed_where_the_gap_is_narrowest`](#cells_designed_where_the_gap_is_narrowest) | NOT VERIFIED | 1.6e-5; 3.9 %; 0.0295 | gradient, internal_oracle |
@@ -64,6 +64,7 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`outline_and_sections_as_a_design`](#outline_and_sections_as_a_design) | NOT VERIFIED | 4e-12; 1.997; 9.2e-5; 1e-10; 1e-10 | analytic, gradient, external_solver |
 | [`part_of_a_design`](#part_of_a_design) | NOT VERIFIED | 1.9e-5; 2.8e-13; 3.0e-7; 0.26 | analytic, external_solver, internal_oracle |
 | [`heated_laminates`](#heated_laminates) | NOT VERIFIED | 6e-11; 0.97; 3e-11; 0.65 | analytic, gradient, internal_oracle |
+| [`heat_as_a_limit`](#heat_as_a_limit) | NOT VERIFIED | 5.9e-14; 0.34; 1.7e-10; 0.14 | analytic, gradient, internal_oracle |
 | [`heat_radiation`](#heat_radiation) | VERIFIED in its scope | 1.6e-5; 3e-6; 4.6e-15; 0.12; 8.5e-13 | analytic, external_solver |
 | [`work_and_heat`](#work_and_heat) | VERIFIED in its scope | 6e-14; 0.16; 0.47; 2.97; 9e-13 | analytic, mms, internal_oracle |
 | [`airfoil_on_two_springs`](#airfoil_on_two_springs) | VERIFIED in its scope | 7e-16; 1.4e-4; 4.3e-7; none wrong | analytic, internal_oracle |
@@ -123,7 +124,7 @@ The displacement elements of the general mesh have the stiffness, the loads and 
 
 The lowest eigenvalue of the linear buckling analysis converges to Euler's load of a slender column.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.buckling is not the code of the confirmed run
 
 - **Denklem:** (K - lambda G(sigma)) phi = 0; P = pi^2 E I / (4 L^2) for a clamped-free column (`src/toporlogy/fem/buckling.py`)
 - **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record; F. Ferrari, O. Sigmund (2019), not read
@@ -141,7 +142,7 @@ The lowest eigenvalue of the linear buckling analysis converges to Euler's load 
 
 A part on a general mesh buckles at the factors of closed forms and of another finite element code with the same cells; pressures that turn with their faces and arms of loads beside the part are taken in.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.buckling is not the code of the confirmed run
 
 - **Denklem:** (K + G(held) + lambda G(case)) phi = 0, G = integral(grad phi sigma grad phi) - (change of the loads); (K + G) phi = omega^2 M phi (`docs/foundations/prereg/FD_T05_stability.md`)
 - **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record
@@ -555,7 +556,7 @@ The gradient of any response of a load history on a general mesh is that of the 
 
 Stress of any criterion, linear buckling with a held load and natural frequencies on a general mesh have the values of the regular grid code, the loads of beam theory and exact gradients.
 
-**NOT VERIFIED** (`stale`): toporlogy.optimization.mesh_responses is not the code of the confirmed run; toporlogy.optimization.stress is not the code of the confirmed run; toporlogy.fem.modal is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.optimization.mesh_responses is not the code of the confirmed run; toporlogy.optimization.stress is not the code of the confirmed run; toporlogy.fem.buckling is not the code of the confirmed run; toporlogy.fem.modal is not the code of the confirmed run
 
 - **Denklem:** f = sigma^T P sigma + q^T sigma; (K + K_s(preload) - lambda G) phi = 0; (K - omega^2 M) phi = 0; derivatives of the eigenvalues by the Rayleigh quotient (`docs/foundations/prereg/SC3_mesh_responses.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -786,7 +787,7 @@ Periodic motions of nonlinear structures are followed through folds with their s
 
 The critical plane and the equivalent amplitudes of stresses whose components are out of phase are found exactly, and a design can be made for a number of cycles.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.optimization.fatigue is not the code of the confirmed run
 
 - **Denklem:** amplitude = radius of the smallest circle around the path of the shear stress; damage D = sum n/N = index^k (`docs/foundations/prereg/DY19_fatigue.md`)
 - **Kaynak:** W. N. Findley (1959), not read; B. Crossland (1956), not read; D. Benasciutti, R. Tovo (2005), not read
@@ -1236,6 +1237,26 @@ A laminated shell between supports that do not give way vibrates under the membr
 | `test_heated_laminates.py::test_lp2_heated_plate` | analytic | four frequencies of a cross-ply plate at 9/10 of its critical change of temperature, per cent | 0.97 | `docs/foundations/prereg/FD_L06_heated_laminates.md` |
 | `test_heated_laminates.py::test_lp4_derivatives` (1 durum) | gradient | derivatives by an angle and two thicknesses, two zones, behind buckling, against differences | 3e-11 | `docs/foundations/prereg/FD_L06_heated_laminates.md` |
 | `test_heated_laminates.py::test_lp9_layered_solid_in_the_limit` | internal_oracle | a clamped plate pressed by cold against thin solid cells through every ply, both in the limit of two meshes, per cent | 0.65 | `docs/foundations/prereg/FD_L06_heated_laminates.md` |
+
+## heat_as_a_limit
+
+Buckling because of heat, starts and stops, and the stress while a part warms up are limits of a design, with derivatives that follow the values.
+
+**NOT VERIFIED** (`stale`): toporlogy.optimization.fatigue is not the code of the confirmed run; no confirmed run of toporlogy.fem.thermoelastic; no confirmed run of toporlogy.fem.thermomechanical; no confirmed run of toporlogy.optimization.buckling; no result of tests/toporlogy/test_heat_as_a_limit.py::test_tr1_a_held_bar; no result of tests/toporlogy/test_heat_as_a_limit.py::test_tr2_a_heated_column; no result of tests/toporlogy/test_heat_as_a_limit.py::test_tr3_derivatives; no result of tests/toporlogy/test_heat_as_a_limit.py::test_tr2_a_heated_frame_with_a_load
+
+- **Denklem:** (K + b K_g(s)) v = 0, s = D (e(u) - a dT); s_a = |s_j - s_i|/2; K u(t) = F + F_th(T(t)) (`docs/foundations/prereg/FD_H06_heat_as_a_limit.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The material is linear elastic. (`linear_elastic`) The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`) The loads grow so slowly that inertia does not matter. (`quasi_static`) Conductivity, heat transfer and expansion do not depend on the temperature. (`constant_heat_properties`) The load that is looked for grows as a whole, by one factor. (`one_load_factor`) Damages add up, and the order of the loads does not count (Miner's rule). (`miner`)
+- **Kod:** `toporlogy.fem.thermoelastic`, `toporlogy.fem.thermomechanical`, `toporlogy.optimization.fatigue`, `toporlogy.optimization.buckling`
+- **Gösterildiği yer:** designs on regular grids with temperatures that follow the design
+- **Göstermediği:** Properties do not change with the temperature. The S-N line of a hot part is an input, and no measured life of a part that is heated and cooled was compared.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_heat_as_a_limit.py::test_tr1_a_held_bar` | analytic | a heated bar of twelve moduli between walls: displacements and their derivatives | 5.9e-14 | `docs/foundations/prereg/FD_H06_heat_as_a_limit.md` |
+| `test_heat_as_a_limit.py::test_tr2_a_heated_column` | analytic | critical temperature of a clamped column against Euler with shear, per cent | 0.34 | `docs/foundations/prereg/FD_H06_heat_as_a_limit.md` |
+| `test_heat_as_a_limit.py::test_tr3_derivatives` | gradient | derivatives of buckling, fatigue, stress, displacement and temperature, steady, in time and with even heat, against differences | 1.7e-10 | `docs/foundations/prereg/FD_H06_heat_as_a_limit.md` |
+| `test_heat_as_a_limit.py::test_tr2_a_heated_frame_with_a_load` | internal_oracle | two buckling factors of a heated and loaded frame against T6 cells, both in the limit, per cent | 0.14 | `docs/foundations/prereg/FD_H06_heat_as_a_limit.md` |
 
 ## heat_radiation
 

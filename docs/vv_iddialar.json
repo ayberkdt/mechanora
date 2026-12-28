@@ -137,9 +137,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.buckling is not the code of the confirmed run"
+   ]
   },
   {
    "id": "part_stability",
@@ -243,9 +245,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.buckling is not the code of the confirmed run"
+   ]
   },
   {
    "id": "part_beyond_limit",
@@ -1770,6 +1774,7 @@
    "reasons": [
     "toporlogy.optimization.mesh_responses is not the code of the confirmed run",
     "toporlogy.optimization.stress is not the code of the confirmed run",
+    "toporlogy.fem.buckling is not the code of the confirmed run",
     "toporlogy.fem.modal is not the code of the confirmed run"
    ]
   },
@@ -2495,9 +2500,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.optimization.fatigue is not the code of the confirmed run"
+   ]
   },
   {
    "id": "waves_in_periodic_structures",
@@ -4135,6 +4142,84 @@
    "label": "NOT VERIFIED",
    "reasons": [
     "toporlogy.optimization.laminate_responses is not the code of the confirmed run"
+   ]
+  },
+  {
+   "id": "heat_as_a_limit",
+   "statement": "Buckling because of heat, starts and stops, and the stress while a part warms up are limits of a design, with derivatives that follow the values.",
+   "equation": "(K + b K_g(s)) v = 0, s = D (e(u) - a dT); s_a = |s_j - s_i|/2; K u(t) = F + F_th(T(t))",
+   "written_in": "docs/foundations/prereg/FD_H06_heat_as_a_limit.md",
+   "assumptions": [
+    "linear_elastic",
+    "small_displacements",
+    "quasi_static",
+    "constant_heat_properties",
+    "one_load_factor",
+    "miner"
+   ],
+   "code": [
+    "toporlogy.fem.thermoelastic",
+    "toporlogy.fem.thermomechanical",
+    "toporlogy.optimization.fatigue",
+    "toporlogy.optimization.buckling"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_heat_as_a_limit.py::test_tr1_a_held_bar",
+     "kind": "analytic",
+     "shows": "a heated bar of twelve moduli between walls: displacements and their derivatives",
+     "number": "5.9e-14",
+     "record": "docs/foundations/prereg/FD_H06_heat_as_a_limit.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_heat_as_a_limit.py::test_tr2_a_heated_column",
+     "kind": "analytic",
+     "shows": "critical temperature of a clamped column against Euler with shear, per cent",
+     "number": "0.34",
+     "record": "docs/foundations/prereg/FD_H06_heat_as_a_limit.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_heat_as_a_limit.py::test_tr3_derivatives",
+     "kind": "gradient",
+     "shows": "derivatives of buckling, fatigue, stress, displacement and temperature, steady, in time and with even heat, against differences",
+     "number": "1.7e-10",
+     "record": "docs/foundations/prereg/FD_H06_heat_as_a_limit.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_heat_as_a_limit.py::test_tr2_a_heated_frame_with_a_load",
+     "kind": "internal_oracle",
+     "shows": "two buckling factors of a heated and loaded frame against T6 cells, both in the limit, per cent",
+     "number": "0.14",
+     "record": "docs/foundations/prereg/FD_H06_heat_as_a_limit.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "designs on regular grids with temperatures that follow the design",
+   "not_shown": "Properties do not change with the temperature. The S-N line of a hot part is an input, and no measured life of a part that is heated and cooled was compared.",
+   "sources": [],
+   "gaps": [],
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.optimization.fatigue is not the code of the confirmed run",
+    "no confirmed run of toporlogy.fem.thermoelastic",
+    "no confirmed run of toporlogy.fem.thermomechanical",
+    "no confirmed run of toporlogy.optimization.buckling",
+    "no result of tests/toporlogy/test_heat_as_a_limit.py::test_tr1_a_held_bar",
+    "no result of tests/toporlogy/test_heat_as_a_limit.py::test_tr2_a_heated_column",
+    "no result of tests/toporlogy/test_heat_as_a_limit.py::test_tr3_derivatives",
+    "no result of tests/toporlogy/test_heat_as_a_limit.py::test_tr2_a_heated_frame_with_a_load"
    ]
   },
   {

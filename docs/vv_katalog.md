@@ -310,6 +310,9 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | wall_of_three_conductors | analytic | test_response_contract.py::test_rc2_heat_through_a_wall | thermal compliance and its derivatives by three conductivities | resistances in series | 1e-9 (measured 1e-11) | fast | code verification |
 | disc_and_ball_cut_out | analytic | test_black_and_white.py::test_cu1_disc_and_ball | area, volume and surface of a disc and a ball cut out of meshes | closed forms | orders 1.8 and 3 (measured 2 and 4) | fast | code verification |
 | random_surfaces_cut_out | analytic | test_black_and_white.py::test_cu2_cu3_random_surfaces | volume and faces of 40 parts cut along random surfaces | part of a simplex where a linear function is positive | 1e-12 (measured 3e-13) | fast | code verification |
+| bar_heated_between_walls | analytic | test_heat_as_a_limit.py::test_tr1_a_held_bar | displacements of a heated bar with twelve moduli between walls, and their derivatives | closed form | 1e-9 (measured 6e-14) | fast | code verification |
+| heated_column_buckles | analytic | test_heat_as_a_limit.py::test_tr2_a_heated_column | critical temperature of a clamped column, Q4 with 8 cells across | Euler with the shear of the section | 3 % (measured 0.34 %) | fast | code verification |
+| slab_while_it_warms_up | analytic | test_heat_as_a_limit.py::test_tr7_a_free_slab_on_the_way | stress across a free slab with heat into one face, at four times | series for the temperature, closed form for the free slab | 1 % of the largest (measured 0.79 %) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 
@@ -337,7 +340,7 @@ Kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değ
 | band_peak | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) |
 | band_rms | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) |
 | band_stress | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) |
-| buckling | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) |
+| buckling | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | SUPPORTED | UNSUPPORTED (catalog) |
 | centre_of_mass | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
 | compliance | SUPPORTED | SUPPORTED | UNSUPPORTED (catalog) | EXPERIMENTAL | SUPPORTED | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | SUPPORTED | SUPPORTED |
 | compliance_case | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED |
@@ -354,7 +357,7 @@ Kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değ
 | end_strain_energy | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) |
 | excluded_band | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) |
 | fail_safe_compliance | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) |
-| fatigue | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED |
+| fatigue | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | SUPPORTED | NOT VERIFIED |
 | flow_dissipation | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) |
 | fluid_volume | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
 | frequency | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) |
@@ -459,11 +462,13 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `buckling` × `elasticity_gmg`: UNSUPPORTED — buckling needs plain Elasticity (direct solver)
 - `buckling` × `modal`: UNSUPPORTED — needs the static state u; physics modal solves an eigenproblem only
 - `buckling` × `nonlinear_elasticity`: UNSUPPORTED — linear buckling about a linear prestress; not defined on the non-linear state
+- `buckling` × `thermoelastic`: SUPPORTED — the factor multiplies the loads and the temperature difference together [test_heat_as_a_limit.py::test_tr2_a_heated_column; test_heat_as_a_limit.py::test_tr3_derivatives]
 - `buckling` × `transient_heat`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
 - `buckling` × `dynamics_newmark`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
 - `buckling` × `heat_conduction`: UNSUPPORTED — needs the static state u (displacements); the state of heat_conduction is the nodal temperature
 - `buckling` × `flow`: UNSUPPORTED — needs the static state u (displacements); the state of flow is velocity and pressure
 - `buckling` × `conjugate_heat`: UNSUPPORTED — needs the static state u (displacements); the state of conjugate_heat is velocity, pressure and temperature
+- `buckling` × `thermomechanical`: SUPPORTED — the factor multiplies the loads and the temperature difference together [test_heat_as_a_limit.py::test_tr2_a_heated_column; test_heat_as_a_limit.py::test_tr3_derivatives]
 - `buckling` × `free_body`: UNSUPPORTED — a free body buckles with its rigid motions free; the supports of the solution would hold them
 - `centre_of_mass` × `elasticity`: SUPPORTED — tested with physics elasticity [test_mass_properties.py::test_mp7_mp8_study_responses_value_and_gradient]
 - `centre_of_mass` × `elasticity_gmg`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
@@ -666,13 +671,13 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `fatigue` × `elasticity`: SUPPORTED — blocks of proportional loading, one after the other [test_multiaxial_fatigue.py::test_fa8_the_index_of_a_programme; test_multiaxial_fatigue.py::test_fa9_a_bracket_for_many_cycles]
 - `fatigue` × `modal`: UNSUPPORTED — needs the static state u; physics modal solves an eigenproblem only
 - `fatigue` × `nonlinear_elasticity`: UNSUPPORTED — a block scales the stress of a load case with its amplitude; the stress of large displacements is not proportional to it
-- `fatigue` × `thermoelastic`: UNSUPPORTED — a block scales the stress of a load case with its amplitude; the thermal stress does not follow it
+- `fatigue` × `thermoelastic`: SUPPORTED — blocks between two states only: from the cold part to the state of a load case and back, or between two of them; a thermal stress does not follow the amplitude of a load [test_heat_as_a_limit.py::test_tr3_derivatives; test_heat_as_a_limit.py::test_tr5_heated_and_cooled]
 - `fatigue` × `transient_heat`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
 - `fatigue` × `dynamics_newmark`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
 - `fatigue` × `heat_conduction`: UNSUPPORTED — needs the static state u (displacements); the state of heat_conduction is the nodal temperature
 - `fatigue` × `flow`: UNSUPPORTED — needs the static state u (displacements); the state of flow is velocity and pressure
 - `fatigue` × `conjugate_heat`: UNSUPPORTED — needs the static state u (displacements); the state of conjugate_heat is velocity, pressure and temperature
-- `fatigue` × `thermomechanical`: UNSUPPORTED — a block scales the stress of a load case with its amplitude; the thermal stress does not follow it
+- `fatigue` × `thermomechanical`: SUPPORTED — blocks between two states only: from the cold part to the state of a load case and back, or between two of them; a thermal stress does not follow the amplitude of a load [test_heat_as_a_limit.py::test_tr3_derivatives; test_heat_as_a_limit.py::test_tr5_heated_and_cooled]
 - `flow_dissipation` × `elasticity`: UNSUPPORTED — needs physics flow or conjugate_heat
 - `flow_dissipation` × `elasticity_gmg`: UNSUPPORTED — needs physics flow or conjugate_heat
 - `flow_dissipation` × `modal`: UNSUPPORTED — needs physics flow or conjugate_heat

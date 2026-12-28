@@ -2706,6 +2706,36 @@
    "resolution": "yalın izdüşümle aynı kutuda bağlı tasarım var (BW6 projected); sağlam tasarım düzlemde çalışıyor",
    "record": "docs/foundations/prereg/FD_O03_black_and_white.md",
    "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[1-0.5]",
+   "kind": "pre-registered check failed",
+   "model_backend": "geçici ısı, Q4 ızgara ile T6 HeatModel",
+   "reason": "ilk anda sıcaklıklar 1,6 % ayrı (sınır 1 %); öteki çözücünün 0,5'lik adımı kendi hesabına göre 1,1 % hatalı",
+   "risk": "low",
+   "resolution": "0,1'lik adımla 0,68 % (TR4c)",
+   "record": "docs/foundations/prereg/FD_H06_heat_as_a_limit.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[2-0.5]",
+   "kind": "pre-registered check failed",
+   "model_backend": "aynısı, yarı boyda hücreler",
+   "reason": "1,3 %: neden hücre boyu değildi",
+   "risk": "low",
+   "resolution": "TR4c'ye bakın",
+   "record": "docs/foundations/prereg/FD_H06_heat_as_a_limit.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_as_a_limit.py::test_tr6_the_returned_bracket_by_other_solvers[factor-0.05]",
+   "kind": "pre-registered check failed",
+   "model_backend": "dönen braketin burkulma çarpanı, T6",
+   "reason": "46,2'ye karşı 44,0: 5,1 % (sınır 5 %)",
+   "risk": "low",
+   "resolution": "çarpan sınırdan (3) çok uzak; tasarımın değeri güvenli yanda",
+   "record": "docs/foundations/prereg/FD_H06_heat_as_a_limit.md",
+   "slow": true
   }
  ],
  "skips": [

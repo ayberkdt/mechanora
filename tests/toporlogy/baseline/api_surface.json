@@ -9029,6 +9029,8 @@
    "attrs": [
     "displacement",
     "element_stress",
+    "free_motion",
+    "linear_buckling",
     "temperature",
     "thermal_load"
    ],
@@ -9038,7 +9040,9 @@
    "attrs": [
     "assumes",
     "free",
+    "linear_buckling",
     "name",
+    "own_motion",
     "own_strain",
     "solid_stress_offset",
     "solve",
@@ -9051,15 +9055,38 @@
   "thermal_load_matrix": "thermal_load_matrix(dim,beta,h,thickness)"
  },
  "toporlogy.fem.thermomechanical": {
+  "ThermoMechanicalInTime": {
+   "attrs": [
+    "assumes",
+    "describe",
+    "extend_loads",
+    "free",
+    "linear_buckling",
+    "load_needs_state",
+    "name",
+    "needs_density",
+    "own_motion",
+    "own_strain",
+    "point_fields",
+    "reference_temperature",
+    "solid_stress_offset",
+    "solve",
+    "times",
+    "total_load"
+   ],
+   "class": "ThermoMechanicalInTime"
+  },
   "ThermoMechanicalPhysics": {
    "attrs": [
     "assumes",
     "describe",
     "extend_loads",
     "free",
+    "linear_buckling",
     "load_needs_state",
     "name",
     "needs_density",
+    "own_motion",
     "own_strain",
     "point_fields",
     "reference_temperature",
@@ -10827,7 +10854,7 @@
    ],
    "class": "ReturnedPart"
   },
-  "grey_share": "grey_share(domain,densities,beside)",
+  "grey_share": "grey_share(volume,densities,beside)",
   "measured_sizes": "measured_sizes(mesh,pitch,outside,margin,radii,box)",
   "returned_part": "returned_part(study,x,level,degree,snap,pieces,name)"
  },

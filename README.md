@@ -350,7 +350,7 @@ run: {max_iter: 300, tol: 0.01}
 - connectivity;
 - the full post-processing chain.
 
-Twenty-six more are in [`examples/research/`](examples/research/README.md): stress, buckling, mechanisms, fibre angles,
+Twenty-seven more are in [`examples/research/`](examples/research/README.md): stress, buckling, mechanisms, fibre angles,
 general meshes, a part inside a drawn outline, shells, a sandwich panel of plies, units, heat, flow, coupled load and heat, fail-safe design,
 vibration, a printable lattice and the comparison with the best truss.
 
@@ -1079,7 +1079,8 @@ Three categories are kept apart, as in 08 of the research plan:
     is an analysis on a given design: no response, no YAML entry, one mode-shaped load imperfection, no geometric
     (distorted mesh) imperfection.
   - A 2-D plane model cannot buckle out of its plane.
-  - Plain `Elasticity` only.
+  - Plain elasticity and thermal stress (`thermoelastic`, `thermomechanical`; the factor multiplies the loads and the
+    temperature difference together).
   - No regularisation against localised modes: `exclude` moves a singular localisation rather than removing it.
   - The number of aggregated modes is fixed by the user; a cut cluster now marks the result unreliable.
 - **Materials.**

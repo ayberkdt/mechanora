@@ -27,6 +27,7 @@ the module tests). Sizes are small: most run in under a minute on a laptop, `fai
 | `double_pipe2d.yaml` | the double pipe of the flow literature: two inlets, two outlets, least dissipation; the channels merge with the continuation of the resistance exponent |
 | `cold_plate2d.yaml` | a water-cooled aluminium plate: conjugate heat transfer with a bounded pressure drop, 6061-T6 from the catalog |
 | `hot_bracket2d.yaml` | the lightest bracket that holds 100 N and carries 6 W away: thermoelasticity with the temperature of the design |
+| `start_stop_bracket2d.yaml` | the lightest bracket with a hot tip that is switched on and off a million times: peak temperature, deflection, fatigue between cold and hot, buckling (`docs/foundations/prereg/FD_H06_heat_as_a_limit.md`) |
 | `fail_safe2d.yaml` | a cantilever that survives the loss of any 6 × 6 patch; `--set objective=compliance` shows what the stiffest one loses |
 | `black_white_mbb2d.yaml` | half of a beam on triangles, no wall and no gap thinner than 2.4 (`robust` on a general mesh); its outline is drawn, meshed and calculated again (`returned_part`) |
 | `reliable_bracket2d.yaml` | the lightest bracket whose tip moves too far in one of a thousand cases at most, under two scattering loads and a scattering stiffness; then 200 000 draws that the optimisation has not seen (`reliability`, `reliability_check`) |

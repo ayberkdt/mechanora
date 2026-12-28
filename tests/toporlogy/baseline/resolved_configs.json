@@ -4987,6 +4987,287 @@
    }
   ]
  },
+ "examples/research/start_stop_bracket2d.yaml": {
+  "chain": [
+   {
+    "angle": null,
+    "density": true,
+    "type": "embed"
+   },
+   {
+    "backend": "auto",
+    "periodic": false,
+    "rmin": 2.5,
+    "type": "density_filter"
+   },
+   {
+    "beta": 1.0,
+    "eta": 0.5,
+    "type": "heaviside_projection"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "connectivity": null,
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "T_max": 393.15,
+     "adaptive": 0.5,
+     "aggregate": "pnorm",
+     "parameter": 8.0,
+     "q": 0.0,
+     "reference": null,
+     "type": "peak_temperature",
+     "where": null
+    },
+    "scale": null,
+    "upper": null
+   },
+   {
+    "name": null,
+    "response": {
+     "case": 0,
+     "direction": [
+      0,
+      -1
+     ],
+     "name": "displacement",
+     "type": "displacement",
+     "where": {
+      "at": [
+       "max",
+       "mid"
+      ],
+      "type": "point"
+     }
+    },
+    "scale": null,
+    "upper": 0.4
+   },
+   {
+    "name": null,
+    "response": {
+     "adaptive": 0.5,
+     "aggregate": "pnorm",
+     "blocks": [
+      {
+       "between": [
+        null,
+        0
+       ],
+       "cycles": 1
+      }
+     ],
+     "exclude": [
+      {
+       "hi": [
+        2.5,
+        40
+       ],
+       "lo": [
+        0,
+        0
+       ],
+       "op": "add",
+       "type": "box"
+      }
+     ],
+     "k": 6.0,
+     "life": 10000000.0,
+     "parameter": 8.0,
+     "q": 0.5,
+     "repeats": 1000000.0,
+     "strength": 60.0,
+     "torsion_ratio": 0.5773502691896258,
+     "type": "fatigue"
+    },
+    "scale": null,
+    "upper": null
+   },
+   {
+    "name": null,
+    "response": {
+     "case": 0,
+     "exclude": null,
+     "load_factor": 3.0,
+     "n_modes": 4,
+     "penal_g": 3.0,
+     "preload_case": null,
+     "rho": 50.0,
+     "scale": null,
+     "type": "buckling"
+    },
+    "scale": null,
+    "upper": null
+   }
+  ],
+  "domain": {
+   "h": 1.25,
+   "keep": [
+    {
+     "hi": [
+      80,
+      26.25
+     ],
+     "lo": [
+      75,
+      13.75
+     ],
+     "op": "add",
+     "type": "box"
+    }
+   ],
+   "origin": null,
+   "shape": [
+    64,
+    32
+   ],
+   "thickness": 4.0,
+   "type": "box",
+   "void": null
+  },
+  "interpolation": {
+   "emin_ratio": 1e-06,
+   "penal": 3.0,
+   "type": "simp"
+  },
+  "load_cases": [
+   {
+    "loads": [
+     {
+      "force": [
+       0.0,
+       -1000.0
+      ],
+      "name": null,
+      "type": "force",
+      "where": {
+       "hi": [
+        80,
+        26.3
+       ],
+       "lo": [
+        80,
+        13.7
+       ],
+       "surface": false,
+       "tol": null,
+       "type": "in_box"
+      }
+     }
+    ],
+    "name": "case1",
+    "supports": null,
+    "weight": 1.0
+   }
+  ],
+  "material": {
+   "E0": 68258.09720236679,
+   "nu": 0.33,
+   "orthotropic": null,
+   "phases": null,
+   "plane": "stress",
+   "rho": 2.7126306615999067e-09,
+   "strength": null
+  },
+  "name": "start_stop_bracket2d",
+  "objective": {
+   "type": "volume",
+   "weighted": false
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "conservative_tol": 1e-09,
+   "d": 1.0,
+   "max_inner": 15,
+   "move": 1.0,
+   "normalise": "first",
+   "rho_init": 0.1,
+   "rho_min": 1e-06,
+   "type": "gcmma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "T_ref": 293.15,
+   "alpha": 2.2642356913000007e-05,
+   "element": null,
+   "heat": {
+    "conductivity": "@al_6061_t6.k(300 K)",
+    "power": "12 W",
+    "sinks": [
+     {
+      "value": "20 degC",
+      "where": {
+       "at": "min",
+       "axis": "x",
+       "type": "plane"
+      }
+     }
+    ],
+    "source": {
+     "hi": [
+      80,
+      26.3
+     ],
+     "lo": [
+      75,
+      13.7
+     ],
+     "type": "in_box"
+    }
+   },
+   "type": "thermomechanical"
+  },
+  "post": [
+   {
+    "name": "result",
+    "type": "vtu"
+   }
+  ],
+  "robust": null,
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "kkt_tol": null,
+   "max_iter": 200,
+   "move_beta_ref": null,
+   "seed": 0,
+   "start": null,
+   "tol": 0.01
+  },
+  "schedule": {
+   "beta0": 1.0,
+   "beta_max": 16.0,
+   "every": 25,
+   "tol": null,
+   "type": "beta_continuation"
+  },
+  "supports": [
+   {
+    "dofs": "all",
+    "name": null,
+    "type": "fixed",
+    "where": {
+     "at": "min",
+     "axis": "x",
+     "type": "plane"
+    }
+   }
+  ]
+ },
  "examples/research/stress_al_lbracket2d.yaml": {
   "chain": [
    {

@@ -2716,6 +2716,33 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1e-12 (measured 3e-13)',
         'fast',
     ),
+    (
+        'bar_heated_between_walls',
+        'analytic',
+        'test_heat_as_a_limit.py::test_tr1_a_held_bar',
+        'displacements of a heated bar with twelve moduli between walls, and their derivatives',
+        'closed form',
+        '1e-9 (measured 6e-14)',
+        'fast',
+    ),
+    (
+        'heated_column_buckles',
+        'analytic',
+        'test_heat_as_a_limit.py::test_tr2_a_heated_column',
+        'critical temperature of a clamped column, Q4 with 8 cells across',
+        'Euler with the shear of the section',
+        '3 % (measured 0.34 %)',
+        'fast',
+    ),
+    (
+        'slab_while_it_warms_up',
+        'analytic',
+        'test_heat_as_a_limit.py::test_tr7_a_free_slab_on_the_way',
+        'stress across a free slab with heat into one face, at four times',
+        'series for the temperature, closed form for the free slab',
+        '1 % of the largest (measured 0.79 %)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

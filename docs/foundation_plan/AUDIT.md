@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 3 |
-| PARTIAL | bir bölümü var | 56 | 3 |
+| PARTIAL | bir bölümü var | 56 | 2 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 78 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 79 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -23,10 +23,10 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
 | G3 | dinamik ve ölçek | 21 / 21 | açık |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 15 / 15 | açık |
-| G5 | tasarım | 6 / 11 | kapalı |
+| G5 | tasarım | 7 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: A06, H06, E07, O04.
+Önkoşulları bitmiş işler, planın sırasıyla: A06, E07, O04.
 
 ## Denetimde koşulan iddialar
 
@@ -880,7 +880,7 @@ G5 · **MISSING** · önkoşul: E04, E05, L06, O01
 
 ## WP10 — Thermomechanics & Coupled Multiphysics
 
-1 PARTIAL, 5 EXISTING_VERIFIED.
+6 EXISTING_VERIFIED.
 
 ### H01 — Thermal operators and temperature-dependent materials
 
@@ -948,12 +948,15 @@ G4 · **MISSING → EXISTING_VERIFIED** · önkoşul: C07, T03, D04, H01
 
 ### H06 — Thermal/FSI design response and thermal fatigue
 
-G5 · **PARTIAL** · önkoşul: H02, H04, F03, S07
+G5 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: H02, H04, F03, S07
 
-- **Var:** Isı ile yükün birlikte tasarımı, sıcaklık sınırı; türevler.
-- **Eksik:** ısıl çevrim hasarı ve ısıl burkulma yanıtı yok.
-- Kod: `fem/thermomechanical.py`, `optimization/thermal.py`
-- Test: `test_thermomechanical.py`, `test_steady_heat.py`
+- **Var:** `thermoelastic`, `thermomechanical` ve yanıtları; `heat.time`; `fatigue … between`; ısıyla `buckling`; ızgara tasarımı için `returned_part`.
+- **Eksik:** ısınan parçada ölçülmüş ömür yok; sıcaklıkla değişen malzeme tasarımda yok; dönen parçanın dış çizgisinde yorulma endeksi sınırın 0,7 % üstünde (pay ayrıca istenmeli); akışkan–yapı tasarımı yok (planda isteğe bağlı).
+- **Bu programda:** Isıl burkulma, başlat–durdur yorulması ve ısınırken oluşan gerilme artık tasarımın sınırı olabiliyor. Duvarlar arasında ısınan çubuk kapalı çözümle 6e-14; ısınan kolon Euler'in 0,34 % altında, çerçeve T6 hücreli bağımsız çözücüyle 0,14 %; bütün türevler ≤ 2,1e-10 (sınır 1e-5). Braketin dönen parçası öteki çözücülerle yeniden hesaplandı: sıcaklık −2,1 %, yer değiştirme −2,4 %, yorulma endeksi −7,2 %, burkulma çarpanı +5,1 % (sınır 5 %: kaçırıldı). Yolda en büyük gerilme sondakinin 1,47 katı olan bir örnekte, yalnız sona göre yapılan tasarım sınırı 1,21 kat aşıyor, bütün zamanlara göre yapılan 0,914'te kalıyor. Bulunan eksik: delikli parçalarda (csg, stl) ısıl gerilme “tekil matris” diye duruyordu; düzeltildi. Karar: PASS.
+- Dilim: [FD_H06_heat_as_a_limit](../foundations/prereg/FD_H06_heat_as_a_limit.md)
+- Kod: `fem/thermomechanical.py:ThermoMechanicalInTime`, `fem/thermoelastic.py:ThermoElasticPhysics`, `optimization/fatigue.py:FatigueIndex`, `optimization/buckling.py`, `optimization/returned_part.py:returned_part`, `configuration/components/thermal.py`
+- Test: `test_heat_as_a_limit.py`, `test_thermomechanical.py`, `test_multiaxial_fatigue.py`
+- İddia: `heat_as_a_limit`
 - Eski dilimler: TMD T4
 
 

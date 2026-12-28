@@ -91,7 +91,8 @@ PAIRS: list[tuple[str, Callable[[], bool]]] = [
     ("The multigrid solver takes one D only", lambda: _rule("gmg_material_field") == catalog.UNSUPPORTED),
     ("Stress, buckling, modal, robust, connectivity, manufacturing ties and the geometry post steps refuse several "
      "phases", lambda: _rule("phases_responses") == catalog.UNSUPPORTED),
-    ("Plain `Elasticity` only.", lambda: _supported_physics("buckling") == {"elasticity"}),
+    ("Plain elasticity and thermal stress (`thermoelastic`, `thermomechanical`; the factor",
+     lambda: _supported_physics("buckling") == {"elasticity", "thermoelastic", "thermomechanical"}),
     ("`PlasticDissipation` has no YAML entry",
      lambda: not any("plastic" in n or n == "dissipation" for n in REGISTRY.names("response"))),
     ("No contact in `Study`", lambda: not any("contact" in n for n in REGISTRY.names("load"))),

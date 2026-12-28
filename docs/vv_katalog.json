@@ -3714,6 +3714,39 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "bar_heated_between_walls",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_heat_as_a_limit.py::test_tr1_a_held_bar",
+   "quantity": "displacements of a heated bar with twelve moduli between walls, and their derivatives",
+   "reference": "closed form",
+   "tolerance": "1e-9 (measured 6e-14)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "heated_column_buckles",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_heat_as_a_limit.py::test_tr2_a_heated_column",
+   "quantity": "critical temperature of a clamped column, Q4 with 8 cells across",
+   "reference": "Euler with the shear of the section",
+   "tolerance": "3 % (measured 0.34 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "slab_while_it_warms_up",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_heat_as_a_limit.py::test_tr7_a_free_slab_on_the_way",
+   "quantity": "stress across a free slab with heat into one face, at four times",
+   "reference": "series for the temperature, closed form for the free slab",
+   "tolerance": "1 % of the largest (measured 0.79 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [
@@ -4409,9 +4442,12 @@
      "enforced": ""
     },
     "thermoelastic": {
-     "status": "NOT VERIFIED",
-     "evidence": [],
-     "reason": "",
+     "status": "SUPPORTED",
+     "evidence": [
+      "tests/toporlogy/test_heat_as_a_limit.py::test_tr2_a_heated_column",
+      "tests/toporlogy/test_heat_as_a_limit.py::test_tr3_derivatives"
+     ],
+     "reason": "the factor multiplies the loads and the temperature difference together",
      "enforced": ""
     },
     "transient_heat": {
@@ -4451,9 +4487,12 @@
      "enforced": "catalog"
     },
     "thermomechanical": {
-     "status": "NOT VERIFIED",
-     "evidence": [],
-     "reason": "",
+     "status": "SUPPORTED",
+     "evidence": [
+      "tests/toporlogy/test_heat_as_a_limit.py::test_tr2_a_heated_column",
+      "tests/toporlogy/test_heat_as_a_limit.py::test_tr3_derivatives"
+     ],
+     "reason": "the factor multiplies the loads and the temperature difference together",
      "enforced": ""
     },
     "free_body": {
@@ -5940,10 +5979,13 @@
      "enforced": ""
     },
     "thermoelastic": {
-     "status": "UNSUPPORTED",
-     "evidence": [],
-     "reason": "a block scales the stress of a load case with its amplitude; the thermal stress does not follow it",
-     "enforced": "catalog"
+     "status": "SUPPORTED",
+     "evidence": [
+      "tests/toporlogy/test_heat_as_a_limit.py::test_tr3_derivatives",
+      "tests/toporlogy/test_heat_as_a_limit.py::test_tr5_heated_and_cooled"
+     ],
+     "reason": "blocks between two states only: from the cold part to the state of a load case and back, or between two of them; a thermal stress does not follow the amplitude of a load",
+     "enforced": ""
     },
     "transient_heat": {
      "status": "UNSUPPORTED",
@@ -5982,10 +6024,13 @@
      "enforced": "catalog"
     },
     "thermomechanical": {
-     "status": "UNSUPPORTED",
-     "evidence": [],
-     "reason": "a block scales the stress of a load case with its amplitude; the thermal stress does not follow it",
-     "enforced": "catalog"
+     "status": "SUPPORTED",
+     "evidence": [
+      "tests/toporlogy/test_heat_as_a_limit.py::test_tr3_derivatives",
+      "tests/toporlogy/test_heat_as_a_limit.py::test_tr5_heated_and_cooled"
+     ],
+     "reason": "blocks between two states only: from the cold part to the state of a load case and back, or between two of them; a thermal stress does not follow the amplitude of a load",
+     "enforced": ""
     },
     "free_body": {
      "status": "NOT VERIFIED",

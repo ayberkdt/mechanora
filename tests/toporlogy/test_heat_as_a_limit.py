@@ -15,6 +15,7 @@ import yaml
 from toporlogy.configuration.build import ConfigError, build_setup, study_from_dict
 from toporlogy.core.domain import Domain
 from toporlogy.design.interp import SIMP
+from toporlogy.fem.heat import element_nodes
 from toporlogy.fem.mesh import Mesh
 from toporlogy.fem.mesh.cutting import simplices
 from toporlogy.fem.mesh.heat_model import HeatModel
@@ -217,6 +218,17 @@ def test_tr4_a_long_time():
     print("TR4", late.values, end.values)
     for k, v in end.values.items():
         assert late.values[k] == pytest.approx(v, rel=1e-6)
+
+
+def test_tr4_heat_that_enters_is_stored():
+    """Before it has come to the cold end."""
+    raw = in_time(HOT)
+    raw["physics"]["heat"]["time"].update(dt=1e-3, steps=10, at=[0.01], capacity=2.0)
+    st = study_from_dict(raw)
+    T = st.context(torch.ones(st.n_var, dtype=torch.float64), True).U[st.domain.ndof:, 0].numpy()
+    share = np.bincount(element_nodes(st.domain, st.domain.active_elements).ravel(), minlength=st.domain.nn) / 4.0
+    print("TR4 stored / given", 2.0 * float(share @ T) / (6.0 * 0.01))
+    assert 2.0 * float(share @ T) == pytest.approx(6.0 * 0.01, rel=1e-6)
 
 
 @pytest.mark.parametrize("finer, step", [

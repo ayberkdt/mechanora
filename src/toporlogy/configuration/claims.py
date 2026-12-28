@@ -1466,6 +1466,31 @@ CLAIMS: tuple[Claim, ...] = (
         "A real panel deviates from its drawing: its frequency does not reach zero at the critical temperature but "
         "turns up again. No measured frequency was compared."),
     Claim(
+        "heat_as_a_limit",
+        "Buckling because of heat, starts and stops, and the stress while a part warms up are limits of a design, "
+        "with derivatives that follow the values.",
+        "(K + b K_g(s)) v = 0, s = D (e(u) - a dT); s_a = |s_j - s_i|/2; K u(t) = F + F_th(T(t))",
+        P + "FD_H06_heat_as_a_limit.md",
+        ("linear_elastic", "small_displacements", "quasi_static", "constant_heat_properties", "one_load_factor",
+         "miner"),
+        ("toporlogy.fem.thermoelastic", "toporlogy.fem.thermomechanical", "toporlogy.optimization.fatigue",
+         "toporlogy.optimization.buckling"),
+        (Evidence(T + "test_heat_as_a_limit.py::test_tr1_a_held_bar", "analytic",
+                  "a heated bar of twelve moduli between walls: displacements and their derivatives", "5.9e-14",
+                  P + "FD_H06_heat_as_a_limit.md"),
+         Evidence(T + "test_heat_as_a_limit.py::test_tr2_a_heated_column", "analytic",
+                  "critical temperature of a clamped column against Euler with shear, per cent", "0.34",
+                  P + "FD_H06_heat_as_a_limit.md"),
+         Evidence(T + "test_heat_as_a_limit.py::test_tr3_derivatives", "gradient",
+                  "derivatives of buckling, fatigue, stress, displacement and temperature, steady, in time and with "
+                  "even heat, against differences", "1.7e-10", P + "FD_H06_heat_as_a_limit.md"),
+         Evidence(T + "test_heat_as_a_limit.py::test_tr2_a_heated_frame_with_a_load", "internal_oracle",
+                  "two buckling factors of a heated and loaded frame against T6 cells, both in the limit, per cent",
+                  "0.14", P + "FD_H06_heat_as_a_limit.md")),
+        "designs on regular grids with temperatures that follow the design",
+        "Properties do not change with the temperature. The S-N line of a hot part is an input, and no measured life "
+        "of a part that is heated and cooled was compared."),
+    Claim(
         "heat_radiation",
         "Grey diffuse radiation between the faces of a mesh, past what stands between them, and to surroundings goes "
         "into the heat equation without loss; the view factors obey reciprocity and the rows of a closed room add up "

@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 270 strict xfail (39 tanesi yavaş pakette), 83 atlama noktası.
+Toplam 273 strict xfail (40 tanesi yavaş pakette), 83 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -280,6 +280,9 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_shape_and_sizes.py::test_sh5_lame[SH5b-outer]` | pre-registered check failed | iç basınçlı silindirde en ince duvar, on iki hücre | 3,2e-4 (sınır 1e-4): sınır, gerilmenin mertebesine göre fazla sıkı seçilmişti | low | 24 hücreyle 9e-5, mertebe 1,8 (SH5c) | docs/foundations/prereg/FD_O02_shape_and_sizes.md | — |
 | `test_shape_and_sizes.py::test_sh5_lame[SH5b-inner]` | pre-registered check failed | iç basınçlı silindirde en ince duvar, on iki hücre | 3,2e-4 (sınır 1e-4): sınır, gerilmenin mertebesine göre fazla sıkı seçilmişti | low | 24 hücreyle 9e-5, mertebe 1,8 (SH5c) | docs/foundations/prereg/FD_O02_shape_and_sizes.md | — |
 | `test_black_and_white.py::test_bw6_in_space[walls]` | pre-registered check failed | uzayda sağlam (aşınmış/genişlemiş) tasarım, H8, 24×6×12 | MMA üç hücrelik duvarla bağlı bir tasarım bulamadı; aşınmış tasarımın esnekliği izdüşüm keskinleşince onun kuvvetleriyle sıçrıyor | medium | yalın izdüşümle aynı kutuda bağlı tasarım var (BW6 projected); sağlam tasarım düzlemde çalışıyor | docs/foundations/prereg/FD_O03_black_and_white.md | evet |
+| `test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[1-0.5]` | pre-registered check failed | geçici ısı, Q4 ızgara ile T6 HeatModel | ilk anda sıcaklıklar 1,6 % ayrı (sınır 1 %); öteki çözücünün 0,5'lik adımı kendi hesabına göre 1,1 % hatalı | low | 0,1'lik adımla 0,68 % (TR4c) | docs/foundations/prereg/FD_H06_heat_as_a_limit.md | — |
+| `test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[2-0.5]` | pre-registered check failed | aynısı, yarı boyda hücreler | 1,3 %: neden hücre boyu değildi | low | TR4c'ye bakın | docs/foundations/prereg/FD_H06_heat_as_a_limit.md | — |
+| `test_heat_as_a_limit.py::test_tr6_the_returned_bracket_by_other_solvers[factor-0.05]` | pre-registered check failed | dönen braketin burkulma çarpanı, T6 | 46,2'ye karşı 44,0: 5,1 % (sınır 5 %) | low | çarpan sınırdan (3) çok uzak; tasarımın değeri güvenli yanda | docs/foundations/prereg/FD_H06_heat_as_a_limit.md | evet |
 
 ## 2. Atlama noktaları
 
