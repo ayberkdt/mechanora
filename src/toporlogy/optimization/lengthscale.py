@@ -66,7 +66,7 @@ from scipy import ndimage
 
 from toporlogy.references import cite
 from toporlogy.core.domain import require_grid
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response
 
 __all__ = ["LengthScaleReport", "measure_lengthscale", "voxel_local_thickness", "opening_residue", "closing_residue",
            "grey_measure", "GreyLevel", "LocalVolume", "local_volume_field", "ball_kernel",
@@ -399,6 +399,7 @@ class GreyLevel(Response):
     """
 
     name = "grey_level"
+    meaning = Meaning("1")
 
     def __init__(self, source: Any = None, name: str | None = None) -> None:
         self.source = source
@@ -475,6 +476,7 @@ class LocalVolume(Response):
     """
 
     name = "local_volume"
+    meaning = Meaning("1")
 
     def __init__(self, radius: float, p: float = 16.0, aggregate: str = "pmean", adaptive: float = 0.0,
                  outside: Any = "void", source: Any = None, name: str | None = None) -> None:
@@ -483,6 +485,8 @@ class LocalVolume(Response):
         if not 0.0 <= adaptive <= 1.0:
             raise ValueError("adaptive must lie in [0, 1]")
         self.radius, self.p, self.aggregate = float(radius), float(p), aggregate
+        if aggregate == "max":
+            self.meaning = Meaning("1", "kinks", "where another place has the maximum")
         self.adaptive, self.outside, self.source = float(adaptive), outside, source
         self.correction = 1.0
         self.last_max = math.nan

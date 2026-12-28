@@ -167,6 +167,7 @@ class TransientHeatPhysics:
     """
 
     name = "transient_heat"
+    assumes = ("constant_heat_properties",)
 
     def __init__(self, heat: TransientHeat, q: Any, dt: float, n_steps: int, T0: float = 0.0,
                  conductivity: float = 1.0, E0: float = 1.0, capacity: float = 1.0,

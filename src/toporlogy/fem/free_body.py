@@ -47,6 +47,7 @@ class FreeBodyElasticity:
 
     name = "free_body"
     needs_density = True
+    assumes = ("linear_elastic", "small_displacements", "quasi_static")
 
     def __init__(self, domain: Domain, mass: Any, fixed: Sequence[int] | np.ndarray = (), nu: float = 0.3,
                  element: str | None = None, solver: Any = None, elasticity: np.ndarray | None = None) -> None:

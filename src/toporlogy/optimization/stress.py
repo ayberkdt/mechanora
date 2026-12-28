@@ -257,7 +257,7 @@ class FailureIndex(VonMises):
                  E0: float | None = None, form: str = "ratio", q: float = 0.5, penal: float = 3.0,
                  exclude: Any = None, cases: Any = None) -> None:
         super().__init__(domain, 1.0, nu=nu, E0=E0, form=form, q=q, penal=penal, exclude=exclude, cases=cases)
-        self.criterion = criterion
+        self.criterion, self.meaning = criterion, criterion.meaning
         dim = domain.dim
         nv = 6 if dim == 3 else 3
         if D is None:

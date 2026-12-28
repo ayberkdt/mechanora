@@ -64,6 +64,8 @@ class TensorElasticity(Elasticity):
     stiffness field (n_active, k, k).
     """
 
+    of_a_run = ("D", "D_distinct", "KE", "ke_index")              # those of the last design
+
     def __init__(self, domain: Domain, fixed: Sequence[int] | np.ndarray, element: str | None = None,
                  solver: Any = None, ordering: str = "nested_dissection") -> None:
         require_grid(domain, "TensorElasticity")

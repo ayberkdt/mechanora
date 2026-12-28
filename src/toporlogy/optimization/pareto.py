@@ -25,7 +25,7 @@ import numpy as np
 import torch
 from scipy.optimize import minimize
 
-from toporlogy.optimization.responses import Compliance, EvalContext, Response
+from toporlogy.optimization.responses import Compliance, EvalContext, Meaning, Response
 from toporlogy.references import cite
 
 __all__ = ["dominates", "nondominated", "normalise_weights", "ParetoPoint", "weighted_sum", "epsilon_constraint",
@@ -139,6 +139,7 @@ class CaseCompliance(Response):
     """Compliance F_cᵀ U_c of one load case (objective or ε-constraint of a structural trade-off)."""
 
     needs = frozenset({"u"})
+    meaning = Meaning("energy")
 
     def __init__(self, case: int) -> None:
         if case < 0:

@@ -591,6 +591,7 @@ class SteadyHeatPhysics:
 
     name = "heat_conduction"
     needs_density = True
+    assumes = ("steady_heat",)
 
     def __init__(self, model: SteadyHeat, Q: Any, conductivity: float = 1.0, E0: float = 1.0) -> None:
         for key, v in (("conductivity", conductivity), ("E0", E0)):

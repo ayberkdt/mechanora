@@ -167,6 +167,8 @@ class AdaptiveScale:
     (finite-difference checks).
     """
 
+    of_a_run = ("value",)
+
     def __init__(self, damping: float = 0.5) -> None:
         if not 0 < damping <= 1:
             raise ValueError("0 < damping <= 1 is required")

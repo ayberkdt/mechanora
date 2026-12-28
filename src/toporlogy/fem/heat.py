@@ -110,6 +110,8 @@ class HeatConduction:
     The "DOFs" of this model are node numbers; loads ``Q`` are nodal heat flows of shape (nn,) or (nn, n_cases).
     """
 
+    assumes = ("steady_heat", "constant_heat_properties")
+
     def __init__(self, domain: Domain, fixed: Sequence[int] | np.ndarray, solver: Any = None) -> None:
         require_grid(domain, "HeatConduction")
         self.domain = domain

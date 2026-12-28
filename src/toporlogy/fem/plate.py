@@ -166,6 +166,7 @@ class PlatePhysics:
     ``state_dofs`` tells :class:`~toporlogy.optimization.study.Study` the length of a load vector (3 per node)."""
 
     name = "plate"
+    assumes = ("linear_elastic", "small_displacements", "quasi_static", "straight_normals")
 
     def __init__(self, plate: MindlinPlate, loads: Any = None) -> None:
         self.plate, self.domain = plate, plate.domain

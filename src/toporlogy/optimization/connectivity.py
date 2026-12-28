@@ -59,7 +59,7 @@ from toporlogy.core.bodies import label_bodies, neighbourhood
 from toporlogy.core.domain import Domain, require_grid
 from toporlogy.fem.elastic import Elasticity
 from toporlogy.fem.heat import ConductivityInterp, HeatConduction, element_nodes
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response
 
 __all__ = ["analyse_connectivity", "ConnectivityReport", "Neck", "ThresholdCheck", "min_cut_cells",
            "elements_touching_nodes", "ConductionConnectivity", "CouplingCompliance",
@@ -406,7 +406,14 @@ def _solid_design(domain: Domain) -> torch.Tensor:
 class _RatioResponse(Response):
     """Shared part: per-case raw values → ratios to a reference → aggregate."""
 
+    meaning = Meaning("1")
+
     aggregate_kind = "pnorm"
+
+    @property
+    def of_a_run(self) -> tuple[str, ...]:
+        """A reference taken from the first design or from the solid is no part of the problem."""
+        return () if self.reference_mode == "given" else ("ref",)
 
     def __init__(self, domain: Domain, aggregate: str, p: float, reference: Any, eta: float | None) -> None:
         self.domain = domain

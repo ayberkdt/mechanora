@@ -18,11 +18,14 @@ from __future__ import annotations
 import copy
 import os
 import pickle
+import warnings
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import torch
+
+from toporlogy.optimization.contract import model_digest
 
 __all__ = ["capture", "restore", "fingerprint", "save_checkpoint", "load_checkpoint", "CHECKPOINT_VERSION"]
 
@@ -79,11 +82,13 @@ def restore(obj: Any, state: dict[str, Any]) -> None:
 
 
 def fingerprint(study: Any) -> dict[str, Any]:
-    """What must match between the saving and the resuming study."""
+    """What must match between the saving and the resuming study. ``model``: the digest of the part, its loads,
+    materials, filters and limits (:func:`~toporlogy.optimization.contract.model_digest`)."""
     s = study.settings()
     return {"n_var": int(study.n_var), "optimizer": s.get("optimizer"), "objective": s.get("objective"),
             "constraints": [list(c) for c in s.get("constraints", [])], "links": s.get("links"),
-            "interp": s.get("interp"), "domain": s.get("domain")}
+            "interp": s.get("interp"), "domain": s.get("domain"),
+            "model": study.model or model_digest(study).value}
 
 
 def _physics_state(study: Any) -> dict[str, Any] | None:
@@ -113,9 +118,13 @@ def load_checkpoint(path: str | Path, study: Any) -> dict[str, Any]:
         state = pickle.load(f)  # noqa: S301 - a file this module wrote; do not load untrusted checkpoints
     if state.get("version") != CHECKPOINT_VERSION:
         raise ValueError(f"checkpoint version {state.get('version')} is not {CHECKPOINT_VERSION}")
+    study.model = model_digest(study).value
     want = fingerprint(study)
-    if state["fingerprint"] != want:
-        diff = sorted(k for k in want if state["fingerprint"].get(k) != want[k])
+    diff = sorted(k for k in want if state["fingerprint"].get(k) != want[k])
+    if diff == ["model"] and "model" not in state["fingerprint"]:                 # written before 2026-12-28
+        warnings.warn(f"checkpoint {path} does not say which model it belongs to: its loads, materials and limits were "
+                      "not compared with those of the study", stacklevel=2)
+    elif diff:
         raise ValueError(f"checkpoint {path} belongs to another problem (different {', '.join(diff)})")
     for lk, s in zip(study.chain.links, state["links"], strict=True):
         restore(lk, s)

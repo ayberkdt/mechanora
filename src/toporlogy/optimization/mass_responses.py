@@ -27,7 +27,7 @@ from toporlogy.core.domain import is_grid
 from toporlogy.core.mass_properties import ElementMoments, MassDistribution, MassProperties, grid_moments
 from toporlogy.fem.mesh.kernels import cell_moments
 from toporlogy.optimization.mesh_study import MeshDomain
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response
 
 __all__ = ["CentreOfMass", "InertiaComponent", "SpinStability", "AxisTilt"]
 
@@ -69,6 +69,7 @@ class CentreOfMass(_MassResponse):
     """Coordinate ``axis`` of the centre of mass of x̄ (length unit of the domain)."""
 
     name = "centre_of_mass"
+    meaning = Meaning("length")
 
     def __init__(self, axis: Any = "x", rho0: float = 1.0, fixed: MassDistribution | None = None) -> None:
         super().__init__(rho0, fixed)
@@ -83,6 +84,7 @@ class InertiaComponent(_MassResponse):
     """Component I_ij of the inertia tensor about the centre of mass (``about="centre"``) or a point."""
 
     name = "inertia"
+    meaning = Meaning("mass*length^2")
 
     def __init__(self, i: Any = "z", j: Any = None, rho0: float = 1.0, about: Any = "centre",
                  fixed: MassDistribution | None = None) -> None:
@@ -102,6 +104,7 @@ class SpinStability(_MassResponse):
     much."""
 
     name = "spin_stability"
+    meaning = Meaning("1")
 
     def __init__(self, axis: Any = "z", rho0: float = 1.0, fixed: MassDistribution | None = None,
                  smooth: float = 1e-4) -> None:
@@ -122,6 +125,7 @@ class AxisTilt(_MassResponse):
     ``smooth`` (rad)."""
 
     name = "axis_tilt"
+    meaning = Meaning("1", "kinks", "where the axis is as far from two principal axes")
 
     def __init__(self, axis: Any = "z", rho0: float = 1.0, fixed: MassDistribution | None = None,
                  smooth: float = 1e-6) -> None:

@@ -39,7 +39,7 @@ from toporlogy.fem.modal import Modal, lowest_modes
 from toporlogy.optimization.dynamics import LinearMass
 from toporlogy.optimization.history_adjoint import HistoryResponses, HistoryStep, HistoryView
 from toporlogy.optimization.mesh_study import MeshDomain, MeshElasticity
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response
 from toporlogy.optimization.strength import Criterion, expand_plane
 from toporlogy.optimization.stress import RelaxedIndex
 
@@ -71,7 +71,7 @@ class MeshFailureIndex(RelaxedIndex):
                             "toporlogy.optimization.stress.FailureIndex, a shell has no stress response")
         super().__init__(form, q, penal, E0, cases)
         mesh, k = domain.mesh, 3 if domain.dim == 2 else 6
-        self.domain, self.criterion = domain, criterion
+        self.domain, self.criterion, self.meaning = domain, criterion, criterion.meaning
         self.D = np.asarray(D, float)
         if self.D.shape not in ((k, k), (mesh.n_cells, k, k)):
             raise ValueError(f"D must be {k} x {k} or ({mesh.n_cells}, {k}, {k}), got {self.D.shape}")
@@ -289,6 +289,7 @@ class MeshHistory:
     of the problem and are not changed here."""
 
     name = "mesh_history"
+    assumes = ("at_rest_on_the_path",)
 
     def __init__(self, domain: MeshDomain, problem: HistoryProblem, path: Sequence[HistoryStep],
                  responses: Mapping[str, Callable[[HistoryView], torch.Tensor]], E0: float = 1.0,
@@ -311,12 +312,16 @@ class MeshHistory:
 
 
 class HistoryResponse(Response):
-    """The response ``name`` of a :class:`MeshHistory`."""
+    """The response ``name`` of a :class:`MeshHistory`. ``meaning``: what it is, if that is known; by itself it has
+    kinks where a point begins to yield or to soften inside a step."""
 
     needs = frozenset({"history"})
+    meaning = Meaning("", "kinks", "where a point begins to yield, to unload or to soften")
 
-    def __init__(self, name: str) -> None:
+    def __init__(self, name: str, meaning: Meaning | None = None) -> None:
         self.name = name
+        if meaning is not None:
+            self.meaning = meaning
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
         if not isinstance(ctx.physics, MeshHistory):

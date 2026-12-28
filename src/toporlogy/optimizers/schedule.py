@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
+from typing import Any
 
 import torch
 
@@ -26,6 +27,10 @@ class Schedule:
 
     def state(self) -> dict[str, float]:
         return {}
+
+    def limit_of(self, constraint: Any) -> float:
+        """The limit that was given for ``constraint``: a schedule may move ``constraint.upper`` during a run."""
+        return float(constraint.upper)
 
 
 class BetaContinuation(Schedule):

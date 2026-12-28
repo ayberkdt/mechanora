@@ -76,6 +76,8 @@ class Elasticity:
         None for one material.
     """
 
+    assumes = ("linear_elastic", "small_displacements", "quasi_static")
+
     def __init__(self, domain: Domain, fixed: Sequence[int] | np.ndarray, nu: float = 0.3, element: str | None = None,
                  solver: Any = None, elasticity: np.ndarray | None = None,
                  ordering: str = "nested_dissection") -> None:

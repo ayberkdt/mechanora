@@ -52,7 +52,7 @@ import torch
 from scipy import stats
 from scipy.stats import qmc
 
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response
 
 __all__ = ["Parameter", "ParameterSpace", "SampleSet", "InadmissibleSampleError", "FailedSamplesError",
            "Propagation", "propagate", "Estimate", "mean_estimate", "variance_estimate", "quantile_estimate",
@@ -511,6 +511,7 @@ class ScenarioCompliance(Response):
 
     name = "scenario_compliance"
     needs = frozenset({"u"})
+    meaning = Meaning("energy")
 
     def __init__(self, measure: str = "mean", k: float = 0.0, alpha: float = 0.95,
                  scale: float = 1.0) -> None:

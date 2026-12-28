@@ -2,11 +2,13 @@
 
 A response is called with an :class:`EvalContext` and returns a scalar tensor. It writes only the forward
 computation; derivatives come from autograd (the linear solve has its own adjoint). ``needs`` tells the study which
-state to compute: ``"u"`` = displacements of every load case.
+state to compute: ``"u"`` = displacements of every load case. ``meaning`` says what the number is
+(:class:`Meaning`): its dimension, where it has no derivative, and what it takes for granted;
+:mod:`toporlogy.optimization.contract` holds a response to it.
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -15,7 +17,45 @@ import torch
 
 from toporlogy.core.domain import Domain, require_grid
 
-__all__ = ["EvalContext", "Response", "Compliance", "Volume", "PhaseVolume", "Mass", "Cost"]
+__all__ = ["Meaning", "DERIVATIVES", "EvalContext", "Response", "Compliance", "Volume", "PhaseVolume", "Mass", "Cost",
+           "meaning_of_parts"]
+
+DERIVATIVES = ("smooth", "kinks", "none", "constant")
+
+
+@dataclass(frozen=True)
+class Meaning:
+    """What a response is.
+
+    ``quantity``: its dimension in the words of :mod:`toporlogy.configuration.units` (``"energy"``,
+    ``"force/length^2"``, ``"1"``); empty: not known. ``derivative``: ``smooth`` wherever its state is; ``kinks``: two
+    derivatives at some designs, and the gradient is one of them; ``none``: no derivative is offered, and a study
+    refuses to ask for one; ``constant``: it does not depend on the design. ``where``: which designs these are.
+    ``assumes``: names of the register :mod:`toporlogy.configuration.assumptions` that the response adds to those of
+    the physics."""
+
+    quantity: str = ""
+    derivative: str = "smooth"
+    where: str = ""
+    assumes: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.derivative not in DERIVATIVES:
+            raise ValueError(f"derivative: one of {', '.join(DERIVATIVES)}, got {self.derivative!r}")
+        if self.derivative in ("kinks", "none") and not self.where:
+            raise ValueError(f"derivative {self.derivative!r}: say where")
+
+
+def meaning_of_parts(parts: Iterable[Any], quantity: str | None = None, where: str = "") -> Meaning:
+    """What a response made of ``parts`` is: the dimension that they share (or ``quantity``), all their kinks and
+    ``where`` as one more, all their assumptions."""
+    own = [p.meaning for p in parts]
+    q = {a.quantity for a in own}
+    kinds = {a.derivative for a in own}
+    kinks = [a.where for a in own if a.where] + ([where] if where else [])
+    kind = ("none" if "none" in kinds else "kinks" if kinks else "constant" if kinds == {"constant"} else "smooth")
+    return Meaning((q.pop() if len(q) == 1 else "") if quantity is None else quantity, kind,
+                 "; ".join(dict.fromkeys(kinks)), tuple(dict.fromkeys(n for a in own for n in a.assumes)))
 
 
 @dataclass
@@ -49,6 +89,7 @@ class Response:
 
     name = "response"
     needs: frozenset[str] = frozenset()
+    meaning: Meaning = Meaning()
     # Set by the config layer on some built responses and read there with getattr(..., None): annotations only, so
     # an instance has them only when they were set.
     config_upper: float                 # default constraint bound
@@ -64,6 +105,7 @@ class Compliance(Response):
 
     name = "compliance"
     needs = frozenset({"u"})
+    meaning = Meaning("energy")
 
     def __init__(self, weights: Any = None) -> None:
         self.weights = None if weights is None else np.asarray(weights, float).reshape(-1)
@@ -99,6 +141,7 @@ class Volume(Response):
     """
 
     name = "volume"
+    meaning = Meaning("1")
 
     def __init__(self, weighted: bool = False) -> None:
         self.weighted = bool(weighted)
@@ -139,6 +182,8 @@ class PhaseVolume(Response):
     Default name ``solid_volume``, ``volume_<phase>`` or ``volume_<a>+<b>``.
     """
 
+    meaning = Meaning("1")
+
     def __init__(self, phases: str | Sequence[str] | None = None, weighted: bool = False) -> None:
         self.phases = None if phases is None else ([phases] if isinstance(phases, str) else [str(p) for p in phases])
         self.weighted = bool(weighted)
@@ -169,6 +214,7 @@ class Mass(Response):
     densities; unpenalised fractions)."""
 
     name = "mass"
+    meaning = Meaning("mass")
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
         require_grid(ctx.domain, "Mass")
@@ -182,6 +228,7 @@ class Cost(Response):
     """Total cost Σ_e v_e Σ_i c_i η_ie (c_i cost per unit volume of fully dense phase i)."""
 
     name = "cost"
+    meaning = Meaning("cost")
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
         require_grid(ctx.domain, "Cost")

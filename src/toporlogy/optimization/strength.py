@@ -53,6 +53,7 @@ import torch
 
 from toporlogy.core import tensor as T
 from toporlogy.core.material import OrthotropicStrength, Strength
+from toporlogy.optimization.responses import Meaning
 from toporlogy.references import cite
 
 __all__ = ["CRITERIA", "Criterion", "make_criterion", "expand_plane", "rotate_stress_to_material",
@@ -136,6 +137,13 @@ class Criterion:
         else:
             self.st, self.sc = strength.allowable_tension, strength.allowable_compression
             self.scale = self.st
+
+    @property
+    def meaning(self) -> Meaning:
+        """The criteria of principal stresses have kinks (module notes)."""
+        if self.kind in ("tresca", "max_principal", "mohr_coulomb"):
+            return Meaning("1", "kinks", "where two of the principal stresses are the same")
+        return Meaning("1")
 
     @property
     def per_element(self) -> bool:

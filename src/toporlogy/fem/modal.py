@@ -181,6 +181,8 @@ class Modal:
         DOFs); ``last_clusters`` the detected clusters.
     """
 
+    assumes = ("linear_vibration",)
+
     def __init__(self, domain: Domain, fixed: Sequence[int], nu: float = 0.3, element: str | None = None,
                  mass: Any = None, n_modes: int = 6, sigma: float = 0.0, tol: float = 0.0,
                  cluster_tol: float = 1e-3, repeated: str = "warn", solver: Any = None,

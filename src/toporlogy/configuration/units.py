@@ -185,6 +185,24 @@ class UnitSystem:
                                 f"(time in s) the mass unit is {out.mass:g} kg, not {spec['mass']} ({fm:g} kg)")
         return out
 
+    def unit_of(self, kind: str) -> str:
+        """The unit of a quantity of ``kind`` in this system, as text: ``N*mm`` for an energy, ``1/s`` for a frequency;
+        ``""`` for a ratio and for a kind without a unit."""
+        dim = kind_dimension(kind)
+        if dim is None or dim == (0, 0, 0, 0):
+            return ""
+        L, F, K = self.names
+        if dim == _M:
+            si = {round(f, 12): n for n, (f, d) in _UNITS.items() if d == _M}
+            return si.get(round(self.mass, 12), f"{F}*s^2/{L}")
+        m = dim[1]                                                                   # mass = force * time^2 / length
+        powers = [(F, m), (L, dim[0] - m), ("s", dim[2] + 2 * m), ("K", dim[3])]
+
+        def words(sign: int) -> list[str]:
+            return [n if p * sign == 1 else f"{n}^{p * sign:g}" for n, p in powers if p * sign > 0]
+        over, under = "*".join(words(1)) or "1", words(-1)
+        return over + ("/" + (under[0] if len(under) == 1 else "(" + "*".join(under) + ")") if under else "")
+
     def from_si(self, value: float, dim: Dim) -> float:
         return value / (self.length ** dim[0] * self.mass ** dim[1])
 

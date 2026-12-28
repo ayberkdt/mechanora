@@ -56,6 +56,9 @@ REFERENCES = (
     Reference("celik_2008", "I. B. Celik, U. Ghia, P. J. Roache, C. J. Freitas, H. Coleman, P. E. Raad", 2008,
               "Procedure for estimation and reporting of uncertainty due to discretization in CFD applications",
               "ASME J. Fluids Eng. 130(7):078001", doi="10.1115/1.2960953", note="GCI, apparent order"),
+    Reference("ridders_1982", "C. J. F. Ridders", 1982, "Accurate computation of F'(x) and F'(x)F''(x)",
+              "Adv. Eng. Softw. 4(2):75-76", doi="10.1016/S0141-1195(82)80057-0", read="not read",
+              note="the table of central differences with the smallest estimated error"),
     Reference("roache_1998", "P. J. Roache", 1998, "Verification and Validation in Computational Science and "
               "Engineering", "Hermosa Publishers, Albuquerque"),
     Reference("ruiz_2001", "D. Ruiz", 2001,

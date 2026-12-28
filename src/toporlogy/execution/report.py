@@ -348,6 +348,18 @@ def _schedule_steps(hist: list[dict[str, Any]], its: list[int]) -> str:
             f'{_e("; ".join(out))}.</p>') if out else ""
 
 
+def _granted(responses: list[dict[str, Any]]) -> str:
+    """What the numbers of a run take for granted, and the responses whose derivative is missing somewhere."""
+    from toporlogy.configuration.assumptions import ASSUMPTIONS, assumption_text
+    names = list(dict.fromkeys(n for q in responses for n in q.get("assumes") or []))
+    lines = [f"{_e(assumption_text(n))} <span class=\"dim\">"
+             f"{_e(ASSUMPTIONS[n].otherwise) if n in ASSUMPTIONS else ''}</span>" for n in names]
+    lines += [f"{_e(q['name'])} has {'no derivative' if q.get('derivative') == 'none' else 'two derivatives'} "
+              f"{_e(q.get('where'))}" for q in responses if q.get("derivative") in ("kinks", "none")]
+    return ("<details><summary>What these numbers take for granted</summary><ul>"
+            + "".join(f"<li>{v}</li>" for v in lines) + "</ul></details>") if lines else ""
+
+
 def write_report(folder: str | Path, out: str | Path | None = None) -> Path:
     """Write ``report.html`` (or ``out``) for the run in ``folder``; returns its path."""
     import yaml
@@ -389,14 +401,22 @@ def write_report(folder: str | Path, out: str | Path | None = None) -> Path:
                 parts.append(f'<div class="card"><h2>Design</h2>{drawing}<p class="dim">{len(x)} cells, dark = solid'
                              '</p></div>')
     # ---- numbers
-    rows = [[f"{_e(s.get('objective_name'))} (objective)", s.get("objective"), "–", "–"]]
+    says = {(q.get("role"), q.get("name")): q for q in s.get("responses") or []}
+
+    def unit(role: str, name: Any) -> str:
+        q = says.get((role, name), {})
+        return _e(q.get("unit") or {"1": "", "": ""}.get(q.get("quantity", ""), q.get("quantity", "")))
+    rows = [[f"{_e(s.get('objective_name'))} (objective)", s.get("objective"), "–",
+             unit("objective", s.get("objective_name")), "–"]]
     for c in s.get("constraints") or []:
         good = c.get("verdict") == "PASS"
-        rows.append([_e(c.get("name")), c.get("value"), c.get("upper"),
+        rows.append([_e(c.get("name")), c.get("value"), c.get("upper"), unit("constraint", c.get("name")),
                      f'<span class="{"good" if good else "bad"}">{"✓" if good else "✕"} {_e(c.get("verdict"))}</span>'])
-    parts.append('<div class="card"><h2>Result</h2>' + _table(rows, ["quantity", "value", "limit", "verdict"], (1, 2))
+    parts.append('<div class="card"><h2>Result</h2>'
+                 + _table(rows, ["quantity", "value", "limit", "unit", "verdict"], (1, 2))
                  + f'<p class="dim">optimality residual {_num(s.get("stationarity"))} · share of grey elements '
-                   f'{_num(s.get("grey_fraction"))}</p></div>')
+                   f'{_num(s.get("grey_fraction"))}{" · model " + _e(s["model"]) if s.get("model") else ""}</p>'
+                 + _granted(s.get("responses") or []) + "</div>")
     # ---- histories
     if len(hist) > 1:
         its = [int(r.get("it", i + 1)) for i, r in enumerate(hist)]

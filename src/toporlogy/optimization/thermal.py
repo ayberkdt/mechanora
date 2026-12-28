@@ -27,7 +27,7 @@ import torch
 from toporlogy.core.domain import Domain
 from toporlogy.fem.heat import element_nodes
 from toporlogy.optimization.local import LocalField
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response
 
 __all__ = ["ThermalCompliance", "MeanTemperature", "TemperatureRatio", "nodal_density"]
 
@@ -57,6 +57,7 @@ class ThermalCompliance(Response):
 
     name = "thermal_compliance"
     needs = frozenset({"u"})
+    meaning = Meaning("power*temperature")
 
     def __init__(self, reference: float | None = None, weights: Any = None) -> None:
         self.reference = None if reference is None else float(reference)
@@ -79,6 +80,7 @@ class MeanTemperature(Response):
 
     name = "mean_temperature"
     needs = frozenset({"u"})
+    meaning = Meaning("temperature")
 
     def __init__(self, nodes: Any, case: int = 0) -> None:
         self.nodes = np.unique(np.asarray(nodes, np.int64))

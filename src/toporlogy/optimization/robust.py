@@ -62,7 +62,7 @@ from toporlogy.core.domain import require_grid
 from toporlogy.references import cite
 from toporlogy.design.chain import Chain, DensityFilter, HeavisideProjection, Passive, no_negative_rounding
 from toporlogy.optimizers.schedule import Schedule
-from toporlogy.optimization.responses import Compliance, EvalContext, Response, Volume
+from toporlogy.optimization.responses import Compliance, EvalContext, Meaning, Response, Volume, meaning_of_parts
 from toporlogy.optimization.study import Constraint
 
 __all__ = ["project", "min_size_ratio", "eta_for_size", "filter_profile", "blueprint_size", "robust_chain_settings",
@@ -339,6 +339,7 @@ class Robust(Response):
 
     name = "robust"
     needs: frozenset[str] = frozenset()
+    of_a_run = ("scale",)
 
     def __init__(self, response: Response, robust: RobustSet, realisations: Sequence[str] = REALISATIONS,
                  aggregate: str = "ks", rho: float = 50.0, p: float = 16.0, scale: float | None = None,
@@ -354,6 +355,8 @@ class Robust(Response):
         self.fixed_scale = scale
         self.scale: float | None = scale
         self.last_values: dict[str, float] = {}
+        self.meaning = meaning_of_parts([response], where="where two of the realisations are equally bad" if aggregate
+                                        == "max" else "")
         self.name = name or f"robust_{response.name}"
 
     def reset_scale(self) -> None:
@@ -461,6 +464,10 @@ class RobustContinuation(Schedule):
         for r in self.rescale:
             r.reset_scale()
 
+    def limit_of(self, constraint: Any) -> float:
+        mine = constraint is self.volume and self._upper0 is not None
+        return float(self._upper0 if mine else constraint.upper)                        # type: ignore[arg-type]
+
     def _set_beta(self, b: float) -> None:
         if self.proj is not None:
             self.proj.beta = b
@@ -522,6 +529,7 @@ class BoundObjective(Response):
     """Objective z (the last variable)."""
 
     name = "bound"
+    meaning = Meaning("1")
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
         if ctx.x is None:
@@ -545,7 +553,7 @@ class RealisationBound(Response):
 
     def __init__(self, response: Response, robust: RobustSet, realisation: str, ref: _Ref) -> None:
         self.response, self.robust, self.realisation, self.ref = response, robust, realisation, ref
-        self.name = f"bound_{realisation}"
+        self.name, self.meaning = f"bound_{realisation}", meaning_of_parts([response], "1")
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
         v = self.response(self.robust.context(ctx, self.realisation, "u" in self.response.needs))

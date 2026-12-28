@@ -30,7 +30,7 @@ from typing import Any
 import numpy as np
 import torch
 
-from toporlogy.optimization.responses import Compliance, EvalContext, Response
+from toporlogy.optimization.responses import Compliance, EvalContext, Meaning, Response
 
 __all__ = ["EndCompliance", "EndStrainEnergy", "PlasticDissipation"]
 
@@ -42,6 +42,7 @@ class EndCompliance(Compliance):
     """
 
     name = "end_compliance"
+    meaning = Meaning("energy", "kinks", "where a point begins to yield, or the path reaches a limit point")
 
     def __init__(self, weights: Any = None) -> None:
         super().__init__(weights)
@@ -60,6 +61,7 @@ class EndStrainEnergy(Response):
 
     name = "end_strain_energy"
     needs = frozenset({"u"})
+    meaning = Meaning("energy")
 
     def __init__(self, weights: Any = None) -> None:
         self.weights = None if weights is None else np.asarray(weights, float).reshape(-1)
@@ -109,6 +111,7 @@ class PlasticDissipation(Response):
 
     name = "plastic_dissipation"
     needs = frozenset({"u"})
+    meaning = Meaning("energy")
 
     def __init__(self, weights: Any = None) -> None:
         self.weights = None if weights is None else np.asarray(weights, float).reshape(-1)

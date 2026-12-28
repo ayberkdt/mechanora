@@ -25,7 +25,9 @@ from toporlogy.core.domain import Domain
 from toporlogy.fem.mesh.history import StepRejected
 from toporlogy.optimizers.base import Optimizer
 from toporlogy.optimizers.schedule import Schedule
-from toporlogy.optimization.responses import EvalContext, Response, Volume
+from toporlogy.optimization.contract import model_digest
+from toporlogy.optimization.events import DerivativeRefused
+from toporlogy.optimization.responses import EvalContext, Meaning, Response, Volume
 from toporlogy.optimization.diagnostics import kkt_estimate
 
 __all__ = ["Constraint", "Study", "Result", "Evaluation", "DensityEvaluation"]
@@ -48,6 +50,8 @@ class Constraint:
     upper: float
     scale: float | None = None
     name: str | None = None            # history / report key; default the response's name (must be unique)
+
+    of_a_run = ("upper",)              # a schedule may move it; the digest of the model takes Schedule.limit_of
 
     @property
     def key(self) -> str:
@@ -110,6 +114,10 @@ class Result:
     # ``diagnostics.kkt_estimate`` residual, multipliers fitted to the returned design itself (NNLS over the active
     # constraints). None without constraints.
     stationarity: float | None = None
+    # What the numbers belong to (toporlogy.optimization.contract): the digest of the study's model, and the state of
+    # its continuation (β, exponent) at the returned design.
+    model: str = ""
+    state: dict[str, float] = field(default_factory=dict)
 
     @property
     def objective(self) -> float:
@@ -201,6 +209,7 @@ class Study:
         self._active = torch.as_tensor(domain.active_elements, dtype=torch.long)
         self._install_density_map()
         self.n_evaluations = 0
+        self.model = ""                                    # digest of the model at the start of the last run
         self.config: dict[str, Any] | None = None          # resolved declarative config, when built from one
         # A first link that maps a reduced variable vector z → design vector (symmetry, extrusion, pattern) declares
         # ``n_in`` (length of z) and ``reduce(x_design) -> z`` (used for the start design).
@@ -288,10 +297,16 @@ class Study:
                            interp=self.interp, chain=self.chain)
 
     def evaluate(self, x: np.ndarray, gradients: bool = True) -> Evaluation:
-        """Objective, constraints and (optionally) their gradients at the design vector ``x``."""
+        """Objective, constraints and (optionally) their gradients at the design vector ``x``. A response without a
+        derivative raises :class:`~toporlogy.optimization.events.DerivativeRefused` instead of a gradient of zeros."""
         self.n_evaluations += 1
         xt = torch.as_tensor(np.asarray(x, float), dtype=torch.float64).clone().requires_grad_(gradients)
         rs = [self.objective] + [c.response for c in self.constraints]
+        names = [self.objective.name, *[c.key for c in self.constraints]]
+        says = [getattr(r, "meaning", Meaning()) for r in rs]
+        for name, m in zip(names, says, strict=True):
+            if gradients and m.derivative == "none":
+                raise DerivativeRefused(f"{name} offers no derivative ({m.where})")
         with torch.set_grad_enabled(gradients):
             ctx = self.context(xt, "u" in self._needs(rs))
             f0 = self.objective(ctx)
@@ -306,11 +321,15 @@ class Study:
         if gradients:
             outs = [f0] + gs
             for i, o in enumerate(outs):
-                if not o.requires_grad:
-                    continue
-                (gr,) = torch.autograd.grad(o, xt, retain_graph=i < len(outs) - 1, allow_unused=True)
+                gr = None
+                if o.requires_grad:
+                    (gr,) = torch.autograd.grad(o, xt, retain_graph=i < len(outs) - 1, allow_unused=True)
                 if gr is None:
-                    continue
+                    if says[i].derivative == "constant":
+                        continue
+                    raise DerivativeRefused(f"{names[i]}: its value is not connected with the design (a tensor was "
+                                            "detached or built anew), so its gradient would be zero; a response that "
+                                            'does not depend on the design says Meaning(derivative="constant")')
                 if i == 0:
                     df0 = gr.detach().numpy().copy()
                 else:
@@ -471,6 +490,7 @@ class Study:
         epoch = getattr(self.physics, "model_epoch", None)
         if epoch is not None:
             hist["model_epoch"] = []
+        self.model = model_digest(self).value
         self.n_model_resets = self.n_unsolved = 0
         if self.recorder is not None:
             self.recorder.start(self)
@@ -562,7 +582,8 @@ class Study:
                          time.perf_counter() - t0,
                          final.U, self.settings(), final, termination=termination, feasible=feasible,
                          max_violation=max(worst, 0.0), feasibility_tol=float(feasibility_tol), kkt_residual=kkt,
-                         stationarity=stat)
+                         stationarity=stat, model=self.model,
+                         state={k: float(v) for k, v in self.schedule.state().items()})
         finally:
             if getattr(self.optimizer, "needs_value_fn", False):
                 self.optimizer.value_fn = None

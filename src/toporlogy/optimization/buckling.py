@@ -77,7 +77,7 @@ from toporlogy.fem.modal import find_clusters
 from toporlogy.fem.elastic import Elasticity
 from toporlogy.optimization.aggregates import ks
 from toporlogy.optimization.mode_tracking import Tracking, track_modes
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response
 from toporlogy.references import cite
 
 __all__ = ["inverse_load_factors", "BucklingKS", "BucklingLoadFactor", "first_failure_load_factor",
@@ -296,6 +296,9 @@ class BucklingKS(Response):
     """
 
     needs = frozenset({"u"})
+    meaning = Meaning("1", assumes=("perfect_shape", "straight_before_it_buckles", "one_load_factor",
+                                "whole_clusters"))
+    of_a_run = ("scale",)
 
     def __init__(self, n_modes: int = 6, rho: float = 50.0, case: int = 0, penal_g: float = 3.0,
                  scale: float | None = None, E0: float | None = None, name: str = "buckling",
@@ -361,6 +364,8 @@ class BucklingLoadFactor(Response):
     when the mode does not buckle (μ_k ≤ 0 raises)."""
 
     needs = frozenset({"u"})
+    meaning = Meaning("1", "kinks", "where two of the buckling loads are the same",
+                  ("perfect_shape", "straight_before_it_buckles", "one_load_factor"))
 
     def __init__(self, k: int = 1, n_modes: int = 6, case: int = 0, penal_g: float = 3.0,
                  E0: float | None = None, preload_case: int | None = None) -> None:

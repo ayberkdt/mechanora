@@ -12,8 +12,20 @@ import numpy as np
 
 from toporlogy.configuration.build import Setup
 from toporlogy.configuration.history_build import HistorySetup
+from toporlogy.configuration.units import UnitSystem
 from toporlogy.core.verdict import RETURNED_DESIGN, constraint_entry
 from toporlogy.execution.runs import flags_of, status_of, verdict_of, write_resolved
+
+
+def response_rows(study: Any, units: UnitSystem | None, names: Sequence[str]) -> list[dict[str, Any]]:
+    """What the responses of a study are (:func:`toporlogy.optimization.contract.describe`), for ``summary.json``: the
+    dimension, its unit in the file's units, where the derivative is missing, and the assumptions by their names."""
+    from toporlogy.optimization.contract import describe
+    rows = describe(study)
+    return [{"name": n, "role": r.role, "quantity": r.meaning.quantity,
+             "unit": "" if units is None else units.unit_of(r.meaning.quantity), "derivative": r.meaning.derivative,
+             "where": r.meaning.where, "assumes": list(r.meaning.assumes)}
+            for r, n in zip(rows, [rows[0].name, *names], strict=True)]
 
 
 def run_setup(setup: Setup, folder: str | Path, progress: Callable[[int, dict[str, Any]], None] | None = None,
@@ -61,6 +73,7 @@ def run_setup(setup: Setup, folder: str | Path, progress: Callable[[int, dict[st
                  feasibility_tol=float(run["feasibility_tol"]), checkpoint=str(ck) if every > 0 else None,
                  checkpoint_every=every, resume=str(ck) if resume else None)
     ftol = float(run["feasibility_tol"])
+    units = None if r.get("units") is None else UnitSystem.from_config(r["units"])
     phases = None
     if int(getattr(st.interp, "n_fields", 1)) > 1:      # several phases: grey share and volumes from the fractions
         from toporlogy.design.phases import phase_report
@@ -70,7 +83,8 @@ def run_setup(setup: Setup, folder: str | Path, progress: Callable[[int, dict[st
             for c, n in zip(st.constraints, setup.constraint_names, strict=True)]
     summary: dict[str, Any] = {
         "name": r["name"], "objective_name": st.objective.name, "objective": res.objective,
-        "objective_source": RETURNED_DESIGN, "constraints": cons, "iterations": res.iterations,
+        "objective_source": RETURNED_DESIGN, "constraints": cons, "model": res.model,
+        "responses": response_rows(st, units, setup.constraint_names), "iterations": res.iterations,
         "max_iter": int(run["max_iter"]), "converged": bool(res.converged), "termination": res.termination,
         "max_violation": res.max_violation, "kkt_residual": res.kkt_residual, "stationarity": res.stationarity,
         "seconds": res.seconds,

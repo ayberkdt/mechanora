@@ -43,7 +43,7 @@ from toporlogy.core.domain import require_grid
 from toporlogy.fem.bloch import Bands, PeriodicCell
 from toporlogy.fem.elements import D_iso, D_plane_stress
 from toporlogy.fem.pixel_medium import PixelMedium
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response
 from toporlogy.references import cite
 from toporlogy.solvers.phase_cover import PhaseWaves
 
@@ -193,6 +193,7 @@ class RelativeBandGap(Response):
 
     needs: frozenset[str] = frozenset()
     name = "band_gap"
+    meaning = Meaning("1", assumes=("linear_vibration", "whole_clusters"))
 
     @cite("sigmund_jensen_2003", note="the aim; the smooth form is another one")
     def __init__(self, domain: Any, n: int, density: Any, nu: float = 0.3, phases: Any = None, upper: int = 3,

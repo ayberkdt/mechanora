@@ -412,6 +412,9 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
      "A ply is linear in shear.", "idealization",
      "Real plies soften in shear long before they fail; stresses in the others are higher then."),
     # ---------------------------------------------------------------- heat
+    ("steady_flow",
+     "The flow does not change with time.", "condition",
+     "From some speed on a wake swings, and there may be no steady flow, or one that no real flow keeps to."),
     ("steady_heat",
      "The temperatures do not change with time any more.", "condition",
      "While a part heats up or cools down the differences of temperature, and the stresses, can be larger than in the "
@@ -451,6 +454,10 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
     ("constant_poisson",
      "Poisson's ratio does not depend on the temperature.", "idealization",
      "Where a part is held on all sides its thermal stress goes with 1/(1 - 2 nu), and there a change of nu counts."),
+    ("grey_is_made_up",
+     "A cell that is neither empty nor full has a stiffness made up for the search.", "idealization",
+     "The numbers of a design with grey cells are not those of a part that can be made: draw its surface and "
+     "calculate that."),
     ("one_stiffness_per_cell",
      "A cell has one stiffness, the mean of the modulus over its points.", "truncation",
      "The error falls with the size of the cells."),

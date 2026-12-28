@@ -40,7 +40,7 @@ from toporlogy.optimization.aggregates import pnorm
 from toporlogy.optimization.laminate_design import LaminateModel, LaminatePhysics, ZoneSections
 from toporlogy.optimization.laminate_failure import PLY_CRITERIA, failure_modes, mode_indices
 from toporlogy.optimization.local import Aggregated, LocalField
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response
 from toporlogy.optimization.study import Constraint
 
 __all__ = ["laminate_state", "LaminateMass", "PlyIndex", "LayerIndex", "ply_constraints", "InterlaminarIndex",
@@ -87,6 +87,7 @@ class LaminateMass(Response):
     """Mass of the plies, ∫∫ρ dz dA, plus ``extra`` (a constant)."""
 
     name = "mass"
+    meaning = Meaning("mass")
 
     def __init__(self, extra: float = 0.0) -> None:
         self.extra = float(extra)
@@ -136,6 +137,9 @@ class PlyIndex(_PlyField):
         if modes not in ("max", "all"):
             raise ValueError(f"modes: max | all, got {modes!r}")
         self.criterion, self.alpha, self.modes = criterion, float(alpha), modes
+        if criterion == "hashin":
+            self.meaning = Meaning("1", "kinks", "where a stress changes its sign" + (
+                "" if modes == "all" else " or two ways of failing are equally near"), ("ways_of_failing_alone",))
 
     def mode_names(self, model: LaminateModel) -> tuple[str, ...]:
         s = next(x.material.strength for y in model.layups for x in y.listed if x.material.strength is not None)
@@ -372,6 +376,8 @@ class FrequencyRatio(Response):
         self.under = None if under is None else [int(c) for c in under]
         if self.under is not None:
             self.needs = frozenset({"u"})
+        self.meaning = Meaning("1", assumes=("linear_vibration", "whole_clusters", *(
+            () if under is None else ("straight_before_it_buckles",))))
         self.last = np.zeros(0)
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
@@ -411,6 +417,7 @@ class BucklingRatio(Response):
 
     name = "buckling_ratio"
     needs = frozenset({"u"})
+    meaning = Meaning("1", assumes=("perfect_shape", "straight_before_it_buckles", "one_load_factor"))
 
     def __init__(self, factor: float = 1.0, n_modes: int = 4, p: float = 8.0,
                  cases: Sequence[int] | None = None) -> None:
@@ -442,6 +449,7 @@ class DisplacementRatio(Response):
 
     name = "displacement_ratio"
     needs = frozenset({"u"})
+    meaning = Meaning("1")
 
     def __init__(self, dofs: Any, limit: float, p: float = 8.0, cases: Sequence[int] | None = None) -> None:
         self.dofs = np.atleast_1d(np.asarray(dofs, np.int64))

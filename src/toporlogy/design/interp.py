@@ -106,6 +106,8 @@ def simp_admissible_penal(nu: float, dim: int) -> float:
 class SIMP(torch.nn.Module):
     """``E_e = (Emin + x̄_e^p (E0 − Emin)) · frac_e`` with ``Emin = emin_ratio · E0``; ``penal`` may be scheduled."""
 
+    assumes = ("grey_is_made_up",)
+
     frac: torch.Tensor
 
     def __init__(self, domain: Domain, E0: float = 1.0, penal: float = 3.0, emin_ratio: float = 1e-6) -> None:
@@ -124,6 +126,8 @@ class RAMP(torch.nn.Module):
     Stolpe & Svanberg (2001) form; source NOT read in this session (docs/mimari_plan.md §6 rule) — experimental,
     not used by any default.
     """
+
+    assumes = ("grey_is_made_up",)
 
     frac: torch.Tensor
 
@@ -167,6 +171,8 @@ def inverse_modulus(interp: torch.nn.Module, E: np.ndarray, frac: np.ndarray) ->
 class HashinShtrikman(torch.nn.Module):
     """``E_e = (Emin + E_HS(x̄) / E0 · (E0 − Emin)) · frac``: Young's modulus of the HS upper bounds of a porous
     solid (module notes; E = 9KG/(3K + G) in 3-D, 4κG/(κ + G) in 2-D plane stress). Not penalising."""
+
+    assumes = ("grey_is_made_up",)
 
     frac: torch.Tensor
 

@@ -154,6 +154,7 @@ class ThermoElasticPhysics:
     (c = F_totᵀ U). Both differentiate in E through the stiffness and the thermal load."""
 
     name = "thermoelastic"
+    assumes = ("linear_elastic", "small_displacements", "quasi_static")
 
     def __init__(self, te: ThermoElastic, T: Any) -> None:
         T = np.asarray(T, float).reshape(-1)

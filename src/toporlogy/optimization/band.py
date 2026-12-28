@@ -46,7 +46,7 @@ import torch
 from toporlogy.core.random_vibration import PSD, von_mises_form
 from toporlogy.fem.harmonic import HarmonicElasticity
 from toporlogy.optimization.dynamics import eigenvalues
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response
 from toporlogy.optimization.stress import centroid_stress
 from toporlogy.references import cite
 from toporlogy.solvers.dynamic_stiffness import DynamicStiffness
@@ -191,6 +191,9 @@ class _BandResponse(Response):
             coefficients, float)
         self.absolute = base is not None and kind == "acceleration"
         self.order = 0 if self.absolute else _KINDS[kind]
+        still = "energy" if dofs is None else "length" if base is None else "time^2"
+        self.meaning = Meaning("1" if self.absolute else {0: still, 1: f"{still}/time", 2: f"{still}/time^2"}[
+            self.order], "kinks", "where a peak appears, vanishes or reaches an end of the band", ("linear_vibration",))
         self.case_weights = None if case_weights is None else np.asarray(case_weights, float).reshape(-1)
         self.modes = 10
         self.found: list[tuple[float, float]] = []
@@ -258,6 +261,7 @@ class BandMeanSquare(_BandResponse):
 
     def __init__(self, model: HarmonicElasticity, bands: Any, spectrum: PSD | None = None, **kw: Any) -> None:
         super().__init__(model, bands, **{"name": "band_rms", **kw})
+        self.meaning = Meaning(self.meaning.quantity, assumes=("linear_vibration", "gaussian_and_stationary"))
         self.spectrum = spectrum
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
@@ -289,6 +293,8 @@ class BandStress(_BandResponse):
     def __init__(self, model: HarmonicElasticity, bands: Any, E0: float = 1.0, P: float = 8.0, relax: float = 0.5,
                  most: int = 3, base: np.ndarray | None = None, **kw: Any) -> None:
         super().__init__(model, bands, **{"name": "band_stress", **kw})
+        self.meaning = Meaning("force/length^2" if self.base is None else "mass/length^2", "kinks", self.meaning.where,
+                               ("linear_vibration",))
         if not (P >= 1.0 and relax > 0.0 and most >= 1):
             raise ValueError("P >= 1, relax > 0 and most >= 1 are required")
         if model.modal.nu is None:
@@ -336,6 +342,7 @@ class ExcludedBand(Response):
 
     needs = frozenset({"modes"})
     name = "excluded_band"
+    meaning = Meaning("1", "kinks", "where a natural frequency lies in the middle of the band", ("linear_vibration",))
 
     def __init__(self, band: Sequence[float], n_modes: int = 6, rho: float = 30.0, factor: float = 1.0) -> None:
         lo, hi = (float(v) for v in band)

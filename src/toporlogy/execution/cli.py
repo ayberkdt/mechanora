@@ -15,6 +15,7 @@ import contextlib
 import errno
 import hashlib
 import json
+import math
 import os
 import sys
 import time
@@ -22,12 +23,15 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from toporlogy.configuration.build import Setup, build, build_setup
 from toporlogy.configuration.history_build import HistorySetup, is_history_config
 from toporlogy.configuration.registry import KINDS, REGISTRY, ConfigError, suggest
 from toporlogy.configuration.resolve import (apply_overrides, combination_label, parse_sweep, read_config, resolve,
                                              sweep_combinations)
 from toporlogy.configuration.schema import STATUS_OK
+from toporlogy.configuration.units import UnitSystem
 from toporlogy.core.domain import is_grid
 from toporlogy.execution.runner import run_history_setup, run_setup
 from toporlogy.core.verdict import PASS, RETURNED_DESIGN, UNVERIFIED
@@ -504,6 +508,41 @@ def cmd_validate(a: argparse.Namespace) -> int:
         out(kv("post", " -> ".join(p["type"] for p in r["post"])))
     for w in s.warnings:
         out(kv("warning", w))
+    if getattr(a, "derivatives", False):
+        return _check_derivatives(s, src)
+    out(kv("NEXT", f"{PROG} run {src}"))
+    return EXIT_OK
+
+
+def _check_derivatives(s: Setup, src: str) -> int:
+    """``validate --derivatives``: the gradients of all responses against their values at the start of the run."""
+    from toporlogy.execution.runner import response_rows
+    from toporlogy.optimization.contract import check_responses
+    st = s.study
+    units = None if s.config.get("units") is None else UnitSystem.from_config(s.config["units"])
+    st.schedule.reset()
+    x0 = s.info.get("start_design")
+    rng = np.random.default_rng(0)
+    x = np.clip((st.default_start() if x0 is None else np.asarray(x0, float)) + rng.uniform(-0.05, 0.05, st.n_var),
+                0.02, 0.98)
+    found = check_responses(st, x)
+    names = [st.objective.name, *s.constraint_names]
+    says = response_rows(st, units, s.constraint_names)
+    rows = [[n, fval(c.value), q["unit"] or {"1": "-", "": "not known"}.get(q["quantity"], q["quantity"]),
+             c.meaning.derivative, "-" if c.verdict == "not offered" else f"{c.error:.1e}",
+             "-" if math.isnan(c.order) else f"{c.order:.2f}", c.label, c.verdict]
+            for n, c, q in zip(names, found, says, strict=True)]
+    for line in table(["response", "value", "unit", "derivative", "error", "order", "here", "verdict"], rows,
+                      [False, True, False, False, True, True, False, False]):
+        out(line)
+    for n, c in zip(names, found, strict=True):
+        if c.meaning.where:
+            out(kv("note", f"{n}: {'no derivative' if c.meaning.derivative == 'none' else 'two derivatives'} "
+                           f"{c.meaning.where}"))
+    bad = [n for n, c in zip(names, found, strict=True) if not c.passed]
+    if bad:
+        out(kv("FAIL", f"the gradient of {', '.join(bad)} is not that of its values"))
+        return EXIT_FAIL
     out(kv("NEXT", f"{PROG} run {src}"))
     return EXIT_OK
 
@@ -1352,6 +1391,8 @@ def parser() -> argparse.ArgumentParser:
     v = sub.add_parser("validate", help="check a config and print the problem summary (no solve)")
     v.add_argument("config", help="YAML or JSON config file")
     v.add_argument("--set", action="append", default=[], metavar="KEY.PATH=VALUE", help="override (repeatable)")
+    v.add_argument("--derivatives", action="store_true",
+                   help="also hold the gradients of all responses to their values (about 34 evaluations of the model)")
     s = sub.add_parser("show", help="summary of a finished run")
     s.add_argument("run_dir", help="run folder")
     h = sub.add_parser("report", help="one HTML page about a finished run: design, histories, checks, what is verified")

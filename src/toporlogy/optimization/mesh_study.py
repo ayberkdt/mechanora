@@ -127,6 +127,7 @@ class MeshElasticity:
     on ``fixed``. ``solve(E, F)`` → U (ndof, n_cases), differentiable in E."""
 
     name = "mesh_elasticity"
+    assumes = ("linear_elastic", "small_displacements", "quasi_static")
 
     def __init__(self, domain: MeshDomain, D: np.ndarray, fixed: Any, thickness: float = 1.0,
                  solver: str = "auto") -> None:

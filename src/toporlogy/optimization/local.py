@@ -27,7 +27,7 @@ from typing import Any
 import torch
 
 from toporlogy.optimization.aggregates import AdaptiveScale, aggregate
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response, meaning_of_parts
 from toporlogy.optimizers.schedule import Schedule
 from toporlogy.references import cite
 
@@ -39,10 +39,12 @@ class LocalField:
 
     ``needs`` as for :class:`~toporlogy.optimization.responses.Response` (``"u"`` = displacements). Convention for
     constraints: a value ≤ 0 is feasible. ``weights(ctx)`` may return per-entry weights (e.g. volumes) or None.
+    ``meaning`` as for a response; most fields are ratios to a limit.
     """
 
     name = "field"
     needs: frozenset[str] = frozenset()
+    meaning: Meaning = Meaning("1")
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:  # pragma: no cover - interface
         raise NotImplementedError
@@ -91,6 +93,7 @@ class Aggregated(Response):
         self.weighted = bool(weighted)
         self.scale = None if adaptive is None else AdaptiveScale(adaptive)
         self.needs = frozenset(field.needs)
+        self.meaning = meaning_of_parts([field], where="where another place has the maximum" if kind == "max" else "")
         self.name = name or f"{field.name}_{kind}"
         self.last_max = float("nan")
         self.last_aggregate = float("nan")
@@ -133,6 +136,8 @@ class AugmentedLagrangian(Response):
     design (h is C¹ in g), so the finite-difference check applies.
     """
 
+    of_a_run = ("f_ref", "lam", "mu")
+
     def __init__(self, objective: Response, field: LocalField, mu0: float = 10.0, alpha: float = 1.1,
                  mu_max: float = 1e4, reference: float | str = "first", name: str | None = None) -> None:
         if not (mu0 > 0 and alpha >= 1 and mu_max >= mu0):
@@ -143,6 +148,7 @@ class AugmentedLagrangian(Response):
         self.mu0, self.alpha, self.mu_max = float(mu0), float(alpha), float(mu_max)
         self.reference = reference
         self.needs = frozenset(objective.needs) | frozenset(field.needs)
+        self.meaning = meaning_of_parts([objective, field], "1")
         self.name = name or f"al_{objective.name}_{field.name}"
         self.reset()
 
@@ -215,6 +221,9 @@ class MultiplierUpdate(Schedule):
         self._count = 0
         if self.inner is not None:
             self.inner.reset()
+
+    def limit_of(self, constraint: Any) -> float:
+        return float(constraint.upper) if self.inner is None else self.inner.limit_of(constraint)
 
     @property
     def finished(self) -> bool:  # type: ignore[override]
