@@ -1610,27 +1610,33 @@
   },
   "D04": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Genelleştirilmiş-α, Newmark, merkezi fark; harmonik denge, dallar, Floquet; ani yük",
-   "missing": "temaslı ve plastik dinamik yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "Dosyada `motion` ve `floor`, sınır `motion`; adımın iki katıyla ikinci koşu belirsizliğe giriyor; genelleştirilmiş-α, Newmark, merkezi fark, harmonik denge, dallar, Floquet, ani yük önceden vardı",
+   "missing": "harekette sürtünme, akma ve büyük dönme yok; ölçülmüş düşme deneyi NOT VERIFIED",
    "code": [
-    "solvers/time_schemes.py:TimeStepper",
-    "fem/transient.py:TransientResponse",
+    "fem/mesh/motion.py:Motion",
+    "fem/mesh/motion.py:impulses",
+    "execution/part_motion.py:follow",
+    "configuration/motion_section.py:read_motions",
+    "fem/mesh/model.py:ElasticModel",
+    "fem/transient.py",
     "solvers/periodic.py"
    ],
    "tests": [
-    "test_transient_response.py",
-    "test_nonlinear_vibration.py"
+    "test_motion.py",
+    "test_nonlinear_vibration.py",
+    "test_vibration.py"
    ],
    "claims": [
-    "linear_transients",
-    "vibration_with_large_amplitude"
+    "parts_in_motion"
    ],
    "earlier": [
     "DY15",
     "DY18"
    ],
-   "slice": ""
+   "slice": "FD_D04_motion",
+   "decision": "PASS",
+   "result": "Çarpan, sıçrayan ve zemine düşen parçalar: her adımda enerji dengesi son basamağa kadar kapanır (500 çarpmadan sonra 6e-13), çarpma hiçbir zaman enerji eklemez. Duvara çarpan çubuk (St Venant) kuvvet 1,0013, itme 0,994; kısa çubuk uzununa çarpınca momentumunun binde 1,4'ü kalır; aynı matrislerin olaydan olaya izlenmesiyle 2,5e-4 (birinci mertebe); CalculiX `*DYNAMIC` ile 100 adımda 1,4e-7. Yalnız iten rijit zemin (`floor`): Hertz silindiri −0,25 %, kaldırılan şerit 1,0009"
   },
   "T04": {
    "before": "PARTIAL",

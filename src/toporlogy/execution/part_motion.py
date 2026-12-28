@@ -26,13 +26,13 @@ from toporlogy.fem.mesh.part_history import Course
 from toporlogy.fem.mesh.recovery import cell_size, estimate_error, local_spread, recover_stress
 from toporlogy.fem.mesh.swing import at_instant
 
-__all__ = ["Followed", "describe_motion", "follow", "motion_findings", "motion_limit"]
+__all__ = ["MotionOutcome", "describe_motion", "follow", "motion_findings", "motion_limit"]
 
 _UNSURE = 0.10
 
 
 @dataclass
-class Followed:
+class MotionOutcome:
     """``told``: the entry of the results; ``state``: the part at the instant of the largest stress, as a load case with
     the ``name``."""
 
@@ -73,7 +73,7 @@ def _speed_of_waves(model: ElasticModel) -> float:
 
 
 def follow(a: Analysis, name: str, model: ElasticModel, solution: ModelSolution | None,
-           say: Callable[[str], None] = lambda s: None) -> Followed:
+           say: Callable[[str], None] = lambda s: None) -> MotionOutcome:
     """An entry of the section ``motion`` (module notes)."""
     q, path = a.spec["motion"][name], f"motion.{name}"
     try:
@@ -99,7 +99,7 @@ def follow(a: Analysis, name: str, model: ElasticModel, solution: ModelSolution 
         raise ConfigError(str(e), path) from e
     told, state, worst = _told(q, fine, rough, places)
     say(f"{name}: {len(fine.t) - 1} steps, largest von Mises stress {told['stress']['value']:.4g}")
-    return Followed(told, state, worst)
+    return MotionOutcome(told, state, worst)
 
 
 def _told(q: Mapping[str, Any], fine: Moved, rough: Moved, places: list[list[float]]

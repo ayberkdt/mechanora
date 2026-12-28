@@ -266,6 +266,8 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | strip_against_a_crack_band | internal_oracle | test_breaking.py::test_br5_against_a_crack_band | largest force of a notched strip | crack band on even cells | 5 % (measured 2.4 %) | fast | code verification |
 | modes_from_noisy_responses | analytic | test_modal_test.py::test_mt4_modes_from_responses | five modes in responses with noise, 40 draws | the modes that made them | error over error bar 0.8 to 1.25 (measured 0.98 to 1.04) | fast | code verification |
 | modes_in_another_code | external_solver | test_modal_test.py::test_mt12_against_another_code | frequencies and dampings of four modes | sdypy-EMA | 1e-4, 1 % (measured 2.5e-6, 1.1e-4) | fast | code verification |
+| bar_that_hits_a_wall | analytic | test_motion.py::test_mo7_a_bar_that_hits_a_wall | force, impulse and duration of the impact of an elastic bar | St Venant: rho c A v for 2L/c | 1 %, 2 %, 2 % (measured 0.13 %, 0.63 %, 0.5 %) | fast | code verification |
+| shaken_cantilever_in_another_code | external_solver | test_motion.py::test_mo15_a_shaken_cantilever_as_in_calculix | displacements of a cantilever under a load that goes up and down, 100 steps | CalculiX 2.21, *DYNAMIC, alpha = 0 | 1e-3 of the largest (measured 1.4e-7) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

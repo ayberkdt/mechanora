@@ -47,7 +47,7 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`cells_designed_where_the_gap_is_narrowest`](#cells_designed_where_the_gap_is_narrowest) | VERIFIED in its scope | 1.6e-5; 3.9 %; 0.0295 | gradient, internal_oracle |
 | [`response_of_a_part`](#response_of_a_part) | VERIFIED in its scope | 3.99; 52 of 52; 1.9 %; 1.8 %; 11 % | analytic, internal_oracle |
 | [`imperfection_sensitivity`](#imperfection_sensitivity) | VERIFIED in its scope | 9.4e-7; 1.00003; 9.2e-9; 6.6e-4 | analytic, gradient, internal_oracle |
-| [`part_analysis`](#part_analysis) | VERIFIED in its scope | 1e-5; 5.6e-8; 6e-14; 1e-9; 0.96 | external_solver, analytic, internal_oracle |
+| [`part_analysis`](#part_analysis) | NOT VERIFIED | 1e-5; 5.6e-8; 6e-14; 1e-9; 0.96 | external_solver, analytic, internal_oracle |
 | [`estimated_error`](#estimated_error) | VERIFIED in its scope | 0.97; 1.0; 2.997 | analytic |
 | [`error_of_a_goal`](#error_of_a_goal) | VERIFIED in its scope | 0.80; 1.14; 0.098 | analytic, internal_oracle |
 | [`error_beyond_yield`](#error_beyond_yield) | VERIFIED in its scope | 0.91; 0.75; 3.96 | analytic, internal_oracle |
@@ -55,14 +55,15 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`layered_walls`](#layered_walls) | VERIFIED in its scope | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
 | [`stress_intensities`](#stress_intensities) | VERIFIED in its scope | 4.5; 0.9915; 0.994; 0.59 | analytic, published, internal_oracle |
 | [`crack_growth`](#crack_growth) | VERIFIED in its scope | +0.57; 53.11; -3.4e-4 | analytic, internal_oracle |
+| [`parts_in_motion`](#parts_in_motion) | NOT VERIFIED | 1.4e-3; 1.4e-7; 2.5e-4; 5.9e-13 | analytic, external_solver, independent_same_author |
 | [`modes_of_a_test`](#modes_of_a_test) | VERIFIED in its scope | 1.02; 1.1e-4; 0.88; 66.006 | analytic, external_solver, internal_oracle |
 | [`breaking_parts`](#breaking_parts) | VERIFIED in its scope | 0.997; 1.0086; +2.4 | analytic, internal_oracle |
 | [`vibration_of_parts`](#vibration_of_parts) | VERIFIED in its scope | 7e-5; 0.77; 2e-6; 0.98 | external_solver, analytic, internal_oracle |
 | [`effective_cells`](#effective_cells) | VERIFIED in its scope | 1.0e-13; 6.5e-14; 2.000006; 5e-14 | analytic, internal_oracle |
 | [`numbers_that_scatter`](#numbers_that_scatter) | VERIFIED in its scope | 0.1238; 5.2; 39 | analytic, internal_oracle |
 | [`order_and_budget`](#order_and_budget) | VERIFIED in its scope | 0.991; 1.091; 0.041 | analytic, published |
-| [`parts_that_touch`](#parts_that_touch) | VERIFIED in its scope | 0.43; 1.29; 1.8e-7; 0.641 | analytic, external_solver |
-| [`bolts_keep_their_length`](#bolts_keep_their_length) | VERIFIED in its scope | 4.2e-7; 5.0e-8; 104.9 | analytic, external_solver |
+| [`parts_that_touch`](#parts_that_touch) | NOT VERIFIED | 0.43; 1.29; 1.8e-7; 0.641 | analytic, external_solver |
+| [`bolts_keep_their_length`](#bolts_keep_their_length) | NOT VERIFIED | 4.2e-7; 5.0e-8; 104.9 | analytic, external_solver |
 | [`parts_reduced_one_by_one`](#parts_reduced_one_by_one) | VERIFIED in its scope | 0.093; 1.4; 3.8e-4 | analytic, internal_oracle |
 | [`interface_transfer`](#interface_transfer) | VERIFIED in its scope | 2.97; 4e-15; 3e-13 | analytic, internal_oracle |
 | [`walls_that_turn_far`](#walls_that_turn_far) | VERIFIED in its scope | 0.9987; 1.17; 0.14; 1.1547 | published, external_solver, analytic |
@@ -74,13 +75,13 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`material_calibration`](#material_calibration) | VERIFIED in its scope | 1.1e-04; 3.14; 3.1e-10; 4; 1e-7 | analytic, internal_oracle |
 | [`drawn_meshes`](#drawn_meshes) | VERIFIED in its scope | 28; 2.02; 5.007; 3.03 | analytic |
 | [`filled_solids`](#filled_solids) | VERIFIED in its scope | 9.32; 0.2; 98.5 | analytic |
-| [`public_benchmarks`](#public_benchmarks) | VERIFIED in its scope | 92.61; 44.618; 92.658 | published, external_solver |
+| [`public_benchmarks`](#public_benchmarks) | NOT VERIFIED | 92.61; 44.618; 92.658 | published, external_solver |
 | [`heat_in_parts`](#heat_in_parts) | VERIFIED in its scope | 18.2536; 2.09; 0.2; 2.5e-7 | analytic, external_solver |
 | [`heat_in_time`](#heat_in_time) | VERIFIED in its scope | 8.8e-8; 0.27; 1.99; 0.13; 4.4e-16; 0.16 | analytic, internal_oracle, external_solver |
-| [`thermal_stress`](#thermal_stress) | VERIFIED in its scope | 8.3e-13; 0.34; 0.30; 0.016; 2.00 | analytic, external_solver |
+| [`thermal_stress`](#thermal_stress) | NOT VERIFIED | 8.3e-13; 0.34; 0.30; 0.016; 2.00 | analytic, external_solver |
 | [`part_life`](#part_life) | VERIFIED in its scope | 0; 0; 2.3e-13; 5747; 5.6e-6; 0.9895 | external_solver, internal_oracle, analytic |
 | [`cad_meshes`](#cad_meshes) | VERIFIED in its scope | 1.2e-4; 0.98; 0.166 | analytic, internal_oracle |
-| [`nearly_incompressible`](#nearly_incompressible) | VERIFIED in its scope | 2.2e-14; 0.62; 0.301; 2.1e-15; 0.76 | external_solver, analytic, gradient, internal_oracle |
+| [`nearly_incompressible`](#nearly_incompressible) | NOT VERIFIED | 2.2e-14; 0.62; 0.301; 2.1e-15; 0.76 | external_solver, analytic, gradient, internal_oracle |
 
 ## mesh_elements
 
@@ -886,7 +887,7 @@ What an elastic structure carries beyond its critical load and with an imperfect
 
 A part on a general mesh, with supports, ties between meshes that do not fit, weight, pressure and temperature, has the displacements and reactions of another finite element code on the same mesh.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.model is not the code of the confirmed run
 
 - **Denklem:** K u = f with C u = d; tie: integral(m (u_a - u_b)) = 0 for dual multipliers m; f from faces, volume and D alpha dT (`docs/foundations/prereg/GA4_boundary_conditions.md`)
 - **Kaynak:** B. I. Wohlmuth (2000), not read
@@ -1038,6 +1039,26 @@ A crack in the plane that is lengthened mesh by mesh goes the way of the largest
 | `test_crack_growth.py::test_cg10_it_finds_its_way` (3 durum) | analytic | first turn of a crack at 45 degrees to the load, 53.13 degrees in theory | 53.11 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
 | `test_crack_growth.py::test_cg6_overloads_against_every_cycle` (2 durum) | internal_oracle | programmes with overloads against a loop over every cycle, relative | -3.4e-4 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
 
+## parts_in_motion
+
+Elastic parts that fall, bounce and hit each other or a floor: no impact adds energy, whatever the step, and the force, the duration and the momentum of an impact come out of the waves in the part.
+
+**NOT VERIFIED** (`incomplete`): tests/toporlogy/test_motion.py::test_mo9_against_the_same_matrices_from_event_to_event: kind 'independent_same_author'; no confirmed run of toporlogy.fem.mesh.motion; no confirmed run of toporlogy.execution.part_motion; no result of tests/toporlogy/test_motion.py::test_mo8_a_short_bar_hits_a_long_one; no result of tests/toporlogy/test_motion.py::test_mo15_a_shaken_cantilever_as_in_calculix; no result of tests/toporlogy/test_motion.py::test_mo9_against_the_same_matrices_from_event_to_event; no result of tests/toporlogy/test_motion.py::test_mo4_impacts_that_take_nothing_take_nothing
+
+- **Denklem:** M dv + (C v + K u) dt = f dt + N^T dP, g = g0 + N u >= 0, dP >= 0, dP = 0 where g > 0, N v+ = -e N v- where a gap closes (`docs/foundations/prereg/FD_D04_motion.md`)
+- **Kaynak:** J. J. Moreau (1988), not read; M. Jean (1999), not read
+- **Kabuller:** While it moves the part turns so little that forces and stiffness do not change their directions. (`small_displacements_in_motion`) A node that meets another face keeps the given share of its speed (Newton's law of impact). (`impact_law_of_the_nodes`) Faces that do not touch at the start do not touch later, and what is tied stays together. (`no_new_contact`)
+- **Kod:** `toporlogy.fem.mesh.motion`, `toporlogy.execution.part_motion`
+- **Gösterildiği yer:** plane parts and bars; faces that meet where they were drawn, without friction
+- **Göstermediği:** Newton's law of impact with a number that was measured: no drop of a real part was compared. Friction in a motion, yielding, large turns.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_motion.py::test_mo8_a_short_bar_hits_a_long_one` | analytic | momentum that a bar keeps when it hits one of twice its length; St Venant: none | 1.4e-3 | `docs/foundations/prereg/FD_D04_motion.md` |
+| `test_motion.py::test_mo15_a_shaken_cantilever_as_in_calculix` | external_solver | displacements of every node in 100 steps without contact, against CalculiX | 1.4e-7 | `docs/foundations/prereg/FD_D04_motion.md` |
+| `test_motion.py::test_mo9_against_the_same_matrices_from_event_to_event` | independent_same_author | bar that lands under its weight, against its modes from event to event | 2.5e-4 | `docs/foundations/prereg/FD_D04_motion.md` |
+| `test_motion.py::test_mo4_impacts_that_take_nothing_take_nothing` | analytic | change of the energy after 500 impacts with restitution 1 | 5.9e-13 | `docs/foundations/prereg/FD_D04_motion.md` |
+
 ## modes_of_a_test
 
 Frequencies, dampings and shapes of a vibration test, each with the error bar that its scatter gives, and the number of a calculation that would agree with them.
@@ -1159,7 +1180,7 @@ Three meshes or more whose cells are divided show the order of convergence of a 
 
 Parts whose meshes do not fit press on each other, part, stick and slide by the law of Coulomb, within the error of the mesh.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.touching is not the code of the confirmed run; toporlogy.fem.mesh.model is not the code of the confirmed run
 
 - **Denklem:** g_i >= 0, p_i >= 0, g_i p_i = 0; |t_i| <= mu p_i, t_i against the slip of the step (weighted by the mortar) (`docs/foundations/prereg/FD_T03_contact.md`)
 - **Kaynak:** P. Alart, A. Curnier (1991), not read; H. Hertz (1882), no record; K. L. Johnson (1985), no record
@@ -1179,7 +1200,7 @@ Parts whose meshes do not fit press on each other, part, stick and slide by the 
 
 A bolt tightened by a force keeps its length, not its force, under all other loads, also when its plates part and when it yields.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.model is not the code of the confirmed run
 
 - **Denklem:** N = F0 + P k_b/(k_b + k_c) while the plates touch, N = P after that (`docs/foundations/prereg/FD_T04_connections.md`)
 - **Kaynak:** NASA (2021), no record
@@ -1412,7 +1433,7 @@ A solid that is joined and cut from shapes is filled with tetrahedra that fit to
 
 Analysis files reach the published values of four NAFEMS benchmarks for stresses and natural frequencies, and the converged values that another code gives for them.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.execution.analyse is not the code of the confirmed run; toporlogy.configuration.analysis is not the code of the confirmed run; toporlogy.fem.mesh.model is not the code of the confirmed run
 
 - **Denklem:** LE1, LE10, LE11: a stress at a point; FV32: six frequencies (`docs/foundations/prereg/GA10_benchmarks.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1473,7 +1494,7 @@ The temperatures of a part in time, with a conductivity and a heat capacity that
 
 A warm part whose expansion, modulus and yield stress depend on the temperature has no stress when it is free, and the stresses and displacements of closed solutions and of CalculiX when it is not.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.model is not the code of the confirmed run; toporlogy.configuration.analysis is not the code of the confirmed run
 
 - **Denklem:** strain = int_{T_ref}^{T} alpha dT, sigma = D(T) (eps - strain) (`docs/foundations/prereg/FD_H02_thermal_stress.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1535,7 +1556,7 @@ The solid of a STEP file is meshed with its volume, its faces, its bodies and it
 
 Cells whose change of volume is replaced by its projection on a constant (Q4, H8) or a linear function (Q9, T7, T11) stay as accurate when the material hardly changes its volume, at small and at large strains.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.model is not the code of the confirmed run
 
 - **Denklem:** Theta = projection of det F in each cell; W(F_bar) with F_bar = (Theta / det F)^(1/3) F; forces and tangent derived from that energy (`docs/foundations/prereg/FD_M03_rubber.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı

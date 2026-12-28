@@ -2320,6 +2320,24 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1e-4, 1 % (measured 2.5e-6, 1.1e-4)',
         'fast',
     ),
+    (
+        'bar_that_hits_a_wall',
+        'analytic',
+        'test_motion.py::test_mo7_a_bar_that_hits_a_wall',
+        'force, impulse and duration of the impact of an elastic bar',
+        'St Venant: rho c A v for 2L/c',
+        '1 %, 2 %, 2 % (measured 0.13 %, 0.63 %, 0.5 %)',
+        'fast',
+    ),
+    (
+        'shaken_cantilever_in_another_code',
+        'external_solver',
+        'test_motion.py::test_mo15_a_shaken_cantilever_as_in_calculix',
+        'displacements of a cantilever under a load that goes up and down, 100 steps',
+        'CalculiX 2.21, *DYNAMIC, alpha = 0',
+        '1e-3 of the largest (measured 1.4e-7)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

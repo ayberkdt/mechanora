@@ -2917,9 +2917,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.model is not the code of the confirmed run"
+   ]
   },
   {
    "id": "estimated_error",
@@ -3478,6 +3480,87 @@
    "reasons": []
   },
   {
+   "id": "parts_in_motion",
+   "statement": "Elastic parts that fall, bounce and hit each other or a floor: no impact adds energy, whatever the step, and the force, the duration and the momentum of an impact come out of the waves in the part.",
+   "equation": "M dv + (C v + K u) dt = f dt + N^T dP, g = g0 + N u >= 0, dP >= 0, dP = 0 where g > 0, N v+ = -e N v- where a gap closes",
+   "written_in": "docs/foundations/prereg/FD_D04_motion.md",
+   "assumptions": [
+    "small_displacements_in_motion",
+    "impact_law_of_the_nodes",
+    "no_new_contact"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.motion",
+    "toporlogy.execution.part_motion"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_motion.py::test_mo8_a_short_bar_hits_a_long_one",
+     "kind": "analytic",
+     "shows": "momentum that a bar keeps when it hits one of twice its length; St Venant: none",
+     "number": "1.4e-3",
+     "record": "docs/foundations/prereg/FD_D04_motion.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_motion.py::test_mo15_a_shaken_cantilever_as_in_calculix",
+     "kind": "external_solver",
+     "shows": "displacements of every node in 100 steps without contact, against CalculiX",
+     "number": "1.4e-7",
+     "record": "docs/foundations/prereg/FD_D04_motion.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_motion.py::test_mo9_against_the_same_matrices_from_event_to_event",
+     "kind": "independent_same_author",
+     "shows": "bar that lands under its weight, against its modes from event to event",
+     "number": "2.5e-4",
+     "record": "docs/foundations/prereg/FD_D04_motion.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_motion.py::test_mo4_impacts_that_take_nothing_take_nothing",
+     "kind": "analytic",
+     "shows": "change of the energy after 500 impacts with restitution 1",
+     "number": "5.9e-13",
+     "record": "docs/foundations/prereg/FD_D04_motion.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "plane parts and bars; faces that meet where they were drawn, without friction",
+   "not_shown": "Newton's law of impact with a number that was measured: no drop of a real part was compared. Friction in a motion, yielding, large turns.",
+   "sources": [
+    {
+     "key": "moreau_1988",
+     "used": ""
+    },
+    {
+     "key": "jean_1999",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "tests/toporlogy/test_motion.py::test_mo9_against_the_same_matrices_from_event_to_event: kind 'independent_same_author'",
+    "no confirmed run of toporlogy.fem.mesh.motion",
+    "no confirmed run of toporlogy.execution.part_motion",
+    "no result of tests/toporlogy/test_motion.py::test_mo8_a_short_bar_hits_a_long_one",
+    "no result of tests/toporlogy/test_motion.py::test_mo15_a_shaken_cantilever_as_in_calculix",
+    "no result of tests/toporlogy/test_motion.py::test_mo9_against_the_same_matrices_from_event_to_event",
+    "no result of tests/toporlogy/test_motion.py::test_mo4_impacts_that_take_nothing_take_nothing"
+   ]
+  },
+  {
    "id": "modes_of_a_test",
    "statement": "Frequencies, dampings and shapes of a vibration test, each with the error bar that its scatter gives, and the number of a calculation that would agree with them.",
    "equation": "H(s) = sum(A/(s - p) + A*/(s - p*)) + L/s^2 + U, seen through the autocorrelation of the window; min over p of sum |H - H_measured|^2/variance",
@@ -3968,9 +4051,12 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.touching is not the code of the confirmed run",
+    "toporlogy.fem.mesh.model is not the code of the confirmed run"
+   ]
   },
   {
    "id": "bolts_keep_their_length",
@@ -4026,9 +4112,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.model is not the code of the confirmed run"
+   ]
   },
   {
    "id": "parts_reduced_one_by_one",
@@ -4985,9 +5073,13 @@
    "not_shown": "LE10 is 1.8 % away on the mesh of the file. The target of LE11 is itself 0.6 % away from the converged value. Benchmarks for plasticity, contact and shells.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.execution.analyse is not the code of the confirmed run",
+    "toporlogy.configuration.analysis is not the code of the confirmed run",
+    "toporlogy.fem.mesh.model is not the code of the confirmed run"
+   ]
   },
   {
    "id": "heat_in_parts",
@@ -5228,9 +5320,12 @@
    "not_shown": "Creep and other laws that act over time in a hot part; a Poisson's ratio that changes; a measured part.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.model is not the code of the confirmed run",
+    "toporlogy.configuration.analysis is not the code of the confirmed run"
+   ]
   },
   {
    "id": "part_life",
@@ -5492,9 +5587,11 @@
    "not_shown": "A measured piece of rubber. Bodies of revolution at large strains, shells, softening after the first stretch, tearing.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.model is not the code of the confirmed run"
+   ]
   }
  ]
 }

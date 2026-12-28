@@ -246,7 +246,7 @@ flowchart LR
   S06["S06 DOF scaling ve multi-backend performance"]:::done
   S07["S07 Checkpoint ve discrete-adjoint memory"]:::done
   T03["T03 Contact mechanics production integration"]:::partly
-  D04["D04 Time integration, nonlinear vibration and contact dynamics"]:::partly
+  D04["D04 Time integration, nonlinear vibration and contact dynamics"]:::done
   T04["T04 Mechanical connections: bolts, pins, ties, springs"]:::done
   T07["T07 Fatigue/strength/post-processing links to accepted state"]:::done
   V05["V05 Error budgets and engineering reporting"]:::done
@@ -313,7 +313,7 @@ flowchart LR
   D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::done
   D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::done
   T03["T03 Contact mechanics production integration"]:::partly
-  D04["D04 Time integration, nonlinear vibration and contact dynamics"]:::partly
+  D04["D04 Time integration, nonlinear vibration and contact dynamics"]:::done
   A01["A01 Acoustic scalar FE and cavity modes"]:::none
   A02["A02 Acoustic impedance, absorption and damping"]:::none
   A03["A03 Exterior radiation and PML"]:::none

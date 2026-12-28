@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 238 strict xfail (35 tanesi yavaş pakette), 76 atlama noktası.
+Toplam 238 strict xfail (35 tanesi yavaş pakette), 77 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -329,3 +329,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_touching.py | `@pytest.mark.skipif(CCX is None, reason="ccx (CalculiX) is not installed")` | CalculiX (ccx) | TF6: uymayan ağlarla iki blok, sürtünmesiz ve sürtünmeli | NOT VERIFIED |
 | test_connections.py | `@pytest.mark.skipif(CCX is None, reason="ccx (CalculiX) is not installed")` | CalculiX (ccx) | BJ11: ön gerilme kesiti, dondurulup yüklenen çubuk | NOT VERIFIED |
 | test_modal_test.py | `EMA = pytest.importorskip("sdypy.EMA")` | sdypy-EMA | ölçümden mod bulmanın başka bir kodla karşılaştırılması | NOT VERIFIED |
+| test_motion.py | `@pytest.mark.skipif(CCX is None, reason="needs CalculiX (ccx)")` | CalculiX | zamanda sallanan konsol, aynı zaman adımıyla | NOT VERIFIED |

@@ -59,6 +59,10 @@ SAYS: dict[str, dict[str, str]] = {
     "support": {
         "fixed": "held in all or in the named components (`x`, `yz`, …)",
         "roller": "held along the normal, free along the face, whatever its shape",
+        "floor": "a rigid plane that does not move: the face presses on it where it touches and lifts off where it is "
+                 "pulled; `normal` points from the plane to the part (default: against the face), `gap`: how far the "
+                 "plane lies below the lowest place of the face, `friction` as for a contact; `name` for a limit on "
+                 "its pressure",
         "springs": "elastic bed, stiffness per area", "point": "holds or springs a reference point"},
     "connection": {
         "tie": "glues two faces whose cells need not fit; `from` is best the smaller or finer one",
@@ -116,6 +120,8 @@ SAYS: dict[str, dict[str, str]] = {
         "frequency": "number of the mode and its lowest allowed frequency",
         "response": "name of an entry of the section `response`: the largest amplitude in its band at the place "
                     "`watch`, or the largest `stress: von_mises`",
+        "motion": "name of an entry of the section `motion`: the largest `stress: von_mises` of the whole motion, or "
+                  "the largest displacement or speed of what it follows (`watch`)",
         "buckling": "load case of the section `buckling` and the smallest factor that is allowed; the limit counts for "
                     "its first factor",
         "breaking": "load case of the section `breaking` and the factor of its loads that the part has to carry; "
@@ -246,6 +252,16 @@ SAYS: dict[str, dict[str, str]] = {
         "watch": "of a `response`: the motion of the node nearest to `at`, or of a `point`, `along` an axis; `take`: "
                  "`displacement`, `velocity` or `acceleration`; its largest amplitude in the band is enclosed by "
                  "bounds",
+        "motion": "`motion: {drop: {velocity: [0, -3 m/s], until: 2 ms, step: 1 us}}`: the part falls, is struck, or "
+                  "is let go from the state at rest under a load case (`start`), and is followed step by step; "
+                  "`velocity` of the whole part or of regions, `loads`: load case → `ramp`, `hold` or `table` over the "
+                  "time, `restitution`: share of its speed that a node keeps when it meets a face (0 for a body that "
+                  "is drawn), `steps`: the most that are allowed; without `step` a wave crosses the smallest cell in "
+                  "one",
+        "motion damping": "of a `motion`: `damping: {ratio: 0.02, at: 1 kHz}`, a part of the critical damping at one "
+                          "frequency that grows in proportion to the frequency",
+        "motion watch": "of a `motion`: the node nearest to `at`, or a `point`, `along` an axis; `take`: "
+                        "`displacement` or `velocity`",
         "buckling": "`buckling: [{case: push}]`: factors at which the load `case` (or combination) buckles the part, "
                     "smallest first, `modes` of them; `held`: a case that acts with its full size from the start",
         "fracture": "`material: {…, fracture: {strength: 3 MPa, energy: 0.1 N/mm}}`: a brittle material cracks where "

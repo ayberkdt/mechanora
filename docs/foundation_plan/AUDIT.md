@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 16 |
-| PARTIAL | bir bölümü var | 56 | 15 |
+| PARTIAL | bir bölümü var | 56 | 14 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 53 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 54 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -21,7 +21,7 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
-| G3 | dinamik ve ölçek | 16 / 21 | kapalı |
+| G3 | dinamik ve ölçek | 17 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
@@ -623,7 +623,7 @@ G4 · **PARTIAL** · önkoşul: L02, D01, H02
 
 ## WP07 — Structural Dynamics & Vibration
 
-1 PARTIAL, 6 EXISTING_VERIFIED.
+7 EXISTING_VERIFIED.
 
 ### D01 — Shared modal/FRF on beam shell solid and prestress
 
@@ -687,13 +687,15 @@ G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: D01, M07, V04
 
 ### D04 — Time integration, nonlinear vibration and contact dynamics
 
-G3 · **PARTIAL** · önkoşul: T03, S04, D01
+G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T03, S04, D01
 
-- **Var:** Genelleştirilmiş-α, Newmark, merkezi fark; harmonik denge, dallar, Floquet; ani yük.
-- **Eksik:** temaslı ve plastik dinamik yok.
-- Kod: `solvers/time_schemes.py:TimeStepper`, `fem/transient.py:TransientResponse`, `solvers/periodic.py`
-- Test: `test_transient_response.py`, `test_nonlinear_vibration.py`
-- İddia: `linear_transients`, `vibration_with_large_amplitude`
+- **Var:** Dosyada `motion` ve `floor`, sınır `motion`; adımın iki katıyla ikinci koşu belirsizliğe giriyor; genelleştirilmiş-α, Newmark, merkezi fark, harmonik denge, dallar, Floquet, ani yük önceden vardı.
+- **Eksik:** harekette sürtünme, akma ve büyük dönme yok; ölçülmüş düşme deneyi NOT VERIFIED.
+- **Bu programda:** Çarpan, sıçrayan ve zemine düşen parçalar: her adımda enerji dengesi son basamağa kadar kapanır (500 çarpmadan sonra 6e-13), çarpma hiçbir zaman enerji eklemez. Duvara çarpan çubuk (St Venant) kuvvet 1,0013, itme 0,994; kısa çubuk uzununa çarpınca momentumunun binde 1,4'ü kalır; aynı matrislerin olaydan olaya izlenmesiyle 2,5e-4 (birinci mertebe); CalculiX `*DYNAMIC` ile 100 adımda 1,4e-7. Yalnız iten rijit zemin (`floor`): Hertz silindiri −0,25 %, kaldırılan şerit 1,0009 Karar: PASS.
+- Dilim: [FD_D04_motion](../foundations/prereg/FD_D04_motion.md)
+- Kod: `fem/mesh/motion.py:Motion`, `fem/mesh/motion.py:impulses`, `execution/part_motion.py:follow`, `configuration/motion_section.py:read_motions`, `fem/mesh/model.py:ElasticModel`, `fem/transient.py`, `solvers/periodic.py`
+- Test: `test_motion.py`, `test_nonlinear_vibration.py`, `test_vibration.py`
+- İddia: `parts_in_motion`
 - Eski dilimler: DY15, DY18
 
 ### D07 — Generalized vibration responses for design

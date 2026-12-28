@@ -266,6 +266,10 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
 - **Thin walls that give way.** Thin cells follow a shell through large turns and yielding, over its largest load and
   back. The part may start as crooked as a table or a scan says and with the stresses that a weld left in it; the result
   says how much of them could be in balance, and where another path begins that the calculation did not follow.
+- **Parts that fall and hit.** `motion: {drop: {velocity: [0, -3 m/s], until: 2 ms}}` follows the part step by step:
+  the stress of the blow, the force and the momentum of the contact, what is damped and lost. `{type: floor}` is a
+  support that only pushes, at rest and in motion. Every motion runs with twice the step, too, and the difference goes
+  into the verdict.
 - **A vibration test beside the calculation.** `modal_test: {tapped: {data: tapped.csv, …}}` reads the records of a
   hammer or a shaker: modes with error bars, which calculated mode each one is, what the calculation says about a sensor
   that was held back, and which number of the file would have to be another. Tried with synthetic data only.
@@ -294,7 +298,7 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   number above -1 and below 0.5`. `analyse FILE --check` stops after the mesh; `analyse --keys load` shows what a load
   can be.
 
-36 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
+37 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
 [`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`. What was built for this in
 which order, against which registered limits and with which misses: [`docs/foundation_plan/`](docs/foundation_plan/README.md).
 

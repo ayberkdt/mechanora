@@ -1475,7 +1475,8 @@
   "place_text": "place_text(on)",
   "read_analysis": "read_analysis(source,folder)",
   "select": "select(model,on,faces)",
-  "support_name": "support_name(c,i)"
+  "support_name": "support_name(c,i)",
+  "touching": "touching(out)"
  },
  "toporlogy.configuration.analysis_reference": {
   "keys_text": "keys_text(word)",
@@ -2213,6 +2214,12 @@
   "MODAL_TEST_POINT": "<dict>",
   "MODAL_TEST_TAPS": "<dict>",
   "read_modal_tests": "read_modal_tests(value,raw,out,dim,folder,errors)"
+ },
+ "toporlogy.configuration.motion_section": {
+  "MOTION": "<dict>",
+  "MOTION_DAMPING": "<dict>",
+  "MOTION_WATCH": "<dict>",
+  "read_motions": "read_motions(value,out,cases,parts,dim,course,errors)"
  },
  "toporlogy.configuration.post_steps": {
   "BuildContext": {
@@ -5344,6 +5351,16 @@
   "modal_test_findings": "modal_test_findings(t)",
   "modal_test_limit": "modal_test_limit(t,q)"
  },
+ "toporlogy.execution.part_motion": {
+  "MotionOutcome": {
+   "attrs": [],
+   "class": "MotionOutcome"
+  },
+  "describe_motion": "describe_motion(t)",
+  "follow": "follow(a,name,model,solution,say)",
+  "motion_findings": "motion_findings(t,size)",
+  "motion_limit": "motion_limit(t,q)"
+ },
  "toporlogy.execution.part_scatter": {
   "ScatterStudy": {
    "attrs": [],
@@ -6210,6 +6227,7 @@
     "fingerprint",
     "fix",
     "fix_remote",
+    "floor",
     "force",
     "forget",
     "gravity",
@@ -7258,6 +7276,7 @@
     "fingerprint",
     "fix",
     "fix_remote",
+    "floor",
     "force",
     "forget",
     "gravity",
@@ -7336,6 +7355,20 @@
   "mortar_pairs": "mortar_pairs(facet,Xs,slave,Xm,master,tol,around)",
   "mortar_weights": "mortar_weights(facet,Xs,slave,Xm,master,tol,around)",
   "nearest_on_facets": "nearest_on_facets(facet,V,P,near)"
+ },
+ "toporlogy.fem.mesh.motion": {
+  "Motion": {
+   "attrs": [
+    "run",
+    "velocity_of"
+   ],
+   "class": "Motion"
+  },
+  "Moved": {
+   "attrs": [],
+   "class": "Moved"
+  },
+  "impulses": "impulses(W,b,guess)"
  },
  "toporlogy.fem.mesh.nested": {
   "halved": "halved(mesh,sides,how)",

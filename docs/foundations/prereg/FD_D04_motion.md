@@ -25,9 +25,9 @@ Task D04 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3). Lim
 | MO11 | a heavy point glued on as rigid and softly: kinetic energy of a uniform velocity | 1e-12 | ½(m + M)v² |
 | MO12 | a strip whose end is lifted from the floor: height against q s⁴/(24 EI); place where it leaves; reaction | 3 %; 1.5 cells; 1e-9 | beam theory, slender 100:1 |
 | MO13 | a cylinder on a rigid plane: largest pressure; width; reaction | 2 %; one cell; 1e-3 | Hertz; T03 had 0.4 % with two bodies |
-| MO14 | a block pushed along a floor with friction: 0.9 μW is held by the shear forces, 1.1 μW is refused | 1e-9; as said | Coulomb |
+| MO14 | a block pushed along a floor with friction: 0.9 μW is held by the shear forces, 1.1 μW is refused | 1e-9; as said | Coulomb's law and equilibrium |
 | MO15 | a cantilever of linear tetrahedra shaken by a load that goes up and down, 100 steps, against CalculiX (`*DYNAMIC`, α = 0): every node, every step | 1e-3 of the largest | the same scheme in another team's code |
-| MO16 | the example: kinetic energy at the start against the drawing; verdicts; page; a weight that has no state at rest | 2e-3; as said | — |
+| MO16 | the example: kinetic energy at the start against the drawing; verdicts; page; a weight that has no state at rest | 2e-3; as said | area of the drawing by hand |
 | MO17 | a beam let go from its state under a load: strain energy ½Fu; period of its first mode; never higher than at the start | 1e-3; 2 %; 2 % | the shape is not one mode alone |
 | MO18 | the change with twice the step against the error that is left (a run with an eighth of the step) | error at most twice the change + 0.2 % (stress 0.5 %) | first order: error and change are equal |
 | MO19 | friction, moved supports, no density, faces in each other, unknown loads, too many steps, nothing that moves | refused with a reason | — |
@@ -37,3 +37,39 @@ Task D04 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3). Lim
 **What the tests can show.** That the equations are solved, for elastic bodies whose faces meet where they were drawn. Whether a real body follows Newton's law of impact, and with which number, no test here can show; no measured drop was compared.
 
 **Not here.** Friction during a motion, yielding, large turns, faces that meet somewhere else than at the start, explicit steps for long wave calculations, sound.
+
+## Result
+
+First run (`docs/olcumler/fd_d04_ilk_kosu.txt`): 18 passed, 15 failed. No limit was changed.
+
+**Faults of the tests.** Twelve cases of MO5 and MO8 never got to their check (a helper that could not take a constant, a wrong name of a keyword). MO2's second limit compared with ωt(ωh)²/12 at the end of the run; a cosine that is late by a phase φ is wrong by φ sin ωt, which is zero there and largest 0.88 of it at t = 7.03. The whole curve is compared with that now and agrees to 0.09 %.
+
+**The forces of a contact at rest (MO12).** The reaction of the lifted strip was 4.9e-8 of the load off, the limit is 1e-9. The Newton method of the static contact had been told to stop when the same choice of the closed places came twice; it goes on now as long as another round makes the residual five times smaller. After that 1.1e-10. Places that are open now carry exactly nothing: rounding had left forces of 1e-13 in them, and whoever counted places with a force above zero got too many.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| MO1 | 4.2e-10 | met |
+| MO2 | orders 1.995 and 1.9995; the error is the phase error of the scheme to 0.09 % | met after the correction of the test |
+| MO3 | 1.3e-4; 1.6e-14 | met |
+| MO4 | 5.9e-13 after 261 and 251 impacts | met |
+| MO5 | twelve cases as said | met after the correction of the test |
+| MO6 | −0.06, −0.16, −0.34 % of the heights with 500 steps in the fall (bounds 0.8, 1.8, 3.1 %); −0.07 % at the third with 2000 | met |
+| MO7 | force 1.0013; impulse 0.9937; duration 0.995; 0.31 % lost | met |
+| MO8 | force 1.0006; the short bar keeps 1.4e-3 of its momentum, the long one has 1.0014 | met after the correction of the test |
+| MO9 | 4.5e-3, 1.5e-3, 2.5e-4 with steps of 0.02, 0.005, 0.00125 | met |
+| MO10 | as said | met |
+| MO11 | as said | met |
+| MO12 | height 1.0009 of beam theory; the last place that presses at 60.5 for 60; reaction 1.1e-10 | the third met after the correction |
+| MO13 | largest pressure −0.01 % (Q4) and −0.25 % (Q9); width 1.10 and 1.04, within a cell | met |
+| MO14 | as said | met |
+| MO15 | 1.4e-7 of the largest displacement at every node in 100 steps | met |
+| MO16 | as said | met |
+| MO17 | 4e-7; 0.41 %; never higher | met |
+| MO18 | the box 0.31 % off, told 0.90 %; stress 0.33 %, told 1.4 %; impulse 0.16 %, told 0.35 % | met |
+| MO19 | as said | met |
+
+**Falsifiers.** None spoke.
+
+**What the loss is.** In the example 28.8 N mm are lost in impacts with a step of 4 µs and 14.9 with 0.5 µs, and what is damped goes the other way (46.9 and 61.5): a node that is stopped makes a short wave, and whether the impact or the damping takes it is a matter of the step and of the cells. Their sum changes by 0.7 %. The report shows both and calls neither a property of the part.
+
+**State.** The plan asks for the order in the smooth case, a stable energy without damping, convergence of the events and no hidden energy; and it forbids to call a scheme with contact unconditionally stable. The balance shows that no step adds energy; it does not bound the error, and the notes say so. Integrators without contact, harmonic balance and the Duffing equation were there before (DY series). Yielding in motion is missing. NOT VERIFIED with any measured drop.

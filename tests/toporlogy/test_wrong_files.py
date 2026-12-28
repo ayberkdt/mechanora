@@ -179,6 +179,28 @@ growth: {slow: {crack: slit, programme: duty, until: 12, step: 6, retardation: {
 limits: [{growth: slow, lower: 10, safety: 2}]
 output: {folder: runs, vtu: false, report: false}
 """,
+    "dropped": """
+units: {length: mm, force: N}
+plane: stress
+part: {type: rectangle, size: [20, 10], cells: [2, 1]}
+mesh: {element: Q4}
+material: {E: 70 GPa, nu: 0.3, rho: 2700 kg/m^3}
+points: {box: {where: top, mass: 0.1 kg, rigid: false}}
+supports: [{type: floor, where: bottom, name: ground, normal: y, gap: 0.01}, {type: fixed, where: left, components: x}]
+loads: {weight: [{type: gravity, acceleration: [0, -9.81 m/s^2]}]}
+motion:
+  drop:
+    velocity: [0, -1 m/s]
+    loads: {weight: {hold: true}}
+    until: 40 us
+    step: 2 us
+    restitution: 0.5
+    damping: {ratio: 0.01, at: 1 kHz}
+    watch: [{name: box, point: box, along: y, take: velocity}, {at: [20, 0], along: x}]
+    steps: 1000
+limits: [{motion: drop, stress: von_mises, upper: 250 MPa}, {motion: drop, watch: box, upper: 2 m/s, safety: 1}]
+output: {folder: runs, vtu: false, report: false}
+""",
     "tapped": """
 units: {length: mm, force: N}
 part: {type: extruded, outline: {type: rectangle, lo: [0, 0], hi: [300, 200]}, height: 4}

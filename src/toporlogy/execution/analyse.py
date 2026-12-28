@@ -65,7 +65,7 @@ from toporlogy.execution.assumed import assumed, assumed_line
 from toporlogy.execution.part_breaking import break_part, breaking_findings, breaking_limit, describe_breaking
 from toporlogy.execution.part_fatigue import life_findings, life_limit, worst_life
 from toporlogy.execution.part_growth import crack_growth, describe_growth, growth_findings, growth_limit
-from toporlogy.execution.part_motion import Followed, describe_motion, follow, motion_findings, motion_limit
+from toporlogy.execution.part_motion import MotionOutcome, describe_motion, follow, motion_findings, motion_limit
 from toporlogy.execution.part_modal_test import (
     compare_with_test,
     describe_modal_test,
@@ -264,7 +264,7 @@ class Outcome:
                  adapted: Adapted | None, frequencies: np.ndarray, shapes: np.ndarray, seconds: float,
                  buckled: Sequence[Buckling] = (), crooked: Sequence[dict[str, Any]] = (),
                  shaken: Sequence[Shaken] = (), masses: np.ndarray | None = None,
-                 say: Callable[[str], None] = lambda s: None, followed: Sequence[Followed] = (), at_rest: str = ""
+                 say: Callable[[str], None] = lambda s: None, followed: Sequence[MotionOutcome] = (), at_rest: str = ""
                  ) -> None:
         self.analysis, self.solution, self.model, self.adapted = analysis, solution, model, adapted
         self.followed, self.at_rest = list(followed), at_rest

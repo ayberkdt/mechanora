@@ -1262,6 +1262,30 @@ CLAIMS: tuple[Claim, ...] = (
         "number. Fronts in solids do not grow. Closure before K = 0 and short cracks are not in the law.",
         (Source("paris_erdogan_1963"), Source("walker_1970"), Source("wheeler_1972"), Source("erdogan_sih_1963"))),
     Claim(
+        "parts_in_motion",
+        "Elastic parts that fall, bounce and hit each other or a floor: no impact adds energy, whatever the step, and "
+        "the force, the duration and the momentum of an impact come out of the waves in the part.",
+        "M dv + (C v + K u) dt = f dt + N^T dP, g = g0 + N u >= 0, dP >= 0, dP = 0 where g > 0, "
+        "N v+ = -e N v- where a gap closes",
+        P + "FD_D04_motion.md",
+        ("small_displacements_in_motion", "impact_law_of_the_nodes", "no_new_contact"),
+        ("toporlogy.fem.mesh.motion", "toporlogy.execution.part_motion"),
+        (Evidence(T + "test_motion.py::test_mo8_a_short_bar_hits_a_long_one", "analytic",
+                  "momentum that a bar keeps when it hits one of twice its length; St Venant: none", "1.4e-3",
+                  P + "FD_D04_motion.md"),
+         Evidence(T + "test_motion.py::test_mo15_a_shaken_cantilever_as_in_calculix", "external_solver",
+                  "displacements of every node in 100 steps without contact, against CalculiX", "1.4e-7",
+                  P + "FD_D04_motion.md"),
+         Evidence(T + "test_motion.py::test_mo9_against_the_same_matrices_from_event_to_event",
+                  "independent_same_author", "bar that lands under its weight, against its modes from event to event",
+                  "2.5e-4", P + "FD_D04_motion.md"),
+         Evidence(T + "test_motion.py::test_mo4_impacts_that_take_nothing_take_nothing", "analytic",
+                  "change of the energy after 500 impacts with restitution 1", "5.9e-13", P + "FD_D04_motion.md")),
+        "plane parts and bars; faces that meet where they were drawn, without friction",
+        "Newton's law of impact with a number that was measured: no drop of a real part was compared. Friction in a "
+        "motion, yielding, large turns.",
+        (Source("moreau_1988"), Source("jean_1999"))),
+    Claim(
         "modes_of_a_test",
         "Frequencies, dampings and shapes of a vibration test, each with the error bar that its scatter gives, and the "
         "number of a calculation that would agree with them.",

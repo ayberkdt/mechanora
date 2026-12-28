@@ -107,9 +107,9 @@ def read_motions(value: Any, out: Mapping[str, Any], cases: list[str], parts: li
             q["damping"] = read_mapping(q["damping"], MOTION_DAMPING, join(path, "damping"), errors) or None
         watch: list[dict[str, Any]] = []
         for j, w in enumerate(q["watch"] if isinstance(q["watch"], list) else [q["watch"]]):
-            at = f"{path}.watch.{j}"
+            at, seen = f"{path}.watch.{j}", len(errors)
             r = read_mapping(w, MOTION_WATCH, at, errors)
-            if not r or r.get("along") is None:
+            if not r or len(errors) > seen:
                 continue
             if (r["at"] is None) == (r["point"] is None):
                 errors.append((at, "needs one of at (the nearest node) and point"))

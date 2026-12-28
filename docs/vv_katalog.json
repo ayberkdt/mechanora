@@ -3230,6 +3230,28 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "bar_that_hits_a_wall",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_motion.py::test_mo7_a_bar_that_hits_a_wall",
+   "quantity": "force, impulse and duration of the impact of an elastic bar",
+   "reference": "St Venant: rho c A v for 2L/c",
+   "tolerance": "1 %, 2 %, 2 % (measured 0.13 %, 0.63 %, 0.5 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "shaken_cantilever_in_another_code",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_motion.py::test_mo15_a_shaken_cantilever_as_in_calculix",
+   "quantity": "displacements of a cantilever under a load that goes up and down, 100 steps",
+   "reference": "CalculiX 2.21, *DYNAMIC, alpha = 0",
+   "tolerance": "1e-3 of the largest (measured 1.4e-7)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

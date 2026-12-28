@@ -247,7 +247,7 @@ class _Condensed:
         fresh = not tau.any()                                           # the first guess: what lies on each other holds
         size = float(np.abs(a).max(initial=0.0)) + float(np.abs(self.gap0).max(initial=0.0)) + float(np.abs(pull).max(
             initial=0.0)) + 1e-300
-        last = b""
+        last, was = b"", np.inf
         for k in range(_ROUNDS + (0 if any(p.mu > 0.0 for p, _, _ in self.pairs) else min(m, 1000))):
             y = a - C @ x
             lam = x + y
@@ -291,12 +291,13 @@ class _Condensed:
             Gl[b[tight], b[tight]], res[b[tight]] = 1.0, lam[b[tight]] + pull[tight] / self.r[b[tight]]
             Gy[b[~tight], b[~tight]], res[b[~tight]] = 1.0, y[b[~tight]] - lock[~tight]
             key = status.tobytes()
-            off = float(np.abs(res).max())                  # the same choice twice: the equations of it are solved
-            if off <= 1e-11 * size or (key == last and off <= _AGAIN * size):
+            off = float(np.abs(res).max())
+            again = key == last and off <= _AGAIN * size        # the equations of this choice are solved; once more ...
+            if off <= 1e-11 * size or (again and off > 0.2 * was):                          # ... as long as that helps
                 self._last = status
                 return x, {"y": y, "rounds": k}
-            last = key
-            if key in seen and k > 6:                                       # the same choice again: another trial force
+            last, was = key, off
+            if key in seen and k > 6 and not again:                         # the same choice again: another trial force
                 kappa, seen = kappa * (0.1 if len(seen) % 2 else 20.0), set()
                 if not 1e-6 < kappa < 1e6:
                     break
@@ -355,10 +356,11 @@ class _Condensed:
         at = np.arange(i, i + n)
         T = i + n * np.arange(1, parts)[:, None] + np.arange(n)
         slip, rub = np.zeros((n, self.model.dim)), np.zeros((n, self.model.dim))
+        on = s["status"][at] != OPEN                                       # what is open carries nothing, no rounding
         for a, t in enumerate(T):
             slip += (s["y"][t] / self.r[t])[:, None] * p.tangents[:, a]
-            rub -= force[t][:, None] * p.tangents[:, a]
-        press = np.maximum(force[at], 0.0)
+            rub -= (force[t] * on)[:, None] * p.tangents[:, a]
+        press = np.maximum(force[at], 0.0) * on
         return ContactState(p.name, p.nodes, p.places, p.normals, p.area, press, rub,
                             p.gap - s["y"][at] / self.r[at], slip, s["status"][at].astype(int), p.mu,
                             np.asarray(p.means @ (press / p.area)))

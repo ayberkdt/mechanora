@@ -2675,6 +2675,27 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-JEAN-1999",
+  "aliases": [
+   "jean_1999"
+  ],
+  "kind": "other",
+  "title": "The non-smooth contact dynamics method",
+  "authors": [
+   "M. Jean"
+  ],
+  "year": 1999,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-JOHNSON-1985",
   "aliases": [
    "johnson_1985"
@@ -3722,6 +3743,27 @@
    "R. Montgomery"
   ],
   "year": 1991,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MOREAU-1988",
+  "aliases": [
+   "moreau_1988"
+  ],
+  "kind": "other",
+  "title": "Unilateral contact and dry friction in finite freedom dynamics",
+  "authors": [
+   "J. J. Moreau"
+  ],
+  "year": 1988,
   "edition": null,
   "identifiers": {},
   "license": null,

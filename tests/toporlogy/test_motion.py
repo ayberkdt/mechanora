@@ -44,8 +44,8 @@ def watch(m, *places):
 
 def field(m, f):
     """(n_total,) with the displacement f(x, y) → (u, v) at the nodes."""
-    u = np.zeros(m.n_total)
-    u[:m.n] = np.stack(np.broadcast_arrays(*f(*m.mesh.points.T)), axis=1).ravel()
+    u, (x, y) = np.zeros(m.n_total), m.mesh.points.T
+    u[:m.n] = np.stack([np.broadcast_to(v, len(x)) for v in f(x, y)], axis=1).ravel()
     return u
 
 
@@ -73,7 +73,8 @@ def test_mo2_second_order_without_impacts():
     assert np.abs(rates - 2.0).max() < 0.05
     # the known slowness of the scheme: the phase that is lost after the time t is ωt (ωh)²/12
     w, h = math.pi / 2, 8.0 / 320
-    assert off[-1] == pytest.approx(w * 8.0 * (w * h) ** 2 / 12, rel=0.1)
+    late = w * r.t * (w * h) ** 2 / 12 * np.sin(w * r.t)
+    assert np.abs(r.watched[0] - np.cos(w * r.t) - late).max() < 0.1 * np.abs(late).max()
 
 
 def test_mo3_damping_has_the_ratio_of_the_file():
@@ -170,7 +171,7 @@ def test_mo8_a_short_bar_hits_a_long_one():
     """St Venant: the short one comes to rest after 2L/c, the long one has its momentum; force ρcAv/2 in between."""
     a, b = rectangle(1, 200, 0.05, 2.0, "Q4"), rectangle(1, 100, 0.05, 1.0, "Q4")
     mesh, first = glued(a, replace(b, points=b.points + [0.0, 2.0]))
-    mesh = replace(mesh, cell_sets={"long": np.arange(first[1]), "short": np.arange(first[1], mesh.n_cells)})
+    mesh = replace(mesh, cell_tags=np.repeat([0, 1], np.diff(first)), regions={"long": 0, "short": 1})
     m = ElasticModel(mesh, Elastic(1.0, 0.0, 1.0), plane="stress")
     upper, lower = between(mesh, first[1], None, 2.0)
     m.contact(upper, lower, name="c")

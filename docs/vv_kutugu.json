@@ -2920,6 +2920,13 @@
    "backend": "sdypy-EMA",
    "covers": "ölçümden mod bulmanın başka bir kodla karşılaştırılması",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_motion.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"needs CalculiX (ccx)\")",
+   "backend": "CalculiX",
+   "covers": "zamanda sallanan konsol, aynı zaman adımıyla",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }

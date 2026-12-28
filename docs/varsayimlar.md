@@ -2,14 +2,14 @@
 
 Bu sayfa `python -m toporlogy.configuration.claims --write docs` ile yazılır, elle değiştirilmez. Kayıt `src/toporlogy/configuration/assumptions.py` dosyasındadır.
 
-119 varsayımın her birinin tek adı var. Aynı ad kütüphanenin iddialarında, analiz raporlarında, `science/theories` altındaki kuramlarda ve YKN'de geçer (`A.<ad>`). Böylece bir varsayım tutmadığında neyin düştüğü sorulabilir:
+121 varsayımın her birinin tek adı var. Aynı ad kütüphanenin iddialarında, analiz raporlarında, `science/theories` altındaki kuramlarda ve YKN'de geçer (`A.<ad>`). Böylece bir varsayım tutmadığında neyin düştüğü sorulabilir:
 
 ```bash
 toporlogy assumptions small_displacements
 ykn impact A.small_displacements
 ```
 
-Bir analiz dosyası bunların 39 tanesiyle ilgilenir. Program bazılarını hesaplayarak denetler, ötekiler için kararı sana bırakır; raporun "What this calculation takes for granted" bölümünde ikisi ayrı yazar.
+Bir analiz dosyası bunların 41 tanesiyle ilgilenir. Program bazılarını hesaplayarak denetler, ötekiler için kararı sana bırakır; raporun "What this calculation takes for granted" bölümünde ikisi ayrı yazar.
 
 | Varsayım | Türü | Tutmazsa | Dayanan iddialar ve kuramlar | Analizde |
 |:---|:---|:---|:---|:---|
@@ -24,6 +24,8 @@ Bir analiz dosyası bunların 39 tanesiyle ilgilenir. Program bazılarını hesa
 | **quasi_static**<br>The loads grow so slowly that inertia does not matter. | idealleştirme | A load that comes at once moves a part with one mode twice as far; one that grows during the time t_r exceeds the static answer by at most 1/(pi f t_r) of it, f being the natural frequency.<br>ölçen test: `test_assumptions.py::test_as10_a_load_that_comes_slowly` | [`history_newton`](vv_iddialar.md#history_newton), [`history_gradient`](vv_iddialar.md#history_gradient) | evet |
 | **at_rest_on_the_path**<br>The part is at rest at every point of its path. | idealleştirme | Beyond its largest load a part under a dead load does not follow the path, it jumps. | [`part_beyond_limit`](vv_iddialar.md#part_beyond_limit) |  |
 | **linear_vibration**<br>The motion is so small, and the damping such, that the response is proportional to the load. | idealleştirme | Peaks bend over, frequencies depend on the amplitude, and responses to several loads do not add up. | [`base_motion`](vv_iddialar.md#base_motion), [`largest_response_of_a_band`](vv_iddialar.md#largest_response_of_a_band), [`design_for_a_band`](vv_iddialar.md#design_for_a_band), [`linear_transients`](vv_iddialar.md#linear_transients), [`random_vibration_on_several_axes`](vv_iddialar.md#random_vibration_on_several_axes), [`waves_in_periodic_structures`](vv_iddialar.md#waves_in_periodic_structures), [`gap_of_a_medium_of_pixels`](vv_iddialar.md#gap_of_a_medium_of_pixels), [`cells_designed_where_the_gap_is_narrowest`](vv_iddialar.md#cells_designed_where_the_gap_is_narrowest), [`response_of_a_part`](vv_iddialar.md#response_of_a_part), [`modes_of_a_test`](vv_iddialar.md#modes_of_a_test), [`vibration_of_parts`](vv_iddialar.md#vibration_of_parts), [`parts_reduced_one_by_one`](vv_iddialar.md#parts_reduced_one_by_one), `shaken_oscillator.theory.toml`, `slow_load.theory.toml`, `width_of_a_peak.theory.toml` | evet |
+| **small_displacements_in_motion**<br>While it moves the part turns so little that forces and stiffness do not change their directions. | idealleştirme | A part that tumbles, or that is bent far by a blow, is calculated wrong; how far it is carried without turning does not matter. | [`parts_in_motion`](vv_iddialar.md#parts_in_motion) | evet |
+| **impact_law_of_the_nodes**<br>A node that meets another face keeps the given share of its speed (Newton's law of impact). | bilinmeyen | The number belongs to the nodes and not to the part. What a real impact loses in heat, noise and small dents is not in it. | [`parts_in_motion`](vv_iddialar.md#parts_in_motion) | evet |
 | **uncoupled_damping**<br>Damping does not couple the modes: every point of a mode moves in phase with the others or against them. | idealleştirme | Then the shapes of a test have no scale that can be compared with calculated ones; dampers in one place, joints and close modes couple. | [`modes_of_a_test`](vv_iddialar.md#modes_of_a_test) | evet |
 | **one_damping_for_all_modes**<br>Every mode has the same damping ratio or loss factor. | bilinmeyen | The height of a peak is inversely proportional to the damping of its mode, so an error there goes through in full. | [`base_motion`](vv_iddialar.md#base_motion), [`response_of_a_part`](vv_iddialar.md#response_of_a_part), [`vibration_of_parts`](vv_iddialar.md#vibration_of_parts) | evet |
 | **supports_move_alike**<br>All supports have the same motion. | koşul | Supports that move differently also strain the part statically; that needs an analysis with several supports. | [`base_motion`](vv_iddialar.md#base_motion) | evet |
@@ -38,7 +40,7 @@ Bir analiz dosyası bunların 39 tanesiyle ilgilenir. Program bazılarını hesa
 | **loaded_once**<br>The part is loaded once and not unloaded. | koşul | What happens in unloading and in the next load depends on rules that are not shown here. | [`delamination_growth`](vv_iddialar.md#delamination_growth) |  |
 | **rigid_supports**<br>Supports do not give way, and what is held is held all over its face. | idealleştirme | A real fixture gives way: the part moves further, its frequencies are lower, and the stress beside the support is another one. | [`walls_that_turn_far`](vv_iddialar.md#walls_that_turn_far) | evet |
 | **stress_free_start**<br>The part is free of stress before it is loaded. | idealleştirme | Stresses from casting, welding, printing or rolling add to those of the loads; yielding, buckling and fatigue begin earlier or later. | [`walls_that_turn_far`](vv_iddialar.md#walls_that_turn_far) | evet |
-| **no_new_contact**<br>Faces that do not touch at the start do not touch later, and what is tied stays together. | koşul | A gap that closes carries load, a joint that opens does not; the linear solution knows neither. |  | evet |
+| **no_new_contact**<br>Faces that do not touch at the start do not touch later, and what is tied stays together. | koşul | A gap that closes carries load, a joint that opens does not; the linear solution knows neither. | [`parts_in_motion`](vv_iddialar.md#parts_in_motion) | evet |
 | **coulomb_friction**<br>Friction has one coefficient, the same at rest and in motion, and does not wear. | bilinmeyen | Coefficients scatter by tens of percent with the finish, the grease and the number of cycles; what holds by friction holds as well as the coefficient is known. | [`parts_that_touch`](vv_iddialar.md#parts_that_touch) | evet |
 | **torque_makes_the_force**<br>The force in a bolt is its torque over the nut factor and the diameter. | bilinmeyen | With the same torque the force scatters by a quarter to a third; a joint that must stay closed, or a bolt near its yield load, needs both ends of that range. | [`bolts_keep_their_length`](vv_iddialar.md#bolts_keep_their_length) | evet |
 | **perfect_shape**<br>The part has exactly the shape of the drawing, and the loads act exactly where the file puts them. | idealleştirme | Thin parts that are a little crooked move further and carry less than the first buckling load. | [`linear_buckling`](vv_iddialar.md#linear_buckling) | evet |
@@ -133,4 +135,4 @@ Bir analiz dosyası bunların 39 tanesiyle ilgilenir. Program bazılarını hesa
 | **kernel_of_gmsh**<br>gmsh with its OpenCASCADE kernel is installed. | koşul | Without it a CAD file is refused. | [`cad_meshes`](vv_iddialar.md#cad_meshes) |  |
 | **statements_at_second_hand**<br>The benchmarks are stated as other programs publish them; the document of NAFEMS was not available. | koşul | A mistake in all of these copies would not be noticed. | [`public_benchmarks`](vv_iddialar.md#public_benchmarks) |  |
 
-Yalnız analizlerde geçenler, bir iddianın dayanmadıkları: `no_new_contact`, `plane_state`, `overload_slows_in_its_zone`, `constant_properties`.
+Yalnız analizlerde geçenler, bir iddianın dayanmadıkları: `plane_state`, `overload_slows_in_its_zone`, `constant_properties`.

@@ -25,6 +25,7 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`layered_tube.yaml`](layered_tube.yaml) | tube of six carbon plies, pressed and twisted: stress along the fibres, shear between two plies, buckling (`orthotropic`, `plies`, `joint`) | 5 184 H8 | passes; it buckles at 3.9 times the load |
 | [`cracked_hole.yaml`](cracked_hole.yaml) | crack of 4 mm at the edge of a bolt hole: K at its tip against the toughness (`lines`, `cracks`) | 638 T6 | passes with a reserve factor of 1.4 |
 | [`growing_crack.yaml`](growing_crack.yaml) | crack of 2 mm at the edge of a bolt hole, a programme of flights: how many until the strip breaks (`growth`, a new mesh for each of 22 steps) | 676 T6 | passes; 13 900 flights, at least 13 400 |
+| [`dropped_frame.yaml`](dropped_frame.yaml) | a frame with a heavy box falls flat on a hard floor with 1 m/s: stress of the blow, how long it presses, how far the box swings (`motion`, support `floor`) | 436 T6 | passes; 75.9 MPa after 0.32 ms |
 | [`tapped_plate.yaml`](tapped_plate.yaml) | free plate and the records of a hammer and seven sensors (`tapped_plate.csv`, made by a program): modes with error bars, their calculated partners, one sensor held back, the stiffness that would agree (`modal_test`) | 276 H8, thin | passes; E 66.0 instead of 70 GPa |
 | [`notched_beam.yaml`](notched_beam.yaml) | beam of concrete with a sawn notch, pressed down in the middle until it is broken (`breaking`, three meshes; about half a minute) | 309 T6 | passes; carries 5.18 times its load, 8.7 % open |
 | [`shaken_bracket.yaml`](shaken_bracket.yaml) | instrument on an angle of sheet that is shaken by what it is bolted to, under the pull of a cable: largest acceleration of the band and the stresses at the resonances (`response`, a `mass` at a point) | 800 H8 | passes; the instrument feels 20.7 times the acceleration of the structure |
@@ -99,6 +100,7 @@ inside a drawing.
 |---|---|---|
 | `fixed` | **where**, components = all, name | held in all or in the named components (`x`, `yz`, …) |
 | `roller` | **where**, name | held along the normal, free along the face, whatever its shape |
+| `floor` | **where**, normal, gap, friction, name | a rigid plane that does not move: the face presses on it where it touches and lifts off where it is pulled; `normal` points from the plane to the part (default: against the face), `gap`: how far the plane lies below the lowest place of the face, `friction` as for a contact; `name` for a limit on its pressure |
 | `springs` | **where**, normal, tangential | elastic bed, stiffness per area |
 | `point` | **point**, components = all, stiffness, name | holds or springs a reference point |
 
@@ -169,6 +171,7 @@ inside a drawing.
 | `displacement` | **displacement**, **upper**, safety = 1.0, where, cases | `size`, `x`, `y` or `z` (their magnitude) |
 | `frequency` | **frequency**, **lower** | number of the mode and its lowest allowed frequency |
 | `response` | **response**, watch, stress, **upper**, safety = 1.0 | name of an entry of the section `response`: the largest amplitude in its band at the place `watch`, or the largest `stress: von_mises` |
+| `motion` | **motion**, watch, stress, **upper**, safety = 1.0 | name of an entry of the section `motion`: the largest `stress: von_mises` of the whole motion, or the largest displacement or speed of what it follows (`watch`) |
 | `buckling` | **buckling**, **lower** | load case of the section `buckling` and the smallest factor that is allowed; the limit counts for its first factor |
 | `breaking` | **breaking**, **lower**, safety = 1.0 | load case of the section `breaking` and the factor of its loads that the part has to carry; UNVERIFIED while the answer still changes with the width of the crack by more than there is to spare |
 | `life` | **life**, **lower**, safety = 1.0, where, region | name of a programme of the section `fatigue` and how often it must be borne at least (`lower`), `safety` times as often with a scatter factor; UNVERIFIED where the answer needs the life curve beyond its data |
@@ -244,6 +247,9 @@ inside a drawing.
 | `response` | name, load, base, **from**, **to**, under, damping, loss, **watch**, points = 200 | `response: [{load: push, from: 10, to: 500, damping: 0.02, watch: […]}]`: the loads of the case (or combination) `load` swing as F cos(2 pi f t), or with `base` in place of it all supports; `under`: loads that act all the time. `damping`: part of the critical damping of every mode, or `loss`: loss factor, one or material → number, which couples the modes. `points` of the curve |
 | `base` | **along**, **acceleration** | of a `response`: the supports move together `along` an axis with this amplitude of the `acceleration`; accelerations of the part are absolute then, displacements and velocities relative to the supports |
 | `watch` | name, at, point, **along**, take = displacement | of a `response`: the motion of the node nearest to `at`, or of a `point`, `along` an axis; `take`: `displacement`, `velocity` or `acceleration`; its largest amplitude in the band is enclosed by bounds |
+| `motion` | **until**, step, velocity, loads, start, restitution, damping, watch, steps = 200000 | `motion: {drop: {velocity: [0, -3 m/s], until: 2 ms, step: 1 us}}`: the part falls, is struck, or is let go from the state at rest under a load case (`start`), and is followed step by step; `velocity` of the whole part or of regions, `loads`: load case → `ramp`, `hold` or `table` over the time, `restitution`: share of its speed that a node keeps when it meets a face (0 for a body that is drawn), `steps`: the most that are allowed; without `step` a wave crosses the smallest cell in one |
+| `motion damping` | **ratio**, **at** | of a `motion`: `damping: {ratio: 0.02, at: 1 kHz}`, a part of the critical damping at one frequency that grows in proportion to the frequency |
+| `motion watch` | name, at, point, **along**, take = displacement | of a `motion`: the node nearest to `at`, or a `point`, `along` an axis; `take`: `displacement` or `velocity` |
 | `buckling` | case, held, modes = 2 | `buckling: [{case: push}]`: factors at which the load `case` (or combination) buckles the part, smallest first, `modes` of them; `held`: a case that acts with its full size from the start |
 | `fracture` | **strength**, **energy**, source | `material: {…, fracture: {strength: 3 MPa, energy: 0.1 N/mm}}`: a brittle material cracks where its largest principal stress reaches the `strength`, and the crack takes this `energy` per area |
 | `breaking` | case, width, first, until = 0.02 | `breaking: [{case: pull}]`: the loads of the `case` grow until the part is broken; what it carries, how much stiffness is left on the way. `width` of the crack in the mesh, small beside the part; `first`: the width to begin with; `until` this share of the stiffness is left |
@@ -265,6 +271,8 @@ Every report says what its calculation takes for granted. Some of it the program
 | `dead_loads` | Loads keep their size and direction while the part moves. | calculated |
 | `quasi_static` | The loads grow so slowly that inertia does not matter. | for you to judge |
 | `linear_vibration` | The motion is so small, and the damping such, that the response is proportional to the load. | for you to judge |
+| `small_displacements_in_motion` | While it moves the part turns so little that forces and stiffness do not change their directions. | calculated |
+| `impact_law_of_the_nodes` | A node that meets another face keeps the given share of its speed (Newton's law of impact). | for you to judge |
 | `uncoupled_damping` | Damping does not couple the modes: every point of a mode moves in phase with the others or against them. | calculated |
 | `one_damping_for_all_modes` | Every mode has the same damping ratio or loss factor. | for you to judge |
 | `supports_move_alike` | All supports have the same motion. | for you to judge |

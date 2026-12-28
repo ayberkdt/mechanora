@@ -46,6 +46,9 @@
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.contact"
   },
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.floor"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.cyclic"
   },
   {
@@ -95,9 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.constraints"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.check_motions"
   }
  ],
  "citations": [
