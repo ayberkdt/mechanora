@@ -130,7 +130,8 @@ _RUN = {"max_iter": Param("max_iter", 100, int), "tol": Param("tol", 0.01, float
         "seed": Param("seed", 0, int), "feasibility_tol": Param("feasibility_tol", 1e-3, float),
         "move_beta_ref": Param("move_beta_ref", None, float, nullable=True),
         "checkpoint_every": Param("checkpoint_every", 0, int),
-        "start": Param("start", None, None, nullable=True)}
+        "start": Param("start", None, None, nullable=True),
+        "kkt_tol": Param("kkt_tol", None, float, nullable=True)}
 
 
 _OUTPUT = {"folder": Param("folder", "runs", str), "snapshot_every": Param("snapshot_every", 0, int)}

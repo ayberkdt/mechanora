@@ -71,7 +71,8 @@ def run_setup(setup: Setup, folder: str | Path, progress: Callable[[int, dict[st
     x0 = st.perturbed_start(run["start"], int(run["seed"])) if run.get("start") else setup.info.get("start_design")
     res = st.run(x0, max_iter=int(run["max_iter"]), tol=float(run["tol"]), callback=cb,
                  feasibility_tol=float(run["feasibility_tol"]), checkpoint=str(ck) if every > 0 else None,
-                 checkpoint_every=every, resume=str(ck) if resume else None)
+                 checkpoint_every=every, resume=str(ck) if resume else None,
+                 kkt_tol=None if run.get("kkt_tol") is None else float(run["kkt_tol"]))
     ftol = float(run["feasibility_tol"])
     units = None if r.get("units") is None else UnitSystem.from_config(r["units"])
     phases = None
@@ -86,8 +87,8 @@ def run_setup(setup: Setup, folder: str | Path, progress: Callable[[int, dict[st
         "objective_source": RETURNED_DESIGN, "constraints": cons, "model": res.model,
         "responses": response_rows(st, units, setup.constraint_names), "iterations": res.iterations,
         "max_iter": int(run["max_iter"]), "converged": bool(res.converged), "termination": res.termination,
-        "max_violation": res.max_violation, "kkt_residual": res.kkt_residual, "stationarity": res.stationarity,
-        "seconds": res.seconds,
+        "max_violation": res.max_violation, "remaining_violation": res.remaining_violation,
+        "kkt_residual": res.kkt_residual, "stationarity": res.stationarity, "seconds": res.seconds,
         "grey_fraction": None if "variables" in setup.info else                  # numbers and not densities
         grey_fraction(res.xphys, st.domain.active) if phases is None else phases["grey_fraction"],
         "tol": float(run["tol"]),

@@ -10,7 +10,9 @@
 Both continuous solvers here are SciPy SLSQP from several starts (local method: the result is the best local solution
 found, not a proof of global optimality). For structural problems the same two scalarisations are a
 :class:`~toporlogy.optimization.study.Study` with ``Compliance(weights=...)`` as objective, or with
-:class:`CaseCompliance` as objective and constraint.
+:class:`CaseCompliance` as objective and constraint; :func:`study_front` runs such a study over a list of limits and
+says of every point what is known about it: the limit held or not, the first-order residual, what it cost, dominated or
+not.
 
 Verification: ``tests/toporlogy/test_pareto.py`` (records P1-P5 of ``docs/olcumler/laminat_uq_onkayit.md``).
 """
@@ -29,7 +31,7 @@ from toporlogy.optimization.responses import Compliance, EvalContext, Meaning, R
 from toporlogy.references import cite
 
 __all__ = ["dominates", "nondominated", "normalise_weights", "ParetoPoint", "weighted_sum", "epsilon_constraint",
-           "CaseCompliance"]
+           "CaseCompliance", "FrontPoint", "study_front"]
 
 
 def dominates(a: Any, b: Any, tol: float = 0.0) -> bool:
@@ -152,3 +154,51 @@ class CaseCompliance(Response):
         if self.case >= c.numel():
             raise ValueError(f"load case {self.case} of {c.numel()}")
         return c[self.case]
+
+
+@dataclass(frozen=True)
+class FrontPoint:
+    """One run of :func:`study_front`. ``objectives``: the objective and the value of the limited response.
+    ``residual``: first-order residual. ``lower``: no design within the limits is better, if the problem is convex
+    (:func:`~toporlogy.optimization.diagnostics.convex_bounds`). ``dominated``: by another point of the front, or
+    outside its limits."""
+
+    limit: float
+    objectives: tuple[float, float]
+    feasible: bool
+    residual: float | None
+    lower: float
+    termination: str
+    evaluations: int
+    dominated: bool
+    result: Any
+
+
+def study_front(study: Any, constraint: str, limits: Sequence[float], tol: float = 0.0, **run: Any
+                ) -> list[FrontPoint]:
+    """The front of a study between its objective and the response of its ``constraint`` (by name): one run per limit,
+    every one from the start design of the study. ``tol``: absolute difference below which a point does not dominate
+    another. A run that did not reach its limit or its residual is in the list with what it reached; it is never taken
+    for a point of the front that is known to be optimal. The limit of the study is as before afterwards."""
+    from toporlogy.optimization.diagnostics import convex_bounds
+    c = next((q for q in study.constraints if q.key == constraint), None)
+    if c is None:
+        raise ValueError(f"{constraint!r} is none of the constraints {[q.key for q in study.constraints]}")
+    given, rows = c.upper, []
+    try:
+        for e in limits:
+            c.upper = float(e)
+            before = study.n_evaluations
+            r = study.run(**run)
+            n, f = study.n_evaluations - before, r.final
+            rows.append((float(e), (float(f.f0), float(f.values[constraint])), r,
+                         convex_bounds(r.x, f.f0, f.df0, f.g, f.dg).lower, n))
+    finally:
+        c.upper = given
+    F = np.array([q[1] for q in rows])
+    ok = np.array([bool(q[2].feasible) for q in rows])
+    best = np.zeros(len(rows), bool)
+    if ok.any():
+        best[ok] = nondominated(F[ok], tol)
+    return [FrontPoint(e, f, bool(r.feasible), r.stationarity, float(low), r.termination, n, not b, r)
+            for (e, f, r, low, n), b in zip(rows, best, strict=True)]

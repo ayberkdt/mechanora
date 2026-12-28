@@ -12,6 +12,8 @@ the record of that paper and statements of citing papers were seen in this work 
   (:meth:`~toporlogy.optimization.study.Study.evaluate_density`: same mesh, same physics, same interpolation at
   x̄ ∈ {0, 1}), next to the values of the grey design, the grey measure M_nd and the number of evaluations.
 * :func:`compare_runs` — the same for several (study, result) pairs, as rows and as a text table.
+* :func:`compare_starts` — one study from several start designs: each stationary point with its residual and what it
+  cost. A problem that is not convex has several; the best one found is not proven to be the best there is.
 
 What this does not do: it does not smooth or re-mesh. The binarised design is the staircase voxel model; the gap to a
 body-fitted model of the smoothed part is a separate question (``post.verify``, and the open problem R-01 of the
@@ -20,7 +22,8 @@ reported as not evaluated, never as passed.
 """
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
@@ -29,7 +32,7 @@ from toporlogy.core.verdict import BINARY_DESIGN, combine, constraint_verdict
 from toporlogy.optimization.responses import Volume
 from toporlogy.references import cite
 
-__all__ = ["binarize", "discrete_report", "compare_runs", "format_table"]
+__all__ = ["StartRow", "binarize", "compare_runs", "compare_starts", "discrete_report", "format_table"]
 
 
 def _m_nd(x: np.ndarray, mask: np.ndarray) -> float:
@@ -111,6 +114,38 @@ def compare_runs(runs: Mapping[str, tuple[Any, Any]], volume: float | str | None
             threshold: float = 0.5) -> list[dict[str, Any]]:
     """:func:`discrete_report` of every ``name -> (study, result)``, one row each (key ``name`` added), in order."""
     return [{"name": k, **discrete_report(s, r, volume, threshold)} for k, (s, r) in runs.items()]
+
+
+@dataclass(frozen=True)
+class StartRow:
+    """One run of :func:`compare_starts`. ``above``: objective over the best feasible one, minus 1. ``residual``: the
+    first-order residual of the returned design; ``evaluations``: of the model, those inside the steps included."""
+
+    start: int
+    objective: float
+    above: float
+    feasible: bool
+    residual: float | None
+    termination: str
+    evaluations: int
+    result: Any
+
+
+def compare_starts(study: Any, starts: Sequence[np.ndarray], **run: Any) -> list[StartRow]:
+    """``study.run(x0, **run)`` from every design of ``starts``, the best feasible result first, then the infeasible
+    ones by their violation. Give ``kkt_tol``: runs that stopped at small steps compare the patience of the
+    optimizer."""
+    if not len(starts):
+        raise ValueError("no start was given")
+    found = []
+    for i, x0 in enumerate(starts):
+        before = study.n_evaluations
+        r = study.run(x0, **run)
+        found.append((i, r, study.n_evaluations - before))
+    found.sort(key=lambda q: (not q[1].feasible, q[1].objective if q[1].feasible else q[1].max_violation, q[0]))
+    best = found[0][1].objective
+    return [StartRow(i, float(r.objective), float(r.objective / best - 1.0) if best else 0.0, bool(r.feasible),
+                     r.stationarity, r.termination, n, r) for i, r, n in found]
 
 
 def format_table(rows: list[dict[str, Any]]) -> str:

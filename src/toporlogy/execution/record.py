@@ -136,5 +136,6 @@ class Recorder:
                "feasible": getattr(res, "feasible", None), "max_violation": getattr(res, "max_violation", None),
                "feasibility_tol": getattr(res, "feasibility_tol", None),
                "kkt_residual": getattr(res, "kkt_residual", None),
-               "stationarity": getattr(res, "stationarity", None), "settings": res.settings}
+               "stationarity": getattr(res, "stationarity", None),
+               "remaining_violation": getattr(res, "remaining_violation", None), "settings": res.settings}
         (self.folder / "result.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
