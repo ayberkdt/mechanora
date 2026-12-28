@@ -129,7 +129,7 @@ class SelfHeating:
             raise ModelError("the part and its heat differ in thickness or in the axis of revolution")
         self.part, self.heat, self.hp = part, heat, hp
         self.reference, self.elastic, self.way = float(reference), bool(elastic), way
-        self.rtol, self.most = float(rtol), int(most)
+        self.rtol, self.rounds = float(rtol), int(most)
         self.beta = self._shares(share)
         self.used = m.mesh.used_nodes()
         flat = m.dim == 2 and m.plane == "stress"
@@ -179,6 +179,7 @@ class SelfHeating:
             part.warming, hp.geom.N, np.arange(hp.ne)))
         self.log: list[dict[str, float]] = []
         self.sums = dict.fromkeys(("work", "heat", "stored", "rest", "kelvin", "warmth"), 0.0)
+        self.most = 0.0                                                       # the largest term of the balance so far
         self.peaks = np.stack([self.T0, np.zeros_like(self.T0), self.T0, np.zeros_like(self.T0)])
         self.latest: tuple[HeatStepResult, float] | None = None
 
@@ -234,6 +235,8 @@ class SelfHeating:
 
         def solid(T: np.ndarray, last: bool = False) -> _Point:
             """The part at the temperatures ``T``."""
+            if not (T[self.used] > 0.0).all():
+                raise StepRejected("a round led below absolute zero")
             t = hp.trial(during(T), free_strain=free_at(T), near=trial[0] if trial else None, stability=asked and last,
                          **given)
             if trial:
@@ -253,13 +256,13 @@ class SelfHeating:
             T = once(Tn)
             change[0] = max(least, float(np.abs(T - Tn)[self.used].max()))
             T, rounds = self._newton(step, T, trial[0], free_at, during) if self.way == "together" else fixed_point(
-                once, T, size, self.rtol, self.most, 0 if self.way == "plain" else 6)
+                once, T, size, self.rtol, self.rounds, 0 if self.way == "plain" else 6)
             q = solid(T, last=True)
             rest = self._give(q, dt)
             r = core.step(dt, keep=False)
         except RoundsDiverged as e:
             raise StepRejected(f"step to t = {step.t_next}: {e}") from e
-        except (ConstitutiveFailure, ValueError) as e:
+        except ConstitutiveFailure as e:
             raise StepRejected(f"step to t = {step.t_next}: {e}") from e
         core.accept(r)
         self.part.warming = r.T - self.shift - self.reference
@@ -285,7 +288,7 @@ class SelfHeating:
         across = Pattern(hp.cell_dofs, (hp.n_total, core.n_nodes), work.cells)
         down = Pattern(work.cells, (core.n_nodes, hp.n_total), hp.cell_dofs)
         log: list[float] = []
-        for _ in range(self.most):
+        for _ in range(self.rounds):
             now, strain = during(T), free_at(T)
             q = self._state(u, now, strain, slope=True)
             assert q.C is not None
@@ -381,7 +384,7 @@ class SelfHeating:
         now, then = self.work.points(r.T).reshape(-1), self.work.before.reshape(-1)
         s["kelvin"] += hp.integrate(((now[:, None] * q.s - then[:, None] * self.last.s) * self.alpha).sum(axis=1))
         s["warmth"] += r.stored
-        most = max(abs(v) for v in s.values())
+        self.most = max(self.most, *(abs(v) for v in s.values()))
         missing = s["work"] + s["heat"] - s["stored"] - s["rest"] - s["kelvin"] - s["warmth"]
         T = r.T - self.shift
         self.log.append({
@@ -389,7 +392,7 @@ class SelfHeating:
             "stored": r.stored, "held": r.dirichlet_heat, "convection": r.robin_heat,
             "given": r.source_heat + r.flux_heat, "radiation": r.radiation_heat - own, "from work": own,
             "overshoot": 0.0, "balance": abs(r.energy_residual) / r.energy_scale if r.energy_scale > 0.0 else 0.0,
-            "apart": apart, "missing": abs(missing) / most if most > 0.0 else 0.0,
+            "apart": apart, "missing": abs(missing) / self.most if self.most > 0.0 else 0.0,
             **{f"sum of {k}": v for k, v in s.items()}})
         self.latest = r, own
         at = np.full_like(T, r.t)

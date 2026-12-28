@@ -1625,6 +1625,8 @@ class HistoryProblem:
 
     def _negative(self, K: Any, on: _Free | _Through, cost: StepCost) -> int | None:
         """Negative eigenvalues of the tangent on the unknowns; None for one that is not symmetric or not solvable."""
+        if not on.n:
+            return 0                                                                 # every displacement is prescribed
         t0 = time.perf_counter()
         try:
             f = self._on(K, on, 1)

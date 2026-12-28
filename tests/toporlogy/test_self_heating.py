@@ -1,5 +1,5 @@
 """Work that becomes heat and heat that deforms the part, in one step.
-Registered in docs/foundations/prereg/FD_H04_self_heating.md (TM1 to TM13)."""
+Registered in docs/foundations/prereg/FD_H04_self_heating.md (TM1 to TM15)."""
 import math
 
 import numpy as np
@@ -101,7 +101,8 @@ def test_tm3_plastic_work(plane):
             assert abs(a["sum of rest"] / volume - (1 - share) * plastic) < 1e-6 * plastic
 
 
-def test_tm4_layer_under_sudden_pressure():
+def layer(steps):
+    """Largest errors of the temperature at two times and of the thickness, with so many steps in the time L² / κ."""
     alpha, p, L = 6e-5, 50e6, 0.01
     c = CAP - 2 * E * alpha ** 2 * T0 / (1 - NU)
     kappa, first = COND / c, T0 * alpha * (1 + NU) / (1 - NU) * p / c
@@ -110,8 +111,8 @@ def test_tm4_layer_under_sudden_pressure():
     def exact(x, t):
         k = (2 * np.arange(200) + 1) * np.pi / 2
         return first * (4 / np.pi) * (np.sin(np.outer(x / L, k)) * np.exp(-k * k * t / tau) / (2 * np.arange(200) + 1)).sum(axis=1)
-    off = []
-    for n in (20, 40, 80):
+    off, thick = [], []
+    for n in steps:
         mesh = rectangle(12, 1, L, L / 12, "Q9")
         m = ElasticModel(mesh, Elastic(E, NU, alpha=alpha), plane="strain")
         m.fix("left", "x").fix("bottom", "y").fix("top", "y").traction("right", [-p, 0.0], "press")
@@ -123,11 +124,30 @@ def test_tm4_layer_under_sudden_pressure():
         u = solid.displacement("late")[x > L * (1 - 1e-9), 0].mean()
         mean = first * (8 / np.pi ** 2) * sum(math.exp(-((2 * k + 1) * np.pi / 2) ** 2 * 0.5) / (2 * k + 1) ** 2 for k in range(50))
         there = L * (-p * (1 + NU) * (1 - 2 * NU) / (E * (1 - NU)) + alpha * mean * (1 + NU) / (1 - NU))
-        print("TM4", n, first, e, u / there - 1, worst(warm), c / CAP)
+        thick.append(u / there - 1)
+        print("TM4", n, first, e, thick[-1], worst(warm), c / CAP)
         assert worst(warm) < 1e-9
     alone = np.exp(-(np.pi / 2) ** 2 * 0.5 * c / CAP) / np.exp(-(np.pi / 2) ** 2 * 0.5) - 1                 # without the coupling in time
     print("TM4 rates", [math.log2(a[1] / b[1]) for a, b in zip(off, off[1:], strict=False)], alone)
-    assert max(off[-1]) < 0.01 and abs(u / there - 1) < 1e-3 and abs(math.log2(off[1][1] / off[2][1]) - 1) < 0.15 and alone > 0.1
+    return off, thick, alone
+
+
+def test_tm4_layer_under_sudden_pressure():
+    off, _, alone = layer((20, 40, 80))
+    assert off[-1][1] < 0.01 and abs(math.log2(off[1][1] / off[2][1]) - 1) < 0.15 and alone > 0.1
+
+
+@pytest.mark.xfail(strict=True, reason="missed as registered: with 80 steps the early temperature is 1.7 % off (limit 1 %) and the thickness 0.16 % (limit 0.1 %); the error is that of steps of first order, TM14")
+def test_tm4_early_and_thickness():
+    off, thick, _ = layer((80,))
+    assert max(off[-1]) < 0.01 and abs(thick[-1]) < 1e-3
+
+
+@pytest.mark.slow
+def test_tm14_layer_with_shorter_steps():
+    off, thick, _ = layer((160, 320))
+    print("TM14", off, thick)
+    assert max(off[-1]) < 0.01 and abs(thick[-1]) < 1e-3 and abs(math.log2(off[0][0] / off[1][0]) - 1) < 0.15
 
 
 def test_tm5_viscous_heat_of_many_cycles():
@@ -141,7 +161,7 @@ def test_tm5_viscous_heat_of_many_cycles():
     s = SelfHeating(PartHistory(m, law), HeatModel(m.mesh, 0.2, capacity=2e6), T0, T0)
     _, warm = s.run({"shear": Course(t, np.sin(w * t))}, t[1], {"after 6": 6 / 5.0, "after 12": 12 / 5.0}, check=False)
     loss = g1 * w * tau / (1 + (w * tau) ** 2)
-    each = np.pi * loss * g0 ** 2 / 2e6
+    each = np.pi * loss * g0 ** 2 / (2e6 - 9 * 1e9 * 2e-4 ** 2 * T0)                 # held on all sides: at constant volume
     got = (warm.states["after 12"].T - warm.states["after 6"].T).mean() / 6
     print("TM5", each, got / each - 1, worst(warm))
     assert abs(got / each - 1) < 0.01 and worst(warm) < 1e-9
@@ -199,7 +219,7 @@ def test_tm7_both_ways_agree():
 def test_tm8_strong_softening():
     """Creep at a given rate: the warmer, the less stress, the less heat. In a long step plain rounds overshoot more and
     more; put together, or solved at once, they do not."""
-    law = NortonCreep(K, G, 1e-5, 100e6, 4.0, ArrheniusFactor(3.0e5, 700.0))
+    law, CAP = NortonCreep(K, G, 1e-5, 100e6, 2.0, ArrheniusFactor(6.0e5, 700.0)), 1.0e6
     m = cube(0.0)
     m.fix("right", "x", 1.0, "pull")
     rate, dt, start = 2e-3, 40.0, 700.0
@@ -219,10 +239,10 @@ def test_tm8_strong_softening():
         fixed_point(lambda x: 1.0 - 3.0 * x, np.zeros(1), lambda d: float(np.abs(d).max()), memory=0)
 
 
-@pytest.mark.parametrize("element, order", [("Q4", 2), ("Q9", 3), ("T6", 3)])
-def test_tm9_made_up_solution(element, order):
-    """u = t h(x), T = T0 + t g(x) in plane strain; the heat source and the body force that belong to them. In time
-    both are linear, and the source is that of the steps, so what is left is the error of the mesh."""
+def made_up(element, COND):
+    """Orders of temperature and displacement for u = t h(x), T = T0 + t g(x) in plane strain, with the heat source and
+    the body force that belong to them. In time both are linear, and the source is that of the steps, so what is left is
+    the error of the mesh."""
     alpha, dt = 4e-5, 0.5
     lam, mu, L = K - 2 * G / 3, G, 1.0
     q = np.pi
@@ -260,8 +280,22 @@ def test_tm9_made_up_solution(element, order):
         w = geo.dV.ravel()
         errors.append((math.sqrt(w @ eT ** 2 / (w @ g(x) ** 2)), math.sqrt(w @ (eu ** 2).sum(axis=1) / (w @ (h(x) ** 2).sum(axis=1)))))
     rates = [[math.log2(a[i] / b[i]) for a, b in zip(errors, errors[1:], strict=False)] for i in (0, 1)]
-    print("TM9", element, errors, rates)
-    assert min(r[-1] for r in rates) > order - 0.25
+    print("TM9", element, COND, errors, rates)
+    return [r[-1] for r in rates]
+
+
+@pytest.mark.parametrize("element, order", [("Q4", 2), pytest.param("Q9", 3, marks=pytest.mark.xfail(strict=True, reason="missed as registered: the temperature of quadratic cells is of order 2, the order of the stress that heats it, where hardly any heat is conducted; TM15")),
+                                            pytest.param("T6", 3, marks=pytest.mark.xfail(strict=True, reason="missed as registered: as for Q9; TM15"))])
+def test_tm9_made_up_solution(element, order):
+    assert min(made_up(element, 45.0)) > order - 0.25
+
+
+@pytest.mark.parametrize("element", ["Q9", "T6"])
+def test_tm15_orders_with_and_without_conduction(element):
+    """Displacements of order 3 in both cases; temperatures of order 2 without conduction, 3 where it is strong."""
+    plain, strong = made_up(element, 45.0), made_up(element, 4.5e8)
+    print("TM15", element, plain, strong)
+    assert plain[1] > 2.75 and plain[0] > 1.75 and min(strong) > 2.75
 
 
 def test_tm10_strip_that_yields_and_cools():
@@ -309,8 +343,8 @@ def test_tm12_point_of_perzyna():
     """The same metal as :class:`AdiabaticPerzyna`, whose point heats itself, pulled along x."""
     sy, H, rho, cp, eps = 300e6, 1.5e9, 7800.0, 460.0, 0.02
     base = Perzyna(K, G, sy, hardening=H, tau0=1e-3, sigma_ref=100e6, m=2.0)
-    law = AdiabaticPerzyna(K, G, Constant(sy, "Pa", "synthetic", positive=True), H, 1e-3, 100e6, 2.0, 1.0, rho,
-                           Constant(cp, CP_UNITS[0], "synthetic", positive=True), T0)
+    law = AdiabaticPerzyna(K, G, Constant(sy, "Pa", "synthetic", positive=True), H, 1e-3, 100e6, 2.0, rho,
+                           Constant(cp, CP_UNITS[0], "synthetic", positive=True), 1.0, T0)
     m = cube(0.0)
     m.fix("right", "x", eps, "pull")
     one = PartHistory(m, law).run({"pull": ramp()}, 0.005, {"end": 1.0})

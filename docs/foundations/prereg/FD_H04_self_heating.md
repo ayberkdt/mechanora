@@ -35,3 +35,12 @@ Balance of energy in every test above: 1e-9 of the largest term (TM7: 1e-8).
 **What the tests can show.** That the equations are solved. How much of the plastic work becomes heat has to be measured for each metal; no experiment is compared.
 
 **Not here.** Large strains (necks, shear bands), stiffness and yield stress that depend on the temperature, contact and friction heat, latent heat, inertia.
+
+## Added after the first run, before its own first run
+
+TM4 at the early time and in the thickness is limited by 80 steps of first order. TM9 expected order 3 for the temperature of quadratic cells. That was wrong: without conduction the temperature is as accurate as the stress that heats it, and that is of order 2.
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| TM14 | the layer of TM4 with 160 and 320 steps: temperature at both times, thickness; order | 1 %; 1e-3; 1 ± 0.15 | the limits of TM4 |
+| TM15 | the made-up solution with the conductivity 45 and 4.5e8 W/(m K), Q9 and T6: orders of the displacement and of the temperature | 3 and 2; 3 and 3, less 0.25 | the heat that is conducted smooths what the stresses leave |
