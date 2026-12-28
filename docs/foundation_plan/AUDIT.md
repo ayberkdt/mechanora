@@ -6,10 +6,10 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
-| MISSING | yok | 18 | 1 |
+| MISSING | yok | 18 | 0 |
 | PARTIAL | bir bölümü var | 56 | 0 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 83 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 84 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -24,9 +24,9 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G3 | dinamik ve ölçek | 21 / 21 | açık |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 15 / 15 | açık |
 | G5 | tasarım | 11 / 11 | açık |
-| G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
+| G6 | tam doğrulama ve altı gösterim | 2 / 2 | açık |
 
-Önkoşulları bitmiş işler, planın sırasıyla: V08.
+Önkoşulları bitmiş işler, planın sırasıyla: yok.
 
 ## Denetimde koşulan iddialar
 
@@ -1067,7 +1067,7 @@ G5 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: O01, O03
 
 ## WP12 — Verification, Validation, Data and Scientific Assurance
 
-1 MISSING, 7 EXISTING_VERIFIED.
+8 EXISTING_VERIFIED.
 
 ### V01 — Baseline audit and capability reconciliation
 
@@ -1158,7 +1158,11 @@ G6 · **EXISTING_VERIFIED** · önkoşul: V03, V05, O07
 
 ### V08 — Integrated demonstrators and validation freeze
 
-G6 · **MISSING** · önkoşul: V07, O04, O05, O06, E07, L05
+G6 · **MISSING → EXISTING_VERIFIED** · önkoşul: V07, O04, O05, O06, E07, L05
 
-- **Var:** Uydu paneli ve aşırı yüklenen braket ayrı örnekler.
-- **Eksik:** altı bütünleşik gösterimin hiçbiri yok.
+- **Var:** `examples/demonstrators/` (altı betik, donmuş sayı ve hedef dosyaları), raporları `docs/foundation_plan/demos/`; `base_motion(follow=)`; düzensiz ağda `Bearing`; yükü sıfıra dönen sürtünmeli cıvata.
+- **Eksik:** hiçbir gösterimde ölçüm yok; dosyalarda `open` olarak yazılı alanlar: A'da cıvata ve altı eksenli sarsma, B'de panel burkulması ve ok açılı kanatta sağanak, C'de petek çekirdek ve yüzey ayrılması, D'de ısıl çevrim ve ömür, E'de yorulma (cıvata verisi yok) ve diş, F'de üretim payına dayanıklı tasarım (dış çizgi biraz içeri alınınca parça ikiye ayrılıyor).
+- **Bu programda:** Altı parça (cihaz taşıyıcısı, kompozit kanat, sandviç panel, diskli mil, cıvatalı bağlantı, eniyilenmiş braket) donmuş sayı ve hedeflerle yükten tasarıma kadar koştu: 77 hedefin 70'i tuttu. Başka programlar aynı ağda: CalculiX dört dönme hareketinde % 0,03, taşıyıcı ve panelde yedi hane, braketin parçasında 2e-7; PanelAero çırpınma hızında % 0,25. Kaçan yedi hedef: dengeli dizilimin bağı 0,55 (sınır 0,5), kritik hız kaba ağdan % 6,4 farklı (% 5), geriye yatma hareketi elle formülün % 8,4 altında (% 5), çekme bırakılınca cıvatada % 4,3 kayıp (% 2; CalculiX de aynı kaybı veriyor), sürtünmeli temasta CalculiX ile yer değiştirme % 5,5 (% 3; sürtünmesiz % 0,8), uzaydaki cıvatanın kısalması % 5,4 (% 2; hücreler kaba), braketin en iyilik artığı % 19 (% 2). Kütüphanede beş hata bulundu ve düzeltildi. Karar: PASS.
+- Dilim: [FD_V08_demonstrators](../foundations/prereg/FD_V08_demonstrators.md)
+- Kod: `fem/base_motion.py:base_motion`, `fem/rotating.py:RotatingStructure`, `fem/mesh/touching.py:solve_touching`, `optimization/returned_part.py:hold_on_the_part`
+- Test: `test_demonstrators.py`, `test_base_motion.py`, `test_rotating.py`, `test_connections.py`, `test_touching.py`, `test_limit_states_of_a_design.py`

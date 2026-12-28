@@ -61,3 +61,53 @@ A target that is met on the reduced size and missed on the full one. A number of
 ## Not here
 
 Measurements of any of the six parts. None was built. No target says that a part may be used.
+
+## Result
+
+Runs: `docs/olcumler/fd_v08_ilk_kosu.txt`; reports of the full size: [demonstrators](../../foundation_plan/demos/README.md).
+
+| | Targets | Met | Missed | What was missed |
+|---|---|---|---|---|
+| A | 13 | 13 | | |
+| B | 14 | 12 | B3, B6 | the balanced plies have 0.55 of the bending-twist coupling of the tailored ones, 0.5 were allowed; the lowest critical speed changes by 6.4 % from the coarser meshes to these, 5 % were allowed |
+| C | 11 | 11 | | |
+| D | 13 | 12 | D4 | the backward tilting is 8.4 % below the formula by hand, 5 % were allowed |
+| E | 15 | 12 | E7, E9, E11 | after the pull was let go the bolt has 4.3 % less tension, 2 % were allowed; displacements in CalculiX differ by 5.5 %, 3 % were allowed; the shortening in space is 5.4 % smaller than that of the body of revolution, 2 % were allowed |
+| F | 11 | 10 | F4 | the last design misses the conditions of an optimum by 19 %, 2 % were allowed |
+
+| ID | Measured | Verdict |
+|---|---|---|
+| VD1 | as said, after a zero beside a zero had passed | met after the correction |
+| VD2 | equal | met |
+| VD3 | Python 3.11 with NumPy 1.26 in another installation: every digit the same. Python 3.13 with NumPy 2.5 and SciPy 1.18: A to E within 1.1e-8, their verdicts the same; F ends at another design, its worst value on the part is 0.857 beside 0.926 | met for A to E, **missed for F** with other versions |
+| VD4 | turning felt 4e-17 (plain mean 0.23 beside the axis); critical speed 0.27 % beside that with all nodes | met (later) |
+| VD5 | in balance to 1.4e-14 | met (later) |
+| VD6 | 1.8e-10 | met (later) |
+| VD7 | cone of friction 1.1e-12, first run 9.2e-9; the same state with and without the slower method to 9.2e-14 | met after the correction |
+| VD8 | equal to all digits | met (later) |
+
+**What the missed ones say.**
+
+- B3: plies of +45 and -45 degrees at different heights couple bending and twist too. The expectation was wrong, not the wing.
+- B6: the speed is not yet free of the mesh. The step to a still finer one is expected to be smaller, and was not taken.
+- D4: the formula clamps the shaft at the face of the disc. In the solid the shaft gives way inside the disc, too. CalculiX has the same four frequencies to 0.03 % on the same mesh, so it is the formula.
+- E7: friction between the plates and under the head holds on to a part of the way. CalculiX comes to 17.17 kN, ours to 17.22 kN of the 18 kN (E14); without friction nothing is lost. The expectation was wrong.
+- E9: 4.2 % on the coarse and 5.5 % on the fine mesh. With friction the contact between surfaces of the other program stops, and only its older one of nodes on surfaces gets through. Without friction the better one runs, and there the two come closer with the mesh, 1.4 and 0.8 % (E15). The tension of the bolt agrees to 0.4 % in all states with friction.
+- E11: the cells in space are five times as long. On a body of revolution with such cells the shortening is 0.04363 mm, 1.1 % from the 0.04316 mm in space.
+- F4: every limit holds on the part, but the run ended by its count of iterations. It is a good bracket, not the lightest one.
+
+**What the demonstrators found in the library**, all of it repaired before the numbers above, each with a test of its own:
+
+1. A bolted joint with friction whose loads had come back to nothing was refused (E; VD5).
+2. With friction 0.1 or 0.2 the choice of nodes that stick and slide went round in a circle, and the joint was refused (E; VD7).
+3. A bearing on an irregular mesh held the turning of the shaft (D; VD4).
+4. The base motion of a part with a rigid face left the face where it was: the stress of the sheet and the motion of the box were wrong without a word (A; VD6). It was found because the first report compared 0 with 0.
+5. The rounds that correct a stress on the finished part forgot at once what they had corrected. The notch came back in every second round, and which round held was luck: of three runs, on two sizes and with two sets of versions, four rounds were enough in one. Now a factor does not fall any more, and in all four runs a part holds after three or four corrections (F; VD8).
+
+Two gaps were found and stay open: no gust on a wing whose strips do not meet it at once, and no bodies at points in the files for CalculiX.
+
+**Falsifiers.** One spoke: E9 moves away from CalculiX as the mesh gets finer. What was found about it stands above; a contact between surfaces with friction in another program is still to be compared. No target is met on the reduced size and missed on the full one.
+
+**Another environment.** The first try with Python 3.13 had five of the six against it. In B the push was 0.001 in every mode, and the signs of modes are those of the eigenvalue solver: the script was wrong. In C, D and E numbers that are errors themselves, 1e-9 and the like, were held against each other as if they were results; the test now compares their verdicts, and everything else as registered. F is different: its run ends by its count of iterations, and what it has then follows the rounding errors. With other versions the second part has 1.62 times the allowed stress in place of 1.14, and five rounds are needed in place of four. The part that holds has the same area to 0.7 % and the same verdicts, but the 5 % that were registered are missed, and the test says so (xfail with other versions than those of the report).
+
+**State of V08.** The criterion of the plan is met: six demonstrators on frozen numbers, each with numbers from outside, targets met or missed as written, and the fields that are not there named. Simulation only: nothing was built or measured, no data were held back because there are none, and no part may be used on the strength of this.

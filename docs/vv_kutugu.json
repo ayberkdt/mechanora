@@ -3380,6 +3380,13 @@
    "backend": "calculix",
    "covers": "göçme yüküne göre tasarlanan kemerler başka bir programda tuğlalarla",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_demonstrators.py",
+   "site": "pytest.xfail(f\"missed as registered with other versions than those of the report, whose run follows the rounding errors: {missed[:3]}\")",
+   "backend": "raporların ortamı (Python 3.11, NumPy 1.26, SciPy 1.12)",
+   "covers": "F gösteriminin küçük boyunun başka sürümlerle aynı sayıyı %5 içinde vermesi: koşu yineleme sayısıyla bitiyor, yuvarlama hataları onu başka bir tasarıma götürüyor. Raporun sürümlerinde eşiklerin tümü aranır, başka sürümlerde tutmayan eşik xfail olarak raporlanır",
+   "status_when_skipped": "XFAIL (raporlanır)"
   }
  ]
 }

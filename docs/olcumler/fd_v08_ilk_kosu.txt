@@ -1,0 +1,416 @@
+# V08, ilk kosu (kucuk boy), 28 Aralik 2026
+## a_equipment_support
+Traceback (most recent call last):
+  File "/home/claude/toporlogy/examples/demonstrators/a_equipment_support.py", line 189, in <module>
+    main("a_equipment_support", run)
+  File "/home/claude/toporlogy/examples/demonstrators/common.py", line 161, in main
+    run(d)
+  File "/home/claude/toporlogy/examples/demonstrators/a_equipment_support.py", line 111, in run
+    R = np.asarray(a.outcome.solution.reaction("seat", k)["force"], float)
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+TypeError: tuple indices must be integers or slices, not str
+EXIT 1
+## b_aeroelastic_wing
+[b_aeroelastic_wing] airfoil on two springs: 0.2 s
+[b_aeroelastic_wing] plies: 0.1 s
+[b_aeroelastic_wing] steady air: 0.0 s
+[b_aeroelastic_wing] critical speeds: 4.9 s
+[b_aeroelastic_wing] motions one by one: 0.3 s
+[b_aeroelastic_wing] after a push: 0.0 s
+Traceback (most recent call last):
+  File "/home/claude/toporlogy/examples/demonstrators/b_aeroelastic_wing.py", line 153, in <module>
+    main("b_aeroelastic_wing", run)
+  File "/home/claude/toporlogy/examples/demonstrators/common.py", line 161, in main
+    run(d)
+  File "/home/claude/toporlogy/examples/demonstrators/b_aeroelastic_wing.py", line 131, in run
+    r = wing.in_stream(k).response(speed, RHO, t, gust=shape)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/toporlogy/src/toporlogy/fem/aeroelastic.py", line 530, in response
+    raise ValueError("this model has no forces of a gust")
+ValueError: this model has no forces of a gust
+EXIT 1
+## c_sandwich_panel
+Traceback (most recent call last):
+  File "/home/claude/toporlogy/examples/demonstrators/c_sandwich_panel.py", line 189, in <module>
+    main("c_sandwich_panel", run)
+  File "/home/claude/toporlogy/examples/demonstrators/common.py", line 161, in main
+    run(d)
+  File "/home/claude/toporlogy/examples/demonstrators/c_sandwich_panel.py", line 99, in run
+    w = Strip(P, P["span"])
+        ^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/toporlogy/examples/demonstrators/c_sandwich_panel.py", line 40, in __init__
+    Ef, Ec = f["E"] / (1 - f["nu"] ** 2), c["E"] / (1 - c["nu"] ** 2)
+             ~~~~~~~^~~~~~~~~~~~~~~~~~~~
+TypeError: unsupported operand type(s) for /: 'str' and 'float'
+EXIT 1
+## d_rotating_component
+Traceback (most recent call last):
+  File "/home/claude/toporlogy/examples/demonstrators/d_rotating_component.py", line 232, in <module>
+    main("d_rotating_component", run)
+  File "/home/claude/toporlogy/examples/demonstrators/common.py", line 161, in main
+    run(d)
+  File "/home/claude/toporlogy/examples/demonstrators/d_rotating_component.py", line 166, in run
+    cold = rotor.turning(steel["E"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/toporlogy/examples/demonstrators/d_rotating_component.py", line 61, in turning
+    return RotatingStructure(self.modal, E, self.P["steel"]["rho"], bearings=bearings, point=(0.0, 0.0, 0.0))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/toporlogy/src/toporlogy/fem/rotating.py", line 191, in __init__
+    self._pins = determinate_supports(L) if L.shape[1] else np.zeros(0, np.int64)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/toporlogy/src/toporlogy/fem/body_motion.py", line 81, in determinate_supports
+    raise ValueError("these nodes cannot hold the body: there are too few of them, or they lie on a line")
+ValueError: these nodes cannot hold the body: there are too few of them, or they lie on a line
+EXIT 1
+## e_bolted_connection
+Traceback (most recent call last):
+  File "/home/claude/toporlogy/examples/demonstrators/e_bolted_connection.py", line 197, in <module>
+    main("e_bolted_connection", run)
+  File "/home/claude/toporlogy/examples/demonstrators/common.py", line 161, in main
+    run(d)
+  File "/home/claude/toporlogy/examples/demonstrators/e_bolted_connection.py", line 145, in run
+    d.put("balance error", max(max(q["force error"], q["moment error"]) for q in map(s.balance, states)))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/toporlogy/examples/demonstrators/e_bolted_connection.py", line 145, in <genexpr>
+    d.put("balance error", max(max(q["force error"], q["moment error"]) for q in map(s.balance, states)))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/toporlogy/src/toporlogy/fem/mesh/model.py", line 1697, in balance
+    c = self._c(case)
+        ^^^^^^^^^^^^^
+  File "/home/claude/toporlogy/src/toporlogy/fem/mesh/model.py", line 1614, in _c
+    raise ModelError(f"no load case {case!r}; there are {', '.join(self.names)}")
+toporlogy.fem.mesh.model.ModelError: no load case 'back'; there are tighten, pull, let go, pull 0.25, pull 0.75, pull 1.5
+EXIT 1
+## f_optimized_bracket
+
+
+# A tam boy, taban hareketi duzeltilmeden once: A7 0'i 0'la karsilastirip gecti
+[a_equipment_support] static: 8.4 s
+[a_equipment_support] another program: 6.6 s
+[a_equipment_support] modes: 3.8 s
+[a_equipment_support] reduced model: 112.1 s
+[a_equipment_support] shaken: 4.3 s
+[a_equipment_support] lighter: 110.6 s
+[a_equipment_support] PASS: {'PASS': 13, 'FAIL': 0, 'NOT VERIFIED': 0}; /tmp/v08/full/a_equipment_support/report.md
+EXIT 0
+
+# kucuk boy, duzeltmelerden sonra
+## a_equipment_support
+[a_equipment_support] static: 2.3 s
+[a_equipment_support] another program: 2.2 s
+[a_equipment_support] modes: 1.1 s
+[a_equipment_support] reduced model: 16.0 s
+[a_equipment_support] shaken: 1.0 s
+[a_equipment_support] lighter: 86.9 s
+[a_equipment_support] PASS: {'PASS': 13, 'FAIL': 0, 'NOT VERIFIED': 0}; /tmp/v08/reduced/a_equipment_support/report.md
+EXIT 0
+## b_aeroelastic_wing
+[b_aeroelastic_wing] airfoil on two springs: 0.4 s
+[b_aeroelastic_wing] plies: 0.2 s
+[b_aeroelastic_wing] steady air: 0.0 s
+[b_aeroelastic_wing] critical speeds: 12.4 s
+[b_aeroelastic_wing] motions one by one: 1.0 s
+[b_aeroelastic_wing] after a push: 0.1 s
+[b_aeroelastic_wing] gust: 9.8 s
+[b_aeroelastic_wing] another program: 1.9 s
+[b_aeroelastic_wing] FAIL: {'PASS': 12, 'FAIL': 2, 'NOT VERIFIED': 0}; /tmp/v08/reduced/b_aeroelastic_wing/report.md
+    B3 FAIL: bending-twist coupling D16/D11 of the balanced plies over that of the tailored ones: 0.5508934572461623 at most 0.5 None
+    B6 FAIL: tailored: lowest speed on this mesh and on the next coarser one: 1.0353242943284862 within 0.05 0.8260684674560005
+EXIT 0
+## c_sandwich_panel
+[c_sandwich_panel] bent: 0.1 s
+[c_sandwich_panel] another program: 0.2 s
+[c_sandwich_panel] one warm face: 0.1 s
+[c_sandwich_panel] modes: 0.1 s
+[c_sandwich_panel] pressed: 0.5 s
+[c_sandwich_panel] wrinkled: 1.0 s
+[c_sandwich_panel] heard: 5.3 s
+[c_sandwich_panel] PASS: {'PASS': 11, 'FAIL': 0, 'NOT VERIFIED': 0}; /tmp/v08/reduced/c_sandwich_panel/report.md
+EXIT 0
+## d_rotating_component
+[d_rotating_component] cold shaft: 28.3 s
+[d_rotating_component] whirl: 16.9 s
+[d_rotating_component] whirl in another program: 11.3 s
+[d_rotating_component] warm shaft: 9.0 s
+[d_rotating_component] disc: 0.0 s
+[d_rotating_component] disc in another program: 0.2 s
+[d_rotating_component] hold: 0.3 s
+[d_rotating_component] FAIL: {'PASS': 12, 'FAIL': 1, 'NOT VERIFIED': 0}; /tmp/v08/reduced/d_rotating_component/report.md
+    D4 FAIL: backward tilting there: 2915.6322367134017 within 0.05 3171.254966204353
+EXIT 0
+## e_bolted_connection
+[e_bolted_connection] tightened, pulled, let go: 1.1 s
+[e_bolted_connection] coarser: 0.4 s
+[e_bolted_connection] another program: 10.2 s
+[e_bolted_connection] without friction: 15.1 s
+[e_bolted_connection] pushed aside: 78.3 s
+[e_bolted_connection] other friction: 0.0 s
+[e_bolted_connection] FAIL: {'PASS': 11, 'FAIL': 4, 'NOT VERIFIED': 0}; /tmp/v08/reduced/e_bolted_connection/report.md
+    E7 FAIL: tension after the pull is let go against that before it: 17219.44177998351 within 0.02 18000.0
+    E15 FAIL: the joint without friction in CalculiX, contact between surfaces: largest difference of the displacements in four states; added to explain E9, its numbers were known: 0.013701085800465418 at most 0.01 None
+    E9 FAIL: displacements in CalculiX, tightened and pulled: largest difference over the largest: 0.04152042030727789 at most 0.03 None
+    E11 FAIL: shortening of the bolt in space against that of the body of revolution: 0.04316722100262869 within 0.02 0.0450479790169394
+EXIT 0
+## f_optimized_bracket
+[f_optimized_bracket] lightest design and its part: 122.8 s
+    part.msh 4a04260e71abaded, design 54ce8311db89783e
+[f_optimized_bracket] the part by itself: 23.2 s
+[f_optimized_bracket] outline a little outside and inside: 4.2 s
+[f_optimized_bracket] stiffest bracket of the same area: 22.9 s
+[f_optimized_bracket] another program: 0.7 s
+[f_optimized_bracket] FAIL: {'PASS': 9, 'FAIL': 2, 'NOT VERIFIED': 0}; /tmp/v08/reduced/f_optimized_bracket/report.md
+    F4 FAIL: conditions of first order that the last design misses, whatever its last step was: 0.1771299588787781 at most 0.02 None
+    F9 FAIL: narrowest gap of the part: 0.5659774987037943 at least 1 None
+EXIT 0
+
+# tam boy
+## a_equipment_support
+[a_equipment_support] static: 15.5 s
+[a_equipment_support] another program: 15.1 s
+[a_equipment_support] modes: 7.8 s
+[a_equipment_support] reduced model: 171.6 s
+[a_equipment_support] shaken: 4.4 s
+[a_equipment_support] lighter: 85.4 s
+[a_equipment_support] PASS: {'PASS': 13, 'FAIL': 0, 'NOT VERIFIED': 0}; /tmp/v08/full/a_equipment_support/report.md
+EXIT 0
+## b_aeroelastic_wing
+[b_aeroelastic_wing] airfoil on two springs: 0.4 s
+[b_aeroelastic_wing] plies: 0.1 s
+[b_aeroelastic_wing] steady air: 0.1 s
+[b_aeroelastic_wing] critical speeds: 24.5 s
+[b_aeroelastic_wing] motions one by one: 0.9 s
+[b_aeroelastic_wing] after a push: 0.1 s
+[b_aeroelastic_wing] gust: 17.5 s
+[b_aeroelastic_wing] another program: 1.9 s
+[b_aeroelastic_wing] designs found again: 596.7 s
+[b_aeroelastic_wing] FAIL: {'PASS': 12, 'FAIL': 2, 'NOT VERIFIED': 0}; /tmp/v08/full/b_aeroelastic_wing/report.md
+    B3 FAIL: bending-twist coupling D16/D11 of the balanced plies over that of the tailored ones: 0.5508934572461623 at most 0.5 None
+    B6 FAIL: tailored: lowest speed on this mesh and on the next coarser one: 1.0490873449808666 within 0.05 0.9859058733567736
+EXIT 0
+## c_sandwich_panel
+[c_sandwich_panel] bent: 0.4 s
+[c_sandwich_panel] another program: 0.9 s
+[c_sandwich_panel] one warm face: 0.2 s
+[c_sandwich_panel] modes: 0.4 s
+[c_sandwich_panel] pressed: 2.3 s
+[c_sandwich_panel] wrinkled: 3.6 s
+[c_sandwich_panel] heard: 31.2 s
+[c_sandwich_panel] PASS: {'PASS': 11, 'FAIL': 0, 'NOT VERIFIED': 0}; /tmp/v08/full/c_sandwich_panel/report.md
+EXIT 0
+## d_rotating_component
+[d_rotating_component] cold shaft: 57.5 s
+[d_rotating_component] whirl: 52.3 s
+[d_rotating_component] whirl in another program: 17.6 s
+[d_rotating_component] warm shaft: 14.9 s
+[d_rotating_component] disc: 0.0 s
+[d_rotating_component] disc in another program: 0.1 s
+[d_rotating_component] hold: 0.3 s
+[d_rotating_component] FAIL: {'PASS': 12, 'FAIL': 1, 'NOT VERIFIED': 0}; /tmp/v08/full/d_rotating_component/report.md
+    D4 FAIL: backward tilting there: 2904.955110631975 within 0.05 3173.039539507115
+EXIT 0
+## e_bolted_connection
+[e_bolted_connection] tightened, pulled, let go: 3.0 s
+[e_bolted_connection] coarser: 0.9 s
+[e_bolted_connection] another program: 83.9 s
+[e_bolted_connection] without friction: 84.6 s
+[e_bolted_connection] pushed aside: 834.7 s
+[e_bolted_connection] other friction: 844.5 s
+[e_bolted_connection] FAIL: {'PASS': 12, 'FAIL': 3, 'NOT VERIFIED': 0}; /tmp/v08/full/e_bolted_connection/report.md
+    E7 FAIL: tension after the pull is let go against that before it: 17222.64026938563 within 0.02 18000.0
+    E9 FAIL: displacements in CalculiX, tightened and pulled: largest difference over the largest: 0.05461972841648881 at most 0.03 None
+    E11 FAIL: shortening of the bolt in space against that of the body of revolution: 0.04316286466882739 within 0.02 0.04563580071750589
+EXIT 0
+## f_optimized_bracket
+/home/claude/toporlogy/src/toporlogy/optimization/study.py:482: ObjectiveWeightWarning: GCMMA: the multiplier of a constraint that can be met reached the penalty c = 1000; the weight of the objective was reduced by 1e-02. Its first value, by which it is divided, was probably close to zero
+  return self._run(x0, max_iter, tol, feasibility_tol, callback, checkpoint, int(checkpoint_every), resume,
+[f_optimized_bracket] lightest design and its part: 212.3 s
+    part.msh 65626776d9cda854, design ff00176fec926392
+[f_optimized_bracket] the part by itself: 72.9 s
+[f_optimized_bracket] outline a little outside and inside: 9.6 s
+[f_optimized_bracket] stiffest bracket of the same area: 57.4 s
+[f_optimized_bracket] another program: 1.3 s
+[f_optimized_bracket] FAIL: {'PASS': 10, 'FAIL': 1, 'NOT VERIFIED': 0}; /tmp/v08/full/f_optimized_bracket/report.md
+    F4 FAIL: conditions of first order that the last design misses, whatever its last step was: 0.1929727914211933 at most 0.02 None
+EXIT 0
+
+# baska ortamlarda (VD3)
+## Python 3.11, NumPy 1.26 (venv311)
+[x] FAIL: {'PASS': 3, 'FAIL': 3, 'NOT VERIFIED': 5}; /tmp/pytest-of-root/pytest-2777/test_vd1_a_report_does_not_fla0/out/report.md
+    T1 FAIL: w: 1.0 within 0.01 1.02
+    T2 NOT VERIFIED: w: 1.0 within 0.5 None
+    T3 NOT VERIFIED: w: None at most 1 None
+    T4 NOT VERIFIED: w: nan at most 1 None
+    T5 FAIL: w: 0.95 at most 1 None
+    T6 FAIL: w: 0.95 at least 0.9 None
+    T9 NOT VERIFIED: w: nan within 10 1.005
+    T10 NOT VERIFIED: w: 0.0 within 1 0.0
+VD1 ['PASS', 'FAIL', 'NOT VERIFIED', 'NOT VERIFIED', 'NOT VERIFIED', 'FAIL', 'FAIL', 'PASS', 'PASS', 'NOT VERIFIED', 'NOT VERIFIED']
+[x] PASS: {'PASS': 1, 'FAIL': 0, 'NOT VERIFIED': 0}; /tmp/pytest-of-root/pytest-2777/test_vd1_a_report_does_not_fla0/out/report.md
+[x] NOT VERIFIED: {'PASS': 0, 'FAIL': 0, 'NOT VERIFIED': 1}; /tmp/pytest-of-root/pytest-2777/test_vd1_a_report_does_not_fla0/out/report.md
+    T NOT VERIFIED: w: None at most 2 None
+.......[a_equipment_support] static: 2.9 s
+[a_equipment_support] another program: 2.9 s
+[a_equipment_support] modes: 2.1 s
+[a_equipment_support] reduced model: 16.5 s
+[a_equipment_support] shaken: 1.5 s
+[a_equipment_support] lighter: 87.2 s
+[a_equipment_support] PASS: {'PASS': 13, 'FAIL': 0, 'NOT VERIFIED': 0}; /tmp/pytest-of-root/pytest-2777/test_vd3_the_reduced_size_agai0/report.md
+VD3 a_equipment_support ('static index', 3.5442826901543538e-12) {}
+.[b_aeroelastic_wing] airfoil on two springs: 0.2 s
+[b_aeroelastic_wing] plies: 0.1 s
+[b_aeroelastic_wing] steady air: 0.0 s
+[b_aeroelastic_wing] critical speeds: 5.0 s
+[b_aeroelastic_wing] motions one by one: 0.3 s
+[b_aeroelastic_wing] after a push: 0.0 s
+[b_aeroelastic_wing] gust: 3.0 s
+[b_aeroelastic_wing] another program: 0.5 s, left out: PanelAero is not installed
+[b_aeroelastic_wing] FAIL: {'PASS': 11, 'FAIL': 2, 'NOT VERIFIED': 1}; /tmp/pytest-of-root/pytest-2777/test_vd3_the_reduced_size_agai1/report.md
+    B3 FAIL: bending-twist coupling D16/D11 of the balanced plies over that of the tailored ones: 0.5508934572461623 at most 0.5 None
+    B6 FAIL: tailored: lowest speed on this mesh and on the next coarser one: 1.0353242943284862 within 0.05 0.8260684674560005
+    B13 NOT VERIFIED: flutter speed with the doublets of PanelAero on the same panels: 31.059728829854585 within 0.02 None
+VD3 b_aeroelastic_wing ('', 0.0) {'B3': 'FAIL', 'B6': 'FAIL'}
+.[c_sandwich_panel] bent: 0.1 s
+[c_sandwich_panel] another program: 0.2 s
+[c_sandwich_panel] one warm face: 0.1 s
+[c_sandwich_panel] modes: 0.1 s
+[c_sandwich_panel] pressed: 0.5 s
+[c_sandwich_panel] wrinkled: 0.9 s
+[c_sandwich_panel] heard: 5.3 s
+[c_sandwich_panel] PASS: {'PASS': 11, 'FAIL': 0, 'NOT VERIFIED': 0}; /tmp/pytest-of-root/pytest-2777/test_vd3_the_reduced_size_agai2/report.md
+VD3 c_sandwich_panel ('', 0.0) {}
+.[d_rotating_component] cold shaft: 19.8 s
+[d_rotating_component] whirl: 9.8 s
+[d_rotating_component] whirl in another program: 6.9 s
+[d_rotating_component] warm shaft: 6.2 s
+[d_rotating_component] disc: 0.0 s
+[d_rotating_component] disc in another program: 0.1 s
+[d_rotating_component] hold: 0.2 s
+[d_rotating_component] FAIL: {'PASS': 12, 'FAIL': 1, 'NOT VERIFIED': 0}; /tmp/pytest-of-root/pytest-2777/test_vd3_the_reduced_size_agai3/report.md
+    D4 FAIL: backward tilting there: 2915.6322367134017 within 0.05 3171.254966204353
+VD3 d_rotating_component ('', 0.0) {'D4': 'FAIL'}
+.[e_bolted_connection] tightened, pulled, let go: 0.5 s
+[e_bolted_connection] coarser: 0.3 s
+[e_bolted_connection] another program: 10.3 s
+[e_bolted_connection] without friction: 13.2 s
+[e_bolted_connection] pushed aside: 71.1 s
+[e_bolted_connection] other friction: 0.0 s
+[e_bolted_connection] FAIL: {'PASS': 11, 'FAIL': 4, 'NOT VERIFIED': 0}; /tmp/pytest-of-root/pytest-2777/test_vd3_the_reduced_size_agai4/report.md
+    E7 FAIL: tension after the pull is let go against that before it: 17219.44177998351 within 0.02 18000.0
+    E15 FAIL: the joint without friction in CalculiX, contact between surfaces: largest difference of the displacements in four states; added to explain E9, its numbers were known: 0.013701085800465418 at most 0.01 None
+    E9 FAIL: displacements in CalculiX, tightened and pulled: largest difference over the largest: 0.04152042030727789 at most 0.03 None
+    E11 FAIL: shortening of the bolt in space against that of the body of revolution: 0.04316722100262869 within 0.02 0.0450479790169394
+VD3 e_bolted_connection ('', 0.0) {'E7': 'FAIL', 'E15': 'FAIL', 'E9': 'FAIL', 'E11': 'FAIL'}
+.[f_optimized_bracket] lightest design and its part: 102.0 s
+    part.msh 4a04260e71abaded, design 54ce8311db89783e
+[f_optimized_bracket] the part by itself: 18.2 s
+[f_optimized_bracket] outline a little outside and inside: 4.5 s
+[f_optimized_bracket] stiffest bracket of the same area: 21.6 s
+[f_optimized_bracket] another program: 0.6 s
+[f_optimized_bracket] FAIL: {'PASS': 9, 'FAIL': 2, 'NOT VERIFIED': 0}; /tmp/pytest-of-root/pytest-2777/test_vd3_the_reduced_size_agai5/report.md
+    F4 FAIL: conditions of first order that the last design misses, whatever its last step was: 0.1771299588787781 at most 0.02 None
+    F9 FAIL: narrowest gap of the part: 0.5659774987037943 at least 1 None
+VD3 f_optimized_bracket ('', 0.0) {'F4': 'FAIL', 'F9': 'FAIL'}
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+13 passed in 415.39s (0:06:55)
+EXIT 0
+## Python 3.13 (venv)
+[x] FAIL: {'PASS': 3, 'FAIL': 3, 'NOT VERIFIED': 5}; /tmp/pytest-of-root/pytest-2778/test_vd1_a_report_does_not_fla0/out/report.md
+    T1 FAIL: w: 1.0 within 0.01 1.02
+    T2 NOT VERIFIED: w: 1.0 within 0.5 None
+    T3 NOT VERIFIED: w: None at most 1 None
+    T4 NOT VERIFIED: w: nan at most 1 None
+    T5 FAIL: w: 0.95 at most 1 None
+    T6 FAIL: w: 0.95 at least 0.9 None
+    T9 NOT VERIFIED: w: nan within 10 1.005
+    T10 NOT VERIFIED: w: 0.0 within 1 0.0
+VD1 ['PASS', 'FAIL', 'NOT VERIFIED', 'NOT VERIFIED', 'NOT VERIFIED', 'FAIL', 'FAIL', 'PASS', 'PASS', 'NOT VERIFIED', 'NOT VERIFIED']
+[x] PASS: {'PASS': 1, 'FAIL': 0, 'NOT VERIFIED': 0}; /tmp/pytest-of-root/pytest-2778/test_vd1_a_report_does_not_fla0/out/report.md
+[x] NOT VERIFIED: {'PASS': 0, 'FAIL': 0, 'NOT VERIFIED': 1}; /tmp/pytest-of-root/pytest-2778/test_vd1_a_report_does_not_fla0/out/report.md
+    T NOT VERIFIED: w: None at most 2 None
+.......[a_equipment_support] static: 1.8 s
+[a_equipment_support] another program: 1.9 s
+[a_equipment_support] modes: 1.1 s
+[a_equipment_support] reduced model: 9.8 s
+[a_equipment_support] shaken: 0.9 s
+[a_equipment_support] lighter: 64.6 s
+[a_equipment_support] PASS: {'PASS': 13, 'FAIL': 0, 'NOT VERIFIED': 0}; /tmp/pytest-of-root/pytest-2778/test_vd3_the_reduced_size_agai0/report.md
+VD3 a_equipment_support ('', 0.0) {} []
+.[b_aeroelastic_wing] airfoil on two springs: 0.2 s
+[b_aeroelastic_wing] plies: 0.1 s
+[b_aeroelastic_wing] steady air: 0.0 s
+[b_aeroelastic_wing] critical speeds: 5.6 s
+[b_aeroelastic_wing] motions one by one: 0.4 s
+[b_aeroelastic_wing] after a push: 0.0 s
+[b_aeroelastic_wing] gust: 3.4 s
+[b_aeroelastic_wing] another program: 0.6 s, left out: PanelAero is not installed
+[b_aeroelastic_wing] FAIL: {'PASS': 11, 'FAIL': 2, 'NOT VERIFIED': 1}; /tmp/pytest-of-root/pytest-2778/test_vd3_the_reduced_size_agai1/report.md
+    B3 FAIL: bending-twist coupling D16/D11 of the balanced plies over that of the tailored ones: 0.5508934572461623 at most 0.5 None
+    B6 FAIL: tailored: lowest speed on this mesh and on the next coarser one: 1.0353242943253604 within 0.05 0.8260684674605951
+    B13 NOT VERIFIED: flutter speed with the doublets of PanelAero on the same panels: 31.059728829760815 within 0.02 None
+VD3 b_aeroelastic_wing ('push below', 2.0703550641464648e-10) {'B3': 'FAIL', 'B6': 'FAIL'} []
+.[c_sandwich_panel] bent: 0.0 s
+[c_sandwich_panel] another program: 0.2 s
+[c_sandwich_panel] one warm face: 0.0 s
+[c_sandwich_panel] modes: 0.1 s
+[c_sandwich_panel] pressed: 0.4 s
+[c_sandwich_panel] wrinkled: 0.7 s
+[c_sandwich_panel] heard: 5.2 s
+[c_sandwich_panel] PASS: {'PASS': 11, 'FAIL': 0, 'NOT VERIFIED': 0}; /tmp/pytest-of-root/pytest-2778/test_vd3_the_reduced_size_agai2/report.md
+VD3 c_sandwich_panel ('loss difference', 1.0750329934349136e-08) {} []
+.[d_rotating_component] cold shaft: 16.7 s
+[d_rotating_component] whirl: 11.4 s
+[d_rotating_component] whirl in another program: 11.4 s
+[d_rotating_component] warm shaft: 7.6 s
+[d_rotating_component] disc: 0.0 s
+[d_rotating_component] disc in another program: 0.1 s
+[d_rotating_component] hold: 0.2 s
+[d_rotating_component] FAIL: {'PASS': 12, 'FAIL': 1, 'NOT VERIFIED': 0}; /tmp/pytest-of-root/pytest-2778/test_vd3_the_reduced_size_agai3/report.md
+    D4 FAIL: backward tilting there: 2915.6322366878176 within 0.05 3171.254966188324
+VD3 d_rotating_component ('critical speed coarser', 2.8481437505468757e-11) {'D4': 'FAIL'} []
+.[e_bolted_connection] tightened, pulled, let go: 0.4 s
+[e_bolted_connection] coarser: 0.2 s
+[e_bolted_connection] another program: 12.7 s
+[e_bolted_connection] without friction: 15.4 s
+[e_bolted_connection] pushed aside: 82.2 s
+[e_bolted_connection] other friction: 0.0 s
+[e_bolted_connection] FAIL: {'PASS': 11, 'FAIL': 4, 'NOT VERIFIED': 0}; /tmp/pytest-of-root/pytest-2778/test_vd3_the_reduced_size_agai4/report.md
+    E7 FAIL: tension after the pull is let go against that before it: 17219.441779983383 within 0.02 18000.0
+    E15 FAIL: the joint without friction in CalculiX, contact between surfaces: largest difference of the displacements in four states; added to explain E9, its numbers were known: 0.013701085800434006 at most 0.01 None
+    E9 FAIL: displacements in CalculiX, tightened and pulled: largest difference over the largest: 0.04152042030716907 at most 0.03 None
+    E11 FAIL: shortening of the bolt in space against that of the body of revolution: 0.043167221002627876 within 0.02 0.04504797901694174
+VD3 e_bolted_connection ('shortening, body of revolution on such cells', 3.231594877018077e-11) {'E7': 'FAIL', 'E15': 'FAIL', 'E9': 'FAIL', 'E11': 'FAIL'} []
+.[f_optimized_bracket] lightest design and its part: 82.2 s
+    part.msh 5a3919c6f732a3a6, design e667616be162d5fd
+[f_optimized_bracket] the part by itself: 10.5 s
+[f_optimized_bracket] outline a little outside and inside: 2.6 s
+[f_optimized_bracket] stiffest bracket of the same area: 17.5 s
+[f_optimized_bracket] another program: 0.9 s
+[f_optimized_bracket] FAIL: {'PASS': 9, 'FAIL': 2, 'NOT VERIFIED': 0}; /tmp/pytest-of-root/pytest-2778/test_vd3_the_reduced_size_agai5/report.md
+    F4 FAIL: conditions of first order that the last design misses, whatever its last step was: 0.1583105473071698 at most 0.02 None
+    F9 FAIL: narrowest gap of the part: 0.5649408030943656 at least 1 None
+VD3 f_optimized_bracket ('', 0.0) {'F4': 'FAIL', 'F9': 'FAIL'} ['round 2: worst on the part: 1.14062, here 1.62127', 'round 4: worst on the part: 0.926375, here 1.06206', 'worst on the part: 0.926375, here 0.856761', 'stress on the part: 0.883221, here 0.82871', 'optimality: 0.17713, here 0.158311', 'buckling on the part: 0.0841685, here 0.0913507', 'area at 0.65: 0.0731229, here 0.0781781', 'stre
+x
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_demonstrators.py::test_vd3_the_reduced_size_again[f_optimized_bracket] - missed as registered with other versions than those of the report, whose run follows the rounding errors: ['round 2: worst on the part: 1.14062, here 1.62127', 'round 4: worst on the part: 0.926375, here 1.06206', 'worst on the part: 0.926375, here 0.856761']
+12 passed, 1 xfailed in 369.92s (0:06:09)
+EXIT 0

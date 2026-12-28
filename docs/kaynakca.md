@@ -2,11 +2,11 @@
 
 Bu sayfa `python -m toporlogy.configuration.bibliography --write docs` ile yazılır, elle değiştirilmez.
 
-Kütüphanenin andığı 283 kaynak var. Bunların 5 tanesi baştan sona, 20 tanesi bölüm bölüm okundu; 19 tanesinin yalnız özeti görüldü. 178 tanesi okunmadı, 61 tanesi için ise okunup okunmadığı yazılmamış.
+Kütüphanenin andığı 284 kaynak var. Bunların 5 tanesi baştan sona, 20 tanesi bölüm bölüm okundu; 19 tanesinin yalnız özeti görüldü. 179 tanesi okunmadı, 61 tanesi için ise okunup okunmadığı yazılmamış.
 
 **Okunmamış bir kaynak denklemin dayanağı değildir.** Fikrin kime ait olduğunu söyler; denklem kütüphanede yeniden türetilmiş ya da bağımsız bir sonuçla denenmiştir. Bir kaynağı okuduğunda `src/toporlogy/references/` altındaki kaydında `read` alanını değiştir.
 
-Kaynakların 114 tanesinin DOI'si var. DOI'lerin doğruluğu bir kayıtla karşılaştırılmadı: ağ erişimi olan bir bilgisayarda `ykn refs verify --online --cache .science/refs` bunu yapar, CI da haftada bir çalıştırır (`.github/workflows/sources.yml`). Aynı kayıtlar BibTeX olarak [kaynakca.bib](kaynakca.bib) dosyasında.
+Kaynakların 115 tanesinin DOI'si var. DOI'lerin doğruluğu bir kayıtla karşılaştırılmadı: ağ erişimi olan bir bilgisayarda `ykn refs verify --online --cache .science/refs` bunu yapar, CI da haftada bir çalıştırır (`.github/workflows/sources.yml`). Aynı kayıtlar BibTeX olarak [kaynakca.bib](kaynakca.bib) dosyasında.
 
 | Kaynak | Okunma | Kullanıldığı yer |
 |:---|:---|:---|
@@ -169,6 +169,7 @@ Kaynakların 114 tanesinin DOI'si var. DOI'lerin doğruluğu bir kayıtla karş�
 | **ley_lin_1999**: R. P. Ley, W. Lin, U. Mbanefo (1999). Facesheet Wrinkling in Sandwich Structures. NASA/CR-1999-208994.<br>Table 3 and Eqs. 7-8: wrinkling coefficients k1, k2 | okunup okunmadığı yazılmamış | `toporlogy.core.sandwich.wrinkling_index`; `claim sandwich_in_bending`; `src/toporlogy/configuration/claims.py` |
 | **li_bettess_1997**: L.-Y. Li, P. Bettess (1997). Adaptive finite element methods: a review. Applied Mechanics Reviews 50(10), 581-591. doi:10.1115/1.3101670.<br>optimal mesh criteria: fewest elements for a given error; from memory, not looked up; the formula in use is derived in the code from h^p | okunmadı | `toporlogy.fem.mesh.recovery.refined_sizes` |
 | **likins_1966**: P. W. Likins (1966). Effects of energy dissipation on the free body motions of spacecraft. JPL Technical Report 32-860.<br>a body that loses energy ends in a spin about the axis of its largest moment of inertia; memory, not confirmed | okunmadı | `src/toporlogy/core/rigid_motion.py` |
+| **lions_mercier_1979**: P. L. Lions, B. Mercier (1979). Splitting algorithms for the sum of two nonlinear operators. SIAM Journal on Numerical Analysis 16(6), 964-979. doi:10.1137/0716071.<br>averaged reflections between two sets of conditions, each solved alone; from memory | okunmadı | `toporlogy.fem.mesh.touching._Condensed._apart` |
 | **liu_tovar_2014**: K. Liu, A. Tovar (2014). An efficient 3D topology optimization code written in Matlab. Structural and Multidisciplinary Optimization 50(6):1175-1196. doi:10.1007/s00158-014-1107-x.<br>top3d.m (JUL 2013, GitHub kliu99/Top3d release 1.0, 1/144 erratum included) read on 2026-11-24 and transcribed in tests/toporlogy/published_codes.py; the paper text not read | okunmadı | `toporlogy.fem.elements.ke_h8`; `tests/toporlogy/published_codes.py`; `tests/toporlogy/topo_oracles/topo3d.py`; `tests/toporlogy/topo_oracles/topology.py` ve 2 yer daha |
 | **ma_1993**: Z.-D. Ma, N. Kikuchi, I. Hagiwara (1993). Structural topology and shape optimization for a frequency response problem. Computational Mechanics 13:157-174.<br>dynamic compliance objective; memory, not confirmed | okunmadı | `toporlogy.optimization.harmonic.HarmonicResponse.__call__` |
 | **mace_manconi_2008**: B. R. Mace, E. Manconi (2008). Modelling wave propagation in two-dimensional structures using finite element analysis. Journal of Sound and Vibration 318(4-5):884-902.<br>wave numbers of a frequency from the dynamic stiffness of one cell; memory, not confirmed | okunmadı | `toporlogy.fem.bloch.PeriodicCell.decay` |

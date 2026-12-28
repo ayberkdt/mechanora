@@ -2443,14 +2443,28 @@
   },
   "V08": {
    "before": "MISSING",
-   "now": "MISSING",
-   "has": "Uydu paneli ve aşırı yüklenen braket ayrı örnekler",
-   "missing": "altı bütünleşik gösterimin hiçbiri yok",
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "has": "`examples/demonstrators/` (altı betik, donmuş sayı ve hedef dosyaları), raporları `docs/foundation_plan/demos/`; `base_motion(follow=)`; düzensiz ağda `Bearing`; yükü sıfıra dönen sürtünmeli cıvata",
+   "missing": "hiçbir gösterimde ölçüm yok; dosyalarda `open` olarak yazılı alanlar: A'da cıvata ve altı eksenli sarsma, B'de panel burkulması ve ok açılı kanatta sağanak, C'de petek çekirdek ve yüzey ayrılması, D'de ısıl çevrim ve ömür, E'de yorulma (cıvata verisi yok) ve diş, F'de üretim payına dayanıklı tasarım (dış çizgi biraz içeri alınınca parça ikiye ayrılıyor)",
+   "code": [
+    "fem/base_motion.py:base_motion",
+    "fem/rotating.py:RotatingStructure",
+    "fem/mesh/touching.py:solve_touching",
+    "optimization/returned_part.py:hold_on_the_part"
+   ],
+   "tests": [
+    "test_demonstrators.py",
+    "test_base_motion.py",
+    "test_rotating.py",
+    "test_connections.py",
+    "test_touching.py",
+    "test_limit_states_of_a_design.py"
+   ],
    "claims": [],
    "earlier": [],
-   "slice": ""
+   "slice": "FD_V08_demonstrators",
+   "decision": "PASS",
+   "result": "Altı parça (cihaz taşıyıcısı, kompozit kanat, sandviç panel, diskli mil, cıvatalı bağlantı, eniyilenmiş braket) donmuş sayı ve hedeflerle yükten tasarıma kadar koştu: 77 hedefin 70'i tuttu. Başka programlar aynı ağda: CalculiX dört dönme hareketinde % 0,03, taşıyıcı ve panelde yedi hane, braketin parçasında 2e-7; PanelAero çırpınma hızında % 0,25. Kaçan yedi hedef: dengeli dizilimin bağı 0,55 (sınır 0,5), kritik hız kaba ağdan % 6,4 farklı (% 5), geriye yatma hareketi elle formülün % 8,4 altında (% 5), çekme bırakılınca cıvatada % 4,3 kayıp (% 2; CalculiX de aynı kaybı veriyor), sürtünmeli temasta CalculiX ile yer değiştirme % 5,5 (% 3; sürtünmesiz % 0,8), uzaydaki cıvatanın kısalması % 5,4 (% 2; hücreler kaba), braketin en iyilik artığı % 19 (% 2). Kütüphanede beş hata bulundu ve düzeltildi."
   }
  }
 }

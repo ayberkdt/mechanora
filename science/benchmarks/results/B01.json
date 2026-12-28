@@ -706,7 +706,148 @@
     "git": "45564363603c3f646bedef69b296f9632c5a892f-dirty"
    },
    "before": "a782f1bb5d0ecad7"
+  },
+  {
+   "benchmark": "B01",
+   "manifest": "28e04dfc5cde1544",
+   "registered": {
+    "commit": "72b38105add9c5162834f895e6b623175a6004c5",
+    "date": "2026-12-26T20:38:01+03:00"
+   },
+   "date": "2026-12-28T19:30:33+03:00",
+   "verdict": "PASS",
+   "message": "",
+   "level_of_evidence": "E2",
+   "judged": [
+    {
+     "name": "elongation",
+     "unit": "m",
+     "metric": "relative",
+     "reference": 5e-05,
+     "limit": 1e-10,
+     "value": 5.0000000000015574e-05,
+     "difference": 3.880088524782499e-13,
+     "passed": true
+    },
+    {
+     "name": "stress",
+     "unit": "Pa",
+     "metric": "relative",
+     "reference": 10000000.0,
+     "limit": 1e-10,
+     "value": 10000000.000003109,
+     "difference": 3.8836151361465454e-13,
+     "passed": true
+    },
+    {
+     "name": "stress_deviation",
+     "unit": "Pa",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 0.001,
+     "value": 5.723421736547607e-06,
+     "difference": 5.723421736547607e-06,
+     "passed": true
+    },
+    {
+     "name": "energy",
+     "unit": "J",
+     "metric": "relative",
+     "reference": 0.025,
+     "limit": 1e-10,
+     "value": 0.025000000000010944,
+     "difference": 4.4353409833775004e-13,
+     "passed": true
+    },
+    {
+     "name": "reaction",
+     "unit": "N",
+     "metric": "relative",
+     "reference": -1000.0,
+     "limit": 1e-10,
+     "value": -1000.0000000005399,
+     "difference": 5.81508174946066e-13,
+     "passed": true
+    }
+   ],
+   "levels": [
+    {
+     "level": {
+      "cells": 1.0,
+      "length_unit": 1.0
+     },
+     "values": {
+      "elongation": 5.000000000001436e-05,
+      "stress": 10000000.000002878,
+      "stress_deviation": 2.8740614652633667e-06,
+      "energy": 0.02500000000001109,
+      "reaction": -1000.0000000003165
+     },
+     "unknowns": 24,
+     "model": "6e025989dea72c5a",
+     "seconds": 0.04
+    },
+    {
+     "level": {
+      "cells": 4.0,
+      "length_unit": 1.0
+     },
+     "values": {
+      "elongation": 5.00000000000194e-05,
+      "stress": 10000000.000003884,
+      "stress_deviation": 5.645677447319031e-06,
+      "energy": 0.02500000000000912,
+      "reaction": -1000.0000000005815
+     },
+     "unknowns": 60,
+     "model": "06a44ae8baf93bbc",
+     "seconds": 0.017
+    },
+    {
+     "level": {
+      "cells": 4.0,
+      "length_unit": 0.001
+     },
+     "values": {
+      "elongation": 5.0000000000015574e-05,
+      "stress": 10000000.000003109,
+      "stress_deviation": 5.723421736547607e-06,
+      "energy": 0.025000000000010944,
+      "reaction": -1000.0000000005399
+     },
+     "unknowns": 60,
+     "model": "5c37db15ff53cc4c",
+     "seconds": 0.017
+    }
+   ],
+   "seconds": 0.393,
+   "peak_memory_bytes": 422436864,
+   "precision": "float64",
+   "seed": null,
+   "environment": {
+    "python": "3.11.18",
+    "numpy": "1.26.4",
+    "scipy": "1.12.0",
+    "torch": "2.2.2+cu121",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 2,
+    "blas": "openblas64 0.3.23.dev",
+    "threads": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": null
+    },
+    "torch_threads": 1,
+    "pardiso": {
+     "loaded": false,
+     "tried": true,
+     "reason": "ModuleNotFoundError: No module named 'pypardiso'"
+    },
+    "git": "bb3402423f10ab33c3d922593797ce1b8c6c455b"
+   },
+   "before": "1dfb289028b8c0f2"
   }
  ],
- "last": "1dfb289028b8c0f2"
+ "last": "975d1d50eb74d07d"
 }

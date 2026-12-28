@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 277 strict xfail (43 tanesi yavaş pakette), 86 atlama noktası.
+Toplam 277 strict xfail (43 tanesi yavaş pakette), 87 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -378,3 +378,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_sound_of_a_design.py | `pytest.importorskip("ngsolve", reason="NGSolve not installed")` | ngsolve | tasarlanan levhanın iletim kaybı başka bir programla | NOT VERIFIED |
 | test_wings_as_a_design.py | `pytest.importorskip("panelaero", reason="PanelAero not installed")` | panelaero | tasarlanan kanadın çırpınma hızı başka bir programın çift kutuplarıyla | NOT VERIFIED |
 | test_limit_states_of_a_design.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | calculix | göçme yüküne göre tasarlanan kemerler başka bir programda tuğlalarla | NOT VERIFIED |
+| test_demonstrators.py | `pytest.xfail(f"missed as registered with other versions than those of the report, whose run follows the rounding errors: {missed[:3]}")` | raporların ortamı (Python 3.11, NumPy 1.26, SciPy 1.12) | F gösteriminin küçük boyunun başka sürümlerle aynı sayıyı %5 içinde vermesi: koşu yineleme sayısıyla bitiyor, yuvarlama hataları onu başka bir tasarıma götürüyor. Raporun sürümlerinde eşiklerin tümü aranır, başka sürümlerde tutmayan eşik xfail olarak raporlanır | XFAIL (raporlanır) |

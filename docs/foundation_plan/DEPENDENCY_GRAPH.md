@@ -420,7 +420,7 @@ flowchart LR
   O06["O06 Robust, reliability and uncertainty-aware optimization"]:::done
   O07["O07 Optimizer convergence, feasibility and independent evaluation"]:::done
   V07["V07 Scientific claim and regression release audit"]:::done
-  V08["V08 Integrated demonstrators and validation freeze"]:::none
+  V08["V08 Integrated demonstrators and validation freeze"]:::done
   classDef done fill:#1f6f4a,color:#ffffff,stroke:#1f6f4a
   classDef partly fill:#d9e8df,color:#1a1a1a,stroke:#1f6f4a
   classDef none fill:#ffffff,color:#1a1a1a,stroke:#8a8a8a,stroke-dasharray:4 3
