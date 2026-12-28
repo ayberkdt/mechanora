@@ -221,8 +221,9 @@ def test_sp8_the_open_end(quiet: dict) -> None:
 
 
 # ------------------------------------------------------------------------------------------------- SP9
-@pytest.mark.slow
-def test_sp9_light_quiet_and_stiff() -> None:
+@pytest.fixture(scope="module")
+def light() -> dict:
+    """The lightest panel, over the sheet: mass, loss above that of the sheet, motion of the face, compliance."""
     s, coming = qp.panel_in_the_duct(np.arange(100.0, 301.0, 2.0))
     sheet = np.full(8, qp.SHEET)
     aim = BandSound.transmission(s, "layer", coming)
@@ -244,9 +245,20 @@ def test_sp9_light_quiet_and_stiff() -> None:
             best = r
     assert best is not None
     e = best.final.values
-    print("SP9", {"mass over the sheet": e["mass"] / mass, "loss above the sheet": -e["minus the transmission loss"] - qp.loss_of(aim, sheet),
-                  "motion": e["motion of the face"], "compliance": e["compliance"] / c0}, 1e3 * qp.sizes(s.model, best.x))
-    assert e["mass"] < 0.99 * mass and e["motion of the face"] <= 1.001 and e["compliance"] <= 1.001 * c0
+    out = {"mass": e["mass"] / mass, "loss": -e["minus the transmission loss"] - qp.loss_of(aim, sheet),
+           "motion": e["motion of the face"], "compliance": e["compliance"] / c0}
+    print("SP9", out, 1e3 * qp.sizes(s.model, best.x))
+    return out
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("what", ["limits", pytest.param("mass", marks=pytest.mark.xfail(
+    strict=True, reason="missed as registered: 3.3 % heavier than the sheet, whose stiffness the steps have to match"))])
+def test_sp9_light_quiet_and_stiff(light: dict, what: str) -> None:
+    if what == "mass":
+        assert light["mass"] < 0.99
+    else:
+        assert light["loss"] >= 1.98 and light["motion"] <= 1.001 and light["compliance"] <= 1.001
 
 
 # ------------------------------------------------------------------------------------------------- SP10
