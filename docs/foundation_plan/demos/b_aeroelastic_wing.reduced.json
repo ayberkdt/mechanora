@@ -1,0 +1,455 @@
+{
+ "name": "b_aeroelastic_wing",
+ "title": "B. Composite wing that is swept forward: plies, steady air, divergence, flutter, gust",
+ "reduced": true,
+ "digest": "8a8fbd4ad3e3d92b",
+ "made with": {
+  "python": "3.11.18",
+  "numpy": "1.26.4",
+  "scipy": "1.12.0"
+ },
+ "targets": [
+  {
+   "id": "B1",
+   "what": "flutter speed of the airfoil on two springs",
+   "reason": "the same forces, another way to the edge",
+   "value": 101.82856860674559,
+   "unit": "m/s",
+   "beside": 101.82856860674558,
+   "by": "closed form",
+   "off": 2.220446049250313e-16,
+   "limit": "within 1e-07",
+   "verdict": "PASS"
+  },
+  {
+   "id": "B2",
+   "what": "work of the air on the wing against twice its strain energy",
+   "reason": "forces and motions go between the meshes with one matrix",
+   "value": 0.024146704958285505,
+   "unit": "J",
+   "beside": 0.02414670495902281,
+   "by": "this library",
+   "off": -3.053446384626568e-11,
+   "limit": "within 1e-08",
+   "verdict": "PASS"
+  },
+  {
+   "id": "B3",
+   "what": "bending-twist coupling D16/D11 of the balanced plies over that of the tailored ones",
+   "reason": "the tailoring is this number",
+   "value": 0.5508934572461623,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.5",
+   "verdict": "FAIL"
+  },
+  {
+   "id": "B4",
+   "what": "tailored: lowest critical speed over the required one",
+   "reason": "two lattices differ by 2 percent (FD_E03)",
+   "value": 1.0353242943284862,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at least 0.97",
+   "verdict": "PASS"
+  },
+  {
+   "id": "B5",
+   "what": "tailored: deflection of the tip over the one allowed",
+   "reason": "as in FD_E07",
+   "value": 0.9869942616963684,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1.03",
+   "verdict": "PASS"
+  },
+  {
+   "id": "B6",
+   "what": "tailored: lowest speed on this mesh and on the next coarser one",
+   "reason": "convergence of structure, air and modes together",
+   "value": 1.0353242943284862,
+   "unit": "",
+   "beside": 0.8260684674560005,
+   "by": "this library",
+   "off": 0.25331535473920197,
+   "limit": "within 0.05",
+   "verdict": "FAIL"
+  },
+  {
+   "id": "B7",
+   "what": "all counts of growing motions are sure: number of doubtful ones",
+   "reason": "Rouche's condition holds everywhere",
+   "value": 0.0,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0",
+   "verdict": "PASS"
+  },
+  {
+   "id": "B8",
+   "what": "largest growth of a followed motion below the required speed",
+   "reason": "stable means that all of them fall",
+   "value": -2.624772043258519,
+   "unit": "1/s",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0",
+   "verdict": "PASS"
+  },
+  {
+   "id": "B9",
+   "what": "after a push at 0.95 and 1.05 of the flutter speed: late over early size, below",
+   "reason": "time and frequency have to say the same",
+   "value": 0.09866494127149343,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.9",
+   "verdict": "PASS"
+  },
+  {
+   "id": "B10",
+   "what": "the same above",
+   "reason": "time and frequency have to say the same",
+   "value": 10.68559361626995,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at least 1.1",
+   "verdict": "PASS"
+  },
+  {
+   "id": "B11",
+   "what": "gust, the same plies without sweep: energy that is missing over the work of the air",
+   "reason": "trapezoidal rule over the steps",
+   "value": 1.0178251584562715e-05,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.001",
+   "verdict": "PASS"
+  },
+  {
+   "id": "B12",
+   "what": "gust: largest deflection of the tip with 8 modes against twice as many",
+   "reason": "convergence",
+   "value": 0.014669439046853052,
+   "unit": "m",
+   "beside": 0.014683146579412975,
+   "by": "this library",
+   "off": -0.0009335555213446645,
+   "limit": "within 0.02",
+   "verdict": "PASS"
+  },
+  {
+   "id": "B13",
+   "what": "flutter speed with the doublets of PanelAero on the same panels",
+   "reason": "another program; 1 percent for a plain wing (FD_E03)",
+   "value": 31.059728829854585,
+   "unit": "m/s",
+   "beside": 31.139041338332987,
+   "by": "another program",
+   "off": -0.0025470440023073193,
+   "limit": "within 0.02",
+   "verdict": "PASS"
+  },
+  {
+   "id": "B14",
+   "what": "mass of the tailored wing over the balanced one",
+   "reason": "7 percent were found (FD_E07)",
+   "value": 0.9289544235924931,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.96",
+   "verdict": "PASS"
+  }
+ ],
+ "values": {
+  "section speed": {
+   "value": 101.82856860674559,
+   "unit": "m/s",
+   "by": "this library",
+   "stage": "airfoil on two springs",
+   "error": null
+  },
+  "section reference": {
+   "value": 101.82856860674558,
+   "unit": "m/s",
+   "by": "closed form",
+   "stage": "airfoil on two springs",
+   "error": null
+  },
+  "D16 over D11, balanced": {
+   "value": 0.2503950960382631,
+   "unit": "",
+   "by": "this library",
+   "stage": "plies",
+   "error": null
+  },
+  "D16 over D11, tailored": {
+   "value": 0.45452544905861175,
+   "unit": "",
+   "by": "this library",
+   "stage": "plies",
+   "error": null
+  },
+  "coupling ratio": {
+   "value": 0.5508934572461623,
+   "unit": "",
+   "by": "this library",
+   "stage": "plies",
+   "error": null
+  },
+  "lift": {
+   "value": 2.30079626732153,
+   "unit": "N",
+   "by": "this library",
+   "stage": "steady air",
+   "error": null
+  },
+  "work of the air": {
+   "value": 0.024146704958285505,
+   "unit": "J",
+   "by": "this library",
+   "stage": "steady air",
+   "error": null
+  },
+  "twice the energy": {
+   "value": 0.02414670495902281,
+   "unit": "J",
+   "by": "this library",
+   "stage": "steady air",
+   "error": null
+  },
+  "tip of the wing in steady air": {
+   "value": 0.03143227653382973,
+   "unit": "m",
+   "by": "this library",
+   "stage": "steady air",
+   "error": null
+  },
+  "mass, quasi-isotropic": {
+   "value": 37.7271,
+   "unit": "g",
+   "by": "this library",
+   "stage": "critical speeds",
+   "error": null
+  },
+  "lowest speed, quasi-isotropic": {
+   "value": 30.26373246852994,
+   "unit": "m/s",
+   "by": "this library",
+   "stage": "critical speeds",
+   "error": null
+  },
+  "mass, balanced": {
+   "value": 26.35245,
+   "unit": "g",
+   "by": "this library",
+   "stage": "critical speeds",
+   "error": null
+  },
+  "lowest speed, balanced": {
+   "value": 30.16535396992945,
+   "unit": "m/s",
+   "by": "this library",
+   "stage": "critical speeds",
+   "error": null
+  },
+  "mass, tailored": {
+   "value": 24.480224999999994,
+   "unit": "g",
+   "by": "this library",
+   "stage": "critical speeds",
+   "error": null
+  },
+  "lowest speed, tailored": {
+   "value": 31.059728829854585,
+   "unit": "m/s",
+   "by": "this library",
+   "stage": "critical speeds",
+   "error": null
+  },
+  "tailored speed": {
+   "value": 1.0353242943284862,
+   "unit": "",
+   "by": "this library",
+   "stage": "critical speeds",
+   "error": null
+  },
+  "tailored speed coarser": {
+   "value": 0.8260684674560005,
+   "unit": "",
+   "by": "this library",
+   "stage": "critical speeds",
+   "error": null
+  },
+  "tailored tip": {
+   "value": 0.9869942616963684,
+   "unit": "",
+   "by": "this library",
+   "stage": "critical speeds",
+   "error": null
+  },
+  "mass ratio": {
+   "value": 0.9289544235924931,
+   "unit": "",
+   "by": "this library",
+   "stage": "critical speeds",
+   "error": null
+  },
+  "tailored flutter": {
+   "value": 31.059728829854585,
+   "unit": "m/s",
+   "by": "this library",
+   "stage": "another program",
+   "error": null
+  },
+  "flutter frequency": {
+   "value": 42.424106348200255,
+   "unit": "Hz",
+   "by": "this library",
+   "stage": "critical speeds",
+   "error": null
+  },
+  "doubtful counts": {
+   "value": 0.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "motions one by one",
+   "error": null
+  },
+  "largest growth": {
+   "value": -2.624772043258519,
+   "unit": "1/s",
+   "by": "this library",
+   "stage": "motions one by one",
+   "error": null
+  },
+  "push below": {
+   "value": 0.09866494127149343,
+   "unit": "",
+   "by": "this library",
+   "stage": "after a push",
+   "error": null
+  },
+  "push above": {
+   "value": 10.68559361626995,
+   "unit": "",
+   "by": "this library",
+   "stage": "after a push",
+   "error": null
+  },
+  "lowest speed without sweep": {
+   "value": 23.470619787538773,
+   "unit": "m/s",
+   "by": "this library",
+   "stage": "gust",
+   "error": null
+  },
+  "gust tip": {
+   "value": 0.014669439046853052,
+   "unit": "m",
+   "by": "this library",
+   "stage": "gust",
+   "error": null
+  },
+  "gust energy": {
+   "value": 1.0178251584562715e-05,
+   "unit": "",
+   "by": "this library",
+   "stage": "gust",
+   "error": null
+  },
+  "gust tip more modes": {
+   "value": 0.014683146579412975,
+   "unit": "m",
+   "by": "this library",
+   "stage": "gust",
+   "error": null
+  },
+  "panelaero flutter": {
+   "value": 31.139041338332987,
+   "unit": "m/s",
+   "by": "another program",
+   "stage": "another program",
+   "error": null
+  },
+  "panelaero frequency": {
+   "value": 42.55827513071553,
+   "unit": "Hz",
+   "by": "another program",
+   "stage": "another program",
+   "error": null
+  }
+ },
+ "stages": [
+  {
+   "stage": "airfoil on two springs",
+   "seconds": 0.4,
+   "left out": ""
+  },
+  {
+   "stage": "plies",
+   "seconds": 0.2,
+   "left out": ""
+  },
+  {
+   "stage": "steady air",
+   "seconds": 0.0,
+   "left out": ""
+  },
+  {
+   "stage": "critical speeds",
+   "seconds": 12.4,
+   "left out": ""
+  },
+  {
+   "stage": "motions one by one",
+   "seconds": 1.0,
+   "left out": ""
+  },
+  {
+   "stage": "after a push",
+   "seconds": 0.1,
+   "left out": ""
+  },
+  {
+   "stage": "gust",
+   "seconds": 9.8,
+   "left out": ""
+  },
+  {
+   "stage": "another program",
+   "seconds": 1.9,
+   "left out": ""
+  }
+ ],
+ "assumed": [
+  "Stiffnesses of IM7/8552 as measured in the source of the data file; density and two constants through the thickness are round numbers.",
+  "Plies of any thickness and angle: a lay-up that can be made has whole plies.",
+  "Air without viscosity and thickness of the wing, attached flow, no shock waves, no tunnel walls; no damping in the structure."
+ ],
+ "open": [
+  "A gust on the wing with its sweep: fem/flexible_wing.py has gusts only for strips that all meet it at once. Changed after the first run, which stopped there.",
+  "Buckling of a skin panel: a plate wing has none.",
+  "AGARD 445.6 is compared in FD_E03 with numbers that were not read in the report; it is not repeated here.",
+  "Twist and camber of the wing, a fuselage, control surfaces.",
+  "No measured flutter speed of a wing like this one: nothing here is validated, and it is no clearance for flight."
+ ],
+ "verdict": "FAIL"
+}

@@ -10,6 +10,9 @@
    "symbol": "toporlogy.configuration.analysis.read_analysis"
   },
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.expansions"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.poisson"
   },
   {
@@ -34,7 +37,19 @@
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.mass_remote"
   },
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.joint"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.spring_between"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.tie"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.contact"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.floor"
   },
   {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.cyclic"
@@ -79,33 +94,18 @@
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.stiffness"
   },
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.springs_together"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.mass"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.constraints"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.check_motions"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.check_constraints"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.unknowns"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.fingerprint"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.case_digests"
   }
  ],
  "citations": [],
  "conditions": [
   {
-   "id": "A.public_benchmarks_1",
-   "kind": "analytic",
-   "description": "the statements of the benchmarks as other programs publish them; the NAFEMS document was not available",
+   "id": "A.statements_at_second_hand",
+   "kind": "intended_use",
+   "description": "The benchmarks are stated as other programs publish them; the document of NAFEMS was not available. Otherwise: A mistake in all of these copies would not be noticed.",
    "checker": null
   }
  ],

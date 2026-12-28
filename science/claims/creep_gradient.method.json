@@ -10,15 +10,21 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.creep_gradient_1",
+   "id": "A.secondary_creep",
    "kind": "analytic",
-   "description": "secondary creep, constant temperature",
+   "description": "Creep is in its second stage: its rate depends on stress and temperature only. Otherwise: The first hours creep faster, and the third stage ends in rupture; neither is in the law.",
    "checker": null
   },
   {
-   "id": "A.creep_gradient_2",
-   "kind": "analytic",
-   "description": "density scales stiffness and creep rate as documented in the module",
+   "id": "A.constant_temperature",
+   "kind": "intended_use",
+   "description": "The temperature does not change. Otherwise: Yield stress, creep rate and recovery depend on the temperature, and thermal strains are missing.",
+   "checker": null
+  },
+  {
+   "id": "A.density_scales_creep",
+   "kind": "empirical",
+   "description": "Density scales the stiffness and the creep rate as the module says. Otherwise: The creep of intermediate densities means nothing physical; only designs of solid and void can be compared.",
    "checker": null
   }
  ],

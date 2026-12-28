@@ -1,0 +1,35 @@
+# Two steel plates on one M10 bolt, a body of revolution about its axis: tightened with a torque, then pulled apart at the
+# rim. Do the plates stay closed, how much of the pull does the bolt see, and does it bear it?
+#   python -m toporlogy analyse examples/analysis/bolted_joint.yaml
+name: bolted_joint
+units: {length: mm, force: N}
+plane: axisymmetric
+parts:
+  bolt:                                                             # head, shank and nut in one, cut in the middle
+    type: drawing
+    outline:
+      type: polygon
+      points: [[0, -8], [8.5, -8], [8.5, 0], [5, 0], [5, 24], [8.5, 24], [8.5, 32], [0, 32]]
+      names: [end, a, nut, shank, head, b, top, axis]
+    lines: {middle: [[0, 12], [5, 12]]}                              # where the shank is cut to tighten it
+  under: {type: drawing, outline: {type: polygon, points: [[5.5, 0], [24, 0], [24, 12], [5.5, 12]], names: [out, rim, joint, hole]}}
+  over: {type: drawing, outline: {type: polygon, points: [[5.5, 12], [24, 12], [24, 24], [5.5, 24]], names: [joint, rim, out, hole]}}
+mesh: {size: 1.2, element: T6}
+material: {E: 205 GPa, nu: 0.3, yield: 640 MPa}
+supports: [{type: fixed, where: under.rim, components: y}]
+connections:
+  - {type: contact, name: plates, from: over.joint, to: under.joint}
+  - {type: contact, name: head, from: bolt.head, to: over.out}
+  - {type: contact, name: nut, from: bolt.nut, to: under.out}
+  - {type: bolt, name: screw, cut: bolt.middle, torque: 36 N*m, diameter: 10 mm, nut_factor: 0.2, case: tighten}
+loads:
+  pull: [{type: force, where: over.rim, force: [0, 9 kN]}]
+combinations:
+  service: {tighten: 1, pull: 1}
+  twice: {tighten: 1, pull: 2}
+results:
+  - {bolt: screw}
+limits:
+  - {contact: plates, closed: 0.05, cases: [service]}
+  - {bolt: screw, tension: 46 kN, shear: 27 kN, safety: 1.4, cases: [service]}
+output: {folder: runs}

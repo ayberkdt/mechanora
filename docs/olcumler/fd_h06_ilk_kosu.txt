@@ -1,0 +1,80 @@
+TR1 5.629242933297891e-14 5.941299195189077e-14
+.TR2 column [np.float64(8.176154934318278), np.float64(7.991366797691165)] in the limit 7.9297707521487935 Euler 8.018897631125816 -0.0034332441566267136 T6 7.929516765179047 3.20305735226345e-05
+TR2 free [1.34059430e-14 4.18415302e-15 2.77902701e-15]
+.TR2 frame [array([17.92638429, 18.14264162]), array([17.40954416, 17.61635063])] in the limit [17.23726412 17.44092029] T6 [17.21413225 17.4167327 ] [0.00134377 0.00138876]
+.TR3 steady volume 0.66049928872389 6.049993651971875e-14 nan smooth as described
+TR3 steady buckling 0.02718091718668654 2.4462294950282308e-11 2.0003845321031073 smooth as described
+TR3 steady fatigue 0.08023618303876835 3.0358926275872204e-11 2.000108732772026 smooth as described
+TR3 steady stress 0.23204163859119942 3.0112256093048594e-11 2.000109499584244 smooth as described
+TR3 steady displacement 0.15712531916716269 9.177764526889793e-11 1.9989278553111824 smooth as described
+TR3 steady peak_temperature 0.22363833373529257 1.0726139734867541e-11 1.9998807768669435 smooth as described
+.TR3 in time volume 0.66049928872389 6.049993651971875e-14 nan smooth as described
+TR3 in time buckling 0.01492303057064117 5.602921810525951e-11 1.9773973295290928 smooth as described
+TR3 in time fatigue 0.029100430919733702 3.728009669620708e-11 1.9996004843517763 smooth as described
+TR3 in time stress 0.10722416604597469 1.4052017603108213e-11 1.9985925185993543 smooth as described
+TR3 in time displacement 0.1479836951642449 9.30214918161338e-11 1.9998319871622228 smooth as described
+TR3 in time peak_temperature 0.10362677830174237 1.751126912751055e-12 1.9998934823998742 smooth as described
+.TR3 even heat volume 0.66049928872389 6.049993651971875e-14 nan smooth as described
+TR3 even heat buckling 0.04189988922344589 3.04229077968689e-12 1.9999637356257656 smooth as described
+TR3 even heat fatigue 0.16825453710555 1.0229881245618002e-11 1.990087116533395 smooth as described
+TR3 even heat stress 0.48658917974197546 5.038632123309467e-12 1.9821665458743905 smooth as described
+TR3 even heat displacement 0.1866281397901618 1.652090121709201e-10 1.9995828898197356 smooth as described
+.TR9 steady volume 0.650441832270695 4.947762294035924e-13 nan as described
+TR9 steady buckling 0.03805910470427228 2.7584743860734937e-11 1.9996992362670925 as described
+TR9 steady fatigue 0.08227261662707157 1.1845015108801843e-10 1.9983635714754642 as described
+TR9 steady stress 0.23793096892595003 1.0628480647792793e-10 2.000296201173229 as described
+TR9 steady displacement 0.13226554406379606 4.691314250980095e-11 1.999681103835011 as described
+TR9 steady peak_temperature 0.32179547463613395 8.497216084926994e-12 1.9998606128762524 as described
+.TR9 in time volume 0.650441832270695 4.947762294035924e-13 nan as described
+TR9 in time buckling 0.015058625584180689 8.402809062857333e-11 1.9999301103658735 as described
+TR9 in time fatigue 0.029352387896087 2.0503934168819635e-10 1.999791839984593 as described
+TR9 in time stress 0.10648420395873817 7.037763673526934e-11 1.9998623175391927 as described
+TR9 in time displacement 0.1881189123677327 1.4997541992062571e-10 1.9998696649338663 as described
+TR9 in time peak_temperature 0.14596547314533084 8.134386046077503e-13 1.9998368856814117 as described
+.TR9 even heat volume 0.650441832270695 4.947762294035924e-13 nan as described
+TR9 even heat buckling 0.04279495768625307 7.055352955629481e-11 1.9955345051994 as described
+TR9 even heat fatigue 0.1676417835280642 1.9680821119360446e-11 1.9995604793947732 as described
+TR9 even heat stress 0.48481710710855813 1.3105406534684614e-11 1.999430537666544 as described
+TR9 even heat displacement 0.22850386935009553 1.4567403514292764e-10 1.9998745257674546 as described
+..TR4 {'volume': 0.66049928872389, 'stress': 0.23204163859119684, 'displacement': 0.15712531916716047, 'peak_temperature': 0.22363833373529213} {'volume': 0.66049928872389, 'stress': 0.23204163859119942, 'displacement': 0.15712531916716269, 'peak_temperature': 0.22363833373529257}
+.TR4 finer 1 steps 0.5 error of the other one by itself [np.float64(0.011079554919347466), np.float64(0.0023782930092290395), np.float64(0.0008439630628523356)] temperatures [np.float64(0.016176755954564033), np.float64(0.003238879650055151), np.float64(0.0011307576493420125)] displacements [np.float64(0.005491077421269449), np.float64(0.00521851264566612), np.float64(0.003849646206352769)]
+xTR4 finer 2 steps 0.5 error of the other one by itself [np.float64(0.011074876334371953), np.float64(0.002378215351354224), np.float64(0.0008439625066995275)] temperatures [np.float64(0.01297293536695486), np.float64(0.002618173307255079), np.float64(0.0009180000924771237)] displacements [np.float64(0.0016037525209399127), np.float64(0.0015385512505950254), np.float64(0.001273332996032948)]
+xTR4 finer 1 steps 0.1 error of the other one by itself [np.float64(0.0023741833598387753), np.float64(0.0004823266770378335), np.float64(0.00016945171392665032)] temperatures [np.float64(0.006843379845992167), np.float64(0.0013161380414105392), np.float64(0.00045296418760584295)] displacements [np.float64(0.005491687290915217), np.float64(0.005213902061933581), np.float64(0.0036906144236963437)]
+.TR5 30.0 4.002953524206987e-10 4.0029757286674794e-10
+.TR5 -30.0 3.1980951220589304e-10 3.1981151060733737e-10
+.TR5 [0.04058010691264652, 0.04058010690977235]
+.TR6 design {'volume': 0.4080882013027236, 'peak_temperature': 0.9999919373484307, 'displacement': 0.3715162245546503, 'fatigue': 0.09529312498078372, 'buckling': 0.02275248945759016} design_change 171
+TR6 part 0.4029839215035949 0.4080882013027236 0.02392578125 0.00757002271006813 1742
+TR6 {'rise': (np.float64(97.90626216080119), 99.99919373484308, np.float64(-0.020929484487559824)), 'displacement': (0.36244286032086637, 0.3715162245546503, -0.02442252486997165), 'factor': (46.19834566979907, 43.95123451717074, 0.05112737281020929)}
+TR6 fatigue at 184 places 0.04262716823742896 0.04592401458532778 -0.07178915819245746 anywhere on the part 0.1007091537784515 limit 0.10000000000000002 error 0.025341646615161233
+...xTR7 slab: largest stress [np.float64(2.004478307342529), np.float64(1.9912265755590228), np.float64(1.1333028365504516), np.float64(8.153614388106689e-07)] off [np.float64(0.01181234120887975), np.float64(0.01585544987728138), np.float64(0.0064230730001451075), np.float64(0.0010904918835049626)] parts 0.007910013203536242
+.TR7 end {'stress': 0.8119408386856941, 'volume': 0.4991384894794979} True design_change over time [1.29  1.209 1.162 1.133 1.112 1.096 1.071 1.051 1.034 1.006 0.966 0.937
+ 0.915 0.855 0.836 0.82 ]
+TR7 all {'stress': 0.9118318266459139, 'volume': 0.4999387162380018} True design_change over time [0.96  0.914 0.88  0.857 0.841 0.83  0.823 0.82  0.816 0.809 0.799 0.793
+ 0.791 0.797 0.813 0.828]
+TR7 largest / end {'end': np.float64(1.4748048990307538), 'all': np.float64(1.1039624803196049)} {'end': np.float64(1.208674844546013), 'all': np.float64(0.913926308620431)}
+..
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+161.83s setup    tests/toporlogy/test_heat_as_a_limit.py::test_tr6_the_returned_bracket_by_other_solvers[rise-0.05]
+63.78s call     tests/toporlogy/test_heat_as_a_limit.py::test_tr7_a_design_for_the_end_and_one_for_all_times
+7.22s call     tests/toporlogy/test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[1-0.1]
+5.62s call     tests/toporlogy/test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[2-0.5]
+4.75s call     tests/toporlogy/test_heat_as_a_limit.py::test_tr3_derivatives[in time]
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[1-0.5] - missed as registered: 1.6 % at the first time
+XFAIL tests/toporlogy/test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[2-0.5] - missed as registered: 1.3 %; not the cells
+XFAIL tests/toporlogy/test_heat_as_a_limit.py::test_tr6_the_returned_bracket_by_other_solvers[factor-0.05] - missed as registered: 5.1 %
+21 passed, 3 xfailed in 269.09s (0:04:29)
+
+# later: the forgotten part of TR4
+TR4 stored / given 0.9999999991353867

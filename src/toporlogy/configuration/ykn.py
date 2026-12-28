@@ -3,7 +3,9 @@
 A note is one file ``<id>@<rev>.md`` with a JSON header; ``ykn check --store FOLDER`` reads the folder, ``ykn why ID``
 says what a note rests on. YKN is not needed to write them.
 
-* a reference is an ``axiom`` taken from a source, an assumption of a claim an ``axiom`` with that basis;
+* a reference that was read is an ``axiom`` taken from a source. One that was not read is an ``axiom`` with the basis
+  assumption, for nobody here can say that the source has it (rule SSS-MEM-006 of YKN);
+* an assumption of the register (:mod:`toporlogy.configuration.assumptions`) is one ``axiom`` for all claims;
 * an object decorated with :func:`toporlogy.references.cite` is a ``method`` that uses its references;
 * the equation of a claim is a ``definition``, a module a ``method``, a test with its number an ``observation``, the
   claim itself a ``result``. It pins the revisions of the last confirmed run (:mod:`toporlogy.configuration.claims`). If
@@ -18,11 +20,12 @@ import pkgutil
 import re
 import warnings
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import toporlogy
+from toporlogy.configuration.assumptions import ASSUMPTIONS
 from toporlogy.configuration.claims import CLAIMS, Claim, claim_state, confirmed_run, module_digest, test_digest
 from toporlogy.references import REFERENCES
 
@@ -36,6 +39,7 @@ class Citation:
     name: str                       # dotted path of the object
     keys: tuple[str, ...]
     summary: str                    # first sentence of its documentation
+    notes: Mapping[str, str] = field(default_factory=dict)       # key → what the code says it takes from there
 
 
 def citations() -> list[Citation]:
@@ -47,7 +51,8 @@ def citations() -> list[Citation]:
         keys = vars(inner).get("__references__") if hasattr(inner, "__dict__") else None
         if keys:
             text = (inspect.getdoc(inner) or "").split("\n\n")[0].split("\n")
-            out[name] = Citation(name, tuple(keys), " ".join(s.strip() for s in text)[:300])
+            out[name] = Citation(name, tuple(keys), " ".join(s.strip() for s in text)[:300],
+                                 dict(vars(inner).get("__reference_notes__", {})))
     for info in pkgutil.walk_packages(toporlogy.__path__, "toporlogy."):
         if info.name.rsplit(".", 1)[-1].startswith("__"):
             continue
@@ -89,8 +94,10 @@ def ykn_notes(run: Mapping[str, Any] | None = None, root: Path | None = None, cl
         return f"{name}@{rev}"
     used = {k for c in cited for k in c.keys} | {s.key for c in claims for s in c.sources}
     source = {k: note(f"toporlogy.source.{_segment(k)}", "axiom", f"Used from: {REFERENCES[k].format()}"
-                      + (f" Note of the library: {REFERENCES[k].note}." if REFERENCES[k].note else ""),
-                      basis="source", sources=[_reference_id(k)]) for k in sorted(used)}
+                      + (f" Note of the library: {REFERENCES[k].note}." if REFERENCES[k].note else "")
+                      + f" Reading: {REFERENCES[k].read}.",
+                      basis="source" if REFERENCES[k].read in ("read", "parts read") else "assumption",
+                      sources=[_reference_id(k)]) for k in sorted(used)}
     taken: set[str] = set()
     for c in cited:
         path = [_segment(x) for x in c.name.split(".")][1:]
@@ -100,9 +107,12 @@ def ykn_notes(run: Mapping[str, Any] | None = None, root: Path | None = None, cl
             name += "_"
         taken.add(name)
         note(name, "method", f"{c.name}: {c.summary}", uses=[source[k] for k in c.keys])
+    given = {a: note(f"toporlogy.assumption.{a}", "axiom", f"{ASSUMPTIONS[a].says} Otherwise: "
+                     f"{ASSUMPTIONS[a].otherwise}", basis="assumption")
+             for a in sorted({a for x in claims for a in x.assumptions if a in ASSUMPTIONS})}
     equation = {}
     for x in claims:
-        taken_as_given = [note(f"toporlogy.assumption.{x.id}_{i}", "axiom", a, basis="assumption")
+        taken_as_given = [given.get(a) or note(f"toporlogy.assumption.{x.id}_{i}", "axiom", a, basis="assumption")
                           for i, a in enumerate(x.assumptions, 1)]
         equation[x.id] = note(f"toporlogy.equation.{x.id}", "definition", f"{x.equation} (written in {x.written_in})",
                               uses=[*(source[s.key] for s in x.sources), *taken_as_given])

@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimization_stress_regions_regions",
+ "summary": "Partition of the first axis (the elements) of a local field into ``n`` regions (module notes).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.stress_regions.Regions.current"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-LE-2010",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "regional / clustered P-norm; stress-level clustering after holmberg_2013, grouping rule (equal counts) this library's; reading: not read"
+  },
+  {
+   "reference_id": "REF-HOLMBERG-2013",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "regional / clustered P-norm; stress-level clustering after holmberg_2013, grouping rule (equal counts) this library's; reading: read"
+  }
+ ]
+}

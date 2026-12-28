@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_unsteady_airfoil_theodorsen",
+ "summary": "C(s) for the reduced Laplace variable ``s`` = p b/U, 1j · k in a harmonic motion (module notes).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.unsteady_airfoil.theodorsen"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-THEODORSEN-1935",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the function; here with K0 and K1, checked against Hankel functions; reading: not read"
+  }
+ ]
+}

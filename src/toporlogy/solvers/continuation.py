@@ -84,6 +84,7 @@ import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
 from toporlogy.core.constitutive import ConstitutiveFailure
+from toporlogy.references import cite
 from toporlogy.solvers.newton import EXCUSED, LinearSolveFailure, Linearization, StepRecord
 
 __all__ = ["ContinuationError", "ContinuationProblem", "LoadControlResult", "load_control", "ContinuationPoint",
@@ -333,6 +334,7 @@ def _dense(matrix: Any) -> np.ndarray:
     return np.asarray(A.toarray() if sp.issparse(A) else A, float)
 
 
+@cite("riks_1979", "crisfield_1981", note="whose method it is; the texts were not read")
 def arc_length(problem: ContinuationProblem, x0: np.ndarray, lam0: float, settings: ArcLengthSettings,
                stop: Callable[[np.ndarray, float], bool], spectrum: TangentSpectrum | None = None,
                start_tangent: tuple[np.ndarray, float] | None = None,
@@ -485,7 +487,8 @@ def displacement_control(problem: ContinuationProblem, x0: np.ndarray, lam0: flo
     ``targets`` in turn and λ unknown (module notes). A failed step is bisected (at most ``max_bisections`` levels).
     ``spectrum``: evaluated at every accepted point; the path ends early where ``stop(x, lam)`` is true. ``window`` > 0:
     a step whose residual has not halved over that many iterations is given up at once (code ``stagnation``), which
-    saves the rest of the iterations when a law with corners goes round in circles."""
+    saves the rest of the iterations when a law with corners goes round in circles. A ``problem`` with a method
+    ``refuses()`` can turn a converged step down with a reason: it counts as failed."""
     q = np.asarray(problem.load, float)
     nq = float(np.linalg.norm(q))
     one = np.ndim(dof) == 0
@@ -537,6 +540,10 @@ def displacement_control(problem: ContinuationProblem, x0: np.ndarray, lam0: flo
                 dl = -(at(x) + at(dx) + at(dr) - w) / at(dqk)
                 dx = dx + dr + dl * dqk
                 dlam += dl
+        if ok and hasattr(problem, "refuses"):
+            rec.reason = str(problem.refuses())
+            if rec.reason:
+                ok, rec.code = False, "refused"
         if ok and lin is not None:
             x, lam = x + dx, lam + dlam
             rec.load_factor, rec.converged, rec.code = lam, True, "converged"

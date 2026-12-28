@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_mass_properties_mass_distribution_pseudo_inertia",
+ "summary": "(4, 4) [[∫ρ x xᵀ, ∫ρ x], [∫ρ xᵀ, m]] with x from ``origin``.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.mass_properties.MassDistribution.pseudo_inertia"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-WENSING-2018",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "Definition 7; the matrix is positive semidefinite exactly for a density >= 0; reading: parts read"
+  }
+ ]
+}

@@ -18,8 +18,9 @@ post = ["pyvista>=0.43", "vtk>=9.2", "numba>=0.59"]   # numba: post/sdf.py, post
 fast = ["pypardiso>=0.4"]
 mesh = ["gmsh>=4.11"]
 # independent codes: constitutive laws (test_neml_crosscheck.py), laminated shells (test_shell_crosscheck.py), counts of
-# load cycles (test_part_life.py)
-oracle = ["neml==1.5.4; python_version < '3.12'", "pyfe3d==0.12.3", "rainflow==3.3.0", "fatpack==1.3.0"]
+# load cycles (test_part_life.py), vortices and doublets on wings (test_lifting_surface.py)
+oracle = ["neml==1.5.4; python_version < '3.12'", "pyfe3d==0.12.3", "rainflow==3.3.0", "fatpack==1.3.0",
+          "PanelAero==2025.8"]
 # NGSolve repeats the reference values of the NAFEMS benchmarks (test_fe_benchmarks.py); CalculiX: a system package
 reference = ["ngsolve>=6.2.2404"]
 dev = ["pytest>=8", "pytest-timeout", "pytest-xdist>=3", "hypothesis>=6", "mypy>=1.10", "ruff>=0.5",
@@ -63,7 +64,7 @@ ignore = ["E741", "E731", "S101", "RET504", "SIM108"]
 [tool.ykn]
 roots = ["src"]
 static-dependencies = true
-sidecars = ["science/claims/*.method.json"]
+sidecars = ["science/claims/*.method.json", "science/sources/*.method.json"]
 references = ["science/references.json"]
 theories = ["science/theories"]
 

@@ -16,7 +16,8 @@ error of the order h².
 
 **Quadratic triangles.** The shape functions of the corners have the integral zero, and no dual function would belong to
 them. As usual the basis is changed first (Popp and others, 2012): N_c + α (N_m1 + N_m2) for the corners and (1 − 2 α)
-N_m for the middles, α = 1/5; the equations are written for the nodes themselves in the end.
+N_m for the middles, α = 1/5; the equations are written for the nodes themselves in the end. The quadratic line of a
+body of revolution that starts at the axis has the same trouble (∫ N₁ r dr = 0 there) and gets the same change.
 
 **Parts that do not face each other** are left out of both integrals, and slave nodes that lie on nothing are not bound.
 Where the master ends inside a facet of the slave, the equations in the mean continue the motion of the covered part to
@@ -31,13 +32,14 @@ from functools import cache
 from typing import Any
 
 import numpy as np
+import scipy.sparse as sp
 from scipy.spatial import cKDTree
 
 from toporlogy.fem.mesh.quadrature import rule
 from toporlogy.fem.mesh.reference import ReferenceElement, get
 from toporlogy.references import cite
 
-__all__ = ["clip_convex", "mortar_weights", "nearest_on_facets"]
+__all__ = ["arms_over", "clip_convex", "common_points", "mortar_pairs", "mortar_weights", "nearest_on_facets"]
 
 _ALPHA = 0.2
 _SOUND = 2.5                                        # largest ∫|ψ| / ∫ψ of a facet against a wholly covered one
@@ -52,6 +54,69 @@ def mortar_weights(facet: str, Xs: np.ndarray, slave: np.ndarray, Xm: np.ndarray
     ``facet``: element of the facets (``L2 L3 T3 T6 Q4``); ``slave`` (ns, k) and ``master`` (nm, k): their nodes, with
     the coordinates ``Xs[slave]`` and ``Xm[master]``. Pairs farther apart than ``tol`` do not count. ``around``: the
     lines are faces of a body of revolution about x = 0, and the integrals go over these faces."""
+    nodes, i, j, w, gap, share, _, (whole, single), _ = _weights(facet, Xs, slave, Xm, master, tol, around)
+    ref = get(facet)
+    if _changed(ref, around) and len(whole):
+        i, j, w = _back_to_nodes(ref, nodes, whole, i, j, w, int(master.max()) + 1, single)
+    on = np.abs(w) > 1e-14
+    return nodes, i[on], j[on], w[on], gap, share
+
+
+def mortar_pairs(facet: str, Xs: np.ndarray, slave: np.ndarray, Xm: np.ndarray, master: np.ndarray, tol: float,
+                 around: bool = False
+                 ) -> tuple[np.ndarray, sp.csr_matrix, sp.csr_matrix, np.ndarray, sp.csr_matrix]:
+    """What a condition at every slave node takes that has to know a sign, such as a gap that may not be negative:
+    (nodes (n,), A (n, len(Xs)), B (n, len(Xm)), areas (n,), means (n, n)). The difference A u_s − B u_m is the relative
+    motion in the mean of the multiplier of the node, and its force has the size pressure times area. On quadratic
+    triangles this is a condition for the changed basis (module notes): the shape functions of the corners have no area,
+    and a condition for each node of its own could not carry a uniform pressure. ``means`` takes values force over
+    area, which the multipliers of quadratic facets let swing from node to node, to their mean over the facets around
+    each node."""
+    nodes, i, j, w, _, _, area, (whole, single), D = _weights(facet, Xs, slave, Xm, master, tol, around)
+    n, ref = len(nodes), get(facet)
+    B = sp.csr_matrix((w, (i, j)), shape=(n, len(Xm)))
+    at = np.full(len(Xs), -1)
+    at[nodes] = np.arange(n)
+    r, c, v = [np.arange(n)], [nodes], [np.ones(n)]
+    if _changed(ref, around) and len(whole):
+        edges = np.concatenate([whole[:, [m, a, b]] for m, a, b in _middles(ref)])
+        edges = edges[np.unique(edges[:, 0], return_index=True)[1]]
+        middle = at[edges[:, 0]]
+        edges, middle = edges[~single[middle]], middle[~single[middle]]
+        v[0][middle] = 1.0 / (1.0 - 2.0 * _ALPHA)
+        for k in (1, 2):
+            r.append(middle)
+            c.append(edges[:, k])
+            v.append(np.full(len(middle), -_ALPHA / (1.0 - 2.0 * _ALPHA)))
+    A = sp.csr_matrix((np.concatenate(v), (np.concatenate(r), np.concatenate(c))), shape=(n, len(Xs)))
+    f, a = np.nonzero((D > 0.0) & (at[slave] >= 0))
+    to = sp.csr_matrix((D[f, a], (f, at[slave[f, a]])), shape=(len(slave), n))                  # node → facet, by area
+    each = np.maximum(np.asarray(to.sum(axis=1)).ravel(), 1e-300)
+    around_node = sp.csr_matrix((each[f], (at[slave[f, a]], f)), shape=(n, len(slave)))
+    total = np.maximum(np.asarray(around_node.sum(axis=1)).ravel(), 1e-300)
+    return nodes, A, B, area, sp.csr_matrix(sp.diags(1.0 / total) @ around_node @ sp.diags(1.0 / each) @ to)
+
+
+def common_points(facet: str, Xs: np.ndarray, slave: np.ndarray, Xm: np.ndarray, master: np.ndarray, tol: float
+                  ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Points and weights of an integral over what two faces have in common (module notes): (points, weights, shape
+    functions of the slave facet and of the master facet at each point, numbers of these facets). Empty where the faces
+    are farther apart than ``tol``."""
+    ref = get(facet)
+    A, B = Xs[slave], Xm[master]
+    s, m = _near(ref, A, B, tol)
+    if not len(s):
+        z = np.zeros((0, ref.n_nodes))
+        return np.zeros((0, A.shape[2])), np.zeros(0), z, z, np.zeros(0, int), np.zeros(0, int)
+    P, W, own, xi, eta, _ = (_pieces_line if ref.cell == "line" else _pieces_face)(ref, A, B, s, m, tol)
+    return P, W, ref.shape(xi), ref.shape(eta), s[own], m[own]
+
+
+def _weights(facet: str, Xs: np.ndarray, slave: np.ndarray, Xm: np.ndarray, master: np.ndarray, tol: float, around: bool
+             ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, float, float, np.ndarray,
+                        tuple[np.ndarray, np.ndarray], np.ndarray]:
+    """Weights in the (changed) basis, the areas of its functions, which facets count as a whole and which nodes are
+    held one by one, and the areas facet by facet."""
     ref = get(facet)
     A, B = Xs[slave], Xm[master]
     s, m = _near(ref, A, B, tol)
@@ -64,7 +129,7 @@ def mortar_weights(facet: str, Xs: np.ndarray, slave: np.ndarray, Xm: np.ndarray
         W, whole = W * P[:, 0], whole * A[:, :ref.n_vertices, 0].mean(axis=1)
     k = ref.n_nodes
     N, Nm = ref.shape(xi), ref.shape(eta)
-    Nt = _positive(ref, N)
+    Nt = _positive(ref, N) if _changed(ref, around) else N
     f = s[own]                                                                    # slave facet of each point
     ns = len(slave)
     D = np.zeros((ns, k))
@@ -79,9 +144,11 @@ def mortar_weights(facet: str, Xs: np.ndarray, slave: np.ndarray, Xm: np.ndarray
     psi = np.einsum("pab,pb->pa", C[f], Nt)
     size = np.zeros((ns, k))
     np.add.at(size, f, W[:, None] * np.abs(psi))
-    with np.errstate(divide="ignore", invalid="ignore"):
-        use &= (size / D).max(axis=1) <= _SOUND * _largest_dual(facet)
+    with np.errstate(divide="ignore", invalid="ignore"):                  # over a part of a facet D can be negative
+        use &= (D > 0.0).all(axis=1) & ((size / D).max(axis=1) <= _SOUND * _largest_dual(facet, _changed(ref, around)))
     share = float(covered[use].sum() / covered.sum())
+    each = np.bincount(slave.ravel(), (covered[:, None] * _shares(facet, _changed(ref, around))).ravel(),
+                       int(slave.max()) + 1)                                              # areas of what is covered
     nodes = np.unique(slave[covered > 1e-6 * whole])
     mean = np.isin(nodes, slave[use])
     which, at_m, dist, _ = nearest_on_facets(facet, B, Xs[nodes])
@@ -106,19 +173,25 @@ def mortar_weights(facet: str, Xs: np.ndarray, slave: np.ndarray, Xm: np.ndarray
     value = np.concatenate([pair.ravel()[keep] / total[row[keep]], one_shape[single].ravel()])
     uniq, back = np.unique(code, return_inverse=True)
     w = np.bincount(back.ravel(), value, len(uniq))
-    i, j = uniq // n_col, uniq % n_col
-    if ref.cell == "tri" and ref.degree == 2 and use.any():
-        i, j, w = _back_to_nodes(nodes, slave[use], i, j, w, n_col, single)
-    on = np.abs(w) > 1e-14
-    return nodes, i[on], j[on], w[on], gap, share
+    area = np.where(single, each[nodes], total)
+    return nodes, uniq // n_col, uniq % n_col, w, gap, share, area, (slave[use], single), D
 
 
 @cache
-def _largest_dual(facet: str) -> float:
+def _shares(facet: str, changed: bool) -> np.ndarray:
+    """(k,) Which part of the area of a whole facet belongs to each of its functions."""
+    ref = get(facet)
+    q = rule(ref.cell, 12)
+    N = _positive(ref, ref.shape(q.points)) if changed else ref.shape(q.points)
+    return np.asarray(q.weights @ N / q.weights.sum())
+
+
+@cache
+def _largest_dual(facet: str, changed: bool) -> float:
     """∫|ψ_i| / ∫ψ_i of the worst dual function of a wholly covered facet with straight sides."""
     ref = get(facet)
     q = rule(ref.cell, 12)
-    N = _positive(ref, ref.shape(q.points))
+    N = _positive(ref, ref.shape(q.points)) if changed else ref.shape(q.points)
     D = q.weights @ N
     psi = np.linalg.solve(np.einsum("q,qa,qb->ab", q.weights, N, N), np.diag(D)).T @ N.T
     return float((np.abs(psi) @ q.weights / D).max())
@@ -134,20 +207,28 @@ def _measure(ref: ReferenceElement, A: np.ndarray) -> np.ndarray:
     return np.asarray(np.linalg.norm(np.cross(V[:, 2] - V[:, 0], V[:, 3] - V[:, 1]), axis=1) / 2.0)
 
 
+def _changed(ref: ReferenceElement, around: bool) -> bool:
+    """Whether the basis is changed (module notes)."""
+    return ref.degree == 2 and (ref.cell == "tri" or (around and ref.cell == "line"))
+
+
+def _middles(ref: ReferenceElement) -> tuple[tuple[int, int, int], ...]:
+    """Middle node and the two corners of each side of a quadratic facet."""
+    return ((3, 0, 1), (4, 1, 2), (5, 2, 0)) if ref.cell == "tri" else ((2, 0, 1),)
+
+
 def _positive(ref: ReferenceElement, N: np.ndarray) -> np.ndarray:
-    """The changed basis of quadratic triangles, whose functions all have a positive integral."""
-    if not (ref.cell == "tri" and ref.degree == 2):
-        return N
+    """The changed basis, whose functions all have a positive integral."""
     out = N.copy()
-    for m, (a, b) in enumerate(((0, 1), (1, 2), (2, 0))):
-        out[:, a] += _ALPHA * N[:, 3 + m]
-        out[:, b] += _ALPHA * N[:, 3 + m]
-    out[:, 3:] *= 1.0 - 2.0 * _ALPHA
+    for m, a, b in _middles(ref):
+        out[:, a] += _ALPHA * N[:, m]
+        out[:, b] += _ALPHA * N[:, m]
+        out[:, m] *= 1.0 - 2.0 * _ALPHA
     return out
 
 
-def _back_to_nodes(nodes: np.ndarray, slave: np.ndarray, i: np.ndarray, j: np.ndarray, w: np.ndarray, n_col: int,
-                   single: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def _back_to_nodes(ref: ReferenceElement, nodes: np.ndarray, slave: np.ndarray, i: np.ndarray, j: np.ndarray,
+                   w: np.ndarray, n_col: int, single: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """From the coefficients of the changed basis to nodal values: u_m = (1 − 2α) w_m + α (u_c1 + u_c2). The rows of
     ``single`` nodes hold nodal values already."""
     from scipy.sparse import csr_matrix
@@ -155,8 +236,8 @@ def _back_to_nodes(nodes: np.ndarray, slave: np.ndarray, i: np.ndarray, j: np.nd
     c = np.arange(n)
     at = np.searchsorted(nodes, slave)
     corner = single.copy()
-    corner[at[:, :3]] = True
-    edges = np.concatenate([at[:, [3 + m, a, b]] for m, (a, b) in enumerate(((0, 1), (1, 2), (2, 0)))])
+    corner[at[:, :ref.n_vertices]] = True
+    edges = np.concatenate([at[:, [m, a, b]] for m, a, b in _middles(ref)])
     edges = edges[np.unique(edges[:, 0], return_index=True)[1]]
     k = len(edges)
     v = np.concatenate([np.ones(int(corner.sum())), np.full(k, 1.0 - 2.0 * _ALPHA), np.full(2 * k, _ALPHA)])
@@ -283,6 +364,7 @@ def _local(ref: ReferenceElement, V: np.ndarray, x: np.ndarray) -> np.ndarray:
     return xi
 
 
+@cite("sutherland_hodgman_1974")
 def clip_convex(P: np.ndarray, Q: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Common part of the convex polygons ``P`` (n, p, 2) and ``Q`` (n, q, 2), pair by pair, both counter-clockwise:
     corners (n, p + q, 2) and their number (n,) (Sutherland and Hodgman)."""
@@ -357,6 +439,40 @@ def nearest_on_facets(facet: str, V: np.ndarray, P: np.ndarray, near: int = 12
             break
     N, _ = _shape_at(ref, at)
     return which, np.where(np.abs(N) < 1e-13, 0.0, N), d[row, best], size[which]
+
+
+def arms_over(facet: str, X: np.ndarray, faces: np.ndarray, at: np.ndarray, d: np.ndarray
+              ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """What a point has to move further than the place ``at`` (n, dim) of the ``faces`` (nf, k) with the nodes ``X``
+    because it stands ``d`` (n, dim) beside it and turns with the face there: rows (point, node, block (dim, dim)) of
+
+        (d · tᵅ) ∂u/∂sᵅ − (d · n) (∂u/∂sᵅ · n) tᵅ,
+
+    tᵅ the dual tangents and n the normal of the face. With it every rigid motion of the face takes the point along."""
+    dim = X.shape[1]
+    size = float(np.linalg.norm(np.ptp(X[np.unique(faces)], axis=0)))
+    on = np.flatnonzero(np.linalg.norm(d, axis=1) > 1e-13 * size)
+    if not len(on):
+        return np.zeros(0, int), np.zeros(0, int), np.zeros((0, dim, dim))
+    ref = get(facet)
+    which, N, _, _ = nearest_on_facets(facet, X[faces], at[on])
+    xi = _where(ref, N)
+    V = X[faces[which]]
+    dN = _shape_at(ref, xi)[1]                                                                       # (n, k, dim − 1)
+    t = np.einsum("nki,nka->nai", V, dN)
+    n = np.stack([t[:, 0, 1], -t[:, 0, 0]], axis=1) if dim == 2 else np.cross(t[:, 0], t[:, 1])
+    n /= np.linalg.norm(n, axis=1)[:, None]
+    dual = np.einsum("nab,nbi->nai", np.linalg.inv(np.einsum("nai,nbi->nab", t, t)), t)
+    side, off = np.einsum("nai,ni->na", dual, d[on]), np.einsum("ni,ni->n", n, d[on])
+    B = np.einsum("na,nka->nk", side, dN)[:, :, None, None] * np.eye(dim) - np.einsum(
+        "n,nka,nai,nj->nkij", off, dN, dual, n)
+    k = dN.shape[1]
+    return np.repeat(on, k), faces[which].ravel(), B.reshape(-1, dim, dim)
+
+
+def _where(ref: ReferenceElement, N: np.ndarray) -> np.ndarray:
+    """Reference coordinates (n, dim) of shape functions (n, k): they reproduce the coordinates of the nodes."""
+    return np.asarray(N @ ref.nodes)
 
 
 def _shape_at(ref: Any, xi: np.ndarray) -> tuple[np.ndarray, np.ndarray]:

@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_transfer_transfer_state",
+ "summary": "Give ``new``, a history of the same part on another mesh, the state that ``old`` has now (module notes). ``new`` has the same laws, load cases and reference points; what it knew before is lost. It goe",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.transfer.transfer_state"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-PERIC-1996",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "that a moved state has to respect equilibrium and the law; the formulas are not from it; reading: abstract only"
+  }
+ ]
+}

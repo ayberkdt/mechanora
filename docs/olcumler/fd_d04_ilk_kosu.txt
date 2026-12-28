@@ -1,0 +1,196 @@
+.F..FFFFFFFFFFFF...F....F........                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_mo2_second_order_without_impacts _____________________
+tests/toporlogy/test_motion.py:76: in test_mo2_second_order_without_impacts
+    assert off[-1] == pytest.approx(w * 8.0 * (w * h) ** 2 / 12, rel=0.1)
+E   assert np.float64(0....2169278928597) == 0.00161491024...6153 ± 1.6e-04
+E
+E     comparison failed
+E     Obtained: 0.0014182169278928597
+E     Expected: 0.0016149102437656153 ± 1.6e-04
+______________________ test_mo5_no_impact_adds_energy[0] _______________________
+tests/toporlogy/test_motion.py:130: in test_mo5_no_impact_adds_energy
+    up = field(m, lambda x, y: (0.0, 1.0))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_motion.py:48: in field
+    u[:m.n] = np.stack(np.broadcast_arrays(*f(*m.mesh.points.T)), axis=1).ravel()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/numpy/_core/shape_base.py:461: in stack
+    axis = normalize_axis_index(axis, result_ndim)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
+______________________ test_mo5_no_impact_adds_energy[1] _______________________
+tests/toporlogy/test_motion.py:130: in test_mo5_no_impact_adds_energy
+    up = field(m, lambda x, y: (0.0, 1.0))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_motion.py:48: in field
+    u[:m.n] = np.stack(np.broadcast_arrays(*f(*m.mesh.points.T)), axis=1).ravel()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/numpy/_core/shape_base.py:461: in stack
+    axis = normalize_axis_index(axis, result_ndim)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
+______________________ test_mo5_no_impact_adds_energy[2] _______________________
+tests/toporlogy/test_motion.py:130: in test_mo5_no_impact_adds_energy
+    up = field(m, lambda x, y: (0.0, 1.0))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_motion.py:48: in field
+    u[:m.n] = np.stack(np.broadcast_arrays(*f(*m.mesh.points.T)), axis=1).ravel()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/numpy/_core/shape_base.py:461: in stack
+    axis = normalize_axis_index(axis, result_ndim)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
+______________________ test_mo5_no_impact_adds_energy[3] _______________________
+tests/toporlogy/test_motion.py:130: in test_mo5_no_impact_adds_energy
+    up = field(m, lambda x, y: (0.0, 1.0))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_motion.py:48: in field
+    u[:m.n] = np.stack(np.broadcast_arrays(*f(*m.mesh.points.T)), axis=1).ravel()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/numpy/_core/shape_base.py:461: in stack
+    axis = normalize_axis_index(axis, result_ndim)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
+______________________ test_mo5_no_impact_adds_energy[4] _______________________
+tests/toporlogy/test_motion.py:130: in test_mo5_no_impact_adds_energy
+    up = field(m, lambda x, y: (0.0, 1.0))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_motion.py:48: in field
+    u[:m.n] = np.stack(np.broadcast_arrays(*f(*m.mesh.points.T)), axis=1).ravel()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/numpy/_core/shape_base.py:461: in stack
+    axis = normalize_axis_index(axis, result_ndim)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
+______________________ test_mo5_no_impact_adds_energy[5] _______________________
+tests/toporlogy/test_motion.py:130: in test_mo5_no_impact_adds_energy
+    up = field(m, lambda x, y: (0.0, 1.0))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_motion.py:48: in field
+    u[:m.n] = np.stack(np.broadcast_arrays(*f(*m.mesh.points.T)), axis=1).ravel()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/numpy/_core/shape_base.py:461: in stack
+    axis = normalize_axis_index(axis, result_ndim)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
+______________________ test_mo5_no_impact_adds_energy[6] _______________________
+tests/toporlogy/test_motion.py:130: in test_mo5_no_impact_adds_energy
+    up = field(m, lambda x, y: (0.0, 1.0))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_motion.py:48: in field
+    u[:m.n] = np.stack(np.broadcast_arrays(*f(*m.mesh.points.T)), axis=1).ravel()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/numpy/_core/shape_base.py:461: in stack
+    axis = normalize_axis_index(axis, result_ndim)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
+______________________ test_mo5_no_impact_adds_energy[7] _______________________
+tests/toporlogy/test_motion.py:130: in test_mo5_no_impact_adds_energy
+    up = field(m, lambda x, y: (0.0, 1.0))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_motion.py:48: in field
+    u[:m.n] = np.stack(np.broadcast_arrays(*f(*m.mesh.points.T)), axis=1).ravel()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/numpy/_core/shape_base.py:461: in stack
+    axis = normalize_axis_index(axis, result_ndim)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
+______________________ test_mo5_no_impact_adds_energy[8] _______________________
+tests/toporlogy/test_motion.py:130: in test_mo5_no_impact_adds_energy
+    up = field(m, lambda x, y: (0.0, 1.0))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_motion.py:48: in field
+    u[:m.n] = np.stack(np.broadcast_arrays(*f(*m.mesh.points.T)), axis=1).ravel()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/numpy/_core/shape_base.py:461: in stack
+    axis = normalize_axis_index(axis, result_ndim)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
+______________________ test_mo5_no_impact_adds_energy[9] _______________________
+tests/toporlogy/test_motion.py:130: in test_mo5_no_impact_adds_energy
+    up = field(m, lambda x, y: (0.0, 1.0))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_motion.py:48: in field
+    u[:m.n] = np.stack(np.broadcast_arrays(*f(*m.mesh.points.T)), axis=1).ravel()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/numpy/_core/shape_base.py:461: in stack
+    axis = normalize_axis_index(axis, result_ndim)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
+______________________ test_mo5_no_impact_adds_energy[10] ______________________
+tests/toporlogy/test_motion.py:130: in test_mo5_no_impact_adds_energy
+    up = field(m, lambda x, y: (0.0, 1.0))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_motion.py:48: in field
+    u[:m.n] = np.stack(np.broadcast_arrays(*f(*m.mesh.points.T)), axis=1).ravel()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/numpy/_core/shape_base.py:461: in stack
+    axis = normalize_axis_index(axis, result_ndim)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
+______________________ test_mo5_no_impact_adds_energy[11] ______________________
+tests/toporlogy/test_motion.py:130: in test_mo5_no_impact_adds_energy
+    up = field(m, lambda x, y: (0.0, 1.0))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_motion.py:48: in field
+    u[:m.n] = np.stack(np.broadcast_arrays(*f(*m.mesh.points.T)), axis=1).ravel()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/numpy/_core/shape_base.py:461: in stack
+    axis = normalize_axis_index(axis, result_ndim)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
+_____________________ test_mo8_a_short_bar_hits_a_long_one _____________________
+tests/toporlogy/test_motion.py:173: in test_mo8_a_short_bar_hits_a_long_one
+    mesh = replace(mesh, cell_sets={"long": np.arange(first[1]), "short": np.arange(first[1], mesh.n_cells)})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/dataclasses.py:1645: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/dataclasses.py:1679: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Mesh.__init__() got an unexpected keyword argument 'cell_sets'. Did you mean 'cell_tags'?
+_______________ test_mo12_a_strip_that_is_lifted_from_the_floor ________________
+tests/toporlogy/test_motion.py:289: in test_mo12_a_strip_that_is_lifted_from_the_floor
+    assert c.press.sum() == pytest.approx(q * 100.0 - q * s / 2, rel=1e-9)
+E   assert np.float64(0....0000390738687) == 0.08 ± 8.0e-11
+E
+E     comparison failed
+E     Obtained: 0.08000000390738687
+E     Expected: 0.08 ± 8.0e-11
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+14.54s call     tests/toporlogy/test_motion.py::test_mo18_what_twice_the_step_tells
+10.04s call     tests/toporlogy/test_motion.py::test_mo16_a_frame_that_falls_from_a_file
+1.83s call     tests/toporlogy/test_motion.py::test_mo9_against_the_same_matrices_from_event_to_event
+1.72s call     tests/toporlogy/test_motion.py::test_mo6_a_body_that_bounces[2000]
+0.95s call     tests/toporlogy/test_motion.py::test_mo4_impacts_that_take_nothing_take_nothing
+0.91s call     tests/toporlogy/test_motion.py::test_mo17_a_beam_that_is_let_go
+0.60s call     tests/toporlogy/test_motion.py::test_mo15_a_shaken_cantilever_as_in_calculix
+0.53s call     tests/toporlogy/test_motion.py::test_mo7_a_bar_that_hits_a_wall
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_motion.py::test_mo2_second_order_without_impacts
+FAILED tests/toporlogy/test_motion.py::test_mo5_no_impact_adds_energy[0] - nu...
+FAILED tests/toporlogy/test_motion.py::test_mo5_no_impact_adds_energy[1] - nu...
+FAILED tests/toporlogy/test_motion.py::test_mo5_no_impact_adds_energy[2] - nu...
+FAILED tests/toporlogy/test_motion.py::test_mo5_no_impact_adds_energy[3] - nu...
+FAILED tests/toporlogy/test_motion.py::test_mo5_no_impact_adds_energy[4] - nu...
+FAILED tests/toporlogy/test_motion.py::test_mo5_no_impact_adds_energy[5] - nu...
+FAILED tests/toporlogy/test_motion.py::test_mo5_no_impact_adds_energy[6] - nu...
+FAILED tests/toporlogy/test_motion.py::test_mo5_no_impact_adds_energy[7] - nu...
+FAILED tests/toporlogy/test_motion.py::test_mo5_no_impact_adds_energy[8] - nu...
+FAILED tests/toporlogy/test_motion.py::test_mo5_no_impact_adds_energy[9] - nu...
+FAILED tests/toporlogy/test_motion.py::test_mo5_no_impact_adds_energy[10] - n...
+FAILED tests/toporlogy/test_motion.py::test_mo5_no_impact_adds_energy[11] - n...
+FAILED tests/toporlogy/test_motion.py::test_mo8_a_short_bar_hits_a_long_one
+FAILED tests/toporlogy/test_motion.py::test_mo12_a_strip_that_is_lifted_from_the_floor
+15 failed, 18 passed in 38.65s

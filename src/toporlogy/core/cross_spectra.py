@@ -262,5 +262,5 @@ def pseudo_velocity(f: Any, displacement: Any) -> np.ndarray:
     """2πf z of the largest relative displacements z of oscillators
     (:func:`~toporlogy.core.shock.largest_displacement`). The largest stress of a rod that vibrates lengthwise in one
     mode is ρc times its largest velocity, that of a beam with a rectangular section √3 ρc times that, whatever its
-    length: the velocity tells how severe a shock is, the acceleration does not."""
+    length: the velocity tells how severe a shock is, the acceleration does not [hunt_1960]."""
     return np.asarray(2.0 * math.pi * np.asarray(f, float) * np.asarray(displacement, float))

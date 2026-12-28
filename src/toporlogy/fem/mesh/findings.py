@@ -6,7 +6,7 @@ materials). A :class:`Finding` has a level: ``"error"`` (the result cannot be us
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -20,10 +20,16 @@ from toporlogy.fem.mesh.quality import quality_from_nodes
 if TYPE_CHECKING:
     from toporlogy.fem.mesh.model import ElasticModel, ModelSolution
     from toporlogy.fem.mesh.part_history import HistorySolution, Path
+    from toporlogy.fem.mesh.second_order import SecondOrder
 
-__all__ = ["Finding", "check_history", "check_mesh", "check_model", "check_solution", "one_cell_walls"]
+__all__ = ["SMALL", "Finding", "check_history", "check_mesh", "check_model", "check_solution", "one_cell_walls"]
+
+SMALL = 0.05
+"""An effect that is left out and changes an answer by this part of it or less is called small."""
 
 _LINEAR = {"T3": "T6", "T4": "T10"}
+_FLAT = 5.0                                             # an ordinary H8 cell this much wider than thick bends badly
+_LEAN = 35.0                                            # degrees; a mitred right angle has 22.5 in the mean
 
 
 @dataclass(frozen=True)
@@ -32,6 +38,11 @@ class Finding:
     code: str
     text: str
     place: tuple[float, ...] | None = None
+
+    def told(self) -> dict[str, Any]:
+        """As it stands in results.json."""
+        return {"level": self.level, "code": self.code, "text": self.text,
+                "at": None if self.place is None else list(self.place)}
 
     def __str__(self) -> str:
         at = "" if self.place is None else " at (" + ", ".join(f"{v:.4g}" for v in self.place) + ")"
@@ -42,11 +53,13 @@ def _tuple(x: Any) -> tuple[float, ...]:
     return tuple(float(v) for v in np.asarray(x).ravel())
 
 
-def check_mesh(mesh: Mesh, most: int = 60_000) -> list[Finding]:
+def check_mesh(mesh: Mesh, most: int = 60_000, thin: np.ndarray | None = None) -> list[Finding]:
     """Shape of the cells, nodes that lie on each other, nodes of no cell. Of very large meshes every n-th cell is
-    looked at, at most ``most`` in all."""
+    looked at, at most ``most`` in all. ``thin`` (cells,): cells that are made to be flat."""
     out: list[Finding] = []
     pick = np.arange(0, mesh.n_cells, max(1, -(-mesh.n_cells // most)))
+    if thin is not None:
+        pick = pick[~thin[pick]]
     q = quality_from_nodes(mesh.ref, mesh.points[mesh.cells[pick]])
     bad = q.mean_ratio_min < 0.1
     if bad.any():
@@ -60,6 +73,9 @@ def check_mesh(mesh: Mesh, most: int = 60_000) -> list[Finding]:
     X = mesh.points[used]
     size = float(np.ptp(X, axis=0).max())
     pairs = cKDTree(X).query_pairs(1e-7 * size, output_type="ndarray")
+    for name in [k[:-2] for k in mesh.node_sets if k.endswith("_a") and f"{k[:-2]}_b" in mesh.node_sets]:
+        cut = np.union1d(mesh.node_sets[f"{name}_a"], mesh.node_sets[f"{name}_b"])                # a crack or a bolt
+        pairs = pairs[~np.isin(used[pairs], cut).all(axis=1)]
     if len(pairs):
         out.append(Finding("warning", "gap", f"{len(pairs)} pair(s) of nodes lie on each other without being one: "
                            "the body is open there, unless a connection closes it", _tuple(X[pairs[0, 0]])))
@@ -102,14 +118,47 @@ def one_cell_walls(mesh: Mesh) -> tuple[float, float, tuple[float, ...] | None]:
     return float(area[thin].sum() / area.sum()), float(t[k]), _tuple(X[tri[k]].mean(axis=0))
 
 
+def _leaning(X: np.ndarray, axis: np.ndarray) -> np.ndarray:
+    """How far the edges of H8 cells ``X`` (cells, 8, 3) through the wall, along the direction ``axis`` of the reference
+    cell, are from being square to its middle, degrees; the mean of the four."""
+    low = np.array([[0, 3, 7, 4], [0, 1, 5, 4], [0, 1, 2, 3]])[axis]
+    high = np.array([[1, 2, 6, 5], [3, 2, 6, 7], [4, 5, 6, 7]])[axis]
+    a, b = np.take_along_axis(X, low[:, :, None], axis=1), np.take_along_axis(X, high[:, :, None], axis=1)
+    mid, d = 0.5 * (a + b), b - a
+    n = np.cross(mid[:, 2] - mid[:, 0], mid[:, 3] - mid[:, 1])[:, None]
+    cos = np.abs((d * n).sum(axis=2)) / (np.linalg.norm(d, axis=2) * np.linalg.norm(n, axis=2))
+    return np.asarray(np.degrees(np.arccos(np.clip(cos, 0.0, 1.0))).mean(axis=1))
+
+
 def check_model(model: ElasticModel) -> list[Finding]:
     """The mesh, the kind of cells for the material, pieces without a connection, what the model itself remarked."""
-    m = model.mesh
-    out = check_mesh(m)
+    m, thin = model.mesh, model.problem.thin
+    out = check_mesh(m, thin=None if thin is None else thin >= 0)
     out += [Finding("warning", "model", t) for t in model.warnings] + [Finding("note", "model", t) for t in model.notes]
     if m.element in _LINEAR:
         out.append(Finding("warning", "linear_cells", f"{m.element} cells are much too stiff in bending and in nearly "
                            f"incompressible material; use {_LINEAR[m.element]}"))
+    if m.element == "H8":
+        X = m.cell_points()
+        sides = np.sort(np.stack([np.linalg.norm(X[:, list(b)].mean(axis=1) - X[:, list(a)].mean(axis=1), axis=1)
+                                  for a, b in (((0, 3, 4, 7), (1, 2, 5, 6)), ((0, 1, 4, 5), (2, 3, 6, 7)),
+                                               ((0, 1, 2, 3), (4, 5, 6, 7)))], axis=1), axis=1)
+        plain = np.ones(m.n_cells, bool) if thin is None else thin < 0
+        ratio = sides[:, 1] / sides[:, 0]
+        if (flat := plain & (ratio > _FLAT)).any():
+            out.append(Finding("warning", "flat_cells", f"{int(flat.sum())} H8 cells are up to {ratio[flat].max():.3g} "
+                               "times as wide as thick and far too stiff when they are bent; with thin: true "
+                               "(mesh.thin in a file) they bend like shells"))
+    if thin is not None:
+        on = np.flatnonzero(thin >= 0)
+        lean = _leaning(m.cell_points(on), thin[on])
+        if (bad := lean > _LEAN).any():
+            k = int(lean.argmax())
+            out.append(Finding("warning", "crooked_thin_cells", f"{int(bad.sum())} thin cells have sides that are not "
+                               f"square to the wall ({lean[k]:.0f} degrees off) and may be too stiff: they need rows "
+                               "of cells through the wall, as the parts wall and box have them and a drawing of the "
+                               "wall that is pushed through its thickness",
+                               _tuple(m.cell_points(on[[k]])[0].mean(axis=0))))
     nu, kept = float(model.poisson().max()), model.problem.volume
     if nu >= NEARLY_CONSTANT_VOLUME:
         if kept is not None:
@@ -131,9 +180,10 @@ def check_model(model: ElasticModel) -> list[Finding]:
                                    "them)" if m.element in ("T6", "T10") else "they need not") + ", unless dilatation "
                                "is full"))
     for a in model.materials:
-        c = float(np.sqrt(a.E / a.rho)) if a.rho > 0.0 else 1e3
+        E = a.E if a.D is None else float(np.diag(np.asarray(a.D, float)).max())
+        c = float(np.sqrt(E / a.rho)) if a.rho > 0.0 else 1e3
         if not 20.0 < c < 3e7:                          # rubber in m/s: 30, diamond in mm/s: 2e7
-            out.append(Finding("warning", "density", f"E = {a.E:.4g} and rho = {a.rho:.4g} do not seem to fit: the "
+            out.append(Finding("warning", "density", f"E = {E:.4g} and rho = {a.rho:.4g} do not seem to fit: the "
                                f"speed of sound √(E/rho) would be {c:.2g} lengths per second (steel: 5 200 m/s, 5.2e6 "
                                "mm/s). With N and mm a density is in t/mm³: 7.85e-9 for steel"))
     ties = [r for r in model.rows if not r.support]
@@ -144,11 +194,30 @@ def check_model(model: ElasticModel) -> list[Finding]:
     return out
 
 
+def _large(case: str, u: float, size: float, q: SecondOrder | None) -> Finding | None:
+    """A case that small displacements do not describe: by the next terms ``q`` of large ones, or by a rule of thumb."""
+    if q is None:
+        return None if u <= 0.05 * size else Finding(
+            "warning", "large_displacement", f"case {case!r}: the largest displacement is {100 * u / size:.0f} % of "
+            "the size of the body; the theory of small displacements may not hold")
+    if q.size > SMALL:
+        way = f"move their points about {100 * abs(q.softer):.2g} % {'further' if q.softer > 0 else 'less far'}"
+        return Finding("warning", "large_displacement", f"case {case!r}: small displacements do not hold. With the "
+                       f"next terms of large ones the loads {way}, and the largest stress changes by about "
+                       f"{100 * q.stress:.2g} %; a history with large displacements gives the answer")
+    if q.pressure is not None and abs(q.pressure) > SMALL:
+        return Finding("warning", "large_displacement", f"case {case!r}: a pressure that turns with its face would "
+                       f"change the way of the loads by about {100 * q.pressure:.2g} %; this solution keeps its "
+                       "direction. A history with large displacements turns it")
+    return None
+
+
 def check_solution(solution: ModelSolution, yield_stress: Sequence[float | None] | None = None,
-                   largest: dict[str, tuple[float, Any]] | None = None) -> list[Finding]:
+                   largest: dict[str, tuple[float, Any]] | None = None,
+                   second: Mapping[str, SecondOrder] | None = None) -> list[Finding]:
     """Balance of the forces, size of the displacements and strains, stress against the yield stress of the material
     (``yield_stress``: one per material, ``largest``: case → largest von Mises stress and its place, from the recovered
-    stress; both optional)."""
+    stress, ``second``: case → :func:`~toporlogy.fem.mesh.second_order.second_order`; all optional)."""
     m, out = solution.model, []
     size = float(np.ptp(m.mesh.points[m.mesh.used_nodes()], axis=0).max())
     for case in solution.names:
@@ -157,11 +226,16 @@ def check_solution(solution: ModelSolution, yield_stress: Sequence[float | None]
         if rest > 1e-6:
             out.append(Finding("error" if rest > 1e-3 else "warning", "balance",
                                f"case {case!r}: loads and reactions differ by {rest:.1e} of the loads"))
-        u = float(np.linalg.norm(solution.displacement(case), axis=1).max())
-        if u > 0.05 * size and not solution.large:
-            out.append(Finding("warning", "large_displacement", f"case {case!r}: the largest displacement is "
-                               f"{100 * u / size:.0f} % of the size of the body; the theory of small displacements "
-                               "does not hold"))
+        moved = solution.displacement(case)
+        if any(p.at is not None for p in m.contacts):                    # a part that slides far is moved, not turned
+            _, piece = m.mesh.components()
+            part = np.zeros(m.mesh.n_nodes, int)
+            part[m.mesh.cells.ravel()] = np.repeat(piece, m.mesh.cells.shape[1])
+            count = np.maximum(np.bincount(part), 1)
+            moved = moved - np.stack([np.bincount(part, v) / count for v in moved.T], axis=1)[part]
+        u = float(np.linalg.norm(moved, axis=1).max())
+        far = None if solution.large else _large(case, u, size, (second or {}).get(case))
+        out += [far] if far is not None else []
         if largest and yield_stress and case in largest:
             s, x = largest[case]
             limit = min((v for v in yield_stress if v), default=None)
@@ -285,7 +359,8 @@ def check_history(s: HistorySolution) -> list[Finding]:
         if m.mesh.element in ("T3", "T4"):
             out.append(Finding("warning", "cells_that_cannot_flow", f"{m.mesh.element} cells are too stiff when a "
                                "material flows and keeps its volume; use second-order cells"))
-        elif hp.soft is None and hp.nq > math.comb(m.mesh.ref.degree - 1 + dim, dim):
+        elif hp.soft is None and hp.nq > math.comb(m.mesh.ref.degree - 1 + dim, dim) and (
+                hp.thin is None or len(hp.thin.cells) < hp.ne):                   # thin cells get thinner by themselves
             out.append(Finding("warning", "cells_that_cannot_flow", f"{m.mesh.element} cells with {hp.nq} points hold "
                                "their volume at too many places to flow; without solve.dilatation: full they can"))
     return out

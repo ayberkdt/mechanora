@@ -1,0 +1,50 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.first_terms_of_large_displacements",
+ "summary": "u = L u1 + L^2 u2 + L^3 u3: K u2 = -(int B' D (H1'H1)/2 + grad N' H1 S1), then the same with u2; softer = (f u2 + f u3)/(f u1)",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.second_order.second_order"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.linear_elastic",
+   "kind": "analytic",
+   "description": "The material is linear elastic. Otherwise: Above its yield stress a metal flows: the displacements get larger, and the largest stress smaller, than the linear solution says.",
+   "checker": null
+  },
+  {
+   "id": "A.first_three_terms",
+   "kind": "analytic",
+   "description": "The answer of a part is a series in the size of its loads, and its first three terms tell enough. Otherwise: Close to a buckling load, or with a deflection as large as the thickness, the next terms are as large. The numbers then say no more than that the linear solution does not hold.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: beams, struts, rings, a solid, a warm ring; changes up to a tenth. Not shown: Shells with many buckling shapes at nearly the same load. The third term is missing for models with reference points, and nothing is calculated after an iterative solution."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.first_terms_of_large_displacements#main",
+   "proposition": "What large displacements would change first is calculated from a linear solution and its factors: how much further the loads move, how much the largest stress changes, and what pressures add that turn.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_assumptions.py::test_as1_the_terms_against_whole_solutions[stress]",
+      "test_assumptions.py::test_as1_the_terms_against_whole_solutions[strain]",
+      "test_assumptions.py::test_as1_the_terms_against_whole_solutions[solid]",
+      "test_assumptions.py::test_as1_the_terms_against_whole_solutions[ring]",
+      "test_assumptions.py::test_as1_the_terms_against_whole_solutions[cells]",
+      "test_assumptions.py::test_as2_closed_forms_of_beams",
+      "test_assumptions.py::test_as5_a_ring_in_water"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

@@ -52,9 +52,8 @@ FAULTS: dict[str, tuple[Callable[[C.Claim], C.Claim], str]] = {
     "no assumption": (lambda c: dataclasses.replace(c, assumptions=()), "no assumptions"),
     "no code": (lambda c: dataclasses.replace(c, code=()), "no code"),
     "no evidence": (lambda c: dataclasses.replace(c, evidence=()), "no evidence"),
-    "unknown source": (lambda c: dataclasses.replace(c, sources=(C.Source("nobody_1900", "read"),)), "not in the "
-                                                                                                     "bibliogr"),
-    "reading not said": (lambda c: dataclasses.replace(c, sources=(C.Source("hill_1950", "sure"),)), "reading 'sure'"),
+    "unknown source": (lambda c: dataclasses.replace(c, sources=(C.Source("nobody_1900"),)), "not in the bibliogr"),
+    "unknown assumption": (lambda c: dataclasses.replace(c, assumptions=("all is well",)), "'all is well' is not in"),
     "module gone": (lambda c: dataclasses.replace(c, code=("toporlogy.core.nothing",)), "does not exist"),
     "name gone": (lambda c: dataclasses.replace(c, code=("toporlogy.core.larc04:LaRC05",)), "does not exist"),
     "own comparisons only": (lambda c: dataclasses.replace(c, evidence=tuple(
@@ -188,6 +187,12 @@ def test_tr6_confirmation(tmp_path: Path) -> None:
     bad = _report(tmp_path / "3.xml", {b: "failed"})
     assert C.confirm([one, two, bad], REPO, [c], empty)["tests"][b]["outcome"] == "failed"
     assert C.confirm([one], REPO, [c], empty)["tests"][z]["outcome"] == "not run"
+    plain = dataclasses.replace(c, evidence=(C.Evidence("tests/toporlogy/test_larc04.py::test_of_many", "analytic", "", "", ""),))
+    many = "tests/toporlogy/test_larc04.py::test_of_many"                      # named without cases: all of them count
+    for outcomes, word in ((("passed", "passed"), "passed"), (("passed", "failed"), "failed"), (
+            ("passed", "expected failure"), "expected failure"), (("skipped", "passed"), "skipped")):
+        cases = _report(tmp_path / "4.xml", {f"{many}[{i}]": o for i, o in enumerate(outcomes)})
+        assert C.confirm([cases], REPO, [plain], empty)["tests"][many]["outcome"] == word
     r["modules"]["toporlogy.core.larc04"]["digest"] = "0" * 16                  # the code of an earlier run was another one
     again = C.confirm([one, two], REPO, [c], r)
     assert again["modules"]["toporlogy.core.larc04"]["rev"] == 2 and again["tests"][a]["rev"] == 1

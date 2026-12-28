@@ -1,0 +1,58 @@
+FPF2 0 25796.443702675195 25796.443702675162 [(25796.443702675162, 0, 'fibre')]
+.PF2 90 17822.992099319228 17822.992099319228 [(17822.992099319228, 0, 'matrix')]
+.PF2 45 269906.24511185335 269906.2451118384 [(269906.2451118384, 0, 'matrix')]
+.PF2 30 950393.9274438423 950393.9274438302 [(950393.9274438302, 0, 'matrix')]
+.PF3 0.5 40.0 33.0 0.7805212620027434 0.7805212620027434
+PF3 0.5 33.0 40.0 0.27100000000000035 0.2710000000000047
+.PF3 1.0 40.0 33.0 0.7037037037037036 0.7037037037037017
+PF3 1.0 33.0 40.0 0.4600000000000001 0.4600000000000123
+.PF3 2.5 40.0 33.0 0.6452466674317371 0.6452466674317339
+PF3 2.5 33.0 40.0 0.5489823905481925 0.5489823905482006
+.F.PF6 None []
+FPF7 0.0 [[1.0, 1.0], [1.0, 1.0], [1.0, 1.0], [1.0, 1.0]] [1. 1. 1.]
+FPF8 [(55912.63138896372, 18637.54379632124, -0.4771212547196625, ['fibre: stresses below the last point of the curves, taken as harmless', 'matrix: stresses below the last point of the curves, taken as harmless']), (462726.0673459583, 154242.02244865277, -0.4771212547196625, ['fibre: stresses below the last point of the curves, taken as harmless', 'matrix: stresses below the last point of the curves, taken as harmless'])]
+.
+=================================== FAILURES ===================================
+_____________________________ test_pf1_the_diagram _____________________________
+tests/toporlogy/test_ply_fatigue.py:34: in test_pf1_the_diagram
+    assert d.life(0.5 * (top - low), 0.5 * (top + low)) == pytest.approx(n, rel=1e-9)
+E   assert inf == 1000000.0 ± 0.001
+E
+E     comparison failed
+E     Obtained: inf
+E     Expected: 1000000.0 ± 0.001
+_____________________ test_pf4_a_cross_ply_as_one_equation _____________________
+tests/toporlogy/test_ply_fatigue.py:109: in test_pf4_a_cross_ply_as_one_equation
+    n = float(ref.t_events[0][0])
+              ^^^^^^^^^^^^^^^^^^
+E   IndexError: index 0 is out of bounds for axis 0 with size 0
+__________________ test_pf6_the_same_laminate_seen_otherwise ___________________
+tests/toporlogy/test_ply_fatigue.py:151: in test_pf6_the_same_laminate_seen_otherwise
+    assert a.life is not None
+E   AssertionError: assert None is not None
+E    +  where None = FatigueHistory(laminate=<toporlogy.core.ply_fatigue.LaminateFatigue object at 0x7f1f65a57af0>, cycles=array([0.0000000...ast point of the curves, taken as harmless', 'matrix: stresses below the last point of the curves, taken as harmless']).life
+______________________ test_pf7_a_plate_that_has_softened ______________________
+tests/toporlogy/test_ply_fatigue.py:173: in test_pf7_a_plate_that_has_softened
+    assert f[1][0] < 0.97 * f[0][0]
+E   assert np.float64(3150.9211880403304) < (0.97 * np.float64(3150.9211880403304))
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+20.03s call     tests/toporlogy/test_ply_fatigue.py::test_pf6_the_same_laminate_seen_otherwise
+5.52s call     tests/toporlogy/test_ply_fatigue.py::test_pf5_nothing_comes_back
+1.53s call     tests/toporlogy/test_ply_fatigue.py::test_pf8_the_edges_of_the_data
+1.31s call     tests/toporlogy/test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation
+0.72s call     tests/toporlogy/test_ply_fatigue.py::test_pf3_two_levels[2.5]
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_ply_fatigue.py::test_pf1_the_diagram - assert inf...
+FAILED tests/toporlogy/test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation
+FAILED tests/toporlogy/test_ply_fatigue.py::test_pf6_the_same_laminate_seen_otherwise
+FAILED tests/toporlogy/test_ply_fatigue.py::test_pf7_a_plate_that_has_softened
+4 failed, 9 passed in 32.66s

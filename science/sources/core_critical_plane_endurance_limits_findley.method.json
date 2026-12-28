@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_critical_plane_endurance_limits_findley",
+ "summary": "(index, critical plane). Needs ½ < t/f < 1.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.critical_plane.EnduranceLimits.findley"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-FINDLEY-1959",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "shear amplitude and largest normal stress on the critical plane; from memory; reading: not read"
+  }
+ ]
+}

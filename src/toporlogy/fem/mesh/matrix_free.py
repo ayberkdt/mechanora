@@ -229,11 +229,8 @@ class CellStiffness(LinearOperator):
         self.model, self.kinds = model, kinds
         self.cells = CellProducts(model.problem, kinds=kinds)
         n = model.n_total
-        self.extra = sp.csr_matrix((n, n))
-        for S in model.springs_K:
-            S = S.copy()
-            S.resize((n, n))
-            self.extra = sp.csr_matrix(self.extra + S)
+        springs = model.springs_together()
+        self.extra = sp.csr_matrix((n, n)) if springs is None else springs
         super().__init__(float, (n, n))
 
     def _matmat(self, X: np.ndarray) -> np.ndarray:

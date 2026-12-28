@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimization_aggregates_ks",
+ "summary": "Kreisselmeier–Steinhauser upper bound of max(g): ``m + ln(Σ w_i exp(ρ (g_i − m))) / ρ``.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.aggregates.ks"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-KREISSELMEIER-STEINHAUSER-1979",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "KS envelope function; shifted by the maximum against overflow; reading: not read"
+  }
+ ]
+}

@@ -1,0 +1,340 @@
+.deflection 0/90 4 0.9439 error 0.042
+Fdeflection 0/90 10 0.9842 error 0.044
+.deflection 0/90 100 0.9986 error 0.045
+.deflection 0/90/90/0 4 0.9689 error 0.04
+Fdeflection 0/90/90/0 10 0.9871 error 0.041
+.deflection 0/90/90/0 100 0.9985 error 0.041
+.deflection sandwich 4 0.9984 error 0.043
+.deflection sandwich 10 0.9989 error 0.041
+.deflection sandwich 100 0.9987 error 0.041
+.stresses 8 1 [0.9042 0.9199 0.7849 1.0419 0.9988]
+stresses 12 2 [0.9374 0.9372 1.1413 1.0171 1.0048]
+stresses 16 4 [0.9769 0.9778 1.0524 1.0102 1.0039]
+Ffrequency 0/90 4 1.029
+.frequency 0/90 10 1.01
+.frequency 0/90/90/0 4 1.0174
+.frequency 0/90/90/0 10 1.0081
+.frequency sandwich 4 1.0021
+.frequency sandwich 10 1.002
+.oblique [45, -45] displacements [0.00770226 0.01051155 0.00498545] shear between plies [[0.95251111 0.91172118]
+ [1.81653504 2.04277539]]
+Foblique [30, 50, -20] displacements [0.01023649 0.00485663 0.00235758] shear between plies [[0.96922856 0.44552228]
+ [1.22609649 9.91450032]]
+Fring 0.9985778744867243 stress along the hoop fibres [0.99959976 0.99952462]
+.helix 1.0012950728481358 1.0026419919618692 -0.6192081637058755
+.Ffree edge: at the edge [0.00501282 0.00689291 0.00876836] mean over a ply [0.00369463 0.0042769  0.00459228]
+FFF
+=================================== FAILURES ===================================
+_______________ test_lm2_deflection_of_supported_plates[0/90-4] ________________
+
+name = '0/90', ratio = 4
+
+    @pytest.mark.parametrize("ratio", [4, 10, 100])
+    @pytest.mark.parametrize("name", STACKS)
+    def test_lm2_deflection_of_supported_plates(name, ratio):
+        m, ply, p = supported(name, ratio, 12, 1)
+        s = m.solve("direct")
+        k = int(np.argmin(np.linalg.norm(m.mesh.points - [0.5, 0.5, 0.0], axis=1)))
+        got = s.displacement("q")[k, 2] / p.deflection(m.mesh.points[k, 2])
+        print("deflection", name, ratio, round(float(got), 4), "error", round(estimate_error(s, "q").relative, 3))
+>       assert abs(got - 1.0) < 0.03
+E       assert np.float64(0.0561318845263008) < 0.03
+E        +  where np.float64(0.0561318845263008) = abs((np.float64(0.9438681154736992) - 1.0))
+
+tests/toporlogy/test_layered_solids.py:104: AssertionError
+_____________ test_lm2_deflection_of_supported_plates[0/90/90/0-4] _____________
+
+name = '0/90/90/0', ratio = 4
+
+    @pytest.mark.parametrize("ratio", [4, 10, 100])
+    @pytest.mark.parametrize("name", STACKS)
+    def test_lm2_deflection_of_supported_plates(name, ratio):
+        m, ply, p = supported(name, ratio, 12, 1)
+        s = m.solve("direct")
+        k = int(np.argmin(np.linalg.norm(m.mesh.points - [0.5, 0.5, 0.0], axis=1)))
+        got = s.displacement("q")[k, 2] / p.deflection(m.mesh.points[k, 2])
+        print("deflection", name, ratio, round(float(got), 4), "error", round(estimate_error(s, "q").relative, 3))
+>       assert abs(got - 1.0) < 0.03
+E       assert np.float64(0.03105887424137932) < 0.03
+E        +  where np.float64(0.03105887424137932) = abs((np.float64(0.9689411257586207) - 1.0))
+
+tests/toporlogy/test_layered_solids.py:104: AssertionError
+____________________ test_lm3_stresses_in_and_between_plies ____________________
+
+    def test_lm3_stresses_in_and_between_plies():
+        """[0/90/90/0], four times as long as thick: σ₁₁ at the upper face, σ₂₂ where the upper 90° ply begins, the shear stress between the
+        two upper plies from either side and at mid-height."""
+        out = []
+        for n, rows in ((8, 1), (12, 2), (16, 4)):
+            m, ply, p = supported("0/90/90/0", 4, n, rows)
+            r = recover_stress(m.solve("direct"), "q")
+            got = [at(m, r, ply, 3, 0.5, 0.5, 0.125)[0], at(m, r, ply, 2, 0.5, 0.5, 0.0625)[1], at(m, r, ply, 3, 0.0, 0.5, 0.0625)[4],
+                   at(m, r, ply, 2, 0.0, 0.5, 0.0625)[4], at(m, r, ply, 2, 0.0, 0.5, 0.0)[4]]
+            want = [p.sxx[3, -1], p.syy[2, -1], p.sxz[3, 0], p.sxz[2, -1], p.sxz[2, 0]]
+            out.append(np.abs(np.divide(got, want) - 1.0))
+            print("stresses", n, rows, np.round(np.divide(got, want), 4))
+>       assert (out[2] < out[0]).all() and out[2][:2].max() < 0.03 and out[2][2:].max() < 0.05
+E       assert (np.False_)
+E        +  where np.False_ = <built-in method all of numpy.ndarray object at 0x7fe0eaa1f7b0>()
+E        +    where <built-in method all of numpy.ndarray object at 0x7fe0eaa1f7b0> = array([0.02312983, 0.02217458, 0.05236779, 0.01022918, 0.00388355]) < array([0.09580374, 0.08009591, 0.21505034, 0.04186898, 0.00124715]).all
+
+tests/toporlogy/test_layered_solids.py:119: AssertionError
+_____________ test_lm5_angle_plies_under_an_oblique_wave[angles0] ______________
+
+angles = [45, -45]
+
+    @pytest.mark.parametrize("angles", [[45, -45], [30, 50, -20]])
+    def test_lm5_angle_plies_under_an_oblique_wave(angles):
+        """A block cut out of an endless plate that bends in waves along an oblique direction; the exact displacements on its sides, the load
+        on its face. Displacements and the shear stress between the plies in the middle of the block."""
+        h, kx, ky, n = 0.2, np.pi, 0.7 * np.pi, 12
+        t = [1.0 / len(angles)] * len(angles)
+        mesh, laws, frames, ply = layered((angles, t), (n, n), lambda X: np.column_stack([X[:, 0], X[:, 1], (X[:, 2] - 0.5) * h]), 3)
+        p = elasticity_bending(Laminate.from_angles(SAME, angles, h / len(angles)), kx, ky, points=41)
+        z = p.z.ravel() + 1e-12 * np.repeat(np.arange(len(angles)), 41)
+
+        def u(x):
+            w = kx * x[:, 0] + ky * x[:, 1]
+            return np.column_stack([np.interp(x[:, 2], z, v.ravel()) * f(w) for v, f in ((p.u, np.cos), (p.v, np.cos), (p.w, np.sin))])
+        m = ElasticModel(mesh, laws, thin=True, axes=frames)
+        m.traction("front", lambda x: np.column_stack([0 * x[:, 0], 0 * x[:, 0], np.sin(kx * x[:, 0] + ky * x[:, 1])]), case="q")
+        for side in ("left", "right", "bottom", "top"):
+            m.fix(side, "xyz", u, case="q")
+        s = m.solve("direct")
+        P, d = m.mesh.points, s.displacement("q")
+        inside = (np.abs(P[:, :2] - 0.5) < 0.26).all(axis=1)
+        off = np.abs(d - u(P))[inside].max(axis=0) / np.abs(u(P)).max(axis=0)
+        r = recover_stress(s, "q")
+        k, c = len(angles) - 1, math.cos(0.5 * (kx + ky))
+        level = float(p.z[k, 0])
+        got = np.array([at(m, r, ply, q, 0.5, 0.5, level)[[4, 3]] for q in (k, k - 1)])
+        want = np.array([p.sxz[k, 0], p.syz[k, 0]]) * c
+        print("oblique", angles, "displacements", off, "shear between plies", got / want)
+>       assert off.max() < 0.02 and np.abs(got - want).max() < 0.06 * np.abs(want).max()
+E       AssertionError: assert (np.float64(0.010511553842609954) < 0.02 and np.float64(0.5400965885060348) < (0.06 * np.float64(0.6614493724940075)))
+E        +  where np.float64(0.010511553842609954) = <built-in method max of numpy.ndarray object at 0x7fe0eaa1da10>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7fe0eaa1da10> = array([0.00770226, 0.01051155, 0.00498545]).max
+E        +  and   np.float64(0.5400965885060348) = <built-in method max of numpy.ndarray object at 0x7fe0eab44ab0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7fe0eab44ab0> = array([[0.03141149, 0.04569962],\n       [0.54009659, 0.53981739]]).max
+E        +      where array([[0.03141149, 0.04569962],\n       [0.54009659, 0.53981739]]) = <ufunc 'absolute'>((array([[-0.63003788, -0.47197407],\n       [-1.20154596, -1.05749108]]) - array([-0.66144937, -0.51767369])))
+E        +        where <ufunc 'absolute'> = np.abs
+E        +  and   np.float64(0.6614493724940075) = <built-in method max of numpy.ndarray object at 0x7fe0eab44690>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7fe0eab44690> = array([0.66144937, 0.51767369]).max
+E        +      where array([0.66144937, 0.51767369]) = <ufunc 'absolute'>(array([-0.66144937, -0.51767369]))
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_layered_solids.py:175: AssertionError
+_____________ test_lm5_angle_plies_under_an_oblique_wave[angles1] ______________
+
+angles = [30, 50, -20]
+
+    @pytest.mark.parametrize("angles", [[45, -45], [30, 50, -20]])
+    def test_lm5_angle_plies_under_an_oblique_wave(angles):
+        """A block cut out of an endless plate that bends in waves along an oblique direction; the exact displacements on its sides, the load
+        on its face. Displacements and the shear stress between the plies in the middle of the block."""
+        h, kx, ky, n = 0.2, np.pi, 0.7 * np.pi, 12
+        t = [1.0 / len(angles)] * len(angles)
+        mesh, laws, frames, ply = layered((angles, t), (n, n), lambda X: np.column_stack([X[:, 0], X[:, 1], (X[:, 2] - 0.5) * h]), 3)
+        p = elasticity_bending(Laminate.from_angles(SAME, angles, h / len(angles)), kx, ky, points=41)
+        z = p.z.ravel() + 1e-12 * np.repeat(np.arange(len(angles)), 41)
+
+        def u(x):
+            w = kx * x[:, 0] + ky * x[:, 1]
+            return np.column_stack([np.interp(x[:, 2], z, v.ravel()) * f(w) for v, f in ((p.u, np.cos), (p.v, np.cos), (p.w, np.sin))])
+        m = ElasticModel(mesh, laws, thin=True, axes=frames)
+        m.traction("front", lambda x: np.column_stack([0 * x[:, 0], 0 * x[:, 0], np.sin(kx * x[:, 0] + ky * x[:, 1])]), case="q")
+        for side in ("left", "right", "bottom", "top"):
+            m.fix(side, "xyz", u, case="q")
+        s = m.solve("direct")
+        P, d = m.mesh.points, s.displacement("q")
+        inside = (np.abs(P[:, :2] - 0.5) < 0.26).all(axis=1)
+        off = np.abs(d - u(P))[inside].max(axis=0) / np.abs(u(P)).max(axis=0)
+        r = recover_stress(s, "q")
+        k, c = len(angles) - 1, math.cos(0.5 * (kx + ky))
+        level = float(p.z[k, 0])
+        got = np.array([at(m, r, ply, q, 0.5, 0.5, level)[[4, 3]] for q in (k, k - 1)])
+        want = np.array([p.sxz[k, 0], p.syz[k, 0]]) * c
+        print("oblique", angles, "displacements", off, "shear between plies", got / want)
+>       assert off.max() < 0.02 and np.abs(got - want).max() < 0.06 * np.abs(want).max()
+E       AssertionError: assert (np.float64(0.010236492244453894) < 0.02 and np.float64(0.25450381462690713) < (0.06 * np.float64(0.8393228849938046)))
+E        +  where np.float64(0.010236492244453894) = <built-in method max of numpy.ndarray object at 0x7fe0eab59fb0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7fe0eab59fb0> = array([0.01023649, 0.00485663, 0.00235758]).max
+E        +  and   np.float64(0.25450381462690713) = <built-in method max of numpy.ndarray object at 0x7fe0eab587b0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7fe0eab587b0> = array([[0.02582718, 0.01583002],\n       [0.18976796, 0.25450381]]).max
+E        +      where array([[0.02582718, 0.01583002],\n       [0.18976796, 0.25450381]]) = <ufunc 'absolute'>((array([[-0.81349571, -0.0127194 ],\n       [-1.02909085, -0.28305323]]) - array([-0.83932288, -0.02854942])))
+E        +        where <ufunc 'absolute'> = np.abs
+E        +  and   np.float64(0.8393228849938046) = <built-in method max of numpy.ndarray object at 0x7fe0eab5a190>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7fe0eab5a190> = array([0.83932288, 0.02854942]).max
+E        +      where array([0.83932288, 0.02854942]) = <ufunc 'absolute'>(array([-0.83932288, -0.02854942]))
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_layered_solids.py:175: AssertionError
+_____________________ test_lm6_the_same_cells_in_calculix ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1754/test_lm6_the_same_cells_in_cal0')
+
+    @pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")
+    def test_lm6_the_same_cells_in_calculix(tmp_path):
+        """An unsymmetric laminate of T10 cells with off-axis plies, bent and heated: the same displacements."""
+        mesh = box(6, 3, 2, 10.0, 4.0, 1.0, "T10")
+        up = mesh.cell_centroids()[:, 2] > 0.5
+        mesh = replace(mesh, cell_tags=up.astype(int), regions={"low": 0, "high": 1})
+        law = Elastic(D=1e4 * stiffness_of_fibres(**PLY), alpha=(1e-6, 2e-5, 3e-5))
+        frames = np.where(up[:, None, None], fixed_frame([1, 0, 0], [0, 0, 1], 35.0), fixed_frame([1, 0, 0], [0, 0, 1], -20.0))
+        m = ElasticModel(mesh, {"low": law, "high": law}, axes=frames).fix("left")
+        m.traction("right", [0.0, 0.1, 0.2], case="pull").temperature(50.0, case="warm")
+        s = m.solve("direct")
+        for case in ("pull", "warm"):
+            other = run_calculix(m, tmp_path / case, case=case)
+            u = s.displacement(case)
+>           off = np.abs(other.displacements[:len(u)] - u).max() / np.abs(u).max()
+                         ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'OtherRun' object has no attribute 'displacements'. Did you mean: 'displacement'?
+
+tests/toporlogy/test_layered_solids.py:263: AttributeError
+_____________ test_lm7_the_free_edge_has_no_value_and_its_mean_has _____________
+
+    def test_lm7_the_free_edge_has_no_value_and_its_mean_has():
+        peak, mean = np.array([edge(n, r) for n, r in ((12, 2), (24, 4), (48, 8))]).T
+        print("free edge: at the edge", peak, "mean over a ply", mean)
+>       assert (np.abs(peak[1:] / peak[:-1]) > 1.05).all() and abs(mean[2] / mean[1] - 1.0) < 0.05
+E       AssertionError: assert (np.True_ and np.float64(0.07374172971923865) < 0.05)
+E        +  where np.True_ = <built-in method all of numpy.ndarray object at 0x7fe0eab59a10>()
+E        +    where <built-in method all of numpy.ndarray object at 0x7fe0eab59a10> = array([1.37505692, 1.27208398]) > 1.05.all
+E        +      where array([1.37505692, 1.27208398]) = <ufunc 'absolute'>((array([0.00689291, 0.00876836]) / array([0.00501282, 0.00689291])))
+E        +        where <ufunc 'absolute'> = np.abs
+E        +  and   np.float64(0.07374172971923865) = abs(((np.float64(0.004592281950941791) / np.float64(0.004276896225447602)) - 1.0))
+
+tests/toporlogy/test_layered_solids.py:294: AssertionError
+_________________________ test_lm8_a_panel_from_a_file _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1754/test_lm8_a_panel_from_a_file0')
+
+    def test_lm8_a_panel_from_a_file(tmp_path):
+        """The plate of LM2 as a wall that stands: direction 1 is z, the plies are regions; what it says about its edges."""
+        a = read_analysis(yaml.safe_load(PANEL))
+>       o = run_analysis(a, tmp_path / "run")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_layered_solids.py:322:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/usr/local/lib/python3.13/contextlib.py:85: in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = Analysis(name='panel', folder=PosixPath('.'), spec={'plane': 'stress', 'thickness': 1.0, 'materials': {'ply1': {'E': 2...ge': 2}], 'limits': [{'stress': 'interlaminar', 'upper': 20}, {'stress': 's22', 'upper': '40 MPa', 'region': 'ply2'}]})
+say = PosixPath('/tmp/pytest-of-root/pytest-1754/test_lm8_a_panel_from_a_file0/run')
+
+    @_with_places()
+    def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Outcome:
+        """Mesh, solve (with refinement if the file asks for it), modes, checks. A problem raises a
+        :class:`~toporlogy.configuration.registry.ConfigError`."""
+        a.check_size()
+        t0 = time.perf_counter()
+        s, adapted = a.spec["solve"], None
+        crooked: list[dict[str, Any]] = []
+        loaded = bool(a.spec["loads"]) or any(c["type"] == "bolt" for c in a.spec["connections"])
+        h = a.spec["history"]
+
+        def run(model: ElasticModel) -> HistorySolution:
+            """The whole history on a mesh, from the crooked part if there is a deviation."""
+            if a.spec["imperfection"]:
+                model, crooked[:] = _crooked(a, model)
+            return a.part_history(model).run(a.courses(), h["step"], h["report"], h["smallest"], beyond=a.beyond())
+        if loaded and s["error"] is not None:
+            how = {"rounds": s["rounds"], "max_cells": s["max_cells"]}
+            adapted = refine_history(a.mesher, a.setup, run, a.size, s["error"], **how) if h is not None else adapt(
+                a.mesher, a.setup, a.size, error=s["error"], peak=s["peak"], watch=_watched(a), solver=s["method"],
+                goal=None if s["goal"] is None else a.goal, **how)
+            solution: ModelSolution | None = adapted.solution
+            model = adapted.solution.model
+            say(adapted.table())
+        else:
+            mesh = a.mesher()
+>           say(f"{mesh.n_cells} cells {mesh.element}, {mesh.n_nodes} nodes")
+E           TypeError: 'PosixPath' object is not callable
+
+src/toporlogy/execution/analyse.py:1149: TypeError
+_____________ test_lm8_a_flat_layup_pushed_up_and_what_is_refused ______________
+
+    def test_lm8_a_flat_layup_pushed_up_and_what_is_refused():
+        text = PANEL.replace("""  type: wall
+      line: [[0, 0], [200, 0]]
+      height: 200
+      plies: [{thickness: 2, angle: 0}, {thickness: 2, angle: 90}, {thickness: 2, angle: 90}, {thickness: 2, angle: 0}]
+    """, """  type: extruded
+      outline: {type: rectangle, lo: [0, 0], hi: [200, 200], names: [lower, end, upper, start]}
+      layers: [{height: 2, angle: 0, name: a}, {height: 2, angle: 90, name: b, n: 2}, {height: 2, angle: 0, name: a}]
+    """).replace("components: yz", "components: xz").replace("components: xy", "components: yz").replace("where: right", "where: front")
+        text = text.replace("where: lower, components: yz", "where: bottom, components: yz").replace("[lower, end, upper, start]", "[bottom, end, top, start]")
+        a = read_analysis(yaml.safe_load(text[:text.index("supports:")] + "supports: [{type: fixed, where: start}]\nloads: [{type: pressure, where: upper, value: 1}]"))
+        mesh = a.mesher()
+        m = a.setup(mesh)
+        assert set(mesh.regions) == {"a", "b"} and np.allclose(m.axes[mesh.region("b")][:, 0], [0, 1, 0]) and np.allclose(m.axes[mesh.region("a")][:, 0], [1, 0, 0])
+        good = yaml.safe_load(PANEL)
+
+        def wrong(change):
+            d = yaml.safe_load(PANEL)
+            change(d)
+            with pytest.raises(ConfigError) as e:
+                read_analysis(d)
+            return str(e.value)
+        assert "have different angles" in wrong(lambda d: [q.update(name="same") for q in d["part"]["plies"]])
+>       assert "one of thickness and plies" in wrong(lambda d: d["part"].update(thickness=3))
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_layered_solids.py:356:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_layered_solids.py:353: in wrong
+    read_analysis(d)
+src/toporlogy/configuration/analysis.py:1421: in read_analysis
+    a.spec = _rest(raw, a, errors, context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:1476: in _rest
+    _spread_plies(a, out, errors)
+src/toporlogy/configuration/analysis.py:1891: in _spread_plies
+    of = {(f"{p.name}.{k}" if p.name else k): v for p in a.parts for k, v in p.layup.items()}
+                                                                             ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = _Part(name='', spec={'type': 'wall', 'line': [[0, 0], [200, 0]], 'thickness': 3.0, 'through': 1, 'plies': [{'thickness...'', centre=None, turn=0.0)], shape=None, faces={}, file=None, source=None, factor=1.0, solid=None, last=None, found={})
+
+    @property
+    def layup(self) -> dict[str, float]:
+        """Name and angle of every ply; empty without plies."""
+        rows = self.spec.get("plies") or [v for v in self.spec.get("layers") or [] if v["angle"] is not None]
+>       return {v["name"]: float(v["angle"]) for v in rows}
+                ^^^^^^^^^
+E       KeyError: 'name'
+
+src/toporlogy/configuration/analysis.py:556: KeyError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+3.70s call     tests/toporlogy/test_layered_solids.py::test_lm7_the_free_edge_has_no_value_and_its_mean_has
+1.72s call     tests/toporlogy/test_layered_solids.py::test_lm3_stresses_in_and_between_plies
+0.40s call     tests/toporlogy/test_layered_solids.py::test_lm4_first_frequency[sandwich-10]
+0.37s call     tests/toporlogy/test_layered_solids.py::test_lm4_first_frequency[sandwich-4]
+0.35s call     tests/toporlogy/test_layered_solids.py::test_lm5_angle_plies_under_an_oblique_wave[angles1]
+0.33s call     tests/toporlogy/test_layered_solids.py::test_lm4_first_frequency[0/90/90/0-4]
+0.30s call     tests/toporlogy/test_layered_solids.py::test_lm4_first_frequency[0/90/90/0-10]
+0.28s call     tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[sandwich-4]
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90-4]
+FAILED tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90/90/0-4]
+FAILED tests/toporlogy/test_layered_solids.py::test_lm3_stresses_in_and_between_plies
+FAILED tests/toporlogy/test_layered_solids.py::test_lm5_angle_plies_under_an_oblique_wave[angles0]
+FAILED tests/toporlogy/test_layered_solids.py::test_lm5_angle_plies_under_an_oblique_wave[angles1]
+FAILED tests/toporlogy/test_layered_solids.py::test_lm6_the_same_cells_in_calculix
+FAILED tests/toporlogy/test_layered_solids.py::test_lm7_the_free_edge_has_no_value_and_its_mean_has
+FAILED tests/toporlogy/test_layered_solids.py::test_lm8_a_panel_from_a_file
+FAILED tests/toporlogy/test_layered_solids.py::test_lm8_a_flat_layup_pushed_up_and_what_is_refused
+9 failed, 16 passed in 10.80s

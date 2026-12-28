@@ -119,16 +119,19 @@ UNHELD_PHYSICS = ("heat_conduction", "flow", "conjugate_heat", "free_body")
 _MATERIAL = {"E0": Param("E0", 1.0, float, unit="force/length^2"), "nu": Param("nu", 0.3, float),
              "rho": Param("rho", 1.0, float, unit="mass/length^3"),
              "plane": Param("plane", "stress", str),
-             "orthotropic": Param("orthotropic", None, None, nullable=True),
-             "strength": Param("strength", None, None, nullable=True, unit="force/length^2"),
-             "phases": Param("phases", None, None, nullable=True)}
+             "orthotropic": Param("orthotropic", None, None, nullable=True, inside={"*": "force/length^2"}),
+             "strength": Param("strength", None, None, nullable=True, unit="force/length^2",
+                               inside={"*": "force/length^2"}),
+             "phases": Param("phases", None, None, nullable=True,
+                             inside={"E": "force/length^2", "density": "mass/length^3", "*": ""})}
 
 
 _RUN = {"max_iter": Param("max_iter", 100, int), "tol": Param("tol", 0.01, float),
         "seed": Param("seed", 0, int), "feasibility_tol": Param("feasibility_tol", 1e-3, float),
         "move_beta_ref": Param("move_beta_ref", None, float, nullable=True),
         "checkpoint_every": Param("checkpoint_every", 0, int),
-        "start": Param("start", None, None, nullable=True)}
+        "start": Param("start", None, None, nullable=True),
+        "kkt_tol": Param("kkt_tol", None, float, nullable=True)}
 
 
 _OUTPUT = {"folder": Param("folder", "runs", str), "snapshot_every": Param("snapshot_every", 0, int)}

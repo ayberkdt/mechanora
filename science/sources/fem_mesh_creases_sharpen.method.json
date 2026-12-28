@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_creases_sharpen",
+ "summary": "The ``T4`` mesh with boundary nodes on the edges and corners of {f < 0} (module notes); ``h`` is the size of the cells. Returns the mesh and ``{\"edge nodes\", \"corners\", \"left\", \"worst shape\"}``: nodes",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.creases.sharpen"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-DORAN-2013",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "snapping of boundary nodes to edges, then optimization; own choice of the nodes; reading: abstract only"
+  }
+ ]
+}

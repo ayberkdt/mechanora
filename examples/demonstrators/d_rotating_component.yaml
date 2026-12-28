@@ -1,0 +1,38 @@
+# Frozen before the first run (docs/foundations/prereg/FD_V08_demonstrators.md). Units: mm, N, s, t (1e3 kg), K.
+title: "D. Shaft with a disc: whirl, heat, stresses of the spin, relaxation"
+part:
+  shaft: {radius: 10, length: 280}
+  disc: {radius: 80, thickness: 20}
+  steel: {E: 210000.0, nu: 0.3, rho: 7.85e-9, alpha: 12.0e-6, k: 45.0}        # MPa, t/mm^3, 1/K, mW/(mm K)
+  softer: 4.0e-4                                         # share of E that is lost for each K above the ends
+  heat: 60.0e3                                           # mW that enter at the rim; both ends are held
+  bearing: 1.0e7                                         # N/mm, the same in all directions
+  rate: 600.0                                            # rad/s, for the stresses of the disc
+  rim: 100.0                                             # K that the rim of the disc is warmer than its middle
+  hold: {stress: 200.0, A: 1.0e-6, n: 5.0, reference: 200.0, hours: 1000.0}  # 1/h at the reference stress: made up
+sizes:
+  full: {size: 8, around: 16, coarser: [20, 8], disc: 32, steps: 200}
+  reduced: {size: 14, around: 10, coarser: [20, 8], disc: 16, steps: 100}
+targets:
+  - {id: D1, what: "critical speed against a rigid disc on a shaft that bends beside it", value: critical speed, against: critical speed by hand, within: 0.05, reason: "the shaft gives way a little inside the disc"}
+  - {id: D2, what: "speed at which the forward whirl meets the turning, from the motions at two rates", value: crossing of the diagram, against: critical speed, within: 0.001, reason: "two eigenproblems of the same rotor"}
+  - {id: D3, what: "forward tilting of the disc at nine tenths of the critical speed", value: tilting forward, against: tilting forward by hand, within: 0.05, reason: "as D1, with the gyroscope"}
+  - {id: D4, what: "backward tilting there", value: tilting backward, against: tilting backward by hand, within: 0.05, reason: "as D3"}
+  - {id: D5, what: "the four whirls in CalculiX: largest difference of a frequency", value: calculix whirl, upper: 0.01, reason: "the same mesh, its own integration"}
+  - {id: D6, what: "temperature of the shaft half way to the disc", value: shaft temperature, against: shaft temperature by hand, within: 0.005, reason: "heat flows along a bar"}
+  - {id: D7, what: "heat that enters less heat that leaves", value: heat balance, upper: 1.0e-8, reason: "one linear system"}
+  - {id: D8, what: "critical speed warm over cold, against the first-order change from the strain energy", value: warm over cold, against: warm over cold by energy, within: 0.005, reason: "the change is a few percent and its square is left out"}
+  - {id: D9, what: "stress in the middle of the spinning disc", value: spin stress, against: spin stress by hand, within: 0.02, reason: "a disc of a quarter of its radius in thickness is nearly thin"}
+  - {id: D10, what: "hoop stress at the rim of a disc that is warmer outside", value: warm stress, against: warm stress by hand, within: 0.02, reason: "as D9, temperature with the square of the radius"}
+  - {id: D11, what: "the disc in CalculiX, spin and heat: largest difference of the displacements over the largest", value: calculix disc, upper: 0.01, reason: "the same mesh, its own integration"}
+  - {id: D12, what: "stress that is left after the hold", value: relaxed stress, against: relaxed stress by hand, within: 0.01, reason: "Norton's law integrated by hand"}
+  - {id: D13, what: "critical speed on a coarser mesh", value: critical speed, against: critical speed coarser, within: 0.02, reason: "convergence"}
+assumed:
+  - "A made-up part and made-up loads: no real machine, no operating advice."
+  - "Bearings that are stiff and the same in all directions; no oil film, no losses inside the shaft."
+  - "The law of the creep is made up: its numbers belong to no steel."
+  - "Young's modulus falls in a straight line with the temperature; Poisson's ratio, conductivity and expansion stay."
+open:
+  - "A service cycle with heating, holding and cooling, and its lives: one hold at constant length only."
+  - "Uneven bearings and shafts, films of oil, cracks: fem/rotating.py has them, they are not shown here."
+  - "Measured whirl, temperatures or creep of such a part: nothing here is validated."

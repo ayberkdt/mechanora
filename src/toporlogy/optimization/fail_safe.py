@@ -35,7 +35,7 @@ import torch
 
 from toporlogy.core.domain import Domain
 from toporlogy.optimization.aggregates import AGGREGATES, aggregate
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response
 from toporlogy.references import cite
 
 __all__ = ["DamagePatches", "damage_patches", "damage_scan", "FailSafeCompliance"]
@@ -173,12 +173,15 @@ class FailSafeCompliance(Response):
     scale: float = 1.0
     name: str = "fail_safe_compliance"
     needs: frozenset[str] = field(default_factory=frozenset)
+    meaning: Meaning = Meaning("energy")
 
     def __post_init__(self) -> None:
         if self.kind != "max" and self.kind not in AGGREGATES:
             raise ValueError(f"aggregate: one of {('max', *AGGREGATES)}")
         if not self.scale > 0:
             raise ValueError("scale > 0")
+        if self.kind == "max":
+            self.meaning = Meaning("energy", "kinks", "where the loss of another patch is as bad")
 
     def per_damage(self, ctx: EvalContext) -> torch.Tensor:
         """Compliance of every damage case (differentiable)."""

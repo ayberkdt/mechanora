@@ -9,7 +9,6 @@ from __future__ import annotations
 import math
 import time
 from math import factorial
-from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -350,9 +349,7 @@ _INTERP = {"T4": (8, 16, 24, 32), "T10": (4, 8, 12, 16, 24)}
 
 def _interp_errors(name, n, seed, ms):
     m = perturb(box(n, n, n, element=name), 0.2 / n, seed=seed, curved=0.0 / n)
-    stub = SimpleNamespace(mesh=m, ref=m.ref, D=_D3(), k=6, thickness=1.0,
-                           element_values=lambda u: np.asarray(u, float).reshape(-1, 3)[m.cells])
-    return ElasticProblem.errors(stub, ms.u(m.points).ravel(), ms.u, ms.grad)       # type: ignore[arg-type]
+    return ElasticProblem(m, _D3()).errors(ms.u(m.points).ravel(), ms.u, ms.grad)          # nothing is assembled here
 
 
 _INTERP_CACHE: dict = {}

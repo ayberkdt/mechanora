@@ -67,20 +67,20 @@
    "locator": null,
    "review": "pending",
    "relation": "background",
-   "note": "reading: no record"
+   "note": "reading: not read"
   }
  ],
  "conditions": [
   {
-   "id": "A.stacking_search_1",
-   "kind": "analytic",
-   "description": "the requirement is a lowest eigenvalue",
+   "id": "A.lowest_eigenvalue_decides",
+   "kind": "intended_use",
+   "description": "The requirement is one on the lowest eigenvalue. Otherwise: Strength, damage and joints are not looked at.",
    "checker": null
   },
   {
-   "id": "A.stacking_search_2",
-   "kind": "analytic",
-   "description": "a finite set of angles, plies of one thickness",
+   "id": "A.equal_plies",
+   "kind": "intended_use",
+   "description": "The angles come from a finite list, and all plies have one thickness. Otherwise: A better stack with other angles is not found.",
    "checker": null
   }
  ],

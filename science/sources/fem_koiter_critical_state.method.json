@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_koiter_critical_state",
+ "summary": "The first load factor at which the structure under λ ``f`` (ndof,) loses its stability (module notes), with the ``modes`` lowest modes there. The path before is followed in steps of the linear critica",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.koiter.critical_state"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-KOITER-1945",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "stability judged by the third and fourth derivatives of the energy; not read, derived in the module notes; reading: not read"
+  }
+ ]
+}

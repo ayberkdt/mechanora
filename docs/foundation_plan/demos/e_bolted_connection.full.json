@@ -1,0 +1,575 @@
+{
+ "name": "e_bolted_connection",
+ "title": "E. Two plates on one bolt: tightened, pulled apart, let go, pushed aside",
+ "reduced": false,
+ "digest": "5457521ec9f4a65d",
+ "made with": {
+  "python": "3.11.18",
+  "numpy": "1.26.4",
+  "scipy": "1.12.0"
+ },
+ "targets": [
+  {
+   "id": "E1",
+   "what": "tension of the tightened bolt",
+   "reason": "the force that is given",
+   "value": 17999.99999944576,
+   "unit": "N",
+   "beside": 18000.0,
+   "by": "given",
+   "off": -3.0791036387256554e-11,
+   "limit": "within 1e-06",
+   "verdict": "PASS"
+  },
+  {
+   "id": "E2",
+   "what": "forces and moments that are left over, worst state",
+   "reason": "equilibrium",
+   "value": 2.331332981751312e-13,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1e-08",
+   "verdict": "PASS"
+  },
+  {
+   "id": "E3",
+   "what": "how deep a face lies in another, over the largest displacement",
+   "reason": "faces do not go through each other",
+   "value": 6.760503926898335e-13,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1e-08",
+   "verdict": "PASS"
+  },
+  {
+   "id": "E4",
+   "what": "force of a contact times its gap, over the largest of both",
+   "reason": "a face that is apart does not press",
+   "value": 1.7808489872219377e-12,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1e-08",
+   "verdict": "PASS"
+  },
+  {
+   "id": "E5",
+   "what": "stiffness that the tightening feels against springs in series with cones of 30 degrees",
+   "reason": "the formula is a rule of thumb",
+   "value": 394427.17596702976,
+   "unit": "N/mm",
+   "beside": 420856.9637505422,
+   "by": "closed form",
+   "off": -0.06279992980983051,
+   "limit": "within 0.25",
+   "verdict": "PASS"
+  },
+  {
+   "id": "E6",
+   "what": "tension of the bolt when the plates have parted against the pull",
+   "reason": "nothing else carries it",
+   "value": 27000.000000097232,
+   "unit": "N",
+   "beside": 27000.0,
+   "by": "closed form",
+   "off": 3.6011194026741578e-12,
+   "limit": "within 1e-06",
+   "verdict": "PASS"
+  },
+  {
+   "id": "E7",
+   "what": "tension after the pull is let go against that before it",
+   "reason": "only friction remembers the way",
+   "value": 17222.64026938563,
+   "unit": "N",
+   "beside": 18000.0,
+   "by": "given",
+   "off": -0.043186651700798384,
+   "limit": "within 0.02",
+   "verdict": "FAIL"
+  },
+  {
+   "id": "E14",
+   "what": "the same in CalculiX; added after the first run had missed E7, before this was calculated",
+   "reason": "is it friction, or our contact?",
+   "value": 17222.64026938563,
+   "unit": "N",
+   "beside": 17164.8211461534,
+   "by": "another program",
+   "off": 0.0033684663964694828,
+   "limit": "within 0.02",
+   "verdict": "PASS"
+  },
+  {
+   "id": "E15",
+   "what": "the joint without friction in CalculiX, contact between surfaces: largest difference of the displacements in four states; added to explain E9, its numbers were known",
+   "reason": "with friction that contact of the program stops",
+   "value": 0.007552096789516933,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.01",
+   "verdict": "PASS"
+  },
+  {
+   "id": "E8",
+   "what": "share of the pull that the bolt feels against cells of 1.5 times the size",
+   "reason": "convergence",
+   "value": -0.03599416469935467,
+   "unit": "",
+   "beside": -0.03639654378990154,
+   "by": "this library",
+   "off": -0.0110554203407226,
+   "limit": "within 0.05",
+   "verdict": "PASS"
+  },
+  {
+   "id": "E9",
+   "what": "displacements in CalculiX, tightened and pulled: largest difference over the largest",
+   "reason": "its contact is a stiff spring, ours is not",
+   "value": 0.05461972841648881,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.03",
+   "verdict": "FAIL"
+  },
+  {
+   "id": "E10",
+   "what": "tension of the pulled bolt in CalculiX",
+   "reason": "the same mesh, another contact",
+   "value": 18371.358471930944,
+   "unit": "N",
+   "beside": 18291.8135718738,
+   "by": "another program",
+   "off": 0.004348661205439752,
+   "limit": "within 0.01",
+   "verdict": "PASS"
+  },
+  {
+   "id": "E11",
+   "what": "shortening of the bolt in space against that of the body of revolution",
+   "reason": "the same part on another kind of mesh",
+   "value": 0.04316286466882739,
+   "unit": "mm",
+   "beside": 0.04563580071750589,
+   "by": "this library",
+   "off": -0.05418851011262926,
+   "limit": "within 0.02",
+   "verdict": "FAIL"
+  },
+  {
+   "id": "E12",
+   "what": "side force when all faces slide: friction under the head and between the plates",
+   "reason": "twice friction times preload; the tension changes a little",
+   "value": 5255.049077109084,
+   "unit": "N",
+   "beside": 5400.0,
+   "by": "closed form",
+   "off": -0.026842763498317823,
+   "limit": "within 0.05",
+   "verdict": "PASS"
+  },
+  {
+   "id": "E13",
+   "what": "side force less the friction between the plates and the shear of the bolt",
+   "reason": "equilibrium of the upper plate",
+   "value": 2.1628637756336507e-12,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1e-06",
+   "verdict": "PASS"
+  }
+ ],
+ "values": {
+  "preload": {
+   "value": 18000.0,
+   "unit": "N",
+   "by": "given",
+   "stage": "",
+   "error": null
+  },
+  "cells": {
+   "value": 2390.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "tightened, pulled, let go",
+   "error": null
+  },
+  "tension tightened": {
+   "value": 17999.99999944576,
+   "unit": "N",
+   "by": "this library",
+   "stage": "tightened, pulled, let go",
+   "error": null
+  },
+  "shortening": {
+   "value": 0.04563580071750589,
+   "unit": "mm",
+   "by": "this library",
+   "stage": "tightened, pulled, let go",
+   "error": null
+  },
+  "balance error": {
+   "value": 2.331332981751312e-13,
+   "unit": "",
+   "by": "this library",
+   "stage": "tightened, pulled, let go",
+   "error": null
+  },
+  "deepest": {
+   "value": 6.760503926898335e-13,
+   "unit": "",
+   "by": "this library",
+   "stage": "tightened, pulled, let go",
+   "error": null
+  },
+  "force across a gap": {
+   "value": 1.7808489872219377e-12,
+   "unit": "",
+   "by": "this library",
+   "stage": "tightened, pulled, let go",
+   "error": null
+  },
+  "stiffness": {
+   "value": 394427.17596702976,
+   "unit": "N/mm",
+   "by": "this library",
+   "stage": "tightened, pulled, let go",
+   "error": null
+  },
+  "stiffness by hand": {
+   "value": 420856.9637505422,
+   "unit": "N/mm",
+   "by": "closed form",
+   "stage": "tightened, pulled, let go",
+   "error": null
+  },
+  "tension at 0.25 of the preload": {
+   "value": 17838.026258852904,
+   "unit": "N",
+   "by": "this library",
+   "stage": "tightened, pulled, let go",
+   "error": null
+  },
+  "plates touch at 0.25 of the preload": {
+   "value": 0.18423179535467674,
+   "unit": "",
+   "by": "this library",
+   "stage": "tightened, pulled, let go",
+   "error": null
+  },
+  "tension at 0.75 of the preload": {
+   "value": 18371.358471930944,
+   "unit": "N",
+   "by": "this library",
+   "stage": "tightened, pulled, let go",
+   "error": null
+  },
+  "plates touch at 0.75 of the preload": {
+   "value": 0.04993330194601379,
+   "unit": "",
+   "by": "this library",
+   "stage": "tightened, pulled, let go",
+   "error": null
+  },
+  "tension at 1.5 of the preload": {
+   "value": 27000.000000097232,
+   "unit": "N",
+   "by": "this library",
+   "stage": "tightened, pulled, let go",
+   "error": null
+  },
+  "plates touch at 1.5 of the preload": {
+   "value": 0.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "tightened, pulled, let go",
+   "error": null
+  },
+  "tension apart": {
+   "value": 27000.000000097232,
+   "unit": "N",
+   "by": "this library",
+   "stage": "tightened, pulled, let go",
+   "error": null
+  },
+  "pull apart": {
+   "value": 27000.0,
+   "unit": "N",
+   "by": "closed form",
+   "stage": "tightened, pulled, let go",
+   "error": null
+  },
+  "tension let go": {
+   "value": 17222.64026938563,
+   "unit": "N",
+   "by": "this library",
+   "stage": "tightened, pulled, let go",
+   "error": null
+  },
+  "largest pressure under the head": {
+   "value": 305.2933415756944,
+   "unit": "MPa",
+   "by": "this library",
+   "stage": "tightened, pulled, let go",
+   "error": null
+  },
+  "share felt": {
+   "value": -0.03599416469935467,
+   "unit": "",
+   "by": "this library",
+   "stage": "tightened, pulled, let go",
+   "error": null
+  },
+  "share felt coarser": {
+   "value": -0.03639654378990154,
+   "unit": "",
+   "by": "this library",
+   "stage": "coarser",
+   "error": null
+  },
+  "tension pulled": {
+   "value": 18371.358471930944,
+   "unit": "N",
+   "by": "this library",
+   "stage": "another program",
+   "error": null
+  },
+  "calculix displacement": {
+   "value": 0.05461972841648881,
+   "unit": "",
+   "by": "another program",
+   "stage": "another program",
+   "error": null
+  },
+  "tension tightened in CalculiX": {
+   "value": 17957.455020966598,
+   "unit": "N",
+   "by": "another program",
+   "stage": "another program",
+   "error": null
+  },
+  "tension pulled in CalculiX": {
+   "value": 18291.8135718738,
+   "unit": "N",
+   "by": "another program",
+   "stage": "another program",
+   "error": null
+  },
+  "tension let go in CalculiX": {
+   "value": 17164.8211461534,
+   "unit": "N",
+   "by": "another program",
+   "stage": "another program",
+   "error": null
+  },
+  "tension let go without friction": {
+   "value": 17999.999999999953,
+   "unit": "N",
+   "by": "this library",
+   "stage": "without friction",
+   "error": null
+  },
+  "calculix displacement without friction": {
+   "value": 0.007552096789516933,
+   "unit": "",
+   "by": "another program",
+   "stage": "without friction",
+   "error": null
+  },
+  "cells in space": {
+   "value": 4008.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "pushed aside",
+   "error": null
+  },
+  "shortening in space": {
+   "value": 0.04316286466882739,
+   "unit": "mm",
+   "by": "this library",
+   "stage": "pushed aside",
+   "error": null
+  },
+  "shortening, body of revolution on such cells": {
+   "value": 0.04362486546935865,
+   "unit": "mm",
+   "by": "this library",
+   "stage": "pushed aside",
+   "error": null
+  },
+  "side force at 0.002 mm": {
+   "value": 2736.6853565753936,
+   "unit": "N",
+   "by": "this library",
+   "stage": "pushed aside",
+   "error": null
+  },
+  "tension at 0.002 mm": {
+   "value": 17980.553334729942,
+   "unit": "N",
+   "by": "this library",
+   "stage": "pushed aside",
+   "error": null
+  },
+  "shank on the hole at 0.002 mm": {
+   "value": 0.0,
+   "unit": "N",
+   "by": "this library",
+   "stage": "pushed aside",
+   "error": null
+  },
+  "side force at 0.05 mm": {
+   "value": 4520.883827183141,
+   "unit": "N",
+   "by": "this library",
+   "stage": "pushed aside",
+   "error": null
+  },
+  "tension at 0.05 mm": {
+   "value": 17729.45021772617,
+   "unit": "N",
+   "by": "this library",
+   "stage": "pushed aside",
+   "error": null
+  },
+  "shank on the hole at 0.05 mm": {
+   "value": 0.0,
+   "unit": "N",
+   "by": "this library",
+   "stage": "pushed aside",
+   "error": null
+  },
+  "side force at 0.2 mm": {
+   "value": 5255.049077109084,
+   "unit": "N",
+   "by": "this library",
+   "stage": "pushed aside",
+   "error": null
+  },
+  "tension at 0.2 mm": {
+   "value": 17516.830257068144,
+   "unit": "N",
+   "by": "this library",
+   "stage": "pushed aside",
+   "error": null
+  },
+  "shank on the hole at 0.2 mm": {
+   "value": 0.0,
+   "unit": "N",
+   "by": "this library",
+   "stage": "pushed aside",
+   "error": null
+  },
+  "side force at 1.3 mm": {
+   "value": 60465.883848582656,
+   "unit": "N",
+   "by": "this library",
+   "stage": "pushed aside",
+   "error": null
+  },
+  "tension at 1.3 mm": {
+   "value": 20788.749448594972,
+   "unit": "N",
+   "by": "this library",
+   "stage": "pushed aside",
+   "error": null
+  },
+  "shank on the hole at 1.3 mm": {
+   "value": 57217.391012310756,
+   "unit": "N",
+   "by": "this library",
+   "stage": "pushed aside",
+   "error": null
+  },
+  "side force left over": {
+   "value": 2.1628637756336507e-12,
+   "unit": "",
+   "by": "this library",
+   "stage": "pushed aside",
+   "error": null
+  },
+  "side force sliding": {
+   "value": 5255.049077109084,
+   "unit": "N",
+   "by": "this library",
+   "stage": "pushed aside",
+   "error": null
+  },
+  "side force sliding by hand": {
+   "value": 5400.0,
+   "unit": "N",
+   "by": "closed form",
+   "stage": "pushed aside",
+   "error": null
+  },
+  "side force at 0.2 mm with friction 0.1": {
+   "value": 3539.0178530473245,
+   "unit": "N",
+   "by": "this library",
+   "stage": "other friction",
+   "error": null
+  },
+  "side force at 0.2 mm with friction 0.2": {
+   "value": 6928.739323793166,
+   "unit": "N",
+   "by": "this library",
+   "stage": "other friction",
+   "error": null
+  }
+ },
+ "stages": [
+  {
+   "stage": "tightened, pulled, let go",
+   "seconds": 3.0,
+   "left out": ""
+  },
+  {
+   "stage": "coarser",
+   "seconds": 0.9,
+   "left out": ""
+  },
+  {
+   "stage": "another program",
+   "seconds": 83.9,
+   "left out": ""
+  },
+  {
+   "stage": "without friction",
+   "seconds": 84.6,
+   "left out": ""
+  },
+  {
+   "stage": "pushed aside",
+   "seconds": 834.7,
+   "left out": ""
+  },
+  {
+   "stage": "other friction",
+   "seconds": 844.5,
+   "left out": ""
+  }
+ ],
+ "assumed": [
+  "Head, nut and shank are one piece: no thread, no washer, no yielding.",
+  "Friction is Coulomb's with one number; what a torque would give is not asked.",
+  "Small rotations; the faces keep the partners that they have on the drawing."
+ ],
+ "open": [
+  "Lives: no fatigue data of bolts are in the library, and none were made up. The change of the tension is given.",
+  "Thread, stripping, loosening by vibration, relaxation, washers, several bolts.",
+  "Preload by a torque: needs measured friction in the thread; core/bolted_joint.py has its scatter.",
+  "Measured joints: nothing here is validated."
+ ],
+ "verdict": "FAIL"
+}

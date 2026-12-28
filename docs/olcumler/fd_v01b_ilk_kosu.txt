@@ -1,0 +1,869 @@
+FFFFFAS2 strut 0.059235010284592424 0.05921762640653614 strip -0.007058119306034977 -0.006965986394557825
+.AS3 cantilever [(0.05, -0.0025702530129077836, -0.002557978045239939), (0.1, -0.010281012161812294, -0.010087973710799059), (0.25, -0.06425632614792998, -0.05751582771507446)]
+.AS3 strip [(0.001, -0.0016275432168879657, -0.001618644420421922), (0.003, -0.015469808608871087, -0.014745705689457433), (0.005, -0.04342831261489718, -0.0383254791088955)]
+.AS3 strut [(0.02, 0.024325140908829715, 0.02434130537093271), (0.05, 0.0631796159383588, 0.06344182055820657), (0.08, 0.10487420647439265, 0.10599076488215431)]
+.AS4 plane SecondOrder(case='load', softer=0.027096183468088987, terms=(0.027096183468088987, None), stress=0.014937330117178904, field=0.019432407907854474, pressure=None) SecondOrder(case='load', softer=0.027850425297981634, terms=(0.027096416946828114, 0.0007540083511535213), stress=0.01493742392285835, field=0.019432513085577245, pressure=None)
+.AS4 solid SecondOrder(case='load', softer=0.016545763429561787, terms=(0.016545763429561787, None), stress=0.009312091558195679, field=0.011762409898406182, pressure=None) SecondOrder(case='load', softer=0.01682225585868996, terms=(0.016546141462482882, 0.00027611439620707745), stress=0.00931245418539639, field=0.01176283269953828, pressure=None)
+.AS5 [0.20468499196034556, 0.21339375656185483] 0.2221025211633641 0.2222222222222222
+.FFFFFFFFFF...FAS16 Counter({'article': 181, 'misc': 169})
+.s
+=================================== FAILURES ===================================
+______________ test_as1_the_terms_against_whole_solutions[stress] ______________
+
+name = 'stress'
+
+    @pytest.mark.parametrize("name", ["stress", "strain", "solid", "ring", "cells"])
+    def test_as1_the_terms_against_whole_solutions(name):
+>       m = parts()[name]
+            ^^^^^^^
+
+tests/toporlogy/test_assumptions.py:106:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_assumptions.py:100: in parts
+    out["cells"] = ElasticModel(rectangle(4, 2, 8.0, 2.0, "Q4"), {"": warm}).fix("left").pressure("top", 0.8)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f96e14a08a0>
+mesh = Mesh(points=array([[0., 0.],
+       [0., 1.],
+       [0., 2.],
+       [2., 0.],
+       [2., 1.],
+       [2., 2.],
+    ..., 'right': array([12, 13, 14]), 'bottom': array([ 0,  3,  6,  9, 12]), 'top': array([ 2,  5,  8, 11, 14])}, regions={})
+materials = {'': Elastic(E=1000.0, nu=0.3, rho=0.0, alpha=0.0001, D=None)}
+plane = 'stress', thickness = 1.0, degree = None, drawn = None, factor = None
+dilatation = 'auto'
+
+    def __init__(self, mesh: Mesh, materials: Elastic | Mapping[str, Elastic], plane: str = "stress",
+                 thickness: float = 1.0, degree: int | None = None, drawn: Mesh | None = None,
+                 factor: np.ndarray | None = None, dilatation: str = "auto") -> None:
+        if dilatation not in DILATATIONS:
+            raise ModelError(f"dilatation: {' | '.join(DILATATIONS)}, got {dilatation!r}")
+        if drawn is not None and not (np.array_equal(drawn.cells, mesh.cells) and drawn.points.shape
+                                      == mesh.points.shape):
+            raise ModelError("the drawn mesh has the same cells, only its nodes lie elsewhere")
+        self.drawn = drawn
+        if plane not in PLANES:
+            raise ModelError(f"plane: {' | '.join(PLANES)}, got {plane!r}")
+        self.mesh, self.plane, self.thickness, self.dim = mesh, plane, float(thickness), mesh.dim
+        self.around = plane == "axisymmetric"
+        if self.around and (mesh.dim != 2 or self.thickness != 1.0):
+            raise ModelError("an axisymmetric part is a plane mesh, x: distance from the axis, y: along it, and has no "
+                             "thickness")
+        table = {None: materials} if isinstance(materials, Elastic) else dict(materials)
+        cell = np.zeros(mesh.n_cells, np.int64)
+        self.materials: list[Elastic] = list(table.values())
+        if None not in table:
+            missing = [r for r in mesh.regions if r not in table]
+            extra = [r for r in table if r not in mesh.regions]
+            if extra:
+>               raise ModelError(f"no region {extra[0]!r}; the mesh has {', '.join(mesh.regions) or 'none'}")
+E               toporlogy.fem.mesh.model.ModelError: no region ''; the mesh has none
+
+src/toporlogy/fem/mesh/model.py:233: ModelError
+______________ test_as1_the_terms_against_whole_solutions[strain] ______________
+
+name = 'strain'
+
+    @pytest.mark.parametrize("name", ["stress", "strain", "solid", "ring", "cells"])
+    def test_as1_the_terms_against_whole_solutions(name):
+>       m = parts()[name]
+            ^^^^^^^
+
+tests/toporlogy/test_assumptions.py:106:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_assumptions.py:100: in parts
+    out["cells"] = ElasticModel(rectangle(4, 2, 8.0, 2.0, "Q4"), {"": warm}).fix("left").pressure("top", 0.8)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f96e14a2060>
+mesh = Mesh(points=array([[0., 0.],
+       [0., 1.],
+       [0., 2.],
+       [2., 0.],
+       [2., 1.],
+       [2., 2.],
+    ..., 'right': array([12, 13, 14]), 'bottom': array([ 0,  3,  6,  9, 12]), 'top': array([ 2,  5,  8, 11, 14])}, regions={})
+materials = {'': Elastic(E=1000.0, nu=0.3, rho=0.0, alpha=0.0001, D=None)}
+plane = 'stress', thickness = 1.0, degree = None, drawn = None, factor = None
+dilatation = 'auto'
+
+    def __init__(self, mesh: Mesh, materials: Elastic | Mapping[str, Elastic], plane: str = "stress",
+                 thickness: float = 1.0, degree: int | None = None, drawn: Mesh | None = None,
+                 factor: np.ndarray | None = None, dilatation: str = "auto") -> None:
+        if dilatation not in DILATATIONS:
+            raise ModelError(f"dilatation: {' | '.join(DILATATIONS)}, got {dilatation!r}")
+        if drawn is not None and not (np.array_equal(drawn.cells, mesh.cells) and drawn.points.shape
+                                      == mesh.points.shape):
+            raise ModelError("the drawn mesh has the same cells, only its nodes lie elsewhere")
+        self.drawn = drawn
+        if plane not in PLANES:
+            raise ModelError(f"plane: {' | '.join(PLANES)}, got {plane!r}")
+        self.mesh, self.plane, self.thickness, self.dim = mesh, plane, float(thickness), mesh.dim
+        self.around = plane == "axisymmetric"
+        if self.around and (mesh.dim != 2 or self.thickness != 1.0):
+            raise ModelError("an axisymmetric part is a plane mesh, x: distance from the axis, y: along it, and has no "
+                             "thickness")
+        table = {None: materials} if isinstance(materials, Elastic) else dict(materials)
+        cell = np.zeros(mesh.n_cells, np.int64)
+        self.materials: list[Elastic] = list(table.values())
+        if None not in table:
+            missing = [r for r in mesh.regions if r not in table]
+            extra = [r for r in table if r not in mesh.regions]
+            if extra:
+>               raise ModelError(f"no region {extra[0]!r}; the mesh has {', '.join(mesh.regions) or 'none'}")
+E               toporlogy.fem.mesh.model.ModelError: no region ''; the mesh has none
+
+src/toporlogy/fem/mesh/model.py:233: ModelError
+______________ test_as1_the_terms_against_whole_solutions[solid] _______________
+
+name = 'solid'
+
+    @pytest.mark.parametrize("name", ["stress", "strain", "solid", "ring", "cells"])
+    def test_as1_the_terms_against_whole_solutions(name):
+>       m = parts()[name]
+            ^^^^^^^
+
+tests/toporlogy/test_assumptions.py:106:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_assumptions.py:100: in parts
+    out["cells"] = ElasticModel(rectangle(4, 2, 8.0, 2.0, "Q4"), {"": warm}).fix("left").pressure("top", 0.8)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f96e14a29e0>
+mesh = Mesh(points=array([[0., 0.],
+       [0., 1.],
+       [0., 2.],
+       [2., 0.],
+       [2., 1.],
+       [2., 2.],
+    ..., 'right': array([12, 13, 14]), 'bottom': array([ 0,  3,  6,  9, 12]), 'top': array([ 2,  5,  8, 11, 14])}, regions={})
+materials = {'': Elastic(E=1000.0, nu=0.3, rho=0.0, alpha=0.0001, D=None)}
+plane = 'stress', thickness = 1.0, degree = None, drawn = None, factor = None
+dilatation = 'auto'
+
+    def __init__(self, mesh: Mesh, materials: Elastic | Mapping[str, Elastic], plane: str = "stress",
+                 thickness: float = 1.0, degree: int | None = None, drawn: Mesh | None = None,
+                 factor: np.ndarray | None = None, dilatation: str = "auto") -> None:
+        if dilatation not in DILATATIONS:
+            raise ModelError(f"dilatation: {' | '.join(DILATATIONS)}, got {dilatation!r}")
+        if drawn is not None and not (np.array_equal(drawn.cells, mesh.cells) and drawn.points.shape
+                                      == mesh.points.shape):
+            raise ModelError("the drawn mesh has the same cells, only its nodes lie elsewhere")
+        self.drawn = drawn
+        if plane not in PLANES:
+            raise ModelError(f"plane: {' | '.join(PLANES)}, got {plane!r}")
+        self.mesh, self.plane, self.thickness, self.dim = mesh, plane, float(thickness), mesh.dim
+        self.around = plane == "axisymmetric"
+        if self.around and (mesh.dim != 2 or self.thickness != 1.0):
+            raise ModelError("an axisymmetric part is a plane mesh, x: distance from the axis, y: along it, and has no "
+                             "thickness")
+        table = {None: materials} if isinstance(materials, Elastic) else dict(materials)
+        cell = np.zeros(mesh.n_cells, np.int64)
+        self.materials: list[Elastic] = list(table.values())
+        if None not in table:
+            missing = [r for r in mesh.regions if r not in table]
+            extra = [r for r in table if r not in mesh.regions]
+            if extra:
+>               raise ModelError(f"no region {extra[0]!r}; the mesh has {', '.join(mesh.regions) or 'none'}")
+E               toporlogy.fem.mesh.model.ModelError: no region ''; the mesh has none
+
+src/toporlogy/fem/mesh/model.py:233: ModelError
+_______________ test_as1_the_terms_against_whole_solutions[ring] _______________
+
+name = 'ring'
+
+    @pytest.mark.parametrize("name", ["stress", "strain", "solid", "ring", "cells"])
+    def test_as1_the_terms_against_whole_solutions(name):
+>       m = parts()[name]
+            ^^^^^^^
+
+tests/toporlogy/test_assumptions.py:106:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_assumptions.py:100: in parts
+    out["cells"] = ElasticModel(rectangle(4, 2, 8.0, 2.0, "Q4"), {"": warm}).fix("left").pressure("top", 0.8)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f96e14a3360>
+mesh = Mesh(points=array([[0., 0.],
+       [0., 1.],
+       [0., 2.],
+       [2., 0.],
+       [2., 1.],
+       [2., 2.],
+    ..., 'right': array([12, 13, 14]), 'bottom': array([ 0,  3,  6,  9, 12]), 'top': array([ 2,  5,  8, 11, 14])}, regions={})
+materials = {'': Elastic(E=1000.0, nu=0.3, rho=0.0, alpha=0.0001, D=None)}
+plane = 'stress', thickness = 1.0, degree = None, drawn = None, factor = None
+dilatation = 'auto'
+
+    def __init__(self, mesh: Mesh, materials: Elastic | Mapping[str, Elastic], plane: str = "stress",
+                 thickness: float = 1.0, degree: int | None = None, drawn: Mesh | None = None,
+                 factor: np.ndarray | None = None, dilatation: str = "auto") -> None:
+        if dilatation not in DILATATIONS:
+            raise ModelError(f"dilatation: {' | '.join(DILATATIONS)}, got {dilatation!r}")
+        if drawn is not None and not (np.array_equal(drawn.cells, mesh.cells) and drawn.points.shape
+                                      == mesh.points.shape):
+            raise ModelError("the drawn mesh has the same cells, only its nodes lie elsewhere")
+        self.drawn = drawn
+        if plane not in PLANES:
+            raise ModelError(f"plane: {' | '.join(PLANES)}, got {plane!r}")
+        self.mesh, self.plane, self.thickness, self.dim = mesh, plane, float(thickness), mesh.dim
+        self.around = plane == "axisymmetric"
+        if self.around and (mesh.dim != 2 or self.thickness != 1.0):
+            raise ModelError("an axisymmetric part is a plane mesh, x: distance from the axis, y: along it, and has no "
+                             "thickness")
+        table = {None: materials} if isinstance(materials, Elastic) else dict(materials)
+        cell = np.zeros(mesh.n_cells, np.int64)
+        self.materials: list[Elastic] = list(table.values())
+        if None not in table:
+            missing = [r for r in mesh.regions if r not in table]
+            extra = [r for r in table if r not in mesh.regions]
+            if extra:
+>               raise ModelError(f"no region {extra[0]!r}; the mesh has {', '.join(mesh.regions) or 'none'}")
+E               toporlogy.fem.mesh.model.ModelError: no region ''; the mesh has none
+
+src/toporlogy/fem/mesh/model.py:233: ModelError
+______________ test_as1_the_terms_against_whole_solutions[cells] _______________
+
+name = 'cells'
+
+    @pytest.mark.parametrize("name", ["stress", "strain", "solid", "ring", "cells"])
+    def test_as1_the_terms_against_whole_solutions(name):
+>       m = parts()[name]
+            ^^^^^^^
+
+tests/toporlogy/test_assumptions.py:106:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_assumptions.py:100: in parts
+    out["cells"] = ElasticModel(rectangle(4, 2, 8.0, 2.0, "Q4"), {"": warm}).fix("left").pressure("top", 0.8)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f96e14a3a80>
+mesh = Mesh(points=array([[0., 0.],
+       [0., 1.],
+       [0., 2.],
+       [2., 0.],
+       [2., 1.],
+       [2., 2.],
+    ..., 'right': array([12, 13, 14]), 'bottom': array([ 0,  3,  6,  9, 12]), 'top': array([ 2,  5,  8, 11, 14])}, regions={})
+materials = {'': Elastic(E=1000.0, nu=0.3, rho=0.0, alpha=0.0001, D=None)}
+plane = 'stress', thickness = 1.0, degree = None, drawn = None, factor = None
+dilatation = 'auto'
+
+    def __init__(self, mesh: Mesh, materials: Elastic | Mapping[str, Elastic], plane: str = "stress",
+                 thickness: float = 1.0, degree: int | None = None, drawn: Mesh | None = None,
+                 factor: np.ndarray | None = None, dilatation: str = "auto") -> None:
+        if dilatation not in DILATATIONS:
+            raise ModelError(f"dilatation: {' | '.join(DILATATIONS)}, got {dilatation!r}")
+        if drawn is not None and not (np.array_equal(drawn.cells, mesh.cells) and drawn.points.shape
+                                      == mesh.points.shape):
+            raise ModelError("the drawn mesh has the same cells, only its nodes lie elsewhere")
+        self.drawn = drawn
+        if plane not in PLANES:
+            raise ModelError(f"plane: {' | '.join(PLANES)}, got {plane!r}")
+        self.mesh, self.plane, self.thickness, self.dim = mesh, plane, float(thickness), mesh.dim
+        self.around = plane == "axisymmetric"
+        if self.around and (mesh.dim != 2 or self.thickness != 1.0):
+            raise ModelError("an axisymmetric part is a plane mesh, x: distance from the axis, y: along it, and has no "
+                             "thickness")
+        table = {None: materials} if isinstance(materials, Elastic) else dict(materials)
+        cell = np.zeros(mesh.n_cells, np.int64)
+        self.materials: list[Elastic] = list(table.values())
+        if None not in table:
+            missing = [r for r in mesh.regions if r not in table]
+            extra = [r for r in table if r not in mesh.regions]
+            if extra:
+>               raise ModelError(f"no region {extra[0]!r}; the mesh has {', '.join(mesh.regions) or 'none'}")
+E               toporlogy.fem.mesh.model.ModelError: no region ''; the mesh has none
+
+src/toporlogy/fem/mesh/model.py:233: ModelError
+___________________________ test_as6_what_it_refuses ___________________________
+
+    def test_as6_what_it_refuses():
+        m = strip().traction("right", [0.0, -1e-3])
+        s = PartHistory(m, large=True).run({"load": Course([0, 1], [0, 1])}, 0.5, {"end": 1.0})
+        with pytest.raises(ModelError, match="linear solution"):
+            second_order(s)
+        with pytest.raises(ModelError, match="direct"):
+            second_order(m.solve("iterative"))
+>       still = strip().fix("right").temperature(10.0)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_assumptions.py:233:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f96e14a0180>
+change = 10.0, case = 'load'
+
+    def temperature(self, change: Any, case: str = "load") -> ElasticModel:
+        """A change of temperature: a number, one per node, or a function of the points. For a material whose expansion
+        is no constant: free strain over ``alpha``, one value for every node of every cell (n_cells, nodes)."""
+        t = np.asarray(change(self.mesh.points) if callable(change) else change, float)
+        t = np.array(np.broadcast_to(t, self.mesh.cells.shape if t.ndim == 2 else (self.mesh.n_nodes,)))
+        if not any(np.any(m.alpha) for m in self.materials):
+>           raise ModelError("no material has a thermal expansion (alpha)")
+E           toporlogy.fem.mesh.model.ModelError: no material has a thermal expansion (alpha)
+
+src/toporlogy/fem/mesh/model.py:753: ModelError
+_________________ test_as7_small_displacements_are_calculated __________________
+
+    def test_as7_small_displacements_are_calculated():
+        """A strip between walls whose deflection is 1 % of its length, about which the old rule of thumb said nothing; a cantilever whose
+        end moves by 8 % of its length, about which it warned."""
+>       held = summary(supports=[{"type": "fixed", "where": "left"}, {"type": "fixed", "where": "right"}],
+                       loads={"load": [{"type": "traction", "where": "top", "value": [0, -384.0 * E * 8 / 12 * 1.0 / 1e8]}]})
+
+tests/toporlogy/test_assumptions.py:258:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_assumptions.py:248: in summary
+    return run_analysis(read_analysis({**yaml.safe_load(text), **changes})).summary
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+source = {'part': {'type': 'rectangle', 'size': [100, 2], 'cells': [40, 2], 'element': 'Q9'}, 'thickness': 5, 'material': {'E':...nu': 0.0, 'yield': 1000.0}, 'supports': [{'type': 'fixed', 'where': 'left'}, {'type': 'fixed', 'where': 'right'}], ...}
+folder = None
+
+    def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | None = None) -> Analysis:
+        """Read and check a file (or its content as a mapping, with the ``folder`` for relative paths). Raises
+        :class:`~toporlogy.configuration.registry.ConfigError` with all problems and their places."""
+        from toporlogy.configuration.components import register_all
+        register_all()
+        if isinstance(source, Mapping):
+            raw, base, stem = dict(source), Path(folder or "."), "analysis"
+        else:
+            path = Path(source)
+            raw = read_config(path)                                               # a key given twice is an error, too
+            base, stem = Path(folder) if folder is not None else path.parent, path.stem
+        errors: list[tuple[str, str]] = []
+        for k in raw:
+            if k not in ANALYSIS_KEYS:
+                errors.append((str(k), f'unknown key "{k}"{suggest(str(k), ANALYSIS_KEYS)}'))
+        try:
+            units_module.check_schema_version(raw.get("schema_version"))
+            system = None if raw.get("units") is None else units_module.UnitSystem.from_config(raw["units"])
+        except units_module.UnitError as e:
+            raise ConfigError(str(e), "units") from e
+        context = BuildContext(extra={"folder": base})
+        with units_module.use(system):
+            a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system, raw)
+            a.spec = _rest(raw, a, errors, context)
+        if errors:
+>           raise ConfigError(errors)
+E           toporlogy.configuration.registry.ConfigError: part.element: unknown key "element"
+
+src/toporlogy/configuration/analysis.py:1290: ConfigError
+__________ test_as8_calculated_ones_can_go_both_ways[linear_elastic] ___________
+
+name = 'linear_elastic'
+
+    @pytest.mark.parametrize("name", ["linear_elastic", "dead_loads", "small_strains", "elastic_cycles", "straight_before_it_buckles"])
+    def test_as8_calculated_ones_can_go_both_ways(name):
+        """Each assumption that the program looks at: a file where it holds (or stays open) and one where it does not."""
+        push = lambda v: {"load": [{"type": "traction", "where": "right", "value": [v, 0]}]}                      # noqa: E731
+        if name == "linear_elastic":
+>           good, bad = summary(loads=push(1.0)), summary(loads=push(1.0), material={"E": 1000, "nu": 0.0, "yield": 0.9})
+                        ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_assumptions.py:277:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_assumptions.py:248: in summary
+    return run_analysis(read_analysis({**yaml.safe_load(text), **changes})).summary
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+source = {'part': {'type': 'rectangle', 'size': [100, 2], 'cells': [40, 2], 'element': 'Q9'}, 'thickness': 5, 'material': {'E': 1000, 'nu': 0.0, 'yield': 1000.0}, 'supports': [{'type': 'fixed', 'where': 'left', 'name': 'wall'}], ...}
+folder = None
+
+    def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | None = None) -> Analysis:
+        """Read and check a file (or its content as a mapping, with the ``folder`` for relative paths). Raises
+        :class:`~toporlogy.configuration.registry.ConfigError` with all problems and their places."""
+        from toporlogy.configuration.components import register_all
+        register_all()
+        if isinstance(source, Mapping):
+            raw, base, stem = dict(source), Path(folder or "."), "analysis"
+        else:
+            path = Path(source)
+            raw = read_config(path)                                               # a key given twice is an error, too
+            base, stem = Path(folder) if folder is not None else path.parent, path.stem
+        errors: list[tuple[str, str]] = []
+        for k in raw:
+            if k not in ANALYSIS_KEYS:
+                errors.append((str(k), f'unknown key "{k}"{suggest(str(k), ANALYSIS_KEYS)}'))
+        try:
+            units_module.check_schema_version(raw.get("schema_version"))
+            system = None if raw.get("units") is None else units_module.UnitSystem.from_config(raw["units"])
+        except units_module.UnitError as e:
+            raise ConfigError(str(e), "units") from e
+        context = BuildContext(extra={"folder": base})
+        with units_module.use(system):
+            a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system, raw)
+            a.spec = _rest(raw, a, errors, context)
+        if errors:
+>           raise ConfigError(errors)
+E           toporlogy.configuration.registry.ConfigError: part.element: unknown key "element"
+
+src/toporlogy/configuration/analysis.py:1290: ConfigError
+____________ test_as8_calculated_ones_can_go_both_ways[dead_loads] _____________
+
+name = 'dead_loads'
+
+    @pytest.mark.parametrize("name", ["linear_elastic", "dead_loads", "small_strains", "elastic_cycles", "straight_before_it_buckles"])
+    def test_as8_calculated_ones_can_go_both_ways(name):
+        """Each assumption that the program looks at: a file where it holds (or stays open) and one where it does not."""
+        push = lambda v: {"load": [{"type": "traction", "where": "right", "value": [v, 0]}]}                      # noqa: E731
+        if name == "linear_elastic":
+            good, bad = summary(loads=push(1.0)), summary(loads=push(1.0), material={"E": 1000, "nu": 0.0, "yield": 0.9})
+            assert states(summary(loads=push(1.0), material={"E": 1000, "nu": 0.0}))[name] == OPEN
+            told = next(q["looked at"] for q in bad["assumptions"] if q["name"] == name)
+            assert "100 % of the volume" in told
+        elif name == "dead_loads":
+            both = [{"type": "fixed", "where": "left"}]
+>           good, bad = (summary(supports=both, loads={"load": [{"type": "pressure", "where": "top", "value": p}, *push(-3.0 * p)["load"]]},
+            ^^^^^^^^^
+
+tests/toporlogy/test_assumptions.py:283:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_assumptions.py:283: in <genexpr>
+    good, bad = (summary(supports=both, loads={"load": [{"type": "pressure", "where": "top", "value": p}, *push(-3.0 * p)["load"]]},
+tests/toporlogy/test_assumptions.py:248: in summary
+    return run_analysis(read_analysis({**yaml.safe_load(text), **changes})).summary
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+source = {'part': {'type': 'rectangle', 'size': [100, 2], 'cells': [40, 2], 'element': 'Q9'}, 'thickness': 5, 'material': {'E': 1000, 'nu': 0.0, 'yield': 1000.0}, 'supports': [{'type': 'fixed', 'where': 'left'}], ...}
+folder = None
+
+    def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | None = None) -> Analysis:
+        """Read and check a file (or its content as a mapping, with the ``folder`` for relative paths). Raises
+        :class:`~toporlogy.configuration.registry.ConfigError` with all problems and their places."""
+        from toporlogy.configuration.components import register_all
+        register_all()
+        if isinstance(source, Mapping):
+            raw, base, stem = dict(source), Path(folder or "."), "analysis"
+        else:
+            path = Path(source)
+            raw = read_config(path)                                               # a key given twice is an error, too
+            base, stem = Path(folder) if folder is not None else path.parent, path.stem
+        errors: list[tuple[str, str]] = []
+        for k in raw:
+            if k not in ANALYSIS_KEYS:
+                errors.append((str(k), f'unknown key "{k}"{suggest(str(k), ANALYSIS_KEYS)}'))
+        try:
+            units_module.check_schema_version(raw.get("schema_version"))
+            system = None if raw.get("units") is None else units_module.UnitSystem.from_config(raw["units"])
+        except units_module.UnitError as e:
+            raise ConfigError(str(e), "units") from e
+        context = BuildContext(extra={"folder": base})
+        with units_module.use(system):
+            a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system, raw)
+            a.spec = _rest(raw, a, errors, context)
+        if errors:
+>           raise ConfigError(errors)
+E           toporlogy.configuration.registry.ConfigError: part.element: unknown key "element"
+
+src/toporlogy/configuration/analysis.py:1290: ConfigError
+___________ test_as8_calculated_ones_can_go_both_ways[small_strains] ___________
+
+name = 'small_strains'
+
+    @pytest.mark.parametrize("name", ["linear_elastic", "dead_loads", "small_strains", "elastic_cycles", "straight_before_it_buckles"])
+    def test_as8_calculated_ones_can_go_both_ways(name):
+        """Each assumption that the program looks at: a file where it holds (or stays open) and one where it does not."""
+        push = lambda v: {"load": [{"type": "traction", "where": "right", "value": [v, 0]}]}                      # noqa: E731
+        if name == "linear_elastic":
+            good, bad = summary(loads=push(1.0)), summary(loads=push(1.0), material={"E": 1000, "nu": 0.0, "yield": 0.9})
+            assert states(summary(loads=push(1.0), material={"E": 1000, "nu": 0.0}))[name] == OPEN
+            told = next(q["looked at"] for q in bad["assumptions"] if q["name"] == name)
+            assert "100 % of the volume" in told
+        elif name == "dead_loads":
+            both = [{"type": "fixed", "where": "left"}]
+            good, bad = (summary(supports=both, loads={"load": [{"type": "pressure", "where": "top", "value": p}, *push(-3.0 * p)["load"]]},
+                                 part={"type": "rectangle", "size": [100, 2], "cells": [40, 2], "element": "Q9"}) for p in (1e-6, 1.2e-3))
+        elif name == "small_strains":
+            law = {"E": 1000, "nu": 0.3, "yield": 1.0, "law": {"type": "j2", "hardening": 20.0}}
+>           good, bad = (summary(material=law, loads=push(v), history={"loads": {"load": {"ramp": 1}}, "step": 0.5, "report": [1]}) for v in (1.2, 2.5))
+            ^^^^^^^^^
+
+tests/toporlogy/test_assumptions.py:287:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_assumptions.py:287: in <genexpr>
+    good, bad = (summary(material=law, loads=push(v), history={"loads": {"load": {"ramp": 1}}, "step": 0.5, "report": [1]}) for v in (1.2, 2.5))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_assumptions.py:248: in summary
+    return run_analysis(read_analysis({**yaml.safe_load(text), **changes})).summary
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+source = {'part': {'type': 'rectangle', 'size': [100, 2], 'cells': [40, 2], 'element': 'Q9'}, 'thickness': 5, 'material': {'E':... 1.0, 'law': {'type': 'j2', 'hardening': 20.0}}, 'supports': [{'type': 'fixed', 'where': 'left', 'name': 'wall'}], ...}
+folder = None
+
+    def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | None = None) -> Analysis:
+        """Read and check a file (or its content as a mapping, with the ``folder`` for relative paths). Raises
+        :class:`~toporlogy.configuration.registry.ConfigError` with all problems and their places."""
+        from toporlogy.configuration.components import register_all
+        register_all()
+        if isinstance(source, Mapping):
+            raw, base, stem = dict(source), Path(folder or "."), "analysis"
+        else:
+            path = Path(source)
+            raw = read_config(path)                                               # a key given twice is an error, too
+            base, stem = Path(folder) if folder is not None else path.parent, path.stem
+        errors: list[tuple[str, str]] = []
+        for k in raw:
+            if k not in ANALYSIS_KEYS:
+                errors.append((str(k), f'unknown key "{k}"{suggest(str(k), ANALYSIS_KEYS)}'))
+        try:
+            units_module.check_schema_version(raw.get("schema_version"))
+            system = None if raw.get("units") is None else units_module.UnitSystem.from_config(raw["units"])
+        except units_module.UnitError as e:
+            raise ConfigError(str(e), "units") from e
+        context = BuildContext(extra={"folder": base})
+        with units_module.use(system):
+            a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system, raw)
+            a.spec = _rest(raw, a, errors, context)
+        if errors:
+>           raise ConfigError(errors)
+E           toporlogy.configuration.registry.ConfigError: part.element: unknown key "element"; history.report: expected a mapping name → time, got [1]
+
+src/toporlogy/configuration/analysis.py:1290: ConfigError
+__________ test_as8_calculated_ones_can_go_both_ways[elastic_cycles] ___________
+
+name = 'elastic_cycles'
+
+    @pytest.mark.parametrize("name", ["linear_elastic", "dead_loads", "small_strains", "elastic_cycles", "straight_before_it_buckles"])
+    def test_as8_calculated_ones_can_go_both_ways(name):
+        """Each assumption that the program looks at: a file where it holds (or stays open) and one where it does not."""
+        push = lambda v: {"load": [{"type": "traction", "where": "right", "value": [v, 0]}]}                      # noqa: E731
+        if name == "linear_elastic":
+            good, bad = summary(loads=push(1.0)), summary(loads=push(1.0), material={"E": 1000, "nu": 0.0, "yield": 0.9})
+            assert states(summary(loads=push(1.0), material={"E": 1000, "nu": 0.0}))[name] == OPEN
+            told = next(q["looked at"] for q in bad["assumptions"] if q["name"] == name)
+            assert "100 % of the volume" in told
+        elif name == "dead_loads":
+            both = [{"type": "fixed", "where": "left"}]
+            good, bad = (summary(supports=both, loads={"load": [{"type": "pressure", "where": "top", "value": p}, *push(-3.0 * p)["load"]]},
+                                 part={"type": "rectangle", "size": [100, 2], "cells": [40, 2], "element": "Q9"}) for p in (1e-6, 1.2e-3))
+        elif name == "small_strains":
+            law = {"E": 1000, "nu": 0.3, "yield": 1.0, "law": {"type": "j2", "hardening": 20.0}}
+            good, bad = (summary(material=law, loads=push(v), history={"loads": {"load": {"ramp": 1}}, "step": 0.5, "report": [1]}) for v in (1.2, 2.5))
+        elif name == "elastic_cycles":
+            steel = {"E": 1000, "nu": 0.3, "yield": 1.0, "fatigue": {"kind": "stress", "points": [[1e4, 5.0], [1e6, 2.0]], "R": -1}}
+>           good, bad = (summary(material=steel, loads=push(v), fatigue={"use": {"blocks": [{"cycle": ["load", {"load": -1.0}], "count": 1}]}})
+            ^^^^^^^^^
+                         for v in (0.5, 1.5))
+
+tests/toporlogy/test_assumptions.py:290:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_assumptions.py:290: in <genexpr>
+    good, bad = (summary(material=steel, loads=push(v), fatigue={"use": {"blocks": [{"cycle": ["load", {"load": -1.0}], "count": 1}]}})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_assumptions.py:248: in summary
+    return run_analysis(read_analysis({**yaml.safe_load(text), **changes})).summary
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+source = {'part': {'type': 'rectangle', 'size': [100, 2], 'cells': [40, 2], 'element': 'Q9'}, 'thickness': 5, 'material': {'E':...: [[10000.0, 5.0], [1000000.0, 2.0]], 'R': -1}}, 'supports': [{'type': 'fixed', 'where': 'left', 'name': 'wall'}], ...}
+folder = None
+
+    def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | None = None) -> Analysis:
+        """Read and check a file (or its content as a mapping, with the ``folder`` for relative paths). Raises
+        :class:`~toporlogy.configuration.registry.ConfigError` with all problems and their places."""
+        from toporlogy.configuration.components import register_all
+        register_all()
+        if isinstance(source, Mapping):
+            raw, base, stem = dict(source), Path(folder or "."), "analysis"
+        else:
+            path = Path(source)
+            raw = read_config(path)                                               # a key given twice is an error, too
+            base, stem = Path(folder) if folder is not None else path.parent, path.stem
+        errors: list[tuple[str, str]] = []
+        for k in raw:
+            if k not in ANALYSIS_KEYS:
+                errors.append((str(k), f'unknown key "{k}"{suggest(str(k), ANALYSIS_KEYS)}'))
+        try:
+            units_module.check_schema_version(raw.get("schema_version"))
+            system = None if raw.get("units") is None else units_module.UnitSystem.from_config(raw["units"])
+        except units_module.UnitError as e:
+            raise ConfigError(str(e), "units") from e
+        context = BuildContext(extra={"folder": base})
+        with units_module.use(system):
+            a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system, raw)
+            a.spec = _rest(raw, a, errors, context)
+        if errors:
+>           raise ConfigError(errors)
+E           toporlogy.configuration.registry.ConfigError: part.element: unknown key "element"; material.fatigue.kind: unknown key "kind"; material.fatigue.points: unknown key "points"; material.fatigue.R: unknown key "R"; material.fatigue.mean: is missing; fatigue.use.blocks.0.cycle: unknown key "cycle"; did you mean "cycles"?; fatigue.use.blocks.0.count: unknown key "count"; fatigue: no material has a life curve (material.fatigue)
+
+src/toporlogy/configuration/analysis.py:1290: ConfigError
+____ test_as8_calculated_ones_can_go_both_ways[straight_before_it_buckles] _____
+
+name = 'straight_before_it_buckles'
+
+    @pytest.mark.parametrize("name", ["linear_elastic", "dead_loads", "small_strains", "elastic_cycles", "straight_before_it_buckles"])
+    def test_as8_calculated_ones_can_go_both_ways(name):
+        """Each assumption that the program looks at: a file where it holds (or stays open) and one where it does not."""
+        push = lambda v: {"load": [{"type": "traction", "where": "right", "value": [v, 0]}]}                      # noqa: E731
+        if name == "linear_elastic":
+            good, bad = summary(loads=push(1.0)), summary(loads=push(1.0), material={"E": 1000, "nu": 0.0, "yield": 0.9})
+            assert states(summary(loads=push(1.0), material={"E": 1000, "nu": 0.0}))[name] == OPEN
+            told = next(q["looked at"] for q in bad["assumptions"] if q["name"] == name)
+            assert "100 % of the volume" in told
+        elif name == "dead_loads":
+            both = [{"type": "fixed", "where": "left"}]
+            good, bad = (summary(supports=both, loads={"load": [{"type": "pressure", "where": "top", "value": p}, *push(-3.0 * p)["load"]]},
+                                 part={"type": "rectangle", "size": [100, 2], "cells": [40, 2], "element": "Q9"}) for p in (1e-6, 1.2e-3))
+        elif name == "small_strains":
+            law = {"E": 1000, "nu": 0.3, "yield": 1.0, "law": {"type": "j2", "hardening": 20.0}}
+            good, bad = (summary(material=law, loads=push(v), history={"loads": {"load": {"ramp": 1}}, "step": 0.5, "report": [1]}) for v in (1.2, 2.5))
+        elif name == "elastic_cycles":
+            steel = {"E": 1000, "nu": 0.3, "yield": 1.0, "fatigue": {"kind": "stress", "points": [[1e4, 5.0], [1e6, 2.0]], "R": -1}}
+            good, bad = (summary(material=steel, loads=push(v), fatigue={"use": {"blocks": [{"cycle": ["load", {"load": -1.0}], "count": 1}]}})
+                         for v in (0.5, 1.5))
+        else:
+            many = {"buckling": [{"case": "load", "modes": 1}]}
+>           good, bad = (summary(material={"E": 1000, "nu": 0.0, "yield": y}, loads=push(-0.01), **many) for y in (10.0, 1e-3))
+            ^^^^^^^^^
+
+tests/toporlogy/test_assumptions.py:294:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_assumptions.py:294: in <genexpr>
+    good, bad = (summary(material={"E": 1000, "nu": 0.0, "yield": y}, loads=push(-0.01), **many) for y in (10.0, 1e-3))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_assumptions.py:248: in summary
+    return run_analysis(read_analysis({**yaml.safe_load(text), **changes})).summary
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+source = {'part': {'type': 'rectangle', 'size': [100, 2], 'cells': [40, 2], 'element': 'Q9'}, 'thickness': 5, 'material': {'E': 1000, 'nu': 0.0, 'yield': 10.0}, 'supports': [{'type': 'fixed', 'where': 'left', 'name': 'wall'}], ...}
+folder = None
+
+    def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | None = None) -> Analysis:
+        """Read and check a file (or its content as a mapping, with the ``folder`` for relative paths). Raises
+        :class:`~toporlogy.configuration.registry.ConfigError` with all problems and their places."""
+        from toporlogy.configuration.components import register_all
+        register_all()
+        if isinstance(source, Mapping):
+            raw, base, stem = dict(source), Path(folder or "."), "analysis"
+        else:
+            path = Path(source)
+            raw = read_config(path)                                               # a key given twice is an error, too
+            base, stem = Path(folder) if folder is not None else path.parent, path.stem
+        errors: list[tuple[str, str]] = []
+        for k in raw:
+            if k not in ANALYSIS_KEYS:
+                errors.append((str(k), f'unknown key "{k}"{suggest(str(k), ANALYSIS_KEYS)}'))
+        try:
+            units_module.check_schema_version(raw.get("schema_version"))
+            system = None if raw.get("units") is None else units_module.UnitSystem.from_config(raw["units"])
+        except units_module.UnitError as e:
+            raise ConfigError(str(e), "units") from e
+        context = BuildContext(extra={"folder": base})
+        with units_module.use(system):
+            a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system, raw)
+            a.spec = _rest(raw, a, errors, context)
+        if errors:
+>           raise ConfigError(errors)
+E           toporlogy.configuration.registry.ConfigError: part.element: unknown key "element"
+
+src/toporlogy/configuration/analysis.py:1290: ConfigError
+_________________________ test_as9_reasons_in_the_file _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1712/test_as9_reasons_in_the_file0')
+
+    def test_as9_reasons_in_the_file(tmp_path):
+        raw = {**yaml.safe_load(BAR), "assumptions": {"rigid_supports": "a wall of concrete", "miner": "one load only"}}
+>       o, folder, _ = analyse(_file(tmp_path, raw), tmp_path / "out", lambda s: None)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_assumptions.py:302:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/toporlogy/execution/analyse.py:1143: in analyse
+    a = read_analysis(file)
+        ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+source = PosixPath('/tmp/pytest-of-root/pytest-1712/test_as9_reasons_in_the_file0/part.yaml')
+folder = None
+
+    def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | None = None) -> Analysis:
+        """Read and check a file (or its content as a mapping, with the ``folder`` for relative paths). Raises
+        :class:`~toporlogy.configuration.registry.ConfigError` with all problems and their places."""
+        from toporlogy.configuration.components import register_all
+        register_all()
+        if isinstance(source, Mapping):
+            raw, base, stem = dict(source), Path(folder or "."), "analysis"
+        else:
+            path = Path(source)
+            raw = read_config(path)                                               # a key given twice is an error, too
+            base, stem = Path(folder) if folder is not None else path.parent, path.stem
+        errors: list[tuple[str, str]] = []
+        for k in raw:
+            if k not in ANALYSIS_KEYS:
+                errors.append((str(k), f'unknown key "{k}"{suggest(str(k), ANALYSIS_KEYS)}'))
+        try:
+            units_module.check_schema_version(raw.get("schema_version"))
+            system = None if raw.get("units") is None else units_module.UnitSystem.from_config(raw["units"])
+        except units_module.UnitError as e:
+            raise ConfigError(str(e), "units") from e
+        context = BuildContext(extra={"folder": base})
+        with units_module.use(system):
+            a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system, raw)
+            a.spec = _rest(raw, a, errors, context)
+        if errors:
+>           raise ConfigError(errors)
+E           toporlogy.configuration.registry.ConfigError: part.element: unknown key "element"
+
+src/toporlogy/configuration/analysis.py:1290: ConfigError
+______________________ test_as10_a_load_that_comes_slowly ______________________
+
+    def test_as10_a_load_that_comes_slowly():
+        """The bound that the report prints for ``quasi_static``: three modes under a load that comes during t_r exceed the static answer of
+        no mode by more than 1/(π f t_r); the bound is reached. And the report prints the time of 5 %."""
+        rng, most = np.random.default_rng(1), 0.0
+        for _ in range(200):
+            f, tr = rng.uniform(1.0, 50.0), rng.uniform(0.02, 3.0)
+            w, t = 2 * math.pi * f, np.linspace(tr, tr + 1.0 / f, 400)
+            x = 1.0 - (np.sin(w * t) - np.sin(w * (t - tr))) / (w * tr)
+            inside = np.linspace(0.0, tr, 2000)
+            early = inside / tr - np.sin(w * inside) / (w * tr) - inside / tr
+            over = max(float((x - 1.0).max()), float(early.max()))
+            most = max(most, over * math.pi * f * tr)
+            assert over <= (1.0 + 1e-9) / (math.pi * f * tr)
+>       r = summary(material={"E": 1000, "nu": 0.0, "rho": 1e-6}, modes=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_assumptions.py:335:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_assumptions.py:248: in summary
+    return run_analysis(read_analysis({**yaml.safe_load(text), **changes})).summary
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+source = {'part': {'type': 'rectangle', 'size': [100, 2], 'cells': [40, 2], 'element': 'Q9'}, 'thickness': 5, 'material': {'E': 1000, 'nu': 0.0, 'rho': 1e-06}, 'supports': [{'type': 'fixed', 'where': 'left', 'name': 'wall'}], ...}
+folder = None
+
+    def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | None = None) -> Analysis:
+        """Read and check a file (or its content as a mapping, with the ``folder`` for relative paths). Raises
+        :class:`~toporlogy.configuration.registry.ConfigError` with all problems and their places."""
+        from toporlogy.configuration.components import register_all
+        register_all()
+        if isinstance(source, Mapping):
+            raw, base, stem = dict(source), Path(folder or "."), "analysis"
+        else:
+            path = Path(source)
+            raw = read_config(path)                                               # a key given twice is an error, too
+            base, stem = Path(folder) if folder is not None else path.parent, path.stem
+        errors: list[tuple[str, str]] = []
+        for k in raw:
+            if k not in ANALYSIS_KEYS:
+                errors.append((str(k), f'unknown key "{k}"{suggest(str(k), ANALYSIS_KEYS)}'))
+        try:
+            units_module.check_schema_version(raw.get("schema_version"))
+            system = None if raw.get("units") is None else units_module.UnitSystem.from_config(raw["units"])
+        except units_module.UnitError as e:
+            raise ConfigError(str(e), "units") from e
+        context = BuildContext(extra={"folder": base})
+        with units_module.use(system):
+            a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system, raw)
+            a.spec = _rest(raw, a, errors, context)
+        if errors:
+>           raise ConfigError(errors)
+E           toporlogy.configuration.registry.ConfigError: part.element: unknown key "element"
+
+src/toporlogy/configuration/analysis.py:1290: ConfigError
+____________________ test_as11_heat_and_files_without_loads ____________________
+
+    def test_as11_heat_and_files_without_loads():
+        hot = yaml.safe_load((ROOT / "examples/analysis/hot_bracket.yaml").read_text(encoding="utf-8"))
+        r = run_analysis(read_analysis(hot, ROOT / "examples/analysis")).summary
+        assert {"steady_heat", "constant_heat_properties", "constant_properties"} <= set(states(r))
+>       only = summary(material={"E": 1000, "nu": 0.0, "rho": 1e-6}, modes=1, loads=None)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_assumptions.py:347:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_assumptions.py:248: in summary
+    return run_analysis(read_analysis({**yaml.safe_load(text), **changes})).summary
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+source = {'part': {'type': 'rectangle', 'size': [100, 2], 'cells': [40, 2], 'element': 'Q9'}, 'thickness': 5, 'material': {'E': 1000, 'nu': 0.0, 'rho': 1e-06}, 'supports': [{'type': 'fixed', 'where': 'left', 'name': 'wall'}], ...}
+folder = None
+
+    def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | None = None) -> Analysis:
+        """Read and check a file (or its content as a mapping, with the ``folder`` for relative paths). Raises
+        :class:`~toporlogy.configuration.registry.ConfigError` with all problems and their places."""
+        from toporlogy.configuration.components import register_all
+        register_all()
+        if isinstance(source, Mapping):
+            raw, base, stem = dict(source), Path(folder or "."), "analysis"
+        else:
+            path = Path(source)
+            raw = read_config(path)                                               # a key given twice is an error, too
+            base, stem = Path(folder) if folder is not None else path.parent, path.stem
+        errors: list[tuple[str, str]] = []
+        for k in raw:
+            if k not in ANALYSIS_KEYS:
+                errors.append((str(k), f'unknown key "{k}"{suggest(str(k), ANALYSIS_KEYS)}'))
+        try:
+            units_module.check_schema_version(raw.get("schema_version"))
+            system = None if raw.get("units") is None else units_module.UnitSystem.from_config(raw["units"])
+        except units_module.UnitError as e:
+            raise ConfigError(str(e), "units") from e
+        context = BuildContext(extra={"folder": base})
+        with units_module.use(system):
+            a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system, raw)
+            a.spec = _rest(raw, a, errors, context)
+        if errors:
+>           raise ConfigError(errors)
+E           toporlogy.configuration.registry.ConfigError: part.element: unknown key "element"
+
+src/toporlogy/configuration/analysis.py:1290: ConfigError
+_______________________ test_as15_used_and_on_the_shelf ________________________
+
+    def test_as15_used_and_on_the_shelf():
+        used = B.used_references()
+        store = {r["aliases"][0] for r in ykn_contracts.reference_store()}
+        assert store == set(used) and all(used.values()) and 200 < len(used) < len(REFERENCES)
+        page = (ROOT / "docs/kaynakca.md").read_text(encoding="utf-8")
+>       assert B.write_bibliography(ROOT / "docs", write=False) == [], "python -m toporlogy.configuration.bibliography --write docs"
+E       AssertionError: python -m toporlogy.configuration.bibliography --write docs
+E       assert ['kaynakca.md...kaynakca.bib'] == []
+E
+E         Left contains 2 more items, first extra item: 'kaynakca.md'
+E         Use -v to get more diff
+
+tests/toporlogy/test_assumptions.py:400: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  could not import 'ykn': No module named 'ykn'
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+SKIPPED [1] tests/toporlogy/test_assumptions.py:426: could not import 'ykn': No module named 'ykn'
+FAILED tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[stress]
+FAILED tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[strain]
+FAILED tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[solid]
+FAILED tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[ring]
+FAILED tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[cells]
+FAILED tests/toporlogy/test_assumptions.py::test_as6_what_it_refuses - toporl...
+FAILED tests/toporlogy/test_assumptions.py::test_as7_small_displacements_are_calculated
+FAILED tests/toporlogy/test_assumptions.py::test_as8_calculated_ones_can_go_both_ways[linear_elastic]
+FAILED tests/toporlogy/test_assumptions.py::test_as8_calculated_ones_can_go_both_ways[dead_loads]
+FAILED tests/toporlogy/test_assumptions.py::test_as8_calculated_ones_can_go_both_ways[small_strains]
+FAILED tests/toporlogy/test_assumptions.py::test_as8_calculated_ones_can_go_both_ways[elastic_cycles]
+FAILED tests/toporlogy/test_assumptions.py::test_as8_calculated_ones_can_go_both_ways[straight_before_it_buckles]
+FAILED tests/toporlogy/test_assumptions.py::test_as9_reasons_in_the_file - to...
+FAILED tests/toporlogy/test_assumptions.py::test_as10_a_load_that_comes_slowly
+FAILED tests/toporlogy/test_assumptions.py::test_as11_heat_and_files_without_loads
+FAILED tests/toporlogy/test_assumptions.py::test_as15_used_and_on_the_shelf
+16 failed, 11 passed, 1 skipped in 9.99s

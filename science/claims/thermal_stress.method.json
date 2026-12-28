@@ -4,6 +4,9 @@
  "summary": "strain = int_{T_ref}^{T} alpha dT, sigma = D(T) (eps - strain)",
  "implementations": [
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.expansions"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.poisson"
   },
   {
@@ -28,7 +31,19 @@
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.mass_remote"
   },
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.joint"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.spring_between"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.tie"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.contact"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.floor"
   },
   {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.cyclic"
@@ -73,6 +88,9 @@
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.stiffness"
   },
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.springs_together"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.mass"
   },
   {
@@ -80,50 +98,32 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.check_motions"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.check_constraints"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.unknowns"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.fingerprint"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.case_digests"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.supports"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.solve"
   }
  ],
  "citations": [],
  "conditions": [
   {
-   "id": "A.thermal_stress_1",
+   "id": "A.small_displacements",
    "kind": "analytic",
-   "description": "small displacements",
+   "description": "The part moves so little that equilibrium can be written for its shape as drawn. Otherwise: A strut that is bent as well moves further, a strip between two walls less far: with a deflection of half its thickness a clamped strip is 12 % stiffer than the linear solution says, after a way of 1 % of its length.",
    "checker": null
   },
   {
-   "id": "A.thermal_stress_2",
+   "id": "A.constant_poisson",
    "kind": "analytic",
-   "description": "Poisson's ratio does not depend on the temperature",
+   "description": "Poisson's ratio does not depend on the temperature. Otherwise: Where a part is held on all sides its thermal stress goes with 1/(1 - 2 nu), and there a change of nu counts.",
    "checker": null
   },
   {
-   "id": "A.thermal_stress_3",
+   "id": "A.one_stiffness_per_cell",
    "kind": "analytic",
-   "description": "one stiffness for a cell, the mean of the modulus over its points",
+   "description": "A cell has one stiffness, the mean of the modulus over its points. Otherwise: The error falls with the size of the cells.",
    "checker": null
   },
   {
-   "id": "A.thermal_stress_4",
-   "kind": "analytic",
-   "description": "one temperature state for the stiffness of all load cases",
+   "id": "A.stiffness_of_one_state",
+   "kind": "intended_use",
+   "description": "One state of temperature gives the stiffness for all load cases. Otherwise: A cold and a hot case need an analysis each.",
    "checker": null
   }
  ],

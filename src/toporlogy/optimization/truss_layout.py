@@ -105,6 +105,7 @@ def domain_nodes(domain: Any, stride: int = 1) -> np.ndarray:
     return np.flatnonzero(used & np.all(ijk % stride == 0, axis=1))
 
 
+@cite("michell_1904")
 def michell_number(domain: Any, fixed: Any, F: np.ndarray, max_nodes: int = 400) -> tuple[float, TrussLayout, int]:
     """(W, layout, stride) of one load case on the grid of ``domain``: ``fixed`` box DOFs, ``F`` (ndof,). The nodes are
     the grid nodes of the part at the smallest stride that keeps at most ``max_nodes`` of them, plus the loaded nodes

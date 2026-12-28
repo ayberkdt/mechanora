@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimizers__mma_core_mma_asymptote",
+ "summary": "Moving asymptotes of MMA.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimizers._mma_core.mma_asymptote"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-SVANBERG-1987",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "§3; coefficients as in the mmapy port of Svanberg's 2007 MATLAB code; reading: no record"
+  }
+ ]
+}

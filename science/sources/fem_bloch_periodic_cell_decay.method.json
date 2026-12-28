@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_bloch_periodic_cell_decay",
+ "summary": "All waves of the frequency ``omega`` along the lattice vector ``j``, with the given phases along the others (default zero); ``loss``: loss factor of the stiffness, K(1 + i loss).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.bloch.PeriodicCell.decay"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-MACE-MANCONI-2008",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "wave numbers of a cell from its dynamic stiffness; from memory, not confirmed; reading: not read"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimizers__mma_core_mma_multi",
+ "summary": "MMA subproblem with m constraints g_i ≤ 0 (rows of ``dg``); returns the new design and the multipliers.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimizers._mma_core.mma_multi"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-SVANBERG-1987",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "MMA approximations as in topology.mma_subproblem; dual solved with L-BFGS-B; reading: no record"
+  }
+ ]
+}

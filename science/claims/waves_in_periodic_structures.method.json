@@ -97,15 +97,21 @@
  ],
  "conditions": [
   {
-   "id": "A.waves_in_periodic_structures_1",
+   "id": "A.linear_vibration",
    "kind": "analytic",
-   "description": "linear, without losses",
+   "description": "The motion is so small, and the damping such, that the response is proportional to the load. Otherwise: Peaks bend over, frequencies depend on the amplitude, and responses to several loads do not add up.",
    "checker": null
   },
   {
-   "id": "A.waves_in_periodic_structures_2",
+   "id": "A.no_losses",
    "kind": "analytic",
-   "description": "the discrete cell",
+   "description": "Waves lose no energy. Otherwise: With damping the edges of a gap are no longer sharp, and waves inside it decay faster.",
+   "checker": null
+  },
+  {
+   "id": "A.discrete_cell",
+   "kind": "intended_use",
+   "description": "The statement is about the cell with its mesh. Otherwise: The continuous cell has lower frequencies; two-sided bounds are a claim of their own.",
    "checker": null
   }
  ],

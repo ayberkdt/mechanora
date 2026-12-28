@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.solvers_time_schemes_largest_eigenvalue",
+ "summary": "(reached, bound) of the largest λ of K φ = λ diag(``m``) φ: a Ritz value of Lanczos' method, and the smaller one of the largest row sum of |D^{−½}KD^{−½}| and, when ``elements`` (stiffnesses (ne, nl, ",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.time_schemes.largest_eigenvalue"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-IRONS-TREHARNE-1971",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the largest eigenvalue of the elements bounds that of the mesh; from memory, tested; reading: not read"
+  }
+ ]
+}

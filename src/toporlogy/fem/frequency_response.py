@@ -247,6 +247,7 @@ class FrequencyResponse:
             C = sp.csr_matrix(self.alpha * structure.M if C is None else C + self.alpha * structure.M)
         self.operator = DynamicStiffness(structure.M, self.parts, C, structure.order)
         self._modes: CertifiedModes | None = None
+        self._others: dict[int, tuple[float, Callable[[np.ndarray], np.ndarray]]] = {}
 
     # ----------------------------------------------------------------------------------------- forces and places
     def pattern(self, where: Any) -> np.ndarray:
@@ -264,12 +265,7 @@ class FrequencyResponse:
             full = full[:, None] if full.ndim == 1 else full
             if full.shape[0] != s.ndof:
                 raise ValueError(f"columns need {s.ndof} rows, got {full.shape[0]}")
-        return np.asarray(full[s.free])
-
-    def _on_all(self, U: np.ndarray) -> np.ndarray:
-        out = np.zeros((self.structure.ndof, *U.shape[1:]), U.dtype)
-        out[self.structure.free] = U
-        return out
+        return s.on_free(full)
 
     def direct(self, omega: Any, forces: Any, places: Any = None) -> Transfer:
         """One solution for each frequency; ``places`` None: all degrees of freedom."""
@@ -280,8 +276,18 @@ class FrequencyResponse:
         rows = []
         for x in w:
             U = self.operator.solve(1j * x, B)
-            rows.append(self._on_all(U) if C is None else C.T @ U)
+            rows.append(self.structure.on_all(U) if C is None else C.T @ U)
         return Transfer(w, np.stack(rows, axis=-1))
+
+    def field(self, omega: float, forces: Any, k: int = 20) -> np.ndarray:
+        """(n, forces) motions of all degrees of freedom at one frequency: from one solution, with damping ratios from
+        the ``k`` lowest modes and the static answer of the others."""
+        if self.ratios is None:
+            return np.asarray(self.direct(omega, forces).value[..., 0])
+        w, B, m = float(_positive(omega)[0]), self.pattern(forces), self.modes(k)
+        z = np.broadcast_to(self.ratios, m.lam.shape) if self.ratios.size == 1 else self.ratios[:m.lam.size]
+        d = m.lam - w * w + 2j * z * w * np.sqrt(np.maximum(m.lam, 0.0))
+        return self.structure.on_all(m.Phi @ ((m.Phi.T @ B) / d[:, None]) + self.beyond(k)[1](B))
 
     # ---------------------------------------------------------------------------------------------------- modes
     @property
@@ -311,6 +317,8 @@ class FrequencyResponse:
         has no inverse."""
         s, m = self.structure, self.modes(k)
         lam, Phi = m.lam, m.Phi
+        if lam.size in self._others:
+            return self._others[lam.size]
         mu = 0.0
         if not m.lower[0] > 1e-6 * min(m.below, float(lam[-1])):
             mu = max(0.0, -float(m.lower[0])) + 1e-3 * (m.below if math.isfinite(m.below) else float(lam[-1]))
@@ -319,6 +327,7 @@ class FrequencyResponse:
         def rest(b: np.ndarray) -> np.ndarray:
             x = A.refined(b)
             return np.asarray(x - Phi @ (Phi.T @ (s.M @ x)))
+        self._others = {lam.size: (mu, rest)}
         return mu, rest
 
     @cite("craig_kurdila_2006", note="mode acceleration; the series and its bound are derived here")
@@ -387,12 +396,10 @@ class FrequencyResponse:
         """(load, rigid): the force −M r (ndof, 1) on the relative motion for a unit acceleration of all supports along
         ``direction``, and what the ``places`` (p, 1) would do if the structure were rigid."""
         s = self.structure
-        e = np.zeros(s.per_node)
         v = np.asarray(direction, float).reshape(-1)
-        e[:v.size] = v / np.linalg.norm(v)
-        r = np.tile(e, s.nodes.shape[0])
-        load = np.zeros((s.ndof, 1))
-        load[s.free, 0] = -np.asarray(s.whole @ r).reshape(-1)[s.free]
+        r = np.zeros(s.ndof)
+        r[s.places()[:, :v.size]] = v / np.linalg.norm(v)
+        load = -np.asarray(s.whole @ r).reshape(-1, 1)
         a = np.asarray(places)
         rigid = r[np.atleast_1d(a)] if a.dtype.kind in "iu" and a.ndim <= 1 else np.asarray(places, float).reshape(
             s.ndof, -1).T @ r
@@ -417,10 +424,10 @@ class FrequencyResponse:
         place[s.free] = np.arange(s.free.size)
         d = place[np.atleast_1d(np.asarray(dofs, np.int64))]
         if (d < 0).any():
-            raise ValueError("a driven degree of freedom is held by a support of the model")
+            raise ValueError("a driven degree of freedom is held by a support of the model, or follows others")
         U, f = self.operator.driven(1j * float(omega), d, np.asarray(motion),
                                     None if forces is None else self.pattern(forces))
-        return self._on_all(U), f
+        return s.on_all(U), f
 
 
 def _largest(h: np.ndarray, N: float) -> np.ndarray:

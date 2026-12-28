@@ -72,6 +72,10 @@ class ElasticityGMG:
     **gmg : keyword arguments of :class:`GMGSolver` (coarse, n_geometric, smoother_degree, pin_rel, …).
     """
 
+    assumes = ("linear_elastic", "small_displacements", "quasi_static")
+    not_the_model = ("tol", "maxit", "gmg", "warm_start", "allow_inexact", "direct_below", "fallback_max_elements",
+                     "fallback_log", "solve_log", "n_fallbacks", "n_inexact")
+
     def __init__(self, domain: Domain, fixed: Sequence[int] | np.ndarray, nu: float = 0.3, element: str | None = None,
                  tol: float = 1e-8, maxit: int = 300, direct_below: int = 4000,
                  fallback_max_elements: int = 120_000, warm_start: bool = True, device: Any = None,

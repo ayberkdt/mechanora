@@ -1,0 +1,91 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /home/claude/venv/bin/python
+hypothesis profile 'default'
+toporlogy git a19e2d92d1a6d76fea6c1b87fb4adb0eacb770be | python 3.13.18 | numpy 2.5.3 | scipy 1.18.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh -, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve -, ykn - | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, platformdirs-4.13.5, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 14 items
+
+tests/toporlogy/test_adjoint_of_parts.py::test_aj1_an_elastic_part AJ1 0.0 3.4718623101215658e-15
+PASSED
+tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[tied] AJ2 tied sy yielded 0.01 -56.073155363901115 -6.953414621868603e-09 order 1.9998256461069646 0
+AJ2 tied h yielded 0.01 -0.819020352718461 -3.344715783226704e-07 order 1.9996507177149778 0
+AJ2 tied p yielded 0.01 14599.38307082742 -2.0610069206838944e-11 order 2.0000174576231644 0
+FAILED
+tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[oblique] AJ2 oblique sy yielded 0.91 -434971.8682298269 -7.830180948076304e-12 order 2.0761988466383663 0
+AJ2 oblique h yielded 0.91 -350796.5777128354 7.443579086441332e-11 order 1.9984769671521918 0
+AJ2 oblique p yielded 0.91 910879.9113752036 -1.6583623363430888e-11 order 1.97219999778189 0
+PASSED
+tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[ring] AJ2 ring sy yielded 0.80 -53250.843994438605 5.856493068279178e-11 order 1.9997396864925678 0
+AJ2 ring h yielded 0.80 -1384.9828389362233 -5.782700984724443e-10 order 1.9992700880811873 0
+AJ2 ring p yielded 0.80 99751.60710271003 1.4836798456485667e-11 order 2.00003882864863 0
+PASSED
+tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[warm] AJ2 warm sy yielded 0.97 -8306.095610837128 9.475664697333741e-11 order 1.9997988071077268 0
+AJ2 warm h yielded 0.97 -583.681983570537 -2.4801227738180387e-10 order 1.9997254724784888 0
+AJ2 warm p yielded 0.97 6836.16589093764 1.208531053009665e-10 order 2.000705566309254 0
+PASSED
+tests/toporlogy/test_adjoint_of_parts.py::test_aj3_memory AJ3 {1: 1.86432, 4: 0.71232, 7: 0.55872} 40
+PASSED
+tests/toporlogy/test_adjoint_of_parts.py::test_aj4_the_same_states[tied] PASSED
+tests/toporlogy/test_adjoint_of_parts.py::test_aj4_the_same_states[oblique] PASSED
+tests/toporlogy/test_adjoint_of_parts.py::test_aj4_the_same_states[ring] PASSED
+tests/toporlogy/test_adjoint_of_parts.py::test_aj4_the_same_states[warm] PASSED
+tests/toporlogy/test_adjoint_of_parts.py::test_aj5_a_hidden_memory FAILED
+tests/toporlogy/test_adjoint_of_parts.py::test_aj6_rejected_steps AJ6 26 60 True
+AJ6 -1.21863075186468e-10 1.2008838368160468e-11
+PASSED
+tests/toporlogy/test_adjoint_of_parts.py::test_aj7_a_law_found_from_the_test_of_a_part AJ7 0 [  249.64703335 10000.        ] 0.1252032427090212
+AJ7 1 [ 249.98890344 7958.42919498] 0.02101761958885621
+AJ7 2 [ 249.99999052 7999.98313943] 0.0005088824485768801
+AJ7 3 [ 250. 8000.] 2.230380961089174e-07
+AJ7 4 [ 250. 8000.] 3.7931680472039115e-14
+PASSED
+tests/toporlogy/test_adjoint_of_parts.py::test_aj8_refused PASSED
+
+=================================== FAILURES ===================================
+_______________________ test_aj2_parts_that_yield[tied] ________________________
+tests/toporlogy/test_adjoint_of_parts.py:110: in test_aj2_parts_that_yield
+    assert share > 0.05
+E   assert 0.0125 > 0.05
+___________________________ test_aj5_a_hidden_memory ___________________________
+tests/toporlogy/test_adjoint_of_parts.py:156: in test_aj5_a_hidden_memory
+    run = SolvedHistory.of_part(q, every=5)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/optimization/history_adjoint.py:259: in of_part
+    out = cls(part.hp, path, None, every, energy=True, **options)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/optimization/history_adjoint.py:199: in __init__
+    raise DerivativeUnavailable(f"{model.name} offers no exact derivative of its update; differences=True "
+E   toporlogy.core.update_derivative.DerivativeUnavailable: physical_j2 offers no exact derivative of its update; differences=True takes it by differences
+=============================== warnings summary ===============================
+tests/toporlogy/test_adjoint_of_parts.py::test_aj6_rejected_steps
+  /home/claude/toporlogy/src/toporlogy/fem/mesh/history.py:1374: SmallStrainWarning: t = 0.1875 s: rotation 0.3604 degrees against the limit 0.3266 (cell 94, 2.74 % of the volume outside): a small-strain law leaves out the strain of a rotation and the change of the areas; a law for finite strains does not
+    done = self._accept(step, out.lin.aux, on, en, kind, rec, prob.scale, cost, negative, outside)
+
+tests/toporlogy/test_adjoint_of_parts.py::test_aj6_rejected_steps
+  /home/claude/toporlogy/src/toporlogy/fem/mesh/history.py:1374: SmallStrainWarning: t = 0.290871 s: strain 6.395 % against the limit 5 (cell 91, 1.13 % of the volume outside): a small-strain law leaves out the strain of a rotation and the change of the areas; a law for finite strains does not
+    done = self._accept(step, out.lin.aux, on, en, kind, rec, prob.scale, cost, negative, outside)
+
+tests/toporlogy/test_adjoint_of_parts.py::test_aj6_rejected_steps
+  /home/claude/toporlogy/src/toporlogy/fem/mesh/history.py:1374: SmallStrainWarning: t = 0.290871 s: strain 6.394 % against the limit 5 (cell 91, 1.13 % of the volume outside): a small-strain law leaves out the strain of a rotation and the change of the areas; a law for finite strains does not
+    done = self._accept(step, out.lin.aux, on, en, kind, rec, prob.scale, cost, negative, outside)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[tied]
+FAILED tests/toporlogy/test_adjoint_of_parts.py::test_aj5_a_hidden_memory - t...
+================== 2 failed, 12 passed, 3 warnings in 55.15s ===================

@@ -61,6 +61,9 @@
    "symbol": "toporlogy.core.drawing.Outline.inside"
   },
   {
+   "symbol": "toporlogy.core.drawing.Outline.line"
+  },
+  {
    "symbol": "toporlogy.core.drawing.Outline.point"
   },
   {
@@ -116,9 +119,9 @@
  ],
  "conditions": [
   {
-   "id": "A.drawn_meshes_1",
-   "kind": "analytic",
-   "description": "corners of the drawing of 60 degrees or more; sharper ones keep their own angle",
+   "id": "A.corners_of_60_degrees",
+   "kind": "intended_use",
+   "description": "The corners of the drawing have 60 degrees or more; sharper ones keep their own angle. Otherwise: Cells in a sharper corner have an angle as small as that corner.",
    "checker": null
   }
  ],

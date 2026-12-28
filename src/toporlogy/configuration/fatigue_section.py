@@ -25,6 +25,18 @@ load case or combination; one number stands for all states, and a case that is n
 record.csv`` in place of ``loads`` reads the states from a table whose first line names the cases. The whole programme
 comes again until the part fails; a limit asks for ``lower`` programmes, ``safety`` times as many with a scatter factor.
 ``stress: normal`` or ``shear`` looks at one kind of stress only (:mod:`toporlogy.fem.mesh.life`).
+
+**States.** Where stresses do not add, of a part that yields, moves far or touches another one, a block goes through
+finished ``states`` in place of ``loads``: times of the ``report`` of a ``history``, or load cases and combinations as
+they were calculated::
+
+    history: {loads: {p: {table: [[0, 0], [1, 5.5], [2, 0], [3, 3], [4, 0], [5, 3]]}}, step: 0.1,
+              report: {off: 2, on: 3, off again: 4, on again: 5}}
+    fatigue: {duty: {blocks: [{cycles: 1e5, states: [on, off again, on again]}]}}
+
+A block of several states has to come back to the loads that it began with, and the material must not flow on the way;
+otherwise the life of a stress is not the life of the part, and the verdict stays open
+(:mod:`toporlogy.execution.part_fatigue`).
 """
 from __future__ import annotations
 
@@ -52,7 +64,7 @@ LIFE_CURVE = _table(_p("strength", None, POSITIVE, _P), _p("life", None, _CYCLES
                     _p("amplitude", None, Numbers(None, POSITIVE), _P), _p("mean", ..., Word(MEANS)),
                     _p("ultimate", None, POSITIVE, _P), _p("endurance", None, POSITIVE, _P), _p("source", None, _TEXT))
 PROGRAMME = _table(_p("blocks", ..., list), _p("stress", "worst", Word(("worst", *KINDS))))
-BLOCK = _table(_p("cycles", 1.0, _CYCLES), _p("loads", None), _p("file", None, _TEXT))
+BLOCK = _table(_p("cycles", 1.0, _CYCLES), _p("loads", None), _p("file", None, _TEXT), _p("states", None, list))
 _LINE, _POINTS = ("strength", "life", "k", "range"), ("cycles", "amplitude")
 
 
@@ -85,9 +97,10 @@ def life_curve(q: Mapping[str, Any]) -> LifeCurve:
     return LifeCurve(tuple(q["cycles"]), tuple(q["amplitude"]), **more)
 
 
-def read_programmes(raw: Any, cases: Sequence[str], folder: Path, errors: list[tuple[str, str]]
-                    ) -> dict[str, dict[str, Any]]:
-    """The section ``fatigue``: name → its blocks as (cycles, {case: factors}) and the kind of stress."""
+def read_programmes(raw: Any, cases: Sequence[str], folder: Path, errors: list[tuple[str, str]],
+                    adds: str = "") -> dict[str, dict[str, Any]]:
+    """The section ``fatigue``: name → its blocks as (cycles, {case: factors}) and the kind of stress. ``cases``: the
+    names of finished states, which are factors of 1; ``adds``: why their stresses do not add, if so."""
     if raw is None:
         return {}
     if not isinstance(raw, Mapping):
@@ -102,7 +115,7 @@ def read_programmes(raw: Any, cases: Sequence[str], folder: Path, errors: list[t
             at, known = f"{path}.blocks.{i}", len(errors)
             one = read_mapping(b, BLOCK, at, errors)
             if len(errors) == known:
-                blocks.append((one["cycles"], _loads(one, cases, folder, at, errors)))
+                blocks.append((one["cycles"], _loads(one, cases, folder, at, errors, adds)))
         if q and not q.get("blocks") and len(errors) == before:
             errors.append((join(path, "blocks"), "has no block"))
         if len(errors) == before:
@@ -120,11 +133,23 @@ def programme(q: Mapping[str, Any]) -> LoadProgramme:
     return LoadProgramme.of(q["blocks"])
 
 
-def _loads(b: Mapping[str, Any], cases: Sequence[str], folder: Path, path: str, errors: list[tuple[str, str]]
-           ) -> dict[str, Any]:
+def _loads(b: Mapping[str, Any], cases: Sequence[str], folder: Path, path: str, errors: list[tuple[str, str]],
+           adds: str = "") -> dict[str, Any]:
     """{case: factor or row of factors} of a block, from the file or from a table beside it."""
-    if (b["loads"] is None) == (b["file"] is None):
-        errors.append((path, "needs one of loads and file"))
+    if sum(b[k] is not None for k in ("loads", "file", "states")) != 1:
+        errors.append((path, "needs one of states, loads and file"))
+        return {}
+    if b["states"] is not None:
+        names = [str(v) for v in b["states"]]
+        wrong = [v for v in names if v not in cases]
+        errors += [(join(path, "states"), f'no state "{v}"{suggest(v, list(cases))}') for v in dict.fromkeys(wrong)]
+        if not names:
+            errors.append((join(path, "states"), "has no state"))
+        if wrong or not names:
+            return {}
+        return {c: np.array([1.0 * (v == c) for v in names]) for c in dict.fromkeys(names)}
+    if adds:
+        errors.append((path, f"needs states: {adds}"))
         return {}
     if b["file"] is not None:
         try:

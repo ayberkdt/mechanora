@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_open_hole_strip_concentration",
+ "summary": "Largest stress at the hole over the remote (gross) stress of a strip with d/w = ``ratio``; for a laminate whose infinite plate has the factor ``plate`` (3 when quasi-isotropic), the isotropic strip sc",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.open_hole.strip_concentration"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-HOWLAND-1930",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "stress concentration of a strip with a central hole, as fitted in Peterson's handbook; memory, not confirmed; reading: no record"
+  }
+ ]
+}

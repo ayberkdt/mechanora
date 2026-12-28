@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_unsteady_airfoil_sears",
+ "summary": "S(s) of a gust referred to the middle of the chord (module notes).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.unsteady_airfoil.sears"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-SEARS-1941",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "lift in a gust that varies as a sine; the short form is derived in the module notes; reading: not read"
+  }
+ ]
+}

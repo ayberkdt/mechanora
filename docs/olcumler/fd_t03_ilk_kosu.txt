@@ -1,0 +1,171 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /home/claude/venv/bin/python
+hypothesis profile 'default'
+toporlogy git a6d2713454c2b06c0dbba02753f3d7918b964232 | python 3.13.18 | numpy 2.5.3 | scipy 1.18.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh -, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve -, ykn - | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, platformdirs-4.13.5, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 30 items
+
+tests/toporlogy/test_touching.py::test_tf1_a_uniform_pressure[H8-] TF1 H8  4.587441537751147e-13 1.0
+PASSED
+tests/toporlogy/test_touching.py::test_tf1_a_uniform_pressure[T4-] TF1 T4  1.0960121699099545e-12 1.0
+PASSED
+tests/toporlogy/test_touching.py::test_tf1_a_uniform_pressure[T10-] TF1 T10  4.275468867831478e-12 1.0
+PASSED
+tests/toporlogy/test_touching.py::test_tf1_a_uniform_pressure[T6-strain] TF1 T6 strain 1.2285727990501982e-12 1.0
+PASSED
+tests/toporlogy/test_touching.py::test_tf1_a_uniform_pressure[Q9-strain] TF1 Q9 strain 7.960299086562372e-13 1.0
+PASSED
+tests/toporlogy/test_touching.py::test_tf1_a_uniform_pressure[Q9-axisymmetric] TF1 Q9 axisymmetric 9.536815781530095e-13 1.0
+PASSED
+tests/toporlogy/test_touching.py::test_tf1_a_uniform_pressure[Q4-axisymmetric] TF1 Q4 axisymmetric 3.5582647939236267e-13 1.0
+PASSED
+tests/toporlogy/test_touching.py::test_tf2_conditions_and_balance TF2 -3.595891012110338e-18 1.230867323042198e-14 7.703609325173928e-14 2.027879005416435e-14 0.18571428571428575
+TF2 swapped 0.010577184764295684
+PASSED
+tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-Q4] TF3 Q4 axisymmetric 24 p0 1.172713026079907 a 0.9454150320897966 cell 0.2778530296358306 {'P': 7}
+TF3 Q4 axisymmetric 40 p0 1.151412019453178 a 1.0267705239214575 cell 0.2003404738107959 {'P': 8}
+FAILED
+tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-Q9] TF3 Q9 axisymmetric 24 p0 1.057101954919073 a 1.1367701988259382 cell 0.32773867015570124 {'P': 8}
+TF3 Q9 axisymmetric 40 p0 1.0566542225449147 a 1.055655237730302 cell 0.2223074063591679 {'P': 9}
+FAILED
+tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-T6] TF3 T6 axisymmetric 24 p0 1.0575872455114121 a 0.9864840253983621 cell 0.32773867015570124 {'P': 9}
+TF3 T6 axisymmetric 40 p0 1.0568232029343214 a 1.055655237730302 cell 0.2223074063591679 {'P': 9}
+FAILED
+tests/toporlogy/test_touching.py::test_tf3_hertz[strain-Q4] TF3 Q4 strain 24 p0 1.2643946286368146 a 0.9432448500589099 cell 0.2778530296358306 {'P': 5}
+FAILED
+tests/toporlogy/test_touching.py::test_tf3_hertz[strain-Q9] TF3 Q9 strain 24 p0 1.0509101388975866 a 1.0174204816690184 cell 0.32773867015570124 {'P': 6}
+FAILED
+tests/toporlogy/test_touching.py::test_tf3_hertz[strain-T6] TF3 T6 strain 24 p0 1.0511778203088429 a 1.0174204816690184 cell 0.32773867015570124 {'P': 7}
+FAILED
+tests/toporlogy/test_touching.py::test_tf4_partial_slip TF4 0.640778184407881 0.6324555320336759 0.1084379919704036 0.08243014072220795 0.5998621546948387
+PASSED
+tests/toporlogy/test_touching.py::test_tf5_nodes_on_nodes TF5 4.0017663315441276e-13 0.06250000000000001
+FAILED
+tests/toporlogy/test_touching.py::test_tf6_calculix[0.0-0.01] TF6 0.0 0.0042124330738407155
+PASSED
+tests/toporlogy/test_touching.py::test_tf6_calculix[0.3-0.03] TF6 0.3 0.012887837725520369
+PASSED
+tests/toporlogy/test_touching.py::test_tf7_a_press_fit[Q4-0.005] TF7 Q4 -0.0008926527228623193 0.0016895943083496956
+PASSED
+tests/toporlogy/test_touching.py::test_tf7_a_press_fit[Q9-0.0001] TF7 Q9 9.209994833447865e-08 1.8478896368634423e-07
+PASSED
+tests/toporlogy/test_touching.py::test_tf8_friction_in_space[H8] TF8 H8 [-0.216 -0.288  0.   ] 4.764108412668581 6 1.0000000000000004
+FAILED
+tests/toporlogy/test_touching.py::test_tf8_friction_in_space[T10] TF8 T10 [-0.216 -0.288  0.   ] 3.9302050372945856 14 0.970045109158134
+FAILED
+tests/toporlogy/test_touching.py::test_tf9_what_friction_remembers TF9 [0.0141267 0.       ] [0.00872151 0.        ] 0.014126699971908217 0.01412669997190575 0.15999369117420226 0.9000000000000056
+PASSED
+tests/toporlogy/test_touching.py::test_tf10_from_a_file TF10 {'normal force': 1700.0000000000011, 'force': [-156.49507633365468, 1700.0000000000014], 'friction': 156.49507633365468, 'friction used': 0.4602796362754573, 'largest pressure': 10.57315341367708, 'at': [21.42857142857144, 10.0], 'area': 173.8095238095223, 'closed': 0.8690476190476186, 'largest gap': 0.0006617133378969204, 'deepest': 4.163336342344337e-20, 'slides': 0.29761904761904745, 'largest slip': 0.00048502541380827474} [('largest pressure of seat', 10.57315341367708, 'PASS'), ('share that touches of seat', 0.8690476190476186, 'FAIL'), ('share of the friction used of seat', 0.4602796362754573, 'PASS')]
+TF10 refined 0.011703708706071009 168 168
+FAILED
+tests/toporlogy/test_touching.py::test_tf10_refused[from: over.floor-from: over.flor-connections.0.from-flor] FAILED
+tests/toporlogy/test_touching.py::test_tf10_refused[results: [{contact: seat}]-results: [{contact: seal}]-results.0.contact-no contact "seal"] PASSED
+tests/toporlogy/test_touching.py::test_tf10_refused[results: [{contact: seat}]-limits: [{contact: seat}]-limits.0-needs one of upper] PASSED
+tests/toporlogy/test_touching.py::test_tf10_refused[results: [{contact: seat}]-modes: 2-modes-whose contacts do not open] PASSED
+tests/toporlogy/test_touching.py::test_tf10_refused[results: [{contact: seat}]-buckling: [press]-buckling-whose contacts do not open] PASSED
+tests/toporlogy/test_touching.py::test_tf10_shared_nodes PASSED
+
+=================================== FAILURES ===================================
+_______________________ test_tf3_hertz[axisymmetric-Q4] ________________________
+tests/toporlogy/test_touching.py:152: in test_tf3_hertz
+    assert c.pressure.max() == pytest.approx(p0, rel=0.03)
+E   assert np.float64(1611.01463236391) == 1399.1643348738046 ± 41.9749
+E
+E     comparison failed
+E     Obtained: 1611.01463236391
+E     Expected: 1399.1643348738046 ± 41.9749
+_______________________ test_tf3_hertz[axisymmetric-Q9] ________________________
+tests/toporlogy/test_touching.py:152: in test_tf3_hertz
+    assert c.pressure.max() == pytest.approx(p0, rel=0.03)
+E   assert np.float64(1478.4329024786525) == 1399.1643348738046 ± 41.9749
+E
+E     comparison failed
+E     Obtained: 1478.4329024786525
+E     Expected: 1399.1643348738046 ± 41.9749
+_______________________ test_tf3_hertz[axisymmetric-T6] ________________________
+tests/toporlogy/test_touching.py:152: in test_tf3_hertz
+    assert c.pressure.max() == pytest.approx(p0, rel=0.03)
+E   assert np.float64(1478.6693338128036) == 1399.1643348738046 ± 41.9749
+E
+E     comparison failed
+E     Obtained: 1478.6693338128036
+E     Expected: 1399.1643348738046 ± 41.9749
+__________________________ test_tf3_hertz[strain-Q4] ___________________________
+tests/toporlogy/test_touching.py:151: in test_tf3_hertz
+    assert c.press.sum() == pytest.approx(P if around else P / 2.0, rel=1e-3)
+E   assert np.float64(867.5334915146136) == 863.0749048323607 ± 0.863075
+E
+E     comparison failed
+E     Obtained: 867.5334915146136
+E     Expected: 863.0749048323607 ± 0.863075
+__________________________ test_tf3_hertz[strain-Q9] ___________________________
+tests/toporlogy/test_touching.py:151: in test_tf3_hertz
+    assert c.press.sum() == pytest.approx(P if around else P / 2.0, rel=1e-3)
+E   assert np.float64(864.3944079237283) == 863.0749048323607 ± 0.863075
+E
+E     comparison failed
+E     Obtained: 864.3944079237283
+E     Expected: 863.0749048323607 ± 0.863075
+__________________________ test_tf3_hertz[strain-T6] ___________________________
+tests/toporlogy/test_touching.py:151: in test_tf3_hertz
+    assert c.press.sum() == pytest.approx(P if around else P / 2.0, rel=1e-3)
+E   assert np.float64(864.3982253785034) == 863.0749048323607 ± 0.863075
+E
+E     comparison failed
+E     Obtained: 864.3982253785034
+E     Expected: 863.0749048323607 ± 0.863075
+___________________________ test_tf5_nodes_on_nodes ____________________________
+tests/toporlogy/test_touching.py:193: in test_tf5_nodes_on_nodes
+    assert 0.1 < s.touch["p"]["c"].closed < 0.9
+E   AssertionError: assert 0.1 < 0.06250000000000001
+E    +  where 0.06250000000000001 = ContactState(name='c', nodes=array([63, 64, 65, 66, 67, 68, 69, 70, 71]), places=array([[0. , 1. ],\n       [0.5, 1. ],\n       [1. , 1. ],\n       [1.5, 1. ],\n       [2. , 1. ],\n       [2.5, 1. ],\n       [3. , 1. ],\n       [3.5, 1. ],\n       [4. , 1. ]]), normals=array([[ 0., -1.],\n       [ 0., -1.],\n       [ 0., -1.],\n       [ 0., -1.],\n       [ 0., -1.],\n       [ 0., -1.],\n       [ 0., -1.],\n       [ 0., -1.],\n       [ 0., -1.]]), area=array([0.25, 0.5 , 0.5 , 0.5 , 0.5 , 0.5 , 0.5 , 0.5 , 0.25]), press=array([0.00000000e+00, 0.00000000e+00, 2.80866677e-14, 0.00000000e+00,\n       1.40433339e-14, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00,\n       2.25000000e+00]), friction=array([[0., 0.],\n       [0., 0.],\n       [0., 0.],\n       [0., 0.],\n       [0., 0.],\n       [0., 0.],\n       [0., 0.],\n       [0., 0.],\n       [0., 0.]]), gap=array([ 1.86674355e-01,  1.63786636e-01,  1.39782248e-01,  1.13314671e-01,\n        8.55012390e-02,  5.76668648e-02,  3.12196410e-02,  7.54634396e-03,\n       -3.29140638e-19]), slip=array([[0., 0.],\n       [0., 0.],\n       [0., 0.],\n       [0., 0.],\n       [0., 0.],\n       [0., 0.],\n       [0., 0.],\n       [0., 0.],\n       [0., 0.]]), status=array([0, 0, 0, 0, 0, 0, 0, 0, 1]), mu=0.0, pressure=array([0.00000000e+00, 1.40433339e-14, 2.80866677e-14, 2.10650008e-14,\n       1.40433339e-14, 7.02166694e-15, 0.00000000e+00, 2.25000000e+00,\n       4.50000000e+00])).closed
+________________________ test_tf8_friction_in_space[H8] ________________________
+tests/toporlogy/test_touching.py:259: in test_tf8_friction_in_space
+    assert on.any() and angle < 2.0
+E   assert (np.True_ and 4.764108412668581 < 2.0)
+E    +  where np.True_ = <built-in method any of numpy.ndarray object at 0x7f06fed22070>()
+E    +    where <built-in method any of numpy.ndarray object at 0x7f06fed22070> = array([False, False,  True, False,  True,  True,  True,  True,  True]).any
+_______________________ test_tf8_friction_in_space[T10] ________________________
+tests/toporlogy/test_touching.py:259: in test_tf8_friction_in_space
+    assert on.any() and angle < 2.0
+E   assert (np.True_ and 3.9302050372945856 < 2.0)
+E    +  where np.True_ = <built-in method any of numpy.ndarray object at 0x7f06fed12bb0>()
+E    +    where <built-in method any of numpy.ndarray object at 0x7f06fed12bb0> = array([False, False, False, False,  True, False, False, False,  True,\n        True, False, False,  True,  True,  True, False,  True,  True,\n       False,  True,  True,  True,  True,  True,  True]).any
+____________________________ test_tf10_from_a_file _____________________________
+tests/toporlogy/test_touching.py:324: in test_tf10_from_a_file
+    assert fine["refinement"]["reached"] and fine["mesh"]["cells"] > r["mesh"]["cells"]
+E   assert (True and 168 > 168)
+_ test_tf10_refused[from: over.floor-from: over.flor-connections.0.from-flor] __
+tests/toporlogy/test_touching.py:341: in test_tf10_refused
+    assert any(q == at and says in t for q, t in e.value.errors), e.value.errors
+E   AssertionError: [('connections.0', "no face 'over.flor'; the mesh has over.a, over.b, over.floor, over.top, under.a, under.b, under.floor, under.top")]
+E   assert False
+E    +  where False = any(<generator object test_tf10_refused.<locals>.<genexpr> at 0x7f06fec30820>)
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-Q4] - as...
+FAILED tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-Q9] - as...
+FAILED tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-T6] - as...
+FAILED tests/toporlogy/test_touching.py::test_tf3_hertz[strain-Q4] - assert n...
+FAILED tests/toporlogy/test_touching.py::test_tf3_hertz[strain-Q9] - assert n...
+FAILED tests/toporlogy/test_touching.py::test_tf3_hertz[strain-T6] - assert n...
+FAILED tests/toporlogy/test_touching.py::test_tf5_nodes_on_nodes - AssertionE...
+FAILED tests/toporlogy/test_touching.py::test_tf8_friction_in_space[H8] - ass...
+FAILED tests/toporlogy/test_touching.py::test_tf8_friction_in_space[T10] - as...
+FAILED tests/toporlogy/test_touching.py::test_tf10_from_a_file - assert (True...
+FAILED tests/toporlogy/test_touching.py::test_tf10_refused[from: over.floor-from: over.flor-connections.0.from-flor]
+======================== 11 failed, 19 passed in 10.17s ========================

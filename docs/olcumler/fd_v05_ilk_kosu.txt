@@ -1,0 +1,83 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /home/claude/venv/bin/python
+hypothesis profile 'default'
+toporlogy git cc61baeb240ec81eb518e709d4efe6c77ba93d76 | python 3.13.18 | numpy 2.5.3 | scipy 1.18.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh -, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve -, ykn - | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, platformdirs-4.13.5, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 26 items
+
+tests/toporlogy/test_error_budget.py::test_eb1_exact_orders[sizes0-0.4] PASSED
+tests/toporlogy/test_error_budget.py::test_eb1_exact_orders[sizes0-1.0] PASSED
+tests/toporlogy/test_error_budget.py::test_eb1_exact_orders[sizes0-1.7] PASSED
+tests/toporlogy/test_error_budget.py::test_eb1_exact_orders[sizes0-2.0] PASSED
+tests/toporlogy/test_error_budget.py::test_eb1_exact_orders[sizes0-4.0] PASSED
+tests/toporlogy/test_error_budget.py::test_eb1_exact_orders[sizes0-6.0] PASSED
+tests/toporlogy/test_error_budget.py::test_eb1_exact_orders[sizes1-0.4] PASSED
+tests/toporlogy/test_error_budget.py::test_eb1_exact_orders[sizes1-1.0] PASSED
+tests/toporlogy/test_error_budget.py::test_eb1_exact_orders[sizes1-1.7] PASSED
+tests/toporlogy/test_error_budget.py::test_eb1_exact_orders[sizes1-2.0] PASSED
+tests/toporlogy/test_error_budget.py::test_eb1_exact_orders[sizes1-4.0] PASSED
+tests/toporlogy/test_error_budget.py::test_eb1_exact_orders[sizes1-6.0] PASSED
+tests/toporlogy/test_error_budget.py::test_eb1_exact_orders[sizes2-0.4] PASSED
+tests/toporlogy/test_error_budget.py::test_eb1_exact_orders[sizes2-1.0] PASSED
+tests/toporlogy/test_error_budget.py::test_eb1_exact_orders[sizes2-1.7] PASSED
+tests/toporlogy/test_error_budget.py::test_eb1_exact_orders[sizes2-2.0] PASSED
+tests/toporlogy/test_error_budget.py::test_eb1_exact_orders[sizes2-4.0] PASSED
+tests/toporlogy/test_error_budget.py::test_eb1_exact_orders[sizes2-6.0] PASSED
+tests/toporlogy/test_error_budget.py::test_eb2_numbers_that_have_no_order PASSED
+tests/toporlogy/test_error_budget.py::test_eb3_a_steady_but_slow_order PASSED
+tests/toporlogy/test_error_budget.py::test_eb4_adding_and_judging PASSED
+tests/toporlogy/test_error_budget.py::test_eb5_a_tube_with_a_known_answer EB5 144 112 105 0.9375
+PASSED
+tests/toporlogy/test_error_budget.py::test_eb6_a_published_value FAILED
+tests/toporlogy/test_error_budget.py::test_eb7_a_sharp_corner FAILED
+tests/toporlogy/test_error_budget.py::test_eb8_time_steps EB8 equivalent plastic strain [0.004633766598270037, 0.004631868742550899, 0.004627971744287412] 1.1187234839430196e-05 1.4766134922062496e-05 PASS within the limit with all known errors; not in it: input (a statement about this model only), measurement (a statement about this model only), model form (a statement about this model only)
+FAILED
+tests/toporlogy/test_error_budget.py::test_eb9_the_command CONFIG ERROR  /tmp/pytest-of-root/pytest-2047/test_eb9_the_command0/corner.yaml  (1 problem)
+  part.outline.sides  unknown key "sides"
+NEXT          python -m toporlogy analyse --keys   (every entry of an analysis with its keys)
+FAILED
+
+=================================== FAILURES ===================================
+__________________________ test_eb6_a_published_value __________________________
+tests/toporlogy/test_error_budget.py:116: in test_eb6_a_published_value
+    row = next(q for q in (*t.limits, *t.results) if 80.0 < abs(q["values"][0]) < 105.0)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+___________________________ test_eb7_a_sharp_corner ____________________________
+tests/toporlogy/test_error_budget.py:138: in test_eb7_a_sharp_corner
+    t = study_meshes(read_analysis(p), 4)
+                     ^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:1549: in read_analysis
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: part.outline.sides: unknown key "sides"
+_____________________________ test_eb8_time_steps ______________________________
+tests/toporlogy/test_error_budget.py:177: in test_eb8_time_steps
+    assert off <= share["size"] + 1e-12 * abs(q["values"][0])
+E   assert 1.4766134922062496e-05 <= (1.1187234839430196e-05 + (1e-12 * 0.004633766598270037))
+E    +  where 0.004633766598270037 = abs(0.004633766598270037)
+_____________________________ test_eb9_the_command _____________________________
+tests/toporlogy/test_error_budget.py:183: in test_eb9_the_command
+    assert main(["analyse", str(p), "--meshes", "4", "--out", str(tmp_path / "out")]) == 1
+E   AssertionError: assert 2 == 1
+E    +  where 2 = main(['analyse', '/tmp/pytest-of-root/pytest-2047/test_eb9_the_command0/corner.yaml', '--meshes', '4', '--out', '/tmp/pytest-of-root/pytest-2047/test_eb9_the_command0/out'])
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_error_budget.py::test_eb6_a_published_value - Sto...
+FAILED tests/toporlogy/test_error_budget.py::test_eb7_a_sharp_corner - toporl...
+FAILED tests/toporlogy/test_error_budget.py::test_eb8_time_steps - assert 1.4...
+FAILED tests/toporlogy/test_error_budget.py::test_eb9_the_command - Assertion...
+======================== 4 failed, 22 passed in 12.58s =========================

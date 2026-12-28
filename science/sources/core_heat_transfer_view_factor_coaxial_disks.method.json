@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_heat_transfer_view_factor_coaxial_disks",
+ "summary": "From a disk of radius r1 to a coaxial parallel disk of radius r2.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.heat_transfer.view_factor_coaxial_disks"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-HOWELL-2010",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "coaxial parallel disks; from memory, checked by a contour integral of polygons; reading: not read"
+  }
+ ]
+}

@@ -2018,16 +2018,6 @@
    "slow": false
   },
   {
-   "nodeid": "tests/toporlogy/test_thermal_stress.py::test_hq5_warm_column[1e-09]",
-   "kind": "pre-registered check failed (rounding)",
-   "model_backend": "CPU, Q9",
-   "reason": "yasayla ve elle yazılmış sayılarla aynı parçanın frekansları 1,1e-9 ayrılıyor, sınır 1e-9",
-   "risk": "low",
-   "resolution": "özdeğer aramasının kayması ve denklemler başka yuvarlanıyor; 1e-8 içinde (aynı testin ikinci satırı); satır kayıt olarak kalır",
-   "record": "docs/foundations/prereg/FD_H02_thermal_stress.md",
-   "slow": false
-  },
-  {
    "nodeid": "tests/toporlogy/test_part_life.py::test_lp9_a_hole",
    "kind": "pre-registered check failed (mesh)",
    "model_backend": "CPU, T6",
@@ -2105,6 +2095,686 @@
    "risk": "low",
    "resolution": "komut iki durumu da söylüyor ve kart yazmıyor; %0,05 ve %0,2 saçılmayla test_cl4_a_metal_and_the_size_of_its_scatter; satır yanlış çıkan beklentinin kaydı",
    "record": "docs/foundations/prereg/FD_M07_calibration.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_state_transfer.py::test_ts5_settling_of_two_cells_across",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "PartHistory, transfer_state, T10",
+   "reason": "Taşınan durum 2'den 3 hücreye geçişte yer değiştirmelerin %10'u kadar yerleşiyor; kayıtlı sınır %5",
+   "risk": "medium",
+   "resolution": "Ağ inceldikçe düşüyor (%4,9, %2,0); `Transferred.moved` bunu her geçişte söylüyor",
+   "record": "docs/foundations/prereg/FD_M05_large_plasticity_and_transfer.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T6-6.0]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "goal_error, T6",
+   "reason": "Keskin köşelerde 6 mm karesel hücrede hedefin hatası 1,42 kata kadar fazla tahmin ediliyor; kayıtlı sınır 1,3",
+   "risk": "low",
+   "resolution": "tahmin gerçeğin üstünde kalıyor (gereksiz incelme, yanlış güven değil); 3 mm hücrede 1,14",
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_gq2_a_goal_of_two_motions[T6]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "goal_error, T6",
+   "reason": "İki hareketin karışımı olan hedefte hatalar ters işaretli; tahmin gerçeğin 0,02 ve 3,9 katı",
+   "risk": "medium",
+   "resolution": "`adapt` yalnız toplamı değil parçaların mutlak toplamını da sınırlıyor; dosya tek bileşen kabul ediyor",
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-back]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "history_error, T6, düzlem şekil değiştirme",
+   "reason": "Yük geri alındıktan sonra kaba ağda tahmin gerçek hatanın 0,50'si; kayıtlı sınır 0,6",
+   "risk": "medium",
+   "resolution": "incelme bütün durumlara bakıp en kötüsünü alıyor; yalnız son durumu soran biri hatayı yarı yarıya az görür, raporda her durumun hatası yazılı",
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_stress_alone_says_too_little[large strains]",
+   "kind": "pre-registered expectation wrong",
+   "model_backend": "estimate_error, FiniteJ2Hencky",
+   "reason": "Büyük şekil değiştirmede akma yaygın; yalnız gerilmeye bakan tahmin de 0,9 çıkıyor",
+   "risk": "low",
+   "resolution": "beklenti yanlıştı; kullanılan tahmin sınır içinde",
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_ha2_refined_from_the_start[plane strain]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "refine_history, T6, düzlem şekil değiştirme",
+   "reason": "Yüzde 3 istenince gerçek hata yüzde 4,27; kayıtlı sınır 4,2",
+   "risk": "low",
+   "resolution": "tahmin bir üst sınır değil; belge ve rapor böyle söylüyor",
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc1_forces_of_any_constant_stress",
+   "kind": "pre-registered expectation wrong",
+   "model_backend": "ThinCells, H8",
+   "reason": "Düzleminde çarpık hücrede duvara dik sabit gerilmenin düğüm kuvvetleri üçte bire kadar yanlış",
+   "risk": "low",
+   "resolution": "ince duvarda böyle bir gerilme tek başına oluşmaz; düzlemdeki sabit gerilme 1e-15",
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc1_warped_cells_at_sixteen",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "ThinCells, H8",
+   "reason": "Burulmuş ve kalınlaşan duvarda sabit gerilme 16 hücreyle %1,5; kayıtlı sınır %0,5",
+   "risk": "low",
+   "resolution": "hata hücre boyunun karesiyle düşüyor",
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc2_cantilever_from_10_to_1000[0.3-in]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "ThinCells, H8",
+   "reason": "Bir kenarı ötekinin dört katı olan uzun hücreler düzlemlerinde %26 katı; kayıtlı sınır %10",
+   "risk": "medium",
+   "resolution": "`crooked_thin_cells` uyarısı duvara eğik hücreleri söylüyor, düzlem içi çarpıklığı söylemiyor",
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc5_estimated_error[8]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "estimate_error, ince H8",
+   "reason": "Tahmin gerçek hatanın 1,47 katı; kayıtlı sınır 1,25",
+   "risk": "low",
+   "resolution": "fazla tahmin; ince ağda 1,15",
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc5_estimated_error[16]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "estimate_error, ince H8",
+   "reason": "Tahmin gerçek hatanın 1,27 katı; kayıtlı sınır 1,25",
+   "risk": "low",
+   "resolution": "fazla tahmin; ince ağda 1,15",
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc6_a_temperature_across_the_wall[1000]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "ThinCells, H8",
+   "reason": "1/1000 incelikte serbest plakada yuvarlama gerilmesi E α ΔT'nin 6,5e-5'i; kayıtlı sınır 1e-6",
+   "risk": "low",
+   "resolution": "yuvarlama inceliğin karesiyle büyüyor; sonucu etkilemiyor",
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc9_more_layers_come_nearer_to_the_series",
+   "kind": "pre-registered expectation wrong",
+   "model_backend": "ThinCells, H8",
+   "reason": "Kalın plakada katman sayısı seriye yaklaştırmıyor: katı çözümün kendisi seriden %0,9 ayrı",
+   "risk": "low",
+   "resolution": "beklenti yanlıştı; T10 katı ile %0,6 içinde",
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90-4-1]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "ThinCells, kat başına bir sıra",
+   "reason": "Kalınlığının dört katı uzunlukta 0/90 plaka %5,6 katı; kayıtlı sınır %3",
+   "risk": "medium",
+   "resolution": "kat başına dört sırayla %1,3; hata tahmini bunu görmüyor, belge söylüyor",
+   "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90/90/0-4-1]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "ThinCells, kat başına bir sıra",
+   "reason": "Kalınlığının dört katı uzunlukta 0/90/90/0 plaka %3,1 katı; kayıtlı sınır %3",
+   "risk": "low",
+   "resolution": "kat başına iki sırayla %1,0",
+   "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_layered_solids.py::test_lm3_shear_between_plies_from_smooth_stresses",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "recover_stress, ince H8",
+   "reason": "Katlar arası kayma yumuşatılmış gerilmeden %5,2 yanlış; kayıtlı sınır %5",
+   "risk": "low",
+   "resolution": "katlar arası gerilme artık `joint_stress` ile, %0,6–2",
+   "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_layered_solids.py::test_lm5_shear_between_angle_plies_from_smooth_stresses[angles0]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "recover_stress, ince H8",
+   "reason": "45/−45 katlar arasında yumuşatılmış gerilme bir yandan %82 yanlış; kayıtlı sınır %6",
+   "risk": "low",
+   "resolution": "`joint_stress` %2,1",
+   "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_layered_solids.py::test_lm5_shear_between_angle_plies_from_smooth_stresses[angles1]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "recover_stress, ince H8",
+   "reason": "30/50/−20 katlar arasında yumuşatılmış gerilme %30 yanlış; kayıtlı sınır %6",
+   "risk": "low",
+   "resolution": "`joint_stress` %0,9",
+   "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_layered_solids.py::test_lm7_mean_of_the_smooth_stress",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "recover_stress, ince H8",
+   "reason": "Serbest kenarda yumuşatılmış gerilmenin ortalaması son iki ağ arasında %7,4 değişiyor; kayıtlı sınır %5",
+   "risk": "low",
+   "resolution": "`joint_stress(...).mean` %1,1",
+   "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[motion-T3]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "tahminci: düzgünleştirilmiş gerilme (fem/mesh/recovery.py)",
+   "reason": "yüklü eğri yüzdeki hücrelerde iki çözümün hatası da en büyük, düzgün gerilme de en zayıf; tahmin gerçeğin 0,56–0,78'i (T3) ve 0,69–0,77'si (T6), sınır 0,6 ve 0,7",
+   "risk": "low",
+   "resolution": "sınır değiştirilmedi; iddia sınırlarında yazılı: yüklü eğri yüzün ortalama hareketinde tahmin üçte bir düşük kalabilir",
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[motion-T6]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "tahminci: düzgünleştirilmiş gerilme (fem/mesh/recovery.py)",
+   "reason": "yüklü eğri yüzdeki hücrelerde iki çözümün hatası da en büyük, düzgün gerilme de en zayıf; tahmin gerçeğin 0,56–0,78'i (T3) ve 0,69–0,77'si (T6), sınır 0,6 ve 0,7",
+   "risk": "low",
+   "resolution": "sınır değiştirilmedi; iddia sınırlarında yazılı: yüklü eğri yüzün ortalama hareketinde tahmin üçte bir düşük kalabilir",
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_component_modes.py::test_cb4_the_band",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "fem/component_modes.py",
+   "reason": "all modes up to twice the band do not give 2 %: the lowest modes left out move the interface too much",
+   "risk": "low",
+   "resolution": "synthesis(band=…, error=…) proves what is asked",
+   "record": "docs/foundations/prereg/FD_D02_component_modes.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_component_modes.py::test_cb8_two_dampings[twice]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "fem/component_modes.py",
+   "reason": "all modes up to twice the band do not give 2 % with light damping",
+   "risk": "low",
+   "resolution": "synthesis(band=…, error=…) proves what is asked",
+   "record": "docs/foundations/prereg/FD_D02_component_modes.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_touching.py::test_tf8_friction_in_space[H8-True]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "fem/mesh/touching.py",
+   "reason": "the slip points 4.8 degrees beside the push; the limit of 2 took the block for rigid, it also widens under the pressure",
+   "risk": "low",
+   "resolution": "the law is checked node by node in one step instead",
+   "record": "docs/foundations/prereg/FD_T03_contact.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_touching.py::test_tf8_friction_in_space[T10-True]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "fem/mesh/touching.py",
+   "reason": "the slip points 3.9 degrees beside the push; the limit of 2 took the block for rigid, it also widens under the pressure",
+   "risk": "low",
+   "resolution": "the law is checked node by node in one step instead",
+   "record": "docs/foundations/prereg/FD_T03_contact.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_connections.py::test_bj2_without_contact[1e-08]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "fem/mesh/model.py",
+   "reason": "plates 1e7 times as stiff as the shank leave 5.5e-8 to rounding and 2.1e-6 to their own strain",
+   "risk": "low",
+   "resolution": "1e-5 is asked as well",
+   "record": "docs/foundations/prereg/FD_T04_connections.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_part_scatter.py::test_up4_draws_and_seeds[50]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "optimization/uq.py",
+   "reason": "exponent -0.449 where -0.5 +- 0.05 was asked; fifty seeds leave it open by about 0.04",
+   "risk": "low",
+   "resolution": "1000 seeds give -0.497",
+   "record": "docs/foundations/prereg/FD_V06_scatter.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_rve.py::test_rv9_the_scatter_falls[sizes0-12]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "fem/rve.py",
+   "reason": "scatter of cells of 24 to 96 voxels falls with the power -0.21, asked -1 +- 0.4: three discs cannot cluster",
+   "risk": "low",
+   "resolution": "-1.21 from 48 to 288 voxels",
+   "record": "docs/foundations/prereg/FD_M08_effective_cells.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_crack_growth.py::test_cg5_one_overload[False]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "core/crack_growth.py",
+   "reason": "delay after one overload 2.9e-3 from the closed integral, asked 1e-3: single cycles are no flow",
+   "risk": "low",
+   "resolution": "with the term of single cycles 4e-5",
+   "record": "docs/foundations/prereg/FD_F06_crack_growth.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_far_sliding.py::test_fs4_the_force_along_the_wave[24]",
+   "kind": "pre-registered check failed",
+   "model_backend": "temas, tek düğüme basan uç",
+   "reason": "kayıtlı sınır %2, ölçülen %6,0: hafif basılan uç tek düğüme dayanıyor, kuvvet o düğümün normalini alıyor",
+   "risk": "low",
+   "resolution": "ucun ağı incelince azalıyor (48 hücre %2,0; 96 hücre %1,1); yükseklik etkilenmiyor",
+   "record": "docs/foundations/prereg/FD_T03_far_sliding.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_sandwich_beam.py::test_sb3_a_core_with_holes[200.0-4]",
+   "kind": "pre-registered check failed",
+   "model_backend": "sandviç, delikli çekirdek",
+   "reason": "kayıtlı sınır %5, ölçülen %8,5: yüzler yanlarındaki hücre sırasını tutuyor, tek hücrenin etkin malzemesi bunu bilmiyor",
+   "risk": "low",
+   "resolution": "hücre sayısı artınca azalıyor (sekiz hücre %5,5; uzun kirişte %4,0 ve %2,4)",
+   "record": "docs/foundations/prereg/FD_L04_sandwich_beam.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_ply_damage_compression.py::test_hc3_twice_the_length",
+   "kind": "pre-registered check failed",
+   "model_backend": "delikli laminat, basma",
+   "reason": "kayıtlı sınır %3, ölçülen %3,9: deliğe üç çap uzakta düzgün gerilme, çenelerin yaptığı şey değil",
+   "risk": "low",
+   "resolution": "çeneler modelde (`grips`); serbest boy o zaman %0,7 değiştiriyor",
+   "record": "docs/foundations/prereg/FD_L03_compression.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_ply_damage_compression.py::test_hc5_the_laminate_without_a_hole",
+   "kind": "pre-registered check failed",
+   "model_backend": "deliksiz laminat, basma",
+   "reason": "kayıtlı sınır %10, ölçülen −%12,5: tek yönlü kuponun basma dayanımı laminattakinden düşük",
+   "risk": "medium",
+   "resolution": "beklenen sonuç; laminatın dayanımı ayrıca ölçülmeli",
+   "record": "docs/foundations/prereg/FD_L03_compression.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_ply_damage_compression.py::test_hc6_four_holes[25.4]",
+   "kind": "pre-registered check failed",
+   "model_backend": "delikli laminat, basma",
+   "reason": "kayıtlı sınır %10, ölçülen +%13,9: hata delikle büyüyor; tabakalar laminatın ölçülen enerjisinin iki katını harcıyor",
+   "risk": "medium",
+   "resolution": "büyük delikte yarık deneyinin enerjisi kullanılmalı (HC8: +%0,3)",
+   "record": "docs/foundations/prereg/FD_L03_compression.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_ply_damage_compression.py::test_hc8_four_holes_with_the_energy_of_slit_tests[6.4]",
+   "kind": "pre-registered check failed",
+   "model_backend": "delikli laminat, basma",
+   "reason": "kayıtlı sınır %10, ölçülen −%11,2: laminatın enerjisiyle büyük delikler tutuyor, bu delik zayıf çıkıyor",
+   "risk": "medium",
+   "resolution": "tek takım tabaka değeri dört dayanımı birden vermiyor; açık",
+   "record": "docs/foundations/prereg/FD_L03_compression.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_laminate_layers.py::test_ld3_stiffness_between_cracks[0.25-0.25]",
+   "kind": "pre-registered check failed",
+   "model_backend": "çatlaklı katmanlar, kayma aktarımı",
+   "reason": "kayıtlı sınır kaybın %10'u, ölçülen %9,4–13,7: eşit kalın katmanlarda kayma aktarımı kaba",
+   "risk": "low",
+   "resolution": "kaybın kendisi rijitliğin %1–3'ü; öteki iki laminatta en çok %5,1",
+   "record": "docs/foundations/prereg/FD_L03_layers.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_laminate_layers.py::test_ld7_strength_and_energy_with_the_size_of_the_cells",
+   "kind": "pre-registered check failed",
+   "model_backend": "delikli ve ayrılan laminat",
+   "reason": "kayıtlı sınır %3 ve %10, ölçülen %3,4 ve %27: küçük çatlakların sırası hücrelere bağlı",
+   "risk": "medium",
+   "resolution": "üçüncü ağda dayanım ilk ağınkiyle aynı (457 MPa), eğilim yok; dayanım ±%2 ile okunmalı",
+   "record": "docs/foundations/prereg/FD_L03_layers.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_wet_structures.py::test_va13_energy_of_a_very_stiff_slab",
+   "kind": "pre-registered check failed",
+   "model_backend": "yapı ve akışkan, zaman",
+   "reason": "kayıtlı sınır 1e-10, ölçülen 1,8e-8: çelikten on bin kat rijit serbest levhada yuvarlama",
+   "risk": "low",
+   "resolution": "gerçek çelik boruda bilanço 2e-13'e kapanıyor (VA14)",
+   "record": "docs/foundations/prereg/FD_A04_wet_structures.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_wet_structures.py::test_va13_the_front_half_a_metre_away",
+   "kind": "pre-registered check failed",
+   "model_backend": "yapı ve akışkan, zaman",
+   "reason": "kayıtlı sınır %2, ölçülen %3,2: ani itişin cephesindeki kırık 50 hücre sonra dağılıyor",
+   "risk": "low",
+   "resolution": "yumuşak itişte %0,1 (VA17); ani yükte daha ince ağ gerekir",
+   "record": "docs/foundations/prereg/FD_A04_wet_structures.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_wet_structures.py::test_va13_order_for_a_push_at_once",
+   "kind": "pre-registered check failed",
+   "model_backend": "yapı ve akışkan, zaman",
+   "reason": "kayıtlı sınır 1,8, ölçülen 1,1: levhanın kendi çınlaması hızın %0,04'ü ve sönmüyor",
+   "risk": "low",
+   "resolution": "yumuşak itişte mertebe 1,96–2,00 (VA17)",
+   "record": "docs/foundations/prereg/FD_A04_wet_structures.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_aeroelastic_section.py::test_se16_a_fit_with_three_decays",
+   "kind": "pre-registered check failed",
+   "model_backend": "kanat kesiti, ortak gecikmeli uyum",
+   "reason": "kayıtlı sınır 0,05, ölçülen 0,38 (kuvvetler yaklaşık 14): üç terim yetmiyor",
+   "risk": "low",
+   "resolution": "altı terimle en büyük kuvvetin 6,3e-4'ü (SE17); çırpınma noktası uyuma bağlı değil",
+   "record": "docs/foundations/prereg/FD_E01_section.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_lifting_surface.py::test_ws2_rectangles_against_the_lifting_line[10.0-0.03]",
+   "kind": "pre-registered check failed",
+   "model_backend": "girdap kafesi",
+   "reason": "kayıtlı sınır %3, ölçülen %3,6: açıklık oranı 10'da Prandtl çizgisi fazla taşıma veriyor",
+   "risk": "low",
+   "resolution": "matrisler PanelAero ile 4e-16 aynı; 20 ve 40'ta %1,6 ve %0,7",
+   "record": "docs/foundations/prereg/FD_E03_wings.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_lifting_surface.py::test_ws2_drag_of_rectangles",
+   "kind": "pre-registered check failed",
+   "model_backend": "girdap kafesi, indüklenmiş sürükleme",
+   "reason": "kayıtlı sınır %1, ölçülen %3,3–3,6 az: Prandtl çizgisi kare uçlarda kaba",
+   "risk": "low",
+   "resolution": "elipste %0,05; dikdörtgende iki hesap (seri, şerit ortası) %1 içinde",
+   "record": "docs/foundations/prereg/FD_E03_wings.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_lifting_surface.py::test_wf2_two_lattices",
+   "kind": "pre-registered check failed",
+   "model_backend": "doublet kafesi, Goland kanadı",
+   "reason": "kayıtlı sınır %2, 4×10 ile 6×16 panel arasında ölçülen %2,1",
+   "risk": "low",
+   "resolution": "6×16 ile 9×28 arasında %1,2 (WF6)",
+   "record": "docs/foundations/prereg/FD_E03_wings.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_lifting_surface.py::test_wf5_the_flutter_frequency",
+   "kind": "pre-registered check failed",
+   "model_backend": "AGARD 445.6, M = 0,499",
+   "reason": "kayıtlı sınır %10, ölçülen frekans deneyden %15,9 yüksek; hız %6,1 yüksek",
+   "risk": "medium",
+   "resolution": "ince levha ve doğrusal akış; profil ve hız bellekten, Yates raporu okunmalı",
+   "record": "docs/foundations/prereg/FD_E03_wings.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_self_heating.py::test_tm4_early_and_thickness",
+   "kind": "pre-registered check failed",
+   "model_backend": "ısı–mekanik, ani basınç altında tabaka, 80 adım",
+   "reason": "kayıtlı sınır %1 ve %0,1, ölçülen %1,7 ve %0,16: birinci mertebeden adımların hatası",
+   "risk": "low",
+   "resolution": "320 adımla %0,47 ve %0,05 (TM14); geçmiş kendi zaman hatasını söylüyor",
+   "record": "docs/foundations/prereg/FD_H04_self_heating.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_self_heating.py::test_tm9_made_up_solution[Q9-3]",
+   "kind": "pre-registered check failed",
+   "model_backend": "ısı–mekanik, uydurulmuş çözüm, Q9",
+   "reason": "kayıtlı beklenti 3. mertebe sıcaklık, ölçülen 2,0: ısı iletilmiyorsa sıcaklık onu üreten gerilme kadar doğru",
+   "risk": "low",
+   "resolution": "iletim güçlüyken 3,0 (TM15); hızlı olayda ağ gerilmeye göre inceltilmeli",
+   "record": "docs/foundations/prereg/FD_H04_self_heating.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_self_heating.py::test_tm9_made_up_solution[T6-3]",
+   "kind": "pre-registered check failed",
+   "model_backend": "ısı–mekanik, uydurulmuş çözüm, T6",
+   "reason": "kayıtlı beklenti 3. mertebe sıcaklık, ölçülen 2,3",
+   "risk": "low",
+   "resolution": "iletim güçlüyken 2,98 (TM15)",
+   "record": "docs/foundations/prereg/FD_H04_self_heating.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heated_laminates.py::test_lp5_layered_solid",
+   "kind": "pre-registered check failed",
+   "model_backend": "katmanlı katı ve kabuk, ısıl ön gerilme altında titreşim",
+   "reason": "kayıtlı sınır %2, ölçülen %3,7 (serbest) ve %5,6 (basılı): 16×16 katı hücre ile 24×24 kabuk hücresinin ağ hatası",
+   "risk": "low",
+   "resolution": "eşit ağlarda %0,15; iki ağın limitinde %0,17 ve %0,65 (LP9, kör değil)",
+   "record": "docs/foundations/prereg/FD_L06_heated_laminates.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_response_contract.py::test_rc1_energy_as_registered",
+   "kind": "pre-registered check failed",
+   "model_backend": "doğrusal elastik konsol, Q9, L/h = 20",
+   "reason": "kayıtlı sınır 1e-10, ölçülen 3,4e-10: ince kirişin koşul sayısından gelen yuvarlama. L/h = 4 iken sınırın altında (RC1b)",
+   "risk": "low",
+   "resolution": "RC1b geçiyor",
+   "record": "docs/foundations/prereg/FD_O01_responses.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_optimality.py::test_op1_an_exact_optimum[oc]",
+   "kind": "pre-registered check failed",
+   "model_backend": "OC, kapalı çözümü olan dışbükey örnek",
+   "reason": "kayıtlı sınır 1e-5, ölçülen 3,0e-5: kısıtın kalan payı amaca birinci mertebede giriyor; artık 1e-4 iken beklenen büyüklük",
+   "risk": "low",
+   "resolution": "OP1b geçiyor",
+   "record": "docs/foundations/prereg/FD_O07_optimality.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_optimality.py::test_op1_an_exact_optimum[simpl]",
+   "kind": "pre-registered check failed",
+   "model_backend": "SiMPL, kapalı çözümü olan dışbükey örnek",
+   "reason": "2000 adımda en iyi değerin %0,6 üstünde ve `kkt` ile durmuyor; yakınsamadığını kendisi söylüyor",
+   "risk": "low",
+   "resolution": "OP1b geçiyor; bu tür problemde MMA ya da GCMMA kullanılmalı",
+   "record": "docs/foundations/prereg/FD_O07_optimality.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_optimality.py::test_op8_a_front_with_mma",
+   "kind": "pre-registered check failed",
+   "model_backend": "MMA, iki yük durumlu levhanın ödünleşim eğrisi",
+   "reason": "iki noktada artık 2000 adım sonunda 0,009 ve 0,012: MMA kutunun içindeki en iyi noktanın çevresinde salınıyor (bilinen sınırlama)",
+   "risk": "low",
+   "resolution": "GCMMA ile OP8b geçiyor",
+   "record": "docs/foundations/prereg/FD_O07_optimality.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_optimality.py::test_op9_no_unit",
+   "kind": "pre-registered check failed",
+   "model_backend": "MMA, amacın ölçeği 1e5 kat",
+   "reason": "x en çok 9,4e-6 oynuyor (sınır 1e-6): alt problemin ikilisi sonlu hassasiyette çözülüyor",
+   "risk": "low",
+   "resolution": "adım sayısı aynı, amaç 1e-8 aynı (OP9b)",
+   "record": "docs/foundations/prereg/FD_O07_optimality.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_reliability.py::test_rb9_each_is_best_in_its_own_measure",
+   "kind": "pre-registered check failed",
+   "model_backend": "ortalama, ortalama + 2 sapma ve CVaR için SIMP tasarımları",
+   "reason": "ortalama için bulunan tasarım, yeni çekilişlerde CVaR tasarımından %0,7 geride (sınır %0,5): başka bir yerel en iyi",
+   "risk": "low",
+   "resolution": "dışbükey hâlde RB9b geçiyor",
+   "record": "docs/foundations/prereg/FD_O06_reliability.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shape_and_sizes.py::test_sh4_the_hole_of_even_stress[SH4]",
+   "kind": "pre-registered check failed",
+   "model_backend": "iki yönde çekilen levhada deliğin biçimi, altı kosinüs",
+   "reason": "kenar gerilmesi %4,07 eşit (sınır %4): elips altı kosinüse sığmıyor",
+   "risk": "low",
+   "resolution": "sekiz kosinüs ve yarı boy hücrelerle %0,9 (SH4c)",
+   "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shape_and_sizes.py::test_sh4_the_hole_of_even_stress[SH4b]",
+   "kind": "pre-registered check failed",
+   "model_backend": "aynı delik, daha küçük artık",
+   "reason": "artığı küçültmek bir şey değiştirmedi (%4,08, sınır %1,5): neden terim sayısı",
+   "risk": "low",
+   "resolution": "SH4c geçiyor",
+   "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shape_and_sizes.py::test_sh5_lame[SH5-inner]",
+   "kind": "pre-registered check failed",
+   "model_backend": "iç basınçlı silindirde en ince duvar, altı hücre",
+   "reason": "iç yarıçap 1,0005e-3 yanlış (sınır 1e-3): gerilmenin ağ hatası",
+   "risk": "low",
+   "resolution": "24 hücreyle 9e-5, mertebe 1,8 (SH5c)",
+   "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shape_and_sizes.py::test_sh5_lame[SH5b-outer]",
+   "kind": "pre-registered check failed",
+   "model_backend": "iç basınçlı silindirde en ince duvar, on iki hücre",
+   "reason": "3,2e-4 (sınır 1e-4): sınır, gerilmenin mertebesine göre fazla sıkı seçilmişti",
+   "risk": "low",
+   "resolution": "24 hücreyle 9e-5, mertebe 1,8 (SH5c)",
+   "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shape_and_sizes.py::test_sh5_lame[SH5b-inner]",
+   "kind": "pre-registered check failed",
+   "model_backend": "iç basınçlı silindirde en ince duvar, on iki hücre",
+   "reason": "3,2e-4 (sınır 1e-4): sınır, gerilmenin mertebesine göre fazla sıkı seçilmişti",
+   "risk": "low",
+   "resolution": "24 hücreyle 9e-5, mertebe 1,8 (SH5c)",
+   "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_black_and_white.py::test_bw6_in_space[walls]",
+   "kind": "pre-registered check failed",
+   "model_backend": "uzayda sağlam (aşınmış/genişlemiş) tasarım, H8, 24×6×12",
+   "reason": "MMA üç hücrelik duvarla bağlı bir tasarım bulamadı; aşınmış tasarımın esnekliği izdüşüm keskinleşince onun kuvvetleriyle sıçrıyor",
+   "risk": "medium",
+   "resolution": "yalın izdüşümle aynı kutuda bağlı tasarım var (BW6 projected); sağlam tasarım düzlemde çalışıyor",
+   "record": "docs/foundations/prereg/FD_O03_black_and_white.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[1-0.5]",
+   "kind": "pre-registered check failed",
+   "model_backend": "geçici ısı, Q4 ızgara ile T6 HeatModel",
+   "reason": "ilk anda sıcaklıklar 1,6 % ayrı (sınır 1 %); öteki çözücünün 0,5'lik adımı kendi hesabına göre 1,1 % hatalı",
+   "risk": "low",
+   "resolution": "0,1'lik adımla 0,68 % (TR4c)",
+   "record": "docs/foundations/prereg/FD_H06_heat_as_a_limit.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[2-0.5]",
+   "kind": "pre-registered check failed",
+   "model_backend": "aynısı, yarı boyda hücreler",
+   "reason": "1,3 %: neden hücre boyu değildi",
+   "risk": "low",
+   "resolution": "TR4c'ye bakın",
+   "record": "docs/foundations/prereg/FD_H06_heat_as_a_limit.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_as_a_limit.py::test_tr6_the_returned_bracket_by_other_solvers[factor-0.05]",
+   "kind": "pre-registered check failed",
+   "model_backend": "dönen braketin burkulma çarpanı, T6",
+   "reason": "46,2'ye karşı 44,0: 5,1 % (sınır 5 %)",
+   "risk": "low",
+   "resolution": "çarpan sınırdan (3) çok uzak; tasarımın değeri güvenli yanda",
+   "record": "docs/foundations/prereg/FD_H06_heat_as_a_limit.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_sound_of_a_design.py::test_sp9_light_quiet_and_stiff[mass]",
+   "kind": "pre-registered check failed",
+   "model_backend": "2 dB daha sessiz, aynı rijitlikte ve titreşimde en hafif levha",
+   "reason": "levhadan 3,3 % ağır; dört başlangıç da aynı kütlede bitiyor",
+   "risk": "low",
+   "resolution": "beklenti yanlıştı: eşit rijitlikte sessizlik kütle istiyor; SP7 rijitlik koşulu olmadan 4 dB buluyor",
+   "record": "docs/foundations/prereg/FD_A06_sound_of_a_design.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_limit_states_of_a_design.py::test_ls1_a_third_each_time",
+   "kind": "pre-registered check failed",
+   "model_backend": "sığ kemer kuramı, göçme yükü",
+   "reason": "L/h 100'den 200'e geçerken fark üçte bire değil yarıya iniyor ve işaret değiştiriyor",
+   "risk": "low",
+   "resolution": "kalan, ağın hatası: iki kat hücreyle fark kuramın işaretini alıyor ve % 0,06'ya iniyor (LS1b)",
+   "record": "docs/foundations/prereg/FD_O04_limit_states.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_limit_states_of_a_design.py::test_ls9_with_their_real_widths_in_calculix[one]",
+   "kind": "pre-registered check failed",
+   "model_backend": "göçme yükü, CalculiX tuğlaları",
+   "reason": "tek genişlikli kemerin tuğlaları % 3,4 fazla taşıyor, sınır % 3'tü",
+   "risk": "low",
+   "resolution": "geniş şerit eğilirken serbestçe kıvrılamıyor; Poisson oranı olmadan fark % 0,05 (LS9b). Fark güvenli tarafta",
+   "record": "docs/foundations/prereg/FD_O04_limit_states.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_audit_of_a_design.py::test_ma3_beside_the_stiffest_bracket",
+   "kind": "pre-registered check failed",
+   "model_backend": "ısınan braket, eşit maliyetli rakip",
+   "reason": "yalnız katı olan braket sıcaklığı % 2,1, yorulmayı % 3,1 aşıyor; % 5 bekleniyordu",
+   "risk": "low",
+   "resolution": "dört sınırla tasarlamanın kazancı bu örnekte 2–3 %; sonuç böyle yazıldı",
+   "record": "docs/foundations/prereg/FD_O05_audit.md",
    "slow": true
   }
  ],
@@ -2323,7 +2993,7 @@
    "file": "tests/toporlogy/_anchors.py",
    "site": "pytest.xfail(f\"{', '.join(missed)} missed outside the reference environment: {why}\")",
    "backend": "başvuru ortamı (baseline/examples.json meta: Windows, Python 3.12.1, NumPy 2.2.6, SciPy 1.14.1, torch 2.5.1)",
-   "covers": "yakınsamadan duran ve yolu yuvarlama hatalarını izleyen iki eniyilemenin son tasarımı: IA2/IA3 (test_cell_auxetic.py) ve IB2/IB3 (test_cell_auxetic_stress.py). Başvuru ortamında eşiklerin tümü aranır, başka ortamda tutmayan eşik xfail olarak raporlanır",
+   "covers": "yakınsamadan duran ve yolu yuvarlama hatalarını izleyen eniyilemelerin son tasarımı: IA2/IA3 (test_cell_auxetic.py), IB2/IB3 (test_cell_auxetic_stress.py) ve IP3/IP4'ün hacmi (test_cell_projection.py; 28 Aralık 2026'da 7,6e-6 fazla, sınır 1e-6). Başvuru ortamında eşiklerin tümü aranır, başka ortamda tutmayan eşik xfail olarak raporlanır",
    "status_when_skipped": "XFAIL (raporlanır)"
   },
   {
@@ -2576,6 +3246,153 @@
    "site": "pytest.skip(\"peak memory cannot be read on this platform\")",
    "backend": "/proc (Linux)",
    "covers": "MF5: en büyük bellek, matrisli ve matrissiz",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_assumptions.py",
+   "site": "pytest.importorskip(\"ykn\")",
+   "backend": "ykn",
+   "covers": "YKN'nin sözleşmeleri, kaynakları ve kuramları okuması; yedi fonksiyonun kuramdan türetilmesi",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_state_transfer.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "calculix",
+   "covers": "LP1: boyun veren şerit CalculiX yanında",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_thin_cells.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "TC4: delikli panel, C3D10 hücreleriyle karşılaştırma",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_layered_solids.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "LM6: eğik katlar, eğilme ve sıcaklık, aynı T10 ağı",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_shells_shapes_stresses.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "SH8, RS5: menteşeli çatının yolu ve kaynaklı levha, C3D20R hücreleriyle karşılaştırma",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_common_dynamics.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"ccx (CalculiX) is not installed\")",
+   "backend": "calculix",
+   "covers": "frequencies, steady-state response and frequencies under load against CalculiX",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_touching.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"ccx (CalculiX) is not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "TF6: uymayan ağlarla iki blok, sürtünmesiz ve sürtünmeli",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_connections.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"ccx (CalculiX) is not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "BJ11: ön gerilme kesiti, dondurulup yüklenen çubuk",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_modal_test.py",
+   "site": "EMA = pytest.importorskip(\"sdypy.EMA\")",
+   "backend": "sdypy-EMA",
+   "covers": "ölçümden mod bulmanın başka bir kodla karşılaştırılması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_motion.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"needs CalculiX (ccx)\")",
+   "backend": "CalculiX",
+   "covers": "zamanda sallanan konsol, aynı zaman adımıyla",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_sound.py",
+   "site": "pytest.importorskip(\"ngsolve\", reason=\"NGSolve not installed\")",
+   "backend": "ngsolve",
+   "covers": "odadaki ses alanının başka bir kodla karşılaştırılması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_wet_structures.py",
+   "site": "pytest.importorskip(\"ngsolve\", reason=\"NGSolve not installed\")",
+   "backend": "ngsolve",
+   "covers": "iki oda arasındaki esnek duvarın başka bir kodla karşılaştırılması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_lifting_surface.py",
+   "site": "pytest.importorskip(\"panelaero\", reason=\"PanelAero not installed\")",
+   "backend": "panelaero",
+   "covers": "girdap ve doublet kafesinin başka bir ekibin programıyla karşılaştırılması; Goland kanadının çırpınması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_radiation.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "calculix",
+   "covers": "boşluk ışıması iki levha arasında, başka bir ekibin görüş katsayılarıyla",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_radiation.py",
+   "site": "fem = pytest.importorskip(\"skfem\", reason=\"scikit-fem (dev extra) is the independent reference\")",
+   "backend": "scikit-fem",
+   "covers": "çevreye ışıyan düzensiz üçgen ağ",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_black_and_white.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx, sistem paketi)",
+   "covers": "BW4: dönen parça CalculiX'te",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_sound_of_a_design.py",
+   "site": "pytest.importorskip(\"ngsolve\", reason=\"NGSolve not installed\")",
+   "backend": "ngsolve",
+   "covers": "tasarlanan levhanın iletim kaybı başka bir programla",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_wings_as_a_design.py",
+   "site": "pytest.importorskip(\"panelaero\", reason=\"PanelAero not installed\")",
+   "backend": "panelaero",
+   "covers": "tasarlanan kanadın çırpınma hızı başka bir programın çift kutuplarıyla",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_limit_states_of_a_design.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "calculix",
+   "covers": "göçme yüküne göre tasarlanan kemerler başka bir programda tuğlalarla",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_demonstrators.py",
+   "site": "pytest.xfail(f\"missed as registered with other versions than those of the report, whose run follows the rounding errors: {missed[:3]}\")",
+   "backend": "raporların ortamı (Python 3.11, NumPy 1.26, SciPy 1.12)",
+   "covers": "F gösteriminin küçük boyunun başka sürümlerle aynı sayıyı %5 içinde vermesi: koşu yineleme sayısıyla bitiyor, yuvarlama hataları onu başka bir tasarıma götürüyor. Raporun sürümlerinde eşiklerin tümü aranır, başka sürümlerde tutmayan eşik xfail olarak raporlanır",
+   "status_when_skipped": "XFAIL (raporlanır)"
+  },
+  {
+   "file": "tests/toporlogy/test_sweep_post.py",
+   "site": "needs_gmsh = [pytest.mark.gmsh, pytest.mark.skipif(importlib.util.find_spec(\"gmsh\") is None, reason=\"gmsh not installed\")]",
+   "backend": "gmsh",
+   "covers": "taramadaki iki parçanın (r1_cantilever, r2_mbb) ikinci dereceden dörtyüzlülerle yeniden hesabı",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

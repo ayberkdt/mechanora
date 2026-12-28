@@ -8,6 +8,7 @@
 | [DEPENDENCY_GRAPH.md](DEPENDENCY_GRAPH.md) | işlerin sırası ve ilk dilimlerin planı |
 | [adr/](adr) | mimari kararlar |
 | [gates/](gates) | kapı değerlendirmeleri: planın istediği kanıt ve bulunan karşılığı, kaçan sınırlar, bilinmeyenler |
+| [demos/](demos/README.md) | altı bütünleşik gösterimin raporları: hedefler, bulunanlar, kaçanlar, açık alanlar |
 | [CHANGES.md](CHANGES.md) | var olan fonksiyonlarda değişen sayı, girdi ve imzalar |
 | [DELIVERIES.md](DELIVERIES.md) | teslim edilen dilimler: kayıt, ilk koşudan önceki ve sonraki commit, ham kayıt, testler, kaçan sınırlar, karar |
 

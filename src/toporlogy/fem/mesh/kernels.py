@@ -423,6 +423,7 @@ def cell_moments(ref: ReferenceElement, X: np.ndarray, thickness: float = 1.0) -
     return ElementMoments(V, c, S)
 
 
+@cite("hinton_rock_zienkiewicz_1976")
 def lumped_mass_hrz(M: np.ndarray) -> np.ndarray:
     """Hinton–Rock–Zienkiewicz (1976) lumping of consistent element masses (ne, n, n): the diagonal, scaled so that
     each element keeps its total mass (sum of all entries). Positive for every Lagrange element, unlike row sums of

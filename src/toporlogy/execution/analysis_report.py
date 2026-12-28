@@ -16,9 +16,13 @@ from typing import Any
 
 import numpy as np
 
+from toporlogy.configuration.analysis import touching
 from toporlogy.execution.analyse import FAILS, Outcome, stress_measure
+from toporlogy.execution.part_breaking import describe_breaking
+from toporlogy.execution.part_growth import describe_growth
 from toporlogy.execution.report import _CSS, _e, _ticks
 from toporlogy.fem.mesh.mesh import Mesh
+from toporlogy.fem.mesh.recovery import recover_stress
 
 __all__ = ["surface", "write_analysis_report"]
 
@@ -119,6 +123,16 @@ def _data(o: Outcome) -> dict[str, Any]:
         size = np.linalg.norm(u, axis=1)
         shown.append({"name": f"mode {i + 1}: {f:.4g} Hz", "wave": True, "move": move(u), "fields": [
             {"name": "displacement (any scale)", "sign": False, **_short(size / (size.max(initial=0.0) or 1.0))}]})
+    for said, wave, state, name in [
+            *((f"{v.name} Hz, the instant of its largest stress", True, v.state, v.name) for v in o.shaken),
+            *((f"{v.name}, the instant of its largest stress", False, v.state, v.name) for v in o.followed)]:
+        rec = recover_stress(state, name)
+        s = rec.full[at[:, 0], at[:, 1]]
+        u = state.displacement(name)[points[:, 0]]
+        shown.append({"name": said, "wave": wave, "move": move(u),
+                      "fields": [{"name": label["von_mises"], "sign": False,
+                                  **_short(stress_measure(s, "von_mises", rec.plane, rec.nu[at[:, 0]]))},
+                                 {"name": "displacement", "sign": False, **_short(np.linalg.norm(u, axis=1))}]})
     for b in o.buckled:
         for i, f in enumerate(b.factors):
             u = b.shapes[points[:, 0], :, i]
@@ -304,6 +318,71 @@ def _limits(r: Mapping[str, Any]) -> str:
                                   rows, (2, 3, 4, 5)) + text)
 
 
+def _meshes(r: Mapping[str, Any]) -> str:
+    """The study on several meshes: what the numbers do, and every share of what they may be off by."""
+    if "mesh study" not in r:
+        return ""
+    t = r["mesh study"]
+    size = [m["size"] for m in t["meshes"]]
+    rows, curves = [], ""
+    for q in (*t["limits"], *t["results"]):
+        numbers = all(isinstance(v, int | float) for v in q["values"])
+        rows.append([_e(q["what"]) + (f"<br><span class=dim>{_e(q['case'])}</span>" if q["case"] else ""),
+                     *(_n(v) for v in q["values"]), "–" if q["order"] is None else f"{q['order']:.2f}",
+                     _n(q["limit"]), "unknown" if q["uncertainty"] is None else "±\u00a0" + _n(q["uncertainty"]),
+                     _e(q["why"])])
+        if numbers and len(curves) < 60_000:
+            x, y = list(size), [float(v) for v in q["values"]]
+            if q["limit"] is not None:
+                x, y = [0.0, *x], [q["limit"], *y]
+            curves += _curve(q["what"] + (f", {q['case']}" if q["case"] else ""), "size of the cells", x, y, zero=False)
+    n = len(t["meshes"])
+    head = ["number", *(f"{m['cells']} cells" for m in t["meshes"]), "order", "tends to", "cells", "why"]
+    text = _table(head, rows, tuple(range(1, n + 4)))
+    budget = []
+    for q in t["limits"]:
+        for i, s in enumerate(q["shares"]):
+            first = "" if i else f"<span class='v {q['verdict']}'>{q['verdict']}</span> {_e(q['what'])}"
+            budget.append([first, _e(s["source"]), "unknown" if s["size"] is None else _n(s["size"]), _e(s["known"]),
+                           _e(s["basis"])])
+        budget.append(["", "<b>sum of the known</b>", _n(q.get("total")), "", _e(q["verdict why"])])
+    text += "<h3>What the limits may be off by</h3>" + _table(["limit", "share", "size", "known by", "basis"], budget,
+                                                              (2,))
+    return _card("On several meshes", text + f"<div class=curves>{curves}</div><p class=dim>The point at size zero is "
+                 "the extrapolated value. The uncertainty of the cells is 1.25 times the distance to it, and is given "
+                 "only where the numbers follow an order. Shares are added as they are; an estimate is no bound, and "
+                 "what is unknown is not in the sum.</p>" + "".join(f"<p>{_e(v)}</p>" for v in t["notes"]))
+
+
+def _scatter(r: Mapping[str, Any]) -> str:
+    """How often the limits are missed when numbers of the file scatter, and which of them matter."""
+    if "scatter" not in r:
+        return ""
+    t, rows, more = r["scatter"], [], []
+    for q in t["limits"]:
+        a, b = q["interval"]
+        at = {v["at"]: v for v in q["quantiles"]}
+        rows.append([f"<span class='v {q['verdict']}'>{q['verdict']}</span>",
+                     _e(q["what"]) + (f"<br><span class=dim>{_e(q['why'])}</span>" if q["why"] else ""),
+                     f"{100 * q['missed']:.3g} %", f"{100 * a:.2g} – {100 * b:.2g} %", _n(q["mean"]),
+                     _n(q["deviation"]),
+                     *("–" if k not in at else _n(at[k]["value"]) + ("" if at[k]["reliable"] else " ?")
+                       for k in (0.05, 0.5, 0.95))])
+        more += [[_e(q["what"]) if i == 0 else "", _e(v["place"]), f"{v['partial']:+.2f}", f"{v['rank']:+.2f}"]
+                 for i, v in enumerate(sorted(q["influence"], key=lambda v: -abs(v["partial"])))]
+    text = _table(["", "limit", "missed", "95 % interval", "mean", "deviation", "5 %", "median", "95 %"], rows,
+                  tuple(range(2, 9)))
+    text += "<h3>Which numbers matter</h3>" + _table(["limit", "number", "partial", "plain"], more, (2, 3))
+    who = f"; those of the table are like the next one after {t['specimens']} specimens" if t["specimens"] else ""
+    lost = f" {t['failed']} draws failed and count as missed." if t["failed"] else ""
+    return _card("Numbers that scatter", text + f"<p class=dim>{t['samples']} independent draws{who}. A limit is met "
+                 f"if the upper end of the interval is not above {100 * t['probability']:.3g} %.{lost} A question "
+                 "mark: fewer than ten draws lie beyond this quantile. Correlations are those of ranks with the "
+                 "reserve; the "
+                 "partial ones have the effect of the other numbers taken out. The scatter is that of the input: "
+                 "errors of the mesh and of the model are not in it.</p>")
+
+
 def _cases(r: Mapping[str, Any]) -> str:
     rows = [[_e(k), _n(c["largest displacement"]), _n(c["largest von Mises stress"]), _at(c["stress at"]),
              f"{100 * c['stress spread']:.1f} %", f"{100 * c['energy error']:.2f} %", f"{c['balance error']:.0e}"]
@@ -390,7 +469,23 @@ def _heat(r: Mapping[str, Any]) -> str:
             f"({_at(h['at'])}).</p><p class=dim>Heat per time that enters through each boundary (negative: leaves); "
             f"together they miss {h['balance error']:.0e} of the sum. Estimated part of the heat flux that the mesh "
             f"misses: {100 * h['energy error']:.2f} %.</p>")
-    return _card("Heat", _table(["boundary", "heat into the part"], rows, (1,)) + text)
+    return _card("Heat", _table(["boundary", "heat into the part"], rows, (1,)) + text + _heat_between(h, h))
+
+
+def _heat_between(h: Mapping[str, Any], state: Mapping[str, Any]) -> str:
+    """The joints of a state and the rooms whose faces see each other."""
+    out = ""
+    if state.get("joints"):
+        out += _table(["joint", "heat across", "area", "mean step of the temperature", "resistance"], [
+            [_e(k), _n(v["heat"]), _n(v["area"]), _n(v["drop"]), _n(v["resistance"])]
+            for k, v in state["joints"].items()], (1, 2, 3, 4))
+    for name, r in h.get("rooms", {}).items():
+        out += _table([f"{name}: from", *(f"view of {k}" for k in r["faces"]),
+                       *([] if r["closed"] else ["view of the surroundings"])], [
+            [_e(k), *(_n(v) for v in row), *([] if r["closed"] else [_n(1.0 - sum(row))])]
+            for k, row in zip(r["faces"], r["view"], strict=True)], tuple(range(1, len(r["faces"]) + 2)))
+    return out + ("<p class=dim>View: the part of the heat from one face that arrives at the other, if it leaves "
+                  "evenly in all directions.</p>" if h.get("rooms") else "")
 
 
 def _heat_in_time(h: Mapping[str, Any]) -> str:
@@ -406,8 +501,10 @@ def _heat_in_time(h: Mapping[str, Any]) -> str:
                                                                             .values()), _n(v["stored"])]
             for k, v in states.items()]
     through = [f"through {k}" for k in next(iter(states.values()))["heat into the part"]]
+    own = ["from work"] if "from work" in log[0] else []
     steps = [[_n(q["t"]), str(q["iterations"]), _n(q["coldest"]), _n(q["hottest"]), _n(q["held"]), _n(q["convection"]),
-              _n(q["given"]), _n(q["stored"]), f"{q['balance']:.0e}"] for q in log]
+              _n(q["radiation"]), _n(q["given"]), *(_n(q[k]) for k in own), _n(q["stored"]), f"{q['balance']:.0e}"]
+             for q in log]
     text = (f"<p>Over all steps the temperatures reach from {_n(h['coldest'])} at ({_at(h['coldest at'])}), "
             f"t = {_n(h['coldest time'])}, to {_n(h['hottest'])} at ({_at(h['at'])}), t = {_n(h['hottest time'])}.</p>"
             "<p class=dim>Heat per time that enters through each boundary at the time of the state (negative: leaves), "
@@ -416,8 +513,21 @@ def _heat_in_time(h: Mapping[str, Any]) -> str:
     return _card("Heat in time", f"<div class=curves>{curves}</div>" + _table(
         ["state", "time", "coldest", "hottest", "error of the steps", "error of the mesh", *through, "stored"], rows,
         tuple(range(1, 7 + len(through)))) + text + f"<details><summary>All {len(log)} steps</summary>" + _table(
-        ["time", "iterations", "coldest", "hottest", "heat from held places", "from convection", "given", "stored",
-         "missing"], steps, tuple(range(9))) + "</details>")
+        ["time", "iterations", "coldest", "hottest", "heat from held places", "from convection", "from radiation",
+         "given", *own, "stored", "missing"], steps, tuple(range(10 + len(own)))) + "</details>"
+        + _balance(log[-1]) + _heat_between(h, max(states.values(), key=lambda v: v["time"])))
+
+
+def _balance(q: Mapping[str, Any]) -> str:
+    """Where the work and the heat of a part that heats itself have gone."""
+    if "sum of work" not in q:
+        return ""
+    rows = [("work of loads and supports", "work", 1), ("heat that came in", "heat", 1),
+            ("elastic energy", "stored", -1), ("work that stays in the material", "rest", -1),
+            ("energy of Kelvin's effect, T α : σ", "kelvin", -1), ("warmth", "warmth", -1)]
+    return _table(["energy since the start", "in", "out"], [
+        [name, *(_n(q[f"sum of {k}"]) if side == way else "" for side in (1, -1))]
+        for name, k, way in rows], (1, 2)) + f"<p class=dim>Missing: {q['missing']:.0e} of the largest of them.</p>"
 
 
 def _reactions(r: Mapping[str, Any]) -> str:
@@ -438,15 +548,37 @@ def _results(r: Mapping[str, Any]) -> str:
     return _card("Results asked for", _table(["result", "case", "value", "place"], rows, (2,))) if rows else ""
 
 
+def _contacts(r: Mapping[str, Any]) -> str:
+    """What passes between faces that touch, case by case."""
+    if "contacts" not in r:
+        return ""
+    rows = [[_e(case), _e(name), _n(t["normal force"]), _n(t["friction"]),
+             f"{100 * t['friction used']:.0f} %" if t["friction used"] else "–", f"{100 * t['closed']:.0f} %",
+             _n(t["largest pressure"]), _at(t["at"]), _n(t["largest gap"]), _n(t["largest slip"])]
+            for case, pairs in r["contacts"].items() for name, t in pairs.items()]
+    return _card("Contact", _table(["case", "faces", "presses with", "friction", "of what it can", "touches", "largest "
+                                    "pressure", "place", "largest gap", "slip"], rows, (2, 3, 4, 5, 6, 8, 9))
+                 + "<p class=dim>Every case and every combination is calculated for itself, the cases of a combination "
+                   "one after the other in the order of the file: what friction holds depends on the order, and the "
+                   "results of contact do not add up. Pressures are means over the cells around a node.</p>")
+
+
 def _refinement(r: Mapping[str, Any]) -> str:
     if "refinement" not in r:
         return ""
-    q = r["refinement"]
+    q, goal = r["refinement"], r["refinement"].get("goal")
     rows = [[str(i + 1), str(t["cells"]), str(t["unknowns"]), f"{100 * t['error']:.2f} %", _n(t["largest stress"]),
-             _at(t["at"])] for i, t in enumerate(q["rounds"])]
+             _at(t["at"]), *([] if goal is None else [f"{t['goal']:.6g}", f"{t['goal error']:+.2g}"])]
+            for i, t in enumerate(q["rounds"])]
     end = "The wanted accuracy was reached." if q["reached"] else "The wanted accuracy was not reached."
-    return _card("Refinement", _table(["round", "cells", "unknowns", "estimated error", "largest stress", "place"],
-                                      rows, (0, 1, 2, 3, 4)) + f"<p class=dim>{end}</p>")
+    if goal is not None:
+        end = (f"The mesh was made for one number, the {_e(goal['name'])}"
+               + (f" of case {_e(goal['case'])}" if goal["case"] else "") + f": {goal['value']:.6g}, to which the mesh "
+               f"probably owes another {goal['error']:+.2g}. This is an estimate and no bound, and says nothing about "
+               f"other numbers. {end}")
+    return _card("Refinement", _table(["round", "cells", "unknowns", "estimated error", "largest stress", "place",
+                                       *([] if goal is None else ["goal", "its error"])],
+                                      rows, (0, 1, 2, 3, 4, 6, 7)) + f"<p class=dim>{end}</p>")
 
 
 def _deviation(r: Mapping[str, Any]) -> str:
@@ -454,11 +586,31 @@ def _deviation(r: Mapping[str, Any]) -> str:
     if "imperfection" not in r:
         return ""
     rows = [[_e(q["case"]) + (f" with {_e(q['held'])}" if q["held"] else ""), str(q["shape"]), f"{q['size']:g}",
-             f"{q['factor']:.5g}"] for q in r["imperfection"]]
-    return _card("Deviation from the drawing", _table(
+             f"{q['factor']:.5g}"] for q in r["imperfection"] if "file" not in q]
+    seen = [[_e(q["file"]), str(q["points"]), f"{q['size']:.4g}", f"{q['mean']:.4g}", f"{q['beyond']} of {q['nodes']}"]
+            for q in r["imperfection"] if "file" in q]
+    end = ("The history starts from a part that is crooked like this" + ("" if "residual" in r else
+           " and free of stress; stresses from its making are not in it") + ", and another shape can carry less.")
+    return _card("Deviation from the drawing", (_table(
         ["buckling shape under", "number", "size where it moves most", "factor of the straight part"], rows, (1, 2, 3))
-        + "<p class=dim>The history starts from a part that is crooked like this and free of stress. Measured "
-        "deviations and stresses from its making are not in it; another shape can carry less.</p>")
+        if rows else "") + (_table(["measured", "points", "largest", "root mean square",
+                                    "nodes without a point near them"], seen, (1, 2, 3, 4)) if seen else "")
+        + f"<p class=dim>{end}</p>")
+
+
+def _before(r: Mapping[str, Any]) -> str:
+    """Stresses in the part before any load comes."""
+    if "residual" not in r:
+        return ""
+    q = r["residual"]
+    rows = [["largest von Mises stress given", f"{q['given']:.5g}"], ["the same in balance", f"{q['left']:.5g}"],
+            ["taken away, share of the field", f"{100 * q['changed']:.2g} %"],
+            ["largest way on the way there", f"{q['moved']:.3g}"]]
+    if q["plastic"] is not None:
+        rows.append(["largest plastic strain", f"{q['plastic']:.3g}"])
+    return _card("Stresses before the loads", _table(["", ""], rows, (1,)) + "<p class=dim>Stresses that are given or "
+                 "measured are not in balance to the last digit. The part finds its balance before the loads come; if "
+                 "nothing yields this is the balanced field nearest to the given one, measured by its energy.</p>")
 
 
 def _records(r: Mapping[str, Any]) -> str:
@@ -502,6 +654,63 @@ def _buckling(b: Mapping[str, Any]) -> str:
              None: "? it could not be counted whether a factor was missed"}[b["counted"]]
     return _card(title, _table(["shape", "factor", "estimated error", "same as"], rows, (0, 1, 2)) + f"<p>{known}</p>"
                  + text)
+
+
+def _response(q: Mapping[str, Any]) -> str:
+    """One load, or the supports, that swing: curves on logarithmic scales, the largest amplitudes, the stresses."""
+    act = f"{q['load']} swings" if q["base"] is None else (
+        f"all supports move with an acceleration of {q['base']['acceleration']:g} along "
+        f"({', '.join(f'{v:g}' for v in q['base']['along'])})")
+    how = f"every mode with {100 * q['damping']:g} % of critical damping" if q["damping"] is not None else (
+        "loss factor " + (", ".join(f"{k} {v:g}" for k, v in q["loss"].items()) if isinstance(q["loss"], Mapping)
+                          else f"{q['loss']:g}"))
+    m = q["modes"]
+    head = (f"<p>{_e(act)} between {q['from']:g} and {q['to']:g} Hz" + (
+        f" while {_e(q['under'])} acts" if q["under"] else "") + f"; {_e(how)}. {m['in the band']} natural "
+        f"frequencies lie in the band, {m['used']} modes and the static answer of the others make the curves.</p>")
+    curves = "".join(_spectrum(f"{w['name']}: {w['take']} along {w['along']}", w["curve"]["frequency"],
+                               w["curve"]["size"], w["frequency"], w["value"]) for w in q["watch"])
+    rows = [[_e(w["name"]), f"{w['take']} {w['along']}", f"{w['value']:.5g}", f"{w['frequency']:.6g} Hz",
+             f"{w['bounds'][0]:.5g} to {w['bounds'][1]:.5g}", f"{w['check']:.1g}"] for w in q["watch"]]
+    s = q["stress"]
+    text = (f"<p>Largest von Mises stress {_n(s['value'])} at {s['frequency']:.6g} Hz, {_at(s['at'])}, among those at "
+            "the natural frequencies in the band, at its ends and where a watched place moves most.</p>"
+            f"<p class=dim>The largest amplitude lies between the bounds; no sweep can miss it. The last column is "
+            f"the difference from a second way ({_e(q['checked'])}).</p>")
+    return _card(f"Response to {q['name']}", head + curves + _table(
+        ["place", "motion", "largest", "at", "proven between", "difference"], rows, (2, 3, 4, 5)) + text)
+
+
+def _spectrum(title: str, x: list[float], y: list[float], at: float, top: float) -> str:
+    """An amplitude over the frequency, both on logarithmic scales, with its largest value marked."""
+    w, h, x0, x1, y0, y1 = 520, 250, 66, 500, 18, 206
+    v = np.maximum(np.asarray(y, float), 1e-300)
+    a, b = np.log10(np.asarray(x, float)), np.log10(v)
+    hi = math.ceil(max(float(b.max()), math.log10(max(top, 1e-300))) - 1e-9)
+    lo = max(math.floor(float(b.min()) + 1e-9), hi - 6)
+    lo = lo if lo < hi else hi - 1
+
+    def X(u: float) -> float:
+        return x0 + (x1 - x0) * (u - float(a[0])) / (float(a[-1]) - float(a[0]))
+
+    def Y(u: float) -> float:
+        return y1 - (y1 - y0) * (max(u, lo) - lo) / (hi - lo)
+    out = [f'<line x1="{x0}" x2="{x1}" y1="{Y(m):.1f}" y2="{Y(m):.1f}" stroke="var(--line)"/><text x="{x0 - 8}" '
+           f'y="{Y(m) + 4:.1f}" text-anchor="end">1e{m}</text>' for m in range(lo, hi + 1)]
+    marks = [k * 10.0 ** p for p in range(math.floor(float(a[0])), math.ceil(float(a[-1])) + 1) for k in (1, 2, 5)]
+    marks = [m for m in marks if x[0] <= m <= x[-1]]
+    marks = marks if len(marks) <= 7 else [m for m in marks if f"{m:e}"[0] == "1"]
+    out += [f'<text x="{X(math.log10(m)):.1f}" y="{y1 + 18}" text-anchor="middle">{m:g}</text>' for m in marks]
+    d = "L".join(f"{X(p):.1f} {Y(q):.1f}" for p, q in zip(a.tolist(), b.tolist(), strict=True))
+    out.append(f'<path d="M{d}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>')
+    px, py = X(math.log10(at)), Y(math.log10(max(top, 1e-300)))
+    side = "end" if px > 0.7 * x1 else "start"
+    out.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4.5" fill="var(--s1)" stroke="var(--card)" stroke-width="2">'
+               f'<title>{top:.5g} at {at:.6g} Hz</title></circle><text x="{px + (-9 if side == "end" else 9):.1f}" '
+               f'y="{max(py + 4, 14):.1f}" text-anchor="{side}">{top:.4g} at {at:.4g} Hz</text>')
+    return (f'<figure class=curve><figcaption>{_e(title)}</figcaption><svg viewBox="0 0 {w} {h}" role="img" '
+            f'aria-label="{_e(title)} over the frequency; the table has the largest value">{"".join(out)}'
+            f'<text x="{(x0 + x1) / 2}" y="{h - 6}" text-anchor="middle">frequency in Hz</text></svg></figure>')
 
 
 def _life(t: Mapping[str, Any]) -> str:
@@ -580,6 +789,167 @@ def _life_chart(t: Mapping[str, Any]) -> str:
             + key)
 
 
+def _growth(t: Mapping[str, Any]) -> str:
+    """How a crack grows under a programme: its length over the programmes, the way, what happens on it."""
+    head = "".join(f"<p>{_e(line.strip())}</p>" for line in describe_growth(t)[:1])
+    c = t.get("curve")
+    chart = "" if c is None else _curve("Length of the crack", "programmes", c["rounds"], c["length"], zero=False)
+    events = [[_n(e["rounds"]), _n(e["length"]), _e(e["what"])] for e in t["events"]]
+    steps = [[_n(s["grown"]), _at(s["at"]), f"{round(s['turn'], 1) + 0.0:.1f}°", _n(s["K"]),
+              f"{100 * s['uncertainty']:.1f} %",
+              "–" if s["rounds"] is None else _n(s["rounds"])] for s in t["steps"]]
+    text = ("<p class=dim>Every line of the lower table is a mesh of its own with the crack one piece longer. K: the "
+            "largest one of the programme, for the direction that the crack takes there. At least: without the effect "
+            "of overloads, inside the measured range of the law, with K larger by its error, and to the end of small "
+            "plastic zones. The scatter of a law of crack growth, often a factor of two between tests, is in none of "
+            "these numbers; the safety of a limit is for that.</p>")
+    return _card(f"Growth of crack {t['crack']} under {t['programme']}", head + chart
+                 + (_table(["programmes", "length", "what happens"], events, (0, 1)) if events else "")
+                 + _table(["grown", "tip at", "turns by", "K", "error of K", "programmes"], steps, (0, 2, 3, 4, 5))
+                 + text)
+
+
+def _motion(t: Mapping[str, Any]) -> str:
+    """A motion step by step: energies, forces of the contacts, watched places, the stresses over the time."""
+    s, e, c = t["stress"], t["energy"], t["curves"]
+    how = [f"{t['steps']} steps of {t['step']:.4g}"]
+    if t["start"]:
+        how.append(f"let go from {t['start']}")
+    if t["loads"]:
+        how.append(f"under {', '.join(t['loads'])}")
+    if t["contacts"]:
+        how.append(f"restitution of the nodes that meet {t['restitution']:g}")
+    if t["damping"]:
+        how.append(f"damping {100 * t['damping']['ratio']:g} % at {t['damping']['at']:g} Hz, more above and less below")
+    head = (f"<p>{_e(', '.join(how))}. Largest von Mises stress <b>{_n(s['value'])}</b> at the time {s['time']:.5g}, "
+            f"({_at(s['at'])}).</p>")
+    x = [v[0] for v in s["each"]]
+    charts = _curve("Largest von Mises stress of the part", "time", x, [v[1] for v in s["each"]]) + _two_curves(
+        "Energy", c["time"], c["kinetic"], c["strain"], "kinetic", "strain", False, "time")
+    charts += "".join(_curve(f"Force of {k}, mean over {v['over']:.3g}", "time", c["time"], v["curve"])
+                      for k, v in t["contacts"].items() if v["first"] is not None)
+    charts += "".join(_curve(f"{w['name']}: {w['take']} {w['along']}", "time", c["time"], w["curve"])
+                      for w in t["watch"])
+    rows = [[f"{w['take']} {w['along']} of {_e(w['name'])}", _n(w["value"]), f"{w['time']:.5g}",
+             f"{100 * w['step']:.2g} %"] for w in t["watch"]]
+    rows.append(["von Mises stress", _n(s["value"]), f"{s['time']:.5g}", f"{100 * s['step']:.2g} %"])
+    rows += [[f"impulse of {_e(k)}", _n(v["impulse"]), "–" if v["first"] is None else
+              f"{v['first']:.5g} to {v['last']:.5g}", f"{100 * v['step']:.2g} %"] for k, v in t["contacts"].items()]
+    parts = [[k, _n(e[k])] for k in ("kinetic at the start", "strain at the start", "work of the loads",
+                                     "largest strain energy", "kinetic at the end", "strain at the end", "damped",
+                                     "lost in impacts")]
+    text = (f"<p class=dim>The stresses are those of {s['instants']} instants, the largest strain energy and the "
+            "largest force among them; for a moment between them a stress can be larger. The last column is the change "
+            "when the steps are twice as long. An impact takes energy or leaves it, it never adds any: the balance "
+            f"closes to {e['balance']:.0e} of the largest energy. Small displacements: a part that turns while it "
+            "flies is not described.</p>")
+    return _card(f"Motion {t['name']}", head + charts + _table(["largest", "value", "at the time", "twice the step"],
+                                                               rows, (1, 2, 3)) + _table(["energy", ""], parts, (1,))
+                 + text)
+
+
+def _modal_test(t: Mapping[str, Any]) -> str:
+    """A vibration test beside the calculation: the measured response with the modes that were found in it, the pairs,
+    the sensors that were held back, the numbers that were sought."""
+    rows = []
+    for i, v in enumerate(t["modes"], 1):
+        mine = ["–"] * 4 if v["calculated"] is None else [
+            str(v["mode"]), f"{v['calculated']:.6g} Hz", f"{100 * (v['calculated'] / v['measured'] - 1.0):+.2f} %",
+            f"{v['mac']:.2f}"]
+        rows.append([str(i), f"{v['measured']:.6g} ± {v['error']:.1g} Hz",
+                     f"{100 * v['damping']:.3g} ± {100 * v['damping error']:.1g} %", *mine])
+    how = f"{t['blows']} blows" if t["blows"] else f"{t['segments']:.3g} segments" if math.isfinite(t["segments"]) \
+        else "responses"
+    head = (f"<p>{_e(t['data'])}: {how}, lines {t['spacing']:.3g} Hz apart, {len(rows)} modes between "
+            f"{t['band'][0]:g} and {t['band'][1]:g} Hz." + (f" Source: {_e(t['source'])}." if t["source"] else "") + (
+                " <b>The data were made by a program.</b>" if t["kind"] == "synthetic" else "") + "</p>")
+    weak = [f"{v['mode']} ({v['calculated']:.5g} Hz, {100 * v['strength']:.2g} % as strong as the strongest)"
+            for v in t["not measured"]]
+    text = f"<p>Calculated in this band and not found in the test: mode {_e(', '.join(weak))}.</p>" if weak else ""
+    if t["hold_out"]:
+        text += _table(["sensor that was held back", "not explained", "alike"], [
+            [_e(v["sensor"]), f"{100 * v['far']:.2g} %", f"{v['frac']:.3f}"] for v in t["hold_out"]], (1, 2))
+    if t["update"]:
+        u = t["update"]
+        text += "<h3>Numbers that would agree with the test</h3>" + _table(
+            ["number of the file", "there", "sought", "error bar over the one before"],
+            [[_e(v["place"]), _n(v["of the file"]), f"{v['sought']:.5g} ± {v['error']:.2g}", f"{v['seen']:.2g}"]
+             for v in u["numbers"]], (1, 2, 3)) + _table(
+            ["measured", "before", "with these numbers", "MAC"],
+            [[f"{v['measured']:.6g} Hz", f"{100 * (v['before'] / v['measured'] - 1.0):+.2f} %",
+              f"{100 * (v['after'] / v['measured'] - 1.0):+.3f} %", f"{v['mac']:.2f}"] for v in u["modes"]],
+            (0, 1, 2, 3))
+    text += ("<p class=dim>Shapes are compared at the sensors only (MAC, 1: alike). Error bars are those of scatter; "
+             "an error that every segment has is not in them. A sensor that was held back had no part in anything "
+             "above; its response is compared with the calculated shapes and masses at the measured frequencies and "
+             "dampings. The analysis itself was made with the numbers of the file.</p>")
+    c = t["curves"]
+    return _card(f"Modal test {t['name']}", head + _two_curves(
+        "Response, root mean square over the sensors and forces", c["f"], c["measured"], c["modes"], "measured",
+        "sum of the modes found") + _table(["", "measured", "damping", "calculated mode", "frequency", "off", "MAC"],
+                                           rows, (0, 1, 2, 3, 4, 5, 6)) + text)
+
+
+def _two_curves(title: str, x: list[float], y: list[float], z: list[float], one: str, other: str,
+                logs: bool = True, across: str = "frequency in Hz") -> str:
+    """Two quantities, a thick line and a thin one on it; ``logs``: on a logarithmic scale of their size."""
+    w, h, x0, x1, y0, y1 = 520, 270, 66, 500, 34, 226
+    both = np.array([y, z], float)
+    marks: list[tuple[float, str]]
+    if logs:
+        both = np.log10(np.maximum(both, 1e-300))
+        hi = float(math.ceil(float(both.max()) - 1e-9))
+        lo = max(float(math.floor(float(both.min()) + 1e-9)), hi - 6.0)
+        lo = lo if lo < hi else hi - 1.0
+        marks = [(float(m), f"1e{m}") for m in range(int(lo), int(hi) + 1)]
+    else:
+        lo, hi = min(float(both.min()), 0.0), max(float(both.max()), 1e-300)
+        marks = [(m, f"{m:.4g}") for m in _ticks(lo, hi)]
+
+    def X(v: float) -> float:
+        return x0 + (x1 - x0) * (v - x[0]) / (x[-1] - x[0])
+
+    def Y(v: float) -> float:
+        return y1 - (y1 - y0) * (max(v, lo) - lo) / (hi - lo)
+    out = [f'<line x1="{x0}" x2="{x1}" y1="{Y(m):.1f}" y2="{Y(m):.1f}" stroke="var(--line)"/><text x="{x0 - 8}" '
+           f'y="{Y(m) + 4:.1f}" text-anchor="end">{told}</text>' for m, told in marks]
+    out += [f'<text x="{X(m):.1f}" y="{y1 + 18}" text-anchor="middle">{m:.4g}</text>' for m in _ticks(x[0], x[-1])]
+    for row, colour, wide in ((both[0], "var(--s1)", 4.5), (both[1], "var(--s2)", 1.6)):
+        d = "L".join(f"{X(a):.1f} {Y(b):.1f}" for a, b in zip(x, row.tolist(), strict=True))
+        out.append(f'<path d="M{d}" fill="none" stroke="{colour}" stroke-width="{wide}" stroke-linejoin="round"/>')
+    for i, (name, colour, wide) in enumerate(((one, "var(--s1)", 4.5), (other, "var(--s2)", 1.6))):
+        at = x0 + 170 * i
+        out.append(f'<line x1="{at}" x2="{at + 22}" y1="16" y2="16" stroke="{colour}" stroke-width="{wide}"/>'
+                   f'<text x="{at + 28}" y="20">{_e(name)}</text>')
+    return (f'<figure class=curve><figcaption>{_e(title)}</figcaption><svg viewBox="0 0 {w} {h}" role="img" '
+            f'aria-label="{_e(title)}: {_e(one)} and {_e(other)}; the table has the numbers">'
+            f'{"".join(out)}<text x="{(x0 + x1) / 2}" y="{h - 6}" text-anchor="middle">{_e(across)}</text></svg>'
+            "</figure>")
+
+
+def _breaking(t: Mapping[str, Any]) -> str:
+    """How a part breaks: its load over the way, the stiffness that is left, the meshes that were tried."""
+    p, k = t["path"], int(np.argmax(t["path"]["load"]))
+    head = "".join(f"<p>{_e(line)}</p>" for line in describe_breaking(t))
+    chart = _curve("Load until it is broken", "way that does work with the loads", p["moved"], p["load"]) + _curve(
+        "Stiffness left over the energy of the crack", "energy of the crack", p["crack"], p["left"])
+    rounds = [[str(q["cells"]), _n(q["width"]), _n(q["carries"])] for q in t["rounds"]]
+    e = t["energy"]
+    rows = [["energy of the crack at the end", _n(e["crack"])], ["work that did not come back", _n(e["dissipated"])],
+            ["work until the largest load", _n(e["work to the peak"])],
+            ["lost over the energy of the crack, at the largest load", _n(e["over the crack at the peak"])],
+            ["the crack began at", ", ".join(_n(v) for v in t["began"] or [])],
+            ["E energy / strength²", _n(t["length of the material"])], ["steps", str(len(p["load"]))],
+            ["step with the largest load", str(k)]]
+    text = ("<p class=dim>The load is not given but follows the crack: every step gives the crack a little more energy "
+            "and finds the load that goes with it, also where the part would break at once on a machine. The part was "
+            "broken anew on every mesh, with a crack half as wide; how much the last two answers differ is the "
+            "uncertainty. fields: breaking_….vtu has the damage. The strength is one number for the whole part: real "
+            "brittle parts scatter, and large ones are weaker than small ones.</p>")
+    return _card(f"Breaking under {t['case']}", head + chart + _table(
+        ["cells", "width of the crack", "carries"], rounds, (0, 1, 2)) + _table(["", ""], rows, (1,)) + text)
+
+
 def _decades(up: list[float]) -> list[float]:
     """Round values for a logarithmic axis from 10^up[0] to 10^up[1]."""
     marks = [m * 10.0 ** k for k in range(math.floor(up[0]), math.ceil(up[1]) + 1) for m in (1, 2, 5)]
@@ -628,9 +998,16 @@ def _model(o: Outcome) -> str:
                      "nothing here was compared with a test of the material. No creep, no rate effects, no damage, no "
                      "contact. Stresses at sharp corners grow with every refinement as long as the material hardens."
                      "</p>")
-    left = "Contact, yielding and fatigue" if a.spec["buckling"] else "Contact, yielding, buckling and fatigue"
-    text = ("<p class=dim>Linear elastic material, small displacements, loads that do not follow the part and do not "
-            f"change in time. {left} are not looked at. Stresses at sharp inner "
+    touch = bool(touching(a.spec))
+    left = [] if touch else ["contact"]
+    left += ["yielding"] + ["buckling"] * (not a.spec["buckling"]) + ["fatigue"] * (not a.spec["fatigue"])
+    words = " and ".join([", ".join(left[:-1])] * (len(left) > 1) + left[-1:])
+    far = any(c.get("sliding") == "finite" for c in a.spec["connections"])
+    text = ("<p class=dim>Linear elastic material, small displacements" + (
+            "" if not touch else ", faces that touch and slide, small turns" if far else
+            ", faces that touch and slide by less than their cells are large") +
+            ", loads that do not follow the part and do not change in time. "
+            f"{words[0].upper()}{words[1:]} {'are' if len(left) > 1 else 'is'} not looked at. Stresses at sharp inner "
             "corners and at the ends of supports are infinite in this theory; the numbers there only depend on the "
             "mesh.</p>")
     return _card("Model", _table(["", ""], rows) + text)
@@ -665,6 +1042,23 @@ def _findings(r: Mapping[str, Any]) -> str:
                     f"{_e(f['level'])}</b> {_e(f['text'])}" + ("" if f["at"] is None else f" at ({_at(f['at'])})")
                     + "</li>" for f in r["findings"])
     return _card("Checks of the model", f"<ul class=find>{items}</ul>")
+
+
+def _assumed(r: Mapping[str, Any]) -> str:
+    sign = {"holds": ("PASS", "✓ holds"), "does not hold": ("FAIL", "✕ does not hold"),
+            "accepted": ("UNVERIFIED", "○ accepted"), "open": ("UNVERIFIED", "? open")}
+    order = list(sign)
+    rows = []
+    for q in sorted(r.get("assumptions", ()), key=lambda q: (order.index(q["state"]) + 3) % 4):
+        kind, text = sign[q["state"]]
+        rows.append([f"<span class='v {kind}'>{text}</span>", f"{_e(q['says'])}<br><code>{_e(q['name'])}</code>",
+                     _e(q["looked at"]) + (f"<br><b>Reason in the file:</b> {_e(q['reason'])}" if q["reason"] else ""),
+                     _e(q["otherwise"])])
+    text = ("<p class=dim>Holds and does not hold were calculated. Open means that the program cannot know it: whoever "
+            "uses this result has to, and can write the reason into the section <code>assumptions</code> of the file. "
+            "<code>toporlogy assumptions NAME</code> shows what else rests on one of them.</p>")
+    return "" if not rows else _card("What this calculation takes for granted", _table(
+        ["", "assumption", "what was looked at", "if it does not hold"], rows) + text)
 
 
 def _evidence(r: Mapping[str, Any]) -> str:
@@ -705,17 +1099,30 @@ def write_analysis_report(path: str | Path, o: Outcome) -> Path:
     body = [f"<h1>{_e(r['name'])}</h1><p>{tag} <span class=dim>analysis with toporlogy</span></p>"]
     if r["limits"]:
         body.append(_limits(r))
+        body.append(_meshes(r))
+        body.append(_scatter(r))
     body.append(view)
     if r["cases"]:
         body.append(_cases(r))
-    body += [_deviation(r), _history(r), _heat(r), *(_life(t) for t in r.get("fatigue", ()))]
+    body += [_deviation(r), _before(r), _history(r), _heat(r), *(_life(t) for t in r.get("fatigue", ())),
+             *(_growth(t) for t in r.get("growth", ())), *(_breaking(t) for t in r.get("breaking", ()))]
     if r["frequencies"]:
-        rows = [[str(f["mode"]), f"{f['frequency']:.6g} Hz", f"{100 * f['error']:.2f} %"] for f in r["frequencies"]]
+        known = r["modes counted"]
+        rows = [[str(f["mode"]), f"{f['frequency']:.6g} Hz", f"{100 * f['error']:.2f} %",
+                 *(f"{100 * v:.1f} %" for v in f.get("mass", ()))] for f in r["frequencies"]]
+        axes = ["x", "y", "z"][:len(r["frequencies"][0].get("mass", ()))]
         under = f" while {r['frequencies under']} acts" if "frequencies under" in r else ""
-        body.append(_card(f"Natural frequencies{under}", _table(["mode", "frequency", "estimated error"], rows,
-                                                                (0, 1, 2))))
+        note = ("✓ counted: none was missed. The shares are the parts of the mass that a mode moves along the axes; a "
+                "support that shakes along an axis drives the modes with a large share there.") if known else \
+            "? not counted whether one was missed"
+        body.append(_card(f"Natural frequencies{under}", _table(
+            ["mode", "frequency", "estimated error", *(f"mass along {k}" for k in axes)], rows,
+            tuple(range(3 + len(axes)))) + f"<p class=dim>{note}</p>"))
+    body += [*(_modal_test(t) for t in r.get("modal_test", ())), _contacts(r),
+             *(_motion(t) for t in r.get("motion", ())), *(_response(q) for q in r.get("response", ()))]
     body += [_buckling(b) for b in r["buckling"]]
-    body += [_results(r), _reactions(r), _refinement(r), _findings(r), _model(o), _records(r), _evidence(r)]
+    body += [_results(r), _reactions(r), _refinement(r), _findings(r), _assumed(r), _model(o), _records(r),
+             _evidence(r)]
     page = ("<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,"
             f"initial-scale=1'><title>{_e(r['name'])} – analysis</title><style>{_CSS}{_STYLE}</style><main>"
             + "".join(body) + f"</main><script type='application/json' id=data>{data}</script>"

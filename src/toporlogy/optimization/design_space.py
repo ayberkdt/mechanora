@@ -29,6 +29,8 @@ from typing import Any
 import numpy as np
 from scipy.stats import qmc
 
+from toporlogy.references import cite
+
 __all__ = ["DesignVariable", "DesignSpace", "select_diverse", "VARIABLE_KINDS", "RESOLUTION", "MIN_SEPARATION"]
 
 VARIABLE_KINDS = ("continuous", "integer")
@@ -151,6 +153,7 @@ class DesignSpace:
                                                                                       strict=True)}
                 for row in self.values(U)]
 
+    @cite("mckay_1979", note="Latin hypercubes")
     def maximin_lhs(self, n: int, seed: int = 0, tries: int = 64) -> np.ndarray:
         """Unit points (≤ n, d): of ``tries`` random snapped Latin hypercubes, the one with the largest smallest
         pairwise distance; points made identical by integer variables are kept once."""

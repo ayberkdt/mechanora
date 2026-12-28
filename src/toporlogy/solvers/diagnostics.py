@@ -29,6 +29,8 @@ import scipy.linalg as sla
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
+from toporlogy.references import cite
+
 __all__ = ["FORWARD_TOL", "SYMMETRY_TOL", "SolveReport", "solve_report", "FactorReport", "StepCost", "TangentCheck",
            "tangent_check", "condition_1norm_estimate", "inertia", "symmetric_factor", "symmetric_pivots",
            "KrylovResult", "KRYLOV", "krylov_solve", "check_compatible", "solve_with_gauge", "RefinementResult",
@@ -204,6 +206,7 @@ def tangent_check(force: Callable[[np.ndarray], np.ndarray], K: Any, x: np.ndarr
     return TangentCheck(list(steps), errors.tolist(), float(D.max()) / top if top > 0.0 else 0.0)
 
 
+@cite("higham_tisseur_2000", note="the estimator inside SciPy")
 def condition_1norm_estimate(A: Any) -> float:
     """Estimate of κ₁(A) = ‖A‖₁ ‖A⁻¹‖₁ (Higham–Tisseur block estimator :func:`scipy.sparse.linalg.onenormest` on
     A and on a pivoted sparse LU of A; an estimate, not a bound)."""

@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_harmonic_modal_response",
+ "summary": "(q, correction): modal coordinates (n_modes, n_omega) for one load vector ``F`` (ndof,), and the static correction (ndof,) of the modes left out when the static answer ``static`` = K⁻¹F is given (else",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.harmonic.modal_response"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-CRAIG-KURDILA-2006",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "mode superposition with a static correction (mode-acceleration idea); textbook, from memory; reading: not read"
+  }
+ ]
+}

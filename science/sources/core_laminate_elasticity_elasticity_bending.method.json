@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_laminate_elasticity_elasticity_bending",
+ "summary": "The three-dimensional solution (module notes) at ``points`` heights of every ply.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.laminate_elasticity.elasticity_bending"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-PAGANO-1970",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the problem of the simply supported plate; solved here with matrix exponentials for plies at any angle, the paper was not read; reading: not read"
+  }
+ ]
+}

@@ -234,3 +234,31 @@ def test_bm9_the_panel_of_the_example() -> None:
     print("BM9", v, "smallest with 20 g", min(sized.values()))
     assert v["box_3_sigma_g"] == pytest.approx(3 * v["box_rms_g"], rel=1e-12) and v["shock_box_g"] <= v["shock_bound_g"]
     assert (v["acceleration_g"] > cp.ACC) == (v["margin"] < min(sized.values())) and v["margin"] >= 1.0
+
+
+def test_bm10_a_face_that_moves_with_a_body() -> None:
+    """Found by demonstrator A (docs/foundations/prereg/FD_V08_demonstrators.md): a rigid face with a mass at a point beside it. All modes against the
+    solution with the whole matrices, and the whole mass; the stress of the sheet and the motion of the box came out as if the box stood still."""
+    from toporlogy.fem.mesh.mesh import box
+    from toporlogy.fem.mesh.model import Elastic, ElasticModel
+    from toporlogy.fem.modal_analysis import structural_model
+    m = ElasticModel(box(3, 1, 1, 60.0, 10.0, 5.0, "H8"), Elastic(70e3, 0.33, rho=2.7e-9)).fix("left")
+    m.remote("P", "right", [80.0, 5.0, 12.0]).mass_remote("P", 2e-4, 0.05)
+    s, p = structural_model(m), m.points["P"].first
+    assert s.follow is not None and p not in s.free
+    K, M = s.K.toarray(), s.M.toarray()
+    lam, Phi = eigh(K, M)
+    f = np.array([1.0, 60.0, 0.5 * (np.sqrt(lam[2]) + np.sqrt(lam[3])) / (2 * np.pi)])
+    off = []
+    for axis in range(3):
+        r = s.rigid()[:, axis]
+        b = base_motion(lambda q: np.linalg.solve(K, q), s.whole, r, s.free, lam, Phi, 0.0, s.follow)
+        qu, qa = b.coordinates(f)
+        for i, w in enumerate(2 * np.pi * f):
+            u = np.asarray(s.follow @ np.linalg.solve(K - w ** 2 * M, -(s.follow.T @ (s.whole @ r))))
+            off.append(float(np.abs(b.displacement @ qu[:, i] - u).max() / np.abs(u).max()))
+            off.append(float(np.abs(b.acceleration @ qa[:, i] - (r - w ** 2 * u)).max() / np.abs(r - w ** 2 * u).max()))
+        moved = abs(float((b.acceleration @ qa[:, 1])[p + axis]) - 1.0)
+        assert b.total_mass == pytest.approx(60 * 10 * 5 * 2.7e-9 + 2e-4, rel=1e-9) and moved > 1e-6
+    print("BM10", max(off), "Hz", np.sqrt(lam[:3]) / 2 / np.pi)
+    assert max(off) < 1e-9

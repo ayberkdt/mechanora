@@ -22,23 +22,35 @@ from typing import Any
 import numpy as np
 import torch
 
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response, meaning_of_parts
 
-__all__ = ["Functional", "WeightedSum", "Ratio", "Shifted", "Displacement"]
+__all__ = ["Functional", "WeightedSum", "Ratio", "Shifted", "Displacement", "quotient"]
 
 
 class Functional(Response):
-    """A response from ``fn(ctx) -> scalar tensor``; ``needs`` as for :class:`Response` (``{"u"}`` = state)."""
+    """A response from ``fn(ctx) -> scalar tensor``; ``needs`` as for :class:`Response` (``{"u"}`` = state).
+    ``meaning``: what it is; without it its dimension is not known and it is taken for smooth
+    (:func:`~toporlogy.optimization.contract.check_responses` looks)."""
 
     def __init__(self, fn: Callable[[EvalContext], torch.Tensor], name: str = "functional",
-                 needs: frozenset[str] | set[str] | Sequence[str] = frozenset()) -> None:
-        self.fn, self.name, self.needs = fn, name, frozenset(needs)
+                 needs: frozenset[str] | set[str] | Sequence[str] = frozenset(),
+                 meaning: Meaning | None = None) -> None:
+        self.fn, self.name, self.needs, self.meaning = fn, name, frozenset(needs), meaning or Meaning()
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
         v = self.fn(ctx)
         if v.dim() != 0:
             raise ValueError(f"{self.name}: the function must return a scalar tensor, got shape {tuple(v.shape)}")
         return v
+
+
+def quotient(a: str, b: str) -> str:
+    """The dimension of one quantity over another, in words: ``energy/mass``; empty when one is not known."""
+    if not a or not b or b == "1":
+        return a if b == "1" else ""
+    if a == b:
+        return "1"
+    return f"{a}/{b.translate(str.maketrans('*/', '/*'))}".replace("/1*", "*")
 
 
 def _union(responses: Sequence[Response]) -> frozenset[str]:
@@ -66,13 +78,14 @@ class WeightedSum(Response):
             raise ValueError(f"{len(self.weights)} weights for {len(self.responses)} responses")
         if not (references is None or references == "first" or len(references) == len(self.responses)):
             raise ValueError("references: None, 'first' or one number per response")
-        self._given = references
+        self.given, self.not_the_model = references, ("references",)
         self.needs = _union(self.responses)
+        self.meaning = meaning_of_parts(self.responses, None if references is None else "1")
         self.name = name or "sum_" + "_".join(r.name for r in self.responses)
         self.reset_scale()
 
     def reset_scale(self) -> None:
-        g = self._given
+        g = self.given
         self.references: list[float] | None = ([1.0] * len(self.responses) if g is None else
                                                None if g == "first" else [float(v) for v in g])
 
@@ -93,6 +106,8 @@ class Ratio(Response):
     def __init__(self, numerator: Response, denominator: Response, name: str | None = None) -> None:
         self.numerator, self.denominator = numerator, denominator
         self.needs = _union([numerator, denominator])
+        self.meaning = meaning_of_parts([numerator, denominator],
+                                 quotient(numerator.meaning.quantity, denominator.meaning.quantity))
         self.name = name or f"{numerator.name}_per_{denominator.name}"
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
@@ -107,7 +122,7 @@ class Shifted(Response):
 
     def __init__(self, response: Response, scale: float = 1.0, offset: float = 0.0, name: str | None = None) -> None:
         self.response, self.scale, self.offset = response, float(scale), float(offset)
-        self.needs = frozenset(response.needs)
+        self.needs, self.meaning = frozenset(response.needs), response.meaning
         self.name = name or f"{response.name}_shifted"
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
@@ -132,6 +147,7 @@ class Displacement(Response):
     """
 
     needs = frozenset({"u"})
+    meaning = Meaning("length")
 
     def __init__(self, dofs: Any, weights: Any = None, case: int = 0, name: str = "displacement") -> None:
         self.dofs = np.asarray(dofs, np.int64).reshape(-1)

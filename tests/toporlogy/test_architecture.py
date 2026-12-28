@@ -228,3 +228,15 @@ def test_every_signed_distance_solid_is_a_geometry_shape() -> None:
             if cls.__module__ == mod.__name__ and "sdf" in vars(cls) and not issubclass(cls, Shape):
                 bad.append(f"{cls.__module__}.{cls.__qualname__}")
     assert not bad, bad
+
+
+def test_only_functions_of_the_oldest_numpy() -> None:
+    """NumPy 1.26 is supported; these names came with 2.x and are found only where it is installed."""
+    newer = {"trapezoid", "concat", "permute_dims", "matrix_transpose", "vecdot", "vecmat", "matvec", "unique_values",
+             "unique_counts", "unique_inverse", "unique_all", "isdtype", "unstack", "cumulative_sum", "cumulative_prod",
+             "bitwise_count", "astype", "acos", "acosh", "asin", "asinh", "atan", "atan2", "atanh"}
+    bad = [f"{path.relative_to(REPO)}:{node.lineno} np.{node.attr}" for path in sorted(SRC.rglob("*.py"))
+           for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+           if isinstance(node, ast.Attribute) and node.attr in newer and isinstance(node.value, ast.Name)
+           and node.value.id in ("np", "numpy")]
+    assert not bad, bad

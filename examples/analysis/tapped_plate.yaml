@@ -1,0 +1,29 @@
+# A free aluminium plate, hung on threads and tapped with a hammer at a corner: are the modes that were measured those
+# that are calculated, and which stiffness would make them agree? The table was made by a program from a plate with
+# E = 66 GPa (tests/toporlogy/test_modal_test.py --write); with a real one, "kind" is measured.
+name: tapped_plate
+units: {length: mm, force: N}
+part: {type: extruded, outline: {type: rectangle, lo: [0, 0], hi: [300, 200]}, height: 4}
+mesh: {size: 20, element: H8, thin: true}
+material: {E: 70 GPa, nu: 0.33, rho: 2700 kg/m^3}
+modes: 16
+modal_test:
+  tapped:
+    kind: synthetic
+    data: tapped_plate.csv
+    time: t
+    forces: {hammer: {column: F, at: [10, 10, 4], along: -z, unit: N}}
+    sensors:
+      a1: {at: [10, 10, 4], along: z, unit: m/s^2}
+      a2: {at: [150, 10, 4], along: z, unit: m/s^2}
+      a3: {at: [290, 10, 4], along: z, unit: m/s^2}
+      a4: {at: [10, 100, 4], along: z, unit: m/s^2}
+      a5: {at: [200, 120, 4], along: z, unit: m/s^2}
+      a6: {at: [290, 190, 4], along: z, unit: m/s^2}
+      a7: {at: [100, 190, 4], along: z, unit: m/s^2}
+    taps: {length: 0.25 s, decay: 0.08 s}
+    band: [150 Hz, 800 Hz]
+    hold_out: [a5]                            # takes no part in the fit; its response is predicted
+    update: {material.E: 0.1}                 # known to ten per cent
+limits: [{modal_test: tapped, within: 0.05, mac: 0.9}]
+output: {folder: runs}

@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.solvers_modal_test_fit_modes",
+ "summary": "The modes in a ``band`` of frequencies (module notes). ``order``: 0 if the motions are displacements, 1 for velocities, 2 for accelerations. ``most``: modes that are looked for.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.modal_test.fit_modes"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-SCHWARZ-1978",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "whether a mode is worth its numbers; reading: not read"
+  },
+  {
+   "reference_id": "REF-GOLUB-PEREYRA-1973",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "residues eliminated from the search for the poles; reading: not read"
+  }
+ ]
+}

@@ -154,3 +154,51 @@ def beside(s, case: str, there: dict[str, np.ndarray]) -> dict[str, float]:
     if "plastic" in there:
         out["plastic strain"] = off(s.plastic_strain(case).mean(axis=1), there["plastic"])
     return out
+
+
+# ------------------------------------------------------------------------------------------------- bricks of 20 nodes
+_TWENTY = ((0, 0, 0), (2, 0, 0), (2, 2, 0), (0, 2, 0), (0, 0, 2), (2, 0, 2), (2, 2, 2), (0, 2, 2), (1, 0, 0), (2, 1, 0), (1, 2, 0), (0, 1, 0), (1, 0, 2),
+           (2, 1, 2), (1, 2, 2), (0, 1, 2), (0, 0, 1), (2, 0, 1), (2, 2, 1), (0, 2, 1))
+
+
+def bricks20(cells, shape) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """C3D20 cells of the unit cube moved by ``shape(a, b, c)``, an element that this library does not have: nodes (n, 3), elements
+    (m, 20) counted from 0, and the places of the nodes in the cube."""
+    n = [2 * k + 1 for k in cells]
+    grid = np.array([(i, j, k) for k in range(n[2]) for j in range(n[1]) for i in range(n[0]) if i % 2 + j % 2 + k % 2 < 2])
+    number = -np.ones(n, int)
+    number[tuple(grid.T)] = np.arange(len(grid))
+    el = np.array([[number[i + a, j + b, k + c] for a, b, c in _TWENTY] for k in range(0, n[2] - 1, 2) for j in range(0, n[1] - 1, 2)
+                   for i in range(0, n[0] - 1, 2)])
+    at = grid / (np.array(n) - 1.0)
+    return np.column_stack(shape(*at.T)), el, at
+
+
+def load_of(folder: Path, X, el, sets, material, held, moved, steps: int, before=None) -> np.ndarray:
+    """The force of a set of nodes that is moved step by step with large displacements, C3D20R: ``moved`` = (set, direction 1 to 3,
+    way), in ``steps`` equal steps; the force of all its nodes in that direction after each. ``before``: stresses along x at the
+    points (n, 3) as initial conditions; the first force is then that of a step in which nothing moves."""
+    name, comp, way = moved
+    out = ["*NODE, NSET=NALL", *(f"{i + 1}, {x:.12e}, {y:.12e}, {z:.12e}" for i, (x, y, z) in enumerate(X)), "*ELEMENT, TYPE=C3D20R, ELSET=EVERY"]
+    for i, e in enumerate(el + 1):
+        out += [f"{i + 1}, " + ", ".join(map(str, e[:15])) + ",", ", ".join(map(str, e[15:]))]
+    for k, on in sets.items():
+        out += [f"*NSET, NSET={k}", *(str(i + 1) for i in np.flatnonzero(on))]
+    out += ["*MATERIAL, NAME=M", *material, "*SOLID SECTION, ELSET=EVERY, MATERIAL=M"]
+    if before is not None:
+        g = 1.0 / np.sqrt(3.0)
+        out.append("*INITIAL CONDITIONS, TYPE=STRESS")
+        for p, (r, s, t) in enumerate((a, b, c) for c in (-g, g) for b in (-g, g) for a in (-g, g)):
+            corner = np.array([[a, b, c] for a, b, c in _TWENTY[:8]]) - 1.0
+            N = np.prod(1.0 + corner * [r, s, t], axis=1) / 8.0
+            v = before(np.einsum("a,eai->ei", N, X[el[:, :8]]))
+            out += [f"{i + 1}, {p + 1}, {q:.12e}, 0., 0., 0., 0., 0." for i, q in enumerate(v)]
+    out += ["*BOUNDARY", *held]
+    ask = [f"*NODE PRINT, NSET={name}, TOTALS=ONLY", "RF", "*END STEP"]
+    if before is not None:
+        out += ["*STEP, NLGEOM", "*STATIC", "*BOUNDARY", f"{name}, {comp}, {comp}, 0.", *ask]
+    out += ["*STEP, NLGEOM, INC=100000", "*STATIC, DIRECT", f"{1.0 / steps:.12e}, 1.", "*BOUNDARY", f"{name}, {comp}, {comp}, {way}", *ask]
+    p = folder / "bricks.inp"
+    p.write_text("\n".join(out) + "\n")
+    run(p)
+    return np.array([float(v.split()[comp - 1]) for v in re.findall(r"total force[^\n]*\n\s*\n([^\n]*)\n", p.with_suffix(".dat").read_text())])

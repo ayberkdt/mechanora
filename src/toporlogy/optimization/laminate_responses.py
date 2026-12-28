@@ -40,7 +40,7 @@ from toporlogy.optimization.aggregates import pnorm
 from toporlogy.optimization.laminate_design import LaminateModel, LaminatePhysics, ZoneSections
 from toporlogy.optimization.laminate_failure import PLY_CRITERIA, failure_modes, mode_indices
 from toporlogy.optimization.local import Aggregated, LocalField
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response
 from toporlogy.optimization.study import Constraint
 
 __all__ = ["laminate_state", "LaminateMass", "PlyIndex", "LayerIndex", "ply_constraints", "InterlaminarIndex",
@@ -87,6 +87,7 @@ class LaminateMass(Response):
     """Mass of the plies, ∫∫ρ dz dA, plus ``extra`` (a constant)."""
 
     name = "mass"
+    meaning = Meaning("mass")
 
     def __init__(self, extra: float = 0.0) -> None:
         self.extra = float(extra)
@@ -95,7 +96,8 @@ class LaminateMass(Response):
         model, s = laminate_state(ctx, "LaminateMass")
         if s.I is None:
             raise ValueError("a mass needs the density rho of every ply material")
-        return (s.I[:, 0] * torch.from_numpy(model.areas)).sum() + self.extra
+        m = (s.I[:, 0] * torch.from_numpy(model.areas)).sum() + self.extra
+        return m if m.requires_grad else m + 0.0 * ctx.E.sum()     # no thickness is designed: a derivative of zero
 
 
 class _PlyField(LocalField):
@@ -136,6 +138,9 @@ class PlyIndex(_PlyField):
         if modes not in ("max", "all"):
             raise ValueError(f"modes: max | all, got {modes!r}")
         self.criterion, self.alpha, self.modes = criterion, float(alpha), modes
+        if criterion == "hashin":
+            self.meaning = Meaning("1", "kinks", "where a stress changes its sign" + (
+                "" if modes == "all" else " or two ways of failing are equally near"), ("ways_of_failing_alone",))
 
     def mode_names(self, model: LaminateModel) -> tuple[str, ...]:
         s = next(x.material.strength for y in model.layups for x in y.listed if x.material.strength is not None)
@@ -342,29 +347,68 @@ class DelaminationIndex(_PlyField):
         return out
 
 
+def membrane_forces(ctx: EvalContext, s: ZoneSections, cases: Sequence[int] | None) -> list[tuple[int, torch.Tensor]]:
+    """(load case, N (ne, 4, 3) at the Gauss points) of the solved state, with the temperature of the case taken
+    out."""
+    model, C, out = ctx.physics.model, ctx.physics.model.elements(s.C), []
+    assert ctx.U is not None
+    T = ctx.physics.temperatures(ctx.U.shape[1])
+    for c in _cases(ctx, cases):
+        N = torch.einsum("eij,eqj->eqi", C[:, :3], model.shell.strains(ctx.U[:, c], "gauss"))
+        if T is not None and s.rT is not None:
+            N = N - model.elements(s.rT[:, :3] @ torch.stack([T[0][c], T[1][c]]))[:, None]
+        out.append((c, N))
+    return out
+
+
 class FrequencyRatio(Response):
-    """p-norm of (f_min/f_i)² over the ``n_modes`` lowest frequencies [cycles per unit time]. ``last``: the frequencies
-    of the last evaluation."""
+    """p-norm of (f_min/f_i)² over the ``n_modes`` lowest frequencies [cycles per unit time]. ``under``: load cases
+    whose membrane forces, those of their temperatures included, act while the shell vibrates; the frequencies of all of
+    them count. Compression lowers them, and where a case has buckled the shell f² is negative; from a quarter of f_min²
+    on downwards the ratio goes on as a straight line, so that it has a slope there, too. ``last``: the frequencies of
+    the last evaluation (of all these cases, a negative one for f² < 0)."""
 
     name = "frequency_ratio"
 
-    def __init__(self, f_min: float, n_modes: int = 6, p: float = 8.0) -> None:
+    def __init__(self, f_min: float, n_modes: int = 6, p: float = 8.0, under: Sequence[int] | None = None) -> None:
         if not f_min > 0 or n_modes < 1 or not p >= 1:
             raise ValueError("f_min > 0, n_modes >= 1 and p >= 1 are required")
         self.f_min, self.n_modes, self.p = float(f_min), int(n_modes), float(p)
+        self.under = None if under is None else [int(c) for c in under]
+        if self.under is not None:
+            self.needs = frozenset({"u"})
+        self.meaning = Meaning("1", assumes=("linear_vibration", "whole_clusters", *(
+            () if under is None else ("straight_before_it_buckles",))))
         self.last = np.zeros(0)
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
         model, s = laminate_state(ctx, "FrequencyRatio")
         if s.I is None:
             raise ValueError("frequencies need the density rho of every ply material")
-        C, I = model.elements(s.C), model.elements(s.I)
-        w, phi = model.shell.modes(self.n_modes, C=C.detach().numpy(), I=I.detach().numpy())
+        C, I, sh = model.elements(s.C), model.elements(s.I), model.shell
+        if self.under is not None:
+            return self._loaded(ctx, s, C, I)
+        w, phi = sh.modes(self.n_modes, C=C.detach().numpy(), I=I.detach().numpy())
         self.last = w / (2.0 * np.pi)
         if not w[0] > 0:
             raise ValueError("the shell has a rigid motion: a lowest frequency needs supports")
-        lam = model.shell.stiffness_form(C, phi) / model.shell.mass_form(I, phi)
+        lam = sh.stiffness_form(C, phi) / sh.mass_form(I, phi)
         return pnorm((2.0 * np.pi * self.f_min) ** 2 / lam, self.p)
+
+    def _loaded(self, ctx: EvalContext, s: ZoneSections, C: torch.Tensor, I: torch.Tensor) -> torch.Tensor:
+        sh, last, out = ctx.physics.model.shell, [], []
+        for _, N in membrane_forces(ctx, s, self.under):
+            w, phi = sh.modes(self.n_modes, C=C.detach().numpy(), I=I.detach().numpy(), N=N.detach().numpy())
+            last.append(w / (2.0 * np.pi))
+            out.append((sh.stiffness_form(C, phi) + sh.geometric_form(N, phi)) / sh.mass_form(I, phi))
+        self.last = np.sort(np.concatenate(last))
+        return pnorm(self.ratio(torch.cat(out)), self.p)
+
+    def ratio(self, lam: torch.Tensor) -> torch.Tensor:
+        """What a square of a circular frequency counts (class notes)."""
+        least = (2.0 * np.pi * self.f_min) ** 2
+        x = lam / least
+        return torch.where(x > 0.25, 1.0 / x.clamp_min(0.25), 4.0 + 16.0 * (0.25 - x))
 
 
 class BucklingRatio(Response):
@@ -374,6 +418,7 @@ class BucklingRatio(Response):
 
     name = "buckling_ratio"
     needs = frozenset({"u"})
+    meaning = Meaning("1", assumes=("perfect_shape", "straight_before_it_buckles", "one_load_factor"))
 
     def __init__(self, factor: float = 1.0, n_modes: int = 4, p: float = 8.0,
                  cases: Sequence[int] | None = None) -> None:
@@ -383,16 +428,8 @@ class BucklingRatio(Response):
         self.last: list[np.ndarray] = []
 
     def membrane_forces(self, ctx: EvalContext, s: ZoneSections) -> list[tuple[int, torch.Tensor]]:
-        """(load case, N (ne, 4, 3) at the Gauss points) with the temperature of the case taken out."""
-        model, C, out = ctx.physics.model, ctx.physics.model.elements(s.C), []
-        assert ctx.U is not None
-        T = ctx.physics.temperatures(ctx.U.shape[1])
-        for c in _cases(ctx, self.cases):
-            N = torch.einsum("eij,eqj->eqi", C[:, :3], model.shell.strains(ctx.U[:, c], "gauss"))
-            if T is not None and s.rT is not None:
-                N = N - model.elements(s.rT[:, :3] @ torch.stack([T[0][c], T[1][c]]))[:, None]
-            out.append((c, N))
-        return out
+        """:func:`membrane_forces` of the cases of this response."""
+        return membrane_forces(ctx, s, self.cases)
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
         model, s = laminate_state(ctx, "BucklingRatio")
@@ -413,6 +450,7 @@ class DisplacementRatio(Response):
 
     name = "displacement_ratio"
     needs = frozenset({"u"})
+    meaning = Meaning("1")
 
     def __init__(self, dofs: Any, limit: float, p: float = 8.0, cases: Sequence[int] | None = None) -> None:
         self.dofs = np.atleast_1d(np.asarray(dofs, np.int64))

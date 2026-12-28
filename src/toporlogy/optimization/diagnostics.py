@@ -4,12 +4,16 @@ optimality measure of a returned design (docs/olcumler/dogrulama_turu.md §4).""
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+import math
 from typing import Any
 
 import numpy as np
+from scipy.optimize import linprog
 import torch
 
-__all__ = ["gradcheck", "study_gradcheck", "grey_fraction", "field_symmetry", "kkt_estimate"]
+__all__ = ["ConvexBounds", "convex_bounds", "gradcheck", "study_gradcheck", "grey_fraction", "field_symmetry",
+           "kkt_estimate"]
 
 
 def gradcheck(fn: Callable[[torch.Tensor], torch.Tensor], x: np.ndarray, n_dirs: int = 4, h: float = 1e-6,
@@ -96,7 +100,7 @@ def field_symmetry(domain: Any, fields: Mapping[str, np.ndarray], axis: Any, coo
 
 
 def kkt_estimate(x: np.ndarray, df0: np.ndarray, g: np.ndarray, dg: np.ndarray, active_tol: float = 1e-3,
-                 bound_tol: float = 1e-9) -> dict[str, Any]:
+                 bound_tol: float = 1e-9, f0: float = 0.0) -> dict[str, Any]:
     """First-order optimality of ``x`` for min f0 s.t. g ≤ 0, 0 ≤ x ≤ 1, with multipliers found here.
 
     Constraints with g_j ≥ −``active_tol`` are treated as active and get λ_j ≥ 0 minimising
@@ -105,6 +109,10 @@ def kkt_estimate(x: np.ndarray, df0: np.ndarray, g: np.ndarray, dg: np.ndarray, 
     with only its infeasible sign kept at a bound: r_i < 0 at x_i = 0 and r_i > 0 at x_i = 1 count) and the
     constraint violation max(g, 0). Unlike ``Result.kkt_residual`` it needs no optimizer multipliers and belongs to
     ``x`` itself; it is a lower estimate of the KKT residual with the optimizer's own multipliers.
+
+    Where the gradient itself goes to zero, at an optimum inside the box, max|∇f0| is no measure. With the value ``f0``
+    the stationarity is taken over max(max|∇f0|, |f0| / n): for a response that goes with the design, such as a
+    compliance or a volume, the mean of |∇f0| is about |f0| / n.
 
     Returns {"residual", "stationarity", "violation", "multipliers" (m,), "active" (m,) bool}.
     """
@@ -123,8 +131,57 @@ def kkt_estimate(x: np.ndarray, df0: np.ndarray, g: np.ndarray, dg: np.ndarray, 
         lam[active] = nonnegative_least_squares(dg[active][:, inner].T, -df0[inner])
     r = df0 + lam @ dg
     r = np.where(lo, np.minimum(r, 0.0), np.where(hi, np.maximum(r, 0.0), r))
-    scale = max(float(np.max(np.abs(df0))), 1e-300) if df0.size else 1.0
+    scale = max(float(np.max(np.abs(df0))), abs(float(f0)) / df0.size, 1e-300) if df0.size else 1.0
     stat = float(np.max(np.abs(r))) / scale if r.size else 0.0
     viol = float(max(np.max(g), 0.0)) if g.size else 0.0
     return {"residual": max(stat, viol), "stationarity": stat, "violation": viol, "multipliers": lam,
             "active": active}
+
+
+@dataclass(frozen=True)
+class ConvexBounds:
+    """What the values and gradients at one design say about **all** designs of a convex problem.
+
+    ``lower``: no design that meets the constraints has a smaller objective (−inf when the linearised constraints cannot
+    be met). ``violation``: at every design some constraint is violated by at least this much; above zero the problem
+    has no solution. Both come from f(y) ≥ f(x) + ∇f(x)·(y − x), which holds for convex f; for others they only tell
+    about the tangents at x. ``exact``: the best bounds that these tangents give, not just valid ones."""
+
+    lower: float
+    violation: float
+    exact: bool
+
+
+def convex_bounds(x: np.ndarray, f0: float, df0: np.ndarray, g: np.ndarray, dg: np.ndarray,
+                  most: int = 200_000) -> ConvexBounds:
+    """:class:`ConvexBounds` of min f0 s.t. g ≤ 0, 0 ≤ x ≤ 1 from one evaluation at ``x``: two linear programs, or,
+    above ``most`` entries in ``dg``, their duals at the multipliers of :func:`kkt_estimate` and at the share of every
+    violation, which are valid as well."""
+    x, df0 = (np.asarray(v, float).reshape(-1) for v in (x, df0))
+    g = np.atleast_1d(np.asarray(g, float)).reshape(-1)
+    dg = np.asarray(dg, float).reshape(len(g), -1)
+    lo, hi = -x, 1.0 - x
+
+    def dual(r: np.ndarray) -> float:
+        """Smallest r·d in the box."""
+        return float(np.minimum(r * lo, r * hi).sum())
+    if not len(g):
+        return ConvexBounds(f0 + dual(df0), 0.0, True)
+    size = max(float(np.abs(df0).max()), 1e-300)
+    if dg.size <= most:
+        A = np.hstack([dg, -np.ones((len(g), 1))])
+        t = linprog(np.r_[np.zeros(x.size), 1.0], A_ub=A, b_ub=-g, method="highs",
+                    bounds=[*zip(lo, hi, strict=True), (0.0, None)])
+        left = float(t.fun) if t.status == 0 else 0.0
+        if left > 1e-12 * max(1.0, float(np.abs(g).max())):
+            return ConvexBounds(-math.inf, left, True)
+        q = linprog(df0 / size, A_ub=dg, b_ub=-g, bounds=[*zip(lo, hi, strict=True)], method="highs")
+        if q.status == 0:
+            return ConvexBounds(f0 + size * float(q.fun), 0.0, True)
+    lam = np.asarray(kkt_estimate(x, df0, g, dg)["multipliers"])
+    share = np.maximum(g, 0.0)
+    left = 0.0
+    if share.sum() > 0.0:
+        share = share / share.sum()
+        left = max(0.0, float(share @ g) + dual(share @ dg))
+    return ConvexBounds(f0 + float(lam @ g) + dual(df0 + lam @ dg), left, False)

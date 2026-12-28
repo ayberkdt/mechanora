@@ -1,0 +1,85 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.state_on_another_mesh",
+ "summary": "elastic strain moved, eps_p = eps_p(x) + dev(eps(u) - eps(x)) where the material has yielded, Fp = exp(-e) F; then one step at constant loads",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.transfer.transfer_state"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.reset"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.fingerprint"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.checkpoint"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.restore"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.calm"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.gradients"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.stress_there"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.normal_stresses"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.run"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.meshes_of_the_unloaded_shape",
+   "kind": "intended_use",
+   "description": "Both meshes are drawn on the unloaded shape of the same part. Otherwise: A part whose cells are strongly distorted needs a mesh of its present shape, and laws that start from there.",
+   "checker": null
+  },
+  {
+   "id": "A.isotropic_stiffness",
+   "kind": "analytic",
+   "description": "The stiffness is the same in all directions. Otherwise: Rolled, printed, cast and fibrous materials are stiffer in one direction than in another.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: an L with a sharp corner, a block of two materials with a temperature, a ring; T6, T10, H8, Q9 cells. Not shown: Right after the change the state differs by 2 to 6 per cent on these meshes. Nothing is moved for a law whose crack band differs from cell to cell."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.state_on_another_mesh#main",
+   "proposition": "A history that changes its mesh on the way goes on as if it had used the new mesh from the start, up to an error that falls with the cells and that the change itself reports.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2]",
+      "test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Chaboche]",
+      "test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Drucker-Prager]",
+      "test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Perzyna]",
+      "test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[creep]",
+      "test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, plane stress]",
+      "test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, large]",
+      "test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, large, plane strain]",
+      "test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, large, plane stress]",
+      "test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Perzyna, large]",
+      "test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[pores, large]",
+      "test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[viscoelastic, large]",
+      "test_state_transfer.py::test_ts4_a_finer_mesh_goes_on[small]",
+      "test_state_transfer.py::test_ts4_a_finer_mesh_goes_on[large]",
+      "test_state_transfer.py::test_ts4_a_finer_mesh_goes_on[plane stress]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

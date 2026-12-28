@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimization_fail_safe_fail_safe_compliance",
+ "summary": "References ---------- .. [zhou_fleury_2016] M. Zhou, R. Fleury (2016). Fail-safe topology optimization. Structural and Multidisciplinary Optimization 54(5):1225-1243. doi:10.1007/s00158-016-1507-1. (p",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.fail_safe.FailSafeCompliance.per_damage"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-ZHOU-FLEURY-2016",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "patches without overlap; record and abstract, text not read; reading: abstract only"
+  },
+  {
+   "reference_id": "REF-JANSEN-2014",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "local damage model: a patch lost at every position, worst compliance minimised; record and abstract, text not read; reading: abstract only"
+  }
+ ]
+}

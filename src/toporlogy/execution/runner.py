@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import time
 from collections.abc import Callable, Sequence
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -12,8 +13,21 @@ import numpy as np
 
 from toporlogy.configuration.build import Setup
 from toporlogy.configuration.history_build import HistorySetup
+from toporlogy.configuration.units import UnitSystem
 from toporlogy.core.verdict import RETURNED_DESIGN, constraint_entry
 from toporlogy.execution.runs import flags_of, status_of, verdict_of, write_resolved
+
+
+def response_rows(study: Any, units: UnitSystem | None, names: Sequence[str]) -> list[dict[str, Any]]:
+    """What the responses of a study are (:func:`toporlogy.optimization.contract.describe_responses`), for
+    ``summary.json``: the dimension, its unit in the file's units, where the derivative is missing, and the assumptions
+    by their names."""
+    from toporlogy.optimization.contract import describe_responses
+    rows = describe_responses(study)
+    return [{"name": n, "role": r.role, "quantity": r.meaning.quantity,
+             "unit": "" if units is None else units.unit_of(r.meaning.quantity), "derivative": r.meaning.derivative,
+             "where": r.meaning.where, "assumes": list(r.meaning.assumes)}
+            for r, n in zip(rows, [rows[0].name, *names], strict=True)]
 
 
 def run_setup(setup: Setup, folder: str | Path, progress: Callable[[int, dict[str, Any]], None] | None = None,
@@ -59,8 +73,31 @@ def run_setup(setup: Setup, folder: str | Path, progress: Callable[[int, dict[st
     x0 = st.perturbed_start(run["start"], int(run["seed"])) if run.get("start") else setup.info.get("start_design")
     res = st.run(x0, max_iter=int(run["max_iter"]), tol=float(run["tol"]), callback=cb,
                  feasibility_tol=float(run["feasibility_tol"]), checkpoint=str(ck) if every > 0 else None,
-                 checkpoint_every=every, resume=str(ck) if resume else None)
+                 checkpoint_every=every, resume=str(ck) if resume else None,
+                 kkt_tol=None if run.get("kkt_tol") is None else float(run["kkt_tol"]))
     ftol = float(run["feasibility_tol"])
+    again = next((p for p in r["post"] or [] if p["type"] == "returned_part" and int(p.get("rounds") or 1) > 1), None)
+    rounds: list[dict[str, Any]] = []
+    if again is not None:
+        from toporlogy.configuration.mesh_post import limits_of_the_part, local_corrections
+        from toporlogy.optimization.returned_part import hold_on_the_part, returned_part
+        st.recorder.go_on = True
+
+        last: list[Any] = []
+
+        def on_the_part(part: Any) -> dict[str, float]:
+            last[:] = [limits_of_the_part(r, part.mesh, float(again["within"]))]
+            return {n: last[0].value(n) for n in last[0].meshes[-1]}
+        held = hold_on_the_part(
+            st, on_the_part, rounds=int(again["rounds"]), within=float(again["within"]), first=res,
+            factors=lambda q, _: local_corrections(st, q.x, last[0]),
+            draw=lambda study, x: returned_part(study, x, again["level"], again["degree"], pieces=again["pieces"]),
+            later=None if again.get("iterations") is None else {"max_iter": int(again["iterations"])},
+            max_iter=int(run["max_iter"]), tol=float(run["tol"]), callback=cb, feasibility_tol=ftol,
+            kkt_tol=None if run.get("kkt_tol") is None else float(run["kkt_tol"]))
+        res, rounds = held.result, [{**asdict(q), "taken": i == held.best} for i, q in enumerate(held.rounds)]
+        st.recorder.finish(res)
+    units = None if r.get("units") is None else UnitSystem.from_config(r["units"])
     phases = None
     if int(getattr(st.interp, "n_fields", 1)) > 1:      # several phases: grey share and volumes from the fractions
         from toporlogy.design.phases import phase_report
@@ -70,10 +107,11 @@ def run_setup(setup: Setup, folder: str | Path, progress: Callable[[int, dict[st
             for c, n in zip(st.constraints, setup.constraint_names, strict=True)]
     summary: dict[str, Any] = {
         "name": r["name"], "objective_name": st.objective.name, "objective": res.objective,
-        "objective_source": RETURNED_DESIGN, "constraints": cons, "iterations": res.iterations,
+        "objective_source": RETURNED_DESIGN, "constraints": cons, "model": res.model,
+        "responses": response_rows(st, units, setup.constraint_names), "iterations": res.iterations,
         "max_iter": int(run["max_iter"]), "converged": bool(res.converged), "termination": res.termination,
-        "max_violation": res.max_violation, "kkt_residual": res.kkt_residual, "stationarity": res.stationarity,
-        "seconds": res.seconds,
+        "max_violation": res.max_violation, "remaining_violation": res.remaining_violation,
+        "kkt_residual": res.kkt_residual, "stationarity": res.stationarity, "seconds": res.seconds,
         "grey_fraction": None if "variables" in setup.info else                  # numbers and not densities
         grey_fraction(res.xphys, st.domain.active) if phases is None else phases["grey_fraction"],
         "tol": float(run["tol"]),
@@ -81,6 +119,8 @@ def run_setup(setup: Setup, folder: str | Path, progress: Callable[[int, dict[st
         "post": {}}
     if phases is not None:
         summary["phases"] = phases
+    if rounds:
+        summary["rounds"] = rounds
     rep = setup.bc_report
     if rep is not None:
         summary["bc_check"] = {"errors": len(rep.errors), "warnings": len(rep.warnings),

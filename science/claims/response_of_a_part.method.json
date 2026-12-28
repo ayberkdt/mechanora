@@ -37,21 +37,21 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.response_of_a_part_1",
+   "id": "A.linear_vibration",
    "kind": "analytic",
-   "description": "linear",
+   "description": "The motion is so small, and the damping such, that the response is proportional to the load. Otherwise: Peaks bend over, frequencies depend on the amplitude, and responses to several loads do not add up.",
    "checker": null
   },
   {
-   "id": "A.response_of_a_part_2",
-   "kind": "analytic",
-   "description": "one loss factor or damping ratio for all modes",
+   "id": "A.one_damping_for_all_modes",
+   "kind": "empirical",
+   "description": "Every mode has the same damping ratio or loss factor. Otherwise: The height of a peak is inversely proportional to the damping of its mode, so an error there goes through in full.",
    "checker": null
   },
   {
-   "id": "A.response_of_a_part_3",
-   "kind": "analytic",
-   "description": "supports and loads on whole sides of pixels",
+   "id": "A.whole_sides_of_pixels",
+   "kind": "intended_use",
+   "description": "Supports and loads cover whole sides of pixels. Otherwise: A load on part of a side is spread over all of it.",
    "checker": null
   }
  ],

@@ -36,6 +36,7 @@ from scipy.linalg.blas import dasum
 
 from toporlogy.fem.elastic import checked_residual, matrix_norm1
 from toporlogy.fem.mechanisms import SolveResidualError
+from toporlogy.references import cite
 from toporlogy.solvers import pardiso
 from toporlogy.solvers.diagnostics import SYMMETRY_TOL, FactorReport
 from toporlogy.solvers.direct import DirectSolver
@@ -241,6 +242,13 @@ class Factorization:
         """X with A X = B, B (n,) or (n, k); residual-checked."""
         B = np.asarray(B, float)
         Bm = B.reshape(self.n, -1)
+        top = np.abs(Bm).max(axis=0, initial=0.0)
+        low = (top > 0.0) & (top < 1e-200)
+        if low.any():
+            # next to the smallest number a machine can write (the weight of a load case that does not count in a soft
+            # maximum, say) digits are lost on the way, and the check would call the matrix singular
+            size = np.where(low, top, 1.0)
+            return np.asarray((self.solve(Bm / size) * size).reshape(B.shape))
         if self._ordered:
             self.n_solves += 1
             return self._solve_ordered(Bm, False).reshape(B.shape)
@@ -299,6 +307,7 @@ def jacobi_scaled(A: sp.spmatrix) -> tuple[sp.csr_matrix, np.ndarray]:
     return sp.csr_matrix(S @ A @ S), s
 
 
+@cite("higham_tisseur_2000", note="the estimator inside SciPy")
 def condition_1norm(A: sp.spmatrix, factor: Factorization | None = None) -> float:
     """Estimate of κ₁(A) = ‖A‖₁ ‖A⁻¹‖₁ (Higham–Tisseur block estimator, :func:`scipy.sparse.linalg.onenormest`)."""
     A = sp.csr_matrix(A)

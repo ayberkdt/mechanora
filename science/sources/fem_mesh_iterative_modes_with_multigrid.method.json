@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_iterative_modes_with_multigrid",
+ "summary": "The ``n`` lowest pairs of K φ = λ M φ without a factorisation of K: (λ, φ with φᵀ M φ = 1, report). ``shift`` > 0 makes K + shift M definite where a body can move freely.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.iterative.modes_with_multigrid"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-KNYAZEV-2001",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the preconditioned residual as new direction; here the whole subspace is kept up to a size and not three blocks of it, because that form stopped at an error of 1e-7 to 1e-4; reading: not read"
+  }
+ ]
+}

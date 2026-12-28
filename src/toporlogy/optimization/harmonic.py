@@ -21,7 +21,7 @@ import torch
 
 from toporlogy.fem.harmonic import HarmonicElasticity
 from toporlogy.optimization.aggregates import aggregate
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response
 from toporlogy.references import cite
 
 __all__ = ["HarmonicResponse", "HARMONIC_AGGREGATES"]
@@ -54,6 +54,10 @@ class HarmonicResponse(Response):
             raise ValueError(f"{w.size} weights (>= 0) for {f.size} frequencies")
         self.model, self.frequencies, self.kind, self.parameter = model, f, kind, parameter
         self.dofs, self.base, self.weights, self.name = dofs, base, w, name
+        top = kind == "max"
+        self.meaning = Meaning("energy" if dofs is None else "length" if base is None else "time^2",
+                               "kinks" if top else "smooth", "where another frequency has the maximum" if top else "",
+                               ("linear_vibration",))
         self.coefficients = None if dofs is None else np.ones(len(dofs)) if coefficients is None else np.asarray(
             coefficients, float)
         self.case_weights = None if case_weights is None else np.asarray(case_weights, float).reshape(-1)

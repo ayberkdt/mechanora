@@ -194,7 +194,7 @@ def test_sw6_buckling_into_the_cells() -> None:
     assert iso_err <= 1e-12 and np.abs(turned[1] / turned[0] - 1).max() <= 1e-6
 
 
-# ------------------------------------------------------------------------------------------------- SW7 Allen
+# ------------------------------------------------------------------------------------------------- SW7 Allen [allen_1969]
 @pytest.mark.parametrize("core_bending", [
     pytest.param(False, id="as registered", marks=pytest.mark.xfail(strict=True, reason=(
         "pre-registered SW7 failed: face force 1.015 % > 1 %; the thin-face formula leaves out the bending stiffness of "

@@ -1,0 +1,276 @@
+TM1 1 -0.29285357321339234 5.684341886080802e-14 -2.439224999761791e-08 0.0 3.312671487140177e-15
+TM1 4 -0.292853550345626 5.684341886080802e-14 -1.5244836504280102e-09 0.0 0.53125
+FFFTM3 solid 0.9 0.5602238751103528 6.938893903907228e-14 0.1 4.820064064003799e-13
+TM3 solid None 0.6016226622659815 2.4513724383723456e-13 0.0 3.683879608828779e-13
+TM3 solid 0.0 0.0 0.0 1.0000000000000002 3.849149055188266e-16
+.TM3 stress 0.9 0.5602238751103528 6.938893903907228e-14 0.10000000000000026 4.959925336591152e-13
+TM3 stress None 0.6016226622659815 2.4513724383723456e-13 0.0 3.6950457591890876e-13
+TM3 stress 0.0 0.0 0.0 1.0000000000000022 2.557261520818437e-16
+.TM10 25 [1.31780523] 0.007580408053773346 0.008665483740553292 6.527537032973808e-14
+TM10 50 [1.31780523] 0.003059346890182452 0.004521061163764276 6.117585417485932e-14
+TM10 100 [1.31780523] 0.0016468400259886432 0.0014759900387585911 1.304531780711825e-13
+TM10 rates [1.309051811796999, 0.89352328054182]
+.TM11 [np.float64(0.046138253490084935), np.float64(0.02304159054125421), np.float64(0.011088368910918689)] [1.0017230852916887, 1.055193146254866] 0.04521832836309159 0.046138253490084935
+.F.
+=================================== FAILURES ===================================
+__________________________ test_tm1_pulled_and_colder __________________________
+tests/toporlogy/test_self_heating.py:57: in test_tm1_pulled_and_colder
+    assert np.abs(T - exact).max() < 1e-9 and np.abs(warm.states["free"].T - T0).max() < 1e-9 and worst(warm) < 1e-9
+E   AssertionError: assert (np.float64(5.684341886080802e-14) < 1e-09 and np.float64(0.0) < 1e-09 and 0.53125 < 1e-09)
+E    +  where np.float64(5.684341886080802e-14) = <built-in method max of numpy.ndarray object at 0x7fc647e22910>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7fc647e22910> = array([5.68434189e-14, 5.68434189e-14, 5.68434189e-14, 5.68434189e-14,\n       5.68434189e-14, 5.68434189e-14, 5.68434189e-14, 5.68434189e-14]).max
+E    +      where array([5.68434189e-14, 5.68434189e-14, 5.68434189e-14, 5.68434189e-14,\n       5.68434189e-14, 5.68434189e-14, 5.68434189e-14, 5.68434189e-14]) = <ufunc 'absolute'>((array([292.70714645, 292.70714645, 292.70714645, 292.70714645,\n       292.70714645, 292.70714645, 292.70714645, 292.70714645]) - 292.70714644965443))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +  and   np.float64(0.0) = <built-in method max of numpy.ndarray object at 0x7fc647cdf690>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7fc647cdf690> = array([0., 0., 0., 0., 0., 0., 0., 0.]).max
+E    +      where array([0., 0., 0., 0., 0., 0., 0., 0.]) = <ufunc 'absolute'>((array([293., 293., 293., 293., 293., 293., 293., 293.]) - 293.0))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +        and   array([293., 293., 293., 293., 293., 293., 293., 293.]) = HeatSolution(model=<toporlogy.fem.mesh.heat_model.HeatModel object at 0x7fc648128910>, T=array([293., 293., 293., 293...., 293., 293.]), power={'work': 1054668.1664791906}, t=2.0, stored=1054668.166478951, overshoot=0.0, bounds=(-inf, inf)).T
+E    +  and   0.53125 = worst(HeatHistory(model=<toporlogy.fem.mesh.heat_model.HeatModel object at 0x7fc648128910>, states={'pulled': HeatSolution(m...1906}, t=2.0, stored=1054668.166478951, overshoot=0.0, bounds=(-inf, inf))}, time_error={'pulled': None, 'free': None}))
+_______________ test_tm2_stiffer_without_time_for_heat[in turns] _______________
+tests/toporlogy/test_self_heating.py:75: in test_tm2_stiffer_without_time_for_heat
+    R = solid.reaction("right", "end")[0][0]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:1677: in reaction
+    c = self._c(case)
+        ^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:1613: in _c
+    raise ModelError(f"no load case {case!r}; there are {', '.join(self.names)}")
+E   toporlogy.fem.mesh.model.ModelError: no load case 'end'; there are last state, t = 0.999023
+_______________ test_tm2_stiffer_without_time_for_heat[together] _______________
+tests/toporlogy/test_self_heating.py:75: in test_tm2_stiffer_without_time_for_heat
+    R = solid.reaction("right", "end")[0][0]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:1677: in reaction
+    c = self._c(case)
+        ^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:1613: in _c
+    raise ModelError(f"no load case {case!r}; there are {', '.join(self.names)}")
+E   toporlogy.fem.mesh.model.ModelError: no load case 'end'; there are last state, t = 0.999023
+__________________________ test_tm12_point_of_perzyna __________________________
+tests/toporlogy/test_self_heating.py:312: in test_tm12_point_of_perzyna
+    law = AdiabaticPerzyna(K, G, Constant(sy, "Pa", "synthetic", positive=True), H, 1e-3, 100e6, 2.0, 1.0, rho,
+src/toporlogy/core/thermomechanics.py:102: in __init__
+    raise ValueError("specific_heat must be a PropertyFunction of the absolute temperature")
+E   ValueError: specific_heat must be a PropertyFunction of the absolute temperature
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_self_heating.py::test_tm1_pulled_and_colder - Ass...
+FAILED tests/toporlogy/test_self_heating.py::test_tm2_stiffer_without_time_for_heat[in turns]
+FAILED tests/toporlogy/test_self_heating.py::test_tm2_stiffer_without_time_for_heat[together]
+FAILED tests/toporlogy/test_self_heating.py::test_tm12_point_of_perzyna - Val...
+4 failed, 5 passed, 8 deselected in 28.73s
+
+=== second part of the first run, after the scale of the balance and the empty tangent were corrected ===
+TM1 1 -0.29285357321339234 5.684341886080802e-14 -2.439224999761791e-08 0.0 3.312671487140177e-15
+TM1 4 -0.292853550345626 5.684341886080802e-14 -1.5244836504280102e-09 0.0 3.0071541566719473e-13
+TM1 16 -0.2928535489164119 0.0 -9.526957001071423e-11 0.0 1.1714740608425263e-12
+.TM2 in turns -2.9076669365881678 8.419931418757187e-13 1.9895196601282805e-13 1.2699976441117584 6 3.7368207136979856e-15
+.TM2 together -2.9076669365881678 7.44542205666221e-11 1.8008039504024964e-11 1.2699976441117584 4 2.8382043039035173e-13
+.TM4 20 0.5446408144589341 [np.float64(0.06535761272249378), np.float64(0.02714153888586932)] -0.006189705286879232 6.757898477036349e-14 0.8325714285714285
+TM4 40 0.5446408144589341 [np.float64(0.03375897314456605), np.float64(0.014078928916178762)] -0.003190855849690366 7.094706922033336e-14 0.8325714285714285
+TM4 80 0.5446408144589341 [np.float64(0.017178056891267855), np.float64(0.007281886904956887)] -0.0016470600668964108 4.416536544879864e-14 0.8325714285714285
+TM4 rates [0.9469649396691995, 0.9511533425609194] 0.22943746676846577
+FTM5 0.005660863993502045 0.052793956948104626 2.0383781981951638e-10
+FTM6 heat 5.684341886080802e-14 part 1.7375005778180946e-12 0.7627573000852976 0.7627573000852976
+TM6 stress 0.0
+.TM8 {'in turns': (np.float64(751.2039589736661), 10, 1.5245095932972367e-14), 'together': (np.float64(751.203958973663), 4, 2.1385223330261654e-15)}
+FF
+=================================== FAILURES ===================================
+_____________________ test_tm4_layer_under_sudden_pressure _____________________
+tests/toporlogy/test_self_heating.py:130: in test_tm4_layer_under_sudden_pressure
+    assert max(off[-1]) < 0.01 and abs(u / there - 1) < 1e-3 and abs(math.log2(off[1][1] / off[2][1]) - 1) < 0.15 and alone > 0.1
+E   assert (np.float64(0.017178056891267855) < 0.01)
+E    +  where np.float64(0.017178056891267855) = max([np.float64(0.017178056891267855), np.float64(0.007281886904956887)])
+_____________________ test_tm5_viscous_heat_of_many_cycles _____________________
+tests/toporlogy/test_self_heating.py:147: in test_tm5_viscous_heat_of_many_cycles
+    assert abs(got / each - 1) < 0.01 and worst(warm) < 1e-9
+E   assert (np.float64(0.052793956948104626) < 0.01)
+E    +  where np.float64(0.052793956948104626) = abs(((np.float64(0.005959723403464068) / 0.005660863993502045) - 1))
+__________________________ test_tm8_strong_softening ___________________________
+tests/toporlogy/test_self_heating.py:214: in test_tm8_strong_softening
+    with pytest.raises(ModelError, match="does not get beyond"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ModelError
+__________________________ test_tm12_point_of_perzyna __________________________
+tests/toporlogy/test_self_heating.py:316: in test_tm12_point_of_perzyna
+    one = PartHistory(m, law).run({"pull": ramp()}, 0.005, {"end": 1.0})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/part_history.py:856: in run
+    path = self.hp.advance(t, min(step, t - self.t), at, dt_min=smallest, keep="last", watch=watch,
+src/toporlogy/fem/mesh/history.py:1680: in advance
+    res = load_control(attempt, None, 0.0, 1.0, min(1.0, dt / span), smallest / span)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/solvers/continuation.py:142: in load_control
+    ok, xnew, rec, rel, eta = attempt(target, x)
+                              ^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/history.py:1663: in attempt
+    r = (how or self.step)(TimeStep(t, t1 - t, *T), **more, **options)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/history.py:1373: in step
+    return self.accept(self.trial(step, f_ext, prescribed, tol, max_iter, start, line_search, energy, stability,
+src/toporlogy/fem/mesh/history.py:1429: in trial
+    out = newton(prob, x0, 1.0, settings, step.t_next)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/solvers/newton.py:169: in newton
+    lin = problem.linearize(x)
+          ^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/history.py:312: in linearize
+    return self.at(self.on.full(x))
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/history.py:318: in at
+    r = self._respond(u[:hp.ndof])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/history.py:344: in _respond
+    return self.hp._evaluate(u, self.step, energy=self.energy, free_strain=self.free_strain)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/history.py:1026: in _evaluate
+    return self.respond(self.model, H.reshape(-1, n, n), self.store.committed, step, energy, free_strain)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/history.py:1034: in respond
+    r = model.evaluate(kin, None, committed, MaterialRequest(step=step, energy=energy))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/core/thermomechanics.py:141: in evaluate
+    return small_strain_history_evaluate(self, kin, committed, request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/core/constitutive.py:821: in small_strain_history_evaluate
+    u = model.update(eps, committed, request)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/core/thermomechanics.py:237: in update
+    dsig_dT, dT_de = self._coupling(u, float(al[i]), T1)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/core/thermomechanics.py:196: in _coupling
+    x = Xi * dp / f_tr
+        ^^^^^^^^^^^^^^
+E   ZeroDivisionError: float division by zero
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_self_heating.py::test_tm4_layer_under_sudden_pressure
+FAILED tests/toporlogy/test_self_heating.py::test_tm5_viscous_heat_of_many_cycles
+FAILED tests/toporlogy/test_self_heating.py::test_tm8_strong_softening - Fail...
+FAILED tests/toporlogy/test_self_heating.py::test_tm12_point_of_perzyna - Zer...
+4 failed, 4 passed, 9 deselected in 10.24s
+
+=== third part ===
+TM5 0.005976040362204721 -0.0027303963413382037 2.0383781981951638e-10
+.TM7 half [np.float64(2.2657738223200088e-14), np.float64(7.552579407733362e-15)] [np.float64(1.1583704949294591e-14), np.float64(1.9185296255309903e-15)] [6, 6, 8] [3.039327126691686e-14, 3.1763199927530536e-14, 2.489095086673988e-14]
+TM7 end [np.float64(1.5105158815466725e-14), np.float64(7.552579407733362e-15)] [np.float64(3.551715026955688e-15), np.float64(1.266314256145179e-15)] [6, 6, 8] [3.039327126691686e-14, 3.1763199927530536e-14, 2.489095086673988e-14]
+TM7 later [np.float64(8.609940524816033e-13), np.float64(8.836517907048034e-13)] [np.float64(2.952290986007501e-13), np.float64(3.020519489908835e-13)] [6, 6, 8] [3.039327126691686e-14, 3.1763199927530536e-14, 2.489095086673988e-14]
+TM7 temperatures -0.29234052272340705 5.787399652435511 {'t': 1.0, 'iterations': 6, 'hottest': 300.253561411896, 'coldest': 292.727203092167, 'stored': 0.3140313843045914, 'held': -0.028988452625348295, 'convection': 0.34160791618682, 'given': 0.0, 'radiation': 0.0, 'from work': 0.0014119207431297315, 'overshoot': 0.0, 'balance': 2.9492408665654367e-14, 'apart': 4.1065042784151284e-13, 'missing': 5.963512491108426e-15, 'sum of work': 2.6147265634061245, 'sum of heat': 7.389954709820856, 'sum of stored': 0.2233988678532429, 'sum of rest': 0.2382783825020806, 'sum of kelvin': 1.9472960450240517, 'sum of warmth': 7.59570797784765}
+.TM8 {'in turns': (np.float64(927.4787620219234), 10, 6.335015138284921e-16), 'together': (np.float64(927.4787620217139), 6, 5.875684669573539e-16)}
+FTM9 Q4 [(0.06289882161978567, 0.06859226663091446), (0.011872413675897713, 0.016606559820629734), (0.0028604134481877946, 0.004080245734946456)] [[2.4054197227109246, 2.053317670064082], [2.046292691665734, 2.0250252916430664]]
+.TM9 Q9 [(0.004876607356518009, 0.0035486422774366057), (0.0013884071061071254, 0.00044012609994160745), (0.00034473290006358415, 5.626838849179456e-05)] [[1.8124471631805228, 2.009879758264948], [3.0112783174540927, 2.9675203768191323]]
+FTM9 T6 [(0.01156618165348362, 0.011749369030596203), (0.002095184066250173, 0.001512675781207808), (0.00041814502486989523, 0.0001933642829961027)] [[2.4647637674151395, 2.3250016903754567], [2.9574085763693887, 2.9677095619835065]]
+FTM12 1.5377836911866325 1.5373967838913813 -0.0002516005973197677
+.
+=================================== FAILURES ===================================
+__________________________ test_tm8_strong_softening ___________________________
+tests/toporlogy/test_self_heating.py:214: in test_tm8_strong_softening
+    with pytest.raises(ModelError, match="does not get beyond"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ModelError
+_______________________ test_tm9_made_up_solution[Q9-3] ________________________
+tests/toporlogy/test_self_heating.py:264: in test_tm9_made_up_solution
+    assert min(r[-1] for r in rates) > order - 0.25
+E   assert 2.009879758264948 > (3 - 0.25)
+E    +  where 2.009879758264948 = min(<generator object test_tm9_made_up_solution.<locals>.<genexpr> at 0x7f74195a6b50>)
+_______________________ test_tm9_made_up_solution[T6-3] ________________________
+tests/toporlogy/test_self_heating.py:264: in test_tm9_made_up_solution
+    assert min(r[-1] for r in rates) > order - 0.25
+E   assert 2.3250016903754567 > (3 - 0.25)
+E    +  where 2.3250016903754567 = min(<generator object test_tm9_made_up_solution.<locals>.<genexpr> at 0x7f74195a7920>)
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_self_heating.py::test_tm8_strong_softening - Fail...
+FAILED tests/toporlogy/test_self_heating.py::test_tm9_made_up_solution[Q9-3]
+FAILED tests/toporlogy/test_self_heating.py::test_tm9_made_up_solution[T6-3]
+3 failed, 4 passed, 10 deselected in 24.88s
+
+=== TM14, TM15 (first run) ===
+TM4 160 0.5446408144589341 [np.float64(0.008891390076090192), np.float64(0.003818833421656004)] -0.000863198314121294 3.205112621745535e-14 0.8325714285714285
+TM4 320 0.5446408144589341 [np.float64(0.004726583808043895), np.float64(0.0020714090173737237)] -0.00046816342769095964 8.588615347423204e-14 0.8325714285714285
+TM4 rates [0.8825195365363195] 0.22943746676846577
+TM14 [[np.float64(0.008891390076090192), np.float64(0.003818833421656004)], [np.float64(0.004726583808043895), np.float64(0.0020714090173737237)]] [np.float64(-0.000863198314121294), np.float64(-0.00046816342769095964)]
+.TM8 {'in turns': (np.float64(767.3013671813544), 11, 1.3665813175212537e-15), 'together': (np.float64(767.3013671820335), 7, 2.39151730546949e-15)}
+.TM9 Q4 45.0 [(0.06289882161978567, 0.06859226663091446), (0.011872413675897713, 0.016606559820629734), (0.0028604134481877946, 0.004080245734946456)] [[2.4054197227109246, 2.053317670064082], [2.046292691665734, 2.0250252916430664]]
+.TM9 Q9 45.0 [(0.004876607356518009, 0.0035486422774366057), (0.0013884071061071254, 0.00044012609994160745), (0.00034473290006358415, 5.626838849179456e-05)] [[1.8124471631805228, 2.009879758264948], [3.0112783174540927, 2.9675203768191323]]
+xTM9 T6 45.0 [(0.01156618165348362, 0.011749369030596203), (0.002095184066250173, 0.001512675781207808), (0.00041814502486989523, 0.0001933642829961027)] [[2.4647637674151395, 2.3250016903754567], [2.9574085763693887, 2.9677095619835065]]
+xTM9 Q9 45.0 [(0.004876607356518009, 0.0035486422774366057), (0.0013884071061071254, 0.00044012609994160745), (0.00034473290006358415, 5.626838849179456e-05)] [[1.8124471631805228, 2.009879758264948], [3.0112783174540927, 2.9675203768191323]]
+TM9 Q9 450000000.0 [(0.003233028970749934, 0.003583147072477746), (0.00043474578767393996, 0.0004383615809909423), (5.439630728071104e-05, 5.570031106415949e-05)] [[2.894642481129578, 2.9985914272105716], [3.0310339932034656, 2.976364073173682]]
+TM15 Q9 [2.009879758264948, 2.9675203768191323] [2.9985914272105716, 2.976364073173682]
+.TM9 T6 45.0 [(0.01156618165348362, 0.011749369030596203), (0.002095184066250173, 0.001512675781207808), (0.00041814502486989523, 0.0001933642829961027)] [[2.4647637674151395, 2.3250016903754567], [2.9574085763693887, 2.9677095619835065]]
+TM9 T6 450000000.0 [(0.011284519129465341, 0.012162062589099512), (0.0015216977229169384, 0.0015345117261272244), (0.00019237708758598326, 0.00019424399637105712)] [[2.890591233061189, 2.9836729164759888], [2.9865363436772805, 2.981837756251808]]
+TM15 T6 [2.3250016903754567, 2.9677095619835065] [2.9836729164759888, 2.981837756251808]
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_self_heating.py::test_tm9_made_up_solution[Q9-3] - missed as registered: the temperature of quadratic cells is of order 2, the order of the stress that heats it, where hardly any heat is conducted; TM15
+XFAIL tests/toporlogy/test_self_heating.py::test_tm9_made_up_solution[T6-3] - missed as registered: as for Q9; TM15
+5 passed, 14 deselected, 2 xfailed in 9.26s
+
+=== TM16 (first run) ===
+TM6 heat 5.684341886080802e-14 part 1.7375005778180946e-12 0.7627573000852976 0.7627573000852976
+TM6 stress 0.0
+.TM7 half [np.float64(2.2657738223200088e-14), np.float64(7.552579407733362e-15)] [np.float64(1.1583704949294591e-14), np.float64(1.9185296255309903e-15)] [6, 6, 8] [3.039327126691686e-14, 3.1763199927530536e-14, 2.489095086673988e-14]
+TM7 end [np.float64(1.5105158815466725e-14), np.float64(7.552579407733362e-15)] [np.float64(3.551715026955688e-15), np.float64(1.266314256145179e-15)] [6, 6, 8] [3.039327126691686e-14, 3.1763199927530536e-14, 2.489095086673988e-14]
+TM7 later [np.float64(8.609940524816033e-13), np.float64(8.836517907048034e-13)] [np.float64(2.952290986007501e-13), np.float64(3.020519489908835e-13)] [6, 6, 8] [3.039327126691686e-14, 3.1763199927530536e-14, 2.489095086673988e-14]
+TM7 temperatures -0.29234052272340705 5.787399652435511 {'t': 1.0, 'iterations': 6, 'hottest': 300.253561411896, 'coldest': 292.727203092167, 'stored': 0.3140313843045914, 'held': -0.028988452625348295, 'convection': 0.34160791618682, 'given': 0.0, 'radiation': 0.0, 'from work': 0.0014119207431297315, 'overshoot': 0.0, 'balance': 2.9492408665654367e-14, 'apart': 4.1065042784151284e-13, 'missing': 5.963512491108426e-15, 'sum of work': 2.6147265634061245, 'sum of heat': 7.389954709820856, 'sum of stored': 0.2233988678532429, 'sum of rest': 0.2382783825020806, 'sum of kelvin': 1.9472960450240517, 'sum of warmth': 7.59570797784765}
+.TM16 48.29804275675946 [30.0, 8.0] 0.33999999999999997 18.08403404404413 {'work': 6339.983586102721, 'heat': 106.46164632725822, 'stored': 2757.5031578688004, 'rest': 357.4953138352767, 'kelvin': 2373.858908810697, 'warmth': 957.5878519152177, 'missing': 1.4062670340879585e-13} 0.35796154193070606 25
+F
+=================================== FAILURES ===================================
+___________________________ test_tm16_analysis_file ____________________________
+tests/toporlogy/test_self_heating.py:396: in test_tm16_analysis_file
+    cold = run_analysis(read_analysis(raw, EXAMPLE.parent)).summary
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:1650: in read_analysis
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: results.0: there is no section heat; limits.0: there is no section heat
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_self_heating.py::test_tm16_analysis_file - toporl...
+1 failed, 2 passed, 19 deselected in 17.94s

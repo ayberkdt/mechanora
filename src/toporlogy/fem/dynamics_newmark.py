@@ -185,6 +185,7 @@ class NewmarkPhysics:
     """
 
     name = "dynamics_newmark"
+    assumes = ("linear_vibration",)
 
     def __init__(self, nm: Newmark, dt: float, n_steps: int, profile: str = "step",
                  pulse_duration: float | None = None, period: float | None = None, rho0: float = 1.0,

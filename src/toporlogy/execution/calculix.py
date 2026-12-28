@@ -44,6 +44,7 @@ from toporlogy.core.digest import file_digest
 from toporlogy.execution.independent_codes import NotAvailable
 from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.constraints import Reduction
+from toporlogy.fem.mesh.directions import turned_stiffness, turned_strain
 from toporlogy.fem.mesh.files import side_numbers, write_mesh
 from toporlogy.fem.mesh.model import ElasticModel, ModelSolution
 from toporlogy.fem.mesh.problem import ElasticProblem
@@ -104,7 +105,7 @@ def _set(name: str, kind: str, ids: np.ndarray) -> list[str]:
 
 
 def _material(m: ElasticModel, i: int, as_strain: bool) -> list[str]:
-    a = m.materials[i]
+    a, turned = m.materials[i], None
     out = [f"*MATERIAL, NAME=MAT{i}"]
     if a.D is None:
         E, nu = a.E, a.nu
@@ -112,14 +113,23 @@ def _material(m: ElasticModel, i: int, as_strain: bool) -> list[str]:
             E, nu = E * (1.0 + 2.0 * nu) / (1.0 + nu) ** 2, nu / (1.0 + nu)
         out += ["*ELASTIC", f"{_number(E)}, {_number(nu)}"]
     elif m.dim == 3:
-        D = np.asarray(a.D, float)[np.ix_([0, 1, 2, 5, 4, 3], [0, 1, 2, 5, 4, 3])]              # its order: 12, 13, 23
+        D = np.asarray(a.D, float)
+        if m.axes is not None:
+            frames = m.axes[m.material_of == i]
+            if np.ptp(frames, axis=0).max() > 1e-9:
+                raise NotAvailable("a material whose directions change from cell to cell is not handed over")
+            D, turned = turned_stiffness(D, frames[0]), turned_strain(a.expansion(3, m.plane), frames[0])
+        D = D[np.ix_([0, 1, 2, 5, 4, 3], [0, 1, 2, 5, 4, 3])]                                   # its order: 12, 13, 23
         upper = [_number(D[r, c]) for c in range(6) for r in range(c + 1)]
         out += ["*ELASTIC, TYPE=ANISO", *_lines(upper, 8)]
     else:
         raise NotAvailable("CalculiX takes no reduced matrix of elasticity for a plane part")
     if a.rho:
         out += ["*DENSITY", _number(a.rho)]
-    if np.any(a.alpha):
+    if np.any(a.alpha) and turned is not None:                                      # its shear strains are half of ours
+        out += ["*EXPANSION, ZERO=0., TYPE=ANISO", ", ".join(_number(x) for x in turned[[0, 1, 2, 5, 4, 3]]
+                                                             * [1.0, 1.0, 1.0, 0.5, 0.5, 0.5])]
+    elif np.any(a.alpha):
         v = np.asarray(a.alpha, float)
         if m.dim == 2 and not m.around and (as_strain or v.ndim):
             v = np.append(a.expansion(2, m.plane)[:2], 0.0)                                       # what the plane feels
@@ -215,8 +225,10 @@ def hand_over(m: ElasticModel, folder: str | Path, case: str = "load", modes: in
             "; with solve.dilatation: full the cells are such that it knows" if m.mesh.ref.bubble else ""))
     if m.factor is not None:
         raise NotAvailable("a stiffness that depends on the temperature is not handed over yet")
-    if m.springs_K:
-        raise NotAvailable("springs to the ground are not handed over")
+    if m.springs_K or m.inner:
+        raise NotAvailable("springs are not handed over")
+    if m.contacts:
+        raise NotAvailable("faces that touch are not handed over")
     if m.point_mass:
         raise NotAvailable("bodies at points are not handed over")
     if any(m._is_bolt(k) for k in m.points):

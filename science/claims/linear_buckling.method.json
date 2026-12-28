@@ -41,20 +41,20 @@
    "locator": null,
    "review": "pending",
    "relation": "background",
-   "note": "reading: no record"
+   "note": "reading: not read"
   }
  ],
  "conditions": [
   {
-   "id": "A.linear_buckling_1",
+   "id": "A.straight_before_it_buckles",
    "kind": "analytic",
-   "description": "linear elastic prebuckling state",
+   "description": "The part is linear elastic, and moves little, before it buckles. Otherwise: A shallow arch or a thin shell softens on the way; its largest load is below the first factor.",
    "checker": null
   },
   {
-   "id": "A.linear_buckling_2",
+   "id": "A.perfect_shape",
    "kind": "analytic",
-   "description": "perfect geometry and loads",
+   "description": "The part has exactly the shape of the drawing, and the loads act exactly where the file puts them. Otherwise: Thin parts that are a little crooked move further and carry less than the first buckling load.",
    "checker": null
   }
  ],

@@ -1,0 +1,86 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.parts_in_motion",
+ "summary": "M dv + (C v + K u) dt = f dt + N^T dP, g = g0 + N u >= 0, dP >= 0, dP = 0 where g > 0, N v+ = -e N v- where a gap closes",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.motion.impulses"
+  },
+  {
+   "symbol": "toporlogy.execution.part_motion.describe_motion"
+  },
+  {
+   "symbol": "toporlogy.execution.part_motion.follow"
+  },
+  {
+   "symbol": "toporlogy.execution.part_motion.motion_findings"
+  },
+  {
+   "symbol": "toporlogy.execution.part_motion.motion_limit"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.motion.Motion.velocity_of"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.motion.Motion.run"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-MOREAU-1988",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  },
+  {
+   "reference_id": "REF-JEAN-1999",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.small_displacements_in_motion",
+   "kind": "analytic",
+   "description": "While it moves the part turns so little that forces and stiffness do not change their directions. Otherwise: A part that tumbles, or that is bent far by a blow, is calculated wrong; how far it is carried without turning does not matter.",
+   "checker": null
+  },
+  {
+   "id": "A.impact_law_of_the_nodes",
+   "kind": "empirical",
+   "description": "A node that meets another face keeps the given share of its speed (Newton's law of impact). Otherwise: The number belongs to the nodes and not to the part. What a real impact loses in heat, noise and small dents is not in it.",
+   "checker": null
+  },
+  {
+   "id": "A.no_new_contact",
+   "kind": "intended_use",
+   "description": "Faces that do not touch at the start do not touch later, and what is tied stays together. Otherwise: A gap that closes carries load, a joint that opens does not; the linear solution knows neither.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: plane parts and bars; faces that meet where they were drawn, without friction. Not shown: Newton's law of impact with a number that was measured: no drop of a real part was compared. Friction in a motion, yielding, large turns."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.parts_in_motion#main",
+   "proposition": "Elastic parts that fall, bounce and hit each other or a floor: no impact adds energy, whatever the step, and the force, the duration and the momentum of an impact come out of the waves in the part.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_motion.py::test_mo8_a_short_bar_hits_a_long_one",
+      "test_motion.py::test_mo15_a_shaken_cantilever_as_in_calculix",
+      "test_motion.py::test_mo9_against_the_same_matrices_from_event_to_event",
+      "test_motion.py::test_mo4_impacts_that_take_nothing_take_nothing"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

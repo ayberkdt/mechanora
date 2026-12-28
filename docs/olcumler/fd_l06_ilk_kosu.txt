@@ -1,0 +1,168 @@
+LP1 [0, 90] [-2.27469801e-03  2.27469801e-03  2.78570163e-19] [1.20088353e-12 7.51970198e-12 3.60805537e-12 4.88704069e-12
+ 3.40327390e-11 6.16137649e-11] 2.384759056894836e-10
+.LP1 [30, -20, 80] [-0.0032241   0.00180417  0.00040013] [2.55917941e-13 5.10474996e-13 3.71653111e-13 1.91007379e-12
+ 2.75844247e-12 2.71854278e-12] 2.7975843863714545e-11
+.LP1 two metals 0.0003597002497918402 3.469002862743764e-12
+.FFLP4 -60.0 [28.8093796] [-70.88602018 299.85327517 348.87901068 390.70599233 417.27884961
+ 468.71282378 532.92173491 688.45098654 724.33594548 774.61584459
+ 950.2354186  973.70445809] [ 2815.00044372   704.41127129 -2615.10508676] 9.119306469401813e-11
+FLP4 25.0 [-0.96950056] [ 357.71351877  360.27115022  478.33082496  483.65080703  611.08706303
+  633.77982542  741.21022397  746.99287394 1005.41588925 1012.65033338
+ 1052.58153062 1094.33866262] [-0.04115948 -0.00747345 -0.02593455] 3.09483660192045e-11
+.LP4 400.0 [-0.96859404] [ 342.02839964  380.37001453  528.85411087  557.91233906  729.31982326
+  736.58577393 1071.64349861 1157.25160292 1192.50885371 1300.48324586
+ 1362.27834408 1415.96545536] [-0.9682621  -0.09883953 -0.12148101] 1.5192473532085632e-09
+F
+=== with the sign of the heat corrected ===
+LP2 0.0 -0.0 [154.94285443 387.80974979 471.55367113 619.77141772] [np.float64(0.031945438152050976), np.float64(0.006718443051451306)]
+LP2 0.5 -3.324163422038356 [109.56114306 339.62591384 444.29189177 579.74307581] [np.float64(0.03618305186667348), np.float64(0.007993830855148376)]
+LP2 0.9 -5.983494159669041 [ 48.99723272 295.47461617 421.21398524 545.6100924 ] [np.float64(0.05194309010494047), np.float64(0.009748828727520698)]
+LP2 -1.0 6.648326844076712 [219.12228613 469.57180856 521.82183175 692.92551027] [np.float64(0.02785711512385758), np.float64(0.005659109848660693)]
+.LP3 6.715042216713929 -6.648326844076712 [ 981.17530534 2510.2984667  3054.21891337] [array([5.65763524e-04, 1.85698045e+03, 2.70223568e+03]), array([ -31.0274875 , 1856.21205041, 2701.86074312]), array([-1502.68679039, -1387.59142388,  1802.69981155])]
+LP3 residual 2.008101113339031e-11
+.LP4 -60.0 [28.8093796] [-70.88602018 299.85327517 348.87901068 390.70599233 417.27884961
+ 468.71282378 532.92173491 688.45098654 724.33594548 774.61584459
+ 950.2354186  973.70445809] [ 2815.00044372   704.41127129 -2615.10508676] 9.119306469401813e-11
+FLP4 25.0 [-0.96950056] [ 357.71351877  360.27115022  478.33082496  483.65080703  611.08706303
+  633.77982542  741.21022397  746.99287394 1005.41588925 1012.65033338
+ 1052.58153062 1094.33866262] [-0.04115948 -0.00747345 -0.02593455] 3.09483660192045e-11
+.LP4 -400.0 [26444.95581699] [-2425.74366887 -2090.91020602 -1587.20005808 -1504.88460566
+ -1293.19322885 -1268.5441236   -854.96744604  -790.74758911
+  -698.44047541  -508.19046422   220.97734582   477.86968071] [110771.72305165  28953.14444977 -57670.53219742] 3.409886205616868e-11
+.LP6 0.029574141100195517 [4000. 4000. 4000. 4000. 4000. 4000. 4000. 4000. 4000. 4000. 4000. 4000.]
+FF
+=================================== FAILURES ===================================
+_________________________ test_lp4_derivatives[-60.0] __________________________
+tests/toporlogy/test_heated_laminates.py:160: in test_lp4_derivatives
+    assert (r.last[0] < 0) == (dT == -400.0)
+E   assert (np.float64(-70.88602017582959) < 0) == (-60.0 == -400.0)
+___________________ test_lp6_energy_and_forces_across_zones ____________________
+tests/toporlogy/test_heated_laminates.py:208: in test_lp6_energy_and_forces_across_zones
+    assert abs(total / membrane - 1) < 1e-9
+E   assert 0.029574141100195517 < 1e-09
+E    +  where 0.029574141100195517 = abs(((893.8374976594062 / 868.1623420575208) - 1))
+_____________________________ test_lp7_from_a_file _____________________________
+tests/toporlogy/test_heated_laminates.py:226: in test_lp7_from_a_file
+    a = build_setup(copy.deepcopy(cfg), []).study
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/build.py:429: in build_setup
+    return build(resolve(apply_overrides(raw, overrides)))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/build.py:229: in build
+    return build_laminate(resolved)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/laminate_build.py:575: in build_laminate
+    raise ConfigError(_tagged(e.errors)) from e.__cause__
+E   toporlogy.configuration.registry.ConfigError: constraints: used twice: frequency_ratio; put all of it into one entry (domain type laminate)
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_heated_laminates.py::test_lp4_derivatives[-60.0]
+FAILED tests/toporlogy/test_heated_laminates.py::test_lp6_energy_and_forces_across_zones
+FAILED tests/toporlogy/test_heated_laminates.py::test_lp7_from_a_file - topor...
+3 failed, 4 passed, 5 deselected in 4.15s
+
+=== third ===
+LP4 -15.0 [-0.96638049] [339.19301915 345.38706421 436.59337215 449.97257084 518.09321835
+ 540.34177511 719.69366238 725.64774848 881.4276941  918.6391438
+ 988.9132023  996.57557849] [ 0.01974231 -0.00168087 -0.03245653] 5.7724270453203855e-11
+.LP4 25.0 [-0.96950056] [ 357.71351877  360.27115022  478.33082496  483.65080703  611.08706303
+  633.77982542  741.21022397  746.99287394 1005.41588925 1012.65033338
+ 1052.58153062 1094.33866262] [-0.04115948 -0.00747345 -0.02593455] 3.09483660192045e-11
+.LP4 -400.0 [26444.95581699] [-2425.74366887 -2090.91020602 -1587.20005808 -1504.88460566
+ -1293.19322885 -1268.5441236   -854.96744604  -790.74758911
+  -698.44047541  -508.19046422   220.97734582   477.86968071] [110771.72305165  28953.14444977 -57670.53219742] 3.409886205616868e-11
+.LP5 -43.68969093689599 (array([1124.93291399, 1658.27073197, 2732.64671842, 2834.91341524]), array([1134.46937713, 1686.49135678, 2832.48634698, 2890.32376923])) (array([ 831.83914349, 1182.33105116, 2211.94933742, 2588.97367497]), array([ 850.92176972, 1228.35781918, 2335.58134983, 2652.61564051])) [np.float64(0.03653587120660262), np.float64(0.05589278665594355)]
+FLP6 2.220446049250313e-16 [4000. 4000. 4000. 4000. 4000. 4000. 4000. 4000. 4000. 4000. 4000. 4000.]
+.F
+=================================== FAILURES ===================================
+____________________________ test_lp5_layered_solid ____________________________
+tests/toporlogy/test_heated_laminates.py:179: in test_lp5_layered_solid
+    assert np.abs(calm[1] / calm[0] - 1).max() < 0.02 and np.abs(pressed[1] / pressed[0] - 1).max() < 0.02
+E   AssertionError: assert (np.float64(0.03653587120660262) < 0.02)
+E    +  where np.float64(0.03653587120660262) = <built-in method max of numpy.ndarray object at 0x7f6484b277b0>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f6484b277b0> = array([0.00847736, 0.0170181 , 0.03653587, 0.0195457 ]).max
+E    +      where array([0.00847736, 0.0170181 , 0.03653587, 0.0195457 ]) = <ufunc 'absolute'>(((array([1134.46937713, 1686.49135678, 2832.48634698, 2890.32376923]) / array([1124.93291399, 1658.27073197, 2732.64671842, 2834.91341524])) - 1))
+E    +        where <ufunc 'absolute'> = np.abs
+_____________________________ test_lp7_from_a_file _____________________________
+tests/toporlogy/test_heated_laminates.py:232: in test_lp7_from_a_file
+    x = np.full(len(a.x0), 0.5)
+                    ^^^^
+E   AttributeError: 'Study' object has no attribute 'x0'
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_heated_laminates.py::test_lp5_layered_solid - Ass...
+FAILED tests/toporlogy/test_heated_laminates.py::test_lp7_from_a_file - Attri...
+2 failed, 4 passed, 6 deselected in 3.91s
+LP5 24 16 -43.68969093689599 (array([1124.93291399, 1658.27073197, 2732.64671842, 2834.91341524]), array([1134.46937713, 1686.49135678, 2832.48634698, 2890.32376923])) (array([ 831.83914349, 1182.33105116, 2211.94933742, 2588.97367497]), array([ 850.92176972, 1228.35781918, 2335.58134983, 2652.61564051])) [np.float64(0.03653587120660262), np.float64(0.05589278665594355)]
+xLP5 24 16 -43.68969093689599 (array([1124.93291399, 1658.27073197, 2732.64671842, 2834.91341524]), array([1134.46937713, 1686.49135678, 2832.48634698, 2890.32376923])) (array([ 831.83914349, 1182.33105116, 2211.94933742, 2588.97367497]), array([ 850.92176972, 1228.35781918, 2335.58134983, 2652.61564051])) [np.float64(0.03653587120660262), np.float64(0.05589278665594355)]
+LP5 48 24 -43.68969093689599 (array([1120.61870569, 1645.42117015, 2684.65534836, 2806.01647001]), array([1126.64949891, 1662.8131497 , 2743.55109904, 2839.82988902])) (array([ 825.81659529, 1165.83237009, 2157.41944849, 2558.05375588]), array([ 838.06786937, 1194.73554251, 2231.3240557 , 2597.09960487])) [np.float64(0.021937918665134726), np.float64(0.034256021593503494)]
+LP9 0.0016650648350782227
+LP9 0.006467895572314308
+.LP7 ['launch_1', 'launch_2', 'cold'] cold [  99.76438913  307.97959075  678.76853635  964.94429181 1002.3902675
+ 1495.2758216 ] [  99.76438913  307.97959075  678.76853635  964.94429181 1002.3902675
+ 1495.2758216 ] [-0.63829759 -0.88024323 -0.94695324]
+FF
+=================================== FAILURES ===================================
+_____________________________ test_lp7_from_a_file _____________________________
+tests/toporlogy/test_heated_laminates.py:256: in test_lp7_from_a_file
+    assert not np.allclose(r[0].last, r[1].last[:len(r[0].last)], rtol=1e-6)
+E   assert not True
+E    +  where True = <function allclose at 0x7f5727d3de30>(array([  99.76438913,  307.97959075,  678.76853635,  964.94429181,\n       1002.3902675 , 1495.2758216 ]), array([  99.76438913,  307.97959075,  678.76853635,  964.94429181,\n       1002.3902675 , 1495.2758216 ]), rtol=1e-06)
+E    +    where <function allclose at 0x7f5727d3de30> = np.allclose
+E    +    and   array([  99.76438913,  307.97959075,  678.76853635,  964.94429181,\n       1002.3902675 , 1495.2758216 ]) = <toporlogy.optimization.laminate_responses.FrequencyRatio object at 0x7f5650d2b770>.last
+____________________ test_lp8_cold_panel_gets_another_layup ____________________
+tests/toporlogy/test_heated_laminates.py:276: in test_lp8_cold_panel_gets_another_layup
+    st = laminate_study(model, np.zeros((model.shell.ndof, 1)), LaminateMass(), [Constraint(r, 1.0)], GCMMA(), dT0=[-40.0], max_iter=40)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/optimization/laminate_design.py:354: in laminate_study
+    return Study(d, LaminatePhysics(model, dT0, dT1, gravity), loads, Chain([Embed(d)]),
+E   TypeError: Study.__init__() got an unexpected keyword argument 'max_iter'
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_heated_laminates.py::test_lp5_layered_solid - missed as registered: 16 × 16 solid cells and 24 × 24 facets are up to 3.7 and 5.6 % apart (limit 2 %); on equal meshes and in the limit they agree (LP9)
+FAILED tests/toporlogy/test_heated_laminates.py::test_lp7_from_a_file - asser...
+FAILED tests/toporlogy/test_heated_laminates.py::test_lp8_cold_panel_gets_another_layup
+2 failed, 1 passed, 9 deselected, 1 xfailed in 6.35s
+LP7 ['launch_1', 'launch_2', 'cold'] cold [  99.76438913  762.28171432  811.56136534  964.94429181 1002.3902675
+ 1495.2758216 ] [ 100.54542222  762.36537615  811.64421264  969.80775048 1008.05115949
+ 1502.52717026] [-0.63829759 -1.         -0.98583727]
+.LP8 {'calm': 4.519700869363716e-05, 'cold': 0.0001886313858383031} {'calm': (np.float64(60.080353284045316), array([0.86557462, 0.        , 0.03099972])), 'cold': (np.float64(60.000000837361526), array([0.48802872, 0.42254837, 0.08225277]))}
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+2 passed, 11 deselected in 4.86s

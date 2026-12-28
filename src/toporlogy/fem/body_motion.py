@@ -31,6 +31,7 @@ Nodes with ``dim`` displacements (solids), or with three displacements and three
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -104,21 +105,26 @@ class BodyFrame:
 
 class BodyMotion:
     """The rigid part of the motion of a body with the mass matrix ``M`` (n, n), a matrix or anything that multiplies
-    vectors, and the nodes ``X`` (nn, dim); n = nn · ``per_node``."""
+    vectors, and the nodes ``X`` (nn, dim); n = nn · ``per_node``. ``motions``: o ↦ (n, 3 or 6) rigid motions about the
+    point o, for degrees of freedom that are not ``per_node`` at every node; the mass must be the same in every
+    direction then."""
 
-    def __init__(self, M: Any, X: Any, per_node: int | None = None) -> None:
+    def __init__(self, M: Any, X: Any, per_node: int | None = None,
+                 motions: Callable[[Any], np.ndarray] | None = None) -> None:
         self.M, self.X = M, np.asarray(X, float)
         self.dim = self.X.shape[1]
         self.per_node = self.dim if per_node is None else int(per_node)
-        if M.shape != (len(self.X) * self.per_node,) * 2:
+        self.own = motions is None
+        if motions is None and M.shape != (len(self.X) * self.per_node,) * 2:
             raise ValueError(f"{len(self.X)} nodes with {self.per_node} degrees of freedom need a mass matrix of the "
                              f"order {len(self.X) * self.per_node}, got {M.shape}")
+        rigid = motions or (lambda o: rigid_motions(self.X, o, self.per_node))
         o = self.X.mean(axis=0)                                                       # first about a point nearby
-        m, r = self._centre(rigid_motions(self.X, o, self.per_node))
+        m, r = self._centre(rigid(o))
         if not m > 0.0:
             raise ValueError("a body with a positive mass is required")
         self.centre = o + r
-        self.R = rigid_motions(self.X, self.centre, self.per_node)
+        self.R = rigid(self.centre)
         self.MR = np.column_stack([np.asarray(M @ c).reshape(-1) for c in self.R.T])
         self.A = 0.5 * (self.R.T @ self.MR + self.MR.T @ self.R)
 
@@ -153,9 +159,9 @@ class BodyMotion:
     @property
     def distribution(self) -> MassDistribution:
         """Mass, centre and inertia of the mass matrix. Plane bodies lie in z = 0 and have no thickness."""
-        if self.dim == 2 and self.per_node == 3:
+        if self.dim == 2 and (self.per_node == 3 or not self.own):
             raise ValueError("a plane frame has a moment of inertia about z only (A[2, 2]), not those about x and y")
-        if self.per_node == 6:
+        if self.per_node == 6 or not self.own:
             S = 0.5 * np.trace(self.A[3:, 3:]) * np.eye(3) - self.A[3:, 3:]
         else:
             S = np.zeros((3, 3))
@@ -169,7 +175,7 @@ class BodyMotion:
         """(centre, R, A) at the positions X + u."""
         if u is None:
             return self.centre, self.R, self.A
-        if self.per_node != self.dim:
+        if self.per_node != self.dim or not self.own:
             raise ValueError("positions of a shell in a large motion are not available: give no u")
         U = np.asarray(u, float).reshape(self.X.shape)
         c = self.centre + (self.MR[:, :self.dim].T @ U.ravel()) / self.A[0, 0]
@@ -207,7 +213,7 @@ class BodyMotion:
     @cite("eckart_1935", note="axes in which the vibrations have no angular momentum to first order; from memory")
     def frame(self, u: Any) -> BodyFrame:
         """Axes that turn with the body displaced by ``u`` (n,), of any size (module notes)."""
-        if self.per_node != self.dim:
+        if self.per_node != self.dim or not self.own:
             raise ValueError("a frame needs nodes with displacements alone; the rotations of a shell are not positions")
         U = np.asarray(u, float).reshape(self.X.shape)
         c = self.centre + (self.MR[:, :self.dim].T @ U.ravel()) / self.A[0, 0]

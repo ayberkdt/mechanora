@@ -26,26 +26,27 @@ REFERENCES: tuple[Reference, ...] = (
               "Communications of the ACM 17(1):32-42", note="half-plane clipping for the plastic modulus"),
     Reference("koiter_1945", "W. T. Koiter", 1945, "Over de stabiliteit van het elastisch evenwicht",
               "PhD thesis, Delft University of Technology",
-              note="imperfection sensitivity of the post-buckling path; text not read, cited for the classification"),
+              note="imperfection sensitivity of the post-buckling path; text not read, cited for the classification",
+              read="not read"),
     Reference("southwell_1932", "R. V. Southwell", 1932,
               "On the analysis of experimental observations in problems of elastic stability",
               "Proceedings of the Royal Society of London A 135",
-              note="the plot deflection/load against deflection; text not read, textbook form"),
+              note="the plot deflection/load against deflection; text not read, textbook form", read="not read"),
     # --- geometrically non-linear elasticity and topology optimisation ---------------------------------
     Reference("feng_zhang_khandelwal_2025", "N. Feng, G. Zhang, K. Khandelwal", 2025,
               "Finite Strain Robust Topology Optimization Considering Multiple Uncertainties", "arXiv:2501.15337",
               note="regularised neo-Hooke energy, Eqs. (9)-(10); linear energy interpolation, Eqs. (11)-(14), "
-                   "beta0 = 120, c0 = 0.1, delta c = 0.02 (read 25 Nov 2026)"),
+                   "beta0 = 120, c0 = 0.1, delta c = 0.02 (read 25 Nov 2026)", read="parts read"),
     Reference("wang_lazarov_sigmund_jensen_2014", "F. Wang, B. S. Lazarov, O. Sigmund, J. S. Jensen", 2014,
               "Interpolation scheme for fictitious domain techniques and topology optimization of finite strain "
               "elastic problems", "Computer Methods in Applied Mechanics and Engineering 276:453-472",
               note="energy interpolation for low-density elements; not read, details from the reference list of "
-                   "feng_zhang_khandelwal_2025"),
+                   "feng_zhang_khandelwal_2025", read="not read"),
     Reference("zhang_alberdi_khandelwal_2018", "G. Zhang, R. Alberdi, K. Khandelwal", 2018,
               "Topology optimization with incompressible materials under small and finite deformations using mixed "
               "u/p elements", "International Journal for Numerical Methods in Engineering 115:1015-1052",
               note="adaptive cutoff of the energy interpolation; not read, details from the reference list of "
-                   "feng_zhang_khandelwal_2025"),
+                   "feng_zhang_khandelwal_2025", read="not read"),
     # --- contact ---------------------------------------------------------------------------------
     Reference("hertz_1882", "H. Hertz", 1882, "Über die Berührung fester elastischer Körper",
               "Journal für die reine und angewandte Mathematik 92:156-171"),
@@ -97,6 +98,13 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("forman_kearney_1967", "R. G. Forman, V. E. Kearney, R. M. Engle", 1967,
               "Numerical analysis of crack propagation in cyclic-loaded structures",
               "Journal of Basic Engineering 89(3)"),
+    Reference("wheeler_1972", "O. E. Wheeler", 1972, "Spectrum loading and crack growth",
+              "Journal of Basic Engineering 94(1)", note="slower growth inside the plastic zone of an overload; the "
+              "equation as it is written everywhere", read="not read"),
+    Reference("erdogan_sih_1963", "F. Erdogan, G. C. Sih", 1963, "On the crack extension in plates under plane loading "
+              "and transverse shear", "Journal of Basic Engineering 85(4)",
+              note="a crack grows at right angles to the largest hoop stress; the angle is derived in "
+              "core.crack_growth", read="not read"),
     Reference("gross_srawley_1964", "B. Gross, J. E. Srawley, W. F. Brown Jr.", 1964,
               "Stress-intensity factors for a single-edge-notch tension specimen by boundary collocation of a "
               "stress function", "NASA TN D-2395"),

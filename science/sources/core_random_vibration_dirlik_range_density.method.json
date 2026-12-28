@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_random_vibration_dirlik_range_density",
+ "summary": "Probability density of the rainflow stress ranges.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.random_vibration.dirlik_range_density"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-DIRLIK-1985",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "empirical density of rainflow ranges; from memory, checked against simulated histories; reading: not read"
+  }
+ ]
+}

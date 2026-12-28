@@ -1,0 +1,65 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.numbers_that_scatter",
+ "summary": "x = mean + L z sqrt(nu/chi2), S (1 + 1/n), nu = n - d for a table; P(miss) by Clopper-Pearson",
+ "implementations": [
+  {
+   "symbol": "toporlogy.execution.part_scatter.study_scatter"
+  },
+  {
+   "symbol": "toporlogy.configuration.scatter_section.Specimens.draw"
+  },
+  {
+   "symbol": "toporlogy.optimization.uq.ParameterSpace.of_fit"
+  },
+  {
+   "symbol": "toporlogy.optimization.uq.ParameterSpace.nominal"
+  },
+  {
+   "symbol": "toporlogy.optimization.uq.ParameterSpace.transform"
+  },
+  {
+   "symbol": "toporlogy.optimization.uq.ParameterSpace.check"
+  },
+  {
+   "symbol": "toporlogy.optimization.uq.ParameterSpace.sample"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.independent_scatter",
+   "kind": "empirical",
+   "description": "The points of a test scatter independently of each other. Otherwise: Neighbouring points that deviate together count as many although they are few: error bars get too small, unless the length of the correlation is given.",
+   "checker": null
+  },
+  {
+   "id": "A.even_specimens",
+   "kind": "analytic",
+   "description": "Stress and strain are the same everywhere in a specimen. Otherwise: After the neck begins, or between plates that hold the ends, the curve is one of the specimen and not of the material.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: independent draws; normal, lognormal and uniform numbers and tables of specimens. Not shown: The distributions are statements of the file, and none was measured. Rare events need many draws; one in a thousand needs 3688 without a miss."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.numbers_that_scatter#main",
+   "proposition": "Scatter that is stated for the numbers of a file, or read from a table of specimens, is carried through the part correctly, and the share of draws that miss a limit comes with its interval.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_part_scatter.py::test_up2_up3_correlated_logarithms",
+      "test_part_scatter.py::test_up5_the_next_specimen[5]",
+      "test_part_scatter.py::test_up5_the_next_specimen[12]",
+      "test_part_scatter.py::test_up7_from_tests_to_a_part"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_rigid_motion_integrate_rotation",
+ "summary": "Rotation of a body from ``w0`` (body axes) and ``R0`` with ``steps`` steps of ``dt``; every ``keep``-th state is returned. ``torque(t, R)`` in body axes for ``\"splitting\"`` (``order`` 2, 4 or 6), ``to",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.rigid_motion.integrate_rotation"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-YOSHIDA-1990",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "symmetric compositions of the second order step; reading: not read"
+  }
+ ]
+}

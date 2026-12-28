@@ -30,7 +30,7 @@ import numpy as np
 from toporlogy.fem.mesh.mesh import Mesh, unbubbled
 from toporlogy.fem.mesh.reference import get
 
-__all__ = ["MeshFile", "MeshFileError", "read_mesh", "read_mesh_file", "side_numbers", "write_mesh"]
+__all__ = ["MeshFile", "MeshFileError", "read_mesh", "read_mesh_file", "side_numbers", "vtk_cells", "write_mesh"]
 
 
 class MeshFileError(ValueError):
@@ -523,6 +523,15 @@ def _name_blocks(raw: _Raw, elsets: dict[str, np.ndarray], label: dict[str, str]
 
 
 # ------------------------------------------------------------------------------------------------ writing
+def vtk_cells(mesh: Mesh) -> tuple[np.ndarray, int]:
+    """The cells with their nodes in the order of VTK, and VTK's number of their type. Points in the middle of a T7 or
+    T11 cell stay in the mesh, for no cell."""
+    m = unbubbled(mesh)
+    if m.element not in _VTK:
+        raise ValueError(f"{m.element} meshes are not written as .vtu")
+    return m.cells[:, _SWAP] if m.element == "T10" else m.cells, _VTK[m.element]
+
+
 def write_mesh(path: str | Path, mesh: Mesh, point_data: Mapping[str, Any] | None = None,
                cell_data: Mapping[str, Any] | None = None, meta: Mapping[str, Any] | None = None) -> Path:
     """Write ``mesh`` as ``.msh`` (gmsh, ASCII 2.2), ``.inp`` (Abaqus, CalculiX) or ``.vtu`` (ParaView). Regions, facet
@@ -532,12 +541,8 @@ def write_mesh(path: str | Path, mesh: Mesh, point_data: Mapping[str, Any] | Non
     kind = p.suffix.lower()
     if kind == ".vtu":
         from toporlogy.core.vtu import write_cells_vtu
-        mesh = unbubbled(mesh)                                        # the points in the middle stay, for no cell
-        cells = mesh.cells[:, _SWAP] if mesh.element == "T10" else mesh.cells
-        if mesh.element not in _VTK:
-            raise ValueError(f"{mesh.element} meshes are not written as .vtu")
-        write_cells_vtu(p, mesh.points, cells, _VTK[mesh.element], point_data, {"region": mesh.cell_tags,
-                                                                               **(cell_data or {})}, meta)
+        cells, code = vtk_cells(mesh)
+        write_cells_vtu(p, mesh.points, cells, code, point_data, {"region": mesh.cell_tags, **(cell_data or {})}, meta)
         return p
     if point_data or cell_data or meta:
         raise ValueError("fields are written to .vtu files only")

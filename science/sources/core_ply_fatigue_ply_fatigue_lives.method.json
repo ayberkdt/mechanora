@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_ply_fatigue_ply_fatigue_lives",
+ "summary": "(2,) cycles of the fibres and of the matrix for a cycle between the ply stresses ``s0`` and ``s1`` (3,).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.ply_fatigue.PlyFatigue.lives"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-HASHIN-ROTEM-1973",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "fibre and matrix as two modes, the matrix by a quadratic form; from memory; reading: not read"
+  }
+ ]
+}

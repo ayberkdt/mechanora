@@ -226,7 +226,7 @@ def test_ro5_a_disc_at_the_end_of_a_shaft() -> None:
 
 def test_ro6_losses_in_the_shaft() -> None:
     """A disc in the middle of a shaft that loses energy: the forward whirl grows beyond ω₀(1 + c/(βk)), c the damping from outside; below
-    it everything dies out; losses that stand still never do harm."""
+    it everything dies out; losses that stand still never do harm [smith_1933]."""
     m, E, rho, disc = rotor(14, (6, 8), both=True)
     beta = 0.5
     s0 = RotatingStructure(m, E, rho, (0, 0, 1), (3.0, 3.0, 0.0))
@@ -388,3 +388,25 @@ def test_ro10_a_finished_design(tmp_path: Any) -> None:
     rows = np.loadtxt(tmp_path / "campbell.csv", delimiter=",", skiprows=1)
     print("RO10", a["summary"], "frequencies", f[:, 0], "units", units, "rows", rows.shape)
     assert max(map(abs, units)) <= 1e-7 and saved["summary"] == b["summary"] and rows.shape == (12, 5) and a["stable"] and a["margin"] > 0
+
+
+def test_ro11_a_bearing_does_not_feel_the_turning() -> None:
+    """Found by demonstrator D (docs/foundations/prereg/FD_V08_demonstrators.md): in an irregular mesh the plain mean of the nodes of a bearing lies
+    beside the axis; it held the turning a little, or its rounding was taken for a support."""
+    d = Domain((4, 4, 16), h=1.0)
+    m = Modal(d, np.zeros(0, np.int64), nu=0.3, element="H8IM", sigma=-1.0)
+    E, rho, c = np.ones(m.n_elements), np.ones(m.n_elements), (2.0, 2.0, 0.0)
+    ends = [nodes_of(d, z=z) for z in (0, 16)]
+    some = [np.delete(n, [0, 1, 7]) for n in ends]
+    out = {}
+    for name, nodes in (("all", ends), ("some", some)):
+        s = RotatingStructure(m, E, rho, (0, 0, 1), c, [Bearing(n, 50.0) for n in nodes])
+        spin = np.zeros(d.ndof)
+        X = d.node_coords() - np.array(c)
+        spin[0::3], spin[1::3] = -X[:, 1], X[:, 0]
+        felt = max(float(np.abs(P @ spin[s.free]).max()) for P in s._feel)
+        out[name] = (felt, s._loose.shape[1], float(s.critical_speeds(1)[0][0]))
+    beside = float(np.abs((d.node_coords()[some[0]] - np.array(c))[:, :2].mean(axis=0)).max())
+    print("RO11", out, "plain mean beside the axis", beside)
+    assert beside > 0.1 and all(v[0] < 1e-13 and v[1] == 2 for v in out.values())
+    assert out["some"][2] == pytest.approx(out["all"][2], rel=0.02)

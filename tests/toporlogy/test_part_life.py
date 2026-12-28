@@ -412,13 +412,13 @@ BLOCK = {"blocks": [{"loads": {"pull": [0, 1]}}]}
     (lambda s: s["fatigue"].update(p={"blocks": [{"loads": {"pull": "up"}}]}), "fatigue.p.blocks.0.loads.pull", "number"),
     (lambda s: s["fatigue"].update(p={"blocks": [{"cycles": 0.5, "loads": {"pull": 1}}]}), "fatigue.p.blocks.0.cycles", "1"),
     (lambda s: s["fatigue"].update(p={"blocks": []}), "fatigue.p.blocks", "no block"),
-    (lambda s: s["fatigue"].update(p={"blocks": [{"cycles": 2}]}), "fatigue.p.blocks.0", "one of loads and file"),
+    (lambda s: s["fatigue"].update(p={"blocks": [{"cycles": 2}]}), "fatigue.p.blocks.0", "one of states, loads and file"),
     (lambda s: s["fatigue"].update(p={"blocks": [{"file": "none.csv"}]}), "fatigue.p.blocks.0.file", "none.csv"),
     (lambda s: s["fatigue"].update(p={"blocks": [{"file": "bad.csv"}]}), "fatigue.p.blocks.0.file", "bad.csv"),
     (lambda s: s["fatigue"].update(p={"blocks": [{"file": "short.csv"}]}), "fatigue.p.blocks.0.file", "has 1 values for 2 names"),
     (lambda s: s["fatigue"].update(p={**BLOCK, "stress": "von_mises"}), "fatigue.p.stress", "worst"),
     (lambda s: s.update(limits=[{"life": "q", "lower": 1}]), "limits.0.life", "no programme"),
-    (lambda s: s.update(history={"step": 1, "report": {"end": 1}}), "fatigue", "do not add"),
+    (lambda s: s.update(history={"step": 1, "report": {"end": 1}}), "fatigue.p.blocks.0", "do not add"),
 ])
 def test_lp13_mistakes(change, place, text, tmp_path):
     (tmp_path / "bad.csv").write_text("pull\nmuch\n")

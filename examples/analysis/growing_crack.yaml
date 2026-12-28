@@ -1,0 +1,36 @@
+# A crack of 2 mm at the edge of a bolt hole in a pulled strip: how many flights until the strip breaks, and is that
+# enough to find the crack at an inspection? Every step of the growth is a mesh of its own with the crack one piece
+# longer; the crack finds its own way. The growth law and the toughness are examples for a sheet of an aluminium
+# alloy; the scatter of such laws is large, so put your own numbers here and keep the safety factor.
+name: growing_crack
+units: {length: mm, force: N}
+part:
+  type: drawing
+  outline: {type: rectangle, lo: [0, 0], hi: [120, 240]}
+  holes: [{type: circle, centre: [45, 120], radius: 6, name: hole}]
+  lines: {flaw: [[51, 120], [53, 120]]}
+plane: stress
+thickness: 3
+mesh: {size: 12, near: {flaw: 0.5}}
+material:
+  E: 72 GPa
+  nu: 0.33
+  yield: 345 MPa
+  growth: {rate: 1.0e-4 mm, at: 10 MPa*m^0.5, m: 3.2, range: [4 MPa*m^0.5, 45 MPa*m^0.5], gamma: 0.6, toughness: 60 MPa*m^0.5}
+cracks: {flaw: {face: flaw}}
+supports:
+  - {type: fixed, where: {x: min, y: min}}
+  - {type: fixed, where: {x: max, y: min}, components: y}
+loads:
+  pull:
+    - {type: traction, where: top, value: [0, 80 MPa]}
+    - {type: traction, where: bottom, value: [0, -80 MPa]}
+fatigue:
+  flight:                                               # gusts, and the ground between two flights
+    blocks: [{cycles: 40, loads: {pull: [0.5, 0.8]}}, {loads: {pull: [0.0, 1.0, 0.0]}}]
+growth:
+  slow: {crack: flaw, programme: flight, until: 60 mm}
+limits: [{growth: slow, lower: 6000, safety: 2}]
+assumptions:
+  crack_is_long: the crack begins as long as sixty grains of the sheet, and the law was measured on such cracks
+output: {folder: runs}

@@ -114,9 +114,9 @@ flowchart LR
   S01["S01 Solver contract, matrix class ve residual"]:::done
   S02["S02 Robust Krylov ve preconditioner"]:::done
   T01["T01 Tek modelden doğrusal parça ve yük durumları"]:::done
-  C04["C04 Plaka/kabuk ve solid-shell eleman kalitesi"]:::partly
+  C04["C04 Plaka/kabuk ve solid-shell eleman kalitesi"]:::done
   C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::done
-  C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::partly
+  C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::done
   C08["C08 Mesh ve sonuç export determinism"]:::done
   M02["M02 Metal hardening ve anisotropic yield"]:::done
   M03["M03 Finite-strain elastic/hyperelastic families"]:::done
@@ -125,19 +125,19 @@ flowchart LR
   F01["F01 Stress measures, failure criteria and reserve factors"]:::done
   F02["F02 Stress concentrations, notch and structural assessment"]:::done
   F03["F03 Uniaxial fatigue and variable amplitude life"]:::done
-  F05["F05 Fracture energy, SIF and mixed-mode"]:::partly
+  F05["F05 Fracture energy, SIF and mixed-mode"]:::done
   H01["H01 Thermal operators and temperature-dependent materials"]:::done
   L01["L01 Lamina/laminate tensor ve ABD"]:::done
-  L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::partly
+  L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::done
   M07["M07 Parameter identification ve blind data validation"]:::done
   S03["S03 General-mesh AMG ve matrix-free MVP"]:::done
   S04["S04 Nonlinear Newton, line search ve continuation"]:::done
-  M05["M05 Finite-strain inelastic & regularized damage"]:::partly
+  M05["M05 Finite-strain inelastic & regularized damage"]:::done
   S05["S05 Sparse spectral solver ve mod kümeleri"]:::done
   T02["T02 Nonlinear static ve yük geçmişi entegrasyonu"]:::done
   H02["H02 Thermal stress and prestress transfer"]:::done
   T05["T05 Buckling and prestressed equilibrium"]:::done
-  T06["T06 Postbuckling, geometric defects and limit load"]:::partly
+  T06["T06 Postbuckling, geometric defects and limit load"]:::done
   classDef done fill:#1f6f4a,color:#ffffff,stroke:#1f6f4a
   classDef partly fill:#d9e8df,color:#1a1a1a,stroke:#1f6f4a
   classDef none fill:#ffffff,color:#1a1a1a,stroke:#8a8a8a,stroke-dasharray:4 3
@@ -214,43 +214,43 @@ flowchart LR
   T01["T01 Tek modelden doğrusal parça ve yük durumları"]:::done
   V03["V03 Independent solver adapter and reproducible runs"]:::done
   V04["V04 Experimental data acquisition and calibration protocol"]:::done
-  C04["C04 Plaka/kabuk ve solid-shell eleman kalitesi"]:::partly
-  C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::partly
+  C04["C04 Plaka/kabuk ve solid-shell eleman kalitesi"]:::done
+  C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::done
   M06["M06 Material data catalog, temperature ve provenance"]:::done
   F01["F01 Stress measures, failure criteria and reserve factors"]:::done
   F02["F02 Stress concentrations, notch and structural assessment"]:::done
   F03["F03 Uniaxial fatigue and variable amplitude life"]:::done
-  F05["F05 Fracture energy, SIF and mixed-mode"]:::partly
+  F05["F05 Fracture energy, SIF and mixed-mode"]:::done
   L01["L01 Lamina/laminate tensor ve ABD"]:::done
-  L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::partly
+  L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::done
   M07["M07 Parameter identification ve blind data validation"]:::done
   S03["S03 General-mesh AMG ve matrix-free MVP"]:::done
   S04["S04 Nonlinear Newton, line search ve continuation"]:::done
-  M05["M05 Finite-strain inelastic & regularized damage"]:::partly
+  M05["M05 Finite-strain inelastic & regularized damage"]:::done
   S05["S05 Sparse spectral solver ve mod kümeleri"]:::done
   T02["T02 Nonlinear static ve yük geçmişi entegrasyonu"]:::done
   T05["T05 Buckling and prestressed equilibrium"]:::done
-  C07["C07 Assembly ve interface sanal iş korunumu"]:::partly
-  D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::partly
-  D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::none
+  C07["C07 Assembly ve interface sanal iş korunumu"]:::done
+  D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::done
+  D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::done
   D03["D03 Random vibration, shock and multi-support excitation"]:::done
   D05["D05 Rotor and rotating structures extension"]:::done
-  D06["D06 Experimental modal analysis and model updating"]:::partly
+  D06["D06 Experimental modal analysis and model updating"]:::done
   F04["F04 Multiaxial and spectral fatigue"]:::done
-  F06["F06 Fatigue crack growth and residual life"]:::partly
-  F07["F07 Damage evolution and component failure"]:::partly
-  L03["L03 Ply failure, progressive damage, delamination"]:::partly
-  L04["L04 Sandwich core mechanics ve face wrinkling"]:::partly
-  L05["L05 Composite fatigue and stiffness degradation"]:::none
-  M08["M08 RVE ve homogenization genişletme"]:::partly
-  S06["S06 DOF scaling ve multi-backend performance"]:::partly
-  S07["S07 Checkpoint ve discrete-adjoint memory"]:::partly
-  T03["T03 Contact mechanics production integration"]:::partly
-  D04["D04 Time integration, nonlinear vibration and contact dynamics"]:::partly
-  T04["T04 Mechanical connections: bolts, pins, ties, springs"]:::partly
-  T07["T07 Fatigue/strength/post-processing links to accepted state"]:::partly
-  V05["V05 Error budgets and engineering reporting"]:::partly
-  V06["V06 UQ, sensitivity and calibration bridge"]:::partly
+  F06["F06 Fatigue crack growth and residual life"]:::done
+  F07["F07 Damage evolution and component failure"]:::done
+  L03["L03 Ply failure, progressive damage, delamination"]:::done
+  L04["L04 Sandwich core mechanics ve face wrinkling"]:::done
+  L05["L05 Composite fatigue and stiffness degradation"]:::done
+  M08["M08 RVE ve homogenization genişletme"]:::done
+  S06["S06 DOF scaling ve multi-backend performance"]:::done
+  S07["S07 Checkpoint ve discrete-adjoint memory"]:::done
+  T03["T03 Contact mechanics production integration"]:::done
+  D04["D04 Time integration, nonlinear vibration and contact dynamics"]:::done
+  T04["T04 Mechanical connections: bolts, pins, ties, springs"]:::done
+  T07["T07 Fatigue/strength/post-processing links to accepted state"]:::done
+  V05["V05 Error budgets and engineering reporting"]:::done
+  V06["V06 UQ, sensitivity and calibration bridge"]:::done
   classDef done fill:#1f6f4a,color:#ffffff,stroke:#1f6f4a
   classDef partly fill:#d9e8df,color:#1a1a1a,stroke:#1f6f4a
   classDef none fill:#ffffff,color:#1a1a1a,stroke:#8a8a8a,stroke-dasharray:4 3
@@ -304,31 +304,31 @@ flowchart LR
   C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::done
   M04["M04 Time-dependent plastic, viscoelastic ve creep"]:::done
   H01["H01 Thermal operators and temperature-dependent materials"]:::done
-  L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::partly
+  L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::done
   S04["S04 Nonlinear Newton, line search ve continuation"]:::done
   S05["S05 Sparse spectral solver ve mod kümeleri"]:::done
   H02["H02 Thermal stress and prestress transfer"]:::done
   T05["T05 Buckling and prestressed equilibrium"]:::done
-  C07["C07 Assembly ve interface sanal iş korunumu"]:::partly
-  D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::partly
-  D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::none
-  T03["T03 Contact mechanics production integration"]:::partly
-  D04["D04 Time integration, nonlinear vibration and contact dynamics"]:::partly
-  A01["A01 Acoustic scalar FE and cavity modes"]:::none
-  A02["A02 Acoustic impedance, absorption and damping"]:::none
-  A03["A03 Exterior radiation and PML"]:::none
-  A04["A04 Two-way vibroacoustic coupling"]:::none
-  A05["A05 Transmission loss, sound power and vibroacoustic outputs"]:::none
-  E01["E01 Typical section: plunge/pitch and steady aerodynamics"]:::none
-  E02["E02 Unsteady typical section and flutter"]:::none
-  E03["E03 Lifting-line/strip and VLM steady aero"]:::none
-  E04["E04 Static aeroelastic wing and divergence"]:::none
-  E05["E05 DLM or rational unsteady lifting-surface coupling"]:::none
-  E06["E06 Gust response and aeroelastic time domain"]:::none
-  H03["H03 Surface radiation and thermal network"]:::partly
-  H04["H04 Two-way thermomechanical and dissipation coupling"]:::partly
-  H05["H05 Fluid-structure coupling pilot"]:::none
-  L06["L06 Layup, thermal prestress and modal coupling"]:::partly
+  C07["C07 Assembly ve interface sanal iş korunumu"]:::done
+  D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::done
+  D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::done
+  T03["T03 Contact mechanics production integration"]:::done
+  D04["D04 Time integration, nonlinear vibration and contact dynamics"]:::done
+  A01["A01 Acoustic scalar FE and cavity modes"]:::done
+  A02["A02 Acoustic impedance, absorption and damping"]:::done
+  A03["A03 Exterior radiation and PML"]:::done
+  A04["A04 Two-way vibroacoustic coupling"]:::done
+  A05["A05 Transmission loss, sound power and vibroacoustic outputs"]:::done
+  E01["E01 Typical section: plunge/pitch and steady aerodynamics"]:::done
+  E02["E02 Unsteady typical section and flutter"]:::done
+  E03["E03 Lifting-line/strip and VLM steady aero"]:::done
+  E04["E04 Static aeroelastic wing and divergence"]:::done
+  E05["E05 DLM or rational unsteady lifting-surface coupling"]:::done
+  E06["E06 Gust response and aeroelastic time domain"]:::done
+  H03["H03 Surface radiation and thermal network"]:::done
+  H04["H04 Two-way thermomechanical and dissipation coupling"]:::done
+  H05["H05 Fluid-structure coupling pilot"]:::done
+  L06["L06 Layup, thermal prestress and modal coupling"]:::done
   classDef done fill:#1f6f4a,color:#ffffff,stroke:#1f6f4a
   classDef partly fill:#d9e8df,color:#1a1a1a,stroke:#1f6f4a
   classDef none fill:#ffffff,color:#1a1a1a,stroke:#8a8a8a,stroke-dasharray:4 3
@@ -387,40 +387,40 @@ flowchart LR
   V02["V02 Preregistration and benchmark manifest"]:::done
   V03["V03 Independent solver adapter and reproducible runs"]:::done
   C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::done
-  C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::partly
+  C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::done
   C08["C08 Mesh ve sonuç export determinism"]:::done
   M06["M06 Material data catalog, temperature ve provenance"]:::done
   F03["F03 Uniaxial fatigue and variable amplitude life"]:::done
   M07["M07 Parameter identification ve blind data validation"]:::done
   H02["H02 Thermal stress and prestress transfer"]:::done
-  T06["T06 Postbuckling, geometric defects and limit load"]:::partly
-  D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::partly
-  D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::none
+  T06["T06 Postbuckling, geometric defects and limit load"]:::done
+  D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::done
+  D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::done
   D03["D03 Random vibration, shock and multi-support excitation"]:::done
   F04["F04 Multiaxial and spectral fatigue"]:::done
-  L05["L05 Composite fatigue and stiffness degradation"]:::none
-  S07["S07 Checkpoint ve discrete-adjoint memory"]:::partly
-  T07["T07 Fatigue/strength/post-processing links to accepted state"]:::partly
-  V05["V05 Error budgets and engineering reporting"]:::partly
-  V06["V06 UQ, sensitivity and calibration bridge"]:::partly
-  A05["A05 Transmission loss, sound power and vibroacoustic outputs"]:::none
-  E04["E04 Static aeroelastic wing and divergence"]:::none
-  E05["E05 DLM or rational unsteady lifting-surface coupling"]:::none
-  H04["H04 Two-way thermomechanical and dissipation coupling"]:::partly
-  L06["L06 Layup, thermal prestress and modal coupling"]:::partly
-  A06["A06 Acoustic and vibroacoustic design responses"]:::none
+  L05["L05 Composite fatigue and stiffness degradation"]:::done
+  S07["S07 Checkpoint ve discrete-adjoint memory"]:::done
+  T07["T07 Fatigue/strength/post-processing links to accepted state"]:::done
+  V05["V05 Error budgets and engineering reporting"]:::done
+  V06["V06 UQ, sensitivity and calibration bridge"]:::done
+  A05["A05 Transmission loss, sound power and vibroacoustic outputs"]:::done
+  E04["E04 Static aeroelastic wing and divergence"]:::done
+  E05["E05 DLM or rational unsteady lifting-surface coupling"]:::done
+  H04["H04 Two-way thermomechanical and dissipation coupling"]:::done
+  L06["L06 Layup, thermal prestress and modal coupling"]:::done
+  A06["A06 Acoustic and vibroacoustic design responses"]:::done
   D07["D07 Generalized vibration responses for design"]:::done
-  H06["H06 Thermal/FSI design response and thermal fatigue"]:::partly
-  O01["O01 Unified response and derivative contract"]:::partly
-  E07["E07 Aeroelastic design and composite tailoring"]:::none
-  O02["O02 Size, shape and multi-material design"]:::partly
-  O03["O03 General mesh black-white topology and manufacturing"]:::partly
-  O04["O04 Strength, buckling, fatigue and nonlinear limit responses"]:::partly
-  O05["O05 Dynamic, acoustic and coupled design orchestration"]:::partly
-  O06["O06 Robust, reliability and uncertainty-aware optimization"]:::partly
-  O07["O07 Optimizer convergence, feasibility and independent evaluation"]:::partly
+  H06["H06 Thermal/FSI design response and thermal fatigue"]:::done
+  O01["O01 Unified response and derivative contract"]:::done
+  E07["E07 Aeroelastic design and composite tailoring"]:::done
+  O02["O02 Size, shape and multi-material design"]:::done
+  O03["O03 General mesh black-white topology and manufacturing"]:::done
+  O04["O04 Strength, buckling, fatigue and nonlinear limit responses"]:::done
+  O05["O05 Dynamic, acoustic and coupled design orchestration"]:::done
+  O06["O06 Robust, reliability and uncertainty-aware optimization"]:::done
+  O07["O07 Optimizer convergence, feasibility and independent evaluation"]:::done
   V07["V07 Scientific claim and regression release audit"]:::done
-  V08["V08 Integrated demonstrators and validation freeze"]:::none
+  V08["V08 Integrated demonstrators and validation freeze"]:::done
   classDef done fill:#1f6f4a,color:#ffffff,stroke:#1f6f4a
   classDef partly fill:#d9e8df,color:#1a1a1a,stroke:#1f6f4a
   classDef none fill:#ffffff,color:#1a1a1a,stroke:#8a8a8a,stroke-dasharray:4 3

@@ -2515,6 +2515,1271 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "first_terms_of_large_displacements",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_assumptions.py::test_as2_closed_forms_of_beams",
+   "quantity": "share of the second and third term for a strut and a strip between walls",
+   "reference": "3/2 P int(w'^2) and the energy of the mean stretch, Euler-Bernoulli",
+   "tolerance": "1 % and 2 % (measured 0.03 % and 1.3 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "ring_in_water_turning_share",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_assumptions.py::test_as5_a_ring_in_water",
+   "quantity": "what a pressure that turns adds to the ovalising of a ring",
+   "reference": "3 E I/R^3 against 4: 2/9 of the second term",
+   "tolerance": "1 % (measured 0.05 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "neck_of_a_strip",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_state_transfer.py::test_lp1_a_neck_in_calculix",
+   "quantity": "width of the neck and force of a strip in plane strain at a plastic strain of 1.15",
+   "reference": "CalculiX 2.21, the same cells, steps of both extrapolated",
+   "tolerance": "2 % (measured 0.6 %)",
+   "runtime": "slow",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "tearing_of_a_bar",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_state_transfer.py::test_lp4_a_crack_band_keeps_the_work",
+   "quantity": "work of tearing a bar on three meshes",
+   "reference": "fracture energy times area",
+   "tolerance": "0.5 % (measured 0.22 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "goal_of_a_part",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number",
+   "quantity": "displacement, force of a support and motion of a point on meshes made for them to 0.1 %",
+   "reference": "the same goals to 2e-5",
+   "tolerance": "0.15 % (measured 0.10 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "history_on_its_own_mesh",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way",
+   "quantity": "stress and strain of notched bars pulled beyond yield and released, meshes made on the way",
+   "reference": "a mesh about 25 times finer",
+   "tolerance": "4.2 % (measured 4.0 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "thin_plate_sweep",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_thin_cells.py::test_tc2_supported_plate_from_10_to_1000",
+   "quantity": "deflection of a supported square plate of 1/10 to 1/1000, thin H8 cells",
+   "reference": "double series with shear",
+   "tolerance": "3 % (measured 0.9 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "thin_shells",
+   "kind": "published",
+   "test": "tests/toporlogy/test_thin_cells.py::test_tc3_published_shells",
+   "quantity": "roof, hemisphere with a hole, twisted beam, pinched cylinder with thin H8 cells",
+   "reference": "MacNeal and Harder 1985 and later corrections",
+   "tolerance": "1 %; cylinder 3 % (measured 0.5 %; 1.2 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "thin_panel_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_thin_cells.py::test_tc4_a_panel_with_a_hole_in_calculix",
+   "quantity": "displacements of a bent and twisted panel with a hole",
+   "reference": "CalculiX, C3D10",
+   "tolerance": "2 % (measured 0.8 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "channel_that_twists",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_thin_cells.py::test_tc10_a_channel_buckles_by_twisting",
+   "quantity": "buckling of a channel by bending and by twisting",
+   "reference": "Vlasov's equations of thin-walled bars",
+   "tolerance": "3 % (measured 1.5 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "laminate_exact",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates",
+   "quantity": "deflection of supported laminates and a sandwich, a/h 4 to 100",
+   "reference": "three-dimensional elasticity (state space in every ply)",
+   "tolerance": "3 % (measured 1.6 % from a/h = 10 on)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "joint_exact",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint",
+   "quantity": "shear and normal stress between two plies at every node",
+   "reference": "three-dimensional elasticity",
+   "tolerance": "4 % (measured 0.6 to 3.8 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "wound_ring",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_layered_solids.py::test_lm5_a_ring_with_hoop_and_axial_plies_under_pressure",
+   "quantity": "three orthotropic rings under pressure",
+   "reference": "Lekhnitskii's solution for each ring",
+   "tolerance": "1 % and 2 % (measured 0.14 and 0.05 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "laminate_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_layered_solids.py::test_lm6_the_same_cells_in_calculix",
+   "quantity": "off-axis plies, bent and heated, same T10 cells",
+   "reference": "CalculiX",
+   "tolerance": "1e-4 (measured 3e-7)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "round_crack",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack",
+   "quantity": "K_I, K_II, K_III along a round crack under tension, pressure on its faces and shear",
+   "reference": "closed solutions for an endless body",
+   "tolerance": "5 % (measured 4.5 %, finer 2.8 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "edge_crack",
+   "kind": "published",
+   "test": "tests/toporlogy/test_crack_front.py::test_cf5_an_edge_crack_from_a_file",
+   "quantity": "K_I of an edge crack over 0.3 of a strip",
+   "reference": "polynomial of the handbooks (Tada)",
+   "tolerance": "1 % (measured 0.9 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "slanted_crack",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_crack_front.py::test_cf6_a_slanted_crack_from_a_file",
+   "quantity": "K_I and K_II at both tips of a crack at 45 degrees",
+   "reference": "closed form",
+   "tolerance": "2 % (measured 0.3 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "crack_energy",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_crack_front.py::test_cf4_the_energy_of_a_growing_crack",
+   "quantity": "J and K along the front of an edge crack in a block",
+   "reference": "difference of the energies of three lengths",
+   "tolerance": "2 and 4 % (measured 0.6 and 1.6 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "goal_force_closed",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube",
+   "quantity": "estimated over true error of the force that widens a thick tube",
+   "reference": "Lamé",
+   "tolerance": "0.6 to 1.4 (T3), 0.7 to 1.3 (T6)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "history_error_sphere",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_goals_degrees_histories.py::test_ha6_a_hollow_sphere",
+   "quantity": "estimated over true error of a perfectly plastic hollow sphere",
+   "reference": "Hill 1950",
+   "tolerance": "0.6 to 1.4 (measured 0.91, 0.98)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "roof_of_a_shell",
+   "kind": "published",
+   "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_sh7_hinged_roofs",
+   "quantity": "largest load and snap-back of hinged roofs, 12.7 and 6.35 thick",
+   "reference": "tables of Sze, Liu and Lo 2004",
+   "tolerance": "5 % (measured 2.3 and 0.1 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "ring_and_hemisphere",
+   "kind": "published",
+   "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_sh5_a_slit_ring",
+   "quantity": "slit ring plate whose cut edges are lifted by 17, at three loads",
+   "reference": "table of Sze, Liu and Lo 2004",
+   "tolerance": "3 % (measured 2.3 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "roof_in_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_sh8_a_roof_in_calculix",
+   "quantity": "the path of the roof over its limit point",
+   "reference": "CalculiX, C3D20R",
+   "tolerance": "2 % of the largest load (measured 1.2 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "elastica_of_thin_cells",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_sh4_a_cantilever",
+   "quantity": "cantilever bent to two thirds of its length",
+   "reference": "elastica (Bisshopp and Drucker)",
+   "tolerance": "1 % (measured 0.14 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "welded_panel",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_rs5_a_welded_panel_in_calculix",
+   "quantity": "largest force of a crooked panel that yields, with stresses along its welds",
+   "reference": "CalculiX, C3D20R",
+   "tolerance": "1 % (measured 0.6 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "free_strip_with_stresses",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_rs2_what_a_free_strip_keeps",
+   "quantity": "stresses that a free strip keeps of a given field",
+   "reference": "beam theory",
+   "tolerance": "1e-3 (measured 1.5e-8)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "heated_strut",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_shells_shapes_stresses.py::test_tl2_a_heated_strut",
+   "quantity": "deflection of a heated strut between walls up to three thicknesses",
+   "reference": "shallow theory",
+   "tolerance": "2 % (measured 0.1 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "motions_across_an_interface",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions",
+   "quantity": "work, rigid motions, force and moment across meshes that do not fit, flat, curved, with a gap",
+   "reference": "virtual work, rigid motions",
+   "tolerance": "1e-10, 1e-8 (measured 4e-15, 1e-16)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "constant_traction_across_an_interface",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_interface_map.py::test_im3_a_constant_traction",
+   "quantity": "constant traction handed to another mesh",
+   "reference": "closed form",
+   "tolerance": "1e-10 (measured 1e-14)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "wave_across_an_interface",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_interface_map.py::test_im4_a_wave",
+   "quantity": "error of a smooth motion on another mesh, order",
+   "reference": "smooth functions",
+   "tolerance": "order 1.8 and 2.7 (measured 1.93 to 2.98)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "free_beam_modes",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_common_dynamics.py::test_vr1_a_free_beam",
+   "quantity": "six rigid motions and the first bending modes of a free beam",
+   "reference": "cos x cosh x = 1",
+   "tolerance": "0.2 % (measured 0.1 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "beam_under_tension",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_common_dynamics.py::test_vr2_a_beam_under_tension",
+   "quantity": "frequencies of a pinned beam from 0.9 of its buckling load to three times that in tension",
+   "reference": "sqrt(1 + N/N_cr)",
+   "tolerance": "0.1 % (measured 0.04 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "mass_at_the_tip",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_common_dynamics.py::test_vr3_a_mass_at_the_tip",
+   "quantity": "cantilever with a mass at its tip",
+   "reference": "roots of the closed form",
+   "tolerance": "0.1 % (measured 0.02 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "steady_state_in_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_common_dynamics.py::test_vr6_calculix",
+   "quantity": "natural frequencies, response with 2 % damping, frequencies under load",
+   "reference": "CalculiX, C3D10",
+   "tolerance": "0.1 % (measured 0.007, 0.01, 0.03 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "shaken_mass",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_common_dynamics.py::test_vr7_a_mass_that_is_shaken",
+   "quantity": "transmissibility of a mass on a light block and its largest value",
+   "reference": "oscillator with structural damping",
+   "tolerance": "0.1 % (measured 0.0007 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "plate_on_simple_supports",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_common_dynamics.py::test_vr9_a_plate_of_thin_cells",
+   "quantity": "five frequencies of a thin plate, one flat cell across",
+   "reference": "plate theory",
+   "tolerance": "1 % (measured 0.8 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "free_beam_of_two_parts",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_component_modes.py::test_cb5_a_free_beam_of_two_halves",
+   "quantity": "free beam joined from two halves with six modes each",
+   "reference": "cos x cosh x = 1",
+   "tolerance": "0.2 % (measured 0.09 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "bounds_of_joined_parts",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds",
+   "quantity": "frequencies of parts joined after a reduction between two bounds that need small matrices only",
+   "reference": "the whole, not reduced",
+   "tolerance": "inside (all of 144)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "plate_on_legs",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_component_modes.py::test_cb6_a_plate_on_four_legs",
+   "quantity": "plate of flat cells on four beams, ten frequencies",
+   "reference": "the whole, not reduced",
+   "tolerance": "2 % (measured 0.006 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "hertz_sphere_and_cylinder",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_touching.py::test_tf3_hertz",
+   "quantity": "sphere and cylinder pressed on a block: largest pressure, radius of the contact",
+   "reference": "Hertz",
+   "tolerance": "3 % (measured 0.43 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "partial_slip_of_a_cylinder",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_touching.py::test_tf4_partial_slip",
+   "quantity": "cylinder pushed sideways with 0.6 of what friction holds: the part that sticks",
+   "reference": "Cattaneo and Mindlin",
+   "tolerance": "5 % or half a cell (measured 1.3 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "press_fit_of_two_rings",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_touching.py::test_tf7_a_press_fit",
+   "quantity": "pressure of two rings pressed into each other",
+   "reference": "Lame",
+   "tolerance": "0.01 % (measured 1.8e-7)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "contact_in_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_touching.py::test_tf6_calculix",
+   "quantity": "two blocks whose meshes do not fit, one lifted at its end, without and with friction",
+   "reference": "CalculiX 2.21, mortar contact",
+   "tolerance": "1 % and 3 % (measured 0.42 and 1.29 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "bolted_joint_that_opens",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_connections.py::test_bj1_a_joint_that_opens",
+   "quantity": "tension of a bolt before and after its plates part",
+   "reference": "springs in parallel",
+   "tolerance": "1e-6 (measured 4.2e-7)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "bolt_in_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_connections.py::test_bj11_calculix",
+   "quantity": "bolt tightened in one step, frozen and pulled in the next",
+   "reference": "CalculiX 2.21, pre-tension section",
+   "tolerance": "1e-4 (measured 5.0e-8)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "gradient_of_a_part",
+   "kind": "gradient",
+   "test": "tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield",
+   "quantity": "yield stress, hardening and load of four parts with ties, points, springs, oblique supports, heat",
+   "reference": "central differences",
+   "tolerance": "1e-6 (measured 3.2e-9)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "overload_of_a_notch",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_life_from_states.py::test_lh2_yielded_once",
+   "quantity": "life of a notched bar after an overload that leaves compression in the notch",
+   "reference": "the count by hand from the states of the solution",
+   "tolerance": "1e-9 (measured 1e-15)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "tube_on_three_meshes",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_error_budget.py::test_eb5_a_tube_with_a_known_answer",
+   "quantity": "thick tube on 144 sets of three meshes: how often the interval of the index holds the true value",
+   "reference": "Lame",
+   "tolerance": "0.9 (measured 0.991)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "order_at_an_inner_corner",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_error_budget.py::test_eb7_a_sharp_corner",
+   "quantity": "observed order beside an angle of 270 degrees on divided meshes",
+   "reference": "exponent 0.5445 of the corner",
+   "tolerance": "2 % (measured 0.2 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "nafems_le1_nested",
+   "kind": "published",
+   "test": "tests/toporlogy/test_error_budget.py::test_eb6_a_published_value",
+   "quantity": "stress at D with its interval on three, four and five divided meshes",
+   "reference": "NAFEMS LE1, 92.7 MPa; NGSolve 92.658",
+   "tolerance": "inside the interval",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "bar_with_a_normal_force",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_part_scatter.py::test_up1_a_normal_force",
+   "quantity": "400 runs of a bar whose force is normal: mean, deviation, share above a limit",
+   "reference": "closed form",
+   "tolerance": "99.9 % intervals",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "next_specimen_of_five",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_part_scatter.py::test_up5_the_next_specimen",
+   "quantity": "how often the next specimen lies above the 95 % quantile drawn from a table of five",
+   "reference": "5 % exactly",
+   "tolerance": "1 % (measured 0.2 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "part_after_a_calibration",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_part_scatter.py::test_up7_from_tests_to_a_part",
+   "quantity": "force of a notched bar inside the interval that a calibration from bars leaves, forty invented laboratories",
+   "reference": "the part with the true law",
+   "tolerance": "0.85 to 1 (measured 0.975)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "laminate_of_three_phases",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_rve.py::test_rv2_layers",
+   "quantity": "stiffness, thermal expansion and conductivity of layers with different Poisson's ratios",
+   "reference": "closed form of a laminate",
+   "tolerance": "1e-9 (measured 1e-13)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "levin_two_phases",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_rve.py::test_rv6_levin",
+   "quantity": "thermal expansion of two isotropic phases at random from their stiffness",
+   "reference": "Levin",
+   "tolerance": "1e-9 (measured 6.5e-14)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "checkerboard_conductivity",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_rve.py::test_rv8_a_checkerboard",
+   "quantity": "conductivity of a checkerboard on divided meshes",
+   "reference": "sqrt(k1 k2), Dykhne",
+   "tolerance": "0.2 % (measured 0.0003 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "ladder_of_sizes",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_ladder.py::test_ld1_ld2_ld6_two_solvers",
+   "quantity": "work of the load of a block with stiff cubes, multigrid against a direct solver",
+   "reference": "PARDISO or SuperLU",
+   "tolerance": "1e-7 (measured 3.6e-10)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "crack_through_a_plate",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_crack_growth.py::test_cg7_cg8_through_a_plate",
+   "quantity": "programmes until a crack in the middle of a plate has grown from 5 to 30 mm",
+   "reference": "integral over Feddersen's K with Tada's correction",
+   "tolerance": "1 % (measured 0.5 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "crack_that_turns",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way",
+   "quantity": "first turn of a crack at 30, 45 and 60 degrees to the load",
+   "reference": "largest hoop stress",
+   "tolerance": "0.5 degrees (measured 0.03)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "arc_crack",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_crack_growth.py::test_cg11_an_arc",
+   "quantity": "K_I and K_II of an arc under pull from all sides",
+   "reference": "closed form",
+   "tolerance": "1 %, 2 % (measured 0.39, 0.59 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "long_crack_breaks",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_breaking.py::test_br4_a_long_crack",
+   "quantity": "largest load of a plate with an edge crack of 300 mm",
+   "reference": "K = sqrt(E G)",
+   "tolerance": "5 % (measured 0.3 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "bar_with_a_nick",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_breaking.py::test_br1_br2_a_bar",
+   "quantity": "largest force and energy of a bar that breaks at its smallest section",
+   "reference": "strength times section, energy times section",
+   "tolerance": "2 %, 12 % (measured 0.9 %, 4 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "strip_against_a_crack_band",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_breaking.py::test_br5_against_a_crack_band",
+   "quantity": "largest force of a notched strip",
+   "reference": "crack band on even cells",
+   "tolerance": "5 % (measured 2.4 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "modes_from_noisy_responses",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_modal_test.py::test_mt4_modes_from_responses",
+   "quantity": "five modes in responses with noise, 40 draws",
+   "reference": "the modes that made them",
+   "tolerance": "error over error bar 0.8 to 1.25 (measured 0.98 to 1.04)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "modes_in_another_code",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_modal_test.py::test_mt12_against_another_code",
+   "quantity": "frequencies and dampings of four modes",
+   "reference": "sdypy-EMA",
+   "tolerance": "1e-4, 1 % (measured 2.5e-6, 1.1e-4)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "bar_that_hits_a_wall",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_motion.py::test_mo7_a_bar_that_hits_a_wall",
+   "quantity": "force, impulse and duration of the impact of an elastic bar",
+   "reference": "St Venant: rho c A v for 2L/c",
+   "tolerance": "1 %, 2 %, 2 % (measured 0.13 %, 0.63 %, 0.5 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "shaken_cantilever_in_another_code",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_motion.py::test_mo15_a_shaken_cantilever_as_in_calculix",
+   "quantity": "displacements of a cantilever under a load that goes up and down, 100 steps",
+   "reference": "CalculiX 2.21, *DYNAMIC, alpha = 0",
+   "tolerance": "1e-3 of the largest (measured 1.4e-7)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "tip_on_a_wavy_track",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_far_sliding.py::test_fs4_a_tip_on_a_wave",
+   "quantity": "height of a round tip that is pushed over a wave, seven places",
+   "reference": "envelope of the track",
+   "tolerance": "0.5 % of the amplitude (measured 0.075 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "held_edge_growth",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_held_edges.py::test_he2_the_stress_grows_with_the_mesh",
+   "quantity": "growth of the largest stress at the end of a clamped face when the cells are halved",
+   "reference": "Williams, wedge with a held and a free side",
+   "tolerance": "3 % (measured 0.18 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "cross_ply_that_wears",
+   "kind": "independent_same_author",
+   "test": "tests/toporlogy/test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation",
+   "quantity": "cycles until the matrix of a cross-ply fails while its stress moves to the fibres",
+   "reference": "SciPy's integrator on the one equation that is left",
+   "tolerance": "1e-4 (measured 1.2e-5)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "sandwich_beam_stiffness",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_sandwich_beam.py::test_sb1_stiffness",
+   "quantity": "stiffness of six sandwich beams in three- and four-point bending",
+   "reference": "plane elements of faces and core with pads",
+   "tolerance": "5 % (measured 3.9 % at most)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "open_hole_compression_im7_8552",
+   "kind": "published",
+   "test": "tests/toporlogy/test_ply_damage_compression.py::test_hc6_four_holes",
+   "quantity": "strength of [45/90/-45/0]4s with holes of 3.2 to 25.4 mm in compression, from ply data",
+   "reference": "Lee and Soutis 2008, quoted by Xu and others 2020",
+   "tolerance": "10 % each (measured +1.9, -0.5, +9.8; +13.9 missed)",
+   "runtime": "slow",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "crack_and_loose_face",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it",
+   "quantity": "a 90 degree layer that cracks and whose face comes loose, thin and thick",
+   "reference": "energy balance of the shear lag",
+   "tolerance": "1 % (measured 0.22 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "ten_cracks_in_a_row",
+   "kind": "independent_same_author",
+   "test": "tests/toporlogy/test_laminate_layers.py::test_ld5_cracks_one_after_another",
+   "quantity": "places, order and loads of ten cracks in a layer of random strength",
+   "reference": "exact solution of the shear lag, crack by crack",
+   "tolerance": "2 % of the loads (measured 0.4 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "sound_in_a_box",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_sound.py::test_ac1_natural_frequencies_of_a_box",
+   "quantity": "twelve natural frequencies of a room, four elements",
+   "reference": "c/2 sqrt(sum (n/L)^2)",
+   "tolerance": "1 % (measured 0.73 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "breathing_sphere",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_sound.py::test_ac5_a_sphere_that_breathes",
+   "quantity": "pressure near and at 5 m, power; ka = 0.5, 2, 5",
+   "reference": "spherical wave",
+   "tolerance": "1 % (measured 0.48 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "cabin_by_ngsolve",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_sound.py::test_ac9_a_cabin_by_another_code",
+   "quantity": "room with a sloping wall, a lining and a vibrating floor",
+   "reference": "NGSolve, cells of order 5",
+   "tolerance": "1 % (measured 0.056 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "flexible_wall_over_water",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_wet_structures.py::test_va2_a_flexible_wall_over_a_box_of_water",
+   "quantity": "five natural frequencies of wall and water, pressure for four frequencies",
+   "reference": "double series with counted frequencies",
+   "tolerance": "1 % (measured 0.22 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "wall_between_rooms_by_ngsolve",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_wet_structures.py::test_va15_a_wall_between_two_rooms_by_another_code",
+   "quantity": "steel wall between two rooms of water, three frequencies",
+   "reference": "NGSolve, cells of order 4",
+   "tolerance": "1 % (measured 0.20 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "one_and_two_walls",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_wet_structures.py::test_va9_one_wall_and_two_walls",
+   "quantity": "transmission loss at a right angle, 50 to 1000 Hz",
+   "reference": "mass law; exact layers",
+   "tolerance": "1 dB; 0.1 dB (measured 2.7e-4 dB)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "water_hammer",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_wet_structures.py::test_va14_water_hammer",
+   "quantity": "pressure, front and wall of a steel pipe after a sudden flow",
+   "reference": "Korteweg with a thick wall",
+   "tolerance": "2 % (measured 0.4 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "section_flutter",
+   "kind": "independent_same_author",
+   "test": "tests/toporlogy/test_aeroelastic_section.py::test_se6_flutter_against_the_plate",
+   "quantity": "flutter speed and frequency of three airfoils on springs",
+   "reference": "integral equation of the vorticity on the plate and its wake",
+   "tolerance": "1e-4 (measured 4e-7)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "lift_after_a_gust",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_aeroelastic_section.py::test_se11_lift_after_a_sudden_change",
+   "quantity": "lift after a sudden turn and in a sharp gust",
+   "reference": "Wagner and Kussner",
+   "tolerance": "1e-3; 3e-3 (measured 5e-6; 1.4e-4)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "lattices_by_panelaero",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_lifting_surface.py::test_ws5_the_same_lattice_by_another_program",
+   "quantity": "swept tapered wing, steady and at three reduced frequencies, M = 0 and 0.7",
+   "reference": "PanelAero 2025.8 (DLR)",
+   "tolerance": "1e-6; 1 % (measured 7e-16; 0.54 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "wing_that_twists",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_lifting_surface.py::test_we2_a_wing_that_only_twists",
+   "quantity": "divergence, twist along the span",
+   "reference": "closed form in strips",
+   "tolerance": "1e-3; 2e-3 (measured 2.6e-4; 5.7e-4)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "goland_wing",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_lifting_surface.py::test_wf1_golands_wing_in_strips",
+   "quantity": "flutter of a uniform cantilever wing",
+   "reference": "exact differential equations along the span",
+   "tolerance": "0.5 % (measured 0.10 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "goland_wing_by_panelaero",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_lifting_surface.py::test_wf3_golands_wing_with_the_doublets_of_another_program",
+   "quantity": "flutter of the same wing with doublets",
+   "reference": "matrices of PanelAero 2025.8",
+   "tolerance": "1 % (measured 0.06 %)",
+   "runtime": "slow",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "agard_445_6",
+   "kind": "published",
+   "test": "tests/toporlogy/test_lifting_surface.py::test_wf5_the_wing_agard_445_6",
+   "quantity": "natural frequencies and flutter speed at M = 0.499",
+   "reference": "wind tunnel (extracts; speed from memory)",
+   "tolerance": "5 %; 10 % (measured 4.1 %; 6.1 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "two_grey_plates",
+   "kind": "independent_same_author",
+   "test": "tests/toporlogy/test_radiation.py::test_rd5_two_grey_plates",
+   "quantity": "heat of two grey strips with open sides",
+   "reference": "integral equation of the radiosity at Gauss points",
+   "tolerance": "2 % with 8 facets (measured 0.12 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "concentric_tubes_with_radiation",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_radiation.py::test_rd6_tubes_and_the_view_past_the_inner_one",
+   "quantity": "conduction, grey exchange, conduction; view of the outer tube of itself",
+   "reference": "closed form of concentric cylinders",
+   "tolerance": "2 % (measured 3e-6)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "nafems_t2",
+   "kind": "published",
+   "test": "tests/toporlogy/test_radiation.py::test_rd7_slab_and_fin",
+   "quantity": "slab with one radiating face, 927.0 K",
+   "reference": "NAFEMS T2 (from memory) and the equation of the slab",
+   "tolerance": "0.1 K (measured 0.004 K)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "radiating_fin",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_radiation.py::test_rd7_slab_and_fin",
+   "quantity": "thin fin to space at 0 K",
+   "reference": "first integral of the fin equation",
+   "tolerance": "1e-3 (measured 3e-5)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "cavity_radiation_by_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_radiation.py::test_rd14_calculix",
+   "quantity": "two plates with open sides, same mesh of H8",
+   "reference": "CalculiX 2.21, cavity radiation",
+   "tolerance": "2 % of the drop (measured 0.12 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "radiation_by_scikit_fem",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_radiation.py::test_rd12_same_as_the_grid_and_scikit_fem",
+   "quantity": "irregular triangles, two radiating sides",
+   "reference": "scikit-fem",
+   "tolerance": "1e-8 K (measured 9e-13 K)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "kelvin_effect",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_self_heating.py::test_tm1_pulled_and_colder",
+   "quantity": "cube that is pulled without exchange of heat",
+   "reference": "closed form",
+   "tolerance": "1e-9 K (measured 6e-14 K)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "coupled_layer",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_self_heating.py::test_tm14_layer_with_shorter_steps",
+   "quantity": "layer under sudden pressure, coupled both ways",
+   "reference": "series with the capacity of the coupled problem",
+   "tolerance": "1 % (measured 0.47 %)",
+   "runtime": "slow",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "coupled_made_up_solution",
+   "kind": "mms",
+   "test": "tests/toporlogy/test_self_heating.py::test_tm15_orders_with_and_without_conduction",
+   "quantity": "displacement and temperature in plane strain",
+   "reference": "manufactured solution",
+   "tolerance": "orders 3 less 0.25",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "yielding_strip_with_cold_ends",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_self_heating.py::test_tm10_strip_that_yields_and_cools",
+   "quantity": "plastic work and conduction",
+   "reference": "sum of sines",
+   "tolerance": "1 % (measured 0.16 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "free_thermal_curvature",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_heated_laminates.py::test_lp1_free_curvature",
+   "quantity": "unsymmetric laminates cooled by 100 degrees, crooked facets",
+   "reference": "classical laminate theory",
+   "tolerance": "1e-6 (measured 6e-11)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "strip_of_two_metals",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_heated_laminates.py::test_lp1_two_metals",
+   "quantity": "curvature of two metals when heated",
+   "reference": "Timoshenko 1925, as a plate",
+   "tolerance": "1e-6 (measured 3e-12)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "vibration_under_heat",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_heated_laminates.py::test_lp2_heated_plate",
+   "quantity": "four frequencies of a cross-ply plate between fixed edges at four temperatures",
+   "reference": "closed form of the thin plate",
+   "tolerance": "2 % (measured 0.97 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "cantilever_of_five_sections",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_shape_and_sizes.py::test_sz4_the_cantilever_of_svanberg",
+   "quantity": "least weight of five hollow squares for a tip displacement",
+   "reference": "closed form derived in the test; 1.340 published by Svanberg 1987 (not read)",
+   "tolerance": "1e-4 (measured 4e-12)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "hole_of_even_stress",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_shape_and_sizes.py::test_sh4_the_hole_of_even_stress",
+   "quantity": "outline of a hole in a sheet under 2 : 1, from a circle",
+   "reference": "ellipse with a/b = 2 (Inglis's formula)",
+   "tolerance": "a/b 3 % (measured 0.2 %), stress 1.5 % even (0.9 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "thinnest_cylinder",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_shape_and_sizes.py::test_sh5c_the_miss_is_that_of_the_mesh",
+   "quantity": "wall under inner pressure for a von Mises limit, outer and inner radius designed",
+   "reference": "Lame",
+   "tolerance": "1.5e-4 (measured 9.2e-5), order 1.8",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "optimum_of_a_sum_of_reciprocals",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_optimality.py::test_op1b_what_it_says_is_true",
+   "quantity": "forty variables under a weight, some at their bounds, four optimizers",
+   "reference": "closed form",
+   "tolerance": "1e-4 where a run says it converged",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "probability_of_two_normal_numbers",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_reliability.py::test_rb1_rb3_two_normal_numbers",
+   "quantity": "strength minus load, with and without correlation",
+   "reference": "closed form",
+   "tolerance": "1e-8 (measured 1e-15)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "wall_of_three_conductors",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_response_contract.py::test_rc2_heat_through_a_wall",
+   "quantity": "thermal compliance and its derivatives by three conductivities",
+   "reference": "resistances in series",
+   "tolerance": "1e-9 (measured 1e-11)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "disc_and_ball_cut_out",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_black_and_white.py::test_cu1_disc_and_ball",
+   "quantity": "area, volume and surface of a disc and a ball cut out of meshes",
+   "reference": "closed forms",
+   "tolerance": "orders 1.8 and 3 (measured 2 and 4)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "random_surfaces_cut_out",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_black_and_white.py::test_cu2_cu3_random_surfaces",
+   "quantity": "volume and faces of 40 parts cut along random surfaces",
+   "reference": "part of a simplex where a linear function is positive",
+   "tolerance": "1e-12 (measured 3e-13)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "bar_heated_between_walls",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_heat_as_a_limit.py::test_tr1_a_held_bar",
+   "quantity": "displacements of a heated bar with twelve moduli between walls, and their derivatives",
+   "reference": "closed form",
+   "tolerance": "1e-9 (measured 6e-14)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "heated_column_buckles",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_heat_as_a_limit.py::test_tr2_a_heated_column",
+   "quantity": "critical temperature of a clamped column, Q4 with 8 cells across",
+   "reference": "Euler with the shear of the section",
+   "tolerance": "3 % (measured 0.34 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "slab_while_it_warms_up",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_heat_as_a_limit.py::test_tr7_a_free_slab_on_the_way",
+   "quantity": "stress across a free slab with heat into one face, at four times",
+   "reference": "series for the temperature, closed form for the free slab",
+   "tolerance": "1 % of the largest (measured 0.79 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "mass_law_by_the_thickness",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_sound_of_a_design.py::test_sp1_a_wall_that_slides",
+   "quantity": "transmission loss of a wall that slides in a tube, and its derivative by the thickness",
+   "reference": "mass law",
+   "tolerance": "1e-5 (measured 2.6e-6)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "neutral_point_by_the_structure",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_wings_as_a_design.py::test_wd1_the_airfoil_on_two_springs",
+   "quantity": "derivative of a flutter speed by stiffness, mass, static moment and inertia of an airfoil on two springs",
+   "reference": "determinant with Theodorsen's forces, 30 digits",
+   "tolerance": "1e-7 (measured 2.5e-11)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "shallow_arch_with_a_deviation",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_limit_states_of_a_design.py::test_ls1_a_shallow_arch_by_the_theory_of_shallow_arches",
+   "quantity": "largest load of clamped arches with L/h = 50, 100 and 200, as drawn and with a deviation",
+   "reference": "theory of shallow arches (equilibrium with the crown deflection as parameter)",
+   "tolerance": "2, 0.5 and 0.2 per cent (measured 1.40, 0.26, 0.12)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [
@@ -3210,9 +4475,12 @@
      "enforced": ""
     },
     "thermoelastic": {
-     "status": "NOT VERIFIED",
-     "evidence": [],
-     "reason": "",
+     "status": "SUPPORTED",
+     "evidence": [
+      "tests/toporlogy/test_heat_as_a_limit.py::test_tr2_a_heated_column",
+      "tests/toporlogy/test_heat_as_a_limit.py::test_tr3_derivatives"
+     ],
+     "reason": "the factor multiplies the loads and the temperature difference together",
      "enforced": ""
     },
     "transient_heat": {
@@ -3252,9 +4520,12 @@
      "enforced": "catalog"
     },
     "thermomechanical": {
-     "status": "NOT VERIFIED",
-     "evidence": [],
-     "reason": "",
+     "status": "SUPPORTED",
+     "evidence": [
+      "tests/toporlogy/test_heat_as_a_limit.py::test_tr2_a_heated_column",
+      "tests/toporlogy/test_heat_as_a_limit.py::test_tr3_derivatives"
+     ],
+     "reason": "the factor multiplies the loads and the temperature difference together",
      "enforced": ""
     },
     "free_body": {
@@ -4741,10 +6012,13 @@
      "enforced": ""
     },
     "thermoelastic": {
-     "status": "UNSUPPORTED",
-     "evidence": [],
-     "reason": "a block scales the stress of a load case with its amplitude; the thermal stress does not follow it",
-     "enforced": "catalog"
+     "status": "SUPPORTED",
+     "evidence": [
+      "tests/toporlogy/test_heat_as_a_limit.py::test_tr3_derivatives",
+      "tests/toporlogy/test_heat_as_a_limit.py::test_tr5_heated_and_cooled"
+     ],
+     "reason": "blocks between two states only: from the cold part to the state of a load case and back, or between two of them; a thermal stress does not follow the amplitude of a load",
+     "enforced": ""
     },
     "transient_heat": {
      "status": "UNSUPPORTED",
@@ -4783,10 +6057,13 @@
      "enforced": "catalog"
     },
     "thermomechanical": {
-     "status": "UNSUPPORTED",
-     "evidence": [],
-     "reason": "a block scales the stress of a load case with its amplitude; the thermal stress does not follow it",
-     "enforced": "catalog"
+     "status": "SUPPORTED",
+     "evidence": [
+      "tests/toporlogy/test_heat_as_a_limit.py::test_tr3_derivatives",
+      "tests/toporlogy/test_heat_as_a_limit.py::test_tr5_heated_and_cooled"
+     ],
+     "reason": "blocks between two states only: from the cold part to the state of a load case and back, or between two of them; a thermal stress does not follow the amplitude of a load",
+     "enforced": ""
     },
     "free_body": {
      "status": "NOT VERIFIED",
@@ -6214,6 +7491,95 @@
      "evidence": [],
      "reason": "needs physics flow or conjugate_heat",
      "enforced": "component"
+    }
+   },
+   "reliability": {
+    "elasticity": {
+     "status": "SUPPORTED",
+     "evidence": [
+      "tests/toporlogy/test_reliability.py::test_rb6_derivative",
+      "tests/toporlogy/test_reliability.py::test_rb11_from_a_file"
+     ],
+     "reason": "displacement, compliance and stress under random loads; stiffness and strength may scatter",
+     "enforced": ""
+    },
+    "elasticity_gmg": {
+     "status": "NOT VERIFIED",
+     "evidence": [],
+     "reason": "",
+     "enforced": ""
+    },
+    "modal": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs the static state u; physics modal solves an eigenproblem only",
+     "enforced": "catalog"
+    },
+    "nonlinear_elasticity": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "random factors on the loads need displacements that go with them; large displacements do not",
+     "enforced": "first_evaluation"
+    },
+    "tensor_elasticity": {
+     "status": "NOT VERIFIED",
+     "evidence": [],
+     "reason": "",
+     "enforced": ""
+    },
+    "thermoelastic": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "random factors on the loads need displacements that go with them; heat moves the part, too",
+     "enforced": "first_evaluation"
+    },
+    "transient_heat": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs the static state u; the transient physics integrates a time history (no static state)",
+     "enforced": "catalog"
+    },
+    "dynamics_newmark": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs the static state u; the transient physics integrates a time history (no static state)",
+     "enforced": "catalog"
+    },
+    "plate": {
+     "status": "NOT VERIFIED",
+     "evidence": [],
+     "reason": "",
+     "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs the static state u (displacements); the state of heat_conduction is the nodal temperature",
+     "enforced": "catalog"
+    },
+    "flow": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs the static state u (displacements); the state of flow is velocity and pressure",
+     "enforced": "catalog"
+    },
+    "conjugate_heat": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs the static state u (displacements); the state of conjugate_heat is velocity, pressure and temperature",
+     "enforced": "catalog"
+    },
+    "thermomechanical": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "random factors on the loads need displacements that go with them; heat moves the part, too",
+     "enforced": "first_evaluation"
+    },
+    "free_body": {
+     "status": "NOT VERIFIED",
+     "evidence": [],
+     "reason": "",
+     "enforced": ""
     }
    },
    "robust_compliance": {
@@ -7660,10 +9026,10 @@
     "id": "mesh_yaml",
     "when": {
      "domain": "mesh in YAML",
-     "response": "compliance|volume|stress|buckling|min_frequency|maximize min_eigenvalue_ks"
+     "response": "compliance|volume|stress|fatigue|buckling|min_frequency|maximize min_eigenvalue_ks"
     },
     "status": "SUPPORTED",
-    "reason": "linear cells; stress at their centres against sigma_lim (von Mises, Tresca); optimizer mma or gcmma",
+    "reason": "stress and fatigue at the centres of the cells, on the returned part at its nodes; stress against sigma_lim (von Mises, Tresca); optimizer mma or gcmma",
     "evidence": [
      "tests/toporlogy/test_mesh_yaml_responses.py::test_my1_the_configuration_is_the_python_study",
      "tests/toporlogy/test_mesh_yaml_responses.py::test_my2_the_example_from_the_command_line"

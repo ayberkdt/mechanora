@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimization_design_space_design_space_maximin_lhs",
+ "summary": "Unit points (≤ n, d): of ``tries`` random snapped Latin hypercubes, the one with the largest smallest pairwise distance; points made identical by integer variables are kept once.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.design_space.DesignSpace.maximin_lhs"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-MCKAY-1979",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "Latin hypercubes; reading: no record"
+  }
+ ]
+}

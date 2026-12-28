@@ -1,0 +1,56 @@
+# Frozen before the first run (docs/foundations/prereg/FD_V08_demonstrators.md). Units: mm, N, s, t (1e3 kg).
+title: "A. Support of an instrument box: static, shaken, tired, lighter"
+part:
+  analysis:                                             # a file of `python -m toporlogy analyse`
+    name: equipment_support
+    units: {length: mm, force: N}
+    part:
+      type: wall
+      line: {type: polyline, points: [[0, 0], [70, 0], [70, 90]], names: [foot, web], radii: [0, 12, 0]}
+      thickness: 8
+      height: 90
+    mesh: {size: 5, thin: true}
+    material: {catalog: al_6061_t6}
+    points:                                             # the box: 1.5 kg, stiff, bolted to the web, its middle 30 mm away
+      box: {where: web.left, at: [40, 45, 45], rigid: true, mass: 1.5 kg, inertia: [2500 kg*mm^2, 2500 kg*mm^2, 2500 kg*mm^2]}
+    supports: [{type: fixed, where: foot.right, name: seat}]
+    loads:                                              # 15 g one axis at a time
+      x: [{type: gravity, acceleration: [147.1 m/s^2, 0, 0]}]
+      y: [{type: gravity, acceleration: [0, 147.1 m/s^2, 0]}]
+      z: [{type: gravity, acceleration: [0, 0, 147.1 m/s^2]}]
+    modes: 6
+  damping: 0.02                                         # of the critical one, every mode
+  random: [[20, 0.01], [50, 0.04], [800, 0.04], [2000, 0.01]]       # Hz, g^2/Hz, along each axis
+  random_seconds: 120                                   # for each axis
+  shock: {peak: 40, milliseconds: 6}                    # g, half a sine
+  sn: {stress: 97.0, cycles: 5.0e8, slope: 9.0}         # MPa amplitude; a number for this example, no design data
+  safety: 1.25
+  lighter: {f1: 120.0, thickness: [4, 12], height: [50, 90]}                 # Hz, mm
+sizes:
+  full: {size: 3.5}
+  reduced: {size: 6}
+targets:
+  - {id: A1, what: "15 g along each axis: largest stress times 1.25 over the yield stress", value: static index, upper: 1.0, reason: "A-basis yield stress of the record; the error of the mesh is added"}
+  - {id: A2, what: "reactions against mass times acceleration, worst axis", value: reaction error, upper: 1.0e-9, reason: "equilibrium"}
+  - {id: A3, what: "the sheet without the box in CalculiX, static and natural frequencies on the same mesh: 1 where they agree", value: agrees in CalculiX, lower: 1.0, reason: "crosscheck: seven digits"}
+  - {id: A4, what: "mass that the modes below 10 kHz carry, least of three axes", value: carried mass, lower: 0.9, reason: "the usual 90 percent rule"}
+  - {id: A5, what: "first frequency on cells of 1.5 times the size", value: first frequency, against: first frequency coarser, within: 0.02, reason: "convergence"}
+  - {id: A6, what: "answer of the box in 20 to 2000 Hz: reduced to 6 + 6 unknowns against all, largest difference over the peak", value: reduced difference, upper: 0.01, reason: "modes above twice the band are left out"}
+  - {id: A7, what: "acceleration of the box by its first mode against Miles' formula", value: first mode rms, against: miles rms, within: 0.10, reason: "Miles takes a flat spectrum up to infinity"}
+  - {id: A8, what: "shock: largest acceleration of the box in time against the sum of the shock spectra", value: shock in time, upper: shock by the sum of spectra, reason: "the absolute sum is an upper bound"}
+  - {id: A9, what: "damage of the random load, three axes, over 1", value: random damage, upper: 0.25, reason: "a factor of 4 on the time; Dirlik's formula"}
+  - {id: A10, what: "lightest support with a first frequency of 120 Hz and the static index: mass over the first design", value: lighter mass, upper: 0.95, reason: "the first design was not made for it"}
+  - {id: A11, what: "its first frequency on the finer mesh over 120 Hz", value: lighter frequency, lower: 0.99, reason: "convergence"}
+  - {id: A12, what: "its static index and its random damage on the finer mesh, the larger", value: lighter index, upper: 1.0, reason: "all limits again on the design that is returned"}
+  - {id: A13, what: "an even thinner wall of the first width with the same first frequency: its mass over that of the design", value: baseline mass, lower: 1.0, reason: "otherwise nothing was gained by the second variable"}
+assumed:
+  - "The foot is glued to something that does not give way; bolts are not in this model (demonstrator E has one)."
+  - "The box is a rigid body with a mass and three moments of inertia, its cables have no stiffness."
+  - "2 % damping in every mode is a guess, and every number of the dynamics goes with it."
+  - "The line of the load cycles is made up. The strengths of the record are A-basis values of a superseded handbook."
+open:
+  - "The box in CalculiX: execution/calculix.py hands over no bodies at points, so the sheet alone is compared. Changed after the first run, which said so."
+  - "Loads and spectra are made up; no test level of a launcher was used."
+  - "Preload and slip of the bolts under vibration: not calculated together with the modes."
+  - "Six axes at once: the three translations are shaken one after the other, rotations of the base are left out."
+  - "No measured modes, damping or lives of this part exist: nothing here is validated."

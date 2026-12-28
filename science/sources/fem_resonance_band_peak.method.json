@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_resonance_band_peak",
+ "summary": "The largest response between the circular frequencies ``lo`` and ``hi`` with a proof (module notes): of one place to one force, or for several the root of the sum of squares over the places for the wo",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.resonance.band_peak"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-BOYD-BALAKRISHNAN-1990",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "their method is the independent reference of the tests; this one encloses; reading: not read"
+  }
+ ]
+}

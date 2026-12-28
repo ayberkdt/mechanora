@@ -31,21 +31,21 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.material_calibration_1",
-   "kind": "analytic",
-   "description": "the law is the right one and its scatter was stated",
+   "id": "A.the_law_is_right",
+   "kind": "empirical",
+   "description": "The law is the right one for the material, and the scatter of the tests is the one that was stated. Otherwise: The parameters still fit, but their error bars are too small and mean little outside the tests.",
    "checker": null
   },
   {
-   "id": "A.material_calibration_2",
-   "kind": "analytic",
-   "description": "points that scatter independently",
+   "id": "A.independent_scatter",
+   "kind": "empirical",
+   "description": "The points of a test scatter independently of each other. Otherwise: Neighbouring points that deviate together count as many although they are few: error bars get too small, unless the length of the correlation is given.",
    "checker": null
   },
   {
-   "id": "A.material_calibration_3",
+   "id": "A.even_specimens",
    "kind": "analytic",
-   "description": "specimens in which the state is the same everywhere",
+   "description": "Stress and strain are the same everywhere in a specimen. Otherwise: After the neck begins, or between plates that hold the ends, the curve is one of the specimen and not of the material.",
    "checker": null
   }
  ],

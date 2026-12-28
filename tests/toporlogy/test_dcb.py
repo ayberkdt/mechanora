@@ -210,7 +210,8 @@ LIMIT = ("finding (ASM_Z3 Result): opening control stops at a limit point near D
          "preregistration assumed no snap-back under opening control; path following is not implemented")
 
 
-@pytest.mark.xfail(strict=True, reason=LIMIT + "; the propagation window (Delta >= 1.75 mm) is never reached; post hoc "
+@pytest.mark.xfail(strict=True, raises=ValueError,            # the largest error over no steps
+                   reason=LIMIT + "; the propagation window (Delta >= 1.75 mm) is never reached; post hoc "
                    "DC03b below")
 def test_DC03_load_displacement_against_lefm(medium):
     p, a, n = medium["path"], medium["arr"], medium["n_load"]

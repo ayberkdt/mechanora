@@ -161,8 +161,8 @@ CK5_XFAIL = ("CK5 FAILED on the first run for '4' (gecici_checkpoint_onkayit.md)
              "repository's coercion rule")
 
 
-@pytest.mark.parametrize("bad", [0, -2, 2.5, True, pytest.param("4", marks=pytest.mark.xfail(strict=True,
-                                                                                              reason=CK5_XFAIL))])
+@pytest.mark.parametrize("bad", [0, -2, 2.5, True, pytest.param("4", marks=pytest.mark.xfail(
+    strict=True, raises=pytest.fail.Exception, reason=CK5_XFAIL))])
 def test_ck5_invalid_checkpoint_every_is_refused(bad: Any) -> None:
     st = build_setup(heat_cfg(2)).study
     ph = st.physics

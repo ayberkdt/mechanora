@@ -1,0 +1,28 @@
+# An instrument of 120 g on an angle of 3 mm sheet, bolted to a structure that shakes: how much more does the instrument
+# feel than the structure, and what does the sheet carry at its resonances? The cable pulls all the time.
+name: shaken_bracket
+units: {length: mm, force: N}
+part:
+  type: wall
+  line: {type: polyline, points: [[0, 1.5], [50, 1.5], [50, 70]], names: [foot, web], radii: [0, 5, 0]}   # its middle
+  thickness: 3
+  height: 40
+mesh: {size: 2.5, thin: true}
+material: {E: 70 GPa, nu: 0.33, rho: 2700 kg/m^3, yield: 240 MPa}
+points: {instrument: {where: web.right, at: [65, 45, 20], rigid: false, mass: 0.12 kg}}
+supports: [{type: fixed, where: foot.right}]
+loads:
+  cable: [{type: point, point: instrument, force: [0, 50, 0]}]
+modes: {number: 4, under: cable}
+response:
+  - name: launch
+    base: {along: x, acceleration: 9.81 m/s^2}
+    under: cable
+    from: 20 Hz
+    to: 2000 Hz
+    damping: 0.02
+    watch: [{name: instrument, point: instrument, along: x, take: acceleration}]
+limits:
+  - {frequency: 1, lower: 100 Hz}
+  - {response: launch, stress: von_mises, upper: 240 MPa, safety: 2}
+output: {folder: runs}

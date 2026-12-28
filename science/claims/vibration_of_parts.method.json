@@ -1,0 +1,103 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.vibration_of_parts",
+ "summary": "u = T z; det(T^T (K + K_s - w^2 M) T) = 0; H = C^T T [T^T ((1 + i eta) K + K_s - w^2 M) T]^-1 T^T B",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.modal_analysis.structural_model"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.pattern"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.direct"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.field"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.modes"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.beyond"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.expansion"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.modal"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.reduced"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.moving_base"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.base"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.driven"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.stability.vibrating"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.swing.worst_instant"
+  },
+  {
+   "symbol": "toporlogy.execution.vibration.shake"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-CRAIG-KURDILA-2006",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.linear_vibration",
+   "kind": "analytic",
+   "description": "The motion is so small, and the damping such, that the response is proportional to the load. Otherwise: Peaks bend over, frequencies depend on the amplitude, and responses to several loads do not add up.",
+   "checker": null
+  },
+  {
+   "id": "A.modes_counted",
+   "kind": "intended_use",
+   "description": "All modes below a limit are known, and were counted. Otherwise: A mode that is missed can hide a peak; the count finds that.",
+   "checker": null
+  },
+  {
+   "id": "A.one_damping_for_all_modes",
+   "kind": "empirical",
+   "description": "Every mode has the same damping ratio or loss factor. Otherwise: The height of a peak is inversely proportional to the damping of its mode, so an error there goes through in full.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: linear vibrations about a state at rest; small and large parts, modes counted up to 60 000 unknowns. Not shown: Damping is an input. No measured response was compared. The stresses are those at the natural frequencies, at the ends of the band and where a watched place moves most, not at every frequency."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.vibration_of_parts#main",
+   "proposition": "Modes and frequency responses of parts and frames with ties, points, masses and loads that act all the time, the largest amplitude of a band between two bounds.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_common_dynamics.py::test_vr6_calculix",
+      "test_common_dynamics.py::test_vr9_a_plate_of_thin_cells",
+      "test_common_dynamics.py::test_vr2_a_beam_under_tension",
+      "test_common_dynamics.py::test_vr5_two_forces_two_places"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

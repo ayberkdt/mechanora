@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_sandwich_wrinkling_index",
+ "summary": "Index of wrinkling (module notes). ``faces``: the lower and the upper :class:`Face`; ``N`` (..., 2, 3): their membrane resultants, all in the axes of the laminate; ``angle``: of axis 1 of the core, in",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.sandwich.wrinkling_index"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-LEY-LIN-1999",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the two classical limits and the collected coefficients; the support is derived here; reading: no record"
+  }
+ ]
+}

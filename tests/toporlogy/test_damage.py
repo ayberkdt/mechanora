@@ -12,7 +12,7 @@ from scipy.integrate import trapezoid
 from toporlogy.core.constitutive import (InadmissibleState, Kinematics, MaterialRequest, TimeStep,
                                          drive_material_point)
 from toporlogy.core.damage import IsotropicDamage, crack_band_width
-from toporlogy.fem.mesh.history import HistoryProblem
+from toporlogy.fem.mesh.history import HistoryProblem, StepRejected
 from toporlogy.fem.mesh.mesh import box
 
 RNG = np.random.default_rng(20261203)
@@ -189,7 +189,8 @@ def _bar_case(nx: int, kres: float = KRES, nsteps: int = 700, u_end: float = 7e-
     return us, F, trapezoid(F, us)
 
 
-@pytest.mark.xfail(strict=True, reason="test design (ASM_D1 Result): with nu = 0.2 the softening element and its elastic "
+@pytest.mark.xfail(strict=True, raises=StepRejected,
+                   reason="test design (ASM_D1 Result): with nu = 0.2 the softening element and its elastic "
                    "neighbours contract differently, so the bar is not piecewise uniform; and HistoryProblem's first "
                    "iterate puts the whole increment du on the end element (strain spike du/h = 2-4% of eps0), above the "
                    "1% strength margin, so a strong element damages inside an iterate and Newton oscillates; post hoc "

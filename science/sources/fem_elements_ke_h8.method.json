@@ -1,0 +1,33 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_elements_ke_h8",
+ "summary": "Unit-cube stiffness (24, 24) for E = 1 and, for ``\"H8IM\"``, the mode recovery matrix R (9, 24), α = R u.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.elements.ke_h8"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-TAYLOR-BERESFORD-WILSON-1976",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "H8 and H8 with incompatible modes, statically condensed; reading: no record"
+  },
+  {
+   "reference_id": "REF-COOK-2002",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "H8 and H8 with incompatible modes, statically condensed; reading: no record"
+  },
+  {
+   "reference_id": "REF-LIU-TOVAR-2014",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "H8 and H8 with incompatible modes, statically condensed; reading: not read"
+  }
+ ]
+}

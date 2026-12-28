@@ -404,6 +404,8 @@ class NonlinearElasticity:
         Pressures that follow the deformed surface, scaled by the load factor with the dead load (module notes).
     """
 
+    assumes = ("at_rest_on_the_path",)
+
     def __init__(self, domain: Domain, fixed: Sequence[int] | np.ndarray, nu: float = 0.3, material: Any = "svk",
                  plane: str = "stress", element: str | None = None, elasticity: np.ndarray | None = None,
                  energy_interpolation: EnergyInterpolation | None = None, load_steps: int = 10, max_iter: int = 30,

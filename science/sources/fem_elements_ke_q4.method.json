@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_elements_ke_q4",
+ "summary": "Unit-square bilinear plane-stress stiffness (8, 8) for E = 1, t = 1 (DOF order of top88).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.elements.ke_q4"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-ANDREASSEN-2011",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "top88, lines 8-12; reading: parts read"
+  }
+ ]
+}

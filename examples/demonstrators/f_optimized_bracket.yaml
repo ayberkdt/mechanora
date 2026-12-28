@@ -1,0 +1,63 @@
+# Units: mm, N per mm of thickness, MPa. Frozen before the first run (docs/foundations/prereg/FD_V08_demonstrators.md) but
+# for the part: the first one was loaded along its right edge, which the design left grey, so that the drawing had no
+# face for the load. Now a second hole with a ring of metal takes it, buckling is asked of the finished part only (it was
+# a hundred times away from its limit and took 4 s for each design), and 45 is the limit on the compliance, not 100.
+title: "F. Lightest bracket for two loads, drawn, meshed and calculated again"
+part:
+  study:                                                # a file of `python -m toporlogy run`
+    name: optimized_bracket
+    domain:
+      type: mesh
+      generator: drawing
+      h: 1.0
+      element: Q4
+      outline: {type: polygon, points: [[0, 0], [60, 0], [60, 40], [0, 40]], names: [bottom, right, top, left]}
+      holes:
+        - {type: circle, centre: [10, 20], radius: 4, name: bolt}
+        - {type: circle, centre: [50, 20], radius: 4, name: pin}
+      inside:
+        - {region: ring, type: circle, centre: [10, 20], radius: 7}
+        - {region: eye, type: circle, centre: [50, 20], radius: 7}
+      keep: [ring, eye]                                 # 3 mm of metal around both holes
+    material: {E0: 70000.0, nu: 0.33}
+    supports: [{set: bolt, fix: [x, y]}]
+    load_cases:
+      - {name: down, loads: [{set: pin, force: [0, -120], distribute: traction}]}
+      - {name: pull, loads: [{set: pin, force: [150, 0], distribute: traction}]}
+    chain: [{type: density_filter, rmin: 2.5}, {type: heaviside_projection, beta: 1.0}]
+    interpolation: {type: simp, penal: 3.0, emin_ratio: 1.0e-6}
+    objective: volume
+    constraints:
+      - response: {type: stress, sigma_lim: 160.0, aggregate: pnorm, parameter: 10, adaptive: 0.5}       # both loads
+      - {response: compliance, upper: 45.0}
+    optimizer: {type: gcmma, move: 0.1}
+    schedule: {type: beta_continuation, beta_max: 16, every: 20}
+    run: {max_iter: 200, tol: 0.002, feasibility_tol: 0.005}
+    post: [{type: returned_part, within: 0.03, rounds: 6, iterations: 40}]     # 4 rounds at first
+  buckling: {type: buckling, load_factor: 3.0, n_modes: 2}                                               # under "down"
+  other levels: [0.35, 0.65]                            # outline drawn a little outside and inside
+sizes:
+  full: {h: 0.7, iterations: 200, pitch: 0.1}           # pitch: mm, of the picture on which walls and gaps are measured
+  reduced: {h: 1.0, iterations: 130, pitch: 0.2}
+targets:
+  - {id: F1, what: "every limit on the part, its cells halved until nothing changes by 3 percent: worst value over its limit", value: worst on the part, upper: 1.03, reason: "the room that the file gives"}
+  - {id: F11, what: "one over the load factor at which the part buckles in its plane, over one third", value: buckling on the part, upper: 1.0, reason: "a factor of 3; it was a constraint before the part was changed"}
+  - {id: F2, what: "loads against reactions on the part", value: reaction error, upper: 1.0e-9, reason: "equilibrium"}
+  - {id: F3, what: "the stiffest bracket of the same area: worst value over the same limits", value: worst of the stiffest, lower: 1.1, reason: "otherwise the limits cost nothing"}
+  - {id: F4, what: "conditions of first order that the last design misses, whatever its last step was", value: optimality, upper: 0.02, reason: "multipliers have to balance the gradients to two percent"}
+  - {id: F5, what: "largest limit that the densities themselves miss", value: violation, upper: 0.005, reason: "feasibility_tol of the file"}
+  - {id: F6, what: "cells with densities between, away from the outline", value: grey inside, upper: 0.02, reason: "the drawing shall be the design"}
+  - {id: F7, what: "pieces that are not joined to the part", value: loose pieces, upper: 0.0, reason: "one part"}
+  - {id: F8, what: "thinnest wall of the part", value: thinnest wall, lower: 1.0, reason: "mm that a cutter can leave; the filter has a radius of 2.5"}
+  - {id: F9, what: "narrowest gap of the part", value: narrowest gap, lower: 1.0, reason: "mm that a cutter can reach"}
+  - {id: F10, what: "displacements of the part in CalculiX on the same mesh: largest difference over the largest", value: calculix difference, upper: 0.005, reason: "three points in its curved cells"}
+assumed:
+  - "Plane stress, one thickness, the first hole held all around: a clamped bolt. The load is spread evenly on the edge of the second."
+  - "The limit of 160 MPa is a number for this example, not an allowable of an alloy."
+  - "Two loads, one after the other, that do not turn with the part."
+open:
+  - "Buckling out of the plane, and collapse: the factor in its plane is given, and it is far from collapse."
+  - "Machined corners and roughness: the outline is drawn as the field says, nothing smooths it."
+  - "A mesh of the outline by another program: the cells are halved, not drawn anew."
+  - "A robust design: the parts with the outline a little outside and inside are calculated, not optimized for."
+  - "No bracket was made or tested: nothing here is validated."

@@ -111,6 +111,8 @@ class MultiPhaseSIMP(torch.nn.Module):
     scheduled. ``phases``: :class:`Phase` objects or mappings, in increasing E.
     """
 
+    assumes = ("grey_is_made_up",)
+
     frac: torch.Tensor
 
     def __init__(self, domain: Domain, phases: Sequence[Any], penal: float = 3.0, emin_ratio: float = 1e-6) -> None:
@@ -249,6 +251,9 @@ class TensorPhases(torch.nn.Module):
     :class:`~toporlogy.fem.tensor_elastic.TensorElasticity` takes once (:meth:`take_field`). ``request``: the
     fields to compute (:data:`~toporlogy.core.material_field.FIELD_REQUESTS`; conductivity needs every phase's).
     """
+
+    not_the_model = ("field",)
+    assumes = ("grey_is_made_up",)
 
     D: torch.Tensor
     frac_active: torch.Tensor

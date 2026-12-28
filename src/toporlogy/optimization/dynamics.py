@@ -63,7 +63,7 @@ import torch
 from toporlogy.core.domain import Domain
 from toporlogy.design.chain import nonnegative
 from toporlogy.fem.modal import Modal
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response
 from toporlogy.optimization.study import Constraint
 
 __all__ = ["LinearMass", "TwoRangeMass", "TwoRangeSIMP", "eigenvalues", "Eigenvalue", "Frequency",
@@ -111,6 +111,8 @@ class TwoRangeSIMP(torch.nn.Module):
 
     ``penal`` may be scheduled like :class:`toporlogy.design.interp.SIMP`.
     """
+
+    assumes = ("grey_is_made_up",)
 
     frac: torch.Tensor
 
@@ -163,6 +165,9 @@ class _ModalResponse(Response):
 class Eigenvalue(_ModalResponse):
     """λ_k (k = 1 is the fundamental), in model units. Only differentiable while λ_k is simple."""
 
+    meaning = Meaning("1/time^2", "kinks", "where two of the frequencies are the same",
+                      ("linear_vibration", "modes_without_load"))
+
     def __init__(self, k: int = 1) -> None:
         if k < 1:
             raise ValueError("k ≥ 1 (1-based mode number)")
@@ -175,6 +180,9 @@ class Eigenvalue(_ModalResponse):
 
 class Frequency(_ModalResponse):
     """f_k = √(c λ_k) / (2π) in Hz, c = :func:`omega_squared_factor` (E, ρ, length units of the model in SI)."""
+
+    meaning = Meaning("1/time", "kinks", "where two of the frequencies are the same",
+                      ("linear_vibration", "modes_without_load"))
 
     def __init__(self, k: int = 1, E_unit: float = 1.0, rho_unit: float = 1.0, length_unit: float = 1.0) -> None:
         if k < 1:
@@ -202,6 +210,9 @@ class MinEigenvalueKS(_ModalResponse):
     kind : {"ks", "pnorm"}
     """
 
+    meaning = Meaning("1/time^2", assumes=("linear_vibration", "modes_without_load", "whole_clusters"))
+    not_the_model = ("scale",)
+
     def __init__(self, n_modes: int = 3, rho: float = 50.0, scale: float | None = None, kind: str = "ks") -> None:
         if n_modes < 1:
             raise ValueError("n_modes ≥ 1")
@@ -210,10 +221,11 @@ class MinEigenvalueKS(_ModalResponse):
         if not rho > 0:
             raise ValueError("rho > 0")
         self.n_modes, self.rho, self.scale, self.kind = int(n_modes), float(rho), scale, kind
+        self.fixed_scale = scale
         self.name = f"min_eigenvalue_{kind}"
 
     def reset_scale(self) -> None:
-        self.scale = None
+        self.scale = self.fixed_scale
 
     def aggregate(self, lam: torch.Tensor) -> torch.Tensor:
         if self.scale is None:
@@ -230,6 +242,9 @@ class MinEigenvalueKS(_ModalResponse):
 
 class EigenvalueGap(_ModalResponse):
     """(λ_{k+1} − λ_k) / scale (scale default 1). Maximise it with :class:`Negated`; needs simple λ_k, λ_{k+1}."""
+
+    meaning = Meaning("1/time^2", "kinks", "where two of the frequencies are the same",
+                      ("linear_vibration", "modes_without_load"))
 
     def __init__(self, k: int = 1, scale: float = 1.0) -> None:
         if k < 1:
@@ -271,6 +286,8 @@ class TrackedFrequency(_ModalResponse):
     """Frequency in Hz of a motion that is followed by its shape (module notes): mode ``mode`` of the first design, or
     the displacement ``reference`` (ndof,). The structure must be held. :meth:`shares` tells which modes hold the motion
     now."""
+
+    meaning = Meaning("1/time", assumes=("linear_vibration", "modes_without_load"))
 
     def __init__(self, mode: int = 1, reference: np.ndarray | None = None, E_unit: float = 1.0, rho_unit: float = 1.0,
                  length_unit: float = 1.0) -> None:
@@ -319,6 +336,8 @@ class FrequencyMargin(_ModalResponse):
     bound is conservative: KS ≥ λ_min ⇒ every λ_i ≥ λ_min).
     """
 
+    meaning = Meaning("1", assumes=("linear_vibration", "modes_without_load", "whole_clusters"))
+
     def __init__(self, f_min: float, n_modes: int = 1, rho: float = 50.0, E_unit: float = 1.0,
                  rho_unit: float = 1.0, length_unit: float = 1.0) -> None:
         if not f_min > 0:
@@ -327,6 +346,9 @@ class FrequencyMargin(_ModalResponse):
         self.lam_min = (2.0 * math.pi * self.f_min) ** 2 / omega_squared_factor(E_unit, rho_unit, length_unit)
         self.n_modes = int(n_modes)
         self._ks = MinEigenvalueKS(self.n_modes, rho, scale=self.lam_min) if self.n_modes > 1 else None
+        if self._ks is None:
+            self.meaning = Meaning("1", "kinks", "where the two lowest frequencies are the same",
+                                   ("linear_vibration", "modes_without_load"))
         self.name = "frequency_margin"
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
@@ -347,6 +369,7 @@ class Negated(Response):
     def __init__(self, response: Any) -> None:
         self.response = response
         self.needs = frozenset(getattr(response, "needs", frozenset()))
+        self.meaning = getattr(response, "meaning", Meaning())
         self.name = f"neg_{getattr(response, 'name', 'response')}"
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:

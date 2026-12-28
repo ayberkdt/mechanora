@@ -310,7 +310,7 @@ def _unit(o: Outline) -> tuple[Outline, np.ndarray, float]:
             else new
 
     out = copy.copy(o)
-    out.loops = [replace(p, sides=[side(s) for s in p.sides]) for p in o.loops]
+    out.loops, out.lines = ([replace(p, sides=[side(s) for s in p.sides]) for p in v] for v in (o.loops, o.lines))
     out.points = {n: at(p) for n, p in o.points.items()}
     return out, lo, scale
 
@@ -321,6 +321,7 @@ def _placed(o: Outline, s: _State) -> _State:
     for i, side in enumerate(o.sides):
         on = np.flatnonzero(s.side == i)
         X[s.ends[on, 0]] = side.at(s.t[on, 0])
+        X[s.ends[on, 1]] = side.at(s.t[on, 1])
     for p in o.points.values():
         X[np.argmin(((X - np.array(p)) ** 2).sum(axis=1))] = p
     return replace(s, X=X, sides=o.sides, lo=np.zeros(2), scale=1.0)
@@ -336,20 +337,8 @@ def _divide(o: Outline, h: SizeField, arc: float, most: float) -> _State:
     for loop in o.loops:
         first = count
         for i, s in enumerate(loop.sides):
-            q, rate = _sampled(s, h, most)
-            step = np.diff(q)
-            total = np.concatenate([[0.0], np.cumsum((rate[1:] + rate[:-1]) / 2.0 * step)])
-            n = max(1, int(np.ceil(total[-1] - 1e-6)))
-            if s.curved:
-                n = max(n, int(np.ceil(s.sweep / arc - 1e-9)))
-            if count + n > most:
-                raise TooManyCells(most, "larger cells on the arcs or at the sides help")
-            goal = np.linspace(0.0, total[-1], n + 1)                    # the rate is linear in between: a quadratic
-            j = np.clip(np.searchsorted(total, goal, side="right") - 1, 0, len(step) - 1)
-            slope = (rate[j + 1] - rate[j]) / (2.0 * step[j])
-            c = goal - total[j]
-            t = q[j] + 2.0 * c / (rate[j] + np.sqrt(np.maximum(rate[j] ** 2 + 4.0 * slope * c, 0.0)))
-            t[0], t[-1] = 0.0, 1.0
+            t = _cut(s, h, arc, most, count)
+            n = len(t) - 1
             X.append(s.at(t[:-1]))
             a = np.arange(count, count + n)
             b = a + 1
@@ -358,6 +347,25 @@ def _divide(o: Outline, h: SizeField, arc: float, most: float) -> _State:
             count += n
             ends.append(np.stack([a, b], axis=1))
             side.append(np.full(n, len(side)))
+            ts.append(np.stack([t[:-1], t[1:]], axis=1))
+    corner = {s.a: k for s, k in zip((s for p in o.loops for s in p.sides), np.cumsum(
+        [0, *map(len, X[:-1])]).tolist(), strict=True)}
+    for line in o.lines:                                                 # open: its ends may be corners that are there
+        last = corner.get(line.sides[0].a)
+        for s in line.sides:
+            t = _cut(s, h, arc, most, count)
+            if last is None:
+                X.append(np.array([s.a]))
+                last, count = count, count + 1
+                corner[s.a] = last
+            end = corner.get(s.b)
+            more = s.at(t[1:-1] if end is not None else t[1:])
+            a = np.array([last, *range(count, count + len(more)), *([] if end is None else [end])])
+            X.append(more)
+            count += len(more)
+            last = corner[s.b] = int(a[-1])
+            ends.append(np.stack([a[:-1], a[1:]], axis=1))
+            side.append(np.full(len(a) - 1, len(side)))
             ts.append(np.stack([t[:-1], t[1:]], axis=1))
     P = np.concatenate(X)
     extra = [x for x in o.points.values() if (np.abs(P - np.array(x)).max(axis=1) > 2.0 ** -34 * np.ptp(P)).all()]
@@ -373,6 +381,25 @@ def _divide(o: Outline, h: SizeField, arc: float, most: float) -> _State:
     st.apex = np.zeros(len(P), bool)
     st.apex[sharp] = True
     return st
+
+
+def _cut(s: Side, h: SizeField, arc: float, most: float, there: int) -> np.ndarray:
+    """Parameters at which a side is cut into pieces of the size field; ``there`` are so many already."""
+    q, rate = _sampled(s, h, most)
+    step = np.diff(q)
+    total = np.concatenate([[0.0], np.cumsum((rate[1:] + rate[:-1]) / 2.0 * step)])
+    n = max(1, int(np.ceil(total[-1] - 1e-6)))
+    if s.curved:
+        n = max(n, int(np.ceil(s.sweep / arc - 1e-9)))
+    if there + n > most:
+        raise TooManyCells(most, "larger cells on the arcs or at the sides help")
+    goal = np.linspace(0.0, total[-1], n + 1)                            # the rate is linear in between: a quadratic
+    j = np.clip(np.searchsorted(total, goal, side="right") - 1, 0, len(step) - 1)
+    slope = (rate[j + 1] - rate[j]) / (2.0 * step[j])
+    c = goal - total[j]
+    t = q[j] + 2.0 * c / (rate[j] + np.sqrt(np.maximum(rate[j] ** 2 + 4.0 * slope * c, 0.0)))
+    t[0], t[-1] = 0.0, 1.0
+    return np.asarray(t)
 
 
 def _sampled(s: Side, h: SizeField, most: float) -> tuple[np.ndarray, np.ndarray]:

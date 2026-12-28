@@ -32,6 +32,8 @@
 !/docs/structural_dynamics/
 !/docs/foundation_plan/
 !/docs/vv_*
+!/docs/varsayimlar.md
+!/docs/kaynakca.*
 !/docs/assets/
 
 __pycache__/

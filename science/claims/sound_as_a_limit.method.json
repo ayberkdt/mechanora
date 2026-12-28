@@ -1,0 +1,146 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.sound_as_a_limit",
+ "summary": "[(1 + i eta) K - w^2 M - w^2 A Q^-1 A^T] u = f, W = a^H H a, dW = -2 Re l^T dS u",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.sound.between_frequencies"
+  },
+  {
+   "symbol": "toporlogy.optimization.sizing.member_matrices"
+  },
+  {
+   "symbol": "toporlogy.optimization.sizing.sizing_study"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.vibroacoustics.directivity"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.vibroacoustics.insertion_loss"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.vibroacoustics.passage"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.vibroacoustics.power_level"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.vibroacoustics.radiation_efficiency"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.vibroacoustics.transmission_loss"
+  },
+  {
+   "symbol": "toporlogy.optimization.sound.BandSound.transmission"
+  },
+  {
+   "symbol": "toporlogy.optimization.sound.BandSound.of"
+  },
+  {
+   "symbol": "toporlogy.optimization.sound.SoundingFrame.values"
+  },
+  {
+   "symbol": "toporlogy.optimization.sound.SoundingFrame.value"
+  },
+  {
+   "symbol": "toporlogy.optimization.sound.SoundingFrame.number"
+  },
+  {
+   "symbol": "toporlogy.optimization.sound.SoundingFrame.at"
+  },
+  {
+   "symbol": "toporlogy.optimization.sound.SoundingFrame.table"
+  },
+  {
+   "symbol": "toporlogy.optimization.sizing.SizedFrame.sizes"
+  },
+  {
+   "symbol": "toporlogy.optimization.sizing.SizedFrame.resize"
+  },
+  {
+   "symbol": "toporlogy.optimization.sizing.SizedFrame.values"
+  },
+  {
+   "symbol": "toporlogy.optimization.sizing.SizedFrame.changes"
+  },
+  {
+   "symbol": "toporlogy.optimization.sizing.SizingPhysics.at_rest"
+  },
+  {
+   "symbol": "toporlogy.optimization.sizing.SizingPhysics.total_load"
+  },
+  {
+   "symbol": "toporlogy.optimization.sizing.SizingPhysics.solve"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.vibroacoustics.Passage.bands"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.vibroacoustics.Passage.table"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.vibroacoustics.WetField.power"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.vibroacoustics.WetField.crossing"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.vibroacoustics.WetField.mean_square_velocity"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.vibroacoustics.WetHistory.gap"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.vibroacoustics.WetStructure.join"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.vibroacoustics.WetStructure.at"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.vibroacoustics.WetStructure.in_turns"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.linear_vibration",
+   "kind": "analytic",
+   "description": "The motion is so small, and the damping such, that the response is proportional to the load. Otherwise: Peaks bend over, frequencies depend on the amplitude, and responses to several loads do not add up.",
+   "checker": null
+  },
+  {
+   "id": "A.sound_is_small",
+   "kind": "analytic",
+   "description": "The pressure of a sound is small beside the pressure at rest, and what moves in it moves little beside a wave length. Otherwise: Loud sound makes overtones and steep fronts, and a strong wave tears a liquid: neither is seen.",
+   "checker": null
+  },
+  {
+   "id": "A.fluid_at_rest",
+   "kind": "analytic",
+   "description": "The fluid rests before the sound comes, and friction and heat conduction take nothing from it but the loss factor that is given. Otherwise: A flow carries sound along and can make a wall flutter; in narrow gaps and holes friction takes much of it.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: strips between two pieces of a plane fluid, sound at a right angle. Not shown: The value of a band belongs to its list of frequencies and is no proof of a maximum between them. The loss factor is an input. No measured transmission loss was compared."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.sound_as_a_limit#main",
+   "proposition": "The sound that gets through a panel or leaves it is a limit or the aim of a design of its thicknesses, with derivatives from one adjoint solution of the coupled equations; the panel that was found keeps its loss when it is calculated again with its real faces.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_sound_of_a_design.py::test_sp1_a_wall_that_slides",
+      "test_sound_of_a_design.py::test_sp7_in_another_program[0.001-3.0-5]",
+      "test_sound_of_a_design.py::test_sp3_derivatives",
+      "test_sound_of_a_design.py::test_sp2_the_condensed_fluid"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

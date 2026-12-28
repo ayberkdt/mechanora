@@ -53,17 +53,16 @@ Kabul ölçütleri ilk koşudan önce `docs/foundations/prereg/DY*.md` içinde s
 
 Programın 589 maddesinin 206'sı sıfırda duruyor ([matris](CURRENT_CAPABILITY_MATRIX.md)). Aşağıdaki sıra bir öneridir: önce bugünkü sonuçları en çok değiştirebilecek olan, sonra kapsamı genişleten.
 
+27–28 Aralık 2026'da [temel planı](../foundation_plan/README.md) içinde yapılıp bu listeden çıkanlar: bileşen mod sentezi (D02), bir milyon bilinmeyene kadar ölçek ve özdeğer çözücüsü (S06), çatlak ilerlemesi (F06), katı-kabuk hücreler (C04), ölçülmüş biçimli ve artık gerilmeli ince parçalar (T06), tabaka yorulması (L05), titreşim deneyiyle karşılaştırma ve model güncelleme (D06), çarpan parçalar (D04). Hiçbiri yeni bir ölçümle sınanmadı.
+
 | Konu | Paket | Bugünkü durum | İlk adım |
 |:---|:---|:---|:---|
 | **Ölçümle karşılaştırma** | WP13, WP15 | hiçbir titreşim, ömür ya da boşluk ölçümle karşılaştırılmadı | serbest plakanın darbe deneyi (Castro, Zenodo 10.5281/zenodo.7758683): tahmin 76,6; 110,5; 143,6; 195,1; 203,2; 335,4 Hz olarak **veriye bakmadan** kaydedildi ([ED1](EXPERIMENTAL_DATA_CATALOG.md)); veri bu ortamdan indirilemedi: **NOT VERIFIED** |
-| Kusurlu kabuk ve artık gerilme (Demonstrasyon C) | WP09, WP17 | düzlem kemerde ve çerçevede var (DY21); ince kabuk katı elemanla çok düğüm ister; artık gerilme yok | `NonlinearShell` için aynı üçüncü ve dördüncü türevler; ölçülmüş bir kabuk biçimi |
+| En kötü kusur, ince kabukta (Demonstrasyon C) | WP09, WP17 | düzlem kemerde ve çerçevede var (DY21); ince parça verilen bir kusurla izleniyor (T06), en kötüsü aranmıyor | `NonlinearShell` için aynı üçüncü ve dördüncü türevler; ölçülmüş bir kabuk biçimi |
 | Demonstrasyon A (uydu yapısı) ve B (titreşime dayanıklı braket) | WP17 | parçaları ayrı ayrı var, bir arada değil | dayanım, ilk frekans, üç eksende rastgele titreşim ve ömür aynı çalışmada |
-| Bileşen mod sentezi (Craig–Bampton, Guyan) | WP14 | indirgenmiş yanıt var, alt yapı yok | sayılmış modlarla kesme hatasının sınırı |
-| Özdeğer çözücülerinin karşılaştırması, büyük problemler | WP01, WP14 (DY7) | en çok birkaç on bin bilinmeyen; 100 000 ile 1 000 000 arası ölçülmedi | aynı doğrulukta LOBPCG, Jacobi–Davidson ve mevcut çözücü |
-| Çatlak ilerlemesi (karışık mod, eşik, sıra etkisi) | WP08 | J integrali, yapışkan bölge ve faz alanı var; Paris yalnız sabit genlik | etkileşim integrali ve NASGRO biçimi |
-| Doğrusal olmayan dinamik tasarım, enerji–momentum integratörü, temasla titreşim | WP04 | az biçimli modelde çözümleme var, tasarım yanıtı yok | harmonik dengenin eşleniği |
-| Kompozit yorulması; hasarlı laminatın titreşimi; katı-kabuk elemanlar | WP07, WP10 | durağan hasar var | tabaka S–N verisi olmadan yalnız yöntem doğrulanabilir |
-| Model güncelleme, algılayıcı yerleşimi | WP16 | parametre tanıma var, modal veriyle değil | Uncertis deposundaki Bayesçi güncellemeyle ortak arayüz |
+| Doğrusal olmayan dinamik tasarım, enerji–momentum integratörü, bir bantta temasla titreşim | WP04 | az biçimli modelde çözümleme var, tasarım yanıtı yok | harmonik dengenin eşleniği |
+| Tabaka verisiyle ömür, hasarlı laminatın yanıtı | WP07, WP10 | yöntem var (L05), ölçülmüş S–N verisi yok | ölçülmüş bir tabaka takımı |
+| Bayesçi model güncelleme, algılayıcı yerleşimi | WP16 | en küçük karelerle güncelleme var (D06) | Uncertis deposundaki Bayesçi güncellemeyle ortak arayüz |
 | Aeroelastisite, akışkanla bağlaşık titreşim | WP06 | yok | iki serbestlik dereceli kanat kesiti; program da küçük modelle fizibilite istiyor |
 
 ## Kural

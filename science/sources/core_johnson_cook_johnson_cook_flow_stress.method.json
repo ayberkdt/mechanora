@@ -1,0 +1,33 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_johnson_cook_johnson_cook_flow_stress",
+ "summary": "σ_y(ε_p, ε̇_p, T); T None = room temperature. Zero at the melting temperature.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.johnson_cook.JohnsonCook.flow_stress"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-JOHNSON-COOK-1983",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "as restated in the FAA report, which was read; reading: not read"
+  },
+  {
+   "reference_id": "REF-JOHNSON-COOK-1985",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "as restated in the FAA report, which was read; reading: not read"
+  },
+  {
+   "reference_id": "REF-KAY-2003",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "as restated in the FAA report, which was read; reading: read"
+  }
+ ]
+}

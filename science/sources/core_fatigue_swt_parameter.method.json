@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_fatigue_swt_parameter",
+ "summary": "(σ'f²/E)(2N)^(2b) + σ'f ε'f (2N)^(b+c) at ``reversals`` 2N (equals σmax εa at failure).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.fatigue.swt_parameter"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-SMITH-WATSON-TOPPER-1970",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "uniaxial form as stated in the ASM package, file 10; original not read; reading: no record"
+  }
+ ]
+}

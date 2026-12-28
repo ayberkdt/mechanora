@@ -48,7 +48,7 @@ def test_bj2_cone_stiffness_against_an_integral() -> None:
     D = np.minimum(13.0 + 2 * np.minimum(z, j.grip - z) * math.tan(math.radians(30)), 18.0)
     E = np.where(z < 10.0, 70e3, 200e3)
     k = 1 / float(np.sum(4 / (math.pi * (D ** 2 - 8.4 ** 2) * E)) * j.grip / 400000)
-    # finite-element fit of Wileman, Choudhury & Green (1991) for one material: k = E d 0.78952 exp(0.62914 d/L)
+    # finite-element fit of Wileman, Choudhury & Green [wileman_choudhury_1991] for one material: k = E d 0.78952 exp(0.62914 d/L)
     one = BoltedJoint(j.bolt, (Layer(20.0, 200e3),), 12.0, 8.0)
     fit = 200e3 * 8.0 * 0.78952 * math.exp(0.62914 * 8.0 / 20.0)
     print(f"\nBJ2 stack {j.clamped_stiffness / k - 1:.1e}; cone against the finite-element fit "

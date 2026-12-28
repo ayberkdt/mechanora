@@ -1,0 +1,25 @@
+schema = "ykn-theory/1"
+title = "A load that comes slowly enough"
+about = "A mode with the circular frequency w under a load that grows during the time tr and then stays. It exceeds the static answer F by 2 F/(w tr) at most, which is F/(pi f tr): the bound that an analysis prints for the assumption quasi_static."
+
+[quantities]
+t  = { means = "time", unit = "s", time = true }
+x  = { means = "displacement in the mode after the load has come", unit = "m", varies = true }
+F  = { means = "static answer to the whole load", unit = "m", sign = "positive" }
+w  = { means = "circular frequency of the mode", unit = "rad/s", sign = "positive" }
+tr = { means = "time in which the load comes", unit = "s", sign = "positive" }
+
+[assumptions.after]
+says = "x = F*(1 - (sin(w*t) - sin(w*(t - tr)))/(w*tr))"
+basis = "law"
+condition = "A.linear_vibration"
+means = "the answers to a ramp that begins at 0 and to one that takes it back from tr on, added up"
+
+[results.moves]
+says = "x'' = w^2*(F - x)"
+means = "it is a motion of the oscillator under the constant load"
+
+[results.bound]
+says = "x - F <= 2*F/(w*tr)"
+because = "-(F/(w*tr))*((1 + sin(w*t)) + (1 - sin(w*(t - tr))))"
+means = "no sine exceeds one"

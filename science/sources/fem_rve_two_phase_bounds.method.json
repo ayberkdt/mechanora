@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_rve_two_phase_bounds",
+ "summary": "((K low, K high), (G low, G high)) of an isotropic arrangement of two isotropic phases, ``share`` of ``b``. The phases have to be ordered: one is stiffer in both moduli.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.rve.two_phase_bounds"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-HASHIN-SHTRIKMAN-1963",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "two isotropic phases in space, and the same argument in the plane; written from memory and checked at the ends and against the coated-sphere value; reading: not read"
+  }
+ ]
+}

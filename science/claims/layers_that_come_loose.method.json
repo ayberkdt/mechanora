@@ -1,0 +1,125 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.layers_that_come_loose",
+ "summary": "div N_k + tau(u_{k+1} - u_k) - tau(u_k - u_{k-1}) = 0; P = sqrt(2 G A1 (A1 + A2) / A2)",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.laminate_layers.face_law"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.laminate_layers.face_stiffness"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.laminate_layers.loosening_force"
+  },
+  {
+   "symbol": "toporlogy.core.ply_damage.LaminateDamage.initial_state"
+  },
+  {
+   "symbol": "toporlogy.core.ply_damage.LaminateDamage.evaluate"
+  },
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.initial_state"
+  },
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.toughness"
+  },
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.cumulative_dissipation"
+  },
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.onset_separation"
+  },
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.update"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.laminate_layers.LayeredLaminate.dofs"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.laminate_layers.LayeredLaminate.pull"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.laminate_layers.LayeredLaminate.follow"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.laminate_layers.LayeredPath.work"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.laminate_layers.SlidingFaces.reset"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.laminate_layers.SlidingFaces.loosen"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.laminate_layers.SlidingFaces.slip"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.laminate_layers.SlidingFaces.forces"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.laminate_layers.SlidingFaces.keep"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.laminate_layers.SlidingFaces.grown"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.laminate_layers.SlidingFaces.spent"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.laminate_layers.SlidingFaces.loose"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-TURON-2006",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: abstract only"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.layers_that_only_slide",
+   "kind": "analytic",
+   "description": "The layers of a laminate stay flat and in contact, each moves as one through its thickness, and only shear acts between them. Otherwise: Faces that open, peel at an edge or carry bending come loose earlier; how stress comes back beside a crack is right to some per cent.",
+   "checker": null
+  },
+  {
+   "id": "A.bilinear_law",
+   "kind": "empirical",
+   "description": "The interface pulls with a force that grows and falls along two straight lines. Otherwise: The energy decides the load of a long crack; the shape of the law matters for short ones and for thick adhesives.",
+   "checker": null
+  },
+  {
+   "id": "A.crack_along_the_cells",
+   "kind": "analytic",
+   "description": "The crack of the laminate runs along a row of cells. Otherwise: A crack at an angle to the cells is too tough.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: layers of 0.125 to 2 mm of IM7/8552 that are pulled in their plane. Not shown: No laminate that delaminates was compared with a measurement. Faces do not open or peel, layers do not bend. With two equally thick layers the loss of stiffness is up to 14 % off. The strength of a strip with a hole whose layers come loose changes by 3.4 % with the size of the cells, without a trend."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.layers_that_come_loose#main",
+   "proposition": "Plies that crack and layers that come loose from them are solved in one calculation: the cracks come where and when the shear lag says, and a face comes loose at the force of the energy balance.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it[0.25-98.7]",
+      "test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it[2.0-98.7]",
+      "test_laminate_layers.py::test_ld5_cracks_one_after_another",
+      "test_laminate_layers.py::test_ld3_stiffness_between_cracks[0.25-0.75]",
+      "test_laminate_layers.py::test_ld3_stiffness_between_cracks[0.125-0.5]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

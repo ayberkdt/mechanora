@@ -1,0 +1,33 @@
+# A bracket whose tip may move by more than 0.32 mm in at most one part of a thousand, although its two loads, the
+# stiffness of its material and their correlation scatter. Least mass; the design is then tested with 200 000 draws that
+# the optimisation has not seen.
+#
+# loads: factors on the load cases below. The side load has the mean 0: it acts one way as often as the other.
+# probability: first order (optimization/reliability.py). reliability_check says "holds", "violated" or "undecided" with
+# an interval; it fails the run unless it holds. All of it is as good as the distributions written here.
+name: reliable_bracket2d
+schema_version: "1"
+units: {length: mm, force: N}
+domain: {type: box, shape: [48, 24], h: "2.5 mm", thickness: "6 mm"}
+material: {E0: "70 GPa", nu: 0.33}
+supports:
+  - {type: fixed, where: {type: plane, axis: x, at: min}}
+load_cases:
+  - {name: pull, loads: [{type: force, where: {type: point, at: [max, min]}, force: [0, "-1 kN"]}]}
+  - {name: side, loads: [{type: force, where: {type: point, at: [max, min]}, force: ["1 kN", 0]}]}
+chain:
+  - {type: density_filter, rmin: 2.0}
+objective: volume
+constraints:
+  - response:
+      type: reliability
+      of: {type: displacement, where: {type: point, at: [max, min]}, direction: [0, -1]}
+      limit: "0.32 mm"
+      probability: 1.0e-3
+      loads: {pull: {normal: [1.0, 0.1]}, side: {normal: [0.0, 0.5]}}
+      modulus: {lognormal: [1.0, 0.04]}
+      correlation: [{between: [pull, side], value: 0.3}]
+optimizer: {type: mma, move: 0.1}
+run: {max_iter: 150, tol: 0.005}
+post:
+  - {type: reliability_check, draws: 200000, seed: 7}

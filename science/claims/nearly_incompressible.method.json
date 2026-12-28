@@ -22,6 +22,9 @@
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.respond"
   },
   {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.seen"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.linearize"
   },
   {
@@ -40,6 +43,12 @@
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.step"
   },
   {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.trial"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.accept"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.moves"
   },
   {
@@ -50,6 +59,9 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.advance"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.expansions"
   },
   {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.poisson"
@@ -76,48 +88,36 @@
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.mass_remote"
   },
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.joint"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.spring_between"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.tie"
   },
   {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.cyclic"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.pretension"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.pressure"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.hydrostatic"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.traction"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.force"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.bearing"
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.contact"
   }
  ],
  "citations": [],
  "conditions": [
   {
-   "id": "A.nearly_incompressible_1",
-   "kind": "analytic",
-   "description": "an isotropic law, or one that keeps its volume while it flows",
+   "id": "A.isotropic_or_volume_keeping",
+   "kind": "intended_use",
+   "description": "The law is isotropic, or keeps its volume while it flows. Otherwise: The projection of the change of volume then also changes stresses that have nothing to do with it.",
    "checker": null
   },
   {
-   "id": "A.nearly_incompressible_2",
-   "kind": "analytic",
-   "description": "straight or slightly curved cells",
+   "id": "A.slightly_curved_cells",
+   "kind": "intended_use",
+   "description": "The cells are straight or slightly curved. Otherwise: Strongly curved cells can lose an order of convergence.",
    "checker": null
   },
   {
-   "id": "A.nearly_incompressible_3",
-   "kind": "analytic",
-   "description": "not T3, T4, T6 and T10: an analysis file takes T7 and T11 instead of the last two",
+   "id": "A.not_the_plain_triangles",
+   "kind": "intended_use",
+   "description": "The cells are none of T3, T4, T6 and T10; an analysis file takes T7 and T11 in the place of the last two. Otherwise: These cells cannot keep their volume at so many points and are far too stiff.",
    "checker": null
   }
  ],

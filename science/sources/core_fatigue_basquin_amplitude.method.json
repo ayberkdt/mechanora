@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_fatigue_basquin_amplitude",
+ "summary": "σa = σ'f (2N)^b for ``cycles`` N.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.fatigue.basquin_amplitude"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-BASQUIN-1910",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "form as stated in the ASM package, file 10; original not read; reading: no record"
+  }
+ ]
+}

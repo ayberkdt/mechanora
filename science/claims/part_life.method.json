@@ -16,27 +16,27 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.part_life_1",
-   "kind": "analytic",
-   "description": "elastic stresses",
+   "id": "A.elastic_cycles",
+   "kind": "intended_use",
+   "description": "The stresses of the cycles are elastic: fatigue of many cycles. Otherwise: Where the notch yields in every cycle the life follows from strains, and is shorter than the stress curve says.",
    "checker": null
   },
   {
-   "id": "A.part_life_2",
-   "kind": "analytic",
-   "description": "Miner's rule: the order of the loads does not count",
+   "id": "A.miner",
+   "kind": "empirical",
+   "description": "Damages add up, and the order of the loads does not count (Miner's rule). Otherwise: A few large loads before many small ones, or the other way round, change the life; measured sums of damage at failure lie well below and above one.",
    "checker": null
   },
   {
-   "id": "A.part_life_3",
-   "kind": "analytic",
-   "description": "normal stress, or twice the shear stress, of a material plane; a curve from bars in tension",
+   "id": "A.plane_of_the_material",
+   "kind": "empirical",
+   "description": "The normal stress, or twice the shear stress, of a plane of the material counts against a curve from bars in tension. Otherwise: Brittle and ductile metals weigh the two differently; under several loads out of phase the worst plane can be missed by either.",
    "checker": null
   },
   {
-   "id": "A.part_life_4",
-   "kind": "analytic",
-   "description": "the programme comes again without end",
+   "id": "A.programme_repeats",
+   "kind": "intended_use",
+   "description": "The programme of loads comes again without end. Otherwise: A life in programmes means nothing for loads that come once.",
    "checker": null
   }
  ],
@@ -46,13 +46,14 @@
  "required_claims": [
   {
    "claim_id": "toporlogy.claims.part_life#main",
-   "proposition": "The damage of a programme of loads in an elastic part is that of its load cases added with their factors: the cycles are counted as two published codes count them, and the place and the plane are the worst ones.",
+   "proposition": "The damage of a programme of loads in an elastic part is that of its load cases added with their factors, in a part that has yielded that of its finished states: the cycles are counted as two published codes count them, and the place and the plane are the worst ones.",
    "scope": {
     "check": {
      "set": [
       "test_part_life.py::test_lp2_repeated_histories_in_two_other_codes",
       "test_part_life.py::test_lp3_blocks_and_a_written_out_programme",
       "test_part_life.py::test_lp5_a_record_against_another_code",
+      "test_life_from_states.py::test_lh2_yielded_once",
       "test_part_life.py::test_lp7_out_of_phase[100.0-80.0]",
       "test_part_life.py::test_lp7_out_of_phase[100.0-40.0]",
       "test_part_life.py::test_lp7_out_of_phase[60.0-90.0]",

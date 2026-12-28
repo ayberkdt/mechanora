@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_cutting_cut_mesh",
+ "summary": "The part of ``mesh`` (T3 or T4, :func:`simplices`) where ``values`` (one for every node) are above zero.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.cutting.cut_mesh"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-DOMPIERRE-1999",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "tetrahedra of a prism from the numbers of its nodes; reading: not read"
+  },
+  {
+   "reference_id": "REF-LABELLE-SHEWCHUK-2007",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "the idea of moving vertices near the surface onto it; reading: parts read"
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.pressed_laminate",
+ "summary": "the law of notched_laminate with kink bands of the fibres; height of the band X_c t / (2 S_L)",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.ply_damage.LaminateDamage.initial_state"
+  },
+  {
+   "symbol": "toporlogy.core.ply_damage.LaminateDamage.evaluate"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.laminate_damage.NotchedLaminate.run"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-XU-2020",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: parts read"
+  },
+  {
+   "reference_id": "REF-CAMANHO-2007",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: parts read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.strip_stays_flat",
+   "kind": "intended_use",
+   "description": "A strip that is pressed together stays flat, and so do its plies. Otherwise: A thin strip without a guide buckles, and plies that have come loose buckle: both carry less.",
+   "checker": null
+  },
+  {
+   "id": "A.plies_stay_together",
+   "kind": "analytic",
+   "description": "Plies stay together, and are thin. Otherwise: Thick groups of equal plies separate; the prediction is too high or too low then.",
+   "checker": null
+  },
+  {
+   "id": "A.crack_along_the_cells",
+   "kind": "analytic",
+   "description": "The crack of the laminate runs along a row of cells. Otherwise: A crack at an angle to the cells is too tough.",
+   "checker": null
+  },
+  {
+   "id": "A.height_of_the_band",
+   "kind": "empirical",
+   "description": "The height of the damaged band is a property of the plies, not of the mesh. Otherwise: It was estimated from shear lag here; the strength follows it.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: one laminate of plies of 0.125 mm, holes of 3.2 to 12.7 mm in strips of 5 diameters. Not shown: The errors grow with the hole: 25.4 mm misses the registered limit of 10 % with +13.9 %, for the plies spend twice the energy that slit tests give for the laminate; with that energy large holes agree and the one of 6.4 mm is 11.2 % too weak. Without a hole the strength is 12.5 % too low. Buckling and delamination are not there."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.pressed_laminate#main",
+   "proposition": "The compressive strength of an IM7/8552 laminate with holes of 3 to 13 mm follows from the stiffness, the strengths and the fracture energies of its plies to within 10 % of the mean of the tests, with no number adjusted.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_ply_damage_compression.py::test_hc6_four_holes[3.2]",
+      "test_ply_damage_compression.py::test_hc6_four_holes[6.4]",
+      "test_ply_damage_compression.py::test_hc6_four_holes[12.7]",
+      "test_ply_damage_compression.py::test_hc2_a_bar_that_kinks",
+      "test_ply_damage_compression.py::test_hc9_strips_between_grips"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

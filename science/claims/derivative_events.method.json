@@ -10,6 +10,12 @@
    "symbol": "toporlogy.optimization.events.region_of"
   },
   {
+   "symbol": "toporlogy.optimization.history_adjoint.SolvedHistory.of_part"
+  },
+  {
+   "symbol": "toporlogy.optimization.history_adjoint.SolvedHistory.by_case"
+  },
+  {
    "symbol": "toporlogy.optimization.history_adjoint.SolvedHistory.value"
   },
   {
@@ -22,15 +28,15 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.derivative_events_1",
+   "id": "A.small_strains",
    "kind": "analytic",
-   "description": "small strains",
+   "description": "Strains are small against one, so their elastic, plastic, thermal and creep parts add up. Otherwise: The parts multiply instead; the shape of the cells changes the stress. Laws for large strains are needed.",
    "checker": null
   },
   {
-   "id": "A.derivative_events_2",
-   "kind": "analytic",
-   "description": "a jump carries at least a quarter of the strain change of the softening points",
+   "id": "A.jump_large_enough",
+   "kind": "intended_use",
+   "description": "A jump carries at least a quarter of the change of strain of the points that soften. Otherwise: Smaller jumps are not reported as events.",
    "checker": null
   }
  ],

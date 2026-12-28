@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_spectral_fatigue__dirlik_many",
+ "summary": "References ---------- .. [dirlik_1985] T. Dirlik (1985). Application of computers in fatigue analysis. PhD thesis, University of Warwick. (as in core.random_vibration, for many processes at once)",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.spectral_fatigue._dirlik_many"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-DIRLIK-1985",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "as in core.random_vibration, for many processes at once; reading: not read"
+  }
+ ]
+}

@@ -31,6 +31,9 @@
    "symbol": "toporlogy.fem.mesh.matrix_free.why_not"
   },
   {
+   "symbol": "toporlogy.fem.mesh.iterative.MeshMultigrid.solve"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.assembly.Pattern.assemble"
   },
   {
@@ -49,7 +52,7 @@
    "locator": null,
    "review": "pending",
    "relation": "background",
-   "note": "reading: not read"
+   "note": "reading: abstract only"
   },
   {
    "reference_id": "REF-KNYAZEV-2001",
@@ -61,9 +64,9 @@
  ],
  "conditions": [
   {
-   "id": "A.large_models_1",
-   "kind": "analytic",
-   "description": "symmetric positive definite after elimination of the constraints",
+   "id": "A.symmetric_positive",
+   "kind": "intended_use",
+   "description": "The stiffness is symmetric and positive definite after the supports are taken out, the mass at least semidefinite. Otherwise: Pressures that come from no energy, friction and negative stiffness need other methods.",
    "checker": null
   }
  ],
@@ -86,6 +89,8 @@
       "test_multigrid.py::test_mg2_same_as_direct[H8]",
       "test_multigrid.py::test_mg7_natural_frequencies[True]",
       "test_multigrid.py::test_mg7_natural_frequencies[False]",
+      "test_ladder.py::test_ld1_ld2_ld6_two_solvers[4-T10]",
+      "test_ladder.py::test_ld1_ld2_ld6_two_solvers[12-H8]",
       "test_multigrid.py::test_mg3_iterations_do_not_grow[T10]",
       "test_multigrid.py::test_mg3_iterations_do_not_grow[H8]",
       "test_matrix_free.py::test_mf1_products[T3-straight]",

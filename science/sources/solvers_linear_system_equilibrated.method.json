@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.solvers_linear_system_equilibrated",
+ "summary": "(R A C, r, c): the matrix with largest entries near one in every row and column; r = c for a ``symmetric`` one. The factors are powers of two, so nothing is rounded.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.linear_system.equilibrated"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-RUIZ-2001",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "square roots of the largest entries of rows and columns, repeated; reading: not read"
+  }
+ ]
+}

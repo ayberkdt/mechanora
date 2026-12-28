@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.post_verify_assess_convergence",
+ "summary": "Verdict on a quantity computed on several meshes: CONVERGED only if every check below holds.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.post.verify.assess_convergence"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-CELIK-2008",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "three-grid apparent order, Richardson extrapolation and fine-grid GCI with safety factor 1.25 (procedure from memory, not read in this session); reading: no record"
+  },
+  {
+   "reference_id": "REF-ROACHE-1998",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "three-grid apparent order, Richardson extrapolation and fine-grid GCI with safety factor 1.25 (procedure from memory, not read in this session); reading: no record"
+  }
+ ]
+}

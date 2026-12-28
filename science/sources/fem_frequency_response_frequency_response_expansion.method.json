@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_frequency_response_frequency_response_expansion",
+ "summary": "What the ``k`` lowest modes and ``corrections`` ≥ 0 further terms say about these forces and places.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.expansion"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-CRAIG-KURDILA-2006",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "mode acceleration; the series and its bound are derived here; reading: not read"
+  }
+ ]
+}

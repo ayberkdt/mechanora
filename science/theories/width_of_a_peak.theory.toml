@@ -1,0 +1,29 @@
+schema = "ykn-theory/1"
+title = "The damping of a structure from the width of its peak"
+about = "With structural damping the square of the displacement goes with 1/((1 - r^2)^2 + eta^2), r being the frequency over the natural one. It is half as large as at the peak where (1 - r^2)^2 = eta^2."
+
+[quantities]
+f0    = { means = "natural frequency", unit = "Hz", sign = "positive" }
+lower = { means = "frequency below the peak with half of the power", unit = "Hz", sign = "positive" }
+upper = { means = "frequency above the peak with half of the power", unit = "Hz", sign = "positive" }
+eta   = { means = "loss factor", unit = "1", sign = "positive" }
+
+[assumptions.below]
+says = "1 - (lower/f0)^2 = eta"
+basis = "law"
+condition = "A.linear_vibration"
+means = "half of the power is left below the peak"
+
+[assumptions.above]
+says = "(upper/f0)^2 - 1 = eta"
+basis = "law"
+condition = "A.linear_vibration"
+means = "and above it"
+
+[results.exact]
+says = "eta = (upper^2 - lower^2)/(upper^2 + lower^2)"
+means = "for any loss factor below one, not only for a small one"
+
+[code.from_the_width]
+function = "toporlogy.fem.resonance.damping_from_width"
+gives = "eta"

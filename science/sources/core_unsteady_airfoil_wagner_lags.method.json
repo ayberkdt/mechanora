@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_unsteady_airfoil_wagner_lags",
+ "summary": "C(s) as a sum of ``terms`` decays (2, 4, 6, 8, 10, 12 or 16).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.unsteady_airfoil.wagner_lags"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-WAGNER-1925",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the lift after a sudden start; the integral with a positive weight is derived in the notes; reading: not read"
+  }
+ ]
+}

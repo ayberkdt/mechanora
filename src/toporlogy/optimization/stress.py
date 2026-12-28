@@ -95,6 +95,11 @@ def centroid_stress(domain: Any, U: torch.Tensor, nu: float, E0: float = 1.0,
     return torch.einsum("vk,ekc->evc", S, ue)
 
 
+def _of_cases(offset: torch.Tensor, cases: Any) -> torch.Tensor:
+    """The thermal stresses (n, k, 1 or n_cases) of the asked load cases; one column stands for all."""
+    return offset if cases is None or offset.shape[2] == 1 else offset[:, :, cases]
+
+
 def _relaxation(x: torch.Tensor, a: float) -> torch.Tensor:
     """x̄^a of the relaxed forms. For 0 < a < 1 the one-sided derivative at x̄ = 0 is +∞ and the chain rule's 0 · ∞
     gives NaN; here x̄ ≤ 0 gives the value 0 and the derivative 0 (module notes, "Derivative at zero density"). Other
@@ -108,10 +113,12 @@ def _relaxation(x: torch.Tensor, a: float) -> torch.Tensor:
 class RelaxedIndex(LocalField):
     """A stress index of the solid material, relaxed with the density of its cell (module notes): the part that no mesh
     is needed for. A subclass gives ``solid_ratio(ctx)`` (n_values, n_cases), 1 at the limit, and ``elements``, the cell
-    of every value."""
+    of every value. ``factor`` (n_values,): what the ratio is multiplied by, such as a correction from a better model of
+    the same place (:func:`toporlogy.optimization.returned_part.local_factors`); None for 1."""
 
     needs = frozenset({"u"})
     elements: np.ndarray
+    factor: np.ndarray | None = None
 
     def __init__(self, form: str, q: float, penal: float, E0: float | None, cases: Any) -> None:
         if form not in FORMS:
@@ -140,6 +147,8 @@ class RelaxedIndex(LocalField):
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
         r = self.solid_ratio(ctx)
+        if self.factor is not None:
+            r = r * torch.as_tensor(self.factor, dtype=r.dtype, device=r.device)[:, None]
         x = self.density(ctx)[:, None]
         solid = x.detach() > 0.5
         self.last_solid_ratio = float((r.detach() * solid).max()) if bool(solid.any()) else 0.0
@@ -209,7 +218,7 @@ class VonMises(RelaxedIndex):
         s = centroid_stress(self.domain, U, self.nu, self._modulus(ctx), self.elements)
         offset = getattr(ctx.physics, "solid_stress_offset", None)
         if offset is not None:                       # thermal strain: σ = E0 (D B u − β ΔT)
-            s = s - offset(ctx.U, self._modulus(ctx), self.elements)
+            s = s - _of_cases(offset(ctx.U, self._modulus(ctx), self.elements), self.cases)
         V = torch.as_tensor(self._V, dtype=s.dtype, device=s.device)
         vm2 = torch.einsum("evc,vw,ewc->ec", s, V, s)
         return torch.sqrt(vm2 + (self.eps * self.sigma_lim) ** 2) / self.sigma_lim
@@ -257,7 +266,7 @@ class FailureIndex(VonMises):
                  E0: float | None = None, form: str = "ratio", q: float = 0.5, penal: float = 3.0,
                  exclude: Any = None, cases: Any = None) -> None:
         super().__init__(domain, 1.0, nu=nu, E0=E0, form=form, q=q, penal=penal, exclude=exclude, cases=cases)
-        self.criterion = criterion
+        self.criterion, self.meaning = criterion, criterion.meaning
         dim = domain.dim
         nv = 6 if dim == 3 else 3
         if D is None:

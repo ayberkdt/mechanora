@@ -1,0 +1,47 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_flow_flow",
+ "summary": "Navier–Stokes–Brinkman flow (module notes) on a grid ``domain``.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.flow.Flow.element_arrays"
+  },
+  {
+   "symbol": "toporlogy.fem.flow.Flow.resistance_derivative"
+  },
+  {
+   "symbol": "toporlogy.fem.flow.Flow.solve_numpy"
+  },
+  {
+   "symbol": "toporlogy.fem.flow.Flow.factor_at"
+  },
+  {
+   "symbol": "toporlogy.fem.flow.Flow.solve"
+  },
+  {
+   "symbol": "toporlogy.fem.flow.Flow.velocities"
+  },
+  {
+   "symbol": "toporlogy.fem.flow.Flow.pressures"
+  },
+  {
+   "symbol": "toporlogy.fem.flow.Flow.boundary_flux"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-ALEXANDERSEN-2022",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "SUPG/PSPG weak form and stabilisation parameter; Brinkman resistance and the dissipation functional; reading: read"
+  },
+  {
+   "reference_id": "REF-BORRVALL-PETERSSON-2003",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "SUPG/PSPG weak form and stabilisation parameter; Brinkman resistance and the dissipation functional; reading: not read"
+  }
+ ]
+}

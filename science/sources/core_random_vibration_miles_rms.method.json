@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_random_vibration_miles_rms",
+ "summary": "Miles' equation: RMS acceleration of a lightly damped oscillator under white noise of density ``level``.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.random_vibration.miles_rms"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-MILES-1954",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "G_rms = sqrt(pi/2 f_n Q S); from memory; reading: not read"
+  }
+ ]
+}

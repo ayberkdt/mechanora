@@ -31,15 +31,15 @@
  ],
  "conditions": [
   {
-   "id": "A.estimated_error_1",
+   "id": "A.linear_elastic",
    "kind": "analytic",
-   "description": "linear elasticity",
+   "description": "The material is linear elastic. Otherwise: Above its yield stress a metal flows: the displacements get larger, and the largest stress smaller, than the linear solution says.",
    "checker": null
   },
   {
-   "id": "A.estimated_error_2",
-   "kind": "analytic",
-   "description": "exact boundary, or curved cells on it",
+   "id": "A.exact_boundary",
+   "kind": "intended_use",
+   "description": "The mesh has the exact boundary, or curved cells on it. Otherwise: The missing sliver of a curved edge is an error that the estimate does not see.",
    "checker": null
   }
  ],

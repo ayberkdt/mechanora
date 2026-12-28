@@ -1,0 +1,51 @@
+schema = "ykn-theory/1"
+title = "An oscillator on a base that moves"
+about = "How much of the motion of the base arrives at the mass. core.random_vibration.sdof_transmissibility is this function, and the square of it goes into every answer to a random base motion."
+
+[quantities]
+k    = { means = "stiffness of the spring", unit = "N/m", sign = "positive" }
+m    = { means = "mass", unit = "kg", sign = "positive" }
+c0   = { means = "viscous damping", unit = "N*s/m", sign = "nonnegative" }
+w    = { means = "circular frequency of the base", unit = "rad/s", sign = "positive" }
+Y    = { means = "amplitude of the base", unit = "m", sign = "positive" }
+a    = { means = "part of the motion of the mass in step with the base", unit = "m" }
+b    = { means = "part of it that is a quarter of a period behind", unit = "m" }
+f    = { means = "frequency of the base", unit = "Hz", sign = "positive" }
+f_n  = { means = "natural frequency without damping", unit = "Hz", sign = "positive" }
+zeta = { means = "damping ratio", unit = "1", sign = "nonnegative" }
+T2   = { means = "square of the amplitude of the mass over that of the base", unit = "1" }
+
+[assumptions.in_step]
+says = "(k - m*w^2)*a + c0*w*b = k*Y"
+basis = "law"
+condition = "A.linear_vibration"
+means = "the forces on the mass balance: the terms with the cosine of the base"
+
+[assumptions.behind]
+says = "(k - m*w^2)*b - c0*w*a = -c0*w*Y"
+basis = "law"
+condition = "A.linear_vibration"
+means = "the terms with the sine"
+
+[assumptions.cycles]
+says = "f = w/(2*pi)"
+basis = "definition"
+
+[assumptions.natural]
+says = "f_n = sqrt(k/m)/(2*pi)"
+basis = "definition"
+
+[assumptions.ratio]
+says = "zeta = c0/(2*sqrt(k*m))"
+basis = "definition"
+
+[assumptions.square]
+says = "T2 = (a^2 + b^2)/Y^2"
+basis = "definition"
+
+[results.arrives]
+says = "((k - m*w^2)^2 + (c0*w)^2)*T2 = k^2 + (c0*w)^2"
+
+[code.transmissibility]
+function = "toporlogy.core.random_vibration.sdof_transmissibility"
+gives = "T2"

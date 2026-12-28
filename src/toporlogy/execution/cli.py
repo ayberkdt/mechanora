@@ -1,8 +1,8 @@
 """Command line: ``python -m toporlogy <command>``.
 
 Commands: ``run``, ``validate``, ``show``, ``report``, ``compare``, ``list``, ``explore``, ``materials``, ``bench``,
-``benchmarks``, ``evidence``, ``datasets`` and, for a part instead of a study, ``analyse`` and ``crosscheck`` (the same
-part in another program); ``python -m toporlogy <command> -h`` tells more.
+``benchmarks``, ``evidence``, ``assumptions``, ``datasets`` and, for a part instead of a study, ``analyse`` and
+``crosscheck`` (the same part in another program); ``python -m toporlogy <command> -h`` tells more.
 Exit codes: 0 = ok; 1 = run finished but not converged, a constraint violated or unverified, an objective unverified
 or a post step failed (connectivity verdict FAIL, manufacturing checks); 2 = config or input error (incl.
 boundary-condition check errors).
@@ -15,6 +15,7 @@ import contextlib
 import errno
 import hashlib
 import json
+import math
 import os
 import sys
 import time
@@ -22,12 +23,15 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from toporlogy.configuration.build import Setup, build, build_setup
 from toporlogy.configuration.history_build import HistorySetup, is_history_config
 from toporlogy.configuration.registry import KINDS, REGISTRY, ConfigError, suggest
 from toporlogy.configuration.resolve import (apply_overrides, combination_label, parse_sweep, read_config, resolve,
                                              sweep_combinations)
 from toporlogy.configuration.schema import STATUS_OK
+from toporlogy.configuration.units import UnitSystem
 from toporlogy.core.domain import is_grid
 from toporlogy.execution.runner import run_history_setup, run_setup
 from toporlogy.core.verdict import PASS, RETURNED_DESIGN, UNVERIFIED
@@ -37,7 +41,7 @@ __all__ = ["main"]
 
 PROG = "python -m toporlogy"
 COMMANDS = ("run", "validate", "show", "compare", "list", "explore", "materials", "report", "bench",
-            "benchmarks", "evidence", "analyse", "crosscheck", "datasets")
+            "benchmarks", "evidence", "assumptions", "analyse", "crosscheck", "datasets")
 EXIT_OK, EXIT_FAIL, EXIT_CONFIG = 0, 1, 2
 LABEL = 14                       # width of the label column of key-value output (fits "CONFIG ERROR")
 
@@ -475,8 +479,11 @@ def cmd_validate(a: argparse.Namespace) -> int:
         n_act = d.ndof
     else:                                         # domain type mesh (configuration/mesh_build.py)
         dm = r["domain"]
-        out(kv("mesh", f"{dm['generator']} {' x '.join(str(n) for n in dm['n'])} {d.mesh.element} ({d.dim}-D), "
-                       f"size {' x '.join(fval(v) for v in dm['size'])}, perturb {fval(dm['perturb'])}"))
+        regular = "n" in dm                                          # a drawing or a file has no numbers of cells
+        size = dm["size"] if regular else np.ptp(d.mesh.points, axis=0).tolist()
+        out(kv("mesh", f"{dm['generator']} {' x '.join(str(n) for n in dm['n']) + ' ' if regular else ''}"
+                       f"{d.mesh.element} ({d.dim}-D), size {' x '.join(fval(v) for v in size)}"
+                       + (f", perturb {fval(dm['perturb'])}" if regular else "")))
         out(kv("elements", f"{d.mesh.n_cells} cells | {d.n_design} design | {d.mesh.n_nodes} nodes"))
         n_act = d.ndof
     out(kv("DOFs", f"{n_act} in the part | {_free_dofs(st.physics)} free | {len(s.fixed)} fixed "
@@ -504,6 +511,41 @@ def cmd_validate(a: argparse.Namespace) -> int:
         out(kv("post", " -> ".join(p["type"] for p in r["post"])))
     for w in s.warnings:
         out(kv("warning", w))
+    if getattr(a, "derivatives", False):
+        return _check_derivatives(s, src)
+    out(kv("NEXT", f"{PROG} run {src}"))
+    return EXIT_OK
+
+
+def _check_derivatives(s: Setup, src: str) -> int:
+    """``validate --derivatives``: the gradients of all responses against their values at the start of the run."""
+    from toporlogy.execution.runner import response_rows
+    from toporlogy.optimization.contract import check_responses
+    st = s.study
+    units = None if s.config.get("units") is None else UnitSystem.from_config(s.config["units"])
+    st.schedule.reset()
+    x0 = s.info.get("start_design")
+    rng = np.random.default_rng(0)
+    x = np.clip((st.default_start() if x0 is None else np.asarray(x0, float)) + rng.uniform(-0.05, 0.05, st.n_var),
+                0.02, 0.98)
+    found = check_responses(st, x)
+    names = [st.objective.name, *s.constraint_names]
+    says = response_rows(st, units, s.constraint_names)
+    rows = [[n, fval(c.value), q["unit"] or {"1": "-", "": "not known"}.get(q["quantity"], q["quantity"]),
+             c.meaning.derivative, "-" if c.verdict == "not offered" else f"{c.error:.1e}",
+             "-" if math.isnan(c.order) else f"{c.order:.2f}", c.label, c.verdict]
+            for n, c, q in zip(names, found, says, strict=True)]
+    for line in table(["response", "value", "unit", "derivative", "error", "order", "here", "verdict"], rows,
+                      [False, True, False, False, True, True, False, False]):
+        out(line)
+    for n, c in zip(names, found, strict=True):
+        if c.meaning.where:
+            out(kv("note", f"{n}: {'no derivative' if c.meaning.derivative == 'none' else 'two derivatives'} "
+                           f"{c.meaning.where}"))
+    bad = [n for n, c in zip(names, found, strict=True) if not c.passed]
+    if bad:
+        out(kv("FAIL", f"the gradient of {', '.join(bad)} is not that of its values"))
+        return EXIT_FAIL
     out(kv("NEXT", f"{PROG} run {src}"))
     return EXIT_OK
 
@@ -669,7 +711,7 @@ def cmd_analyse(a: argparse.Namespace) -> int:
         return EXIT_CONFIG
     if a.check:
         return check(a.config, out)
-    _, _, code = analyse(a.config, a.out, out)
+    _, _, code = analyse(a.config, a.out, out, a.meshes, a.scatter)
     return code
 
 
@@ -1064,12 +1106,45 @@ def cmd_materials(a: argparse.Namespace) -> int:
     return EXIT_OK
 
 
-# ============================================================================================== bench
+# ============================================================================================== evidence
+def cmd_assumptions(a: argparse.Namespace) -> int:
+    """The register of assumptions, or one of them with everything that rests on it."""
+    import textwrap
+
+    from toporlogy.configuration.assumptions import ASSUMPTIONS, OF_AN_ANALYSIS
+    from toporlogy.configuration.claims import resting_on, theories_resting_on
+
+    def show(key: str, text: str) -> None:
+        print("\n".join(textwrap.wrap(text, 116, initial_indent=f"  {key:14s}", subsequent_indent=" " * 16)))
+    if a.name is None:
+        for q in ASSUMPTIONS.values():
+            print(f"{q.id}  ({q.basis}; {len(resting_on(q.id))} claim(s))")
+            print("\n".join(textwrap.wrap(q.says, 112, initial_indent="    ", subsequent_indent="    ")))
+        return EXIT_OK
+    if a.name not in ASSUMPTIONS:
+        print(f"no assumption {a.name!r}{suggest(a.name, tuple(ASSUMPTIONS))}", file=sys.stderr)
+        return EXIT_CONFIG
+    q = ASSUMPTIONS[a.name]
+    print(f"{q.id} ({q.basis})")
+    show("says", q.says)
+    show("otherwise", q.otherwise)
+    for t in q.shown:
+        show("measured", t)
+    for c in resting_on(q.id):
+        show("claim", f"{c.id}: {c.statement}")
+    for where in theories_resting_on(q.id):
+        show("theory", where)
+    if q.id in OF_AN_ANALYSIS:
+        show("analysis", "analyse says whether it holds, or leaves it open; section `assumptions` of the file")
+    return EXIT_OK
+
+
 def cmd_evidence(a: argparse.Namespace) -> int:
     """State of the main claims (:mod:`toporlogy.configuration.claims`), the chain of one, the sources of an object."""
     import textwrap
 
     from toporlogy.configuration import claims as C
+    from toporlogy.configuration.assumptions import assumption_text
     from toporlogy.references import REFERENCES
     root, run = C.repository(), C.confirmed_run()
     if a.ykn:
@@ -1090,7 +1165,8 @@ def cmd_evidence(a: argparse.Namespace) -> int:
         show("equation", f"{c.equation} ({c.written_in})")
         for x in c.sources:
             show("source", f"{REFERENCES[x.key].format()} {x.read}" + (f": {x.used}" if x.used else ""))
-        show("assumed", "; ".join(c.assumptions))
+        for name in c.assumptions:
+            show("assumed", f"{name}: {assumption_text(name)}")
         show("code", ", ".join(c.code))
         for e in c.evidence:
             show("test", f"{e.test}, {e.kind}: {e.shows}: {e.number} ({e.record})")
@@ -1127,8 +1203,27 @@ def cmd_evidence(a: argparse.Namespace) -> int:
     return EXIT_FAIL
 
 
+def cmd_ladder(a: argparse.Namespace) -> int:
+    """``bench --ladder`` (toporlogy.execution.ladder)."""
+    from toporlogy.execution.ladder import ladder_table, run_ladder, write_ladder
+
+    def say(r: dict[str, Any]) -> None:
+        out(kv("STEP", f"{r['element']} {r['method']}, {r['unknowns']} unknowns: {r['status']}"))
+    rec = run_ladder(a.ladder, modes=a.modes, modes_up_to=1e5, say=say, memory=a.memory, timeout=a.timeout)
+    head, rows = ladder_table(rec)
+    for line in table(head, rows, (False, False, *[True] * (len(head) - 3), False)):
+        out(line)
+    for path in (a.json, a.csv):
+        if path:
+            write_ladder(rec, path)
+            out(kv("RECORD", str(path)))
+    return EXIT_FAIL if any(r["status"].startswith(("failed", "less exact")) for r in rec["steps"]) else EXIT_OK
+
+
 def cmd_bench(a: argparse.Namespace) -> int:
     from toporlogy.execution import bench
+    if a.ladder:
+        return cmd_ladder(a)
     if (a.old or a.law != "j2" or a.element != "H8") and not a.bar:
         err(kv("ERROR", "--law, --element and --old belong to --bar N"))
         return EXIT_CONFIG
@@ -1283,6 +1378,10 @@ def parser() -> argparse.ArgumentParser:
                    help="only read, mesh and check the model; prints the names of its faces and regions")
     y.add_argument("--keys", nargs="?", const="", metavar="WORD",
                    help="show the entries of an analysis file with their keys, all or those with a WORD (load, tie, …)")
+    y.add_argument("--meshes", type=int, default=0, metavar="N",
+                   help="also on N - 1 coarser meshes (N from 3 on): order of convergence and an error budget")
+    y.add_argument("--scatter", action="store_true",
+                   help="also with every draw of the numbers in its section scatter: how often limits are missed")
     ca = sub.add_parser("calibrate", help="numbers of a material law from tests, with error bars, what the tests "
                                           "cannot say, tests that were held back, and a material card")
     ca.add_argument("config", help="the file with the tests (examples/calibration)")
@@ -1295,6 +1394,8 @@ def parser() -> argparse.ArgumentParser:
     v = sub.add_parser("validate", help="check a config and print the problem summary (no solve)")
     v.add_argument("config", help="YAML or JSON config file")
     v.add_argument("--set", action="append", default=[], metavar="KEY.PATH=VALUE", help="override (repeatable)")
+    v.add_argument("--derivatives", action="store_true",
+                   help="also hold the gradients of all responses to their values (about 34 evaluations of the model)")
     s = sub.add_parser("show", help="summary of a finished run")
     s.add_argument("run_dir", help="run folder")
     h = sub.add_parser("report", help="one HTML page about a finished run: design, histories, checks, what is verified")
@@ -1346,6 +1447,9 @@ def parser() -> argparse.ArgumentParser:
                        "machine is the code that was tested")
     q.add_argument("name", nargs="?", help="a claim, a module or an object, e.g. open_hole_strength or Chaboche")
     q.add_argument("--ykn", metavar="DIR", help="write every citation and claim as notes for YKN")
+    q = sub.add_parser("assumptions", help="what the methods of the library take for granted, and what rests on one of "
+                       "these assumptions")
+    q.add_argument("name", nargs="?", help="an assumption, e.g. small_displacements")
     k = sub.add_parser("benchmarks", help="benchmarks with a reference written down before the run: list, run, keep")
     k.add_argument("name", nargs="*", help="only these, e.g. B01 (default: all)")
     k.add_argument("--folder", default="science/benchmarks", metavar="DIR", help="where the files are "
@@ -1368,7 +1472,15 @@ def parser() -> argparse.ArgumentParser:
     b.add_argument("--element", default="H8", choices=("H8", "T10"))
     b.add_argument("--old", action="store_true", help="the bar also with the element products and the factorisation "
                    "of the library before December 2026 (slow)")
-    b.add_argument("--timeout", type=float, metavar="S", help="give up a bar after S seconds")
+    b.add_argument("--timeout", type=float, metavar="S",
+                   help="give up a bar or a step of the ladder after S seconds")
+    b.add_argument("--ladder", type=float, nargs="+", default=[], metavar="N",
+                   help="only this: a block with stiff cubes at about N unknowns each (1e3 1e4 1e5 1e6), H8 and T10, "
+                        "iterative and direct, all to the same accuracy; with --modes, --memory, --csv")
+    b.add_argument("--modes", type=int, default=0, metavar="N",
+                   help="also N natural frequencies on steps of the ladder with at most 100 000 unknowns")
+    b.add_argument("--memory", type=float, metavar="GB", help="a step of the ladder that needs more is blocked")
+    b.add_argument("--csv", metavar="FILE", help="the steps of the ladder as a table")
     b.add_argument("--json", metavar="FILE", help="write the record")
     b.add_argument("--compare", metavar="FILE", help="ratios and counts against an earlier record; exit code 1 when "
                    "one is worse by more than --worse")
@@ -1386,7 +1498,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     a = parser().parse_args(args)
     handlers = {"run": cmd_run, "validate": cmd_validate, "show": cmd_show, "compare": cmd_compare,
                 "list": cmd_list, "explore": cmd_explore, "materials": cmd_materials, "report": cmd_report,
-                "bench": cmd_bench, "benchmarks": cmd_benchmarks, "evidence": cmd_evidence, "analyse": cmd_analyse,
+                "bench": cmd_bench, "benchmarks": cmd_benchmarks, "evidence": cmd_evidence,
+                "assumptions": cmd_assumptions, "analyse": cmd_analyse,
                 "calibrate": cmd_calibrate, "crosscheck": cmd_crosscheck, "datasets": cmd_datasets}
     if a.command in ("run", "explore"):
         return _with_torch_threads(lambda: _dispatch(handlers, a))

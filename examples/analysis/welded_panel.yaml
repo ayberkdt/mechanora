@@ -1,0 +1,33 @@
+# A quarter of a steel plate between stiffeners, 500 mm square and 10 mm thick, pushed together along x by 1 mm. It is
+# not flat, and the welds at its sides left stresses in it. Both are in tables beside this file (made up for the example,
+# not measured):
+#   welded_panel_shape.csv    x, y, dz: how far the plate lies beside its plane at 36 points
+#   welded_panel_stress.csv   y, xx: the stress along the welds, across the plate
+# The part finds its balance with these stresses first. Then the force at its end grows up to what the panel carries, and
+# falls: ``most`` in the history.
+#   python -m toporlogy analyse examples/analysis/welded_panel.yaml
+name: welded_panel
+units: {length: mm, force: N}
+part: {type: extruded, outline: {type: rectangle, lo: [0, 0], hi: [250, 250]}, height: 10, n: 2, start: -5}
+mesh: {size: 25, element: H8, thin: true}                                # two cells across: the plastic moment is right
+material: {E: 210 GPa, nu: 0.3, yield: 250 MPa, law: {type: j2, hardening: 1 GPa}}
+supports:
+  - {type: fixed, where: left, components: x, name: middle across}                                  # symmetry
+  - {type: fixed, where: bottom, components: y, name: middle along}                                 # symmetry
+  - {type: fixed, where: {x: 250, z: 0}, components: z, name: end line}         # the edges are held, and free to turn
+  - {type: fixed, where: {y: 250, z: 0}, components: z, name: side line}
+loads:
+  push: [{type: displacement, where: right, components: x, value: -1, name: end}]                    # it stays straight
+imperfection: [{file: welded_panel_shape.csv}]
+residual: [{file: welded_panel_stress.csv}]
+history:
+  loads: {push: {ramp: 1}}
+  step: 0.05
+  report: {at work: 0.15, pushed: 1}
+  large: true
+results:
+  - {reaction: end}
+  - {displacement: z, where: {x: 0, y: 0}, take: max}
+  - {strain: plastic}
+limits:
+  - {displacement: size, upper: 4 mm, cases: [at work]}

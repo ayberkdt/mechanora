@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_adaptivity_dorfler_mark",
+ "summary": "Cell numbers (ascending) of the smallest set M with ``Σ_M η_T² ≥ θ Σ η_T²``.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.adaptivity.dorfler_mark"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-DOERFLER-1996",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "cells that hold a fixed part of the squared error; reading: not read"
+  }
+ ]
+}

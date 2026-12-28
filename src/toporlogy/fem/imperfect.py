@@ -293,18 +293,19 @@ class ImperfectStructure:
         return top
 
     def worst(self, W: Any, size: float, step: float, start: LimitPoint | None = None, tol: float = 1e-6,
-              most: int = 30) -> tuple[ImperfectStructure, LimitPoint]:
+              most: int = 30, reach: float = math.inf) -> tuple[ImperfectStructure, LimitPoint]:
         """(structure, its limit point) with the deviation of ψᵀWψ = ``size``² that takes away most of the load (module
-        notes), by iteration from the present one. ``step`` and ``start`` as in :meth:`limit`."""
+        notes), by iteration from the present one. ``step`` and ``start`` as in :meth:`limit`, ``reach`` as ``most``
+        there."""
         lu = spla.splu(sp.csc_matrix(W))
-        now, at = self, self.limit(step, start)
+        now, at = self, self.limit(step, start, reach)
         if at is None:
             raise ValueError("this structure has no limit point")
         for _ in range(most):
             g = at.by_shape
             y = np.asarray(lu.solve(g))
             new = ImperfectStructure(self.solid, self.f, -size * y / math.sqrt(float(g @ y)))
-            p = new.limit(step, at)
+            p = new.limit(step, at, reach)
             if p is None or p.load >= at.load and now is not self:
                 break
             gain, now, at = at.load - p.load, new, p

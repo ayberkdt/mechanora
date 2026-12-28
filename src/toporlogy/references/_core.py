@@ -33,11 +33,14 @@ REFERENCES = (
               "FAA, Washington DC", note="maneuver and gust load factors (FAR 23.333/23.337/23.341)"),
     Reference("iso_2533_1975", "International Organization for Standardization", 1975,
               "ISO 2533: Standard Atmosphere", "ISO, Geneva", note="ISA 0–20 km"),
+    Reference("anderson_1965", "D. G. Anderson", 1965, "Iterative procedures for nonlinear integral equations",
+              "Journal of the ACM 12(4):547-560", doi="10.1145/321296.321305",
+              note="rounds x = G(x) put together from the last few answers; memory, not confirmed", read="not read"),
     Reference("anderson_2017", "J. D. Anderson Jr.", 2017, "Fundamentals of Aerodynamics",
               "McGraw-Hill Education, New York", "6th ed.",
               note="read from the user's PDF on 2026-10-25: skin friction Eqs. 4.86/4.88, drag polar Eq. 6.24, "
                    "lift slope Eqs. 5.69/5.70 (AR > 4) and Helmbold 5.81 (AR < 4), standard atmosphere Appendix D; "
-                   "page citations re-checked against the PDF by script on 2026-10-25"),
+                   "page citations re-checked against the PDF by script on 2026-10-25", read="parts read"),
     Reference("abbott_vondoenhoff_1959", "I. H. Abbott, A. E. von Doenhoff", 1959,
               "Theory of Wing Sections, Including a Summary of Airfoil Data", "Dover, New York",
               note="NACA 4-digit thickness and mean-line equations"),
@@ -53,12 +56,15 @@ REFERENCES = (
     Reference("celik_2008", "I. B. Celik, U. Ghia, P. J. Roache, C. J. Freitas, H. Coleman, P. E. Raad", 2008,
               "Procedure for estimation and reporting of uncertainty due to discretization in CFD applications",
               "ASME J. Fluids Eng. 130(7):078001", doi="10.1115/1.2960953", note="GCI, apparent order"),
+    Reference("ridders_1982", "C. J. F. Ridders", 1982, "Accurate computation of F'(x) and F'(x)F''(x)",
+              "Adv. Eng. Softw. 4(2):75-76", doi="10.1016/S0141-1195(82)80057-0", read="not read",
+              note="the table of central differences with the smallest estimated error"),
     Reference("roache_1998", "P. J. Roache", 1998, "Verification and Validation in Computational Science and "
               "Engineering", "Hermosa Publishers, Albuquerque"),
     Reference("ruiz_2001", "D. Ruiz", 2001,
               "A Scaling Algorithm to Equilibrate Both Rows and Columns Norms in Matrices",
               "Rutherford Appleton Laboratory, Report RAL-TR-2001-034", note="text not read; scaling by square roots "
-              "of the largest entries, known from its use in other programs"),
+              "of the largest entries, known from its use in other programs", read="not read"),
     Reference("saad_2003", "Y. Saad", 2003, "Iterative Methods for Sparse Linear Systems", "SIAM, Philadelphia",
               "2nd ed.", doi="10.1137/1.9780898718003"),
     Reference("golub_vanloan_2013", "G. H. Golub, C. F. Van Loan", 2013, "Matrix Computations",
@@ -70,7 +76,7 @@ REFERENCES = (
     Reference("nist_sematech_2012", "NIST/SEMATECH", 2012, "e-Handbook of Statistical Methods",
               "National Institute of Standards and Technology", url="https://www.itl.nist.gov/div898/handbook/",
               note="read 2026-10-25: §8.1.6.2 Weibull pdf, CDF, R(t), h(t), mean α Γ(1+1/γ); §8.4.1.2 likelihood "
-                   "with right-censored units (f(t_i) for failures, 1 − F(t_i) for survivors)"),
+                   "with right-censored units (f(t_i) for failures, 1 − F(t_i) for survivors)", read="parts read"),
     # --- materials / fatigue / fracture -------------------------------------------------------
     Reference("dowling_2013", "N. E. Dowling", 2013, "Mechanical Behavior of Materials", "Pearson, Boston", "4th ed."),
     Reference("tada_paris_irwin_2000", "H. Tada, P. C. Paris, G. R. Irwin", 2000, "The Stress Analysis of Cracks "

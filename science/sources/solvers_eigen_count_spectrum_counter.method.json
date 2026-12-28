@@ -1,0 +1,22 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.solvers_eigen_count_spectrum_counter",
+ "summary": "Counts the eigenvalues of K φ = λ M φ below a number (module notes). ``order``, ``blocks``: elimination order of the unknowns and the sizes of its consecutive blocks (:mod:`toporlogy.solvers.ordering`",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.eigen_count.SpectrumCounter.at"
+  },
+  {
+   "symbol": "toporlogy.solvers.eigen_count.SpectrumCounter.below"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-PARLETT-1998",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "spectrum slicing with the inertia of K − σM; from memory; reading: not read"
+  }
+ ]
+}

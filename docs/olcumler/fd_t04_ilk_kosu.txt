@@ -1,0 +1,89 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /home/claude/venv/bin/python
+hypothesis profile 'default'
+toporlogy git a6d2713454c2b06c0dbba02753f3d7918b964232 | python 3.13.18 | numpy 2.5.3 | scipy 1.18.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh -, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve -, ykn - | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, platformdirs-4.13.5, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 8 items
+
+tests/toporlogy/test_connections.py::test_bj1_a_joint_that_opens BJ1 300.0 1.192265275395954e-07 1.000000059689383 1.0436986286720824e-13 0.0
+BJ1 800.0 3.0077420820617817e-07 1.0000010875776846 1.1421609708090803e-13 0.0
+BJ1 1200.0 4.222723180014043e-07 1.0000167114850187 1.2209308412745714e-13 0.0
+BJ1 1300.0 -1.3190986880573519e-07 2.0893850074617114e-05 1.2800074306885108e-13 0.0
+BJ1 2000.0 -3.146340461501751e-07 6.261461221433559e-13 1.969241841231039e-13 0.0
+PASSED
+tests/toporlogy/test_connections.py::test_bj2_without_contact FAILED
+tests/toporlogy/test_connections.py::test_bj3_a_length_that_stays BJ3 [np.float64(5.071726281539554e-15), np.float64(0.0)] 1.7763568394002505e-15 [ 3.10862447e-14  2.26485497e-14 -1.88737914e-15  5.32907052e-15
+  8.88178420e-16] [6.10858618e-03 5.00000000e+02]
+PASSED
+tests/toporlogy/test_connections.py::test_bj4_balance_in_space BJ4 3.4909681077078045e-15 4.808575991112167e-15 {'tension': 5033.340359294675, 'shear': 29.885094161292002, 'bending': 58.34373479728779, 'torsion': 5.357282150678158, 'shortening': 0.017550896312654378} {'plates': 0.5871224710210546, 'head': 0.8994036002889647, 'nut': 0.7204947363607778} [160.  80. 480.]
+FAILED
+tests/toporlogy/test_connections.py::test_bj5_a_pin_and_a_rigid_joint BJ5 pin [ 2.85882429e-15 -2.01012314e+00 -2.99506290e-02] [ 2.85882429e-15 -2.01012314e+00  2.01012314e-02] (array([0.00000000e+00, 1.28705161e-09]), array([1.28705161e-07]))
+BJ5 rigid -0.0006205196253784573
+PASSED
+tests/toporlogy/test_connections.py::test_bj6_springs_in_series FAILED
+tests/toporlogy/test_connections.py::test_bj7_the_reserve_of_a_bolt PASSED
+tests/toporlogy/test_connections.py::test_bj8_from_a_file BJ8 {'tighten': 17999.999999999978, 'pull': 8999.999999996362, 'service': 17966.005455642266, 'twice': 19566.938874423413} [('share that touches of plates', 'PASS', 2.073799435028279), ('bolt screw, tension and shear together', 'PASS', 1.8288507669813712)]
+PASSED
+
+=================================== FAILURES ===================================
+___________________________ test_bj2_without_contact ___________________________
+tests/toporlogy/test_connections.py:84: in test_bj2_without_contact
+    s = joint(contact=False).solve()
+        ^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_connections.py:49: in joint
+    m = cut_open(m, interface_facets(m, "low", "high"), "bolt")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:1444: in cut_open
+    raise ModelError("the cut does not separate the part: cells beside it are still joined around its edge")
+E   toporlogy.fem.mesh.model.ModelError: the cut does not separate the part: cells beside it are still joined around its edge
+__________________________ test_bj4_balance_in_space ___________________________
+tests/toporlogy/test_connections.py:156: in test_bj4_balance_in_space
+    np.testing.assert_allclose(through, -pull, atol=1e-5 * np.abs(pull).max())
+E   AssertionError:
+E   Not equal to tolerance rtol=1e-07, atol=0.0096
+E
+E   Mismatched elements: 3 / 3 (100%)
+E   Mismatch at indices:
+E    [0]: -159.99999999990726 (ACTUAL), -320.0 (DESIRED)
+E    [1]: -80.00000000002132 (ACTUAL), -160.0 (DESIRED)
+E    [2]: -480.00000000005093 (ACTUAL), -960.0 (DESIRED)
+E   Max absolute difference among violations: 480.
+E   Max relative difference among violations: 0.5
+E    ACTUAL: array([-160.,  -80., -480.])
+E    DESIRED: array([-320., -160., -960.])
+__________________________ test_bj6_springs_in_series __________________________
+tests/toporlogy/test_connections.py:204: in test_bj6_springs_in_series
+    s = m.solve()
+        ^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:1215: in solve
+    z, info = self._linear_solve(K, red.reduce_load(K, F), red, method)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:1264: in _linear_solve
+    fact, again = self.factors(K, red)
+                  ^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:1276: in factors
+    self._kept = key, self.problem.factorize(self.problem.K, red.masters) if plain else Factorization(K, "spd")
+                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/linear.py:106: in __init__
+    raise ValueError(f"the matrix is declared {structure!r} but it is not symmetric: v.(A w) and w.(A v) "
+E   ValueError: the matrix is declared 'spd' but it is not symmetric: v.(A w) and w.(A v) differ by 5.9e-12 of the sum of its entries
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_connections.py::test_bj2_without_contact - toporl...
+FAILED tests/toporlogy/test_connections.py::test_bj4_balance_in_space - Asser...
+FAILED tests/toporlogy/test_connections.py::test_bj6_springs_in_series - Valu...
+========================= 3 failed, 5 passed in 3.86s ==========================

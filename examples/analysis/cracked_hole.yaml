@@ -1,0 +1,20 @@
+# A crack of 4 mm that has grown from the edge of a bolt hole in a pulled aluminium plate: does the plate still hold?
+# The crack is a line of the drawing that the cells follow; K is taken from rings of cells around its tip, all of which
+# have to say the same. The toughness and the yield stress are examples; put your own numbers here.
+name: cracked_hole
+units: {length: mm, force: N}
+part:
+  type: drawing
+  outline: {type: rectangle, lo: [0, 0], hi: [120, 80]}
+  holes: [{type: circle, centre: [60, 40], radius: 6, name: hole}]
+  lines: {flaw: [[60, 46], [60, 50]]}
+plane: strain
+thickness: 20
+mesh: {size: 8, near: {flaw: 0.4}}
+material: {E: 71 GPa, nu: 0.33, yield: 450 MPa}
+cracks: {flaw: {face: flaw}}
+supports: [{type: roller, where: left}, {type: fixed, where: {x: min, y: min}, components: y}]
+loads: [{type: traction, where: right, value: [90 MPa, 0]}]
+results: [{crack: flaw}, {displacement: x, where: right}]
+limits: [{crack: flaw, upper: 27 MPa*m^0.5, safety: 1.2}]
+output: {folder: runs}

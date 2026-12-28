@@ -15,7 +15,7 @@ import torch
 
 from toporlogy.core.linear_elastic import poisson_uniaxial
 from toporlogy.fem.homogenization import homogenize_elasticity
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response
 
 __all__ = ["EffectiveStiffness", "EffectivePoisson", "POISSON_CONVENTIONS", "effective_stiffness_tensor"]
 
@@ -48,6 +48,7 @@ class EffectiveStiffness(Response):
     """C_ij of the homogenised cell (Voigt, engineering shear); ``negate`` returns −C_ij for a lower bound."""
 
     name = "effective_stiffness"
+    meaning = Meaning("force/length^2")
 
     def __init__(self, i: int = 0, j: int = 0, nu: float = 0.3, negate: bool = False, D: Any = None) -> None:
         self.i, self.j, self.nu, self.sign, self.D = int(i), int(j), float(nu), (-1.0 if negate else 1.0), D
@@ -71,6 +72,7 @@ class EffectivePoisson(Response):
       name so old results stay reproducible."""
 
     name = "effective_poisson"
+    meaning = Meaning("1")
 
     def __init__(self, convention: str, nu: float = 0.3, D: Any = None, load: int = 0, transverse: int = 1) -> None:
         if convention not in POISSON_CONVENTIONS:

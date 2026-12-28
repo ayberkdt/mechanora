@@ -58,14 +58,16 @@ def _verdicts(summary: dict[str, Any]) -> list[str]:
 
 
 def status_of(summary: dict[str, Any]) -> str:
-    """"ok", or the problems joined by ", ": "not converged", "constraint violated", "constraint unverified",
+    """"ok", or the problems joined by ", ": "not converged", "constraint violated" (or "constraints cannot be met
+    together", :attr:`~toporlogy.optimization.study.Result.remaining_violation`), "constraint unverified",
     "objective unverified" (a value that does not belong to the returned design), "<post step> failed" (a post
     step whose result has ``passed: false``, e.g. connectivity verdict FAIL, failed manufacturing checks, an error)."""
     flags = []
     if not summary.get("converged", False):
         flags.append("not converged")
     if FAIL in _verdicts(summary):
-        flags.append("constraint violated")
+        flags.append("constraints cannot be met together" if (summary.get("remaining_violation") or 0.0) > 0.0 else
+                     "constraint violated")
     if UNVERIFIED in _verdicts(summary):
         flags.append("constraint unverified")
     if summary.get("objective_source") != RETURNED_DESIGN:
@@ -80,8 +82,9 @@ def flags_of(summary: dict[str, Any]) -> list[str]:
     """Machine-readable findings of a run summary, one code each (empty list: nothing to report). The status line
     says the same in words; the flags also name what was NOT verified (docs/gelistirme_plani.md G7):
 
-    ``not_converged``, ``schedule_step_at_max_iter``, ``constraint_violated``, ``constraint_unverified``,
-    ``objective_unverified``, ``<post step>_failed``,
+    ``not_converged``, ``schedule_step_at_max_iter``, ``constraint_violated``, ``infeasible`` (the constraints cannot be
+    met together near the returned design), ``constraint_unverified``, ``objective_unverified``,
+    ``<post step>_failed``,
     ``repair_unverified`` (a connectivity repair whose constraints could not all be evaluated),
     ``bc_mapping_approximate`` / ``bc_mapping_unsupported`` (a re-analysis that did not solve the optimisation's
     exact supports and loads)."""
@@ -92,6 +95,8 @@ def flags_of(summary: dict[str, Any]) -> list[str]:
         flags.append("schedule_step_at_max_iter")
     if FAIL in _verdicts(summary):
         flags.append("constraint_violated")
+        if (summary.get("remaining_violation") or 0.0) > 0.0:
+            flags.append("infeasible")
     if UNVERIFIED in _verdicts(summary):
         flags.append("constraint_unverified")
     if summary.get("objective_source") != RETURNED_DESIGN:
@@ -183,7 +188,7 @@ def read_run(folder: str | Path) -> dict[str, Any]:
              "iterations": res.get("iterations"), "max_iter": None, "converged": res.get("converged"),
              "seconds": res.get("seconds"), "grey_fraction": grey, "termination": res.get("termination"),
              "max_violation": res.get("max_violation"), "kkt_residual": res.get("kkt_residual"),
-             "stationarity": res.get("stationarity")}
+             "stationarity": res.get("stationarity"), "remaining_violation": res.get("remaining_violation")}
     else:
         raise FileNotFoundError(f"{f} has neither summary.json nor result.json (is the run finished?)")
     s["verdict"] = verdict_of(s)

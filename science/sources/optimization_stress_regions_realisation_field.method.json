@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimization_stress_regions_realisation_field",
+ "summary": "A local field on several robust realisations, as columns: value (n_elements, n_columns · n_realisations).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.stress_regions.RealisationField.weights"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-DA-SILVA-2019",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "stress of the eroded, intermediate and dilated realisations in one constraint; reading: not read"
+  }
+ ]
+}

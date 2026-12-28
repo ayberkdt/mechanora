@@ -71,6 +71,7 @@ class ShellPhysics:
 
     name = "shell"
     element = "flat-facet"
+    assumes = ("linear_elastic", "small_displacements", "quasi_static", "straight_normals")
 
     def __init__(self, shell: FlatShell) -> None:
         self.shell = shell

@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.solvers_periodic_shoot",
+ "summary": "(initial state (2n,), monodromy matrix) of a motion with the given ``period`` near ``state`` = (q, q̇), for the load ``load(t)`` (n,).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.periodic.shoot"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-NAYFEH-BALACHANDRAN-1995",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "shooting and the monodromy matrix; from memory, textbook method; reading: not read"
+  }
+ ]
+}

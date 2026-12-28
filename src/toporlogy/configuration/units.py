@@ -29,7 +29,7 @@ __all__ = ["UnitSystem", "UnitError", "is_quantity", "parse_quantity", "kind_dim
            "active", "use", "SCHEMA_VERSIONS", "check_schema_version", "is_material_value", "material_value"]
 
 SCHEMA_VERSIONS = ("1",)
-Dim = tuple[int, int, int, int]                       # powers of length, mass, time, temperature
+Dim = tuple[float, float, float, float]               # powers of length, mass, time, temperature
 
 _L, _M, _T, _K = (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)
 _FORCE: Dim = (1, 1, -2, 0)
@@ -41,14 +41,14 @@ _UNITS: dict[str, tuple[float, Dim]] = {
     "m": (1.0, _L), "mm": (1e-3, _L), "cm": (1e-2, _L), "um": (1e-6, _L), "km": (1e3, _L), "in": (0.0254, _L),
     "ft": (0.3048, _L),
     "kg": (1.0, _M), "g": (1e-3, _M), "t": (1e3, _M), "lb": (0.45359237, _M),
-    "s": (1.0, _T), "ms": (1e-3, _T), "min": (60.0, _T), "h": (3600.0, _T),
+    "s": (1.0, _T), "ms": (1e-3, _T), "us": (1e-6, _T), "min": (60.0, _T), "h": (3600.0, _T),
     "N": (1.0, _FORCE), "mN": (1e-3, _FORCE), "kN": (1e3, _FORCE), "MN": (1e6, _FORCE),
     "lbf": (4.4482216152605, _FORCE),
     "Pa": (1.0, _PRESSURE), "kPa": (1e3, _PRESSURE), "MPa": (1e6, _PRESSURE), "GPa": (1e9, _PRESSURE),
     "bar": (1e5, _PRESSURE), "psi": (6894.757293168361, _PRESSURE),
     "J": (1.0, _ENERGY), "mJ": (1e-3, _ENERGY), "kJ": (1e3, _ENERGY), "MJ": (1e6, _ENERGY),
     "W": (1.0, _POWER), "mW": (1e-3, _POWER), "kW": (1e3, _POWER), "MW": (1e6, _POWER),
-    "Hz": (1.0, (0, 0, -1, 0)),
+    "Hz": (1.0, (0, 0, -1, 0)), "kHz": (1e3, (0, 0, -1, 0)),
     "K": (1.0, _K), "delta_degC": (1.0, _K),
 }
 _ABSOLUTE_ONLY = {"degC": 273.15}                     # offset to kelvin
@@ -57,7 +57,8 @@ _KINDS: dict[str, Dim] = {"length": _L, "mass": _M, "time": _T, "force": _FORCE,
                           "energy": _ENERGY, "temperature difference": _K}
 _NAMES: dict[Dim, str] = {(0, 0, 0, 0): "dimensionless", _L: "length", _M: "mass", _T: "time", _K: "temperature",
                           _FORCE: "force", _PRESSURE: "pressure (force/length^2)", (-3, 1, 0, 0): "mass/length^3",
-                          (0, 1, -2, 0): "force/length", (2, 1, -2, 0): "force*length (energy)", _POWER: "power",
+                          (0, 1, -2, 0): "force/length", (-0.5, 1, -2, 0): "force/length^1.5",
+                          (2, 1, -2, 0): "force*length (energy)", _POWER: "power",
                           (-1, 1, -3, 0): "power/length^3", (0, 1, -3, 0): "power/length^2",
                           (1, 1, -3, -1): "thermal conductivity (power/length/temperature)",
                           (0, 1, -3, -1): "film coefficient (power/length^2/temperature)",
@@ -74,26 +75,27 @@ class UnitError(ValueError):
     """A value or unit that cannot be read or does not fit its parameter."""
 
 
-def _add(a: Dim, b: Dim, k: int = 1) -> Dim:
+def _add(a: Dim, b: Dim, k: float = 1) -> Dim:
     return (a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2], a[3] + k * b[3])
 
 
 def _expression(text: str, table: Mapping[str, tuple[float, Dim]]) -> tuple[float, Dim]:
-    """Factor and dimension of a product / quotient of names with integer powers ("kg/m^3", "N*m", "N/mm^2"); one
-    level of parentheses in a denominator is read as a product ("W/(m*K)", "W/(m K)")."""
+    """Factor and dimension of a product / quotient of names with integer or half powers ("kg/m^3", "N*m", "N/mm^2",
+    "MPa*m^0.5"); one level of parentheses in a denominator is read as a product ("W/(m*K)", "W/(m K)")."""
     text = re.sub(r"/\s*\(([^()/]*)\)", lambda m: "/" + "/".join(re.split(r"[*\s]+", m.group(1).strip())), text)
-    factor, dim, sign = 1.0, (0, 0, 0, 0), 1
+    factor, sign = 1.0, 1
+    dim: Dim = (0, 0, 0, 0)
     for tok in re.split(r"(\*|/)", text.replace(" ", "")):
         if tok in ("*", "/"):
             sign = 1 if tok == "*" else -1
             continue
         if tok == "1":                                                       # "1/K"
             continue
-        m = re.fullmatch(r"([A-Za-z_]+)(?:\^([+-]?\d+))?", tok)
+        m = re.fullmatch(r"([A-Za-z_]+)(?:\^([+-]?\d+(?:\.5)?))?", tok)
         if not m or m.group(1) not in table:
             raise UnitError(f'unknown unit "{tok}" in "{text}" (known: {", ".join(sorted(table))})')
         f, d = table[m.group(1)]
-        p = sign * int(m.group(2) or 1)
+        p = sign * (float if "." in (m.group(2) or "") else int)(m.group(2) or 1)
         factor *= f ** p
         dim = _add(dim, d, p)
         sign = 1
@@ -182,6 +184,24 @@ class UnitSystem:
                 raise UnitError(f'units are inconsistent: with length {names["length"]} and force {names["force"]} '
                                 f"(time in s) the mass unit is {out.mass:g} kg, not {spec['mass']} ({fm:g} kg)")
         return out
+
+    def unit_of(self, kind: str) -> str:
+        """The unit of a quantity of ``kind`` in this system, as text: ``N*mm`` for an energy, ``1/s`` for a frequency;
+        ``""`` for a ratio and for a kind without a unit."""
+        dim = kind_dimension(kind)
+        if dim is None or dim == (0, 0, 0, 0):
+            return ""
+        L, F, K = self.names
+        if dim == _M:
+            si = {round(f, 12): n for n, (f, d) in _UNITS.items() if d == _M}
+            return si.get(round(self.mass, 12), f"{F}*s^2/{L}")
+        m = dim[1]                                                                   # mass = force * time^2 / length
+        powers = [(F, m), (L, dim[0] - m), ("s", dim[2] + 2 * m), ("K", dim[3])]
+
+        def words(sign: int) -> list[str]:
+            return [n if p * sign == 1 else f"{n}^{p * sign:g}" for n, p in powers if p * sign > 0]
+        over, under = "*".join(words(1)) or "1", words(-1)
+        return over + ("/" + (under[0] if len(under) == 1 else "(" + "*".join(under) + ")") if under else "")
 
     def from_si(self, value: float, dim: Dim) -> float:
         return value / (self.length ** dim[0] * self.mass ** dim[1])

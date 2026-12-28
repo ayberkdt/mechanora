@@ -1,0 +1,604 @@
+=== first ===
+FRC2 -2.3647750424515834e-14 1.0690337504115632e-11
+.RC3 compliance energy 1.0216196514742339e-11 1.9998905140034133 smooth as described
+RC3 volume 1 5.827350548888991e-13 nan smooth as described
+.RC3 compliance energy 1.5672003851215969e-12 2.000087027203766 smooth as described
+RC3 volume 1 4.795356106167303e-13 nan smooth as described
+.RC3 displacement length 1.5772353263248874e-10 1.999886514799671 smooth as described
+RC3 volume 1 5.827350548888991e-13 nan smooth as described
+.RC3 compliance energy 1.0216196514742339e-11 1.9998905140034133 smooth as described
+RC3 volume 1 5.827350548888991e-13 nan smooth as described
+RC3 stress 1 6.269153663603362e-12 1.9999188012495046 smooth as described
+.RC3 compliance energy 1.485689011510701e-10 1.9999278279578616 smooth as described
+RC3 volume 1 4.640847313028928e-14 nan smooth as described
+RC3 stress 1 4.075995568779421e-11 1.99985170106547 smooth as described
+.RC3 compliance energy 8.420211222929358e-11 2.0000244652356547 smooth as described
+RC3 volume 1 8.110437359466586e-13 nan smooth as described
+RC3 buckling 1 4.4190001275237794e-06 1.9868293984065446 smooth wrong derivative
+FRC3 neg_frequency_1 1/time 7.819176471848562e-12 1.9999696487844363 smooth as described
+RC3 volume 1 9.476703808910117e-14 nan smooth as described
+.RC3 compliance energy 7.291572502357678e-12 2.000044360454436 smooth as described
+RC3 volume 1 2.384027286136908e-08 2.001217167603547 smooth as described
+RC3 conduction_connectivity 1 0.01310494116828289 1.01038085106326 smooth wrong derivative
+FRC3 compliance energy 3.948196593678773e-12 1.9998011266894045 smooth as described
+RC3 volume_soft 1 2.384248517258719e-08 1.9989523045273245 smooth as described
+RC3 cost cost 2.3841857728491866e-07 1.8533702254997515 smooth as described
+.RC3 end_compliance energy 9.8624563784942e-14 1.9999773275943322 smooth as described
+RC3 volume 1 4.640847313028928e-14 nan smooth as described
+.RC3 compliance energy 2.326221670457166e-11 2.0000921502802163 smooth as described
+RC3 volume 1 4.795356106167303e-13 nan smooth as described
+.RC3 hot_bracket2d volume 9.627793355629628e-13 1.9968248593226472 smooth as described
+RC3 hot_bracket2d displacement 8.207783333703494e-10 2.0049068445807423 smooth as described
+RC3 hot_bracket2d peak_temperature 1.7603101008654032e-10 2.000005112529566 smooth as described
+.RC3 cold_plate2d thermal_compliance 1.516127380715112e-10 1.999981793682815 smooth as described
+RC3 cold_plate2d fluid_volume 8.777226337231828e-13 nan smooth as described
+RC3 cold_plate2d pressure_drop 1.8962799563376944e-08 1.9402863731636162 smooth as described
+.RC3 radiator_fin2d mean_temperature 2.8426141793942395e-09 2.0000331657898562 smooth as described
+RC3 radiator_fin2d volume 3.654912176487431e-13 nan smooth as described
+.RC4 ResponseCheck(name='worst', value=327.7386867150601, meaning=Meaning(quantity='energy', derivative='kinks', where='where two load cases are equally bad', assumes=('linear_elastic', 'small_displacements', 'quasi_static', 'grey_is_made_up')), error=7.923900532261445e-09, order=nan, label='directional', verdict='as described')
+F.sssssssssssssssssssssssssssssssssssssssssRC6 cantilever3d 33ed1759b9cb3ab9 12 blind: ['material.rho', 'chain.2.beta']
+FRC6 eigenfrequency2d bdc6a4e0380d74b1 16 blind: ['physics.mass_threshold', 'physics.mass_q']
+FsssssssssssssssssssssssRC6 lbracket_bore3d 518aff904a2a1e4e 20 blind: ['domain.shapes.2.radius', 'domain.min_frac', 'material.rho', 'supports.0.where.max_angle', 'load_cases.0.loads.0.bore.max_angle', 'chain.2.beta', 'connectivity.threshold']
+FRC6 mbb2d 3f71d27ab21e1f1b 10 blind: ['material.rho']
+FRC6 multiload3d 95a4fce9a63b2d2c 12 blind: ['material.rho']
+FRC6 buckling_column2d 1e4cbbfc7b40598f 12 blind: ['material.rho']
+FRC6 cold_plate2d 07ea671c1eeee9af 0 blind: []
+.RC6 double_pipe2d bb37fdb0e3f9486f 0 blind: []
+.RC6 drawn_hook2d 186df82e9db580f8 12 blind: ['domain.layers']
+FRC6 fail_safe2d f5783980941c495c 15 blind: ['material.rho', 'chain.2.beta']
+FRC6 fiber_angle_cantilever2d a8c053987381a9e1 20 blind: ['material.E0', 'material.nu', 'material.rho']
+FRC6 fiber_angle_cantilever3d 712376ca32566bfc 16 blind: ['material.E0', 'material.nu', 'material.rho']
+FRC6 fiber_matrix_angle_cantilever2d 637dca80bd9db13f 25 blind: ['material.E0', 'material.nu', 'material.rho']
+FRC6 graded_gyroid3d 7765ab7342d737b4 11 blind: ['material.rho']
+FRC6 heat_sink2d 68acf553dc0d2a94 15 blind: ['material.nu', 'material.rho', 'supports.0.where.lo.0', 'chain.2.beta']
+FRC6 hot_bracket2d 54c63a4b6a703fc3 23 blind: ['domain.keep.0.lo.1', 'domain.keep.0.hi.1', 'material.rho', 'physics.heat.source.hi.1', 'load_cases.0.weight', 'load_cases.0.loads.0.where.hi.1', 'chain.2.beta']
+FRC6 inverter2d b3af3744510a27da 11 blind: ['material.rho', 'load_cases.0.weight']
+FRC6 laminate_panel bcb6e81625abb65e 68 blind: ['masses.0.box.0.0', 'masses.0.box.0.1', 'masses.0.box.0.2', 'masses.0.box.1.0', 'masses.0.box.1.1', 'masses.0.box.1.2']
+FRC6 mbb_simpl2d 05c923740135d299 10 blind: ['material.rho']
+FRC6 mesh_cantilever2d 588f3a5d923f3ad1 12 blind: ['load_cases.0.loads.0.point.0']
+FRC6 mesh_column2d fa2a40875877e932 20 blind: ['load_cases.0.weight', 'constraints.1.response.rho']
+FRC6 michell_cantilever2d 06637023599b476a 11 blind: ['material.rho', 'chain.2.beta']
+FRC6 phononic_cell2d 4eb6b9ac402358b1 17 blind: ['load_cases.0.weight', 'chain.3.beta']
+FRC6 radiator_fin2d 9721c0f17da717ff 0 blind: []
+.RC6 shell_cylinder 9a5dbd933fd99596 17 blind: ['load_cases.0.loads.0.point.0', 'load_cases.0.loads.0.point.1', 'load_cases.0.loads.0.point.2']
+FRC6 stress_al_lbracket2d 8eb213c0ea23bdcb 24 blind: ['domain.min_frac', 'material.rho', 'supports.0.where.max_angle', 'load_cases.0.weight', 'chain.2.beta', 'connectivity.threshold']
+FRC6 stress_lbracket2d 7b05be94ba406838 18 blind: ['domain.min_frac', 'material.rho', 'supports.0.where.max_angle', 'load_cases.0.weight', 'chain.2.beta', 'connectivity.threshold']
+FRC6 units_cantilever2d 257cd4fe0bf51983 11 blind: ['material.rho']
+FRC6 vibration_bracket2d 0fe0fd2eded9afcb 17 blind: ['chain.2.beta']
+FRC6 split_connectivity2d 0c47ba9a41096cff 17 blind: ['material.rho', 'chain.2.beta', 'connectivity.threshold']
+FRC6 symmetric_am3d bd343c0f3d94e963 16 blind: ['material.rho', 'load_cases.0.loads.0.radius', 'chain.5.beta']
+FF.RC7 statics compliance 2.7479503038578166 [ 0.00000000e+00 -2.94209102e-14 -1.13242749e-14]
+RC7 statics volume 0.6130628060100196 [0. 0. 0.]
+RC7 statics displacement -0.0009882633308360821 [ 0.00000000e+00 -3.64153152e-14 -1.44328993e-14]
+RC7 statics stress 4.617945727500892 [ 0.0000000e+00  8.8817842e-16 -4.4408921e-15]
+RC7 statics buckling 0.02655017686654238 [ 0.00000000e+00 -3.05311332e-14 -1.16573418e-14]
+RC7 statics centre_of_mass 0.01972769073502587 [0.00000000e+00 2.22044605e-16 2.22044605e-16]
+RC7 statics inertia 1.1221997773754998e-06 [0.00000000e+00 2.22044605e-16 0.00000000e+00]
+RC7 statics grey_level 0.9360364510831668 [0. 0. 0.]
+.RC7 modes neg_eigenvalue_1 -1289510566.9315255 [ 0.00000000e+00 -1.24344979e-14  1.04360964e-14]
+RC7 modes volume 0.6130628060100196 [0. 0. 0.]
+RC7 modes frequency_2 20113.959784371607 [ 0.00000000e+00  1.11022302e-15 -5.55111512e-16]
+RC7 modes frequency_margin -3265.3684240201046 [ 0.00000000e+00 -1.24344979e-14  1.06581410e-14]
+.FRC7 heat thermal_compliance 57.483969406668 [ 0.00000000e+00 -2.33146835e-15 -3.33066907e-15]
+RC7 heat volume 0.6130628060100196 [0. 0. 0.]
+RC7 heat mean_temperature 322.44614571001694 [ 0.00000000e+00 -3.33066907e-16 -3.33066907e-16]
+..RC8 67 classes; from their parts or arguments: ['Aggregated', 'AugmentedLagrangian', 'BandMeanSquare', 'BandPeak', 'BandStress', 'FrequencyRatio', 'Functional', 'HarmonicResponse', 'HistoryResponse', 'Negated', 'Ratio', 'RealisationBound', 'Robust', 'RobustCompliance', 'Shifted', 'WeightedSum', '_BandResponse', '_MassResponse', '_ModalResponse']
+.RC8 ['ConjugateHeatPhysics', 'ConstrainedElasticity', 'Elasticity', 'FlowPhysics', 'LaminatePhysics', 'MeshElasticity', 'MeshModal', 'Modal', 'ShellPhysics', 'SteadyHeatPhysics', 'TensorElasticity', 'ThermoMechanicalPhysics']
+.RC9 [Confirmed(name='compliance', stored=160.38595977495686, again=160.38595977495686, upper=None, holds=None), Confirmed(name='volume', stored=0.4967020799454581, again=0.4967020799454581, upper=0.5, holds=True)]
+.FRUN           units_cantilever2d -> /tmp/pytest-of-root/pytest-2458/test_rc11_run_and_validate0/r
+problem       16 x 6 Q4 | 96 design elements | 224 free DOFs | 1 load case | MMA | 1 constraint | max 3 it
+post          discrete_check  0/1 design (threshold 0.5): objective 16669.4695 x the grey value, M_nd 0.871 | 0.0 s
+post          vtu  result.vtu: 3 cell and 1 point arrays | 0.0 s
+RESULT        not converged | compliance 2.69648e+03 | volume 0.3941 <= 0.4 | 3/3 it | 0.2 s | grey 99.0%
+NEXT          python -m toporlogy run /home/claude/toporlogy/examples/research/units_cantilever2d.yaml --set run.max_iter=6
+REPORT        /tmp/pytest-of-root/pytest-2458/test_rc11_run_and_validate0/r/report.html  (22 kB, one file, opens in any browser)
+.
+=================================== FAILURES ===================================
+__________________________ test_rc1_a_beam_of_layers ___________________________
+tests/toporlogy/test_response_contract.py:79: in test_rc1_a_beam_of_layers
+    st, d = sheet(80, 4, L, h)
+            ^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_response_contract.py:61: in sheet
+    X = mesh.nodes
+        ^^^^^^^^^^
+E   AttributeError: 'Mesh' object has no attribute 'nodes'. Did you mean: 'n_nodes'?
+______________ test_rc3_gradients_against_values[buckling_ks_2d] _______________
+tests/toporlogy/test_response_contract.py:125: in test_rc3_gradients_against_values
+    assert c.verdict == "as described" and c.error < 1e-6
+E   AssertionError: assert ('wrong derivative' == 'as described'
+E
+E     - as described
+E     + wrong derivative)
+__________ test_rc3_gradients_against_values[conduction_connectivity] __________
+tests/toporlogy/test_response_contract.py:125: in test_rc3_gradients_against_values
+    assert c.verdict == "as described" and c.error < 1e-6
+E   AssertionError: assert ('wrong derivative' == 'as described'
+E
+E     - as described
+E     + wrong derivative)
+_______________________________ test_rc4_a_kink ________________________________
+tests/toporlogy/test_response_contract.py:174: in test_rc4_a_kink
+    assert bad.verdict == "wrong derivative" and 0.005 < bad.error < 0.02
+E   AssertionError: assert ('wrong derivative' == 'wrong derivative'
+E
+E       wrong derivative and 0.005 < 0.00314177674770391)
+E    +  where 0.00314177674770391 = ResponseCheck(name='worst', value=318.5438367789878, meaning=Meaning(quantity='energy', derivative='kinks', where='x',...', 'grey_is_made_up')), error=0.00314177674770391, order=1.052612403500495, label='smooth', verdict='wrong derivative').error
+__________________ test_rc6_every_number_counts[cantilever3d] __________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['material.rho', 'chain.2.beta']
+________________ test_rc6_every_number_counts[eigenfrequency2d] ________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['physics.mass_threshold', 'physics.mass_q']
+________________ test_rc6_every_number_counts[lbracket_bore3d] _________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['domain.shapes.2.radius', 'domain.min_frac', 'material.rho', 'supports.0.where.max_angle', 'load_cases.0.loads.0.bore.max_angle', 'chain.2.beta', ...]
+_____________________ test_rc6_every_number_counts[mbb2d] ______________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['material.rho']
+__________________ test_rc6_every_number_counts[multiload3d] ___________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['material.rho']
+_______________ test_rc6_every_number_counts[buckling_column2d] ________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['material.rho']
+__________________ test_rc6_every_number_counts[drawn_hook2d] __________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['domain.layers']
+__________________ test_rc6_every_number_counts[fail_safe2d] ___________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['material.rho', 'chain.2.beta']
+____________ test_rc6_every_number_counts[fiber_angle_cantilever2d] ____________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['material.E0', 'material.nu', 'material.rho']
+____________ test_rc6_every_number_counts[fiber_angle_cantilever3d] ____________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['material.E0', 'material.nu', 'material.rho']
+________ test_rc6_every_number_counts[fiber_matrix_angle_cantilever2d] _________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['material.E0', 'material.nu', 'material.rho']
+________________ test_rc6_every_number_counts[graded_gyroid3d] _________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['material.rho']
+__________________ test_rc6_every_number_counts[heat_sink2d] ___________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['material.nu', 'material.rho', 'supports.0.where.lo.0', 'chain.2.beta']
+_________________ test_rc6_every_number_counts[hot_bracket2d] __________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['domain.keep.0.lo.1', 'domain.keep.0.hi.1', 'material.rho', 'physics.heat.source.hi.1', 'load_cases.0.weight', 'load_cases.0.loads.0.where.hi.1', ...]
+___________________ test_rc6_every_number_counts[inverter2d] ___________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['material.rho', 'load_cases.0.weight']
+_________________ test_rc6_every_number_counts[laminate_panel] _________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['masses.0.box.0.0', 'masses.0.box.0.1', 'masses.0.box.0.2', 'masses.0.box.1.0', 'masses.0.box.1.1', 'masses.0.box.1.2']
+__________________ test_rc6_every_number_counts[mbb_simpl2d] ___________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['material.rho']
+_______________ test_rc6_every_number_counts[mesh_cantilever2d] ________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['load_cases.0.loads.0.point.0']
+_________________ test_rc6_every_number_counts[mesh_column2d] __________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['load_cases.0.weight', 'constraints.1.response.rho']
+______________ test_rc6_every_number_counts[michell_cantilever2d] ______________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['material.rho', 'chain.2.beta']
+________________ test_rc6_every_number_counts[phononic_cell2d] _________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['load_cases.0.weight', 'chain.3.beta']
+_________________ test_rc6_every_number_counts[shell_cylinder] _________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['load_cases.0.loads.0.point.0', 'load_cases.0.loads.0.point.1', 'load_cases.0.loads.0.point.2']
+______________ test_rc6_every_number_counts[stress_al_lbracket2d] ______________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['domain.min_frac', 'material.rho', 'supports.0.where.max_angle', 'load_cases.0.weight', 'chain.2.beta', 'connectivity.threshold']
+_______________ test_rc6_every_number_counts[stress_lbracket2d] ________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['domain.min_frac', 'material.rho', 'supports.0.where.max_angle', 'load_cases.0.weight', 'chain.2.beta', 'connectivity.threshold']
+_______________ test_rc6_every_number_counts[units_cantilever2d] _______________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['material.rho']
+______________ test_rc6_every_number_counts[vibration_bracket2d] _______________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['chain.2.beta']
+______________ test_rc6_every_number_counts[split_connectivity2d] ______________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['material.rho', 'chain.2.beta', 'connectivity.threshold']
+_________________ test_rc6_every_number_counts[symmetric_am3d] _________________
+tests/toporlogy/test_response_contract.py:245: in test_rc6_every_number_counts
+    assert not blind
+E   AssertionError: assert not ['material.rho', 'load_cases.0.loads.0.radius', 'chain.5.beta']
+_________________________ test_rc6_what_does_not_count _________________________
+tests/toporlogy/test_response_contract.py:260: in test_rc6_what_does_not_count
+    assert model_digest(study_from_dict(three)) == model_digest(study_from_dict(again))
+E   AssertionError: assert ModelDigest(v..., left_out=()) == ModelDigest(v..., left_out=())
+E
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['value']
+E
+E     Drill down into differing attribute value:
+E       value: 'ea674c07eebdb12a' != 'e56cb8a194fb21f6'
+E       - e56cb8a194fb21f6
+E       + ea674c07eebdb12a
+___________________ test_rc7_dimensions_as_declared[phases] ____________________
+src/toporlogy/configuration/registry.py:478: in build
+    return entry.construct(ctx, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/registry.py:333: in construct
+    return fn(ctx, **kw) if self._wants_ctx else fn(**kw)
+           ^^^^^^^^^^^^^
+src/toporlogy/configuration/components/core.py:163: in multiphase_simp
+    return MultiPhaseSIMP(ctx.domain, ph, penal=penal, emin_ratio=emin_ratio)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/design/phases.py:121: in __init__
+    self.phases = as_phases(phases)
+                  ^^^^^^^^^^^^^^^^^
+src/toporlogy/design/phases.py:85: in as_phases
+    out.append(Phase(str(p.get("name", f"phase{i + 1}")), float(p["E"]), float(p.get("density", 1.0)),
+                                                          ^^^^^^^^^^^^^
+E   ValueError: could not convert string to float: '70 GPa'
+
+The above exception was the direct cause of the following exception:
+tests/toporlogy/test_response_contract.py:335: in test_rc7_dimensions_as_declared
+    st = study_from_dict(in_units(u, what))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/build.py:434: in study_from_dict
+    return build_setup(d, overrides).study
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/build.py:429: in build_setup
+    return build(resolve(apply_overrides(raw, overrides)))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/build.py:368: in build
+    ctx.interp = B("interpolation", r["interpolation"], ctx, "interpolation")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/registry.py:482: in build
+    raise ConfigError(f"{kind} {entry.name}: {e}", path) from e
+E   toporlogy.configuration.registry.ConfigError: interpolation: interpolation multiphase_simp: could not convert string to float: '70 GPa'
+_____________________ test_rc10_against_another_optimizer ______________________
+tests/toporlogy/test_response_contract.py:425: in test_rc10_against_another_optimizer
+    st, d = sheet(4, 2, 2.0, 1.0, floor=1e-3)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_response_contract.py:61: in sheet
+    X = mesh.nodes
+        ^^^^^^^^^^
+E   AttributeError: 'Mesh' object has no attribute 'nodes'. Did you mean: 'n_nodes'?
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+SKIPPED [64] tests/toporlogy/test_response_contract.py:227: not a design study
+FAILED tests/toporlogy/test_response_contract.py::test_rc1_a_beam_of_layers
+FAILED tests/toporlogy/test_response_contract.py::test_rc3_gradients_against_values[buckling_ks_2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc3_gradients_against_values[conduction_connectivity]
+FAILED tests/toporlogy/test_response_contract.py::test_rc4_a_kink - Assertion...
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[cantilever3d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[eigenfrequency2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[lbracket_bore3d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[mbb2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[multiload3d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[buckling_column2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[drawn_hook2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[fail_safe2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[fiber_angle_cantilever2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[fiber_angle_cantilever3d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[fiber_matrix_angle_cantilever2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[graded_gyroid3d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[heat_sink2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[hot_bracket2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[inverter2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[laminate_panel]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[mbb_simpl2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[mesh_cantilever2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[mesh_column2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[michell_cantilever2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[phononic_cell2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[shell_cylinder]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[stress_al_lbracket2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[stress_lbracket2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[units_cantilever2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[vibration_bracket2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[split_connectivity2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[symmetric_am3d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_what_does_not_count
+FAILED tests/toporlogy/test_response_contract.py::test_rc7_dimensions_as_declared[phases]
+FAILED tests/toporlogy/test_response_contract.py::test_rc10_against_another_optimizer
+35 failed, 26 passed, 64 skipped in 64.71s (0:01:04)
+
+=== second: scale of the harness in double precision, RC6b ===
+RC1 0.0025040609841984196 {True: np.float64(-0.00040154449323026586), False: np.float64(0.04826734155950407)} 3.391025748561849e-10
+FRC2 -2.3647750424515834e-14 1.0690337504115632e-11
+.RC3 compliance energy 1.0216196514742339e-11 1.9998905140034133 smooth as described
+RC3 volume 1 5.827350548888991e-13 nan smooth as described
+.RC3 compliance energy 1.5672003851215969e-12 2.000087027203766 smooth as described
+RC3 volume 1 4.795356106167303e-13 nan smooth as described
+.RC3 displacement length 1.5772353263248874e-10 1.999886514799671 smooth as described
+RC3 volume 1 5.827350548888991e-13 nan smooth as described
+.RC3 compliance energy 1.0216196514742339e-11 1.9998905140034133 smooth as described
+RC3 volume 1 5.827350548888991e-13 nan smooth as described
+RC3 stress 1 6.269153663603362e-12 1.9999188012495046 smooth as described
+.RC3 compliance energy 1.485689011510701e-10 1.9999278279578616 smooth as described
+RC3 volume 1 4.640847313028928e-14 nan smooth as described
+RC3 stress 1 4.075995568779421e-11 1.99985170106547 smooth as described
+.RC3 compliance energy 8.420211222929358e-11 2.0000244652356547 smooth as described
+RC3 volume 1 8.110437359466586e-13 nan smooth as described
+RC3 buckling 1 5.619049116791452e-11 2.0000572885541925 smooth as described
+.RC3 neg_frequency_1 1/time 7.819176471848562e-12 1.9999696487844363 smooth as described
+RC3 volume 1 9.476703808910117e-14 nan smooth as described
+.RC3 compliance energy 7.291572502357678e-12 2.000044360454436 smooth as described
+RC3 volume 1 1.5861230191065022e-12 1.9996317404592812 smooth as described
+RC3 conduction_connectivity 1 1.1795774298227745e-11 2.000078110078562 smooth as described
+.RC3 compliance energy 3.948196593678773e-12 1.9998011266894045 smooth as described
+RC3 volume_soft 1 6.267576288859368e-13 1.9999999960509336 smooth as described
+RC3 cost cost 7.418579481184345e-13 1.9999908681466723 smooth as described
+.RC3 end_compliance energy 9.8624563784942e-14 1.9999773275943322 smooth as described
+RC3 volume 1 4.640847313028928e-14 nan smooth as described
+.RC3 compliance energy 2.326221670457166e-11 2.0000921502802163 smooth as described
+RC3 volume 1 4.795356106167303e-13 nan smooth as described
+.RC3 hot_bracket2d volume 9.627793355629628e-13 1.9968248593226472 smooth as described
+RC3 hot_bracket2d displacement 8.207783333703494e-10 2.0049068445807423 smooth as described
+RC3 hot_bracket2d peak_temperature 1.7603101008654032e-10 2.000005112529566 smooth as described
+.RC3 cold_plate2d thermal_compliance 1.516127380715112e-10 1.999981793682815 smooth as described
+RC3 cold_plate2d fluid_volume 8.777226337231828e-13 nan smooth as described
+RC3 cold_plate2d pressure_drop 1.627242670767074e-11 1.9532785898213465 smooth as described
+.RC3 radiator_fin2d mean_temperature 2.8426141793942395e-09 2.0000331657898562 smooth as described
+RC3 radiator_fin2d volume 3.654912176487431e-13 nan smooth as described
+.RC4 ResponseCheck(name='worst', value=327.7386867150601, meaning=Meaning(quantity='energy', derivative='kinks', where='where two load cases are equally bad', assumes=('linear_elastic', 'small_displacements', 'quasi_static', 'grey_is_made_up')), error=7.923900532261445e-09, order=nan, label='directional', verdict='as described')
+..sssssssssssssssssssssssssssssssssssssssssRC6 cantilever3d 33ed1759b9cb3ab9 12 no value depends on: ['material.rho', 'chain.2.beta'] WRONG: []
+.RC6 eigenfrequency2d bdc6a4e0380d74b1 16 no value depends on: ['physics.mass_threshold', 'physics.mass_q'] WRONG: []
+.sssssssssssssssssssssssRC6 lbracket_bore3d 518aff904a2a1e4e 20 no value depends on: ['domain.shapes.2.radius', 'domain.min_frac', 'material.rho', 'supports.0.where.max_angle', 'load_cases.0.loads.0.bore.max_angle', 'chain.2.beta', 'connectivity.threshold'] WRONG: []
+.RC6 mbb2d 3f71d27ab21e1f1b 10 no value depends on: ['material.rho'] WRONG: []
+.RC6 multiload3d 95a4fce9a63b2d2c 12 no value depends on: ['material.rho'] WRONG: []
+.RC6 buckling_column2d 1e4cbbfc7b40598f 12 no value depends on: ['material.rho'] WRONG: []
+.RC6 cold_plate2d 07ea671c1eeee9af 0 no value depends on: [] WRONG: []
+FRC6 double_pipe2d bb37fdb0e3f9486f 0 no value depends on: [] WRONG: []
+FRC6 drawn_hook2d 186df82e9db580f8 12 no value depends on: ['domain.layers'] WRONG: []
+.RC6 fail_safe2d f5783980941c495c 15 no value depends on: ['material.rho', 'chain.2.beta'] WRONG: []
+.RC6 fiber_angle_cantilever2d a8c053987381a9e1 20 no value depends on: ['material.E0', 'material.nu', 'material.rho'] WRONG: []
+.RC6 fiber_angle_cantilever3d 712376ca32566bfc 16 no value depends on: ['material.E0', 'material.nu', 'material.rho'] WRONG: []
+.RC6 fiber_matrix_angle_cantilever2d 637dca80bd9db13f 25 no value depends on: ['material.E0', 'material.nu', 'material.rho'] WRONG: []
+.RC6 graded_gyroid3d 7765ab7342d737b4 11 no value depends on: ['material.rho'] WRONG: []
+.RC6 heat_sink2d 68acf553dc0d2a94 15 no value depends on: ['material.nu', 'material.rho', 'supports.0.where.lo.0', 'chain.2.beta'] WRONG: []
+.RC6 hot_bracket2d 54c63a4b6a703fc3 23 no value depends on: ['domain.keep.0.lo.1', 'domain.keep.0.hi.1', 'material.rho', 'physics.heat.source.hi.1', 'load_cases.0.weight', 'load_cases.0.loads.0.where.hi.1', 'chain.2.beta'] WRONG: []
+.RC6 inverter2d b3af3744510a27da 11 no value depends on: ['material.rho', 'load_cases.0.weight'] WRONG: []
+.RC6 laminate_panel bcb6e81625abb65e 68 no value depends on: ['masses.0.box.0.0', 'masses.0.box.0.1', 'masses.0.box.0.2', 'masses.0.box.1.0', 'masses.0.box.1.1', 'masses.0.box.1.2'] WRONG: []
+.RC6 mbb_simpl2d 05c923740135d299 10 no value depends on: ['material.rho'] WRONG: []
+.RC6 mesh_cantilever2d 588f3a5d923f3ad1 12 no value depends on: ['load_cases.0.loads.0.point.0'] WRONG: []
+.RC6 mesh_column2d fa2a40875877e932 20 no value depends on: ['load_cases.0.weight', 'constraints.1.response.rho'] WRONG: []
+.RC6 michell_cantilever2d 06637023599b476a 11 no value depends on: ['material.rho', 'chain.2.beta'] WRONG: []
+.RC6 phononic_cell2d 4eb6b9ac402358b1 17 no value depends on: ['load_cases.0.weight', 'chain.3.beta'] WRONG: []
+.RC6 radiator_fin2d 9721c0f17da717ff 0 no value depends on: [] WRONG: []
+FRC6 shell_cylinder 9a5dbd933fd99596 17 no value depends on: ['load_cases.0.loads.0.point.0', 'load_cases.0.loads.0.point.1', 'load_cases.0.loads.0.point.2'] WRONG: []
+.RC6 stress_al_lbracket2d 8eb213c0ea23bdcb 24 no value depends on: ['domain.min_frac', 'material.rho', 'supports.0.where.max_angle', 'load_cases.0.weight', 'chain.2.beta', 'connectivity.threshold'] WRONG: []
+.RC6 stress_lbracket2d 7b05be94ba406838 18 no value depends on: ['domain.min_frac', 'material.rho', 'supports.0.where.max_angle', 'load_cases.0.weight', 'chain.2.beta', 'connectivity.threshold'] WRONG: []
+.RC6 units_cantilever2d 257cd4fe0bf51983 11 no value depends on: ['material.rho'] WRONG: []
+.RC6 vibration_bracket2d 0fe0fd2eded9afcb 17 no value depends on: ['chain.2.beta'] WRONG: []
+.RC6 split_connectivity2d 0c47ba9a41096cff 17 no value depends on: ['material.rho', 'chain.2.beta', 'connectivity.threshold'] WRONG: []
+.RC6 symmetric_am3d bd343c0f3d94e963 16 no value depends on: ['material.rho', 'load_cases.0.loads.0.radius', 'chain.5.beta'] WRONG: []
+...RC7 statics compliance 2.7479503038578166 [ 0.00000000e+00 -2.94209102e-14 -1.13242749e-14]
+RC7 statics volume 0.6130628060100196 [0. 0. 0.]
+RC7 statics displacement -0.0009882633308360821 [ 0.00000000e+00 -3.64153152e-14 -1.44328993e-14]
+RC7 statics stress 4.617945727500892 [ 0.0000000e+00  8.8817842e-16 -4.4408921e-15]
+RC7 statics buckling 0.02655017686654238 [ 0.00000000e+00 -3.05311332e-14 -1.16573418e-14]
+RC7 statics centre_of_mass 0.01972769073502587 [0.00000000e+00 2.22044605e-16 2.22044605e-16]
+RC7 statics inertia 1.1221997773754998e-06 [0.00000000e+00 2.22044605e-16 0.00000000e+00]
+RC7 statics grey_level 0.9360364510831668 [0. 0. 0.]
+.RC7 modes neg_eigenvalue_1 -1289510566.9315255 [ 0.00000000e+00 -1.24344979e-14  1.04360964e-14]
+RC7 modes volume 0.6130628060100196 [0. 0. 0.]
+RC7 modes frequency_2 20113.959784371607 [ 0.00000000e+00  1.11022302e-15 -5.55111512e-16]
+RC7 modes frequency_margin -3265.3684240201046 [ 0.00000000e+00 -1.24344979e-14  1.06581410e-14]
+.RC7 phases compliance 0.7447182247865026 [ 0.00000000e+00 -6.21724894e-15 -4.95159469e-14]
+RC7 phases volume_a 0.22974377538162988 [0. 0. 0.]
+RC7 phases mass 0.022121333446117688 [0.00000000e+00 2.22044605e-16 0.00000000e+00]
+.RC7 heat thermal_compliance 57.483969406668 [ 0.00000000e+00 -2.33146835e-15 -3.33066907e-15]
+RC7 heat volume 0.6130628060100196 [0. 0. 0.]
+RC7 heat mean_temperature 322.44614571001694 [ 0.00000000e+00 -3.33066907e-16 -3.33066907e-16]
+..RC8 67 classes; from their parts or arguments: ['Aggregated', 'AugmentedLagrangian', 'BandMeanSquare', 'BandPeak', 'BandStress', 'FrequencyRatio', 'Functional', 'HarmonicResponse', 'HistoryResponse', 'Negated', 'Ratio', 'RealisationBound', 'Robust', 'RobustCompliance', 'Shifted', 'WeightedSum', '_BandResponse', '_MassResponse', '_ModalResponse']
+.RC8 ['ConjugateHeatPhysics', 'ConstrainedElasticity', 'Elasticity', 'FlowPhysics', 'LaminatePhysics', 'MeshElasticity', 'MeshModal', 'Modal', 'ShellPhysics', 'SteadyHeatPhysics', 'TensorElasticity', 'ThermoMechanicalPhysics']
+.RC9 [Confirmed(name='compliance', stored=160.38595977495686, again=160.38595977495686, upper=None, holds=None), Confirmed(name='volume', stored=0.4967020799454581, again=0.4967020799454581, upper=0.5, holds=True)]
+.RC10 65.13723714721786 65.13723716213815 -2.2905932706152043e-10 1.2870296850486795e-07 13 4.420766380712936e-08
+FRUN           units_cantilever2d -> /tmp/pytest-of-root/pytest-2464/test_rc11_run_and_validate0/r
+problem       16 x 6 Q4 | 96 design elements | 224 free DOFs | 1 load case | MMA | 1 constraint | max 3 it
+post          discrete_check  0/1 design (threshold 0.5): objective 16669.4695 x the grey value, M_nd 0.871 | 0.0 s
+post          vtu  result.vtu: 3 cell and 1 point arrays | 0.0 s
+RESULT        not converged | compliance 2.69648e+03 | volume 0.3941 <= 0.4 | 3/3 it | 0.2 s | grey 99.0%
+NEXT          python -m toporlogy run /home/claude/toporlogy/examples/research/units_cantilever2d.yaml --set run.max_iter=6
+REPORT        /tmp/pytest-of-root/pytest-2464/test_rc11_run_and_validate0/r/report.html  (22 kB, one file, opens in any browser)
+.
+=================================== FAILURES ===================================
+__________________________ test_rc1_a_beam_of_layers ___________________________
+tests/toporlogy/test_response_contract.py:91: in test_rc1_a_beam_of_layers
+    assert abs(ev.f0 / c - 1) < 0.02 and all(abs(got[k] / want[k] - 1) < 0.02 for k in got)
+E   AssertionError: assert (0.0025040609841984196 < 0.02 and False)
+E    +  where 0.0025040609841984196 = abs(((38304.6327779037 / 38208.9552238806) - 1))
+E    +    where 38304.6327779037 = Evaluation(f0=38304.6327779037, df0=array([-7.25271893e+02, -9.58870640e+01, -9.58870640e+01, -7.25271893e+02,\n       ...9],\n       [-38304.97878537]], shape=(2898, 1)), values={'compliance': 38304.6327779037, 'volume': 0.6500000000000001}).f0
+E    +  and   False = all(<generator object test_rc1_a_beam_of_layers.<locals>.<genexpr> at 0x7f3f986dbb50>)
+__________________ test_rc6_every_number_counts[cold_plate2d] __________________
+tests/toporlogy/test_response_contract.py:249: in test_rc6_every_number_counts
+    assert names and not wrong
+E   assert ([])
+_________________ test_rc6_every_number_counts[double_pipe2d] __________________
+tests/toporlogy/test_response_contract.py:249: in test_rc6_every_number_counts
+    assert names and not wrong
+E   assert ([])
+_________________ test_rc6_every_number_counts[radiator_fin2d] _________________
+tests/toporlogy/test_response_contract.py:249: in test_rc6_every_number_counts
+    assert names and not wrong
+E   assert ([])
+_____________________ test_rc10_against_another_optimizer ______________________
+tests/toporlogy/test_response_contract.py:437: in test_rc10_against_another_optimizer
+    assert s.success and abs(r.objective / s.fun - 1) < 1e-4 and r.feasible
+E   assert (False)
+E    +  where False =      message: Positive directional derivative for linesearch\n     success: False\n      status: 8\n         fun: 65.1372....625e+01\n               -1.625e+01 -1.625e+01 -1.625e+01]\n        nfev: 691\n        njev: 51\n multipliers: [ 1.300e+02].success
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+SKIPPED [64] tests/toporlogy/test_response_contract.py:225: not a design study
+FAILED tests/toporlogy/test_response_contract.py::test_rc1_a_beam_of_layers
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[cold_plate2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[double_pipe2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc6_every_number_counts[radiator_fin2d]
+FAILED tests/toporlogy/test_response_contract.py::test_rc10_against_another_optimizer
+5 failed, 56 passed, 64 skipped in 82.39s (0:01:22)
+
+=== third ===
+RC1 -0.000933244597631111 {True: np.float64(-0.0008625918587366055), False: np.float64(-0.0019931658448840706)} without shear {True: np.float64(-0.00040160576925407643), False: np.float64(0.04826750192880502)}
+.RC1 energy 20.0 2.9707634110238145e-11
+FRC1 energy 4.0 3.037434612229275e-13
+.RC2 -2.3647750424515834e-14 1.0690337504115632e-11
+.RC3 compliance energy 1.0216196514742339e-11 1.9998905140034133 smooth as described
+RC3 volume 1 5.827350548888991e-13 nan smooth as described
+.RC3 compliance energy 1.5672003851215969e-12 2.000087027203766 smooth as described
+RC3 volume 1 4.795356106167303e-13 nan smooth as described
+.RC3 displacement length 1.5772353263248874e-10 1.999886514799671 smooth as described
+RC3 volume 1 5.827350548888991e-13 nan smooth as described
+.RC3 compliance energy 1.0216196514742339e-11 1.9998905140034133 smooth as described
+RC3 volume 1 5.827350548888991e-13 nan smooth as described
+RC3 stress 1 6.269153663603362e-12 1.9999188012495046 smooth as described
+.RC3 compliance energy 1.485689011510701e-10 1.9999278279578616 smooth as described
+RC3 volume 1 4.640847313028928e-14 nan smooth as described
+RC3 stress 1 4.075995568779421e-11 1.99985170106547 smooth as described
+.RC3 compliance energy 8.420211222929358e-11 2.0000244652356547 smooth as described
+RC3 volume 1 8.110437359466586e-13 nan smooth as described
+RC3 buckling 1 5.619049116791452e-11 2.0000572885541925 smooth as described
+.RC3 neg_frequency_1 1/time 7.819176471848562e-12 1.9999696487844363 smooth as described
+RC3 volume 1 9.476703808910117e-14 nan smooth as described
+.RC3 compliance energy 7.291572502357678e-12 2.000044360454436 smooth as described
+RC3 volume 1 1.5861230191065022e-12 1.9996317404592812 smooth as described
+RC3 conduction_connectivity 1 1.1795774298227745e-11 2.000078110078562 smooth as described
+.RC3 compliance energy 3.948196593678773e-12 1.9998011266894045 smooth as described
+RC3 volume_soft 1 6.267576288859368e-13 1.9999999960509336 smooth as described
+RC3 cost cost 7.418579481184345e-13 1.9999908681466723 smooth as described
+.RC3 end_compliance energy 9.8624563784942e-14 1.9999773275943322 smooth as described
+RC3 volume 1 4.640847313028928e-14 nan smooth as described
+.RC3 compliance energy 2.326221670457166e-11 2.0000921502802163 smooth as described
+RC3 volume 1 4.795356106167303e-13 nan smooth as described
+.RC3 hot_bracket2d volume 9.627793355629628e-13 1.9968248593226472 smooth as described
+RC3 hot_bracket2d displacement 8.207783333703494e-10 2.0049068445807423 smooth as described
+RC3 hot_bracket2d peak_temperature 1.7603101008654032e-10 2.000005112529566 smooth as described
+.RC3 cold_plate2d thermal_compliance 1.516127380715112e-10 1.999981793682815 smooth as described
+RC3 cold_plate2d fluid_volume 8.777226337231828e-13 nan smooth as described
+RC3 cold_plate2d pressure_drop 1.627242670767074e-11 1.9532785898213465 smooth as described
+.RC3 radiator_fin2d mean_temperature 2.8426141793942395e-09 2.0000331657898562 smooth as described
+RC3 radiator_fin2d volume 3.654912176487431e-13 nan smooth as described
+.RC4 ResponseCheck(name='worst', value=327.7386867150601, meaning=Meaning(quantity='energy', derivative='kinks', where='where two load cases are equally bad', assumes=('linear_elastic', 'small_displacements', 'quasi_static', 'grey_is_made_up')), error=7.923900532261445e-09, order=nan, label='directional', verdict='as described')
+..sssssssssssssssssssssssssssssssssssssssssRC6 cantilever3d 33ed1759b9cb3ab9 12 no value depends on: ['material.rho', 'chain.2.beta'] WRONG: []
+.RC6 eigenfrequency2d bdc6a4e0380d74b1 16 no value depends on: ['physics.mass_threshold', 'physics.mass_q'] WRONG: []
+.sssssssssssssssssssssssRC6 lbracket_bore3d 518aff904a2a1e4e 20 no value depends on: ['domain.shapes.2.radius', 'domain.min_frac', 'material.rho', 'supports.0.where.max_angle', 'load_cases.0.loads.0.bore.max_angle', 'chain.2.beta', 'connectivity.threshold'] WRONG: []
+.RC6 mbb2d 3f71d27ab21e1f1b 10 no value depends on: ['material.rho'] WRONG: []
+.RC6 multiload3d 95a4fce9a63b2d2c 12 no value depends on: ['material.rho'] WRONG: []
+.RC6 buckling_column2d 1e4cbbfc7b40598f 12 no value depends on: ['material.rho'] WRONG: []
+.RC6 cold_plate2d 07ea671c1eeee9af 31 no value depends on: ['material.nu', 'material.rho', 'physics.inlets.0.where.lo.0', 'physics.inlets.0.where.hi.1', 'physics.outlets.0.where.hi.0', 'physics.outlets.0.where.hi.1', 'constraints.1.response.inlet.lo.0', 'constraints.1.response.inlet.hi.1', 'constraints.1.response.outlet.hi.0', 'constraints.1.response.outlet.hi.1'] WRONG: []
+.RC6 double_pipe2d bb37fdb0e3f9486f 25 no value depends on: ['material.nu', 'material.rho', 'physics.inlets.0.where.lo.0', 'physics.inlets.0.where.hi.1', 'physics.inlets.1.where.lo.0', 'physics.inlets.1.where.hi.1', 'physics.outlets.0.where.hi.0', 'physics.outlets.0.where.hi.1', 'physics.outlets.1.where.hi.0', 'physics.outlets.1.where.hi.1', 'interpolation.q'] WRONG: []
+.RC6 drawn_hook2d 186df82e9db580f8 12 no value depends on: ['domain.layers'] WRONG: []
+.RC6 fail_safe2d f5783980941c495c 15 no value depends on: ['material.rho', 'chain.2.beta'] WRONG: []
+.RC6 fiber_angle_cantilever2d a8c053987381a9e1 20 no value depends on: ['material.E0', 'material.nu', 'material.rho'] WRONG: []
+.RC6 fiber_angle_cantilever3d 712376ca32566bfc 16 no value depends on: ['material.E0', 'material.nu', 'material.rho'] WRONG: []
+.RC6 fiber_matrix_angle_cantilever2d 637dca80bd9db13f 25 no value depends on: ['material.E0', 'material.nu', 'material.rho'] WRONG: []
+.RC6 graded_gyroid3d 7765ab7342d737b4 11 no value depends on: ['material.rho'] WRONG: []
+.RC6 heat_sink2d 68acf553dc0d2a94 15 no value depends on: ['material.nu', 'material.rho', 'supports.0.where.lo.0', 'chain.2.beta'] WRONG: []
+.RC6 hot_bracket2d 54c63a4b6a703fc3 23 no value depends on: ['domain.keep.0.lo.1', 'domain.keep.0.hi.1', 'material.rho', 'physics.heat.source.hi.1', 'load_cases.0.weight', 'load_cases.0.loads.0.where.hi.1', 'chain.2.beta'] WRONG: []
+.RC6 inverter2d b3af3744510a27da 11 no value depends on: ['material.rho', 'load_cases.0.weight'] WRONG: []
+.RC6 laminate_panel bcb6e81625abb65e 68 no value depends on: ['masses.0.box.0.0', 'masses.0.box.0.1', 'masses.0.box.0.2', 'masses.0.box.1.0', 'masses.0.box.1.1', 'masses.0.box.1.2'] WRONG: []
+.RC6 mbb_simpl2d 05c923740135d299 10 no value depends on: ['material.rho'] WRONG: []
+.RC6 mesh_cantilever2d 588f3a5d923f3ad1 12 no value depends on: ['load_cases.0.loads.0.point.0'] WRONG: []
+.RC6 mesh_column2d fa2a40875877e932 20 no value depends on: ['load_cases.0.weight', 'constraints.1.response.rho'] WRONG: []
+.RC6 michell_cantilever2d 06637023599b476a 11 no value depends on: ['material.rho', 'chain.2.beta'] WRONG: []
+.RC6 phononic_cell2d 4eb6b9ac402358b1 17 no value depends on: ['load_cases.0.weight', 'chain.3.beta'] WRONG: []
+.RC6 radiator_fin2d 9721c0f17da717ff 18 no value depends on: ['material.nu', 'material.rho', 'physics.source.lo.0', 'physics.source.hi.1', 'objective.where.lo.0', 'objective.where.hi.1'] WRONG: []
+.RC6 shell_cylinder 9a5dbd933fd99596 17 no value depends on: ['load_cases.0.loads.0.point.0', 'load_cases.0.loads.0.point.1', 'load_cases.0.loads.0.point.2'] WRONG: []
+.RC6 stress_al_lbracket2d 8eb213c0ea23bdcb 24 no value depends on: ['domain.min_frac', 'material.rho', 'supports.0.where.max_angle', 'load_cases.0.weight', 'chain.2.beta', 'connectivity.threshold'] WRONG: []
+.RC6 stress_lbracket2d 7b05be94ba406838 18 no value depends on: ['domain.min_frac', 'material.rho', 'supports.0.where.max_angle', 'load_cases.0.weight', 'chain.2.beta', 'connectivity.threshold'] WRONG: []
+.RC6 units_cantilever2d 257cd4fe0bf51983 11 no value depends on: ['material.rho'] WRONG: []
+.RC6 vibration_bracket2d 0fe0fd2eded9afcb 17 no value depends on: ['chain.2.beta'] WRONG: []
+.RC6 split_connectivity2d 0c47ba9a41096cff 17 no value depends on: ['material.rho', 'chain.2.beta', 'connectivity.threshold'] WRONG: []
+.RC6 symmetric_am3d bd343c0f3d94e963 16 no value depends on: ['material.rho', 'load_cases.0.loads.0.radius', 'chain.5.beta'] WRONG: []
+...RC7 statics compliance 2.7479503038578166 [ 0.00000000e+00 -2.94209102e-14 -1.13242749e-14]
+RC7 statics volume 0.6130628060100196 [0. 0. 0.]
+RC7 statics displacement -0.0009882633308360821 [ 0.00000000e+00 -3.64153152e-14 -1.44328993e-14]
+RC7 statics stress 4.617945727500892 [ 0.0000000e+00  8.8817842e-16 -4.4408921e-15]
+RC7 statics buckling 0.02655017686654238 [ 0.00000000e+00 -3.05311332e-14 -1.16573418e-14]
+RC7 statics centre_of_mass 0.01972769073502587 [0.00000000e+00 2.22044605e-16 2.22044605e-16]
+RC7 statics inertia 1.1221997773754998e-06 [0.00000000e+00 2.22044605e-16 0.00000000e+00]
+RC7 statics grey_level 0.9360364510831668 [0. 0. 0.]
+.RC7 modes neg_eigenvalue_1 -1289510566.9315255 [ 0.00000000e+00 -1.24344979e-14  1.04360964e-14]
+RC7 modes volume 0.6130628060100196 [0. 0. 0.]
+RC7 modes frequency_2 20113.959784371607 [ 0.00000000e+00  1.11022302e-15 -5.55111512e-16]
+RC7 modes frequency_margin -3265.3684240201046 [ 0.00000000e+00 -1.24344979e-14  1.06581410e-14]
+.RC7 phases compliance 0.7447182247865026 [ 0.00000000e+00 -6.21724894e-15 -4.95159469e-14]
+RC7 phases volume_a 0.22974377538162988 [0. 0. 0.]
+RC7 phases mass 0.022121333446117688 [0.00000000e+00 2.22044605e-16 0.00000000e+00]
+.RC7 heat thermal_compliance 57.483969406668 [ 0.00000000e+00 -2.33146835e-15 -3.33066907e-15]
+RC7 heat volume 0.6130628060100196 [0. 0. 0.]
+RC7 heat mean_temperature 322.44614571001694 [ 0.00000000e+00 -3.33066907e-16 -3.33066907e-16]
+..RC8 67 classes; from their parts or arguments: ['Aggregated', 'AugmentedLagrangian', 'BandMeanSquare', 'BandPeak', 'BandStress', 'FrequencyRatio', 'Functional', 'HarmonicResponse', 'HistoryResponse', 'Negated', 'Ratio', 'RealisationBound', 'Robust', 'RobustCompliance', 'Shifted', 'WeightedSum', '_BandResponse', '_MassResponse', '_ModalResponse']
+.RC8 ['ConjugateHeatPhysics', 'ConstrainedElasticity', 'Elasticity', 'FlowPhysics', 'LaminatePhysics', 'MeshElasticity', 'MeshModal', 'Modal', 'ShellPhysics', 'SteadyHeatPhysics', 'TensorElasticity', 'ThermoMechanicalPhysics']
+.RC9 [Confirmed(name='compliance', stored=160.38595977495686, again=160.38595977495686, upper=None, holds=None), Confirmed(name='volume', stored=0.4967020799454581, again=0.4967020799454581, upper=0.5, holds=True)]
+.RC10 65.13723714721786 65.1372371621431 -2.2913515529410233e-10 7.789449335549037e-07 13 4.420766380712936e-08
+.RUN           units_cantilever2d -> /tmp/pytest-of-root/pytest-2469/test_rc11_run_and_validate0/r
+problem       16 x 6 Q4 | 96 design elements | 224 free DOFs | 1 load case | MMA | 1 constraint | max 3 it
+post          discrete_check  0/1 design (threshold 0.5): objective 16669.4695 x the grey value, M_nd 0.871 | 0.0 s
+post          vtu  result.vtu: 3 cell and 1 point arrays | 0.0 s
+RESULT        not converged | compliance 2.69648e+03 | volume 0.3941 <= 0.4 | 3/3 it | 0.2 s | grey 99.0%
+NEXT          python -m toporlogy run /home/claude/toporlogy/examples/research/units_cantilever2d.yaml --set run.max_iter=6
+REPORT        /tmp/pytest-of-root/pytest-2469/test_rc11_run_and_validate0/r/report.html  (22 kB, one file, opens in any browser)
+.
+=================================== FAILURES ===================================
+________________________ test_rc1_energy_as_registered _________________________
+[XPASS(strict)] missed as registered: 3e-10 (limit 1e-10) for a cantilever of L/h = 20, the rounding of a solution of that condition; RC1b
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+SKIPPED [64] tests/toporlogy/test_response_contract.py:248: not a design study
+FAILED tests/toporlogy/test_response_contract.py::test_rc1_energy_as_registered
+1 failed, 62 passed, 64 skipped in 102.60s (0:01:42)

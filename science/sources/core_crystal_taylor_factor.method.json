@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_crystal_taylor_factor",
+ "summary": "M of every orientation for the traceless symmetric strain increment ``strain`` (3, 3), sample frame, divided by its von Mises equivalent (tension: the axial strain).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.crystal.taylor_factor"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-TAYLOR-1938",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "least slip / largest work; from memory, dual pair checked in the tests; reading: not read"
+  },
+  {
+   "reference_id": "REF-BISHOP-HILL-1951",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "least slip / largest work; from memory, dual pair checked in the tests; reading: not read"
+  }
+ ]
+}

@@ -207,7 +207,7 @@ def test_nv5_the_polynomial_is_exact() -> None:
 
 
 def test_nv6_a_beam_between_walls() -> None:
-    """Frequency of a thin beam over its amplitude: von Kármán's beam against the elliptic integral for hinged ends, then the solid
+    """Frequency of a thin beam over its amplitude: von Kármán's beam against the elliptic integral for hinged ends [woinowsky_krieger_1950], then the solid
     (three modes and their static derivatives) against that beam for clamped ends; without the derivatives it is far too stiff."""
     hinged = []
     for A in (1.0, 2.0, 3.0):

@@ -1,0 +1,44 @@
+schema = "ykn-theory/1"
+title = "The first terms of large displacements"
+about = "Behind fem.mesh.second_order, for one displacement: the resistance K u of the linear theory is followed by a part that grows with u^2 (the stresses that are there turn with the part) and one that grows with u^3 (the stretch by the rotations)."
+
+[quantities]
+K  = { means = "stiffness", unit = "N/m", sign = "positive" }
+A  = { means = "resistance that grows with the square", unit = "N/m^2" }
+B  = { means = "resistance that grows with the cube", unit = "N/m^3" }
+f  = { means = "load", unit = "N", sign = "positive" }
+L  = { means = "factor of the load", unit = "1", sign = "nonnegative" }
+u  = { means = "displacement", unit = "m" }
+u1 = { means = "linear answer", unit = "m" }
+u2 = { means = "term with the square of the load", unit = "m" }
+u3 = { means = "term with its cube", unit = "m" }
+
+[assumptions.first]
+says = "K*u1 = f"
+basis = "law"
+condition = "A.linear_elastic"
+means = "the linear solution"
+
+[assumptions.second]
+says = "K*u2 = -A*u1^2"
+basis = "condition"
+means = "the first solution with the factors of K that are there already"
+
+[assumptions.third]
+says = "K*u3 = -(2*A*u1*u2 + B*u1^3)"
+basis = "condition"
+means = "and the second one"
+
+[assumptions.series]
+says = "u = L*u1 + L^2*u2 + L^3*u3"
+basis = "definition"
+
+[assumptions.small]
+says = "L^4 = 0"
+basis = "truncation"
+condition = "A.small_displacements"
+means = "the loads are so small that the fourth power of their factor does not matter"
+
+[results.balance]
+says = "K*u + A*u^2 + B*u^3 = L*f"
+means = "the three terms are in equilibrium with the load, large displacements included"

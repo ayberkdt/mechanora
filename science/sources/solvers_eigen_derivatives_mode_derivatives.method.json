@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.solvers_eigen_derivatives_mode_derivatives",
+ "summary": "(B, Φ′) of the modes ``group`` among ``lam`` (k,), ``Phi`` (n, k), which hold all modes up to the group: B (m, m) is the derivative of ΦᵀKΦ in the moving basis, for one mode its λ′, and Φ′ (n, m) the ",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.eigen_derivatives.mode_derivatives"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-NELSON-1976",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "derivative of an eigenvector, and of those of a repeated eigenvalue; from memory, tested; reading: not read"
+  },
+  {
+   "reference_id": "REF-DAILEY-1989",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "derivative of an eigenvector, and of those of a repeated eigenvalue; from memory, tested; reading: not read"
+  }
+ ]
+}

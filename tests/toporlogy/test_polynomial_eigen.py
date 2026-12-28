@@ -17,7 +17,7 @@ from toporlogy.solvers.polynomial_eigen import QuadraticModes, polynomial_residu
 RNG = np.random.default_rng
 EPS = float(np.finfo(float).eps)
 
-# --- the bicycle of Meijaard, Papadopoulos, Ruina & Schwab (2007), read in the paper: matrices and table 2 -------------------
+# --- the bicycle of Meijaard, Papadopoulos, Ruina & Schwab [meijaard_2007], read in the paper: matrices and table 2 -------------------
 BIKE_M = np.array([[80.81722, 2.31941332208709], [2.31941332208709, 0.29784188199686]])
 BIKE_K0 = np.array([[-80.95, -2.59951685249872], [-2.59951685249872, -0.80329488458618]])
 BIKE_K2 = np.array([[0.0, 76.59734589573222], [0.0, 2.65431523794604]])

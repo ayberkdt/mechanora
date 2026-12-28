@@ -1,0 +1,315 @@
+ours [array([4.86871049e-01, 3.44450985e+03]), array([4.88670812e-01, 3.45243869e+03])] -> [4.90470575e-01 3.46036754e+03] ccx [array([4.91844786e-01, 3.47616230e+03]), array([4.92573798e-01, 3.47938890e+03])] -> [4.93302809e-01 3.48261550e+03] plastic strain 1.1527830700277593
+.FFerrors [[0.01214712 0.00520016 0.02848206]
+ [0.00451528 0.0018906  0.01432731]
+ [0.00175171 0.00071615 0.00691024]] orders [[1.42772502 1.459716   0.99128576]
+ [1.36605441 1.40050841 1.05195933]] imbalance {10: np.float64(0.05663491285756559), 20: np.float64(0.024651463083789425), 40: np.float64(0.009441427127441875), 320: np.float64(0.0007693700048146133)}
+.band of the cells [1.0006359781859775, 1.001161939693565, 1.0022138311523079] one band [0.9096942766923851, 0.4775479958629221, 0.24677820760313116]
+..J2 12 -> 8 cells: settled by 1.2e-15 % of the displacements, stored energy +0 % ['0.0e+00', '1.2e-17', '7.0e-17', '4.8e-15', '4.4e-16']
+.Chaboche 12 -> 8 cells: settled by 1.2e-15 % of the displacements, stored energy +2.5e-14 % ['2.2e-16', '1.2e-17', '4.6e-17', '3.6e-15', '4.4e-16']
+.Drucker-Prager 12 -> 8 cells: settled by 2.5e-15 % of the displacements, stored energy -3.4e-14 % ['3.3e-16', '2.5e-17', '6.7e-17', '7.2e-15', '3.3e-16']
+.Perzyna 12 -> 8 cells: settled by 6.8e-16 % of the displacements, stored energy +6.2e-14 % ['6.7e-16', '6.8e-18', '3.6e-17', '3.7e-14', '6.7e-16']
+.creep 12 -> 8 cells: settled by 6.2e-15 % of the displacements, stored energy +0 % ['0.0e+00', '6.2e-17', '1.3e-16', '4.4e-15', '5.6e-16']
+.J2, plane stress 8 -> 6 cells: settled by 1.1e-14 % of the displacements, stored energy +2.1e-14 % ['2.2e-16', '1.1e-16', '3.0e-15', '1.2e-10', '4.4e-16']
+.J2, large 12 -> 8 cells: settled by 1.3e-13 % of the displacements, stored energy -2.6e-12 % ['2.6e-14', '1.3e-15', '1.6e-14', '6.7e-13', '1.3e-14']
+.J2, large, plane strain 8 -> 6 cells: settled by 1.2e-13 % of the displacements, stored energy -4.2e-13 % ['4.2e-15', '1.2e-15', '4.2e-14', '5.3e-14', '5.6e-16']
+.J2, large, plane stress 8 -> 6 cells: settled by 6.2e-14 % of the displacements, stored energy -9.7e-13 % ['9.8e-15', '6.2e-16', '3.4e-13', '1.3e-13', '2.2e-16']
+.Perzyna, large 12 -> 8 cells: settled by 1.8e-13 % of the displacements, stored energy -5e-12 % ['5.0e-14', '1.8e-15', '1.5e-14', '1.3e-12', '4.0e-14']
+.pores, large 12 -> 8 cells: settled by 4.2e-13 % of the displacements, stored energy +nan % ['nan', '4.2e-15', '6.9e-14', '3.1e-12', 'nan']
+Fviscoelastic, large 12 -> 8 cells: settled by 9.5e-14 % of the displacements, stored energy +4.5e-14 % ['4.4e-16', '9.5e-16', '2.8e-15', '1.4e-14', '1.8e-15']
+.False {'moved': '5.6e-16', 'residual': '2.8e-12', 'displacement end': '1.9e-14', 'full_stress end': '2.9e-13', 'plastic_strain end': '2.7e-13', 'displacement back': '2.9e-13', 'full_stress back': '2.6e-13', 'plastic_strain back': '1.2e-13'}
+.True {'moved': '3.5e-15', 'residual': '9.9e-12', 'displacement end': '5.7e-14', 'full_stress end': '1.5e-12', 'plastic_strain end': '1.1e-12', 'displacement back': '7.5e-13', 'full_stress back': '1.4e-12', 'plastic_strain back': '5.0e-13'}
+.small 2 96 -> 384 cells: settled by 0.39 % of the displacements, stored energy -7.9 % after [0.03830872 0.05718725] end [0.00102669 0.0055699  0.0030326 ] back [0.00027949 0.00356495 0.00021871] coarse mesh to the end 0.01824948401080051 imbalance 0.004522193195910323 0.005871805547389621 dissipated (7.96646477239649, 331.27032033610874)
+small 4 384 -> 1536 cells: settled by 0.29 % of the displacements, stored energy -3.7 % after [0.01590803 0.02790003] end [0.00018874 0.00177255 0.00014513] back [0.00014212 0.00104944 0.0009359 ] coarse mesh to the end 0.007296835459370321 imbalance 0.005828999229797796 0.005963696134037283 dissipated (4.163484485050304, 329.24819993183826)
+.large 2 96 -> 384 cells: settled by 0.39 % of the displacements, stored energy -7.9 % after [0.03886845 0.05828606] end [0.00103254 0.00551007 0.00283035] back [3.14225792e-04 3.50680528e-03 9.72902414e-05] coarse mesh to the end 0.018305599885816592 imbalance 0.00453115281530954 0.005884716861540469 dissipated (7.944296931737039, 330.1332837352013)
+large 4 384 -> 1536 cells: settled by 0.29 % of the displacements, stored energy -3.7 % after [0.01569611 0.02733283] end [0.00022183 0.00178544 0.0002339 ] back [0.00014997 0.00104603 0.00092762] coarse mesh to the end 0.007480748564383521 imbalance 0.005832210551157661 0.005977478739617711 dissipated (4.128289514364953, 327.99123214661415)
+.plane stress 2 96 -> 384 cells: settled by 0.29 % of the displacements, stored energy -5 % after [0.03132207 0.05979539] end [0.00096064 0.0038203  0.0044561 ] back [0.0003201  0.00211346 0.00259377] coarse mesh to the end 0.0007334986147078393 imbalance 0.005212020009947667 0.00545330381281398 dissipated (4.265392215468275, 295.015967452792)
+plane stress 4 384 -> 1536 cells: settled by 0.19 % of the displacements, stored energy -2 % after [0.01214553 0.02095982] end [9.48780523e-05 1.78335328e-03 4.42959144e-04] back [0.00028    0.00083795 0.00193693] coarse mesh to the end 0.002304936375556288 imbalance 0.005681308619535518 0.005437590440894955 dissipated (1.9273063658591516, 291.23802989255796)
+.FF220 -> 492 cells: settled by 2.1 % of the displacements, stored energy -2.5 % beside 0 plastic strain 0.07604257640311893
+F.
+=================================== FAILURES ===================================
+________________ test_lp2_a_rotation_on_top[1.5707963267948966] ________________
+
+turn = 1.5707963267948966
+
+    @pytest.mark.parametrize("turn", [math.pi / 2, 2.5])
+    def test_lp2_a_rotation_on_top(turn):
+>       a, b = (pulled_and_turned(x, j2(True)) for x in (0.0, turn))
+        ^^^^
+
+tests/toporlogy/test_state_transfer.py:105:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_state_transfer.py:105: in <genexpr>
+    a, b = (pulled_and_turned(x, j2(True)) for x in (0.0, turn))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_state_transfer.py:100: in pulled_and_turned
+    return PartHistory(m, law, large=True).run({k: Course(t, v) for k, (_, v) in parts.items()}, 1.0 / n, {"end": 1.0})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/part_history.py:318: in __init__
+    self._loads()
+src/toporlogy/fem/mesh/part_history.py:379: in _loads
+    self.reduction = m.reduce(self.cases)
+                     ^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:979: in reduce
+    return C.eliminate(active, redundant="drop")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <toporlogy.fem.mesh.constraints.LinearConstraints object at 0x7fd1a73bafd0>
+universe = array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,
+        13,  14,  15,  16,  17,  18,  19,  20,... 87,  88,  89,  90,
+        91,  92,  93,  94,  95,  96,  97,  98,  99, 100, 101, 102, 103,
+       104, 105, 106, 107])
+rtol = 1e-10, redundant = 'drop'
+
+    def eliminate(self, universe: Any = None, rtol: float = 1e-10, redundant: str = "error") -> Reduction:
+        """Sparse Gauss-Jordan elimination to ``u = T z + u0`` (see the module docstring).
+
+        ``universe``: the DOFs that are unknowns (default all); a constraint on any other DOF is a ``ConstraintError``.
+        ``redundant``: ``"error"`` (default) or ``"drop"`` for consistent dependent rows."""
+        if redundant not in ("error", "drop"):
+            raise ValueError("redundant: 'error' | 'drop'")
+        n, k = self.n, self.n_cases
+        uni = np.arange(n) if universe is None else np.unique(np.asarray(universe, np.int64))
+        in_uni = np.zeros(n, bool)
+        in_uni[uni] = True
+        C = self.C
+        terms: dict[int, dict[int, float]] = {}
+        const: dict[int, np.ndarray] = {}
+        deps: dict[int, set[int]] = {}
+        users: dict[int, set[int]] = {}
+        pivot_rows: list[int] = []
+        dropped: list[int] = []
+        dust = np.maximum(1e-14 * np.abs(self.d).max(axis=0, initial=0.0), np.finfo(float).tiny)
+        for i in range(self.m):
+            lo, hi = C.indptr[i], C.indptr[i + 1]
+            row = {int(j): float(v) for j, v in zip(C.indices[lo:hi], C.data[lo:hi], strict=True) if v != 0.0}
+            outside = [j for j in row if not in_uni[j]]
+            if outside:
+                raise ConstraintError(f"{self.labels[i]} (row {i}) constrains DOF(s) {outside[:5]} that belong to no "
+                                      "cell (not unknowns of the problem)")
+            rhs = self.d[i].copy()
+            mag = np.abs(rhs).copy()
+            cmag = max((abs(v) for v in row.values()), default=0.0)
+            used = {i}
+            for dof in [j for j in row if j in terms]:
+                a = row.pop(dof)
+                for kk, v in terms[dof].items():
+                    row[kk] = row.get(kk, 0.0) + a * v
+                    cmag = max(cmag, abs(a * v))
+                rhs = rhs - a * const[dof]
+                mag = mag + np.abs(a) * np.abs(const[dof])
+                used |= deps[dof]
+            row = {j: v for j, v in row.items() if abs(v) > rtol * cmag}
+            if not row:
+                others = sorted(used - {i})
+                tol = np.maximum(rtol * mag, dust)
+                if (np.abs(rhs) > tol).any():
+>                   raise ContradictoryConstraints(
+                        f"{self.labels[i]} (row {i}) contradicts "
+                        f"{[self.labels[j] + f' (row {j})' for j in others] or 'itself'}: after substitution it "
+                        f"reads 0 = {rhs.tolist()}")
+E                   toporlogy.fem.mesh.constraints.ContradictoryConstraints: left (2) (row 57) contradicts ['left (row 3)']: after substitution it reads 0 = [0.0, 5.0, 0.0, 0.0, 0.0]
+
+src/toporlogy/fem/mesh/constraints.py:209: ContradictoryConstraints
+_______________________ test_lp2_a_rotation_on_top[2.5] ________________________
+
+turn = 2.5
+
+    @pytest.mark.parametrize("turn", [math.pi / 2, 2.5])
+    def test_lp2_a_rotation_on_top(turn):
+>       a, b = (pulled_and_turned(x, j2(True)) for x in (0.0, turn))
+        ^^^^
+
+tests/toporlogy/test_state_transfer.py:105:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_state_transfer.py:105: in <genexpr>
+    a, b = (pulled_and_turned(x, j2(True)) for x in (0.0, turn))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_state_transfer.py:100: in pulled_and_turned
+    return PartHistory(m, law, large=True).run({k: Course(t, v) for k, (_, v) in parts.items()}, 1.0 / n, {"end": 1.0})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/part_history.py:318: in __init__
+    self._loads()
+src/toporlogy/fem/mesh/part_history.py:379: in _loads
+    self.reduction = m.reduce(self.cases)
+                     ^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:979: in reduce
+    return C.eliminate(active, redundant="drop")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <toporlogy.fem.mesh.constraints.LinearConstraints object at 0x7fd1a73c79b0>
+universe = array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,
+        13,  14,  15,  16,  17,  18,  19,  20,... 87,  88,  89,  90,
+        91,  92,  93,  94,  95,  96,  97,  98,  99, 100, 101, 102, 103,
+       104, 105, 106, 107])
+rtol = 1e-10, redundant = 'drop'
+
+    def eliminate(self, universe: Any = None, rtol: float = 1e-10, redundant: str = "error") -> Reduction:
+        """Sparse Gauss-Jordan elimination to ``u = T z + u0`` (see the module docstring).
+
+        ``universe``: the DOFs that are unknowns (default all); a constraint on any other DOF is a ``ConstraintError``.
+        ``redundant``: ``"error"`` (default) or ``"drop"`` for consistent dependent rows."""
+        if redundant not in ("error", "drop"):
+            raise ValueError("redundant: 'error' | 'drop'")
+        n, k = self.n, self.n_cases
+        uni = np.arange(n) if universe is None else np.unique(np.asarray(universe, np.int64))
+        in_uni = np.zeros(n, bool)
+        in_uni[uni] = True
+        C = self.C
+        terms: dict[int, dict[int, float]] = {}
+        const: dict[int, np.ndarray] = {}
+        deps: dict[int, set[int]] = {}
+        users: dict[int, set[int]] = {}
+        pivot_rows: list[int] = []
+        dropped: list[int] = []
+        dust = np.maximum(1e-14 * np.abs(self.d).max(axis=0, initial=0.0), np.finfo(float).tiny)
+        for i in range(self.m):
+            lo, hi = C.indptr[i], C.indptr[i + 1]
+            row = {int(j): float(v) for j, v in zip(C.indices[lo:hi], C.data[lo:hi], strict=True) if v != 0.0}
+            outside = [j for j in row if not in_uni[j]]
+            if outside:
+                raise ConstraintError(f"{self.labels[i]} (row {i}) constrains DOF(s) {outside[:5]} that belong to no "
+                                      "cell (not unknowns of the problem)")
+            rhs = self.d[i].copy()
+            mag = np.abs(rhs).copy()
+            cmag = max((abs(v) for v in row.values()), default=0.0)
+            used = {i}
+            for dof in [j for j in row if j in terms]:
+                a = row.pop(dof)
+                for kk, v in terms[dof].items():
+                    row[kk] = row.get(kk, 0.0) + a * v
+                    cmag = max(cmag, abs(a * v))
+                rhs = rhs - a * const[dof]
+                mag = mag + np.abs(a) * np.abs(const[dof])
+                used |= deps[dof]
+            row = {j: v for j, v in row.items() if abs(v) > rtol * cmag}
+            if not row:
+                others = sorted(used - {i})
+                tol = np.maximum(rtol * mag, dust)
+                if (np.abs(rhs) > tol).any():
+>                   raise ContradictoryConstraints(
+                        f"{self.labels[i]} (row {i}) contradicts "
+                        f"{[self.labels[j] + f' (row {j})' for j in others] or 'itself'}: after substitution it "
+                        f"reads 0 = {rhs.tolist()}")
+E                   toporlogy.fem.mesh.constraints.ContradictoryConstraints: left (2) (row 57) contradicts ['left (row 3)']: after substitution it reads 0 = [0.0, 5.0, 0.0, 0.0, 0.0]
+
+src/toporlogy/fem/mesh/constraints.py:209: ContradictoryConstraints
+____________ test_ts2_an_even_state_is_moved_exactly[pores, large] _____________
+
+name = 'pores, large'
+
+    @pytest.mark.parametrize("name", LAWS)
+    def test_ts2_an_even_state_is_moved_exactly(name):
+        """From crooked T10 (T6) to crooked H8 (Q9) cells; then both go on."""
+        law, large, size, more = LAWS[name]
+        plane = more.get("plane")
+        old, new = ((perturb(rectangle(2, 2, 10.0, 10.0, "T6"), 0.1, seed=1), perturb(rectangle(3, 2, 10.0, 10.0, "Q9"), 0.1, seed=2)) if plane
+                    else (perturb(box(2, 1, 1, 10.0, 10.0, 10.0, "T10"), 0.1, seed=1), perturb(box(2, 2, 2, 10.0, 10.0, 10.0, "H8"), 0.1, seed=2)))
+        a, b = (evenly(x, law, large, size, plane) for x in (old, new))
+        a.run({"F": RAMP}, 0.1, {"half": 0.5})
+        r = transfer_state(a, b)
+        e = [abs(r.stored[1] / r.stored[0] - 1.0), r.moved, r.residual]
+        s, q = a.run({"F": RAMP}, 0.1, {"end": 1.0}), b.run({"F": RAMP}, 0.1, {"end": 1.0})
+        x, y = (np.asarray(v.full_stress("end")).reshape(-1, np.shape(v.full_stress("end"))[-1]) for v in (s, q))
+        e += [off(y, np.broadcast_to(x[:1], y.shape)), abs(q.energy("end") / s.energy("end") - 1.0)]
+        print(name, str(r), [f"{v:.1e}" for v in e])
+>       assert max(e) < 1e-7
+E       assert nan < 1e-07
+E        +  where nan = max([nan, 4.163026570295055e-15, 6.851609098985766e-14, 3.1387796364765565e-12, nan])
+
+tests/toporlogy/test_state_transfer.py:218: AssertionError
+_________ test_ts5_materials_heat_springs_and_a_reference_point[False] _________
+
+large = False
+
+    @pytest.mark.parametrize("large", [False, True])
+    def test_ts5_materials_heat_springs_and_a_reference_point(large):
+        laws = {"soft": j2(large), "hard": FiniteJ2Hencky(K, G, 400.0, 1000.0) if large else PhysicalJ2(K, G, 400.0, 1000.0)}
+        a, b, c = (PartHistory(flange(n, e), laws, large=large) for n, e in ((2, "T10"), (3, "T10"), (3, "T10")))
+        a.run({"F": RAMP}, 0.1, {"half": 0.8})
+        r = transfer_state(a, b)
+        s, t = b.run({"F": RAMP}, 0.1, {"end": 1.0}), c.run({"F": RAMP}, 0.1, {"end": 1.0})
+>       u, v = (np.concatenate(q.remote("load", "end")) for q in (s, t))
+        ^^^^
+
+tests/toporlogy/test_state_transfer.py:305:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+.0 = <tuple_iterator object at 0x7fd1a7de4310>
+
+>   u, v = (np.concatenate(q.remote("load", "end")) for q in (s, t))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ValueError: zero-dimensional arrays cannot be concatenated
+
+tests/toporlogy/test_state_transfer.py:305: ValueError
+_________ test_ts5_materials_heat_springs_and_a_reference_point[True] __________
+
+large = True
+
+    @pytest.mark.parametrize("large", [False, True])
+    def test_ts5_materials_heat_springs_and_a_reference_point(large):
+        laws = {"soft": j2(large), "hard": FiniteJ2Hencky(K, G, 400.0, 1000.0) if large else PhysicalJ2(K, G, 400.0, 1000.0)}
+>       a, b, c = (PartHistory(flange(n, e), laws, large=large) for n, e in ((2, "T10"), (3, "T10"), (3, "T10")))
+        ^^^^^^^
+
+tests/toporlogy/test_state_transfer.py:301:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/toporlogy/test_state_transfer.py:301: in <genexpr>
+    a, b, c = (PartHistory(flange(n, e), laws, large=large) for n, e in ((2, "T10"), (3, "T10"), (3, "T10")))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/part_history.py:271: in __init__
+    self._refuse_small_rotations()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <toporlogy.fem.mesh.part_history.PartHistory object at 0x7fd1a72ac210>
+
+    def _refuse_small_rotations(self) -> None:
+        m = self.model
+        if m.around:
+            raise ModelError("large displacements of a body of revolution are not supported")
+        for name in m.points:
+>           raise ModelError(f"large displacements: the {'bolt' if m._is_bolt(name) else 'reference point'} {name!r} "
+                             "holds for small rotations only")
+E           toporlogy.fem.mesh.model.ModelError: large displacements: the reference point 'load' holds for small rotations only
+
+src/toporlogy/fem/mesh/part_history.py:338: ModelError
+_____________________ test_ts6_points_beside_the_old_cells _____________________
+
+    def test_ts6_points_beside_the_old_cells():
+        """A ring drawn with straight sides (T3) and with curved ones (T6): points of the second lie outside of the first."""
+        ring = dr.Outline(dr.circle((0.0, 0.0), 20.0)).hole(dr.circle((0.0, 0.0), 10.0))
+        parts = []
+        for size, element in ((3.0, "T3"), (2.0, "T6")):
+            m = mesh_outline(ring, size, element)
+            inner = np.flatnonzero(np.linalg.norm(m.points, axis=1) < 10.0 + 1e-6)
+            outer = np.flatnonzero(np.linalg.norm(m.points, axis=1) > 20.0 - 1e-6)
+            q = ElasticModel(m, STEEL, plane="strain").fix(outer, "xy")
+            parts.append(PartHistory(q.fix(inner, "xy", lambda X: 0.05 * X, case="F"), j2()))
+        a, b = parts
+        a.run({"F": RAMP}, 0.25, {"half": 0.75})
+        r = transfer_state(a, b)
+        s = b.run({"F": RAMP}, 0.25, {"end": 1.0})
+        print(str(r), "beside", r.beside, "plastic strain", s.log[-1]["plastic strain"])
+>       assert r.beside > 0 and not s.stopped and s.log[-1]["plastic strain"] > 0.02
+E       assert (0 > 0)
+E        +  where 0 = Transferred(cells=(220, 492), beside=0, residual=1.1477108164356888, moved=0.020604706562555936, stored=(51511.0691978..., 50209.1113493254), plastic=(25.44416681507927, 26.26355315492262), dissipated=(243.4723360770099, 6628.554772340703)).beside
+
+tests/toporlogy/test_state_transfer.py:328: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix VERIFIED      1 passed
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_state_transfer.py::test_lp2_a_rotation_on_top[1.5707963267948966]
+FAILED tests/toporlogy/test_state_transfer.py::test_lp2_a_rotation_on_top[2.5]
+FAILED tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[pores, large]
+FAILED tests/toporlogy/test_state_transfer.py::test_ts5_materials_heat_springs_and_a_reference_point[False]
+FAILED tests/toporlogy/test_state_transfer.py::test_ts5_materials_heat_springs_and_a_reference_point[True]
+FAILED tests/toporlogy/test_state_transfer.py::test_ts6_points_beside_the_old_cells
+6 failed, 21 passed in 78.36s (0:01:18)

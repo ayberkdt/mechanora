@@ -73,15 +73,15 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.linear_transients_1",
+   "id": "A.linear_vibration",
    "kind": "analytic",
-   "description": "linear",
+   "description": "The motion is so small, and the damping such, that the response is proportional to the load. Otherwise: Peaks bend over, frequencies depend on the amplitude, and responses to several loads do not add up.",
    "checker": null
   },
   {
-   "id": "A.linear_transients_2",
-   "kind": "analytic",
-   "description": "constant step in the statements about the order",
+   "id": "A.constant_step",
+   "kind": "intended_use",
+   "description": "The time step is constant where an order is stated. Otherwise: The order was not measured with steps that change.",
    "checker": null
   }
  ],

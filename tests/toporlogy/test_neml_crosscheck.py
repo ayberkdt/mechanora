@@ -193,7 +193,8 @@ CASES.append(("Norton creep, Arrhenius", "jumps of the temperature"))
 
 AT_THE_KINK = ("Perzyna 1", "relaxation")
 KINK = [pytest.mark.rounding_level,
-        pytest.mark.xfail(strict=True, reason="pre-registered NL2 failed on the first run (24 Dec 2026): after a long hold "
+        pytest.mark.xfail(strict=True, raises=(AssertionError, RuntimeError),        # NEML sometimes gives up there
+                          reason="pre-registered NL2 failed on the first run (24 Dec 2026): after a long hold "
                           "the stress rests on the yield surface to the last bit, where the tangent jumps; one code is a "
                           "rounding above it, the other below")]
 

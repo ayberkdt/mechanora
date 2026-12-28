@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_fatigue_rainflow",
+ "summary": "Three-point stack rainflow count of a uniaxial history (module notes; not labelled ASTM E1049).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.fatigue.rainflow"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-ASTM-E1049-1985",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "whose method it is; the standard was not read; reading: no record"
+  }
+ ]
+}

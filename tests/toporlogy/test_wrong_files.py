@@ -18,7 +18,7 @@ from toporlogy.configuration import analysis as A
 from toporlogy.configuration.analysis import read_analysis
 from toporlogy.configuration.analysis_reference import keys_text
 from toporlogy.configuration.calibration_file import read_calibration_file
-from toporlogy.configuration.drawings import OUTLINES, read_mapping
+from toporlogy.configuration.drawings import LINES, OUTLINES, read_mapping
 from toporlogy.configuration.registry import ConfigError
 from toporlogy.configuration.values import Number, Numbers, Rows, Table, Word, Words
 from toporlogy.core import drawing as dr
@@ -66,6 +66,7 @@ results: [{displacement: x, where: right, take: max, name: tip}, {stress: xx, at
 limits: [{stress: von_mises, upper: 355 MPa, safety: 1.5, where: hole, cases: [a]}, {displacement: size, upper: 1},
          {frequency: 1, lower: 10}, {temperature: max, upper: 500}]
 output: {folder: runs, vtu: false, report: false}
+assumptions: {small_displacements: the plate is thick, perfect_shape: measured on a coordinate machine}
 """,
     "solid": """
 part:
@@ -133,6 +134,142 @@ material: {card: ../foundations/materials2/al_6061_t6_handbook.yaml, rho: 2700 k
 supports: [{type: fixed, where: left}]
 loads: {pull: [{type: force, where: right, force: [100, 0, 0]}]}
 history: {loads: {pull: {ramp: 1}}, step: 0.5, report: {end: 1}}
+""",
+    "plies": """
+units: {length: mm, force: N, temperature: K}
+part:
+  type: wall
+  line: {type: circle, centre: [0, 0], radius: 20, name: tube}
+  plies: [{thickness: 0.5, angle: 30, n: 1, name: in}, {thickness: 0.5, angle: -30}]
+  height: 30
+  n: 3
+mesh: {size: 12, arc: 45, thin: true}
+material: {orthotropic: {E: [100 GPa, 10 GPa, 10 GPa], nu: [0.3, 0.3, 0.4], G: [5 GPa, 5 GPa, 3 GPa], alpha: [1e-6, 2e-5, 2e-5]}, rho: 1.6e-9}
+supports: [{type: fixed, where: lower}]
+loads: [{type: traction, where: upper, value: [0, 0, 1]}, {type: temperature, change: 10}]
+results: [{stress: s11, region: in}, {joint: normal, between: [in, ply2], average: 3, name: peel}]
+limits: [{joint: shear, between: [in, ply2], upper: 10 MPa, safety: 1.5, cases: [load]}]
+""",
+    "crack": """
+units: {length: mm, force: N}
+part:
+  type: drawing
+  outline: {type: rectangle, lo: [0, 0], hi: [40, 30]}
+  lines: {slit: {type: polyline, points: [[0, 15], [10, 15]]}, scribe: [[20, 5], [30, 5]]}
+mesh: {size: 8, near: {slit: 2.5}}
+material: {E: 210 GPa, nu: 0.3, yield: 500 MPa}
+cracks: {slit: {face: slit, where: {x: [0, 10], y: [10, 20]}, radii: [5, 8]}}
+supports: [{type: fixed, where: bottom}]
+loads: [{type: traction, where: top, value: [0, 10]}]
+results: [{crack: slit, name: K}]
+limits: [{crack: slit, upper: 20 MPa*m^0.5, safety: 1.5, cases: [load]}]
+""",
+    "growth": """
+units: {length: mm, force: N}
+part: {type: drawing, outline: {type: rectangle, lo: [0, 0], hi: [60, 60]}, lines: {slit: [[0, 30], [12, 30]]}}
+plane: stress
+thickness: 2
+mesh: {size: 14, near: {slit: 2}}
+material: {E: 7.0e4, nu: 0.3, yield: 300, growth: {rate: 1.0e-4 mm, at: 316, m: 3, range: [150, 1500], gamma: 0.6, threshold: 60, toughness: 2000, forman: true, source: mine}}
+cracks: {slit: {face: slit}}
+supports: [{type: fixed, where: bottom}]
+loads: {pull: [{type: traction, where: top, value: [0, 60]}], side: [{type: traction, where: right, value: [1, 0]}]}
+fatigue: {duty: {blocks: [{cycles: 100, loads: {pull: [0.2, 1], side: [0, 0.1]}}, {loads: {pull: [0, 1.3]}}]}}
+growth: {slow: {crack: slit, programme: duty, until: 12, step: 6, retardation: {exponent: 1.3, yield: 300, zone: 0.3}}}
+limits: [{growth: slow, lower: 10, safety: 2}]
+output: {folder: runs, vtu: false, report: false}
+""",
+    "dropped": """
+units: {length: mm, force: N}
+plane: stress
+part: {type: rectangle, size: [20, 10], cells: [2, 1]}
+mesh: {element: Q4}
+material: {E: 70 GPa, nu: 0.3, rho: 2700 kg/m^3}
+points: {box: {where: top, mass: 0.1 kg, rigid: false}}
+supports: [{type: floor, where: bottom, name: ground, normal: y, gap: 0.01}, {type: fixed, where: left, components: x}]
+loads: {weight: [{type: gravity, acceleration: [0, -9.81 m/s^2]}]}
+motion:
+  drop:
+    velocity: [0, -1 m/s]
+    loads: {weight: {hold: true}}
+    until: 40 us
+    step: 2 us
+    restitution: 0.5
+    damping: {ratio: 0.01, at: 1 kHz}
+    watch: [{name: box, point: box, along: y, take: velocity}, {at: [20, 0], along: x}]
+    steps: 1000
+limits: [{motion: drop, stress: von_mises, upper: 250 MPa}, {motion: drop, watch: box, upper: 2 m/s, safety: 1}]
+output: {folder: runs, vtu: false, report: false}
+""",
+    "tapped": """
+units: {length: mm, force: N}
+part: {type: extruded, outline: {type: rectangle, lo: [0, 0], hi: [300, 200]}, height: 4}
+mesh: {size: 90, element: H8, thin: true}
+material: {E: 70 GPa, nu: 0.33, rho: 2700 kg/m^3}
+supports: [{type: springs, where: {z: min}, normal: 1, tangential: 1}]
+modes: 9
+modal_test:
+  tapped:
+    kind: synthetic
+    data: tapped_plate.csv
+    time: t
+    measures: acceleration
+    forces: {hammer: {column: F, at: [10, 10, 4], along: -z, unit: N}}
+    sensors: {a1: {at: [10, 10, 4], along: z, unit: m/s^2}, a3: {at: [290, 10, 4], along: [0, 0, 1], unit: m/s^2}}
+    taps: {length: 0.25 s, decay: 0.08 s, level: 0.3}
+    band: [180, 260]
+    most: 3
+    hold_out: [a3]
+    update: {material.E: 0.1}
+    trust: 0.02
+    source: a program
+limits: [{modal_test: tapped, within: 0.3, mac: 0.5, first: 1}]
+output: {folder: runs, vtu: false, report: false}
+""",
+    "breaking": """
+units: {length: mm, force: N}
+part: {type: drawing, outline: {type: rectangle, lo: [0, 0], hi: [60, 60]}, lines: {slit: [[0, 30], [20, 30]]}}
+plane: stress
+thickness: 2
+mesh: {size: 14, element: T3, near: {slit: 8}}
+material: {E: 3.0e4, nu: 0.2, fracture: {strength: 3, energy: 0.1, source: a guess}}
+cracks: {slit: {face: slit}}
+supports: [{type: fixed, where: bottom}]
+loads: {pull: [{type: traction, where: top, value: [0, 1]}]}
+breaking: [{case: pull, width: 12, first: 12, until: 0.8}]
+limits: [{breaking: pull, lower: 0.5, safety: 1.2}]
+output: {folder: runs, vtu: false, report: false}
+""",
+    "welded": """
+units: {length: mm, force: N}
+part: {type: extruded, outline: {type: rectangle, lo: [0, 0], hi: [60, 40]}, layers: [{height: 2, name: root}, {height: 2, name: cap}]}
+mesh: {size: 40, element: H8, thin: true}
+material: {E: 210 GPa, nu: 0.3, alpha: 1.2e-5, yield: 250 MPa, law: {type: j2, hardening: 1 GPa}}
+supports: [{type: fixed, where: left}]
+loads:
+  push: [{type: displacement, where: right, components: x, value: -0.02}]
+  warm: [{type: temperature, change: 10}]
+imperfection: [{case: push, size: 0.2}]
+residual: [{region: root, xx: 40 MPa, yy: 5}, {region: cap, xx: -40 MPa, factor: 1.1}]
+history: {loads: {push: {ramp: 1}, warm: {hold: true}}, step: 1, report: {end: 1}, large: true, beyond: null}
+results: [{displacement: z, take: max}]
+limits: [{stress: von_mises, upper: 260 MPa}]
+""",
+    "walls": """
+units: {length: mm, force: N}
+part:
+  type: wall
+  line: {type: polyline, points: [[0, 0], [40, 0], [40, 30]], names: [foot, web], radii: 5, corners: [a, bend, b]}
+  thickness: 2
+  through: 1
+  height: 60
+  n: 4
+  start: 5
+  mesh: {size: 15, element: H8, thin: true, arc: 45}
+material: {E: 70 GPa, nu: 0.33, yield: 100 MPa}
+supports: [{type: fixed, where: lower}]
+loads: [{type: pressure, where: web.left, value: 0.01}, {type: traction, where: end, value: [1, 0, 0]}]
+buckling: [{case: load, modes: 1}]
 """}
 DROP = object()
 VALUES = (None, 0, -1, 5, 1e300, math.nan, "text", "", "3 mm", "7 kg", [], [1], ["a", "b"], {}, {"a": 1}, True,
@@ -305,7 +442,7 @@ def test_wf5_ranges():
     """Every number, list and word in the tables: a value outside is refused at its own key."""
     tables = {**{f"{k}.{t}": v for k, rows in A.TABLES.items() for t, v in rows.items()}, **A.SECTIONS,
               **{f"limit.{k}": v for k, v in A.LIMITS.items()}, **{f"result.{k}": v for k, v in A.RESULTS.items()},
-              **{f"outline.{k}": v for k, v in OUTLINES.items()}}
+              **{f"outline.{k}": v for k, v in OUTLINES.items()}, **{f"line.{k}": v for k, v in LINES.items()}}
     seen = 0
     for name, table in tables.items():
         for key, p in table.items():
@@ -436,7 +573,7 @@ def test_wf8_command_line(tmp_path, capsys):
     assert main(["analyse", "--keys"]) == 0
     text = capsys.readouterr().out
     assert text.isascii()
-    for tables in (*A.TABLES.values(), A.SECTIONS, A.LIMITS, A.RESULTS, OUTLINES):
+    for tables in (*A.TABLES.values(), A.SECTIONS, A.LIMITS, A.RESULTS, OUTLINES, LINES):
         assert all(f"  {name}\n" in text and all(f"        {k}" in text for k in table) for name, table in tables.items())
     assert keys_text("tie").count("\n") < 12 and main(["analyse", "--keys", "wormhole"]) == 2
 
@@ -450,6 +587,8 @@ def test_wf9_how_many_cells(tmp_path):
             ({"type": "drawing", **plate}, "T3", 3), ({"type": "drawing", **plate}, "Q9", 3),
             ({"type": "extruded", "height": 6, "n": 3, **plate}, "T10", 5), ({"type": "extruded", "height": 6, "n": 3, **plate}, "H8", 5),
             ({"type": "extruded", "layers": [{"height": 1, "n": 2}, {"height": 2, "n": 3}], **plate}, "T4", 5),
+            ({"type": "wall", "line": [[0, 0], [40, 0], [40, 30]], "thickness": 2, "height": 50, "through": 2}, "H8", 4),
+            ({"type": "wall", "line": {"type": "circle", "centre": [0, 0], "radius": 20}, "thickness": 1, "height": 30}, "T10", 6),
             ({"type": "revolved", "n": 6, "angle": 90, "outline": {"type": "rectangle", "lo": [10, 0], "hi": [30, 20]}}, "T4", 4),
             ({"type": "solid", "shapes": block}, "T4", 2.5)):
         a = read_analysis({"part": part, "mesh": {"size": size, "element": element}, "material": {"E": 1.0, "nu": 0.3},

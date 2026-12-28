@@ -1,0 +1,43 @@
+schema = "ykn-theory/1"
+title = "A strip that is held across its plane and free at its sides"
+about = "Its stiffness is E/(1 - nu^2): the modulus that turns K into the energy of a crack in plane strain."
+
+[quantities]
+E    = { means = "Young's modulus", unit = "MPa", sign = "positive" }
+nu   = { means = "Poisson's ratio", unit = "1" }
+sx   = { means = "stress along the strip", unit = "MPa", sign = "positive" }
+sz   = { means = "stress across the plane", unit = "MPa" }
+ex   = { means = "strain along the strip", unit = "1", sign = "positive" }
+Eh   = { means = "stress over strain of the strip", unit = "MPa" }
+
+[assumptions.hooke_x]
+says = "E*ex = sx - nu*sz"
+basis = "law"
+condition = "A.linear_elastic"
+means = "Hooke's law along the strip; nothing presses on its sides"
+
+[assumptions.held]
+says = "0 = sz - nu*sx"
+basis = "idealization"
+condition = "A.plane_strain"
+means = "Hooke's law across the plane, where the walls allow no strain"
+
+[assumptions.shape]
+says = "nu > -1"
+basis = "law"
+
+[assumptions.volume]
+says = "nu < 1/2"
+basis = "law"
+
+[assumptions.stiffness]
+says = "Eh = sx/ex"
+basis = "definition"
+
+[results.stiffer]
+says = "Eh = E/(1 - nu^2)"
+
+[code.modulus_of_a_crack]
+function = "toporlogy.fem.mesh.jintegral.effective_modulus"
+gives = "Eh"
+given = { plane = "strain" }

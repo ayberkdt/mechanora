@@ -108,6 +108,7 @@ class ThermoElastic:
         self.elements = el
         self.edof = np.asarray(domain.edof)[el]
         self.enodes = element_nodes(domain, el)
+        self.element, self.mech_fixed = element, np.asarray(mech_fixed, np.int64)
         self.mech = GridSPD(domain, element_matrix_from_D(dim, element, self.D) * geom, self.edof,
                             domain.ndof, mech_fixed)
         self.heat = GridSPD(domain, conduction_matrix(dim) * geom, self.enodes, domain.nn, heat_fixed, heat_values)
@@ -129,6 +130,25 @@ class ThermoElastic:
         fe = E[:, None] * (dT @ torch.as_tensor(self.G.T, dtype=E.dtype))   # (n_el, ndof_el)
         F = torch.zeros(self.domain.ndof, dtype=E.dtype)
         return F.index_add(0, torch.as_tensor(self.edof.ravel()), fe.reshape(-1))
+
+    def free_motion(self, T: torch.Tensor) -> torch.Tensor:
+        """(n_el, ndof_el) displacements of the nodes of every cell if it were free to expand with the temperature of
+        its middle, which stays where it is. The total displacements less these have the strain that makes stress."""
+        a = np.linalg.solve(self.D, self.beta)                                   # free strain per degree, Voigt
+        X = np.asarray(self.domain.node_coords(), float)[self.enodes[0]]
+        X = X - X.mean(axis=0)
+        G = np.diag(a[:self.dim])
+        for k, (i, j) in enumerate(((0, 1),) if self.dim == 2 else ((0, 1), (1, 2), (0, 2))):
+            G[i, j] = G[j, i] = a[self.dim + k] / 2.0
+        dT = (T - self.T_ref)[torch.as_tensor(self.enodes)].mean(dim=1)
+        return dT[:, None] * torch.as_tensor((X @ G.T).ravel(), dtype=T.dtype)[None]
+
+    def linear_buckling(self) -> Any:
+        """The buckling operator of the part, for the stress of loads and heat together
+        (:mod:`toporlogy.optimization.buckling`)."""
+        from toporlogy.fem.buckling import LinearBuckling
+        from toporlogy.fem.elastic import Elasticity
+        return LinearBuckling(Elasticity(self.domain, self.mech_fixed, element=self.element, elasticity=self.D))
 
     def displacement(self, E: torch.Tensor, T: torch.Tensor, F_mech: torch.Tensor | np.ndarray | None = None
                      ) -> tuple[torch.Tensor, torch.Tensor]:
@@ -154,6 +174,8 @@ class ThermoElasticPhysics:
     (c = F_totᵀ U). Both differentiate in E through the stiffness and the thermal load."""
 
     name = "thermoelastic"
+    own_strain = True                                          # it moves without a load: twice the load is not twice U
+    assumes = ("linear_elastic", "small_displacements", "quasi_static")
 
     def __init__(self, te: ThermoElastic, T: Any) -> None:
         T = np.asarray(T, float).reshape(-1)
@@ -171,6 +193,13 @@ class ThermoElasticPhysics:
         """Thermal part of the solid stress (n_elements, k, 1), E₀ β (T_e − T_ref), for the stress responses."""
         from toporlogy.fem.thermomechanical import solid_thermal_stress
         return solid_thermal_stress(self.te, torch.as_tensor(self.T), E0, elements)[:, :, None]
+
+    def linear_buckling(self) -> Any:
+        return self.te.linear_buckling()
+
+    def own_motion(self, U: torch.Tensor, case: int) -> torch.Tensor:
+        """(n_el, ndof_el) :meth:`ThermoElastic.free_motion` of a load case."""
+        return self.te.free_motion(torch.as_tensor(self.T, dtype=U.dtype))
 
     def total_load(self, E: torch.Tensor, F: Any) -> torch.Tensor:
         F2 = torch.as_tensor(np.asarray(F, float), dtype=E.dtype)

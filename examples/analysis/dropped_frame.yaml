@@ -1,0 +1,25 @@
+# A frame with a heavy box in it falls flat on a hard floor with 1 m/s: which stress does the blow make, how long does it
+# press, and how far does the box swing? The floor only pushes; what happens in time is followed step by step.
+name: dropped_frame
+units: {length: mm, force: N}
+part:
+  type: drawing
+  outline: {type: rectangle, lo: [0, 0], hi: [120, 60], names: [sole, right, top, left], radii: [4, 4, 4, 4]}
+  holes: [{type: rectangle, lo: [8, 8], hi: [112, 52], names: [inner_bottom, inner_right, shelf, inner_left], radii: [3, 3, 3, 3]}]
+plane: stress
+thickness: 20
+mesh: {size: 5}
+material: {E: 70 GPa, nu: 0.33, rho: 2700 kg/m^3, yield: 250 MPa}
+points: {box: {where: {x: [50, 70], y: max}, at: [60, 60], mass: 0.2 kg, rigid: false}}
+supports: [{type: floor, where: sole, name: ground}]
+motion:
+  drop:
+    velocity: [0, -1 m/s]
+    until: 4 ms
+    step: 4 us
+    damping: {ratio: 0.01, at: 1 kHz}
+    watch: [{name: box, point: box, along: y}]
+limits:
+  - {motion: drop, stress: von_mises, upper: 250 MPa, safety: 1.2}
+  - {motion: drop, watch: box, upper: 3 mm}
+output: {folder: runs}

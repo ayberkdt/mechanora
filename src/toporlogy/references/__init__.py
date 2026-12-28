@@ -4,7 +4,7 @@ Every formula, coefficient or benchmark taken from the literature is tied to a k
 :data:`REFERENCES`. Decorating a function with :func:`cite` does three things:
 
 * checks at import time that every key exists (a typo fails loudly, not silently);
-* stores the keys in ``obj.__references__`` so tools and tests can query them;
+* stores the keys in ``obj.__references__`` and the note in ``obj.__reference_notes__`` for tools and tests;
 * appends a NumPy-style ``References`` section to the docstring.
 
 The registry is split by subject (``_core``, ``_aero``, ``_structures``, ``_composites``,
@@ -29,9 +29,12 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any, TypeVar
 
-__all__ = ["Reference", "REFERENCES", "cite", "references_of", "format_bibliography"]
+__all__ = ["READING", "Reference", "REFERENCES", "cite", "references_of", "format_bibliography"]
 
 T = TypeVar("T")
+
+READING = ("read", "parts read", "abstract only", "not read", "no record")
+"""How much of a source was read by whoever wrote the code that names it; "no record": nobody wrote it down."""
 
 
 @dataclass(frozen=True)
@@ -50,6 +53,9 @@ class Reference:
         Publisher, journal (with volume/pages) or issuing body.
     edition, doi, url, note : str
         Optional details. ``note`` records what the code uses from the source.
+    read : str
+        One of :data:`READING`. Only what was read is a source for an equation; the rest says whom an idea belongs to,
+        and the equation is derived or tested here.
     """
 
     key: str
@@ -61,6 +67,11 @@ class Reference:
     doi: str = ""
     url: str = ""
     note: str = ""
+    read: str = "no record"
+
+    def __post_init__(self) -> None:
+        if self.read not in READING:
+            raise ValueError(f"{self.key}: read must be one of {', '.join(READING)}, got {self.read!r}")
 
     def format(self) -> str:
         """Return a one-line citation (author-year style)."""
@@ -127,6 +138,7 @@ def cite(*keys: str, note: str = "") -> Callable[[T], T]:
 
     def deco(obj: T) -> T:
         existing: tuple[str, ...] = getattr(obj, "__references__", ())
+        said = {**getattr(obj, "__reference_notes__", {}), **({k: note for k in keys} if note else {})}
         merged = existing + tuple(k for k in keys if k not in existing)
         lines = [f".. [{k}] {REFERENCES[k].format()}" for k in keys]
         if note:
@@ -140,6 +152,7 @@ def cite(*keys: str, note: str = "") -> Callable[[T], T]:
         try:
             obj.__doc__ = doc
             obj.__references__ = merged  # type: ignore[attr-defined]
+            obj.__reference_notes__ = said  # type: ignore[attr-defined]
         except (AttributeError, TypeError):           # pragma: no cover - builtins / slots
             pass
         return obj

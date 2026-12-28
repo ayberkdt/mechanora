@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimization_truss_layout_truss_layout",
+ "summary": "Least-volume truss (module notes). ``nodes`` (n, dim); ``held`` (n, dim) bool; ``loads`` (n, dim) or (n, dim, n_cases); ``potential`` (m, 2) from :func:`ground_structure`; ``start_length``: bars up to",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.truss_layout.truss_layout"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-DORN-1964",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "linear program, member adding; from memory, optimum proven by the dual; reading: not read"
+  },
+  {
+   "reference_id": "REF-GILBERT-TYAS-2003",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "linear program, member adding; from memory, optimum proven by the dual; reading: not read"
+  }
+ ]
+}

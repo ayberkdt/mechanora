@@ -27,6 +27,7 @@ from typing import Any
 
 import numpy as np
 import scipy.sparse as sp
+from scipy.sparse.csgraph import connected_components
 
 from toporlogy.core.linear_elastic import NotPositiveDefiniteError, check_positive_definite
 from toporlogy.fem.mechanisms import MechanismError
@@ -36,6 +37,7 @@ from toporlogy.fem.mesh.linear import Factorization, smallest_ordered
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.quadrature import QuadratureRule, rule
 from toporlogy.fem.mesh.reference import get
+from toporlogy.fem.mesh.solid_shell import ThinCells
 from toporlogy.solvers.ordering import MeshOrder
 
 __all__ = ["Dirichlet", "UnsupportedBoundaryCondition", "Solution", "ElasticProblem", "HeatProblem",
@@ -217,9 +219,13 @@ class _Linear:
         return self._K
 
     def _invalidate(self) -> None:
+        self.forget()
+        self._version += 1
+
+    def forget(self) -> None:
+        """Free the matrix and its factors, which are made again when somebody asks for them."""
         self._K = None
         self._fact = None
-        self._version += 1
 
     # ------------------------------------------------------------------ loads
     def _check_facets(self, facets: np.ndarray) -> np.ndarray:
@@ -343,11 +349,20 @@ class ElasticProblem(_Linear):
         stays as it is (:func:`toporlogy.fem.mesh.kernels.soft_strains`): for material that hardly changes its volume.
         Not for plane stress. In plane strain the strain across the plane stays zero, and what the change of volume
         loses is shared by the two others.
+    thin : array, optional
+        For each H8 cell the direction (0, 1, 2) of the reference cell that is the thickness of a plate or shell, −1 for
+        an ordinary cell (:mod:`toporlogy.fem.mesh.solid_shell`).
     """
 
     def __init__(self, mesh: Mesh, D: np.ndarray, thickness: float = 1.0, degree: int | None = None,
-                 solver: str = "auto", around: bool = False, volume: np.ndarray | None = None) -> None:
+                 solver: str = "auto", around: bool = False, volume: np.ndarray | None = None,
+                 thin: np.ndarray | None = None) -> None:
         super().__init__(mesh, mesh.dim, thickness, degree, solver, around)
+        self.thin = None if thin is None or np.max(thin) < 0 else np.array(thin, np.int64)
+        if self.thin is not None and (mesh.element != "H8" or self.thin.shape != (mesh.n_cells,) or self.thin.max() > 2
+                                      or volume is not None and (np.asarray(volume)[self.thin >= 0] >= 0).any()):
+            raise ValueError(f"thin: for each of the {mesh.n_cells} cells, which are H8, -1 or a direction 0, 1 or 2, "
+                             "and no reduced change of volume in the same cell")
         self.k = 4 if self.around else 3 if mesh.dim == 2 else 6
         self.volume = None if volume is None or np.max(volume) < 0 else np.array(volume, np.int64)
         if self.volume is not None and (self.volume.shape != (mesh.n_cells,) or self.volume.max() > mesh.ref.degree - 1
@@ -369,7 +384,39 @@ class ElasticProblem(_Linear):
                 raise ValueError(f"D must be positive definite ({e}); a nearly incompressible or incompressible "
                                  "material needs the mixed u-p formulation (toporlogy.fem.mesh.mixed)") from None
         self.D = D
+        if self.thin is not None:
+            on = np.flatnonzero(self.thin >= 0)
+            self._row = np.full(self.mesh.n_cells, -1)                                           # its number among them
+            self._row[on] = np.arange(len(on))
+            self.thin_cells = ThinCells(self.mesh.cell_points(on), D if D.ndim == 2 else D[on], self.rule,
+                                        self.thin[on])
         self._invalidate()
+
+    def _thin(self, cells: Any) -> tuple[np.ndarray, np.ndarray]:
+        """Which of ``cells`` are thin, and their numbers among the thin ones."""
+        row = np.zeros(0, int) if self.thin is None else self._row[cells]
+        pick = np.flatnonzero(row >= 0)
+        return pick, row[pick]
+
+    def free_strain(self, e0: np.ndarray, g: kn.Geometry, cells: Any = slice(None)) -> np.ndarray:
+        """The strain that takes no stress at the points of ``g`` in ``cells`` if the material alone would strain freely
+        by ``e0`` there: more than that in thin cells, which move by themselves (:class:`ThinCells`). ``e0`` has the
+        points of the stiffness rule in ``g.x`` or is linear in the cell."""
+        pick, row = self._thin(cells)
+        if not len(pick):
+            return e0
+        own = e0[pick] if len(g.rule.points) == len(self.rule.points) and np.array_equal(
+            g.rule.points, self.rule.points) else np.einsum("qp,cpk->cqk", self._at_own(g.rule.points), e0[pick])
+        out = np.array(e0)
+        out[pick] += self.thin_cells.free(own, row, g.rule.points)
+        return out
+
+    def _at_own(self, x: np.ndarray) -> np.ndarray:
+        """(own points, points ``x``): a linear function of the cell at the points of the stiffness from its values at
+        ``x``."""
+        def f(q: np.ndarray) -> np.ndarray:
+            return np.column_stack([np.ones(len(q)), q])
+        return np.asarray(f(np.asarray(self.rule.points)) @ np.linalg.pinv(f(np.asarray(x))))
 
     def strain_matrix(self, g: kn.Geometry, cells: Any = slice(None)) -> np.ndarray:
         """B (ne, nq, k, n_nodes · dim) at the points of ``g`` in ``cells``."""
@@ -378,7 +425,19 @@ class ElasticProblem(_Linear):
         if own is not None:
             there = kn.ring_strain_matrix(own) if self.around else kn.strain_matrix(own.dNdx)
             B[pick] = kn.soft_strains(there, own, degree, self._shared, kn.part_of(g, pick), B[pick])
+        flat, row = self._thin(cells)
+        if len(flat):
+            B[flat] = self.thin_cells.matrix(g.rule.points, row)
         return B
+
+    def prestress(self, s: np.ndarray, w: np.ndarray, cells: slice) -> np.ndarray:
+        """Element matrices of what the stresses ``s`` (cells, points of the stiffness, Voigt) add to it; ``w``: the
+        volumes, with the thickness."""
+        k = kn.prestress_stiffness(self.geom.dNdx[cells], s, w)
+        flat, row = self._thin(cells)
+        if len(flat):
+            k[flat] = self.thin_cells.prestress(s[flat], row)
+        return k
 
     @property
     def _shared(self) -> int:
@@ -403,6 +462,10 @@ class ElasticProblem(_Linear):
         if own is not None:
             e[pick] = kn.soft_strains(at(own, ue[pick])[..., None], own, degree, self._shared, kn.part_of(g, pick),
                                       e[pick][..., None])[..., 0]
+        flat, row = self._thin(cells)
+        if len(flat):
+            e[flat] = np.einsum("cpkj,cj->cpk", self.thin_cells.matrix(g.rule.points, row),
+                                ue[flat].reshape(len(flat), -1))
         return e
 
     def _strain(self, G: np.ndarray, u: np.ndarray, x: np.ndarray) -> np.ndarray:
@@ -430,6 +493,15 @@ class ElasticProblem(_Linear):
 
     def element_stiffness(self) -> np.ndarray:
         return self._element_matrices()
+
+    def stiffness_of(self, cells: np.ndarray) -> sp.csr_matrix:
+        """Full matrix of the cells of the mask ``cells`` (n_cells,) alone."""
+        def parts() -> Iterator[np.ndarray]:
+            first = 0
+            for Ke in self._element_parts():
+                yield Ke * cells[first:first + len(Ke), None, None]
+                first += len(Ke)
+        return self.pattern.assemble_parts(parts())
 
     def traction(self, facets: np.ndarray, t: Any, degree: int | None = None) -> np.ndarray:
         """Consistent global load of a traction vector t (force per area; constant or callable of x)."""
@@ -523,6 +595,7 @@ class HeatProblem(_Linear):
         super().__init__(mesh, 1, thickness, degree, solver, around)
         self.kappa = kappa
         self._robin: list[tuple[np.ndarray, np.ndarray]] = []
+        self._bonds: list[sp.csr_matrix] = []
 
     def _element_matrices(self) -> np.ndarray:
         return kn.conduction(self.geom, self.kappa, self.thickness)
@@ -533,8 +606,16 @@ class HeatProblem(_Linear):
             K = self.pattern.assemble(self._element_matrices())
             for dofs, Kf in self._robin:
                 K = K + Pattern(dofs, (self.ndof, self.ndof)).assemble(Kf)
+            for B in self._bonds:
+                K = K + B
             self._K = sp.csr_matrix(K)
         return self._K
+
+    def bond(self, matrix: sp.csr_matrix) -> None:
+        """Add a symmetric (n_nodes, n_nodes) matrix of heat that passes between nodes, with rows that add up to 0."""
+        self._bonds.append(sp.csr_matrix(matrix))
+        self._invalidate()
+        self._checked.clear()
 
     def capacity(self, rho_cp: float | np.ndarray = 1.0, lumped: bool = False) -> sp.csr_matrix:
         """Global consistent (or HRZ-lumped, diagonal) heat-capacity matrix ``∫ ρ c_p N Nᵀ dV`` (ρ c_p scalar or one
@@ -568,6 +649,13 @@ class HeatProblem(_Linear):
         """Every connected piece needs a Dirichlet temperature or a convection facet (else T is free up to a
         constant)."""
         n, lab = self.mesh.components()
+        if self._bonds:                                                        # pieces that heat passes between are one
+            piece = np.full(self.mesh.n_nodes, -1)
+            piece[self.mesh.cells.ravel()] = np.repeat(lab, self.mesh.cells.shape[1])
+            pairs = sp.coo_matrix(sum(abs(B) for B in self._bonds))
+            links = sp.coo_matrix((np.ones(pairs.nnz), (piece[pairs.row], piece[pairs.col])), shape=(n, n))
+            n, together = connected_components(links, directed=False)
+            lab = together[lab]
         held = np.zeros(n, bool)
         if len(constrained):
             node_piece = np.full(self.mesh.n_nodes, -1)

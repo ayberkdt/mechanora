@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_crystal_hill48_coefficients",
+ "summary": "F, G, H, N of Hill's 1948 criterion from the r-values, scaled so that the yield stress along the rolling direction is one (G + H = 1); L = M = N of the isotropic criterion (3/2), which a sheet test do",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.crystal.hill48_coefficients"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-HILL-1948",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "coefficients from three r-values; from memory, checked by going back; reading: no record"
+  }
+ ]
+}

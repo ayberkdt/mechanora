@@ -1,0 +1,176 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.parts_that_touch",
+ "summary": "g_i >= 0, p_i >= 0, g_i p_i = 0; |t_i| <= mu p_i, t_i against the slip of the step (weighted by the mortar)",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.touching.solve_touching"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.expansions"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.poisson"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.fix"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.roller"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.springs"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.remote"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.fix_remote"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.spring_remote"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.mass_remote"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.joint"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.spring_between"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.tie"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.contact"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.floor"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.cyclic"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.pretension"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.pressure"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.hydrostatic"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.traction"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.force"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.bearing"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.gravity"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.spin"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.body_load"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.temperature"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.load_remote"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.loads"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.stiffness"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.springs_together"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.mass"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.constraints"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-ALART-CURNIER-1991",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  },
+  {
+   "reference_id": "REF-HERTZ-1882",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: no record"
+  },
+  {
+   "reference_id": "REF-JOHNSON-1985",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: no record"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.small_displacements",
+   "kind": "analytic",
+   "description": "The part moves so little that equilibrium can be written for its shape as drawn. Otherwise: A strut that is bent as well moves further, a strip between two walls less far: with a deflection of half its thickness a clamped strip is 12 % stiffer than the linear solution says, after a way of 1 % of its length.",
+   "checker": null
+  },
+  {
+   "id": "A.linear_elastic",
+   "kind": "analytic",
+   "description": "The material is linear elastic. Otherwise: Above its yield stress a metal flows: the displacements get larger, and the largest stress smaller, than the linear solution says.",
+   "checker": null
+  },
+  {
+   "id": "A.coulomb_friction",
+   "kind": "empirical",
+   "description": "Friction has one coefficient, the same at rest and in motion, and does not wear. Otherwise: Coefficients scatter by tens of percent with the finish, the grease and the number of cycles; what holds by friction holds as well as the coefficient is known.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: elastic parts, small strains and turns; the partners of the drawing, or found again where the faces slide far. Not shown: Contact with yielding, in histories or vibrations is not there, nor are parts that turn far while they touch. The direction of a small slip, and the force of a tip that rests on one node, missed their registered limits. No measured contact was compared."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.parts_that_touch#main",
+   "proposition": "Parts whose meshes do not fit press on each other, part, stick and slide by the law of Coulomb, within the error of the mesh.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_touching.py::test_tf3_hertz[axisymmetric-Q4]",
+      "test_touching.py::test_tf3_hertz[axisymmetric-Q9]",
+      "test_touching.py::test_tf3_hertz[axisymmetric-T6]",
+      "test_touching.py::test_tf3_hertz[strain-Q4]",
+      "test_touching.py::test_tf3_hertz[strain-Q9]",
+      "test_touching.py::test_tf3_hertz[strain-T6]",
+      "test_touching.py::test_tf6_calculix[0.0-0.01]",
+      "test_touching.py::test_tf6_calculix[0.3-0.03]",
+      "test_touching.py::test_tf7_a_press_fit[Q9-0.0001]",
+      "test_touching.py::test_tf4_partial_slip",
+      "test_far_sliding.py::test_fs4_a_tip_on_a_wave",
+      "test_far_sliding.py::test_fs1_as_if_drawn_there[T10]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

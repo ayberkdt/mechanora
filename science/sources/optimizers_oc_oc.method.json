@@ -1,0 +1,22 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimizers_oc_oc",
+ "summary": "Optimality criteria with move limit; volume-like constraints (∂g/∂x ≥ 0) that need no state solve, one or several (module notes).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimizers.oc.OC.kkt_multipliers"
+  },
+  {
+   "symbol": "toporlogy.optimizers.oc.OC.step"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-ANDREASSEN-2011",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "top88 OC update, lines 70-80; reading: parts read"
+  }
+ ]
+}

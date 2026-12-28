@@ -26,7 +26,7 @@ rotation, but energy and momentum drift.
 **Stability of a spin** about the principal axis i with the rate Ω: small deviations follow s² = −Ω² (J_i − J_j)(J_i −
 J_k)/(J_jJ_k). They oscillate about the axes of the largest and the smallest moment and grow about the middle one. A
 body that loses energy inside keeps H and moves to the least energy H²/2J₃, so that only the axis of the largest
-moment is left.
+moment is left [likins_1966].
 
 Limits: rigid; internal losses enter as a verdict and not as a time constant; one gravity centre, circular orbit for the
 librations.

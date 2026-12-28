@@ -1,0 +1,23 @@
+tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[motion-T3] motion T3 0.4 true error 9.92e-02, estimate over it 0.559
+motion T3 0.2 true error 2.05e-02, estimate over it 0.783
+motion T3 0.1 true error 6.50e-03, estimate over it 0.739
+XFAIL
+tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[motion-T6] motion T6 0.4 true error 3.16e-03, estimate over it 0.772
+motion T6 0.2 true error 7.37e-05, estimate over it 0.689
+motion T6 0.1 true error 6.77e-06, estimate over it 0.697
+XFAIL
+tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[force-T3] force T3 0.4 true error -9.76e-02, estimate over it 0.840
+force T3 0.2 true error -2.46e-02, estimate over it 0.892
+force T3 0.1 true error -5.85e-03, estimate over it 0.896
+PASSED
+tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[force-T6] force T6 0.4 true error -2.93e-03, estimate over it 1.053
+force T6 0.2 true error -1.59e-04, estimate over it 0.844
+force T6 0.1 true error -1.01e-05, estimate over it 0.798
+PASSED
+tests/toporlogy/test_goals_degrees_histories.py::test_gq6_whose_force PASSED
+tests/toporlogy/test_goals_degrees_histories.py::test_ha6_a_hollow_sphere 49 true 5.506%, estimate over it 0.910
+218 true 1.192%, estimate over it 0.979
+PASSED
+XFAIL tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[motion-T3] - missed as registered: 0.56 to 0.78 (T3, limit 0.6) and 0.69 to 0.77 (T6, limit 0.7) at a loaded curved face (FD_C06)
+XFAIL tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[motion-T6] - missed as registered: 0.56 to 0.78 (T3, limit 0.6) and 0.69 to 0.77 (T6, limit 0.7) at a loaded curved face (FD_C06)
+================= 4 passed, 43 deselected, 2 xfailed in 1.23s ==================

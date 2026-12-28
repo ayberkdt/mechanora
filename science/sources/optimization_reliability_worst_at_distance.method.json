@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimization_reliability_worst_at_distance",
+ "summary": "(z*, g*): the largest value of ``limit`` at the distance ``beta`` from the most likely point, from several starts. ``limit`` maps parameter values (d,) to a scalar tensor.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.reliability.worst_at_distance"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-TU-1999",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "performance measure approach; not read, derived in the module notes; reading: not read"
+  }
+ ]
+}

@@ -254,10 +254,16 @@ class LinearBuckling:
         self._rows, self._cols, self._nf = r[self._keep], c[self._keep], nf
 
     # ------------------------------------------------------------------ element level
+    def _of_cells(self, u: np.ndarray) -> np.ndarray:
+        """(na, nloc) displacements of the nodes of every cell; given as such they may differ from cell to cell: what
+        is left of the displacements of a heated part without the free expansion of each cell."""
+        v = np.asarray(u, float)
+        return v if v.ndim == 2 else v[self.model.edof]
+
     def element_stress(self, EG_active: np.ndarray, u: np.ndarray) -> np.ndarray:
-        """Gauss-point stresses (na, ngp, nvoigt) of the active elements for displacements ``u`` (ndof,), with the
-        stress modulus ``EG_active`` (na,)."""
-        ue = np.asarray(u, float)[self.model.edof]                           # (na, nloc)
+        """Gauss-point stresses (na, ngp, nvoigt) of the active elements for displacements ``u`` (ndof,) or
+        (na, nloc), with the stress modulus ``EG_active`` (na,)."""
+        ue = self._of_cells(u)                                               # (na, nloc)
         if self._DBd is None:
             return np.einsum("gvk,ek->egv", self.DB, ue) * (np.asarray(EG_active, float)[:, None, None] / self.h)
         idx = self.ke_index
@@ -360,7 +366,7 @@ class LinearBuckling:
         x̄ < ``threshold``: with g_e = φᵀ K_G,e φ (negative where compression drives the mode), the share is
         Σ_low max(−g_e, 0) / Σ_all max(−g_e, 0); 0 for a mode without a driving part (module notes)."""
         C, _ = self.mode_forms(modes)
-        ue = np.asarray(u, float)[self.model.edof]                                   # (na, nloc)
+        ue = self._of_cells(u)                                                       # (na, nloc)
         g = np.asarray(EG_active, float)[:, None] * np.einsum("ekl,el->ek", C, ue)  # (na, k)
         drive = np.maximum(-g, 0.0)
         low = np.asarray(xphys_active, float) < threshold

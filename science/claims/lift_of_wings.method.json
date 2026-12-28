@@ -1,0 +1,72 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.lift_of_wings",
+ "summary": "w/U = sum D_ij dcp_j; K = exp(-i w x0/U) / r^2 (int (1 + u^2)^-3/2 exp(-i k1 u) du + ...)",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.lifting_surface.LiftingSurface.wing"
+  },
+  {
+   "symbol": "toporlogy.fem.lifting_surface.LiftingSurface.together"
+  },
+  {
+   "symbol": "toporlogy.fem.lifting_surface.LiftingSurface.points"
+  },
+  {
+   "symbol": "toporlogy.fem.lifting_surface.LiftingSurface.normalwash"
+  },
+  {
+   "symbol": "toporlogy.fem.lifting_surface.LiftingSurface.pressures"
+  },
+  {
+   "symbol": "toporlogy.fem.lifting_surface.LiftingSurface.loads"
+  },
+  {
+   "symbol": "toporlogy.fem.lifting_surface.LiftingSurface.flat"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-ALBANO-RODDEN-1969",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.air_follows_the_surface",
+   "kind": "analytic",
+   "description": "The air follows a thin surface at small angles and leaves it at the rear edge only; the wake stays flat and moves with the stream. Otherwise: At larger angles the flow separates: less lift, and flutter in the stall. Thickness shifts the place of the lift and with it divergence and flutter.",
+   "checker": null
+  },
+  {
+   "id": "A.no_shock_waves",
+   "kind": "intended_use",
+   "description": "The stream is slow enough that no shock wave stands on the wing. Otherwise: Near the speed of sound the flutter speed dips below what linear theory says.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: surfaces in one plane, 0 <= M < 1, about 12 panels to a wave of the wake. Not shown: No measured lift was compared. Nothing out of the plane, no body, no thickness, no drag of friction. Rectangles have 3 to 4 % less induced drag than Prandtl's line says."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.lift_of_wings#main",
+   "proposition": "The lift of thin wings with sweep and taper, steady and swinging, below the speed of sound comes out as with the lattices of another team, and as in the closed forms where there are any.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_lifting_surface.py::test_ws5_the_same_lattice_by_another_program",
+      "test_lifting_surface.py::test_ws1_an_ellipse",
+      "test_lifting_surface.py::test_ws7_an_endless_wing_that_swings"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

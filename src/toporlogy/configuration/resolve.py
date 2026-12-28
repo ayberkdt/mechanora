@@ -269,9 +269,9 @@ def _resolve(raw: dict[str, Any]) -> dict[str, Any]:
     for k in _REQUIRED + (() if no_load else ("load_cases",)):
         if k not in raw and not (k == "supports" and sinks_only):
             errors.append((k, "required key is missing"))
+    least = 1 if "supports" in raw and not sinks_only else 0              # an empty list as in a resolved file
     r["supports"] = [R("support", s, join("supports", i), errors)
-                     for i, s in enumerate(_list(raw.get("supports"), "supports", errors, 1 if "supports" in raw
-                                                 else 0))]
+                     for i, s in enumerate(_list(raw.get("supports"), "supports", errors, least))]
     cases = []
     lc_min = 0 if no_load else (1 if "load_cases" in raw else 0)
     for i, c in enumerate(_list(raw.get("load_cases"), "load_cases", errors, lc_min)):

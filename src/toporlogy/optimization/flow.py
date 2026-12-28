@@ -13,7 +13,7 @@ import numpy as np
 import torch
 
 from toporlogy.fem.flow import dissipation
-from toporlogy.optimization.responses import EvalContext, Response, Volume
+from toporlogy.optimization.responses import EvalContext, Meaning, Response, Volume
 
 __all__ = ["FlowDissipation", "PressureDrop", "FluidVolume"]
 
@@ -31,6 +31,7 @@ class FlowDissipation(Response):
 
     name = "flow_dissipation"
     needs = frozenset({"u"})
+    meaning = Meaning("power")
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
         U = _flow_state(ctx, self.name)
@@ -43,6 +44,7 @@ class PressureDrop(Response):
 
     name = "pressure_drop"
     needs = frozenset({"u"})
+    meaning = Meaning("force/length^2")
 
     def __init__(self, inlet: Any, outlet: Any) -> None:
         self.inlet, self.outlet = (np.unique(np.asarray(n, np.int64)) for n in (inlet, outlet))
@@ -60,6 +62,7 @@ class FluidVolume(Response):
     """1 − mean physical density over the active elements (``weighted``: by the elements' volume fractions)."""
 
     name = "fluid_volume"
+    meaning = Meaning("1")
 
     def __init__(self, weighted: bool = False) -> None:
         self.weighted = bool(weighted)

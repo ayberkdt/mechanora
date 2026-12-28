@@ -1,0 +1,39 @@
+schema = "ykn-theory/1"
+title = "Hill's yield condition from three strips of a sheet"
+about = "An r-value is the plastic strain across a strip over that through its thickness. Three of them, along, across and at 45 degrees to the rolling direction, give the coefficients of a sheet whose yield stress along x is the one that is given."
+
+[quantities]
+F   = { means = "coefficient of Hill", unit = "1", sign = "positive" }
+G   = { means = "coefficient of Hill", unit = "1", sign = "positive" }
+H   = { means = "coefficient of Hill", unit = "1", sign = "positive" }
+N   = { means = "coefficient of Hill for the shear in the sheet", unit = "1", sign = "positive" }
+r0  = { means = "r-value along the rolling direction", unit = "1", sign = "positive" }
+r45 = { means = "r-value at 45 degrees", unit = "1", sign = "positive" }
+r90 = { means = "r-value across it", unit = "1", sign = "positive" }
+
+[assumptions.along]
+says = "r0*G = H"
+basis = "law"
+means = "a strip along x flows by -H across and by -G through the thickness (flow at right angles to the yield surface)"
+
+[assumptions.across]
+says = "r90*F = H"
+basis = "law"
+means = "a strip along y flows by -H across and by -F through the thickness"
+
+[assumptions.between]
+says = "r45*(F + G) = N - (F + G)/2"
+basis = "law"
+means = "the same flow rule for a strip at 45 degrees"
+
+[assumptions.first]
+says = "G + H = 1"
+basis = "condition"
+means = "the given yield stress is that along x"
+
+[results.sheet]
+says = "N = (r0 + r90)*(1 + 2*r45)/(2*r90*(1 + r0))"
+
+[code.coefficients]
+function = "toporlogy.core.crystal.hill48_coefficients"
+gives = { F = "F", G = "G", H = "H", N = "N" }

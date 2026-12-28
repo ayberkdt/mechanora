@@ -184,14 +184,11 @@ def _with(path: str, value: Any) -> dict[str, Any]:
 
 
 # "objective: volume", a compliance constraint and "physics: modal" stood here until 24 Dec 2026. They work now:
-# test_mesh_yaml_responses.py (MY1).
+# test_mesh_yaml_responses.py (MY1). So do robust, schedule and heaviside_projection: test_black_and_white.py (FD_O03).
 UNSUPPORTED: dict[str, tuple[str, Any, str]] = {      # id -> (config key to set, value, path named in the error)
-    "robust": ("robust", {"eta_e": 0.7}, "robust"),
     "connectivity": ("connectivity", {}, "connectivity"),
-    "schedule": ("schedule", {"type": "beta_continuation"}, "schedule"),
+    "schedule": ("schedule", {"type": "multiplier_update"}, "schedule"),
     "units": ("units", {"length": "mm", "force": "N"}, "units"),
-    "heaviside_link": ("chain", [{"type": "density_filter", "rmin": 0.1}, {"type": "heaviside_projection"}],
-                       "chain.1.type"),
     "helmholtz_link": ("chain", [{"type": "helmholtz_filter", "rmin": 2.0}], "chain.0.type"),
     "volume_weighted": ("constraints", [{"response": {"type": "volume", "weighted": True}, "upper": 0.4}],
                         "constraints.0.response.weighted"),

@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_damping_structural_precursor",
+ "summary": "Displacement of an oscillator with structural damping at the instant before an impulse I, in units of I/(mω_n), the amplitude that the undamped oscillator has after it: −½ Im (1 − iη)^{−½} ≈ −η/4. A c",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.damping.structural_precursor"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-CRANDALL-1970",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "structural damping answers before the impulse; the closed form is derived here; reading: not read"
+  }
+ ]
+}

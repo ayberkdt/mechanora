@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_phase_field_cohesive_degradation",
+ "summary": "g, g′, g″ of the density ``\"CZM\"`` (module notes), k ≤ g ≤ 1.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.phase_field.cohesive_degradation"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-WU-2017",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "density, degradation and their constants for linear softening, written from memory; strength, energy and the line of the softening are tested here; reading: not read"
+  }
+ ]
+}

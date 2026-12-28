@@ -2,8 +2,9 @@
 
 Flow. ρ (u·∇)u = ∇·(μ(∇u + ∇uᵀ)) − ∇p − α u, ∇·u = 0: the Navier–Stokes equations in the fluid (α ≈ 0), a porous
 resistance that stops the flow in the solid (α large); a design changes α per element (Borrvall & Petersson 2003 for
-Stokes flow, Gersborg-Hansen, Sigmund & Haber 2005 for Navier–Stokes; records only, texts not read). The discretisation
-follows Alexandersen (2022), whose text and code (BSD-3) were read: bilinear velocity and pressure with SUPG and PSPG,
+Stokes flow, Gersborg-Hansen, Sigmund & Haber [gersborg_hansen_2005] for Navier–Stokes; records only, texts not read).
+The discretisation follows Alexandersen (2022), whose text and code (BSD-3) were read: bilinear velocity and pressure
+with SUPG and PSPG,
 
     R_u(a) = ∫ α N_a u + μ ∇N_a·(∇u + ∇uᵀ) + ρ N_a (u·∇)u − ∇N_a p + ρ t (u·∇N_a) m,
     R_p(a) = ∫ N_a ∇·u + t ∇N_a·m,        m = α u + ρ (u·∇)u + ∇p,
@@ -210,6 +211,8 @@ class Flow:
     unknown). Boundary nodes without a condition are open (zero traction). When the velocity is prescribed on the whole
     boundary the pressure is fixed at one node (its level is free) and the inflow must balance. ``density`` 0: Stokes.
     """
+
+    not_the_model = ("newton_steps",)
 
     def __init__(self, domain: Domain, viscosity: float, density: float = 0.0,
                  velocity: Sequence[VelocityCondition] = (), pressure: Sequence[PressureCondition] = (),
@@ -643,6 +646,7 @@ class FlowPhysics:
 
     name = "flow"
     needs_density = False
+    assumes = ("steady_flow",)
 
     def __init__(self, flow: Flow, alpha_max: float, E0: float = 1.0, warm_start: bool = True) -> None:
         for key, v in (("alpha_max", alpha_max), ("E0", E0)):

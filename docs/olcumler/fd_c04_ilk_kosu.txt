@@ -1,0 +1,298 @@
+FFFlargest error of the displacement [np.float64(0.5786766539414689), np.float64(0.5851045601014861), np.float64(0.6029923145026672)]
+Fsupported 0.0 {10: np.float64(0.9914), 30: np.float64(0.9985), 100: np.float64(0.9994), 300: np.float64(0.9994), 1000: np.float64(0.9995)} ordinary H8 [0.7983 0.6696 0.2365 0.0353 0.0033]
+.supported 0.6 {10: np.float64(0.9895), 30: np.float64(0.9978), 100: np.float64(0.9986), 300: np.float64(0.9987), 1000: np.float64(0.9987)} ordinary H8 [0.7904 0.6254 0.1918 0.0273 0.0025]
+.clamped {30: np.float64(1.0176), 100: np.float64(1.0009), 300: np.float64(0.9995), 1000: np.float64(0.9993)}
+.cantilever 0.0 10 {'across': 0.9965, 'in': 0.9965, 'moment': 1.0}
+cantilever 0.0 30 {'across': 0.9974, 'in': 0.9965, 'moment': 1.0}
+cantilever 0.0 100 {'across': 0.9975, 'in': 0.9965, 'moment': 1.0}
+cantilever 0.0 300 {'across': 0.9975, 'in': 0.9965, 'moment': 1.0}
+cantilever 0.0 1000 {'across': 0.9989, 'in': 0.9965, 'moment': 1.0013}
+.cantilever 0.3 10 {'across': 0.8677, 'in': 0.8799, 'moment': 0.8492}
+FScordelis-Lo roof, R/t = 100 [1.0066 0.9986 0.9972]
+.hemisphere with a hole, R/t = 250 [1.0026 0.9971 0.9984]
+.pinched cylinder, R/t = 100 [0.7573 0.9323 0.9884]
+.twisted beam, L/t = 37, along [0.9841 0.9964 0.9985]
+.twisted beam, L/t = 37, across [0.9948 0.9993 1.0002]
+.twisted beam, L/t = 3750, along [0.9721 0.9949 0.9956]
+.twisted beam, L/t = 3750, across [0.9734 0.9964 0.9949]
+.unknowns 8148 27972 {'tip': 0.004739974028807502, 'corner': 0.004793198280858502, 'hole': 0.007614702240508143}
+.8 stress in the middle over the series 0.9804, true error 0.0492, estimate over it 1.668
+16 stress in the middle over the series 0.9951, true error 0.0246, estimate over it 1.412
+F30 frequencies [0.9992 1.0012 1.0012 0.997 ] buckling 1.0003427579929227
+.1000 frequencies [1.0027 1.01   1.01   1.0111] buckling 1.0017864973557222
+.10 free 5.916512105295175e-13 deflection 0.9999999999987857 held 1.5543122344752192e-15 3.3306690738754696e-15
+.1000 free 6.54507861627691e-05 deflection 1.0000974303403325 held 1.1965983759409937e-12 1.2068124277675452e-13
+Fstrip (0.0004884611447214163, -0.17345019110059628) (0.00048574653147051355, -0.17070008216779214)
+strut (0.07720238589167104, 0.05353249521654337) (0.0772260968811195, 0.05356063561629642)
+..0.0317700995651396 0.031864604444444444 0.0028161141432343677
+.layers {1: 0.9916050831978336, 2: 0.9854658449774776, 3: 0.9876276631089602}
+F.
+=================================== FAILURES ===================================
+___________________ test_tc1_motions_and_constant_strains[0] ___________________
+
+axis = 0
+
+    @pytest.mark.parametrize("axis", [0, 1, 2])
+    def test_tc1_motions_and_constant_strains(axis):
+        """Cells with parallel faces, crooked in their plane and turned anywhere: six motions without energy and no more, any constant strain
+        exactly, no work of a constant stress on the added strains."""
+        rng = np.random.default_rng(axis)
+        size = np.array([1.0, 1.3, 0.9])
+        size[axis] = 0.02
+        q = rule("hex", 3)
+        A = rng.normal(size=(6, 6))
+        D = A @ A.T + 6 * np.eye(6)                                                                      # any material
+        flat = [i for i in range(3) if i != axis]
+        X = np.repeat((0.5 * CORNERS * size)[None], 20, axis=0)
+        corner = ((CORNERS[:, flat] + 1) @ [0.5, 1.0]).astype(int)                             # the same for a node below and the one above
+        for X1 in X:
+            X1[:, flat] += rng.uniform(-0.2, 0.2, (4, 2))[corner]
+            R, _ = np.linalg.qr(rng.normal(size=(3, 3)))
+            X1[:] = X1 @ (R * np.sign(np.linalg.det(R))).T
+        assert (thickness_axis(X) == axis).all()
+        c = ThinCells(X, D, q)
+        g = kn.geometry(get("H8"), X, q)
+        B = c.matrix(q.points)
+        K = np.einsum("cpki,kl,cplj,cp->cij", B, D, B, g.dV)
+        w = np.linalg.eigvalsh(K)
+>       assert np.abs(w[:, :6]).max() < 1e-11 * w[:, -1].min() and (w[:, 6] > 1e-7 * w[:, -1]).all()
+E       AssertionError: assert (np.float64(1.1113168562117678e-13) < (1e-11 * np.float64(260.1820501157096)) and np.False_)
+E        +  where np.float64(1.1113168562117678e-13) = <built-in method max of numpy.ndarray object at 0x7f7f6d91b150>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f7f6d91b150> = array([[3.21464291e-14, 9.27042625e-15, 1.05867964e-15, 2.30347006e-14,\n        3.24706100e-14, 9.57223441e-14],\n     ...-14],\n       [2.64575313e-14, 9.17057786e-15, 6.46091616e-15, 6.10774576e-16,\n        1.31268706e-14, 2.80956086e-14]]).max
+E        +      where array([[3.21464291e-14, 9.27042625e-15, 1.05867964e-15, 2.30347006e-14,\n        3.24706100e-14, 9.57223441e-14],\n     ...-14],\n       [2.64575313e-14, 9.17057786e-15, 6.46091616e-15, 6.10774576e-16,\n        1.31268706e-14, 2.80956086e-14]]) = <ufunc 'absolute'>(array([[-3.21464291e-14, -9.27042625e-15,  1.05867964e-15,\n         2.30347006e-14,  3.24706100e-14,  9.57223441e-14],...       [-2.64575313e-14, -9.17057786e-15, -6.46091616e-15,\n         6.10774576e-16,  1.31268706e-14,  2.80956086e-14]]))
+E        +        where <ufunc 'absolute'> = np.abs
+E        +  and   np.float64(260.1820501157096) = <built-in method min of numpy.ndarray object at 0x7f7f6d91a790>()
+E        +    where <built-in method min of numpy.ndarray object at 0x7f7f6d91a790> = array([331.75241609, 353.26123691, 412.84622327, 408.60383948,\n       404.84155596, 420.15650349, 446.56604392, 317.79...434.30199031, 385.6343719 , 486.61044335, 435.23197432,\n       280.41146076, 624.33210304, 583.49956733, 260.18205012]).min
+E        +  and   np.False_ = <built-in method all of numpy.ndarray object at 0x7f7f6d91ad90>()
+E        +    where <built-in method all of numpy.ndarray object at 0x7f7f6d91ad90> = array([3.31978453e-05, 3.87520794e-05, 2.67422163e-05, 2.73879007e-05,\n       2.81048341e-05, 2.59971383e-05, 2.737332...4.04327441e-05, 3.36776282e-05, 1.91233497e-05,\n       4.90812714e-05, 2.67991077e-05, 2.29386046e-05, 4.11666119e-05]) > (1e-07 * array([331.75241609, 353.26123691, 412.84622327, 408.60383948,\n       404.84155596, 420.15650349, 446.56604392, 317.79...434.30199031, 385.6343719 , 486.61044335, 435.23197432,\n       280.41146076, 624.33210304, 583.49956733, 260.18205012])).all
+
+tests/toporlogy/test_thin_cells.py:72: AssertionError
+___________________ test_tc1_motions_and_constant_strains[1] ___________________
+
+axis = 1
+
+    @pytest.mark.parametrize("axis", [0, 1, 2])
+    def test_tc1_motions_and_constant_strains(axis):
+        """Cells with parallel faces, crooked in their plane and turned anywhere: six motions without energy and no more, any constant strain
+        exactly, no work of a constant stress on the added strains."""
+        rng = np.random.default_rng(axis)
+        size = np.array([1.0, 1.3, 0.9])
+        size[axis] = 0.02
+        q = rule("hex", 3)
+        A = rng.normal(size=(6, 6))
+        D = A @ A.T + 6 * np.eye(6)                                                                      # any material
+        flat = [i for i in range(3) if i != axis]
+        X = np.repeat((0.5 * CORNERS * size)[None], 20, axis=0)
+        corner = ((CORNERS[:, flat] + 1) @ [0.5, 1.0]).astype(int)                             # the same for a node below and the one above
+        for X1 in X:
+            X1[:, flat] += rng.uniform(-0.2, 0.2, (4, 2))[corner]
+            R, _ = np.linalg.qr(rng.normal(size=(3, 3)))
+            X1[:] = X1 @ (R * np.sign(np.linalg.det(R))).T
+        assert (thickness_axis(X) == axis).all()
+        c = ThinCells(X, D, q)
+        g = kn.geometry(get("H8"), X, q)
+        B = c.matrix(q.points)
+        K = np.einsum("cpki,kl,cplj,cp->cij", B, D, B, g.dV)
+        w = np.linalg.eigvalsh(K)
+>       assert np.abs(w[:, :6]).max() < 1e-11 * w[:, -1].min() and (w[:, 6] > 1e-7 * w[:, -1]).all()
+E       AssertionError: assert (np.float64(1.316382312879387e-13) < (1e-11 * np.float64(268.28867739331747)) and np.False_)
+E        +  where np.float64(1.316382312879387e-13) = <built-in method max of numpy.ndarray object at 0x7f7f6d996bb0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f7f6d996bb0> = array([[1.77897207e-14, 7.64371122e-15, 5.59890138e-15, 1.48255544e-14,\n        2.99779069e-14, 5.95679588e-14],\n     ...-14],\n       [5.58714953e-14, 3.94004452e-14, 1.44645386e-14, 3.12920317e-16,\n        1.49671398e-14, 3.29869091e-14]]).max
+E        +      where array([[1.77897207e-14, 7.64371122e-15, 5.59890138e-15, 1.48255544e-14,\n        2.99779069e-14, 5.95679588e-14],\n     ...-14],\n       [5.58714953e-14, 3.94004452e-14, 1.44645386e-14, 3.12920317e-16,\n        1.49671398e-14, 3.29869091e-14]]) = <ufunc 'absolute'>(array([[-1.77897207e-14, -7.64371122e-15,  5.59890138e-15,\n         1.48255544e-14,  2.99779069e-14,  5.95679588e-14],...       [-5.58714953e-14, -3.94004452e-14, -1.44645386e-14,\n        -3.12920317e-16,  1.49671398e-14,  3.29869091e-14]]))
+E        +        where <ufunc 'absolute'> = np.abs
+E        +  and   np.float64(268.28867739331747) = <built-in method min of numpy.ndarray object at 0x7f7f6d996eb0>()
+E        +    where <built-in method min of numpy.ndarray object at 0x7f7f6d996eb0> = array([352.30097701, 514.61771848, 516.2039632 , 571.29973327,\n       388.79579683, 486.48688864, 702.40984622, 399.32...379.6832929 , 445.63480512, 481.17350276, 552.5629313 ,\n       268.28867739, 450.97925571, 424.04718818, 450.81863189]).min
+E        +  and   np.False_ = <built-in method all of numpy.ndarray object at 0x7f7f6d9965b0>()
+E        +    where <built-in method all of numpy.ndarray object at 0x7f7f6d9965b0> = array([8.76231866e-05, 7.04906322e-05, 7.87287531e-05, 4.08399305e-05,\n       8.68006569e-05, 2.52152998e-05, 4.275143...5.45281469e-05, 3.04589082e-05, 3.17176914e-05,\n       3.65604677e-05, 4.80811191e-05, 5.73724448e-05, 2.88751090e-05]) > (1e-07 * array([352.30097701, 514.61771848, 516.2039632 , 571.29973327,\n       388.79579683, 486.48688864, 702.40984622, 399.32...379.6832929 , 445.63480512, 481.17350276, 552.5629313 ,\n       268.28867739, 450.97925571, 424.04718818, 450.81863189])).all
+
+tests/toporlogy/test_thin_cells.py:72: AssertionError
+___________________ test_tc1_motions_and_constant_strains[2] ___________________
+
+axis = 2
+
+    @pytest.mark.parametrize("axis", [0, 1, 2])
+    def test_tc1_motions_and_constant_strains(axis):
+        """Cells with parallel faces, crooked in their plane and turned anywhere: six motions without energy and no more, any constant strain
+        exactly, no work of a constant stress on the added strains."""
+        rng = np.random.default_rng(axis)
+        size = np.array([1.0, 1.3, 0.9])
+        size[axis] = 0.02
+        q = rule("hex", 3)
+        A = rng.normal(size=(6, 6))
+        D = A @ A.T + 6 * np.eye(6)                                                                      # any material
+        flat = [i for i in range(3) if i != axis]
+        X = np.repeat((0.5 * CORNERS * size)[None], 20, axis=0)
+        corner = ((CORNERS[:, flat] + 1) @ [0.5, 1.0]).astype(int)                             # the same for a node below and the one above
+        for X1 in X:
+            X1[:, flat] += rng.uniform(-0.2, 0.2, (4, 2))[corner]
+            R, _ = np.linalg.qr(rng.normal(size=(3, 3)))
+            X1[:] = X1 @ (R * np.sign(np.linalg.det(R))).T
+        assert (thickness_axis(X) == axis).all()
+        c = ThinCells(X, D, q)
+        g = kn.geometry(get("H8"), X, q)
+        B = c.matrix(q.points)
+        K = np.einsum("cpki,kl,cplj,cp->cij", B, D, B, g.dV)
+        w = np.linalg.eigvalsh(K)
+>       assert np.abs(w[:, :6]).max() < 1e-11 * w[:, -1].min() and (w[:, 6] > 1e-7 * w[:, -1]).all()
+E       AssertionError: assert (np.float64(2.5796031625409996e-13) < (1e-11 * np.float64(328.8774857279343)) and np.False_)
+E        +  where np.float64(2.5796031625409996e-13) = <built-in method max of numpy.ndarray object at 0x7f7f6d997cf0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f7f6d997cf0> = array([[6.10764912e-14, 2.49141743e-14, 2.31163472e-15, 1.13896155e-14,\n        2.44109424e-14, 3.43189361e-14],\n     ...-14],\n       [6.13135640e-14, 3.70543669e-14, 1.51839339e-14, 1.52820805e-14,\n        4.43445254e-14, 8.03922545e-14]]).max
+E        +      where array([[6.10764912e-14, 2.49141743e-14, 2.31163472e-15, 1.13896155e-14,\n        2.44109424e-14, 3.43189361e-14],\n     ...-14],\n       [6.13135640e-14, 3.70543669e-14, 1.51839339e-14, 1.52820805e-14,\n        4.43445254e-14, 8.03922545e-14]]) = <ufunc 'absolute'>(array([[-6.10764912e-14, -2.49141743e-14,  2.31163472e-15,\n         1.13896155e-14,  2.44109424e-14,  3.43189361e-14],...       [-6.13135640e-14, -3.70543669e-14, -1.51839339e-14,\n         1.52820805e-14,  4.43445254e-14,  8.03922545e-14]]))
+E        +        where <ufunc 'absolute'> = np.abs
+E        +  and   np.float64(328.8774857279343) = <built-in method min of numpy.ndarray object at 0x7f7f6d997db0>()
+E        +    where <built-in method min of numpy.ndarray object at 0x7f7f6d997db0> = array([559.18477913, 666.13266718, 732.1249492 , 932.69876112,\n       328.87748573, 655.32295235, 875.57445679, 412.20...523.22214672, 731.14868429, 783.27834866, 479.88011196,\n       845.33195989, 627.31131043, 914.62856336, 739.56849729]).min
+E        +  and   np.False_ = <built-in method all of numpy.ndarray object at 0x7f7f6d9968b0>()
+E        +    where <built-in method all of numpy.ndarray object at 0x7f7f6d9968b0> = array([3.93350776e-05, 3.75427102e-05, 2.29449090e-05, 1.55477178e-05,\n       3.19525746e-05, 4.41458265e-05, 2.080854...2.80333773e-05, 3.48139198e-05, 2.66706616e-05,\n       1.83160305e-05, 2.65103973e-05, 2.25050411e-05, 3.56058458e-05]) > (1e-07 * array([559.18477913, 666.13266718, 732.1249492 , 932.69876112,\n       328.87748573, 655.32295235, 875.57445679, 412.20...523.22214672, 731.14868429, 783.27834866, 479.88011196,\n       845.33195989, 627.31131043, 914.62856336, 739.56849729])).all
+
+tests/toporlogy/test_thin_cells.py:72: AssertionError
+______________________ test_tc1_warped_and_tapered_cells _______________________
+
+    def test_tc1_warped_and_tapered_cells():
+        """A constant strain in cells that are warped and grow thicker is missed by an error that falls with their size."""
+        out = []
+        for n in (4, 8, 16):
+            def f(X):
+                t = 0.05 * (1.0 + 0.5 * X[:, 0] + 0.3 * X[:, 1])
+                return np.column_stack([X[:, 0], X[:, 1], 0.3 * X[:, 0] * X[:, 1] + 0.1 * X[:, 0] ** 2 + (X[:, 2] - 0.5) * t])
+            G = np.array([[1.0, 0.3, 0.2], [0.1, -0.5, 0.4], [0.0, 0.2, 0.7]])
+            m = ElasticModel(mapped((n, n, 1), f), Elastic(1.0, 0.3), thin=True)
+            P = m.mesh.points
+            rim = np.flatnonzero((np.minimum(P[:, 0], P[:, 1]) < 1e-9) | (np.maximum(P[:, 0], P[:, 1]) > 1 - 1e-9))
+            m.fix(rim, "xyz", lambda x: x @ G.T, case="F")
+            u = m.solve("direct").displacement("F")
+            out.append(np.abs(u - P @ G.T).max() / np.abs(P @ G.T).max())
+        print("largest error of the displacement", out)
+>       assert out[2] < 5e-3 and out[1] < 0.6 * out[0] and out[2] < 0.6 * out[1]
+E       assert (np.float64(0.6029923145026672) < 0.005)
+
+tests/toporlogy/test_thin_cells.py:97: AssertionError
+___________________ test_tc2_cantilever_from_10_to_1000[0.3] ___________________
+
+crooked = 0.3
+
+    @pytest.mark.parametrize("crooked", [0.0, 0.3])
+    def test_tc2_cantilever_from_10_to_1000(crooked):
+        """A strip one cell wide and ten long, bent across its plane and in it, by a force and by a moment; ν = 0."""
+        for ratio in RATIOS:
+            t, b, E = 1.0 / ratio, 0.1, 1.0
+
+            def f(X, t=t):
+                x = X[:, 0] + crooked / 10 * np.sin(np.pi * X[:, 0]) * (2 * X[:, 1] - 1) * np.where(np.rint(10 * X[:, 0]) % 2 == 1, 1.0, -1.0)
+                return np.column_stack([x, b * X[:, 1], (X[:, 2] - 0.5) * t])
+            m = ElasticModel(mapped((10, 1, 1), f), Elastic(E, 0.0), thin=True).fix("left")
+            m.traction("right", [0.0, 0.0, t ** 2 / b], case="across").traction("right", [0.0, 1.0, 0.0], case="in")
+            m.traction("right", lambda x, t=t: np.column_stack([x[:, 2] / t, 0 * x[:, 0], 0 * x[:, 0]]), case="moment")
+            s = m.solve("direct")
+            tip = m.nodes("right")
+            inertia, G = b * t ** 3 / 12, 0.5
+            want = {"across": (2, t ** 3 / (3 * E * inertia) + t ** 3 / (5 / 6 * G * b * t)), "in": (1, b * t / (3 * E * t * b ** 3 / 12) + 1.0 / (5 / 6 * G)),
+                    "moment": (2, -(t ** 2 * b / 12) / (2 * E * inertia))}
+            got = {k: float(s.displacement(k)[tip, c].mean() / v) for k, (c, v) in want.items()}
+            print("cantilever", crooked, ratio, {k: round(v, 4) for k, v in got.items()})
+            low = 0.99 if crooked == 0.0 else 0.9
+>           assert all(low < v < 1.01 for v in got.values()), (ratio, got)
+E           AssertionError: (10, {'across': 0.8677471506374081, 'in': 0.8798669945954359, 'moment': 0.8492340305819475})
+E           assert False
+E            +  where False = all(<generator object test_tc2_cantilever_from_10_to_1000.<locals>.<genexpr> at 0x7f7f6d9720a0>)
+
+tests/toporlogy/test_thin_cells.py:168: AssertionError
+_____________________ test_tc5_stress_and_estimated_error ______________________
+
+    def test_tc5_stress_and_estimated_error():
+        """Middle of a supported plate: 6 M/t² with M = 0.0478864 q a²; the estimated error against the true one of the stresses, which are
+        those of a Navier series."""
+        i, j = np.meshgrid(np.arange(1, 60, 2), np.arange(1, 60, 2))
+        a = 16 / (np.pi ** 6 * i * j * (i * i + j * j) ** 2) * np.sin(i * np.pi / 2) * np.sin(j * np.pi / 2)
+
+        def exact(x):
+            """Bending stresses of a Kirchhoff plate at points, for the pressure t³ and E/(12 (1 − ν²)) = D/t³."""
+            cx, cy = (np.cos(np.pi * k[..., None] * v) for k, v in ((i, x[:, 0]), (j, x[:, 1])))
+            sx, sy = (np.sin(np.pi * k[..., None] * v) for k, v in ((i, x[:, 0]), (j, x[:, 1])))
+            A = a[..., None]
+            kx, ky = np.pi ** 2 * (A * i[..., None] ** 2 * cx * cy).sum((0, 1)), np.pi ** 2 * (A * j[..., None] ** 2 * cx * cy).sum((0, 1))
+            kxy = np.pi ** 2 * (A * i[..., None] * j[..., None] * sx * sy).sum((0, 1))
+            z = x[:, 2] * 12 * 0.91                                                                # w = (…) · 12 (1 − ν²), downwards
+            c = 1.0 / 0.91
+            return np.column_stack([-c * (kx + 0.3 * ky) * z, -c * (ky + 0.3 * kx) * z, c * 0.7 * kxy * z])
+        ratio, rows = 200, []
+        for n in (8, 16):
+            _, s = square_plate(n, ratio, "supported")
+            m, r = s.model, recover_stress(s)
+            top = r.nodal()[where(m, 0.0, 0.0, 0.5 / ratio), 0] / (-6 * 0.0478864 * ratio ** 2 / ratio ** 3)
+            g = m.problem.geom
+            d = s.stress("p")[..., [0, 1, 5]] - exact(g.x.reshape(-1, 3)).reshape(*g.x.shape[:2], 3)
+            own = exact(g.x.reshape(-1, 3)).reshape(*g.x.shape[:2], 3)
+
+            def energy(v, g=g):
+                return float(((v[..., 0] ** 2 + v[..., 1] ** 2 - 0.6 * v[..., 0] * v[..., 1] + 2.6 * v[..., 2] ** 2) * g.dV).sum())
+            true = math.sqrt(energy(d) / energy(own))
+            e = estimate_error(s).relative
+            rows.append((top, true, e / true))
+            print(n, f"stress in the middle over the series {top:.4f}, true error {true:.4f}, estimate over it {e / true:.3f}")
+>       assert abs(rows[-1][0] - 1.0) < 0.01 and all(0.75 < q[2] < 1.25 for q in rows)
+E       assert (np.float64(0.004862003944623994) < 0.01 and False)
+E        +  where np.float64(0.004862003944623994) = abs((np.float64(0.995137996055376) - 1.0))
+E        +  and   False = all(<generator object test_tc5_stress_and_estimated_error.<locals>.<genexpr> at 0x7f7f6d9c1220>)
+
+tests/toporlogy/test_thin_cells.py:301: AssertionError
+_________________ test_tc6_a_temperature_across_the_wall[1000] _________________
+
+ratio = 1000
+
+    @pytest.mark.parametrize("ratio", [10, 1000])
+    def test_tc6_a_temperature_across_the_wall(ratio):
+        """Free it bends without stress; held it has E α ΔT z/(t (1 − ν)), at the points and at the faces."""
+        t = 1.0 / ratio
+        mesh = mapped((4, 3, 1), lambda X: np.column_stack([X[:, 0], X[:, 1], (X[:, 2] - 0.5) * t]))
+        size = 1e-5 * 100.0
+
+        def warm(m):
+            return m.temperature(lambda x: 100.0 * x[:, 2] / t, case="T").solve("direct")
+        m = ElasticModel(mesh, Elastic(1.0, 0.3, alpha=1e-5), thin=True)
+        m.fix([where(m, 0, 0, -t)], "xyz").fix([where(m, 1, 0, -t)], "yz").fix([where(m, 0, 1, -t)], "z")
+        s = warm(m)
+        free = np.abs(s.stress("T")).max() / size
+        middle = s.displacement("T")[where(m, 0.5, 0.0, -t), 2] / (size / t / 8)
+        h = ElasticModel(mesh, Elastic(1.0, 0.3, alpha=1e-5), thin=True)
+        for side in ("left", "right", "bottom", "top"):
+            h.fix(side)
+        s = warm(h)
+        z = h.problem.geom.x[..., 2]
+        held = np.abs(s.stress("T")[..., 0] / (-size * z / t / 0.7) - 1.0).max()
+        faces = np.abs(recover_stress(s).nodal()[:, 0] / (-size * mesh.points[:, 2] / t / 0.7) - 1.0).max()
+        print(ratio, "free", free, "deflection", middle, "held", held, faces)
+>       assert free < 1e-9 * ratio and abs(middle - 1.0) < 1e-6 and max(held, faces) < 1e-9 * ratio
+E       assert (np.float64(6.54507861627691e-05) < (1e-09 * 1000))
+
+tests/toporlogy/test_thin_cells.py:344: AssertionError
+______________________ test_tc9_the_shear_of_thick_plates ______________________
+
+    def test_tc9_the_shear_of_thick_plates():
+        """Ten times as long as thick: one layer against three, both over the series."""
+        out = {k: square_plate(16, 10, "supported", layers=k)[0] / navier(10) for k in (1, 2, 3)}
+        print("layers", out)
+>       assert 0.985 < out[1] < 0.995 and abs(out[3] - 1.0) < abs(out[1] - 1.0)
+E       assert (0.9916050831978336 < 0.995 and 0.012372336891039781 < 0.008394916802166419)
+E        +  where 0.012372336891039781 = abs((0.9876276631089602 - 1.0))
+E        +  and   0.008394916802166419 = abs((0.9916050831978336 - 1.0))
+
+tests/toporlogy/test_thin_cells.py:420: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix VERIFIED      1 passed
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_thin_cells.py::test_tc1_motions_and_constant_strains[0]
+FAILED tests/toporlogy/test_thin_cells.py::test_tc1_motions_and_constant_strains[1]
+FAILED tests/toporlogy/test_thin_cells.py::test_tc1_motions_and_constant_strains[2]
+FAILED tests/toporlogy/test_thin_cells.py::test_tc1_warped_and_tapered_cells
+FAILED tests/toporlogy/test_thin_cells.py::test_tc2_cantilever_from_10_to_1000[0.3]
+FAILED tests/toporlogy/test_thin_cells.py::test_tc5_stress_and_estimated_error
+FAILED tests/toporlogy/test_thin_cells.py::test_tc6_a_temperature_across_the_wall[1000]
+FAILED tests/toporlogy/test_thin_cells.py::test_tc9_the_shear_of_thick_plates
+8 failed, 19 passed in 7.13s

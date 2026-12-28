@@ -1,0 +1,30 @@
+# Half of a beam on three points, designed on triangles of two sizes: no wall and no gap thinner than 2.4. The design is
+# black and white at the end; its outline is then drawn, meshed anew and calculated again without any densities.
+#
+# robust: from min_solid come the radius of the filter and the thresholds of an eroded and a dilated design
+# (optimization/robust.py). by_volume: large cells count more than small ones, so the same drawing with other cells is
+# the same problem. returned_part says how much of the space the part fills, its compliance, the error of its mesh, its
+# thinnest wall and its narrowest gap, and writes part.msh for programs that read gmsh's files.
+#   python -m toporlogy run examples/research/black_white_mbb2d.yaml --out runs/mbb
+name: black_white_mbb2d
+domain:
+  type: mesh
+  generator: drawing
+  h: 0.9
+  element: T3
+  outline:
+    type: polygon
+    points: [[0, 0], [58, 0], [60, 0], [60, 20], [1, 20], [0, 20]]
+    names: [bottom, seat, right, top, push, middle]
+material: {E0: 1.0, nu: 0.3}
+supports: [{set: middle, fix: [x]}, {set: seat, fix: [y]}]
+load_cases:
+  - {name: push, loads: [{set: push, force: [0, -1], distribute: traction}]}
+chain: [{type: density_filter, by_volume: true}]
+robust: {min_solid: 2.4}
+objective: robust_compliance
+constraints: [{response: dilated_volume, upper: 0.5}]
+optimizer: {type: mma, move: 0.2}
+schedule: {type: robust_continuation, beta_max: 32, every: 30}
+run: {max_iter: 400, tol: 0.005}
+post: [{type: vtu}, {type: returned_part, within: 0.02}]

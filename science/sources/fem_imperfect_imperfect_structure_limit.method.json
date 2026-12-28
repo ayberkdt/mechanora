@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_imperfect_imperfect_structure_limit",
+ "summary": "The first maximum of the load (module notes), or None when the largest displacement of a node reaches ``most`` without one. ``step``: first increment of that displacement, for instance a fifth of the ",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.imperfect.ImperfectStructure.limit"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-WRIGGERS-SIMO-1990",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "extended systems for limit points; not read. The derivative of the load follows from the null vector (module notes); reading: not read"
+  }
+ ]
+}

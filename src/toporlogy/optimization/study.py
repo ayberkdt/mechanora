@@ -8,7 +8,14 @@ the loop of the legacy voxel driver (kept as a regression oracle in ``tests/topo
 3. optimizer step (OC gets a gradient-free constraint function for its bisection);
 4. change = max|Δx|; schedule update — if it changed the problem (β step) the convergence test is skipped and the
    optimizer is reset; else stop when change ≤ tol and the schedule is finished.
-"""
+
+**When to stop.** A design that hardly changes is not an optimum: small steps can have other reasons, a move limit or
+asymptotes that have closed in. With ``run(kkt_tol=…)`` the loop stops at a design whose first-order residual
+(:func:`~toporlogy.optimization.diagnostics.kkt_estimate`: stationarity in the box over the size of ∇f0,
+violation, multipliers of active constraints only) is at most ``kkt_tol``; small steps are no reason then, and if
+nothing moves at all it says ``no_step``. When the constraints cannot be met together it says ``infeasible``, with the
+violation that remains at every design as far as the tangents tell: a proof where the constraints are convex
+(``docs/foundations/prereg/FD_O07_optimality.md``)."""
 from __future__ import annotations
 
 import math
@@ -25,8 +32,10 @@ from toporlogy.core.domain import Domain
 from toporlogy.fem.mesh.history import StepRejected
 from toporlogy.optimizers.base import Optimizer
 from toporlogy.optimizers.schedule import Schedule
-from toporlogy.optimization.responses import EvalContext, Response, Volume
-from toporlogy.optimization.diagnostics import kkt_estimate
+from toporlogy.optimization.contract import model_digest
+from toporlogy.optimization.events import DerivativeRefused
+from toporlogy.optimization.responses import EvalContext, Meaning, Response, Volume
+from toporlogy.optimization.diagnostics import convex_bounds, kkt_estimate
 
 __all__ = ["Constraint", "Study", "Result", "Evaluation", "DensityEvaluation"]
 
@@ -49,13 +58,19 @@ class Constraint:
     scale: float | None = None
     name: str | None = None            # history / report key; default the response's name (must be unique)
 
+    not_the_model = ("upper",)              # a schedule may move it; the digest of the model takes Schedule.limit_of
+
     @property
     def key(self) -> str:
         return self.name or self.response.name
 
+    @property
+    def factor(self) -> float:
+        """What a violation is multiplied with: ``scale`` or its default."""
+        return float(self.scale if self.scale is not None else 1.0 / abs(self.upper) if self.upper != 0 else 1.0)
+
     def g(self, value: torch.Tensor) -> torch.Tensor:
-        s = self.scale if self.scale is not None else (1.0 / abs(self.upper) if self.upper != 0 else 1.0)
-        return (value - self.upper) * s
+        return (value - self.upper) * self.factor
 
 
 @dataclass
@@ -89,14 +104,15 @@ class Result:
     xphys: np.ndarray                  # final physical density (domain.shape), at the final β
     history: dict[str, list[float]]
     iterations: int
-    converged: bool                    # termination "design_change" AND feasible (the rule of ``feasible`` below)
+    converged: bool                    # termination "design_change" or "kkt" AND feasible (rule of ``feasible`` below)
     seconds: float
     U: np.ndarray | None               # displacements of the FINAL design (re-evaluated), None if not needed
     settings: dict[str, Any] = field(default_factory=dict)
     final: Evaluation | None = None    # objective / constraints / U re-evaluated at ``x`` (the returned design)
     # Why the loop stopped (docs/gelistirme_plani.md G7): "design_change" (change <= tol with the schedule finished:
     # ``converged``), "max_iter", or "schedule_step_at_max_iter" (the schedule changed the problem, e.g. a beta step,
-    # in the last iteration: the returned design was never optimised at the final schedule state).
+    # in the last iteration: the returned design was never optimised at the final schedule state). With ``kkt_tol``
+    # also "kkt", "no_step" and "infeasible" (module notes).
     termination: str = ""
     # Constraint feasibility of the returned design, same rule as the run summary: value <= upper + tol * |upper|.
     feasible: bool | None = None
@@ -110,6 +126,13 @@ class Result:
     # ``diagnostics.kkt_estimate`` residual, multipliers fitted to the returned design itself (NNLS over the active
     # constraints). None without constraints.
     stationarity: float | None = None
+    # What the numbers belong to (toporlogy.optimization.contract): the digest of the study's model, and the state of
+    # its continuation (β, exponent) at the returned design.
+    model: str = ""
+    state: dict[str, float] = field(default_factory=dict)
+    # Violation (as Constraint.g) that remains at every design of the box by the tangents at the returned one; above 0:
+    # the constraints cannot be met together near it, and nowhere if they are convex. 0 for a feasible design.
+    remaining_violation: float = 0.0
 
     @property
     def objective(self) -> float:
@@ -201,6 +224,7 @@ class Study:
         self._active = torch.as_tensor(domain.active_elements, dtype=torch.long)
         self._install_density_map()
         self.n_evaluations = 0
+        self.model = ""                                    # digest of the model at the start of the last run
         self.config: dict[str, Any] | None = None          # resolved declarative config, when built from one
         # A first link that maps a reduced variable vector z → design vector (symmetry, extrusion, pattern) declares
         # ``n_in`` (length of z) and ``reduce(x_design) -> z`` (used for the start design).
@@ -288,10 +312,16 @@ class Study:
                            interp=self.interp, chain=self.chain)
 
     def evaluate(self, x: np.ndarray, gradients: bool = True) -> Evaluation:
-        """Objective, constraints and (optionally) their gradients at the design vector ``x``."""
+        """Objective, constraints and (optionally) their gradients at the design vector ``x``. A response without a
+        derivative raises :class:`~toporlogy.optimization.events.DerivativeRefused` instead of a gradient of zeros."""
         self.n_evaluations += 1
         xt = torch.as_tensor(np.asarray(x, float), dtype=torch.float64).clone().requires_grad_(gradients)
         rs = [self.objective] + [c.response for c in self.constraints]
+        names = [self.objective.name, *[c.key for c in self.constraints]]
+        says = [getattr(r, "meaning", Meaning()) for r in rs]
+        for name, m in zip(names, says, strict=True):
+            if gradients and m.derivative == "none":
+                raise DerivativeRefused(f"{name} offers no derivative ({m.where})")
         with torch.set_grad_enabled(gradients):
             ctx = self.context(xt, "u" in self._needs(rs))
             f0 = self.objective(ctx)
@@ -306,11 +336,15 @@ class Study:
         if gradients:
             outs = [f0] + gs
             for i, o in enumerate(outs):
-                if not o.requires_grad:
-                    continue
-                (gr,) = torch.autograd.grad(o, xt, retain_graph=i < len(outs) - 1, allow_unused=True)
+                gr = None
+                if o.requires_grad:
+                    (gr,) = torch.autograd.grad(o, xt, retain_graph=i < len(outs) - 1, allow_unused=True)
                 if gr is None:
-                    continue
+                    if says[i].derivative == "constant":
+                        continue
+                    raise DerivativeRefused(f"{names[i]}: its value is not connected with the design (a tensor was "
+                                            "detached or built anew), so its gradient would be zero; a response that "
+                                            'does not depend on the design says Meaning(derivative="constant")')
                 if i == 0:
                     df0 = gr.detach().numpy().copy()
                 else:
@@ -433,22 +467,27 @@ class Study:
     # ------------------------------------------------------------------ loop
     def run(self, x0: np.ndarray | None = None, max_iter: int = 100, tol: float = 0.01, feasibility_tol: float = 1e-3,
             callback: Callable[[int, Evaluation, float], None] | None = None, checkpoint: str | None = None,
-            checkpoint_every: int = 0, resume: str | None = None) -> Result:
+            checkpoint_every: int = 0, resume: str | None = None, kkt_tol: float | None = None) -> Result:
         """Optimise. ``checkpoint`` / ``checkpoint_every``: write the run state every k iterations (atomic);
         ``resume``: continue from such a file in a study built from the same configuration
-        (:mod:`toporlogy.optimization.checkpoint`; the physics' own state, e.g. an adaptive cutoff, is not saved)."""
+        (:mod:`toporlogy.optimization.checkpoint`; the physics' own state, e.g. an adaptive cutoff, is not saved).
+        ``kkt_tol``: stop at a first-order residual instead of at small steps (module notes); ``tol`` then only drives a
+        continuation that waits for small steps. The residuals are in ``history["kkt"]``."""
+        if kkt_tol is not None and not kkt_tol > 0.0:
+            raise ValueError("kkt_tol > 0")
         threads = torch.get_num_threads()
         if self.torch_threads is not None:
             torch.set_num_threads(self.torch_threads)
         try:
-            return self._run(x0, max_iter, tol, feasibility_tol, callback, checkpoint, int(checkpoint_every), resume)
+            return self._run(x0, max_iter, tol, feasibility_tol, callback, checkpoint, int(checkpoint_every), resume,
+                             kkt_tol)
         finally:
             if torch.get_num_threads() != threads:
                 torch.set_num_threads(threads)
 
     def _run(self, x0: np.ndarray | None, max_iter: int, tol: float, feasibility_tol: float,
              callback: Callable[[int, Evaluation, float], None] | None, checkpoint: str | None = None,
-             checkpoint_every: int = 0, resume: str | None = None) -> Result:
+             checkpoint_every: int = 0, resume: str | None = None, kkt_tol: float | None = None) -> Result:
         t0 = time.perf_counter()
         # a run starts from the initial continuation state and a fresh optimizer, whatever a previous run left
         # (β, its counter, an updated volume bound, MMA asymptotes and iterates); before default_start, which
@@ -471,10 +510,13 @@ class Study:
         epoch = getattr(self.physics, "model_epoch", None)
         if epoch is not None:
             hist["model_epoch"] = []
+        if kkt_tol is not None:
+            hist["kkt"] = []
+        self.model = model_digest(self).value
         self.n_model_resets = self.n_unsolved = 0
         if self.recorder is not None:
             self.recorder.start(self)
-        it, change, ev = 0, 1.0, None
+        it, change, ev, ev_x = 0, 1.0, None, x
         termination, stepped_last = "max_iter", False
         if resume is not None:
             from toporlogy.optimization.checkpoint import load_checkpoint
@@ -521,9 +563,20 @@ class Study:
                 hist["f0"].append(ev.f0)
                 for c in self.constraints:
                     hist[c.key].append(ev.values[c.key])
+                if kkt_tol is not None:
+                    hist["kkt"].append(kkt_estimate(x, ev.df0, ev.g, ev.dg, kkt_tol, f0=ev.f0)["residual"])
+                    if self.schedule.finished and hist["kkt"][-1] <= kkt_tol:            # x itself is returned
+                        hist["change"].append(0.0)
+                        hist["seconds"].append(time.perf_counter() - t0)
+                        termination, stepped_last = "kkt", False
+                        if callback is not None:
+                            callback(it, ev, 0.0)
+                        if self.recorder is not None:
+                            self.recorder.log(it, ev, 0.0, self.schedule.state())
+                        break
                 xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
                 change = float(np.max(np.abs(xnew - x))) if x.size else 0.0
-                x = xnew
+                ev_x, x = x, xnew
                 hist["change"].append(change)
                 hist["seconds"].append(time.perf_counter() - t0)
                 if callback is not None:
@@ -539,12 +592,21 @@ class Study:
                     save()
                     continue
                 save()
-                if change <= tol and self.schedule.finished:
-                    termination = "design_change"
-                    break
+                if kkt_tol is None:
+                    if change <= tol and self.schedule.finished:
+                        termination = "design_change"
+                        break
+                elif self.schedule.finished and change <= max(tol, 1e-9):
+                    if ev.g.size and ev.g.max() > feasibility_tol and convex_bounds(
+                            ev_x, ev.f0, ev.df0, ev.g, ev.dg).violation > feasibility_tol:
+                        termination = "infeasible"
+                        break
+                    if change <= 1e-12:
+                        termination = "no_step"
+                        break
             # The loop analysed x_k and then stepped to x_{k+1}: re-evaluate the RETURNED design so that its objective,
             # constraints, U and x̄ belong to the same design (history[-1] belongs to the previous one).
-            if termination != "design_change" and stepped_last and it == max_iter:
+            if termination == "max_iter" and stepped_last and it == max_iter:
                 termination = "schedule_step_at_max_iter"
             mult = self.optimizer.kkt_multipliers() if hasattr(self.optimizer, "kkt_multipliers") else None
             lam = np.zeros(0) if mult is None else np.asarray(mult, float).reshape(-1)
@@ -556,13 +618,15 @@ class Study:
                 worst = max(worst, (v - c.upper) / scale)
                 feasible = feasible and bool(v <= c.upper + feasibility_tol * scale)
             kkt = self._kkt_residual(x, final, lam) if with_kkt else None
-            stat = (kkt_estimate(x, final.df0, final.g, final.dg)["residual"] if len(self.constraints) > 0
+            stat = (kkt_estimate(x, final.df0, final.g, final.dg, f0=final.f0)["residual"] if len(self.constraints) > 0
                     else None)
-            res = Result(x, final.xphys, hist, it, termination == "design_change" and feasible,
+            left = 0.0 if feasible else convex_bounds(x, final.f0, final.df0, final.g, final.dg).violation
+            res = Result(x, final.xphys, hist, it, termination in ("design_change", "kkt") and feasible,
                          time.perf_counter() - t0,
                          final.U, self.settings(), final, termination=termination, feasible=feasible,
                          max_violation=max(worst, 0.0), feasibility_tol=float(feasibility_tol), kkt_residual=kkt,
-                         stationarity=stat)
+                         stationarity=stat, model=self.model,
+                         state={k: float(v) for k, v in self.schedule.state().items()}, remaining_violation=left)
         finally:
             if getattr(self.optimizer, "needs_value_fn", False):
                 self.optimizer.value_fn = None

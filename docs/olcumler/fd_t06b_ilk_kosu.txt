@@ -1,0 +1,537 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /home/claude/venv/bin/python
+hypothesis profile 'default'
+toporlogy git 58d56b811b838f793bcfa3e4782f63e9516528f8 | python 3.13.18 | numpy 2.5.3 | scipy 1.18.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh -, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve -, ykn - | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, platformdirs-4.13.5, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 35 items
+
+tests/toporlogy/test_shells_shapes_stresses.py::test_sh1_a_rigid_turn[elastic] SH1 1.8227832168366048e-13 way 3.8883439454485327 difference 7.58356872430499e-14 plastic None
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_sh1_a_rigid_turn[metal] FAILED
+tests/toporlogy/test_shells_shapes_stresses.py::test_sh2_the_tangent[elastic, large] SH2 elastic, large TangentCheck(steps=[0.001, 0.0001, 1e-05, 1e-06, 1e-07], errors=[0.002247408708267877, 2.2474085616507365e-05, 2.2474050241503072e-07, 2.2854693574952326e-09, 2.0359601664130783e-09], asymmetry=6.496635559706709e-17) plastic 0.0
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_sh2_the_tangent[metal, large] SH2 metal, large TangentCheck(steps=[0.001, 0.0001, 1e-05, 1e-06, 1e-07], errors=[0.16191700817560245, 0.013931492789675981, 0.00017212421126728953, 1.7253880271918154e-06, 2.7486940167685224e-08], asymmetry=3.280877015121753e-16) plastic 0.007779535600060567
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_sh2_the_tangent[metal, small] SH2 metal, small TangentCheck(steps=[0.001, 0.0001, 1e-05, 1e-06, 1e-07], errors=[5.660581224035972e-05, 5.736985893199503e-07, 1.211645295089629e-08, 7.541193461128622e-09, 7.517245067284602e-09], asymmetry=4.08302016721733e-16) plastic 0.007811653120065217
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_sh3_small_displacements PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_sh4_a_cantilever SH4 1.0 [0.56355248 3.01595057] elastica [0.56433236 3.01720774] table (0.563, 3.015)
+SH4 2.0 [1.60627434 4.9357215 ] elastica [1.60641721 4.9345748 ] table (1.604, 4.933)
+SH4 4.0 [3.293273   6.70488212] elastica [3.28941242 6.69964181] table (3.286, 6.698)
+iterations [3, 24, 3, 3, 3, 17, 7, 6]
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_sh5_a_slit_ring SH5 0.2 [np.float64(6.6717358451149575), np.float64(9.104720824213013)] table (6.725, 9.16)
+SH5 0.5 [np.float64(10.338951827776398), np.float64(13.637689485226282)] table (10.468, 13.768)
+SH5 1 [np.float64(13.57943488031217), np.float64(17.217361122012854)] table (13.891, 17.528)
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_sh6_a_hemisphere SH6 0.2 [np.float64(2.2918868655259534), np.float64(3.1884746975474707)] table (2.321, 3.261)
+SH6 0.5 [np.float64(3.3416919002372167), np.float64(5.709630892106415)] table (3.406, 5.902)
+SH6 1 [np.float64(3.9692573282368597), np.float64(7.819673358812841)] table (4.067, 8.178)
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_sh7_hinged_roofs[12.7-cells0-table0] roof (12.7, (8, 8, 2), False, 0.0, 30.0, 40) Path(case='P', start=0.1, limit=0.7249595347295513, at=0.9000000000000002, lowest=0.19307372134722545, last=1.2982041904861885, still=False, why='', branch=None, branch_at=None, names=('limit of P', 'beyond, P'), short=0) iterations 131 in 65 steps
+SH7 12.7 largest [10.55623961  0.72495953] lowest [19.33839405  0.19307372] table (0.7421, 0.1729) farthest before it goes back 19.33839405107866
+roof (12.7, (8, 8, 2), False, 0.0, 30.0, 80) Path(case='P', start=0.1, limit=0.7251766381312366, at=1.7500000000000009, lowest=0.1927922836351392, last=1.2300901125616186, still=False, why='', branch=None, branch_at=None, names=('limit of P', 'beyond, P'), short=0) iterations 255 in 127 steps
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_sh7_hinged_roofs[6.35-cells1-table1] roof (6.35, (12, 12, 2), False, 0.0, 30.0, 50) Path(case='P', start=0.1, limit=0.19504795619654622, at=1.2500000000000004, lowest=-0.12548121835264123, last=0.276932280938656, still=False, why='', branch=None, branch_at=None, names=('limit of P', 'beyond, P'), short=0) iterations 271 in 123 steps
+SH7 6.35 largest [13.33530922  0.19504796] lowest [16.20831473 -0.12548122] table (0.1953, -0.1288) farthest before it goes back 16.92018813736108
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_sh8_a_roof_in_calculix SH8 largest 0.7202110666666668 0.7247186438645274 largest difference over it 0.011699062059602439
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_sh9_another_path_is_named roof (6.35, (8, 8, 2), True, 0.0, 20.0, 40) Path(case='P', start=0.1, limit=0.20569076945502962, at=1.6500000000000008, lowest=-0.02054716006486642, last=-0.02054716006486642, still=False, why='', branch=(0.18220182568104062, 0.18513922539847205), branch_at=0.9500000000000003, names=('limit of P', 'beyond, P'), short=0) iterations 197 in 97 steps
+roof (6.35, (8, 8, 2), True, 0.01, 20.0, 40) Path(case='P', start=0.1, limit=0.17981202315295208, at=1.3000000000000005, lowest=0.0028576516022618985, last=0.0028576516022618985, still=False, why='', branch=(0.16127995917115368, 0.15892395184518282), branch_at=2.2, names=('limit of P', 'beyond, P'), short=0) iterations 217 in 102 steps
+SH9 symmetric 0.20569076945502962 another path between (0.18220182568104062, 0.18513922539847205) with 1 % of the thickness 0.17981202315295208
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_sh10_the_plastic_moment[1-1.155-0.03] SH10 1 1.1547005383790776
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_sh10_the_plastic_moment[2-1.0-0.02] SH10 2 0.9999998160363383
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_sh10_the_plastic_moment[4-1.0-0.02] SH10 4 0.9999828871549825
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_sh11_panels_that_are_less_and_less_flat SH11 [np.float64(248.69865638994463), np.float64(238.80220573161012), np.float64(208.32223915378216), np.float64(186.88295806128144)]
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_rs1_a_field_in_balance_stays[False] RS1 False 8.881784197001252e-16 Settled(given=355.76611154024766, left=355.7661115402477, changed=2.98162994949797e-16, moved=1.6688184625254228e-16, plastic=None)
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_rs1_a_field_in_balance_stays[True] RS1 True 2.1017854123783762e-13 Settled(given=355.76611154024766, left=355.76611154027245, changed=1.4079539427214936e-13, moved=8.019285673070101e-16, plastic=None)
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_rs2_what_a_free_strip_keeps FAILED
+tests/toporlogy/test_shells_shapes_stresses.py::test_rs3_first_yield_and_collapse RS3 1.0000000000079938 Settled(given=90.0, left=90.00000000000004, changed=1.9639866729247556e-16, moved=4.278276351921937e-18, plastic=0.0)
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_rs4_energy_and_going_on RS4 energy 0.002076687819922676 0.002500496316655172 Settled(given=60.0, left=61.1978498117256, changed=0.05380913287887835, moved=0.05542202988173639, plastic=0.0)
+FAILED
+tests/toporlogy/test_shells_shapes_stresses.py::test_rs5_a_welded_panel_in_calculix RS5 before the loads -1.000146657297465 -1.0063232 {'elastic': np.float64(-1.0063536), 'metal, all': np.float64(-2.0338788)} largest {'welded': (np.float64(224.28077585692873), np.float64(222.8728)), 'without': (np.float64(227.21568267572908), np.float64(226.17344))}
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_rs6_what_it_refuses PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_tl1_free_expansion[H8] TL1 H8 2.9890619893754207e-16
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_tl1_free_expansion[thin] TL1 thin 2.6474549048753674e-15
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_tl1_free_expansion[T10] TL1 T10 5.551115123125784e-16
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_tl1_free_expansion[plane stress] TL1 plane stress 7.92714459699988e-18
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_tl1_free_expansion[metal] TL1 metal 1.1261431759968049e-15
+PASSED
+tests/toporlogy/test_shells_shapes_stresses.py::test_tl2_a_heated_strut TL2 30.0 a -0.9228181752271599 warmth for it 29.881410544879444
+FAILED
+tests/toporlogy/test_shells_shapes_stresses.py::test_ms1_between_the_points MS1 [np.float64(0.0007672541863097404), np.float64(0.002488276302857917), np.float64(2.5674388659746583e-05)]
+FAILED
+tests/toporlogy/test_shells_shapes_stresses.py::test_ms2_a_scan MS2 circle 0.00011877978668339839
+MS2 cylinder 0.001659359376319202
+FAILED
+tests/toporlogy/test_shells_shapes_stresses.py::test_ms3_three_kinds_of_tables FAILED
+tests/toporlogy/test_shells_shapes_stresses.py::test_ms4_wrong_tables FAILED
+tests/toporlogy/test_shells_shapes_stresses.py::test_ms5_the_example MS5 [{'support': 'end', 'along': 'x', 'force': -511187.3394218292, 't': 0.44999999999999996, 'displacement': 6.092742141935851, 'last': -434459.57205133385}] {'given': 214.89759209224795, 'left': 216.15776670426624, 'changed': 0.10410183417266289, 'moved': 0.19095750684063648, 'plastic': 0.0, 'files': ['welded_panel_stress.csv']} [{'file': 'welded_panel_shape.csv', 'points': 36, 'factor': 1.0, 'size': 2.349999999999999, 'mean': 1.043417195777626, 'beyond': 0, 'nodes': 579}]
+PASSED
+
+=================================== FAILURES ===================================
+_________________________ test_sh1_a_rigid_turn[metal] _________________________
+
+law = <toporlogy.core.finite_plasticity.FiniteJ2Hencky object at 0x7f7812539be0>
+
+    @pytest.mark.parametrize("law", [None, FiniteJ2Hencky(K, G, 250.0, 1000.0)], ids=["elastic", "metal"])
+    def test_sh1_a_rigid_turn(law):
+        m = gutter()
+        p = PartHistory(ElasticModel(m, Elastic(E, NU), thin=True), law, large=True)
+        Q = turn(math.radians(100.0), [1.0, 2.0, -0.5])
+        u = m.points @ (Q - np.eye(3)).T + [30.0, -20.0, 5.0]
+        f = np.abs(p.hp.linearize(u.ravel(), TimeStep(0.0, 1.0))[0]).max() / (E * 2.0)
+        out = []
+        for q in (np.eye(3), Q):
+            a = ElasticModel(m, Elastic(E, NU), thin=True).fix("left", value=lambda x, q=q: x @ (q - np.eye(3)).T, case="turn")
+            a.traction("right", q @ np.array([0.0, 4.0, 12.0]), case="F")
+            s = PartHistory(a, law, large=True).run({"turn": Course([0, 1], [0, 1]) if q is Q else 0.0, "F": Course([1, 2], [0, 1])} if q is Q else {
+                "F": Course([1, 2], [0, 1])}, 0.02 if q is Q else 0.25, {"end": 2.0})
+>           out.append((s.displacement("end") + m.points) @ q)
+                        ^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_shells_shapes_stresses.py:70:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/toporlogy/fem/mesh/model.py:1339: in displacement
+    return np.asarray(self.U[:self.model.n, self._c(case)].reshape(-1, self.model.dim))
+                                            ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = HistorySolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f781255f4d0>, names=['last state, t = 1.3745...43749994657, -2476.095223203265, 10940.679805922715, -3646.8932686663957]}, 'outside': ()}], beyond=None, settled=None)
+case = 'end'
+
+    def _c(self, case: str | None) -> int:
+        if case is None:
+            return 0
+        if case not in self.names:
+>           raise ModelError(f"no load case {case!r}; there are {', '.join(self.names)}")
+E           toporlogy.fem.mesh.model.ModelError: no load case 'end'; there are last state, t = 1.37451
+
+src/toporlogy/fem/mesh/model.py:1334: ModelError
+_______________________ test_rs2_what_a_free_strip_keeps _______________________
+
+    def test_rs2_what_a_free_strip_keeps():
+        m = rectangle(40, 6, 400.0, 40.0, "Q9", origin=(-200.0, -20.0))
+        a = ElasticModel(m, Elastic(E, NU))
+        for name, comp in ((0.0, "all"), (200.0, "y")):
+            a.fix(lambda x, c=name: np.hypot(x[:, 0] - c, x[:, 1]) < 1e-9, comp)
+>       s = PartHistory(a, residual=along(lambda y: 100.0 * (0.3 + 0.5 * y / 20.0 + (y / 20.0) ** 2 - 1.0 / 3.0))).run({"load": 0.0}, 1.0, {"end": 1.0})
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_shells_shapes_stresses.py:312:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <toporlogy.fem.mesh.part_history.PartHistory object at 0x7f781275eb70>
+courses = {'load': 0.0}, step = 1.0, report = {'end': 1.0}, smallest = None
+tol = 1e-10, max_iter = 25, say = None, beyond = None
+
+    def run(self, courses: Mapping[str, Course | float], step: float, report: Mapping[str, float],
+            smallest: float | None = None, tol: float = 1e-10, max_iter: int = 25,
+            say: Callable[[str], None] | None = None, beyond: Beyond | None = None) -> HistorySolution:
+        """From the present state through the times of ``report`` (name → time) with steps of at most ``step``; module
+        notes. ``courses``: load case → :class:`Course` or a constant factor, one for every case of the model. ``tol``:
+        largest residual over the largest force. ``beyond``: what comes after that."""
+        unknown, missing = sorted(set(courses) - set(self.cases)), [c for c in self.cases if c not in courses]
+        if unknown or missing:
+            what = f"no load case {unknown[0]!r}" if unknown else f"the load case {missing[0]!r} has no course"
+            raise ModelError(f"{what}; there are {', '.join(self.cases)}")
+        self.courses = [_course(courses[c]) for c in self.cases]
+        if self.before is not None and self.settled is None and report:
+            self._settle(max(report.values()), tol, max_iter)
+        start = self.t
+        if not report or not min(report.values()) > start:
+            raise ModelError(f"the times to report come after the present one, {start:g}")
+        end = max(report.values())
+        if not step > 0.0:
+            raise ModelError("a history needs steps > 0")
+        if beyond is not None:
+            self._can_go_on(beyond, report)
+        events = np.unique([*report.values(), *(t for c in self.courses for t in c.times if start < t < end)])
+        events = events[np.concatenate([[True], np.diff(events) > 1e-12 * end])]
+        states: dict[str, PartState] = {}
+        latest: list[Any] = []
+        path, stopped = HistoryPath(True, start), ""
+
+        def at(t: float) -> dict[str, Any]:
+            asked = any(abs(t - v) <= 1e-12 * end for v in report.values())
+            return {**self._at(self.courses, t), "stability": asked}
+
+        def watch(t: float, r: StepResult) -> None:
+            free = self._at(self.courses, t).get("free_strain")
+            work = self._account(r, free)
+            latest[:] = [t, r, work]
+            self.log.append(self._row(t, r, work))
+            for name, v in report.items():
+                if abs(t - v) <= 1e-12 * end:
+                    states[name] = self._state(t, r, work)
+            tell()
+
+        def tell(more: str = "") -> None:
+            if say is not None:
+                q = self.log[-1]
+                say(f"t = {q['t']:.6g}{more}: {q['iterations']} iterations, displacement {q['displacement']:.5g}, "
+                    f"von Mises {q['von Mises']:.5g}")
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SmallStrainWarning)                           # the log has what is outside
+            for t in events.tolist():
+                before = len(self.log)
+                path = self.hp.advance(t, min(step, t - self.t), at, dt_min=smallest, keep="last", watch=watch,
+                                       tol=tol, max_iter=max_iter, energy=True)
+                self._rejections(path, before)
+                if not path.ok:
+                    stopped = path.reason
+                    break
+        found: Path | None = None
+        if beyond is not None and (latest or not stopped):
+            found = self._beyond(beyond, step, states, self._state(*latest), tol, tell)
+        elif stopped:
+            if not latest:
+>               raise ModelError(f"the history does not get beyond t = {start:g}: {stopped}")
+E               toporlogy.fem.mesh.model.ModelError: the history does not get beyond t = 1e-09: step to t = 0.0009765634990234375: line search: no acceptable step (merit did not decrease)
+
+src/toporlogy/fem/mesh/part_history.py:791: ModelError
+_________________________ test_rs4_energy_and_going_on _________________________
+
+    def test_rs4_energy_and_going_on():
+        s = panel(2.0, (4, 4, 2), WELD).run({"push": ONCE}, 0.05, {"half": 0.5, "end": 1.0})
+        print("RS4 energy", s.imbalance("half"), s.imbalance("end"), s.settled)
+        assert max(s.imbalance("half"), s.imbalance("end")) < 5e-3 and s.log[-1]["plastic strain"] > 1e-3
+        p = panel(2.0, (4, 4, 2), WELD)
+        p.run({"push": ONCE}, 0.05, {"half": 0.5})
+        q = panel(2.0, (4, 4, 2), WELD).restore({k: np.array(v) for k, v in p.checkpoint().items()})
+        t = q.run({"push": ONCE}, 0.05, {"end": 1.0})
+        assert t.settled == s.settled
+>       assert np.abs(t.displacement("end") - s.displacement("end")).max() < 1e-12 * np.abs(s.displacement("end")).max()
+E       AssertionError: assert np.float64(1.0101253167249524e-10) < (1e-12 * np.float64(18.658115792141096))
+E        +  where np.float64(1.0101253167249524e-10) = <built-in method max of numpy.ndarray object at 0x7f780e377cf0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f780e377cf0> = array([[0.00000000e+00, 0.00000000e+00, 1.75219839e-11],\n       [0.00000000e+00, 0.00000000e+00, 1.37418965e-11],\n       [0.00000000e+00, 0.00000000e+00, 1.35464973e-11],\n       [0.00000000e+00, 3.18817021e-13, 2.15543139e-11],\n       [0.00000000e+00, 1.16803789e-12, 1.76072490e-11],\n       [0.00000000e+00, 2.10650941e-12, 1.70814474e-11],\n       [0.00000000e+00, 4.26741975e-13, 3.89626109e-11],\n       [0.00000000e+00, 1.14611098e-12, 3.62945229e-11],\n       [0.00000000e+00, 2.98505665e-12, 3.60085295e-11],\n       [0.00000000e+00, 2.43871590e-12, 3.65609765e-11],\n       [0.00000000e+00, 1.02268194e-12, 3.48112650e-11],\n       [0.00000000e+00, 7.55950857e-13, 3.42250672e-11],\n       [0.00000000e+00, 1.80642168e-11, 1.99225705e-12],\n       [0.00000000e+00, 1.40200629e-11, 0.00000000e+00],\n       [0.00000000e+00, 1.02526876e-11, 1.16293086e-12],\n       [2.06945572e-11, 0.00000000e+00, 7.33209049e-11],\n       [1.11402554e-11, 0.00000000e+00, 7.61239960e-11],\n       [2.08674744e-12, 0.00000000e+00, 7.70281616e-11],\n       [2.46443976e-11, 2.20358454e-13, 7.35607131e-11],\n       [1.43556833e-11, 7.47457651e-14, 7.60351782e-11],\n       [4.88137308e-12, 9.87543380e-14, 7.67634845e-11],\n ...,\n       [6.42375042e-13, 1.87100335e-13, 2.18791651e-11],\n       [4.10471657e-12, 1.81363952e-12, 2.17970086e-11],\n       [7.66053887e-12, 3.84092758e-12, 2.19175789e-11],\n       [2.97539771e-14, 6.90766671e-13, 5.53409315e-15],\n       [2.93098879e-14, 2.19516072e-12, 0.00000000e+00],\n       [1.55431223e-14, 3.69962394e-12, 7.37851620e-14],\n       [0.00000000e+00, 0.00000000e+00, 9.00200053e-14],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00, 3.97633315e-13],\n       [0.00000000e+00, 9.67854269e-13, 6.22982568e-14],\n       [0.00000000e+00, 1.07125420e-12, 0.00000000e+00],\n       [0.00000000e+00, 9.81031228e-13, 6.55385468e-13],\n       [0.00000000e+00, 2.56933363e-13, 5.09360349e-14],\n       [0.00000000e+00, 3.34725303e-13, 0.00000000e+00],\n       [0.00000000e+00, 2.20753971e-13, 3.50441898e-13],\n       [0.00000000e+00, 1.96390126e-12, 2.58472172e-14],\n       [0.00000000e+00, 1.91728577e-12, 0.00000000e+00],\n       [0.00000000e+00, 2.16400509e-12, 2.98750608e-13],\n       [0.00000000e+00, 2.88749580e-12, 6.85822926e-14],\n       [0.00000000e+00, 2.96704328e-12, 0.00000000e+00],\n       [0.00000000e+00, 2.85452217e-12, 1.51554930e-14]]).max
+E        +      where array([[0.00000000e+00, 0.00000000e+00, 1.75219839e-11],\n       [0.00000000e+00, 0.00000000e+00, 1.37418965e-11],\n       [0.00000000e+00, 0.00000000e+00, 1.35464973e-11],\n       [0.00000000e+00, 3.18817021e-13, 2.15543139e-11],\n       [0.00000000e+00, 1.16803789e-12, 1.76072490e-11],\n       [0.00000000e+00, 2.10650941e-12, 1.70814474e-11],\n       [0.00000000e+00, 4.26741975e-13, 3.89626109e-11],\n       [0.00000000e+00, 1.14611098e-12, 3.62945229e-11],\n       [0.00000000e+00, 2.98505665e-12, 3.60085295e-11],\n       [0.00000000e+00, 2.43871590e-12, 3.65609765e-11],\n       [0.00000000e+00, 1.02268194e-12, 3.48112650e-11],\n       [0.00000000e+00, 7.55950857e-13, 3.42250672e-11],\n       [0.00000000e+00, 1.80642168e-11, 1.99225705e-12],\n       [0.00000000e+00, 1.40200629e-11, 0.00000000e+00],\n       [0.00000000e+00, 1.02526876e-11, 1.16293086e-12],\n       [2.06945572e-11, 0.00000000e+00, 7.33209049e-11],\n       [1.11402554e-11, 0.00000000e+00, 7.61239960e-11],\n       [2.08674744e-12, 0.00000000e+00, 7.70281616e-11],\n       [2.46443976e-11, 2.20358454e-13, 7.35607131e-11],\n       [1.43556833e-11, 7.47457651e-14, 7.60351782e-11],\n       [4.88137308e-12, 9.87543380e-14, 7.67634845e-11],\n ...,\n       [6.42375042e-13, 1.87100335e-13, 2.18791651e-11],\n       [4.10471657e-12, 1.81363952e-12, 2.17970086e-11],\n       [7.66053887e-12, 3.84092758e-12, 2.19175789e-11],\n       [2.97539771e-14, 6.90766671e-13, 5.53409315e-15],\n       [2.93098879e-14, 2.19516072e-12, 0.00000000e+00],\n       [1.55431223e-14, 3.69962394e-12, 7.37851620e-14],\n       [0.00000000e+00, 0.00000000e+00, 9.00200053e-14],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00, 3.97633315e-13],\n       [0.00000000e+00, 9.67854269e-13, 6.22982568e-14],\n       [0.00000000e+00, 1.07125420e-12, 0.00000000e+00],\n       [0.00000000e+00, 9.81031228e-13, 6.55385468e-13],\n       [0.00000000e+00, 2.56933363e-13, 5.09360349e-14],\n       [0.00000000e+00, 3.34725303e-13, 0.00000000e+00],\n       [0.00000000e+00, 2.20753971e-13, 3.50441898e-13],\n       [0.00000000e+00, 1.96390126e-12, 2.58472172e-14],\n       [0.00000000e+00, 1.91728577e-12, 0.00000000e+00],\n       [0.00000000e+00, 2.16400509e-12, 2.98750608e-13],\n       [0.00000000e+00, 2.88749580e-12, 6.85822926e-14],\n       [0.00000000e+00, 2.96704328e-12, 0.00000000e+00],\n       [0.00000000e+00, 2.85452217e-12, 1.51554930e-14]]) = <ufunc 'absolute'>((array([[ 0.00000000e+00,  0.00000000e+00,  1.85920380e+01],\n       [ 0.00000000e+00,  0.00000000e+00,  1.86581158e+01],\n       [ 0.00000000e+00,  0.00000000e+00,  1.86439834e+01],\n       [ 0.00000000e+00,  5.35492437e-03,  1.79433334e+01],\n       [ 0.00000000e+00,  1.11419557e-01,  1.80109331e+01],\n       [ 0.00000000e+00,  2.14463967e-01,  1.79962970e+01],\n       [ 0.00000000e+00, -1.18121186e-01,  1.52834783e+01],\n       [ 0.00000000e+00,  2.08527250e-01,  1.53466901e+01],\n       [ 0.00000000e+00,  5.29338366e-01,  1.53257380e+01],\n       [ 0.00000000e+00, -4.90265967e-01,  9.42455348e+00],\n       [ 0.00000000e+00,  1.32041061e-01,  9.45223535e+00],\n       [ 0.00000000e+00,  7.43844080e-01,  9.41955693e+00],\n       [ 0.00000000e+00, -1.15730404e+00,  2.36861721e-02],\n       [ 0.00000000e+00, -2.74223366e-01,  0.00000000e+00],\n       [ 0.00000000e+00,  6.06084130e-01, -5.01982387e-02],\n       [-8.63010855e-01,  0.00000000e+00,  1.53363519e+01],\n       [-3.28349024e-01,  0.00000000e+00,  1.53094133e+01],\n       [ 2.04056557e-01,  0.00000000e+00,  1.52764291e+01],\n       [-8.98349544e-01, -3.17553495e-02,  1.47410914e+01],\n       [-3.72183177e-01,  6.31945879e-02,  1.47167963e+01]...      [-1.36265277e+00,  6.23234418e-02,  1.04336994e+00],\n       [-1.19660741e+00,  1.41532602e-01,  1.04820268e+00],\n       [-1.44321025e+00, -1.18577758e-03, -8.48214343e-04],\n       [-1.44110629e+00,  8.69616125e-02,  0.00000000e+00],\n       [-1.43902267e+00,  1.75923571e-01,  1.74550020e-03],\n       [-1.50000000e+00,  0.00000000e+00, -3.69685135e-03],\n       [-1.50000000e+00,  0.00000000e+00,  0.00000000e+00],\n       [-1.50000000e+00,  0.00000000e+00,  5.58632097e-02],\n       [-1.50000000e+00,  1.66322640e-02, -3.31121462e-03],\n       [-1.50000000e+00,  1.71265151e-02,  0.00000000e+00],\n       [-1.50000000e+00,  1.85072096e-02,  4.93305003e-02],\n       [-1.50000000e+00,  4.64072236e-02, -1.72871519e-03],\n       [-1.50000000e+00,  4.63843108e-02,  0.00000000e+00],\n       [-1.50000000e+00,  4.85879312e-02,  3.23101812e-02],\n       [-1.50000000e+00,  7.97662609e-02, -3.08729500e-04],\n       [-1.50000000e+00,  8.14477618e-02,  0.00000000e+00],\n       [-1.50000000e+00,  8.34154693e-02,  1.15148675e-02],\n       [-1.50000000e+00,  1.03108115e-01, -9.84952324e-04],\n       [-1.50000000e+00,  1.03786260e-01,  0.00000000e+00],\n       [-1.50000000e+00,  1.05695467e-01, -1.27695324e-04]]) - array([[ 0.00000000e+00,  0.00000000e+00,  1.85920380e+01],\n       [ 0.00000000e+00,  0.00000000e+00,  1.86581158e+01],\n       [ 0.00000000e+00,  0.00000000e+00,  1.86439834e+01],\n       [ 0.00000000e+00,  5.35492437e-03,  1.79433334e+01],\n       [ 0.00000000e+00,  1.11419557e-01,  1.80109331e+01],\n       [ 0.00000000e+00,  2.14463967e-01,  1.79962970e+01],\n       [ 0.00000000e+00, -1.18121186e-01,  1.52834783e+01],\n       [ 0.00000000e+00,  2.08527250e-01,  1.53466901e+01],\n       [ 0.00000000e+00,  5.29338366e-01,  1.53257380e+01],\n       [ 0.00000000e+00, -4.90265967e-01,  9.42455348e+00],\n       [ 0.00000000e+00,  1.32041061e-01,  9.45223535e+00],\n       [ 0.00000000e+00,  7.43844080e-01,  9.41955693e+00],\n       [ 0.00000000e+00, -1.15730404e+00,  2.36861721e-02],\n       [ 0.00000000e+00, -2.74223366e-01,  0.00000000e+00],\n       [ 0.00000000e+00,  6.06084130e-01, -5.01982387e-02],\n       [-8.63010855e-01,  0.00000000e+00,  1.53363519e+01],\n       [-3.28349024e-01,  0.00000000e+00,  1.53094133e+01],\n       [ 2.04056557e-01,  0.00000000e+00,  1.52764291e+01],\n       [-8.98349544e-01, -3.17553495e-02,  1.47410914e+01],\n       [-3.72183177e-01,  6.31945879e-02,  1.47167963e+01]...      [-1.36265277e+00,  6.23234418e-02,  1.04336994e+00],\n       [-1.19660741e+00,  1.41532602e-01,  1.04820268e+00],\n       [-1.44321025e+00, -1.18577758e-03, -8.48214343e-04],\n       [-1.44110629e+00,  8.69616125e-02,  0.00000000e+00],\n       [-1.43902267e+00,  1.75923571e-01,  1.74550020e-03],\n       [-1.50000000e+00,  0.00000000e+00, -3.69685135e-03],\n       [-1.50000000e+00,  0.00000000e+00,  0.00000000e+00],\n       [-1.50000000e+00,  0.00000000e+00,  5.58632097e-02],\n       [-1.50000000e+00,  1.66322640e-02, -3.31121462e-03],\n       [-1.50000000e+00,  1.71265151e-02,  0.00000000e+00],\n       [-1.50000000e+00,  1.85072096e-02,  4.93305003e-02],\n       [-1.50000000e+00,  4.64072236e-02, -1.72871519e-03],\n       [-1.50000000e+00,  4.63843108e-02,  0.00000000e+00],\n       [-1.50000000e+00,  4.85879312e-02,  3.23101812e-02],\n       [-1.50000000e+00,  7.97662609e-02, -3.08729500e-04],\n       [-1.50000000e+00,  8.14477618e-02,  0.00000000e+00],\n       [-1.50000000e+00,  8.34154693e-02,  1.15148675e-02],\n       [-1.50000000e+00,  1.03108115e-01, -9.84952324e-04],\n       [-1.50000000e+00,  1.03786260e-01,  0.00000000e+00],\n       [-1.50000000e+00,  1.05695467e-01, -1.27695324e-04]])))
+E        +        where <ufunc 'absolute'> = np.abs
+E        +        and   array([[ 0.00000000e+00,  0.00000000e+00,  1.85920380e+01],\n       [ 0.00000000e+00,  0.00000000e+00,  1.86581158e+01],\n       [ 0.00000000e+00,  0.00000000e+00,  1.86439834e+01],\n       [ 0.00000000e+00,  5.35492437e-03,  1.79433334e+01],\n       [ 0.00000000e+00,  1.11419557e-01,  1.80109331e+01],\n       [ 0.00000000e+00,  2.14463967e-01,  1.79962970e+01],\n       [ 0.00000000e+00, -1.18121186e-01,  1.52834783e+01],\n       [ 0.00000000e+00,  2.08527250e-01,  1.53466901e+01],\n       [ 0.00000000e+00,  5.29338366e-01,  1.53257380e+01],\n       [ 0.00000000e+00, -4.90265967e-01,  9.42455348e+00],\n       [ 0.00000000e+00,  1.32041061e-01,  9.45223535e+00],\n       [ 0.00000000e+00,  7.43844080e-01,  9.41955693e+00],\n       [ 0.00000000e+00, -1.15730404e+00,  2.36861721e-02],\n       [ 0.00000000e+00, -2.74223366e-01,  0.00000000e+00],\n       [ 0.00000000e+00,  6.06084130e-01, -5.01982387e-02],\n       [-8.63010855e-01,  0.00000000e+00,  1.53363519e+01],\n       [-3.28349024e-01,  0.00000000e+00,  1.53094133e+01],\n       [ 2.04056557e-01,  0.00000000e+00,  1.52764291e+01],\n       [-8.98349544e-01, -3.17553495e-02,  1.47410914e+01],\n       [-3.72183177e-01,  6.31945879e-02,  1.47167963e+01]...      [-1.36265277e+00,  6.23234418e-02,  1.04336994e+00],\n       [-1.19660741e+00,  1.41532602e-01,  1.04820268e+00],\n       [-1.44321025e+00, -1.18577758e-03, -8.48214343e-04],\n       [-1.44110629e+00,  8.69616125e-02,  0.00000000e+00],\n       [-1.43902267e+00,  1.75923571e-01,  1.74550020e-03],\n       [-1.50000000e+00,  0.00000000e+00, -3.69685135e-03],\n       [-1.50000000e+00,  0.00000000e+00,  0.00000000e+00],\n       [-1.50000000e+00,  0.00000000e+00,  5.58632097e-02],\n       [-1.50000000e+00,  1.66322640e-02, -3.31121462e-03],\n       [-1.50000000e+00,  1.71265151e-02,  0.00000000e+00],\n       [-1.50000000e+00,  1.85072096e-02,  4.93305003e-02],\n       [-1.50000000e+00,  4.64072236e-02, -1.72871519e-03],\n       [-1.50000000e+00,  4.63843108e-02,  0.00000000e+00],\n       [-1.50000000e+00,  4.85879312e-02,  3.23101812e-02],\n       [-1.50000000e+00,  7.97662609e-02, -3.08729500e-04],\n       [-1.50000000e+00,  8.14477618e-02,  0.00000000e+00],\n       [-1.50000000e+00,  8.34154693e-02,  1.15148675e-02],\n       [-1.50000000e+00,  1.03108115e-01, -9.84952324e-04],\n       [-1.50000000e+00,  1.03786260e-01,  0.00000000e+00],\n       [-1.50000000e+00,  1.05695467e-01, -1.27695324e-04]]) = displacement('end')
+E        +          where displacement = HistorySolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f780e378190>, names=['end'], U=array([[ 0.00000000e+00],\n       [ 0.00000000e+00],\n       [ 1.85920380e+01],\n       [ 0.00000000e+00],\n       [ 0.00000000e+00],\n       [ 1.86581158e+01],\n       [ 0.00000000e+00],\n       [ 0.00000000e+00],\n       [ 1.86439834e+01],\n       [ 0.00000000e+00],\n       [ 5.35492437e-03],\n       [ 1.79433334e+01],\n       [ 0.00000000e+00],\n       [ 1.11419557e-01],\n       [ 1.80109331e+01],\n       [ 0.00000000e+00],\n       [ 2.14463967e-01],\n       [ 1.79962970e+01],\n       [ 0.00000000e+00],\n       [-1.18121186e-01],\n       [ 1.52834783e+01],\n       [ 0.00000000e+00],\n       [ 2.08527250e-01],\n       [ 1.53466901e+01],\n       [ 0.00000000e+00],\n       [ 5.29338366e-01],\n       [ 1.53257380e+01],\n       [ 0.00000000e+00],\n       [-4.90265967e-01],\n       [ 9.42455348e+00],\n       [ 0.00000000e+00],\n       [ 1.32041061e-01],\n       [ 9.45223535e+00],\n       [ 0.00000000e+00],\n       [ 7.43844080e-01],\n       [ 9.41955693e+00],\n       [ 0.00000000e+00],\n       [-1.15730404e+00],\n       [ 2.36861721e-02],\n       [ 0.00000000e+00],\n       [-2.74223366e-01],\n       [ 0.00000000e+00],\n ...nd': [0.0, 0.0, 12647.111649130966, 1845629.2325646789, -3143755.77818273, 0.0], 'side': [0.0, 0.0, -12647.111649746701, -3159590.066827043, 526430.9734591424, 0.0], 'right': [-426493.55635572446, 0.0, 0.0, 0.0, -1080686.6202442946, 52570775.769320145]}, 'outside': ()}, {'t': 1.0, 'iterations': 3, 'start': 'secant', 'residual': 1.0190242382765792e-11, 'rejected': 0, 'displacement': 18.658115792154838, 'von Mises': 267.41840144288443, 'plastic strain': 0.01714853602526667, 'loads': 0.0, 'supports': 667684.6923941082, 'expansion': 0.0, 'stored': 104444.2688717026, 'dissipated': 564909.9666384785, 'reactions': {'left': [421723.4341457611, 0.0, 0.0, 0.0, 3787149.676050797, -62613544.10829923], 'bottom': [0.0, -2.8230715543031693e-09, 0.0, 1383450.6598156756, 0.0, 10759867.220744783], 'end': [0.0, 0.0, 13077.413093041816, 1883258.747089446, -3249737.1536208913, 0.0], 'side': [0.0, 0.0, -13077.413094409381, -3266709.4071631636, 561124.6942104371, 0.0], 'right': [-421723.43414571875, 0.0, 0.0, 0.0, -1098537.2163797792, 51853676.88755275]}, 'outside': ()}], beyond=None, settled=Settled(given=60.0, left=61.1978498117256, changed=0.05380913287887835, moved=0.05542202988173639, plastic=0.0)).displacement
+E        +        and   array([[ 0.00000000e+00,  0.00000000e+00,  1.85920380e+01],\n       [ 0.00000000e+00,  0.00000000e+00,  1.86581158e+01],\n       [ 0.00000000e+00,  0.00000000e+00,  1.86439834e+01],\n       [ 0.00000000e+00,  5.35492437e-03,  1.79433334e+01],\n       [ 0.00000000e+00,  1.11419557e-01,  1.80109331e+01],\n       [ 0.00000000e+00,  2.14463967e-01,  1.79962970e+01],\n       [ 0.00000000e+00, -1.18121186e-01,  1.52834783e+01],\n       [ 0.00000000e+00,  2.08527250e-01,  1.53466901e+01],\n       [ 0.00000000e+00,  5.29338366e-01,  1.53257380e+01],\n       [ 0.00000000e+00, -4.90265967e-01,  9.42455348e+00],\n       [ 0.00000000e+00,  1.32041061e-01,  9.45223535e+00],\n       [ 0.00000000e+00,  7.43844080e-01,  9.41955693e+00],\n       [ 0.00000000e+00, -1.15730404e+00,  2.36861721e-02],\n       [ 0.00000000e+00, -2.74223366e-01,  0.00000000e+00],\n       [ 0.00000000e+00,  6.06084130e-01, -5.01982387e-02],\n       [-8.63010855e-01,  0.00000000e+00,  1.53363519e+01],\n       [-3.28349024e-01,  0.00000000e+00,  1.53094133e+01],\n       [ 2.04056557e-01,  0.00000000e+00,  1.52764291e+01],\n       [-8.98349544e-01, -3.17553495e-02,  1.47410914e+01],\n       [-3.72183177e-01,  6.31945879e-02,  1.47167963e+01]...      [-1.36265277e+00,  6.23234418e-02,  1.04336994e+00],\n       [-1.19660741e+00,  1.41532602e-01,  1.04820268e+00],\n       [-1.44321025e+00, -1.18577758e-03, -8.48214343e-04],\n       [-1.44110629e+00,  8.69616125e-02,  0.00000000e+00],\n       [-1.43902267e+00,  1.75923571e-01,  1.74550020e-03],\n       [-1.50000000e+00,  0.00000000e+00, -3.69685135e-03],\n       [-1.50000000e+00,  0.00000000e+00,  0.00000000e+00],\n       [-1.50000000e+00,  0.00000000e+00,  5.58632097e-02],\n       [-1.50000000e+00,  1.66322640e-02, -3.31121462e-03],\n       [-1.50000000e+00,  1.71265151e-02,  0.00000000e+00],\n       [-1.50000000e+00,  1.85072096e-02,  4.93305003e-02],\n       [-1.50000000e+00,  4.64072236e-02, -1.72871519e-03],\n       [-1.50000000e+00,  4.63843108e-02,  0.00000000e+00],\n       [-1.50000000e+00,  4.85879312e-02,  3.23101812e-02],\n       [-1.50000000e+00,  7.97662609e-02, -3.08729500e-04],\n       [-1.50000000e+00,  8.14477618e-02,  0.00000000e+00],\n       [-1.50000000e+00,  8.34154693e-02,  1.15148675e-02],\n       [-1.50000000e+00,  1.03108115e-01, -9.84952324e-04],\n       [-1.50000000e+00,  1.03786260e-01,  0.00000000e+00],\n       [-1.50000000e+00,  1.05695467e-01, -1.27695324e-04]]) = displacement('end')
+E        +          where displacement = HistorySolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f781255e490>, names=['half', 'end'], U=array([[ 0.00000000e+00,  0.00000000e+00],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [ 1.02358354e+01,  1.85920380e+01],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [ 1.02766595e+01,  1.86581158e+01],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [ 1.02736415e+01,  1.86439834e+01],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [-2.87134912e-02,  5.35492437e-03],\n       [ 9.69766935e+00,  1.79433334e+01],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [ 5.86249407e-02,  1.11419557e-01],\n       [ 9.73720897e+00,  1.80109331e+01],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [ 1.44680941e-01,  2.14463967e-01],\n       [ 9.73373239e+00,  1.79962970e+01],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [-1.03166654e-01, -1.18121186e-01],\n       [ 7.84789722e+00,  1.52834783e+01],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [ 1.07882073e-01,  2.08527250e-01],\n       [ 7.87888653e+00,  1.53466901e+01],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [ 3... 'end': [0.0, 0.0, 12647.111649221726, 1845629.2325850634, -3143755.7782052904, 0.0], 'side': [0.0, 0.0, -12647.111649146078, -3159590.0666770134, 526430.9733773435, 0.0], 'right': [-426493.55635607906, 0.0, 0.0, 0.0, -1080686.6202364191, 52570775.769177824]}, 'outside': ()}, {'t': 1.0, 'iterations': 3, 'start': 'secant', 'residual': 8.933683112503884e-12, 'rejected': 0, 'displacement': 18.658115792141096, 'von Mises': 267.4184014432362, 'plastic strain': 0.01714853602563545, 'loads': 0.0, 'supports': 667684.6923952724, 'expansion': 0.0, 'stored': 104444.26887168683, 'dissipated': 564909.966637607, 'reactions': {'left': [421723.4341462214, 0.0, 0.0, 0.0, 3787149.6760396925, -62613544.10831747], 'bottom': [0.0, 1.154985511675477e-07, 0.0, 1383450.6598082797, 0.0, 10759867.220905572], 'end': [0.0, 0.0, 13077.413093787345, 1883258.747215067, -3249737.1538061555, 0.0], 'side': [0.0, 0.0, -13077.413094017833, -3266709.407065392, 561124.694147916, 0.0], 'right': [-421723.4341460776, 0.0, 0.0, 0.0, -1098537.2163715835, 51853676.88740585]}, 'outside': ()}], beyond=None, settled=Settled(given=60.0, left=61.1978498117256, changed=0.05380913287887835, moved=0.05542202988173639, plastic=0.0)).displacement
+E        +  and   np.float64(18.658115792141096) = <built-in method max of numpy.ndarray object at 0x7f780e3751d0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f780e3751d0> = array([[0.00000000e+00, 0.00000000e+00, 1.85920380e+01],\n       [0.00000000e+00, 0.00000000e+00, 1.86581158e+01],\n       [0.00000000e+00, 0.00000000e+00, 1.86439834e+01],\n       [0.00000000e+00, 5.35492437e-03, 1.79433334e+01],\n       [0.00000000e+00, 1.11419557e-01, 1.80109331e+01],\n       [0.00000000e+00, 2.14463967e-01, 1.79962970e+01],\n       [0.00000000e+00, 1.18121186e-01, 1.52834783e+01],\n       [0.00000000e+00, 2.08527250e-01, 1.53466901e+01],\n       [0.00000000e+00, 5.29338366e-01, 1.53257380e+01],\n       [0.00000000e+00, 4.90265967e-01, 9.42455348e+00],\n       [0.00000000e+00, 1.32041061e-01, 9.45223535e+00],\n       [0.00000000e+00, 7.43844080e-01, 9.41955693e+00],\n       [0.00000000e+00, 1.15730404e+00, 2.36861721e-02],\n       [0.00000000e+00, 2.74223366e-01, 0.00000000e+00],\n       [0.00000000e+00, 6.06084130e-01, 5.01982387e-02],\n       [8.63010855e-01, 0.00000000e+00, 1.53363519e+01],\n       [3.28349024e-01, 0.00000000e+00, 1.53094133e+01],\n       [2.04056557e-01, 0.00000000e+00, 1.52764291e+01],\n       [8.98349544e-01, 3.17553495e-02, 1.47410914e+01],\n       [3.72183177e-01, 6.31945879e-02, 1.47167963e+01],\n       [1.51480281e-01, 1.57838847e-01, 1.46839360e+01],\n ...,\n       [1.52881072e+00, 1.65246995e-02, 1.04571632e+00],\n       [1.36265277e+00, 6.23234418e-02, 1.04336994e+00],\n       [1.19660741e+00, 1.41532602e-01, 1.04820268e+00],\n       [1.44321025e+00, 1.18577758e-03, 8.48214343e-04],\n       [1.44110629e+00, 8.69616125e-02, 0.00000000e+00],\n       [1.43902267e+00, 1.75923571e-01, 1.74550020e-03],\n       [1.50000000e+00, 0.00000000e+00, 3.69685135e-03],\n       [1.50000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [1.50000000e+00, 0.00000000e+00, 5.58632097e-02],\n       [1.50000000e+00, 1.66322640e-02, 3.31121462e-03],\n       [1.50000000e+00, 1.71265151e-02, 0.00000000e+00],\n       [1.50000000e+00, 1.85072096e-02, 4.93305003e-02],\n       [1.50000000e+00, 4.64072236e-02, 1.72871519e-03],\n       [1.50000000e+00, 4.63843108e-02, 0.00000000e+00],\n       [1.50000000e+00, 4.85879312e-02, 3.23101812e-02],\n       [1.50000000e+00, 7.97662609e-02, 3.08729500e-04],\n       [1.50000000e+00, 8.14477618e-02, 0.00000000e+00],\n       [1.50000000e+00, 8.34154693e-02, 1.15148675e-02],\n       [1.50000000e+00, 1.03108115e-01, 9.84952324e-04],\n       [1.50000000e+00, 1.03786260e-01, 0.00000000e+00],\n       [1.50000000e+00, 1.05695467e-01, 1.27695324e-04]]).max
+E        +      where array([[0.00000000e+00, 0.00000000e+00, 1.85920380e+01],\n       [0.00000000e+00, 0.00000000e+00, 1.86581158e+01],\n       [0.00000000e+00, 0.00000000e+00, 1.86439834e+01],\n       [0.00000000e+00, 5.35492437e-03, 1.79433334e+01],\n       [0.00000000e+00, 1.11419557e-01, 1.80109331e+01],\n       [0.00000000e+00, 2.14463967e-01, 1.79962970e+01],\n       [0.00000000e+00, 1.18121186e-01, 1.52834783e+01],\n       [0.00000000e+00, 2.08527250e-01, 1.53466901e+01],\n       [0.00000000e+00, 5.29338366e-01, 1.53257380e+01],\n       [0.00000000e+00, 4.90265967e-01, 9.42455348e+00],\n       [0.00000000e+00, 1.32041061e-01, 9.45223535e+00],\n       [0.00000000e+00, 7.43844080e-01, 9.41955693e+00],\n       [0.00000000e+00, 1.15730404e+00, 2.36861721e-02],\n       [0.00000000e+00, 2.74223366e-01, 0.00000000e+00],\n       [0.00000000e+00, 6.06084130e-01, 5.01982387e-02],\n       [8.63010855e-01, 0.00000000e+00, 1.53363519e+01],\n       [3.28349024e-01, 0.00000000e+00, 1.53094133e+01],\n       [2.04056557e-01, 0.00000000e+00, 1.52764291e+01],\n       [8.98349544e-01, 3.17553495e-02, 1.47410914e+01],\n       [3.72183177e-01, 6.31945879e-02, 1.47167963e+01],\n       [1.51480281e-01, 1.57838847e-01, 1.46839360e+01],\n ...,\n       [1.52881072e+00, 1.65246995e-02, 1.04571632e+00],\n       [1.36265277e+00, 6.23234418e-02, 1.04336994e+00],\n       [1.19660741e+00, 1.41532602e-01, 1.04820268e+00],\n       [1.44321025e+00, 1.18577758e-03, 8.48214343e-04],\n       [1.44110629e+00, 8.69616125e-02, 0.00000000e+00],\n       [1.43902267e+00, 1.75923571e-01, 1.74550020e-03],\n       [1.50000000e+00, 0.00000000e+00, 3.69685135e-03],\n       [1.50000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [1.50000000e+00, 0.00000000e+00, 5.58632097e-02],\n       [1.50000000e+00, 1.66322640e-02, 3.31121462e-03],\n       [1.50000000e+00, 1.71265151e-02, 0.00000000e+00],\n       [1.50000000e+00, 1.85072096e-02, 4.93305003e-02],\n       [1.50000000e+00, 4.64072236e-02, 1.72871519e-03],\n       [1.50000000e+00, 4.63843108e-02, 0.00000000e+00],\n       [1.50000000e+00, 4.85879312e-02, 3.23101812e-02],\n       [1.50000000e+00, 7.97662609e-02, 3.08729500e-04],\n       [1.50000000e+00, 8.14477618e-02, 0.00000000e+00],\n       [1.50000000e+00, 8.34154693e-02, 1.15148675e-02],\n       [1.50000000e+00, 1.03108115e-01, 9.84952324e-04],\n       [1.50000000e+00, 1.03786260e-01, 0.00000000e+00],\n       [1.50000000e+00, 1.05695467e-01, 1.27695324e-04]]) = <ufunc 'absolute'>(array([[ 0.00000000e+00,  0.00000000e+00,  1.85920380e+01],\n       [ 0.00000000e+00,  0.00000000e+00,  1.86581158e+01],\n       [ 0.00000000e+00,  0.00000000e+00,  1.86439834e+01],\n       [ 0.00000000e+00,  5.35492437e-03,  1.79433334e+01],\n       [ 0.00000000e+00,  1.11419557e-01,  1.80109331e+01],\n       [ 0.00000000e+00,  2.14463967e-01,  1.79962970e+01],\n       [ 0.00000000e+00, -1.18121186e-01,  1.52834783e+01],\n       [ 0.00000000e+00,  2.08527250e-01,  1.53466901e+01],\n       [ 0.00000000e+00,  5.29338366e-01,  1.53257380e+01],\n       [ 0.00000000e+00, -4.90265967e-01,  9.42455348e+00],\n       [ 0.00000000e+00,  1.32041061e-01,  9.45223535e+00],\n       [ 0.00000000e+00,  7.43844080e-01,  9.41955693e+00],\n       [ 0.00000000e+00, -1.15730404e+00,  2.36861721e-02],\n       [ 0.00000000e+00, -2.74223366e-01,  0.00000000e+00],\n       [ 0.00000000e+00,  6.06084130e-01, -5.01982387e-02],\n       [-8.63010855e-01,  0.00000000e+00,  1.53363519e+01],\n       [-3.28349024e-01,  0.00000000e+00,  1.53094133e+01],\n       [ 2.04056557e-01,  0.00000000e+00,  1.52764291e+01],\n       [-8.98349544e-01, -3.17553495e-02,  1.47410914e+01],\n       [-3.72183177e-01,  6.31945879e-02,  1.47167963e+01]...      [-1.36265277e+00,  6.23234418e-02,  1.04336994e+00],\n       [-1.19660741e+00,  1.41532602e-01,  1.04820268e+00],\n       [-1.44321025e+00, -1.18577758e-03, -8.48214343e-04],\n       [-1.44110629e+00,  8.69616125e-02,  0.00000000e+00],\n       [-1.43902267e+00,  1.75923571e-01,  1.74550020e-03],\n       [-1.50000000e+00,  0.00000000e+00, -3.69685135e-03],\n       [-1.50000000e+00,  0.00000000e+00,  0.00000000e+00],\n       [-1.50000000e+00,  0.00000000e+00,  5.58632097e-02],\n       [-1.50000000e+00,  1.66322640e-02, -3.31121462e-03],\n       [-1.50000000e+00,  1.71265151e-02,  0.00000000e+00],\n       [-1.50000000e+00,  1.85072096e-02,  4.93305003e-02],\n       [-1.50000000e+00,  4.64072236e-02, -1.72871519e-03],\n       [-1.50000000e+00,  4.63843108e-02,  0.00000000e+00],\n       [-1.50000000e+00,  4.85879312e-02,  3.23101812e-02],\n       [-1.50000000e+00,  7.97662609e-02, -3.08729500e-04],\n       [-1.50000000e+00,  8.14477618e-02,  0.00000000e+00],\n       [-1.50000000e+00,  8.34154693e-02,  1.15148675e-02],\n       [-1.50000000e+00,  1.03108115e-01, -9.84952324e-04],\n       [-1.50000000e+00,  1.03786260e-01,  0.00000000e+00],\n       [-1.50000000e+00,  1.05695467e-01, -1.27695324e-04]]))
+E        +        where <ufunc 'absolute'> = np.abs
+E        +        and   array([[ 0.00000000e+00,  0.00000000e+00,  1.85920380e+01],\n       [ 0.00000000e+00,  0.00000000e+00,  1.86581158e+01],\n       [ 0.00000000e+00,  0.00000000e+00,  1.86439834e+01],\n       [ 0.00000000e+00,  5.35492437e-03,  1.79433334e+01],\n       [ 0.00000000e+00,  1.11419557e-01,  1.80109331e+01],\n       [ 0.00000000e+00,  2.14463967e-01,  1.79962970e+01],\n       [ 0.00000000e+00, -1.18121186e-01,  1.52834783e+01],\n       [ 0.00000000e+00,  2.08527250e-01,  1.53466901e+01],\n       [ 0.00000000e+00,  5.29338366e-01,  1.53257380e+01],\n       [ 0.00000000e+00, -4.90265967e-01,  9.42455348e+00],\n       [ 0.00000000e+00,  1.32041061e-01,  9.45223535e+00],\n       [ 0.00000000e+00,  7.43844080e-01,  9.41955693e+00],\n       [ 0.00000000e+00, -1.15730404e+00,  2.36861721e-02],\n       [ 0.00000000e+00, -2.74223366e-01,  0.00000000e+00],\n       [ 0.00000000e+00,  6.06084130e-01, -5.01982387e-02],\n       [-8.63010855e-01,  0.00000000e+00,  1.53363519e+01],\n       [-3.28349024e-01,  0.00000000e+00,  1.53094133e+01],\n       [ 2.04056557e-01,  0.00000000e+00,  1.52764291e+01],\n       [-8.98349544e-01, -3.17553495e-02,  1.47410914e+01],\n       [-3.72183177e-01,  6.31945879e-02,  1.47167963e+01]...      [-1.36265277e+00,  6.23234418e-02,  1.04336994e+00],\n       [-1.19660741e+00,  1.41532602e-01,  1.04820268e+00],\n       [-1.44321025e+00, -1.18577758e-03, -8.48214343e-04],\n       [-1.44110629e+00,  8.69616125e-02,  0.00000000e+00],\n       [-1.43902267e+00,  1.75923571e-01,  1.74550020e-03],\n       [-1.50000000e+00,  0.00000000e+00, -3.69685135e-03],\n       [-1.50000000e+00,  0.00000000e+00,  0.00000000e+00],\n       [-1.50000000e+00,  0.00000000e+00,  5.58632097e-02],\n       [-1.50000000e+00,  1.66322640e-02, -3.31121462e-03],\n       [-1.50000000e+00,  1.71265151e-02,  0.00000000e+00],\n       [-1.50000000e+00,  1.85072096e-02,  4.93305003e-02],\n       [-1.50000000e+00,  4.64072236e-02, -1.72871519e-03],\n       [-1.50000000e+00,  4.63843108e-02,  0.00000000e+00],\n       [-1.50000000e+00,  4.85879312e-02,  3.23101812e-02],\n       [-1.50000000e+00,  7.97662609e-02, -3.08729500e-04],\n       [-1.50000000e+00,  8.14477618e-02,  0.00000000e+00],\n       [-1.50000000e+00,  8.34154693e-02,  1.15148675e-02],\n       [-1.50000000e+00,  1.03108115e-01, -9.84952324e-04],\n       [-1.50000000e+00,  1.03786260e-01,  0.00000000e+00],\n       [-1.50000000e+00,  1.05695467e-01, -1.27695324e-04]]) = displacement('end')
+E        +          where displacement = HistorySolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f781255e490>, names=['half', 'end'], U=array([[ 0.00000000e+00,  0.00000000e+00],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [ 1.02358354e+01,  1.85920380e+01],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [ 1.02766595e+01,  1.86581158e+01],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [ 1.02736415e+01,  1.86439834e+01],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [-2.87134912e-02,  5.35492437e-03],\n       [ 9.69766935e+00,  1.79433334e+01],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [ 5.86249407e-02,  1.11419557e-01],\n       [ 9.73720897e+00,  1.80109331e+01],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [ 1.44680941e-01,  2.14463967e-01],\n       [ 9.73373239e+00,  1.79962970e+01],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [-1.03166654e-01, -1.18121186e-01],\n       [ 7.84789722e+00,  1.52834783e+01],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [ 1.07882073e-01,  2.08527250e-01],\n       [ 7.87888653e+00,  1.53466901e+01],\n       [ 0.00000000e+00,  0.00000000e+00],\n       [ 3... 'end': [0.0, 0.0, 12647.111649221726, 1845629.2325850634, -3143755.7782052904, 0.0], 'side': [0.0, 0.0, -12647.111649146078, -3159590.0666770134, 526430.9733773435, 0.0], 'right': [-426493.55635607906, 0.0, 0.0, 0.0, -1080686.6202364191, 52570775.769177824]}, 'outside': ()}, {'t': 1.0, 'iterations': 3, 'start': 'secant', 'residual': 8.933683112503884e-12, 'rejected': 0, 'displacement': 18.658115792141096, 'von Mises': 267.4184014432362, 'plastic strain': 0.01714853602563545, 'loads': 0.0, 'supports': 667684.6923952724, 'expansion': 0.0, 'stored': 104444.26887168683, 'dissipated': 564909.966637607, 'reactions': {'left': [421723.4341462214, 0.0, 0.0, 0.0, 3787149.6760396925, -62613544.10831747], 'bottom': [0.0, 1.154985511675477e-07, 0.0, 1383450.6598082797, 0.0, 10759867.220905572], 'end': [0.0, 0.0, 13077.413093787345, 1883258.747215067, -3249737.1538061555, 0.0], 'side': [0.0, 0.0, -13077.413094017833, -3266709.407065392, 561124.694147916, 0.0], 'right': [-421723.4341460776, 0.0, 0.0, 0.0, -1098537.2163715835, 51853676.88740585]}, 'outside': ()}], beyond=None, settled=Settled(given=60.0, left=61.1978498117256, changed=0.05380913287887835, moved=0.05542202988173639, plastic=0.0)).displacement
+
+tests/toporlogy/test_shells_shapes_stresses.py:350: AssertionError
+___________________________ test_tl2_a_heated_strut ____________________________
+
+    def test_tl2_a_heated_strut():
+        """Between walls that hold the middle of its ends: α ΔT = π² (a² − a0²)/(4 L²) + (π r/L)² (1 − a0/a)."""
+        L, t, a0 = 100.0, 1.0, 0.1
+        m, at = bent((40, 1, 2), lambda a, b, c: (L * a, 2.0 * b, t * (c - 0.5) + a0 * np.sin(math.pi * a)))
+        middle = np.abs(at[:, 2] - 0.5) < 1e-9
+        picked(m, ends=middle & ((at[:, 0] < 1e-9) | (at[:, 0] > 1 - 1e-9)), mid=middle & (np.abs(at[:, 0] - 0.5) < 1e-9))
+        alpha = 1e-5
+        s = PartHistory(ElasticModel(m, Elastic(E, 0.0, alpha=alpha), thin=True).fix("ends").temperature(300.0, case="hot"), large=True).run(
+            {"hot": ONCE}, 0.05, {f"{k}": k / 10 for k in range(1, 11)})
+        for k in range(1, 11):
+            a = a0 + s.displacement(f"{k}")[m.node_sets["mid"], 2].mean()
+            need = (math.pi ** 2 * (a * a - a0 * a0) / (4 * L * L) + (math.pi / L) ** 2 * t * t / 12.0 * (1.0 - a0 / a)) / alpha
+            print("TL2", 30.0 * k, "a", a, "warmth for it", need)
+            lo, hi = a0, 10.0
+            for _ in range(100):
+                z = 0.5 * (lo + hi)
+                q = (math.pi ** 2 * (z * z - a0 * a0) / (4 * L * L) + (math.pi / L) ** 2 * t * t / 12.0 * (1.0 - a0 / z)) / alpha
+                lo, hi = (z, hi) if q < 30.0 * k else (lo, z)
+>           assert a == pytest.approx(z, rel=0.02)
+E           assert np.float64(-0...8181752271599) == 0.9628806846542635 ± 0.0192576
+E
+E             comparison failed
+E             Obtained: -0.9228181752271599
+E             Expected: 0.9628806846542635 ± 0.0192576
+
+tests/toporlogy/test_shells_shapes_stresses.py:426: AssertionError
+_________________________ test_ms1_between_the_points __________________________
+
+    def test_ms1_between_the_points():
+        rng = np.random.default_rng(4)
+        P = rng.random((400, 3)) * [100.0, 60.0, 20.0]
+        line = np.column_stack([P @ [0.3, -0.2, 1.0] + 5.0, P @ [1.0, 2.0, 3.0]])
+        x = 10.0 + rng.random((300, 3)) * [80.0, 40.0, 5.0]
+        v = Measured(P, line).at(x)
+        assert np.abs(v.values - np.column_stack([x @ [0.3, -0.2, 1.0] + 5.0, x @ [1.0, 2.0, 3.0]])).max() < 1e-9 * 500.0
+        a, b = (q.ravel() for q in np.meshgrid(np.linspace(0, 1, 21), np.linspace(0, 1, 21)))
+        s, t = rng.random((2, 500))
+        c = 0.02 * (rng.random(500) - 0.5)
+
+        def wave(a, b):
+            return (np.sin(2 * math.pi * a) * np.cos(math.pi * b))[:, None]
+
+        def tube(a, b, r=1.0):
+            return np.column_stack([r * np.cos(1.5 * a), r * np.sin(1.5 * a), 2.0 * b])
+        plane = Measured(np.column_stack([a, b, 0 * a]), wave(a, b), True).at(np.column_stack([s, t, c])).values
+        round_ = Measured(tube(a, b), wave(a, b), True).at(tube(s, t, 1.0 + c)).values
+        g = np.linspace(0, 1, 21)
+        bow = Measured(g[:, None], np.sin(2 * math.pi * g)).at(s[:, None]).values
+        off = [np.abs(plane - wave(s, t)).max(), np.abs(round_ - wave(s, t)).max(), np.abs(bow[:, 0] - np.sin(2 * math.pi * s)).max()]
+        print("MS1", off)
+        assert max(off) < 0.01
+>       far = Measured(np.column_stack([a, b, 0 * a]), wave(a, b), True).at([[0.5, 0.5, 0.3], [0.5, 1.4, 0.0], [1.02, 0.5, 0.0]])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_shells_shapes_stresses.py:454:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/toporlogy/fem/mesh/measured.py:90: in at
+    out[part] = np.where(beyond[part][:, None], self.values[first], self._between(y, n))
+                                                                    ^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/measured.py:118: in _between
+    c_ = np.linalg.solve(A, b)
+         ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/numpy/linalg/_linalg.py:463: in solve
+    r = gufunc(a, b, signature=signature)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+err = 'invalid value', flag = 8
+
+    def _raise_linalgerror_singular(err, flag):
+>       raise LinAlgError("Singular matrix")
+E       numpy.linalg.LinAlgError: Singular matrix
+
+/usr/local/lib/python3.13/site-packages/numpy/linalg/_linalg.py:144: LinAlgError
+_______________________________ test_ms2_a_scan ________________________________
+
+    def test_ms2_a_scan():
+        rng = np.random.default_rng(5)
+        m = mesh_outline(Outline(circle((0.0, 0.0), 50.0, "rim")), 8.0, "T6")
+        a = rng.random(400) * 2 * math.pi
+        d = 0.5 * np.cos(3 * a)
+        x, n, h = beside(m, m.facet_sets["rim"], np.column_stack([(50 + d) * np.cos(a), (50 + d) * np.sin(a)]))
+        print("MS2 circle", np.abs(h - d).max() / 0.5)
+        assert np.abs(h - d).max() < 1e-3 * 0.5 and np.abs(n - np.column_stack([np.cos(a), np.sin(a)])).max() < 5e-3
+        q = rectangle(24, 2, 1.0, 1.0, "T6")
+        q = replace(q, points=np.column_stack([(50 + 4 * q.points[:, 1]) * np.sin(1.5 * q.points[:, 0]), (50 + 4 * q.points[:, 1]) * np.cos(1.5 * q.points[:, 0])]))
+        solid = extrude(q, 40.0, 5)
+        a, z = 0.05 + 1.4 * rng.random(400), 40.0 * rng.random(400)
+        d = 0.3 * np.cos(4 * a) * np.sin(math.pi * z / 40)
+        _, n, h = beside(solid, solid.facet_sets["top"], np.column_stack([(54 + d) * np.sin(a), (54 + d) * np.cos(a), z]))
+        print("MS2 cylinder", np.abs(h - d).max() / 0.3)
+>       assert np.abs(h - d).max() < 1e-3 * 0.3
+E       AssertionError: assert np.float64(0.0004978078128957605) < (0.001 * 0.3)
+E        +  where np.float64(0.0004978078128957605) = <built-in method max of numpy.ndarray object at 0x7f780e3851d0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f780e3851d0> = array([2.22681569e-07, 9.96117702e-07, 1.44489098e-06, 1.01749129e-06,\n       4.78972923e-07, 4.22006170e-07, 1.34476713e-06, 3.70482806e-04,\n       1.52333008e-06, 1.57972699e-06, 5.95152636e-07, 8.25224872e-07,\n       8.88039625e-07, 3.69649680e-07, 1.60484681e-06, 2.31995572e-07,\n       1.49975127e-06, 2.15183923e-09, 1.38095393e-07, 1.59153201e-06,\n       1.60685097e-06, 1.59795336e-06, 4.15535661e-14, 4.72854796e-07,\n       1.42003054e-07, 1.41349662e-07, 1.07331367e-06, 1.56230178e-06,\n       4.54209379e-07, 1.54785288e-06, 1.59228205e-06, 1.36442244e-06,\n       4.93251117e-08, 9.56275358e-07, 1.59537644e-06, 3.17684145e-08,\n       8.60089007e-07, 1.01792552e-06, 1.06060665e-06, 1.47129466e-06,\n       1.40494963e-06, 7.02222176e-07, 1.24972742e-06, 6.24329996e-08,\n       7.04356528e-07, 9.13487432e-07, 1.46587934e-06, 1.90034116e-07,\n       8.34047671e-07, 1.60370425e-06, 1.12355526e-06, 8.02970226e-07,\n       6.78883149e-08, 1.49804803e-06, 5.02033054e-08, 2.22113644e-04,\n       1.59886834e-06, 1.19877647e-06, 9.97628578e-07, 9.83271243e-07,\n       1.11816618e-06, 1.01236265e-06, 1.22141447e-06, 9.32318511e-08,\n       5.90834529e-07, 1.25208696e-06, 1.02650367e-06, 1.52854....84957841e-08, 5.41755131e-07, 1.09865539e-06, 4.95608284e-07,\n       1.51645782e-06, 2.22723439e-07, 4.61617893e-07, 1.09550198e-06,\n       1.59699240e-06, 1.40730676e-06, 1.62339180e-07, 3.62739491e-09,\n       1.55892186e-07, 1.33441403e-04, 4.64862195e-04, 2.28262585e-07,\n       9.21947472e-07, 4.83467580e-07, 1.19548381e-06, 1.54089171e-06,\n       3.90043416e-07, 7.90936492e-07, 9.39987353e-07, 1.60800047e-06,\n       1.34822964e-06, 5.99295787e-07, 1.04706469e-06, 1.57083676e-06,\n       1.60897356e-06, 1.86479080e-07, 5.24729399e-07, 7.21912323e-07,\n       5.05706189e-07, 1.55926769e-06, 1.47652833e-06, 1.20313713e-06,\n       8.67791636e-07, 1.40208149e-06, 8.42505189e-07, 1.47732135e-06,\n       1.29063059e-06, 4.59390737e-07, 1.48038017e-06, 1.31450419e-06,\n       5.69011375e-07, 1.07747138e-06, 2.48127546e-07, 3.14737485e-07,\n       9.64558217e-07, 1.00750344e-06, 1.59466119e-06, 1.16747973e-06,\n       1.52968640e-06, 1.60489850e-06, 5.52803228e-07, 3.62246746e-07,\n       6.48028524e-07, 1.34237080e-07, 1.35522771e-06, 1.36574558e-06,\n       1.22305448e-06, 1.60587534e-07, 7.42231088e-09, 5.73288344e-07,\n       8.76460675e-08, 8.74581594e-07, 1.27530255e-06, 1.80412346e-07]).max
+E        +      where array([2.22681569e-07, 9.96117702e-07, 1.44489098e-06, 1.01749129e-06,\n       4.78972923e-07, 4.22006170e-07, 1.34476713e-06, 3.70482806e-04,\n       1.52333008e-06, 1.57972699e-06, 5.95152636e-07, 8.25224872e-07,\n       8.88039625e-07, 3.69649680e-07, 1.60484681e-06, 2.31995572e-07,\n       1.49975127e-06, 2.15183923e-09, 1.38095393e-07, 1.59153201e-06,\n       1.60685097e-06, 1.59795336e-06, 4.15535661e-14, 4.72854796e-07,\n       1.42003054e-07, 1.41349662e-07, 1.07331367e-06, 1.56230178e-06,\n       4.54209379e-07, 1.54785288e-06, 1.59228205e-06, 1.36442244e-06,\n       4.93251117e-08, 9.56275358e-07, 1.59537644e-06, 3.17684145e-08,\n       8.60089007e-07, 1.01792552e-06, 1.06060665e-06, 1.47129466e-06,\n       1.40494963e-06, 7.02222176e-07, 1.24972742e-06, 6.24329996e-08,\n       7.04356528e-07, 9.13487432e-07, 1.46587934e-06, 1.90034116e-07,\n       8.34047671e-07, 1.60370425e-06, 1.12355526e-06, 8.02970226e-07,\n       6.78883149e-08, 1.49804803e-06, 5.02033054e-08, 2.22113644e-04,\n       1.59886834e-06, 1.19877647e-06, 9.97628578e-07, 9.83271243e-07,\n       1.11816618e-06, 1.01236265e-06, 1.22141447e-06, 9.32318511e-08,\n       5.90834529e-07, 1.25208696e-06, 1.02650367e-06, 1.52854....84957841e-08, 5.41755131e-07, 1.09865539e-06, 4.95608284e-07,\n       1.51645782e-06, 2.22723439e-07, 4.61617893e-07, 1.09550198e-06,\n       1.59699240e-06, 1.40730676e-06, 1.62339180e-07, 3.62739491e-09,\n       1.55892186e-07, 1.33441403e-04, 4.64862195e-04, 2.28262585e-07,\n       9.21947472e-07, 4.83467580e-07, 1.19548381e-06, 1.54089171e-06,\n       3.90043416e-07, 7.90936492e-07, 9.39987353e-07, 1.60800047e-06,\n       1.34822964e-06, 5.99295787e-07, 1.04706469e-06, 1.57083676e-06,\n       1.60897356e-06, 1.86479080e-07, 5.24729399e-07, 7.21912323e-07,\n       5.05706189e-07, 1.55926769e-06, 1.47652833e-06, 1.20313713e-06,\n       8.67791636e-07, 1.40208149e-06, 8.42505189e-07, 1.47732135e-06,\n       1.29063059e-06, 4.59390737e-07, 1.48038017e-06, 1.31450419e-06,\n       5.69011375e-07, 1.07747138e-06, 2.48127546e-07, 3.14737485e-07,\n       9.64558217e-07, 1.00750344e-06, 1.59466119e-06, 1.16747973e-06,\n       1.52968640e-06, 1.60489850e-06, 5.52803228e-07, 3.62246746e-07,\n       6.48028524e-07, 1.34237080e-07, 1.35522771e-06, 1.36574558e-06,\n       1.22305448e-06, 1.60587534e-07, 7.42231088e-09, 5.73288344e-07,\n       8.76460675e-08, 8.74581594e-07, 1.27530255e-06, 1.80412346e-07]) = <ufunc 'absolute'>((array([ 5.71012745e-02, -1.25158823e-02, -1.30578737e-01, -1.01705719e-01,\n        1.18723687e-01, -1.56423136e-01,  1.75770004e-02,  4.03887714e-04,\n        1.15242111e-01,  2.44752848e-02, -5.82241414e-03, -2.10263826e-03,\n       -2.96149160e-02,  1.62340430e-02, -3.86380731e-02,  5.31189814e-02,\n        1.70342948e-02,  1.23865527e-01, -2.93100679e-01,  1.21692631e-01,\n        1.15905508e-01,  7.52288393e-02,  1.30948022e-02, -2.31866311e-01,\n       -7.11551972e-03, -1.55346274e-01, -1.14291204e-01,  1.88664237e-01,\n        1.50796131e-01, -4.59127596e-02,  8.08939969e-02,  6.19296210e-03,\n       -4.81207021e-02, -2.70927799e-01,  7.69610690e-02, -7.59013850e-02,\n        2.22228416e-01,  2.89003591e-02, -2.75197685e-01,  1.48649139e-01,\n       -2.79386045e-02, -5.96414534e-02, -4.17335199e-02, -5.29407857e-02,\n        3.31122924e-03, -2.10981399e-01,  2.49262382e-01,  2.05399468e-02,\n        6.26953131e-02, -4.36891329e-02, -1.70314591e-01, -2.59409910e-01,\n       -2.22298091e-01,  1.56251656e-01, -2.52434334e-01,  1.66962731e-01,\n       -4.39323008e-02, -2.69593673e-01, -2.67614238e-01,  5.29735667e-02,\n        2.89929054e-01,  5.69798187e-02,  1.41516613e-01, -9.31355673e-02...      -1.89999110e-02,  2.05999625e-02,  1.29464659e-01, -1.48025425e-02,\n        2.32499954e-02,  1.26434916e-01, -1.30303407e-01, -9.08649300e-02,\n        2.39312184e-01, -2.74269139e-01,  1.02382772e-01,  1.03677958e-03,\n       -1.79983834e-01, -2.27786024e-01, -6.80552870e-02, -2.72681622e-01,\n       -1.42859363e-01,  2.44736034e-01, -3.92546004e-02, -3.52979591e-02,\n        4.48926047e-02, -1.66044767e-01, -2.41972818e-01,  1.68873535e-01,\n        1.98685354e-05,  2.05833159e-01, -3.70538223e-02, -3.80751799e-02,\n       -1.41716603e-03,  4.03038667e-03,  2.07705575e-01, -3.20468867e-03,\n       -3.43129915e-02,  2.06714974e-01,  1.33611352e-01,  3.40157345e-02,\n       -7.08068523e-02, -1.75036630e-01,  8.97292882e-03, -2.25001213e-01,\n       -9.81173819e-02, -2.05886922e-01, -2.54524615e-01,  1.75669416e-02,\n       -1.64547920e-01, -8.65939027e-02,  8.14557202e-02, -1.47031566e-01,\n        6.96919810e-02,  1.29333413e-01, -1.33128960e-02, -4.76230180e-03,\n        7.91158053e-03, -1.90847250e-01, -3.20206993e-02, -1.91319403e-01,\n        6.37111264e-02, -2.88375226e-01, -2.54019339e-01, -7.23628136e-03,\n       -1.61214928e-01,  1.72871295e-01,  1.29023879e-01,  1.27136550e-01]) - array([ 5.71010518e-02, -1.25168784e-02, -1.30580182e-01, -1.01706736e-01,\n        1.18723208e-01, -1.56423558e-01,  1.75756556e-02,  7.74370520e-04,\n        1.15240588e-01,  2.44737051e-02, -5.82300929e-03, -2.10346349e-03,\n       -2.96158041e-02,  1.62336733e-02, -3.86396779e-02,  5.31187494e-02,\n        1.70327950e-02,  1.23865525e-01, -2.93100817e-01,  1.21691040e-01,\n        1.15903901e-01,  7.52272414e-02,  1.30948022e-02, -2.31866784e-01,\n       -7.11566172e-03, -1.55346415e-01, -1.14292277e-01,  1.88662675e-01,\n        1.50795677e-01, -4.59143074e-02,  8.08924047e-02,  6.19159768e-03,\n       -4.81207514e-02, -2.70928755e-01,  7.69594736e-02, -7.59014168e-02,\n        2.22227556e-01,  2.88993412e-02, -2.75198745e-01,  1.48647668e-01,\n       -2.79400094e-02, -5.96421556e-02, -4.17347696e-02, -5.29408481e-02,\n        3.31052488e-03, -2.10982312e-01,  2.49260916e-01,  2.05397568e-02,\n        6.26944791e-02, -4.36907367e-02, -1.70315715e-01, -2.59410713e-01,\n       -2.22298159e-01,  1.56250158e-01, -2.52434384e-01,  1.67184845e-01,\n       -4.39338996e-02, -2.69594872e-01, -2.67615235e-01,  5.29725834e-02,\n        2.89927936e-01,  5.69788064e-02,  1.41515391e-01, -9.31356605e-02...      -1.90014275e-02,  2.05997398e-02,  1.29464198e-01, -1.48036380e-02,\n        2.32483985e-02,  1.26433509e-01, -1.30303570e-01, -9.08649336e-02,\n        2.39312028e-01, -2.74135697e-01,  1.02847634e-01,  1.03655132e-03,\n       -1.79984756e-01, -2.27786507e-01, -6.80564825e-02, -2.72683163e-01,\n       -1.42859753e-01,  2.44735243e-01, -3.92555404e-02, -3.52995671e-02,\n        4.48912565e-02, -1.66045366e-01, -2.41973865e-01,  1.68871964e-01,\n        1.82595618e-05,  2.05832972e-01, -3.70543471e-02, -3.80759018e-02,\n       -1.41767174e-03,  4.02882740e-03,  2.07704098e-01, -3.20589180e-03,\n       -3.43138593e-02,  2.06713572e-01,  1.33610509e-01,  3.40142572e-02,\n       -7.08081429e-02, -1.75037090e-01,  8.97144844e-03, -2.25002528e-01,\n       -9.81179509e-02, -2.05887999e-01, -2.54524863e-01,  1.75666269e-02,\n       -1.64548884e-01, -8.65949102e-02,  8.14541256e-02, -1.47032733e-01,\n        6.96904513e-02,  1.29331808e-01, -1.33134488e-02, -4.76266404e-03,\n        7.91093250e-03, -1.90847385e-01, -3.20220546e-02, -1.91320769e-01,\n        6.37099034e-02, -2.88375387e-01, -2.54019347e-01, -7.23685465e-03,\n       -1.61215015e-01,  1.72870421e-01,  1.29022604e-01,  1.27136370e-01])))
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_shells_shapes_stresses.py:475: AssertionError
+________________________ test_ms3_three_kinds_of_tables ________________________
+
+    @contextmanager
+    def _with_places() -> Iterator[None]:
+        """Problems of the model as problems of the file."""
+        try:
+>           yield
+
+src/toporlogy/execution/analyse.py:1227:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/usr/local/lib/python3.13/contextlib.py:85: in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+src/toporlogy/execution/analyse.py:1280: in run_analysis
+    solution = None if not loaded else model.solve(s["method"]) if h is None else run(model)
+                                                                                  ^^^^^^^^^^
+src/toporlogy/execution/analyse.py:1267: in run
+    return a.part_history(model).run(a.courses(), h["step"], h["report"], h["smallest"], beyond=a.beyond())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <toporlogy.fem.mesh.part_history.PartHistory object at 0x7f781275f200>
+courses = {'push': <toporlogy.fem.mesh.part_history.Course object at 0x7f78126c3950>}
+step = 1.0, report = {'end': 1.0}, smallest = None, tol = 1e-10, max_iter = 25
+say = None, beyond = None
+
+    def run(self, courses: Mapping[str, Course | float], step: float, report: Mapping[str, float],
+            smallest: float | None = None, tol: float = 1e-10, max_iter: int = 25,
+            say: Callable[[str], None] | None = None, beyond: Beyond | None = None) -> HistorySolution:
+        """From the present state through the times of ``report`` (name → time) with steps of at most ``step``; module
+        notes. ``courses``: load case → :class:`Course` or a constant factor, one for every case of the model. ``tol``:
+        largest residual over the largest force. ``beyond``: what comes after that."""
+        unknown, missing = sorted(set(courses) - set(self.cases)), [c for c in self.cases if c not in courses]
+        if unknown or missing:
+            what = f"no load case {unknown[0]!r}" if unknown else f"the load case {missing[0]!r} has no course"
+            raise ModelError(f"{what}; there are {', '.join(self.cases)}")
+        self.courses = [_course(courses[c]) for c in self.cases]
+        if self.before is not None and self.settled is None and report:
+            self._settle(max(report.values()), tol, max_iter)
+        start = self.t
+        if not report or not min(report.values()) > start:
+            raise ModelError(f"the times to report come after the present one, {start:g}")
+        end = max(report.values())
+        if not step > 0.0:
+            raise ModelError("a history needs steps > 0")
+        if beyond is not None:
+            self._can_go_on(beyond, report)
+        events = np.unique([*report.values(), *(t for c in self.courses for t in c.times if start < t < end)])
+        events = events[np.concatenate([[True], np.diff(events) > 1e-12 * end])]
+        states: dict[str, PartState] = {}
+        latest: list[Any] = []
+        path, stopped = HistoryPath(True, start), ""
+
+        def at(t: float) -> dict[str, Any]:
+            asked = any(abs(t - v) <= 1e-12 * end for v in report.values())
+            return {**self._at(self.courses, t), "stability": asked}
+
+        def watch(t: float, r: StepResult) -> None:
+            free = self._at(self.courses, t).get("free_strain")
+            work = self._account(r, free)
+            latest[:] = [t, r, work]
+            self.log.append(self._row(t, r, work))
+            for name, v in report.items():
+                if abs(t - v) <= 1e-12 * end:
+                    states[name] = self._state(t, r, work)
+            tell()
+
+        def tell(more: str = "") -> None:
+            if say is not None:
+                q = self.log[-1]
+                say(f"t = {q['t']:.6g}{more}: {q['iterations']} iterations, displacement {q['displacement']:.5g}, "
+                    f"von Mises {q['von Mises']:.5g}")
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SmallStrainWarning)                           # the log has what is outside
+            for t in events.tolist():
+                before = len(self.log)
+                path = self.hp.advance(t, min(step, t - self.t), at, dt_min=smallest, keep="last", watch=watch,
+                                       tol=tol, max_iter=max_iter, energy=True)
+                self._rejections(path, before)
+                if not path.ok:
+                    stopped = path.reason
+                    break
+        found: Path | None = None
+        if beyond is not None and (latest or not stopped):
+            found = self._beyond(beyond, step, states, self._state(*latest), tol, tell)
+        elif stopped:
+            if not latest:
+>               raise ModelError(f"the history does not get beyond t = {start:g}: {stopped}")
+E               toporlogy.fem.mesh.model.ModelError: the history does not get beyond t = 0: step to t = 0.0009765625: line search: no acceptable step (merit did not decrease)
+
+src/toporlogy/fem/mesh/part_history.py:791: ModelError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1843/test_ms3_three_kinds_of_tables0')
+
+    def test_ms3_three_kinds_of_tables(tmp_path):
+        a, b = (q.ravel() for q in np.meshgrid(np.linspace(0, 100, 21), np.linspace(0, 60, 13)))
+        w = 0.6 * np.sin(math.pi * a / 100) * np.cos(math.pi * b / 60)
+        tables = {"ways.csv": ("x,y,z,dz", [a, b, 0 * a + 2.0, w]), "normal.csv": ("x;y;z;n", [a, b, 0 * a + 2.0, w]), "scan.csv": ("x,y,z", [a, b, 2.0 + w])}
+        X = {}
+        for name, (head, columns) in tables.items():
+            (tmp_path / name).write_text(head + "\n" + "\n".join((";" if ";" in head else ",").join(
+                f"{v:.9g}".replace(".", ",") if ";" in head else f"{v:.9g}" for v in row) for row in zip(*columns, strict=True)) + "\n")
+            (tmp_path / "a.yaml").write_text(PLATE + f"imperfection: [{{file: {name}{'' if name == 'ways.csv' else ', where: front'}, factor: 0.5}}]\n")
+>           o = run_analysis(read_analysis(tmp_path / "a.yaml"))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_shells_shapes_stresses.py:498:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/usr/local/lib/python3.13/contextlib.py:84: in inner
+    with self._recreate_cm():
+         ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/contextlib.py:162: in __exit__
+    self.gen.throw(value)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    @contextmanager
+    def _with_places() -> Iterator[None]:
+        """Problems of the model as problems of the file."""
+        try:
+            yield
+        except MechanismError as e:
+            raise ConfigError(str(e), "supports") from e
+        except ConstraintError as e:
+            raise ConfigError(f"two conditions want different displacements of the same nodes: {e}",
+                              "supports, loads") from e
+        except GoalError as e:
+            raise ConfigError(str(e), "solve.goal") from e
+        except ModelError as e:
+>           raise ConfigError(str(e), "loads") from e
+E           toporlogy.configuration.registry.ConfigError: loads: the history does not get beyond t = 0: step to t = 0.0009765625: line search: no acceptable step (merit did not decrease)
+
+src/toporlogy/execution/analyse.py:1236: ConfigError
+____________________________ test_ms4_wrong_tables _____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1843/test_ms4_wrong_tables0')
+
+    def test_ms4_wrong_tables(tmp_path):
+        good = {"scan.csv": "x,y,z\n0,0,2\n100,0,2\n0,60,2.1\n", "far.csv": "x,y,z\n0,0,900\n", "both.csv": "x,y,z,n,dz\n0,0,2,1,1\n",
+                "odd.csv": "x,y,z,up\n0,0,2,1\n", "none.csv": "dz\n1\n", "line.csv": "x,n\n0,1\n", "stress.csv": "y,xx\n0,1\n60,-1\n", "only.csv": "y\n0\n1\n"}
+        for name, text in good.items():
+            (tmp_path / name).write_text(text)
+        im = [({"file": "scan.csv"}, "imperfection.0.where", "is missing"), ({"file": "far.csv", "where": "front"}, "imperfection.0.file", "away from the face"),
+              ({"file": "both.csv", "where": "front"}, "imperfection.0.file", "not both"), ({"file": "odd.csv"}, "imperfection.0.file", "no column 'up'"),
+              ({"file": "none.csv"}, "imperfection.0.file", "needs the places"), ({"file": "line.csv", "where": "front"}, "imperfection.0.file", "all of x, y, z"),
+              ({"file": "gone.csv"}, "imperfection.0.file", "gone.csv"), ({"file": "scan.csv", "where": "roof"}, "imperfection.0.where", "roof"),
+              ({"file": "scan.csv", "where": "front", "size": 1}, "imperfection.0.size", "buckling shape"), ({"case": "push"}, "imperfection.0.size", "is missing"),
+              ({"case": "push", "size": 1, "where": "front"}, "imperfection.0.where", "measured deviation")]
+        rs = [({"file": "stress.csv", "xx": 1}, "residual.0", "one of the two"), ({}, "residual.0", "one of the two"), ({"file": "only.csv"}, "residual.0.file", "needs stresses"),
+              ({"xx": 1, "region": "weld"}, "residual.0.region", "weld"), ({"file": "odd.csv"}, "residual.0.file", "no column 'up'")]
+        for section, cases in (("imperfection", im), ("residual", rs)):
+            for entry, place, words in cases:
+                tree = {**yaml.safe_load(PLATE), section: [entry]}
+                (tmp_path / "a.yaml").write_text(yaml.safe_dump(tree))
+                with pytest.raises(ConfigError) as e:
+                    run_analysis(read_analysis(tmp_path / "a.yaml"))
+>               assert any(p == place and words in t for p, t in e.value.errors), (entry, e.value.errors)
+E               AssertionError: ({'file': 'far.csv', 'where': 'front'}, [('imperfection.0.where', "no face 'front'; the mesh has bottom, left, lower, right, top, upper")])
+E               assert False
+E                +  where False = any(<generator object test_ms4_wrong_tables.<locals>.<genexpr> at 0x7f78125a19a0>)
+
+tests/toporlogy/test_shells_shapes_stresses.py:529: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix VERIFIED      2 passed
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 12 durations =============================
+109.80s call     tests/toporlogy/test_shells_shapes_stresses.py::test_sh1_a_rigid_turn[metal]
+48.91s call     tests/toporlogy/test_shells_shapes_stresses.py::test_rs5_a_welded_panel_in_calculix
+48.55s call     tests/toporlogy/test_shells_shapes_stresses.py::test_sh5_a_slit_ring
+39.31s call     tests/toporlogy/test_shells_shapes_stresses.py::test_sh7_hinged_roofs[6.35-cells1-table1]
+32.76s call     tests/toporlogy/test_shells_shapes_stresses.py::test_sh6_a_hemisphere
+29.79s call     tests/toporlogy/test_shells_shapes_stresses.py::test_ms5_the_example
+26.33s call     tests/toporlogy/test_shells_shapes_stresses.py::test_sh7_hinged_roofs[12.7-cells0-table0]
+24.09s call     tests/toporlogy/test_shells_shapes_stresses.py::test_sh9_another_path_is_named
+17.44s call     tests/toporlogy/test_shells_shapes_stresses.py::test_sh11_panels_that_are_less_and_less_flat
+7.65s call     tests/toporlogy/test_shells_shapes_stresses.py::test_sh8_a_roof_in_calculix
+7.01s call     tests/toporlogy/test_shells_shapes_stresses.py::test_sh1_a_rigid_turn[elastic]
+4.78s call     tests/toporlogy/test_shells_shapes_stresses.py::test_rs4_energy_and_going_on
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_shells_shapes_stresses.py::test_sh1_a_rigid_turn[metal]
+FAILED tests/toporlogy/test_shells_shapes_stresses.py::test_rs2_what_a_free_strip_keeps
+FAILED tests/toporlogy/test_shells_shapes_stresses.py::test_rs4_energy_and_going_on
+FAILED tests/toporlogy/test_shells_shapes_stresses.py::test_tl2_a_heated_strut
+FAILED tests/toporlogy/test_shells_shapes_stresses.py::test_ms1_between_the_points
+FAILED tests/toporlogy/test_shells_shapes_stresses.py::test_ms2_a_scan - Asse...
+FAILED tests/toporlogy/test_shells_shapes_stresses.py::test_ms3_three_kinds_of_tables
+FAILED tests/toporlogy/test_shells_shapes_stresses.py::test_ms4_wrong_tables
+=================== 8 failed, 27 passed in 411.61s (0:06:51) ===================

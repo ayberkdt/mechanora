@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_ply_fatigue_laminate_fatigue_run",
+ "summary": "The ``blocks`` one after the other, again and again until the laminate is broken or ``most`` cycles are over.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.ply_fatigue.LaminateFatigue.run"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-BROUTMAN-SAHU-1972",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "strength that falls with the cycles, here with an exponent; from memory; reading: not read"
+  }
+ ]
+}

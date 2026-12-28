@@ -24,15 +24,15 @@
  ],
  "conditions": [
   {
-   "id": "A.larc04_1",
+   "id": "A.linear_shear",
    "kind": "analytic",
-   "description": "linear shear response",
+   "description": "A ply is linear in shear. Otherwise: Real plies soften in shear long before they fail; stresses in the others are higher then.",
    "checker": null
   },
   {
-   "id": "A.larc04_2",
+   "id": "A.transversely_isotropic_ply",
    "kind": "analytic",
-   "description": "transversely isotropic ply",
+   "description": "Across its fibres a ply is the same in all directions. Otherwise: Woven plies and plies with stitches are not.",
    "checker": null
   }
  ],

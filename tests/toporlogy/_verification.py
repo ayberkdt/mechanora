@@ -24,6 +24,7 @@ BACKENDS = {
     "pyfe3d": "pyfe3d (independent laminated shell element, TU Delft)",
     "calculix": "CalculiX (independent finite element code, on the same mesh)",
     "ngsolve": "NGSolve (independent finite element code, cells of high order)",
+    "panelaero": "PanelAero (independent vortex and doublet lattice, DLR)",
 }
 OUTCOMES: dict[str, list[tuple[str, str, str]]] = {b: [] for b in BACKENDS}     # backend -> (test, outcome, reason)
 BASELINE: dict[str, Any] = {}                                                    # filled by test_baseline
@@ -58,7 +59,7 @@ def environment() -> dict[str, Any]:
         "cuda_available": bool(torch.cuda.is_available()), "blas": blas,
         "pardiso": pardiso.state(),
         "optional": {d: _version(d) for d in ("pypardiso", "gmsh", "pyvista", "vtk", "numba", "neml",
-                                                   "pyfe3d", "ngsolve", "ykn")},
+                                                   "pyfe3d", "ngsolve", "PanelAero", "ykn")},
     }
 
 
@@ -84,6 +85,15 @@ def backend_status() -> dict[str, dict[str, Any]]:
 # Every collected item with its xfail / skipif markers, BEFORE the -m / -k deselection (conftest hook, tryfirst).
 # Read by tests/toporlogy/test_catalog_ledger.py (the strict-xfail ledger docs/vv_kutugu.json must match it).
 COLLECTED: list[dict[str, Any]] = []
+
+
+def missed_by_comparison(items: list[Any]) -> None:
+    """A registered miss is a number beside its limit and not a test that broke: an xfail marker without ``raises`` gets
+    AssertionError, so that any other exception fails the test. A miss that is an exception names it in its marker."""
+    import pytest
+    for i in items:
+        i.own_markers[:] = [pytest.mark.xfail(*m.args, **{"raises": AssertionError, **m.kwargs}).mark
+                            if m.name == "xfail" else m for m in i.own_markers]
 
 
 def item_record(item: Any) -> dict[str, Any]:

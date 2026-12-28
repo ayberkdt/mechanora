@@ -1,0 +1,173 @@
+..........F..F....F..s.                                                  [100%]
+=================================== FAILURES ===================================
+________________________ test_va7_two_solvers_in_turns _________________________
+tests/toporlogy/test_wet_structures.py:235: in test_va7_two_solvers_in_turns
+    assert np.abs(two.sound.p - one.sound.p).max() <= 1e-6 * np.abs(one.sound.p).max()
+E   AssertionError: assert np.float64(5.647389547114301e-07) <= (1e-06 * np.float64(0.5062460090123442))
+E    +  where np.float64(5.647389547114301e-07) = <built-in method max of numpy.ndarray object at 0x7f9050ac73f0>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f9050ac73f0> = array([4.42823170e-07, 4.42953582e-07, 4.43343897e-07, 4.43994518e-07,\n       4.44900629e-07, 4.46058720e-07, 4.474640...745e-07, 5.49959847e-07,\n       5.50886167e-07, 5.51610822e-07, 5.52130624e-07, 5.52443432e-07,\n       5.52547822e-07]).max
+E    +      where array([4.42823170e-07, 4.42953582e-07, 4.43343897e-07, 4.43994518e-07,\n       4.44900629e-07, 4.46058720e-07, 4.474640...745e-07, 5.49959847e-07,\n       5.50886167e-07, 5.51610822e-07, 5.52130624e-07, 5.52443432e-07,\n       5.52547822e-07]) = <ufunc 'absolute'>((array([-5.06245443e-01+0.j, -5.05161911e-01+0.j, -5.01914443e-01+0.j,\n       -4.96518450e-01+0.j, -4.88995548e-01+0
+E    +        where <ufunc 'absolute'> = np.abs
+E    +        and   array([-5.06245443e-01+0.j, -5.05161911e-01+0.j, -5.01914443e-01+0.j,\n       -4.96518450e-01+0.j, -4.88995548e-01+0.j,... 3.91197569e-01+0.j,\n        3.97215787e-01+0.j,  4.01532715e-01+0.j,  4.04130573e-01+0.j,\n        4.04997525e-01+0.j]) = SoundField(model=<toporlogy.fem.mesh.acoustics.SoundModel object at 0x7f9050a4e090>, frequency=3.1382190889157546, p=a...1.74816, null
+E    +          where SoundField(model=<toporlogy.fem.mesh.acoustics.SoundModel object at 0x7f9050a4e090>, frequency=3.1382190889157546, p=a...1.74816, null_space=0, factor_nnz=21342, work_bytes=None, setup_s=0.002341781000723131, solve_s=9.460700675845146e-05)) = WetField(model=<toporlogy.fem.mesh.vibroacoustics.WetStructure object at 0x7f9050ad6350>, frequency=3.1382190889157546...00723131, solv
+E    +        and   array([-5.06245000e-01+0.j, -5.05161468e-01+0.j, -5.01914000e-01+0.j,\n       -4.96518006e-01+0.j, -4.88995103e-01+0.j,... 3.91198119e-01+0.j,\n        3.97216339e-01+0.j,  4.01533267e-01+0.j,  4.04131126e-01+0.j,\n        4.04998077e-01+0.j]) = SoundField(model=<toporlogy.fem.mesh.acoustics.SoundModel object at 0x7f9050a4d190>, frequency=3.1382190889157546, p=a...55.3164, null
+E    +          where SoundField(model=<toporlogy.fem.mesh.acoustics.SoundModel object at 0x7f9050a4d190>, frequency=3.1382190889157546, p=a...55.3164, null_space=0, factor_nnz=91680, work_bytes=None, setup_s=0.011174884995853063, solve_s=0.0004705090032075532)) = WetField(model=<toporlogy.fem.mesh.vibroacoustics.WetStructure object at 0x7f9050ad6350>, frequency=3.1382190889157546...l_space=0, fac
+E    +  and   np.float64(0.5062460090123442) = <built-in method max of numpy.ndarray object at 0x7f9050ac7e70>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f9050ac7e70> = array([5.06245000e-01, 5.05161468e-01, 5.01914000e-01, 4.96518006e-01,\n       4.88995103e-01, 4.79378975e-01, 4.677093...473e-01, 3.83505079e-01,\n       3.91198119e-01, 3.97216339e-01, 4.01533267e-01, 4.04131126e-01,\n       4.04998077e-01]).max
+E    +      where array([5.06245000e-01, 5.05161468e-01, 5.01914000e-01, 4.96518006e-01,\n       4.88995103e-01, 4.79378975e-01, 4.677093...473e-01, 3.83505079e-01,\n       3.91198119e-01, 3.97216339e-01, 4.01533267e-01, 4.04131126e-01,\n       4.04998077e-01]) = <ufunc 'absolute'>(array([-5.06245000e-01+0.j, -5.05161468e-01+0.j, -5.01914000e-01+0.j,\n       -4.96518006e-01+0.j, -4.88995103e-01+0.
+E    +        where <ufunc 'absolute'> = np.abs
+E    +        and   array([-5.06245000e-01+0.j, -5.05161468e-01+0.j, -5.01914000e-01+0.j,\n       -4.96518006e-01+0.j, -4.88995103e-01+0.j,... 3.91198119e-01+0.j,\n        3.97216339e-01+0.j,  4.01533267e-01+0.j,  4.04131126e-01+0.j,\n        4.04998077e-01+0.j]) = SoundField(model=<toporlogy.fem.mesh.acoustics.SoundModel object at 0x7f9050a4d190>, frequency=3.1382190889157546, p=a...55.3164, null
+E    +          where SoundField(model=<toporlogy.fem.mesh.acoustics.SoundModel object at 0x7f9050a4d190>, frequency=3.1382190889157546, p=a...55.3164, null_space=0, factor_nnz=91680, work_bytes=None, setup_s=0.011174884995853063, solve_s=0.0004705090032075532)) = WetField(model=<toporlogy.fem.mesh.vibroacoustics.WetStructure object at 0x7f9050ad6350>, frequency=3.1382190889157546...l_space=0, fac
+----------------------------- Captured stdout call -----------------------------
+VA7 3.1382190889157546 3 rounds 1.204089527732134e-07 0.0
+_______________________ test_va9_one_wall_and_two_walls ________________________
+tests/toporlogy/test_wet_structures.py:296: in test_va9_one_wall_and_two_walls
+    assert np.abs(r.rest).max() <= 1e-10 * coming
+E   AssertionError: assert np.float64(5.515999254714988e-16) <= (1e-10 * 1.2254901960784314e-06)
+E    +  where np.float64(5.515999254714988e-16) = <built-in method max of numpy.ndarray object at 0x7f90509f9a70>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f90509f9a70> = array([2.67245023e-16, 5.51599925e-16, 1.47937892e-20, 3.55713755e-21,\n       3.13224021e-21, 3.16893742e-21]).max
+E    +      where array([2.67245023e-16, 5.51599925e-16, 1.47937892e-20, 3.55713755e-21,\n       3.13224021e-21, 3.16893742e-21]) = <ufunc 'absolute'>(array([-2.67245023e-16, -5.51599925e-16, -1.47937892e-20,  3.55713755e-21,\n        3.13224021e-21, -3.16893742e-21]))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +        and   array([-2.67245023e-16, -5.51599925e-16, -1.47937892e-20,  3.55713755e-21,\n        3.13224021e-21, -3.16893742e-21]) = Passage(frequency=array([  50.,   80.,  160.,  315.,  630., 1000.]), coming=array([1.2254902e-06, 1.2254902e-06, 1.225...ells of the fluid': '35 Q9, waves at most 0.0097 degrees out of step', 'structure': '24 free unknowns, loss factor 0'}).rest
+----------------------------- Captured stdout call -----------------------------
+VA9 one [12.62187155 16.55710121 22.50513024 28.37080345 34.38665225 38.39896693] mass law [-2.95329281e-07 -2.29917166e-07 -8.15933912e-07 -1.34165529e-06
+ -1.00059877e-05  6.96811572e-05] exact [-2.04743030e-07 -1.69385928e-09  8.95201744e-08  2.16058159e-06
+  3.99532698e-06  1.04953982e-04]
+    two [1.42989485e+01 6.35544714e-02 3.78111367e+01 5.70346094e+01
+ 7.39805302e+01 8.25089369e+01] [-8.24361450e-08  3.61664297e-08  8.63065353e-08  2.26976159e-06
+  1.26401786e-05  2.74775020e-04]
+_______________ test_va13_a_push_on_a_slab_before_endless_water ________________
+tests/toporlogy/test_wet_structures.py:386: in test_va13_a_push_on_a_slab_before_endless_water
+    assert r.gap() <= 1e-10 and max(r.residual) <= 1e-10
+E   assert (1.8459351039995618e-08 <= 1e-10)
+E    +  where 1.8459351039995618e-08 = gap()
+E    +    where gap = WetHistory(t=array([0.00e+00, 8.00e-06, 1.60e-05, 2.40e-05, 3.20e-05, 4.00e-05,\n       4.80e-05, 5.60e-05, 6.40e-05, 7...2.08074135e-13, 2.34450744e-13, 8.47737744e-15]]), residual=[1.262387338399683e-16, 2.3195246110869815e-16], rounds=[]).gap
+----------------------------- Captured stdout call -----------------------------
+VA13 8e-06 [0.00089237 0.01367315 0.06078627 0.08001654] energy 1.8459351039995618e-08 residual [1.262387338399683e-16, 2.3195246110869815e-16]
+==================================== PASSES ====================================
+_____________ test_va1_a_slab_on_springs_before_a_closed_tube[air] _____________
+----------------------------- Captured stdout call -----------------------------
+VA1 340.0 1 60.0 Hz [2.26011432e-11 1.44029799e-09]
+VA1 340.0 1 160.1 Hz [7.05513072e-07 2.02258085e-06]
+VA1 340.0 1 255.9 Hz [3.55520091e-08 1.10011426e-06]
+VA1 340.0 1 [7.97715582e-09 1.96854193e-07 3.25402421e-06] zero 1
+VA1 340.0 3 60.0 Hz [1.57567293e-11 1.39894540e-09]
+VA1 340.0 3 160.1 Hz [7.05378743e-07 2.02270706e-06]
+VA1 340.0 3 255.9 Hz [3.56001413e-08 1.10006651e-06]
+VA1 340.0 3 [7.98167510e-09 1.96854090e-07 3.25402395e-06] zero 1
+____________ test_va1_a_slab_on_springs_before_a_closed_tube[water] ____________
+----------------------------- Captured stdout call -----------------------------
+VA1 1480.0 1 60.0 Hz [2.63700173e-12 5.76427794e-13]
+VA1 1480.0 1 704.7 Hz [3.48770200e-06 5.51564894e-09]
+VA1 1480.0 1 1407.7 Hz [5.25750525e-05 2.77818651e-07]
+VA1 1480.0 1 [5.82228532e-09 4.15464349e-07 6.43596211e-06] zero 1
+VA1 1480.0 3 60.0 Hz [1.76318959e-10 3.65596442e-12]
+VA1 1480.0 3 704.7 Hz [3.48768653e-06 5.51584700e-09]
+VA1 1480.0 3 1407.7 Hz [5.25750523e-05 2.77818667e-07]
+VA1 1480.0 3 [-6.19483463e-08  1.05589204e-07  7.07669190e-06] zero 1
+______________ test_va2_a_flexible_wall_over_a_box_of_water[same] ______________
+----------------------------- Captured stdout call -----------------------------
+VA2 (40, 12) [ 42.45777089 124.35247211 253.24892617 424.71271529 644.63298767] [-0.00015027 -0.00042429 -0.0008607  -0.00143562 -0.00217648] zero 1
+VA2 30.0 [-1.00110908 -1.00091256 -1.00066582] [-1.00110892 -1.00091235 -1.00066571] 2.0598457454553495e-07
+VA2 80.0 [-1.01094949 -1.01042026 -1.00672012] [-1.01094675 -1.01041601 -1.0067191 ] 4.202306332782638e-06
+VA2 180.0 [-1.0363665  -1.015659   -1.03646994] [-1.03634275 -1.01561953 -1.03646442] 3.807932183978253e-05
+VA2 330.0 [-1.16782883 -1.12076346 -1.141339  ] [-1.16772537 -1.12057173 -1.14127667] 0.00016419856305365522
+_____________ test_va2_a_flexible_wall_over_a_box_of_water[other] ______________
+----------------------------- Captured stdout call -----------------------------
+VA2 (27, 9) [ 42.45782219 124.3530063  253.2529962  424.723412   644.66389781] [-0.00014907 -0.00041999 -0.00084464 -0.00141047 -0.00212864] zero 1
+VA2 30.0 [-1.00110944 -1.0009131  -1.00066604] [-1.00110892 -1.00091235 -1.00066571] 7.455305995808899e-07
+VA2 80.0 [-1.01095122 -1.01042359 -1.00672037] [-1.01094675 -1.01041601 -1.0067191 ] 7.495874221881829e-06
+VA2 180.0 [-1.03636307 -1.0156578  -1.036471  ] [-1.03634275 -1.01561953 -1.03646442] 3.692221552923502e-05
+VA2 330.0 [-1.16782987 -1.12078134 -1.14134435] [-1.16772537 -1.12057173 -1.14127667] 0.00017950766738953537
+____________ test_va2_a_plate_of_shell_elements_over_a_box_of_water ____________
+----------------------------- Captured stdout call -----------------------------
+VA2 shell [ 67.75318176  96.99000306 151.58652258 154.59883609] [0.01141803 0.0199488  0.01853911 0.02892195]
+_________________ test_va3_what_the_wall_gives_the_fluid_gets __________________
+----------------------------- Captured stdout call -----------------------------
+VA3 {'force': 2.794228571582e-08, 'loss': -7.90659191600795e-10, 'drum': -2.4745099440999617e-08, 'fluid': -6.647876366053e-11, 'felt': -2.340048319653063e-09, 'rest': -9.400386796373193e-20} through 2.7151626524314424e-08 2.7151626524219205e-08 force (-0.047969467569663075-0.002190002037909238j) (-0.04796946756966307-0.0021900020379092386j) moment (-0.024297706523869023-0.0012821668724557031j) (-
+______________ test_va4_a_light_fluid_leaves_the_structure_alone _______________
+----------------------------- Captured stdout call -----------------------------
+VA4 [ 24.58330293  98.3040012  221.0752768 ] [ 24.58330258  98.30400122 221.0752768 ]
+VA4 [4.40098484e-09+0.j 4.39649953e-09+0.j] [4.40098484e-09+0.j 4.39649953e-09+0.j]
+__________________________ test_va5_a_ball_in_the_sea __________________________
+----------------------------- Captured stdout call -----------------------------
+VA5 300.0 radial 0.0024727972330735757 power 1.0000340625728077 -1.2943722225229777e-20 far 3.5396894624439624e-05
+VA5 700.0 radial 0.019871155534345857 power 0.9999643601740867 3.5151867311053464e-20 far 0.0001810547592733499
+____________________ test_va6_the_mass_that_water_adds[0.5] ____________________
+----------------------------- Captured stdout call -----------------------------
+VA6 0.5 3.4869138585354915 4.270575260503062 0.49999676527296 zero 1
+____________________ test_va6_the_mass_that_water_adds[3.0] ____________________
+----------------------------- Captured stdout call -----------------------------
+VA6 3.0 5.2303754298651794 10.460730296385849 2.9999842739210028 zero 1
+________ test_va8_turns_in_time_are_not_saved_by_a_small_step[0.5-True] ________
+----------------------------- Captured stdout call -----------------------------
+VA8 0.5 0.002 factor of a round 0.4986275686669435 rounds [3, 3, 3, 3, 3] gap 1.4505336060235558e-09 [1.414709491570656e-16, 2.3042984427456447e-12]
+VA8 0.5 0.0005 factor of a round 0.48438974066954427 rounds [3, 4, 3, 3, 3] gap 2.0353737863764107e-09 [1.7052066756463114e-16, 3.207897448151252e-11]
+_______ test_va8_turns_in_time_are_not_saved_by_a_small_step[2.0-False] ________
+----------------------------- Captured stdout call -----------------------------
+VA8 2.0 0.002 factor of a round 1.9901892488163722 rounds [3, 3, 3, 3, 3] gap 2.350532978912133e-09 [1.538530682300771e-16, 1.83502336371716e-12]
+VA8 2.0 0.0005 factor of a round 1.9369042784285946 rounds [3, 3, 3, 3, 3] gap 4.697854862558064e-10 [1.6702986164661436e-16, 2.5731386506265586e-11]
+________________ test_va10_loss_by_insertion_is_another_number _________________
+----------------------------- Captured stdout call -----------------------------
+VA10 transmission [22.50513024 30.44339045 34.38665225] insertion, open [22.50513028 30.44339184 34.38666075] closed [26.02596801 34.5992406  30.9070945 ]
+______________________ test_va11_a_piston_in_a_wall[1.0] _______________________
+----------------------------- Captured stdout call -----------------------------
+VA11 1.0 efficiency 0.423262227551714 0.4232751922431266 directivity [ 0.         -0.12731755 -0.45252778 -0.82743609 -1.07517372] [-3.30732498e-10 -1.27318047e-01 -4.52529402e-01 -8.27438776e-01
+ -1.07517698e+00]
+______________________ test_va11_a_piston_in_a_wall[3.0] _______________________
+----------------------------- Captured stdout call -----------------------------
+VA11 3.0 efficiency 1.092086812234221 1.0922279527091885 directivity [  0.          -1.16929401  -4.40995245  -8.80551919 -12.36293942] [-2.97660791e-09 -1.16929546e+00 -4.40995675e+00 -8.80552481e+00
+ -1.23629441e+01]
+__________________________ test_va12_bands_and_tables __________________________
+----------------------------- Captured stdout call -----------------------------
+VA12 {794: 20.0, 1000: 22.967443963921596, 1259: 40.0}
+- fluid: density 1.2, speed of sound 340
+- cells of the fluid: 30 Q9, waves at most 2.7e-06 degrees out of step
+- structure: 12 free unknowns, loss factor 0
+- place 1: 0.45, 0.01
+
+| frequency [Hz] | coming [W] | back [W] | through [W] | taken [W] | loss [dB] | level 1 [dB] |
+|---|---|---|---|---|---|---|
+| 100 | 1.225e-06 | 1.208e-06 | 1.747e-08 | 0 | 18.46 | 72.5 |
+| 200 | 1.225e-06 | 1.221e-06 | 4.414e-09 | 0 | 24.43 | 66.5 |
+
+___________________ test_va14_natural_frequencies_of_a_pipe ____________________
+----------------------------- Captured stdout call -----------------------------
+VA14 1211.487824754775 [0.00027513 0.00109609 0.00244996]
+____________________________ test_va14_water_hammer ____________________________
+----------------------------- Captured stdout call -----------------------------
+VA14 jump 0.9999023991305319 0.9905868003407285 1.0103869112257786 arrives 0.996385637882357 wall 0.9999208429485357 energy 2.1114837040205488e-13 sound speed 1211.487824754775
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  NGSolve not installed
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_wet_structures.py::test_va1_a_slab_on_springs_before_a_closed_tube[air]
+PASSED tests/toporlogy/test_wet_structures.py::test_va1_a_slab_on_springs_before_a_closed_tube[water]
+PASSED tests/toporlogy/test_wet_structures.py::test_va2_a_flexible_wall_over_a_box_of_water[same]
+PASSED tests/toporlogy/test_wet_structures.py::test_va2_a_flexible_wall_over_a_box_of_water[other]
+PASSED tests/toporlogy/test_wet_structures.py::test_va2_a_plate_of_shell_elements_over_a_box_of_water
+PASSED tests/toporlogy/test_wet_structures.py::test_va3_what_the_wall_gives_the_fluid_gets
+PASSED tests/toporlogy/test_wet_structures.py::test_va4_a_light_fluid_leaves_the_structure_alone
+PASSED tests/toporlogy/test_wet_structures.py::test_va5_a_ball_in_the_sea
+PASSED tests/toporlogy/test_wet_structures.py::test_va6_the_mass_that_water_adds[0.5]
+PASSED tests/toporlogy/test_wet_structures.py::test_va6_the_mass_that_water_adds[3.0]
+PASSED tests/toporlogy/test_wet_structures.py::test_va8_turns_in_time_are_not_saved_by_a_small_step[0.5-True]
+PASSED tests/toporlogy/test_wet_structures.py::test_va8_turns_in_time_are_not_saved_by_a_small_step[2.0-False]
+PASSED tests/toporlogy/test_wet_structures.py::test_va10_loss_by_insertion_is_another_number
+PASSED tests/toporlogy/test_wet_structures.py::test_va11_a_piston_in_a_wall[1.0]
+PASSED tests/toporlogy/test_wet_structures.py::test_va11_a_piston_in_a_wall[3.0]
+PASSED tests/toporlogy/test_wet_structures.py::test_va12_bands_and_tables
+PASSED tests/toporlogy/test_wet_structures.py::test_va14_natural_frequencies_of_a_pipe
+PASSED tests/toporlogy/test_wet_structures.py::test_va14_water_hammer
+PASSED tests/toporlogy/test_wet_structures.py::test_va16_refusals
+SKIPPED [1] tests/toporlogy/test_wet_structures.py:432: NGSolve not installed
+FAILED tests/toporlogy/test_wet_structures.py::test_va7_two_solvers_in_turns
+FAILED tests/toporlogy/test_wet_structures.py::test_va9_one_wall_and_two_walls
+FAILED tests/toporlogy/test_wet_structures.py::test_va13_a_push_on_a_slab_before_endless_water
+3 failed, 19 passed, 1 skipped in 7.54s

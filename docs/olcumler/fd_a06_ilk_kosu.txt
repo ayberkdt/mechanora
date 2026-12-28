@@ -1,0 +1,268 @@
+# FD_A06: runs of tests/toporlogy/test_sound_of_a_design.py
+
+
+## the first run of the fast checks
+
+FSP2 wave {'wave': np.float64(3.664133805308529e-13), 'back of wave': np.float64(3.551952652287279e-13), 'layer': np.float64(6.237964792811885e-14), 'into the fluid at front': np.float64(2.0231249715969293e-13), 'into the fluid at back': np.float64(6.182634480139506e-14), 'pressure 0': np.float64(7.042240533548463e-14), 'pressure 1': np.float64(7.925944847214988e-14), 'pressure 2': np.float64(3.10
+.SP2 force {'wool': np.float64(1.1861242973787656e-11), 'out': np.float64(1.9810194099205525e-11), 'into the fluid at front': np.float64(1.18630644065451e-11), 'into the fluid at back': np.float64(1.981135981617029e-11), 'pressure 0': np.float64(3.6023960411268003e-12), 'pressure 1': np.float64(9.540196459862646e-12), 'pressure 2': np.float64(1.9414149424382136e-11), 'velocity of front': np.float6
+.SP3 wave level of the power -22.93761610816628 1.0138930936282272e-09 1.9995086157790383 as described
+SP3 wave power, p-norm 1.2899973244575278e-05 2.0002889072122097e-09 1.9999901706398289 as described
+SP3 wave level at a place 70.1792894985829 1.1001585360179523e-09 1.9995182107386693 as described
+SP3 wave motion of the face 1.6824602053038056e-07 5.476965938029704e-10 1.9995172880247831 as described
+SP3 wave power into the fluid 3.861897901003961e-06 2.633211178952374e-09 1.9991143135320544 as described
+SP3 wave mass 2.7675 9.024531411319218e-13 nan as described
+.SP3 force level of the power -12.114542536139803 4.293536339724303e-09 1.99955263064517 as described
+SP3 force power, p-norm 0.00015960075397602897 2.1772930543007847e-09 1.9970649642601699 as described
+SP3 force level at a place 80.74462235088902 3.714005715725056e-09 1.9996046889793229 as described
+SP3 force motion of the face 3.5560592467304646e-06 8.314834774559656e-10 1.9995504620529836 as described
+SP3 force power into the fluid 4.357072342842543e-05 3.191892089697724e-09 1.9996879716610862 as described
+SP3 force mass 2.7675 9.024531411319218e-13 nan as described
+.SP4 1 [-1.50996771e-10  6.86575241e-11  9.37960820e-12  1.02152953e-10]
+SP4 6 [-1.27692368e-09  7.49278195e-10  7.72153452e-11  5.14883469e-10]
+.SP5 every 20 Hz -20.020492211154256 -17.425003761152094 (0.00025734197071279055, 227.0) (1.7208441421992246e-05, 100.0) 11.747690846237667
+SP5 every 1 Hz -18.963268471461145 -18.96335945165081 0.08268169148931843
+.F.
+=================================== FAILURES ===================================
+_________________________ test_sp1_a_wall_that_slides __________________________
+    def test_sp1_a_wall_that_slides() -> None:
+        H, h, f = 0.02, 3e-3, [50.0, 100.0, 200.0, 400.0, 800.0]
+        X = np.column_stack([np.full(3, 0.3), np.linspace(0.0, H, 3)])
+        fr = Frame(X, [[0, 1], [1, 2]], Section.rectangle(1.0, h), Elastic(70e9, 0.0, rho=2700.0))
+        fr.fix([0, 1, 2], "y").fix([0, 1, 2], "rz").force([1], [0.0, 0.0])
+        model = SizedFrame(fr, [SizedGroup("wall", "rectangle", [0, 1], {"h": (1e-3, 5e-3)}, {"b": 1.0})])
+        air = SoundModel(pieces(rectangle(15, 1, 0.299, H, "Q9"), rectangle(15, 1, 0.299, H, "Q9", (0.301, 0.0))), AIR)
+        coming = air.plane_wave(at(0, 0.0), 1.0, "wave")
+        air.leaves(at(0, 0.6), name="out")
+        wet = WetStructure(fr, air)
+>       wet.join(at(0, 0.299), ("L2", fr.members), "front", reach=0.2)
+tests/toporlogy/test_sound_of_a_design.py:44:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/toporlogy/fem/mesh/vibroacoustics.py:241: in join
+    rows, vals = on(fg.x.reshape(-1, dim), fg.normal.reshape(-1, dim))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+points = array([[0.299     , 0.00138864],
+       [0.299     , 0.00660019],
+       [0.299     , 0.01339981],
+       [0.299     , 0.01861136]])
+normals = array([[ 1.00000000e+00, -0.00000000e+00],
+       [ 1.00000000e+00, -2.77555756e-15],
+       [ 1.00000000e+00,  2.77555756e-15],
+       [ 1.00000000e+00, -0.00000000e+00]])
+    def on(points: np.ndarray, normals: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Unknowns (points, k · dim) and weights of u · n at points on the face, n out of the structure."""
+        which, N, d, size = nearest_on_facets(kind, X[faces], points)
+        if (d > reach * size).any():
+>           raise ModelError(f"{name}: the faces of fluid and structure are up to {d.max():.3g} apart, more than "
+                             f"{reach:g} times the size of a face")
+E           toporlogy.fem.mesh.model.ModelError: front: the faces of fluid and structure are up to 0.001 apart, more than 0.2 times the size of a face
+src/toporlogy/fem/mesh/vibroacoustics.py:232: ModelError
+___________________________ test_sp6_one_fluid_once ____________________________
+    def test_sp6_one_fluid_once() -> None:
+        s = driven([150.0, 250.0], wave=False)
+        h = np.random.default_rng(0).uniform(1e-3, 4e-3, (30, 8))
+        first = [s.values(q) for q in h]
+        assert s.n_condensed == 1
+>       s.wet.fluid.linings[0].Z = lambda omega: (0.3 + 2.0j) * 408.0
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_sound_of_a_design.py:159:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+self = _Lining(name='wool', facets=array([[ 0,  3],
+       [ 1,  3],
+       [ 2,  3],
+       [ 3,  3],
+       [ 4,  3],
+     ...t64'
+	with 129 stored elements and shape (2178, 2178)>, Z=<function SoundModel.lining.<locals>.same at 0x7f219f39a160>)
+name = 'Z'
+value = <function test_sp6_one_fluid_once.<locals>.<lambda> at 0x7f219f399440>
+>   ???
+E   dataclasses.FrozenInstanceError: cannot assign to field 'Z'
+<string>:12: FrozenInstanceError
+=============================== warnings summary ===============================
+tests/toporlogy/test_sound_of_a_design.py::test_sp10_refusals
+  /home/claude/toporlogy/src/toporlogy/optimization/sound.py:334: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+    raise ValueError(f"{self.name}: {float(r):.3g} has no level; the sign of {self.what!r} says which way the "
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+248.89s call     tests/toporlogy/test_sound_of_a_design.py::test_sp5_what_a_list_of_frequencies_misses
+2.41s call     tests/toporlogy/test_sound_of_a_design.py::test_sp3_derivatives[True]
+2.23s call     tests/toporlogy/test_sound_of_a_design.py::test_sp3_derivatives[False]
+0.90s call     tests/toporlogy/test_sound_of_a_design.py::test_sp4_at_the_border_of_both
+0.63s call     tests/toporlogy/test_sound_of_a_design.py::test_sp2_the_condensed_fluid[True]
+0.52s call     tests/toporlogy/test_sound_of_a_design.py::test_sp2_the_condensed_fluid[False]
+0.46s call     tests/toporlogy/test_sound_of_a_design.py::test_sp6_one_fluid_once
+0.42s call     tests/toporlogy/test_sound_of_a_design.py::test_sp10_refusals
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_sound_of_a_design.py::test_sp1_a_wall_that_slides
+FAILED tests/toporlogy/test_sound_of_a_design.py::test_sp6_one_fluid_once - d...
+2 failed, 7 passed, 5 deselected, 1 warning in 256.92s (0:04:16)
+
+## the first run of the slow checks, with designs from wrong factors
+
+SP7 design [mm] [1.539 1.    1.533 3.108 4.    1.    2.82  1.   ] mass 0.9999997759014434 looked 521 starts [20.95 20.94 21.2  20.78 20.95 20.33]
+SP7 loss: design 21.19725419277289 sheet 17.207785677588443 best of 521 random ones 19.47949667785686 finer 21.194151161624745
+.SP7 real faces: design 21.213444751318207 beams 21.19725419277289 sheet 17.21066593495461 beams 17.207785677588443
+.SP7 NGSolve [18.30862844 15.62833795 22.36018971 25.63695864 31.41834314] [18.315143   15.8558747  22.37716847 25.66248297 31.52744873] [-0.00651456 -0.22753675 -0.01697876 -0.02552433 -0.10910559]
+FSP8 {(16, 0.3): 21.239298120545087, (16, 0.6): 21.23929831627395, (32, 0.3): 21.239445239588065}
+.SP9 start 0 0.8551542230564384 False design_change
+SP9 start 1 0.7976467958043858 False design_change
+SP9 start 2 0.8653841382738324 False design_change
+SP9 start 3 0.8161567590431619 False design_change
+F
+=================================== FAILURES ===================================
+_________________________ test_sp7_in_another_program __________________________
+quiet = {'aim': <toporlogy.optimization.sound.BandSound object at 0x7ff2b25e3fd0>, 'h': array([0.00153886, 0.001     , 0.0015332 , 0.0031081 , 0.004     ,
+       0.001     , 0.00281984, 0.001     ]), 'looked': 521, 'coming': 0.0006127450980392155}
+    @pytest.mark.slow
+    @pytest.mark.ngsolve
+    def test_sp7_in_another_program(quiet: dict) -> None:
+        pytest.importorskip("ngsolve", reason="NGSolve not installed")
+        from _ngsolve_sound import wave_through_a_panel
+        f = [120.0, 160.0, 200.0, 240.0, 280.0]
+        a = qp.with_real_faces(quiet["h"], f)
+        faces = [np.array([[s.a[0], s.a[1]], [s.b[0], s.b[1]]]) for s in qp.outlines(quiet["h"], 0.6)[1].loops[0].sides]
+        b = np.array([wave_through_a_panel([q[0] for q in faces], x, (qp.AIR.rho, qp.AIR.c), (qp.E, qp.NU, qp.RHO), qp.LOSS) for x in f])
+        print("SP7 NGSolve", a, b, a - b)
+>       assert np.abs(a - b).max() <= 0.2
+E       AssertionError: assert 0.227536750402356 <= 0.2
+E        +  where 0.227536750402356 = <built-in method max of numpy.ndarray object at 0x7ff2b26255f0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7ff2b26255f0> = array([0.00651456, 0.22753675, 0.01697876, 0.02552433, 0.10910559]).max
+E        +      where array([0.00651456, 0.22753675, 0.01697876, 0.02552433, 0.10910559]) = <ufunc 'absolute'>((array([18.30862844, 15.62833795, 22.36018971, 25.63695864, 31.41834314]) - array([18.315143  , 15.8558747 , 22.37716847, 25.66248297, 31.52744873])))
+E        +        where <ufunc 'absolute'> = np.abs
+tests/toporlogy/test_sound_of_a_design.py:208: AssertionError
+________________________ test_sp9_light_quiet_and_stiff ________________________
+    @pytest.mark.slow
+    def test_sp9_light_quiet_and_stiff() -> None:
+        s, coming = qp.panel_in_the_duct(np.arange(100.0, 301.0, 2.0))
+        sheet = np.full(8, qp.SHEET)
+        aim = BandSound.transmission(s, "layer", coming)
+        v = torch.from_numpy(s.value(sheet, "velocity of front"))
+        shaking = BandSound(s, "velocity of front", float(BandSound(s, "velocity of front").of(v)), decibels=False,
+                            name="motion of the face")
+        mass = qp.RHO * qp.WIDTH * qp.SHEET
+        alone = sizing_study(s.model, FrameMass(), [Constraint(Compliance(), 1.0)], GCMMA())
+        c0 = alone.evaluate((sheet - 1e-3) / 3e-3).values["compliance"]
+        best = None
+        for k in range(4):
+            x0 = (sheet - 1e-3) / 3e-3 if k == 0 else np.random.default_rng(k).uniform(0.2, 0.8, 8)
+            st = sizing_study(s.model, FrameMass(), [
+                Constraint(aim, -(qp.loss_of(aim, sheet) + 2.0), scale=10.0), Constraint(shaking, 1.0),
+                Constraint(Compliance(), c0, scale=c0)], GCMMA())
+            r = st.run(x0=x0, max_iter=100, tol=1e-3)
+            print("SP9 start", k, r.final.values["mass"] / mass, r.feasible, r.termination)
+            if r.feasible and (best is None or r.final.f0 < best.final.f0):
+                best = r
+>       assert best is not None
+E       assert None is not None
+tests/toporlogy/test_sound_of_a_design.py:243: AssertionError
+=============================== warnings summary ===============================
+tests/toporlogy/test_sound_of_a_design.py::test_sp9_light_quiet_and_stiff
+  /home/claude/venv311/lib/python3.11/site-packages/scipy/optimize/_nnls.py:135: LinAlgWarning: Ill-conditioned matrix (rcond=2.25023e-26): result may not be accurate.
+    s[P] = solve(AtA[P_ind[:, None], P_ind[None, :]], Atb[P],
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  FAILED        0 passed, 1 FAILED
+panelaero NOT VERIFIED  no test of this backend was selected
+============================= slowest 6 durations ==============================
+95.71s call     tests/toporlogy/test_sound_of_a_design.py::test_sp7_against_the_sheet_and_chance
+88.43s call     tests/toporlogy/test_sound_of_a_design.py::test_sp7_with_its_real_faces
+54.66s call     tests/toporlogy/test_sound_of_a_design.py::test_sp9_light_quiet_and_stiff
+48.67s setup    tests/toporlogy/test_sound_of_a_design.py::test_sp7_against_the_sheet_and_chance
+47.01s call     tests/toporlogy/test_sound_of_a_design.py::test_sp8_the_open_end
+6.91s call     tests/toporlogy/test_sound_of_a_design.py::test_sp7_in_another_program
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_sound_of_a_design.py::test_sp7_in_another_program
+FAILED tests/toporlogy/test_sound_of_a_design.py::test_sp9_light_quiet_and_stiff
+2 failed, 3 passed, 9 deselected, 1 warning in 341.87s (0:05:41)
+
+## the slow checks again, with the factors corrected
+
+SP7 design [mm] [1.488 1.    1.598 3.157 4.    1.    2.757 1.   ] mass 0.9999998000992361 looked 508 starts [20.95 20.95 21.19 20.93 20.94 20.34]
+SP7 loss: design 21.19378762021297 sheet 17.207785677588443 best of 508 random ones 19.47949667785686 finer 21.19058192231585
+.SP7 real faces: design 21.213143854685462 beams 21.19378762021297 sheet 17.21005018239384 beams 17.207785677588443
+.SP7 NGSolve 0.002 4 [18.18292994 15.96905879 22.36181189 25.65446725 31.74603369] [18.18836797 16.16051129 22.37799384 25.68016215 31.86257941] [-0.00543803 -0.1914525  -0.01618196 -0.0256949  -0.11654572]
+.SP7 NGSolve 0.001 5 [18.18411526 16.06080754 22.37142485 25.66850313 31.80187423] [18.18928252 16.19419019 22.38106176 25.6851131  31.884998  ] [-0.00516726 -0.13338265 -0.00963691 -0.01660997 -0.08312377]
+.SP8 {(16, 0.3): 21.218439782084243, (16, 0.6): 21.21843998044313, (32, 0.3): 21.21853019704072}
+.SP9 start 0 1.0330885967906158 True design_change
+SP9 start 1 1.0330512368727702 True design_change
+SP9 start 2 1.0330469447490274 True design_change
+SP9 start 3 1.0330473512752623 True design_change
+SP9 {'mass over the sheet': 1.0330469447490274, 'loss above the sheet': 2.0000009547555138, 'motion': 0.664162020281854, 'compliance': 0.9999999148056672} [3.0431783  2.18059248 1.59187925 1.59642362 3.90253571 1.
+ 1.80691517 1.40722658]
+F
+=================================== FAILURES ===================================
+________________________ test_sp9_light_quiet_and_stiff ________________________
+    @pytest.mark.slow
+    def test_sp9_light_quiet_and_stiff() -> None:
+        s, coming = qp.panel_in_the_duct(np.arange(100.0, 301.0, 2.0))
+        sheet = np.full(8, qp.SHEET)
+        aim = BandSound.transmission(s, "layer", coming)
+        v = torch.from_numpy(s.value(sheet, "velocity of front"))
+        shaking = BandSound(s, "velocity of front", float(BandSound(s, "velocity of front").of(v)), decibels=False,
+                            name="motion of the face")
+        mass = qp.RHO * qp.WIDTH * qp.SHEET
+        alone = sizing_study(s.model, FrameMass(), [Constraint(Compliance(), 1.0)], GCMMA())
+        c0 = alone.evaluate((sheet - 1e-3) / 3e-3).values["compliance"]
+        best = None
+        for k in range(4):
+            x0 = (sheet - 1e-3) / 3e-3 if k == 0 else np.random.default_rng(k).uniform(0.2, 0.8, 8)
+            st = sizing_study(s.model, FrameMass(), [
+                Constraint(aim, -(qp.loss_of(aim, sheet) + 2.0)), Constraint(shaking, 1.0), Constraint(Compliance(), c0)],
+                GCMMA())
+            r = st.run(x0=x0, max_iter=100, tol=1e-3)
+            print("SP9 start", k, r.final.values["mass"] / mass, r.feasible, r.termination)
+            if r.feasible and (best is None or r.final.f0 < best.final.f0):
+                best = r
+        assert best is not None
+        e = best.final.values
+        print("SP9", {"mass over the sheet": e["mass"] / mass, "loss above the sheet": -e["minus the transmission loss"] - qp.loss_of(aim, sheet),
+                      "motion": e["motion of the face"], "compliance": e["compliance"] / c0}, 1e3 * qp.sizes(s.model, best.x))
+>       assert e["mass"] < 0.99 * mass and e["motion of the face"] <= 1.001 and e["compliance"] <= 1.001 * c0
+E       assert (2.7892267508223743 < (0.99 * 2.7))
+tests/toporlogy/test_sound_of_a_design.py:249: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  VERIFIED      2 passed
+panelaero NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+137.21s call     tests/toporlogy/test_sound_of_a_design.py::test_sp7_with_its_real_faces
+110.34s call     tests/toporlogy/test_sound_of_a_design.py::test_sp7_against_the_sheet_and_chance
+73.05s call     tests/toporlogy/test_sound_of_a_design.py::test_sp9_light_quiet_and_stiff
+54.60s call     tests/toporlogy/test_sound_of_a_design.py::test_sp8_the_open_end
+45.72s setup    tests/toporlogy/test_sound_of_a_design.py::test_sp7_against_the_sheet_and_chance
+9.84s call     tests/toporlogy/test_sound_of_a_design.py::test_sp7_in_another_program[0.001-3.0-5]
+7.14s call     tests/toporlogy/test_sound_of_a_design.py::test_sp7_in_another_program[0.002-2.0-4]
+(1 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_sound_of_a_design.py::test_sp9_light_quiet_and_stiff
+1 failed, 5 passed, 9 deselected in 438.19s (0:07:18)
+
+## SP1 and SP6 after two faults of the tests
+
+SP1 [(1.7520478401422679e-09, -3.477721111089238e-09), (5.199129127220203e-09, -1.464417509478011e-08), (2.6971624711435993e-08, -5.9035040189669985e-08), (1.812030800962816e-07, -2.556260297881252e-07), (2.614774512910145e-06, -9.132585906401758e-07)]
+SP6 2 0.0 2.978516688995509

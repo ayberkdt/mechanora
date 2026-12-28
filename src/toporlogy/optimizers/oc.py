@@ -64,6 +64,7 @@ class OC(Optimizer):
         dg = np.atleast_2d(dg)
         if constraint_fn is None:
             raise ValueError("OC needs constraint_fn (the bisection evaluates the constraint on x_new)")
+        check_volume_like(dg, "OC")
         if dg.shape[0] > 1:
             return self._step_several(x, df0, dg, constraint_fn)
         dv = dg[0] * self.dv_scale
@@ -86,7 +87,6 @@ class OC(Optimizer):
 
     def _step_several(self, x: np.ndarray, df0: np.ndarray, dg: np.ndarray,
                       constraint_fn: Callable[[np.ndarray], np.ndarray]) -> np.ndarray:
-        check_volume_like(dg, "OC")
         dv = dg * self.dv_scale
         xl, xu = np.maximum(0.0, x - self.move), np.minimum(1.0, x + self.move)
         num = np.maximum(-df0, 0.0)

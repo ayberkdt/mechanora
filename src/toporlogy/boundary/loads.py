@@ -11,7 +11,7 @@ from toporlogy.core.domain import Domain
 from toporlogy.fem.elastic import Elasticity
 from toporlogy.fem.follower import FollowerPressure
 from toporlogy.geometry import Bore
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response
 from typing import Any
 
 import numpy as np
@@ -520,6 +520,7 @@ class BodyForceCompliance(Response):
 
     name = "compliance_bodyforce"
     needs: frozenset[str] = frozenset()
+    meaning = Meaning("energy")
 
     def __init__(self, F0: np.ndarray, G: sp.spmatrix, factors: Sequence[float] | None = None,
                  weights: Sequence[float] | None = None) -> None:

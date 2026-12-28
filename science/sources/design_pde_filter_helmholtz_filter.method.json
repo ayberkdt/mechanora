@@ -1,0 +1,22 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.design_pde_filter_helmholtz_filter",
+ "summary": "PDE filter ``x̃ = (I + r² L)⁻¹ x`` on the active elements; elements outside the part get 0.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.design.pde_filter.HelmholtzFilter.apply_numpy"
+  },
+  {
+   "symbol": "toporlogy.design.pde_filter.HelmholtzFilter.forward"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-LAZAROV-SIGMUND-2011",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "Helmholtz filter with Neumann conditions; record seen, text not read; reading: not read"
+  }
+ ]
+}

@@ -61,7 +61,7 @@ better in-plane bending than that of the bilinear element. Checks: ``docs/founda
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import numpy as np
@@ -595,16 +595,37 @@ class LaminatedShell:
         return (M + sp.diags(self.lumped)).tocsr() if points and self.lumped.any() else M
 
     def modes(self, k: int = 6, E: Any = 1.0, rho: Any = 1.0, C: Any = None,
-              I: Any = None) -> tuple[np.ndarray, np.ndarray]:
+              I: Any = None, N: Any = None) -> tuple[np.ndarray, np.ndarray]:
         """The ``k`` lowest circular frequencies ω and their mass-normalised modes (6 nn, k); ``C`` and ``I``: sections
-        and inertias of the elements instead of those of the object."""
+        and inertias of the elements instead of those of the object. ``N``: membrane resultants that act meanwhile
+        (:meth:`geometric_matrix`), such as those of a hot shell between cold supports,
+        ``resultants(u, dT0, dT1, "gauss")[..., :3]``. Where they have buckled the shell ω² is negative, and ω comes
+        back with a minus: the motion grows as exp(|ω| t)."""
         K, fact = self.factorized(E, C)
         M = self.mass_matrix(rho, I)[self.free][:, self.free]
         M = ((M + M.T) * 0.5).tocsr()
-        lam, V = lowest_modes(K, M, lambda b: fact.solve(b).reshape(-1), k)
+        if N is None:
+            lam, V = lowest_modes(K, M, lambda b: fact.solve(b).reshape(-1), k)
+            lam = np.maximum(lam, 0.0)
+        else:
+            Kg = self.geometric_matrix(N)[self.free][:, self.free]
+            lam, V = self._modes_under((K + (Kg + Kg.T) * 0.5).tocsr(), M, k, lambda: float(
+                lowest_modes(K, M, lambda b: fact.solve(b).reshape(-1), 1)[0][0]))
         full = np.zeros((self.ndof, k))
         full[self.free] = V
-        return np.sqrt(np.maximum(lam, 0.0)), full
+        return np.sign(lam) * np.sqrt(np.abs(lam)), full
+
+    def _modes_under(self, K: sp.csr_matrix, M: sp.csr_matrix, k: int, unit: Callable[[], float]
+                     ) -> tuple[np.ndarray, np.ndarray]:
+        """The lowest modes of a stiffness that may have negative eigenvalues: from a shift below all of them, found in
+        steps of the lowest eigenvalue without the load (``unit``) that double."""
+        shift = 0.0
+        for i in range(40):
+            f = Factorization((K + shift * M).tocsr(), "general", order=self._order, unknowns=self.free, min_size=1)
+            if f.report.negative == 0:
+                return lowest_modes(K, M, lambda b: f.solve(b).reshape(-1), k, sigma=-shift)      # noqa: B023
+            shift = unit() if i == 0 else 2.0 * shift
+        raise ValueError("no shift below the spectrum was found: are the membrane resultants in the right units?")
 
     def effective_masses(self, phi: Any, rho: Any = 1.0, I: Any = None) -> tuple[np.ndarray, float]:
         """(k, 3) effective masses of the modes ``phi`` for a motion of all supports along x, y and z, and the total

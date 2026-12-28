@@ -13,6 +13,18 @@
    "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.convection"
   },
   {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.radiation"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.enclosure"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.rooms"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.joint"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.flux"
   },
   {
@@ -40,6 +52,12 @@
    "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.add_robin"
   },
   {
+   "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.add_radiation"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.add_bond"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.add_flux"
   },
   {
@@ -55,6 +73,9 @@
    "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.step"
   },
   {
+   "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.accept"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.advance_to"
   },
   {
@@ -64,21 +85,21 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.heat_in_time_1",
-   "kind": "analytic",
-   "description": "boundaries that act from the first moment on and do not change",
+   "id": "A.boundaries_from_the_start",
+   "kind": "intended_use",
+   "description": "Boundaries act from the first moment on and do not change. Otherwise: A film that comes later or gets weaker moves the largest difference of temperature.",
    "checker": null
   },
   {
-   "id": "A.heat_in_time_2",
+   "id": "A.constant_heat_capacity_of_mass",
    "kind": "analytic",
-   "description": "a density that does not change",
+   "description": "The density does not change with the temperature. Otherwise: It changes by three times the thermal expansion, a few percent up to the melting point.",
    "checker": null
   },
   {
-   "id": "A.heat_in_time_3",
-   "kind": "analytic",
-   "description": "no latent heat",
+   "id": "A.no_latent_heat",
+   "kind": "intended_use",
+   "description": "Nothing melts, freezes or boils. Otherwise: Latent heat holds the temperature at the place where it is set free.",
    "checker": null
   }
  ],

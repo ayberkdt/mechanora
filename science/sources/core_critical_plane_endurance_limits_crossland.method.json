@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_critical_plane_endurance_limits_crossland",
+ "summary": "References ---------- .. [crossland_1956] B. Crossland (1956). Effect of large hydrostatic pressures on the torsional fatigue strength of an alloy steel. Proceedings of the International Conference on",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.critical_plane.EnduranceLimits.crossland"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-CROSSLAND-1956",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "amplitude of √J₂ and largest hydrostatic stress; from memory; reading: not read"
+  }
+ ]
+}

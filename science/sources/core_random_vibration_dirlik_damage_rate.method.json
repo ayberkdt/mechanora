@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_random_vibration_dirlik_damage_rate",
+ "summary": "Miner damage per second with Dirlik's ranges: ν_p E[Δσ^k] / C, ν_p = √(m₄/m₂) peaks per second.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.random_vibration.dirlik_damage_rate"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-DIRLIK-1985",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "damage integral of the density in closed form; reading: not read"
+  }
+ ]
+}

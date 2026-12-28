@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.design_chain_heaviside_projection",
+ "summary": "x̂ = (tanh(βη) + tanh(β(x̃ − η))) / (tanh(βη) + tanh(β(1 − η))); β and η are plain attributes.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.design.chain.HeavisideProjection.forward"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-FERRARI-SIGMUND-2020",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "Eq. (1) tanh projection; reading: parts read"
+  }
+ ]
+}

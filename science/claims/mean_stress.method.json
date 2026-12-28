@@ -10,6 +10,9 @@
    "symbol": "toporlogy.fem.mesh.notches.first_means"
   },
   {
+   "symbol": "toporlogy.fem.mesh.notches.held_ends"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.notches.planes_of"
   },
   {
@@ -27,20 +30,20 @@
  ],
  "conditions": [
   {
-   "id": "A.mean_stress_1",
-   "kind": "analytic",
-   "description": "free faces at the corner, or a plane of symmetry beside it",
+   "id": "A.free_faces_at_the_corner",
+   "kind": "intended_use",
+   "description": "The faces at a corner are free, or a plane of symmetry lies beside it. Otherwise: Loads or contact on these faces change the order of the singular stress, and with it the mean value.",
    "checker": null
   },
   {
-   "id": "A.mean_stress_2",
-   "kind": "analytic",
-   "description": "one material within the distance",
+   "id": "A.one_material_within_the_distance",
+   "kind": "intended_use",
+   "description": "One material fills the distance over which the stress is averaged. Otherwise: A mean over two materials is the strength of neither.",
    "checker": null
   }
  ],
  "limitations": [
-  "Shown for: a round hole, a corner of 270 degrees, bending; plane, and one linear field in space. Not shown: Not which distance belongs to a material or a kind of failure: the user gives it. Corners between two materials, ends of clamped faces and single forces are not found."
+  "Shown for: a round hole, corners of 270 degrees, ends of clamped faces, bending; plane, and one linear field in space. Not shown: Not which distance belongs to a material or a kind of failure: the user gives it. Corners between two materials, edges of a contact and single forces are not found."
  ],
  "required_claims": [
   {
@@ -56,7 +59,8 @@
       "test_notches.py::test_nt6_bending[T6-0.25]",
       "test_notches.py::test_nt6_bending[T6-0.4]",
       "test_notches.py::test_nt6_bending[T10-0.3]",
-      "test_notches.py::test_nt6_bending[T10-0.5]"
+      "test_notches.py::test_nt6_bending[T10-0.5]",
+      "test_held_edges.py::test_he2_the_stress_grows_with_the_mesh[strain]"
      ]
     }
    },

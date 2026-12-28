@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_quadrature_symmetric_rule",
+ "summary": ":func:`rule` with points that stay the same when the cell is turned: hypercubes, triangles up to degree 4 and tetrahedra up to 5.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.quadrature.symmetric_rule"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-DUNAVANT-1985",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "six points of degree 4 on the triangle, from their closed form; 14 of degree 5 on the tetrahedron, solved again from the 56 moments in forty digits; reading: no record"
+  },
+  {
+   "reference_id": "REF-WALKINGTON-2000",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "six points of degree 4 on the triangle, from their closed form; 14 of degree 5 on the tetrahedron, solved again from the 56 moments in forty digits; reading: not read"
+  }
+ ]
+}

@@ -26,27 +26,45 @@ __all__ = ["MeshDensityFilter", "MeshCompliance", "MeshResult", "optimize_mesh"]
 class MeshDensityFilter:
     """x̃ = H x / Hs over the cells of ``mesh``: cone weights max(0, rmin − |c_i − c_j|) between cell centroids
     (``rmin`` in length units), each row normalised by its sum. ``matrix`` is the normalised sparse matrix.
-    ``mesh`` is a :class:`~toporlogy.fem.mesh.Mesh` or the centroids themselves, an (n, d) array (shell facets)."""
+    ``mesh`` is a :class:`~toporlogy.fem.mesh.Mesh` or the centroids themselves, an (n, d) array (shell facets).
 
-    def __init__(self, mesh: Mesh | np.ndarray, rmin: float) -> None:
+    ``measure`` (n,): areas or volumes of the cells, by which the weights are multiplied then. Without it small cells
+    count as much as large ones, and on a mesh of cells of different sizes the filtered field leans towards the side of
+    the small ones: the same drawing with another grading is another filter."""
+
+    def __init__(self, mesh: Mesh | np.ndarray, rmin: float, measure: np.ndarray | None = None) -> None:
         if not rmin > 0:
             raise ValueError(f"rmin must be > 0 (a length), got {rmin}")
         c = np.asarray(mesh.cell_centroids() if isinstance(mesh, Mesh) else mesh, float)
         if c.ndim != 2 or len(c) == 0 or not np.isfinite(c).all():
             raise ValueError(f"centroids must be a finite non-empty (n, d) array, got shape {c.shape}")
-        tree = cKDTree(c)
+        self.centroids, self.rmin = c, float(rmin)
+        self.measure = None if measure is None else np.asarray(measure, float).ravel()
+        if self.measure is not None and (self.measure.shape != (len(c),) or not (self.measure > 0.0).all()):
+            raise ValueError(f"measure: one size > 0 for each of the {len(c)} cells")
+        self._tree = cKDTree(c)
+        self.matrix = self.at(c)
+        self._T = self.matrix.T.tocsr()
+
+    def at(self, points: np.ndarray) -> sp.csr_matrix:
+        """The filter for the values at any ``points`` (m, d) of the part, sparse (m, n). A point that no centroid is
+        near enough to takes the value of the nearest cell."""
+        P = np.asarray(points, float)
+        if not len(P):
+            return sp.csr_matrix((0, len(self.centroids)))
         rows, cols, vals = [], [], []
-        for i, nb in enumerate(tree.query_ball_point(c, r=float(rmin))):
-            nb = np.asarray(nb, np.int64)
-            w = float(rmin) - np.linalg.norm(c[nb] - c[i], axis=1)
+        for i, near in enumerate(self._tree.query_ball_point(P, r=self.rmin)):
+            nb = np.asarray(near, np.int64)
+            w = self.rmin - np.linalg.norm(self.centroids[nb] - P[i], axis=1)
             keep = w > 0
+            if not keep.any():
+                nb, w, keep = np.array([self._tree.query(P[i])[1]]), np.ones(1), np.ones(1, bool)
             rows.append(np.full(int(keep.sum()), i))
             cols.append(nb[keep])
-            vals.append(w[keep])
-        n = len(c)
-        H = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(n, n))
-        self.matrix = (sp.diags(1.0 / np.asarray(H.sum(axis=1)).ravel()) @ H).tocsr()
-        self._T = self.matrix.T.tocsr()
+            vals.append(w[keep] if self.measure is None else w[keep] * self.measure[nb[keep]])
+        H = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
+                          shape=(len(P), len(self.centroids)))
+        return (sp.diags(1.0 / np.asarray(H.sum(axis=1)).ravel()) @ H).tocsr()
 
     def __call__(self, x: np.ndarray) -> np.ndarray:
         return np.asarray(self.matrix @ np.asarray(x, float))

@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_lattice_lattice_law_fit",
+ "summary": "References ---------- .. [gibson_ashby_1997] L. J. Gibson, M. F. Ashby (1997). Cellular Solids: Structure and Properties. 2nd ed. Cambridge University Press. (power law of the relative density, extend",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.lattice.LatticeLaw.fit"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-GIBSON-ASHBY-1997",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "power law of the relative density, extended by two terms of the logarithm; reading: not read"
+  }
+ ]
+}

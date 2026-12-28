@@ -8,7 +8,7 @@ w = −v (downward apex displacement) the symmetric equilibrium path is, in clos
 
 with limit points w₁,₂ = h(1 ∓ 1/√3), P(w₁) = −P(w₂) = P_max = 2 EA h³ / (3√3 L³), and the lateral stiffness
 K_uu = EA (2a² + w² − 2hw)/L³ > 0 for h < √2 a (no bifurcation from the symmetric path). Derived for these tests
-(Crisfield 1991 and Bažant & Cedolin 1991 treat this truss; neither was read in this session).
+([crisfield_1991] and [bazant_cedolin_1991] treat this truss; neither was read in this session).
 """
 from __future__ import annotations
 

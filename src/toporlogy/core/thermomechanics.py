@@ -193,7 +193,7 @@ class AdiabaticPerzyna:
         Xi = 3.0 * G + H
         q_tr = q + 3.0 * G * dp
         f_tr = q_tr - sy - H * p_n
-        x = Xi * dp / f_tr
+        x = min(Xi * dp / f_tr, 1.0) if f_tr > 0.0 else 0.0                # a trial on the yield surface does not flow
         chi = m * x / (Xi * ((1.0 - x) + m * x))
         sy1 = float(self.sy_fn.derivative(T1))
         D_dp = q_tr - H * p_n - (6.0 * G + H) * dp

@@ -130,16 +130,17 @@ def homogenize_mesh_elasticity(mesh: Mesh, D: Any, lattice: Any, E: Any = None, 
                                sensitivities: bool = False, degree: int | None = None,
                                bc: str = "periodic") -> MeshHomogenized:
     """Effective Voigt stiffness of the periodic cell ``mesh`` with lattice vectors ``lattice`` (dim, dim), one per
-    row, and cell moduli ``E`` (n_cells,) times ``D`` (k, k; plane stress or strain as the caller builds it in
-    2-D). ``sensitivities``: also dC/dE per cell. Raises ``ConstraintError`` when a lattice vector matches no node
-    pair, ``ValueError`` for invalid inputs. ``bc``: "periodic" (default), "kubc" or "subc" (module notes)."""
+    row, and cell moduli ``E`` (n_cells,) times ``D`` (k, k; plane stress or strain as the caller builds it in 2-D;
+    or (n_cells, k, k), one for every cell). ``sensitivities``: also dC/dE per cell. Raises ``ConstraintError`` when a
+    lattice vector matches no node pair, ``ValueError`` for invalid inputs. ``bc``: "periodic" (default), "kubc" or
+    "subc" (module notes)."""
     _thickness(thickness)
     L = _lattice(mesh, lattice) if bc == "periodic" else np.eye(mesh.dim)
     Ev = _factors(E, mesh.n_cells, "E")
     D0 = np.asarray(D, float)
     k = 3 if mesh.dim == 2 else 6
-    if D0.shape != (k, k):
-        raise ValueError(f"D must be ({k}, {k}), got {D0.shape}")
+    if D0.shape not in ((k, k), (mesh.n_cells, k, k)):
+        raise ValueError(f"D must be ({k}, {k}) or ({mesh.n_cells}, {k}, {k}), got {D0.shape}")
     if bc not in MESH_BCS:
         raise ValueError(f"bc must be one of {MESH_BCS}, got {bc!r}")
     if sensitivities and bc != "periodic":

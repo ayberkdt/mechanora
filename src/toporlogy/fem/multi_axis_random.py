@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import numpy as np
@@ -184,7 +184,7 @@ class MultiAxisRandom:
         else:
             R = np.asarray(motion, float).reshape(s.ndof, -1)
             self.motion = R
-            self.load = -np.column_stack([np.asarray(s.whole @ r).reshape(-1) for r in R.T])[s.free]
+            self.load = s.on_free(-np.column_stack([np.asarray(s.whole @ r).reshape(-1) for r in R.T]))
         if self.load.shape[1] != spectra.size:
             raise ValueError(f"{spectra.size} inputs have spectra, {self.load.shape[1]} act")
         g = None if response.ratios is not None else response.modulus
@@ -199,8 +199,7 @@ class MultiAxisRandom:
             raise ValueError("a structure that is not held has no motion relative to its supports")
         self.k, self._g = lam.size, g
         self._lam, self._part = lam, Phi.T @ self.load
-        full = np.zeros((s.ndof, self.k + spectra.size))
-        full[s.free] = np.hstack([Phi, response.beyond(self.k)[1](self.load)])
+        full = s.on_all(np.hstack([Phi, response.beyond(self.k)[1](self.load)]))
         self.shapes = full if self.motion is None else np.hstack([full, self.motion])
         w = np.sqrt(np.maximum(lam, 0.0))
         self._w = w
@@ -339,9 +338,9 @@ def separate_supports(structure: StructuralModel, dofs: Any, motions: Any) -> tu
     G = np.asarray(motions, float).reshape(d.size, -1)
     f = np.setdiff1d(np.arange(s.free.size), d)
     K, M = sp.csr_matrix(s.K), sp.csr_matrix(s.M)
-    held = StructuralModel(sp.csr_matrix(K[f][:, f]), sp.csr_matrix(M[f][:, f]), s.whole, s.free[f], s.nodes,
-                           s.per_node)
-    R = np.zeros((s.ndof, G.shape[1]))
-    R[s.free[d]] = G
-    R[s.free[f]] = -np.asarray(SpectrumCounter(held.K, held.M).at(0.0).refined(np.asarray(K[f][:, d] @ G)))
-    return held, R
+    held = replace(s, K=sp.csr_matrix(K[f][:, f]), M=sp.csr_matrix(M[f][:, f]), free=s.free[f], order=None, blocks=None,
+                   follow=None if s.follow is None else sp.csr_matrix(s.follow[:, f]))
+    z = np.zeros((s.free.size, G.shape[1]))
+    z[d] = G
+    z[f] = -np.asarray(SpectrumCounter(held.K, held.M).at(0.0).refined(np.asarray(K[f][:, d] @ G)))
+    return held, s.on_all(z)

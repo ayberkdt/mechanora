@@ -77,7 +77,7 @@ from toporlogy.fem.modal import find_clusters
 from toporlogy.fem.elastic import Elasticity
 from toporlogy.optimization.aggregates import ks
 from toporlogy.optimization.mode_tracking import Tracking, track_modes
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response
 from toporlogy.references import cite
 
 __all__ = ["inverse_load_factors", "BucklingKS", "BucklingLoadFactor", "first_failure_load_factor",
@@ -170,11 +170,18 @@ def inverse_load_factors(ctx: EvalContext, n_modes: int = 6, case: int = 0, pena
         if ex.shape != tuple(m.domain.shape):
             raise ValueError(f"exclude has shape {ex.shape}, the domain {tuple(m.domain.shape)}")
         EG = EG * torch.as_tensor(~ex.ravel()[m.elements], dtype=EG.dtype)
-    u = ctx.U[:, case]
+    edof = torch.as_tensor(m.edof, dtype=torch.long)
+    own, state = getattr(ctx.physics, "own_motion", None), ctx.U
+
+    def straining(c: int) -> torch.Tensor:
+        """(na, nloc) displacements that strain the cells: without the free expansion of a heated part."""
+        ue = state[:, c][edof]
+        return ue if own is None else ue - own(state, c)
+    u = straining(case)
     En, EGn = E.detach().numpy(), EG.detach().numpy()
     KG0 = None
     if preload_case is not None:
-        KG0 = lb.geometric_matrix(EGn, ctx.U[:, preload_case].detach().numpy())
+        KG0 = lb.geometric_matrix(EGn, straining(preload_case).detach().numpy())
     k_extra = n_modes + 1 if n_modes + 2 < len(m.free) else n_modes             # one more mode: cluster check
     mu_all, modes_all = lb.modes(En, EGn, u.detach().numpy(), k_extra, KG0=KG0)
     modes = modes_all[:, :n_modes]
@@ -192,12 +199,10 @@ def inverse_load_factors(ctx: EvalContext, n_modes: int = 6, case: int = 0, pena
                                                                               density_threshold),
                                 "localization": lb.localization(En, modes), "modes": modes}
     C, kE = lb.mode_forms(modes)
-    edof = torch.as_tensor(m.edof, dtype=torch.long)
-    ue = u[edof]                                                                   # (na, nloc)
-    num = torch.einsum("e,ekl,el->k", EG, torch.as_tensor(C), ue)                  # φᵀ K_G φ
+    num = torch.einsum("e,ekl,el->k", EG, torch.as_tensor(C), u)                   # φᵀ K_G φ
     den = torch.einsum("e,ek->k", E, torch.as_tensor(kE))                          # φᵀ K φ
     if preload_case is not None:
-        den = den + torch.einsum("e,ekl,el->k", EG, torch.as_tensor(C), ctx.U[:, preload_case][edof])
+        den = den + torch.einsum("e,ekl,el->k", EG, torch.as_tensor(C), straining(preload_case))
     mu = -num / den
     ctx.extra[key] = mu
     return mu
@@ -216,6 +221,8 @@ def first_failure_load_factor(ctx: EvalContext, field: Any, case: int = 0, prelo
     """
     if ctx.U is None:
         raise ValueError("first_failure_load_factor needs U")
+    if getattr(ctx.physics, "own_strain", False):
+        raise ValueError("first_failure_load_factor scales loads; the stress of a heated part does not follow them")
     solid = ctx.xphys.reshape(-1).detach().numpy()[field.elements] > threshold
     if not solid.any():
         return float("inf")
@@ -296,6 +303,9 @@ class BucklingKS(Response):
     """
 
     needs = frozenset({"u"})
+    meaning = Meaning("1", assumes=("perfect_shape", "straight_before_it_buckles", "one_load_factor",
+                                "whole_clusters"))
+    not_the_model = ("scale",)
 
     def __init__(self, n_modes: int = 6, rho: float = 50.0, case: int = 0, penal_g: float = 3.0,
                  scale: float | None = None, E0: float | None = None, name: str = "buckling",
@@ -361,6 +371,8 @@ class BucklingLoadFactor(Response):
     when the mode does not buckle (μ_k ≤ 0 raises)."""
 
     needs = frozenset({"u"})
+    meaning = Meaning("1", "kinks", "where two of the buckling loads are the same",
+                  ("perfect_shape", "straight_before_it_buckles", "one_load_factor"))
 
     def __init__(self, k: int = 1, n_modes: int = 6, case: int = 0, penal_g: float = 3.0,
                  E0: float | None = None, preload_case: int | None = None) -> None:

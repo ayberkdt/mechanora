@@ -153,8 +153,8 @@ def register_responses() -> None:
             if sigma_lim is None:
                 raise ValueError("stress on a general mesh: give sigma_lim")
             limit = make_criterion(criterion or "von_mises", Strength(float(sigma_lim)))
-            return MeshFailureIndex(ctx.domain, limit, ctx.extra["mesh_D"], mm.szz_row, E0=ctx.material["E0"],
-                                    form=form, q=q, penal=penal, exclude=mask, cases=cases)
+            return MeshFailureIndex(ctx.domain, limit, ctx.extra["mesh_D"], mm.szz_row, ctx.extra["stress_points"],
+                                    E0=ctx.material["E0"], form=form, q=q, penal=penal, exclude=mask, cases=cases)
         if sigma_lim is not None and mm.strength is not None:
             raise ValueError("give sigma_lim or material.strength, not both")
         if criterion is None and mm.elasticity is None:
@@ -206,19 +206,31 @@ def register_responses() -> None:
                 torsion_ratio: float = 0.5773502691896258, repeats: float = 1.0, aggregate: str = "pnorm",
                 parameter: float = 8.0, q: float = 0.5, adaptive: float | None = 0.5, exclude: Any = None) -> Any:
         """Fatigue under a programme of blocks [{amplitude, cycles, mean: 0, case: 0}, ...]: the stress of load case
-        times mean plus amplitude, one block after the other. strength: amplitude in fully reversed tension that is
+        times mean plus amplitude, one block after the other; or {between: [i, j], cycles}: to and fro between the
+        states of two load cases, null for the part at rest (cold and without loads). A heated part (thermomechanical,
+        thermoelastic) takes the second kind only. strength: amplitude in fully reversed tension that is
         borne life cycles, k: exponent of the S-N line, torsion_ratio: limit in torsion over the one in tension
         (1/sqrt(3): von Mises without mean stress). The value is damage^(1/k) of one programme, aggregated over the
         elements as for stress; the upper default repeats^(-1/k) asks for that many programmes
         (toporlogy.optimization.fatigue)."""
-        from toporlogy.optimization.fatigue import FatigueIndex
+        from toporlogy.optimization.fatigue import FatigueIndex, FatigueBlocks
         from toporlogy.optimization.local import Aggregated
-        if material_model(ctx).elasticity is not None:
+        from toporlogy.optimization.mesh_study import MeshDomain
+        mm = material_model(ctx)
+        if mm.elasticity is not None:
             raise ValueError("fatigue is written for an isotropic solid (plane stress or 3-D)")
         if not repeats > 0.0:
             raise ValueError("repeats > 0 is required")
-        field = FatigueIndex(ctx.domain, blocks, strength, k, life, torsion_ratio, ctx.material["nu"],
-                             ctx.material["E0"], q, None if not exclude else _region_mask(exclude, ctx.domain))
+        mask = None if not exclude else _region_mask(exclude, ctx.domain)
+        field: Any
+        if isinstance(ctx.domain, MeshDomain):                 # domain type mesh: the centroid of every cell
+            from toporlogy.optimization.mesh_responses import MeshFatigueIndex
+            field = MeshFatigueIndex(ctx.domain, FatigueBlocks(blocks, strength, k, life, torsion_ratio),
+                                     ctx.extra["mesh_D"], szz_row=mm.szz_row, degree=ctx.extra["stress_points"],
+                                     E0=ctx.material["E0"], q=q, exclude=mask)
+        else:
+            field = FatigueIndex(ctx.domain, blocks, strength, k, life, torsion_ratio, ctx.material["nu"],
+                                 ctx.material["E0"], q, mask)
         r = Aggregated(field, aggregate, parameter, adaptive, name="fatigue")
         r.config_upper, r.config_scale = float(repeats) ** (-1.0 / float(k)), 1.0
         return r
@@ -242,7 +254,8 @@ def register_responses() -> None:
         stays fixed while `case` is scaled); with load_factor the constraint lambda_1 >= load_factor is this
         response <= 1 / load_factor (default upper and scale). exclude: shapes whose elements carry no stress
         stiffness (ends of clamped patches, re-entrant corners, point loads: singular stresses localise the mode
-        there). Plain elasticity physics with the direct solver only."""
+        there). Plain elasticity physics with the direct solver, thermoelastic and thermomechanical: there the factor
+        multiplies the loads and the temperature difference together."""
         from toporlogy.optimization.buckling import BucklingKS
         mask = None if not exclude else _region_mask(exclude, ctx.domain)
         r = BucklingKS(n_modes, rho, case, penal_g, scale, E0=ctx.material["E0"], preload_case=preload_case,
@@ -374,7 +387,39 @@ def register_responses() -> None:
             raise ValueError(f"case {case}: the config has {ctx.n_cases} load case(s)")
         return CaseCompliance(int(case))
 
+    def reliability(ctx: BuildContext, of: Any, limit: Any, probability: float, loads: dict,
+                    modulus: Any = None, strength: Any = None, correlation: Any = None) -> Any:
+        """A static response (of: displacement, compliance, stress ...) that misses its limit with at most the given
+        probability when loads, stiffness and strength scatter (optimization.reliability, first order). loads:
+        {load case: distribution of its factor}, modulus, strength: distributions of a factor, all as
+        {normal: [mean, standard deviation]}, {lognormal: [mean, standard deviation]} or {uniform: [low, high]};
+        correlation: [{between: [tip, modulus], value: 0.3}]. Bound: upper 0 (the default). Test the design with the
+        post step reliability_check."""
+        from toporlogy.configuration import units as U
+        from toporlogy.configuration.scatter_section import factor_space
+        from toporlogy.optimization.reliability import ReliableResponse, UncertainLimit
+        names = [c["name"] for c in ctx.config["load_cases"]]
+        if names and ctx.n_cases != len(names):        # heat and flow have none, and are refused by the catalog
+            raise ValueError("reliability combines the load cases itself: leave out the section combinations")
+        if not isinstance(loads, dict) or not set(loads) <= set(names):
+            raise ValueError(f"loads: a table of the load cases {names}, got {loads!r}")
+        extra = {k: v for k, v in (("modulus", modulus), ("strength", strength)) if v is not None}
+        if set(extra) & set(loads):
+            raise ValueError("a load case must not be called modulus or strength here")
+        space = factor_space({**loads, **extra}, correlation)
+        kind = of.meaning.quantity
+        units = ctx.config.get("units")
+        value = float(limit) if units is None or not isinstance(limit, str) else U.convert(
+            limit, kind, U.UnitSystem.from_config(units))
+        r = ReliableResponse(UncertainLimit(of, value, space, {n: names.index(n) for n in loads},
+                                            "modulus" if modulus is not None else None,
+                                            "strength" if strength is not None else None), float(probability))
+        r.config_upper, r.config_scale = 0.0, 1.0
+        return r
+
     register("response", "scenario_compliance", scenario_compliance)
+    register("response", "reliability", reliability, nested={"of": "response"},
+             types={"limit": None, "loads": None, "modulus": None, "strength": None, "correlation": None})
     register("response", "compliance_case", compliance_case)
     def effective_stiffness(ctx: BuildContext, i: int = 0, j: int = 0, negate: bool = False) -> Any:
         """Component C_ij (Voigt) of the design homogenised as a periodic cell (the whole box; fem.homogenization);
@@ -406,7 +451,7 @@ def register_responses() -> None:
     register("response", "stress_augmented_lagrangian", stress_augmented_lagrangian,
              nested={"objective": "response", "exclude": "shape[]"}, types={"reference": None},
              units={"sigma_lim": "force/length^2"})
-    register("response", "buckling", buckling)
+    register("response", "buckling", buckling, nested={"exclude": "shape[]"})
     register("response", "displacement", displacement, nested={"where": "selector"}, types={"direction": None})
     register("response", "weighted_sum", weighted_sum, nested={"responses": "response[]"},
              types={"references": None})

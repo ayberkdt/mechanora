@@ -278,6 +278,7 @@ class LaminatePhysics:
 
     name = "laminate"
     element = "mitc4-laminate"
+    assumes = ("linear_elastic", "small_displacements", "quasi_static", "straight_normals")
 
     def __init__(self, model: LaminateModel, dT0: Any = None, dT1: Any = None, gravity: Any = None) -> None:
         self.model = model

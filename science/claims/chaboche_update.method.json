@@ -19,24 +19,39 @@
    "symbol": "toporlogy.core.cyclic_plasticity.Chaboche.update"
   }
  ],
- "citations": [],
+ "citations": [
+  {
+   "reference_id": "REF-CHABOCHE-1989",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  },
+  {
+   "reference_id": "REF-ARMSTRONG-FREDERICK-1966",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
  "conditions": [
   {
-   "id": "A.chaboche_update_1",
+   "id": "A.small_strains",
    "kind": "analytic",
-   "description": "small strains, additive split",
+   "description": "Strains are small against one, so their elastic, plastic, thermal and creep parts add up. Otherwise: The parts multiply instead; the shape of the cells changes the stress. Laws for large strains are needed.",
    "checker": null
   },
   {
-   "id": "A.chaboche_update_2",
-   "kind": "analytic",
-   "description": "the hardening rules are the textbook forms; no primary text was read",
+   "id": "A.textbook_hardening",
+   "kind": "empirical",
+   "description": "The rules of hardening have the form that textbooks give. Otherwise: Another form of the recovery term gives another ratcheting rate.",
    "checker": null
   },
   {
-   "id": "A.chaboche_update_3",
-   "kind": "analytic",
-   "description": "constant temperature",
+   "id": "A.constant_temperature",
+   "kind": "intended_use",
+   "description": "The temperature does not change. Otherwise: Yield stress, creep rate and recovery depend on the temperature, and thermal strains are missing.",
    "checker": null
   }
  ],

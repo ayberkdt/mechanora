@@ -376,7 +376,382 @@
     "git": "ae4fdd1017b02299f616a9d8e34102bb1832343d"
    },
    "before": "a275c0e4c9f68ce3"
+  },
+  {
+   "benchmark": "B04",
+   "manifest": "c8fc176b6c223afd",
+   "registered": {
+    "commit": "72b38105add9c5162834f895e6b623175a6004c5",
+    "date": "2026-12-26T20:38:01+03:00"
+   },
+   "date": "2026-12-28T08:19:52+03:00",
+   "verdict": "PASS",
+   "message": "",
+   "level_of_evidence": "E2",
+   "judged": [
+    {
+     "name": "peak",
+     "unit": "Pa",
+     "metric": "relative",
+     "reference": 300000000.0,
+     "limit": 0.01,
+     "value": 300856719.8433179,
+     "difference": 0.002855732811059753,
+     "passed": true
+    },
+    {
+     "name": "peak_order",
+     "unit": "Pa",
+     "metric": "order",
+     "reference": 300000000.0,
+     "limit": 1.5,
+     "value": 300856719.8433179,
+     "difference": 1.5279240719159484,
+     "passed": true
+    },
+    {
+     "name": "opposite",
+     "unit": "Pa",
+     "metric": "relative",
+     "reference": -100000000.0,
+     "limit": 0.02,
+     "value": -100686384.93913756,
+     "difference": 0.006863849391375631,
+     "passed": true
+    },
+    {
+     "name": "at_the_free_edge",
+     "unit": "Pa",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 3000000.0,
+     "value": 19088.224571542887,
+     "difference": 19088.224571542887,
+     "passed": true
+    }
+   ],
+   "levels": [
+    {
+     "level": {
+      "width": 10.0,
+      "cells": 48.0
+     },
+     "values": {
+      "peak": 308978264.20363015,
+      "opposite": -107131583.95570536,
+      "at_the_free_edge": 20658.088357910157
+     },
+     "unknowns": 3558,
+     "model": "7026ec870a42981f",
+     "seconds": 0.093
+    },
+    {
+     "level": {
+      "width": 20.0,
+      "cells": 48.0
+     },
+     "values": {
+      "peak": 302470528.1279861,
+      "opposite": -101961408.53891946,
+      "at_the_free_edge": 19854.31419406658
+     },
+     "unknowns": 3790,
+     "model": "f96fa0ab131cc8ac",
+     "seconds": 0.098
+    },
+    {
+     "level": {
+      "width": 40.0,
+      "cells": 48.0
+     },
+     "values": {
+      "peak": 300856719.8433179,
+      "opposite": -100686384.93913756,
+      "at_the_free_edge": 19088.224571542887
+     },
+     "unknowns": 4070,
+     "model": "a7636f20d4b0c16c",
+     "seconds": 0.106
+    }
+   ],
+   "seconds": 0.475,
+   "peak_memory_bytes": 688431104,
+   "precision": "float64",
+   "seed": null,
+   "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.16.0+cu132",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 2,
+    "blas": "scipy-openblas 0.3.34.106.0",
+    "threads": {
+     "OMP_NUM_THREADS": null,
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": null
+    },
+    "torch_threads": 2,
+    "pardiso": {
+     "loaded": true,
+     "tried": true,
+     "reason": "ok"
+    },
+    "git": "649e7324beeddba15aa24fdbaf6a1d1786feb3e6-dirty"
+   },
+   "before": "008696f4212cb66f"
+  },
+  {
+   "benchmark": "B04",
+   "manifest": "c8fc176b6c223afd",
+   "registered": {
+    "commit": "72b38105add9c5162834f895e6b623175a6004c5",
+    "date": "2026-12-26T20:38:01+03:00"
+   },
+   "date": "2026-12-28T11:00:11+03:00",
+   "verdict": "PASS",
+   "message": "",
+   "level_of_evidence": "E2",
+   "judged": [
+    {
+     "name": "peak",
+     "unit": "Pa",
+     "metric": "relative",
+     "reference": 300000000.0,
+     "limit": 0.01,
+     "value": 300856719.84331775,
+     "difference": 0.002855732811059157,
+     "passed": true
+    },
+    {
+     "name": "peak_order",
+     "unit": "Pa",
+     "metric": "order",
+     "reference": 300000000.0,
+     "limit": 1.5,
+     "value": 300856719.84331775,
+     "difference": 1.527924071914509,
+     "passed": true
+    },
+    {
+     "name": "opposite",
+     "unit": "Pa",
+     "metric": "relative",
+     "reference": -100000000.0,
+     "limit": 0.02,
+     "value": -100686384.93913242,
+     "difference": 0.006863849391324222,
+     "passed": true
+    },
+    {
+     "name": "at_the_free_edge",
+     "unit": "Pa",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 3000000.0,
+     "value": 19088.224570858838,
+     "difference": 19088.224570858838,
+     "passed": true
+    }
+   ],
+   "levels": [
+    {
+     "level": {
+      "width": 10.0,
+      "cells": 48.0
+     },
+     "values": {
+      "peak": 308978264.2036166,
+      "opposite": -107131583.95570701,
+      "at_the_free_edge": 20658.088354560383
+     },
+     "unknowns": 3558,
+     "model": "7026ec870a42981f",
+     "seconds": 0.089
+    },
+    {
+     "level": {
+      "width": 20.0,
+      "cells": 48.0
+     },
+     "values": {
+      "peak": 302470528.1279831,
+      "opposite": -101961408.53891537,
+      "at_the_free_edge": 19854.31419651785
+     },
+     "unknowns": 3790,
+     "model": "f96fa0ab131cc8ac",
+     "seconds": 0.088
+    },
+    {
+     "level": {
+      "width": 40.0,
+      "cells": 48.0
+     },
+     "values": {
+      "peak": 300856719.84331775,
+      "opposite": -100686384.93913242,
+      "at_the_free_edge": 19088.224570858838
+     },
+     "unknowns": 4070,
+     "model": "a7636f20d4b0c16c",
+     "seconds": 0.096
+    }
+   ],
+   "seconds": 0.369,
+   "peak_memory_bytes": 681164800,
+   "precision": "float64",
+   "seed": null,
+   "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.16.0+cu132",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 2,
+    "blas": "scipy-openblas 0.3.34.106.0",
+    "threads": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": null
+    },
+    "torch_threads": 1,
+    "pardiso": {
+     "loaded": true,
+     "tried": true,
+     "reason": "ok"
+    },
+    "git": "45564363603c3f646bedef69b296f9632c5a892f-dirty"
+   },
+   "before": "0e972055593711b5"
+  },
+  {
+   "benchmark": "B04",
+   "manifest": "c8fc176b6c223afd",
+   "registered": {
+    "commit": "72b38105add9c5162834f895e6b623175a6004c5",
+    "date": "2026-12-26T20:38:01+03:00"
+   },
+   "date": "2026-12-28T19:30:37+03:00",
+   "verdict": "PASS",
+   "message": "",
+   "level_of_evidence": "E2",
+   "judged": [
+    {
+     "name": "peak",
+     "unit": "Pa",
+     "metric": "relative",
+     "reference": 300000000.0,
+     "limit": 0.01,
+     "value": 300856147.149594,
+     "difference": 0.0028538238319800297,
+     "passed": true
+    },
+    {
+     "name": "peak_order",
+     "unit": "Pa",
+     "metric": "order",
+     "reference": 300000000.0,
+     "limit": 1.5,
+     "value": 300856147.149594,
+     "difference": 1.5288887964797555,
+     "passed": true
+    },
+    {
+     "name": "opposite",
+     "unit": "Pa",
+     "metric": "relative",
+     "reference": -100000000.0,
+     "limit": 0.02,
+     "value": -100686768.47734316,
+     "difference": 0.006867684773431569,
+     "passed": true
+    },
+    {
+     "name": "at_the_free_edge",
+     "unit": "Pa",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 3000000.0,
+     "value": 19115.88353597115,
+     "difference": 19115.88353597115,
+     "passed": true
+    }
+   ],
+   "levels": [
+    {
+     "level": {
+      "width": 10.0,
+      "cells": 48.0
+     },
+     "values": {
+      "peak": 308977889.3923526,
+      "opposite": -107131088.37354219,
+      "at_the_free_edge": 20670.858024837988
+     },
+     "unknowns": 3558,
+     "model": "12c06baed7b4629a",
+     "seconds": 0.284
+    },
+    {
+     "level": {
+      "width": 20.0,
+      "cells": 48.0
+     },
+     "values": {
+      "peak": 302470528.1279962,
+      "opposite": -101961408.53889644,
+      "at_the_free_edge": 19854.314195774983
+     },
+     "unknowns": 3790,
+     "model": "d2b519a47965d1dd",
+     "seconds": 0.259
+    },
+    {
+     "level": {
+      "width": 40.0,
+      "cells": 48.0
+     },
+     "values": {
+      "peak": 300856147.149594,
+      "opposite": -100686768.47734316,
+      "at_the_free_edge": 19115.88353597115
+     },
+     "unknowns": 4054,
+     "model": "b31e4c548b207a0b",
+     "seconds": 0.14
+    }
+   ],
+   "seconds": 0.961,
+   "peak_memory_bytes": 461488128,
+   "precision": "float64",
+   "seed": null,
+   "environment": {
+    "python": "3.11.18",
+    "numpy": "1.26.4",
+    "scipy": "1.12.0",
+    "torch": "2.2.2+cu121",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 2,
+    "blas": "openblas64 0.3.23.dev",
+    "threads": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": null
+    },
+    "torch_threads": 1,
+    "pardiso": {
+     "loaded": false,
+     "tried": true,
+     "reason": "ModuleNotFoundError: No module named 'pypardiso'"
+    },
+    "git": "bb3402423f10ab33c3d922593797ce1b8c6c455b"
+   },
+   "before": "f11547ece94aa7e9"
   }
  ],
- "last": "008696f4212cb66f"
+ "last": "11a1e0939c73fbcb"
 }

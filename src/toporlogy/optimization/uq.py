@@ -52,7 +52,7 @@ import torch
 from scipy import stats
 from scipy.stats import qmc
 
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response
 
 __all__ = ["Parameter", "ParameterSpace", "SampleSet", "InadmissibleSampleError", "FailedSamplesError",
            "Propagation", "propagate", "Estimate", "mean_estimate", "variance_estimate", "quantile_estimate",
@@ -228,6 +228,16 @@ class ParameterSpace:
             except np.linalg.LinAlgError:
                 raise ValueError("correlation matrix is not positive definite") from None
             object.__setattr__(self, "correlation", C)
+
+    @classmethod
+    def of_fit(cls, names: Sequence[str], values: Mapping[str, float], std: Mapping[str, float] | None,
+               correlation: np.ndarray | None) -> ParameterSpace:
+        """What a fit leaves open about its parameters: normal numbers around ``values`` with the standard deviations
+        and correlations of a :class:`~toporlogy.optimization.calibration.Calibration`. It is as good as the error bars
+        of the fit: linear, and for the scatter that the tests were said to have."""
+        if std is None or correlation is None:
+            raise ValueError("the fit has no error bars: its tests do not determine the parameters")
+        return cls(tuple(Parameter.normal(n, values[n], std[n], source="a fit") for n in names), correlation)
 
     @property
     def names(self) -> tuple[str, ...]:
@@ -501,6 +511,7 @@ class ScenarioCompliance(Response):
 
     name = "scenario_compliance"
     needs = frozenset({"u"})
+    meaning = Meaning("energy")
 
     def __init__(self, measure: str = "mean", k: float = 0.0, alpha: float = 0.95,
                  scale: float = 1.0) -> None:

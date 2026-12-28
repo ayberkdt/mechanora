@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_thin_history_thin_history_forces",
+ "summary": "Forces and stiffnesses of the thin cells into ``fe`` (cells of the mesh, 24) and ``Ke``; ``S`` and ``C``: of all cells.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.thin_history.ThinHistory.forces"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-MAGISANO-2017",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the stresses that the last system foresaw in the stiffness; written down here; reading: not read"
+  }
+ ]
+}

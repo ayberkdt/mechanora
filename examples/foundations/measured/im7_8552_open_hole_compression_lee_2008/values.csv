@@ -1,0 +1,6 @@
+diameter [mm],width [mm],strength [MPa],cv [%],role
+0,30,675,,validation
+3.2,15.9,379,2.6,validation
+6.4,31.8,351,2.9,validation
+12.7,63.5,300,3.6,validation
+25.4,127,285,2.2,validation

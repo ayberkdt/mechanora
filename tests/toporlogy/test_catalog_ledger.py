@@ -1,6 +1,8 @@
 """The strict-xfail and skip ledger ``docs/vv_kutugu.json`` matches the test suite (08 §2: register, catch XPASS).
 
 * every xfail marker in the suite is strict, so an unexpected pass (XPASS) fails the run;
+* an xfail fails by its assertion, or by the exception that its marker names: a test that breaks for another reason is no
+  registered miss (``_verification.missed_by_comparison``);
 * the ledger lists exactly the collected strict xfails (slow ones included), each with reason, model/backend, risk,
   resolution condition and an existing record;
 * the ledger lists exactly the skip sites in the test sources (``pytest.skip``, ``importorskip``, ``skipif``);
@@ -68,6 +70,34 @@ def test_every_xfail_is_strict(items: list[dict[str, Any]]) -> None:
     assert not loose, f"non-strict xfail hides an XPASS; make it strict=True and add it to the ledger: {loose}"
 
 
+def test_a_registered_miss_is_no_crash(tmp_path: Path) -> None:
+    """Found at gate G6: F4-1 (i) of test_fem_rates_investigation.py ended in an AttributeError since the points of a rule had become a
+    method of the problem, and went on counting as its registered miss."""
+    (tmp_path / "conftest.py").write_text(f"import sys\nsys.path.insert(0, {str(HERE)!r})\nimport _verification as V\n\n\n"
+                                          "def pytest_collection_modifyitems(items):\n    V.missed_by_comparison(items)\n")
+    (tmp_path / "test_x.py").write_text("""
+import pytest
+
+
+@pytest.mark.xfail(strict=True, reason="0.2 beside 0.1")
+def test_missed():
+    assert 0.2 <= 0.1
+
+
+@pytest.mark.xfail(strict=True, reason="0.2 beside 0.1")
+def test_broken():
+    {}["a"]
+
+
+@pytest.mark.parametrize("k", [pytest.param("a", marks=pytest.mark.xfail(strict=True, raises=KeyError, reason="no a"))])
+def test_named(k):
+    {}[k]
+""")
+    p = subprocess.run([sys.executable, "-m", "pytest", "test_x.py", "-q", "-p", "no:cacheprovider"], cwd=tmp_path,
+                       capture_output=True, text=True, timeout=300)
+    assert "1 failed, 2 xfailed" in p.stdout and "FAILED test_x.py::test_broken" in p.stdout, p.stdout[-2000:]
+
+
 def test_ledger_lists_exactly_the_collected_strict_xfails(items: list[dict[str, Any]]) -> None:
     found = {r["nodeid"] for r in items if r["xfail"]}
     listed = [e["nodeid"] for e in ledger()["xfail"]]
@@ -113,7 +143,9 @@ def render(data: dict[str, Any]) -> str:
     L = ["# Strict xfail ve atlama kütüğü (üretilmiş dosya; kaynak `docs/vv_kutugu.json`)", "",
          "`tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict "
          "(XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla "
-         "birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. "
+         "birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Bir xfail "
+         "ancak karşılaştırmasında ya da işaretinde adı yazılı istisnayla kalabilir: başka nedenle bozulan test "
+         "kayıtlı bir kaçan sınır değil, kalmış bir testtir. "
          "Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.", "",
          f"Toplam {len(data['xfail'])} strict xfail ({n_slow} tanesi yavaş pakette), {len(data['skips'])} atlama "
          "noktası.", "", "Risk düzeyleri: " + "; ".join(f"**{k}** {v}" for k, v in data["risk_levels"].items()) + ".",

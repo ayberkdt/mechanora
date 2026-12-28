@@ -1,0 +1,78 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.interface_transfer",
+ "summary": "u_to = T u_from, f_from = T^T f_to; u(x) = u(y) + (d.t^a) du/ds^a - (d.n) (du/ds^a . n) t^a",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.interface_map.InterfaceMap.motion"
+  },
+  {
+   "symbol": "toporlogy.fem.interface_map.InterfaceMap.force"
+  },
+  {
+   "symbol": "toporlogy.fem.interface_map.InterfaceMap.check"
+  },
+  {
+   "symbol": "toporlogy.fem.interface_map.interface_map"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.mortar.arms_over"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-POPP-2012",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  },
+  {
+   "reference_id": "REF-WOHLMUTH-2000",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.isotropic_stiffness",
+   "kind": "analytic",
+   "description": "The stiffness is the same in all directions. Otherwise: Rolled, printed, cast and fibrous materials are stiffer in one direction than in another.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: faces of cells with matching kinds of facets for the mean, any points for the nearest place; small turns. Not shown: No physics of an interface is in it: contact, a fluid and sound bring their own equations. Across a gap the face carries the other side as by rigid arms."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.interface_transfer#main",
+   "proposition": "Motions pass between two models by T and forces by its transpose, so that no work is lost, rigid motions arrive as they are and force and moment as they left, also across a gap.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_interface_map.py::test_im4_a_wave[mortar-T4-1.8]",
+      "test_interface_map.py::test_im4_a_wave[mortar-H8-1.8]",
+      "test_interface_map.py::test_im4_a_wave[mortar-T10-2.7]",
+      "test_interface_map.py::test_im4_a_wave[nearest-T4-1.8]",
+      "test_interface_map.py::test_im4_a_wave[nearest-H8-1.8]",
+      "test_interface_map.py::test_im4_a_wave[nearest-T10-2.7]",
+      "test_interface_map.py::test_im1_im2_work_and_rigid_motions[T3]",
+      "test_interface_map.py::test_im1_im2_work_and_rigid_motions[T6]",
+      "test_interface_map.py::test_im1_im2_work_and_rigid_motions[Q4]",
+      "test_interface_map.py::test_im1_im2_work_and_rigid_motions[Q9]",
+      "test_interface_map.py::test_im1_im2_work_and_rigid_motions[T4]",
+      "test_interface_map.py::test_im1_im2_work_and_rigid_motions[T10]",
+      "test_interface_map.py::test_im1_im2_work_and_rigid_motions[H8]",
+      "test_interface_map.py::test_im5_two_systems_make_one"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

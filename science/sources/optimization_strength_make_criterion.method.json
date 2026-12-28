@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimization_strength_make_criterion",
+ "summary": ":class:`Criterion` from a kind and a :class:`Strength` / :class:`OrthotropicStrength`.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.strength.make_criterion"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-TSAI-WU-1971",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "Tsai-Wu quadratic criterion; record, text not read; written from the definition; reading: no record"
+  }
+ ]
+}

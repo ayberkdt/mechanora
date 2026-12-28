@@ -18,7 +18,13 @@ from _pipe import hot, lame, quarter
 
 from toporlogy.configuration import claims as C
 from toporlogy.configuration.analysis import read_analysis
-from toporlogy.configuration.ykn_contracts import claim_marks, method_contracts, reference_store, write_contracts
+from toporlogy.configuration.ykn_contracts import (
+    citation_contracts,
+    claim_marks,
+    method_contracts,
+    reference_store,
+    write_contracts,
+)
 from toporlogy.core.rigid_motion import spin_verdict
 from toporlogy.execution import analyse as A
 from toporlogy.fem.mesh.heat_model import HeatModel
@@ -78,7 +84,7 @@ def test_yk4_ykn_reads_everything(tmp_path):
     pytest.importorskip("ykn")
     from ykn.theory.document import load
     said = ykn("catalog", "build", "--output", str(tmp_path / "catalog.json"), cwd=ROOT)
-    assert f"{len(C.CLAIMS)} method(s)" in said and "0 diagnostic(s)" in said, said
+    assert f"{len(C.CLAIMS) + len(citation_contracts())} method(s)" in said and "0 diagnostic(s)" in said, said
     files = sorted((SCIENCE / "theories").glob("*.theory.toml"))
     assert len(files) >= 3 and all(load(f).results for f in files)
 

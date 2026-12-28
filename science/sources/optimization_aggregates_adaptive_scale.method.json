@@ -1,0 +1,22 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimization_aggregates_adaptive_scale",
+ "summary": "Correction factor that ties an aggregate to the true maximum (Le et al. 2010 \"adaptive constraint scaling\").",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.aggregates.AdaptiveScale.reset"
+  },
+  {
+   "symbol": "toporlogy.optimization.aggregates.AdaptiveScale.update"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-LE-2010",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "adaptive constraint scaling c_k = a (max/aggregate)_k + (1 − a) c_(k−1); record seen, text not read; reading: not read"
+  }
+ ]
+}

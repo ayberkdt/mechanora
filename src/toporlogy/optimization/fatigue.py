@@ -14,6 +14,11 @@ The index is a stress over a stress: it grows with the load to the first power, 
 work with it, and "index ≤ 1" says exactly "D ≤ 1". A life of L programmes asks for index ≤ L^{−1/k}. It is relaxed and
 gathered over the elements like every other stress index (:class:`~toporlogy.optimization.stress.VonMises`).
 
+**Between two states.** A block can also go to and fro between two load cases, ``between: [i, j]``, or between a load
+case and the cold part without loads, ``[null, j]``: the amplitude is that of (σ_j − σ_i)/2, the mean stress that of
+(σ_i + σ_j)/2. So a part that is heated and cools down again can be asked for its number of starts: its thermal stress
+is part of the state. With two times of a warming part as the two cases the stress of the way up counts, too.
+
 **Smooth?** D is a smooth function of the stresses where they are not zero; |I₁| has a corner at zero, rounded here. A
 rainflow count of a history would not be: when the design changes, two cycles can join to one, and the count has a jump
 in its derivative (not in its value). Blocks avoid that, and they cannot describe loads that act together out of phase.
@@ -30,67 +35,131 @@ from typing import Any
 import numpy as np
 import torch
 
-from toporlogy.optimization.responses import EvalContext
-from toporlogy.optimization.stress import VonMises, centroid_stress
+from toporlogy.optimization.responses import EvalContext, Meaning
+from toporlogy.optimization.stress import VonMises, centroid_stress, von_mises_matrix
 
-__all__ = ["FatigueIndex"]
+__all__ = ["FatigueIndex", "FatigueBlocks"]
 
 
-class FatigueIndex(VonMises):
-    """Field of D^{1/k} (module notes), one column. ``blocks``: mappings with ``cycles`` and ``amplitude``, ``mean``
-    (0), ``case`` (0); ``strength`` σ_N: amplitude in fully reversed tension at ``life`` N₀ cycles; ``k``: exponent of
-    the S–N line; ``torsion_ratio`` q in [1/√3, 1). Other arguments as
-    :class:`~toporlogy.optimization.stress.VonMises`."""
+class FatigueBlocks:
+    """A programme of blocks and what it does with the stress of the load cases (module notes). ``blocks``: mappings
+    with ``cycles`` and ``amplitude``, ``mean`` (0), ``case`` (0), or with ``cycles`` and ``between``: two load cases,
+    None for the part at rest; ``strength`` σ_N: amplitude in fully reversed tension at ``life`` N₀ cycles; ``k``:
+    exponent of the S–N line; ``torsion_ratio`` q in [1/√3, 1). ``eps``: over the strength, where the square roots are
+    rounded off."""
 
-    name = "fatigue"
-
-    def __init__(self, domain: Any, blocks: Sequence[Mapping[str, Any]], strength: float, k: float, life: float,
-                 torsion_ratio: float = 1.0 / math.sqrt(3.0), nu: float = 0.3, E0: float | None = None,
-                 q: float = 0.5, exclude: Any = None, eps: float = 1e-6) -> None:
-        super().__init__(domain, strength, nu=nu, E0=E0, form="ratio", q=q, exclude=exclude, eps=eps)
+    def __init__(self, blocks: Sequence[Mapping[str, Any]], strength: float, k: float, life: float,
+                 torsion_ratio: float = 1.0 / math.sqrt(3.0), eps: float = 1e-6) -> None:
         if not blocks:
             raise ValueError("at least one block of cycles is required")
-        rows = []
+        rows: list[tuple[int, float, float, float]] = []
+        self.pairs: list[tuple[int | None, int | None] | None] = []                  # of the blocks between two states
         for b in blocks:
+            if "between" in b:
+                if set(b) != {"between", "cycles"} or len(b["between"]) != 2 or b["between"][0] == b["between"][1]:
+                    raise ValueError("a block between two states has cycles and between: [case, case], two "
+                                     "different ones, null for the part at rest")
+                i, j = (None if v is None else int(v) for v in b["between"])
+                self.pairs.append((i, j))
+                rows.append((max(-1 if v is None else v for v in (i, j)), 1.0, 0.0, float(b["cycles"])))
+                if min(0 if v is None else v for v in (i, j)) < 0:
+                    raise ValueError("amplitudes and cycles must be > 0 and cases >= 0")
+                continue
             if set(b) - {"case", "amplitude", "mean", "cycles"} or "cycles" not in b or "amplitude" not in b:
-                raise ValueError("a block has amplitude and cycles, and may have mean and case")
+                raise ValueError("a block has amplitude and cycles, and may have mean and case; or it has between "
+                                 "and cycles")
+            self.pairs.append(None)
             rows.append((int(b.get("case", 0)), float(b["amplitude"]), float(b.get("mean", 0.0)), float(b["cycles"])))
         if any(r[0] < 0 or not r[1] > 0.0 or not r[3] > 0.0 or not math.isfinite(sum(r)) for r in rows):
             raise ValueError("amplitudes and cycles must be > 0 and cases >= 0")
         if not (k > 1.0 and life > 0.0) or not 1.0 / math.sqrt(3.0) - 1e-9 <= torsion_ratio < 1.0:
             raise ValueError("k > 1, life > 0 and 1/sqrt(3) <= torsion_ratio < 1 are required")
+        if not strength > 0.0:
+            raise ValueError("strength > 0 is required")
         self.blocks, self.k, self.life, self.ratio = rows, float(k), float(life), float(torsion_ratio)
-        self.n_values = 1
+        self.strength, self.eps = float(strength), float(eps)
 
-    def amplitudes(self, ctx: EvalContext) -> torch.Tensor:
-        """(elements, blocks): amplitudes s of the solid material, over the strength."""
-        if ctx.U is None:
-            raise ValueError("FatigueIndex needs U")
-        if getattr(ctx.physics, "solid_stress_offset", None) is not None:
-            raise ValueError("fatigue scales the stress of a load case; a thermal stress does not follow its amplitude")
-        if max(b[0] for b in self.blocks) >= ctx.U.shape[1]:
-            raise ValueError(f"a block names load case {max(b[0] for b in self.blocks)}, there are {ctx.U.shape[1]}")
-        s = centroid_stress(self.domain, ctx.U, self.nu, self._modulus(ctx), self.elements)
-        V, floor = torch.as_tensor(self._V, dtype=s.dtype), (self.eps * self.sigma_lim) ** 2
+    @property
+    def highest_case(self) -> int:
+        return max(b[0] for b in self.blocks)
+
+    def amplitudes(self, s: torch.Tensor) -> torch.Tensor:
+        """(places, blocks): amplitudes over the strength for the stresses ``s`` (places, 3 or 6, cases) of plane stress
+        or space."""
+        if self.highest_case >= s.shape[2]:
+            raise ValueError(f"a block names load case {self.highest_case}, there are {s.shape[2]}")
+        dim = 2 if s.shape[1] == 3 else 3
+        V = torch.as_tensor(von_mises_matrix(dim), dtype=s.dtype, device=s.device)
+        floor = (self.eps * self.strength) ** 2
         vm = torch.sqrt(torch.einsum("evc,vw,ewc->ec", s, V, s) + floor)
-        first = s[:, :self.domain.dim].sum(dim=1)
+        first = s[:, :dim].sum(dim=1)
         alpha = 3.0 * self.ratio - math.sqrt(3.0)
         out = []
-        for case, a, mean, _ in self.blocks:
+        for (case, a, mean, _), pair in zip(self.blocks, self.pairs, strict=True):
+            if pair is not None:
+                lo, hi = (torch.zeros_like(s[:, :, 0]) if c is None else s[:, :, c] for c in pair)
+                d, m1 = (hi - lo) / 2.0, (hi + lo)[:, :dim].sum(dim=1) / 2.0
+                of = torch.sqrt(torch.einsum("ev,vw,ew->e", d, V, d) + floor)
+                p = (torch.sqrt(d[:, :dim].sum(dim=1) ** 2 + floor) + m1) / 3.0
+                out.append((of / math.sqrt(3.0) + alpha * p) / self.ratio)
+                continue
             p = (a * torch.sqrt(first[:, case] ** 2 + floor) + mean * first[:, case]) / 3.0
             out.append((a * vm[:, case] / math.sqrt(3.0) + alpha * p) / self.ratio)
-        return torch.clamp(torch.stack(out, dim=1), min=self.eps * self.sigma_lim) / self.sigma_lim
+        return torch.clamp(torch.stack(out, dim=1), min=self.eps * self.strength) / self.strength
 
-    def solid_ratio(self, ctx: EvalContext) -> torch.Tensor:
+    def index(self, s: torch.Tensor) -> torch.Tensor:
+        """(places, 1): D^{1/k} of one programme."""
         n = torch.as_tensor([b[3] / self.life for b in self.blocks], dtype=torch.float64)
-        r = self.amplitudes(ctx)
+        r = self.amplitudes(s)
         top = r.detach().max(dim=1, keepdim=True).values                                       # no overflow for large k
         return top * ((n * (r / top) ** self.k).sum(dim=1, keepdim=True)) ** (1.0 / self.k)
-
-    def weights(self, ctx: EvalContext) -> torch.Tensor:
-        return torch.as_tensor(self.domain.frac.ravel()[self.elements], dtype=ctx.xphys.dtype)[:, None]
 
     def programmes(self, index: float | np.ndarray) -> float | np.ndarray:
         """How often the programme of blocks can be repeated until D = 1, from the ``index`` of one."""
         x = np.maximum(np.asarray(index, float), 1e-300) ** (-self.k)
         return float(x) if x.ndim == 0 else np.asarray(x)
+
+
+class FatigueIndex(VonMises):
+    """Field of D^{1/k} (module notes) on the grid, one column; on a general mesh:
+    :class:`~toporlogy.optimization.mesh_responses.MeshFatigueIndex`. ``blocks`` to ``torsion_ratio``: as for
+    :class:`FatigueBlocks`, other arguments as for :class:`~toporlogy.optimization.stress.VonMises`."""
+
+    name = "fatigue"
+    meaning = Meaning("1", assumes=("miner", "proportional_blocks"))
+
+    def __init__(self, domain: Any, blocks: Sequence[Mapping[str, Any]], strength: float, k: float, life: float,
+                 torsion_ratio: float = 1.0 / math.sqrt(3.0), nu: float = 0.3, E0: float | None = None,
+                 q: float = 0.5, exclude: Any = None, eps: float = 1e-6) -> None:
+        super().__init__(domain, strength, nu=nu, E0=E0, form="ratio", q=q, exclude=exclude, eps=eps)
+        self.programme = FatigueBlocks(blocks, strength, k, life, torsion_ratio, eps)
+        self.blocks, self.pairs, self.k, self.life, self.ratio = (
+            self.programme.blocks, self.programme.pairs, self.programme.k, self.programme.life, self.programme.ratio)
+        self.n_values = 1
+
+    def _stresses(self, ctx: EvalContext) -> torch.Tensor:
+        if ctx.U is None:
+            raise ValueError("FatigueIndex needs U")
+        own = getattr(ctx.physics, "solid_stress_offset", None)
+        if own is not None and None in self.pairs:
+            raise ValueError("fatigue scales the stress of a load case; a thermal stress does not follow its amplitude."
+                             " A block between: [null, case] goes from the cold part to the state of a load case and "
+                             "back")
+        if self.programme.highest_case >= ctx.U.shape[1]:
+            raise ValueError(f"a block names load case {self.programme.highest_case}, there are {ctx.U.shape[1]}")
+        s = centroid_stress(self.domain, ctx.U, self.nu, self._modulus(ctx), self.elements)
+        return s if own is None else s - own(ctx.U, self._modulus(ctx), self.elements)
+
+    def amplitudes(self, ctx: EvalContext) -> torch.Tensor:
+        """(elements, blocks): amplitudes s of the solid material, over the strength."""
+        return self.programme.amplitudes(self._stresses(ctx))
+
+    def solid_ratio(self, ctx: EvalContext) -> torch.Tensor:
+        return self.programme.index(self._stresses(ctx))
+
+    def weights(self, ctx: EvalContext) -> torch.Tensor:
+        return torch.as_tensor(self.domain.frac.ravel()[self.elements], dtype=ctx.xphys.dtype)[:, None]
+
+    def programmes(self, index: float | np.ndarray) -> float | np.ndarray:
+        """:meth:`FatigueBlocks.programmes`."""
+        return self.programme.programmes(index)

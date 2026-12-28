@@ -11,7 +11,7 @@ by hand, and it ships with the package: an installed copy whose code was changed
 
     pytest <the tests of the claims> --junitxml run.xml          # --tests prints them
     python -m toporlogy.configuration.claims --confirm run.xml [other.xml ...]
-    python -m toporlogy.configuration.claims --write docs        # docs/vv_iddialar.md, docs/vv_iddialar.json
+    python -m toporlogy.configuration.claims --write docs   # docs/vv_iddialar.md and .json, docs/varsayimlar.md
     toporlogy evidence [NAME] [--ykn FOLDER]
 
 The digests see the listed modules and tests. A change elsewhere is seen only by running the tests again.
@@ -28,6 +28,7 @@ import json
 import re
 import sys
 import tokenize
+import tomllib
 import xml.etree.ElementTree as ElementTree
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass
@@ -35,14 +36,16 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from toporlogy.references import REFERENCES
+from toporlogy.configuration.assumptions import ASSUMPTIONS, OF_AN_ANALYSIS, assumption_text
+from toporlogy.references import READING, REFERENCES
 
 __all__ = ["CLAIMS", "CONFIRMED", "EVIDENCE_KINDS", "INDEPENDENT", "READING", "Claim", "ClaimState", "Evidence",
            "Source", "chain_defects", "claim_state", "claims_dict", "confirm", "confirmed_run", "label",
-           "module_digest", "render_claims", "source_digest", "test_digest", "write_claims"]
+           "module_digest", "render_assumptions", "render_claims", "resting_on", "source_digest", "test_digest",
+           "theories_resting_on",
+           "write_claims"]
 
 CONFIRMED = Path(__file__).with_name("claims_confirmed.json")
-READING = ("read", "parts read", "abstract only", "not read", "no record")     # by whoever wrote the code
 INDEPENDENT = ("analytic", "mms", "published", "external_solver", "gradient", "experimental")
 EVIDENCE_KINDS = (*INDEPENDENT, "internal_oracle")
 T = "tests/toporlogy/"
@@ -51,11 +54,15 @@ P = "docs/foundations/prereg/"
 
 @dataclass(frozen=True)
 class Source:
-    """A reference of the library and how much of it was read."""
+    """A reference of the library and what the claim takes from it. How much of it was read stands in the bibliography
+    (:mod:`toporlogy.references`)."""
 
     key: str
-    read: str
     used: str = ""
+
+    @property
+    def read(self) -> str:
+        return REFERENCES[self.key].read if self.key in REFERENCES else "no record"
 
 
 @dataclass(frozen=True)
@@ -80,7 +87,8 @@ class Evidence:
 
 @dataclass(frozen=True)
 class Claim:
-    """One statement with its chain. ``written_in``: the file of the repository that states or derives the equation."""
+    """One statement with its chain. ``written_in``: the file of the repository that states or derives the equation,
+    ``assumptions``: names of :data:`~toporlogy.configuration.assumptions.ASSUMPTIONS`."""
 
     id: str
     statement: str
@@ -117,7 +125,7 @@ CLAIMS: tuple[Claim, ...] = (
         "find u with integral(eps(v) : D : eps(u)) = integral(v . b); error of order k + 1 in the displacement and k "
         "in energy",
         "docs/olcumler/fem_genel_onkayit.md",
-        ("small strains, linear elasticity", "straight edges; corners moved by up to 0.2 of a cell"),
+        ("small_displacements", "linear_elastic", "nearly_regular_cells"),
         ("toporlogy.fem.mesh.problem:ElasticProblem", "toporlogy.fem.mesh.reference:get",
          "toporlogy.fem.mesh.assembly"),
         (Evidence(T + "test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution", "external_solver",
@@ -136,7 +144,7 @@ CLAIMS: tuple[Claim, ...] = (
         "The lowest eigenvalue of the linear buckling analysis converges to Euler's load of a slender column.",
         "(K - lambda G(sigma)) phi = 0; P = pi^2 E I / (4 L^2) for a clamped-free column",
         "src/toporlogy/fem/buckling.py",
-        ("linear elastic prebuckling state", "perfect geometry and loads"),
+        ("straight_before_it_buckles", "perfect_shape"),
         ("toporlogy.fem.buckling:LinearBuckling",),
         (Evidence(T + "test_buckling.py::test_euler_column_2d_converges", "analytic",
                   "critical load over Euler's load, eight elements across the section",
@@ -146,7 +154,7 @@ CLAIMS: tuple[Claim, ...] = (
         "slenderness 40 (2-D) and a square section (3-D), regular grids",
         "The eigenvalue is not the load at which a real part collapses: imperfections, plasticity and the path after "
         "buckling are not in it.",
-        (Source("cook_2002", "no record"), Source("ferrari_sigmund_2019", "no record"))),
+        (Source("cook_2002"), Source("ferrari_sigmund_2019"))),
     Claim(
         "part_stability",
         "A part on a general mesh buckles at the factors of closed forms and of another finite element code with the "
@@ -154,7 +162,7 @@ CLAIMS: tuple[Claim, ...] = (
         "(K + G(held) + lambda G(case)) phi = 0, G = integral(grad phi sigma grad phi) - (change of the loads); "
         "(K + G) phi = omega^2 M phi",
         P + "FD_T05_stability.md",
-        ("linear elastic, straight and at rest before it buckles", "pressures keep the value of their place"),
+        ("straight_before_it_buckles", "pressure_of_its_place"),
         ("toporlogy.fem.mesh.stability", "toporlogy.fem.buckling:largest_inverse_factors",
          "toporlogy.fem.mesh.history:follower_loads"),
         (Evidence(T + "test_stability.py::test_bk2_columns", "analytic",
@@ -178,15 +186,14 @@ CLAIMS: tuple[Claim, ...] = (
         "Not the load at which a real part collapses: it is crooked and yields. No flutter, no waves around a body of "
         "revolution, no other phase from sector to sector. CalculiX gives twice our factors for its plane cell of four "
         "nodes; a slab of the same cells agrees.",
-        (Source("cook_2002", "no record"),)),
+        (Source("cook_2002"),)),
     Claim(
         "part_beyond_limit",
         "A part on a general mesh is followed over its limit load and down behind it: the points of the path are those "
         "of closed forms, and of another finite element code when the same displacement is given.",
         "f_int(u) - f_held - lambda f(u) = 0 with |du| = ds; limit load: d lambda / ds = 0",
         P + "FD_S04_beyond.md",
-        ("the load that is found grows as a whole",
-         "rest: a part under a dead load jumps, it does not follow the path"),
+        ("one_load_factor", "at_rest_on_the_path"),
         ("toporlogy.fem.mesh.history:HistoryProblem", "toporlogy.fem.mesh.part_history:PartHistory",
          "toporlogy.solvers.continuation:arc_length"),
         (Evidence(T + "test_beyond.py::test_bl1_the_whole_path_of_an_arch", "analytic",
@@ -208,14 +215,14 @@ CLAIMS: tuple[Claim, ...] = (
         "arches, a bar, a tube, a rubber sphere; plane and space; dead loads and one pressure that follows",
         "Not which path a real part takes where two of them part: that is named and not followed. Nothing about the "
         "motion after a snap, and nothing about a shell beside a measured collapse load.",
-        (Source("cook_2002", "no record"),)),
+        (Source("cook_2002"),)),
     Claim(
         "mean_stress",
         "Sharp corners of a part, where no stress is finite, are found from its cells, and the mean of the stress over "
         "a distance is that of the exact field there and at the edge of a hole.",
         "mean = integral(sigma dV) / V over |x - x0| < d; at a corner sigma ~ r^(q - 1) with sin(q w) = -q sin(w)",
         P + "FD_F02_notches.md",
-        ("free faces at the corner, or a plane of symmetry beside it", "one material within the distance"),
+        ("free_faces_at_the_corner", "one_material_within_the_distance"),
         ("toporlogy.fem.mesh.notches",),
         (Evidence(T + "test_notches.py::test_nt3_a_hole", "analytic",
                   "means over 0.1, 0.3 and 1 radius at the edge of a hole, three measures, worst difference",
@@ -228,18 +235,21 @@ CLAIMS: tuple[Claim, ...] = (
                   P + "FD_F02_notches.md"),
          Evidence(T + "test_notches.py::test_nt6_bending", "analytic",
                   "mean over a half disc and a half ball at the surface of a bent bar, worst difference", "0.26 %",
-                  P + "FD_F02_notches.md", ("T6-0.25", "T6-0.4", "T10-0.3", "T10-0.5"))),
-        "a round hole, a corner of 270 degrees, bending; plane, and one linear field in space",
+                  P + "FD_F02_notches.md", ("T6-0.25", "T6-0.4", "T10-0.3", "T10-0.5")),
+         Evidence(T + "test_held_edges.py::test_he2_the_stress_grows_with_the_mesh", "analytic",
+                  "growth of the largest stress at the end of a clamped face, cells halved; 1.2216 predicted", "1.2238",
+                  P + "FD_T01_held_edges.md", ("strain",))),
+        "a round hole, corners of 270 degrees, ends of clamped faces, bending; plane, and one linear field in space",
         "Not which distance belongs to a material or a kind of failure: the user gives it. Corners between two "
-        "materials, ends of clamped faces and single forces are not found.",
-        (Source("cook_2002", "no record"),)),
+        "materials, edges of a contact and single forces are not found.",
+        (Source("cook_2002"),)),
     Claim(
         "history_newton",
         "The step of the nonlinear history solver reaches equilibrium with a consistent tangent, and the state it "
         "finds does not depend on the start of the iteration.",
         "r(u) = f_int(u, state) - f = 0, K = dr/du; correction K du = -r with a line search on the residual",
         P + "SE3_history_newton.md",
-        ("quasi-static", "the material law returns its consistent tangent"),
+        ("quasi_static", "consistent_tangent"),
         ("toporlogy.fem.mesh.history:HistoryProblem", "toporlogy.solvers.newton", "toporlogy.fem.mesh.kernels"),
         (Evidence(T + "test_history_newton.py::test_hn4_the_state_does_not_depend_on_the_start", "internal_oracle",
                   "displacement and stress of two starts of the iteration, worst relative difference", "1.5e-9",
@@ -260,8 +270,7 @@ CLAIMS: tuple[Claim, ...] = (
         "matrices of general meshes.",
         "P K P^T = L L^T, or L U with row exchanges inside a block; separators from the graph of the nodes",
         P + "SE2_mesh_factorization.md",
-        ("the pattern of the matrix is that of a mesh", "exchanges inside a block are enough, otherwise SuperLU "
-                                                        "takes over"),
+        ("pattern_of_a_mesh", "pivots_inside_a_block"),
         ("toporlogy.solvers.supernodal", "toporlogy.solvers.ordering:mesh_dissection",
          "toporlogy.fem.mesh.linear:Factorization"),
         (Evidence(T + "test_mesh_factorization.py::test_fa3_cholesky", "external_solver",
@@ -276,15 +285,14 @@ CLAIMS: tuple[Claim, ...] = (
         "real float64 matrices of 2 000 to 250 000 unknowns, one process",
         "PARDISO was not at hand for a comparison. Speed is recorded in SE4_bench.md for bars; a compact body fills "
         "more.",
-        (Source("george_1973", "not read", "idea of the ordering"),)),
+        (Source("george_1973", "idea of the ordering"),)),
     Claim(
         "chaboche_update",
         "The implicit update of the Chaboche law solves the backward Euler equations of the law and returns their "
         "derivative.",
         "X_i' = 2/3 C_i e_p' - gamma_i X_i p', R = Q (1 - exp(-b p)), |s - X|_vM = sigma_y + R",
         P + "ASM_C1C2_cyclic_hill.md",
-        ("small strains, additive split", "the hardening rules are the textbook forms; no primary text was read",
-         "constant temperature"),
+        ("small_strains", "textbook_hardening", "constant_temperature"),
         ("toporlogy.core.cyclic_plasticity:Chaboche",),
         (Evidence(T + "test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress", "external_solver",
                   "stress in every step against NEML 1.5.4, worst relative difference", "3.2e-13", P + "SB4_neml.md",
@@ -295,15 +303,15 @@ CLAIMS: tuple[Claim, ...] = (
                   "5.6e-9", P + "SB1_conformance.md",
                   ("Chaboche",))),
         "strains to 2 %, proportional and non-proportional paths, up to several backstresses",
-        "No comparison with cyclic tests of a metal: ratcheting and mean-stress relaxation are not validated."),
+        "No comparison with cyclic tests of a metal: ratcheting and mean-stress relaxation are not validated.",
+        (Source("chaboche_1989", "form of the law"), Source("armstrong_frederick_1966", "recovery term"))),
     Claim(
         "finite_j2",
         "The finite-strain J2 update satisfies the multiplicative flow equations with the exponential map, keeps "
         "plastic volume and turns with the body.",
         "F = F_e F_p, tau = dW/d(ln V_e), F_p(n+1) = exp(dp N) F_p(n), |dev tau|_vM = sigma_y(p)",
         P + "ASM_F1_finite_j2.md",
-        ("isotropic Hencky energy, no plastic spin", "isotropic hardening", "textbooks named in the record were not "
-                                                                            "read"),
+        ("hencky_energy", "no_plastic_spin", "isotropic_hardening"),
         ("toporlogy.core.finite_plasticity:FiniteJ2Hencky", "toporlogy.core.spectral"),
         (Evidence(T + "test_finite_plasticity.py::test_F02_uniaxial_load_unload_closed_form", "analytic",
                   "axial stress of loading and unloading against the closed form, over the yield stress", "2.2e-13",
@@ -315,16 +323,23 @@ CLAIMS: tuple[Claim, ...] = (
                   "tangent against differences, worst case (repeated eigenvalues)",
                   "3.9e-9", P + "ASM_F1_finite_j2.md"),
          Evidence(T + "test_finite_plasticity.py::test_F04_objectivity_superposed_rotation", "analytic",
-                  "stress of the turned body, relative", "1.6e-12", P + "ASM_F1_finite_j2.md")),
-        "material point and homogeneous patches, linear and Voce hardening",
-        "No published finite-strain benchmark, no kinematic hardening, no localisation, no comparison with tests."),
+                  "stress of the turned body, relative", "1.6e-12", P + "ASM_F1_finite_j2.md"),
+         Evidence(T + "test_state_transfer.py::test_lp1_a_neck_in_calculix", "external_solver",
+                  "width of the neck of a strip over its first width at a plastic strain of 1.15; 0.4933 in CalculiX",
+                  "0.4905", P + "FD_M05_large_plasticity_and_transfer.md"),
+         Evidence(T + "test_state_transfer.py::test_lp2_a_rotation_on_top", "internal_oracle",
+                  "stress of a stretched and sheared block with a rotation of 143 degrees on top, relative", "7.0e-12",
+                  P + "FD_M05_large_plasticity_and_transfer.md", ("1.5707963267948966", "2.5"))),
+        "material point, homogeneous patches and a neck in plane strain, linear and Voce hardening",
+        "No published finite-strain benchmark, no kinematic hardening, no comparison with tests.",
+        (Source("simo_1992", "form of the update"), Source("simo_hughes_1998", "form of the update"))),
     Claim(
         "ellipticity_limits",
         "The stretch at which a hyperelastic law loses strong ellipticity is found where the closed forms put it.",
         "min over |m| = |n| = 1 of (m x n) : dP/dF : (m x n) = 0; Ogden terms are polyconvex for alpha >= 3/2 or "
         "alpha <= -3",
         P + "SB2_validity.md",
-        ("the energy is smooth", "seven one-parameter deformations, not every deformation"),
+        ("smooth_energy", "seven_deformations"),
         ("toporlogy.core.validity:ellipticity_range", "toporlogy.core.hyperelastic"),
         (Evidence(T + "test_validity.py::test_vd1_uniform_expansion_exact", "analytic",
                   "loss under uniform expansion against the closed form, worst law, relative",
@@ -338,16 +353,15 @@ CLAIMS: tuple[Claim, ...] = (
                   P + "SB2_validity.md", ("0.5", "1.0", "1.4", "-1.0", "-2.0", "-2.9"))),
         "stretches of 0.1 to 8, shear to 6",
         "Ellipticity is a property of the law. A part can buckle or a crack can grow long before it is lost.",
-        (Source("hartmann_neff_2003", "parts read", "Lemmas 2.2 and 2.4 as excerpts"),
-         Source("ball_1977", "not read", "as cited in arXiv 2612.12827"))),
+        (Source("hartmann_neff_2003", "Lemmas 2.2 and 2.4 as excerpts"),
+         Source("ball_1977", "as cited in arXiv 2612.12827"))),
     Claim(
         "phase_field_energy",
         "The phase-field model of a crack dissipates the given fracture energy, and its residuals and tangents are "
         "derivatives of one energy.",
         "integral(g(d) psi+ + psi- + Gc / c_w (w(d) / l + l |grad d|^2)), AT1: w = d, c_w = 8/3; AT2: w = d^2, c_w = 2",
         P + "ASM_P1_phase_field.md",
-        ("small strains, linear elastic bulk", "spectral split of the energy", "damage never heals",
-         "sources named in the record were not read"),
+        ("small_strains", "linear_elastic", "spectral_split", "no_healing"),
         ("toporlogy.fem.mesh.phase_field:PhaseFieldProblem", "toporlogy.core.phase_field"),
         (Evidence(T + "test_phase_field.py::test_PF02_at2_profile_and_surface_energy", "analytic",
                   "AT2: error of the fracture energy with four elements per length",
@@ -358,14 +372,15 @@ CLAIMS: tuple[Claim, ...] = (
                   "residuals and tangent blocks against differences, worst of sixteen cases", "1.3e-10",
                   P + "ASM_P1_phase_field.md")),
         "one-dimensional profiles, homogeneous bodies and a small plane problem on Q4, T3, H8 and T4",
-        "No structural benchmark: neither a crack path nor a peak load of a notched part was compared with anything."),
+        "No structural benchmark: neither a crack path nor a peak load of a notched part was compared with anything.",
+        (Source("miehe_2010", "split of the energy"),)),
     Claim(
         "delamination_dcb",
         "A cohesive layer reproduces linear elastic fracture mechanics while a delamination grows in a double "
         "cantilever beam.",
         "traction = (1 - d) K jump, area under the curve = G_Ic; load from G(a) = G_Ic",
         P + "ASM_Z3c_dcb_separation.md",
-        ("pure opening, plane strain", "the crack stays in its layer", "the bilinear law; its sources were not read"),
+        ("pure_opening", "plane_strain", "crack_in_its_layer", "bilinear_law"),
         ("toporlogy.fem.mesh.delamination", "toporlogy.fem.mesh.interface", "toporlogy.core.cohesive:CohesiveLaw"),
         (Evidence(T + "test_dcb_separation.py::test_DCL03_propagation_against_lefm", "analytic",
                   "load against LEFM while the crack grows by 11 mm, worst relative difference", "2.22e-3",
@@ -374,7 +389,8 @@ CLAIMS: tuple[Claim, ...] = (
                   "work, stored energy and dissipation, relative imbalance",
                   "2.97e-5", P + "ASM_Z3c_dcb_separation.md")),
         "one specimen, medium mesh",
-        "No comparison with a tested specimen. The order of the peak loads under refinement is not settled (DCL05)."),
+        "No comparison with a tested specimen. The order of the peak loads under refinement is not settled (DCL05).",
+        (Source("alfano_crisfield_2001", "form of the law"),)),
     Claim(
         "open_hole_strength",
         "A straight cohesive crack with the fibre-breaking energy of the plies predicts the tensile strength of a "
@@ -383,8 +399,7 @@ CLAIMS: tuple[Claim, ...] = (
         "elastic strip, traction on the crack line falls linearly from the strength without a hole to zero; area = "
         "sum over plies of t_k cos(angle_k) G_fibre / h",
         P + "SB5_measured_data.md",
-        ("one flat crack; plies do not separate or split", "strength without a hole measured on the same laminate",
-         "energy of an inclined ply counted by the cosine (own argument)"),
+        ("one_flat_crack", "strength_of_the_same_laminate", "energy_by_the_cosine"),
         ("toporlogy.fem.mesh.open_hole:OpenHole", "toporlogy.fem.mesh.open_hole:layup_toughness"),
         (Evidence(T + "test_open_hole.py::test_vo3_the_largest_hole_agrees_with_clean_fibre_breakage", "experimental",
                   "strength with a hole of 25.4 mm, difference to the mean of the tests in per cent", "+0.3 %",
@@ -400,8 +415,8 @@ CLAIMS: tuple[Claim, ...] = (
         "the energy was chosen after the results were seen, the largest difference is 6.2 %",
         "Below 6 mm the prediction is too strong (9.5 % at 3.2 mm, a failed check). Thick plies, other lay-ups and "
         "compression were not tried.",
-        (Source("camanho_2007", "parts read", "Tables 1, 2, 3, 5, 7, 8 and Section 2.2"),
-         Source("wisnom_2010", "parts read", "Table 1, one row, and the description of the tests"))),
+        (Source("camanho_2007", "Tables 1, 2, 3, 5, 7, 8 and Section 2.2"),
+         Source("wisnom_2010", "Table 1, one row, and the description of the tests"))),
     Claim(
         "notched_laminate",
         "The tensile strength of a second IM7/8552 laminate with holes of 3 to 25 mm follows from the stiffness, the "
@@ -410,8 +425,7 @@ CLAIMS: tuple[Claim, ...] = (
         "m(r) = exp(A (1 - r)) / r for four damage modes of every ply, A = 2 l X^2 / (2 E G - l X^2): the energy G per "
         "crack area does not depend on the band l; height of the band X_t t / (2 S_L)",
         P + "SD3_ply_damage.md",
-        ("plies stay together; thin plies", "the crack of the laminate runs along a row of elements",
-         "the height of the band is a property of the plies (shear lag, own estimate), not of the mesh"),
+        ("plies_stay_together", "crack_along_the_cells", "height_of_the_band"),
         ("toporlogy.core.ply_damage:LaminateDamage", "toporlogy.fem.mesh.laminate_damage:NotchedLaminate"),
         (Evidence(T + "test_ply_damage.py::test_pd10_a_second_laminate_and_laboratory", "experimental",
                   "strength with holes of 3.175 to 25.4 mm, blind, largest difference to the mean of the tests in per "
@@ -425,9 +439,9 @@ CLAIMS: tuple[Claim, ...] = (
                                             "matrix_compression", "shear"))),
         "laminates of plies of 0.13 mm in tension",
         "On the first laminate two of five holes miss the registered limit of 10 % (+14.5 % at 2 mm, +10.2 % at 8 mm). "
-        "Thick blocks of plies, compression and delamination around the hole were not tried.",
-        (Source("camanho_2007", "parts read", "Tables 1, 2, 3, 5, 7, 8 and Section 2.2"),
-         Source("wisnom_2010", "parts read", "Table 1, one row, and the description of the tests"))),
+        "Thick blocks of plies and delamination around the hole were not compared with tests.",
+        (Source("camanho_2007", "Tables 1, 2, 3, 5, 7, 8 and Section 2.2"),
+         Source("wisnom_2010", "Table 1, one row, and the description of the tests"))),
     Claim(
         "delamination_mixed_mode",
         "With the toughness of the present mode ratio, a cohesive layer follows fracture mechanics while a "
@@ -435,7 +449,7 @@ CLAIMS: tuple[Claim, ...] = (
         "damage from the largest value of a threshold function of the present separation and mode ratio; toughness "
         "after Benzeggagh and Kenane",
         P + "SD4_cohesive_mode_history.md",
-        ("plane strain", "the crack stays in its layer", "bilinear law"),
+        ("plane_strain", "crack_in_its_layer", "bilinear_law"),
         ("toporlogy.core.cohesive:CohesiveLaw", "toporlogy.fem.mesh.interface",
          "toporlogy.fem.mesh.crack_closure"),
         (Evidence(T + "test_cohesive_mode_history.py::test_cm6_mixed_mode_bending_follows_fracture_mechanics",
@@ -452,8 +466,8 @@ CLAIMS: tuple[Claim, ...] = (
         "one specimen at mode ratios of 0.35 to 0.80 (finer meshes and the other ratios are slow tests)",
         "No comparison with a tested specimen. The older rule, which keeps the toughness of the first damage, is still "
         "the default and was 54 % off in this test.",
-        (Source("turon_2006", "abstract only", "form of the threshold"),
-         Source("krueger_2004", "abstract only", "closure formulas"))),
+        (Source("turon_2006", "form of the threshold"),
+         Source("krueger_2004", "closure formulas"))),
     Claim(
         "laminated_shell",
         "The layered shell converges to the closed forms of laminated plates, gives the stresses of published "
@@ -461,7 +475,7 @@ CLAIMS: tuple[Claim, ...] = (
         "first-order shear theory; transverse shear strain interpolated from the middles of the edges; stresses "
         "between the plies from equilibrium, shear stiffness from their energy",
         P + "SD1_laminated_shell.md",
-        ("linear elastic plies, small displacements", "straight lines across the thickness stay straight"),
+        ("linear_elastic", "small_displacements", "straight_normals"),
         ("toporlogy.fem.laminated_shell:LaminatedShell", "toporlogy.core.laminate_section:LaminateSection"),
         (Evidence(T + "test_laminated_shell.py::test_ls4_simply_supported_laminates", "analytic",
                   "deflection of simply supported plates, 32 x 32 elements, largest difference in per cent", "0.08 %",
@@ -482,16 +496,16 @@ CLAIMS: tuple[Claim, ...] = (
         "No comparison with a tested panel. Interlaminar stresses are 4 to 7 % off on strongly distorted meshes. Two "
         "registered checks were missed and stay in the suite: a printed stress at a/h = 10 read on the wrong side of "
         "a ply, and the order of convergence of one buckling mode.",
-        (Source("ko_lee_bathe_2017", "abstract only", "membrane strains of distorted elements"),
-         Source("pagano_1970", "not read", "values quoted by others"),
-         Source("krysl_2022", "read", "limits of the classic shell problems"))),
+        (Source("ko_lee_bathe_2017", "membrane strains of distorted elements"),
+         Source("pagano_1970", "values quoted by others"),
+         Source("krysl_2022", "limits of the classic shell problems"))),
     Claim(
         "stacking_search",
         "The search over stacking sequences ends with the best sequence of its set and a bound that shows it.",
         "the lowest factor of buckling and the lowest squared frequency are concave in the stiffness, and the "
         "stiffness is linear in the choice of the plies: every linear cut bounds all sequences",
         P + "SD6_laminate_optimization.md",
-        ("the requirement is a lowest eigenvalue", "a finite set of angles, plies of one thickness"),
+        ("lowest_eigenvalue_decides", "equal_plies"),
         ("toporlogy.optimization.stacking", "toporlogy.core.lamination", "toporlogy.optimization.whole_plies"),
         (Evidence(T + "test_laminate_optimization.py::test_lo3_the_best_of_43_million_sequences", "published",
                   "buckling factor of the 64-ply problem (printed: 242 823.1)", "242 823.101",
@@ -508,7 +522,7 @@ CLAIMS: tuple[Claim, ...] = (
         "symmetric laminates of one zone, within the discrete model that is searched",
         "Strength has no cut: a sequence can only be rejected after it was computed. No plies that end inside the "
         "part. The bound says nothing about continuous thicknesses or steered fibres.",
-        (Source("leriche_haftka_1993", "no record", "origin of the 64-ply problem"),)),
+        (Source("leriche_haftka_1993", "origin of the 64-ply problem"),)),
     Claim(
         "delamination_growth",
         "The energy that a thin delamination releases under compression stays below a bound that is the same for every "
@@ -516,7 +530,7 @@ CLAIMS: tuple[Claim, ...] = (
         "released energy per area <= R = max over E >= 0 of (-N : E - 1/2 E : A : E); front of a straight blister: "
         "G <= 4/3 R",
         P + "SD7b_composite_panel.md",
-        ("rigid base, linear elastic plies", "one loading"),
+        ("rigid_base", "linear_elastic", "loaded_once"),
         ("toporlogy.core.sublaminate",),
         (Evidence(T + "test_sublaminate.py::test_dg1_exact_sizes", "analytic",
                   "size that opens: circle and mapped ellipse against exact solutions, relative", "7e-12",
@@ -539,8 +553,7 @@ CLAIMS: tuple[Claim, ...] = (
         "nodes moved along a buckling mode; strains with the quadratic terms of the slopes; at every step no negative "
         "eigenvalue of the tangent at the new state and half way to it",
         P + "SD11_imperfect_panel.md",
-        ("rotations below about ten degrees", "elastic plies up to the first limit",
-         "shape of the imperfection from one mode, amplitude given by the user"),
+        ("moderate_rotations", "linear_elastic", "one_shape_of_imperfection"),
         ("toporlogy.optimization.imperfect_panel", "toporlogy.fem.shell_nonlinear"),
         (Evidence(T + "test_imperfect_panel.py::test_ip1_crooked_column", "analytic",
                   "load at which a crooked column reaches its strength against the formula of Ayrton, Perry and "
@@ -559,14 +572,14 @@ CLAIMS: tuple[Claim, ...] = (
         "strips, an arch, a sandwich panel and a quarter of a cylinder; dead loads",
         "No comparison with a tested panel, and no measured imperfection. The panel example reaches its first limit at "
         "1.60 times the load, where the bifurcation factor is 3.06.",
-        (Source("southwell_1932", "not read", "idea of the growing deflection"),)),
+        (Source("southwell_1932", "idea of the growing deflection"),)),
     Claim(
         "base_motion",
         "A few modes and the static answer of the others give the motion of a structure on moving supports as all "
         "modes do, for harmonic, random and transient motion.",
         "u(w) = sum of Gamma_i phi_i h_i(w) a + (static answer of the modes left out) a",
         P + "SD9_base_motion.md",
-        ("linear", "all supports move alike", "one damping ratio for every mode"),
+        ("linear_vibration", "supports_move_alike", "one_damping_for_all_modes"),
         ("toporlogy.fem.base_motion:BaseMotion", "toporlogy.core.shock"),
         (Evidence(T + "test_base_motion.py::test_bm1_spectrum_of_two_pulses", "analytic",
                   "shock spectrum of a half sine after the pulse against the closed form, largest difference in per "
@@ -585,7 +598,7 @@ CLAIMS: tuple[Claim, ...] = (
         "band.",
         "six expressions of Table 6; fracture plane from the maximum of the Mohr-Coulomb index over the angle",
         P + "ASM_K1c_larc04.md",
-        ("linear shear response", "transversely isotropic ply"),
+        ("linear_shear", "transversely_isotropic_ply"),
         ("toporlogy.core.larc04:LaRC04LinearShear",),
         (Evidence(T + "test_larc04.py::test_k01_uniaxial_strengths", "analytic",
                   "index at each uniaxial strength, distance from one", "4.4e-16", P + "ASM_K1c_larc04.md"),
@@ -596,14 +609,13 @@ CLAIMS: tuple[Claim, ...] = (
                   P + "ASM_K1c_larc04.md")),
         "a ply under in-plane and three-dimensional stress",
         "The figures of the source were not compared; no failure envelope of a tested laminate was predicted.",
-        (Source("pinho_davila_2005", "parts read", "Sections 3.1 to 4.2, Appendix, Table 6"),)),
+        (Source("pinho_davila_2005", "Sections 3.1 to 4.2, Appendix, Table 6"),)),
     Claim(
         "creep_gradient",
         "The gradient of a compliance after creep includes the history of the creep strain.",
         "dJ/dx of J(u(T)) with e_c' = A (q / s0)^n N integrated by backward Euler, by differentiating every step",
         P + "CO_creep_topology.md",
-        ("secondary creep, constant temperature", "density scales stiffness and creep rate as documented in the "
-                                                  "module"),
+        ("secondary_creep", "constant_temperature", "density_scales_creep"),
         ("toporlogy.optimization.creep_topology:CreepStructure",),
         (Evidence(T + "test_creep_topology.py::test_co3_gradient_matches_fd", "gradient",
                   "derivative in a random direction against differences, best step",
@@ -624,8 +636,7 @@ CLAIMS: tuple[Claim, ...] = (
         "K_n(T) lambda_n = -(dJ/du_n + terms of the state at n), stepping backwards through the derivative of the "
         "update x_n = g(x_(n-1), eps_n, theta)",
         P + "SC2_history_adjoint.md",
-        ("small strains, quasi-static", "the law has a derivative of its update",
-         "no point of the path at a switch; the points next to one are counted"),
+        ("small_strains", "quasi_static", "consistent_tangent", "away_from_switches"),
         ("toporlogy.optimization.history_adjoint:SolvedHistory", "toporlogy.core.update_derivative",
          "toporlogy.core.regions", "toporlogy.fem.mesh.history:HistoryProblem"),
         (Evidence(T + "test_history_adjoint.py::test_ha1_the_grid_adjoint_of_j2_plasticity", "internal_oracle",
@@ -637,6 +648,10 @@ CLAIMS: tuple[Claim, ...] = (
          Evidence(T + "test_history_adjoint.py::test_ha7_parameters_loads_supports_and_initial_state", "gradient",
                   "six parameters, loads, supports and initial strain against differences, worst relative", "3.1e-9",
                   P + "SC2_history_adjoint.md"),
+         Evidence(T + "test_adjoint_of_parts.py::test_aj2_parts_that_yield", "gradient",
+                  "yield stress, hardening and load of four parts with ties, points, springs, oblique supports and "
+                  "heat against differences, worst relative", "3.2e-9", P + "FD_S07_adjoint_of_parts.md",
+                  ("oblique", "ring", "tied", "warm")),
          Evidence(T + "test_history_adjoint.py::test_ha8_a_forgotten_history_is_seen", "gradient",
                   "negative control: gradient without the history, relative error", "1.3",
                   P + "SC2_history_adjoint.md")),
@@ -651,7 +666,7 @@ CLAIMS: tuple[Claim, ...] = (
         "f = sigma^T P sigma + q^T sigma; (K + K_s(preload) - lambda G) phi = 0; (K - omega^2 M) phi = 0; derivatives "
         "of the eigenvalues by the Rayleigh quotient",
         P + "SC3_mesh_responses.md",
-        ("linear elastic", "eigenvalues: a cluster is taken whole by the aggregate"),
+        ("linear_elastic", "whole_clusters"),
         ("toporlogy.optimization.mesh_responses", "toporlogy.optimization.stress:RelaxedIndex",
          "toporlogy.fem.buckling", "toporlogy.fem.modal"),
         (Evidence(T + "test_mesh_responses.py::test_gm2_buckling_on_a_grid", "internal_oracle",
@@ -673,7 +688,7 @@ CLAIMS: tuple[Claim, ...] = (
         "a jump needs a point with (sigma(eps_n) - sigma(eps_(n-1))) : (eps_n - eps_(n-1)) < 0; such a step is "
         "repeated in parts until its strain change shrinks with the part",
         P + "SC4_events.md",
-        ("small strains", "a jump carries at least a quarter of the strain change of the softening points"),
+        ("small_strains", "jump_large_enough"),
         ("toporlogy.optimization.events", "toporlogy.optimization.history_adjoint:SolvedHistory"),
         (Evidence(T + "test_events.py::test_ev2_six_events", "analytic",
                   "one-sided slopes at contact, yielding and softening against closed forms; registered limit", "1e-3",
@@ -693,7 +708,7 @@ CLAIMS: tuple[Claim, ...] = (
         "also for a body far from the origin.",
         "m = integral(rho); c = integral(rho x)/m; J = integral(rho (|r|^2 1 - r r^T)), r = x - c; J = R diag(I) R^T",
         P + "DY1_mass_distribution.md",
-        ("constant density in every element or body", "flat faces of a closed surface"),
+        ("constant_density", "closed_flat_surface"),
         ("toporlogy.core.mass_properties", "toporlogy.optimization.mass_responses"),
         (Evidence(T + "test_mass_distribution.py::test_dm1_polyhedra_in_closed_form", "analytic",
                   "volume, centre and inertia of polyhedra, worst relative difference", "1.1e-15",
@@ -714,7 +729,7 @@ CLAIMS: tuple[Claim, ...] = (
         "in space for any number of steps.",
         "J dw/dt + w x J w = 0, dR/dt = R skew(w); elliptic functions; Montgomery's angle after one period",
         P + "DY2_rigid_motion.md",
-        ("rigid body", "no torque, or a torque given as a function of time and attitude"),
+        ("rigid_body", "torque_known"),
         ("toporlogy.core.rigid_motion",),
         (Evidence(T + "test_rigid_motion.py::test_dr1_free_motion_in_closed_form", "external_solver",
                   "attitude and rates against DOP853 of SciPy, eight motions, worst difference", "4.3e-10",
@@ -736,7 +751,7 @@ CLAIMS: tuple[Claim, ...] = (
         "and a free body under loads is solved without supports.",
         "u = R a + v with R^T M v = 0; (K, M R; R^T M, 0)(v, a) = (f, ...); inertia relief f - M R (R^T M R)^-1 R^T f",
         P + "DY3_body_motion.md",
-        ("linear elasticity in the axes of the body", "consistent mass"),
+        ("elastic_in_the_axes_of_the_body", "consistent_mass"),
         ("toporlogy.fem.body_motion", "toporlogy.fem.free_body", "toporlogy.fem.base_motion"),
         (Evidence(T + "test_body_motion.py::test_dt2_momentum_in_large_motion", "analytic",
                   "momentum and angular momentum of a body in large motion, worst relative", "1.6e-14",
@@ -759,7 +774,7 @@ CLAIMS: tuple[Claim, ...] = (
         "with a bound that holds.",
         "number of negative pivots of K - s M = number of eigenvalues below s; |lambda - theta| <= rho^2/(g - rho)",
         P + "DY4_eigen_count.md",
-        ("K symmetric, M positive definite or semidefinite", "shifts that are not eigenvalues"),
+        ("symmetric_positive", "shift_beside_the_spectrum"),
         ("toporlogy.solvers.eigen_count", "toporlogy.fem.modal_analysis"),
         (Evidence(T + "test_eigen_count.py::test_de1_counts", "external_solver",
                   "counts at 730 shifts against all eigenvalues from LAPACK", "no wrong count",
@@ -780,7 +795,7 @@ CLAIMS: tuple[Claim, ...] = (
         "H(w) = c^T (K(iw) - w^2 M)^-1 b; a bound of |H| over an interval from its poles; intervals are cut until the "
         "bounds meet",
         P + "DY12_resonance.md",
-        ("linear, damped", "every mode below a counted limit is known"),
+        ("linear_vibration", "modes_counted"),
         ("toporlogy.fem.resonance", "toporlogy.fem.frequency_response", "toporlogy.solvers.enclosure",
          "toporlogy.solvers.dynamic_stiffness"),
         (Evidence(T + "test_resonance.py::test_rs2_oscillators", "analytic",
@@ -801,7 +816,7 @@ CLAIMS: tuple[Claim, ...] = (
         "with the highest first frequency is not the one that vibrates least.",
         "value = (sum over the peaks of |H|^p)^(1/p); the peaks from a reduced model whose error is bounded",
         P + "DY14_band_design.md",
-        ("linear, damped", "a peak is followed as long as it is a peak"),
+        ("linear_vibration", "peak_exists"),
         ("toporlogy.optimization.band", "toporlogy.solvers.reduced_response"),
         (Evidence(T + "test_band_design.py::test_bd1_peaks_and_their_derivatives", "gradient",
                   "six kinds of response against differences, worst relative", "1.5e-9", P + "DY14_band_design.md"),
@@ -818,7 +833,7 @@ CLAIMS: tuple[Claim, ...] = (
         "balance of energy.",
         "M a + C v + K u = f; generalised alpha, Newmark, central differences; G(rho) of one step in closed form",
         P + "DY15_transient.md",
-        ("linear", "constant step in the statements about the order"),
+        ("linear_vibration", "constant_step"),
         ("toporlogy.solvers.time_schemes", "toporlogy.fem.transient"),
         (Evidence(T + "test_transient_response.py::test_ti1_what_the_schemes_do", "analytic",
                   "one step against closed forms, worst difference", "3.3e-15", P + "DY15_transient.md"),
@@ -836,7 +851,7 @@ CLAIMS: tuple[Claim, ...] = (
         "S_u = H S_ff H^H; covariance = integral(Re S); rate of the largest von Mises stress as an integral over a "
         "sphere",
         P + "DY16_multi_axis_random.md",
-        ("Gaussian and stationary", "linear"),
+        ("gaussian_and_stationary", "linear_vibration"),
         ("toporlogy.core.cross_spectra", "toporlogy.core.stress_peaks", "toporlogy.fem.multi_axis_random"),
         (Evidence(T + "test_multi_axis_random.py::test_rv3_white_noise_against_lyapunov", "analytic",
                   "covariance under white noise against the Lyapunov equation, worst relative", "1.1e-7",
@@ -856,7 +871,7 @@ CLAIMS: tuple[Claim, ...] = (
         "theory, and no whirl frequency is missed.",
         "M x'' + (C + 2 W G) x' + (K + K_s(W^2) - W^2 M_c) x = f, W the rate; det = 0 at a critical speed",
         P + "DY17_rotating.md",
-        ("constant rate", "small motion about the steady state"),
+        ("constant_rate", "small_motion"),
         ("toporlogy.fem.rotating", "toporlogy.solvers.gyroscopic"),
         (Evidence(T + "test_rotating.py::test_ro5_a_disc_at_the_end_of_a_shaft", "analytic",
                   "whirl of an overhung disc against a rotor with two degrees of freedom, relative", "4.5e-7",
@@ -878,7 +893,7 @@ CLAIMS: tuple[Claim, ...] = (
         "M q'' + C q' + K q + f(q) = F(t), q a Fourier series; Floquet multipliers; f from 1/2 E(q):D:E(q) on the "
         "modes and their static derivatives",
         P + "DY18_nonlinear_vibration.md",
-        ("St. Venant-Kirchhoff material: large rotations, small strains", "periodic loads"),
+        ("large_rotations_small_strains", "periodic_loads"),
         ("toporlogy.solvers.periodic", "toporlogy.solvers.sudden_load", "toporlogy.fem.cubic_model"),
         (Evidence(T + "test_nonlinear_vibration.py::test_nv1_free_motions_against_the_elliptic_integral", "analytic",
                   "frequency of a hardening oscillator against the elliptic integral, 15 harmonics", "3.9e-12",
@@ -899,7 +914,7 @@ CLAIMS: tuple[Claim, ...] = (
         "amplitude = radius of the smallest circle around the path of the shear stress; damage D = sum n/N = "
         "index^k",
         P + "DY19_fatigue.md",
-        ("high-cycle fatigue, elastic stresses", "blocks of proportional loading in the design response"),
+        ("elastic_cycles", "proportional_blocks"),
         ("toporlogy.core.critical_plane", "toporlogy.core.spectral_fatigue", "toporlogy.optimization.fatigue"),
         (Evidence(T + "test_multiaxial_fatigue.py::test_fa2_criteria_in_closed_form", "analytic",
                   "four criteria in tension, torsion and out of phase, worst relative difference", "4e-16",
@@ -912,8 +927,8 @@ CLAIMS: tuple[Claim, ...] = (
         "Findley, Crossland, Sines, Dang Van; Gaussian stresses with one or two peaks and a flat band",
         "Any measured life. The formulas for wide bands give too little damage for two peaks, by up to a quarter; two "
         "registered limits were missed for this reason and stand as expected failures.",
-        (Source("findley_1959", "not read"), Source("crossland_1956", "not read"),
-         Source("benasciutti_tovo_2005", "not read"))),
+        (Source("findley_1959"), Source("crossland_1956"),
+         Source("benasciutti_tovo_2005"))),
     Claim(
         "waves_in_periodic_structures",
         "The bands of a periodic cell are complete, and a gap between two of them is proven for all wave vectors, not "
@@ -921,7 +936,7 @@ CLAIMS: tuple[Claim, ...] = (
         "T(phi)^H (K - w^2 M) T(phi) p = 0; w_n^2 < s and w_(n+1)^2 > s in a box of phases by first-order parts taken "
         "exactly and bounded second-order ones",
         P + "DY20_periodic_waves.md",
-        ("linear, without losses", "the discrete cell"),
+        ("linear_vibration", "no_losses", "discrete_cell"),
         ("toporlogy.fem.bloch", "toporlogy.solvers.hermitian_modes", "toporlogy.optimization.band_gap"),
         (Evidence(T + "test_periodic_waves.py::test_bw2_a_uniform_medium", "analytic",
                   "squares of the frequencies of a uniform cell against folded plane waves, plane and space", "2.7e-15",
@@ -936,7 +951,7 @@ CLAIMS: tuple[Claim, ...] = (
         "square cells of 64 to 1024 elements in the plane, two materials or holes",
         "A measured gap. A proof in space takes thousands of solutions; one was made. The two cells for which the "
         "edges mislead were searched for.",
-        (Source("bloch_1929", "not read"), Source("sigmund_jensen_2003", "not read"))),
+        (Source("bloch_1929"), Source("sigmund_jensen_2003"))),
     Claim(
         "gap_of_a_medium_of_pixels",
         "The gap between two bands of a periodic medium made of pixels is enclosed for the medium itself, not for a "
@@ -944,7 +959,7 @@ CLAIMS: tuple[Claim, ...] = (
         "Z(moments of u) <= a(u, u) - s b(u, u) on every pixel: no more waves below sqrt(s) than negative eigenvalues "
         "of the sum of the Z; conforming elements count from the other side",
         "research/01_certified_band_gaps/THEORY.md",
-        ("linear, without losses", "constant materials in every pixel or voxel, or holes"),
+        ("linear_vibration", "no_losses", "constant_in_every_pixel"),
         ("toporlogy.fem.pixel_medium", "toporlogy.solvers.phase_cover"),
         (Evidence(T + "test_medium_bands.py::test_mb1_the_inequality_holds_for_every_function_on_a_pixel",
                   "internal_oracle", "least eigenvalue of right side minus left side over a fine space on six pixels",
@@ -965,7 +980,7 @@ CLAIMS: tuple[Claim, ...] = (
         "Rounding errors beyond the margins: no interval arithmetic. Nothing about priority: a certified gap in three "
         "dimensions was published before (research/01_certified_band_gaps/PRIOR_ART.md). With corners the bounds "
         "close slowly.",
-        (Source("hoang_plum_wieners_2009", "parts read"), Source("carstensen_ern_puttkammer_2021", "abstract only"))),
+        (Source("hoang_plum_wieners_2009"), Source("carstensen_ern_puttkammer_2021"))),
     Claim(
         "cells_designed_where_the_gap_is_narrowest",
         "The design response for a band gap can be taken at the wave vectors where the bands of the present design "
@@ -973,7 +988,7 @@ CLAIMS: tuple[Claim, ...] = (
         "gap(x) = min over phi, psi of 2(w_(n+1)(psi) - w_n(phi))/(w_(n+1)(psi) + w_n(phi)); its derivative is that at "
         "the minimisers (Danskin)",
         P + "RB2_critical_phases.md",
-        ("linear, without losses", "extrema of the bands that the grid of 8 x 8 phases leads to"),
+        ("linear_vibration", "no_losses", "extrema_seen_by_the_grid"),
         ("toporlogy.optimization.band_gap", "toporlogy.fem.pixel_medium", "toporlogy.solvers.phase_cover"),
         (Evidence(T + "test_critical_phases.py::test_cr2_derivatives", "gradient",
                   "derivative with phases looked for again and bounds of the medium against differences, worst",
@@ -994,7 +1009,7 @@ CLAIMS: tuple[Claim, ...] = (
         "f_c'(K_c - s M_c)^-1 f_c <= sum f_j^2 / (l_j - s) <= f_b'(K_b - s M_b)^-1 f_b where both count the same "
         "frequencies below s; a whole band by a linear programme over the f_j^2",
         "research/02_certified_peaks/THEORY.md",
-        ("linear", "one loss factor or damping ratio for all modes", "supports and loads on whole sides of pixels"),
+        ("linear_vibration", "one_damping_for_all_modes", "whole_sides_of_pixels"),
         ("toporlogy.fem.pixel_structure", "toporlogy.fem.pixel_response", "toporlogy.solvers.moment_bounds"),
         (Evidence(T + "test_pixel_structure.py::test_ps1_membranes_and_boxes_against_closed_forms", "analytic",
                   "order of the lower bound of six frequencies of a membrane held all round", "3.99",
@@ -1022,7 +1037,7 @@ CLAIMS: tuple[Claim, ...] = (
         "energy to degree four in the critical modes and the load; [K -f; c' 0](du/ds; dl/ds) = (0; 1); at dl/ds = 0: "
         "dl = phi' dr / phi' f",
         P + "DY21_imperfections.md",
-        ("St. Venant-Kirchhoff material: large rotations, small strains", "dead loads", "stress-free deviations"),
+        ("large_rotations_small_strains", "dead_loads", "stress_free_deviation"),
         ("toporlogy.fem.koiter", "toporlogy.fem.imperfect", "toporlogy.fem.cubic_model"),
         (Evidence(T + "test_imperfections.py::test_ko1_column_against_the_elastica", "analytic",
                   "critical load of a column over Euler's, extrapolated to thin columns, difference from one", "9.4e-7",
@@ -1046,7 +1061,7 @@ CLAIMS: tuple[Claim, ...] = (
         "K u = f with C u = d; tie: integral(m (u_a - u_b)) = 0 for dual multipliers m; f from faces, volume and "
         "D alpha dT",
         P + "GA4_boundary_conditions.md",
-        ("linear elasticity, small displacements", "loads that do not follow the part"),
+        ("linear_elastic", "small_displacements", "dead_loads"),
         ("toporlogy.fem.mesh.model:ElasticModel", "toporlogy.fem.mesh.mortar", "toporlogy.fem.mesh.files"),
         (Evidence(T + "test_mesh_model.py::test_bc11_calculix", "external_solver",
                   "displacements and reactions against CalculiX, irregular mesh of T10, worst relative difference",
@@ -1067,14 +1082,14 @@ CLAIMS: tuple[Claim, ...] = (
         "T3, T6, Q4, Q9, T4, T10, H8",
         "Contact, plasticity, buckling. The edge of a tie that ends inside cells is known to one facet. The "
         "centrifugal load differs by 7e-4 because CalculiX integrates it with four points. A measured part.",
-        (Source("wohlmuth_2000", "not read"),)),
+        (Source("wohlmuth_2000"),)),
     Claim(
         "estimated_error",
         "The error that is estimated from the smooth stress follows the true error in energy, and refining where it is "
         "large gives the best order also for a solution with a singular corner.",
         "estimate^2 = integral((s* - s_h) : D^-1 : (s* - s_h)), s* from polynomials fitted to patches of cells",
         P + "GA5_error_and_adaptivity.md",
-        ("linear elasticity", "exact boundary, or curved cells on it"),
+        ("linear_elastic", "exact_boundary"),
         ("toporlogy.fem.mesh.recovery:estimate_error", "toporlogy.fem.mesh.recovery:adapt",
          "toporlogy.fem.mesh.recovery:recover_stress"),
         (Evidence(T + "test_mesh_recovery.py::test_re2_re3_thick_cylinder", "analytic",
@@ -1089,22 +1104,999 @@ CLAIMS: tuple[Claim, ...] = (
         "plane T3, T6, Q4, Q9; solid T4 and T10 on two sizes; one layer of cells through a thin part: 0.64 to 1.02",
         "It is no bound. The error at a single point can be larger than the one in energy. For T3 and T6 the smooth "
         "stress missed the registered gain of half an order.",
-        (Source("zienkiewicz_zhu_1992", "not read"), Source("zienkiewicz_zhu_1987", "not read"))),
+        (Source("zienkiewicz_zhu_1992"), Source("zienkiewicz_zhu_1987"))),
+    Claim(
+        "error_of_a_goal",
+        "The error of one wanted number (the mean displacement of a face, the force of a support, the motion of a "
+        "reference point, a mean stress) is estimated with its sign, and a mesh refined for it reaches the wanted "
+        "accuracy.",
+        "J(u) - J(u_h) = a(e, e*) with a second solution whose load is J; force of a support: R - R_h = -a(e, e*) with "
+        "the shape of the part when the support moves by one",
+        P + "FD_C06_goals_degrees_histories.md",
+        ("linear_elastic", "exact_boundary"),
+        ("toporlogy.fem.mesh.goals:Goal", "toporlogy.fem.mesh.goals:force_of_support",
+         "toporlogy.fem.mesh.goals:mean_displacement", "toporlogy.fem.mesh.goals:mean_stress",
+         "toporlogy.fem.mesh.goals:motion_of_point", "toporlogy.fem.mesh.recovery:goal_error"),
+        (Evidence(T + "test_goals_degrees_histories.py::test_gq6_a_thick_tube", "analytic",
+                  "estimated over true error of the force that widens a thick tube (Lame), the lowest", "0.80",
+                  P + "FD_C06_goals_degrees_histories.md", ("force-T3", "force-T6")),
+         Evidence(T + "test_goals_degrees_histories.py::test_gq2_estimate_over_true_error", "internal_oracle",
+                  "estimated over true error of six goals of a part with four sharp corners, T6 cells of 3 mm, the "
+                  "largest", "1.14", P + "FD_C06_goals_degrees_histories.md", ("T3-6.0", "T3-3.0", "T6-3.0")),
+         Evidence(T + "test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number", "internal_oracle",
+                  "true error of a goal on a mesh refined for it to 0.1 per cent, the largest of three, per cent",
+                  "0.098", P + "FD_C06_goals_degrees_histories.md",
+                  ("mean motion", "force of a support", "motion of a point"))),
+        "plane parts with T3 and T6 cells",
+        "It is no bound: on coarse quadratic cells at sharp corners it was up to 1.42 times the true error, for the "
+        "mean motion of a loaded curved face down to 0.56 of it, and for a goal made of two motions whose errors take "
+        "each other away it says little.",
+        (Source("becker_rannacher_2001"),)),
+    Claim(
+        "error_beyond_yield",
+        "The error of a state of a history is estimated from its smooth stresses and strains, and a mesh refined for "
+        "the history does better than an even one with as many cells.",
+        "eta^2 = (|s* - s_h|^2/|s|^2 + |e* - e_h|^2/|e|^2)/2 in the norms of the elastic energy, against the largest "
+        "state so far",
+        P + "FD_C06_goals_degrees_histories.md",
+        ("exact_boundary",),
+        ("toporlogy.fem.mesh.adapt_history:history_error", "toporlogy.fem.mesh.adapt_history:refine_history",
+         "toporlogy.fem.mesh.adapt_history:adapt_history"),
+        (Evidence(T + "test_goals_degrees_histories.py::test_ha6_a_hollow_sphere", "analytic",
+                  "estimated over true error of a perfectly plastic hollow sphere, yielded to half its wall, the "
+                  "lowest",
+                  "0.91", P + "FD_C06_goals_degrees_histories.md"),
+         Evidence(T + "test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield", "internal_oracle",
+                  "estimated over true error at half and full load, two meshes, three parts, the lowest", "0.75",
+                  P + "FD_C06_goals_degrees_histories.md",
+                  ("plane strain-half", "plane strain-full", "round bar-half", "round bar-full", "round bar-back",
+                   "large strains-half", "large strains-full", "large strains-back")),
+         Evidence(T + "test_goals_degrees_histories.py::test_ha3_refined_on_the_way", "internal_oracle",
+                  "true error of notched bars whose mesh was refined on the way to a wanted 3 per cent, the largest, "
+                  "per cent", "3.96", P + "FD_C06_goals_degrees_histories.md",
+                  ("plane strain", "round bar", "large strains"))),
+        "notched bars with J2 hardening in plane strain, around an axis and at large strains, pulled and released",
+        "It is no bound. After the load was taken away in plane strain it was half of the true error on a coarse mesh; "
+        "the error of the time steps is not in it.",
+        (Source("zienkiewicz_zhu_1992"),)),
+    Claim(
+        "thin_cells",
+        "H8 cells with assumed and added strains bend like plates and shells at any thickness, with the faces and "
+        "unknowns of a solid.",
+        "K = integral(B^T D B), B = B~ - M H^-1 L: transverse shear from the middles of the edges, thickness strain "
+        "from the corners of the middle plane, eight added strains eliminated in every cell",
+        P + "FD_C04_thin_cells.md",
+        ("small_displacements", "linear_elastic", "nearly_regular_cells"),
+        ("toporlogy.fem.mesh.solid_shell:ThinCells", "toporlogy.fem.mesh.solid_shell:wall_axis",
+         "toporlogy.fem.mesh.wall:wall_along"),
+        (Evidence(T + "test_thin_cells.py::test_tc2_supported_plate_from_10_to_1000", "analytic",
+                  "deflection of a supported plate over the series, lengths of 10 to 1000 thicknesses, the lowest",
+                  "0.9906", P + "FD_C04_thin_cells.md", ("0.0", "0.6")),
+         Evidence(T + "test_thin_cells.py::test_tc3_published_shells", "published",
+                  "deflection of a pinched cylinder over the published value, the worst of four shells", "0.9884",
+                  P + "FD_C04_thin_cells.md",
+                  ("Scordelis-Lo roof, R/t = 100", "hemisphere with a hole, R/t = 250", "pinched cylinder, R/t = 100",
+                   "twisted beam, L/t = 37, along", "twisted beam, L/t = 37, across", "twisted beam, L/t = 3750, along",
+                   "twisted beam, L/t = 3750, across")),
+         Evidence(T + "test_thin_cells.py::test_tc4_a_panel_with_a_hole_in_calculix", "external_solver",
+                  "displacements of a panel with a hole against C3D10 cells of CalculiX, the largest difference, per "
+                  "cent", "0.76", P + "FD_C04_thin_cells.md"),
+         Evidence(T + "test_thin_cells.py::test_tc10_a_channel_buckles_by_twisting", "analytic",
+                  "load at which a channel buckles by twisting over that of the theory of thin-walled bars: 22.60 "
+                  "against 22.46", "22.60", P + "FD_C04_thin_cells.md")),
+        "elastic walls with one to three rows of cells, nearly rectangular in their plane",
+        "Long cells with one side four times the other were 26 per cent too stiff in their plane. Yielding and "
+        "histories of large displacements are refused. No measurement.",
+        (Source("dvorkin_bathe_1984"), Source("simo_rifai_1990"), Source("betsch_stein_1995"),
+         Source("macneal_harder_1985"), Source("vlasov_1961"))),
+    Claim(
+        "layered_walls",
+        "Walls of layers with directions of their own have the deflections and frequencies of three-dimensional "
+        "elasticity, and the stress between two layers follows from the forces that they put on each other.",
+        "D = T^T D' T in every cell; integral(N_a t) = sum over the cells of one side of integral(B^T s) at the nodes "
+        "of the joint",
+        P + "FD_L02_layered_walls.md",
+        ("small_displacements", "linear_elastic"),
+        ("toporlogy.fem.mesh.directions:wall_frames", "toporlogy.fem.mesh.directions:turned_stiffness",
+         "toporlogy.fem.mesh.joints:joint_stress"),
+        (Evidence(T + "test_layered_solids.py::test_lm2_deflection_of_supported_plates", "analytic",
+                  "deflection of supported laminates over the exact solution, spans of ten and a hundred thicknesses, "
+                  "one row of cells per ply, the lowest", "0.9842", P + "FD_L02_layered_walls.md",
+                  ("0/90-10-1", "0/90-100-1", "0/90/90/0-10-1", "0/90/90/0-100-1", "sandwich-4-1", "sandwich-10-1",
+                   "sandwich-100-1")),
+         Evidence(T + "test_layered_solids.py::test_lm9_the_stress_of_a_joint", "analytic",
+                  "stress between two plies at every node of the joint against the exact solution, the largest error, "
+                  "per cent of the largest stress", "3.8", P + "FD_L02_layered_walls.md",
+                  ("0/90/90/0-4-12-1", "0/90/90/0-4-16-4", "0/90/90/0-100-12-1", "0/90-4-12-2", "sandwich-10-12-1")),
+         Evidence(T + "test_layered_solids.py::test_lm6_the_same_cells_in_calculix", "external_solver",
+                  "displacements of off-axis plies, bent and heated, against CalculiX with the same cells",
+                  "2.9e-7", P + "FD_L02_layered_walls.md")),
+        "elastic plies; one row of thin cells per ply where the span is ten thicknesses or more",
+        "A ply as thick as an eighth of its span needs several rows, and the estimated error does not show it. At a "
+        "free edge the stress between plies has no finite value. No ply fails here, and nothing was measured.",
+        (Source("pagano_1970", "values quoted by others"),)),
+    Claim(
+        "stress_intensities",
+        "K_I, K_II and K_III at the tip or along the front of a crack in an elastic part follow from an integral over "
+        "a tube around it, for a front of any shape.",
+        "K = E' I / (2 L), I = integral((s_ij ua_i,k + sa_ij u_i,k - s:ea delta_kj) q_k,j + sa_ij,j u_i,k q_k) - the "
+        "same over the faces of the crack and the ends of the front",
+        P + "FD_F05_cracks.md",
+        ("small_displacements", "linear_elastic", "isotropic_stiffness", "closed_faces_are_free"),
+        ("toporlogy.fem.mesh.crack_front:stress_intensities", "toporlogy.fem.mesh.crack_front:open_crack",
+         "toporlogy.fem.mesh.crack_front:crack_fronts"),
+        (Evidence(T + "test_crack_front.py::test_cf3_a_round_crack", "analytic",
+                  "largest error of K_I, K_II, K_III along a round crack under tension, pressure and shear, per cent "
+                  "of the largest K", "4.5", P + "FD_F05_cracks.md", ("tension", "pressure", "shear")),
+         Evidence(T + "test_crack_front.py::test_cf5_an_edge_crack_from_a_file", "published",
+                  "K_I of an edge crack over the polynomial of the handbooks", "0.9915", P + "FD_F05_cracks.md"),
+         Evidence(T + "test_crack_front.py::test_cf4_the_energy_of_a_growing_crack", "internal_oracle",
+                  "J along the front over the energy that a longer crack sets free", "0.994",
+                  P + "FD_F05_cracks.md"),
+         Evidence(T + "test_crack_growth.py::test_cg11_an_arc", "analytic",
+                  "largest error of K_II of an arc in the plane under pull from all sides, per cent", "0.59",
+                  P + "FD_F06_crack_growth.md", ("30", "60"))),
+        "plane cracks in solids and any lines in the plane, in one isotropic material, T6 and T10 cells of a fifth of "
+        "the crack or less",
+        "The numbers go up and down by a few per cent from node to node of a front. Cracks between two materials, "
+        "contact of the faces, temperature and weight inside the tube are refused. No measured K was compared.",
+        (Source("rice_1968"), Source("shih_1986"), Source("tada_paris_irwin_2000"), Source("he_hutchinson_2000"))),
+    Claim(
+        "crack_growth",
+        "A crack in the plane that is lengthened mesh by mesh goes the way of the largest hoop stress, and takes as "
+        "many rounds of a programme of loads as the law of its material says.",
+        "da/dN = rate (K_max (1 - R)^g / at)^m; N = integral da / sum over the cycles; tan(turn/2) = -2 K_II / (K_I + "
+        "sqrt(K_I^2 + 8 K_II^2)); after an overload times (r/(z - a))^p",
+        P + "FD_F06_crack_growth.md",
+        ("small_scale_yielding", "closed_faces_are_free", "crack_is_long", "law_of_this_sheet", "cycles_grow_alone"),
+        ("toporlogy.core.crack_growth", "toporlogy.execution.part_growth", "toporlogy.fem.mesh.crack_front"),
+        (Evidence(T + "test_crack_growth.py::test_cg7_cg8_through_a_plate", "analytic",
+                  "programmes from 5 to 30 mm in a plate of 100 mm against the closed integral, per cent", "+0.57",
+                  P + "FD_F06_crack_growth.md"),
+         Evidence(T + "test_crack_growth.py::test_cg10_it_finds_its_way", "analytic",
+                  "first turn of a crack at 45 degrees to the load, 53.13 degrees in theory", "53.11",
+                  P + "FD_F06_crack_growth.md", ("30", "45", "60")),
+         Evidence(T + "test_crack_growth.py::test_cg6_overloads_against_every_cycle", "internal_oracle",
+                  "programmes with overloads against a loop over every cycle, relative", "-3.4e-4",
+                  P + "FD_F06_crack_growth.md", ("50", "500"))),
+        "cracks in the plane, laws of Paris, Walker and Forman, programmes with one or several load cases, Wheeler's "
+        "overloads",
+        "How a real metal grows its cracks: no measured curve was compared, and the scatter of the law is not in the "
+        "number. Fronts in solids do not grow. Closure before K = 0 and short cracks are not in the law.",
+        (Source("paris_erdogan_1963"), Source("walker_1970"), Source("wheeler_1972"), Source("erdogan_sih_1963"))),
+    Claim(
+        "sound_in_a_fluid",
+        "Sound in closed rooms, at linings and from vibrating bodies into the open is solved with one formulation: "
+        "natural frequencies are counted, the ledger of the power closes, and what leaves the mesh does not come back.",
+        "(K - w^2 M + i w B/Z) p = i w (v_n N dS + Q N); layer with s = 1 - i c/(w (L - x))",
+        P + "FD_A01_sound.md",
+        ("sound_is_small", "fluid_at_rest", "lining_answers_on_the_spot"),
+        ("toporlogy.fem.mesh.acoustics",),
+        (Evidence(T + "test_sound.py::test_ac1_natural_frequencies_of_a_box", "analytic",
+                  "twelve natural frequencies of a room, four elements, worst, per cent", "0.73",
+                  P + "FD_A01_sound.md"),
+         Evidence(T + "test_sound.py::test_ac3_what_a_wall_sends_back", "analytic",
+                  "reflection at five impedances and two frequencies, worst", "3e-4", P + "FD_A01_sound.md"),
+         Evidence(T + "test_sound.py::test_ac5_a_sphere_that_breathes", "analytic",
+                  "pressure of a breathing sphere at ka = 0.5 to 5, worst", "4.8e-3", P + "FD_A01_sound.md"),
+         Evidence(T + "test_sound.py::test_ac9_a_cabin_by_another_code", "external_solver",
+                  "pressure in a room with a sloping wall, a lining and a vibrating floor against NGSolve", "5.6e-4",
+                  P + "FD_A01_sound.md")),
+        "a fluid at rest, about 6 quadratic or 12 linear cells to a wave length",
+        "No measured sound field was compared. The impedance of a lining is input. No flow, no porous material with "
+        "waves of its own."),
+    Claim(
+        "structure_and_fluid_together",
+        "A structure and the fluid beside it are solved together, in a cycle and in time, on meshes that need not "
+        "match: common natural frequencies are counted, and what the structure gives the fluid gets.",
+        "(K_s - w^2 M_s) u + A p = F; A^T u + (K_f - w^2 M_f) p / w^2 = i b / w",
+        P + "FD_A04_wet_structures.md",
+        ("sound_is_small", "fluid_at_rest", "small_displacements"),
+        ("toporlogy.fem.mesh.vibroacoustics",),
+        (Evidence(T + "test_wet_structures.py::test_va2_a_flexible_wall_over_a_box_of_water", "analytic",
+                  "five natural frequencies of a steel wall and the water under it, worst, per cent", "0.22",
+                  P + "FD_A04_wet_structures.md"),
+         Evidence(T + "test_wet_structures.py::test_va6_the_mass_that_water_adds", "analytic",
+                  "added mass over own mass of a ring in water, for 3", "2.99998", P + "FD_A04_wet_structures.md"),
+         Evidence(T + "test_wet_structures.py::test_va14_water_hammer", "analytic",
+                  "pressure behind the front in a steel pipe over Korteweg's", "0.9999",
+                  P + "FD_A04_wet_structures.md"),
+         Evidence(T + "test_wet_structures.py::test_va15_a_wall_between_two_rooms_by_another_code", "external_solver",
+                  "a wall between two rooms of water against NGSolve, three frequencies, worst, per cent", "0.20",
+                  P + "FD_A04_wet_structures.md")),
+        "linear structure, linear sound; in time walls with a constant real impedance",
+        "No measurement of a structure in water was compared. No flow, no waves on a free surface. A push that comes "
+        "at once blurs at its front: 3.2 % after 50 cells.",
+        (Source("causin_2005", "from memory"),)),
+    Claim(
+        "sound_through_a_wall",
+        "The sound that gets through one or two walls at a right angle, and what a vibrating face sends out, agree "
+        "with the closed forms to a small part of a decibel; bands are summed as powers.",
+        "TL = 10 log10(W_in / W_out); mass law 10 log10(1 + (w m / (2 rho c))^2)",
+        P + "FD_A04_wet_structures.md",
+        ("sound_is_small", "fluid_at_rest", "small_displacements"),
+        ("toporlogy.fem.mesh.vibroacoustics:passage", "toporlogy.fem.mesh.vibroacoustics:transmission_loss"),
+        (Evidence(T + "test_wet_structures.py::test_va9_one_wall_and_two_walls", "analytic",
+                  "loss of one and of two walls against exact layers, 50 to 1000 Hz, worst, dB", "2.7e-4",
+                  P + "FD_A04_wet_structures.md"),
+         Evidence(T + "test_wet_structures.py::test_va11_a_piston_in_a_wall", "analytic",
+                  "radiation efficiency of a piston in a wall, ka = 1 and 3, worst", "1.3e-4",
+                  P + "FD_A04_wet_structures.md")),
+        "plane waves at a right angle in a tube",
+        "Real walls are tested with sound from all sides and in an opening with an edge: neither is here, and no "
+        "measured transmission loss was compared."),
+    Claim(
+        "declared_derivatives",
+        "Every response of a design study says what it is, where its derivative is missing and what it takes for "
+        "granted; the derivatives agree with extrapolated differences, and a result belongs to the model that made it.",
+        "|D_h f - df/dx d| -> 0 with h^2",
+        P + "FD_O01_responses.md",
+        ("linear_elastic", "small_displacements", "steady_heat", "steady_flow", "grey_is_made_up"),
+        ("toporlogy.optimization.contract", "toporlogy.optimization.responses", "toporlogy.optimization.study"),
+        (Evidence(T + "test_response_contract.py::test_rc2_heat_through_a_wall", "analytic",
+                  "thermal compliance of three layers and its derivatives by their conductivities, relative", "1e-11",
+                  P + "FD_O01_responses.md"),
+         Evidence(T + "test_response_contract.py::test_rc3_coupled_physics", "gradient",
+                  "heat and load, a cooled plate, a finned radiator: largest error of a directional derivative",
+                  "8e-10", P + "FD_O01_responses.md"),
+         Evidence(T + "test_response_contract.py::test_rc10_against_another_optimizer", "external_solver",
+                  "a convex sheet of eight thicknesses against SciPy's SLSQP with differences", "2.3e-10",
+                  P + "FD_O01_responses.md"),
+         Evidence(T + "test_response_contract.py::test_rc7_dimensions_as_declared", "internal_oracle",
+                  "values in three systems of units against the declared dimension", "1e-13",
+                  P + "FD_O01_responses.md")),
+        "responses of design studies on grids, meshes, laminates and frames",
+        "Kinks are announced, not differentiated. That a gradient is right does not make the response the right one "
+        "for a part."),
+    Claim(
+        "optimum_and_its_bound",
+        "With a first-order residual as the criterion a run stops at a stationary point; for a convex problem a lower "
+        "bound of the objective and of the violation is proved from the gradients of the last design.",
+        "f(x) >= f(x0) + df(x0) (x - x0)",
+        P + "FD_O07_optimality.md",
+        ("linear_elastic", "small_displacements", "convex_problem"),
+        ("toporlogy.optimization.diagnostics", "toporlogy.optimization.study"),
+        (Evidence(T + "test_optimality.py::test_op1_an_exact_optimum", "analytic",
+                  "least weighted sum of reciprocals, forty variables, relative to the closed form", "1.8e-11",
+                  P + "FD_O07_optimality.md", ("mma",)),
+         Evidence(T + "test_optimality.py::test_op1b_what_it_says_is_true", "analytic",
+                  "four optimizers: where one says that it converged, relative to the closed form", "1e-4",
+                  P + "FD_O07_optimality.md"),
+         Evidence(T + "test_optimality.py::test_op2_a_convex_sheet", "internal_oracle",
+                  "a sheet of variable thickness, four optimizers: largest distance to the proved bound", "4.1e-5",
+                  P + "FD_O07_optimality.md"),
+         Evidence(T + "test_optimality.py::test_op5_constraints_that_exclude_each_other", "internal_oracle",
+                  "two constraints that exclude each other: proved bound of the violation, for 0.218 by bisection",
+                  "0.210", P + "FD_O07_optimality.md", ("0.7",))),
+        "smooth problems; the bounds hold for convex ones only",
+        "For a problem that is not convex (penalised densities) a stationary point is one of many."),
+    Claim(
+        "design_for_a_failure_probability",
+        "A design can be asked to miss a limit with a given probability at most; the returned design is tested with "
+        "draws it has not seen, and too few draws give no verdict.",
+        "P(g(xi) > 0) ~ Phi(-beta), beta = min |z| for g = 0",
+        P + "FD_O06_reliability.md",
+        ("linear_elastic", "small_displacements", "known_distributions", "grey_is_made_up"),
+        ("toporlogy.optimization.reliability",),
+        (Evidence(T + "test_reliability.py::test_rb1_rb3_two_normal_numbers", "analytic",
+                  "strength minus load, normal, correlated: distance and place of the most likely failure", "1e-15",
+                  P + "FD_O06_reliability.md"),
+         Evidence(T + "test_reliability.py::test_rb1_a_rare_failure", "analytic",
+                  "a probability of 1e-6 from 20 000 weighted draws, per cent", "1.7", P + "FD_O06_reliability.md"),
+         Evidence(T + "test_reliability.py::test_rb6_derivative", "gradient",
+                  "derivative by the design under random loads, stiffness and strength", "1e-6",
+                  P + "FD_O06_reliability.md"),
+         Evidence(T + "test_reliability.py::test_rb8_the_intervals_cover", "analytic",
+                  "of 100 repetitions, intervals of 95 % that contain the value", "95", P + "FD_O06_reliability.md")),
+        "linear parts under load cases with random factors",
+        "The probability is that of the given distributions. Their tails are an assumption; tests of parts rarely "
+        "reach them."),
+    Claim(
+        "outline_and_sections_as_a_design",
+        "The outline of a part and the sizes of the sections of a frame can be designed; the derivatives are those of "
+        "the discrete problem, and a design with folded cells is refused.",
+        "X(p) = X0 + sum p_i V_i",
+        P + "FD_O02_shape_and_sizes.md",
+        ("linear_elastic", "small_displacements"),
+        ("toporlogy.optimization.shape", "toporlogy.optimization.sizing", "toporlogy.fem.frame"),
+        (Evidence(T + "test_shape_and_sizes.py::test_sz4_the_cantilever_of_svanberg", "analytic",
+                  "least weight of five hollow squares for a tip displacement, relative to the closed form", "4e-12",
+                  P + "FD_O02_shape_and_sizes.md"),
+         Evidence(T + "test_shape_and_sizes.py::test_sh4_the_hole_of_even_stress", "analytic",
+                  "a hole in a sheet pulled 2 : 1, from a circle: ratio of the axes for 2", "1.997",
+                  P + "FD_O02_shape_and_sizes.md", ("SH4c",)),
+         Evidence(T + "test_shape_and_sizes.py::test_sh5c_the_miss_is_that_of_the_mesh", "analytic",
+                  "thinnest wall of a cylinder under pressure against Lame's formula, 24 cells", "9.2e-5",
+                  P + "FD_O02_shape_and_sizes.md"),
+         Evidence(T + "test_shape_and_sizes.py::test_sh2_derivatives", "gradient",
+                  "compliance, displacement, volume and stress of moving meshes, five elements", "1e-10",
+                  P + "FD_O02_shape_and_sizes.md"),
+         Evidence(T + "test_shape_and_sizes.py::test_sz6_a_frequency", "external_solver",
+                  "lightest frame for a frequency against SciPy's SLSQP with differences", "1e-10",
+                  P + "FD_O02_shape_and_sizes.md")),
+        "linear parts and frames; pressure on moving faces, weight and loads along members",
+        "A stress limit on a moving outline is as good as the mesh beside it; the returned part has to be meshed anew "
+        "and calculated again."),
+    Claim(
+        "part_of_a_design",
+        "The part that a design by densities on a general mesh stands for is cut out of the mesh along its outline. "
+        "Its volume, stiffness and limits are calculated again on a mesh of its own, and two meshes of one problem "
+        "give nearly the same part.",
+        "{x: H(x) = eta}",
+        P + "FD_O03_black_and_white.md",
+        ("linear_elastic", "small_displacements"),
+        ("toporlogy.fem.mesh.cutting", "toporlogy.optimization.returned_part", "toporlogy.optimization.robust"),
+        (Evidence(T + "test_black_and_white.py::test_cu1_disc_and_ball", "analytic",
+                  "a ball cut out of 16 x 16 x 16 cubes, curved cells, volume, relative", "1.9e-5",
+                  P + "FD_O03_black_and_white.md"),
+         Evidence(T + "test_black_and_white.py::test_cu2_cu3_random_surfaces", "analytic",
+                  "40 random surfaces through distorted meshes: volume against the closed form for a simplex",
+                  "2.8e-13", P + "FD_O03_black_and_white.md"),
+         Evidence(T + "test_black_and_white.py::test_bw4_the_part_in_another_program", "external_solver",
+                  "displacements of the returned part in CalculiX, relative", "3.0e-7",
+                  P + "FD_O03_black_and_white.md"),
+         Evidence(T + "test_black_and_white.py::test_bw3_two_meshes_one_problem", "internal_oracle",
+                  "compliances of the parts from squares and from graded triangles, per cent apart", "0.26",
+                  P + "FD_O03_black_and_white.md")),
+        "designs on meshes of triangles, quadrilaterals, tetrahedra and hexahedra",
+        "Smallest walls are controlled in the plane; in space they were only measured. A part that fits its limits can "
+        "still be impossible to make."),
+    Claim(
+        "heated_laminates",
+        "A laminated shell between supports that do not give way vibrates under the membrane forces of its heat and "
+        "its loads; the frequencies fall to zero where it buckles, and they have derivatives by the angles and "
+        "thicknesses of the plies.",
+        "(K + K_g(N)) phi = w^2 M phi, N = [A B] e(u) - N_T dT",
+        P + "FD_L06_heated_laminates.md",
+        ("linear_elastic", "small_displacements", "straight_normals"),
+        ("toporlogy.fem.laminated_shell", "toporlogy.optimization.laminate_responses"),
+        (Evidence(T + "test_heated_laminates.py::test_lp1_free_curvature", "analytic",
+                  "strains and curvatures of a free 0/90 laminate cooled by 100 degrees, relative", "6e-11",
+                  P + "FD_L06_heated_laminates.md", ("angles0-t0",)),
+         Evidence(T + "test_heated_laminates.py::test_lp2_heated_plate", "analytic",
+                  "four frequencies of a cross-ply plate at 9/10 of its critical change of temperature, per cent",
+                  "0.97", P + "FD_L06_heated_laminates.md"),
+         Evidence(T + "test_heated_laminates.py::test_lp4_derivatives", "gradient",
+                  "derivatives by an angle and two thicknesses, two zones, behind buckling, against differences",
+                  "3e-11", P + "FD_L06_heated_laminates.md", ("-400.0",)),
+         Evidence(T + "test_heated_laminates.py::test_lp9_layered_solid_in_the_limit", "internal_oracle",
+                  "a clamped plate pressed by cold against thin solid cells through every ply, both in the limit of "
+                  "two meshes, per cent", "0.65", P + "FD_L06_heated_laminates.md")),
+        "flat and slightly curved panels before they buckle",
+        "A real panel deviates from its drawing: its frequency does not reach zero at the critical temperature but "
+        "turns up again. No measured frequency was compared."),
+    Claim(
+        "limit_states_of_a_design",
+        "The load at which an imperfect structure gives way, strength, life and buckling are limits of a design, and "
+        "they hold on the part that is drawn from it, on meshes whose cells are halved until the values settle.",
+        "K(u) du/ds = f dl/ds; dl/ds = 0; dl = phi' dr / phi' f; v = v(h/2) + |v(h/2) - v(h)|",
+        P + "FD_O04_limit_states.md",
+        ("large_rotations_small_strains", "dead_loads", "stress_free_deviation", "linear_elastic", "miner",
+         "proportional_blocks"),
+        ("toporlogy.optimization.collapse", "toporlogy.optimization.returned_part",
+         "toporlogy.optimization.mesh_responses", "toporlogy.configuration.mesh_post"),
+        (Evidence(T + "test_limit_states_of_a_design.py::test_ls1_a_shallow_arch_by_the_theory_of_shallow_arches",
+                  "analytic", "largest load of a clamped arch of L/h = 200 against the theory of shallow arches, "
+                  "per cent", "0.12", P + "FD_O04_limit_states.md"),
+         Evidence(T + "test_limit_states_of_a_design.py::test_ls9b_it_is_the_width", "external_solver",
+                  "three designed arches as bricks in CalculiX without Poisson's ratio, per cent", "0.10",
+                  P + "FD_O04_limit_states.md"),
+         Evidence(T + "test_limit_states_of_a_design.py::test_ls2_derivatives", "gradient",
+                  "derivatives of the collapse load by the widths of 40 columns, for a given and for the worst "
+                  "deviation, against differences", "1.4e-6", P + "FD_O04_limit_states.md"),
+         Evidence(T + "test_limit_states_of_a_design.py::test_ls4_fatigue_on_a_general_mesh", "internal_oracle",
+                  "damage index on a general mesh against the one of the grid", "5.6e-16",
+                  P + "FD_O04_limit_states.md")),
+        "plane arches that stay elastic until they give way; plane parts with loads in blocks",
+        "Yielding during the collapse, collapse out of the plane, and any measured strength, life or collapse of a "
+        "designed part. A real width bore up to 3.4 per cent more than the plane model."),
+    Claim(
+        "wings_as_a_design",
+        "The speeds of divergence and flutter of a flexible wing are limits of a design of its members or plies; "
+        "their derivatives are those of the whole structure under the exact forces, also where two motions become "
+        "critical at one speed.",
+        "y^H Z(i w, U) x = 0, dU = Re k y^H (dK - w^2 dM) x",
+        P + "FD_E07_wings_as_a_design.md",
+        ("air_follows_the_surface", "no_shock_waves", "small_displacements"),
+        ("toporlogy.optimization.flutter", "toporlogy.fem.aeroelastic", "toporlogy.fem.flexible_wing"),
+        (Evidence(T + "test_wings_as_a_design.py::test_wd1_the_airfoil_on_two_springs", "analytic",
+                  "derivatives of the flutter speed of an airfoil on two springs against its determinant solved with "
+                  "30 digits, relative", "2.5e-11", P + "FD_E07_wings_as_a_design.md"),
+         Evidence(T + "test_wings_as_a_design.py::test_wd7_with_the_doublets_of_another_program", "external_solver",
+                  "flutter speed of the designed wing with the doublets of PanelAero, percent", "0.26",
+                  P + "FD_E07_wings_as_a_design.md"),
+         Evidence(T + "test_wings_as_a_design.py::test_wd3_a_spar", "gradient",
+                  "derivatives of the aggregated speed ratio by the sizes of a box spar in a lattice of doublets "
+                  "against differences", "3.2e-11", P + "FD_E07_wings_as_a_design.md"),
+         Evidence(T + "test_wings_as_a_design.py::test_wd2_the_whole_of_golands_wing", "internal_oracle",
+                  "one flutter speed of the whole structure from 2, 4 and 8 modes, relative", "2.7e-13",
+                  P + "FD_E07_wings_as_a_design.md")),
+        "wings of members or of laminates without thickness effects, below the speed of sound's effects",
+        "No measured flutter speed was compared. The plies have continuous thicknesses. A design is a local optimum, "
+        "and none of this is a clearance for flight."),
+    Claim(
+        "sound_as_a_limit",
+        "The sound that gets through a panel or leaves it is a limit or the aim of a design of its thicknesses, with "
+        "derivatives from one adjoint solution of the coupled equations; the panel that was found keeps its loss when "
+        "it is calculated again with its real faces.",
+        "[(1 + i eta) K - w^2 M - w^2 A Q^-1 A^T] u = f, W = a^H H a, dW = -2 Re l^T dS u",
+        P + "FD_A06_sound_of_a_design.md",
+        ("linear_vibration", "sound_is_small", "fluid_at_rest"),
+        ("toporlogy.optimization.sound", "toporlogy.optimization.sizing", "toporlogy.fem.mesh.vibroacoustics"),
+        (Evidence(T + "test_sound_of_a_design.py::test_sp1_a_wall_that_slides", "analytic",
+                  "transmission loss of a wall that slides in a tube, five frequencies, against the mass law, relative",
+                  "2.6e-6", P + "FD_A06_sound_of_a_design.md"),
+         Evidence(T + "test_sound_of_a_design.py::test_sp7_in_another_program", "external_solver",
+                  "transmission loss of the designed panel with its real faces in NGSolve, decibels", "0.13",
+                  P + "FD_A06_sound_of_a_design.md", ("0.001-3.0-5",)),
+         Evidence(T + "test_sound_of_a_design.py::test_sp3_derivatives", "gradient",
+                  "derivatives of band loss, power, level at a place and motion of the face against differences",
+                  "4.3e-9", P + "FD_A06_sound_of_a_design.md"),
+         Evidence(T + "test_sound_of_a_design.py::test_sp2_the_condensed_fluid", "internal_oracle",
+                  "powers, pressures and velocities of the condensed fluid against the whole system", "2.0e-11",
+                  P + "FD_A06_sound_of_a_design.md")),
+        "strips between two pieces of a plane fluid, sound at a right angle",
+        "The value of a band belongs to its list of frequencies and is no proof of a maximum between them. The loss "
+        "factor is an input. No measured transmission loss was compared."),
+    Claim(
+        "heat_as_a_limit",
+        "Buckling because of heat, starts and stops, and the stress while a part warms up are limits of a design, "
+        "with derivatives that follow the values.",
+        "(K + b K_g(s)) v = 0, s = D (e(u) - a dT); s_a = |s_j - s_i|/2; K u(t) = F + F_th(T(t))",
+        P + "FD_H06_heat_as_a_limit.md",
+        ("linear_elastic", "small_displacements", "quasi_static", "constant_heat_properties", "one_load_factor",
+         "miner"),
+        ("toporlogy.fem.thermoelastic", "toporlogy.fem.thermomechanical", "toporlogy.optimization.fatigue",
+         "toporlogy.optimization.buckling"),
+        (Evidence(T + "test_heat_as_a_limit.py::test_tr1_a_held_bar", "analytic",
+                  "a heated bar of twelve moduli between walls: displacements and their derivatives", "5.9e-14",
+                  P + "FD_H06_heat_as_a_limit.md"),
+         Evidence(T + "test_heat_as_a_limit.py::test_tr2_a_heated_column", "analytic",
+                  "critical temperature of a clamped column against Euler with shear, per cent", "0.34",
+                  P + "FD_H06_heat_as_a_limit.md"),
+         Evidence(T + "test_heat_as_a_limit.py::test_tr3_derivatives", "gradient",
+                  "derivatives of buckling, fatigue, stress, displacement and temperature, steady, in time and with "
+                  "even heat, against differences", "1.7e-10", P + "FD_H06_heat_as_a_limit.md"),
+         Evidence(T + "test_heat_as_a_limit.py::test_tr2_a_heated_frame_with_a_load", "internal_oracle",
+                  "two buckling factors of a heated and loaded frame against T6 cells, both in the limit, per cent",
+                  "0.14", P + "FD_H06_heat_as_a_limit.md")),
+        "designs on regular grids with temperatures that follow the design",
+        "Properties do not change with the temperature. The S-N line of a hot part is an input, and no measured life "
+        "of a part that is heated and cooled was compared."),
+    Claim(
+        "heat_radiation",
+        "Grey diffuse radiation between the faces of a mesh, past what stands between them, and to surroundings goes "
+        "into the heat equation without loss; the view factors obey reciprocity and the rows of a closed room add up "
+        "to one.",
+        "J = e s T^4 + (1 - e)(F J + F_out s T_out^4), q = J - H; A F = (A F)^T, F 1 = 1",
+        P + "FD_H03_radiation.md",
+        ("grey_diffuse_faces", "clear_between_faces", "joint_conducts_evenly"),
+        ("toporlogy.fem.mesh.radiation", "toporlogy.fem.mesh.heat_model"),
+        (Evidence(T + "test_radiation.py::test_rd1_view_factors_in_the_plane", "analytic",
+                  "view factor of two strips past a third one against the directions that arrive", "1.6e-5",
+                  P + "FD_H03_radiation.md"),
+         Evidence(T + "test_radiation.py::test_rd6_tubes_and_the_view_past_the_inner_one", "analytic",
+                  "heat between two tubes with conduction in both walls, 48 facets around", "3e-6",
+                  P + "FD_H03_radiation.md"),
+         Evidence(T + "test_radiation.py::test_rd10_nothing_is_lost", "analytic",
+                  "heat lost by a closed box in 4000 steps, over the heat of the block in it", "4.6e-15",
+                  P + "FD_H03_radiation.md"),
+         Evidence(T + "test_radiation.py::test_rd14_calculix", "external_solver",
+                  "temperatures of two plates with open sides against the cavity radiation of CalculiX, per cent of "
+                  "the drop", "0.12", P + "FD_H03_radiation.md"),
+         Evidence(T + "test_radiation.py::test_rd12_same_as_the_grid_and_scikit_fem", "external_solver",
+                  "irregular triangles that radiate to two surroundings against scikit-fem, kelvin", "8.5e-13",
+                  P + "FD_H03_radiation.md")),
+        "plane parts and solids, faces that see each other as flat facets",
+        "No experiment. An emissivity from a table is often 10 to 50 % off for a real surface; no mirrors, no colours, "
+        "no gas that takes part, no bodies of revolution whose faces see each other.",
+        (Source("howell_2010", "from memory"),)),
+    Claim(
+        "work_and_heat",
+        "A part and its heat are solved in one step: plastic and viscous work heats, heat strains, and what is pulled "
+        "gets colder. The energy closes to rounding for steps of any size, and in turns and together give one answer.",
+        "rho c T' = div(k grad T) + w - T alpha : sigma'; work + heat = change of (psi + rest + T alpha : sigma + "
+        "int rho c dT)",
+        P + "FD_H04_self_heating.md",
+        ("fixed_share_of_the_work", "small_strains", "constant_poisson"),
+        ("toporlogy.fem.mesh.self_heating", "toporlogy.solvers.fixed_point", "toporlogy.fem.mesh.history"),
+        (Evidence(T + "test_self_heating.py::test_tm1_pulled_and_colder", "analytic",
+                  "temperature of a cube that is pulled without exchange of heat, kelvin", "6e-14",
+                  P + "FD_H04_self_heating.md"),
+         Evidence(T + "test_self_heating.py::test_tm10_strip_that_yields_and_cools", "analytic",
+                  "rise of the temperature of a yielding strip between cold ends, 100 steps, per cent", "0.16",
+                  P + "FD_H04_self_heating.md"),
+         Evidence(T + "test_self_heating.py::test_tm14_layer_with_shorter_steps", "analytic",
+                  "layer under sudden pressure against the series of the coupled problem, 320 steps, per cent",
+                  "0.47", P + "FD_H04_self_heating.md"),
+         Evidence(T + "test_self_heating.py::test_tm15_orders_with_and_without_conduction", "mms",
+                  "order of the displacement of Q9 cells in a made-up solution", "2.97",
+                  P + "FD_H04_self_heating.md", ("Q9",)),
+         Evidence(T + "test_self_heating.py::test_tm7_both_ways_agree", "internal_oracle",
+                  "a plate with a hole that yields and is cooled: temperatures in turns and together", "9e-13",
+                  P + "FD_H04_self_heating.md")),
+        "small strains, stiffness and yield stress that do not depend on the temperature",
+        "The share of the plastic work that becomes heat is an input, 0.4 to 1 by the literature; no measured rise of "
+        "temperature was compared.",
+        (Source("taylor_quinney_1934", "not read"),)),
+    Claim(
+        "airfoil_on_two_springs",
+        "Divergence, flutter and the answer to a gust of an airfoil on two springs follow from the linear theory of a "
+        "moving plate; how many motions grow is counted, and the edge of flutter does not depend on the sum of decays "
+        "that stands for the lag of the lift.",
+        "Z(p) = p^2 M + p C + K - rho U^2 A(p b/U) / 2; |det(Z Z_N^-1) - 1| < 1 on the imaginary axis",
+        P + "FD_E01_section.md",
+        ("air_follows_the_surface", "no_shock_waves", "small_displacements"),
+        ("toporlogy.fem.aeroelastic", "toporlogy.core.unsteady_airfoil"),
+        (Evidence(T + "test_aeroelastic_section.py::test_se2_steady_flow_no_air_and_no_speed", "analytic",
+                  "all eigenvalues in steady flow against the written determinant", "7e-16", P + "FD_E01_section.md"),
+         Evidence(T + "test_aeroelastic_section.py::test_se11_lift_after_a_sudden_change", "analytic",
+                  "lift of an airfoil that is held, in a gust with a sharp edge, against Kussner", "1.4e-4",
+                  P + "FD_E01_section.md"),
+         Evidence(T + "test_aeroelastic_section.py::test_se6_flutter_against_the_plate", "internal_oracle",
+                  "flutter speed of three sections against the integral equation of the vorticity on the plate, worst",
+                  "4.3e-7", P + "FD_E01_section.md"),
+         Evidence(T + "test_aeroelastic_section.py::test_se8_the_number_that_grows", "internal_oracle",
+                  "growing motions of 40 sections at three speeds against the turn of the exact determinant, wrong "
+                  "counts", "none wrong", P + "FD_E01_section.md")),
+        "a thin airfoil in a stream that cannot be compressed, small motions",
+        "No wind-tunnel test was compared. A hump that rises and falls between two of the speeds looked at is not "
+        "seen; the report names them."),
+    Claim(
+        "lift_of_wings",
+        "The lift of thin wings with sweep and taper, steady and swinging, below the speed of sound comes out as with "
+        "the lattices of another team, and as in the closed forms where there are any.",
+        "w/U = sum D_ij dcp_j; K = exp(-i w x0/U) / r^2 (int (1 + u^2)^-3/2 exp(-i k1 u) du + ...)",
+        P + "FD_E03_wings.md",
+        ("air_follows_the_surface", "no_shock_waves"),
+        ("toporlogy.fem.lifting_surface",),
+        (Evidence(T + "test_lifting_surface.py::test_ws5_the_same_lattice_by_another_program", "external_solver",
+                  "forces of a swept tapered wing on three motions, k to 1.5, M = 0 and 0.7, against PanelAero, worst, "
+                  "per cent", "0.54", P + "FD_E03_wings.md"),
+         Evidence(T + "test_lifting_surface.py::test_ws1_an_ellipse", "analytic",
+                  "induced drag of ellipses over the least one", "1.0005", P + "FD_E03_wings.md"),
+         Evidence(T + "test_lifting_surface.py::test_ws7_an_endless_wing_that_swings", "analytic",
+                  "an endless wing against Theodorsen, k = 0.1, 0.4 and 1, worst, per cent", "1.7",
+                  P + "FD_E03_wings.md")),
+        "surfaces in one plane, 0 <= M < 1, about 12 panels to a wave of the wake",
+        "No measured lift was compared. Nothing out of the plane, no body, no thickness, no drag of friction. "
+        "Rectangles have 3 to 4 % less induced drag than Prandtl's line says.",
+        (Source("albano_rodden_1969", "from memory"),)),
+    Claim(
+        "wings_that_give_way",
+        "Divergence and flutter of wings that bend and twist are solved with structure and air on their own meshes, "
+        "without loss of work between them, and agree with exact solutions along the span and with another team's air.",
+        "K u = q L^T G R u; A(ik) = Phi^T L^T S D(k)^-1 (R + ik H) Phi",
+        P + "FD_E03_wings.md",
+        ("air_follows_the_surface", "no_shock_waves", "small_displacements", "modes_without_load"),
+        ("toporlogy.fem.flexible_wing", "toporlogy.fem.aeroelastic", "toporlogy.fem.interface_map"),
+        (Evidence(T + "test_lifting_surface.py::test_we2_a_wing_that_only_twists", "analytic",
+                  "dynamic pressure of divergence of a straight wing in strips", "2.6e-4", P + "FD_E03_wings.md"),
+         Evidence(T + "test_lifting_surface.py::test_wf1_golands_wing_in_strips", "analytic",
+                  "flutter speed of Goland's wing against the exact equations along the span, per cent", "0.10",
+                  P + "FD_E03_wings.md"),
+         Evidence(T + "test_lifting_surface.py::test_wf3_golands_wing_with_the_doublets_of_another_program",
+                  "external_solver", "flutter speed of the same wing with the matrices of PanelAero, per cent", "0.06",
+                  P + "FD_E03_wings.md")),
+        "slender or plate-like wings in one plane, some lowest modes",
+        "The one experiment looked at, AGARD 445.6 at M = 0.499, flutters 6.1 % earlier and with a 16 % lower "
+        "frequency; its speed and profile were taken from memory. No transonic flow."),
+    Claim(
+        "pressed_laminate",
+        "The compressive strength of an IM7/8552 laminate with holes of 3 to 13 mm follows from the stiffness, the "
+        "strengths and the fracture energies of its plies to within 10 % of the mean of the tests, with no number "
+        "adjusted.",
+        "the law of notched_laminate with kink bands of the fibres; height of the band X_c t / (2 S_L)",
+        P + "FD_L03_compression.md",
+        ("strip_stays_flat", "plies_stay_together", "crack_along_the_cells", "height_of_the_band"),
+        ("toporlogy.core.ply_damage:LaminateDamage", "toporlogy.fem.mesh.laminate_damage:NotchedLaminate"),
+        (Evidence(T + "test_ply_damage_compression.py::test_hc6_four_holes", "experimental",
+                  "strength with holes of 3.2, 6.4 and 12.7 mm, blind, largest difference to the mean of the tests in "
+                  "per cent (slow test)", "+9.8", P + "FD_L03_compression.md", ("3.2", "6.4", "12.7")),
+         Evidence(T + "test_ply_damage_compression.py::test_hc2_a_bar_that_kinks", "analytic",
+                  "energy of a kink band over its fracture energy, three meshes, worst", "1.0021",
+                  P + "FD_L03_compression.md"),
+         Evidence(T + "test_ply_damage_compression.py::test_hc9_strips_between_grips", "mms",
+                  "strength with cells of 0.4 and 0.2 mm at the hole, per cent apart", "0.04",
+                  P + "FD_L03_compression.md")),
+        "one laminate of plies of 0.125 mm, holes of 3.2 to 12.7 mm in strips of 5 diameters",
+        "The errors grow with the hole: 25.4 mm misses the registered limit of 10 % with +13.9 %, for the plies spend "
+        "twice the energy that slit tests give for the laminate; with that energy large holes agree and the one of "
+        "6.4 mm is 11.2 % too weak. Without a hole the strength is 12.5 % too low. Buckling and delamination are not "
+        "there.",
+        (Source("xu_2020", "Tables 1 and 2"), Source("camanho_2007", "Tables 1, 2, 3 and 5"))),
+    Claim(
+        "layers_that_come_loose",
+        "Plies that crack and layers that come loose from them are solved in one calculation: the cracks come where "
+        "and when the shear lag says, and a face comes loose at the force of the energy balance.",
+        "div N_k + tau(u_{k+1} - u_k) - tau(u_k - u_{k-1}) = 0; P = sqrt(2 G A1 (A1 + A2) / A2)",
+        P + "FD_L03_layers.md",
+        ("layers_that_only_slide", "bilinear_law", "crack_along_the_cells"),
+        ("toporlogy.fem.mesh.laminate_layers", "toporlogy.core.ply_damage:LaminateDamage",
+         "toporlogy.core.cohesive:CohesiveLaw"),
+        (Evidence(T + "test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it", "analytic",
+                  "force at which the face of a cracked layer comes loose, thin and thick layer, worst, per cent",
+                  "0.22", P + "FD_L03_layers.md", ("0.25-98.7", "2.0-98.7")),
+         Evidence(T + "test_laminate_layers.py::test_ld5_cracks_one_after_another", "internal_oracle",
+                  "ten cracks in the same cells and order; their loads, worst, per cent", "0.4",
+                  P + "FD_L03_layers.md"),
+         Evidence(T + "test_laminate_layers.py::test_ld3_stiffness_between_cracks", "internal_oracle",
+                  "loss of stiffness between cracks against plane elements of the section, two laminates, worst, per "
+                  "cent", "5.1", P + "FD_L03_layers.md", ("0.25-0.75", "0.125-0.5"))),
+        "layers of 0.125 to 2 mm of IM7/8552 that are pulled in their plane",
+        "No laminate that delaminates was compared with a measurement. Faces do not open or peel, layers do not bend. "
+        "With two equally thick layers the loss of stiffness is up to 14 % off. The strength of a strip with a hole "
+        "whose layers come loose changes by 3.4 % with the size of the cells, without a trend.",
+        (Source("turon_2006", "idea of a law for mixed modes"),)),
+    Claim(
+        "sandwich_in_bending",
+        "Sandwich beams in three- and four-point bending have the stiffness of solid elements, also with a core that "
+        "yields as its measured curve says, and each way of failing begins at the load of its formula.",
+        "w = P int(M m)dx/(D b) + int(g v)dx, B g'' - S g = -V/b; shear strain of the core from its curve at V/(b d)",
+        P + "FD_L04_sandwich_beam.md",
+        ("ways_of_failing_alone",),
+        ("toporlogy.core.sandwich_beam", "toporlogy.core.sandwich"),
+        (Evidence(T + "test_sandwich_beam.py::test_sb1_stiffness", "internal_oracle",
+                  "stiffness against plane elements of faces and core, six beams, worst, per cent", "3.9",
+                  P + "FD_L04_sandwich_beam.md", ("200.0-0.0-100.0",)),
+         Evidence(T + "test_sandwich_beam.py::test_sb4_a_core_that_yields", "internal_oracle",
+                  "deflection with a core that yields, against plane elements, worst of ten loads, per cent", "4.8",
+                  P + "FD_L04_sandwich_beam.md"),
+         Evidence(T + "test_sandwich_beam.py::test_sb6_ways_of_failing", "analytic",
+                  "load of wrinkling against a face on a half space, per cent", "0.29",
+                  P + "FD_L04_sandwich_beam.md")),
+        "equal faces, foam-like cores, spans of 9 to 18 heights",
+        "Any strength of a real sandwich: no measured beam was compared. A core of a few cells over its height is "
+        "stiffer than its effective material, 8.5 % for a short beam. Local collapse under a roller and debonding are "
+        "not there.",
+        (Source("ley_lin_1999"), Source("sullins_1969"))),
+    Claim(
+        "plies_that_wear",
+        "The equations of a laminate whose plies lose strength and stiffness under repeated loads and shed stress to "
+        "each other are solved to the second order, and no step gives energy back.",
+        "1 = sum((amplitude/A(N, mean))^2); rho = 1 - (1 - e)(n/N)^k; m = 1 - (1 - m_f) x^q; r^T dS r/2 = "
+        "sum(t sigma^T dS_ply sigma)/2 >= 0",
+        P + "FD_L05_ply_fatigue.md",
+        ("fibres_and_matrix_wear_alone", "strength_left_law"),
+        ("toporlogy.core.ply_fatigue",),
+        (Evidence(T + "test_ply_fatigue.py::test_pf3_two_levels", "analytic",
+                  "sum of the used lives under a high load and then a low one, k = 1; more than one", "1.10",
+                  P + "FD_L05_ply_fatigue.md", ("1.0",)),
+         Evidence(T + "test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation", "internal_oracle",
+                  "cycles until the matrix of a cross-ply fails, against SciPy on one equation", "1.2e-5",
+                  P + "FD_L05_ply_fatigue.md"),
+         Evidence(T + "test_ply_fatigue.py::test_pf7_a_plate_that_has_softened", "analytic",
+                  "first frequency of a plate after half of the life of its matrix, over the new one", "0.943",
+                  P + "FD_L05_ply_fatigue.md")),
+        "invented plies in plane stress, membrane loads and bending",
+        "Any life of a real laminate: no measured coupon stands behind it, and every result says so. Delamination, "
+        "temperature, moisture and stresses from curing are not there.",
+        (Source("hashin_rotem_1973"), Source("broutman_sahu_1972"))),
+    Claim(
+        "parts_in_motion",
+        "Elastic parts that fall, bounce and hit each other or a floor: no impact adds energy, whatever the step, and "
+        "the force, the duration and the momentum of an impact come out of the waves in the part.",
+        "M dv + (C v + K u) dt = f dt + N^T dP, g = g0 + N u >= 0, dP >= 0, dP = 0 where g > 0, "
+        "N v+ = -e N v- where a gap closes",
+        P + "FD_D04_motion.md",
+        ("small_displacements_in_motion", "impact_law_of_the_nodes", "no_new_contact"),
+        ("toporlogy.fem.mesh.motion", "toporlogy.execution.part_motion"),
+        (Evidence(T + "test_motion.py::test_mo8_a_short_bar_hits_a_long_one", "analytic",
+                  "momentum that a bar keeps when it hits one of twice its length; St Venant: none", "1.4e-3",
+                  P + "FD_D04_motion.md"),
+         Evidence(T + "test_motion.py::test_mo15_a_shaken_cantilever_as_in_calculix", "external_solver",
+                  "displacements of every node in 100 steps without contact, against CalculiX", "1.4e-7",
+                  P + "FD_D04_motion.md"),
+         Evidence(T + "test_motion.py::test_mo9_against_the_same_matrices_from_event_to_event",
+                  "internal_oracle", "bar that lands under its weight, against its modes from event to event",
+                  "2.5e-4", P + "FD_D04_motion.md"),
+         Evidence(T + "test_motion.py::test_mo4_impacts_that_take_nothing_take_nothing", "analytic",
+                  "change of the energy after 500 impacts with restitution 1", "5.9e-13", P + "FD_D04_motion.md")),
+        "plane parts and bars; faces that meet where they were drawn, without friction",
+        "Newton's law of impact with a number that was measured: no drop of a real part was compared. Friction in a "
+        "motion, yielding, large turns.",
+        (Source("moreau_1988"), Source("jean_1999"))),
+    Claim(
+        "modes_of_a_test",
+        "Frequencies, dampings and shapes of a vibration test, each with the error bar that its scatter gives, and the "
+        "number of a calculation that would agree with them.",
+        "H(s) = sum(A/(s - p) + A*/(s - p*)) + L/s^2 + U, seen through the autocorrelation of the window; min over p "
+        "of sum |H - H_measured|^2/variance",
+        P + "FD_D06_modal_test.md",
+        ("linear_vibration", "uncoupled_damping"),
+        ("toporlogy.solvers.modal_test", "toporlogy.execution.part_modal_test"),
+        (Evidence(T + "test_modal_test.py::test_mt4_modes_from_responses", "analytic",
+                  "root mean square of error over error bar of the damping of five modes, noise 1 %", "1.02",
+                  P + "FD_D06_modal_test.md", ("0.01",)),
+         Evidence(T + "test_modal_test.py::test_mt12_against_another_code", "external_solver",
+                  "damping ratios against sdypy-EMA, relative", "1.1e-4", P + "FD_D06_modal_test.md"),
+         Evidence(T + "test_modal_test.py::test_mt5_a_window_is_part_of_the_sum", "analytic",
+                  "damping of modes with two to five lines in their width under a Hann window, per cent", "0.88",
+                  P + "FD_D06_modal_test.md"),
+         Evidence(T + "test_modal_test.py::test_mt9_from_a_file", "internal_oracle",
+                  "stiffness of a plate that was sought from its synthetic test, 66 GPa", "66.006",
+                  P + "FD_D06_modal_test.md")),
+        "records of blows or of steady noise, or responses, with up to seven sensors and seven places of the force",
+        "Data of a real part: everything was made by a program. Noise that is the same in every segment, sensors that "
+        "load the part and motion that is not linear are not in the error bars.",
+        (Source("bendat_piersol_2010"), Source("welch_1967"), Source("golub_pereyra_1973"), Source("schwarz_1978"))),
+    Claim(
+        "breaking_parts",
+        "The largest load of a brittle part and the way it breaks follow from its strength and the energy that a crack "
+        "takes, whatever the width of the crack in the mesh.",
+        "min over d of integral(g(d) lam^2 <s1>^2/(2E)) + (G/pi) integral((2d - d^2)/l + l |grad d|^2), with lam such "
+        "that the crack has the energy of the step",
+        P + "FD_F07_breaking.md",
+        ("straight_softening", "one_strength", "cracked_stays_soft", "small_displacements"),
+        ("toporlogy.fem.mesh.breaking", "toporlogy.execution.part_breaking", "toporlogy.core.phase_field"),
+        (Evidence(T + "test_breaking.py::test_br4_a_long_crack", "analytic",
+                  "largest load of a plate with an edge crack of 300 mm over that of K = sqrt(E G)", "0.997",
+                  P + "FD_F07_breaking.md"),
+         Evidence(T + "test_breaking.py::test_br1_br2_a_bar", "analytic",
+                  "largest force of a bar over strength times its smallest section", "1.0086",
+                  P + "FD_F07_breaking.md", ("False", "True")),
+         Evidence(T + "test_breaking.py::test_br5_against_a_crack_band", "internal_oracle",
+                  "largest force of a notched strip against a crack band on even cells, per cent", "+2.4",
+                  P + "FD_F07_breaking.md")),
+        "one brittle material in the plane or in space, cells of half the width of the crack or less, loads that grow "
+        "together or supports that are moved",
+        "How a real part breaks: no test was compared. Strength and energy scatter, and large parts are weaker. Metals "
+        "that tear, cracks that close and several materials are not in it.",
+        (Source("wu_2017"),)),
+    Claim(
+        "vibration_of_parts",
+        "Modes and frequency responses of parts and frames with ties, points, masses and loads that act all the time, "
+        "the largest amplitude of a band between two bounds.",
+        "u = T z; det(T^T (K + K_s - w^2 M) T) = 0; H = C^T T [T^T ((1 + i eta) K + K_s - w^2 M) T]^-1 T^T B",
+        P + "FD_D01_common_dynamics.md",
+        ("linear_vibration", "modes_counted", "one_damping_for_all_modes"),
+        ("toporlogy.fem.modal_analysis:structural_model", "toporlogy.fem.frequency_response:FrequencyResponse",
+         "toporlogy.fem.mesh.stability:vibrating", "toporlogy.fem.mesh.swing:worst_instant",
+         "toporlogy.execution.vibration:shake"),
+        (Evidence(T + "test_common_dynamics.py::test_vr6_calculix", "external_solver",
+                  "largest relative difference of six natural frequencies from C3D10 cells of CalculiX", "7e-5",
+                  P + "FD_D01_common_dynamics.md"),
+         Evidence(T + "test_common_dynamics.py::test_vr9_a_plate_of_thin_cells", "analytic",
+                  "largest difference of five frequencies of a thin plate from the theory, per cent", "0.77",
+                  P + "FD_D01_common_dynamics.md"),
+         Evidence(T + "test_common_dynamics.py::test_vr2_a_beam_under_tension", "analytic",
+                  "buckling load of a beam from the load at which its lowest frequency vanishes, relative", "2e-6",
+                  P + "FD_D01_common_dynamics.md"),
+         Evidence(T + "test_common_dynamics.py::test_vr5_two_forces_two_places", "internal_oracle",
+                  "six modes and a static answer against direct solutions, per cent of the largest response", "0.98",
+                  P + "FD_D01_common_dynamics.md")),
+        "linear vibrations about a state at rest; small and large parts, modes counted up to 60 000 unknowns",
+        "Damping is an input. No measured response was compared. The stresses are those at the natural frequencies, at "
+        "the ends of the band and where a watched place moves most, not at every frequency.",
+        (Source("craig_kurdila_2006"),)),
+    Claim(
+        "effective_cells",
+        "Stiffness, thermal expansion and conductivity of a periodic cell of several materials are those of the "
+        "discrete cell, by finite elements on a mesh and by iteration in Fourier space.",
+        "C* = <eps(u_i) : C : eps(u_j)>, C* alpha* = <sigma_i : alpha>, k* = <grad T_i . k grad T_j>",
+        P + "FD_M08_effective_cells.md",
+        ("linear_elastic", "discrete_cell"),
+        ("toporlogy.fem.rve", "toporlogy.fem.homogenization_fft", "toporlogy.fem.mesh.homogenization"),
+        (Evidence(T + "test_rve.py::test_rv2_layers", "analytic",
+                  "expansion of a laminate of three phases against the closed form, relative", "1.0e-13",
+                  P + "FD_M08_effective_cells.md", ("fft", "mesh")),
+         Evidence(T + "test_rve.py::test_rv6_levin", "analytic",
+                  "expansion of two phases at random against Levin's relation, relative", "6.5e-14",
+                  P + "FD_M08_effective_cells.md", ("shape0", "shape1")),
+         Evidence(T + "test_rve.py::test_rv8_a_checkerboard", "analytic",
+                  "conductivity of a checkerboard, 2 in theory", "2.000006", P + "FD_M08_effective_cells.md"),
+         Evidence(T + "test_rve.py::test_rv3_rv4_two_solvers", "internal_oracle",
+                  "stiffness in Fourier space against the mesh, relative", "5e-14", P + "FD_M08_effective_cells.md",
+                  ("shape0", "shape1"))),
+        "phases with contrasts up to 200, in the plane (plane stress) and in space",
+        "Strength and yielding of a cell. How large a cell of a real material must be; small cells scatter less than "
+        "they should. No measured composite was compared.", (Source("hashin_shtrikman_1963"),)),
+    Claim(
+        "numbers_that_scatter",
+        "Scatter that is stated for the numbers of a file, or read from a table of specimens, is carried through the "
+        "part correctly, and the share of draws that miss a limit comes with its interval.",
+        "x = mean + L z sqrt(nu/chi2), S (1 + 1/n), nu = n - d for a table; P(miss) by Clopper-Pearson",
+        P + "FD_V06_scatter.md",
+        ("independent_scatter", "even_specimens"),
+        ("toporlogy.execution.part_scatter:study_scatter", "toporlogy.configuration.scatter_section:Specimens",
+         "toporlogy.optimization.uq:ParameterSpace"),
+        (Evidence(T + "test_part_scatter.py::test_up2_up3_correlated_logarithms", "analytic",
+                  "deviation of the logarithm of a stress from two correlated numbers, 0.1198 in theory", "0.1238",
+                  P + "FD_V06_scatter.md"),
+         Evidence(T + "test_part_scatter.py::test_up5_the_next_specimen", "analytic",
+                  "next specimen above the 95 % quantile from a table of five, per cent", "5.2",
+                  P + "FD_V06_scatter.md", ("5", "12")),
+         Evidence(T + "test_part_scatter.py::test_up7_from_tests_to_a_part", "internal_oracle",
+                  "laboratories of 40 whose interval holds the force of a part that was not tested", "39",
+                  P + "FD_V06_scatter.md")),
+        "independent draws; normal, lognormal and uniform numbers and tables of specimens",
+        "The distributions are statements of the file, and none was measured. Rare events need many draws; one in a "
+        "thousand needs 3688 without a miss."),
+    Claim(
+        "order_and_budget",
+        "Three meshes or more whose cells are divided show the order of convergence of a number, and the interval of "
+        "the grid convergence index holds the true value; where they show no order the error stays unknown.",
+        "(f3 - f2)/(f2 - f1) = r21^p (r32^p - 1)/(r21^p - 1); u = 1.25 |f2 - f1|/(r21^p - 1)",
+        P + "FD_V05_error_budget.md",
+        ("linear_elastic",),
+        ("toporlogy.core.error_budget:mesh_study", "toporlogy.fem.mesh.nested:halved",
+         "toporlogy.execution.mesh_study:study_meshes"),
+        (Evidence(T + "test_error_budget.py::test_eb5_a_tube_with_a_known_answer", "analytic",
+                  "share of 112 studies of a thick tube whose interval holds the true value", "0.991",
+                  P + "FD_V05_error_budget.md"),
+         Evidence(T + "test_error_budget.py::test_eb7_a_sharp_corner", "analytic",
+                  "observed order beside an inner corner, 1.089 in theory", "1.091", P + "FD_V05_error_budget.md"),
+         Evidence(T + "test_error_budget.py::test_eb6_a_published_value", "published",
+                  "NAFEMS LE1 on three meshes, half width of the interval, MPa", "0.041",
+                  P + "FD_V05_error_budget.md")),
+        "elastic parts in the plane; meshes divided from one coarse mesh",
+        "An estimate is no bound. Meshes of a generator for three sizes follow no order. Time steps of a history with "
+        "plastic flow seldom do."),
+    Claim(
+        "parts_that_touch",
+        "Parts whose meshes do not fit press on each other, part, stick and slide by the law of Coulomb, within the "
+        "error of the mesh.",
+        "g_i >= 0, p_i >= 0, g_i p_i = 0; |t_i| <= mu p_i, t_i against the slip of the step (weighted by the mortar)",
+        P + "FD_T03_contact.md",
+        ("small_displacements", "linear_elastic", "coulomb_friction"),
+        ("toporlogy.fem.mesh.touching:solve_touching", "toporlogy.fem.mesh.model:ElasticModel"),
+        (Evidence(T + "test_touching.py::test_tf3_hertz", "analytic",
+                  "largest pressure under a sphere and a cylinder, difference from Hertz, per cent", "0.43",
+                  P + "FD_T03_contact.md", tuple(f"{p}-{e}" for p in ("axisymmetric", "strain")
+                                                 for e in ("Q4", "Q9", "T6"))),
+         Evidence(T + "test_touching.py::test_tf6_calculix", "external_solver",
+                  "displacements of two blocks with friction against CalculiX, per cent", "1.29",
+                  P + "FD_T03_contact.md", ("0.0-0.01", "0.3-0.03")),
+         Evidence(T + "test_touching.py::test_tf7_a_press_fit", "analytic",
+                  "pressure of a press fit against Lame", "1.8e-7", P + "FD_T03_contact.md", ("Q9-0.0001",)),
+         Evidence(T + "test_touching.py::test_tf4_partial_slip", "analytic",
+                  "half width of the part that sticks, 0.632 of the contact in theory", "0.641",
+                  P + "FD_T03_contact.md"),
+         Evidence(T + "test_far_sliding.py::test_fs4_a_tip_on_a_wave", "analytic",
+                  "height of a round tip after riding up to 9 over a wave, off the envelope, share of the amplitude",
+                  "7.5e-4", P + "FD_T03_far_sliding.md"),
+         Evidence(T + "test_far_sliding.py::test_fs1_as_if_drawn_there", "internal_oracle",
+                  "a block pushed over seven cells against one that is drawn there, tetrahedra", "2.1e-8",
+                  P + "FD_T03_far_sliding.md", ("T10",))),
+        "elastic parts, small strains and turns; the partners of the drawing, or found again where the faces slide far",
+        "Contact with yielding, in histories or vibrations is not there, nor are parts that turn far while they touch. "
+        "The direction of a small slip, and the force of a tip that rests on one node, missed their registered limits. "
+        "No measured contact was compared.",
+        (Source("alart_curnier_1991"), Source("hertz_1882"), Source("johnson_1985"))),
+    Claim(
+        "bolts_keep_their_length",
+        "A bolt tightened by a force keeps its length, not its force, under all other loads, also when its plates "
+        "part and when it yields.",
+        "N = F0 + P k_b/(k_b + k_c) while the plates touch, N = P after that",
+        P + "FD_T04_connections.md",
+        ("small_displacements", "torque_makes_the_force"),
+        ("toporlogy.fem.mesh.model:ElasticModel", "toporlogy.fem.mesh.part_history:PartHistory"),
+        (Evidence(T + "test_connections.py::test_bj1_a_joint_that_opens", "analytic",
+                  "tension of the bolt before and after its plates part, largest relative difference", "4.2e-7",
+                  P + "FD_T04_connections.md"),
+         Evidence(T + "test_connections.py::test_bj11_calculix", "external_solver",
+                  "displacements of a rod tightened and then pulled, against CalculiX", "5.0e-8",
+                  P + "FD_T04_connections.md"),
+         Evidence(T + "test_connections.py::test_bj9_a_bolt_that_yields_loses_its_preload", "analytic",
+                  "stress of a shank that was pulled beyond its yield stress and let back, MPa", "104.9",
+                  P + "FD_T04_connections.md")),
+        "ideal shanks that are cut where they are tightened; the force is known",
+        "Threads, embedding and creep are not there, and the scatter of a torque is not in the result. No measured "
+        "joint was compared.", (Source("nasa_std5020b_2021"),)),
+    Claim(
+        "parts_reduced_one_by_one",
+        "Parts are reduced one by one and joined; every natural frequency of the whole lies between two bounds that "
+        "need the small matrices only.",
+        "nu_k <= lambda_k <= theta_k; nu_k of (K_V, M_V + theta_k l_c/(l_c - theta_k) R), R = C K_W^-1 C^T",
+        P + "FD_D02_component_modes.md",
+        ("linear_vibration", "modes_counted"),
+        ("toporlogy.fem.component_modes:reduce_part", "toporlogy.fem.component_modes:join_parts",
+         "toporlogy.fem.component_modes:synthesis"),
+        (Evidence(T + "test_component_modes.py::test_cb5_a_free_beam_of_two_halves", "analytic",
+                  "largest difference of four frequencies of a free beam from the closed form, per cent", "0.093",
+                  P + "FD_D02_component_modes.md"),
+         Evidence(T + "test_component_modes.py::test_cb3_cb10_bounds", "internal_oracle",
+                  "frequencies of the whole that lie between their bounds, of 144, all; largest excess of the values "
+                  "with eight modes for each part, per cent", "1.4", P + "FD_D02_component_modes.md",
+                  tuple(f"{m}-{c}" for m in (0, 3, 8, 20) for c in ("H8", "T10", "three"))),
+         Evidence(T + "test_component_modes.py::test_cb4b_a_band_with_a_proof", "internal_oracle",
+                  "response of the joined parts against the whole, share of the largest", "3.8e-4",
+                  P + "FD_D02_component_modes.md")),
+        "linear vibrations of parts that hold still when their boundary is held; frequencies below the cutoff",
+        "The bounds are about the discrete whole; the error of the meshes is another matter. For a response there is "
+        "an estimate to first order and no bound. No measured assembly was compared.",
+        (Source("craig_bampton_1968"), Source("guyan_1965"), Source("elssel_voss_2006"))),
+    Claim(
+        "interface_transfer",
+        "Motions pass between two models by T and forces by its transpose, so that no work is lost, rigid motions "
+        "arrive as they are and force and moment as they left, also across a gap.",
+        "u_to = T u_from, f_from = T^T f_to; u(x) = u(y) + (d.t^a) du/ds^a - (d.n) (du/ds^a . n) t^a",
+        P + "FD_C07_interface_map.md",
+        ("isotropic_stiffness",),
+        ("toporlogy.fem.interface_map:InterfaceMap", "toporlogy.fem.interface_map:interface_map",
+         "toporlogy.fem.mesh.mortar:arms_over"),
+        (Evidence(T + "test_interface_map.py::test_im4_a_wave", "analytic",
+                  "order of the error of a smooth motion on another mesh, quadratic facets (linear 1.95 to 2.00)",
+                  "2.97", P + "FD_C07_interface_map.md",
+                  ("mortar-T4-1.8", "mortar-H8-1.8", "mortar-T10-2.7", "nearest-T4-1.8", "nearest-H8-1.8",
+                   "nearest-T10-2.7")),
+         Evidence(T + "test_interface_map.py::test_im1_im2_work_and_rigid_motions", "analytic",
+                  "largest error of a rigid motion of size 1, with and without a gap, flat and curved faces", "4e-15",
+                  P + "FD_C07_interface_map.md", ("T3", "T6", "Q4", "Q9", "T4", "T10", "H8")),
+         Evidence(T + "test_interface_map.py::test_im5_two_systems_make_one", "internal_oracle",
+                  "two halves of a bar coupled by the map against one model with a tie, displacements", "3e-13",
+                  P + "FD_C07_interface_map.md")),
+        "faces of cells with matching kinds of facets for the mean, any points for the nearest place; small turns",
+        "No physics of an interface is in it: contact, a fluid and sound bring their own equations. Across a gap the "
+        "face carries the other side as by rigid arms.",
+        (Source("popp_2012"), Source("wohlmuth_2000"))),
+    Claim(
+        "walls_that_turn_far",
+        "Thin cells follow plates and shells through large turns, over their largest load and, with a law that yields, "
+        "to the load that a crooked panel carries.",
+        "E_ij = (g_i g_j - G_i G_j)/2 at chosen places + M alpha, integral(M^T S) dV = 0 in every cell; the law sees "
+        "sqrt(I + 2 E)",
+        P + "FD_T06b_shells_shapes_stresses.md",
+        ("isotropic_stiffness", "rigid_supports", "stress_free_start"),
+        ("toporlogy.fem.mesh.thin_history:ThinHistory", "toporlogy.fem.mesh.solid_shell:ThinCells",
+         "toporlogy.fem.mesh.part_history:PartHistory"),
+        (Evidence(T + "test_shells_shapes_stresses.py::test_sh7_hinged_roofs", "published",
+                  "largest load of a hinged roof 6.35 thick over the tabulated one", "0.9987",
+                  P + "FD_T06b_shells_shapes_stresses.md", ("12.7-cells0-table0", "6.35-cells1-table1")),
+         Evidence(T + "test_shells_shapes_stresses.py::test_sh8_a_roof_in_calculix", "external_solver",
+                  "largest difference of the load along the path of the roof 12.7 thick from C3D20R cells of "
+                  "CalculiX, per cent of the largest load", "1.17", P + "FD_T06b_shells_shapes_stresses.md"),
+         Evidence(T + "test_shells_shapes_stresses.py::test_sh4_a_cantilever", "analytic",
+                  "largest difference from the elastica, deflections up to two thirds of the length, per cent", "0.14",
+                  P + "FD_T06b_shells_shapes_stresses.md"),
+         Evidence(T + "test_shells_shapes_stresses.py::test_sh10_the_plastic_moment", "analytic",
+                  "moment of a strip that has yielded all through, one cell across, over the theory", "1.1547",
+                  P + "FD_T06b_shells_shapes_stresses.md", ("1-1.155-0.03", "2-1.0-0.02", "4-1.0-0.02"))),
+        "eight-node cells, one or more across a wall 10 to 300 times as wide as thick",
+        "No experiment was compared. The tables come from another shell element, and two solids agree with each other "
+        "better than with them (2.5 %). A quarter of a part knows symmetric shapes only. One cell across a wall that "
+        "yields in bending carries 15 % too much.",
+        (Source("sze_2004"), Source("dvorkin_bathe_1984"), Source("betsch_stein_1995"), Source("simo_rifai_1990"),
+         Source("magisano_2017"))),
+    Claim(
+        "stresses_before_the_loads",
+        "A part starts from the balanced stress field that is nearest to the given one, and the part of the given "
+        "field that was taken away is told.",
+        "free strain -D^-1 s0, equilibrium without loads: the projection of s0 on the fields in balance in the norm of "
+        "the energy",
+        P + "FD_T06b_shells_shapes_stresses.md",
+        ("isotropic_stiffness",),
+        ("toporlogy.fem.mesh.part_history:PartHistory", "toporlogy.fem.mesh.part_history:Settled",
+         "toporlogy.fem.mesh.measured:Measured"),
+        (Evidence(T + "test_shells_shapes_stresses.py::test_rs2_what_a_free_strip_keeps", "analytic",
+                  "stress left in the middle of a free strip against the field less its mean and linear part, over the "
+                  "size of the field", "1.5e-8", P + "FD_T06b_shells_shapes_stresses.md"),
+         Evidence(T + "test_shells_shapes_stresses.py::test_rs5_a_welded_panel_in_calculix", "external_solver",
+                  "largest force of a panel with stresses along its welds, MPa of its section (CalculiX 222.9)",
+                  "224.3", P + "FD_T06b_shells_shapes_stresses.md")),
+        "stresses with elastic strains below a tenth; histories with small and large displacements",
+        "A measurement of one component, or of a part of a section, says nothing of the others; they are taken as "
+        "zero, and the balance takes away what does not fit. Linear calculations and buckling do not know these "
+        "stresses. No measured field was compared.",
+        (Source("duchon_1977"),)),
     Claim(
         "large_models",
         "The multigrid solver for general meshes gives the displacements and frequencies of the direct solvers, with a "
         "number of iterations that hardly grows with the size.",
         "conjugate gradients with smoothed aggregation on the rigid motions, quadratic cells over their linear ones",
         P + "GA6_multigrid.md",
-        ("symmetric positive definite after elimination of the constraints",),
+        ("symmetric_positive",),
         ("toporlogy.solvers.amg", "toporlogy.fem.mesh.iterative", "toporlogy.fem.mesh.assembly",
          "toporlogy.fem.mesh.matrix_free"),
         (Evidence(T + "test_multigrid.py::test_mg2_same_as_direct", "external_solver",
                   "displacements against a direct solution (SuperLU), relative", "1e-11", P + "GA6_multigrid.md",
                   ("T3", "T6", "Q4", "Q9", "T4", "T10", "H8")),
          Evidence(T + "test_multigrid.py::test_mg7_natural_frequencies", "external_solver",
-                  "frequencies against Lanczos with a factorization (ARPACK), relative", "2e-11",
-                  P + "GA6_multigrid.md", ("True", "False")),
+                  "frequencies against Lanczos with a factorization (ARPACK), relative", "7.4e-10",
+                  P + "FD_S06_ladder.md", ("True", "False")),
+         Evidence(T + "test_ladder.py::test_ld1_ld2_ld6_two_solvers", "external_solver",
+                  "work of the load of a block with cubes 1000 times as stiff against a direct solution, relative",
+                  "3.6e-10", P + "FD_S06_ladder.md", ("4-T10", "12-H8")),
          Evidence(T + "test_multigrid.py::test_mg3_iterations_do_not_grow", "internal_oracle",
                   "iterations for a block of 980 100 unknowns; 17 for 209 088", "18", P + "GA6_multigrid.md",
                   ("T10", "H8")),
@@ -1120,7 +2112,7 @@ CLAIMS: tuple[Claim, ...] = (
         "blocks, slender beams, plates, ties, bolts, cyclic sectors; up to 3 149 280 unknowns",
         "Thin walls with one layer of cells and nearly incompressible material need several times as many iterations. "
         "Times were measured on one shared machine only.",
-        (Source("vanek_1996", "not read"), Source("knyazev_2001", "not read"))),
+        (Source("vanek_1996"), Source("knyazev_2001"))),
     Claim(
         "directional_yield",
         "A part whose yield stress depends on the direction flows as Hill's law of 1948 says: strips cut at an angle, "
@@ -1128,7 +2120,7 @@ CLAIMS: tuple[Claim, ...] = (
         "q^2 = F (s22 - s33)^2 + G (s33 - s11)^2 + H (s11 - s22)^2 + 2 L s23^2 + 2 M s13^2 + 2 N s12^2 in the axes of "
         "the material, flow along the normal of q = yield stress",
         P + "FD_M02_directional_yield.md",
-        ("small strains", "a stiffness that is the same in all directions", "hardening that forgets its direction"),
+        ("small_strains", "isotropic_stiffness", "isotropic_hardening"),
         ("toporlogy.core.cyclic_plasticity:Hill48", "toporlogy.core.cyclic_plasticity:hill48_from_ratios",
          "toporlogy.core.cyclic_plasticity:hill48_from_yields", "toporlogy.core.plane_stress:PlaneStress"),
         (Evidence(T + "test_directional_yield.py::test_dy2_strips_at_an_angle", "analytic",
@@ -1147,6 +2139,50 @@ CLAIMS: tuple[Claim, ...] = (
         "Whether Hill's law describes a given metal: for printed IN625 it missed the yield stress between the measured "
         "directions by 23 MPa on average (SB5b). No other program was used for comparison."),
     Claim(
+        "state_on_another_mesh",
+        "A history that changes its mesh on the way goes on as if it had used the new mesh from the start, up to an "
+        "error that falls with the cells and that the change itself reports.",
+        "elastic strain moved, eps_p = eps_p(x) + dev(eps(u) - eps(x)) where the material has yielded, Fp = exp(-e) F; "
+        "then one step at constant loads",
+        P + "FD_M05_large_plasticity_and_transfer.md",
+        ("meshes_of_the_unloaded_shape", "isotropic_stiffness"),
+        ("toporlogy.fem.mesh.transfer:transfer_state", "toporlogy.fem.mesh.part_history:PartHistory"),
+        (Evidence(T + "test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly", "analytic",
+                  "an even state under twelve laws from crooked T10 to crooked H8 cells, largest difference", "1.2e-10",
+                  P + "FD_M05_large_plasticity_and_transfer.md",
+                  ("J2", "Chaboche", "Drucker-Prager", "Perzyna", "creep", "J2, plane stress", "J2, large",
+                   "J2, large, plane strain", "J2, large, plane stress", "Perzyna, large", "pores, large",
+                   "viscoelastic, large")),
+         Evidence(T + "test_state_transfer.py::test_ts4_a_finer_mesh_goes_on", "internal_oracle",
+                  "force, plastic volume and stored energy at the end against the fine mesh from the start, per "
+                  "cent, at most", "0.18", P + "FD_M05_large_plasticity_and_transfer.md",
+                  ("small", "large", "plane stress"))),
+        "an L with a sharp corner, a block of two materials with a temperature, a ring; T6, T10, H8, Q9 cells",
+        "Right after the change the state differs by 2 to 6 per cent on these meshes. Nothing is moved for a law whose "
+        "crack band differs from cell to cell."),
+    Claim(
+        "first_terms_of_large_displacements",
+        "What large displacements would change first is calculated from a linear solution and its factors: how much "
+        "further the loads move, how much the largest stress changes, and what pressures add that turn.",
+        "u = L u1 + L^2 u2 + L^3 u3: K u2 = -(int B' D (H1'H1)/2 + grad N' H1 S1), then the same with u2; "
+        "softer = (f u2 + f u3)/(f u1)",
+        P + "FD_V01b_assumptions_and_sources.md",
+        ("linear_elastic", "first_three_terms"),
+        ("toporlogy.fem.mesh.second_order:second_order",),
+        (Evidence(T + "test_assumptions.py::test_as1_the_terms_against_whole_solutions", "gradient",
+                  "second and third term against solutions of a separately written energy with four sizes of the load, "
+                  "largest difference", "2.9e-08", P + "FD_V01b_assumptions_and_sources.md",
+                  ("stress", "strain", "solid", "ring", "cells")),
+         Evidence(T + "test_assumptions.py::test_as2_closed_forms_of_beams", "analytic",
+                  "second term of a strut; 0.05922 from beam theory", "0.05924",
+                  P + "FD_V01b_assumptions_and_sources.md"),
+         Evidence(T + "test_assumptions.py::test_as5_a_ring_in_water", "analytic",
+                  "share of the turning of a pressure on a thin ring; 2/9 from its two buckling pressures", "0.2221",
+                  P + "FD_V01b_assumptions_and_sources.md")),
+        "beams, struts, rings, a solid, a warm ring; changes up to a tenth",
+        "Shells with many buckling shapes at nearly the same load. The third term is missing for models with reference "
+        "points, and nothing is calculated after an iterative solution."),
+    Claim(
         "material_calibration",
         "toporlogy calibrate finds the numbers of a law from the tests of a material by weighted least squares with "
         "error bars of the right size, and names the numbers that the tests do not determine instead of writing a "
@@ -1154,8 +2190,7 @@ CLAIMS: tuple[Claim, ...] = (
         "min over theta of the sum of ((law(theta) - stress) / scatter)^2; covariance (J^T J)^-1 with J the derivative "
         "of the answers of the law; bars from the rate equations, exactly between their points",
         P + "FD_M07_calibration.md",
-        ("the law is the right one and its scatter was stated", "points that scatter independently",
-         "specimens in which the state is the same everywhere"),
+        ("the_law_is_right", "independent_scatter", "even_specimens"),
         ("toporlogy.optimization.calibration", "toporlogy.optimization.identification:identify",
          "toporlogy.configuration.calibration_file", "toporlogy.execution.calibrate"),
         (Evidence(T + "test_calibration.py::test_cl5_two_other_ways_to_fit", "analytic",
@@ -1185,7 +2220,7 @@ CLAIMS: tuple[Claim, ...] = (
         "are exactly the drawn ones, and the convergence orders of the cells.",
         "Delaunay refinement until no angle is below 28 degrees; nodes of curved cells on the arcs",
         P + "GA2_planar_mesher.md",
-        ("corners of the drawing of 60 degrees or more; sharper ones keep their own angle",),
+        ("corners_of_60_degrees",),
         ("toporlogy.fem.mesh.planar:mesh_outline", "toporlogy.core.drawing", "toporlogy.core.curves"),
         (Evidence(T + "test_planar_mesher.py::test_pm2_random_drawings", "analytic",
                   "150 random drawings: areas, sides, Euler's number; smallest angle without sharper corners, degrees",
@@ -1200,8 +2235,8 @@ CLAIMS: tuple[Claim, ...] = (
                   study="order")),
         "plane T3, T6, Q4, Q9; the solids that are swept or turned from them",
         "Ruppert's proof ends at 20.7 degrees; that the refinement comes to an end at 28 is an experience.",
-        (Source("ruppert_1995", "not read"), Source("shewchuk_2002", "not read"),
-         Source("meek_walton_1995", "abstract only"))),
+        (Source("ruppert_1995"), Source("shewchuk_2002"),
+         Source("meek_walton_1995"))),
     Claim(
         "filled_solids",
         "A solid that is joined and cut from shapes is filled with tetrahedra that fit together and follow its faces "
@@ -1209,7 +2244,7 @@ CLAIMS: tuple[Claim, ...] = (
         "isosurface stuffing on the body-centred lattice: dihedral angles from 9.32 to 161.64 degrees before the edges "
         "are drawn in; u_r = p a^3/(b^3 - a^3) ((1 - 2 nu) r + (1 + nu) b^3/(2 r^2))/E",
         P + "GA3_solid_meshes.md",
-        ("walls at least one cell thick",),
+        ("walls_of_one_cell",),
         ("toporlogy.fem.mesh.stuffing:tetrahedra", "toporlogy.fem.mesh.creases", "toporlogy.solids"),
         (Evidence(T + "test_solid_meshes.py::test_sm4_random_bodies", "analytic",
                   "60 random bodies without drawn edges: cells fit together, boundary nodes on the surface, smallest "
@@ -1225,14 +2260,14 @@ CLAIMS: tuple[Claim, ...] = (
         "The bounds of the angles next to drawn edges (smallest measured: 6.5 degrees). In one of twelve bodies two of "
         "about 270 crossing element edges were left. Walls thinner than a cell get holes; a mesh that lost a tenth of "
         "the volume is refused.",
-        (Source("labelle_shewchuk_2007", "parts read", "lattice, thresholds, parity rule"),)),
+        (Source("labelle_shewchuk_2007", "lattice, thresholds, parity rule"),)),
     Claim(
         "public_benchmarks",
         "Analysis files reach the published values of four NAFEMS benchmarks for stresses and natural frequencies, and "
         "the converged values that another code gives for them.",
         "LE1, LE10, LE11: a stress at a point; FV32: six frequencies",
         P + "GA10_benchmarks.md",
-        ("the statements of the benchmarks as other programs publish them; the NAFEMS document was not available",),
+        ("statements_at_second_hand",),
         ("toporlogy.execution.analyse:run_analysis", "toporlogy.configuration.analysis:read_analysis",
          "toporlogy.fem.mesh.model:ElasticModel"),
         (Evidence(T + "test_fe_benchmarks.py::test_bm1_to_bm4_nafems_stress_and_temperature", "published",
@@ -1252,7 +2287,7 @@ CLAIMS: tuple[Claim, ...] = (
         "and independent solutions, a balance of the heat, and the stresses of a hot part.",
         "-div(k grad T) = s, k dT/dn = q + h (T_air - T); strain alpha (T - T_ref)",
         P + "GA9_heat_and_fields.md",
-        ("steady state", "k, h and alpha do not depend on the temperature"),
+        ("steady_heat", "constant_heat_properties"),
         ("toporlogy.fem.mesh.heat_model:HeatModel", "toporlogy.fem.mesh.problem:HeatProblem"),
         (Evidence(T + "test_heat_analysis.py::test_he1_convection_from_a_plate", "analytic",
                   "temperature of NAFEMS T4 with T6; the exact series gives 18.2538", "18.2536",
@@ -1276,8 +2311,7 @@ CLAIMS: tuple[Claim, ...] = (
         "heat that is stored.",
         "d/dt int C dT = div(k(T) grad T) + s, backward Euler in the enthalpy",
         P + "FD_H01_heat.md",
-        ("boundaries that act from the first moment on and do not change", "a density that does not change",
-         "no latent heat"),
+        ("boundaries_from_the_start", "constant_heat_capacity_of_mass", "no_latent_heat"),
         ("toporlogy.fem.mesh.heat_model:HeatModel", "toporlogy.fem.mesh.nonlinear_heat:NonlinearHeat"),
         (Evidence(T + "test_heat_in_time.py::test_hl2_pipe_with_a_table", "analytic",
                   "steady temperatures of a pipe with k(T) and convection, relative", "8.8e-8", P + "FD_H01_heat.md"),
@@ -1304,9 +2338,7 @@ CLAIMS: tuple[Claim, ...] = (
         "free, and the stresses and displacements of closed solutions and of CalculiX when it is not.",
         "strain = int_{T_ref}^{T} alpha dT, sigma = D(T) (eps - strain)",
         P + "FD_H02_thermal_stress.md",
-        ("small displacements", "Poisson's ratio does not depend on the temperature",
-         "one stiffness for a cell, the mean of the modulus over its points",
-         "one temperature state for the stiffness of all load cases"),
+        ("small_displacements", "constant_poisson", "one_stiffness_per_cell", "stiffness_of_one_state"),
         ("toporlogy.fem.mesh.model:ElasticModel", "toporlogy.configuration.analysis:Analysis"),
         (Evidence(T + "test_thermal_stress.py::test_hq1_free_parts", "analytic",
                   "largest stress in free parts over E alpha dT", "8.3e-13", P + "FD_H02_thermal_stress.md"),
@@ -1327,14 +2359,13 @@ CLAIMS: tuple[Claim, ...] = (
         "Creep and other laws that act over time in a hot part; a Poisson's ratio that changes; a measured part."),
     Claim(
         "part_life",
-        "The damage of a programme of loads in an elastic part is that of its load cases added with their factors: the "
-        "cycles are counted as two published codes count them, and the place and the plane are the worst ones.",
+        "The damage of a programme of loads in an elastic part is that of its load cases added with their factors, in "
+        "a part that has yielded that of its finished states: the cycles are counted as two published codes count "
+        "them, and the place and the plane are the worst ones.",
         "sigma(t) = sum_c f_c(t) sigma_c; D = sum n_i / N(s_i); count(B1 n1 times, ...) = sum (n_b - 1) count(B_b) + "
         "count(B1 B2 ...)",
         P + "FD_F03_life.md",
-        ("elastic stresses", "Miner's rule: the order of the loads does not count",
-         "normal stress, or twice the shear stress, of a material plane; a curve from bars in tension",
-         "the programme comes again without end"),
+        ("elastic_cycles", "miner", "plane_of_the_material", "programme_repeats"),
         ("toporlogy.core.fatigue:closed_cycles", "toporlogy.fem.mesh.life:part_life",
          "toporlogy.execution.part_fatigue:worst_life"),
         (Evidence(T + "test_part_life.py::test_lp2_repeated_histories_in_two_other_codes", "external_solver",
@@ -1345,6 +2376,9 @@ CLAIMS: tuple[Claim, ...] = (
          Evidence(T + "test_part_life.py::test_lp5_a_record_against_another_code", "external_solver",
                   "damage of a bar under a record of 400 states against fatpack, relative", "2.3e-13",
                   P + "FD_F03_life.md", shares=("the stress of the bar is ours",)),
+         Evidence(T + "test_life_from_states.py::test_lh2_yielded_once", "internal_oracle",
+                  "programmes that a notched bar bears after an overload, as counted by hand from its states", "5747",
+                  P + "FD_T07_life_from_states.md"),
          Evidence(T + "test_part_life.py::test_lp7_out_of_phase", "analytic",
                   "amplitude of the worst plane under tension and shear out of phase, relative", "5.6e-6",
                   P + "FD_F03_life.md", ("100.0-80.0", "100.0-40.0", "60.0-90.0")),
@@ -1360,7 +2394,7 @@ CLAIMS: tuple[Claim, ...] = (
         "whose size changes from place to place reach the same estimated error with a sixth of the unknowns.",
         "V_mesh = V, A_mesh(face) = A(face) within 2 %",
         P + "FD_C05_cad_meshes.md",
-        ("gmsh with its OpenCASCADE kernel is installed", "the geometry of the file is sound"),
+        ("kernel_of_gmsh", "sound_geometry"),
         ("toporlogy.fem.mesh.cad:cad_mesh", "toporlogy.fem.mesh.cad_worker"),
         (Evidence(T + "test_cad_meshes.py::test_cm1_volumes_and_areas", "analytic",
                   "volumes of nine solids in curved T10 cells against closed forms, worst relative difference",
@@ -1382,8 +2416,7 @@ CLAIMS: tuple[Claim, ...] = (
         "Theta = projection of det F in each cell; W(F_bar) with F_bar = (Theta / det F)^(1/3) F; forces and tangent "
         "derived from that energy",
         P + "FD_M03_rubber.md",
-        ("an isotropic law, or one that keeps its volume while it flows", "straight or slightly curved cells",
-         "not T3, T4, T6 and T10: an analysis file takes T7 and T11 instead of the last two"),
+        ("isotropic_or_volume_keeping", "slightly_curved_cells", "not_the_plain_triangles"),
         ("toporlogy.fem.mesh.kernels:mean_volume", "toporlogy.fem.mesh.kernels:volume_degrees",
          "toporlogy.fem.mesh.history:HistoryProblem", "toporlogy.fem.mesh.model:ElasticModel"),
         (Evidence(T + "test_rubber.py::test_ru8_the_same_cells_in_ngsolve", "external_solver",
@@ -1469,6 +2502,24 @@ def confirmed_run(path: Path = CONFIRMED) -> dict[str, Any]:
     return data
 
 
+def resting_on(assumption: str) -> tuple[Claim, ...]:
+    """The claims that name an assumption."""
+    return tuple(c for c in CLAIMS if assumption in c.assumptions)
+
+
+def theories_resting_on(assumption: str, root: Path | None = None) -> list[str]:
+    """Assumptions of the theories in ``science/theories`` that are this one (their ``condition``), in a checkout."""
+    root = repository() if root is None else root
+    if root is None:
+        return []
+    out = []
+    for f in sorted((root / "science" / "theories").glob("*.theory.toml")):
+        t = tomllib.loads(f.read_text(encoding="utf-8"))
+        out += [f"{f.name}, {name}: {v['says']}" for name, v in t.get("assumptions", {}).items()
+                if v.get("condition") == f"A.{assumption}"]
+    return out
+
+
 def _printed(number: str, text: str) -> bool:
     def flat(s: str) -> str:
         return re.sub(r"(?<=\d),(?=\d)", ".", s).replace("−", "-")
@@ -1482,11 +2533,10 @@ def chain_defects(c: Claim, root: Path | None = None) -> list[str]:
     if len(c.equation) > 200:
         out.append(f"the equation has {len(c.equation)} characters: YKN takes 200")
     out += [f"gap: {g}" for g in c.gaps]
+    out += [f"assumption {a!r} is not in the register" for a in c.assumptions if a not in ASSUMPTIONS]
     for s in c.sources:
         if s.key not in REFERENCES:
             out.append(f"source {s.key} is not in the bibliography")
-        if s.read not in READING:
-            out.append(f"source {s.key}: reading {s.read!r}")
     for x in c.code:
         module, _, name = x.partition(":")
         if importlib.util.find_spec(module) is None:
@@ -1566,7 +2616,8 @@ def confirm(reports: Sequence[Path], root: Path, claims: Iterable[Claim] = CLAIM
             before: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """The record of a confirmed run: outcome of every test of the claims, digests, and revisions that count changes.
 
-    A test passes when it passed in at least one report and failed in none.
+    A test passes when it passed in at least one report and failed in none. A test with parameters that a claim names
+    without any stands for all its cases: it passes in a report where every one of them did.
     """
     before = confirmed_run() if before is None else before
     seen = [_outcomes(r) for r in reports]
@@ -1577,11 +2628,17 @@ def confirm(reports: Sequence[Path], root: Path, claims: Iterable[Claim] = CLAIM
     def revised(kind: str, key: str, digest: str) -> dict[str, Any]:
         old = before.get(kind, {}).get(key)
         return {"digest": digest, "rev": 1 if old is None else old["rev"] + (old["digest"] != digest)}
+
+    def of(outcomes: Mapping[str, str], node: str) -> str | None:
+        if node in outcomes or node.endswith("]"):
+            return outcomes.get(node)
+        kinds = {k for n, k in outcomes.items() if n.startswith(node + "[")}
+        return next((k for k in ("failed", "skipped", "expected failure", "passed") if k in kinds), None)
     claims = tuple(claims)
     for m in sorted({m for c in claims for m in c.modules()}):
         record["modules"][m] = revised("modules", m, module_digest(m))
     for n in sorted({n for c in claims for n in c.nodes()}):
-        found = [(i, o[n]) for i, (o, _) in enumerate(seen) if n in o]
+        found = [(i, k) for i, (o, _) in enumerate(seen) if (k := of(o, n)) is not None]
         kinds = [k for _, k in found]
         outcome = next((k for k in ("failed", "passed") if k in kinds), kinds[0] if kinds else "not run")
         row = revised("tests", n, test_digest(n, root)) | {"outcome": outcome}
@@ -1630,7 +2687,8 @@ def render_claims(run: Mapping[str, Any] | None = None, root: Path | None = None
               + "; ".join(s.reasons)), "", f"- **Denklem:** {c.equation} (`{c.written_in}`)",
               "- **Kaynak:** " + ("; ".join(_reference(x) for x in c.sources) or
                                   "gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı"),
-              "- **Kabuller:** " + "; ".join(c.assumptions), "- **Kod:** " + ", ".join(f"`{x}`" for x in c.code),
+              "- **Kabuller:** " + " ".join(f"{assumption_text(a)} (`{a}`)" for a in c.assumptions),
+              "- **Kod:** " + ", ".join(f"`{x}`" for x in c.code),
               f"- **Gösterildiği yer:** {c.scope}", f"- **Göstermediği:** {c.not_shown}", "",
               "| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |", "|:---|:---|:---|---:|:---|"]
         for e in c.evidence:
@@ -1639,19 +2697,49 @@ def render_claims(run: Mapping[str, Any] | None = None, root: Path | None = None
     return "\n".join(L) + "\n"
 
 
+def render_assumptions(root: Path | None = None) -> str:
+    """docs/varsayimlar.md: the register of assumptions with all that rests on each of them."""
+    basis = {"idealization": "idealleştirme", "condition": "koşul", "truncation": "atılan terim",
+             "hypothesis": "bilinmeyen", "law": "yasa"}
+    alone = [a for a in ASSUMPTIONS if not resting_on(a)]
+    L = ["# Varsayımlar: neyi doğru sayıyoruz, tutmazsa ne olur", "",
+         "Bu sayfa `python -m toporlogy.configuration.claims --write docs` ile yazılır, elle değiştirilmez. Kayıt "
+         "`src/toporlogy/configuration/assumptions.py` dosyasındadır.", "",
+         f"{len(ASSUMPTIONS)} varsayımın her birinin tek adı var. Aynı ad kütüphanenin iddialarında, analiz "
+         "raporlarında, `science/theories` altındaki kuramlarda ve YKN'de geçer (`A.<ad>`). Böylece bir varsayım "
+         "tutmadığında neyin düştüğü sorulabilir:", "", "```bash", "toporlogy assumptions small_displacements",
+         "ykn impact A.small_displacements", "```", "",
+         f"Bir analiz dosyası bunların {len(OF_AN_ANALYSIS)} tanesiyle ilgilenir. Program bazılarını hesaplayarak "
+         "denetler, ötekiler için kararı sana bırakır; raporun \"What this calculation takes for granted\" bölümünde "
+         "ikisi ayrı yazar.", "",
+         "| Varsayım | Türü | Tutmazsa | Dayanan iddialar ve kuramlar | Analizde |", "|:---|:---|:---|:---|:---|"]
+    for a in ASSUMPTIONS.values():
+        rests = [f"[`{c.id}`](vv_iddialar.md#{c.id})" for c in resting_on(a.id)] + sorted(
+            {f"`{t.split(',')[0]}`" for t in theories_resting_on(a.id, root)})
+        shown = "".join(f"<br>ölçen test: `{t.rsplit('/', 1)[-1]}`" for t in a.shown)
+        L.append(f"| **{a.id}**<br>{a.says} | {basis[a.basis]} | {a.otherwise}{shown} | {', '.join(rests)} | "
+                 f"{'evet' if a.id in OF_AN_ANALYSIS else ''} |")
+    if alone:
+        L += ["", "Yalnız analizlerde geçenler, bir iddianın dayanmadıkları: " + ", ".join(f"`{a}`" for a in alone)
+              + "."]
+    return "\n".join(L) + "\n"
+
+
 def write_claims(folder: Path, run: Mapping[str, Any] | None = None, root: Path | None = None) -> list[Path]:
     md, js = folder / "vv_iddialar.md", folder / "vv_iddialar.json"
     md.write_text(render_claims(run, root), encoding="utf-8", newline="\n")
     text = json.dumps(claims_dict(run, root), indent=1, ensure_ascii=False) + "\n"
     js.write_text(text, encoding="utf-8", newline="\n")
-    return [md, js]
+    given = folder / "varsayimlar.md"
+    given.write_text(render_assumptions(root), encoding="utf-8", newline="\n")
+    return [md, js, given]
 
 
 def _main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tests", action="store_true", help="print the test functions of the claims, one per line")
     ap.add_argument("--confirm", nargs="+", metavar="JUNIT", help="reports of pytest --junitxml")
-    ap.add_argument("--write", metavar="DIR", help="write vv_iddialar.md and .json")
+    ap.add_argument("--write", metavar="DIR", help="write vv_iddialar.md, vv_iddialar.json and varsayimlar.md")
     a = ap.parse_args(argv)
     root = repository()
     if a.tests:
@@ -1665,9 +2753,12 @@ def _main(argv: Sequence[str] | None = None) -> int:
     if a.write:
         for p in write_claims(Path(a.write), root=root):
             print(f"wrote {p}")
-    for c in CLAIMS:
-        s = claim_state(c, root=root)
-        print(f"{c.id:20s} {s.name:11s} " + "; ".join(s.reasons)[:200])
+    states = {c.id: claim_state(c, root=root) for c in CLAIMS}
+    for name, s in states.items():
+        print(f"{name:20s} {s.name:11s} " + "; ".join(s.reasons)[:200])
+    left = [name for name, s in states.items() if s.name != "grounded"]
+    print(f"{len(states) - len(left)} of {len(states)} claims are grounded"
+          + (f"; not: {', '.join(left)}" if left else ""))
     return 0
 
 

@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_irregular_noise_blow_kurtosis",
+ "summary": "Excess kurtosis of Σ_i a_i q_i when all oscillators are hit by the same blows (module notes); ``amplitude`` a_i; ``rate`` n; ``size_kurtosis`` E[Y⁴]/E[Y²]²: 1 for blows of one size, 3 for Gaussian siz",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.irregular_noise.blow_kurtosis"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-CAMPBELL-1909",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "cumulants of a sum of random blows; from memory, compared with simulations; reading: not read"
+  }
+ ]
+}

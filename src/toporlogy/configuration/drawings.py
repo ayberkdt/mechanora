@@ -9,6 +9,7 @@ Used by analyses (:mod:`toporlogy.configuration.analysis`) and by studies on a m
               names: [bottom, tip, upper, inner, top, wall], radii: [0, 4, 4, 8, 4, 0]}
     holes: [{type: circle, centre: [15, 95], radius: 5, name: hole}]
     inside: [{region: ring, type: circle, centre: [15, 95], radius: 9}]
+    lines: {slit: [[60, 0], [60, 8]]}                  # the cells follow it; it is no boundary by itself
     marks: {load: [100, 12.5]}
 
 The sides of a rectangle are called ``bottom, right, top, left`` unless it has ``names``. Those of a rectangular hole
@@ -25,8 +26,8 @@ from toporlogy.configuration.units import is_quantity
 from toporlogy.configuration.values import Kind, Name, Number, Numbers, Rows, Table, Words
 from toporlogy.core import drawing as dr
 
-__all__ = ["OUTLINES", "SIDES", "drawn", "lengths", "loop", "loops", "param", "param_table", "read_mapping",
-           "read_outline", "sides_of", "typed"]
+__all__ = ["LINES", "OUTLINES", "SIDES", "drawn", "lengths", "line_of", "loop", "loops", "param", "param_table",
+           "read_mapping", "read_outline", "sides_of", "typed"]
 
 _L = "length"
 
@@ -61,6 +62,8 @@ OUTLINES: dict[str, dict[str, Param]] = {
                         param("name", "", str)),
     "path": param_table(param("start", ..., POINT, _L), param("moves", ..., list)),
 }
+LINES = {"polyline": param_table(param("points", ..., Rows(Numbers(2), 2), _L), _NAMES, *_ROUND)}
+"""The middle of a wall (:func:`line_of`), besides the types of ``OUTLINES``."""
 _MOVE = param_table(
     param("to"), param("name", "", str), param("centre", None, POINT, _L), param("clockwise", None, bool),
     param("through", None, POINT, _L), param("radius", None, Number(), _L),
@@ -68,7 +71,8 @@ _MOVE = param_table(
     param("spline", None, Rows(Numbers(2)), _L),
     param("leave", None, Numbers(2, some=True)), param("arrive", None, Numbers(2, some=True)))
 SIDES = param_table(param("outline"), param("holes", [], list), param("inside", [], list),
-                    param("marks", None, Table(POINT, "point"), _L), param("region", "part", Name()))
+                    param("marks", None, Table(POINT, "point"), _L), param("lines", None, Table(None, "line")),
+                    param("region", "part", Name()))
 """Keys of a drawing."""
 
 
@@ -136,18 +140,26 @@ def _move(m: Any, path: str, errors: list[tuple[str, str]]) -> dict[str, Any]:
     return {k: v for k, v in got.items() if v is not None and (k != "name" or v)}
 
 
-def sides_of(spec: Any, path: str, errors: list[tuple[str, str]], of: str = "") -> list[dr.Side]:
-    """The closed line of an outline; ``of`` comes before the names of a rectangle that brings none."""
-    s = typed(spec, OUTLINES, "outline", path, errors)
+def line_of(spec: Any, path: str, errors: list[tuple[str, str]]) -> list[dr.Side]:
+    """The middle line of a wall: a list of points, a ``polyline``, a ``path`` that may end anywhere, or an outline."""
+    return sides_of({"type": "polyline", "points": spec} if isinstance(spec, list | tuple) else spec, path, errors,
+                    closed=False)
+
+
+def sides_of(spec: Any, path: str, errors: list[tuple[str, str]], of: str = "", closed: bool = True) -> list[dr.Side]:
+    """The closed line of an outline; ``of`` comes before the names of a rectangle that brings none. Not ``closed``: see
+    :func:`line_of`."""
+    s = typed(spec, OUTLINES if closed else {**LINES, **OUTLINES}, "outline" if closed else "line", path, errors)
     n = len(errors)
     if not s or any(p.startswith(path) for p, _ in errors):
         return []
     try:
         if s["type"] == "path":
             moves = [_move(m, f"{path}.moves.{k}", errors) for k, m in enumerate(s["moves"])]
-            if len(moves) < 2 and len(errors) == n:
-                errors.append((join(path, "moves"), "at least two moves enclose an area"))
-            return dr.path(s["start"], *moves) if len(errors) == n else []
+            if len(moves) < (2 if closed else 1) and len(errors) == n:
+                errors.append((join(path, "moves"), "at least two moves enclose an area" if closed else
+                               "are missing: a list with one move or more"))
+            return dr.path(s["start"], *moves, closed=closed) if len(errors) == n else []
         if s["type"] == "circle":
             return dr.circle(s["centre"], s["radius"], s["name"])
         if s["type"] == "ellipse":
@@ -167,7 +179,11 @@ def sides_of(spec: Any, path: str, errors: list[tuple[str, str]], of: str = "") 
 
         def each(v: Any) -> Any:
             return v[0] if isinstance(v, list) and len(v) == 1 else v
-        return dr.polygon(points, each(s["names"]), each(s["radii"]), each(s["corners"]))
+        if isinstance(s["radii"], list) and len(s["radii"]) not in (1, len(points)):
+            errors.append((join(path, "radii"), f"one number, or one for each of the {len(points)} points (0: sharp), "
+                                                f"got {len(s['radii'])}"))
+            return []
+        return dr.polygon(points, each(s["names"]), each(s["radii"]), each(s["corners"]), s["type"] != "polyline")
     except (dr.DrawingError, ValueError, TypeError) as e:
         errors.append((path, str(e)))
         return []
@@ -193,6 +209,10 @@ def read_outline(s: Mapping[str, Any], path: str, errors: list[tuple[str, str]])
             loop = sides_of({k: x for k, x in v.items() if k != "region"}, f"{path}.inside.{i}", errors, f"{region}.")
             if loop:
                 o.inside(loop, str(region))
+        for name, v in (s.get("lines") or {}).items():
+            sides = line_of(v, f"{path}.lines.{name}", errors)
+            if sides:
+                o.line(sides, str(name))
         for name, at in (s["marks"] or {}).items():
             o.point(at, name)
         o.check()

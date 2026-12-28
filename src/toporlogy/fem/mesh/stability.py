@@ -59,10 +59,11 @@ from toporlogy.fem.mesh.linear import Factorization
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
 from toporlogy.fem.mesh.recovery import _difference, estimate_error, recover_stress, von_mises_of
+from toporlogy.fem.modal_analysis import StructuralModel, structural_model
 from toporlogy.references import cite
 
-__all__ = ["SAME", "Buckling", "added_stiffness", "buckling", "deviated", "mode_errors", "modes_under",
-           "yielded_before"]
+__all__ = ["SAME", "Buckling", "added_stiffness", "arms_stiffness", "buckling", "deviated", "mode_errors",
+           "modes_under", "turned_pressures", "vibrating", "yielded_before"]
 
 SAME = 1e-3
 """Factors that differ by less than this part are one: any mixture of their shapes is a buckling shape, too."""
@@ -131,28 +132,38 @@ def _added(solution: ModelSolution, case: str | None) -> _Added:
     g, s = m.problem.geom, solution.stress(name)
     w = g.dV * t
     size = m.mesh.ref.n_nodes * m.dim
-    G = m.problem.pattern.assemble_parts(kn.prestress_stiffness(g.dNdx[b], s[b], w[b])
+    G = m.problem.pattern.assemble_parts(m.problem.prestress(s[b], w[b], b)
                                          for b in kn.cell_blocks(m.mesh.n_cells, 8 * size * size))
     out = _Added(_grown(G, m.n_total))
-    out.fixed = sp.csr_matrix(out.fixed + _arms(solution, c))
+    out.fixed = sp.csr_matrix(out.fixed + arms_stiffness(solution, c))
     weights = solution.made_of[name]
-    push: list[tuple[np.ndarray, np.ndarray]] = []
     for a in m.acts:
         f = weights.get(str(a.case), 0.0) if a.vector is not None else 0.0
-        if a.kind == "pressure" and f and a.facets is not None:
-            push.append((a.facets, f * pressure_at(m.mesh, a.facets, a.value)))
-        elif a.kind == "spin" and f:
+        if a.kind == "spin" and f:
             out.fixed = sp.csr_matrix(out.fixed - f * _outwards(m, a.value))
             if any(np.any(M[m.dim:, m.dim:]) for _, M in m.point_mass):
                 out.findings.append(Finding("warning", "point_mass", "the centrifugal force on the moments of inertia "
                                             "of a point mass is left out of the stability"))
-    if push:
-        L = _grown(follower_loads(m.mesh, np.zeros(m.n), push, t)[1], m.n_total)
-        r = solution.reduction.reduce_matrix(L)
+    turned = turned_pressures(solution, name)
+    if turned is not None:
+        r = solution.reduction.reduce_matrix(turned)
         top = float(abs(r).max()) if r.nnz else 0.0
         out.skew = float(abs(r - r.T).max()) / top if top > 0.0 else 0.0
-        out.turned = sp.csr_matrix(-0.5 * (L + L.T))
+        out.turned = sp.csr_matrix(0.5 * (turned + turned.T))
     return out
+
+
+def turned_pressures(solution: ModelSolution, case: str | None = None) -> sp.csr_matrix | None:
+    """What the pressures of a case add to the stiffness because they turn with their faces and act on faces that grow
+    (n_total, n_total), not symmetric where a pressure ends at a free edge; None without a pressure. Of a body of
+    revolution for motions that are alike all around."""
+    m, weights = solution.model, solution.made_of[solution.names[solution._c(case)]]
+    push = [(a.facets, weights[str(a.case)] * pressure_at(m.mesh, a.facets, a.value)) for a in m.acts
+            if a.kind == "pressure" and a.vector is not None and a.facets is not None and weights.get(str(a.case))]
+    if not push:
+        return None
+    L = follower_loads(m.mesh, np.zeros(m.n), push, m.thickness if m.dim == 2 else 1.0, bool(m.around))[1]
+    return sp.csr_matrix(-_grown(L, m.n_total))
 
 
 def _refuse(solution: ModelSolution) -> None:
@@ -165,7 +176,7 @@ def _refuse(solution: ModelSolution) -> None:
                          "not have; make a solid of it (revolved)")
 
 
-def _arms(solution: ModelSolution, c: int) -> sp.csr_matrix:
+def arms_stiffness(solution: ModelSolution, c: int) -> sp.csr_matrix:
     """Σ sym(F ⊗ r) − (F · r) I on the rotations of every reference point: F the forces that the nodes of its face take
     from it, r from the point to the nodes. With them a rigid turn of all of it costs what it has to: the work of the
     force on the way of the point."""
@@ -250,6 +261,9 @@ def buckling(solution: ModelSolution, case: str | None = None, n: int = 3, held:
     n = int(n)
     if n < 1:
         raise ModelError(f"buckling needs a number of shapes of 1 or more, got {n}")
+    if m.contacts:
+        raise ModelError("the buckling of a part with faces that touch is not linear in the load; tie them or leave "
+                         "them out")
     name = solution.names[solution._c(case)]
     if held is not None and solution._c(held) == solution._c(case):
         raise ModelError(f"the case {name!r} cannot grow and be held at the same time")
@@ -414,6 +428,12 @@ def modes_under(solution: ModelSolution, case: str | None = None, n: int = 6) ->
     return m.modes(n, added=A)
 
 
+def vibrating(solution: ModelSolution, case: str | None = None) -> StructuralModel:
+    """The part while the loads of ``case`` act, as the modal analysis and the frequency responses take it
+    (:mod:`toporlogy.fem.modal_analysis`, :mod:`toporlogy.fem.frequency_response`)."""
+    return structural_model(solution.model).plus(K=added_stiffness(solution, case))
+
+
 def mode_errors(m: ElasticModel, frequencies: np.ndarray, shapes: np.ndarray, solution: ModelSolution | None = None,
                 case: str | None = None) -> np.ndarray:
     """Estimated part by which each frequency of :meth:`~toporlogy.fem.mesh.model.ElasticModel.modes` is wrong: half of
@@ -435,11 +455,12 @@ def mode_errors(m: ElasticModel, frequencies: np.ndarray, shapes: np.ndarray, so
     return out
 
 
-def deviated(mesh: Mesh, moves: Sequence[tuple[np.ndarray, float]]) -> Mesh:
+def deviated(mesh: Mesh, moves: Sequence[tuple[np.ndarray, float]], by: np.ndarray | None = None) -> Mesh:
     """``mesh`` with its nodes moved by size · shape for every pair of a shape (n_nodes, dim), for example one of
     :func:`buckling`, and a size, the way of the place that moves most. The sign of a shape is arbitrary, so it is
-    taken such that the larger component of that place is positive: a negative size moves it to the other side."""
-    X = mesh.points.copy()
+    taken such that the larger component of that place is positive: a negative size moves it to the other side. ``by``
+    (n_nodes, dim): further ways, as they are (:mod:`toporlogy.fem.mesh.measured`)."""
+    X = mesh.points + (0.0 if by is None else np.asarray(by, float).reshape(mesh.points.shape))
     for shape, size in moves:
         a = np.asarray(shape, float).reshape(X.shape)
         i = int(np.argmax(np.linalg.norm(a, axis=1)))

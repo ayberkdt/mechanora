@@ -1,0 +1,33 @@
+# A wound tube of six carbon plies, twisted and pressed: how hard do its fibres work, what pulls between the plies, and
+# when does the wall buckle? Every ply is a row of cells with directions of its own; angles count from the axis.
+name: layered_tube
+units: {length: mm, force: N}
+part:
+  type: wall
+  line: {type: circle, centre: [0, 0], radius: 30}
+  height: 120
+  n: 24
+  plies:                                                                       # from inside to outside
+    - {thickness: 0.2, angle: 45}
+    - {thickness: 0.2, angle: -45}
+    - {thickness: 0.2, angle: 0}
+    - {thickness: 0.2, angle: 0}
+    - {thickness: 0.2, angle: -45}
+    - {thickness: 0.2, angle: 45}
+mesh: {size: 10, arc: 10, thin: true}
+material:   # carbon IM7/8552 (Camanho et al. 2007, camanho_2007 in docs/kaynakca.md); put your own numbers here
+  orthotropic: {E: [171.42 GPa, 9.08 GPa, 9.08 GPa], nu: [0.32, 0.32, 0.45], G: [5.29 GPa, 5.29 GPa, 3.13 GPa]}
+points: {top: {where: upper, at: [0, 0, 120]}}
+supports: [{type: fixed, where: lower}]
+loads:
+  - {type: point, point: top, force: [0, 0, -30000], moment: [0, 0, 500000]}
+buckling: [{case: load, modes: 2}]
+results:
+  - {stress: s11}
+  - {stress: s22, region: ply3}
+  - {point: top}
+limits:
+  - {buckling: load, lower: 2}
+  - {stress: s11, upper: 1000 MPa, safety: 1.5, where: {z: [20, 100]}}
+  - {joint: shear, between: [ply2, ply3], upper: 40 MPa, average: 5}
+output: {folder: runs}

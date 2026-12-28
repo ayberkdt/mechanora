@@ -636,6 +636,6 @@ def test_fr11_refusals():
     with pytest.raises(ModelError, match="already"):
         twice.hinge(0, 1)
     hinged = Frame(X, m, s, METAL).fix(0).hinge(1, 0, axis=(0, 0, 1)).fix(2, "x y z")
-    with pytest.raises(ValueError, match=r"Frame\.modes"):
-        structural_model(hinged)
-    assert hinged.modes(2)[0][0] > 0
+    slow = hinged.modes(2)[0]                                   # refused by the dynamics until 27 Dec 2026 (FD_D01)
+    assert slow[0] > 0
+    np.testing.assert_allclose(modal_analysis(structural_model(hinged), 2).frequency[:2], slow, rtol=1e-9)

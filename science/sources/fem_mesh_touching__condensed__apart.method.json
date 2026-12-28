@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_touching__condensed__apart",
+ "summary": "τ after so many averaged reflections between y = a − Cτ and the laws of the nodes. Both maps are nonexpansive for a given bound on the friction, so this converges where Newton's method goes round; the",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.touching._Condensed._apart"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-LIONS-MERCIER-1979",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the elastic parts and the laws of the nodes, each alone; from memory; reading: not read"
+  }
+ ]
+}

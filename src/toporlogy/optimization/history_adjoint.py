@@ -22,7 +22,15 @@ iterations (``tol``).
 
 **Memory.** Displacements of all steps are kept. States are kept at every ``every``-th step only; in between they are
 found again by running the law along the known displacements, without any equilibrium iteration, and are equal to the
-last bit. ``every=None`` keeps all states up to :data:`KEEP` bytes and every √N-th above it.
+last bit. ``every=None`` keeps all states up to :data:`KEEP` bytes and every √N-th above it. The digest of the state
+after every step is kept as well (``marks``), and a state that is found again must have it: :class:`StateMismatch` says
+that a law remembers something outside its state.
+
+**Parts** (``docs/foundations/prereg/FD_S07_adjoint_of_parts.md``). A step can hold the body by ``conditions`` (T,
+masters, u0) with u = T z + u0, as :meth:`~toporlogy.fem.mesh.history.HistoryProblem.step` does, and give the material
+``free_strain``. With the reactions on all unknowns the adjoint is lam = r̄ + T x, (TᵀKT)ᵀ x = −Tᵀ(dJ/du + … + Kᵀ r̄).
+:meth:`SolvedHistory.of_part` takes the accepted steps of a :class:`~toporlogy.fem.mesh.part_history.PartHistory`,
+rejected ones left out, and :meth:`SolvedHistory.by_case` gives the derivative by the factor of every load case.
 
 **Where the derivative has two sides.** A quadrature point on the yield surface has two one-sided derivatives; the side
 the calculation took is used. ``near_switch`` counts the points that were within 1e-6 of the yield stress of the other
@@ -52,18 +60,22 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
+import scipy.sparse as sp
 import torch
 
 from toporlogy.core.constitutive import Kinematics, MaterialRequest, TimeStep
+from toporlogy.core.digest import digest
 from toporlogy.core.update_derivative import (DerivativeUnavailable, StateVector, derivative_method,
                                               derivative_parameters, update_derivative)
 from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.assembly import assemble_vector
-from toporlogy.fem.mesh.history import HistoryProblem, StepRejected
+from toporlogy.fem.mesh.history import HistoryProblem, StepRejected, same_both_ways
+from toporlogy.fem.mesh.linear import Factorization
+from toporlogy.fem.mesh.part_history import PartHistory
 from toporlogy.optimization.events import DerivativeRefused
 
-__all__ = ["KEEP", "HistoryGradient", "HistoryResponses", "HistoryStep", "HistoryView", "SolvedHistory", "StepTrace",
-           "end_compliance", "external_work", "point_pnorm"]
+__all__ = ["KEEP", "HistoryGradient", "HistoryResponses", "HistoryStep", "HistoryView", "SolvedHistory",
+           "StateMismatch", "StepTrace", "end_compliance", "external_work", "point_pnorm"]
 
 KEEP = 512 * 1024 ** 2                       # bytes of states kept without checkpoints
 _NEAR = 1e-6                                 # of the yield stress
@@ -71,13 +83,20 @@ _SHARE = 0.25                                # of the strain of a step that one 
 _SHORTEST = 2.0 ** -10                       # part of a step
 
 
+class StateMismatch(RuntimeError):
+    """A state that was found again is not the one of the calculation."""
+
+
 @dataclass(frozen=True)
 class HistoryStep:
-    """One step of a path: its time step, the nodal forces at its end, the prescribed displacements (dofs, values)."""
+    """One step of a path: its time step, the nodal forces at its end, the prescribed displacements (dofs, values), or
+    ``conditions`` (T, masters, u0) in their place, and the ``free_strain`` of the points."""
 
     step: TimeStep
     f_ext: np.ndarray | None = None
     prescribed: tuple[Any, Any] | None = None
+    conditions: tuple[Any, np.ndarray, np.ndarray] | None = None
+    free_strain: np.ndarray | None = None
 
 
 class HistoryView:
@@ -101,7 +120,8 @@ class HistoryView:
         return n % N
 
     def reactions(self, n: int = -1) -> torch.Tensor:
-        """Forces of the supports at the prescribed displacements of step n, in their order."""
+        """Forces of the supports at the prescribed displacements of step n, in their order; with ``conditions`` what
+        they and all other equations put on every unknown."""
         n = self._step(n)
         if n not in self._reactions:
             self._reactions[n] = torch.tensor(self._run.reactions[n], requires_grad=True)
@@ -111,7 +131,8 @@ class HistoryView:
         """Stress of the law at the end of step n (ne, nq, k), without the factor of the cell."""
         n = self._step(n)
         if n not in self._stress:
-            self._stress[n] = torch.tensor(self._run._respond(n).stress.reshape(self._run._shape), requires_grad=True)
+            s = self._run._ours(self._run._respond(n).stress)
+            self._stress[n] = torch.tensor(s.reshape(self._run._shape), requires_grad=True)
         return self._stress[n]
 
     def state(self, name: str, n: int = -1) -> torch.Tensor:
@@ -126,7 +147,7 @@ class HistoryView:
 @dataclass
 class HistoryGradient:
     """Derivatives of one response (module notes): ``loads[n]`` by the nodal forces of step n, ``prescribed[n]`` by the
-    values of its prescribed displacements."""
+    values of its prescribed displacements; with ``conditions`` by u0."""
 
     scale: np.ndarray
     parameters: dict[str, float]
@@ -172,6 +193,10 @@ class SolvedHistory:
         model = problem.model
         if problem.measure != "small":
             raise DerivativeUnavailable(f"{model.name}: gradients of a history are written for small-strain laws")
+        if problem.thin is not None:
+            raise DerivativeUnavailable("gradients of a history are not written for thin cells")
+        if problem.between is not None:
+            raise DerivativeUnavailable("gradients of a history are not written for layers that slide on each other")
         if derivative_method(model) == "differences" and not differences:
             raise DerivativeUnavailable(f"{model.name} offers no exact derivative of its update; differences=True "
                                         "takes it by differences")
@@ -196,22 +221,76 @@ class SolvedHistory:
         self.reactions: list[np.ndarray] = []
         self._kept = {0: problem.store.checkpoint()}
         self._segment: tuple[int, list[dict[str, np.ndarray]]] = (-1, [])
+        self.marks, self.digests = [digest(self._kept[0])], list[str]()                      # of the states; with u
+        self.part: Any = None
+        self._pick: np.ndarray | None = None                             # components of the law that the mesh has
         for n, s in enumerate(self.path):
-            r = problem.step(s.step, s.f_ext, s.prescribed, **options)
+            r = problem.step(s.step, s.f_ext, s.prescribed, conditions=s.conditions, free_strain=s.free_strain,
+                             **options)
             self.u.append(r.u)
-            self.f.append(np.zeros(problem.ndof) if s.f_ext is None else np.asarray(s.f_ext, float).reshape(-1).copy())
+            self.f.append(np.zeros(problem.n_total) if s.f_ext is None else
+                          np.asarray(s.f_ext, float).reshape(-1).copy())
             self.reactions.append(r.reactions)
+            self.marks.append(digest(dict(problem.store.committed)))
+            self.digests.append(digest({"u": r.u, "state": dict(problem.store.committed)}))
             if (n + 1) % self.every == 0 or n + 1 == N:
                 self._kept[n + 1] = problem.store.checkpoint()
         self.cost = problem.cost
 
+    @property
+    def kept_bytes(self) -> int:
+        """Memory of the states and displacements that are kept for the reverse pass."""
+        return sum(v.nbytes for one in self._kept.values() for v in one.values()) + sum(u.nbytes for u in self.u)
+
+    @classmethod
+    def of_part(cls, part: PartHistory, every: int | None = None, **options: Any) -> SolvedHistory:
+        """The accepted steps of ``part`` (:meth:`~toporlogy.fem.mesh.part_history.PartHistory.run` from the unloaded
+        state on) once more, now with what a derivative needs. The states are those of the part: their ``digests`` are
+        the ones that its report has. The options of its run (``tol``, ``max_iter``) have to be given again."""
+        if not part.log or part.settled is not None:
+            raise ValueError("the part has no steps yet" if not part.log else "gradients are not written for stresses "
+                             "before the loads")
+        if part.bolts:
+            raise DerivativeUnavailable("a bolt that keeps its length ties a step to the one before it; gradients are "
+                                        "not written for that")
+        times = [0.0, *(float(q["t"]) for q in part.log)]
+        path = []
+        for a, b in zip(times, times[1:], strict=False):
+            w = part._at(part.courses, b)
+            path.append(HistoryStep(TimeStep(a, b - a), w["f_ext"], None, w["conditions"], w.get("free_strain")))
+        out = cls(part.hp, path, None, every, energy=True, **options)
+        out.part = part
+        return out
+
+    def by_case(self, g: HistoryGradient) -> dict[str, np.ndarray]:
+        """Load case of the part → derivative of the response by the factor of the case at every step (N,); its sum over
+        the steps times the course is the derivative by the size of the case. Cases that heat are left out."""
+        part = self.part
+        if part is None:
+            raise ValueError("this history was not made from a part")
+        L, P = np.array(g.loads), np.array(g.prescribed)
+        return {c: L @ part.dead[:, i] + P @ part.u0[:, i] for i, c in enumerate(part.cases) if i not in part.warm}
+
     # ---------------------------------------------------------------- states along the known displacements
     def _call(self, n: int, state: dict[str, np.ndarray], tangent: bool, u: np.ndarray | None = None
               ) -> tuple[Kinematics, MaterialRequest, Any]:
+        """What the law sees in step n at the displacements ``u``, and what it says, in its own components."""
         p = self.problem
-        kin = Kinematics(p._grad(self.u[n] if u is None else u), "small", p.plane)
+        kin, self._pick, _, _ = p.seen(p._grad((self.u[n] if u is None else u)[:p.ndof]), self.path[n].free_strain)
         request = MaterialRequest(tangent=tangent, step=self.path[n].step)
         return kin, request, p.model.evaluate(kin, None, state, request)
+
+    def _ours(self, v: np.ndarray) -> np.ndarray:
+        """Components of the law (n, m) as those of the mesh (n, k)."""
+        return v if self._pick is None else np.asarray(v[:, self._pick])
+
+    def _its(self, v: np.ndarray) -> np.ndarray:
+        """Components of the mesh (n, k) as those of the law, zero in the others."""
+        if self._pick is None:
+            return v
+        out = np.zeros((len(v), 6))
+        out[:, self._pick] = v
+        return out
 
     def _before(self, n: int) -> dict[str, np.ndarray]:
         """State at the start of step n; the states between two kept ones are found once and held together."""
@@ -222,6 +301,9 @@ class SolvedHistory:
             states = [self._kept[first]]
             for m in range(first, min(first + self.every, len(self.path)) - 1):
                 states.append(self._call(m, states[-1], False)[2].trial_state or {})
+                if digest(states[-1]) != self.marks[m + 1]:
+                    raise StateMismatch(f"the state after step {m + 1} was found again as another one: "
+                                        f"{self.problem.model.name} remembers something that is not in its state")
             self._segment = (first, states)
         return self._segment[1][n - first]
 
@@ -258,35 +340,44 @@ class SolvedHistory:
             d = update_derivative(p.model, kin, old, request, r, self.differences)
             if d.margin is not None:
                 near += int(np.sum(np.abs(d.margin) <= _NEAR))
+            stress = self._ours(r.stress)
             if self.check:
-                soft = self._softens(n, old, r.stress)
+                soft = self._softens(n, old, stress)
                 if len(soft):
                     self.softening[n] = soft
-            held = self.path[n].prescribed
+            held, on = self.path[n].prescribed, self.path[n].conditions
             pd = np.zeros(0, np.int64) if held is None else np.asarray(held[0], np.int64).reshape(-1)
-            free = np.setdiff1d(np.unique(p.cell_dofs), pd)
-            sig = r.stress.reshape(self._shape)
-            K = self._tangent(r.tangent.reshape(*self._shape, p.k))
-            back, lam = [], np.zeros((p.ndof, m))
+            sig = stress.reshape(self._shape)
+            C = r.tangent if self._pick is None else r.tangent[:, self._pick[:, None], self._pick]
+            K = self._tangent(C.reshape(*self._shape, p.k))
+            back, lam = [], np.zeros((p.n_total, m))
             for i, s in enumerate(seeds):
                 zb[i] = zb[i] + s.state(n)
-                e, z0, t = d.vjp(s.stress.get(n), zb[i])
-                back.append((e, z0))
+                e, z0, t = d.vjp(self._its(s.stress[n]) if n in s.stress else None, zb[i])
+                back.append((self._ours(e), z0))
                 gt[i] += t
-                lam[pd, i] = s.reactions.get(n, 0.0)
+                lam[pd if on is None else slice(None), i] = s.reactions.get(n, 0.0)
             rhs = np.stack([s.u[n] + self._collect(e, ones) for s, (e, _) in zip(seeds, back, strict=True)], axis=1)
             rhs += K.T @ lam
-            if len(free):
-                lam[free] = p.factorize(K, free).solve_transpose(-rhs[free])
+            if on is None:
+                free = np.setdiff1d(np.unique(p.cell_dofs), pd)
+                if len(free):
+                    lam[free] = p.factorize(K, free).solve_transpose(-rhs[free])
+            else:
+                T = sp.csr_matrix(on[0])
+                lam += T @ Factorization(same_both_ways(T.T @ (K @ T)), "general").solve_transpose(-(T.T @ rhs))
             del K
             for i in range(m):
                 strain = self._strain(lam[:, i])                                               # B lam (ne, nq, k)
-                e2, z2, t = d.vjp((strain * self._dVs[:, :, None]).reshape(-1, p.k), None)
+                e2, z2, t = d.vjp(self._its((strain * self._dVs[:, :, None]).reshape(-1, p.k)), None)
                 zb[i] = back[i][1] + z2
                 gt[i] += t
                 gw[i] = gw[i] + np.einsum("eqk,eqk,eq->e", strain, sig, p.dV)
                 loads[i].append(seeds[i].loads[n] - lam[:, i])
-                prescribed[i].append((seeds[i].u[n] + self._collect(back[i][0] + e2, ones))[pd])
+                by_u = seeds[i].u[n] + self._collect(back[i][0] + self._ours(e2), ones)
+                if p.added is not None:
+                    by_u += p.added.T @ lam[:, i]
+                prescribed[i].append(by_u[pd] if on is None else by_u)
         for n in sorted(self.softening):
             found = self.trace(n, self.softening[n])
             if not found.continuous:
@@ -300,8 +391,8 @@ class SolvedHistory:
     def _softens(self, n: int, old: dict[str, np.ndarray], stress: np.ndarray) -> np.ndarray:
         """Points where the stress falls while the strain grows in step n (module notes)."""
         p = self.problem
-        before = self.u[n - 1] if n else np.zeros(p.ndof)
-        ds = stress - self._call(n, old, False, before)[2].stress
+        before = self.u[n - 1] if n else np.zeros(p.n_total)
+        ds = stress - self._ours(self._call(n, old, False, before)[2].stress)
         de = self._strain(self.u[n] - before).reshape(ds.shape)
         size = np.linalg.norm(ds, axis=1) * np.linalg.norm(de, axis=1)
         floor = 1e-12 * float(np.abs(stress).max(initial=0.0)) * float(np.abs(self._strain(self.u[n])).max(initial=0.0))
@@ -313,9 +404,14 @@ class SolvedHistory:
         p = copy.copy(self.problem)                                   # shares the mesh; what a run changes is replaced
         p.on_outside = "ignore"
         s = self.path[n]
-        t, u0 = s.step, self.u[n - 1] if n else np.zeros(p.ndof)
-        f0 = self.f[n - 1] if n else np.zeros(p.ndof)
+        t, u0 = s.step, self.u[n - 1] if n else np.zeros(p.n_total)
+        f0 = self.f[n - 1] if n else np.zeros(p.n_total)
         pd = np.zeros(0, np.int64) if s.prescribed is None else np.asarray(s.prescribed[0], np.int64).reshape(-1)
+        old = self.path[n - 1] if n else HistoryStep(t)
+        moved = None if s.conditions is None else (
+            np.zeros(p.n_total) if old.conditions is None else old.conditions[2], s.conditions[2])
+        warm = None if s.free_strain is None else (
+            0.0 * s.free_strain if old.free_strain is None else old.free_strain, s.free_strain)
 
         def change(du: np.ndarray) -> float:
             e = np.abs(self._strain(du).reshape(-1, p.k))
@@ -330,8 +426,11 @@ class SolvedHistory:
             p.u = u.copy()
             p.store.restore(z)
             T = (None, None) if hot is None else (hot[0] + b * hot[1], hot[0] + a * hot[1])
-            r = p.step(TimeStep(t.t + a * t.dt, (b - a) * t.dt, *T), f0 + b * (self.f[n] - f0),
-                       (pd, u0[pd] + b * (self.u[n] - u0)[pd]), **self.options)
+            how: dict[str, Any] = {"prescribed": (pd, u0[pd] + b * (self.u[n] - u0)[pd])} if moved is None else {
+                "conditions": (*s.conditions[:2], moved[0] + b * (moved[1] - moved[0]))}               # type: ignore
+            if warm is not None:
+                how["free_strain"] = warm[0] + b * (warm[1] - warm[0])
+            r = p.step(TimeStep(t.t + a * t.dt, (b - a) * t.dt, *T), f0 + b * (self.f[n] - f0), **how, **self.options)
             return r.u, p.store.checkpoint()
         a, size, u, z = 0.0, 0.2, u0, self._before(n)
         worst = StepTrace(n, True, 0.0, 0.0, 0.0)
@@ -356,14 +455,17 @@ class SolvedHistory:
         p, nloc = self.problem, self.problem.cell_dofs.shape[1]
         Ke = np.empty((p.ne, nloc, nloc))
         for s in p._cell_blocks():
-            Ke[s] = kn.btcb(kn.strain_matrix(p.geom.dNdx[s]), C[s], self._dVs[s])
-        return p.pattern.assemble(Ke).tocsr()
+            Ke[s] = kn.btcb(p._strain_matrix(s), C[s], self._dVs[s])
+        K = p.pattern.assemble(Ke).tocsr()
+        if p.extra:
+            K.resize((p.n_total, p.n_total))
+        return K if p.added is None else sp.csr_matrix(K + p.added)
 
     def _strain(self, u: np.ndarray) -> np.ndarray:
         p = self.problem
         out = np.empty(self._shape)
         for s in p._cell_blocks():
-            out[s] = np.einsum("eqkj,ej->eqk", kn.strain_matrix(p.geom.dNdx[s]), u[p.cell_dofs[s]])
+            out[s] = np.einsum("eqkj,ej->eqk", p._strain_matrix(s), u[p.cell_dofs[s]])
         return out
 
     def _collect(self, e: np.ndarray, weight: np.ndarray) -> np.ndarray:
@@ -371,8 +473,8 @@ class SolvedHistory:
         p, v = self.problem, e.reshape(self._shape)
         fe = np.empty(p.cell_dofs.shape)
         for s in p._cell_blocks():
-            fe[s] = kn.bts(kn.strain_matrix(p.geom.dNdx[s]), v[s], weight[s])
-        return assemble_vector(p.ndof, p.cell_dofs, fe)
+            fe[s] = kn.bts(p._strain_matrix(s), v[s], weight[s])
+        return np.concatenate([assemble_vector(p.ndof, p.cell_dofs, fe), np.zeros(p.extra)])
 
 
 class _Seeds:
@@ -388,7 +490,7 @@ class _Seeds:
         if value.ndim or not value.requires_grad:
             raise ValueError("a response is one number that depends on what the view offers")
         g = torch.autograd.grad(value, [t for _, _, t in leaves], allow_unused=True)
-        self.u, self.loads, self.scale = np.zeros((N, p.ndof)), np.zeros((N, p.ndof)), np.zeros(p.ne)
+        self.u, self.loads, self.scale = np.zeros((N, p.n_total)), np.zeros((N, p.n_total)), np.zeros(p.ne)
         self.reactions: dict[int, np.ndarray] = {}
         self.stress: dict[int, np.ndarray] = {}
         self._state: dict[int, dict[str, np.ndarray]] = {}

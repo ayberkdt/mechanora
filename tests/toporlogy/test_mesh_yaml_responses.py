@@ -182,7 +182,7 @@ REFUSED: dict[str, tuple[dict[str, Any], str, str]] = {
     "frequency without modal": (one(FREQUENCY), "constraints.0.response", "needs physics modal"),
     "rho without modal": (plane(material={"rho": 2.0}), "material.rho", "without physics modal"),
     "negative rho": (plane(physics="modal", material={"rho": -2.0}), "material.rho", "> 0"),
-    "objective": (plane(objective="robust_compliance"), "objective", "robust_compliance"),
+    "objective": (plane(objective="fail_safe_compliance"), "objective", "fail_safe_compliance"),
     "constraint": (one("grey_level"), "constraints.0.response", "grey_level"),
     "maximize": (plane(objective={"type": "maximize", "response": "compliance"}), "objective.response", "maximize"),
     "no bound": (one("compliance", objective="volume"), "constraints.0.upper", "no default bound"),
@@ -221,3 +221,14 @@ def test_my5_gcmma_with_a_stress_limit() -> None:
     print(f"MY5: volume {r.history['f0'][0]:.3f} to {r.objective:.3f}, stress {list(r.constraint_values.values())[0]:.4f}, "
           f"{r.iterations} iterations")
     assert r.feasible and r.objective < r.history["f0"][0]
+
+
+@pytest.mark.parametrize("asked", [{"objective": "robust_compliance"}, {"constraints": [{"response": "dilated_volume", "upper": 0.5}]}])
+def test_a_robust_design_needs_a_projection_on_a_mesh_too(asked: dict[str, Any]) -> None:
+    """On the grid a file without one is refused when it is built; on a mesh only the first evaluation said so (found when the matrix
+    of unsupported combinations was tested again at gate G6)."""
+    raw = plane(**asked)
+    with pytest.raises(ConfigError, match=r"robust realisations need a heaviside_projection link"):
+        build_setup(raw)
+    raw["chain"].append({"type": "heaviside_projection", "beta": 1.0})
+    assert build_setup(raw).study.constraints

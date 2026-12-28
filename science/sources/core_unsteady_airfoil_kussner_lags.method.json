@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_unsteady_airfoil_kussner_lags",
+ "summary": "e^{−s} S(s), the lift in a gust that meets the leading edge, as a sum of ``terms`` decays.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.unsteady_airfoil.kussner_lags"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-KUSSNER-1936",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the lift in a gust with a sharp edge; the integral is derived in the notes; reading: not read"
+  }
+ ]
+}

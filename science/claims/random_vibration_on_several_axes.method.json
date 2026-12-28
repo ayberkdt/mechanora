@@ -97,15 +97,15 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.random_vibration_on_several_axes_1",
-   "kind": "analytic",
-   "description": "Gaussian and stationary",
+   "id": "A.gaussian_and_stationary",
+   "kind": "empirical",
+   "description": "The random loads are Gaussian and stationary. Otherwise: Peaks, crossings and fatigue lives depend on the tails; loads with more peaks than a Gaussian one do more damage.",
    "checker": null
   },
   {
-   "id": "A.random_vibration_on_several_axes_2",
+   "id": "A.linear_vibration",
    "kind": "analytic",
-   "description": "linear",
+   "description": "The motion is so small, and the damping such, that the response is proportional to the load. Otherwise: Peaks bend over, frequencies depend on the amplitude, and responses to several loads do not add up.",
    "checker": null
   }
  ],

@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.solvers_gyroscopic_whirl_count",
+ "summary": "Number of frequencies of M ẍ + G ẋ + K x = 0 in (0, ``omega``), G skew; K must be positive definite (module notes).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.gyroscopic.whirl_count"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-WITTRICK-WILLIAMS-1971",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "counting by the negative pivots of the dynamic stiffness; the extension to gyroscopic terms is derived in the module notes and tested; reading: not read"
+  }
+ ]
+}

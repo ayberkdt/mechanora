@@ -1,0 +1,25 @@
+# A beam of concrete with a sawn notch on two supports, pressed down in the middle: what does it carry until it
+# breaks, and how does it break? The crack finds its own way, and the load follows it, also where a real beam would
+# snap. Strength and fracture energy are examples; they come from tests of beams like this one.
+name: notched_beam
+units: {length: mm, force: N}
+part:
+  type: drawing
+  outline:
+    type: polygon
+    points: [[0, 0], [10, 0], [30, 0], [370, 0], [390, 0], [400, 0], [400, 100], [210, 100], [190, 100], [0, 100]]
+    names: ["", left, "", right, "", "", "", stamp, "", end]
+  lines: {notch: [[200, 0], [200, 30]]}
+plane: stress
+thickness: 100
+mesh: {size: 20, near: {notch: 4}}
+material: {E: 30 GPa, nu: 0.2, fracture: {strength: 3 MPa, energy: 0.1 N/mm}}
+cracks: {notch: {face: notch}}
+supports:
+  - {type: fixed, where: left, components: y}
+  - {type: fixed, where: right, components: y}
+  - {type: fixed, where: {x: 0, y: 100}, components: x, name: guide}
+loads: {press: [{type: force, where: stamp, force: [0, -1 kN]}]}
+breaking: [{case: press, width: 6 mm, until: 0.05}]
+limits: [{breaking: press, lower: 2, safety: 1.5}]
+output: {folder: runs}

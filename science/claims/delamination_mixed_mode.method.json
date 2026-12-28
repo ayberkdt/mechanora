@@ -64,21 +64,21 @@
  ],
  "conditions": [
   {
-   "id": "A.delamination_mixed_mode_1",
+   "id": "A.plane_strain",
    "kind": "analytic",
-   "description": "plane strain",
+   "description": "Nothing moves across the plane of the model (plane strain). Otherwise: At the free edges of a specimen the state is between plane strain and plane stress.",
    "checker": null
   },
   {
-   "id": "A.delamination_mixed_mode_2",
-   "kind": "analytic",
-   "description": "the crack stays in its layer",
+   "id": "A.crack_in_its_layer",
+   "kind": "intended_use",
+   "description": "The crack stays in its layer. Otherwise: Fibres that bridge it, or a jump into the next layer, change the energy it needs.",
    "checker": null
   },
   {
-   "id": "A.delamination_mixed_mode_3",
-   "kind": "analytic",
-   "description": "bilinear law",
+   "id": "A.bilinear_law",
+   "kind": "empirical",
+   "description": "The interface pulls with a force that grows and falls along two straight lines. Otherwise: The energy decides the load of a long crack; the shape of the law matters for short ones and for thick adhesives.",
    "checker": null
   }
  ],

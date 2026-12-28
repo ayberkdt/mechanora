@@ -27,7 +27,7 @@ import torch
 
 from toporlogy.fem.dynamics_newmark import NewmarkPhysics
 from toporlogy.fem.transient_heat import TransientHeatPhysics
-from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.responses import EvalContext, Meaning, Response
 
 __all__ = ["DynamicCompliance", "TransientThermalCompliance", "time_weights"]
 
@@ -48,6 +48,7 @@ class TransientThermalCompliance(Response):
 
     name = "transient_thermal_compliance"
     needs = frozenset({"history"})
+    meaning = Meaning("power*temperature")
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
         ph = ctx.physics
@@ -69,6 +70,7 @@ class DynamicCompliance(Response):
 
     name = "dynamic_compliance"
     needs = frozenset({"history"})
+    meaning = Meaning("energy")
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
         ph = ctx.physics
