@@ -79,7 +79,8 @@ def test_l2b_indefinite_solvers() -> None:
     assert np.linalg.norm(b - A @ x) / np.linalg.norm(b) <= 1e-14
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered L2c FAILED on the first run: Factorization(A, 'spd') "
+@pytest.mark.xfail(strict=True, raises=pytest.fail.Exception,
+                   reason="pre-registered L2c FAILED on the first run: Factorization(A, 'spd') "
                    "(direct-splu) solved the indefinite 6x6 block matrix without an error (relative residual "
                    "9.3e-17, the solution correct to 2.2e-16); the SPD path does not detect indefiniteness")
 def test_l2c_spd_path_does_not_return_silently_on_indefinite() -> None:

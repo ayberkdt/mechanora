@@ -3387,6 +3387,13 @@
    "backend": "raporların ortamı (Python 3.11, NumPy 1.26, SciPy 1.12)",
    "covers": "F gösteriminin küçük boyunun başka sürümlerle aynı sayıyı %5 içinde vermesi: koşu yineleme sayısıyla bitiyor, yuvarlama hataları onu başka bir tasarıma götürüyor. Raporun sürümlerinde eşiklerin tümü aranır, başka sürümlerde tutmayan eşik xfail olarak raporlanır",
    "status_when_skipped": "XFAIL (raporlanır)"
+  },
+  {
+   "file": "tests/toporlogy/test_sweep_post.py",
+   "site": "needs_gmsh = [pytest.mark.gmsh, pytest.mark.skipif(importlib.util.find_spec(\"gmsh\") is None, reason=\"gmsh not installed\")]",
+   "backend": "gmsh",
+   "covers": "taramadaki iki parçanın (r1_cantilever, r2_mbb) ikinci dereceden dörtyüzlülerle yeniden hesabı",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }

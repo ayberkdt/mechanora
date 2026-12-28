@@ -140,7 +140,8 @@ def test_ZC02_lift_off_rigid_motion():
 
 
 # --------------------------------------------------------------------------------------------------------- ZC03
-@pytest.mark.xfail(strict=True, reason="ASM_Z13 run 1 (test design): the dual NNLS reference needs K_ff^-1, but the "
+@pytest.mark.xfail(strict=True, raises=(AssertionError, np.linalg.LinAlgError),
+                   reason="ASM_Z13 run 1 (test design): the dual NNLS reference needs K_ff^-1, but the "
                    "beam held only by contact floats vertically and rotates without it, so K_ff is singular (Cholesky "
                    "fails in 3-D, returns a meaningless inverse in 2-D); post hoc ZC03b (KKT certificate)")
 @pytest.mark.parametrize("element", ["Q4", "Q9", "H8"])

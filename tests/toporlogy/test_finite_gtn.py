@@ -9,7 +9,7 @@ import pytest
 from scipy.linalg import expm
 from scipy.optimize import brentq
 
-from toporlogy.core.constitutive import InadmissibleState, MaterialRequest, TimeStep
+from toporlogy.core.constitutive import InadmissibleState, MaterialRequest, ReturnMappingFailure, TimeStep
 from toporlogy.core.finite_plasticity import FiniteGTNHencky, FiniteJ2Hencky
 from toporlogy.core.porous_plasticity import GTN
 from toporlogy.fem.mesh.history import HistoryProblem
@@ -209,14 +209,16 @@ def test_DF06_consistency_plastic_volume_change_and_refusals():
 
 
 # --------------------------------------------------------------------------------------------------------- DF07
-@pytest.mark.xfail(strict=True, reason="ASM D2b run 1, pre-registered check failed (test design): the reference "
+@pytest.mark.xfail(strict=True, raises=ValueError,
+                   reason="ASM D2b run 1, pre-registered check failed (test design): the reference "
                    "brentq call used rtol = 4e-16, below scipy's minimum 4 eps = 8.9e-16, so it raised ValueError "
                    "before any comparison; post hoc DF07b uses rtol = 1e-15 with the same thresholds")
 def test_DF07_homogeneous_fe_uniaxial_bar_against_stress_controlled_material_point():
     fe_bar("DF07", 4e-16)
 
 
-@pytest.mark.xfail(strict=True, reason="ASM D2b run 3, pre-registered check failed (test design): the fixed brentq "
+@pytest.mark.xfail(strict=True, raises=ReturnMappingFailure,
+                   reason="ASM D2b run 3, pre-registered check failed (test design): the fixed brentq "
                    "bracket end lateral stretch 0.95 asks the model for a 5 % lateral strain jump from the committed "
                    "reference state, where the GTN local solve does not converge (ReturnMappingFailure in the "
                    "reference, not in the FE); post hoc DF07c brackets around the previous lateral stretch")

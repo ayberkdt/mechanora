@@ -12,6 +12,7 @@ docs/olcumler/robustness.json).
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import time
@@ -397,9 +398,14 @@ KNOWN_GATE_FAILURES = {
 }
 
 
+NEEDS_GMSH = ("r1_cantilever", "r2_mbb")                      # solved again with quadratic tetrahedra
+needs_gmsh = [pytest.mark.gmsh, pytest.mark.skipif(importlib.util.find_spec("gmsh") is None, reason="gmsh not installed")]
+"""Without these marks the two broke where gmsh is not installed, and counted as the misses that they are registered for."""
+
+
 def _gated(names: list[str]) -> list[Any]:
-    return [pytest.param(n, marks=pytest.mark.xfail(reason=KNOWN_GATE_FAILURES[n], strict=True))
-            if n in KNOWN_GATE_FAILURES else n for n in names]
+    known = {n: [pytest.mark.xfail(reason=why, strict=True)] for n, why in KNOWN_GATE_FAILURES.items()}
+    return [pytest.param(n, marks=known.get(n, []) + needs_gmsh * (n in NEEDS_GMSH)) for n in names]
 
 
 @pytest.mark.parametrize("name", FAST)
@@ -423,6 +429,6 @@ def test_sweep_post_analytic(name):
 @pytest.mark.timeout(5400)                                    # optimisation + finalize + two gmsh/T10 solves
 @pytest.mark.parametrize("name", _gated(list(REAL)))
 def test_sweep_post_real(name):
-    o = evaluate(REAL[name](), t10=name in ("r1_cantilever", "r2_mbb"))
+    o = evaluate(REAL[name](), t10=name in NEEDS_GMSH)
     print("\n" + _line(o) + (f"\n  T10 {o['t10']}" if "t10" in o else ""))
     assert not gate_failures(o), gate_failures(o)

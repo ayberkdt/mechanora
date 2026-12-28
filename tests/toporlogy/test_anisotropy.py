@@ -242,7 +242,8 @@ def test_p9c_derivatives_near_the_admissible_boundary(nu: float) -> None:
 
 
 # ============================================================================================== P10 Cholesky chart
-@pytest.mark.xfail(strict=True, reason="pre-registered P10 FAILED on the first run. (a) 'Cholesky passes': 37 of the "
+@pytest.mark.xfail(strict=True, raises=np.linalg.LinAlgError,
+                   reason="pre-registered P10 FAILED on the first run. (a) 'Cholesky passes': 37 of the "
                    "1000 theta fail np.linalg.cholesky of the floating-point Mandel matrix L L^T (all 37 from the "
                    "N(0, 10) group, condition numbers 7.6e16 .. 1e35): SPD in exact arithmetic is not SPD in float64 "
                    "once cond > 1/eps. (b) roundtrip <= 1e-12: worst 3.1e-8 (N(0, 2) group, cond up to 2.4e11), "

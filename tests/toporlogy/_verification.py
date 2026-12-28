@@ -87,6 +87,15 @@ def backend_status() -> dict[str, dict[str, Any]]:
 COLLECTED: list[dict[str, Any]] = []
 
 
+def missed_by_comparison(items: list[Any]) -> None:
+    """A registered miss is a number beside its limit and not a test that broke: an xfail marker without ``raises`` gets
+    AssertionError, so that any other exception fails the test. A miss that is an exception names it in its marker."""
+    import pytest
+    for i in items:
+        i.own_markers[:] = [pytest.mark.xfail(*m.args, **{"raises": AssertionError, **m.kwargs}).mark
+                            if m.name == "xfail" else m for m in i.own_markers]
+
+
 def item_record(item: Any) -> dict[str, Any]:
     strict_default = bool(item.config.getini("xfail_strict"))
     xf = [{"strict": bool(m.kwargs.get("strict", strict_default)), "reason": str(m.kwargs.get("reason", ""))}
