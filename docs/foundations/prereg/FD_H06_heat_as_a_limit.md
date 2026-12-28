@@ -52,3 +52,13 @@ A free part that buckles because of its heat. A stress at the end of a long warm
 ## Not here
 
 Derivatives through contact or plasticity. Temperature-dependent properties. Rainflow counting inside the optimisation. Fluid–structure design (optional in the plan).
+
+## Added after the first run, before its own first run
+
+The frame of TR2 is a grid with cells cut out. The solver of the thermal problems (`GridSPD`) stopped there with "Factor is exactly singular": nodes that belong to no cell were unknowns of it. The same happened from a file with any domain that has a hole (`csg`, `stl`) and thermal stress. Such nodes are no unknowns now, and a load on one is refused by name.
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| TR9 | plate with a round hole, cells cut out: all derivatives of TR3, steady, in time and with even heat; a load on a node without material | 1e-5; a named error | the plan |
+
+In TR4 the heat is given in the volume now. On an edge the grid gives every node the same share, corners too, and the other model shares by length; the first run compared the two ways to share (31 %, 14 % and 7 % at the corner), not the solvers.

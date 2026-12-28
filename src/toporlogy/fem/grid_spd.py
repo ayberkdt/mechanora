@@ -5,7 +5,8 @@
 solves; :meth:`GridSPD.solve` is a torch autograd function with derivatives with respect to the coefficients
 (dc_{m,e} = −λ_eᵀ K_m⁰ u_e) and the right-hand side (λ). ``KE`` is one matrix (nloc, nloc) with coefficients (n_el,)
 or a stack (n_mats, nloc, nloc) with coefficients (n_mats, n_el). The factorisation of the last coefficients is
-kept, so repeated solves with the same matrix (time steps) factorise once.
+kept, so repeated solves with the same matrix (time steps) factorise once. Unknowns of nodes without any cell (holes of
+the part) are no unknowns: they stay zero, and a load on one of them is refused.
 """
 from __future__ import annotations
 
@@ -70,7 +71,9 @@ class GridSPD:
             raise ValueError(f"KE must be (nloc, nloc) or (n_mats, nloc, nloc), got {self.KE.shape}")
         self._KEs = self.KE if self.KE.ndim == 3 else self.KE[None]
         self.fixed = np.unique(np.asarray(fixed, np.int64))
-        self.free = np.setdiff1d(np.arange(self.n), self.fixed)
+        attached = np.unique(self.edof)
+        self.free = np.setdiff1d(attached, self.fixed)
+        self.loose = np.setdiff1d(np.arange(self.n), np.union1d(attached, self.fixed))
         self.values = np.broadcast_to(np.asarray(values, float), self.fixed.shape).copy()
         nl = self.edof.shape[1]
         self._rows = np.repeat(self.edof, nl, axis=1).ravel()
@@ -96,6 +99,8 @@ class GridSPD:
             raise ValueError(f"right-hand side must have {self.n} entries, got {rhs.shape}")
         if not (np.isfinite(c).all() and np.isfinite(rhs).all()):
             raise ValueError("coefficients and right-hand side must be finite")
+        if self.loose.size and np.any(rhs[self.loose]):
+            raise ValueError(f"loads on {np.count_nonzero(rhs[self.loose])} unknowns of nodes without material")
         if self._cache is not None and np.array_equal(self._cache[0], c):
             _, lu, Kfx = self._cache
         else:

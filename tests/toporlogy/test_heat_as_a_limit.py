@@ -1,6 +1,6 @@
 """Thermal buckling, starts and stops, and warming up as limits of a design; the returned part by other solvers.
 
-Registered in docs/foundations/prereg/FD_H06_heat_as_a_limit.md (TR1 to TR8)."""
+Registered in docs/foundations/prereg/FD_H06_heat_as_a_limit.md (TR1 to TR9)."""
 from __future__ import annotations
 
 import copy
@@ -101,7 +101,7 @@ def test_tr2_a_heated_frame_with_a_load():
     for f in (1, 2):
         mask = np.ones((60 * f, 24 * f), bool)
         mask[6 * f:54 * f, 4 * f:20 * f] = False
-        d = Domain((60 * f, 24 * f), h=1.0 / f, active=mask)
+        d = Domain((60 * f, 24 * f), h=1.0 / f, frac=mask.astype(float))
         ends = np.concatenate([nodes_at(d, 0, 0.0), nodes_at(d, 0, 60.0)])
         F = np.zeros((d.ndof, 1))
         X = d.node_coords()
@@ -110,11 +110,10 @@ def test_tr2_a_heated_frame_with_a_load():
         out.append(1.0 / factors(d, np.r_[2 * ends, 2 * ends + 1], a, dT, F)[:2])
         if f == 2:
             m = quadratic(simplices(Mesh.from_domain(d))[0])
-            e = ElasticModel(m, Elastic(1.0, 0.3, alpha=a)).temperature(dT)
+            m.node_sets["top"] = np.flatnonzero((np.abs(m.points[:, 1] - 24.0) < 1e-9)
+                                                & (np.abs(m.points[:, 0] - 30.0) < 2.0 + 1e-9))
+            e = ElasticModel(m, Elastic(1.0, 0.3, alpha=a)).temperature(dT).force("top", [0.0, -2e-4])
             e.fix(lambda X: X[:, 0] < 1e-9).fix(lambda X: X[:, 0] > 60.0 - 1e-9)
-            k = m.nodes_where(lambda X: (np.abs(X[:, 1] - 24.0) < 1e-9) & (np.abs(X[:, 0] - 30.0) < 2.0 + 1e-9))
-            for j in k:
-                e.force(np.array([j]), [0.0, -2e-4 / len(k)])
             other = buckling(e.solve(), n=2).factors
     last = out[1] + (out[1] - out[0]) / 3.0
     print("TR2 frame", out, "in the limit", last, "T6", other, last / other - 1)
@@ -170,6 +169,36 @@ def test_tr3_derivatives(how):
         assert c.error < 1e-5 and c.verdict in ("as described", "wrong derivative")
 
 
+@pytest.mark.parametrize("how", ["steady", "in time", "even heat"])
+def test_tr9_a_part_with_a_hole(how):
+    """Cells that are cut out of the grid leave nodes behind that belong to nothing."""
+    raw = copy.deepcopy(HOT if how != "in time" else in_time(HOT))
+    raw["domain"] = {"type": "csg", "h": 1.0, "shapes": [
+        {"type": "box", "lo": [0, 0], "hi": [16, 8]}, {"type": "ball", "center": [8, 4], "radius": 2.2, "op": "cut"}]}
+    if how == "even heat":
+        raw["physics"] = {"type": "thermoelastic", "alpha": 2e-3, "delta_T": 20.0}
+        raw["constraints"].pop()
+    st = study_from_dict(raw)
+    assert (st.domain.frac == 0.0).sum() >= 8 and len(st.physics.te.mech.loose) > 0
+    x = np.random.default_rng(3).uniform(0.3, 1.0, st.n_var)
+    for c in check_responses(st, x, directions=2, span=2e-2):
+        print("TR9", how, c.name, c.value, c.error, c.order, c.verdict)
+        assert c.error < 1e-5 and c.verdict in ("as described", "wrong derivative")
+
+
+def test_tr9_a_load_beside_the_material():
+    from toporlogy.fem.grid_spd import GridSPD
+    frac = np.ones((4, 4))
+    frac[:2] = 0.0
+    d = Domain((4, 4), frac=frac)
+    te = ThermoElastic(d, 2 * nodes_at(d, 0, 4.0), 1e-3)
+    assert isinstance(te.mech, GridSPD) and len(te.mech.loose) == 20
+    F = np.zeros((d.ndof, 1))
+    F[0] = 1.0
+    with pytest.raises(ValueError, match="loads on 1 unknowns of nodes without material"):
+        ThermoElasticPhysics(te, np.zeros(d.nn)).solve(torch.ones(8, dtype=torch.float64), F)
+
+
 # ------------------------------------------------------------------------------------------------ TR4
 def test_tr4_a_long_time():
     raw = in_time(HOT)
@@ -188,12 +217,16 @@ def test_tr4_against_the_other_solvers():
     d = Domain((24, 10), h=1.0)
     raw = in_time(HOT)
     raw["domain"]["shape"] = [24, 10]
+    heat = raw["physics"]["heat"]                              # heat in the volume: shares of single nodes are no limit
+    heat.pop("power"), heat.pop("source")
+    heat["source_density"] = 0.025
     raw["physics"]["heat"]["time"].update(dt=0.5, steps=200, at=[5.0, 25.0, 100.0], theta=0.5)
     st = study_from_dict(raw)
     U = st.context(torch.ones(240, dtype=torch.float64), True).U.detach().numpy()
     m = quadratic(simplices(Mesh.from_domain(d))[0])
-    h = HeatModel(m, 1.0, capacity=1.0).held("left" if "left" in m.node_sets else (lambda X: X[:, 0] < 1e-9), 0.0)
-    h.flux(lambda X: X[:, 0] > 24.0 - 1e-9, 6.0 / 10.0)
+    m.node_sets["tip"] = np.array([int(np.argmin(np.linalg.norm(m.points - [24.0, 5.0], axis=1)))])
+    h = HeatModel(m, 1.0, capacity=1.0).held(lambda X: X[:, 0] < 1e-9, 0.0)
+    h.source(0.025)
     got = h.march(0.0, 0.5, {"a": 5.0, "b": 25.0, "c": 100.0})
     X = d.node_coords()
     from scipy.spatial import cKDTree
@@ -203,7 +236,7 @@ def test_tr4_against_the_other_solvers():
         T = got.states[key].T
         off_T.append(np.abs(U[d.ndof:, c] - T[here]).max() / np.abs(T).max())
         e = ElasticModel(m, Elastic(100.0, 0.3, alpha=2e-3)).fix(lambda X: X[:, 0] < 1e-9).temperature(T)
-        e.force(np.array([int(np.argmin(np.linalg.norm(m.points - [24.0, 5.0], axis=1)))]), [0.0, -0.1])
+        e.force("tip", [0.0, -0.1])
         u = e.solve().U[:, 0].reshape(-1, 2)[here]
         far = X[:, 0] < 22.0                                                      # a force on one node has no limit there
         off_u.append(np.abs(U[:d.ndof, c].reshape(-1, 2) - u)[far].max() / np.abs(u).max())
