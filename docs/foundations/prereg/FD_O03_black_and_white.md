@@ -36,14 +36,14 @@ Written after studies, not blind. Seen: a disc of radius 0.7 in triangles, area 
 | CU2 | shape number of the worst cell of the 40 | above 0.02 | there is no proof; below it the solution suffers |
 | CU3 | faces: area of each named face of a box after the cut against the closed form on the face | 1e-12 without moving | the same formula in one dimension less |
 | CU4 | linear displacements on a cut mesh, T6 and T10 with curved faces | 1e-10 | patch test |
-| CU5 | two discs that touch in a vertex: pieces; `one`, `largest`, `all`; an empty part | 2; refused, half the area, all; refused | |
+| CU5 | two discs that touch in a vertex: pieces; `one`, `largest`, `all`; an empty part | 2; refused, half the area, all; refused | two equal discs |
 | BW1 | a step in the density on cells whose size changes 4 : 1 there: filtered value at the step | by volume within 0.03 of 1/2; without it off by more than 0.1 | the first moment of the cone |
 | BW2 | robust compliance and dilated volume on a mesh, derivative by the design | 1e-6 | the plan |
 | BW3 | half a beam on squares and on drawn triangles of two sizes, the same walls of 2.4: grey inside; volume of the part; pieces | below 5 %; at most 2 % above the limit; one | the plan; the threshold fixes no volume |
 | BW3 | the same: compliances of the two parts; their common area over their joint area | within 4 %; above 0.85 | two local optima of one problem |
 | BW3 | thinnest wall and narrowest gap, first percentile of the area | above 2.4 less one cell | a nominal size, one cell more or less (`robust.py`) |
 | BW4 | the part of BW3 in CalculiX: displacement at the load | 1e-3 | the same mesh |
-| BW5 | the drawn hook with a hole for a pin and a ring to keep | the ring is there, the load finds the pin, one piece, limit of the volume holds within 2 % | |
+| BW5 | the drawn hook with a hole for a pin and a ring to keep | the ring is there, the load finds the pin, one piece, limit of the volume holds within 2 % | as BW3 |
 | BW6 | cantilever in space on hexahedra, walls of 3 cells: grey inside, one piece, volume, compliance against the densities | below 5 %; one; 3 %; 10 % | coarse cells |
 | BW7 | the example from the file: exit code 0; with `within` so small that the volume misses its limit: exit code 1; wrong keys | named errors | |
 
@@ -70,6 +70,8 @@ The fields of CU2 were negative everywhere on some meshes; they now are positive
 | BW8 | a right side of 1e-310 and one of 1e-250 beside an ordinary one | 1e-8 of the solution for the scaled ones | denormal numbers have few digits |
 
 The median of the fields of CU2 is the value of one node, so that a cell of 1e-9 of its size was cut off there and dropped, as it should be; the fields are shifted by 0.0137 for the comparison with the closed form. BW5 looks for the middles of the ring's cells in the part, because the vertices between the ring and the rest are moved at the end.
+
+The reasons of CU5 and BW5 were missing in the registered table and were filled in when the slice was closed; no limit was touched.
 
 ## Result
 

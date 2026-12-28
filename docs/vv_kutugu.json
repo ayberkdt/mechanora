@@ -3282,6 +3282,13 @@
    "backend": "scikit-fem",
    "covers": "çevreye ışıyan düzensiz üçgen ağ",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_black_and_white.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx, sistem paketi)",
+   "covers": "BW4: dönen parça CalculiX'te",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }
