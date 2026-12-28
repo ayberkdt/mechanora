@@ -1,5 +1,5 @@
-"""Progressive damage of a laminate in its plane on a finite element mesh: crack bands of every ply, and the tensile
-strength of a strip with a hole.
+"""Progressive damage of a laminate in its plane on a finite element mesh: crack bands of every ply, and the strength
+of a strip with a hole in tension and in compression.
 
 The law is :class:`~toporlogy.core.ply_damage.LaminateDamage`, the solution that of
 :class:`~toporlogy.fem.mesh.history.HistoryProblem` with ``plane="stress"``. Bending, delamination and free-edge
@@ -35,6 +35,11 @@ even the strength of the laminate without one: that follows from the plies (:fun
 Against nine measured strengths of IM7/8552 the errors are −1 to +10 % for holes from 3 to 25 mm. A hole smaller than
 twice the height of the band is not resolved: the band averages the stress peak away, +14 % for 2 mm. This case gives a
 warning (``docs/foundations/prereg/SD3_ply_damage.md``).
+
+**In compression** (``compression=True``, ``docs/foundations/prereg/FD_L03_compression.md``) the same strip is pressed
+together. The fibres fail in kink bands: a ply that has kinked carries a few per cent of its strength on, and the ply
+beside it takes its load over the length X_c t/(2 S_L), which is the height of the band here. The strip stays flat;
+plies that buckle where they have come loose from their neighbours are not part of it.
 """
 from __future__ import annotations
 
@@ -56,10 +61,11 @@ from toporlogy.fem.mesh.open_hole import strip_mesh
 __all__ = ["band_widths", "transfer_length", "laminate_strength", "NotchedLaminate", "NotchedResult"]
 
 
-def transfer_length(strength: OrthotropicStrength, ply_thickness: float) -> float:
-    """X_t t/(2 S_L): the length in which a broken ply between two others recovers its strength (module notes)."""
+def transfer_length(strength: OrthotropicStrength, ply_thickness: float, compression: bool = False) -> float:
+    """X_t t/(2 S_L): the length in which a broken ply between two others recovers its strength (module notes); with X_c
+    for a ply that has kinked."""
     a = strength.allowables()
-    return a["Xt"] * ply_thickness / (2.0 * a["S12"])
+    return a["Xc" if compression else "Xt"] * ply_thickness / (2.0 * a["S12"])
 
 
 def band_widths(mesh: Mesh, angles: Sequence[float], normal: Any = None, mirror: Any = None,
@@ -85,16 +91,18 @@ def band_widths(mesh: Mesh, angles: Sequence[float], normal: Any = None, mirror:
 
 
 def laminate_strength(law: LaminateDamage, direction: float = 0.0, steps: int = 400,
-                      largest: float | None = None) -> tuple[float, float]:
+                      largest: float | None = None, compression: bool = False) -> tuple[float, float]:
     """(strength, strain) of the laminate of ``law`` (first point) in uniaxial tension along ``direction`` [degrees
-    from x]: the largest mean stress of a uniform strip whose other two stresses vanish."""
+    from x], or in ``compression``: the largest mean stress of a uniform strip whose other two stresses vanish, and its
+    strain, both as magnitudes. Such a strip does not buckle."""
+    sign = -1.0 if compression else 1.0
     c, s = np.cos(np.deg2rad(direction)), np.sin(np.deg2rad(direction))
     Te = np.array([[c * c, s * s, c * s], [s * s, c * c, -c * s], [-2 * c * s, 2 * c * s, c * c - s * s]])
     top = 2.0 * float(law.X["fibre_tension"].max()) / law.elastic.E1 if largest is None else float(largest)
     state: Any = law.initial_state(law.band.shape[0])
     e, best = np.zeros(3), (0.0, 0.0)
     for v in top * np.arange(1, steps + 1) / steps:
-        e[0] = v
+        e[0] = sign * v
         for _ in range(40):
             g = np.linalg.solve(Te, e)                                                    # engineering strains in x, y
             H = np.tile(np.array([[g[0], 0.5 * g[2]], [0.5 * g[2], g[1]]]), (law.band.shape[0], 1, 1))
@@ -106,8 +114,8 @@ def laminate_strength(law: LaminateDamage, direction: float = 0.0, steps: int = 
                 break
             e[1:] -= np.linalg.solve(C[1:, 1:], sig[1:])
         state = r.trial_state
-        if sig[0] > best[0]:
-            best = (float(sig[0]), float(v))
+        if sign * sig[0] > best[0]:
+            best = (float(sign * sig[0]), float(v))
     return best
 
 
@@ -137,12 +145,15 @@ class NotchedLaminate:
     ``band``: height H of the crack band across the ligament, both sides together; ``first``: size of the cells along
     the ligament at the hole; ``around``: cells along the quarter of its edge; ``spacing``, ``wide`` and further
     options go to :class:`~toporlogy.core.ply_damage.LaminateDamage`. ``mirrored=False`` gives the row half its energy
-    width, for the negative control."""
+    width, for the negative control. ``compression``: the strip is pressed together; stresses, openings and
+    displacements of the result are magnitudes then, and ``crack`` counts kinked fibres. The strip stays flat."""
 
     def __init__(self, diameter: float, width: float, length: float, layers: Sequence[tuple[float, float]],
                  elastic: PlyElasticity, strength: OrthotropicStrength | Sequence[OrthotropicStrength],
                  toughness: PlyToughness, band: float, first: float, around: int = 28, growth: float = 1.05,
-                 thickness: float = 1.0, mirrored: bool = True, solver: str = "auto", **options: Any) -> None:
+                 thickness: float = 1.0, mirrored: bool = True, solver: str = "auto", compression: bool = False,
+                 **options: Any) -> None:
+        self.sign = -1.0 if compression else 1.0
         balance: dict[float, float] = {}
         for a, f in layers:
             b = (a + 90.0) % 180.0 - 90.0
@@ -183,9 +194,11 @@ class NotchedLaminate:
 
         def watch(u: np.ndarray, lam: float, r: Any) -> tuple[float, np.ndarray, np.ndarray]:
             s = r.trial_state
-            return float(self.mean @ u[2 * self.top + 1]), self._spent(s["dissipated"]), s["r"].copy()
-        path = self.problem.follow(X * self.unit, self.control, openings, self.held, tol=tol, stop=stop, watch=watch,
-                                   **options)
+            return float(self.sign * self.mean @ u[2 * self.top + 1]), self._spent(s["dissipated"]), s["r"].copy()
+        across = np.zeros(len(self.unit))
+        across[self.control] = self.sign
+        path = self.problem.follow(self.sign * X * self.unit, across, openings, self.held, tol=tol, stop=stop,
+                                   watch=watch, **options)
         stress = X * path.factor
         i = int(np.argmax(stress))
         end = np.array([0.0, *(w[0] for w in path.watched)])
@@ -197,7 +210,7 @@ class NotchedLaminate:
             damage = {k: 1.0 - m[..., a].min(axis=(1, 2)) for a, k in enumerate(DAMAGE_MODES)}
             along = int(np.argmin([abs((a + 90.0) % 180.0 - 90.0) for a, _ in self.layers]))
             row = np.arange(len(self.ligament) - 1)                                       # cells of the first row
-            broken = m[row, :, along, 0].min(axis=1) < 0.5
+            broken = m[row, :, along, 0 if self.sign > 0.0 else 1].min(axis=1) < 0.5
             crack = float(np.diff(self.mesh.points[self.ligament, 0])[broken].sum())
         passed = bool(path.ok and stress[-1] < drop * stress[i])
         return NotchedResult(float(stress[i]), passed, path.reason, path.jumps, path.control, stress, end, spent, crack,

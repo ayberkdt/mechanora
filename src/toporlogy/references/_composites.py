@@ -107,6 +107,17 @@ REFERENCES: tuple[Reference, ...] = (
               "Wisnom_JCM_2010_Notched_scaling_overview_preprint.pdf",
               note="open-hole strengths of IM7/8552 against size; one row of Table 1 and the description of the tests "
               "read by an automatic reader", read="parts read"),
+    Reference("lee_soutis_2008", "J. Lee, C. Soutis", 2008, "Measuring the notched compressive strength of composite "
+              "laminates: Specimen size effects", "Composites Science and Technology 68(12):2359-2366",
+              note="open-hole compression strengths of IM7/8552, quoted via xu_2020; original not read",
+              read="not read"),
+    Reference("xu_2020", "X. Xu, A. Paul, X. Sun, M. R. Wisnom", 2020, "An experimental study of scaling effects in "
+              "notched quasi-isotropic carbon/epoxy laminates under compressive loads",
+              "Composites Part A 137:106029", doi="10.1016/j.compositesa.2020.106029",
+              url="https://research-information.bris.ac.uk/ws/portalfiles/portal/241493465/"
+              "CNC_Scaling_CompA_Manuscript_AuthorsVersion.pdf",
+              note="Tables 1 and 2 and the description of the tests, read by an automatic reader; quotes the strengths "
+              "of lee_soutis_2008", read="parts read"),
     Reference("mil_hdbk_17_3f_2002", "U.S. Department of Defense", 2002,
               "MIL-HDBK-17-3F: Composite Materials Handbook, Volume 3 — Polymer Matrix Composites: Materials Usage, "
               "Design, and Analysis", "DoD, Washington DC", note="§5.7.1 orthotropic plate buckling"),

@@ -1,0 +1,13 @@
+name: IM7/8552 open-hole compression, Lee and Soutis 2008, 4 mm, scaled in the plane
+title: "J. Lee, C. Soutis (2008), Measuring the notched compressive strength of composite laminates: specimen size effects, Composites Science and Technology 68(12):2359-2366, as quoted in X. Xu, A. Paul, X. Sun, M. R. Wisnom (2020), Composites Part A 137:106029, accepted manuscript"
+link: https://research-information.bris.ac.uk/ws/portalfiles/portal/241493465/CNC_Scaling_CompA_Manuscript_AuthorsVersion.pdf
+licence: accepted manuscript in the repository of the University of Bristol; five measured mean values are quoted with their source
+read: "Table 2 and Sections 1 to 2 of the manuscript of 2020, by an automatic reader, in two readings with the same numbers. The paper of 2008 itself was not read. The strength without a hole is quoted there from Wisnom, Hallett and Soutis (2010)"
+acquisition: printed table
+sha256: f18615ed9039f0e7d57f7c7b556889f1b7b5981c538b2dd8bb8d719701951c76
+split: "all strengths are kept for validation. They were read on 28 December 2026, after the law (commit of 24 December 2026) and before the first calculation of a hole in compression; nothing was adjusted to them"
+material: "Hexcel IM7/8552, lay-up [45/90/-45/0]4s, 32 plies of nominally 0.125 mm"
+specimen: strip with a central hole, width and free length 5 times the diameter; the width of the specimens without a hole is not known here, 30 mm is a placeholder
+method: compression between grips, strength on the gross section; anti-buckling guides for the largest size in the tests of 2020, for those of 2008 this is not known here
+scatter: cv is the coefficient of variation of the specimens; none is known here for the strength without a hole
+failure: "in the tests of 2020 with slits: kink bands in the 0 degree plies, short splits, delamination of the outer 0 degree plies in the largest specimens only"
