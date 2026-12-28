@@ -173,7 +173,9 @@ jobs:
           python -m pytest tests/toporlogy/test_fe_benchmarks.py tests/toporlogy/test_mesh_model.py
           tests/toporlogy/test_mesh_files.py tests/toporlogy/test_common_dynamics.py tests/toporlogy/test_motion.py
           tests/toporlogy/test_connections.py tests/toporlogy/test_sound.py tests/toporlogy/test_wet_structures.py
-          tests/toporlogy/test_radiation.py -k "calculix or ngsolve or nafems" -q -rs --junitxml=codes.xml
+          tests/toporlogy/test_radiation.py tests/toporlogy/test_thermal_stress.py tests/toporlogy/test_touching.py
+          tests/toporlogy/test_black_and_white.py tests/toporlogy/test_sound_of_a_design.py
+          -k "calculix or ngsolve or nafems" -q -rs --junitxml=codes.xml
       - name: Refuse a run that skipped something
         run: |
           python - <<'END'
@@ -188,7 +190,7 @@ jobs:
     # pyfe3d, scikit-fem, and NEML, whose wheels end at Python 3.11 and numpy 1
     name: YKN (claims, bibliography, theories)
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180                    # 98 claims: 1 h 48 min on 28 Dec 2026 on a busy machine with two cores
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
