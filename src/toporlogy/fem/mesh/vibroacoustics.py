@@ -61,6 +61,7 @@ from toporlogy.fem.mesh.acoustics import HEARING, SoundField, SoundModel, _Mover
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, Where
 from toporlogy.fem.mesh.mortar import nearest_on_facets
 from toporlogy.fem.modal_analysis import StructuralModel, structural_model
+from toporlogy.references import cite
 from toporlogy.solvers.eigen_count import SpectrumCounter, certified_modes
 from toporlogy.solvers.linear_system import LinearReport, LinearSolver, flexible_gmres
 
@@ -186,6 +187,8 @@ class _Joint:
     motion: Callable[[np.ndarray, np.ndarray, np.ndarray], np.ndarray]                # (u, points, normals) → u · n
 
 
+@cite("wittrick_williams_1971", note="frequencies counted by the negative eigenvalues of a matrix that depends on them")
+@cite("causin_2005", note="why rounds fail for a heavy fluid")
 class WetStructure:
     """``structure`` (an :class:`~toporlogy.fem.mesh.model.ElasticModel`, a frame, a shell or a
     :class:`~toporlogy.fem.modal_analysis.StructuralModel`) and the ``fluid`` beside it (module notes). ``loss``: loss

@@ -231,6 +231,27 @@ REFERENCES: tuple[Reference, ...] = (
               "Computer Methods in Applied Mechanics and Engineering 49(3):253-279",
               note="derivatives of modes as shapes; memory, not confirmed; the static form is derived in the notes",
               read="not read"),
+    # --- sound and fluids beside structures --------------------------------------------------------
+    Reference("berenger_1994", "J.-P. Berenger", 1994,
+              "A perfectly matched layer for the absorption of electromagnetic waves",
+              "Journal of Computational Physics 114(2):185-200", doi="10.1006/jcph.1994.1159",
+              note="the idea of the layer that swallows waves; memory, not confirmed; the form for sound is derived in "
+                   "the notes", read="not read"),
+    Reference("bermudez_2007", "A. Bermudez, L. Hervella-Nieto, A. Prieto, R. Rodriguez", 2007,
+              "An optimal perfectly matched layer with unbounded absorbing function for time-harmonic acoustic "
+              "scattering problems", "Journal of Computational Physics 223(2):469-488", doi="10.1016/j.jcp.2006.09.018",
+              note="the profile c/(L - x); memory, not confirmed; measured in the tests", read="not read"),
+    Reference("ihlenburg_babuska_1997", "F. Ihlenburg, I. Babuska", 1997,
+              "Finite element solution of the Helmholtz equation with high wave number Part II: the h-p version of the "
+              "FEM", "SIAM Journal on Numerical Analysis 34(1):315-358", doi="10.1137/S0036142994272337",
+              note="how far waves get out of step on a mesh; memory, not confirmed; the estimate is tested",
+              read="not read"),
+    Reference("causin_2005", "P. Causin, J.-F. Gerbeau, F. Nobile", 2005,
+              "Added-mass effect in the design of partitioned algorithms for fluid-structure problems",
+              "Computer Methods in Applied Mechanics and Engineering 194(42-44):4506-4527",
+              doi="10.1016/j.cma.2004.12.005",
+              note="rounds between structure and heavy fluid do not converge; memory, not confirmed; the factor is "
+                   "derived in the notes and tested", read="not read"),
     # --- rotating structures ---------------------------------------------------------------------
     Reference("wittrick_williams_1971", "W. H. Wittrick, F. W. Williams", 1971,
               "A general algorithm for computing natural frequencies of elastic structures",

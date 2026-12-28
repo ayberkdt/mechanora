@@ -42,3 +42,39 @@ The first run (`docs/olcumler/fd_a04_ilk_kosu.txt`) showed that VA13 is badly ma
 | ID | Check | Limit | Reason |
 |---|---|---|---|
 | VA17 | the slab of VA13 under a smooth push of 200 µs: velocity and pressure at 0, 0.2 and 0.5 m for steps of 8, 4 and 2 µs | 1 %; order 1.8 | closed form without a kink; second order |
+
+## Result
+
+Runs: `docs/olcumler/fd_a04_ilk_kosu.txt` (first), then the corrections below. First run: 19 passed, 3 failed, 1 skipped (NGSolve, run in another environment). No limit of the table was changed.
+
+**What the first run corrected in the code (VA7).** Solution at once and rounds were 1.1e-6 apart in the pressure, limit 1e-6. A calculation with more digits showed that the solution at once was the worse one: a stiff ring on a soft spring in water has a matrix with a condition number of 3e11, and the pressure of a closed fluid takes the full loss. The answer is corrected twice by a residual with 80 bits now, and the pressure is right to 6e-11. The rest of the rounds is measured in the pressure, no longer in the motion.
+
+The same correction closes the ledger of VA9: for two stiff slabs at their resonance it was open by 4.5e-10, where the test asks for 1e-10, and is 7e-12 now.
+
+**Limits that are missed (VA13).** The push that comes at once is a bad test for three of its limits. A kink runs through the water: after half a metre and 50 cells the pressure is 3.2 % off (limit 2 %). The slab rings with 0.04 % of the velocity for ever, which hides the order in the step (1.1, limit 1.8). And a free slab ten thousand times stiffer than steel leaves the energy open by 1.8e-8 (limit 1e-10), by rounding. A smooth push on the same slab (VA17, registered after the first run and before its own) is met to 0.1 % with the order 1.96 to 2.00, and the energy of the pipe (VA14) closes to 2e-13.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| VA1 | displacement and pressure 5.3e-5, frequencies 7e-6, equal and unequal meshes | met |
+| VA2 | frequencies 0.015 to 0.22 % too low, pressure 1.8e-4; shell in space 1.1 to 2.9 % too high | met |
+| VA3 | rest 4e-12 of the largest power, both sides 4e-12 apart; force and moment to 1e-15 | met |
+| VA4 | 2e-8 for the frequencies, 1e-8 for the sound | met |
+| VA5 | motion 0.25 % at 300 Hz and 1.99 % at 700 Hz, power 3.6e-5, 30 m away 1.8e-4 | met, the motion barely |
+| VA6 | 0.499997 for 0.5 and 2.99998 for 3 | met |
+| VA7 | 1.9e-7 after three rounds; plain rounds grow by 3.3752 for 3.375 | met after the correction; the first run missed it |
+| VA8 | factors 0.499 and 0.484 for 0.5, 1.990 and 1.937 for 2 | met |
+| VA9 | mass law 7e-5 dB; exact layers 1.0e-4 dB for one wall and 2.7e-4 dB for two, whose loss goes from 0.06 dB at 80 Hz to 82.5 dB at 1000 Hz | met |
+| VA10 | open 1e-5 dB apart; closed 3.5 to 4.2 dB apart | met |
+| VA11 | efficiency 3e-5 and 1.3e-4, directivity 1e-5 dB | met |
+| VA12 | 22.967 dB for the band of two halves | met |
+| VA13 | velocity 0.03 %, pressure 1.1 and 1.4 %; 3.2 % at the end, order 1.1, energy 1.8e-8 | met; three limits missed |
+| VA14 | frequencies 0.03 to 0.24 %; pressure 0.9999, arrival 0.4 % early, wall 0.9999 | met |
+| VA15 | NGSolve: 0.11 % and 0.20 % | met |
+| VA16 | as said | met |
+| VA17 | 9.6e-4; order 1.96 to 2.00 | met |
+
+In VA5 the power is right to 4e-5 while single nodes move 2 % more or less: the two meshes of the ball do not match and stir its bending a little. In VA2 the pressure for an even load is close to that load (−1.00 to −1.17); what is met to 0.1 % is the difference.
+
+**Falsifiers.** None spoke. The factor of VA8 is 0.499 for a step of 2 ms and 0.484 for 0.5 ms: it falls a little because water gives way within such a short step, and not towards zero.
+
+**State of A04, A05 and H05.** The criteria of the plan are met: imbalance at the wet faces 4e-12 (1e-5), response within 0.2 % of another code (3 %), transmission within 3e-4 dB of the closed form (1 dB), rounds that fail end with an error. NOT VERIFIED: any measured transmission loss or vibration in water; field incidence and panels in a real test opening are not there.

@@ -1,0 +1,66 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_acoustics_sound_model",
+ "summary": "A fluid that fills ``mesh`` (module notes). ``fluid``: one :class:`SoundMedium`, or one per region by name. ``thickness``: of a plane part; ``around``: the mesh is half of the section of a body of rev",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.moves"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.lining"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.leaves"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.plane_wave"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.source"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.pressure"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.absorb_outside"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.lag"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.modes"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.system"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.at"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.sweep"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-IHLENBURG-BABUSKA-1997",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "how far waves get out of step on a mesh; reading: not read"
+  },
+  {
+   "reference_id": "REF-BERENGER-1994",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the layer that swallows waves and its profile; reading: not read"
+  },
+  {
+   "reference_id": "REF-BERMUDEZ-2007",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the layer that swallows waves and its profile; reading: not read"
+  }
+ ]
+}

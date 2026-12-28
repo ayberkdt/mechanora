@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 246 strict xfail (38 tanesi yavaş pakette), 77 atlama noktası.
+Toplam 249 strict xfail (38 tanesi yavaş pakette), 79 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -256,6 +256,9 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_ply_damage_compression.py::test_hc8_four_holes_with_the_energy_of_slit_tests[6.4]` | pre-registered check failed | delikli laminat, basma | kayıtlı sınır %10, ölçülen −%11,2: laminatın enerjisiyle büyük delikler tutuyor, bu delik zayıf çıkıyor | medium | tek takım tabaka değeri dört dayanımı birden vermiyor; açık | docs/foundations/prereg/FD_L03_compression.md | evet |
 | `test_laminate_layers.py::test_ld3_stiffness_between_cracks[0.25-0.25]` | pre-registered check failed | çatlaklı katmanlar, kayma aktarımı | kayıtlı sınır kaybın %10'u, ölçülen %9,4–13,7: eşit kalın katmanlarda kayma aktarımı kaba | low | kaybın kendisi rijitliğin %1–3'ü; öteki iki laminatta en çok %5,1 | docs/foundations/prereg/FD_L03_layers.md | — |
 | `test_laminate_layers.py::test_ld7_strength_and_energy_with_the_size_of_the_cells` | pre-registered check failed | delikli ve ayrılan laminat | kayıtlı sınır %3 ve %10, ölçülen %3,4 ve %27: küçük çatlakların sırası hücrelere bağlı | medium | üçüncü ağda dayanım ilk ağınkiyle aynı (457 MPa), eğilim yok; dayanım ±%2 ile okunmalı | docs/foundations/prereg/FD_L03_layers.md | evet |
+| `test_wet_structures.py::test_va13_energy_of_a_very_stiff_slab` | pre-registered check failed | yapı ve akışkan, zaman | kayıtlı sınır 1e-10, ölçülen 1,8e-8: çelikten on bin kat rijit serbest levhada yuvarlama | low | gerçek çelik boruda bilanço 2e-13'e kapanıyor (VA14) | docs/foundations/prereg/FD_A04_wet_structures.md | — |
+| `test_wet_structures.py::test_va13_the_front_half_a_metre_away` | pre-registered check failed | yapı ve akışkan, zaman | kayıtlı sınır %2, ölçülen %3,2: ani itişin cephesindeki kırık 50 hücre sonra dağılıyor | low | yumuşak itişte %0,1 (VA17); ani yükte daha ince ağ gerekir | docs/foundations/prereg/FD_A04_wet_structures.md | — |
+| `test_wet_structures.py::test_va13_order_for_a_push_at_once` | pre-registered check failed | yapı ve akışkan, zaman | kayıtlı sınır 1,8, ölçülen 1,1: levhanın kendi çınlaması hızın %0,04'ü ve sönmüyor | low | yumuşak itişte mertebe 1,96–2,00 (VA17) | docs/foundations/prereg/FD_A04_wet_structures.md | — |
 
 ## 2. Atlama noktaları
 
@@ -338,3 +341,5 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_connections.py | `@pytest.mark.skipif(CCX is None, reason="ccx (CalculiX) is not installed")` | CalculiX (ccx) | BJ11: ön gerilme kesiti, dondurulup yüklenen çubuk | NOT VERIFIED |
 | test_modal_test.py | `EMA = pytest.importorskip("sdypy.EMA")` | sdypy-EMA | ölçümden mod bulmanın başka bir kodla karşılaştırılması | NOT VERIFIED |
 | test_motion.py | `@pytest.mark.skipif(CCX is None, reason="needs CalculiX (ccx)")` | CalculiX | zamanda sallanan konsol, aynı zaman adımıyla | NOT VERIFIED |
+| test_sound.py | `pytest.importorskip("ngsolve", reason="NGSolve not installed")` | ngsolve | odadaki ses alanının başka bir kodla karşılaştırılması | NOT VERIFIED |
+| test_wet_structures.py | `pytest.importorskip("ngsolve", reason="NGSolve not installed")` | ngsolve | iki oda arasındaki esnek duvarın başka bir kodla karşılaştırılması | NOT VERIFIED |

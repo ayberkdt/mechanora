@@ -3329,6 +3329,83 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "sound_in_a_box",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_sound.py::test_ac1_natural_frequencies_of_a_box",
+   "quantity": "twelve natural frequencies of a room, four elements",
+   "reference": "c/2 sqrt(sum (n/L)^2)",
+   "tolerance": "1 % (measured 0.73 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "breathing_sphere",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_sound.py::test_ac5_a_sphere_that_breathes",
+   "quantity": "pressure near and at 5 m, power; ka = 0.5, 2, 5",
+   "reference": "spherical wave",
+   "tolerance": "1 % (measured 0.48 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "cabin_by_ngsolve",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_sound.py::test_ac9_a_cabin_by_another_code",
+   "quantity": "room with a sloping wall, a lining and a vibrating floor",
+   "reference": "NGSolve, cells of order 5",
+   "tolerance": "1 % (measured 0.056 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "flexible_wall_over_water",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_wet_structures.py::test_va2_a_flexible_wall_over_a_box_of_water",
+   "quantity": "five natural frequencies of wall and water, pressure for four frequencies",
+   "reference": "double series with counted frequencies",
+   "tolerance": "1 % (measured 0.22 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "wall_between_rooms_by_ngsolve",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_wet_structures.py::test_va15_a_wall_between_two_rooms_by_another_code",
+   "quantity": "steel wall between two rooms of water, three frequencies",
+   "reference": "NGSolve, cells of order 4",
+   "tolerance": "1 % (measured 0.20 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "one_and_two_walls",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_wet_structures.py::test_va9_one_wall_and_two_walls",
+   "quantity": "transmission loss at a right angle, 50 to 1000 Hz",
+   "reference": "mass law; exact layers",
+   "tolerance": "1 dB; 0.1 dB (measured 2.7e-4 dB)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "water_hammer",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_wet_structures.py::test_va14_water_hammer",
+   "quantity": "pressure, front and wall of a steel pipe after a sudden flow",
+   "reference": "Korteweg with a thick wall",
+   "tolerance": "2 % (measured 0.4 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

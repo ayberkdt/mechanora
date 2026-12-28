@@ -2466,6 +2466,36 @@
    "resolution": "üçüncü ağda dayanım ilk ağınkiyle aynı (457 MPa), eğilim yok; dayanım ±%2 ile okunmalı",
    "record": "docs/foundations/prereg/FD_L03_layers.md",
    "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_wet_structures.py::test_va13_energy_of_a_very_stiff_slab",
+   "kind": "pre-registered check failed",
+   "model_backend": "yapı ve akışkan, zaman",
+   "reason": "kayıtlı sınır 1e-10, ölçülen 1,8e-8: çelikten on bin kat rijit serbest levhada yuvarlama",
+   "risk": "low",
+   "resolution": "gerçek çelik boruda bilanço 2e-13'e kapanıyor (VA14)",
+   "record": "docs/foundations/prereg/FD_A04_wet_structures.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_wet_structures.py::test_va13_the_front_half_a_metre_away",
+   "kind": "pre-registered check failed",
+   "model_backend": "yapı ve akışkan, zaman",
+   "reason": "kayıtlı sınır %2, ölçülen %3,2: ani itişin cephesindeki kırık 50 hücre sonra dağılıyor",
+   "risk": "low",
+   "resolution": "yumuşak itişte %0,1 (VA17); ani yükte daha ince ağ gerekir",
+   "record": "docs/foundations/prereg/FD_A04_wet_structures.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_wet_structures.py::test_va13_order_for_a_push_at_once",
+   "kind": "pre-registered check failed",
+   "model_backend": "yapı ve akışkan, zaman",
+   "reason": "kayıtlı sınır 1,8, ölçülen 1,1: levhanın kendi çınlaması hızın %0,04'ü ve sönmüyor",
+   "risk": "low",
+   "resolution": "yumuşak itişte mertebe 1,96–2,00 (VA17)",
+   "record": "docs/foundations/prereg/FD_A04_wet_structures.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -3006,6 +3036,20 @@
    "site": "@pytest.mark.skipif(CCX is None, reason=\"needs CalculiX (ccx)\")",
    "backend": "CalculiX",
    "covers": "zamanda sallanan konsol, aynı zaman adımıyla",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_sound.py",
+   "site": "pytest.importorskip(\"ngsolve\", reason=\"NGSolve not installed\")",
+   "backend": "ngsolve",
+   "covers": "odadaki ses alanının başka bir kodla karşılaştırılması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_wet_structures.py",
+   "site": "pytest.importorskip(\"ngsolve\", reason=\"NGSolve not installed\")",
+   "backend": "ngsolve",
+   "covers": "iki oda arasındaki esnek duvarın başka bir kodla karşılaştırılması",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

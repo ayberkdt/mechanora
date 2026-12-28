@@ -1,0 +1,113 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.sound_in_a_fluid",
+ "summary": "(K - w^2 M + i w B/Z) p = i w (v_n N dS + Q N); layer with s = 1 - i c/(w (L - x))",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.dry_air"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.sound_level"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.total_level"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundField.pressure"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundField.velocity"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundField.intensity"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundField.level"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundField.power"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundField.beyond"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.moves"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.lining"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.leaves"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.plane_wave"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.source"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.pressure"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.absorb_outside"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.lag"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.modes"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.system"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.at"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.acoustics.SoundModel.sweep"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.sound_is_small",
+   "kind": "analytic",
+   "description": "The pressure of a sound is small beside the pressure at rest, and what moves in it moves little beside a wave length. Otherwise: Loud sound makes overtones and steep fronts, and a strong wave tears a liquid: neither is seen.",
+   "checker": null
+  },
+  {
+   "id": "A.fluid_at_rest",
+   "kind": "analytic",
+   "description": "The fluid rests before the sound comes, and friction and heat conduction take nothing from it but the loss factor that is given. Otherwise: A flow carries sound along and can make a wall flutter; in narrow gaps and holes friction takes much of it.",
+   "checker": null
+  },
+  {
+   "id": "A.lining_answers_on_the_spot",
+   "kind": "analytic",
+   "description": "A lining answers at every point to the pressure at that point only, with the impedance that is given. Otherwise: Sound that runs along inside a thick lining comes out elsewhere; the absorption then depends on the angle.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: a fluid at rest, about 6 quadratic or 12 linear cells to a wave length. Not shown: No measured sound field was compared. The impedance of a lining is input. No flow, no porous material with waves of its own."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.sound_in_a_fluid#main",
+   "proposition": "Sound in closed rooms, at linings and from vibrating bodies into the open is solved with one formulation: natural frequencies are counted, the ledger of the power closes, and what leaves the mesh does not come back.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_sound.py::test_ac1_natural_frequencies_of_a_box",
+      "test_sound.py::test_ac3_what_a_wall_sends_back",
+      "test_sound.py::test_ac5_a_sphere_that_breathes",
+      "test_sound.py::test_ac9_a_cabin_by_another_code"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

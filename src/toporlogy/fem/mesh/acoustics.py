@@ -63,6 +63,7 @@ from toporlogy.fem.mesh.locate import interpolate, locate
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import ModelError, OnMesh, Where
 from toporlogy.fem.mesh.problem import HeatProblem
+from toporlogy.references import cite
 from toporlogy.solvers.eigen_count import CertifiedModes, certified_modes
 from toporlogy.solvers.linear_system import LinearReport, LinearSolver
 
@@ -162,6 +163,8 @@ class _Mover:
     b: np.ndarray                                                                                      # ∮ v_n N dS
 
 
+@cite("berenger_1994", "bermudez_2007", note="the layer that swallows waves and its profile")
+@cite("ihlenburg_babuska_1997", note="how far waves get out of step on a mesh")
 class SoundModel(OnMesh):
     """A fluid that fills ``mesh`` (module notes). ``fluid``: one :class:`SoundMedium`, or one per region by name.
     ``thickness``: of a plane part; ``around``: the mesh is half of the section of a body of revolution about x = 0."""

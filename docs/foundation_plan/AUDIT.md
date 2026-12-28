@@ -6,10 +6,10 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
-| MISSING | yok | 18 | 15 |
+| MISSING | yok | 18 | 9 |
 | PARTIAL | bir bölümü var | 56 | 11 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 58 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 64 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -22,11 +22,11 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
 | G3 | dinamik ve ölçek | 21 / 21 | açık |
-| G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
+| G4 | akustik, aeroelastisite, ısı-yapı bağı | 6 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: A01, E01, H03, H04, H05, L06, O01.
+Önkoşulları bitmiş işler, planın sırasıyla: E01, H03, H04, L06, A06, O01.
 
 ## Denetimde koşulan iddialar
 
@@ -722,42 +722,67 @@ G5 · **EXISTING_VERIFIED** · önkoşul: D01, D02, D03, S07
 
 ## WP08 — Acoustics & Vibroacoustics
 
-6 MISSING.
+1 MISSING, 5 EXISTING_VERIFIED.
 
 ### A01 — Acoustic scalar FE and cavity modes
 
-G4 · **MISSING** · önkoşul: C02, S05, C05
+G4 · **MISSING → EXISTING_VERIFIED** · önkoşul: C02, S05, C05
 
-- **Var:** Yok. Periyodik yapılarda elastik dalga var; akustik alan denklemi değildir.
-- **Eksik:** akustik eleman, boşluk modları, ses düzeyi yok.
+- **Var:** Helmholtz sonlu elemanı, rijit ve yumuşak yüzler, hareketli duvar, nokta kaynak, kayıplı ve birden çok akışkan, ses düzeyi (`fem/mesh/acoustics.py`).
+- **Eksik:** ölçülmüş bir ses alanıyla karşılaştırma NOT VERIFIED.
+- **Bu programda:** Kapalı hacimlerin doğal frekansları sayılarak bulunuyor (on iki frekansta en çok %0,73; sıfır frekans tam sıfır), harmonik basınç alanı kapalı çözüme 2. ve 4. mertebede yaklaşıyor. NGSolve ile fark en çok 5,6e-4. Isı iletiminin elemanları ve matrisleri kullanıldı, ikinci bir eleman yazılmadı Karar: PASS.
+- Dilim: [FD_A01_sound](../foundations/prereg/FD_A01_sound.md)
+- Kod: `fem/mesh/acoustics.py:SoundModel`
+- Test: `test_sound.py`
+- İddia: `sound_in_a_fluid`
 
 ### A02 — Acoustic impedance, absorption and damping
 
-G4 · **MISSING** · önkoşul: A01, S02
+G4 · **MISSING → EXISTING_VERIFIED** · önkoşul: A01, S02
 
-- **Var:** Yok. Periyodik yapılarda elastik dalga var; akustik alan denklemi değildir.
-- **Eksik:** empedans sınırı ve soğurma yok.
+- **Var:** `SoundModel.lining` (sayı ya da ω fonksiyonu), `SoundField.power` bilançosu.
+- **Eksik:** gerçek kaplamaların empedansı kullanıcı girdisi; zaman uzayında yalnız sabit gerçek empedans.
+- **Bu programda:** Karmaşık ve frekansa bağlı empedans: yansıma 3e-4 içinde, güçten hesaplanan yutma 6e-4 içinde ve hep 0 ile 1 arasında; güç bilançosu yuvarlamaya kadar kapanıyor. Gerçek kısmı eksi olan empedans reddediliyor Karar: PASS.
+- Dilim: [FD_A01_sound](../foundations/prereg/FD_A01_sound.md)
+- Kod: `fem/mesh/acoustics.py:SoundModel`
+- Test: `test_sound.py`
+- İddia: `sound_in_a_fluid`
 
 ### A03 — Exterior radiation and PML
 
-G4 · **MISSING** · önkoşul: A01, A02
+G4 · **MISSING → EXISTING_VERIFIED** · önkoşul: A01, A02
 
-- **Var:** Yok. Periyodik yapılarda elastik dalga var; akustik alan denklemi değildir.
-- **Eksik:** dış ortama ışıma, PML yok.
+- **Var:** küresel ve düzlem dalga sınırı, kutu ve küre için emici katman (PML), yüzey integraliyle uzak alan, rijit düzlemlerde görüntü.
+- **Eksik:** sınır elemanı (BEM) yok: planda isteğe bağlı.
+- **Bu programda:** Açık ortama ışıma: nefes alan küre ka = 0,5–5'te en çok %0,48, güç 5e-4, ağın dışındaki 5 m'de 2,2e-4; sallanan küre katmanla 2,4e-4 (tek dalga için yazılan sınır koşulu %8,6 yanılıyor). Emici katmanın kalınlığı ve frekansı tarandı Karar: PASS.
+- Dilim: [FD_A01_sound](../foundations/prereg/FD_A01_sound.md)
+- Kod: `fem/mesh/acoustics.py:SoundModel`, `fem/mesh/acoustics.py:SoundField`
+- Test: `test_sound.py`
+- İddia: `sound_in_a_fluid`
 
 ### A04 — Two-way vibroacoustic coupling
 
-G4 · **MISSING** · önkoşul: A01, C07, D01
+G4 · **MISSING → EXISTING_VERIFIED** · önkoşul: A01, C07, D01
 
-- **Var:** Yok. Periyodik yapılarda elastik dalga var; akustik alan denklemi değildir.
-- **Eksik:** yapı ile akışkanın iki yönlü bağı yok.
+- **Var:** `WetStructure`: parça, çerçeve, kabuk ya da dönel gövde ile akışkan; harmonik yanıt, ortak doğal frekans, zaman.
+- **Eksik:** ölçülmüş bir yapıyla karşılaştırma NOT VERIFIED; serbest yüzey dalgası ve akış yok.
+- **Bu programda:** Yapı ile akışkan aynı denklemlerde: su dolu kutunun üstündeki esnek duvarda beş ortak frekans en çok %0,22, denk düşmeyen ağlarla da; NGSolve ile fark %0,2. Islak yüzde iki yandan hesaplanan güç 4e-12 içinde aynı (plan 1e-5). Ortak frekanslar sayılıyor. İlk koşu, birlikte çözümde basıncın altı hanede kaldığını gösterdi (koşul sayısı 3e11); 80 bitlik artıkla düzeltildi Karar: PASS.
+- Dilim: [FD_A04_wet_structures](../foundations/prereg/FD_A04_wet_structures.md)
+- Kod: `fem/mesh/vibroacoustics.py:WetStructure`
+- Test: `test_wet_structures.py`
+- İddia: `structure_and_fluid_together`
 
 ### A05 — Transmission loss, sound power and vibroacoustic outputs
 
-G4 · **MISSING** · önkoşul: A03, A04
+G4 · **MISSING → EXISTING_VERIFIED** · önkoşul: A03, A04
 
-- **Var:** Yok. Periyodik yapılarda elastik dalga var; akustik alan denklemi değildir.
-- **Eksik:** ses iletim kaybı, ses gücü yok.
+- **Var:** `passage` (gelen, dönen, geçen, yutulan güç; tablo, birimler, model bilgisi), `transmission_loss`, `insertion_loss`, `radiation_efficiency`, `directivity`, bantlar.
+- **Eksik:** yalnız dik geliş; yayılı alan, sonlu panelin test açıklığı ve ölçülmüş iletim kaybı yok: NOT VERIFIED.
+- **Bu programda:** Ses iletim kaybı: tek duvar kütle yasasına 7e-5 dB, çift duvar kesin katman çözümüne 3e-4 dB (plan 1 dB); duvara gömülü piston: ışıma verimi 1,3e-4. Bant değeri güçlerin toplamından; araya koyma kaybının başka bir sayı olduğu kapalı boruda 4 dB farkla gösterildi Karar: PASS.
+- Dilim: [FD_A04_wet_structures](../foundations/prereg/FD_A04_wet_structures.md)
+- Kod: `fem/mesh/vibroacoustics.py:passage`, `fem/mesh/vibroacoustics.py:Passage`
+- Test: `test_wet_structures.py`
+- İddia: `sound_through_a_wall`
 
 ### A06 — Acoustic and vibroacoustic design responses
 
@@ -823,7 +848,7 @@ G5 · **MISSING** · önkoşul: E04, E05, L06, O01
 
 ## WP10 — Thermomechanics & Coupled Multiphysics
 
-1 MISSING, 3 PARTIAL, 2 EXISTING_VERIFIED.
+3 PARTIAL, 3 EXISTING_VERIFIED.
 
 ### H01 — Thermal operators and temperature-dependent materials
 
@@ -873,10 +898,15 @@ G4 · **PARTIAL** · önkoşul: H02, M04, S04, C07
 
 ### H05 — Fluid-structure coupling pilot
 
-G4 · **MISSING** · önkoşul: C07, T03, D04, H01
+G4 · **MISSING → EXISTING_VERIFIED** · önkoşul: C07, T03, D04, H01
 
-- **Var:** Izgarada yavaş akış ve ısı taşınımı var; yapıya kuvvet aktarmıyor.
-- **Eksik:** akışkan-yapı bağı yok.
+- **Var:** `WetStructure.history` (yamuk kuralı, enerji ve artık kaydı), `in_turns`.
+- **Eksik:** akış (Navier–Stokes), hareket eden akışkan ağı yok: planın sınırı; ölçüm NOT VERIFIED.
+- **Bu programda:** Pilot olarak akustik akışkan yükü seçildi. Suyun eklediği kütle kapalı çözüme 5e-6; çelik boruda su darbesi: basınç 0,9999, dalganın varışı %0,4. İki ayrı çözücünün sıra ile çözümü zamanda da var: düz turların çarpanı kütle oranı (0,5 için 0,499; 2 için 1,990), adım küçültmek kurtarmıyor; turlar birleştirilince üç turda yakınsıyor, olmazsa `NotCoupled` hatası. Kaçan sınırlar: ani itişte yarım metre sonra dalga cephesi %3,2 (sınır %2), o deneyde mertebe 1,1 ve aşırı rijit parçada enerji 1,8e-8; yumuşak itişte mertebe 1,96–2,00 Karar: PASS.
+- Dilim: [FD_A04_wet_structures](../foundations/prereg/FD_A04_wet_structures.md)
+- Kod: `fem/mesh/vibroacoustics.py:WetStructure`, `fem/mesh/vibroacoustics.py:NotCoupled`
+- Test: `test_wet_structures.py`
+- İddia: `structure_and_fluid_together`
 
 ### H06 — Thermal/FSI design response and thermal fatigue
 

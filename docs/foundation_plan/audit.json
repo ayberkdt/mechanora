@@ -1780,58 +1780,100 @@
   },
   "A01": {
    "before": "MISSING",
-   "now": "MISSING",
-   "has": "Yok. Periyodik yapılarda elastik dalga var; akustik alan denklemi değildir",
-   "missing": "akustik eleman, boşluk modları, ses düzeyi yok",
-   "code": [],
-   "tests": [],
-   "claims": [],
+   "now": "EXISTING_VERIFIED",
+   "has": "Helmholtz sonlu elemanı, rijit ve yumuşak yüzler, hareketli duvar, nokta kaynak, kayıplı ve birden çok akışkan, ses düzeyi (`fem/mesh/acoustics.py`)",
+   "missing": "ölçülmüş bir ses alanıyla karşılaştırma NOT VERIFIED",
+   "code": [
+    "fem/mesh/acoustics.py:SoundModel"
+   ],
+   "tests": [
+    "test_sound.py"
+   ],
+   "claims": [
+    "sound_in_a_fluid"
+   ],
    "earlier": [],
-   "slice": ""
+   "slice": "FD_A01_sound",
+   "decision": "PASS",
+   "result": "Kapalı hacimlerin doğal frekansları sayılarak bulunuyor (on iki frekansta en çok %0,73; sıfır frekans tam sıfır), harmonik basınç alanı kapalı çözüme 2. ve 4. mertebede yaklaşıyor. NGSolve ile fark en çok 5,6e-4. Isı iletiminin elemanları ve matrisleri kullanıldı, ikinci bir eleman yazılmadı"
   },
   "A02": {
    "before": "MISSING",
-   "now": "MISSING",
-   "has": "Yok. Periyodik yapılarda elastik dalga var; akustik alan denklemi değildir",
-   "missing": "empedans sınırı ve soğurma yok",
-   "code": [],
-   "tests": [],
-   "claims": [],
+   "now": "EXISTING_VERIFIED",
+   "has": "`SoundModel.lining` (sayı ya da ω fonksiyonu), `SoundField.power` bilançosu",
+   "missing": "gerçek kaplamaların empedansı kullanıcı girdisi; zaman uzayında yalnız sabit gerçek empedans",
+   "code": [
+    "fem/mesh/acoustics.py:SoundModel"
+   ],
+   "tests": [
+    "test_sound.py"
+   ],
+   "claims": [
+    "sound_in_a_fluid"
+   ],
    "earlier": [],
-   "slice": ""
+   "slice": "FD_A01_sound",
+   "decision": "PASS",
+   "result": "Karmaşık ve frekansa bağlı empedans: yansıma 3e-4 içinde, güçten hesaplanan yutma 6e-4 içinde ve hep 0 ile 1 arasında; güç bilançosu yuvarlamaya kadar kapanıyor. Gerçek kısmı eksi olan empedans reddediliyor"
   },
   "A03": {
    "before": "MISSING",
-   "now": "MISSING",
-   "has": "Yok. Periyodik yapılarda elastik dalga var; akustik alan denklemi değildir",
-   "missing": "dış ortama ışıma, PML yok",
-   "code": [],
-   "tests": [],
-   "claims": [],
+   "now": "EXISTING_VERIFIED",
+   "has": "küresel ve düzlem dalga sınırı, kutu ve küre için emici katman (PML), yüzey integraliyle uzak alan, rijit düzlemlerde görüntü",
+   "missing": "sınır elemanı (BEM) yok: planda isteğe bağlı",
+   "code": [
+    "fem/mesh/acoustics.py:SoundModel",
+    "fem/mesh/acoustics.py:SoundField"
+   ],
+   "tests": [
+    "test_sound.py"
+   ],
+   "claims": [
+    "sound_in_a_fluid"
+   ],
    "earlier": [],
-   "slice": ""
+   "slice": "FD_A01_sound",
+   "decision": "PASS",
+   "result": "Açık ortama ışıma: nefes alan küre ka = 0,5–5'te en çok %0,48, güç 5e-4, ağın dışındaki 5 m'de 2,2e-4; sallanan küre katmanla 2,4e-4 (tek dalga için yazılan sınır koşulu %8,6 yanılıyor). Emici katmanın kalınlığı ve frekansı tarandı"
   },
   "A04": {
    "before": "MISSING",
-   "now": "MISSING",
-   "has": "Yok. Periyodik yapılarda elastik dalga var; akustik alan denklemi değildir",
-   "missing": "yapı ile akışkanın iki yönlü bağı yok",
-   "code": [],
-   "tests": [],
-   "claims": [],
+   "now": "EXISTING_VERIFIED",
+   "has": "`WetStructure`: parça, çerçeve, kabuk ya da dönel gövde ile akışkan; harmonik yanıt, ortak doğal frekans, zaman",
+   "missing": "ölçülmüş bir yapıyla karşılaştırma NOT VERIFIED; serbest yüzey dalgası ve akış yok",
+   "code": [
+    "fem/mesh/vibroacoustics.py:WetStructure"
+   ],
+   "tests": [
+    "test_wet_structures.py"
+   ],
+   "claims": [
+    "structure_and_fluid_together"
+   ],
    "earlier": [],
-   "slice": ""
+   "slice": "FD_A04_wet_structures",
+   "decision": "PASS",
+   "result": "Yapı ile akışkan aynı denklemlerde: su dolu kutunun üstündeki esnek duvarda beş ortak frekans en çok %0,22, denk düşmeyen ağlarla da; NGSolve ile fark %0,2. Islak yüzde iki yandan hesaplanan güç 4e-12 içinde aynı (plan 1e-5). Ortak frekanslar sayılıyor. İlk koşu, birlikte çözümde basıncın altı hanede kaldığını gösterdi (koşul sayısı 3e11); 80 bitlik artıkla düzeltildi"
   },
   "A05": {
    "before": "MISSING",
-   "now": "MISSING",
-   "has": "Yok. Periyodik yapılarda elastik dalga var; akustik alan denklemi değildir",
-   "missing": "ses iletim kaybı, ses gücü yok",
-   "code": [],
-   "tests": [],
-   "claims": [],
+   "now": "EXISTING_VERIFIED",
+   "has": "`passage` (gelen, dönen, geçen, yutulan güç; tablo, birimler, model bilgisi), `transmission_loss`, `insertion_loss`, `radiation_efficiency`, `directivity`, bantlar",
+   "missing": "yalnız dik geliş; yayılı alan, sonlu panelin test açıklığı ve ölçülmüş iletim kaybı yok: NOT VERIFIED",
+   "code": [
+    "fem/mesh/vibroacoustics.py:passage",
+    "fem/mesh/vibroacoustics.py:Passage"
+   ],
+   "tests": [
+    "test_wet_structures.py"
+   ],
+   "claims": [
+    "sound_through_a_wall"
+   ],
    "earlier": [],
-   "slice": ""
+   "slice": "FD_A04_wet_structures",
+   "decision": "PASS",
+   "result": "Ses iletim kaybı: tek duvar kütle yasasına 7e-5 dB, çift duvar kesin katman çözümüne 3e-4 dB (plan 1 dB); duvara gömülü piston: ışıma verimi 1,3e-4. Bant değeri güçlerin toplamından; araya koyma kaybının başka bir sayı olduğu kapalı boruda 4 dB farkla gösterildi"
   },
   "E01": {
    "before": "MISSING",
@@ -1941,14 +1983,23 @@
   },
   "H05": {
    "before": "MISSING",
-   "now": "MISSING",
-   "has": "Izgarada yavaş akış ve ısı taşınımı var; yapıya kuvvet aktarmıyor",
-   "missing": "akışkan-yapı bağı yok",
-   "code": [],
-   "tests": [],
-   "claims": [],
+   "now": "EXISTING_VERIFIED",
+   "has": "`WetStructure.history` (yamuk kuralı, enerji ve artık kaydı), `in_turns`",
+   "missing": "akış (Navier–Stokes), hareket eden akışkan ağı yok: planın sınırı; ölçüm NOT VERIFIED",
+   "code": [
+    "fem/mesh/vibroacoustics.py:WetStructure",
+    "fem/mesh/vibroacoustics.py:NotCoupled"
+   ],
+   "tests": [
+    "test_wet_structures.py"
+   ],
+   "claims": [
+    "structure_and_fluid_together"
+   ],
    "earlier": [],
-   "slice": ""
+   "slice": "FD_A04_wet_structures",
+   "decision": "PASS",
+   "result": "Pilot olarak akustik akışkan yükü seçildi. Suyun eklediği kütle kapalı çözüme 5e-6; çelik boruda su darbesi: basınç 0,9999, dalganın varışı %0,4. İki ayrı çözücünün sıra ile çözümü zamanda da var: düz turların çarpanı kütle oranı (0,5 için 0,499; 2 için 1,990), adım küçültmek kurtarmıyor; turlar birleştirilince üç turda yakınsıyor, olmazsa `NotCoupled` hatası. Kaçan sınırlar: ani itişte yarım metre sonra dalga cephesi %3,2 (sınır %2), o deneyde mertebe 1,1 ve aşırı rijit parçada enerji 1,8e-8; yumuşak itişte mertebe 1,96–2,00"
   },
   "L06": {
    "before": "PARTIAL",

@@ -314,11 +314,11 @@ flowchart LR
   D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::done
   T03["T03 Contact mechanics production integration"]:::done
   D04["D04 Time integration, nonlinear vibration and contact dynamics"]:::done
-  A01["A01 Acoustic scalar FE and cavity modes"]:::none
-  A02["A02 Acoustic impedance, absorption and damping"]:::none
-  A03["A03 Exterior radiation and PML"]:::none
-  A04["A04 Two-way vibroacoustic coupling"]:::none
-  A05["A05 Transmission loss, sound power and vibroacoustic outputs"]:::none
+  A01["A01 Acoustic scalar FE and cavity modes"]:::done
+  A02["A02 Acoustic impedance, absorption and damping"]:::done
+  A03["A03 Exterior radiation and PML"]:::done
+  A04["A04 Two-way vibroacoustic coupling"]:::done
+  A05["A05 Transmission loss, sound power and vibroacoustic outputs"]:::done
   E01["E01 Typical section: plunge/pitch and steady aerodynamics"]:::none
   E02["E02 Unsteady typical section and flutter"]:::none
   E03["E03 Lifting-line/strip and VLM steady aero"]:::none
@@ -327,7 +327,7 @@ flowchart LR
   E06["E06 Gust response and aeroelastic time domain"]:::none
   H03["H03 Surface radiation and thermal network"]:::partly
   H04["H04 Two-way thermomechanical and dissipation coupling"]:::partly
-  H05["H05 Fluid-structure coupling pilot"]:::none
+  H05["H05 Fluid-structure coupling pilot"]:::done
   L06["L06 Layup, thermal prestress and modal coupling"]:::partly
   classDef done fill:#1f6f4a,color:#ffffff,stroke:#1f6f4a
   classDef partly fill:#d9e8df,color:#1a1a1a,stroke:#1f6f4a
@@ -403,7 +403,7 @@ flowchart LR
   T07["T07 Fatigue/strength/post-processing links to accepted state"]:::done
   V05["V05 Error budgets and engineering reporting"]:::done
   V06["V06 UQ, sensitivity and calibration bridge"]:::done
-  A05["A05 Transmission loss, sound power and vibroacoustic outputs"]:::none
+  A05["A05 Transmission loss, sound power and vibroacoustic outputs"]:::done
   E04["E04 Static aeroelastic wing and divergence"]:::none
   E05["E05 DLM or rational unsteady lifting-surface coupling"]:::none
   H04["H04 Two-way thermomechanical and dissipation coupling"]:::partly

@@ -119,6 +119,18 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
     ("strip_stays_flat",
      "A strip that is pressed together stays flat, and so do its plies.", "condition",
      "A thin strip without a guide buckles, and plies that have come loose buckle: both carry less."),
+    ("sound_is_small",
+     "The pressure of a sound is small beside the pressure at rest, and what moves in it moves little beside a wave "
+     "length.", "truncation",
+     "Loud sound makes overtones and steep fronts, and a strong wave tears a liquid: neither is seen."),
+    ("fluid_at_rest",
+     "The fluid rests before the sound comes, and friction and heat conduction take nothing from it but the loss "
+     "factor that is given.", "idealization",
+     "A flow carries sound along and can make a wall flutter; in narrow gaps and holes friction takes much of it."),
+    ("lining_answers_on_the_spot",
+     "A lining answers at every point to the pressure at that point only, with the impedance that is given.",
+     "idealization",
+     "Sound that runs along inside a thick lining comes out elsewhere; the absorption then depends on the angle."),
     ("ways_of_failing_alone",
      "Each way in which a sandwich fails begins as if the others were not there, and the core under a load feels the "
      "mean pressure of the pad.", "idealization",

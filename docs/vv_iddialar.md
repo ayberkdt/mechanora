@@ -55,6 +55,9 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`layered_walls`](#layered_walls) | VERIFIED in its scope | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
 | [`stress_intensities`](#stress_intensities) | VERIFIED in its scope | 4.5; 0.9915; 0.994; 0.59 | analytic, published, internal_oracle |
 | [`crack_growth`](#crack_growth) | VERIFIED in its scope | +0.57; 53.11; -3.4e-4 | analytic, internal_oracle |
+| [`sound_in_a_fluid`](#sound_in_a_fluid) | NOT VERIFIED | 0.73; 3e-4; 4.8e-3; 5.6e-4 | analytic, external_solver |
+| [`structure_and_fluid_together`](#structure_and_fluid_together) | NOT VERIFIED | 0.22; 2.99998; 0.9999; 0.20 | analytic, external_solver |
+| [`sound_through_a_wall`](#sound_through_a_wall) | NOT VERIFIED | 2.7e-4; 1.3e-4 | analytic |
 | [`pressed_laminate`](#pressed_laminate) | NOT VERIFIED | +9.8; 1.0021; 0.04 | experimental, analytic, mms |
 | [`layers_that_come_loose`](#layers_that_come_loose) | NOT VERIFIED | 0.22; 0.4; 5.1 | analytic, internal_oracle |
 | [`sandwich_in_bending`](#sandwich_in_bending) | NOT VERIFIED | 3.9; 4.8; 0.29 | internal_oracle, analytic |
@@ -1043,6 +1046,64 @@ A crack in the plane that is lengthened mesh by mesh goes the way of the largest
 | `test_crack_growth.py::test_cg7_cg8_through_a_plate` | analytic | programmes from 5 to 30 mm in a plate of 100 mm against the closed integral, per cent | +0.57 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
 | `test_crack_growth.py::test_cg10_it_finds_its_way` (3 durum) | analytic | first turn of a crack at 45 degrees to the load, 53.13 degrees in theory | 53.11 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
 | `test_crack_growth.py::test_cg6_overloads_against_every_cycle` (2 durum) | internal_oracle | programmes with overloads against a loop over every cycle, relative | -3.4e-4 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
+
+## sound_in_a_fluid
+
+Sound in closed rooms, at linings and from vibrating bodies into the open is solved with one formulation: natural frequencies are counted, the ledger of the power closes, and what leaves the mesh does not come back.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.mesh.acoustics; no result of tests/toporlogy/test_sound.py::test_ac1_natural_frequencies_of_a_box; no result of tests/toporlogy/test_sound.py::test_ac3_what_a_wall_sends_back; no result of tests/toporlogy/test_sound.py::test_ac5_a_sphere_that_breathes; no result of tests/toporlogy/test_sound.py::test_ac9_a_cabin_by_another_code
+
+- **Denklem:** (K - w^2 M + i w B/Z) p = i w (v_n N dS + Q N); layer with s = 1 - i c/(w (L - x)) (`docs/foundations/prereg/FD_A01_sound.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The pressure of a sound is small beside the pressure at rest, and what moves in it moves little beside a wave length. (`sound_is_small`) The fluid rests before the sound comes, and friction and heat conduction take nothing from it but the loss factor that is given. (`fluid_at_rest`) A lining answers at every point to the pressure at that point only, with the impedance that is given. (`lining_answers_on_the_spot`)
+- **Kod:** `toporlogy.fem.mesh.acoustics`
+- **Gösterildiği yer:** a fluid at rest, about 6 quadratic or 12 linear cells to a wave length
+- **Göstermediği:** No measured sound field was compared. The impedance of a lining is input. No flow, no porous material with waves of its own.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_sound.py::test_ac1_natural_frequencies_of_a_box` | analytic | twelve natural frequencies of a room, four elements, worst, per cent | 0.73 | `docs/foundations/prereg/FD_A01_sound.md` |
+| `test_sound.py::test_ac3_what_a_wall_sends_back` | analytic | reflection at five impedances and two frequencies, worst | 3e-4 | `docs/foundations/prereg/FD_A01_sound.md` |
+| `test_sound.py::test_ac5_a_sphere_that_breathes` | analytic | pressure of a breathing sphere at ka = 0.5 to 5, worst | 4.8e-3 | `docs/foundations/prereg/FD_A01_sound.md` |
+| `test_sound.py::test_ac9_a_cabin_by_another_code` | external_solver | pressure in a room with a sloping wall, a lining and a vibrating floor against NGSolve | 5.6e-4 | `docs/foundations/prereg/FD_A01_sound.md` |
+
+## structure_and_fluid_together
+
+A structure and the fluid beside it are solved together, in a cycle and in time, on meshes that need not match: common natural frequencies are counted, and what the structure gives the fluid gets.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.mesh.vibroacoustics; no result of tests/toporlogy/test_wet_structures.py::test_va2_a_flexible_wall_over_a_box_of_water; no result of tests/toporlogy/test_wet_structures.py::test_va6_the_mass_that_water_adds; no result of tests/toporlogy/test_wet_structures.py::test_va14_water_hammer; no result of tests/toporlogy/test_wet_structures.py::test_va15_a_wall_between_two_rooms_by_another_code
+
+- **Denklem:** (K_s - w^2 M_s) u + A p = F; A^T u + (K_f - w^2 M_f) p / w^2 = i b / w (`docs/foundations/prereg/FD_A04_wet_structures.md`)
+- **Kaynak:** P. Causin, J.-F. Gerbeau, F. Nobile (2005), not read: from memory
+- **Kabuller:** The pressure of a sound is small beside the pressure at rest, and what moves in it moves little beside a wave length. (`sound_is_small`) The fluid rests before the sound comes, and friction and heat conduction take nothing from it but the loss factor that is given. (`fluid_at_rest`) The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`)
+- **Kod:** `toporlogy.fem.mesh.vibroacoustics`
+- **Gösterildiği yer:** linear structure, linear sound; in time walls with a constant real impedance
+- **Göstermediği:** No measurement of a structure in water was compared. No flow, no waves on a free surface. A push that comes at once blurs at its front: 3.2 % after 50 cells.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_wet_structures.py::test_va2_a_flexible_wall_over_a_box_of_water` | analytic | five natural frequencies of a steel wall and the water under it, worst, per cent | 0.22 | `docs/foundations/prereg/FD_A04_wet_structures.md` |
+| `test_wet_structures.py::test_va6_the_mass_that_water_adds` | analytic | added mass over own mass of a ring in water, for 3 | 2.99998 | `docs/foundations/prereg/FD_A04_wet_structures.md` |
+| `test_wet_structures.py::test_va14_water_hammer` | analytic | pressure behind the front in a steel pipe over Korteweg's | 0.9999 | `docs/foundations/prereg/FD_A04_wet_structures.md` |
+| `test_wet_structures.py::test_va15_a_wall_between_two_rooms_by_another_code` | external_solver | a wall between two rooms of water against NGSolve, three frequencies, worst, per cent | 0.20 | `docs/foundations/prereg/FD_A04_wet_structures.md` |
+
+## sound_through_a_wall
+
+The sound that gets through one or two walls at a right angle, and what a vibrating face sends out, agree with the closed forms to a small part of a decibel; bands are summed as powers.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.mesh.vibroacoustics; no result of tests/toporlogy/test_wet_structures.py::test_va9_one_wall_and_two_walls; no result of tests/toporlogy/test_wet_structures.py::test_va11_a_piston_in_a_wall
+
+- **Denklem:** TL = 10 log10(W_in / W_out); mass law 10 log10(1 + (w m / (2 rho c))^2) (`docs/foundations/prereg/FD_A04_wet_structures.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The pressure of a sound is small beside the pressure at rest, and what moves in it moves little beside a wave length. (`sound_is_small`) The fluid rests before the sound comes, and friction and heat conduction take nothing from it but the loss factor that is given. (`fluid_at_rest`) The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`)
+- **Kod:** `toporlogy.fem.mesh.vibroacoustics:passage`, `toporlogy.fem.mesh.vibroacoustics:transmission_loss`
+- **Gösterildiği yer:** plane waves at a right angle in a tube
+- **Göstermediği:** Real walls are tested with sound from all sides and in an opening with an edge: neither is here, and no measured transmission loss was compared.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_wet_structures.py::test_va9_one_wall_and_two_walls` | analytic | loss of one and of two walls against exact layers, 50 to 1000 Hz, worst, dB | 2.7e-4 | `docs/foundations/prereg/FD_A04_wet_structures.md` |
+| `test_wet_structures.py::test_va11_a_piston_in_a_wall` | analytic | radiation efficiency of a piston in a wall, ka = 1 and 3, worst | 1.3e-4 | `docs/foundations/prereg/FD_A04_wet_structures.md` |
 
 ## pressed_laminate
 

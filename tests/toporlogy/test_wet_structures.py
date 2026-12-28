@@ -293,7 +293,7 @@ def test_va9_one_wall_and_two_walls() -> None:
     print("VA9 one", a.loss, "mass law", a.loss - law, "exact", a.loss - ea, "\n    two", b.loss, b.loss - eb)
     assert np.abs(a.loss - law).max() <= 1.0 and np.abs(a.loss - ea).max() <= 0.1 and np.abs(b.loss - eb).max() <= 0.1
     for r in (a, b):
-        assert np.abs(r.rest).max() <= 1e-5 * coming and np.abs(r.taken).max() <= 1e-5 * coming              # nothing takes sound here
+        assert np.abs(r.rest).max() <= 1e-10 * coming and np.abs(r.taken).max() <= 1e-9 * coming              # nothing takes sound here
 
 
 def test_va10_loss_by_insertion_is_another_number() -> None:

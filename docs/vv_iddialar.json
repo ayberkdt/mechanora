@@ -3513,6 +3513,197 @@
    "reasons": []
   },
   {
+   "id": "sound_in_a_fluid",
+   "statement": "Sound in closed rooms, at linings and from vibrating bodies into the open is solved with one formulation: natural frequencies are counted, the ledger of the power closes, and what leaves the mesh does not come back.",
+   "equation": "(K - w^2 M + i w B/Z) p = i w (v_n N dS + Q N); layer with s = 1 - i c/(w (L - x))",
+   "written_in": "docs/foundations/prereg/FD_A01_sound.md",
+   "assumptions": [
+    "sound_is_small",
+    "fluid_at_rest",
+    "lining_answers_on_the_spot"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.acoustics"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_sound.py::test_ac1_natural_frequencies_of_a_box",
+     "kind": "analytic",
+     "shows": "twelve natural frequencies of a room, four elements, worst, per cent",
+     "number": "0.73",
+     "record": "docs/foundations/prereg/FD_A01_sound.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_sound.py::test_ac3_what_a_wall_sends_back",
+     "kind": "analytic",
+     "shows": "reflection at five impedances and two frequencies, worst",
+     "number": "3e-4",
+     "record": "docs/foundations/prereg/FD_A01_sound.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_sound.py::test_ac5_a_sphere_that_breathes",
+     "kind": "analytic",
+     "shows": "pressure of a breathing sphere at ka = 0.5 to 5, worst",
+     "number": "4.8e-3",
+     "record": "docs/foundations/prereg/FD_A01_sound.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_sound.py::test_ac9_a_cabin_by_another_code",
+     "kind": "external_solver",
+     "shows": "pressure in a room with a sloping wall, a lining and a vibrating floor against NGSolve",
+     "number": "5.6e-4",
+     "record": "docs/foundations/prereg/FD_A01_sound.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "a fluid at rest, about 6 quadratic or 12 linear cells to a wave length",
+   "not_shown": "No measured sound field was compared. The impedance of a lining is input. No flow, no porous material with waves of its own.",
+   "sources": [],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.fem.mesh.acoustics",
+    "no result of tests/toporlogy/test_sound.py::test_ac1_natural_frequencies_of_a_box",
+    "no result of tests/toporlogy/test_sound.py::test_ac3_what_a_wall_sends_back",
+    "no result of tests/toporlogy/test_sound.py::test_ac5_a_sphere_that_breathes",
+    "no result of tests/toporlogy/test_sound.py::test_ac9_a_cabin_by_another_code"
+   ]
+  },
+  {
+   "id": "structure_and_fluid_together",
+   "statement": "A structure and the fluid beside it are solved together, in a cycle and in time, on meshes that need not match: common natural frequencies are counted, and what the structure gives the fluid gets.",
+   "equation": "(K_s - w^2 M_s) u + A p = F; A^T u + (K_f - w^2 M_f) p / w^2 = i b / w",
+   "written_in": "docs/foundations/prereg/FD_A04_wet_structures.md",
+   "assumptions": [
+    "sound_is_small",
+    "fluid_at_rest",
+    "small_displacements"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.vibroacoustics"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_wet_structures.py::test_va2_a_flexible_wall_over_a_box_of_water",
+     "kind": "analytic",
+     "shows": "five natural frequencies of a steel wall and the water under it, worst, per cent",
+     "number": "0.22",
+     "record": "docs/foundations/prereg/FD_A04_wet_structures.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_wet_structures.py::test_va6_the_mass_that_water_adds",
+     "kind": "analytic",
+     "shows": "added mass over own mass of a ring in water, for 3",
+     "number": "2.99998",
+     "record": "docs/foundations/prereg/FD_A04_wet_structures.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_wet_structures.py::test_va14_water_hammer",
+     "kind": "analytic",
+     "shows": "pressure behind the front in a steel pipe over Korteweg's",
+     "number": "0.9999",
+     "record": "docs/foundations/prereg/FD_A04_wet_structures.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_wet_structures.py::test_va15_a_wall_between_two_rooms_by_another_code",
+     "kind": "external_solver",
+     "shows": "a wall between two rooms of water against NGSolve, three frequencies, worst, per cent",
+     "number": "0.20",
+     "record": "docs/foundations/prereg/FD_A04_wet_structures.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "linear structure, linear sound; in time walls with a constant real impedance",
+   "not_shown": "No measurement of a structure in water was compared. No flow, no waves on a free surface. A push that comes at once blurs at its front: 3.2 % after 50 cells.",
+   "sources": [
+    {
+     "key": "causin_2005",
+     "used": "from memory"
+    }
+   ],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.fem.mesh.vibroacoustics",
+    "no result of tests/toporlogy/test_wet_structures.py::test_va2_a_flexible_wall_over_a_box_of_water",
+    "no result of tests/toporlogy/test_wet_structures.py::test_va6_the_mass_that_water_adds",
+    "no result of tests/toporlogy/test_wet_structures.py::test_va14_water_hammer",
+    "no result of tests/toporlogy/test_wet_structures.py::test_va15_a_wall_between_two_rooms_by_another_code"
+   ]
+  },
+  {
+   "id": "sound_through_a_wall",
+   "statement": "The sound that gets through one or two walls at a right angle, and what a vibrating face sends out, agree with the closed forms to a small part of a decibel; bands are summed as powers.",
+   "equation": "TL = 10 log10(W_in / W_out); mass law 10 log10(1 + (w m / (2 rho c))^2)",
+   "written_in": "docs/foundations/prereg/FD_A04_wet_structures.md",
+   "assumptions": [
+    "sound_is_small",
+    "fluid_at_rest",
+    "small_displacements"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.vibroacoustics:passage",
+    "toporlogy.fem.mesh.vibroacoustics:transmission_loss"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_wet_structures.py::test_va9_one_wall_and_two_walls",
+     "kind": "analytic",
+     "shows": "loss of one and of two walls against exact layers, 50 to 1000 Hz, worst, dB",
+     "number": "2.7e-4",
+     "record": "docs/foundations/prereg/FD_A04_wet_structures.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_wet_structures.py::test_va11_a_piston_in_a_wall",
+     "kind": "analytic",
+     "shows": "radiation efficiency of a piston in a wall, ka = 1 and 3, worst",
+     "number": "1.3e-4",
+     "record": "docs/foundations/prereg/FD_A04_wet_structures.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "plane waves at a right angle in a tube",
+   "not_shown": "Real walls are tested with sound from all sides and in an opening with an edge: neither is here, and no measured transmission loss was compared.",
+   "sources": [],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.fem.mesh.vibroacoustics",
+    "no result of tests/toporlogy/test_wet_structures.py::test_va9_one_wall_and_two_walls",
+    "no result of tests/toporlogy/test_wet_structures.py::test_va11_a_piston_in_a_wall"
+   ]
+  },
+  {
    "id": "pressed_laminate",
    "statement": "The compressive strength of an IM7/8552 laminate with holes of 3 to 13 mm follows from the stiffness, the strengths and the fracture energies of its plies to within 10 % of the mean of the tests, with no number adjusted.",
    "equation": "the law of notched_laminate with kink bands of the fibres; height of the band X_c t / (2 S_L)",

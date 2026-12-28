@@ -503,6 +503,55 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-BERENGER-1994",
+  "aliases": [
+   "berenger_1994"
+  ],
+  "kind": "article",
+  "title": "A perfectly matched layer for the absorption of electromagnetic waves",
+  "authors": [
+   "J.-P. Berenger"
+  ],
+  "year": 1994,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1006/jcph.1994.1159"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BERMUDEZ-2007",
+  "aliases": [
+   "bermudez_2007"
+  ],
+  "kind": "article",
+  "title": "An optimal perfectly matched layer with unbounded absorbing function for time-harmonic acoustic scattering problems",
+  "authors": [
+   "A. Bermudez",
+   "L. Hervella-Nieto",
+   "A. Prieto",
+   "R. Rodriguez"
+  ],
+  "year": 2007,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/j.jcp.2006.09.018"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-BERTSEKAS-1999",
   "aliases": [
    "bertsekas_1999"
@@ -945,6 +994,31 @@
   "year": 1960,
   "edition": null,
   "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CAUSIN-2005",
+  "aliases": [
+   "causin_2005"
+  ],
+  "kind": "article",
+  "title": "Added-mass effect in the design of partitioned algorithms for fluid-structure problems",
+  "authors": [
+   "P. Causin",
+   "J.-F. Gerbeau",
+   "F. Nobile"
+  ],
+  "year": 2005,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/j.cma.2004.12.005"
+  },
   "license": null,
   "bibliographic_check": {
    "status": "unchecked",
@@ -2619,6 +2693,30 @@
   "year": 1985,
   "edition": null,
   "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-IHLENBURG-BABUSKA-1997",
+  "aliases": [
+   "ihlenburg_babuska_1997"
+  ],
+  "kind": "article",
+  "title": "Finite element solution of the Helmholtz equation with high wave number Part II: the h-p version of the FEM",
+  "authors": [
+   "F. Ihlenburg",
+   "I. Babuska"
+  ],
+  "year": 1997,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1137/S0036142994272337"
+  },
   "license": null,
   "bibliographic_check": {
    "status": "unchecked",

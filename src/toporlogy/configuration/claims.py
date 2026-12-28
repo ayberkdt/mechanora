@@ -1265,6 +1265,67 @@ CLAIMS: tuple[Claim, ...] = (
         "number. Fronts in solids do not grow. Closure before K = 0 and short cracks are not in the law.",
         (Source("paris_erdogan_1963"), Source("walker_1970"), Source("wheeler_1972"), Source("erdogan_sih_1963"))),
     Claim(
+        "sound_in_a_fluid",
+        "Sound in closed rooms, at linings and from vibrating bodies into the open is solved with one formulation: "
+        "natural frequencies are counted, the ledger of the power closes, and what leaves the mesh does not come back.",
+        "(K - w^2 M + i w B/Z) p = i w (v_n N dS + Q N); layer with s = 1 - i c/(w (L - x))",
+        P + "FD_A01_sound.md",
+        ("sound_is_small", "fluid_at_rest", "lining_answers_on_the_spot"),
+        ("toporlogy.fem.mesh.acoustics",),
+        (Evidence(T + "test_sound.py::test_ac1_natural_frequencies_of_a_box", "analytic",
+                  "twelve natural frequencies of a room, four elements, worst, per cent", "0.73",
+                  P + "FD_A01_sound.md"),
+         Evidence(T + "test_sound.py::test_ac3_what_a_wall_sends_back", "analytic",
+                  "reflection at five impedances and two frequencies, worst", "3e-4", P + "FD_A01_sound.md"),
+         Evidence(T + "test_sound.py::test_ac5_a_sphere_that_breathes", "analytic",
+                  "pressure of a breathing sphere at ka = 0.5 to 5, worst", "4.8e-3", P + "FD_A01_sound.md"),
+         Evidence(T + "test_sound.py::test_ac9_a_cabin_by_another_code", "external_solver",
+                  "pressure in a room with a sloping wall, a lining and a vibrating floor against NGSolve", "5.6e-4",
+                  P + "FD_A01_sound.md")),
+        "a fluid at rest, about 6 quadratic or 12 linear cells to a wave length",
+        "No measured sound field was compared. The impedance of a lining is input. No flow, no porous material with "
+        "waves of its own."),
+    Claim(
+        "structure_and_fluid_together",
+        "A structure and the fluid beside it are solved together, in a cycle and in time, on meshes that need not "
+        "match: common natural frequencies are counted, and what the structure gives the fluid gets.",
+        "(K_s - w^2 M_s) u + A p = F; A^T u + (K_f - w^2 M_f) p / w^2 = i b / w",
+        P + "FD_A04_wet_structures.md",
+        ("sound_is_small", "fluid_at_rest", "small_displacements"),
+        ("toporlogy.fem.mesh.vibroacoustics",),
+        (Evidence(T + "test_wet_structures.py::test_va2_a_flexible_wall_over_a_box_of_water", "analytic",
+                  "five natural frequencies of a steel wall and the water under it, worst, per cent", "0.22",
+                  P + "FD_A04_wet_structures.md"),
+         Evidence(T + "test_wet_structures.py::test_va6_the_mass_that_water_adds", "analytic",
+                  "added mass over own mass of a ring in water, for 3", "2.99998", P + "FD_A04_wet_structures.md"),
+         Evidence(T + "test_wet_structures.py::test_va14_water_hammer", "analytic",
+                  "pressure behind the front in a steel pipe over Korteweg's", "0.9999",
+                  P + "FD_A04_wet_structures.md"),
+         Evidence(T + "test_wet_structures.py::test_va15_a_wall_between_two_rooms_by_another_code", "external_solver",
+                  "a wall between two rooms of water against NGSolve, three frequencies, worst, per cent", "0.20",
+                  P + "FD_A04_wet_structures.md")),
+        "linear structure, linear sound; in time walls with a constant real impedance",
+        "No measurement of a structure in water was compared. No flow, no waves on a free surface. A push that comes "
+        "at once blurs at its front: 3.2 % after 50 cells.",
+        (Source("causin_2005", "from memory"),)),
+    Claim(
+        "sound_through_a_wall",
+        "The sound that gets through one or two walls at a right angle, and what a vibrating face sends out, agree "
+        "with the closed forms to a small part of a decibel; bands are summed as powers.",
+        "TL = 10 log10(W_in / W_out); mass law 10 log10(1 + (w m / (2 rho c))^2)",
+        P + "FD_A04_wet_structures.md",
+        ("sound_is_small", "fluid_at_rest", "small_displacements"),
+        ("toporlogy.fem.mesh.vibroacoustics:passage", "toporlogy.fem.mesh.vibroacoustics:transmission_loss"),
+        (Evidence(T + "test_wet_structures.py::test_va9_one_wall_and_two_walls", "analytic",
+                  "loss of one and of two walls against exact layers, 50 to 1000 Hz, worst, dB", "2.7e-4",
+                  P + "FD_A04_wet_structures.md"),
+         Evidence(T + "test_wet_structures.py::test_va11_a_piston_in_a_wall", "analytic",
+                  "radiation efficiency of a piston in a wall, ka = 1 and 3, worst", "1.3e-4",
+                  P + "FD_A04_wet_structures.md")),
+        "plane waves at a right angle in a tube",
+        "Real walls are tested with sound from all sides and in an opening with an edge: neither is here, and no "
+        "measured transmission loss was compared."),
+    Claim(
         "pressed_laminate",
         "The compressive strength of an IM7/8552 laminate with holes of 3 to 13 mm follows from the stiffness, the "
         "strengths and the fracture energies of its plies to within 10 % of the mean of the tests, with no number "

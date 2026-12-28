@@ -6547,6 +6547,56 @@
   "tetrahedra": "tetrahedra(shape,size,element,named,sharp,fit,bounds,pieces,max_loss)",
   "write_mesh": "write_mesh(path,mesh,point_data,cell_data,meta)"
  },
+ "toporlogy.fem.mesh.acoustics": {
+  "CavityModes": {
+   "attrs": [],
+   "class": "CavityModes"
+  },
+  "SoundField": {
+   "attrs": [
+    "beyond",
+    "intensity",
+    "level",
+    "omega",
+    "power",
+    "pressure",
+    "velocity"
+   ],
+   "class": "SoundField"
+  },
+  "SoundMedium": {
+   "attrs": [
+    "loss"
+   ],
+   "class": "SoundMedium"
+  },
+  "SoundModel": {
+   "attrs": [
+    "absorb_outside",
+    "at",
+    "drawn",
+    "facets",
+    "lag",
+    "leaves",
+    "lining",
+    "matrices",
+    "modes",
+    "moves",
+    "n",
+    "nodes",
+    "places",
+    "plane_wave",
+    "pressure",
+    "source",
+    "sweep",
+    "system"
+   ],
+   "class": "SoundModel"
+  },
+  "dry_air": "dry_air(kelvin,pressure)",
+  "sound_level": "sound_level(p,reference)",
+  "total_level": "total_level(levels,axis)"
+ },
  "toporlogy.fem.mesh.adapt_history": {
   "OnTheWay": {
    "attrs": [
@@ -8046,6 +8096,54 @@
   },
   "move_field": "move_field(v,own,xi,cell)",
   "transfer_state": "transfer_state(old,new,tol,max_iter)"
+ },
+ "toporlogy.fem.mesh.vibroacoustics": {
+  "NotCoupled": {
+   "attrs": [],
+   "class": "NotCoupled"
+  },
+  "Passage": {
+   "attrs": [
+    "bands",
+    "loss",
+    "table"
+   ],
+   "class": "Passage"
+  },
+  "WetField": {
+   "attrs": [
+    "crossing",
+    "mean_square_velocity",
+    "power"
+   ],
+   "class": "WetField"
+  },
+  "WetHistory": {
+   "attrs": [
+    "gap"
+   ],
+   "class": "WetHistory"
+  },
+  "WetModes": {
+   "attrs": [],
+   "class": "WetModes"
+  },
+  "WetStructure": {
+   "attrs": [
+    "at",
+    "history",
+    "in_turns",
+    "join",
+    "modes"
+   ],
+   "class": "WetStructure"
+  },
+  "directivity": "directivity(pressures)",
+  "insertion_loss": "insertion_loss(without,with_)",
+  "passage": "passage(model,frequencies,wave,coming,out,places,units)",
+  "power_level": "power_level(watts,reference)",
+  "radiation_efficiency": "radiation_efficiency(power,rho,c,area,mean_square)",
+  "transmission_loss": "transmission_loss(coming,going)"
  },
  "toporlogy.fem.mesh.wall": {
   "wall_along": "wall_along(line,thickness,size,through,element,arc,names)"
