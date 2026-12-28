@@ -222,7 +222,8 @@ class SelfHeating:
         core, hp, dt = self.core, self.hp, step.dt
         Tn = core.T
         every = np.arange(hp.ne)
-        base = given.pop("free_strain") - self.part._grown(self.part.warming, hp.geom.N, every)      # what else is free
+        base = given.pop("free_strain") - self.part._grown(                                         # what else is free
+            Tn - self.shift - self.reference, hp.geom.N, every)
         asked = given.pop("stability", False)
         self.work.before = self.work.points(Tn)
         trial: list[Trial] = []

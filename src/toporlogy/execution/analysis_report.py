@@ -501,8 +501,10 @@ def _heat_in_time(h: Mapping[str, Any]) -> str:
                                                                             .values()), _n(v["stored"])]
             for k, v in states.items()]
     through = [f"through {k}" for k in next(iter(states.values()))["heat into the part"]]
+    own = ["from work"] if "from work" in log[0] else []
     steps = [[_n(q["t"]), str(q["iterations"]), _n(q["coldest"]), _n(q["hottest"]), _n(q["held"]), _n(q["convection"]),
-              _n(q["radiation"]), _n(q["given"]), _n(q["stored"]), f"{q['balance']:.0e}"] for q in log]
+              _n(q["radiation"]), _n(q["given"]), *(_n(q[k]) for k in own), _n(q["stored"]), f"{q['balance']:.0e}"]
+             for q in log]
     text = (f"<p>Over all steps the temperatures reach from {_n(h['coldest'])} at ({_at(h['coldest at'])}), "
             f"t = {_n(h['coldest time'])}, to {_n(h['hottest'])} at ({_at(h['at'])}), t = {_n(h['hottest time'])}.</p>"
             "<p class=dim>Heat per time that enters through each boundary at the time of the state (negative: leaves), "
@@ -512,8 +514,19 @@ def _heat_in_time(h: Mapping[str, Any]) -> str:
         ["state", "time", "coldest", "hottest", "error of the steps", "error of the mesh", *through, "stored"], rows,
         tuple(range(1, 7 + len(through)))) + text + f"<details><summary>All {len(log)} steps</summary>" + _table(
         ["time", "iterations", "coldest", "hottest", "heat from held places", "from convection", "from radiation",
-         "given", "stored", "missing"], steps, tuple(range(10))) + "</details>"
-        + _heat_between(h, max(states.values(), key=lambda v: v["time"])))
+         "given", *own, "stored", "missing"], steps, tuple(range(10 + len(own)))) + "</details>"
+        + _balance(log[-1]) + _heat_between(h, max(states.values(), key=lambda v: v["time"])))
+
+
+def _balance(q: Mapping[str, Any]) -> str:
+    """Where the work and the heat of a part that heats itself have gone."""
+    if "sum of work" not in q:
+        return ""
+    rows = [("work of loads and supports", "work", 1), ("heat that came in", "heat", 1),
+            ("elastic energy", "stored", -1), ("work that stays in the material", "rest", -1),
+            ("energy of Kelvin's effect, T α : σ", "kelvin", -1), ("warmth", "warmth", -1)]
+    return _table(["energy since the start", "in", "out"], [
+        [name, *(_n(q[f"sum of {k}"]) if side == way else "" for side in (1, -1))] for name, k, way in rows], (1, 2)) + f"<p class=dim>Missing: {q['missing']:.0e} of the largest of them.</p>"
 
 
 def _reactions(r: Mapping[str, Any]) -> str:

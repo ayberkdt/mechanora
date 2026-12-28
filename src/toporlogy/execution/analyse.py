@@ -852,6 +852,9 @@ class Outcome:
                 "coldest time": t0, "heat into the part": last["heat into the part"],
                 "energy error": max(v["energy error"] for v in every.values()),
                 "balance error": max(q["balance"] for q in past.log),
+                **({} if "missing" not in past.log[0] else {"energy": {
+                    **{k: past.log[-1][f"sum of {k}"] for k in ("work", "heat", "stored", "rest", "kelvin", "warmth")},
+                    "missing": max(q["missing"] for q in past.log)}}),
                 "overshoot": {"size": over["overshoot"], "time": over["t"]}, "states": every, "log": past.log, **rooms}
 
     @staticmethod
@@ -1546,7 +1549,9 @@ def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Ou
         """The whole history on a mesh, from the crooked part if there is a deviation."""
         if a.spec["imperfection"]:
             model, crooked[:] = _crooked(a, model)
-        return a.part_history(model).run(a.courses(), h["step"], h["report"], h["smallest"], beyond=a.beyond())
+        part = a.part_history(model)
+        return a.heated(part) if a.heats_itself else part.run(a.courses(), h["step"], h["report"], h["smallest"],
+                                                              beyond=a.beyond())
     if loaded and s["error"] is not None:
         how = {"rounds": s["rounds"], "max_cells": s["max_cells"]}
         adapted = refine_history(a.mesher, a.setup, run, a.size, s["error"], **how) if h is not None else adapt(

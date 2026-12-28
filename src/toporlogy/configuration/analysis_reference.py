@@ -223,6 +223,10 @@ SAYS: dict[str, dict[str, str]] = {
         "heat": "see above; `reference`: the temperature without stress; `start`: the temperature at the time 0",
         "time": "of `heat`: `time: {step: 0.5 s, report: {warm: 10 s, end: 5 min}}` follows the temperatures from "
                 "`start` through the times of the report; the boundaries act from the first moment on",
+        "heating": "of `history`: the work of the part heats it, and the section `heat` (with `start` and `reference`, "
+                   "without `time`) goes along in every step. `share`: the part of the plastic work that becomes heat, "
+                   "one number or one per material; without it what the law loses. `kelvin: false` leaves out that a "
+                   "pulled part gets colder; `together`: both fields at once instead of in turns",
         "joints": "of `heat`: heat `h` (difference of the temperatures) per area across the faces `from` and `to` of "
                   "parts that touch; their meshes need not match",
         "source": "heat made per volume",

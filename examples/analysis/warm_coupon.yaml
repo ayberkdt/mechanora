@@ -1,0 +1,41 @@
+# A titanium coupon that is pulled fast: first it gets colder (Kelvin's effect), then its plastic work warms it, most of
+# all beside the hole; the grips and the air take some of the heat away. The history solves for the displacements and
+# the temperature of every step.
+#   python -m toporlogy analyse examples/analysis/warm_coupon.yaml
+name: warm coupon
+units: {length: mm, force: N, temperature: degC}
+part:
+  type: drawing
+  outline: {type: rectangle, lo: [0, 0], hi: [60, 12]}
+  holes: [{type: circle, centre: [30, 6], radius: 2, name: hole}]
+thickness: 2
+plane: stress
+mesh: {size: 2, element: T6, near: {hole: 0.8}}
+material:
+  E: 114 GPa
+  nu: 0.34
+  rho: 4430 kg/m^3
+  alpha: 8.6e-6
+  k: 6.7 W/m/K
+  c: 526 J/kg/K
+  yield: 880 MPa
+  law: {type: j2, hardening: 1.2 GPa}
+supports: [{type: fixed, where: left}]
+loads:
+  pull: [{type: displacement, where: right, components: [x, y], value: [0.6, 0]}]
+heat:
+  start: 20 degC
+  reference: 20 degC
+  boundaries:
+    - {type: temperature, where: [left, right], value: 20 degC, name: grips}
+    - {type: convection, where: [top, bottom], h: 30 W/m^2/K, ambient: 20 degC, name: air}
+history:
+  loads: {pull: {ramp: 0.5}}
+  step: 0.02
+  report: {elastic: 0.3, end: 0.5}
+  heating: {share: 0.9}
+results:
+  - {temperature: max, where: hole, name: beside the hole}
+  - {strain: plastic, where: hole}
+  - {reaction: left}
+limits: [{temperature: max, upper: 60 degC}]

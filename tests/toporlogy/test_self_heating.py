@@ -1,11 +1,15 @@
 """Work that becomes heat and heat that deforms the part, in one step.
-Registered in docs/foundations/prereg/FD_H04_self_heating.md (TM1 to TM15)."""
+Registered in docs/foundations/prereg/FD_H04_self_heating.md (TM1 to TM16)."""
 import math
+from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 from scipy.optimize import brentq
 
+from toporlogy.configuration.analysis import read_analysis
+from toporlogy.configuration.registry import ConfigError
 from toporlogy.core.constitutive import TimeStep
 from toporlogy.core.creep import ArrheniusFactor, NortonCreep
 from toporlogy.core.drawing import Outline, circle, polygon
@@ -13,6 +17,7 @@ from toporlogy.core.properties import CP_UNITS, Constant
 from toporlogy.core.thermomechanics import AdiabaticPerzyna
 from toporlogy.core.viscoelastic import GeneralizedMaxwell, PronySeries
 from toporlogy.core.viscoplastic import Perzyna, PhysicalJ2
+from toporlogy.execution.analyse import analyse, run_analysis
 from toporlogy.fem.mesh.heat_model import HeatModel
 from toporlogy.fem.mesh.mesh import box, perturb, rectangle
 from toporlogy.fem.mesh.model import Elastic, ElasticModel, ModelError
@@ -21,6 +26,7 @@ from toporlogy.fem.mesh.planar import mesh_outline
 from toporlogy.fem.mesh.self_heating import SelfHeating
 from toporlogy.solvers.fixed_point import RoundsDiverged, fixed_point
 
+EXAMPLE = Path(__file__).resolve().parents[2] / "examples" / "analysis" / "warm_coupon.yaml"
 E, NU, T0 = 200e9, 0.3, 293.0
 K, G = E / (3 * (1 - 2 * NU)), E / (2 * (1 + NU))
 CAP, COND = 3.6e6, 45.0
@@ -368,3 +374,39 @@ def test_tm13_refusals():
         with pytest.raises(ModelError, match=says):
             made()
     assert TimeStep(0.0, 1.0, T0).temperature_prev == T0
+
+
+def test_tm16_analysis_file(tmp_path):
+    text = EXAMPLE.read_text(encoding="utf-8")
+    out, _, _ = analyse(EXAMPLE, tmp_path, say=lambda s: None)
+    h, log = out.summary["heat"], out.heat_history.log
+    first = min(log, key=lambda q: q["coldest"])
+    print("TM16", h["hottest"], h["at"], first["t"], first["coldest"], h["energy"], h["states"]["end"]["time error"], len(log))
+    assert first["coldest"] < 19.5 and first["t"] < 0.4 and h["hottest"] > 25.0
+    assert math.dist(h["at"], (30, 6)) < 6.0 and h["energy"]["missing"] < 1e-9 and h["energy"]["rest"] > 0
+    names = {q["name"] for q in out.summary["assumptions"]}
+    assert "fixed_share_of_the_work" in names and "work_warms_nothing" not in names
+    page = (tmp_path / "report.html").read_text(encoding="utf-8")
+    assert "energy since the start" in page and "from work" in page
+    both = run_analysis(read_analysis(yaml.safe_load(text.replace("share: 0.9", "share: 0.9, together: true")), EXAMPLE.parent))
+    off = np.abs(both.heat_history.last.T - out.heat_history.last.T).max()
+    raw = yaml.safe_load(text)
+    del raw["history"]["heating"]
+    del raw["heat"]
+    cold = run_analysis(read_analysis(raw, EXAMPLE.parent)).summary
+    told = next(q for q in cold["assumptions"] if q["name"] == "work_warms_nothing")
+    print("TM16 together", off, told)
+    assert off < 1e-6 and told["state"] == "broken"
+    for change, place, says in (
+            (lambda d: d["heat"].pop("start"), "heat.start", "is missing"),
+            (lambda d: d["heat"].pop("reference"), "heat.reference", "is missing"),
+            (lambda d: d["heat"].update(time={"step": 0.1, "report": {"end": 1.0}}), "heat.time", "leave it out"),
+            (lambda d: d["material"].pop("c"), "material.c", "specific heat"),
+            (lambda d: d["history"].update(large=True), "history.large", "heating"),
+            (lambda d: d["history"].update(heating={"share": 1.5}), "history.heating.share", "from 0 to 1"),
+            (lambda d: d.pop("heat"), "history.heating", "needs the section heat")):
+        raw = yaml.safe_load(text)
+        change(raw)
+        with pytest.raises(ConfigError) as e:
+            read_analysis(raw, EXAMPLE.parent)
+        assert any(at == place and says in what for at, what in e.value.errors), (place, e.value.errors)

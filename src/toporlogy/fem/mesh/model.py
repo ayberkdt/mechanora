@@ -304,6 +304,7 @@ class ElasticModel(OnMesh):
         self.warnings: list[str] = []
         self.heat: Any = None                         # the HeatSolution that its temperatures come from
         self.heat_history: Any = None                           # and the HeatHistory, whose last state is ``heat``
+        self.heat_model: Any = None                                          # and the HeatModel, solved or to be solved
         self._kept: tuple[str, Factorization] | None = None                     # factors of the last direct solution
         self._tight: tuple[str, np.ndarray] | None = None                             # shortenings of tightened bolts
         self.mass_degree: int | None = None                               # of the rule for mass and weight; None: exact

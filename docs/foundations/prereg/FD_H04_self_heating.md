@@ -44,3 +44,4 @@ TM4 at the early time and in the thickness is limited by 80 steps of first order
 |---|---|---|---|
 | TM14 | the layer of TM4 with 160 and 320 steps: temperature at both times, thickness; order | 1 %; 1e-3; 1 ± 0.15 | the limits of TM4 |
 | TM15 | the made-up solution with the conductivity 45 and 4.5e8 W/(m K), Q9 and T6: orders of the displacement and of the temperature | 3 and 2; 3 and 3, less 0.25 | the heat that is conducted smooths what the stresses leave |
+| TM16 | example `warm_coupon.yaml` (`history.heating`): first colder, then warmer, hottest beside the hole; balance; in turns and together; the assumption that work warms nothing is refused for the same file without heating; report; refusals | below 19.5 and above 25 °C; 1e-9; 1e-6 K; as said | a file that works |

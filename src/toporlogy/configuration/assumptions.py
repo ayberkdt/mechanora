@@ -420,6 +420,14 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
      "Conductivity, heat transfer and expansion do not depend on the temperature.", "idealization",
      "The conductivity of carbon steel falls with the temperature, that of stainless steel grows, and the film of "
      "free air follows the difference of temperature. An analysis file can have a table for the conductivity."),
+    ("fixed_share_of_the_work",
+     "A fixed part of the plastic work becomes heat.", "law",
+     "The part grows with the strain and depends on the metal and on the rate; values from about 0.4 to 1 were "
+     "measured. The rise of the temperature follows it in proportion."),
+    ("work_warms_nothing",
+     "The work of the history does not warm the part.", "idealization",
+     "Fast plastic flow keeps its heat: 10 % strain at 500 MPa warms steel by about 13 degrees. history.heating "
+     "calculates it."),
     ("grey_diffuse_faces",
      "Faces send and reflect heat evenly in all directions, and their emissivity is one number.", "idealization",
      "Polished metal reflects like a mirror. White paint and glass take in sunlight and send out heat with very "
@@ -551,7 +559,8 @@ OF_AN_ANALYSIS = ("small_displacements", "linear_elastic", "dead_loads", "quasi_
                   "stress_free_start", "no_new_contact", "plane_state", "perfect_shape", "straight_before_it_buckles",
                   "isotropic_stiffness", "constant_properties", "free_faces_at_the_corner",
                   "one_material_within_the_distance", "isotropic_hardening", "small_strains", "steady_heat",
-                  "boundaries_from_the_start", "no_latent_heat", "constant_heat_properties", "grey_diffuse_faces",
+                  "boundaries_from_the_start", "no_latent_heat", "constant_heat_properties", "fixed_share_of_the_work",
+                  "work_warms_nothing", "grey_diffuse_faces",
                   "clear_between_faces", "joint_conducts_evenly", "elastic_cycles", "miner",
                   "plane_of_the_material", "programme_repeats", "small_scale_yielding", "closed_faces_are_free",
                   "crack_is_long", "law_of_this_sheet", "cycles_grow_alone", "overload_slows_in_its_zone",
@@ -560,5 +569,5 @@ OF_AN_ANALYSIS = ("small_displacements", "linear_elastic", "dead_loads", "quasi_
 
 CALCULATED = ("small_displacements", "linear_elastic", "dead_loads", "small_strains", "elastic_cycles",
               "straight_before_it_buckles", "small_scale_yielding", "closed_faces_are_free", "uncoupled_damping",
-              "small_displacements_in_motion")
+              "small_displacements_in_motion", "work_warms_nothing")
 """Those of them that the program looks at itself, as far as the file gives what it needs."""

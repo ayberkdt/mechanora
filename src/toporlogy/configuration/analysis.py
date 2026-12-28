@@ -107,6 +107,11 @@ history then ends at the load that the crooked part does not carry any more
 (:func:`toporlogy.fem.mesh.stability.deviated`). ``imperfection: [{file: scan.csv, where: outside}]`` moves it to where
 it was measured (:mod:`toporlogy.configuration.measured_section`).
 
+**Work that heats the part.** ``history: {…, heating: {share: 0.9}}`` lets the heat of the section ``heat`` go along
+with the history: 0.9 of the plastic work becomes heat, a pull makes the part colder and pressure warmer (Kelvin), and
+the temperatures strain it in the same step (:mod:`toporlogy.fem.mesh.self_heating`). ``heating: true`` takes what the
+law of the material loses, as a viscoelastic one does.
+
 **Heat that shines and heat across joints.** ``heat.boundaries: [{type: radiation, where: outside, emissivity: 0.8,
 surroundings: 20 degC}]`` for faces that see only what is around the part. ``{type: room, faces: [{where: heater,
 emissivity: 0.9}, {where: wall, emissivity: 0.3}]}`` for faces that see each other, with ``surroundings`` for what their
@@ -201,10 +206,11 @@ from toporlogy.fem.mesh.mesh import MIDDLE, Mesh, box, bubbled, rectangle
 from toporlogy.fem.mesh.model import (DILATATIONS, PLANES, Elastic, ElasticModel, ModelError, OnMesh, cut_open,
                                       interface_facets)
 from toporlogy.fem.mesh.nonlinear_heat import CAPACITY_UNITS, CONDUCTIVITY_UNITS
-from toporlogy.fem.mesh.part_history import Beyond, Course, PartHistory
+from toporlogy.fem.mesh.part_history import Beyond, Course, HistorySolution, PartHistory
 from toporlogy.fem.mesh.nested import halved
 from toporlogy.fem.mesh.planar import MeshingError, SizeField, TooManyCells, mesh_outline
 from toporlogy.fem.mesh.sections import layer_of, points_through
+from toporlogy.fem.mesh.self_heating import SelfHeating
 from toporlogy.fem.mesh.crack_front import open_crack
 from toporlogy.fem.mesh.directions import fixed_frame, stiffness_of_fibres, wall_frames
 from toporlogy.fem.mesh.solid import SweepLayer, extrude, joined, revolve
@@ -400,7 +406,9 @@ _SOLVE = _table(_p("method", "auto", Word(("auto", "direct", "iterative"))), _p(
                 _p("max_cells", 200_000, Number(least=1, whole=True)), _p("dilatation", "auto", Word(DILATATIONS)))
 _COURSE = _table(_p("ramp", None, POSITIVE), _p("hold", None, bool), _p("table", None, Rows(Numbers(2))))
 _HISTORY = _table(_p("loads", None, Table(None, "course")), _p("step", ..., POSITIVE), _p("smallest", None, POSITIVE),
-                  _p("report", ..., Table(POSITIVE, "time")), _p("large", False, bool), _p("beyond", None))
+                  _p("report", ..., Table(POSITIVE, "time")), _p("large", False, bool), _p("beyond", None),
+                  _p("heating", None))
+_HEATING = _table(_p("share", None), _p("kelvin", True, bool), _p("together", False, bool))
 _BEYOND = _table(_p("case", None, _TEXT), _p("displacement", ..., POSITIVE, _L),
                  _p("points", 40, Number(least=5, most=1000, whole=True)))
 _MODES = _table(_p("number", ..., Number(least=1, most=MODES, whole=True)), _p("under", None, _TEXT))
@@ -499,7 +507,7 @@ SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "strength": _STRENGTH, "life c
             "sensors": MODAL_TEST_POINT, "points": _POINT, "heat": _HEAT,
             "time": _TIME, "joints": _HEAT_JOINT, "source": _SOURCE, "cracks": _CRACK,
             "layers": _LAYER, "plies": _PLY, "orthotropic": _ORTHOTROPIC,
-            "history": _HISTORY, "course": _COURSE,
+            "history": _HISTORY, "course": _COURSE, "heating": _HEATING,
             "beyond": _BEYOND, "modes": _MODES, "response": _RESPONSE, "base": _BASE, "watch": _WATCH,
             "motion": MOTION, "motion damping": MOTION_DAMPING, "motion watch": MOTION_WATCH,
             "buckling": _BUCKLING, "fracture": _FRACTURE, "breaking": _BREAKING, "imperfection": _IMPERFECTION,
@@ -864,7 +872,7 @@ class Analysis:
             heat = None if h is None else self.heat_model(mesh)
             if heat is not None and h["time"] is not None and not dry:
                 past = heat.march(h["start"], h["time"]["step"], h["time"]["report"])
-            warm = past.last if past is not None else None if heat is None or dry else heat.solve()
+            warm = past.last if past is not None else None if heat is None or dry or self.heats_itself else heat.solve()
             step = "material" if one else "materials"
             mats = {k: Elastic(E=1.0, nu=0.0) if not self.is_elastic else
                     Elastic(E=v["E"], nu=v["nu"], rho=v["rho"], D=v["orthotropic"]["D"],
@@ -876,7 +884,7 @@ class Analysis:
             m = ElasticModel(mesh, mats[""] if one else mats, plane=s["plane"], thickness=s["thickness"], drawn=drawn,
                              factor=factor, dilatation=s["solve"]["dilatation"], thin=self._thin(mesh),
                              axes=self._axes(drawn or mesh) if self.is_elastic else None)
-            m.heat, m.heat_history = warm, past
+            m.heat, m.heat_history, m.heat_model = warm, past, heat
             if uneven > 0.1:
                 m.warnings.append(f"the modulus changes with the temperature by up to {100 * uneven:.0f} % inside one "
                                   "cell, which has one stiffness; smaller cells help where the temperature changes "
@@ -938,6 +946,22 @@ class Analysis:
         """There is something to solve for displacements."""
         s = self.spec
         return bool(s["loads"] or s["modes"] or s["motion"]) or any(c["type"] == "bolt" for c in s["connections"])
+
+    @property
+    def heats_itself(self) -> bool:
+        """The heat goes along with the history, ``history.heating``."""
+        return self.spec["history"] is not None and self.spec["history"]["heating"] is not None
+
+    def heated(self, part: PartHistory) -> HistorySolution:
+        """``history.heating``: the history with the heat of its own work (:mod:`toporlogy.fem.mesh.self_heating`); the
+        model gets the temperatures."""
+        h, heat, q = self.spec["history"], self.spec["heat"], self.spec["history"]["heating"]
+        m = part.model
+        s = SelfHeating(part, m.heat_model, heat["reference"], heat["start"], q["share"], q["kelvin"],
+                        "together" if q["together"] else "in turns")
+        solid, m.heat_history = s.run(self.courses(), h["step"], h["report"], h["smallest"])
+        m.heat = m.heat_history.last
+        return solid
 
     def part_history(self, m: ElasticModel) -> PartHistory:
         """The model with the laws of the materials, ready for the section ``history``."""
@@ -1088,7 +1112,8 @@ class Analysis:
             return out[""] if len(out) == 1 and "" in out else out
         try:
             m = HeatModel(mesh, every("k", CONDUCTIVITY_UNITS[0]), s["thickness"], s["plane"] == "axisymmetric",
-                          None if s["heat"]["time"] is None else every("c", CAPACITY_UNITS[0]), zero,
+                          every("c", CAPACITY_UNITS[0]) if s["heat"]["time"] is not None or self.heats_itself else
+                          None, zero,
                           sigma=STEFAN_BOLTZMANN if self.units is None else self.units.from_si(STEFAN_BOLTZMANN,
                                                                                                _PER_KELVIN_4))
             for i, q in enumerate(s["heat"]["joints"]):
@@ -2472,6 +2497,7 @@ def _read_history(raw: Mapping[str, Any], out: dict[str, Any], cases: list[str],
     h = read_mapping(raw["history"], _HISTORY, "history", errors)
     if not h:
         return None
+    h["heating"] = _heating(h, raw, out, errors)
     if not cases:
         errors.append(("history", "there are no loads"))
     given = h.get("loads")
@@ -2556,7 +2582,15 @@ def _heat(raw: Mapping[str, Any], out: dict[str, Any], entry: Any, places: Any, 
                 errors.append((at, "needs a list of faces: [{where: face, emissivity: 0.8}, …]"))
     h["joints"] = [places(read_mapping(v, _HEAT_JOINT, f"heat.joints.{i}", errors), f"heat.joints.{i}")
                    for i, v in enumerate(h.get("joints") or [])]
-    if h.get("time") is None:
+    goes = isinstance(raw.get("history"), Mapping) and bool(raw["history"].get("heating"))
+    if goes:                                                                   # the heat goes along with the history
+        if h.get("time") is not None:
+            errors.append(("heat.time", "the times are those of the history, whose work heats the part; leave it out"))
+            h["time"] = None
+        if h.get("reference") is None:
+            errors.append(("heat.reference", "is missing: the temperature at which the part has no stress"))
+        _heat_start(h, out, errors)
+    elif h.get("time") is None:
         if not any(b.get("type") in ("temperature", "convection") or b.get("surroundings") is not None
                    for b in h["boundaries"]):
             errors.append(("heat.boundaries", "need a temperature, a convection or surroundings, else no temperature "
@@ -2618,17 +2652,51 @@ def _laws_of_stress(raw: Mapping[str, Any], out: Mapping[str, Any], errors: list
                                "every time"))
 
 
+def _heating(h: Mapping[str, Any], raw: Mapping[str, Any], out: Mapping[str, Any], errors: list[tuple[str, str]]
+             ) -> dict[str, Any] | None:
+    """``history.heating``: the work of the part heats it."""
+    given = h.get("heating")
+    if given is None or given is False:
+        return None
+    q = read_mapping({} if given is True else given, _HEATING, "history.heating", errors)
+    share, names = q.get("share"), list(out["materials"])
+    many = share if isinstance(share, Mapping) else {"": share}
+    for name, v in many.items():
+        at = "history.heating.share" + (f".{name}" if name else "")
+        if name and name not in names:
+            errors.append((at, f"no material {name!r}{suggest(str(name), names)}"))
+        if v is not None and not (isinstance(v, int | float) and not isinstance(v, bool) and 0.0 <= v <= 1.0):
+            errors.append((at, f"expected a number from 0 to 1, the part of the plastic work that becomes heat; got "
+                           f"{v!r}"))
+    if raw.get("heat") is None:
+        errors.append(("history.heating", "needs the section heat: what cools the part, and its temperature at the "
+                       "start"))
+    for key in ("large", "beyond"):
+        if h.get(key):
+            errors.append((f"history.{key}", "does not go with heating yet"))
+    errors += [(f"loads.{case}.{i}", "with history.heating the temperatures come from the heat of the part")
+               for case, items in out["loads"].items() for i, v in enumerate(items) if v.get("type") == "temperature"]
+    errors += [(join(f"materials.{name}" if name else "material", "alpha"), "is one number with history.heating")
+               for name, m in out["materials"].items() if isinstance(m.get("alpha"), Mapping)]
+    return {**q, "share": dict(share) if isinstance(share, Mapping) else share}
+
+
 def _heat_time(h: Mapping[str, Any], out: Mapping[str, Any], errors: list[tuple[str, str]]) -> dict[str, Any]:
     """The part ``time`` of the section ``heat``: what a history of temperatures needs."""
     t = read_mapping(h["time"], _TIME, "heat.time", errors)
-    if h.get("start") is None:
-        errors.append(("heat.start", "is missing: the temperature of the part at the time 0"))
     if t.get("report") and t.get("step") and max(t["report"].values()) > STEPS * t["step"]:
         errors.append(("heat.time.step", f"makes more than {STEPS} steps to the last time"))
+    _heat_start(h, out, errors)
+    return t
+
+
+def _heat_start(h: Mapping[str, Any], out: Mapping[str, Any], errors: list[tuple[str, str]]) -> None:
+    """What temperatures that change with time need beside their times."""
+    if h.get("start") is None:
+        errors.append(("heat.start", "is missing: the temperature of the part at the time 0"))
     for name, m in out["materials"].items():
         path = f"materials.{name}" if name else "material"
         if any(p.startswith(path) for p, _ in errors):                         # wrong already: not two errors for one
             continue
         errors += [(join(path, k), f"is missing: heat in time needs the {what}") for k, what in (
             ("c", "specific heat"), ("rho", "density")) if not m.get(k)]
-    return t

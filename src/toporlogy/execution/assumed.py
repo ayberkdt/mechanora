@@ -213,6 +213,21 @@ def _material(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
     if laws and not h.large:
         top = max((c.get("largest plastic strain", 0.0) for c in r["cases"].values()), default=0.0)
         yield "small_strains", HOLDS if top <= SMALL else BROKEN, f"the largest plastic strain is {_percent(top)}"
+    if laws and not o.analysis.heats_itself:
+        yield _unwarmed(o, r)
+
+
+def _unwarmed(o: Outcome, r: Mapping[str, Any]) -> _Row:
+    """What the plastic work would do to the temperature if it stayed where it is made."""
+    name, spec = "work_warms_nothing", o.analysis.spec
+    rows = [(c.get("largest plastic strain", 0.0) * c["largest von Mises stress"] / (m["rho"] * m["c"]), k)
+            for k, c in r["cases"].items() for m in spec["materials"].values() if m["rho"] and m.get("c")]
+    if not rows:
+        return name, OPEN, "history.heating needs the density and the specific heat `c` of the material"
+    most, case = max(rows)
+    return name, HOLDS if most < 5.0 else BROKEN, (
+        f"if no heat went away, the place of the largest strain would get warmer by at most about {most:.2g} degrees "
+        f"in {case!r}")
 
 
 def _heat(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
@@ -224,6 +239,10 @@ def _heat(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
     else:
         yield "boundaries_from_the_start", OPEN, "every boundary acts from the first moment on"
         yield "no_latent_heat", OPEN, f"temperatures from {h['coldest']:.4g} to {h['hottest']:.4g}"
+    q = (spec["history"] or {}).get("heating")
+    if q is not None and q["share"] is not None:
+        share = q["share"] if isinstance(q["share"], Mapping) else {"the part": q["share"]}
+        yield "fixed_share_of_the_work", OPEN, ", ".join(f"{v:g} in {k}" for k, v in share.items() if v is not None)
     if any(m.get("k") is not None and not isinstance(m["k"], Mapping) for m in spec["materials"].values()):
         yield "constant_heat_properties", OPEN, (f"temperatures from {h['coldest']:.4g} to {h['hottest']:.4g}, and k "
                                                  "is one number")
