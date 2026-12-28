@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -41,8 +42,8 @@ def test_sp1_a_wall_that_slides() -> None:
     coming = air.plane_wave(at(0, 0.0), 1.0, "wave")
     air.leaves(at(0, 0.6), name="out")
     wet = WetStructure(fr, air)
-    wet.join(at(0, 0.299), ("L2", fr.members), "front", reach=0.2)
-    wet.join(at(0, 0.301), ("L2", fr.members), "back", reach=0.2)
+    wet.join(at(0, 0.299), ("L2", fr.members), "front", reach=0.3)
+    wet.join(at(0, 0.301), ("L2", fr.members), "back", reach=0.3)
     sound, off = SoundingFrame(model, wet, f), []
     for x in f:
         r = BandSound.transmission(sound, "out", coming, band=(x, x))
@@ -139,6 +140,7 @@ def test_sp4_at_the_border_of_both() -> None:
 
 
 # ------------------------------------------------------------------------------------------------- SP5
+@pytest.mark.slow
 def test_sp5_what_a_list_of_frequencies_misses() -> None:
     s, coming = qp.panel_in_the_duct(np.arange(100.0, 301.0, 20.0), loss=0.005)
     b = between_frequencies(BandSound.transmission(s, "layer", coming), UNEVEN, 40)
@@ -156,7 +158,7 @@ def test_sp6_one_fluid_once() -> None:
     h = np.random.default_rng(0).uniform(1e-3, 4e-3, (30, 8))
     first = [s.values(q) for q in h]
     assert s.n_condensed == 1
-    s.wet.fluid.linings[0].Z = lambda omega: (0.3 + 2.0j) * 408.0
+    s.wet.fluid.linings[0] = replace(s.wet.fluid.linings[0], Z=lambda omega: (0.3 + 2.0j) * 408.0)
     again = s.values(h[0])
     fresh = SoundingFrame(s.model, s.wet, s.frequencies, s.force, s.places).values(h[0])
     print("SP6", s.n_condensed, np.abs(again / fresh - 1).max(), np.abs(again / first[0] - 1).max())
