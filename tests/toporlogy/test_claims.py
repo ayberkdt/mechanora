@@ -187,6 +187,12 @@ def test_tr6_confirmation(tmp_path: Path) -> None:
     bad = _report(tmp_path / "3.xml", {b: "failed"})
     assert C.confirm([one, two, bad], REPO, [c], empty)["tests"][b]["outcome"] == "failed"
     assert C.confirm([one], REPO, [c], empty)["tests"][z]["outcome"] == "not run"
+    plain = dataclasses.replace(c, evidence=(C.Evidence("tests/toporlogy/test_larc04.py::test_of_many", "analytic", "", "", ""),))
+    many = "tests/toporlogy/test_larc04.py::test_of_many"                      # named without cases: all of them count
+    for outcomes, word in ((("passed", "passed"), "passed"), (("passed", "failed"), "failed"), (
+            ("passed", "expected failure"), "expected failure"), (("skipped", "passed"), "skipped")):
+        cases = _report(tmp_path / "4.xml", {f"{many}[{i}]": o for i, o in enumerate(outcomes)})
+        assert C.confirm([cases], REPO, [plain], empty)["tests"][many]["outcome"] == word
     r["modules"]["toporlogy.core.larc04"]["digest"] = "0" * 16                  # the code of an earlier run was another one
     again = C.confirm([one, two], REPO, [c], r)
     assert again["modules"]["toporlogy.core.larc04"]["rev"] == 2 and again["tests"][a]["rev"] == 1

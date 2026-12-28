@@ -55,14 +55,14 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`layered_walls`](#layered_walls) | VERIFIED in its scope | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
 | [`stress_intensities`](#stress_intensities) | VERIFIED in its scope | 4.5; 0.9915; 0.994; 0.59 | analytic, published, internal_oracle |
 | [`crack_growth`](#crack_growth) | VERIFIED in its scope | +0.57; 53.11; -3.4e-4 | analytic, internal_oracle |
-| [`sound_in_a_fluid`](#sound_in_a_fluid) | NOT VERIFIED | 0.73; 3e-4; 4.8e-3; 5.6e-4 | analytic, external_solver |
-| [`structure_and_fluid_together`](#structure_and_fluid_together) | NOT VERIFIED | 0.22; 2.99998; 0.9999; 0.20 | analytic, external_solver |
-| [`sound_through_a_wall`](#sound_through_a_wall) | NOT VERIFIED | 2.7e-4; 1.3e-4 | analytic |
+| [`sound_in_a_fluid`](#sound_in_a_fluid) | VERIFIED in its scope | 0.73; 3e-4; 4.8e-3; 5.6e-4 | analytic, external_solver |
+| [`structure_and_fluid_together`](#structure_and_fluid_together) | VERIFIED in its scope | 0.22; 2.99998; 0.9999; 0.20 | analytic, external_solver |
+| [`sound_through_a_wall`](#sound_through_a_wall) | VERIFIED in its scope | 2.7e-4; 1.3e-4 | analytic |
 | [`heated_laminates`](#heated_laminates) | VERIFIED in its scope | 6e-11; 0.97; 3e-11; 0.65 | analytic, gradient, internal_oracle |
 | [`heat_radiation`](#heat_radiation) | VERIFIED in its scope | 1.6e-5; 3e-6; 4.6e-15; 0.12; 8.5e-13 | analytic, external_solver |
 | [`work_and_heat`](#work_and_heat) | VERIFIED in its scope | 6e-14; 0.16; 0.47; 2.97; 9e-13 | analytic, mms, internal_oracle |
-| [`airfoil_on_two_springs`](#airfoil_on_two_springs) | NOT VERIFIED | 7e-16; 1.4e-4; 4.3e-7; none wrong | analytic, internal_oracle |
-| [`lift_of_wings`](#lift_of_wings) | NOT VERIFIED | 0.54; 1.0005; 1.7 | external_solver, analytic |
+| [`airfoil_on_two_springs`](#airfoil_on_two_springs) | VERIFIED in its scope | 7e-16; 1.4e-4; 4.3e-7; none wrong | analytic, internal_oracle |
+| [`lift_of_wings`](#lift_of_wings) | VERIFIED in its scope | 0.54; 1.0005; 1.7 | external_solver, analytic |
 | [`wings_that_give_way`](#wings_that_give_way) | VERIFIED in its scope | 2.6e-4; 0.10; 0.06 | analytic, external_solver |
 | [`pressed_laminate`](#pressed_laminate) | VERIFIED in its scope | +9.8; 1.0021; 0.04 | experimental, analytic, mms |
 | [`layers_that_come_loose`](#layers_that_come_loose) | VERIFIED in its scope | 0.22; 0.4; 5.1 | analytic, internal_oracle |
@@ -1057,7 +1057,7 @@ A crack in the plane that is lengthened mesh by mesh goes the way of the largest
 
 Sound in closed rooms, at linings and from vibrating bodies into the open is solved with one formulation: natural frequencies are counted, the ledger of the power closes, and what leaves the mesh does not come back.
 
-**NOT VERIFIED** (`incomplete`): tests/toporlogy/test_sound.py::test_ac1_natural_frequencies_of_a_box: not run; tests/toporlogy/test_sound.py::test_ac3_what_a_wall_sends_back: not run; tests/toporlogy/test_sound.py::test_ac5_a_sphere_that_breathes: not run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** (K - w^2 M + i w B/Z) p = i w (v_n N dS + Q N); layer with s = 1 - i c/(w (L - x)) (`docs/foundations/prereg/FD_A01_sound.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1077,7 +1077,7 @@ Sound in closed rooms, at linings and from vibrating bodies into the open is sol
 
 A structure and the fluid beside it are solved together, in a cycle and in time, on meshes that need not match: common natural frequencies are counted, and what the structure gives the fluid gets.
 
-**NOT VERIFIED** (`incomplete`): tests/toporlogy/test_wet_structures.py::test_va2_a_flexible_wall_over_a_box_of_water: not run; tests/toporlogy/test_wet_structures.py::test_va6_the_mass_that_water_adds: not run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** (K_s - w^2 M_s) u + A p = F; A^T u + (K_f - w^2 M_f) p / w^2 = i b / w (`docs/foundations/prereg/FD_A04_wet_structures.md`)
 - **Kaynak:** P. Causin, J.-F. Gerbeau, F. Nobile (2005), not read: from memory
@@ -1097,7 +1097,7 @@ A structure and the fluid beside it are solved together, in a cycle and in time,
 
 The sound that gets through one or two walls at a right angle, and what a vibrating face sends out, agree with the closed forms to a small part of a decibel; bands are summed as powers.
 
-**NOT VERIFIED** (`incomplete`): tests/toporlogy/test_wet_structures.py::test_va11_a_piston_in_a_wall: not run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** TL = 10 log10(W_in / W_out); mass law 10 log10(1 + (w m / (2 rho c))^2) (`docs/foundations/prereg/FD_A04_wet_structures.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1177,7 +1177,7 @@ A part and its heat are solved in one step: plastic and viscous work heats, heat
 
 Divergence, flutter and the answer to a gust of an airfoil on two springs follow from the linear theory of a moving plate; how many motions grow is counted, and the edge of flutter does not depend on the sum of decays that stands for the lag of the lift.
 
-**NOT VERIFIED** (`incomplete`): tests/toporlogy/test_aeroelastic_section.py::test_se6_flutter_against_the_plate: not run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** Z(p) = p^2 M + p C + K - rho U^2 A(p b/U) / 2; |det(Z Z_N^-1) - 1| < 1 on the imaginary axis (`docs/foundations/prereg/FD_E01_section.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1197,7 +1197,7 @@ Divergence, flutter and the answer to a gust of an airfoil on two springs follow
 
 The lift of thin wings with sweep and taper, steady and swinging, below the speed of sound comes out as with the lattices of another team, and as in the closed forms where there are any.
 
-**NOT VERIFIED** (`incomplete`): tests/toporlogy/test_lifting_surface.py::test_ws5_the_same_lattice_by_another_program: not run; tests/toporlogy/test_lifting_surface.py::test_ws7_an_endless_wing_that_swings: not run
+**VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** w/U = sum D_ij dcp_j; K = exp(-i w x0/U) / r^2 (int (1 + u^2)^-3/2 exp(-i k1 u) du + ...) (`docs/foundations/prereg/FD_E03_wings.md`)
 - **Kaynak:** E. Albano, W. P. Rodden (1969), not read: from memory

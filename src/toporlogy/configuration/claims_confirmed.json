@@ -701,7 +701,8 @@
   "tests/toporlogy/test_aeroelastic_section.py::test_se6_flutter_against_the_plate": {
    "digest": "af5f8e3e4e1bc942",
    "rev": 1,
-   "outcome": "not run"
+   "outcome": "passed",
+   "run": 2
   },
   "tests/toporlogy/test_aeroelastic_section.py::test_se8_the_number_that_grows": {
    "digest": "886d6e6c979c233e",
@@ -2578,12 +2579,14 @@
   "tests/toporlogy/test_lifting_surface.py::test_ws5_the_same_lattice_by_another_program": {
    "digest": "8607ccc848104978",
    "rev": 1,
-   "outcome": "not run"
+   "outcome": "passed",
+   "run": 2
   },
   "tests/toporlogy/test_lifting_surface.py::test_ws7_an_endless_wing_that_swings": {
    "digest": "d53f1387121b0cb1",
    "rev": 1,
-   "outcome": "not run"
+   "outcome": "passed",
+   "run": 2
   },
   "tests/toporlogy/test_mass_distribution.py::test_dm1_polyhedra_in_closed_form": {
    "digest": "4f7e2601e61ec33d",
@@ -4226,17 +4229,20 @@
   "tests/toporlogy/test_sound.py::test_ac1_natural_frequencies_of_a_box": {
    "digest": "9f1f7961259a0ded",
    "rev": 1,
-   "outcome": "not run"
+   "outcome": "passed",
+   "run": 2
   },
   "tests/toporlogy/test_sound.py::test_ac3_what_a_wall_sends_back": {
    "digest": "dd45ee7292575d6e",
    "rev": 1,
-   "outcome": "not run"
+   "outcome": "passed",
+   "run": 2
   },
   "tests/toporlogy/test_sound.py::test_ac5_a_sphere_that_breathes": {
    "digest": "c946c47af5dbed14",
    "rev": 1,
-   "outcome": "not run"
+   "outcome": "passed",
+   "run": 2
   },
   "tests/toporlogy/test_sound.py::test_ac9_a_cabin_by_another_code": {
    "digest": "7814029a01402aa2",
@@ -4769,7 +4775,8 @@
   "tests/toporlogy/test_wet_structures.py::test_va11_a_piston_in_a_wall": {
    "digest": "3192c71cc7e90a2b",
    "rev": 1,
-   "outcome": "not run"
+   "outcome": "passed",
+   "run": 1
   },
   "tests/toporlogy/test_wet_structures.py::test_va14_water_hammer": {
    "digest": "c45e2e6dabef5d55",
@@ -4786,12 +4793,14 @@
   "tests/toporlogy/test_wet_structures.py::test_va2_a_flexible_wall_over_a_box_of_water": {
    "digest": "93389a1806246ebe",
    "rev": 1,
-   "outcome": "not run"
+   "outcome": "passed",
+   "run": 1
   },
   "tests/toporlogy/test_wet_structures.py::test_va6_the_mass_that_water_adds": {
    "digest": "24cbd8072a08001f",
    "rev": 1,
-   "outcome": "not run"
+   "outcome": "passed",
+   "run": 1
   },
   "tests/toporlogy/test_wet_structures.py::test_va9_one_wall_and_two_walls": {
    "digest": "0ba3071a357431cd",

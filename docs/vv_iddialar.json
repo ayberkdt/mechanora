@@ -3558,13 +3558,9 @@
    "not_shown": "No measured sound field was compared. The impedance of a lining is input. No flow, no porous material with waves of its own.",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "tests/toporlogy/test_sound.py::test_ac1_natural_frequencies_of_a_box: not run",
-    "tests/toporlogy/test_sound.py::test_ac3_what_a_wall_sends_back: not run",
-    "tests/toporlogy/test_sound.py::test_ac5_a_sphere_that_breathes: not run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "structure_and_fluid_together",
@@ -3630,12 +3626,9 @@
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "tests/toporlogy/test_wet_structures.py::test_va2_a_flexible_wall_over_a_box_of_water: not run",
-    "tests/toporlogy/test_wet_structures.py::test_va6_the_mass_that_water_adds: not run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "sound_through_a_wall",
@@ -3677,11 +3670,9 @@
    "not_shown": "Real walls are tested with sound from all sides and in an opening with an edge: neither is here, and no measured transmission loss was compared.",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "tests/toporlogy/test_wet_structures.py::test_va11_a_piston_in_a_wall: not run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "heated_laminates",
@@ -3972,11 +3963,9 @@
    "not_shown": "No wind-tunnel test was compared. A hump that rises and falls between two of the speeds looked at is not seen; the report names them.",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "tests/toporlogy/test_aeroelastic_section.py::test_se6_flutter_against_the_plate: not run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "lift_of_wings",
@@ -4031,12 +4020,9 @@
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "tests/toporlogy/test_lifting_surface.py::test_ws5_the_same_lattice_by_another_program: not run",
-    "tests/toporlogy/test_lifting_surface.py::test_ws7_an_endless_wing_that_swings: not run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "wings_that_give_way",
