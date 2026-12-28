@@ -28,7 +28,13 @@
    "symbol": "toporlogy.fem.flexible_wing.FlexibleWing.in_stream"
   },
   {
+   "symbol": "toporlogy.fem.flexible_wing.FlexibleWing.whole"
+  },
+  {
    "symbol": "toporlogy.fem.flexible_wing.FlexibleWing.forces"
+  },
+  {
+   "symbol": "toporlogy.fem.flexible_wing.LatticeAir.between"
   },
   {
    "symbol": "toporlogy.fem.flexible_wing.LatticeAir.steady"
@@ -58,6 +64,9 @@
    "symbol": "toporlogy.fem.aeroelastic.Aeroelastic.flutter"
   },
   {
+   "symbol": "toporlogy.fem.aeroelastic.Aeroelastic.change"
+  },
+  {
    "symbol": "toporlogy.fem.aeroelastic.Aeroelastic.follow"
   },
   {
@@ -68,6 +77,9 @@
   },
   {
    "symbol": "toporlogy.fem.aeroelastic.Aeroelastic.response"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.EdgeChange.change"
   },
   {
    "symbol": "toporlogy.fem.aeroelastic.FlutterReport.text"
@@ -86,18 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.aeroelastic.TypicalSection.divergence_speed"
-  },
-  {
-   "symbol": "toporlogy.fem.aeroelastic.TypicalSection.in_stream"
-  },
-  {
-   "symbol": "toporlogy.fem.interface_map.InterfaceMap.motion"
-  },
-  {
-   "symbol": "toporlogy.fem.interface_map.InterfaceMap.force"
-  },
-  {
-   "symbol": "toporlogy.fem.interface_map.InterfaceMap.check"
   }
  ],
  "citations": [],

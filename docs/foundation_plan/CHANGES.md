@@ -188,3 +188,6 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | [H06](../foundations/prereg/FD_H06_heat_as_a_limit.md) | `physics.heat.time` (dt, steps, at, start, capacity) | yük durumlarının yerini seçilen anlar alır | en büyük gerilme çoğu kez yolda |
 | [H06](../foundations/prereg/FD_H06_heat_as_a_limit.md) | `GridSPD` (ısıl gerilme, geçici ısı, Newmark, plak) | hücresi olmayan düğümler bilinmeyen sayılmıyor, oradaki yük adıyla reddediliyor | delikli bölgelerde “Factor is exactly singular” ile duruyordu |
 | [H06](../foundations/prereg/FD_H06_heat_as_a_limit.md) | `returned_part` | düzgün ızgaradaki tasarımları da alır | dönen parçayı başka çözücülerle hesaplamak için |
+| [A06](../foundations/prereg/FD_A06_sound_of_a_design.md) | `optimization.sound` (yeni) | `SoundingFrame`, `BandSound`, `between_frequencies` | geçen gücü, düzeyi ve iletim kaybını tasarımın yanıtı yapmak |
+| [A06](../foundations/prereg/FD_A06_sound_of_a_design.md) | `optimization.sizing.member_matrices` | eski adı `_matrices`; artık açık | kesit tasarımına dışarıdan yanıt yazılabilsin |
+| [A06](../foundations/prereg/FD_A06_sound_of_a_design.md) | `examples/foundations/quiet_panel.py` | sessiz levha örneği | başlangıçtan gerçek yüzlerle yeniden hesaba kadar |

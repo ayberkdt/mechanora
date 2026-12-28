@@ -16,6 +16,9 @@
    "symbol": "toporlogy.optimization.shape.shape_study"
   },
   {
+   "symbol": "toporlogy.optimization.sizing.member_matrices"
+  },
+  {
    "symbol": "toporlogy.optimization.sizing.sizing_study"
   },
   {
@@ -95,9 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.frame.Frame.gravity"
-  },
-  {
-   "symbol": "toporlogy.fem.frame.Frame.temperature"
   }
  ],
  "citations": [],

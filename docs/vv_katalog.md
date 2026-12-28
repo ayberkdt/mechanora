@@ -313,6 +313,7 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | bar_heated_between_walls | analytic | test_heat_as_a_limit.py::test_tr1_a_held_bar | displacements of a heated bar with twelve moduli between walls, and their derivatives | closed form | 1e-9 (measured 6e-14) | fast | code verification |
 | heated_column_buckles | analytic | test_heat_as_a_limit.py::test_tr2_a_heated_column | critical temperature of a clamped column, Q4 with 8 cells across | Euler with the shear of the section | 3 % (measured 0.34 %) | fast | code verification |
 | slab_while_it_warms_up | analytic | test_heat_as_a_limit.py::test_tr7_a_free_slab_on_the_way | stress across a free slab with heat into one face, at four times | series for the temperature, closed form for the free slab | 1 % of the largest (measured 0.79 %) | fast | code verification |
+| mass_law_by_the_thickness | analytic | test_sound_of_a_design.py::test_sp1_a_wall_that_slides | transmission loss of a wall that slides in a tube, and its derivative by the thickness | mass law | 1e-5 (measured 2.6e-6) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

@@ -64,12 +64,13 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`outline_and_sections_as_a_design`](#outline_and_sections_as_a_design) | NOT VERIFIED | 4e-12; 1.997; 9.2e-5; 1e-10; 1e-10 | analytic, gradient, external_solver |
 | [`part_of_a_design`](#part_of_a_design) | NOT VERIFIED | 1.9e-5; 2.8e-13; 3.0e-7; 0.26 | analytic, external_solver, internal_oracle |
 | [`heated_laminates`](#heated_laminates) | NOT VERIFIED | 6e-11; 0.97; 3e-11; 0.65 | analytic, gradient, internal_oracle |
+| [`sound_as_a_limit`](#sound_as_a_limit) | NOT VERIFIED | 2.6e-6; 0.13; 4.3e-9; 2.0e-11 | analytic, external_solver, gradient, internal_oracle |
 | [`heat_as_a_limit`](#heat_as_a_limit) | NOT VERIFIED | 5.9e-14; 0.34; 1.7e-10; 0.14 | analytic, gradient, internal_oracle |
 | [`heat_radiation`](#heat_radiation) | VERIFIED in its scope | 1.6e-5; 3e-6; 4.6e-15; 0.12; 8.5e-13 | analytic, external_solver |
 | [`work_and_heat`](#work_and_heat) | VERIFIED in its scope | 6e-14; 0.16; 0.47; 2.97; 9e-13 | analytic, mms, internal_oracle |
-| [`airfoil_on_two_springs`](#airfoil_on_two_springs) | VERIFIED in its scope | 7e-16; 1.4e-4; 4.3e-7; none wrong | analytic, internal_oracle |
+| [`airfoil_on_two_springs`](#airfoil_on_two_springs) | NOT VERIFIED | 7e-16; 1.4e-4; 4.3e-7; none wrong | analytic, internal_oracle |
 | [`lift_of_wings`](#lift_of_wings) | VERIFIED in its scope | 0.54; 1.0005; 1.7 | external_solver, analytic |
-| [`wings_that_give_way`](#wings_that_give_way) | VERIFIED in its scope | 2.6e-4; 0.10; 0.06 | analytic, external_solver |
+| [`wings_that_give_way`](#wings_that_give_way) | NOT VERIFIED | 2.6e-4; 0.10; 0.06 | analytic, external_solver |
 | [`pressed_laminate`](#pressed_laminate) | VERIFIED in its scope | +9.8; 1.0021; 0.04 | experimental, analytic, mms |
 | [`layers_that_come_loose`](#layers_that_come_loose) | VERIFIED in its scope | 0.22; 0.4; 5.1 | analytic, internal_oracle |
 | [`sandwich_in_bending`](#sandwich_in_bending) | VERIFIED in its scope | 3.9; 4.8; 0.29 | internal_oracle, analytic |
@@ -1238,6 +1239,26 @@ A laminated shell between supports that do not give way vibrates under the membr
 | `test_heated_laminates.py::test_lp4_derivatives` (1 durum) | gradient | derivatives by an angle and two thicknesses, two zones, behind buckling, against differences | 3e-11 | `docs/foundations/prereg/FD_L06_heated_laminates.md` |
 | `test_heated_laminates.py::test_lp9_layered_solid_in_the_limit` | internal_oracle | a clamped plate pressed by cold against thin solid cells through every ply, both in the limit of two meshes, per cent | 0.65 | `docs/foundations/prereg/FD_L06_heated_laminates.md` |
 
+## sound_as_a_limit
+
+The sound that gets through a panel or leaves it is a limit or the aim of a design of its thicknesses, with derivatives from one adjoint solution of the coupled equations; the panel that was found keeps its loss when it is calculated again with its real faces.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.optimization.sound; no confirmed run of toporlogy.optimization.sizing; no result of tests/toporlogy/test_sound_of_a_design.py::test_sp1_a_wall_that_slides; no result of tests/toporlogy/test_sound_of_a_design.py::test_sp7_in_another_program[0.001-3.0-5]; no result of tests/toporlogy/test_sound_of_a_design.py::test_sp3_derivatives; no result of tests/toporlogy/test_sound_of_a_design.py::test_sp2_the_condensed_fluid
+
+- **Denklem:** [(1 + i eta) K - w^2 M - w^2 A Q^-1 A^T] u = f, W = a^H H a, dW = -2 Re l^T dS u (`docs/foundations/prereg/FD_A06_sound_of_a_design.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The motion is so small, and the damping such, that the response is proportional to the load. (`linear_vibration`) The pressure of a sound is small beside the pressure at rest, and what moves in it moves little beside a wave length. (`sound_is_small`) The fluid rests before the sound comes, and friction and heat conduction take nothing from it but the loss factor that is given. (`fluid_at_rest`)
+- **Kod:** `toporlogy.optimization.sound`, `toporlogy.optimization.sizing`, `toporlogy.fem.mesh.vibroacoustics`
+- **Gösterildiği yer:** strips between two pieces of a plane fluid, sound at a right angle
+- **Göstermediği:** The value of a band belongs to its list of frequencies and is no proof of a maximum between them. The loss factor is an input. No measured transmission loss was compared.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_sound_of_a_design.py::test_sp1_a_wall_that_slides` | analytic | transmission loss of a wall that slides in a tube, five frequencies, against the mass law, relative | 2.6e-6 | `docs/foundations/prereg/FD_A06_sound_of_a_design.md` |
+| `test_sound_of_a_design.py::test_sp7_in_another_program` (1 durum) | external_solver | transmission loss of the designed panel with its real faces in NGSolve, decibels | 0.13 | `docs/foundations/prereg/FD_A06_sound_of_a_design.md` |
+| `test_sound_of_a_design.py::test_sp3_derivatives` | gradient | derivatives of band loss, power, level at a place and motion of the face against differences | 4.3e-9 | `docs/foundations/prereg/FD_A06_sound_of_a_design.md` |
+| `test_sound_of_a_design.py::test_sp2_the_condensed_fluid` | internal_oracle | powers, pressures and velocities of the condensed fluid against the whole system | 2.0e-11 | `docs/foundations/prereg/FD_A06_sound_of_a_design.md` |
+
 ## heat_as_a_limit
 
 Buckling because of heat, starts and stops, and the stress while a part warms up are limits of a design, with derivatives that follow the values.
@@ -1304,7 +1325,7 @@ A part and its heat are solved in one step: plastic and viscous work heats, heat
 
 Divergence, flutter and the answer to a gust of an airfoil on two springs follow from the linear theory of a moving plate; how many motions grow is counted, and the edge of flutter does not depend on the sum of decays that stands for the lag of the lift.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.aeroelastic is not the code of the confirmed run
 
 - **Denklem:** Z(p) = p^2 M + p C + K - rho U^2 A(p b/U) / 2; |det(Z Z_N^-1) - 1| < 1 on the imaginary axis (`docs/foundations/prereg/FD_E01_section.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1343,7 +1364,7 @@ The lift of thin wings with sweep and taper, steady and swinging, below the spee
 
 Divergence and flutter of wings that bend and twist are solved with structure and air on their own meshes, without loss of work between them, and agree with exact solutions along the span and with another team's air.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.flexible_wing is not the code of the confirmed run; toporlogy.fem.aeroelastic is not the code of the confirmed run
 
 - **Denklem:** K u = q L^T G R u; A(ik) = Phi^T L^T S D(k)^-1 (R + ik H) Phi (`docs/foundations/prereg/FD_E03_wings.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı

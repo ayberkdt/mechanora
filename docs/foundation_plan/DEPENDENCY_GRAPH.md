@@ -408,7 +408,7 @@ flowchart LR
   E05["E05 DLM or rational unsteady lifting-surface coupling"]:::done
   H04["H04 Two-way thermomechanical and dissipation coupling"]:::done
   L06["L06 Layup, thermal prestress and modal coupling"]:::done
-  A06["A06 Acoustic and vibroacoustic design responses"]:::none
+  A06["A06 Acoustic and vibroacoustic design responses"]:::done
   D07["D07 Generalized vibration responses for design"]:::done
   H06["H06 Thermal/FSI design response and thermal fatigue"]:::done
   O01["O01 Unified response and derivative contract"]:::done

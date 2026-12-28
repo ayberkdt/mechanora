@@ -46,6 +46,9 @@
    "symbol": "toporlogy.fem.aeroelastic.Aeroelastic.flutter"
   },
   {
+   "symbol": "toporlogy.fem.aeroelastic.Aeroelastic.change"
+  },
+  {
    "symbol": "toporlogy.fem.aeroelastic.Aeroelastic.follow"
   },
   {
@@ -56,6 +59,9 @@
   },
   {
    "symbol": "toporlogy.fem.aeroelastic.Aeroelastic.response"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.EdgeChange.change"
   },
   {
    "symbol": "toporlogy.fem.aeroelastic.FlutterReport.text"

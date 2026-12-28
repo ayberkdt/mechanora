@@ -6,10 +6,10 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
-| MISSING | yok | 18 | 3 |
+| MISSING | yok | 18 | 2 |
 | PARTIAL | bir bölümü var | 56 | 2 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 79 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 80 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -23,10 +23,10 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
 | G3 | dinamik ve ölçek | 21 / 21 | açık |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 15 / 15 | açık |
-| G5 | tasarım | 7 / 11 | kapalı |
+| G5 | tasarım | 8 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: A06, E07, O04.
+Önkoşulları bitmiş işler, planın sırasıyla: E07, O04, O05.
 
 ## Denetimde koşulan iddialar
 
@@ -724,7 +724,7 @@ G5 · **EXISTING_VERIFIED** · önkoşul: D01, D02, D03, S07
 
 ## WP08 — Acoustics & Vibroacoustics
 
-1 MISSING, 5 EXISTING_VERIFIED.
+6 EXISTING_VERIFIED.
 
 ### A01 — Acoustic scalar FE and cavity modes
 
@@ -788,10 +788,15 @@ G4 · **MISSING → EXISTING_VERIFIED** · önkoşul: A03, A04
 
 ### A06 — Acoustic and vibroacoustic design responses
 
-G5 · **MISSING** · önkoşul: A05, S07
+G5 · **MISSING → EXISTING_VERIFIED** · önkoşul: A05, S07
 
-- **Var:** Yok. Periyodik yapılarda elastik dalga var; akustik alan denklemi değildir.
-- **Eksik:** akustik tasarım yanıtları yok.
+- **Var:** `SoundingFrame`, `BandSound`, `between_frequencies`; örnek `examples/foundations/quiet_panel.py`.
+- **Eksik:** yalnız çerçeve (düzlem şerit) kesitleri; uzayda plaka yok; ölçülmüş iletim kaybı yok; dağınık (her yönden gelen) ses yok; dosyadan (YAML) çalışmıyor.
+- **Bu programda:** Ses artık tasarımın amacı ya da sınırı olabiliyor: bir yoldan geçen güç, bir yerdeki basınç düzeyi, yüzün hareketi, bir bandın iletim kaybı. Akışkan frekans başına bir kez yoğunlaştırılıyor, tasarım başına küçük bir sistem kalıyor. Kütle yasası ve türevi 2,6e-6, bütün türevler ≤ 4,3e-9. Aynı ağırlıkta basamaklı bir levha 100–300 Hz'de 17,2 yerine 21,2 dB geçiriyor (508 rastgele levhanın en iyisi 19,5); gerçek yüzleriyle T6 katı olarak 21,2 dB, NGSolve ile en çok 0,19 dB fark. 20 Hz aralıklı bir listenin, tepeyi 11,7 dB kaçırdığı gösterildi. Kaçırılan beklenti: eşit rijitlikte 2 dB kazanç hafiflik değil 3,3 % ağırlık getiriyor. Karar: PASS.
+- Dilim: [FD_A06_sound_of_a_design](../foundations/prereg/FD_A06_sound_of_a_design.md)
+- Kod: `optimization/sound.py:SoundingFrame`, `optimization/sound.py:BandSound`, `optimization/sizing.py:sizing_study`, `fem/mesh/vibroacoustics.py:WetStructure`
+- Test: `test_sound_of_a_design.py`, `test_wet_structures.py`, `test_shape_and_sizes.py`
+- İddia: `sound_as_a_limit`
 
 
 ## WP09 — Aeroelasticity

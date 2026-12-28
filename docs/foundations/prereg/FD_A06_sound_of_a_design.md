@@ -58,3 +58,30 @@ The first run of the slow checks used designs that were found with wrong factors
 | ID | Check | Limit | Reason |
 |---|---|---|---|
 | SP7b | the comparison with NGSolve, cells of 1 mm with at least three across, order 5 | 0.2 dB | see above |
+
+## Result
+
+Runs: `docs/olcumler/fd_a06_ilk_kosu.txt`, with the corrections above. No limit was changed.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| SP1 | loss at most 2.6e-6, derivative 9.1e-7 | met |
+| SP2 | wave 3.7e-12, force 2.0e-11 | met |
+| SP3 | at most 4.3e-9, remainders of order 2 | met |
+| SP4 | at most 1.3e-9 | met |
+| SP5 | every 20 Hz: a value 11.7 dB above every listed one, the band 2.6 dB louder than its list says; every 1 Hz: 9e-5 dB | met |
+| SP6 | one calculation, then a second one; equal to a new object | met |
+| SP7 | 21.19 dB, the sheet 17.21 dB, the best of 508 random panels 19.48 dB | met |
+| SP7 | with real faces 21.21 dB, the sheet 17.21 dB | met |
+| SP7 | NGSolve: at most 0.19 dB, at 160 Hz beside a resonance (0.23 dB with the design of the first run: missed) | met with the second design |
+| SP7b | 0.13 dB | met |
+| SP8 | 1e-4 dB | met |
+| SP9 | all four starts end at one mass; loss 2.00 dB above the sheet, motion 0.66 of it, compliance 1.00 of it | limits met |
+| SP9 | mass 1.033 of the sheet | missed: not lighter |
+| SP10 | as said | met |
+
+**Falsifiers.** None spoke. The derivative follows both halves, and the panel is as quiet with its real faces as in the condensed model.
+
+**What SP9 says.** A sheet of even thickness is the stiffest one under an even pressure among these panels, or close to it. Two decibels more, at the same stiffness, cost 3.3 % of mass. Without the condition on the stiffness (SP7) the same mass gives 4 dB.
+
+**State of A06.** The criteria of the plan are met: derivatives far below 1e-5, a panel that was calculated again with its real faces, by another mesh and by another program, a band that is not taken for a proof of its maximum. NOT VERIFIED: any measured transmission loss; sound from all directions; plates in space; the loss factor of the example is a guess.

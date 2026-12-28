@@ -1466,6 +1466,30 @@ CLAIMS: tuple[Claim, ...] = (
         "A real panel deviates from its drawing: its frequency does not reach zero at the critical temperature but "
         "turns up again. No measured frequency was compared."),
     Claim(
+        "sound_as_a_limit",
+        "The sound that gets through a panel or leaves it is a limit or the aim of a design of its thicknesses, with "
+        "derivatives from one adjoint solution of the coupled equations; the panel that was found keeps its loss when "
+        "it is calculated again with its real faces.",
+        "[(1 + i eta) K - w^2 M - w^2 A Q^-1 A^T] u = f, W = a^H H a, dW = -2 Re l^T dS u",
+        P + "FD_A06_sound_of_a_design.md",
+        ("linear_vibration", "sound_is_small", "fluid_at_rest"),
+        ("toporlogy.optimization.sound", "toporlogy.optimization.sizing", "toporlogy.fem.mesh.vibroacoustics"),
+        (Evidence(T + "test_sound_of_a_design.py::test_sp1_a_wall_that_slides", "analytic",
+                  "transmission loss of a wall that slides in a tube, five frequencies, against the mass law, relative",
+                  "2.6e-6", P + "FD_A06_sound_of_a_design.md"),
+         Evidence(T + "test_sound_of_a_design.py::test_sp7_in_another_program", "external_solver",
+                  "transmission loss of the designed panel with its real faces in NGSolve, decibels", "0.13",
+                  P + "FD_A06_sound_of_a_design.md", ("0.001-3.0-5",)),
+         Evidence(T + "test_sound_of_a_design.py::test_sp3_derivatives", "gradient",
+                  "derivatives of band loss, power, level at a place and motion of the face against differences",
+                  "4.3e-9", P + "FD_A06_sound_of_a_design.md"),
+         Evidence(T + "test_sound_of_a_design.py::test_sp2_the_condensed_fluid", "internal_oracle",
+                  "powers, pressures and velocities of the condensed fluid against the whole system", "2.0e-11",
+                  P + "FD_A06_sound_of_a_design.md")),
+        "strips between two pieces of a plane fluid, sound at a right angle",
+        "The value of a band belongs to its list of frequencies and is no proof of a maximum between them. The loss "
+        "factor is an input. No measured transmission loss was compared."),
+    Claim(
         "heat_as_a_limit",
         "Buckling because of heat, starts and stops, and the stress while a part warms up are limits of a design, "
         "with derivatives that follow the values.",

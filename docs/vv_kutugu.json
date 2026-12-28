@@ -2736,6 +2736,16 @@
    "resolution": "çarpan sınırdan (3) çok uzak; tasarımın değeri güvenli yanda",
    "record": "docs/foundations/prereg/FD_H06_heat_as_a_limit.md",
    "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_sound_of_a_design.py::test_sp9_light_quiet_and_stiff[mass]",
+   "kind": "pre-registered check failed",
+   "model_backend": "2 dB daha sessiz, aynı rijitlikte ve titreşimde en hafif levha",
+   "reason": "levhadan 3,3 % ağır; dört başlangıç da aynı kütlede bitiyor",
+   "risk": "low",
+   "resolution": "beklenti yanlıştı: eşit rijitlikte sessizlik kütle istiyor; SP7 rijitlik koşulu olmadan 4 dB buluyor",
+   "record": "docs/foundations/prereg/FD_A06_sound_of_a_design.md",
+   "slow": true
   }
  ],
  "skips": [
@@ -3318,6 +3328,13 @@
    "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
    "backend": "CalculiX (ccx, sistem paketi)",
    "covers": "BW4: dönen parça CalculiX'te",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_sound_of_a_design.py",
+   "site": "pytest.importorskip(\"ngsolve\", reason=\"NGSolve not installed\")",
+   "backend": "ngsolve",
+   "covers": "tasarlanan levhanın iletim kaybı başka bir programla",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

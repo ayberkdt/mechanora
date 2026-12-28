@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 273 strict xfail (40 tanesi yavaş pakette), 83 atlama noktası.
+Toplam 274 strict xfail (41 tanesi yavaş pakette), 84 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -283,6 +283,7 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[1-0.5]` | pre-registered check failed | geçici ısı, Q4 ızgara ile T6 HeatModel | ilk anda sıcaklıklar 1,6 % ayrı (sınır 1 %); öteki çözücünün 0,5'lik adımı kendi hesabına göre 1,1 % hatalı | low | 0,1'lik adımla 0,68 % (TR4c) | docs/foundations/prereg/FD_H06_heat_as_a_limit.md | — |
 | `test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[2-0.5]` | pre-registered check failed | aynısı, yarı boyda hücreler | 1,3 %: neden hücre boyu değildi | low | TR4c'ye bakın | docs/foundations/prereg/FD_H06_heat_as_a_limit.md | — |
 | `test_heat_as_a_limit.py::test_tr6_the_returned_bracket_by_other_solvers[factor-0.05]` | pre-registered check failed | dönen braketin burkulma çarpanı, T6 | 46,2'ye karşı 44,0: 5,1 % (sınır 5 %) | low | çarpan sınırdan (3) çok uzak; tasarımın değeri güvenli yanda | docs/foundations/prereg/FD_H06_heat_as_a_limit.md | evet |
+| `test_sound_of_a_design.py::test_sp9_light_quiet_and_stiff[mass]` | pre-registered check failed | 2 dB daha sessiz, aynı rijitlikte ve titreşimde en hafif levha | levhadan 3,3 % ağır; dört başlangıç da aynı kütlede bitiyor | low | beklenti yanlıştı: eşit rijitlikte sessizlik kütle istiyor; SP7 rijitlik koşulu olmadan 4 dB buluyor | docs/foundations/prereg/FD_A06_sound_of_a_design.md | evet |
 
 ## 2. Atlama noktaları
 
@@ -371,3 +372,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_radiation.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | calculix | boşluk ışıması iki levha arasında, başka bir ekibin görüş katsayılarıyla | NOT VERIFIED |
 | test_radiation.py | `fem = pytest.importorskip("skfem", reason="scikit-fem (dev extra) is the independent reference")` | scikit-fem | çevreye ışıyan düzensiz üçgen ağ | NOT VERIFIED |
 | test_black_and_white.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | CalculiX (ccx, sistem paketi) | BW4: dönen parça CalculiX'te | NOT VERIFIED |
+| test_sound_of_a_design.py | `pytest.importorskip("ngsolve", reason="NGSolve not installed")` | ngsolve | tasarlanan levhanın iletim kaybı başka bir programla | NOT VERIFIED |

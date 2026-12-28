@@ -8,10 +8,10 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | MP material point | 77/967 | — | — | 11/163 | 44/499 | 5/93 | 26/303 | 10/155 | 13/184 | 6/88 | 4/55 | — |
 | EL element patch / quadrature | 45/594 | 3/43 | — | 3/32 | 54/714 | 5/98 | 8/101 | 4/48 | 17/285 | 14/234 | 3/40 | — |
 | AS assembly / BC / reactions | 76/1022 | 1/23 | 8/87 | 4/93 | 86/1151 | 16/224 | 13/208 | 4/87 | 25/429 | 18/324 | 1/20 | — |
-| AN analytical / MMS | 188/2383 | 4/49 | 1/11 | 17/265 | 190/2354 | 35/444 | 83/991 | 23/298 | 88/1214 | 56/804 | 4/59 | 1/18 |
+| AN analytical / MMS | 188/2383 | 4/49 | 1/11 | 17/265 | 192/2377 | 35/444 | 85/1014 | 25/321 | 88/1214 | 56/804 | 4/59 | 1/18 |
 | IS independent solver / implementation | 141/1780 | 3/35 | 2/24 | 9/159 | 138/1840 | 33/454 | 47/558 | 12/165 | 59/891 | 38/601 | 3/47 | 1/18 |
-| OG optimization / KKT / gradient | 69/796 | 1/8 | 4/40 | 31/365 | 91/986 | 12/144 | 99/1022 | 41/469 | 57/667 | 20/247 | 4/69 | 1/18 |
-| E2E end-to-end geometry | 64/820 | 10/96 | — | 11/120 | 75/990 | 7/102 | 40/418 | 11/122 | 72/907 | 58/763 | 13/114 | 1/18 |
+| OG optimization / KKT / gradient | 69/796 | 1/8 | 4/40 | 31/365 | 93/1009 | 12/144 | 101/1045 | 43/492 | 57/667 | 20/247 | 4/69 | 1/18 |
+| E2E end-to-end geometry | 64/820 | 10/96 | — | 11/120 | 77/1013 | 7/102 | 42/441 | 13/145 | 72/907 | 58/763 | 13/114 | 1/18 |
 | IC integration / compatibility | 75/930 | 4/62 | 5/40 | 18/196 | 83/1061 | 10/143 | 53/532 | 18/182 | 97/1159 | 61/763 | 4/35 | 2/29 |
 | PF performance | 8/84 | — | 2/25 | 1/14 | 11/122 | 9/103 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
 
@@ -370,6 +370,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_solids.py`: U, AN, IS
 - `test_solver_diagnostics.py`: U, AN, IS
 - `test_sound.py`: AS, AN, IS
+- `test_sound_of_a_design.py`: AN, OG, E2E
 - `test_spectral.py`: U, AN, IS
 - `test_spectral_second.py`: U, AN, IS
 - `test_speedups.py`: IS, OG, PF
@@ -429,6 +430,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_vtu.py`: U, IC
 - `test_wet_structures.py`: AS, AN, IS, IC
 - `test_whole_plies.py`: U, AN, IS, IC, OG, E2E
+- `test_wings_as_a_design.py`: AN, OG, E2E
 - `test_wrong_files.py`: U, IC
 - `test_yaml_research_responses.py`: OG, IC
 - `test_ykn_contracts.py`: U, AN, E2E

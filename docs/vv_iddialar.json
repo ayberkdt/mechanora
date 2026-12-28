@@ -4145,6 +4145,80 @@
    ]
   },
   {
+   "id": "sound_as_a_limit",
+   "statement": "The sound that gets through a panel or leaves it is a limit or the aim of a design of its thicknesses, with derivatives from one adjoint solution of the coupled equations; the panel that was found keeps its loss when it is calculated again with its real faces.",
+   "equation": "[(1 + i eta) K - w^2 M - w^2 A Q^-1 A^T] u = f, W = a^H H a, dW = -2 Re l^T dS u",
+   "written_in": "docs/foundations/prereg/FD_A06_sound_of_a_design.md",
+   "assumptions": [
+    "linear_vibration",
+    "sound_is_small",
+    "fluid_at_rest"
+   ],
+   "code": [
+    "toporlogy.optimization.sound",
+    "toporlogy.optimization.sizing",
+    "toporlogy.fem.mesh.vibroacoustics"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_sound_of_a_design.py::test_sp1_a_wall_that_slides",
+     "kind": "analytic",
+     "shows": "transmission loss of a wall that slides in a tube, five frequencies, against the mass law, relative",
+     "number": "2.6e-6",
+     "record": "docs/foundations/prereg/FD_A06_sound_of_a_design.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_sound_of_a_design.py::test_sp7_in_another_program",
+     "kind": "external_solver",
+     "shows": "transmission loss of the designed panel with its real faces in NGSolve, decibels",
+     "number": "0.13",
+     "record": "docs/foundations/prereg/FD_A06_sound_of_a_design.md",
+     "cases": [
+      "0.001-3.0-5"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_sound_of_a_design.py::test_sp3_derivatives",
+     "kind": "gradient",
+     "shows": "derivatives of band loss, power, level at a place and motion of the face against differences",
+     "number": "4.3e-9",
+     "record": "docs/foundations/prereg/FD_A06_sound_of_a_design.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_sound_of_a_design.py::test_sp2_the_condensed_fluid",
+     "kind": "internal_oracle",
+     "shows": "powers, pressures and velocities of the condensed fluid against the whole system",
+     "number": "2.0e-11",
+     "record": "docs/foundations/prereg/FD_A06_sound_of_a_design.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "strips between two pieces of a plane fluid, sound at a right angle",
+   "not_shown": "The value of a band belongs to its list of frequencies and is no proof of a maximum between them. The loss factor is an input. No measured transmission loss was compared.",
+   "sources": [],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.optimization.sound",
+    "no confirmed run of toporlogy.optimization.sizing",
+    "no result of tests/toporlogy/test_sound_of_a_design.py::test_sp1_a_wall_that_slides",
+    "no result of tests/toporlogy/test_sound_of_a_design.py::test_sp7_in_another_program[0.001-3.0-5]",
+    "no result of tests/toporlogy/test_sound_of_a_design.py::test_sp3_derivatives",
+    "no result of tests/toporlogy/test_sound_of_a_design.py::test_sp2_the_condensed_fluid"
+   ]
+  },
+  {
    "id": "heat_as_a_limit",
    "statement": "Buckling because of heat, starts and stops, and the stress while a part warms up are limits of a design, with derivatives that follow the values.",
    "equation": "(K + b K_g(s)) v = 0, s = D (e(u) - a dT); s_a = |s_j - s_i|/2; K u(t) = F + F_th(T(t))",
@@ -4443,9 +4517,11 @@
    "not_shown": "No wind-tunnel test was compared. A hump that rises and falls between two of the speeds looked at is not seen; the report names them.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.aeroelastic is not the code of the confirmed run"
+   ]
   },
   {
    "id": "lift_of_wings",
@@ -4556,9 +4632,12 @@
    "not_shown": "The one experiment looked at, AGARD 445.6 at M = 0.499, flutters 6.1 % earlier and with a 16 % lower frequency; its speed and profile were taken from memory. No transonic flow.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.flexible_wing is not the code of the confirmed run",
+    "toporlogy.fem.aeroelastic is not the code of the confirmed run"
+   ]
   },
   {
    "id": "pressed_laminate",

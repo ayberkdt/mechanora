@@ -2106,14 +2106,27 @@
   },
   "A06": {
    "before": "MISSING",
-   "now": "MISSING",
-   "has": "Yok. Periyodik yapılarda elastik dalga var; akustik alan denklemi değildir",
-   "missing": "akustik tasarım yanıtları yok",
-   "code": [],
-   "tests": [],
-   "claims": [],
+   "now": "EXISTING_VERIFIED",
+   "has": "`SoundingFrame`, `BandSound`, `between_frequencies`; örnek `examples/foundations/quiet_panel.py`",
+   "missing": "yalnız çerçeve (düzlem şerit) kesitleri; uzayda plaka yok; ölçülmüş iletim kaybı yok; dağınık (her yönden gelen) ses yok; dosyadan (YAML) çalışmıyor",
+   "code": [
+    "optimization/sound.py:SoundingFrame",
+    "optimization/sound.py:BandSound",
+    "optimization/sizing.py:sizing_study",
+    "fem/mesh/vibroacoustics.py:WetStructure"
+   ],
+   "tests": [
+    "test_sound_of_a_design.py",
+    "test_wet_structures.py",
+    "test_shape_and_sizes.py"
+   ],
+   "claims": [
+    "sound_as_a_limit"
+   ],
    "earlier": [],
-   "slice": ""
+   "slice": "FD_A06_sound_of_a_design",
+   "decision": "PASS",
+   "result": "Ses artık tasarımın amacı ya da sınırı olabiliyor: bir yoldan geçen güç, bir yerdeki basınç düzeyi, yüzün hareketi, bir bandın iletim kaybı. Akışkan frekans başına bir kez yoğunlaştırılıyor, tasarım başına küçük bir sistem kalıyor. Kütle yasası ve türevi 2,6e-6, bütün türevler ≤ 4,3e-9. Aynı ağırlıkta basamaklı bir levha 100–300 Hz'de 17,2 yerine 21,2 dB geçiriyor (508 rastgele levhanın en iyisi 19,5); gerçek yüzleriyle T6 katı olarak 21,2 dB, NGSolve ile en çok 0,19 dB fark. 20 Hz aralıklı bir listenin, tepeyi 11,7 dB kaçırdığı gösterildi. Kaçırılan beklenti: eşit rijitlikte 2 dB kazanç hafiflik değil 3,3 % ağırlık getiriyor."
   },
   "D07": {
    "before": "EXISTING_VERIFIED",

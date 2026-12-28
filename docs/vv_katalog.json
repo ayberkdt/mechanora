@@ -3747,6 +3747,17 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "mass_law_by_the_thickness",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_sound_of_a_design.py::test_sp1_a_wall_that_slides",
+   "quantity": "transmission loss of a wall that slides in a tube, and its derivative by the thickness",
+   "reference": "mass law",
+   "tolerance": "1e-5 (measured 2.6e-6)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

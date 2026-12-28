@@ -5683,6 +5683,7 @@
  "toporlogy.fem.aeroelastic": {
   "Aeroelastic": {
    "attrs": [
+    "change",
     "divergence",
     "flutter",
     "follow",
@@ -5698,6 +5699,12 @@
   "Critical": {
    "attrs": [],
    "class": "Critical"
+  },
+  "EdgeChange": {
+   "attrs": [
+    "change"
+   ],
+   "class": "EdgeChange"
   },
   "FlutterReport": {
    "attrs": [
@@ -6058,12 +6065,14 @@
     "forces",
     "in_stream",
     "lifts",
-    "modes"
+    "modes",
+    "whole"
    ],
    "class": "FlexibleWing"
   },
   "LatticeAir": {
    "attrs": [
+    "between",
     "steady",
     "swinging"
    ],
@@ -9982,6 +9991,36 @@
    "class": "PressureDrop"
   }
  },
+ "toporlogy.optimization.flutter": {
+  "CriticalSpeed": {
+   "attrs": [],
+   "class": "CriticalSpeed"
+  },
+  "DesignedWing": {
+   "attrs": [
+    "damping",
+    "not_the_model",
+    "search",
+    "structure",
+    "wing"
+   ],
+   "class": "DesignedWing"
+  },
+  "Search": {
+   "attrs": [],
+   "class": "Search"
+  },
+  "SpeedRatio": {
+   "attrs": [
+    "meaning",
+    "name",
+    "needs",
+    "not_the_model",
+    "switches"
+   ],
+   "class": "SpeedRatio"
+  }
+ },
  "toporlogy.optimization.harmonic": {
   "HARMONIC_AGGREGATES": "<tuple>",
   "HarmonicResponse": {
@@ -11119,7 +11158,38 @@
    ],
    "class": "SizingPhysics"
   },
+  "member_matrices": "member_matrices(ctx,who)",
   "sizing_study": "sizing_study(model,objective,constraints,optimizer,loads,options)"
+ },
+ "toporlogy.optimization.sound": {
+  "BandSound": {
+   "attrs": [
+    "meaning",
+    "name",
+    "needs",
+    "of",
+    "transmission"
+   ],
+   "class": "BandSound"
+  },
+  "BetweenFrequencies": {
+   "attrs": [
+    "missed"
+   ],
+   "class": "BetweenFrequencies"
+  },
+  "SoundingFrame": {
+   "attrs": [
+    "at",
+    "not_the_model",
+    "number",
+    "table",
+    "value",
+    "values"
+   ],
+   "class": "SoundingFrame"
+  },
+  "between_frequencies": "between_frequencies(response,p,more)"
  },
  "toporlogy.optimization.stacking": {
   "BoundCut": {

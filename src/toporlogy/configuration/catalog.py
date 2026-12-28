@@ -2743,6 +2743,15 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1 % of the largest (measured 0.79 %)',
         'fast',
     ),
+    (
+        'mass_law_by_the_thickness',
+        'analytic',
+        'test_sound_of_a_design.py::test_sp1_a_wall_that_slides',
+        'transmission loss of a wall that slides in a tube, and its derivative by the thickness',
+        'mass law',
+        '1e-5 (measured 2.6e-6)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)
