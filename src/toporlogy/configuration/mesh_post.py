@@ -131,10 +131,10 @@ def returned_part_step(spec: Mapping[str, Any], resolved: Mapping[str, Any]) -> 
             words.append(f"energy error {max(out['energy error'].values()):.1%}")
         rb = resolved.get("robust") or {}
         if rb.get("min_solid") is not None or spec["pitch"] is not None:
-            bs = rb.get("min_solid")
-            bv = rb.get("min_void") or bs
-            pitch = spec["pitch"] or min(bs, bv) / (12.0 if m.dim == 2 else 6.0)
-            q = measured_sizes(m, pitch, margin=float(max(bs or 0.0, bv or 0.0)))
+            bs, bv = rb.get("min_solid"), rb.get("min_void") or rb.get("min_solid")
+            asked = [float(v) for v in (bs, bv) if v is not None]
+            pitch = float(spec["pitch"]) if spec["pitch"] is not None else min(asked) / (12.0 if m.dim == 2 else 6.0)
+            q = measured_sizes(m, pitch, margin=max(asked, default=0.0))
             out["sizes"] = {"pitch": pitch, "thinnest wall": q.solid_min, "narrowest gap": q.void_min, "asked wall": bs,
                             "asked gap": bv, "walls": {f"{k:g} %": v for k, v in q.solid_percentiles.items()},
                             "gaps": {f"{k:g} %": v for k, v in q.void_percentiles.items()}}

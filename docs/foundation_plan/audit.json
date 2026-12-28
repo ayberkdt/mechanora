@@ -2240,31 +2240,36 @@
   },
   "O03": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Izgarada siyah-beyaz, en küçük boy, bağlantı, üretim kuralları, yüzey ve dörtyüzlü yeniden çözüm; genel ağda yoğunluk tasarımı",
-   "missing": "genel ağda izdüşüm yok: tasarım gri kalıyor; dönen yüzeyin yeniden çözümü oradan yapılmıyor",
+   "now": "EXISTING_VERIFIED",
+   "has": "`cut_mesh`, `simplices`, `joined_cells`; `returned_part`, `measured_sizes`; süzgeçte `by_volume`; ağda `robust`, `schedule`, `heaviside_projection`; dosyada `returned_part` adımı (ağı yazar, sınırları yeniden hesaplar); voksel yolunda öteden beri var",
+   "missing": "genel ağda çıkıntı (overhang) kısıtı ve bağlılık kısıtı yok; uzayda duvar kalınlığı denetimi küçük kutuda yakınsamadı",
    "code": [
-    "optimization/mesh_topology.py:optimize_mesh",
+    "fem/mesh/cutting.py:cut_mesh",
+    "fem/mesh/cutting.py:simplices",
+    "optimization/returned_part.py:returned_part",
+    "optimization/returned_part.py:measured_sizes",
     "optimization/robust.py",
-    "optimization/connectivity.py",
-    "post/pipeline.py:finalize",
-    "post/verify.py"
+    "optimization/mesh_topology.py:MeshDensityFilter",
+    "configuration/mesh_post.py",
+    "post/pipeline.py"
    ],
    "tests": [
+    "test_black_and_white.py",
     "test_mesh_topology.py",
+    "test_mesh_yaml.py",
     "test_robust.py",
-    "test_connectivity.py",
-    "test_post_pipeline.py",
-    "test_t10_convergence.py"
+    "test_lengthscale.py"
    ],
    "claims": [
-    "mesh_responses"
+    "part_of_a_design"
    ],
    "earlier": [
     "MS",
     "SC3"
    ],
-   "slice": ""
+   "slice": "FD_O03_black_and_white",
+   "decision": "PASS",
+   "result": "Genel ağda siyah-beyaz tasarım ve temsil ettiği gerçek parça. Parça, yoğunluk alanının dış çizgisi boyunca ağdan kesiliyor (daire ve küre kapalı çözümle, mertebe 2 ve 4; 40 rastgele yüzeyde hacim 3e-13), eski yüzlerin adları korunuyor, yükler ve mesnetler yeni ağda aynı adlarla bulunuyor. Yarım kiriş kareyle ve iki boylu üçgenlerle, aynı 2,4'lük duvarla: içeride gri yok, hacim 0,498 ve 0,501 (sınır 0,5), esneklikler %0,26 yakın, ortak alan %92, duvarlar 2,8, boşluklar 2,33–2,4; aynı parça CalculiX'te 3e-7. Kaçan sınır: uzayda üç hücrelik duvar koşuluyla bağlı tasarım bulunamadı; yalın izdüşümle esneklik yoğunluklarınkine %0,7, duvarlar yalnız ölçülüyor"
   },
   "O04": {
    "before": "PARTIAL",

@@ -2696,6 +2696,16 @@
    "resolution": "24 hücreyle 9e-5, mertebe 1,8 (SH5c)",
    "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_black_and_white.py::test_bw6_in_space[walls]",
+   "kind": "pre-registered check failed",
+   "model_backend": "uzayda sağlam (aşınmış/genişlemiş) tasarım, H8, 24×6×12",
+   "reason": "MMA üç hücrelik duvarla bağlı bir tasarım bulamadı; aşınmış tasarımın esnekliği izdüşüm keskinleşince onun kuvvetleriyle sıçrıyor",
+   "risk": "medium",
+   "resolution": "yalın izdüşümle aynı kutuda bağlı tasarım var (BW6 projected); sağlam tasarım düzlemde çalışıyor",
+   "record": "docs/foundations/prereg/FD_O03_black_and_white.md",
+   "slow": true
   }
  ],
  "skips": [

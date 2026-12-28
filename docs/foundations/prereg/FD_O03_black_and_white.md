@@ -70,3 +70,28 @@ The fields of CU2 were negative everywhere on some meshes; they now are positive
 | BW8 | a right side of 1e-310 and one of 1e-250 beside an ordinary one | 1e-8 of the solution for the scaled ones | denormal numbers have few digits |
 
 The median of the fields of CU2 is the value of one node, so that a cell of 1e-9 of its size was cut off there and dropped, as it should be; the fields are shifted by 0.0137 for the comparison with the closed form. BW5 looks for the middles of the ring's cells in the part, because the vertices between the ring and the rest are moved at the end.
+
+## Result
+
+Runs: `docs/olcumler/fd_o03_ilk_kosu.txt` (four), with the corrections and additions above. No limit was changed.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| CU1 | orders 1.97 (T3), 3.96 (T6), 2.06 (T4), 4.2 (T10); a ball on 16³ cubes 1.9e-5 with curved faces | met |
+| CU2 | volume 2.6e-13 and 2.8e-13; closed to 3e-16; `validate_mesh` finds nothing on any of the 40; worst shape number 0.22 in the plane, 0.050 in space | met after the corrections |
+| CU3 | 8e-16 and 1.1e-13 | met |
+| CU4 | 7e-16, 2e-15 | met |
+| CU5 | as said | met |
+| BW1 | by volume 0.500; by number 0.80 | met |
+| BW2 | 9e-10, 3e-13 | met |
+| BW3 | grey inside 0 and 0; volume 0.498 and 0.501 of the limit 0.5; one piece each; compliances 164.77 and 164.34 (0.26 % apart); common area 0.920 of the joint one; walls 2.8 and 2.8, gaps 2.4 and 2.33 (first percentile), smallest 2.15 and 2.04 | met |
+| BW4 | displacement 3.0e-7, stress 1.5e-7 | met |
+| BW5 | the whole ring is there, all 36 edges of the pin, volume 0.4000 | met after the correction of the test |
+| BW6 | walls of three cells in space: no connected design | missed |
+| BW6, projected | grey inside 0, one piece, 39.1 % of the volume, compliance 12.95 against 13.04 of the densities; thinnest wall 1.4 cells, half of the volume thicker than 2 | met |
+| BW7 | the example converges, exit code 0; with the outline at 0.4 the part has 55 % of the space, exit code 1; named errors | met |
+| BW8 | 6e-15 | met |
+
+**Falsifiers.** None spoke. The part of the triangles has a compliance 2.6 % above that of its densities, the one of the squares 0.2 % below.
+
+**State of O03.** The criteria of the plan are met in the plane: nothing grey inside, walls and gaps measured on the returned part, one piece, limits calculated again on it, and by another program. In space the same holds for a projected design whose walls are measured but not controlled. NOT VERIFIED: whether such a part can be made; supports and tools are not modelled on general meshes.

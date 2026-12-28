@@ -414,7 +414,7 @@ flowchart LR
   O01["O01 Unified response and derivative contract"]:::done
   E07["E07 Aeroelastic design and composite tailoring"]:::none
   O02["O02 Size, shape and multi-material design"]:::done
-  O03["O03 General mesh black-white topology and manufacturing"]:::partly
+  O03["O03 General mesh black-white topology and manufacturing"]:::done
   O04["O04 Strength, buckling, fatigue and nonlinear limit responses"]:::partly
   O05["O05 Dynamic, acoustic and coupled design orchestration"]:::partly
   O06["O06 Robust, reliability and uncertainty-aware optimization"]:::done

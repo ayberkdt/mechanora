@@ -2245,6 +2245,10 @@
   "is_mesh_config": "is_mesh_config(raw)",
   "resolve_mesh": "resolve_mesh(raw)"
  },
+ "toporlogy.configuration.mesh_post": {
+  "part_study": "part_study(resolved,mesh)",
+  "returned_part_step": "returned_part_step(spec,resolved)"
+ },
  "toporlogy.configuration.modal_test_section": {
   "MODAL_TEST": "<dict>",
   "MODAL_TEST_NOISE": "<dict>",
@@ -7091,6 +7095,16 @@
   },
   "residual_stress": "residual_stress(slab,moduli_uncured,moduli_cured,expansion,shrinkage,constraint,tol,max_iter,keep_history,force_scale)"
  },
+ "toporlogy.fem.mesh.cutting": {
+  "CutPart": {
+   "attrs": [],
+   "class": "CutPart"
+  },
+  "cut_mesh": "cut_mesh(mesh,values,field,element,snap,keep,empty,name,pieces,sweeps)",
+  "joined_cells": "joined_cells(mesh)",
+  "simplex_shape": "simplex_shape(X,T)",
+  "simplices": "simplices(mesh)"
+ },
  "toporlogy.fem.mesh.degrees": {
   "DegreeStep": {
    "attrs": [],
@@ -10625,6 +10639,7 @@
   },
   "MeshDensityFilter": {
    "attrs": [
+    "at",
     "backward"
    ],
    "class": "MeshDensityFilter"
@@ -10804,6 +10819,17 @@
    "class": "Volume"
   },
   "meaning_of_parts": "meaning_of_parts(parts,quantity,where)"
+ },
+ "toporlogy.optimization.returned_part": {
+  "ReturnedPart": {
+   "attrs": [
+    "mesh"
+   ],
+   "class": "ReturnedPart"
+  },
+  "grey_share": "grey_share(domain,densities,beside)",
+  "measured_sizes": "measured_sizes(mesh,pitch,outside,margin,radii,box)",
+  "returned_part": "returned_part(study,x,level,degree,snap,pieces,name)"
  },
  "toporlogy.optimization.robust": {
   "BoundObjective": {

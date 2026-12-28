@@ -12,7 +12,7 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`part_beyond_limit`](#part_beyond_limit) | VERIFIED in its scope | 1.1 %; 2.2e-12; 0.9 %; 0.99999; 3.7e-7 | analytic, external_solver |
 | [`mean_stress`](#mean_stress) | VERIFIED in its scope | 0.17 %; 0.54 %; 1.378; 0.26 %; 1.2238 | analytic |
 | [`history_newton`](#history_newton) | VERIFIED in its scope | 1.5e-9; 2.4e-10; 9e-13; 2.9e-12 | internal_oracle, gradient, analytic |
-| [`mesh_factorisation`](#mesh_factorisation) | VERIFIED in its scope | 5.4e-13; 5.0e-14; 1.7e-14 | external_solver, internal_oracle |
+| [`mesh_factorisation`](#mesh_factorisation) | NOT VERIFIED | 5.4e-13; 5.0e-14; 1.7e-14 | external_solver, internal_oracle |
 | [`chaboche_update`](#chaboche_update) | VERIFIED in its scope | 3.2e-13; 5.6e-9 | external_solver, gradient |
 | [`finite_j2`](#finite_j2) | VERIFIED in its scope | 2.2e-13; 1.1e-12; 3.9e-9; 1.6e-12; 0.4905; 7.0e-12 | analytic, gradient, external_solver, internal_oracle |
 | [`ellipticity_limits`](#ellipticity_limits) | VERIFIED in its scope | 4.7e-7; 3.6e-7; 2.109 | analytic, published |
@@ -62,6 +62,7 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`optimum_and_its_bound`](#optimum_and_its_bound) | NOT VERIFIED | 1.8e-11; 1e-4; 4.1e-5; 0.210 | analytic, internal_oracle |
 | [`design_for_a_failure_probability`](#design_for_a_failure_probability) | NOT VERIFIED | 1e-15; 1.7; 1e-6; 95 | analytic, gradient |
 | [`outline_and_sections_as_a_design`](#outline_and_sections_as_a_design) | NOT VERIFIED | 4e-12; 1.997; 9.2e-5; 1e-10; 1e-10 | analytic, gradient, external_solver |
+| [`part_of_a_design`](#part_of_a_design) | NOT VERIFIED | 1.9e-5; 2.8e-13; 3.0e-7; 0.26 | analytic, external_solver, internal_oracle |
 | [`heated_laminates`](#heated_laminates) | NOT VERIFIED | 6e-11; 0.97; 3e-11; 0.65 | analytic, gradient, internal_oracle |
 | [`heat_radiation`](#heat_radiation) | VERIFIED in its scope | 1.6e-5; 3e-6; 4.6e-15; 0.12; 8.5e-13 | analytic, external_solver |
 | [`work_and_heat`](#work_and_heat) | VERIFIED in its scope | 6e-14; 0.16; 0.47; 2.97; 9e-13 | analytic, mms, internal_oracle |
@@ -223,7 +224,7 @@ The step of the nonlinear history solver reaches equilibrium with a consistent t
 
 The own factorisation with nested dissection returns the solution of SuperLU for symmetric and unsymmetric matrices of general meshes.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.linear is not the code of the confirmed run
 
 - **Denklem:** P K P^T = L L^T, or L U with row exchanges inside a block; separators from the graph of the nodes (`docs/foundations/prereg/SE2_mesh_factorization.md`)
 - **Kaynak:** A. George (1973), not read: idea of the ordering
@@ -1195,6 +1196,26 @@ The outline of a part and the sizes of the sections of a frame can be designed; 
 | `test_shape_and_sizes.py::test_sh5c_the_miss_is_that_of_the_mesh` | analytic | thinnest wall of a cylinder under pressure against Lame's formula, 24 cells | 9.2e-5 | `docs/foundations/prereg/FD_O02_shape_and_sizes.md` |
 | `test_shape_and_sizes.py::test_sh2_derivatives` | gradient | compliance, displacement, volume and stress of moving meshes, five elements | 1e-10 | `docs/foundations/prereg/FD_O02_shape_and_sizes.md` |
 | `test_shape_and_sizes.py::test_sz6_a_frequency` | external_solver | lightest frame for a frequency against SciPy's SLSQP with differences | 1e-10 | `docs/foundations/prereg/FD_O02_shape_and_sizes.md` |
+
+## part_of_a_design
+
+The part that a design by densities on a general mesh stands for is cut out of the mesh along its outline. Its volume, stiffness and limits are calculated again on a mesh of its own, and two meshes of one problem give nearly the same part.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.mesh.cutting; no confirmed run of toporlogy.optimization.returned_part; no confirmed run of toporlogy.optimization.robust; no result of tests/toporlogy/test_black_and_white.py::test_cu1_disc_and_ball; no result of tests/toporlogy/test_black_and_white.py::test_cu2_cu3_random_surfaces; no result of tests/toporlogy/test_black_and_white.py::test_bw4_the_part_in_another_program; no result of tests/toporlogy/test_black_and_white.py::test_bw3_two_meshes_one_problem
+
+- **Denklem:** {x: H(x) = eta} (`docs/foundations/prereg/FD_O03_black_and_white.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The material is linear elastic. (`linear_elastic`) The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`)
+- **Kod:** `toporlogy.fem.mesh.cutting`, `toporlogy.optimization.returned_part`, `toporlogy.optimization.robust`
+- **Gösterildiği yer:** designs on meshes of triangles, quadrilaterals, tetrahedra and hexahedra
+- **Göstermediği:** Smallest walls are controlled in the plane; in space they were only measured. A part that fits its limits can still be impossible to make.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_black_and_white.py::test_cu1_disc_and_ball` | analytic | a ball cut out of 16 x 16 x 16 cubes, curved cells, volume, relative | 1.9e-5 | `docs/foundations/prereg/FD_O03_black_and_white.md` |
+| `test_black_and_white.py::test_cu2_cu3_random_surfaces` | analytic | 40 random surfaces through distorted meshes: volume against the closed form for a simplex | 2.8e-13 | `docs/foundations/prereg/FD_O03_black_and_white.md` |
+| `test_black_and_white.py::test_bw4_the_part_in_another_program` | external_solver | displacements of the returned part in CalculiX, relative | 3.0e-7 | `docs/foundations/prereg/FD_O03_black_and_white.md` |
+| `test_black_and_white.py::test_bw3_two_meshes_one_problem` | internal_oracle | compliances of the parts from squares and from graded triangles, per cent apart | 0.26 | `docs/foundations/prereg/FD_O03_black_and_white.md` |
 
 ## heated_laminates
 

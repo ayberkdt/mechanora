@@ -420,7 +420,8 @@ class RealisationVolume(Volume):
         self.last: dict[str, float] = {}
 
     def _of(self, ctx: EvalContext) -> torch.Tensor:
-        return super().__call__(ctx) if is_grid(ctx.domain) else MeshVolume(ctx.domain)(ctx)
+        d: Any = ctx.domain
+        return super().__call__(ctx) if is_grid(d) else MeshVolume(d)(ctx)
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
         v = self._of(self.robust.context(ctx, self.realisation))

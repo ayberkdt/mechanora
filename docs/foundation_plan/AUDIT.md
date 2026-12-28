@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 3 |
-| PARTIAL | bir bölümü var | 56 | 4 |
+| PARTIAL | bir bölümü var | 56 | 3 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 77 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 78 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -23,10 +23,10 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
 | G3 | dinamik ve ölçek | 21 / 21 | açık |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 15 / 15 | açık |
-| G5 | tasarım | 5 / 11 | kapalı |
+| G5 | tasarım | 6 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: A06, H06, E07, O03, O04.
+Önkoşulları bitmiş işler, planın sırasıyla: A06, H06, E07, O04.
 
 ## Denetimde koşulan iddialar
 
@@ -959,7 +959,7 @@ G5 · **PARTIAL** · önkoşul: H02, H04, F03, S07
 
 ## WP11 — Structural Design Optimization
 
-3 PARTIAL, 4 EXISTING_VERIFIED.
+2 PARTIAL, 5 EXISTING_VERIFIED.
 
 ### O01 — Unified response and derivative contract
 
@@ -989,13 +989,15 @@ G5 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: O01, C05, M06
 
 ### O03 — General mesh black-white topology and manufacturing
 
-G5 · **PARTIAL** · önkoşul: O01, C06, C08
+G5 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: O01, C06, C08
 
-- **Var:** Izgarada siyah-beyaz, en küçük boy, bağlantı, üretim kuralları, yüzey ve dörtyüzlü yeniden çözüm; genel ağda yoğunluk tasarımı.
-- **Eksik:** genel ağda izdüşüm yok: tasarım gri kalıyor; dönen yüzeyin yeniden çözümü oradan yapılmıyor.
-- Kod: `optimization/mesh_topology.py:optimize_mesh`, `optimization/robust.py`, `optimization/connectivity.py`, `post/pipeline.py:finalize`, `post/verify.py`
-- Test: `test_mesh_topology.py`, `test_robust.py`, `test_connectivity.py`, `test_post_pipeline.py`, `test_t10_convergence.py`
-- İddia: `mesh_responses`
+- **Var:** `cut_mesh`, `simplices`, `joined_cells`; `returned_part`, `measured_sizes`; süzgeçte `by_volume`; ağda `robust`, `schedule`, `heaviside_projection`; dosyada `returned_part` adımı (ağı yazar, sınırları yeniden hesaplar); voksel yolunda öteden beri var.
+- **Eksik:** genel ağda çıkıntı (overhang) kısıtı ve bağlılık kısıtı yok; uzayda duvar kalınlığı denetimi küçük kutuda yakınsamadı.
+- **Bu programda:** Genel ağda siyah-beyaz tasarım ve temsil ettiği gerçek parça. Parça, yoğunluk alanının dış çizgisi boyunca ağdan kesiliyor (daire ve küre kapalı çözümle, mertebe 2 ve 4; 40 rastgele yüzeyde hacim 3e-13), eski yüzlerin adları korunuyor, yükler ve mesnetler yeni ağda aynı adlarla bulunuyor. Yarım kiriş kareyle ve iki boylu üçgenlerle, aynı 2,4'lük duvarla: içeride gri yok, hacim 0,498 ve 0,501 (sınır 0,5), esneklikler %0,26 yakın, ortak alan %92, duvarlar 2,8, boşluklar 2,33–2,4; aynı parça CalculiX'te 3e-7. Kaçan sınır: uzayda üç hücrelik duvar koşuluyla bağlı tasarım bulunamadı; yalın izdüşümle esneklik yoğunluklarınkine %0,7, duvarlar yalnız ölçülüyor Karar: PASS.
+- Dilim: [FD_O03_black_and_white](../foundations/prereg/FD_O03_black_and_white.md)
+- Kod: `fem/mesh/cutting.py:cut_mesh`, `fem/mesh/cutting.py:simplices`, `optimization/returned_part.py:returned_part`, `optimization/returned_part.py:measured_sizes`, `optimization/robust.py`, `optimization/mesh_topology.py:MeshDensityFilter`, `configuration/mesh_post.py`, `post/pipeline.py`
+- Test: `test_black_and_white.py`, `test_mesh_topology.py`, `test_mesh_yaml.py`, `test_robust.py`, `test_lengthscale.py`
+- İddia: `part_of_a_design`
 - Eski dilimler: MS, SC3
 
 ### O04 — Strength, buckling, fatigue and nonlinear limit responses

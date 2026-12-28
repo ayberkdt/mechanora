@@ -308,6 +308,8 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | optimum_of_a_sum_of_reciprocals | analytic | test_optimality.py::test_op1b_what_it_says_is_true | forty variables under a weight, some at their bounds, four optimizers | closed form | 1e-4 where a run says it converged | fast | code verification |
 | probability_of_two_normal_numbers | analytic | test_reliability.py::test_rb1_rb3_two_normal_numbers | strength minus load, with and without correlation | closed form | 1e-8 (measured 1e-15) | fast | code verification |
 | wall_of_three_conductors | analytic | test_response_contract.py::test_rc2_heat_through_a_wall | thermal compliance and its derivatives by three conductivities | resistances in series | 1e-9 (measured 1e-11) | fast | code verification |
+| disc_and_ball_cut_out | analytic | test_black_and_white.py::test_cu1_disc_and_ball | area, volume and surface of a disc and a ball cut out of meshes | closed forms | orders 1.8 and 3 (measured 2 and 4) | fast | code verification |
+| random_surfaces_cut_out | analytic | test_black_and_white.py::test_cu2_cu3_random_surfaces | volume and faces of 40 parts cut along random surfaces | part of a simplex where a linear function is positive | 1e-12 (measured 3e-13) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

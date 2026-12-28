@@ -555,9 +555,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.linear is not the code of the confirmed run"
+   ]
   },
   {
    "id": "chaboche_update",
@@ -3991,6 +3993,78 @@
     "no result of tests/toporlogy/test_shape_and_sizes.py::test_sh5c_the_miss_is_that_of_the_mesh",
     "no result of tests/toporlogy/test_shape_and_sizes.py::test_sh2_derivatives",
     "no result of tests/toporlogy/test_shape_and_sizes.py::test_sz6_a_frequency"
+   ]
+  },
+  {
+   "id": "part_of_a_design",
+   "statement": "The part that a design by densities on a general mesh stands for is cut out of the mesh along its outline. Its volume, stiffness and limits are calculated again on a mesh of its own, and two meshes of one problem give nearly the same part.",
+   "equation": "{x: H(x) = eta}",
+   "written_in": "docs/foundations/prereg/FD_O03_black_and_white.md",
+   "assumptions": [
+    "linear_elastic",
+    "small_displacements"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.cutting",
+    "toporlogy.optimization.returned_part",
+    "toporlogy.optimization.robust"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_black_and_white.py::test_cu1_disc_and_ball",
+     "kind": "analytic",
+     "shows": "a ball cut out of 16 x 16 x 16 cubes, curved cells, volume, relative",
+     "number": "1.9e-5",
+     "record": "docs/foundations/prereg/FD_O03_black_and_white.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_black_and_white.py::test_cu2_cu3_random_surfaces",
+     "kind": "analytic",
+     "shows": "40 random surfaces through distorted meshes: volume against the closed form for a simplex",
+     "number": "2.8e-13",
+     "record": "docs/foundations/prereg/FD_O03_black_and_white.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_black_and_white.py::test_bw4_the_part_in_another_program",
+     "kind": "external_solver",
+     "shows": "displacements of the returned part in CalculiX, relative",
+     "number": "3.0e-7",
+     "record": "docs/foundations/prereg/FD_O03_black_and_white.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_black_and_white.py::test_bw3_two_meshes_one_problem",
+     "kind": "internal_oracle",
+     "shows": "compliances of the parts from squares and from graded triangles, per cent apart",
+     "number": "0.26",
+     "record": "docs/foundations/prereg/FD_O03_black_and_white.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "designs on meshes of triangles, quadrilaterals, tetrahedra and hexahedra",
+   "not_shown": "Smallest walls are controlled in the plane; in space they were only measured. A part that fits its limits can still be impossible to make.",
+   "sources": [],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.fem.mesh.cutting",
+    "no confirmed run of toporlogy.optimization.returned_part",
+    "no confirmed run of toporlogy.optimization.robust",
+    "no result of tests/toporlogy/test_black_and_white.py::test_cu1_disc_and_ball",
+    "no result of tests/toporlogy/test_black_and_white.py::test_cu2_cu3_random_surfaces",
+    "no result of tests/toporlogy/test_black_and_white.py::test_bw4_the_part_in_another_program",
+    "no result of tests/toporlogy/test_black_and_white.py::test_bw3_two_meshes_one_problem"
    ]
   },
   {

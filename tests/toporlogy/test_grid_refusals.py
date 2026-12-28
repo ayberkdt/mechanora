@@ -116,8 +116,15 @@ REFUSED: dict[str, tuple[Callable[[Any], Any], str | None]] = {
 }
 
 
-@pytest.mark.parametrize("where", list(DOMAINS))
-@pytest.mark.parametrize("component", list(REFUSED))
+WORKS = {("RobustSet", "mesh2d"), ("RobustSet", "mesh3d")}                                       # since FD_O03
+
+
+def test_rf1_what_works_on_a_mesh_by_now() -> None:
+    for component, where in WORKS:
+        assert set(REFUSED[component][0](DOMAINS[where])) == {"xphys", "E", "U"}
+
+
+@pytest.mark.parametrize("component,where", [(c, w) for c in REFUSED for w in DOMAINS if (c, w) not in WORKS])
 def test_rf1_grid_only_component_refuses_non_grid_domain(component: str, where: str) -> None:
     call, alternative = REFUSED[component]
     d = DOMAINS[where]

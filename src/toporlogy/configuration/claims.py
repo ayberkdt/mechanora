@@ -1418,6 +1418,30 @@ CLAIMS: tuple[Claim, ...] = (
         "A stress limit on a moving outline is as good as the mesh beside it; the returned part has to be meshed anew "
         "and calculated again."),
     Claim(
+        "part_of_a_design",
+        "The part that a design by densities on a general mesh stands for is cut out of the mesh along its outline. "
+        "Its volume, stiffness and limits are calculated again on a mesh of its own, and two meshes of one problem "
+        "give nearly the same part.",
+        "{x: H(x) = eta}",
+        P + "FD_O03_black_and_white.md",
+        ("linear_elastic", "small_displacements"),
+        ("toporlogy.fem.mesh.cutting", "toporlogy.optimization.returned_part", "toporlogy.optimization.robust"),
+        (Evidence(T + "test_black_and_white.py::test_cu1_disc_and_ball", "analytic",
+                  "a ball cut out of 16 x 16 x 16 cubes, curved cells, volume, relative", "1.9e-5",
+                  P + "FD_O03_black_and_white.md"),
+         Evidence(T + "test_black_and_white.py::test_cu2_cu3_random_surfaces", "analytic",
+                  "40 random surfaces through distorted meshes: volume against the closed form for a simplex",
+                  "2.8e-13", P + "FD_O03_black_and_white.md"),
+         Evidence(T + "test_black_and_white.py::test_bw4_the_part_in_another_program", "external_solver",
+                  "displacements of the returned part in CalculiX, relative", "3.0e-7",
+                  P + "FD_O03_black_and_white.md"),
+         Evidence(T + "test_black_and_white.py::test_bw3_two_meshes_one_problem", "internal_oracle",
+                  "compliances of the parts from squares and from graded triangles, per cent apart", "0.26",
+                  P + "FD_O03_black_and_white.md")),
+        "designs on meshes of triangles, quadrilaterals, tetrahedra and hexahedra",
+        "Smallest walls are controlled in the plane; in space they were only measured. A part that fits its limits can "
+        "still be impossible to make."),
+    Claim(
         "heated_laminates",
         "A laminated shell between supports that do not give way vibrates under the membrane forces of its heat and "
         "its loads; the frequencies fall to zero where it buckles, and they have derivatives by the angles and "

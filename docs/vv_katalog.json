@@ -3692,6 +3692,28 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "disc_and_ball_cut_out",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_black_and_white.py::test_cu1_disc_and_ball",
+   "quantity": "area, volume and surface of a disc and a ball cut out of meshes",
+   "reference": "closed forms",
+   "tolerance": "orders 1.8 and 3 (measured 2 and 4)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "random_surfaces_cut_out",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_black_and_white.py::test_cu2_cu3_random_surfaces",
+   "quantity": "volume and faces of 40 parts cut along random surfaces",
+   "reference": "part of a simplex where a linear function is positive",
+   "tolerance": "1e-12 (measured 3e-13)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

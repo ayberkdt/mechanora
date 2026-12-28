@@ -2698,6 +2698,24 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1e-9 (measured 1e-11)',
         'fast',
     ),
+    (
+        'disc_and_ball_cut_out',
+        'analytic',
+        'test_black_and_white.py::test_cu1_disc_and_ball',
+        'area, volume and surface of a disc and a ball cut out of meshes',
+        'closed forms',
+        'orders 1.8 and 3 (measured 2 and 4)',
+        'fast',
+    ),
+    (
+        'random_surfaces_cut_out',
+        'analytic',
+        'test_black_and_white.py::test_cu2_cu3_random_surfaces',
+        'volume and faces of 40 parts cut along random surfaces',
+        'part of a simplex where a linear function is positive',
+        '1e-12 (measured 3e-13)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

@@ -182,7 +182,7 @@ REFUSED: dict[str, tuple[dict[str, Any], str, str]] = {
     "frequency without modal": (one(FREQUENCY), "constraints.0.response", "needs physics modal"),
     "rho without modal": (plane(material={"rho": 2.0}), "material.rho", "without physics modal"),
     "negative rho": (plane(physics="modal", material={"rho": -2.0}), "material.rho", "> 0"),
-    "objective": (plane(objective="robust_compliance"), "objective", "robust_compliance"),
+    "objective": (plane(objective="fail_safe_compliance"), "objective", "fail_safe_compliance"),
     "constraint": (one("grey_level"), "constraints.0.response", "grey_level"),
     "maximize": (plane(objective={"type": "maximize", "response": "compliance"}), "objective.response", "maximize"),
     "no bound": (one("compliance", objective="volume"), "constraints.0.upper", "no default bound"),
