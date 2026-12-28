@@ -87,7 +87,7 @@ from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
 from toporlogy.fem.mesh.crack_front import FrontResponse, stress_intensities
 from toporlogy.fem.mesh.directions import own_stress
 from toporlogy.fem.mesh.joints import JointStress, joint_stress
-from toporlogy.fem.mesh.notches import (ball_means, corner_exponent, first_means, interface_ends, planes_of,
+from toporlogy.fem.mesh.notches import (ball_means, corner_exponent, first_means, held_ends, interface_ends, planes_of,
                                         sharp_corners)
 from toporlogy.fem.mesh.part_history import HistorySolution
 from toporlogy.fem.mesh.sections import LineStress, linearized, section_forces
@@ -396,6 +396,28 @@ class Outcome:
         return sharp_corners(self.model.mesh, mirrors=self._mirrors[0]) if self.analysis.is_elastic else {}
 
     @cached_property
+    def held_edges(self) -> dict[int, tuple[float, float]]:
+        """Nodes where a face that is held in all directions, or moves as something rigid, ends at a free one and the
+        stress has no finite value: angle of the material there and how the stress grows."""
+        m, s = self.model, self.analysis.spec
+        if not self.analysis.is_elastic:
+            return {}
+        every = [c["where"] for c in s["supports"] if c["type"] == "fixed" and len(c["components"]) == m.dim]
+        every += [q["where"] for v in s["loads"].values() for q in v
+                  if q["type"] == "displacement" and len(q["components"]) == m.dim]
+        every += [p["where"] for p in s["points"].values() if p["rigid"]]
+        held = [np.zeros((0, 2), int)]
+        for where in every:
+            try:
+                f = np.asarray(select(m, where, True))
+            except ModelError:                                                                             # nodes only
+                continue
+            held.append(f[m.mesh.is_boundary(f)])
+        nu = np.array([0.3 if v.D is not None else float(v.nu) for v in m.materials])[m.material_of]
+        plane = "stress" if m.dim == 2 and m.plane == "stress" and not m.around else "strain"
+        return held_ends(m.mesh, np.unique(np.concatenate(held), axis=0), nu, plane, self._mirrors[0])
+
+    @cached_property
     def _mirrors(self) -> tuple[np.ndarray, list[tuple[np.ndarray, float]]]:
         """Facets that a support keeps in their plane and lets slide there, as in a plane of symmetry; the planes."""
         m, out = self.model, [np.zeros((0, 2), int)]
@@ -417,8 +439,19 @@ class Outcome:
         facets = np.concatenate(out)
         return facets, planes_of(m.mesh, facets, np.concatenate(normals))
 
-    def _at_corner(self, node: int) -> str:
-        """Why the stress at this node is not a stress of the part, or nothing."""
+    def _at_corner(self, node: int, among: np.ndarray | None = None) -> str:
+        """Why the stress at this node is not a stress of the part, or nothing. The largest stress of a mesh can lie
+        at the node next to a corner; that counts as the corner if it is among the nodes that are judged (None: all).
+        """
+        near = self._corner_beside(node, among)
+        if near is not None and near != node:
+            return "the node next to " + self._at_corner(near)
+        if node not in self.corners and node in self.held_edges:
+            w, power = self.held_edges[node]
+            return (f"the end of a face that is held or moves as something rigid, {w:.0f} degrees of material beside "
+                    f"it: the stress has no finite value there, in cells of half the size it is about "
+                    f"{2.0 ** (1.0 - power):.2f} times as large. A face that is held softly has one (`springs`, a "
+                    "point with `rigid: false`), and so has a mean over a distance (`average`)")
         if node not in self.corners:
             return ("the end of a joint between two layers at the surface: the stress between them has no finite value "
                     "there in general. A mean over a distance has one (`average`)") if node in self.layer_ends else ""
@@ -430,6 +463,23 @@ class Outcome:
                     f"{grows}. {helps}")
         return (f"a corner with {w:.0f} degrees of material around it. If the drawing is round there, the cells are "
                 f"too large to follow it; if it is sharp, the stress has no finite value, {grows}. {helps}")
+
+    def _corner_beside(self, node: int, among: np.ndarray | None = None) -> int | None:
+        """The node itself, or one in a cell with it, at which the stress has no finite value."""
+        known = {*self.corners, *self.held_edges}
+        if not known or node in known:
+            return node if known else None
+        cells = self.model.mesh.cells
+        beside = np.unique(cells[(cells == node).any(axis=1)])
+        if among is not None:
+            beside = np.intersect1d(beside, among)
+        found = [v for v in beside.tolist() if v in known]
+        X = self.model.mesh.points
+        return min(found, key=lambda v: float(np.linalg.norm(X[v] - X[node]))) if found else None
+
+    def _node_at(self, place: Any) -> int:
+        X, used = self.model.mesh.points, self.model.mesh.used_nodes()
+        return int(used[np.argmin(np.linalg.norm(X[used] - np.asarray(place), axis=1))])
 
     def averaged(self, case: str, q: Mapping[str, Any], sign: float | None = 1.0
                  ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -632,11 +682,12 @@ class Outcome:
                                         "the turning frame without the forces of Coriolis"))
         if self.shaken:
             out["response"] = [q.told for q in self.shaken]
-            findings += [f for q in self.shaken for f in q.findings]
+            findings += [*(f for q in self.shaken for f in q.findings), *self._sharp(out["response"])]
         if self.followed:
             size = float(np.ptp(m.mesh.points[m.mesh.used_nodes()], axis=0).max())
             out["motion"] = [q.told for q in self.followed]
-            findings += [f for q in self.followed for f in motion_findings(q.told, size)]
+            findings += [*(f for q in self.followed for f in motion_findings(q.told, size)),
+                         *self._sharp(out["motion"])]
             if self.at_rest:
                 findings.append(Finding("note", "no_state_at_rest", "the loads have no state at rest, only the motion "
                                         f"was calculated: {self.at_rest}"))
@@ -695,17 +746,25 @@ class Outcome:
         return [Finding("note", "assumption", f"assumptions.{k}: this analysis does not make that assumption")
                 for k in self.analysis.spec["assumptions"] if k not in made]
 
-    def _sharp(self) -> list[Finding]:
-        """Load cases whose largest stress lies at a sharp corner."""
+    def _sharp(self, told: Sequence[Mapping[str, Any]] | None = None) -> list[Finding]:
+        """Load cases, or responses and motions of which this is ``told``, whose largest stress lies at a sharp corner
+        or at the end of a held face."""
         found: dict[int, list[str]] = {}
-        assert self.solution is not None
-        for case in self.solution.names if self.corners else ():
+        if not (self.corners or self.held_edges):
+            return []
+        for case in self.solution.names if told is None and self.solution is not None else ():
             v = self.recovered(case).von_mises()
             c, a = np.unravel_index(int(np.argmax(v)), v.shape)
             found.setdefault(int(self.model.mesh.cells[c, a]), []).append(case)
-        return [Finding("warning", "sharp_corner", f"the largest stress of {', '.join(map(repr, cases))} lies at "
-                        + self._at_corner(node), tuple(float(v) for v in self.model.mesh.points[node]))
-                for node, cases in found.items() if node in self.corners]
+        for t in told or ():
+            found.setdefault(self._node_at(t["stress"]["at"]), []).append(t["name"])
+        near = {node: self._corner_beside(node) for node in found}
+        if self.analysis.spec["cracks"]:                                     # that a crack has an infinite one is known
+            near = {n: k for n, k in near.items() if k is not None and self.corners.get(k, 0.0) < 359.0}
+        return [Finding("warning", "sharp_corner" if near[node] in self.corners else "held_edge",
+                        f"the largest stress of {', '.join(map(repr, cases))} lies at " + self._at_corner(node),
+                        tuple(float(v) for v in self.model.mesh.points[node]))
+                for node, cases in found.items() if near.get(node) is not None]
 
     def digest_of(self, case: str) -> str:
         """The digest of what a case or a combination says: of a history the one of the accepted state."""
@@ -1120,7 +1179,8 @@ class Outcome:
         if kind in ("contact", "bolt"):
             return self._connection_limit(q, out)
         if kind == "motion":
-            return motion_limit(next(t for t in out["motion"] if t["name"] == q["motion"]), q)
+            t = next(t for t in out["motion"] if t["name"] == q["motion"])
+            return motion_limit(t, q, self._at_corner(self._node_at(t["stress"]["at"])))
         if kind == "buckling":
             b = next(v for v in out["buckling"] if v["case"] == q["buckling"])
             name = f"buckling factor of {q['buckling']}" + (f" with {b['held']} held" if b["held"] else "")
@@ -1178,7 +1238,7 @@ class Outcome:
         judged, value, case, at, index, unsure = worst
         why = ""
         if kind == "stress" and index is not None:
-            why = self._at_corner(int(self.model.mesh.cells[index[0], index[1]]))
+            why = self._at_corner(int(self.model.mesh.cells[index[0], index[1]]), self._nodes(q))
         if q.get("average"):
             why = "the cells there are larger than the distance" if unsure >= 1.0 else ""
         elif kind == "line":
@@ -1210,23 +1270,22 @@ class Outcome:
                 "reserve": allowed / judged if judged > 0.0 else None, "verdict": verdict, "case": case, "at": at,
                 "why": why}
 
-    @staticmethod
-    def _response_limit(q: Mapping[str, Any], out: Mapping[str, Any]) -> dict[str, Any]:
+    def _response_limit(self, q: Mapping[str, Any], out: Mapping[str, Any]) -> dict[str, Any]:
         """The largest amplitude in the band at a watched place, or the largest stress, against its limit."""
-        r = next(v for v in out["response"] if v["name"] == q["response"])
+        r, why = next(v for v in out["response"] if v["name"] == q["response"]), ""
         if q["watch"] is None:
             v, what = r["stress"], f"von Mises stress of {r['name']}"
-            top, unsure = v["value"], max(v["spread"], v["energy error"])
+            top, unsure, why = v["value"], max(v["spread"], v["energy error"]), self._at_corner(self._node_at(v["at"]))
         else:
             v = next(w for w in r["watch"] if w["name"] == q["watch"])
             what, top = f"{v['take']} {v['along']} of {v['name']}, {r['name']}", v["bounds"][1]
             unsure = (v["bounds"][1] - v["bounds"][0]) / max(v["bounds"][1], 1e-300) + r["stress"]["energy error"] ** 2
         allowed = q["upper"] / q["safety"]
         lo, hi = top * (1.0 - unsure), top * (1.0 + unsure)
-        verdict = "PASS" if hi <= allowed else "FAIL" if lo > allowed else "UNVERIFIED"
+        verdict = "UNVERIFIED" if why else "PASS" if hi <= allowed else "FAIL" if lo > allowed else "UNVERIFIED"
         return {"what": what, "value": v["value"], "limit": q["upper"], "safety": q["safety"], "uncertainty": unsure,
                 "reserve": allowed / top if top > 0.0 else None, "verdict": verdict,
-                "case": f"{v['frequency']:.5g} Hz", "at": v["at"]}
+                "case": f"{v['frequency']:.5g} Hz", "at": v["at"], "why": why}
 
     def _fails(self, q: Mapping[str, Any]) -> dict[str, Any]:
         """A limit on the index of failure: every place against the strengths of its own material."""
@@ -1258,7 +1317,7 @@ class Outcome:
             s.full_stress(case, geometry=g, cells=cells), kind, cells), (int(c), int(a)))
         verdict = "PASS" if value * (1.0 + unsure) <= 1.0 / safety else "FAIL" if value * (
             1.0 - unsure) > 1.0 / safety else "UNVERIFIED"
-        corner = self._at_corner(int(self.model.mesh.cells[int(c), int(a)]))
+        corner = self._at_corner(int(self.model.mesh.cells[int(c), int(a)]), self._nodes(q))
         if corner or self._grows(q) or (verdict == "PASS" and (unknown or (self.history is not None
                                                                            and self.history.stopped))):
             verdict = "UNVERIFIED"

@@ -157,8 +157,9 @@ def _told(q: Mapping[str, Any], fine: Moved, rough: Moved, places: list[list[flo
     return told, states, names[k]
 
 
-def motion_limit(t: Mapping[str, Any], q: Mapping[str, Any]) -> dict[str, Any]:
-    """The verdict of ``{motion: name, stress: von_mises, upper: …}`` or ``{motion: name, watch: …, upper: …}``."""
+def motion_limit(t: Mapping[str, Any], q: Mapping[str, Any], corner: str = "") -> dict[str, Any]:
+    """The verdict of ``{motion: name, stress: von_mises, upper: …}`` or ``{motion: name, watch: …, upper: …}``.
+    ``corner``: why the stress at the worst place has no finite value, if so."""
     if q["watch"] is None:
         v, what = t["stress"], f"von Mises stress during {t['name']}"
         unsure = max(v["spread"], v["energy error"]) + v["step"]
@@ -166,11 +167,12 @@ def motion_limit(t: Mapping[str, Any], q: Mapping[str, Any]) -> dict[str, Any]:
         v = next(w for w in t["watch"] if w["name"] == q["watch"])
         what, unsure = f"{v['take']} {v['along']} of {v['name']} during {t['name']}", v["step"] + t["stress"][
             "energy error"] ** 2
-    allowed, top = q["upper"] / q["safety"], v["value"]
-    verdict = PASS if top * (1.0 + unsure) <= allowed else FAIL if top * (1.0 - unsure) > allowed else UNVERIFIED
+    allowed, top, why = q["upper"] / q["safety"], v["value"], corner if q["watch"] is None else ""
+    verdict = UNVERIFIED if why else PASS if top * (1.0 + unsure) <= allowed else FAIL if top * (
+        1.0 - unsure) > allowed else UNVERIFIED
     return {"what": what, "value": top, "limit": q["upper"], "safety": q["safety"], "uncertainty": unsure,
             "reserve": allowed / top if top > 0.0 else None, "verdict": verdict, "case": f"time {v['time']:.5g}",
-            "at": v["at"]}
+            "at": v["at"], "why": why}
 
 
 def motion_findings(t: Mapping[str, Any], size: float) -> list[Finding]:

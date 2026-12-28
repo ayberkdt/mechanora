@@ -7,8 +7,16 @@ straight edge. The largest stress of a mesh is then a number of the mesh: with c
 times as large. :func:`sharp_corners` finds such corners from the angles of the cells: nodes of the boundary in the
 plane, edges of the boundary in space, with more than ``SHARP`` degrees of material around them; beside a plane of
 symmetry the material on its other side counts, too, so that the tip of a crack in half a part is found. A round hole
-that is drawn with at least 13 straight sides stays below that. Corners between two materials, ends of a clamped face
-and points with a force can have no finite stress either; they are not found.
+that is drawn with at least 13 straight sides stays below that. Corners between two materials and points with a force
+can have no finite stress either; they are not found.
+
+**Ends of a held face.** Where a face that is held, or moves as something rigid, ends at a free one, the angle ω of the
+material between the two is enough: λ is then the smallest root of ::
+
+    4 κ sin²(λω) + 4 λ² sin²ω = (κ + 1)²,      κ = 3 − 4ν (plane strain and space), (3 − ν)/(1 + ν) (plane stress)
+
+(Williams; the wedge with one held and one free side): 0.711 for 90° and ν = 0.3, ½ ± iε where the face goes on straight
+ahead, and 1 for 90° and ν = 0 in plane stress, a bar that is held at its end. :func:`held_ends` finds such ends.
 
 **Averages.** :func:`ball_means` gives the mean of every component of the calculated stress over the material within a
 distance of a node: over the part of a disc in the plane (weighted with the volume of the ring for a body of
@@ -21,10 +29,10 @@ for many nodes at once, to choose those worth the exact one.
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import cache
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from scipy.optimize import brentq
@@ -37,9 +45,11 @@ from toporlogy.fem.mesh.quadrature import rule
 if TYPE_CHECKING:
     from toporlogy.fem.mesh.model import ModelSolution
 
-__all__ = ["SHARP", "BallMeans", "ball_means", "corner_exponent", "first_means", "planes_of", "sharp_corners"]
+__all__ = ["SHARP", "BallMeans", "ball_means", "corner_exponent", "first_means", "held_ends", "held_exponent",
+           "planes_of", "sharp_corners"]
 
 SHARP = 210.0                                                      # degrees of material around a node or an edge
+WEAK = 0.98                          # with a larger λ a stress grows by less than 1.4 % when the cells are halved
 _FINE = {2: 12, 3: 8}                                              # degree of the rule in cells that a ball cuts
 
 
@@ -54,6 +64,30 @@ def corner_exponent(angle: float) -> float:
     if angle > 360.0 - 1e-6:
         return 0.5
     return float(brentq(lambda v: np.sin(v * w) + v * np.sin(w), 0.5 - 1e-9, np.pi / w, xtol=1e-14))
+
+
+@cache
+def held_exponent(angle: float, nu: float, plane: str = "strain") -> float:
+    """The real part of λ for a held face that ends at a free one, ``angle`` degrees of material between them (module
+    notes); 1 where the stress is finite."""
+    if not 0.0 < angle <= 360.0:
+        raise ValueError(f"an angle between 0 and 360 degrees, got {angle!r}")
+    k, w = (3.0 - nu) / (1.0 + nu) if plane == "stress" else 3.0 - 4.0 * nu, np.radians(angle)
+    least = 1.0
+    for x in np.linspace(0.05, 0.95, 19):
+        for y in (0.0, 0.05, 0.2, 0.5):
+            z = complex(x, y)
+            for _ in range(60):
+                f = 4.0 * k * np.sin(z * w) ** 2 + (2.0 * z * np.sin(w)) ** 2 - (k + 1.0) ** 2
+                d = 4.0 * k * w * np.sin(2.0 * z * w) + 8.0 * z * np.sin(w) ** 2
+                step = f / d if abs(d) > 1e-300 else 1.0
+                z -= step
+                if not abs(z) < 10.0 or abs(step) < 1e-14:
+                    break
+            f = 4.0 * k * np.sin(z * w) ** 2 + (2.0 * z * np.sin(w)) ** 2 - (k + 1.0) ** 2 if abs(z) < 10.0 else 1.0
+            if abs(f) < 1e-10 * (k + 1.0) ** 2 and z.real > 1e-6:
+                least = min(least, float(z.real))
+    return least
 
 
 def _angle(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -81,6 +115,38 @@ def sharp_corners(mesh: Mesh, least: float = SHARP, mirrors: np.ndarray | None =
     """Node → angle of material around it, for the corners of the module notes with more than ``least`` degrees; in
     space the ends and the middle of an edge get the angle around the edge. ``mirrors``: facets (nf, 2) that lie in a
     plane of symmetry; between one of them and a free one the material counts twice."""
+    nodes, total, beside = _around(mesh, [mirrors])
+    total = np.minimum(total * np.where(beside[0] == 1, 2.0, 1.0), 360.0)
+    out: dict[int, float] = {}
+    for q in np.flatnonzero(total > least).tolist():
+        for v in nodes(q):
+            out[v] = max(out.get(v, 0.0), float(total[q]))
+    return out
+
+
+def held_ends(mesh: Mesh, held: np.ndarray, nu: Any = 0.3, plane: str = "strain", mirrors: np.ndarray | None = None
+              ) -> dict[int, tuple[float, float]]:
+    """Node → (angle, λ) where the facets ``held`` (nf, 2) end at free ones and the stress has no finite value
+    (module notes). ``nu``: one number, or one for every cell. An end in a plane of symmetry (``mirrors``) is none."""
+    if not len(held):
+        return {}
+    nodes, total, (own, other, poisson) = _around(mesh, [held, mirrors], np.broadcast_to(np.asarray(nu, float),
+                                                                                         (mesh.n_cells,)))
+    out: dict[int, tuple[float, float]] = {}
+    for q in np.flatnonzero((own == 1) & (other == 0)).tolist():
+        w = min(float(total[q]), 360.0)
+        power = held_exponent(round(w, 3), round(float(poisson[q]), 6), plane)
+        if power < WEAK:
+            for v in nodes(q):
+                if v not in out or power < out[v][1]:
+                    out[v] = (w, power)
+    return out
+
+
+def _around(mesh: Mesh, sets: Sequence[np.ndarray | None], value: np.ndarray | None = None
+            ) -> tuple[Callable[[int], list[int]], np.ndarray, list[np.ndarray]]:
+    """For every node (in space: edge) of the surface: what gives its nodes, the angle of the cells around it, how many
+    of its facets are in each of the ``sets``, and the ``value`` of the cells of the facets in the first of them."""
     ref, X, nv, n = mesh.ref, mesh.cell_points(), mesh.ref.n_vertices, mesh.n_nodes
     V, F = ref.nodes[:nv], mesh.boundary_facets()
     on, corners = mesh.facet_nodes(F), [[v for v in f if v < nv] for f in ref.facets]
@@ -111,22 +177,24 @@ def sharp_corners(mesh: Mesh, least: float = SHARP, mirrors: np.ndarray | None =
         ends = np.sort(np.stack([on[:, :k], np.roll(on[:, :k], -1, axis=1)], axis=2), axis=2)
         sides = ends[..., 0] * n + ends[..., 1]
     outside, back = np.unique(sides, return_inverse=True)
-    flat = np.zeros(len(F), bool)
-    if mirrors is not None and len(mirrors):
-        code = F[:, 0] * len(ref.facets) + F[:, 1]
-        flat = np.isin(code, mirrors[:, 0] * len(ref.facets) + mirrors[:, 1])
-    beside = np.bincount(back.reshape(-1), np.repeat(flat, sides.shape[1]), len(outside))
+    code, beside = F[:, 0] * len(ref.facets) + F[:, 1], []
+    for s in sets:
+        inside = np.zeros(len(F), bool) if s is None or not len(s) else np.isin(code, s[:, 0] * len(ref.facets)
+                                                                                 + s[:, 1])
+        beside.append(np.bincount(back.reshape(-1), np.repeat(inside, sides.shape[1]), len(outside)))
+        if value is not None and len(beside) == 1:
+            mean = np.bincount(back.reshape(-1), np.repeat(inside * value[F[:, 0]], sides.shape[1]), len(outside))
+    if value is not None:
+        beside.append(mean / np.maximum(beside[0], 1.0))
     every, at = np.concatenate(keys), np.concatenate(angles)
     i = np.searchsorted(outside, every)
     i[i == len(outside)] = 0
     there = outside[i] == every
-    total = np.bincount(i[there], at[there], len(outside)) * np.where(beside == 1, 2.0, 1.0)
-    out: dict[int, float] = {}
-    for q in np.flatnonzero(total > least).tolist():
-        key, w = int(outside[q]), min(float(total[q]), 360.0)
-        for v in [key] if mesh.dim == 2 else [*divmod(key, n), *([middle[key]] if key in middle else [])]:
-            out[v] = max(out.get(v, 0.0), w)
-    return out
+
+    def nodes(q: int) -> list[int]:
+        key = int(outside[q])
+        return [key] if mesh.dim == 2 else [*divmod(key, n), *([middle[key]] if key in middle else [])]
+    return nodes, np.bincount(i[there], at[there], len(outside)), beside
 
 
 def interface_ends(mesh: Mesh, material_of: np.ndarray, mirrors: np.ndarray | None = None) -> np.ndarray:

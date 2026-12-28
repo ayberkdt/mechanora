@@ -76,7 +76,7 @@ def worst_life(o: Outcome, name: str, index: np.ndarray) -> dict[str, Any]:
         if worst is None or f.damage[1] > worst[0].damage[1]:
             worst = f, (int(own[f.place, 0]), int(own[f.place, 1])), i
     if worst is not None:
-        out.update(_at_worst(o, S, p, curves[worst[2]], *worst))
+        out.update(_at_worst(o, S, p, curves[worst[2]], *worst, np.unique(pairs[:, 0])))
         out.update(places=places, searched=searched)
         if o.history is not None:
             out["open"] = _not_a_cycle(o, p, worst[1], max((r["amplitude"] for r in out["cycles"]), default=0.0))
@@ -114,8 +114,8 @@ def _not_a_cycle(o: Outcome, p: LoadProgramme, at: tuple[int, int], amplitude: f
     return out
 
 
-def _at_worst(o: Outcome, S: np.ndarray, p: LoadProgramme, curve: LifeCurve, f: PartLife, at: tuple[int, int], i: int
-              ) -> dict[str, Any]:
+def _at_worst(o: Outcome, S: np.ndarray, p: LoadProgramme, curve: LifeCurve, f: PartLife, at: tuple[int, int], i: int,
+              among: np.ndarray) -> dict[str, Any]:
     m, (c, a) = o.model, at
     node = int(m.mesh.cells[c, a])
     assert o.solution is not None
@@ -138,7 +138,7 @@ def _at_worst(o: Outcome, S: np.ndarray, p: LoadProgramme, curve: LifeCurve, f: 
             1.0 - f.damage[1] / more[1]),
         "kind": f.kind, "normal": [float(v) for v in f.normal], "direction": [float(v) for v in f.direction],
         "at": [float(v) for v in m.mesh.points[node]], "material": list(o.analysis.spec["materials"])[i],
-        "corner": o._at_corner(node), "cycles": rows[:_ROWS], "kinds of cycles": len(rows),
+        "corner": o._at_corner(node, among), "cycles": rows[:_ROWS], "kinds of cycles": len(rows),
         "von Mises": float(von_mises_of(np.einsum("tc,cv->tv", p.states, here), "solid").max()),
         "count": float(sum(r.count for r in f.cycles)),
         "beyond the data": float(sum(r.share for r in f.cycles if not few <= r.life <= many)),

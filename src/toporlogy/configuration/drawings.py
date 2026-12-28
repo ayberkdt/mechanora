@@ -179,6 +179,10 @@ def sides_of(spec: Any, path: str, errors: list[tuple[str, str]], of: str = "", 
 
         def each(v: Any) -> Any:
             return v[0] if isinstance(v, list) and len(v) == 1 else v
+        if isinstance(s["radii"], list) and len(s["radii"]) not in (1, len(points)):
+            errors.append((join(path, "radii"), f"one number, or one for each of the {len(points)} points (0: sharp), "
+                                                f"got {len(s['radii'])}"))
+            return []
         return dr.polygon(points, each(s["names"]), each(s["radii"]), each(s["corners"]), s["type"] != "polyline")
     except (dr.DrawingError, ValueError, TypeError) as e:
         errors.append((path, str(e)))

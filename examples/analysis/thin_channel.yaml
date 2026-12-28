@@ -1,10 +1,11 @@
 # A channel of 2 mm sheet, clamped at its foot and pressed on the back of its web: does it bend, or twist, before it
-# yields? Its cells are flat and still bend like plates (mesh.thin): 1120 of them where solid cells take ten times the unknowns.
+# yields? Its cells are flat and still bend like plates (mesh.thin): 2080 of them where solid cells take ten times the
+# unknowns. The line is the middle of the wall; it is bent with an inner radius of 2 mm.
 name: thin_channel
 units: {length: mm, force: N}
 part:
   type: wall
-  line: {type: polyline, points: [[40, 1], [1, 1], [1, 59], [40, 59]], names: [low, web, high]}   # the middle of the wall
+  line: {type: polyline, points: [[40, 1], [1, 1], [1, 59], [40, 59]], names: [low, web, high], radii: [0, 3, 3, 0]}
   thickness: 2
   height: 800
 mesh: {size: 10, thin: true}
