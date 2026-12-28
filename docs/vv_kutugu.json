@@ -3394,6 +3394,13 @@
    "backend": "gmsh",
    "covers": "taramadaki iki parçanın (r1_cantilever, r2_mbb) ikinci dereceden dörtyüzlülerle yeniden hesabı",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_cad_geometry.py",
+   "site": "pytest.mark.skipif(not HAVE, reason=\"cadquery-ocp-novtk not installed (extra cad)\")",
+   "backend": "OpenCASCADE (extra cad)",
+   "covers": "kesin geometri: topoloji, ölçüler, sorgular, üçgenler",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }

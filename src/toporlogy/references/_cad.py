@@ -47,4 +47,10 @@ REFERENCES: tuple[Reference, ...] = (
               "IEEE Transactions on Visualization and Computer Graphics 11(3), 243-253", doi="10.1109/TVCG.2005.49",
               note="inside or outside at edges and corners of a triangle surface; from memory, not looked up",
               read="not read"),
+    # --- solids by their boundary -------------------------------------------------------------
+    Reference("mantyla_1988", "M. Mäntylä", 1988, "An Introduction to Solid Modeling",
+              "Computer Science Press, Rockville MD",
+              note="the formula of Euler and Poincaré with loops, shells and handles; from memory, checked on parts "
+                   "of known genus",
+              read="not read"),
 )

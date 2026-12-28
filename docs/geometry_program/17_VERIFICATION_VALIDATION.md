@@ -1,0 +1,103 @@
+# Verification and validation
+
+## Six levels of evidence
+
+| Level | What counts | What does not |
+|---:|:---|:---|
+| 1 | geometric identities, closed forms, invariance under motions | a value that the same code gave yesterday |
+| 2 | another CAD kernel or version, another program for meshes, a reader without a kernel | the same call from another place |
+| 3 | mechanics: closed forms, patch tests, rates, conservation of force, moment and energy | one mesh |
+| 4 | another solver on the same model (CalculiX, NGSolve, scikit-fem) | our solver with other settings |
+| 5 | a whole chain on a realistic part, with an independent calculation at its end | a picture |
+| 6 | measurements with their source and scatter | numbers that somebody computed |
+
+No measurement is at hand for any part of this programme. Level 6 stays empty, and nothing is called validated.
+
+## Rules
+
+* Limits are committed before the first run that counts (`docs/foundations/prereg/GP_*.md`). What had been seen before is written there. A limit that was missed stays as a strict expected failure with an entry in `docs/vv_kutugu.json`; it is changed only when it was wrong as mathematics, and the change is written down.
+* A limit belongs to a method and a part. There is no common percentage.
+* An agreement of OpenCASCADE 8.0.1 with 7.6.3 (FreeCAD) is an agreement of two versions of one kernel. It finds errors of ours; it does not find errors of theirs.
+
+## Tasks and levels
+
+The number of tests behind each task by level; the names are in `validation_matrix.json`.
+
+<!-- written by tests/toporlogy/test_geometry_program.py -->
+
+| Task | 1 | 2 | 3 | 4 | 5 | 6 | Decision |
+|:---|---:|---:|---:|---:|---:|---:|:---|
+| G0.1 Audit of geometry, CAD, meshes and exchange |  |  |  |  |  |  |  |
+| G0.2 Decisions: kernel, layers, optional packages, licences |  |  |  |  |  |  |  |
+| G1.1 Exact kernel as an optional package |  |  |  |  |  |  |  |
+| G1.2 Canonical topology: vertex, edge, wire, face, shell, solid |  |  |  |  |  |  |  |
+| G1.3 Measures and queries on exact geometry |  |  |  |  |  |  |  |
+| G1.4 From exact to approximate, with the error |  |  |  |  |  |  |  |
+| G2.1 Reading STEP with assemblies, names, units and placements |  |  |  |  |  |  |  |
+| G2.2 Writing CAD and surface files |  |  |  |  |  |  |  |
+| G2.3 What is wrong with a file |  |  |  |  |  |  |  |
+| G2.4 Round trips and other readers |  |  |  |  |  |  |  |
+| G2.5 Files that others have drawn |  |  |  |  |  |  |  |
+| G3.1 FreeCAD without its window |  |  |  |  |  |  |  |
+| G3.2 Parameters of a FreeCAD document as design variables |  |  |  |  |  |  |  |
+| G3.3 Faces that are found again |  |  |  |  |  |  |  |
+| G3.4 A workbench in FreeCAD |  |  |  |  |  |  |  |
+| G3.5 Exchange in both directions |  |  |  |  |  |  |  |
+| G3.6 Looking into an FCStd file before opening it |  |  |  |  |  |  |  |
+| G4.1 How faces meet |  |  |  |  |  |  |  |
+| G4.2 Holes, shafts and hollow sections |  |  |  |  |  |  |  |
+| G4.3 Fillets, chamfers, slots, pockets, bosses and ribs |  |  |  |  |  |  |  |
+| G4.4 Thin walls, flanges and patterns |  |  |  |  |  |  |  |
+| G4.5 What a feature may mean |  |  |  |  |  |  |  |
+| G5.1 Repairs that are written down |  |  |  |  |  |  |  |
+| G5.2 Leaving details out |  |  |  |  |  |  |  |
+| G5.3 What a detail is worth: a budget of errors |  |  |  |  |  |  |  |
+| G6.1 Middle surfaces of thin parts |  |  |  |  |  |  |  |
+| G6.2 Axes and sections of slender parts |  |  |  |  |  |  |  |
+| G6.3 Solids, shells and beams in one model |  |  |  |  |  |  |  |
+| G6.4 The simplest model that is good enough |  |  |  |  |  |  |  |
+| G7.1 Meshes of several kinds of cells |  |  |  |  |  |  |  |
+| G7.2 Cell sizes from the geometry |  |  |  |  |  |  |  |
+| G7.3 Cells that follow a direction |  |  |  |  |  |  |  |
+| G7.4 Fields from mesh to mesh |  |  |  |  |  |  |  |
+| G7.5 A report on the quality of a mesh |  |  |  |  |  |  |  |
+| G8.1 Assemblies: parts, places, masses |  |  |  |  |  |  |  |
+| G8.2 Which faces may touch |  |  |  |  |  |  |  |
+| G8.3 From an assembly to its vibration |  |  |  |  |  |  |  |
+| G9.1 One description of an engineering model |  |  |  |  |  |  |  |
+| G9.2 Abaqus and CalculiX input files |  |  |  |  |  |  |  |
+| G9.3 Nastran bulk data |  |  |  |  |  |  |  |
+| G9.4 Results and meshes for other programs |  |  |  |  |  |  |  |
+| G10.1 Surfaces of a design |  |  |  |  |  |  |  |
+| G10.2 Smooth surfaces |  |  |  |  |  |  |  |
+| G10.3 A solid that CAD takes |  |  |  |  |  |  |  |
+| G10.4 Faces that must not change |  |  |  |  |  |  |  |
+| G10.5 A reconstruction judged by its mechanics |  |  |  |  |  |  |  |
+| G11.1 Parameters of a design |  |  |  |  |  |  |  |
+| G11.2 Derivatives with respect to a CAD parameter |  |  |  |  |  |  |  |
+| G11.3 Optimization of a CAD part |  |  |  |  |  |  |  |
+| G12.1 Tolerances |  |  |  |  |  |  |  |
+| G12.2 Surfaces that are not as drawn |  |  |  |  |  |  |  |
+| G12.3 Designs that can be made |  |  |  |  |  |  |  |
+| G13.1 One place for results |  |  |  |  |  |  |  |
+| G14.1 What depends on what |  |  |  |  |  |  |  |
+| G14.2 Reusing what is still true |  |  |  |  |  |  |  |
+| G15.1 Time and memory from CAD to result |  |  |  |  |  |  |  |
+| G15.2 Faster where it counts |  |  |  |  |  |  |  |
+| G16.1 Levels of evidence |  |  |  |  |  |  |  |
+| G17.1 Satellite equipment bracket |  |  |  |  |  |  |  |
+| G17.2 Composite wing |  |  |  |  |  |  |  |
+| G17.3 Bolted assembly |  |  |  |  |  |  |  |
+| G17.4 Stiffened thin panel |  |  |  |  |  |  |  |
+| G17.5 Sandwich panel and its sound |  |  |  |  |  |  |  |
+| G17.6 Shaft and bearings |  |  |  |  |  |  |  |
+| G17.7 Topology-optimized part |  |  |  |  |  |  |  |
+| G17.8 Part that keeps its strength with its tolerances |  |  |  |  |  |  |  |
+| R1 Error-controlled choice of solid, shell and beam |  |  |  |  |  |  |  |
+| R2 Reconstruction that keeps the mechanics |  |  |  |  |  |  |  |
+| R3 Simplifying geometry for a goal |  |  |  |  |  |  |  |
+| R4 Robust optimization of CAD parts |  |  |  |  |  |  |  |
+| R5 Derivatives through new meshes and new topology |  |  |  |  |  |  |  |
+| R6 Choice of models for large assemblies |  |  |  |  |  |  |  |
+
+<!-- end of the written part -->

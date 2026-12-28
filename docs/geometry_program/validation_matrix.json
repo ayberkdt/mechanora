@@ -1,0 +1,877 @@
+{
+ "written_by": "tests/toporlogy/test_geometry_program.py --write",
+ "levels": {
+  "1": "geometric identities and closed forms",
+  "2": "another CAD kernel or another program for meshes",
+  "3": "mechanics: closed forms, patch tests, rates, conservation",
+  "4": "another solver",
+  "5": "a whole chain on a realistic part",
+  "6": "measurements"
+ },
+ "tasks": {
+  "G0.1": {
+   "title": "Audit of geometry, CAD, meshes and exchange",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G0.2": {
+   "title": "Decisions: kernel, layers, optional packages, licences",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G1.1": {
+   "title": "Exact kernel as an optional package",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G1.2": {
+   "title": "Canonical topology: vertex, edge, wire, face, shell, solid",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G1.3": {
+   "title": "Measures and queries on exact geometry",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G1.4": {
+   "title": "From exact to approximate, with the error",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G2.1": {
+   "title": "Reading STEP with assemblies, names, units and placements",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G2.2": {
+   "title": "Writing CAD and surface files",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G2.3": {
+   "title": "What is wrong with a file",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G2.4": {
+   "title": "Round trips and other readers",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G2.5": {
+   "title": "Files that others have drawn",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G3.1": {
+   "title": "FreeCAD without its window",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G3.2": {
+   "title": "Parameters of a FreeCAD document as design variables",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G3.3": {
+   "title": "Faces that are found again",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G3.4": {
+   "title": "A workbench in FreeCAD",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G3.5": {
+   "title": "Exchange in both directions",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G3.6": {
+   "title": "Looking into an FCStd file before opening it",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G4.1": {
+   "title": "How faces meet",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G4.2": {
+   "title": "Holes, shafts and hollow sections",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G4.3": {
+   "title": "Fillets, chamfers, slots, pockets, bosses and ribs",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G4.4": {
+   "title": "Thin walls, flanges and patterns",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G4.5": {
+   "title": "What a feature may mean",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G5.1": {
+   "title": "Repairs that are written down",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G5.2": {
+   "title": "Leaving details out",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G5.3": {
+   "title": "What a detail is worth: a budget of errors",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G6.1": {
+   "title": "Middle surfaces of thin parts",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G6.2": {
+   "title": "Axes and sections of slender parts",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G6.3": {
+   "title": "Solids, shells and beams in one model",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G6.4": {
+   "title": "The simplest model that is good enough",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G7.1": {
+   "title": "Meshes of several kinds of cells",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G7.2": {
+   "title": "Cell sizes from the geometry",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G7.3": {
+   "title": "Cells that follow a direction",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G7.4": {
+   "title": "Fields from mesh to mesh",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G7.5": {
+   "title": "A report on the quality of a mesh",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G8.1": {
+   "title": "Assemblies: parts, places, masses",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G8.2": {
+   "title": "Which faces may touch",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G8.3": {
+   "title": "From an assembly to its vibration",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G9.1": {
+   "title": "One description of an engineering model",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G9.2": {
+   "title": "Abaqus and CalculiX input files",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G9.3": {
+   "title": "Nastran bulk data",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G9.4": {
+   "title": "Results and meshes for other programs",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G10.1": {
+   "title": "Surfaces of a design",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G10.2": {
+   "title": "Smooth surfaces",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G10.3": {
+   "title": "A solid that CAD takes",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G10.4": {
+   "title": "Faces that must not change",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G10.5": {
+   "title": "A reconstruction judged by its mechanics",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G11.1": {
+   "title": "Parameters of a design",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G11.2": {
+   "title": "Derivatives with respect to a CAD parameter",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G11.3": {
+   "title": "Optimization of a CAD part",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G12.1": {
+   "title": "Tolerances",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G12.2": {
+   "title": "Surfaces that are not as drawn",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G12.3": {
+   "title": "Designs that can be made",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G13.1": {
+   "title": "One place for results",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G14.1": {
+   "title": "What depends on what",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G14.2": {
+   "title": "Reusing what is still true",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G15.1": {
+   "title": "Time and memory from CAD to result",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G15.2": {
+   "title": "Faster where it counts",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G16.1": {
+   "title": "Levels of evidence",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G17.1": {
+   "title": "Satellite equipment bracket",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G17.2": {
+   "title": "Composite wing",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G17.3": {
+   "title": "Bolted assembly",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G17.4": {
+   "title": "Stiffened thin panel",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G17.5": {
+   "title": "Sandwich panel and its sound",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G17.6": {
+   "title": "Shaft and bearings",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G17.7": {
+   "title": "Topology-optimized part",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "G17.8": {
+   "title": "Part that keeps its strength with its tolerances",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "R1": {
+   "title": "Error-controlled choice of solid, shell and beam",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "R2": {
+   "title": "Reconstruction that keeps the mechanics",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "R3": {
+   "title": "Simplifying geometry for a goal",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "R4": {
+   "title": "Robust optimization of CAD parts",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "R5": {
+   "title": "Derivatives through new meshes and new topology",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  },
+  "R6": {
+   "title": "Choice of models for large assemblies",
+   "decision": null,
+   "levels": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+   }
+  }
+ }
+}

@@ -22,7 +22,7 @@ SRC = REPO / "src" / "toporlogy"
 # prefix (relative to toporlogy) -> layer; the longest matching prefix wins
 LAYER_OF = {
     "references": "base", "core": "base",
-    "geometry": "geometry", "solids": "geometry",
+    "geometry": "geometry", "solids": "geometry", "cad": "cad",
     "solvers": "solvers",
     "fem": "physics",
     "design": "design",
@@ -36,6 +36,7 @@ LAYER_OF = {
 ALLOWED = {
     "base": set(),
     "geometry": {"base"},
+    "cad": {"base", "geometry"},                                              # ADR-006: no meshes, no loads, no solvers
     "solvers": {"base"},
     "physics": {"base", "solvers"},
     "design": {"base"},
@@ -44,7 +45,7 @@ ALLOWED = {
     "postprocessing": {"base", "geometry", "physics", "solvers"},
     "configuration": {"base", "geometry", "solvers", "physics", "design", "boundary", "optimization",
                       "postprocessing", "package"},
-    "execution": {"base", "geometry", "solvers", "physics", "design", "boundary", "optimization", "postprocessing",
+    "execution": {"base", "geometry", "cad", "solvers", "physics", "design", "boundary", "optimization", "postprocessing",
                   "configuration", "package"},
     "package": {"base", "solvers", "physics", "design", "optimization", "execution"},   # flattens the core names
 }

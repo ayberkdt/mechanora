@@ -1,0 +1,655 @@
+# Master plan
+
+Written from `tasks.json` by `python tests/toporlogy/test_geometry_program.py --write`; the programme itself is [PROGRAM.md](PROGRAM.md). A test holds the names of code, tests, claims and records to what exists. The documents that gate G0 asks for are [01](01_ARCHITECTURE.md) (architecture), [02](02_CAPABILITY_AUDIT.md) (capabilities and debt), [04](04_CAD_INTEROPERABILITY.md) (exchange) and this page (plan).
+
+Audited commit `742cc92a`, 29 December 2026.
+
+| | |
+|:---|:---|
+| machine | Linux, 2 cores, 8 GB, no GPU |
+| python | 3.13 (NumPy 2.5, SciPy 1.18, torch 2.16) and 3.11 (NumPy 1.26, SciPy 1.12, torch 2.2) |
+| kernel | OpenCASCADE 8.0.1 through cadquery-ocp 8.0.1.2; the same version inside gmsh 5.0.0 |
+| FreeCAD | 1.1.4, built here from its source with OpenCASCADE 7.6.3 (its packages cannot be reached from this machine) |
+| other programs | CalculiX 2.21, NGSolve 6.2, scikit-fem 12, pyNastran 1.4.1, meshio 5.3.5 |
+
+## Gates
+
+| Gate | About | Tasks | Pass | Partial | Fail | State |
+|:---|:---|---:|---:|---:|---:|:---|
+| G0 | Audit and decisions | 2 | 0 | 0 | 0 | not begun |
+| G1 | Canonical geometry | 4 | 0 | 0 | 0 | not begun |
+| G2 | CAD import and export | 5 | 0 | 0 | 0 | not begun |
+| G3 | FreeCAD | 6 | 0 | 0 | 0 | not begun |
+| G4 | Features | 5 | 0 | 0 | 0 | not begun |
+| G5 | Repair and simplification | 3 | 0 | 0 | 0 | not begun |
+| G6 | Structural idealization | 4 | 0 | 0 | 0 | not begun |
+| G7 | Meshes | 5 | 0 | 0 | 0 | not begun |
+| G8 | Assemblies | 3 | 0 | 0 | 0 | not begun |
+| G9 | Exchange of models | 4 | 0 | 0 | 0 | not begun |
+| G10 | Reconstruction of CAD | 5 | 0 | 0 | 0 | not begun |
+| G11 | Parametric and differentiable CAD | 3 | 0 | 0 | 0 | not begun |
+| G12 | Uncertain geometry and manufacture | 3 | 0 | 0 | 0 | not begun |
+| G13 | Results | 1 | 0 | 0 | 0 | not begun |
+| G14 | Digital thread | 2 | 0 | 0 | 0 | not begun |
+| G15 | Performance | 2 | 0 | 0 | 0 | not begun |
+| G16 | Verification | 1 | 0 | 0 | 0 | not begun |
+| G17 | Demonstrators | 8 | 0 | 0 | 0 | not begun |
+| R | Research | 6 | 0 | 0 | 0 | not begun |
+
+PASS: every criterion is kept. PARTIAL: works, and a criterion was missed or a part is not there. FAIL: tried and not reached.
+
+Tasks whose needs are met: G0.1.
+
+## G0: Audit and decisions
+
+### G0.1 Audit of geometry, CAD, meshes and exchange
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* nothing
+
+**To do.** Read the code, run the reader on files of known content, classify every item of the programme, write the plan as data and let a test check it.
+
+**Criterion.** Every item that the programme names for the audit has a class and evidence; every task has an acceptance criterion and its dependencies; the pages are made from the data and a test holds them to the code.
+
+### G0.2 Decisions: kernel, layers, optional packages, licences
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G0.1
+
+**To do.** Decision records on the kernel, the place of exact geometry in the layers, process isolation, FreeCAD versions, licences.
+
+**Criterion.** Each decision names what was rejected and why, and the licence of every package that is asked for.
+
+## G1: Canonical geometry
+
+### G1.1 Exact kernel as an optional package
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G0.2
+
+**To do.** toporlogy.cad.kernel: OpenCASCADE through its Python binding, loaded when it is needed, with version, abilities and one sentence when it is absent.
+
+**Criterion.** The library imports and works without the package; calls that need it say how to get it; the kernel, torch and PARDISO run in one process in either order.
+
+### G1.2 Canonical topology: vertex, edge, wire, face, shell, solid
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G1.1
+
+**To do.** toporlogy.cad.model: entities with their kinds, measures, names and relations both ways, apart from any triangles; placement by rigid motions.
+
+**Criterion.** On at least ten parts: relations agree in both directions, V - E + F - (L - F) - 2 (S - G) = 0, every edge of a closed solid is used twice; measures do not change under rigid motions (1e-10).
+
+### G1.3 Measures and queries on exact geometry
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G1.2
+
+**To do.** Queries on the kernel with the way they were found (closed form, kernel tolerance, triangles) and an error.
+
+**Criterion.** Volume, area, centroid and inertia of closed forms to 1e-9; containment right for all of 1e5 points beyond the tolerance; projections, normals and curvatures against closed forms to 1e-9; separation of two bodies to 1e-9; every answer names its kind.
+
+### G1.4 From exact to approximate, with the error
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G1.3
+
+**To do.** Triangles within a given distance and angle; the measured distance both ways; the B-rep as a Shape of toporlogy.geometry.
+
+**Criterion.** Measured deviation never above the one that was asked for on ten parts; volume of the triangles within the bound that follows from it; the implicit shape agrees with the exact distance to the same bound.
+
+## G2: CAD import and export
+
+### G2.1 Reading STEP with assemblies, names, units and placements
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G1.2
+
+**To do.** toporlogy.cad.files: STEP AP203, AP214, AP242 (geometry, assembly structure, names, colours, materials, units), BREP, IGES, STL, OBJ, PLY; a report of what the file holds and what is not taken over.
+
+**Criterion.** Files of known content: parts, instances, levels, names, colours and placements come back exactly, lengths in any unit to 1e-12; content that is not taken over (tolerances, notes) is named.
+
+### G2.2 Writing CAD and surface files
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G2.1
+
+**To do.** Writers for the same formats, exact where the format can be exact.
+
+**Criterion.** What is written and read again has the same topology and the same measures to 1e-9 (STEP, BREP), 1e-6 (IGES), and the triangles bit for bit or to single precision (STL, PLY, OBJ).
+
+### G2.3 What is wrong with a file
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G2.1
+
+**To do.** toporlogy.cad.findings: each defect with its place, its size and what it means for an analysis; nothing is repaired on the way.
+
+**Criterion.** Files with one planted defect each: every planted one is found, at its place; no finding of that kind on sound parts.
+
+### G2.4 Round trips and other readers
+
+*Before* EXISTING_UNVERIFIED · *now* EXISTING_UNVERIFIED · *decision* none yet · *needs* G2.2, G2.3
+
+**To do.** CAD to Mechanora to CAD to another reader: gmsh and FreeCAD, which bring other versions of the same kernel, and a reader of the text of the file that has no kernel.
+
+**Criterion.** Volume, area, centroid, inertia, numbers of parts and faces, and placements agree to 1e-9 in the other readers; what is not independent about them is said.
+
+### G2.5 Files that others have drawn
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G2.3
+
+**To do.** A sample of the FreeCAD library (CC-BY 3.0), drawn by lot from all its categories, through reading, findings, measures and meshing.
+
+**Criterion.** At least 100 files; the share that is read, found sound, and meshed is reported with the reason for every one that is not; no crash of the caller.
+
+## G3: FreeCAD
+
+### G3.1 FreeCAD without its window
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G2.1
+
+**To do.** toporlogy.cad.freecad: a process of FreeCAD's own that opens documents, recomputes, measures, exports B-rep and STEP, and saves copies; version, abilities, time limit, errors as data.
+
+**Criterion.** With a real FreeCAD: every ability is used on documents with Part, PartDesign, Spreadsheet and Assembly objects; measures agree with ours to 1e-9; a document that hangs is stopped; without FreeCAD one sentence.
+
+### G3.2 Parameters of a FreeCAD document as design variables
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G3.1
+
+**To do.** Find spreadsheet cells with names, named dimensions of sketches, variable sets and properties; bind, bound and convert them; recompute; refuse geometry that broke; keep the history; never touch the original.
+
+**Criterion.** Parameters of ten documents are found; volumes of recomputed parts agree with closed forms to 1e-9; every planted failure of a recompute is reported and the last sound design kept; the digest of the original file never changes.
+
+### G3.3 Faces that are found again
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G1.3
+
+**To do.** toporlogy.cad.identity: what a face is (kind, size, place, neighbours, names of FreeCAD) and how well it is found again: one, none or several candidates, with the margin.
+
+**Criterion.** Over random changes of the dimensions of at least five parts no face is given to another one; where a face was split, merged or lost the binding is refused; the share that is found is reported.
+
+### G3.4 A workbench in FreeCAD
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G3.2, G3.3, G9.1
+
+**To do.** An addon with studies, supports, forces, pressures, contact, materials, named groups, mesh settings; the solver as a process of its own with progress, cancelling and a log; results on the part.
+
+**Criterion.** In a real FreeCAD on a virtual screen: a part is drawn, a study set up, solved and shown by the commands of the workbench; the window goes on answering during a solution; cancelling ends the process; pictures are looked at.
+
+### G3.5 Exchange in both directions
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G3.2, G3.3
+
+**To do.** Geometry, parameters, regions, placements, materials and loads from FreeCAD; geometry, parameters, fields and reports to it; FreeCAD's own FEM objects kept apart from ours.
+
+**Criterion.** Every path has a numerical check of its own: measures, positions, forces and field values after the way back.
+
+### G3.6 Looking into an FCStd file before opening it
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G0.2
+
+**To do.** A reader of the archive that lists objects, properties, expressions, links and everything that would run code, without FreeCAD.
+
+**Criterion.** Lists objects and shapes of 100 foreign files without FreeCAD; every planted macro, scripted object and link to another file is named; archives that are bombs or point outside are refused.
+
+## G4: Features
+
+### G4.1 How faces meet
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G1.3
+
+**To do.** Kinds and measures of analytic surfaces, also of B-splines that are one of them; the angle at every edge.
+
+**Criterion.** Kind, axis and radius of every face of ten parts of known construction right to 1e-9; every edge angle against the closed form to 1e-9.
+
+### G4.2 Holes, shafts and hollow sections
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G4.1
+
+**To do.** Rules on the graph of faces.
+
+**Criterion.** Two hundred random plates with planted features: every one found with its kind and its dimensions to 1e-9, none that is not there.
+
+### G4.3 Fillets, chamfers, slots, pockets, bosses and ribs
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G4.1
+
+**To do.** Rules on the same graph, with a degree of confidence that is defined.
+
+**Criterion.** As G4.2, on planted features of these kinds; what is found of the wrong kind is reported as a table of confusion.
+
+### G4.4 Thin walls, flanges and patterns
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G4.1
+
+**To do.** Opposite faces with overlap; groups of equal features under a motion.
+
+**Criterion.** Thickness of known walls to 1e-9 where faces are parallel; patterns with their number, pitch and direction.
+
+### G4.5 What a feature may mean
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G4.2, G4.3, G4.4
+
+**To do.** Suggestions for refinement, contact and bolts that name the observations they rest on; none is applied by itself.
+
+**Criterion.** No suggestion changes a model; on 100 foreign parts the suggestions are counted and a sample drawn by lot is judged by eye.
+
+## G5: Repair and simplification
+
+### G5.1 Repairs that are written down
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G2.3
+
+**To do.** Sewing, orientation, doubled faces, short edges and small faces, each asked for by name, each with what it changed.
+
+**Criterion.** The planted defects of G2.3 are repaired where that is possible; the change of volume, area and largest distance is reported and never above what was allowed; nothing happens unasked.
+
+### G5.2 Leaving details out
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G4.3, G5.1
+
+**To do.** Remove holes, fillets, chamfers and small pockets by name; protected features; criteria that ask the analysis and not the size alone.
+
+**Criterion.** What is left is a sound solid with the volume that the closed form says; a protected feature is never removed; a small fillet at the largest stress is kept by the criterion.
+
+### G5.3 What a detail is worth: a budget of errors
+
+*Before* RESEARCH_REQUIRED · *now* RESEARCH_REQUIRED · *decision* none yet · *needs* G5.2, G11.2
+
+**To do.** The first-order effect of a detail on a goal from the state and the adjoint of the simple part, apart from the error of the mesh, the solver and the model.
+
+**Criterion.** On stress concentration, buckling, vibration and fatigue: the estimate against the difference of two resolved models, with its quality reported; the parts of the budget add up.
+
+## G6: Structural idealization
+
+### G6.1 Middle surfaces of thin parts
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G4.4
+
+**To do.** Pairs of faces, their middle, thickness, normals and offsets; joints between the middles; places that stay solid.
+
+**Criterion.** Panels, tubes, cones and stiffened panels: middle and thickness to 1e-6 of closed forms; frequency and deflection of the shell within 2 % of the solid where the wall is thin; where it is not, that is said.
+
+### G6.2 Axes and sections of slender parts
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G4.2
+
+**To do.** Axis, sections along it, and area, moments, torsion constant, shear areas, shear centre and warping from a solution on the section.
+
+**Criterion.** Constants of ten sections against closed forms or tables to 0.1 %; the torsion constant is never taken for the polar moment; beams of extracted sections within 1 % of solid models.
+
+### G6.3 Solids, shells and beams in one model
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G6.1, G6.2
+
+**To do.** One structure of parts with couplings that lose no work: beam to solid, shell to solid, beam to shell.
+
+**Criterion.** Force, moment and work pass to 1e-10; rigid motions cost nothing; patch tests of tension, bending and shear; cantilevers and frames made of mixed parts within 1 % of solid models, frequencies too.
+
+### G6.4 The simplest model that is good enough
+
+*Before* RESEARCH_REQUIRED · *now* RESEARCH_REQUIRED · *decision* none yet · *needs* G6.3, G5.3
+
+**To do.** Indicators of the error of shells and beams against the solid, and a choice of models under a given tolerance.
+
+**Criterion.** Indicator against the true error on at least 30 cases; the chosen model keeps the tolerance on held-back cases, with the share that fails reported.
+
+## G7: Meshes
+
+### G7.1 Meshes of several kinds of cells
+
+*Before* ARCHITECTURAL_LIMITATION · *now* ARCHITECTURAL_LIMITATION · *decision* none yet · *needs* G0.2
+
+**To do.** Blocks of cells with formulations of their own over common nodes; prisms and pyramids of first and second degree; reading and writing them.
+
+**Criterion.** Patch tests, rigid motions and rates for every new element; tetrahedra, pyramids and hexahedra in one part with the rate of the lowest; a table that tells what is read from what is solved.
+
+### G7.2 Cell sizes from the geometry
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G4.2, G4.4
+
+**To do.** A size field from curvature, walls, gaps and features of a B-rep.
+
+**Criterion.** At least the asked number of cells through every thin wall; same error with fewer unknowns than a uniform mesh, with the numbers.
+
+### G7.3 Cells that follow a direction
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G7.2
+
+**To do.** Metric from the second derivatives of a goal or a field, in the plane first.
+
+**Criterion.** On layers and singularities: the rate of the error against unknowns, beside isotropic refinement; faces and interfaces stay.
+
+### G7.4 Fields from mesh to mesh
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G7.1
+
+**To do.** L2 and conservative projections beside interpolation, with what each loses.
+
+**Criterion.** Integral, bounds and work before and after, measured; rates of the projections; histories within their limits.
+
+### G7.5 A report on the quality of a mesh
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G7.1
+
+**To do.** One report with places, held to a mesh of another program.
+
+**Criterion.** Measures against closed forms and against gmsh; planted bad cells are found with their place.
+
+## G8: Assemblies
+
+### G8.1 Assemblies: parts, places, masses
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G2.1
+
+**To do.** Assembly with instances, materials and total mass, centre and inertia.
+
+**Criterion.** Mass, centre and inertia of nested assemblies against closed forms to 1e-9; repeated parts are stored once.
+
+### G8.2 Which faces may touch
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G8.1, G4.2
+
+**To do.** Near faces by boxes, gap distribution, interference volume, coaxial cylinders; what they may be, apart from what they are.
+
+**Criterion.** Planted contacts, gaps and interferences are found with their gap to 1e-9; no candidate becomes a condition by itself.
+
+### G8.3 From an assembly to its vibration
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G8.2, G6.3
+
+**To do.** Meshes per part, conditions chosen from candidates, reduction per part.
+
+**Criterion.** Frequencies of assemblies by reduced parts against the whole model within the bounds that are known; repeated parts reduced once.
+
+## G9: Exchange of models
+
+### G9.1 One description of an engineering model
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G0.2
+
+**To do.** A versioned schema of nodes, elements, sections, materials, sets, conditions, loads, steps and results.
+
+**Criterion.** Written and read again without a difference; every field has a unit and a meaning; a model with a mistake is refused with its place.
+
+### G9.2 Abaqus and CalculiX input files
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G9.1, G7.1
+
+**To do.** Import by keyword with a report: supported, approximately, recognised but not supported, unknown, needs a decision.
+
+**Criterion.** At least ten foreign models: solved here and by CalculiX, displacements and frequencies compared; every keyword of the file appears in the report; export and import again give the same matrices.
+
+### G9.3 Nastran bulk data
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G9.1, G7.1
+
+**To do.** The common cards of statics and modes, small, large and free fields.
+
+**Criterion.** Files written here are read by pyNastran, and files written by it here, with the same content; solutions against the published results of at least three examples.
+
+### G9.4 Results and meshes for other programs
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G9.1
+
+**To do.** XDMF/HDF5, .vtu with all fields, .mail.
+
+**Criterion.** meshio and VTK read the same numbers; Code_Aster is not at hand: NOT VERIFIED.
+
+## G10: Reconstruction of CAD
+
+### G10.1 Surfaces of a design
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G1.4
+
+**To do.** Four-sided dual surfaces with features, beside the triangles.
+
+**Criterion.** Volume, distance, topology and thinnest wall before and after, for both ways, on five designs.
+
+### G10.2 Smooth surfaces
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G10.1
+
+**To do.** Planes, cylinders, cones, spheres and tori recognised in triangles; bicubic patches elsewhere.
+
+**Criterion.** Planted analytic faces come back to 1e-6; patches within the asked distance; tangent jump between patches measured.
+
+### G10.3 A solid that CAD takes
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G10.2
+
+**To do.** Sewing patches and analytic faces into one solid.
+
+**Criterion.** Sound by the kernel's check, one body, volume and distance within the asked values, read by FreeCAD and gmsh and meshed there.
+
+### G10.4 Faces that must not change
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G10.3, G3.3
+
+**To do.** Supports, load faces and bolt holes as exact faces of the result.
+
+**Criterion.** Every protected face is there with its kind, axis and radius to 1e-9.
+
+### G10.5 A reconstruction judged by its mechanics
+
+*Before* RESEARCH_REQUIRED · *now* RESEARCH_REQUIRED · *decision* none yet · *needs* G10.4
+
+**To do.** Compare compliance, stress, frequency and buckling of the CAD solid with the design, correct the design, and report the cost in patches.
+
+**Criterion.** On at least five designs: loss of performance of the CAD solid with and without the feedback, by another mesher and another solver; no design is called good before that.
+
+## G11: Parametric and differentiable CAD
+
+### G11.1 Parameters of a design
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G3.2
+
+**To do.** Named parameters over CAD templates or FreeCAD documents, geometry that fails handled as a result.
+
+**Criterion.** Snapshots give the same solid again (digest of its measures); failed geometry never stops a study.
+
+### G11.2 Derivatives with respect to a CAD parameter
+
+*Before* RESEARCH_REQUIRED · *now* RESEARCH_REQUIRED · *decision* none yet · *needs* G11.1
+
+**To do.** Motion of the surface from the kernel by differences of the same face, motion of the nodes, adjoint of the state.
+
+**Criterion.** Taylor remainders of second order; against differences with meshes of their own; a change of topology is noticed and refused.
+
+### G11.3 Optimization of a CAD part
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G11.2
+
+**To do.** Sizes, shapes and several parts under stress, frequency, buckling and life, with new meshes on the way.
+
+**Criterion.** Five problems: constraints hold on the CAD solid calculated again by another program; the history is kept.
+
+## G12: Uncertain geometry and manufacture
+
+### G12.1 Tolerances
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G11.1
+
+**To do.** Radii, positions, thicknesses, gaps and misalignment with distributions, by sampling and by derivatives.
+
+**Criterion.** Failure probability of closed forms within their interval; low-discrepancy points against plain ones, with the numbers.
+
+### G12.2 Surfaces that are not as drawn
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G12.1
+
+**To do.** Random fields on the faces of a part with a given length and size.
+
+**Criterion.** Covariance of the samples against the one asked for; effect on buckling against the known shapes.
+
+### G12.3 Designs that can be made
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G12.1
+
+**To do.** Smallest radius and wall, reach of a tool, overhang, support volume, standard drills and screws.
+
+**Criterion.** Closed forms; a robust design keeps its limit on fresh samples where the nominal one does not.
+
+## G13: Results
+
+### G13.1 One place for results
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G9.4
+
+**To do.** HDF5 with chunks and lazy reading.
+
+**Criterion.** A result larger than the memory that is allowed is written and read by pieces; every field knows its model, mesh and unit.
+
+## G14: Digital thread
+
+### G14.1 What depends on what
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G13.1, G11.1
+
+**To do.** Steps with inputs, outputs and digests; what a change makes invalid.
+
+**Criterion.** Every planted change makes exactly the steps after it invalid, and none before.
+
+### G14.2 Reusing what is still true
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G14.1
+
+**To do.** A store by digest of all inputs and versions.
+
+**Criterion.** No stale result over all planted changes; time saved is measured.
+
+## G15: Performance
+
+### G15.1 Time and memory from CAD to result
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G8.3, G10.3
+
+**To do.** Measurements on foreign parts of growing size.
+
+**Criterion.** Tables with machine, versions, threads, sizes and accuracy; the exponent of the growth.
+
+### G15.2 Faster where it counts
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G15.1
+
+**To do.** The slowest step of G15.1, made faster.
+
+**Criterion.** Same numbers, with the time before and after on the same machine.
+
+## G16: Verification
+
+### G16.1 Levels of evidence
+
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G2.4
+
+**To do.** Matrix of tasks and levels, made from the claims and tests.
+
+**Criterion.** Every task that is called verified has evidence of level 2 or higher; no measured data are claimed that are not there.
+
+## G17: Demonstrators
+
+### G17.1 Satellite equipment bracket
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G3.2, G4.2, G11.3, G10.4
+
+**To do.** As the programme writes it under D1.
+
+**Criterion.** Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said.
+
+### G17.2 Composite wing
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G3.2, G6.1, G6.2, G11.3
+
+**To do.** As the programme writes it under D2.
+
+**Criterion.** Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said.
+
+### G17.3 Bolted assembly
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G8.2, G4.2
+
+**To do.** As the programme writes it under D3.
+
+**Criterion.** Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said.
+
+### G17.4 Stiffened thin panel
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G6.1, G6.3
+
+**To do.** As the programme writes it under D4.
+
+**Criterion.** Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said.
+
+### G17.5 Sandwich panel and its sound
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G3.2, G11.1
+
+**To do.** As the programme writes it under D5.
+
+**Criterion.** Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said.
+
+### G17.6 Shaft and bearings
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G6.2, G6.3, G8.1
+
+**To do.** As the programme writes it under D6.
+
+**Criterion.** Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said.
+
+### G17.7 Topology-optimized part
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G10.5
+
+**To do.** As the programme writes it under D7.
+
+**Criterion.** Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said.
+
+### G17.8 Part that keeps its strength with its tolerances
+
+*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G12.3, G11.3
+
+**To do.** As the programme writes it under D8.
+
+**Criterion.** Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said.
+
+## R: Research
+
+### R1 Error-controlled choice of solid, shell and beam
+
+*Before* RESEARCH_REQUIRED · *now* RESEARCH_REQUIRED · *decision* none yet · *needs* G6.4
+
+**To do.** Literature, question, falsifiable hypothesis, baseline, experiment, counterexamples.
+
+**Criterion.** The registry has all its fields; known methods are not called new; a negative result is kept.
+
+### R2 Reconstruction that keeps the mechanics
+
+*Before* RESEARCH_REQUIRED · *now* RESEARCH_REQUIRED · *decision* none yet · *needs* G10.5
+
+**To do.** Literature, question, falsifiable hypothesis, baseline, experiment, counterexamples.
+
+**Criterion.** The registry has all its fields; known methods are not called new; a negative result is kept.
+
+### R3 Simplifying geometry for a goal
+
+*Before* RESEARCH_REQUIRED · *now* RESEARCH_REQUIRED · *decision* none yet · *needs* G5.3
+
+**To do.** Literature, question, falsifiable hypothesis, baseline, experiment, counterexamples.
+
+**Criterion.** The registry has all its fields; known methods are not called new; a negative result is kept.
+
+### R4 Robust optimization of CAD parts
+
+*Before* RESEARCH_REQUIRED · *now* RESEARCH_REQUIRED · *decision* none yet · *needs* G12.3
+
+**To do.** Literature, question, falsifiable hypothesis, baseline, experiment, counterexamples.
+
+**Criterion.** The registry has all its fields; known methods are not called new; a negative result is kept.
+
+### R5 Derivatives through new meshes and new topology
+
+*Before* RESEARCH_REQUIRED · *now* RESEARCH_REQUIRED · *decision* none yet · *needs* G11.2
+
+**To do.** Literature, question, falsifiable hypothesis, baseline, experiment, counterexamples.
+
+**Criterion.** The registry has all its fields; known methods are not called new; a negative result is kept.
+
+### R6 Choice of models for large assemblies
+
+*Before* RESEARCH_REQUIRED · *now* RESEARCH_REQUIRED · *decision* none yet · *needs* G6.4, G8.3
+
+**To do.** Literature, question, falsifiable hypothesis, baseline, experiment, counterexamples.
+
+**Criterion.** The registry has all its fields; known methods are not called new; a negative result is kept.

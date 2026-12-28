@@ -25,6 +25,8 @@ BACKENDS = {
     "calculix": "CalculiX (independent finite element code, on the same mesh)",
     "ngsolve": "NGSolve (independent finite element code, cells of high order)",
     "panelaero": "PanelAero (independent vortex and doublet lattice, DLR)",
+    "cad": "OpenCASCADE through cadquery-ocp (exact CAD geometry)",
+    "freecad": "FreeCAD 1.1 or later, in a process of its own",
 }
 OUTCOMES: dict[str, list[tuple[str, str, str]]] = {b: [] for b in BACKENDS}     # backend -> (test, outcome, reason)
 BASELINE: dict[str, Any] = {}                                                    # filled by test_baseline
@@ -59,7 +61,7 @@ def environment() -> dict[str, Any]:
         "cuda_available": bool(torch.cuda.is_available()), "blas": blas,
         "pardiso": pardiso.state(),
         "optional": {d: _version(d) for d in ("pypardiso", "gmsh", "pyvista", "vtk", "numba", "neml",
-                                                   "pyfe3d", "ngsolve", "PanelAero", "ykn")},
+                                                   "pyfe3d", "ngsolve", "PanelAero", "ykn", "cadquery-ocp-novtk")},
     }
 
 
