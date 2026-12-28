@@ -16,6 +16,7 @@ from typing import Any
 
 import numpy as np
 
+from toporlogy.configuration.analysis import touching
 from toporlogy.execution.analyse import FAILS, Outcome, stress_measure
 from toporlogy.execution.part_breaking import describe_breaking
 from toporlogy.execution.part_growth import describe_growth
@@ -122,11 +123,13 @@ def _data(o: Outcome) -> dict[str, Any]:
         size = np.linalg.norm(u, axis=1)
         shown.append({"name": f"mode {i + 1}: {f:.4g} Hz", "wave": True, "move": move(u), "fields": [
             {"name": "displacement (any scale)", "sign": False, **_short(size / (size.max(initial=0.0) or 1.0))}]})
-    for v in o.shaken:
-        rec = recover_stress(v.state, v.name)
+    for said, wave, state, name in [
+            *((f"{v.name} Hz, the instant of its largest stress", True, v.state, v.name) for v in o.shaken),
+            *((f"{v.name}, the instant of its largest stress", False, v.state, v.name) for v in o.followed)]:
+        rec = recover_stress(state, name)
         s = rec.full[at[:, 0], at[:, 1]]
-        u = v.state.displacement(v.name)[points[:, 0]]
-        shown.append({"name": f"{v.name} Hz, the instant of its largest stress", "wave": True, "move": move(u),
+        u = state.displacement(name)[points[:, 0]]
+        shown.append({"name": said, "wave": wave, "move": move(u),
                       "fields": [{"name": label["von_mises"], "sign": False,
                                   **_short(stress_measure(s, "von_mises", rec.plane, rec.nu[at[:, 0]]))},
                                  {"name": "displacement", "sign": False, **_short(np.linalg.norm(u, axis=1))}]})
@@ -775,6 +778,45 @@ def _growth(t: Mapping[str, Any]) -> str:
                  + text)
 
 
+def _motion(t: Mapping[str, Any]) -> str:
+    """A motion step by step: energies, forces of the contacts, watched places, the stresses over the time."""
+    s, e, c = t["stress"], t["energy"], t["curves"]
+    how = [f"{t['steps']} steps of {t['step']:.4g}"]
+    if t["start"]:
+        how.append(f"let go from {t['start']}")
+    if t["loads"]:
+        how.append(f"under {', '.join(t['loads'])}")
+    if t["contacts"]:
+        how.append(f"restitution of the nodes that meet {t['restitution']:g}")
+    if t["damping"]:
+        how.append(f"damping {100 * t['damping']['ratio']:g} % at {t['damping']['at']:g} Hz, more above and less below")
+    head = (f"<p>{_e(', '.join(how))}. Largest von Mises stress <b>{_n(s['value'])}</b> at the time {s['time']:.5g}, "
+            f"({_at(s['at'])}).</p>")
+    x = [v[0] for v in s["each"]]
+    charts = _curve("Largest von Mises stress of the part", "time", x, [v[1] for v in s["each"]]) + _two_curves(
+        "Energy", c["time"], c["kinetic"], c["strain"], "kinetic", "strain", False, "time")
+    charts += "".join(_curve(f"Force of {k}, mean over {v['over']:.3g}", "time", c["time"], v["curve"])
+                      for k, v in t["contacts"].items() if v["first"] is not None)
+    charts += "".join(_curve(f"{w['name']}: {w['take']} {w['along']}", "time", c["time"], w["curve"])
+                      for w in t["watch"])
+    rows = [[f"{w['take']} {w['along']} of {_e(w['name'])}", _n(w["value"]), f"{w['time']:.5g}",
+             f"{100 * w['step']:.2g} %"] for w in t["watch"]]
+    rows.append(["von Mises stress", _n(s["value"]), f"{s['time']:.5g}", f"{100 * s['step']:.2g} %"])
+    rows += [[f"impulse of {_e(k)}", _n(v["impulse"]), "–" if v["first"] is None else
+              f"{v['first']:.5g} to {v['last']:.5g}", f"{100 * v['step']:.2g} %"] for k, v in t["contacts"].items()]
+    parts = [[k, _n(e[k])] for k in ("kinetic at the start", "strain at the start", "work of the loads",
+                                     "largest strain energy", "kinetic at the end", "strain at the end", "damped",
+                                     "lost in impacts")]
+    text = (f"<p class=dim>The stresses are those of {s['instants']} instants, the largest strain energy and the "
+            "largest force among them; for a moment between them a stress can be larger. The last column is the change "
+            "when the steps are twice as long. An impact takes energy or leaves it, it never adds any: the balance "
+            f"closes to {e['balance']:.0e} of the largest energy. Small displacements: a part that turns while it "
+            "flies is not described.</p>")
+    return _card(f"Motion {t['name']}", head + charts + _table(["largest", "value", "at the time", "twice the step"],
+                                                               rows, (1, 2, 3)) + _table(["energy", ""], parts, (1,))
+                 + text)
+
+
 def _modal_test(t: Mapping[str, Any]) -> str:
     """A vibration test beside the calculation: the measured response with the modes that were found in it, the pairs,
     the sensors that were held back, the numbers that were sought."""
@@ -817,13 +859,21 @@ def _modal_test(t: Mapping[str, Any]) -> str:
                                            rows, (0, 1, 2, 3, 4, 5, 6)) + text)
 
 
-def _two_curves(title: str, x: list[float], y: list[float], z: list[float], one: str, other: str) -> str:
-    """Two quantities over the frequency, on a logarithmic scale of their size: a thick line and a thin one on it."""
+def _two_curves(title: str, x: list[float], y: list[float], z: list[float], one: str, other: str,
+                logs: bool = True, across: str = "frequency in Hz") -> str:
+    """Two quantities, a thick line and a thin one on it; ``logs``: on a logarithmic scale of their size."""
     w, h, x0, x1, y0, y1 = 520, 270, 66, 500, 34, 226
-    both = np.log10(np.maximum(np.array([y, z], float), 1e-300))
-    hi = math.ceil(float(both.max()) - 1e-9)
-    lo = max(math.floor(float(both.min()) + 1e-9), hi - 6)
-    lo = lo if lo < hi else hi - 1
+    both = np.array([y, z], float)
+    marks: list[tuple[float, str]]
+    if logs:
+        both = np.log10(np.maximum(both, 1e-300))
+        hi = float(math.ceil(float(both.max()) - 1e-9))
+        lo = max(float(math.floor(float(both.min()) + 1e-9)), hi - 6.0)
+        lo = lo if lo < hi else hi - 1.0
+        marks = [(float(m), f"1e{m}") for m in range(int(lo), int(hi) + 1)]
+    else:
+        lo, hi = min(float(both.min()), 0.0), max(float(both.max()), 1e-300)
+        marks = [(m, f"{m:.4g}") for m in _ticks(lo, hi)]
 
     def X(v: float) -> float:
         return x0 + (x1 - x0) * (v - x[0]) / (x[-1] - x[0])
@@ -831,7 +881,7 @@ def _two_curves(title: str, x: list[float], y: list[float], z: list[float], one:
     def Y(v: float) -> float:
         return y1 - (y1 - y0) * (max(v, lo) - lo) / (hi - lo)
     out = [f'<line x1="{x0}" x2="{x1}" y1="{Y(m):.1f}" y2="{Y(m):.1f}" stroke="var(--line)"/><text x="{x0 - 8}" '
-           f'y="{Y(m) + 4:.1f}" text-anchor="end">1e{m}</text>' for m in range(lo, hi + 1)]
+           f'y="{Y(m) + 4:.1f}" text-anchor="end">{told}</text>' for m, told in marks]
     out += [f'<text x="{X(m):.1f}" y="{y1 + 18}" text-anchor="middle">{m:.4g}</text>' for m in _ticks(x[0], x[-1])]
     for row, colour, wide in ((both[0], "var(--s1)", 4.5), (both[1], "var(--s2)", 1.6)):
         d = "L".join(f"{X(a):.1f} {Y(b):.1f}" for a, b in zip(x, row.tolist(), strict=True))
@@ -841,8 +891,8 @@ def _two_curves(title: str, x: list[float], y: list[float], z: list[float], one:
         out.append(f'<line x1="{at}" x2="{at + 22}" y1="16" y2="16" stroke="{colour}" stroke-width="{wide}"/>'
                    f'<text x="{at + 28}" y="20">{_e(name)}</text>')
     return (f'<figure class=curve><figcaption>{_e(title)}</figcaption><svg viewBox="0 0 {w} {h}" role="img" '
-            f'aria-label="{_e(title)}: {_e(one)} and {_e(other)} over the frequency; the table has the modes">'
-            f'{"".join(out)}<text x="{(x0 + x1) / 2}" y="{h - 6}" text-anchor="middle">frequency in Hz</text></svg>'
+            f'aria-label="{_e(title)}: {_e(one)} and {_e(other)}; the table has the numbers">'
+            f'{"".join(out)}<text x="{(x0 + x1) / 2}" y="{h - 6}" text-anchor="middle">{_e(across)}</text></svg>'
             "</figure>")
 
 
@@ -917,7 +967,7 @@ def _model(o: Outcome) -> str:
                      "nothing here was compared with a test of the material. No creep, no rate effects, no damage, no "
                      "contact. Stresses at sharp corners grow with every refinement as long as the material hardens."
                      "</p>")
-    touch = any(q["type"] == "contact" for q in a.spec["connections"])
+    touch = bool(touching(a.spec))
     left = [] if touch else ["contact"]
     left += ["yielding"] + ["buckling"] * (not a.spec["buckling"]) + ["fatigue"] * (not a.spec["fatigue"])
     words = " and ".join([", ".join(left[:-1])] * (len(left) > 1) + left[-1:])
@@ -1036,7 +1086,7 @@ def write_analysis_report(path: str | Path, o: Outcome) -> Path:
             ["mode", "frequency", "estimated error", *(f"mass along {k}" for k in axes)], rows,
             tuple(range(3 + len(axes)))) + f"<p class=dim>{note}</p>"))
     body += [*(_modal_test(t) for t in r.get("modal_test", ())), _contacts(r),
-             *(_response(q) for q in r.get("response", ()))]
+             *(_motion(t) for t in r.get("motion", ())), *(_response(q) for q in r.get("response", ()))]
     body += [_buckling(b) for b in r["buckling"]]
     body += [_results(r), _reactions(r), _refinement(r), _findings(r), _assumed(r), _model(o), _records(r),
              _evidence(r)]

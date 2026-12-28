@@ -54,6 +54,7 @@ from toporlogy.configuration.analysis import (
     place_text,
     read_analysis,
     select,
+    touching,
 )
 from toporlogy.configuration.claims import CLAIMS, claim_state, confirmed_run, label
 from toporlogy.configuration.fatigue_section import programme
@@ -64,6 +65,7 @@ from toporlogy.execution.assumed import assumed, assumed_line
 from toporlogy.execution.part_breaking import break_part, breaking_findings, breaking_limit, describe_breaking
 from toporlogy.execution.part_fatigue import life_findings, life_limit, worst_life
 from toporlogy.execution.part_growth import crack_growth, describe_growth, growth_findings, growth_limit
+from toporlogy.execution.part_motion import Followed, describe_motion, follow, motion_findings, motion_limit
 from toporlogy.execution.part_modal_test import (
     compare_with_test,
     describe_modal_test,
@@ -113,7 +115,7 @@ from toporlogy.fem.mesh.stability import (
     vibrating,
     yielded_before,
 )
-from toporlogy.fem.mesh.touching import ContactSolution
+from toporlogy.fem.mesh.touching import ContactSolution, ContactStuck
 from toporlogy.fem.modal_analysis import modal_analysis, structural_model
 from toporlogy.optimization.strength import Criterion
 from toporlogy.solvers.amg import IterationError
@@ -226,7 +228,7 @@ def rests_on(a: Analysis, iterative: bool = False) -> list[dict[str, Any]]:
            "breaking_parts": bool(a.spec["breaking"]), "modes_of_a_test": bool(a.spec["modal_test"]),
            "vibration_of_parts": bool(a.spec["response"]) or bool(a.spec["modes"]) and a.is_elastic,
            "interface_transfer": any(c["type"] == "tie" for c in a.spec["connections"]),
-           "parts_that_touch": any(c["type"] == "contact" for c in a.spec["connections"]),
+           "parts_that_touch": bool(touching(a.spec)), "parts_in_motion": bool(a.spec["motion"]),
            "bolts_keep_their_length": any(c["type"] == "bolt" for c in a.spec["connections"]),
            "walls_that_turn_far": any(p.mesh["thin"] for p in a.parts) and a.spec["history"] is not None,
            "stresses_before_the_loads": bool(a.spec["residual"]),
@@ -262,8 +264,10 @@ class Outcome:
                  adapted: Adapted | None, frequencies: np.ndarray, shapes: np.ndarray, seconds: float,
                  buckled: Sequence[Buckling] = (), crooked: Sequence[dict[str, Any]] = (),
                  shaken: Sequence[Shaken] = (), masses: np.ndarray | None = None,
-                 say: Callable[[str], None] = lambda s: None) -> None:
+                 say: Callable[[str], None] = lambda s: None, followed: Sequence[Followed] = (), at_rest: str = ""
+                 ) -> None:
         self.analysis, self.solution, self.model, self.adapted = analysis, solution, model, adapted
+        self.followed, self.at_rest = list(followed), at_rest
         self.say = say
         self.frequencies, self.shapes, self.buckled = frequencies, shapes, list(buckled)
         self.shaken, self.masses = list(shaken), masses
@@ -629,6 +633,13 @@ class Outcome:
         if self.shaken:
             out["response"] = [q.told for q in self.shaken]
             findings += [f for q in self.shaken for f in q.findings]
+        if self.followed:
+            size = float(np.ptp(m.mesh.points[m.mesh.used_nodes()], axis=0).max())
+            out["motion"] = [q.told for q in self.followed]
+            findings += [f for q in self.followed for f in motion_findings(q.told, size)]
+            if self.at_rest:
+                findings.append(Finding("note", "no_state_at_rest", "the loads have no state at rest, only the motion "
+                                        f"was calculated: {self.at_rest}"))
         if len(self.frequencies):
             out["modes counted"] = self.masses is not None
         out["buckling"] = []
@@ -1108,6 +1119,8 @@ class Outcome:
             return self._response_limit(q, out)
         if kind in ("contact", "bolt"):
             return self._connection_limit(q, out)
+        if kind == "motion":
+            return motion_limit(next(t for t in out["motion"] if t["name"] == q["motion"]), q)
         if kind == "buckling":
             b = next(v for v in out["buckling"] if v["case"] == q["buckling"])
             name = f"buckling factor of {q['buckling']}" + (f" with {b['held']} held" if b["held"] else "")
@@ -1324,6 +1337,8 @@ class Outcome:
             point[f"mode {i + 1}"] = three(self.shapes[:, :, i])
         for w in self.shaken:
             point[f"{w.told['name']} at its largest stress"] = three(w.state.displacement(w.name))
+        for g in self.followed:
+            point[f"{g.told['name']} at its largest stress"] = three(g.state.displacement(g.name))
         for b in self.buckled:
             for i in range(len(b.factors)):
                 point[f"{b.case} buckling {i + 1}"] = three(b.shapes[:, :, i])
@@ -1448,6 +1463,7 @@ def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Ou
     t0 = time.perf_counter()
     s, adapted = a.spec["solve"], None
     crooked: list[dict[str, Any]] = []
+    at_rest = ""
     loaded = bool(a.spec["loads"]) or any(c["type"] == "bolt" for c in a.spec["connections"])
     h = a.spec["history"]
 
@@ -1468,7 +1484,12 @@ def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Ou
         mesh = a.mesher()
         say(f"{mesh.n_cells} cells {mesh.element}, {mesh.n_nodes} nodes")
         model = a.setup(mesh)
-        solution = None if not loaded else model.solve(s["method"]) if h is None else run(model)
+        try:
+            solution = None if not loaded else model.solve(s["method"]) if h is None else run(model)
+        except (ContactStuck, MechanismError) as e:                             # a part that flies has no state at rest
+            if not a.spec["motion"]:
+                raise
+            solution, at_rest = None, str(e)
         model = model if solution is None else solution.model
     if solution is not None and a.spec["combinations"]:
         solution = solution.combined(a.spec["combinations"])
@@ -1484,12 +1505,14 @@ def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Ou
                 shaken.append(shake(model, solution, q))
             except ValueError as e:
                 raise ConfigError(str(e), f"response.{i}") from e
+    followed = [follow(a, name, model, solution, say) for name in a.spec["motion"]]
     buckled = []
     for i, q in enumerate(a.spec["buckling"]):
         with _at(f"buckling.{i}"):
             assert solution is not None
             buckled.append(buckling(solution, q["case"], q["modes"], q["held"]))
-    return Outcome(a, solution, model, adapted, f, U, time.perf_counter() - t0, buckled, crooked, shaken, masses, say)
+    return Outcome(a, solution, model, adapted, f, U, time.perf_counter() - t0, buckled, crooked, shaken, masses, say,
+                   followed, at_rest)
 
 
 def _natural(model: ElasticModel, solution: ModelSolution | None, n: int, under: str | None, method: str
@@ -1743,6 +1766,8 @@ def describe(r: Mapping[str, Any]) -> list[str]:
     for f in r["frequencies"]:
         out.append(f"mode {f['mode']}: {f['frequency']:.6g} Hz"
                    + (f" under {r['frequencies under']}" if "frequencies under" in r else ""))
+    for t in r.get("motion", ()):
+        out += describe_motion(t)
     for q in r.get("response", ()):
         how = f"loss factor {q['loss']}" if q["damping"] is None else f"damping ratio {q['damping']:g}"
         out.append(f"{q['name']}: {q['load'] or 'moving supports'}, {q['from']:g} to {q['to']:g} Hz, {how}, "

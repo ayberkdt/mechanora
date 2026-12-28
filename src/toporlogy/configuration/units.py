@@ -41,14 +41,14 @@ _UNITS: dict[str, tuple[float, Dim]] = {
     "m": (1.0, _L), "mm": (1e-3, _L), "cm": (1e-2, _L), "um": (1e-6, _L), "km": (1e3, _L), "in": (0.0254, _L),
     "ft": (0.3048, _L),
     "kg": (1.0, _M), "g": (1e-3, _M), "t": (1e3, _M), "lb": (0.45359237, _M),
-    "s": (1.0, _T), "ms": (1e-3, _T), "min": (60.0, _T), "h": (3600.0, _T),
+    "s": (1.0, _T), "ms": (1e-3, _T), "us": (1e-6, _T), "min": (60.0, _T), "h": (3600.0, _T),
     "N": (1.0, _FORCE), "mN": (1e-3, _FORCE), "kN": (1e3, _FORCE), "MN": (1e6, _FORCE),
     "lbf": (4.4482216152605, _FORCE),
     "Pa": (1.0, _PRESSURE), "kPa": (1e3, _PRESSURE), "MPa": (1e6, _PRESSURE), "GPa": (1e9, _PRESSURE),
     "bar": (1e5, _PRESSURE), "psi": (6894.757293168361, _PRESSURE),
     "J": (1.0, _ENERGY), "mJ": (1e-3, _ENERGY), "kJ": (1e3, _ENERGY), "MJ": (1e6, _ENERGY),
     "W": (1.0, _POWER), "mW": (1e-3, _POWER), "kW": (1e3, _POWER), "MW": (1e6, _POWER),
-    "Hz": (1.0, (0, 0, -1, 0)),
+    "Hz": (1.0, (0, 0, -1, 0)), "kHz": (1e3, (0, 0, -1, 0)),
     "K": (1.0, _K), "delta_degC": (1.0, _K),
 }
 _ABSOLUTE_ONLY = {"degC": 273.15}                     # offset to kelvin

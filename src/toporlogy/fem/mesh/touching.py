@@ -1,4 +1,5 @@
-"""Parts that touch, part and slide, and bolts that keep their length once they are tightened.
+"""Parts that touch, part and slide, parts that stand on a rigid floor, and bolts that keep their length once they are
+tightened.
 
 **Conditions.** For every node c of the slave face, in the mean of its multiplier over both meshes
 (:func:`~toporlogy.fem.mesh.mortar.mortar_pairs`), y_c is the motion of the slave relative to the master, n_c the
@@ -7,7 +8,8 @@ outward normal of the slave and g⁰_c the gap at the start ::
     g_c = g⁰_c − n_c·y_c ≥ 0 ,  F_c ≥ 0 ,  F_c g_c = 0 ;     |S_c| ≤ μ F_c ,  S_c = μ F_c Δs/|Δs| where it slides ,
 
 F_c the force with which the faces press on each other (over the area of the node: the pressure), S_c the friction and
-Δs the slip since the last state. The faces keep the pairing that they have at the start: sliding has to stay small
+Δs the slip since the last state. A floor (:meth:`~toporlogy.fem.mesh.model.ElasticModel.floor`) is a master that does
+not move, with one normal for all. The faces keep the pairing that they have at the start: sliding has to stay small
 against the cells. A uniform pressure passes across meshes that do not fit.
 
 **Condensed.** With all conditions of the model eliminated, u = T z + u₀, and B the rows of all y, K z = f − Bᵀλ. A part
@@ -47,7 +49,8 @@ from toporlogy.references import cite
 __all__ = ["ContactSolution", "ContactState", "ContactStuck", "solve_touching"]
 
 OPEN, STICKS, SLIDES = 0, 1, 2
-_ROUNDS = 60                                                                  # of the Newton method for one step
+_ROUNDS = 60               # of the Newton method for one step; without friction as many more as there are conditions,
+_AGAIN = 1e-8              # for a thin part that is peeled off opens cell by cell. What rounding may leave at the end
 _HALVED = 8                                                                   # times that a step may be halved
 _MOST = 6000                                                                  # rows of the condensed system
 
@@ -244,7 +247,8 @@ class _Condensed:
         fresh = not tau.any()                                           # the first guess: what lies on each other holds
         size = float(np.abs(a).max(initial=0.0)) + float(np.abs(self.gap0).max(initial=0.0)) + float(np.abs(pull).max(
             initial=0.0)) + 1e-300
-        for k in range(_ROUNDS):
+        last = b""
+        for k in range(_ROUNDS + (0 if any(p.mu > 0.0 for p, _, _ in self.pairs) else min(m, 1000))):
             y = a - C @ x
             lam = x + y
             status = np.zeros(m, np.int8)
@@ -287,9 +291,11 @@ class _Condensed:
             Gl[b[tight], b[tight]], res[b[tight]] = 1.0, lam[b[tight]] + pull[tight] / self.r[b[tight]]
             Gy[b[~tight], b[~tight]], res[b[~tight]] = 1.0, y[b[~tight]] - lock[~tight]
             key = status.tobytes()
-            if float(np.abs(res).max()) <= 1e-11 * size:
+            off = float(np.abs(res).max())                  # the same choice twice: the equations of it are solved
+            if off <= 1e-11 * size or (key == last and off <= _AGAIN * size):
                 self._last = status
                 return x, {"y": y, "rounds": k}
+            last = key
             if key in seen and k > 6:                                       # the same choice again: another trial force
                 kappa, seen = kappa * (0.1 if len(seen) % 2 else 20.0), set()
                 if not 1e-6 < kappa < 1e6:

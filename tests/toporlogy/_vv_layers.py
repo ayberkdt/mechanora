@@ -39,6 +39,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_sections.py": ("AS", "AN", "IS", "E2E"),
     "test_crosscheck.py": ("IS", "AS", "E2E", "IC"),
     "test_part_history.py": ("AS", "AN", "IS", "E2E", "IC"),
+    "test_motion.py": ("U", "AS", "AN", "IS", "E2E", "IC"),
     "test_limit_loads.py": ("AS", "AN", "IS"),
     "test_stability.py": ("AS", "AN", "IS", "E2E", "IC"),
     "test_failure_limits.py": ("U", "AN", "IS", "E2E", "IC"),

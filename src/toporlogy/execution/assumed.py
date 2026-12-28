@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from toporlogy.configuration.analysis import support_name
+from toporlogy.configuration.analysis import support_name, touching
 from toporlogy.configuration.assumptions import ASSUMPTIONS
 from toporlogy.fem.mesh.findings import SMALL
 from toporlogy.fem.mesh.recovery import von_mises_of
@@ -116,6 +116,26 @@ def _vibration(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
         yield "supports_move_alike", OPEN, ", ".join(q["name"] for q in of if q["base"] is not None)
 
 
+def _motion(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
+    of = r.get("motion", ())
+    if not of:
+        return
+    turned = 0.0
+    for q in o.followed:                                            # the largest turn of a cell at the worst instant
+        g = o.model.problem.geom
+        u = q.state.displacement(q.name)[o.model.mesh.cells]
+        H = np.einsum("eni,eqnj->eqij", u, g.dNdx).mean(axis=1)
+        W = 0.5 * (H - np.swapaxes(H, 1, 2))
+        turned = max(turned, float(np.sqrt((W ** 2).sum(axis=(1, 2)) / 2.0).max()))
+    yield "small_displacements_in_motion", HOLDS if turned < 0.05 else BROKEN, (
+        f"at its largest stress no cell has turned by more than {turned:.2g} rad")
+    if touching(o.analysis.spec):
+        yield "impact_law_of_the_nodes", OPEN, ", ".join(
+            f"{q['name']}: restitution {q['restitution']:g}, "
+            f"{_percent(q['energy']['lost in impacts'] / max(q['energy']['largest'], 1e-300))} of the energy lost in "
+            "impacts" for q in of)
+
+
 def _part(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
     spec, m = o.analysis.spec, o.model
     held = [support_name(q, i) for i, q in enumerate(spec["supports"]) if q["type"] == "fixed"]
@@ -124,14 +144,15 @@ def _part(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
     if not spec["residual"]:
         yield "stress_free_start", OPEN, ("the file gives none (residual)" if o.history is not None else
                                           "a history can start with them (residual)")
-    pairs = [q["name"] for q in spec["connections"] if q["type"] == "contact"]
+    pairs = touching(spec)
     if len(o.analysis.parts) > 1 or pairs:
         yield "no_new_contact", OPEN, (
             f"contact is calculated for {', '.join(pairs)}; other faces do not feel each other" if pairs else
             f"{len(o.analysis.parts)} parts, and no contact between them")
-    if any(q["type"] == "contact" and q["friction"] for q in spec["connections"]):
-        yield "coulomb_friction", OPEN, ", ".join(f"{q['name']}: {q['friction']:g}" for q in spec["connections"]
-                                                  if q["type"] == "contact" and q["friction"])
+    if any(q["type"] in ("contact", "floor") and q["friction"] for q in (*spec["connections"], *spec["supports"])):
+        yield "coulomb_friction", OPEN, ", ".join(
+            f"{q['name']}: {q['friction']:g}" for q in (*spec["connections"], *spec["supports"])
+            if q["type"] in ("contact", "floor") and q["friction"])
     screws = [q["name"] for q in spec["connections"] if q["type"] == "bolt" and q["torque"] is not None]
     if screws:
         yield "torque_makes_the_force", OPEN, ", ".join(screws) + ": force = torque / (nut factor x diameter)"
@@ -287,7 +308,7 @@ def assumed(o: Outcome, r: Mapping[str, Any]) -> list[dict[str, Any]]:
         rows += [q for q in _part(o, r) if q[0] != "stress_free_start"]
         rows.append(next(iter(_material(o, r))))
     rows += [*_vibration(o, r), *_heat(o, r), *_fatigue(o, r), *_growth(o, r), *_breaking(o, r),
-             *_modal_test(o, r)]
+             *_modal_test(o, r), *_motion(o, r)]
     reasons = o.analysis.spec["assumptions"]
     return [{"name": name, "says": ASSUMPTIONS[name].says, "state": ACCEPTED if name in reasons and state != HOLDS
              else state, "looked at": told, "reason": reasons.get(name, ""), "otherwise": ASSUMPTIONS[name].otherwise}

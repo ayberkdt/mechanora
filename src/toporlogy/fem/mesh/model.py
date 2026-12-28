@@ -124,9 +124,9 @@ class _Row:
 
 @dataclass(frozen=True)
 class _Pair:
-    """Two faces that may touch (:mod:`toporlogy.fem.mesh.touching`): at every node of the slave its place, normal,
-    tangents (n, dim − 1, dim) and area, the gap at the start, the relative motion as weights (n, n_nodes) of the
-    displacements of all nodes, and ``means`` (n, n) that smooth a pressure."""
+    """Two faces that may touch, or a face and a rigid plane (:mod:`toporlogy.fem.mesh.touching`): at every node of the
+    slave its place, normal, tangents (n, dim − 1, dim) and area, the gap at the start, the relative motion as weights
+    (n, n_nodes) of the displacements of all nodes, and ``means`` (n, n) that smooth a pressure."""
 
     name: str
     nodes: np.ndarray
@@ -704,6 +704,42 @@ class ElasticModel(OnMesh):
         which, normals = self._nodal_normals(sf, 180.0)
         n = normals[np.searchsorted(which, nodes)]
         R = sp.csr_matrix(A - B)
+        return self._touches(name or f"contact {len(self.contacts) + 1}", nodes, n, area, gap - np.einsum(
+            "ni,ni->n", n, np.asarray(R @ X)), R, friction, means)
+
+    def floor(self, face: Where, normal: Any = None, gap: float = 0.0, friction: float = 0.0, name: str | None = None
+              ) -> ElasticModel:
+        """A rigid plane that does not move: the ``face`` presses on it where it touches and leaves it where it is
+        lifted. ``normal`` points from the plane to the part (a letter or a vector; default against the mean normal of
+        the face). The plane goes through the place of the face that lies farthest on its side, or ``gap`` beyond it.
+        Facets that stand steeper than 80° to the plane do not meet it. ``friction`` as for :meth:`contact`."""
+        if not friction >= 0.0:
+            raise ModelError("friction must not be negative")
+        f = self.facets(face)
+        g, _ = self.problem.facet_geometry(f, flat=True)
+        if normal is None:
+            up = -np.einsum("fqi,fq->i", g.normal, g.dS)
+            if not np.linalg.norm(up) > 0.1 * float(g.dS.sum()):
+                raise ModelError("floor: the face looks to all sides; give the normal of the plane")
+        else:
+            up = np.eye(3)["xyz".index(normal)][:self.dim] if isinstance(normal, str) else np.asarray(normal, float)
+        if up.shape != (self.dim,) or not np.linalg.norm(up) > 0.0:
+            raise ModelError(f"floor: the normal has {self.dim} components and is not zero")
+        up = up / np.linalg.norm(up)
+        down = np.einsum("fqi,i,fq->f", g.normal, up, g.dS) < -np.cos(np.radians(80.0)) * g.dS.sum(axis=1)
+        if not down.any():
+            raise ModelError("floor: no facet of the face looks at the plane, whose normal points from it to the part")
+        X, c, facet = self.mesh.points, self.mesh.facet_nodes(f[down]), self.mesh.ref.facet_element
+        height = X @ up
+        size = float(np.ptp(X[c.ravel()], axis=0).max())
+        # the conditions of the face itself: its nodes against a copy of it
+        nodes, A, _, area, means = mortar_pairs(facet, X, c, X.copy(), c, 1e-9 * size, self.around)
+        level = float(height[self.mesh.facet_nodes(f)].min()) - gap
+        return self._touches(name or f"floor {len(self.contacts) + 1}", nodes, np.tile(-up, (len(nodes), 1)), area,
+                             np.asarray(A @ height) - level, sp.csr_matrix(A), friction, means)
+
+    def _touches(self, name: str, nodes: np.ndarray, n: np.ndarray, area: np.ndarray, gap: np.ndarray, R: sp.csr_matrix,
+                 friction: float, means: sp.csr_matrix) -> ElasticModel:
         if self.dim == 2:
             t = np.stack([n[:, 1], -n[:, 0]], axis=1)[:, None]
         else:
@@ -712,11 +748,10 @@ class ElasticModel(OnMesh):
             a /= np.linalg.norm(a, axis=1)[:, None]
             t = np.stack([a, np.cross(n, a)], axis=1)
         k = self.thickness if self.dim == 2 and not self.around else 2.0 * np.pi if self.around else 1.0
-        told = name or f"contact {len(self.contacts) + 1}"
-        if told in [p.name for p in self.contacts]:
-            raise ModelError(f"there is a contact {told!r} already")
-        self.contacts.append(_Pair(told, nodes, X[nodes], n, t, area * k, gap - np.einsum(
-            "ni,ni->n", n, np.asarray(R @ X)), R, float(friction), means))
+        if name in [p.name for p in self.contacts]:
+            raise ModelError(f"there is a contact {name!r} already")
+        self.contacts.append(_Pair(name, nodes, self.mesh.points[nodes], n, t, area * k, gap, R, float(friction),
+                                   means))
         return self
 
     def cyclic(self, low: Where, high: Where, degrees: float, axis: Any = "z") -> ElasticModel:

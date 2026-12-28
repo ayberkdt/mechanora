@@ -102,6 +102,15 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
     ("linear_vibration",
      "The motion is so small, and the damping such, that the response is proportional to the load.", "idealization",
      "Peaks bend over, frequencies depend on the amplitude, and responses to several loads do not add up."),
+    ("small_displacements_in_motion",
+     "While it moves the part turns so little that forces and stiffness do not change their directions.",
+     "idealization",
+     "A part that tumbles, or that is bent far by a blow, is calculated wrong; how far it is carried without turning "
+     "does not matter."),
+    ("impact_law_of_the_nodes",
+     "A node that meets another face keeps the given share of its speed (Newton's law of impact).", "hypothesis",
+     "The number belongs to the nodes and not to the part. What a real impact loses in heat, noise and small dents is "
+     "not in it."),
     ("uncoupled_damping",
      "Damping does not couple the modes: every point of a mode moves in phase with the others or against them.",
      "idealization",
@@ -481,6 +490,7 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
 )
 
 OF_AN_ANALYSIS = ("small_displacements", "linear_elastic", "dead_loads", "quasi_static", "linear_vibration",
+                  "small_displacements_in_motion", "impact_law_of_the_nodes",
                   "uncoupled_damping", "one_damping_for_all_modes", "supports_move_alike", "coulomb_friction",
                   "torque_makes_the_force", "rigid_supports",
                   "stress_free_start", "no_new_contact", "plane_state", "perfect_shape", "straight_before_it_buckles",
@@ -493,5 +503,6 @@ OF_AN_ANALYSIS = ("small_displacements", "linear_elastic", "dead_loads", "quasi_
 """Those that an analysis file can bring with it; its section ``assumptions`` may give a reason for each."""
 
 CALCULATED = ("small_displacements", "linear_elastic", "dead_loads", "small_strains", "elastic_cycles",
-              "straight_before_it_buckles", "small_scale_yielding", "closed_faces_are_free", "uncoupled_damping")
+              "straight_before_it_buckles", "small_scale_yielding", "closed_faces_are_free", "uncoupled_damping",
+              "small_displacements_in_motion")
 """Those of them that the program looks at itself, as far as the file gives what it needs."""

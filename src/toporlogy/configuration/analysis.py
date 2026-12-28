@@ -146,6 +146,7 @@ from toporlogy.configuration.drawings import param as _p
 from toporlogy.configuration.drawings import param_table as _table
 from toporlogy.configuration.fatigue_section import BLOCK, LIFE_CURVE, PROGRAMME, read_curve, read_programmes
 from toporlogy.configuration.growth_section import GROWTH, GROWTH_LAW, RETARDATION, read_growth, read_growth_law
+from toporlogy.configuration.motion_section import MOTION, MOTION_DAMPING, MOTION_WATCH, read_motions
 from toporlogy.configuration.modal_test_section import (
     MODAL_TEST,
     MODAL_TEST_NOISE,
@@ -208,13 +209,13 @@ from toporlogy.optimization.material_cards import load_material_card
 from toporlogy.optimization.strength import CRITERIA
 
 __all__ = ["Analysis", "ANALYSIS_KEYS", "GOALS", "LIMITS", "MODES", "RESULTS", "SECTIONS", "TABLES", "MeshProblem",
-           "place_text", "read_analysis", "select", "support_name"]
+           "place_text", "read_analysis", "select", "support_name", "touching"]
 
 _L, _P = "length", "force/length^2"
 
 ANALYSIS_KEYS = ("name", "schema_version", "units", "part", "parts", "plane", "thickness", "mesh", "material",
                  "materials", "cracks", "points", "supports", "connections", "heat", "loads", "combinations", "history",
-                 "fatigue", "growth", "solve", "modes", "modal_test", "response", "buckling", "breaking",
+                 "fatigue", "growth", "solve", "modes", "modal_test", "response", "motion", "buckling", "breaking",
                  "imperfection", "residual", "results", "limits", "scatter", "assumptions", "output")
 
 
@@ -288,6 +289,8 @@ TABLES: dict[str, dict[str, dict[str, Param]]] = {
     "support": {
         "fixed": _table(_p("where"), _p("components", "all", axis_letters), _p("name", None, _TEXT)),
         "roller": _table(_p("where"), _p("name", None, _TEXT)),
+        "floor": _table(_p("where"), _p("normal", None, DIRECTION), _p("gap", 0.0, Number(least=0.0), _L),
+                        _p("friction", 0.0, Number(least=0.0, most=2.0)), _p("name", None, _TEXT)),
         "springs": _table(_p("where"), _p("normal", 0.0, _NOT_NEGATIVE, "force/length^3"),
                           _p("tangential", 0.0, _NOT_NEGATIVE, "force/length^3")),
         "point": _table(_p("point", ..., _TEXT), _p("components", "all", _motions),
@@ -430,6 +433,8 @@ LIMITS = {
     "frequency": _table(_p("frequency", ..., _COUNT), _p("lower", ..., POSITIVE, "1/time")),
     "response": _table(_p("response", ..., _TEXT), _p("watch", None, _TEXT), _p("stress", None, Word(("von_mises",))),
                        _p("upper", ..., POSITIVE), _p("safety", 1.0, POSITIVE)),
+    "motion": _table(_p("motion", ..., _TEXT), _p("watch", None, _TEXT), _p("stress", None, Word(("von_mises",))),
+                     _p("upper", ..., POSITIVE), _p("safety", 1.0, POSITIVE)),
     "buckling": _table(_p("buckling", ..., _TEXT), _p("lower", ..., POSITIVE)),
     "breaking": _table(_p("breaking", ..., _TEXT), _p("lower", ..., POSITIVE), _p("safety", 1.0, POSITIVE)),
     "life": _table(_p("life", ..., _TEXT), _p("lower", ..., POSITIVE), _p("safety", 1.0, POSITIVE), _p("where", None),
@@ -482,6 +487,7 @@ SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "strength": _STRENGTH, "life c
             "layers": _LAYER, "plies": _PLY, "orthotropic": _ORTHOTROPIC,
             "history": _HISTORY, "course": _COURSE,
             "beyond": _BEYOND, "modes": _MODES, "response": _RESPONSE, "base": _BASE, "watch": _WATCH,
+            "motion": MOTION, "motion damping": MOTION_DAMPING, "motion watch": MOTION_WATCH,
             "buckling": _BUCKLING, "fracture": _FRACTURE, "breaking": _BREAKING, "imperfection": _IMPERFECTION,
             "residual": _RESIDUAL, "scatter": SCATTER, "specimens": SCATTER_TABLE, "solve": _SOLVE, "output": _OUTPUT}
 """Entries without a type."""
@@ -917,7 +923,7 @@ class Analysis:
     def is_elastic(self) -> bool:
         """There is something to solve for displacements."""
         s = self.spec
-        return bool(s["loads"] or s["modes"]) or any(c["type"] == "bolt" for c in s["connections"])
+        return bool(s["loads"] or s["modes"] or s["motion"]) or any(c["type"] == "bolt" for c in s["connections"])
 
     def part_history(self, m: ElasticModel) -> PartHistory:
         """The model with the laws of the materials, ready for the section ``history``."""
@@ -1136,6 +1142,13 @@ class Analysis:
             m.fix_remote(c["point"], c["components"])
         elif kind == "springs":
             m.springs(select(m, c["where"], True), c["normal"], c["tangential"])
+            return
+        elif kind == "floor":
+            way = None if c["normal"] is None else axis_of(c["normal"])
+            if way is not None and np.any(way[m.dim:]):
+                raise ModelError("the normal of the floor of a plane part lies in its plane")
+            m.floor(select(m, c["where"], True), None if way is None else way[:m.dim], c["gap"], c["friction"],
+                    c["name"])
             return
         elif kind == "fixed":
             m.fix(select(m, c["where"], False), c["components"])
@@ -1735,8 +1748,8 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
     for c in bolts:
         if c.get("case") and c["case"] not in out["loads"]:
             out["loads"][c["case"]] = []
-    if not out["loads"] and not bolts and not (raw.get("modes") or 0) and "heat" not in raw and "response" not in raw:
-        errors.append(("loads", "are missing (or modes: the number of natural frequencies, response, or heat)"))
+    if not out["loads"] and not bolts and not (raw.get("modes") or 0) and not {"heat", "response", "motion"} & set(raw):
+        errors.append(("loads", "are missing (or modes: the number of natural frequencies, response, motion, or heat)"))
     out["heat"] = _heat(raw, out, entry, places, formulas, errors)
     _laws_of_stress(raw, out, errors)
     cases = list(out["loads"]) or (["load"] if bolts else [])
@@ -1779,7 +1792,7 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
     out["response"] = _read_response(entries("response"), out, both, dim, errors)
     out["buckling"] = _read_buckling(entries("buckling"), out["plane"], both, errors)
     out["breaking"] = _read_breaking(entries("breaking"), out, cases, raw, errors)
-    if any(c.get("type") == "contact" for c in out["connections"]):
+    if touching(out):
         errors += [(k, "is that of parts whose contacts do not open or close, which are ties; a file with contact is a "
                     "static one") for k in ("modes", "response", "buckling") if out[k]]
         if raw.get("history") is not None:
@@ -1788,12 +1801,16 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
             errors.append(("solve.goal", "needs answers that are proportional to the loads; with contact they are not"))
     out["history"] = _read_history(raw, out, cases, errors)
     adds = "the stresses of the times of a history do not add" if out["history"] is not None else \
-        "stresses with contact do not add" if any(c.get("type") == "contact" for c in out["connections"]) else ""
+        "stresses with contact do not add" if touching(out) else ""
     out["fatigue"] = read_programmes(raw.get("fatigue"), both if out["history"] is None else
                                      list(out["history"].get("report") or []), a.folder, errors, adds)
     out["growth"] = read_growth(raw.get("growth"), out, errors)
     out["scatter"] = read_scatter(raw.get("scatter"), raw, a.folder, errors)
     out["modal_test"] = read_modal_tests(raw.get("modal_test"), raw, out, dim, a.folder, errors)
+    out["motion"] = read_motions(raw.get("motion"), out, cases, [str(k) for k in (raw.get("parts") or raw.get(
+        "materials") or {})], dim, _read_course, errors)
+    if out["motion"] and out["history"] is not None:
+        errors.append(("motion", "is that of an elastic part; it does not go together with a history"))
     if out["fatigue"] and not raw.get("growth") and all((m or {}).get("fatigue") is None for m in
                                                         out["materials"].values()):
         errors.append(("fatigue", "no material has a life curve (material.fatigue)"))
@@ -1845,13 +1862,16 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
 
 def _with_unit(v: Any, tables: Mapping[str, dict[str, Param]], out: Mapping[str, Any]
                ) -> Mapping[str, dict[str, Param]]:
-    """The tables, the one of a limit on a ``response`` with the unit of the quantity that it is about."""
-    if not isinstance(v, Mapping) or "response" not in v or "response" not in tables:
+    """The tables, the one of a limit on a ``response`` or a ``motion`` with the unit of the quantity that it is about.
+    """
+    kind = next((k for k in ("response", "motion") if isinstance(v, Mapping) and k in v and k in tables), "")
+    if not kind:
         return tables
+    of = out["response"] if kind == "response" else out["motion"].values()
     unit = _P if v.get("stress") else next((
-        ("length", "length/time", "length/time^2")[ORDERS[w["take"]]] for r in out["response"]
-        if r["name"] == v["response"] for w in r["watch"] if w["name"] == v.get("watch")), "")
-    return {**tables, "response": {**tables["response"], **_table(_p("upper", ..., POSITIVE, unit))}}
+        ("length", "length/time", "length/time^2")[ORDERS[w["take"]]] for r in of
+        if r["name"] == v[kind] for w in r["watch"] if w["name"] == v.get("watch")), "")
+    return {**tables, kind: {**tables[kind], **_table(_p("upper", ..., POSITIVE, unit))}}
 
 
 def _read_goal(out: Mapping[str, Any], cases: list[str], places: Callable[..., dict[str, Any]],
@@ -1887,7 +1907,8 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
         if out["history"] is not None:
             wrong.append((path, "stress intensities are those of an elastic part without a history"))
     if kind in ("contact", "bolt"):
-        known = [str(c.get("name")) for c in out["connections"] if c.get("type") == kind]
+        known = touching(out) if kind == "contact" else [str(c.get("name")) for c in out["connections"] if c.get(
+            "type") == kind]
         if v.get(kind) not in known:
             wrong.append((join(path, kind), f'no {kind} "{v.get(kind)}"{suggest(str(v.get(kind)), known)}'))
         if out["history"] is not None:
@@ -1951,6 +1972,16 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
     if kind == "growth" and v.get("growth") not in (known := list(out["growth"])):
         wrong.append((join(path, "growth"), f'no "{v.get("growth")}" in the section growth'
                       + suggest(str(v.get("growth")), known)))
+    if kind == "motion":
+        of_ = out["motion"].get(str(v.get("motion")))
+        if of_ is None:
+            wrong.append((join(path, "motion"), f'no "{v.get("motion")}" in the section motion'
+                          + suggest(str(v.get("motion")), list(out["motion"]))))
+        elif (v.get("watch") is None) == (v.get("stress") is None):
+            wrong.append((path, "needs one of watch (the name of a watched place) and stress"))
+        elif v.get("watch") is not None and v["watch"] not in (known := [w["name"] for w in of_["watch"]]):
+            wrong.append((join(path, "watch"), f'nothing is watched under the name "{v["watch"]}"'
+                          + suggest(v["watch"], known)))
     if kind == "modal_test" and v.get("modal_test") not in out["modal_test"]:
         wrong.append((join(path, "modal_test"), f'no test "{v.get("modal_test")}" in the section modal_test'
                       + suggest(str(v.get("modal_test")), list(out["modal_test"]))))
@@ -2116,7 +2147,7 @@ def _read_breaking(given: list[Any], out: Mapping[str, Any], cases: list[str], r
         "material.law"] * any(m.get("law") is not None for m in laws) + [
         "material.orthotropic"] * any(m.get("orthotropic") is not None for m in laws) + [
         "plane: axisymmetric"] * (out["plane"] == "axisymmetric") + [
-        "contact"] * any(c.get("type") == "contact" for c in out["connections"])
+        "contact"] * bool(touching(out))
     errors += [("breaking", f"does not go together with {k}") for k in no]
     return found
 
@@ -2151,8 +2182,14 @@ def _read_buckling(given: list[Any], plane: str, cases: list[str], errors: list[
     return out
 
 
+def touching(out: Mapping[str, Any]) -> list[str]:
+    """Names of the faces that press where they touch and leave: contacts, then floors."""
+    return [str(c.get("name")) for k, kind in (("connections", "contact"), ("supports", "floor"))
+            for c in out[k] if c.get("type") == kind]
+
+
 def _connections(out: dict[str, Any]) -> list[tuple[str, str]]:
-    """What is wrong with the connections, and names for the contacts."""
+    """What is wrong with the connections, and names for the contacts and floors."""
     wrong: list[tuple[str, str]] = []
     names: list[str] = []
     for i, c in enumerate(out["connections"]):
@@ -2174,7 +2211,27 @@ def _connections(out: dict[str, Any]) -> list[tuple[str, str]]:
             if ("torque" in given) != (c.get("nut_factor") is not None and c.get("diameter") is not None):
                 wrong.append((join(at, "torque"), "needs diameter and nut_factor, force = torque / (nut_factor · "
                               "diameter); the factor depends on the finish and the grease and has to be measured"))
+    for i, c in enumerate(out["supports"]):
+        if c.get("type") == "floor":
+            c["name"] = c.get("name") or f"floor {i + 1}"
+            if c["name"] in names:
+                wrong.append((f"supports.{i}.name", f'"{c["name"]}" is given twice'))
+            names.append(c["name"])
     return wrong
+
+
+def _read_course(value: Any, path: str, errors: list[tuple[str, str]]) -> dict[str, Any] | None:
+    """The factor of a load over the time: one of ramp, hold and table."""
+    q = read_mapping(value, _COURSE, path, errors)
+    if not q:
+        return None
+    if sum(q.get(k) not in (None, False) for k in _COURSE) != 1:
+        errors.append((path, "needs one of ramp: time, hold: true, table: [[time, factor], ...]"))
+    elif q.get("table") is not None:
+        t = [row[0] for row in q["table"]]
+        if t[0] < 0.0 or any(b <= a for a, b in zip(t, t[1:], strict=False)):
+            errors.append((join(path, "table"), "the times grow from 0 on"))
+    return q
 
 
 def _read_response(given: list[Any], out: Mapping[str, Any], cases: list[str], dim: int, errors: list[tuple[str, str]]
@@ -2398,13 +2455,7 @@ def _read_history(raw: Mapping[str, Any], out: dict[str, Any], cases: list[str],
     h["loads"] = {}
     for name, c in given.items():
         path = join("history.loads", str(name))
-        q = read_mapping(c, _COURSE, path, errors)
-        if q and sum(q.get(k) not in (None, False) for k in _COURSE) != 1:
-            errors.append((path, "needs one of ramp: time, hold: true, table: [[time, factor], ...]"))
-        elif q and q.get("table") is not None:
-            t = [row[0] for row in q["table"]]
-            if t[0] < 0.0 or any(b <= a for a, b in zip(t, t[1:], strict=False)):
-                errors.append((join(path, "table"), "the times grow from 0 on"))
+        q = _read_course(c, path, errors) or {}
         if name not in cases:
             errors.append((path, f'no load case "{name}"{suggest(str(name), cases)}'))
         h["loads"][str(name)] = q
