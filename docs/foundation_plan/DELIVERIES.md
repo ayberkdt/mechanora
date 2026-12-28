@@ -5,7 +5,7 @@ Planın teslim şablonundaki ([DELIVERY_TEMPLATE](plan/03_EXECUTION/DELIVERY_TEM
 | Alan | Yeri |
 |:---|:---|
 | Görev, ebeveyn paket, bağımlılıklar | [AUDIT.md](AUDIT.md), her işin başlığında |
-| Baz commit, ortam | G0–G3: `4a26224`, G4–G6: `579788a` (ikisi de `main`); her dilimin kendi baz commit'i kaydının ilk satırında; ortam [AUDIT.md](AUDIT.md) içinde |
+| Baz commit, ortam | G0, G1 ve G2'nin ilk bölümü: `4a26224`; G2'nin kalanı ve G3–G6: `579788a` (ikisi de `main`); her dilimin kendi baz commit'i kaydının ilk satırında; ortam [AUDIT.md](AUDIT.md) içinde |
 | Problem, başlangıçtaki durum | kayıtta *Need*; [AUDIT.md](AUDIT.md) içinde *Var* ve *Eksik* |
 | Model, varsayımlar, birimler | kayıtta *Method*; modülün kendi açıklaması |
 | Okunan kaynaklar ve ne kadarının okunduğu | kayıtta ve `src/toporlogy/references`; okunmayan kaynak "record level" diye yazılı |
