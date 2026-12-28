@@ -140,6 +140,26 @@ sets:
     compare_with: fem/mesh/open_hole.py:OpenHole
     folder: examples/foundations/measured/im7_8552_open_hole_wisnom_2010
     tests: [test_open_hole.py, test_ply_damage.py]
+  open_hole_compression_im7_lee:
+    family: open hole laminate
+    state: in use
+    access: in the repository
+    kind: experiment
+    title: "J. Lee, C. Soutis (2008), Measuring the notched compressive strength of composite laminates: specimen size effects, Composites Science and Technology 68(12):2359-2366, as quoted in X. Xu, A. Paul, X. Sun, M. R. Wisnom (2020), Composites Part A 137:106029, accepted manuscript"
+    link: https://research-information.bris.ac.uk/ws/portalfiles/portal/241493465/CNC_Scaling_CompA_Manuscript_AuthorsVersion.pdf
+    licence: accepted manuscript in the repository of the University of Bristol; five measured mean values are quoted with their source
+    checked: 2026-12-28
+    read: "Table 2 and Sections 1 to 2 of the manuscript of 2020, by an automatic reader, in two readings with the same numbers. The paper of 2008 itself was not read"
+    measured: {strength: MPa, diameter: mm, width: mm}
+    specimens: "quasi-isotropic IM7/8552, 4 mm thick, width and free length 5 diameters, hole 3.2 to 25.4 mm"
+    conditions: compression between grips at room temperature
+    repeats: not stated in the manuscript of 2020
+    uncertainty: coefficient of variation in the table
+    numbers_seen: all
+    split: "nothing of this set is fitted; read after the law was written and before the first calculation in compression"
+    compare_with: fem/mesh/laminate_damage.py:NotchedLaminate
+    folder: examples/foundations/measured/im7_8552_open_hole_compression_lee_2008
+    tests: [test_ply_damage_compression.py]
   ply_im7_camanho:
     family: ply properties
     state: in use

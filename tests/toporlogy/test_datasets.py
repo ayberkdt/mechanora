@@ -65,7 +65,7 @@ def test_ds3_the_sets_in_the_repository_are_sound(sets):
         kept = np.array([not any(s.startswith(f"row {i + 1} ") for s in said) for i in range(len(d))])
         for k in d.names[0]:
             empty = np.isnan(d.column(k)) & kept
-            assert not empty.any() or "sd" in k or (k == "width" and (d.column("diameter")[empty] == 0.0).all()), (e.name, k)
+            assert not empty.any() or "sd" in k or k == "cv" or (k == "width" and (d.column("diameter")[empty] == 0.0).all()), (e.name, k)
 
 
 def made(folder, rows):
