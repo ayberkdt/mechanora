@@ -36,7 +36,7 @@ from toporlogy.optimization.responses import EvalContext, Meaning, Response
 from toporlogy.optimization.study import Constraint, Study
 
 __all__ = ["FAMILIES", "Family", "FrameFrequency", "FrameMass", "FrameStress", "SizedFrame", "SizedGroup",
-           "SizingPhysics", "sizing_study"]
+           "SizingPhysics", "member_matrices", "sizing_study"]
 
 _PLANE = np.array([0, 1, 5])
 _CORNERS = torch.tensor([[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]], dtype=torch.float64)
@@ -261,8 +261,9 @@ class _Solve(torch.autograd.Function):
         return torch.from_numpy(-np.einsum("mik,mjk->mij", le, ue)), torch.from_numpy(le), None, None
 
 
-def _matrices(ctx: EvalContext, who: str) -> tuple[SizedFrame, torch.Tensor, torch.Tensor, torch.Tensor]:
-    """Model and member matrices of the design of ``ctx``, once for all responses."""
+def member_matrices(ctx: EvalContext, who: str) -> tuple[SizedFrame, torch.Tensor, torch.Tensor, torch.Tensor]:
+    """The model and its member matrices (K, M, end forces of the loads) for the design of ``ctx``, differentiable by
+    it, once for all responses. ``who`` asks, for the message when the physics is another one."""
     if not isinstance(ctx.physics, SizingPhysics):
         raise ValueError(f"{who} needs the physics SizingPhysics, got {type(ctx.physics).__name__}")
     model = ctx.physics.model
@@ -338,7 +339,7 @@ class FrameStress(LocalField):
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
         if ctx.U is None:
             raise ValueError("FrameStress needs U")
-        model, K, _, f = _matrices(ctx, "FrameStress")
+        model, K, _, f = member_matrices(ctx, "FrameStress")
         fr, p, c = model.frame, ctx.E.reshape(-1), model.frame.c
         u = torch.einsum("mij,mjk->mik", torch.from_numpy(fr.turn), ctx.U[torch.from_numpy(fr.numbers)])
         p2 = (torch.einsum("mij,mjk->mik", K, u) - f)[:, c:]
@@ -420,7 +421,7 @@ class FrameFrequency(Response):
         self.last = np.zeros(0)
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
-        model, K, M, _ = _matrices(ctx, "FrameFrequency")
+        model, K, M, _ = member_matrices(ctx, "FrameFrequency")
         if model.frame.places:
             raise ValueError("FrameFrequency: a frame with hinges is not supported")
         lam: torch.Tensor = _Lowest.apply(K, M, model, self.n_modes)

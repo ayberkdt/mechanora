@@ -74,3 +74,65 @@ def wall_between_rooms(points, f: float, fluid: tuple[float, float], solid: tupl
     g = ngs.GridFunction(X)
     g.vec.data = A.mat.Inverse(X.FreeDofs()) * B.vec
     return np.array([g.components[1](mesh(*x)) for x in points]), np.array(g.components[0](mesh(1.01, 0.4)))
+
+
+def wave_through_a_panel(corners, f: float, fluid: tuple[float, float], solid: tuple[float, float, float], loss: float,
+                         width: float = 0.5, middle: float = 0.5, length: float = 1.0, order: int = 4, h: float = 0.06) -> float:
+    """Transmission loss of a panel (plane strain, held at its two ends) with the ``corners`` of its section across a duct
+    of the ``width`` and ``length``: a plane wave of 1 comes in at x = 0, and plane waves leave at both ends. All sides of
+    the section are along x or y."""
+    import netgen.occ as occ
+    import ngsolve as ngs
+    rho, c = fluid
+    E, nu, rs = solid
+    P = np.asarray(corners, float)
+
+    def within(x: float, y: float) -> bool:
+        a, b = P, np.roll(P, -1, axis=0)
+        cut = (a[:, 1] > y) != (b[:, 1] > y)
+        return bool((cut & (x < a[:, 0] + (y - a[:, 1]) * (b[:, 0] - a[:, 0]) / np.where(cut, b[:, 1] - a[:, 1], 1.0))).sum() % 2)
+
+    def closed(points):
+        w = occ.WorkPlane().MoveTo(*points[0])
+        for q in points[1:]:
+            w = w.LineTo(*q)
+        return w.Close().Face()
+    wall = closed([tuple(map(float, q)) for q in corners])
+    air = closed([(0.0, 0.0), (length, 0.0), (length, width), (0.0, width)]) - wall
+    wall.faces.name, air.faces.name = "wall", "air"
+    wall.faces.maxh = 4e-3
+    whole = occ.Glue([air, wall])
+    normals = {"xm": (-1.0, 0.0), "xp": (1.0, 0.0), "ym": (0.0, -1.0), "yp": (0.0, 1.0)}
+    for e in whole.edges:
+        q = e.center
+        if abs(q.x) < 1e-9 or abs(q.x - length) < 1e-9:
+            e.name = "in" if abs(q.x) < 1e-9 else "out"
+            continue
+        way = [k for k, n in normals.items() if within(q.x - 1e-6 * n[0], q.y - 1e-6 * n[1])
+               and not within(q.x + 1e-6 * n[0], q.y + 1e-6 * n[1])]
+        if len(way) == 1:                                                              # its normal out of the wall
+            e.name = "held" if min(abs(q.y), abs(q.y - width)) < 1e-9 else way[0]
+    mesh = ngs.Mesh(occ.OCCGeometry(whole, dim=2).GenerateMesh(maxh=h))
+    lam, mu = (v * (1 + 1j * loss) for v in (E * nu / ((1 + nu) * (1 - 2 * nu)), E / (2 * (1 + nu))))
+    V = ngs.VectorH1(mesh, order=order, definedon="wall", dirichlet="held", complex=True)
+    Q = ngs.H1(mesh, order=order, definedon="air", complex=True)
+    X = V * Q
+    (u, p), (s, q) = X.TnT()
+    om = 2 * np.pi * f
+
+    def eps(a):
+        return 0.5 * (ngs.Grad(a) + ngs.Grad(a).trans)
+    A = ngs.BilinearForm(X)
+    A += (2 * mu * ngs.InnerProduct(eps(u), eps(s)) + lam * ngs.Trace(eps(u)) * ngs.Trace(eps(s))
+          - om ** 2 * rs * u * s) * ngs.dx("wall")
+    A += (ngs.grad(p) * ngs.grad(q) / (rho * om ** 2) - p * q / (rho * c ** 2)) * ngs.dx("air")
+    A += 1j / (om * rho * c) * p * q * ngs.ds("in|out")
+    for k, n in normals.items():
+        out = ngs.CoefficientFunction(n)
+        A += (p * (s * out) + (u * out) * q) * ngs.ds(k)
+    A.Assemble()
+    B = ngs.LinearForm(1j / om * 2.0 / (rho * c) * q * ngs.ds("in")).Assemble()
+    g = ngs.GridFunction(X)
+    g.vec.data = A.mat.Inverse(X.FreeDofs()) * B.vec
+    behind = ngs.Integrate(ngs.Norm(g.components[1]) ** 2 * ngs.ds("out"), mesh)
+    return float(10.0 * np.log10(width / abs(behind)))

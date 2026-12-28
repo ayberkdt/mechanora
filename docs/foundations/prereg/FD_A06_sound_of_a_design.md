@@ -1,0 +1,52 @@
+# FD_A06: sound as a limit and as the aim of a design
+
+Plan item A06 (acoustic and vibroacoustic design responses). Branch `foundation/g5`.
+
+## Need
+
+The library could calculate how much sound gets through a panel (A04, A05), and it could design the sections of a frame (O02), but not one for the other: no response knew a sound power, a level or a transmission loss, and no derivative went through the coupled complex equations.
+
+## What was there
+
+`SoundModel` and `WetStructure` (coupled solution at one frequency, powers by their way, checks against closed solutions and NGSolve), `SizedFrame` and `sizing_study` (derivatives of K and M of a frame by its sizes), `HarmonicResponse` (amplitudes of a structure in nothing). The method of an adjoint for a real function of a complex solution was there, too.
+
+## Method
+
+`optimization/sound.py`. The fluid does not depend on the design. So it is condensed once per frequency on the motions that it touches: a matrix beside K − ω²M, a load, and for every power, mean square pressure and mean square velocity a small hermitian matrix. A design then costs one dense system of the size of the frame for each frequency; the adjoint uses the same factors. The condensed fluid belongs to a digest of the fluid model, which is taken again before every use.
+
+`BandSound`: trapezoidal mean of a power or a mean square over the frequencies of a band, or an aggregate of them; decibels come last. `BandSound.transmission`: minus the transmission loss. `between_frequencies`: the same design on a finer list.
+
+Demonstration `examples/foundations/quiet_panel.py`: a strip of aluminium, 0.5 m, held at both ends, closes a duct; sixteen steps of thickness, symmetric, 1 to 4 mm, no heavier than 2 mm everywhere; as little of the sound between 100 and 300 Hz as possible gets through.
+
+## Sources
+
+Mass law and coincidence are textbook; the quantities as in FD_A04 and FD_A05. Nothing new was read.
+
+## Known before this commit
+
+While the module was written it was run on this panel with a step of 5 Hz and a loss factor of 0.01: the condensed quantities agree with `WetStructure.at` to 5e-12 at one frequency; the uniform panel has a transmission loss of 16.4 dB in the band, designs from five starts 20.0 to 21.2 dB; five times as many frequencies take 0.35 dB off the best one and show a peak 4.6 dB above the largest listed value. That is why the demonstration uses 2 Hz and a loss factor of 0.02. The panel with its real faces was not calculated, neither here nor by NGSolve.
+
+## Checks
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| SP1 | wall without stiffness that slides in a tube: transmission loss at five frequencies and its derivative by the thickness, against the mass law | 1e-5 | plane waves on quadratic cells of 20 mm |
+| SP2 | panel with steps between two ducts, driven by a wave, and by a force: every quantity of the condensed fluid against `WetStructure.at` at three frequencies | 1e-8 | the same equations |
+| SP3 | derivatives by the sizes of: loss of a band, p-norm of the power over it, level at a place, mean square velocity of the face, power into the fluid under a force | 1e-5 | the plan |
+| SP4 | pressure at three places of the wet face and velocity of the face at one frequency: derivatives by two thicknesses against differences of `WetStructure.at` | 1e-5 | the derivative of the coupling, by a way that shares no adjoint |
+| SP5 | loss factor 0.005 and a step of 20 Hz: the finer list finds a value at least 3 dB above every listed one. A step of a third of the width of the resonances: the band changes with four times as many frequencies | at least 3 dB; at most 0.1 dB | a list of frequencies proves nothing about what lies between |
+| SP6 | thirty designs in one fluid; then another impedance of a wall | one calculation of the fluid, then a second one; the values are those of a new object, 1e-12 | the digest |
+| SP7 | the designed panel against the uniform one of the same mass, and against the best of as many random panels of that mass as the optimizer looked at | at least 3 dB better than uniform; not worse than the random ones | equal mass, equal cost |
+| SP7 | the designed panel with its real faces: solid T6 cells, other cells in the air, a layer behind it that is twice as thick | transmission loss of the band within 1.0 dB of the design, and at least 3 dB above the uniform panel by the same calculation | steps of thickness are not beams |
+| SP7 | the same faces in NGSolve at five frequencies | 0.2 dB | another program |
+| SP8 | layer behind the panel twice as thick, and cells half as large, for the design | 0.05 dB in the band | what the border sends back |
+| SP9 | the lightest panel whose loss is 2 dB above the uniform one, which does not vibrate more and is not softer under an even pressure | limits held; lighter than the uniform panel | sound, vibration and stiffness in one problem |
+| SP10 | wrong use | named errors | says what is wrong |
+
+## Falsifiers
+
+A derivative that follows only one of the two halves. A panel that is quiet in the condensed model and loud with its real faces.
+
+## Not here
+
+Designs that change the shape of the air or its materials. Panels in space (plates): the module takes frames. Metamaterials: no claim is made. Sound that arrives from all directions.
