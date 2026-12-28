@@ -16,7 +16,7 @@ Planın teslim şablonundaki ([DELIVERY_TEMPLATE](plan/03_EXECUTION/DELIVERY_TEM
 | Ağ, adım ve iterasyon yakınsaması | kayıtta *Result* |
 | Türevler | bu dalda yeni tasarım türevi yok; `V01` listesindeki türevler değişmedi |
 | Süre, bellek | kayıtta *Time*, ölçüldüyse |
-| Kalan xfail ve NOT VERIFIED | [kütük](../vv_kutugu.md), kapı değerlendirmeleri [G0](gates/G0.md), [G1](gates/G1.md), [G2](gates/G2.md), [G3](gates/G3.md) |
+| Kalan xfail ve NOT VERIFIED | [kütük](../vv_kutugu.md), kapı değerlendirmeleri [G0](gates/G0.md), [G1](gates/G1.md), [G2](gates/G2.md), [G3](gates/G3.md), [G4](gates/G4.md) |
 | İddialar, risk haritası, uyumluluk | [vv_iddialar](../vv_iddialar.md), [vv_risk_kapsam](../vv_risk_kapsam.md), [vv_katalog](../vv_katalog.md) |
 | Karar ve kalan işler | aşağıdaki tablo; [AUDIT.md](AUDIT.md) içinde *Eksik* |
 | Gözden geçiren | atanmadı; kararı depo sahibi verir |
