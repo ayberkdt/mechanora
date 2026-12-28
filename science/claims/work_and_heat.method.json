@@ -1,0 +1,125 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.work_and_heat",
+ "summary": "rho c T' = div(k grad T) + w - T alpha : sigma'; work + heat = change of (psi + rest + T alpha : sigma + int rho c dT)",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.fixed_point.fixed_point"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.follower_loads"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.pressure_at"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.self_heating.SelfHeating.begin"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.self_heating.SelfHeating.run"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.restart"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.softness"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.gradient"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.respond"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.seen"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.linearize"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.factorize"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.integrate"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.tangent_check"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.limit"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.step"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.trial"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.accept"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.moves"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.beyond"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.follow"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.advance"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-TAYLOR-QUINNEY-1934",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.fixed_share_of_the_work",
+   "kind": "empirical",
+   "description": "A fixed part of the plastic work becomes heat. Otherwise: The part grows with the strain and depends on the metal and on the rate; values from about 0.4 to 1 were measured. The rise of the temperature follows it in proportion.",
+   "checker": null
+  },
+  {
+   "id": "A.small_strains",
+   "kind": "analytic",
+   "description": "Strains are small against one, so their elastic, plastic, thermal and creep parts add up. Otherwise: The parts multiply instead; the shape of the cells changes the stress. Laws for large strains are needed.",
+   "checker": null
+  },
+  {
+   "id": "A.constant_poisson",
+   "kind": "analytic",
+   "description": "Poisson's ratio does not depend on the temperature. Otherwise: Where a part is held on all sides its thermal stress goes with 1/(1 - 2 nu), and there a change of nu counts.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: small strains, stiffness and yield stress that do not depend on the temperature. Not shown: The share of the plastic work that becomes heat is an input, 0.4 to 1 by the literature; no measured rise of temperature was compared."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.work_and_heat#main",
+   "proposition": "A part and its heat are solved in one step: plastic and viscous work heats, heat strains, and what is pulled gets colder. The energy closes to rounding for steps of any size, and in turns and together give one answer.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_self_heating.py::test_tm1_pulled_and_colder",
+      "test_self_heating.py::test_tm10_strip_that_yields_and_cools",
+      "test_self_heating.py::test_tm14_layer_with_shorter_steps",
+      "test_self_heating.py::test_tm15_orders_with_and_without_conduction[Q9]",
+      "test_self_heating.py::test_tm7_both_ways_agree"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

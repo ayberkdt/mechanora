@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 254 strict xfail (38 tanesi yavaş pakette), 80 atlama noktası.
+Toplam 258 strict xfail (38 tanesi yavaş pakette), 82 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -264,6 +264,10 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_lifting_surface.py::test_ws2_drag_of_rectangles` | pre-registered check failed | girdap kafesi, indüklenmiş sürükleme | kayıtlı sınır %1, ölçülen %3,3–3,6 az: Prandtl çizgisi kare uçlarda kaba | low | elipste %0,05; dikdörtgende iki hesap (seri, şerit ortası) %1 içinde | docs/foundations/prereg/FD_E03_wings.md | — |
 | `test_lifting_surface.py::test_wf2_two_lattices` | pre-registered check failed | doublet kafesi, Goland kanadı | kayıtlı sınır %2, 4×10 ile 6×16 panel arasında ölçülen %2,1 | low | 6×16 ile 9×28 arasında %1,2 (WF6) | docs/foundations/prereg/FD_E03_wings.md | — |
 | `test_lifting_surface.py::test_wf5_the_flutter_frequency` | pre-registered check failed | AGARD 445.6, M = 0,499 | kayıtlı sınır %10, ölçülen frekans deneyden %15,9 yüksek; hız %6,1 yüksek | medium | ince levha ve doğrusal akış; profil ve hız bellekten, Yates raporu okunmalı | docs/foundations/prereg/FD_E03_wings.md | — |
+| `test_self_heating.py::test_tm4_early_and_thickness` | pre-registered check failed | ısı–mekanik, ani basınç altında tabaka, 80 adım | kayıtlı sınır %1 ve %0,1, ölçülen %1,7 ve %0,16: birinci mertebeden adımların hatası | low | 320 adımla %0,47 ve %0,05 (TM14); geçmiş kendi zaman hatasını söylüyor | docs/foundations/prereg/FD_H04_self_heating.md | — |
+| `test_self_heating.py::test_tm9_made_up_solution[Q9-3]` | pre-registered check failed | ısı–mekanik, uydurulmuş çözüm, Q9 | kayıtlı beklenti 3. mertebe sıcaklık, ölçülen 2,0: ısı iletilmiyorsa sıcaklık onu üreten gerilme kadar doğru | low | iletim güçlüyken 3,0 (TM15); hızlı olayda ağ gerilmeye göre inceltilmeli | docs/foundations/prereg/FD_H04_self_heating.md | — |
+| `test_self_heating.py::test_tm9_made_up_solution[T6-3]` | pre-registered check failed | ısı–mekanik, uydurulmuş çözüm, T6 | kayıtlı beklenti 3. mertebe sıcaklık, ölçülen 2,3 | low | iletim güçlüyken 2,98 (TM15) | docs/foundations/prereg/FD_H04_self_heating.md | — |
+| `test_heated_laminates.py::test_lp5_layered_solid` | pre-registered check failed | katmanlı katı ve kabuk, ısıl ön gerilme altında titreşim | kayıtlı sınır %2, ölçülen %3,7 (serbest) ve %5,6 (basılı): 16×16 katı hücre ile 24×24 kabuk hücresinin ağ hatası | low | eşit ağlarda %0,15; iki ağın limitinde %0,17 ve %0,65 (LP9, kör değil) | docs/foundations/prereg/FD_L06_heated_laminates.md | — |
 
 ## 2. Atlama noktaları
 
@@ -349,3 +353,5 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_sound.py | `pytest.importorskip("ngsolve", reason="NGSolve not installed")` | ngsolve | odadaki ses alanının başka bir kodla karşılaştırılması | NOT VERIFIED |
 | test_wet_structures.py | `pytest.importorskip("ngsolve", reason="NGSolve not installed")` | ngsolve | iki oda arasındaki esnek duvarın başka bir kodla karşılaştırılması | NOT VERIFIED |
 | test_lifting_surface.py | `pytest.importorskip("panelaero", reason="PanelAero not installed")` | panelaero | girdap ve doublet kafesinin başka bir ekibin programıyla karşılaştırılması; Goland kanadının çırpınması | NOT VERIFIED |
+| test_radiation.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | calculix | boşluk ışıması iki levha arasında, başka bir ekibin görüş katsayılarıyla | NOT VERIFIED |
+| test_radiation.py | `fem = pytest.importorskip("skfem", reason="scikit-fem (dev extra) is the independent reference")` | scikit-fem | çevreye ışıyan düzensiz üçgen ağ | NOT VERIFIED |

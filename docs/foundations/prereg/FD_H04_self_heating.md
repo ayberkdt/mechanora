@@ -45,3 +45,36 @@ TM4 at the early time and in the thickness is limited by 80 steps of first order
 | TM14 | the layer of TM4 with 160 and 320 steps: temperature at both times, thickness; order | 1 %; 1e-3; 1 ± 0.15 | the limits of TM4 |
 | TM15 | the made-up solution with the conductivity 45 and 4.5e8 W/(m K), Q9 and T6: orders of the displacement and of the temperature | 3 and 2; 3 and 3, less 0.25 | the heat that is conducted smooths what the stresses leave |
 | TM16 | example `warm_coupon.yaml` (`history.heating`): first colder, then warmer, hottest beside the hole; balance; in turns and together; the assumption that work warms nothing is refused for the same file without heating; report; refusals | below 19.5 and above 25 °C; 1e-9; 1e-6 K; as said | a file that works |
+
+## Result
+
+Runs: `docs/olcumler/fd_h04_ilk_kosu.txt` (first), then the corrections below. First run: 11 of 17 tests passed. No limit was changed.
+
+**What the first run corrected in the code.** The missing energy was compared with the terms of the moment, which all go back to zero when the load goes (TM1); it is compared with the largest term so far now. A part whose every displacement is prescribed could not be asked for the stability of its state, so the last step of such a history was refused (TM2); that was so before this slice, too. `AdiabaticPerzyna` divided by zero when a trial stress lay exactly on the yield surface (TM12); also an older fault.
+
+**Faults of the tests.** TM5 compared the heat of a block that is held on all sides with its capacity at constant stress. There it is the one at constant volume, 5.3 % smaller, and exactly that was measured. TM8 had a case that couples too weakly for plain rounds to fail.
+
+**Limits that are missed.** TM4: with 80 steps the layer is 1.7 % off at the early time (limit 1 %) and its thickness 0.16 % (limit 0.1 %); the error has the order 0.95 of the steps, and with 320 steps both are met (TM14: 0.47 %, 0.05 %). TM9: the temperature of Q9 and T6 cells is of order 2.0 and 2.3, not 3. The limit came from a wrong expectation: without conduction the temperature is as good as the stress that makes it. With strong conduction it is 3.0 and 2.98 (TM15). In a fast process refine for the stresses, then the temperatures are right as well.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| TM1 | 6e-14 K; back to 0; error of T₀ exp(−x) 2.4e-8, 1.5e-9, 9.5e-11 K with 1, 4, 16 steps | met after the correction |
+| TM2 | 8e-13 and 7e-11 K; force 2e-13 and 2e-11; 1.27 times as stiff | met after the correction |
+| TM3 | 7e-14 to 2.5e-13 K of 0.6 K; rest 0.1000000 | met |
+| TM4 | 2.7, 1.4, 0.73 % late; early 1.7 %; thickness 0.16 % | order and late met; missed |
+| TM5 | 0.27 % | met after the correction of the test |
+| TM6 | 6e-14 K; 1.7e-12; 0 | met |
+| TM7 | temperatures 9e-13, displacements 3e-13 apart; missing 3e-14 | met |
+| TM8 | plain rounds end at 26 % after 60; in turns 11 rounds, together 7; 7e-10 K apart; two rounds of a linear example | met after the correction of the test |
+| TM9 | Q4: 2.05 and 2.03; Q9: 2.01 and 2.97; T6: 2.33 and 2.97 | Q4 met; missed |
+| TM10 | 0.76, 0.31, 0.16 % | met |
+| TM11 | orders 1.00 and 1.06; told 0.046 K for 0.045 K | met |
+| TM12 | 2.5e-4 | met after the correction |
+| TM13 | as said | met |
+| TM14 | 0.47 %; 4.7e-4; 0.88 | met |
+| TM15 | 2.01 and 2.97, 3.00 and 2.98; T6 2.33 and 2.97, 2.98 and 2.98 | met |
+| TM16 | 18.1 °C at t = 0.34, then 48.3 °C beside the hole; missing 1.4e-13; 2.7e-10 K apart | met |
+
+**Falsifiers.** None spoke.
+
+**State of H04.** The criteria of the plan are met: each field has its residual, the energy closes to 1e-9 or better in every test, both ways give one answer. NOT VERIFIED: a measured rise of temperature in a tensile test.

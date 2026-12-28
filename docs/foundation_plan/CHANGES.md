@@ -158,3 +158,11 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | [E03–E05](../foundations/prereg/FD_E03_wings.md) | `fem.lifting_surface`, `fem.flexible_wing` (yeni) | `LiftingSurface`, `FlexibleWing`, `LatticeAir`, `StripAir` | kanatların taşıması, ıraksaması, çırpınması |
 | [E03–E05](../foundations/prereg/FD_E03_wings.md) | `Frame.carries`, `interface_map("section")` | çerçevenin kesitleriyle birlikte hareket eden noktalar | havanın yüzeyi ile kanat kirişi arasında aktarım |
 | [E03–E05](../foundations/prereg/FD_E03_wings.md) | ek paket `oracle` | `PanelAero==2025.8` (DLR, BSD-3) | bağımsız karşılaştırma |
+| [H03](../foundations/prereg/FD_H03_radiation.md) | `HeatModel` | `radiation`, `enclosure`, `joint`, `rooms`; `sigma`; `HeatSolution.joints` | ışıma ve ağları uymayan parçalar arasında ısı |
+| [H03](../foundations/prereg/FD_H03_radiation.md) | analiz dosyası | `heat.boundaries` türleri `radiation` ve `room`; `heat.joints`. Bağ (`tie`) ve temas olan modelde ısı artık `heat.joints` ile hesaplanabiliyor; önce reddediliyordu | gerekli birimler `units` bölümünden |
+| [H04](../foundations/prereg/FD_H04_self_heating.md) | `HistoryProblem` | `step` iki parçaya ayrıldı: `trial` ve `accept`; `advance(how=…)`. Eski çağrılar aynı | bir adımı sıcaklığıyla birlikte aramak için |
+| [H04](../foundations/prereg/FD_H04_self_heating.md) | `NonlinearHeat.step(keep=…)`, `accept`; `SelfHeating`; `solvers.fixed_point` | yeni | iki yönlü ısı–mekanik |
+| [H04](../foundations/prereg/FD_H04_self_heating.md) | analiz dosyası | `history.heating: {share, kelvin, together}`; ısınmayan plastik geçmişlerde varsayım listesine `work_warms_nothing` eklendi ve hesaplanıyor | işin ısıtması görünür olsun |
+| [H04](../foundations/prereg/FD_H04_self_heating.md) | `HistoryProblem.step(stability=True)`, `AdiabaticPerzyna` | bütün yer değiştirmeleri verilmiş parçada ve akma yüzeyinin tam üstündeki noktada hata veriyordu | düzeltildi |
+| [L06](../foundations/prereg/FD_L06_heated_laminates.md) | `LaminatedShell.modes(N=…)` | verilen zar kuvvetleri altında titreşim; burkulmuşsa eksi ω | ısıl ön gerilme |
+| [L06](../foundations/prereg/FD_L06_heated_laminates.md) | `FrequencyRatio(under=…)`, `membrane_forces`; laminat dosyasında `frequency: under` | yük durumlarının ön gerilmesi altında frekans, türevleriyle | sıcak ya da soğuk panelin tasarımı |

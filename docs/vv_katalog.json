@@ -3483,6 +3483,149 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "two_grey_plates",
+   "kind": "independent_same_author",
+   "test": "tests/toporlogy/test_radiation.py::test_rd5_two_grey_plates",
+   "quantity": "heat of two grey strips with open sides",
+   "reference": "integral equation of the radiosity at Gauss points",
+   "tolerance": "2 % with 8 facets (measured 0.12 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "concentric_tubes_with_radiation",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_radiation.py::test_rd6_tubes_and_the_view_past_the_inner_one",
+   "quantity": "conduction, grey exchange, conduction; view of the outer tube of itself",
+   "reference": "closed form of concentric cylinders",
+   "tolerance": "2 % (measured 3e-6)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "nafems_t2",
+   "kind": "published",
+   "test": "tests/toporlogy/test_radiation.py::test_rd7_slab_and_fin",
+   "quantity": "slab with one radiating face, 927.0 K",
+   "reference": "NAFEMS T2 (from memory) and the equation of the slab",
+   "tolerance": "0.1 K (measured 0.004 K)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "radiating_fin",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_radiation.py::test_rd7_slab_and_fin",
+   "quantity": "thin fin to space at 0 K",
+   "reference": "first integral of the fin equation",
+   "tolerance": "1e-3 (measured 3e-5)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "cavity_radiation_by_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_radiation.py::test_rd14_calculix",
+   "quantity": "two plates with open sides, same mesh of H8",
+   "reference": "CalculiX 2.21, cavity radiation",
+   "tolerance": "2 % of the drop (measured 0.12 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "radiation_by_scikit_fem",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_radiation.py::test_rd12_same_as_the_grid_and_scikit_fem",
+   "quantity": "irregular triangles, two radiating sides",
+   "reference": "scikit-fem",
+   "tolerance": "1e-8 K (measured 9e-13 K)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "kelvin_effect",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_self_heating.py::test_tm1_pulled_and_colder",
+   "quantity": "cube that is pulled without exchange of heat",
+   "reference": "closed form",
+   "tolerance": "1e-9 K (measured 6e-14 K)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "coupled_layer",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_self_heating.py::test_tm14_layer_with_shorter_steps",
+   "quantity": "layer under sudden pressure, coupled both ways",
+   "reference": "series with the capacity of the coupled problem",
+   "tolerance": "1 % (measured 0.47 %)",
+   "runtime": "slow",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "coupled_made_up_solution",
+   "kind": "mms",
+   "test": "tests/toporlogy/test_self_heating.py::test_tm15_orders_with_and_without_conduction",
+   "quantity": "displacement and temperature in plane strain",
+   "reference": "manufactured solution",
+   "tolerance": "orders 3 less 0.25",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "yielding_strip_with_cold_ends",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_self_heating.py::test_tm10_strip_that_yields_and_cools",
+   "quantity": "plastic work and conduction",
+   "reference": "sum of sines",
+   "tolerance": "1 % (measured 0.16 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "free_thermal_curvature",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_heated_laminates.py::test_lp1_free_curvature",
+   "quantity": "unsymmetric laminates cooled by 100 degrees, crooked facets",
+   "reference": "classical laminate theory",
+   "tolerance": "1e-6 (measured 6e-11)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "strip_of_two_metals",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_heated_laminates.py::test_lp1_two_metals",
+   "quantity": "curvature of two metals when heated",
+   "reference": "Timoshenko 1925, as a plate",
+   "tolerance": "1e-6 (measured 3e-12)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "vibration_under_heat",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_heated_laminates.py::test_lp2_heated_plate",
+   "quantity": "four frequencies of a cross-ply plate between fixed edges at four temperatures",
+   "reference": "closed form of the thin plate",
+   "tolerance": "2 % (measured 0.97 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

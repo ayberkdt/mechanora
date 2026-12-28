@@ -2004,43 +2004,57 @@
   },
   "H03": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Gri yüzeylerden oluşan kapalı hacim (radyosite), çokgenler arası görüş çarpanı, temas iletkenliği",
-   "missing": "sonlu eleman yüzeylerine bağlı değil; gölgeleme yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "`HeatModel.radiation`, `enclosure`, `joint`, `rooms`; `SurfaceExchange.network` (ısıl ağ iletkenleri); dosyada `heat.boundaries: radiation, room` ve `heat.joints`; raporda görüş ve bağlantı tabloları",
+   "missing": "aynasal yansıma, dalga boyuna bağlı yayma, gaz ışıması, birbirini gören dönel yüzeyler yok; deney yok: NOT VERIFIED",
    "code": [
-    "core/heat_transfer.py:Enclosure",
-    "fem/steady_heat.py"
+    "fem/mesh/radiation.py:SurfaceExchange",
+    "fem/mesh/radiation.py:view_factors",
+    "fem/mesh/heat_model.py:HeatModel",
+    "core/heat_transfer.py:Enclosure"
    ],
    "tests": [
+    "test_radiation.py",
     "test_heat_transfer.py",
     "test_steady_heat.py"
    ],
-   "claims": [],
+   "claims": [
+    "heat_radiation"
+   ],
    "earlier": [
     "TMD T8",
     "TMD T1"
    ],
-   "slice": ""
+   "slice": "FD_H03_radiation",
+   "decision": "PASS",
+   "result": "Birbirini gören yüzeyler arasında ışıma genel ağda: görüş katsayıları kapalı çözümlere 2e-16–2e-7, araya giren levhayla %0,03; karşılıklılık ve satır toplamı düzeltmeden sonra 1e-12, düzeltmeden önceki hata raporda. Kapalı odada kayıp 5e-15 (plan 1e-5), iki gri levha sekiz yüzle %0,07–0,12 (plan %2). CalculiX'in kendi görüş katsayılarıyla farkı sıcaklık düşüşünün %0,12'si; scikit-fem 9e-13 K. Isı, ağları uymayan parçalar arasında bağlantı iletkenliğiyle geçiyor (3e-12 K)"
   },
   "H04": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Malzeme noktasında plastik ısınma; reçine levhasında ısı ile kürlenmenin bağı",
-   "missing": "parçada ısı ile şekil değiştirmenin iki yönlü çözümü yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "`SelfHeating`, `HistoryProblem.trial/accept`, `NonlinearHeat.accept`, `solvers.fixed_point`; dosyada `history.heating`; raporda enerji tablosu; örnek `warm_coupon.yaml`",
+   "missing": "büyük şekil değiştirme, sıcaklıkla değişen rijitlik ve akma, sürtünme ısısı yok; ölçülmüş sıcaklık artışı yok: NOT VERIFIED",
    "code": [
-    "core/thermomechanics.py:AdiabaticPerzyna",
-    "fem/mesh/cure_slab.py"
+    "fem/mesh/self_heating.py:SelfHeating",
+    "solvers/fixed_point.py:fixed_point",
+    "fem/mesh/history.py:Trial",
+    "core/thermomechanics.py:AdiabaticPerzyna"
    ],
    "tests": [
+    "test_self_heating.py",
     "test_adiabatic.py",
     "test_cure_slab.py"
    ],
-   "claims": [],
+   "claims": [
+    "work_and_heat"
+   ],
    "earlier": [
     "R5",
     "TS04"
    ],
-   "slice": ""
+   "slice": "FD_H04_self_heating",
+   "decision": "PASS",
+   "result": "Parça ile ısısı her adımda iki yönlü: plastik ya da viskoz iş ısıtıyor, ısı şekil değiştiriyor, çekilen parça soğuyor (Kelvin). Enerji dengesi her denemede 1e-9'un altında kapanıyor; sırayla çözüm (hızlandırılmış turlar) ile tek seferde Newton 1e-12 aynı. Ani basınç altındaki tabaka serisine 320 adımda %0,5; plastik şerit %0,16; viskoz ısı %0,27; uydurulmuş çözümde yer değiştirme 3. mertebe. Kaçan iki sınır: 80 adımda erken sıcaklık %1,7 (sınır %1), iletimsiz halde karesel hücrelerde sıcaklığın mertebesi 2 (beklenti 3 yanlıştı)"
   },
   "H05": {
    "before": "MISSING",
@@ -2064,25 +2078,31 @@
   },
   "L06": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Katman kalınlığı ve açısı tasarım değişkeni; ısıl yük, titreşim ve burkulma aynı kabukta; türevler",
-   "missing": "ısıl ön gerilmenin titreşim frekansına etkisi yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "`LaminatedShell.modes(N=…)`, `FrequencyRatio(under=…)`, dosyada `{type: frequency, under: [yük durumu]}`; bütün katlı arama da bunu kullanıyor",
+   "missing": "eğilmiş (burkulma sonrası) şekil etrafında titreşim yok; ölçüm yok: NOT VERIFIED",
    "code": [
-    "optimization/laminate_design.py",
-    "optimization/laminate_responses.py"
+    "fem/laminated_shell.py:LaminatedShell",
+    "optimization/laminate_responses.py:FrequencyRatio",
+    "optimization/laminate_responses.py:membrane_forces",
+    "optimization/laminate_design.py:LaminateModel"
    ],
    "tests": [
+    "test_heated_laminates.py",
     "test_laminate_study.py",
     "test_laminate_yaml.py"
    ],
    "claims": [
-    "laminated_shell"
+    "laminated_shell",
+    "heated_laminates"
    ],
    "earlier": [
     "SD2",
     "SD8"
    ],
-   "slice": ""
+   "slice": "FD_L06_heated_laminates",
+   "decision": "PASS",
+   "result": "Isıtılan ya da soğuyan laminatın titreşimi: serbest ısıl eğrilik klasik laminat kuramına 6e-11, iki metalli şerit Timoshenko'ya 3e-12; desteklenmiş çapraz katlı plakada dört frekans %0,6–1,0, burkulma sıcaklığında en alt frekans sıfıra iniyor, ötesinde eksi. Kat açısı ve kalınlığa türevler 6e-11 (plan 1e-5), burkulmuş hâlde de. Katmanlı katı hücrelerle kabuk iki ağın limitinde %0,17, ön gerilme altında %0,65. Kaçan sınır: kayıtlı ağlarda %3,7 ve %5,6 (sınır %2), ağ hatası"
   },
   "A06": {
    "before": "MISSING",

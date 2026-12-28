@@ -1,0 +1,143 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.heat_radiation",
+ "summary": "J = e s T^4 + (1 - e)(F J + F_out s T_out^4), q = J - H; A F = (A F)^T, F 1 = 1",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.radiation.view_factors"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.radiation.SurfaceExchange.emitted"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.radiation.SurfaceExchange.leaving"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.radiation.SurfaceExchange.flow"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.radiation.SurfaceExchange.tangent"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.radiation.SurfaceExchange.into"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.radiation.SurfaceExchange.network"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.radiation.Surroundings.flow"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.radiation.Surroundings.tangent"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.radiation.Surroundings.into"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatHistory.extreme"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.held"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.held_nodes"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.convection"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.radiation"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.enclosure"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.rooms"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.joint"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.flux"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.source"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.solve"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.march"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.within"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatSolution.joints"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatSolution.conductivity"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatSolution.flux"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatSolution.smooth_flux"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatSolution.estimate_error"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-HOWELL-2010",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.grey_diffuse_faces",
+   "kind": "analytic",
+   "description": "Faces send and reflect heat evenly in all directions, and their emissivity is one number. Otherwise: Polished metal reflects like a mirror. White paint and glass take in sunlight and send out heat with very different emissivities, so one number is wrong for one of the two.",
+   "checker": null
+  },
+  {
+   "id": "A.clear_between_faces",
+   "kind": "intended_use",
+   "description": "What is between faces that see each other lets the heat through and sends none. Otherwise: Water vapour, carbon dioxide and soot take part; the walls of a furnace get more heat then.",
+   "checker": null
+  },
+  {
+   "id": "A.joint_conducts_evenly",
+   "kind": "analytic",
+   "description": "Heat passes a joint with one conductance everywhere, whatever the pressure. Otherwise: Near a bolt the faces are pressed together and conduct better; where they open, only the gas between them is left.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: plane parts and solids, faces that see each other as flat facets. Not shown: No experiment. An emissivity from a table is often 10 to 50 % off for a real surface; no mirrors, no colours, no gas that takes part, no bodies of revolution whose faces see each other."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.heat_radiation#main",
+   "proposition": "Grey diffuse radiation between the faces of a mesh, past what stands between them, and to surroundings goes into the heat equation without loss; the view factors obey reciprocity and the rows of a closed room add up to one.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_radiation.py::test_rd1_view_factors_in_the_plane",
+      "test_radiation.py::test_rd6_tubes_and_the_view_past_the_inner_one",
+      "test_radiation.py::test_rd10_nothing_is_lost",
+      "test_radiation.py::test_rd14_calculix",
+      "test_radiation.py::test_rd12_same_as_the_grid_and_scikit_fem"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

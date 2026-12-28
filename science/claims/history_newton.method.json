@@ -37,6 +37,12 @@
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.step"
   },
   {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.trial"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.accept"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.moves"
   },
   {
@@ -92,12 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.kernels.facet_reference"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.kernels.gradients"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.kernels.stiffness_degree"
   }
  ],
  "citations": [],

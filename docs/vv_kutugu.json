@@ -2546,6 +2546,46 @@
    "resolution": "ince levha ve doğrusal akış; profil ve hız bellekten, Yates raporu okunmalı",
    "record": "docs/foundations/prereg/FD_E03_wings.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_self_heating.py::test_tm4_early_and_thickness",
+   "kind": "pre-registered check failed",
+   "model_backend": "ısı–mekanik, ani basınç altında tabaka, 80 adım",
+   "reason": "kayıtlı sınır %1 ve %0,1, ölçülen %1,7 ve %0,16: birinci mertebeden adımların hatası",
+   "risk": "low",
+   "resolution": "320 adımla %0,47 ve %0,05 (TM14); geçmiş kendi zaman hatasını söylüyor",
+   "record": "docs/foundations/prereg/FD_H04_self_heating.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_self_heating.py::test_tm9_made_up_solution[Q9-3]",
+   "kind": "pre-registered check failed",
+   "model_backend": "ısı–mekanik, uydurulmuş çözüm, Q9",
+   "reason": "kayıtlı beklenti 3. mertebe sıcaklık, ölçülen 2,0: ısı iletilmiyorsa sıcaklık onu üreten gerilme kadar doğru",
+   "risk": "low",
+   "resolution": "iletim güçlüyken 3,0 (TM15); hızlı olayda ağ gerilmeye göre inceltilmeli",
+   "record": "docs/foundations/prereg/FD_H04_self_heating.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_self_heating.py::test_tm9_made_up_solution[T6-3]",
+   "kind": "pre-registered check failed",
+   "model_backend": "ısı–mekanik, uydurulmuş çözüm, T6",
+   "reason": "kayıtlı beklenti 3. mertebe sıcaklık, ölçülen 2,3",
+   "risk": "low",
+   "resolution": "iletim güçlüyken 2,98 (TM15)",
+   "record": "docs/foundations/prereg/FD_H04_self_heating.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heated_laminates.py::test_lp5_layered_solid",
+   "kind": "pre-registered check failed",
+   "model_backend": "katmanlı katı ve kabuk, ısıl ön gerilme altında titreşim",
+   "reason": "kayıtlı sınır %2, ölçülen %3,7 (serbest) ve %5,6 (basılı): 16×16 katı hücre ile 24×24 kabuk hücresinin ağ hatası",
+   "risk": "low",
+   "resolution": "eşit ağlarda %0,15; iki ağın limitinde %0,17 ve %0,65 (LP9, kör değil)",
+   "record": "docs/foundations/prereg/FD_L06_heated_laminates.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -3107,6 +3147,20 @@
    "site": "pytest.importorskip(\"panelaero\", reason=\"PanelAero not installed\")",
    "backend": "panelaero",
    "covers": "girdap ve doublet kafesinin başka bir ekibin programıyla karşılaştırılması; Goland kanadının çırpınması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_radiation.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "calculix",
+   "covers": "boşluk ışıması iki levha arasında, başka bir ekibin görüş katsayılarıyla",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_radiation.py",
+   "site": "fem = pytest.importorskip(\"skfem\", reason=\"scikit-fem (dev extra) is the independent reference\")",
+   "backend": "scikit-fem",
+   "covers": "çevreye ışıyan düzensiz üçgen ağ",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

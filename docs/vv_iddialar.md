@@ -6,7 +6,7 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 
 | İddia | Durum | Ölçülen | Kanıtın türü |
 |:---|:---|:---|:---|
-| [`mesh_elements`](#mesh_elements) | VERIFIED in its scope | 1.7e-14; 1.902 | external_solver, mms |
+| [`mesh_elements`](#mesh_elements) | NOT VERIFIED | 1.7e-14; 1.902 | external_solver, mms |
 | [`linear_buckling`](#linear_buckling) | VERIFIED in its scope | 1.007; 0.9975 | analytic |
 | [`part_stability`](#part_stability) | NOT VERIFIED | 0.19 %; 0.09 %; 1e-13; 3.3e-7; 0 and 1 | analytic, external_solver, internal_oracle |
 | [`part_beyond_limit`](#part_beyond_limit) | NOT VERIFIED | 1.1 %; 2.2e-12; 0.9 %; 0.99999; 3.7e-7 | analytic, external_solver |
@@ -21,8 +21,8 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`open_hole_strength`](#open_hole_strength) | NOT VERIFIED | +0.3 %; −1.2 %; 2.1e-14 | experimental, internal_oracle |
 | [`notched_laminate`](#notched_laminate) | NOT VERIFIED | +7.9; +3.4 %; +0.4 % | experimental, analytic |
 | [`delamination_mixed_mode`](#delamination_mixed_mode) | VERIFIED in its scope | −4.0; 702.63; 5e-4 | analytic |
-| [`laminated_shell`](#laminated_shell) | VERIFIED in its scope | 0.08 %; 682 MPa; 0.1222 in; 0.03 %; 1.1e-8 | analytic, published, external_solver, gradient |
-| [`stacking_search`](#stacking_search) | VERIFIED in its scope | 242 823.101; 2e-16; 4; 17 | published, internal_oracle |
+| [`laminated_shell`](#laminated_shell) | NOT VERIFIED | 0.08 %; 682 MPa; 0.1222 in; 0.03 %; 1.1e-8 | analytic, published, external_solver, gradient |
+| [`stacking_search`](#stacking_search) | NOT VERIFIED | 242 823.101; 2e-16; 4; 17 | published, internal_oracle |
 | [`delamination_growth`](#delamination_growth) | VERIFIED in its scope | 7e-12; 1.3329; 2.5e-9; 0.96 | analytic, internal_oracle |
 | [`imperfect_panel`](#imperfect_panel) | VERIFIED in its scope | −0.40 %; 0.989; 4.4e-8; +1.7 % | analytic, internal_oracle |
 | [`base_motion`](#base_motion) | VERIFIED in its scope | 0.081 %; 0.35 %; −0.017 % | analytic, internal_oracle |
@@ -58,6 +58,9 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`sound_in_a_fluid`](#sound_in_a_fluid) | NOT VERIFIED | 0.73; 3e-4; 4.8e-3; 5.6e-4 | analytic, external_solver |
 | [`structure_and_fluid_together`](#structure_and_fluid_together) | NOT VERIFIED | 0.22; 2.99998; 0.9999; 0.20 | analytic, external_solver |
 | [`sound_through_a_wall`](#sound_through_a_wall) | NOT VERIFIED | 2.7e-4; 1.3e-4 | analytic |
+| [`heated_laminates`](#heated_laminates) | NOT VERIFIED | 6e-11; 0.97; 3e-11; 0.65 | analytic, gradient, internal_oracle |
+| [`heat_radiation`](#heat_radiation) | NOT VERIFIED | 1.6e-5; 3e-6; 4.6e-15; 0.12; 8.5e-13 | analytic, external_solver |
+| [`work_and_heat`](#work_and_heat) | NOT VERIFIED | 6e-14; 0.16; 0.47; 2.97; 9e-13 | analytic, mms, internal_oracle |
 | [`airfoil_on_two_springs`](#airfoil_on_two_springs) | NOT VERIFIED | 7e-16; 1.4e-4; 4.3e-7; none wrong | analytic, internal_oracle |
 | [`lift_of_wings`](#lift_of_wings) | NOT VERIFIED | 0.54; 1.0005; 1.7 | external_solver, analytic |
 | [`wings_that_give_way`](#wings_that_give_way) | NOT VERIFIED | 2.6e-4; 0.10; 0.06 | analytic, external_solver |
@@ -76,18 +79,18 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`bolts_keep_their_length`](#bolts_keep_their_length) | NOT VERIFIED | 4.2e-7; 5.0e-8; 104.9 | analytic, external_solver |
 | [`parts_reduced_one_by_one`](#parts_reduced_one_by_one) | VERIFIED in its scope | 0.093; 1.4; 3.8e-4 | analytic, internal_oracle |
 | [`interface_transfer`](#interface_transfer) | NOT VERIFIED | 2.97; 4e-15; 3e-13 | analytic, internal_oracle |
-| [`walls_that_turn_far`](#walls_that_turn_far) | VERIFIED in its scope | 0.9987; 1.17; 0.14; 1.1547 | published, external_solver, analytic |
-| [`stresses_before_the_loads`](#stresses_before_the_loads) | VERIFIED in its scope | 1.5e-8; 224.3 | analytic, external_solver |
+| [`walls_that_turn_far`](#walls_that_turn_far) | NOT VERIFIED | 0.9987; 1.17; 0.14; 1.1547 | published, external_solver, analytic |
+| [`stresses_before_the_loads`](#stresses_before_the_loads) | NOT VERIFIED | 1.5e-8; 224.3 | analytic, external_solver |
 | [`large_models`](#large_models) | VERIFIED in its scope | 1e-11; 7.4e-10; 3.6e-10; 18; 8.0e-15; 3.0e-14 | external_solver, internal_oracle |
 | [`directional_yield`](#directional_yield) | VERIFIED in its scope | 1.2e-11; 0.9984; 5.3e-16 | analytic, internal_oracle |
-| [`state_on_another_mesh`](#state_on_another_mesh) | VERIFIED in its scope | 1.2e-10; 0.18 | analytic, internal_oracle |
+| [`state_on_another_mesh`](#state_on_another_mesh) | NOT VERIFIED | 1.2e-10; 0.18 | analytic, internal_oracle |
 | [`first_terms_of_large_displacements`](#first_terms_of_large_displacements) | VERIFIED in its scope | 2.9e-08; 0.05924; 0.2221 | gradient, analytic |
 | [`material_calibration`](#material_calibration) | VERIFIED in its scope | 1.1e-04; 3.14; 3.1e-10; 4; 1e-7 | analytic, internal_oracle |
 | [`drawn_meshes`](#drawn_meshes) | VERIFIED in its scope | 28; 2.02; 5.007; 3.03 | analytic |
 | [`filled_solids`](#filled_solids) | VERIFIED in its scope | 9.32; 0.2; 98.5 | analytic |
 | [`public_benchmarks`](#public_benchmarks) | NOT VERIFIED | 92.61; 44.618; 92.658 | published, external_solver |
-| [`heat_in_parts`](#heat_in_parts) | VERIFIED in its scope | 18.2536; 2.09; 0.2; 2.5e-7 | analytic, external_solver |
-| [`heat_in_time`](#heat_in_time) | VERIFIED in its scope | 8.8e-8; 0.27; 1.99; 0.13; 4.4e-16; 0.16 | analytic, internal_oracle, external_solver |
+| [`heat_in_parts`](#heat_in_parts) | NOT VERIFIED | 18.2536; 2.09; 0.2; 2.5e-7 | analytic, external_solver |
+| [`heat_in_time`](#heat_in_time) | NOT VERIFIED | 8.8e-8; 0.27; 1.99; 0.13; 4.4e-16; 0.16 | analytic, internal_oracle, external_solver |
 | [`thermal_stress`](#thermal_stress) | NOT VERIFIED | 8.3e-13; 0.34; 0.30; 0.016; 2.00 | analytic, external_solver |
 | [`part_life`](#part_life) | NOT VERIFIED | 0; 0; 2.3e-13; 5747; 5.6e-6; 0.9895 | external_solver, internal_oracle, analytic |
 | [`cad_meshes`](#cad_meshes) | VERIFIED in its scope | 1.2e-4; 0.98; 0.166 | analytic, internal_oracle |
@@ -97,7 +100,7 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 
 The displacement elements of the general mesh have the stiffness, the loads and the solution of an independent finite element code, and the plane ones converge at the rates of their degree.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.problem is not the code of the confirmed run
 
 - **Denklem:** find u with integral(eps(v) : D : eps(u)) = integral(v . b); error of order k + 1 in the displacement and k in energy (`docs/olcumler/fem_genel_onkayit.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -154,7 +157,7 @@ A part on a general mesh buckles at the factors of closed forms and of another f
 
 A part on a general mesh is followed over its limit load and down behind it: the points of the path are those of closed forms, and of another finite element code when the same displacement is given.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.history is not the code of the confirmed run; toporlogy.solvers.continuation is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.history is not the code of the confirmed run; toporlogy.fem.mesh.part_history is not the code of the confirmed run; toporlogy.solvers.continuation is not the code of the confirmed run
 
 - **Denklem:** f_int(u) - f_held - lambda f(u) = 0 with |du| = ds; limit load: d lambda / ds = 0 (`docs/foundations/prereg/FD_S04_beyond.md`)
 - **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record
@@ -388,7 +391,7 @@ With the toughness of the present mode ratio, a cohesive layer follows fracture 
 
 The layered shell converges to the closed forms of laminated plates, gives the stresses of published benchmarks, and has the frequencies and buckling loads of another team's element.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.laminated_shell is not the code of the confirmed run
 
 - **Denklem:** first-order shear theory; transverse shear strain interpolated from the middles of the edges; stresses between the plies from equilibrium, shear stiffness from their energy (`docs/foundations/prereg/SD1_laminated_shell.md`)
 - **Kaynak:** Y. Ko, P.-S. Lee, K.-J. Bathe (2017), abstract only: membrane strains of distorted elements; N. J. Pagano (1970), not read: values quoted by others; P. Krysl (2022), read: limits of the classic shell problems
@@ -409,7 +412,7 @@ The layered shell converges to the closed forms of laminated plates, gives the s
 
 The search over stacking sequences ends with the best sequence of its set and a bound that shows it.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.optimization.whole_plies is not the code of the confirmed run
 
 - **Denklem:** the lowest factor of buckling and the lowest squared frequency are concave in the stiffness, and the stiffness is linear in the choice of the plies: every linear cut bounds all sequences (`docs/foundations/prereg/SD6_laminate_optimization.md`)
 - **Kaynak:** R. Le Riche, R. T. Haftka (1993), not read: origin of the 64-ply problem
@@ -1108,6 +1111,68 @@ The sound that gets through one or two walls at a right angle, and what a vibrat
 | `test_wet_structures.py::test_va9_one_wall_and_two_walls` | analytic | loss of one and of two walls against exact layers, 50 to 1000 Hz, worst, dB | 2.7e-4 | `docs/foundations/prereg/FD_A04_wet_structures.md` |
 | `test_wet_structures.py::test_va11_a_piston_in_a_wall` | analytic | radiation efficiency of a piston in a wall, ka = 1 and 3, worst | 1.3e-4 | `docs/foundations/prereg/FD_A04_wet_structures.md` |
 
+## heated_laminates
+
+A laminated shell between supports that do not give way vibrates under the membrane forces of its heat and its loads; the frequencies fall to zero where it buckles, and they have derivatives by the angles and thicknesses of the plies.
+
+**NOT VERIFIED** (`stale`): toporlogy.fem.laminated_shell is not the code of the confirmed run; no confirmed run of toporlogy.optimization.laminate_responses; no result of tests/toporlogy/test_heated_laminates.py::test_lp1_free_curvature[angles0-t0]; no result of tests/toporlogy/test_heated_laminates.py::test_lp2_heated_plate; no result of tests/toporlogy/test_heated_laminates.py::test_lp4_derivatives[-400.0]; no result of tests/toporlogy/test_heated_laminates.py::test_lp9_layered_solid_in_the_limit
+
+- **Denklem:** (K + K_g(N)) phi = w^2 M phi, N = [A B] e(u) - N_T dT (`docs/foundations/prereg/FD_L06_heated_laminates.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The material is linear elastic. (`linear_elastic`) The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`) Straight lines across the thickness stay straight. (`straight_normals`)
+- **Kod:** `toporlogy.fem.laminated_shell`, `toporlogy.optimization.laminate_responses`
+- **Gösterildiği yer:** flat and slightly curved panels before they buckle
+- **Göstermediği:** A real panel deviates from its drawing: its frequency does not reach zero at the critical temperature but turns up again. No measured frequency was compared.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_heated_laminates.py::test_lp1_free_curvature` (1 durum) | analytic | strains and curvatures of a free 0/90 laminate cooled by 100 degrees, relative | 6e-11 | `docs/foundations/prereg/FD_L06_heated_laminates.md` |
+| `test_heated_laminates.py::test_lp2_heated_plate` | analytic | four frequencies of a cross-ply plate at 9/10 of its critical change of temperature, per cent | 0.97 | `docs/foundations/prereg/FD_L06_heated_laminates.md` |
+| `test_heated_laminates.py::test_lp4_derivatives` (1 durum) | gradient | derivatives by an angle and two thicknesses, two zones, behind buckling, against differences | 3e-11 | `docs/foundations/prereg/FD_L06_heated_laminates.md` |
+| `test_heated_laminates.py::test_lp9_layered_solid_in_the_limit` | internal_oracle | a clamped plate pressed by cold against thin solid cells through every ply, both in the limit of two meshes, per cent | 0.65 | `docs/foundations/prereg/FD_L06_heated_laminates.md` |
+
+## heat_radiation
+
+Grey diffuse radiation between the faces of a mesh, past what stands between them, and to surroundings goes into the heat equation without loss; the view factors obey reciprocity and the rows of a closed room add up to one.
+
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.heat_model is not the code of the confirmed run; no confirmed run of toporlogy.fem.mesh.radiation; no result of tests/toporlogy/test_radiation.py::test_rd1_view_factors_in_the_plane; no result of tests/toporlogy/test_radiation.py::test_rd6_tubes_and_the_view_past_the_inner_one; no result of tests/toporlogy/test_radiation.py::test_rd10_nothing_is_lost; no result of tests/toporlogy/test_radiation.py::test_rd14_calculix; no result of tests/toporlogy/test_radiation.py::test_rd12_same_as_the_grid_and_scikit_fem
+
+- **Denklem:** J = e s T^4 + (1 - e)(F J + F_out s T_out^4), q = J - H; A F = (A F)^T, F 1 = 1 (`docs/foundations/prereg/FD_H03_radiation.md`)
+- **Kaynak:** J. R. Howell, R. Siegel, M. P. Menguc (2010), not read: from memory
+- **Kabuller:** Faces send and reflect heat evenly in all directions, and their emissivity is one number. (`grey_diffuse_faces`) What is between faces that see each other lets the heat through and sends none. (`clear_between_faces`) Heat passes a joint with one conductance everywhere, whatever the pressure. (`joint_conducts_evenly`)
+- **Kod:** `toporlogy.fem.mesh.radiation`, `toporlogy.fem.mesh.heat_model`
+- **Gösterildiği yer:** plane parts and solids, faces that see each other as flat facets
+- **Göstermediği:** No experiment. An emissivity from a table is often 10 to 50 % off for a real surface; no mirrors, no colours, no gas that takes part, no bodies of revolution whose faces see each other.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_radiation.py::test_rd1_view_factors_in_the_plane` | analytic | view factor of two strips past a third one against the directions that arrive | 1.6e-5 | `docs/foundations/prereg/FD_H03_radiation.md` |
+| `test_radiation.py::test_rd6_tubes_and_the_view_past_the_inner_one` | analytic | heat between two tubes with conduction in both walls, 48 facets around | 3e-6 | `docs/foundations/prereg/FD_H03_radiation.md` |
+| `test_radiation.py::test_rd10_nothing_is_lost` | analytic | heat lost by a closed box in 4000 steps, over the heat of the block in it | 4.6e-15 | `docs/foundations/prereg/FD_H03_radiation.md` |
+| `test_radiation.py::test_rd14_calculix` | external_solver | temperatures of two plates with open sides against the cavity radiation of CalculiX, per cent of the drop | 0.12 | `docs/foundations/prereg/FD_H03_radiation.md` |
+| `test_radiation.py::test_rd12_same_as_the_grid_and_scikit_fem` | external_solver | irregular triangles that radiate to two surroundings against scikit-fem, kelvin | 8.5e-13 | `docs/foundations/prereg/FD_H03_radiation.md` |
+
+## work_and_heat
+
+A part and its heat are solved in one step: plastic and viscous work heats, heat strains, and what is pulled gets colder. The energy closes to rounding for steps of any size, and in turns and together give one answer.
+
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.history is not the code of the confirmed run; no confirmed run of toporlogy.fem.mesh.self_heating; no confirmed run of toporlogy.solvers.fixed_point; no result of tests/toporlogy/test_self_heating.py::test_tm1_pulled_and_colder; no result of tests/toporlogy/test_self_heating.py::test_tm10_strip_that_yields_and_cools; no result of tests/toporlogy/test_self_heating.py::test_tm14_layer_with_shorter_steps; no result of tests/toporlogy/test_self_heating.py::test_tm15_orders_with_and_without_conduction[Q9]; no result of tests/toporlogy/test_self_heating.py::test_tm7_both_ways_agree
+
+- **Denklem:** rho c T' = div(k grad T) + w - T alpha : sigma'; work + heat = change of (psi + rest + T alpha : sigma + int rho c dT) (`docs/foundations/prereg/FD_H04_self_heating.md`)
+- **Kaynak:** G. I. Taylor, H. Quinney (1934), not read: not read
+- **Kabuller:** A fixed part of the plastic work becomes heat. (`fixed_share_of_the_work`) Strains are small against one, so their elastic, plastic, thermal and creep parts add up. (`small_strains`) Poisson's ratio does not depend on the temperature. (`constant_poisson`)
+- **Kod:** `toporlogy.fem.mesh.self_heating`, `toporlogy.solvers.fixed_point`, `toporlogy.fem.mesh.history`
+- **Gösterildiği yer:** small strains, stiffness and yield stress that do not depend on the temperature
+- **Göstermediği:** The share of the plastic work that becomes heat is an input, 0.4 to 1 by the literature; no measured rise of temperature was compared.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_self_heating.py::test_tm1_pulled_and_colder` | analytic | temperature of a cube that is pulled without exchange of heat, kelvin | 6e-14 | `docs/foundations/prereg/FD_H04_self_heating.md` |
+| `test_self_heating.py::test_tm10_strip_that_yields_and_cools` | analytic | rise of the temperature of a yielding strip between cold ends, 100 steps, per cent | 0.16 | `docs/foundations/prereg/FD_H04_self_heating.md` |
+| `test_self_heating.py::test_tm14_layer_with_shorter_steps` | analytic | layer under sudden pressure against the series of the coupled problem, 320 steps, per cent | 0.47 | `docs/foundations/prereg/FD_H04_self_heating.md` |
+| `test_self_heating.py::test_tm15_orders_with_and_without_conduction` (1 durum) | mms | order of the displacement of Q9 cells in a made-up solution | 2.97 | `docs/foundations/prereg/FD_H04_self_heating.md` |
+| `test_self_heating.py::test_tm7_both_ways_agree` | internal_oracle | a plate with a hole that yields and is cooled: temperatures in turns and together | 9e-13 | `docs/foundations/prereg/FD_H04_self_heating.md` |
+
 ## airfoil_on_two_springs
 
 Divergence, flutter and the answer to a gust of an airfoil on two springs follow from the linear theory of a moving plate; how many motions grow is counted, and the edge of flutter does not depend on the sum of decays that stands for the lag of the lift.
@@ -1405,7 +1470,7 @@ Parts whose meshes do not fit press on each other, part, stick and slide by the 
 
 A bolt tightened by a force keeps its length, not its force, under all other loads, also when its plates part and when it yields.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.model is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.model is not the code of the confirmed run; toporlogy.fem.mesh.part_history is not the code of the confirmed run
 
 - **Denklem:** N = F0 + P k_b/(k_b + k_c) while the plates touch, N = P after that (`docs/foundations/prereg/FD_T04_connections.md`)
 - **Kaynak:** NASA (2021), no record
@@ -1462,7 +1527,7 @@ Motions pass between two models by T and forces by its transpose, so that no wor
 
 Thin cells follow plates and shells through large turns, over their largest load and, with a law that yields, to the load that a crooked panel carries.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.part_history is not the code of the confirmed run
 
 - **Denklem:** E_ij = (g_i g_j - G_i G_j)/2 at chosen places + M alpha, integral(M^T S) dV = 0 in every cell; the law sees sqrt(I + 2 E) (`docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md`)
 - **Kaynak:** K. Y. Sze, X. H. Liu, S. H. Lo (2004), parts read; E. N. Dvorkin, K.-J. Bathe (1984), abstract only; P. Betsch, E. Stein (1995), not read; J. C. Simo, M. S. Rifai (1990), not read; D. Magisano, L. Leonetti, G. Garcea (2017), not read
@@ -1482,7 +1547,7 @@ Thin cells follow plates and shells through large turns, over their largest load
 
 A part starts from the balanced stress field that is nearest to the given one, and the part of the given field that was taken away is told.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.part_history is not the code of the confirmed run
 
 - **Denklem:** free strain -D^-1 s0, equilibrium without loads: the projection of s0 on the fields in balance in the norm of the energy (`docs/foundations/prereg/FD_T06b_shells_shapes_stresses.md`)
 - **Kaynak:** J. Duchon (1977), not read
@@ -1541,7 +1606,7 @@ A part whose yield stress depends on the direction flows as Hill's law of 1948 s
 
 A history that changes its mesh on the way goes on as if it had used the new mesh from the start, up to an error that falls with the cells and that the change itself reports.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.part_history is not the code of the confirmed run
 
 - **Denklem:** elastic strain moved, eps_p = eps_p(x) + dev(eps(u) - eps(x)) where the material has yielded, Fp = exp(-e) F; then one step at constant loads (`docs/foundations/prereg/FD_M05_large_plasticity_and_transfer.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1657,7 +1722,7 @@ Analysis files reach the published values of four NAFEMS benchmarks for stresses
 
 Steady conduction with held temperatures, convection, heat flows and sources on a general mesh gives exact and independent solutions, a balance of the heat, and the stresses of a hot part.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.heat_model is not the code of the confirmed run; toporlogy.fem.mesh.problem is not the code of the confirmed run
 
 - **Denklem:** -div(k grad T) = s, k dT/dn = q + h (T_air - T); strain alpha (T - T_ref) (`docs/foundations/prereg/GA9_heat_and_fields.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1677,7 +1742,7 @@ Steady conduction with held temperatures, convection, heat flows and sources on 
 
 The temperatures of a part in time, with a conductivity and a heat capacity that may depend on the temperature, agree with exact series, with another method and with CalculiX, and the heat that enters is the heat that is stored.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.heat_model is not the code of the confirmed run; toporlogy.fem.mesh.nonlinear_heat is not the code of the confirmed run
 
 - **Denklem:** d/dt int C dT = div(k(T) grad T) + s, backward Euler in the enthalpy (`docs/foundations/prereg/FD_H01_heat.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı

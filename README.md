@@ -276,6 +276,10 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   leave the mesh, sound power with a ledger that closes, and the pressure far outside. A part and the water or air
   around it move together, in a cycle and in time, on meshes that need not match: added mass, common natural
   frequencies, transmission loss of walls, water hammer in a pipe. No sound was measured.
+- **Heat that shines and heat from work.** `heat.boundaries: [{type: room, faces: …}]` exchanges heat between faces that
+  see each other, past what stands between them; `heat.joints` lets it pass between parts that touch;
+  `history.heating: {share: 0.9}` turns plastic work into heat in the same step, with the balance of energy in the
+  report.
 - **Wings in a stream (Python).** Lift along the span of swept and tapered wings, steady and swinging, below the speed
   of sound; divergence and flutter of a structure of beams, shells or solids under it, with a count of the motions that
   grow; gusts and turbulence. The lattices agree with those of the German Aerospace Center; no wind tunnel stands behind

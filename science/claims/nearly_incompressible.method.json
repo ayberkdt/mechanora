@@ -43,6 +43,12 @@
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.step"
   },
   {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.trial"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.accept"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.moves"
   },
   {
@@ -92,12 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.contact"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.floor"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.cyclic"
   }
  ],
  "citations": [],

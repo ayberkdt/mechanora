@@ -36,3 +36,36 @@ Task H03 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G4). Lim
 **What the tests can show.** That the equations of grey diffuse faces are solved. No experiment is compared, and an emissivity from a table is often 10 to 50 % off for a real surface.
 
 **Not here.** Mirrors, colours, sunlight as a beam, gases that take part, bodies of revolution whose faces see each other, radiation through openings of one part of the model into another room, contact conductance that follows the pressure (`core/heat_transfer.contact_conductance` gives one number for it).
+
+## Result
+
+Runs: `docs/olcumler/fd_h03_ilk_kosu.txt` (first), then the corrections below. First run: 14 passed, 4 failed. No limit was changed.
+
+**What the first run corrected in the code.** A joint between two meshes that do not match was integrated at the points of one of them, and the temperatures were off by 3e-3 K where they are linear (RD11, 4e-7 in the heat). It is integrated over the pieces that the facets of both cut out of each other now, with the code that ties already use.
+
+**Faults of the tests.** RD6: the rings were turned inside out. RD12: the triangles were moved by more than their size. RD15: a key of the example was wrong; its corners were rounded afterwards, and because the arcs were forgotten in the list of the faces the room had four holes. The program said so: 13 % of the view from one facet met nothing.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| RD1 | 2e-16 without anything between, also at the common edge; past a strip 1.6e-5 and 9e-6 | met |
+| RD2 | 2.1e-7 at most | met |
+| RD3 | 0.03 % with 8 × 8 facets, 0.08 % with 4 × 4 | met |
+| RD4 | 1e-12 after the correction; before it 1.6e-4 and 4.5e-5 with four times the facets, 5e-7 and 4e-8 for boxes | met |
+| RD5 | 8 facets 0.071 and 0.12 %, 32 facets 4.5e-5 and 7.6e-5; order 1.998; black 3e-16 | met |
+| RD6 | heat 5.4e-5 with 12, 3e-6 with 48 facets around; 0.375000 for 0.375; cube 1e-15 | met after the correction of the test |
+| RD7 | 927.004 K for 927.0 K, equation 2e-15; the same in Celsius; fin 3.2e-5, tip 0.0018 K of 528 K | met |
+| RD8 | 1.88 K of 1200 K with 100 steps; told 1.86 K | met |
+| RD9 | 2.3e-11 | met |
+| RD10 | 4.6e-15; final temperature 1.6e-10 K | met |
+| RD11 | 3e-12 K; tubes 2.6e-7 | met after the correction |
+| RD12 | grid 1.1e-13 K; scikit-fem 8.5e-13 K | met after the correction of the test |
+| RD13 | 7e-16; black 2e-9, grey 1.9 % | met |
+| RD14 | 906.64 and 418.21 °K for 906.70 and 418.32 in CalculiX: 0.12 % of the drop | met |
+| RD15 | 600 000 made and lost; lid 87.9 °C with the shiny shield, 50 degrees more with a black one; metres and kelvin 5e-13 K | met after the correction of the example |
+| RD16 | as said | met |
+
+**Tolerance of the view factors**, which the plan wants declared: after the correction both rules hold to 1e-12. What the correction took away is in `raw` and in the report; an analysis warns above 5 % and refuses above 25 %.
+
+**Falsifiers.** None spoke.
+
+**State of H03.** The criteria of the plan are met: power of a closed room 5e-15 (1e-5), flux of two plates 0.07 to 0.12 % with eight facets (2 %). NOT VERIFIED: any experiment.

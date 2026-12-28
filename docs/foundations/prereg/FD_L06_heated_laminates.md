@@ -36,3 +36,27 @@ LP5 compared a shell of 24 × 24 facets with 16 × 16 solid cells, and the diffe
 | ID | Check | Limit | Reason |
 |---|---|---|---|
 | LP9 | the plate of LP5 on two meshes of each kind, extrapolated for their second order: calm, pressed | 0.5 %; 1 % | what is left is the difference of the two theories |
+
+## Result
+
+Runs: `docs/olcumler/fd_l06_ilk_kosu.txt` (first), then the corrections below. In the first run LP1 passed and the others stopped at a sign. No limit was changed.
+
+**Faults of the tests.** These plies get longer along their fibres in the cold (−5.5e-6 per degree), and a cross-ply plate of them is pressed when it is cooled, not when it is heated; the tests had the usual sign. LP6 forgot the energy of the plies that hold each other back when the temperature changes, 3 % here. LP7 took the example with edges that move in the plane, where cold presses nothing. In the code: a file could not have two entries of the same response; one that is taken under load cases has its own name now.
+
+**A limit that is missed (LP5).** 16 × 16 solid cells and 24 × 24 facets are 3.7 % apart, and 5.6 % when they are pressed (limit 2 %). It is the error of the meshes: with 24 of both the first frequencies are 1126.6 and 1124.9, and the limits of two meshes each agree to 0.17 %, pressed 0.65 % (LP9, not blind).
+
+| ID | Measured | Verdict |
+|---|---|---|
+| LP1 | 6e-11 and 3e-12; two metals 3e-12 | met |
+| LP2 | 0.67, 0.80, 0.97, 0.57 % at 0, 1/2, 9/10 and −1 of the critical change; 0.19 to 0.22 of the error on half the facets | met after the correction of the test |
+| LP3 | factor 6.715 for −6.648 degrees in the closed form (1.0 % mesh); 5.8e-7 of the first frequency there, negative behind; residual 2e-11 | met after the correction of the test |
+| LP4 | 6e-11, 3e-11, 3e-11 | met |
+| LP5 | 3.7 and 5.6 % | missed |
+| LP6 | 2e-16; 4000 N/mm in every row of facets | met after the correction of the test |
+| LP7 | 100.5 for 99.8 per second; as said | met after the correction of the test |
+| LP8 | the cooled panel needs 4.2 times the mass; 60.0 per second | met |
+| LP9 | 0.17 %; 0.65 % | met |
+
+**Falsifiers.** None spoke: the difference of LP5 grows with the pressing because the lowest frequencies fall, and goes with the meshes.
+
+**State of L06.** The criteria of the plan are met: energy 2e-16, convergence of second order, derivatives to 6e-11 (1e-5). The modes take the state that the statics found. NOT VERIFIED: a measured frequency of a heated panel.

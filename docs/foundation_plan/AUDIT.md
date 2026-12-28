@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 3 |
-| PARTIAL | bir bölümü var | 56 | 11 |
+| PARTIAL | bir bölümü var | 56 | 8 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 70 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 73 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -22,11 +22,11 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
 | G3 | dinamik ve ölçek | 21 / 21 | açık |
-| G4 | akustik, aeroelastisite, ısı-yapı bağı | 12 / 15 | kapalı |
+| G4 | akustik, aeroelastisite, ısı-yapı bağı | 15 / 15 | açık |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: H03, H04, L06, A06, O01.
+Önkoşulları bitmiş işler, planın sırasıyla: A06, H06, O01.
 
 ## Denetimde koşulan iddialar
 
@@ -555,7 +555,7 @@ G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: M05, F02, F05
 
 ## WP06 — Composite & Sandwich Structures
 
-1 PARTIAL, 5 EXISTING_VERIFIED.
+6 EXISTING_VERIFIED.
 
 ### L01 — Lamina/laminate tensor ve ABD
 
@@ -621,13 +621,15 @@ G3 · **MISSING → EXISTING_VERIFIED** · önkoşul: L03, F03, F04, M06
 
 ### L06 — Layup, thermal prestress and modal coupling
 
-G4 · **PARTIAL** · önkoşul: L02, D01, H02
+G4 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: L02, D01, H02
 
-- **Var:** Katman kalınlığı ve açısı tasarım değişkeni; ısıl yük, titreşim ve burkulma aynı kabukta; türevler.
-- **Eksik:** ısıl ön gerilmenin titreşim frekansına etkisi yok.
-- Kod: `optimization/laminate_design.py`, `optimization/laminate_responses.py`
-- Test: `test_laminate_study.py`, `test_laminate_yaml.py`
-- İddia: `laminated_shell`
+- **Var:** `LaminatedShell.modes(N=…)`, `FrequencyRatio(under=…)`, dosyada `{type: frequency, under: [yük durumu]}`; bütün katlı arama da bunu kullanıyor.
+- **Eksik:** eğilmiş (burkulma sonrası) şekil etrafında titreşim yok; ölçüm yok: NOT VERIFIED.
+- **Bu programda:** Isıtılan ya da soğuyan laminatın titreşimi: serbest ısıl eğrilik klasik laminat kuramına 6e-11, iki metalli şerit Timoshenko'ya 3e-12; desteklenmiş çapraz katlı plakada dört frekans %0,6–1,0, burkulma sıcaklığında en alt frekans sıfıra iniyor, ötesinde eksi. Kat açısı ve kalınlığa türevler 6e-11 (plan 1e-5), burkulmuş hâlde de. Katmanlı katı hücrelerle kabuk iki ağın limitinde %0,17, ön gerilme altında %0,65. Kaçan sınır: kayıtlı ağlarda %3,7 ve %5,6 (sınır %2), ağ hatası Karar: PASS.
+- Dilim: [FD_L06_heated_laminates](../foundations/prereg/FD_L06_heated_laminates.md)
+- Kod: `fem/laminated_shell.py:LaminatedShell`, `optimization/laminate_responses.py:FrequencyRatio`, `optimization/laminate_responses.py:membrane_forces`, `optimization/laminate_design.py:LaminateModel`
+- Test: `test_heated_laminates.py`, `test_laminate_study.py`, `test_laminate_yaml.py`
+- İddia: `laminated_shell`, `heated_laminates`
 - Eski dilimler: SD2, SD8
 
 
@@ -878,7 +880,7 @@ G5 · **MISSING** · önkoşul: E04, E05, L06, O01
 
 ## WP10 — Thermomechanics & Coupled Multiphysics
 
-3 PARTIAL, 3 EXISTING_VERIFIED.
+1 PARTIAL, 5 EXISTING_VERIFIED.
 
 ### H01 — Thermal operators and temperature-dependent materials
 
@@ -908,22 +910,28 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: H01, T02
 
 ### H03 — Surface radiation and thermal network
 
-G4 · **PARTIAL** · önkoşul: H01, C05
+G4 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: H01, C05
 
-- **Var:** Gri yüzeylerden oluşan kapalı hacim (radyosite), çokgenler arası görüş çarpanı, temas iletkenliği.
-- **Eksik:** sonlu eleman yüzeylerine bağlı değil; gölgeleme yok.
-- Kod: `core/heat_transfer.py:Enclosure`, `fem/steady_heat.py`
-- Test: `test_heat_transfer.py`, `test_steady_heat.py`
+- **Var:** `HeatModel.radiation`, `enclosure`, `joint`, `rooms`; `SurfaceExchange.network` (ısıl ağ iletkenleri); dosyada `heat.boundaries: radiation, room` ve `heat.joints`; raporda görüş ve bağlantı tabloları.
+- **Eksik:** aynasal yansıma, dalga boyuna bağlı yayma, gaz ışıması, birbirini gören dönel yüzeyler yok; deney yok: NOT VERIFIED.
+- **Bu programda:** Birbirini gören yüzeyler arasında ışıma genel ağda: görüş katsayıları kapalı çözümlere 2e-16–2e-7, araya giren levhayla %0,03; karşılıklılık ve satır toplamı düzeltmeden sonra 1e-12, düzeltmeden önceki hata raporda. Kapalı odada kayıp 5e-15 (plan 1e-5), iki gri levha sekiz yüzle %0,07–0,12 (plan %2). CalculiX'in kendi görüş katsayılarıyla farkı sıcaklık düşüşünün %0,12'si; scikit-fem 9e-13 K. Isı, ağları uymayan parçalar arasında bağlantı iletkenliğiyle geçiyor (3e-12 K) Karar: PASS.
+- Dilim: [FD_H03_radiation](../foundations/prereg/FD_H03_radiation.md)
+- Kod: `fem/mesh/radiation.py:SurfaceExchange`, `fem/mesh/radiation.py:view_factors`, `fem/mesh/heat_model.py:HeatModel`, `core/heat_transfer.py:Enclosure`
+- Test: `test_radiation.py`, `test_heat_transfer.py`, `test_steady_heat.py`
+- İddia: `heat_radiation`
 - Eski dilimler: TMD T8, TMD T1
 
 ### H04 — Two-way thermomechanical and dissipation coupling
 
-G4 · **PARTIAL** · önkoşul: H02, M04, S04, C07
+G4 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: H02, M04, S04, C07
 
-- **Var:** Malzeme noktasında plastik ısınma; reçine levhasında ısı ile kürlenmenin bağı.
-- **Eksik:** parçada ısı ile şekil değiştirmenin iki yönlü çözümü yok.
-- Kod: `core/thermomechanics.py:AdiabaticPerzyna`, `fem/mesh/cure_slab.py`
-- Test: `test_adiabatic.py`, `test_cure_slab.py`
+- **Var:** `SelfHeating`, `HistoryProblem.trial/accept`, `NonlinearHeat.accept`, `solvers.fixed_point`; dosyada `history.heating`; raporda enerji tablosu; örnek `warm_coupon.yaml`.
+- **Eksik:** büyük şekil değiştirme, sıcaklıkla değişen rijitlik ve akma, sürtünme ısısı yok; ölçülmüş sıcaklık artışı yok: NOT VERIFIED.
+- **Bu programda:** Parça ile ısısı her adımda iki yönlü: plastik ya da viskoz iş ısıtıyor, ısı şekil değiştiriyor, çekilen parça soğuyor (Kelvin). Enerji dengesi her denemede 1e-9'un altında kapanıyor; sırayla çözüm (hızlandırılmış turlar) ile tek seferde Newton 1e-12 aynı. Ani basınç altındaki tabaka serisine 320 adımda %0,5; plastik şerit %0,16; viskoz ısı %0,27; uydurulmuş çözümde yer değiştirme 3. mertebe. Kaçan iki sınır: 80 adımda erken sıcaklık %1,7 (sınır %1), iletimsiz halde karesel hücrelerde sıcaklığın mertebesi 2 (beklenti 3 yanlıştı) Karar: PASS.
+- Dilim: [FD_H04_self_heating](../foundations/prereg/FD_H04_self_heating.md)
+- Kod: `fem/mesh/self_heating.py:SelfHeating`, `solvers/fixed_point.py:fixed_point`, `fem/mesh/history.py:Trial`, `core/thermomechanics.py:AdiabaticPerzyna`
+- Test: `test_self_heating.py`, `test_adiabatic.py`, `test_cure_slab.py`
+- İddia: `work_and_heat`
 - Eski dilimler: R5, TS04
 
 ### H05 — Fluid-structure coupling pilot

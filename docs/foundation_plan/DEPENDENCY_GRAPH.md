@@ -325,10 +325,10 @@ flowchart LR
   E04["E04 Static aeroelastic wing and divergence"]:::done
   E05["E05 DLM or rational unsteady lifting-surface coupling"]:::done
   E06["E06 Gust response and aeroelastic time domain"]:::done
-  H03["H03 Surface radiation and thermal network"]:::partly
-  H04["H04 Two-way thermomechanical and dissipation coupling"]:::partly
+  H03["H03 Surface radiation and thermal network"]:::done
+  H04["H04 Two-way thermomechanical and dissipation coupling"]:::done
   H05["H05 Fluid-structure coupling pilot"]:::done
-  L06["L06 Layup, thermal prestress and modal coupling"]:::partly
+  L06["L06 Layup, thermal prestress and modal coupling"]:::done
   classDef done fill:#1f6f4a,color:#ffffff,stroke:#1f6f4a
   classDef partly fill:#d9e8df,color:#1a1a1a,stroke:#1f6f4a
   classDef none fill:#ffffff,color:#1a1a1a,stroke:#8a8a8a,stroke-dasharray:4 3
@@ -406,8 +406,8 @@ flowchart LR
   A05["A05 Transmission loss, sound power and vibroacoustic outputs"]:::done
   E04["E04 Static aeroelastic wing and divergence"]:::done
   E05["E05 DLM or rational unsteady lifting-surface coupling"]:::done
-  H04["H04 Two-way thermomechanical and dissipation coupling"]:::partly
-  L06["L06 Layup, thermal prestress and modal coupling"]:::partly
+  H04["H04 Two-way thermomechanical and dissipation coupling"]:::done
+  L06["L06 Layup, thermal prestress and modal coupling"]:::done
   A06["A06 Acoustic and vibroacoustic design responses"]:::none
   D07["D07 Generalized vibration responses for design"]:::done
   H06["H06 Thermal/FSI design response and thermal fatigue"]:::partly

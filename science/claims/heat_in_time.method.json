@@ -13,6 +13,18 @@
    "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.convection"
   },
   {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.radiation"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.enclosure"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.rooms"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.joint"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.flux"
   },
   {
@@ -40,6 +52,12 @@
    "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.add_robin"
   },
   {
+   "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.add_radiation"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.add_bond"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.add_flux"
   },
   {
@@ -53,6 +71,9 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.step"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.accept"
   },
   {
    "symbol": "toporlogy.fem.mesh.nonlinear_heat.NonlinearHeat.advance_to"

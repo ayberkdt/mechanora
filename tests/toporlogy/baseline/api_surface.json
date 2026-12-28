@@ -1451,6 +1451,8 @@
     "goal",
     "halvings",
     "heat_model",
+    "heated",
+    "heats_itself",
     "holds_volume",
     "is_elastic",
     "measured_stresses",
@@ -3524,6 +3526,7 @@
    ],
    "class": "Enclosure"
   },
+  "STEFAN_BOLTZMANN": "<float>",
   "annular_fin_efficiency": "annular_fin_efficiency(h,k,thickness,inner,outer)",
   "contact_conductance": "contact_conductance(pressure,hardness,k1,k2,roughness,slope,gap_conductance)",
   "fin_array_resistance": "fin_array_resistance(h,efficiency,fin_area,bare_area)",
@@ -6564,13 +6567,17 @@
    "attrs": [
     "convection",
     "drawn",
+    "enclosure",
     "facets",
     "flux",
     "held",
     "held_nodes",
+    "joint",
     "march",
     "nodes",
     "places",
+    "radiation",
+    "rooms",
     "solve",
     "source",
     "within"
@@ -6582,6 +6589,7 @@
     "K",
     "at",
     "body_force",
+    "bond",
     "capacity",
     "cell_dofs",
     "dofs_of",
@@ -6607,6 +6615,7 @@
     "conductivity",
     "estimate_error",
     "flux",
+    "joints",
     "overshoot",
     "smooth_flux",
     "stored",
@@ -7141,13 +7150,17 @@
    "attrs": [
     "convection",
     "drawn",
+    "enclosure",
     "facets",
     "flux",
     "held",
     "held_nodes",
+    "joint",
     "march",
     "nodes",
     "places",
+    "radiation",
+    "rooms",
     "solve",
     "source",
     "within"
@@ -7161,6 +7174,7 @@
     "conductivity",
     "estimate_error",
     "flux",
+    "joints",
     "overshoot",
     "smooth_flux",
     "stored",
@@ -7187,6 +7201,7 @@
   "HistoryProblem": {
    "attrs": [
     "B",
+    "accept",
     "advance",
     "beyond",
     "factorize",
@@ -7202,7 +7217,8 @@
     "seen",
     "softness",
     "step",
-    "tangent_check"
+    "tangent_check",
+    "trial"
    ],
    "class": "HistoryProblem"
   },
@@ -7223,6 +7239,10 @@
     "start"
    ],
    "class": "StepResult"
+  },
+  "Trial": {
+   "attrs": [],
+   "class": "Trial"
   },
   "follower_loads": "follower_loads(mesh,u,followers,thickness,around)",
   "pressure_at": "pressure_at(mesh,facets,value)"
@@ -7703,6 +7723,7 @@
  "toporlogy.fem.mesh.mortar": {
   "arms_over": "arms_over(facet,X,faces,at,d)",
   "clip_convex": "clip_convex(P,Q)",
+  "common_points": "common_points(facet,Xs,slave,Xm,master,tol)",
   "mortar_pairs": "mortar_pairs(facet,Xs,slave,Xm,master,tol,around)",
   "mortar_weights": "mortar_weights(facet,Xs,slave,Xm,master,tol,around)",
   "nearest_on_facets": "nearest_on_facets(facet,V,P,near)"
@@ -7728,6 +7749,7 @@
  "toporlogy.fem.mesh.nonlinear_heat": {
   "HeatStepResult": {
    "attrs": [
+    "radiation_heat",
     "supplied"
    ],
    "class": "HeatStepResult"
@@ -7736,9 +7758,12 @@
    "attrs": [
     "K_robin",
     "T",
+    "accept",
+    "add_bond",
     "add_dirichlet",
     "add_flux",
     "add_load",
+    "add_radiation",
     "add_robin",
     "advance_to",
     "enthalpy_change",
@@ -7953,6 +7978,7 @@
     "K",
     "at",
     "body_force",
+    "bond",
     "capacity",
     "cell_dofs",
     "dofs_of",
@@ -8009,6 +8035,35 @@
   "ideal_jacobian": "ideal_jacobian(ref)",
   "quality_from_nodes": "quality_from_nodes(ref,X)",
   "sampled_detj": "sampled_detj(mesh)"
+ },
+ "toporlogy.fem.mesh.radiation": {
+  "SurfaceExchange": {
+   "attrs": [
+    "emitted",
+    "flow",
+    "into",
+    "leaving",
+    "network",
+    "openness",
+    "tangent"
+   ],
+   "class": "SurfaceExchange"
+  },
+  "Surroundings": {
+   "attrs": [
+    "closed",
+    "flow",
+    "into",
+    "openness",
+    "tangent"
+   ],
+   "class": "Surroundings"
+  },
+  "ViewFactors": {
+   "attrs": [],
+   "class": "ViewFactors"
+  },
+  "view_factors": "view_factors(corners,normals,closed,shadows,tol,areas)"
  },
  "toporlogy.fem.mesh.recovery": {
   "AdaptStep": {
@@ -8101,6 +8156,15 @@
   "points_through": "points_through(mesh,a,b,panels)",
   "section_forces": "section_forces(solution,at,normal,case,cells,about,up,width)",
   "stress_tensor": "stress_tensor(s,plane,nu)"
+ },
+ "toporlogy.fem.mesh.self_heating": {
+  "SelfHeating": {
+   "attrs": [
+    "begin",
+    "run"
+   ],
+   "class": "SelfHeating"
+  }
  },
  "toporlogy.fem.mesh.solid": {
   "SweepLayer": {
@@ -10003,7 +10067,8 @@
   "FrequencyRatio": {
    "attrs": [
     "name",
-    "needs"
+    "needs",
+    "ratio"
    ],
    "class": "FrequencyRatio"
   },
@@ -12459,6 +12524,13 @@
   "largest_over": "largest_over(matrix,lo,hi,rtol,start,max_intervals)",
   "product": "product(weights,arcs)",
   "spectral_norm": "spectral_norm(A)"
+ },
+ "toporlogy.solvers.fixed_point": {
+  "RoundsDiverged": {
+   "attrs": [],
+   "class": "RoundsDiverged"
+  },
+  "fixed_point": "fixed_point(once,x,size,rtol,most,memory)"
  },
  "toporlogy.solvers.gmg": {
   "GMGConvergenceError": {

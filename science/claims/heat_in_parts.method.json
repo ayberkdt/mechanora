@@ -13,6 +13,18 @@
    "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.convection"
   },
   {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.radiation"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.enclosure"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.rooms"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.joint"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.flux"
   },
   {
@@ -26,6 +38,9 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.within"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.problem.HeatProblem.bond"
   },
   {
    "symbol": "toporlogy.fem.mesh.problem.HeatProblem.capacity"

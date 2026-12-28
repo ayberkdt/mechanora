@@ -1326,6 +1326,86 @@ CLAIMS: tuple[Claim, ...] = (
         "Real walls are tested with sound from all sides and in an opening with an edge: neither is here, and no "
         "measured transmission loss was compared."),
     Claim(
+        "heated_laminates",
+        "A laminated shell between supports that do not give way vibrates under the membrane forces of its heat and "
+        "its loads; the frequencies fall to zero where it buckles, and they have derivatives by the angles and "
+        "thicknesses of the plies.",
+        "(K + K_g(N)) phi = w^2 M phi, N = [A B] e(u) - N_T dT",
+        P + "FD_L06_heated_laminates.md",
+        ("linear_elastic", "small_displacements", "straight_normals"),
+        ("toporlogy.fem.laminated_shell", "toporlogy.optimization.laminate_responses"),
+        (Evidence(T + "test_heated_laminates.py::test_lp1_free_curvature", "analytic",
+                  "strains and curvatures of a free 0/90 laminate cooled by 100 degrees, relative", "6e-11",
+                  P + "FD_L06_heated_laminates.md", ("angles0-t0",)),
+         Evidence(T + "test_heated_laminates.py::test_lp2_heated_plate", "analytic",
+                  "four frequencies of a cross-ply plate at 9/10 of its critical change of temperature, per cent",
+                  "0.97", P + "FD_L06_heated_laminates.md"),
+         Evidence(T + "test_heated_laminates.py::test_lp4_derivatives", "gradient",
+                  "derivatives by an angle and two thicknesses, two zones, behind buckling, against differences",
+                  "3e-11", P + "FD_L06_heated_laminates.md", ("-400.0",)),
+         Evidence(T + "test_heated_laminates.py::test_lp9_layered_solid_in_the_limit", "internal_oracle",
+                  "a clamped plate pressed by cold against thin solid cells through every ply, both in the limit of "
+                  "two meshes, per cent", "0.65", P + "FD_L06_heated_laminates.md")),
+        "flat and slightly curved panels before they buckle",
+        "A real panel deviates from its drawing: its frequency does not reach zero at the critical temperature but "
+        "turns up again. No measured frequency was compared."),
+    Claim(
+        "heat_radiation",
+        "Grey diffuse radiation between the faces of a mesh, past what stands between them, and to surroundings goes "
+        "into the heat equation without loss; the view factors obey reciprocity and the rows of a closed room add up "
+        "to one.",
+        "J = e s T^4 + (1 - e)(F J + F_out s T_out^4), q = J - H; A F = (A F)^T, F 1 = 1",
+        P + "FD_H03_radiation.md",
+        ("grey_diffuse_faces", "clear_between_faces", "joint_conducts_evenly"),
+        ("toporlogy.fem.mesh.radiation", "toporlogy.fem.mesh.heat_model"),
+        (Evidence(T + "test_radiation.py::test_rd1_view_factors_in_the_plane", "analytic",
+                  "view factor of two strips past a third one against the directions that arrive", "1.6e-5",
+                  P + "FD_H03_radiation.md"),
+         Evidence(T + "test_radiation.py::test_rd6_tubes_and_the_view_past_the_inner_one", "analytic",
+                  "heat between two tubes with conduction in both walls, 48 facets around", "3e-6",
+                  P + "FD_H03_radiation.md"),
+         Evidence(T + "test_radiation.py::test_rd10_nothing_is_lost", "analytic",
+                  "heat lost by a closed box in 4000 steps, over the heat of the block in it", "4.6e-15",
+                  P + "FD_H03_radiation.md"),
+         Evidence(T + "test_radiation.py::test_rd14_calculix", "external_solver",
+                  "temperatures of two plates with open sides against the cavity radiation of CalculiX, per cent of "
+                  "the drop", "0.12", P + "FD_H03_radiation.md"),
+         Evidence(T + "test_radiation.py::test_rd12_same_as_the_grid_and_scikit_fem", "external_solver",
+                  "irregular triangles that radiate to two surroundings against scikit-fem, kelvin", "8.5e-13",
+                  P + "FD_H03_radiation.md")),
+        "plane parts and solids, faces that see each other as flat facets",
+        "No experiment. An emissivity from a table is often 10 to 50 % off for a real surface; no mirrors, no colours, "
+        "no gas that takes part, no bodies of revolution whose faces see each other.",
+        (Source("howell_2010", "from memory"),)),
+    Claim(
+        "work_and_heat",
+        "A part and its heat are solved in one step: plastic and viscous work heats, heat strains, and what is pulled "
+        "gets colder. The energy closes to rounding for steps of any size, and in turns and together give one answer.",
+        "rho c T' = div(k grad T) + w - T alpha : sigma'; work + heat = change of (psi + rest + T alpha : sigma + "
+        "int rho c dT)",
+        P + "FD_H04_self_heating.md",
+        ("fixed_share_of_the_work", "small_strains", "constant_poisson"),
+        ("toporlogy.fem.mesh.self_heating", "toporlogy.solvers.fixed_point", "toporlogy.fem.mesh.history"),
+        (Evidence(T + "test_self_heating.py::test_tm1_pulled_and_colder", "analytic",
+                  "temperature of a cube that is pulled without exchange of heat, kelvin", "6e-14",
+                  P + "FD_H04_self_heating.md"),
+         Evidence(T + "test_self_heating.py::test_tm10_strip_that_yields_and_cools", "analytic",
+                  "rise of the temperature of a yielding strip between cold ends, 100 steps, per cent", "0.16",
+                  P + "FD_H04_self_heating.md"),
+         Evidence(T + "test_self_heating.py::test_tm14_layer_with_shorter_steps", "analytic",
+                  "layer under sudden pressure against the series of the coupled problem, 320 steps, per cent",
+                  "0.47", P + "FD_H04_self_heating.md"),
+         Evidence(T + "test_self_heating.py::test_tm15_orders_with_and_without_conduction", "mms",
+                  "order of the displacement of Q9 cells in a made-up solution", "2.97",
+                  P + "FD_H04_self_heating.md", ("Q9",)),
+         Evidence(T + "test_self_heating.py::test_tm7_both_ways_agree", "internal_oracle",
+                  "a plate with a hole that yields and is cooled: temperatures in turns and together", "9e-13",
+                  P + "FD_H04_self_heating.md")),
+        "small strains, stiffness and yield stress that do not depend on the temperature",
+        "The share of the plastic work that becomes heat is an input, 0.4 to 1 by the literature; no measured rise of "
+        "temperature was compared.",
+        (Source("taylor_quinney_1934", "not read"),)),
+    Claim(
         "airfoil_on_two_springs",
         "Divergence, flutter and the answer to a gust of an airfoil on two springs follow from the linear theory of a "
         "moving plate; how many motions grow is counted, and the edge of flutter does not depend on the sum of decays "

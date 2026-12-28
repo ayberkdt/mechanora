@@ -164,6 +164,29 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-ANDERSON-1965",
+  "aliases": [
+   "anderson_1965"
+  ],
+  "kind": "article",
+  "title": "Iterative procedures for nonlinear integral equations",
+  "authors": [
+   "D. G. Anderson"
+  ],
+  "year": 1965,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1145/321296.321305"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-ANDREASSEN-2011",
   "aliases": [
    "andreassen_2011"
@@ -4903,6 +4926,30 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-SIMO-MIEHE-1992",
+  "aliases": [
+   "simo_miehe_1992"
+  ],
+  "kind": "article",
+  "title": "Associative coupled thermoplasticity at finite strains: Formulation, numerical analysis and implementation",
+  "authors": [
+   "J. C. Simo",
+   "C. Miehe"
+  ],
+  "year": 1992,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/0045-7825(92)90170-O"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-SIMO-RIFAI-1990",
   "aliases": [
    "simo_rifai_1990"
@@ -5306,6 +5353,30 @@
   "edition": null,
   "identifiers": {
    "doi": "10.1002/nme.1620100602"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TAYLOR-QUINNEY-1934",
+  "aliases": [
+   "taylor_quinney_1934"
+  ],
+  "kind": "article",
+  "title": "The latent energy remaining in a metal after cold working",
+  "authors": [
+   "G. I. Taylor",
+   "H. Quinney"
+  ],
+  "year": 1934,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1098/rspa.1934.0004"
   },
   "license": null,
   "bibliographic_check": {
