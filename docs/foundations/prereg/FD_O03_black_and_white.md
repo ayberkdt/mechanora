@@ -43,7 +43,7 @@ Written after studies, not blind. Seen: a disc of radius 0.7 in triangles, area 
 | BW3 | the same: compliances of the two parts; their common area over their joint area | within 4 %; above 0.85 | two local optima of one problem |
 | BW3 | thinnest wall and narrowest gap, first percentile of the area | above 2.4 less one cell | a nominal size, one cell more or less (`robust.py`) |
 | BW4 | the part of BW3 in CalculiX: displacement at the load | 1e-3 | the same mesh |
-| BW5 | the drawn hook with a hole for a pin and a ring to keep | the ring is there, the load finds the pin, one piece, limit of the volume holds within 2 % | as BW3 |
+| BW5 | the drawn hook with a hole for a pin and a ring to keep | the ring is there, the load finds the pin, one piece, limit of the volume holds within 2 % | the volume as in BW3 |
 | BW6 | cantilever in space on hexahedra, walls of 3 cells: grey inside, one piece, volume, compliance against the densities | below 5 %; one; 3 %; 10 % | coarse cells |
 | BW7 | the example from the file: exit code 0; with `within` so small that the volume misses its limit: exit code 1; wrong keys | named errors | |
 
