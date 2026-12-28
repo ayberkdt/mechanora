@@ -134,10 +134,11 @@ def run(d: Demonstrator) -> None:
         d.put("doubtful counts", sum(not a.roots(float(u), RHO).certain for u in U))
         d.put("largest growth", np.nanmax(a.follow(RHO, U).p.real), "1/s")
     with d.stage("after a push"):
-        T = 2 * math.pi / f.omega
+        T, tip = 2 * math.pi / f.omega, int(np.argmax(model.shell.mesh.nodes[:, 1]))
+        push = 1e-3 * wing.s.on_all(wing.modes(6)[1])[6 * tip + 2]                         # 1 mNs across the tip
         t = np.linspace(0.0, 40 * T, 1601)
         for part, name in ((0.95, "push below"), (1.05, "push above")):
-            r = np.abs(a.response(part * f.speed, RHO, t, start=(np.full(6, 1e-3), np.zeros(6))).q)
+            r = np.abs(a.response(part * f.speed, RHO, t, start=(np.zeros(6), push)).q)
             d.put(name, r[1067:].max() / r[400:800].max())
     with d.stage("gust"):
         g = P["gust"]

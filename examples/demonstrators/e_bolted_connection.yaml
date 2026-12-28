@@ -21,6 +21,7 @@ targets:
   - {id: E6, what: "tension of the bolt when the plates have parted against the pull", value: tension apart, against: pull apart, within: 1.0e-6, reason: "nothing else carries it"}
   - {id: E7, what: "tension after the pull is let go against that before it", value: tension let go, against: preload, within: 0.02, reason: "only friction remembers the way"}
   - {id: E14, what: "the same in CalculiX; added after the first run had missed E7, before this was calculated", value: tension let go, against: tension let go in CalculiX, within: 0.02, reason: "is it friction, or our contact?"}
+  - {id: E15, what: "the joint without friction in CalculiX, contact between surfaces: largest difference of the displacements in four states; added to explain E9, its numbers were known", value: calculix displacement without friction, upper: 0.01, reason: "with friction that contact of the program stops"}
   - {id: E8, what: "share of the pull that the bolt feels against cells of 1.5 times the size", value: share felt, against: share felt coarser, within: 0.05, reason: "convergence"}
   - {id: E9, what: "displacements in CalculiX, tightened and pulled: largest difference over the largest", value: calculix displacement, upper: 0.03, reason: "its contact is a stiff spring, ours is not"}
   - {id: E10, what: "tension of the pulled bolt in CalculiX", value: tension pulled, against: tension pulled in CalculiX, within: 0.01, reason: "the same mesh, another contact"}

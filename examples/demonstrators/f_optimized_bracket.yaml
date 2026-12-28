@@ -33,7 +33,7 @@ part:
     optimizer: {type: gcmma, move: 0.1}
     schedule: {type: beta_continuation, beta_max: 16, every: 20}
     run: {max_iter: 200, tol: 0.002, feasibility_tol: 0.005}
-    post: [{type: returned_part, within: 0.03, rounds: 4, iterations: 40}]
+    post: [{type: returned_part, within: 0.03, rounds: 6, iterations: 40}]     # 4 rounds at first
   buckling: {type: buckling, load_factor: 3.0, n_modes: 2}                                               # under "down"
   other levels: [0.35, 0.65]                            # outline drawn a little outside and inside
 sizes:

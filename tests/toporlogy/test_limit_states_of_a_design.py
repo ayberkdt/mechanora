@@ -417,6 +417,26 @@ def _seen(part: Any, st: Study, x: np.ndarray) -> Any:
     return part
 
 
+def test_ls12_a_factor_may_rise_and_never_falls() -> None:
+    """Added with demonstrator F (docs/foundations/prereg/FD_V08_demonstrators.md): a factor that fell let the notch come back that it had closed."""
+    from toporlogy.optimization.responses import Volume
+    d = Domain((2, 1), 1.0)
+    use = _Load()
+    use.field, use.reset_scale = SimpleNamespace(factor=None), lambda: None                      # type: ignore[attr-defined]
+    s = Study(d, Elasticity(d, np.array([0, 1, 2, 3]), nu=NU), np.ones((d.ndof, 1)), Chain([Embed(d)]), SIMP(d), Volume(), [Constraint(use, 0.2)], GCMMA())
+    given, seen = [np.array([2.0, 1.0]), np.array([1.0, 1.0]), np.array([1.0, 3.0])], []
+
+    def measure(_: Any) -> dict[str, float]:
+        seen.append(use.field.factor)                                                            # type: ignore[attr-defined]
+        return {"use": 0.3 - 0.01 * len(seen)}
+    r = hold_on_the_part(s, measure, np.full(2, 0.9), rounds=4, within=0.01, draw=lambda st, x: _seen(SimpleNamespace(share=1.0), st, x),
+                         factors=lambda q, p: {"use": given[len(seen) - 1]}, max_iter=2)
+    want = [1.01 * np.array(q) for q in ([2.0, 1.0], [2.0, 1.0], [2.0, 3.0])]
+    print("LS12", seen[1:], r.best)
+    assert seen[0] is None and all(np.allclose(p, q, rtol=1e-12) for p, q in zip(seen[1:], want, strict=True))
+    assert r.best == 3 and use.field.factor is seen[3] and s.constraints[0].upper == 0.2          # type: ignore[attr-defined]
+
+
 def test_ls11_factors_at_the_place() -> None:
     """A field that the part exceeds at one place only: the cells there get the ratio, the others 1."""
     m: Any = MeshDomain(rectangle(10, 5, 10.0, 5.0, "Q4"))

@@ -21,9 +21,11 @@ densities: its outline is sharp, notches show on it, and grey cells are gone. So
 beside it, on one side or the other. What the part misses is therefore asked for again. A limit on the whole (a
 frequency, a buckling load) is divided by what the part has over what the densities had. A stress is corrected where it
 is: every value of the field gets the factor by which the part exceeds it next to that cell (:func:`local_factors`), so
-that the design changes at the notch and not everywhere. Then the design goes on from where it was, and a new part is
-drawn, until one holds what was asked for. This is no iteration that has to end, because another design has other
-notches. The result says whether a part was found.
+that the design changes at the notch and not everywhere. From round to round such a factor may rise and never falls: if
+it fell, the notch that it had closed would come back. Factors that only rise, up to a bound, come to rest. The price is
+a little weight at places that would no longer need their factor. Then the design goes on from where it was, and a new
+part is drawn, until one holds what was asked for. That one holds after a given number of rounds is not certain, because
+another design has other notches. The result says whether a part was found.
 
 :func:`measured_sizes` measures the thinnest wall and the narrowest gap of the part itself, by balls that fit in
 (:func:`~toporlogy.optimization.lengthscale.measure_lengthscale` on a fine picture of it). The formulation with an
@@ -243,11 +245,11 @@ def hold_on_the_part(study: Any, measure: Callable[[ReturnedPart], Mapping[str, 
     ``measure(part)``: the values of the constraints on the part, by their names in the study; constraints that it does
     not name keep their limits. ``rounds``: how many runs at most, ``within``: how far a limit may be missed, relative;
     the first part that holds ends the search. ``factors(result, part)``: by the names of constraints on an aggregated
-    local field, the factors for that field (:func:`local_factors`); those limits stay as they are and the others are
-    tightened. ``first``: a result of the study from which to go on instead of the first run, ``draw``: how the part is
-    made of a design. ``run`` goes to ``Study.run``; the second and later runs
-    start from the design before, with the continuation at its end, and ``later`` holds what is different in them, such
-    as fewer iterations."""
+    local field, the factors for that field (:func:`local_factors`), of which each place keeps the largest one that it
+    had; those limits stay as they are and the others are tightened. ``first``: a result of the study from which to go
+    on instead of the first run, ``draw``: how the part is made of a design. ``run`` goes to ``Study.run``; the second
+    and later runs start from the design before, with the continuation at its end, and ``later`` holds what is different
+    in them, such as fewer iterations."""
     if rounds < 1 or not within > 0.0 or not 0.0 < shrink <= 1.0:
         raise ValueError("rounds >= 1, within > 0 and 0 < shrink <= 1 are required")
     by_name = {c.key: c for c in study.constraints}
@@ -276,7 +278,8 @@ def hold_on_the_part(study: Any, measure: Callable[[ReturnedPart], Mapping[str, 
             local = {} if factors is None else dict(factors(r, part))
             for n, v in got.items():
                 if n in local:
-                    fields[n].factor = local[n] * (1.0 + within)          # aims at the middle of what is allowed
+                    want, before = local[n] * (1.0 + within), getattr(fields[n], "factor", None)  # mid of allowed
+                    fields[n].factor = want if before is None else np.maximum(want, before)
                     by_name[n].response.reset_scale()
                 else:
                     by_name[n].upper = asked[n] * (float(np.clip(had[n] / v, 0.5, 1.0)) if v > 0.0 else 1.0)

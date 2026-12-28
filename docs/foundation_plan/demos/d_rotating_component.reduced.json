@@ -1,0 +1,388 @@
+{
+ "name": "d_rotating_component",
+ "title": "D. Shaft with a disc: whirl, heat, stresses of the spin, relaxation",
+ "reduced": true,
+ "digest": "390c3004073fcc47",
+ "made with": {
+  "python": "3.11.18",
+  "numpy": "1.26.4",
+  "scipy": "1.12.0"
+ },
+ "targets": [
+  {
+   "id": "D1",
+   "what": "critical speed against a rigid disc on a shaft that bends beside it",
+   "reason": "the shaft gives way a little inside the disc",
+   "value": 1092.214695170146,
+   "unit": "rad/s",
+   "beside": 1132.406603537718,
+   "by": "closed form",
+   "off": -0.03549247085102625,
+   "limit": "within 0.05",
+   "verdict": "PASS"
+  },
+  {
+   "id": "D2",
+   "what": "speed at which the forward whirl meets the turning, from the motions at two rates",
+   "reason": "two eigenproblems of the same rotor",
+   "value": 1092.2147642680827,
+   "unit": "rad/s",
+   "beside": 1092.214695170146,
+   "by": "this library",
+   "off": 6.326406065682022e-08,
+   "limit": "within 0.001",
+   "verdict": "PASS"
+  },
+  {
+   "id": "D3",
+   "what": "forward tilting of the disc at nine tenths of the critical speed",
+   "reason": "as D1, with the gyroscope",
+   "value": 4731.894716129432,
+   "unit": "rad/s",
+   "beside": 4964.778552837837,
+   "by": "closed form",
+   "off": -0.046907195201141505,
+   "limit": "within 0.05",
+   "verdict": "PASS"
+  },
+  {
+   "id": "D4",
+   "what": "backward tilting there",
+   "reason": "as D3",
+   "value": 2915.6322367134017,
+   "unit": "rad/s",
+   "beside": 3171.254966204353,
+   "by": "closed form",
+   "off": -0.08060617396427883,
+   "limit": "within 0.05",
+   "verdict": "FAIL"
+  },
+  {
+   "id": "D5",
+   "what": "the four whirls in CalculiX: largest difference of a frequency",
+   "reason": "the same mesh, its own integration",
+   "value": 0.0013944569309222166,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.01",
+   "verdict": "PASS"
+  },
+  {
+   "id": "D6",
+   "what": "temperature of the shaft half way to the disc",
+   "reason": "heat flows along a bar",
+   "value": 137.96071371512892,
+   "unit": "K",
+   "beside": 137.93428401297595,
+   "by": "closed form",
+   "off": 0.00019161082643148752,
+   "limit": "within 0.005",
+   "verdict": "PASS"
+  },
+  {
+   "id": "D7",
+   "what": "heat that enters less heat that leaves",
+   "reason": "one linear system",
+   "value": 2.0436532387898248e-14,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1e-08",
+   "verdict": "PASS"
+  },
+  {
+   "id": "D8",
+   "what": "critical speed warm over cold, against the first-order change from the strain energy",
+   "reason": "the change is a few percent and its square is left out",
+   "value": 0.9567069249106476,
+   "unit": "",
+   "beside": 0.9579107688937293,
+   "by": "closed form",
+   "off": -0.0012567391683799833,
+   "limit": "within 0.005",
+   "verdict": "PASS"
+  },
+  {
+   "id": "D9",
+   "what": "stress in the middle of the spinning disc",
+   "reason": "a disc of a quarter of its radius in thickness is nearly thin",
+   "value": 7.494839863236379,
+   "unit": "MPa",
+   "beside": 7.460640000000001,
+   "by": "closed form",
+   "off": 0.004584038800475421,
+   "limit": "within 0.02",
+   "verdict": "PASS"
+  },
+  {
+   "id": "D10",
+   "what": "hoop stress at the rim of a disc that is warmer outside",
+   "reason": "as D9, temperature with the square of the radius",
+   "value": -125.66138687230173,
+   "unit": "MPa",
+   "beside": -126.0,
+   "by": "closed form",
+   "off": -0.002687405775383067,
+   "limit": "within 0.02",
+   "verdict": "PASS"
+  },
+  {
+   "id": "D11",
+   "what": "the disc in CalculiX, spin and heat: largest difference of the displacements over the largest",
+   "reason": "the same mesh, its own integration",
+   "value": 0.00015336124054741762,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.01",
+   "verdict": "PASS"
+  },
+  {
+   "id": "D12",
+   "what": "stress that is left after the hold",
+   "reason": "Norton's law integrated by hand",
+   "value": 132.7165635274501,
+   "unit": "MPa",
+   "beside": 132.44304582023395,
+   "by": "closed form",
+   "off": 0.0020651722823363805,
+   "limit": "within 0.01",
+   "verdict": "PASS"
+  },
+  {
+   "id": "D13",
+   "what": "critical speed on a coarser mesh",
+   "reason": "convergence",
+   "value": 1092.214695170146,
+   "unit": "rad/s",
+   "beside": 1093.1986487055449,
+   "by": "this library",
+   "off": -0.0009000683787563357,
+   "limit": "within 0.02",
+   "verdict": "PASS"
+  }
+ ],
+ "values": {
+  "cells": {
+   "value": 5630.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "cold shaft",
+   "error": null
+  },
+  "critical speed": {
+   "value": 1092.214695170146,
+   "unit": "rad/s",
+   "by": "this library",
+   "stage": "cold shaft",
+   "error": null
+  },
+  "critical speed by hand": {
+   "value": 1132.406603537718,
+   "unit": "rad/s",
+   "by": "closed form",
+   "stage": "cold shaft",
+   "error": null
+  },
+  "critical speed coarser": {
+   "value": 1093.1986487055449,
+   "unit": "rad/s",
+   "by": "this library",
+   "stage": "cold shaft",
+   "error": null
+  },
+  "crossing of the diagram": {
+   "value": 1092.2147642680827,
+   "unit": "rad/s",
+   "by": "this library",
+   "stage": "whirl",
+   "error": null
+  },
+  "tilting backward": {
+   "value": 2915.6322367134017,
+   "unit": "rad/s",
+   "by": "this library",
+   "stage": "whirl",
+   "error": null
+  },
+  "tilting backward by hand": {
+   "value": 3171.254966204353,
+   "unit": "rad/s",
+   "by": "closed form",
+   "stage": "whirl",
+   "error": null
+  },
+  "tilting forward": {
+   "value": 4731.894716129432,
+   "unit": "rad/s",
+   "by": "this library",
+   "stage": "whirl",
+   "error": null
+  },
+  "tilting forward by hand": {
+   "value": 4964.778552837837,
+   "unit": "rad/s",
+   "by": "closed form",
+   "stage": "whirl",
+   "error": null
+  },
+  "calculix whirl": {
+   "value": 0.0013944569309222166,
+   "unit": "",
+   "by": "another program",
+   "stage": "whirl in another program",
+   "error": null
+  },
+  "hottest place above the ends": {
+   "value": 304.704265209926,
+   "unit": "K",
+   "by": "this library",
+   "stage": "warm shaft",
+   "error": null
+  },
+  "heat balance": {
+   "value": 2.0436532387898248e-14,
+   "unit": "",
+   "by": "this library",
+   "stage": "warm shaft",
+   "error": null
+  },
+  "shaft temperature": {
+   "value": 137.96071371512892,
+   "unit": "K",
+   "by": "this library",
+   "stage": "warm shaft",
+   "error": null
+  },
+  "shaft temperature by hand": {
+   "value": 137.93428401297595,
+   "unit": "K",
+   "by": "closed form",
+   "stage": "warm shaft",
+   "error": null
+  },
+  "softest cell": {
+   "value": 0.8782637866406406,
+   "unit": "",
+   "by": "this library",
+   "stage": "warm shaft",
+   "error": null
+  },
+  "warm over cold": {
+   "value": 0.9567069249106476,
+   "unit": "",
+   "by": "this library",
+   "stage": "warm shaft",
+   "error": null
+  },
+  "warm over cold by energy": {
+   "value": 0.9579107688937293,
+   "unit": "",
+   "by": "closed form",
+   "stage": "warm shaft",
+   "error": null
+  },
+  "spin stress": {
+   "value": 7.494839863236379,
+   "unit": "MPa",
+   "by": "this library",
+   "stage": "disc",
+   "error": null
+  },
+  "spin stress by hand": {
+   "value": 7.460640000000001,
+   "unit": "MPa",
+   "by": "closed form",
+   "stage": "disc",
+   "error": null
+  },
+  "warm stress": {
+   "value": -125.66138687230173,
+   "unit": "MPa",
+   "by": "this library",
+   "stage": "disc",
+   "error": null
+  },
+  "warm stress by hand": {
+   "value": -126.0,
+   "unit": "MPa",
+   "by": "closed form",
+   "stage": "disc",
+   "error": null
+  },
+  "calculix disc": {
+   "value": 0.00015336124054741762,
+   "unit": "",
+   "by": "another program",
+   "stage": "disc in another program",
+   "error": null
+  },
+  "relaxed stress": {
+   "value": 132.7165635274501,
+   "unit": "MPa",
+   "by": "this library",
+   "stage": "hold",
+   "error": null
+  },
+  "relaxed stress by hand": {
+   "value": 132.44304582023395,
+   "unit": "MPa",
+   "by": "closed form",
+   "stage": "hold",
+   "error": null
+  }
+ },
+ "stages": [
+  {
+   "stage": "cold shaft",
+   "seconds": 28.3,
+   "left out": ""
+  },
+  {
+   "stage": "whirl",
+   "seconds": 16.9,
+   "left out": ""
+  },
+  {
+   "stage": "whirl in another program",
+   "seconds": 11.3,
+   "left out": ""
+  },
+  {
+   "stage": "warm shaft",
+   "seconds": 9.0,
+   "left out": ""
+  },
+  {
+   "stage": "disc",
+   "seconds": 0.0,
+   "left out": ""
+  },
+  {
+   "stage": "disc in another program",
+   "seconds": 0.2,
+   "left out": ""
+  },
+  {
+   "stage": "hold",
+   "seconds": 0.3,
+   "left out": ""
+  }
+ ],
+ "assumed": [
+  "A made-up part and made-up loads: no real machine, no operating advice.",
+  "Bearings that are stiff and the same in all directions; no oil film, no losses inside the shaft.",
+  "The law of the creep is made up: its numbers belong to no steel.",
+  "Young's modulus falls in a straight line with the temperature; Poisson's ratio, conductivity and expansion stay."
+ ],
+ "open": [
+  "A service cycle with heating, holding and cooling, and its lives: one hold at constant length only.",
+  "Uneven bearings and shafts, films of oil, cracks: fem/rotating.py has them, they are not shown here.",
+  "Measured whirl, temperatures or creep of such a part: nothing here is validated."
+ ],
+ "verdict": "FAIL"
+}

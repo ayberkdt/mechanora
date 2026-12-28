@@ -1,0 +1,357 @@
+{
+ "name": "c_sandwich_panel",
+ "title": "C. Sandwich panel: bent, warmed, pressed, shaken, heard",
+ "reduced": true,
+ "digest": "0c943f123cb2a930",
+ "made with": {
+  "python": "3.11.18",
+  "numpy": "1.26.4",
+  "scipy": "1.12.0"
+ },
+ "targets": [
+  {
+   "id": "C1",
+   "what": "deflection under an even pressure, layers drawn one by one, against bending and shear by hand",
+   "reason": "the faces also bend for themselves at the ends",
+   "value": 8.344990981778076e-05,
+   "unit": "m",
+   "beside": 8.359777820180743e-05,
+   "by": "closed form",
+   "off": -0.0017688075832554828,
+   "limit": "within 0.02",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C2",
+   "what": "the same mesh in CalculiX: largest difference of the displacements",
+   "reason": "seven digits are printed",
+   "value": 6.020366142387598e-08,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1e-05",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C3",
+   "what": "deflection with one warm face",
+   "reason": "the core hardly stretches",
+   "value": 0.0018129453681811844,
+   "unit": "m",
+   "beside": 0.0018208333333333334,
+   "by": "closed form",
+   "off": -0.004332063241454853,
+   "limit": "within 0.02",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C4",
+   "what": "first natural frequency",
+   "reason": "rotary inertia is left out by hand",
+   "value": 234.5597419423834,
+   "unit": "Hz",
+   "beside": 234.55562359448672,
+   "by": "closed form",
+   "off": 1.7558086365943026e-05,
+   "limit": "within 0.02",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C5",
+   "what": "third natural frequency",
+   "reason": "rotary inertia is left out by hand",
+   "value": 988.4019024592698,
+   "unit": "Hz",
+   "beside": 986.3059402480408,
+   "by": "closed form",
+   "off": 0.0021250629502462814,
+   "limit": "within 0.03",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C6",
+   "what": "buckling load of the panel pressed on its faces",
+   "reason": "Engesser's formula with the shear of the core",
+   "value": 377743.2516707411,
+   "unit": "N/m",
+   "beside": 379612.74986260984,
+   "by": "closed form",
+   "off": -0.004924750795502364,
+   "limit": "within 0.02",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C7",
+   "what": "square of the first frequency at half of that load over the one without load",
+   "reason": "a straight line for equal shapes",
+   "value": 0.5001282512127471,
+   "unit": "",
+   "beside": 0.5,
+   "by": "closed form",
+   "off": 0.0002565024254941317,
+   "limit": "within 0.03",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C8",
+   "what": "load at which the faces of a short piece wrinkle, drawn layers against the formula of the library",
+   "reason": "0.1 to 2.5 percent in three dimensions (SD5)",
+   "value": 841176.0204098659,
+   "unit": "N/m",
+   "beside": 848983.3759334827,
+   "by": "this library",
+   "off": -0.009196122968877174,
+   "limit": "within 0.05",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C9",
+   "what": "sound through the panel, drawn layers against one beam with the same stiffness: largest difference",
+   "reason": "the plan asks for 1 dB",
+   "value": 0.24523084572618714,
+   "unit": "dB",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C10",
+   "what": "power that arrives less what is thrown back, let through and lost in the panel, over the first",
+   "reason": "one linear system",
+   "value": 1.839798313696406e-10,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1e-06",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C11",
+   "what": "deflection with half as many cells",
+   "reason": "convergence",
+   "value": 8.344990981778076e-05,
+   "unit": "m",
+   "beside": 8.34498216238053e-05,
+   "by": "this library",
+   "off": 1.0568503772123705e-06,
+   "limit": "within 0.01",
+   "verdict": "PASS"
+  }
+ ],
+ "values": {
+  "deflection": {
+   "value": 8.344990981778076e-05,
+   "unit": "m",
+   "by": "this library",
+   "stage": "bent",
+   "error": null
+  },
+  "deflection coarser": {
+   "value": 8.34498216238053e-05,
+   "unit": "m",
+   "by": "this library",
+   "stage": "bent",
+   "error": null
+  },
+  "deflection by hand": {
+   "value": 8.359777820180743e-05,
+   "unit": "m",
+   "by": "closed form",
+   "stage": "bent",
+   "error": null
+  },
+  "share of it by the shear of the core": {
+   "value": 0.4407781325647911,
+   "unit": "",
+   "by": "closed form",
+   "stage": "bent",
+   "error": null
+  },
+  "calculix difference": {
+   "value": 6.020366142387598e-08,
+   "unit": "",
+   "by": "another program",
+   "stage": "another program",
+   "error": null
+  },
+  "warm deflection": {
+   "value": 0.0018129453681811844,
+   "unit": "m",
+   "by": "this library",
+   "stage": "one warm face",
+   "error": null
+  },
+  "warm deflection by hand": {
+   "value": 0.0018208333333333334,
+   "unit": "m",
+   "by": "closed form",
+   "stage": "one warm face",
+   "error": null
+  },
+  "frequency 1": {
+   "value": 234.5597419423834,
+   "unit": "Hz",
+   "by": "this library",
+   "stage": "modes",
+   "error": null
+  },
+  "frequency 1 by hand": {
+   "value": 234.55562359448672,
+   "unit": "Hz",
+   "by": "closed form",
+   "stage": "modes",
+   "error": null
+  },
+  "frequency 2": {
+   "value": 612.6685080654962,
+   "unit": "Hz",
+   "by": "this library",
+   "stage": "modes",
+   "error": null
+  },
+  "frequency 2 by hand": {
+   "value": 612.9623518965786,
+   "unit": "Hz",
+   "by": "closed form",
+   "stage": "modes",
+   "error": null
+  },
+  "frequency 3": {
+   "value": 988.4019024592698,
+   "unit": "Hz",
+   "by": "this library",
+   "stage": "modes",
+   "error": null
+  },
+  "frequency 3 by hand": {
+   "value": 986.3059402480408,
+   "unit": "Hz",
+   "by": "closed form",
+   "stage": "modes",
+   "error": null
+  },
+  "buckling": {
+   "value": 377743.2516707411,
+   "unit": "N/m",
+   "by": "this library",
+   "stage": "pressed",
+   "error": null
+  },
+  "buckling by hand": {
+   "value": 379612.74986260984,
+   "unit": "N/m",
+   "by": "closed form",
+   "stage": "pressed",
+   "error": null
+  },
+  "softening": {
+   "value": 0.5001282512127471,
+   "unit": "",
+   "by": "this library",
+   "stage": "pressed",
+   "error": null
+  },
+  "wrinkling": {
+   "value": 841176.0204098659,
+   "unit": "N/m",
+   "by": "this library",
+   "stage": "wrinkled",
+   "error": null
+  },
+  "wrinkling by formula": {
+   "value": 848983.3759334827,
+   "unit": "N/m",
+   "by": "this library",
+   "stage": "wrinkled",
+   "error": null
+  },
+  "wavelength by formula": {
+   "value": 0.418879020478639,
+   "unit": "m",
+   "by": "this library",
+   "stage": "wrinkled",
+   "error": null
+  },
+  "sound that the panel keeps back, least": {
+   "value": 3.8076379543289423,
+   "unit": "dB",
+   "by": "this library",
+   "stage": "heard",
+   "error": null
+  },
+  "sound that the panel keeps back, most": {
+   "value": 32.67766253480332,
+   "unit": "dB",
+   "by": "this library",
+   "stage": "heard",
+   "error": null
+  },
+  "loss difference": {
+   "value": 0.24523084572618714,
+   "unit": "dB",
+   "by": "this library",
+   "stage": "heard",
+   "error": null
+  },
+  "power balance": {
+   "value": 1.839798313696406e-10,
+   "unit": "",
+   "by": "this library",
+   "stage": "heard",
+   "error": null
+  }
+ },
+ "stages": [
+  {
+   "stage": "bent",
+   "seconds": 0.1,
+   "left out": ""
+  },
+  {
+   "stage": "another program",
+   "seconds": 0.2,
+   "left out": ""
+  },
+  {
+   "stage": "one warm face",
+   "seconds": 0.1,
+   "left out": ""
+  },
+  {
+   "stage": "modes",
+   "seconds": 0.1,
+   "left out": ""
+  },
+  {
+   "stage": "pressed",
+   "seconds": 0.5,
+   "left out": ""
+  },
+  {
+   "stage": "wrinkled",
+   "seconds": 1.0,
+   "left out": ""
+  },
+  {
+   "stage": "heard",
+   "seconds": 5.3,
+   "left out": ""
+  }
+ ],
+ "assumed": [
+  "All numbers of the materials are round and belong to no product: aluminium faces, a foam that is the same in all directions.",
+  "Plane strain: a panel that is long in the third direction. The faces are glued without a layer of glue.",
+  "A loss factor of 2 percent for the whole panel is a guess. The sound arrives at a right angle."
+ ],
+ "open": [
+  "An oriented honeycomb and its dimples: examples/foundations/composite_panel.py has one; the core here is a foam.",
+  "Debonded faces and their growth: FD_L03 has a delamination model for layers, not for a soft core.",
+  "Strength of this panel: no strength follows from a stiffness, and no allowable is given here.",
+  "Measured bending stiffness, damping and loss of a panel like this: nothing here is validated."
+ ],
+ "verdict": "PASS"
+}

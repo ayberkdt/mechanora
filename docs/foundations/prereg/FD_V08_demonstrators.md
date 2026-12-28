@@ -35,9 +35,11 @@ Task V08 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G6). The
 | ID | Check | Limit | Reason |
 |---|---|---|---|
 | E14 | tension of the bolt after the pull was let go, in CalculiX | 2 % | E7 was missed: friction, or our contact? |
+| E15 | the joint without friction in CalculiX with its contact between surfaces; **not** before its first run: added to explain E9 | 1 % | the two had been seen to differ by 1.4 % on the coarse and 0.8 % on the fine mesh |
 | VD4 | a bearing on nodes that are not spread evenly around the axis does not feel the turning, and the body keeps two free motions; critical speed beside that with all nodes (`test_rotating.py`, RO11) | 1e-13; 2 % | in D the plain mean of an irregular mesh lay beside the axis and was taken for a support |
 | VD6 | base motion of a part with a face that moves rigidly with a mass at a point: all modes against the whole matrices (`test_base_motion.py`, BM10) | 1e-9 | in A the box stood still beside its base; A7 had compared 0 with 0 and passed, which the report does not allow any more (VD1) |
 | VD7 | a joint with friction 0.1, on which Newton's method goes round, has a state in balance within the cone of friction; two blocks solved with the slower method that takes over then and without it (`test_touching.py`, TF11) | 1e-9; 1e-8 | in E the states with friction 0.1 and 0.2 were refused |
+| VD8 | the factors that correct a stress on the part may rise and never fall (`test_limit_states_of_a_design.py`, LS12) | 1e-12 | in F the notches came back every second round, and the round that held was luck: with other versions of NumPy and SciPy it was another one, or none |
 | VD5 | a bolted joint with friction whose pull is let go again has a state in balance (`test_connections.py`, BJ12) | 1e-8 | in E the contact was refused: only the loads said what counts as small, and they had come back to nothing |
 
 ## Changed after the first run
@@ -46,6 +48,8 @@ The files of C and D are as they were committed. Three others had to change; wha
 
 - **A**: CalculiX is handed no bodies at points, so A3 compares the sheet without its box.
 - **B**: the gust is on the same plies without sweep. The library has gusts only for strips that all meet one at once. This wing gives way at a lower speed than the one it was designed for; at first it was flown at 24 m/s, where it flutters, and B12 was missed by 25 %. Now it flies at 0.8 of its own critical speed.
+- **B**, later: the push is now an impulse across the tip. The one before was 0.001 in every mode, whose signs are those of the eigenvalue solver, so that another version of SciPy pushed another way.
+- **F**, later: six rounds in place of four, and factors that do not fall (VD8).
 - **F**: the part itself. The first bracket was loaded along its right edge, which the design left grey, and the drawing had no face for the load. Now a second hole with a ring of metal takes it. Buckling is asked of the finished part only, and the limit on the compliance is 45, not 100.
 
 No limit was changed, and no target was taken out.

@@ -485,7 +485,8 @@ part had 1.48 times the stress that was allowed. So the limits of a design are a
 - **The part.** `post: [{type: returned_part}]` cuts it out of the mesh along the outline of the design, with the loads
   and supports of the file on faces of the same names, and calculates every limit on cells that are halved until the
   values change by less than `within`. The last value plus its last change is held against the limit. With `rounds` the
-  design goes on with stresses that are corrected where the part broke a limit; the beam needs one such round.
+  design goes on with stresses that are corrected where the part broke a limit, and it keeps every correction. The beam
+  needs one such round, the bracket among the six parts below three.
 - **Why a run ended.** `run: {kkt_tol: 1.0e-4}` stops at the conditions of an optimum instead of at a small step.
   `summary.json` says which of the two it was, that the count of iterations ran out, or that the constraints cannot be
   met together.
@@ -1066,12 +1067,13 @@ Three categories are kept apart, as in 08 of the research plan:
 ## Known limitations
 
 - **Geometry of the analysis.** The full optimisation runs on the regular grid (undistorted square/cube elements).
-  On a general mesh (`domain.type: mesh`) a config can ask for compliance, volume, stress, buckling and the lowest
-  frequency, on a flat-facet shell (`shell`) only for compliance with a volume constraint. Both have a density filter and
-  no projection, so designs stay grey; robust, connectivity, schedule, other responses and other post steps are refused,
-  and the shell filter measures a straight 3-D distance, not a distance on the surface. Laminated shells (`laminate`) are
-  designed by thickness and angle, not by density. Quadratic cells and load
-  histories on a mesh are Python only. Incompatible
+  On a general mesh (`domain.type: mesh`) a config can ask for compliance, volume, stress, fatigue, buckling and the
+  lowest frequency, with a density filter, a projection, a robust set and their continuation; connectivity,
+  manufacturing ties, other responses and other post steps are refused. A flat-facet shell (`shell`) takes compliance
+  with a volume constraint and a density filter only, so its designs stay grey, and that filter measures a straight 3-D
+  distance, not a distance on the surface. Laminated shells (`laminate`) are
+  designed by thickness and angle, not by density. Load histories as responses
+  of a mesh are Python only. Incompatible
   modes do not remove volumetric locking in 3-D on the tested mesh (H8IM error 0.72 at ν = 0.4999); use the
   Taylor–Hood elements or the general mesh there.
 - **Analysis of a part** ([details](docs/foundations/PART_ANALYSIS.md)). Contact in `analyse` is that of elastic parts
@@ -1119,9 +1121,9 @@ Three categories are kept apart, as in 08 of the research plan:
     the optimiser's constraint slightly violated (1.008–1.029), and with the integration-point maximum the regional
     + robust run exceeds the limit (1.28). One mesh, one problem, singular corner.
 - **Buckling.**
-  - The buckling response in the optimiser is linear bifurcation only. The imperfect path (`solvers.imperfection`)
-    is an analysis on a given design: no response, no YAML entry, one mode-shaped load imperfection, no geometric
-    (distorted mesh) imperfection.
+  - The buckling response of a config is linear bifurcation only. The load at which a part with a crooked shape gives
+    way is a response in Python (`optimization.collapse`): elastic parts, dead loads, the first maximum of the path.
+    Yielding on the way is compared with a limit on the strain, not calculated.
   - A 2-D plane model cannot buckle out of its plane.
   - Plain elasticity and thermal stress (`thermoelastic`, `thermomechanical`; the factor multiplies the loads and the
     temperature difference together).
@@ -1183,7 +1185,9 @@ Three categories are kept apart, as in 08 of the research plan:
     the same damping for all modes; at corners the two bounds close slowly. The inequalities are proven, the arithmetic
     is double precision with margins, not interval arithmetic. In space a gap takes 200 to 700 solutions, a quarter of
     an hour to an hour for 6 x 6 x 6 voxels.
-  - Not started: aeroelasticity, vibration with contact in a band of frequencies
+  - Wings: thin, in air without viscosity and shocks, in Python only; a gust only where all strips of the wing meet it
+    at once. No measured flutter speed was compared but that of AGARD 445.6, from extracts.
+  - Not started: vibration with contact in a band of frequencies
     ([list](docs/structural_dynamics/DEVELOPMENT_ROADMAP.md)); parts in contact move in time only.
 - **Coupled and transient physics.** Thermoelasticity is one-way (temperature → displacement). Transient heat and
   Newmark dynamics keep the whole time history in the autograd graph by default; `checkpoint_every: m` keeps only
@@ -1199,7 +1203,7 @@ Three categories are kept apart, as in 08 of the research plan:
   - OC and SiMPL take volume-like constraints (∂g/∂x ≥ 0) that need no state solve. With several, the multipliers
     are found one coordinate at a time (non-linear Gauss–Seidel): no convergence proof, and exhausted cycles are
     counted in `n_unconverged`. Tested on two region volumes of one MBB mesh.
-- **Not provided:** design with contact or damage, post-buckling design (the imperfect path is an analysis),
+- **Not provided:** design with contact or damage, design beyond the largest load,
   de-homogenisation of rank-n laminates (graded lattices are exported), IGES or a
   STEP of smooth (NURBS) surfaces. The STEP output is a faceted B-rep (coplanar triangles merge into one flat face; a
   curved region stays one face per triangle, about 330 bytes per triangle) and refuses a part with an inner cavity; it

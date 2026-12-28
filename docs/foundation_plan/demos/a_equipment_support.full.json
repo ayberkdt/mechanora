@@ -1,0 +1,420 @@
+{
+ "name": "a_equipment_support",
+ "title": "A. Support of an instrument box: static, shaken, tired, lighter",
+ "reduced": false,
+ "digest": "7eacdfc29e8a097b",
+ "made with": {
+  "python": "3.11.18",
+  "numpy": "1.26.4",
+  "scipy": "1.12.0"
+ },
+ "targets": [
+  {
+   "id": "A1",
+   "what": "15 g along each axis: largest stress times 1.25 over the yield stress",
+   "reason": "A-basis yield stress of the record; the error of the mesh is added",
+   "value": 0.060142435005279174,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A2",
+   "what": "reactions against mass times acceleration, worst axis",
+   "reason": "equilibrium",
+   "value": 4.473310610819681e-12,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1e-09",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A3",
+   "what": "the sheet without the box in CalculiX, static and natural frequencies on the same mesh: 1 where they agree",
+   "reason": "crosscheck: seven digits",
+   "value": 1.0,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at least 1",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A4",
+   "what": "mass that the modes below 10 kHz carry, least of three axes",
+   "reason": "the usual 90 percent rule",
+   "value": 0.9416806563408002,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at least 0.9",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A5",
+   "what": "first frequency on cells of 1.5 times the size",
+   "reason": "convergence",
+   "value": 216.61882377139412,
+   "unit": "Hz",
+   "beside": 216.90075254205908,
+   "by": "this library",
+   "off": -0.0012998054057479225,
+   "limit": "within 0.02",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A6",
+   "what": "answer of the box in 20 to 2000 Hz: reduced to 6 + 6 unknowns against all, largest difference over the peak",
+   "reason": "modes above twice the band are left out",
+   "value": 3.956858460779434e-06,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.01",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A7",
+   "what": "acceleration of the box by its first mode against Miles' formula",
+   "reason": "Miles takes a flat spectrum up to infinity",
+   "value": 8.04302510130514,
+   "unit": "g",
+   "beside": 8.051793356745478,
+   "by": "closed form",
+   "off": -0.0010889816779751094,
+   "limit": "within 0.1",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A8",
+   "what": "shock: largest acceleration of the box in time against the sum of the shock spectra",
+   "reason": "the absolute sum is an upper bound",
+   "value": 49.6810060460527,
+   "unit": "g",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 50.4028",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A9",
+   "what": "damage of the random load, three axes, over 1",
+   "reason": "a factor of 4 on the time; Dirlik's formula",
+   "value": 1.420292111214175e-09,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.25",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A10",
+   "what": "lightest support with a first frequency of 120 Hz and the static index: mass over the first design",
+   "reason": "the first design was not made for it",
+   "value": 0.44238794314575397,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.95",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A11",
+   "what": "its first frequency on the finer mesh over 120 Hz",
+   "reason": "convergence",
+   "value": 0.9977183903297059,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at least 0.99",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A12",
+   "what": "its static index and its random damage on the finer mesh, the larger",
+   "reason": "all limits again on the design that is returned",
+   "value": 0.18540122098760015,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A13",
+   "what": "an even thinner wall of the first width with the same first frequency: its mass over that of the design",
+   "reason": "otherwise nothing was gained by the second variable",
+   "value": 1.4616092700152505,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at least 1",
+   "verdict": "PASS"
+  }
+ ],
+ "values": {
+  "largest static stress": {
+   "value": 11.610689786683476,
+   "unit": "MPa",
+   "by": "this library",
+   "stage": "static",
+   "error": 1.8253809389453044
+  },
+  "static index": {
+   "value": 0.060142435005279174,
+   "unit": "",
+   "by": "this library",
+   "stage": "static",
+   "error": 0.009455325781445431
+  },
+  "mass of the sheet": {
+   "value": 302.0166463401123,
+   "unit": "g",
+   "by": "this library",
+   "stage": "static",
+   "error": null
+  },
+  "reaction error": {
+   "value": 4.473310610819681e-12,
+   "unit": "",
+   "by": "this library",
+   "stage": "static",
+   "error": null
+  },
+  "agrees in CalculiX": {
+   "value": 1.0,
+   "unit": "",
+   "by": "another program",
+   "stage": "another program",
+   "error": null
+  },
+  "first frequency": {
+   "value": 216.61882377139412,
+   "unit": "Hz",
+   "by": "this library",
+   "stage": "modes",
+   "error": null
+  },
+  "frequency 2": {
+   "value": 843.536245555831,
+   "unit": "Hz",
+   "by": "this library",
+   "stage": "modes",
+   "error": null
+  },
+  "frequency 3": {
+   "value": 1989.6751029805462,
+   "unit": "Hz",
+   "by": "this library",
+   "stage": "modes",
+   "error": null
+  },
+  "frequency 4": {
+   "value": 2704.1395077446277,
+   "unit": "Hz",
+   "by": "this library",
+   "stage": "modes",
+   "error": null
+  },
+  "carried mass": {
+   "value": 0.9416806563408002,
+   "unit": "",
+   "by": "this library",
+   "stage": "modes",
+   "error": null
+  },
+  "first frequency coarser": {
+   "value": 216.90075254205908,
+   "unit": "Hz",
+   "by": "this library",
+   "stage": "modes",
+   "error": null
+  },
+  "unknowns of all": {
+   "value": 4218.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "reduced model",
+   "error": null
+  },
+  "unknowns of the reduced one": {
+   "value": 12.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "reduced model",
+   "error": null
+  },
+  "reduced difference": {
+   "value": 3.956858460779434e-06,
+   "unit": "",
+   "by": "this library",
+   "stage": "reduced model",
+   "error": null
+  },
+  "acceleration of the box along x, rms": {
+   "value": 12.337591387945041,
+   "unit": "g",
+   "by": "this library",
+   "stage": "shaken",
+   "error": null
+  },
+  "acceleration of the box along y, rms": {
+   "value": 15.82392686052403,
+   "unit": "g",
+   "by": "this library",
+   "stage": "shaken",
+   "error": null
+  },
+  "acceleration of the box along z, rms": {
+   "value": 22.040385248628795,
+   "unit": "g",
+   "by": "this library",
+   "stage": "shaken",
+   "error": null
+  },
+  "first mode rms": {
+   "value": 8.04302510130514,
+   "unit": "g",
+   "by": "this library",
+   "stage": "shaken",
+   "error": null
+  },
+  "miles rms": {
+   "value": 8.051793356745478,
+   "unit": "g",
+   "by": "closed form",
+   "stage": "shaken",
+   "error": null
+  },
+  "shock in time": {
+   "value": 49.6810060460527,
+   "unit": "g",
+   "by": "this library",
+   "stage": "shaken",
+   "error": null
+  },
+  "shock by the sum of spectra": {
+   "value": 50.4028446748956,
+   "unit": "g",
+   "by": "this library",
+   "stage": "shaken",
+   "error": null
+  },
+  "random damage": {
+   "value": 1.420292111214175e-09,
+   "unit": "",
+   "by": "this library",
+   "stage": "shaken",
+   "error": null
+  },
+  "designs looked at": {
+   "value": 42.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "lighter",
+   "error": null
+  },
+  "thickness": {
+   "value": 6.370386381295884,
+   "unit": "mm",
+   "by": "this library",
+   "stage": "lighter",
+   "error": null
+  },
+  "height": {
+   "value": 50.00000000002339,
+   "unit": "mm",
+   "by": "this library",
+   "stage": "lighter",
+   "error": null
+  },
+  "lighter mass": {
+   "value": 0.44238794314575397,
+   "unit": "",
+   "by": "this library",
+   "stage": "lighter",
+   "error": null
+  },
+  "lighter frequency": {
+   "value": 0.9977183903297059,
+   "unit": "",
+   "by": "this library",
+   "stage": "lighter",
+   "error": null
+  },
+  "lighter index": {
+   "value": 0.18540122098760015,
+   "unit": "",
+   "by": "this library",
+   "stage": "lighter",
+   "error": null
+  },
+  "baseline mass": {
+   "value": 1.4616092700152505,
+   "unit": "",
+   "by": "this library",
+   "stage": "lighter",
+   "error": null
+  }
+ },
+ "stages": [
+  {
+   "stage": "static",
+   "seconds": 15.5,
+   "left out": ""
+  },
+  {
+   "stage": "another program",
+   "seconds": 15.1,
+   "left out": ""
+  },
+  {
+   "stage": "modes",
+   "seconds": 7.8,
+   "left out": ""
+  },
+  {
+   "stage": "reduced model",
+   "seconds": 171.6,
+   "left out": ""
+  },
+  {
+   "stage": "shaken",
+   "seconds": 4.4,
+   "left out": ""
+  },
+  {
+   "stage": "lighter",
+   "seconds": 85.4,
+   "left out": ""
+  }
+ ],
+ "assumed": [
+  "The foot is glued to something that does not give way; bolts are not in this model (demonstrator E has one).",
+  "The box is a rigid body with a mass and three moments of inertia, its cables have no stiffness.",
+  "2 % damping in every mode is a guess, and every number of the dynamics goes with it.",
+  "The line of the load cycles is made up. The strengths of the record are A-basis values of a superseded handbook."
+ ],
+ "open": [
+  "The box in CalculiX: execution/calculix.py hands over no bodies at points, so the sheet alone is compared. Changed after the first run, which said so.",
+  "Loads and spectra are made up; no test level of a launcher was used.",
+  "Preload and slip of the bolts under vibration: not calculated together with the modes.",
+  "Six axes at once: the three translations are shaken one after the other, rotations of the base are left out.",
+  "No measured modes, damping or lives of this part exist: nothing here is validated."
+ ],
+ "verdict": "PASS"
+}
