@@ -1,0 +1,122 @@
+SB1 100.0 200.0 0.0 -0.11783759742456634 by shear 0.8457290764470843
+FSB1 1000.0 200.0 0.0 -0.05126161259547335 by shear 0.3638675060041104
+FSB1 100.0 400.0 0.0 -0.04094098033614968 by shear 0.5781526477009273
+SB2 0.999462832375414 -1.0000003577865901 -0.9999996605478979
+FSB1 1000.0 400.0 0.0 -0.010194237888145885 by shear 0.12510927693261326
+SB2 1.0013446445849492 -0.9999998598492738 -1.0000001478388059
+FSB1 100.0 400.0 160.0 -0.020763405530285328 by shear 0.5093895633524445
+SB2 0.9994583482891604 -1.0000502130027435 -0.999949804811413
+FSB1 1000.0 400.0 160.0 -0.005408165891647609 by shear 0.09774429290273133
+SB2 1.001344639546528 -1.0000657687170156 -0.9999342382837206
+FFF.F.
+=================================== FAILURES ===================================
+_____________________ test_sb1_stiffness[200.0-0.0-100.0] ______________________
+tests/toporlogy/test_sandwich_beam.py:74: in test_sb1_stiffness
+    assert beam.stiffness(test) == pytest.approx(k, rel=0.05)
+E   assert 430.78612692916175 == 488.32972893823285 ± 24.4165
+E
+E     comparison failed
+E     Obtained: 430.78612692916175
+E     Expected: 488.32972893823285 ± 24.4165
+_____________________ test_sb1_stiffness[200.0-0.0-1000.0] _____________________
+tests/toporlogy/test_sandwich_beam.py:74: in test_sb1_stiffness
+    assert beam.stiffness(test) == pytest.approx(k, rel=0.05)
+E   assert 1845.0386855856775 == 1944.7286102053579 ± 97.2364
+E
+E     comparison failed
+E     Obtained: 1845.0386855856775
+E     Expected: 1944.7286102053579 ± 97.2364
+_____________________ test_sb1_stiffness[400.0-0.0-100.0] ______________________
+tests/toporlogy/test_sandwich_beam.py:89: in test_sb1_stiffness
+    assert low / N[0] == pytest.approx(1.0, rel=0.03) and top / N[1] == pytest.approx(1.0, rel=0.03)
+E   assert (np.float64(-1...0003577865901) == 1.0 ± 0.03
+E
+E     comparison failed
+E     Obtained: -1.0000003577865901
+E     Expected: 1.0 ± 0.03)
+_____________________ test_sb1_stiffness[400.0-0.0-1000.0] _____________________
+tests/toporlogy/test_sandwich_beam.py:89: in test_sb1_stiffness
+    assert low / N[0] == pytest.approx(1.0, rel=0.03) and top / N[1] == pytest.approx(1.0, rel=0.03)
+E   assert (np.float64(-0...9998598492738) == 1.0 ± 0.03
+E
+E     comparison failed
+E     Obtained: -0.9999998598492738
+E     Expected: 1.0 ± 0.03)
+____________________ test_sb1_stiffness[400.0-160.0-100.0] _____________________
+tests/toporlogy/test_sandwich_beam.py:89: in test_sb1_stiffness
+    assert low / N[0] == pytest.approx(1.0, rel=0.03) and top / N[1] == pytest.approx(1.0, rel=0.03)
+E   assert (np.float64(-1...0502130027435) == 1.0 ± 0.03
+E
+E     comparison failed
+E     Obtained: -1.0000502130027435
+E     Expected: 1.0 ± 0.03)
+____________________ test_sb1_stiffness[400.0-160.0-1000.0] ____________________
+tests/toporlogy/test_sandwich_beam.py:89: in test_sb1_stiffness
+    assert low / N[0] == pytest.approx(1.0, rel=0.03) and top / N[1] == pytest.approx(1.0, rel=0.03)
+E   assert (np.float64(-1...0657687170156) == 1.0 ± 0.03
+E
+E     comparison failed
+E     Obtained: -1.0000657687170156
+E     Expected: 1.0 ± 0.03)
+__________________________ test_sb3_a_core_with_holes __________________________
+tests/toporlogy/test_sandwich_beam.py:100: in test_sb3_a_core_with_holes
+    r = homogenize_mesh_elasticity(Mesh(cell.points, cell.cells[~open_(c[:, 0], c[:, 1])], "Q9"), D_plane_stress(E, NU), [[a, 0], [0, a]])
+                                                                                                  ^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: D_plane_stress() takes 1 positional argument but 2 were given
+_________________________ test_sb4_a_core_that_yields __________________________
+src/toporlogy/configuration/analysis.py:877: in setup
+    self._support(m, c, i)
+src/toporlogy/configuration/analysis.py:1154: in _support
+    m.fix(select(m, c["where"], False), c["components"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:1341: in select
+    raise ModelError(f"no {'face' if faces else 'node'} is at {place_text(on)}")
+E   toporlogy.fem.mesh.model.ModelError: no node is at x: 200, y: 22
+
+The above exception was the direct cause of the following exception:
+tests/toporlogy/test_sandwich_beam.py:136: in test_sb4_a_core_that_yields
+    o = run_analysis(read_analysis(raw, "."))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/contextlib.py:85: in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+src/toporlogy/execution/analyse.py:1548: in run_analysis
+    model = a.setup(mesh)
+            ^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:919: in setup
+    raise ConfigError(str(e), step) from e
+E   toporlogy.configuration.registry.ConfigError: supports.3: no node is at x: 200, y: 22
+___________________________ test_sb6_ways_of_failing ___________________________
+tests/toporlogy/test_sandwich_beam.py:174: in test_sb6_ways_of_failing
+    assert P["wrinkling"] == pytest.approx(0.5 * (bend * k ** 2 + p / k) / tf / face, rel=0.02) and G > 0
+E   assert (1373.8488826504592 == 1329.304106262193 ± 26.5861
+E
+E     comparison failed
+E     Obtained: 1373.8488826504592
+E     Expected: 1329.304106262193 ± 26.5861)
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+0.24s call     tests/toporlogy/test_sandwich_beam.py::test_sb4_a_core_that_yields
+0.21s call     tests/toporlogy/test_sandwich_beam.py::test_sb6_ways_of_failing
+0.12s call     tests/toporlogy/test_sandwich_beam.py::test_sb1_stiffness[400.0-0.0-1000.0]
+0.11s call     tests/toporlogy/test_sandwich_beam.py::test_sb1_stiffness[400.0-0.0-100.0]
+0.11s call     tests/toporlogy/test_sandwich_beam.py::test_sb1_stiffness[400.0-160.0-1000.0]
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_sandwich_beam.py::test_sb1_stiffness[200.0-0.0-100.0]
+FAILED tests/toporlogy/test_sandwich_beam.py::test_sb1_stiffness[200.0-0.0-1000.0]
+FAILED tests/toporlogy/test_sandwich_beam.py::test_sb1_stiffness[400.0-0.0-100.0]
+FAILED tests/toporlogy/test_sandwich_beam.py::test_sb1_stiffness[400.0-0.0-1000.0]
+FAILED tests/toporlogy/test_sandwich_beam.py::test_sb1_stiffness[400.0-160.0-100.0]
+FAILED tests/toporlogy/test_sandwich_beam.py::test_sb1_stiffness[400.0-160.0-1000.0]
+FAILED tests/toporlogy/test_sandwich_beam.py::test_sb3_a_core_with_holes - Ty...
+FAILED tests/toporlogy/test_sandwich_beam.py::test_sb4_a_core_that_yields - t...
+FAILED tests/toporlogy/test_sandwich_beam.py::test_sb6_ways_of_failing - asse...
+9 failed, 2 passed in 1.76s

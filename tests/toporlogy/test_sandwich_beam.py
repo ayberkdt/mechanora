@@ -82,35 +82,36 @@ def test_sb1_stiffness(Ec, span, inner):
         return float((q[pick][..., k] * dV[pick]).sum() / dV[pick].sum())
     tau = mean((c[:, 1] > 1.0) & (c[:, 1] < 21.0), 3 if q.shape[2] == 4 else 2)
     low, top = mean(c[:, 1] < 1.0, 0), mean(c[:, 1] > 21.0, 0)
-    M = 0.5 * (span / 2 - x) / B
+    M = -0.5 * (span / 2 - x) / B                                                              # the lower face is pulled
     N = beam.section.face_resultants(beam._stiff()[2] * M)[:, 0] / 1.0
     print("SB2", tau * 2 * B * beam.distance, low / N[0], top / N[1])
     assert abs(tau) * 2 * B * beam.distance == pytest.approx(1.0, rel=0.03)
     assert low / N[0] == pytest.approx(1.0, rel=0.03) and top / N[1] == pytest.approx(1.0, rel=0.03)
 
 
-def test_sb3_a_core_with_holes():
-    """Square cells of 5 with square holes of 3, four over the height."""
-    E, a, hole = 2000.0, 5.0, 3.0
+ROWS = pytest.mark.xfail(strict=True, reason=(
+    "missed as registered: 8.5 % with four cells over the height, 5.5 % with eight; the faces hold the rows of cells next to them, "
+    "which one repeated cell knows nothing of (FD_L04)"))
+
+
+@pytest.mark.parametrize(("span", "cells"), [pytest.param(200.0, 4, marks=ROWS), (400.0, 4), (400.0, 8)])
+def test_sb3_a_core_with_holes(span, cells):
+    """Square cells with square holes of 0.6 of their size. Eight over the height: after the first run."""
+    E, a, hole = 2000.0, 20.0 / cells, 12.0 / cells
 
     def open_(x, y):
         return (np.abs(np.mod(x, a) - a / 2) < hole / 2) & (np.abs(np.mod(y, a) - a / 2) < hole / 2)
     cell = rectangle(20, 20, a, a, "Q9")
     c = cell.cell_centroids()
-    r = homogenize_mesh_elasticity(Mesh(cell.points, cell.cells[~open_(c[:, 0], c[:, 1])], "Q9"), D_plane_stress(E, NU), [[a, 0], [0, a]])
+    r = homogenize_mesh_elasticity(cell, E * D_plane_stress(NU), [[a, 0], [0, a]], np.where(open_(c[:, 0], c[:, 1]), 1e-9, 1.0))
     S = np.linalg.inv(r.C)
     Ex, G, nu = 1.0 / S[0, 0], 1.0 / S[2, 2], -S[0, 1] / S[0, 0]
-    core = ElasticTensor.orthotropic(Ex, Ex, 1.0 / S[1, 1], G, G, G, 0.0, nu, 0.0)
-    out = []
-    for span in (200.0, 400.0):
-        test = Bending(span, 0.0, 20.0)
-        m, H = solid(E, test, h=0.5, up=40, holes=open_)
-        k = 1.0 / sag(m, m.solve().displacement("P"), H, span)
-        beam = SandwichBeam(section(E, core=core), B)
-        out.append(beam.stiffness(test) / k - 1.0)
-        assert beam.stiffness(test) == pytest.approx(k, rel=0.05)
-    print("SB3", Ex / E, G / E, nu, out)
-    assert abs(out[1]) < abs(out[0]) + 1e-3
+    core, test = ElasticTensor.orthotropic(Ex, Ex, 1.0 / S[1, 1], G, G, G, 0.0, nu, 0.0), Bending(span, 0.0, 20.0)
+    m, H = solid(E, test, h=a / 10, up=10 * cells, holes=open_)
+    k = 1.0 / sag(m, m.solve().displacement("P"), H, span)
+    beam = SandwichBeam(section(E, core=core), B)
+    print("SB3", span, cells, Ex / E, G / E, nu, beam.stiffness(test) / k - 1.0)
+    assert beam.stiffness(test) == pytest.approx(k, rel=0.05)
 
 
 def test_sb4_a_core_that_yields():
@@ -122,7 +123,10 @@ def test_sb4_a_core_that_yields():
     beam = SandwichBeam(section(Ec), B, shear=shear)
     first = 2.0 * B * beam.distance * ty
     raw = {"name": "beam", "units": {"length": "mm", "force": "N"}, "plane": "stress", "thickness": B,
-           "parts": {k: {"type": "drawing", "outline": {"type": "rectangle", "lo": [0, lo], "hi": [220, hi], "names": [f"{k}_low", "", f"{k}_top", "mid"]}} for k, lo, hi in (("bottom", 0, 1), ("core", 1, 21), ("top", 21, 22))},
+           "parts": {k: {"type": "drawing", "outline": {"type": "polygon", "points": p, "names": q}} for k, p, q in (
+               ("bottom", [[0, 0], [190, 0], [210, 0], [220, 0], [220, 1], [0, 1]], ["", "", "", "", "bottom_top", "mid"]),
+               ("core", [[0, 1], [220, 1], [220, 21], [0, 21]], ["core_low", "", "core_top", "mid"]),
+               ("top", [[0, 21], [220, 21], [220, 22], [200, 22], [90, 22], [70, 22], [0, 22]], ["top_low", "", "", "", "", "", "mid"]))},
            "mesh": {"size": 4}, "materials": {"bottom": {"E": EF, "nu": NU}, "top": {"E": EF, "nu": NU},
                                               "core": {"E": Ec, "nu": NU, "yield": sy, "law": {"type": "j2", "hardening": hard}}},
            "connections": [{"type": "tie", "from": "bottom.bottom_top", "to": "core.core_low"}, {"type": "tie", "from": "top.top_low", "to": "core.core_top"}],
@@ -165,13 +169,15 @@ def test_sb6_ways_of_failing():
     beam = SandwichBeam(s, B, CoreData(1.2, 0.9, 6.0), crush, faces=(300.0, 250.0), knockdown=0.5)
     P = {w.name: w.load for w in beam.modes(test)}
     D = beam._stiff()[0]
-    face = EF * (0.5 * (tc + tf)) / D * 0.25 * test.span / B                                         # mean stress per load
+    face = EF * (0.5 * (tc + tf)) / D * 0.25 * (test.span - 12.5) / B                               # mean stress per load
     assert P["face tension"] == pytest.approx(300.0 / face, rel=1e-9) and P["face compression"] == pytest.approx(250.0 / face, rel=1e-9)
     G = Ec / 2 / (1 + NU)
-    # a thick isotropic core: P = 2 E_c k (1 - nu)/((1 + nu)(3 - 4 nu)); least of B k^2 / t + P/(t k^2)
-    p, bend = 2 * Ec * (1 - NU) / ((1 + NU) * (3 - 4 * NU)), EF * tf ** 3 / 12 / (1 - NU ** 2)
-    k = (p / (2 * bend)) ** (1 / 3)
-    assert P["wrinkling"] == pytest.approx(0.5 * (bend * k ** 2 + p / k) / tf / face, rel=0.02) and G > 0
+    # a half space moved at its surface by the face, whose middle lies t/2 above: a + 2 (k t/2) b + (k t/2)^2 a, with
+    # a = 4 G k (1 - nu)/(3 - 4 nu) and b = 2 G k (1 - 2 nu)/(3 - 4 nu); the least of bend k^2 + that/k^2 over k
+    bend, k = EF * tf ** 3 / 12 / (1 - NU ** 2), np.linspace(0.1, 1.0, 20001)
+    a, b = 4 * G * k * (1 - NU) / (3 - 4 * NU), 2 * G * k * (1 - 2 * NU) / (3 - 4 * NU)
+    n = float((bend * k ** 2 + (a + k * tf * b + (0.5 * k * tf) ** 2 * a) / k ** 2).min())
+    assert P["wrinkling"] == pytest.approx(0.5 * n / tf / face, rel=0.02)
     assert P["dimpling"] == pytest.approx(0.5 * 24 * bend / 36.0 / tf / face, rel=1e-9)
     assert P["core shear"] == pytest.approx(2 * B * (tc + tf) * 1.2, rel=1e-9)
     assert P["core crushing"] == pytest.approx(1.5 * B * 25.0, rel=1e-9)

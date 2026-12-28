@@ -2365,6 +2365,15 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1e-4 (measured 1.2e-5)',
         'fast',
     ),
+    (
+        'sandwich_beam_stiffness',
+        'internal_oracle',
+        'test_sandwich_beam.py::test_sb1_stiffness',
+        'stiffness of six sandwich beams in three- and four-point bending',
+        'plane elements of faces and core with pads',
+        '5 % (measured 3.9 % at most)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

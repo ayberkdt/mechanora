@@ -1265,6 +1265,28 @@ CLAIMS: tuple[Claim, ...] = (
         "number. Fronts in solids do not grow. Closure before K = 0 and short cracks are not in the law.",
         (Source("paris_erdogan_1963"), Source("walker_1970"), Source("wheeler_1972"), Source("erdogan_sih_1963"))),
     Claim(
+        "sandwich_in_bending",
+        "Sandwich beams in three- and four-point bending have the stiffness of solid elements, also with a core that "
+        "yields as its measured curve says, and each way of failing begins at the load of its formula.",
+        "w = P int(M m)dx/(D b) + int(g v)dx, B g'' - S g = -V/b; shear strain of the core from its curve at V/(b d)",
+        P + "FD_L04_sandwich_beam.md",
+        ("ways_of_failing_alone",),
+        ("toporlogy.core.sandwich_beam", "toporlogy.core.sandwich"),
+        (Evidence(T + "test_sandwich_beam.py::test_sb1_stiffness", "internal_oracle",
+                  "stiffness against plane elements of faces and core, six beams, worst, per cent", "3.9",
+                  P + "FD_L04_sandwich_beam.md", ("200.0-0.0-100.0",)),
+         Evidence(T + "test_sandwich_beam.py::test_sb4_a_core_that_yields", "internal_oracle",
+                  "deflection with a core that yields, against plane elements, worst of ten loads, per cent", "4.8",
+                  P + "FD_L04_sandwich_beam.md"),
+         Evidence(T + "test_sandwich_beam.py::test_sb6_ways_of_failing", "analytic",
+                  "load of wrinkling against a face on a half space, per cent", "0.29",
+                  P + "FD_L04_sandwich_beam.md")),
+        "equal faces, foam-like cores, spans of 9 to 18 heights",
+        "Any strength of a real sandwich: no measured beam was compared. A core of a few cells over its height is "
+        "stiffer than its effective material, 8.5 % for a short beam. Local collapse under a roller and debonding are "
+        "not there.",
+        (Source("ley_lin_1999"), Source("sullins_1969"))),
+    Claim(
         "plies_that_wear",
         "The equations of a laminate whose plies lose strength and stiffness under repeated loads and shed stress to "
         "each other are solved to the second order, and no step gives energy back.",

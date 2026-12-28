@@ -3285,6 +3285,17 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "sandwich_beam_stiffness",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_sandwich_beam.py::test_sb1_stiffness",
+   "quantity": "stiffness of six sandwich beams in three- and four-point bending",
+   "reference": "plane elements of faces and core with pads",
+   "tolerance": "5 % (measured 3.9 % at most)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

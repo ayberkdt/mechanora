@@ -240,7 +240,7 @@ flowchart LR
   F06["F06 Fatigue crack growth and residual life"]:::done
   F07["F07 Damage evolution and component failure"]:::done
   L03["L03 Ply failure, progressive damage, delamination"]:::partly
-  L04["L04 Sandwich core mechanics ve face wrinkling"]:::partly
+  L04["L04 Sandwich core mechanics ve face wrinkling"]:::done
   L05["L05 Composite fatigue and stiffness degradation"]:::done
   M08["M08 RVE ve homogenization genişletme"]:::done
   S06["S06 DOF scaling ve multi-backend performance"]:::done

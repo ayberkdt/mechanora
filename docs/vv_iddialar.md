@@ -55,6 +55,7 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`layered_walls`](#layered_walls) | VERIFIED in its scope | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
 | [`stress_intensities`](#stress_intensities) | VERIFIED in its scope | 4.5; 0.9915; 0.994; 0.59 | analytic, published, internal_oracle |
 | [`crack_growth`](#crack_growth) | VERIFIED in its scope | +0.57; 53.11; -3.4e-4 | analytic, internal_oracle |
+| [`sandwich_in_bending`](#sandwich_in_bending) | NOT VERIFIED | 3.9; 4.8; 0.29 | internal_oracle, analytic |
 | [`plies_that_wear`](#plies_that_wear) | NOT VERIFIED | 1.10; 1.2e-5; 0.943 | analytic, independent_same_author |
 | [`parts_in_motion`](#parts_in_motion) | NOT VERIFIED | 1.4e-3; 1.4e-7; 2.5e-4; 5.9e-13 | analytic, external_solver, independent_same_author |
 | [`modes_of_a_test`](#modes_of_a_test) | VERIFIED in its scope | 1.02; 1.1e-4; 0.88; 66.006 | analytic, external_solver, internal_oracle |
@@ -1040,6 +1041,25 @@ A crack in the plane that is lengthened mesh by mesh goes the way of the largest
 | `test_crack_growth.py::test_cg7_cg8_through_a_plate` | analytic | programmes from 5 to 30 mm in a plate of 100 mm against the closed integral, per cent | +0.57 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
 | `test_crack_growth.py::test_cg10_it_finds_its_way` (3 durum) | analytic | first turn of a crack at 45 degrees to the load, 53.13 degrees in theory | 53.11 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
 | `test_crack_growth.py::test_cg6_overloads_against_every_cycle` (2 durum) | internal_oracle | programmes with overloads against a loop over every cycle, relative | -3.4e-4 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
+
+## sandwich_in_bending
+
+Sandwich beams in three- and four-point bending have the stiffness of solid elements, also with a core that yields as its measured curve says, and each way of failing begins at the load of its formula.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.core.sandwich_beam; no confirmed run of toporlogy.core.sandwich; no result of tests/toporlogy/test_sandwich_beam.py::test_sb1_stiffness[200.0-0.0-100.0]; no result of tests/toporlogy/test_sandwich_beam.py::test_sb4_a_core_that_yields; no result of tests/toporlogy/test_sandwich_beam.py::test_sb6_ways_of_failing
+
+- **Denklem:** w = P int(M m)dx/(D b) + int(g v)dx, B g'' - S g = -V/b; shear strain of the core from its curve at V/(b d) (`docs/foundations/prereg/FD_L04_sandwich_beam.md`)
+- **Kaynak:** R. P. Ley, W. Lin, U. Mbanefo (1999), no record; R. T. Sullins, G. W. Smith, E. E. Spier (1969), parts read
+- **Kabuller:** Each way in which a sandwich fails begins as if the others were not there, and the core under a load feels the mean pressure of the pad. (`ways_of_failing_alone`)
+- **Kod:** `toporlogy.core.sandwich_beam`, `toporlogy.core.sandwich`
+- **Gösterildiği yer:** equal faces, foam-like cores, spans of 9 to 18 heights
+- **Göstermediği:** Any strength of a real sandwich: no measured beam was compared. A core of a few cells over its height is stiffer than its effective material, 8.5 % for a short beam. Local collapse under a roller and debonding are not there.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_sandwich_beam.py::test_sb1_stiffness` (1 durum) | internal_oracle | stiffness against plane elements of faces and core, six beams, worst, per cent | 3.9 | `docs/foundations/prereg/FD_L04_sandwich_beam.md` |
+| `test_sandwich_beam.py::test_sb4_a_core_that_yields` | internal_oracle | deflection with a core that yields, against plane elements, worst of ten loads, per cent | 4.8 | `docs/foundations/prereg/FD_L04_sandwich_beam.md` |
+| `test_sandwich_beam.py::test_sb6_ways_of_failing` | analytic | load of wrinkling against a face on a half space, per cent | 0.29 | `docs/foundations/prereg/FD_L04_sandwich_beam.md` |
 
 ## plies_that_wear
 

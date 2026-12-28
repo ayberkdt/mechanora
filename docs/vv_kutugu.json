@@ -2396,6 +2396,16 @@
    "resolution": "ucun ağı incelince azalıyor (48 hücre %2,0; 96 hücre %1,1); yükseklik etkilenmiyor",
    "record": "docs/foundations/prereg/FD_T03_far_sliding.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_sandwich_beam.py::test_sb3_a_core_with_holes[200.0-4]",
+   "kind": "pre-registered check failed",
+   "model_backend": "sandviç, delikli çekirdek",
+   "reason": "kayıtlı sınır %5, ölçülen %8,5: yüzler yanlarındaki hücre sırasını tutuyor, tek hücrenin etkin malzemesi bunu bilmiyor",
+   "risk": "low",
+   "resolution": "hücre sayısı artınca azalıyor (sekiz hücre %5,5; uzun kirişte %4,0 ve %2,4)",
+   "record": "docs/foundations/prereg/FD_L04_sandwich_beam.md",
+   "slow": false
   }
  ],
  "skips": [

@@ -3496,6 +3496,75 @@
    "reasons": []
   },
   {
+   "id": "sandwich_in_bending",
+   "statement": "Sandwich beams in three- and four-point bending have the stiffness of solid elements, also with a core that yields as its measured curve says, and each way of failing begins at the load of its formula.",
+   "equation": "w = P int(M m)dx/(D b) + int(g v)dx, B g'' - S g = -V/b; shear strain of the core from its curve at V/(b d)",
+   "written_in": "docs/foundations/prereg/FD_L04_sandwich_beam.md",
+   "assumptions": [
+    "ways_of_failing_alone"
+   ],
+   "code": [
+    "toporlogy.core.sandwich_beam",
+    "toporlogy.core.sandwich"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_sandwich_beam.py::test_sb1_stiffness",
+     "kind": "internal_oracle",
+     "shows": "stiffness against plane elements of faces and core, six beams, worst, per cent",
+     "number": "3.9",
+     "record": "docs/foundations/prereg/FD_L04_sandwich_beam.md",
+     "cases": [
+      "200.0-0.0-100.0"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_sandwich_beam.py::test_sb4_a_core_that_yields",
+     "kind": "internal_oracle",
+     "shows": "deflection with a core that yields, against plane elements, worst of ten loads, per cent",
+     "number": "4.8",
+     "record": "docs/foundations/prereg/FD_L04_sandwich_beam.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_sandwich_beam.py::test_sb6_ways_of_failing",
+     "kind": "analytic",
+     "shows": "load of wrinkling against a face on a half space, per cent",
+     "number": "0.29",
+     "record": "docs/foundations/prereg/FD_L04_sandwich_beam.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "equal faces, foam-like cores, spans of 9 to 18 heights",
+   "not_shown": "Any strength of a real sandwich: no measured beam was compared. A core of a few cells over its height is stiffer than its effective material, 8.5 % for a short beam. Local collapse under a roller and debonding are not there.",
+   "sources": [
+    {
+     "key": "ley_lin_1999",
+     "used": ""
+    },
+    {
+     "key": "sullins_1969",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.core.sandwich_beam",
+    "no confirmed run of toporlogy.core.sandwich",
+    "no result of tests/toporlogy/test_sandwich_beam.py::test_sb1_stiffness[200.0-0.0-100.0]",
+    "no result of tests/toporlogy/test_sandwich_beam.py::test_sb4_a_core_that_yields",
+    "no result of tests/toporlogy/test_sandwich_beam.py::test_sb6_ways_of_failing"
+   ]
+  },
+  {
    "id": "plies_that_wear",
    "statement": "The equations of a laminate whose plies lose strength and stiffness under repeated loads and shed stress to each other are solved to the second order, and no step gives energy back.",
    "equation": "1 = sum((amplitude/A(N, mean))^2); rho = 1 - (1 - e)(n/N)^k; m = 1 - (1 - m_f) x^q; r^T dS r/2 = sum(t sigma^T dS_ply sigma)/2 >= 0",

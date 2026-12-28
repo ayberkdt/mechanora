@@ -271,6 +271,7 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | tip_on_a_wavy_track | analytic | test_far_sliding.py::test_fs4_a_tip_on_a_wave | height of a round tip that is pushed over a wave, seven places | envelope of the track | 0.5 % of the amplitude (measured 0.075 %) | fast | code verification |
 | held_edge_growth | analytic | test_held_edges.py::test_he2_the_stress_grows_with_the_mesh | growth of the largest stress at the end of a clamped face when the cells are halved | Williams, wedge with a held and a free side | 3 % (measured 0.18 %) | fast | code verification |
 | cross_ply_that_wears | independent_same_author | test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation | cycles until the matrix of a cross-ply fails while its stress moves to the fibres | SciPy's integrator on the one equation that is left | 1e-4 (measured 1.2e-5) | fast | code verification |
+| sandwich_beam_stiffness | internal_oracle | test_sandwich_beam.py::test_sb1_stiffness | stiffness of six sandwich beams in three- and four-point bending | plane elements of faces and core with pads | 5 % (measured 3.9 % at most) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

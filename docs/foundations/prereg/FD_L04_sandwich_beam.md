@@ -25,3 +25,29 @@ Task L04 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3). Lim
 **What the tests can show.** That the beam formulas agree with elasticity and plasticity in finite elements. Strengths of real sandwiches are not tested by anything here.
 
 **Not here.** Local bending of a face on a crushing core (indentation), debonding, fatigue, honeycomb walls that buckle, analysis files (a sandwich as `plies` of a wall is there since L02).
+
+## Result
+
+First run (`docs/olcumler/fd_l04_ilk_kosu.txt`): 2 passed, 9 failed. No limit was changed.
+
+**A fault of the code (SB2).** The section was bent the wrong way round: the upper face, on which the loads press, was pulled. With two equal faces nothing shows; with a stronger lower face the loads of the two face failures would have been exchanged.
+
+**What the elements knew and the formula did not (SB1, SB4).** With point loads the short beam with the soft core came out 11.8 % too soft. The pads of the test have a length: the shear force rises under them step by step, which is in the integrals now (5.7 % left). Where it still jumps, the faces have to bend along; that is in the shear angle now (3.9 % left). The yielding core profits from the first of the two (11 % before, 4.8 % after).
+
+**A limit that is missed (SB3, span over height 9).** A core of square cells drawn hole by hole is stiffer than its effective material: 8.5 % with four cells over the height, 5.5 % with eight. The faces hold the rows of cells next to them, and one repeated cell knows nothing of faces. The longer beam has 4.0 % and 2.4 %. The short one stays as an expected failure; the run with eight cells was added.
+
+**Faults of the tests.** The effective cell has to include its hole. SB4's drawing had no node at the support. The handbook formula of wrinkling leaves out that the face touches the core half a thickness below its middle, 3.2 % here; the check has it now, from the stiffness of a half space.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| SB1 | −3.9, −2.1, −1.3, −0.4, −0.7, −0.2 % | met after the correction |
+| SB2 | shear 0.13 %, faces 0.07 % | met after the correction |
+| SB3 | −4.0 % (long), −8.5 % (short) | met; missed |
+| SB4 | 1.0 % before the core yields, 4.8 % at 1.25 times that load, where the beam is 1.45 times as far down as an elastic one | met after the correction |
+| SB5 | as said | met |
+| SB6 | as said; wrinkling −0.29 % | met after the correction of the test |
+| SB7 | as said | met |
+
+**Falsifiers.** None spoke: all differences fall for longer beams.
+
+**State.** The plan asks for a stiffness within 5 % of solid elements, for no invented strength and no universal crushing curve, and for a card and a map. That is so, with the exception named. NOT VERIFIED with any measured beam.

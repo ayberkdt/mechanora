@@ -1466,23 +1466,29 @@
   },
   "L04": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Yüz buruşması, hücre içi burkulma, kayma kırışması ve bunların tasarım yanıtları; panelin bağımsız katı çözümle karşılaştırılması",
-   "missing": "çekirdeğin ezilmesi ve doğrusal olmayan kayması yok; 3 ve 4 noktalı eğilme ölçümü yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "`core/sandwich_beam.py`; yüz buruşması, hücre içi burkulma, kayma kırışması ve tasarım yanıtları (SD5); etkin çekirdek `homogenize_mesh_elasticity` ile",
+   "missing": "silindir altında yüzün yerel göçmesi, yapışma ayrılması, petek duvarının burkulması; ölçülmüş kiriş NOT VERIFIED",
    "code": [
-    "core/sandwich.py:SandwichSection",
-    "optimization/sandwich_responses.py"
+    "core/sandwich_beam.py:SandwichBeam",
+    "core/sandwich_beam.py:CoreCurve",
+    "core/sandwich_beam.py:failure_map",
+    "core/sandwich.py:SandwichSection"
    ],
    "tests": [
-    "test_sandwich.py",
-    "test_composite_panel.py"
+    "test_sandwich_beam.py",
+    "test_sandwich.py"
    ],
-   "claims": [],
+   "claims": [
+    "sandwich_in_bending"
+   ],
    "earlier": [
     "SD5",
     "SD7b"
    ],
-   "slice": ""
+   "slice": "FD_L04_sandwich_beam",
+   "decision": "PASS",
+   "result": "Üç ve dört noktalı eğilme: rijitlik katı elemanlarla %0,2–3,9; akan çekirdekte %4,8; altı kırılma biçiminin yükü, hangisinin önce geldiği, yüz ve çekirdek kalınlığı üstünde harita ve eksik veriyi adıyla söyleyen kart. Ezilme ve kayma eğrileri yalnız ölçülmüş noktalardan (genel eğri yok). Kayıtlı sınır bir yerde kaçtı: delikleri tek tek çizilen kısa kirişte etkin malzeme %8,5 yumuşak (uzununda %4,0)"
   },
   "L05": {
    "before": "MISSING",

@@ -4472,6 +4472,61 @@
   "wrinkling_index": "wrinkling_index(faces,N,core,tc,angle,knockdown,directions,waves,rounds)",
   "wrinkling_value": "wrinkling_value(k,theta,faces,n,terms,tc)"
  },
+ "toporlogy.core.sandwich_beam": {
+  "Bending": {
+   "attrs": [
+    "arm",
+    "forces",
+    "inner",
+    "integral",
+    "pad",
+    "pads"
+   ],
+   "class": "Bending"
+  },
+  "CoreCurve": {
+   "attrs": [
+    "energy",
+    "source",
+    "strain_at",
+    "strength",
+    "stress_at"
+   ],
+   "class": "CoreCurve"
+  },
+  "FailureMap": {
+   "attrs": [
+    "text"
+   ],
+   "class": "FailureMap"
+  },
+  "SandwichBeam": {
+   "attrs": [
+    "bending_part",
+    "card",
+    "core",
+    "crush",
+    "curve",
+    "distance",
+    "faces",
+    "first",
+    "knockdown",
+    "modes",
+    "shear",
+    "shear_part",
+    "stiffness",
+    "wide"
+   ],
+   "class": "SandwichBeam"
+  },
+  "Way": {
+   "attrs": [
+    "missing"
+   ],
+   "class": "Way"
+  },
+  "failure_map": "failure_map(beam,test,faces,cores)"
+ },
  "toporlogy.core.shock": {
   "combine_modes": "combine_modes(peaks,rule)",
   "half_sine": "half_sine(amplitude,duration,dt)",

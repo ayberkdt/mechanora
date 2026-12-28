@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 15 |
-| PARTIAL | bir bölümü var | 56 | 13 |
+| PARTIAL | bir bölümü var | 56 | 12 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 56 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 57 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -21,12 +21,12 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
-| G3 | dinamik ve ölçek | 19 / 21 | kapalı |
+| G3 | dinamik ve ölçek | 20 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: L03, L04, A01, E01, H03, H04, H05, L06, O01.
+Önkoşulları bitmiş işler, planın sırasıyla: L03, A01, E01, H03, H04, H05, L06, O01.
 
 ## Denetimde koşulan iddialar
 
@@ -555,7 +555,7 @@ G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: M05, F02, F05
 
 ## WP06 — Composite & Sandwich Structures
 
-3 PARTIAL, 3 EXISTING_VERIFIED.
+2 PARTIAL, 4 EXISTING_VERIFIED.
 
 ### L01 — Lamina/laminate tensor ve ABD
 
@@ -594,12 +594,15 @@ G3 · **PARTIAL** · önkoşul: L01, F05, F07
 
 ### L04 — Sandwich core mechanics ve face wrinkling
 
-G3 · **PARTIAL** · önkoşul: L02, M05, F01
+G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: L02, M05, F01
 
-- **Var:** Yüz buruşması, hücre içi burkulma, kayma kırışması ve bunların tasarım yanıtları; panelin bağımsız katı çözümle karşılaştırılması.
-- **Eksik:** çekirdeğin ezilmesi ve doğrusal olmayan kayması yok; 3 ve 4 noktalı eğilme ölçümü yok.
-- Kod: `core/sandwich.py:SandwichSection`, `optimization/sandwich_responses.py`
-- Test: `test_sandwich.py`, `test_composite_panel.py`
+- **Var:** `core/sandwich_beam.py`; yüz buruşması, hücre içi burkulma, kayma kırışması ve tasarım yanıtları (SD5); etkin çekirdek `homogenize_mesh_elasticity` ile.
+- **Eksik:** silindir altında yüzün yerel göçmesi, yapışma ayrılması, petek duvarının burkulması; ölçülmüş kiriş NOT VERIFIED.
+- **Bu programda:** Üç ve dört noktalı eğilme: rijitlik katı elemanlarla %0,2–3,9; akan çekirdekte %4,8; altı kırılma biçiminin yükü, hangisinin önce geldiği, yüz ve çekirdek kalınlığı üstünde harita ve eksik veriyi adıyla söyleyen kart. Ezilme ve kayma eğrileri yalnız ölçülmüş noktalardan (genel eğri yok). Kayıtlı sınır bir yerde kaçtı: delikleri tek tek çizilen kısa kirişte etkin malzeme %8,5 yumuşak (uzununda %4,0) Karar: PASS.
+- Dilim: [FD_L04_sandwich_beam](../foundations/prereg/FD_L04_sandwich_beam.md)
+- Kod: `core/sandwich_beam.py:SandwichBeam`, `core/sandwich_beam.py:CoreCurve`, `core/sandwich_beam.py:failure_map`, `core/sandwich.py:SandwichSection`
+- Test: `test_sandwich_beam.py`, `test_sandwich.py`
+- İddia: `sandwich_in_bending`
 - Eski dilimler: SD5, SD7b
 
 ### L05 — Composite fatigue and stiffness degradation

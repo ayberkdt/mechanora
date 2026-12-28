@@ -111,6 +111,10 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
      "A node that meets another face keeps the given share of its speed (Newton's law of impact).", "hypothesis",
      "The number belongs to the nodes and not to the part. What a real impact loses in heat, noise and small dents is "
      "not in it."),
+    ("ways_of_failing_alone",
+     "Each way in which a sandwich fails begins as if the others were not there, and the core under a load feels the "
+     "mean pressure of the pad.", "idealization",
+     "A core that crushes under a roller bends the face and helps it to wrinkle; the real load is then lower."),
     ("fibres_and_matrix_wear_alone",
      "Under repeated loads the fibres and the matrix of a ply wear each by its own stresses, and the matrix by those "
      "across and along the fibres together.", "hypothesis",

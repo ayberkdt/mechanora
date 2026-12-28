@@ -12,8 +12,14 @@ A load P on two rollers at the distance a (a = 0: one roller) between supports a
 
     w = P c (3L² − 4c²)/(48 D b) + P c/(2 S b) ,
 
-w the deflection in the middle. A narrow beam is free to curve across (``wide=False``: 1/D is a compliance of the whole
-section), a wide one is not. The rollers press the faces into the core; that is not in w.
+w the deflection in the middle against the supports. With pads of a length the loads are even pressures under them, and
+the two terms are ∫M m dx/(D b) and ∫g v dx with M, V of these loads and m, v of a unit load in the middle; g is the
+shear angle of the section. Where V jumps g cannot follow at once, because the faces have to bend along with it:
+B g'' − S g = −V/b with the bending stiffness B of the two faces alone (far from the loads g = V/(S b)). Both effects
+make short beams with soft cores stiffer, some percent each. A narrow beam is free to curve across (``wide=False``:
+1/D is a compliance of the whole section), a wide one is not. The loads press from above, on the last ply of the
+laminate: the lower face is pulled and the upper one pressed together. The rollers press the faces into the core; that
+is not in w.
 
 **Ways of failing**, each as the load P at which it begins:
 
@@ -37,7 +43,8 @@ a roller while its face bends locally, and how these ways help each other, is no
 default and no law behind it: honeycombs and foams differ by the direction, the density, the speed and the size of the
 piece. Between its points it is straight, beyond the last one it ends. ``strength`` is its first peak, ``energy`` what
 it takes up to a strain. With a ``shear`` curve the deflection follows it, since the shear force of these tests does
-not depend on the stiffness: w = bending + γ(P/(2 b d)) c t_c/d, γ the strain of the core (:meth:`SandwichBeam.curve`).
+not depend on the stiffness: w = bending + ∫γ(V/(b d)) v dx t_c/d, γ the strain of the core, without the bending of
+the faces alone (:meth:`SandwichBeam.curve`).
 
 **Map.** :func:`failure_map` gives the load and the first way of failing over the thicknesses of face and core.
 """
@@ -49,6 +56,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
+from scipy.linalg import solve_banded
 
 from toporlogy.core.laminate import Laminate, Ply
 from toporlogy.core.laminate_section import LaminateSection
@@ -125,6 +133,41 @@ class Bending:
         """From a support to the next load."""
         return 0.5 * (self.span - self.inner)
 
+    @property
+    def pads(self) -> tuple[float, float]:
+        """Lengths of the pads under a load and at a support; 0 if they are not given."""
+        p = self.pad
+        return (p[0], p[1]) if isinstance(p, tuple) else (p or 0.0, p or 0.0)
+
+    def _loads(self) -> tuple[tuple[float, float], tuple[float, float]]:
+        """Where on this half of the beam its half of the load presses, and its support."""
+        L, a, (p, q) = self.span, self.inner, self.pads
+        load = (0.5 * (a - p), 0.5 * (a + p)) if a > 0.0 else (0.0, 0.5 * p)
+        support = (0.5 * (L - q), 0.5 * (L + q))
+        if load[0] < 0.0 or load[1] > support[0]:
+            raise ValueError("the pads lie on each other")
+        return load, support
+
+    def forces(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Shear force and moment per load at the distances ``x`` from the middle."""
+        load, support = self._loads()
+
+        def passed(lo: float, hi: float) -> tuple[np.ndarray, np.ndarray]:
+            """The part of 1/2 between lo and hi that lies before x, and its integral up to x."""
+            s = np.clip((x - lo) / (hi - lo), 0.0, 1.0) if hi > lo else (x > lo).astype(float)
+            inside = 0.5 * (x - lo) ** 2 / (hi - lo) if hi > lo else 0.0 * x
+            return 0.5 * s, 0.5 * np.where(s >= 1.0, x - 0.5 * (lo + hi), np.where(s > 0.0, inside, 0.0))
+        (V, turn), (back, give) = passed(*load), passed(*support)
+        return V - back, 0.5 * (0.5 * self.span - 0.5 * sum(load)) - turn + give
+
+    def integral(self) -> tuple[np.ndarray, np.ndarray]:
+        """Points between the middle and the support and their weights, none across a jump of the forces."""
+        load, support = self._loads()
+        e = np.array(sorted({0.0, *load, support[0], 0.5 * self.span}))
+        g, w = np.polynomial.legendre.leggauss(24)
+        half = 0.5 * np.diff(e)[:, None]
+        return (0.5 * (e[:-1] + e[1:])[:, None] + half * g).ravel(), (half * w).ravel()
+
 
 @dataclass(frozen=True)
 class Way:
@@ -176,12 +219,22 @@ class SandwichBeam:
 
     def bending_part(self, test: Bending) -> float:
         """Deflection in the middle by bending, per load."""
-        c, L = test.arm, test.span
-        return c * (3.0 * L * L - 4.0 * c * c) / (48.0 * self._stiff()[0] * self.width)
+        x, dx = test.integral()
+        return float((test.forces(x)[1] * (0.5 * test.span - x)) @ dx) / (self._stiff()[0] * self.width)
 
     def shear_part(self, test: Bending) -> float:
         """Deflection in the middle by shear, per load."""
-        return test.arm / (2.0 * self._stiff()[1] * self.width)
+        S, B = self._stiff()[1], sum(float(np.asarray(f.bending)[0, 0]) for f in self.section.faces)
+        n = 4000
+        at = np.linspace(0.0, 0.5 * test.span, n + 1)                 # beyond the support: free ends, no shear force
+        h, far = at[1], int(math.ceil(max(0.5 * test.pads[1], 12.0 * math.sqrt(B / S)) / at[1]))
+        x, k = h * np.arange(n + far + 1), B / h ** 2
+        band = np.tile(np.array([[k], [-2.0 * k - S], [k]]), len(x))
+        rhs = -test.forces(x)[0] / self.width
+        band[:, 0], band[0, 1], rhs[0] = [0.0, 1.0, 0.0], 0.0, 0.0                               # g = 0 in the middle
+        band[2, -2] = 2.0 * k                                                                    # g' = 0 at the end
+        g = solve_banded((1, 1), band, rhs)
+        return float(np.trapezoid(g[:n + 1], at))
 
     def stiffness(self, test: Bending) -> float:
         """Load over the deflection in the middle, at the start."""
@@ -192,17 +245,17 @@ class SandwichBeam:
         has its peak behind it."""
         if self.shear is None:
             raise ValueError("this needs a measured shear curve of the core (shear=CoreCurve(...))")
-        P = np.asarray(loads, float)
-        tau = P / (2.0 * self.width * self.distance)
-        slide = np.array([self.shear.strain_at(float(v)) for v in tau.ravel()]).reshape(P.shape)
-        return np.asarray(P * self.bending_part(test)
-                          + slide * test.arm * self.section.core_thickness / self.distance)
+        P, (x, dx) = np.asarray(loads, float), test.integral()
+        tau = test.forces(x)[0] / (self.width * self.distance)
+        slide = np.array([float(np.array([self.shear.strain_at(q * abs(t)) for t in tau]) @ dx)
+                          for q in P.ravel()]).reshape(P.shape)
+        return np.asarray(P * self.bending_part(test) + slide * self.section.core_thickness / self.distance)
 
     # ------------------------------------------------------------------------------------------- ways of failing
     def modes(self, test: Bending) -> list[Way]:
         """All ways of failing (module notes), in the order of the table."""
         b, d, lam = self.width, self.distance, self.section.laminate
-        m = 0.5 * test.arm / b                                                       # moment per width and load
+        m = -float(test.forces(np.zeros(1))[1][0]) / b       # moment per width and load; the lower face is pulled
         N = self.section.face_resultants(self._stiff()[2] * m)                       # (2, 3)
         t = np.array([lam.thicknesses[:self.section.core].sum(), lam.thicknesses[self.section.core + 1:].sum()])
         mean = N[:, 0] / t
@@ -229,7 +282,7 @@ class SandwichBeam:
                     if q is None]
             out.append(Way(WAYS[5], None, " and ".join(none)))
         else:
-            load, support = test.pad if isinstance(test.pad, tuple) else (test.pad, test.pad)
+            load, support = test.pads
             share = max((0.5 if test.inner > 0.0 else 1.0) / load, 0.5 / support)
             out.append(Way(WAYS[5], self.crush.strength * b / share))
         return out
