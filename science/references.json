@@ -3646,6 +3646,30 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-LIONS-MERCIER-1979",
+  "aliases": [
+   "lions_mercier_1979"
+  ],
+  "kind": "article",
+  "title": "Splitting algorithms for the sum of two nonlinear operators",
+  "authors": [
+   "P. L. Lions",
+   "B. Mercier"
+  ],
+  "year": 1979,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1137/0716071"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-LIU-TOVAR-2014",
   "aliases": [
    "liu_tovar_2014"

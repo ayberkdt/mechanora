@@ -3,12 +3,22 @@
  "runs": [
   {
    "date": "2026-12-28",
+   "python": "3.11.18",
+   "system": "Linux",
+   "numpy": "1.26.4",
+   "scipy": "1.12.0",
+   "torch": "2.2.2+cu121",
+   "neml": "1.5.4",
+   "commit": "3ef589c"
+  },
+  {
+   "date": "2026-12-28",
    "python": "3.13.18",
    "system": "Linux",
    "numpy": "2.5.5",
    "scipy": "1.18.1",
    "torch": "2.16.0+cu132",
-   "commit": "4556436"
+   "commit": "3ef589c"
   },
   {
    "date": "2026-12-28",
@@ -18,17 +28,7 @@
    "scipy": "1.12.0",
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
-   "commit": "4556436"
-  },
-  {
-   "date": "2026-12-28",
-   "python": "3.11.18",
-   "system": "Linux",
-   "numpy": "1.26.4",
-   "scipy": "1.12.0",
-   "torch": "2.2.2+cu121",
-   "neml": "1.5.4",
-   "commit": "adf0f50"
+   "commit": "3ef589c"
   }
  ],
  "claims": [
@@ -137,11 +137,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.buckling is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "part_stability",
@@ -245,11 +243,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.buckling is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "part_beyond_limit",
@@ -559,11 +555,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.linear is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "chaboche_update",
@@ -1499,11 +1493,9 @@
    "not_shown": "No other program and no vibration test was compared. Damping is an input.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.base_motion is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "larc04",
@@ -1771,14 +1763,9 @@
    "not_shown": "A linear buckling factor is not a collapse load. No other program was compared. The design runs show that the pieces work together, not that a design is the best one.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.optimization.mesh_responses is not the code of the confirmed run",
-    "toporlogy.optimization.stress is not the code of the confirmed run",
-    "toporlogy.fem.buckling is not the code of the confirmed run",
-    "toporlogy.fem.modal is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "derivative_events",
@@ -1907,11 +1894,9 @@
    "not_shown": "The mass of a made part: weighing is not replaced. Products of inertia of thin coatings, liquids that move.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.optimization.mass_responses is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "free_rotation",
@@ -2044,12 +2029,9 @@
    "not_shown": "Large deformations together with a large rotation. The effective mass of grid models was wrong before this work (+1.68 % on the coarsest mesh).",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.free_body is not the code of the confirmed run",
-    "toporlogy.fem.base_motion is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "counted_modes",
@@ -2210,11 +2192,9 @@
    "not_shown": "One example for the second half of the statement; it depends on the band. Local optima are not excluded.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.optimization.band is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "linear_transients",
@@ -2382,11 +2362,9 @@
    "not_shown": "Shells, fluid films, parts that turn at different rates, a measured rotor.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.rotating is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "vibration_with_large_amplitude",
@@ -2505,11 +2483,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.optimization.fatigue is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "waves_in_periodic_structures",
@@ -2581,11 +2557,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.optimization.band_gap is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "gap_of_a_medium_of_pixels",
@@ -2724,11 +2698,9 @@
    "not_shown": "The search is a heuristic; the proof comes at the end (gap_of_a_medium_of_pixels). That such designs are better, and not only more honest, is a matter of statistics: research/01_certified_band_gaps/RESULTS.md, E4.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.optimization.band_gap is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "response_of_a_part",
@@ -2870,12 +2842,9 @@
    "not_shown": "Shells, plasticity, residual stresses, a measured structure or shape. The first maximum of a path is not proven to be the lowest load, nor the worst deviation the worst of all.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.koiter is not the code of the confirmed run",
-    "toporlogy.fem.imperfect is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "part_analysis",
@@ -2970,11 +2939,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.files is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "estimated_error",
@@ -3659,11 +3626,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.vibroacoustics is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "sound_through_a_wall",
@@ -3705,11 +3670,9 @@
    "not_shown": "Real walls are tested with sound from all sides and in an opening with an edge: neither is here, and no measured transmission loss was compared.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.vibroacoustics is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "declared_derivatives",
@@ -3774,17 +3737,9 @@
    "not_shown": "Kinks are announced, not differentiated. That a gradient is right does not make the response the right one for a part.",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.optimization.contract",
-    "no confirmed run of toporlogy.optimization.responses",
-    "no confirmed run of toporlogy.optimization.study",
-    "no result of tests/toporlogy/test_response_contract.py::test_rc2_heat_through_a_wall",
-    "no result of tests/toporlogy/test_response_contract.py::test_rc3_coupled_physics",
-    "no result of tests/toporlogy/test_response_contract.py::test_rc10_against_another_optimizer",
-    "no result of tests/toporlogy/test_response_contract.py::test_rc7_dimensions_as_declared"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "optimum_and_its_bound",
@@ -3850,16 +3805,9 @@
    "not_shown": "For a problem that is not convex (penalised densities) a stationary point is one of many.",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.optimization.diagnostics",
-    "no confirmed run of toporlogy.optimization.study",
-    "no result of tests/toporlogy/test_optimality.py::test_op1_an_exact_optimum[mma]",
-    "no result of tests/toporlogy/test_optimality.py::test_op1b_what_it_says_is_true",
-    "no result of tests/toporlogy/test_optimality.py::test_op2_a_convex_sheet",
-    "no result of tests/toporlogy/test_optimality.py::test_op5_constraints_that_exclude_each_other[0.7]"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "design_for_a_failure_probability",
@@ -3921,15 +3869,9 @@
    "not_shown": "The probability is that of the given distributions. Their tails are an assumption; tests of parts rarely reach them.",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.optimization.reliability",
-    "no result of tests/toporlogy/test_reliability.py::test_rb1_rb3_two_normal_numbers",
-    "no result of tests/toporlogy/test_reliability.py::test_rb1_a_rare_failure",
-    "no result of tests/toporlogy/test_reliability.py::test_rb6_derivative",
-    "no result of tests/toporlogy/test_reliability.py::test_rb8_the_intervals_cover"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "outline_and_sections_as_a_design",
@@ -4003,18 +3945,9 @@
    "not_shown": "A stress limit on a moving outline is as good as the mesh beside it; the returned part has to be meshed anew and calculated again.",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.optimization.shape",
-    "no confirmed run of toporlogy.optimization.sizing",
-    "no confirmed run of toporlogy.fem.frame",
-    "no result of tests/toporlogy/test_shape_and_sizes.py::test_sz4_the_cantilever_of_svanberg",
-    "no result of tests/toporlogy/test_shape_and_sizes.py::test_sh4_the_hole_of_even_stress[SH4c]",
-    "no result of tests/toporlogy/test_shape_and_sizes.py::test_sh5c_the_miss_is_that_of_the_mesh",
-    "no result of tests/toporlogy/test_shape_and_sizes.py::test_sh2_derivatives",
-    "no result of tests/toporlogy/test_shape_and_sizes.py::test_sz6_a_frequency"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "part_of_a_design",
@@ -4076,17 +4009,9 @@
    "not_shown": "Smallest walls are controlled in the plane; in space they were only measured. A part that fits its limits can still be impossible to make.",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.fem.mesh.cutting",
-    "no confirmed run of toporlogy.optimization.returned_part",
-    "no confirmed run of toporlogy.optimization.robust",
-    "no result of tests/toporlogy/test_black_and_white.py::test_cu1_disc_and_ball",
-    "no result of tests/toporlogy/test_black_and_white.py::test_cu2_cu3_random_surfaces",
-    "no result of tests/toporlogy/test_black_and_white.py::test_bw4_the_part_in_another_program",
-    "no result of tests/toporlogy/test_black_and_white.py::test_bw3_two_meshes_one_problem"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "heated_laminates",
@@ -4152,11 +4077,9 @@
    "not_shown": "A real panel deviates from its drawing: its frequency does not reach zero at the critical temperature but turns up again. No measured frequency was compared.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.optimization.laminate_responses is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "limit_states_of_a_design",
@@ -4223,18 +4146,9 @@
    "not_shown": "Yielding during the collapse, collapse out of the plane, and any measured strength, life or collapse of a designed part. A real width bore up to 3.4 per cent more than the plane model.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.optimization.mesh_responses is not the code of the confirmed run",
-    "no confirmed run of toporlogy.optimization.collapse",
-    "no confirmed run of toporlogy.optimization.returned_part",
-    "no confirmed run of toporlogy.configuration.mesh_post",
-    "no result of tests/toporlogy/test_limit_states_of_a_design.py::test_ls1_a_shallow_arch_by_the_theory_of_shallow_arches",
-    "no result of tests/toporlogy/test_limit_states_of_a_design.py::test_ls9b_it_is_the_width",
-    "no result of tests/toporlogy/test_limit_states_of_a_design.py::test_ls2_derivatives",
-    "no result of tests/toporlogy/test_limit_states_of_a_design.py::test_ls4_fatigue_on_a_general_mesh"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "wings_as_a_design",
@@ -4297,17 +4211,9 @@
    "not_shown": "No measured flutter speed was compared. The plies have continuous thicknesses. A design is a local optimum, and none of this is a clearance for flight.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.aeroelastic is not the code of the confirmed run",
-    "toporlogy.fem.flexible_wing is not the code of the confirmed run",
-    "no confirmed run of toporlogy.optimization.flutter",
-    "no result of tests/toporlogy/test_wings_as_a_design.py::test_wd1_the_airfoil_on_two_springs",
-    "no result of tests/toporlogy/test_wings_as_a_design.py::test_wd7_with_the_doublets_of_another_program",
-    "no result of tests/toporlogy/test_wings_as_a_design.py::test_wd3_a_spar",
-    "no result of tests/toporlogy/test_wings_as_a_design.py::test_wd2_the_whole_of_golands_wing"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "sound_as_a_limit",
@@ -4372,17 +4278,9 @@
    "not_shown": "The value of a band belongs to its list of frequencies and is no proof of a maximum between them. The loss factor is an input. No measured transmission loss was compared.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.vibroacoustics is not the code of the confirmed run",
-    "no confirmed run of toporlogy.optimization.sound",
-    "no confirmed run of toporlogy.optimization.sizing",
-    "no result of tests/toporlogy/test_sound_of_a_design.py::test_sp1_a_wall_that_slides",
-    "no result of tests/toporlogy/test_sound_of_a_design.py::test_sp7_in_another_program[0.001-3.0-5]",
-    "no result of tests/toporlogy/test_sound_of_a_design.py::test_sp3_derivatives",
-    "no result of tests/toporlogy/test_sound_of_a_design.py::test_sp2_the_condensed_fluid"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "heat_as_a_limit",
@@ -4449,18 +4347,9 @@
    "not_shown": "Properties do not change with the temperature. The S-N line of a hot part is an input, and no measured life of a part that is heated and cooled was compared.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.optimization.fatigue is not the code of the confirmed run",
-    "no confirmed run of toporlogy.fem.thermoelastic",
-    "no confirmed run of toporlogy.fem.thermomechanical",
-    "no confirmed run of toporlogy.optimization.buckling",
-    "no result of tests/toporlogy/test_heat_as_a_limit.py::test_tr1_a_held_bar",
-    "no result of tests/toporlogy/test_heat_as_a_limit.py::test_tr2_a_heated_column",
-    "no result of tests/toporlogy/test_heat_as_a_limit.py::test_tr3_derivatives",
-    "no result of tests/toporlogy/test_heat_as_a_limit.py::test_tr2_a_heated_frame_with_a_load"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "heat_radiation",
@@ -4683,11 +4572,9 @@
    "not_shown": "No wind-tunnel test was compared. A hump that rises and falls between two of the speeds looked at is not seen; the report names them.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.aeroelastic is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "lift_of_wings",
@@ -4798,12 +4685,9 @@
    "not_shown": "The one experiment looked at, AGARD 445.6 at M = 0.499, flutters 6.1 % earlier and with a 16 % lower frequency; its speed and profile were taken from memory. No transonic flow.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.flexible_wing is not the code of the confirmed run",
-    "toporlogy.fem.aeroelastic is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "pressed_laminate",
@@ -5487,12 +5371,9 @@
    "not_shown": "The distributions are statements of the file, and none was measured. Rare events need many draws; one in a thousand needs 3688 without a miss.",
    "sources": [],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.configuration.scatter_section is not the code of the confirmed run",
-    "toporlogy.optimization.uq is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "order_and_budget",
@@ -5654,11 +5535,9 @@
     }
    ],
    "gaps": [],
-   "state": "stale",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "toporlogy.fem.mesh.touching is not the code of the confirmed run"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "bolts_keep_their_length",
