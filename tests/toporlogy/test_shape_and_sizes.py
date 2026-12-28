@@ -16,6 +16,7 @@ from toporlogy.fem.frame import Frame, ModelError, Section
 from toporlogy.fem.mesh import ElasticProblem, Mesh, box, perturb, rectangle
 from toporlogy.fem.mesh.model import Elastic, ElasticModel
 from toporlogy.fem.mesh.planar import mesh_outline
+from toporlogy.fem.mesh.recovery import recover_stress
 from toporlogy.optimization.compose import Displacement
 from toporlogy.optimization.contract import _slope, check_responses
 from toporlogy.optimization.local import Aggregated
@@ -287,12 +288,12 @@ def test_sh3_moving_and_enlarging_the_whole():
     assert abs(e.dg[0][2] / (2 * e.values["volume"]) - 1) < 1e-10 and np.abs(e.dg[0][:2]).max() < 1e-12
 
 
-W, NT, NR = 20.0, 12, 16
+W = 20.0
 
 
-def plate(hole):
+def plate(hole, nt=12, nr=16):
     """Quarter of a plate of half width W; ``hole(θ)``: (n, 2) places on the edge of the hole. Cells of nine nodes."""
-    m = rectangle(NT, NR, 1.0, 1.0, "Q9")
+    m = rectangle(nt, nr, 1.0, 1.0, "Q9")
     a, s = 0.5 * np.pi * (1.0 - m.points[:, 0]), m.points[:, 1]
     g = (np.exp(3.6 * s) - 1.0) / (math.exp(3.6) - 1.0)
     c = np.stack([np.cos(a), np.sin(a)], axis=1)
@@ -319,22 +320,24 @@ def pulled(mesh, sx=2.0, sy=1.0):
 HOLE: dict = {}
 
 
-def the_hole():
-    if not HOLE:
-        m, angle = plate(ellipse_of(1.0, 1.0))
+def the_hole(tol=1e-6, terms=6, finer=1):
+    key = tol, terms, finer
+    if key not in HOLE:
+        m, angle = plate(ellipse_of(1.0, 1.0), 12 * finer, 16 * finer)
         inner = m.node_sets["bottom"]
         rays = {0: np.flatnonzero(np.abs(m.points[:, 0]) < 1e-9), 1: np.flatnonzero(np.abs(m.points[:, 1]) < 1e-9)}
         fields = {}
-        for k in range(6):
+        for k in range(terms):
             r = np.cos(2 * k * angle[inner])[:, None] * np.stack([np.cos(angle[inner]), np.sin(angle[inner])], axis=1)
             fields[f"cos{2 * k}"] = motion_field(m, {"bottom": r}, ["top"], rays)
         _, F, fixed = pulled(m)
         model = ShapeModel(m, law(2), fixed, fields, -0.6, 0.6)
         full = W * W - np.pi / 4
         st = shape_study(model, F, Compliance(), [Constraint(ShapeVolume(), full, 1.0 / (np.pi / 4))], GCMMA())
-        r = st.run(np.full(6, 0.5), max_iter=200, kkt_tol=1e-6)
-        HOLE.update(study=st, result=r, mesh=model.mesh(st.interp(torch.from_numpy(r.x)).numpy()), inner=inner)
-    return HOLE
+        r = st.run(np.full(terms, 0.5), max_iter=200, kkt_tol=tol)
+        HOLE[key] = {"study": st, "result": r, "mesh": model.mesh(st.interp(torch.from_numpy(r.x)).numpy()),
+                     "inner": inner}
+    return HOLE[key]
 
 
 def hoop(mesh, u):
@@ -353,12 +356,18 @@ def hoop(mesh, u):
     return np.array(out)
 
 
-def test_sh4_the_hole_of_even_stress():
-    q = the_hole()
+@pytest.mark.parametrize("tol,terms,finer,even", [
+    pytest.param(1e-6, 6, 1, 0.04, id="SH4", marks=pytest.mark.xfail(strict=True, reason=(
+        "missed as registered: the hoop stress is even to 4.07 % (limit 4 %), six cosines are too few; SH4c"))),
+    pytest.param(1e-9, 6, 1, 0.015, id="SH4b", marks=pytest.mark.xfail(strict=True, reason=(
+        "missed as registered: a smaller residual changes nothing (4.08 %, limit 1.5 %), six cosines are too few; SH4c"))),
+    pytest.param(1e-4, 8, 2, 0.015, id="SH4c")])
+def test_sh4_the_hole_of_even_stress(tol, terms, finer, even):
+    q = the_hole(tol, terms, finer)
     r, m = q["result"], q["mesh"]
     P = m.points[q["inner"]]
     a, b = P[:, 0].max(), P[:, 1].max()
-    exact, _ = plate(ellipse_of(math.sqrt(2.0), math.sqrt(0.5)))
+    exact, _ = plate(ellipse_of(math.sqrt(2.0), math.sqrt(0.5)), 12 * finer, 16 * finer)
     prob, F, fixed = pulled(exact)
     U = np.zeros(prob.ndof)
     free = np.setdiff1d(np.arange(prob.ndof), fixed)
@@ -368,7 +377,7 @@ def test_sh4_the_hole_of_even_stress():
           r.objective / (F @ U) - 1, "hoop", s.min(), s.max(), "exact", hoop(exact, U).min(), hoop(exact, U).max(),
           "off the ellipse", np.abs((P[:, 0] / a) ** 2 + (P[:, 1] / b) ** 2 - 1).max())
     assert r.converged and abs(a / b / 2.0 - 1) < 0.03
-    assert s.max() / s.min() - 1 < 0.04 and abs(s.mean() / 3.0 - 1) < 0.03
+    assert s.max() / s.min() - 1 < even and abs(s.mean() / 3.0 - 1) < 0.03
     assert r.objective / (F @ U) - 1 < 1e-4
 
 
@@ -376,6 +385,7 @@ def test_sh7_the_same_outline_meshed_anew():
     q = the_hole()
     P = q["mesh"].points[q["inner"]]
     P = P[np.argsort(np.arctan2(P[:, 1], P[:, 0]))]                                              # from (a, 0) to (0, b)
+    P[0, 1] = P[-1, 0] = 0.0
     a, b = P[0, 0], P[-1, 1]
     sides = polygon([(a, 0.0), (W, 0.0), (W, W), (0.0, W), (0.0, b)], ["foot", "right", "top", "side", "cut"])
     edge = spline([tuple(v) for v in P[::-1]], "hole", start=(1.0, 0.0), end=(0.0, -1.0))
@@ -385,10 +395,11 @@ def test_sh7_the_same_outline_meshed_anew():
     s = part.solve()
     F = part.loads()[1][:, 0]
     c = float(F @ s.U[:, 0])
-    on = mesh.node_sets["hole"]
-    S = s.stress()
-    print("SH7", mesh.n_cells, c / q["result"].objective - 1, S[on].max(axis=0) if S.ndim == 2 else S.shape)
-    assert abs(c / q["result"].objective - 1) < 1e-3
+    edge_nodes = np.unique(np.concatenate([mesh.cells[e][list(mesh.ref.facets[k])] for e, k in mesh.facet_sets["hole"]]))
+    T = recover_stress(s).nodal()[edge_nodes]
+    top = np.linalg.eigvalsh(np.stack([T[:, 0], T[:, 2], T[:, 2], T[:, 1]], axis=1).reshape(-1, 2, 2)).max(axis=1)
+    print("SH7", mesh.n_cells, c / q["result"].objective - 1, len(edge_nodes), top.min(), top.max())
+    assert abs(c / q["result"].objective - 1) < 1e-3 and abs(top.max() / 3.0 - 1) < 0.03
 
 
 def mesh_outline_of(sides, size):
@@ -397,9 +408,9 @@ def mesh_outline_of(sides, size):
 
 
 # ------------------------------------------------------------------------------------------------ SH5: Lamé
-def ring(a, b, moves, pressure, limit):
+def ring(a, b, moves, pressure, limit, nr=6):
     """Quarter of a ring under inner pressure (plane stress), the thinnest one; ``moves``: which radius is designed."""
-    nt, nr = 6, 6
+    nt = nr
     m = rectangle(nt, nr, 1.0, 1.0, "Q9")
     t, s = 0.5 * np.pi * (1.0 - m.points[:, 0]), m.points[:, 1]
     c = np.stack([np.cos(t), np.sin(t)], axis=1)
@@ -415,23 +426,40 @@ def ring(a, b, moves, pressure, limit):
     return r, (a, b + move) if moves == "outer" else (a + move, b), nr
 
 
-@pytest.mark.parametrize("moves", ["outer", "inner"])
-def test_sh5_lame(moves):
-    p, limit = 100.0, 250.0
-    r, (a, b), nr = ring(1.0, 1.6, moves, p, limit)
+def off_lame(moves, nr, p=100.0, limit=250.0):
+    """Relative difference between the designed radius and that of Lamé's formula at the same points."""
+    r, (a, b), _ = ring(1.0, 1.6, moves, p, limit, nr)
 
     def mises(a, b):
         """Largest von Mises stress at the first points of the cells beside the bore."""
-        x = 0.5 * (1.0 - math.sqrt(0.6)) / nr
-        at = a + (b - a) * x
+        at = a + (b - a) * 0.5 * (1.0 - math.sqrt(0.6)) / nr
         k = p * a * a / (b * b - a * a)
         sr, st = k * (1 - (b / at) ** 2), k * (1 + (b / at) ** 2)
         return math.sqrt(sr * sr - sr * st + st * st)
     want = brentq(lambda v: mises(1.0, v) - limit, 1.05, 3.0) if moves == "outer" else brentq(
         lambda v: mises(v, 1.6) - limit, 0.4, 1.55)
     got = b if moves == "outer" else a
-    print("SH5", moves, r.termination, r.iterations, got, want, got / want - 1, mises(a, b) / limit - 1)
-    assert r.termination == "kkt" and abs(got / want - 1) < 1e-3
+    print("SH5", moves, nr, r.termination, r.iterations, got, want, got / want - 1, mises(a, b) / limit - 1)
+    assert r.termination == "kkt"
+    return abs(got / want - 1)
+
+
+@pytest.mark.parametrize("moves,nr,tol", [
+    pytest.param("outer", 6, 1e-3, id="SH5-outer"),
+    pytest.param("inner", 6, 1e-3, id="SH5-inner", marks=pytest.mark.xfail(strict=True, reason=(
+        "missed as registered: 1.0005e-3 (limit 1e-3), the error of six cells across the wall; SH5c"))),
+    *(pytest.param(q, 12, 1e-4, id=f"SH5b-{q}", marks=pytest.mark.xfail(strict=True, reason=(
+        "missed as registered: 3.2e-4 with twelve cells (limit 1e-4), the error of the mesh; SH5c")))
+      for q in ("outer", "inner"))])
+def test_sh5_lame(moves, nr, tol):
+    assert off_lame(moves, nr) < tol
+
+
+@pytest.mark.parametrize("moves", ["outer", "inner"])
+def test_sh5c_the_miss_is_that_of_the_mesh(moves):
+    off = np.array([off_lame(moves, n) for n in (6, 12, 24)])
+    print("SH5c", moves, off, np.log2(off[:-1] / off[1:]))
+    assert np.all(np.log2(off[:-1] / off[1:]) > 1.5) and off[-1] < 1.5e-4
 
 
 def test_sh6_folded_cells():

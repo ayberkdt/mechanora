@@ -58,7 +58,7 @@ class BadShape(StepRejected):
 # ------------------------------------------------------------------------------------------------ weak forms in torch
 def _points(ref: ReferenceElement, q: QuadratureRule, X: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
     """(∂N/∂x (cells, points, nodes, dim), dV (cells, points)) of cells with the nodes ``X`` (cells, nodes, dim)."""
-    dN, w = torch.from_numpy(ref.grad(q.points)), torch.from_numpy(q.weights)
+    dN, w = torch.tensor(ref.grad(q.points)), torch.tensor(q.weights)
     J = torch.einsum("eni,qnj->eqij", X, dN)
     return torch.einsum("qnk,eqkj->eqnj", dN, torch.linalg.inv(J)), w * torch.linalg.det(J)
 
@@ -95,7 +95,7 @@ def pressure_work(mesh: Mesh, facets: np.ndarray, side: np.ndarray, X: torch.Ten
     nodes = np.array([mesh.cells[c][list(ref.facets[f])] for c, f in facets])
     fr = get(ref.facet_element)
     q = rule(fr.cell, degree)
-    N, dN, w = (torch.from_numpy(a) for a in (fr.shape(q.points), fr.grad(q.points), q.weights))
+    N, dN, w = (torch.tensor(a) for a in (fr.shape(q.points), fr.grad(q.points), q.weights))
     at = torch.as_tensor(nodes, dtype=torch.long)
     T = torch.einsum("fni,qnj->fqij", X[at], dN)
     if mesh.dim == 2:
@@ -107,7 +107,7 @@ def pressure_work(mesh: Mesh, facets: np.ndarray, side: np.ndarray, X: torch.Ten
     return out
 
 
-# ------------------------------------------------------------------------------------------------ how the inside follows
+# --------------------------------------------------------------------------------------------- how the inside follows
 def motion_field(mesh: Mesh, moving: Mapping[str, Any], still: Sequence[Any] = (), sliding: Mapping[int, Any] | None =
                  None, stiffen: float = 1.0) -> np.ndarray:
     """(n, dim) motion of all nodes when some move as given.

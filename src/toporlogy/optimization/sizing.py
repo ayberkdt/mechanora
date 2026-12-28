@@ -44,7 +44,7 @@ _CORNERS = torch.tensor([[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]], dt
 
 # ------------------------------------------------------------------------------------------------ sections in torch
 def _torsion_of_a_rectangle(b: torch.Tensor, h: torch.Tensor) -> torch.Tensor:
-    w, s = (b, h) if float(b) <= float(h) else (h, b)
+    w, s = (b, h) if bool(b <= h) else (h, b)
     n = torch.arange(1, 60, 2, dtype=torch.float64)
     return s * w ** 3 / 3.0 * (1.0 - 192.0 / math.pi ** 5 * w / s * (torch.tanh(n * math.pi * s / (2.0 * w))
                                                                       / n ** 5).sum())
