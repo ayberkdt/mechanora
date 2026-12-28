@@ -3618,7 +3618,7 @@
     },
     {
      "test": "tests/toporlogy/test_laminate_layers.py::test_ld5_cracks_one_after_another",
-     "kind": "independent_same_author",
+     "kind": "internal_oracle",
      "shows": "ten cracks in the same cells and order; their loads, worst, per cent",
      "number": "0.4",
      "record": "docs/foundations/prereg/FD_L03_layers.md",
@@ -3652,7 +3652,6 @@
    "state": "incomplete",
    "label": "NOT VERIFIED",
    "reasons": [
-    "tests/toporlogy/test_laminate_layers.py::test_ld5_cracks_one_after_another: kind 'independent_same_author'",
     "no confirmed run of toporlogy.fem.mesh.laminate_layers",
     "no result of tests/toporlogy/test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it[0.25-98.7]",
     "no result of tests/toporlogy/test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it[2.0-98.7]",
@@ -3757,7 +3756,7 @@
     },
     {
      "test": "tests/toporlogy/test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation",
-     "kind": "independent_same_author",
+     "kind": "internal_oracle",
      "shows": "cycles until the matrix of a cross-ply fails, against SciPy on one equation",
      "number": "1.2e-5",
      "record": "docs/foundations/prereg/FD_L05_ply_fatigue.md",
@@ -3792,7 +3791,6 @@
    "state": "incomplete",
    "label": "NOT VERIFIED",
    "reasons": [
-    "tests/toporlogy/test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation: kind 'independent_same_author'",
     "no confirmed run of toporlogy.core.ply_fatigue",
     "no result of tests/toporlogy/test_ply_fatigue.py::test_pf3_two_levels[1.0]",
     "no result of tests/toporlogy/test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation",
@@ -3836,7 +3834,7 @@
     },
     {
      "test": "tests/toporlogy/test_motion.py::test_mo9_against_the_same_matrices_from_event_to_event",
-     "kind": "independent_same_author",
+     "kind": "internal_oracle",
      "shows": "bar that lands under its weight, against its modes from event to event",
      "number": "2.5e-4",
      "record": "docs/foundations/prereg/FD_D04_motion.md",
@@ -3871,7 +3869,6 @@
    "state": "incomplete",
    "label": "NOT VERIFIED",
    "reasons": [
-    "tests/toporlogy/test_motion.py::test_mo9_against_the_same_matrices_from_event_to_event: kind 'independent_same_author'",
     "no confirmed run of toporlogy.fem.mesh.motion",
     "no confirmed run of toporlogy.execution.part_motion",
     "no result of tests/toporlogy/test_motion.py::test_mo8_a_short_bar_hits_a_long_one",

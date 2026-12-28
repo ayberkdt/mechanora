@@ -56,10 +56,10 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`stress_intensities`](#stress_intensities) | VERIFIED in its scope | 4.5; 0.9915; 0.994; 0.59 | analytic, published, internal_oracle |
 | [`crack_growth`](#crack_growth) | VERIFIED in its scope | +0.57; 53.11; -3.4e-4 | analytic, internal_oracle |
 | [`pressed_laminate`](#pressed_laminate) | NOT VERIFIED | +9.8; 1.0021; 0.04 | experimental, analytic, mms |
-| [`layers_that_come_loose`](#layers_that_come_loose) | NOT VERIFIED | 0.22; 0.4; 5.1 | analytic, independent_same_author, internal_oracle |
+| [`layers_that_come_loose`](#layers_that_come_loose) | NOT VERIFIED | 0.22; 0.4; 5.1 | analytic, internal_oracle |
 | [`sandwich_in_bending`](#sandwich_in_bending) | NOT VERIFIED | 3.9; 4.8; 0.29 | internal_oracle, analytic |
-| [`plies_that_wear`](#plies_that_wear) | NOT VERIFIED | 1.10; 1.2e-5; 0.943 | analytic, independent_same_author |
-| [`parts_in_motion`](#parts_in_motion) | NOT VERIFIED | 1.4e-3; 1.4e-7; 2.5e-4; 5.9e-13 | analytic, external_solver, independent_same_author |
+| [`plies_that_wear`](#plies_that_wear) | NOT VERIFIED | 1.10; 1.2e-5; 0.943 | analytic, internal_oracle |
+| [`parts_in_motion`](#parts_in_motion) | NOT VERIFIED | 1.4e-3; 1.4e-7; 2.5e-4; 5.9e-13 | analytic, external_solver, internal_oracle |
 | [`modes_of_a_test`](#modes_of_a_test) | VERIFIED in its scope | 1.02; 1.1e-4; 0.88; 66.006 | analytic, external_solver, internal_oracle |
 | [`breaking_parts`](#breaking_parts) | VERIFIED in its scope | 0.997; 1.0086; +2.4 | analytic, internal_oracle |
 | [`vibration_of_parts`](#vibration_of_parts) | VERIFIED in its scope | 7e-5; 0.77; 2e-6; 0.98 | external_solver, analytic, internal_oracle |
@@ -1067,7 +1067,7 @@ The compressive strength of an IM7/8552 laminate with holes of 3 to 13 mm follow
 
 Plies that crack and layers that come loose from them are solved in one calculation: the cracks come where and when the shear lag says, and a face comes loose at the force of the energy balance.
 
-**NOT VERIFIED** (`incomplete`): tests/toporlogy/test_laminate_layers.py::test_ld5_cracks_one_after_another: kind 'independent_same_author'; no confirmed run of toporlogy.fem.mesh.laminate_layers; no result of tests/toporlogy/test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it[0.25-98.7]; no result of tests/toporlogy/test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it[2.0-98.7]; no result of tests/toporlogy/test_laminate_layers.py::test_ld5_cracks_one_after_another; no result of tests/toporlogy/test_laminate_layers.py::test_ld3_stiffness_between_cracks[0.25-0.75]; no result of tests/toporlogy/test_laminate_layers.py::test_ld3_stiffness_between_cracks[0.125-0.5]
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.mesh.laminate_layers; no result of tests/toporlogy/test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it[0.25-98.7]; no result of tests/toporlogy/test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it[2.0-98.7]; no result of tests/toporlogy/test_laminate_layers.py::test_ld5_cracks_one_after_another; no result of tests/toporlogy/test_laminate_layers.py::test_ld3_stiffness_between_cracks[0.25-0.75]; no result of tests/toporlogy/test_laminate_layers.py::test_ld3_stiffness_between_cracks[0.125-0.5]
 
 - **Denklem:** div N_k + tau(u_{k+1} - u_k) - tau(u_k - u_{k-1}) = 0; P = sqrt(2 G A1 (A1 + A2) / A2) (`docs/foundations/prereg/FD_L03_layers.md`)
 - **Kaynak:** A. Turon, P. P. Camanho, J. Costa, C. G. Davila (2006), abstract only: idea of a law for mixed modes
@@ -1079,7 +1079,7 @@ Plies that crack and layers that come loose from them are solved in one calculat
 | Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
 |:---|:---|:---|---:|:---|
 | `test_laminate_layers.py::test_ld4_a_crack_and_the_face_beside_it` (2 durum) | analytic | force at which the face of a cracked layer comes loose, thin and thick layer, worst, per cent | 0.22 | `docs/foundations/prereg/FD_L03_layers.md` |
-| `test_laminate_layers.py::test_ld5_cracks_one_after_another` | independent_same_author | ten cracks in the same cells and order; their loads, worst, per cent | 0.4 | `docs/foundations/prereg/FD_L03_layers.md` |
+| `test_laminate_layers.py::test_ld5_cracks_one_after_another` | internal_oracle | ten cracks in the same cells and order; their loads, worst, per cent | 0.4 | `docs/foundations/prereg/FD_L03_layers.md` |
 | `test_laminate_layers.py::test_ld3_stiffness_between_cracks` (2 durum) | internal_oracle | loss of stiffness between cracks against plane elements of the section, two laminates, worst, per cent | 5.1 | `docs/foundations/prereg/FD_L03_layers.md` |
 
 ## sandwich_in_bending
@@ -1105,7 +1105,7 @@ Sandwich beams in three- and four-point bending have the stiffness of solid elem
 
 The equations of a laminate whose plies lose strength and stiffness under repeated loads and shed stress to each other are solved to the second order, and no step gives energy back.
 
-**NOT VERIFIED** (`incomplete`): tests/toporlogy/test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation: kind 'independent_same_author'; no confirmed run of toporlogy.core.ply_fatigue; no result of tests/toporlogy/test_ply_fatigue.py::test_pf3_two_levels[1.0]; no result of tests/toporlogy/test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation; no result of tests/toporlogy/test_ply_fatigue.py::test_pf7_a_plate_that_has_softened
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.core.ply_fatigue; no result of tests/toporlogy/test_ply_fatigue.py::test_pf3_two_levels[1.0]; no result of tests/toporlogy/test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation; no result of tests/toporlogy/test_ply_fatigue.py::test_pf7_a_plate_that_has_softened
 
 - **Denklem:** 1 = sum((amplitude/A(N, mean))^2); rho = 1 - (1 - e)(n/N)^k; m = 1 - (1 - m_f) x^q; r^T dS r/2 = sum(t sigma^T dS_ply sigma)/2 >= 0 (`docs/foundations/prereg/FD_L05_ply_fatigue.md`)
 - **Kaynak:** Z. Hashin, A. Rotem (1973), not read; L. J. Broutman, S. Sahu (1972), not read
@@ -1117,14 +1117,14 @@ The equations of a laminate whose plies lose strength and stiffness under repeat
 | Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
 |:---|:---|:---|---:|:---|
 | `test_ply_fatigue.py::test_pf3_two_levels` (1 durum) | analytic | sum of the used lives under a high load and then a low one, k = 1; more than one | 1.10 | `docs/foundations/prereg/FD_L05_ply_fatigue.md` |
-| `test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation` | independent_same_author | cycles until the matrix of a cross-ply fails, against SciPy on one equation | 1.2e-5 | `docs/foundations/prereg/FD_L05_ply_fatigue.md` |
+| `test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation` | internal_oracle | cycles until the matrix of a cross-ply fails, against SciPy on one equation | 1.2e-5 | `docs/foundations/prereg/FD_L05_ply_fatigue.md` |
 | `test_ply_fatigue.py::test_pf7_a_plate_that_has_softened` | analytic | first frequency of a plate after half of the life of its matrix, over the new one | 0.943 | `docs/foundations/prereg/FD_L05_ply_fatigue.md` |
 
 ## parts_in_motion
 
 Elastic parts that fall, bounce and hit each other or a floor: no impact adds energy, whatever the step, and the force, the duration and the momentum of an impact come out of the waves in the part.
 
-**NOT VERIFIED** (`incomplete`): tests/toporlogy/test_motion.py::test_mo9_against_the_same_matrices_from_event_to_event: kind 'independent_same_author'; no confirmed run of toporlogy.fem.mesh.motion; no confirmed run of toporlogy.execution.part_motion; no result of tests/toporlogy/test_motion.py::test_mo8_a_short_bar_hits_a_long_one; no result of tests/toporlogy/test_motion.py::test_mo15_a_shaken_cantilever_as_in_calculix; no result of tests/toporlogy/test_motion.py::test_mo9_against_the_same_matrices_from_event_to_event; no result of tests/toporlogy/test_motion.py::test_mo4_impacts_that_take_nothing_take_nothing
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.mesh.motion; no confirmed run of toporlogy.execution.part_motion; no result of tests/toporlogy/test_motion.py::test_mo8_a_short_bar_hits_a_long_one; no result of tests/toporlogy/test_motion.py::test_mo15_a_shaken_cantilever_as_in_calculix; no result of tests/toporlogy/test_motion.py::test_mo9_against_the_same_matrices_from_event_to_event; no result of tests/toporlogy/test_motion.py::test_mo4_impacts_that_take_nothing_take_nothing
 
 - **Denklem:** M dv + (C v + K u) dt = f dt + N^T dP, g = g0 + N u >= 0, dP >= 0, dP = 0 where g > 0, N v+ = -e N v- where a gap closes (`docs/foundations/prereg/FD_D04_motion.md`)
 - **Kaynak:** J. J. Moreau (1988), not read; M. Jean (1999), not read
@@ -1137,7 +1137,7 @@ Elastic parts that fall, bounce and hit each other or a floor: no impact adds en
 |:---|:---|:---|---:|:---|
 | `test_motion.py::test_mo8_a_short_bar_hits_a_long_one` | analytic | momentum that a bar keeps when it hits one of twice its length; St Venant: none | 1.4e-3 | `docs/foundations/prereg/FD_D04_motion.md` |
 | `test_motion.py::test_mo15_a_shaken_cantilever_as_in_calculix` | external_solver | displacements of every node in 100 steps without contact, against CalculiX | 1.4e-7 | `docs/foundations/prereg/FD_D04_motion.md` |
-| `test_motion.py::test_mo9_against_the_same_matrices_from_event_to_event` | independent_same_author | bar that lands under its weight, against its modes from event to event | 2.5e-4 | `docs/foundations/prereg/FD_D04_motion.md` |
+| `test_motion.py::test_mo9_against_the_same_matrices_from_event_to_event` | internal_oracle | bar that lands under its weight, against its modes from event to event | 2.5e-4 | `docs/foundations/prereg/FD_D04_motion.md` |
 | `test_motion.py::test_mo4_impacts_that_take_nothing_take_nothing` | analytic | change of the energy after 500 impacts with restitution 1 | 5.9e-13 | `docs/foundations/prereg/FD_D04_motion.md` |
 
 ## modes_of_a_test
