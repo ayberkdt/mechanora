@@ -252,7 +252,7 @@ class TensorPhases(torch.nn.Module):
     fields to compute (:data:`~toporlogy.core.material_field.FIELD_REQUESTS`; conductivity needs every phase's).
     """
 
-    of_a_run = ("field",)
+    not_the_model = ("field",)
     assumes = ("grey_is_made_up",)
 
     D: torch.Tensor

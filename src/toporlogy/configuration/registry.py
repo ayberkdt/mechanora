@@ -125,10 +125,23 @@ class Param:
     nullable: bool = False
     nested: str | None = None        # kind of a nested component ("selector", "selector[]")
     unit: str = ""
+    inside: Mapping[str, str] | None = None   # units of the entries of a table or a list of tables; "*": all others
 
     @property
     def required(self) -> bool:
         return self.default is REQUIRED
+
+    def _inside(self, value: Any, path: str, unit: str) -> Any:
+        """Values with units inside a table or a list of tables, as numbers."""
+        units = self.inside or {}
+        if isinstance(value, Mapping):
+            return {k: self._inside(v, join(path, str(k)), units.get(str(k), units.get("*", "")))
+                    for k, v in value.items()}
+        if isinstance(value, list | tuple):
+            return [self._inside(v, join(path, i), unit) for i, v in enumerate(value)]
+        if isinstance(value, str) and (_units.is_quantity(value) or _units.is_material_value(value)):
+            return _with_unit(value, unit, path, ConfigError(f"cannot read {_show(value)}", path))
+        return value
 
     def coerce(self, value: Any, path: str) -> Any:
         """Validate ``value`` and return it in canonical form; raises :class:`ConfigError`.
@@ -147,7 +160,7 @@ class Param:
             if isinstance(value, str) and self.unit and self.nested is None \
                     and (_units.is_quantity(value) or _units.is_material_value(value)):
                 return _with_unit(value, self.unit, path, ConfigError(f"cannot read {_show(value)}", path))
-            return _plain(value)
+            return _plain(value if self.inside is None else self._inside(value, path, ""))
         bad = ConfigError(f"expected {_TYPE_NAMES[t]}, got {_show(value)}", path)
         if t is bool:
             if isinstance(value, bool):

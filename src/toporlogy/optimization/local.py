@@ -136,7 +136,7 @@ class AugmentedLagrangian(Response):
     design (h is C¹ in g), so the finite-difference check applies.
     """
 
-    of_a_run = ("f_ref", "lam", "mu")
+    not_the_model = ("f_ref", "lam", "mu")
 
     def __init__(self, objective: Response, field: LocalField, mu0: float = 10.0, alpha: float = 1.1,
                  mu_max: float = 1e4, reference: float | str = "first", name: str | None = None) -> None:

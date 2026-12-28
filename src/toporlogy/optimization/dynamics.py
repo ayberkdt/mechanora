@@ -211,7 +211,7 @@ class MinEigenvalueKS(_ModalResponse):
     """
 
     meaning = Meaning("1/time^2", assumes=("linear_vibration", "modes_without_load", "whole_clusters"))
-    of_a_run = ("scale",)
+    not_the_model = ("scale",)
 
     def __init__(self, n_modes: int = 3, rho: float = 50.0, scale: float | None = None, kind: str = "ks") -> None:
         if n_modes < 1:

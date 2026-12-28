@@ -298,7 +298,7 @@ class BucklingKS(Response):
     needs = frozenset({"u"})
     meaning = Meaning("1", assumes=("perfect_shape", "straight_before_it_buckles", "one_load_factor",
                                 "whole_clusters"))
-    of_a_run = ("scale",)
+    not_the_model = ("scale",)
 
     def __init__(self, n_modes: int = 6, rho: float = 50.0, case: int = 0, penal_g: float = 3.0,
                  scale: float | None = None, E0: float | None = None, name: str = "buckling",

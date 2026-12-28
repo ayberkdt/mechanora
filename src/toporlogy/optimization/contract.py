@@ -16,9 +16,9 @@ the design: the part, its supports, loads, materials, filters, interpolation, li
 A result carries the digest of its study, a checkpoint too; :func:`confirm` calculates the returned design again and
 refuses a result of another model (:class:`ModelChanged`). What a run changes itself (counters, scales taken at a first
 evaluation, the present sharpness of a projection) does not count, nor do the solver and the optimizer: they decide how
-exact a value is and which design is found, not what the numbers mean. A class names such attributes in ``of_a_run``;
-private ones (with a leading underscore) never count. A function has no digest; the names of those met are given with it
-(``left_out``).
+exact a value is and which design is found, not what the numbers mean. A class names such attributes in
+``not_the_model``; private ones (with a leading underscore) never count. A function has no digest; the names of those
+met are given with it (``left_out``).
 """
 from __future__ import annotations
 
@@ -132,7 +132,7 @@ def _content(x: Any, at: str, seen: dict[int, str], left_out: list[str], state: 
         own = {k: getattr(x, k) for k in getattr(type(x), "__slots__", ()) if hasattr(x, k)}
         if not own:
             left_out.append(at)
-    run = {*getattr(x, "of_a_run", ()), "of_a_run"} | state
+    run = {*getattr(x, "not_the_model", ()), "not_the_model"} | state
     out = {k: _content(v, f"{at}.{k}", seen, left_out, state) for k, v in sorted(own.items())
            if not (_skip(k) or k in run or isinstance(getattr(type(x), k, None), functools.cached_property))}
     return {"kind": kind, "with": out}
@@ -251,8 +251,7 @@ def check_responses(study: Any, x: np.ndarray | None = None, directions: int = 2
     offered = [r.meaning.derivative != "none" for r in describe(study)]
     ev = study.evaluate(x0, gradients=all(offered))
     names = [study.objective.name, *[c.key for c in study.constraints]]
-    scales = [1.0] + [float(c.g(torch.tensor(1.0)) - c.g(torch.tensor(0.0))) for c in study.constraints]
-    G = np.vstack([ev.df0[None], ev.dg / np.array(scales[1:])[:, None]]) if len(names) > 1 else ev.df0[None]
+    G = np.vstack([ev.df0, *(dg / c.factor for c, dg in zip(study.constraints, ev.dg, strict=True))])
     f0 = np.array([ev.values[n] for n in names])
     h = float(span) * 2.0 ** -np.arange(levels)
     worst: list[tuple[float, float, str]] = [(0.0, math.nan, "smooth") for _ in names]

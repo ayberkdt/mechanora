@@ -130,7 +130,7 @@ class PeriodicAngleFilter(torch.nn.Module):
     """θ (domain.shape) → θ̃ by filtering (cos kθ, sin kθ) with the cone weights of :class:`DensityFilter`
     (module notes). ``coherence`` holds the last ρ̃ (domain.shape, 0 outside the part, no gradient)."""
 
-    of_a_run = ("coherence",)
+    not_the_model = ("coherence",)
 
     mask: torch.Tensor                                # registered buffer
 
@@ -165,7 +165,7 @@ class OrientationTensorFilter(torch.nn.Module):
     (domain.shape + (3, 3); module notes). ``coherence`` holds the last order parameter (domain.shape, 0 outside the
     part, no gradient)."""
 
-    of_a_run = ("coherence",)
+    not_the_model = ("coherence",)
 
     mask: torch.Tensor                                # registered buffer
 

@@ -212,7 +212,7 @@ class Flow:
     boundary the pressure is fixed at one node (its level is free) and the inflow must balance. ``density`` 0: Stokes.
     """
 
-    of_a_run = ("newton_steps",)
+    not_the_model = ("newton_steps",)
 
     def __init__(self, domain: Domain, viscosity: float, density: float = 0.0,
                  velocity: Sequence[VelocityCondition] = (), pressure: Sequence[PressureCondition] = (),

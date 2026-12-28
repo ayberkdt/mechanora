@@ -339,7 +339,7 @@ class Robust(Response):
 
     name = "robust"
     needs: frozenset[str] = frozenset()
-    of_a_run = ("scale",)
+    not_the_model = ("scale",)
 
     def __init__(self, response: Response, robust: RobustSet, realisations: Sequence[str] = REALISATIONS,
                  aggregate: str = "ks", rho: float = 50.0, p: float = 16.0, scale: float | None = None,

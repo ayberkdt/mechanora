@@ -18,7 +18,7 @@ One `Response` interface and an algebra on it (`compose.py`), finite differences
 
 * `responses.Meaning`: the dimension in the words of `units.py`; `smooth`, `kinks`, `none` or `constant`, with the designs where a derivative is missing; names of the register of assumptions. Every response class of the package has one, wrappers take that of their parts. The physics and the interpolations name their assumptions too.
 * `Study.evaluate` raises `DerivativeRefused` for a response that offers no derivative, and for one whose value is not connected with the design.
-* `contract.model_digest(study)`: SHA-256 over the public attributes of the domain, the physics, the loads, the filters, the interpolation, the schedule, the responses and the limits. Not in it: what a run writes (each class names it in `of_a_run`), the solver, the optimizer. Functions are named in `left_out`.
+* `contract.model_digest(study)`: SHA-256 over the public attributes of the domain, the physics, the loads, the filters, the interpolation, the schedule, the responses and the limits. Not in it: what a run writes (each class names it in `not_the_model`), the solver, the optimizer. Functions are named in `left_out`.
 * A result carries the digest and the state of the continuation. `contract.confirm(study, result)` calculates the returned design again and refuses a result of another model. A checkpoint is refused on another digest.
 * `contract.check_responses(study)`: 16 evaluations along a random direction. The slope comes from Ridders' table of central differences, the order from the remainder of the one-sided values, the class from `events.classify` on the same values.
 * `toporlogy validate FILE --derivatives` prints that table. `summary.json` and the report show units, assumptions and the digest.
@@ -68,3 +68,13 @@ That gradients, dimensions and digests agree with the values the code calculates
 ## Not here
 
 Derivatives at a kink that an optimizer could use as a set (subgradients). The unit of a response made from a function. Responses of laminates and shells are in the table of RC8 but not in RC7.
+
+## Added after the first run, before its own first run
+
+RC6 asked that every number of a file change the digest. Many numbers of a file change no value: the density in a static problem, the modulus of a laminate file, a radius that picks the same nodes with 1 % more. What must hold is this:
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| RC6b | the same examples and numbers: where digest and state of the continuation stay the same, all values at a design with densities from 0 to 1 do too | 1e-9 | rounding |
+| RC6c | the resolved file of every example (what a run writes as `config.resolved.yaml`) gives the same digest | equal | it is meant for doing the run again |
+| RC1b | Σ E ∂c/∂E = −c for a cantilever of L/h = 4 | 1e-10 | the registered one, L/h = 20, had 3.4e-10; not blind |

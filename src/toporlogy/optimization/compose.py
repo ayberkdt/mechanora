@@ -78,7 +78,7 @@ class WeightedSum(Response):
             raise ValueError(f"{len(self.weights)} weights for {len(self.responses)} responses")
         if not (references is None or references == "first" or len(references) == len(self.responses)):
             raise ValueError("references: None, 'first' or one number per response")
-        self.given, self.of_a_run = references, ("references",)
+        self.given, self.not_the_model = references, ("references",)
         self.needs = _union(self.responses)
         self.meaning = meaning_of_parts(self.responses, None if references is None else "1")
         self.name = name or "sum_" + "_".join(r.name for r in self.responses)

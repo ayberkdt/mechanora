@@ -51,15 +51,19 @@ class Constraint:
     scale: float | None = None
     name: str | None = None            # history / report key; default the response's name (must be unique)
 
-    of_a_run = ("upper",)              # a schedule may move it; the digest of the model takes Schedule.limit_of
+    not_the_model = ("upper",)              # a schedule may move it; the digest of the model takes Schedule.limit_of
 
     @property
     def key(self) -> str:
         return self.name or self.response.name
 
+    @property
+    def factor(self) -> float:
+        """What a violation is multiplied with: ``scale`` or its default."""
+        return float(self.scale if self.scale is not None else 1.0 / abs(self.upper) if self.upper != 0 else 1.0)
+
     def g(self, value: torch.Tensor) -> torch.Tensor:
-        s = self.scale if self.scale is not None else (1.0 / abs(self.upper) if self.upper != 0 else 1.0)
-        return (value - self.upper) * s
+        return (value - self.upper) * self.factor
 
 
 @dataclass

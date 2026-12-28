@@ -411,7 +411,7 @@ class _RatioResponse(Response):
     aggregate_kind = "pnorm"
 
     @property
-    def of_a_run(self) -> tuple[str, ...]:
+    def not_the_model(self) -> tuple[str, ...]:
         """A reference taken from the first design or from the solid is no part of the problem."""
         return () if self.reference_mode == "given" else ("ref",)
 

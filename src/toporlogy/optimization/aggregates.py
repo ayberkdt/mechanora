@@ -167,7 +167,7 @@ class AdaptiveScale:
     (finite-difference checks).
     """
 
-    of_a_run = ("value",)
+    not_the_model = ("value",)
 
     def __init__(self, damping: float = 0.5) -> None:
         if not 0 < damping <= 1:
