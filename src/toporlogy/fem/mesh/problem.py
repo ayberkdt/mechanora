@@ -27,6 +27,7 @@ from typing import Any
 
 import numpy as np
 import scipy.sparse as sp
+from scipy.sparse.csgraph import connected_components
 
 from toporlogy.core.linear_elastic import NotPositiveDefiniteError, check_positive_definite
 from toporlogy.fem.mechanisms import MechanismError
@@ -594,6 +595,7 @@ class HeatProblem(_Linear):
         super().__init__(mesh, 1, thickness, degree, solver, around)
         self.kappa = kappa
         self._robin: list[tuple[np.ndarray, np.ndarray]] = []
+        self._bonds: list[sp.csr_matrix] = []
 
     def _element_matrices(self) -> np.ndarray:
         return kn.conduction(self.geom, self.kappa, self.thickness)
@@ -604,8 +606,16 @@ class HeatProblem(_Linear):
             K = self.pattern.assemble(self._element_matrices())
             for dofs, Kf in self._robin:
                 K = K + Pattern(dofs, (self.ndof, self.ndof)).assemble(Kf)
+            for B in self._bonds:
+                K = K + B
             self._K = sp.csr_matrix(K)
         return self._K
+
+    def bond(self, matrix: sp.csr_matrix) -> None:
+        """Add a symmetric (n_nodes, n_nodes) matrix of heat that passes between nodes, with rows that add up to 0."""
+        self._bonds.append(sp.csr_matrix(matrix))
+        self._invalidate()
+        self._checked.clear()
 
     def capacity(self, rho_cp: float | np.ndarray = 1.0, lumped: bool = False) -> sp.csr_matrix:
         """Global consistent (or HRZ-lumped, diagonal) heat-capacity matrix ``∫ ρ c_p N Nᵀ dV`` (ρ c_p scalar or one
@@ -639,6 +649,13 @@ class HeatProblem(_Linear):
         """Every connected piece needs a Dirichlet temperature or a convection facet (else T is free up to a
         constant)."""
         n, lab = self.mesh.components()
+        if self._bonds:                                                        # pieces that heat passes between are one
+            piece = np.full(self.mesh.n_nodes, -1)
+            piece[self.mesh.cells.ravel()] = np.repeat(lab, self.mesh.cells.shape[1])
+            pairs = sp.coo_matrix(sum(abs(B) for B in self._bonds))
+            links = sp.coo_matrix((np.ones(pairs.nnz), (piece[pairs.row], piece[pairs.col])), shape=(n, n))
+            n, together = connected_components(links, directed=False)
+            lab = together[lab]
         held = np.zeros(n, bool)
         if len(constrained):
             node_piece = np.full(self.mesh.n_nodes, -1)

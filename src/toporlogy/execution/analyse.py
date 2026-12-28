@@ -833,8 +833,12 @@ class Outcome:
             every[k] = {"hottest": float(s.T[hot]), "at": place(hot), "coldest": float(s.T[cold]),
                         "coldest at": place(cold), "heat into the part": dict(s.power),
                         "energy error": errors[k].total / size if size > 0.0 else 0.0, "balance error": s.balance}
+            if joints := s.joints():
+                every[k]["joints"] = joints
+        m = next(iter(states.values())).model
+        rooms = {"rooms": r} if (r := m.rooms()) else {}
         if past is None:
-            return every["heat"]
+            return {**every["heat"], **rooms}
         for k, s in states.items():
             every[k] = {"time": s.t, **every[k], "stored": s.stored, "time error": past.time_error[k]}
         last = max(every.values(), key=lambda v: v["time"])
@@ -844,7 +848,7 @@ class Outcome:
                 "coldest time": t0, "heat into the part": last["heat into the part"],
                 "energy error": max(v["energy error"] for v in every.values()),
                 "balance error": max(q["balance"] for q in past.log),
-                "overshoot": {"size": over["overshoot"], "time": over["t"]}, "states": every, "log": past.log}
+                "overshoot": {"size": over["overshoot"], "time": over["t"]}, "states": every, "log": past.log, **rooms}
 
     @staticmethod
     def _heat_findings(h: Mapping[str, Any]) -> list[Finding]:
@@ -852,6 +856,11 @@ class Outcome:
         if h["energy error"] > 0.1:
             out.append(Finding("warning", "coarse", f"heat: the mesh misses about {100 * h['energy error']:.0f} % of "
                                "the heat flux; smaller cells help"))
+        for name, r in h.get("rooms", {}).items():
+            if (r["rows"] or 0.0) > 0.05:
+                out.append(Finding("warning", "coarse", f"heat: from one facet of {name} {100 * r['rows']:.0f} % of "
+                                   "the view was missed or counted twice before the correction; smaller cells at its "
+                                   "faces help, or the room has a hole and needs surroundings"))
         if "states" not in h:
             return out
         known = {k: s["time error"] for k, s in h["states"].items()}

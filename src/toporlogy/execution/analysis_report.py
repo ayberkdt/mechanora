@@ -469,7 +469,23 @@ def _heat(r: Mapping[str, Any]) -> str:
             f"({_at(h['at'])}).</p><p class=dim>Heat per time that enters through each boundary (negative: leaves); "
             f"together they miss {h['balance error']:.0e} of the sum. Estimated part of the heat flux that the mesh "
             f"misses: {100 * h['energy error']:.2f} %.</p>")
-    return _card("Heat", _table(["boundary", "heat into the part"], rows, (1,)) + text)
+    return _card("Heat", _table(["boundary", "heat into the part"], rows, (1,)) + text + _heat_between(h, h))
+
+
+def _heat_between(h: Mapping[str, Any], state: Mapping[str, Any]) -> str:
+    """The joints of a state and the rooms whose faces see each other."""
+    out = ""
+    if state.get("joints"):
+        out += _table(["joint", "heat across", "area", "mean step of the temperature", "resistance"], [
+            [_e(k), _n(v["heat"]), _n(v["area"]), _n(v["drop"]), _n(v["resistance"])]
+            for k, v in state["joints"].items()], (1, 2, 3, 4))
+    for name, r in h.get("rooms", {}).items():
+        out += _table([f"{name}: from", *(f"view of {k}" for k in r["faces"]),
+                       *([] if r["closed"] else ["view of the surroundings"])], [
+            [_e(k), *(_n(v) for v in row), *([] if r["closed"] else [_n(1.0 - sum(row))])]
+            for k, row in zip(r["faces"], r["view"], strict=True)], tuple(range(1, len(r["faces"]) + 2)))
+    return out + ("<p class=dim>View: the part of the heat from one face that arrives at the other, if it leaves "
+                  "evenly in all directions.</p>" if h.get("rooms") else "")
 
 
 def _heat_in_time(h: Mapping[str, Any]) -> str:
@@ -486,7 +502,7 @@ def _heat_in_time(h: Mapping[str, Any]) -> str:
             for k, v in states.items()]
     through = [f"through {k}" for k in next(iter(states.values()))["heat into the part"]]
     steps = [[_n(q["t"]), str(q["iterations"]), _n(q["coldest"]), _n(q["hottest"]), _n(q["held"]), _n(q["convection"]),
-              _n(q["given"]), _n(q["stored"]), f"{q['balance']:.0e}"] for q in log]
+              _n(q["radiation"]), _n(q["given"]), _n(q["stored"]), f"{q['balance']:.0e}"] for q in log]
     text = (f"<p>Over all steps the temperatures reach from {_n(h['coldest'])} at ({_at(h['coldest at'])}), "
             f"t = {_n(h['coldest time'])}, to {_n(h['hottest'])} at ({_at(h['at'])}), t = {_n(h['hottest time'])}.</p>"
             "<p class=dim>Heat per time that enters through each boundary at the time of the state (negative: leaves), "
@@ -495,8 +511,9 @@ def _heat_in_time(h: Mapping[str, Any]) -> str:
     return _card("Heat in time", f"<div class=curves>{curves}</div>" + _table(
         ["state", "time", "coldest", "hottest", "error of the steps", "error of the mesh", *through, "stored"], rows,
         tuple(range(1, 7 + len(through)))) + text + f"<details><summary>All {len(log)} steps</summary>" + _table(
-        ["time", "iterations", "coldest", "hottest", "heat from held places", "from convection", "given", "stored",
-         "missing"], steps, tuple(range(9))) + "</details>")
+        ["time", "iterations", "coldest", "hottest", "heat from held places", "from convection", "from radiation",
+         "given", "stored", "missing"], steps, tuple(range(10))) + "</details>"
+        + _heat_between(h, max(states.values(), key=lambda v: v["time"])))
 
 
 def _reactions(r: Mapping[str, Any]) -> str:

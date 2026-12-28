@@ -1,0 +1,38 @@
+# A heater in a closed box: a thin shield between it and the lid takes the heat first and gives it on from both sides.
+# Nothing touches the heater, so all its heat goes as radiation; the box stands on a cooled plate and passes its heat
+# there through a joint that is not perfect.
+#   python -m toporlogy analyse examples/analysis/heat_shield.yaml
+name: heat shield
+units: {length: mm, force: N, temperature: degC}
+parts:
+  box:
+    type: drawing
+    outline: {type: rectangle, lo: [0, 0], hi: [160, 100]}
+    holes: [{type: rectangle, lo: [4, 4], hi: [156, 96], name: inside}]
+  heater: {type: drawing, outline: {type: rectangle, lo: [40, 25], hi: [120, 35]}}
+  shield: {type: drawing, outline: {type: rectangle, lo: [20, 70], hi: [140, 72]}}
+  base: {type: drawing, outline: {type: rectangle, lo: [0, -10], hi: [160, 0]}}
+thickness: 300
+mesh: {size: 8, element: T6}
+materials:
+  box: {k: 45 W/m/K}
+  heater: {k: 20 W/m/K}
+  shield: {k: 16 W/m/K}
+  base: {k: 200 W/m/K}
+heat:
+  boundaries:
+    - {type: temperature, where: base.bottom, value: 20 degC}
+    - {type: convection, where: [box.top, box.left, box.right], h: 8 W/m^2/K, ambient: 25 degC, name: air}
+    - {type: radiation, where: [box.top, box.left, box.right], emissivity: 0.8, surroundings: 25 degC, name: hall}
+    - type: room
+      name: room
+      faces:
+        - {where: [heater.left, heater.right, heater.bottom, heater.top], emissivity: 0.9}
+        - {where: [shield.left, shield.right, shield.bottom, shield.top], emissivity: 0.1}
+        - {where: box.inside, emissivity: 0.6}
+  source: [{value: 2.5e6 W/m^3, region: heater}]
+  joints: [{from: box.bottom, to: base.top, h: 3000 W/m^2/K, name: foot}]
+results:
+  - {temperature: max, where: box.top, name: lid}
+  - {temperature: max, where: [shield.bottom, shield.top], name: shield}
+limits: [{temperature: max, where: box.top, upper: 60 degC}]

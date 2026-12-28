@@ -120,8 +120,8 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
      "A strip that is pressed together stays flat, and so do its plies.", "condition",
      "A thin strip without a guide buckles, and plies that have come loose buckle: both carry less."),
     ("air_follows_the_surface",
-     "The air follows a thin surface at small angles and leaves it at the rear edge only; the wake stays flat and moves "
-     "with the stream.", "idealization",
+     "The air follows a thin surface at small angles and leaves it at the rear edge only; the wake stays flat and "
+     "moves with the stream.", "idealization",
      "At larger angles the flow separates: less lift, and flutter in the stall. Thickness shifts the place of the "
      "lift and with it divergence and flutter."),
     ("no_shock_waves",
@@ -420,6 +420,17 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
      "Conductivity, heat transfer and expansion do not depend on the temperature.", "idealization",
      "The conductivity of carbon steel falls with the temperature, that of stainless steel grows, and the film of "
      "free air follows the difference of temperature. An analysis file can have a table for the conductivity."),
+    ("grey_diffuse_faces",
+     "Faces send and reflect heat evenly in all directions, and their emissivity is one number.", "idealization",
+     "Polished metal reflects like a mirror. White paint and glass take in sunlight and send out heat with very "
+     "different emissivities, so one number is wrong for one of the two."),
+    ("clear_between_faces",
+     "What is between faces that see each other lets the heat through and sends none.", "condition",
+     "Water vapour, carbon dioxide and soot take part; the walls of a furnace get more heat then."),
+    ("joint_conducts_evenly",
+     "Heat passes a joint with one conductance everywhere, whatever the pressure.", "idealization",
+     "Near a bolt the faces are pressed together and conduct better; where they open, only the gas between them is "
+     "left."),
     ("boundaries_from_the_start",
      "Boundaries act from the first moment on and do not change.", "condition",
      "A film that comes later or gets weaker moves the largest difference of temperature."),
@@ -540,7 +551,8 @@ OF_AN_ANALYSIS = ("small_displacements", "linear_elastic", "dead_loads", "quasi_
                   "stress_free_start", "no_new_contact", "plane_state", "perfect_shape", "straight_before_it_buckles",
                   "isotropic_stiffness", "constant_properties", "free_faces_at_the_corner",
                   "one_material_within_the_distance", "isotropic_hardening", "small_strains", "steady_heat",
-                  "boundaries_from_the_start", "no_latent_heat", "constant_heat_properties", "elastic_cycles", "miner",
+                  "boundaries_from_the_start", "no_latent_heat", "constant_heat_properties", "grey_diffuse_faces",
+                  "clear_between_faces", "joint_conducts_evenly", "elastic_cycles", "miner",
                   "plane_of_the_material", "programme_repeats", "small_scale_yielding", "closed_faces_are_free",
                   "crack_is_long", "law_of_this_sheet", "cycles_grow_alone", "overload_slows_in_its_zone",
                   "straight_softening", "one_strength", "cracked_stays_soft")

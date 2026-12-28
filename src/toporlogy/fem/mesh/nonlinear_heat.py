@@ -86,6 +86,7 @@ class HeatStepResult:
     energy_scale: float               # largest absolute value among the five heat terms (J)
     residual_history: tuple[float, ...] = field(default_factory=tuple)
     supplied: np.ndarray | None = field(default=None, repr=False)     # heat per time that every node needs from outside
+    radiation_heat: float = 0.0       # Δt Σ of what radiators give
 
 
 @dataclass
@@ -210,6 +211,7 @@ class NonlinearHeat:
         self._dirichlet: list[tuple[np.ndarray, Callable[[float], Any]]] = []
         self._source: Callable[[np.ndarray, float], Any] | None = None
         self._kept: tuple[float | None, np.ndarray, DirectSolver] | None = None
+        self._radiators: list[Any] = []
 
     # ------------------------------------------------------------------ state
     @property
@@ -262,6 +264,17 @@ class NonlinearHeat:
         """Convection ``h (T − T∞(t))`` on facets, h in W/(m^2 K) > 0, T∞ in K (a number or a function of time)."""
         unit, self._kept = self.heat.robin(facets, positive(h, "h"), 1.0), None        # h ∫ N dS (the load for T∞ = 1)
         self._robin.append((unit, time_function(T_inf, "T_inf")))
+
+    def add_radiation(self, radiator: Any) -> None:
+        """Heat that depends on the temperatures of the faces, from an object with ``flow(T)`` (heat per time into every
+        node), ``tangent(T)`` and ``surroundings`` (:mod:`toporlogy.fem.mesh.radiation`)."""
+        self._radiators.append(radiator)
+        self.constant = False
+
+    def add_bond(self, matrix: sp.csr_matrix) -> None:
+        """Heat that passes between nodes (:meth:`~toporlogy.fem.mesh.problem.HeatProblem.bond`)."""
+        self.heat.bond(matrix)
+        self._kept = None
 
     def add_flux(self, facets: np.ndarray, q: Scalar) -> None:
         """Inward heat flux q (W/m^2, positive into the body; a number or a function of time) on facets."""
@@ -366,8 +379,10 @@ class NonlinearHeat:
             ine = (self._w * dH / dt) @ self._N
             inertia, inertia_abs = self._gather(ine), self._gather(np.abs(ine))
         cond = self._gather(cond_e)
-        return inertia + cond + robin_out - loads, {
+        shone: np.ndarray = np.sum([np.zeros(self.n_nodes), *(r.flow(T) for r in self._radiators)], axis=0)
+        return inertia + cond + robin_out - loads - shone, {
             "inertia": inertia, "cond": cond, "robin_out": robin_out, "loads": loads, "inertia_abs": inertia_abs,
+            "radiation": shone,
             "cond_abs": self._gather(np.abs(cond_e)), "mag": self._gather(mag_e)}
 
     def _tangent(self, T: np.ndarray, Tn: np.ndarray | None, dt: float | None) -> sp.csr_matrix:
@@ -387,7 +402,10 @@ class NonlinearHeat:
                 C = C + np.asarray(self.C.derivative(Tq), dtype=float) * (Tq - self.quadrature_temperature(Tn))
             NN = np.einsum("qa,qb->qab", self._N, self._N).reshape(nq, nn * nn)
             Ke += ((self._w * C / dt) @ NN).reshape(ne, nn, nn)
-        return sp.csr_matrix(self.heat.pattern.assemble(Ke) + self.heat.K)
+        J = sp.csr_matrix(self.heat.pattern.assemble(Ke) + self.heat.K)
+        for r in self._radiators:
+            J = sp.csr_matrix(J - r.tangent(T))
+        return J
 
     def residual_jacobian(self, T_trial: np.ndarray, dt: float, t_next: float) -> tuple[np.ndarray, sp.csr_matrix]:
         """Residual R (W, all nodes; at a Dirichlet node the heat supplied by the reservoir) and Jacobian J = dR/dT
@@ -406,8 +424,10 @@ class NonlinearHeat:
         def evaluate(T: np.ndarray) -> tuple[np.ndarray, float, float, dict[str, np.ndarray]]:
             R, parts = self._terms(T, Tn, dt, loads)
             scale = max((float(np.abs(v[free]).max()) if len(free) else 0.0)
-                        for v in (parts["inertia"], parts["cond"] + parts["robin_out"], parts["loads"]))
-            mag = parts["inertia_abs"] + parts["cond_abs"] + parts["mag"] + absK @ np.abs(T) + np.abs(loads)
+                        for v in (parts["inertia"], parts["cond"] + parts["robin_out"], parts["loads"],
+                                  parts["radiation"]))
+            mag = parts["inertia_abs"] + parts["cond_abs"] + parts["mag"] + absK @ np.abs(T) + np.abs(
+                loads) + np.abs(parts["radiation"])
             noise = 8.0 * _EPS * float(np.max(mag[free])) if len(free) else 0.0
             return R, scale, noise, parts
 
@@ -455,13 +475,15 @@ class NonlinearHeat:
         flux_heat = float(dt * ld["flux"].sum())
         robin_heat = float(dt * (ld["robin"].sum() - parts["robin_out"].sum()))
         dirichlet_heat = float(dt * R[D].sum()) if len(D) else 0.0
-        resid = stored - source_heat - flux_heat - robin_heat - dirichlet_heat
-        scale = max(abs(stored), abs(source_heat), abs(flux_heat), abs(robin_heat), abs(dirichlet_heat))
+        radiation_heat = float(dt * parts["radiation"].sum())
+        resid = stored - source_heat - flux_heat - robin_heat - dirichlet_heat - radiation_heat
+        scale = max(abs(stored), abs(source_heat), abs(flux_heat), abs(robin_heat), abs(dirichlet_heat),
+                    abs(radiation_heat))
         T_new = T.copy()
         T_new.setflags(write=False)
         self._T, self._t = T_new, t1
         return HeatStepResult(t1, dt, T_new, it, rhist[-1], stored, stored_scheme, source_heat, flux_heat, robin_heat,
-                              dirichlet_heat, resid, scale, tuple(rhist), R)
+                              dirichlet_heat, resid, scale, tuple(rhist), R, radiation_heat)
 
     def advance_to(self, t_end: float, dt: float, rtol: float = 1e-12, max_iter: int = 25) -> list[HeatStepResult]:
         """Uniform steps of ``dt`` up to ``t_end`` (the span must be a whole number of steps within 1e-9 dt)."""
@@ -477,7 +499,7 @@ class NonlinearHeat:
         time ``t`` (which is not advanced), started from the committed field. Commits T on convergence only. Needs
         at least one Dirichlet node or Robin facet (else the temperature is free up to a constant: ``ValueError``)."""
         rtol, max_iter = self._check_args(rtol, max_iter)
-        if not self._dirichlet and not self._robin:
+        if not self._dirichlet and not self._robin and all(r.surroundings is None for r in self._radiators):
             raise ValueError("a steady problem needs a Dirichlet node or a Robin facet (else T is free up to a "
                              "constant)")
         ld = self._loads(self._t)

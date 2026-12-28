@@ -22,10 +22,13 @@ from scipy.special import erfcx, i0e, i1e, k0e, k1e
 
 from toporlogy.references import cite
 
-__all__ = ["view_factor_parallel_rectangles", "view_factor_perpendicular_rectangles", "view_factor_coaxial_disks",
-           "view_factor_polygons", "Enclosure", "fin_efficiency", "annular_fin_efficiency", "fin_array_resistance",
-           "CORRELATIONS", "nusselt", "parallel_plate_nusselt", "optimal_plate_spacing", "contact_conductance",
-           "stefan_front"]
+__all__ = ["STEFAN_BOLTZMANN", "view_factor_parallel_rectangles", "view_factor_perpendicular_rectangles",
+           "view_factor_coaxial_disks", "view_factor_polygons", "Enclosure", "fin_efficiency", "annular_fin_efficiency",
+           "fin_array_resistance", "CORRELATIONS", "nusselt", "parallel_plate_nusselt", "optimal_plate_spacing",
+           "contact_conductance", "stefan_front"]
+
+
+STEFAN_BOLTZMANN = 5.670374419e-8            # W/(m² K⁴), CODATA 2018 (exact in the revised SI, rounded here)
 
 
 # ------------------------------------------------------------------------------------------- view factors
@@ -119,7 +122,7 @@ class Enclosure:
     areas: np.ndarray
     emissivity: np.ndarray
     view: np.ndarray
-    stefan_boltzmann: float = 5.670374419e-8
+    stefan_boltzmann: float = STEFAN_BOLTZMANN
 
     def __post_init__(self) -> None:
         A, e, F = (np.asarray(v, float) for v in (self.areas, self.emissivity, self.view))

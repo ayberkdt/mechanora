@@ -107,6 +107,12 @@ history then ends at the load that the crooked part does not carry any more
 (:func:`toporlogy.fem.mesh.stability.deviated`). ``imperfection: [{file: scan.csv, where: outside}]`` moves it to where
 it was measured (:mod:`toporlogy.configuration.measured_section`).
 
+**Heat that shines and heat across joints.** ``heat.boundaries: [{type: radiation, where: outside, emissivity: 0.8,
+surroundings: 20 degC}]`` for faces that see only what is around the part. ``{type: room, faces: [{where: heater,
+emissivity: 0.9}, {where: wall, emissivity: 0.3}]}`` for faces that see each other, with ``surroundings`` for what their
+openings show (:mod:`toporlogy.fem.mesh.radiation`). ``heat.joints: [{from: chip.bottom, to: sink.top, h: 8000
+W/m^2/K}]`` lets heat pass between parts that touch.
+
 **Strength.** ``material: {…, strength: {tension: 240 MPa, compression: 820 MPa}}`` and a limit ``{failure:
 mohr_coulomb, safety: 2}`` compare every place with the strengths of its own material. The value is the index of
 :mod:`toporlogy.optimization.strength`: 1 where the material fails, and its inverse the factor by which the loads may
@@ -179,6 +185,7 @@ from toporlogy.core.bolted_joint import torque_preload
 from toporlogy.core.cyclic_plasticity import Chaboche, Hill48, hill48_from_ratios, hill48_from_yields, hill_axes
 from toporlogy.core.digest import digest
 from toporlogy.core.finite_plasticity import FiniteJ2Hencky
+from toporlogy.core.heat_transfer import STEFAN_BOLTZMANN
 from toporlogy.core.hyperelastic import ArrudaBoyce, Gent, MooneyRivlin, Ogden, Yeoh
 from toporlogy.core.material_data import ENGINEERING_MATERIALS, PROPERTY_UNITS
 from toporlogy.core.properties import PiecewiseLinear, PropertyFunction
@@ -246,6 +253,7 @@ STEPS = 100_000
 """Most steps of heat in time."""
 
 _ANY, _NOT_NEGATIVE = Number(), Number(least=0.0)
+_EMISSIVITY, _PER_KELVIN_4 = Number(above=0.0, most=1.0), (0, 1, -3, -4)                    # of W/(m² K⁴): length, mass
 _LOSS = Number(above=0.0, most=2.0)
 _COUNT, _SHARE = Number(least=1, most=100_000, whole=True), Number(above=0.0, below=1.0)
 _VECTOR, _MOVED, _CASES = Numbers(DIM), Numbers(DIM, some=True), Words()
@@ -352,13 +360,19 @@ TABLES: dict[str, dict[str, dict[str, Param]]] = {
                              _p("ambient", ..., _ANY, "temperature"), _p("name", None, _TEXT)),
         "flux": _table(_p("where"), _p("value", None, _ANY, "power/length^2"), _p("field", None, _TEXT),
                        _p("name", None, _TEXT)),
+        "radiation": _table(_p("where"), _p("emissivity", ..., _EMISSIVITY),
+                            _p("surroundings", ..., _ANY, "temperature"), _p("name", None, _TEXT)),
+        "room": _table(_p("faces", ..., list), _p("surroundings", None, _ANY, "temperature"), _p("name", None, _TEXT)),
     },
 }
 ONE_OF = {"pressure": ("value", "field"), "traction": ("value", "field"), "temperature": ("change", "field", "from"),
           "boundary temperature": ("value", "field"), "boundary flux": ("value", "field")}
 """Entries that need exactly one of these keys."""
-_HEAT = _table(_p("boundaries", [], list), _p("source", None), _p("reference", None, _ANY, "temperature"),
-               _p("start", None, _ANY, "temperature"), _p("time", None))
+_HEAT = _table(_p("boundaries", [], list), _p("joints", [], list), _p("source", None),
+               _p("reference", None, _ANY, "temperature"), _p("start", None, _ANY, "temperature"), _p("time", None))
+_FACE_OF_A_ROOM = _table(_p("where"), _p("emissivity", ..., _EMISSIVITY))
+_HEAT_JOINT = _table(_p("from"), _p("to"), _p("h", ..., POSITIVE, "power/length^2/temperature"),
+                     _p("name", None, _TEXT))
 _TIME = _table(_p("step", ..., POSITIVE, "time"), _p("report", ..., Table(POSITIVE.of("time"), "time")))
 _SOURCE = _table(_p("value", None, _ANY, "power/length^3"), _p("field", None, _TEXT), _p("region", None, _TEXT))
 
@@ -483,7 +497,7 @@ SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "strength": _STRENGTH, "life c
             "fatigue": PROGRAMME, "block": BLOCK, "growth law": GROWTH_LAW, "growth": GROWTH,
             "retardation": RETARDATION, "modal test": MODAL_TEST, "taps": MODAL_TEST_TAPS, "noise": MODAL_TEST_NOISE,
             "sensors": MODAL_TEST_POINT, "points": _POINT, "heat": _HEAT,
-            "time": _TIME, "source": _SOURCE, "cracks": _CRACK,
+            "time": _TIME, "joints": _HEAT_JOINT, "source": _SOURCE, "cracks": _CRACK,
             "layers": _LAYER, "plies": _PLY, "orthotropic": _ORTHOTROPIC,
             "history": _HISTORY, "course": _COURSE,
             "beyond": _BEYOND, "modes": _MODES, "response": _RESPONSE, "base": _BASE, "watch": _WATCH,
@@ -1074,15 +1088,26 @@ class Analysis:
             return out[""] if len(out) == 1 and "" in out else out
         try:
             m = HeatModel(mesh, every("k", CONDUCTIVITY_UNITS[0]), s["thickness"], s["plane"] == "axisymmetric",
-                          None if s["heat"]["time"] is None else every("c", CAPACITY_UNITS[0]), zero)
+                          None if s["heat"]["time"] is None else every("c", CAPACITY_UNITS[0]), zero,
+                          sigma=STEFAN_BOLTZMANN if self.units is None else self.units.from_si(STEFAN_BOLTZMANN,
+                                                                                               _PER_KELVIN_4))
+            for i, q in enumerate(s["heat"]["joints"]):
+                step = f"heat.joints.{i}"
+                m.joint(select(m, q["from"], True), select(m, q["to"], True), q["h"],
+                        q["name"] or f"{place_text(q['from'])} to {place_text(q['to'])}")
             for i, b in enumerate(s["heat"]["boundaries"]):
                 step = f"heat.boundaries.{i}"
-                name = b["name"] or place_text(b["where"])
+                name = b["name"] or ("room" if b["type"] == "room" else place_text(b["where"]))
                 given = b.get("value") if b.get("field") is None else b["field"]
                 if b["type"] == "temperature":
                     m.held(select(m, b["where"], False), given, name)
                 elif b["type"] == "convection":
                     m.convection(select(m, b["where"], True), b["h"], b["ambient"], name)
+                elif b["type"] == "radiation":
+                    m.radiation(select(m, b["where"], True), b["emissivity"], b["surroundings"], name)
+                elif b["type"] == "room":
+                    m.enclosure([(select(m, q["where"], True), q["emissivity"]) for q in b["faces"]], b["surroundings"],
+                                name, names=[place_text(q["where"]) for q in b["faces"]])
                 else:
                     m.flux(select(m, b["where"], True), given, name)
             for i, q in enumerate(s["heat"]["source"]):
@@ -1700,7 +1725,7 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         return spec
 
     def places(spec: dict[str, Any], path: str) -> dict[str, Any]:
-        for k in ("where", "to", "low", "high") + (("from",) if spec.get("type") in ("tie", "contact") else ()):
+        for k in ("where", "to", "low", "high") + (("from",) if "to" in spec else ()):
             if k in spec and (spec[k] is not None or k != "where" or "kind" not in spec):
                 spec[k] = _place(spec[k], dim, join(path, k), errors, context)
         return spec
@@ -2522,9 +2547,20 @@ def _heat(raw: Mapping[str, Any], out: dict[str, Any], entry: Any, places: Any, 
     given = [] if given is None else given if isinstance(given, list) else [given]
     h["source"] = [formulas(read_mapping(v if isinstance(v, Mapping) else {"value": v}, _SOURCE, f"heat.source.{i}",
                                          errors), ("value", "field"), f"heat.source.{i}") for i, v in enumerate(given)]
+    for i, b in enumerate(h["boundaries"]):
+        if b.get("type") == "room":
+            at = f"heat.boundaries.{i}.faces"
+            b["faces"] = [places(read_mapping(v, _FACE_OF_A_ROOM, f"{at}.{j}", errors), f"{at}.{j}")
+                          for j, v in enumerate(b.get("faces") or [])]
+            if not b["faces"]:
+                errors.append((at, "needs a list of faces: [{where: face, emissivity: 0.8}, …]"))
+    h["joints"] = [places(read_mapping(v, _HEAT_JOINT, f"heat.joints.{i}", errors), f"heat.joints.{i}")
+                   for i, v in enumerate(h.get("joints") or [])]
     if h.get("time") is None:
-        if not any(b.get("type") in ("temperature", "convection") for b in h["boundaries"]):
-            errors.append(("heat.boundaries", "need a temperature or a convection, else no temperature is defined"))
+        if not any(b.get("type") in ("temperature", "convection") or b.get("surroundings") is not None
+                   for b in h["boundaries"]):
+            errors.append(("heat.boundaries", "need a temperature, a convection or surroundings, else no temperature "
+                           "is defined"))
         if h.get("start") is not None:
             errors.append(("heat.start", "is the temperature at the time 0 and needs heat.time"))
     else:
@@ -2540,12 +2576,17 @@ def _heat(raw: Mapping[str, Any], out: dict[str, Any], entry: Any, places: Any, 
     if system is not None:
         given = [(f"heat.{k}", h.get(k)) for k in ("start", "reference")] + [
             (f"heat.boundaries.{i}.{k}", b.get(k)) for i, b in enumerate(h["boundaries"])
-            for k in ("value", "ambient") if b.get("type") != "flux"]
+            for k in ("value", "ambient", "surroundings") if b.get("type") != "flux"]
         errors += [(path, f"{v:g} is below the absolute zero") for path, v in given
                    if v is not None and v + system.temperature_offset < 0.0]
     h["state"] = next(iter(wants.values()), None) if h["time"] is not None else None
-    if out["connections"]:
-        errors.append(("heat", "does not cross ties, bolts and cyclic faces yet; draw the parts as regions of one"))
+    if system is None and any(b.get("type") in ("radiation", "room") for b in h["boundaries"]):
+        errors.append(("heat.boundaries", "radiation needs the section units: the constant of Stefan and Boltzmann is "
+                       "a number of the units"))
+    kinds = {str(c.get("type")) for c in out["connections"]}
+    if kinds - {"tie", "contact"} or (kinds and not h["joints"]):
+        errors.append(("heat", "does not cross bolts and cyclic faces yet, and ties and contacts only where "
+                       "heat.joints says how well; or draw the parts as regions of one"))
     for name, m in out["materials"].items():
         if "k" in m and m["k"] is None:
             errors.append((join(f"materials.{name}" if name else "material", "k"), "is missing: the conductivity"))

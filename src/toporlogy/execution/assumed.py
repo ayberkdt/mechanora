@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from toporlogy.configuration.analysis import support_name, touching
+from toporlogy.configuration.analysis import place_text, support_name, touching
 from toporlogy.configuration.assumptions import ASSUMPTIONS
 from toporlogy.fem.mesh.findings import SMALL
 from toporlogy.fem.mesh.recovery import von_mises_of
@@ -227,6 +227,17 @@ def _heat(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
     if any(m.get("k") is not None and not isinstance(m["k"], Mapping) for m in spec["materials"].values()):
         yield "constant_heat_properties", OPEN, (f"temperatures from {h['coldest']:.4g} to {h['hottest']:.4g}, and k "
                                                  "is one number")
+    shine = [q for b in spec["heat"]["boundaries"] for q in ([b] if b["type"] == "radiation" else b.get("faces") or ())]
+    if shine:
+        yield "grey_diffuse_faces", OPEN, "emissivity " + ", ".join(
+            f"{q['emissivity']:g} of {place_text(q['where'])}" for q in shine)
+    if "rooms" in h:
+        yield "clear_between_faces", OPEN, ", ".join(h["rooms"])
+    if spec["heat"]["joints"]:
+        yield "joint_conducts_evenly", OPEN, "; ".join(
+            f"{name}: the temperature steps by {v['drop']:.3g} in the mean"
+            for name, v in (h["states"][max(h["states"], key=lambda k: h["states"][k]["time"])] if "states" in h else h
+                            )["joints"].items())
 
 
 def _fatigue(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:

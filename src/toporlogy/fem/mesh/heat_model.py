@@ -18,6 +18,11 @@ enters is the heat that is stored in every step. The boundaries act from the fir
 error of the steps is of first order: a second run with half as many of them tells its size
 (:attr:`HeatHistory.time_error`).
 
+**Radiation** (:mod:`toporlogy.fem.mesh.radiation`). :meth:`HeatModel.radiation` to large surroundings,
+:meth:`HeatModel.enclosure` between faces that see each other, with what stands between them. The equation is then
+nonlinear, and ``zero`` has to be right. **Joints.** Across a :meth:`HeatModel.joint` between two parts, whose meshes
+need not match, the heat h ΔT passes per area; the parts stay apart otherwise.
+
 **Range of the laws.** Without heat that is given, no temperature can leave the range between the coldest and the
 hottest of start, held temperatures and surroundings; heat that enters only raises it, heat that leaves only lowers it.
 A temperature within these bounds, or beyond one that is open, must be in the range of every law of its region, else
@@ -34,15 +39,18 @@ from functools import cached_property
 from typing import Any
 
 import numpy as np
+import scipy.sparse as sp
 
 from toporlogy.core.properties import Constant, PropertyFunction
 from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.history import StepRejected
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import ModelError, OnMesh, Where
+from toporlogy.fem.mesh.mortar import nearest_on_facets
 from toporlogy.fem.mesh.nonlinear_heat import CAPACITY_UNITS, CONDUCTIVITY_UNITS, NonlinearHeat
 from toporlogy.fem.mesh.problem import Dirichlet, HeatProblem
 from toporlogy.fem.mesh.quadrature import QuadratureRule, rule
+from toporlogy.fem.mesh.radiation import STEFAN_BOLTZMANN, SurfaceExchange, Surroundings
 from toporlogy.fem.mesh.recovery import ErrorEstimate, smooth_field
 
 __all__ = ["HeatHistory", "HeatModel", "HeatSolution"]
@@ -85,11 +93,12 @@ class _Extended(PropertyFunction):
 class HeatModel(OnMesh):
     """``k``: conductivity, a number, a law or one number for every axis, or a mapping from region to them.
     ``thickness``: of a plane part; ``around``: the plane mesh is half of the section of a body of revolution about
-    x = 0. ``capacity``, ``zero``: module notes."""
+    x = 0. ``capacity``, ``zero``: module notes. ``sigma``: the constant of Stefan and Boltzmann in the units of the
+    model (default W/(m² K⁴))."""
 
     def __init__(self, mesh: Mesh, k: Law | Sequence[float] | Mapping[str, Law | Sequence[float]],
                  thickness: float = 1.0, around: bool = False, capacity: Law | Mapping[str, Law] | None = None,
-                 zero: float = 0.0) -> None:
+                 zero: float = 0.0, sigma: float = STEFAN_BOLTZMANN) -> None:
         self.mesh, self.dim, self.thickness = mesh, mesh.dim, float(thickness)
         given, self.region = self._of_cells(k, "conductivity")
         axes = [np.asarray(v, float) if isinstance(v, Sequence | np.ndarray) else np.ones(self.dim) for v in given]
@@ -110,6 +119,10 @@ class HeatModel(OnMesh):
         self._films: list[tuple[str, np.ndarray, float, float]] = []
         self._given: list[tuple[str, float]] = []
         self._heats = self._cools = False                                         # is there given heat of this sign?
+        self.sigma = float(sigma)
+        self._shine: list[tuple[list[tuple[str, np.ndarray | None]], Any, float | None]] = []
+        self._joints: list[tuple[str, sp.csr_matrix, float, float]] = []         # name, h (T_one − T_other) dA, h, area
+        self._bond = sp.csr_matrix((mesh.n_nodes, mesh.n_nodes))
 
     def _of_cells(self, v: Any, what: str) -> tuple[list[Any], np.ndarray]:
         """The laws or numbers of a property, and which one each cell has."""
@@ -136,7 +149,8 @@ class HeatModel(OnMesh):
         return k if (self.along == 1.0).all() else k[:, None, None] * self.along[:, None] * np.eye(self.dim)
 
     def _label(self, name: str) -> str:
-        used = {n for n, *_ in (*self._held, *self._films, *self._given)}
+        used = {n for n, *_ in (*self._held, *self._films, *self._given, *(p for ps, *_ in self._shine for p in ps),
+                                *self._joints)}
         return name if name not in used else next(f"{name} ({i})" for i in range(2, 10 ** 6)
                                                   if f"{name} ({i})" not in used)
 
@@ -161,6 +175,84 @@ class HeatModel(OnMesh):
         self.load += self.problem.robin(f, float(h), float(ambient))
         self._films.append((self._label(name or (where if isinstance(where, str) else "convection")), f, float(h),
                             float(ambient)))
+        return self
+
+    def radiation(self, where: Where, emissivity: float, surroundings: float, name: str | None = None) -> HeatModel:
+        """Heat ε σ (T∞⁴ − T⁴) per area into the body from large surroundings at the temperature ``surroundings``."""
+        f = self.facets(where)
+        self._absolute(surroundings)
+        label = self._label(name or (where if isinstance(where, str) else "radiation"))
+        self._shine.append(([(label, None)], Surroundings(self.problem, f, float(emissivity), surroundings + self.zero,
+                                                         self.sigma), float(surroundings)))
+        return self
+
+    def enclosure(self, faces: Mapping[str, float] | Sequence[tuple[Where, float]], surroundings: float | None = None,
+                  name: str = "enclosure", shadows: bool | None = None, names: Sequence[str] = ()) -> HeatModel:
+        """Faces that see each other, each with its emissivity: names, or pairs (where, emissivity). They close a room,
+        or their openings show ``surroundings`` at this temperature. ``shadows``:
+        :func:`~toporlogy.fem.mesh.radiation.view_factors`. ``names``: of the faces in the results."""
+        pairs = list(faces.items()) if isinstance(faces, Mapping) else list(faces)
+        if surroundings is not None:
+            self._absolute(surroundings)
+        given = [self.facets(w) for w, _ in pairs]
+        every = np.vstack(given) if given else np.zeros((0, 2), np.int64)
+        if len(every) < 2 or len(np.unique(every, axis=0)) < len(every):
+            raise ModelError(f"{name}: at least two facets are needed, and no facet twice")
+        e = np.concatenate([np.full(len(f), float(v)) for f, (_, v) in zip(given, pairs, strict=True)])
+        x = SurfaceExchange(self.problem, every, e, None if surroundings is None else surroundings + self.zero,
+                            self.sigma, shadows)
+        parts: list[tuple[str, np.ndarray | None]] = []
+        first = np.cumsum([0, *(len(f) for f in given)])
+        for i, (w, _) in enumerate(pairs):
+            label = self._label(f"{name}: {names[i] if names else w if isinstance(w, str) else f'face {i + 1}'}")
+            parts.append((label, np.arange(first[i], first[i + 1])))
+        self._shine.append((parts, x, surroundings))
+        return self
+
+    def rooms(self) -> dict[str, dict[str, Any]]:
+        """Of each :meth:`enclosure`: its ``faces``, their ``view`` factors, the ``conductors`` between them and to the
+        surroundings (:meth:`~toporlogy.fem.mesh.radiation.SurfaceExchange.network`), how far the ``rows`` of the view
+        factors were off before the correction, and how many pairs of facets have something between them."""
+        out = {}
+        for parts, x, _ in self._shine:
+            if isinstance(x, SurfaceExchange):
+                view, G = x.network([f for _, f in parts if f is not None])
+                labels = [label for label, _ in parts]
+                out[labels[0].split(": ")[0]] = {
+                    "faces": [v.split(": ", 1)[1] for v in labels], "view": view.tolist(), "conductors": G.tolist(),
+                    "closed": x.closed, "rows": x.view.raw["row"] if x.closed else None, "hidden": x.view.hidden}
+        return out
+
+    def _absolute(self, value: float) -> None:
+        if not (np.isfinite(value) and value + self.zero >= 0.0):
+            raise ModelError(f"radiation needs absolute temperatures: {value!r} with the zero of the scale at "
+                             f"{self.zero:g} lies below absolute zero")
+
+    def joint(self, one: Where, other: Where, h: float, name: str | None = None, reach: float = 0.1) -> HeatModel:
+        """Heat h (T_other − T_one) per area across the faces ``one`` and ``other`` of parts that touch; the meshes need
+        not match. ``reach``: how far apart they may be, in sizes of a facet."""
+        if not (np.isfinite(h) and h > 0.0):
+            raise ModelError(f"joint: a conductance > 0 is required, got {h!r}")
+        a, b = self.facets(one), self.facets(other)
+        ref = self.mesh.ref.facet_element
+        assert ref is not None
+        fg, a = self.problem.facet_geometry(a)
+        there = self.mesh.facet_nodes(b)
+        which, N, far, size = nearest_on_facets(ref, self.mesh.points[there], fg.x.reshape(-1, self.dim))
+        if (far > reach * size).any():
+            raise ModelError(f"joint: the faces are up to {far.max():.3g} apart, more than {reach:g} times the size of "
+                             "a facet")
+        w = h * fg.dS.reshape(-1) * (self.thickness if self.dim == 2 else 1.0)
+        mine = np.repeat(self.mesh.facet_nodes(a), fg.x.shape[1], axis=0)
+        rows = np.repeat(np.arange(len(w)), mine.shape[1] + N.shape[1])
+        D = sp.csr_matrix((np.hstack([np.tile(fg.N, (len(a), 1)), -N]).ravel(),
+                           (rows, np.hstack([mine, there[which]]).ravel())), shape=(len(w), self.mesh.n_nodes))
+        B = sp.csr_matrix(D.T @ sp.diags(w) @ D)
+        self.problem.bond(B)
+        self._joints.append((self._label(name or (f"{one} to {other}" if isinstance(one, str) and isinstance(other, str)
+                                                  else "joint")), sp.csr_matrix(sp.diags(w) @ D), float(h),
+                             float(w.sum() / h)))
+        self._bond = sp.csr_matrix(self._bond + B)
         return self
 
     def _give(self, load: np.ndarray, name: str, values: np.ndarray) -> HeatModel:
@@ -191,6 +283,8 @@ class HeatModel(OnMesh):
         """The temperature that does not change any more. Without a held temperature and without convection there is
         none (MechanismError)."""
         held = Dirichlet([(n, v) for _, n, v in self._held if len(n)])
+        if self._shine:
+            return self._solve_with_radiation()
         if not self.varies:
             s = self.problem.solve(self.load, held)
             return self._state(s.u[:, 0], s.reactions[:, 0])
@@ -200,9 +294,27 @@ class HeatModel(OnMesh):
         first = HeatProblem(self.mesh, self._tensor(k[self.region]), self.thickness, around=self.around)
         for _, f, h, ambient in self._films:
             first.robin(f, h, ambient)
+        if self._joints:
+            first.bond(self._bond)
         core = self._core(first.solve(self.load, held).u[:, 0], lo)
         try:
             r = core.steady()
+        except (StepRejected, ValueError) as e:
+            raise ModelError(f"no steady temperature found: {e}") from e
+        assert r.supplied is not None
+        return self._state(r.T - self._shift(lo), r.supplied, bounds=self._bounds(lo, hi))
+
+    def _solve_with_radiation(self) -> HeatSolution:
+        """From the hottest temperature that is given, and the one that loses the given heat to the surroundings: from
+        above Newton's steps come down on T⁴ without overshoot."""
+        lo, hi = self._drive(None)
+        if not math.isfinite(lo):
+            raise ModelError("no steady temperature: neither a held temperature nor convection nor surroundings that "
+                             "the faces see")
+        open_, given = sum(r.openness for _, r, _ in self._shine), float(np.maximum(self.given, 0.0).sum())
+        start = ((hi + self.zero) ** 4 + (given / open_ if open_ > 0.0 else 0.0)) ** 0.25 - self.zero
+        try:
+            r = self._core(np.full(self.mesh.n_nodes, start), lo).steady(max_iter=60)
         except (StepRejected, ValueError) as e:
             raise ModelError(f"no steady temperature found: {e}") from e
         assert r.supplied is not None
@@ -257,7 +369,8 @@ class HeatModel(OnMesh):
                 peaks[2:] = np.where(peaks[2] > kept, [kept, now], peaks[2:])
                 log.append({"t": t, "iterations": r.iterations, "hottest": float(T[used].max()),
                             "coldest": float(T[used].min()), "stored": r.stored, "held": r.dirichlet_heat,
-                            "convection": r.robin_heat, "given": r.source_heat + r.flux_heat, "overshoot": over,
+                            "convection": r.robin_heat, "given": r.source_heat + r.flux_heat,
+                            "radiation": r.radiation_heat, "overshoot": over,
                             "balance": abs(r.energy_residual) / r.energy_scale if r.energy_scale > 0.0 else 0.0})
             assert r.supplied is not None
             states.update({name: self._state(T, r.supplied, t, r.stored / r.dt, bounds) for name, at in report.items()
@@ -267,6 +380,7 @@ class HeatModel(OnMesh):
     def _drive(self, T0: np.ndarray | None) -> tuple[float, float]:
         """The coldest and the hottest of start, held temperatures and surroundings (NaN without any)."""
         given = [*(v for _, _, v in self._held if len(v)), *(np.array([a]) for *_, a in self._films),
+                 *(np.array([a]) for *_, a in self._shine if a is not None),
                  *([] if T0 is None else [T0[self.mesh.used_nodes()]])]
         return (math.nan, math.nan) if not given else (min(float(v.min()) for v in given),
                                                        max(float(v.max()) for v in given))
@@ -279,7 +393,7 @@ class HeatModel(OnMesh):
         """What makes the temperatures of the model absolute ones; without any law only the sign matters."""
         laws = self.varies or (self.capacity is not None and any(isinstance(v, PropertyFunction)
                                                                  for v in self.capacity[0]))
-        return self.zero if laws or not lo + self.zero <= 0.0 else 1.0 - lo
+        return self.zero if laws or self._shine or not lo + self.zero <= 0.0 else 1.0 - lo
 
     def _core(self, T: np.ndarray, lo: float) -> NonlinearHeat:
         """The equation in absolute temperatures, from ``T``."""
@@ -302,6 +416,10 @@ class HeatModel(OnMesh):
                     core.add_dirichlet(n, fixed(v + shift))
             for _, f, h, ambient in self._films:
                 core.add_robin(f, h, ambient + shift)
+            for _, r, _ in self._shine:
+                core.add_radiation(r)
+            if self._joints:
+                core.add_bond(self._bond)
         except ValueError as e:
             raise ModelError(str(e)) from e
         if self.given.any():
@@ -344,6 +462,8 @@ class HeatModel(OnMesh):
             there = np.einsum("qn,fn->fq", fg.N, T[self.mesh.facet_nodes(f)])
             power[label] = float((h * (ambient - there) * fg.dS).sum()) * (self.thickness if self.dim == 2 else 1.0)
         power.update(self._given)
+        for faces, r, _ in self._shine:
+            power.update({label: r.into(T + self.zero, which) for label, which in faces})
         return HeatSolution(self, T, power, t, stored, over, bounds or (-math.inf, math.inf))
 
     def within(self, T: np.ndarray, law: PropertyFunction, cells: np.ndarray, what: str,
@@ -375,6 +495,15 @@ class HeatSolution:
     stored: float = 0.0
     overshoot: float = 0.0
     bounds: tuple[float, float] = (-math.inf, math.inf)
+
+    def joints(self) -> dict[str, dict[str, float]]:
+        """Of each joint: the ``heat`` per time from the ``other`` face to the ``one``, its ``area``, the ``drop`` of
+        the temperature (mean) and the ``resistance``, one by the other."""
+        out = {}
+        for name, D, h, area in self.model._joints:
+            q = -float((D @ self.T).sum())
+            out[name] = {"heat": q, "area": area, "drop": q / (h * area), "resistance": 1.0 / (h * area)}
+        return out
 
     @property
     def balance(self) -> float:

@@ -55,6 +55,7 @@ import torch
 from scipy import ndimage
 
 from toporlogy.core.domain import Domain, require_grid
+from toporlogy.core.heat_transfer import STEFAN_BOLTZMANN
 from toporlogy.fem.heat import conduction_matrix, element_nodes
 from toporlogy.solvers.direct import DirectSolver
 from toporlogy.solvers.ordering import nested_dissection_blocks
@@ -62,7 +63,6 @@ from toporlogy.solvers.ordering import nested_dissection_blocks
 __all__ = ["STEFAN_BOLTZMANN", "WEIGHT_RULES", "Film", "FaceSet", "exposed_faces", "interface_faces", "plate_sides",
            "HeatBalance", "SteadyHeat", "SteadyHeatPhysics", "HeatConvergenceError"]
 
-STEFAN_BOLTZMANN = 5.670374419e-8            # W/(m² K⁴), CODATA 2018 (exact in the revised SI, rounded here)
 WEIGHT_RULES = ("fixed", "density", "difference", "product")
 _EPS = float(np.finfo(float).eps)
 _G3 = (np.array([0.5 - 0.5 * np.sqrt(0.6), 0.5, 0.5 + 0.5 * np.sqrt(0.6)]), np.array([5.0, 8.0, 5.0]) / 18.0)

@@ -107,7 +107,11 @@ SAYS: dict[str, dict[str, str]] = {
         "ogden": "rubber: a sum of powers of the stretches"},
     "boundary": {
         "temperature": "holds the temperature", "convection": "heat `h` (ambient − T) per area",
-        "flux": "heat per area into the part"},
+        "flux": "heat per area into the part",
+        "radiation": "heat `emissivity` σ (surroundings⁴ − T⁴) per area, absolute temperatures, from large "
+                     "surroundings; needs `units`",
+        "room": "faces that see each other, each {`where`, `emissivity`}, with what stands between them; they close a "
+                "room, or their openings show the `surroundings`"},
     "limit": {
         "stress": "`von_mises`, `tresca`, `max_principal` (the largest tension), `min_principal` (the largest "
                   "compression), `mean` of the three normal stresses or a component (their magnitude); `normal` and "
@@ -219,6 +223,8 @@ SAYS: dict[str, dict[str, str]] = {
         "heat": "see above; `reference`: the temperature without stress; `start`: the temperature at the time 0",
         "time": "of `heat`: `time: {step: 0.5 s, report: {warm: 10 s, end: 5 min}}` follows the temperatures from "
                 "`start` through the times of the report; the boundaries act from the first moment on",
+        "joints": "of `heat`: heat `h` (difference of the temperatures) per area across the faces `from` and `to` of "
+                  "parts that touch; their meshes need not match",
         "source": "heat made per volume",
         "cracks": "by name: a `face`, that is one of the `lines` of a drawing or a named side of a region in it, or "
                   "the face `between` two regions, where its places lie in the ranges `where: {x: [0, 10]}`. The cells "
