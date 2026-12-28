@@ -2494,7 +2494,8 @@ def confirm(reports: Sequence[Path], root: Path, claims: Iterable[Claim] = CLAIM
             before: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """The record of a confirmed run: outcome of every test of the claims, digests, and revisions that count changes.
 
-    A test passes when it passed in at least one report and failed in none.
+    A test passes when it passed in at least one report and failed in none. A test with parameters that a claim names
+    without any stands for all its cases: it passes in a report where every one of them did.
     """
     before = confirmed_run() if before is None else before
     seen = [_outcomes(r) for r in reports]
@@ -2505,11 +2506,17 @@ def confirm(reports: Sequence[Path], root: Path, claims: Iterable[Claim] = CLAIM
     def revised(kind: str, key: str, digest: str) -> dict[str, Any]:
         old = before.get(kind, {}).get(key)
         return {"digest": digest, "rev": 1 if old is None else old["rev"] + (old["digest"] != digest)}
+
+    def of(outcomes: Mapping[str, str], node: str) -> str | None:
+        if node in outcomes or node.endswith("]"):
+            return outcomes.get(node)
+        kinds = {k for n, k in outcomes.items() if n.startswith(node + "[")}
+        return next((k for k in ("failed", "skipped", "expected failure", "passed") if k in kinds), None)
     claims = tuple(claims)
     for m in sorted({m for c in claims for m in c.modules()}):
         record["modules"][m] = revised("modules", m, module_digest(m))
     for n in sorted({n for c in claims for n in c.nodes()}):
-        found = [(i, o[n]) for i, (o, _) in enumerate(seen) if n in o]
+        found = [(i, k) for i, (o, _) in enumerate(seen) if (k := of(o, n)) is not None]
         kinds = [k for _, k in found]
         outcome = next((k for k in ("failed", "passed") if k in kinds), kinds[0] if kinds else "not run")
         row = revised("tests", n, test_digest(n, root)) | {"outcome": outcome}
@@ -2624,9 +2631,12 @@ def _main(argv: Sequence[str] | None = None) -> int:
     if a.write:
         for p in write_claims(Path(a.write), root=root):
             print(f"wrote {p}")
-    for c in CLAIMS:
-        s = claim_state(c, root=root)
-        print(f"{c.id:20s} {s.name:11s} " + "; ".join(s.reasons)[:200])
+    states = {c.id: claim_state(c, root=root) for c in CLAIMS}
+    for name, s in states.items():
+        print(f"{name:20s} {s.name:11s} " + "; ".join(s.reasons)[:200])
+    left = [name for name, s in states.items() if s.name != "grounded"]
+    print(f"{len(states) - len(left)} of {len(states)} claims are grounded"
+          + (f"; not: {', '.join(left)}" if left else ""))
     return 0
 
 
