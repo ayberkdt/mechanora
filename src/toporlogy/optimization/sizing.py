@@ -424,7 +424,7 @@ class FrameFrequency(Response):
         if model.frame.places:
             raise ValueError("FrameFrequency: a frame with hinges is not supported")
         lam: torch.Tensor = _Lowest.apply(K, M, model, self.n_modes)
-        if not float(lam.min()) > 0.0:
+        if not bool((lam > 0.0).all()):
             raise ValueError("the frame has a rigid motion: a lowest frequency needs supports")
         self.last = np.sqrt(lam.detach().numpy()) / (2.0 * np.pi)
         r = (2.0 * math.pi * self.f_min) ** 2 / lam
