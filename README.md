@@ -276,6 +276,10 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   leave the mesh, sound power with a ledger that closes, and the pressure far outside. A part and the water or air
   around it move together, in a cycle and in time, on meshes that need not match: added mass, common natural
   frequencies, transmission loss of walls, water hammer in a pipe. No sound was measured.
+- **Wings in a stream (Python).** Lift along the span of swept and tapered wings, steady and swinging, below the speed
+  of sound; divergence and flutter of a structure of beams, shells or solids under it, with a count of the motions that
+  grow; gusts and turbulence. The lattices agree with those of the German Aerospace Center; no wind tunnel stands behind
+  them.
 - **A vibration test beside the calculation.** `modal_test: {tapped: {data: tapped.csv, …}}` reads the records of a
   hammer or a shaker: modes with error bars, which calculated mode each one is, what the calculation says about a sensor
   that was held back, and which number of the file would have to be another. Tried with synthetic data only.

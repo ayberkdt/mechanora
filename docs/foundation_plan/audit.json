@@ -1877,69 +1877,130 @@
   },
   "E01": {
    "before": "MISSING",
-   "now": "MISSING",
-   "has": "Yok (yalnız kaynakça)",
-   "missing": "tipik kesit, durağan aerodinamik, ıraksama yok",
-   "code": [],
-   "tests": [],
-   "claims": [],
+   "now": "EXISTING_VERIFIED",
+   "has": "`TypicalSection` (kütle, statik moment, atalet, yaylar, sönümleyiciler), `Aeroelastic.divergence`",
+   "missing": "kumanda yüzeyi yok",
+   "code": [
+    "fem/aeroelastic.py:TypicalSection",
+    "fem/aeroelastic.py:Aeroelastic"
+   ],
+   "tests": [
+    "test_aeroelastic_section.py"
+   ],
+   "claims": [
+    "airfoil_on_two_springs"
+   ],
    "earlier": [],
-   "slice": ""
+   "slice": "FD_E01_section",
+   "decision": "PASS",
+   "result": "İki yaylı kanat kesiti: ıraksama hızı 50 rastgele kesitte ve durağan akıştaki bütün kökler kapalı çözüme 2e-16; hava yoğunluğu ve hız sıfıra giderken doğru sınırlar. İşaret ve birim kuralları modül notunda"
   },
   "E02": {
    "before": "MISSING",
-   "now": "MISSING",
-   "has": "Yok (yalnız kaynakça)",
-   "missing": "Theodorsen / Wagner, çırpınma hızı yok",
-   "code": [],
-   "tests": [],
-   "claims": [],
+   "now": "EXISTING_VERIFIED",
+   "has": "`theodorsen`, pozitif ağırlıklı gecikme terimleri, `Aeroelastic.flutter`, `follow`",
+   "missing": "rüzgâr tüneli deneyi, kalın profil ve ayrılma yok: NOT VERIFIED",
+   "code": [
+    "fem/aeroelastic.py:Aeroelastic",
+    "core/unsteady_airfoil.py:theodorsen",
+    "core/unsteady_airfoil.py:wagner_lags"
+   ],
+   "tests": [
+    "test_aeroelastic_section.py"
+   ],
+   "claims": [
+    "airfoil_on_two_springs"
+   ],
    "earlier": [],
-   "slice": ""
+   "slice": "FD_E01_section",
+   "decision": "PASS",
+   "result": "Çırpınma: levhadaki girdapların integral denklemiyle (Theodorsen kullanmadan) hesaplanan hız ve frekansla fark 5e-7. Büyüyen hareketlerin sayısı kesin denklem için Rouché koşuluyla sayılıyor: 120 sayımda yanlış yok. Hangi hızlara bakıldığı raporda yazıyor; dallar adını koruyor"
   },
   "E03": {
    "before": "MISSING",
-   "now": "MISSING",
-   "has": "Yok (yalnız kaynakça)",
-   "missing": "şerit ve girdap ağı yöntemi, yük aktarımı yok",
-   "code": [],
-   "tests": [],
-   "claims": [],
+   "now": "EXISTING_VERIFIED",
+   "has": "`LiftingSurface` (ok açısı, sivrilme, ayna, Mach), `loads`, `StripAir`; `Frame.carries`, `interface_map` (section)",
+   "missing": "düzlem dışı kuyruk ve kanatçık, gövde yok",
+   "code": [
+    "fem/lifting_surface.py:LiftingSurface",
+    "fem/flexible_wing.py:StripAir",
+    "fem/interface_map.py:interface_map"
+   ],
+   "tests": [
+    "test_lifting_surface.py"
+   ],
+   "claims": [
+    "lift_of_wings"
+   ],
    "earlier": [],
-   "slice": ""
+   "slice": "FD_E03_wings",
+   "decision": "PASS",
+   "result": "Girdap kafesi: DLR'nin PanelAero programıyla aynı kafeste basınçlar 4e-16 aynı; elipsin indüklenmiş sürüklemesi en küçük değerin %0,05'i içinde. Kuvvet, moment ve iş iki ağ arasında 1e-16 korunuyor. Kaçan sınırlar: açıklık oranı 10 dikdörtgende Prandtl çizgisinden %3,6 az taşıma (sınır %3), dikdörtgenlerde sürükleme %3–4 az (sınır %1); çizgi kare uçlarda kaba"
   },
   "E04": {
    "before": "MISSING",
-   "now": "MISSING",
-   "has": "Yok (yalnız kaynakça)",
-   "missing": "esnek kanadın durağan dengesi yok",
-   "code": [],
-   "tests": [],
-   "claims": [],
+   "now": "EXISTING_VERIFIED",
+   "has": "`FlexibleWing.deflected`, `divergence`, `Divergence.change`",
+   "missing": "büyük yer değiştirme yok; yük altında değişen modlar yok",
+   "code": [
+    "fem/flexible_wing.py:FlexibleWing",
+    "fem/flexible_wing.py:Divergence"
+   ],
+   "tests": [
+    "test_lifting_surface.py"
+   ],
+   "claims": [
+    "wings_that_give_way"
+   ],
    "earlier": [],
-   "slice": ""
+   "slice": "FD_E03_wings",
+   "decision": "PASS",
+   "result": "Kanat ıraksaması: burulan kanat kapalı çözüme 2,6e-4, ok açılı kanat (−0,35 ve 0,05 rad) polinomlu bağımsız çözüme 9e-5; açıklık boyunca burulma 5,7e-4; ıraksamanın rijitliğe türevi 7e-11. Kafesle ıraksama Prandtl çizgisine %1,3–2,0"
   },
   "E05": {
    "before": "MISSING",
-   "now": "MISSING",
-   "has": "Yok (yalnız kaynakça)",
-   "missing": "çift kutuplu ağ yöntemi ve üç boyutlu çırpınma yok",
-   "code": [],
-   "tests": [],
-   "claims": [],
+   "now": "EXISTING_VERIFIED",
+   "has": "`LiftingSurface.normalwash`, `FlexibleWing.in_stream`, `RationalAir.fit`",
+   "missing": "AGARD çırpınma hızı ve profil kalınlığı bellekten, Yates raporu okunmadı; transonik akış hariç",
+   "code": [
+    "fem/lifting_surface.py:LiftingSurface",
+    "fem/flexible_wing.py:FlexibleWing",
+    "fem/aeroelastic.py:RationalAir"
+   ],
+   "tests": [
+    "test_lifting_surface.py"
+   ],
+   "claims": [
+    "lift_of_wings",
+    "wings_that_give_way"
+   ],
    "earlier": [],
-   "slice": ""
+   "slice": "FD_E03_wings",
+   "decision": "PASS",
+   "result": "Salınan kanat (doublet kafesi, 0 ≤ M < 1): çekirdek modül notunda türetildi; ilk koşuda işareti yanlıştı, bunu Theodorsen ve PanelAero gösterdi. Şimdi kuvvetler PanelAero'ya en çok %0,54, sonsuz kanat Theodorsen'e %1,7. Goland kanadı: şeritlerle kesin çözüme %0,10, kafesle PanelAero matrislerine %0,06. AGARD 445.6 (M = 0,499): doğal frekanslar %4 içinde, çırpınma hızı deneyden %6 yüksek, frekansı %16 yüksek (sınır %10, kaçtı). Kaçan bir sınır daha: 4×10 ile 6×16 panel arasında %2,1 (sınır %2)"
   },
   "E06": {
    "before": "MISSING",
-   "now": "MISSING",
-   "has": "Yok (yalnız kaynakça)",
-   "missing": "sağanak yanıtı yok",
-   "code": [],
-   "tests": [],
-   "claims": [],
+   "now": "EXISTING_VERIFIED",
+   "has": "`Aeroelastic.response`, `gain`, `rms`; `one_minus_cosine`, `dryden`, `von_karman`; enerji kaydı",
+   "missing": "kafes yöntemli kanatta sağanak kuvveti yok (yalnız şeritlerde); uçuş sertifikası iddiası yok",
+   "code": [
+    "fem/aeroelastic.py:Aeroelastic",
+    "core/unsteady_airfoil.py:kussner_lags",
+    "core/unsteady_airfoil.py:one_minus_cosine"
+   ],
+   "tests": [
+    "test_aeroelastic_section.py",
+    "test_lifting_surface.py"
+   ],
+   "claims": [
+    "airfoil_on_two_springs",
+    "wings_that_give_way"
+   ],
    "earlier": [],
-   "slice": ""
+   "slice": "FD_E01_section FD_E03_wings",
+   "decision": "PASS",
+   "result": "Sağanak: zaman çözümü kesin fonksiyonlu frekans çözümüyle kesitte %0,04, kanatta %0,02 (plan %3). Gecikme terimleri pozitif ağırlıklı, bu yüzden her terim sayısında kararlı ve nedensel. Tek sağanakta yük katsayısı bilinen formüle %1,5; Dryden türbülansı Lyapunov denklemine %0,07"
   },
   "H03": {
    "before": "PARTIAL",

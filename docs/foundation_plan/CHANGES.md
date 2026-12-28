@@ -154,3 +154,7 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | [L03](../foundations/prereg/FD_L03_layers.md) | `fem.mesh.laminate_layers` (yeni) | `LayeredLaminate`, `SlidingFaces`, `face_law`, `loosening_force`; `HistoryProblem.between` | tabaka çatlağı ile ayrılma birlikte |
 | [A01–A03](../foundations/prereg/FD_A01_sound.md) | `fem.mesh.acoustics` (yeni) | `SoundModel`, `SoundField`, `SoundMedium`, `dry_air`, `sound_level` | kapalı ve açık ortamda ses |
 | [A04, A05, H05](../foundations/prereg/FD_A04_wet_structures.md) | `fem.mesh.vibroacoustics` (yeni) | `WetStructure`, `passage`, `transmission_loss`, `insertion_loss`, `radiation_efficiency` | yapı ile akışkan birlikte, ses iletimi |
+| [E01, E02, E06](../foundations/prereg/FD_E01_section.md) | `core.unsteady_airfoil`, `fem.aeroelastic` (yeni) | `TypicalSection`, `Aeroelastic`, `RationalAir`; Theodorsen, Wagner, Küssner, Sears | ıraksama, çırpınma, sağanak |
+| [E03–E05](../foundations/prereg/FD_E03_wings.md) | `fem.lifting_surface`, `fem.flexible_wing` (yeni) | `LiftingSurface`, `FlexibleWing`, `LatticeAir`, `StripAir` | kanatların taşıması, ıraksaması, çırpınması |
+| [E03–E05](../foundations/prereg/FD_E03_wings.md) | `Frame.carries`, `interface_map("section")` | çerçevenin kesitleriyle birlikte hareket eden noktalar | havanın yüzeyi ile kanat kirişi arasında aktarım |
+| [E03–E05](../foundations/prereg/FD_E03_wings.md) | ek paket `oracle` | `PanelAero==2025.8` (DLR, BSD-3) | bağımsız karşılaştırma |

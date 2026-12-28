@@ -1326,6 +1326,68 @@ CLAIMS: tuple[Claim, ...] = (
         "Real walls are tested with sound from all sides and in an opening with an edge: neither is here, and no "
         "measured transmission loss was compared."),
     Claim(
+        "airfoil_on_two_springs",
+        "Divergence, flutter and the answer to a gust of an airfoil on two springs follow from the linear theory of a "
+        "moving plate; how many motions grow is counted, and the edge of flutter does not depend on the sum of decays "
+        "that stands for the lag of the lift.",
+        "Z(p) = p^2 M + p C + K - rho U^2 A(p b/U) / 2; |det(Z Z_N^-1) - 1| < 1 on the imaginary axis",
+        P + "FD_E01_section.md",
+        ("air_follows_the_surface", "no_shock_waves", "small_displacements"),
+        ("toporlogy.fem.aeroelastic", "toporlogy.core.unsteady_airfoil"),
+        (Evidence(T + "test_aeroelastic_section.py::test_se2_steady_flow_no_air_and_no_speed", "analytic",
+                  "all eigenvalues in steady flow against the written determinant", "7e-16", P + "FD_E01_section.md"),
+         Evidence(T + "test_aeroelastic_section.py::test_se11_lift_after_a_sudden_change", "analytic",
+                  "lift of an airfoil that is held, in a gust with a sharp edge, against Kussner", "1.4e-4",
+                  P + "FD_E01_section.md"),
+         Evidence(T + "test_aeroelastic_section.py::test_se6_flutter_against_the_plate", "internal_oracle",
+                  "flutter speed of three sections against the integral equation of the vorticity on the plate, worst",
+                  "4.3e-7", P + "FD_E01_section.md"),
+         Evidence(T + "test_aeroelastic_section.py::test_se8_the_number_that_grows", "internal_oracle",
+                  "growing motions of 40 sections at three speeds against the turn of the exact determinant, wrong "
+                  "counts", "none wrong", P + "FD_E01_section.md")),
+        "a thin airfoil in a stream that cannot be compressed, small motions",
+        "No wind-tunnel test was compared. A hump that rises and falls between two of the speeds looked at is not "
+        "seen; the report names them."),
+    Claim(
+        "lift_of_wings",
+        "The lift of thin wings with sweep and taper, steady and swinging, below the speed of sound comes out as with "
+        "the lattices of another team, and as in the closed forms where there are any.",
+        "w/U = sum D_ij dcp_j; K = exp(-i w x0/U) / r^2 (int (1 + u^2)^-3/2 exp(-i k1 u) du + ...)",
+        P + "FD_E03_wings.md",
+        ("air_follows_the_surface", "no_shock_waves"),
+        ("toporlogy.fem.lifting_surface",),
+        (Evidence(T + "test_lifting_surface.py::test_ws5_the_same_lattice_by_another_program", "external_solver",
+                  "forces of a swept tapered wing on three motions, k to 1.5, M = 0 and 0.7, against PanelAero, worst, "
+                  "per cent", "0.54", P + "FD_E03_wings.md"),
+         Evidence(T + "test_lifting_surface.py::test_ws1_an_ellipse", "analytic",
+                  "induced drag of ellipses over the least one", "1.0005", P + "FD_E03_wings.md"),
+         Evidence(T + "test_lifting_surface.py::test_ws7_an_endless_wing_that_swings", "analytic",
+                  "an endless wing against Theodorsen, k = 0.1, 0.4 and 1, worst, per cent", "1.7",
+                  P + "FD_E03_wings.md")),
+        "surfaces in one plane, 0 <= M < 1, about 12 panels to a wave of the wake",
+        "No measured lift was compared. Nothing out of the plane, no body, no thickness, no drag of friction. "
+        "Rectangles have 3 to 4 % less induced drag than Prandtl's line says.",
+        (Source("albano_rodden_1969", "from memory"),)),
+    Claim(
+        "wings_that_give_way",
+        "Divergence and flutter of wings that bend and twist are solved with structure and air on their own meshes, "
+        "without loss of work between them, and agree with exact solutions along the span and with another team's air.",
+        "K u = q L^T G R u; A(ik) = Phi^T L^T S D(k)^-1 (R + ik H) Phi",
+        P + "FD_E03_wings.md",
+        ("air_follows_the_surface", "no_shock_waves", "small_displacements", "modes_without_load"),
+        ("toporlogy.fem.flexible_wing", "toporlogy.fem.aeroelastic", "toporlogy.fem.interface_map"),
+        (Evidence(T + "test_lifting_surface.py::test_we2_a_wing_that_only_twists", "analytic",
+                  "dynamic pressure of divergence of a straight wing in strips", "2.6e-4", P + "FD_E03_wings.md"),
+         Evidence(T + "test_lifting_surface.py::test_wf1_golands_wing_in_strips", "analytic",
+                  "flutter speed of Goland's wing against the exact equations along the span, per cent", "0.10",
+                  P + "FD_E03_wings.md"),
+         Evidence(T + "test_lifting_surface.py::test_wf3_golands_wing_with_the_doublets_of_another_program",
+                  "external_solver", "flutter speed of the same wing with the matrices of PanelAero, per cent", "0.06",
+                  P + "FD_E03_wings.md")),
+        "slender or plate-like wings in one plane, some lowest modes",
+        "The one experiment looked at, AGARD 445.6 at M = 0.499, flutters 6.1 % earlier and with a 16 % lower "
+        "frequency; its speed and profile were taken from memory. No transonic flow."),
+    Claim(
         "pressed_laminate",
         "The compressive strength of an IM7/8552 laminate with holes of 3 to 13 mm follows from the stiffness, the "
         "strengths and the fracture energies of its plies to within 10 % of the mean of the tests, with no number "

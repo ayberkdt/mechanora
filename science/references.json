@@ -73,6 +73,30 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-ALBANO-RODDEN-1969",
+  "aliases": [
+   "albano_rodden_1969"
+  ],
+  "kind": "article",
+  "title": "A doublet-lattice method for calculating lift distributions on oscillating surfaces in subsonic flows",
+  "authors": [
+   "E. Albano",
+   "W. P. Rodden"
+  ],
+  "year": 1969,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.2514/3.5086"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-ALEXANDERSEN-2022",
   "aliases": [
    "alexandersen_2022"
@@ -3248,6 +3272,27 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-KUSSNER-1936",
+  "aliases": [
+   "kussner_1936"
+  ],
+  "kind": "other",
+  "title": "Zusammenfassender Bericht über den instationären Auftrieb von Flügeln",
+  "authors": [
+   "H. G. Küssner"
+  ],
+  "year": 1936,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-LABELLE-SHEWCHUK-2007",
   "aliases": [
    "labelle_shewchuk_2007"
@@ -4408,6 +4453,27 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-ROGER-1977",
+  "aliases": [
+   "roger_1977"
+  ],
+  "kind": "other",
+  "title": "Airplane math modeling methods for active control design",
+  "authors": [
+   "K. L. Roger"
+  ],
+  "year": 1977,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-ROZZA-2008",
   "aliases": [
    "rozza_2008"
@@ -4573,6 +4639,29 @@
   "year": 1978,
   "edition": null,
   "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SEARS-1941",
+  "aliases": [
+   "sears_1941"
+  ],
+  "kind": "article",
+  "title": "Some aspects of non-stationary airfoil theory and its practical application",
+  "authors": [
+   "W. R. Sears"
+  ],
+  "year": 1941,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.2514/8.10655"
+  },
   "license": null,
   "bibliographic_check": {
    "status": "unchecked",
@@ -5227,6 +5316,27 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-THEODORSEN-1935",
+  "aliases": [
+   "theodorsen_1935"
+  ],
+  "kind": "other",
+  "title": "General theory of aerodynamic instability and the mechanism of flutter",
+  "authors": [
+   "T. Theodorsen"
+  ],
+  "year": 1935,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-TIMOSHENKO-1925",
   "aliases": [
    "timoshenko_1925"
@@ -5537,6 +5647,29 @@
   "year": 1971,
   "edition": null,
   "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WAGNER-1925",
+  "aliases": [
+   "wagner_1925"
+  ],
+  "kind": "article",
+  "title": "Über die Entstehung des dynamischen Auftriebes von Tragflügeln",
+  "authors": [
+   "H. Wagner"
+  ],
+  "year": 1925,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/zamm.19250050103"
+  },
   "license": null,
   "bibliographic_check": {
    "status": "unchecked",

@@ -54,7 +54,7 @@ import scipy.linalg as sla
 from toporlogy.core.unsteady_airfoil import LagTerms, kussner_lags, sears, theodorsen, wagner_lags
 from toporlogy.references import cite
 
-__all__ = ["Aeroelastic", "Branches", "Critical", "FlutterReport", "GustResponse", "Motions", "PlateAir",
+__all__ = ["Aeroelastic", "Critical", "FlutterReport", "FollowedMotions", "GustResponse", "Motions", "PlateAir",
            "RationalAir", "TypicalSection"]
 
 _GROWS = 1e-7                                  # a motion grows when Re p > this |p|: below, rounding of a double root
@@ -182,7 +182,7 @@ class FlutterReport:
 
 
 @dataclass(frozen=True, eq=False)
-class Branches:
+class FollowedMotions:
     """``p`` (speeds, branches) of motions that were followed from the lowest of the ``speeds``, where they are sorted
     by frequency; nan behind a place where one could not be followed further, ``ends`` says why."""
 
@@ -408,7 +408,7 @@ class Aeroelastic:
         return Critical(0.5 * (lo + hi), float(r.p[j].imag), float(r.p[j].imag) * self.b / lo, "flutter",
                         r.shapes[:, j], begins, (lo, hi), counts, math.nan)
 
-    def follow(self, rho: float, speeds: Sequence[float] | np.ndarray) -> Branches:
+    def follow(self, rho: float, speeds: Sequence[float] | np.ndarray) -> FollowedMotions:
         """The motions of the lowest speed, followed to the others (module notes)."""
         U = np.unique(np.asarray(speeds, float))
         first = self.roots(float(U[0]), rho)
@@ -433,7 +433,7 @@ class Aeroelastic:
                 if ends[j]:
                     break
                 P[t, j] = p
-        return Branches(U, P, ends)
+        return FollowedMotions(U, P, ends)
 
     # ------------------------------------------------------------------ gusts and forces
     def gain(self, omega: Any, U: float, rho: float) -> np.ndarray:

@@ -58,6 +58,9 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`sound_in_a_fluid`](#sound_in_a_fluid) | NOT VERIFIED | 0.73; 3e-4; 4.8e-3; 5.6e-4 | analytic, external_solver |
 | [`structure_and_fluid_together`](#structure_and_fluid_together) | NOT VERIFIED | 0.22; 2.99998; 0.9999; 0.20 | analytic, external_solver |
 | [`sound_through_a_wall`](#sound_through_a_wall) | NOT VERIFIED | 2.7e-4; 1.3e-4 | analytic |
+| [`airfoil_on_two_springs`](#airfoil_on_two_springs) | NOT VERIFIED | 7e-16; 1.4e-4; 4.3e-7; none wrong | analytic, internal_oracle |
+| [`lift_of_wings`](#lift_of_wings) | NOT VERIFIED | 0.54; 1.0005; 1.7 | external_solver, analytic |
+| [`wings_that_give_way`](#wings_that_give_way) | NOT VERIFIED | 2.6e-4; 0.10; 0.06 | analytic, external_solver |
 | [`pressed_laminate`](#pressed_laminate) | NOT VERIFIED | +9.8; 1.0021; 0.04 | experimental, analytic, mms |
 | [`layers_that_come_loose`](#layers_that_come_loose) | NOT VERIFIED | 0.22; 0.4; 5.1 | analytic, internal_oracle |
 | [`sandwich_in_bending`](#sandwich_in_bending) | NOT VERIFIED | 3.9; 4.8; 0.29 | internal_oracle, analytic |
@@ -1105,6 +1108,64 @@ The sound that gets through one or two walls at a right angle, and what a vibrat
 | `test_wet_structures.py::test_va9_one_wall_and_two_walls` | analytic | loss of one and of two walls against exact layers, 50 to 1000 Hz, worst, dB | 2.7e-4 | `docs/foundations/prereg/FD_A04_wet_structures.md` |
 | `test_wet_structures.py::test_va11_a_piston_in_a_wall` | analytic | radiation efficiency of a piston in a wall, ka = 1 and 3, worst | 1.3e-4 | `docs/foundations/prereg/FD_A04_wet_structures.md` |
 
+## airfoil_on_two_springs
+
+Divergence, flutter and the answer to a gust of an airfoil on two springs follow from the linear theory of a moving plate; how many motions grow is counted, and the edge of flutter does not depend on the sum of decays that stands for the lag of the lift.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.aeroelastic; no confirmed run of toporlogy.core.unsteady_airfoil; no result of tests/toporlogy/test_aeroelastic_section.py::test_se2_steady_flow_no_air_and_no_speed; no result of tests/toporlogy/test_aeroelastic_section.py::test_se11_lift_after_a_sudden_change; no result of tests/toporlogy/test_aeroelastic_section.py::test_se6_flutter_against_the_plate; no result of tests/toporlogy/test_aeroelastic_section.py::test_se8_the_number_that_grows
+
+- **Denklem:** Z(p) = p^2 M + p C + K - rho U^2 A(p b/U) / 2; |det(Z Z_N^-1) - 1| < 1 on the imaginary axis (`docs/foundations/prereg/FD_E01_section.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The air follows a thin surface at small angles and leaves it at the rear edge only; the wake stays flat and moves with the stream. (`air_follows_the_surface`) The stream is slow enough that no shock wave stands on the wing. (`no_shock_waves`) The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`)
+- **Kod:** `toporlogy.fem.aeroelastic`, `toporlogy.core.unsteady_airfoil`
+- **Gösterildiği yer:** a thin airfoil in a stream that cannot be compressed, small motions
+- **Göstermediği:** No wind-tunnel test was compared. A hump that rises and falls between two of the speeds looked at is not seen; the report names them.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_aeroelastic_section.py::test_se2_steady_flow_no_air_and_no_speed` | analytic | all eigenvalues in steady flow against the written determinant | 7e-16 | `docs/foundations/prereg/FD_E01_section.md` |
+| `test_aeroelastic_section.py::test_se11_lift_after_a_sudden_change` | analytic | lift of an airfoil that is held, in a gust with a sharp edge, against Kussner | 1.4e-4 | `docs/foundations/prereg/FD_E01_section.md` |
+| `test_aeroelastic_section.py::test_se6_flutter_against_the_plate` | internal_oracle | flutter speed of three sections against the integral equation of the vorticity on the plate, worst | 4.3e-7 | `docs/foundations/prereg/FD_E01_section.md` |
+| `test_aeroelastic_section.py::test_se8_the_number_that_grows` | internal_oracle | growing motions of 40 sections at three speeds against the turn of the exact determinant, wrong counts | none wrong | `docs/foundations/prereg/FD_E01_section.md` |
+
+## lift_of_wings
+
+The lift of thin wings with sweep and taper, steady and swinging, below the speed of sound comes out as with the lattices of another team, and as in the closed forms where there are any.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.lifting_surface; no result of tests/toporlogy/test_lifting_surface.py::test_ws5_the_same_lattice_by_another_program; no result of tests/toporlogy/test_lifting_surface.py::test_ws1_an_ellipse; no result of tests/toporlogy/test_lifting_surface.py::test_ws7_an_endless_wing_that_swings
+
+- **Denklem:** w/U = sum D_ij dcp_j; K = exp(-i w x0/U) / r^2 (int (1 + u^2)^-3/2 exp(-i k1 u) du + ...) (`docs/foundations/prereg/FD_E03_wings.md`)
+- **Kaynak:** E. Albano, W. P. Rodden (1969), not read: from memory
+- **Kabuller:** The air follows a thin surface at small angles and leaves it at the rear edge only; the wake stays flat and moves with the stream. (`air_follows_the_surface`) The stream is slow enough that no shock wave stands on the wing. (`no_shock_waves`)
+- **Kod:** `toporlogy.fem.lifting_surface`
+- **Gösterildiği yer:** surfaces in one plane, 0 <= M < 1, about 12 panels to a wave of the wake
+- **Göstermediği:** No measured lift was compared. Nothing out of the plane, no body, no thickness, no drag of friction. Rectangles have 3 to 4 % less induced drag than Prandtl's line says.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_lifting_surface.py::test_ws5_the_same_lattice_by_another_program` | external_solver | forces of a swept tapered wing on three motions, k to 1.5, M = 0 and 0.7, against PanelAero, worst, per cent | 0.54 | `docs/foundations/prereg/FD_E03_wings.md` |
+| `test_lifting_surface.py::test_ws1_an_ellipse` | analytic | induced drag of ellipses over the least one | 1.0005 | `docs/foundations/prereg/FD_E03_wings.md` |
+| `test_lifting_surface.py::test_ws7_an_endless_wing_that_swings` | analytic | an endless wing against Theodorsen, k = 0.1, 0.4 and 1, worst, per cent | 1.7 | `docs/foundations/prereg/FD_E03_wings.md` |
+
+## wings_that_give_way
+
+Divergence and flutter of wings that bend and twist are solved with structure and air on their own meshes, without loss of work between them, and agree with exact solutions along the span and with another team's air.
+
+**NOT VERIFIED** (`stale`): toporlogy.fem.interface_map is not the code of the confirmed run; no confirmed run of toporlogy.fem.flexible_wing; no confirmed run of toporlogy.fem.aeroelastic; no result of tests/toporlogy/test_lifting_surface.py::test_we2_a_wing_that_only_twists; no result of tests/toporlogy/test_lifting_surface.py::test_wf1_golands_wing_in_strips; no result of tests/toporlogy/test_lifting_surface.py::test_wf3_golands_wing_with_the_doublets_of_another_program
+
+- **Denklem:** K u = q L^T G R u; A(ik) = Phi^T L^T S D(k)^-1 (R + ik H) Phi (`docs/foundations/prereg/FD_E03_wings.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The air follows a thin surface at small angles and leaves it at the rear edge only; the wake stays flat and moves with the stream. (`air_follows_the_surface`) The stream is slow enough that no shock wave stands on the wing. (`no_shock_waves`) The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`) The natural modes of the wing without load carry its motion in the stream. (`modes_without_load`)
+- **Kod:** `toporlogy.fem.flexible_wing`, `toporlogy.fem.aeroelastic`, `toporlogy.fem.interface_map`
+- **Gösterildiği yer:** slender or plate-like wings in one plane, some lowest modes
+- **Göstermediği:** The one experiment looked at, AGARD 445.6 at M = 0.499, flutters 6.1 % earlier and with a 16 % lower frequency; its speed and profile were taken from memory. No transonic flow.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_lifting_surface.py::test_we2_a_wing_that_only_twists` | analytic | dynamic pressure of divergence of a straight wing in strips | 2.6e-4 | `docs/foundations/prereg/FD_E03_wings.md` |
+| `test_lifting_surface.py::test_wf1_golands_wing_in_strips` | analytic | flutter speed of Goland's wing against the exact equations along the span, per cent | 0.10 | `docs/foundations/prereg/FD_E03_wings.md` |
+| `test_lifting_surface.py::test_wf3_golands_wing_with_the_doublets_of_another_program` | external_solver | flutter speed of the same wing with the matrices of PanelAero, per cent | 0.06 | `docs/foundations/prereg/FD_E03_wings.md` |
+
 ## pressed_laminate
 
 The compressive strength of an IM7/8552 laminate with holes of 3 to 13 mm follows from the stiffness, the strengths and the fracture energies of its plies to within 10 % of the mean of the tests, with no number adjusted.
@@ -1382,7 +1443,7 @@ Parts are reduced one by one and joined; every natural frequency of the whole li
 
 Motions pass between two models by T and forces by its transpose, so that no work is lost, rigid motions arrive as they are and force and moment as they left, also across a gap.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.mortar is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.fem.interface_map is not the code of the confirmed run; toporlogy.fem.mesh.mortar is not the code of the confirmed run
 
 - **Denklem:** u_to = T u_from, f_from = T^T f_to; u(x) = u(y) + (d.t^a) du/ds^a - (d.n) (du/ds^a . n) t^a (`docs/foundations/prereg/FD_C07_interface_map.md`)
 - **Kaynak:** A. Popp, B. I. Wohlmuth, M. W. Gee, W. A. Wall (2012), not read; B. I. Wohlmuth (2000), not read

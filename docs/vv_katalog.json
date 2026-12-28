@@ -3406,6 +3406,83 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "section_flutter",
+   "kind": "independent_same_author",
+   "test": "tests/toporlogy/test_aeroelastic_section.py::test_se6_flutter_against_the_plate",
+   "quantity": "flutter speed and frequency of three airfoils on springs",
+   "reference": "integral equation of the vorticity on the plate and its wake",
+   "tolerance": "1e-4 (measured 4e-7)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "lift_after_a_gust",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_aeroelastic_section.py::test_se11_lift_after_a_sudden_change",
+   "quantity": "lift after a sudden turn and in a sharp gust",
+   "reference": "Wagner and Kussner",
+   "tolerance": "1e-3; 3e-3 (measured 5e-6; 1.4e-4)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "lattices_by_panelaero",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_lifting_surface.py::test_ws5_the_same_lattice_by_another_program",
+   "quantity": "swept tapered wing, steady and at three reduced frequencies, M = 0 and 0.7",
+   "reference": "PanelAero 2025.8 (DLR)",
+   "tolerance": "1e-6; 1 % (measured 7e-16; 0.54 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "wing_that_twists",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_lifting_surface.py::test_we2_a_wing_that_only_twists",
+   "quantity": "divergence, twist along the span",
+   "reference": "closed form in strips",
+   "tolerance": "1e-3; 2e-3 (measured 2.6e-4; 5.7e-4)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "goland_wing",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_lifting_surface.py::test_wf1_golands_wing_in_strips",
+   "quantity": "flutter of a uniform cantilever wing",
+   "reference": "exact differential equations along the span",
+   "tolerance": "0.5 % (measured 0.10 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "goland_wing_by_panelaero",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_lifting_surface.py::test_wf3_golands_wing_with_the_doublets_of_another_program",
+   "quantity": "flutter of the same wing with doublets",
+   "reference": "matrices of PanelAero 2025.8",
+   "tolerance": "1 % (measured 0.06 %)",
+   "runtime": "slow",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "agard_445_6",
+   "kind": "published",
+   "test": "tests/toporlogy/test_lifting_surface.py::test_wf5_the_wing_agard_445_6",
+   "quantity": "natural frequencies and flutter speed at M = 0.499",
+   "reference": "wind tunnel (extracts; speed from memory)",
+   "tolerance": "5 %; 10 % (measured 4.1 %; 6.1 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

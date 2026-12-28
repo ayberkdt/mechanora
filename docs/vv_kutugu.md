@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 249 strict xfail (38 tanesi yavaş pakette), 79 atlama noktası.
+Toplam 254 strict xfail (38 tanesi yavaş pakette), 80 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -259,6 +259,11 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_wet_structures.py::test_va13_energy_of_a_very_stiff_slab` | pre-registered check failed | yapı ve akışkan, zaman | kayıtlı sınır 1e-10, ölçülen 1,8e-8: çelikten on bin kat rijit serbest levhada yuvarlama | low | gerçek çelik boruda bilanço 2e-13'e kapanıyor (VA14) | docs/foundations/prereg/FD_A04_wet_structures.md | — |
 | `test_wet_structures.py::test_va13_the_front_half_a_metre_away` | pre-registered check failed | yapı ve akışkan, zaman | kayıtlı sınır %2, ölçülen %3,2: ani itişin cephesindeki kırık 50 hücre sonra dağılıyor | low | yumuşak itişte %0,1 (VA17); ani yükte daha ince ağ gerekir | docs/foundations/prereg/FD_A04_wet_structures.md | — |
 | `test_wet_structures.py::test_va13_order_for_a_push_at_once` | pre-registered check failed | yapı ve akışkan, zaman | kayıtlı sınır 1,8, ölçülen 1,1: levhanın kendi çınlaması hızın %0,04'ü ve sönmüyor | low | yumuşak itişte mertebe 1,96–2,00 (VA17) | docs/foundations/prereg/FD_A04_wet_structures.md | — |
+| `test_aeroelastic_section.py::test_se16_a_fit_with_three_decays` | pre-registered check failed | kanat kesiti, ortak gecikmeli uyum | kayıtlı sınır 0,05, ölçülen 0,38 (kuvvetler yaklaşık 14): üç terim yetmiyor | low | altı terimle en büyük kuvvetin 6,3e-4'ü (SE17); çırpınma noktası uyuma bağlı değil | docs/foundations/prereg/FD_E01_section.md | — |
+| `test_lifting_surface.py::test_ws2_rectangles_against_the_lifting_line[10.0-0.03]` | pre-registered check failed | girdap kafesi | kayıtlı sınır %3, ölçülen %3,6: açıklık oranı 10'da Prandtl çizgisi fazla taşıma veriyor | low | matrisler PanelAero ile 4e-16 aynı; 20 ve 40'ta %1,6 ve %0,7 | docs/foundations/prereg/FD_E03_wings.md | — |
+| `test_lifting_surface.py::test_ws2_drag_of_rectangles` | pre-registered check failed | girdap kafesi, indüklenmiş sürükleme | kayıtlı sınır %1, ölçülen %3,3–3,6 az: Prandtl çizgisi kare uçlarda kaba | low | elipste %0,05; dikdörtgende iki hesap (seri, şerit ortası) %1 içinde | docs/foundations/prereg/FD_E03_wings.md | — |
+| `test_lifting_surface.py::test_wf2_two_lattices` | pre-registered check failed | doublet kafesi, Goland kanadı | kayıtlı sınır %2, 4×10 ile 6×16 panel arasında ölçülen %2,1 | low | 6×16 ile 9×28 arasında %1,2 (WF6) | docs/foundations/prereg/FD_E03_wings.md | — |
+| `test_lifting_surface.py::test_wf5_the_flutter_frequency` | pre-registered check failed | AGARD 445.6, M = 0,499 | kayıtlı sınır %10, ölçülen frekans deneyden %15,9 yüksek; hız %6,1 yüksek | medium | ince levha ve doğrusal akış; profil ve hız bellekten, Yates raporu okunmalı | docs/foundations/prereg/FD_E03_wings.md | — |
 
 ## 2. Atlama noktaları
 
@@ -343,3 +348,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_motion.py | `@pytest.mark.skipif(CCX is None, reason="needs CalculiX (ccx)")` | CalculiX | zamanda sallanan konsol, aynı zaman adımıyla | NOT VERIFIED |
 | test_sound.py | `pytest.importorskip("ngsolve", reason="NGSolve not installed")` | ngsolve | odadaki ses alanının başka bir kodla karşılaştırılması | NOT VERIFIED |
 | test_wet_structures.py | `pytest.importorskip("ngsolve", reason="NGSolve not installed")` | ngsolve | iki oda arasındaki esnek duvarın başka bir kodla karşılaştırılması | NOT VERIFIED |
+| test_lifting_surface.py | `pytest.importorskip("panelaero", reason="PanelAero not installed")` | panelaero | girdap ve doublet kafesinin başka bir ekibin programıyla karşılaştırılması; Goland kanadının çırpınması | NOT VERIFIED |

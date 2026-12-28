@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_aeroelastic_rational_air_fit",
+ "summary": "Least squares through the matrices ``A`` (len(k), n, n) at the reduced frequencies ``k``; k = 0 has to be among them and is met exactly. ``rates`` > 0: the decays. Of many decays some do nearly the sa",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.aeroelastic.RationalAir.fit"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-ROGER-1977",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the form with one lag of every motion for each rate; the fit is written here; reading: not read"
+  }
+ ]
+}

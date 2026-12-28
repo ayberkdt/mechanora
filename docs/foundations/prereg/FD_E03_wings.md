@@ -19,7 +19,7 @@ Tasks E03, E04 and E05 of the [foundation plan](../../foundation_plan/AUDIT.md) 
 | WS5 | the same lattice in PanelAero, swept and tapered, M = 0 and 0.7: steady pressures; forces on three motions at three frequencies | 1e-6; 1 % | another team's code; its integration along the line is a quartic |
 | WS6 | integral of the kernel against quadrature; the kernel against the numerical derivative of the potential of a moving doublet | 1e-5 | error of the exponentials |
 | WS7 | endless wing that swings, k = 0.1, 0.4, 1, against Theodorsen with 20 panels along the chord, and the trend | 2 % | the plan's 3 % |
-| WS8 | slow swinging goes to the steady wing | 1e-3 at k = 1e-4 | limit |
+| WS8 | slow swinging goes to the steady wing | 1e-3 at k = 1e-4 | the horseshoes are the limit of the doublets |
 | WE1 | force, moment, work, rigid motion across the two meshes for a swept wing and spar | 1e-12 | identity |
 | WE2 | straight wing in strips that only twists: divergence, twist along the span, angle for a given lift; derivative of the divergence | 1e-3, 2e-3, 1e-9; 1e-6 | closed form, the plan's 3 % |
 | WE3 | swept wings, −0.35, 0, 0.05 rad, against the polynomials | 1 % | the plan's 3 % |
@@ -53,3 +53,43 @@ After the second run (WF2 is 2.1 % between its two lattices), two more, before t
 | WF5 | the wing AGARD 445.6, weakened model 3, as a plate of one orthotropic wood along the quarter chord, M = 0.499, 0.4277 kg/m³: four natural frequencies; flutter speed and frequency | 5 %; 10 % | a published plate model is 1.5 to 3.6 % off in the frequencies; an experiment with a real profile |
 
 Sources of WF5, found on 28 December 2026 by a search and read as extracts only: size, moduli, density of the wood and of the gas from a verification page of Altair (OS-V: 1300), the measured frequencies 9.60, 38.17, 48.35 and 91.54 Hz from there and from a paper on ResearchGate, the flutter frequency 20.39 Hz from arXiv 2511.05389 ("highest flutter frequency"). **From memory, not read:** the flutter speed 172.5 m/s (it is M times the speed of sound at 24 °C) and the thickness of NACA 65A006, of which two thirds are taken. Yates's report itself was not read.
+
+## Result
+
+Runs: `docs/olcumler/fd_e03_ilk_kosu.txt` (first), then the corrections below. First run: 8 passed, 10 failed, 3 skipped (PanelAero, run in another environment). No limit of the table was changed.
+
+**A sign (WS7, WF2, WS5).** The kernel of the swinging doublets had the wrong sign, and the check WS6 had the same mistake, because both came from the same line of my derivation: a pressure that carries lift is negative above the wing. The steady part, which comes from the horseshoes, was right, so the lift lagged the wrong way. Theodorsen's plate and PanelAero both showed it. Now the forces agree with PanelAero to 2.4e-5 … 0.54 %, and the endless wing with Theodorsen to 0.12, 0.46 and 1.7 % with 20 panels along the chord.
+
+**Other corrections in the code.** The recurrence for the weights beside a line of doublets lost digits, 1e-9 (WS4); it is used close to the line only. The induced drag took the wake speed in the middle of each strip and converged slowly; a sine series gives the ellipse 0.006 to 0.05 % above the least drag.
+
+**Faults of the tests.** WS3 took a wrong area and the aspect ratio 0.2 for a slender delta. At 0.2 the lift is 3.9 % below πΛ/2, at 0.05 it is 0.6 %. WF4 had a section with four times the inertia that was meant. WE4 contained a limit that is not in the table; WE5 replaces it.
+
+**Limits that are missed.** WS2: a rectangle of the aspect ratio 10 carries 3.6 % less than Prandtl's line says (limit 3 %), and all three rectangles have 3.3 to 3.6 % less induced drag for their lift (limit 1 %). Finer lattices do not change that; the line is too sharp at square tips. The matrices are those of PanelAero to 4e-16. WF2: 4 × 10 and 6 × 16 panels differ by 2.1 % (limit 2 %), 6 × 16 and 9 × 28 by 1.2 %. WF5: the wing AGARD 445.6 flutters at 183.0 m/s, 6.1 % above the experiment, and with 23.6 Hz, 15.9 % above it (limit 10 %).
+
+| ID | Measured | Verdict |
+|---|---|---|
+| WS1 | share of the least drag 1.00006, 1.0005, 1.0005; lift 0.958, 0.990, 0.9997 of the line's | met after the correction |
+| WS2 | lift 0.964, 0.984, 0.993; drag 0.967, 0.964, 0.966 | two met; missed |
+| WS3 | 1.3e-4, 1.7e-4; at 0.2500; slender 0.994; 3.4442 | met after the correction of the test |
+| WS4 | 7e-16 | met after the correction |
+| WS5 | steady 4e-16 and 7e-16; swinging 0.0024, 0.058, 0.44 % at M = 0 and 0.0034, 0.075, 0.54 % at M = 0.7 | met after the correction |
+| WS6 | integral 2.9e-6, kernel 4.7e-7 | met; blind for the sign |
+| WS7 | 0.12, 0.46, 1.7 %, and 0.25, 1.1, 4.3 % with 10 panels | met after the correction |
+| WS8 | 5.9e-5 | met |
+| WE1 | 4e-16 | met |
+| WE2 | 2.6e-4, 5.7e-4, 2e-16; derivative 7e-11 | met |
+| WE3 | 649.16 for 649.13, 3141.95 for 3141.59, 6709.5 for 6708.9 Pa | met |
+| WE4 | 1.58, 1.33, 1.18 times the strips; 2.3 % between meshes | met |
+| WE5 | −2.0, −1.5, −1.3 % | met |
+| WF1 | 137.09 m/s and 69.98 rad/s for 136.95 and 70.02: 0.10 and 0.05 %; residual 2e-16 | met |
+| WF2 | 154.9 m/s with 6 × 16 panels, strips 137.0; fit 0.36 %; two lattices 2.1 % | met; missed |
+| WF3 | 154.91 for 155.00 m/s: 0.06 % | met |
+| WF4 | 1.1e-7 | met after the correction of the test |
+| WF5 | natural frequencies 9.50, 39.5, 49.8, 95.3 Hz: −1.0, +3.5, +3.1, +4.1 %; speed +6.1 %; frequency +15.9 % | met; missed |
+| WF6 | 1.2 % | met |
+| WG1 | 0.020 % | met |
+| WR1 | as said | met |
+
+**Falsifiers.** WS5 spoke in the first run (a sign).
+
+**State of E03, E04 and E05.** The criteria of the plan are met for lift, transfer, divergence and the matrices of the forces, and flutter agrees with an exact solution (0.10 %) and with another team's doublets (0.06 %). The experiment is apart, as the plan wants: 6 % in the speed, 16 % in the frequency, with a flat plate, linear air without thickness, and a profile and a flutter speed taken from memory. NOT VERIFIED: the flutter speed and the profile against Yates's report; transonic flow is excluded.

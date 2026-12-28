@@ -119,6 +119,18 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
     ("strip_stays_flat",
      "A strip that is pressed together stays flat, and so do its plies.", "condition",
      "A thin strip without a guide buckles, and plies that have come loose buckle: both carry less."),
+    ("air_follows_the_surface",
+     "The air follows a thin surface at small angles and leaves it at the rear edge only; the wake stays flat and moves "
+     "with the stream.", "idealization",
+     "At larger angles the flow separates: less lift, and flutter in the stall. Thickness shifts the place of the "
+     "lift and with it divergence and flutter."),
+    ("no_shock_waves",
+     "The stream is slow enough that no shock wave stands on the wing.", "condition",
+     "Near the speed of sound the flutter speed dips below what linear theory says."),
+    ("modes_without_load",
+     "The natural modes of the wing without load carry its motion in the stream.", "truncation",
+     "A wing that bends far under its lift has other frequencies and another flutter speed; too few modes miss "
+     "motions."),
     ("sound_is_small",
      "The pressure of a sound is small beside the pressure at rest, and what moves in it moves little beside a wave "
      "length.", "truncation",

@@ -2496,6 +2496,56 @@
    "resolution": "yumuşak itişte mertebe 1,96–2,00 (VA17)",
    "record": "docs/foundations/prereg/FD_A04_wet_structures.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_aeroelastic_section.py::test_se16_a_fit_with_three_decays",
+   "kind": "pre-registered check failed",
+   "model_backend": "kanat kesiti, ortak gecikmeli uyum",
+   "reason": "kayıtlı sınır 0,05, ölçülen 0,38 (kuvvetler yaklaşık 14): üç terim yetmiyor",
+   "risk": "low",
+   "resolution": "altı terimle en büyük kuvvetin 6,3e-4'ü (SE17); çırpınma noktası uyuma bağlı değil",
+   "record": "docs/foundations/prereg/FD_E01_section.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_lifting_surface.py::test_ws2_rectangles_against_the_lifting_line[10.0-0.03]",
+   "kind": "pre-registered check failed",
+   "model_backend": "girdap kafesi",
+   "reason": "kayıtlı sınır %3, ölçülen %3,6: açıklık oranı 10'da Prandtl çizgisi fazla taşıma veriyor",
+   "risk": "low",
+   "resolution": "matrisler PanelAero ile 4e-16 aynı; 20 ve 40'ta %1,6 ve %0,7",
+   "record": "docs/foundations/prereg/FD_E03_wings.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_lifting_surface.py::test_ws2_drag_of_rectangles",
+   "kind": "pre-registered check failed",
+   "model_backend": "girdap kafesi, indüklenmiş sürükleme",
+   "reason": "kayıtlı sınır %1, ölçülen %3,3–3,6 az: Prandtl çizgisi kare uçlarda kaba",
+   "risk": "low",
+   "resolution": "elipste %0,05; dikdörtgende iki hesap (seri, şerit ortası) %1 içinde",
+   "record": "docs/foundations/prereg/FD_E03_wings.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_lifting_surface.py::test_wf2_two_lattices",
+   "kind": "pre-registered check failed",
+   "model_backend": "doublet kafesi, Goland kanadı",
+   "reason": "kayıtlı sınır %2, 4×10 ile 6×16 panel arasında ölçülen %2,1",
+   "risk": "low",
+   "resolution": "6×16 ile 9×28 arasında %1,2 (WF6)",
+   "record": "docs/foundations/prereg/FD_E03_wings.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_lifting_surface.py::test_wf5_the_flutter_frequency",
+   "kind": "pre-registered check failed",
+   "model_backend": "AGARD 445.6, M = 0,499",
+   "reason": "kayıtlı sınır %10, ölçülen frekans deneyden %15,9 yüksek; hız %6,1 yüksek",
+   "risk": "medium",
+   "resolution": "ince levha ve doğrusal akış; profil ve hız bellekten, Yates raporu okunmalı",
+   "record": "docs/foundations/prereg/FD_E03_wings.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -3050,6 +3100,13 @@
    "site": "pytest.importorskip(\"ngsolve\", reason=\"NGSolve not installed\")",
    "backend": "ngsolve",
    "covers": "iki oda arasındaki esnek duvarın başka bir kodla karşılaştırılması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_lifting_surface.py",
+   "site": "pytest.importorskip(\"panelaero\", reason=\"PanelAero not installed\")",
+   "backend": "panelaero",
+   "covers": "girdap ve doublet kafesinin başka bir ekibin programıyla karşılaştırılması; Goland kanadının çırpınması",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

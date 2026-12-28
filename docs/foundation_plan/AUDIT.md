@@ -6,10 +6,10 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
-| MISSING | yok | 18 | 9 |
+| MISSING | yok | 18 | 3 |
 | PARTIAL | bir bölümü var | 56 | 11 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 64 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 70 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -22,11 +22,11 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
 | G3 | dinamik ve ölçek | 21 / 21 | açık |
-| G4 | akustik, aeroelastisite, ısı-yapı bağı | 6 / 15 | kapalı |
+| G4 | akustik, aeroelastisite, ısı-yapı bağı | 12 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: E01, H03, H04, L06, A06, O01.
+Önkoşulları bitmiş işler, planın sırasıyla: H03, H04, L06, A06, O01.
 
 ## Denetimde koşulan iddialar
 
@@ -794,49 +794,79 @@ G5 · **MISSING** · önkoşul: A05, S07
 
 ## WP09 — Aeroelasticity
 
-7 MISSING.
+1 MISSING, 6 EXISTING_VERIFIED.
 
 ### E01 — Typical section: plunge/pitch and steady aerodynamics
 
-G4 · **MISSING** · önkoşul: D01, S05
+G4 · **MISSING → EXISTING_VERIFIED** · önkoşul: D01, S05
 
-- **Var:** Yok (yalnız kaynakça).
-- **Eksik:** tipik kesit, durağan aerodinamik, ıraksama yok.
+- **Var:** `TypicalSection` (kütle, statik moment, atalet, yaylar, sönümleyiciler), `Aeroelastic.divergence`.
+- **Eksik:** kumanda yüzeyi yok.
+- **Bu programda:** İki yaylı kanat kesiti: ıraksama hızı 50 rastgele kesitte ve durağan akıştaki bütün kökler kapalı çözüme 2e-16; hava yoğunluğu ve hız sıfıra giderken doğru sınırlar. İşaret ve birim kuralları modül notunda Karar: PASS.
+- Dilim: [FD_E01_section](../foundations/prereg/FD_E01_section.md)
+- Kod: `fem/aeroelastic.py:TypicalSection`, `fem/aeroelastic.py:Aeroelastic`
+- Test: `test_aeroelastic_section.py`
+- İddia: `airfoil_on_two_springs`
 
 ### E02 — Unsteady typical section and flutter
 
-G4 · **MISSING** · önkoşul: E01
+G4 · **MISSING → EXISTING_VERIFIED** · önkoşul: E01
 
-- **Var:** Yok (yalnız kaynakça).
-- **Eksik:** Theodorsen / Wagner, çırpınma hızı yok.
+- **Var:** `theodorsen`, pozitif ağırlıklı gecikme terimleri, `Aeroelastic.flutter`, `follow`.
+- **Eksik:** rüzgâr tüneli deneyi, kalın profil ve ayrılma yok: NOT VERIFIED.
+- **Bu programda:** Çırpınma: levhadaki girdapların integral denklemiyle (Theodorsen kullanmadan) hesaplanan hız ve frekansla fark 5e-7. Büyüyen hareketlerin sayısı kesin denklem için Rouché koşuluyla sayılıyor: 120 sayımda yanlış yok. Hangi hızlara bakıldığı raporda yazıyor; dallar adını koruyor Karar: PASS.
+- Dilim: [FD_E01_section](../foundations/prereg/FD_E01_section.md)
+- Kod: `fem/aeroelastic.py:Aeroelastic`, `core/unsteady_airfoil.py:theodorsen`, `core/unsteady_airfoil.py:wagner_lags`
+- Test: `test_aeroelastic_section.py`
+- İddia: `airfoil_on_two_springs`
 
 ### E03 — Lifting-line/strip and VLM steady aero
 
-G4 · **MISSING** · önkoşul: E01, C07
+G4 · **MISSING → EXISTING_VERIFIED** · önkoşul: E01, C07
 
-- **Var:** Yok (yalnız kaynakça).
-- **Eksik:** şerit ve girdap ağı yöntemi, yük aktarımı yok.
+- **Var:** `LiftingSurface` (ok açısı, sivrilme, ayna, Mach), `loads`, `StripAir`; `Frame.carries`, `interface_map` (section).
+- **Eksik:** düzlem dışı kuyruk ve kanatçık, gövde yok.
+- **Bu programda:** Girdap kafesi: DLR'nin PanelAero programıyla aynı kafeste basınçlar 4e-16 aynı; elipsin indüklenmiş sürüklemesi en küçük değerin %0,05'i içinde. Kuvvet, moment ve iş iki ağ arasında 1e-16 korunuyor. Kaçan sınırlar: açıklık oranı 10 dikdörtgende Prandtl çizgisinden %3,6 az taşıma (sınır %3), dikdörtgenlerde sürükleme %3–4 az (sınır %1); çizgi kare uçlarda kaba Karar: PASS.
+- Dilim: [FD_E03_wings](../foundations/prereg/FD_E03_wings.md)
+- Kod: `fem/lifting_surface.py:LiftingSurface`, `fem/flexible_wing.py:StripAir`, `fem/interface_map.py:interface_map`
+- Test: `test_lifting_surface.py`
+- İddia: `lift_of_wings`
 
 ### E04 — Static aeroelastic wing and divergence
 
-G4 · **MISSING** · önkoşul: E03, D02, T05
+G4 · **MISSING → EXISTING_VERIFIED** · önkoşul: E03, D02, T05
 
-- **Var:** Yok (yalnız kaynakça).
-- **Eksik:** esnek kanadın durağan dengesi yok.
+- **Var:** `FlexibleWing.deflected`, `divergence`, `Divergence.change`.
+- **Eksik:** büyük yer değiştirme yok; yük altında değişen modlar yok.
+- **Bu programda:** Kanat ıraksaması: burulan kanat kapalı çözüme 2,6e-4, ok açılı kanat (−0,35 ve 0,05 rad) polinomlu bağımsız çözüme 9e-5; açıklık boyunca burulma 5,7e-4; ıraksamanın rijitliğe türevi 7e-11. Kafesle ıraksama Prandtl çizgisine %1,3–2,0 Karar: PASS.
+- Dilim: [FD_E03_wings](../foundations/prereg/FD_E03_wings.md)
+- Kod: `fem/flexible_wing.py:FlexibleWing`, `fem/flexible_wing.py:Divergence`
+- Test: `test_lifting_surface.py`
+- İddia: `wings_that_give_way`
 
 ### E05 — DLM or rational unsteady lifting-surface coupling
 
-G4 · **MISSING** · önkoşul: E02, E03, D02
+G4 · **MISSING → EXISTING_VERIFIED** · önkoşul: E02, E03, D02
 
-- **Var:** Yok (yalnız kaynakça).
-- **Eksik:** çift kutuplu ağ yöntemi ve üç boyutlu çırpınma yok.
+- **Var:** `LiftingSurface.normalwash`, `FlexibleWing.in_stream`, `RationalAir.fit`.
+- **Eksik:** AGARD çırpınma hızı ve profil kalınlığı bellekten, Yates raporu okunmadı; transonik akış hariç.
+- **Bu programda:** Salınan kanat (doublet kafesi, 0 ≤ M < 1): çekirdek modül notunda türetildi; ilk koşuda işareti yanlıştı, bunu Theodorsen ve PanelAero gösterdi. Şimdi kuvvetler PanelAero'ya en çok %0,54, sonsuz kanat Theodorsen'e %1,7. Goland kanadı: şeritlerle kesin çözüme %0,10, kafesle PanelAero matrislerine %0,06. AGARD 445.6 (M = 0,499): doğal frekanslar %4 içinde, çırpınma hızı deneyden %6 yüksek, frekansı %16 yüksek (sınır %10, kaçtı). Kaçan bir sınır daha: 4×10 ile 6×16 panel arasında %2,1 (sınır %2) Karar: PASS.
+- Dilim: [FD_E03_wings](../foundations/prereg/FD_E03_wings.md)
+- Kod: `fem/lifting_surface.py:LiftingSurface`, `fem/flexible_wing.py:FlexibleWing`, `fem/aeroelastic.py:RationalAir`
+- Test: `test_lifting_surface.py`
+- İddia: `lift_of_wings`, `wings_that_give_way`
 
 ### E06 — Gust response and aeroelastic time domain
 
-G4 · **MISSING** · önkoşul: E02, E04, D04
+G4 · **MISSING → EXISTING_VERIFIED** · önkoşul: E02, E04, D04
 
-- **Var:** Yok (yalnız kaynakça).
-- **Eksik:** sağanak yanıtı yok.
+- **Var:** `Aeroelastic.response`, `gain`, `rms`; `one_minus_cosine`, `dryden`, `von_karman`; enerji kaydı.
+- **Eksik:** kafes yöntemli kanatta sağanak kuvveti yok (yalnız şeritlerde); uçuş sertifikası iddiası yok.
+- **Bu programda:** Sağanak: zaman çözümü kesin fonksiyonlu frekans çözümüyle kesitte %0,04, kanatta %0,02 (plan %3). Gecikme terimleri pozitif ağırlıklı, bu yüzden her terim sayısında kararlı ve nedensel. Tek sağanakta yük katsayısı bilinen formüle %1,5; Dryden türbülansı Lyapunov denklemine %0,07 Karar: PASS.
+- Dilim: [FD_E01_section](../foundations/prereg/FD_E01_section.md), [FD_E03_wings](../foundations/prereg/FD_E03_wings.md)
+- Kod: `fem/aeroelastic.py:Aeroelastic`, `core/unsteady_airfoil.py:kussner_lags`, `core/unsteady_airfoil.py:one_minus_cosine`
+- Test: `test_aeroelastic_section.py`, `test_lifting_surface.py`
+- İddia: `airfoil_on_two_springs`, `wings_that_give_way`
 
 ### E07 — Aeroelastic design and composite tailoring
 

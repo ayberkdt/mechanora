@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_aeroelastic_plate_air",
+ "summary": "Forces of the air on a flat plate with half the chord ``b`` per length of span and dynamic pressure, for (h, θ) about an axis ``a`` · b behind the middle of the chord; a function of s, exact.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.aeroelastic.PlateAir.lags"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-THEODORSEN-1935",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "lift and moment of a moving flat plate; compared with the integral equation of its vorticity; reading: not read"
+  }
+ ]
+}

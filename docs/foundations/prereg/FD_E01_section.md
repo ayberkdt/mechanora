@@ -34,3 +34,37 @@ Tasks E01, E02 and E06 of the [foundation plan](../../foundation_plan/AUDIT.md) 
 **What the tests can show.** That the linear theory is solved. Not that a wing flutters at this speed: thickness, separation, compressibility and the third dimension are not there, and no wind-tunnel test is compared.
 
 **Not here.** Wings (FD_E03 to FD_E05), control surfaces, stall flutter, analysis files.
+
+## Result
+
+Runs: `docs/olcumler/fd_e01_ilk_kosu.txt` (first), then the corrections below. First run: 12 passed, 6 failed. No limit was changed.
+
+**What the first run corrected in the code.** The weights of Wagner's and Küssner's integrals were not a number at very large x, where the library function for the Bessel functions gives up (SE3, SE4, SE11). With two decays the edge of flutter lay outside the bracket that the states had given, and the exact point was thrown away (SE7): the number of growing motions is counted from the improved eigenvalues now, and is not claimed where the states have another number. The fit with common decays let two nearly equal terms grow against each other, up to 27 between the points with eight decays; the terms are held down now.
+
+**Faults of the tests.** SE3: the rectangle rule instead of the trapezoidal one in the reference (the difference was exactly 1.59e-5 τ). SE10: plunge and pitch of the chosen section do not cross; another one was taken. SE11: the springs that hold the airfoil gave way a little, 3e-6 in the place of the lift; they are a hundred times stiffer now.
+
+**A limit that is missed (SE16).** A fit with three decays is 0.38 off for forces of about 14, limit 0.05. Three decays cannot do better. With the six rates of Wagner's function and ten frequencies it is 6.3e-4 of the largest force (SE17, added afterwards, not blind).
+
+| ID | Measured | Verdict |
+|---|---|---|
+| SE1 | 2.2e-16 | met |
+| SE2 | 7e-16; 7e-15; 7e-16 | met |
+| SE3 | 7e-16; Wagner 6.2e-7, Küssner 2.2e-5 | met after the corrections |
+| SE4 | 1.26, 0.27, 0.034, 0.0010 % with 2, 4, 8, 16 decays (gust 6.3, 2.3, 0.52, 0.036 %); Jones 1.45 % | met |
+| SE5 | 2.9e-6 | met |
+| SE6 | speed 4.2e-7, 9.5e-8, 4.3e-7; frequency 3.2e-7; residual 2e-16; margin of the count at most 0.02; 2.1839 for the printed 2.165 | met |
+| SE7 | reported speed the same to 1e-15 with 2 to 16 decays; of the states alone −0.74, −0.019, +0.027, +0.0005 % | met after the correction |
+| SE8 | 120 counts, none wrong, none not claimed (0, 1, 2 and 3 growing) | met |
+| SE9 | begins 1.52840, ends 3.26031, divergence 3.90814 | met |
+| SE10 | the same to 2e-16 | met after the correction of the test |
+| SE11 | 4.9e-6; 1.4e-4; 3e-8 | met after the corrections |
+| SE12 | 0.037 %; step 8e-6; energy 8.5e-6; with four decays 2.9 % | met |
+| SE13 | 2.1e-13; 2.5e-8 | met |
+| SE14 | 0.567, 0.744, 0.835 for 0.575, 0.748, 0.836 | met, 1.5 % at most |
+| SE15 | 4e-5; 0.065 % | met |
+| SE16 | as said; the fit 0.38 | met; missed |
+| SE17 | 6.3e-4; flutter speed 0.013 % | met |
+
+**Falsifiers.** None spoke.
+
+**State of E01, E02 and E06.** The criteria of the plan are met: divergence and roots 2e-16 (1e-6), residual 2e-16 (1e-6), flutter within 5e-7 of an independent solution (3 %), time against frequency 0.04 % (3 %). NOT VERIFIED: any wind-tunnel test; the printed numbers of Hodges and Pierce and of Pratt and Walker are from memory.

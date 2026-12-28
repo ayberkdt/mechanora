@@ -319,12 +319,12 @@ flowchart LR
   A03["A03 Exterior radiation and PML"]:::done
   A04["A04 Two-way vibroacoustic coupling"]:::done
   A05["A05 Transmission loss, sound power and vibroacoustic outputs"]:::done
-  E01["E01 Typical section: plunge/pitch and steady aerodynamics"]:::none
-  E02["E02 Unsteady typical section and flutter"]:::none
-  E03["E03 Lifting-line/strip and VLM steady aero"]:::none
-  E04["E04 Static aeroelastic wing and divergence"]:::none
-  E05["E05 DLM or rational unsteady lifting-surface coupling"]:::none
-  E06["E06 Gust response and aeroelastic time domain"]:::none
+  E01["E01 Typical section: plunge/pitch and steady aerodynamics"]:::done
+  E02["E02 Unsteady typical section and flutter"]:::done
+  E03["E03 Lifting-line/strip and VLM steady aero"]:::done
+  E04["E04 Static aeroelastic wing and divergence"]:::done
+  E05["E05 DLM or rational unsteady lifting-surface coupling"]:::done
+  E06["E06 Gust response and aeroelastic time domain"]:::done
   H03["H03 Surface radiation and thermal network"]:::partly
   H04["H04 Two-way thermomechanical and dissipation coupling"]:::partly
   H05["H05 Fluid-structure coupling pilot"]:::done
@@ -404,8 +404,8 @@ flowchart LR
   V05["V05 Error budgets and engineering reporting"]:::done
   V06["V06 UQ, sensitivity and calibration bridge"]:::done
   A05["A05 Transmission loss, sound power and vibroacoustic outputs"]:::done
-  E04["E04 Static aeroelastic wing and divergence"]:::none
-  E05["E05 DLM or rational unsteady lifting-surface coupling"]:::none
+  E04["E04 Static aeroelastic wing and divergence"]:::done
+  E05["E05 DLM or rational unsteady lifting-surface coupling"]:::done
   H04["H04 Two-way thermomechanical and dissipation coupling"]:::partly
   L06["L06 Layup, thermal prestress and modal coupling"]:::partly
   A06["A06 Acoustic and vibroacoustic design responses"]:::none

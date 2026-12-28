@@ -4718,6 +4718,23 @@
   "adiabatic_temperature_rise": "adiabatic_temperature_rise(latent_heat,dX,rho,cp)",
   "mix_isotropic": "mix_isotropic(phi,amorphous,crystal,rule)"
  },
+ "toporlogy.core.unsteady_airfoil": {
+  "LagTerms": {
+   "attrs": [
+    "after"
+   ],
+   "class": "LagTerms"
+  },
+  "dryden": "dryden(omega,sigma,length,U)",
+  "kussner": "kussner(tau)",
+  "kussner_lags": "kussner_lags(terms)",
+  "one_minus_cosine": "one_minus_cosine(speed,length,U)",
+  "sears": "sears(s)",
+  "theodorsen": "theodorsen(s)",
+  "von_karman": "von_karman(omega,sigma,length,U)",
+  "wagner": "wagner(tau)",
+  "wagner_lags": "wagner_lags(terms)"
+ },
  "toporlogy.core.update_derivative": {
   "DerivativeUnavailable": {
    "attrs": [],
@@ -5591,6 +5608,77 @@
   },
   "element_matrix": "element_matrix(dim,element,nu)"
  },
+ "toporlogy.fem.aeroelastic": {
+  "Aeroelastic": {
+   "attrs": [
+    "divergence",
+    "flutter",
+    "follow",
+    "gain",
+    "matrix",
+    "response",
+    "rms",
+    "roots",
+    "states"
+   ],
+   "class": "Aeroelastic"
+  },
+  "Critical": {
+   "attrs": [],
+   "class": "Critical"
+  },
+  "FlutterReport": {
+   "attrs": [
+    "first",
+    "text"
+   ],
+   "class": "FlutterReport"
+  },
+  "FollowedMotions": {
+   "attrs": [],
+   "class": "FollowedMotions"
+  },
+  "GustResponse": {
+   "attrs": [],
+   "class": "GustResponse"
+  },
+  "Motions": {
+   "attrs": [
+    "certain",
+    "damping"
+   ],
+   "class": "Motions"
+  },
+  "PlateAir": {
+   "attrs": [
+    "a",
+    "lags",
+    "parts",
+    "slope"
+   ],
+   "class": "PlateAir"
+  },
+  "RationalAir": {
+   "attrs": [
+    "fit",
+    "off"
+   ],
+   "class": "RationalAir"
+  },
+  "TypicalSection": {
+   "attrs": [
+    "C_h",
+    "C_theta",
+    "air",
+    "arm",
+    "divergence_speed",
+    "in_stream",
+    "of",
+    "slope"
+   ],
+   "class": "TypicalSection"
+  }
+ },
  "toporlogy.fem.base_motion": {
   "BaseMotion": {
    "attrs": [
@@ -5875,6 +5963,44 @@
   "ke_q4im_from_D": "ke_q4im_from_D(D)",
   "mode_recovery_from_D": "mode_recovery_from_D(dim,D)"
  },
+ "toporlogy.fem.flexible_wing": {
+  "DeflectedWing": {
+   "attrs": [],
+   "class": "DeflectedWing"
+  },
+  "Divergence": {
+   "attrs": [
+    "change",
+    "speed"
+   ],
+   "class": "Divergence"
+  },
+  "FlexibleWing": {
+   "attrs": [
+    "deflected",
+    "divergence",
+    "forces",
+    "in_stream",
+    "lifts",
+    "modes"
+   ],
+   "class": "FlexibleWing"
+  },
+  "LatticeAir": {
+   "attrs": [
+    "steady",
+    "swinging"
+   ],
+   "class": "LatticeAir"
+  },
+  "StripAir": {
+   "attrs": [
+    "plates",
+    "steady"
+   ],
+   "class": "StripAir"
+  }
+ },
  "toporlogy.fem.flow": {
   "AdvectionHeat": {
    "attrs": [
@@ -5958,6 +6084,7 @@
  "toporlogy.fem.frame": {
   "Frame": {
    "attrs": [
+    "carries",
     "cases",
     "fingerprint",
     "fix",
@@ -6265,6 +6392,28 @@
  "toporlogy.fem.lattice": {
   "lattice_stiffness": "lattice_stiffness(name,density,n,nu,void,subsamples,full)",
   "lattice_table": "lattice_table(names,densities,n)"
+ },
+ "toporlogy.fem.lifting_surface": {
+  "LiftingSurface": {
+   "attrs": [
+    "area",
+    "chord",
+    "flat",
+    "loads",
+    "mirror",
+    "normalwash",
+    "points",
+    "pressures",
+    "together",
+    "wing",
+    "y"
+   ],
+   "class": "LiftingSurface"
+  },
+  "WingLoads": {
+   "attrs": [],
+   "class": "WingLoads"
+  }
  },
  "toporlogy.fem.mechanisms": {
   "InvalidModuliError": {
