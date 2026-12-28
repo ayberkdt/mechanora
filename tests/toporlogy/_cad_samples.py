@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import importlib.util
 import math
+import os
+import shutil
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -20,6 +22,19 @@ needs_cad = pytest.mark.skipif(importlib.util.find_spec("OCP") is None, reason="
 def cad_test(f: Any) -> Any:
     """A test that needs the exact kernel."""
     return pytest.mark.cad(needs_cad(f))
+
+
+def _freecad() -> str | None:
+    given = os.environ.get("TOPORLOGY_FREECADCMD")
+    return given if given and os.path.isfile(given) else shutil.which("FreeCADCmd") or shutil.which("freecadcmd")
+
+
+needs_freecad = pytest.mark.skipif(_freecad() is None, reason="no FreeCAD (its FreeCADCmd in the path or in TOPORLOGY_FREECADCMD)")
+
+
+def freecad_test(f: Any) -> Any:
+    """A test that starts FreeCAD, and needs the exact kernel, too."""
+    return pytest.mark.freecad(needs_freecad(cad_test(f)))
 
 
 # ------------------------------------------------------------------------------------------------ closed forms

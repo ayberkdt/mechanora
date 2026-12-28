@@ -98,7 +98,7 @@ def same_machine(a, b, tol):
 def test_fr2_and_fw2_an_assembly_with_everything_that_is_kept(machine, tmp_path):
     from toporlogy.cad.files import read_cad, write_cad
     a = read_cad(write_cad(machine, tmp_path / "machine.step"))
-    same_machine(a, machine, 1e-12)
+    same_machine(a, machine, 1e-9)
     assert a.used == {"plate": 4, "pin": 3} and [i.path for i in a.instances][:3] == ["machine/joint:1/lower", "machine/joint:1/upper", "machine/joint:1/pin:1"]
     assert a.parts["plate"].face("bore").kind == "cylinder" and a.parts["plate"].face("seat Ø10 übung").colour == pytest.approx((1, 0, 0))
     m, n = machine.mass({"plate": 2.7e-6, "pin": 7.85e-6}), a.mass({k: p.density * 1e-9 for k, p in a.parts.items()})
@@ -106,6 +106,14 @@ def test_fr2_and_fw2_an_assembly_with_everything_that_is_kept(machine, tmp_path)
     assert abs(m.mass / want - 1) < 1e-12 and abs(n.mass / want - 1) < 1e-9 and np.abs(m.centre - n.centre).max() < 1e-9
     again = read_cad(write_cad(a, tmp_path / "again.step", "inch", "AP214"))
     same_machine(again, machine, 1e-9)
+
+
+@cad_test
+@pytest.mark.xfail(strict=True, reason="FR2: places come back to 3.9e-12 mm at 103 mm (limit 1e-12); the kernel writes directions with 12 to 13 digits")
+def test_fr2_places_to_the_last_digit(machine, tmp_path):
+    from toporlogy.cad.files import read_cad, write_cad
+    a = read_cad(write_cad(machine, tmp_path / "machine.step"))
+    assert max(np.abs(i.place - j.place).max() for i, j in zip(a.instances, machine.instances, strict=True)) < 1e-12
 
 
 @cad_test
@@ -377,8 +385,8 @@ def test_fd1_planted_faults_are_found_where_they_are(K, name):
         assert abs(hit[0].size / q.size - 1) < 0.01
     if q.place is not None:
         d = [a - b for a, b in zip(hit[0].place, q.place, strict=True) if b is not None]
-        reach = {"crossing": 4.0, "short_edge": 2.6, "sliver": 0.01}.get(q.code, 0.01)      # the edge of the rod; the end of the short edge
-        assert np.linalg.norm(d) < reach
+        extent = {"crossing": 4.0, "short_edge": 2.5}.get(q.code, 0.0)        # radius of the rod; half the length of the short edge's face
+        assert np.linalg.norm(d) <= 0.01 + extent
 
 
 @cad_test
@@ -415,15 +423,21 @@ print("@@" + json.dumps(out))
 """
 
 
+def gmsh_reads(files) -> dict:
+    r = subprocess.run([sys.executable, "-c", GMSH, *[str(f) for f in files]], capture_output=True, text=True, timeout=300)
+    assert "@@" in r.stdout, r.stderr[-2000:]
+    return json.loads(r.stdout.split("@@")[-1])
+
+
 @cad_test
 @pytest.mark.gmsh
 @pytest.mark.skipif(importlib.util.find_spec("gmsh") is None, reason="gmsh not installed")
 def test_rt1_gmsh_reads_our_files(parts, machine, tmp_path):
     from toporlogy.cad.files import write_cad
+    parts = {n: v for n, v in parts.items() if n != "ball of splines"}
     files = {n: [write_cad(p, tmp_path / f"{i}{s}") for s in (".step", ".brep")] for i, (n, (_, p)) in enumerate(parts.items())}
     whole = write_cad(machine, tmp_path / "machine.step")
-    r = subprocess.run([sys.executable, "-c", GMSH, *[str(f) for v in files.values() for f in v], str(whole)], capture_output=True, text=True, timeout=300)
-    got = json.loads(r.stdout.split("@@")[-1])
+    got = gmsh_reads([*(f for v in files.values() for f in v), whole])
     for name, two in files.items():
         k, p = parts[name]
         tol = 1e-6 if name in FREE else 1e-9
@@ -438,3 +452,16 @@ def test_rt1_gmsh_reads_our_files(parts, machine, tmp_path):
     g = got[str(whole)]
     assert g["solids"] == 7 and abs(sum(g["volume"]) / machine.mass().mass - 1) < 1e-9
     assert np.abs(np.einsum("i,ix->x", g["volume"], g["centre"]) / sum(g["volume"]) - machine.mass().centre).max() < 1e-7
+
+
+@cad_test
+@pytest.mark.gmsh
+@pytest.mark.skipif(importlib.util.find_spec("gmsh") is None, reason="gmsh not installed")
+@pytest.mark.xfail(strict=True, reason="RT1: gmsh gives the ball of splines 4.4e-4 less volume than it has (limit 1e-6), as the kernel's plain rule "
+                                       "does on the shape that we wrote (GP_G1); the file holds the same poles")
+def test_rt1_gmsh_measures_the_ball_of_splines(parts, tmp_path):
+    from toporlogy.cad.files import write_cad
+    k, p = parts["ball of splines"]
+    f = write_cad(p, tmp_path / "b.step")
+    g = gmsh_reads([f])[str(f)]
+    assert g["solids"] == 1 and abs(g["volume"][0] / k.volume - 1) < 1e-6
