@@ -47,6 +47,14 @@ REFERENCES: tuple[Reference, ...] = (
               "IEEE Transactions on Visualization and Computer Graphics 11(3), 243-253", doi="10.1109/TVCG.2005.49",
               note="inside or outside at edges and corners of a triangle surface; from memory, not looked up",
               read="not read"),
+    Reference("iso_10303_21", "ISO", 2016, "Industrial automation systems and integration, product data representation "
+              "and exchange, part 21: clear text encoding of the exchange structure",
+              "International Organization for Standardization, ISO 10303-21:2016",
+              note="layout of a STEP file: header, data, instances of several types, strings with escapes; from memory "
+                   "and from files",
+              read="not read"),
+    Reference("3mf_core_2015", "3MF Consortium", 2015, "3D Manufacturing Format, core specification", "3MF Consortium",
+              note="package, unit, objects, components, build items; from memory", read="not read"),
     # --- solids by their boundary -------------------------------------------------------------
     Reference("mantyla_1988", "M. Mäntylä", 1988, "An Introduction to Solid Modeling",
               "Computer Science Press, Rockville MD",

@@ -73,12 +73,21 @@ from OCP.gp import (
 )
 from OCP.GProp import GProp_GProps
 from OCP.IFSelect import IFSelect_ReturnStatus
+from OCP.IGESCAFControl import IGESCAFControl_Reader, IGESCAFControl_Writer
+from OCP.IGESControl import IGESControl_Controller
 from OCP.Interface import Interface_Static
 from OCP.Message import Message, Message_Gravity
 from OCP.Precision import Precision
+from OCP.Quantity import Quantity_Color, Quantity_TypeOfColor
 from OCP.ShapeAnalysis import ShapeAnalysis_Edge, ShapeAnalysis_FreeBounds, ShapeAnalysis_Surface
 from OCP.ShapeFix import ShapeFix_Shape, ShapeFix_Shell, ShapeFix_Solid
 from OCP.ShapeUpgrade import ShapeUpgrade_UnifySameDomain
+from OCP.STEPCAFControl import STEPCAFControl_Reader, STEPCAFControl_Writer
+from OCP.STEPControl import STEPControl_StepModelType
+from OCP.TCollection import TCollection_AsciiString, TCollection_ExtendedString, TCollection_HAsciiString
+from OCP.TDataStd import TDataStd_Name, TDataStd_TreeNode
+from OCP.TDF import TDF_AttributeIterator, TDF_Label, TDF_Tool
+from OCP.TDocStd import TDocStd_Document
 from OCP.TopAbs import TopAbs_Orientation, TopAbs_ShapeEnum, TopAbs_State
 from OCP.TopExp import TopExp, TopExp_Explorer
 from OCP.TopLoc import TopLoc_Location
@@ -92,6 +101,13 @@ from OCP.TopoDS import (
     TopoDS_Solid,
 )
 
+from OCP.XCAFApp import XCAFApp_Application
+from OCP.XCAFDoc import XCAFDoc, XCAFDoc_ColorType, XCAFDoc_DocumentTool, XCAFDoc_Material, XCAFDoc_ShapeTool
+
+try:
+    from OCP.collections import Sequence_TDF_Label as LabelSequence
+except ImportError:                                                                               # OpenCASCADE 7
+    from OCP.TDF import TDF_LabelSequence as LabelSequence
 
 
 def _cast(name: str) -> object:

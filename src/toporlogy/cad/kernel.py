@@ -51,7 +51,18 @@ def occ() -> Any:
     version = str(importlib.import_module("OCP").__version__)
     if not _RANGE[0] <= _numbers(version) < _RANGE[1]:
         raise NoCadKernel(f"OpenCASCADE {version} is outside the range that this library knows (7.8 up to 8.x)")
+    _quiet(module)
     return module
+
+
+def _quiet(K: Any) -> None:
+    """The kernel reports every file that it writes on the standard output; only failures are left."""
+    messenger = K.Message.DefaultMessenger_s()
+    try:
+        for p in messenger.Printers():
+            p.SetTraceLevel(K.Message_Gravity.Message_Fail)
+    except (AttributeError, TypeError):                                    # bindings that do not hand out the list
+        messenger.RemovePrinters(importlib.import_module("OCP.Message").Message_PrinterOStream.get_type_descriptor_s())
 
 
 def cad_kernel() -> CadKernel:

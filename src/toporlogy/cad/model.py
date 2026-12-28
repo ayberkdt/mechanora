@@ -471,10 +471,16 @@ def _area(face: Any, by_kernel: bool) -> tuple[float, float, Point]:
     if by_kernel:
         g = K.GProp_GProps()
         K.BRepGProp.SurfaceProperties_s(face, g)
-        return abs(g.Mass()), 1e-13 * abs(g.Mass()), _xyz(g.CentreOfMass())
-    m = face_integrals(face)
-    c = m.origin + m.area_first / m.area
-    return m.area, m.error[0], (float(c[0]), float(c[1]), float(c[2]))
+        area, error, c = abs(g.Mass()), 1e-13 * abs(g.Mass()), np.array(_xyz(g.CentreOfMass()))
+    else:
+        m = face_integrals(face)
+        area, error, c = m.area, m.error[0], m.origin + m.area_first / (m.area or 1.0)
+    b = K.Bnd_Box()
+    K.BRepBndLib.Add_s(face, b, False)
+    if not b.IsVoid():                                                # an area near zero has no centre worth its name
+        lo, hi = np.array(_xyz(b.CornerMin())), np.array(_xyz(b.CornerMax()))
+        c = np.clip(c, lo, hi) if area > 1e-12 * float((hi - lo) @ (hi - lo)) else 0.5 * (lo + hi)
+    return area, error, (float(c[0]), float(c[1]), float(c[2]))
 
 
 def _surface_form(s: Any, centre: Point) -> SurfaceForm:

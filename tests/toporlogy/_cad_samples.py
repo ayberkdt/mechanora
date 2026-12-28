@@ -192,3 +192,101 @@ def known_parts(K: Any) -> list[Known]:
                      lambda P: np.minimum(_box_distance(P, (2.5,) * 3, (2.5,) * 3), _box_distance(P, (2.5,) * 3, (22.5, 2.5, 2.5))) < 0,
                      lambda P: np.minimum(_box_distance(P, (2.5,) * 3, (2.5,) * 3), _box_distance(P, (2.5,) * 3, (22.5, 2.5, 2.5))), solids=2))
     return out
+
+
+# ------------------------------------------------------------------------------------------------ parts with a fault
+def faces_of(K: Any, shape: Any) -> list[Any]:
+    e, out = K.TopExp_Explorer(shape, K.TopAbs_ShapeEnum.TopAbs_FACE), []
+    while e.More():
+        out.append(K.as_face(e.Current()))
+        e.Next()
+    return out
+
+
+def shell_of(K: Any, faces: list[Any]) -> Any:
+    b, s = K.BRep_Builder(), K.TopoDS_Shell()
+    b.MakeShell(s)
+    for f in faces:
+        b.Add(s, f)
+    return s
+
+
+def solid_of(K: Any, *shells: Any) -> Any:
+    b, s = K.BRep_Builder(), K.TopoDS_Solid()
+    b.MakeSolid(s)
+    for h in shells:
+        b.Add(s, h)
+    return s
+
+
+def shifted(K: Any, shape: Any, *t: float) -> Any:
+    g = K.gp_Trsf()
+    g.SetTranslation(K.gp_Vec(*(float(x) for x in t)))
+    return K.BRepBuilderAPI_Transform(shape, g, True).Shape()
+
+
+def prism(K: Any, points: Any, h: float) -> Any:
+    """An outline in the plane z = 0, raised by h."""
+    w = K.BRepBuilderAPI_MakePolygon()
+    for x, y in points:
+        w.Add(K.gp_Pnt(float(x), float(y), 0.0))
+    w.Close()
+    face = K.BRepBuilderAPI_MakeFace(w.Wire(), True).Face()
+    return K.BRepPrimAPI_MakePrism(face, K.gp_Vec(0.0, 0.0, float(h))).Shape()
+
+
+@dataclass(frozen=True)
+class Planted:
+    """A part with one fault: the code of the finding, where it is (mm) and how large, as far as that is known."""
+
+    name: str
+    shape: Any
+    code: str
+    place: tuple[float, float, float] | None
+    size: float | None
+    level: str
+
+
+def planted_faults(K: Any) -> list[Planted]:
+    out = []
+    block = box(K, 40, 30, 10)
+    F = faces_of(K, block)
+    lid = next(i for i, f in enumerate(F) if abs(_height(K, f) - 10.0) < 1e-9)
+    rest = [f for i, f in enumerate(F) if i != lid]
+    out.append(Planted("no lid", shell_of(K, rest), "open", None, 140.0, "error"))
+    sew = lambda faces, tol: _sewn(K, faces, tol)                                                          # noqa: E731
+    out.append(Planted("a lid that floats", sew([*rest, shifted(K, F[lid], 0, 0, 0.02)], 1e-4), "gap", None, 0.02, "warning"))
+    out.append(Planted("a face twice", compound(K, block, shifted(K, K.BRepBuilderAPI_Copy(F[lid], True, False).Shape(), 0, 0, 0)), "double_face", (20, 15, 10), None, "error"))
+    out.append(Planted("a short edge", prism(K, [(0, 0), (20, 0), (20, 9.997), (19.997, 10), (0, 10)], 5), "short_edge", (19.9985, 9.9985, 2.5), 0.003 * math.sqrt(2), "note"))
+    out.append(Planted("a narrow face", prism(K, [(0, 0), (20, 0), (20, 9.997), (19.997, 10), (0, 10)], 5), "sliver", (19.9985, 9.9985, 2.5), None, "note"))
+    turned = K.as_face(F[lid].Reversed())
+    out.append(Planted("a face turned round", solid_of(K, shell_of(K, [*rest, turned])), "turned", None, None, "error"))
+    out.append(Planted("inside out", solid_of(K, K.as_shell(shell_of(K, F).Reversed())), "turned", (20, 15, 5), None, "error"))
+    outer = shell_of(K, F)
+    inner = rod(K, 4, 6, (10, 10, 7))                                                          # comes out through the lid
+    out.append(Planted("a cavity that comes out", solid_of(K, outer, K.as_shell(shell_of(K, faces_of(K, inner)).Reversed())), "crossing", (10, 10, 10), None, "error"))
+    out.append(Planted("an outline that crosses itself", prism(K, [(0, 0), (10, 10), (10, 0), (0, 10)], 5), "crossing", (5, 5, None), None, "error"))
+    out.append(Planted("two solids in one place", compound(K, block, box(K, 10, 10, 10, (35, 10, 0))), "overlap", (37.5, 15, 5), 500.0, "error"))
+    fin = K.BRepBuilderAPI_MakePolygon(K.gp_Pnt(0, 0, 10), K.gp_Pnt(40, 0, 10), K.gp_Pnt(40, 0, 25), K.gp_Pnt(0, 0, 25), True).Wire()
+    out.append(Planted("a fin on an edge", sew([*F, K.BRepBuilderAPI_MakeFace(fin, True).Face()], 1e-4), "branch", (20, 0, 10), 40.0, "warning"))
+    loose = K.BRepBuilderAPI_Copy(block, True, False).Shape()
+    e = K.TopExp_Explorer(loose, K.TopAbs_ShapeEnum.TopAbs_VERTEX)
+    K.BRep_Builder().UpdateVertex(K.as_vertex(e.Current()), 0.5)
+    out.append(Planted("a corner that may miss by half a millimetre", loose, "wide_tolerance", None, 0.5, "warning"))
+    out.append(Planted("a part in the wrong unit", box(K, 0.04, 0.03, 0.01), "scale", None, None, "warning"))
+    return out
+
+
+def _height(K: Any, face: Any) -> float:
+    g = K.GProp_GProps()
+    K.BRepGProp.SurfaceProperties_s(face, g)
+    return float(g.CentreOfMass().Z())
+
+
+def _sewn(K: Any, faces: list[Any], tol: float) -> Any:
+    s = K.BRepBuilderAPI_Sewing(float(tol))
+    s.SetNonManifoldMode(True)
+    for f in faces:
+        s.Add(f)
+    s.Perform()
+    return s.SewedShape()
