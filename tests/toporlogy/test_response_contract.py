@@ -11,6 +11,7 @@ import math
 import os
 from pathlib import Path
 import pkgutil
+import re
 import subprocess
 import sys
 
@@ -41,6 +42,8 @@ from test_taylor_remainder import T1_CASES, _cantilever
 
 ROOT = Path(__file__).resolve().parents[2]
 EXAMPLES = sorted(glob.glob(str(ROOT / "examples" / "**" / "*.yaml"), recursive=True))
+DESIGNS = [p for p in EXAMPLES if {"domain", "analysis"} & set(re.findall(r"^(\w+):", Path(p).read_text(encoding="utf-8"), re.M))
+           == {"domain"}]
 
 
 class Linear(torch.nn.Module):
@@ -241,14 +244,10 @@ def _changed(cfg, at, factor):
     return out
 
 
-@pytest.mark.parametrize("path", EXAMPLES, ids=lambda p: Path(p).stem)
+@pytest.mark.parametrize("path", DESIGNS, ids=lambda p: Path(p).stem)
 def test_rc6_every_number_counts(path):
     raw = read_config(path)
-    if "domain" not in raw or raw.get("analysis"):
-        pytest.skip("not a design study")
     s = build_setup(raw, [])
-    if not hasattr(s, "study") or s.study.domain.ndof > 40000:
-        pytest.skip("not a design study")
     base = model_digest(s.study)
     assert model_digest(build_setup(raw, []).study) == base
     assert model_digest(build_setup(copy.deepcopy(s.config), []).study) == base                    # config.resolved.yaml
@@ -388,7 +387,7 @@ def test_rc7_quotients():
 
 # ------------------------------------------------------------------------------------------------ RC8: all of them
 OWN = {"_BandResponse", "BandPeak", "BandMeanSquare", "BandStress", "Functional", "Shifted", "Ratio", "WeightedSum",
-       "HarmonicResponse", "FrequencyRatio", "Aggregated", "AugmentedLagrangian", "Robust", "RobustCompliance",
+       "HarmonicResponse", "FrequencyRatio", "Aggregated", "ReliableResponse", "AugmentedLagrangian", "Robust", "RobustCompliance",
        "RealisationBound", "Negated", "HistoryResponse", "_ModalResponse", "_MassResponse"}
 
 
@@ -413,14 +412,8 @@ def test_rc8_every_response_says_what_it_is():
 
 def test_rc8_the_physics_of_the_files():
     seen = set()
-    for path in EXAMPLES:
-        raw = read_config(path)
-        if "domain" not in raw or raw.get("analysis"):
-            continue
-        s = build_setup(raw, [])
-        st = getattr(s, "study", None)
-        if st is None:
-            continue
+    for path in DESIGNS:
+        st = build_setup(read_config(path), []).study
         rows = describe_responses(st)
         assert rows[0].meaning.assumes and all(set(r.meaning.assumes) <= set(ASSUMPTIONS) for r in rows), path
         assert all(r.meaning.quantity for r in rows), (path, [r.name for r in rows if not r.meaning.quantity])

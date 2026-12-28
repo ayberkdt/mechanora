@@ -302,6 +302,12 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | free_thermal_curvature | analytic | test_heated_laminates.py::test_lp1_free_curvature | unsymmetric laminates cooled by 100 degrees, crooked facets | classical laminate theory | 1e-6 (measured 6e-11) | fast | code verification |
 | strip_of_two_metals | analytic | test_heated_laminates.py::test_lp1_two_metals | curvature of two metals when heated | Timoshenko 1925, as a plate | 1e-6 (measured 3e-12) | fast | code verification |
 | vibration_under_heat | analytic | test_heated_laminates.py::test_lp2_heated_plate | four frequencies of a cross-ply plate between fixed edges at four temperatures | closed form of the thin plate | 2 % (measured 0.97 %) | fast | code verification |
+| cantilever_of_five_sections | analytic | test_shape_and_sizes.py::test_sz4_the_cantilever_of_svanberg | least weight of five hollow squares for a tip displacement | closed form derived in the test; 1.340 published by Svanberg 1987 (not read) | 1e-4 (measured 4e-12) | fast | code verification |
+| hole_of_even_stress | analytic | test_shape_and_sizes.py::test_sh4_the_hole_of_even_stress | outline of a hole in a sheet under 2 : 1, from a circle | ellipse with a/b = 2 (Inglis's formula) | a/b 3 % (measured 0.2 %), stress 1.5 % even (0.9 %) | fast | code verification |
+| thinnest_cylinder | analytic | test_shape_and_sizes.py::test_sh5c_the_miss_is_that_of_the_mesh | wall under inner pressure for a von Mises limit, outer and inner radius designed | Lame | 1.5e-4 (measured 9.2e-5), order 1.8 | fast | code verification |
+| optimum_of_a_sum_of_reciprocals | analytic | test_optimality.py::test_op1b_what_it_says_is_true | forty variables under a weight, some at their bounds, four optimizers | closed form | 1e-4 where a run says it converged | fast | code verification |
+| probability_of_two_normal_numbers | analytic | test_reliability.py::test_rb1_rb3_two_normal_numbers | strength minus load, with and without correlation | closed form | 1e-8 (measured 1e-15) | fast | code verification |
+| wall_of_three_conductors | analytic | test_response_contract.py::test_rc2_heat_through_a_wall | thermal compliance and its derivatives by three conductivities | resistances in series | 1e-9 (measured 1e-11) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 
@@ -363,6 +369,7 @@ Kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değ
 | peak_temperature | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | SUPPORTED | SUPPORTED | UNSUPPORTED (component) |
 | phase_volume | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
 | pressure_drop | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) |
+| reliability | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (first_evaluation) | NOT VERIFIED | UNSUPPORTED (first_evaluation) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (first_evaluation) | NOT VERIFIED |
 | robust_compliance | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED |
 | scenario_compliance | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED |
 | spin_stability | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
@@ -876,6 +883,16 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `pressure_drop` × `conjugate_heat`: NOT VERIFIED — builds; the same response of the same flow state, no own test
 - `pressure_drop` × `thermomechanical`: UNSUPPORTED — needs physics flow or conjugate_heat
 - `pressure_drop` × `free_body`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `reliability` × `elasticity`: SUPPORTED — displacement, compliance and stress under random loads; stiffness and strength may scatter [test_reliability.py::test_rb6_derivative; test_reliability.py::test_rb11_from_a_file]
+- `reliability` × `modal`: UNSUPPORTED — needs the static state u; physics modal solves an eigenproblem only
+- `reliability` × `nonlinear_elasticity`: UNSUPPORTED — random factors on the loads need displacements that go with them; large displacements do not
+- `reliability` × `thermoelastic`: UNSUPPORTED — random factors on the loads need displacements that go with them; heat moves the part, too
+- `reliability` × `transient_heat`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
+- `reliability` × `dynamics_newmark`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
+- `reliability` × `heat_conduction`: UNSUPPORTED — needs the static state u (displacements); the state of heat_conduction is the nodal temperature
+- `reliability` × `flow`: UNSUPPORTED — needs the static state u (displacements); the state of flow is velocity and pressure
+- `reliability` × `conjugate_heat`: UNSUPPORTED — needs the static state u (displacements); the state of conjugate_heat is velocity, pressure and temperature
+- `reliability` × `thermomechanical`: UNSUPPORTED — random factors on the loads need displacements that go with them; heat moves the part, too
 - `robust_compliance` × `elasticity`: SUPPORTED [test_robust.py::test_gradcheck_robust_compliance_and_dilated_volume]
 - `robust_compliance` × `modal`: UNSUPPORTED — needs the static state u; physics modal solves an eigenproblem only
 - `robust_compliance` × `transient_heat`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)

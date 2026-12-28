@@ -155,7 +155,7 @@ physics  - physics model (state solve) (14)
                         source_density=0.0 [power/length^3]  power=0.0 [power]  source=null
                         element=null  checkpoint_every=null
 
-response  - objective or constraint response (49)
+response  - objective or constraint response (50)
   axis_tilt                     axis=z  masses=null [mass]  positions=null [length]
   band_gap                      band=?  density_ratio=?  phases=edges  per=4  upper=3  p=100.0
                                 bounds=false  steps=8
@@ -215,6 +215,8 @@ response  - objective or constraint response (49)
                                 aggregate=pnorm  parameter=8.0  adaptive=0.5  q=0.0
   phase_volume                  phases=null  weighted=false
   pressure_drop                 inlet=?  outlet=?
+  reliability                   of=?  limit=?  probability=?  loads=?  modulus=null  strength=null
+                                correlation=null
   robust_compliance             realisations=["eroded", "intermediate", "dilated"]  aggregate=ks
                                 rho=50.0  p=16.0  scale=null  weights=null
   scenario_compliance           measure=mean  k=0.0  alpha=0.95  scale=1.0
@@ -250,7 +252,7 @@ schedule  - continuation schedule (4)
   robust_continuation         beta0=1.0  beta_max=32.0  every=50  tol=null  volume_every=20
                               target=null  update_volume=true
 
-post  - post-processing step after the run (23)
+post  - post-processing step after the run (24)
   band_structure        density_ratio=?  band=null  bands=8  per=12  tol=0.01  volume=null
                         threshold=0.5  most=5000  medium=false
   bolt_check            positions=? [length]  axis=?  thread=?  bolt_E=? [force/length^2]
@@ -308,6 +310,7 @@ post  - post-processing step after the run (23)
                         added_mass_at=null  gravity=null  sigma=3.0
                         allowable=null [force/length^2]  safety=1.0  sn_C=null  sn_k=null
                         duration=60.0  volume=constraint  threshold=0.5
+  reliability_check     draws=100000  seed=1  within=0.1
   reverify              E=null [force/length^2]  nu=null  size=null [length]  surface_edge=null
                         timeout=600.0  compare_voxel=true
   symmetry_check        planes=? [length]  threshold=0.5  mesh=true

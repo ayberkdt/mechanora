@@ -124,6 +124,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 150,
    "move_beta_ref": null,
    "seed": 0,
@@ -264,6 +265,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 60,
    "move_beta_ref": null,
    "seed": 0,
@@ -610,6 +612,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 40,
    "move_beta_ref": 2.0,
    "seed": 0,
@@ -756,6 +759,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 300,
    "move_beta_ref": null,
    "seed": 0,
@@ -931,6 +935,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 80,
    "move_beta_ref": null,
    "seed": 0,
@@ -1089,6 +1094,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 80,
    "move_beta_ref": null,
    "seed": 0,
@@ -1287,6 +1293,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 80,
    "move_beta_ref": null,
    "seed": 0,
@@ -1460,6 +1467,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 160,
    "move_beta_ref": null,
    "seed": 0,
@@ -1651,6 +1659,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 120,
    "move_beta_ref": null,
    "seed": 0,
@@ -1823,6 +1832,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 200,
    "move_beta_ref": 2.0,
    "seed": 0,
@@ -1990,6 +2000,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 60,
    "move_beta_ref": null,
    "seed": 0,
@@ -2152,6 +2163,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 40,
    "move_beta_ref": null,
    "seed": 0,
@@ -2333,6 +2345,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 60,
    "move_beta_ref": null,
    "seed": 0,
@@ -2496,6 +2509,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 60,
    "move_beta_ref": null,
    "seed": 0,
@@ -2626,6 +2640,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 150,
    "move_beta_ref": null,
    "seed": 0,
@@ -2855,6 +2870,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 250,
    "move_beta_ref": 2.0,
    "seed": 0,
@@ -3018,6 +3034,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 100,
    "move_beta_ref": null,
    "seed": 0,
@@ -3426,6 +3443,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 40,
    "move_beta_ref": null,
    "seed": 0,
@@ -3619,6 +3637,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 150,
    "move_beta_ref": null,
    "seed": 0,
@@ -3749,6 +3768,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 200,
    "move_beta_ref": null,
    "seed": 0,
@@ -3895,6 +3915,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 600,
    "move_beta_ref": null,
    "seed": 0,
@@ -4047,6 +4068,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 250,
    "move_beta_ref": 2.0,
    "seed": 0,
@@ -4257,6 +4279,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 110,
    "move_beta_ref": null,
    "seed": 0,
@@ -4416,6 +4439,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 80,
    "move_beta_ref": null,
    "seed": 0,
@@ -4424,6 +4448,219 @@
   },
   "schedule": null,
   "supports": []
+ },
+ "examples/research/reliable_bracket2d.yaml": {
+  "chain": [
+   {
+    "angle": null,
+    "density": true,
+    "type": "embed"
+   },
+   {
+    "backend": "auto",
+    "periodic": false,
+    "rmin": 2.0,
+    "type": "density_filter"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "connectivity": null,
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "correlation": [
+      {
+       "between": [
+        "pull",
+        "side"
+       ],
+       "value": 0.3
+      }
+     ],
+     "limit": "0.32 mm",
+     "loads": {
+      "pull": {
+       "normal": [
+        1.0,
+        0.1
+       ]
+      },
+      "side": {
+       "normal": [
+        0.0,
+        0.5
+       ]
+      }
+     },
+     "modulus": {
+      "lognormal": [
+       1.0,
+       0.04
+      ]
+     },
+     "of": {
+      "case": 0,
+      "direction": [
+       0,
+       -1
+      ],
+      "name": "displacement",
+      "type": "displacement",
+      "where": {
+       "at": [
+        "max",
+        "min"
+       ],
+       "type": "point"
+      }
+     },
+     "probability": 0.001,
+     "strength": null,
+     "type": "reliability"
+    },
+    "scale": null,
+    "upper": null
+   }
+  ],
+  "domain": {
+   "h": 2.5,
+   "keep": null,
+   "origin": null,
+   "shape": [
+    48,
+    24
+   ],
+   "thickness": 6.0,
+   "type": "box",
+   "void": null
+  },
+  "interpolation": {
+   "emin_ratio": 1e-06,
+   "penal": 3.0,
+   "type": "simp"
+  },
+  "load_cases": [
+   {
+    "loads": [
+     {
+      "force": [
+       0,
+       -1000.0
+      ],
+      "name": null,
+      "type": "force",
+      "where": {
+       "at": [
+        "max",
+        "min"
+       ],
+       "type": "point"
+      }
+     }
+    ],
+    "name": "pull",
+    "supports": null,
+    "weight": 1.0
+   },
+   {
+    "loads": [
+     {
+      "force": [
+       1000.0,
+       0
+      ],
+      "name": null,
+      "type": "force",
+      "where": {
+       "at": [
+        "max",
+        "min"
+       ],
+       "type": "point"
+      }
+     }
+    ],
+    "name": "side",
+    "supports": null,
+    "weight": 1.0
+   }
+  ],
+  "material": {
+   "E0": 70000.0,
+   "nu": 0.33,
+   "orthotropic": null,
+   "phases": null,
+   "plane": "stress",
+   "rho": 1.0,
+   "strength": null
+  },
+  "name": "reliable_bracket2d",
+  "objective": {
+   "type": "volume",
+   "weighted": false
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "d": 1.0,
+   "move": 0.1,
+   "normalise": "first",
+   "raa0": 1e-05,
+   "type": "mma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "element": null,
+   "solver": {
+    "method": "auto",
+    "type": "direct"
+   },
+   "type": "elasticity"
+  },
+  "post": [
+   {
+    "draws": 200000,
+    "seed": 7,
+    "type": "reliability_check",
+    "within": 0.1
+   }
+  ],
+  "robust": null,
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "kkt_tol": null,
+   "max_iter": 150,
+   "move_beta_ref": null,
+   "seed": 0,
+   "start": null,
+   "tol": 0.005
+  },
+  "schedule": null,
+  "supports": [
+   {
+    "dofs": "all",
+    "name": null,
+    "type": "fixed",
+    "where": {
+     "at": "min",
+     "axis": "x",
+     "type": "plane"
+    }
+   }
+  ]
  },
  "examples/research/shell_cylinder.yaml": {
   "chain": [
@@ -4522,6 +4759,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 30,
    "move_beta_ref": null,
    "seed": 0,
@@ -4786,6 +5024,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 600,
    "move_beta_ref": null,
    "seed": 0,
@@ -5045,6 +5284,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 120,
    "move_beta_ref": null,
    "seed": 0,
@@ -5203,6 +5443,7 @@
   "run": {
    "checkpoint_every": 10,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 60,
    "move_beta_ref": null,
    "seed": 0,
@@ -5464,6 +5705,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 120,
    "move_beta_ref": null,
    "seed": 0,
@@ -5714,6 +5956,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 120,
    "move_beta_ref": null,
    "seed": 0,
@@ -5905,6 +6148,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
+   "kkt_tol": null,
    "max_iter": 60,
    "move_beta_ref": null,
    "seed": 0,

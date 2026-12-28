@@ -4,6 +4,7 @@
    "attrs": [
     "beta",
     "finished",
+    "limit_of",
     "reset",
     "state",
     "update"
@@ -19,6 +20,7 @@
   },
   "Compliance": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "per_case"
@@ -27,9 +29,11 @@
   },
   "Constraint": {
    "attrs": [
+    "factor",
     "g",
     "key",
     "name",
+    "not_the_model",
     "scale"
    ],
    "class": "Constraint"
@@ -68,6 +72,7 @@
   },
   "Elasticity": {
    "attrs": [
+    "assumes",
     "check_kinematics",
     "element_energy",
     "element_forces",
@@ -97,6 +102,7 @@
     "chain",
     "field_after",
     "interp",
+    "loads",
     "physics",
     "x"
    ],
@@ -165,6 +171,7 @@
   },
   "RAMP": {
    "attrs": [
+    "assumes",
     "forward"
    ],
    "class": "RAMP"
@@ -179,6 +186,7 @@
   },
   "Response": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -192,7 +200,9 @@
     "final",
     "kkt_residual",
     "max_violation",
+    "model",
     "objective",
+    "remaining_violation",
     "stationarity",
     "termination"
    ],
@@ -200,6 +210,7 @@
   },
   "SIMP": {
    "attrs": [
+    "assumes",
     "forward"
    ],
    "class": "SIMP"
@@ -207,6 +218,7 @@
   "Schedule": {
    "attrs": [
     "finished",
+    "limit_of",
     "reset",
     "state",
     "update"
@@ -230,6 +242,7 @@
   },
   "Volume": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -284,6 +297,7 @@
   "BodyForceCompliance": {
    "attrs": [
     "loads",
+    "meaning",
     "name",
     "needs"
    ],
@@ -322,6 +336,7 @@
   },
   "ConstrainedElasticity": {
    "attrs": [
+    "assumes",
     "check_kinematics",
     "element_energy",
     "element_forces",
@@ -637,6 +652,7 @@
   },
   "ConstrainedElasticity": {
    "attrs": [
+    "assumes",
     "check_kinematics",
     "element_energy",
     "element_forces",
@@ -687,6 +703,7 @@
   },
   "Elasticity": {
    "attrs": [
+    "assumes",
     "check_kinematics",
     "element_energy",
     "element_forces",
@@ -758,6 +775,7 @@
  "toporlogy.boundary.constrained": {
   "ConstrainedElasticity": {
    "attrs": [
+    "assumes",
     "check_kinematics",
     "element_energy",
     "element_forces",
@@ -808,6 +826,7 @@
   },
   "Elasticity": {
    "attrs": [
+    "assumes",
     "check_kinematics",
     "element_energy",
     "element_forces",
@@ -881,6 +900,7 @@
   "BodyForceCompliance": {
    "attrs": [
     "loads",
+    "meaning",
     "name",
     "needs"
    ],
@@ -925,6 +945,7 @@
   },
   "Elasticity": {
    "attrs": [
+    "assumes",
     "check_kinematics",
     "element_energy",
     "element_forces",
@@ -952,6 +973,7 @@
     "chain",
     "field_after",
     "interp",
+    "loads",
     "physics",
     "x"
    ],
@@ -981,6 +1003,15 @@
     "name"
    ],
    "class": "Load"
+  },
+  "Meaning": {
+   "attrs": [
+    "assumes",
+    "derivative",
+    "quantity",
+    "where"
+   ],
+   "class": "Meaning"
   },
   "NodalForces": {
    "attrs": [
@@ -1057,6 +1088,7 @@
   },
   "Response": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -1451,6 +1483,7 @@
     "goal",
     "halvings",
     "heat_model",
+    "heat_per_volume",
     "heated",
     "heats_itself",
     "holds_volume",
@@ -1835,6 +1868,7 @@
    "attrs": [
     "coerce",
     "default",
+    "inside",
     "nested",
     "nullable",
     "required",
@@ -2005,6 +2039,7 @@
    "attrs": [
     "coerce",
     "default",
+    "inside",
     "nested",
     "nullable",
     "required",
@@ -2295,6 +2330,7 @@
    "attrs": [
     "coerce",
     "default",
+    "inside",
     "nested",
     "nullable",
     "required",
@@ -2353,6 +2389,7 @@
    "attrs": [
     "coerce",
     "default",
+    "inside",
     "nested",
     "nullable",
     "required",
@@ -2394,6 +2431,7 @@
    ],
    "class": "Specimens"
   },
+  "factor_space": "factor_space(factors,correlation)",
   "put": "put(raw,place,value)",
   "read_scatter": "read_scatter(value,raw,folder,errors)"
  },
@@ -2403,6 +2441,7 @@
    "attrs": [
     "coerce",
     "default",
+    "inside",
     "nested",
     "nullable",
     "required",
@@ -2431,7 +2470,8 @@
     "length",
     "mass",
     "names",
-    "temperature_offset"
+    "temperature_offset",
+    "unit_of"
    ],
    "class": "UnitSystem"
   },
@@ -5043,6 +5083,7 @@
  "toporlogy.design.interp": {
   "HashinShtrikman": {
    "attrs": [
+    "assumes",
     "forward",
     "poisson",
     "young"
@@ -5051,12 +5092,14 @@
   },
   "RAMP": {
    "attrs": [
+    "assumes",
     "forward"
    ],
    "class": "RAMP"
   },
   "SIMP": {
    "attrs": [
+    "assumes",
     "forward"
    ],
    "class": "SIMP"
@@ -5175,7 +5218,8 @@
   },
   "OrientationTensorFilter": {
    "attrs": [
-    "forward"
+    "forward",
+    "not_the_model"
    ],
    "class": "OrientationTensorFilter"
   },
@@ -5192,7 +5236,8 @@
   },
   "PeriodicAngleFilter": {
    "attrs": [
-    "forward"
+    "forward",
+    "not_the_model"
    ],
    "class": "PeriodicAngleFilter"
   },
@@ -5220,6 +5265,7 @@
   "MIXING_RULES": "<tuple>",
   "MultiPhaseSIMP": {
    "attrs": [
+    "assumes",
     "forward",
     "fractions",
     "n_fields",
@@ -5236,11 +5282,13 @@
   },
   "TensorPhases": {
    "attrs": [
+    "assumes",
     "attach_angle",
     "forward",
     "fractions",
     "material_field",
     "n_fields",
+    "not_the_model",
     "phase_stiffness",
     "solid",
     "stiffness_from_fractions",
@@ -5540,9 +5588,23 @@
    ],
    "class": "Setup"
   },
+  "UnitSystem": {
+   "attrs": [
+    "force",
+    "from_config",
+    "from_si",
+    "length",
+    "mass",
+    "names",
+    "temperature_offset",
+    "unit_of"
+   ],
+   "class": "UnitSystem"
+  },
   "annotations": "<_Feature>",
   "constraint_entry": "constraint_entry(name,value,upper,tol,source)",
   "flags_of": "flags_of(summary)",
+  "response_rows": "response_rows(study,units,names)",
   "run_history_setup": "run_history_setup(setup,folder,progress,source,overrides,post_progress)",
   "run_setup": "run_setup(setup,folder,progress,source,overrides,post_progress,resume)",
   "status_of": "status_of(summary)",
@@ -5579,6 +5641,7 @@
  "toporlogy.fem": {
   "Elasticity": {
    "attrs": [
+    "assumes",
     "check_kinematics",
     "element_energy",
     "element_forces",
@@ -5597,11 +5660,13 @@
   },
   "ElasticityGMG": {
    "attrs": [
+    "assumes",
     "default_levels",
     "edof",
     "element_energy",
     "free",
     "n_elements",
+    "not_the_model",
     "solve",
     "solve_numpy",
     "stats",
@@ -5857,6 +5922,7 @@
   },
   "NewmarkPhysics": {
    "attrs": [
+    "assumes",
     "densities",
     "free",
     "history",
@@ -5879,6 +5945,7 @@
   "BACKWARD_TOL": "<float>",
   "Elasticity": {
    "attrs": [
+    "assumes",
     "check_kinematics",
     "element_energy",
     "element_forces",
@@ -5909,11 +5976,13 @@
  "toporlogy.fem.elastic_gmg": {
   "ElasticityGMG": {
    "attrs": [
+    "assumes",
     "default_levels",
     "edof",
     "element_energy",
     "free",
     "n_elements",
+    "not_the_model",
     "solve",
     "solve_numpy",
     "stats",
@@ -6016,6 +6085,7 @@
   },
   "ConjugateHeatPhysics": {
    "attrs": [
+    "assumes",
     "conductivities",
     "describe",
     "free",
@@ -6033,6 +6103,7 @@
     "boundary_flux",
     "element_arrays",
     "factor_at",
+    "not_the_model",
     "pressures",
     "resistance_derivative",
     "solve",
@@ -6047,6 +6118,7 @@
   },
   "FlowPhysics": {
    "attrs": [
+    "assumes",
     "describe",
     "free",
     "name",
@@ -6089,6 +6161,7 @@
    "attrs": [
     "carries",
     "cases",
+    "change_of_members",
     "fingerprint",
     "fix",
     "force",
@@ -6102,6 +6175,7 @@
     "mass_at",
     "modes",
     "reduce",
+    "resize",
     "rigid",
     "solve",
     "spring",
@@ -6157,6 +6231,7 @@
    "attrs": [
     "acceleration",
     "add_point_mass",
+    "assumes",
     "densities",
     "describe",
     "free",
@@ -6255,6 +6330,7 @@
   },
   "HeatConduction": {
    "attrs": [
+    "assumes",
     "element_energy",
     "factor",
     "matrix",
@@ -8365,6 +8441,7 @@
   "Modal": {
    "attrs": [
     "add_point_mass",
+    "assumes",
     "check_cluster_weights",
     "density",
     "eigenvalues",
@@ -8501,6 +8578,7 @@
   "NonlinearElasticity": {
    "attrs": [
     "adjoint_gradient",
+    "assumes",
     "check_kinematics",
     "checkpoint_state",
     "continuation_problem",
@@ -8602,6 +8680,7 @@
   },
   "PlatePhysics": {
    "attrs": [
+    "assumes",
     "free",
     "name",
     "solve"
@@ -8807,6 +8886,7 @@
   },
   "SteadyHeatPhysics": {
    "attrs": [
+    "assumes",
     "balances",
     "conductivities",
     "describe",
@@ -8904,6 +8984,7 @@
   "TENSOR_ELEMENTS": "<dict>",
   "TensorElasticity": {
    "attrs": [
+    "assumes",
     "bind",
     "check_kinematics",
     "coefficient_gradient",
@@ -8915,6 +8996,7 @@
     "factor",
     "matrix",
     "n_elements",
+    "not_the_model",
     "ordering",
     "per_element",
     "set_coefficients",
@@ -8940,8 +9022,10 @@
   },
   "ThermoElasticPhysics": {
    "attrs": [
+    "assumes",
     "free",
     "name",
+    "own_strain",
     "solid_stress_offset",
     "solve",
     "total_load"
@@ -8955,12 +9039,14 @@
  "toporlogy.fem.thermomechanical": {
   "ThermoMechanicalPhysics": {
    "attrs": [
+    "assumes",
     "describe",
     "extend_loads",
     "free",
     "load_needs_state",
     "name",
     "needs_density",
+    "own_strain",
     "point_fields",
     "reference_temperature",
     "solid_stress_offset",
@@ -9003,6 +9089,7 @@
   },
   "TransientHeatPhysics": {
    "attrs": [
+    "assumes",
     "capacities",
     "conductivities",
     "free",
@@ -9168,6 +9255,7 @@
   "AGGREGATES": "<dict>",
   "AdaptiveScale": {
    "attrs": [
+    "not_the_model",
     "reset",
     "update"
    ],
@@ -9185,6 +9273,7 @@
  "toporlogy.optimization.band": {
   "BandMeanSquare": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -9192,6 +9281,7 @@
   },
   "BandPeak": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -9199,6 +9289,7 @@
   },
   "BandStress": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -9206,6 +9297,7 @@
   },
   "ExcludedBand": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -9219,6 +9311,7 @@
   },
   "RelativeBandGap": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "sided",
@@ -9229,16 +9322,23 @@
   "edges": "edges(dim,per)"
  },
  "toporlogy.optimization.benchmark": {
+  "StartRow": {
+   "attrs": [],
+   "class": "StartRow"
+  },
   "binarize": "binarize(xphys,domain,volume,threshold)",
   "compare_runs": "compare_runs(runs,volume,threshold)",
+  "compare_starts": "compare_starts(study,starts,run)",
   "discrete_report": "discrete_report(study,result,volume,threshold)",
   "format_table": "format_table(rows)"
  },
  "toporlogy.optimization.buckling": {
   "BucklingKS": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
+    "not_the_model",
     "reset_scale",
     "reset_tracking"
    ],
@@ -9246,6 +9346,7 @@
   },
   "BucklingLoadFactor": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -9386,6 +9487,7 @@
  "toporlogy.optimization.compose": {
   "Displacement": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -9393,6 +9495,7 @@
   },
   "Functional": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -9400,6 +9503,7 @@
   },
   "Ratio": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -9407,6 +9511,7 @@
   },
   "Shifted": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -9414,12 +9519,14 @@
   },
   "WeightedSum": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "reset_scale"
    ],
    "class": "WeightedSum"
-  }
+  },
+  "quotient": "quotient(a,b)"
  },
  "toporlogy.optimization.connectivity": {
   "BridgeResult": {
@@ -9430,8 +9537,10 @@
    "attrs": [
     "aggregate_kind",
     "field",
+    "meaning",
     "name",
     "needs",
+    "not_the_model",
     "ratios",
     "ratios_of",
     "raw",
@@ -9453,8 +9562,10 @@
     "aggregate_kind",
     "compliances",
     "field",
+    "meaning",
     "name",
     "needs",
+    "not_the_model",
     "ratios",
     "raw",
     "solid_reference"
@@ -9490,6 +9601,42 @@
   "split_benchmark": "split_benchmark(dim,n,coupling,h)",
   "tie_regions": "tie_regions(domain,groups,section,avoid,keep_cost)",
   "with_keep": "with_keep(domain,extra_keep)"
+ },
+ "toporlogy.optimization.contract": {
+  "Confirmed": {
+   "attrs": [
+    "error",
+    "holds",
+    "upper"
+   ],
+   "class": "Confirmed"
+  },
+  "ModelChanged": {
+   "attrs": [],
+   "class": "ModelChanged"
+  },
+  "ModelDigest": {
+   "attrs": [
+    "left_out"
+   ],
+   "class": "ModelDigest"
+  },
+  "ResponseCheck": {
+   "attrs": [
+    "passed"
+   ],
+   "class": "ResponseCheck"
+  },
+  "ResponseRow": {
+   "attrs": [
+    "upper"
+   ],
+   "class": "ResponseRow"
+  },
+  "check_responses": "check_responses(study,x,directions,span,tol,seed,levels)",
+  "confirm_result": "confirm_result(study,result,tol)",
+  "describe_responses": "describe_responses(study)",
+  "model_digest": "model_digest(study)"
  },
  "toporlogy.optimization.creep_topology": {
   "CreepResult": {
@@ -9537,15 +9684,21 @@
   "select_diverse": "select_diverse(U,k,first,chosen)"
  },
  "toporlogy.optimization.diagnostics": {
+  "ConvexBounds": {
+   "attrs": [],
+   "class": "ConvexBounds"
+  },
+  "convex_bounds": "convex_bounds(x,f0,df0,g,dg,most)",
   "field_symmetry": "field_symmetry(domain,fields,axis,coordinate,threshold)",
   "gradcheck": "gradcheck(fn,x,n_dirs,h,seed)",
   "grey_fraction": "grey_fraction(xphys,mask,lo,hi)",
-  "kkt_estimate": "kkt_estimate(x,df0,g,dg,active_tol,bound_tol)",
+  "kkt_estimate": "kkt_estimate(x,df0,g,dg,active_tol,bound_tol,f0)",
   "study_gradcheck": "study_gradcheck(study,x,which,kw)"
  },
  "toporlogy.optimization.dynamics": {
   "Eigenvalue": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -9553,6 +9706,7 @@
   },
   "EigenvalueGap": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -9560,6 +9714,7 @@
   },
   "Frequency": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -9567,6 +9722,7 @@
   },
   "FrequencyMargin": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -9581,14 +9737,17 @@
   "MinEigenvalueKS": {
    "attrs": [
     "aggregate",
+    "meaning",
     "name",
     "needs",
+    "not_the_model",
     "reset_scale"
    ],
    "class": "MinEigenvalueKS"
   },
   "Negated": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -9596,6 +9755,7 @@
   },
   "TrackedFrequency": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "reset_scale",
@@ -9612,6 +9772,7 @@
   },
   "TwoRangeSIMP": {
    "attrs": [
+    "assumes",
     "forward"
    ],
    "class": "TwoRangeSIMP"
@@ -9686,6 +9847,7 @@
     "E_floor",
     "kind",
     "loss",
+    "meaning",
     "name",
     "needs",
     "parameter",
@@ -9703,6 +9865,7 @@
    "attrs": [
     "amplitudes",
     "density",
+    "meaning",
     "name",
     "needs",
     "programmes",
@@ -9743,6 +9906,7 @@
   },
   "TurningIndex": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "weights"
@@ -9754,6 +9918,7 @@
  "toporlogy.optimization.flow": {
   "FlowDissipation": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -9761,6 +9926,7 @@
   },
   "FluidVolume": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -9768,6 +9934,7 @@
   },
   "PressureDrop": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -9779,6 +9946,7 @@
   "HarmonicResponse": {
    "attrs": [
     "amplitudes",
+    "meaning",
     "name",
     "needs"
    ],
@@ -9868,6 +10036,7 @@
  "toporlogy.optimization.homogenization_responses": {
   "EffectivePoisson": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -9875,6 +10044,7 @@
   },
   "EffectiveStiffness": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -9965,6 +10135,7 @@
   },
   "LaminatePhysics": {
    "attrs": [
+    "assumes",
     "element",
     "name",
     "solve",
@@ -10040,6 +10211,7 @@
  "toporlogy.optimization.laminate_responses": {
   "BucklingRatio": {
    "attrs": [
+    "meaning",
     "membrane_forces",
     "name",
     "needs"
@@ -10049,6 +10221,7 @@
   "DelaminationIndex": {
    "attrs": [
     "interfaces",
+    "meaning",
     "name",
     "needs",
     "per_zone",
@@ -10059,6 +10232,7 @@
   },
   "DisplacementRatio": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -10066,6 +10240,7 @@
   },
   "FrequencyRatio": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "ratio"
@@ -10074,6 +10249,7 @@
   },
   "InterlaminarIndex": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "per_zone",
@@ -10085,6 +10261,7 @@
   },
   "LaminateMass": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -10092,6 +10269,7 @@
   },
   "LayerIndex": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "weights"
@@ -10100,6 +10278,7 @@
   },
   "PlyIndex": {
    "attrs": [
+    "meaning",
     "mode_names",
     "name",
     "needs",
@@ -10116,6 +10295,7 @@
  "toporlogy.optimization.lengthscale": {
   "GreyLevel": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -10134,6 +10314,7 @@
   "LocalVolume": {
    "attrs": [
     "field",
+    "meaning",
     "name",
     "needs"
    ],
@@ -10152,6 +10333,7 @@
  "toporlogy.optimization.local": {
   "Aggregated": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "reset_scale"
@@ -10161,8 +10343,10 @@
   "AugmentedLagrangian": {
    "attrs": [
     "max_violation",
+    "meaning",
     "name",
     "needs",
+    "not_the_model",
     "penalty",
     "reset",
     "update"
@@ -10171,6 +10355,7 @@
   },
   "FunctionField": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "weights"
@@ -10179,6 +10364,7 @@
   },
   "LocalField": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "weights"
@@ -10188,6 +10374,7 @@
   "MultiplierUpdate": {
    "attrs": [
     "finished",
+    "limit_of",
     "reset",
     "state",
     "update"
@@ -10198,6 +10385,7 @@
  "toporlogy.optimization.mass_responses": {
   "AxisTilt": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "properties"
@@ -10206,6 +10394,7 @@
   },
   "CentreOfMass": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "properties"
@@ -10214,6 +10403,7 @@
   },
   "InertiaComponent": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "properties"
@@ -10222,6 +10412,7 @@
   },
   "SpinStability": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "properties"
@@ -10332,6 +10523,7 @@
  "toporlogy.optimization.mesh_responses": {
   "HistoryResponse": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -10353,6 +10545,7 @@
   "MeshFailureIndex": {
    "attrs": [
     "density",
+    "meaning",
     "name",
     "needs",
     "solid_ratio",
@@ -10362,6 +10555,7 @@
   },
   "MeshHistory": {
    "attrs": [
+    "assumes",
     "name",
     "values"
    ],
@@ -10370,6 +10564,7 @@
   "MeshModal": {
    "attrs": [
     "add_point_mass",
+    "assumes",
     "check_cluster_weights",
     "density",
     "eigenvalues",
@@ -10399,6 +10594,7 @@
   },
   "MeshElasticity": {
    "attrs": [
+    "assumes",
     "factorized",
     "linear_buckling",
     "name",
@@ -10415,6 +10611,7 @@
   },
   "MeshVolume": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -10450,6 +10647,7 @@
  "toporlogy.optimization.nonlinear": {
   "EndCompliance": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "per_case"
@@ -10458,6 +10656,7 @@
   },
   "EndStrainEnergy": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -10465,6 +10664,7 @@
   },
   "PlasticDissipation": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -10474,10 +10674,15 @@
  "toporlogy.optimization.pareto": {
   "CaseCompliance": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
    "class": "CaseCompliance"
+  },
+  "FrontPoint": {
+   "attrs": [],
+   "class": "FrontPoint"
   },
   "ParetoPoint": {
    "attrs": [
@@ -10489,11 +10694,46 @@
   "epsilon_constraint": "epsilon_constraint(objectives,primary,epsilon,bounds,n_starts,seed,tol)",
   "nondominated": "nondominated(F,tol)",
   "normalise_weights": "normalise_weights(weights)",
+  "study_front": "study_front(study,constraint,limits,tol,run)",
   "weighted_sum": "weighted_sum(objectives,weights,bounds,ideal,scale,n_starts,seed)"
+ },
+ "toporlogy.optimization.reliability": {
+  "DesignPoint": {
+   "attrs": [],
+   "class": "DesignPoint"
+  },
+  "FailureReport": {
+   "attrs": [
+    "decides"
+   ],
+   "class": "FailureReport"
+  },
+  "ReliableResponse": {
+   "attrs": [
+    "meaning",
+    "name",
+    "needs",
+    "not_the_model"
+   ],
+   "class": "ReliableResponse"
+  },
+  "UncertainLimit": {
+   "attrs": [
+    "at",
+    "many",
+    "probability"
+   ],
+   "class": "UncertainLimit"
+  },
+  "design_points": "design_points(limit,space,most,wider,seed)",
+  "failure_probability": "failure_probability(limit,many,space,draws,seed,level)",
+  "judge_probability": "judge_probability(e,allowed,within)",
+  "worst_at_distance": "worst_at_distance(limit,space,beta,seed,rtol)"
  },
  "toporlogy.optimization.responses": {
   "Compliance": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "per_case"
@@ -10502,11 +10742,13 @@
   },
   "Cost": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
    "class": "Cost"
   },
+  "DERIVATIVES": "<tuple>",
   "EvalContext": {
    "attrs": [
     "F",
@@ -10514,6 +10756,7 @@
     "chain",
     "field_after",
     "interp",
+    "loads",
     "physics",
     "x"
    ],
@@ -10521,13 +10764,24 @@
   },
   "Mass": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
    "class": "Mass"
   },
+  "Meaning": {
+   "attrs": [
+    "assumes",
+    "derivative",
+    "quantity",
+    "where"
+   ],
+   "class": "Meaning"
+  },
   "PhaseVolume": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -10535,6 +10789,7 @@
   },
   "Response": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -10542,15 +10797,18 @@
   },
   "Volume": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
    "class": "Volume"
-  }
+  },
+  "meaning_of_parts": "meaning_of_parts(parts,quantity,where)"
  },
  "toporlogy.optimization.robust": {
   "BoundObjective": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -10565,6 +10823,7 @@
   },
   "DilatedVolume": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -10572,6 +10831,7 @@
   },
   "RealisationBound": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -10579,6 +10839,7 @@
   },
   "RealisationVolume": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -10586,8 +10847,10 @@
   },
   "Robust": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
+    "not_the_model",
     "reset_scale",
     "values"
    ],
@@ -10595,8 +10858,10 @@
   },
   "RobustCompliance": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
+    "not_the_model",
     "reset_scale",
     "values"
    ],
@@ -10606,6 +10871,7 @@
    "attrs": [
     "beta",
     "finished",
+    "limit_of",
     "reset",
     "state",
     "update"
@@ -10665,6 +10931,7 @@
   "SandwichIndex": {
    "attrs": [
     "face_resultants",
+    "meaning",
     "name",
     "needs",
     "per_zone",
@@ -10675,6 +10942,56 @@
   },
   "sandwich_constraints": "sandwich_constraints(model,knockdown,upper,p,adaptive,cases,zones)"
  },
+ "toporlogy.optimization.shape": {
+  "BadShape": {
+   "attrs": [
+    "cost",
+    "record"
+   ],
+   "class": "BadShape"
+  },
+  "ShapeModel": {
+   "attrs": [
+    "mesh",
+    "points",
+    "problem",
+    "quality"
+   ],
+   "class": "ShapeModel"
+  },
+  "ShapePhysics": {
+   "attrs": [
+    "assumes",
+    "moving_work",
+    "name",
+    "solve",
+    "solve_numpy",
+    "total_load"
+   ],
+   "class": "ShapePhysics"
+  },
+  "ShapeStress": {
+   "attrs": [
+    "meaning",
+    "name",
+    "needs",
+    "weights"
+   ],
+   "class": "ShapeStress"
+  },
+  "ShapeVolume": {
+   "attrs": [
+    "meaning",
+    "name",
+    "needs"
+   ],
+   "class": "ShapeVolume"
+  },
+  "motion_field": "motion_field(mesh,moving,still,sliding,stiffen)",
+  "pressure_work": "pressure_work(mesh,facets,side,X,v,degree)",
+  "shape_energy": "shape_energy(mesh,q,D,X,u,v,thickness)",
+  "shape_study": "shape_study(model,loads,objective,constraints,optimizer,options)"
+ },
  "toporlogy.optimization.shell_study": {
   "ShellDomain": {
    "attrs": [
@@ -10684,12 +11001,72 @@
   },
   "ShellPhysics": {
    "attrs": [
+    "assumes",
     "element",
     "name",
     "solve"
    ],
    "class": "ShellPhysics"
   }
+ },
+ "toporlogy.optimization.sizing": {
+  "FAMILIES": "<dict>",
+  "Family": {
+   "attrs": [],
+   "class": "Family"
+  },
+  "FrameFrequency": {
+   "attrs": [
+    "meaning",
+    "name",
+    "needs",
+    "not_the_model"
+   ],
+   "class": "FrameFrequency"
+  },
+  "FrameMass": {
+   "attrs": [
+    "meaning",
+    "name",
+    "needs"
+   ],
+   "class": "FrameMass"
+  },
+  "FrameStress": {
+   "attrs": [
+    "meaning",
+    "name",
+    "needs",
+    "weights"
+   ],
+   "class": "FrameStress"
+  },
+  "SizedFrame": {
+   "attrs": [
+    "changes",
+    "not_the_model",
+    "resize",
+    "sizes",
+    "values"
+   ],
+   "class": "SizedFrame"
+  },
+  "SizedGroup": {
+   "attrs": [
+    "kind"
+   ],
+   "class": "SizedGroup"
+  },
+  "SizingPhysics": {
+   "attrs": [
+    "assumes",
+    "name",
+    "solve",
+    "total_load"
+   ],
+   "class": "SizingPhysics"
+  },
+  "sizing_study": "sizing_study(model,objective,constraints,optimizer,loads,options)"
  },
  "toporlogy.optimization.stacking": {
   "BoundCut": {
@@ -10743,6 +11120,7 @@
   "Criterion": {
    "attrs": [
     "index",
+    "meaning",
     "per_element"
    ],
    "class": "Criterion"
@@ -10758,6 +11136,7 @@
   "FailureIndex": {
    "attrs": [
     "density",
+    "meaning",
     "name",
     "needs",
     "solid_ratio",
@@ -10768,6 +11147,7 @@
   "RelaxedIndex": {
    "attrs": [
     "density",
+    "meaning",
     "name",
     "needs",
     "solid_ratio",
@@ -10778,6 +11158,7 @@
   "VonMises": {
    "attrs": [
     "density",
+    "meaning",
     "name",
     "needs",
     "solid_ratio",
@@ -10844,6 +11225,7 @@
   "CLUSTERINGS": "<tuple>",
   "RealisationField": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "weights"
@@ -10852,6 +11234,7 @@
   },
   "RegionField": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "weights"
@@ -10887,9 +11270,11 @@
  "toporlogy.optimization.study": {
   "Constraint": {
    "attrs": [
+    "factor",
     "g",
     "key",
     "name",
+    "not_the_model",
     "scale"
    ],
    "class": "Constraint"
@@ -10910,7 +11295,9 @@
     "final",
     "kkt_residual",
     "max_violation",
+    "model",
     "objective",
+    "remaining_violation",
     "stationarity",
     "termination"
    ],
@@ -10980,6 +11367,7 @@
  "toporlogy.optimization.thermal": {
   "MeanTemperature": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -10987,6 +11375,7 @@
   },
   "TemperatureRatio": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "weights"
@@ -10995,6 +11384,7 @@
   },
   "ThermalCompliance": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -11005,6 +11395,7 @@
  "toporlogy.optimization.transient": {
   "DynamicCompliance": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -11012,6 +11403,7 @@
   },
   "TransientThermalCompliance": {
    "attrs": [
+    "meaning",
     "name",
     "needs"
    ],
@@ -11091,6 +11483,7 @@
   },
   "ScenarioCompliance": {
    "attrs": [
+    "meaning",
     "name",
     "needs",
     "scenario_values"
@@ -11168,6 +11561,7 @@
    "attrs": [
     "beta",
     "finished",
+    "limit_of",
     "reset",
     "state",
     "update"
@@ -11192,6 +11586,7 @@
   "InterpolationContinuation": {
    "attrs": [
     "finished",
+    "limit_of",
     "reset",
     "state",
     "update"
@@ -11246,6 +11641,7 @@
   "Schedule": {
    "attrs": [
     "finished",
+    "limit_of",
     "reset",
     "state",
     "update"
@@ -11357,6 +11753,7 @@
    "attrs": [
     "beta",
     "finished",
+    "limit_of",
     "reset",
     "state",
     "update"
@@ -11366,6 +11763,7 @@
   "InterpolationContinuation": {
    "attrs": [
     "finished",
+    "limit_of",
     "reset",
     "state",
     "update"
@@ -11375,6 +11773,7 @@
   "Schedule": {
    "attrs": [
     "finished",
+    "limit_of",
     "reset",
     "state",
     "update"

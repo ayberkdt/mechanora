@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimization_reliability__weighted",
+ "summary": "References ---------- .. [melchers_1989] R. E. Melchers (1989). Importance sampling in structural systems. Structural Safety 6(1):3-10. doi:10.1016/0167-4730(89)90003-9. .. [hesterberg_1995] T. Hester",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.reliability._weighted"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-MELCHERS-1989",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "sampling around the design points; a tenth of the draws from the distribution itself; not read; reading: not read"
+  },
+  {
+   "reference_id": "REF-HESTERBERG-1995",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "sampling around the design points; a tenth of the draws from the distribution itself; not read; reading: not read"
+  }
+ ]
+}

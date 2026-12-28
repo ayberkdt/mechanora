@@ -411,14 +411,14 @@ flowchart LR
   A06["A06 Acoustic and vibroacoustic design responses"]:::none
   D07["D07 Generalized vibration responses for design"]:::done
   H06["H06 Thermal/FSI design response and thermal fatigue"]:::partly
-  O01["O01 Unified response and derivative contract"]:::partly
+  O01["O01 Unified response and derivative contract"]:::done
   E07["E07 Aeroelastic design and composite tailoring"]:::none
-  O02["O02 Size, shape and multi-material design"]:::partly
+  O02["O02 Size, shape and multi-material design"]:::done
   O03["O03 General mesh black-white topology and manufacturing"]:::partly
   O04["O04 Strength, buckling, fatigue and nonlinear limit responses"]:::partly
   O05["O05 Dynamic, acoustic and coupled design orchestration"]:::partly
-  O06["O06 Robust, reliability and uncertainty-aware optimization"]:::partly
-  O07["O07 Optimizer convergence, feasibility and independent evaluation"]:::partly
+  O06["O06 Robust, reliability and uncertainty-aware optimization"]:::done
+  O07["O07 Optimizer convergence, feasibility and independent evaluation"]:::done
   V07["V07 Scientific claim and regression release audit"]:::done
   V08["V08 Integrated demonstrators and validation freeze"]:::none
   classDef done fill:#1f6f4a,color:#ffffff,stroke:#1f6f4a

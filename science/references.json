@@ -2406,6 +2406,28 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-HASOFER-LIND-1974",
+  "aliases": [
+   "hasofer_lind_1974"
+  ],
+  "kind": "other",
+  "title": "Exact and invariant second-moment code format",
+  "authors": [
+   "A. M. Hasofer",
+   "N. C. Lind"
+  ],
+  "year": 1974,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-HE-HUTCHINSON-2000",
   "aliases": [
    "he_hutchinson_2000"
@@ -2442,6 +2464,29 @@
   "year": 1882,
   "edition": null,
   "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HESTERBERG-1995",
+  "aliases": [
+   "hesterberg_1995"
+  ],
+  "kind": "article",
+  "title": "Weighted average importance sampling and defensive mixture distributions",
+  "authors": [
+   "T. Hesterberg"
+  ],
+  "year": 1995,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1080/00401706.1995.10484303"
+  },
   "license": null,
   "bibliographic_check": {
    "status": "unchecked",
@@ -3836,6 +3881,29 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-MELCHERS-1989",
+  "aliases": [
+   "melchers_1989"
+  ],
+  "kind": "article",
+  "title": "Importance sampling in structural systems",
+  "authors": [
+   "R. E. Melchers"
+  ],
+  "year": 1989,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/0167-4730(89)90003-9"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-MICHELL-1904",
   "aliases": [
    "michell_1904"
@@ -4367,6 +4435,30 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-RACKWITZ-FIESSLER-1978",
+  "aliases": [
+   "rackwitz_fiessler_1978"
+  ],
+  "kind": "article",
+  "title": "Structural reliability under combined random load sequences",
+  "authors": [
+   "R. Rackwitz",
+   "B. Fiessler"
+  ],
+  "year": 1978,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/0045-7949(78)90046-9"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-REUSS-1929",
   "aliases": [
    "reuss_1929"
@@ -4424,6 +4516,29 @@
   "edition": null,
   "identifiers": {
    "doi": "10.1115/1.3601206"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-RIDDERS-1982",
+  "aliases": [
+   "ridders_1982"
+  ],
+  "kind": "article",
+  "title": "Accurate computation of F'(x) and F'(x)F''(x)",
+  "authors": [
+   "C. J. F. Ridders"
+  ],
+  "year": 1982,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/S0141-1195(82)80057-0"
   },
   "license": null,
   "bibliographic_check": {
@@ -5556,6 +5671,31 @@
   "edition": null,
   "identifiers": {
    "doi": "10.1177/002199837100500106"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TU-1999",
+  "aliases": [
+   "tu_1999"
+  ],
+  "kind": "article",
+  "title": "A new study on reliability-based design optimization",
+  "authors": [
+   "J. Tu",
+   "K. K. Choi",
+   "Y. H. Park"
+  ],
+  "year": 1999,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1115/1.2829499"
   },
   "license": null,
   "bibliographic_check": {

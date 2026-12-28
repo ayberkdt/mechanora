@@ -2586,6 +2586,116 @@
    "resolution": "eşit ağlarda %0,15; iki ağın limitinde %0,17 ve %0,65 (LP9, kör değil)",
    "record": "docs/foundations/prereg/FD_L06_heated_laminates.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_response_contract.py::test_rc1_energy_as_registered",
+   "kind": "pre-registered check failed",
+   "model_backend": "doğrusal elastik konsol, Q9, L/h = 20",
+   "reason": "kayıtlı sınır 1e-10, ölçülen 3,4e-10: ince kirişin koşul sayısından gelen yuvarlama. L/h = 4 iken sınırın altında (RC1b)",
+   "risk": "low",
+   "resolution": "RC1b geçiyor",
+   "record": "docs/foundations/prereg/FD_O01_responses.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_optimality.py::test_op1_an_exact_optimum[oc]",
+   "kind": "pre-registered check failed",
+   "model_backend": "OC, kapalı çözümü olan dışbükey örnek",
+   "reason": "kayıtlı sınır 1e-5, ölçülen 3,0e-5: kısıtın kalan payı amaca birinci mertebede giriyor; artık 1e-4 iken beklenen büyüklük",
+   "risk": "low",
+   "resolution": "OP1b geçiyor",
+   "record": "docs/foundations/prereg/FD_O07_optimality.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_optimality.py::test_op1_an_exact_optimum[simpl]",
+   "kind": "pre-registered check failed",
+   "model_backend": "SiMPL, kapalı çözümü olan dışbükey örnek",
+   "reason": "2000 adımda en iyi değerin %0,6 üstünde ve `kkt` ile durmuyor; yakınsamadığını kendisi söylüyor",
+   "risk": "low",
+   "resolution": "OP1b geçiyor; bu tür problemde MMA ya da GCMMA kullanılmalı",
+   "record": "docs/foundations/prereg/FD_O07_optimality.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_optimality.py::test_op8_a_front_with_mma",
+   "kind": "pre-registered check failed",
+   "model_backend": "MMA, iki yük durumlu levhanın ödünleşim eğrisi",
+   "reason": "iki noktada artık 2000 adım sonunda 0,009 ve 0,012: MMA kutunun içindeki en iyi noktanın çevresinde salınıyor (bilinen sınırlama)",
+   "risk": "low",
+   "resolution": "GCMMA ile OP8b geçiyor",
+   "record": "docs/foundations/prereg/FD_O07_optimality.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_optimality.py::test_op9_no_unit",
+   "kind": "pre-registered check failed",
+   "model_backend": "MMA, amacın ölçeği 1e5 kat",
+   "reason": "x en çok 9,4e-6 oynuyor (sınır 1e-6): alt problemin ikilisi sonlu hassasiyette çözülüyor",
+   "risk": "low",
+   "resolution": "adım sayısı aynı, amaç 1e-8 aynı (OP9b)",
+   "record": "docs/foundations/prereg/FD_O07_optimality.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_reliability.py::test_rb9_each_is_best_in_its_own_measure",
+   "kind": "pre-registered check failed",
+   "model_backend": "ortalama, ortalama + 2 sapma ve CVaR için SIMP tasarımları",
+   "reason": "ortalama için bulunan tasarım, yeni çekilişlerde CVaR tasarımından %0,7 geride (sınır %0,5): başka bir yerel en iyi",
+   "risk": "low",
+   "resolution": "dışbükey hâlde RB9b geçiyor",
+   "record": "docs/foundations/prereg/FD_O06_reliability.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shape_and_sizes.py::test_sh4_the_hole_of_even_stress[SH4]",
+   "kind": "pre-registered check failed",
+   "model_backend": "iki yönde çekilen levhada deliğin biçimi, altı kosinüs",
+   "reason": "kenar gerilmesi %4,07 eşit (sınır %4): elips altı kosinüse sığmıyor",
+   "risk": "low",
+   "resolution": "sekiz kosinüs ve yarı boy hücrelerle %0,9 (SH4c)",
+   "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shape_and_sizes.py::test_sh4_the_hole_of_even_stress[SH4b]",
+   "kind": "pre-registered check failed",
+   "model_backend": "aynı delik, daha küçük artık",
+   "reason": "artığı küçültmek bir şey değiştirmedi (%4,08, sınır %1,5): neden terim sayısı",
+   "risk": "low",
+   "resolution": "SH4c geçiyor",
+   "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shape_and_sizes.py::test_sh5_lame[SH5-inner]",
+   "kind": "pre-registered check failed",
+   "model_backend": "iç basınçlı silindirde en ince duvar, altı hücre",
+   "reason": "iç yarıçap 1,0005e-3 yanlış (sınır 1e-3): gerilmenin ağ hatası",
+   "risk": "low",
+   "resolution": "24 hücreyle 9e-5, mertebe 1,8 (SH5c)",
+   "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shape_and_sizes.py::test_sh5_lame[SH5b-outer]",
+   "kind": "pre-registered check failed",
+   "model_backend": "iç basınçlı silindirde en ince duvar, on iki hücre",
+   "reason": "3,2e-4 (sınır 1e-4): sınır, gerilmenin mertebesine göre fazla sıkı seçilmişti",
+   "risk": "low",
+   "resolution": "24 hücreyle 9e-5, mertebe 1,8 (SH5c)",
+   "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shape_and_sizes.py::test_sh5_lame[SH5b-inner]",
+   "kind": "pre-registered check failed",
+   "model_backend": "iç basınçlı silindirde en ince duvar, on iki hücre",
+   "reason": "3,2e-4 (sınır 1e-4): sınır, gerilmenin mertebesine göre fazla sıkı seçilmişti",
+   "risk": "low",
+   "resolution": "24 hücreyle 9e-5, mertebe 1,8 (SH5c)",
+   "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+   "slow": false
   }
  ],
  "skips": [

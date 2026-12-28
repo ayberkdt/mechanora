@@ -166,3 +166,15 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | [H04](../foundations/prereg/FD_H04_self_heating.md) | `HistoryProblem.step(stability=True)`, `AdiabaticPerzyna` | bütün yer değiştirmeleri verilmiş parçada ve akma yüzeyinin tam üstündeki noktada hata veriyordu | düzeltildi |
 | [L06](../foundations/prereg/FD_L06_heated_laminates.md) | `LaminatedShell.modes(N=…)` | verilen zar kuvvetleri altında titreşim; burkulmuşsa eksi ω | ısıl ön gerilme |
 | [L06](../foundations/prereg/FD_L06_heated_laminates.md) | `FrequencyRatio(under=…)`, `membrane_forces`; laminat dosyasında `frequency: under` | yük durumlarının ön gerilmesi altında frekans, türevleriyle | sıcak ya da soğuk panelin tasarımı |
+| [O01](../foundations/prereg/FD_O01_responses.md) | `Study.evaluate` | amacı ya da kısıtı tasarıma bağlı olmayan (kopmuş) yanıtta sıfır türev yerine `DerivativeRefused` | sıfır türev "yakınsadı" dedirtiyordu |
+| [O01](../foundations/prereg/FD_O01_responses.md) | kontrol noktaları | modelin özeti yazılıyor; başka modelinki reddediliyor, özeti olmayan eski dosyada uyarı | başka yükle yazılmış kontrol noktası sürdürülebiliyordu |
+| [O01](../foundations/prereg/FD_O01_responses.md) | `optimization.contract` (yeni), `Meaning`, `Functional(meaning=)` | yanıtın büyüklüğü, türevi, varsayımları; `summary.json` ve raporda | birim ve geçerlilik veri olarak taşınsın |
+| [O01](../foundations/prereg/FD_O01_responses.md) | dosya | birimler malzeme tablolarının içinde de (`material.phases: "70 GPa"`); `supports: []` akış ve ısı batağı problemlerinde kabul; `validate --derivatives` | çözülmüş dosya yeniden okunabilsin |
+| [O01](../foundations/prereg/FD_O01_responses.md) | `MinEigenvalueKS` | verilen ölçeği koruyor | ölçek ilk değerle eziliyordu |
+| [O07](../foundations/prereg/FD_O07_optimality.md) | `Study.run(kkt_tol=)`, `run.kkt_tol` | birinci mertebe artığıyla durma; bitişler `kkt`, `infeasible`, `no_step`; durum "constraints cannot be met together" | küçük adım, en iyi demek değil |
+| [O07](../foundations/prereg/FD_O07_optimality.md) | OC | tek ama azalan bir kısıt artık reddediliyor | yanlış köşeye gidiyordu |
+| [O07](../foundations/prereg/FD_O07_optimality.md) | `kkt_estimate` | ölçek olarak amacın büyüklüğü (|f0|/n) de kullanılıyor, daha büyükse | düz bir amacın artığı şişiyordu |
+| [O07](../foundations/prereg/FD_O07_optimality.md) | `convex_bounds`, `compare_starts`, `study_front` | yeni | kanıtlı alt sınır, başlangıçların karşılaştırılması, ödünleşim eğrisi |
+| [O06](../foundations/prereg/FD_O06_reliability.md) | `optimization.reliability` (yeni); yanıt `reliability`, adım `reliability_check` | aşılma olasılığı kısıtı ve yeni çekilişlerle sınama | olasılık kısıtı yoktu |
+| [O02](../foundations/prereg/FD_O02_shape_and_sizes.md) | `optimization.shape`, `optimization.sizing` (yeni); `Frame.resize`, `Frame.change_of_members` | dış çizgi ve kesit ölçüleri tasarım değişkeni | yalnız Python |
+| [O02](../foundations/prereg/FD_O02_shape_and_sizes.md) | `EvalContext.loads` | verilen ve tasarımla giden yükler tek yerde | ağırlık ve hareket eden yüzeydeki basınç esnekliğe girsin |

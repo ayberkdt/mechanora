@@ -1768,9 +1768,13 @@
    "not_shown": "A linear buckling factor is not a collapse load. No other program was compared. The design runs show that the pieces work together, not that a design is the best one.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.optimization.mesh_responses is not the code of the confirmed run",
+    "toporlogy.optimization.stress is not the code of the confirmed run",
+    "toporlogy.fem.modal is not the code of the confirmed run"
+   ]
   },
   {
    "id": "derivative_events",
@@ -1899,9 +1903,11 @@
    "not_shown": "The mass of a made part: weighing is not replaced. Products of inertia of thin coatings, liquids that move.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.optimization.mass_responses is not the code of the confirmed run"
+   ]
   },
   {
    "id": "free_rotation",
@@ -2034,9 +2040,11 @@
    "not_shown": "Large deformations together with a large rotation. The effective mass of grid models was wrong before this work (+1.68 % on the coarsest mesh).",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.free_body is not the code of the confirmed run"
+   ]
   },
   {
    "id": "counted_modes",
@@ -2197,9 +2205,11 @@
    "not_shown": "One example for the second half of the statement; it depends on the band. Local optima are not excluded.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.optimization.band is not the code of the confirmed run"
+   ]
   },
   {
    "id": "linear_transients",
@@ -2562,9 +2572,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.optimization.band_gap is not the code of the confirmed run"
+   ]
   },
   {
    "id": "gap_of_a_medium_of_pixels",
@@ -2703,9 +2715,11 @@
    "not_shown": "The search is a heuristic; the proof comes at the end (gap_of_a_medium_of_pixels). That such designs are better, and not only more honest, is a matter of statistics: research/01_certified_band_gaps/RESULTS.md, E4.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.optimization.band_gap is not the code of the confirmed run"
+   ]
   },
   {
    "id": "response_of_a_part",
@@ -3696,6 +3710,311 @@
     "no confirmed run of toporlogy.fem.mesh.vibroacoustics",
     "no result of tests/toporlogy/test_wet_structures.py::test_va9_one_wall_and_two_walls",
     "no result of tests/toporlogy/test_wet_structures.py::test_va11_a_piston_in_a_wall"
+   ]
+  },
+  {
+   "id": "declared_derivatives",
+   "statement": "Every response of a design study says what it is, where its derivative is missing and what it takes for granted; the derivatives agree with extrapolated differences, and a result belongs to the model that made it.",
+   "equation": "|D_h f - df/dx d| -> 0 with h^2",
+   "written_in": "docs/foundations/prereg/FD_O01_responses.md",
+   "assumptions": [
+    "linear_elastic",
+    "small_displacements",
+    "steady_heat",
+    "steady_flow",
+    "grey_is_made_up"
+   ],
+   "code": [
+    "toporlogy.optimization.contract",
+    "toporlogy.optimization.responses",
+    "toporlogy.optimization.study"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_response_contract.py::test_rc2_heat_through_a_wall",
+     "kind": "analytic",
+     "shows": "thermal compliance of three layers and its derivatives by their conductivities, relative",
+     "number": "1e-11",
+     "record": "docs/foundations/prereg/FD_O01_responses.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_response_contract.py::test_rc3_coupled_physics",
+     "kind": "gradient",
+     "shows": "heat and load, a cooled plate, a finned radiator: largest error of a directional derivative",
+     "number": "8e-10",
+     "record": "docs/foundations/prereg/FD_O01_responses.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_response_contract.py::test_rc10_against_another_optimizer",
+     "kind": "external_solver",
+     "shows": "a convex sheet of eight thicknesses against SciPy's SLSQP with differences",
+     "number": "2.3e-10",
+     "record": "docs/foundations/prereg/FD_O01_responses.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_response_contract.py::test_rc7_dimensions_as_declared",
+     "kind": "internal_oracle",
+     "shows": "values in three systems of units against the declared dimension",
+     "number": "1e-13",
+     "record": "docs/foundations/prereg/FD_O01_responses.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "responses of design studies on grids, meshes, laminates and frames",
+   "not_shown": "Kinks are announced, not differentiated. That a gradient is right does not make the response the right one for a part.",
+   "sources": [],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.optimization.contract",
+    "no confirmed run of toporlogy.optimization.responses",
+    "no confirmed run of toporlogy.optimization.study",
+    "no result of tests/toporlogy/test_response_contract.py::test_rc2_heat_through_a_wall",
+    "no result of tests/toporlogy/test_response_contract.py::test_rc3_coupled_physics",
+    "no result of tests/toporlogy/test_response_contract.py::test_rc10_against_another_optimizer",
+    "no result of tests/toporlogy/test_response_contract.py::test_rc7_dimensions_as_declared"
+   ]
+  },
+  {
+   "id": "optimum_and_its_bound",
+   "statement": "With a first-order residual as the criterion a run stops at a stationary point; for a convex problem a lower bound of the objective and of the violation is proved from the gradients of the last design.",
+   "equation": "f(x) >= f(x0) + df(x0) (x - x0)",
+   "written_in": "docs/foundations/prereg/FD_O07_optimality.md",
+   "assumptions": [
+    "linear_elastic",
+    "small_displacements",
+    "convex_problem"
+   ],
+   "code": [
+    "toporlogy.optimization.diagnostics",
+    "toporlogy.optimization.study"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_optimality.py::test_op1_an_exact_optimum",
+     "kind": "analytic",
+     "shows": "least weighted sum of reciprocals, forty variables, relative to the closed form",
+     "number": "1.8e-11",
+     "record": "docs/foundations/prereg/FD_O07_optimality.md",
+     "cases": [
+      "mma"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_optimality.py::test_op1b_what_it_says_is_true",
+     "kind": "analytic",
+     "shows": "four optimizers: where one says that it converged, relative to the closed form",
+     "number": "1e-4",
+     "record": "docs/foundations/prereg/FD_O07_optimality.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_optimality.py::test_op2_a_convex_sheet",
+     "kind": "internal_oracle",
+     "shows": "a sheet of variable thickness, four optimizers: largest distance to the proved bound",
+     "number": "4.1e-5",
+     "record": "docs/foundations/prereg/FD_O07_optimality.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_optimality.py::test_op5_constraints_that_exclude_each_other",
+     "kind": "internal_oracle",
+     "shows": "two constraints that exclude each other: proved bound of the violation, for 0.218 by bisection",
+     "number": "0.210",
+     "record": "docs/foundations/prereg/FD_O07_optimality.md",
+     "cases": [
+      "0.7"
+     ],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "smooth problems; the bounds hold for convex ones only",
+   "not_shown": "For a problem that is not convex (penalised densities) a stationary point is one of many.",
+   "sources": [],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.optimization.diagnostics",
+    "no confirmed run of toporlogy.optimization.study",
+    "no result of tests/toporlogy/test_optimality.py::test_op1_an_exact_optimum[mma]",
+    "no result of tests/toporlogy/test_optimality.py::test_op1b_what_it_says_is_true",
+    "no result of tests/toporlogy/test_optimality.py::test_op2_a_convex_sheet",
+    "no result of tests/toporlogy/test_optimality.py::test_op5_constraints_that_exclude_each_other[0.7]"
+   ]
+  },
+  {
+   "id": "design_for_a_failure_probability",
+   "statement": "A design can be asked to miss a limit with a given probability at most; the returned design is tested with draws it has not seen, and too few draws give no verdict.",
+   "equation": "P(g(xi) > 0) ~ Phi(-beta), beta = min |z| for g = 0",
+   "written_in": "docs/foundations/prereg/FD_O06_reliability.md",
+   "assumptions": [
+    "linear_elastic",
+    "small_displacements",
+    "known_distributions",
+    "grey_is_made_up"
+   ],
+   "code": [
+    "toporlogy.optimization.reliability"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_reliability.py::test_rb1_rb3_two_normal_numbers",
+     "kind": "analytic",
+     "shows": "strength minus load, normal, correlated: distance and place of the most likely failure",
+     "number": "1e-15",
+     "record": "docs/foundations/prereg/FD_O06_reliability.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_reliability.py::test_rb1_a_rare_failure",
+     "kind": "analytic",
+     "shows": "a probability of 1e-6 from 20 000 weighted draws, per cent",
+     "number": "1.7",
+     "record": "docs/foundations/prereg/FD_O06_reliability.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_reliability.py::test_rb6_derivative",
+     "kind": "gradient",
+     "shows": "derivative by the design under random loads, stiffness and strength",
+     "number": "1e-6",
+     "record": "docs/foundations/prereg/FD_O06_reliability.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_reliability.py::test_rb8_the_intervals_cover",
+     "kind": "analytic",
+     "shows": "of 100 repetitions, intervals of 95 % that contain the value",
+     "number": "95",
+     "record": "docs/foundations/prereg/FD_O06_reliability.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "linear parts under load cases with random factors",
+   "not_shown": "The probability is that of the given distributions. Their tails are an assumption; tests of parts rarely reach them.",
+   "sources": [],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.optimization.reliability",
+    "no result of tests/toporlogy/test_reliability.py::test_rb1_rb3_two_normal_numbers",
+    "no result of tests/toporlogy/test_reliability.py::test_rb1_a_rare_failure",
+    "no result of tests/toporlogy/test_reliability.py::test_rb6_derivative",
+    "no result of tests/toporlogy/test_reliability.py::test_rb8_the_intervals_cover"
+   ]
+  },
+  {
+   "id": "outline_and_sections_as_a_design",
+   "statement": "The outline of a part and the sizes of the sections of a frame can be designed; the derivatives are those of the discrete problem, and a design with folded cells is refused.",
+   "equation": "X(p) = X0 + sum p_i V_i",
+   "written_in": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+   "assumptions": [
+    "linear_elastic",
+    "small_displacements"
+   ],
+   "code": [
+    "toporlogy.optimization.shape",
+    "toporlogy.optimization.sizing",
+    "toporlogy.fem.frame"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_shape_and_sizes.py::test_sz4_the_cantilever_of_svanberg",
+     "kind": "analytic",
+     "shows": "least weight of five hollow squares for a tip displacement, relative to the closed form",
+     "number": "4e-12",
+     "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_shape_and_sizes.py::test_sh4_the_hole_of_even_stress",
+     "kind": "analytic",
+     "shows": "a hole in a sheet pulled 2 : 1, from a circle: ratio of the axes for 2",
+     "number": "1.997",
+     "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+     "cases": [
+      "SH4c"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_shape_and_sizes.py::test_sh5c_the_miss_is_that_of_the_mesh",
+     "kind": "analytic",
+     "shows": "thinnest wall of a cylinder under pressure against Lame's formula, 24 cells",
+     "number": "9.2e-5",
+     "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_shape_and_sizes.py::test_sh2_derivatives",
+     "kind": "gradient",
+     "shows": "compliance, displacement, volume and stress of moving meshes, five elements",
+     "number": "1e-10",
+     "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_shape_and_sizes.py::test_sz6_a_frequency",
+     "kind": "external_solver",
+     "shows": "lightest frame for a frequency against SciPy's SLSQP with differences",
+     "number": "1e-10",
+     "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "linear parts and frames; pressure on moving faces, weight and loads along members",
+   "not_shown": "A stress limit on a moving outline is as good as the mesh beside it; the returned part has to be meshed anew and calculated again.",
+   "sources": [],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.optimization.shape",
+    "no confirmed run of toporlogy.optimization.sizing",
+    "no confirmed run of toporlogy.fem.frame",
+    "no result of tests/toporlogy/test_shape_and_sizes.py::test_sz4_the_cantilever_of_svanberg",
+    "no result of tests/toporlogy/test_shape_and_sizes.py::test_sh4_the_hole_of_even_stress[SH4c]",
+    "no result of tests/toporlogy/test_shape_and_sizes.py::test_sh5c_the_miss_is_that_of_the_mesh",
+    "no result of tests/toporlogy/test_shape_and_sizes.py::test_sh2_derivatives",
+    "no result of tests/toporlogy/test_shape_and_sizes.py::test_sz6_a_frequency"
    ]
   },
   {
@@ -4829,9 +5148,12 @@
    "not_shown": "The distributions are statements of the file, and none was measured. Rare events need many draws; one in a thousand needs 3688 without a miss.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.configuration.scatter_section is not the code of the confirmed run",
+    "toporlogy.optimization.uq is not the code of the confirmed run"
+   ]
   },
   {
    "id": "order_and_budget",
@@ -5217,7 +5539,14 @@
    "label": "NOT VERIFIED",
    "reasons": [
     "toporlogy.fem.interface_map is not the code of the confirmed run",
-    "toporlogy.fem.mesh.mortar is not the code of the confirmed run"
+    "toporlogy.fem.mesh.mortar is not the code of the confirmed run",
+    "tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T3] is not the test of the confirmed run",
+    "tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T6] is not the test of the confirmed run",
+    "tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[Q4] is not the test of the confirmed run",
+    "tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[Q9] is not the test of the confirmed run",
+    "tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T4] is not the test of the confirmed run",
+    "tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[T10] is not the test of the confirmed run",
+    "tests/toporlogy/test_interface_map.py::test_im1_im2_work_and_rigid_motions[H8] is not the test of the confirmed run"
    ]
   },
   {

@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 3 |
-| PARTIAL | bir bölümü var | 56 | 8 |
+| PARTIAL | bir bölümü var | 56 | 4 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 73 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 77 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -23,10 +23,10 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
 | G3 | dinamik ve ölçek | 21 / 21 | açık |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 15 / 15 | açık |
-| G5 | tasarım | 1 / 11 | kapalı |
+| G5 | tasarım | 5 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: A06, H06, O01.
+Önkoşulları bitmiş işler, planın sırasıyla: A06, H06, E07, O03, O04.
 
 ## Denetimde koşulan iddialar
 
@@ -959,27 +959,32 @@ G5 · **PARTIAL** · önkoşul: H02, H04, F03, S07
 
 ## WP11 — Structural Design Optimization
 
-7 PARTIAL.
+3 PARTIAL, 4 EXISTING_VERIFIED.
 
 ### O01 — Unified response and derivative contract
 
-G5 · **PARTIAL** · önkoşul: C01, S07, V02
+G5 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C01, S07, V02
 
-- **Var:** Tek `Response` arayüzü, yanıtların cebiri, sonlu fark ve Taylor denetimi, eşlenikli örtük türev, tekil yerlerin tanınması.
-- **Eksik:** yanıtın birimi ve geçerliliği veri olarak taşınmıyor; model özeti yok.
-- Kod: `optimization/responses.py`, `optimization/compose.py`, `optimization/implicit.py`, `optimization/events.py`
-- Test: `test_gradients.py`, `test_taylor_remainder.py`, `test_compose.py`, `test_implicit.py`, `test_events.py`
-- İddia: `derivative_events`
+- **Var:** `Meaning` (büyüklük, türev, yer, varsayım); `describe_responses`, `check_responses`, `confirm_result`, `model_digest`; `toporlogy validate DOSYA --derivatives`; özet ve raporda birim, model özeti, varsayımlar.
+- **Eksik:** kırık noktalarda optimizatörün kullanabileceği altgradyan kümesi yok (planın sınırı).
+- **Bu programda:** Her yanıt ne olduğunu söylüyor: büyüklüğü (birim ondan çıkıyor), türevi, türevin nerede olmadığı, varsayımları. 71 yanıt sınıfı ve 14 fizik beyanlı; 13 yanıtın boyutu üç birim düzeninde 1e-13. Türevler uzatılmış farklarla: basit hallerde 1e-6, ısı ve akışla birlikte 1e-5 sınırının altında (ölçülen en çok 8e-10); katmanlı kiriş −%0,09 ve −%0,2, ısı duvarı 1e-11. Modelin özeti: başka yük, malzeme, mesnet ya da sınırla yazılmış sonuç ve kontrol noktası reddediliyor. İki eski açık bulundu ve kapandı: türevi kopmuş bir amaç “yakınsadı” diyordu, başka modelin kontrol noktası sessizce sürdürülüyordu. Kaçan sınır: ince kirişte enerji eşitliği 3,4e-10 (sınır 1e-10) Karar: PASS.
+- Dilim: [FD_O01_responses](../foundations/prereg/FD_O01_responses.md)
+- Kod: `optimization/contract.py:check_responses`, `optimization/contract.py:model_digest`, `optimization/contract.py:confirm_result`, `optimization/responses.py:Meaning`, `optimization/compose.py`, `optimization/implicit.py`, `optimization/events.py`, `optimization/checkpoint.py`
+- Test: `test_response_contract.py`, `test_gradients.py`, `test_taylor_remainder.py`, `test_compose.py`, `test_implicit.py`, `test_events.py`, `test_checkpoint.py`
+- İddia: `declared_derivatives`, `derivative_events`
 - Eski dilimler: SC4
 
 ### O02 — Size, shape and multi-material design
 
-G5 · **PARTIAL** · önkoşul: O01, C05, M06
+G5 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: O01, C05, M06
 
-- **Var:** Katman kalınlığı ve açısı, çok fazlı malzeme, lif yönü.
-- **Eksik:** biçim (shape) tasarımı ve kesit ölçüleri yok.
-- Kod: `optimization/laminate_design.py`, `design/phases.py`, `design/orientation.py`
-- Test: `test_laminate_study.py`, `test_multi_material.py`, `test_material_design.py`
+- **Var:** `shape_study`, `ShapeModel`, `motion_field`, `ShapeStress`, `ShapeVolume`; `sizing_study`, `SizedFrame`, `SizedGroup`, `FrameStress`, `FrameFrequency`; ayrıca katman kalınlığı ve açısı, çok fazlı malzeme, lif yönü.
+- **Eksik:** dosyadan biçim ve kesit tasarımı yok (yalnız Python); profil listesinden seçim yok.
+- **Bu programda:** Parçanın dış çizgisi ve çerçeve kesitlerinin ölçüleri artık tasarım değişkeni. Biçim: iki yönde çekilen levhada daire delik elipse dönüyor (a/b = 1,997, kuram 2), kenar gerilmesi 2,999 (kuram 3); iç basınçlı silindirde duvar Lamé'nin değerine 24 hücreyle 9e-5; sonuç yeniden ağlanınca enerji 1,8e-7, en büyük gerilme 3,046. Türevler 1e-10. Hücreleri katlayan tasarım reddediliyor. Kesitler: Svanberg'in konsolu 1,340 ve kapalı çözüme 4e-12; gerilme sınırındaki kademeli konsol 5e-8; frekans için en hafif çerçeve SLSQP'ye 1e-10. Kaçan sınırlar: kayıtlı ağda kenar gerilmesi %4,07 eşit (sınır %4), iç yarıçap 1,0005e-3 (sınır 1e-3); ağ ve terim sayısı hatası, incelince kapanıyor Karar: PASS.
+- Dilim: [FD_O02_shape_and_sizes](../foundations/prereg/FD_O02_shape_and_sizes.md)
+- Kod: `optimization/shape.py:shape_study`, `optimization/shape.py:ShapeModel`, `optimization/shape.py:motion_field`, `optimization/sizing.py:sizing_study`, `optimization/sizing.py:SizedFrame`, `fem/frame.py:Frame`, `optimization/laminate_design.py`, `design/phases.py`, `design/orientation.py`
+- Test: `test_shape_and_sizes.py`, `test_frame.py`, `test_laminate_study.py`, `test_multi_material.py`, `test_material_design.py`
+- İddia: `outline_and_sections_as_a_design`
 - Eski dilimler: SD2
 
 ### O03 — General mesh black-white topology and manufacturing
@@ -1017,22 +1022,28 @@ G5 · **PARTIAL** · önkoşul: O01, D07, A06, H06
 
 ### O06 — Robust, reliability and uncertainty-aware optimization
 
-G5 · **PARTIAL** · önkoşul: O01, M07, V06
+G5 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: O01, M07, V06
 
-- **Var:** En kötü hal, ortalama, kuantil ve CVaR; örnekleme, güven aralığı, Sobol.
-- **Eksik:** güvenilirlik (olasılık) kısıtı ve örneklem dışı sınama tek yolda değil.
-- Kod: `optimization/uq.py`, `optimization/robust.py`
-- Test: `test_uq.py`, `test_robust.py`, `test_viscoelastic_uncertain.py`
+- **Var:** `ReliableResponse`, `UncertainLimit`, `design_points`, `failure_probability`, `judge_probability`; dosyada yanıt `reliability` ve adım `reliability_check`; en kötü hal, ortalama, kuantil, CVaR.
+- **Eksik:** ikinci mertebe düzeltme, zamanla yinelenen yük, rastgele biçim yok; Uncertis ile karşılaştırma NOT VERIFIED.
+- **Bu programda:** Güvenilirlik kısıtı: sınırın aşılma olasılığı en çok p. Kapalı çözümlere 1e-15; 1e-6'lık olasılık 20 000 çekilişle %1,7 içinde; birinci mertebenin yarıya ve %0,2'ye düştüğü iki örnek gösteriliyor, bu yüzden dönen tasarım hep yeni çekilişlerle sınanıyor. p = 1e-3 için tasarım %35 ağır ve 0,00097 sıklıkta (0,00096–0,00098) aşıyor; ortalama yüke göre tasarım 0,497. 1000 çekilişte hiç aşım yoksa sonuç “karar verilemez” (üst uç 3,68e-3). Aralıklar 100 tekrarın 95'inde ve 96'sında doğru değeri içeriyor. Kaçan sınır: dışbükey olmayan örnekte ortalama için tasarım %0,7 geride (sınır %0,5), dışbükey hâlde değil Karar: PASS.
+- Dilim: [FD_O06_reliability](../foundations/prereg/FD_O06_reliability.md)
+- Kod: `optimization/reliability.py:ReliableResponse`, `optimization/reliability.py:UncertainLimit`, `optimization/reliability.py:failure_probability`, `optimization/reliability.py:judge_probability`, `optimization/uq.py`, `optimization/robust.py`
+- Test: `test_reliability.py`, `test_uq.py`, `test_robust.py`, `test_viscoelastic_uncertain.py`
+- İddia: `design_for_a_failure_probability`
 - Eski dilimler: laminat_uq
 
 ### O07 — Optimizer convergence, feasibility and independent evaluation
 
-G5 · **PARTIAL** · önkoşul: O01, O03
+G5 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: O01, O03
 
-- **Var:** OC, MMA, GCMMA, SiMPL; optimizatörden bağımsız KKT artığı, uygun olmayanın işaretlenmesi, 0/1 tasarımla adil karşılaştırma, çok başlangıç.
-- **Eksik:** KKT artığı durma ölçütü olarak yalnız viskoelastik yolda; biçilmiş dışbükey problemde 1e-4 hedefi ortak testte değil.
-- Kod: `optimizers/mma.py`, `optimizers/gcmma.py`, `optimization/benchmark.py`, `optimization/pareto.py`
-- Test: `test_mma.py`, `test_gcmma.py`, `test_kkt_estimate.py`, `test_kkt_stop.py`, `test_benchmark.py`, `test_pareto.py`
+- **Var:** `Study.run(kkt_tol=…)`, `convex_bounds` (kanıtlı alt sınır ve en küçük aşım), `compare_starts`, `study_front`; bitiş nedenleri `kkt`, `infeasible`, `no_step`.
+- **Eksik:** dışbükey olmayan problemde bütün uzaydaki en iyi iddiası yok (planın sınırı); ikinci mertebe koşulu sınanmıyor.
+- **Bu programda:** Durma ölçütü artık birinci mertebe artığı olabiliyor (`run.kkt_tol`): biçilmiş dışbükey örnekte dört optimizatör de 1e-4'te duruyor ve kanıtlı alt sınırın en çok 4,1e-5 üstünde. Aynı dosya küçük adım ölçütüyle 0,052 artıkla “bitti” diyordu. Çözümü olmayan problem adıyla söyleniyor ve kalan aşım, mümkün olan en küçüğün (0,218) kanıtlı alt sınırı 0,210 ile veriliyor. Beş başlangıç arasında %3,7 fark; beş noktalı ödünleşim eğrisi sınırın en çok 5,7e-5 üstünde. Kaçan sınırlar: OC 3,0e-5 (sınır 1e-5), SiMPL %0,6, MMA iki noktada 1e-4'e inmiyor, ölçek değişince x 9,4e-6 oynuyor Karar: PASS.
+- Dilim: [FD_O07_optimality](../foundations/prereg/FD_O07_optimality.md)
+- Kod: `optimization/diagnostics.py:convex_bounds`, `optimization/benchmark.py:compare_starts`, `optimization/pareto.py:study_front`, `optimization/study.py`, `optimizers/mma.py`, `optimizers/gcmma.py`, `optimizers/oc.py`
+- Test: `test_optimality.py`, `test_mma.py`, `test_gcmma.py`, `test_kkt_estimate.py`, `test_kkt_stop.py`, `test_benchmark.py`, `test_pareto.py`
+- İddia: `optimum_and_its_bound`
 - Eski dilimler: KS
 
 

@@ -44,7 +44,7 @@ RC10 of `FD_O01_responses.md`: eight thicknesses, MMA against SLSQP 2e-10. Nothi
 | OP8 | a limit that cannot be met | in the list, not feasible, not on the front | |
 | OP9 | objective times 1e5 | the same number of iterations, x to 1e-6 | the residual has no unit |
 | OP10 | bounds of OP1 from 200 random designs, by the linear programs and by the duals | never above the optimum, never above the least violation | they are theorems |
-| OP11 | `run.kkt_tol` in a file; a file that cannot be met | exit 0 and `kkt`; exit 1, "constraints cannot be met together", flag `infeasible` | |
+| OP11 | `run.kkt_tol` in a file; a file that cannot be met | exit 0 and `kkt`; exit 1, "constraints cannot be met together", flag `infeasible` | exit codes of the program |
 
 ## Falsifiers
 
@@ -63,5 +63,32 @@ OP1 expected an objective of second order in the residual. That holds for the st
 | OP1b | the four optimizers: `converged` is said only at `kkt`, and then the objective is right | 1e-4 | the residual allowed |
 | OP5 | second part with a mean square as objective, GCMMA | as registered | |
 | OP8b | OP8 with GCMMA | as registered | MMA is known to swing around optima inside the box |
-| OP9b | objective times 1e5: the same iterations and objective | 1e-8 | |
+| OP9b | objective times 1e5: the same iterations and objective | 1e-8 | two runs with the same steps, rounded differently |
 | OP10 | designs within 1 % of the one with the least violation: the largest violation seen from tangents | above 0.9 of it | near it the bound has to say something |
+
+The reasons of OP11, OP9b were missing in the registered table and were filled in when the slice was closed; no limit was touched.
+
+## Result
+
+Runs: `docs/olcumler/fd_o07_ilk_kosu.txt`, then the corrections and additions above. No limit was changed.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| OP1 | MMA 1.8e-11, GCMMA 2e-9 | met |
+| OP1, OC | 3.0e-5 above the optimum (limit 1e-5): what is left of the weight counts in first order | missed |
+| OP1, SiMPL | after 2000 iterations 0.6 % above it, and says that it has not converged | missed |
+| OP1b | all four: `converged` only with `kkt`, and then right to 1e-4 | met |
+| OP2 | all four `kkt` at 1e-4; at most 4.1e-5 above the bound | met |
+| OP3 | refused by name; OC accepted a single falling constraint before and found the wrong corner | met after a correction of the code |
+| OP4 | without `kkt_tol` the run stopped with a residual of 0.052; with it, never | met |
+| OP5 | `infeasible`; 0.210 of the least violation 0.218 that the bisection finds; at 1.05 `kkt` | met after the correction of the test |
+| OP6 | MMA not converged and says so; GCMMA `kkt` | met |
+| OP7 | five starts, up to 3.7 % apart | met |
+| OP8 | MMA: 0.009 and 0.012 after 2000 iterations | missed |
+| OP8b | GCMMA: five points at most 5.7e-5 above the bound; the weighted sum gives the same two values to 6e-7 | met |
+| OP9 | x differs by 9.4e-6 (limit 1e-6) | missed; OP9b: the same iterations, objective 1e-8 |
+| OP10, OP11 | as said | met after the correction of the test (OP10) |
+
+**Falsifiers.** None spoke.
+
+**State of O07.** The criteria of the plan are met: a scaled residual of 1e-4 on smooth convex problems (four optimizers), problems without a solution are named, and with `kkt_tol` no run stops because its steps are small. Without `kkt_tol` the old criterion is still there; the summary gives the residual in any case.

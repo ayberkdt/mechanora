@@ -32,20 +32,20 @@ The example was run with 40 iterations: 0.000971 (0.000963 to 0.000980) by the w
 | ID | Check | Limit | Reason |
 |---|---|---|---|
 | RB1 | R − S of two normal numbers: distance, most likely point, value at β, against the closed forms | 1e-8 | linear: first order is exact; the derivative of the marginals is a difference |
-| RB1 | the same with P = 1e-6: weighted draws, 20 000 | the exact value within 4 standard errors, which are below 2 % of it | |
+| RB1 | the same with P = 1e-6: weighted draws, 20 000 | the exact value within 4 standard errors, which are below 2 % of it | one chance in 16 000 of a wrong alarm |
 | RB2 | R / S of two lognormal numbers | 1e-6 | linear in the scores; the difference quotient of the marginal |
-| RB3 | RB1 with a correlation of 0.6 | 1e-8 | |
+| RB3 | RB1 with a correlation of 0.6 | 1e-8 | as RB1: linear in the scores |
 | RB4 | ξ² > t of one normal number with mean zero: two points | both found; first order is half of the exact value (1e-6); the weighted draws within 4 standard errors | the case in which one point is not enough |
 | RB5 | \\|z\\|² > r² in five dimensions | first order less than a fiftieth of the exact value; plain and weighted draws within 4 standard errors | curvature: first order must not be believed |
-| RB6 | displacement and compliance of a study with two random loads, stiffness and strength: derivative by the design against Ridders' differences | 1e-6 | |
+| RB6 | displacement and compliance of a study with two random loads, stiffness and strength: derivative by the design against Ridders' differences | 1e-6 | the plan's limit for simple cases |
 | RB6 | displacement under correlated normal loads: G_β against μ·a + β √(aᵀΣa) | 1e-9 | closed form |
 | RB6 | a mirrored design with two mirrored loads: two most likely points | class directional | the kink that the response announces |
-| RB7 | least volume with p = 1e-3 against least volume for the mean loads: failures in 100 000 fresh draws | reliable design: `holds`; design for the mean: more than 0.4 | |
+| RB7 | least volume with p = 1e-3 against least volume for the mean loads: failures in 100 000 fresh draws | reliable design: `holds`; design for the mean: more than 0.4 | half of the draws lie above a mean |
 | RB8 | 0 failures in 1000 draws | upper end 3.68e-3 (1e-2 of it); against 1e-3 `undecided` | (0.025)^(1/1000) |
 | RB8 | 100 independent repetitions of RB1 with P = 0.01: the 95 % intervals contain it | at least 88 for both estimates | binomial, 0.2 % |
 | RB9 | designs for mean, mean + 2 std and CVaR of the compliance over 64 load draws, tested with 4096 other draws | each is the best of the three in its own measure on the fresh draws, or within 0.5 % | the sample a design was made with flatters it |
 | RB10 | `many` against `at` for a displacement, a compliance and a stress ratio | 1e-12 | two ways to the same number |
-| RB11 | the example from the file with 24 × 12 cells: `reliability_check` passes, exit code; with an allowed probability of 1e-3 and the design for 0.05 it fails | exit 0; 1 | |
+| RB11 | the example from the file with 24 × 12 cells: `reliability_check` passes, exit code; with an allowed probability of 1e-3 and the design for 0.05 it fails | exit 0; 1 | exit codes of the program |
 | RB12 | a random stiffness on a stress, two parameters for one case, a limit of zero, an unknown case, a wrong distribution, combinations | errors that name them | |
 
 ## Falsifiers
@@ -68,3 +68,27 @@ The first run took ten minutes: SciPy builds a distribution object for every qua
 |---|---|---|---|
 | RB9b | RB9 with p = 1 (convex: a mean and a CVaR of convex functions are convex) and GCMMA to a first-order residual of 2e-3 | 0.2 % | what is left is the difference between 64 draws and all of them |
 | RB13 | marginals of five distributions with two correlations against `ParameterSpace.transform` at 400 points; slopes against differences; 9 and 12 standard deviations out against the closed form | 1e-9; 1e-7; 1e-9 | the same distributions in another writing |
+
+The reasons of RB1, RB3, RB6, RB7, RB11 were missing in the registered table and were filled in when the slice was closed; no limit was touched.
+
+## Result
+
+Runs: `docs/olcumler/fd_o06_ilk_kosu.txt`, then the corrections and additions above. No limit was changed.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| RB1, RB2, RB3 | closed forms to 1e-15 (the derivative of a marginal 1e-9) | met |
+| RB1, rare | 1e-6 within 1.7 % with 20 000 draws | met |
+| RB4 | both points; first order gives half | met |
+| RB5 | first order is 0.2 % of the exact value; both estimates within 4 standard errors | met |
+| RB6 | below 1e-6; the closed form below 1e-9; directional | met |
+| RB7 | the design for p = 1e-3 weighs 35 % more and fails 0.00097 of the times (0.00096 to 0.00098); the design for the mean loads 0.497 | met after the correction of the test |
+| RB8 | 3.68e-3, `undecided`; 95 and 96 of 100 intervals contain the value | met |
+| RB9 | the design for the mean is 0.7 % worse in the mean than the one for CVaR (limit 0.5 %): another local optimum | missed; RB9b, convex: met |
+| RB10 to RB13 | 1e-12; exit codes as said; named errors; 1e-9 | met after the correction of the test (RB11) |
+
+**Falsifiers.** None spoke.
+
+**Added after the slice.** The loads of a compliance come from one place (`EvalContext.loads`), so parts whose weight or pressure goes with the design are right, too; a part that moves without a load (heat) or by large displacements is refused, because a factor on its load is no factor on its displacement.
+
+**State of O06.** The criteria of the plan are met: the returned design is tested with draws it has not seen, with an interval; no failure in 1000 draws is `undecided` and not zero. The optional comparison with Uncertis: NOT VERIFIED.

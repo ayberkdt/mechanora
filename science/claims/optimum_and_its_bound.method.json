@@ -1,0 +1,98 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.optimum_and_its_bound",
+ "summary": "f(x) >= f(x0) + df(x0) (x - x0)",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.diagnostics.convex_bounds"
+  },
+  {
+   "symbol": "toporlogy.optimization.diagnostics.gradcheck"
+  },
+  {
+   "symbol": "toporlogy.optimization.diagnostics.study_gradcheck"
+  },
+  {
+   "symbol": "toporlogy.optimization.diagnostics.grey_fraction"
+  },
+  {
+   "symbol": "toporlogy.optimization.diagnostics.field_symmetry"
+  },
+  {
+   "symbol": "toporlogy.optimization.diagnostics.kkt_estimate"
+  },
+  {
+   "symbol": "toporlogy.optimization.study.Constraint.g"
+  },
+  {
+   "symbol": "toporlogy.optimization.study.Study.context"
+  },
+  {
+   "symbol": "toporlogy.optimization.study.Study.evaluate"
+  },
+  {
+   "symbol": "toporlogy.optimization.study.Study.evaluate_density"
+  },
+  {
+   "symbol": "toporlogy.optimization.study.Study.constraint_values"
+  },
+  {
+   "symbol": "toporlogy.optimization.study.Study.physical"
+  },
+  {
+   "symbol": "toporlogy.optimization.study.Study.default_start"
+  },
+  {
+   "symbol": "toporlogy.optimization.study.Study.perturbed_start"
+  },
+  {
+   "symbol": "toporlogy.optimization.study.Study.run"
+  },
+  {
+   "symbol": "toporlogy.optimization.study.Study.settings"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.linear_elastic",
+   "kind": "analytic",
+   "description": "The material is linear elastic. Otherwise: Above its yield stress a metal flows: the displacements get larger, and the largest stress smaller, than the linear solution says.",
+   "checker": null
+  },
+  {
+   "id": "A.small_displacements",
+   "kind": "analytic",
+   "description": "The part moves so little that equilibrium can be written for its shape as drawn. Otherwise: A strut that is bent as well moves further, a strip between two walls less far: with a deflection of half its thickness a clamped strip is 12 % stiffer than the linear solution says, after a way of 1 % of its length.",
+   "checker": null
+  },
+  {
+   "id": "A.convex_problem",
+   "kind": "intended_use",
+   "description": "The objective and the constraints are convex in the design. Otherwise: Tangents are no bounds then, and a stationary point is one optimum of many.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: smooth problems; the bounds hold for convex ones only. Not shown: For a problem that is not convex (penalised densities) a stationary point is one of many."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.optimum_and_its_bound#main",
+   "proposition": "With a first-order residual as the criterion a run stops at a stationary point; for a convex problem a lower bound of the objective and of the violation is proved from the gradients of the last design.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_optimality.py::test_op1_an_exact_optimum[mma]",
+      "test_optimality.py::test_op1b_what_it_says_is_true",
+      "test_optimality.py::test_op2_a_convex_sheet",
+      "test_optimality.py::test_op5_constraints_that_exclude_each_other[0.7]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}
