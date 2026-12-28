@@ -44,7 +44,7 @@ def test_im1_im2_work_and_rigid_motions(element):
                 bare = interface_map("mortar", to, source, tol=0.2, arms=False).check()
                 assert bare["rigid"] > 0.01 and bare["force"] < 1e-8
     for name in MAPS:
-        assert name in ("mortar", "nearest", "rigid", "mean")
+        assert name in ("mortar", "nearest", "rigid", "mean", "section")                        # "section": test_lifting_surface.py
 
 
 @pytest.mark.parametrize("element", ["T6", "Q4", "T4", "T10", "H8"])
