@@ -44,3 +44,12 @@ The limit 1.12 for Λ = 24 that the test of WE4 contained is not in the table an
 | ID | Check | Limit | Reason |
 |---|---|---|---|
 | WE5 | divergence of a wing that only twists, lattice against Prandtl's line for the angles of the twist, Λ = 12, 24, 48 | 5, 3, 2 % | the difference of the two theories that WS2 shows, twice in the shape |
+
+After the second run (WF2 is 2.1 % between its two lattices), two more, before their first run:
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| WF6 | Goland's wing with 6 × 16 and 9 × 28 panels | 2 % | the limit of WF2 for the next pair |
+| WF5 | the wing AGARD 445.6, weakened model 3, as a plate of one orthotropic wood along the quarter chord, M = 0.499, 0.4277 kg/m³: four natural frequencies; flutter speed and frequency | 5 %; 10 % | a published plate model is 1.5 to 3.6 % off in the frequencies; an experiment with a real profile |
+
+Sources of WF5, found on 28 December 2026 by a search and read as extracts only: size, moduli, density of the wood and of the gas from a verification page of Altair (OS-V: 1300), the measured frequencies 9.60, 38.17, 48.35 and 91.54 Hz from there and from a paper on ResearchGate, the flutter frequency 20.39 Hz from arXiv 2511.05389 ("highest flutter frequency"). **From memory, not read:** the flutter speed 172.5 m/s (it is M times the speed of sound at 24 °C) and the thickness of NACA 65A006, of which two thirds are taken. Yates's report itself was not read.
