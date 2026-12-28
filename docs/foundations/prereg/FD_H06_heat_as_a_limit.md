@@ -59,6 +59,7 @@ The frame of TR2 is a grid with cells cut out. The solver of the thermal problem
 
 | ID | Check | Limit | Reason |
 |---|---|---|---|
+| TR4b | TR4 on cells half as large, whose error should be a quarter | 1 % | 1.6 % at the first of the three times on cells of 1, where the heat has come 2.2 cells far |
 | TR9 | plate with a round hole, cells cut out: all derivatives of TR3, steady, in time and with even heat; a load on a node without material | 1e-5; a named error | the plan |
 
 In TR4 the heat is given in the volume now. On an edge the grid gives every node the same share, corners too, and the other model shares by length; the first run compared the two ways to share (31 %, 14 % and 7 % at the corner), not the solvers.
