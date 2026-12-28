@@ -10,6 +10,9 @@
    "symbol": "toporlogy.fem.mesh.notches.first_means"
   },
   {
+   "symbol": "toporlogy.fem.mesh.notches.held_ends"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.notches.planes_of"
   },
   {
@@ -40,7 +43,7 @@
   }
  ],
  "limitations": [
-  "Shown for: a round hole, a corner of 270 degrees, bending; plane, and one linear field in space. Not shown: Not which distance belongs to a material or a kind of failure: the user gives it. Corners between two materials, ends of clamped faces and single forces are not found."
+  "Shown for: a round hole, corners of 270 degrees, ends of clamped faces, bending; plane, and one linear field in space. Not shown: Not which distance belongs to a material or a kind of failure: the user gives it. Corners between two materials, edges of a contact and single forces are not found."
  ],
  "required_claims": [
   {
@@ -56,7 +59,8 @@
       "test_notches.py::test_nt6_bending[T6-0.25]",
       "test_notches.py::test_nt6_bending[T6-0.4]",
       "test_notches.py::test_nt6_bending[T10-0.3]",
-      "test_notches.py::test_nt6_bending[T10-0.5]"
+      "test_notches.py::test_nt6_bending[T10-0.5]",
+      "test_held_edges.py::test_he2_the_stress_grows_with_the_mesh[strain]"
      ]
     }
    },

@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 238 strict xfail (35 tanesi yavaş pakette), 77 atlama noktası.
+Toplam 239 strict xfail (35 tanesi yavaş pakette), 77 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -248,6 +248,7 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_part_scatter.py::test_up4_draws_and_seeds[50]` | pre-registered check failed (limit) | optimization/uq.py | exponent -0.449 where -0.5 +- 0.05 was asked; fifty seeds leave it open by about 0.04 | low | 1000 seeds give -0.497 | docs/foundations/prereg/FD_V06_scatter.md | — |
 | `test_rve.py::test_rv9_the_scatter_falls[sizes0-12]` | pre-registered check failed (limit) | fem/rve.py | scatter of cells of 24 to 96 voxels falls with the power -0.21, asked -1 +- 0.4: three discs cannot cluster | low | -1.21 from 48 to 288 voxels | docs/foundations/prereg/FD_M08_effective_cells.md | — |
 | `test_crack_growth.py::test_cg5_one_overload[False]` | pre-registered check failed (limit) | core/crack_growth.py | delay after one overload 2.9e-3 from the closed integral, asked 1e-3: single cycles are no flow | low | with the term of single cycles 4e-5 | docs/foundations/prereg/FD_F06_crack_growth.md | — |
+| `test_far_sliding.py::test_fs4_the_force_along_the_wave[24]` | pre-registered check failed | temas, tek düğüme basan uç | kayıtlı sınır %2, ölçülen %6,0: hafif basılan uç tek düğüme dayanıyor, kuvvet o düğümün normalini alıyor | low | ucun ağı incelince azalıyor (48 hücre %2,0; 96 hücre %1,1); yükseklik etkilenmiyor | docs/foundations/prereg/FD_T03_far_sliding.md | — |
 
 ## 2. Atlama noktaları
 

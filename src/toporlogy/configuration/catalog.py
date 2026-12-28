@@ -2338,6 +2338,24 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1e-3 of the largest (measured 1.4e-7)',
         'fast',
     ),
+    (
+        'tip_on_a_wavy_track',
+        'analytic',
+        'test_far_sliding.py::test_fs4_a_tip_on_a_wave',
+        'height of a round tip that is pushed over a wave, seven places',
+        'envelope of the track',
+        '0.5 % of the amplitude (measured 0.075 %)',
+        'fast',
+    ),
+    (
+        'held_edge_growth',
+        'analytic',
+        'test_held_edges.py::test_he2_the_stress_grows_with_the_mesh',
+        'growth of the largest stress at the end of a clamped face when the cells are halved',
+        'Williams, wedge with a held and a free side',
+        '3 % (measured 0.18 %)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

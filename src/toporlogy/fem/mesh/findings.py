@@ -226,7 +226,14 @@ def check_solution(solution: ModelSolution, yield_stress: Sequence[float | None]
         if rest > 1e-6:
             out.append(Finding("error" if rest > 1e-3 else "warning", "balance",
                                f"case {case!r}: loads and reactions differ by {rest:.1e} of the loads"))
-        u = float(np.linalg.norm(solution.displacement(case), axis=1).max())
+        moved = solution.displacement(case)
+        if any(p.at is not None for p in m.contacts):                    # a part that slides far is moved, not turned
+            _, piece = m.mesh.components()
+            part = np.zeros(m.mesh.n_nodes, int)
+            part[m.mesh.cells.ravel()] = np.repeat(piece, m.mesh.cells.shape[1])
+            count = np.maximum(np.bincount(part), 1)
+            moved = moved - np.stack([np.bincount(part, v) / count for v in moved.T], axis=1)[part]
+        u = float(np.linalg.norm(moved, axis=1).max())
         far = None if solution.large else _large(case, u, size, (second or {}).get(case))
         out += [far] if far is not None else []
         if largest and yield_stress and case in largest:

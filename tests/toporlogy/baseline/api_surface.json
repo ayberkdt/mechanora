@@ -5143,6 +5143,7 @@
     "heat",
     "heat_history",
     "heat_states",
+    "held_edges",
     "history",
     "joint",
     "layer_ends",
@@ -5359,7 +5360,7 @@
   "describe_motion": "describe_motion(t)",
   "follow": "follow(a,name,model,solution,say)",
   "motion_findings": "motion_findings(t,size)",
-  "motion_limit": "motion_limit(t,q)"
+  "motion_limit": "motion_limit(t,q,corner)"
  },
  "toporlogy.execution.part_scatter": {
   "ScatterStudy": {
@@ -7418,6 +7419,8 @@
   "ball_means": "ball_means(solution,smooth,nodes,material,distance,case,only,planes)",
   "corner_exponent": "<_lru_cache_wrapper>",
   "first_means": "first_means(solution,nodes,material,distance,case,only)",
+  "held_ends": "held_ends(mesh,held,nu,plane,mirrors)",
+  "held_exponent": "<_lru_cache_wrapper>",
   "planes_of": "planes_of(mesh,mirrors,normals)",
   "sharp_corners": "sharp_corners(mesh,least,mirrors)"
  },

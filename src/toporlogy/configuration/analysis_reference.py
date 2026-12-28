@@ -69,7 +69,9 @@ SAYS: dict[str, dict[str, str]] = {
         "cyclic": "one sector of a ring: `high` moves like `low`, turned",
         "contact": "two faces press on each other where they touch and part where they do not; they slide where the "
                    "force along them reaches `friction` times the pressing one. `gap`: a clearance, negative an "
-                   "interference; faces farther apart than `within` cannot meet. Each load case and each combination "
+                   "interference; faces farther apart than `within` cannot meet. `sliding: finite`: they may slide "
+                   "over many cells, small keeps the partners of the drawing. The same face for both: the sides of a "
+                   "slot that can close. Each load case and each combination "
                    "is calculated for itself, the cases of a combination in the order in which they are written",
         "bolt": "cuts a shank between two regions, or along a line of its drawing across it (`cut`), and pulls the "
                 "halves together with a `force`, a `torque` over "

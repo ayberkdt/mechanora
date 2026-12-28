@@ -1,0 +1,141 @@
+FFFFFFS2 H8 8.488017308811233e-08 [-3.00000000e-01 -3.83987610e-10  1.33297663e-07]
+.FS2 T10 1.801548377427421e-07 [-3.00000000e-01 -1.50307456e-08  2.78770408e-08]
+.FS3 {'a': -0.2999998687339738, 'b': -0.2999998686241455, 'c': -0.11034683236817351, 'd': 0.29999986855187893}
+.FS4 [-7.45386261e-04 -1.03273126e-04 -2.78487679e-04 -3.10969465e-04
+ -6.41414808e-04 -1.24347352e-04  9.88042124e-05] [0.2731698056385056, 6.659051472606908e-15, -0.2027079175869823, -0.3093366593867964, -0.2731698054142706, -0.066764941874517, 0.3093366590082331] [0.2548617115942786, 0.0, -0.2011139266699935, -0.2945621602918891, -0.2886902481289422, -0.06438422695254076, 0.3033095008146969]
+FFS4 small 5.0 4.621122801993469
+FS4 small 7.3 6.989247634302444
+.FS5 0.7742010701411229 642.0864297068574
+FFS6 Q4 0.16336311877370804 1.3300132039587398 3.2383885754934533e-09 0.001999999999149682
+.FS6 Q9 0.05228669004709134 1.3300148675716168 1.240907765244598e-08 0.0020000000003350784
+.FS6 T6 0.05228637258773572 1.330014580576051 2.312827455859123e-09 0.002000000001349869
+.FS6 H8 0.1100063373156916 2.660022081134387 1.9731217683198313e-09 0.004000000000963286
+.FS6 T10 0.028971343078184775 2.6600292194635577 2.5188068221476593e-09 0.0040000000029615365
+.F.
+=================================== FAILURES ===================================
+________________________ test_fs1_as_if_drawn_there[Q4] ________________________
+tests/toporlogy/test_far_sliding.py:45: in test_fs1_as_if_drawn_there
+    v, d, _ = slid(element, 1.0 + push, 0.0)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_far_sliding.py:35: in slid
+    s = m.solve().combined({"both": {"press": 1.0, "slide": 1.0}})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/touching.py:131: in combined
+    self.by.add(combinations)
+src/toporlogy/fem/mesh/touching.py:204: in add
+    raise ModelError(f"combination {name!r}: no load case {unknown[0]!r}" if unknown else
+E   toporlogy.fem.mesh.model.ModelError: combination 'both': no load case 'slide'
+________________________ test_fs1_as_if_drawn_there[Q9] ________________________
+tests/toporlogy/test_far_sliding.py:45: in test_fs1_as_if_drawn_there
+    v, d, _ = slid(element, 1.0 + push, 0.0)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_far_sliding.py:35: in slid
+    s = m.solve().combined({"both": {"press": 1.0, "slide": 1.0}})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/touching.py:131: in combined
+    self.by.add(combinations)
+src/toporlogy/fem/mesh/touching.py:204: in add
+    raise ModelError(f"combination {name!r}: no load case {unknown[0]!r}" if unknown else
+E   toporlogy.fem.mesh.model.ModelError: combination 'both': no load case 'slide'
+________________________ test_fs1_as_if_drawn_there[T6] ________________________
+tests/toporlogy/test_far_sliding.py:45: in test_fs1_as_if_drawn_there
+    v, d, _ = slid(element, 1.0 + push, 0.0)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_far_sliding.py:35: in slid
+    s = m.solve().combined({"both": {"press": 1.0, "slide": 1.0}})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/touching.py:131: in combined
+    self.by.add(combinations)
+src/toporlogy/fem/mesh/touching.py:204: in add
+    raise ModelError(f"combination {name!r}: no load case {unknown[0]!r}" if unknown else
+E   toporlogy.fem.mesh.model.ModelError: combination 'both': no load case 'slide'
+________________________ test_fs1_as_if_drawn_there[H8] ________________________
+tests/toporlogy/test_far_sliding.py:45: in test_fs1_as_if_drawn_there
+    v, d, _ = slid(element, 1.0 + push, 0.0)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_far_sliding.py:35: in slid
+    s = m.solve().combined({"both": {"press": 1.0, "slide": 1.0}})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/touching.py:131: in combined
+    self.by.add(combinations)
+src/toporlogy/fem/mesh/touching.py:204: in add
+    raise ModelError(f"combination {name!r}: no load case {unknown[0]!r}" if unknown else
+E   toporlogy.fem.mesh.model.ModelError: combination 'both': no load case 'slide'
+_______________________ test_fs1_as_if_drawn_there[T10] ________________________
+tests/toporlogy/test_far_sliding.py:45: in test_fs1_as_if_drawn_there
+    v, d, _ = slid(element, 1.0 + push, 0.0)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_far_sliding.py:35: in slid
+    s = m.solve().combined({"both": {"press": 1.0, "slide": 1.0}})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/touching.py:131: in combined
+    self.by.add(combinations)
+src/toporlogy/fem/mesh/touching.py:204: in add
+    raise ModelError(f"combination {name!r}: no load case {unknown[0]!r}" if unknown else
+E   toporlogy.fem.mesh.model.ModelError: combination 'both': no load case 'slide'
+___________________________ test_fs4_a_tip_on_a_wave ___________________________
+tests/toporlogy/test_far_sliding.py:126: in test_fs4_a_tip_on_a_wave
+    assert np.abs(np.array(along) - slope).max() < 0.02 * np.abs(slope).max()     # up a slope the tip pushes the track ahead
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert np.float64(0.018308094044227008) < (0.02 * np.float64(0.3033095008146969))
+E    +  where np.float64(0.018308094044227008) = <built-in method max of numpy.ndarray object at 0x7f4a85a3ef70>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f4a85a3ef70> = array([1.83080940e-02, 6.65905147e-15, 1.59399092e-03, 1.47744991e-02,\n       1.55204427e-02, 2.38071492e-03, 6.02715819e-03]).max
+E    +      where array([1.83080940e-02, 6.65905147e-15, 1.59399092e-03, 1.47744991e-02,\n       1.55204427e-02, 2.38071492e-03, 6.02715819e-03]) = <ufunc 'absolute'>((array([ 2.73169806e-01,  6.65905147e-15, -2.02707918e-01, -3.09336659e-01,\n       -2.73169805e-01, -6.67649419e-02,  3.09336659e-01]) - [0.2548617115942786, 0.0, -0.2011139266699935, -0.2945621602918891, -0.2886902481289422, -0.06438422695254076, ...]))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +        and   array([ 2.73169806e-01,  6.65905147e-15, -2.02707918e-01, -3.09336659e-01,\n       -2.73169805e-01, -6.67649419e-02,  3.09336659e-01]) = <built-in function array>([0.2731698056385056, 6.659051472606908e-15, -0.2027079175869823, -0.3093366593867964, -0.2731698054142706, -0.066764941874517, ...])
+E    +          where <built-in function array> = np.array
+E    +  and   np.float64(0.3033095008146969) = <built-in method max of numpy.ndarray object at 0x7f4a85b93b10>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f4a85b93b10> = array([0.25486171, 0.        , 0.20111393, 0.29456216, 0.28869025,\n       0.06438423, 0.3033095 ]).max
+E    +      where array([0.25486171, 0.        , 0.20111393, 0.29456216, 0.28869025,\n       0.06438423, 0.3033095 ]) = <ufunc 'absolute'>([0.2548617115942786, 0.0, -0.2011139266699935, -0.2945621602918891, -0.2886902481289422, -0.06438422695254076, ...])
+E    +        where <ufunc 'absolute'> = np.abs
+_____________________ test_fs5_a_face_that_touches_itself ______________________
+tests/toporlogy/test_far_sliding.py:154: in test_fs5_a_face_that_touches_itself
+    assert np.abs(o.solution.U - two.solution.U).max() <= 1e-12 * np.abs(o.solution.U).max()
+E   AssertionError: assert np.float64(1.0719016230176237e-09) <= (1e-12 * np.float64(1.4901275656464474))
+E    +  where np.float64(1.0719016230176237e-09) = <built-in method max of numpy.ndarray object at 0x7f4a86c40c30>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f4a86c40c30> = array([[0.00000000e+00],\n       [0.00000000e+00],\n       [2.56847321e-12],\n       ...,\n       [5.36848344e-12],\n       [9.97865679e-12],\n       [3.59823282e-12]], shape=(5376, 1)).max
+E    +      where array([[0.00000000e+00],\n       [0.00000000e+00],\n       [2.56847321e-12],\n       ...,\n       [5.36848344e-12],\n       [9.97865679e-12],\n       [3.59823282e-12]], shape=(5376, 1)) = <ufunc 'absolute'>((array([[ 0.        ],\n       [ 0.        ],\n       [ 0.04079928],\n       ...,\n       [-0.59752355],\n       [ 0.13269382],\n       [-0.59415621]], shape=(5376, 1)) - array([[ 0.        ],\n       [ 0.        ],\n       [ 0.04079928],\n       ...,\n       [-0.59752355],\n       [ 0.13269382],\n       [-0.59415621]], shape=(5376, 1))))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +        and   array([[ 0.        ],\n       [ 0.        ],\n       [ 0.04079928],\n       ...,\n       [-0.59752355],\n       [ 0.13269382],\n       [-0.59415621]], shape=(5376, 1)) = ContactSolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f4a85ba7110>, names=['p'], U=array([[ 0.    ...0.        ,\n        0.        ,  0.        ]))}}, by=<toporlogy.fem.mesh.touching._Condensed object at 0x7f4a85ba6d50>).U
+E    +          where ContactSolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f4a85ba7110>, names=['p'], U=array([[ 0.    ...0.        ,\n        0.        ,  0.        ]))}}, by=<toporlogy.fem.mesh.touching._Condensed object at 0x7f4a85ba6d50>) = <toporlogy.execution.analyse.Outcome object at 0x7f4a86d9a7b0>.solution
+E    +        and   array([[ 0.        ],\n       [ 0.        ],\n       [ 0.04079928],\n       ...,\n       [-0.59752355],\n       [ 0.13269382],\n       [-0.59415621]], shape=(5376, 1)) = ContactSolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f4a85ba7b10>, names=['p'], U=array([[ 0.    ...0.        ,\n        0.        ,  0.        ]))}}, by=<toporlogy.fem.mesh.touching._Condensed object at 0x7f4a85ba6ad0>).U
+E    +          where ContactSolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f4a85ba7b10>, names=['p'], U=array([[ 0.    ...0.        ,\n        0.        ,  0.        ]))}}, by=<toporlogy.fem.mesh.touching._Condensed object at 0x7f4a85ba6ad0>) = <toporlogy.execution.analyse.Outcome object at 0x7f4a85ba6fd0>.solution
+E    +  and   np.float64(1.4901275656464474) = <built-in method max of numpy.ndarray object at 0x7f4a86c42790>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f4a86c42790> = array([[0.        ],\n       [0.        ],\n       [0.04079928],\n       ...,\n       [0.59752355],\n       [0.13269382],\n       [0.59415621]], shape=(5376, 1)).max
+E    +      where array([[0.        ],\n       [0.        ],\n       [0.04079928],\n       ...,\n       [0.59752355],\n       [0.13269382],\n       [0.59415621]], shape=(5376, 1)) = <ufunc 'absolute'>(array([[ 0.        ],\n       [ 0.        ],\n       [ 0.04079928],\n       ...,\n       [-0.59752355],\n       [ 0.13269382],\n       [-0.59415621]], shape=(5376, 1)))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +        and   array([[ 0.        ],\n       [ 0.        ],\n       [ 0.04079928],\n       ...,\n       [-0.59752355],\n       [ 0.13269382],\n       [-0.59415621]], shape=(5376, 1)) = ContactSolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f4a85ba7110>, names=['p'], U=array([[ 0.    ...0.        ,\n        0.        ,  0.        ]))}}, by=<toporlogy.fem.mesh.touching._Condensed object at 0x7f4a85ba6d50>).U
+E    +          where ContactSolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f4a85ba7110>, names=['p'], U=array([[ 0.    ...0.        ,\n        0.        ,  0.        ]))}}, by=<toporlogy.fem.mesh.touching._Condensed object at 0x7f4a85ba6d50>) = <toporlogy.execution.analyse.Outcome object at 0x7f4a86d9a7b0>.solution
+_____________________________ test_fs7_from_a_file _____________________________
+tests/toporlogy/test_far_sliding.py:188: in test_fs7_from_a_file
+    s = run_analysis(read_analysis(raw, ".")).summary
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:1600: in read_analysis
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: supports.1.motions: unknown key "motions"
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 6 durations ==============================
+11.11s call     tests/toporlogy/test_far_sliding.py::test_fs2_steady_sliding_forgets_the_way[T10]
+4.97s call     tests/toporlogy/test_far_sliding.py::test_fs4_a_tip_on_a_wave
+4.41s call     tests/toporlogy/test_far_sliding.py::test_fs2_steady_sliding_forgets_the_way[H8]
+2.55s call     tests/toporlogy/test_far_sliding.py::test_fs3_there_and_back
+0.81s call     tests/toporlogy/test_far_sliding.py::test_fs5_a_face_that_touches_itself
+0.51s call     tests/toporlogy/test_far_sliding.py::test_fs1_as_if_drawn_there[T10]
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_far_sliding.py::test_fs1_as_if_drawn_there[Q4] - ...
+FAILED tests/toporlogy/test_far_sliding.py::test_fs1_as_if_drawn_there[Q9] - ...
+FAILED tests/toporlogy/test_far_sliding.py::test_fs1_as_if_drawn_there[T6] - ...
+FAILED tests/toporlogy/test_far_sliding.py::test_fs1_as_if_drawn_there[H8] - ...
+FAILED tests/toporlogy/test_far_sliding.py::test_fs1_as_if_drawn_there[T10]
+FAILED tests/toporlogy/test_far_sliding.py::test_fs4_a_tip_on_a_wave - Assert...
+FAILED tests/toporlogy/test_far_sliding.py::test_fs5_a_face_that_touches_itself
+FAILED tests/toporlogy/test_far_sliding.py::test_fs7_from_a_file - toporlogy....
+8 failed, 10 passed in 26.33s

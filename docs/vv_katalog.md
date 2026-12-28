@@ -268,6 +268,8 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | modes_in_another_code | external_solver | test_modal_test.py::test_mt12_against_another_code | frequencies and dampings of four modes | sdypy-EMA | 1e-4, 1 % (measured 2.5e-6, 1.1e-4) | fast | code verification |
 | bar_that_hits_a_wall | analytic | test_motion.py::test_mo7_a_bar_that_hits_a_wall | force, impulse and duration of the impact of an elastic bar | St Venant: rho c A v for 2L/c | 1 %, 2 %, 2 % (measured 0.13 %, 0.63 %, 0.5 %) | fast | code verification |
 | shaken_cantilever_in_another_code | external_solver | test_motion.py::test_mo15_a_shaken_cantilever_as_in_calculix | displacements of a cantilever under a load that goes up and down, 100 steps | CalculiX 2.21, *DYNAMIC, alpha = 0 | 1e-3 of the largest (measured 1.4e-7) | fast | code verification |
+| tip_on_a_wavy_track | analytic | test_far_sliding.py::test_fs4_a_tip_on_a_wave | height of a round tip that is pushed over a wave, seven places | envelope of the track | 0.5 % of the amplitude (measured 0.075 %) | fast | code verification |
+| held_edge_growth | analytic | test_held_edges.py::test_he2_the_stress_grows_with_the_mesh | growth of the largest stress at the end of a clamped face when the cells are halved | Williams, wedge with a held and a free side | 3 % (measured 0.18 %) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

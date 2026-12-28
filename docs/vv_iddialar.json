@@ -386,10 +386,22 @@
      ],
      "study": "",
      "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_held_edges.py::test_he2_the_stress_grows_with_the_mesh",
+     "kind": "analytic",
+     "shows": "growth of the largest stress at the end of a clamped face, cells halved; 1.2216 predicted",
+     "number": "1.2238",
+     "record": "docs/foundations/prereg/FD_T01_held_edges.md",
+     "cases": [
+      "strain"
+     ],
+     "study": "",
+     "shares": null
     }
    ],
-   "scope": "a round hole, a corner of 270 degrees, bending; plane, and one linear field in space",
-   "not_shown": "Not which distance belongs to a material or a kind of failure: the user gives it. Corners between two materials, ends of clamped faces and single forces are not found.",
+   "scope": "a round hole, corners of 270 degrees, ends of clamped faces, bending; plane, and one linear field in space",
+   "not_shown": "Not which distance belongs to a material or a kind of failure: the user gives it. Corners between two materials, edges of a contact and single forces are not found.",
    "sources": [
     {
      "key": "cook_2002",
@@ -397,9 +409,12 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.notches is not the code of the confirmed run",
+    "no result of tests/toporlogy/test_held_edges.py::test_he2_the_stress_grows_with_the_mesh[strain]"
+   ]
   },
   {
    "id": "history_newton",
@@ -2920,7 +2935,8 @@
    "state": "stale",
    "label": "NOT VERIFIED",
    "reasons": [
-    "toporlogy.fem.mesh.model is not the code of the confirmed run"
+    "toporlogy.fem.mesh.model is not the code of the confirmed run",
+    "toporlogy.fem.mesh.mortar is not the code of the confirmed run"
    ]
   },
   {
@@ -4032,10 +4048,32 @@
      "cases": [],
      "study": "",
      "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_far_sliding.py::test_fs4_a_tip_on_a_wave",
+     "kind": "analytic",
+     "shows": "height of a round tip after riding up to 9 over a wave, off the envelope, share of the amplitude",
+     "number": "7.5e-4",
+     "record": "docs/foundations/prereg/FD_T03_far_sliding.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_far_sliding.py::test_fs1_as_if_drawn_there",
+     "kind": "internal_oracle",
+     "shows": "a block pushed over seven cells against one that is drawn there, tetrahedra",
+     "number": "2.1e-8",
+     "record": "docs/foundations/prereg/FD_T03_far_sliding.md",
+     "cases": [
+      "T10"
+     ],
+     "study": "",
+     "shares": null
     }
    ],
-   "scope": "elastic parts, small displacements, slips that are small beside the cells",
-   "not_shown": "Sliding over many cells, faces that touch themselves, contact with yielding, in histories or vibrations are not there. The direction of the slip missed its registered limit. No measured contact was compared.",
+   "scope": "elastic parts, small strains and turns; the partners of the drawing, or found again where the faces slide far",
+   "not_shown": "Contact with yielding, in histories or vibrations is not there, nor are parts that turn far while they touch. The direction of a small slip, and the force of a tip that rests on one node, missed their registered limits. No measured contact was compared.",
    "sources": [
     {
      "key": "alart_curnier_1991",
@@ -4055,7 +4093,9 @@
    "label": "NOT VERIFIED",
    "reasons": [
     "toporlogy.fem.mesh.touching is not the code of the confirmed run",
-    "toporlogy.fem.mesh.model is not the code of the confirmed run"
+    "toporlogy.fem.mesh.model is not the code of the confirmed run",
+    "no result of tests/toporlogy/test_far_sliding.py::test_fs4_a_tip_on_a_wave",
+    "no result of tests/toporlogy/test_far_sliding.py::test_fs1_as_if_drawn_there[T10]"
    ]
   },
   {
@@ -4271,9 +4311,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.mortar is not the code of the confirmed run"
+   ]
   },
   {
    "id": "walls_that_turn_far",
@@ -5421,9 +5463,11 @@
    "not_shown": "The life of a real part: the curves are invented and no measured life was compared. Effects of the order of the loads, local yielding, cracks that grow, surfaces, welds and heat.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.execution.part_fatigue is not the code of the confirmed run"
+   ]
   },
   {
    "id": "cad_meshes",

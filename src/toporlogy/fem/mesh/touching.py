@@ -343,7 +343,7 @@ class _Condensed:
             U[:, k], left = by.moved(s["w"], s["tau"], s["y"])
             worst, force = max(worst, left), (s["tau"] + s["y"]) * by.r
             F[:, k] = self.F @ s["w"] - by.B.T @ force
-            touch[name] = {p.name: by._state(p, i, parts, s, force) for p, i, parts in by.pairs}
+            touch[name] = {p.name: by._state(p, i, parts, s, force, U[:, k]) for p, i, parts in by.pairs}
         thermal: dict[str, np.ndarray] = {}
         for name in names:
             hot = [v * m.thermal[c] for c, v in self.made[name].items() if c in m.thermal]
@@ -363,17 +363,16 @@ class _Condensed:
         left = float(np.abs(fz - self.Kr @ z).max()) / max(float(np.abs(fz).max()), 1e-300)
         return np.asarray(self.red.T @ z + self.U0 @ w), left
 
-    def _state(self, p: Any, i: int, parts: int, s: Mapping[str, Any], force: np.ndarray) -> ContactState:
+    def _state(self, p: Any, i: int, parts: int, s: Mapping[str, Any], force: np.ndarray, u: np.ndarray
+               ) -> ContactState:
         n = len(p.nodes)
         at = np.arange(i, i + n)
         T = i + n * np.arange(1, parts)[:, None] + np.arange(n)
-        slip, rub = np.zeros((n, self.model.dim)), np.zeros((n, self.model.dim))
+        rub = np.zeros((n, self.model.dim))
         on = s["status"][at] != OPEN                                       # what is open carries nothing, no rounding
         for a, t in enumerate(T):
-            slip += (s["y"][t] / self.r[t])[:, None] * p.tangents[:, a]
             rub -= (force[t] * on)[:, None] * p.tangents[:, a]
-        if p.at is not None and s["slid"] is not None:
-            slip = s["slid"][p.name][p.nodes]
+        slip = _along(p, u, self.model) if s["slid"] is None else s["slid"][p.name][p.nodes]
         press = np.maximum(force[at], 0.0) * on
         return ContactState(p.name, p.nodes, p.places, p.normals, p.area, press, rub,
                             p.gap - s["y"][at] / self.r[at], slip, s["status"][at].astype(int), p.mu,
@@ -408,9 +407,8 @@ class _Far(_Condensed):
                     if halved > _HALVED:
                         raise
                     continue
-                for p in [q for q, _, _ in here.pairs]:
-                    s = np.asarray(p.relative @ (moved - u)[:m.n].reshape(-1, d))
-                    way[p.name][p.nodes] += s - np.einsum("ni,ni->n", s, p.normals)[:, None] * p.normals
+                for p, _, _ in here.pairs:
+                    way[p.name][p.nodes] += _along(p, moved - u, m)
                 by, tau, y, u, t, rounds = here, new, end, moved, now, rounds + count
             w = target
             lock = np.where(pull != 0.0, y[by.bolt_rows], lock)
@@ -449,6 +447,12 @@ class _Far(_Condensed):
         lam[new.bolt_rows] = force[old.bolt_rows]
         y = new.r * np.asarray(new.B @ u)
         return lam / new.r - y, y
+
+
+def _along(p: Any, u: np.ndarray, m: ElasticModel) -> np.ndarray:
+    """(n, dim) How the displacements ``u`` move the slave of a pair along the master."""
+    s = np.asarray(p.relative @ u[:m.n].reshape(-1, m.dim))
+    return np.asarray(s - np.einsum("ni,ni->n", s, p.normals)[:, None] * p.normals)
 
 
 def _component(R: sp.csr_matrix, i: int, d: int, n: int) -> sp.csr_matrix:

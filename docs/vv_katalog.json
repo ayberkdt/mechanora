@@ -3252,6 +3252,28 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "tip_on_a_wavy_track",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_far_sliding.py::test_fs4_a_tip_on_a_wave",
+   "quantity": "height of a round tip that is pushed over a wave, seven places",
+   "reference": "envelope of the track",
+   "tolerance": "0.5 % of the amplitude (measured 0.075 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "held_edge_growth",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_held_edges.py::test_he2_the_stress_grows_with_the_mesh",
+   "quantity": "growth of the largest stress at the end of a clamped face when the cells are halved",
+   "reference": "Williams, wedge with a held and a free side",
+   "tolerance": "3 % (measured 0.18 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

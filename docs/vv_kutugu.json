@@ -2386,6 +2386,16 @@
    "resolution": "with the term of single cycles 4e-5",
    "record": "docs/foundations/prereg/FD_F06_crack_growth.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_far_sliding.py::test_fs4_the_force_along_the_wave[24]",
+   "kind": "pre-registered check failed",
+   "model_backend": "temas, tek düğüme basan uç",
+   "reason": "kayıtlı sınır %2, ölçülen %6,0: hafif basılan uç tek düğüme dayanıyor, kuvvet o düğümün normalini alıyor",
+   "risk": "low",
+   "resolution": "ucun ağı incelince azalıyor (48 hücre %2,0; 96 hücre %1,1); yükseklik etkilenmiyor",
+   "record": "docs/foundations/prereg/FD_T03_far_sliding.md",
+   "slow": false
   }
  ],
  "skips": [

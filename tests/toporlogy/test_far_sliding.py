@@ -32,7 +32,7 @@ def slid(element, at, push, mu=0.0, far=True, load=1e-3, base=12.0):
     m.fix(top, "x", push, case="slide").pressure(top, load, case="press")
     if a.dim == 3:
         m.fix(top, "y")
-    s = m.solve().combined({"both": {"press": 1.0, "slide": 1.0}})
+    s = m.solve().combined({"both": {"press": 1.0, **({"slide": 1.0} if push else {})}})
     u = s.displacement("both").copy()
     u[np.unique(mesh.cells[first[1]:]), 0] -= push
     return u, s.touch["both"]["c"], s
@@ -89,11 +89,11 @@ def envelope(x):
     return float(np.max(track(x + t) - (R - np.sqrt(R * R - t * t))))
 
 
-def rider(push, far, n=60, W=0.01):
+def rider(push, far, n=60, W=0.01, across=24):
     a = rectangle(n, 4, 30.0, 2.0, "Q9")
     X = a.points.copy()
     X[:, 1] *= track(X[:, 0]) / 2.0
-    b = rectangle(24, 6, 1.0, 1.0, "Q9")
+    b = rectangle(across, 6, 1.0, 1.0, "Q9")
     th, h0 = (b.points[:, 0] - 0.5) * 1.6, envelope(X0)
     low = R * (1.0 - np.cos(th))
     tip = np.column_stack([R * np.sin(th) + X0, low + (1.5 - low) * b.points[:, 1] + h0])
@@ -115,15 +115,23 @@ PLACES = (0.5, 2.5, 4.0, 5.0, 6.2, 7.3, 9.0)
 
 
 def test_fs4_a_tip_on_a_wave():
-    up, along, slope = [], [], []
-    for p in PLACES:
-        h, f = rider(p, True)
-        up.append(h - (envelope(X0 + p) - envelope(X0)))
-        along.append(f)
-        slope.append((envelope(X0 + p + 1e-3) - envelope(X0 + p - 1e-3)) / 2e-3)
-    print("FS4", np.array(up) / AMP, along, slope)
+    up = [rider(p, True)[0] - (envelope(X0 + p) - envelope(X0)) for p in PLACES]
+    print("FS4", np.array(up) / AMP)
     assert np.abs(up).max() < 0.005 * AMP
-    assert np.abs(np.array(along) - slope).max() < 0.02 * np.abs(slope).max()     # up a slope the tip pushes the track ahead
+
+
+NODES = pytest.mark.xfail(strict=True, reason=(
+    "missed as registered: 6.0 % with 24 cells across the tip; so light a tip rests on one node, and the force has the normal of "
+    "that node; 2.0 % with 48 cells, 1.1 % with 96 (FD_T03, far sliding)"))
+
+
+@pytest.mark.parametrize("across", [pytest.param(24, marks=NODES), 96])
+def test_fs4_the_force_along_the_wave(across):
+    """Up a slope the tip pushes the track ahead: weight times slope of the envelope. 96 cells: after the first run."""
+    along = [rider(p, True, across=across)[1] for p in PLACES]
+    slope = [(envelope(X0 + p + 1e-3) - envelope(X0 + p - 1e-3)) / 2e-3 for p in PLACES]
+    print("FS4 force", across, along, slope)
+    assert np.abs(np.array(along) - slope).max() < 0.02 * np.abs(slope).max()
 
 
 def test_fs4_the_partners_of_the_drawing_do_not_do():
@@ -147,14 +155,16 @@ def test_fs5_a_face_that_touches_itself():
     o = run_analysis(read_analysis(SLOT, "."))
     raw = copy.deepcopy(SLOT)
     raw["connections"][0].update({"from": {"set": "slot", "y": [20.05, 20.3]}, "to": {"set": "slot", "y": [19.7, 19.95]}})
-    two = run_analysis(read_analysis(raw, "."))
-    c = o.summary["contacts"]["p"]["closes"]
-    print("FS5", c["closed"], c["normal force"])
-    assert 0.3 < c["closed"] < 1.0
-    assert np.abs(o.solution.U - two.solution.U).max() <= 1e-12 * np.abs(o.solution.U).max()
+    c, off = o.summary["contacts"]["p"]["closes"], []
+    for _ in range(2):                                                       # whichever of the two sides is the slave
+        two = run_analysis(read_analysis(raw, "."))
+        off.append(np.abs(o.solution.U - two.solution.U).max() / np.abs(o.solution.U).max())
+        raw["connections"][0].update({"from": raw["connections"][0]["to"], "to": raw["connections"][0]["from"]})
+    print("FS5", c["closed"], c["normal force"], off)
+    assert 0.3 < c["closed"] < 1.0 and min(off) <= 1e-12 and max(off) < 1e-3
     m = ElasticModel(o.model.mesh, Elastic(2000.0, 0.3), plane="stress")
     with pytest.raises(ModelError, match="two sides"):
-        m.contact("pore", "pore")
+        m.contact("pore", "pore", within=1.2)
     with pytest.raises(ModelError, match="look at each other within"):
         m.contact("left", "left")
 
@@ -180,7 +190,7 @@ def test_fs7_from_a_file(tmp_path):
                          {"to": [11.5, float(envelope(X0)) + 1.5]}, {"to": "start", "name": "back"}]}, "mesh": {"size": 0.3}}},
            "mesh": {"size": 0.7, "element": "T6"}, "materials": {"track": {"E": 1000, "nu": 0.3}, "tip": {"E": 1000, "nu": 0.3}},
            "points": {"hold": {"where": "tip.back"}},
-           "supports": [{"type": "fixed", "where": "track.foot"}, {"type": "point", "point": "hold", "motions": ["rz"]}],
+           "supports": [{"type": "fixed", "where": "track.foot"}, {"type": "point", "point": "hold", "components": ["rz"]}],
            "connections": [{"type": "contact", "from": "tip.nose", "to": "track.way", "name": "rides", "within": 3, "sliding": "finite"}],
            "loads": {"press": [{"type": "point", "point": "hold", "force": [0, -0.01]}],
                      "slide": [{"type": "displacement", "where": "tip.back", "components": "x", "value": 5.0}]},

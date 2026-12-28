@@ -144,7 +144,7 @@
   }
  ],
  "limitations": [
-  "Shown for: elastic parts, small displacements, slips that are small beside the cells. Not shown: Sliding over many cells, faces that touch themselves, contact with yielding, in histories or vibrations are not there. The direction of the slip missed its registered limit. No measured contact was compared."
+  "Shown for: elastic parts, small strains and turns; the partners of the drawing, or found again where the faces slide far. Not shown: Contact with yielding, in histories or vibrations is not there, nor are parts that turn far while they touch. The direction of a small slip, and the force of a tip that rests on one node, missed their registered limits. No measured contact was compared."
  ],
  "required_claims": [
   {
@@ -162,7 +162,9 @@
       "test_touching.py::test_tf6_calculix[0.0-0.01]",
       "test_touching.py::test_tf6_calculix[0.3-0.03]",
       "test_touching.py::test_tf7_a_press_fit[Q9-0.0001]",
-      "test_touching.py::test_tf4_partial_slip"
+      "test_touching.py::test_tf4_partial_slip",
+      "test_far_sliding.py::test_fs4_a_tip_on_a_wave",
+      "test_far_sliding.py::test_fs1_as_if_drawn_there[T10]"
      ]
     }
    },

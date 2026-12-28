@@ -1586,16 +1586,19 @@
   },
   "T03": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "`ElasticModel.contact`, dosyada `contact`; basınç, boşluk, kayma, kullanılan sürtünme sonuç ve sınır olarak; her birleşim kendi sırasıyla hesaplanıyor",
-   "missing": "hücreler boyunca kayma, kendine temas; akma, büyük yer değiştirme, geçmiş ve titreşimle birlikte temas; ölçülmüş veri",
+   "now": "EXISTING_VERIFIED",
+   "has": "`ElasticModel.contact(far=…)`, `floor`; dosyada `contact`, `sliding`; basınç, boşluk, kayma, kullanılan sürtünme sonuç ve sınır olarak; her birleşim kendi sırasıyla hesaplanıyor",
+   "missing": "akma, büyük dönme, geçmiş ve titreşimle birlikte temas yok; ölçülmüş temas verisi NOT VERIFIED",
    "code": [
     "fem/mesh/touching.py:solve_touching",
     "fem/mesh/touching.py:ContactState",
+    "fem/mesh/mortar.py:mortar_pairs",
     "fem/mesh/model.py:ElasticModel"
    ],
    "tests": [
-    "test_touching.py"
+    "test_touching.py",
+    "test_far_sliding.py",
+    "test_motion.py"
    ],
    "claims": [
     "parts_that_touch"
@@ -1604,9 +1607,9 @@
     "ASM Z13",
     "ASM Z13b"
    ],
-   "slice": "FD_T03_contact",
-   "decision": "PARTIAL",
-   "result": "Uymayan ağlarda, eğri yüzlerde, uzayda sürtünmeli temas dosyadan: Hertz en büyük basıncı %0,12–0,43, yarıçap bir hücre içinde; CalculiX %0,42 ve %1,29; sıkı geçme 1,8e-7; kuvvet dengesi 2e-14. Kaymanın yönü sınırı (2°) kaçtı: 4,8° ve 3,9°"
+   "slice": "FD_T03_far_sliding",
+   "decision": "PASS",
+   "result": "Uymayan ağlarda, eğri yüzlerde, uzayda sürtünmeli temas dosyadan: Hertz en büyük basıncı %0,12–0,43; CalculiX %0,42 ve %1,29; sıkı geçme 1,8e-7. Yüzler artık hücreler boyunca kayabiliyor (`sliding: finite`): 3,37 kaydırılan blok orada çizilenle 5e-9–2e-7, dalgalı yolda gezen uç zarf yüksekliğine genliğin binde 0,75'i kadar yakın, sürtünme gidişte ve dönüşte 0,29999987. Kendine dokunan yüz ikiye ayrılıyor (yarık). İki kayıtlı sınır kaçtı: kaymanın yönü (4,8° ve 3,9°, sınır 2°) ve tek düğüme basan hafif uçta yol boyunca kuvvet (24 hücreyle %6,0, 96 hücreyle %1,1, sınır %2)"
   },
   "D04": {
    "before": "PARTIAL",

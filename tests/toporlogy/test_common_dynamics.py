@@ -302,7 +302,8 @@ def test_vr10_the_largest_amplitude(tmp_path):
     assert sweep <= w["bounds"][1]
     assert sweep > 0.995 * w["value"]
     assert twice["watch"][0]["value"] == pytest.approx(2.0 * w["value"], rel=1e-3)
-    assert [v["verdict"] for v in o.summary["limits"]] == ["PASS", "FAIL"]
+    # the largest stress lies at the end of the clamped face and has no finite value (FD_T01, held edges); it was FAIL before
+    assert [v["verdict"] for v in o.summary["limits"]] == ["PASS", "UNVERIFIED"] and "90 degrees" in o.summary["limits"][1]["why"]
     assert o.summary["modes counted"] and len(o.summary["frequencies"][0]["mass"]) == 3
     assert {"linear_vibration", "one_damping_for_all_modes"} <= {v["name"] for v in o.summary["assumptions"]}
 

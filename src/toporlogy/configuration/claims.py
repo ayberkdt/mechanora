@@ -235,10 +235,13 @@ CLAIMS: tuple[Claim, ...] = (
                   P + "FD_F02_notches.md"),
          Evidence(T + "test_notches.py::test_nt6_bending", "analytic",
                   "mean over a half disc and a half ball at the surface of a bent bar, worst difference", "0.26 %",
-                  P + "FD_F02_notches.md", ("T6-0.25", "T6-0.4", "T10-0.3", "T10-0.5"))),
-        "a round hole, a corner of 270 degrees, bending; plane, and one linear field in space",
+                  P + "FD_F02_notches.md", ("T6-0.25", "T6-0.4", "T10-0.3", "T10-0.5")),
+         Evidence(T + "test_held_edges.py::test_he2_the_stress_grows_with_the_mesh", "analytic",
+                  "growth of the largest stress at the end of a clamped face, cells halved; 1.2216 predicted", "1.2238",
+                  P + "FD_T01_held_edges.md", ("strain",))),
+        "a round hole, corners of 270 degrees, ends of clamped faces, bending; plane, and one linear field in space",
         "Not which distance belongs to a material or a kind of failure: the user gives it. Corners between two "
-        "materials, ends of clamped faces and single forces are not found.",
+        "materials, edges of a contact and single forces are not found.",
         (Source("cook_2002"),)),
     Claim(
         "history_newton",
@@ -1440,10 +1443,17 @@ CLAIMS: tuple[Claim, ...] = (
                   "pressure of a press fit against Lame", "1.8e-7", P + "FD_T03_contact.md", ("Q9-0.0001",)),
          Evidence(T + "test_touching.py::test_tf4_partial_slip", "analytic",
                   "half width of the part that sticks, 0.632 of the contact in theory", "0.641",
-                  P + "FD_T03_contact.md")),
-        "elastic parts, small displacements, slips that are small beside the cells",
-        "Sliding over many cells, faces that touch themselves, contact with yielding, in histories or vibrations are "
-        "not there. The direction of the slip missed its registered limit. No measured contact was compared.",
+                  P + "FD_T03_contact.md"),
+         Evidence(T + "test_far_sliding.py::test_fs4_a_tip_on_a_wave", "analytic",
+                  "height of a round tip after riding up to 9 over a wave, off the envelope, share of the amplitude",
+                  "7.5e-4", P + "FD_T03_far_sliding.md"),
+         Evidence(T + "test_far_sliding.py::test_fs1_as_if_drawn_there", "internal_oracle",
+                  "a block pushed over seven cells against one that is drawn there, tetrahedra", "2.1e-8",
+                  P + "FD_T03_far_sliding.md", ("T10",))),
+        "elastic parts, small strains and turns; the partners of the drawing, or found again where the faces slide far",
+        "Contact with yielding, in histories or vibrations is not there, nor are parts that turn far while they touch. "
+        "The direction of a small slip, and the force of a tip that rests on one node, missed their registered limits. "
+        "No measured contact was compared.",
         (Source("alart_curnier_1991"), Source("hertz_1882"), Source("johnson_1985"))),
     Claim(
         "bolts_keep_their_length",

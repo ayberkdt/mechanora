@@ -10,7 +10,7 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`linear_buckling`](#linear_buckling) | VERIFIED in its scope | 1.007; 0.9975 | analytic |
 | [`part_stability`](#part_stability) | VERIFIED in its scope | 0.19 %; 0.09 %; 1e-13; 3.3e-7; 0 and 1 | analytic, external_solver, internal_oracle |
 | [`part_beyond_limit`](#part_beyond_limit) | VERIFIED in its scope | 1.1 %; 2.2e-12; 0.9 %; 0.99999; 3.7e-7 | analytic, external_solver |
-| [`mean_stress`](#mean_stress) | VERIFIED in its scope | 0.17 %; 0.54 %; 1.378; 0.26 % | analytic |
+| [`mean_stress`](#mean_stress) | NOT VERIFIED | 0.17 %; 0.54 %; 1.378; 0.26 %; 1.2238 | analytic |
 | [`history_newton`](#history_newton) | VERIFIED in its scope | 1.5e-9; 2.4e-10; 9e-13; 2.9e-12 | internal_oracle, gradient, analytic |
 | [`mesh_factorisation`](#mesh_factorisation) | VERIFIED in its scope | 5.4e-13; 5.0e-14; 1.7e-14 | external_solver, internal_oracle |
 | [`chaboche_update`](#chaboche_update) | VERIFIED in its scope | 3.2e-13; 5.6e-9 | external_solver, gradient |
@@ -62,10 +62,10 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`effective_cells`](#effective_cells) | VERIFIED in its scope | 1.0e-13; 6.5e-14; 2.000006; 5e-14 | analytic, internal_oracle |
 | [`numbers_that_scatter`](#numbers_that_scatter) | VERIFIED in its scope | 0.1238; 5.2; 39 | analytic, internal_oracle |
 | [`order_and_budget`](#order_and_budget) | VERIFIED in its scope | 0.991; 1.091; 0.041 | analytic, published |
-| [`parts_that_touch`](#parts_that_touch) | NOT VERIFIED | 0.43; 1.29; 1.8e-7; 0.641 | analytic, external_solver |
+| [`parts_that_touch`](#parts_that_touch) | NOT VERIFIED | 0.43; 1.29; 1.8e-7; 0.641; 7.5e-4; 2.1e-8 | analytic, external_solver, internal_oracle |
 | [`bolts_keep_their_length`](#bolts_keep_their_length) | NOT VERIFIED | 4.2e-7; 5.0e-8; 104.9 | analytic, external_solver |
 | [`parts_reduced_one_by_one`](#parts_reduced_one_by_one) | VERIFIED in its scope | 0.093; 1.4; 3.8e-4 | analytic, internal_oracle |
-| [`interface_transfer`](#interface_transfer) | VERIFIED in its scope | 2.97; 4e-15; 3e-13 | analytic, internal_oracle |
+| [`interface_transfer`](#interface_transfer) | NOT VERIFIED | 2.97; 4e-15; 3e-13 | analytic, internal_oracle |
 | [`walls_that_turn_far`](#walls_that_turn_far) | VERIFIED in its scope | 0.9987; 1.17; 0.14; 1.1547 | published, external_solver, analytic |
 | [`stresses_before_the_loads`](#stresses_before_the_loads) | VERIFIED in its scope | 1.5e-8; 224.3 | analytic, external_solver |
 | [`large_models`](#large_models) | VERIFIED in its scope | 1e-11; 7.4e-10; 3.6e-10; 18; 8.0e-15; 3.0e-14 | external_solver, internal_oracle |
@@ -79,7 +79,7 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`heat_in_parts`](#heat_in_parts) | VERIFIED in its scope | 18.2536; 2.09; 0.2; 2.5e-7 | analytic, external_solver |
 | [`heat_in_time`](#heat_in_time) | VERIFIED in its scope | 8.8e-8; 0.27; 1.99; 0.13; 4.4e-16; 0.16 | analytic, internal_oracle, external_solver |
 | [`thermal_stress`](#thermal_stress) | NOT VERIFIED | 8.3e-13; 0.34; 0.30; 0.016; 2.00 | analytic, external_solver |
-| [`part_life`](#part_life) | VERIFIED in its scope | 0; 0; 2.3e-13; 5747; 5.6e-6; 0.9895 | external_solver, internal_oracle, analytic |
+| [`part_life`](#part_life) | NOT VERIFIED | 0; 0; 2.3e-13; 5747; 5.6e-6; 0.9895 | external_solver, internal_oracle, analytic |
 | [`cad_meshes`](#cad_meshes) | VERIFIED in its scope | 1.2e-4; 0.98; 0.166 | analytic, internal_oracle |
 | [`nearly_incompressible`](#nearly_incompressible) | NOT VERIFIED | 2.2e-14; 0.62; 0.301; 2.1e-15; 0.76 | external_solver, analytic, gradient, internal_oracle |
 
@@ -165,14 +165,14 @@ A part on a general mesh is followed over its limit load and down behind it: the
 
 Sharp corners of a part, where no stress is finite, are found from its cells, and the mean of the stress over a distance is that of the exact field there and at the edge of a hole.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.notches is not the code of the confirmed run; no result of tests/toporlogy/test_held_edges.py::test_he2_the_stress_grows_with_the_mesh[strain]
 
 - **Denklem:** mean = integral(sigma dV) / V over |x - x0| < d; at a corner sigma ~ r^(q - 1) with sin(q w) = -q sin(w) (`docs/foundations/prereg/FD_F02_notches.md`)
 - **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record
 - **Kabuller:** The faces at a corner are free, or a plane of symmetry lies beside it. (`free_faces_at_the_corner`) One material fills the distance over which the stress is averaged. (`one_material_within_the_distance`)
 - **Kod:** `toporlogy.fem.mesh.notches`
-- **Gösterildiği yer:** a round hole, a corner of 270 degrees, bending; plane, and one linear field in space
-- **Göstermediği:** Not which distance belongs to a material or a kind of failure: the user gives it. Corners between two materials, ends of clamped faces and single forces are not found.
+- **Gösterildiği yer:** a round hole, corners of 270 degrees, ends of clamped faces, bending; plane, and one linear field in space
+- **Göstermediği:** Not which distance belongs to a material or a kind of failure: the user gives it. Corners between two materials, edges of a contact and single forces are not found.
 
 | Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
 |:---|:---|:---|---:|:---|
@@ -180,6 +180,7 @@ Sharp corners of a part, where no stress is finite, are found from its cells, an
 | `test_notches.py::test_nt4_a_sharp_corner` | analytic | means over 0.5, 0.1 and 0.02 at a corner of 270 degrees, worst difference | 0.54 % | `docs/foundations/prereg/FD_F02_notches.md` |
 | `test_notches.py::test_nt4_the_largest_stress_of_the_mesh` | analytic | growth of the largest stress when the cells are half as large; 1.371 predicted | 1.378 | `docs/foundations/prereg/FD_F02_notches.md` |
 | `test_notches.py::test_nt6_bending` (4 durum) | analytic | mean over a half disc and a half ball at the surface of a bent bar, worst difference | 0.26 % | `docs/foundations/prereg/FD_F02_notches.md` |
+| `test_held_edges.py::test_he2_the_stress_grows_with_the_mesh` (1 durum) | analytic | growth of the largest stress at the end of a clamped face, cells halved; 1.2216 predicted | 1.2238 | `docs/foundations/prereg/FD_T01_held_edges.md` |
 
 ## history_newton
 
@@ -887,7 +888,7 @@ What an elastic structure carries beyond its critical load and with an imperfect
 
 A part on a general mesh, with supports, ties between meshes that do not fit, weight, pressure and temperature, has the displacements and reactions of another finite element code on the same mesh.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.model is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.model is not the code of the confirmed run; toporlogy.fem.mesh.mortar is not the code of the confirmed run
 
 - **Denklem:** K u = f with C u = d; tie: integral(m (u_a - u_b)) = 0 for dual multipliers m; f from faces, volume and D alpha dT (`docs/foundations/prereg/GA4_boundary_conditions.md`)
 - **Kaynak:** B. I. Wohlmuth (2000), not read
@@ -1180,14 +1181,14 @@ Three meshes or more whose cells are divided show the order of convergence of a 
 
 Parts whose meshes do not fit press on each other, part, stick and slide by the law of Coulomb, within the error of the mesh.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.touching is not the code of the confirmed run; toporlogy.fem.mesh.model is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.touching is not the code of the confirmed run; toporlogy.fem.mesh.model is not the code of the confirmed run; no result of tests/toporlogy/test_far_sliding.py::test_fs4_a_tip_on_a_wave; no result of tests/toporlogy/test_far_sliding.py::test_fs1_as_if_drawn_there[T10]
 
 - **Denklem:** g_i >= 0, p_i >= 0, g_i p_i = 0; |t_i| <= mu p_i, t_i against the slip of the step (weighted by the mortar) (`docs/foundations/prereg/FD_T03_contact.md`)
 - **Kaynak:** P. Alart, A. Curnier (1991), not read; H. Hertz (1882), no record; K. L. Johnson (1985), no record
 - **Kabuller:** The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`) The material is linear elastic. (`linear_elastic`) Friction has one coefficient, the same at rest and in motion, and does not wear. (`coulomb_friction`)
 - **Kod:** `toporlogy.fem.mesh.touching:solve_touching`, `toporlogy.fem.mesh.model:ElasticModel`
-- **Gösterildiği yer:** elastic parts, small displacements, slips that are small beside the cells
-- **Göstermediği:** Sliding over many cells, faces that touch themselves, contact with yielding, in histories or vibrations are not there. The direction of the slip missed its registered limit. No measured contact was compared.
+- **Gösterildiği yer:** elastic parts, small strains and turns; the partners of the drawing, or found again where the faces slide far
+- **Göstermediği:** Contact with yielding, in histories or vibrations is not there, nor are parts that turn far while they touch. The direction of a small slip, and the force of a tip that rests on one node, missed their registered limits. No measured contact was compared.
 
 | Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
 |:---|:---|:---|---:|:---|
@@ -1195,6 +1196,8 @@ Parts whose meshes do not fit press on each other, part, stick and slide by the 
 | `test_touching.py::test_tf6_calculix` (2 durum) | external_solver | displacements of two blocks with friction against CalculiX, per cent | 1.29 | `docs/foundations/prereg/FD_T03_contact.md` |
 | `test_touching.py::test_tf7_a_press_fit` (1 durum) | analytic | pressure of a press fit against Lame | 1.8e-7 | `docs/foundations/prereg/FD_T03_contact.md` |
 | `test_touching.py::test_tf4_partial_slip` | analytic | half width of the part that sticks, 0.632 of the contact in theory | 0.641 | `docs/foundations/prereg/FD_T03_contact.md` |
+| `test_far_sliding.py::test_fs4_a_tip_on_a_wave` | analytic | height of a round tip after riding up to 9 over a wave, off the envelope, share of the amplitude | 7.5e-4 | `docs/foundations/prereg/FD_T03_far_sliding.md` |
+| `test_far_sliding.py::test_fs1_as_if_drawn_there` (1 durum) | internal_oracle | a block pushed over seven cells against one that is drawn there, tetrahedra | 2.1e-8 | `docs/foundations/prereg/FD_T03_far_sliding.md` |
 
 ## bolts_keep_their_length
 
@@ -1238,7 +1241,7 @@ Parts are reduced one by one and joined; every natural frequency of the whole li
 
 Motions pass between two models by T and forces by its transpose, so that no work is lost, rigid motions arrive as they are and force and moment as they left, also across a gap.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.mortar is not the code of the confirmed run
 
 - **Denklem:** u_to = T u_from, f_from = T^T f_to; u(x) = u(y) + (d.t^a) du/ds^a - (d.n) (du/ds^a . n) t^a (`docs/foundations/prereg/FD_C07_interface_map.md`)
 - **Kaynak:** A. Popp, B. I. Wohlmuth, M. W. Gee, W. A. Wall (2012), not read; B. I. Wohlmuth (2000), not read
@@ -1515,7 +1518,7 @@ A warm part whose expansion, modulus and yield stress depend on the temperature 
 
 The damage of a programme of loads in an elastic part is that of its load cases added with their factors, in a part that has yielded that of its finished states: the cycles are counted as two published codes count them, and the place and the plane are the worst ones.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.execution.part_fatigue is not the code of the confirmed run
 
 - **Denklem:** sigma(t) = sum_c f_c(t) sigma_c; D = sum n_i / N(s_i); count(B1 n1 times, ...) = sum (n_b - 1) count(B_b) + count(B1 B2 ...) (`docs/foundations/prereg/FD_F03_life.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı

@@ -1807,8 +1807,9 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
     out["growth"] = read_growth(raw.get("growth"), out, errors)
     out["scatter"] = read_scatter(raw.get("scatter"), raw, a.folder, errors)
     out["modal_test"] = read_modal_tests(raw.get("modal_test"), raw, out, dim, a.folder, errors)
-    out["motion"] = read_motions(raw.get("motion"), out, cases, [str(k) for k in (raw.get("parts") or raw.get(
-        "materials") or {})], dim, _read_course, errors)
+    bodies = raw.get("parts") or raw.get("materials")
+    out["motion"] = read_motions(raw.get("motion"), out, cases, [str(k) for k in bodies] if isinstance(
+        bodies, Mapping) else [], dim, _read_course, errors)
     if out["motion"] and out["history"] is not None:
         errors.append(("motion", "is that of an elastic part; it does not go together with a history"))
     if out["fatigue"] and not raw.get("growth") and all((m or {}).get("fatigue") is None for m in

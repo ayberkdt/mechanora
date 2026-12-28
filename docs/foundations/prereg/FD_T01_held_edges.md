@@ -24,3 +24,22 @@ Correction in task T01 of the [foundation plan](../../foundation_plan/AUDIT.md).
 **What the tests can show.** That ends of held faces are found and that their stress does not get a verdict. Corners between two materials, edges of a contact and points with a force are still not found.
 
 **Not here.** The size of the singular term (a generalised stress intensity).
+
+## Result
+
+First run (`docs/olcumler/fd_t01_kenar_ilk_kosu.txt`): 19 passed, HE4 failed. No limit was changed.
+
+**The first run missed plane parts (HE4).** A support that holds everything is written `all` in the checked file, and the code compared the number of its letters with the number of axes: right in space by chance, wrong in the plane. With that corrected more examples say where their largest stress lies. One verdict of an example changed again: `crooked_strut` had a PASS at the edge of its clamp; its limit now begins 10 mm from there. The largest plastic strain is treated like the largest stress since then.
+
+**Tests of other tasks that expected a verdict at such a place.** `test_notches.py::test_nt8_verdicts` had a limit on the clamped face itself, `test_common_dynamics.py::test_vr10_the_largest_amplitude` a FAIL for a response whose largest stress lies at the end of the clamp. The first looks at another face now, the second expects UNVERIFIED.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| HE1 | 14 wedges, no smaller root, residual below 1e-9 | met |
+| HE2 | growth 1.2238 and 1.2231 for 1.2216 (plane strain), 1.1826 and 1.1834 for 1.1823 (plane stress) | met |
+| HE2 | rigid face in an edge: 1.363 and 1.473 for 1.414 | met |
+| HE3 | as said | met |
+| HE4 | as said | met after the correction |
+| HE5 | as said | met |
+
+**Falsifiers.** None spoke.

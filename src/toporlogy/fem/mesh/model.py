@@ -1704,6 +1704,8 @@ class ModelSolution:
         size = self._forces(c)
         span = float(np.ptp(self.model.mesh.points, axis=0).max())
         rest = (load[0] + held[0] + inner[0], load[1] + held[1] + inner[1])
+        if float(np.abs(rest[0]).max()) > 1e-9 * size:                 # a part that is only moved: rounding of nothing
+            size = max(size, 1e-9 * float((abs(self.K) @ np.abs(self.U[:, c])).sum()))
         return {"load": load, "supports": held, "connections": inner,
                 "force error": float(np.abs(rest[0]).max() / size),
                 "moment error": float(np.abs(rest[1]).max() / (size * max(span, float(np.abs(

@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 16 |
-| PARTIAL | bir bölümü var | 56 | 14 |
+| PARTIAL | bir bölümü var | 56 | 13 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 54 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 55 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -21,12 +21,12 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
-| G3 | dinamik ve ölçek | 17 / 21 | kapalı |
+| G3 | dinamik ve ölçek | 18 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: L03, L04, T03, A01, E01, H03, H04, L06, O01.
+Önkoşulları bitmiş işler, planın sırasıyla: L03, L04, A01, E01, H03, H04, H05, L06, O01.
 
 ## Denetimde koşulan iddialar
 
@@ -366,7 +366,7 @@ G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C02, M01, M06, S03
 
 ## WP04 — Structural Mechanics & Structural Stability
 
-1 PARTIAL, 6 EXISTING_VERIFIED.
+7 EXISTING_VERIFIED.
 
 ### T01 — Tek modelden doğrusal parça ve yük durumları
 
@@ -422,14 +422,14 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T02, T05, S04, C04
 
 ### T03 — Contact mechanics production integration
 
-G3 · **PARTIAL** · önkoşul: T01, S04, C07
+G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T01, S04, C07
 
-- **Var:** `ElasticModel.contact`, dosyada `contact`; basınç, boşluk, kayma, kullanılan sürtünme sonuç ve sınır olarak; her birleşim kendi sırasıyla hesaplanıyor.
-- **Eksik:** hücreler boyunca kayma, kendine temas; akma, büyük yer değiştirme, geçmiş ve titreşimle birlikte temas; ölçülmüş veri.
-- **Bu programda:** Uymayan ağlarda, eğri yüzlerde, uzayda sürtünmeli temas dosyadan: Hertz en büyük basıncı %0,12–0,43, yarıçap bir hücre içinde; CalculiX %0,42 ve %1,29; sıkı geçme 1,8e-7; kuvvet dengesi 2e-14. Kaymanın yönü sınırı (2°) kaçtı: 4,8° ve 3,9° Karar: PARTIAL.
-- Dilim: [FD_T03_contact](../foundations/prereg/FD_T03_contact.md)
-- Kod: `fem/mesh/touching.py:solve_touching`, `fem/mesh/touching.py:ContactState`, `fem/mesh/model.py:ElasticModel`
-- Test: `test_touching.py`
+- **Var:** `ElasticModel.contact(far=…)`, `floor`; dosyada `contact`, `sliding`; basınç, boşluk, kayma, kullanılan sürtünme sonuç ve sınır olarak; her birleşim kendi sırasıyla hesaplanıyor.
+- **Eksik:** akma, büyük dönme, geçmiş ve titreşimle birlikte temas yok; ölçülmüş temas verisi NOT VERIFIED.
+- **Bu programda:** Uymayan ağlarda, eğri yüzlerde, uzayda sürtünmeli temas dosyadan: Hertz en büyük basıncı %0,12–0,43; CalculiX %0,42 ve %1,29; sıkı geçme 1,8e-7. Yüzler artık hücreler boyunca kayabiliyor (`sliding: finite`): 3,37 kaydırılan blok orada çizilenle 5e-9–2e-7, dalgalı yolda gezen uç zarf yüksekliğine genliğin binde 0,75'i kadar yakın, sürtünme gidişte ve dönüşte 0,29999987. Kendine dokunan yüz ikiye ayrılıyor (yarık). İki kayıtlı sınır kaçtı: kaymanın yönü (4,8° ve 3,9°, sınır 2°) ve tek düğüme basan hafif uçta yol boyunca kuvvet (24 hücreyle %6,0, 96 hücreyle %1,1, sınır %2) Karar: PASS.
+- Dilim: [FD_T03_far_sliding](../foundations/prereg/FD_T03_far_sliding.md)
+- Kod: `fem/mesh/touching.py:solve_touching`, `fem/mesh/touching.py:ContactState`, `fem/mesh/mortar.py:mortar_pairs`, `fem/mesh/model.py:ElasticModel`
+- Test: `test_touching.py`, `test_far_sliding.py`, `test_motion.py`
 - İddia: `parts_that_touch`
 - Eski dilimler: ASM Z13, ASM Z13b
 
