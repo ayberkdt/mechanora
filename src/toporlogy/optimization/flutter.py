@@ -206,6 +206,8 @@ class SpeedRatio(Response):
 
     needs: frozenset[str] = frozenset()
     not_the_model = ("last", "left_out", "lowest", "unsure")
+    meaning = Meaning("1", "kinks", "where a motion begins to grow that did not before, or passes the highest speed "
+                      "looked at", ("small_motion", "air_follows_the_surface", "no_shock_waves"))
 
     def __init__(self, wing: DesignedWing, required: float, p: float = 8.0,
                  kinds: Sequence[str] = ("flutter", "divergence"), name: str = "speed_ratio") -> None:
@@ -216,8 +218,6 @@ class SpeedRatio(Response):
         if wing.speeds[-1] <= required:
             raise ValueError(f"the highest speed looked at, {wing.speeds[-1]:g}, has to lie above {required:g}")
         self.wing, self.required, self.p, self.kinds, self.name = wing, float(required), float(p), tuple(kinds), name
-        self.meaning = Meaning("1", "kinks", "where a motion begins to grow that did not before, or passes the highest "
-                               "speed looked at", ("small_motion", "air_follows_the_surface", "no_shock_waves"))
         self.last: Search | None = None
         self.lowest: list[CriticalSpeed | None] = []
         self.unsure = self.left_out = 0

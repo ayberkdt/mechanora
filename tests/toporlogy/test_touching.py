@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 
 from _calculix import CCX, deck, tables
 from toporlogy.configuration.analysis import read_analysis
@@ -365,3 +366,26 @@ def test_tf10_shared_nodes():
     model = ElasticModel(m, Elastic(1.0, 0.3)).fix("back")
     with pytest.raises(ModelError, match="share nodes"):
         model.contact("left", "top")
+
+
+def test_tf11_when_newton_goes_round(monkeypatch):
+    """Found by demonstrator E (docs/foundations/prereg/FD_V08_demonstrators.md): a bolted joint with friction 0.1 was refused, since the
+    choice of nodes that stick and slide went round in a circle. The slower method that takes over then gives the same states."""
+    from toporlogy.fem.mesh import touching
+    plain = lifted(mu=0.3)[0].solve().displacement("P")
+    monkeypatch.setattr(touching, "_PATIENCE", 0)
+    forced = lifted(mu=0.3)[0].solve().displacement("P")
+    monkeypatch.undo()
+    asked = []
+    old = touching._Condensed._apart
+    monkeypatch.setattr(touching._Condensed, "_apart", lambda self, *a: asked.append(a[-1]) or old(self, *a))
+    here = Path(__file__).resolve().parents[2] / "examples" / "demonstrators"
+    monkeypatch.syspath_prepend(str(here))
+    import e_bolted_connection as e
+    part = yaml.safe_load((here / "e_bolted_connection.yaml").read_text(encoding="utf-8"))["part"]
+    s = run_analysis(read_analysis(e.joint(part, 5, 8, friction=0.1)), lambda q: None).solution
+    b, t = s.balance("tighten"), s.touch["tighten"]
+    over = max(float((np.linalg.norm(c.friction, axis=1) - 0.1 * c.press).max() / c.press.max()) for c in t.values() if c.mu)
+    print("TF11", np.abs(forced - plain).max() / np.abs(plain).max(), asked, s.bolt("screw", "tighten")["tension"], b["force error"], over)
+    assert np.abs(forced - plain).max() < 1e-8 * np.abs(plain).max()
+    assert asked and s.bolt("screw", "tighten")["tension"] == pytest.approx(9000.0, rel=1e-9) and b["force error"] < 1e-8 and over < 1e-9

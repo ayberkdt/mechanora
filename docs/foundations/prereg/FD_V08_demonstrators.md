@@ -37,6 +37,7 @@ Task V08 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G6). The
 | E14 | tension of the bolt after the pull was let go, in CalculiX | 2 % | E7 was missed: friction, or our contact? |
 | VD4 | a bearing on nodes that are not spread evenly around the axis does not feel the turning, and the body keeps two free motions; critical speed beside that with all nodes (`test_rotating.py`, RO11) | 1e-13; 2 % | in D the plain mean of an irregular mesh lay beside the axis and was taken for a support |
 | VD6 | base motion of a part with a face that moves rigidly with a mass at a point: all modes against the whole matrices (`test_base_motion.py`, BM10) | 1e-9 | in A the box stood still beside its base; A7 had compared 0 with 0 and passed, which the report does not allow any more (VD1) |
+| VD7 | a joint with friction 0.1, on which Newton's method goes round, has a state in balance within the cone of friction; two blocks solved with the slower method that takes over then and without it (`test_touching.py`, TF11) | 1e-9; 1e-8 | in E the states with friction 0.1 and 0.2 were refused |
 | VD5 | a bolted joint with friction whose pull is let go again has a state in balance (`test_connections.py`, BJ12) | 1e-8 | in E the contact was refused: only the loads said what counts as small, and they had come back to nothing |
 
 ## Changed after the first run

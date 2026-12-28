@@ -66,6 +66,8 @@ class CollapseLoad(Response):
     name = "collapse"
     needs: frozenset[str] = frozenset()
     not_the_model = ("last", "last_deviation", "found")
+    meaning = Meaning("1", "kinks", "where two deviations take away the same load, or another maximum comes first",
+                      ("linear_elastic", "quasi_static", "dead_loads"))
 
     def __init__(self, physics: MeshElasticity, required: float, deviation: ShapeDeviation, step: float,
                  most: float = math.inf, case: int = 0) -> None:
@@ -85,8 +87,6 @@ class CollapseLoad(Response):
         self.size = math.sqrt(float(psi @ (self._weight @ psi)))
         if self.deviation.worst and not self.size > 0.0:
             raise ValueError("the search for the worst deviation starts from one that is not zero")
-        self.meaning = Meaning("1", "kinks", "where two deviations take away the same load, or another maximum comes "
-                               "first", ("linear_elastic", "quasi_static", "dead_loads"))
         self.last: LimitPoint | None = None
         self.last_deviation = psi
         self.found: list[tuple[LimitPoint | None, np.ndarray]] = []

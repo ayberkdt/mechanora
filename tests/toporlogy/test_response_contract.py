@@ -388,7 +388,7 @@ def test_rc7_quotients():
 # ------------------------------------------------------------------------------------------------ RC8: all of them
 OWN = {"_BandResponse", "BandPeak", "BandMeanSquare", "BandStress", "Functional", "Shifted", "Ratio", "WeightedSum",
        "HarmonicResponse", "FrequencyRatio", "Aggregated", "ReliableResponse", "AugmentedLagrangian", "Robust", "RobustCompliance",
-       "RealisationBound", "Negated", "HistoryResponse", "_ModalResponse", "_MassResponse"}
+       "RealisationBound", "Negated", "HistoryResponse", "_ModalResponse", "_MassResponse", "BandSound"}
 
 
 def test_rc8_every_response_says_what_it_is():

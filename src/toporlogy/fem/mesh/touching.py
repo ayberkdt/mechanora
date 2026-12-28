@@ -25,8 +25,10 @@ of the cells at the face. With τ = λ − R y everything is affine in τ ::
 
 a small dense system on the contacts, whatever the size of the parts, and exact: R changes nothing of the answer. The
 laws are solved in it by a Newton method that chooses which nodes touch and which slide (semismooth; without friction it
-ends after finitely many steps). Loads come in steps when there is friction, since friction remembers the way; a step
-that does not converge is halved.
+ends after finitely many steps). With friction it can go round in a circle of such choices. Then a slower method that
+cannot takes over for a while (Douglas-Rachford splitting: the elastic parts and the laws of the nodes are solved in
+turn, each alone), and Newton's goes on from where it ends. Loads come in steps when there is friction, since friction
+remembers the way; a step that does not converge is halved, and doubled again once two of them did.
 
 **Bolts** are rows of the same system, y the shortening of the cut shank. The step that tightens a bolt gives its force.
 After that it keeps its length: further loads change its force, and it carries them alone once the plates have parted.
@@ -57,6 +59,8 @@ OPEN, STICKS, SLIDES = 0, 1, 2
 _ROUNDS = 60               # of the Newton method for one step; without friction as many more as there are conditions,
 _AGAIN = 1e-8              # for a thin part that is peeled off opens cell by cell. What rounding may leave at the end
 _HALVED = 8                                                                   # times that a step may be halved
+_PATIENCE = 15                       # rounds with friction before the slower method is asked, and how often it may be
+_ASKED = 4
 _MOVED = 20                                                      # times that the pairs are made again within a step
 _STAYS = 1e-8                                     # of the size of the parts: the places of the faces are found
 _MOST = 6000                                                                  # rows of the condensed system
@@ -224,18 +228,20 @@ class _Condensed:
             pull = self.tight[:, c] * factor
             start, w0, target = met.copy(), w.copy(), w.copy()
             target[c] += factor
-            t, step, halved = 0.0, 1.0 / (self.steps if slid else 1), 0
+            t, step, halved, good = 0.0, 1.0 / (self.steps if slid else 1), 0, 0
             while t < 1.0 - 1e-12:
                 now = min(1.0, t + step)
                 try:
                     new, info = self._solve(w0 + now * (target - w0), tau, met, pull * now, lock, start)
                 except ContactStuck:
-                    halved += 1
+                    halved, good = halved + 1, 0
                     step *= 0.5
                     if halved > _HALVED:
                         raise
                     continue
-                tau, met, t = new, info["y"], now
+                tau, met, t, good = new, info["y"], now, good + 1
+                if halved and good == 2:                                             # it goes well again
+                    step, halved, good = 2.0 * step, halved - 1, 0
                 rounds += info["rounds"]
             w = target
             tightened = pull != 0.0
@@ -256,7 +262,8 @@ class _Condensed:
         fresh = not tau.any()                                           # the first guess: what lies on each other holds
         # of the loads, the gaps, the bolts and the last state: loads may have come back to nothing under tight bolts
         size = sum(float(np.abs(v).max(initial=0.0)) for v in (a, self.gap0, pull, lock, before)) + 1e-300
-        last, was = b"", np.inf
+        last, was, since, asked = b"", np.inf, 0, 0
+        rubs = any(p.mu > 0.0 for p, _, _ in self.pairs)
         for k in range(_ROUNDS + (0 if any(p.mu > 0.0 for p, _, _ in self.pairs) else min(m, 1000))):
             y = a - C @ x
             lam = x + y
@@ -302,10 +309,15 @@ class _Condensed:
             key = status.tobytes()
             off = float(np.abs(res).max())
             again = key == last and off <= _AGAIN * size        # the equations of this choice are solved; once more ...
-            if off <= 1e-11 * size or (again and off > 0.2 * was):                          # ... as long as that helps
+            here = min(size, float(np.abs(x).max(initial=0.0)) + float(np.abs(y).max(initial=0.0)))
+            if off <= 1e-11 * here or (again and off > 0.2 * was):                          # ... as long as that helps
                 self._last = status
                 return x, {"y": y, "rounds": k}
             last, was = key, off
+            if rubs and asked < _ASKED and not again and (key in seen and k > since + 6 or k > since + _PATIENCE):
+                x = self._apart(a, x, before, pull, lock, 50 * 4 ** asked)
+                last, was, since, asked, seen = b"", np.inf, k, asked + 1, set()
+                continue
             if key in seen and k > 6 and not again:                         # the same choice again: another trial force
                 kappa, seen = kappa * (0.1 if len(seen) % 2 else 20.0), set()
                 if not 1e-6 < kappa < 1e6:
@@ -328,6 +340,35 @@ class _Condensed:
             x = x + dx
         raise ContactStuck("the contact has no state that could be found: the loads pull a part away that nothing else "
                            "holds, or let it slide; a support, a bolt, or friction must hold it")
+
+    @cite("lions_mercier_1979", note="the elastic parts and the laws of the nodes, each alone; from memory")
+    def _apart(self, a: np.ndarray, x: np.ndarray, before: np.ndarray, pull: np.ndarray, lock: np.ndarray, sweeps: int
+               ) -> np.ndarray:
+        """τ after so many averaged reflections between y = a − Cτ and the laws of the nodes. Both maps are nonexpansive
+        for a given bound on the friction, so this converges where Newton's method goes round; the bound follows the
+        pressing force."""
+        b, tight = self.bolt_rows, pull != 0.0
+        shift = before.copy()
+        for p, i, _ in self.pairs:
+            shift[i:i + len(p.nodes)] = self.gap0[i:i + len(p.nodes)]
+        shift[b[~tight]], shift[b[tight]] = lock[~tight], 0.0
+        for _ in range(sweeps):
+            s = x + 2.0 * (a - self.C @ x) - shift
+            lam = s.copy()
+            for p, i, parts in self.pairs:
+                n = len(p.nodes)
+                lam[i:i + n] = np.maximum(s[i:i + n], 0.0)
+                if parts > 1:
+                    T = i + n * np.arange(1, parts)[:, None] + np.arange(n)
+                    long = np.linalg.norm(s[T], axis=0)
+                    lam[T] = s[T] * np.minimum(1.0, p.mu * lam[i:i + n] / np.maximum(long, 1e-300))
+            lam[b[tight]] = -pull[tight] / self.r[b[tight]]
+            new = 2.0 * lam - s - shift
+            still = float(np.abs(new - x).max()) <= 1e-13 * float(np.abs(new).max())
+            x = 0.5 * (x + new)
+            if still:
+                break
+        return x
 
     # ------------------------------------------------------------------------------------------- the solution
     def solution(self) -> ContactSolution:
