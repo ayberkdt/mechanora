@@ -5,6 +5,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 from scipy.integrate import solve_ivp
+from scipy.optimize import brentq
 
 from test_laminated_shell import CROSS, cross_ply, held, surface
 from toporlogy.core.fatigue import LifeCurve
@@ -37,8 +38,9 @@ def test_pf1_the_diagram():
     (a, b), (c, e) = d.curves[0].point(1e5, 60.0), d.curves[1].point(1e5, 60.0)
     assert d.life(0.5 * (b + e), 0.5 * (a + c)) == pytest.approx(1e5, rel=1e-9)
     x = np.linspace(0.0, math.log(1e6), 1_000_001)
-    for part in ([(d, 17.0, 8.0)], [(d, 12.0, 14.0), (PLY.shear, 20.0, 9.0)], [(PLY.fibre, 700.0, 300.0)]):
+    for part in ([(d, 17.0, 18.0)], [(d, 14.0, 16.0), (PLY.shear, 20.0, 9.0)], [(PLY.fibre, 800.0, 500.0)]):
         own, near = life_of(part), []
+        assert 1e3 < own < 1e6
         for lo in range(0, len(x), 50_000):                                                    # the first that is too long
             s = sum((a / q.amplitude(math.exp(x[lo]), m)) ** 2 for q, a, m in part)
             near.append(s)
@@ -48,7 +50,7 @@ def test_pf1_the_diagram():
         t = (1.0 - s[j - 1]) / (s[j] - s[j - 1])
         assert own == pytest.approx(math.exp(x[i + 10 * (j - 1)] + t * 10 * (x[1] - x[0])), rel=1e-5)
     with pytest.raises(ValueError, match="contradict"):
-        ConstantLife(60, 200, [RatioCurve(0.1, N, (45, 44)), RatioCurve(-1, N, (59, 10)), RatioCurve(0.5, N, (46, 45.9))])
+        ConstantLife(60, 200, [RatioCurve(0.1, N, (45, 30)), RatioCurve(-1, N, (40, 26)), RatioCurve(0.5, N, (20, 15))])
     with pytest.raises(ValueError, match="one strength"):
         ConstantLife(60, 90, [RatioCurve(-1, N, (40, 26))], shear=True)
     with pytest.raises(ValueError, match="above the static"):
@@ -98,26 +100,29 @@ def test_pf4_a_cross_ply_as_one_equation():
     def rate(n, y):
         """y: used life for the stiffness, strength of the 90 degree plies."""
         x, rho = y
-        s = stress(1.0 - 0.3 * x)
+        s = stress(1.0 - 0.3 * min(x, 1.0))
         life, e = p.transverse.life(0.45 * s, 0.55 * s), s / 60.0
         return [1.0 / life, -(1.0 - e) / life]
 
     def fails(n, y):
-        return y[1] - stress(1.0 - 0.3 * y[0]) / 60.0
+        return y[1] - stress(1.0 - 0.3 * min(y[0], 1.0)) / 60.0
     fails.terminal = True
     ref = solve_ivp(rate, (0.0, 1e7), [0.0, 1.0], rtol=1e-11, atol=1e-13, events=fails, dense_output=True)
     n = float(ref.t_events[0][0])
-    off = []
+    early = brentq(lambda v: ref.sol(v)[0] - 0.5, 0.0, n, xtol=1e-9 * n)                         # half of the stiffness curve
+    off, late, half = [], [], (E1 + 0.85 * E2) / 2
+    L, load = LaminateFatigue(p, [0, 90, 90, 0], T), [Block(1000, [r], ratio=0.1)]
     for share in (0.08, 0.04, 0.02):
-        h = LaminateFatigue(p, [0, 90, 90, 0], T).run([Block(1000, [r], ratio=0.1)], share=share, most=1.5 * n)
-        off.append(abs(h.events[0][0] / n - 1.0))
+        h = L.run(load, share=share, most=1.5 * n)
+        late.append(abs(h.events[0][0] / n - 1.0))
+        off.append(abs(L.run(load, share=share, most=early).stiffness[-1, 0] / half - 1.0))
         assert h.events[0][2] == "matrix"
     on = h.cycles < 0.98 * n
-    x = ref.sol(h.cycles[on])[0]
+    x = np.minimum(ref.sol(h.cycles[on])[0], 1.0)
     E = (E1 + (1.0 - 0.3 * x) * E2) / 2
     curve = np.abs(h.stiffness[on, 0] / E - 1.0).max()
-    print("PF4", n, off, curve, stress(1.0), stress(0.7))
-    assert off[-1] < 1e-4 and curve < 1e-4
+    print("PF4", n, late, off, curve, stress(1.0), stress(0.7))
+    assert late[-1] < 1e-4 and curve < 1e-4
     assert abs(np.log2(off[0] / off[2]) / 2 - 2.0) < 0.3
 
 
@@ -140,7 +145,7 @@ def test_pf5_nothing_comes_back():
 
 
 def test_pf6_the_same_laminate_seen_otherwise():
-    angles, r = np.array([0, 45, -45, 90, 20]), np.array([350.0, 40.0, 0.0])
+    angles, r = np.array([0, 45, -45, 90, 20]), np.array([900.0, 100.0, 0.0])
     load = [Block(500, r, ratio=0.1)]
     a = LaminateFatigue(PLY, np.concatenate([angles, angles[::-1]]), 0.125).run(load, most=1e7)
     b = LaminateFatigue(PLY, -np.concatenate([angles, angles[::-1]]), 0.125).run(load, most=1e7)
@@ -156,22 +161,24 @@ def test_pf6_the_same_laminate_seen_otherwise():
 
 
 def test_pf7_a_plate_that_has_softened():
-    A, t = 100.0, 0.25
-    L = LaminateFatigue(PLY, [90, 0, 0, 90], t, rho=1.6e-9)
-    # bending: the outer plies lie across and wear first
-    h = L.run([Block(1000, [0, 0, 0, 4.0, 0, 0], ratio=0.1)], most=1e5)
-    k = int(np.argmin(np.abs(h.cycles - 0.5 * h.cycles[-1])))
-    new, old = L.section(np.ones((4, 2))), h.section(k)
+    A, B, t = 100.0, 200.0, 0.4
+    L = LaminateFatigue(PLY, [90, 90, 0, 90, 90], t, rho=1.6e-9)
+    # bending to and fro about the long side: the outer plies lie across and wear
+    one, whole = np.array([0, 0, 0, 1.0, 0, 0]), np.ones((5, 2))
+    M = 0.6 / PLY.efforts(L.stresses(whole, one))[..., 1].max()                                # 0.6 of the static strength
+    h = L.run([Block(1000, M * one, ratio=-1)])
+    k = int(np.argmin(np.abs(h.cycles - 0.5 * h.events[0][0])))
+    new, old = L.section(whole), h.section(k)
     f = []
     for s in (new, old):
-        ref = np.sort(np.concatenate([cross_ply(s.matrix, A, A, m, n).frequencies(s.mass) for m in range(4) for n in range(4) if m or n]))[:3]
-        mesh = surface(A, A, 32, 32)
+        ref = np.sort(np.concatenate([cross_ply(s.matrix, A, B, m, n).frequencies(s.mass) for m in range(4) for n in range(5) if m or n]))[:3]
+        mesh = surface(A, B, 32, 64)
         w, _ = LaminatedShell(mesh, s, held(mesh, CROSS)).modes(3)
         f.append(w)
         assert np.abs(w / ref - 1.0).max() < 0.015
     print("PF7", h.cycles[k], h.stiffness_left[k].tolist(), f[1] / f[0])
     assert f[1][0] < 0.97 * f[0][0]
-    broken = L.run([Block(1000, [0, 0, 0, 60.0, 0, 0], ratio=0.1)])
+    broken = L.run([Block(1000, 0.97 / PLY.efforts(L.stresses(whole, one))[..., 1].max() * one, ratio=-1)], end=0.5)
     assert broken.life is not None
     with pytest.raises(ValueError, match="broken"):
         broken.section(-1)

@@ -4173,6 +4173,63 @@
   "transverse_shear_strength": "transverse_shear_strength(Yc,alpha0)",
   "widest_band": "widest_band(E,G,X)"
  },
+ "toporlogy.core.ply_fatigue": {
+  "Block": {
+   "attrs": [
+    "ends",
+    "ratio",
+    "valley"
+   ],
+   "class": "Block"
+  },
+  "ConstantLife": {
+   "attrs": [
+    "amplitude",
+    "life"
+   ],
+   "class": "ConstantLife"
+  },
+  "FatigueHistory": {
+   "attrs": [
+    "section",
+    "told",
+    "validated"
+   ],
+   "class": "FatigueHistory"
+  },
+  "LaminateFatigue": {
+   "attrs": [
+    "against",
+    "constants",
+    "run",
+    "section",
+    "stresses"
+   ],
+   "class": "LaminateFatigue"
+  },
+  "PlyFatigue": {
+   "attrs": [
+    "compliance",
+    "efforts",
+    "lives"
+   ],
+   "class": "PlyFatigue"
+  },
+  "RatioCurve": {
+   "attrs": [
+    "leads_tension",
+    "point"
+   ],
+   "class": "RatioCurve"
+  },
+  "WearLaw": {
+   "attrs": [
+    "broken",
+    "stiffness"
+   ],
+   "class": "WearLaw"
+  }
+ },
  "toporlogy.core.porous_plasticity": {
   "GTN": {
    "attrs": [

@@ -2356,6 +2356,15 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '3 % (measured 0.18 %)',
         'fast',
     ),
+    (
+        'cross_ply_that_wears',
+        'independent_same_author',
+        'test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation',
+        'cycles until the matrix of a cross-ply fails while its stress moves to the fibres',
+        "SciPy's integrator on the one equation that is left",
+        '1e-4 (measured 1.2e-5)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

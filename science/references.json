@@ -729,6 +729,28 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-BROUTMAN-SAHU-1972",
+  "aliases": [
+   "broutman_sahu_1972"
+  ],
+  "kind": "other",
+  "title": "A new theory to predict cumulative fatigue damage in fiberglass reinforced plastics",
+  "authors": [
+   "L. J. Broutman",
+   "S. Sahu"
+  ],
+  "year": 1972,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-BROWN-MILLER-1973",
   "aliases": [
    "brown_miller_1973"
@@ -2207,6 +2229,30 @@
   "edition": null,
   "identifiers": {
    "doi": "10.1016/S0020-7683(03)00086-6"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HASHIN-ROTEM-1973",
+  "aliases": [
+   "hashin_rotem_1973"
+  ],
+  "kind": "article",
+  "title": "A fatigue failure criterion for fiber reinforced materials",
+  "authors": [
+   "Z. Hashin",
+   "A. Rotem"
+  ],
+  "year": 1973,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1177/002199837300700404"
   },
   "license": null,
   "bibliographic_check": {

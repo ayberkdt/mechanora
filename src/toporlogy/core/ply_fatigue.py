@@ -32,9 +32,9 @@ has failed keeps ``broken`` of its stiffness.
 
 **The laminate** carries given resultants [N, M]. Plies that get softer shed stress to the others, so the stresses, N
 and e change with the cycles. This is followed with the midpoint rule in steps in which no mode uses more than ``share``
-of a life; the steps end exactly at the end of a block and at a failure. After a failure the stresses are calculated
-again, until no other mode fails under the same load. The laminate is broken when its stiffness along the load has
-fallen below ``end`` of what it was.
+of a life; the steps end exactly at the end of a block, at the end of the stiffness curve of a mode and at a failure.
+After a failure the stresses are calculated again, until no other mode fails under the same load. The laminate is broken
+when its stiffness along the load has fallen below ``end`` of what it was.
 
 **Energy.** At a constant load the compliance S grows. The load gives rᵀ dS r, half of it is stored and half is
 dissipated, ½ rᵀ dS r = Σ ½ t σᵀ dS_ply σ over the plies: a sum in which no term can be negative. ``dissipated`` is
@@ -122,11 +122,13 @@ class ConstantLife:
             if c.peak[0] >= (self.tension if c.leads_tension else self.compression):
                 raise ValueError(f"the curve at the ratio {c.ratio:g} begins above the static strength")
         self.cycles = (min(c.cycles[0] for c in self.curves), min(c.cycles[-1] for c in self.curves))
-        grid = np.geomspace(1.0, self.cycles[1], 60)
-        means = np.linspace(-0.98 * self.compression, 0.98 * self.tension, 41)
-        table = np.array([[self.amplitude(n, m) for m in means] for n in grid])
-        if (np.diff(table, axis=0) > 1e-9 * self.tension).any():
-            raise ValueError("the curves contradict each other: at some mean stress a longer life would bear more")
+        own = sorted(self.curves, key=lambda c: math.atan2(*reversed(c.point(10.0, 1.0))))            # by their rays
+        for n in np.geomspace(2.0, self.cycles[1], 60):
+            mean = [c.point(n, self.tension if c.leads_tension else self.compression)[0] for c in own]
+            if (np.diff(mean) >= 0.0).any():
+                raise ValueError("the curves contradict each other: with a higher mean stress and a smaller amplitude "
+                                 f"less is borne (stress ratios {', '.join(f'{c.ratio:g}' for c in own)}, {n:.3g} "
+                                 "cycles)")
 
     def _polygon(self, N: float) -> tuple[np.ndarray, np.ndarray]:
         at = [(-self.compression, 0.0), (self.tension, 0.0)]
@@ -159,8 +161,9 @@ def life_of(parts: Sequence[tuple[ConstantLife, float, float]]) -> float:
     lo, hi = 0.0, math.log(min(d.cycles[1] for d, _, _ in parts))
     if index(lo) >= 0.0:
         return 1.0
-    if index(hi) < 0.0:
-        return math.inf
+    last = index(hi)
+    if last < 0.0:
+        return math.inf if last < -1e-12 else math.exp(hi)
     for _ in range(80):
         x = 0.5 * (lo + hi)
         lo, hi = (x, hi) if index(x) < 0.0 else (lo, x)
@@ -386,8 +389,9 @@ class LaminateFatigue:
                     if not alive.any():
                         done, left = done + left, 0.0
                         break
-                    dn = min(left, share * float(N[alive].min()),
-                             max(float((N[alive] * (1.0 - used[alive])).min()), 1e-9 * done + 1e-9))
+                    curve = alive & (x < 1.0)
+                    rest = [*(N[alive] * (1.0 - used[alive])), *(N[curve] * (1.0 - x[curve]))]
+                    dn = min(left, share * float(N[alive].min()), max(float(min(rest)), 1e-9 * done + 1e-9))
                     half = self._after(m, rho, x, failed, N, e, 0.5 * dn)
                     N2, e2 = self._rates(half[0], r)
                     m2, rho2, x2 = self._after(m, rho, x, failed, N2, e2, dn)

@@ -111,6 +111,14 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
      "A node that meets another face keeps the given share of its speed (Newton's law of impact).", "hypothesis",
      "The number belongs to the nodes and not to the part. What a real impact loses in heat, noise and small dents is "
      "not in it."),
+    ("fibres_and_matrix_wear_alone",
+     "Under repeated loads the fibres and the matrix of a ply wear each by its own stresses, and the matrix by those "
+     "across and along the fibres together.", "hypothesis",
+     "Cracks in the matrix can start breaks of fibres and delaminations; a life that such a chain decides is shorter."),
+    ("strength_left_law",
+     "The strength that is left falls with a power of the used cycles, and what counts of the past is that strength "
+     "alone.", "hypothesis",
+     "The order of high and low loads is only as right as this law; tests with blocks of loads can tell."),
     ("uncoupled_damping",
      "Damping does not couple the modes: every point of a mode moves in phase with the others or against them.",
      "idealization",

@@ -6,10 +6,10 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
-| MISSING | yok | 18 | 16 |
+| MISSING | yok | 18 | 15 |
 | PARTIAL | bir bölümü var | 56 | 13 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 55 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 56 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -21,7 +21,7 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
-| G3 | dinamik ve ölçek | 18 / 21 | kapalı |
+| G3 | dinamik ve ölçek | 19 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
@@ -555,7 +555,7 @@ G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: M05, F02, F05
 
 ## WP06 — Composite & Sandwich Structures
 
-1 MISSING, 3 PARTIAL, 2 EXISTING_VERIFIED.
+3 PARTIAL, 3 EXISTING_VERIFIED.
 
 ### L01 — Lamina/laminate tensor ve ABD
 
@@ -604,10 +604,15 @@ G3 · **PARTIAL** · önkoşul: L02, M05, F01
 
 ### L05 — Composite fatigue and stiffness degradation
 
-G3 · **MISSING** · önkoşul: L03, F03, F04, M06
+G3 · **MISSING → EXISTING_VERIFIED** · önkoşul: L03, F03, F04, M06
 
-- **Var:** Yok (metal yorulması kompozite uygulanmıyor).
-- **Eksik:** kompozit yorulması, rijitlik kaybı ve veri yok.
+- **Var:** `core/ply_fatigue.py`; veri dışına çıkan ömürler adıyla söylenir; ölçülmüş kuponlar `against` ile yan yana konur; metal yorulma eğrisi kabul edilmez.
+- **Eksik:** ölçülmüş kupon verisi NOT VERIFIED (kümeler buradan indirilemiyor); delaminasyon, çatlak sayısı, sıcaklık ve nem, kürlenme gerilmesi; analiz dosyasından kullanım.
+- **Bu programda:** Tabakaların tekrarlı yük altındaki ömrü ve yumuşaması: ölçülmüş S–N eğrilerinden sabit ömür diyagramı, elyaf ve matris ayrı, kalan dayanım ve rijitlik, yumuşayan tabakadan ötekilere geçen gerilme, sırayla kırılma, sönen enerji. İki kademeli yük kapalı formülle 1e-12, çapraz katlı laminat SciPy çözümüyle 1,2e-5 (mertebe 1,89), enerji iki yoldan 1e-10; yarı ömürdeki laminatın kabuk elemanlarıyla frekansı ilk halinin 0,943'ü. Kestirim iddiası yok: her sonuç `validated = False` taşır Karar: PASS.
+- Dilim: [FD_L05_ply_fatigue](../foundations/prereg/FD_L05_ply_fatigue.md)
+- Kod: `core/ply_fatigue.py:LaminateFatigue`, `core/ply_fatigue.py:ConstantLife`, `core/ply_fatigue.py:PlyFatigue`, `core/laminate_section.py:LaminateSection`
+- Test: `test_ply_fatigue.py`
+- İddia: `plies_that_wear`
 
 ### L06 — Layup, thermal prestress and modal coupling
 

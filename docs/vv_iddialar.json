@@ -3496,6 +3496,75 @@
    "reasons": []
   },
   {
+   "id": "plies_that_wear",
+   "statement": "The equations of a laminate whose plies lose strength and stiffness under repeated loads and shed stress to each other are solved to the second order, and no step gives energy back.",
+   "equation": "1 = sum((amplitude/A(N, mean))^2); rho = 1 - (1 - e)(n/N)^k; m = 1 - (1 - m_f) x^q; r^T dS r/2 = sum(t sigma^T dS_ply sigma)/2 >= 0",
+   "written_in": "docs/foundations/prereg/FD_L05_ply_fatigue.md",
+   "assumptions": [
+    "fibres_and_matrix_wear_alone",
+    "strength_left_law"
+   ],
+   "code": [
+    "toporlogy.core.ply_fatigue"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_ply_fatigue.py::test_pf3_two_levels",
+     "kind": "analytic",
+     "shows": "sum of the used lives under a high load and then a low one, k = 1; more than one",
+     "number": "1.10",
+     "record": "docs/foundations/prereg/FD_L05_ply_fatigue.md",
+     "cases": [
+      "1.0"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation",
+     "kind": "independent_same_author",
+     "shows": "cycles until the matrix of a cross-ply fails, against SciPy on one equation",
+     "number": "1.2e-5",
+     "record": "docs/foundations/prereg/FD_L05_ply_fatigue.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_ply_fatigue.py::test_pf7_a_plate_that_has_softened",
+     "kind": "analytic",
+     "shows": "first frequency of a plate after half of the life of its matrix, over the new one",
+     "number": "0.943",
+     "record": "docs/foundations/prereg/FD_L05_ply_fatigue.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "invented plies in plane stress, membrane loads and bending",
+   "not_shown": "Any life of a real laminate: no measured coupon stands behind it, and every result says so. Delamination, temperature, moisture and stresses from curing are not there.",
+   "sources": [
+    {
+     "key": "hashin_rotem_1973",
+     "used": ""
+    },
+    {
+     "key": "broutman_sahu_1972",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "tests/toporlogy/test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation: kind 'independent_same_author'",
+    "no confirmed run of toporlogy.core.ply_fatigue",
+    "no result of tests/toporlogy/test_ply_fatigue.py::test_pf3_two_levels[1.0]",
+    "no result of tests/toporlogy/test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation",
+    "no result of tests/toporlogy/test_ply_fatigue.py::test_pf7_a_plate_that_has_softened"
+   ]
+  },
+  {
    "id": "parts_in_motion",
    "statement": "Elastic parts that fall, bounce and hit each other or a floor: no impact adds energy, whatever the step, and the force, the duration and the momentum of an impact come out of the waves in the part.",
    "equation": "M dv + (C v + K u) dt = f dt + N^T dP, g = g0 + N u >= 0, dP >= 0, dP = 0 where g > 0, N v+ = -e N v- where a gap closes",

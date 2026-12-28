@@ -1486,14 +1486,25 @@
   },
   "L05": {
    "before": "MISSING",
-   "now": "MISSING",
-   "has": "Yok (metal yorulması kompozite uygulanmıyor)",
-   "missing": "kompozit yorulması, rijitlik kaybı ve veri yok",
-   "code": [],
-   "tests": [],
-   "claims": [],
+   "now": "EXISTING_VERIFIED",
+   "has": "`core/ply_fatigue.py`; veri dışına çıkan ömürler adıyla söylenir; ölçülmüş kuponlar `against` ile yan yana konur; metal yorulma eğrisi kabul edilmez",
+   "missing": "ölçülmüş kupon verisi NOT VERIFIED (kümeler buradan indirilemiyor); delaminasyon, çatlak sayısı, sıcaklık ve nem, kürlenme gerilmesi; analiz dosyasından kullanım",
+   "code": [
+    "core/ply_fatigue.py:LaminateFatigue",
+    "core/ply_fatigue.py:ConstantLife",
+    "core/ply_fatigue.py:PlyFatigue",
+    "core/laminate_section.py:LaminateSection"
+   ],
+   "tests": [
+    "test_ply_fatigue.py"
+   ],
+   "claims": [
+    "plies_that_wear"
+   ],
    "earlier": [],
-   "slice": ""
+   "slice": "FD_L05_ply_fatigue",
+   "decision": "PASS",
+   "result": "Tabakaların tekrarlı yük altındaki ömrü ve yumuşaması: ölçülmüş S–N eğrilerinden sabit ömür diyagramı, elyaf ve matris ayrı, kalan dayanım ve rijitlik, yumuşayan tabakadan ötekilere geçen gerilme, sırayla kırılma, sönen enerji. İki kademeli yük kapalı formülle 1e-12, çapraz katlı laminat SciPy çözümüyle 1,2e-5 (mertebe 1,89), enerji iki yoldan 1e-10; yarı ömürdeki laminatın kabuk elemanlarıyla frekansı ilk halinin 0,943'ü. Kestirim iddiası yok: her sonuç `validated = False` taşır"
   },
   "M08": {
    "before": "PARTIAL",

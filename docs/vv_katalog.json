@@ -3274,6 +3274,17 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "cross_ply_that_wears",
+   "kind": "independent_same_author",
+   "test": "tests/toporlogy/test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation",
+   "quantity": "cycles until the matrix of a cross-ply fails while its stress moves to the fibres",
+   "reference": "SciPy's integrator on the one equation that is left",
+   "tolerance": "1e-4 (measured 1.2e-5)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

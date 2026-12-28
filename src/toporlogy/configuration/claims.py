@@ -1265,6 +1265,28 @@ CLAIMS: tuple[Claim, ...] = (
         "number. Fronts in solids do not grow. Closure before K = 0 and short cracks are not in the law.",
         (Source("paris_erdogan_1963"), Source("walker_1970"), Source("wheeler_1972"), Source("erdogan_sih_1963"))),
     Claim(
+        "plies_that_wear",
+        "The equations of a laminate whose plies lose strength and stiffness under repeated loads and shed stress to "
+        "each other are solved to the second order, and no step gives energy back.",
+        "1 = sum((amplitude/A(N, mean))^2); rho = 1 - (1 - e)(n/N)^k; m = 1 - (1 - m_f) x^q; r^T dS r/2 = "
+        "sum(t sigma^T dS_ply sigma)/2 >= 0",
+        P + "FD_L05_ply_fatigue.md",
+        ("fibres_and_matrix_wear_alone", "strength_left_law"),
+        ("toporlogy.core.ply_fatigue",),
+        (Evidence(T + "test_ply_fatigue.py::test_pf3_two_levels", "analytic",
+                  "sum of the used lives under a high load and then a low one, k = 1; more than one", "1.10",
+                  P + "FD_L05_ply_fatigue.md", ("1.0",)),
+         Evidence(T + "test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation", "independent_same_author",
+                  "cycles until the matrix of a cross-ply fails, against SciPy on one equation", "1.2e-5",
+                  P + "FD_L05_ply_fatigue.md"),
+         Evidence(T + "test_ply_fatigue.py::test_pf7_a_plate_that_has_softened", "analytic",
+                  "first frequency of a plate after half of the life of its matrix, over the new one", "0.943",
+                  P + "FD_L05_ply_fatigue.md")),
+        "invented plies in plane stress, membrane loads and bending",
+        "Any life of a real laminate: no measured coupon stands behind it, and every result says so. Delamination, "
+        "temperature, moisture and stresses from curing are not there.",
+        (Source("hashin_rotem_1973"), Source("broutman_sahu_1972"))),
+    Claim(
         "parts_in_motion",
         "Elastic parts that fall, bounce and hit each other or a floor: no impact adds energy, whatever the step, and "
         "the force, the duration and the momentum of an impact come out of the waves in the part.",

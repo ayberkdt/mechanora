@@ -55,6 +55,7 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`layered_walls`](#layered_walls) | VERIFIED in its scope | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
 | [`stress_intensities`](#stress_intensities) | VERIFIED in its scope | 4.5; 0.9915; 0.994; 0.59 | analytic, published, internal_oracle |
 | [`crack_growth`](#crack_growth) | VERIFIED in its scope | +0.57; 53.11; -3.4e-4 | analytic, internal_oracle |
+| [`plies_that_wear`](#plies_that_wear) | NOT VERIFIED | 1.10; 1.2e-5; 0.943 | analytic, independent_same_author |
 | [`parts_in_motion`](#parts_in_motion) | NOT VERIFIED | 1.4e-3; 1.4e-7; 2.5e-4; 5.9e-13 | analytic, external_solver, independent_same_author |
 | [`modes_of_a_test`](#modes_of_a_test) | VERIFIED in its scope | 1.02; 1.1e-4; 0.88; 66.006 | analytic, external_solver, internal_oracle |
 | [`breaking_parts`](#breaking_parts) | VERIFIED in its scope | 0.997; 1.0086; +2.4 | analytic, internal_oracle |
@@ -1039,6 +1040,25 @@ A crack in the plane that is lengthened mesh by mesh goes the way of the largest
 | `test_crack_growth.py::test_cg7_cg8_through_a_plate` | analytic | programmes from 5 to 30 mm in a plate of 100 mm against the closed integral, per cent | +0.57 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
 | `test_crack_growth.py::test_cg10_it_finds_its_way` (3 durum) | analytic | first turn of a crack at 45 degrees to the load, 53.13 degrees in theory | 53.11 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
 | `test_crack_growth.py::test_cg6_overloads_against_every_cycle` (2 durum) | internal_oracle | programmes with overloads against a loop over every cycle, relative | -3.4e-4 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
+
+## plies_that_wear
+
+The equations of a laminate whose plies lose strength and stiffness under repeated loads and shed stress to each other are solved to the second order, and no step gives energy back.
+
+**NOT VERIFIED** (`incomplete`): tests/toporlogy/test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation: kind 'independent_same_author'; no confirmed run of toporlogy.core.ply_fatigue; no result of tests/toporlogy/test_ply_fatigue.py::test_pf3_two_levels[1.0]; no result of tests/toporlogy/test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation; no result of tests/toporlogy/test_ply_fatigue.py::test_pf7_a_plate_that_has_softened
+
+- **Denklem:** 1 = sum((amplitude/A(N, mean))^2); rho = 1 - (1 - e)(n/N)^k; m = 1 - (1 - m_f) x^q; r^T dS r/2 = sum(t sigma^T dS_ply sigma)/2 >= 0 (`docs/foundations/prereg/FD_L05_ply_fatigue.md`)
+- **Kaynak:** Z. Hashin, A. Rotem (1973), not read; L. J. Broutman, S. Sahu (1972), not read
+- **Kabuller:** Under repeated loads the fibres and the matrix of a ply wear each by its own stresses, and the matrix by those across and along the fibres together. (`fibres_and_matrix_wear_alone`) The strength that is left falls with a power of the used cycles, and what counts of the past is that strength alone. (`strength_left_law`)
+- **Kod:** `toporlogy.core.ply_fatigue`
+- **Gösterildiği yer:** invented plies in plane stress, membrane loads and bending
+- **Göstermediği:** Any life of a real laminate: no measured coupon stands behind it, and every result says so. Delamination, temperature, moisture and stresses from curing are not there.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_ply_fatigue.py::test_pf3_two_levels` (1 durum) | analytic | sum of the used lives under a high load and then a low one, k = 1; more than one | 1.10 | `docs/foundations/prereg/FD_L05_ply_fatigue.md` |
+| `test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation` | independent_same_author | cycles until the matrix of a cross-ply fails, against SciPy on one equation | 1.2e-5 | `docs/foundations/prereg/FD_L05_ply_fatigue.md` |
+| `test_ply_fatigue.py::test_pf7_a_plate_that_has_softened` | analytic | first frequency of a plate after half of the life of its matrix, over the new one | 0.943 | `docs/foundations/prereg/FD_L05_ply_fatigue.md` |
 
 ## parts_in_motion
 

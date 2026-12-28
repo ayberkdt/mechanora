@@ -1,0 +1,100 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.plies_that_wear",
+ "summary": "1 = sum((amplitude/A(N, mean))^2); rho = 1 - (1 - e)(n/N)^k; m = 1 - (1 - m_f) x^q; r^T dS r/2 = sum(t sigma^T dS_ply sigma)/2 >= 0",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.ply_fatigue.Block.ends"
+  },
+  {
+   "symbol": "toporlogy.core.ply_fatigue.ConstantLife.amplitude"
+  },
+  {
+   "symbol": "toporlogy.core.ply_fatigue.ConstantLife.life"
+  },
+  {
+   "symbol": "toporlogy.core.ply_fatigue.FatigueHistory.section"
+  },
+  {
+   "symbol": "toporlogy.core.ply_fatigue.FatigueHistory.told"
+  },
+  {
+   "symbol": "toporlogy.core.ply_fatigue.LaminateFatigue.stresses"
+  },
+  {
+   "symbol": "toporlogy.core.ply_fatigue.LaminateFatigue.constants"
+  },
+  {
+   "symbol": "toporlogy.core.ply_fatigue.LaminateFatigue.section"
+  },
+  {
+   "symbol": "toporlogy.core.ply_fatigue.LaminateFatigue.run"
+  },
+  {
+   "symbol": "toporlogy.core.ply_fatigue.LaminateFatigue.against"
+  },
+  {
+   "symbol": "toporlogy.core.ply_fatigue.PlyFatigue.compliance"
+  },
+  {
+   "symbol": "toporlogy.core.ply_fatigue.PlyFatigue.efforts"
+  },
+  {
+   "symbol": "toporlogy.core.ply_fatigue.PlyFatigue.lives"
+  },
+  {
+   "symbol": "toporlogy.core.ply_fatigue.RatioCurve.point"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-HASHIN-ROTEM-1973",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  },
+  {
+   "reference_id": "REF-BROUTMAN-SAHU-1972",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.fibres_and_matrix_wear_alone",
+   "kind": "empirical",
+   "description": "Under repeated loads the fibres and the matrix of a ply wear each by its own stresses, and the matrix by those across and along the fibres together. Otherwise: Cracks in the matrix can start breaks of fibres and delaminations; a life that such a chain decides is shorter.",
+   "checker": null
+  },
+  {
+   "id": "A.strength_left_law",
+   "kind": "empirical",
+   "description": "The strength that is left falls with a power of the used cycles, and what counts of the past is that strength alone. Otherwise: The order of high and low loads is only as right as this law; tests with blocks of loads can tell.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: invented plies in plane stress, membrane loads and bending. Not shown: Any life of a real laminate: no measured coupon stands behind it, and every result says so. Delamination, temperature, moisture and stresses from curing are not there."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.plies_that_wear#main",
+   "proposition": "The equations of a laminate whose plies lose strength and stiffness under repeated loads and shed stress to each other are solved to the second order, and no step gives energy back.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_ply_fatigue.py::test_pf3_two_levels[1.0]",
+      "test_ply_fatigue.py::test_pf4_a_cross_ply_as_one_equation",
+      "test_ply_fatigue.py::test_pf7_a_plate_that_has_softened"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

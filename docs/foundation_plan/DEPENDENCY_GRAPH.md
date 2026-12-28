@@ -241,7 +241,7 @@ flowchart LR
   F07["F07 Damage evolution and component failure"]:::done
   L03["L03 Ply failure, progressive damage, delamination"]:::partly
   L04["L04 Sandwich core mechanics ve face wrinkling"]:::partly
-  L05["L05 Composite fatigue and stiffness degradation"]:::none
+  L05["L05 Composite fatigue and stiffness degradation"]:::done
   M08["M08 RVE ve homogenization genişletme"]:::done
   S06["S06 DOF scaling ve multi-backend performance"]:::done
   S07["S07 Checkpoint ve discrete-adjoint memory"]:::done
@@ -398,7 +398,7 @@ flowchart LR
   D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::done
   D03["D03 Random vibration, shock and multi-support excitation"]:::done
   F04["F04 Multiaxial and spectral fatigue"]:::done
-  L05["L05 Composite fatigue and stiffness degradation"]:::none
+  L05["L05 Composite fatigue and stiffness degradation"]:::done
   S07["S07 Checkpoint ve discrete-adjoint memory"]:::done
   T07["T07 Fatigue/strength/post-processing links to accepted state"]:::done
   V05["V05 Error budgets and engineering reporting"]:::done
