@@ -264,6 +264,8 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | long_crack_breaks | analytic | test_breaking.py::test_br4_a_long_crack | largest load of a plate with an edge crack of 300 mm | K = sqrt(E G) | 5 % (measured 0.3 %) | fast | code verification |
 | bar_with_a_nick | analytic | test_breaking.py::test_br1_br2_a_bar | largest force and energy of a bar that breaks at its smallest section | strength times section, energy times section | 2 %, 12 % (measured 0.9 %, 4 %) | fast | code verification |
 | strip_against_a_crack_band | internal_oracle | test_breaking.py::test_br5_against_a_crack_band | largest force of a notched strip | crack band on even cells | 5 % (measured 2.4 %) | fast | code verification |
+| modes_from_noisy_responses | analytic | test_modal_test.py::test_mt4_modes_from_responses | five modes in responses with noise, 40 draws | the modes that made them | error over error bar 0.8 to 1.25 (measured 0.98 to 1.04) | fast | code verification |
+| modes_in_another_code | external_solver | test_modal_test.py::test_mt12_against_another_code | frequencies and dampings of four modes | sdypy-EMA | 1e-4, 1 % (measured 2.5e-6, 1.1e-4) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

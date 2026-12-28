@@ -179,6 +179,31 @@ growth: {slow: {crack: slit, programme: duty, until: 12, step: 6, retardation: {
 limits: [{growth: slow, lower: 10, safety: 2}]
 output: {folder: runs, vtu: false, report: false}
 """,
+    "tapped": """
+units: {length: mm, force: N}
+part: {type: extruded, outline: {type: rectangle, lo: [0, 0], hi: [300, 200]}, height: 4}
+mesh: {size: 90, element: H8, thin: true}
+material: {E: 70 GPa, nu: 0.33, rho: 2700 kg/m^3}
+supports: [{type: springs, where: {z: min}, normal: 1, tangential: 1}]
+modes: 9
+modal_test:
+  tapped:
+    kind: synthetic
+    data: tapped_plate.csv
+    time: t
+    measures: acceleration
+    forces: {hammer: {column: F, at: [10, 10, 4], along: -z, unit: N}}
+    sensors: {a1: {at: [10, 10, 4], along: z, unit: m/s^2}, a3: {at: [290, 10, 4], along: [0, 0, 1], unit: m/s^2}}
+    taps: {length: 0.25 s, decay: 0.08 s, level: 0.3}
+    band: [180, 260]
+    most: 3
+    hold_out: [a3]
+    update: {material.E: 0.1}
+    trust: 0.02
+    source: a program
+limits: [{modal_test: tapped, within: 0.3, mac: 0.5, first: 1}]
+output: {folder: runs, vtu: false, report: false}
+""",
     "breaking": """
 units: {length: mm, force: N}
 part: {type: drawing, outline: {type: rectangle, lo: [0, 0], hi: [60, 60]}, lines: {slit: [[0, 30], [20, 30]]}}

@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.solvers_modal_test_frequency_responses",
+ "summary": "Responses from records of ``force`` (samples, m) and ``motion`` (samples, k) at ``rate`` samples per time, cut into segments of ``length`` samples. Steady noise: they ``overlap`` by a share of their l",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.modal_test.frequency_responses"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-WELCH-1967",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the scatter of averages over overlapping segments; reading: not read"
+  },
+  {
+   "reference_id": "REF-BENDAT-PIERSOL-2010",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "H1, H2, coherence and the variance of H1; reading: not read"
+  }
+ ]
+}

@@ -223,7 +223,7 @@ def rests_on(a: Analysis, iterative: bool = False) -> list[dict[str, Any]]:
            "error_of_a_goal": a.spec["solve"]["goal"] is not None, "error_beyond_yield": a.spec["history"] is not None,
            "thin_cells": any(p.mesh["thin"] for p in a.parts),
            "stress_intensities": bool(a.spec["cracks"]), "crack_growth": bool(a.spec["growth"]),
-           "breaking_parts": bool(a.spec["breaking"]),
+           "breaking_parts": bool(a.spec["breaking"]), "modes_of_a_test": bool(a.spec["modal_test"]),
            "vibration_of_parts": bool(a.spec["response"]) or bool(a.spec["modes"]) and a.is_elastic,
            "interface_transfer": any(c["type"] == "tie" for c in a.spec["connections"]),
            "parts_that_touch": any(c["type"] == "contact" for c in a.spec["connections"]),

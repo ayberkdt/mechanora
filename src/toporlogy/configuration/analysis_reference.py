@@ -124,6 +124,9 @@ SAYS: dict[str, dict[str, str]] = {
         "life": "name of a programme of the section `fatigue` and how often it must be borne at least (`lower`), "
                 "`safety` times as often with a scatter factor; UNVERIFIED where the answer needs the life curve "
                 "beyond its data",
+        "modal_test": "name of an entry of the section `modal_test`: every measured mode (the `first` n) has a "
+                      "calculated one whose frequency lies `within` this share of it and whose shape has at least this "
+                      "`mac`",
         "growth": "name of an entry of the section `growth` and how many programmes the crack must take at least "
                   "(`lower`), `safety` times as many; PASS needs them without the effect of overloads and inside the "
                   "data of the law",
@@ -192,6 +195,16 @@ SAYS: dict[str, dict[str, str]] = {
                   "each time with a new mesh, until it has grown by `until` or the part breaks",
         "retardation": "of `growth`: after an overload the crack grows slower in its plastic zone (Wheeler): "
                        "`exponent` from tests, `yield` stress, `zone` = its length over (K_max / yield)^2",
+        "modal test": "`modal_test: {name: {kind: measured, data: tap.csv, time: t, …}}`: records (`time`, with `taps` "
+                      "or `noise`) or responses (`frequency`) of a vibration test; its modes in the `band` and their "
+                      "calculated partners, `hold_out`: sensors that are only predicted, `update: {material.E: 0.1}`: "
+                      "numbers of this file that may move so that the frequencies agree, with the share by which each "
+                      "is not known, `trust`: the same for a calculated frequency",
+        "taps": "of a `modal_test`: `length` of the time after a blow that is used, `decay`: a window that falls to "
+                "1/e in that time, `level` of the largest force at which a blow is seen",
+        "noise": "of a `modal_test`: `length` of a segment, their `overlap`, the `window`, the `estimator` H1 or H2",
+        "sensors": "of a `modal_test`: `sensors: {a1: {at: [x, y, z], along: -z, unit: m/s^2}}` and `forces` in the "
+                   "same way; the `column` of the data has the name of the sensor if none is given",
         "points": "`points: {name: {where: face, at: [x, y, z]}}` carries loads and supports; with `rigid: false` the "
                   "face may deform and the point follows in the mean; `mass`, and `inertia` about it "
                   "along the axes, for what is fastened there and not drawn: it swings and weighs with the part",

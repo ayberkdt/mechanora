@@ -30,10 +30,12 @@ the response at iω + 1/decay instead of iω, exactly, and :func:`fit_modes` tak
     H(ω) = Σ_r (A_r/(iω − p_r) + Ā_r/(iω − p̄_r)) − L/ω² + U,        p = 2π f (−ζ ± i √(1 − ζ²)),
 
 with the residues A_r (motions × forces), complex, and the rest from modes below (L) and above (U) the band. All
-responses are fitted at once, every number by its variance. For given poles the residues are a linear problem, so only
-the poles are sought (Gauss and Newton with the residues eliminated, after Golub and Pereyra). The error bars of f and ζ
-are those of least squares: the scatter of the numbers, larger by the root of the misfit if the responses lie farther
-from the sum above than their scatter says. They know nothing of an error that is the same in all segments.
+responses are fitted at once, every number by its variance; where nothing tells the variance (one blow at every place),
+by two shares that are found in what the modes leave (:func:`_scatter_of`). For given poles the residues are a linear
+problem, so only the poles are sought (Gauss and Newton with the residues eliminated, after Golub and Pereyra). The
+error bars of f and ζ are those of least squares: the scatter of the numbers, larger by the root of the misfit if the
+responses lie farther from the sum above than their scatter says. They know nothing of an error that is the same in all
+segments.
 
 *How many modes.* One after the other is put where the largest thing is that the modes so far leave unexplained, with
 the damping that explains most of it; then all are fitted again. A mode stays if it lowers the sum of squares by more
@@ -326,6 +328,12 @@ class _Fit:
             J.append(-(d - Q @ (np.swapaxes(Q, 1, 2) @ d)))
         return c, left, np.stack(J, axis=3).reshape(*left.shape, -1)                         # ω₁, ζ₁, ω₂, ζ₂, …
 
+    def away(self, p: np.ndarray) -> np.ndarray:
+        """(lines, q) absolute values of what the poles ``p`` leave, without the weights."""
+        left = self.linear(p)[1]
+        n = len(self.s)
+        return np.asarray(np.hypot(left[:, :n], left[:, n:]).T / self.w)
+
     def gain(self, p: np.ndarray, new: complex) -> float:
         """By how much one pole more lowers the sum of squares if the others stay."""
         A, B = (np.concatenate([v.real, v.imag], axis=1) for v in (
@@ -362,10 +370,22 @@ class _Fit:
         return p, cost
 
 
-def _one_by_one(fit: _Fit, p: np.ndarray, f: np.ndarray, band: tuple[float, float], df: float, most: int, each: float,
-                known: bool) -> np.ndarray:
-    """More modes for as long as the next one is worth its ``each`` numbers. ``known``: the weights are those of the
-    scatter; otherwise what is left tells it."""
+def _scatter_of(away: np.ndarray, size: np.ndarray, top: np.ndarray) -> np.ndarray:
+    """Variances (lines, q) of responses that were measured once, from what a sum of modes leaves, ``away`` (absolute
+    values): one share of the largest value of each (``top``: its square), which is noise of the sensor, and one of the
+    mean square ``size`` over the forces of the same sensor, which is noise of the forces; the same shares for all. A
+    variance of its own for every line would take a mode that is still missing for noise."""
+    E, X = away ** 2 / top, size / top
+    best = (math.inf, 0.0, 0.0)
+    for ratio in (0.0, *np.geomspace(1.0, 1e8, 17)):
+        a = max(float((E / (1.0 + ratio * X)).mean()), 1e-30)
+        best = min(best, (float(np.log(a * (1.0 + ratio * X)).mean()), a, float(ratio)))
+    return np.asarray(best[1] * (1.0 + best[2] * X) * top)
+
+
+def _one_by_one(fit: _Fit, p: np.ndarray, f: np.ndarray, band: tuple[float, float], df: float, most: int, each: float
+                ) -> np.ndarray:
+    """More modes for as long as the next one is worth its ``each`` numbers."""
     n, data = len(f), fit.y.size
     p, cost = fit.improve(p) if len(p) else (p, float((fit.linear(p)[1] ** 2).sum()))
     closed = np.zeros(n, bool)
@@ -380,7 +400,7 @@ def _one_by_one(fit: _Fit, p: np.ndarray, f: np.ndarray, band: tuple[float, floa
         trial = w0 * (-z + 1j * np.sqrt(1.0 - z * z))
         new, cost1 = fit.improve(np.append(p, trial[int(np.argmax([fit.gain(p, v) for v in trial]))]))
         over = cost1 / max(data - len(new) * each - 2 * len(fit.y), 1)
-        worth = cost - cost1 > (max(over, 1.0) if known else over) * each * math.log(data)
+        worth = cost - cost1 > max(over, 1.0) * each * math.log(data)
         w = np.abs(new) / (2.0 * math.pi)
         inside = bool(np.all((w >= band[0] / 1.5) & (w <= 1.5 * band[1]) & (-new.real / np.abs(new) < 0.5)))
         apart = len(new) < 2 or float(np.diff(np.sort(new.imag)).min()) > 1e-6 * float(new.imag.max())
@@ -412,16 +432,19 @@ def fit_modes(r: Responses, band: tuple[float, float], order: int = 2, most: int
         pad = np.pad(var, ((3, 3), (0, 0)), mode="edge")
         var = np.array([pad[i:i + 7].mean(axis=0) for i in range(n)])
         var = np.maximum(var, 1e-20 * np.abs(r.H[here].reshape(n, -1)).max(axis=0) ** 2 + 1e-300)
-    else:
-        var = np.broadcast_to(np.maximum(np.abs(r.H[here].reshape(n, -1)).max(axis=0) ** 2, 1e-300) * 1e-6, (n, k * m))
     scale = np.abs(to.reshape(n, 1))
     data, each, df = 2 * n * k * m, 2 + 2 * k * m, r.spacing
-    top = np.abs(r.H[here].reshape(n, -1)).max(axis=0) ** 2
+    size = np.abs(r.H[here]) ** 2
+    top = np.maximum(size.max(axis=0), 1e-300).reshape(-1)
+    size = np.broadcast_to(size.mean(axis=2, keepdims=True), size.shape).reshape(n, -1)
+    fit = _Fit(s, Y, np.ones(Y.shape), r.window, r.time)
     p = np.zeros(0, complex)
-    floors = [v for v in (3e-2, 3e-3, 3e-4, 3e-5) if v ** 2 > 0.1 * float((var / top).mean())]
+    floors = [v for v in (3e-2, 3e-3, 3e-4, 3e-5) if not known or v ** 2 > 0.1 * float((var / top).mean())]
     for floor in (*floors, 0.0):                               # the largest things first: small ones look like scatter
-        fit = _Fit(s, Y, np.sqrt(2.0 / (var + floor ** 2 * top)) / scale, r.window, r.time)
-        p = _one_by_one(fit, p, f, band, df, most, each * r.together, known or floor > 0.0)
+        if not known:
+            var = np.zeros(size.shape) if not len(p) else _scatter_of(fit.away(p) / scale, size, top)
+        fit = _Fit(s, Y, np.sqrt(2.0 / (var + floor ** 2 * top + 1e-24 * top)) / scale, r.window, r.time)
+        p = _one_by_one(fit, p, f, band, df, most, each * r.together)
     own = (np.abs(p) >= 2.0 * math.pi * band[0]) & (np.abs(p) <= 2.0 * math.pi * band[1])
     if not own.any():
         raise ValueError("no mode is seen in this band")
@@ -430,7 +453,7 @@ def fit_modes(r: Responses, band: tuple[float, float], order: int = 2, most: int
     c, left, J = fit.linear(p, slopes=True)
     cost = float((left ** 2).sum())
     over = cost / max(data - len(p) * each - 2 * k * m, 1)
-    cov = np.linalg.pinv(np.einsum("qij,qik->jk", J, J)) * (max(over, 1.0) if known else over) * r.together
+    cov = np.linalg.pinv(np.einsum("qij,qik->jk", J, J)) * max(over, 1.0) * r.together
     w, z = np.abs(p), -p.real / np.abs(p)
     ef, ez = np.zeros(len(p)), np.zeros(len(p))
     for i in range(len(p)):                                                                           # of ln ω and ln ζ

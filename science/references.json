@@ -436,6 +436,28 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-BENDAT-PIERSOL-2010",
+  "aliases": [
+   "bendat_piersol_2010"
+  ],
+  "kind": "other",
+  "title": "Random Data: Analysis and Measurement Procedures",
+  "authors": [
+   "J. S. Bendat",
+   "A. G. Piersol"
+  ],
+  "year": 2010,
+  "edition": "4th",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-BENDSOE-1989",
   "aliases": [
    "bendsoe_1989"
@@ -2046,6 +2068,28 @@
    "P. C. Hughes"
   ],
   "year": 1985,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GOLUB-PEREYRA-1973",
+  "aliases": [
+   "golub_pereyra_1973"
+  ],
+  "kind": "other",
+  "title": "The differentiation of pseudo-inverses and nonlinear least squares problems whose variables separate",
+  "authors": [
+   "G. H. Golub",
+   "V. Pereyra"
+  ],
+  "year": 1973,
   "edition": null,
   "identifiers": {},
   "license": null,
@@ -4331,6 +4375,27 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-SCHWARZ-1978",
+  "aliases": [
+   "schwarz_1978"
+  ],
+  "kind": "other",
+  "title": "Estimating the dimension of a model",
+  "authors": [
+   "G. Schwarz"
+  ],
+  "year": 1978,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-SEGALMAN-2000",
   "aliases": [
    "segalman_2000"
@@ -5350,6 +5415,27 @@
    "J. S. Jensen"
   ],
   "year": 2014,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WELCH-1967",
+  "aliases": [
+   "welch_1967"
+  ],
+  "kind": "other",
+  "title": "The use of fast Fourier transform for the estimation of power spectra: a method based on time averaging over short, modified periodograms",
+  "authors": [
+   "P. D. Welch"
+  ],
+  "year": 1967,
   "edition": null,
   "identifiers": {},
   "license": null,

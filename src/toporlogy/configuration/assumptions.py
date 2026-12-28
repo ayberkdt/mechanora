@@ -102,6 +102,11 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
     ("linear_vibration",
      "The motion is so small, and the damping such, that the response is proportional to the load.", "idealization",
      "Peaks bend over, frequencies depend on the amplitude, and responses to several loads do not add up."),
+    ("uncoupled_damping",
+     "Damping does not couple the modes: every point of a mode moves in phase with the others or against them.",
+     "idealization",
+     "Then the shapes of a test have no scale that can be compared with calculated ones; dampers in one place, joints "
+     "and close modes couple."),
     ("one_damping_for_all_modes",
      "Every mode has the same damping ratio or loss factor.", "hypothesis",
      "The height of a peak is inversely proportional to the damping of its mode, so an error there goes through in "
@@ -476,7 +481,7 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
 )
 
 OF_AN_ANALYSIS = ("small_displacements", "linear_elastic", "dead_loads", "quasi_static", "linear_vibration",
-                  "one_damping_for_all_modes", "supports_move_alike", "coulomb_friction",
+                  "uncoupled_damping", "one_damping_for_all_modes", "supports_move_alike", "coulomb_friction",
                   "torque_makes_the_force", "rigid_supports",
                   "stress_free_start", "no_new_contact", "plane_state", "perfect_shape", "straight_before_it_buckles",
                   "isotropic_stiffness", "constant_properties", "free_faces_at_the_corner",
@@ -488,5 +493,5 @@ OF_AN_ANALYSIS = ("small_displacements", "linear_elastic", "dead_loads", "quasi_
 """Those that an analysis file can bring with it; its section ``assumptions`` may give a reason for each."""
 
 CALCULATED = ("small_displacements", "linear_elastic", "dead_loads", "small_strains", "elastic_cycles",
-              "straight_before_it_buckles", "small_scale_yielding", "closed_faces_are_free")
+              "straight_before_it_buckles", "small_scale_yielding", "closed_faces_are_free", "uncoupled_damping")
 """Those of them that the program looks at itself, as far as the file gives what it needs."""

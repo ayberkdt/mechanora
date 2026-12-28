@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 16 |
-| PARTIAL | bir bölümü var | 56 | 16 |
+| PARTIAL | bir bölümü var | 56 | 15 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 52 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 53 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -21,12 +21,12 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
-| G3 | dinamik ve ölçek | 15 / 21 | kapalı |
+| G3 | dinamik ve ölçek | 16 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: D06, L03, L04, T03, A01, E01, H03, H04, L06, O01.
+Önkoşulları bitmiş işler, planın sırasıyla: L03, L04, T03, A01, E01, H03, H04, L06, O01.
 
 ## Denetimde koşulan iddialar
 
@@ -623,7 +623,7 @@ G4 · **PARTIAL** · önkoşul: L02, D01, H02
 
 ## WP07 — Structural Dynamics & Vibration
 
-2 PARTIAL, 5 EXISTING_VERIFIED.
+1 PARTIAL, 6 EXISTING_VERIFIED.
 
 ### D01 — Shared modal/FRF on beam shell solid and prestress
 
@@ -674,12 +674,15 @@ G3 · **EXISTING_VERIFIED** · önkoşul: D01, C03
 
 ### D06 — Experimental modal analysis and model updating
 
-G3 · **PARTIAL** · önkoşul: D01, M07, V04
+G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: D01, M07, V04
 
-- **Var:** Örneklerden kutup bulan rasyonel uydurma; mod karşılaştırma ölçüleri.
-- **Eksik:** ölçüm okuma, H1/H2, uyum (coherence), çok modlu uydurma ve model güncelleme yok; açık veri kümesine buradan ulaşılamıyor.
-- Kod: `solvers/rational.py`, `solvers/mode_identity.py`
-- Test: `test_reduced_response.py`, `test_mode_identity.py`
+- **Var:** H1, H2, uyum, varyans; çok modlu uydurma; MAC ile eşleşme; `limits: modal_test`; ölçümün göremediği sayının adı söyleniyor (E ile ρ birlikte).
+- **Eksik:** ölçülmüş plaka verisi NOT VERIFIED (açık küme buradan indirilemiyor); UFF okuma, yalnız çıkıştan tanılama yok.
+- **Bu programda:** Kayıttan (çekiç ya da sürekli gürültü) tepkiye, tepkiden hata paylı modlara: 120 yapay ölçümün hepsinde beş mod, hatalar hata paylarının 0,98–1,04 katı; pencerenin rezonansı genişletmesi modelin içinde, iki çizgilik rezonansta sönüm %0,9. Dosyada `modal_test`: şekle göre eşleşme, ayrılan algılayıcı (%0,6 açıklanmıyor), dosyadaki sayının aranması (E 66,006; gerçeği 66). Bağımsız kod `sdypy-EMA` ile frekans 2,5e-6, sönüm 1,1e-4 Karar: PASS.
+- Dilim: [FD_D06_modal_test](../foundations/prereg/FD_D06_modal_test.md)
+- Kod: `solvers/modal_test.py:fit_modes`, `solvers/modal_test.py:frequency_responses`, `execution/part_modal_test.py:compare_with_test`, `configuration/modal_test_section.py:read_modal_tests`, `optimization/identification.py:identify`, `solvers/mode_identity.py`
+- Test: `test_modal_test.py`, `test_mode_identity.py`, `test_reduced_response.py`
+- İddia: `modes_of_a_test`
 - Eski dilimler: DY13, DY9
 
 ### D04 — Time integration, nonlinear vibration and contact dynamics

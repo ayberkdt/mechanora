@@ -808,8 +808,8 @@ def _modal_test(t: Mapping[str, Any]) -> str:
             (0, 1, 2, 3))
     text += ("<p class=dim>Shapes are compared at the sensors only (MAC, 1: alike). Error bars are those of scatter; "
              "an error that every segment has is not in them. A sensor that was held back had no part in anything "
-             "above; its response is compared with the calculated shapes and masses at the measured frequencies and dampings. "
-             "The analysis itself was made with the numbers of the file.</p>")
+             "above; its response is compared with the calculated shapes and masses at the measured frequencies and "
+             "dampings. The analysis itself was made with the numbers of the file.</p>")
     c = t["curves"]
     return _card(f"Modal test {t['name']}", head + _two_curves(
         "Response, root mean square over the sensors and forces", c["f"], c["measured"], c["modes"], "measured",

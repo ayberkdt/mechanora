@@ -55,6 +55,7 @@ Son onaylı koşu: date 2026-12-27, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`layered_walls`](#layered_walls) | VERIFIED in its scope | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
 | [`stress_intensities`](#stress_intensities) | VERIFIED in its scope | 4.5; 0.9915; 0.994; 0.59 | analytic, published, internal_oracle |
 | [`crack_growth`](#crack_growth) | VERIFIED in its scope | +0.57; 53.11; -3.4e-4 | analytic, internal_oracle |
+| [`modes_of_a_test`](#modes_of_a_test) | NOT VERIFIED | 1.02; 1.1e-4; 0.88; 66.006 | analytic, external_solver, internal_oracle |
 | [`breaking_parts`](#breaking_parts) | NOT VERIFIED | 0.997; 1.0086; +2.4 | analytic, internal_oracle |
 | [`vibration_of_parts`](#vibration_of_parts) | VERIFIED in its scope | 7e-5; 0.77; 2e-6; 0.98 | external_solver, analytic, internal_oracle |
 | [`effective_cells`](#effective_cells) | VERIFIED in its scope | 1.0e-13; 6.5e-14; 2.000006; 5e-14 | analytic, internal_oracle |
@@ -1036,6 +1037,26 @@ A crack in the plane that is lengthened mesh by mesh goes the way of the largest
 | `test_crack_growth.py::test_cg7_cg8_through_a_plate` | analytic | programmes from 5 to 30 mm in a plate of 100 mm against the closed integral, per cent | +0.57 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
 | `test_crack_growth.py::test_cg10_it_finds_its_way` (3 durum) | analytic | first turn of a crack at 45 degrees to the load, 53.13 degrees in theory | 53.11 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
 | `test_crack_growth.py::test_cg6_overloads_against_every_cycle` (2 durum) | internal_oracle | programmes with overloads against a loop over every cycle, relative | -3.4e-4 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
+
+## modes_of_a_test
+
+Frequencies, dampings and shapes of a vibration test, each with the error bar that its scatter gives, and the number of a calculation that would agree with them.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.solvers.modal_test; no confirmed run of toporlogy.execution.part_modal_test; no result of tests/toporlogy/test_modal_test.py::test_mt4_modes_from_responses[0.01]; no result of tests/toporlogy/test_modal_test.py::test_mt12_against_another_code; no result of tests/toporlogy/test_modal_test.py::test_mt5_a_window_is_part_of_the_sum; no result of tests/toporlogy/test_modal_test.py::test_mt9_from_a_file
+
+- **Denklem:** H(s) = sum(A/(s - p) + A*/(s - p*)) + L/s^2 + U, seen through the autocorrelation of the window; min over p of sum |H - H_measured|^2/variance (`docs/foundations/prereg/FD_D06_modal_test.md`)
+- **Kaynak:** J. S. Bendat, A. G. Piersol (2010), not read; P. D. Welch (1967), not read; G. H. Golub, V. Pereyra (1973), not read; G. Schwarz (1978), not read
+- **Kabuller:** The motion is so small, and the damping such, that the response is proportional to the load. (`linear_vibration`) Damping does not couple the modes: every point of a mode moves in phase with the others or against them. (`uncoupled_damping`)
+- **Kod:** `toporlogy.solvers.modal_test`, `toporlogy.execution.part_modal_test`
+- **Gösterildiği yer:** records of blows or of steady noise, or responses, with up to seven sensors and seven places of the force
+- **Göstermediği:** Data of a real part: everything was made by a program. Noise that is the same in every segment, sensors that load the part and motion that is not linear are not in the error bars.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_modal_test.py::test_mt4_modes_from_responses` (1 durum) | analytic | root mean square of error over error bar of the damping of five modes, noise 1 % | 1.02 | `docs/foundations/prereg/FD_D06_modal_test.md` |
+| `test_modal_test.py::test_mt12_against_another_code` | external_solver | damping ratios against sdypy-EMA, relative | 1.1e-4 | `docs/foundations/prereg/FD_D06_modal_test.md` |
+| `test_modal_test.py::test_mt5_a_window_is_part_of_the_sum` | analytic | damping of modes with two to five lines in their width under a Hann window, per cent | 0.88 | `docs/foundations/prereg/FD_D06_modal_test.md` |
+| `test_modal_test.py::test_mt9_from_a_file` | internal_oracle | stiffness of a plate that was sought from its synthetic test, 66 GPa | 66.006 | `docs/foundations/prereg/FD_D06_modal_test.md` |
 
 ## breaking_parts
 

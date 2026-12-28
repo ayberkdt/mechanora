@@ -66,7 +66,8 @@ def test_mt1_against_scipy():
         g = sg.coherence(x[:, 0], y[:, k], **how)[1]
         at = slice(1, 500)
         np.testing.assert_allclose(r.f, f[at], rtol=1e-12)
-        assert np.abs(r.H[:, k, 0] / H[at] - 1.0).max() < 1e-10 and np.abs(r.coherence[:, k] - g[at]).max() < 1e-10
+        on = r.f < 0.4 * rate                                                              # there is no force beyond
+        assert np.abs(r.H[on, k, 0] / H[at][on] - 1.0).max() < 1e-10 and np.abs(r.coherence[on, k] - g[at][on]).max() < 1e-10
 
 
 @pytest.mark.parametrize("overlap", [0.0, 0.5, 0.75])
@@ -101,7 +102,7 @@ def test_mt3_noise_in_the_force():
     assert abs(got[0] - 1.0 / 1.1) < 0.01 and abs(got[1] - 1.0) < 0.01
 
 
-@pytest.mark.parametrize("share", [1e-3, 1e-2, 5e-2])
+@pytest.mark.parametrize("share", [pytest.param(1e-3, marks=pytest.mark.slow), 1e-2, pytest.param(5e-2, marks=pytest.mark.slow)])
 def test_mt4_modes_from_responses(share):
     rng, S = np.random.default_rng(4), Structure(F, Z, 4, 1)
     f = np.arange(20.0, 320.0, 0.5)

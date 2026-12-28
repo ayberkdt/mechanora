@@ -3480,6 +3480,95 @@
    "reasons": []
   },
   {
+   "id": "modes_of_a_test",
+   "statement": "Frequencies, dampings and shapes of a vibration test, each with the error bar that its scatter gives, and the number of a calculation that would agree with them.",
+   "equation": "H(s) = sum(A/(s - p) + A*/(s - p*)) + L/s^2 + U, seen through the autocorrelation of the window; min over p of sum |H - H_measured|^2/variance",
+   "written_in": "docs/foundations/prereg/FD_D06_modal_test.md",
+   "assumptions": [
+    "linear_vibration",
+    "uncoupled_damping"
+   ],
+   "code": [
+    "toporlogy.solvers.modal_test",
+    "toporlogy.execution.part_modal_test"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_modal_test.py::test_mt4_modes_from_responses",
+     "kind": "analytic",
+     "shows": "root mean square of error over error bar of the damping of five modes, noise 1 %",
+     "number": "1.02",
+     "record": "docs/foundations/prereg/FD_D06_modal_test.md",
+     "cases": [
+      "0.01"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_modal_test.py::test_mt12_against_another_code",
+     "kind": "external_solver",
+     "shows": "damping ratios against sdypy-EMA, relative",
+     "number": "1.1e-4",
+     "record": "docs/foundations/prereg/FD_D06_modal_test.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_modal_test.py::test_mt5_a_window_is_part_of_the_sum",
+     "kind": "analytic",
+     "shows": "damping of modes with two to five lines in their width under a Hann window, per cent",
+     "number": "0.88",
+     "record": "docs/foundations/prereg/FD_D06_modal_test.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_modal_test.py::test_mt9_from_a_file",
+     "kind": "internal_oracle",
+     "shows": "stiffness of a plate that was sought from its synthetic test, 66 GPa",
+     "number": "66.006",
+     "record": "docs/foundations/prereg/FD_D06_modal_test.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "records of blows or of steady noise, or responses, with up to seven sensors and seven places of the force",
+   "not_shown": "Data of a real part: everything was made by a program. Noise that is the same in every segment, sensors that load the part and motion that is not linear are not in the error bars.",
+   "sources": [
+    {
+     "key": "bendat_piersol_2010",
+     "used": ""
+    },
+    {
+     "key": "welch_1967",
+     "used": ""
+    },
+    {
+     "key": "golub_pereyra_1973",
+     "used": ""
+    },
+    {
+     "key": "schwarz_1978",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.solvers.modal_test",
+    "no confirmed run of toporlogy.execution.part_modal_test",
+    "no result of tests/toporlogy/test_modal_test.py::test_mt4_modes_from_responses[0.01]",
+    "no result of tests/toporlogy/test_modal_test.py::test_mt12_against_another_code",
+    "no result of tests/toporlogy/test_modal_test.py::test_mt5_a_window_is_part_of_the_sum",
+    "no result of tests/toporlogy/test_modal_test.py::test_mt9_from_a_file"
+   ]
+  },
+  {
    "id": "breaking_parts",
    "statement": "The largest load of a brittle part and the way it breaks follow from its strength and the energy that a crack takes, whatever the width of the crack in the mesh.",
    "equation": "min over d of integral(g(d) lam^2 <s1>^2/(2E)) + (G/pi) integral((2d - d^2)/l + l |grad d|^2), with lam such that the crack has the energy of the step",

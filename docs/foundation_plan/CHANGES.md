@@ -142,3 +142,4 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | [F06](../foundations/prereg/FD_F06_crack_growth.md) | analiz dosyası | yeni bölüm `growth`, malzemede `growth`, sınır `growth`; `fatigue` artık malzemede ömür eğrisi olmadan da yazılabilir (çatlak için) | çatlak büyümesi aynı yük programını kullanıyor |
 | [F06](../foundations/prereg/FD_F06_crack_growth.md) | `crack_fronts`, `open_crack` | düzlemde kırılan ve eğri çatlaklar kabul ediliyor; bir çizginin iki yanı baştan sona aynı adla kalıyor | çatlak büyürken dönüyor |
 | [F07](../foundations/prereg/FD_F07_breaking.md) | analiz dosyası | yeni: malzemede `fracture`, bölüm `breaking`, sınır `breaking`, dosya `breaking_….vtu` | parça kopana kadar izleniyor |
+| [D06](../foundations/prereg/FD_D06_modal_test.md) | analiz dosyası | yeni bölüm ve sınır `modal_test`; yönler artık `-x`, `-y`, `-z` de olabilir | ölçülen ve hesaplanan modların karşılaştırılması |

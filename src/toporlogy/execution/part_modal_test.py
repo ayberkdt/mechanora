@@ -11,10 +11,11 @@ sensors; near 1 the test cannot tell them from each other, whatever the MAC of a
 
 **Update.** The numbers named in ``update`` move until the logarithms of the frequencies agree, each frequency with its
 scatter in the test and the ``trust`` in the calculation, each number held to the value of the file by the share by
-which it is not known (:func:`toporlogy.optimization.identification.identify`). ``seen`` compares the error bar
-afterwards with that share: near 1 the test said nothing about the number, and it stands where it stood. Frequencies of
-a free part of one material know E/ρ and not E and ρ: then both bars stay wide, and the frequencies agree all the same.
-The analysis itself is not changed; what is told is what the numbers would have to be.
+which it is not known (:func:`toporlogy.optimization.identification.identify`). If the frequencies stay farther apart
+than their errors, the error bars grow by that factor. ``seen`` compares the error bar afterwards with that share: near
+1 the test said nothing about the number, and it stands where it stood. Frequencies of a free part of one material know
+E/ρ and not E and ρ: then both bars stay wide, and the frequencies agree all the same. The analysis itself is not
+changed; what is told is what the numbers would have to be.
 
 **What was held back.** The responses of the sensors in ``hold_out`` take no part in the modes, the partners and the
 update. They are compared with the sum of the calculated shapes, turned at the measured frequencies and dampings: shapes
@@ -232,7 +233,7 @@ def _updated(a: Analysis, name: str, q: Mapping[str, Any], t: ModalTest, own: np
                  np.ones(len(places)), (np.full(len(places), 0.02), np.full(len(places), 50.0)), places, slopes,
                  prior=GaussianPrior(np.ones(len(places)), share), tolerance=1e-8, most=40)
     ln, macs = calculated(r.theta)
-    std = np.full(len(places), np.nan) if r.std is None else r.std
+    std = np.full(len(places), np.nan) if r.std is None else r.std * max(1.0, float(r.weighted_rms))
     say(f"{name}: the numbers of the file were sought with {runs} calculations")
     return {"numbers": [{"place": p, "of the file": float(x), "sought": float(x * v), "error": float(x * e),
                          "seen": float(e / s)}

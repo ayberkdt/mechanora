@@ -2302,6 +2302,24 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '5 % (measured 2.4 %)',
         'fast',
     ),
+    (
+        'modes_from_noisy_responses',
+        'analytic',
+        'test_modal_test.py::test_mt4_modes_from_responses',
+        'five modes in responses with noise, 40 draws',
+        'the modes that made them',
+        'error over error bar 0.8 to 1.25 (measured 0.98 to 1.04)',
+        'fast',
+    ),
+    (
+        'modes_in_another_code',
+        'external_solver',
+        'test_modal_test.py::test_mt12_against_another_code',
+        'frequencies and dampings of four modes',
+        'sdypy-EMA',
+        '1e-4, 1 % (measured 2.5e-6, 1.1e-4)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

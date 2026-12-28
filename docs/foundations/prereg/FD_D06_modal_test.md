@@ -33,3 +33,33 @@ Task D06 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3). Lim
 **What the tests can show.** That modes, error bars and numbers come back from data that a program made. All data here are synthetic; no measured plate was available (the data sets of the plan are on hosts that cannot be reached from here).
 
 **Not here.** Universal files (UFF), roving hammers in many files, output-only tests, damping of a file from a test, shapes in the update.
+
+## Result
+
+First run (`docs/olcumler/fd_d06_ilk_kosu.txt`): 14 passed, 2 failed, MT12 skipped there and passed in the environment that has the other code. No limit was changed.
+
+**A mode too many (MT11).** With a hammer that goes round and one blow at each place nothing tells how much a response scatters. All lines had been given the same weight, and at the strongest resonance, where the noise of the forces is largest, a seventh mode was found beside the true one. The scatter is now estimated from what the modes leave, with two shares: one of the largest value of a response (noise of the sensor) and one of the mean square over the forces of the same sensor (noise of the forces goes into all of them). The other checks do not use this path, their numbers did not change.
+
+**A fault of the test (MT1).** The record has no force above 0.42 of its rate; there H1 is rounding over rounding, 1e-9 apart from SciPy's. The comparison is made where there is a force.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| MT1 | below 1e-10 where there is a force | met after the correction of the test |
+| MT2 | 0.999, 0.999, 0.995 | met |
+| MT3 | 0.910 for 0.909; 1.002 | met |
+| MT4 | five modes in 40 of 40 draws at each noise; f 0.98, 0.98, 0.99; ζ 1.01, 1.02, 1.04 | met |
+| MT5 | 0.88 % at most, with 1.9 lines in the width; without the window in the sum the narrow modes are split in two | met |
+| MT6 | f 6e-9; ζ 5e-7 | met |
+| MT7 | 0.13 % | met |
+| MT8 | 100.0004 and 100.5001 for 100 and 100.5; ζ 0.99990 and 1.00028 % for 1 % | met |
+| MT9 | E 66.006 for 66 GPa, error bar 0.27; frequencies 7e-5; 0.60 % not explained at the sensor that was held back | met |
+| MT10 | ρ named, its error bar 0.73 of the one before, that of E 0.69; frequencies 5e-5 | met |
+| MT11 | f 3e-5, ζ 1.7 %, MAC 0.9999 | met after the correction |
+| MT12 | f 2.5e-6, ζ 1.1e-4 from `sdypy-EMA`; both from the truth as much, this code 1e-13 | met |
+| MT13 | as said | met |
+
+**Falsifiers.** None spoke.
+
+**What was looked at besides.** Two modes 2.5 Hz apart at 95 Hz with 1 % damping: the least-squares complex frequency method of `sdypy-EMA` gives one pole at 97.06 Hz for both; the sum of modes here gives both. That is one trial and no judgement of that program.
+
+**State.** The plan asks for a reader with the origin, rate and units of the data, an identification, and a report on sensors that were held back; it accepts synthetic data with known frequencies and dampings and forbids a claim about real parts without a data set. That is so. NOT VERIFIED with any measured part.

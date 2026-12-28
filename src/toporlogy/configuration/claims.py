@@ -1262,6 +1262,30 @@ CLAIMS: tuple[Claim, ...] = (
         "number. Fronts in solids do not grow. Closure before K = 0 and short cracks are not in the law.",
         (Source("paris_erdogan_1963"), Source("walker_1970"), Source("wheeler_1972"), Source("erdogan_sih_1963"))),
     Claim(
+        "modes_of_a_test",
+        "Frequencies, dampings and shapes of a vibration test, each with the error bar that its scatter gives, and the "
+        "number of a calculation that would agree with them.",
+        "H(s) = sum(A/(s - p) + A*/(s - p*)) + L/s^2 + U, seen through the autocorrelation of the window; min over p "
+        "of sum |H - H_measured|^2/variance",
+        P + "FD_D06_modal_test.md",
+        ("linear_vibration", "uncoupled_damping"),
+        ("toporlogy.solvers.modal_test", "toporlogy.execution.part_modal_test"),
+        (Evidence(T + "test_modal_test.py::test_mt4_modes_from_responses", "analytic",
+                  "root mean square of error over error bar of the damping of five modes, noise 1 %", "1.02",
+                  P + "FD_D06_modal_test.md", ("0.01",)),
+         Evidence(T + "test_modal_test.py::test_mt12_against_another_code", "external_solver",
+                  "damping ratios against sdypy-EMA, relative", "1.1e-4", P + "FD_D06_modal_test.md"),
+         Evidence(T + "test_modal_test.py::test_mt5_a_window_is_part_of_the_sum", "analytic",
+                  "damping of modes with two to five lines in their width under a Hann window, per cent", "0.88",
+                  P + "FD_D06_modal_test.md"),
+         Evidence(T + "test_modal_test.py::test_mt9_from_a_file", "internal_oracle",
+                  "stiffness of a plate that was sought from its synthetic test, 66 GPa", "66.006",
+                  P + "FD_D06_modal_test.md")),
+        "records of blows or of steady noise, or responses, with up to seven sensors and seven places of the force",
+        "Data of a real part: everything was made by a program. Noise that is the same in every segment, sensors that "
+        "load the part and motion that is not linear are not in the error bars.",
+        (Source("bendat_piersol_2010"), Source("welch_1967"), Source("golub_pereyra_1973"), Source("schwarz_1978"))),
+    Claim(
         "breaking_parts",
         "The largest load of a brittle part and the way it breaks follow from its strength and the energy that a crack "
         "takes, whatever the width of the crack in the mesh.",

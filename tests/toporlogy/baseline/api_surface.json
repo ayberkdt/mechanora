@@ -2207,6 +2207,13 @@
   "is_mesh_config": "is_mesh_config(raw)",
   "resolve_mesh": "resolve_mesh(raw)"
  },
+ "toporlogy.configuration.modal_test_section": {
+  "MODAL_TEST": "<dict>",
+  "MODAL_TEST_NOISE": "<dict>",
+  "MODAL_TEST_POINT": "<dict>",
+  "MODAL_TEST_TAPS": "<dict>",
+  "read_modal_tests": "read_modal_tests(value,raw,out,dim,folder,errors)"
+ },
  "toporlogy.configuration.post_steps": {
   "BuildContext": {
    "attrs": [
@@ -5330,6 +5337,12 @@
   "describe_growth": "describe_growth(t)",
   "growth_findings": "growth_findings(t)",
   "growth_limit": "growth_limit(t,q)"
+ },
+ "toporlogy.execution.part_modal_test": {
+  "compare_with_test": "compare_with_test(a,name,model,frequencies,shapes,say)",
+  "describe_modal_test": "describe_modal_test(t)",
+  "modal_test_findings": "modal_test_findings(t)",
+  "modal_test_limit": "modal_test_limit(t,q)"
  },
  "toporlogy.execution.part_scatter": {
   "ScatterStudy": {
@@ -12169,6 +12182,35 @@
   "equilibrated": "equilibrated(A,symmetric,rounds)",
   "flexible_gmres": "flexible_gmres(A,b,M,rtol,restart,max_iterations,x0)",
   "solve_linear": "solve_linear(A,b,kind,method,options)"
+ },
+ "toporlogy.solvers.modal_test": {
+  "ModalTest": {
+   "attrs": [
+    "collinear",
+    "scaled",
+    "seen",
+    "shapes",
+    "single",
+    "unit_mass"
+   ],
+   "class": "ModalTest"
+  },
+  "Responses": {
+   "attrs": [
+    "added",
+    "n",
+    "spacing",
+    "time",
+    "together",
+    "window"
+   ],
+   "class": "Responses"
+  },
+  "find_taps": "find_taps(force,length,level)",
+  "fit_modes": "fit_modes(r,band,order,most)",
+  "frequency_responses": "frequency_responses(rate,force,motion,length,window,overlap,starts,decay,estimator)",
+  "paired": "paired(f,shapes,f_test,shapes_test)",
+  "through_the_window": "through_the_window(s,poles,residues,order,window,time)"
  },
  "toporlogy.solvers.mode_identity": {
   "Followed": {

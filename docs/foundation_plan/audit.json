@@ -1323,23 +1323,32 @@
   },
   "D06": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Örneklerden kutup bulan rasyonel uydurma; mod karşılaştırma ölçüleri",
-   "missing": "ölçüm okuma, H1/H2, uyum (coherence), çok modlu uydurma ve model güncelleme yok; açık veri kümesine buradan ulaşılamıyor",
+   "now": "EXISTING_VERIFIED",
+   "has": "H1, H2, uyum, varyans; çok modlu uydurma; MAC ile eşleşme; `limits: modal_test`; ölçümün göremediği sayının adı söyleniyor (E ile ρ birlikte)",
+   "missing": "ölçülmüş plaka verisi NOT VERIFIED (açık küme buradan indirilemiyor); UFF okuma, yalnız çıkıştan tanılama yok",
    "code": [
-    "solvers/rational.py",
+    "solvers/modal_test.py:fit_modes",
+    "solvers/modal_test.py:frequency_responses",
+    "execution/part_modal_test.py:compare_with_test",
+    "configuration/modal_test_section.py:read_modal_tests",
+    "optimization/identification.py:identify",
     "solvers/mode_identity.py"
    ],
    "tests": [
-    "test_reduced_response.py",
-    "test_mode_identity.py"
+    "test_modal_test.py",
+    "test_mode_identity.py",
+    "test_reduced_response.py"
    ],
-   "claims": [],
+   "claims": [
+    "modes_of_a_test"
+   ],
    "earlier": [
     "DY13",
     "DY9"
    ],
-   "slice": ""
+   "slice": "FD_D06_modal_test",
+   "decision": "PASS",
+   "result": "Kayıttan (çekiç ya da sürekli gürültü) tepkiye, tepkiden hata paylı modlara: 120 yapay ölçümün hepsinde beş mod, hatalar hata paylarının 0,98–1,04 katı; pencerenin rezonansı genişletmesi modelin içinde, iki çizgilik rezonansta sönüm %0,9. Dosyada `modal_test`: şekle göre eşleşme, ayrılan algılayıcı (%0,6 açıklanmıyor), dosyadaki sayının aranması (E 66,006; gerçeği 66). Bağımsız kod `sdypy-EMA` ile frekans 2,5e-6, sönüm 1,1e-4"
   },
   "F04": {
    "before": "EXISTING_VERIFIED",

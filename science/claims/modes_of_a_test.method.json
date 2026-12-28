@@ -1,0 +1,106 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.modes_of_a_test",
+ "summary": "H(s) = sum(A/(s - p) + A*/(s - p*)) + L/s^2 + U, seen through the autocorrelation of the window; min over p of sum |H - H_measured|^2/variance",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.modal_test.find_taps"
+  },
+  {
+   "symbol": "toporlogy.solvers.modal_test.fit_modes"
+  },
+  {
+   "symbol": "toporlogy.solvers.modal_test.frequency_responses"
+  },
+  {
+   "symbol": "toporlogy.solvers.modal_test.paired"
+  },
+  {
+   "symbol": "toporlogy.solvers.modal_test.through_the_window"
+  },
+  {
+   "symbol": "toporlogy.execution.part_modal_test.compare_with_test"
+  },
+  {
+   "symbol": "toporlogy.execution.part_modal_test.describe_modal_test"
+  },
+  {
+   "symbol": "toporlogy.execution.part_modal_test.modal_test_findings"
+  },
+  {
+   "symbol": "toporlogy.execution.part_modal_test.modal_test_limit"
+  },
+  {
+   "symbol": "toporlogy.solvers.modal_test.ModalTest.unit_mass"
+  },
+  {
+   "symbol": "toporlogy.solvers.modal_test.ModalTest.seen"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-BENDAT-PIERSOL-2010",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  },
+  {
+   "reference_id": "REF-WELCH-1967",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  },
+  {
+   "reference_id": "REF-GOLUB-PEREYRA-1973",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  },
+  {
+   "reference_id": "REF-SCHWARZ-1978",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.linear_vibration",
+   "kind": "analytic",
+   "description": "The motion is so small, and the damping such, that the response is proportional to the load. Otherwise: Peaks bend over, frequencies depend on the amplitude, and responses to several loads do not add up.",
+   "checker": null
+  },
+  {
+   "id": "A.uncoupled_damping",
+   "kind": "analytic",
+   "description": "Damping does not couple the modes: every point of a mode moves in phase with the others or against them. Otherwise: Then the shapes of a test have no scale that can be compared with calculated ones; dampers in one place, joints and close modes couple.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: records of blows or of steady noise, or responses, with up to seven sensors and seven places of the force. Not shown: Data of a real part: everything was made by a program. Noise that is the same in every segment, sensors that load the part and motion that is not linear are not in the error bars."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.modes_of_a_test#main",
+   "proposition": "Frequencies, dampings and shapes of a vibration test, each with the error bar that its scatter gives, and the number of a calculation that would agree with them.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_modal_test.py::test_mt4_modes_from_responses[0.01]",
+      "test_modal_test.py::test_mt12_against_another_code",
+      "test_modal_test.py::test_mt5_a_window_is_part_of_the_sum",
+      "test_modal_test.py::test_mt9_from_a_file"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

@@ -2913,6 +2913,13 @@
    "backend": "CalculiX (ccx)",
    "covers": "BJ11: ön gerilme kesiti, dondurulup yüklenen çubuk",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_modal_test.py",
+   "site": "EMA = pytest.importorskip(\"sdypy.EMA\")",
+   "backend": "sdypy-EMA",
+   "covers": "ölçümden mod bulmanın başka bir kodla karşılaştırılması",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }

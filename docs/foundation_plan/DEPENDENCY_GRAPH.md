@@ -235,7 +235,7 @@ flowchart LR
   D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::done
   D03["D03 Random vibration, shock and multi-support excitation"]:::done
   D05["D05 Rotor and rotating structures extension"]:::done
-  D06["D06 Experimental modal analysis and model updating"]:::partly
+  D06["D06 Experimental modal analysis and model updating"]:::done
   F04["F04 Multiaxial and spectral fatigue"]:::done
   F06["F06 Fatigue crack growth and residual life"]:::done
   F07["F07 Damage evolution and component failure"]:::done
