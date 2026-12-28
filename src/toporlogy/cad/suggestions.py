@@ -102,15 +102,28 @@ def _screw(i: int, f: Feature, p: Pattern | None) -> list[Suggestion]:
 
 
 def _corners(found: PartFeatures) -> list[Suggestion]:
-    """Inner corners without a rounding: linear elasticity has no finite stress there."""
-    out = []
-    for e in found.surfaces.graph.edges.values():
-        if e.kind != "concave":
-            continue
-        here = tuple(i for i, f in enumerate(found.items) if e.faces[0] in f.faces and e.faces[1] in f.faces)
-        out.append(Suggestion("sharp corner", e.faces, here, f"the material turns by {math.degrees(e.high):.4g} deg at "
-                              f"edge {e.edge} without a rounding; the stress of linear elasticity has no finite value "
-                              "there and grows with every finer mesh", MECHANICS, value=e.high))
+    """Inner corners without a rounding: linear elasticity has no finite stress there. One entry for every chain."""
+    part = found.part
+    sharp = {k: e for k, e in found.surfaces.graph.edges.items() if e.kind == "concave"}
+    left, out = set(sharp), []
+    while left:
+        todo, chain = [min(left)], []
+        left.discard(todo[0])
+        while todo:
+            k = todo.pop()
+            chain.append(k)
+            for v in (part.edges[k].start, part.edges[k].end):
+                for m in part.vertex_edges[v] if v is not None else ():
+                    if m in left:
+                        left.discard(m)
+                        todo.append(m)
+        faces = tuple(sorted({f for k in chain for f in sharp[k].faces}))
+        here = tuple(i for i, f in enumerate(found.items) if len(set(f.faces) & set(faces)) > 1)
+        most, length = max(sharp[k].high for k in chain), math.fsum(part.edges[k].length for k in chain)
+        out.append(Suggestion("sharp corner", faces, here, f"the material turns by up to {math.degrees(most):.4g} deg "
+                              f"along {len(chain)} edges of {length:.4g} mm without a rounding; the stress of linear "
+                              "elasticity has no finite value there and grows with every finer mesh", MECHANICS,
+                              value=most))
     return out
 
 

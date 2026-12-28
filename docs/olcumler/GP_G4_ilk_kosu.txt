@@ -1,0 +1,113 @@
+..........F...............                                               [100%]
+=================================== FAILURES ===================================
+_________________________ test_fe2_random_turned_parts _________________________
+
+K = <module 'toporlogy.cad._occ' from '/home/claude/toporlogy/src/toporlogy/cad/_occ.py'>
+
+    @cad_test
+    def test_fe2_random_turned_parts(K):
+>       _all_right([(s, _found(K, lambda r: random_turned(K, r), s)) for s in range(1000, 1100)], "turned parts", 1e-9)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_cad_features.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_cad_features.py:25: in _found
+    got = make(rng)
+          ^^^^^^^^^
+tests/toporlogy/test_cad_features.py:55: in <lambda>
+    _all_right([(s, _found(K, lambda r: random_turned(K, r), s)) for s in range(1000, 1100)], "turned parts", 1e-9)
+                                        ^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/_planted_features.py:276: in random_turned
+    b, deep = float(u(1.0, 0.75 * (min(radii) - max(ends)))), float(u(0.2, 0.9) * total)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy/random/_generator.pyx:1030: in numpy.random._generator.Generator.uniform
+    ???
+_common.pyx:616: in numpy.random._common.cont
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   ValueError: high - low < 0
+
+_common.pyx:422: ValueError
+==================================== PASSES ====================================
+__________________________ test_fe1_random_plates[0] ___________________________
+----------------------------- Captured stdout call -----------------------------
+@@ plates 0: 283 planted, 0 missed or wrong, 0 that are not there, worst measure 1.8e-15
+__________________________ test_fe1_random_plates[1] ___________________________
+----------------------------- Captured stdout call -----------------------------
+@@ plates 20: 210 planted, 0 missed or wrong, 0 that are not there, worst measure 1.5e-15
+__________________________ test_fe1_random_plates[2] ___________________________
+----------------------------- Captured stdout call -----------------------------
+@@ plates 40: 283 planted, 0 missed or wrong, 0 that are not there, worst measure 1.3e-15
+__________________________ test_fe1_random_plates[3] ___________________________
+----------------------------- Captured stdout call -----------------------------
+@@ plates 60: 232 planted, 0 missed or wrong, 0 that are not there, worst measure 1.8e-15
+__________________________ test_fe1_random_plates[4] ___________________________
+----------------------------- Captured stdout call -----------------------------
+@@ plates 80: 256 planted, 0 missed or wrong, 0 that are not there, worst measure 1.1e-15
+__________________________ test_fe1_random_plates[5] ___________________________
+----------------------------- Captured stdout call -----------------------------
+@@ plates 100: 232 planted, 0 missed or wrong, 0 that are not there, worst measure 1.1e-15
+__________________________ test_fe1_random_plates[6] ___________________________
+----------------------------- Captured stdout call -----------------------------
+@@ plates 120: 289 planted, 0 missed or wrong, 0 that are not there, worst measure 2.7e-15
+__________________________ test_fe1_random_plates[7] ___________________________
+----------------------------- Captured stdout call -----------------------------
+@@ plates 140: 244 planted, 0 missed or wrong, 0 that are not there, worst measure 1.2e-15
+__________________________ test_fe1_random_plates[8] ___________________________
+----------------------------- Captured stdout call -----------------------------
+@@ plates 160: 230 planted, 0 missed or wrong, 0 that are not there, worst measure 6.7e-16
+__________________________ test_fe1_random_plates[9] ___________________________
+----------------------------- Captured stdout call -----------------------------
+@@ plates 180: 244 planted, 0 missed or wrong, 0 that are not there, worst measure 1.6e-15
+________________ test_fe3_thin_sections_and_their_walls[angle] _________________
+----------------------------- Captured stdout call -----------------------------
+@@ angle: 15 planted, 0 missed or wrong, 0 that are not there, worst measure 6.2e-16
+_______________ test_fe3_thin_sections_and_their_walls[channel] ________________
+----------------------------- Captured stdout call -----------------------------
+@@ channel: 45 planted, 0 missed or wrong, 0 that are not there, worst measure 5.8e-16
+_________________ test_fe3_thin_sections_and_their_walls[tee] __________________
+----------------------------- Captured stdout call -----------------------------
+@@ tee: 15 planted, 0 missed or wrong, 0 that are not there, worst measure 4.6e-16
+_________________ test_fe3_thin_sections_and_their_walls[beam] _________________
+----------------------------- Captured stdout call -----------------------------
+@@ beam: 45 planted, 0 missed or wrong, 0 that are not there, worst measure 6.4e-16
+_______________ test_fe3_thin_sections_and_their_walls[box tube] _______________
+----------------------------- Captured stdout call -----------------------------
+@@ box tube: 29 planted, 0 missed or wrong, 0 that are not there, worst measure 7.0e-15
+_________________ test_fe3_thin_sections_and_their_walls[tray] _________________
+----------------------------- Captured stdout call -----------------------------
+@@ tray: 75 planted, 0 missed or wrong, 0 that are not there, worst measure 1.2e-15
+_________________ test_fe3_thin_sections_and_their_walls[tube] _________________
+----------------------------- Captured stdout call -----------------------------
+@@ tube: 44 planted, 0 missed or wrong, 0 that are not there, worst measure 1.2e-14
+___________________________ test_fe4_random_patterns ___________________________
+----------------------------- Captured stdout call -----------------------------
+@@ patterns: 0 of 100 wrong
+______________ test_fe5_the_same_part_written_otherwise[splines] _______________
+----------------------------- Captured stdout call -----------------------------
+@@ splines: 75 planted, 0 missed or wrong, 0 that are not there, worst measure 1.5e-14
+______________ test_fe5_the_same_part_written_otherwise[quarters] ______________
+----------------------------- Captured stdout call -----------------------------
+@@ quarters: 135 planted, 0 missed or wrong, 0 that are not there, worst measure 1.8e-15
+________________ test_fe5_the_same_part_written_otherwise[STEP] ________________
+----------------------------- Captured stdout call -----------------------------
+@@ STEP: 135 planted, 0 missed or wrong, 0 that are not there, worst measure 9.0e-13
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        25 passed, 1 FAILED
+freecad  NOT VERIFIED  no test of this backend was selected
+1 failed, 25 passed in 80.00s (0:01:19)
+
+real	1m25.477s
+user	1m22.665s
+sys	0m0.850s

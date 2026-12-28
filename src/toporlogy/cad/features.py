@@ -16,8 +16,8 @@ round, have its material outside, and end somewhere.
   further is where it ends. Radii along the chain tell a countersink from a counterbore.
 * *An opening* in a face whose edges are all outer edges leads into a pocket, a slot or a window; the walls and floors
   behind it are found by following inner corners.
-* *A floor between two walls that face each other* is a groove when it is open at both ends, and a notch when a third
-  wall shuts one of them.
+* *A floor between two walls that face each other* is a groove when nothing else stands around it, a notch when a third
+  wall shuts one of its ends, and a recess, without sizes, when there is more to it.
 * *Two parallel planes back to back* that stand on one and the same face are a rib. A thin plate that meets another one
   in an inner corner on one side and an outer one on the other is a flange.
 
@@ -550,7 +550,8 @@ class _Finder:
 
     # ------------------------------------------------------------------------------------------ grooves
     def grooves(self) -> None:
-        """A floor between two walls that face each other: open at both ends a groove, shut at one a notch."""
+        """A floor between two walls that face each other: a groove when nothing else stands around it, a notch when a
+        third wall shuts one end, a recess when there is more to it; one feature for one hollow."""
         s = self.s
         seen: set[frozenset[int]] = set()
         for f in s.sheets:
@@ -559,36 +560,51 @@ class _Finder:
             links = s.links(f.id, f.outer)
             if not any(x.kind == "convex" for x in links):
                 continue
-            walls = sorted({x.to for x in links if x.kind == "concave" and x.to >= 0 and x.to not in self.holes
-                            and s.sheets[x.to].normal is not None
-                            and abs(float(self._normal(x.to) @ f.normal)) < 1e-6})
-            for a, b in ((a, b) for k, a in enumerate(walls) for b in walls[k + 1:]):
-                A, B = s.sheets[a], s.sheets[b]
-                n = self._normal(a)
-                gap = float((B.origin - A.origin) @ n)
-                if float(n @ self._normal(b)) > -1.0 + 1e-9 or gap < self.tol:
-                    continue
-                z = float(f.origin @ f.normal)
-                deep = min(float((w.points @ f.normal).max()) - z for w in (A, B))
-                along = _unit(np.cross(f.normal, n))
-                x = f.points @ along
-                back = [w for w in walls if w not in (a, b) and abs(float(self._normal(w) @ along)) > 1 - 1e-6]
-                middle = f.origin + (0.5 * gap - float((f.origin - A.origin) @ n)) * n
-                if not back:
-                    middle = middle + (0.5 * float(x.min() + x.max()) - float(middle @ along)) * along
-                    self.used |= {a, b}
-                    self.add("groove", (f.id, a, b), middle + deep * f.normal, -f.normal,
-                             {"width": gap, "length": float(np.ptp(x)), "depth": deep}, through=False,
-                             why=("a floor between two walls that face each other, open at both ends",))
-                elif frozenset((f.id, a, b, *back)) not in seen:
-                    seen.add(frozenset((f.id, a, b, *back)))
-                    corner = float(s.sheets[back[0]].origin @ along)
-                    middle = middle + (corner - float(middle @ along)) * along
-                    legs = sorted((deep, float(np.ptp(x))))
-                    self.used |= {a, b}
-                    self.add("notch", (f.id, a, b, *back), middle, _unit(-f.normal - self._normal(back[0])),
-                             {"width": gap, "leg": legs[0], "other_leg": legs[1]}, through=False,
-                             why=("two walls that face each other, an inner corner between them, open to two sides",))
+            around = {x.to for x in links if x.kind == "concave" and x.to >= 0 and x.to not in self.holes}
+            walls = sorted(w for w in around if s.sheets[w].normal is not None
+                           and abs(float(self._normal(w) @ f.normal)) < 1e-6)
+            facing = [(a, b, g) for k, a in enumerate(walls) for b in walls[k + 1:]
+                      for g in [float((s.sheets[b].origin - s.sheets[a].origin) @ self._normal(a))]
+                      if float(self._normal(a) @ self._normal(b)) < -1.0 + 1e-9 and g > self.tol]
+            if not facing:
+                continue
+            a, b, gap = facing[0]
+            n = self._normal(a)
+            along = _unit(np.cross(f.normal, n))
+            back = sorted(around - {a, b})
+            plain = not back or len(back) == 1 and back[0] in walls and abs(
+                float(self._normal(back[0]) @ along)) > 1 - 1e-6
+            if not plain:
+                self._recess(f.id, len(facing))
+                continue
+            z = float(f.origin @ f.normal)
+            deep = min(float((s.sheets[w].points @ f.normal).max()) - z for w in (a, b))
+            x = f.points @ along
+            middle = f.origin + (0.5 * gap - float((f.origin - s.sheets[a].origin) @ n)) * n
+            if not back:
+                middle = middle + (0.5 * float(x.min() + x.max()) - float(middle @ along)) * along
+                self.used |= {a, b}
+                self.add("groove", (f.id, a, b), middle + deep * f.normal, -f.normal,
+                         {"width": gap, "length": float(np.ptp(x)), "depth": deep}, through=False,
+                         why=("a floor between two walls that face each other, open at both ends",))
+            elif frozenset((f.id, a, b, *back)) not in seen:
+                seen.add(frozenset((f.id, a, b, *back)))
+                corner = float(s.sheets[back[0]].origin @ along)
+                middle = middle + (corner - float(middle @ along)) * along
+                legs = sorted((deep, float(np.ptp(x))))
+                self.used |= {a, b}
+                self.add("notch", (f.id, a, b, *back), middle, _unit(-f.normal - self._normal(back[0])),
+                         {"width": gap, "leg": legs[0], "other_leg": legs[1]}, through=False,
+                         why=("two walls that face each other, an inner corner between them, open to two sides",))
+
+    def _recess(self, floor: int, pairs: int) -> None:
+        behind = self._behind({floor}, -1)
+        P = np.concatenate([self.s.sheets[i].points for i in behind])
+        self.used |= behind
+        self.add("recess", sorted(behind - self.holes), 0.5 * (P.min(axis=0) + P.max(axis=0)), -self._normal(floor),
+                 {"surfaces": len(behind), "floor_area": self.s.sheets[floor].area}, through=False,
+                 why=(f"a hollow of {len(behind)} surfaces that hang together in inner corners; {pairs} pairs of walls "
+                      "face each other over one floor, and it has no simple form",))
 
     def _normal(self, i: int) -> np.ndarray:
         n = self.s.sheets[i].normal

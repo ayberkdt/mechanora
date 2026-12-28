@@ -105,7 +105,7 @@ def _equal(found: PartFeatures, tol: float) -> list[list[int]]:
     """Groups of equal features that point the same way from one level."""
     groups: list[list[int]] = []
     for i, f in enumerate(found.items):
-        if f.kind in ("fillet", "round", "chamfer", "cavity", "hollow section", "flange", "ring groove") or \
+        if f.kind in ("fillet", "round", "chamfer", "cavity", "hollow section", "flange", "ring groove", "recess") or \
                 f.part_of is not None or not any(f.way):
             continue
         for g in groups:
@@ -166,7 +166,7 @@ def _circle(P: np.ndarray, left: Sequence[int], middles: Sequence[np.ndarray], t
 
 def _through(Q: np.ndarray) -> np.ndarray | None:
     A = 2 * (Q[1:] - Q[0])
-    if abs(float(np.linalg.det(A))) < 1e-9 * float((A * A).sum()):
+    if abs(float(np.linalg.det(A))) <= 1e-9 * float((A * A).sum()):
         return None
     return np.asarray(np.linalg.solve(A, (Q[1:] ** 2).sum(axis=1) - float((Q[0] ** 2).sum())))
 

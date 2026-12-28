@@ -18,7 +18,7 @@ code                    level    meaning
 ``short_edge``          note     edges shorter than ``detail``; a mesh gets cells of their size
 ``sliver``              note     faces narrower than ``detail``
 ``scale``               warning  the whole part is smaller than 0.1 mm or larger than 100 m: is the unit right?
-``unchecked``           note     pairs of faces that the kernel could not compare
+``unchecked``           warning  pairs of faces or solids that could not be compared, or not in time
 ======================  =======  ==================================================================================
 
 ``detail`` is a length: what is smaller does not matter to the one who asks. The default is a thousandth of the diagonal
@@ -26,6 +26,7 @@ of the part's box."""
 from __future__ import annotations
 
 import math
+import time
 from collections.abc import Iterable
 from dataclasses import dataclass
 from itertools import combinations
@@ -35,7 +36,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from toporlogy.cad.kernel import occ
-from toporlogy.cad.model import CadPart
+from toporlogy.cad.model import ANALYTIC, CadPart
 from toporlogy.cad.queries import at_edge
 
 __all__ = ["CadFinding", "examine", "examine_triangles", "sound"]
@@ -68,18 +69,20 @@ def _at(P: Any) -> tuple[float, float, float]:
     return (float(x[0]), float(x[1]), float(x[2]))
 
 
-def examine(part: CadPart, detail: float | None = None, deep: bool | None = None) -> tuple[CadFinding, ...]:
+def examine(part: CadPart, detail: float | None = None, deep: bool | None = None, patience: float = 60.0
+            ) -> tuple[CadFinding, ...]:
     """Everything of the table above that is true of ``part``, errors first. ``deep``: also look for neighbours that
     cross each other away from their common edge, which takes a Boolean for every pair; the default does so up to 60
-    faces."""
+    faces. ``patience``: seconds for holding faces against each other, and again for solids; pairs that are left then
+    are a finding of their own (``unchecked``)."""
     lo, hi = part.box
     size = float(np.linalg.norm(hi - lo))
     detail = 1e-3 * size if detail is None else float(detail)
     if not detail >= 0.0:
         raise ValueError("detail: a length in mm")
     deep = len(part.faces) <= 60 if deep is None else deep
-    out = [*_borders(part, size), *_senses(part), *_kernel(part), *_doubles(part, size), *_crossings(part, size, deep),
-           *_overlaps(part), *_details(part, detail, size)]
+    out = [*_borders(part, size), *_senses(part), *_kernel(part), *_doubles(part, size),
+           *_crossings(part, size, deep, patience), *_overlaps(part, patience), *_details(part, detail, size)]
     order = {"error": 0, "warning": 1, "note": 2}
     return tuple(sorted(out, key=lambda f: order[f.level]))
 
@@ -248,7 +251,7 @@ def _doubles(part: CadPart, size: float) -> list[CadFinding]:
                        part.faces[double[0][0]].centre, None, tuple(f"face {k}" for p in double for k in p))]
 
 
-def _crossings(part: CadPart, size: float, deep: bool) -> list[CadFinding]:
+def _crossings(part: CadPart, size: float, deep: bool, patience: float) -> list[CadFinding]:
     K = occ()
     shapes, tol = part.parts_of_shape["faces"], 1e-7 * size + 2e-7
     corners = [{v for e in part.face_edges[f.id] for v in (part.edges[e].start, part.edges[e].end)} - {None}
@@ -256,7 +259,12 @@ def _crossings(part: CadPart, size: float, deep: bool) -> list[CadFinding]:
     out: list[tuple[int, int, Any]] = []
     failed: list[tuple[int, int]] = []
     double = {f for d in _doubles(part, size) for f in d.entities}
-    for a, b in _pairs(part):
+    free = [f.kind not in ANALYTIC for f in part.faces]                              # formulas first, they are quick
+    pairs, end, late = sorted(_pairs(part), key=lambda p: free[p[0]] + free[p[1]]), time.monotonic() + patience, 0
+    for k, (a, b) in enumerate(pairs):
+        if time.monotonic() > end:
+            late = len(pairs) - k
+            break
         if f"face {a}" in double or f"face {b}" in double:
             continue
         if part.face_solids[a] and part.face_solids[b] and part.face_solids[a] != part.face_solids[b]:
@@ -286,9 +294,14 @@ def _crossings(part: CadPart, size: float, deep: bool) -> list[CadFinding]:
                                 _at(out[0][2]), None,
                                 tuple(dict.fromkeys(f"face {k}" for a, b, _ in out for k in (a, b)))))
     if failed:
-        found.append(CadFinding("note", "unchecked", f"the kernel could not compare {len(failed)} pairs of faces",
+        found.append(CadFinding("warning", "unchecked", f"the kernel could not compare {len(failed)} pairs of faces",
                                 part.faces[failed[0][0]].centre, None,
                                 tuple(dict.fromkeys(f"face {k}" for p2 in failed for k in p2))))
+    if late:
+        rest = pairs[-late:]
+        found.append(CadFinding("warning", "unchecked", f"{late} of {len(pairs)} pairs of faces that lie near each "
+                                f"other were not compared within {patience:.0f} s", part.faces[rest[0][0]].centre,
+                                float(late), tuple(dict.fromkeys(f"face {k}" for p2 in rest for k in p2))))
     return found
 
 
@@ -317,8 +330,9 @@ def _beyond(part: CadPart, a: int, b: int, shared: tuple[int, ...], tol: float) 
     return None
 
 
-def _overlaps(part: CadPart) -> list[CadFinding]:
-    K, out = occ(), []
+def _overlaps(part: CadPart, patience: float) -> list[CadFinding]:
+    K = occ()
+    out: list[CadFinding] = []
     if len(part.solids) < 2:
         return []
     boxes = []
@@ -326,9 +340,15 @@ def _overlaps(part: CadPart) -> list[CadFinding]:
         b = K.Bnd_Box()
         K.BRepBndLib.Add_s(s, b, False)
         boxes.append(b)
-    for i, j in combinations(range(len(boxes)), 2):
-        if boxes[i].IsOut(boxes[j]):
-            continue
+    pairs = [(i, j) for i, j in combinations(range(len(boxes)), 2) if not boxes[i].IsOut(boxes[j])]
+    end = time.monotonic() + patience
+    for k, (i, j) in enumerate(pairs):
+        if time.monotonic() > end:
+            out.append(CadFinding("warning", "unchecked", f"{len(pairs) - k} of {len(pairs)} pairs of solids were not "
+                                  f"compared within {patience:.0f} s", _at(part.solid_volumes[i].centre),
+                                  float(len(pairs) - k), tuple(dict.fromkeys(
+                                      f"solid {q}" for p2 in pairs[k:] for q in p2))))
+            break
         a, b = part.parts_of_shape["solids"][i], part.parts_of_shape["solids"][j]
         op = K.BRepAlgoAPI_Common(a, b)
         g = K.GProp_GProps()

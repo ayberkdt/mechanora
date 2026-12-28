@@ -273,7 +273,7 @@ def random_turned(K: Any, rng: np.random.Generator) -> tuple[Any, list[Planted]]
     total, most = float(at[-1]), max(radii)
     ends = [float(u(0.2, 0.25) * min(radii[k], lengths[k])) if rng.integers(2) else 0.0 for k in (0, -1)]
     bore = int(rng.integers(3))                                                          # none, through, blind
-    b, deep = float(u(1.0, 0.75 * (min(radii) - max(ends)))), float(u(0.2, 0.9) * total)
+    b, deep = float(u(1.0, 0.75 * min(*radii, radii[0] - ends[0], radii[-1] - ends[1]))), float(u(0.2, 0.9) * total)
     inner = [(0.0, 0.0), (0.0, total)] if bore == 0 else [(b, 0.0), (b, total)] if bore == 1 else [(0.0, 0.0), (0.0, total - deep), (b, total - deep), (b, total)]
     outer = [(radii[0] - ends[0], 0.0)] + ([(radii[0], ends[0])] if ends[0] else [])
     for k in range(n - 1):

@@ -47,6 +47,9 @@ _WG = np.array([0.0, 0.129484966168869693270611432679082, 0.0, 0.279705391489276
 _K = 0.5 * (np.r_[-_HALF, _HALF[-2::-1]] + 1.0)                            # the 15 places in 0 to 1, rising
 _K15, _G7 = 0.5 * np.r_[_WK, _WK[-2::-1]], 0.5 * np.r_[_WG, _WG[-2::-1]]
 MOST_POINTS = 100_000                                                # places of a surface that are evaluated at once
+MOST_WORK = 4_000_000
+"""Places of a surface that one face may take in all; a tenth of it where the kernel is asked for each one. A face that
+is not right by then is given back with the error that it has."""
 _PAIRS = ((0, 0), (1, 1), (2, 2), (0, 1), (0, 2), (1, 2))
 
 
@@ -98,7 +101,7 @@ class _Surface:
 
     def __init__(self, face: Any) -> None:
         K = occ()
-        self.spline = spline_surface(face)
+        self.spline, self.work = spline_surface(face), 0
         self.kernel = a = K.BRepAdaptor_Surface(face, False)
         self.period = (a.UPeriod() if a.IsUPeriodic() else None, a.VPeriod() if a.IsVPeriodic() else None)
         self.box = tuple(float(v) for v in K.BRepTools.UVBounds_s(face))
@@ -119,6 +122,10 @@ class _Surface:
         cuts = np.unique(cuts[(cuts > lo) & (cuts < hi)])
         cuts = cuts[np.diff(cuts, prepend=lo) > 1e-9 * (hi - lo)]
         self.pieces = np.concatenate([[lo], cuts, [hi]])
+
+    @property
+    def tired(self) -> bool:
+        return self.work > MOST_WORK * (1.0 if self.spline is not None or self.frame is not None else 0.1)
 
     def halve(self) -> None:
         self.pieces = np.unique(np.concatenate([self.pieces, 0.5 * (self.pieces[1:] + self.pieces[:-1])]))
@@ -155,6 +162,7 @@ class _Surface:
         row, piece = np.nonzero(b - a > 0.0)
         start, width = a[row, piece], (b - a)[row, piece]
         good, other = np.zeros((len(u), 14)), np.zeros((len(u), 14))
+        self.work += len(row) * len(_K)
         step = max(1, MOST_POINTS // len(_K))
         for k in range(0, len(row), step):
             r, w = row[k:k + step], width[k:k + step]
@@ -278,7 +286,7 @@ class _Edges:
 def face_integrals(face: Any, origin: Any = None, rtol: float = 1e-9, rounds: int = 14) -> FaceIntegrals:
     """The integrals of :class:`FaceIntegrals` over a face of the kernel. Pieces are halved until the two rules differ
     by less than ``rtol`` of the face's area (of the area times its distance from ``origin`` for the volume); the result
-    is then right to far more digits."""
+    is then right to far more digits. After :data:`MOST_WORK` places it stops wherever it is; ``error`` tells."""
     K = occ()
     face = K.as_face(face)
     s, edges = _Surface(face), _Edges(face)
@@ -291,7 +299,7 @@ def face_integrals(face: Any, origin: Any = None, rtol: float = 1e-9, rounds: in
     reach = max(float(np.abs(np.array(_corners(face)) - o).max()), 1e-300)
     for _ in range(6):
         total, along, across, limit = _round(s, edges, o, rtol, reach, rounds)
-        if (across <= limit).all():
+        if (across <= limit).all() or s.tired:
             break
         s.halve()
     error = along + across
@@ -322,9 +330,10 @@ def _round(s: _Surface, edges: _Edges, o: np.ndarray, rtol: float, reach: float,
     value, along, across = rule(k, a, b, sign)
     scale = max(abs(float(value[:, 0].sum())), 1e-300)
     limit = rtol * scale * np.array([1.0, *[reach] * 3, reach, *[reach ** 2] * 3, *[reach ** 3] * 6])
+    limit = np.maximum(limit, 1e-13 * np.abs(value).sum(axis=0))             # a sliver is a difference of large numbers
     done, error, inner = np.zeros(14), np.zeros(14), np.zeros(14)
     for r in range(rounds + 1):
-        good = (along <= limit / 8.0).all(axis=1) | (r == rounds)
+        good = (along <= limit / 8.0).all(axis=1) | (r == rounds) | s.tired
         done, error, inner = done + value[good].sum(0), error + along[good].sum(0), inner + across[good].sum(0)
         if good.all():
             break

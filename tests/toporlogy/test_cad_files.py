@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from _cad_samples import box, cad_test, cut, known_parts, planted_faults, rod
+from _cad_samples import box, cad_test, compound, cut, known_parts, planted_faults, rod
 
 REPO = Path(__file__).resolve().parents[2]
 pi = math.pi
@@ -204,7 +204,7 @@ def test_fr5_what_did_not_arrive_is_named(parts, tmp_path):
     try:
         b = read_cad(g)
     except ValueError as e:
-        assert "kernel cannot read" in str(e) or "became a shape" in str(e) or "no shape" in str(e)
+        assert "is damaged: it names 1 entities" in str(e)                       # refused before the kernel sees it
     else:
         assert not b.source.complete and any("did not arrive" in x.what and x.level == "error" for x in b.source.left_out)
 
@@ -448,6 +448,19 @@ def test_fd2_no_alarm_on_sound_parts(parts, name):
     for q in (p, p.moved(turn((1, 2, 3), 77.0, (300, -20, 5)))):
         f = examine(q, deep=True)
         assert sound(f) and not f, [str(x) for x in f]
+
+
+@cad_test
+def test_fd2_what_was_not_compared_in_time_is_said(K, parts):
+    """Added on 29 Dec 2026: on parts with thread-like splines the kernel compares two faces for seconds."""
+    from toporlogy.cad.findings import examine, sound
+    from toporlogy.cad.model import cad_part
+    f = examine(parts["plate with five holes"][1], patience=0.0)
+    late = [x for x in f if x.code == "unchecked"]
+    assert len(late) == 1 and late[0].level == "warning" and late[0].size > 0 and "within 0 s" in late[0].text and sound(f)
+    pair = compound(K, box(K, 10, 10, 10), box(K, 10, 10, 10, (5, 0, 0)))
+    codes = [x.code for x in examine(cad_part(pair, "pair"), patience=0.0)]
+    assert codes.count("unchecked") == 2 and "overlap" not in codes
 
 
 def test_fd3_faults_of_triangles():

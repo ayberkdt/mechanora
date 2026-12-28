@@ -35,7 +35,9 @@ class _Unknown(Exception):
 class TextMeasure:
     """Sums over all solids of one product, in millimetres: ``volume``, ``area``, ``centre``, ``second`` (central second
     moment); ``faces``: how many there are; ``missing``: kinds of surfaces and curves that were not understood, with
-    their number. With anything missing the sums are not numbers."""
+    their number. With anything missing the sums are not numbers. ``turned``: shells whose sense in the file contradicts
+    their place, an outer one that looks inwards or a cavity that adds to the volume (files of Autodesk Fusion have
+    such cavities); they are counted with the sense that their place demands."""
 
     volume: float = 0.0
     area: float = 0.0
@@ -44,6 +46,7 @@ class TextMeasure:
     faces: int = 0
     solids: int = 0
     missing: dict[str, int] = field(default_factory=dict)
+    turned: int = 0
 
 
 def text_measures(text: StepText) -> dict[str, TextMeasure]:
@@ -97,20 +100,24 @@ def _measure(text: StepText, solids: list[int], mm: float) -> TextMeasure:
     total = np.zeros(14)
     for s in solids:
         e = text[s]
-        shells = [(next(iter(e.get(k, e.get("MANIFOLD_SOLID_BREP", [None, None]))[1:2]), None), 1.0)
+        shells = [next(iter(e.get(k, e.get("MANIFOLD_SOLID_BREP", [None, None]))[1:2]), None)
                   for k in _SOLIDS if k in e][:1]
         if "BREP_WITH_VOIDS" in e:
             voids = e["BREP_WITH_VOIDS"]
             whole = e.get("MANIFOLD_SOLID_BREP", voids)
-            shells = [(whole[1] if len(whole) > 1 and isinstance(whole[1], Ref) else None, 1.0)]
-            shells += [(v, 1.0) for v in voids[-1]]
-        for shell, sign in shells:
-            for face, turn in _faces(text, shell, sign):
+            shells = [whole[1] if len(whole) > 1 and isinstance(whole[1], Ref) else None, *voids[-1]]
+        for n, shell in enumerate(shells):
+            own, known = np.zeros(14), True
+            for face, turn in _faces(text, shell, 1.0):
                 m.faces += 1
                 try:
-                    total += _face(text, face, turn, origin, mm)
+                    own += _face(text, face, turn, origin, mm)
                 except _Unknown as u:
-                    m.missing[str(u)] = m.missing.get(str(u), 0) + 1
+                    m.missing[str(u)], known = m.missing.get(str(u), 0) + 1, False
+            if known and (own[4] < 0.0) != (n > 0):
+                m.turned += 1
+                own[4:] *= -1.0
+            total += own
     if m.missing:
         m.volume = m.area = float("nan")
         return m
@@ -163,7 +170,7 @@ class _Form:
         return np.asarray((X - self.T[:3, 3]) @ self.T[:3, :3])
 
     def border(self, X: np.ndarray, D: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """u, v and du/dt of points and tangents in space."""
+        """u, v and du/dt of points and tangents in space; v of a ring between -π and π."""
         x, d = self.local(X), D @ self.T[:3, :3]
         if self.kind == "PLANE":
             return x[:, 0], x[:, 1], d[:, 0]
@@ -178,7 +185,7 @@ class _Form:
         elif self.kind == "SPHERICAL_SURFACE":
             v = np.arctan2(x[:, 2], rho)
         else:
-            v = np.unwrap(np.arctan2(x[:, 2], rho - self.size[0]))
+            v = np.arctan2(x[:, 2], rho - self.size[0])
         return u, v, du
 
     def at(self, u: np.ndarray, v: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -290,27 +297,59 @@ def _ring(form: _Form, top: float, origin: np.ndarray) -> np.ndarray:
 
 
 def _along(form: _Form, pieces: list[Any], origin: np.ndarray) -> tuple[np.ndarray, float]:
-    """-∮ G du over the pieces of a border, and how often it goes round. Pieces are halved until that changes
-    nothing."""
-    def rule(todo: list[Any]) -> tuple[np.ndarray, float]:
+    """-∮ G du over the pieces of a border, and how often it goes round. A piece is halved until that changes nothing;
+    the others are left alone, so that a spline of a thousand spans takes no more than it needs."""
+    todo, v = [], None
+    for curve, a, b in pieces:
+        if v is None:
+            v = float(form.border(*curve(np.array([a])))[1][0])
+        todo.append((curve, a, b, v))
+        v = float(_over(form, todo[-1:], origin, only_ends=True)[1][0])
+    whole, _ = _over(form, todo, origin)
+    scale = max(float(np.abs(whole[:, :5]).sum(axis=0).max()), 1e-300)
+    total = np.zeros(15)
+    for left in range(11, -1, -1):
+        first = [(c, a, 0.5 * (a + b), v) for c, a, b, v in todo]
+        one, middle = _over(form, first, origin)
+        second = [(c, 0.5 * (a + b), b, float(m)) for (c, a, b, _), m in zip(todo, middle, strict=True)]
+        two, _ = _over(form, second, origin)
+        good = (np.abs(one + two - whole)[:, :5].max(axis=1) <= 1e-12 * scale) | (left == 0)
+        total += (one + two)[good].sum(axis=0)
+        bad = np.flatnonzero(~good)
+        if not len(bad):
+            break
+        todo = [x for k in bad for x in (first[k], second[k])]
+        whole = np.stack([one[bad], two[bad]], axis=1).reshape(-1, 15)
+    return total[:14], total[14] / (2.0 * math.pi) if form.kind != "PLANE" else 0.0
+
+
+def _over(form: _Form, todo: list[Any], origin: np.ndarray, only_ends: bool = False, most: int = 400
+          ) -> tuple[np.ndarray, np.ndarray]:
+    """-∫ G du and ∫ du over each piece (curve, from, to, v at its start), and v at its end, carried on from there."""
+    out, ends = np.zeros((len(todo), 15)), np.empty(len(todo))
+    t = np.append(_X, 1.0)
+    for k in range(0, len(todo), most):
+        part = todo[k:k + most]
         X, D = [], []
-        for curve, a, b in todo:
-            x, d = curve(a + (b - a) * _X)
+        for curve, a, b, _ in part:
+            x, d = curve(a + (b - a) * t)
             X.append(x)
             D.append(d * (b - a))
-        u, v, du = form.border(np.concatenate(X), np.concatenate(D))
-        w = np.tile(_W, len(todo)) * du
-        use = du != 0.0
-        G = form.under(u[use], v[use], origin) if use.any() else np.zeros((0, 14))
-        return -(w[use] @ G), float(w.sum()) / (2.0 * math.pi) if form.kind != "PLANE" else 0.0
-    last, winding = rule(pieces)
-    for _ in range(8):
-        pieces = [p for c, a, b in pieces for p in ((c, a, 0.5 * (a + b)), (c, 0.5 * (a + b), b))]
-        now, winding = rule(pieces)
-        if np.abs(now[:5] - last[:5]).max() <= 1e-12 * max(float(np.abs(now[:5]).max()), 1e-300):
-            return now, winding
-        last = now
-    return last, winding
+        n = (len(part), len(t))
+        u, v, du = (q.reshape(n) for q in form.border(np.concatenate(X), np.concatenate(D)))
+        if form.kind == "TOROIDAL_SURFACE":
+            v = np.unwrap(np.column_stack([[p[3] for p in part], v]), axis=1)[:, 1:]
+        ends[k:k + len(part)] = v[:, -1]
+        if only_ends:
+            continue
+        w = _W * du[:, :-1]
+        G = np.zeros((*w.shape, 14))
+        use = w != 0.0
+        if use.any():
+            G[use] = form.under(u[:, :-1][use], v[:, :-1][use], origin)
+        out[k:k + len(part), :14] = -np.einsum("pq,pqk->pk", w, G)
+        out[k:k + len(part), 14] = w.sum(axis=1)
+    return out, ends
 
 
 def _line(a: np.ndarray, b: np.ndarray) -> Any:

@@ -4,7 +4,8 @@
 
 LIBRARY: a clone of the FreeCAD library (see ``foreign_parts.py``); CORPUS.json: what that script wrote. 100 files are
 drawn by lot (seed 20261231) from those with at most 600 faces and at least one sound solid; the largest sound part of
-each is looked at. From all features of all parts 40 are drawn by lot and painted red on their part, seen from two sides."""
+each is looked at. From all features of all parts 40 are drawn by lot (seed 20261232) and painted red on their part, seen
+from two sides."""
 from __future__ import annotations
 
 import collections
@@ -108,7 +109,7 @@ def main() -> None:
     every = [(p, i) for p in sorted(rows) for i in range(len(rows[p].get("text", ())))]
     pictures.mkdir(parents=True, exist_ok=True)
     sample = []
-    for n, (p, i) in enumerate(rng.sample(every, min(40, len(every)))):
+    for n, (p, i) in enumerate(random.Random(20261232).sample(every, min(40, len(every)))):
         text = rows[p]["text"][i]
         faces = text.rsplit("faces ", 1)[1]
         subprocess.run([sys.executable, __file__, "--paint", str(library / p), rows[p]["part"], faces, str(pictures / f"{n:02d}.png")], env=env, timeout=300, check=False)
