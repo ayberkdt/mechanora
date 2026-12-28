@@ -949,7 +949,244 @@
     "git": "649e7324beeddba15aa24fdbaf6a1d1786feb3e6-dirty"
    },
    "before": "a0039bf006cca94b"
+  },
+  {
+   "benchmark": "C02-other-code",
+   "manifest": "6b7ae40a8afe0698",
+   "registered": {
+    "commit": "9efbc875f86b7ecf775e941a25fa015f0752c1c7",
+    "date": "2026-12-26T20:48:20+03:00"
+   },
+   "date": "2026-12-28T11:00:28+03:00",
+   "verdict": "PASS",
+   "message": "",
+   "level_of_evidence": "E3",
+   "judged": [
+    {
+     "name": "motion_Q4",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 1.6213805549921298e-15,
+     "difference": 2.49508903039224e-15,
+     "passed": true
+    },
+    {
+     "name": "motion_Q9",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 1.8558302864599975e-14,
+     "difference": 3.573928966784159e-14,
+     "passed": true
+    },
+    {
+     "name": "motion_T3",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 2.8105645416376808e-15,
+     "difference": 8.812464637936358e-15,
+     "passed": true
+    },
+    {
+     "name": "motion_T6",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 7.617089722054744e-14,
+     "difference": 7.617089722054744e-14,
+     "passed": true
+    },
+    {
+     "name": "motion_H8",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 3.806802140567561e-15,
+     "difference": 4.602992037184526e-15,
+     "passed": true
+    },
+    {
+     "name": "motion_T4",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 3.338398417158914e-15,
+     "difference": 4.717738950699366e-15,
+     "passed": true
+    },
+    {
+     "name": "motion_T10",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 1.0468053054706924e-14,
+     "difference": 2.927599106838404e-14,
+     "passed": true
+    },
+    {
+     "name": "stiffness_Q4",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-12,
+     "value": 2.6047895870358573e-16,
+     "difference": 2.6047895870358573e-16,
+     "passed": true
+    },
+    {
+     "name": "stiffness_Q9",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-12,
+     "value": 5.674122878533138e-16,
+     "difference": 5.674122878533138e-16,
+     "passed": true
+    },
+    {
+     "name": "stiffness_T3",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-12,
+     "value": 2.334315110552143e-16,
+     "difference": 2.334315110552143e-16,
+     "passed": true
+    },
+    {
+     "name": "stiffness_T6",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-12,
+     "value": 5.905955167977068e-16,
+     "difference": 6.464388548141053e-16,
+     "passed": true
+    },
+    {
+     "name": "stiffness_H8",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-12,
+     "value": 2.5209223259684117e-16,
+     "difference": 2.789118963802232e-16,
+     "passed": true
+    },
+    {
+     "name": "stiffness_T4",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-12,
+     "value": 2.6944761071846306e-16,
+     "difference": 2.6944761071846306e-16,
+     "passed": true
+    },
+    {
+     "name": "stiffness_T10",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-12,
+     "value": 4.666282261740002e-16,
+     "difference": 4.906154794143555e-16,
+     "passed": true
+    }
+   ],
+   "levels": [
+    {
+     "level": {
+      "seed": 11.0
+     },
+     "values": {
+      "motion_Q4": 2.49508903039224e-15,
+      "stiffness_Q4": 2.2342888294186285e-16,
+      "motion_Q9": 3.573928966784159e-14,
+      "stiffness_Q9": 5.605413421772483e-16,
+      "motion_T3": 8.812464637936358e-15,
+      "stiffness_T3": 1.840334980858445e-16,
+      "motion_T6": 1.1526466698347319e-14,
+      "stiffness_T6": 6.464388548141053e-16,
+      "motion_H8": 4.602992037184526e-15,
+      "stiffness_H8": 2.789118963802232e-16,
+      "motion_T4": 4.717738950699366e-15,
+      "stiffness_T4": 2.6476732887033595e-16,
+      "motion_T10": 2.927599106838404e-14,
+      "stiffness_T10": 4.906154794143555e-16
+     },
+     "unknowns": 1073,
+     "model": "4f7e0636bab17220",
+     "seconds": 0.181,
+     "notes": [
+      "scikit-fem 12.0.2"
+     ]
+    },
+    {
+     "level": {
+      "seed": 12.0
+     },
+     "values": {
+      "motion_Q4": 1.6213805549921298e-15,
+      "stiffness_Q4": 2.6047895870358573e-16,
+      "motion_Q9": 1.8558302864599975e-14,
+      "stiffness_Q9": 5.674122878533138e-16,
+      "motion_T3": 2.8105645416376808e-15,
+      "stiffness_T3": 2.334315110552143e-16,
+      "motion_T6": 7.617089722054744e-14,
+      "stiffness_T6": 5.905955167977068e-16,
+      "motion_H8": 3.806802140567561e-15,
+      "stiffness_H8": 2.5209223259684117e-16,
+      "motion_T4": 3.338398417158914e-15,
+      "stiffness_T4": 2.6944761071846306e-16,
+      "motion_T10": 1.0468053054706924e-14,
+      "stiffness_T10": 4.666282261740002e-16
+     },
+     "unknowns": 1073,
+     "model": "4f7e0636bab17220",
+     "seconds": 0.149,
+     "notes": [
+      "scikit-fem 12.0.2"
+     ]
+    }
+   ],
+   "seconds": 0.426,
+   "peak_memory_bytes": 2051416064,
+   "precision": "float64",
+   "seed": null,
+   "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.16.0+cu132",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 2,
+    "blas": "scipy-openblas 0.3.34.106.0",
+    "threads": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": null
+    },
+    "torch_threads": 1,
+    "pardiso": {
+     "loaded": true,
+     "tried": true,
+     "reason": "ok"
+    },
+    "git": "45564363603c3f646bedef69b296f9632c5a892f-dirty"
+   },
+   "before": "ed0ca4bb757dfe03"
   }
  ],
- "last": "ed0ca4bb757dfe03"
+ "last": "99ab394dbcb4dd04"
 }
