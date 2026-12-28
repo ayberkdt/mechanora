@@ -493,7 +493,171 @@
     "git": "ae4fdd1017b02299f616a9d8e34102bb1832343d"
    },
    "before": "02059e0fdde69081"
+  },
+  {
+   "benchmark": "B07",
+   "manifest": "8e8b67b0464dbc41",
+   "registered": {
+    "commit": "72b38105add9c5162834f895e6b623175a6004c5",
+    "date": "2026-12-26T20:38:01+03:00"
+   },
+   "date": "2026-12-28T08:19:52+03:00",
+   "verdict": "PASS",
+   "message": "",
+   "level_of_evidence": "E2",
+   "judged": [
+    {
+     "name": "slope",
+     "unit": "Pa",
+     "metric": "relative",
+     "reference": 200000000000.0,
+     "limit": 1e-08,
+     "value": 200000000000.00003,
+     "difference": 1.52587890625e-16,
+     "passed": true
+    },
+    {
+     "name": "plateau",
+     "unit": "Pa",
+     "metric": "relative",
+     "reference": 250000000.0,
+     "limit": 1e-08,
+     "value": 250000000.0000001,
+     "difference": 3.5762786865234375e-16,
+     "passed": true
+    },
+    {
+     "name": "unloading_slope",
+     "unit": "Pa",
+     "metric": "relative",
+     "reference": 200000000000.0,
+     "limit": 1e-08,
+     "value": 200000000000.00006,
+     "difference": 2.899169921875e-15,
+     "passed": true
+    },
+    {
+     "name": "strain_left",
+     "unit": "1",
+     "metric": "relative",
+     "reference": 0.005,
+     "limit": 1e-08,
+     "value": 0.005,
+     "difference": 3.469446951953614e-16,
+     "passed": true
+    },
+    {
+     "name": "plastic_strain",
+     "unit": "1",
+     "metric": "relative",
+     "reference": 0.005,
+     "limit": 1e-08,
+     "value": 0.005,
+     "difference": 1.734723475976807e-16,
+     "passed": true
+    },
+    {
+     "name": "dissipation",
+     "unit": "J/m^3",
+     "metric": "relative",
+     "reference": 1250000.0,
+     "limit": 1e-08,
+     "value": 1249999.9999999993,
+     "difference": 5.587935447692871e-16,
+     "passed": true
+    },
+    {
+     "name": "across",
+     "unit": "Pa",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1.0,
+     "value": 5.960464477539063e-08,
+     "difference": 8.940696716308594e-08,
+     "passed": true
+    }
+   ],
+   "levels": [
+    {
+     "level": {
+      "steps": 1.0
+     },
+     "values": {
+      "slope": 200000000000.00003,
+      "plateau": 250000000.00000006,
+      "unloading_slope": 199999999999.99942,
+      "strain_left": 0.004999999999999998,
+      "plastic_strain": 0.004999999999999999,
+      "dissipation": 1250000.0,
+      "across": 2.9802322387695312e-08
+     },
+     "unknowns": 0,
+     "model": "e87f7fa6cbcd9a43",
+     "seconds": 0.001
+    },
+    {
+     "level": {
+      "steps": 4.0
+     },
+     "values": {
+      "slope": 200000000000.00003,
+      "plateau": 250000000.00000003,
+      "unloading_slope": 199999999999.99976,
+      "strain_left": 0.004999999999999999,
+      "plastic_strain": 0.005000000000000001,
+      "dissipation": 1250000.0000000002,
+      "across": 8.940696716308594e-08
+     },
+     "unknowns": 0,
+     "model": "e87f7fa6cbcd9a43",
+     "seconds": 0.002
+    },
+    {
+     "level": {
+      "steps": 40.0
+     },
+     "values": {
+      "slope": 200000000000.00003,
+      "plateau": 250000000.0000001,
+      "unloading_slope": 200000000000.00006,
+      "strain_left": 0.005,
+      "plastic_strain": 0.005,
+      "dissipation": 1249999.9999999993,
+      "across": 5.960464477539063e-08
+     },
+     "unknowns": 0,
+     "model": "e87f7fa6cbcd9a43",
+     "seconds": 0.015
+    }
+   ],
+   "seconds": 0.123,
+   "peak_memory_bytes": 688508928,
+   "precision": "float64",
+   "seed": null,
+   "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.16.0+cu132",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 2,
+    "blas": "scipy-openblas 0.3.34.106.0",
+    "threads": {
+     "OMP_NUM_THREADS": null,
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": null
+    },
+    "torch_threads": 2,
+    "pardiso": {
+     "loaded": true,
+     "tried": true,
+     "reason": "ok"
+    },
+    "git": "649e7324beeddba15aa24fdbaf6a1d1786feb3e6-dirty"
+   },
+   "before": "a8201e5917773962"
   }
  ],
- "last": "a8201e5917773962"
+ "last": "e6935d8eb99dd769"
 }

@@ -712,7 +712,244 @@
     "git": "ae4fdd1017b02299f616a9d8e34102bb1832343d"
    },
    "before": "2fc160d85afb32f7"
+  },
+  {
+   "benchmark": "C02-orders",
+   "manifest": "7e0508e79404fdde",
+   "registered": {
+    "commit": "9efbc875f86b7ecf775e941a25fa015f0752c1c7",
+    "date": "2026-12-26T20:48:20+03:00"
+   },
+   "date": "2026-12-28T08:20:09+03:00",
+   "verdict": "PASS",
+   "message": "",
+   "level_of_evidence": "E2",
+   "judged": [
+    {
+     "name": "order_l2_Q4",
+     "unit": "1",
+     "metric": "order",
+     "reference": 0.0,
+     "limit": 1.8,
+     "value": 0.006385457303960334,
+     "difference": 1.9876879767743691,
+     "passed": true
+    },
+    {
+     "name": "order_l2_Q9",
+     "unit": "1",
+     "metric": "order",
+     "reference": 0.0,
+     "limit": 2.8,
+     "value": 5.0429232154847024e-05,
+     "difference": 3.0034773001420363,
+     "passed": true
+    },
+    {
+     "name": "order_l2_T3",
+     "unit": "1",
+     "metric": "order",
+     "reference": 0.0,
+     "limit": 1.8,
+     "value": 0.01398895204888732,
+     "difference": 1.9337675661704152,
+     "passed": true
+    },
+    {
+     "name": "order_l2_T6",
+     "unit": "1",
+     "metric": "order",
+     "reference": 0.0,
+     "limit": 2.8,
+     "value": 0.0001090367556203754,
+     "difference": 3.07693241799446,
+     "passed": true
+    },
+    {
+     "name": "order_l2_H8",
+     "unit": "1",
+     "metric": "order",
+     "reference": 0.0,
+     "limit": 1.8,
+     "value": 0.04193825196471482,
+     "difference": 1.9350187248075994,
+     "passed": true
+    },
+    {
+     "name": "order_l2_T4",
+     "unit": "1",
+     "metric": "order",
+     "reference": 0.0,
+     "limit": 1.8,
+     "value": 0.039492156994973486,
+     "difference": 1.870777281143077,
+     "passed": true
+    },
+    {
+     "name": "order_l2_T10",
+     "unit": "1",
+     "metric": "order",
+     "reference": 0.0,
+     "limit": 2.8,
+     "value": 0.00359951262058694,
+     "difference": 3.0671866625855726,
+     "passed": true
+    },
+    {
+     "name": "order_energy_Q4",
+     "unit": "1",
+     "metric": "order",
+     "reference": 0.0,
+     "limit": 0.8,
+     "value": 0.08322495063890926,
+     "difference": 0.9928929053241414,
+     "passed": true
+    },
+    {
+     "name": "order_energy_Q9",
+     "unit": "1",
+     "metric": "order",
+     "reference": 0.0,
+     "limit": 1.8,
+     "value": 0.00198571098754479,
+     "difference": 2.000059536039401,
+     "passed": true
+    },
+    {
+     "name": "order_energy_T3",
+     "unit": "1",
+     "metric": "order",
+     "reference": 0.0,
+     "limit": 0.8,
+     "value": 0.11748716085273461,
+     "difference": 0.972107145355849,
+     "passed": true
+    },
+    {
+     "name": "order_energy_T6",
+     "unit": "1",
+     "metric": "order",
+     "reference": 0.0,
+     "limit": 1.8,
+     "value": 0.0045140986184736675,
+     "difference": 1.993231006250889,
+     "passed": true
+    },
+    {
+     "name": "order_energy_H8",
+     "unit": "1",
+     "metric": "order",
+     "reference": 0.0,
+     "limit": 0.8,
+     "value": 0.21028919538122617,
+     "difference": 0.9677652914766333,
+     "passed": true
+    },
+    {
+     "name": "order_energy_T4",
+     "unit": "1",
+     "metric": "order",
+     "reference": 0.0,
+     "limit": 0.8,
+     "value": 0.20186636491192686,
+     "difference": 0.9387171815949847,
+     "passed": true
+    },
+    {
+     "name": "order_energy_T10",
+     "unit": "1",
+     "metric": "order",
+     "reference": 0.0,
+     "limit": 1.8,
+     "value": 0.0422050570170387,
+     "difference": 1.8636177504920286,
+     "passed": true
+    }
+   ],
+   "levels": [
+    {
+     "level": {
+      "plane": 16.0,
+      "brick": 8.0,
+      "tet4": 12.0,
+      "tet10": 7.0
+     },
+     "values": {
+      "l2_Q4": 0.025324781581074117,
+      "energy_Q4": 0.16563194174423193,
+      "l2_Q9": 0.00040440741892186694,
+      "energy_Q9": 0.007943171736173043,
+      "l2_T3": 0.053445017494639625,
+      "energy_T3": 0.230474997371751,
+      "l2_T6": 0.0009200721245499431,
+      "energy_T6": 0.017971873951724608,
+      "l2_H8": 0.09190734239191412,
+      "energy_H8": 0.3113378829398341,
+      "l2_T4": 0.08432151126864736,
+      "energy_T4": 0.2953682793037287,
+      "l2_T10": 0.010748724367604767,
+      "energy_T10": 0.08204318910980042
+     },
+     "unknowns": 0,
+     "model": "4f7e0636bab17220",
+     "seconds": 3.754
+    },
+    {
+     "level": {
+      "plane": 32.0,
+      "brick": 12.0,
+      "tet4": 18.0,
+      "tet10": 10.0
+     },
+     "values": {
+      "l2_Q4": 0.006385457303960334,
+      "energy_Q4": 0.08322495063890926,
+      "l2_Q9": 5.0429232154847024e-05,
+      "energy_Q9": 0.00198571098754479,
+      "l2_T3": 0.01398895204888732,
+      "energy_T3": 0.11748716085273461,
+      "l2_T6": 0.0001090367556203754,
+      "energy_T6": 0.0045140986184736675,
+      "l2_H8": 0.04193825196471482,
+      "energy_H8": 0.21028919538122617,
+      "l2_T4": 0.039492156994973486,
+      "energy_T4": 0.20186636491192686,
+      "l2_T10": 0.00359951262058694,
+      "energy_T10": 0.0422050570170387
+     },
+     "unknowns": 0,
+     "model": "4f7e0636bab17220",
+     "seconds": 12.196
+    }
+   ],
+   "seconds": 16.036,
+   "peak_memory_bytes": 2066305024,
+   "precision": "float64",
+   "seed": null,
+   "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.16.0+cu132",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 2,
+    "blas": "scipy-openblas 0.3.34.106.0",
+    "threads": {
+     "OMP_NUM_THREADS": null,
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": null
+    },
+    "torch_threads": 2,
+    "pardiso": {
+     "loaded": true,
+     "tried": true,
+     "reason": "ok"
+    },
+    "git": "649e7324beeddba15aa24fdbaf6a1d1786feb3e6-dirty"
+   },
+   "before": "78cb2f451b284415"
   }
  ],
- "last": "78cb2f451b284415"
+ "last": "b8f6f9bc78d0a100"
 }
