@@ -17,10 +17,12 @@ result carries the digest of its study, a checkpoint too; :func:`confirm_result`
 and refuses a result of another model (:class:`ModelChanged`). What a run changes itself (counters, scales taken at a
 first evaluation, the present sharpness of a projection) does not count, nor do the solver and the optimizer: they
 decide how exact a value is and which design is found, not what the numbers mean. A class names such attributes in
-``not_the_model``; private ones (with a leading underscore) never count. A function has no digest; the names of those
-met are given with it (``left_out``). """
+``not_the_model``; private ones (with a leading underscore) never count. A physics whose objects carry the present
+design, such as the sections of a frame that is sized, has a context ``at_rest()`` that puts one fixed design there
+while the digest is taken. A function has no digest; the names of those met are given with it (``left_out``). """
 from __future__ import annotations
 
+import contextlib
 import functools
 import math
 import types
@@ -146,8 +148,9 @@ def model_digest(study: Any) -> ModelDigest:
              "interpolation": study.interp, "objective": study.objective,
              "constraints": [{"constraint": c, "upper": study.schedule.limit_of(c)} for c in study.constraints],
              "schedule": study.schedule}
-    table = {k: _content(v, k, seen, left_out, state if k in ("chain", "interpolation", "schedule") else frozenset())
-             for k, v in parts.items()}
+    moves = ("chain", "interpolation", "schedule")
+    with getattr(study.physics, "at_rest", contextlib.nullcontext)():
+        table = {k: _content(v, k, seen, left_out, state if k in moves else frozenset()) for k, v in parts.items()}
     return ModelDigest(digest(table), tuple(left_out))
 
 

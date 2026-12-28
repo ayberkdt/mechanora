@@ -311,12 +311,9 @@ def test_ls8_the_load_beside_the_middle() -> None:
     assert v["both"][4:].min() > 0.98 * ac.LOAD and abs(v["both"][2] / v["both"][3] - 1) < 1e-6
 
 
-@pytest.mark.slow
-@pytest.mark.calculix
-@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")
-@pytest.mark.parametrize("kind", ["one", "buckling", "collapse"])
-def test_ls9_with_their_real_widths_in_calculix(kind: str, tmp_path: Path) -> None:
-    """Bricks with the widths of the design and the deviation as the shape of the mesh; the middle is moved down."""
+def _as_bricks(kind: str, nu: float | None, folder: Path) -> tuple[float, float]:
+    """(load of the arch, load of bricks with the widths of the design and the deviation as the shape of the mesh whose
+    middle is moved down). ``nu``: Poisson's ratio of the bricks."""
     a, w = ac.Arch(), arches()[kind]
     c = a.collapse()
     top = c.limit(a.E * np.interp(a.at, w[:, 0], w[:, 1]), a.load[:, 0])
@@ -331,11 +328,31 @@ def test_ls9_with_their_real_widths_in_calculix(kind: str, tmp_path: Path) -> No
     X, el, at = bricks20((40, 1, 4), shape)
     ends, middle = (at[:, 0] < 1e-9) | (at[:, 0] > 1 - 1e-9), np.abs(at[:, 0] - 0.5) < 1e-9
     sets = {"ENDS": ends, "PLANE": np.abs(at[:, 2] - 0.5) < 1e-9, "MID": middle}
-    f = -load_of(tmp_path, X, el, sets, ["*ELASTIC", f"{a.E}, {a.nu}"], ["ENDS, 1, 2", "PLANE, 3, 3"], ("MID", 2, -6.0), 60)
+    f = -load_of(folder, X, el, sets, ["*ELASTIC", f"{a.E}, {a.nu if nu is None else nu}"], ["ENDS, 1, 2", "PLANE, 3, 3"], ("MID", 2, -6.0), 60)
     i = int(np.argmax(f))
     first = i if i < len(f) - 1 else int(np.flatnonzero(np.diff(f) < 0)[0])
-    print("LS9", kind, top.load, "bricks", f[first], f[first] / top.load - 1, "at", 6.0 * (first + 1) / 60, "strain", c.strain())
-    assert abs(f[first] / top.load - 1) < 0.03
+    print("LS9", kind, nu, top.load, "bricks", f[first], f[first] / top.load - 1, "at", 6.0 * (first + 1) / 60, "strain", c.strain())
+    return float(top.load), float(f[first])
+
+
+@pytest.mark.slow
+@pytest.mark.calculix
+@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")
+@pytest.mark.parametrize("kind", [pytest.param("one", marks=pytest.mark.xfail(strict=True, reason="pre-registered LS9 FAILED on the first run: the "
+                                  "bricks of the arch with one width bear 3.4 % more, 3 % were allowed; LS9b says why")), "buckling", "collapse"])
+def test_ls9_with_their_real_widths_in_calculix(kind: str, tmp_path: Path) -> None:
+    ours, bricks = _as_bricks(kind, None, tmp_path)
+    assert abs(bricks / ours - 1) < 0.03
+
+
+@pytest.mark.slow
+@pytest.mark.calculix
+@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")
+@pytest.mark.parametrize("kind", ["one", "buckling", "collapse"])
+def test_ls9b_it_is_the_width(kind: str, tmp_path: Path) -> None:
+    """Added after LS9: without Poisson's ratio a wide strip bends like a narrow one, and that is all the two differ by."""
+    ours, bricks = _as_bricks(kind, 0.0, tmp_path)
+    assert abs(bricks / ours - 1) < 0.01
 
 
 def _through(a: Any) -> np.ndarray:

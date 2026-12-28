@@ -194,6 +194,8 @@ class WetStructure:
     :class:`~toporlogy.fem.modal_analysis.StructuralModel`) and the ``fluid`` beside it (module notes). ``loss``: loss
     factor η of the structure. :meth:`join` says where they touch."""
 
+    not_the_model = ("s",)                                         # made of the structure, for a design of its sections
+
     def __init__(self, structure: Any, fluid: SoundModel, loss: float = 0.0) -> None:
         if not 0.0 <= loss < 1.0:
             raise ValueError("a loss factor 0 <= loss < 1 is required")

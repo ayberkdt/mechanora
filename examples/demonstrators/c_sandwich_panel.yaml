@@ -1,0 +1,36 @@
+# Frozen before the first run (docs/foundations/prereg/FD_V08_demonstrators.md). SI units.
+title: "C. Sandwich panel: bent, warmed, pressed, shaken, heard"
+part:
+  span: 0.5                                              # m, the ends are held across the panel and free along it
+  face: {thickness: 1.0e-3, E: 70.0e9, nu: 0.33, rho: 2700.0, alpha: 23.0e-6}
+  core: {thickness: 20.0e-3, E: 100.0e6, nu: 0.3, rho: 75.0}
+  pressure: 1000.0                                       # Pa
+  warm: 40.0                                             # K, one face above the other
+  pressed: 0.5                                           # of the buckling load
+  short: 0.06                                            # m, a piece whose faces wrinkle before it buckles
+  heard: [100, 1000, 46]                                 # Hz, from, to, how many
+  loss: 0.02
+sizes:
+  full: {along: 160, across: 6, air: 16}
+  reduced: {along: 80, across: 4, air: 10}
+targets:
+  - {id: C1, what: "deflection under an even pressure, layers drawn one by one, against bending and shear by hand", value: deflection, against: deflection by hand, within: 0.02, reason: "the faces also bend for themselves at the ends"}
+  - {id: C2, what: "the same mesh in CalculiX: largest difference of the displacements", value: calculix difference, upper: 1.0e-5, reason: "seven digits are printed"}
+  - {id: C3, what: "deflection with one warm face", value: warm deflection, against: warm deflection by hand, within: 0.02, reason: "the core hardly stretches"}
+  - {id: C4, what: "first natural frequency", value: frequency 1, against: frequency 1 by hand, within: 0.02, reason: "rotary inertia is left out by hand"}
+  - {id: C5, what: "third natural frequency", value: frequency 3, against: frequency 3 by hand, within: 0.03, reason: "rotary inertia is left out by hand"}
+  - {id: C6, what: "buckling load of the panel pressed on its faces", value: buckling, against: buckling by hand, within: 0.02, reason: "Engesser's formula with the shear of the core"}
+  - {id: C7, what: "square of the first frequency at half of that load over the one without load", value: softening, against: 0.5, within: 0.03, reason: "a straight line for equal shapes"}
+  - {id: C8, what: "load at which the faces of a short piece wrinkle, drawn layers against the formula of the library", value: wrinkling, against: wrinkling by formula, within: 0.05, reason: "0.1 to 2.5 percent in three dimensions (SD5)"}
+  - {id: C9, what: "sound through the panel, drawn layers against one beam with the same stiffness: largest difference", value: loss difference, upper: 1.0, reason: "the plan asks for 1 dB"}
+  - {id: C10, what: "power that arrives less what is thrown back, let through and lost in the panel, over the first", value: power balance, upper: 1.0e-6, reason: "one linear system"}
+  - {id: C11, what: "deflection with half as many cells", value: deflection, against: deflection coarser, within: 0.01, reason: "convergence"}
+assumed:
+  - "All numbers of the materials are round and belong to no product: aluminium faces, a foam that is the same in all directions."
+  - "Plane strain: a panel that is long in the third direction. The faces are glued without a layer of glue."
+  - "A loss factor of 2 percent for the whole panel is a guess. The sound arrives at a right angle."
+open:
+  - "An oriented honeycomb and its dimples: examples/foundations/composite_panel.py has one; the core here is a foam."
+  - "Debonded faces and their growth: FD_L03 has a delamination model for layers, not for a soft core."
+  - "Strength of this panel: no strength follows from a stiffness, and no allowable is given here."
+  - "Measured bending stiffness, damping and loss of a panel like this: nothing here is validated."

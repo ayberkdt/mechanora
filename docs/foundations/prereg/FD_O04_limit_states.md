@@ -52,6 +52,13 @@ Faults found and repaired on the way: `buckling` on general meshes failed since 
 | LS10 | the same study stopped by its step, by optimality and by its count: three reasons, one mass | 0.5 % between the first two | the plan asks for them separately |
 | LS11 | `hold_on_the_part` with a known ratio ends in two rounds; with a ratio that runs away it says that nothing holds; the factors of a field are those of the place; wrong use is refused | 1e-3 | one correction is exact there |
 
+## Added after the first run, before its own first run
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| LS1b | the arches of LS1 with 80 columns in place of 40: from L/h = 50 to 100 the difference from the theory falls to a third or less, and at 200 it is small | 0.1 % at L/h = 200 | the +0.12 % of the first run had the sign of the mesh, not of the theory |
+| LS9b | the bricks of LS9 without Poisson's ratio | 1 % for each arch | a wide strip is stiffer in bending by up to 1/(1 − ν²) because it cannot curl; if that is all, nothing is left without ν |
+
 ## Falsifiers
 
 A part that misses its limits on a finer mesh than the one it was judged on. An arch that gives way in the other program at another load than the design was made for.

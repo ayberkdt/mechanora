@@ -1,0 +1,42 @@
+# Frozen before the first run (docs/foundations/prereg/FD_V08_demonstrators.md). SI units; angles in degrees, plies in mm.
+title: "B. Composite wing that is swept forward: plies, steady air, divergence, flutter, gust"
+part:
+  section: {m: 20.0, S: 0.2, I: 0.25, a: -0.2, wh: 40.0, wt: 100.0, b: 0.5}      # an airfoil on two springs
+  section_speed: 101.82856860674558                     # its flutter speed from the determinant with 30 digits (FD_E07, WD1)
+  required: 30.0                                         # m/s, no divergence and no flutter below
+  tip: 0.030                                             # m, under 100 Pa
+  flown: 0.8                                             # of the required speed, for steady air and gust
+  alpha: 2.0                                             # degrees, angle of the root
+  gust: {speed: 1.0, chords: 25}                         # m/s, length of 1 - cos in chords
+  designs:                                               # rounded results of examples/foundations/tailored_wing.py
+    quasi-isotropic: {ply: 0.1335}
+    balanced: {"layer 1, half 1": 0.050, "layer 1, half 2": 0.050, "layer 2, half 1": 0.2075, "layer 2, half 2": 0.1155}
+    tailored: {"angle 1": 43.5, "angle 2": 16.0, "angle 3": -14.3, "layer 1, half 1": 0.1305, "layer 1, half 2": 0.0975,
+               "layer 2, half 1": 0.2175, "layer 2, half 2": 0.0505, "layer 3, half 1": 0.0985, "layer 3, half 2": 0.0985}
+sizes:
+  full: {mesh: [20, 6], panels: [6, 16], modes: 8, optimize: true}
+  reduced: {mesh: [10, 3], panels: [4, 8], modes: 4, optimize: false}
+targets:
+  - {id: B1, what: "flutter speed of the airfoil on two springs", value: section speed, against: section reference, within: 1.0e-7, reason: "the same forces, another way to the edge"}
+  - {id: B2, what: "work of the air on the wing against twice its strain energy", value: work of the air, against: twice the energy, within: 1.0e-8, reason: "forces and motions go between the meshes with one matrix"}
+  - {id: B3, what: "bending-twist coupling D16/D11 of the balanced plies over that of the tailored ones", value: coupling ratio, upper: 0.5, reason: "the tailoring is this number"}
+  - {id: B4, what: "tailored: lowest critical speed over the required one", value: tailored speed, lower: 0.97, reason: "two lattices differ by 2 percent (FD_E03)"}
+  - {id: B5, what: "tailored: deflection of the tip over the one allowed", value: tailored tip, upper: 1.03, reason: "as in FD_E07"}
+  - {id: B6, what: "tailored: lowest speed on this mesh and on the next coarser one", value: tailored speed, against: tailored speed coarser, within: 0.05, reason: "convergence of structure, air and modes together"}
+  - {id: B7, what: "all counts of growing motions are sure: number of doubtful ones", value: doubtful counts, upper: 0.0, reason: "Rouche's condition holds everywhere"}
+  - {id: B8, what: "largest growth of a followed motion below the required speed", value: largest growth, upper: 0.0, reason: "stable means that all of them fall"}
+  - {id: B9, what: "after a push at 0.95 and 1.05 of the flutter speed: late over early size, below", value: push below, upper: 0.9, reason: "time and frequency have to say the same"}
+  - {id: B10, what: "the same above", value: push above, lower: 1.1, reason: "time and frequency have to say the same"}
+  - {id: B11, what: "gust: energy that is missing over the work of the air", value: gust energy, upper: 1.0e-3, reason: "trapezoidal rule over the steps"}
+  - {id: B12, what: "gust: largest deflection of the tip with 8 modes against twice as many", value: gust tip, against: gust tip more modes, within: 0.02, reason: "convergence"}
+  - {id: B13, what: "flutter speed with the doublets of PanelAero on the same panels", value: tailored flutter, against: panelaero flutter, within: 0.02, reason: "another program; 1 percent for a plain wing (FD_E03)"}
+  - {id: B14, what: "mass of the tailored wing over the balanced one", value: mass ratio, upper: 0.96, reason: "7 percent were found (FD_E07)"}
+assumed:
+  - "Stiffnesses of IM7/8552 as measured in the source of the data file; density and two constants through the thickness are round numbers."
+  - "Plies of any thickness and angle: a lay-up that can be made has whole plies."
+  - "Air without viscosity and thickness of the wing, attached flow, no shock waves, no tunnel walls; no damping in the structure."
+open:
+  - "Buckling of a skin panel: a plate wing has none."
+  - "AGARD 445.6 is compared in FD_E03 with numbers that were not read in the report; it is not repeated here."
+  - "Twist and camber of the wing, a fuselage, control surfaces."
+  - "No measured flutter speed of a wing like this one: nothing here is validated, and it is no clearance for flight."

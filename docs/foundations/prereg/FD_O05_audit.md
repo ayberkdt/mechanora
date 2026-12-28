@@ -36,6 +36,12 @@ The bracket at 50 and 80 Hz, as in the example file, shakes as little as the sti
 | MA4 | the panel with limits on loss, motion of its face and compliance, all three and the mass on the solid with real faces in air | limits hold within 1 %, 3 % beside the frame, derivatives 1e-5 | SP7 found 0.02 dB; beams of 1 to 4 mm on 31 mm |
 | MA5 | an aggregate with a factor from the run | said, verdict PASS | the value on the part decides |
 
+## Added after the first run, before its own first run
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| MA1b | a frame that is sized: one digest whatever its sizes are at the moment, the frame is left as it was, and a stored design is found again | same digest; 1e-12 | MA4 failed because the sizes of the last design were in the digest of the model |
+
 ## Falsifiers
 
 A stored value that no new study gives. A limit that holds on the densities and fails on the part beyond the room given.

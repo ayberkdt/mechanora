@@ -19,7 +19,8 @@ frame; the axial forces of the result go into :meth:`~toporlogy.fem.frame.Frame.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -282,6 +283,18 @@ class SizingPhysics:
 
     def __init__(self, model: SizedFrame) -> None:
         self.model, self.state_dofs, self.n_solves = model, model.frame.n, 0
+
+    @contextmanager
+    def at_rest(self) -> Iterator[None]:
+        """The frame with the middle of all ranges, whatever design it has now: what a digest of the model is taken of
+        (:func:`~toporlogy.optimization.contract.model_digest`)."""
+        m, now = self.model, self.model.at
+        m.resize(0.5 * (np.array(m.lower) + np.array(m.upper)))
+        try:
+            yield
+        finally:
+            if now is not None:
+                m.resize(now)
 
     def total_load(self, p: torch.Tensor, F: Any) -> torch.Tensor:
         """(n, cases) all loads, with the weights of the present sizes."""
