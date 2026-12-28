@@ -54,8 +54,8 @@ import scipy.linalg as sla
 from toporlogy.core.unsteady_airfoil import LagTerms, kussner_lags, sears, theodorsen, wagner_lags
 from toporlogy.references import cite
 
-__all__ = ["Aeroelastic", "Branches", "Critical", "FlutterReport", "GustResponse", "Motions", "RationalAir",
-           "TypicalSection"]
+__all__ = ["Aeroelastic", "Branches", "Critical", "FlutterReport", "GustResponse", "Motions", "PlateAir",
+           "RationalAir", "TypicalSection"]
 
 _GROWS = 1e-7                                  # a motion grows when Re p > this |p|: below, rounding of a double root
 
@@ -223,6 +223,8 @@ class Aeroelastic:
         if not b > 0.0:
             raise ValueError("b > 0 is required")
         self.air, self.lags, self.b, self.gust, self.gust_exact = air, lags, float(b), gust, gust_exact
+        self.shapes: np.ndarray | None = None                       # of the motions on the unknowns of a structure
+        self.fit_error = 0.0                                        # of ``lags`` at the given reduced frequencies
 
     # ------------------------------------------------------------------ the equation
     def matrix(self, p: complex, U: float, rho: float) -> np.ndarray:
@@ -505,7 +507,39 @@ class Aeroelastic:
 
 
 # ---------------------------------------------------------------------------------------------- airfoil on two springs
-@cite("theodorsen_1935", note="lift and moment of a moving flat plate; compared with a second way of writing them")
+@cite("theodorsen_1935", note="lift and moment of a moving flat plate; compared with the integral equation of its "
+      "vorticity")
+@dataclass(frozen=True)
+class PlateAir:
+    """Forces of the air on a flat plate with half the chord ``b`` per length of span and dynamic pressure, for (h, θ)
+    about an axis ``a`` · b behind the middle of the chord; a function of s, exact."""
+
+    b: float
+    a: float = 0.0
+    slope: float = 2.0 * math.pi
+
+    @cached_property
+    def parts(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        """P1 and P2 of the mass of the air around, and e, f0, f1 with C(s) e (f0 + s f1) from circulation."""
+        b, a, pi2 = self.b, self.a, 2.0 * math.pi
+        P1 = np.array([[0.0, -pi2 * b], [0.0, -pi2 * (0.5 - a) * b * b]])
+        P2 = np.array([[-pi2, pi2 * a * b], [pi2 * a * b, -pi2 * (0.125 + a * a) * b * b]])
+        e = 2.0 * self.slope * np.array([-1.0, (a + 0.5) * b])
+        return P1, P2, e, np.array([0.0, b]), np.array([1.0, (0.5 - a) * b])
+
+    def __call__(self, s: complex) -> np.ndarray:
+        P1, P2, e, f0, f1 = self.parts
+        return np.asarray(s * P1 + s * s * P2 + complex(theodorsen(s)) * np.outer(e, f0 + s * f1))
+
+    def lags(self, terms: int = 8) -> RationalAir:
+        """The same with ``terms`` decays."""
+        P1, P2, e, f0, f1 = self.parts
+        w = wagner_lags(terms)
+        end = 1.0 - w.weights.sum()
+        return RationalAir(end * np.outer(e, f0), P1 + end * np.outer(e, f1), P2, np.outer(e, w.weights * w.rates),
+                           np.tile(f0, (len(w.rates), 1)), np.tile(f1, (len(w.rates), 1)), w.rates)
+
+
 @dataclass(frozen=True)
 class TypicalSection:
     """An airfoil of the chord 2 ``b`` on springs, per length of span (module notes for signs): elastic axis ``a`` · b
@@ -552,38 +586,21 @@ class TypicalSection:
         return math.sqrt(2.0 * self.K_theta / (rho * 2.0 * self.b * self.slope * self.arm)) if self.arm > 0.0 else \
             math.inf
 
-    @cached_property
-    def _parts(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-        """P1 and P2 of the mass of the air around, and e, f0, f1 with C(s) e (f0 + s f1) from circulation."""
-        b, a, pi2 = self.b, self.a, 2.0 * math.pi
-        P1 = np.array([[0.0, -pi2 * b], [0.0, -pi2 * (0.5 - a) * b * b]])
-        P2 = np.array([[-pi2, pi2 * a * b], [pi2 * a * b, -pi2 * (0.125 + a * a) * b * b]])
-        e = 2.0 * self.slope * np.array([-1.0, (a + 0.5) * b])
-        return P1, P2, e, np.array([0.0, b]), np.array([1.0, (0.5 - a) * b])
-
-    def air(self, s: complex) -> np.ndarray:
-        """A(s) of the unsteady flow for (h, θ), exact."""
-        P1, P2, e, f0, f1 = self._parts
-        return np.asarray(s * P1 + s * s * P2 + complex(theodorsen(s)) * np.outer(e, f0 + s * f1))
-
-    def lags(self, terms: int = 8) -> RationalAir:
-        """The same with ``terms`` decays."""
-        P1, P2, e, f0, f1 = self._parts
-        w = wagner_lags(terms)
-        end = 1.0 - w.weights.sum()
-        return RationalAir(end * np.outer(e, f0), P1 + end * np.outer(e, f1), P2, np.outer(e, w.weights * w.rates),
-                           np.tile(f0, (len(w.rates), 1)), np.tile(f1, (len(w.rates), 1)), w.rates)
+    @property
+    def air(self) -> PlateAir:
+        """The forces of the unsteady flow for (h, θ)."""
+        return PlateAir(self.b, self.a, self.slope)
 
     def in_stream(self, flow: str = "unsteady", terms: int = 8, gust_terms: int = 12) -> Aeroelastic:
         """The equations with the ``flow`` unsteady (Theodorsen) or steady (no lag, no damping, no mass of the air)."""
         M = np.array([[self.m, self.S], [self.S, self.I]])
         K, C = np.diag([self.K_h, self.K_theta]), np.diag([self.C_h, self.C_theta])
-        _, _, e, f0, _ = self._parts
+        _, _, e, f0, _ = self.air.parts
         if flow == "steady":
             A0, zero = np.outer(e, f0), np.zeros((2, 2))
             still = RationalAir(A0, zero, zero, np.zeros((2, 0)), np.zeros((0, 2)), np.zeros((0, 2)), np.zeros(0))
             return Aeroelastic(M, K, still, still, self.b, C)
         if flow != "unsteady":
             raise ValueError(f"flow: steady or unsteady, got {flow!r}")
-        return Aeroelastic(M, K, self.air, self.lags(terms), self.b, C, (self.b * e, kussner_lags(gust_terms)),
+        return Aeroelastic(M, K, self.air, self.air.lags(terms), self.b, C, (self.b * e, kussner_lags(gust_terms)),
                            lambda s: np.exp(-np.asarray(s)) * sears(s))

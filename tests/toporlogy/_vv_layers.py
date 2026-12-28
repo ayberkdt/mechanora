@@ -45,6 +45,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_laminate_layers.py": ("AS", "AN", "IS", "IC"),
     "test_sound.py": ("AS", "AN", "IS"),
     "test_aeroelastic_section.py": ("U", "AS", "AN", "IS"),
+    "test_lifting_surface.py": ("AS", "AN", "IS", "IC"),
     "test_wet_structures.py": ("AS", "AN", "IS", "IC"),
     "test_sandwich_beam.py": ("U", "AN", "IS", "E2E"),
     "test_ply_fatigue.py": ("U", "AN", "IS"),

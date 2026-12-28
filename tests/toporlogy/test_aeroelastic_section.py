@@ -331,7 +331,7 @@ def test_se16_refusals() -> None:
     with pytest.raises(ValueError, match="terms"):
         s.in_stream(terms=5)
     with pytest.raises(ValueError, match="not positive"):
-        Aeroelastic(-np.eye(2), np.eye(2), s.air, s.lags(), 1.0)
+        Aeroelastic(-np.eye(2), np.eye(2), s.air, s.air.lags(), 1.0)
     with pytest.raises(ValueError, match="frequency 0 is required"):
         RationalAir.fit([0.1, 0.2], np.zeros((2, 2, 2)), [0.1])
 

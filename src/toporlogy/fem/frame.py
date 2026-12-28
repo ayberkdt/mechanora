@@ -372,6 +372,31 @@ class Frame:
             N[r, i, i], N[r, i, c + i] = 1.0 - x[r] / self.L[e[r]], x[r] / self.L[e[r]]
         return N
 
+    def carries(self, points: Any) -> tuple[sp.csr_matrix, np.ndarray]:
+        """(n · dim, unknowns) displacements of ``points`` (n, dim) that move with the cross-section at the nearest
+        place of a member: its displacement there, and its rotation times the arm. Exact for a motion of the whole as a
+        rigid body. And the length of every arm. A bar that is nearest carries without a rotation."""
+        P = np.asarray(points, float).reshape(-1, self.dim)
+        a, t = self.X[self.members[:, 0]], self.T[:, 0]
+        s = np.clip(np.einsum("nmi,mi->nm", P[:, None] - a, t), 0.0, self.L)
+        arm = P[:, None] - (a + s[..., None] * t)
+        e = np.linalg.norm(arm, axis=2).argmin(axis=1)
+        i = np.arange(len(P))
+        arm, c, R = arm[i, e], self.c, self.turn[e][:, :self.c, :self.c]
+        N = _t(R) @ self._shape(s[i, e], e) @ self.turn[e]                                               # global axes
+        W = np.zeros((len(P), self.dim, c))
+        W[:, :, :self.dim] = np.eye(self.dim)
+        if self.plane:
+            W[:, 0, 2], W[:, 1, 2] = -arm[:, 1], arm[:, 0]
+        else:                                                                                              # θ × arm
+            W[:, 0, 4], W[:, 0, 5], W[:, 1, 5] = arm[:, 2], -arm[:, 1], arm[:, 0]
+            W[:, 1, 3], W[:, 2, 3], W[:, 2, 4] = -arm[:, 2], arm[:, 1], -arm[:, 0]
+        B = W @ N
+        rows = np.broadcast_to((self.dim * i[:, None] + np.arange(self.dim))[:, :, None], B.shape)
+        cols = np.broadcast_to(self.numbers[e][:, None, :], B.shape)
+        return (sp.csr_matrix((B.ravel(), (rows.ravel(), cols.ravel())), shape=(self.dim * len(P), self.n)),
+                np.linalg.norm(arm, axis=1))
+
     # ----------------------------------------------------------------------------------------- supports, joints, masses
     def _nodes(self, nodes: Any) -> np.ndarray:
         a = np.atleast_1d(np.asarray(nodes, np.int64))

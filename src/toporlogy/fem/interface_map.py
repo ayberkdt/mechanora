@@ -13,6 +13,8 @@ rigid motion is a property of T; it makes force and moment arrive as they left. 
   ``to`` arrives as a constant traction;
 * ``nearest``: any points (sensors, the nodes of a fluid or of a load table) to a face, each at its nearest place;
 * ``rigid``: a face that moves with a point which has displacements and rotations, such as the end of a beam;
+* ``section``: any points that move with the cross-sections of a frame, each with that at the nearest place of a member
+  (the skin of a wing on its spar);
 * ``mean``: a point that follows a face in the mean, which stays free to deform; a force on the point is spread over it.
 
 **A gap** between the faces has a bias. A motion that is handed over as it is does not turn the arm across the gap: a
@@ -172,6 +174,17 @@ def _rigid(to: MeshFace, source: Any) -> InterfaceMap:
     return InterfaceMap("rigid", sp.csr_matrix(T), (to.group,), _point(source, d), given)
 
 
+def _section(to: np.ndarray, source: Any, tol: float | None = None) -> InterfaceMap:
+    """``to``: points (n, dim); ``source``: a :class:`~toporlogy.fem.frame.Frame`."""
+    X = np.asarray(to, float).reshape(-1, source.dim)
+    T, far = source.carries(X)
+    if tol is not None and (far > tol).any():
+        raise ValueError(f"section: {int((far > tol).sum())} of {len(X)} points are farther than {tol:.4g} from the "
+                         f"members, the farthest {far.max():.4g}")
+    group = Unknowns("displacement", tuple("xyz"[:source.dim]), "length", X)
+    return InterfaceMap("section", T, (group,), source.unknowns(), np.arange(X.size), float(far.max()))
+
+
 def _mean(to: Any, source: MeshFace) -> InterfaceMap:
     """``to``: the place of the point. The rigid motion that comes closest to that of the face, weighted by its area."""
     m, d = source.mesh, source.mesh.dim
@@ -196,7 +209,8 @@ def _reach(V: np.ndarray, tol: float | None) -> float:
     return 0.1 * float(np.linalg.norm(V - V.mean(axis=1, keepdims=True), axis=2).max()) if tol is None else float(tol)
 
 
-MAPS: dict[str, Callable[..., InterfaceMap]] = {"mortar": _mortar, "nearest": _nearest, "rigid": _rigid, "mean": _mean}
+MAPS: dict[str, Callable[..., InterfaceMap]] = {"mortar": _mortar, "nearest": _nearest, "rigid": _rigid, "mean": _mean,
+                                              "section": _section}
 """Name → what makes the map (module notes)."""
 
 
