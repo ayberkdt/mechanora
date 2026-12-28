@@ -47,11 +47,11 @@ A crash or an endless loop of a worker ends the worker. The caller gets an error
 
 1. `cad.files` reads the file and says what it did not take over. `cad.findings` says what is wrong with the shapes. Nothing is repaired unless it is asked for (`cad.healing`), and then it is written down.
 2. `cad.features` and `cad.identity` give faces names that mean the same face after a change, or say that they cannot.
-3. `design` makes what the calculation needs: solids, middle surfaces, axes with sections, or a mixture, with an estimate of what that costs.
+3. `workflow` makes what the calculation needs: solids, middle surfaces, axes with sections, or a mixture, with an estimate of what that costs.
 4. `fem.mesh` makes and judges the mesh. The physical model and the solvers are those of the library.
 5. `optimization` changes parameters or densities; `cad.reconstruct` turns a density into a CAD solid.
 6. The CAD solid is meshed and calculated again, by us and by another program, before anybody calls the design finished.
-7. Every step leaves its inputs, outputs and digests (`design.thread`); a change upstream makes everything after it invalid.
+7. Every step leaves its inputs, outputs and digests (`workflow.thread`); a change upstream makes everything after it invalid.
 
 ## What stays as it was
 

@@ -5,7 +5,8 @@ The kernel integrates over a face by a plain Gauss rule or by an adaptive one th
 cylinders, cones, balls and rings that are bordered by lines and circles the plain rule is right to 2e-14. Elsewhere it
 is not: a ball of rational splines is wrong by 3.7e-3, cylinders with free edges in files of others by up to 2e-3; the
 adaptive rule is wrong by 1.5e-3 on an extruded ellipse while it reports 1.7e-16 (measured, GP_G1). Nothing in the
-result shows it. So the plain rule is used where it is right (:func:`plain`), and every other face is integrated here.
+result shows it. So the plain rule is used where it is right (:func:`plain`), the two are used on splines where they
+agree to 1e-9, and every other face is integrated here.
 
 **Method.** With the tangents S_u, S_v the area element with its direction is N = S_u × S_v du dv, turned out of the
 material. By the theorem of Gauss, with x from any fixed point,
@@ -13,9 +14,10 @@ material. By the theorem of Gauss, with x from any fixed point,
     V = 1/3 ∮ x·N,   ∫ x_i dV = 1/4 ∮ x_i (x·N),   ∫ x_i x_j dV = 1/5 ∮ x_i x_j (x·N) .
 
 An integral over the region that the edges of a face cut out of the (u, v) plane becomes one along the edges by the
-theorem of Green: ∬ f du dv = ∮ F dv with F(u, v) = ∫ f(s, v) ds from a fixed u. Along the edges every piece is halved
-until its two halves give the same as the whole. The inner integral is split at the knots of the surface, and everything
-is done again with halved inner pieces until that changes nothing, either; the last changes are the error."""
+theorem of Green: ∬ f du dv = ∮ F dv with F(u, v) = ∫ f(s, v) ds from a fixed u. Both integrals use the pair of rules of
+Gauss with 7 and Kronrod with 15 points on pieces that end at the knots. The difference of the two is the error, which
+is far larger than that of the better rule; pieces with too large a difference are halved, along the edges one by one,
+across them all together."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -26,12 +28,25 @@ import numpy as np
 from toporlogy.cad.kernel import occ
 from toporlogy.cad.splines import SplineSurface
 
-__all__ = ["FaceIntegrals", "face_integrals", "plain", "solid_moments", "spline_surface"]
+__all__ = ["FaceIntegrals", "agreed", "face_integrals", "plain", "solid_moments", "spline_surface"]
 
 SIMPLE = ("plane", "cylinder", "cone", "sphere", "torus")
 
 _X, _W = np.polynomial.legendre.leggauss(12)
-_X, _W = 0.5 * (_X + 1.0), 0.5 * _W
+_X, _W = 0.5 * (_X + 1.0), 0.5 * _W                                       # for toporlogy.cad.step_measures
+_HALF = np.array([0.991455371120812639206854697526329, 0.949107912342758524526189684047851,
+                  0.864864423359769072789712788640926, 0.741531185599394439863864773280788,
+                  0.586087235467691130294144691258390, 0.405845151377397166906606412076961,
+                  0.207784955007898467600689403773245, 0.0])
+_WK = np.array([0.022935322010529224963732008058970, 0.063092092629978553290700663189204,
+                0.104790010322250183839876322541518, 0.140653259715525918745189590510238,
+                0.169004726639267902826583426598550, 0.190350578064785409913256402421014,
+                0.204432940075298892414161999234649, 0.209482141084727828012999174891714])
+_WG = np.array([0.0, 0.129484966168869693270611432679082, 0.0, 0.279705391489276667901467771423780, 0.0,
+                0.381830050505118944950369775488975, 0.0, 0.417959183673469387755102040816327])
+_K = 0.5 * (np.r_[-_HALF, _HALF[-2::-1]] + 1.0)                            # the 15 places in 0 to 1, rising
+_K15, _G7 = 0.5 * np.r_[_WK, _WK[-2::-1]], 0.5 * np.r_[_WG, _WG[-2::-1]]
+MOST_POINTS = 100_000                                                # places of a surface that are evaluated at once
 _PAIRS = ((0, 0), (1, 1), (2, 2), (0, 1), (0, 2), (1, 2))
 
 
@@ -127,8 +142,9 @@ class _Surface:
             out[i] = p.X(), p.Y(), p.Z(), a.X(), a.Y(), a.Z(), b.X(), b.Y(), b.Z()
         return out[:, :3], out[:, 3:6], out[:, 6:]
 
-    def along(self, u: np.ndarray, v: np.ndarray, origin: np.ndarray) -> np.ndarray:
-        """(n, 14): the integrals of the fourteen integrands over s from the lower end of u to ``u`` at ``v``."""
+    def along(self, u: np.ndarray, v: np.ndarray, origin: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """(n, 14): the integrals of the fourteen integrands over s from the lower end of u to ``u`` at ``v``, by the
+        better rule, and their difference to those by the other one."""
         lo, hi = self.pieces[:-1], self.pieces[1:].copy()
         hi[-1] = max(hi[-1], float(u.max()))
         a = np.minimum(lo[None], u[:, None])
@@ -136,16 +152,17 @@ class _Surface:
         a[:, 0] = np.minimum(self.pieces[0], u)                                    # below the first piece: turned back
         sign = np.where(u < self.pieces[0], -1.0, 1.0)
         b[:, 0] = np.where(u < self.pieces[0], self.pieces[0], b[:, 0])
-        n, m = a.shape
-        width = b - a
-        use = width > 0.0
-        s = (a[use][:, None] + width[use][:, None] * _X).ravel()
-        t = np.repeat(np.broadcast_to(v[:, None], (n, m))[use], len(_X))
-        f = _integrands(*self.at(s, t), origin).reshape(-1, len(_X), 14)
-        part = np.einsum("pqk,q,p->pk", f, _W, width[use])
-        out = np.zeros((n, 14))
-        np.add.at(out, np.broadcast_to(np.arange(n)[:, None], (n, m))[use], part)
-        return out * sign[:, None]
+        row, piece = np.nonzero(b - a > 0.0)
+        start, width = a[row, piece], (b - a)[row, piece]
+        good, other = np.zeros((len(u), 14)), np.zeros((len(u), 14))
+        step = max(1, MOST_POINTS // len(_K))
+        for k in range(0, len(row), step):
+            r, w = row[k:k + step], width[k:k + step]
+            s = (start[k:k + step, None] + w[:, None] * _K).ravel()
+            f = _integrands(*self.at(s, np.repeat(v[r], len(_K))), origin).reshape(-1, len(_K), 14)
+            np.add.at(good, r, np.einsum("pqk,q,p->pk", f, _K15, w))
+            np.add.at(other, r, np.einsum("pqk,q,p->pk", f, _G7, w))
+        return good * sign[:, None], (good - other) * sign[:, None]
 
 
 def _frame(a: Any, kind: str) -> tuple[np.ndarray, tuple[float, ...]]:
@@ -182,7 +199,13 @@ def plain(kind: str, edges: Any) -> bool:
     return kind in SIMPLE and set(edges) <= {"line", "circle"}
 
 
-def solid_moments(faces: Any, senses: Any, origin: Any, rtol: float = 1e-12
+def agreed(kind: str) -> bool:
+    """Whether the kernel's two rules can be believed where they agree: they are different rules on splines, while on
+    extruded and turned curves both miss the same break in the curve."""
+    return kind in ("bspline", "bezier")
+
+
+def solid_moments(faces: Any, senses: Any, origin: Any, rtol: float = 1e-9
                   ) -> tuple[float, np.ndarray, np.ndarray, float]:
     """Volume, first and second moments about ``origin`` of a closed solid from its faces, and the error of the volume.
     ``senses``: whether the normal of each surface points out of the material (1) or into it (-1)."""
@@ -252,9 +275,10 @@ class _Edges:
         return X, D
 
 
-def face_integrals(face: Any, origin: Any = None, rtol: float = 1e-12, rounds: int = 14) -> FaceIntegrals:
-    """The integrals of :class:`FaceIntegrals` over a face of the kernel. Pieces are halved until that changes area and
-    volume by less than ``rtol`` of the face's area (of the area times its distance from ``origin``)."""
+def face_integrals(face: Any, origin: Any = None, rtol: float = 1e-9, rounds: int = 14) -> FaceIntegrals:
+    """The integrals of :class:`FaceIntegrals` over a face of the kernel. Pieces are halved until the two rules differ
+    by less than ``rtol`` of the face's area (of the area times its distance from ``origin`` for the volume); the result
+    is then right to far more digits."""
     K = occ()
     face = K.as_face(face)
     s, edges = _Surface(face), _Edges(face)
@@ -265,14 +289,12 @@ def face_integrals(face: Any, origin: Any = None, rtol: float = 1e-12, rounds: i
         origin = (c.X(), c.Y(), c.Z())
     o = np.asarray(origin, float)
     reach = max(float(np.abs(np.array(_corners(face)) - o).max()), 1e-300)
-    total, error, limit = _round(s, edges, o, rtol, reach, rounds)
     for _ in range(6):
-        s.halve()
-        again, along, limit = _round(s, edges, o, rtol, reach, rounds)
-        across, total, error = np.abs(again - total), again, along
+        total, along, across, limit = _round(s, edges, o, rtol, reach, rounds)
         if (across <= limit).all():
             break
-    error = error + across
+        s.halve()
+    error = along + across
     second = np.zeros((3, 3))
     for q, (i, j) in enumerate(_PAIRS):
         second[i, j] = second[j, i] = total[8 + q]
@@ -282,35 +304,35 @@ def face_integrals(face: Any, origin: Any = None, rtol: float = 1e-12, rounds: i
 
 
 def _round(s: _Surface, edges: _Edges, o: np.ndarray, rtol: float, reach: float, rounds: int
-           ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """The fourteen integrals, what the last halving changed, and what was allowed to change."""
-    def rule(k: np.ndarray, a: np.ndarray, b: np.ndarray, sign: np.ndarray) -> np.ndarray:
-        t = a[:, None] + (b - a)[:, None] * _X
-        X, D = edges.at(np.repeat(k, len(_X)), t.ravel())
-        F = np.zeros((len(X), 14))
+           ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """The fourteen integrals; the differences of the rules along the edges and across them; what is allowed."""
+    n = len(_K)
+
+    def rule(k: np.ndarray, a: np.ndarray, b: np.ndarray, sign: np.ndarray
+             ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        X, D = edges.at(np.repeat(k, n), (a[:, None] + (b - a)[:, None] * _K).ravel())
+        F, E = np.zeros((len(X), 14)), np.zeros((len(X), 14))
         use = D[:, 1] != 0.0                                              # along lines of constant v nothing is added
         if use.any():
-            F[use] = s.along(X[use, 0], X[use, 1], o) * D[use, 1:]
-        return np.asarray(np.einsum("pqk,q,p->pk", F.reshape(len(k), len(_X), 14), _W, (b - a) * sign))
+            F[use], E[use] = (x * D[use, 1:] for x in s.along(X[use, 0], X[use, 1], o))
+        P, Q, w = F.reshape(len(k), n, 14), E.reshape(len(k), n, 14), (b - a) * sign
+        good = np.einsum("pqk,q,p->pk", P, _K15, w)
+        return good, np.abs(good - np.einsum("pqk,q,p->pk", P, _G7, w)), np.abs(np.einsum("pqk,q,p->pk", Q, _K15, w))
     k, a, b, sign = (np.array(v) for v in zip(*edges.pieces, strict=True))
-    whole = rule(k, a, b, sign)
-    done, error = np.zeros(14), np.zeros(14)
-    scale = max(abs(float(whole[:, 0].sum())), 1e-300)
+    value, along, across = rule(k, a, b, sign)
+    scale = max(abs(float(value[:, 0].sum())), 1e-300)
     limit = rtol * scale * np.array([1.0, *[reach] * 3, reach, *[reach ** 2] * 3, *[reach ** 3] * 6])
+    done, error, inner = np.zeros(14), np.zeros(14), np.zeros(14)
     for r in range(rounds + 1):
-        m = 0.5 * (a + b)
-        left, right = rule(k, a, m, sign), rule(k, m, b, sign)
-        change = np.abs(left + right - whole)
-        good = (change <= limit / 8.0).all(axis=1) | (r == rounds)
-        done += (left + right)[good].sum(axis=0)
-        error += change[good].sum(axis=0)
+        good = (along <= limit / 8.0).all(axis=1) | (r == rounds)
+        done, error, inner = done + value[good].sum(0), error + along[good].sum(0), inner + across[good].sum(0)
         if good.all():
             break
-        bad = ~good
+        bad, m = ~good, 0.5 * (a + b)
         k, sign = np.concatenate([k[bad], k[bad]]), np.concatenate([sign[bad], sign[bad]])
-        whole = np.concatenate([left[bad], right[bad]])
         a, b = np.concatenate([a[bad], m[bad]]), np.concatenate([m[bad], b[bad]])
-    return done, error, limit
+        value, along, across = rule(k, a, b, sign)
+    return done, error, inner, limit
 
 
 def _corners(face: Any) -> list[tuple[float, float, float]]:

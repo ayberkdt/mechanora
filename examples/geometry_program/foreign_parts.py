@@ -24,7 +24,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-LIMIT, MEMORY = 150.0, 5 * 2 ** 30
+LIMIT, MEMORY = 240.0, 7 * 2 ** 30
 
 
 def drawn(library: Path) -> list[str]:

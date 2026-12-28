@@ -14,7 +14,7 @@ No package is renamed and nothing is moved. Three packages are new, everything e
 |:---|:---|:---|
 | `geometry/kernel, brep, topology, curves, surfaces, healing, recognition, assembly, parametrization, reverse_engineering` | `toporlogy.cad` (new) | `core`, `references`, `geometry`, `solids` |
 | `geometry/implicit` | `toporlogy.geometry`, `toporlogy.solids` (as before) | |
-| `geometry/idealization`, `reconstruction/verification`, `design_automation` with CAD | `toporlogy.design` (new) | `cad`, the physics, `post`, `optimization` |
+| `geometry/idealization`, `reconstruction/verification`, `design_automation` with CAD | `toporlogy.workflow` (new) | `cad`, the physics, `post`, `optimization` |
 | `interoperability/freecad` | `toporlogy.cad.freecad` and the addon in `freecad/Mechanora` | the adapter: `cad`; the addon: nothing of the library, it starts a process |
 | `interoperability/step, iges, brep` | `toporlogy.cad.files` | |
 | `interoperability/abaqus, calculix, nastran, hdf5` | `toporlogy.exchange` (new) | the physics |

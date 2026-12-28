@@ -55,6 +55,12 @@ REFERENCES: tuple[Reference, ...] = (
               read="not read"),
     Reference("3mf_core_2015", "3MF Consortium", 2015, "3D Manufacturing Format, core specification", "3MF Consortium",
               note="package, unit, objects, components, build items; from memory", read="not read"),
+    # --- surfaces through points --------------------------------------------------------------
+    Reference("pottmann_randrup_1998", "H. Pottmann, T. Randrup", 1998, "Rotational and helical surface approximation "
+              "for reverse engineering", "Computing 60(4):307-322", doi="10.1007/BF02684378",
+              note="the normals of a surface of revolution meet its axis: a linear problem in line coordinates; from "
+                   "memory, derived in cad/fitting.py and checked on planted surfaces",
+              read="not read"),
     # --- solids by their boundary -------------------------------------------------------------
     Reference("mantyla_1988", "M. Mäntylä", 1988, "An Introduction to Solid Modeling",
               "Computer Science Press, Rockville MD",

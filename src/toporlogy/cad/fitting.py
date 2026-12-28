@@ -1,0 +1,213 @@
+"""Planes, cylinders, cones, balls and rings through given points with normals, and which of them it is.
+
+:func:`fitted` fits one kind, :func:`recognised` finds the simplest one that all points lie on. Used for spline faces
+that are really one of the five (:mod:`toporlogy.cad.adjacency`) and for surfaces of triangles
+(:mod:`toporlogy.cad.reconstruct`).
+
+**Start.** The normals give it without a guess. A plane: the mean and the direction of least spread. A ball: the point
+nearest to all lines along the normals. A cylinder: the direction across all normals. A cone: its tip lies in every
+tangent plane, n·(p - v) = 0, and its axis makes one angle with every normal. A ring, as any surface of revolution: the
+normals meet the axis; a line with the direction a and the moment m meets the line through p along n when
+a·(p × n) + m·n = 0, which is linear in (a, m) [pottmann_randrup_1998].
+
+**End.** Gauss and Newton on the distances of the points from the surface, by Levenberg's and Marquardt's method."""
+from __future__ import annotations
+
+import math
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
+
+import numpy as np
+from scipy.optimize import least_squares
+
+from toporlogy.cad.model import SurfaceForm
+from toporlogy.references import cite
+
+__all__ = ["FittedForm", "distance_to", "fitted", "recognised"]
+
+ORDER = ("plane", "sphere", "cylinder", "cone", "torus")
+
+
+@dataclass(frozen=True)
+class FittedForm:
+    """``form``: the surface; ``worst`` and ``rms``: distances of the points from it."""
+
+    form: SurfaceForm
+    worst: float
+    rms: float
+
+
+def _unit(v: Any) -> np.ndarray:
+    a = np.asarray(v, float)
+    return np.asarray(a / max(float(np.linalg.norm(a)), 1e-300))
+
+
+def _across(a: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    x = _unit(np.cross(a, np.eye(3)[np.abs(a).argmin()]))
+    return x, np.cross(a, x)
+
+
+def distance_to(form: SurfaceForm, points: Any) -> np.ndarray:
+    """Signed distances of points from an analytic surface: positive away from the axis, the centre or the tube, and on
+    the side of a plane's normal."""
+    P = np.asarray(points, float) - np.asarray(form.origin, float)
+    if form.kind == "sphere":
+        return np.asarray(np.linalg.norm(P, axis=1) - (form.radius or 0.0))
+    a = np.asarray(form.axis, float)
+    along = P @ a
+    if form.kind == "plane":
+        return np.asarray(along)
+    rho = np.linalg.norm(P - along[:, None] * a, axis=1)
+    if form.kind == "cylinder":
+        return np.asarray(rho - (form.radius or 0.0))
+    if form.kind == "cone":
+        w = form.angle or 0.0
+        d = rho * math.cos(w) - along * math.sin(w)
+        behind = rho * math.sin(w) + along * math.cos(w) < 0.0                        # nearest point is the tip
+        return np.asarray(np.where(behind, np.hypot(rho, along), d))
+    if form.kind == "torus":
+        return np.asarray(np.hypot(rho - (form.radius or 0.0), along) - (form.minor or 0.0))
+    raise ValueError(f"{form.kind} has no formula")
+
+
+def _tuple(v: np.ndarray) -> tuple[float, float, float]:
+    return (float(v[0]), float(v[1]), float(v[2]))
+
+
+def _solve(start: np.ndarray, build: Callable[[np.ndarray], SurfaceForm], P: np.ndarray, scale: float) -> SurfaceForm:
+    r = least_squares(lambda x: distance_to(build(x), P) / scale, start, method="lm" if len(P) >= len(start) else "trf",
+                      xtol=1e-15, ftol=1e-15, gtol=1e-15, max_nfev=400)
+    return build(r.x)
+
+
+@cite("pottmann_randrup_1998", note="the axis of a surface of revolution from the lines along its normals")
+def _axis_of_revolution(P: np.ndarray, N: np.ndarray, scale: float) -> tuple[np.ndarray, np.ndarray]:
+    """A point and the direction of the line that all normals meet. ``P`` about its mean."""
+    M = np.c_[np.cross(P / scale, N), N]
+    _, s, V = np.linalg.svd(M, full_matrices=False)
+    # several small values: a cylinder, a ball or a plane, where the axis is not the only line; take the best real one
+    best, value = V[-1], math.inf
+    for c in np.eye(len(V))[-3:] if s[-2] < 1e-6 * s[0] else np.eye(len(V))[-1:]:
+        x = c @ V
+        n = float(np.linalg.norm(x[:3]))
+        if n > 1e-6 and abs(float(x[:3] @ x[3:])) / n ** 2 < value:
+            best, value = x, abs(float(x[:3] @ x[3:])) / n ** 2
+    n = float(np.linalg.norm(best[:3]))
+    if n < 1e-9:
+        raise ValueError("no axis")
+    a, m = best[:3] / n, best[3:] / n
+    return np.cross(a, m) * scale, a
+
+
+def _circle(x: np.ndarray, y: np.ndarray) -> tuple[float, float, float]:
+    A = np.c_[2.0 * x, 2.0 * y, np.ones(len(x))]
+    c = np.linalg.lstsq(A, x * x + y * y, rcond=None)[0]
+    return float(c[0]), float(c[1]), math.sqrt(max(float(c[2] + c[0] ** 2 + c[1] ** 2), 0.0))
+
+
+def fitted(kind: str, points: Any, normals: Any) -> FittedForm:
+    """The surface of a kind that is nearest to the points; ``normals``: directions across the surface there, either way
+    round. :class:`ValueError` when the points do not fix one (a cylinder through points on a line)."""
+    P, N = np.asarray(points, float), np.asarray(normals, float)
+    if kind not in ORDER:
+        raise ValueError(f"kind: one of {', '.join(ORDER)}")
+    if P.ndim != 2 or P.shape[1] != 3 or P.shape != N.shape or len(P) < 6:
+        raise ValueError("points and normals: two (n, 3) arrays with n >= 6")
+    N = N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-300)
+    mid = P.mean(axis=0)
+    X = P - mid
+    scale = max(float(np.abs(X).max()), 1e-300)
+    try:
+        form = _FIT[kind](X, N, scale)
+    except np.linalg.LinAlgError as e:
+        raise ValueError(f"these points fix no {kind}") from e
+    d = distance_to(form, X)
+    o = np.asarray(form.origin, float) + mid
+    if form.kind == "cylinder":                                                 # the point of the axis beside the mean
+        a = np.asarray(form.axis, float)
+        o = o - ((o - mid) @ a) * a
+    out = SurfaceForm(kind, _tuple(o), form.axis, form.radius, form.minor, form.angle)
+    return FittedForm(out, float(np.abs(d).max()), float(np.sqrt((d * d).mean())))
+
+
+def _plane(X: np.ndarray, N: np.ndarray, scale: float) -> SurfaceForm:
+    a = np.linalg.svd(X, full_matrices=False)[2][-1]
+    return SurfaceForm("plane", (0.0, 0.0, 0.0), _tuple(a * (1.0 if float((N @ a).sum()) >= 0.0 else -1.0)))
+
+
+def _ball(X: np.ndarray, N: np.ndarray, scale: float) -> SurfaceForm:
+    c = np.linalg.lstsq(np.c_[2.0 * X, np.ones(len(X))], (X * X).sum(1), rcond=None)[0]
+    r = math.sqrt(max(float(c[3] + c[:3] @ c[:3]), 0.0))
+    if not 0.0 < r < 1e6 * scale:
+        raise ValueError("these points fix no sphere")
+    return _solve(np.r_[c[:3], r], lambda x: SurfaceForm("sphere", _tuple(x[:3]), radius=abs(float(x[3]))), X, scale)
+
+
+def _turned(a: np.ndarray, u: float, v: float) -> np.ndarray:
+    x, y = _across(a)
+    return _unit(a + u * x + v * y)
+
+
+def _cylinder(X: np.ndarray, N: np.ndarray, scale: float) -> SurfaceForm:
+    w, V = np.linalg.eigh(N.T @ N)
+    a = V[:, 0]
+    if w[1] < 1e-12 * w[2]:
+        raise ValueError("these normals fix no cylinder")
+    x, y = _across(a)
+    cx, cy, r = _circle(X @ x, X @ y)
+    if not 0.0 < r < 1e6 * scale:
+        raise ValueError("these points fix no cylinder")
+
+    def build(p: np.ndarray) -> SurfaceForm:
+        return SurfaceForm("cylinder", _tuple(p[2] * x + p[3] * y), _tuple(_turned(a, p[0], p[1])), abs(float(p[4])))
+    return _solve(np.array([0.0, 0.0, cx, cy, r]), build, X, scale)
+
+
+def _cone(X: np.ndarray, N: np.ndarray, scale: float) -> SurfaceForm:
+    tip = np.linalg.lstsq(N, np.einsum("ij,ij->i", N, X), rcond=None)[0]
+    lines = X - tip
+    e = lines / np.maximum(np.linalg.norm(lines, axis=1, keepdims=True), 1e-300)
+    m = e.mean(axis=0)
+    # the lines of the cone make one angle with the axis: their ends lie in a plane
+    a = np.linalg.svd(e - m, full_matrices=False)[2][-1]
+    a = a if float(m @ a) >= 0.0 else -a
+    w = math.acos(min(1.0, max(-1.0, float((e @ a).mean()))))
+    if not 1e-6 < w < 0.5 * math.pi - 1e-6 or float(np.linalg.norm(tip)) > 1e5 * scale:
+        raise ValueError("these points fix no cone")
+
+    def build(p: np.ndarray) -> SurfaceForm:
+        return SurfaceForm("cone", _tuple(p[:3]), _tuple(_turned(a, p[3], p[4])), angle=float(p[5]))
+    return _solve(np.array([*tip, 0.0, 0.0, w]), build, X, scale)
+
+
+def _ring(X: np.ndarray, N: np.ndarray, scale: float) -> SurfaceForm:
+    o, a = _axis_of_revolution(X, N, scale)
+    along = (X - o) @ a
+    rho = np.linalg.norm(X - o - along[:, None] * a, axis=1)
+    R, z, r = _circle(rho, along)
+    if not (0.0 < r < 1e4 * scale and 0.0 < R < 1e4 * scale):
+        raise ValueError("these points fix no ring")
+
+    def build(p: np.ndarray) -> SurfaceForm:
+        return SurfaceForm("torus", _tuple(p[:3]), _tuple(_turned(a, p[3], p[4])), abs(float(p[5])), abs(float(p[6])))
+    return _solve(np.array([*(o + z * a), 0.0, 0.0, R, r]), build, X, scale)
+
+
+_FIT: dict[str, Callable[[np.ndarray, np.ndarray, float], SurfaceForm]] = {
+    "plane": _plane, "sphere": _ball, "cylinder": _cylinder, "cone": _cone, "torus": _ring}
+
+
+def recognised(points: Any, normals: Any, tolerance: float) -> FittedForm | None:
+    """The first of plane, ball, cylinder, cone and ring that no point is farther from than ``tolerance``; ``None`` when
+    there is none. Points on a small piece of a surface fit several; the simplest one is given."""
+    if not tolerance > 0.0:
+        raise ValueError("tolerance: a positive length")
+    for kind in ORDER:
+        try:
+            f = fitted(kind, points, normals)
+        except ValueError:
+            continue
+        if f.worst <= tolerance:
+            return f
+    return None

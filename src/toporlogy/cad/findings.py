@@ -18,6 +18,7 @@ code                    level    meaning
 ``short_edge``          note     edges shorter than ``detail``; a mesh gets cells of their size
 ``sliver``              note     faces narrower than ``detail``
 ``scale``               warning  the whole part is smaller than 0.1 mm or larger than 100 m: is the unit right?
+``unchecked``           note     pairs of faces that the kernel could not compare
 ======================  =======  ==================================================================================
 
 ``detail`` is a length: what is smaller does not matter to the one who asks. The default is a thousandth of the diagonal
@@ -253,6 +254,7 @@ def _crossings(part: CadPart, size: float, deep: bool) -> list[CadFinding]:
     corners = [{v for e in part.face_edges[f.id] for v in (part.edges[e].start, part.edges[e].end)} - {None}
                for f in part.faces]
     out: list[tuple[int, int, Any]] = []
+    failed: list[tuple[int, int]] = []
     double = {f for d in _doubles(part, size) for f in d.entities}
     for a, b in _pairs(part):
         if f"face {a}" in double or f"face {b}" in double:
@@ -261,19 +263,33 @@ def _crossings(part: CadPart, size: float, deep: bool) -> list[CadFinding]:
             continue                                                                  # two solids: see _overlaps
         shared = part.common_edges(a, b)
         if not shared and not corners[a] & corners[b]:
-            ex = K.BRepExtrema_DistShapeShape(shapes[a], shapes[b])
-            if ex.IsDone() and ex.Value() <= tol and not _same_place(part, a, b, 1e-6 * size + 1e-6):
+            try:
+                ex = K.BRepExtrema_DistShapeShape(shapes[a], shapes[b])
+                near = ex.IsDone() and ex.Value() <= tol
+            except Exception:                                      # noqa: BLE001 - the kernel's own kinds of failure
+                failed.append((a, b))
+                continue
+            if near and not _same_place(part, a, b, 1e-6 * size + 1e-6):
                 p = ex.PointOnShape1(1)
                 out.append((a, b, (p.X(), p.Y(), p.Z())))
         elif deep:
-            at = _beyond(part, a, b, shared, tol)
+            try:
+                at = _beyond(part, a, b, shared, tol)
+            except Exception:                                      # noqa: BLE001 - as above
+                failed.append((a, b))
+                continue
             if at is not None:
                 out.append((a, b, at))
-    if not out:
-        return []
-    names = tuple(dict.fromkeys(f"face {k}" for a, b, _ in out for k in (a, b)))
-    return [CadFinding("error", "crossing", f"{len(out)} pairs of faces meet where they have no common edge",
-                       _at(out[0][2]), None, names)]
+    found = []
+    if out:
+        found.append(CadFinding("error", "crossing", f"{len(out)} pairs of faces meet where they have no common edge",
+                                _at(out[0][2]), None,
+                                tuple(dict.fromkeys(f"face {k}" for a, b, _ in out for k in (a, b)))))
+    if failed:
+        found.append(CadFinding("note", "unchecked", f"the kernel could not compare {len(failed)} pairs of faces",
+                                part.faces[failed[0][0]].centre, None,
+                                tuple(dict.fromkeys(f"face {k}" for p2 in failed for k in p2))))
+    return found
 
 
 def _beyond(part: CadPart, a: int, b: int, shared: tuple[int, ...], tol: float) -> Any:

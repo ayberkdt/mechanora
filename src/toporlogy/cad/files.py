@@ -354,7 +354,7 @@ def _left_out(text: StepText, parts: Mapping[str, CadPart]) -> tuple[LeftOut, ..
                               sum(len(p.solids) for p in parts.values()))):
         there = _reached(text, names)
         if there > got:
-            out.append(LeftOut(f"{what} that did not arrive", there - got, names, "error"))
+            out.append(LeftOut(f"{what} that did not arrive as {what}", there - got, names, "error"))
     if len(text.length_units) > 1:
         out.append(LeftOut("units of length in one file", len(text.length_units), tuple(text.length_units), "warning"))
     return tuple(out)

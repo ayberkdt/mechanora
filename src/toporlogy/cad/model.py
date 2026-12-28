@@ -26,7 +26,7 @@ from typing import Any
 import numpy as np
 
 from toporlogy.cad.kernel import occ
-from toporlogy.cad.measures import face_integrals, plain, solid_moments
+from toporlogy.cad.measures import agreed, face_integrals, plain, solid_moments
 from toporlogy.core.digest import digest
 from toporlogy.core.mass_properties import MassDistribution
 from toporlogy.references import cite
@@ -277,9 +277,15 @@ class CadPart:
 
     def _measured(self, solid: int) -> tuple[MassDistribution, float]:
         uses = [u for h in self.solids[solid].shells for u in self.shells[h].faces]
+        shape = self.parts_of_shape["solids"][solid]
         if all(plain(self.faces[f].kind, self._edge_kinds(f)) for f, _ in uses):
-            m = _volume(self.parts_of_shape["solids"][solid])
+            m = _volume(shape)
             return m, 1e-13 * abs(m.mass)
+        if all(agreed(self.faces[f].kind) or plain(self.faces[f].kind, self._edge_kinds(f)) for f, _ in uses):
+            m, n = _volume(shape), _volume(shape, 1e-10)
+            apart = np.abs(m.second - n.second).max() / max(abs(np.trace(m.second)), 1e-300)
+            if max(abs(m.mass - n.mass) / abs(m.mass), apart) <= 1e-9:
+                return n, abs(m.mass - n.mass) + 1e-13 * abs(m.mass)
         o = 0.5 * (self.box[0] + self.box[1])
         V, first, second, error = solid_moments([self.parts_of_shape["faces"][f] for f, _ in uses],
                                                 [self.faces[f].sense for f, _ in uses], o)
@@ -421,11 +427,14 @@ class _Numbers:
         return i
 
 
-def _volume(solid: Any) -> MassDistribution:
-    """By the kernel's plain rule, for solids on whose faces it is right (:mod:`toporlogy.cad.measures`)."""
+def _volume(solid: Any, adaptive: float | None = None) -> MassDistribution:
+    """By the kernel's plain or its adaptive rule (:mod:`toporlogy.cad.measures` says where they can be believed)."""
     K = occ()
     p = K.GProp_GProps()
-    K.BRepGProp.VolumeProperties_s(solid, p)
+    if adaptive is None:
+        K.BRepGProp.VolumeProperties_s(solid, p)
+    else:
+        K.BRepGProp.VolumeProperties_s(solid, p, adaptive, False, False)
     m = p.MatrixOfInertia()                                                                       # about the centre
     J = np.array([[m.Value(i, j) for j in (1, 2, 3)] for i in (1, 2, 3)])
     return MassDistribution.from_inertia(p.Mass(), np.array(_xyz(p.CentreOfMass())), 0.5 * (J + J.T))
@@ -465,13 +474,18 @@ def _surface_kind(s: Any) -> str:
     return _SURFACE_NAME.get(raw, raw)
 
 
-def _area(face: Any, by_kernel: bool) -> tuple[float, float, Point]:
+def _area(face: Any, kind: str, border: set[str]) -> tuple[float, float, Point]:
     """Area, its error and the centre of a face."""
-    K = occ()
-    if by_kernel:
+    K, g, h = occ(), None, None
+    if plain(kind, border) or agreed(kind):
         g = K.GProp_GProps()
         K.BRepGProp.SurfaceProperties_s(face, g)
-        area, error, c = abs(g.Mass()), 1e-13 * abs(g.Mass()), np.array(_xyz(g.CentreOfMass()))
+        if agreed(kind):
+            h = K.GProp_GProps()
+            K.BRepGProp.SurfaceProperties_s(face, h, 1e-10, False)
+            g = h if abs(g.Mass() - h.Mass()) <= 1e-9 * abs(h.Mass()) else None
+    if g is not None:
+        area, error, c = abs(g.Mass()), (1e-13 if h is None else 1e-9) * abs(g.Mass()), np.array(_xyz(g.CentreOfMass()))
     else:
         m = face_integrals(face)
         area, error, c = m.area, m.error[0], m.origin + m.area_first / (m.area or 1.0)
@@ -577,7 +591,7 @@ def cad_part(shape: Any, name: str = "part") -> CadPart:
         used = [(wire_of[w], sense(w)) for w in _children(f.Oriented(forward)) if w.ShapeType() == E.TopAbs_WIRE]
         used.sort(key=lambda w: outer.IsNull() or w[0] != wire_of.find(outer))
         border = {edges[e].form.kind for w, _ in used for e, _ in wires[w].edges if not edges[e].degenerate}
-        area, error, centre = _area(f, plain(_surface_kind(surface), border))
+        area, error, centre = _area(f, _surface_kind(surface), border)
         shaped = _surface_form(surface, centre)
         faces.append(BrepFace(i, shaped, tuple(w for w, _ in used), tuple(s for _, s in used), sense(raw), area,
                               error, centre, (uv[0], uv[1], uv[2], uv[3]),

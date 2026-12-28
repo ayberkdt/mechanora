@@ -197,7 +197,7 @@ def _checked(path: str | Path, allow_code: bool) -> FcDocument:
 def _parameters(rows: Sequence[Mapping[str, Any]]) -> tuple[CadParameter, ...]:
     out = []
     for r in rows:
-        if r["unit"] in ("mm", "deg", ""):
+        if r["unit"] in ("mm", "deg", "") and np.isfinite(r["value"]):
             out.append(CadParameter(r["target"], r["value"], r["unit"], target=r["target"], driven_by=r["driven_by"],
                                     note=r["note"]))
     return tuple(out)
@@ -241,6 +241,8 @@ def _work(path: str | Path, values: Mapping[str, tuple[float, str]], program: Fr
     names = {v["label"]: tuple(v["names"]) for v in parts.values()}
     errors = tuple(by["recompute"]["errors"]) + tuple({"object": o, "says": "the body is empty"}
                                                       for o in by["recompute"]["empty"])
+    errors += tuple({"object": r["target"], "says": f"its value is {r['value']}"}
+                    for r in by["inspect"]["parameters"] if not np.isfinite(r["value"]))
     return FreeCadDocument(str(path), before, program, look, tuple(by["inspect"]["objects"]),
                            _parameters(by["inspect"]["parameters"]), errors, whole, names,
                            {v["label"]: v["measures"] for v in parts.values()}, got["log"])
