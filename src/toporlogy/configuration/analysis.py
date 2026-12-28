@@ -2585,8 +2585,8 @@ def _heat(raw: Mapping[str, Any], out: dict[str, Any], entry: Any, places: Any, 
                        "a number of the units"))
     kinds = {str(c.get("type")) for c in out["connections"]}
     if kinds - {"tie", "contact"} or (kinds and not h["joints"]):
-        errors.append(("heat", "does not cross ties and contacts unless heat.joints says how well, and bolts and cyclic "
-                       "faces not at all yet; or draw the parts as regions of one"))
+        errors.append(("heat", "does not cross ties and contacts unless heat.joints says how well, and bolts and "
+                       "cyclic faces not at all yet; or draw the parts as regions of one"))
     for name, m in out["materials"].items():
         if "k" in m and m["k"] is None:
             errors.append((join(f"materials.{name}" if name else "material", "k"), "is missing: the conductivity"))

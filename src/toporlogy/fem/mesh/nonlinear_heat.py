@@ -448,10 +448,11 @@ class NonlinearHeat:
         return positive(rtol, "rtol"), max_iterations(max_iter)
 
     # ------------------------------------------------------------------ the step
-    def step(self, dt: float, rtol: float = 1e-12, max_iter: int = 25) -> HeatStepResult:
+    def step(self, dt: float, rtol: float = 1e-12, max_iter: int = 25, keep: bool = True) -> HeatStepResult:
         """Advance to t + dt by backward Euler with the Newton iteration of the module notes. Commits on convergence
         only; raises :class:`StepRejected` (nothing changed) when the iteration does not converge or a property is
-        invalid; ``ValueError`` (nothing changed) for invalid arguments or boundary data."""
+        invalid; ``ValueError`` (nothing changed) for invalid arguments or boundary data. ``keep=False``: the step is
+        only tried; :meth:`accept` takes it."""
         dt = positive(dt, "dt")
         rtol, max_iter = self._check_args(rtol, max_iter)
         t1 = self._t + dt
@@ -481,9 +482,17 @@ class NonlinearHeat:
                     abs(radiation_heat))
         T_new = T.copy()
         T_new.setflags(write=False)
-        self._T, self._t = T_new, t1
-        return HeatStepResult(t1, dt, T_new, it, rhist[-1], stored, stored_scheme, source_heat, flux_heat, robin_heat,
-                              dirichlet_heat, resid, scale, tuple(rhist), R, radiation_heat)
+        r = HeatStepResult(t1, dt, T_new, it, rhist[-1], stored, stored_scheme, source_heat, flux_heat, robin_heat,
+                           dirichlet_heat, resid, scale, tuple(rhist), R, radiation_heat)
+        if keep:
+            self.accept(r)
+        return r
+
+    def accept(self, r: HeatStepResult) -> None:
+        """Take a step that was tried from the present state."""
+        if abs(r.t - r.dt - self._t) > 1e-9 * r.dt:
+            raise ValueError(f"this step began at t = {r.t - r.dt:g}, and the state is at t = {self._t:g}")
+        self._T, self._t = r.T, r.t
 
     def advance_to(self, t_end: float, dt: float, rtol: float = 1e-12, max_iter: int = 25) -> list[HeatStepResult]:
         """Uniform steps of ``dt`` up to ``t_end`` (the span must be a whole number of steps within 1e-9 dt)."""

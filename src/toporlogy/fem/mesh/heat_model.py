@@ -244,9 +244,9 @@ class HeatModel(OnMesh):
         P, w, N, M, i, j = common_points(ref, X, mine, X, there, reach * size)
         if not len(w):
             raise ModelError(f"joint: the two faces do not lie on each other; they may be {reach * size:.3g} apart")
-        flat = np.linalg.norm(ends[:len(a), 1] - ends[:len(a), 0], axis=1) if nv == 2 else 0.5 * sum(
-            np.linalg.norm(np.cross(ends[:len(a), k] - ends[:len(a), 0], ends[:len(a), k + 1] - ends[:len(a), 0]), axis=1)
-            for k in range(1, nv - 1))
+        arms = ends[:len(a), 1:] - ends[:len(a), :1]
+        flat = np.linalg.norm(arms[:, 0], axis=1) if nv == 2 else 0.5 * np.linalg.norm(
+            np.cross(arms[:, :-1], arms[:, 1:]), axis=2).sum(axis=1)
         true = self.problem.facet_geometry(a, flat=True)[0].dS.sum(axis=1)                     # of curved facets
         w = h * w * (true / flat)[i] * (2.0 * np.pi * P[:, 0] if self.around else self.thickness if self.dim == 2
                                         else 1.0)

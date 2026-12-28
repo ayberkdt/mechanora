@@ -33,6 +33,9 @@ REFERENCES = (
               "FAA, Washington DC", note="maneuver and gust load factors (FAR 23.333/23.337/23.341)"),
     Reference("iso_2533_1975", "International Organization for Standardization", 1975,
               "ISO 2533: Standard Atmosphere", "ISO, Geneva", note="ISA 0–20 km"),
+    Reference("anderson_1965", "D. G. Anderson", 1965, "Iterative procedures for nonlinear integral equations",
+              "Journal of the ACM 12(4):547-560", doi="10.1145/321296.321305",
+              note="rounds x = G(x) put together from the last few answers; memory, not confirmed", read="not read"),
     Reference("anderson_2017", "J. D. Anderson Jr.", 2017, "Fundamentals of Aerodynamics",
               "McGraw-Hill Education, New York", "6th ed.",
               note="read from the user's PDF on 2026-10-25: skin friction Eqs. 4.86/4.88, drag polar Eq. 6.24, "

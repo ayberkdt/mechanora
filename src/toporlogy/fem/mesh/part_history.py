@@ -402,6 +402,8 @@ class PartHistory:
             self.hp.limit(who, np.arange(mesh.n_cells) if name is None else np.atleast_1d(mesh.region(str(name))),
                           ranges, how)
         self.hp.added = model.springs_together()
+        self.how: Callable[..., StepResult] | None = None                # what takes the place of a step of the solver,
+        self.warming: np.ndarray | None = None                  # and the change of temperature with it (self_heating)
         self.cases = list(model.cases) or ["load"]
         self._loads()
         self.residual = residual
@@ -515,8 +517,10 @@ class PartHistory:
         out: dict[str, Any] = {
             "f_ext": self.dead @ w, "conditions": self._held(w),
             "followers": [(f, w[c] * p) for c, f, p in self.pressures]}
-        if self.warm or self.before is not None:
+        if self.warm or self.before is not None or self.warming is not None:
             free = np.zeros((self.hp.ne * self.hp.nq, 3)) + sum(w[c] * v for c, v in self.warm.items())
+            if self.warming is not None:
+                free = free + self._grown(self.warming, self.hp.geom.N, np.arange(self.hp.ne))
             if self.before is not None:
                 free = self.before + np.einsum("ni,ij->nij", free, np.eye(3))
             out["free_strain"] = free
@@ -787,6 +791,7 @@ class PartHistory:
         assert r.load is not None
         warm = [c(t) * self.model.thermal[k] for k, c in zip(self.cases, self.courses, strict=True)
                 if k in self.model.thermal]
+        warm += [] if self.warming is None else [self.warming.copy()]
         return PartState(t, r.u, r.load, r.reactions, self._stress(r), self._plastic(), self.model._sum(warm)
                          if warm else None, work, r.negative,
                          digest({"u": r.u, "state": dict(self.hp.store.committed)}), self._fresh(),
@@ -849,7 +854,7 @@ class PartHistory:
             for t in events.tolist():
                 before = len(self.log)
                 path = self.hp.advance(t, min(step, t - self.t), at, dt_min=smallest, keep="last", watch=watch,
-                                       tol=tol, max_iter=max_iter, energy=True)
+                                       how=self.how, tol=tol, max_iter=max_iter, energy=True)
                 self._rejections(path, before)
                 if not path.ok:
                     stopped = path.reason

@@ -50,6 +50,12 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("dvorkin_bathe_1984", "E. N. Dvorkin, K.-J. Bathe", 1984, "A continuum mechanics based four-node shell "
               "element for general non-linear analysis", "Engineering Computations 1(1):77-88", doi="10.1108/eb023562",
               note="transverse shear strains from the middles of the edges", read="abstract only"),
+    Reference("simo_miehe_1992", "J. C. Simo, C. Miehe", 1992,
+              "Associative coupled thermoplasticity at finite strains: Formulation, numerical analysis and "
+              "implementation", "Computer Methods in Applied Mechanics and Engineering 98(1):41-104",
+              doi="10.1016/0045-7825(92)90170-O",
+              note="plastic work and thermal strain coupled both ways, solved in turns and together; memory, not "
+                   "confirmed", read="not read"),
     Reference("simo_rifai_1990", "J. C. Simo, M. S. Rifai", 1990, "A class of mixed assumed strain methods and the "
               "method of incompatible modes", "International Journal for Numerical Methods in Engineering "
               "29(8):1595-1638", doi="10.1002/nme.1620290802",

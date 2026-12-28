@@ -12,6 +12,8 @@ commit-after-convergence:
   committed once; a failed step (no convergence or a ``ConstitutiveFailure``) commits nothing, restores the last
   accepted displacement and raises :class:`StepRejected`, so the caller can retry with a smaller step;
 * reactions are taken from the original residual f_int − f_ext at the prescribed DOFs;
+* a step can be tried first (:meth:`HistoryProblem.trial`) and taken later (:meth:`HistoryProblem.accept`): something
+  else, such as the temperature of the same step, may have to be found together with it;
 * the tangent is factorised as it is (a history tangent need not be symmetric): small systems by SuperLU, from
   :data:`~toporlogy.fem.mesh.linear.ORDER_MIN` unknowns on in a nested dissection of the mesh.
 
@@ -154,8 +156,8 @@ from toporlogy.solvers.ordering import MeshOrder
 if TYPE_CHECKING:
     from toporlogy.fem.mesh.thin_history import ThinHistory
 
-__all__ = ["STARTS", "FollowedPath", "HistoryPath", "HistoryProblem", "StepResult", "StepRejected", "follower_loads",
-           "pressure_at"]
+__all__ = ["STARTS", "FollowedPath", "HistoryPath", "HistoryProblem", "StepResult", "StepRejected", "Trial",
+           "follower_loads", "pressure_at"]
 
 STARTS = ("auto", "secant", "tangent", "boundary")
 _OWN_VOLUMES, _OWN_ENOUGH, _OWN_WORSE = 12, 1e-7, 3.0       # rounds at most; of the largest force; of the last change
@@ -394,6 +396,26 @@ class _StepProblem:
 
     def solve(self, lin: Linearization, rhs: np.ndarray) -> np.ndarray:
         return self.solve_with(self.assemble(lin), rhs)
+
+
+@dataclass
+class Trial:
+    """A step in equilibrium that is not taken yet: its end displacements ``u`` and what :meth:`HistoryProblem.accept`
+    needs (``cost``: of finding it)."""
+
+    step: TimeStep
+    u: np.ndarray
+    on: _Free | _Through
+    prob: _StepProblem
+    aux: tuple[Any, ...]
+    energy: bool
+    kind: str
+    record: StepRecord
+    cost: StepCost
+    negative: int | None
+    outside: tuple[Excess, ...]
+    rounds: int
+    given: np.ndarray | None                                                 # numbers of prescribed displacements
 
 
 class _OwnVolumes(_StepProblem):
@@ -1348,6 +1370,17 @@ class HistoryProblem:
         ``diagnostics`` (default: for finite-strain models only). ``conditions``, ``followers`` (pairs of facets and
         pressures at the points of their rule) and ``free_strain``: module notes; with conditions the ``reactions`` are
         those of all unknowns."""
+        return self.accept(self.trial(step, f_ext, prescribed, tol, max_iter, start, line_search, energy, stability,
+                                      conditions, followers, free_strain))
+
+    def trial(self, step: TimeStep, f_ext: np.ndarray | None = None,
+              prescribed: tuple[Sequence[int] | np.ndarray, Sequence[float] | np.ndarray] | None = None,
+              tol: float = 1e-10, max_iter: int = 25, start: str = "auto", line_search: bool = True,
+              energy: bool | None = None, stability: bool = False,
+              conditions: tuple[Any, np.ndarray, np.ndarray] | None = None, followers: Sequence[Any] = (),
+              free_strain: Any = None, near: Trial | None = None) -> Trial:
+        """:meth:`step` without taking it: nothing is committed, and :class:`StepRejected` as there. ``near``: another
+        trial of this step, whose displacements are tried as the first iterate."""
         if start not in STARTS:
             raise ValueError(f"start: {' | '.join(STARTS)}, got {start!r}")
         if self.measure == "small" and followers:
@@ -1377,11 +1410,12 @@ class HistoryProblem:
         own = self.measure == "finite" and self.soft is not None and self.thin is None and free_strain is None
         ways = [("tangent", True)] * own + [("secant", False), ("tangent", False)] if start == "auto" else \
             [(start, False)]
+        ways = [("near", False)] * (near is not None) + ways
         for kind, by_volumes in ways:
             rounds = 0
             prob = _StepProblem(self, step, f, on, en, cost, tol, followers, free_strain)
             try:
-                x0 = self._start(kind, prob)
+                x0 = near.u[on.free].copy() if kind == "near" and near is not None else self._start(kind, prob)
             except LinearSolveFailure as e:
                 x0, reason = None, f"tangent solve failed at the last state ({e})"
             if x0 is None and start == "secant":                              # asked for, but there is none
@@ -1412,9 +1446,15 @@ class HistoryProblem:
             raise self._rejected(step, "outside the range of validity: " + "; ".join(
                 str(x) for x in outside if policy[x.of] == "stop"), rec, cost)
         negative = self._negative(prob.assemble(out.lin), on, cost) if stability else None
-        done = self._accept(step, out.lin.aux, on, en, kind, rec, prob.scale, cost, negative, outside)
-        done.iterations += rounds
-        return done if conditions is not None else replace(done, reactions=res[pd].copy())
+        return Trial(step, u, on, prob, out.lin.aux, en, kind, rec, cost, negative, outside, rounds,
+                     None if conditions is not None else pd)
+
+    def accept(self, t: Trial) -> StepResult:
+        """Take a step that was tried from the present state."""
+        done = self._accept(t.step, t.aux, t.on, t.energy, t.kind, t.record, t.prob.scale, t.cost, t.negative,
+                            t.outside)
+        done.iterations += t.rounds
+        return done if t.given is None else replace(done, reactions=done.reactions[t.given].copy())
 
     def _accept(self, step: TimeStep, aux: tuple[Any, ...], on: _Free | _Through, energy: bool, kind: str,
                 rec: StepRecord, scale: float, cost: StepCost, negative: int | None, outside: tuple[Excess, ...]
@@ -1595,13 +1635,15 @@ class HistoryProblem:
 
     def advance(self, t_end: float, dt: float, loads: Callable[[float], tuple[Any, Any] | Mapping[str, Any]],
                 dt_min: float | None = None, temperature: Callable[[float], float] | None = None, keep: str = "all",
-                watch: Callable[[float, StepResult], None] | None = None, **options: Any) -> HistoryPath:
+                watch: Callable[[float, StepResult], None] | None = None,
+                how: Callable[..., StepResult] | None = None, **options: Any) -> HistoryPath:
         """Steps of at most ``dt`` from the last accepted time (0 at the start) to ``t_end``. ``loads(t)`` returns
         (f_ext, prescribed) of :meth:`step` at time t or a mapping of its arguments, ``temperature(t)`` kelvin. A
         rejected step is halved, down to ``dt_min`` (default dt / 1024), and two accepted steps in a row let it grow by
         1.5 again (:func:`toporlogy.solvers.continuation.load_control`). ``keep``: "all" results or only the "last"
-        one; ``watch(t, result)`` is called after every accepted step. ``options`` go to :meth:`step`. The step sizes
-        are part of the answer of a path- or rate-dependent material: they are in ``times``."""
+        one; ``watch(t, result)`` is called after every accepted step. ``how`` takes the place of :meth:`step`;
+        ``options`` go to it. The step sizes are part of the answer of a path- or rate-dependent material: they are in
+        ``times``."""
         if keep not in ("all", "last"):
             raise ValueError("keep: all | last")
         t0 = self.times[-1] if self.times else 0.0
@@ -1616,7 +1658,7 @@ class HistoryProblem:
             now = loads(t1)
             more = dict(now) if isinstance(now, Mapping) else {"f_ext": now[0], "prescribed": now[1]}
             try:
-                r = self.step(TimeStep(t, t1 - t, *T), **more, **options)
+                r = (how or self.step)(TimeStep(t, t1 - t, *T), **more, **options)
             except StepRejected as e:
                 path.rejected, path.reason = path.rejected + 1, str(e)
                 if e.cost is not None:

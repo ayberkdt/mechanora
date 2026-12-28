@@ -51,7 +51,7 @@ from toporlogy.core.constitutive import ConstitutiveFailure, Kinematics, Materia
 from toporlogy.fem.elements import D_iso
 from toporlogy.fem.mesh.assembly import Pattern
 from toporlogy.fem.mesh.heat_model import HeatHistory, HeatModel, HeatSolution
-from toporlogy.fem.mesh.history import StepRejected, StepResult, Trial
+from toporlogy.fem.mesh.history import StepRejected, StepResult, Trial, _Through
 from toporlogy.fem.mesh.linear import Factorization
 from toporlogy.fem.mesh.model import ModelError
 from toporlogy.fem.mesh.nonlinear_heat import HeatStepResult, NonlinearHeat
@@ -92,8 +92,9 @@ class _Work:
 
 
 class _Point:
-    """The state of the points at one end of a step: stresses ``s`` and strains ``e`` that the law saw (points, 6 or 3 in
-    plane stress), its free energy ``psi`` and the elastic energy of the stresses ``own`` per volume; ``C``: tangent."""
+    """The state of the points at one end of a step: stresses ``s`` and strains ``e`` that the law saw (points, 6 or 3
+    in plane stress), its free energy ``psi`` and the elastic energy of the stresses ``own`` per volume; ``C``:
+    tangent."""
 
     def __init__(self, s: np.ndarray, e: np.ndarray, psi: np.ndarray, own: np.ndarray, C: np.ndarray | None) -> None:
         self.s, self.e, self.psi, self.own, self.C = s, e, psi, own, C
@@ -137,9 +138,9 @@ class SelfHeating:
                                                v.E * D_iso(v.nu)))[np.ix_(pick, pick)] for v in m.materials])
         alpha = np.zeros((len(m.materials), 6))
         alpha[:, :3] = part.alpha
-        self.S = np.repeat(S[m.material_of], hp.nq, axis=0)                                     # compliance at the points
-        self.alpha = np.repeat(alpha[:, pick][m.material_of], hp.nq, axis=0)                    # expansion, as a strain
-        self.rows = np.searchsorted(pick, {3: [0, 1, 5], 4: [0, 1, 2, 5], 6: range(6)}[hp.k])        # of the mesh in it
+        self.S = np.repeat(S[m.material_of], hp.nq, axis=0)                                  # compliance at the points
+        self.alpha = np.repeat(alpha[:, pick][m.material_of], hp.nq, axis=0)                 # expansion, as a strain
+        self.rows = np.searchsorted(pick, {3: [0, 1, 5], 4: [0, 1, 2, 5], 6: range(6)}[hp.k])     # of the mesh in it
         self.T0 = np.array(np.broadcast_to(np.asarray(start(m.mesh.points) if callable(start) else start, float),
                                            (m.mesh.n_nodes,)))
         lo, _ = heat._drive(self.T0)
@@ -170,7 +171,7 @@ class SelfHeating:
         part.reset()
         part.how, part.warming = self._step, self.T0 - self.reference
         self.core: NonlinearHeat = heat._core(self.T0, float(self.T0.min()))
-        self.shift = float((self.core.T - self.T0)[self.used[0]])                                 # to absolute temperatures
+        self.shift = float((self.core.T - self.T0)[self.used[0]])                                # to absolute degrees
         self.work = _Work(heat.mesh.cells, hp.geom.N, hp.dV, heat.mesh.n_nodes)
         self.core.add_radiation(self.work)
         T = self.work.points(self.core.T).reshape(-1)
@@ -270,11 +271,12 @@ class SelfHeating:
     # ------------------------------------------------------------------ Newton on both
     def _newton(self, step: TimeStep, T: np.ndarray, first: Trial, free_at: Callable[[np.ndarray], np.ndarray],
                 during: Callable[[np.ndarray], TimeStep]) -> tuple[np.ndarray, list[float]]:
-        """Displacements and temperatures at once from the state after one round; the temperatures, and the larger of the
-        two relative residuals after each iteration."""
+        """Displacements and temperatures at once from the state after one round; the temperatures, and the larger of
+        the two relative residuals after each iteration."""
         hp, core, work, dt = self.hp, self.core, self.work, step.dt
         N, dV, shape = hp.geom.N, hp.dV, hp.dV.shape
         on, prob, u = first.on, first.prob, first.u.copy()
+        assert isinstance(on, _Through)                                                       # a part has conditions
         held, values = core._dirichlet_values(step.t_next)
         free = np.setdiff1d(core._active, held)
         T = T.copy()
@@ -286,11 +288,12 @@ class SelfHeating:
         for _ in range(self.most):
             now, strain = during(T), free_at(T)
             q = self._state(u, now, strain, slope=True)
+            assert q.C is not None
             self._give(q, dt)
             mean = 0.5 * (work.before + work.points(T)).reshape(-1)
-            by_e = self._slope(q, now, strain, u) - mean[:, None] * np.einsum(
-                "nji,nj->ni", q.C, self.alpha) * float(self.elastic)                                      # ∂(w − T̄ a)/∂e
-            s_T, w_T = self._by_temperature(q, now, strain, u, mean)                              # what the law makes of T
+            by_e = self._slope(q, now) - mean[:, None] * np.einsum(
+                "nji,nj->ni", q.C, self.alpha) * float(self.elastic)                                 # ∂(w − T̄ a)/∂e
+            s_T, w_T = self._by_temperature(q, now, strain, u, mean)                         # what the law makes of T
             s_T = s_T - np.einsum("nij,nj->ni", q.C, self.alpha)
             work.slope = (w_T - (by_e * self.alpha).sum(axis=1)).reshape(shape) / dt
             work.at = work.points(T)
@@ -311,8 +314,9 @@ class SelfHeating:
                 break
             B = hp.B
             Kuu = prob.assemble(lin)
-            KuT = across.assemble(np.einsum("eqki,eqk,eq,qa->eia", B, s_T[:, self.rows].reshape(*shape, -1), dV, N))
-            KTu = down.assemble(-np.einsum("qa,eqk,eqki,eq->eai", N, by_e[:, self.rows].reshape(*shape, -1), B, dV) / dt)
+            force_T, heat_e = (v[:, self.rows].reshape(*shape, -1) for v in (s_T, by_e))
+            KuT = across.assemble(np.einsum("eqki,eqk,eq,qa->eia", B, force_T, dV, N))
+            KTu = down.assemble(-np.einsum("qa,eqk,eqki,eq->eai", N, heat_e, B, dV) / dt)
             J = sp.bmat([[on.block(Kuu), on.T.T @ KuT[:, free]],
                          [KTu[free] @ on.T, core._tangent(T, core.T, dt)[free][:, free]]], format="csr")
             d = Factorization(J, "general").solve(-np.concatenate([Ru, RT[free]]))
@@ -320,10 +324,10 @@ class SelfHeating:
             T[free] += d[on.n:]
             if not (T > 0.0).all():
                 break
-        raise RoundsDiverged(f"part and heat together: Newton's method left {log[-1]:.1e} after {len(log)} iterations, "
-                             f"asked are {self.rtol:.0e}", log)
+        raise RoundsDiverged(f"part and heat together: Newton's method left {log[-1]:.1e} after {len(log)} "
+                             f"iterations, asked are {self.rtol:.0e}", log)
 
-    def _slope(self, q: _Point, now: TimeStep, strain: np.ndarray, u: np.ndarray) -> np.ndarray:
+    def _slope(self, q: _Point, now: TimeStep) -> np.ndarray:
         """∂w/∂e at the points. Of a share of the plastic work it follows from the tangent of the law; for what a law
         loses its free energy is taken at strains a little beside, because no law tells that derivative. It steers the
         iteration only: what is accepted is decided by the residuals."""
@@ -428,7 +432,7 @@ class SelfHeating:
         self.begin()
         self.names, self.states = dict(report), dict[str, HeatSolution]()
         solid = self.part.run(courses, step, report, smallest, tol, say=say)
-        for name, state in solid.states.items():                                              # the last one if it ends early
+        for name, state in solid.states.items():                                      # the last one if it ends early
             if name not in self.states and self.latest is not None and state.t == self.latest[0].t:
                 self.states[name] = self._warm_state()
         return solid

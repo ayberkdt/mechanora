@@ -57,6 +57,10 @@ REFERENCES: tuple[Reference, ...] = (
               note="polyconvexity, exponents of an incompressible Ogden energy; as cited in arXiv 2612.12827, text not "
               "read", read="not read"),
     # --- crystal plasticity -------------------------------------------------------------------
+    Reference("taylor_quinney_1934", "G. I. Taylor, H. Quinney", 1934,
+              "The latent energy remaining in a metal after cold working",
+              "Proceedings of the Royal Society of London A 143(849):307-326", doi="10.1098/rspa.1934.0004",
+              note="part of the plastic work that becomes heat; memory, not confirmed", read="not read"),
     Reference("taylor_1938", "G. I. Taylor", 1938, "Plastic strain in metals",
               "Journal of the Institute of Metals 62:307-324",
               note="least slip, M = 3.06 for random fcc in tension; memory, not confirmed", read="not read"),
