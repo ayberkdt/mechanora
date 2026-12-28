@@ -108,7 +108,9 @@ def _largest(r: Any, ctx: EvalContext) -> float:
         return float(r.field(ctx).max())
     v = float(r(ctx))
     if isinstance(r, FrequencyRatio):
-        return float((r.f_min / r.last[0]) ** 2)
+        f = float(r.last[0])
+        return float((r.f_min / f) ** 2) if r.under is None else float(r.ratio(torch.tensor(
+            np.sign(f) * (2.0 * np.pi * f) ** 2)))
     if isinstance(r, BucklingRatio):
         return r.factor / min((float(x[0]) for x in r.last if x.size), default=np.inf)
     if isinstance(r, DisplacementRatio):
@@ -145,7 +147,7 @@ def _checked(study: Any, values: Any, section: LaminateSection) -> tuple[dict[st
                 for _, N in r.membrane_forces(ctx, state):
                     pairs.append((N.numpy(), r.factor / c.upper))
                     names.append((f"buckling {len(pairs) - 1}", c.key))
-            elif isinstance(r, FrequencyRatio):
+            elif isinstance(r, FrequencyRatio) and r.under is None:
                 f = r.f_min / c.upper ** 0.5
                 lowest = f if lowest is None else max(lowest, f)
             else:
@@ -158,7 +160,7 @@ def _checked(study: Any, values: Any, section: LaminateSection) -> tuple[dict[st
             for name, key in names:
                 margins[key] = min(margins.get(key, np.inf), found[name])
             for c in study.constraints:
-                if isinstance(c.response, FrequencyRatio):
+                if isinstance(c.response, FrequencyRatio) and c.response.under is None:
                     assert lowest is not None
                     margins[c.key] = found["frequency"] * (lowest * c.upper ** 0.5 / c.response.f_min) ** 2
         margins.update(_margins(study, ctx, [c for c in study.constraints if c.key not in margins]))

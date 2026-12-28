@@ -237,6 +237,9 @@ def rests_on(a: Analysis, iterative: bool = False) -> list[dict[str, Any]]:
            "part_beyond_limit": a.spec["history"] is not None and a.spec["history"]["beyond"] is not None,
            "mean_stress": any(q.get("average") for q in [*a.spec["results"], *a.spec["limits"]]),
            "heat_in_parts": a.spec["heat"] is not None,
+           "heat_radiation": a.spec["heat"] is not None and (bool(a.spec["heat"]["joints"]) or any(
+               b["type"] in ("radiation", "room") for b in a.spec["heat"]["boundaries"])),
+           "work_and_heat": a.heats_itself,
            "heat_in_time": a.spec["heat"] is not None and (a.spec["heat"]["time"] is not None or any(
                isinstance(m["k"], Mapping) for m in a.spec["materials"].values())),
            "part_life": any(q["kind"] == "life" for q in a.spec["limits"]) or bool(a.spec["fatigue"]) and not a.spec[

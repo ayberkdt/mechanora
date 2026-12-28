@@ -30,7 +30,7 @@ One consistent set of units chosen by the user (N, mm, t, s, for example); angle
     objective: mass                       # or one of the responses below without a list of layers              [mass]
     constraints:                          # all but mass are ratios to what is required, with the limit 1
       - {type: mass, upper: 2.0}
-      - {type: frequency, f_min: 60, n_modes: 6}
+      - {type: frequency, f_min: 60, n_modes: 6}                    # under: [cold]: while these load cases act
       - {type: buckling, load_factor: 1.5, n_modes: 4, cases: [launch]}
       - {type: strength, criterion: hashin, factor: 1.5}            # one constraint for every zone, layer and mode
       - {type: interlaminar, factor: 1.5, part: all}                # part: all | core | faces
@@ -96,7 +96,7 @@ _LIMITS = {**_RUN, "max_iter": Param("max_iter", 60, int), "tol": Param("tol", 1
 _STRENGTH = ("Xt", "Xc", "Yt", "Yc", "S12", "S13", "S23", "f12", "safety_factor")
 # type -> parameters with their defaults; ... marks a required one
 _RESPONSES: dict[str, dict[str, Any]] = {
-    "mass": {}, "frequency": {"f_min": ..., "n_modes": 6},
+    "mass": {}, "frequency": {"f_min": ..., "n_modes": 6, "under": None},
     "buckling": {"load_factor": 1.0, "n_modes": 4, "cases": None},
     "strength": {"criterion": "hashin", "alpha": 1.0, "factor": 1.0, "cases": None},
     "interlaminar": {"S13": None, "S23": None, "part": "all", "factor": 1.0, "cases": None},
@@ -279,7 +279,7 @@ def _response(raw: Any, path: str, allowed: tuple[str, ...], cases: list[str], e
         p, v = join(path, k), m.get(k, default)
         if v is ...:
             errors.append((p, f"required key of the response {t} is missing"))
-        elif k == "cases":
+        elif k in ("cases", "under"):
             names = [v] if isinstance(v, str) else v
             if names is not None and (not isinstance(names, list) or not names or any(n not in cases for n in names)):
                 errors.append((p, f"names of load cases ({', '.join(cases)}), got {v!r}"))
@@ -548,7 +548,8 @@ def _responses(spec: dict[str, Any], path: str, model: Any, cases: list[str]) ->
     if t == "mass":
         return [Constraint(lr.LaminateMass(), upper)]
     if t == "frequency":
-        return [Constraint(lr.FrequencyRatio(spec["f_min"], spec["n_modes"]), 1.0)]
+        under = None if spec.get("under") is None else [cases.index(n) for n in spec["under"]]
+        return [Constraint(lr.FrequencyRatio(spec["f_min"], spec["n_modes"], under=under), 1.0)]
     if t == "buckling":
         return [Constraint(lr.BucklingRatio(spec["load_factor"], spec["n_modes"], cases=on), 1.0)]
     if t == "strength":

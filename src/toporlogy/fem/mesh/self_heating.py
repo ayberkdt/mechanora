@@ -227,6 +227,7 @@ class SelfHeating:
         asked = given.pop("stability", False)
         self.work.before = self.work.points(Tn)
         trial: list[Trial] = []
+        spent = [0]
 
         def free_at(T: np.ndarray) -> np.ndarray:
             return np.asarray(base + self.part._grown(T - self.shift - self.reference, hp.geom.N, every))
@@ -242,6 +243,7 @@ class SelfHeating:
                          **given)
             if trial:
                 hp.cost.add(trial[0].cost)
+            spent[0] += t.record.iterations + t.rounds
             trial[:] = [t]
             return self._state(t.u, during(T), free_at(T))
 
@@ -268,6 +270,7 @@ class SelfHeating:
         core.accept(r)
         self.part.warming = r.T - self.shift - self.reference
         done = hp.accept(trial[0])
+        done.iterations = spent[0] + (len(rounds) if self.way == "together" else 0)
         self._account(r, q, rest, done, len(rounds) + 1, size(r.T - T))
         self.last = q
         return done

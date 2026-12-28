@@ -526,7 +526,8 @@ def _balance(q: Mapping[str, Any]) -> str:
             ("elastic energy", "stored", -1), ("work that stays in the material", "rest", -1),
             ("energy of Kelvin's effect, T α : σ", "kelvin", -1), ("warmth", "warmth", -1)]
     return _table(["energy since the start", "in", "out"], [
-        [name, *(_n(q[f"sum of {k}"]) if side == way else "" for side in (1, -1))] for name, k, way in rows], (1, 2)) + f"<p class=dim>Missing: {q['missing']:.0e} of the largest of them.</p>"
+        [name, *(_n(q[f"sum of {k}"]) if side == way else "" for side in (1, -1))]
+        for name, k, way in rows], (1, 2)) + f"<p class=dim>Missing: {q['missing']:.0e} of the largest of them.</p>"
 
 
 def _reactions(r: Mapping[str, Any]) -> str:

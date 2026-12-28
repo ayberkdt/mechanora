@@ -41,6 +41,8 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`cad_bracket.yaml`](cad_bracket.yaml) | aluminium bracket from a STEP file ([`cad_bracket.step`](cad_bracket.step)), meshed by gmsh with cells that are small where the refinement wants them | 11 600 T10 | passes |
 | [`rocker_arm.yaml`](rocker_arm.yaml) | steel arm with a steady and a repeated load, started and stopped every day: how many days its fillet lasts (`fatigue`, `life`) | 597 T6 | passes |
 | [`chilldown.yaml`](chilldown.yaml) | aluminium bracket on a pipe that is filled with liquid nitrogen: temperatures in time (`heat.time`) and the stresses after ten seconds, with all properties from the laws of the alloy's record | 508 T6 | passes |
+| [`heat_shield.yaml`](heat_shield.yaml) | heater in a closed box with a thin shield above it: radiation between faces that see each other (`room`), convection and radiation outside, heat through a joint into a cooled plate (`heat.joints`) | 1626 T6 | passes |
+| [`warm_coupon.yaml`](warm_coupon.yaml) | titanium coupon with a hole that is pulled fast: first colder, then warmed by its plastic work (`history.heating`), with the balance of energy | 394 T6 | passes |
 | [`clicker.yaml`](clicker.yaml) | flat arch of spring steel that clicks: its limit load, the load that is left behind it, its new shape (`beyond` in a `history`) | 826 T6 | passes |
 | [`clamp.yaml`](clamp.yaml) | brittle frame with a strength in tension and another one in compression: index of failure after Mohr and Coulomb; mesh refined | 575 T6 | passes, reserve factor 1.18 |
 | `nafems_*.yaml` | five public benchmarks with known answers: LE1, LE10, LE11, FV32, T4 ([results](../../docs/foundations/prereg/GA10_benchmarks.md)) | 233 to 5 382 | within 0.05 to 1.8 % of the converged values |
@@ -158,6 +160,8 @@ inside a drawing.
 | `temperature` | **where**, value, field, name | holds the temperature |
 | `convection` | **where**, **h**, **ambient**, name | heat `h` (ambient − T) per area |
 | `flux` | **where**, value, field, name | heat per area into the part |
+| `radiation` | **where**, **emissivity**, **surroundings**, name | heat `emissivity` sigma (`surroundings`^4 - T^4) per area, absolute temperatures, from large surroundings; needs `units` |
+| `room` | **faces**, surroundings, name | faces that see each other, each {`where`, `emissivity`}, with what stands between them; they close a room, or their openings show the `surroundings` |
 
 ### Limits
 
@@ -233,15 +237,17 @@ inside a drawing.
 | `noise` | **length**, overlap = 0.5, estimator = H1, window = hann | of a `modal_test`: `length` of a segment, their `overlap`, the `window`, the `estimator` H1 or H2 |
 | `sensors` | **at**, **along**, column, unit | of a `modal_test`: `sensors: {a1: {at: [x, y, z], along: -z, unit: m/s^2}}` and `forces` in the same way; the `column` of the data has the name of the sensor if none is given |
 | `points` | **where**, at, rigid = True, mass, inertia | `points: {name: {where: face, at: [x, y, z]}}` carries loads and supports; with `rigid: false` the face may deform and the point follows in the mean; `mass`, and `inertia` about it along the axes, for what is fastened there and not drawn: it swings and weighs with the part |
-| `heat` | boundaries, source, reference, start, time | see above; `reference`: the temperature without stress; `start`: the temperature at the time 0 |
+| `heat` | boundaries, joints, source, reference, start, time | see above; `reference`: the temperature without stress; `start`: the temperature at the time 0 |
 | `time` | **step**, **report** | of `heat`: `time: {step: 0.5 s, report: {warm: 10 s, end: 5 min}}` follows the temperatures from `start` through the times of the report; the boundaries act from the first moment on |
+| `joints` | **from**, **to**, **h**, name | of `heat`: heat `h` (difference of the temperatures) per area across the faces `from` and `to` of parts that touch; their meshes need not match |
 | `source` | value, field, region | heat made per volume |
 | `cracks` | face, between, where, radii | by name: a `face`, that is one of the `lines` of a drawing or a named side of a region in it, or the face `between` two regions, where its places lie in the ranges `where: {x: [0, 10]}`. The cells are opened there; `NAME_a` and `NAME_b` are its faces, b the upper one. `radii` of the rings around the front (default: four, up to six cells wide) |
 | `layers` | **height**, n = 1, regions, angle, name | of an extruded part, from below; with an `angle` (degrees from x towards y) a layer turns the directions of its material, and with a `name` it is a region of its own |
 | `plies` | **thickness**, angle, n = 1, name | of a part `wall`, in place of `thickness`: from the face `right` to `left`, in a closed wall from `inner` to `outer`; `angle` in degrees from z towards the direction of the line, `n` rows of cells; each is a region (`ply1`, … without a `name`) |
 | `orthotropic` | **E**, **nu**, **G**, alpha, axis, normal | of a material with directions of its own (fibres, grain, rolled sheet), in place of `E`, `nu` and `alpha`: `E` (E1, E2, E3), `nu` (nu12, nu13, nu23; nu12 = -e2/e1 when pulled along 1), `G` (G12, G13, G23), `alpha` along 1, 2, 3. In plies 1 is turned by their angle and 3 goes through the wall; elsewhere 1 is `axis` (default x) and 3 `normal` (default z) |
-| `history` | loads, **step**, smallest, **report**, large, beyond | loads that come and go, with laws that yield or stretch far: a `course` for every load case, the largest `step` of time and the `smallest` after a step that failed, the times to `report` by name; `large`: large displacements. Thin walls stay `mesh.thin`; a wall that yields needs two or more of them across |
+| `history` | loads, **step**, smallest, **report**, large, beyond, heating | loads that come and go, with laws that yield or stretch far: a `course` for every load case, the largest `step` of time and the `smallest` after a step that failed, the times to `report` by name; `large`: large displacements. Thin walls stay `mesh.thin`; a wall that yields needs two or more of them across |
 | `course` | ramp, hold, table | the factor of a load case over time: from 0 to 1 until `ramp`, always there with `hold: true`, or straight lines through the pairs `[time, factor]` of `table` |
+| `heating` | share, kelvin = True, together | of `history`: the work of the part heats it, and the section `heat` (with `start` and `reference`, without `time`) goes along in every step. `share`: the part of the plastic work that becomes heat, one number or one per material; without it what the law loses. `kelvin: false` leaves out that a pulled part gets colder; `together`: both fields at once instead of in turns |
 | `beyond` | case, **displacement**, points = 40 | of a `history`: after its last time the other loads stay, the factor of the load `case` is found, and the part is followed over its limit load until a node has moved by `displacement`, in about `points` points |
 | `modes` | **number**, under | natural frequencies: `modes: 4`, or with `under` a load case or combination that acts all the time; every material needs `rho` |
 | `response` | name, load, base, **from**, **to**, under, damping, loss, **watch**, points = 200 | `response: [{load: push, from: 10, to: 500, damping: 0.02, watch: […]}]`: the loads of the case (or combination) `load` swing as F cos(2 pi f t), or with `base` in place of it all supports; `under`: loads that act all the time. `damping`: part of the critical damping of every mode, or `loss`: loss factor, one or material → number, which couples the modes. `points` of the curve |
@@ -294,6 +300,11 @@ Every report says what its calculation takes for granted. Some of it the program
 | `boundaries_from_the_start` | Boundaries act from the first moment on and do not change. | for you to judge |
 | `no_latent_heat` | Nothing melts, freezes or boils. | for you to judge |
 | `constant_heat_properties` | Conductivity, heat transfer and expansion do not depend on the temperature. | for you to judge |
+| `fixed_share_of_the_work` | A fixed part of the plastic work becomes heat. | for you to judge |
+| `work_warms_nothing` | The work of the history does not warm the part. | calculated |
+| `grey_diffuse_faces` | Faces send and reflect heat evenly in all directions, and their emissivity is one number. | for you to judge |
+| `clear_between_faces` | What is between faces that see each other lets the heat through and sends none. | for you to judge |
+| `joint_conducts_evenly` | Heat passes a joint with one conductance everywhere, whatever the pressure. | for you to judge |
 | `elastic_cycles` | The stresses of the cycles are elastic: fatigue of many cycles. | calculated |
 | `miner` | Damages add up, and the order of the loads does not count (Miner's rule). | for you to judge |
 | `plane_of_the_material` | The normal stress, or twice the shear stress, of a plane of the material counts against a curve from bars in tension. | for you to judge |
