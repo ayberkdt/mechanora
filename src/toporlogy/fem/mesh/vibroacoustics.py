@@ -358,16 +358,19 @@ class WetStructure:
         n = Ks.shape[0]
         # (K + s0 M)⁻¹ M with both lines made symmetric: the second one times −1/s0
         H = _AtOnce(Ks + s0 * Ms, A, -(Kf + s0 * Mf) / s0)
+        # Metres and pascals differ by many powers of ten, and the Krylov space is orthogonal in the numbers it sees:
+        # they are measured by the kinetic energy at s0 and by the energy of the compressed fluid, both of one size
+        size = np.sqrt(np.concatenate([s0 * Ms.diagonal(), Mf.diagonal()]))
 
         def back(x: np.ndarray) -> np.ndarray:
-            x = np.asarray(x).reshape(-1)
+            x = np.asarray(x).reshape(-1) / size
             top, low = Ms @ x[:n], Mf @ x[n:] - A.T @ x[:n]
-            return H.solve(np.concatenate([top, -low / s0]))[0]
+            return H.solve(np.concatenate([top, -low / s0]))[0] * size
         want = min(k + 6, H.n - 2)
         while True:
             mu, V = spla.eigs(spla.LinearOperator((H.n, H.n), matvec=back, dtype=float), k=want, which="LM",
                               v0=np.random.default_rng(0).standard_normal(H.n))
-            lam = 1.0 / mu - s0
+            lam, V = 1.0 / mu - s0, V / size[:, None]
             order = np.argsort(lam.real)
             lam, V = lam[order], V[:, order]
             on = lam.real > 0.01 * s0

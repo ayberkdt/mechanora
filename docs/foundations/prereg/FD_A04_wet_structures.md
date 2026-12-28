@@ -77,4 +77,6 @@ In VA5 the power is right to 4e-5 while single nodes move 2 % more or less: the 
 
 **Falsifiers.** None spoke. The factor of VA8 is 0.499 for a step of 2 ms and 0.484 for 0.5 ms: it falls a little because water gives way within such a short step, and not towards zero.
 
+**Added after the slice.** With NumPy 1.26 and SciPy 1.12 `modes` stopped in four of these tests: "the frequencies came out complex". Displacements in metres and pressures in pascals stood side by side in the Krylov space, and the older ARPACK lost eight digits to that. They are measured by their energies now; both versions give the same frequencies to nine digits, with residuals five powers of ten smaller. Found by the run of the claims in the environment with the oldest versions.
+
 **State of A04, A05 and H05.** The criteria of the plan are met: imbalance at the wet faces 4e-12 (1e-5), response within 0.2 % of another code (3 %), transmission within 3e-4 dB of the closed form (1 dB), rounds that fail end with an error. NOT VERIFIED: any measured transmission loss or vibration in water; field incidence and panels in a real test opening are not there.
