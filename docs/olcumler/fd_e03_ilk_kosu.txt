@@ -1,0 +1,151 @@
+FFFFss.FFF....F.FsF..                                                    [100%]
+=================================== FAILURES ===================================
+_____________________________ test_ws1_an_ellipse ______________________________
+tests/toporlogy/test_lifting_surface.py:44: in test_ws1_an_ellipse
+    assert all(abs(e - 1) <= 0.01 and abs(a - 1) <= 2e-3 for _, e, a in out.values())
+E   assert False
+E    +  where False = all(<generator object test_ws1_an_ellipse.<locals>.<genexpr> at 0x7f3546bd66b0>)
+----------------------------- Captured stdout call -----------------------------
+WS1 {8.0: (np.float64(0.9581807374450435), np.float64(1.0149004455973132), np.float64(0.9997429988692577)), 20.0: (np.float64(0.9903144776131874), np.float64(1.015638579948337), np.float64(0.9997429988692577)), 100.0: (np.float64(0.999687297089903), np.float64(1.0158046027831933), np.float64(0.9997429988692577))}
+_________________ test_ws2_rectangles_against_the_lifting_line _________________
+tests/toporlogy/test_lifting_surface.py:57: in test_ws2_rectangles_against_the_lifting_line
+    assert abs(out[40.0][0] - 1) <= 0.01 and abs(out[10.0][0] - 1) <= 0.03 and all(abs(v - 1) <= 0.01 for _, v in out.values())
+E   assert (np.float64(0.007062410708721378) <= 0.01 and np.float64(0.036017735163417774) <= 0.03)
+E    +  where np.float64(0.007062410708721378) = abs((np.float64(0.9929375892912786) - 1))
+E    +  and   np.float64(0.036017735163417774) = abs((np.float64(0.9639822648365822) - 1))
+----------------------------- Captured stdout call -----------------------------
+WS2 {10.0: (np.float64(0.9639822648365822), np.float64(0.9479354442998141)), 20.0: (np.float64(0.9837947311194125), np.float64(0.9410031413888043)), 40.0: (np.float64(0.9929375892912786), np.float64(0.939346169645104))}
+_______________________ test_ws3_limits_and_a_swept_wing _______________________
+tests/toporlogy/test_lifting_surface.py:70: in test_ws3_limits_and_a_swept_wing
+    assert abs(-a.moment / a.lift - 0.25) <= 1e-3 and abs(slope / (math.pi * 0.1) - 1) <= 0.03 and abs(CL / 3.443 - 1) <= 0.005
+E   assert (np.float64(1.350308587166893e-09) <= 0.001 and np.float64(0.5196670958243916) <= 0.03)
+E    +  where np.float64(1.350308587166893e-09) = abs(((-np.float64(-7852.934446372279) / np.float64(31411.737955151275)) - 0.25))
+E    +    where np.float64(-7852.934446372279) = WingLoads(cp=array([17.00651133,  7.73023239,  5.15348824,  3.68106302,  2.5767441 ,\n        1.54604646]), lift=np.flo...52.934446372279), y=array([2500.]), width=array([5000.]), cl_chord=array([6.28234759]), induced_drag=4.187673324380551).moment
+E    +    and   np.float64(31411.737955151275) = WingLoads(cp=array([17.00651133,  7.73023239,  5.15348824,  3.68106302,  2.5767441 ,\n        1.54604646]), lift=np.flo...52.934446372279), y=array([2500.]), width=array([5000.]), cl_chord=array([6.28234759]), induced_drag=4.187673324380551).lift
+E    +  and   np.float64(0.5196670958243916) = abs(((np.float64(0.15090103230355414) / (3.141592653589793 * 0.1)) - 1))
+E    +    where 3.141592653589793 = math.pi
+----------------------------- Captured stdout call -----------------------------
+WS3 long 0.999866673333926 -0.2499999986496914 0.9998333437511576 slim 0.4803329041756084 swept 3.444224187713716
+____________________ test_ws4_the_same_wing_whole_and_half _____________________
+tests/toporlogy/test_lifting_surface.py:85: in test_ws4_the_same_wing_whole_and_half
+    assert np.abs(p - right).max() <= 1e-9 * np.abs(p).max()
+E   AssertionError: assert np.float64(5.060018383199013e-09) <= (1e-09 * np.float64(4.285271363520496))
+E    +  where np.float64(5.060018383199013e-09) = <built-in method max of numpy.ndarray object at 0x7f3545e8dad0>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f3545e8dad0> = array([5.06001838e-09, 3.79872037e-09, 2.67810711e-09, 4.33689989e-09,\n       2.55103008e-09, 1.62008313e-09, 3.803962...5.75452845e-10, 1.94273049e-09, 8.32315280e-10, 4.46275617e-10,\n       1.44821140e-09, 5.41505074e-10, 2.79628304e-10]).max
+E    +      where array([5.06001838e-09, 3.79872037e-09, 2.67810711e-09, 4.33689989e-09,\n       2.55103008e-09, 1.62008313e-09, 3.803962...5.75452845e-10, 1.94273049e-09, 8.32315280e-10, 4.46275617e-10,\n       1.44821140e-09, 5.41505074e-10, 2.79628304e-10]) = <ufunc 'absolute'>((array([-2.24615188+0.29362988j, -0.35131115+0.56219108j,\n        1.97812003+0.30331335j, -3.75419568+0.53946862j,\n    ...6j ,  2.61776955-0.37419601j,\n        2.52151057+0.57251484j,  2.94028377-0.1653121j ,\n     
+E    +        where <ufunc 'absolute'> = np.abs
+E    +  and   np.float64(4.285271363520496) = <built-in method max of numpy.ndarray object at 0x7f3545e8db30>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f3545e8db30> = array([2.26526307, 0.66293162, 2.00123908, 3.79275778, 0.90961579,\n       2.91526717, 4.28527136, 1.37603334, 3.330248...7194759, 3.50052529,\n       3.13734328, 1.71455734, 3.54645448, 2.64437896, 2.58568923,\n       2.94492729, 1.79802357]).max
+E    +      where array([2.26526307, 0.66293162, 2.00123908, 3.79275778, 0.90961579,\n       2.91526717, 4.28527136, 1.37603334, 3.330248...7194759, 3.50052529,\n       3.13734328, 1.71455734, 3.54645448, 2.64437896, 2.58568923,\n       2.94492729, 1.79802357]) = <ufunc 'absolute'>(array([-2.24615188+0.29362988j, -0.35131115+0.56219108j,\n        1.97812003+0.30331335j, -3.75419568+0.53946862j,\n    ...6j ,  2.61776955-0.37419601j,\n        2.52151057+0.57251484j,  2.94028377-0.1653121j ,\n     
+E    +        where <ufunc 'absolute'> = np.abs
+----------------------------- Captured stdout call -----------------------------
+WS4 0.0 1 6.882779022274689e-16 54
+WS4 0.0 -1 8.452146433501494e-16 54
+WS4 0.7 1 2.808822563083041e-10 54
+WS4 0.7 -1 1.180792989278055e-09 54
+__________________ test_ws7_an_endless_wing_that_swings[0.1] ___________________
+tests/toporlogy/test_lifting_surface.py:171: in test_ws7_an_endless_wing_that_swings
+    assert err[1] <= 0.02 and err[1] < 0.7 * err[0]
+E   assert (0.5893153804848087 <= 0.02)
+----------------------------- Captured stdout call -----------------------------
+WS7 0.1 [0.5882560442660008, 0.5893153804848087]
+__________________ test_ws7_an_endless_wing_that_swings[0.4] ___________________
+tests/toporlogy/test_lifting_surface.py:171: in test_ws7_an_endless_wing_that_swings
+    assert err[1] <= 0.02 and err[1] < 0.7 * err[0]
+E   assert (6.526304059661557 <= 0.02)
+----------------------------- Captured stdout call -----------------------------
+WS7 0.4 [6.321470385256092, 6.526304059661557]
+__________________ test_ws7_an_endless_wing_that_swings[1.0] ___________________
+tests/toporlogy/test_lifting_surface.py:171: in test_ws7_an_endless_wing_that_swings
+    assert err[1] <= 0.02 and err[1] < 0.7 * err[0]
+E   assert (0.8970449086097443 <= 0.02)
+----------------------------- Captured stdout call -----------------------------
+WS7 1.0 [0.90046620422807, 0.8970449086097443]
+______________________ test_we4_lattice_instead_of_strips ______________________
+tests/toporlogy/test_lifting_surface.py:273: in test_we4_lattice_instead_of_strips
+    assert out[6.0][0] > out[12.0][0] > out[24.0][0] > 1.0 and all(abs(v) <= 0.03 for _, v in out.values()) and out[24.0][0] <= 1.12
+E   assert (np.float64(1.179468680925302) > 1.0 and True and np.float64(1.179468680925302) <= 1.12)
+E    +  where True = all(<generator object test_we4_lattice_instead_of_strips.<locals>.<genexpr> at 0x7f3545fd3ca0>)
+----------------------------- Captured stdout call -----------------------------
+WE4 {6.0: (np.float64(1.5840688964152354), np.float64(0.022817119118687224)), 12.0: (np.float64(1.3283477558347585), np.float64(0.019566759601585382)), 24.0: (np.float64(1.179468680925302), np.float64(0.014692026124832891))}
+_____________________ test_wf2_golands_wing_with_a_lattice _____________________
+tests/toporlogy/test_lifting_surface.py:310: in test_wf2_golands_wing_with_a_lattice
+    assert abs(a[0] / b[0] - 1) <= 0.02 and b[0] > alone and b[2] <= 1e-10 and b[3] <= 0.02
+E   assert (0.0032412899658830208 <= 0.02 and 103.02062632854359 > 136.96280237712722)
+E    +  where 0.0032412899658830208 = abs(((102.68670660614589 / 103.02062632854359) - 1))
+----------------------------- Captured stdout call -----------------------------
+WF2 {(4, 10): (102.68670660614589, 66.48992690967724, nan, 0.11433748418553957, [100.0]), (6, 16): (103.02062632854359, 66.08699155024004, nan, 0.1220221124774782, [100.0, 260.0])} strips 136.96280237712722
+_____________ test_wf4_a_stiff_wing_on_a_soft_root_is_the_section ______________
+tests/toporlogy/test_lifting_surface.py:344: in test_wf4_a_stiff_wing_on_a_soft_root_is_the_section
+    f.fix(np.arange(5), "xy")
+src/toporlogy/fem/frame.py:419: in fix
+    comp = self._components(components)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/frame.py:413: in _components
+    raise ModelError(f"components: 'all' or some of {' '.join(words)}, got {components!r}")
+E   toporlogy.fem.mesh.model.ModelError: components: 'all' or some of x y z rx ry rz, got 'xy'
+==================================== PASSES ====================================
+_____________________________ test_ws6_the_kernel ______________________________
+----------------------------- Captured stdout call -----------------------------
+WS6 integral 2.896632254555148e-06 kernel 4.710509400381871e-07
+__________________ test_ws8_swinging_slowly_is_standing_still __________________
+----------------------------- Captured stdout call -----------------------------
+WS8 [0.005921511629080959, 5.919272824744797e-05]
+_____________________ test_we1_forces_arrive_as_they_left ______________________
+----------------------------- Captured stdout call -----------------------------
+WE1 {'work': 1.8162465367656223e-17, 'rigid': 4.440892098500626e-16, 'force': 5.3789717217681125e-17, 'moment': 1.5925437641867543e-17} 1.1102230246251565e-16
+_______________________ test_we2_a_wing_that_only_twists _______________________
+----------------------------- Captured stdout call -----------------------------
+WE2 {10: (np.float64(0.00412675611185187), 0.008990993088706782, -2.220446049250313e-16), 40: (np.float64(0.00025707711007716405), 0.0005653241794633697, -2.220446049250313e-16)} 9.018541244325593
+WE2 derivative -6.746825320647076e-11
+____________________________ test_we3_a_swept_wing _____________________________
+----------------------------- Captured stdout call -----------------------------
+WE3 {-0.35: (649.1590249750503, 649.1292380827554), 0.0: (3141.9515573809263, 3141.5926535897925), 0.05: (6709.4976707997075, 6708.875696552672)}
+_______________________ test_wf1_golands_wing_in_strips ________________________
+----------------------------- Captured stdout call -----------------------------
+WF1 137.09110152048913 69.98318946699975 (136.95051447530233, 70.01832670596743) 0.00102655361117443 -0.0005018291727426627 residual 2.0135591856720695e-16 5 speeds from 100 to 150 were looked at, at most 20 apart; flutter begins at 137.091 with 69.9832 rad per time (reduced frequency 0.4668)
+__________________________ test_wg1_a_gust_on_a_wing ___________________________
+----------------------------- Captured stdout call -----------------------------
+WG1 0.0001996107394643279 0.057148580242770905
+________________________ test_wr1_refusals_and_a_shell _________________________
+----------------------------- Captured stdout call -----------------------------
+WR1 plate 73.45788586743946 ('flutter', 21.1713371517817, 37.12996194128039) 0.1812430583915849 499.99999999999994
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  PanelAero not installed
+============================= slowest 6 durations ==============================
+2.87s call     tests/toporlogy/test_lifting_surface.py::test_wf2_golands_wing_with_a_lattice
+2.39s call     tests/toporlogy/test_lifting_surface.py::test_wg1_a_gust_on_a_wing
+2.34s call     tests/toporlogy/test_lifting_surface.py::test_wr1_refusals_and_a_shell
+1.98s call     tests/toporlogy/test_lifting_surface.py::test_wf1_golands_wing_in_strips
+0.16s call     tests/toporlogy/test_lifting_surface.py::test_we4_lattice_instead_of_strips
+0.11s call     tests/toporlogy/test_lifting_surface.py::test_ws7_an_endless_wing_that_swings[0.1]
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_lifting_surface.py::test_ws6_the_kernel
+PASSED tests/toporlogy/test_lifting_surface.py::test_ws8_swinging_slowly_is_standing_still
+PASSED tests/toporlogy/test_lifting_surface.py::test_we1_forces_arrive_as_they_left
+PASSED tests/toporlogy/test_lifting_surface.py::test_we2_a_wing_that_only_twists
+PASSED tests/toporlogy/test_lifting_surface.py::test_we3_a_swept_wing
+PASSED tests/toporlogy/test_lifting_surface.py::test_wf1_golands_wing_in_strips
+PASSED tests/toporlogy/test_lifting_surface.py::test_wg1_a_gust_on_a_wing
+PASSED tests/toporlogy/test_lifting_surface.py::test_wr1_refusals_and_a_shell
+SKIPPED [2] tests/toporlogy/test_lifting_surface.py:91: PanelAero not installed
+SKIPPED [1] tests/toporlogy/test_lifting_surface.py:315: PanelAero not installed
+FAILED tests/toporlogy/test_lifting_surface.py::test_ws1_an_ellipse - assert ...
+FAILED tests/toporlogy/test_lifting_surface.py::test_ws2_rectangles_against_the_lifting_line
+FAILED tests/toporlogy/test_lifting_surface.py::test_ws3_limits_and_a_swept_wing
+FAILED tests/toporlogy/test_lifting_surface.py::test_ws4_the_same_wing_whole_and_half
+FAILED tests/toporlogy/test_lifting_surface.py::test_ws7_an_endless_wing_that_swings[0.1]
+FAILED tests/toporlogy/test_lifting_surface.py::test_ws7_an_endless_wing_that_swings[0.4]
+FAILED tests/toporlogy/test_lifting_surface.py::test_ws7_an_endless_wing_that_swings[1.0]
+FAILED tests/toporlogy/test_lifting_surface.py::test_we4_lattice_instead_of_strips
+FAILED tests/toporlogy/test_lifting_surface.py::test_wf2_golands_wing_with_a_lattice
+FAILED tests/toporlogy/test_lifting_surface.py::test_wf4_a_stiff_wing_on_a_soft_root_is_the_section
+10 failed, 8 passed, 3 skipped in 10.84s

@@ -148,8 +148,9 @@ REFERENCES: tuple[Reference, ...] = (
               doi="10.2514/3.5086", note="the lattice of doublets; memory, not confirmed; the kernel is derived in the "
               "module notes and compared with another program", read="not read"),
     Reference("goland_1945", "M. Goland", 1945, "The flutter of a uniform cantilever wing", "Journal of Applied "
-              "Mechanics 12(4):A197-A208", note="data of the wing, and its flutter at 137.2 m/s and 70.7 rad/s as later "
-              "papers give it; memory, not confirmed; the exact solution is calculated in a test", read="not read"),
+              "Mechanics 12(4):A197-A208", note="data of the wing, and its flutter at 137.2 m/s and 70.7 rad/s as "
+              "later papers give it; memory, not confirmed; the exact solution is calculated in a test",
+              read="not read"),
     Reference("voss_2020", "A. Voss", 2020, "An implementation of the vortex lattice and the doublet lattice method",
               "DLR-IB-AE-GO-2020-137", url="https://elib.dlr.de/136536/", note="report of the program PanelAero, with "
               "which the lattices are compared; not read", read="not read"),

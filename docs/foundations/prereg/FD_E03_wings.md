@@ -36,3 +36,11 @@ Tasks E03, E04 and E05 of the [foundation plan](../../foundation_plan/AUDIT.md) 
 **What the tests can show.** That the linear equations are solved. No wind-tunnel test is compared here; the wing AGARD 445.6 needs its data from a source that is read (see the result).
 
 **Not here.** Dihedral, winglets and tails out of the plane, bodies, thickness, control surfaces, transonic flow, a wing whose modes change under load, analysis files.
+
+## Added after the first run, before its own first run
+
+The limit 1.12 for Λ = 24 that the test of WE4 contained is not in the table and was a guess. In its place:
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| WE5 | divergence of a wing that only twists, lattice against Prandtl's line for the angles of the twist, Λ = 12, 24, 48 | 5, 3, 2 % | the difference of the two theories that WS2 shows, twice in the shape |

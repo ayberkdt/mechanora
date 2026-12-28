@@ -85,6 +85,18 @@ def lifting_line(ratio: float, n: int = 200) -> tuple[float, float]:
     return CL, float((m * A ** 2).sum() / A[0] ** 2 / (math.pi * ratio))
 
 
+def twisting_line(ratio: float, GJ: float, arm: float, n: int = 120) -> float:
+    """Dynamic pressure of divergence of a rectangular wing of the chord 1 that is held in the middle and only twists: the lift
+    from Prandtl's line for the angles of the twist, the twist from the integral of the torque."""
+    t = (np.arange(1, n + 1) - 0.5) * np.pi / (2 * n)
+    y, dy = 0.5 * ratio * np.cos(t), 0.5 * ratio * np.sin(t) * np.pi / (2 * n)
+    m, mu = 2 * np.arange(1, n + 1) - 1, 2 * math.pi / (4 * ratio)
+    S = np.sin(np.outer(t, m))
+    lift = 4 * ratio * S @ np.linalg.solve(S * (mu * m + np.sin(t)[:, None]), np.diag(mu * np.sin(t)))
+    twist = arm / GJ * np.minimum.outer(y, y) * dy @ lift
+    return float(1 / np.linalg.eigvals(twist).real.max())
+
+
 def tail_by_quadrature(u: float, k: float) -> complex:
     from scipy.integrate import quad
     if k == 0:

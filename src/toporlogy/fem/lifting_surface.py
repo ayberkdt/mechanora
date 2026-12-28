@@ -9,16 +9,18 @@ along x are divided by β = √(1 − M²) (Prandtl and Glauert); the lift of a 
 normalwash w/U = Δc_p dA/(8π) · K there. From p = −ρ(∂φ/∂t + U ∂φ/∂x) and the pressure of a source in a moving stream
 follows for points in the plane, with r = |y₀|, R = √(x₀² + β²r²), k₁ = ωr/U, u₁ = (MR − x₀)/(β²r),
 
-    K = −e^{−iωx₀/U}/r² · [ ∫_{u₁}^∞ e^{−ik₁u}(1 + u²)^{−3/2} du + M r e^{−ik₁u₁}/(R√(1 + u₁²)) ] .
+    K = e^{−iωx₀/U}/r² · [ ∫_{u₁}^∞ e^{−ik₁u}(1 + u²)^{−3/2} du + M r e^{−ik₁u₁}/(R√(1 + u₁²)) ] .
 
-For ω = 0 this is −(1 + x₀/R)/r², the horseshoe of zero width. In the doublet lattice the pressure of a panel stands on
+For ω = 0 this is (1 + x₀/R)/r², the horseshoe of zero width: the air goes up beside it, and the finite part of the
+integral over the line in front of a point is negative. In the doublet lattice the pressure of a panel stands on
 its quarter line. The steady part of the integral along the line is taken from the horseshoe, exactly. The rest is a
 smooth function over (y − η)²; it is put through eight points of the line by a polynomial, whose finite part is known in
 closed form by Legendre functions of the second kind (:func:`_line_weights`). The integral in K is reduced to one with
 1 − u/√(1 + u²), for which a sum of exponentials is fitted once; its error is below 2 · 10⁻⁶ (:func:`_decays`).
 
 **What comes out.** Pressure coefficients of the panels for any normalwash (:meth:`LiftingSurface.pressures`), lift and
-moment, the lift along the span, and the induced drag from the wake far behind (Trefftz). ``mirror``: 1, the other half
+moment, the lift along the span, and the induced drag from the wake far behind (Trefftz), for which the circulation of
+the strips is put into a sine series over the span. ``mirror``: 1, the other half
 of the wing does the same; −1, the opposite; 0, there is none.
 
 Thin surface, small angles, no thickness, no separation, no shock waves, no drag of friction. Surfaces lie in one
@@ -78,8 +80,8 @@ def _numerator(x0: np.ndarray, r: np.ndarray, w: float, M: float) -> np.ndarray:
     end = M * r / (R * np.sqrt(1.0 + u1 * u1))
     if w == 0.0:
         root = np.sqrt(1.0 + u1 * u1)
-        return np.asarray(-(np.where(u1 >= 0.0, 1.0 / (root * (root + np.abs(u1))), 1.0 - u1 / root) + end))
-    return np.asarray(-np.exp(-1j * w * x0) * (_tail(u1, k1) + end * np.exp(-1j * k1 * u1)))
+        return np.asarray(np.where(u1 >= 0.0, 1.0 / (root * (root + np.abs(u1))), 1.0 - u1 / root) + end)
+    return np.asarray(np.exp(-1j * w * x0) * (_tail(u1, k1) + end * np.exp(-1j * k1 * u1)))
 
 
 @cache
@@ -92,10 +94,11 @@ def _gauss() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 def _line_weights(x: np.ndarray) -> np.ndarray:
     """W (len(x), points) with ∫₋₁¹ F(t)/(x − t)² dt = Σ W F(t_m), as a finite part for |x| < 1: exact for polynomials
     F through the points. From ∫ P_n(t)/(x − t) dt = 2 Q_n(x)."""
-    t, g, C = _gauss()
-    far = np.abs(x) > 2.0                                              # there the integrand is smooth, and Q_n is small
+    _, _, C = _gauss()
+    far = np.abs(x) > 1.25                             # the recurrence for Q_n loses digits there; quadrature does not
     W = np.empty((len(x), _POINTS))
-    W[far] = g / (x[far, None] - t) ** 2
+    T, G = np.polynomial.legendre.leggauss(32)
+    W[far] = (G / (x[far, None] - T) ** 2) @ np.polynomial.legendre.legvander(T, _POINTS - 1) @ C.T
     z = x[~far]
     Q = np.empty((len(z), _POINTS))
     Q[:, 0] = 0.5 * np.log(np.abs((1.0 + z) / (1.0 - z)))
@@ -290,16 +293,22 @@ class LiftingSurface:
         run = np.zeros(n, L.dtype)
         np.add.at(run, self.strip, L)
         run = run / width
-        drag = math.nan
-        if not np.iscomplexobj(L):
-            # far behind only the legs are left: w = Σ Γ/(2π) (1/(y − y₂) − 1/(y − y₁)), and D = −½ρ ∫ Γ w dy
-            G = 0.5 * run                                                                                # Γ/U
-            a, b = self.y1[first], self.y2[first]
-            w = ((1.0 / np.subtract.outer(y, b) - 1.0 / np.subtract.outer(y, a)) @ G) / (2.0 * math.pi)
-            if self.mirror:
-                w = w + self.mirror * ((1.0 / np.add.outer(y, a) - 1.0 / np.add.outer(y, b)) @ G) / (2.0 * math.pi)
-            drag = float(-np.sum(G * w * width))
+        drag = math.nan if np.iscomplexobj(L) else self._trefftz(self.y1[first], self.y2[first], 0.5 * run)
         return WingLoads(np.asarray(cp), L.sum(), -((self.points(0.25)[:, 0] - about) * L).sum(), y, width, run, drag)
+
+    def _trefftz(self, a: np.ndarray, b: np.ndarray, G: np.ndarray) -> float:
+        """Induced drag over the dynamic pressure for the circulation ``G`` (over U) of strips from a to b, all that
+        stand one behind the other added: with G = Σ A_n sin nθ, y = s cos θ, it is π/4 Σ n A_n², for one half π/8."""
+        y, first, same = np.unique(np.round(0.5 * (a + b) / b.max(), 9), return_index=True, return_inverse=True)
+        total = np.bincount(np.asarray(same).reshape(-1), G)
+        width = (b - a)[first]
+        lo, hi = (-b.max() if self.mirror else a.min()), b.max()
+        t = np.arccos(np.clip((y * hi - 0.5 * (lo + hi)) / (0.5 * (hi - lo)), -1.0, 1.0))
+        m = max(1, (len(y) + 1) // 2)
+        n = {1: 2 * np.arange(m) + 1, -1: 2 * np.arange(m) + 2, 0: np.arange(m) + 1}[self.mirror]
+        root = np.sqrt(width)
+        A, *_ = np.linalg.lstsq(np.sin(np.outer(t, n)) * root[:, None], total * root, rcond=None)
+        return float((0.125 if self.mirror else 0.25) * math.pi * np.sum(n * A * A))
 
     def flat(self, alpha: float, M: float = 0.0, about: float = 0.0) -> WingLoads:
         """The rigid flat wing at the angle ``alpha`` [rad]."""
