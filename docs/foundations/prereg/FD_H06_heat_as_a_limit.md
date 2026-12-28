@@ -1,0 +1,54 @@
+# FD_H06: thermal buckling, starts and stops, and warming up as limits of a design
+
+Plan item H06 (thermal design responses and thermal fatigue). Branch `foundation/g5`.
+
+## Need
+
+A heated part can fail in ways that no limit of a design knew: it buckles because it cannot expand, it cracks after so many starts, and its largest stress comes while it warms up, not in the end.
+
+## What was there
+
+Steady heat conduction with cooled surfaces, transient conduction, thermal stress with steady temperatures that follow the design, their responses (temperature, displacement, stress) and gradients (`TMD_T1`, `TMD_T4`). `buckling` took plain elasticity only, `fatigue` refused a part with thermal stress, the transient temperatures had one response of their own and no stress.
+
+## Method
+
+**Buckling.** The stress stiffness needs the stress of the total strain less the free expansion. The free expansion of a cell with one temperature is a linear displacement field, so it is taken from the displacements of the cell's nodes, and the operator and its derivative stay as they are. The factor multiplies the loads and the temperature difference together.
+
+**Starts and stops.** A block of `fatigue` may go to and fro `between: [i, j]` two states: amplitude |σ_j − σ_i|/2, mean stress (σ_i + σ_j)/2; `null` is the cold part without loads. The thermal stress belongs to the state.
+
+**Warming up.** `ThermoMechanicalInTime`: temperatures by the transient problem, equilibrium at chosen times, which take the places of the load cases. From a file: `heat.time`.
+
+**The part.** `returned_part` also takes a design on the regular grid. The part is then calculated by the other solvers of this project (`HeatModel`, `ElasticModel` with T6 cells), which share no element, no assembly and no material code with the grid.
+
+## Sources
+
+Euler's columns and the held bar are textbook; Crossland's criterion as in `fatigue.py`. Nothing new was read.
+
+## Known before this commit
+
+The bracket of TR6 was run once (171 iterations; volume 0.408, temperature at its limit, displacement 0.37 of 0.40, fatigue 0.0953 of 0.1000, buckling far from its limit: factor 44). Its returned part was not looked at. The second case of TR7 was looked for: a wall that is heated and a rib were given up (the largest stress came at the end), then the quenched bracket was tried with several limits and optimizers, and the one in the test gave 1.10 on the way and 0.76 at the end for the design for the end, 0.86 for the other one, in parts of the limit 1. So this check shows a chosen case, not a rule. Of the other checks nothing was run. The existing tests of thermal design pass before the change.
+
+## Checks
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| TR1 | bar of 12 cells with different moduli between two walls, heated: displacements of all nodes and their derivatives by all moduli against the closed form | 1e-9 | exact for linear cells in a row |
+| TR2 | clamped column, heated until it buckles, L/h = 20, 8 cells across: critical temperature against Euler with the shear of the section | 3 % | plane cells in bending, 8 across the height |
+| TR2 | the same column and a trapezoidal bracket in `ElasticModel` with T6 cells: buckling factor | 2 % on two meshes, extrapolated | two codes, two kinds of cells |
+| TR2 | free column: no positive factor | none | nothing presses |
+| TR3 | derivatives by the design of thermal buckling, fatigue between states, stress, displacement and temperature, steady and in time, random densities | 1e-5 | the plan |
+| TR4 | warming after a long time against the steady state; energy put in | 1e-6 | |
+| TR4 | temperatures and displacement at three times against `HeatModel` in time and `ElasticModel` | 1 % | two time steppers with small steps |
+| TR5 | held bar that is heated and cools down: index against the closed form with Crossland's mean stress; a block between nothing and a load case against amplitude ½ and mean ½ | 1e-6 | the rounding of the corner, `eps` |
+| TR6 | `start_stop_bracket2d.yaml`, least volume for a peak temperature, a displacement, a million starts and stops and a buckling factor of 3: every number of the returned part, by the other solvers, T6 | temperature rise, displacement and buckling factor within 5 %; largest fatigue index at the element centres of the design that lie a filter radius inside the part within 10 % | grid of 1.25 mm; the outline is another one |
+| TR7 | free slab, heat into one face, the other cold: stress across the thickness at four times against the series for the temperature and the closed form of a free slab | 1 % of the largest; the end below 0.1 % of it | 24 cells across, steps of 0.5 |
+| TR7 | bracket that is cooled at its foot from one moment to the next: the least largest stress for half of the volume, once for the end and once for six times, both looked at 15 times | the first one more than 5 % higher on the way than at the end and above the limit, the second one below it at all times | the reason for the slice |
+| TR8 | from a file: `heat.time`, `between`, `buckling` with thermomechanical physics; what cannot be done | builds and runs; named errors | |
+
+## Falsifiers
+
+A free part that buckles because of its heat. A stress at the end of a long warming that differs from the steady one.
+
+## Not here
+
+Derivatives through contact or plasticity. Temperature-dependent properties. Rainflow counting inside the optimisation. Fluid–structure design (optional in the plan).

@@ -1,0 +1,50 @@
+# Lightest bracket (80 x 40 x 4 mm, 6061-T6) under 1 kN with a source of 12 W at its tip, bolted to a wall of 20 degC,
+# that is switched on and off a million times. Four limits, each of which can end its life: the hottest point, the
+# deflection, the fatigue of cold and unloaded to hot and loaded and back (thermal stress included), and buckling, where
+# the factor multiplies the load and the temperature difference together.
+#
+# fatigue: between [null, 0] goes from the part at rest to the state of load case 0. The S-N line (60 MPa at 1e7 cycles,
+# slope 6: a rough surface) is a number for this example, not design data.
+# Checks: docs/foundations/prereg/FD_H06_heat_as_a_limit.md
+name: start_stop_bracket2d
+units: {length: mm, force: N}
+domain:
+  type: box
+  shape: [64, 32]
+  h: "1.25 mm"
+  thickness: "4 mm"
+  keep: [{type: box, lo: [75, 13.75], hi: [80, 26.25]}]          # the pad under the box: heat needs metal to enter
+material: {catalog: al_6061_t6}
+physics:
+  type: thermomechanical
+  alpha: "@al_6061_t6.alpha(293 K)"
+  T_ref: "20 degC"
+  heat:
+    conductivity: "@al_6061_t6.k(300 K)"
+    power: "12 W"
+    source: {type: in_box, lo: [75, 13.7], hi: [80, 26.3]}
+    sinks: [{where: {type: plane, axis: x, at: min}, value: "20 degC"}]
+supports:
+  - {type: fixed, where: {type: plane, axis: x, at: min}}
+load_cases:
+  - {loads: [{type: force, where: {type: in_box, lo: [80, 13.7], hi: [80, 26.3]}, force: ["0 N", "-1 kN"]}]}
+chain:
+  - {type: density_filter, rmin: 2.5}
+  - {type: heaviside_projection, beta: 1.0, eta: 0.5}
+objective: volume
+constraints:
+  - {response: {type: peak_temperature, T_max: "120 degC"}}
+  - {response: {type: displacement, where: {type: point, at: [max, mid]}, direction: [0, -1]}, upper: 0.4}       # mm
+  - response:
+      type: fatigue
+      blocks: [{between: [null, 0], cycles: 1}]
+      strength: "60 MPa"
+      k: 6
+      life: 1.0e7
+      repeats: 1.0e6
+      exclude: [{type: box, lo: [0, 0], hi: [2.5, 40]}]           # the clamped edge: its stress grows with the grid
+  - {response: {type: buckling, load_factor: 3.0, n_modes: 4}}
+optimizer: {type: gcmma}
+schedule: {type: beta_continuation, beta_max: 16, every: 25}
+run: {max_iter: 200, tol: 0.01}
+post: [vtu]

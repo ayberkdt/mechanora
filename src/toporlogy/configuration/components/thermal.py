@@ -133,7 +133,12 @@ _HEAT_BLOCK = {"conductivity": Param("conductivity", 1.0, float, unit="power/len
                "power": Param("power", 0.0, float, unit="power"), "source": Param("source"),
                "sinks": Param("sinks", None),
                "surfaces": Param("surfaces", None), "interface": Param("interface", None),
-               "sides": Param("sides", None), "stefan_boltzmann": Param("stefan_boltzmann", None, float, nullable=True)}
+               "sides": Param("sides", None), "stefan_boltzmann": Param("stefan_boltzmann", None, float, nullable=True),
+               "time": Param("time", None)}
+_TIME_BLOCK = {"dt": Param("dt", type=float, unit="time"), "steps": Param("steps", type=int),
+               "at": Param("at", None, list, nullable=True), "start": Param("start", 0.0, float, unit="temperature"),
+               "capacity": Param("capacity", type=float, unit="energy/length^3/temperature"),
+               "capacity_min_ratio": Param("capacity_min_ratio", 1e-3, float), "theta": Param("theta", 1.0, float)}
 
 
 def _where(ctx: BuildContext, spec: Any, path: str) -> np.ndarray:
@@ -166,8 +171,42 @@ def _heat_block(ctx: BuildContext, spec: Any) -> Any:
             value = Param("value", type=float, unit="temperature").coerce(s["value"], join(sp, "value"))
             sinks.append((_where(ctx, s["where"], join(sp, "where")), float(value)))
     source = None if v["source"] is None else _where(ctx, v["source"], join(path, "source"))
+    if v["time"] is not None:
+        return _warming(ctx, v, sinks, source, join(path, "time"))
     return _heat_problem(ctx, "thermomechanical.heat", sinks, v["conductivity"], v["source_density"], v["power"],
                          source, v["surfaces"], v["interface"], v["sides"], v["stefan_boltzmann"], 1e-11, 60)
+
+
+def _warming(ctx: BuildContext, v: dict[str, Any], sinks: list[tuple[np.ndarray, float]], source: Any, path: str
+             ) -> Any:
+    """(transient heat problem, numbers of the chosen steps) of ``heat.time``."""
+    from toporlogy.fem.transient_heat import TransientHeat, TransientHeatPhysics, nodal_source
+    spec, d = v["time"], ctx.domain
+    if not isinstance(spec, dict) or set(spec) - set(_TIME_BLOCK):
+        raise ConfigError(f"expected a mapping with {', '.join(_TIME_BLOCK)}", path)
+    for k in ("surfaces", "interface", "sides"):
+        if v[k] is not None:
+            raise ConfigError(f"{k}: a cooled surface is there for steady heat only, not with time", path)
+    system = None if ctx.config.get("units") is None else units.UnitSystem.from_config(ctx.config["units"])
+    with units.use(system):
+        t = {k: p.default if k not in spec and not p.required else p.coerce(spec.get(k), join(path, k))
+             for k, p in _TIME_BLOCK.items() if k != "at"}
+        asked = [Param("at", type=float, unit="time").coerce(q, join(path, "at")) for q in spec.get("at") or []]
+    dt, n = float(t["dt"]), int(t["steps"])
+    steps = [round(q / dt) for q in asked] if asked else [n]
+    if any(abs(q - s * dt) > 1e-6 * dt or not 1 <= s <= n for q, s in zip(asked, steps, strict=False)):
+        raise ConfigError(f"times must be whole steps of {dt:g} up to {n * dt:g}", join(path, "at"))
+    q = nodal_source(d, v["source_density"]) if v["source_density"] else np.zeros(d.nn)
+    if v["power"]:
+        if source is None:
+            raise ConfigError("power needs source (a selector)", path)
+        np.add.at(q, source, float(v["power"]) / source.size)
+    nodes = np.concatenate([np.zeros(0, np.int64), *(s for s, _ in sinks)])
+    values = np.concatenate([np.zeros(0), *(np.full(len(s), T) for s, T in sinks)])
+    heat = TransientHeat(d, nodes, values, theta=t["theta"])
+    return TransientHeatPhysics(heat, q, dt, n, T0=t["start"], conductivity=v["conductivity"],
+                                E0=float(ctx.material["E0"]), capacity=t["capacity"],
+                                capacity_min_ratio=t["capacity_min_ratio"]), steps
 
 
 def register_thermal() -> None:
@@ -209,14 +248,17 @@ def register_thermal() -> None:
                          element: str | None = None) -> Any:
         """Elasticity with the thermal load of a temperature field that the design changes (fem.thermomechanical,
         docs/foundations/prereg/TMD_T4_thermomechanical.md): first the steady heat problem of heat: {conductivity,
-        source_density, power, source, sinks: [{where, value}], surfaces, interface, sides, stefan_boltzmann} (keys as
-        in physics heat_conduction; the supports hold the part mechanically, so sinks are listed here), then K(E) u =
-        F + F_th(E, T - T_ref). alpha: thermal expansion (number or symmetric tensor); T_ref: stress-free temperature.
-        Load cases are mechanical (they may be zero). Responses: compliance (F_tot.U), displacement, stress (with the
-        thermal strain removed), and the temperature responses. Q4 / H8, one support set."""
+        source_density, power, source, sinks: [{where, value}], surfaces, interface, sides, stefan_boltzmann, time}
+        (keys as in physics heat_conduction; the supports hold the part mechanically, so sinks are listed here), then
+        K(E) u = F + F_th(E, T - T_ref). time: {dt, steps, at: [times], start, capacity, theta: 1} follows the warming
+        from the temperature start on, without cooled surfaces; the load cases of the responses are the times then, and
+        the file has one load case, which acts at all of them. alpha: thermal expansion (number or symmetric tensor);
+        T_ref: stress-free temperature. Load cases are mechanical (they may be zero). Responses: compliance (F_tot.U),
+        displacement, stress (with the thermal strain removed), and the temperature responses. Q4 / H8, one support
+        set."""
         from toporlogy.configuration.helpers import material_model
         from toporlogy.fem.thermoelastic import ThermoElastic
-        from toporlogy.fem.thermomechanical import ThermoMechanicalPhysics
+        from toporlogy.fem.thermomechanical import ThermoMechanicalInTime, ThermoMechanicalPhysics
         bcs, d = ctx.bc, ctx.domain
         if alpha is None or heat is None:
             raise ValueError("thermomechanical needs alpha (thermal expansion coefficient) and heat (the heat problem)")
@@ -236,7 +278,9 @@ def register_thermal() -> None:
                              "isotropic C)")
         te = ThermoElastic(d, cs.fixed, alpha, nu=float(ctx.material["nu"]), T_ref=float(T_ref), element=element,
                            plane=plane, D=D)
-        return ThermoMechanicalPhysics(te, _heat_block(ctx, heat))
+        problem = _heat_block(ctx, heat)
+        return ThermoMechanicalInTime(te, *problem) if isinstance(problem, tuple) else ThermoMechanicalPhysics(
+            te, problem)
 
     register("physics", "thermomechanical", thermomechanical, types={"alpha": None},
              units={"alpha": "temperature^-1", "T_ref": "temperature"})

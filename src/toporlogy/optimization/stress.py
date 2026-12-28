@@ -95,6 +95,11 @@ def centroid_stress(domain: Any, U: torch.Tensor, nu: float, E0: float = 1.0,
     return torch.einsum("vk,ekc->evc", S, ue)
 
 
+def _of_cases(offset: torch.Tensor, cases: Any) -> torch.Tensor:
+    """The thermal stresses (n, k, 1 or n_cases) of the asked load cases; one column stands for all."""
+    return offset if cases is None or offset.shape[2] == 1 else offset[:, :, cases]
+
+
 def _relaxation(x: torch.Tensor, a: float) -> torch.Tensor:
     """x̄^a of the relaxed forms. For 0 < a < 1 the one-sided derivative at x̄ = 0 is +∞ and the chain rule's 0 · ∞
     gives NaN; here x̄ ≤ 0 gives the value 0 and the derivative 0 (module notes, "Derivative at zero density"). Other
@@ -209,7 +214,7 @@ class VonMises(RelaxedIndex):
         s = centroid_stress(self.domain, U, self.nu, self._modulus(ctx), self.elements)
         offset = getattr(ctx.physics, "solid_stress_offset", None)
         if offset is not None:                       # thermal strain: σ = E0 (D B u − β ΔT)
-            s = s - offset(ctx.U, self._modulus(ctx), self.elements)
+            s = s - _of_cases(offset(ctx.U, self._modulus(ctx), self.elements), self.cases)
         V = torch.as_tensor(self._V, dtype=s.dtype, device=s.device)
         vm2 = torch.einsum("evc,vw,ewc->ec", s, V, s)
         return torch.sqrt(vm2 + (self.eps * self.sigma_lim) ** 2) / self.sigma_lim

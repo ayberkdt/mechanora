@@ -3010,11 +3010,14 @@ RESPONSE_MATRIX: dict[str, dict[str, Cell]] = {
                                                        "large-displacement state is not a verified measure (risk)")),
     "fatigue": _row(
         **_STATE_T,
-        **{p: Cell(UNSUPPORTED, reason=f"a block scales the stress of a load case with its amplitude; {why}",
-                   enforced="catalog")
-           for p, why in (("thermoelastic", "the thermal stress does not follow it"),
-                          ("thermomechanical", "the thermal stress does not follow it"),
-                          ("nonlinear_elasticity", "the stress of large displacements is not proportional to it"))},
+        **{p: Cell(SUPPORTED, (T + "test_heat_as_a_limit.py::test_tr3_derivatives",
+                               T + "test_heat_as_a_limit.py::test_tr5_heated_and_cooled"),
+                   "blocks between two states only: from the cold part to the state of a load case and back, or "
+                   "between two of them; a thermal stress does not follow the amplitude of a load")
+           for p in ("thermoelastic", "thermomechanical")},
+        nonlinear_elasticity=Cell(UNSUPPORTED, reason="a block scales the stress of a load case with its amplitude; "
+                                                      "the stress of large displacements is not proportional to it",
+                                  enforced="catalog"),
         elasticity=Cell(SUPPORTED, (T + "test_multiaxial_fatigue.py::test_fa8_the_index_of_a_programme",
                                     T + "test_multiaxial_fatigue.py::test_fa9_a_bracket_for_many_cycles"),
                         "blocks of proportional loading, one after the other"),
@@ -3040,6 +3043,10 @@ RESPONSE_MATRIX: dict[str, dict[str, Cell]] = {
                                     T + "test_independent_buckling.py::test_load_factors_equal_the_dense_"
                                         "independent_solution")),
         elasticity_gmg=Cell(UNSUPPORTED, reason="buckling needs plain Elasticity (direct solver)", enforced="catalog"),
+        **{p: Cell(SUPPORTED, (T + "test_heat_as_a_limit.py::test_tr2_a_heated_column",
+                               T + "test_heat_as_a_limit.py::test_tr3_derivatives"),
+                   "the factor multiplies the loads and the temperature difference together")
+           for p in ("thermoelastic", "thermomechanical")},
         free_body=Cell(UNSUPPORTED, reason="a free body buckles with its rigid motions free; the supports of the "
                                            "solution would hold them", enforced="catalog"),
         modal=_NO_STATE,

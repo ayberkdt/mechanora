@@ -14,6 +14,11 @@ The index is a stress over a stress: it grows with the load to the first power, 
 work with it, and "index ≤ 1" says exactly "D ≤ 1". A life of L programmes asks for index ≤ L^{−1/k}. It is relaxed and
 gathered over the elements like every other stress index (:class:`~toporlogy.optimization.stress.VonMises`).
 
+**Between two states.** A block can also go to and fro between two load cases, ``between: [i, j]``, or between a load
+case and the cold part without loads, ``[null, j]``: the amplitude is that of (σ_j − σ_i)/2, the mean stress that of
+(σ_i + σ_j)/2. So a part that is heated and cools down again can be asked for its number of starts: its thermal stress
+is part of the state. With two times of a warming part as the two cases the stress of the way up counts, too.
+
 **Smooth?** D is a smooth function of the stresses where they are not zero; |I₁| has a corner at zero, rounded here. A
 rainflow count of a history would not be: when the design changes, two cycles can join to one, and the count has a jump
 in its derivative (not in its value). Blocks avoid that, and they cannot describe loads that act together out of phase.
@@ -38,9 +43,9 @@ __all__ = ["FatigueIndex"]
 
 class FatigueIndex(VonMises):
     """Field of D^{1/k} (module notes), one column. ``blocks``: mappings with ``cycles`` and ``amplitude``, ``mean``
-    (0), ``case`` (0); ``strength`` σ_N: amplitude in fully reversed tension at ``life`` N₀ cycles; ``k``: exponent of
-    the S–N line; ``torsion_ratio`` q in [1/√3, 1). Other arguments as
-    :class:`~toporlogy.optimization.stress.VonMises`."""
+    (0), ``case`` (0), or with ``cycles`` and ``between``: two load cases, None for the part at rest; ``strength`` σ_N:
+    amplitude in fully reversed tension at ``life`` N₀ cycles; ``k``: exponent of the S–N line; ``torsion_ratio`` q in
+    [1/√3, 1). Other arguments as :class:`~toporlogy.optimization.stress.VonMises`."""
 
     name = "fatigue"
 
@@ -50,10 +55,23 @@ class FatigueIndex(VonMises):
         super().__init__(domain, strength, nu=nu, E0=E0, form="ratio", q=q, exclude=exclude, eps=eps)
         if not blocks:
             raise ValueError("at least one block of cycles is required")
-        rows = []
+        rows: list[tuple[int, float, float, float]] = []
+        self.pairs: list[tuple[int | None, int | None] | None] = []                  # of the blocks between two states
         for b in blocks:
+            if "between" in b:
+                if set(b) != {"between", "cycles"} or len(b["between"]) != 2 or b["between"][0] == b["between"][1]:
+                    raise ValueError("a block between two states has cycles and between: [case, case], two "
+                                     "different ones, null for the part at rest")
+                i, j = (None if v is None else int(v) for v in b["between"])
+                self.pairs.append((i, j))
+                rows.append((max(-1 if v is None else v for v in (i, j)), 1.0, 0.0, float(b["cycles"])))
+                if min(0 if v is None else v for v in (i, j)) < 0:
+                    raise ValueError("amplitudes and cycles must be > 0 and cases >= 0")
+                continue
             if set(b) - {"case", "amplitude", "mean", "cycles"} or "cycles" not in b or "amplitude" not in b:
-                raise ValueError("a block has amplitude and cycles, and may have mean and case")
+                raise ValueError("a block has amplitude and cycles, and may have mean and case; or it has between "
+                                 "and cycles")
+            self.pairs.append(None)
             rows.append((int(b.get("case", 0)), float(b["amplitude"]), float(b.get("mean", 0.0)), float(b["cycles"])))
         if any(r[0] < 0 or not r[1] > 0.0 or not r[3] > 0.0 or not math.isfinite(sum(r)) for r in rows):
             raise ValueError("amplitudes and cycles must be > 0 and cases >= 0")
@@ -66,17 +84,29 @@ class FatigueIndex(VonMises):
         """(elements, blocks): amplitudes s of the solid material, over the strength."""
         if ctx.U is None:
             raise ValueError("FatigueIndex needs U")
-        if getattr(ctx.physics, "solid_stress_offset", None) is not None:
-            raise ValueError("fatigue scales the stress of a load case; a thermal stress does not follow its amplitude")
+        own = getattr(ctx.physics, "solid_stress_offset", None)
+        if own is not None and None in self.pairs:
+            raise ValueError("fatigue scales the stress of a load case; a thermal stress does not follow its amplitude."
+                             " A block between: [null, case] goes from the cold part to the state of a load case and "
+                             "back")
         if max(b[0] for b in self.blocks) >= ctx.U.shape[1]:
             raise ValueError(f"a block names load case {max(b[0] for b in self.blocks)}, there are {ctx.U.shape[1]}")
         s = centroid_stress(self.domain, ctx.U, self.nu, self._modulus(ctx), self.elements)
+        if own is not None:
+            s = s - own(ctx.U, self._modulus(ctx), self.elements)
         V, floor = torch.as_tensor(self._V, dtype=s.dtype), (self.eps * self.sigma_lim) ** 2
         vm = torch.sqrt(torch.einsum("evc,vw,ewc->ec", s, V, s) + floor)
         first = s[:, :self.domain.dim].sum(dim=1)
         alpha = 3.0 * self.ratio - math.sqrt(3.0)
         out = []
-        for case, a, mean, _ in self.blocks:
+        for (case, a, mean, _), pair in zip(self.blocks, self.pairs, strict=True):
+            if pair is not None:
+                lo, hi = (torch.zeros_like(s[:, :, 0]) if c is None else s[:, :, c] for c in pair)
+                d, m1 = (hi - lo) / 2.0, (hi + lo)[:, :self.domain.dim].sum(dim=1) / 2.0
+                of = torch.sqrt(torch.einsum("ev,vw,ew->e", d, V, d) + floor)
+                p = (torch.sqrt(d[:, :self.domain.dim].sum(dim=1) ** 2 + floor) + m1) / 3.0
+                out.append((of / math.sqrt(3.0) + alpha * p) / self.ratio)
+                continue
             p = (a * torch.sqrt(first[:, case] ** 2 + floor) + mean * first[:, case]) / 3.0
             out.append((a * vm[:, case] / math.sqrt(3.0) + alpha * p) / self.ratio)
         return torch.clamp(torch.stack(out, dim=1), min=self.eps * self.sigma_lim) / self.sigma_lim

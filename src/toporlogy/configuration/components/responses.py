@@ -206,7 +206,9 @@ def register_responses() -> None:
                 torsion_ratio: float = 0.5773502691896258, repeats: float = 1.0, aggregate: str = "pnorm",
                 parameter: float = 8.0, q: float = 0.5, adaptive: float | None = 0.5, exclude: Any = None) -> Any:
         """Fatigue under a programme of blocks [{amplitude, cycles, mean: 0, case: 0}, ...]: the stress of load case
-        times mean plus amplitude, one block after the other. strength: amplitude in fully reversed tension that is
+        times mean plus amplitude, one block after the other; or {between: [i, j], cycles}: to and fro between the
+        states of two load cases, null for the part at rest (cold and without loads). A heated part (thermomechanical,
+        thermoelastic) takes the second kind only. strength: amplitude in fully reversed tension that is
         borne life cycles, k: exponent of the S-N line, torsion_ratio: limit in torsion over the one in tension
         (1/sqrt(3): von Mises without mean stress). The value is damage^(1/k) of one programme, aggregated over the
         elements as for stress; the upper default repeats^(-1/k) asks for that many programmes
@@ -242,7 +244,8 @@ def register_responses() -> None:
         stays fixed while `case` is scaled); with load_factor the constraint lambda_1 >= load_factor is this
         response <= 1 / load_factor (default upper and scale). exclude: shapes whose elements carry no stress
         stiffness (ends of clamped patches, re-entrant corners, point loads: singular stresses localise the mode
-        there). Plain elasticity physics with the direct solver only."""
+        there). Plain elasticity physics with the direct solver, thermoelastic and thermomechanical: there the factor
+        multiplies the loads and the temperature difference together."""
         from toporlogy.optimization.buckling import BucklingKS
         mask = None if not exclude else _region_mask(exclude, ctx.domain)
         r = BucklingKS(n_modes, rho, case, penal_g, scale, E0=ctx.material["E0"], preload_case=preload_case,
