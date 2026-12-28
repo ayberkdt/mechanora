@@ -41,14 +41,19 @@ Schema (minimal scope; defaults in brackets):
                                    # name *required* (one list with the case names); F_both = sum factor * F_case;
                                    # the cases must share one support set; weight [1.0] enters the compliance
     chain: [{type: density_filter, rmin: 0.125}]    # *required*; rmin in LENGTH units (the grid path: elements);
-                                                    # embed / passive added at the ends if absent
+                                                    # embed / passive added at the ends if absent. by_volume [false]:
+                                                    # cells count by their size (for cells of different sizes);
+                                                    # {type: heaviside_projection, beta: 1, eta: 0.5} after it
+    robust: null                   # [null] {min_solid, min_void, ...} of the grid path; min_solid sets rmin
+    schedule: null                 # [null] {type: beta_continuation, ...} | {type: robust_continuation, ...}
     interpolation: simp            # [simp] penal, emin_ratio as on the grid path
     objective: compliance          # [compliance] | volume | stress | buckling | {type: maximize, response:
                                    # min_eigenvalue_ks}; compliance: weights null = the load-case weights
     constraints: [{response: volume, upper: 0.4}]   # volume -> MeshVolume (cell-volume weighted); compliance; stress
                                    # (sigma_lim, criterion von_mises | tresca, aggregate, parameter, q, adaptive,
                                    # cases, exclude: shapes, by the centres of the cells); buckling (load_factor,
-                                   # preload_case, ...; one support set); min_frequency (f_min, ...; physics modal).
+                                   # preload_case, ...; one support set); min_frequency (f_min, ...; physics modal);
+                                   # objective robust_compliance with constraint dilated_volume (see robust).
                                    # Parameters and default bounds are those of the grid path
                                    # (docs/foundations/prereg/SC7_mesh_yaml.md)
     optimizer: mma                 # [mma] | gcmma
@@ -57,8 +62,15 @@ Schema (minimal scope; defaults in brackets):
     post: [{type: vtu, name: result}]               # [[]] <name>.vtu: the mesh cells (VTK triangle, quad, tetra,
                                                     # hexahedron) with cell data xphys and E, point data
                                                     # displacement_<case> (n, 3; z = 0 in 2-D)
+      - {type: returned_part, name: part, level: null, degree: 2, pieces: largest, within: 0.02, pitch: null}
+                                                    # the outline of the design as a mesh of its own (<name>.msh) and
+                                                    # its numbers (toporlogy.configuration.mesh_post): level of the
+                                                    # filtered field [null: the projection's threshold] or volume;
+                                                    # degree 1 | 2 of its cells; pieces largest | all | one; within:
+                                                    # how far a limit may be missed; pitch: cells of the picture on
+                                                    # which walls and gaps are measured [null: with robust.min_solid]
 
-Anything else (``robust``, ``connectivity``, ``schedule``, other ``post`` steps, ``units``, other links, responses,
+Anything else (``connectivity``, other ``post`` steps, ``units``, other links, responses,
 objectives, optimizers, physics or interpolations, ``material`` orthotropic / strength / phases / catalog,
 ``run.start`` / ``checkpoint_every`` / ``move_beta_ref``) is a :class:`ConfigError` that names the key and says the
 mesh path does not support it yet; a top-level ``loads`` list is refused with a pointer to ``load_cases``
@@ -106,24 +118,28 @@ import numpy as np
 from toporlogy.configuration.build import Setup, _constraint, _resultant
 from toporlogy.configuration.drawings import SIDES, read_outline
 from toporlogy.configuration.registry import BuildContext, ConfigError, Param, REGISTRY, join, normalise_name, suggest
-from toporlogy.configuration.resolve import _list, _section
-from toporlogy.configuration.schema import _CASE, _COMBINATION, _CONSTRAINT, _OUTPUT, _RUN
+from toporlogy.configuration.resolve import _list, _robust_settings, _section
+from toporlogy.configuration.schema import _CASE, _COMBINATION, _CONSTRAINT, _OUTPUT, _ROBUST, _RUN
 
 __all__ = ["is_mesh_config", "resolve_mesh", "build_mesh", "MESH_KEYS"]
 
-MESH_KEYS = ("name", "domain", "material", "physics", "supports", "load_cases", "combinations", "chain",
-             "interpolation", "objective", "constraints", "optimizer", "run", "output", "post", "provenance",
-             "schema_version", "units")
+MESH_KEYS = ("name", "domain", "material", "physics", "supports", "load_cases", "combinations", "chain", "robust",
+             "interpolation", "objective", "constraints", "optimizer", "schedule", "run", "output", "post",
+             "provenance", "schema_version", "units")
 _DISTRIBUTE = ("nodes", "traction")
 _PLANES = ("stress", "strain")
 _ELEMENTS = {"rectangle": ("Q4", "T3"), "box": ("H8", "T4"), "drawing": ("T3", "T6", "Q4", "Q9"),
              "file": ("T3", "T6", "Q4", "Q9", "T4", "T10", "H8")}
 # what a study may ask for: (mesh path, shell path)
-_OBJECTIVES = {"mesh": ("compliance", "volume", "stress", "buckling", "maximize"), "shell": ("compliance",)}
-_LIMITED = {"mesh": ("volume", "compliance", "stress", "buckling", "min_frequency"), "shell": ("volume",)}
+_OBJECTIVES = {"mesh": ("compliance", "volume", "stress", "buckling", "maximize", "robust_compliance"),
+               "shell": ("compliance",)}
+_LIMITED = {"mesh": ("volume", "compliance", "stress", "buckling", "min_frequency", "dilated_volume"),
+            "shell": ("volume",)}
+_SCHEDULES = ("beta_continuation", "robust_continuation")
 _OPTIMIZERS = {"mesh": ("mma", "gcmma"), "shell": ("mma",)}
 _MODAL = ("n_modes", "sigma", "tol", "rhomin_ratio", "cluster_tol", "repeated")
-_RESPONSE_KEYS = {"compliance": ("weights",), "volume": (), "maximize": ("response",),
+_RESPONSE_KEYS = {"compliance": ("weights",), "volume": (), "maximize": ("response",), "dilated_volume": (),
+                  "robust_compliance": ("realisations", "aggregate", "rho", "p", "scale", "weights"),
                   "stress": ("sigma_lim", "criterion", "aggregate", "parameter", "q", "adaptive", "exclude", "cases"),
                   "buckling": ("load_factor", "n_modes", "rho", "case", "penal_g", "scale", "preload_case", "exclude"),
                   "min_frequency": ("f_min", "n_modes", "rho", "E_unit", "rho_unit", "length_unit")}
@@ -439,15 +455,42 @@ def _resolve_loads(raw: Any, path: str, dim: int, errors: list[tuple[str, str]],
     return out
 
 
-def _resolve_post(raw: Any, errors: list[tuple[str, str]]) -> list[dict[str, Any]]:
+_PART = {"type": Param("type", "returned_part", str), "name": Param("name", "part", str),
+         "level": Param("level", None, None, nullable=True), "degree": Param("degree", 2, int),
+         "pieces": Param("pieces", "largest", str), "within": Param("within", 0.02, float),
+         "pitch": Param("pitch", None, float, nullable=True)}
+
+
+def _resolve_part(spec: dict[str, Any], p: str, errors: list[tuple[str, str]]) -> dict[str, Any]:
+    q = _section(spec, _PART, p, errors, "returned_part")
+    q["type"] = "returned_part"
+    v = q.get("level")
+    if v not in (None, "volume") and not (isinstance(v, int | float) and 0.0 < float(v) < 1.0):
+        errors.append((join(p, "level"), f"between 0 and 1, or volume, got {v!r}"))
+    if q.get("degree") not in (1, 2):
+        errors.append((join(p, "degree"), f"1 or 2, got {q.get('degree')!r}"))
+    if q.get("pieces") not in ("largest", "all", "one"):
+        errors.append((join(p, "pieces"), f"largest, all or one, got {q.get('pieces')!r}"))
+    for k in ("within", "pitch"):
+        if q.get(k) is not None and not q[k] > 0.0:
+            errors.append((join(p, k), f"must be > 0, got {q[k]}"))
+    if not q.get("name") or any(c in str(q["name"]) for c in "/\\:"):
+        errors.append((join(p, "name"), f"a file name without a folder (mesh path), got {q.get('name')!r}"))
+    return q
+
+
+def _resolve_post(raw: Any, errors: list[tuple[str, str]], kind: str = "mesh") -> list[dict[str, Any]]:
     out = []
     for i, s in enumerate(_list(raw, "post", errors)):
         p = join("post", i)
         spec = {"type": s} if isinstance(s, str) else s
         t = normalise_name(str(spec.get("type", ""))) if isinstance(spec, dict) else ""
+        if t == "returned_part" and kind == "mesh":
+            out.append(_resolve_part(spec, p, errors))
+            continue
         if t != "vtu":
             _not_yet(errors, p, f"post step {spec.get('type') if isinstance(spec, dict) else s!r} (mesh path post "
-                                "steps: vtu)")
+                                f"steps: vtu{', returned_part' if kind == 'mesh' else ''})")
             continue
         for k in sorted(set(spec) - {"type", "name"}):
             _not_yet(errors, join(p, k), f"vtu parameter {k} (mesh path vtu parameters: name)")
@@ -458,7 +501,9 @@ def _resolve_post(raw: Any, errors: list[tuple[str, str]]) -> list[dict[str, Any
     return out
 
 
-def _resolve_chain(raw: Any, errors: list[tuple[str, str]]) -> list[dict[str, Any]]:
+def _resolve_chain(raw: Any, errors: list[tuple[str, str]], kind: str = "mesh", rmin_of: float | None = None
+                   ) -> list[dict[str, Any]]:
+    """``rmin_of``: radius that ``robust.min_solid`` asks for."""
     if raw is None:
         errors.append(("chain", "required on the mesh path: [{type: density_filter, rmin: <length>}] (rmin is a "
                                 "length here, so there is no default)"))
@@ -473,8 +518,14 @@ def _resolve_chain(raw: Any, errors: list[tuple[str, str]]) -> list[dict[str, An
                 _not_yet(errors, p, f"parameters of link {t}")
             links.append({"type": t})
         elif t == "density_filter":
-            for k in set(spec) - {"type", "rmin"}:
-                errors.append((join(p, k), "unknown parameter of the mesh density_filter (parameters: rmin)"))
+            for k in set(spec) - {"type", "rmin", "by_volume"}:
+                errors.append((join(p, k), "unknown parameter of the mesh density_filter (parameters: rmin, "
+                                           "by_volume)"))
+            by = spec.get("by_volume", False)
+            if not isinstance(by, bool):
+                errors.append((join(p, "by_volume"), f"true or false, got {by!r}"))
+            if rmin_of is not None and spec.get("rmin") is None:
+                spec = {**spec, "rmin": rmin_of}
             try:
                 rmin = float(spec["rmin"])
             except KeyError:
@@ -486,10 +537,18 @@ def _resolve_chain(raw: Any, errors: list[tuple[str, str]]) -> list[dict[str, An
                 continue
             if not (math.isfinite(rmin) and rmin > 0):
                 errors.append((join(p, "rmin"), f"must be a length > 0, got {rmin}"))
-            links.append({"type": "density_filter", "rmin": rmin})
+            if rmin_of is not None and abs(rmin - rmin_of) > 1e-9 * rmin_of:
+                errors.append((join(p, "rmin"), f"robust.min_solid sets rmin = {rmin_of:.6g}; remove rmin here or "
+                                                "min_solid in the robust block"))
+            links.append({"type": "density_filter", "rmin": rmin, **({"by_volume": True} if by is True else {})})
+        elif t == "heaviside_projection" and kind == "mesh":
+            res = REGISTRY.resolve("link", spec, p, errors)
+            if res is not None:
+                links.append(res)
         else:
             _not_yet(errors, join(p, "type"), f"chain link {spec.get('type') if isinstance(spec, dict) else lk!r} "
-                                              "(mesh path links: embed, density_filter, passive)")
+                                              f"(mesh path links: embed, density_filter, "
+                                              f"{'heaviside_projection, ' if kind == 'mesh' else ''}passive)")
     kinds = [lk["type"] for lk in links]
     if "embed" in kinds[1:] or kinds.count("embed") > 1:
         errors.append(("chain", "embed must be the first link (once)"))
@@ -500,6 +559,30 @@ def _resolve_chain(raw: Any, errors: list[tuple[str, str]]) -> list[dict[str, An
     if "passive" not in kinds:
         links.append({"type": "passive"})
     return links
+
+
+def _resolve_robust(raw: Any, dim: int, errors: list[tuple[str, str]]) -> tuple[dict[str, Any] | None, float | None]:
+    """The section ``robust`` of the grid path, and the filter radius (a length) that its ``min_solid`` asks for."""
+    if raw is None:
+        return None, None
+    rb = _section(raw, _ROBUST, "robust", errors, "robust")
+    if rb.get("min_solid") is None:
+        if rb.get("min_void") is not None:
+            errors.append(("robust.min_void", "needs min_solid as well"))
+        return rb, None
+    for k in ("eta_e", "eta_d"):
+        if rb.get(k) is not None:
+            errors.append((join("robust", k), "give min_solid / min_void or eta_e / eta_d, not both"))
+    try:
+        return rb, _robust_radius(rb, dim)["R"]
+    except (ValueError, TypeError) as e:
+        errors.append(("robust", str(e)))
+        return rb, None
+
+
+def _robust_radius(rb: dict[str, Any], dim: int) -> dict[str, float]:
+    """Thresholds and radius for a cone that many cells sample (the mesh has no one cell size)."""
+    return _robust_settings(rb, max(float(rb["min_solid"]), float(rb.get("min_void") or 0.0)) / 24.0, dim)
 
 
 def _resolve_component(kind: str, raw: Any, path: str, allowed: tuple[str, ...], errors: list[tuple[str, str]]) -> Any:
@@ -618,7 +701,17 @@ def resolve_mesh(raw: dict[str, Any]) -> dict[str, Any]:
                                          lambda v, p, e: _resolve_supports(v, dim, e, p, names)) \
             if "load_cases" in raw and not blind else []
     r["combinations"] = _resolve_combinations(raw.get("combinations"), [c["name"] for c in r["load_cases"]], errors)
-    r["chain"] = _resolve_chain(raw.get("chain"), errors)
+    radius = None
+    if kind == "mesh":
+        rb, radius = _resolve_robust(raw.get("robust"), dim, errors)
+        if rb is not None:
+            r["robust"] = rb
+    elif raw.get("robust") is not None:
+        _not_yet(errors, "robust")
+    r["chain"] = _resolve_chain(raw.get("chain"), errors, kind, radius)
+    if r.get("robust") is not None and not any(lk["type"] == "heaviside_projection" for lk in r["chain"]):
+        r["chain"].insert(len(r["chain"]) - 1, REGISTRY.resolve("link", {
+            "type": "heaviside_projection", "eta": r["robust"].get("eta_i") or 0.5}, "chain", errors))
     r["interpolation"] = _resolve_component("interpolation", raw.get("interpolation", "simp"), "interpolation",
                                             ("simp",), errors)
     r["objective"] = _resolve_component("response", raw.get("objective", "compliance"), "objective",
@@ -638,8 +731,15 @@ def resolve_mesh(raw: dict[str, Any]) -> dict[str, Any]:
     if run.get("tol", 1) < 0:
         errors.append(("run.tol", "must be >= 0"))
     r["output"] = _section(raw.get("output"), _OUTPUT, "output", errors, "output")
-    r["post"] = _resolve_post(raw.get("post", []), errors)
-    r["schedule"] = None                                 # what the CLI reads of a grid config, here always none
+    r["post"] = _resolve_post(raw.get("post", []), errors, kind)
+    r["schedule"] = None
+    if raw.get("schedule") not in (None, "none"):
+        if kind == "mesh":
+            r["schedule"] = _resolve_component("schedule", raw["schedule"], "schedule", _SCHEDULES, errors)
+            if not any(lk["type"] == "heaviside_projection" for lk in r["chain"]):
+                errors.append(("schedule", "a continuation of the projection needs a heaviside_projection link"))
+        else:
+            _not_yet(errors, "schedule")
     if "provenance" in raw:
         r["provenance"] = raw["provenance"]
     if errors:
@@ -817,6 +917,8 @@ def _resolve_shell_loads(raw: Any, path: str, sets: tuple[str, ...],
 # ============================================================================================== build
 def _mesh(dom: dict[str, Any]) -> Any:
     from toporlogy.fem.mesh import box, perturb, rectangle
+    if dom["generator"] == "given":                                          # a returned part, never from a file
+        return dom["mesh"]
     if dom["generator"] == "file":
         from toporlogy.fem.mesh.files import read_mesh
         return read_mesh(dom["path"], dom["scale"])
@@ -1043,7 +1145,7 @@ def _finish(r: dict[str, Any], d: Any, physics: Any, F: np.ndarray, fixed: np.nd
     """The part both branches share: chain, interpolation, objective, constraints, optimizer, Study, Setup.
     ``per_node``: DOFs per node of F, ``nforce``: how many of them are force components (the resultant); ``extra``: what
     the components of this path read (``mesh_D``: the unit-modulus stiffness)."""
-    from toporlogy.design.chain import Chain, Embed, Passive
+    from toporlogy.design.chain import Chain, Embed, HeavisideProjection, Passive
     from toporlogy.optimization.mesh_study import MeshFilterLink, MeshVolume
     from toporlogy.optimization.study import Study
 
@@ -1054,9 +1156,11 @@ def _finish(r: dict[str, Any], d: Any, physics: Any, F: np.ndarray, fixed: np.nd
             links.append(Embed(d))
         elif lk["type"] == "passive":
             links.append(Passive(d))
+        elif lk["type"] == "heaviside_projection":
+            links.append(HeavisideProjection(lk["beta"], lk["eta"]))
         else:
             try:
-                links.append(MeshFilterLink(d, lk["rmin"]))
+                links.append(MeshFilterLink(d, lk["rmin"], lk.get("by_volume", False)))
             except ValueError as e:
                 raise ConfigError(f"link density_filter: {e}", join("chain", i)) from None
     chain = Chain(links)
@@ -1065,6 +1169,17 @@ def _finish(r: dict[str, Any], d: Any, physics: Any, F: np.ndarray, fixed: np.nd
     ctx = BuildContext(config=r, domain=d, material=dict(m), run=dict(r["run"]), n_cases=F.shape[1],
                        case_weights=weights, physics=physics, chain=chain, links=links, fixed=fixed)
     ctx.extra.update(extra or {})
+    info: dict[str, Any] = {"notes": notes}
+    rb = r.get("robust")
+    if rb is not None:
+        from toporlogy.optimization.robust import RobustSet
+        s = _robust_radius(rb, d.dim) if rb.get("min_solid") is not None else {
+            "eta_e": 0.75 if rb.get("eta_e") is None else rb["eta_e"], "eta_d": rb.get("eta_d")}
+        try:
+            ctx.robust = RobustSet(s["eta_e"], s["eta_d"], rb.get("eta_i"), rb.get("beta"))
+        except ValueError as e:
+            raise ConfigError(str(e), "robust") from None
+        info["robust"] = {k: float(v) for k, v in s.items() if v is not None and k != "rmin"}
     ctx.interp = REGISTRY.build("interpolation", r["interpolation"], ctx, "interpolation")
 
     def response(spec: dict[str, Any], path: str) -> Any:
@@ -1082,7 +1197,8 @@ def _finish(r: dict[str, Any], d: Any, physics: Any, F: np.ndarray, fixed: np.nd
     if not constraints and getattr(optimizer, "min_constraints", 1) > 0:
         raise ConfigError(f"optimizer {r['optimizer']['type']} needs at least one constraint", "constraints")
     try:
-        study = Study(d, physics, F, chain, ctx.interp, objective, constraints, optimizer, None)
+        schedule = REGISTRY.build("schedule", r["schedule"], ctx, "schedule") if r.get("schedule") else None
+        study = Study(d, physics, F, chain, ctx.interp, objective, constraints, optimizer, schedule)
     except ValueError as e:
         raise ConfigError(str(e), "constraints" if "constraint" in str(e) else "") from e
     study.config = r
@@ -1092,8 +1208,14 @@ def _finish(r: dict[str, Any], d: Any, physics: Any, F: np.ndarray, fixed: np.nd
         cases.append({"name": case["name"], "weight": weights[c],
                       "resultant": _resultant(Fn[:, :nforce].ravel(), nforce),
                       "n_nodes": int(np.any(Fn != 0, axis=1).sum()), "combination": c >= len(r["load_cases"])})
-    post = [(p["type"], _vtu_step(p["name"])) for p in r["post"]]
-    return Setup(study, r, fixed, cases, cnames, post, warnings, None, None, {}, {"notes": notes})
+    post = []
+    for p in r["post"]:
+        if p["type"] == "returned_part":
+            from toporlogy.configuration.mesh_post import returned_part_step
+            post.append((p["type"], returned_part_step(p, r)))
+        else:
+            post.append((p["type"], _vtu_step(p["name"])))
+    return Setup(study, r, fixed, cases, cnames, post, warnings, None, None, {}, info)
 
 
 def _vtu_step(name: str) -> Any:

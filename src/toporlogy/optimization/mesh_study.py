@@ -90,11 +90,12 @@ class MeshDomain:
 
 class MeshFilterLink(torch.nn.Module):
     """Chain link x̃ = H x / Hs of :class:`~toporlogy.optimization.mesh_topology.MeshDensityFilter` on the domain's
-    ``centroids`` (``rmin`` in length units); autograd backward Hᵀ g."""
+    ``centroids`` (``rmin`` in length units); autograd backward Hᵀ g. ``by_volume``: cells count by their size."""
 
-    def __init__(self, domain: _Cells, rmin: float) -> None:
+    def __init__(self, domain: _Cells, rmin: float, by_volume: bool = False) -> None:
         super().__init__()
-        self.filter = MeshDensityFilter(domain.centroids, rmin)
+        self.by_volume = bool(by_volume)
+        self.filter = MeshDensityFilter(domain.centroids, rmin, domain.cell_volume if by_volume else None)
         self._H, self._Ht = self.filter.matrix, self.filter.matrix.T.tocsr()
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:

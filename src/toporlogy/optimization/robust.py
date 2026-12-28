@@ -48,6 +48,11 @@ iterations; ``measure_lengthscale(..., smooth=0.5, margin=b)``): solid_min 4.64,
 in a few re-entrant corners where members join (37 of 18 818 fine void cells below b − 1), i.e. those corners are
 rounded with radius ≈ 1.35 h instead of b/2 = 2 h. Verify a design with ``smooth ≈ 0.5`` (removes staircase teeth)
 and a ``margin`` at free faces.
+
+On a general mesh (:class:`~toporlogy.optimization.mesh_study.MeshDomain`) the same realisations are built from the
+field after its :class:`~toporlogy.optimization.mesh_study.MeshFilterLink`, and volumes count the cells by their size.
+There the radius is a length: :func:`robust_chain_settings` with an ``h`` that is small against the wanted size gives
+``R`` for a cone that many cells sample.
 """
 from __future__ import annotations
 
@@ -58,10 +63,11 @@ from typing import Any
 import numpy as np
 import torch
 
-from toporlogy.core.domain import require_grid
+from toporlogy.core.domain import is_grid, require_grid
 from toporlogy.references import cite
 from toporlogy.design.chain import Chain, DensityFilter, HeavisideProjection, Passive, no_negative_rounding
 from toporlogy.optimizers.schedule import Schedule
+from toporlogy.optimization.mesh_study import MeshDomain, MeshFilterLink, MeshVolume
 from toporlogy.optimization.responses import Compliance, EvalContext, Meaning, Response, Volume, meaning_of_parts
 from toporlogy.optimization.study import Constraint
 
@@ -80,6 +86,12 @@ def project(xt: torch.Tensor, beta: float, eta: float) -> torch.Tensor:
 
 
 # ============================================================================================ sizes and thresholds
+def _filtered(ctx: EvalContext) -> torch.Tensor:
+    """x̃, the field after the density filter of a grid or of a mesh."""
+    mesh = ctx.chain is not None and ctx.chain.find(MeshFilterLink) is not None
+    return ctx.field_after(MeshFilterLink if mesh else DensityFilter)
+
+
 @cite("qian_sigmund_2013", note="Eq. (29), 1-D hat filter (ported from aerokit.optimization.projection)")
 def min_size_ratio(eta_e: float) -> float:
     """Blueprint minimum member width over filter radius, b/R, for the eroded threshold η_e ∈ [0.5, 1] (1-D hat)."""
@@ -276,7 +288,8 @@ class RobustSet:
         """``{"xphys", "E", "U"}`` of one realisation (U only when ``need_u``); cached in ``ctx.extra``."""
         if name not in REALISATIONS:
             raise ValueError(f"realisation: one of {REALISATIONS}")
-        require_grid(ctx.domain, "RobustSet")
+        if not isinstance(ctx.domain, MeshDomain):
+            require_grid(ctx.domain, "RobustSet")
         extra: dict[Any, Any] = ctx.extra                  # keyed by ("robust", id) tuples as well
         cache = extra.setdefault(("robust", id(self)), {})
         st = cache.get(name)
@@ -288,7 +301,7 @@ class RobustSet:
                 xr, E, U = ctx.xphys, ctx.E, ctx.U                 # the study's x̄ is this realisation
             else:
                 d = ctx.domain
-                xt = ctx.field_after(DensityFilter)
+                xt = _filtered(ctx)
                 xr = project(xt, beta, eta)
                 keep = torch.as_tensor(d.keep, device=xr.device)
                 off = torch.as_tensor(d.void | ~d.active, device=xr.device)
@@ -406,11 +419,14 @@ class RealisationVolume(Volume):
         self.name = name or f"volume_{realisation}"
         self.last: dict[str, float] = {}
 
+    def _of(self, ctx: EvalContext) -> torch.Tensor:
+        return super().__call__(ctx) if is_grid(ctx.domain) else MeshVolume(ctx.domain)(ctx)
+
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
-        v = super().__call__(self.robust.context(ctx, self.realisation))
+        v = self._of(self.robust.context(ctx, self.realisation))
         if torch.is_grad_enabled():
             with torch.no_grad():
-                vi = super().__call__(self.robust.context(ctx, "intermediate"))
+                vi = self._of(self.robust.context(ctx, "intermediate"))
             self.last = {self.realisation: float(v), "intermediate": float(vi)}
         return v
 
