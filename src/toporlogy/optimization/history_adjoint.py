@@ -195,6 +195,8 @@ class SolvedHistory:
             raise DerivativeUnavailable(f"{model.name}: gradients of a history are written for small-strain laws")
         if problem.thin is not None:
             raise DerivativeUnavailable("gradients of a history are not written for thin cells")
+        if problem.between is not None:
+            raise DerivativeUnavailable("gradients of a history are not written for layers that slide on each other")
         if derivative_method(model) == "differences" and not differences:
             raise DerivativeUnavailable(f"{model.name} offers no exact derivative of its update; differences=True "
                                         "takes it by differences")

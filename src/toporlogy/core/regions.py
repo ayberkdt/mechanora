@@ -44,6 +44,7 @@ class MaterialRegions:
                     raise ValueError(f"MaterialRegions: the state field {f!r} has the shapes {shapes[f]} and "
                                      f"{v.shape[1:]} in two laws")
         self.shapes, self.state_fields = shapes, tuple(shapes)
+        self.viscosity = max(float(getattr(m, "viscosity", 0.0)) for m in self.laws)         # see HistoryProblem.follow
 
     @classmethod
     def of_cells(cls, laws: Sequence[Any], cell_region: Any, points_per_cell: int) -> MaterialRegions:

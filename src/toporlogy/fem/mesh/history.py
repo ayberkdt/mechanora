@@ -78,6 +78,10 @@ inadmissible deformation (det F ≤ 0 at a point) is a ``ConstitutiveFailure`` a
 u0))`` solves for the unknowns z of u = T z + u0, so that linear equations between displacements (a tie, a rigid face,
 an oblique guide) hold in every iterate; T stays the same through a history, u0 may change. ``extra`` further unknowns
 belong to no node (the motion of a rigid face) and ``added`` is a constant stiffness on all of them (springs).
+``between`` is something else that carries forces between the nodes and has a state of its own, such as the faces
+between the layers of a laminate (:class:`~toporlogy.fem.mesh.laminate_layers.SlidingFaces`): ``forces(u, dt)`` returns
+the forces, their derivative and the new state, which :meth:`HistoryProblem.step` and :meth:`HistoryProblem.follow`
+give back with ``keep(state)`` when a step is accepted.
 ``followers`` are pressures that stay normal to their faces while these turn and stretch, with their tangent, which is
 not symmetric where the edge of the face is free. ``free_strain`` (points, dim or 3; or points, 3, 3) is what the
 material does without a stress, such as thermal expansion: it is taken from the strain before a small-strain law sees
@@ -295,7 +299,7 @@ class _StepProblem:
         self.hp, self.step, self.f, self.on = hp, step, f, on
         self.energy, self.cost, self.tol, self.followers, self.free_strain = energy, cost, tol, followers, free_strain
         self.conservative = energy and bool(getattr(hp.model, "conservative", False)) and not followers and \
-            free_strain is None and hp.added is None
+            free_strain is None and hp.added is None and hp.between is None
         self.scale = max(float(np.abs(f).max(initial=0.0)), hp.floor, 1e-300)
 
     def linearize(self, x: np.ndarray) -> Linearization:
@@ -316,6 +320,10 @@ class _StepProblem:
             fint = np.concatenate([fint, np.zeros(hp.extra)])
         if hp.added is not None:
             fint = fint + hp.added @ u
+        beside = None
+        if hp.between is not None:
+            beside = hp.between.forces(u[:hp.ndof], self.step.dt)
+            fint[:hp.ndof] += beside[0]
         f, turned = self.f, None
         if self.followers:
             push, turned = follower_loads(hp.mesh, u[:hp.ndof], self.followers, hp.thickness)
@@ -324,7 +332,7 @@ class _StepProblem:
         pi = None
         if self.conservative and r.energy is not None:
             pi = float(np.sum(self.hp._dVs.reshape(-1) * r.energy)) - float(self.f @ u)
-        return Linearization(self.on.down(res), Ke, 0.0, pi, (u, r, fint, res, turned, f))
+        return Linearization(self.on.down(res), Ke, 0.0, pi, (u, r, fint, res, turned, f, beside))
 
     def _respond(self, u: np.ndarray) -> Any:
         return self.hp._evaluate(u, self.step, energy=self.energy, free_strain=self.free_strain)
@@ -352,11 +360,13 @@ class _StepProblem:
         lin.matrix = None
         if lin.aux[4] is not None:
             K = K - lin.aux[4]
+        if lin.aux[6] is not None:
+            K = K + lin.aux[6][1]
         if hp.extra:
             K.resize((hp.n_total, hp.n_total))
         if hp.added is not None:
             K = K + hp.added
-        if lin.aux[4] is not None or hp.added is not None:
+        if lin.aux[4] is not None or lin.aux[6] is not None or hp.added is not None:
             K = same_both_ways(K)
         self.cost.assembly_s += time.perf_counter() - t0
         return K
@@ -581,17 +591,22 @@ class _PathProblem:
         r = self.hp._evaluate(u, TimeStep(float(self.n), self.dt))
         t1 = time.perf_counter()
         fint, Ke = self.hp._internal(r, u)
+        beside = None if self.hp.between is None else self.hp.between.forces(u, self.dt)
+        if beside is not None:
+            fint = fint + beside[0]
         self.cost.material_s += t1 - t0
         self.cost.element_s += time.perf_counter() - t1
         self.cost.evaluations += 1
-        self.last = (x, r)
-        return Linearization((fint - lam * self.q)[self.free], Ke, float(np.abs(Ke).max()), None, {})
+        self.last = (x, r, beside)
+        return Linearization((fint - lam * self.q)[self.free], Ke, float(np.abs(Ke).max()), None, {"beside": beside})
 
     def solve(self, lin: Linearization, rhs: np.ndarray) -> np.ndarray:
         if "factor" not in lin.aux:
             t0 = time.perf_counter()
             K = self.hp.pattern.assemble(lin.matrix).tocsr()
             lin.matrix = None
+            if lin.aux["beside"] is not None:
+                K = same_both_ways(K + lin.aux["beside"][1])
             t1 = time.perf_counter()
             self.cost.assembly_s += t1 - t0
             try:
@@ -607,9 +622,11 @@ class _PathProblem:
         return np.asarray(x)
 
     def commit(self, x: np.ndarray, lam: float) -> None:
-        r = self.last[1]
+        _, r, beside = self.last
         self.hp.store.set_trial(r.trial_state)
         self.hp.store.commit()
+        if beside is not None:
+            self.hp.between.keep(beside[2])
         self.hp.u = self.full(x)
         self.n += 1
         self.hp.times.append(float(self.n))
@@ -815,6 +832,7 @@ class HistoryProblem:
         self.ne, self.nq = self.dV.shape
         self.extra, self.added, self.in_space = 0, None, False                      # module notes; set by the caller
         self.thin: ThinHistory | None = None                                              # the same: walls and shells
+        self.between: Any = None                                                    # the same: faces between layers
         self.floor = 0.0                                 # forces of the cells that cancel where no load is: a scale
         self.pattern = Pattern(self.cell_dofs, (self.ndof, self.ndof))
         self.min_ordered = smallest_ordered(solver)
@@ -832,6 +850,8 @@ class HistoryProblem:
         self.store = StateStore(self.model, self.ne * self.nq)
         if self.thin is not None:
             self.thin.reset()
+        if self.between is not None:
+            self.between.reset()
         self.u = np.zeros(self.n_total)
         self.times: list[float] = []
         self.n_rejected = 0
@@ -1123,7 +1143,11 @@ class HistoryProblem:
         is committed (used for tangent and convergence checks)."""
         u = np.asarray(u, float).reshape(self.ndof)
         fint, Ke = self._internal(self._evaluate(u, step), u)
-        return fint, self.pattern.assemble(Ke).tocsr()
+        K = self.pattern.assemble(Ke).tocsr()
+        if self.between is not None:
+            f, more, _ = self.between.forces(u, step.dt)
+            return fint + f, sp.csr_matrix(K + more)
+        return fint, K
 
     def factorize(self, K: Any, free: np.ndarray) -> Factorization:
         """Factorisation of the block of the global tangent ``K`` on the DOFs ``free``."""
@@ -1364,7 +1388,7 @@ class HistoryProblem:
         if rec.residuals[-1] > tol:
             rec.notes.append(f"accepted at the rounding level: the residual is {rec.residuals[-1]:.1e} of the largest "
                              f"force and {rec.backward_errors[-1]:.1e} of |K| |u|")
-        u, r, _, res, _, _ = out.lin.aux
+        u, r, _, res, _, _, _ = out.lin.aux
         outside = self._outside(u, r, step)
         policy = {"": self.on_outside, **{name: how for name, _, _, how in self.within}}
         if any(policy[x.of] == "stop" for x in outside):
@@ -1379,9 +1403,11 @@ class HistoryProblem:
                 rec: StepRecord, scale: float, cost: StepCost, negative: int | None, outside: tuple[Excess, ...]
                 ) -> StepResult:
         """Commit a state that is in equilibrium: the material, the displacements, the time, the last increment."""
-        u, r, fint, res, _, f = aux
+        u, r, fint, res, _, f, beside = aux
         self.store.set_trial(r.trial_state)
         self.store.commit()
+        if beside is not None:
+            self.between.keep(beside[2])
         if self.thin is not None:
             self.thin.keep(u)
         old = self._last

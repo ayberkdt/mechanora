@@ -92,3 +92,113 @@ ngsolve  NOT VERIFIED  no test of this backend was selected
 =========================== short test summary info ============================
 FAILED tests/toporlogy/test_ply_damage_compression.py::test_hc6_four_holes - ...
 1 failed, 6 deselected in 54.31s
+HC1 1200.0516182076747 199.67512500000004 1201.3000999999997 199.675125
+.HC2 stress, end displacement, energy over G [(np.float64(9.506882054625244e-05), np.float64(9.69318998471492e-06), 1.000409278324001), (np.float64(0.00017761913253966016), np.float64(1.9007148060991015e-05), 1.0010185576938055), (np.float64(0.0002859319033094216), np.float64(3.1111518523278555e-05), 1.0020634989398671)]
+.hole 6.4 mm, band 0.81, cells 0.4, length 6 d, grips 0 d, Gxc 106.3: 349.5 MPa, passed True , kinked 2.14 mm, 66 points, jumps 0, spent [0.0000e+00 4.4037e+01 2.9000e-02 3.1890e+00 2.2920e+00]
+hole 6.4 mm, band 0.81, cells 0.2, length 6 d, grips 0 d, Gxc 106.3: 349.3 MPa, passed True , kinked 1.84 mm, 67 points, jumps 0, spent [0.0000e+00 4.4673e+01 3.0000e-02 3.2550e+00 2.3380e+00]
+HC3 349.49445231906236 349.2635676024355 measured 351
+.hole 6.4 mm, band 0.81, cells 0.4, length 12 d, grips 0 d, Gxc 106.3: 363.3 MPa, passed True , kinked 2.14 mm, 67 points, jumps 0, spent [0.0000e+00 4.8799e+01 3.1000e-02 3.4530e+00 2.4650e+00]
+xhole 6.4 mm, band 0.81, cells 0.4, length 6 d, grips 0.5 d, Gxc 106.3: 358.8 MPa, passed True , kinked 2.14 mm, 69 points, jumps 0, spent [0.0000e+00 5.3825e+01 3.4000e-02 3.8050e+00 2.6950e+00]
+hole 6.4 mm, band 0.81, cells 0.2, length 6 d, grips 0.5 d, Gxc 106.3: 358.6 MPa, passed True , kinked 2.12 mm, 69 points, jumps 0, spent [0.0000e+00 5.3098e+01 3.5000e-02 3.7550e+00 2.6690e+00]
+hole 6.4 mm, band 0.81, cells 0.2, length 12 d, grips 0.5 d, Gxc 106.3: 361.2 MPa, passed True , kinked 2.12 mm, 68 points, jumps 0, spent [0.0000e+00 4.9399e+01 3.2000e-02 3.5020e+00 2.5020e+00]
+HC9 358.7534928374968 358.61574898296357 361.2465032418717
+.hole 6.4 mm, band 0.41, cells 0.2, length 6 d, grips 0 d, Gxc 106.3: 357.7 MPa, passed True , kinked 1.57 mm, 53 points, jumps 0, spent [0.0000e+00 3.6029e+01 1.2000e-02 1.7020e+00 1.2890e+00]
+hole 6.4 mm, band 0.81, cells 0.2, length 6 d, grips 0 d, Gxc 106.3: 349.3 MPa, passed True , kinked 1.84 mm, 67 points, jumps 0, spent [0.0000e+00 4.4673e+01 3.0000e-02 3.2550e+00 2.3380e+00]
+hole 6.4 mm, band 1.63, cells 0.2, length 6 d, grips 0 d, Gxc 106.3: 347.9 MPa, passed True , kinked 2.74 mm, 82 points, jumps 0, spent [0.0000e+00 5.7248e+01 5.1000e-02 5.1090e+00 3.9440e+00]
+HC4 {0.5: 357.655267781565, 1.0: 349.2635676024355, 2.0: 347.90583237089305}
+.HC5 strength 590.8611795029824 strain 0.024765575778788938 measured 675
+xhole 3.2 mm, band 0.81, cells 0.2, length 6 d, grips 0 d, Gxc 106.3: 386.4 MPa, passed True , kinked 1.85 mm, 61 points, jumps 0, spent [0.0000e+00 3.5233e+01 2.9000e-02 2.4730e+00 1.8640e+00]
+hole 12.7 mm, band 0.81, cells 0.2, length 6 d, grips 0 d, Gxc 106.3: 329.3 MPa, passed True , kinked 2.19 mm, 55 points, jumps 0, spent [0.0000e+00 4.3092e+01 2.2000e-02 2.3010e+00 2.0580e+00]
+hole 25.4 mm, band 0.81, cells 0.2, length 6 d, grips 0 d, Gxc 106.3: 324.6 MPa, passed True , kinked 3.48 mm, 107 points, jumps 13, spent [0.00000e+00 5.55097e+02 2.00000e-03 3.63490e+01 2.05940e+01]
+HC6 {3.2: 0.019435932396464572, 6.4: -0.004947100847762065, 12.7: 0.09781623004244122, 25.4: 0.1387994475369685}
+xhole 3.2 mm, band 0.81, cells 0.2, length 6 d, grips 0.5 d, Gxc 51.9: 350.6 MPa, passed True , kinked 1.58 mm, 43 points, jumps 0, spent [0.0000e+00 1.6106e+01 1.5000e-02 1.5260e+00 1.2670e+00]
+hole 6.4 mm, band 0.81, cells 0.2, length 6 d, grips 0.5 d, Gxc 51.9: 311.5 MPa, passed True , kinked 1.57 mm, 42 points, jumps 0, spent [0.000e+00 1.430e+01 1.100e-02 1.423e+00 1.172e+00]
+hole 12.7 mm, band 0.81, cells 0.2, length 6 d, grips 0.5 d, Gxc 51.9: 296.6 MPa, passed True , kinked 1.62 mm, 35 points, jumps 0, spent [0.0000e+00 1.6092e+01 6.0000e-03 8.2800e-01 9.1100e-01]
+hole 25.4 mm, band 0.81, cells 0.2, length 6 d, grips 0.5 d, Gxc 51.9: 271.3 MPa, passed False displacement control: target 0.0071172 not reached after 12 bisections (stagnation), kinked 0.85 mm, 17 points, jumps 0, spent [ 0.    27.462  0.     0.     0.686]
+FHC7 damage (np.float64(0.9268513928737852), np.float64(0.993042331044086)) spent [0.00000000e+00 4.40369881e+01 2.87831438e-02 3.18881350e+00
+ 2.29180376e+00] kinked 2.13900012623019
+F
+=================================== FAILURES ===================================
+______________ test_hc8_four_holes_with_the_energy_of_slit_tests _______________
+tests/toporlogy/test_ply_damage_compression.py:147: in test_hc8_four_holes_with_the_energy_of_slit_tests
+    out = _errors(energy=31.3 / share, grips=0.5)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_ply_damage_compression.py:129: in _errors
+    assert r.ok
+E   AssertionError: assert False
+E    +  where False = NotchedResult(strength=271.32689452717136, ok=False, reason='displacement control: target 0.0071172 not reached after ..., 'shear': array([0.76311221, 0.72086613, 0.66881751, ..., 0.        , 0.        ,\n       0.        ], shape=(1154,))}).ok
+________________________ test_hc7_what_the_result_says _________________________
+tests/toporlogy/test_ply_damage_compression.py:161: in test_hc7_what_the_result_says
+    assert first[0] > 0.5 and r.dissipated[-1][0] == 0.0 and r.dissipated[-1][1] > 0.9 * r.dissipated[-1].sum() > 0.0
+E   assert (np.float64(0.9268513928737852) > 0.5 and np.float64(0.0) == 0.0 and np.float64(44.036988096796144) > (0.9 * np.float64(49.54638850943976)))
+E    +  where np.float64(49.54638850943976) = <built-in method sum of numpy.ndarray object at 0x7fc5384b9e90>()
+E    +    where <built-in method sum of numpy.ndarray object at 0x7fc5384b9e90> = array([0.00000000e+00, 4.40369881e+01, 2.87831438e-02, 3.18881350e+00,\n       2.29180376e+00]).sum
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_ply_damage_compression.py::test_hc3_twice_the_length - missed as registered: 3.9 % more in a strip twice as long; an even stress so close to the hole is not what grips do (HC9 has them)
+XFAIL tests/toporlogy/test_ply_damage_compression.py::test_hc5_the_laminate_without_a_hole - missed as registered, by 12.5 %: the plies have the strength of coupons with parallel fibres, which is lower than what they carry in a laminate
+XFAIL tests/toporlogy/test_ply_damage_compression.py::test_hc6_four_holes - pre-registered HC6 failed: +1.9, -0.5, +9.8 and +13.9 %, growing with the hole: the plies of the model spend twice the energy that slit tests give for the laminate
+FAILED tests/toporlogy/test_ply_damage_compression.py::test_hc8_four_holes_with_the_energy_of_slit_tests
+FAILED tests/toporlogy/test_ply_damage_compression.py::test_hc7_what_the_result_says
+2 failed, 5 passed, 3 xfailed in 101.66s (0:01:41)
+HC1 1200.0516182076747 199.67512500000004 1201.3000999999997 199.675125
+.HC2 stress, end displacement, energy over G [(np.float64(9.506882054625244e-05), np.float64(9.69318998471492e-06), 1.000409278324001), (np.float64(0.00017761913253966016), np.float64(1.9007148060991015e-05), 1.0010185576938055), (np.float64(0.0002859319033094216), np.float64(3.1111518523278555e-05), 1.0020634989398671)]
+.hole 6.4 mm, band 0.81, cells 0.4, length 6 d, grips 0 d, Gxc 106.3: 349.5 MPa, passed True , kinked 2.14 mm, 66 points, jumps 0, spent [0.0000e+00 4.4037e+01 2.9000e-02 3.1890e+00 2.2920e+00]
+hole 6.4 mm, band 0.81, cells 0.2, length 6 d, grips 0 d, Gxc 106.3: 349.3 MPa, passed True , kinked 1.84 mm, 67 points, jumps 0, spent [0.0000e+00 4.4673e+01 3.0000e-02 3.2550e+00 2.3380e+00]
+HC3 349.49445231906236 349.2635676024355 measured 351
+.hole 6.4 mm, band 0.81, cells 0.4, length 12 d, grips 0 d, Gxc 106.3: 363.3 MPa, passed True , kinked 2.14 mm, 67 points, jumps 0, spent [0.0000e+00 4.8799e+01 3.1000e-02 3.4530e+00 2.4650e+00]
+xhole 6.4 mm, band 0.81, cells 0.4, length 6 d, grips 0.5 d, Gxc 106.3: 358.8 MPa, passed True , kinked 2.14 mm, 69 points, jumps 0, spent [0.0000e+00 5.3825e+01 3.4000e-02 3.8050e+00 2.6950e+00]
+hole 6.4 mm, band 0.81, cells 0.2, length 6 d, grips 0.5 d, Gxc 106.3: 358.6 MPa, passed True , kinked 2.12 mm, 69 points, jumps 0, spent [0.0000e+00 5.3098e+01 3.5000e-02 3.7550e+00 2.6690e+00]
+hole 6.4 mm, band 0.81, cells 0.2, length 12 d, grips 0.5 d, Gxc 106.3: 361.2 MPa, passed True , kinked 2.12 mm, 68 points, jumps 0, spent [0.0000e+00 4.9399e+01 3.2000e-02 3.5020e+00 2.5020e+00]
+HC9 358.7534928374968 358.61574898296357 361.2465032418717
+.hole 6.4 mm, band 0.41, cells 0.2, length 6 d, grips 0 d, Gxc 106.3: 357.7 MPa, passed True , kinked 1.57 mm, 53 points, jumps 0, spent [0.0000e+00 3.6029e+01 1.2000e-02 1.7020e+00 1.2890e+00]
+hole 6.4 mm, band 0.81, cells 0.2, length 6 d, grips 0 d, Gxc 106.3: 349.3 MPa, passed True , kinked 1.84 mm, 67 points, jumps 0, spent [0.0000e+00 4.4673e+01 3.0000e-02 3.2550e+00 2.3380e+00]
+hole 6.4 mm, band 1.63, cells 0.2, length 6 d, grips 0 d, Gxc 106.3: 347.9 MPa, passed True , kinked 2.74 mm, 82 points, jumps 0, spent [0.0000e+00 5.7248e+01 5.1000e-02 5.1090e+00 3.9440e+00]
+HC4 {0.5: 357.655267781565, 1.0: 349.2635676024355, 2.0: 347.90583237089305}
+.HC5 strength 590.8611795029824 strain 0.024765575778788938 measured 675
+xhole 3.2 mm, band 0.81, cells 0.2, length 6 d, grips 0 d, Gxc 106.3: 386.4 MPa, passed True , kinked 1.85 mm, 61 points, jumps 0, spent [0.0000e+00 3.5233e+01 2.9000e-02 2.4730e+00 1.8640e+00]
+hole 12.7 mm, band 0.81, cells 0.2, length 6 d, grips 0 d, Gxc 106.3: 329.3 MPa, passed True , kinked 2.19 mm, 55 points, jumps 0, spent [0.0000e+00 4.3092e+01 2.2000e-02 2.3010e+00 2.0580e+00]
+hole 25.4 mm, band 0.81, cells 0.2, length 6 d, grips 0 d, Gxc 106.3: 324.6 MPa, passed True , kinked 3.48 mm, 107 points, jumps 13, spent [0.00000e+00 5.55097e+02 2.00000e-03 3.63490e+01 2.05940e+01]
+HC6 {3.2: 0.019435932396464572, 6.4: -0.004947100847762065, 12.7: 0.09781623004244122, 25.4: 0.1387994475369685}
+xhole 3.2 mm, band 0.81, cells 0.2, length 6 d, grips 0.5 d, Gxc 51.9: 350.6 MPa, passed True , kinked 1.58 mm, 43 points, jumps 0, spent [0.0000e+00 1.6106e+01 1.5000e-02 1.5260e+00 1.2670e+00]
+hole 6.4 mm, band 0.81, cells 0.2, length 6 d, grips 0.5 d, Gxc 51.9: 311.5 MPa, passed True , kinked 1.57 mm, 42 points, jumps 0, spent [0.000e+00 1.430e+01 1.100e-02 1.423e+00 1.172e+00]
+hole 12.7 mm, band 0.81, cells 0.2, length 6 d, grips 0.5 d, Gxc 51.9: 296.6 MPa, passed True , kinked 1.62 mm, 35 points, jumps 0, spent [0.0000e+00 1.6092e+01 6.0000e-03 8.2800e-01 9.1100e-01]
+hole 25.4 mm, band 0.81, cells 0.2, length 6 d, grips 0.5 d, Gxc 51.9: 286.0 MPa, passed True , kinked 1.08 mm, 166 points, jumps 21, spent [0.00000e+00 3.07072e+02 2.00000e-03 2.80920e+01 1.61780e+01]
+HC8 51.859538009111496 64.157725420065 {3.2: -0.07503963582748618, 6.4: -0.11244859177670341, 12.7: -0.011189814593606351, 25.4: 0.0033885325568603353}
+xHC7 damage (np.float64(0.9268513928737852), np.float64(0.993042331044086)) spent [0.00000000e+00 4.40369881e+01 2.87831438e-02 3.18881350e+00
+ 2.29180376e+00] kinked 2.13900012623019
+F
+=================================== FAILURES ===================================
+________________________ test_hc7_what_the_result_says _________________________
+tests/toporlogy/test_ply_damage_compression.py:166: in test_hc7_what_the_result_says
+    NotchedLaminate(1.5, 7.5, 9.0, [(0.0, 0.5), (90.0, 0.5)], EL, [INNER, INNER], TOUGH, 0.81, 0.2, 20, compression=True)
+src/toporlogy/fem/mesh/laminate_damage.py:175: in __init__
+    self.law = LaminateDamage(elastic, strength, toughness, turned, w, **{"viscosity": 1e-3, **options})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/core/ply_damage.py:218: in __init__
+    raise ValueError(f"{k}: a crack band of {w[(*j, col)]:.4g} is wider than 2EG/X² = "
+E   ValueError: matrix_tension: a crack band of 0.81 is wider than 2EG/X² = 0.1963 (layer 1): smaller elements, spacing= for matrix cracks, or wide='weaken'
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_ply_damage_compression.py::test_hc3_twice_the_length - missed as registered: 3.9 % more in a strip twice as long; an even stress so close to the hole is not what grips do (HC9 has them)
+XFAIL tests/toporlogy/test_ply_damage_compression.py::test_hc5_the_laminate_without_a_hole - missed as registered, by 12.5 %: the plies have the strength of coupons with parallel fibres, which is lower than what they carry in a laminate
+XFAIL tests/toporlogy/test_ply_damage_compression.py::test_hc6_four_holes - pre-registered HC6 failed: +1.9, -0.5, +9.8 and +13.9 %, growing with the hole: the plies of the model spend twice the energy that slit tests give for the laminate
+XFAIL tests/toporlogy/test_ply_damage_compression.py::test_hc8_four_holes_with_the_energy_of_slit_tests - HC8 missed: -7.5, -11.2, -1.1 and +0.9 %; the errors no longer grow with the hole, but the hole of 6.4 mm comes out too weak
+FAILED tests/toporlogy/test_ply_damage_compression.py::test_hc7_what_the_result_says
+1 failed, 5 passed, 4 xfailed in 164.29s (0:02:44)
