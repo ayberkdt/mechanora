@@ -548,8 +548,11 @@ def _responses(spec: dict[str, Any], path: str, model: Any, cases: list[str]) ->
     if t == "mass":
         return [Constraint(lr.LaminateMass(), upper)]
     if t == "frequency":
-        under = None if spec.get("under") is None else [cases.index(n) for n in spec["under"]]
-        return [Constraint(lr.FrequencyRatio(spec["f_min"], spec["n_modes"], under=under), 1.0)]
+        if spec.get("under") is None:
+            return [Constraint(lr.FrequencyRatio(spec["f_min"], spec["n_modes"]), 1.0)]
+        r = lr.FrequencyRatio(spec["f_min"], spec["n_modes"], under=[cases.index(n) for n in spec["under"]])
+        r.name = "_".join(["frequency_ratio_under", *spec["under"]])                  # beside the one without a load
+        return [Constraint(r, 1.0)]
     if t == "buckling":
         return [Constraint(lr.BucklingRatio(spec["load_factor"], spec["n_modes"], cases=on), 1.0)]
     if t == "strength":

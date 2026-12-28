@@ -1,5 +1,5 @@
 """Laminates that are heated or cold and vibrate.
-Registered in docs/foundations/prereg/FD_L06_heated_laminates.md (LP1 to LP8)."""
+Registered in docs/foundations/prereg/FD_L06_heated_laminates.md (LP1 to LP9)."""
 import copy
 import math
 from pathlib import Path
@@ -96,13 +96,16 @@ def exact_squares(dT, modes, angles=(0, 90, 90, 0), t=0.25, a=200.0, b=150.0):
 
 
 def critical():
+    """The change of temperature at which the lowest ω² is zero: negative, because these fibres get longer in the cold."""
     modes = [(i, j) for i in range(1, 5) for j in range(1, 5)]
-    cold, slope = exact_squares(0.0, modes), exact_squares(1.0, modes) - exact_squares(0.0, modes)
-    return float((-cold / slope)[slope < 0].min())
+    calm, slope = exact_squares(0.0, modes), exact_squares(1.0, modes) - exact_squares(0.0, modes)
+    zero = -calm / slope
+    return float(zero[np.argmin(np.abs(zero))])
 
 
 def test_lp2_heated_plate():
-    """Half way to its buckling the lowest ω² is halved, the others less; cooled the plate rings higher."""
+    """Half way to its buckling the lowest ω² is halved, the others less; with the opposite change the plate rings
+    higher."""
     hot, every = critical(), [(i, j) for i in range(1, 6) for j in range(1, 6)]
     for part in (0.0, 0.5, 0.9, -1.0):
         exact, off = np.sort(exact_squares(part * hot, every))[:4], []
@@ -118,7 +121,7 @@ def test_lp2_heated_plate():
 
 def test_lp3_zero_where_it_buckles():
     s = plate(12)
-    N1 = s.resultants(np.asarray(s.solve(1.0, s.thermal_load(1.0))), 1.0, 0.0, "gauss")[..., :3]
+    N1 = s.resultants(np.asarray(s.solve(1.0, s.thermal_load(-1.0))), -1.0, 0.0, "gauss")[..., :3]
     factor = s.buckling(N=N1, k=1)[0][0]
     w0 = s.modes(3)[0]
     at = [s.modes(3, N=x * factor * N1)[0] for x in (1.0, 1.0 + 1e-3, 3.0)]
@@ -145,7 +148,7 @@ def heated_study(dT, f=60.0, n=6):
     return _study(model, F, r, dT0=[0.6 * dT, dT], dT1=[2.0, 0.0]), r[1]
 
 
-@pytest.mark.parametrize("dT", [-60.0, 25.0, 400.0])
+@pytest.mark.parametrize("dT", [-15.0, 25.0, -400.0])
 def test_lp4_derivatives(dT):
     """Angles and thicknesses of two zones, curved and crooked, pressure and two temperatures; also when it has buckled."""
     st, r = heated_study(dT)
@@ -154,27 +157,47 @@ def test_lp4_derivatives(dT):
     G = np.vstack([ev.df0, ev.dg])
     print("LP4", dT, ev.g, r.last, G[1], np.abs(G[1] - fd[1]).max() / np.abs(fd[1]).max())
     assert np.abs(G - fd).max(axis=1) / np.abs(fd).max(axis=1) == pytest.approx(0.0, abs=1e-5)
-    assert (r.last[0] < 0) == (dT == 400.0)
+    assert (r.last[0] < 0) == (dT == -400.0)
 
 
-def test_lp5_layered_solid():
-    """A clamped plate of four plies: thin solid cells, one through each ply, against the shell, cold and hot."""
+def clamped(facets, cells):
+    """Four frequencies of a clamped plate of four plies as a shell and as thin solid cells, one through each ply: calm,
+    and pressed by half the cold that buckles the shell of 24 × 24 facets."""
     a, h, ang, th = 100.0, 1.0, [0, 90, 90, 0], [0.25] * 4
-    shell_mesh = flat_rectangle(a, a, 24, 24)
-    s = LaminatedShell(shell_mesh, LaminateSection(Laminate(tuple(ply(x, h * t) for x, t in zip(ang, th, strict=True)))),
-                       held(shell_mesh, {k: tuple(range(6)) for k in ("left", "right", "bottom", "top")}))
-    mesh, laws, frames, _ = layered((ang, th), (16, 16), lambda X: np.column_stack([a * X[:, 0], a * X[:, 1], (X[:, 2] - 0.5) * h]), 1)
+
+    def shell(n):
+        m = flat_rectangle(a, a, n, n)
+        s = LaminatedShell(m, LaminateSection(Laminate(tuple(ply(x, h * t) for x, t in zip(ang, th, strict=True)))),
+                           held(m, {k: tuple(range(6)) for k in ("left", "right", "bottom", "top")}))
+        return s, s.resultants(np.asarray(s.solve(1.0, s.thermal_load(-1.0))), -1.0, 0.0, "gauss")[..., :3]
+    s, N1 = shell(24)
+    dT = -0.5 * float(s.buckling(N=N1, k=1)[0][0])
+    s, N1 = shell(facets)
+    mesh, laws, frames, _ = layered((ang, th), (cells, cells), lambda X: np.column_stack([a * X[:, 0], a * X[:, 1], (X[:, 2] - 0.5) * h]), 1)
     D = stiffness_of_fibres(E=(E1, E2, E2), nu=(NU, NU, 0.45), G=(G12, G12, G23))
     solid = ElasticModel(mesh, {k: Elastic(D=D, rho=RHO, alpha=(A1, A2, A2)) for k in laws}, thin=True, axes=frames)
     for side in ("left", "right", "bottom", "top"):
         solid.fix(side, "all")
-    N1 = s.resultants(np.asarray(s.solve(1.0, s.thermal_load(1.0))), 1.0, 0.0, "gauss")[..., :3]
-    hot = 0.5 * float(s.buckling(N=N1, k=1)[0][0])
-    cold = s.modes(4)[0] / 2 / np.pi, solid.modes(4)[0]
-    warm = s.modes(4, N=hot * N1)[0] / 2 / np.pi, modes_under(solid.temperature(hot, "hot").solve(), "hot", 4)[0]
-    print("LP5", hot, cold, warm, [np.abs(b / x - 1).max() for x, b in (cold, warm)])
-    assert np.abs(cold[1] / cold[0] - 1).max() < 0.02 and np.abs(warm[1] / warm[0] - 1).max() < 0.02
-    assert warm[0][0] < 0.75 * cold[0][0]
+    calm = s.modes(4)[0] / 2 / np.pi, solid.modes(4)[0]
+    pressed = s.modes(4, N=-dT * N1)[0] / 2 / np.pi, modes_under(solid.temperature(dT, "cold").solve(), "cold", 4)[0]
+    print("LP5", facets, cells, dT, calm, pressed, [np.abs(b / x - 1).max() for x, b in (calm, pressed)])
+    assert pressed[0][0] < 0.75 * calm[0][0]
+    return calm, pressed
+
+
+@pytest.mark.xfail(strict=True, reason="missed as registered: 16 × 16 solid cells and 24 × 24 facets are up to 3.7 and 5.6 % apart (limit 2 %); on equal meshes and in the limit they agree (LP9)")
+def test_lp5_layered_solid():
+    calm, pressed = clamped(24, 16)
+    assert np.abs(calm[1] / calm[0] - 1).max() < 0.02 and np.abs(pressed[1] / pressed[0] - 1).max() < 0.02
+
+
+def test_lp9_layered_solid_in_the_limit():
+    """Two meshes of each, extrapolated for their second order."""
+    a, b = clamped(24, 16), clamped(48, 24)
+    for one, two, least in zip(a, b, (0.005, 0.01), strict=True):
+        shell, solid = two[0] + (two[0] - one[0]) / 3, two[1] + (two[1] - one[1]) / 1.25
+        print("LP9", np.abs(solid / shell - 1).max())
+        assert np.abs(solid / shell - 1).max() < least
 
 
 def test_lp6_energy_and_forces_across_zones():
@@ -195,14 +218,18 @@ def test_lp6_energy_and_forces_across_zones():
         w = sum(np.einsum("eqpi,ij,eqpj->eqp", x, S, y) for x, y in ((lo, lo), (hi, hi), (0.5 * (lo + hi), 0.5 * (lo + hi)), (0.5 * (lo + hi), 0.5 * (lo + hi)),
                                                                      (0.5 * (lo + hi), 0.5 * (lo + hi)), (0.5 * (lo + hi), 0.5 * (lo + hi)))) / 6
         total += 0.5 * float(np.einsum("eqp,p,eq->", w, stacks[k][1], dA[on]))
-    e = np.asarray(s.strains(u, "gauss"))
+    e = np.asarray(s.strains(u, "gauss"))[..., :6]
     r = s.resultants(u, dT, 0.0, "gauss")
-    free = np.stack([np.r_[np.linalg.solve(*clt(*q)), 0.0, 0.0] for q in stacks])[zone] * dT
-    membrane = 0.5 * float(np.einsum("eqi,eqi,eq->", r[..., :6], (e - free[:, None])[..., :6], dA))
+    whole = 0.0
+    for k, (angles, t) in enumerate(stacks):                         # ½ e·C e − ΔT e·F + ½ ΔT² ∫ α·Q α dz: also what the plies do to each other
+        K, F1 = clt(angles, t)
+        own = sum(clt([0.0], [h])[1][:3] @ [A1, A2, 0.0] for h in t)
+        on = zone == k
+        whole += float(((0.5 * np.einsum("eqi,ij,eqj->eq", e[on], K, e[on]) - dT * e[on] @ F1 + 0.5 * dT ** 2 * own) * dA[on]).sum())
     Nx = np.array([float((r[mesh.nodes[mesh.facets].mean(axis=1)[:, 0].round(6) == x][..., 0] * dA[mesh.nodes[mesh.facets].mean(axis=1)[:, 0].round(6) == x]).sum() / 10.0)
                    for x in np.arange(5.0, 120.0, 10.0)])
-    print("LP6", total / membrane - 1, Nx)
-    assert abs(total / membrane - 1) < 1e-9
+    print("LP6", total / whole - 1, Nx)
+    assert abs(total / whole - 1) < 1e-9
     assert np.abs(Nx / 4000.0 - 1).max() < 0.02
 
 
@@ -220,9 +247,10 @@ def test_lp7_from_a_file(tmp_path):
     plain = next(c for c in cfg["constraints"] if c["type"] == "frequency")
     more = {**plain, "under": [cold]}
     cfg["constraints"].append(more)
+    cfg["supports"] = [{"set": side, "fix": ["u", "v", "w"]} for side in ("left", "right", "bottom", "top")]           # they do not give way
     a = build_setup(copy.deepcopy(cfg), []).study
     r = [c.response for c in a.constraints if isinstance(c.response, FrequencyRatio)]
-    x = np.full(len(a.x0), 0.5)
+    x = np.full(a.physics.model.space.dim, 0.5)
     ev = a.evaluate(x)
     print("LP7", names, cold, r[0].last, r[1].last, ev.g[:3])
     assert r[0].under is None and r[1].under == [names.index(cold)] and np.isfinite(ev.dg).all()
@@ -233,9 +261,9 @@ def test_lp7_from_a_file(tmp_path):
         build_setup(bad, [])
 
 
-def test_lp8_hot_panel_gets_another_layup():
-    """The lightest panel with a lowest frequency of 60 per second: heated between supports that do not give way it
-    needs more than cold, and it keeps its frequency there."""
+def test_lp8_cold_panel_gets_another_layup():
+    """The lightest panel with a lowest frequency of 60 per second: cooled between supports that do not give way it is
+    pressed, needs more than without, and keeps its frequency there."""
     from toporlogy.optimization.laminate_design import laminate_study
     from toporlogy.optimization.study import Constraint
     from toporlogy.optimizers.gcmma import GCMMA
@@ -244,12 +272,10 @@ def test_lp8_hot_panel_gets_another_layup():
     mesh = flat_rectangle(300, 200, 10, 8)
     model = LaminateModel(mesh, lay, v, held(mesh, {k: (0, 1, 2) for k in ("left", "right", "bottom", "top")}))
     mass, seen = {}, {}
-    for name, under in (("cold", None), ("hot", [0])):
+    for name, under in (("calm", None), ("cold", [0])):
         r = FrequencyRatio(60.0, 4, under=under)
-        st = laminate_study(model, np.zeros((model.shell.ndof, 1)), LaminateMass(), [Constraint(r, 1.0)], GCMMA(), dT0=[40.0], max_iter=40)
-        best = st.optimize()
-        x = np.asarray(best.x)
-        st.evaluate(x, gradients=False)
+        st = laminate_study(model, np.zeros((model.shell.ndof, 1)), LaminateMass(), [Constraint(r, 1.0)], GCMMA(), dT0=[-40.0])
+        x = np.asarray(st.run(np.full(3, 0.5), 60, 1e-4).x)
         mass[name], seen[name] = float(st.evaluate(x, gradients=False).f0), (st.constraints[0].response.last[0], x)
     print("LP8", mass, seen)
-    assert mass["hot"] > 1.05 * mass["cold"] and abs(seen["hot"][0] - 60) < 3 and torch.get_num_threads() >= 1
+    assert mass["cold"] > 1.05 * mass["calm"] and abs(seen["cold"][0] - 60) < 3 and torch.get_num_threads() >= 1

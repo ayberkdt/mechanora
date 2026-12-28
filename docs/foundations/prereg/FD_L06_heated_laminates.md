@@ -28,3 +28,11 @@ Task L06 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G4). Lim
 **What the tests can show.** That linear vibration about a flat heated state is solved. A real panel is not flat: with a deviation of half its thickness its frequency does not go to zero at the critical heat but turns up again.
 
 **Not here.** The bent shape of a heated panel as the state of its vibration, damage in the plies, flutter of the heated panel.
+
+## Added after the first run
+
+LP5 compared a shell of 24 × 24 facets with 16 × 16 solid cells, and the difference is that of the meshes. LP9 was added when the numbers for finer meshes had been seen, so it is **not blind**.
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| LP9 | the plate of LP5 on two meshes of each kind, extrapolated for their second order: calm, pressed | 0.5 %; 1 % | what is left is the difference of the two theories |
