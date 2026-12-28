@@ -226,11 +226,13 @@ _G = {n: np.polynomial.legendre.leggauss(n) for n in (2, 3, 4)}
 
 @dataclass
 class _Line:
-    """Loads along members: (m, comp) at the two ends, in local axes; strains without stress (m, comp)."""
+    """Loads along members: (m, comp) at the two ends, in local axes; strains without stress (m, comp). ``field``:
+    acceleration (m, comp) of a weight, which follows the sections."""
 
     q1: np.ndarray
     q2: np.ndarray
     free: np.ndarray
+    field: np.ndarray | None = None
 
 
 @cite("przemieniecki_1968", "friedman_kosmatka_1993", note="space frames; mass and loads that fit the exact stiffness")
@@ -322,17 +324,8 @@ class Frame:
         self.beams = b
         if len(b):
             self.F1[b] = np.linalg.inv(self._reach(b, self.L[b]))
-        K = np.zeros((m, 2 * c, 2 * c))
-        RL = _carry(self.L[b], self.plane)
-        F1 = self.F1[b]
-        K[b, :c, :c], K[b, :c, c:] = _t(RL) @ F1 @ RL, -_t(RL) @ F1
-        K[b, c:, :c], K[b, c:, c:] = -F1 @ RL, F1
-        rod = np.flatnonzero(self.is_bar)
-        k = self.EA[rod] / self.L[rod]
-        for i, j, sign in ((0, 0, 1.0), (c, c, 1.0), (0, c, -1.0), (c, 0, -1.0)):
-            K[rod, i, j] = sign * k
-        self.K_local = 0.5 * (K + _t(K))
-        M = np.zeros_like(K)
+        self.K_local = self._stiffness_of(self.F1, self.EA)
+        M = np.zeros((m, 2 * c, 2 * c))
         for p, w in zip(*_G[4], strict=True):
             x = 0.5 * self.L * (1.0 + p)
             N = self._shape(x)
@@ -347,14 +340,84 @@ class Frame:
         self.turn = np.zeros((m, 2 * c, 2 * c))
         self.turn[:, :c, :c] = self.turn[:, c:, c:] = R
 
-    def _reach(self, b: np.ndarray, x: np.ndarray) -> np.ndarray:
-        """∫₀ˣ R(x − s) S R(L − s)ᵀ ds of the beams ``b`` for x (len(b),)."""
+    def _stiffness_of(self, F1: np.ndarray, EA: np.ndarray) -> np.ndarray:
+        """(m, 2c, 2c) stiffness of the members in local axes; linear in F⁻¹ of the beams and E A of the bars."""
+        m, c, b = len(self.members), self.c, self.beams
+        K = np.zeros((m, 2 * c, 2 * c))
+        RL, G = _carry(self.L[b], self.plane), F1[b]
+        K[b, :c, :c], K[b, :c, c:] = _t(RL) @ G @ RL, -_t(RL) @ G
+        K[b, c:, :c], K[b, c:, c:] = -G @ RL, G
+        rod = np.flatnonzero(self.is_bar)
+        k = EA[rod] / self.L[rod]
+        for i, j, sign in ((0, 0, 1.0), (c, c, 1.0), (0, c, -1.0), (c, 0, -1.0)):
+            K[rod, i, j] = sign * k
+        return np.asarray(0.5 * (K + _t(K)))
+
+    def _reach(self, b: np.ndarray, x: np.ndarray, S: np.ndarray | None = None) -> np.ndarray:
+        """∫₀ˣ R(x − s) S R(L − s)ᵀ ds of the beams ``b`` for x (len(b),); ``S``: other compliances (m, c, c)."""
         out = np.zeros((len(b), self.c, self.c))
+        C = (self.S if S is None else S)[b]
         for p, w in zip(*_G[2], strict=True):
             s = 0.5 * x * (1.0 + p)
-            out += (0.5 * w * x)[:, None, None] * (_carry(x - s, self.plane) @ self.S[b]
+            out += (0.5 * w * x)[:, None, None] * (_carry(x - s, self.plane) @ C
                                                    @ _t(_carry(self.L[b] - s, self.plane)))
         return out
+
+    # ------------------------------------------------------------------------------------- other sections
+    def resize(self, sections: Section | Sequence[Section]) -> Frame:
+        """Give the members other sections, in the same order; weights follow, other loads stay."""
+        new = [sections] if isinstance(sections, Section) else list(sections)
+        if len(new) != len(self.sections):
+            raise ModelError(f"{len(new)} sections for a frame with {len(self.sections)}")
+        self.sections = new
+        self._matrices()
+        for lines in self.lines.values():
+            for line in lines:
+                if line.field is not None:
+                    w = np.einsum("mij,mj->mi", self.I, line.field)
+                    line.q1[:], line.q2[:] = w, w
+        return self
+
+    def change_of_members(self, dS: np.ndarray, dI: np.ndarray, dEA: np.ndarray, cases: Sequence[str] = ()
+                          ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """First-order changes of the member matrices and loads in local axes for changes of the compliances ``dS``
+        (m, c, c), the masses per length ``dI`` (m, c, c) and ``dEA`` (m,): (dK, dM) (m, 2c, 2c) and the forces that the
+        loads of every case put on the ends, (cases, m, 2c). Everything here is linear in them but F⁻¹, whose change is
+        −F⁻¹ dF F⁻¹."""
+        m, c, b = len(self.members), self.c, self.beams
+        dF1 = np.zeros((m, c, c))
+        if len(b):
+            dF1[b] = -self.F1[b] @ self._reach(b, self.L[b], dS) @ self.F1[b]
+        dK, dM, df = self._stiffness_of(dF1, dEA), np.zeros((m, 2 * c, 2 * c)), np.zeros((len(cases), m, 2 * c))
+
+        def changed_shape(x: np.ndarray) -> np.ndarray:
+            dN = np.zeros((m, c, 2 * c))
+            if len(b):
+                dG = self._reach(b, x[b], dS) @ self.F1[b] + self._reach(b, x[b]) @ dF1[b]
+                dN[b, :, :c], dN[b, :, c:] = -dG @ _carry(self.L[b], self.plane), dG
+            return dN
+        for p, w in zip(*_G[4], strict=True):
+            x = 0.5 * self.L * (1.0 + p)
+            N, dN = self._shape(x), changed_shape(x)
+            half = _t(dN) @ self.I @ N
+            dM += (0.5 * w * self.L)[:, None, None] * (half + _t(half) + _t(N) @ dI @ N)
+        for k, case in enumerate(cases):
+            for line in self.lines.get(case, []):
+                for p, w in zip(*_G[3], strict=True):
+                    t = 0.5 * (1.0 + p)
+                    q = (1.0 - t) * line.q1 + t * line.q2
+                    dq = np.zeros_like(q) if line.field is None else np.einsum("mij,mj->mi", dI, line.field)
+                    df[k] += (0.5 * w * self.L)[:, None] * (
+                        np.einsum("mij,mi->mj", changed_shape(t * self.L), q)
+                        + np.einsum("mij,mi->mj", self._shape(t * self.L), dq))
+                if line.free.any():
+                    p2 = np.einsum("mij,mj->mi", dF1[b], self._free_end(line.free[b], b, self.L[b]))
+                    df[k][b, c:] += p2
+                    df[k][b, :c] -= np.einsum("mji,mj->mi", _carry(self.L[b], self.plane), p2)
+                    r = np.flatnonzero(self.is_bar)
+                    df[k][r, c] += dEA[r] * line.free[r, 0]
+                    df[k][r, 0] -= dEA[r] * line.free[r, 0]
+        return dK, 0.5 * (dM + _t(dM)), df
 
     def _shape(self, x: np.ndarray, which: np.ndarray | None = None) -> np.ndarray:
         """N (m, c, 2c): the motion at x (m,) of members without loads for the motions of their ends."""
@@ -538,7 +601,7 @@ class Frame:
         acc = np.zeros((len(self.members), self.c))
         acc[:, :self.dim] = self.T @ a
         w = np.einsum("mij,mj->mi", self.I, acc)
-        line.q1[:], line.q2[:] = w, w
+        line.q1[:], line.q2[:], line.field = w, w, acc
         for at, m in self.masses:
             self.nodal.setdefault(case, []).append((at[:self.dim], m[:self.dim] * a))
         return self
