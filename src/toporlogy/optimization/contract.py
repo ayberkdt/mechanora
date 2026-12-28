@@ -2,7 +2,7 @@
 (``docs/foundations/prereg/FD_O01_responses.md``).
 
 **A response says what it is** (:class:`~toporlogy.optimization.responses.Meaning`): its dimension, where it has no
-derivative or two, and what it takes for granted. :func:`describe` lists that for a study.
+derivative or two, and what it takes for granted. :func:`describe_responses` lists that for a study.
 
 **A derivative is held to the values.** :func:`check_responses` evaluates a study along random directions, on both sides
 of a design, and compares every gradient with what the values do. It reads the same values for the kind of the design
@@ -12,14 +12,13 @@ optimizer the gradient zero, which looks like an optimum; the study raises
 :class:`~toporlogy.optimization.events.DerivativeRefused` instead.
 
 **A number belongs to a model.** :func:`model_digest` is one short name for everything that a value depends on beside
-the design: the part, its supports, loads, materials, filters, interpolation, limits, the parameters of the responses.
-A result carries the digest of its study, a checkpoint too; :func:`confirm` calculates the returned design again and
-refuses a result of another model (:class:`ModelChanged`). What a run changes itself (counters, scales taken at a first
-evaluation, the present sharpness of a projection) does not count, nor do the solver and the optimizer: they decide how
-exact a value is and which design is found, not what the numbers mean. A class names such attributes in
+the design: the part, its supports, loads, materials, filters, interpolation, limits, the parameters of the responses. A
+result carries the digest of its study, a checkpoint too; :func:`confirm_result` calculates the returned design again
+and refuses a result of another model (:class:`ModelChanged`). What a run changes itself (counters, scales taken at a
+first evaluation, the present sharpness of a projection) does not count, nor do the solver and the optimizer: they
+decide how exact a value is and which design is found, not what the numbers mean. A class names such attributes in
 ``not_the_model``; private ones (with a leading underscore) never count. A function has no digest; the names of those
-met are given with it (``left_out``).
-"""
+met are given with it (``left_out``). """
 from __future__ import annotations
 
 import functools
@@ -38,8 +37,8 @@ from toporlogy.optimization.events import classify
 from toporlogy.optimization.responses import Meaning
 from toporlogy.references import cite
 
-__all__ = ["Confirmed", "ModelChanged", "ModelDigest", "ResponseCheck", "ResponseRow", "check_responses", "confirm",
-           "describe", "model_digest"]
+__all__ = ["Confirmed", "ModelChanged", "ModelDigest", "ResponseCheck", "ResponseRow", "check_responses",
+           "confirm_result", "describe_responses", "model_digest"]
 
 
 class ModelChanged(ValueError):
@@ -57,7 +56,7 @@ class ResponseRow:
     upper: float | None = None
 
 
-def describe(study: Any) -> list[ResponseRow]:
+def describe_responses(study: Any) -> list[ResponseRow]:
     """The responses of a study and what they are; the assumptions of the physics come first in every row."""
     own = tuple(getattr(study.physics, "assumes", ())) + tuple(getattr(study.interp, "assumes", ()))
     rows = [(study.objective.name, "objective", study.objective, None)] + [
@@ -169,7 +168,7 @@ class Confirmed:
         return abs(self.again - self.stored) / max(abs(self.stored), abs(self.again), 1e-300)
 
 
-def confirm(study: Any, result: Any, tol: float = 1e-8) -> list[Confirmed]:
+def confirm_result(study: Any, result: Any, tol: float = 1e-8) -> list[Confirmed]:
     """Calculate the returned design of ``result`` again and compare all its values. :class:`ModelChanged` when the
     result belongs to another model or to another state of the continuation, or when a value differs by more than
     ``tol`` (relative; an iterative solver needs more than the default)."""
@@ -248,7 +247,7 @@ def check_responses(study: Any, x: np.ndarray | None = None, directions: int = 2
     2 · ``levels`` evaluations at the steps ``span`` · 2⁻ᵏ; ``tol``: largest allowed ``error``."""
     rng = np.random.default_rng(seed)
     x0 = rng.uniform(0.3, 0.7, study.n_var) if x is None else np.asarray(x, float).copy()
-    offered = [r.meaning.derivative != "none" for r in describe(study)]
+    offered = [r.meaning.derivative != "none" for r in describe_responses(study)]
     ev = study.evaluate(x0, gradients=all(offered))
     names = [study.objective.name, *[c.key for c in study.constraints]]
     G = np.vstack([ev.df0, *(dg / c.factor for c, dg in zip(study.constraints, ev.dg, strict=True))])
@@ -281,7 +280,7 @@ def check_responses(study: Any, x: np.ndarray | None = None, directions: int = 2
             worst[i] = (max(old[0], err), order if math.isnan(old[1]) else old[1] if math.isnan(order) else
                         min(old[1], order), max(old[2], c.label, key=rank.index))
     out = []
-    for i, row in enumerate(describe(study)):
+    for i, row in enumerate(describe_responses(study)):
         err, order, label = worst[i]
         kind = row.meaning.derivative
         if not offered[i]:

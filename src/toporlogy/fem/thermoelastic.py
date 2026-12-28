@@ -154,6 +154,7 @@ class ThermoElasticPhysics:
     (c = F_totᵀ U). Both differentiate in E through the stiffness and the thermal load."""
 
     name = "thermoelastic"
+    own_strain = True                                          # it moves without a load: twice the load is not twice U
     assumes = ("linear_elastic", "small_displacements", "quasi_static")
 
     def __init__(self, te: ThermoElastic, T: Any) -> None:

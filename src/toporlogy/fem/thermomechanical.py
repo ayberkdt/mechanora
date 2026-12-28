@@ -41,6 +41,7 @@ class ThermoMechanicalPhysics:
     name = "thermomechanical"
     needs_density = True
     load_needs_state = True                                    # the thermal load depends on the temperature state
+    own_strain = True                                          # it moves without a load: twice the load is not twice U
     assumes = ("steady_heat", "linear_elastic", "small_displacements", "quasi_static")
 
     def __init__(self, te: ThermoElastic, heat: SteadyHeatPhysics) -> None:

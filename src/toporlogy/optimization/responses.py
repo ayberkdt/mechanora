@@ -83,6 +83,20 @@ class EvalContext:
                 return f
         raise KeyError(f"no {kind.__name__} link in the chain")
 
+    def loads(self) -> torch.Tensor:
+        """(ndof, n_cases) all that acts on the part: the given loads and those that go with the design (weight, a
+        pressure on a moving face, a temperature)."""
+        if self.U is None or self.F is None:
+            raise ValueError("the loads need a solved state")
+        total = getattr(self.physics, "total_load", None)
+        if total is None:
+            return torch.as_tensor(self.F, dtype=self.U.dtype, device=self.U.device)
+        act = torch.as_tensor(self.domain.active_elements, dtype=torch.long, device=self.E.device)
+        Ea = self.E.reshape(-1)[act]
+        out: torch.Tensor = (total(Ea, self.F, self.U) if getattr(self.physics, "load_needs_state", False) else
+                             total(Ea, self.F))
+        return out
+
 
 class Response:
     """Base class: ``name``, ``needs`` and ``__call__(ctx) -> scalar tensor``."""
@@ -113,14 +127,7 @@ class Compliance(Response):
     def per_case(self, ctx: EvalContext) -> torch.Tensor:
         if ctx.U is None or ctx.F is None:
             raise ValueError("Compliance needs U and F")
-        total = getattr(ctx.physics, "total_load", None)
-        if total is not None:                  # design-dependent load (thermoelastic): c = F_tot(E)ᵀ U
-            act = torch.as_tensor(ctx.domain.active_elements, dtype=torch.long, device=ctx.E.device)
-            Ea = ctx.E.reshape(-1)[act]
-            F = total(Ea, ctx.F, ctx.U) if getattr(ctx.physics, "load_needs_state", False) else total(Ea, ctx.F)
-        else:
-            F = torch.as_tensor(ctx.F, dtype=ctx.U.dtype, device=ctx.U.device)
-        return (F * ctx.U).sum(dim=0)
+        return (ctx.loads() * ctx.U).sum(dim=0)
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
         c = self.per_case(ctx)

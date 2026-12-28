@@ -30,7 +30,7 @@ from toporlogy.execution.cli import main
 from toporlogy.fem.elements import D_plane_stress
 from toporlogy.fem.mesh import rectangle
 from toporlogy.optimization.compose import Functional, Ratio, WeightedSum
-from toporlogy.optimization.contract import ModelChanged, check_responses, confirm, describe, model_digest
+from toporlogy.optimization.contract import ModelChanged, check_responses, confirm_result, describe_responses, model_digest
 from toporlogy.optimization.events import DerivativeRefused
 from toporlogy.optimization.mesh_study import MeshDomain, MeshElasticity, MeshVolume
 from toporlogy.optimization.responses import Compliance, EvalContext, Meaning, Response
@@ -364,7 +364,7 @@ def test_rc7_dimensions_as_declared(what):
         x = rng.uniform(0.4, 0.8, st.n_var) if x is None else x
         ev, s = st.evaluate(x, gradients=False), UnitSystem.from_config(u)
         si = {}
-        for row in describe(st):
+        for row in describe_responses(st):
             dim = kind_dimension(row.meaning.quantity)
             assert dim is not None, row
             si[row.name] = ev.values[row.name] / s.from_si(1.0, dim)
@@ -421,7 +421,7 @@ def test_rc8_the_physics_of_the_files():
         st = getattr(s, "study", None)
         if st is None:
             continue
-        rows = describe(st)
+        rows = describe_responses(st)
         assert rows[0].meaning.assumes and all(set(r.meaning.assumes) <= set(ASSUMPTIONS) for r in rows), path
         assert all(r.meaning.quantity for r in rows), (path, [r.name for r in rows if not r.meaning.quantity])
         seen.add(type(st.physics).__name__)
@@ -437,16 +437,16 @@ def test_rc8_the_physics_of_the_files():
 def test_rc9_a_result_once_more():
     st = study_from_dict(_cantilever((12, 6)))
     r = st.run(max_iter=5)
-    rows = confirm(st, r)
+    rows = confirm_result(st, r)
     print("RC9", rows)
     assert [q.name for q in rows] == ["compliance", "volume"] and max(q.error for q in rows) < 1e-12 and rows[1].holds
     other = _cantilever((12, 6))
     other["load_cases"][0]["loads"][0]["force"] = [0, -2]
     with pytest.raises(ModelChanged, match="the result belongs to the model"):
-        confirm(study_from_dict(other), r)
+        confirm_result(study_from_dict(other), r)
     r.final.f0 *= 1 + 1e-6
     with pytest.raises(ModelChanged, match="compliance: .* calculated again"):
-        confirm(st, r)
+        confirm_result(st, r)
 
 
 def test_rc10_against_another_optimizer():

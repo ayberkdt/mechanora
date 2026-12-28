@@ -2947,6 +2947,17 @@ RESPONSE_MATRIX: dict[str, dict[str, Cell]] = {
                                     T + "test_multiaxial_fatigue.py::test_fa9_a_bracket_for_many_cycles"),
                         "blocks of proportional loading, one after the other"),
         modal=_NO_STATE),
+    "reliability": _row(
+        **_STATE_T,
+        **{p: Cell(UNSUPPORTED, reason=f"random factors on the loads need displacements that go with them; {why}",
+                   enforced="first_evaluation")
+           for p, why in (("thermoelastic", "heat moves the part, too"),
+                          ("thermomechanical", "heat moves the part, too"),
+                          ("nonlinear_elasticity", "large displacements do not"))},
+        elasticity=Cell(SUPPORTED, (T + "test_reliability.py::test_rb6_derivative",
+                                    T + "test_reliability.py::test_rb11_from_a_file"),
+                        "displacement, compliance and stress under random loads; stiffness and strength may scatter"),
+        modal=_NO_STATE),
     "stress_augmented_lagrangian": _row(
         **_STATE_T,
         elasticity=Cell(SUPPORTED, (T + "test_stress.py::test_gradient_augmented_lagrangian",)),

@@ -18,10 +18,11 @@ from toporlogy.execution.runs import flags_of, status_of, verdict_of, write_reso
 
 
 def response_rows(study: Any, units: UnitSystem | None, names: Sequence[str]) -> list[dict[str, Any]]:
-    """What the responses of a study are (:func:`toporlogy.optimization.contract.describe`), for ``summary.json``: the
-    dimension, its unit in the file's units, where the derivative is missing, and the assumptions by their names."""
-    from toporlogy.optimization.contract import describe
-    rows = describe(study)
+    """What the responses of a study are (:func:`toporlogy.optimization.contract.describe_responses`), for
+    ``summary.json``: the dimension, its unit in the file's units, where the derivative is missing, and the assumptions
+    by their names."""
+    from toporlogy.optimization.contract import describe_responses
+    rows = describe_responses(study)
     return [{"name": n, "role": r.role, "quantity": r.meaning.quantity,
              "unit": "" if units is None else units.unit_of(r.meaning.quantity), "derivative": r.meaning.derivative,
              "where": r.meaning.where, "assumes": list(r.meaning.assumes)}

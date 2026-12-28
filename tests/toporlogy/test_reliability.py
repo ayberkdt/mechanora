@@ -365,6 +365,9 @@ def test_rb12_mistakes_are_named():
         design_points(lambda xi: xi[0], ParameterSpace((normal("a", 1.0, 0.1),)))
     raw = yaml.safe_load((ROOT / "examples" / "research" / "reliable_bracket2d.yaml").read_text(encoding="utf-8"))
     raw["domain"]["shape"] = [12, 6]
+    hot = study_from_dict({**copy.deepcopy(raw), "physics": {"type": "thermoelastic", "alpha": 1e-5, "delta_T": 10.0}})
+    with pytest.raises(ValueError, match="twice the load has to be twice the displacement"):                # not registered
+        hot.evaluate(np.full(72, 0.5))
 
     def said(change):
         c = copy.deepcopy(raw)

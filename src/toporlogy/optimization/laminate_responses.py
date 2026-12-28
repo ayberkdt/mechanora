@@ -96,7 +96,8 @@ class LaminateMass(Response):
         model, s = laminate_state(ctx, "LaminateMass")
         if s.I is None:
             raise ValueError("a mass needs the density rho of every ply material")
-        return (s.I[:, 0] * torch.from_numpy(model.areas)).sum() + self.extra
+        m = (s.I[:, 0] * torch.from_numpy(model.areas)).sum() + self.extra
+        return m if m.requires_grad else m + 0.0 * ctx.E.sum()     # no thickness is designed: a derivative of zero
 
 
 class _PlyField(LocalField):

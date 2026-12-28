@@ -242,32 +242,36 @@ class UncertainLimit:
 
     def at(self, ctx: EvalContext, xi: torch.Tensor) -> torch.Tensor:
         """g at the parameter values ``xi`` (d,), differentiable by them and by the design."""
-        if ctx.U is None or ctx.F is None:
-            raise ValueError("UncertainLimit needs U and F")
-        q, e, s = self._factors(xi[None], ctx.U.shape[1])
-        F = torch.as_tensor(np.asarray(ctx.F, float), dtype=ctx.U.dtype)
+        U, F = self._state(ctx)
+        q, e, s = self._factors(xi[None], U.shape[1])
         # a compliance takes its load from the context as numbers, so F·u of the scaled loads is written out
         if isinstance(self.response, Compliance | CaseCompliance):
-            v = (q[0] @ (F.T @ ctx.U) @ q[0]) / e[0]
+            v = (q[0] @ (ctx.loads().T @ U) @ q[0]) / e[0]
         else:
-            U = (ctx.U @ q[0])[:, None] / e[0]
-            v = self.response(replace(ctx, U=U, F=np.asarray(ctx.F, float)[:, :1], extra={}))
+            v = self.response(replace(ctx, U=(U @ q[0])[:, None] / e[0], F=F[:, :1], extra={}))
         return v / (self.limit * s[0]) - 1.0
+
+    def _state(self, ctx: EvalContext) -> tuple[torch.Tensor, np.ndarray]:
+        """U and the given loads of a part whose displacements go with its loads; an error for any other."""
+        if ctx.U is None or ctx.F is None:
+            raise ValueError("UncertainLimit needs U and F")
+        p = ctx.physics
+        if p is not None and ("linear_elastic" not in getattr(p, "assumes", ()) or getattr(p, "own_strain", False)):
+            raise ValueError(f"UncertainLimit: twice the load has to be twice the displacement; in physics "
+                             f"{getattr(p, 'name', type(p).__name__)} it is not")
+        return ctx.U, np.asarray(ctx.F, float)
 
     def many(self, ctx: EvalContext, xi: np.ndarray) -> np.ndarray:
         """g for the draws ``xi`` (n, d): sums for displacements and compliances, one evaluation each for others."""
         X = torch.from_numpy(np.asarray(xi, float))
         with torch.no_grad():
-            if ctx.U is None or ctx.F is None:
-                raise ValueError("UncertainLimit needs U and F")
-            r = self.response
-            q, e, s = self._factors(X, ctx.U.shape[1])
+            r, (U, _) = self.response, self._state(ctx)
+            q, e, s = self._factors(X, U.shape[1])
             if isinstance(r, Displacement):
-                a = torch.stack([r(replace(ctx, U=ctx.U[:, [c]], extra={})) for c in range(ctx.U.shape[1])])
+                a = torch.stack([r(replace(ctx, U=U[:, [c]], extra={})) for c in range(U.shape[1])])
                 v = q @ a / e
             elif isinstance(r, Compliance | CaseCompliance):
-                C = torch.as_tensor(np.asarray(ctx.F, float), dtype=ctx.U.dtype).T @ ctx.U
-                v = ((q @ C) * q).sum(dim=1) / e
+                v = ((q @ (ctx.loads().T @ U)) * q).sum(dim=1) / e
             else:
                 return np.array([float(self.at(ctx, x)) for x in X])
             return np.asarray((v / (self.limit * s) - 1.0).numpy())
