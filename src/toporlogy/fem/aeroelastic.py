@@ -462,10 +462,11 @@ class Aeroelastic:
                           self._rest(1j * w, x, U, rho))
 
     def follow(self, rho: float, speeds: Sequence[float] | np.ndarray) -> FollowedMotions:
-        """The motions of the lowest speed, followed to the others (module notes)."""
+        """The motions that swing at the lowest speed, followed to the others (module notes). Motions of the wake that
+        die out without swinging, |ω| < 0.05 |p|, are left out: they lie on the cut of the exact function."""
         U = np.unique(np.asarray(speeds, float))
         first = self.roots(float(U[0]), rho)
-        i = np.flatnonzero(first.p.imag > 0.0)
+        i = np.flatnonzero(first.p.imag > 0.05 * np.abs(first.p))
         P, ends = np.full((len(U), len(i)), np.nan + 0j), [""] * len(i)
         for j, m in enumerate(i):
             p, x = complex(first.p[m]), first.shapes[:, m]

@@ -8,6 +8,8 @@ the grid: :mod:`~toporlogy.optimization.stress`, :mod:`~toporlogy.optimization.l
 * :class:`MeshFailureIndex`, a local field: any criterion of :mod:`~toporlogy.optimization.strength` at the points of a
   quadrature rule in every cell. One point (the centroid) for Q4 and H8 is what the grid does. In quadratic cells the
   stress varies inside the cell, and ``degree=2`` sees more of it than the centroid.
+* :class:`MeshFatigueIndex`, the damage of a programme of load blocks (:mod:`~toporlogy.optimization.fatigue`) at the
+  same points.
 * :class:`MeshBuckling`, the operator behind :class:`~toporlogy.optimization.buckling.BucklingKS`; physics
   :class:`~toporlogy.optimization.mesh_study.MeshElasticity`.
 * :class:`MeshModal`, the physics behind :class:`~toporlogy.optimization.dynamics.MinEigenvalueKS`,
@@ -28,22 +30,25 @@ import numpy as np
 import scipy.sparse as sp
 import torch
 
+from toporlogy.core.material import Strength
 from toporlogy.core.tensor import voigt_pairs
 from toporlogy.fem.buckling import LinearBuckling, largest_inverse_factors
 from toporlogy.fem.mechanisms import check_moduli
 from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.history import HistoryProblem
 from toporlogy.fem.mesh.linear import Factorization
-from toporlogy.fem.mesh.quadrature import rule
+from toporlogy.fem.mesh.quadrature import nodal_rule, rule
 from toporlogy.fem.modal import Modal, lowest_modes
 from toporlogy.optimization.dynamics import LinearMass
+from toporlogy.optimization.fatigue import FatigueBlocks
 from toporlogy.optimization.history_adjoint import HistoryResponses, HistoryStep, HistoryView
 from toporlogy.optimization.mesh_study import MeshDomain, MeshElasticity
 from toporlogy.optimization.responses import EvalContext, Meaning, Response
-from toporlogy.optimization.strength import Criterion, expand_plane
+from toporlogy.optimization.strength import Criterion, expand_plane, make_criterion
 from toporlogy.optimization.stress import RelaxedIndex
 
-__all__ = ["HistoryResponse", "MeshBuckling", "MeshFailureIndex", "MeshHistory", "MeshModal", "stress_stiffness_degree"]
+__all__ = ["HistoryResponse", "MeshBuckling", "MeshFailureIndex", "MeshFatigueIndex", "MeshHistory", "MeshModal",
+           "stress_stiffness_degree"]
 
 
 def _needs_mesh_elasticity(who: str, physics: Any) -> None:
@@ -59,13 +64,15 @@ class MeshFailureIndex(RelaxedIndex):
     ``D``: unit-modulus elasticity of the physics, (k, k) or (n_cells, k, k). ``szz_row``: plane strain in 2-D, the row
     of the unit-modulus stiffness that gives σzz (:func:`toporlogy.core.material.out_of_plane_row`); without it 2-D is
     plane stress. ``exclude``: cells left out (bool), for loaded points, supports and re-entrant corners, where the
-    stress of the continuum is unbounded. Other arguments as :class:`~toporlogy.optimization.stress.FailureIndex`."""
+    stress of the continuum is unbounded. ``degree``: of the rule whose points are looked at, or ``"nodes"``: the nodes
+    of every cell, which lie on the outline, where a stress is largest. Other arguments as
+    :class:`~toporlogy.optimization.stress.FailureIndex`."""
 
     name = "failure_index"
 
-    def __init__(self, domain: MeshDomain, criterion: Criterion, D: Any, szz_row: Any = None, degree: int = 1,
-                 E0: float | None = None, form: str = "ratio", q: float = 0.5, penal: float = 3.0, exclude: Any = None,
-                 cases: Any = None) -> None:
+    def __init__(self, domain: MeshDomain, criterion: Criterion, D: Any, szz_row: Any = None,
+                 degree: int | str = 1, E0: float | None = None, form: str = "ratio", q: float = 0.5,
+                 penal: float = 3.0, exclude: Any = None, cases: Any = None) -> None:
         if not isinstance(domain, MeshDomain):
             raise TypeError(f"MeshFailureIndex needs a MeshDomain, got {type(domain).__name__}; a grid Domain has "
                             "toporlogy.optimization.stress.FailureIndex, a shell has no stress response")
@@ -87,16 +94,17 @@ class MeshFailureIndex(RelaxedIndex):
         if criterion.per_element and len(np.asarray(criterion.R)) != mesh.n_cells:
             raise ValueError(f"the criterion has {len(np.asarray(criterion.R))} material frames, the mesh "
                              f"{mesh.n_cells} cells")
-        g = kn.geometry(mesh.ref, mesh.cell_points(self.cells), rule(mesh.ref.cell, degree))
+        places = nodal_rule(mesh.ref) if degree == "nodes" else rule(mesh.ref.cell, int(degree))
+        g = kn.geometry(mesh.ref, mesh.cell_points(self.cells), places)
         self._dN, self._nodes = torch.as_tensor(g.dNdx), torch.as_tensor(mesh.cells[self.cells], dtype=torch.long)
         self.nq = g.dV.shape[1]
         self.elements = np.repeat(self.cells, self.nq)
         self._w = torch.as_tensor(g.dV.reshape(-1) / g.dV.mean())
 
-    def solid_ratio(self, ctx: EvalContext) -> torch.Tensor:
-        """Unrelaxed index of the solid material (cells · points, cases)."""
+    def stresses(self, ctx: EvalContext) -> torch.Tensor:
+        """(cells · points · cases, 6) stress of the solid material, the cases one after the other at every point."""
         if ctx.U is None:
-            raise ValueError("MeshFailureIndex needs U")
+            raise ValueError(f"{type(self).__name__} needs U")
         U = ctx.U if self.cases is None else ctx.U[:, self.cases]
         dim, nc, E0 = self.domain.dim, U.shape[1], self._modulus(ctx)
         un = U.reshape(-1, dim, nc)[self._nodes]                                               # (m, nodes, dim, nc)
@@ -111,6 +119,12 @@ class MeshFailureIndex(RelaxedIndex):
         if dim == 2:
             sig = expand_plane(sig, None if self.szz_row is None else
                                E0 * eps @ torch.as_tensor(self.szz_row, dtype=U.dtype))
+        return sig
+
+    def solid_ratio(self, ctx: EvalContext) -> torch.Tensor:
+        """Unrelaxed index of the solid material (cells · points, cases)."""
+        sig = self.stresses(ctx)
+        nc = sig.shape[0] // len(self.elements)
         if self.criterion.per_element:
             R = np.repeat(np.asarray(self.criterion.R)[self.cells], self.nq * nc, axis=0)
             return self.criterion.index(sig, R=R).reshape(-1, nc)
@@ -120,6 +134,26 @@ class MeshFailureIndex(RelaxedIndex):
         """Volume of each point over the mean volume, repeated per load case."""
         n = (ctx.U.shape[1] if ctx.U is not None else 1) if self.cases is None else len(self.cases)
         return self._w.to(ctx.xphys.dtype)[:, None].expand(-1, n)
+
+
+class MeshFatigueIndex(MeshFailureIndex):
+    """Damage of a programme of load blocks as an index, D^{1/k}, at the points of a rule in every cell
+    (:mod:`toporlogy.optimization.fatigue`): values (cells · points, 1). ``programme``: a
+    :class:`~toporlogy.optimization.fatigue.FatigueBlocks`; other arguments as for :class:`MeshFailureIndex`."""
+
+    name = "fatigue"
+
+    def __init__(self, domain: MeshDomain, programme: FatigueBlocks, D: Any, **options: Any) -> None:
+        super().__init__(domain, make_criterion("von_mises", Strength(programme.strength)), D, **options)
+        self.programme, self.meaning = programme, Meaning("1", assumes=("miner", "proportional_blocks"))
+
+    def solid_ratio(self, ctx: EvalContext) -> torch.Tensor:
+        s = self.stresses(ctx)
+        n = len(self.elements)
+        return self.programme.index(s.reshape(n, s.shape[0] // n, s.shape[1]).permute(0, 2, 1))
+
+    def weights(self, ctx: EvalContext) -> torch.Tensor:
+        return self._w.to(ctx.xphys.dtype)[:, None]
 
 
 # ---------------------------------------------------------------------------------------------- buckling
@@ -149,8 +183,9 @@ class MeshBuckling(LinearBuckling):
         return kn.cell_blocks(ne, 8 * nq * len(self._pairs) * nn * dim)
 
     def element_stress(self, EG_active: np.ndarray, u: np.ndarray) -> np.ndarray:
-        """Stress (ne, nq, k) at the points for the displacements ``u`` and the stress moduli ``EG_active``."""
-        ue = np.asarray(u, float)[self.model.edof]
+        """Stress (ne, nq, k) at the points for the displacements ``u`` (ndof,) or (ne, nloc) and the stress moduli
+        ``EG_active``."""
+        ue = self._of_cells(u)
         out = np.empty((*self._dN.shape[:2], len(self._pairs)))
         for s in self._blocks():
             eps = np.einsum("eqkj,ej->eqk", kn.strain_matrix(self._dN[s]), ue[s])

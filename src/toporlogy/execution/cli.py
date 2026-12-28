@@ -479,8 +479,11 @@ def cmd_validate(a: argparse.Namespace) -> int:
         n_act = d.ndof
     else:                                         # domain type mesh (configuration/mesh_build.py)
         dm = r["domain"]
-        out(kv("mesh", f"{dm['generator']} {' x '.join(str(n) for n in dm['n'])} {d.mesh.element} ({d.dim}-D), "
-                       f"size {' x '.join(fval(v) for v in dm['size'])}, perturb {fval(dm['perturb'])}"))
+        regular = "n" in dm                                          # a drawing or a file has no numbers of cells
+        size = dm["size"] if regular else np.ptp(d.mesh.points, axis=0).tolist()
+        out(kv("mesh", f"{dm['generator']} {' x '.join(str(n) for n in dm['n']) + ' ' if regular else ''}"
+                       f"{d.mesh.element} ({d.dim}-D), size {' x '.join(fval(v) for v in size)}"
+                       + (f", perturb {fval(dm['perturb'])}" if regular else "")))
         out(kv("elements", f"{d.mesh.n_cells} cells | {d.n_design} design | {d.mesh.n_nodes} nodes"))
         n_act = d.ndof
     out(kv("DOFs", f"{n_act} in the part | {_free_dofs(st.physics)} free | {len(s.fixed)} fixed "

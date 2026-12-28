@@ -43,10 +43,19 @@
    "symbol": "toporlogy.optimization.mesh_responses.MeshBuckling.mode_forms"
   },
   {
+   "symbol": "toporlogy.optimization.mesh_responses.MeshFailureIndex.stresses"
+  },
+  {
    "symbol": "toporlogy.optimization.mesh_responses.MeshFailureIndex.solid_ratio"
   },
   {
    "symbol": "toporlogy.optimization.mesh_responses.MeshFailureIndex.weights"
+  },
+  {
+   "symbol": "toporlogy.optimization.mesh_responses.MeshFatigueIndex.solid_ratio"
+  },
+  {
+   "symbol": "toporlogy.optimization.mesh_responses.MeshFatigueIndex.weights"
   },
   {
    "symbol": "toporlogy.optimization.mesh_responses.MeshHistory.values"
@@ -89,15 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.buckling.LinearBuckling.localization"
-  },
-  {
-   "symbol": "toporlogy.fem.buckling.LinearBuckling.mode_forms"
-  },
-  {
-   "symbol": "toporlogy.fem.modal.Modal.add_point_mass"
-  },
-  {
-   "symbol": "toporlogy.fem.modal.Modal.stiffness"
   }
  ],
  "citations": [],

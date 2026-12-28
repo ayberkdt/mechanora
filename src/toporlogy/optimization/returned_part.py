@@ -16,6 +16,15 @@ there is also the surface from voxels, :mod:`toporlogy.post.pipeline`, with fill
 * A part in several pieces that only touch in points is refused, or its small pieces are dropped and told
   (``pieces``).
 
+**Limits that hold on the part** (:func:`hold_on_the_part`). The stress of the part differs from the one of its
+densities: its outline is sharp, notches show on it, and grey cells are gone. So a design at its limit gives a part
+beside it, on one side or the other. What the part misses is therefore asked for again. A limit on the whole (a
+frequency, a buckling load) is divided by what the part has over what the densities had. A stress is corrected where it
+is: every value of the field gets the factor by which the part exceeds it next to that cell (:func:`local_factors`), so
+that the design changes at the notch and not everywhere. Then the design goes on from where it was, and a new part is
+drawn, until one holds what was asked for. This is no iteration that has to end, because another design has other
+notches. The result says whether a part was found.
+
 :func:`measured_sizes` measures the thinnest wall and the narrowest gap of the part itself, by balls that fit in
 (:func:`~toporlogy.optimization.lengthscale.measure_lengthscale` on a fine picture of it). The formulation with an
 eroded and a dilated design (:mod:`toporlogy.optimization.robust`) aims at such sizes; whether it reached them is
@@ -23,7 +32,7 @@ measured here.
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -38,8 +47,10 @@ from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.optimization.lengthscale import LengthScaleReport, measure_lengthscale
 from toporlogy.optimization.mesh_study import MeshDomain, MeshFilterLink
 from toporlogy.optimization.mesh_topology import MeshDensityFilter
+from toporlogy.optimizers.schedule import Schedule
 
-__all__ = ["ReturnedPart", "grey_share", "measured_sizes", "returned_part"]
+__all__ = ["HeldOnPart", "PartRound", "ReturnedPart", "grey_share", "hold_on_the_part", "local_factors",
+           "measured_sizes", "returned_part"]
 
 
 @dataclass(frozen=True, eq=False)
@@ -153,6 +164,138 @@ def returned_part(study: Any, x: np.ndarray, level: float | str | None = None, d
     near = np.isin(v, np.unique(v[crossed])).any(axis=1)
     return ReturnedPart(part, c, part.measure / total, design, grey_share(d.volume, d.densities),
                         grey_share(d.volume, d.densities, near))
+
+
+@dataclass(frozen=True)
+class PartRound:
+    """One round of :func:`hold_on_the_part`: the ``limits`` that the design was given, what the densities have
+    (``design``) and what the ``part`` has, by the names of the constraints; the ``objective`` of the design and the
+    ``share`` of the space that the part fills; ``over``: largest excess of the part over what was asked for, relative
+    (< 0: all limits hold)."""
+
+    limits: dict[str, float]
+    design: dict[str, float]
+    part: dict[str, float]
+    objective: float
+    share: float
+    over: float
+
+
+@dataclass(frozen=True, eq=False)
+class HeldOnPart:
+    """The ``result`` and the ``part`` of the best round: the lightest that ``holds``, else the one nearest to it; what
+    was ``asked`` for, and all ``rounds``. The study keeps the limits and the local factors of this round, to which the
+    result belongs."""
+
+    result: Any
+    part: ReturnedPart
+    asked: dict[str, float]
+    rounds: list[PartRound]
+    best: int
+
+    @property
+    def holds(self) -> bool:
+        return self.rounds[self.best].over <= 0.0
+
+
+class _AtItsEnd(Schedule):
+    """A continuation that has been gone through and does not begin again."""
+
+    def __init__(self, own: Schedule) -> None:
+        self.own = own
+
+    def state(self) -> dict[str, float]:
+        return self.own.state()
+
+
+def local_factors(field: Any, own: np.ndarray, density: np.ndarray, places: np.ndarray, values: np.ndarray,
+                  reach: float | None = None, between: tuple[float, float] = (0.7, 3.0)) -> np.ndarray:
+    """Factors (n_values,) for a local ``field`` of a design (a :class:`~toporlogy.optimization.stress.RelaxedIndex` on
+    a general mesh) from the same field on the part: ``values`` (m,) at ``places`` (m, dim).
+
+    A cell of the design that is part of it (``density`` (cells,) above 1/2) gets the largest value of the part within
+    ``reach`` of its centre (default one and a half cells) over the largest one of the design there (``own``
+    (n_values,), taken without factors), ``between`` two bounds. The two largest values need not lie at one place: a
+    notch of the outline lies beside the cell that carries it. Other cells keep 1."""
+    from scipy.spatial import cKDTree
+    d = field.domain
+    cell = np.asarray(field.elements)
+    solid = np.flatnonzero(np.asarray(density, float).ravel()[cell] > 0.5)
+    out = np.ones(len(cell))
+    if not len(solid) or not len(places):
+        return out
+    r = 1.5 * float(np.median(d.cell_volume)) ** (1.0 / d.dim) if reach is None else float(reach)
+    C, v, q = d.centroids[cell[solid]], np.asarray(values, float), np.asarray(own, float)[solid]
+    there, here = cKDTree(places).query_ball_point(C, r), cKDTree(C).query_ball_point(C, r)
+    for i, (a, b) in enumerate(zip(there, here, strict=True)):
+        if a:
+            out[solid[i]] = float(np.clip(v[a].max() / max(q[b].max(), 1e-300), *between))
+    return out
+
+
+def hold_on_the_part(study: Any, measure: Callable[[ReturnedPart], Mapping[str, float]], x0: Any = None,
+                     rounds: int = 4, within: float = 0.01, first: Any = None,
+                     draw: Callable[[Any, np.ndarray], ReturnedPart] = returned_part,
+                     factors: Callable[[Any, ReturnedPart], Mapping[str, np.ndarray]] | None = None,
+                     later: Mapping[str, Any] | None = None, shrink: float = 0.5, **run: Any) -> HeldOnPart:
+    """Runs ``study`` until its limits hold on the part that the design stands for (module notes).
+
+    ``measure(part)``: the values of the constraints on the part, by their names in the study; constraints that it does
+    not name keep their limits. ``rounds``: how many runs at most, ``within``: how far a limit may be missed, relative;
+    the first part that holds ends the search. ``factors(result, part)``: by the names of constraints on an aggregated
+    local field, the factors for that field (:func:`local_factors`); those limits stay as they are and the others are
+    tightened. ``first``: a result of the study from which to go on instead of the first run, ``draw``: how the part is
+    made of a design. ``run`` goes to ``Study.run``; the second and later runs
+    start from the design before, with the continuation at its end, and ``later`` holds what is different in them, such
+    as fewer iterations."""
+    if rounds < 1 or not within > 0.0 or not 0.0 < shrink <= 1.0:
+        raise ValueError("rounds >= 1, within > 0 and 0 < shrink <= 1 are required")
+    by_name = {c.key: c for c in study.constraints}
+    asked = {k: float(study.schedule.limit_of(c)) for k, c in by_name.items()}
+    fields = {n: c.response.field for n, c in by_name.items() if hasattr(c.response, "field")}
+    move = getattr(study.optimizer, "move", None)
+    own, seen, all_rounds, used = study.schedule, [], [], []
+    try:
+        for k in range(rounds):
+            r = first if k == 0 and first is not None else study.run(x0, **run)
+            part = draw(study, r.x)
+            got = {n: float(v) for n, v in measure(part).items()}
+            unknown = sorted(set(got) - set(asked))
+            if unknown:
+                raise ValueError(f"measure names {', '.join(unknown)}; the study has {', '.join(asked)}")
+            if any(asked[n] <= 0.0 for n in got):
+                raise ValueError("limits are divided by a ratio here: only limits > 0 can be measured on the part")
+            had = {n: float(r.final.values[n]) for n in asked}
+            over = max((v / asked[n] - 1.0 for n, v in got.items()), default=0.0)
+            all_rounds.append(PartRound({n: float(c.upper) for n, c in by_name.items()}, had, got, float(r.final.f0),
+                                        part.share, over if over > within else min(over, 0.0)))
+            seen.append((r, part))
+            used.append({n: getattr(f, "factor", None) for n, f in fields.items()})
+            if over <= within or k == rounds - 1:
+                break
+            local = {} if factors is None else dict(factors(r, part))
+            for n, v in got.items():
+                if n in local:
+                    fields[n].factor = local[n] * (1.0 + within)          # aims at the middle of what is allowed
+                    by_name[n].response.reset_scale()
+                else:
+                    by_name[n].upper = asked[n] * (float(np.clip(had[n] / v, 0.5, 1.0)) if v > 0.0 else 1.0)
+            x0, study.schedule, run = r.x, _AtItsEnd(own), {**run, **(later or {})}
+            if move is not None:
+                study.optimizer.move = float(move) * shrink ** (k + 1)
+        good = [i for i, q in enumerate(all_rounds) if q.over <= 0.0]
+        best = min(good, key=lambda i: all_rounds[i].objective) if good else min(
+            range(len(all_rounds)), key=lambda i: all_rounds[i].over)
+        for n, c in by_name.items():
+            c.upper = all_rounds[best].limits[n]
+            if n in fields and used[best][n] is not getattr(fields[n], "factor", None):
+                fields[n].factor = used[best][n]
+                c.response.reset_scale()
+    finally:
+        study.schedule = own
+        if move is not None:
+            study.optimizer.move = move
+    return HeldOnPart(*seen[best], asked, all_rounds, best)
 
 
 def measured_sizes(mesh: Mesh, pitch: float, outside: Any = "void", margin: float = 0.0,

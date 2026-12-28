@@ -30,6 +30,7 @@ the module tests). Sizes are small: most run in under a minute on a laptop, `fai
 | `start_stop_bracket2d.yaml` | the lightest bracket with a hot tip that is switched on and off a million times: peak temperature, deflection, fatigue between cold and hot, buckling (`docs/foundations/prereg/FD_H06_heat_as_a_limit.md`) |
 | `fail_safe2d.yaml` | a cantilever that survives the loss of any 6 × 6 patch; `--set objective=compliance` shows what the stiffest one loses |
 | `black_white_mbb2d.yaml` | half of a beam on triangles, no wall and no gap thinner than 2.4 (`robust` on a general mesh); its outline is drawn, meshed and calculated again (`returned_part`) |
+| `strong_mbb2d.yaml` | the lightest half beam with stress, fatigue, buckling and deflection as limits that hold on the part with its real outline: the notches that the densities do not see are corrected where they are (`rounds`; `docs/foundations/prereg/FD_O04_limit_states.md`) |
 | `reliable_bracket2d.yaml` | the lightest bracket whose tip moves too far in one of a thousand cases at most, under two scattering loads and a scattering stiffness; then 200 000 draws that the optimisation has not seen (`reliability`, `reliability_check`) |
 | `vibration_bracket2d.yaml` | a bracket with a 2 kg motor at 50 Hz, then a random-vibration test of the finished design against its yield strength |
 | `michell_cantilever2d.yaml` | the optimum compared with the best truss for the same load and supports |

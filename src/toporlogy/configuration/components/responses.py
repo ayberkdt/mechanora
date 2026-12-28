@@ -153,8 +153,8 @@ def register_responses() -> None:
             if sigma_lim is None:
                 raise ValueError("stress on a general mesh: give sigma_lim")
             limit = make_criterion(criterion or "von_mises", Strength(float(sigma_lim)))
-            return MeshFailureIndex(ctx.domain, limit, ctx.extra["mesh_D"], mm.szz_row, E0=ctx.material["E0"],
-                                    form=form, q=q, penal=penal, exclude=mask, cases=cases)
+            return MeshFailureIndex(ctx.domain, limit, ctx.extra["mesh_D"], mm.szz_row, ctx.extra["stress_points"],
+                                    E0=ctx.material["E0"], form=form, q=q, penal=penal, exclude=mask, cases=cases)
         if sigma_lim is not None and mm.strength is not None:
             raise ValueError("give sigma_lim or material.strength, not both")
         if criterion is None and mm.elasticity is None:
@@ -213,14 +213,24 @@ def register_responses() -> None:
         (1/sqrt(3): von Mises without mean stress). The value is damage^(1/k) of one programme, aggregated over the
         elements as for stress; the upper default repeats^(-1/k) asks for that many programmes
         (toporlogy.optimization.fatigue)."""
-        from toporlogy.optimization.fatigue import FatigueIndex
+        from toporlogy.optimization.fatigue import FatigueIndex, FatigueBlocks
         from toporlogy.optimization.local import Aggregated
-        if material_model(ctx).elasticity is not None:
+        from toporlogy.optimization.mesh_study import MeshDomain
+        mm = material_model(ctx)
+        if mm.elasticity is not None:
             raise ValueError("fatigue is written for an isotropic solid (plane stress or 3-D)")
         if not repeats > 0.0:
             raise ValueError("repeats > 0 is required")
-        field = FatigueIndex(ctx.domain, blocks, strength, k, life, torsion_ratio, ctx.material["nu"],
-                             ctx.material["E0"], q, None if not exclude else _region_mask(exclude, ctx.domain))
+        mask = None if not exclude else _region_mask(exclude, ctx.domain)
+        field: Any
+        if isinstance(ctx.domain, MeshDomain):                 # domain type mesh: the centroid of every cell
+            from toporlogy.optimization.mesh_responses import MeshFatigueIndex
+            field = MeshFatigueIndex(ctx.domain, FatigueBlocks(blocks, strength, k, life, torsion_ratio),
+                                     ctx.extra["mesh_D"], szz_row=mm.szz_row, degree=ctx.extra["stress_points"],
+                                     E0=ctx.material["E0"], q=q, exclude=mask)
+        else:
+            field = FatigueIndex(ctx.domain, blocks, strength, k, life, torsion_ratio, ctx.material["nu"],
+                                 ctx.material["E0"], q, mask)
         r = Aggregated(field, aggregate, parameter, adaptive, name="fatigue")
         r.config_upper, r.config_scale = float(repeats) ** (-1.0 / float(k)), 1.0
         return r
@@ -441,7 +451,7 @@ def register_responses() -> None:
     register("response", "stress_augmented_lagrangian", stress_augmented_lagrangian,
              nested={"objective": "response", "exclude": "shape[]"}, types={"reference": None},
              units={"sigma_lim": "force/length^2"})
-    register("response", "buckling", buckling)
+    register("response", "buckling", buckling, nested={"exclude": "shape[]"})
     register("response", "displacement", displacement, nested={"where": "selector"}, types={"direction": None})
     register("response", "weighted_sum", weighted_sum, nested={"responses": "response[]"},
              types={"references": None})

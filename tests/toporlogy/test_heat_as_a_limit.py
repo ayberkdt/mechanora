@@ -344,7 +344,8 @@ def the_bracket_again(st, x, design):
     print("TR6", {k: (got[k], want[k], got[k] / want[k] - 1) for k in got})
     print("TR6 fatigue at", away.sum(), "places", index.max(), there[away].max(), index.max() / there[away].max() - 1,
           "anywhere on the part", top, "limit", 1e6 ** (-1 / 6.0), "error", estimate_error(s).relative)
-    return {k: (got[k], want[k]) for k in got} | {"fatigue": (index.max(), there[away].max())}
+    return {k: (got[k], want[k]) for k in got} | {"fatigue": (index.max(), there[away].max()), "anywhere": (top, 1e6 ** (-1 / 6.0)),
+                                                  "share": (part.share, part.design_share)}
 
 
 @pytest.fixture(scope="module")

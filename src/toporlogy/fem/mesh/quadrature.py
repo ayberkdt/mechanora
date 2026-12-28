@@ -22,12 +22,13 @@ import math
 from dataclasses import dataclass
 from functools import cache
 from itertools import combinations
+from typing import Any
 
 import numpy as np
 
 from toporlogy.references import cite
 
-__all__ = ["QuadratureRule", "gauss_legendre", "rule", "symmetric_rule", "MEASURE"]
+__all__ = ["QuadratureRule", "gauss_legendre", "nodal_rule", "rule", "symmetric_rule", "MEASURE"]
 
 MEASURE = {"line": 2.0, "quad": 4.0, "hex": 8.0, "tri": 0.5, "tet": 1.0 / 6.0}
 _DIM = {"line": 1, "quad": 2, "hex": 3, "tri": 2, "tet": 3}
@@ -142,6 +143,12 @@ def symmetric_rule(cell: str, degree: int) -> QuadratureRule:
         P += [(a, a), (1.0 - 2.0 * a, a), (a, 1.0 - 2.0 * a)]
         W += [w] * 3
     return QuadratureRule(cell, np.array(P), np.array(W), 4, "triangle 6-point")
+
+
+def nodal_rule(ref: Any) -> QuadratureRule:
+    """The nodes of a reference cell with equal weights: places to look at, exact for a constant only."""
+    X = np.array(ref.nodes, float)
+    return QuadratureRule(ref.cell, X, np.full(len(X), MEASURE[ref.cell] / len(X)), 0, "nodes")
 
 
 def rule(cell: str, degree: int) -> QuadratureRule:

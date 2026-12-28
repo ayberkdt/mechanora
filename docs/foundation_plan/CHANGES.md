@@ -191,3 +191,7 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | [A06](../foundations/prereg/FD_A06_sound_of_a_design.md) | `optimization.sound` (yeni) | `SoundingFrame`, `BandSound`, `between_frequencies` | geçen gücü, düzeyi ve iletim kaybını tasarımın yanıtı yapmak |
 | [A06](../foundations/prereg/FD_A06_sound_of_a_design.md) | `optimization.sizing.member_matrices` | eski adı `_matrices`; artık açık | kesit tasarımına dışarıdan yanıt yazılabilsin |
 | [A06](../foundations/prereg/FD_A06_sound_of_a_design.md) | `examples/foundations/quiet_panel.py` | sessiz levha örneği | başlangıçtan gerçek yüzlerle yeniden hesaba kadar |
+| [E07](../foundations/prereg/FD_E07_wings_as_a_design.md) | `optimization.flutter` (yeni) | `DesignedWing`, `SpeedRatio`, `CriticalSpeed` | ıraksama ve çırpınma hızını tasarımın sınırı yapmak |
+| [E07](../foundations/prereg/FD_E07_wings_as_a_design.md) | `fem.aeroelastic` | `Aeroelastic.change`, `EdgeChange`; `follow` yalnız salınan hareketleri izliyor | sınır noktasının türevi; izin salınmadan sönen hareketleri tam fonksiyonun kesiği üzerindeydi ve işin 99 %'unu alıyordu |
+| [E07](../foundations/prereg/FD_E07_wings_as_a_design.md) | `fem.flexible_wing` | `FlexibleWing.whole`; çerçeveden panellere aktarım bütün tasarımlar için bir kez kuruluyor | az modla aranan sınırı bütün yapının sınırına taşımak; türevin tutması |
+| [E07](../foundations/prereg/FD_E07_wings_as_a_design.md) | `examples/foundations/tailored_wing.py` | öne süpürülmüş plaka kanat örneği | tabaka açıları ve kalınlıklarıyla en az kütle |

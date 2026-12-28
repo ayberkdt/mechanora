@@ -2246,6 +2246,7 @@
   "resolve_mesh": "resolve_mesh(raw)"
  },
  "toporlogy.configuration.mesh_post": {
+  "limits_of_the_part": "limits_of_the_part(resolved)",
   "part_study": "part_study(resolved,mesh)",
   "returned_part_step": "returned_part_step(spec,resolved)"
  },
@@ -7194,6 +7195,7 @@
   "read_mesh": "read_mesh(path,scale)",
   "read_mesh_file": "read_mesh_file(path,scale)",
   "side_numbers": "side_numbers(mesh)",
+  "vtk_cells": "vtk_cells(mesh)",
   "write_mesh": "write_mesh(path,mesh,point_data,cell_data,meta)"
  },
  "toporlogy.fem.mesh.findings": {
@@ -9534,6 +9536,27 @@
   "restore": "restore(obj,state)",
   "save_checkpoint": "save_checkpoint(path,study,payload)"
  },
+ "toporlogy.optimization.collapse": {
+  "CollapseLoad": {
+   "attrs": [
+    "limit",
+    "meaning",
+    "name",
+    "needs",
+    "not_the_model",
+    "strain",
+    "switches"
+   ],
+   "class": "CollapseLoad"
+  },
+  "Deviation": {
+   "attrs": [
+    "length",
+    "worst"
+   ],
+   "class": "Deviation"
+  }
+ },
  "toporlogy.optimization.compose": {
   "Displacement": {
    "attrs": [
@@ -9923,6 +9946,15 @@
     "weights"
    ],
    "class": "FatigueIndex"
+  },
+  "LoadProgramme": {
+   "attrs": [
+    "amplitudes",
+    "highest_case",
+    "index",
+    "programmes"
+   ],
+   "class": "LoadProgramme"
   }
  },
  "toporlogy.optimization.fiber_steering": {
@@ -10629,9 +10661,22 @@
     "name",
     "needs",
     "solid_ratio",
+    "stresses",
     "weights"
    ],
    "class": "MeshFailureIndex"
+  },
+  "MeshFatigueIndex": {
+   "attrs": [
+    "density",
+    "meaning",
+    "name",
+    "needs",
+    "solid_ratio",
+    "stresses",
+    "weights"
+   ],
+   "class": "MeshFatigueIndex"
   },
   "MeshHistory": {
    "attrs": [
@@ -10887,6 +10932,16 @@
   "meaning_of_parts": "meaning_of_parts(parts,quantity,where)"
  },
  "toporlogy.optimization.returned_part": {
+  "HeldOnPart": {
+   "attrs": [
+    "holds"
+   ],
+   "class": "HeldOnPart"
+  },
+  "PartRound": {
+   "attrs": [],
+   "class": "PartRound"
+  },
   "ReturnedPart": {
    "attrs": [
     "mesh"
@@ -10894,6 +10949,7 @@
    "class": "ReturnedPart"
   },
   "grey_share": "grey_share(volume,densities,beside)",
+  "hold_on_the_part": "hold_on_the_part(study,measure,x0,rounds,within,first,draw,later,run)",
   "measured_sizes": "measured_sizes(mesh,pitch,outside,margin,radii,box)",
   "returned_part": "returned_part(study,x,level,degree,snap,pieces,name)"
  },

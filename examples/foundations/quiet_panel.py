@@ -162,10 +162,10 @@ def outlines(h: Any, layer: float) -> tuple[Outline, Outline, Outline]:
     return before, solid, behind
 
 
-def with_real_faces(h: Any, frequencies: Sequence[float], layer: float = 0.6, size: float = 0.04,
-                    solid: float = 1e-3, across: float = 3.0) -> np.ndarray:
-    """Transmission loss at every frequency of the panel as a solid of T6 cells between air of T6 cells. ``size``: of
-    the cells of the air, ``solid``: of those of the panel, with at least ``across`` over the thickness."""
+def real_panel(h: Any, layer: float = 0.6, size: float = 0.04, solid: float = 1e-3, across: float = 3.0
+               ) -> tuple[ElasticModel, WetStructure, float]:
+    """The panel as a solid of T6 cells, the same between air of T6 cells, and the power that arrives. ``size``: of the
+    cells of the air, ``solid``: of those of the panel, with at least ``across`` over the thickness."""
     before, body, behind = outlines(h, layer)
     m = mesh_outline(body, solid, "T6", layers=across)
     a, b = (mesh_outline(o, size, "T6", near={k: 5e-3}, layers=0.0) for o, k in ((before, "front"), (behind, "back")))
@@ -179,6 +179,12 @@ def with_real_faces(h: Any, frequencies: Sequence[float], layer: float = 0.6, si
     wet = WetStructure(part, air, LOSS)
     wet.join("front", "front", reach=0.05)
     wet.join("back", "back", reach=0.05)
+    return part, wet, coming
+
+
+def with_real_faces(h: Any, frequencies: Sequence[float], **how: float) -> np.ndarray:
+    """Transmission loss at every frequency of :func:`real_panel`."""
+    _, wet, coming = real_panel(h, **how)
     return np.array([10.0 * np.log10(coming / -wet.at(float(f)).power()["layer"]) for f in frequencies])
 
 

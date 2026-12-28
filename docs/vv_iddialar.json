@@ -2865,9 +2865,12 @@
    "not_shown": "Shells, plasticity, residual stresses, a measured structure or shape. The first maximum of a path is not proven to be the lowest load, nor the worst deviation the worst of all.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.koiter is not the code of the confirmed run",
+    "toporlogy.fem.imperfect is not the code of the confirmed run"
+   ]
   },
   {
    "id": "part_analysis",
@@ -2962,9 +2965,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.files is not the code of the confirmed run"
+   ]
   },
   {
    "id": "estimated_error",
@@ -4142,6 +4147,79 @@
    "label": "NOT VERIFIED",
    "reasons": [
     "toporlogy.optimization.laminate_responses is not the code of the confirmed run"
+   ]
+  },
+  {
+   "id": "wings_as_a_design",
+   "statement": "The speeds of divergence and flutter of a flexible wing are limits of a design of its members or plies; their derivatives are those of the whole structure under the exact forces, also where two motions become critical at one speed.",
+   "equation": "y^H Z(i w, U) x = 0, dU = Re k y^H (dK - w^2 dM) x",
+   "written_in": "docs/foundations/prereg/FD_E07_wings_as_a_design.md",
+   "assumptions": [
+    "air_follows_the_surface",
+    "no_shock_waves",
+    "small_displacements"
+   ],
+   "code": [
+    "toporlogy.optimization.flutter",
+    "toporlogy.fem.aeroelastic",
+    "toporlogy.fem.flexible_wing"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_wings_as_a_design.py::test_wd1_the_airfoil_on_two_springs",
+     "kind": "analytic",
+     "shows": "derivatives of the flutter speed of an airfoil on two springs against its determinant solved with 30 digits, relative",
+     "number": "2.5e-11",
+     "record": "docs/foundations/prereg/FD_E07_wings_as_a_design.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_wings_as_a_design.py::test_wd7_with_the_doublets_of_another_program",
+     "kind": "external_solver",
+     "shows": "flutter speed of the designed wing with the doublets of PanelAero, percent",
+     "number": "0.26",
+     "record": "docs/foundations/prereg/FD_E07_wings_as_a_design.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_wings_as_a_design.py::test_wd3_a_spar",
+     "kind": "gradient",
+     "shows": "derivatives of the aggregated speed ratio by the sizes of a box spar in a lattice of doublets against differences",
+     "number": "3.2e-11",
+     "record": "docs/foundations/prereg/FD_E07_wings_as_a_design.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_wings_as_a_design.py::test_wd2_the_whole_of_golands_wing",
+     "kind": "internal_oracle",
+     "shows": "one flutter speed of the whole structure from 2, 4 and 8 modes, relative",
+     "number": "2.7e-13",
+     "record": "docs/foundations/prereg/FD_E07_wings_as_a_design.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "wings of members or of laminates without thickness effects, below the speed of sound's effects",
+   "not_shown": "No measured flutter speed was compared. The plies have continuous thicknesses. A design is a local optimum, and none of this is a clearance for flight.",
+   "sources": [],
+   "gaps": [],
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.aeroelastic is not the code of the confirmed run",
+    "toporlogy.fem.flexible_wing is not the code of the confirmed run",
+    "no confirmed run of toporlogy.optimization.flutter",
+    "no result of tests/toporlogy/test_wings_as_a_design.py::test_wd1_the_airfoil_on_two_springs",
+    "no result of tests/toporlogy/test_wings_as_a_design.py::test_wd7_with_the_doublets_of_another_program",
+    "no result of tests/toporlogy/test_wings_as_a_design.py::test_wd3_a_spar",
+    "no result of tests/toporlogy/test_wings_as_a_design.py::test_wd2_the_whole_of_golands_wing"
    ]
   },
   {

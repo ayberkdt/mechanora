@@ -25,7 +25,8 @@ def test_examples_are_found() -> None:
                                           "mesh_cantilever2d", "mesh_column2d", "michell_cantilever2d",
                                           "phononic_cell2d", "radiator_fin2d", "reliable_bracket2d", "shell_cylinder",
                                           "start_stop_bracket2d", "stress_al_lbracket2d",
-                                          "stress_lbracket2d", "units_cantilever2d", "vibration_bracket2d"]
+                                          "stress_lbracket2d", "strong_mbb2d", "units_cantilever2d",
+                                          "vibration_bracket2d"]
 
 
 @pytest.mark.parametrize("path", EXAMPLES, ids=lambda p: p.stem)

@@ -3758,6 +3758,17 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "neutral_point_by_the_structure",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_wings_as_a_design.py::test_wd1_the_airfoil_on_two_springs",
+   "quantity": "derivative of a flutter speed by stiffness, mass, static moment and inertia of an airfoil on two springs",
+   "reference": "determinant with Theodorsen's forces, 30 digits",
+   "tolerance": "1e-7 (measured 2.5e-11)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

@@ -1109,10 +1109,12 @@
    },
    {
     "degree": 2,
+    "iterations": null,
     "level": null,
     "name": "part",
     "pieces": "largest",
     "pitch": null,
+    "rounds": 1,
     "type": "returned_part",
     "within": 0.02
    }
@@ -5800,6 +5802,326 @@
      "tol": null,
      "type": "on_plane"
     }
+   }
+  ]
+ },
+ "examples/research/strong_mbb2d.yaml": {
+  "chain": [
+   {
+    "type": "embed"
+   },
+   {
+    "rmin": 2.5,
+    "type": "density_filter"
+   },
+   {
+    "beta": 1.0,
+    "eta": 0.5,
+    "type": "heaviside_projection"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "adaptive": 0.5,
+     "aggregate": "pnorm",
+     "cases": null,
+     "criterion": null,
+     "exclude": [
+      {
+       "hi": [
+        6,
+        20
+       ],
+       "lo": [
+        0,
+        17
+       ],
+       "op": "add",
+       "type": "box"
+      },
+      {
+       "hi": [
+        40,
+        3
+       ],
+       "lo": [
+        34,
+        0
+       ],
+       "op": "add",
+       "type": "box"
+      }
+     ],
+     "parameter": 10.0,
+     "q": 0.5,
+     "sigma_lim": 30.0,
+     "type": "stress"
+    },
+    "scale": null,
+    "upper": null
+   },
+   {
+    "name": null,
+    "response": {
+     "adaptive": 0.5,
+     "aggregate": "pnorm",
+     "blocks": [
+      {
+       "amplitude": 0.5,
+       "cycles": 1,
+       "mean": 0.5
+      }
+     ],
+     "exclude": [
+      {
+       "hi": [
+        6,
+        20
+       ],
+       "lo": [
+        0,
+        17
+       ],
+       "op": "add",
+       "type": "box"
+      },
+      {
+       "hi": [
+        40,
+        3
+       ],
+       "lo": [
+        34,
+        0
+       ],
+       "op": "add",
+       "type": "box"
+      }
+     ],
+     "k": 8.0,
+     "life": 1000000.0,
+     "parameter": 10.0,
+     "q": 0.5,
+     "repeats": 1000000.0,
+     "strength": 16.0,
+     "torsion_ratio": 0.65,
+     "type": "fatigue"
+    },
+    "scale": null,
+    "upper": null
+   },
+   {
+    "name": null,
+    "response": {
+     "case": 0,
+     "exclude": [
+      {
+       "hi": [
+        6,
+        20
+       ],
+       "lo": [
+        0,
+        17
+       ],
+       "op": "add",
+       "type": "box"
+      },
+      {
+       "hi": [
+        40,
+        3
+       ],
+       "lo": [
+        34,
+        0
+       ],
+       "op": "add",
+       "type": "box"
+      }
+     ],
+     "load_factor": 3.0,
+     "n_modes": 2,
+     "penal_g": 3.0,
+     "preload_case": null,
+     "rho": 50.0,
+     "scale": null,
+     "type": "buckling"
+    },
+    "scale": null,
+    "upper": null
+   },
+   {
+    "name": null,
+    "response": {
+     "type": "compliance",
+     "weights": null
+    },
+    "scale": null,
+    "upper": 110.0
+   }
+  ],
+  "domain": {
+   "arc": null,
+   "element": "Q4",
+   "generator": "drawing",
+   "growth": 0.3,
+   "h": 0.6,
+   "holes": [],
+   "inside": [],
+   "keep": [],
+   "layers": 2.0,
+   "lines": null,
+   "marks": null,
+   "near": null,
+   "outline": {
+    "names": [
+     "bottom",
+     "seat",
+     "right",
+     "top",
+     "push",
+     "middle"
+    ],
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      36,
+      0
+     ],
+     [
+      40,
+      0
+     ],
+     [
+      40,
+      20
+     ],
+     [
+      4,
+      20
+     ],
+     [
+      0,
+      20
+     ]
+    ],
+    "type": "polygon"
+   },
+   "region": "part",
+   "type": "mesh",
+   "void": []
+  },
+  "interpolation": {
+   "emin_ratio": 1e-06,
+   "penal": 3.0,
+   "type": "simp"
+  },
+  "load_cases": [
+   {
+    "loads": [
+     {
+      "distribute": "traction",
+      "force": [
+       0.0,
+       -50.0
+      ],
+      "set": "push"
+     }
+    ],
+    "name": "push",
+    "supports": null,
+    "weight": 1.0
+   }
+  ],
+  "material": {
+   "E0": 2000.0,
+   "nu": 0.35,
+   "plane": "stress"
+  },
+  "name": "strong_mbb2d",
+  "objective": {
+   "type": "volume"
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "conservative_tol": 1e-09,
+   "d": 1.0,
+   "max_inner": 15,
+   "move": 0.1,
+   "normalise": "first",
+   "rho_init": 0.1,
+   "rho_min": 1e-06,
+   "type": "gcmma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "type": "elasticity"
+  },
+  "post": [
+   {
+    "name": "result",
+    "type": "vtu"
+   },
+   {
+    "degree": 2,
+    "iterations": 30,
+    "level": null,
+    "name": "part",
+    "pieces": "largest",
+    "pitch": null,
+    "rounds": 4,
+    "type": "returned_part",
+    "within": 0.03
+   }
+  ],
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.005,
+   "kkt_tol": null,
+   "max_iter": 130,
+   "move_beta_ref": null,
+   "seed": 0,
+   "start": null,
+   "tol": 0.005
+  },
+  "schedule": {
+   "beta0": 1.0,
+   "beta_max": 16.0,
+   "every": 20,
+   "tol": null,
+   "type": "beta_continuation"
+  },
+  "supports": [
+   {
+    "fix": [
+     "x"
+    ],
+    "set": "middle"
+   },
+   {
+    "fix": [
+     "y"
+    ],
+    "set": "seat"
    }
   ]
  },

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import time
 from collections.abc import Callable, Sequence
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -75,6 +76,27 @@ def run_setup(setup: Setup, folder: str | Path, progress: Callable[[int, dict[st
                  checkpoint_every=every, resume=str(ck) if resume else None,
                  kkt_tol=None if run.get("kkt_tol") is None else float(run["kkt_tol"]))
     ftol = float(run["feasibility_tol"])
+    again = next((p for p in r["post"] or [] if p["type"] == "returned_part" and int(p.get("rounds") or 1) > 1), None)
+    rounds: list[dict[str, Any]] = []
+    if again is not None:
+        from toporlogy.configuration.mesh_post import limits_of_the_part, local_corrections
+        from toporlogy.optimization.returned_part import hold_on_the_part, returned_part
+        st.recorder.go_on = True
+
+        last: list[Any] = []
+
+        def on_the_part(part: Any) -> dict[str, float]:
+            last[:] = [limits_of_the_part(r, part.mesh, float(again["within"]))]
+            return {n: last[0].value(n) for n in last[0].meshes[-1]}
+        held = hold_on_the_part(
+            st, on_the_part, rounds=int(again["rounds"]), within=float(again["within"]), first=res,
+            factors=lambda q, _: local_corrections(st, q.x, last[0]),
+            draw=lambda study, x: returned_part(study, x, again["level"], again["degree"], pieces=again["pieces"]),
+            later=None if again.get("iterations") is None else {"max_iter": int(again["iterations"])},
+            max_iter=int(run["max_iter"]), tol=float(run["tol"]), callback=cb, feasibility_tol=ftol,
+            kkt_tol=None if run.get("kkt_tol") is None else float(run["kkt_tol"]))
+        res, rounds = held.result, [{**asdict(q), "taken": i == held.best} for i, q in enumerate(held.rounds)]
+        st.recorder.finish(res)
     units = None if r.get("units") is None else UnitSystem.from_config(r["units"])
     phases = None
     if int(getattr(st.interp, "n_fields", 1)) > 1:      # several phases: grey share and volumes from the fractions
@@ -97,6 +119,8 @@ def run_setup(setup: Setup, folder: str | Path, progress: Callable[[int, dict[st
         "post": {}}
     if phases is not None:
         summary["phases"] = phases
+    if rounds:
+        summary["rounds"] = rounds
     rep = setup.bc_report
     if rep is not None:
         summary["bc_check"] = {"errors": len(rep.errors), "warnings": len(rep.warnings),

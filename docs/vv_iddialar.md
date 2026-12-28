@@ -46,8 +46,8 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`gap_of_a_medium_of_pixels`](#gap_of_a_medium_of_pixels) | VERIFIED in its scope | -2e-13; 2.7e-3; 3.5e-3; 36; 17.2676 | internal_oracle, analytic, published |
 | [`cells_designed_where_the_gap_is_narrowest`](#cells_designed_where_the_gap_is_narrowest) | NOT VERIFIED | 1.6e-5; 3.9 %; 0.0295 | gradient, internal_oracle |
 | [`response_of_a_part`](#response_of_a_part) | VERIFIED in its scope | 3.99; 52 of 52; 1.9 %; 1.8 %; 11 % | analytic, internal_oracle |
-| [`imperfection_sensitivity`](#imperfection_sensitivity) | VERIFIED in its scope | 9.4e-7; 1.00003; 9.2e-9; 6.6e-4 | analytic, gradient, internal_oracle |
-| [`part_analysis`](#part_analysis) | VERIFIED in its scope | 1e-5; 5.6e-8; 6e-14; 1e-9; 0.96 | external_solver, analytic, internal_oracle |
+| [`imperfection_sensitivity`](#imperfection_sensitivity) | NOT VERIFIED | 9.4e-7; 1.00003; 9.2e-9; 6.6e-4 | analytic, gradient, internal_oracle |
+| [`part_analysis`](#part_analysis) | NOT VERIFIED | 1e-5; 5.6e-8; 6e-14; 1e-9; 0.96 | external_solver, analytic, internal_oracle |
 | [`estimated_error`](#estimated_error) | VERIFIED in its scope | 0.97; 1.0; 2.997 | analytic |
 | [`error_of_a_goal`](#error_of_a_goal) | VERIFIED in its scope | 0.80; 1.14; 0.098 | analytic, internal_oracle |
 | [`error_beyond_yield`](#error_beyond_yield) | VERIFIED in its scope | 0.91; 0.75; 3.96 | analytic, internal_oracle |
@@ -64,6 +64,7 @@ Son onaylı koşu: date 2026-12-28, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`outline_and_sections_as_a_design`](#outline_and_sections_as_a_design) | NOT VERIFIED | 4e-12; 1.997; 9.2e-5; 1e-10; 1e-10 | analytic, gradient, external_solver |
 | [`part_of_a_design`](#part_of_a_design) | NOT VERIFIED | 1.9e-5; 2.8e-13; 3.0e-7; 0.26 | analytic, external_solver, internal_oracle |
 | [`heated_laminates`](#heated_laminates) | NOT VERIFIED | 6e-11; 0.97; 3e-11; 0.65 | analytic, gradient, internal_oracle |
+| [`wings_as_a_design`](#wings_as_a_design) | NOT VERIFIED | 2.5e-11; 0.26; 3.2e-11; 2.7e-13 | analytic, external_solver, gradient, internal_oracle |
 | [`sound_as_a_limit`](#sound_as_a_limit) | NOT VERIFIED | 2.6e-6; 0.13; 4.3e-9; 2.0e-11 | analytic, external_solver, gradient, internal_oracle |
 | [`heat_as_a_limit`](#heat_as_a_limit) | NOT VERIFIED | 5.9e-14; 0.34; 1.7e-10; 0.14 | analytic, gradient, internal_oracle |
 | [`heat_radiation`](#heat_radiation) | VERIFIED in its scope | 1.6e-5; 3e-6; 4.6e-15; 0.12; 8.5e-13 | analytic, external_solver |
@@ -888,7 +889,7 @@ The natural frequencies of a part made of pixels and its largest response in a b
 
 What an elastic structure carries beyond its critical load and with an imperfect shape follows from the exact third and fourth derivatives of its energy. The largest load of the whole solid comes with its derivatives by the design and by the shape.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.koiter is not the code of the confirmed run; toporlogy.fem.imperfect is not the code of the confirmed run
 
 - **Denklem:** energy to degree four in the critical modes and the load; [K -f; c' 0](du/ds; dl/ds) = (0; 1); at dl/ds = 0: dl = phi' dr / phi' f (`docs/foundations/prereg/DY21_imperfections.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -908,7 +909,7 @@ What an elastic structure carries beyond its critical load and with an imperfect
 
 A part on a general mesh, with supports, ties between meshes that do not fit, weight, pressure and temperature, has the displacements and reactions of another finite element code on the same mesh.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.files is not the code of the confirmed run
 
 - **Denklem:** K u = f with C u = d; tie: integral(m (u_a - u_b)) = 0 for dual multipliers m; f from faces, volume and D alpha dT (`docs/foundations/prereg/GA4_boundary_conditions.md`)
 - **Kaynak:** B. I. Wohlmuth (2000), not read
@@ -1238,6 +1239,26 @@ A laminated shell between supports that do not give way vibrates under the membr
 | `test_heated_laminates.py::test_lp2_heated_plate` | analytic | four frequencies of a cross-ply plate at 9/10 of its critical change of temperature, per cent | 0.97 | `docs/foundations/prereg/FD_L06_heated_laminates.md` |
 | `test_heated_laminates.py::test_lp4_derivatives` (1 durum) | gradient | derivatives by an angle and two thicknesses, two zones, behind buckling, against differences | 3e-11 | `docs/foundations/prereg/FD_L06_heated_laminates.md` |
 | `test_heated_laminates.py::test_lp9_layered_solid_in_the_limit` | internal_oracle | a clamped plate pressed by cold against thin solid cells through every ply, both in the limit of two meshes, per cent | 0.65 | `docs/foundations/prereg/FD_L06_heated_laminates.md` |
+
+## wings_as_a_design
+
+The speeds of divergence and flutter of a flexible wing are limits of a design of its members or plies; their derivatives are those of the whole structure under the exact forces, also where two motions become critical at one speed.
+
+**NOT VERIFIED** (`stale`): toporlogy.fem.aeroelastic is not the code of the confirmed run; toporlogy.fem.flexible_wing is not the code of the confirmed run; no confirmed run of toporlogy.optimization.flutter; no result of tests/toporlogy/test_wings_as_a_design.py::test_wd1_the_airfoil_on_two_springs; no result of tests/toporlogy/test_wings_as_a_design.py::test_wd7_with_the_doublets_of_another_program; no result of tests/toporlogy/test_wings_as_a_design.py::test_wd3_a_spar; no result of tests/toporlogy/test_wings_as_a_design.py::test_wd2_the_whole_of_golands_wing
+
+- **Denklem:** y^H Z(i w, U) x = 0, dU = Re k y^H (dK - w^2 dM) x (`docs/foundations/prereg/FD_E07_wings_as_a_design.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The air follows a thin surface at small angles and leaves it at the rear edge only; the wake stays flat and moves with the stream. (`air_follows_the_surface`) The stream is slow enough that no shock wave stands on the wing. (`no_shock_waves`) The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`)
+- **Kod:** `toporlogy.optimization.flutter`, `toporlogy.fem.aeroelastic`, `toporlogy.fem.flexible_wing`
+- **Gösterildiği yer:** wings of members or of laminates without thickness effects, below the speed of sound's effects
+- **Göstermediği:** No measured flutter speed was compared. The plies have continuous thicknesses. A design is a local optimum, and none of this is a clearance for flight.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_wings_as_a_design.py::test_wd1_the_airfoil_on_two_springs` | analytic | derivatives of the flutter speed of an airfoil on two springs against its determinant solved with 30 digits, relative | 2.5e-11 | `docs/foundations/prereg/FD_E07_wings_as_a_design.md` |
+| `test_wings_as_a_design.py::test_wd7_with_the_doublets_of_another_program` | external_solver | flutter speed of the designed wing with the doublets of PanelAero, percent | 0.26 | `docs/foundations/prereg/FD_E07_wings_as_a_design.md` |
+| `test_wings_as_a_design.py::test_wd3_a_spar` | gradient | derivatives of the aggregated speed ratio by the sizes of a box spar in a lattice of doublets against differences | 3.2e-11 | `docs/foundations/prereg/FD_E07_wings_as_a_design.md` |
+| `test_wings_as_a_design.py::test_wd2_the_whole_of_golands_wing` | internal_oracle | one flutter speed of the whole structure from 2, 4 and 8 modes, relative | 2.7e-13 | `docs/foundations/prereg/FD_E07_wings_as_a_design.md` |
 
 ## sound_as_a_limit
 

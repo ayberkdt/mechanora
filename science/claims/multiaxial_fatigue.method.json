@@ -62,6 +62,15 @@
   },
   {
    "symbol": "toporlogy.optimization.fatigue.FatigueIndex.programmes"
+  },
+  {
+   "symbol": "toporlogy.optimization.fatigue.LoadProgramme.amplitudes"
+  },
+  {
+   "symbol": "toporlogy.optimization.fatigue.LoadProgramme.index"
+  },
+  {
+   "symbol": "toporlogy.optimization.fatigue.LoadProgramme.programmes"
   }
  ],
  "citations": [

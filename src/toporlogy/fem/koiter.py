@@ -64,6 +64,28 @@ __all__ = ["CriticalState", "PostBuckling", "bordered_solver", "critical_state",
            "stress_stiffness"]
 
 
+
+def deviation_norm(solid: StVKSolid, length: float = 0.0) -> sp.csr_matrix:
+    """Matrix W (ndof, ndof) of the size of a deviation, ψᵀWψ = mean of |ψ|² + ``length``² · mean of |∇ψ|² over the
+    volume of the ``solid``: a root mean square that does not allow shapes much shorter than the length."""
+    el = solid.model.elastic
+    if hasattr(el, "linear_buckling"):
+        dV = np.asarray(el.linear_buckling()._dV)
+    else:
+        d = solid.model.domain
+        dV = np.full(solid.dV.shape, d.h ** d.dim * (d.thickness if d.dim == 2 else 1.0) / solid.dV.shape[1])
+    V, nn = float(dV.sum()), solid.dN.shape[2]
+    share = np.repeat(dV.sum(axis=1) / (nn * V), nn * solid.dim)
+    W = sp.diags(np.bincount(solid.edof.ravel(), weights=share, minlength=solid.ndof)).tocsr()
+    if length:
+        k = np.einsum("eqni,eqmi,eq->enm", solid.dN, solid.dN, dV / V, optimize=True)
+        nl = nn * solid.dim
+        ke = np.einsum("enm,ij->enimj", k, np.eye(solid.dim)).reshape(len(k), nl, nl)
+        i, j = np.repeat(solid.edof, nl, axis=1).ravel(), np.tile(solid.edof, (1, nl)).ravel()
+        W = W + length ** 2 * sp.coo_matrix((ke.ravel(), (i, j)), shape=W.shape).tocsr()
+    return sp.csr_matrix(W)
+
+
 @dataclass(frozen=True)
 class CriticalState:
     """``load`` λ_c with the displacements ``u`` (ndof,) and their ``rate`` du/dλ along the path before buckling,
@@ -459,25 +481,8 @@ class PostBuckling:
 
     # ------------------------------------------------------------------------------------------------ shapes
     def norm(self, length: float = 0.0) -> sp.csr_matrix:
-        """Matrix W (ndof, ndof) of the size of a deviation, ψᵀWψ = mean of |ψ|² + ``length``² · mean of |∇ψ|² over the
-        volume: a root mean square that does not allow shapes much shorter than the length."""
-        s = self.solid
-        el = s.model.elastic
-        if hasattr(el, "linear_buckling"):
-            dV = np.asarray(el.linear_buckling()._dV)
-        else:
-            d = s.model.domain
-            dV = np.full(s.dV.shape, d.h ** d.dim * (d.thickness if d.dim == 2 else 1.0) / s.dV.shape[1])
-        V, nn = float(dV.sum()), s.dN.shape[2]
-        share = np.repeat(dV.sum(axis=1) / (nn * V), nn * s.dim)
-        W = sp.diags(np.bincount(s.edof.ravel(), weights=share, minlength=s.ndof)).tocsr()
-        if length:
-            k = np.einsum("eqni,eqmi,eq->enm", s.dN, s.dN, dV / V, optimize=True)
-            nl = nn * s.dim
-            ke = np.einsum("enm,ij->enimj", k, np.eye(s.dim)).reshape(len(k), nl, nl)
-            i, j = np.repeat(s.edof, nl, axis=1).ravel(), np.tile(s.edof, (1, nl)).ravel()
-            W = W + length ** 2 * sp.coo_matrix((ke.ravel(), (i, j)), shape=W.shape).tocsr()
-        return sp.csr_matrix(W)
+        """:func:`deviation_norm` of this solid."""
+        return deviation_norm(self.solid, length)
 
     def worst(self, size: float, W: Any, tries: int = 720, rounds: int = 6) -> tuple[np.ndarray, float]:
         """(shape ψ (ndof,), largest load over λ_c) of the deviation that takes away most of all with ψᵀWψ ≤ ``size``²

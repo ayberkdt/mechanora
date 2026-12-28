@@ -51,8 +51,9 @@ Schema (minimal scope; defaults in brackets):
                                    # min_eigenvalue_ks}; compliance: weights null = the load-case weights
     constraints: [{response: volume, upper: 0.4}]   # volume -> MeshVolume (cell-volume weighted); compliance; stress
                                    # (sigma_lim, criterion von_mises | tresca, aggregate, parameter, q, adaptive,
-                                   # cases, exclude: shapes, by the centres of the cells); buckling (load_factor,
-                                   # preload_case, ...; one support set); min_frequency (f_min, ...; physics modal);
+                                   # cases, exclude: shapes, by the centres of the cells); fatigue (blocks, strength,
+                                   # k, life, repeats, ..., the same); buckling (load_factor, preload_case, ...; one
+                                   # support set); min_frequency (f_min, ...; physics modal);
                                    # objective robust_compliance with constraint dilated_volume (see robust).
                                    # Parameters and default bounds are those of the grid path
                                    # (docs/foundations/prereg/SC7_mesh_yaml.md)
@@ -62,13 +63,17 @@ Schema (minimal scope; defaults in brackets):
     post: [{type: vtu, name: result}]               # [[]] <name>.vtu: the mesh cells (VTK triangle, quad, tetra,
                                                     # hexahedron) with cell data xphys and E, point data
                                                     # displacement_<case> (n, 3; z = 0 in 2-D)
-      - {type: returned_part, name: part, level: null, degree: 2, pieces: largest, within: 0.02, pitch: null}
+      - {type: returned_part, name: part, level: null, degree: 2, pieces: largest, within: 0.02, pitch: null,
+         rounds: 1, iterations: null}
                                                     # the outline of the design as a mesh of its own (<name>.msh) and
                                                     # its numbers (toporlogy.configuration.mesh_post): level of the
                                                     # filtered field [null: the projection's threshold] or volume;
                                                     # degree 1 | 2 of its cells; pieces largest | all | one; within:
                                                     # how far a limit may be missed; pitch: cells of the picture on
-                                                    # which walls and gaps are measured [null: with robust.min_solid]
+                                                    # which walls and gaps are measured [null: with robust.min_solid];
+                                                    # rounds: runs at most, each with limits corrected by what the part
+                                                    # of the one before had (optimization.returned_part); iterations: of
+                                                    # the second and later ones [null: run.max_iter]
 
 Anything else (``connectivity``, other ``post`` steps, ``units``, other links, responses,
 objectives, optimizers, physics or interpolations, ``material`` orthotropic / strength / phases / catalog,
@@ -133,7 +138,7 @@ _ELEMENTS = {"rectangle": ("Q4", "T3"), "box": ("H8", "T4"), "drawing": ("T3", "
 # what a study may ask for: (mesh path, shell path)
 _OBJECTIVES = {"mesh": ("compliance", "volume", "stress", "buckling", "maximize", "robust_compliance"),
                "shell": ("compliance",)}
-_LIMITED = {"mesh": ("volume", "compliance", "stress", "buckling", "min_frequency", "dilated_volume"),
+_LIMITED = {"mesh": ("volume", "compliance", "stress", "fatigue", "buckling", "min_frequency", "dilated_volume"),
             "shell": ("volume",)}
 _SCHEDULES = ("beta_continuation", "robust_continuation")
 _OPTIMIZERS = {"mesh": ("mma", "gcmma"), "shell": ("mma",)}
@@ -141,6 +146,8 @@ _MODAL = ("n_modes", "sigma", "tol", "rhomin_ratio", "cluster_tol", "repeated")
 _RESPONSE_KEYS = {"compliance": ("weights",), "volume": (), "maximize": ("response",), "dilated_volume": (),
                   "robust_compliance": ("realisations", "aggregate", "rho", "p", "scale", "weights"),
                   "stress": ("sigma_lim", "criterion", "aggregate", "parameter", "q", "adaptive", "exclude", "cases"),
+                  "fatigue": ("blocks", "strength", "k", "life", "torsion_ratio", "repeats", "aggregate", "parameter",
+                              "q", "adaptive", "exclude"),
                   "buckling": ("load_factor", "n_modes", "rho", "case", "penal_g", "scale", "preload_case", "exclude"),
                   "min_frequency": ("f_min", "n_modes", "rho", "E_unit", "rho_unit", "length_unit")}
 _SETS = ("left", "right", "bottom", "top", "back", "front")
@@ -458,7 +465,8 @@ def _resolve_loads(raw: Any, path: str, dim: int, errors: list[tuple[str, str]],
 _PART = {"type": Param("type", "returned_part", str), "name": Param("name", "part", str),
          "level": Param("level", None, None, nullable=True), "degree": Param("degree", 2, int),
          "pieces": Param("pieces", "largest", str), "within": Param("within", 0.02, float),
-         "pitch": Param("pitch", None, float, nullable=True)}
+         "pitch": Param("pitch", None, float, nullable=True), "rounds": Param("rounds", 1, int),
+         "iterations": Param("iterations", None, int, nullable=True)}
 
 
 def _resolve_part(spec: dict[str, Any], p: str, errors: list[tuple[str, str]]) -> dict[str, Any]:
@@ -469,6 +477,9 @@ def _resolve_part(spec: dict[str, Any], p: str, errors: list[tuple[str, str]]) -
         errors.append((join(p, "level"), f"between 0 and 1, or volume, got {v!r}"))
     if q.get("degree") not in (1, 2):
         errors.append((join(p, "degree"), f"1 or 2, got {q.get('degree')!r}"))
+    for k in ("rounds", "iterations"):
+        if isinstance(q.get(k), int) and q[k] < 1:
+            errors.append((join(p, k), f"must be >= 1, got {q[k]}"))
     if q.get("pieces") not in ("largest", "all", "one"):
         errors.append((join(p, "pieces"), f"largest, all or one, got {q.get('pieces')!r}"))
     for k in ("within", "pitch"):
@@ -1119,7 +1130,8 @@ def _build_mesh(r: dict[str, Any]) -> Setup:
         raise ConfigError("buckling needs one support set (no per-case supports)", "supports")
     physics = _modal(r, d, groups) if r["physics"]["type"] == "modal" else _physics_of(groups, col_set)
     return _finish(r, d, physics, F, np.unique(np.concatenate(sets)), dim, dim,
-                   _loaded_fixed(F, sets, col_set), notes + _sets_note(r, col_set, len(sets)), {"mesh_D": D})
+                   _loaded_fixed(F, sets, col_set), notes + _sets_note(r, col_set, len(sets)),
+                   {"mesh_D": D, "stress_points": r["domain"].get("stress_points", 1)})
 
 
 def _check_loads(F: np.ndarray, n_cases: int | None = None) -> None:
@@ -1144,7 +1156,8 @@ def _finish(r: dict[str, Any], d: Any, physics: Any, F: np.ndarray, fixed: np.nd
             warnings: list[str], notes: list[str], extra: dict[str, Any] | None = None) -> Setup:
     """The part both branches share: chain, interpolation, objective, constraints, optimizer, Study, Setup.
     ``per_node``: DOFs per node of F, ``nforce``: how many of them are force components (the resultant); ``extra``: what
-    the components of this path read (``mesh_D``: the unit-modulus stiffness)."""
+    the components of this path read (``mesh_D``: the unit-modulus stiffness; ``stress_points``: where in a cell the
+    local limits look, the ``degree`` of :class:`~toporlogy.optimization.mesh_responses.MeshFailureIndex`)."""
     from toporlogy.design.chain import Chain, Embed, HeavisideProjection, Passive
     from toporlogy.optimization.mesh_study import MeshFilterLink, MeshVolume
     from toporlogy.optimization.study import Study
@@ -1220,14 +1233,15 @@ def _finish(r: dict[str, Any], d: Any, physics: Any, F: np.ndarray, fixed: np.nd
 
 def _vtu_step(name: str) -> Any:
     """Post step ``vtu`` of both branches: ``<name>.vtu`` of the cells (mesh: ``mesh.points`` with z = 0 in 2-D and
-    ``mesh.cells`` as VTK triangle / quad / tetra / hexahedron; shell: ``mesh.nodes`` and ``mesh.facets`` as VTK
+    ``mesh.cells`` as VTK's cells of the first or second degree; shell: ``mesh.nodes`` and ``mesh.facets`` as VTK
     quads), cell data ``xphys`` and ``E`` = interp(x̄), point data per load case ``displacement_<c>`` (n, 3) and, on a
     shell, ``rotation_<c>`` (n, 3: rx, ry, rz)."""
 
     def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
         import torch
 
-        from toporlogy.core.vtu import VTK_HEXAHEDRON, VTK_QUAD, VTK_TETRA, VTK_TRIANGLE, write_cells_vtu
+        from toporlogy.core.vtu import VTK_QUAD, write_cells_vtu
+        from toporlogy.fem.mesh.files import vtk_cells
         d = study.domain
         shell = not hasattr(d.mesh, "cells")
         x = np.asarray(res.xphys, float).reshape(-1)
@@ -1252,9 +1266,8 @@ def _vtu_step(name: str) -> Any:
         if shell:
             pts, cells, kind, element = d.mesh.nodes, d.mesh.facets, VTK_QUAD, "flat-facet shell quad"
         else:
-            types = {"T3": VTK_TRIANGLE, "Q4": VTK_QUAD, "T4": VTK_TETRA, "H8": VTK_HEXAHEDRON}
-            pts, cells, element = d.mesh.points, d.mesh.cells, d.mesh.element
-            kind = types[element]
+            pts, element = d.mesh.points, d.mesh.element
+            cells, kind = vtk_cells(d.mesh)
         path = write_cells_vtu(f"{folder}/{name}.vtu", pts, cells, kind, point, cell,
                                meta={"design": "optimized", "element": element})
         return {"file": f"{name}.vtu", "design": "optimized", "cell_arrays": sorted(cell),

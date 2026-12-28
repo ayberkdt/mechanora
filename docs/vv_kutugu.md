@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 274 strict xfail (41 tanesi yavaş pakette), 84 atlama noktası.
+Toplam 274 strict xfail (41 tanesi yavaş pakette), 85 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -373,3 +373,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_radiation.py | `fem = pytest.importorskip("skfem", reason="scikit-fem (dev extra) is the independent reference")` | scikit-fem | çevreye ışıyan düzensiz üçgen ağ | NOT VERIFIED |
 | test_black_and_white.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | CalculiX (ccx, sistem paketi) | BW4: dönen parça CalculiX'te | NOT VERIFIED |
 | test_sound_of_a_design.py | `pytest.importorskip("ngsolve", reason="NGSolve not installed")` | ngsolve | tasarlanan levhanın iletim kaybı başka bir programla | NOT VERIFIED |
+| test_wings_as_a_design.py | `pytest.importorskip("panelaero", reason="PanelAero not installed")` | panelaero | tasarlanan kanadın çırpınma hızı başka bir programın çift kutuplarıyla | NOT VERIFIED |

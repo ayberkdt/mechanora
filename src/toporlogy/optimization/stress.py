@@ -113,10 +113,12 @@ def _relaxation(x: torch.Tensor, a: float) -> torch.Tensor:
 class RelaxedIndex(LocalField):
     """A stress index of the solid material, relaxed with the density of its cell (module notes): the part that no mesh
     is needed for. A subclass gives ``solid_ratio(ctx)`` (n_values, n_cases), 1 at the limit, and ``elements``, the cell
-    of every value."""
+    of every value. ``factor`` (n_values,): what the ratio is multiplied by, such as a correction from a better model of
+    the same place (:func:`toporlogy.optimization.returned_part.local_factors`); None for 1."""
 
     needs = frozenset({"u"})
     elements: np.ndarray
+    factor: np.ndarray | None = None
 
     def __init__(self, form: str, q: float, penal: float, E0: float | None, cases: Any) -> None:
         if form not in FORMS:
@@ -145,6 +147,8 @@ class RelaxedIndex(LocalField):
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
         r = self.solid_ratio(ctx)
+        if self.factor is not None:
+            r = r * torch.as_tensor(self.factor, dtype=r.dtype, device=r.device)[:, None]
         x = self.density(ctx)[:, None]
         solid = x.detach() > 0.5
         self.last_solid_ratio = float((r.detach() * solid).max()) if bool(solid.any()) else 0.0

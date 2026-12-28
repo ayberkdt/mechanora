@@ -1,0 +1,45 @@
+# FD_O05: designs with several kinds of physics, response by response
+
+Plan item O05 (dynamic, acoustic and coupled design). Branch `foundation/g4`.
+
+## Need
+
+A study can hold limits of different physics at once: heat and load (H06), sound, motion and stiffness (A06), vibration and stiffness. What was missing is a check of the finished design that believes nothing of the run: every response calculated anew, again on the returned geometry by another model, its derivative at this design, and a rival that cost as much. Each of these existed for one example or another and in another form each time.
+
+## What was there
+
+`confirm_result` (stored values against the same study), `check_responses`, `returned_part`, `compare_starts`; the bracket of H06 calculated again with other solvers, the panel of A06 with its real faces.
+
+## Method
+
+`optimization/audit.py`. `audit(study, result, fresh, part)`: `fresh` builds the study once more, so no matrix, field or scale of the run is used; the continuation is moved to the state of the result; the model has to have the same digest. One row for every response with the columns stored, calculated anew, on the part, error of that, derivative. The columns are not added up. The value on the part plus its error decides about a limit; without one it is UNVERIFIED. A stored value that is not that of the design fails. A factor that an adaptive aggregate brought from the run is said and not held against it. `at_equal_cost(study, evaluations, start)`: a rival gets as many starts as it takes to spend at least the evaluations of the design.
+
+Three designs are held to it: the vibrating bracket of `vibration_bracket2d.yaml` at 150 Hz with a limit on its static compliance, the bracket of `start_stop_bracket2d.yaml`, and the panel of `quiet_panel.py` as the lightest one with limits on loss, motion and stiffness.
+
+## Sources
+
+None beyond those of the slices that are used (TMD T6, H06, A06, O01, O03).
+
+## Known before this commit
+
+The bracket at 50 and 80 Hz, as in the example file, shakes as little as the stiffest one of the same volume: 0.1 and 0.2 % more. At 100 and 120 Hz without a limit on the stiffness the optimizer softens it to a static compliance of 37 000. With that limit (1.1 of the best) the gain is 0.02 % at 80 Hz, 0.04 to 0.2 % at 120 Hz and 0.6 to 0.7 % at 150 Hz, on the densities. So the example file does not show that its objective is worth its cost; this is why the check is made at 150 Hz and the claim is small. From H06: on the outline of the heated bracket the fatigue index is 0.7 % over its limit, the other values are 2 to 5 % on the safe side. From A06: the panel of SP9 is 3.3 % heavier than the sheet; with its real faces it was calculated for SP7 only. No row below was calculated on a part, and nothing of the audit was run.
+
+## Checks
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| MA1 | a small study: stored values are those of a study built anew; verdicts from the part's value and its error; a changed stored value, a response that gives back its first value, another load, another state of the continuation and wrong use are found and named; a rival gets at least the evaluations | 1e-12; 1e-6 for the derivatives | the same arithmetic; differences |
+| MA2 | shaken bracket: every response anew, its derivative, and on the part as a solid with cells of six nodes, whose error is the change with half the cells | 1e-9; 1e-5; limits hold within 1 %, part within 3 % of the densities | rounding; as in the plan; returned parts of O03 and H06 differ by 1 to 5 % |
+| MA2 | against the stiffest bracket of equal volume and at least equal cost: gain at 150 Hz, on the densities and on the parts | below 2 % on the densities, at most 1 % worse on the parts | it was 0.6 to 0.7 % before; a part differs by about 1 % |
+| MA3 | heated bracket with the numbers of H06's other solvers: temperature, displacement, buckling, fatigue on the outline | verdict PASS with 2 % room; without room the fatigue on the outline fails; derivatives 1e-5 | 0.7 % over is known from H06 |
+| MA3 | the stiffest bracket of the same volume for the load alone, at no less than half of the evaluations | misses one of the four limits by more than 5 % | the design is asked for four limits, the rival for none |
+| MA4 | the panel with limits on loss, motion of its face and compliance, all three and the mass on the solid with real faces in air | limits hold within 1 %, 3 % beside the frame, derivatives 1e-5 | SP7 found 0.02 dB; beams of 1 to 4 mm on 31 mm |
+| MA5 | an aggregate with a factor from the run | said, verdict PASS | the value on the part decides |
+
+## Falsifiers
+
+A stored value that no new study gives. A limit that holds on the densities and fails on the part beyond the room given.
+
+## Not here
+
+One study with all three physics at once: the library has no grid physics that vibrates and is heated. Parts in three dimensions. Rivals by other programs.

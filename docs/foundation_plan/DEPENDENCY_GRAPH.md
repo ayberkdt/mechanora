@@ -412,7 +412,7 @@ flowchart LR
   D07["D07 Generalized vibration responses for design"]:::done
   H06["H06 Thermal/FSI design response and thermal fatigue"]:::done
   O01["O01 Unified response and derivative contract"]:::done
-  E07["E07 Aeroelastic design and composite tailoring"]:::none
+  E07["E07 Aeroelastic design and composite tailoring"]:::done
   O02["O02 Size, shape and multi-material design"]:::done
   O03["O03 General mesh black-white topology and manufacturing"]:::done
   O04["O04 Strength, buckling, fatigue and nonlinear limit responses"]:::partly

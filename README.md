@@ -350,7 +350,7 @@ run: {max_iter: 300, tol: 0.01}
 - connectivity;
 - the full post-processing chain.
 
-Twenty-seven more are in [`examples/research/`](examples/research/README.md): stress, buckling, mechanisms, fibre angles,
+Twenty-eight more are in [`examples/research/`](examples/research/README.md): stress, buckling, mechanisms, fibre angles,
 general meshes, a part inside a drawn outline, shells, a sandwich panel of plies, units, heat, flow, coupled load and heat, fail-safe design,
 vibration, a printable lattice and the comparison with the best truss.
 

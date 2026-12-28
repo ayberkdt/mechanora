@@ -3336,6 +3336,13 @@
    "backend": "ngsolve",
    "covers": "tasarlanan levhanın iletim kaybı başka bir programla",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_wings_as_a_design.py",
+   "site": "pytest.importorskip(\"panelaero\", reason=\"PanelAero not installed\")",
+   "backend": "panelaero",
+   "covers": "tasarlanan kanadın çırpınma hızı başka bir programın çift kutuplarıyla",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }

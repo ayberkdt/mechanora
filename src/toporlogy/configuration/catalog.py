@@ -2752,6 +2752,15 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1e-5 (measured 2.6e-6)',
         'fast',
     ),
+    (
+        'neutral_point_by_the_structure',
+        'analytic',
+        'test_wings_as_a_design.py::test_wd1_the_airfoil_on_two_springs',
+        'derivative of a flutter speed by stiffness, mass, static moment and inertia of an airfoil on two springs',
+        "determinant with Theodorsen's forces, 30 digits",
+        '1e-7 (measured 2.5e-11)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)
@@ -3288,9 +3297,10 @@ RULES: tuple[Rule, ...] = (
          UNSUPPORTED, "they need a grid Domain; MeshFailureIndex is the field for meshes", enforced="component"),
     Rule("shell_responses", {"physics": "ShellPhysics", "response": "stress|buckling|frequencies"}, UNSUPPORTED,
          "a shell has compliance and volume only", enforced="component"),
-    Rule("mesh_yaml", {"domain": "mesh in YAML", "response": "compliance|volume|stress|buckling|min_frequency|"
-                                                             "maximize min_eigenvalue_ks"}, SUPPORTED,
-         "linear cells; stress at their centres against sigma_lim (von Mises, Tresca); optimizer mma or gcmma",
+    Rule("mesh_yaml", {"domain": "mesh in YAML", "response": "compliance|volume|stress|fatigue|buckling|"
+                                                             "min_frequency|maximize min_eigenvalue_ks"}, SUPPORTED,
+         "stress and fatigue at the centres of the cells, on the returned part at its nodes; stress against sigma_lim "
+         "(von Mises, Tresca); optimizer mma or gcmma",
          (T + "test_mesh_yaml_responses.py::test_my1_the_configuration_is_the_python_study",
           T + "test_mesh_yaml_responses.py::test_my2_the_example_from_the_command_line")),
     Rule("mesh_yaml_responses", {"domain": "mesh in YAML", "response": "any other"}, UNSUPPORTED,

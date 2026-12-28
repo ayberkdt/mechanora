@@ -105,8 +105,13 @@ class Recorder:
         self.meta = dict(meta or {})
         self._snaps: dict[str, np.ndarray] = {}
         self._t0 = 0.0
+        self.go_on = False                              # the next run of the study is a further round: append to it
+        self._last = self._before = 0
 
     def start(self, study: Any) -> None:
+        if self.go_on:
+            self._before = self._last
+            return
         self.folder.mkdir(parents=True, exist_ok=True)
         import torch
         setup = {"created": time.strftime("%Y-%m-%dT%H:%M:%S"), "git": git_revision(Path(__file__).parent),
@@ -118,6 +123,7 @@ class Recorder:
         self._t0 = time.perf_counter()
 
     def log(self, it: int, ev: Any, change: float, state: dict[str, float]) -> None:
+        it = self._last = self._before + it
         row = {"it": it, "t": round(time.perf_counter() - self._t0, 4), "f0": ev.f0, "change": change,
                **ev.values, **state}
         with open(self.folder / "history.jsonl", "a", encoding="utf-8") as fh:

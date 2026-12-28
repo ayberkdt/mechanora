@@ -1,0 +1,243 @@
+# E07, ilk kosu (hizli testler), 28 Aralik 2026
+WD1 101.82856860674558 67.86771978991085 {'U': -1.0710122182760295e-16, 'omega': 1.715582172386201e-16, 'K_h': -2.4661384045998602e-11, 'K_theta': -1.6251444634463041e-12, 'm': -2.4661384045998602e-11, 'S': -1.609157251891702e-11, 'I': -1.6250334411438416e-12} 3.094870574527891e-17
+WD1 divergence 0.0 -1.3926637620897964e-12 -3.0898086316914307e-19
+.WD2 strips [[1.37091772e+02 6.99830385e+01 1.37424858e+02 2.44663031e-11]
+ [1.37091772e+02 6.99830385e+01 1.36962802e+02 2.75561020e-11]
+ [1.37091772e+02 6.99830385e+01 1.37091590e+02 3.65229098e-11]] 1.5258667871434896e-13 exact 0.0010314480618112132 -0.0005039851479211599
+WD2 lattice [[1.54936611e+02 7.03537900e+01 1.55046103e+02 2.15438824e-11]
+ [1.54936611e+02 7.03537900e+01 1.54911984e+02 2.21701700e-11]
+ [1.54936611e+02 7.03537900e+01 1.54932515e+02 1.41347971e-11]] 2.6672304978287033e-13 exact 0.13133281739956004 0.004791077839517266
+.WD3 strips speed_ratio 1.147760113781401 1.9022993598971532e-08 1.9995945626238325 as described
+WD3 strips mass 29.008782719999985 1.86118204398851e-12 1.9999884635009302 as described
+WD3 strips [CriticalSpeed(kind='flutter', speed=112.2614112604203, omega=np.float64(54.66364605350136), by_modes=112.51282831946237), CriticalSpeed(kind='divergence', speed=138.019882216525, omega=0.0, by_modes=138.019882216525)]
+.WD3 lattice speed_ratio 1.0464880603206732 2.376903038713125e-05 1.6031106942831876 wrong derivative
+FWD3 1 mass 0.03668469010312701 1.164408495617834e-12 nan as described
+WD3 1 speed_ratio 1.1057606829761293 1.7191634636112509e-07 2.053169837121614 as described
+WD3 1 displacement_ratio 0.5306041064519574 5.0239307563201404e-08 1.9608178354942798 as described
+WD3 1 [CriticalSpeed(kind='divergence', speed=28.528137861501058, omega=0.0, by_modes=28.528137861501058)]
+.WD3 2 mass 0.029380162764660617 1.0235581432412785e-12 nan as described
+WD3 2 speed_ratio 9.047473357301985 9.283525599199515e-07 1.100669654722687 as described
+WD3 2 displacement_ratio 4.252391350770192 2.4021305988965664e-07 -0.6665028163001238 as described
+WD3 2 [CriticalSpeed(kind='divergence', speed=9.973466792831202, omega=0.0, by_modes=9.973466792831202), CriticalSpeed(kind='flutter', speed=50.0904074548645, omega=np.float64(244.03630398002804), by_modes=49.46936613969743), CriticalSpeed(kind='divergence', speed=52.7043196518013, omega=0.0, by_modes=52.7043196518013)]
+.WD3 3 mass 0.03197534123450874 4.1173412766989063e-13 nan as described
+WD3 3 speed_ratio 7.257008736855127 1.03851761356284e-06 1.1980450364760238 wrong derivative
+WD3 3 displacement_ratio 4.176751068669218 9.752503076452855e-08 1.9546730600173787 as described
+WD3 3 [CriticalSpeed(kind='divergence', speed=11.136092636949488, omega=0.0, by_modes=11.136092636949488), CriticalSpeed(kind='flutter', speed=44.11283248767995, omega=np.float64(254.65907483366294), by_modes=43.945267023476205)]
+.WD4 [-9.99999989e+08 -9.99999988e+08 -9.99999987e+08 -4.46600000e+01
+ -3.21000000e+01 -1.60500000e+01 -2.10000000e-01  2.35600000e+01
+  9.99999969e+08] ['divergence', 'divergence', 'divergence', 'divergence', 'divergence', 'divergence', 'divergence', 'flutter', 'flutter'] [(7, CriticalSpeed(kind='divergence', speed=28.59161551720652, omega=0.0, by_modes=28.59161551720652), CriticalSpeed(kind='flutter', speed=27.6594755502878, omega=210.35552178556998, by_modes=27.71425895146352))]
+WD4 at 30.06941701518599 [CriticalSpeed(kind='flutter', speed=28.738102909340114, omega=np.float64(194.22218065710194), by_modes=28.750694406238015), CriticalSpeed(kind='divergence', speed=28.738102909544956, omega=0.0, by_modes=28.738102909544956), CriticalSpeed(kind='flutter', speed=96.79989872338484, omega=np.float64(723.4575065482037), by_modes=96.77032218604914)]
+WD4 slope of the value -0.05156860140564689 -0.05156860373682163 -4.520531038387787e-08 slopes of the lowest speed 2.124230921381809 -0.8772152350680074
+..
+=================================== FAILURES ===================================
+___________________________ test_wd3_a_spar[lattice] ___________________________
+
+air = 'lattice'
+
+    @pytest.mark.parametrize("air", ["strips", "lattice"])
+    def test_wd3_a_spar(air: str) -> None:
+        model, wing = spar_wing(air)
+        st = sizing_study(model, SpeedRatio(wing, 120.0), [Constraint(FrameMass(), 100.0)], GCMMA())
+        x = np.array([0.5, 0.4, 0.4, 0.35, 0.3, 0.25])
+        for c in check_responses(st, x, directions=2, span=2e-3):
+            print("WD3", air, c.name, c.value, c.error, c.order, c.verdict)
+>           assert c.error < 1e-5
+E           AssertionError: assert 2.376903038713125e-05 < 1e-05
+E            +  where 2.376903038713125e-05 = ResponseCheck(name='speed_ratio', value=1.0464880603206732, meaning=Meaning(quantity='1', derivative='kinks', where='w... 'no_shock_waves')), error=2.376903038713125e-05, order=1.6031106942831876, label='smooth', verdict='wrong derivative').error
+
+tests/toporlogy/test_wings_as_a_design.py:130: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+153.15s call     tests/toporlogy/test_wings_as_a_design.py::test_wd3_a_spar[strips]
+50.85s call     tests/toporlogy/test_wings_as_a_design.py::test_wd3_plies[2]
+46.09s call     tests/toporlogy/test_wings_as_a_design.py::test_wd3_plies[3]
+34.37s call     tests/toporlogy/test_wings_as_a_design.py::test_wd4_another_motion_comes_first
+25.48s call     tests/toporlogy/test_wings_as_a_design.py::test_wd3_a_spar[lattice]
+21.88s call     tests/toporlogy/test_wings_as_a_design.py::test_wd3_plies[1]
+8.86s call     tests/toporlogy/test_wings_as_a_design.py::test_wd2_the_whole_of_golands_wing
+0.41s call     tests/toporlogy/test_wings_as_a_design.py::test_wd1_the_airfoil_on_two_springs
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_wings_as_a_design.py::test_wd3_a_spar[lattice] - ...
+1 failed, 8 passed, 5 deselected in 341.59s (0:05:41)
+
+# aktarim matrisinin duzeltilmesinden sonra (hizli testler)
+WD1 101.82856860674558 67.86771978991085 {'U': -1.0710122182760295e-16, 'omega': 1.715582172386201e-16, 'K_h': -2.4661384045998602e-11, 'K_theta': -1.6251444634463041e-12, 'm': -2.4661384045998602e-11, 'S': -1.609157251891702e-11, 'I': -1.6250334411438416e-12} 3.094870574527891e-17
+WD1 divergence 0.0 -1.3926637620897964e-12 -3.0898086316914307e-19
+.WD2 strips [[1.37091772e+02 6.99830385e+01 1.37424858e+02 2.44663031e-11]
+ [1.37091772e+02 6.99830385e+01 1.36962802e+02 2.75561020e-11]
+ [1.37091772e+02 6.99830385e+01 1.37091590e+02 3.65229098e-11]] 1.5258667871434896e-13 exact 0.0010314480618112132 -0.0005039851479211599
+WD2 lattice [[1.54936611e+02 7.03537900e+01 1.55046103e+02 2.15438824e-11]
+ [1.54936611e+02 7.03537900e+01 1.54911984e+02 2.21701700e-11]
+ [1.54936611e+02 7.03537900e+01 1.54932515e+02 1.41347971e-11]] 2.6672304978287033e-13 exact 0.13133281739956004 0.004791077839517266
+.WD3 lattice speed_ratio 1.0464914869549178 3.222784821482646e-11 1.999875357341861 as described
+WD3 lattice mass 29.008782719999985 1.86118204398851e-12 1.9999884635009302 as described
+WD3 lattice [CriticalSpeed(kind='flutter', speed=117.32615246032687, omega=80.83518940925481, by_modes=116.13953086993206), CriticalSpeed(kind='divergence', speed=168.03384827165834, omega=0.0, by_modes=168.03384827165834)]
+.WD3 1 mass 0.03668469010312701 1.164408495617834e-12 nan as described
+WD3 1 speed_ratio 1.1057606829761293 1.7191634636112509e-07 2.053169837121614 as described
+WD3 1 displacement_ratio 0.5306041064519574 5.0239307563201404e-08 1.9608178354942798 as described
+WD3 1 [CriticalSpeed(kind='divergence', speed=28.528137861501058, omega=0.0, by_modes=28.528137861501058)]
+.WD3 2 mass 0.029380162764660617 1.0235581432412785e-12 nan as described
+WD3 2 speed_ratio 9.047473357301985 9.283525599199515e-07 1.100669654722687 as described
+WD3 2 displacement_ratio 4.252391350770192 2.4021305988965664e-07 -0.6665028163001238 as described
+WD3 2 [CriticalSpeed(kind='divergence', speed=9.973466792831202, omega=0.0, by_modes=9.973466792831202), CriticalSpeed(kind='flutter', speed=50.0904074548645, omega=np.float64(244.03630398002804), by_modes=49.46936613969743), CriticalSpeed(kind='divergence', speed=52.7043196518013, omega=0.0, by_modes=52.7043196518013)]
+.WD3 3 mass 0.03197534123450874 4.1173412766989063e-13 nan as described
+WD3 3 speed_ratio 7.257008736855127 1.03851761356284e-06 1.1980450364760238 wrong derivative
+WD3 3 displacement_ratio 4.176751068669218 9.752503076452855e-08 1.9546730600173787 as described
+WD3 3 [CriticalSpeed(kind='divergence', speed=11.136092636949488, omega=0.0, by_modes=11.136092636949488), CriticalSpeed(kind='flutter', speed=44.11283248767995, omega=np.float64(254.65907483366294), by_modes=43.945267023476205)]
+.WD4 [-9.99999989e+08 -9.99999988e+08 -9.99999987e+08 -4.46600000e+01
+ -3.21000000e+01 -1.60500000e+01 -2.10000000e-01  2.35600000e+01
+  9.99999969e+08] ['divergence', 'divergence', 'divergence', 'divergence', 'divergence', 'divergence', 'divergence', 'flutter', 'flutter'] [(7, CriticalSpeed(kind='divergence', speed=28.59161551720652, omega=0.0, by_modes=28.59161551720652), CriticalSpeed(kind='flutter', speed=27.6594755502878, omega=210.35552178556998, by_modes=27.71425895146352))]
+WD4 at 30.06941701518599 [CriticalSpeed(kind='flutter', speed=28.738102909340114, omega=np.float64(194.22218065710194), by_modes=28.750694406238015), CriticalSpeed(kind='divergence', speed=28.738102909544956, omega=0.0, by_modes=28.738102909544956), CriticalSpeed(kind='flutter', speed=96.79989872338484, omega=np.float64(723.4575065482037), by_modes=96.77032218604914)]
+WD4 slope of the value -0.05156860140564689 -0.05156860373682163 -4.520531038387787e-08 slopes of the lowest speed 2.124230921381809 -0.8772152350680074
+..
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+8 passed, 6 deselected in 195.19s (0:03:15)
+
+# uzun testler, ilk kosu
+WD3 strips speed_ratio 1.1477600966149302 1.8176577492663138e-11 1.9999961918667288 as described
+WD3 strips mass 29.008782719999985 1.86118204398851e-12 1.9999884635009302 as described
+WD3 strips [CriticalSpeed(kind='flutter', speed=112.26141213022882, omega=54.66362161816426, by_modes=112.51282710222424), CriticalSpeed(kind='divergence', speed=138.019882216525, omega=0.0, by_modes=138.019882216525)]
+.WD5 quasi-isotropic mass [g] 37.507434571024305 {'ply': 0.133} {'mass': 0.0375074345710243, 'speed_ratio': 0.9999999939740385, 'displacement_ratio': 0.6510695152093895} starts [37.51] switches 1 evaluations 18
+WD5 balanced mass [g] 26.28016881078569 {'layer 1, half 1': 0.05, 'layer 1, half 2': 0.05, 'layer 2, half 1': 0.207, 'layer 2, half 2': 0.115} {'mass': 0.026280168810785688, 'speed_ratio': 0.9999999600289112, 'displacement_ratio': 0.9999999850483998} starts [26.28] switches 0 evaluations 19
+WD5 tailored mass [g] 24.380224553652152 {'angle 1': 43.541, 'angle 2': 16.0, 'angle 3': -14.289, 'layer 1, half 1': 0.13, 'layer 1, half 2': 0.097, 'layer 2, half 1': 0.217, 'layer 2, half 2': 0.05, 'layer 3, half 1': 0.098, 'layer 3, half 2': 0.098} {'mass': 0.02438022455365215, 'speed_ratio': 0.9999847964863151, 'displacement_ratio': 0.9999927009092596} starts [24.39 24.48 24.38] switches 35 ev
+WD5 finer quasi-isotropic {'speeds': [('divergence', 30.395004258026923, 0.0)], 'unsure': array([], dtype=float64), 'tip': 0.01969429897825772, 'mass': 0.0375074345710243}
+WD5 finer balanced {'speeds': [('divergence', 30.698140892083558, 0.0), ('flutter', 43.57737892884492, 48.35712903292098)], 'unsure': array([], dtype=float64), 'tip': 0.030137823951349566, 'mass': 0.026280168810785688}
+WD5 finer tailored {'speeds': [('flutter', 31.291134584265514, 39.89768676426627), ('divergence', 32.67753406443044, 0.0)], 'unsure': array([], dtype=float64), 'tip': 0.03005174415005668, 'mass': 0.02438022455365215}
+.WD6 balanced 27.0 25.976444275548303 [('divergence', 28.011034875176755, 0.0), ('flutter', 44.63743423686124, 40.8975237125976)] 0.03016574011102808 [6.0e-05 5.0e-05 2.1e-04 1.0e-04]
+WD6 balanced 24.0 25.97639728465923 [('divergence', 27.991767656070838, 0.0), ('flutter', 44.65063157016128, 40.902054825566715)] 0.030165658219336856 [6.0e-05 5.0e-05 2.1e-04 1.0e-04]
+WD6 balanced 33.0 27.629858195727454 [('divergence', 33.780569405415385, 0.0), ('flutter', 44.595435080282314, 53.61979954535811)] 0.026212639268861394 [5.0e-05 5.0e-05 2.2e-04 1.2e-04]
+WD6 balanced 36.0 28.93162078346665 [('divergence', 36.87183259749941, 0.0), ('flutter', 46.54421682184427, 56.974482291571455)] 0.022834888190855458 [5.0e-05 5.0e-05 2.3e-04 1.3e-04]
+WD6 tailored 27.0 23.823143931922637 [('flutter', 28.796073420141056, 38.78069697471172), ('divergence', 29.105171807755493, 0.0)] 0.03003759111676691 [ 4.177027e+01  1.925527e+01 -4.420920e+00  1.200000e-04  7.000000e-05
+  2.200000e-04  5.000000e-05  1.000000e-04  1.200000e-04]
+WD6 tailored 24.0 23.303951211970514 [('flutter', 25.584925293954193, 34.988402345938184), ('divergence', 25.716871248873407, 0.0)] 0.030021003028350375 [3.972101e+01 2.226857e+01 3.947100e-01 1.000000e-04 7.000000e-05
+ 2.400000e-04 5.000000e-05 9.000000e-05 1.100000e-04]
+WD6 tailored 33.0 24.879221096711035 [('flutter', 34.09564730432498, 40.14844659812276), ('divergence', 36.168386540562906, 0.0)] 0.030059225573178243 [ 4.653052e+01  2.040544e+01 -1.769723e+01  1.200000e-04  9.000000e-05
+  2.200000e-04  5.000000e-05  1.200000e-04  1.100000e-04]
+WD6 tailored 36.0 25.416231390832003 [('flutter', 36.79563854574409, 40.46398595699709), ('divergence', 40.255048647291844, 0.0)] 0.030064888324297892 [ 4.837171e+01  2.191846e+01 -1.794561e+01  1.200000e-04  1.000000e-04
+  2.200000e-04  5.000000e-05  1.200000e-04  1.100000e-04]
+WD6 speeds [24.0, 27.0, 30.0, 33.0, 36.0] tailored [23.30395121 23.82314393 24.38022455 24.8792211  25.41623139] balanced [25.97639728 25.97644428 26.28016881 27.6298582  28.93162078] [0.89712022 0.91710565 0.92770426 0.90044693 0.87849317]
+.WD7 CriticalSpeed(kind='flutter', speed=30.894415698297195, omega=265.37470505812803, by_modes=31.013403472160643) PanelAero 30.97509910484948 266.212211227356 -0.0026047828379556215 -0.003146009588991916 all [(30.97509910484948, 266.212211227356), (78.93588580254573, 682.5349935304806), (118.86342555607715, 1463.712981335058), (323.31729284927576, 1087.7852412345392), (418.09314849937226, 1033.3
+.WD8 0 km [('flutter', 30.89), ('divergence', 31.9), ('flutter', 78.49)] count [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] largest margin 0.06587933915866918 least damping [1.00000000e+00 1.00000000e+00 1.00000000e+00 9.99999959e-01
+ 9.99999762e-01 9.99999643e-01 9.99982396e-01 9.99922042e-01
+ 9.99991974e-01 9.99900815e-01 2.85563716e-02 4.77791600e-03
+ 3.80309915e-03 1.34298480e-03 1.20592838e-03 5.53122178e-04] ['lost at 3: the motion no longer swings', '', 'lost at 3: the motion no longer swings', '', '', '', '', '', '', '', '', '', '', '', '', '']
+FWD9 CriticalSpeed(kind='flutter', speed=30.894415698283606, omega=265.37470505926484, by_modes=30.969443952303834) {0.95: 0.055797597834522004, 1.05: 14.41883653056118}
+.
+=================================== FAILURES ===================================
+_____________________________ test_wd8_off_design ______________________________
+
+    @pytest.mark.slow
+    def test_wd8_off_design() -> None:
+        p = designs()["tailored"]["p"]
+        U = np.linspace(3.0, 0.995 * tw.SPEED, 12)
+        for height, rho in ((0, 1.225), (3, 0.909), (6, 0.660), (10, 0.414)):
+            _, air = tw.wing(modes=6, rho=rho, speeds=np.linspace(8.0, 80.0, 13))
+            a = air.wing(p).in_stream(6)
+            m = [a.roots(float(u), rho) for u in U]
+>           f = a.follow(rho, U)
+                ^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_wings_as_a_design.py:263:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/toporlogy/fem/aeroelastic.py:477: in follow
+    q, y, rest = self._improve(p, x, to, rho)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/aeroelastic.py:311: in _improve
+    dZ = (self.matrix(p + 1j * h, U, rho) - self.matrix(p - 1j * h, U, rho)) / (2j * h)
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/aeroelastic.py:268: in matrix
+    return np.asarray(p * p * self.M + p * self.C + self.K - 0.5 * rho * U * U * self.air(p * self.b / U))
+                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+s = (-0.010000112528004068-5.467914267194745e-09j)
+
+>   def air(s: complex) -> np.ndarray:
+E   Failed: Timeout (>900.0s) from pytest-timeout.
+
+src/toporlogy/fem/flexible_wing.py:262: Failed
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero VERIFIED      1 passed
+============================= slowest 8 durations ==============================
+900.00s call     tests/toporlogy/test_wings_as_a_design.py::test_wd8_off_design
+300.05s call     tests/toporlogy/test_wings_as_a_design.py::test_wd5_the_pilot
+267.49s call     tests/toporlogy/test_wings_as_a_design.py::test_wd6_mass_and_speed
+263.53s call     tests/toporlogy/test_wings_as_a_design.py::test_wd3_a_spar[strips]
+3.97s call     tests/toporlogy/test_wings_as_a_design.py::test_wd7_with_the_doublets_of_another_program
+1.12s call     tests/toporlogy/test_wings_as_a_design.py::test_wd9_after_a_push
+
+(2 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_wings_as_a_design.py::test_wd8_off_design - Faile...
+1 failed, 5 passed, 8 deselected in 1736.71s (0:28:56)
+
+# WD8, iz hareketleri izlenmedikten sonra
+WD5 quasi-isotropic mass [g] 37.507434571024305 {'ply': 0.133} {'mass': 0.0375074345710243, 'speed_ratio': 0.9999999939740385, 'displacement_ratio': 0.6510695152093895} starts [37.51] switches 1 evaluations 18
+WD5 balanced mass [g] 26.28016881078569 {'layer 1, half 1': 0.05, 'layer 1, half 2': 0.05, 'layer 2, half 1': 0.207, 'layer 2, half 2': 0.115} {'mass': 0.026280168810785688, 'speed_ratio': 0.9999999600289112, 'displacement_ratio': 0.9999999850483998} starts [26.28] switches 0 evaluations 19
+WD5 tailored mass [g] 24.380224553652152 {'angle 1': 43.541, 'angle 2': 16.0, 'angle 3': -14.289, 'layer 1, half 1': 0.13, 'layer 1, half 2': 0.097, 'layer 2, half 1': 0.217, 'layer 2, half 2': 0.05, 'layer 3, half 1': 0.098, 'layer 3, half 2': 0.098} {'mass': 0.02438022455365215, 'speed_ratio': 0.9999847964863151, 'displacement_ratio': 0.9999927009092596} starts [24.39 24.48 24.38] switches 35 ev
+WD8 0 km [('flutter', 30.89), ('divergence', 31.9), ('flutter', 78.49)] count [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] largest margin 0.06587933915866918 least damping [0.02855637 0.00477792 0.0038031  0.00134298 0.00120593 0.00055312] ['', '', '', '', '', '']
+WD8 3 km [('flutter', 35.4), ('divergence', 37.03)] count [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] largest margin 0.02056311298187194 least damping [0.02131332 0.00357264 0.00277908 0.0009634  0.00092843 0.00040118] ['', '', '', '', '', '']
+WD8 6 km [('flutter', 41.2), ('divergence', 43.46)] count [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] largest margin 0.017192626395962137 least damping [0.01554749 0.00260994 0.00199222 0.00068178 0.00069206 0.00028577] ['', '', '', '', '', '']
+WD8 10 km [('flutter', 51.74), ('divergence', 54.87)] count [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] largest margin 0.014485765452161164 least damping [0.00979851 0.00164723 0.00123322 0.00041733 0.00044459 0.00017571] ['', '', '', '', '', '']
+.SE1 2.220446049250313e-16
+.SE2 3.809906857779065e-16 [ 1.11022302e-15 -6.66133815e-15] [ 4.44089210e-16 -6.66133815e-16]
+.SE3 4.440900576915146e-16 1.810471269693778e-15 Wagner [0.55566387 0.66928956 0.78820317 0.93664927] [1.60879894e-08 6.18562659e-08 1.54940690e-07 6.19946683e-07] Kussner [0.30581426 0.55081397 0.73882951 0.93118971] [ 2.16152006e-05 -4.88693184e-06 -1.33301434e-06  1.33047818e-06]
+.SE4 {2: (0.012615064919480827, 0.06266233949588619), 4: (0.0027103718179753086, 0.022827617346074233), 8: (0.0003394640336762197, 0.005197457573773755), 16: (1.025428922935228e-05, 0.0003597458818836285)} Jones 0.01452630731692939 in time 0.00012615462862441973
+.SE5 2.9039171356712624e-06
+.SE6 0 2.183914959274358 [(2.1839158846959092, 0.6489833303461657, 0.2971649846470762)] -4.237441367793693e-07 3.1812756029481193e-07 residual 8.685166099488264e-17 (2.182178678878538, 2.1839469062283623) (0, 2) [0.40781273 0.0236685 ] [ 0.48044889 -0.02234751] margin 0.013863923651479333 12 speeds from 0.131035 to 2.6207 were looked at, at most 0.226333 apart; flutter begins at 2.18391 with 0.648
+.SE6 1 2.926663226050157 [(2.9266629490439007, 0.8391309380361756, 0.2867193635366545)] 9.464918271362421e-08 -1.1203355221311995e-07 residual 3.7733861953429254e-17 (2.9243349216980707, 2.926704520960791) (0, 2) [0.04643858 0.07464395] [-0.02503892  0.15400234] margin 0.0108887956511851 12 speeds from 0.1756 to 3.512 were looked at, at most 0.303309 apart; flutter begins at 2.92666 with 0.839131 
+.SE6 2 1.4553214203178906 [(1.4553220449435607, 0.9381135377226701, 0.6446088966920387)] -4.292009951889497e-07 3.893955691225415e-08 residual 9.240333792286956e-17 (1.4541644024078102, 1.4553427171316993) (0, 2) [0.31582979 0.00767613] [ 0.3488417  -0.00865255] margin 0.019906814932695614 12 speeds from 0.0873193 to 1.74639 were looked at, at most 0.150824 apart; flutter begins at 1.45532 with 0.
+.SE7 {2: 2.1839149592743583, 4: 2.1839149592743583, 8: 2.1839149592743583, 16: 2.183914959274358} {2: -0.007421360148183287, 4: -0.00018725057494384245, 8: 0.0002680654815987449, 16: 5.344977423105135e-06}
+.SE8 wrong 0 not claimed 0 numbers [63 22 17 18]
+.SE9 [1.5283982080723661, 3.2603072510757594] 21 speeds from 0.5 to 4.5 were looked at, at most 0.2 apart; flutter begins at 1.5284 with 1.0014 rad per time (reduced frequency 0.6552); flutter ends at 3.26031 with 0.775431 rad per time (reduced frequency 0.2378); divergence begins at 3.90814
+.SE10 [[-0.0013765 +0.78996129j -0.00370043+0.98649128j]
+ [-0.00993115+0.87003248j -0.36658665+0.68200446j]] crossed True largest step [0.0109406  0.01867045] from the list 2.2247786310271853e-16 ['', ''] ['', '']
+.SE11 4.8996534368628275e-06 0.00013900902298125128 0.19999999436520388 0.1999999999996019
+.SE12 [0.00034996 0.00037039] step 7.974001353609028e-06 four decays [0.02897422 0.02292897] energy 8.484653740778587e-06 left 3.428457672035489e-07
+.SE13 2.1433035201015997e-13 2.5043277602136307e-08
+.SE14 {10.0: (0.5666749163526076, 0.5751633986928105), 30.0: (0.7440663561665523, 0.7478753541076487), 100.0: (0.8347166898428544, 0.835707502374169)}
+.SE15 dryden 0.9999987275557393
+SE15 von_karman 0.9999614156870766
+SE15 [0.05446719 0.01163767 0.01056847 0.00569099] [0.05448859 0.01164372 0.01056739 0.0056947 ] [-0.00039267 -0.00052002  0.00010251 -0.00065158]
+..SE16 fit with common decays 0.3836403123067392
+xSE17 0.0006250577681376802 2.1839149592743583 0.00013199112110573452
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_aeroelastic_section.py::test_se16_a_fit_with_three_decays - pre-registered SE16 FAILED on the first run: a fit with three decays misses the forces by 0.38 (limit 0.05 of forces of about 10); six decays are met in SE17
+20 passed, 13 deselected, 1 xfailed in 311.68s (0:05:11)

@@ -1,0 +1,146 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.wings_as_a_design",
+ "summary": "y^H Z(i w, U) x = 0, dU = Re k y^H (dK - w^2 dM) x",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.flutter.DesignedWing.structure"
+  },
+  {
+   "symbol": "toporlogy.optimization.flutter.DesignedWing.wing"
+  },
+  {
+   "symbol": "toporlogy.optimization.flutter.DesignedWing.search"
+  },
+  {
+   "symbol": "toporlogy.optimization.flutter.DesignedWing.damping"
+  },
+  {
+   "symbol": "toporlogy.optimization.flutter.SpeedRatio.switches"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.Aeroelastic.matrix"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.Aeroelastic.states"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.Aeroelastic.divergence"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.Aeroelastic.roots"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.Aeroelastic.flutter"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.Aeroelastic.change"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.Aeroelastic.follow"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.Aeroelastic.gain"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.Aeroelastic.rms"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.Aeroelastic.response"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.EdgeChange.change"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.FlutterReport.text"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.PlateAir.lags"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.RationalAir.fit"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.RationalAir.off"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.TypicalSection.of"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.TypicalSection.divergence_speed"
+  },
+  {
+   "symbol": "toporlogy.fem.aeroelastic.TypicalSection.in_stream"
+  },
+  {
+   "symbol": "toporlogy.fem.flexible_wing.Divergence.speed"
+  },
+  {
+   "symbol": "toporlogy.fem.flexible_wing.Divergence.change"
+  },
+  {
+   "symbol": "toporlogy.fem.flexible_wing.FlexibleWing.lifts"
+  },
+  {
+   "symbol": "toporlogy.fem.flexible_wing.FlexibleWing.deflected"
+  },
+  {
+   "symbol": "toporlogy.fem.flexible_wing.FlexibleWing.divergence"
+  },
+  {
+   "symbol": "toporlogy.fem.flexible_wing.FlexibleWing.modes"
+  },
+  {
+   "symbol": "toporlogy.fem.flexible_wing.FlexibleWing.in_stream"
+  },
+  {
+   "symbol": "toporlogy.fem.flexible_wing.FlexibleWing.whole"
+  },
+  {
+   "symbol": "toporlogy.fem.flexible_wing.FlexibleWing.forces"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.air_follows_the_surface",
+   "kind": "analytic",
+   "description": "The air follows a thin surface at small angles and leaves it at the rear edge only; the wake stays flat and moves with the stream. Otherwise: At larger angles the flow separates: less lift, and flutter in the stall. Thickness shifts the place of the lift and with it divergence and flutter.",
+   "checker": null
+  },
+  {
+   "id": "A.no_shock_waves",
+   "kind": "intended_use",
+   "description": "The stream is slow enough that no shock wave stands on the wing. Otherwise: Near the speed of sound the flutter speed dips below what linear theory says.",
+   "checker": null
+  },
+  {
+   "id": "A.small_displacements",
+   "kind": "analytic",
+   "description": "The part moves so little that equilibrium can be written for its shape as drawn. Otherwise: A strut that is bent as well moves further, a strip between two walls less far: with a deflection of half its thickness a clamped strip is 12 % stiffer than the linear solution says, after a way of 1 % of its length.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: wings of members or of laminates without thickness effects, below the speed of sound's effects. Not shown: No measured flutter speed was compared. The plies have continuous thicknesses. A design is a local optimum, and none of this is a clearance for flight."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.wings_as_a_design#main",
+   "proposition": "The speeds of divergence and flutter of a flexible wing are limits of a design of its members or plies; their derivatives are those of the whole structure under the exact forces, also where two motions become critical at one speed.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_wings_as_a_design.py::test_wd1_the_airfoil_on_two_springs",
+      "test_wings_as_a_design.py::test_wd7_with_the_doublets_of_another_program",
+      "test_wings_as_a_design.py::test_wd3_a_spar",
+      "test_wings_as_a_design.py::test_wd2_the_whole_of_golands_wing"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

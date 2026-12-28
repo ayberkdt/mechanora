@@ -2218,14 +2218,27 @@
   },
   "E07": {
    "before": "MISSING",
-   "now": "MISSING",
-   "has": "Yok (yalnız kaynakça)",
-   "missing": "aeroelastik tasarım yok",
-   "code": [],
-   "tests": [],
-   "claims": [],
+   "now": "EXISTING_VERIFIED",
+   "has": "`SpeedRatio`, `DesignedWing`, `Aeroelastic.change`, `FlexibleWing.whole`; örnek `examples/foundations/tailored_wing.py`",
+   "missing": "ölçülmüş çırpınma hızı yok; tabakalar sürekli kalınlıklı; dış biçim tasarım değişkeni değil; ses altı ince kanat; dosyadan (YAML) çalışmıyor; uçuşa elverişlilik iddiası yok",
+   "code": [
+    "optimization/flutter.py:SpeedRatio",
+    "optimization/flutter.py:DesignedWing",
+    "fem/aeroelastic.py:Aeroelastic",
+    "fem/flexible_wing.py:FlexibleWing"
+   ],
+   "tests": [
+    "test_wings_as_a_design.py",
+    "test_lifting_surface.py",
+    "test_aeroelastic_section.py"
+   ],
+   "claims": [
+    "wings_as_a_design"
+   ],
    "earlier": [],
-   "slice": ""
+   "slice": "FD_E07_wings_as_a_design",
+   "decision": "PASS",
+   "result": "Iraksama ve çırpınma hızları tasarımın sınırı olabiliyor; türevler tam yapının tam kuvvetli sınır noktasından geliyor (profilde ≤ 2,5e-11, şeritlerde 1,8e-11, kafeste 3,2e-11, tabakalarda ≤ 1,0e-6). Öne süpürülmüş plaka kanat: aynı 30 m/s ve 30 mm için yarı-izotrop 37,5 g, dengeli dizilim 26,3 g, serbest açılar 24,4 g; ince ağda en düşük hızlar 30,4–31,3 m/s. PanelAero ile çırpınma hızı farkı 0,26 %. İki hareketin eşitlendiği yerde (30,07°) değerin tek türevi var, sıralama değişince adıyla yazılıyor. Deniz düzeyinden 10 km'ye dört yoğunlukta 30 m/s altında büyüyen hareket yok."
   },
   "O02": {
    "before": "PARTIAL",

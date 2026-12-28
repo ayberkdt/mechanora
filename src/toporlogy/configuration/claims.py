@@ -1466,6 +1466,30 @@ CLAIMS: tuple[Claim, ...] = (
         "A real panel deviates from its drawing: its frequency does not reach zero at the critical temperature but "
         "turns up again. No measured frequency was compared."),
     Claim(
+        "wings_as_a_design",
+        "The speeds of divergence and flutter of a flexible wing are limits of a design of its members or plies; "
+        "their derivatives are those of the whole structure under the exact forces, also where two motions become "
+        "critical at one speed.",
+        "y^H Z(i w, U) x = 0, dU = Re k y^H (dK - w^2 dM) x",
+        P + "FD_E07_wings_as_a_design.md",
+        ("air_follows_the_surface", "no_shock_waves", "small_displacements"),
+        ("toporlogy.optimization.flutter", "toporlogy.fem.aeroelastic", "toporlogy.fem.flexible_wing"),
+        (Evidence(T + "test_wings_as_a_design.py::test_wd1_the_airfoil_on_two_springs", "analytic",
+                  "derivatives of the flutter speed of an airfoil on two springs against its determinant solved with "
+                  "30 digits, relative", "2.5e-11", P + "FD_E07_wings_as_a_design.md"),
+         Evidence(T + "test_wings_as_a_design.py::test_wd7_with_the_doublets_of_another_program", "external_solver",
+                  "flutter speed of the designed wing with the doublets of PanelAero, percent", "0.26",
+                  P + "FD_E07_wings_as_a_design.md"),
+         Evidence(T + "test_wings_as_a_design.py::test_wd3_a_spar", "gradient",
+                  "derivatives of the aggregated speed ratio by the sizes of a box spar in a lattice of doublets "
+                  "against differences", "3.2e-11", P + "FD_E07_wings_as_a_design.md"),
+         Evidence(T + "test_wings_as_a_design.py::test_wd2_the_whole_of_golands_wing", "internal_oracle",
+                  "one flutter speed of the whole structure from 2, 4 and 8 modes, relative", "2.7e-13",
+                  P + "FD_E07_wings_as_a_design.md")),
+        "wings of members or of laminates without thickness effects, below the speed of sound's effects",
+        "No measured flutter speed was compared. The plies have continuous thicknesses. A design is a local optimum, "
+        "and none of this is a clearance for flight."),
+    Claim(
         "sound_as_a_limit",
         "The sound that gets through a panel or leaves it is a limit or the aim of a design of its thicknesses, with "
         "derivatives from one adjoint solution of the coupled equations; the panel that was found keeps its loss when "

@@ -6,10 +6,10 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
-| MISSING | yok | 18 | 2 |
+| MISSING | yok | 18 | 1 |
 | PARTIAL | bir bölümü var | 56 | 2 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 80 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 81 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -23,10 +23,10 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
 | G3 | dinamik ve ölçek | 21 / 21 | açık |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 15 / 15 | açık |
-| G5 | tasarım | 8 / 11 | kapalı |
+| G5 | tasarım | 9 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: E07, O04, O05.
+Önkoşulları bitmiş işler, planın sırasıyla: O04, O05.
 
 ## Denetimde koşulan iddialar
 
@@ -801,7 +801,7 @@ G5 · **MISSING → EXISTING_VERIFIED** · önkoşul: A05, S07
 
 ## WP09 — Aeroelasticity
 
-1 MISSING, 6 EXISTING_VERIFIED.
+7 EXISTING_VERIFIED.
 
 ### E01 — Typical section: plunge/pitch and steady aerodynamics
 
@@ -877,10 +877,15 @@ G4 · **MISSING → EXISTING_VERIFIED** · önkoşul: E02, E04, D04
 
 ### E07 — Aeroelastic design and composite tailoring
 
-G5 · **MISSING** · önkoşul: E04, E05, L06, O01
+G5 · **MISSING → EXISTING_VERIFIED** · önkoşul: E04, E05, L06, O01
 
-- **Var:** Yok (yalnız kaynakça).
-- **Eksik:** aeroelastik tasarım yok.
+- **Var:** `SpeedRatio`, `DesignedWing`, `Aeroelastic.change`, `FlexibleWing.whole`; örnek `examples/foundations/tailored_wing.py`.
+- **Eksik:** ölçülmüş çırpınma hızı yok; tabakalar sürekli kalınlıklı; dış biçim tasarım değişkeni değil; ses altı ince kanat; dosyadan (YAML) çalışmıyor; uçuşa elverişlilik iddiası yok.
+- **Bu programda:** Iraksama ve çırpınma hızları tasarımın sınırı olabiliyor; türevler tam yapının tam kuvvetli sınır noktasından geliyor (profilde ≤ 2,5e-11, şeritlerde 1,8e-11, kafeste 3,2e-11, tabakalarda ≤ 1,0e-6). Öne süpürülmüş plaka kanat: aynı 30 m/s ve 30 mm için yarı-izotrop 37,5 g, dengeli dizilim 26,3 g, serbest açılar 24,4 g; ince ağda en düşük hızlar 30,4–31,3 m/s. PanelAero ile çırpınma hızı farkı 0,26 %. İki hareketin eşitlendiği yerde (30,07°) değerin tek türevi var, sıralama değişince adıyla yazılıyor. Deniz düzeyinden 10 km'ye dört yoğunlukta 30 m/s altında büyüyen hareket yok. Karar: PASS.
+- Dilim: [FD_E07_wings_as_a_design](../foundations/prereg/FD_E07_wings_as_a_design.md)
+- Kod: `optimization/flutter.py:SpeedRatio`, `optimization/flutter.py:DesignedWing`, `fem/aeroelastic.py:Aeroelastic`, `fem/flexible_wing.py:FlexibleWing`
+- Test: `test_wings_as_a_design.py`, `test_lifting_surface.py`, `test_aeroelastic_section.py`
+- İddia: `wings_as_a_design`
 
 
 ## WP10 — Thermomechanics & Coupled Multiphysics

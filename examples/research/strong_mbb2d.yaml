@@ -1,0 +1,43 @@
+# Lightest half of a beam on three points (plastic, 80 x 20 x 5 mm, 250 N on each half) that bears its load a million
+# times: the largest stress, the damage of the load cycles and buckling are limits, and all three have to hold on the
+# part with its real outline, not on the densities.
+#
+# returned_part draws the outline of the design, meshes it, and calculates every limit again on finer and finer meshes.
+# The first part has notches that the densities do not see, and its stress is half again too high. rounds: the stress of
+# every cell is then multiplied by what the part has over it at that place, and the design goes on from where it was
+# (optimization/returned_part.py, hold_on_the_part). About 6 min.
+#
+# The strength (30 MPa), the line of the load cycles (16 MPa at 1e6, slope 8) and the modulus are numbers for this
+# example, not data of a material. Buckling is that of the drawn part in its plane; out of it there is no limit here.
+# Checks: docs/foundations/prereg/FD_O04_limit_states.md
+#   python -m toporlogy run examples/research/strong_mbb2d.yaml --out runs/strong
+name: strong_mbb2d
+domain:
+  type: mesh
+  generator: drawing
+  h: 0.6
+  element: Q4
+  outline:
+    type: polygon
+    points: [[0, 0], [36, 0], [40, 0], [40, 20], [4, 20], [0, 20]]
+    names: [bottom, seat, right, top, push, middle]
+material: {E0: 2000.0, nu: 0.35}
+supports: [{set: middle, fix: [x]}, {set: seat, fix: [y]}]
+load_cases:
+  - {name: push, loads: [{set: push, force: [0, -50], distribute: traction}]}                  # 250 N over 5 mm
+chain: [{type: density_filter, rmin: 2.5}, {type: heaviside_projection, beta: 1.0}]
+interpolation: {type: simp, penal: 3.0, emin_ratio: 1.0e-6}
+objective: volume
+constraints:
+  - response: {type: stress, sigma_lim: 30.0, aggregate: pnorm, parameter: 10, adaptive: 0.5,
+               exclude: [{type: box, lo: [0, 17], hi: [6, 20]}, {type: box, lo: [34, 0], hi: [40, 3]}]}
+  - response: {type: fatigue, strength: 16.0, k: 8, life: 1.0e6, repeats: 1.0e6, torsion_ratio: 0.65,
+               blocks: [{cycles: 1, amplitude: 0.5, mean: 0.5}], aggregate: pnorm, parameter: 10, adaptive: 0.5,
+               exclude: [{type: box, lo: [0, 17], hi: [6, 20]}, {type: box, lo: [34, 0], hi: [40, 3]}]}
+  - response: {type: buckling, load_factor: 3.0, n_modes: 2,
+               exclude: [{type: box, lo: [0, 17], hi: [6, 20]}, {type: box, lo: [34, 0], hi: [40, 3]}]}
+  - {response: compliance, upper: 110.0}                             # 2.2 mm in the middle; without it a load needs no path
+optimizer: {type: gcmma, move: 0.1}
+schedule: {type: beta_continuation, beta_max: 16, every: 20}
+run: {max_iter: 130, tol: 0.005, feasibility_tol: 0.005}
+post: [{type: vtu}, {type: returned_part, within: 0.03, rounds: 4, iterations: 30}]

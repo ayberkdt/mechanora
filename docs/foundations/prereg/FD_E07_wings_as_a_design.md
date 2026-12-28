@@ -54,3 +54,30 @@ Outlines as a design. Nonlinear air, limit cycles, transonic speeds. Lay-ups of 
 ## Corrections after the first run
 
 WD3 in the lattice missed its limit (2.4e-5). The map from the members of the frame to the panels follows the shear that the members give way to, and one of its three parts was made anew for every design while the others were kept. All three are those of the middle of the ranges now, and the derivative agrees. What that leaves out was measured on the spar at three designs: 5e-6 of the speed at most.
+
+WD8 was stopped by the time limit of 15 minutes in the second of four densities. `Aeroelastic.follow` also followed motions of the wake that die out without swinging; they lie on the cut of the exact function and took 99 % of the work. Only motions that swing at the lowest speed are followed now. The check itself is unchanged.
+
+## Result
+
+Runs: `docs/olcumler/fd_e07_ilk_kosu.txt`, with the two corrections above. No limit was changed.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| WD1 | speed and frequency 2e-16, derivatives at most 2.5e-11; divergence 1.4e-12 | met |
+| WD2 | one speed from 2, 4 and 8 modes: 1.5e-13 (strips), 2.7e-13 (lattice); strips against the equations along the span 0.10 % in speed, 0.05 % in frequency | met |
+| WD3 | spar in strips 1.8e-11, in the lattice 3.2e-11 (first run 2.4e-5: missed); plies at most 1.0e-6 | met after the correction |
+| WD4 | both speeds are equal at 30.07 degrees; the value has one derivative there (4.5e-8), the lowest speed has two: +2.12 and -0.88 m/s per degree; the change is named | met |
+| WD5 | 37.5 g quasi-isotropic, 26.3 g balanced, 24.4 g tailored; finer meshes: lowest speeds 30.4, 30.7 and 31.3 m/s, tips 19.7, 30.1 and 30.1 mm | met |
+| WD6 | 24, 27, 30, 33, 36 m/s: tailored 23.3, 23.8, 24.4, 24.9, 25.4 g; balanced 26.0, 26.0, 26.3, 27.6, 28.9 g; on finer meshes every one holds its speed, the largest tip deflection is 30.2 mm | met |
+| WD7 | flutter 30.89 m/s, with PanelAero's doublets 30.98 m/s: 0.26 %; frequency 0.31 % | met |
+| WD8 | twelve speeds at four densities: none grows, every count is sure, every motion followed falls | met after the correction |
+| WD9 | in 20 periods to 0.056 of its size below the speed, to 14.4 times of it above | met |
+| WD10 | as said | met |
+
+**Falsifiers.** None spoke. The designs hold their speeds with twice the modes and finer meshes, and the derivative is right where two motions meet.
+
+**What WD5 says.** 7 % of mass is what the free angles gain over a balanced lay-up with the best thicknesses; a third is what both gain over plies of one thickness. In the design the speeds of divergence and flutter lie close to each other: the tailoring moves divergence away until flutter is there.
+
+**Remarks.** The difference quotient of one of the nine ply derivatives stops at 1.0e-6 and does not fall with its square; its value is far beyond the limit there (7.3) and has flutter and divergence in it.
+
+**State of E07.** The criteria of the plan are met: derivatives below 1e-5 for the cases that have one, off-design conditions, a pilot whose requirements were checked again on finer meshes and with another program. NOT VERIFIED: any measured flutter speed of a tailored wing; plies that can be made; air with viscosity or shocks. This is no clearance for flight.
