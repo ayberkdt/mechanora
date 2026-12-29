@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import math
 import tempfile
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -25,13 +25,15 @@ from scipy.spatial import cKDTree
 from toporlogy.cad.features import PartFeatures
 from toporlogy.cad.files import write_cad
 from toporlogy.cad.model import CadPart
+from toporlogy.cad.queries import at_face
 from toporlogy.cad.walls import Wall
 from toporlogy.fem.mesh.cad import CadSolid, cad_mesh
 from toporlogy.fem.mesh.locate import inverse_map, locate
 from toporlogy.fem.mesh.mesh import Mesh
+from toporlogy.fem.mesh.mesh_report import MeshReport, mesh_report
 from toporlogy.fem.mesh.reference import get
 
-__all__ = ["PartMesh", "SizeRule", "field_at", "mesh_part", "size_plan", "weights_at"]
+__all__ = ["PartMesh", "SizeRule", "field_at", "mesh_part", "report_of", "size_plan", "weights_at"]
 
 
 @dataclass(frozen=True)
@@ -119,6 +121,18 @@ def _same_faces(part: CadPart, solid: CadSolid) -> None:
     for a, b in zip(solid.faces, part.faces, strict=True):
         if abs(a.area - b.area) > 1e-2 * max(a.area, b.area) or math.dist(a.centre, b.centre) > 1e-2 * size:
             raise RuntimeError(f"{part.name}: the mesh program counts the faces in another order (face {b.id})")
+
+
+def report_of(pm: PartMesh) -> MeshReport:
+    """:func:`~toporlogy.fem.mesh.mesh_report.mesh_report` with the distance of every facet from its own face of the
+    part and the angle between the two normals."""
+    def true(face: int) -> Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]:
+        def at(X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+            q = at_face(pm.part, face, X)
+            return np.linalg.norm(X - q.point, axis=1), q.normal
+        return at
+    return mesh_report(pm.mesh, {f"face {f.id}": true(f.id) for f in pm.part.faces if f"face {f.id}" in
+                                 pm.mesh.facet_sets})
 
 
 def field_at(mesh: Mesh, nodal: np.ndarray, points: np.ndarray, slack: float = 0.05) -> np.ndarray:

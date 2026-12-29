@@ -1,0 +1,38 @@
+# GP_G7b: a report on the quality of a mesh, with places
+
+Geometry programme, task G7.5. Branch `geometry/program`. Code: `toporlogy.fem.mesh.mesh_report`, `toporlogy.fem.mesh.quality` (prisms, pyramids, second-degree bricks), `toporlogy.workflow.meshing.report_of`.
+
+## Need
+
+There were mean ratio, scaled Jacobian, condition, edge ratio and certified determinants for meshes of one kind of cell. Missing: skewness, orthogonality, how well a cell approximates, how far the border is from the CAD surface, prisms and pyramids, and where the bad cells are.
+
+## Method
+
+Definitions in the module. New is `approximation`: the constant of the interpolation estimate of the gradient on the cell itself, by an eigenvalue problem over the polynomials one degree above the element, over that of the regular cell. The determinant of prisms is a product of polynomials, that of pyramids a polynomial in the coordinates of the collapsed cube; the Bernstein bound works on both.
+
+## Sources
+
+Measures of skewness, orthogonality and mean ratio as in Verdict (Stimpson et al. 2007) and the manual of gmsh: from memory, not read; compared with the programs.
+
+## Known before this commit
+
+One trial run printed the report of a mesh of 132 cells and constants for thin triangles (right angle 1.5, 3.1, 9.3, 29; flat 1.0, 13, 403, 12700 for heights 1, 0.1, 0.01, 0.001). No comparison with another program was made.
+
+## Checks
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| QR1 | regular cells: mean ratio, scaled Jacobian, orthogonality 1, skewness 0; closed forms on right and flat triangles, sheared squares and bricks | 1e-12 | definitions |
+| QR2 | the constant of interpolation: not exceeded by 2000 random polynomials on random cells of all 13 kinds, and reached by one; 1/√12 on the square and the cube | 1e-9 | it is a supremum |
+| QR3 | the bound of the determinant is below its smallest value at 4000 places, for 200 random cells of every kind; positive cells whose bound is negative are counted | 1e-12 | a certificate may be careful but not wrong |
+| QR4 | skewness, mean ratio, edge ratio, scaled Jacobian against VTK's Verdict on random cells; the least determinant of gmsh lies between bound and sample | 1e-6; 1e-6 | other programs |
+| QR5 | planted cells (inverted, flat with regular faces, needle, one moved node, node off the CAD surface) in a mesh of thousands: first in the list of the measure that is meant for them, with their place; `require` refuses; the mesh is not changed | all | the purpose |
+| QR6 | distance of straight and curved facets from a cylinder and a ball: r(1 − cos φ) at the middle of a chord | 1e-3 of it | the sagitta |
+
+## Falsifiers
+
+A planted cell that no measure lists. A certificate that is wrong once.
+
+## What the tests can show
+
+That the measures are what they say. Not which value is good enough for a calculation.

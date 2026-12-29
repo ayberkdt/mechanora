@@ -2,7 +2,8 @@
 
 Quality is *sampled*: at the reference nodes and a quadrature rule of degree 2k (k = element degree). With
 ``J = ∂x/∂ξ`` and ``A`` the Jacobian of the map from the reference cell to the ideal regular cell (identity for Q4, Q9,
-H8; equilateral triangle / regular tetrahedron of unit edges for T3, T6 / T4, T10), ``S = J A⁻¹`` and d the dimension:
+H8; equilateral triangle / regular tetrahedron of unit edges for T3, T6 / T4, T10; prism and pyramid with all edges
+equal), ``S = J A⁻¹`` and d the dimension:
 
 * mean ratio ``q = d · sgn(det S) |det S|^{2/d} / ‖S‖_F²``: 1 for the ideal cell, → 0 for a sliver, negative if the
   cell is inverted at that sample;
@@ -16,16 +17,19 @@ q, SJ and κ are invariant under ``x → c R x + t``. No universal acceptance th
 the threshold from the caller.
 
 The *certificate* is separate. detJ is a polynomial of degree m = d(k − 1) in the barycentric coordinates
-(simplices) or n per variable (Q4: 1, Q9: 3, H8: 2); its Bernstein coefficients follow exactly from its values on the
-degree-m lattice and their minimum is a lower bound of detJ over the whole cell. ``certified`` means that bound is
-positive (relative to s_e, above ``DETJ_TOL``): then detJ > 0 everywhere in the cell, not just at the samples. A cell
-whose samples are positive but whose bound is not is *uncertain* (an inversion between sample points is possible).
+(simplices) or n per variable (Q4: 1, Q9: 3, H8: 2, H20 and H27: 5), on prisms the product of both, on pyramids a
+polynomial in the coordinates of the cube that is collapsed to the tip. Its Bernstein coefficients follow exactly from
+its values at as many places and their minimum is a lower bound of detJ over the whole cell. ``certified`` means that
+bound is positive (relative to s_e, above ``DETJ_TOL``): then detJ > 0 everywhere in the cell, not just at the samples.
+A cell whose samples are positive but whose bound is not is *uncertain* (an inversion between sample points is
+possible).
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from itertools import product
-from math import comb, factorial
+from math import comb, factorial, prod
+from typing import Any
 
 import numpy as np
 
@@ -41,6 +45,8 @@ _IDEAL = {
     "quad": np.eye(2), "hex": np.eye(3),
     "tri": np.array([[1.0, 0.5], [0.0, _S3 / 2]]),
     "tet": np.array([[1.0, 0.5, 0.5], [0.0, _S3 / 2, _S3 / 6], [0.0, 0.0, np.sqrt(2.0 / 3.0)]]),
+    "wedge": np.array([[1.0, 0.5, 0.0], [0.0, _S3 / 2, 0.0], [0.0, 0.0, 0.5]]),
+    "pyramid": np.diag([1.0, 1.0, np.sqrt(2.0)]),
 }
 
 
@@ -52,7 +58,11 @@ def ideal_jacobian(ref: ReferenceElement) -> np.ndarray:
 
 
 def _samples(ref: ReferenceElement) -> np.ndarray:
-    return np.vstack([ref.nodes, rule(ref.cell, 2 * ref.degree).points])
+    P = ref.nodes
+    if ref.cell == "pyramid":                              # at the tip J depends on the way there: along the four edges
+        near = 1e-9 * np.array([[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1]], float) + [0.0, 0.0, 1.0]
+        P = np.vstack([np.delete(P, 4, axis=0), near])
+    return np.vstack([P, rule(ref.cell, 2 * ref.degree).points])
 
 
 def _jacobians(ref: ReferenceElement, X: np.ndarray, xi: np.ndarray) -> np.ndarray:
@@ -110,10 +120,35 @@ def _edge_ratio(ref: ReferenceElement, X: np.ndarray) -> np.ndarray:
 
 
 # ---------------------------------------------------------------------------------------- Bernstein lower bound
+def _multinomial(a: Any) -> float:
+    return float(factorial(int(sum(a))) / prod(factorial(int(i)) for i in a))
+
+
+def _bernstein_line(t: np.ndarray, n: int) -> np.ndarray:
+    """(points, n + 1) Bernstein polynomials of degree n on [0, 1]."""
+    return np.stack([comb(n, i) * t ** i * (1 - t) ** (n - i) for i in range(n + 1)], axis=1)
+
+
 def _bernstein_lattice(ref: ReferenceElement) -> tuple[np.ndarray, np.ndarray]:
     """(reference points of the lattice (nl, dim), Bernstein basis matrix (nl, nl)) for the polynomial degree of
     detJ on this element."""
-    d = ref.dim
+    d, r = ref.dim, ref.degree
+    if ref.cell == "wedge" or ref.cell == "pyramid" or (ref.kind == "S" or ref.degree == 2) and ref.cell == "hex":
+        if ref.cell == "wedge":
+            m, n = 3 * r - 2, 3 * r - 1
+            lam = np.array([a for a in product(range(m + 1), repeat=3) if sum(a) == m])
+            L = (lam + 1.0) / (m + 3.0)                                                          # inside the triangle
+            T = np.stack([_multinomial(a) * np.prod(L ** a, axis=1) for a in lam], axis=1)
+            t = (np.arange(n + 1) + 0.5) / (n + 1)
+            P = np.concatenate([np.column_stack([L[:, 1:], np.full(len(L), 2 * v - 1)]) for v in t])
+            return P, np.kron(_bernstein_line(t, n), T)
+        n3 = (5, 5, 5) if ref.cell == "hex" else (2, 2, 0) if r == 1 else (5, 5, 3)
+        ts = [(np.arange(n + 1) + 0.5) / (n + 1) for n in n3]
+        a, b, c = (g.ravel() for g in np.meshgrid(*ts, indexing="ij"))
+        B = np.kron(np.kron(*(_bernstein_line(ts[i], n3[i]) for i in (0, 1))), _bernstein_line(ts[2], n3[2]))
+        if ref.cell == "hex":
+            return 2.0 * np.stack([a, b, c], axis=1) - 1.0, B
+        return np.stack([(2 * a - 1) * (1 - c), (2 * b - 1) * (1 - c), c], axis=1), B
     if ref.kind == "P":
         m = d * (ref.degree - 1)
         if m == 0:
@@ -121,11 +156,10 @@ def _bernstein_lattice(ref: ReferenceElement) -> tuple[np.ndarray, np.ndarray]:
         alphas = [a for a in product(range(m + 1), repeat=d + 1) if sum(a) == m]
         lam = np.array(alphas, float) / m
         B = np.empty((len(alphas), len(alphas)))
-        for j, a in enumerate(alphas):
-            coef = factorial(m) / np.prod([factorial(i) for i in a])
-            B[:, j] = coef * np.prod(lam ** np.array(a), axis=1)
+        for j, e in enumerate(alphas):
+            B[:, j] = _multinomial(e) * np.prod(lam ** np.array(e), axis=1)
         return lam[:, 1:], B
-    n = {1: 1, 2: 3}[ref.degree] if d == 2 else 2
+    n = {1: 1, 2: 3}[r] if d == 2 else 2
     t = np.linspace(0.0, 1.0, n + 1)
     idx = list(product(range(n + 1), repeat=d))
     pts = np.array([[t[i] for i in ix] for ix in idx])
