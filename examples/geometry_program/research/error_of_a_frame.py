@@ -1,6 +1,7 @@
 """R6: the error of an assembly from the errors of its parts, each calculated alone.
 
     python examples/geometry_program/research/error_of_a_frame.py docs/geometry_program/research_r6.json 10
+    python examples/geometry_program/research/error_of_a_frame.py docs/geometry_program/research_r6_second.json 10 10   # from frame 10 on
 
 Frames by lot: two or three members with sections of thin walls, a solid block at every corner, each member along another
 axis. One end is held; of every second frame the last block is held as well, and the load acts on the first block.
@@ -14,7 +15,13 @@ stiffness. The assembly is never calculated with solids for this.
 
 Hypothesis H1 (as it stands in the registry): this sum and the true error are within a factor of two. Answers whose true
 error is below 1 percent are left out, since the solids are not known better. Falsified if more than one in twenty of
-the others lies outside. Set down before frame 0 was calculated; frame 108 was looked at while this was written."""
+the others lies outside. Set down before frame 0 was calculated; frame 108 was looked at while this was written.
+
+Hypothesis H2, set down after frames 0 to 9 and before frames 10 to 19: H1 fails because it takes the shares of the cheap
+model, where a member that is much too soft has taken nearly all of the energy. The section forces are what the cheap
+model knows; under given forces the flexibilities add up. With q the sum of share times e/(1 + e), which is the part of
+the flexibility that the beams have made up, the error of the works is q/(1 - q) and that of the squares of the
+frequencies -q. Measured and falsified in the same way."""
 from __future__ import annotations
 
 import json
@@ -173,14 +180,16 @@ def one(number: int) -> dict[str, Any]:
     del M
     said = (share * wrong).sum(axis=0)
     said[3:] = 1.0 / (1.0 + said[3:]) - 1.0
+    q = (share * wrong / (1.0 + wrong)).sum(axis=0)
+    forces = np.array([*(q[:3] / (1.0 - q[:3])), *(-q[3:])])
     real = np.array([*(cheap / truth - 1.0), *((np.asarray(fz[:2]) / hz) ** 2 - 1.0)])
     return {"number": number, "both ends": f["both"], "members": [{q: v for q, v in x.items() if q not in ("from", "to")} for x in f["members"]],
-            "answers": ["work x", "work y", "work z", "f1 squared", "f2 squared"], "true error": real.tolist(), "predicted": said.tolist(),
+            "answers": ["work x", "work y", "work z", "f1 squared", "f2 squared"], "true error": real.tolist(), "predicted": said.tolist(), "predicted from the forces": forces.tolist(),
             "share": share.tolist(), "error alone": wrong.tolist(), "hertz": hz.tolist(), "seconds": {k: round(v, 1) for k, v in seconds.items()}, "unknowns": unknowns}
 
 
-def judge(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    e, p = (np.concatenate([r[k] for r in rows]) for k in ("true error", "predicted"))
+def judge(rows: list[dict[str, Any]], by: str) -> dict[str, Any]:
+    e, p = (np.concatenate([r[k] for r in rows]) for k in ("true error", by))
     slim = np.concatenate([[min(m["length"] / m["size"] for m in r["members"])] * 5 for r in rows])
     big = np.abs(e) >= 0.01
     q = p[big] / e[big]
@@ -199,13 +208,15 @@ if __name__ == "__main__":
         print("@@" + json.dumps(one(int(sys.argv[2]))))
         sys.exit()
     target, rows = Path(sys.argv[1]), []
-    for i in range(int(sys.argv[2])):
+    start = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+    for i in range(start, start + int(sys.argv[2])):
         r = subprocess.run([sys.executable, __file__, "--one", str(i)], capture_output=True, text=True, timeout=1500)
         line = next((x for x in r.stdout.splitlines() if x.startswith("@@")), None)
         if line is None:
             raise SystemExit(f"frame {i}: {r.stderr[-1500:]}")
         rows.append(json.loads(line[2:]))
         print(i, [round(100 * v, 1) for v in rows[-1]["true error"]], [round(100 * v, 1) for v in rows[-1]["predicted"]], rows[-1]["seconds"], flush=True)
-    result = {"what": __doc__.splitlines()[0], **judge(rows), "rows": rows}
+    result = {"what": __doc__.splitlines()[0], "by the shares of the cheap model (H1)": judge(rows, "predicted"),
+              "from the forces of the cheap model (H2)": judge(rows, "predicted from the forces"), "rows": rows}
     target.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in result.items() if k != "rows"}, indent=1))
