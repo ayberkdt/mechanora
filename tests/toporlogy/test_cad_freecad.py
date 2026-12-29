@@ -463,3 +463,37 @@ def test_without_freecad_one_sentence(monkeypatch, tmp_path):
     with pytest.raises(NoFreeCad, match="there is no FreeCAD; install version 1.1 or later"):
         find_freecad()
     assert sys.version_info >= (3, 11)
+
+
+# ------------------------------------------------------------------------------------------------ features of what FreeCAD drew (GP_G4)
+@freecad_test
+def test_fe10_the_recipe_of_freecad_is_found_in_the_shape(opened):
+    """FreeCAD knows what it drew; the features are read from the bare faces."""
+    from toporlogy.cad.features import find_features
+    from toporlogy.cad.patterns import patterns
+    want = {"bracket": [("through hole", {"diameter": 6, "depth": 8})] * 2, "block": [("through hole", {"diameter": 8, "depth": 10})], "shaft": [("shaft", {"diameter": 12, "length": 40})],
+            "ribs": [("rib", {"thickness": 2, "height": 7, "length": 30, "bases": 1})] * 5, "rounded": [("round", {"radius": 4, "length": 10}), ("chamfer", {"width": 3 * math.sqrt(2), "leg": 3, "other_leg": 3, "length": 10})],
+            "tray": [("pocket", {"width": 36, "length": 46, "depth": 18, "area": 36 * 46})] + [("flange", {"thickness": 2, "height": 18, "corner_angle": pi / 2})] * 4, "variables": [], "angle": []}
+    for name, features in want.items():
+        found = find_features(opened[name].shape.one())
+        rest = [f for f in found.items if f.kind != "groove"]                                  # the spaces between ribs
+        for kind, m in features:
+            k = next((i for i, f in enumerate(rest) if f.kind == kind and all(abs(f.measures[q] - v) < 1e-9 for q, v in m.items())), None)
+            assert k is not None, (name, kind, m, found.text())
+            rest.pop(k)
+        assert not rest, (name, [str(f) for f in rest])
+    row = patterns(find_features(opened["ribs"].shape.one()))
+    assert [(p.kind, len(p.members), round(p.pitches[0], 9)) for p in row if p.of == "rib"] == [("row", 5, 20.0)]
+
+
+@freecad_test
+def test_fe10_the_features_follow_the_spreadsheet(docs):
+    from toporlogy.cad.features import find_features
+    from toporlogy.cad.freecad import FreeCadDesign
+    d = FreeCadDesign(docs / "bracket.FCStd", {"w": "Sizes.width", "t": "Sizes.thick", "h": "Sizes.hole"})
+    rng = np.random.default_rng(20261231)
+    for _ in range(6):
+        v = {"w": float(rng.uniform(50, 90)), "t": float(rng.uniform(4, 14)), "h": float(rng.uniform(3, 9))}
+        f = find_features(d.make(v).part())
+        assert f.count == {"through hole": 2} and all(abs(x.measures["diameter"] - v["h"]) < 1e-9 and abs(x.measures["depth"] - v["t"]) < 1e-9 for x in f)
+        assert abs(math.dist(f.items[0].place, f.items[1].place) - (v["w"] - 20)) < 1e-9

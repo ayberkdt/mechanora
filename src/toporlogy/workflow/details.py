@@ -1,6 +1,6 @@
 """What a detail is worth to a calculation: how much a result changes when a hole, a rounding or a boss is left out.
 
-    bare = simplify(found, select(found, "through hole", "fillet"))
+    bare = simplify(found, pick_features(found, "through hole", "fillet"))
     ... a solution on a mesh of bare.part ...
     for w in worth(found, bare, solution, goals): print(w)
     keep = [w.feature for w in worth(...) if not w.small(change=0.01, stress=200.0)]
@@ -350,7 +350,7 @@ def _without_rigid(f: _Faces, v: np.ndarray) -> tuple[np.ndarray, _Rigid]:
     A = np.zeros((len(x), 3, 6))
     A[:, :, :3] = np.eye(3)
     r = (x - o) / size
-    for k, (i, j) in enumerate(((1, 2), (2, 0), (0, 1))):                                 # u_j = ω_k r_i, u_i = -ω_k r_j
+    for k, (i, j) in enumerate(((1, 2), (2, 0), (0, 1))):                       # u_j = ω_k r_i, u_i = -ω_k r_j
         A[:, j, 3 + k], A[:, i, 3 + k] = r[:, i], -r[:, j]
     q, *_ = np.linalg.lstsq((A * w[:, None, None]).reshape(-1, 6), (v[ok] * w[:, None]).ravel(), rcond=None)
     W = np.zeros((3, 3))

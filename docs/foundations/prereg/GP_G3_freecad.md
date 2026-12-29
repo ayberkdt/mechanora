@@ -24,24 +24,26 @@ Thirteen documents were drawn by FreeCAD with `tests/toporlogy/_freecad_docs.py`
 
 | ID | Check | Limit | Reason |
 |---|---|---|---|
-| RT2 | (GP_G2) STEP and BREP files that we wrote, read by FreeCAD (OpenCASCADE 7.6.3): solids, faces, volume, area, centre; the machine: parts, places | 1e-9, 1e-6 on splines and extruded curves; places 1e-9 mm | |
-| FC1 | the program: version, kernel and workbenches; a path without it, a program that is something else, version 0.21 | named errors | |
+| RT2 | (GP_G2) STEP and BREP files that we wrote, read by FreeCAD (OpenCASCADE 7.6.3): solids, faces, volume, area, centre; the machine: parts, places | 1e-9, 1e-6 on splines and extruded curves; places 1e-9 mm | another build of the kernel; its integration is right to 1e-6 on free surfaces |
+| FC1 | the program: version, kernel and workbenches; a path without it, a program that is something else, version 0.21 | named errors | the user must know what is wrong |
 | FC2 | eleven documents: volume, area, centre and inertia of every part by FreeCAD, by us and by closed forms | 1e-9 | two versions of one kernel, and formulas |
-| FC3 | the tree of two documents with groups, links, a row of links, an assembly: names, uses, places against the numbers of the drawing | 1e-9 mm | |
+| FC3 | the tree of two documents with groups, links, a row of links, an assembly: names, uses, places against the numbers of the drawing | 1e-9 mm | the numbers of the drawing |
 | FC4 | a scripted object and a link to another file: refused with the reason, and FreeCAD is not started; allowed: the linked box arrives | | code of others |
-| FC5 | a document that takes for ever (a pattern of 20 000 copies), limit 6 s | ended after 6 to 12 s, no process left | |
-| FC6 | the original: digest before and after every call of this file; writing over it | equal; refused | |
+| FC5 | a document that takes for ever (a pattern of 20 000 copies), limit 6 s | ended after 6 to 12 s, no process left | the limit plus the start of the program |
+| FC6 | the original: digest before and after every call of this file; writing over it | equal; refused | a drawing is never lost |
 | FC7 | an addon in the user's folder that leaves a file when it is loaded | no file; with `addons=True` a file | that the check can see it |
-| FP1 | parameters of ten documents: names, values, units, what depends on what | as drawn | |
-| FP2 | eight documents with four random sets of values each: volume against the closed form of the values | 1e-9 | |
-| FP3 | seven planted failures: fillet too large, thickness 0, hole larger than the plate, a plate cut in two, a division by zero, a negative radius, a condition of the user | each `ok = False` with a reason; the history names the last sound design | |
-| FP4 | bounds, units (inch, radians), values that are driven, unknown names, broken numbers of ribs | converted to 1e-12, named errors | |
-| FP5 | the same values again: the same fingerprint; others: another; a history read from its file | equal | |
-| FX1 | an assembly with cells and a report written for FreeCAD and opened again: tree, places, measures, cells, text; an existing file | 1e-9; refused | |
+| FP1 | parameters of ten documents: names, values, units, what depends on what | as drawn | we drew them |
+| FP2 | eight documents with four random sets of values each: volume against the closed form of the values | 1e-9 | closed forms of the values |
+| FP3 | seven planted failures: fillet too large, thickness 0, hole larger than the plate, a plate cut in two, a division by zero, a negative radius, a condition of the user | each `ok = False` with a reason; the history names the last sound design | a design that cannot be made is a result |
+| FP4 | bounds, units (inch, radians), values that are driven, unknown names, broken numbers of ribs | converted to 1e-12, named errors | a factor |
+| FP5 | the same values again: the same fingerprint; others: another; a history read from its file | equal | the same input |
+| FX1 | an assembly with cells and a report written for FreeCAD and opened again: tree, places, measures, cells, text; an existing file | 1e-9; refused | both ways of the same numbers |
 | FT1 | a design drawn by a Python function: values, driven values, a function that fails, a part in two pieces | as FP3 | the same interface |
-| FS1 | the look into eleven documents against what FreeCAD says: objects, types, expressions, dimensions, stored shapes | equal, volumes 1e-9 | |
-| FS2 | a bomb, a member that points outside, declared entities, no archive, no document in it | refused | |
+| FS1 | the look into eleven documents against what FreeCAD says: objects, types, expressions, dimensions, stored shapes | equal, volumes 1e-9 | two readers of one file |
+| FS2 | a bomb, a member that points outside, declared entities, no archive, no document in it | refused | a file from outside may be made to do harm |
 | FS3 | foreign documents of the FreeCAD library, at least 100, without FreeCAD: objects, scripts, links, shapes | reported; no crash | not ours |
+
+(The reasons of RT2, FC1, FC3, FC5, FC6, FP1, FP2, FP3, FP4, FP5, FX1, FS1, FS2 were written on 29 December 2026, after the first run; no limit was changed.)
 
 ## Falsifiers
 

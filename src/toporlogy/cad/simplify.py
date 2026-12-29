@@ -28,7 +28,7 @@ from toporlogy.cad.findings import examine
 from toporlogy.cad.healing import CadChange, _carried, _put_together, change_of, without_faces
 from toporlogy.cad.model import CadPart, cad_part
 
-__all__ = ["Simplified", "feature_volume", "select", "simplify"]
+__all__ = ["Simplified", "feature_volume", "pick_features", "simplify"]
 
 INWARD = ("through hole", "blind hole", "countersunk hole", "counterbored hole", "stepped hole", "tapered hole",
           "slot", "pocket", "window", "groove", "notch", "recess", "cavity", "fillet", "ring groove")
@@ -50,7 +50,7 @@ class Simplified:
     names: Mapping[str, str] = field(default_factory=dict)
 
 
-def select(found: PartFeatures, *kinds: str, below: float | None = None) -> tuple[int, ...]:
+def pick_features(found: PartFeatures, *kinds: str, below: float | None = None) -> tuple[int, ...]:
     """Numbers of the features of some kinds (all, if none is named), with their main size below a length: the diameter
     of a hole or a boss, the radius of a rounding, the width of the rest. A size is no reason to leave something out."""
     out = []

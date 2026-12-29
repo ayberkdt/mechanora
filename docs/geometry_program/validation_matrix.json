@@ -183,10 +183,14 @@
   },
   "G3.3": {
    "title": "Faces that are found again",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_cad_identity.py: roles known by construction in 800 random changes of eight drawings: no wrong face"
+    ],
+    "2": [
+     "test_cad_identity.py: names given by FreeCAD in 30 random brackets: all found, none wrong"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -231,10 +235,15 @@
   },
   "G4.1": {
    "title": "How faces meet",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_cad_identity.py: angles of five solids and their complements against closed forms, 1e-9 rad",
+     "test_cad_identity.py: 200 random surfaces as splines and as points; with noise the residual is the noise"
+    ],
+    "2": [
+     "test_cad_identity.py: more than a hundred spline faces against the recognition of the kernel, which is another algorithm"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -243,10 +252,15 @@
   },
   "G4.2": {
    "title": "Holes, shafts and hollow sections",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_cad_features.py: 2742 planted features with sizes from closed forms, turned and moved at random",
+     "test_cad_features.py: the same parts as splines, in quarters and through STEP"
+    ],
+    "2": [
+     "test_cad_freecad.py: eight documents drawn by FreeCAD and a bracket that follows its spreadsheet: the recipe is found in the shape"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -255,10 +269,15 @@
   },
   "G4.3": {
    "title": "Fillets, chamfers, slots, pockets, bosses and ribs",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_cad_features.py: planted features of 17 kinds in 200 plates, none confused",
+     "test_cad_features.py: confidence against its definition on both sides of the limits"
+    ],
+    "2": [
+     "test_cad_freecad.py: rounding, chamfer, ribs and pocket drawn by FreeCAD"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -267,10 +286,15 @@
   },
   "G4.4": {
    "title": "Thin walls, flanges and patterns",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_cad_features.py: 105 thin sections and shells of balls, cones, rings and tubes: thickness to 1e-9 mm",
+     "test_cad_features.py: 100 random patterns with their pitches, angles and directions"
+    ],
+    "2": [
+     "test_cad_freecad.py: a row of ribs repeated by FreeCAD: number and pitch"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -279,10 +303,14 @@
   },
   "G4.5": {
    "title": "What a feature may mean",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_cad_features.py: names, reasons and an unchanged part"
+    ],
+    "2": [
+     "test_cad_features.py: 100 foreign parts (docs/geometry_program/foreign_features.json): suggestions counted, 40 features judged by eye"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -291,10 +319,15 @@
   },
   "G5.1": {
    "title": "Repairs that are written down",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_cad_healing.py: planted faults against the sound part",
+     "test_cad_healing.py: fourteen sound parts with nine wishes stay as they are"
+    ],
+    "2": [
+     "test_cad_healing.py: gmsh reads and fills the repaired parts with its own kernel"
+    ],
     "3": [],
     "4": [],
     "5": [],

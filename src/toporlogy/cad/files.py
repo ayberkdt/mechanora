@@ -216,7 +216,7 @@ class _Tree:
         self.key: dict[str, str] = {}
 
     def read(self, stem: str) -> tuple[dict[str, CadPart], CadNode]:
-        labels = occ().LabelSequence()
+        labels = occ().label_sequence()
         self.shapes.GetFreeShapes(labels)
         nodes = [n for n in (self.node(labels.Value(i), 0) for i in range(1, labels.Length() + 1)) if n is not None]
         if not nodes:
@@ -235,7 +235,7 @@ class _Tree:
             S.GetReferredShape_s(label, own)
         colour = self.colour(label) if own is not label else None
         if S.IsAssembly_s(own):
-            seq = K.LabelSequence()
+            seq = K.label_sequence()
             S.GetComponents_s(own, seq)
             children = [self.node(seq.Value(i), depth + 1) for i in range(1, seq.Length() + 1)]
             kept = tuple(c for c in children if c is not None)
@@ -280,7 +280,7 @@ class _Tree:
     def inner(self, label: Any) -> Iterator[tuple[Any, str, Any]]:
         """Faces and solids of a part that have a name or a colour of their own."""
         K = occ()
-        seq = K.LabelSequence()
+        seq = K.label_sequence()
         if K.XCAFDoc_ShapeTool.GetSubShapes_s(label, seq):
             for i in range(1, seq.Length() + 1):
                 yield K.XCAFDoc_ShapeTool.GetShape_s(seq.Value(i)), _name(seq.Value(i)), self.colour(seq.Value(i))

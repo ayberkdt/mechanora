@@ -1468,6 +1468,219 @@
   "annotations": "<_Feature>"
  },
  "toporlogy.cad": {},
+ "toporlogy.cad.adjacency": {
+  "EdgeAngle": {
+   "attrs": [],
+   "class": "EdgeAngle"
+  },
+  "FaceGraph": {
+   "attrs": [
+    "at",
+    "beside",
+    "between",
+    "words"
+   ],
+   "class": "FaceGraph"
+  },
+  "true_form": "true_form(part,face,tolerance,points)"
+ },
+ "toporlogy.cad.assembly": {
+  "CadAssembly": {
+   "attrs": [
+    "box",
+    "instance",
+    "instances",
+    "levels",
+    "mass",
+    "name",
+    "one",
+    "placed",
+    "source",
+    "tree",
+    "used"
+   ],
+   "class": "CadAssembly"
+  },
+  "CadInstance": {
+   "attrs": [
+    "colour"
+   ],
+   "class": "CadInstance"
+  },
+  "CadNode": {
+   "attrs": [
+    "children",
+    "colour",
+    "part"
+   ],
+   "class": "CadNode"
+  },
+  "assembled": "assembled(name,parts)"
+ },
+ "toporlogy.cad.fcstd": {
+  "FcDocument": {
+   "attrs": [
+    "included",
+    "object",
+    "other_files",
+    "runs_code",
+    "safe"
+   ],
+   "class": "FcDocument"
+  },
+  "FcObject": {
+   "attrs": [
+    "placement",
+    "script",
+    "shape"
+   ],
+   "class": "FcObject"
+  },
+  "FcStdError": {
+   "attrs": [],
+   "class": "FcStdError"
+  },
+  "look_into": "look_into(path)",
+  "stored_shapes": "stored_shapes(path,limit)"
+ },
+ "toporlogy.cad.features": {
+  "Feature": {
+   "attrs": [
+    "confidence",
+    "part_of",
+    "through",
+    "why"
+   ],
+   "class": "Feature"
+  },
+  "PartFeatures": {
+   "attrs": [
+    "at",
+    "count",
+    "of",
+    "rest",
+    "text"
+   ],
+   "class": "PartFeatures"
+  },
+  "find_features": "find_features(part)"
+ },
+ "toporlogy.cad.files": {
+  "CadFileError": {
+   "attrs": [],
+   "class": "CadFileError"
+  },
+  "CadSource": {
+   "attrs": [
+    "complete",
+    "left_out"
+   ],
+   "class": "CadSource"
+  },
+  "LeftOut": {
+   "attrs": [],
+   "class": "LeftOut"
+  },
+  "read_cad": "read_cad(path,unit,limit)",
+  "write_cad": "write_cad(what,path,unit,schema)"
+ },
+ "toporlogy.cad.findings": {
+  "CadFinding": {
+   "attrs": [
+    "entities",
+    "place",
+    "size"
+   ],
+   "class": "CadFinding"
+  },
+  "examine": "examine(part,detail,deep,patience)",
+  "examine_triangles": "examine_triangles(points,cells)",
+  "sound": "sound(findings)"
+ },
+ "toporlogy.cad.fitting": {
+  "FittedForm": {
+   "attrs": [],
+   "class": "FittedForm"
+  },
+  "distance_to": "distance_to(form,points)",
+  "fitted": "fitted(kind,points,normals)",
+  "recognised": "recognised(points,normals,tolerance)"
+ },
+ "toporlogy.cad.freecad": {
+  "FreeCadDesign": {
+   "attrs": [
+    "digest",
+    "make",
+    "parameters"
+   ],
+   "class": "FreeCadDesign"
+  },
+  "FreeCadDocument": {
+   "attrs": [
+    "assembly",
+    "parameter"
+   ],
+   "class": "FreeCadDocument"
+  },
+  "FreeCadError": {
+   "attrs": [],
+   "class": "FreeCadError"
+  },
+  "FreeCadProgram": {
+   "attrs": [],
+   "class": "FreeCadProgram"
+  },
+  "NoFreeCad": {
+   "attrs": [],
+   "class": "NoFreeCad"
+  },
+  "find_freecad": "find_freecad(path)",
+  "open_freecad": "open_freecad(path,program,allow_code,addons,objects,timeout,save)",
+  "read_by_freecad": "read_by_freecad(path,program,timeout)",
+  "write_freecad": "write_freecad(what,path,cells,texts,program,timeout,sheet)"
+ },
+ "toporlogy.cad.healing": {
+  "CadChange": {
+   "attrs": [],
+   "class": "CadChange"
+  },
+  "NotRepaired": {
+   "attrs": [],
+   "class": "NotRepaired"
+  },
+  "RepairStep": {
+   "attrs": [],
+   "class": "RepairStep"
+  },
+  "Repaired": {
+   "attrs": [],
+   "class": "Repaired"
+  },
+  "change_of": "change_of(old,new,places)",
+  "repair": "repair(part,most,sew,lids,turn,doubles,fins,loose,unify,short_edges,slivers,join)"
+ },
+ "toporlogy.cad.identity": {
+  "FaceFound": {
+   "attrs": [],
+   "class": "FaceFound"
+  },
+  "FaceMemory": {
+   "attrs": [
+    "bind",
+    "find",
+    "from_json",
+    "names",
+    "to_json"
+   ],
+   "class": "FaceMemory"
+  },
+  "FacesLost": {
+   "attrs": [],
+   "class": "FacesLost"
+  },
+  "find_again": "find_again(memory,part,names)",
+  "remember": "remember(part,roles,names)"
+ },
  "toporlogy.cad.kernel": {
   "CadKernel": {
    "attrs": [],
@@ -1478,6 +1691,7 @@
    "attrs": [],
    "class": "NoCadKernel"
   },
+  "brep_shape": "brep_shape(data,binary)",
   "cad_kernel": "cad_kernel()",
   "occ": "<_lru_cache_wrapper>"
  },
@@ -1486,6 +1700,7 @@
    "attrs": [],
    "class": "FaceIntegrals"
   },
+  "agreed": "agreed(kind)",
   "face_integrals": "face_integrals(face,origin,rtol,rounds)",
   "plain": "plain(kind,edges)",
   "solid_moments": "solid_moments(faces,senses,origin,rtol)",
@@ -1582,6 +1797,71 @@
   "placement": "placement(R,t)",
   "placement_error": "placement_error(T)"
  },
+ "toporlogy.cad.parameters": {
+  "CadDesign": {
+   "attrs": [
+    "digest",
+    "make",
+    "parameters"
+   ],
+   "class": "CadDesign"
+  },
+  "CadParameter": {
+   "attrs": [
+    "at",
+    "driven_by",
+    "lower",
+    "native",
+    "note",
+    "target",
+    "unit",
+    "upper",
+    "whole"
+   ],
+   "class": "CadParameter"
+  },
+  "DesignHistory": {
+   "attrs": [
+    "add",
+    "last_sound",
+    "load",
+    "path"
+   ],
+   "class": "DesignHistory"
+  },
+  "Made": {
+   "attrs": [
+    "findings",
+    "ok",
+    "part"
+   ],
+   "class": "Made"
+  },
+  "TemplateDesign": {
+   "attrs": [
+    "digest",
+    "make",
+    "parameters"
+   ],
+   "class": "TemplateDesign"
+  },
+  "judged": "judged(shape,pieces)"
+ },
+ "toporlogy.cad.patterns": {
+  "FeaturePattern": {
+   "attrs": [
+    "also",
+    "angle",
+    "counts",
+    "pitches",
+    "radius",
+    "ways",
+    "whole"
+   ],
+   "class": "FeaturePattern"
+  },
+  "patterns": "patterns(found)"
+ },
  "toporlogy.cad.queries": {
   "AtEdge": {
    "attrs": [],
@@ -1606,6 +1886,56 @@
   "inside_part": "inside_part(part,points,tolerance)",
   "nearest_on": "nearest_on(part,points,signed)"
  },
+ "toporlogy.cad.sheets": {
+  "Blend": {
+   "attrs": [],
+   "class": "Blend"
+  },
+  "Rim": {
+   "attrs": [
+    "along",
+    "edges",
+    "radius",
+    "turns"
+   ],
+   "class": "Rim"
+  },
+  "Sheet": {
+   "attrs": [
+    "axis",
+    "kind",
+    "origin",
+    "points"
+   ],
+   "class": "Sheet"
+  },
+  "SheetLink": {
+   "attrs": [
+    "over"
+   ],
+   "class": "SheetLink"
+  },
+  "Surfaces": {
+   "attrs": [
+    "about",
+    "across",
+    "blends",
+    "line",
+    "links",
+    "round_rims"
+   ],
+   "class": "Surfaces"
+  }
+ },
+ "toporlogy.cad.simplify": {
+  "Simplified": {
+   "attrs": [],
+   "class": "Simplified"
+  },
+  "feature_volume": "feature_volume(f)",
+  "pick_features": "pick_features(found,kinds,below)",
+  "simplify": "simplify(found,leave_out,protect)"
+ },
  "toporlogy.cad.splines": {
   "SplineCurve": {
    "attrs": [
@@ -1623,6 +1953,64 @@
    "class": "SplineSurface"
   },
   "spline_basis": "spline_basis(knots,degree,x,derivatives)"
+ },
+ "toporlogy.cad.step_measures": {
+  "TextMeasure": {
+   "attrs": [
+    "area",
+    "faces",
+    "solids",
+    "turned",
+    "volume"
+   ],
+   "class": "TextMeasure"
+  },
+  "text_measures": "text_measures(text)"
+ },
+ "toporlogy.cad.step_text": {
+  "Ref": {
+   "attrs": [],
+   "class": "Ref"
+  },
+  "StepError": {
+   "attrs": [],
+   "class": "StepError"
+  },
+  "StepText": {
+   "attrs": [
+    "axes",
+    "count",
+    "direction",
+    "kinds",
+    "length_unit",
+    "length_units",
+    "missing",
+    "of",
+    "point",
+    "products",
+    "program",
+    "read",
+    "schema",
+    "uses"
+   ],
+   "class": "StepText"
+  },
+  "StepWord": {
+   "attrs": [],
+   "class": "StepWord"
+  }
+ },
+ "toporlogy.cad.suggestions": {
+  "CLEARANCE": "<dict>",
+  "Suggestion": {
+   "attrs": [
+    "name",
+    "value"
+   ],
+   "class": "Suggestion"
+  },
+  "fastener": "fastener(diameter,through,tolerance)",
+  "suggestions_for": "suggestions_for(found,cells,repeated)"
  },
  "toporlogy.cad.tessellation": {
   "CadTriangles": {
@@ -1649,6 +2037,34 @@
   "as_shape": "as_shape(part,deviation,cells)",
   "triangles_needed": "triangles_needed(part,deviation)",
   "triangles_of": "triangles_of(part,deviation,angle,rounds,most)"
+ },
+ "toporlogy.cad.triangle_files": {
+  "SurfaceTriangles": {
+   "attrs": [],
+   "class": "SurfaceTriangles"
+  },
+  "TriangleFileError": {
+   "attrs": [],
+   "class": "TriangleFileError"
+  },
+  "read_triangles": "read_triangles(path)",
+  "write_3mf": "write_3mf(path,parts)",
+  "write_triangles": "write_triangles(path,points,cells,name)"
+ },
+ "toporlogy.cad.walls": {
+  "ThroughWay": {
+   "attrs": [],
+   "class": "ThroughWay"
+  },
+  "Wall": {
+   "attrs": [
+    "reach",
+    "thin"
+   ],
+   "class": "Wall"
+  },
+  "walls": "walls(part,rays,surfaces,seed)",
+  "ways_through": "ways_through(part,points,directions)"
  },
  "toporlogy.configuration": {
   "REGISTRY": "<Registry>"
@@ -3604,6 +4020,7 @@
    ],
    "class": "MeshStudy"
   },
+  "SOMETIMES": "<tuple>",
   "SOURCES": "<tuple>",
   "Share": {
    "attrs": [
@@ -13884,5 +14301,47 @@
    "class": "TimeStepper"
   },
   "largest_eigenvalue": "largest_eigenvalue(K,m,elements)"
+ },
+ "toporlogy.workflow": {},
+ "toporlogy.workflow.details": {
+  "BucklingOf": {
+   "attrs": [
+    "case"
+   ],
+   "class": "BucklingOf"
+  },
+  "DetailWorth": {
+   "attrs": [
+    "small",
+    "why_not"
+   ],
+   "class": "DetailWorth"
+  },
+  "ModeOf": {
+   "attrs": [],
+   "class": "ModeOf"
+  },
+  "Patch": {
+   "attrs": [],
+   "class": "Patch"
+  },
+  "detail_budget": "detail_budget(solution,goal,details,others)",
+  "patch_of": "patch_of(found,feature,reach)",
+  "worth": "worth(found,bare,solution,goals,features,reach,cells,case)"
+ },
+ "toporlogy.workflow.meshing": {
+  "PartMesh": {
+   "attrs": [
+    "facets"
+   ],
+   "class": "PartMesh"
+  },
+  "SizeRule": {
+   "attrs": [],
+   "class": "SizeRule"
+  },
+  "field_at": "field_at(mesh,nodal,points,slack)",
+  "mesh_part": "mesh_part(part,size,element,plan,growth,arc,most,wait)",
+  "size_plan": "size_plan(found,size,cells,through,smallest,walls)"
  }
 }

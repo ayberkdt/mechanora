@@ -331,7 +331,7 @@ STEPS = {"inspect": inspect, "set": set_values, "recompute": recompute, "export"
          "bring": bring}
 
 
-def main():
+def _main():
     with open(os.path.join(FOLDER, "request.json"), encoding="utf-8") as fh:
         ask = json.load(fh)
     answer = {"version": App.Version()[:3], "kernel": Part.OCC_VERSION, "steps": []}
@@ -357,6 +357,6 @@ def main():
 
 
 if FOLDER:
-    main()
+    _main()
     sys.stdout.flush()
     os._exit(0)

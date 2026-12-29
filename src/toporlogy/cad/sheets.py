@@ -24,7 +24,7 @@ from toporlogy.cad.identity import _same_surface
 from toporlogy.cad.model import ANALYTIC, CadPart, SurfaceForm
 from toporlogy.cad.queries import at_edge, at_face
 
-__all__ = ["Blend", "Link", "Rim", "Sheet", "Surfaces"]
+__all__ = ["Blend", "SheetLink", "Rim", "Sheet", "Surfaces"]
 
 ROUND = ("cylinder", "cone", "sphere", "torus")
 CHAMFER = 1.0 / 3.0
@@ -112,7 +112,7 @@ class Blend:
 
 
 @dataclass(frozen=True)
-class Link:
+class SheetLink:
     """``to``: the sheet that lies across an edge, blends stepped over; ``kind``: "convex", "concave", "smooth" or
     "mixed"; ``over``: the blend between."""
 
@@ -371,21 +371,21 @@ class Surfaces:
         return long > 0.0 and float(np.linalg.norm(np.cross(P - P[0], t / long), axis=1).max()) < 1e-2 * self.tolerance
 
     # ------------------------------------------------------------------------------------------ links
-    def links(self, s: int, rim: int | None = None) -> list[Link]:
+    def links(self, s: int, rim: int | None = None) -> list[SheetLink]:
         """What lies across the edges of a sheet, or of one of its rims, with blends stepped over."""
         out = []
         rims = self.sheets[s].rims if rim is None else (self.sheets[s].rims[rim],)
         for r in rims:
             for (e, _), b, k in zip(r.uses, r.beyond, r.kinds, strict=True):
                 if b < 0:
-                    out.append(Link(-1, "open", e))
+                    out.append(SheetLink(-1, "open", e))
                     continue
                 w = self.blends.get(b)
                 if w is None or s in self.blends:
-                    out.append(Link(b, k, e))
+                    out.append(SheetLink(b, k, e))
                 elif w.kind != "corner" and s in w.between:
                     far = w.between[0] if w.between[1] == s else w.between[1]
-                    out.append(Link(far, "concave" if w.kind == "fillet" else "convex", e, b))
+                    out.append(SheetLink(far, "concave" if w.kind == "fillet" else "convex", e, b))
         return out
 
     def across(self, s: int, rim: int) -> tuple[int, int] | None:

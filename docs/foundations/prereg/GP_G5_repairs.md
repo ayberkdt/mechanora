@@ -23,17 +23,19 @@ The thirteen planted faults of GP_G2 were run through a trial with one wish each
 
 | ID | Check | Limit | Reason |
 |---|---|---|---|
-| HE1 | nine faults with the wish that fits: sound, one solid, volume of the closed form, distance moved | 1e-9 relative; 1e-6 mm | |
+| HE1 | nine faults with the wish that fits: sound, one solid, volume of the closed form, distance moved | 1e-9 relative; 1e-6 mm | closed forms; the distance is found at places that include the farthest one |
 | HE1 | the four others with five wishes at once | still named, volume unchanged | nothing is hidden |
 | HE2 | a gap of 0.02 mm with 0.01 mm allowed | refused, the part as before | "never above what was allowed" |
 | HE3 | the fourteen sound parts of GP_G1 with nine wishes and nothing allowed | nothing touched, same fingerprint | nothing happens unasked |
-| HE4 | a ridge of 0.003 mm between large faces | gone, at most 0.01 mm moved, sound | |
-| HE5 | two boxes in a row made of ten or more faces | six faces, nothing moved | |
-| HE6 | names after a repair; the distance of a part from itself moved by 0.7 mm | at the same places, the missing one said; 1e-9 mm | |
+| HE4 | a ridge of 0.003 mm between large faces | gone, at most 0.01 mm moved, sound | the wish |
+| HE5 | two boxes in a row made of ten or more faces | six faces, nothing moved | both boxes lie on the same planes |
+| HE6 | names after a repair; the distance of a part from itself moved by 0.7 mm | at the same places, the missing one said; 1e-9 mm | the names were given; a shift is a number |
 | SI1 | 60 random plates (seeds 5000 to 5059): all features left out | volume of the bare plate 1e-9; sound; no feature left | closed form |
-| SI2 | 20 plates (seeds 5100 to 5119), a random half: change of volume; the other features | sum of the closed forms 1e-9; unchanged | |
+| SI2 | 20 plates (seeds 5100 to 5119), a random half: change of volume; the other features | sum of the closed forms 1e-9; unchanged | closed forms |
 | SI3 | protected faces; shafts | never changed; refused | the acceptance criterion |
-| SI4 | a ball inside a block; the fillet of an angle | volumes 1e-9 mm³, distance 1e-6 mm | |
+| SI4 | a ball inside a block; the fillet of an angle | volumes 1e-9 mm³, distance 1e-6 mm | closed forms; the farthest place is among those looked at |
+
+(The reasons of HE1, HE4, HE5, HE6, SI2, SI4 were written on 29 December 2026, after the first run; no limit was changed.)
 
 ## Falsifiers
 
@@ -42,3 +44,12 @@ A protected face that changes; a repair that moves a surface farther than allowe
 ## What the tests can show
 
 That the tools do what is written on them for faults and features of known kinds. Whether leaving a feature out is right for a calculation is not asked here.
+
+## Result
+
+**First run (`docs/olcumler/GP_G5a_ilk_kosu.txt`): 23 passed, 1 failed.** SI2 added up volumes of which one was not known (a hole of three steps has no closed form here); the test now leaves such plates out of the sum, and passed.
+
+* HE1 to HE6 within their limits. The lid that floats 0.02 mm above its walls gives 12008 mm³ after sewing, between the 12000 of the walls and the 12024 of the lid: sewing closes the gap in the topology and not in space, and the change is reported.
+* SI1: 712 features left out of 60 plates; every plate had the volume of the bare plate to 1e-9, was sound, and no feature was left.
+
+**What it does not do.** Repairs of foreign files were not judged: nobody knows what they should have been. `short_edges` works where the edge ends in corners of large faces; at a narrow face it makes a new error, which refuses the repair, and `slivers` is the wish that fits.

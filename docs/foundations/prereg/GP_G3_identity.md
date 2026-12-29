@@ -27,17 +27,19 @@ Angles were printed for fourteen parts (90° at boxes, 105.945396° and 74.05460
 | ID | Check | Limit | Reason |
 |---|---|---|---|
 | AD1 | angles at the edges of box, frustum, cone, elliptic prism, tube against closed forms, for the parts and for their complements in a block (inner corners) | 1e-9 rad | our normals are formulas |
-| AD2 | kinds: a bracket with inner corner, roundings of both kinds and a hole; numbers of convex, concave and smooth edges | those by construction | |
+| AD2 | kinds: a bracket with inner corner, roundings of both kinds and a hole; numbers of convex, concave and smooth edges | those by construction | counted by hand |
 | AD3 | planes, balls, cylinders, cones and rings, 40 random ones each: sixty points on random pieces that cover at least a tenth of the way round, made into splines by the kernel or given as points | kind right; axis, radius, tip, angle 1e-7 relative | least squares without noise |
-| AD4 | the same points with noise of 1e-3 of the size: the fit leaves the noise and no more; a surface that is none of the five is not called one | rms at most 1.1 × noise; none | |
+| AD4 | the same points with noise of 1e-3 of the size: the fit leaves the noise and no more; a surface that is none of the five is not called one | rms at most 1.1 × noise; none | a fit of six numbers to sixty points takes a part of the noise with it; a tenth is the spread of such a small sample |
 | ID1 | six drawings with 100 random sets of dimensions each (600 changes, about 7000 faces with a known role): wrong faces | **none** | the point of the task |
 | ID1 | faces that are found | reported by drawing | how useful the rule is |
 | ID2 | a face that is cut in two by a slot; two faces that grow together when a step disappears; a face that disappears; a hole that is filled | never `found` | the binding must be refused |
 | ID3 | a new hole in a loaded face: the face is found (its surface carries as many faces as before) | found | the load stays where it was |
-| ID4 | two equal holes that come near each other's old places | `ambiguous`, never the other one | |
+| ID4 | two equal holes that come near each other's old places | `ambiguous`, never the other one | nothing in the shape tells them apart |
 | ID5 | the bracket of FreeCAD, 30 random sets of values, by FreeCAD's names: wrong faces; found | none; all | names do not depend on dimensions |
-| ID5 | names and geometry that disagree; a name that is gone | `disputed`; not `found` | |
-| ID6 | memory written and read: the same answers; roles that do not exist | equal; named errors | |
+| ID5 | names and geometry that disagree; a name that is gone | `disputed`; not `found` | two sources that contradict each other are no answer |
+| ID6 | memory written and read: the same answers; roles that do not exist | equal; named errors | the same input |
+
+(The reasons of AD2, AD4, ID4, ID5, ID6 were written on 29 December 2026, after the first run; no limit was changed.)
 
 ## Falsifiers
 

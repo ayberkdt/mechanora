@@ -1,6 +1,6 @@
 """What the features of a part may mean: guesses that name what they rest on. None is carried out here.
 
-    for s in suggest(find_features(part)): print(s)
+    for s in suggestions_for(find_features(part)): print(s)
     #   screw (0.8): faces 12 13 may take a screw M8: a through hole of 9 mm, the medium clearance hole of M8
 
 :mod:`toporlogy.cad.features` says what is there. This module says what somebody may want to do about it: smaller cells
@@ -21,11 +21,11 @@ from dataclasses import dataclass
 import numpy as np
 
 from toporlogy.cad.features import Feature, PartFeatures
-from toporlogy.cad.patterns import Pattern, patterns
+from toporlogy.cad.patterns import FeaturePattern, patterns
 from toporlogy.core.bolted_joint import COARSE_PITCH
 from toporlogy.references import cite
 
-__all__ = ["CLEARANCE", "Suggestion", "fastener", "suggest"]
+__all__ = ["CLEARANCE", "Suggestion", "fastener", "suggestions_for"]
 
 CLEARANCE = {"M3": (3.2, 3.4, 3.6), "M4": (4.3, 4.5, 4.8), "M5": (5.3, 5.5, 5.8), "M6": (6.4, 6.6, 7.0),
              "M8": (8.4, 9.0, 10.0), "M10": (10.5, 11.0, 12.0), "M12": (13.0, 13.5, 14.5), "M16": (17.0, 17.5, 18.5),
@@ -69,7 +69,8 @@ def fastener(diameter: float, through: bool, tolerance: float = 0.05) -> tuple[s
     return None
 
 
-def suggest(found: PartFeatures, cells: int = 4, repeated: Sequence[Pattern] | None = None) -> tuple[Suggestion, ...]:
+def suggestions_for(found: PartFeatures, cells: int = 4,
+                    repeated: Sequence[FeaturePattern] | None = None) -> tuple[Suggestion, ...]:
     """Guesses about a part. ``cells``: how many a quarter of a circle shall have where the stress rises."""
     items = found.items
     groups = patterns(found) if repeated is None else repeated
@@ -89,7 +90,7 @@ def suggest(found: PartFeatures, cells: int = 4, repeated: Sequence[Pattern] | N
     return tuple(out)
 
 
-def _screw(i: int, f: Feature, p: Pattern | None) -> list[Suggestion]:
+def _screw(i: int, f: Feature, p: FeaturePattern | None) -> list[Suggestion]:
     d = f.measures["diameter"]
     got = fastener(d, bool(f.through))
     if got is None:

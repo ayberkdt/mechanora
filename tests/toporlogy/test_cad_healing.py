@@ -1,6 +1,7 @@
 """Repairs of CAD parts and features that are left out (record GP_G5_repairs)."""
 from __future__ import annotations
 
+import importlib.util
 import math
 
 import numpy as np
@@ -139,6 +140,29 @@ def test_he6_names_and_distances(K):
         assert math.dist(old.centre, f.centre) < 1e-9
 
 
+@pytest.mark.gmsh
+@pytest.mark.skipif(importlib.util.find_spec("gmsh") is None, reason="gmsh not installed")
+@cad_test
+def test_he7_another_program_takes_the_repaired_parts(faults, K, tmp_path):
+    """gmsh reads them with a kernel of its own: one body, the same volume, and tetrahedra that fill it."""
+    from toporlogy.cad.features import find_features
+    from toporlogy.cad.files import write_cad
+    from toporlogy.cad.healing import repair
+    from toporlogy.cad.model import cad_part
+    from toporlogy.cad.simplify import simplify
+    from toporlogy.fem.mesh.cad import cad_mesh
+    parts = {n: repair(faults[n], most=0.05, **REPAIRED[n][0]).part for n in REPAIRED if n != "a lid that floats"}
+    found = find_features(cad_part(random_plate(K, np.random.default_rng(5200))[0], "plate"))
+    parts["bare plate"] = simplify(found, range(len(found.items))).part
+    for name, p in parts.items():
+        size = float(np.linalg.norm(p.box[1] - p.box[0]))
+        mesh, solid = cad_mesh(write_cad(p, tmp_path / "p.step"), size / 8, "T4")
+        X = mesh.points[mesh.cells]
+        assert len(solid.bodies) == 1 and abs(sum(solid.bodies.values()) / p.volume - 1) < 1e-9 and len(solid.faces) == len(p.faces), name
+        flat = all(f.kind == "plane" for f in p.faces)
+        assert abs(np.linalg.det(X[:, 1:] - X[:, :1]).sum() / 6 / p.volume - 1) < (1e-9 if flat else 1e-2), name
+
+
 # ------------------------------------------------------------------------------------------------ leaving features out
 @cad_test
 @pytest.mark.parametrize("block", range(3))
@@ -191,7 +215,7 @@ def test_si2_some_of_them(K):
 def test_si3_protected_faces_and_what_is_no_detail(K):
     from toporlogy.cad.features import find_features
     from toporlogy.cad.model import cad_part
-    from toporlogy.cad.simplify import select, simplify
+    from toporlogy.cad.simplify import pick_features, simplify
     plate = cut(K, box(K, 80, 40, 10), rod(K, 3, 30, (20, 20, -5)), rod(K, 6, 30, (55, 20, -5)))
     p = cad_part(fuse(K, plate, rod(K, 5, 25, (38, 20, 0))), "p")
     top = next(f.id for f in p.faces if abs(f.centre[2] - 10) < 1e-6)
@@ -199,14 +223,14 @@ def test_si3_protected_faces_and_what_is_no_detail(K):
     p = p.named({bore: "bearing", top: "top"})
     found = find_features(p)
     assert found.count == {"through hole": 2, "boss": 1}
-    holes = select(found, "through hole")
+    holes = pick_features(found, "through hole")
     s = simplify(found, holes, protect=["bearing"])
     assert len(s.removed) == 1 and list(s.kept.values()) == ["the protected face bearing would be changed"]
     assert s.names == {"bearing": "found", "top": "found"} and s.part.face("bearing").form.radius == 6.0
     assert abs(s.part.volume - p.volume - pi * 9 * 10) < 1e-9
     s = simplify(found, holes, protect=["top"])                                                # both open into it
     assert not s.removed and len(s.kept) == 2 and s.part is p
-    assert select(found, below=8.0) == tuple(i for i in holes if found.items[i].measures["diameter"] == 6.0)
+    assert pick_features(found, below=8.0) == tuple(i for i in holes if found.items[i].measures["diameter"] == 6.0)
     shaft = find_features(cad_part(rod(K, 5, 40), "s"))
     assert "not a detail" in simplify(shaft, [0]).kept[0]
     with pytest.raises(ValueError, match="no feature 7"):

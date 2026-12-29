@@ -8,7 +8,7 @@ parts, numbers of faces and solids, radii, and with :mod:`toporlogy.cad.step_mea
     text.count("ADVANCED_FACE"), text.length_unit, text.products
 
 Only the layout of the file is interpreted here, not the schema: an entity is a type with a list of values. References
-are :class:`Ref`, enumerations (``.T.``) :class:`Word`, ``$`` and ``*`` become ``None``."""
+are :class:`Ref`, enumerations (``.T.``) :class:`StepWord`, ``$`` and ``*`` become ``None``."""
 from __future__ import annotations
 
 import re
@@ -23,7 +23,7 @@ import numpy as np
 
 from toporlogy.references import cite
 
-__all__ = ["Ref", "StepError", "StepText", "Word"]
+__all__ = ["Ref", "StepError", "StepText", "StepWord"]
 
 
 class StepError(ValueError):
@@ -34,7 +34,7 @@ class Ref(int):
     """The number of another entity."""
 
 
-class Word(str):
+class StepWord(str):
     """An enumeration, without its dots."""
 
 
@@ -81,7 +81,7 @@ def _values(text: str, at: int = 0) -> tuple[list[Any], int]:
         elif kind == "num":
             out.append(float(t) if any(c in t for c in ".eE") else int(t))
         elif kind == "enum":
-            out.append(Word(t[1:-1]))
+            out.append(StepWord(t[1:-1]))
         elif kind == "name":                                                               # a typed value, NAME(...)
             m = _TOKEN.match(text, at)
             if m is None or m.group("p") != "(":

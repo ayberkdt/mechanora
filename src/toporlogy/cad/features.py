@@ -366,6 +366,10 @@ class _Finder:
             kind = "boss"
             m["height"] = m.pop("length")
             why.append("one end stands on a face that reaches further, the other is free")
+        elif length < most and any(self._carries(e) for e in c.ends):
+            kind, m = "flange", {"diameter": most, "thickness": length}
+            sure = _margin(length, most)
+            why.append(f"flat, {length / most:.3g} times as long as wide (below 1), and something stands on its end")
         else:
             kind = "shaft" if length >= most else "disc"
             sure = _margin(length, most)
@@ -385,6 +389,14 @@ class _Finder:
                 self.add("ring groove", ids, c.origin + 0.5 * (u + v) * c.axis, way,
                          {"diameter": 2 * r, "width": wide, "depth": min(near) - r}, part_of=n,
                          confidence=_margin(wide, r), why=("a short piece of smaller radius between two others",))
+
+    def _carries(self, e: _End) -> bool:
+        """Whether something stands on the flat end of a bar."""
+        if e.kind != "floor" or e.sheet is None:
+            return False
+        s = self.s
+        rims = [k for k in range(len(s.sheets[e.sheet].rims)) if k != s.sheets[e.sheet].outer]
+        return any(x and all(y.kind == "concave" for y in x) for k in rims for x in [s.links(e.sheet, k)])
 
     # ------------------------------------------------------------------------------------------ openings
     def _inner(self, i: int) -> list[int]:
@@ -862,7 +874,7 @@ class _Finder:
             m = {"radius": b.size, "length": length} if b.kind != "chamfer" else {
                 "width": b.size, "leg": min(b.legs), "other_leg": max(b.legs), "length": length}
             ratio = max(s.blends[i].ratio for i in ids)
-            sure = 1.0 - ratio if b.kind != "chamfer" else _margin(ratio, 1.0 / 3.0)
+            sure = 1.0 - ratio if b.kind != "chamfer" else min(_margin(ratio, 1.0 / 3.0), length / b.size)
             sides = {owner[f] for i in ids for t in s.blends[i].between for f in s.sheets[t].faces if f in owner}
             inside = all(any(f in owner for f in s.sheets[t].faces) for i in ids for t in s.blends[i].between)
             self.add(b.kind, [*ids, *corners], at, tangent, m, confidence=max(0.0, min(1.0, sure)),

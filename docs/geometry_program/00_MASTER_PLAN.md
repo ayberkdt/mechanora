@@ -19,9 +19,9 @@ Audited commit `742cc92a`, 29 December 2026.
 | G0 | Audit and decisions | 2 | 2 | 0 | 0 | open |
 | G1 | Canonical geometry | 4 | 3 | 1 | 0 | open with limits |
 | G2 | CAD import and export | 5 | 0 | 0 | 0 | not begun |
-| G3 | FreeCAD | 6 | 0 | 0 | 0 | not begun |
-| G4 | Features | 5 | 0 | 0 | 0 | not begun |
-| G5 | Repair and simplification | 3 | 0 | 0 | 0 | not begun |
+| G3 | FreeCAD | 6 | 1 | 0 | 0 | at work |
+| G4 | Features | 5 | 5 | 0 | 0 | open |
+| G5 | Repair and simplification | 3 | 1 | 0 | 0 | at work |
 | G6 | Structural idealization | 4 | 0 | 0 | 0 | not begun |
 | G7 | Meshes | 5 | 0 | 0 | 0 | not begun |
 | G8 | Assemblies | 3 | 0 | 0 | 0 | not begun |
@@ -38,7 +38,7 @@ Audited commit `742cc92a`, 29 December 2026.
 
 PASS: every criterion is kept. PARTIAL: works, and a criterion was missed or a part is not there. FAIL: tried and not reached.
 
-Tasks whose needs are met: G3.6, G7.1, G9.1, G2.1, G3.3, G4.1, G10.1.
+Tasks whose needs are met: G3.6, G7.1, G9.1, G2.1, G10.1, G5.2, G6.1, G6.2, G7.2.
 
 ## G0: Audit and decisions
 
@@ -182,11 +182,21 @@ Records: [GP_G1_geometry](../foundations/prereg/GP_G1_geometry.md). Code: `cad/t
 
 ### G3.3 Faces that are found again
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G1.3
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G1.3
 
 **To do.** toporlogy.cad.identity: what a face is (kind, size, place, neighbours, names of FreeCAD) and how well it is found again: one, none or several candidates, with the margin.
 
 **Criterion.** Over random changes of the dimensions of at least five parts no face is given to another one; where a face was split, merged or lost the binding is refused; the share that is found is reported.
+
+**Found.** A face is remembered by what it is and by what surrounds it, and found again after a change or refused with a reason. In 800 random changes of eight drawings (9800 faces asked) none was given to a wrong face; 95.6 % were found. FreeCAD's own names, where a document has them, found all faces.
+
+**Missed or missing.**
+
+* Equal holes that change places cannot be told apart by shape
+* Two of the eight drawings were made after the rule for twins was changed; the other six ran again with new seeds
+* No bound for parts of other kinds: the figures are those of these drawings
+
+Records: [GP_G3_identity](../foundations/prereg/GP_G3_identity.md). Code: `cad/identity.py:remember`, `cad/identity.py:find_again`, `cad/identity.py:FaceMemory`. Tests: `test_cad_identity.py`. Claims: none.
 
 ### G3.4 A workbench in FreeCAD
 
@@ -216,53 +226,107 @@ Records: [GP_G1_geometry](../foundations/prereg/GP_G1_geometry.md). Code: `cad/t
 
 ### G4.1 How faces meet
 
-*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G1.3
+*Before* MISSING · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G1.3
 
 **To do.** Kinds and measures of analytic surfaces, also of B-splines that are one of them; the angle at every edge.
 
 **Criterion.** Kind, axis and radius of every face of ten parts of known construction right to 1e-9; every edge angle against the closed form to 1e-9.
 
+**Found.** Every edge of a part knows the angle of the material between its two faces, along its whole length, and whether it is convex, concave or smooth. Planes, balls, cylinders, cones and rings are recognised behind splines, from points with normals and no first guess.
+
+**Missed or missing.**
+
+* Points of a scan need normals of their own
+* An edge between more than two faces has no angle
+
+Records: [GP_G3_identity](../foundations/prereg/GP_G3_identity.md). Code: `cad/adjacency.py:FaceGraph`, `cad/adjacency.py:true_form`, `cad/fitting.py:fitted`, `cad/fitting.py:recognised`. Tests: `test_cad_identity.py`. Claims: none.
+
 ### G4.2 Holes, shafts and hollow sections
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G4.1
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G4.1
 
 **To do.** Rules on the graph of faces.
 
 **Criterion.** Two hundred random plates with planted features: every one found with its kind and its dimensions to 1e-9, none that is not there.
 
+**Found.** Holes (through, blind, countersunk, counterbored, stepped, tapered), shafts, discs, bosses and hollow sections with depth, direction, place and all sizes. In 200 random plates and 100 random turned parts every planted one was found, none was invented, sizes to 1e-14 of the part.
+
+**Missed or missing.**
+
+* Holes that are open along their side and threads are not found
+* On foreign parts five of 36 judged names were wrong
+
+Records: [GP_G4_features](../foundations/prereg/GP_G4_features.md). Code: `cad/sheets.py:Surfaces`, `cad/features.py:find_features`. Tests: `test_cad_features.py`, `test_cad_freecad.py`. Claims: none.
+
 ### G4.3 Fillets, chamfers, slots, pockets, bosses and ribs
 
-*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G4.1
+*Before* MISSING · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G4.1
 
 **To do.** Rules on the same graph, with a degree of confidence that is defined.
 
 **Criterion.** As G4.2, on planted features of these kinds; what is found of the wrong kind is reported as a table of confusion.
 
+**Found.** Roundings, fillets, chamfers, slots, pockets, windows, grooves, notches, bosses and ribs on the same graph, each with a confidence that is defined as the distance from the limit of its name. No planted feature came out under another name.
+
+**Missed or missing.**
+
+* The confidence is a margin and no probability
+* Tapered pockets and steps of flat parts are not found; a hollow without a simple form has no sizes
+
+Records: [GP_G4_features](../foundations/prereg/GP_G4_features.md). Code: `cad/sheets.py:Blend`, `cad/features.py:find_features`. Tests: `test_cad_features.py`, `test_cad_freecad.py`. Claims: none.
+
 ### G4.4 Thin walls, flanges and patterns
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G4.1
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G4.1
 
 **To do.** Opposite faces with overlap; groups of equal features under a motion.
 
 **Criterion.** Thickness of known walls to 1e-9 where faces are parallel; patterns with their number, pitch and direction.
 
+**Found.** Walls by rays with the thickness of parallel surfaces from their formula, flanges of sections, and rows, grids, circles and arcs of equal features.
+
+**Missed or missing.**
+
+* A pair of faces that covers less than a sixtieth of a face can be missed
+* The area of a wall is a count with a standard error
+
+Records: [GP_G4_features](../foundations/prereg/GP_G4_features.md). Code: `cad/walls.py:walls`, `cad/walls.py:ways_through`, `cad/patterns.py:patterns`. Tests: `test_cad_features.py`, `test_cad_freecad.py`. Claims: none.
+
 ### G4.5 What a feature may mean
 
-*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G4.2, G4.3, G4.4
+*Before* MISSING · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G4.2, G4.3, G4.4
 
 **To do.** Suggestions for refinement, contact and bolts that name the observations they rest on; none is applied by itself.
 
 **Criterion.** No suggestion changes a model; on 100 foreign parts the suggestions are counted and a sample drawn by lot is judged by eye.
 
+**Found.** Cell sizes, sharp corners, screws, core holes and pins as data that name the features they rest on. Nothing is applied. On 100 foreign parts 1311 suggestions, no part changed.
+
+**Missed or missing.**
+
+* Clearance holes of ISO 273 are from memory
+* Whether a suggestion is wise was not judged, only the features behind it
+
+Records: [GP_G4_features](../foundations/prereg/GP_G4_features.md). Code: `cad/suggestions.py:suggestions_for`. Tests: `test_cad_features.py`. Claims: none.
+
 ## G5: Repair and simplification
 
 ### G5.1 Repairs that are written down
 
-*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G2.3
+*Before* MISSING · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G2.3
 
 **To do.** Sewing, orientation, doubled faces, short edges and small faces, each asked for by name, each with what it changed.
 
 **Criterion.** The planted defects of G2.3 are repaired where that is possible; the change of volume, area and largest distance is reported and never above what was allowed; nothing happens unasked.
+
+**Found.** Ten repairs, each asked for by name, measured (largest distance of the surfaces, volume, area, what became of the names) and refused above the allowed distance or when something new is wrong. Nine of the thirteen planted faults are repaired to the volume of the closed form; the four that nobody can repair stay named.
+
+**Missed or missing.**
+
+* Faces that cross each other, a wide tolerance and a wrong unit are not repaired
+* The largest distance is looked for at places and is no bound
+
+Records: [GP_G5_repairs](../foundations/prereg/GP_G5_repairs.md). Code: `cad/healing.py:repair`, `cad/healing.py:change_of`. Tests: `test_cad_healing.py`. Claims: none.
 
 ### G5.2 Leaving details out
 

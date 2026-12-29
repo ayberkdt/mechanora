@@ -106,10 +106,14 @@ from OCP.TopoDS import (
 from OCP.XCAFApp import XCAFApp_Application
 from OCP.XCAFDoc import XCAFDoc, XCAFDoc_ColorType, XCAFDoc_DocumentTool, XCAFDoc_Material, XCAFDoc_ShapeTool
 
-try:
-    from OCP.collections import Sequence_TDF_Label as LabelSequence
-except ImportError:                                                                               # OpenCASCADE 7
-    from OCP.TDF import TDF_LabelSequence as LabelSequence
+
+def label_sequence() -> object:
+    """An empty list of labels; the binding keeps the class in another place since OpenCASCADE 8."""
+    import importlib
+    try:
+        return importlib.import_module("OCP.collections").Sequence_TDF_Label()
+    except (ImportError, AttributeError):
+        return importlib.import_module("OCP.TDF").TDF_LabelSequence()
 
 
 def _cast(name: str) -> object:

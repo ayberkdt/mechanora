@@ -21,12 +21,12 @@ import numpy as np
 from toporlogy.cad.features import PartFeatures
 from toporlogy.cad.sheets import _frame
 
-__all__ = ["Pattern", "patterns"]
+__all__ = ["FeaturePattern", "patterns"]
 Point = tuple[float, float, float]
 
 
 @dataclass(frozen=True)
-class Pattern:
+class FeaturePattern:
     """``members``: numbers of the features. A circle has ``centre``, ``axis``, ``radius`` and ``angle`` from one to the
     next, and is ``whole`` when it closes. Rows and grids have ``ways`` with their ``pitches`` and ``counts``, and
     start at ``centre``. ``also``: another way to see the same members."""
@@ -55,11 +55,11 @@ class Pattern:
         return f"row of {n} {self.of}s, {self.pitches[0]:.6g} mm apart"
 
 
-def patterns(found: PartFeatures) -> tuple[Pattern, ...]:
+def patterns(found: PartFeatures) -> tuple[FeaturePattern, ...]:
     """Rows, grids and circles among the features of a part."""
     size = found.surfaces.size
     tol = 1e-6 * size
-    out: list[Pattern] = []
+    out: list[FeaturePattern] = []
     for ids in _equal(found, tol):
         a = np.asarray(found.items[ids[0]].way)
         x, y = _frame(a)
@@ -84,13 +84,13 @@ def patterns(found: PartFeatures) -> tuple[Pattern, ...]:
             if got is not None and not (square and not got[4]) and (grid is None or len(got[0]) >= len(grid[0])):
                 k, c, r, step, _, whole = got
                 order = sorted(k, key=lambda i: math.atan2(P[i, 1] - c[1], P[i, 0] - c[0]))
-                out.append(Pattern("circle", what, tuple(ids[i] for i in order), lift(c), lift_way(a), r, step, whole,
-                                   also="a grid of 2 x 2" if square else None))
+                out.append(FeaturePattern("circle", what, tuple(ids[i] for i in order), lift(c), lift_way(a), r, step,
+                                          whole, also="a grid of 2 x 2" if square else None))
             else:
                 assert grid is not None
                 k, start, ways, pitches, counts = grid
                 kind = "grid" if len(ways) == 2 else "row"
-                out.append(Pattern(kind, what, tuple(ids[i] for i in k), lift(start), lift_way(a), ways=tuple(
+                out.append(FeaturePattern(kind, what, tuple(ids[i] for i in k), lift(start), lift_way(a), ways=tuple(
                     lift_way(w[0] * x + w[1] * y) for w in ways), pitches=pitches, counts=counts,
                     also="a circle of 4" if square else None))
             left = [i for i in left if i not in k]

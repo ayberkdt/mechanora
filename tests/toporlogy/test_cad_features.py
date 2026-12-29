@@ -179,13 +179,13 @@ def test_fe7_walls_of_known_thickness(K):
 def test_fe8_suggestions_name_their_reasons_and_change_nothing(K):
     from toporlogy.cad.features import find_features
     from toporlogy.cad.model import cad_part
-    from toporlogy.cad.suggestions import CLEARANCE, fastener, suggest
+    from toporlogy.cad.suggestions import CLEARANCE, fastener, suggestions_for
     plate = box(K, 100, 100, 10, (-50, -50, 0))
     ring = [rod(K, 4.5, 30, (35 * math.cos(k * pi / 3), 35 * math.sin(k * pi / 3), -5)) for k in range(6)]
     part = cad_part(cut(K, plate, *ring, rod(K, 5.7, 30, (0, 0, -5)), rod(K, 3.4, 8, (20, 0, 4))), "p")
     before = part.fingerprint
     found = find_features(part)
-    got = suggest(found)
+    got = suggestions_for(found)
     assert part.fingerprint == before and all(s.because or s.kind == "sharp corner" for s in got)
     screws = [s for s in got if s.kind == "screw"]
     assert len(screws) == 6 and all(s.name == "M8" and s.confidence == 0.8 and "one of 6 in a circle" in s.text for s in screws)
@@ -198,5 +198,5 @@ def test_fe8_suggestions_name_their_reasons_and_change_nothing(K):
     assert fastener(11.4, True) is None and fastener(CLEARANCE["M5"][1], True) == ("M5", "the medium clearance hole of M5")
     fork = fuse(K, box(K, 40, 30, 8), box(K, 40, 30, 8, (0, 0, 20)), box(K, 8, 30, 28))
     fork = cut(K, fork, rod(K, 5, 60, (28, 15, -10)))
-    pins = [s for s in suggest(find_features(cad_part(fork, "fork"))) if s.kind == "pin"]
+    pins = [s for s in suggestions_for(find_features(cad_part(fork, "fork"))) if s.kind == "pin"]
     assert len(pins) == 1 and abs(pins[0].value - 10) < 1e-12 and "about 12 mm between" in pins[0].text

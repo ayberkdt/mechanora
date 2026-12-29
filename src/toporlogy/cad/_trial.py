@@ -29,7 +29,7 @@ def trouble(path: str | Path, limit: float) -> str | None:
     return said if r.returncode == _REFUSED and said else f"the kernel crashed on it (exit code {r.returncode})"
 
 
-def main() -> int:
+def _main() -> int:
     path = Path(sys.argv[1])
     try:
         if path.suffix.lower() == ".fcstd":
@@ -46,4 +46,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(_main())

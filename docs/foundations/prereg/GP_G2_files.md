@@ -26,24 +26,26 @@ Seven files of known content were read by hand (volumes, names, levels, places r
 | ID | Check | Limit | Reason |
 |---|---|---|---|
 | FR1 | a plate written in mm, inch, cm, m and as AP203, AP214, AP242: volume, box, unit and schema as read | 1e-9 of the volume, 1e-9 mm | numbers in a file have about 15 digits |
-| FR2 | a machine of joints of plates and a pin: tree, names, uses, places, colours, materials with density, names and colours of faces | as planted; places 1e-12 | |
+| FR2 | a machine of joints of plates and a pin: tree, names, uses, places, colours, materials with density, names and colours of faces | as planted; places 1e-12 | names and numbers are copied; a place is a product of a few turns |
 | FR3 | names, uses, places and numbers of faces and solids by the text against those by the kernel | equal; places 1e-9 | two ways that share nothing |
-| FR4 | area, volume, centre and second moments from the text against closed forms, twelve parts | 1e-10 | |
-| FR5 | what is left out: tolerances, notes, a kinematic pair, an unknown entity, a second unit, a face that the kernel cannot build | each named, with its number and level | |
+| FR4 | area, volume, centre and second moments from the text against closed forms, twelve parts | 1e-10 | closed forms; an integral of smooth functions |
+| FR5 | what is left out: tolerances, notes, a kinematic pair, an unknown entity, a second unit, a face that the kernel cannot build | each named, with its number and level | what is not said cannot be known by the user |
 | FR6 | a volume that the file declares about itself | read in mm³ | checks of the writing program travel with a file |
-| FR7 | no STEP file, an empty one, one cut in the middle, an unknown suffix, a string without an end, a missing file | named errors | |
+| FR7 | no STEP file, an empty one, one cut in the middle, an unknown suffix, a string without an end, a missing file | named errors | a wrong file is an answer and no crash |
 | FW1 | write and read again, 14 parts: numbers of entities, kinds of faces, area, volume, centre; STEP and BREP / IGES | equal, 1e-9 / solids and faces equal, 1e-6 | IGES holds single faces and is put together again by the kernel |
-| FW2 | the machine of FR2 written by us and read again | as FR2 | |
+| FW2 | the machine of FR2 written by us and read again | as FR2 | the same reader |
 | FT1 | STL, PLY (text, both binary orders), OBJ, 3MF: points and triangles | PLY binary and 3MF bit for bit, others 1e-6 | single precision in STL |
-| FT2 | 3MF: units, components with places, a mirrored one; OBJ: polygons, groups, negative numbers | volumes 1e-12 | |
+| FT2 | 3MF: units, components with places, a mirrored one; OBJ: polygons, groups, negative numbers | volumes 1e-12 | a sum of exact numbers |
 | FT3 | an archive that unpacks to more than is allowed, declared entities, an index that does not exist, an object that contains itself | named errors | files from elsewhere |
-| FD1 | thirteen planted faults: found with code and level; place and size where they are known | place 0.01 mm + the size of the fault; size 1 % | |
-| FD2 | no error and no warning on the fourteen sound parts, also after a rigid motion | none | |
-| FD3 | triangles: an opening, a triangle twice, one turned round, three at an edge, one without area; a sound surface | each found; nothing | |
+| FD1 | thirteen planted faults: found with code and level; place and size where they are known | place 0.01 mm + the size of the fault; size 1 % | the faults were put there; the place of a fault is as sharp as the fault is small |
+| FD2 | no error and no warning on the fourteen sound parts, also after a rigid motion | none | an alarm on sound parts makes all alarms worthless |
+| FD3 | triangles: an opening, a triangle twice, one turned round, three at an edge, one without area; a sound surface | each found; nothing | counted by hand |
 | RT1 | our STEP and BREP of the 14 parts and the machine read by gmsh: volume and centre of each body, area of each face | 1e-9, and 1e-6 on splines and extruded curves | the integration of the kernel behind gmsh is wrong there (GP_G1) |
-| RT2 | the same by FreeCAD (OpenCASCADE 7.6.3): solids, volume, area, centre, second moments; names and places of the machine | 1e-9, 1e-6 on splines and extruded curves | |
-| RT3 | the same by the text | 1e-9 | |
+| RT2 | the same by FreeCAD (OpenCASCADE 7.6.3): solids, volume, area, centre, second moments; names and places of the machine | 1e-9, 1e-6 on splines and extruded curves | another build of the kernel; its integration is right to 1e-6 on free surfaces |
+| RT3 | the same by the text | 1e-9 | formulas on both sides |
 | RC1 | 171 files of the FreeCAD library (the sample of GP_G0), each in a process of its own: read, examined, measured, compared with the text | no crash of the caller; the share of each outcome is reported; where both measure, 1e-6 | the files are not ours; how good they are is the result and not a limit |
+
+(The reasons of FR2, FR4, FR5, FR7, FW2, FT2, FD1, FD2, FD3, RT2, RT3 were written on 29 December 2026, after the first run; no limit was changed.)
 
 ## Falsifiers
 

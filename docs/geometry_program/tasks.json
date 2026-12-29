@@ -452,12 +452,12 @@
    ],
    "evidence": [
     {
-     "level": 2,
+     "level": 1,
      "test": "test_cad_identity.py",
      "what": "roles known by construction in 800 random changes of eight drawings: no wrong face"
     },
     {
-     "level": 3,
+     "level": 2,
      "test": "test_cad_identity.py",
      "what": "names given by FreeCAD in 30 random brackets: all found, none wrong"
     }
@@ -570,14 +570,19 @@
    ],
    "evidence": [
     {
-     "level": 2,
+     "level": 1,
      "test": "test_cad_identity.py",
      "what": "angles of five solids and their complements against closed forms, 1e-9 rad"
     },
     {
+     "level": 1,
+     "test": "test_cad_identity.py",
+     "what": "200 random surfaces as splines and as points; with noise the residual is the noise"
+    },
+    {
      "level": 2,
      "test": "test_cad_identity.py",
-     "what": "200 random surfaces as splines and as points, axis, radius, tip and angle to 1e-7; with noise the residual is the noise"
+     "what": "more than a hundred spline faces against the recognition of the kernel, which is another algorithm"
     }
    ]
   },
@@ -594,15 +599,42 @@
    "missing": "Through, blind, countersunk and counterbored holes of a B-rep, with depth, direction and place",
    "do": "Rules on the graph of faces",
    "accept": "Two hundred random plates with planted features: every one found with its kind and its dimensions to 1e-9, none that is not there",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G4_features"
+   ],
+   "code": [
+    "cad/sheets.py:Surfaces",
+    "cad/features.py:find_features"
+   ],
+   "tests": [
+    "test_cad_features.py",
+    "test_cad_freecad.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Holes (through, blind, countersunk, counterbored, stepped, tapered), shafts, discs, bosses and hollow sections with depth, direction, place and all sizes. In 200 random plates and 100 random turned parts every planted one was found, none was invented, sizes to 1e-14 of the part.",
+   "limits": [
+    "Holes that are open along their side and threads are not found",
+    "On foreign parts five of 36 judged names were wrong"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_features.py",
+     "what": "2742 planted features with sizes from closed forms, turned and moved at random"
+    },
+    {
+     "level": 1,
+     "test": "test_cad_features.py",
+     "what": "the same parts as splines, in quarters and through STEP"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_freecad.py",
+     "what": "eight documents drawn by FreeCAD and a bracket that follows its spreadsheet: the recipe is found in the shape"
+    }
+   ]
   },
   {
    "id": "G4.3",
@@ -617,15 +649,42 @@
    "missing": "Everything",
    "do": "Rules on the same graph, with a degree of confidence that is defined",
    "accept": "As G4.2, on planted features of these kinds; what is found of the wrong kind is reported as a table of confusion",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G4_features"
+   ],
+   "code": [
+    "cad/sheets.py:Blend",
+    "cad/features.py:find_features"
+   ],
+   "tests": [
+    "test_cad_features.py",
+    "test_cad_freecad.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Roundings, fillets, chamfers, slots, pockets, windows, grooves, notches, bosses and ribs on the same graph, each with a confidence that is defined as the distance from the limit of its name. No planted feature came out under another name.",
+   "limits": [
+    "The confidence is a margin and no probability",
+    "Tapered pockets and steps of flat parts are not found; a hollow without a simple form has no sizes"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_features.py",
+     "what": "planted features of 17 kinds in 200 plates, none confused"
+    },
+    {
+     "level": 1,
+     "test": "test_cad_features.py",
+     "what": "confidence against its definition on both sides of the limits"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_freecad.py",
+     "what": "rounding, chamfer, ribs and pocket drawn by FreeCAD"
+    }
+   ]
   },
   {
    "id": "G4.4",
@@ -640,15 +699,43 @@
    "missing": "Pairs of faces with their distance; repeated features along lines and circles",
    "do": "Opposite faces with overlap; groups of equal features under a motion",
    "accept": "Thickness of known walls to 1e-9 where faces are parallel; patterns with their number, pitch and direction",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G4_features"
+   ],
+   "code": [
+    "cad/walls.py:walls",
+    "cad/walls.py:ways_through",
+    "cad/patterns.py:patterns"
+   ],
+   "tests": [
+    "test_cad_features.py",
+    "test_cad_freecad.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Walls by rays with the thickness of parallel surfaces from their formula, flanges of sections, and rows, grids, circles and arcs of equal features.",
+   "limits": [
+    "A pair of faces that covers less than a sixtieth of a face can be missed",
+    "The area of a wall is a count with a standard error"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_features.py",
+     "what": "105 thin sections and shells of balls, cones, rings and tubes: thickness to 1e-9 mm"
+    },
+    {
+     "level": 1,
+     "test": "test_cad_features.py",
+     "what": "100 random patterns with their pitches, angles and directions"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_freecad.py",
+     "what": "a row of ribs repeated by FreeCAD: number and pitch"
+    }
+   ]
   },
   {
    "id": "G4.5",
@@ -665,15 +752,35 @@
    "missing": "Observation and interpretation are not told apart anywhere",
    "do": "Suggestions for refinement, contact and bolts that name the observations they rest on; none is applied by itself",
    "accept": "No suggestion changes a model; on 100 foreign parts the suggestions are counted and a sample drawn by lot is judged by eye",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G4_features"
+   ],
+   "code": [
+    "cad/suggestions.py:suggestions_for"
+   ],
+   "tests": [
+    "test_cad_features.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Cell sizes, sharp corners, screws, core holes and pins as data that name the features they rest on. Nothing is applied. On 100 foreign parts 1311 suggestions, no part changed.",
+   "limits": [
+    "Clearance holes of ISO 273 are from memory",
+    "Whether a suggestion is wise was not judged, only the features behind it"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_features.py",
+     "what": "names, reasons and an unchanged part"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_features.py",
+     "what": "100 foreign parts (docs/geometry_program/foreign_features.json): suggestions counted, 40 features judged by eye"
+    }
+   ]
   },
   {
    "id": "G5.1",
@@ -688,15 +795,41 @@
    "missing": "No repair, and no log of one",
    "do": "Sewing, orientation, doubled faces, short edges and small faces, each asked for by name, each with what it changed",
    "accept": "The planted defects of G2.3 are repaired where that is possible; the change of volume, area and largest distance is reported and never above what was allowed; nothing happens unasked",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G5_repairs"
+   ],
+   "code": [
+    "cad/healing.py:repair",
+    "cad/healing.py:change_of"
+   ],
+   "tests": [
+    "test_cad_healing.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Ten repairs, each asked for by name, measured (largest distance of the surfaces, volume, area, what became of the names) and refused above the allowed distance or when something new is wrong. Nine of the thirteen planted faults are repaired to the volume of the closed form; the four that nobody can repair stay named.",
+   "limits": [
+    "Faces that cross each other, a wide tolerance and a wrong unit are not repaired",
+    "The largest distance is looked for at places and is no bound"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_healing.py",
+     "what": "planted faults against the sound part"
+    },
+    {
+     "level": 1,
+     "test": "test_cad_healing.py",
+     "what": "fourteen sound parts with nine wishes stay as they are"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_healing.py",
+     "what": "gmsh reads and fills the repaired parts with its own kernel"
+    }
+   ]
   },
   {
    "id": "G5.2",

@@ -26,7 +26,7 @@ from toporlogy.cad.queries import at_face
 from toporlogy.cad.sheets import Sheet, Surfaces
 from toporlogy.cad.tessellation import NotClose, triangles_of
 
-__all__ = ["Wall", "Way", "ways_through", "walls"]
+__all__ = ["Wall", "ThroughWay", "ways_through", "walls"]
 
 THIN = 5.0
 """A wall is called thin when a square of its area is at least this many times as wide as it is thick."""
@@ -34,7 +34,7 @@ WORDS = {"plane": "flat", "cylinder": "round", "cone": "conical", "sphere": "bal
 
 
 @dataclass(frozen=True)
-class Way:
+class ThroughWay:
     """Rays into the material: ``distance`` until they come out (inf when they do not), ``face`` where."""
 
     distance: np.ndarray
@@ -73,7 +73,7 @@ class Wall:
         return f"{word}{self.kind} wall of {size} between faces {a} and {b}, {self.area:.4g} mm2"
 
 
-def ways_through(part: CadPart, points: Any, directions: Any) -> Way:
+def ways_through(part: CadPart, points: Any, directions: Any) -> ThroughWay:
     """The way from ``points`` on the surface along ``directions`` until the material ends."""
     K = occ()
     P, D = np.atleast_2d(np.asarray(points, float)), np.atleast_2d(np.asarray(directions, float))
@@ -88,7 +88,7 @@ def ways_through(part: CadPart, points: Any, directions: Any) -> Way:
         for k in range(1, find.NbPnt() + 1) if find.IsDone() else ():
             if find.WParameter(k) < d[i]:
                 d[i], f[i] = find.WParameter(k), numbers.get(hash(find.Face(k)), -1)
-    return Way(d, f)
+    return ThroughWay(d, f)
 
 
 def _spread(part: CadPart, rays: int, seed: int) -> list[np.ndarray]:

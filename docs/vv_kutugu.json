@@ -2786,6 +2786,26 @@
    "resolution": "çekirdek kesişim çemberini iki kürede de 1e-7 mm toleranslı bir spline olarak tutuyor; sınır değiştirilmedi",
    "record": "docs/foundations/prereg/GP_G1_geometry.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_files.py::test_fr2_places_to_the_last_digit",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1, STEP",
+   "reason": "Bir montajdaki parçaların yerleri STEP dosyasından 3,9e-12 mm farkla döner; önceden yazılan sınır 1e-12 idi. Çekirdek sayıları 12–13 basamakla yazar.",
+   "risk": "low",
+   "resolution": "Kapatılmaz: dosyayı yazan çekirdeğin basamak sayısıdır; ölçüler 1e-9 ile sınanır.",
+   "record": "docs/foundations/prereg/GP_G2_files.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_files.py::test_rt1_gmsh_measures_the_ball_of_splines",
+   "kind": "pre-registered check failed",
+   "model_backend": "gmsh 5.0.0",
+   "reason": "gmsh, rasyonel spline yüzeyli bir kürenin hacmini −4,4e-4 bağıl farkla verir; kendi integralimiz ve STEP metninden hesap kapalı çözümle 1e-13'te birleşir.",
+   "risk": "low",
+   "resolution": "Bizim kodda değil: gmsh'ın kullandığı integral (GP_G1'de çekirdekte de ölçüldü).",
+   "record": "docs/foundations/prereg/GP_G2_files.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -3410,6 +3430,27 @@
    "site": "needs_cad = pytest.mark.skipif(importlib.util.find_spec(\"OCP\") is None, reason=\"cadquery-ocp-novtk not installed (extra cad)\")",
    "backend": "OpenCASCADE (extra cad)",
    "covers": "kesin geometri: topoloji, ölçüler, sorgular, üçgenler",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/_cad_samples.py",
+   "site": "needs_freecad = pytest.mark.skipif(_freecad() is None, reason=\"no FreeCAD (its FreeCADCmd in the path or in TOPORLOGY_FREECADCMD)\")",
+   "backend": "FreeCAD",
+   "covers": "FreeCAD belgelerinin açılması, parametreleri, yüz adları, alışverişi ve çalışma tezgâhı",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_cad_files.py",
+   "site": "@pytest.mark.skipif(importlib.util.find_spec(\"gmsh\") is None, reason=\"gmsh not installed\")",
+   "backend": "gmsh",
+   "covers": "yazdığımız dosyaların gmsh tarafından okunması ve ölçülmesi",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_cad_healing.py",
+   "site": "@pytest.mark.skipif(importlib.util.find_spec(\"gmsh\") is None, reason=\"gmsh not installed\")",
+   "backend": "gmsh",
+   "covers": "onarılan ve sadeleştirilen parçaların gmsh ile okunması ve ağa bölünmesi",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

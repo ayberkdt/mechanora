@@ -128,6 +128,39 @@ def test_ad3_faces_that_the_kernel_turned_into_splines(K):
                     assert abs(getattr(t, name) / getattr(f.form, name) - 1) < 1e-7
 
 
+@cad_test
+def test_ad5_the_same_answer_as_the_recognition_of_the_kernel(K):
+    """OpenCASCADE has a recognition of its own (since 7.7): the same cylinders, cones, balls and planes behind splines."""
+    from OCP.gp import gp_Cone, gp_Cylinder, gp_Pln, gp_Sphere
+    from OCP.ShapeAnalysis import ShapeAnalysis_CanonicalRecognition
+    from toporlogy.cad.adjacency import true_form
+    from toporlogy.cad.model import cad_part
+    rng, seen = np.random.default_rng(77), 0
+    for _ in range(12):
+        r, h, a, b = (float(v) for v in rng.uniform(2.0, 9.0, 4))
+        shape = cut(K, box(K, 40, 40, 20, (-20, -20, 0)), rod(K, r, 30, (0, 0, -5)))
+        shape = fuse(K, shape, K.BRepPrimAPI_MakeCone(K.gp_Ax2(K.gp_Pnt(-14, -14, 15), K.gp_Dir(0, 0, 1)), 3 + a / 9, 1 + b / 9, 5 + h).Shape())
+        shape = fuse(K, shape, K.BRepPrimAPI_MakeSphere(K.gp_Pnt(14, 14, 20), 2 + a / 3).Shape())
+        p = cad_part(K.BRepBuilderAPI_NurbsConvert(shape, True).Shape(), "p")
+        for f in p.faces:
+            mine = true_form(p, f.id)
+            c = ShapeAnalysis_CanonicalRecognition(p.parts_of_shape["faces"][f.id])
+            if mine.kind == "plane":
+                q = gp_Pln()
+                assert c.IsPlane(1e-7, q) and abs(abs(q.Axis().Direction().Dot(K.gp_Dir(*mine.axis))) - 1) < 1e-9
+            elif mine.kind == "cylinder":
+                q = gp_Cylinder()
+                assert c.IsCylinder(1e-7, q) and abs(q.Radius() - mine.radius) < 1e-7
+            elif mine.kind == "cone":
+                q = gp_Cone()
+                assert c.IsCone(1e-7, q) and abs(abs(q.SemiAngle()) - mine.angle) < 1e-7
+            else:
+                q = gp_Sphere()
+                assert mine.kind == "sphere" and c.IsSphere(1e-7, q) and abs(q.Radius() - mine.radius) < 1e-7
+            seen += 1
+    assert seen > 100
+
+
 def test_ad4_noise_stays_noise_and_a_saddle_is_no_cylinder():
     from toporlogy.cad.fitting import fitted, recognised
     rng = np.random.default_rng(11)

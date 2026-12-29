@@ -25,14 +25,14 @@ def one(path: Path) -> dict:
     from toporlogy.cad.files import read_cad
     from toporlogy.cad.findings import examine, sound
     from toporlogy.cad.patterns import patterns
-    from toporlogy.cad.suggestions import suggest
+    from toporlogy.cad.suggestions import suggestions_for
     a = read_cad(path)
     good = [p for p in a.parts.values() if p.solids and sound(examine(p))]
     p = max(good, key=lambda q: q.volume)
     t = time.time()
     f = find_features(p)
     seconds = time.time() - t
-    s = suggest(f)
+    s = suggestions_for(f)
     before = p.fingerprint
     return {"part": p.name, "faces": len(p.faces), "seconds": round(seconds, 2), "features": dict(f.count), "rest": len(f.rest), "patterns": [str(q) for q in patterns(f)],
             "suggestions": dict(collections.Counter(q.kind for q in s)), "screws": sorted({q.name for q in s if q.kind in ("screw", "tapped hole")}), "unchanged": p.fingerprint == before,
