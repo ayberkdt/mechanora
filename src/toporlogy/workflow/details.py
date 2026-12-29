@@ -5,60 +5,68 @@
     for w in worth(found, bare, solution, goals): print(w)
     keep = [w.feature for w in worth(...) if not w.small(change=0.01, stress=200.0)]
 
-The part is solved without the details, once. For each detail a small piece of the real part around it is meshed and
-solved with the displacements of the bare part at its cuts; that costs seconds and says two things: the stress at the
-detail, and what the detail does to the numbers that the calculation is made for.
+The part is solved without the details, once. For each detail a small block around it is cut out of the part with it and
+of the part without it. Both pieces are meshed and solved with the displacements of the bare part at their cuts. That
+costs seconds and says two things: the stress at the detail, and what the detail does to the numbers that the
+calculation is made for.
 
-**The formulas** are exact for the true displacement u of the part with its details. Let S be the bare part with the
-solution u₀ and the second solution z of a goal J (a(v, z) = J(v) for all v), P the real part. Where P has less material
-than S, Γ⁻ are the faces of P inside S; where it has more, Γ⁺ are the faces of S inside P; n points out of the part that
-the face belongs to:
+**The formula.** The rest of the part feels a piece by its cuts only, by the forces A u that belong to displacements u
+of the cuts. Let u be the true displacement of the part with the detail, u₀ that of the bare part, and z the second
+solution of a goal J on the bare part (a(v, z) = J(v) for all v). Then
 
-    J(u) − J(u₀) = − ∫_{Γ⁻} (σ(z) n_P) · u dA + ∫_{Γ⁺} (σ(u) n_S) · z dA .
+    J(u) − J(u₀) = − ⟨ (A_real − A_bare) u, z ⟩        on the cuts,
 
-They follow from a(u₀, v) = l(v) on S and a(u, v) = l(v) on P with the functions of one continued into the other, and
-hold as long as no load, no support and nothing that J counts lies on the detail. For a natural frequency with
-λ = ω² and shapes of unit modal mass the same integrals with both functions the shape give λ₀ − λ. For the factor λ of a
-buckling load with the shape ψ₀ and g(u; ψ, ψ) = ∫ ∇ψ σ(u) ∇ψ dV the tractions are those of the growing deflection,
-σ(ψ) n + λ₀ ∇ψ σ(u₀) n, and the change of the stress that drives the buckling comes on top, by a second solution of its
-own (see :func:`_buckling_change`).
+exactly, if nothing that acts on the part and nothing that J counts lies in the block. ⟨A u, z⟩ is the energy
+∫ σ(û) : ε(ẑ) dV of the two solutions û, ẑ in a piece that have these displacements at the cuts. A rigid motion costs no
+energy on any mesh, and energies are what finite elements know best. The force of a support has the other sign.
 
-The tractions of a piece of material on which nothing acts have no resultant. A rigid motion therefore does no work with
-them, but with the small errors of a mesh it would do much, because a detail moves far more than it deforms. The rigid
-part of u and z on the faces is taken out, and what it stands for (the inertia of the detail in a vibration, the turning
-of its stresses in buckling) is integrated over the volume of the detail.
+**A natural frequency**, λ = ω² with a shape φ of unit modal mass: A becomes the stiffness for a motion with ω,
+K − λ M, and δλ = ⟨(A_real − A_bare) φ, φ⟩. **The factor λ of a buckling load** with the shape ψ: K + λ K_g(u) with the
+stresses of the piece; and because the detail also changes the stresses in the rest of the part, the second solution z
+of the goal v → ∫ ∇ψ σ(v) ∇ψ dV comes in:
 
-**What makes it an estimate:** u in the integrals is that of the small piece, whose cuts move as in the bare part.
-Details farther apart than their pieces do not see each other. The error falls with the size of the piece, and it is
-measured against full solutions in the record GP_G5b.
+    c δλ = e_real − e_bare − λ ⟨(A_real − A_bare) u, z⟩ ,      e = ψ·(K + λ K_g) ψ ,      c = − ψ·K_g ψ of the whole.
+
+**What makes it an estimate:** u is not known. The first estimate takes u₀ at the cuts, which is too stiff: a hole
+changes less than it should, a rib more. The second one lets the rest of the part follow. The forces
+r = (A_real − A_bare) u₀ that are left over at the cuts are put on the bare part with the other sign, which costs one
+more solution with the matrix at hand, and the displacements they make are added to u₀. Repeated, this would end at the
+solution of the real part; it is done once. For the work of the loads (a goal that is the load itself) something can be
+proved, up to the error of the meshes: the first estimate is never above the truth, and the second never below the
+first; for a detail that takes stiffness away the second is not above the truth either, and for one that adds stiffness
+it is not below it, so that the two enclose it. (Let R ⪰ 0 be the stiffness of the rest at the cuts and
+D = A_real − A_bare. The truth is −⟨D u₀, u₀⟩ + ⟨D (A_real + R)⁻¹ D u₀, u₀⟩, and the second estimate has A_bare in the
+place of A_real.) For a frequency or a buckling factor the second estimate takes in the other shapes as if their own
+values were infinitely high. The difference of the two estimates is reported as the doubt; the record GP_G5b measures
+both against full solutions. Details nearer than their blocks see each other only in this second way.
 
 A criterion by size is not offered: whether a detail may go is asked with a goal and a stress at hand."""
 from __future__ import annotations
 
 import math
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
-from functools import cached_property
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
 import scipy.sparse as sp
-import scipy.sparse.linalg as spla
 
 from toporlogy.cad.features import PartFeatures
 from toporlogy.cad.kernel import occ
 from toporlogy.cad.model import CadPart, cad_part
-from toporlogy.cad.queries import inside_part
-from toporlogy.cad.simplify import Simplified, _with_it
+from toporlogy.cad.simplify import Simplified, _with_it, simplify
 from toporlogy.core import tensor as T
 from toporlogy.core.error_budget import ErrorBudget, Share
 from toporlogy.fem.mesh.assembly import assemble_vector
 from toporlogy.fem.mesh.goals import Goal
 from toporlogy.fem.mesh.model import Elastic, ElasticModel, ModelSolution
-from toporlogy.fem.mesh.recovery import goal_error, recover_stress
-from toporlogy.workflow.meshing import field_at, mesh_part
+from toporlogy.fem.mesh.recovery import goal_error, recover_stress, von_mises_of
+from toporlogy.fem.mesh.stability import added_stiffness
+from toporlogy.references import cite
+from toporlogy.solvers.direct import DirectSolver
+from toporlogy.workflow.meshing import SizeRule, mesh_part, weights_at
 
-__all__ = ["BucklingOf", "DetailWorth", "ModeOf", "Patch", "detail_budget", "patch_of", "worth"]
+__all__ = ["BucklingOf", "DetailBlock", "DetailWorth", "ModeOf", "block_of", "detail_budget", "worth"]
 
 
 @dataclass(frozen=True)
@@ -81,20 +89,24 @@ class BucklingOf:
 
 
 @dataclass(frozen=True)
-class Patch:
-    """The piece of the real part around a detail. ``cut``: numbers of its faces that lie on the cuts; ``margin``: how
-    far the cuts are from the detail."""
+class DetailBlock:
+    """The block around a detail, cut out of the part with it (``real``) and without it (``bare``). ``cuts``: numbers of
+    the faces of both that lie on the block; ``margin``: how far the cuts are from the detail; ``own``: faces of
+    ``real`` that belong to the detail."""
 
-    part: CadPart
-    cut: tuple[int, ...]
+    real: CadPart
+    bare: CadPart
+    cuts: tuple[tuple[int, ...], tuple[int, ...]]
     margin: float
+    own: tuple[int, ...]
 
 
 @dataclass(frozen=True)
 class DetailWorth:
-    """``changes``: goal to how much its value grows by the detail (real part less bare part); ``values``: the goals on
-    the bare part; ``stress``: the largest von Mises stress on the faces of the detail, ``at`` its place; ``elsewhere``:
-    the largest one in the bare part; ``why_not``: when there is no estimate, the reason."""
+    """``changes``: goal to how much its value grows by the detail (real part less bare part); ``firsts``: the same with
+    the cuts moving as in the bare part (notes of the module); ``values``: the goals on the bare part; ``stress``: the
+    largest von Mises stress on the faces of the detail, ``at`` its place; ``elsewhere``: the largest one in the bare
+    part; ``why_not``: when there is no estimate, the reason."""
 
     feature: int
     kind: str
@@ -105,12 +117,17 @@ class DetailWorth:
     elsewhere: float
     cells: int
     why_not: str | None = None
+    firsts: Mapping[str, float] = field(default_factory=dict)
+
+    def doubt(self, goal: str) -> float:
+        """How far the two estimates of a change are from each other."""
+        return abs(self.changes[goal] - self.firsts[goal])
 
     def small(self, change: float, stress: float) -> bool:
-        """Whether the detail may be left out: every goal changes by no more than the share ``change``, and the stress
-        at it stays below ``stress``. Without an estimate the answer is no."""
+        """Whether the detail may be left out: every goal changes by no more than the share ``change``, the doubt
+        included, and the stress at it stays below ``stress``. Without an estimate the answer is no."""
         return self.why_not is None and self.stress < stress and all(
-            abs(d) <= change * abs(self.values[k]) for k, d in self.changes.items())
+            abs(d) + self.doubt(k) <= change * abs(self.values[k]) for k, d in self.changes.items())
 
     def __str__(self) -> str:
         if self.why_not is not None:
@@ -120,22 +137,29 @@ class DetailWorth:
         return f"feature {self.feature} ({self.kind}): {told}; stress {self.stress:.4g} at it"
 
 
-def patch_of(found: PartFeatures, feature: int, reach: float = 2.5) -> Patch | str:
-    """The real part inside a box around a detail, ``reach`` times the middle one of its three sizes away from it, or
-    why there is none."""
-    K, part = occ(), found.part
+def _form(found: PartFeatures, feature: int) -> tuple[np.ndarray, np.ndarray, float]:
+    """The box of a detail and its size: the middle one of its three, or the radius of its largest round face."""
     s = found.surfaces
     ids = _with_it(found, feature)
-    P = np.concatenate([s.sheets[i].points for i in {s.of[f] for f in ids} if len(s.sheets[i].points)] or [
-        np.array([part.faces[f].centre for f in ids])])
+    own = sorted({s.of[f] for f in ids})
+    P = np.concatenate([s.sheets[i].points for i in own if len(s.sheets[i].points)] or [
+        np.array([found.part.faces[f].centre for f in ids])])
     lo, hi = P.min(axis=0), P.max(axis=0)
-    r = max((s.sheets[i].form.radius or 0.0) for i in {s.of[f] for f in ids} if s.sheets[i].kind != "plane") if any(
-        s.sheets[i].kind != "plane" for i in {s.of[f] for f in ids}) else 0.0
-    size = max(float(np.sort(hi - lo)[1]), min(r, float((hi - lo).max())))
+    r = max((s.sheets[i].form.radius or 0.0 for i in own if s.sheets[i].kind != "plane"), default=0.0)
+    return lo, hi, max(float(np.sort(hi - lo)[1]), min(r, float((hi - lo).max())))
+
+
+def block_of(found: PartFeatures, bare: Simplified, feature: int, reach: float = 2.5) -> DetailBlock | str:
+    """The two pieces of a detail in a block whose sides are ``reach`` times its size away from it, or why there are
+    none. The real piece has this detail and none of the others that were left out."""
+    K = occ()
+    others = [i for i in bare.removed if i != feature]
+    real = simplify(found, others).part if others else found.part
+    lo, hi, size = _form(found, feature)
     margin = reach * size
     lo, hi = lo - margin, hi + margin
     # a cut in the plane of a face of the part would be neither the one nor the other
-    for f in part.faces:
+    for f in (*real.faces, *bare.part.faces):
         if f.kind == "plane" and f.form.axis is not None and f.form.origin is not None:
             a = np.asarray(f.form.axis)
             k = int(np.abs(a).argmax())
@@ -143,228 +167,145 @@ def patch_of(found: PartFeatures, feature: int, reach: float = 2.5) -> Patch | s
                 for box, sign in ((lo, -1.0), (hi, 1.0)):
                     if abs(f.form.origin[k] - box[k]) < 0.05 * margin:
                         box[k] += sign * 0.1 * margin
-    if (lo < part.box[0]).all() and (hi > part.box[1]).all():
-        return "the piece around it is the whole part"
+    if (lo < real.box[0]).all() and (hi > real.box[1]).all():
+        return "the block around it holds the whole part"
     block = K.BRepPrimAPI_MakeBox(K.gp_Pnt(*lo.tolist()), K.gp_Pnt(*hi.tolist())).Shape()
-    whole = cad_part(K.BRepAlgoAPI_Common(part.shape, block).Shape(), "piece")
-    middle = np.array([part.faces[f].centre for f in ids])
-    best, piece = -1, None
-    for solid in whole.parts_of_shape["solids"]:
-        q = cad_part(solid, "piece")
-        n = sum(min(math.dist(g.centre, m) for g in q.faces) < 1e-6 * margin + 1e-6 for m in middle.tolist())
-        if n > best:
-            best, piece = n, q
-    if piece is None or best < 1:
+    middle = np.array([found.part.faces[f].centre for f in _with_it(found, feature)])
+
+    def pieces(part: CadPart) -> list[tuple[CadPart, tuple[int, ...]]]:
+        whole = cad_part(K.BRepAlgoAPI_Common(part.shape, block).Shape(), "piece")
+        out = []
+        for solid in whole.parts_of_shape["solids"]:
+            q = cad_part(solid, "piece")
+            out.append((q, tuple(f.id for f in q.faces if _on_block(f, lo, hi))))
+        return out
+
+    def own_faces(q: CadPart) -> tuple[int, ...]:
+        return tuple(f.id for f in q.faces if min(math.dist(f.centre, m) for m in middle.tolist())
+                     < 1e-6 * margin + 1e-6)
+    first = max(pieces(real), key=lambda q: len(own_faces(q[0])), default=None)
+    if first is None or not own_faces(first[0]):
         return "the kernel could not cut a piece around it"
-    cut = []
-    for f in piece.faces:
-        if f.kind == "plane" and f.form.axis is not None and f.form.origin is not None:
-            a = np.abs(np.asarray(f.form.axis))
-            k = int(a.argmax())
-            if a[k] > 1.0 - 1e-9 and min(abs(f.form.origin[k] - lo[k]), abs(f.form.origin[k] - hi[k])) < 1e-9 * (
-                    1.0 + abs(f.form.origin[k])):
-                cut.append(f.id)
-    if not cut:
+    if not first[1]:
         return "the piece around it has no cut"
-    return Patch(piece, tuple(cut), margin)
+    ends = [first[0].faces[f].centre for f in first[1]]
+    second = [q for q in pieces(bare.part) if any(math.dist(q[0].faces[f].centre, c) < 1e-6 * margin + 1e-6
+                                                  for f in q[1] for c in ends)]
+    if len(second) != 1 or len(second[0][1]) != len(first[1]):
+        return "the cuts of the part with it and of the part without it are not the same"
+    return DetailBlock(first[0], second[0][0], (first[1], second[0][1]), margin, own_faces(first[0]))
+
+
+def _on_block(f: Any, lo: np.ndarray, hi: np.ndarray) -> bool:
+    if f.kind != "plane" or f.form.axis is None or f.form.origin is None:
+        return False
+    a = np.abs(np.asarray(f.form.axis))
+    k = int(a.argmax())
+    x = float(f.form.origin[k])
+    return bool(a[k] > 1.0 - 1e-9 and min(abs(x - lo[k]), abs(x - hi[k])) < 1e-9 * (1.0 + abs(x)))
 
 
 class _Bare:
     """The bare part with its solution, and what is asked of it again and again."""
 
-    def __init__(self, solution: ModelSolution, part: CadPart) -> None:
-        self.s, self.m, self.part = solution, solution.model, part
-        self._stress: dict[str, np.ndarray] = {}
-        self._second: dict[str, tuple[np.ndarray, np.ndarray, float]] = {}
+    def __init__(self, solution: ModelSolution) -> None:
+        self.s, self.m = solution, solution.model
+        self.mass = self.m.mass()
+        self._second: dict[str, tuple[np.ndarray, float]] = {}
 
-    def fields(self, case: str | None) -> tuple[np.ndarray, np.ndarray]:
-        """Nodal displacements (n, 3) and stresses (n, 6) of a load case."""
-        name = self.s.names[self.s._c(case)]
-        if name not in self._stress:
-            self._stress[name] = recover_stress(self.s, name).nodal()
-        return self.s.U[:self.m.n, self.s._c(case)].reshape(-1, 3), self._stress[name]
+    def field(self, case: str | None) -> np.ndarray:
+        return np.asarray(self.s.U[:self.m.n, self.s._c(case)].reshape(-1, 3))
 
-    def second(self, goal: Goal) -> tuple[np.ndarray, np.ndarray, float]:
+    def answer(self, f: np.ndarray, held: np.ndarray | None = None, metric: Any = None) -> np.ndarray:
+        """(n,) displacements of the bare part by forces ``f`` (n,) on its nodes. With a shape ``held`` and the matrix
+        ``metric`` the part of f that would drive the shape is taken out, and so is the shape from the answer."""
+        s, m = self.s, self.m
+        F = np.zeros(m.n_total)
+        F[:m.n] = f
+        if held is not None:
+            v = np.zeros(m.n_total)
+            v[:m.n] = held.reshape(-1)
+            Mv = metric @ v
+            own = float(v @ Mv)
+            F -= float(v @ F) / own * Mv
+        red = s.reduction
+        z, _ = m._linear_solve(s.K, np.asarray(red.T.T @ F)[:, None], red, "auto")
+        x = np.asarray(red.T @ z).ravel()
+        if held is not None:
+            x -= float(x @ Mv) / own * v
+        return np.asarray(x[:m.n])
+
+    def second(self, goal: Goal) -> tuple[np.ndarray, float]:
         if goal.name not in self._second:
             z, sign = goal.second(self.s)
-            self._second[goal.name] = z.U[:self.m.n, 0].reshape(-1, 3), recover_stress(z).nodal(), sign
+            self._second[goal.name] = z.U[:self.m.n, 0].reshape(-1, 3), sign
         return self._second[goal.name]
 
-    def driver(self, g: BucklingOf, psi: np.ndarray, turned: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        """z and Q of :func:`_buckling_change`."""
+    def driver(self, g: BucklingOf) -> np.ndarray:
+        """The second solution of the goal v → ∫ ∇ψ σ(v) ∇ψ dV, for the shape ψ of ``g``."""
         key = f"driver of {g.name}"
         if key not in self._second:
             m, pr = self.m, self.m.problem
             geom = pr.geom
-            grad = np.einsum("eni,eqnj->eqij", psi[m.mesh.cells], geom.dNdx)
-            D = m.materials[0].matrix(3, m.plane)
-            load = np.einsum("eqkj,eqk,eq->ej", pr.strain_matrix(geom), _squared(grad) @ D, geom.dV)
+            grad = np.einsum("eni,eqnj->eqij", np.asarray(g.shape, float).reshape(-1, 3)[m.mesh.cells], geom.dNdx)
+            twice = np.einsum("...ki,...kj->...ij", grad, grad)
+            e = np.stack([twice[..., i, j] * (1.0 if i == j else 2.0) for i, j in T.voigt_pairs(3)], axis=-1)
+            load = np.einsum("eqkj,eqk,eq->ej", pr.strain_matrix(geom), e @ m.materials[0].matrix(3, m.plane), geom.dV)
             f = np.zeros(m.n_total)
             f[:m.n] = assemble_vector(pr.ndof, pr.cell_dofs, load)
-            z, sign = Goal(key, f).second(self.s)
-            self._second[key] = (z.U[:m.n, 0].reshape(-1, 3), recover_stress(z).nodal() - _squared(turned) @ D, sign)
-        return self._second[key][:2]
-
-    def of_shape(self, name: str, U: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        key = f"shape of {name}"
-        if key not in self._stress:
-            full = np.zeros((self.m.n_total, 1))
-            full[:self.m.n, 0] = np.asarray(U, float).reshape(-1)
-            shape = ModelSolution(self.m, [key], full, np.zeros_like(full), self.s.K, self.s.reduction, self.s.group)
-            self._stress[key] = recover_stress(shape).nodal()
-        return np.asarray(U, float).reshape(-1, 3), self._stress[key]
+            self._second[key] = Goal(key, f).second(self.s)[0].U[:m.n, 0].reshape(-1, 3), 1.0
+        return self._second[key][0]
 
 
-def _squared(G: np.ndarray) -> np.ndarray:
-    """Voigt strains (…, 6) of ∇ψᵀ ∇ψ."""
-    E = np.einsum("...ki,...kj->...ij", G, G)
-    return np.stack([E[..., i, j] * (1.0 if i == j else 2.0) for i, j in T.voigt_pairs(3)], axis=-1)
+class _Piece:
+    """One of the two pieces: its mesh, its matrices, and solutions with the motion of the bare part at the cuts."""
 
-
-def _tractions(S: np.ndarray, n: np.ndarray) -> np.ndarray:
-    """σ n of Voigt stresses (q, 6) and normals (q, 3)."""
-    return np.einsum("qij,qj->qi", _full(S), n)
-
-
-def _full(S: np.ndarray) -> np.ndarray:
-    out = np.zeros((len(S), 3, 3))
-    for k, (i, j) in enumerate(T.voigt_pairs(3)):
-        out[:, i, j] = out[:, j, i] = S[:, k]
-    return out
-
-
-class _Local:
-    """The piece around a detail: its mesh, the faces that count, and solutions with the bare part's motion at the
-    cuts."""
-
-    def __init__(self, patch: Patch, bare: _Bare, material: Elastic, cells: float, ids: Sequence[Any]) -> None:
-        part = patch.part
-        size = float(np.min(part.box[1] - part.box[0]))
-        near = [f.id for f in part.faces if f.id not in patch.cut]
-        own = [f for f in near if any(math.dist(part.faces[f].centre, c) < 1e-6 * patch.margin + 1e-6 for c in ids)]
-        from toporlogy.workflow.meshing import SizeRule
-        fine = min((_smallest(part, f) for f in own), default=size) / cells
-        plan = [SizeRule(tuple(own), fine, "the detail")] if own else []
-        self.pm = mesh_part(part, max(patch.margin / 2.0, fine), plan=plan, growth=0.4)
-        self.patch, self.bare, self.own = patch, bare, own
+    def __init__(self, part: CadPart, cut: Sequence[int], size: float, fine: float, material: Elastic,
+                 own: Sequence[int] = (), around: np.ndarray | None = None) -> None:
+        self.pm = mesh_part(part, max(size, fine), plan=[SizeRule(tuple(own), fine, "the detail")] if own else [],
+                            around=[] if around is None else [(around, fine)], growth=0.4)
         self.model = ElasticModel(self.pm.mesh, material)
-        self._lu: tuple[float, Any] | None = None
-        self.cut = np.unique(np.concatenate([self.pm.mesh.facet_nodes(self.pm.facets(f)).ravel() for f in patch.cut]))
-        self.free = np.setdiff1d(self.pm.mesh.used_nodes(), self.cut)
-        self.K = self.model.stiffness().tocsc()
-        # Γ⁻: faces of the piece inside the bare part, by the middle of each facet
-        rest = np.concatenate([self.pm.facets(f) for f in near]) if near else np.empty((0, 2), int)
-        fg, rest = self.model.problem.facet_geometry(rest)
-        inner = inside_part(bare.part, fg.x.mean(axis=1), 1e-5 * patch.margin) > 0
-        self.lost = _Faces(fg.x[inner].reshape(-1, 3), fg.normal[inner].reshape(-1, 3), fg.dS[inner].ravel())
-        # Γ⁺: faces of the bare part inside the piece
-        lo, hi = part.box
-        b = bare.m.mesh.boundary_facets()
-        X = bare.m.mesh.points[bare.m.mesh.facet_nodes(b)]
-        b = b[((X.min(axis=1) <= hi) & (X.max(axis=1) >= lo)).all(axis=1)]
-        self.gained = _Faces(np.empty((0, 3)), np.empty((0, 3)), np.empty(0))
-        if len(b):
-            fg, b = bare.m.problem.facet_geometry(b, degree=8)
-            x = fg.x.reshape(-1, 3)
-            here = inside_part(part, x, 1e-5 * patch.margin) > 0
-            self.gained = _Faces(x[here], fg.normal.reshape(-1, 3)[here], fg.dS.ravel()[here])
+        self.K = self.model.stiffness().tocsr()
+        cut_nodes = np.unique(np.concatenate([self.pm.mesh.facet_nodes(self.pm.facets(f)).ravel() for f in cut]))
+        free = np.setdiff1d(self.pm.mesh.used_nodes(), cut_nodes)
+        self.cut, self.free = cut_nodes, (3 * free[:, None] + np.arange(3)).ravel()
+        self.held = (3 * cut_nodes[:, None] + np.arange(3)).ravel()
+        self._lu: tuple[Any, DirectSolver] | None = None
 
-    def solve(self, U: np.ndarray, shift: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
-        """Displacements and stresses (nodal) of the piece whose cuts move as ``U`` of the bare part; ``shift``: λ of a
-        vibration."""
-        at = field_at(self.bare.m.mesh, U, self.pm.mesh.points[self.cut])
-        if np.isnan(at).any():
+    def follow(self, bare: _Bare) -> _Piece:
+        """Find the nodes of the cuts in the bare part."""
+        W, there = weights_at(bare.m.mesh, self.pm.mesh.points[self.cut])
+        if not there.all():
             raise ValueError("a cut of the piece lies outside the bare part")
-        A = self.K if not shift else (self.K - shift * self.model.mass()).tocsc()
-        i = (3 * self.free[:, None] + np.arange(3)).ravel()
-        c = (3 * self.cut[:, None] + np.arange(3)).ravel()
+        self.W = sp.kron(W, sp.identity(3), format="csr")
+        return self
+
+    def ends(self, U: np.ndarray) -> np.ndarray:
+        """What the cuts do when the bare part moves by U."""
+        return np.asarray(self.W @ np.asarray(U, float).reshape(-1))
+
+    def solve(self, ends: np.ndarray, A: sp.csr_matrix | None = None) -> np.ndarray:
+        """(n,) with A u = 0 inside and ``ends`` at the cuts; A: the stiffness when nothing is given."""
+        M = self.K if A is None else A
         u = np.zeros(self.model.n)
-        u[c] = at.ravel()
-        if self._lu is None or self._lu[0] != shift:
-            self._lu = shift, spla.splu(A[i][:, i], permc_spec="COLAMD")
-        u[i] = self._lu[1].solve(-(A[i][:, c] @ u[c]))
+        u[self.held] = ends
+        if self._lu is None or self._lu[0] is not A:
+            lu = DirectSolver()
+            lu.factor(sp.triu(M[self.free][:, self.free], format="csr"))
+            self._lu = A, lu
+        u[self.free] = self._lu[1].solve(-(M[self.free][:, self.held] @ ends))
+        return u
+
+    def solution(self, u: np.ndarray) -> ModelSolution:
         red = self.model.reduce(["load"])
-        whole = ModelSolution(self.model, ["load"], u[:, None], np.zeros((self.model.n, 1)), sp.csr_matrix(self.K), red,
-                              self.model._group_of(red))
-        return u.reshape(-1, 3), recover_stress(whole).nodal()
-
-    def change(self, u: np.ndarray, su: np.ndarray, z: np.ndarray, sz: np.ndarray, inertia: float = 0.0) -> float:
-        """The formula of the module: u and its stress on the piece, z and its stress on the bare part; ``inertia``:
-        λ ρ of a vibration."""
-        big, small = self.bare.m.mesh, self.pm.mesh
-        out = 0.0
-        if len(self.lost.x):
-            t = _tractions(field_at(big, sz, self.lost.x), self.lost.n)
-            rest, rigid = _without_rigid(self.lost, field_at(small, u, self.lost.x))
-            out -= float(np.nansum((t * rest).sum(axis=1) * self.lost.w))
-            if inertia:
-                x, w = self.gone
-                out -= inertia * float(np.nansum((field_at(big, z, x) * rigid.at(x)).sum(axis=1) * w))
-        if len(self.gained.x):
-            t = _tractions(field_at(small, su, self.gained.x), self.gained.n)
-            rest, rigid = _without_rigid(self.gained, field_at(big, z, self.gained.x))
-            out += float(np.nansum((t * rest).sum(axis=1) * self.gained.w))
-            if inertia:
-                x, w = self.come
-                out += inertia * float(np.nansum((field_at(small, u, x) * rigid.at(x)).sum(axis=1) * w))
-        return out
-
-    @cached_property
-    def gone(self) -> tuple[np.ndarray, np.ndarray]:
-        """Places and volumes of the material that only the bare part has."""
-        return self._only(self.bare.m, self.pm.part)
-
-    @cached_property
-    def come(self) -> tuple[np.ndarray, np.ndarray]:
-        """Places and volumes of the material that only the real part has."""
-        return self._only(self.model, self.bare.part)
-
-    def _only(self, m: ElasticModel, other: CadPart) -> tuple[np.ndarray, np.ndarray]:
-        lo, hi = self.pm.part.box
-        g = m.problem.geom
-        x = np.einsum("qn,eni->eqi", m.mesh.ref.shape(g.rule.points), m.mesh.cell_points())
-        near = ((x > lo) & (x < hi)).all(axis=2)
-        X, w = x[near], g.dV[near]
-        out = inside_part(other, X, 1e-6 * self.patch.margin) < 0 if len(X) else np.zeros(0, bool)
-        return X[out], w[out]
+        return ModelSolution(self.model, ["load"], u[:, None], np.zeros((self.model.n, 1)), self.K, red,
+                             self.model._group_of(red))
 
 
-@dataclass(frozen=True)
-class _Rigid:
-    """The motion c + W (x - o)."""
-
-    c: np.ndarray
-    W: np.ndarray
-    o: np.ndarray
-
-    def at(self, x: np.ndarray) -> np.ndarray:
-        return np.asarray(self.c + (x - self.o) @ self.W.T)
-
-
-def _without_rigid(f: _Faces, v: np.ndarray) -> tuple[np.ndarray, _Rigid]:
-    """A field on faces less the rigid motion that is nearest to it, and that motion."""
-    ok = np.isfinite(v).all(axis=1)
-    x, w = f.x[ok], np.sqrt(f.w[ok])
-    o = (f.x[ok] * f.w[ok, None]).sum(axis=0) / f.w[ok].sum()
-    size = float(np.abs(x - o).max()) or 1.0
-    A = np.zeros((len(x), 3, 6))
-    A[:, :, :3] = np.eye(3)
-    r = (x - o) / size
-    for k, (i, j) in enumerate(((1, 2), (2, 0), (0, 1))):                       # u_j = ω_k r_i, u_i = -ω_k r_j
-        A[:, j, 3 + k], A[:, i, 3 + k] = r[:, i], -r[:, j]
-    q, *_ = np.linalg.lstsq((A * w[:, None, None]).reshape(-1, 6), (v[ok] * w[:, None]).ravel(), rcond=None)
-    W = np.zeros((3, 3))
-    for k, (i, j) in enumerate(((1, 2), (2, 0), (0, 1))):
-        W[j, i], W[i, j] = q[3 + k] / size, -q[3 + k] / size
-    rigid = _Rigid(q[:3], W, o)
-    return v - rigid.at(f.x), rigid
-
-
-@dataclass(frozen=True)
-class _Faces:
-    x: np.ndarray
-    n: np.ndarray
-    w: np.ndarray
+def _thinned(X: np.ndarray, h: float) -> np.ndarray:
+    """One of the places in every cube of size h that holds some."""
+    _, first = np.unique(np.floor(X / h).astype(np.int64), axis=0, return_index=True)
+    return np.asarray(X[np.sort(first)])
 
 
 def _smallest(part: CadPart, face: int) -> float:
@@ -375,6 +316,51 @@ def _smallest(part: CadPart, face: int) -> float:
     return min(across, 0.5 * math.pi * r) if r else across
 
 
+def _left_over(pair: Sequence[_Piece], full: Sequence[np.ndarray], A: Sequence[Any]) -> np.ndarray:
+    """(n,) the forces (A_real − A_bare) u of the cuts, on the nodes of the bare part."""
+    out = np.zeros(pair[0].W.shape[1])
+    for p, u, M, sign in zip(pair, full, A, (1.0, -1.0), strict=True):
+        out += sign * (p.W.T @ (M @ u)[p.held])
+    return out
+
+
+def _change(pair: Sequence[_Piece], bare: _Bare, goal: Goal | ModeOf | BucklingOf) -> tuple[float, float]:
+    """By how much the detail changes a goal: the first and the second estimate (notes of the module)."""
+    K = [p.K for p in pair]
+    if isinstance(goal, Goal):
+        z, sign = bare.second(goal)
+        u = [p.solve(p.ends(bare.field(goal.case))) for p in pair]
+        w = [p.solve(p.ends(z)) for p in pair]
+        e = [float(a @ (M @ b)) for a, M, b in zip(u, K, w, strict=True)]
+        more = float(_left_over(pair, w, K) @ bare.answer(_left_over(pair, u, K)))
+        return -sign * (e[0] - e[1]), -sign * (e[0] - e[1] - more)
+    shape = np.asarray(goal.shape, float).reshape(-1)
+    if isinstance(goal, ModeOf):
+        lam = (2.0 * math.pi * goal.frequency) ** 2
+        A = [(p.K - lam * p.model.mass()).tocsr() for p in pair]
+        v = [p.solve(p.ends(shape), M) for p, M in zip(pair, A, strict=True)]
+        first = float(v[0] @ (A[0] @ v[0])) - float(v[1] @ (A[1] @ v[1]))
+        r = _left_over(pair, v, A)
+        second = first - float(r @ bare.answer(r, shape, bare.mass))
+
+        def hertz(d: float) -> float:
+            return math.sqrt(max(lam + d, 0.0)) / (2.0 * math.pi) - goal.frequency
+        return hertz(first), hertz(second)
+    lam, z = goal.factor, bare.driver(goal)
+    u, w = ([p.solve(p.ends(x)) for p in pair] for x in (bare.field(goal.case), z))
+    e = [float(a @ (M @ b)) for a, M, b in zip(u, K, w, strict=True)]
+    A = [(p.K + lam * added_stiffness(p.solution(x))).tocsr() for p, x in zip(pair, u, strict=True)]
+    v = [p.solve(p.ends(shape), M) for p, M in zip(pair, A, strict=True)]
+    r = _left_over(pair, v, A)
+    more = float(_left_over(pair, w, K) @ bare.answer(_left_over(pair, u, K)))
+    flat = np.zeros(bare.m.n_total)
+    flat[:bare.m.n] = shape
+    scale = lam / float(flat @ (bare.s.K @ flat))
+    first = float(v[0] @ (A[0] @ v[0])) - float(v[1] @ (A[1] @ v[1])) - lam * (e[0] - e[1])
+    return scale * first, scale * (first - float(r @ bare.answer(r, shape, bare.s.K)) + lam * more)
+
+
+@cite("gendre_2009", note="one step of the exchange between the whole and a piece, for the second estimate")
 def worth(found: PartFeatures, bare: Simplified, solution: ModelSolution,
           goals: Sequence[Goal | ModeOf | BucklingOf] = (), features: Sequence[int] | None = None, reach: float = 2.5,
           cells: float = 3.0, case: str | None = None) -> tuple[DetailWorth, ...]:
@@ -389,121 +375,48 @@ def worth(found: PartFeatures, bare: Simplified, solution: ModelSolution,
     names = [g.name for g in goals]
     if len(set(names)) < len(names):
         raise ValueError("two goals of one name")
-    base = _Bare(solution, bare.part)
-    u0, _ = base.fields(case)
+    base = _Bare(solution)
     top = recover_stress(solution, case).largest()[0]
     values = {g.name: g.value(solution, g.case or case) if isinstance(g, Goal) else g.frequency
               if isinstance(g, ModeOf) else g.factor for g in goals}
     # places where something acts on the part: a detail that near has another formula
-    held = [m.mesh.points[np.unique(a.nodes)] for a in m.acts if a.nodes is not None and a.kind != "spin"]
+    held = [m.mesh.points[np.unique(a.nodes)] for a in m.acts if a.nodes is not None]
+    heavy = sorted({a.kind for a in m.acts if a.nodes is None and a.vector is not None})
     out = []
     for i in features if features is not None else bare.removed:
         kind = found.items[i].kind
 
         def none(why: str, i: int = i, kind: str = kind) -> DetailWorth:
             return DetailWorth(i, kind, {}, values, math.nan, None, top, 0, why)
-        patch = patch_of(found, i, reach)
-        if isinstance(patch, str):
-            out.append(none(patch))
+        if heavy:
+            out.append(none(f"a force per volume acts on the part ({', '.join(heavy)})"))
             continue
-        lo, hi = patch.part.box
-        ids = [found.part.faces[f].centre for f in _with_it(found, i)]
-        P = np.array(ids)
-        box = P.min(axis=0) - 0.1 * patch.margin, P.max(axis=0) + 0.1 * patch.margin
-        if any(((x >= box[0]) & (x <= box[1])).all(axis=1).any() for x in held):
-            out.append(none("a load or a support lies at it"))
+        block = block_of(found, bare, i, reach)
+        if isinstance(block, str):
+            out.append(none(block))
             continue
-        local = _Local(patch, base, m.materials[0], cells, ids)
-        u, su = local.solve(u0)
-        changes: dict[str, float] = {}
-        for g in goals:
-            if isinstance(g, Goal):
-                z, sz, sign = base.second(g)
-                w = (u, su) if g.case in (None, case) else local.solve(base.fields(g.case)[0])
-                changes[g.name] = sign * local.change(*w, z, sz)
-            elif isinstance(g, ModeOf):
-                lam = (2 * math.pi * g.frequency) ** 2
-                shape, stress = base.of_shape(g.name, g.shape)
-                dl = -local.change(*local.solve(shape, lam), shape, stress, lam * m.materials[0].rho)
-                changes[g.name] = math.sqrt(max(lam + dl, 0.0)) / (2 * math.pi) - g.frequency
-            else:
-                changes[g.name] = _buckling_change(local, base, g)
-        on = np.unique(np.concatenate([local.pm.mesh.facet_nodes(local.pm.facets(f)).ravel() for f in local.own])) \
-            if local.own else local.free
-        s = su[on]
-        v = np.sqrt(np.maximum(0.5 * ((s[:, 0] - s[:, 1]) ** 2 + (s[:, 1] - s[:, 2]) ** 2 + (s[:, 2] - s[:, 0]) ** 2)
-                               + 3.0 * (s[:, 3:] ** 2).sum(axis=1), 0.0))
+        lo, hi = block.real.box
+        if any(((x >= lo) & (x <= hi)).all(axis=1).any() for x in held):
+            out.append(none("a load or a support lies in the block around it"))
+            continue
+        # one size for both, so that what the cells miss far from the detail cancels
+        size = min(block.margin / 2.0, *(float(np.min(p.box[1] - p.box[0])) for p in (block.real, block.bare)))
+        fine = min(_smallest(block.real, f) for f in block.own) / cells
+        real = _Piece(block.real, block.cuts[0], size, fine, m.materials[0], own=block.own).follow(base)
+        on = np.unique(np.concatenate([real.pm.mesh.facet_nodes(real.pm.facets(f)).ravel() for f in block.own]))
+        pair = real, _Piece(block.bare, block.cuts[1], size, fine, m.materials[0],
+                            around=_thinned(real.pm.mesh.points[on], fine)).follow(base)
+        U = base.field(case).reshape(-1)
+        U = U - base.answer(_left_over(pair, [p.solve(p.ends(U)) for p in pair], [p.K for p in pair]))
+        s = recover_stress(real.solution(real.solve(real.ends(U)))).nodal()
+        changes = {g.name: _change(pair, base, g) for g in goals}
+        v = von_mises_of(s[on])
         k = int(np.argmax(v))
-        x = local.pm.mesh.points[on[k]]
-        out.append(DetailWorth(i, kind, changes, values, float(v[k]), (float(x[0]), float(x[1]), float(x[2])), top,
-                               local.pm.mesh.n_cells))
+        x = real.pm.mesh.points[on[k]]
+        out.append(DetailWorth(i, kind, {n: c[1] for n, c in changes.items()}, values, float(v[k]),
+                               (float(x[0]), float(x[1]), float(x[2])), top, real.pm.mesh.n_cells,
+                               firsts={n: c[0] for n, c in changes.items()}))
     return tuple(out)
-
-
-def _gradient(m: ElasticModel, U: np.ndarray) -> np.ndarray:
-    """(n_nodes, 3, 3) mean of ∂u_i/∂x_j over the cells around each node."""
-    ref = m.mesh.ref
-    X, u = m.mesh.cell_points(), U[m.mesh.cells]
-    G = np.empty((m.mesh.n_cells, ref.n_nodes, 3, 3))
-    for a, xi in enumerate(ref.nodes):
-        d = ref.grad(xi[None])[0]
-        J = np.einsum("eni,nj->eij", X, d)
-        G[:, a] = np.einsum("eni,nj->eij", u, d) @ np.linalg.inv(J)
-    at, n = m.mesh.cells.ravel(), m.mesh.n_nodes
-    count = np.maximum(np.bincount(at, minlength=n), 1)
-    return np.stack([np.bincount(at, G[..., i, j].ravel(), n) / count for i in range(3) for j in range(3)],
-                    axis=1).reshape(n, 3, 3)
-
-
-def _buckling_change(local: _Local, bare: _Bare, g: BucklingOf) -> float:
-    """By how much the factor λ of a buckling load grows by the detail.
-
-    a(ψ, v) + λ g(u; ψ, v) = 0 holds on both parts, with g(u; ψ, v) = ∫ ∇ψ σ(u) : ∇v dV. One function continued into the
-    other part and the two equations subtracted give, to first order in the detail,
-
-        g(u₀; ψ₀, ψ₀) δλ = X − λ B,
-        X = − ∫_{Γ⁻} (P(ψ₀) n_P) · ψ dA + ∫_{Γ⁺} (P(ψ) n_S) · ψ₀ dA,       P(ψ) = σ(ψ) + λ ∇ψ σ(u),
-        B = − ∫_{Γ⁻} (Q n_P) · u dA + ∫_{Γ⁺} (σ(u) n_S) · z dA + g(u₀; ψ₀, ψ₀) of the material that is gone.
-
-    z is the second solution of the goal v → g(v; ψ₀, ψ₀) on the bare part, and Q = σ(z) − C : (∇ψ₀ᵀ ∇ψ₀) its stress
-    without the sources inside. g(u₀; ψ₀, ψ₀) is −a(ψ₀, ψ₀)/λ."""
-    m, lam = bare.m, g.factor
-    psi, spsi = bare.of_shape(g.name, g.shape)
-    u0, s0 = bare.fields(g.case)
-    turned = _gradient(m, psi)
-    z, sz = bare.driver(g, psi, turned)
-    big, small = m.mesh, local.pm.mesh
-    w, sw = local.solve(psi)
-    u, su = local.solve(u0)
-    X = 0.0
-    if len(local.lost.x):
-        P0 = _full(spsi) + lam * np.einsum("nik,nkj->nij", turned, _full(s0))
-        t = np.einsum("qij,qj->qi", field_at(big, P0.reshape(-1, 9), local.lost.x).reshape(-1, 3, 3), local.lost.n)
-        rest, rigid = _without_rigid(local.lost, field_at(small, w, local.lost.x))
-        X -= float(np.nansum((t * rest).sum(axis=1) * local.lost.w))
-        X += lam * _turned_work(big, turned, s0, rigid.W, *local.gone)
-    if len(local.gained.x):
-        bent = _gradient(local.model, w)
-        P1 = _full(sw) + lam * np.einsum("nik,nkj->nij", bent, _full(su))
-        there = field_at(small, P1.reshape(-1, 9), local.gained.x).reshape(-1, 3, 3)
-        t = np.einsum("qij,qj->qi", there, local.gained.n)
-        rest, rigid = _without_rigid(local.gained, field_at(big, psi, local.gained.x))
-        X += float(np.nansum((t * rest).sum(axis=1) * local.gained.w))
-        X -= lam * _turned_work(small, bent, su, rigid.W, *local.come)
-    B = local.change(u, su, z, sz) + _turned_work(big, turned, s0, None, *local.gone)
-    flat = np.zeros(m.n_total)
-    flat[:m.n] = psi.reshape(-1)
-    whole = -float(flat @ (bare.s.K @ flat)) / lam
-    return (X - lam * B) / whole
-
-
-def _turned_work(mesh: Any, G: np.ndarray, S: np.ndarray, W: np.ndarray | None, x: np.ndarray, w: np.ndarray) -> float:
-    """∫ (G σ) : W over the places x with the volumes w; W: a matrix, or G itself when nothing is given."""
-    if not len(x):
-        return 0.0
-    g, s = field_at(mesh, G.reshape(-1, 9), x).reshape(-1, 3, 3), _full(field_at(mesh, S, x))
-    other = g if W is None else np.broadcast_to(W, g.shape)
-    return float(np.nansum(np.einsum("qik,qkj,qij->q", g, s, other) * w))
 
 
 def detail_budget(solution: ModelSolution, goal: Goal, details: Sequence[DetailWorth], others: Sequence[Share] = ()

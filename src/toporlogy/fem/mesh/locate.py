@@ -62,29 +62,30 @@ def inverse_map(ref: ReferenceElement, X: np.ndarray, p: np.ndarray,
     xi = np.tile(ref.nodes[:ref.n_vertices].mean(axis=0), (m, 1))
     h = np.linalg.norm(X.max(axis=1) - X.min(axis=1), axis=1)
     step = np.full(m, np.inf)
+    k: np.ndarray = np.arange(m)                                                  # the pairs that still move
     for _ in range(max_iter):
-        x, J = _map(ref, X, xi)
-        r = x - p
-        det = np.linalg.det(J)
-        ok = np.abs(det) > 0
-        if not ok.any():
+        if not len(k):
             break
-        delta = np.zeros_like(xi)
+        Xk, pk, at = X[k], p[k], xi[k]
+        x, J = _map(ref, Xk, at)
+        r = x - pk
+        ok = np.abs(np.linalg.det(J)) > 0
+        delta = np.zeros_like(at)
         delta[ok] = np.linalg.solve(J[ok], r[ok][..., None])[..., 0]
         r0 = np.linalg.norm(r, axis=1)
-        lam: np.ndarray = np.ones(m)
-        new = xi - delta
+        lam: np.ndarray = np.ones(len(k))
+        new = at - delta
+        try_: np.ndarray = np.flatnonzero(ok & (np.linalg.norm(delta, axis=1) > 1e-15))
         for _ in range(10):
-            rn = np.linalg.norm(_map(ref, X, new)[0] - p, axis=1)
-            bad = ok & (rn > r0 * (1 + 1e-12)) & (np.linalg.norm(delta, axis=1) > 1e-15)
-            if not bad.any():
+            rn = np.linalg.norm(_map(ref, Xk[try_], new[try_])[0] - pk[try_], axis=1)
+            try_ = try_[rn > r0[try_] * (1 + 1e-12)]
+            if not len(try_):
                 break
-            lam = np.where(bad, lam * 0.5, lam)
-            new = np.where(bad[:, None], xi - lam[:, None] * delta, new)
-        step = np.abs(new - xi).max(axis=1)
-        xi = new
-        if (step <= 1e-14).all():
-            break
+            lam[try_] *= 0.5
+            new[try_] = at[try_] - lam[try_, None] * delta[try_]
+        step[k] = np.where(ok, np.abs(new - at).max(axis=1), np.inf)
+        xi[k] = new
+        k = k[(step[k] > 1e-14) & ok]
     r = np.linalg.norm(_map(ref, X, xi)[0] - p, axis=1)
     return xi, (step <= 1e-13) & (r <= 1e-9 * np.maximum(h, 1e-300))
 
@@ -104,6 +105,23 @@ def _cell_boxes(mesh: Mesh) -> tuple[np.ndarray, np.ndarray]:
     return lo - pad, hi + pad
 
 
+def _candidates(P: np.ndarray, lo: np.ndarray, hi: np.ndarray) -> np.ndarray:
+    """(point, cell) pairs of the points in the boxes of the cells. The cells are asked in classes of similar size: in
+    a mesh with cells of 0.1 and of 10 mm, a ball of the size of the largest would hold thousands of small ones."""
+    r = np.linalg.norm(0.5 * (hi - lo), axis=1) * (1 + 1e-12)
+    c, size = 0.5 * (lo + hi), np.floor(np.log2(np.maximum(r, 1e-300))).astype(int)
+    pairs = [np.empty((0, 2), np.int64)]
+    for k in np.unique(size):
+        ids = np.flatnonzero(size == k)
+        lists = cKDTree(c[ids]).query_ball_point(P, float(r[ids].max()))
+        count = np.fromiter((len(q) for q in lists), np.int64, len(P))
+        if count.sum():
+            i, e = np.repeat(np.arange(len(P)), count), ids[np.concatenate([q for q in lists if q]).astype(np.int64)]
+            ok = ((P[i] >= lo[e]) & (P[i] <= hi[e])).all(axis=1)
+            pairs.append(np.stack([i[ok], e[ok]], axis=1))
+    return np.concatenate(pairs)
+
+
 def locate(mesh: Mesh, points: np.ndarray, tol: float = 1e-10) -> Location:
     """Cell and reference coordinates of physical ``points`` (n, dim); see the module docstring."""
     P = np.asarray(points, float)
@@ -111,13 +129,7 @@ def locate(mesh: Mesh, points: np.ndarray, tol: float = 1e-10) -> Location:
         raise ValueError(f"points must be (n, {mesh.dim}), got {P.shape}")
     ref = mesh.ref
     n = len(P)
-    lo, hi = _cell_boxes(mesh)
-    tree = cKDTree(0.5 * (lo + hi))
-    rad = float(np.linalg.norm(0.5 * (hi - lo), axis=1).max()) * (1 + 1e-12)
-    lists = tree.query_ball_point(P, rad)
-    pp: np.ndarray = np.array([(i, c) for i, ls in enumerate(lists) for c in ls], np.int64).reshape(-1, 2)
-    inb = ((P[pp[:, 0]] >= lo[pp[:, 1]]) & (P[pp[:, 0]] <= hi[pp[:, 1]])).all(axis=1)
-    pp = pp[inb]
+    pp = _candidates(P, *_cell_boxes(mesh))
     cell = np.full(n, -1, np.int64)
     xi_out = np.full((n, mesh.dim), np.nan)
     status = np.full(n, OUTSIDE, np.int8)

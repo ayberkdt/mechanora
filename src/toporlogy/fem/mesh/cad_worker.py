@@ -92,6 +92,15 @@ def _sizes(gmsh: Any, q: dict[str, Any], faces: list[dict[str, Any]]) -> None:
                            ("DistMax", 0.25 * near["size"] + max(h - near["size"], 1e-9 * h) / q["growth"])):
             f.setNumber(t, key, value)
         all_.append(t)
+    for a in q.get("around", ()):                              # helping points: no face knows them, and none is saved
+        tags = [gmsh.model.occ.addPoint(*x) for x in a["points"]]
+        gmsh.model.occ.synchronize()
+        d, t = f.add("Distance"), f.add("Threshold")
+        f.setNumbers(d, "PointsList", tags)
+        for key, value in (("InField", d), ("SizeMin", a["size"]), ("SizeMax", h), ("DistMin", 0.5 * a["size"]),
+                           ("DistMax", 0.5 * a["size"] + max(h - a["size"], 1e-9 * h) / q["growth"])):
+            f.setNumber(t, key, value)
+        all_.append(t)
     if q["background"] is not None:
         gmsh.merge(q["background"])
         v = f.add("PostView")

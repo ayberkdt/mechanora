@@ -133,11 +133,13 @@ def cad_solid(source: str | Path | Sequence[Mapping[str, Any]], factor: float = 
 
 def cad_mesh(source: str | Path | Sequence[Mapping[str, Any]], size: float, element: str = "T10", *,
              factor: float = 1.0, near: Mapping[tuple[int, ...], float] | None = None, growth: float = 0.3,
-             arc: float | None = 30.0, sizes: Callable[[np.ndarray], np.ndarray] | None = None,
+             around: Sequence[tuple[np.ndarray, float]] = (), arc: float | None = 30.0,
+             sizes: Callable[[np.ndarray], np.ndarray] | None = None,
              last: Mesh | None = None, most: float = 200_000, wait: float = 900.0) -> tuple[Mesh, CadSolid]:
     """The mesh (module notes) and what it is a mesh of.
 
-    ``near``: {numbers of faces: size}. ``sizes`` with ``last``: the wanted size as a function of the place, taken at
+    ``near``: {numbers of faces: size}. ``around``: places (n, 3) and the size there, for an edge or a point of
+    interest that is no face. ``sizes`` with ``last``: the wanted size as a function of the place, taken at
     the corners of the ``last`` mesh of the same solid. Lengths are in the unit of the caller."""
     if element not in ("T4", "T10"):
         raise ValueError(f"element T4 or T10, got {element!r}")
@@ -152,6 +154,8 @@ def cad_mesh(source: str | Path | Sequence[Mapping[str, Any]], size: float, elem
             _write_sizes(Path(background), last, np.minimum(np.asarray(sizes(last.points), float), size), factor)
         ask = {**_source(source, factor), "mesh": str(folder / "part.msh"), "size": size / factor, "growth": growth,
                "near": [{"faces": [int(v) for v in k], "size": float(h) / factor} for k, h in (near or {}).items()],
+               "around": [{"points": (np.asarray(x, float).reshape(-1, 3) / factor).tolist(), "size": float(h) / factor}
+                          for x, h in around],
                "arc": arc, "order": 1 if element == "T4" else 2, "background": background, "most": most}
         got = _ask(ask, folder, wait)
         solid = _said(got, factor)

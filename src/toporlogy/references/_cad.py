@@ -74,4 +74,11 @@ REFERENCES: tuple[Reference, ...] = (
               note="recursion of B-spline basis functions and of their derivatives; from memory, checked against the "
                    "kernel and against differences",
               read="not read"),
+    # --- parts and calculations ---------------------------------------------------------------
+    Reference("gendre_2009", "L. Gendre, O. Allix, P. Gosselet, F. Comte", 2009, "Non-intrusive and exact global/local "
+              "techniques for structural problems with local plasticity", "Computational Mechanics 44(2):233-245",
+              doi="10.1007/s00466-009-0372-9",
+              note="a coarse model of the whole and a fine one of a piece that exchange displacements and the forces "
+                   "that are left over; from memory, the one step that is used is derived in workflow/details.py",
+              read="not read"),
 )
