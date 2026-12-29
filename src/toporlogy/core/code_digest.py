@@ -39,7 +39,7 @@ from toporlogy.core.digest import digest, file_digest
 __all__ = ["HiddenInput", "code_of", "modules_reached"]
 
 _HOME = Path(__file__).resolve().parents[1]
-_START = time.time()
+_START = time.time() - 2.0                                 # clocks of file systems are coarse: on the safe side
 _OUTSIDE = tuple({Path(sysconfig.get_paths()[k]).resolve() for k in ("stdlib", "platstdlib", "purelib", "platlib")})
 
 
