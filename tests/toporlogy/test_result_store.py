@@ -66,20 +66,19 @@ BIG = """
 import resource, sys
 import numpy as np
 from toporlogy.exchange.result_store import Origin, ResultFile, ResultWriter
-from toporlogy.execution.record import peak_memory
 import h5py
 
 path, nodes, steps = sys.argv[1], 220_000, 300
-def now():
-    return int(next(q for q in open("/proc/self/status") if q.startswith("VmData")).split()[1]) * 1024
-resource.setrlimit(resource.RLIMIT_DATA, (now() + 350 * 2 ** 20,) * 2)
+def of(name):
+    return int(next(q for q in open("/proc/self/status") if q.startswith(name)).split()[1]) * 1024
+resource.setrlimit(resource.RLIMIT_DATA, (of("VmData") + 350 * 2 ** 20,) * 2)
 def value(k, i):                                   # what the field is made of
     return np.stack([np.sin(1e-3 * i + k), np.cos(2e-3 * i) * k, 1e-6 * i * k], axis=1)
-try:
+if sys.argv[2] == "whole":
     np.zeros((steps, nodes, 3)) + 1.0
     print("whole array fits")
-except MemoryError:
-    print("whole array refused")
+    sys.exit(0)
+print("start", of("VmHWM") / 1e6)
 with ResultWriter(path, Origin(model="big", units={"length": "mm", "force": "N"}), compress=False) as w:
     w.steps("t", "time", "s")
     w.mesh("part", np.random.default_rng(0).normal(size=(nodes, 3)), {"V1": np.arange(nodes)[:, None]})
@@ -97,7 +96,7 @@ with ResultFile(path) as r:
     v, k, i = f.extreme()
     best = max((float(np.abs(value(k, np.arange(nodes))).max()), k) for k in range(steps - 3, steps))
     print("extreme", (v, k) == best and v == np.abs(value(k, np.array([i]))).max())
-print("peak", peak_memory() / 1e6)
+print("peak", of("VmHWM") / 1e6)
 """
 
 
@@ -106,11 +105,13 @@ print("peak", peak_memory() / 1e6)
 def test_rs2_larger_than_the_memory(tmp_path: Path) -> None:
     (tmp_path / "big.py").write_text(BIG)
     root = Path(__file__).resolve().parents[2]
-    p = subprocess.run([sys.executable, str(tmp_path / "big.py"), str(tmp_path / "big.h5")], capture_output=True, text=True, timeout=900,
-                       env={**os.environ, "PYTHONPATH": str(root / "src"), "OPENBLAS_NUM_THREADS": "1"}, check=False)
-    print("RS2", p.stdout.replace("\n", "; "), p.stderr[-800:])
+    whole, p = (subprocess.run([sys.executable, str(tmp_path / "big.py"), str(tmp_path / "big.h5"), how], capture_output=True, text=True,
+                               timeout=900, env={**os.environ, "PYTHONPATH": str(root / "src"), "OPENBLAS_NUM_THREADS": "1"}, check=False)
+                for how in ("whole", "pieces"))
+    print("RS2 whole:", whole.returncode, whole.stderr[-120:].strip(), "pieces:", p.stdout.replace("\n", "; "), p.stderr[-800:])
+    assert whole.returncode != 0 and "fits" not in whole.stdout and "allocate" in whole.stderr
     said = dict(line.rsplit(" ", 1) for line in p.stdout.splitlines())
-    assert p.returncode == 0 and "whole array refused" in p.stdout and float(said["size"]) > 1.5
+    assert p.returncode == 0 and float(said["size"]) > 1.5
     assert said["history"] == said["part"] == said["extreme"] == "True" and float(said["peak"]) < 700.0
 
 
@@ -259,9 +260,8 @@ def test_rs5_a_cad_part_through_its_analyses(tmp_path: Path) -> None:
     f, V = E.modes(4)
     b = buckling(s, "push", 2)
     omega = np.linspace(0.0, 1.5 * f[0], 5)
-    with ResultWriter(tmp_path / "part.h5", Origin(model=E.fingerprint() if hasattr(E, "fingerprint") else "m", units={"length": "mm", "force": "N",
-                                                                                                                 "time": "s"})) as w:
-        w.mesh("part", m.points, {m.element: m.cells}, geometry=part.fingerprint(),
+    with ResultWriter(tmp_path / "part.h5", Origin(model=E.fingerprint(), units={"length": "mm", "force": "N", "time": "s"})) as w:
+        w.mesh("part", m.points, {m.element: m.cells}, geometry=part.fingerprint,
                faces={q: np.concatenate([m.facet_sets[f"face {k}"] for k in part.faces_called(q)]) for q in ("root", "bore")})
         w.steps("cases", "case")
         w.steps("modes", "mode", "Hz")
@@ -286,24 +286,26 @@ def test_rs5_a_cad_part_through_its_analyses(tmp_path: Path) -> None:
             held.append(np.einsum("nik,k->ni", V, a))
             z.append(float(o), held[-1])
     with ResultFile(tmp_path / "part.h5") as r:
-        r.expect(geometry=part.fingerprint())
+        r.expect(geometry=part.fingerprint)
         assert r.check() == []
         X, cells = r.mesh("part")
         T, c, where = r.field("stress"), cells["T10"], r.named("part")
         assert T.names == ("pull", "side", "push") and np.array_equal(T.read(0), s.full_stress("pull"))
-        # the force through the held face, from stresses at points of its cells and from nothing else but the file
-        face = where["root"]
+        # the force through the held face from nothing but the file: ∫ σ·∇N over its cells is the force at each node
+        from toporlogy.fem.mesh import kernels as kn
         from toporlogy.fem.mesh.mesh import Mesh
         M = Mesh(X, c, "T10")
-        n = M.points[M.facet_nodes(face)[:, :3]]
-        N = np.cross(n[:, 1] - n[:, 0], n[:, 2] - n[:, 0]) / 2.0
-        N *= np.sign(np.einsum("ij,ij->i", N, n.mean(axis=1) - M.cell_centroids()[face[:, 0]]))[:, None]
+        g = kn.geometry(M.ref, X[c], kn.cell_rule(M.ref, X[c]))
+        held_nodes = np.unique(M.facet_nodes(where["root"]))
         for i, case in enumerate(("pull", "side")):
-            sig = T.read(i)
-            t = sig[face[:, 0]].mean(axis=1)[:, [0, 5, 4, 5, 1, 3, 4, 3, 2]].reshape(-1, 3, 3)
-            through = np.einsum("fij,fj->i", t, N)
-            print("RS5", case, "through the root", through, "load", loads[case])
+            t = T.read(i)[..., [0, 5, 4, 5, 1, 3, 4, 3, 2]].reshape(*T.shape[1:3], 3, 3)
+            F = np.zeros((len(X), 3))
+            np.add.at(F, c, np.einsum("eqij,eqaj,eq->eai", t, g.dNdx, g.dV))
+            through = F[held_nodes].sum(axis=0)
+            rest = np.linalg.norm(np.delete(F, np.unique(M.facet_nodes(np.concatenate([where["root"], where["bore"]]))), axis=0))
+            print("RS5", case, "through the root", through, "load", loads[case], "rest", rest)
             assert np.linalg.norm(through + np.array(loads[case])) < 0.03 * np.linalg.norm(loads[case])
+            assert rest < 1e-9 * np.linalg.norm(loads[case]) * len(X)
         vm = lambda a: np.sqrt(0.5 * ((a[..., 0] - a[..., 1]) ** 2 + (a[..., 1] - a[..., 2]) ** 2 + (a[..., 2] - a[..., 0]) ** 2)  # noqa: E731
                                + 3 * (a[..., 3:] ** 2).sum(axis=-1)).max(axis=1)
         top, step, cell = T.extreme(vm)
@@ -352,6 +354,7 @@ def test_rs7_what_is_refused(tmp_path: Path) -> None:
                           (lambda: w.mesh("part", m.points, {"H8": m.cells}), "'part'")):
             with pytest.raises(ValueError, match=text):
                 bad()                                                                                          # type: ignore[no-untyped-call]
+            assert f.d.shape[0] == 1 and g.d.shape[0] == 0                                          # nothing of a wrong step is kept
     with pytest.raises(ValueError, match="digest of the model"):
         Origin(model="", units={"length": "mm", "force": "N"})
 

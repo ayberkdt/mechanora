@@ -226,26 +226,36 @@ class _FieldWriter:
     def append(self, value: float, data: np.ndarray | Iterable[tuple[slice, np.ndarray]], name: str = "") -> int:
         """The next step. ``value``: its time, frequency or factor; it must be the one that other fields gave for this
         step. ``data``: all rows, or pairs of rows and their values that cover all of them once. ``name`` of the step,
-        as of a load case. Returns its number."""
-        k, two = self.d.shape[0], bool(self.d.attrs["complex"])
+        as of a load case. Returns its number. If something is wrong with a step, none of it is kept."""
+        k = self.d.shape[0]
+        old = -1
         if self.steps:
             v, names = (self.w.file["steps"][self.steps][q] for q in ("values", "names"))
-            if k < len(v) and (v[k] != value or (name and names.asstr()[k] != name)):
+            old = len(v)
+            if k < old and (v[k] != value or (name and names.asstr()[k] != name)):
                 raise ValueError(f"step {k} of {self.steps!r} is {float(v[k])!r} {names.asstr()[k]!r}, not {value!r} "
                                  f"{name!r}")
-            if k > len(v):
-                raise ValueError(f"step {k} comes before step {len(v)}")
+            if k > old:
+                raise ValueError(f"step {k} comes before step {old}")
             if not math.isfinite(value):
                 raise ValueError(f"step {k} of {self.steps!r}: a finite number is needed, got {value!r}")
-            if k == len(v):
-                v.resize((k + 1,))
-                names.resize((k + 1,))
-                v[k], names[k] = value, name
         elif k:
             raise ValueError("a field without a list of steps has one step")
+        try:
+            self._write(k, ((slice(0, len(data)), data),) if isinstance(data, np.ndarray) else data)
+        except BaseException:
+            self.d.resize(k, axis=0)
+            raise
+        if k == old:
+            v.resize((k + 1,))
+            names.resize((k + 1,))
+            v[k], names[k] = value, name
+        return int(k)
+
+    def _write(self, k: int, data: Iterable[tuple[slice, np.ndarray]]) -> None:
+        two = bool(self.d.attrs["complex"])
+        rest = self.d.shape[2:]
         self.d.resize(k + 1, axis=0)
-        if isinstance(data, np.ndarray):
-            data = ((slice(0, len(data)), data),)
         done = 0
         for rows, a in data:
             a = np.asarray(a)
@@ -253,14 +263,13 @@ class _FieldWriter:
                 a = np.stack([a.real, a.imag], axis=-1)
             elif a.dtype.kind == "c":
                 raise ValueError(f"{self.d.name}: complex values for a field of real ones")
-            if rows.start != done or a.shape != (rows.stop - rows.start, *self.d.shape[2:]):
+            if rows.start != done or a.shape != (rows.stop - rows.start, *rest):
                 raise ValueError(f"{self.d.name}: rows {rows} with values {a.shape}; the next row is {done} and a row "
-                                 f"has {self.d.shape[2:]}")
+                                 f"has {rest}")
             self.d[k, rows] = a
             done = rows.stop
         if done != self.d.shape[1]:
             raise ValueError(f"{self.d.name}: {done} of {self.d.shape[1]} rows were given")
-        return int(k)
 
 
 class StoredField:
@@ -408,9 +417,9 @@ class ResultFile:
     def _shown(self, mesh: str, fields: Sequence[str] | None) -> tuple[list[StoredField], str]:
         """Fields at nodes and cells of a mesh that share their steps."""
         every = [self.field(n) for n in (fields if fields is not None else self.fields)]
-        own = [f for f in every if f.mesh == mesh and f.place in ("node", "cell") and len(f.shape) <= 3]
+        own = [f for f in every if f.mesh == mesh and f.place in ("node", "cell")]
         if fields is not None and len(own) < len(every):
-            raise ValueError(f"only fields at the nodes or cells of the mesh {mesh!r} with one row of numbers each: "
+            raise ValueError(f"only fields at the nodes or cells of the mesh {mesh!r}: "
                              f"{', '.join(f.name for f in every if f not in own)} is none")
         of = {f._steps for f in own}
         if len(of) > 1:
@@ -431,6 +440,7 @@ class ResultFile:
             q = FieldStep(float(k if np.isnan(v) else v), own[0].names[k] if own else "")
             for f in own:
                 a = f.read(k)
+                a = a.reshape(len(a), -1) if a.ndim > 2 else a
                 for name, b in ((f"{f.name} (real)", a.real), (f"{f.name} (imaginary)", a.imag)) if f.complex else (
                         (f.name, a),):
                     q.units[name] = f.unit
@@ -483,8 +493,9 @@ class ResultFile:
                     start = [k] + [0] * (d.ndim - 1)
                     if f.complex:
                         start[-1], count[-1] = j, 1
-                    slab = ET.SubElement(a, "DataItem", {"ItemType": "HyperSlab", "Type": "HyperSlab", "Dimensions":
-                                                         " ".join(map(str, f.shape[1:]))})
+                    size = f"{f.shape[1]} {m}" if len(f.shape) > 2 else str(f.shape[1])
+                    slab = ET.SubElement(a, "DataItem", {"ItemType": "HyperSlab", "Type": "HyperSlab",
+                                                         "Dimensions": size})
                     ET.SubElement(slab, "DataItem", {"Dimensions": f"3 {d.ndim}", "Format": "XML"}).text = " ".join(
                         map(str, [*start, *([1] * d.ndim), *count]))
                     item(slab, d)

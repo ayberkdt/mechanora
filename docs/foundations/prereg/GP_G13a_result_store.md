@@ -38,3 +38,13 @@ A field that cannot say its mesh; a bit that differs.
 ## What the tests can show
 
 That numbers come back, with their origin. The digests tell models apart; they are no protection against somebody who wants to deceive.
+
+## After the first run
+
+`docs/olcumler/GP_G13a_ilk_kosu.txt`: 5 passed, 4 failed.
+
+* **RS7 found a fault**: a step that was refused stayed in the field as a step of zeros, and its time stayed in the list. Nothing of a wrong step is kept now, and the test looks at that.
+* **RS3**: VTK did not find tensors whose rows were written as 3 × 3; they are written as nine numbers in a row. Complex and scalar fields were read.
+* **RS2**: on this machine a process that asks for too much is stopped and gets no error, so the whole array is asked for in a process of its own.
+* **RS5**: the force through the held face was first estimated from the mean stresses of the cells beside it: 1.8 % off for the pull and 5.1 % for the side load, more than the limit, at a clamped face where the stress is singular. The test takes the virtual work of the stresses in the file now, which is what the force at a node is; it gives the load to 2e-14. The limit stays 3 %.
+
