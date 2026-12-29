@@ -14,7 +14,7 @@ from typing import Any
 import numpy as np
 import scipy.sparse as sp
 from cad_common import CLOSED, OTHER, CadDemonstrator, NotInstalled, by_freecad, main
-from scipy.optimize import minimize
+from scipy.optimize import brentq, minimize_scalar
 
 from toporlogy.cad.freecad import FreeCadDesign
 from toporlogy.cad.model import CadPart
@@ -188,13 +188,21 @@ def run(d: CadDemonstrator) -> None:
         d.put("factor by hand", hi)
         d.put("mass by hand", by_hand(**hand) * rho * 1e6, "g")
     with d.stage("two thicknesses with the least mass"):
-        names, B = list(walls), P["bounds"]
-        r = minimize(lambda x: by_hand(*x) / by_hand(**hand), [hand[n] for n in names], method="SLSQP", bounds=[B[n] for n in names],
-                     constraints=[{"type": "ineq", "fun": lambda x: buckles(dict(zip(names, map(float, x), strict=True))) / P["required"] - 1.0}],
-                     options={"maxiter": S["evaluations"] // 4, "ftol": 1e-5, "eps": 2e-3})
+        # Along the edge on which a panel just carries its load, for one blade after the other. A search by quadratic programming
+        # zigzagged where two modes change places on it, and ended at its limit of steps (first run of the full size).
+        B = P["bounds"]
+
+        def lightest(blade: float) -> float:
+            def over(skin: float) -> float:
+                return buckles({"skin": skin, "blade": blade}) / P["required"] - 1.0
+            low, top = B["skin"]
+            if over(top) < 0.0:
+                return 10.0 * by_hand(top, blade)
+            return by_hand(float(brentq(over, low, top, xtol=5e-4)) if over(low) < 0.0 else low, blade)
+        r = minimize_scalar(lightest, bounds=B["blade"], method="bounded", options={"maxiter": S["evaluations"] // 4, "xatol": 0.01})
         good = [q_ for q_ in asked if q_["buckling"] >= 0.999 * P["required"]]
         best = min(good, key=lambda q_: q_["mass"])
-        final = {n: best[n] for n in names}
+        final = {n: best[n] for n in walls}
         d.put("panels that were drawn", len(design.history))
         d.kept["thicknesses"], d.kept["why the search ended"], d.kept["asked"] = final, str(r.message), asked
         d.put("skin", final["skin"], "mm")

@@ -74,3 +74,8 @@ A final part that breaks a limit in the other program. A target that passes beca
 ## What the tests can show
 
 That these eight chains hold together and end in parts that another program agrees with. Nothing here was built or measured. None of the parts is cleared for use.
+
+## After the first runs of the full size
+
+- **D5**: 11 of 11 targets kept.
+- **D4**: 12 of 13. **P8 missed**: the mass of the final panel was 0.991 of that of the panel made thicker by one factor, 0.97 were asked for. The search by quadratic programming had ended at its limit of steps, zigzagging on the edge where two buckling modes change places; the reduced size had come through by luck (0.961, skin 1.92 mm and blade 1.00 mm, against 1.84 and 1.53). With two variables the edge on which the panel just carries its load can be followed: for one blade after the other the skin that is enough, and the lightest of these pairs. The target and the sizes stay as they were, and D4 runs again.
