@@ -39,3 +39,10 @@ An integral that drifts. A density outside of [0, 1].
 ## What the tests can show
 
 What each way keeps and loses on meshes of the same part. Not stresses with their law (that is `transfer.py`), not meshes whose curved borders differ by more than a cell.
+
+## After the first run
+
+`docs/olcumler/GP_G7e_ilk_kosu.txt`: 5 cases of CF2 and CF6 failed, everything else passed.
+
+- **CF2**: my test was wrong and pointed at something that the answer did not say. The density jumped at x = 0.6, which is no line of cells in either mesh, so the two meshes did not weigh the same (up to a third less). Then no field keeps both the momentum and a constant velocity; "mass" keeps the momentum. The answer has the weights of both meshes now, and its text says when they differ. The test uses meshes with a common interface, and checks the message on the others.
+- **CF6**: a limit of 1e-3 for the loss of kinetic energy stood in the test and not in the table; it is reported only. The same meshes as in CF2.

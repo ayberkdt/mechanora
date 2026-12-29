@@ -18,6 +18,19 @@ def pair(a: str, b: str, n: int = 5) -> tuple[Mesh, Mesh]:
     return perturb(box(m, m, m, 1.2, 1.0, 1.0, a), 0.1 / m, 1), perturb(box(m + 1, m, m + 1, 1.2, 1.0, 1.0, b), 0.1 / m, 2)
 
 
+def aligned(a: str, b: str) -> tuple[Mesh, Mesh]:
+    """Meshes with different cells and one interface, x = 0.6."""
+    from toporlogy.fem.mesh.mesh import straighten
+    out = []
+    for e, n, amp in ((a, (4, 4, 3), 0.05), (b, (6, 3, 4), -0.04)):
+        m = rectangle(n[0], n[1], 1.2, 1.0, e) if e in FLAT else box(*n, 1.2, 1.0, 1.0, e)
+        X = m.points.copy()
+        m.points[:, 0] += amp * np.sin(np.pi * X[:, 0] / 0.6) * (1 + X[:, 1])
+        m.points[:, 1] += amp * np.sin(np.pi * X[:, 1]) * np.cos(2 * X[:, 0])
+        out.append(straighten(m))
+    return out[0], out[1]
+
+
 def halves(m: Mesh) -> np.ndarray:
     """A density that jumps at half the width."""
     return np.where(m.points[m.cells[:, :m.ref.n_vertices]].mean(axis=1)[:, 0] < 0.6, 1.0, 7.0)
@@ -41,7 +54,7 @@ def test_cf1_integrals_stay(a: str, b: str) -> None:
 
 @pytest.mark.parametrize(("a", "b"), [("T3", "Q4"), ("T6", "T6"), ("Q9", "T6"), ("T4", "H8"), ("T10", "T10")])
 def test_cf2_its_own_fields(a: str, b: str) -> None:
-    old, new = pair(a, b)
+    old, new = aligned(a, b)
 
     def f(X: np.ndarray) -> np.ndarray:
         v = 1 + X @ np.arange(1.0, X.shape[1] + 1)
@@ -51,7 +64,11 @@ def test_cf2_its_own_fields(a: str, b: str) -> None:
             continue
         c = carry_field(old, f(old.points), new, way, (halves(old), halves(new)))
         assert np.abs(c.values - f(new.points)).max() < 1e-10, way
-        assert c.distance < 1e-10
+        assert c.distance < 1e-10 and c.mass[1] == pytest.approx(c.mass[0], rel=1e-12) and "differ" not in str(c)
+    # an interface that lies elsewhere in the new cells: the weights differ, and the answer says so
+    old, new = pair(a, b)
+    c = carry_field(old, f(old.points), new, "mass", (halves(old), halves(new)))
+    assert abs(c.mass[1] / c.mass[0] - 1) > 1e-3 and "the weights of the two meshes differ by" in str(c)
 
 
 @pytest.mark.parametrize(("element", "sizes"), [("T3", (8, 16, 32)), ("Q4", (8, 16, 32)), ("T6", (4, 8, 16)), ("T4", (3, 5, 8))])
@@ -114,7 +131,7 @@ def test_cf5_to_and_fro() -> None:
 
 
 def test_cf6_momentum_and_energy() -> None:
-    old, new = pair("T6", "T6", 9)
+    old, new = aligned("T6", "T6")
     rho = halves(old), halves(new)
     X = old.points
     v = np.column_stack([1.0 - 2 * X[:, 1], 0.5 + 2 * X[:, 0]]) + 0.4 * np.column_stack([np.sin(9 * X[:, 1]), np.cos(8 * X[:, 0])])
@@ -126,7 +143,6 @@ def test_cf6_momentum_and_energy() -> None:
         print(way, "momentum", p, "moment of momentum", turn[1] / turn[0] - 1, "kinetic energy", energy, "distance", c.distance)
         if way == "mass":
             assert p < 1e-11 and abs(turn[1] / turn[0] - 1) < 1e-11 and energy < 1e-6
-            assert abs(energy) < 1e-3
 
 
 def test_cf7_cells() -> None:

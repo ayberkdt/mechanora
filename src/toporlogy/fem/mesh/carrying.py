@@ -51,7 +51,9 @@ class CarriedField:
     """``values`` on the new mesh; the rest is (before, after), one number for each component: ``integral`` ∫ w u,
     ``moment`` ∫ w x u (dim, components), ``square`` ∫ w u² (twice the kinetic energy for a velocity and w = ρ),
     ``low`` and ``high`` of the nodal (cell) values; ``distance``: √(∫ w (new − old)²) over √(∫ w old²), all
-    components together; ``outside``: points of the new mesh that lie beside the old one."""
+    components together; ``outside``: points of the new mesh that lie beside the old one; ``mass``: ∫ w on both meshes.
+    Where these differ, because an interface or a curved border lies elsewhere in the new cells, no field can keep both
+    ∫ w u and a constant u: "mass" keeps the integral and changes the constant."""
 
     values: np.ndarray
     way: str
@@ -62,13 +64,16 @@ class CarriedField:
     high: tuple[np.ndarray, np.ndarray]
     distance: float
     outside: int
+    mass: tuple[float, float]
 
     def __str__(self) -> str:
         def pair(a: tuple[np.ndarray, np.ndarray]) -> str:
             one, two = (np.array2string(np.atleast_1d(v), precision=6, separator=", ") for v in a)
             return f"{one} -> {two}"
+        off = self.mass[1] / self.mass[0] - 1.0
         return (f"carried by {self.way}: integral {pair(self.integral)}; square {pair(self.square)}; lowest "
-                f"{pair(self.low)}; highest {pair(self.high)}; distance {self.distance:.3g}")
+                f"{pair(self.low)}; highest {pair(self.high)}; distance {self.distance:.3g}"
+                + (f"; the weights of the two meshes differ by {off:.2g}" if abs(off) > 1e-9 else ""))
 
 
 class _On:
@@ -164,7 +169,7 @@ def carry_field(old: Mesh, u: Any, new: Mesh, way: str = "mass", weight: tuple[A
     all_ = max(float(np.einsum("eq,eqc->", has.dV, seen ** 2)), 1e-300)
     return CarriedField(V[:, 0] if flat else V, way, (before[0], after[0]), (before[1], after[1]),
                         (before[2], after[2]), (U.min(axis=0), V.min(axis=0)), (U.max(axis=0), V.max(axis=0)),
-                        math.sqrt(off / all_), outside)
+                        math.sqrt(off / all_), outside, (float(had.dV.sum()), float(has.dV.sum())))
 
 
 def _middle(had: _On) -> np.ndarray:
@@ -211,7 +216,7 @@ def carry_cells(old: Mesh, values: Any, new: Mesh, weight: tuple[Any, Any] | Non
     all_ = max(float(np.einsum("eq,eqc->", has.dV, seen ** 2)), 1e-300)
     return CarriedField(V[:, 0] if flat else V, "cells", (before[0], after[0]), (before[1], after[1]),
                         (before[2], after[2]), (U.min(axis=0), V.min(axis=0)), (U.max(axis=0), V.max(axis=0)),
-                        math.sqrt(off / all_), outside)
+                        math.sqrt(off / all_), outside, (float(had.dV.sum()), float(has.dV.sum())))
 
 
 def carry_forces(old: Mesh, f: Any, new: Mesh) -> np.ndarray:
