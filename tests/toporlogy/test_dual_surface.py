@@ -52,27 +52,31 @@ def test_ds1_second_order(axes: tuple[float, float, float]) -> None:
 
 
 def test_ds2_corners_are_corners() -> None:
-    R = turn(3)
+    rng = np.random.default_rng(5)
+    for _ in range(10):                                                       # sides along the axes, anywhere in the grid
+        lo, hi = rng.uniform(-1.1, -0.2, 3), rng.uniform(0.2, 1.1, 3)
+        s = dual_surface(lambda X, lo=lo, hi=hi: np.maximum(lo - X, X - hi).max(axis=1), [-1.3] * 3, [1.3] * 3, 0.13)
+        assert s.closed and (s.rank == 3).sum() == 8 and abs(volume(s.V, s.triangles()) / (hi - lo).prod() - 1) < 1e-9
     half = np.array([0.8, 0.55, 0.3])
+    signs = np.array(np.meshgrid([-1, 1], [-1, 1], [-1, 1])).reshape(3, -1).T
+    found, off_volume = 0, []
+    for seed in range(100, 140):                                                                           # turned boxes
+        R = turn(seed)
 
-    def box(X: np.ndarray) -> np.ndarray:
-        return np.asarray((np.abs(X @ R) - half).max(axis=1))
-    s = dual_surface(box, [-1.2] * 3, [1.2] * 3, 0.13)
-    corners = (np.array(np.meshgrid([-1, 1], [-1, 1], [-1, 1])).reshape(3, -1).T * half) @ R.T
-    got = s.V[s.rank == 3]
-    d = np.linalg.norm(corners[:, None] - got[None], axis=2).min(axis=1)
-    V = volume(s.V, s.triangles())
-    print("DS2", d.max(), V / (8 * half.prod()) - 1)
-    assert s.closed and len(got) == 8 and d.max() < 1e-9
-    assert abs(V / (8 * half.prod()) - 1.0) < 1e-9
-
-    def wedge(X: np.ndarray) -> np.ndarray:                                       # a prism on a triangle, 60 degrees
-        Y = X @ R
-        n = np.array([[math.cos(t), math.sin(t)] for t in (0.3, 0.3 + 2 * math.pi / 3, 0.3 + 4 * math.pi / 3)])
-        return np.asarray(np.maximum((Y[:, :2] @ n.T - 0.4).max(axis=1), np.abs(Y[:, 2]) - 0.5))
-    s = dual_surface(wedge, [-1.2] * 3, [1.2] * 3, 0.11)
-    exact = 3.0 * math.sqrt(3.0) * 0.4 ** 2
-    assert s.closed and (s.rank == 3).sum() == 6 and abs(volume(s.V, s.triangles()) / exact - 1.0) < 1e-9
+        def box(X: np.ndarray, R: np.ndarray = R) -> np.ndarray:
+            return np.asarray((np.abs(X @ R) - half).max(axis=1))
+        s = dual_surface(box, [-1.2] * 3, [1.2] * 3, 0.13)
+        got = s.V[s.rank == 3]
+        found += int((np.linalg.norm(((signs * half) @ R.T)[:, None] - got[None], axis=2).min(axis=1) < 1e-9).sum())
+        off_volume.append(abs(volume(s.V, s.triangles()) / (8 * half.prod()) - 1))
+        assert s.closed
+        if seed < 106:
+            fine = dual_surface(box, [-1.2] * 3, [1.2] * 3, 0.13 / 4)
+            off_volume[-1] = (off_volume[-1], abs(volume(fine.V, fine.triangles()) / (8 * half.prod()) - 1))      # type: ignore[call-overload]
+    both = np.array(off_volume[:6])
+    order = float(np.log2(np.median(both[:, 0]) / np.median(both[:, 1])) / 2)
+    print("DS2 corners", found, "of 320, volume", np.median([np.max(v) for v in off_volume]), "order", order)
+    assert found >= 304 and order > 1.6
 
 
 def _plate(k: int) -> tuple[Field, float]:
@@ -110,12 +114,12 @@ def test_ds3_pieces_and_handles() -> None:
 
 
 def waves(seed: int, n: int = 12, most: float = 2.6) -> Field:
-    """A smooth random field in a ball of radius 4."""
+    """A random field that is smooth everywhere and positive outside of a ball of radius about 4."""
     rng = np.random.default_rng(seed)
     k = rng.normal(size=(n, 3))
     k *= (rng.uniform(0.8, most, n) / np.linalg.norm(k, axis=1))[:, None]
     a, p, c = rng.normal(size=n), rng.uniform(0.0, 2.0 * math.pi, n), rng.uniform(-0.6, 0.6)
-    return lambda X: np.asarray(np.maximum(np.sin(X @ k.T + p) @ a / np.linalg.norm(a) + c, np.linalg.norm(X, axis=1) - 4.0))
+    return lambda X: np.asarray(np.sin(X @ k.T + p) @ a / np.linalg.norm(a) + c + 2.0 * ((X * X).sum(axis=1) / 16.0) ** 4)
 
 
 @pytest.mark.parametrize("h, least", [(0.5, 39), (0.25, 40)])

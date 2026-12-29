@@ -45,45 +45,63 @@ def _beside(Q: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return (other // 4).reshape(m, 4), (other % 4).reshape(m, 4)
 
 
-@cite("loop_schaefer_2008", note="poles of the approximate patches; from memory")
+@cite("loop_schaefer_2008", note="inner poles of the approximate patches; from memory")
+@cite("loop_schaefer_ni_castano_2009",
+      note="poles beside the corners from the tangents of the limit surface; from memory")
 @cite("catmull_clark_1978", note="limit point; from memory")
 def patch_operator(Q: np.ndarray, n: int) -> sp.csr_matrix:
     """(16 m, n): pole 4 u + v of quadrilateral q from the points of the net.
 
     The inner pole beside a corner with k quadrilaterals is (k v + 2 e₁ + 2 e₂ + f) / (k + 5), v the corner, e its
-    neighbours in the quadrilateral and f the point across. A pole on a side is the mean of the inner poles on both
-    sides of it, and a pole at a corner the mean of the inner poles around it, which is the limit point."""
+    neighbours in the quadrilateral and f the point across; the pole at the corner is the mean of the inner poles around
+    it, which is the limit point of Catmull and Clark. The pole on a side beside a corner is the limit point and two
+    ninths to a third of the limit tangent along that side: all tangents of a corner lie in one plane."""
     Q = np.asarray(Q, np.int64)
     m = len(Q)
     face, side = _beside(Q)
     k = np.bincount(Q.ravel(), minlength=n)
     if (k[Q] < 3).any():
         raise ValueError("a point with fewer than three quadrilaterals")
-    rows = np.arange(4 * m)
+    half = 4 * m                                                         # side i of quadrilateral q, from its corner i
+    rows, i, q = np.arange(half), np.tile(np.arange(4), m), np.repeat(np.arange(m), 4)
     K = k[Q].ravel().astype(float)
-    i = np.tile(np.arange(4), m)
-    q = np.repeat(np.arange(m), 4)
-    inner = sp.coo_matrix((np.concatenate([K, np.full(4 * m, 2.0), np.full(4 * m, 2.0),
-                                           np.ones(4 * m)]) / np.tile(K + 5, 4),
-                           (np.tile(rows, 4), np.concatenate([Q[q, (i + j) % 4] for j in (0, 1, 3, 2)]))), (4 * m,
-                                                                                                            n)).tocsr()
-    near = (inner + inner[(4 * face + (side +
-                                       1) % 4).ravel()]) * 0.5                         # on side i, beside its start
-    far = (inner[4 * q + (i + 1) % 4] + inner[(4 * face +
-                                               side).ravel()]) * 0.5                          # beside its end
-    mean = sp.coo_matrix((1.0 / K, (Q.ravel(), rows)), (n, 4 * m)).tocsr() @ inner
-    corner = mean[Q.ravel()]
+
+    def of_points(r: list[np.ndarray], c: list[np.ndarray], w: list[np.ndarray]) -> sp.csr_matrix:
+        return sp.coo_matrix((np.concatenate(w), (np.concatenate(r), np.concatenate(c))), (half, n)).tocsr()
+    inner = of_points([rows] * 4, [Q[q, (i + j) % 4] for j in (0, 1, 3, 2)],
+                      [w / (K + 5) for w in (K, np.full(half, 2.0), np.full(half, 2.0), np.ones(half))])
+    corner = (sp.coo_matrix((1.0 / K, (Q.ravel(), rows)), (n, half)).tocsr() @ inner)[Q.ravel()]
+    # around the corner from side to side: the next one starts where the quadrilateral across the side before begins
+    before = 4 * q + (i + 3) % 4
+    turn = (4 * face + side).ravel()[before]
+    c1, cp = np.cos(np.pi / K), np.cos(2.0 * np.pi / K)
+    sigma = 1.0 / np.sqrt(4.0 + c1 * c1)
+    size = (5.0 + cp + c1 * np.sqrt(18.0 + 2.0 * cp)) / 16.0                      # the second eigenvalue
+    r, c, w = [], [], []
+    at = rows
+    for j in range(int(K.max())):
+        on = np.flatnonzero(j < K)
+        h = at[on]
+        middle = (2.0 / K[on]) * (1.0 - sigma[on] * c1[on]) * np.cos(2.0 * np.pi * j / K[on])
+        centre = (2.0 / K[on]) * 2.0 * sigma[on] * np.cos((2.0 * j + 1.0) * np.pi / K[on])
+        for p in range(4):                                            # the points of the quadrilateral of this side
+            r.append(on)
+            c.append(Q[q[h], (i[h] + p) % 4])
+            w.append(centre / 4.0 + (middle / 2.0 if p < 2 else 0.0))
+        at = turn[at]
+    tangent = sp.diags(2.0 / 3.0 * size) @ of_points(r, c, w)
+    near = corner + tangent                                                                 # on side i beside its start
+    far = near[(4 * face + side).ravel()]                                                    # beside its end
     where = np.full((4, 4), -1)
-    blocks = [inner, near, far, corner]
-    for c in range(4):
-        where[_AT[c]] = c
-        a, b = np.array(_CORNER[c]), np.array(_CORNER[(c + 1) % 4])
-        where[tuple(a + (b - a) // 3)] = 4 + c
-        where[tuple(b + (a - b) // 3)] = 8 + c
-        where[_CORNER[c]] = 12 + c
-    whole = sp.vstack(blocks).tocsr()                                                # row 4 m · block + 4 q + corner
-    w = where.ravel()
-    take = (4 * m * (w // 4) + w % 4)[None] + 4 * np.arange(m)[:, None]
+    for v in range(4):
+        where[_AT[v]] = v
+        a, b = np.array(_CORNER[v]), np.array(_CORNER[(v + 1) % 4])
+        where[tuple(a + (b - a) // 3)] = 4 + v
+        where[tuple(b + (a - b) // 3)] = 8 + v
+        where[_CORNER[v]] = 12 + v
+    whole = sp.vstack([inner, near, far, corner]).tocsr()                            # row 4 m · block + 4 q + corner
+    o = where.ravel()
+    take = (half * (o // 4) + o % 4)[None] + 4 * np.arange(m)[:, None]
     return sp.csr_matrix(whole[take.ravel()])
 
 

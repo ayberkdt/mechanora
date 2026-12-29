@@ -6,8 +6,9 @@
 
 A mesh that was made from a drawing has its points on the faces of the drawing. Triangles in one plane are put
 together first. From such a piece and its neighbours, the largest first, the forms of :mod:`toporlogy.cad.fitting`
-are fitted, the simplest first; each takes all triangles that hang together with it, lie on it within ``tolerance``
-and do not lean out of it by more than ``lean``, is fitted again to all of them, and so on until nothing changes. A
+are fitted; each takes all triangles that hang together with it, lie on it within ``tolerance`` and do not lean out of
+it by more than ``lean``, is fitted again to all of them, and so on until nothing changes. The simple forms are looked
+for everywhere before the others, but a strip of a cone that a cylinder fits is left to the cone, which takes more. A
 curved form needs at least ``least`` pieces that are not in one plane: three strips beside each other, seen from the
 end, have four corners, and four corners that lie like those of a trapezium are on a circle whatever the surface is.
 Tangent faces, a plane that runs into a rounding, are parted by the distance and not by an edge. Pieces that no curved
@@ -15,6 +16,7 @@ form takes are planes if their border is sharp or if they are much wider than th
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -24,6 +26,7 @@ from scipy.sparse.csgraph import connected_components
 from toporlogy.cad.fitting import ORDER, distance_to, fitted
 from toporlogy.cad.model import SurfaceForm
 
+_POINTS = {"sphere": 10, "cylinder": 10, "cone": 12, "torus": 21}                # to be more than the numbers of a form
 __all__ = ["FacesInTriangles", "TriangleFace", "faces_in_triangles"]
 
 
@@ -101,10 +104,10 @@ def _bends_twice(N: np.ndarray, area: np.ndarray) -> bool:
 
 
 def faces_in_triangles(V: np.ndarray, F: np.ndarray, tolerance: float, lean: float = 8.0, least: int = 4,
-                       kinds: tuple[str, ...] = ORDER, sharp: float = 40.0, tries: int = 300) -> FacesInTriangles:
+                       kinds: tuple[str, ...] = ORDER, sharp: float = 40.0, tries: int = 60) -> FacesInTriangles:
     """The faces by formula in a mesh of triangles with common points. ``lean`` in degrees: between a triangle and the
     form at its middle. ``sharp`` in degrees: edges that bend more than this are borders between faces. ``tries``: how
-    many places are looked at before the rest is called free."""
+    many places in a row may give nothing before the rest is called free."""
     V, F = np.asarray(V, float), np.asarray(F, np.int64)
     if not tolerance > 0.0:
         raise ValueError("tolerance: a positive length")
@@ -140,6 +143,9 @@ def faces_in_triangles(V: np.ndarray, F: np.ndarray, tolerance: float, lean: flo
         d = np.zeros((len(V), 3))
         np.add.at(d, F[T].ravel(), np.repeat(cross[T], 3, axis=0))
         try:
+            if kind != "sphere" and fitted(kind, V[at], d[at], True).worst > max(
+                    2.0 * tolerance, 1e-3 * float(np.ptp(V[at], axis=0).max())):
+                return None
             f = fitted(kind, V[at], d[at])
         except ValueError:
             return None
@@ -147,6 +153,34 @@ def faces_in_triangles(V: np.ndarray, F: np.ndarray, tolerance: float, lean: flo
         if q.kind == "cone" and not 0.01 < float(q.angle or 0.0) < 1.55 or (q.radius or 0.0) > 100.0 * whole:
             return None                                                                   # nearly a plane or a cylinder
         return q if f.worst <= tolerance else None
+
+    def ends(form: SurfaceForm, T: np.ndarray) -> bool:
+        """The region ends where the surface turns to something else, not where it drifts away from the form."""
+        inside = np.zeros(m, bool)
+        inside[T] = True
+        out = G[T].tocoo()
+        beyond = ~inside[out.col]
+        t, u = T[out.row[beyond]], out.col[beyond]
+        if not len(u):
+            return True
+        far = np.abs(distance_to(form, V[F[u]].reshape(-1, 3))).reshape(-1, 3).max(axis=1)
+        real = (of[u] >= 0) | (far > 6.0 * tolerance) | (np.einsum("ij,ij->i", N[t], N[u]) < np.cos(np.radians(sharp)))
+        off = far > tolerance                                     # the others lie on the form and are only crooked
+        return bool(real[off].mean() >= 0.7) if off.any() else True
+
+    def proven(form: SurfaceForm, T: np.ndarray) -> bool:
+        """Every surface looks like a ball, a cylinder or a ring from near: the region has to turn far enough that
+        another one would have left the tolerance."""
+        c = N[T].T @ area[T]
+        turn = float(np.arccos(np.clip((N[T] @ (c / max(np.linalg.norm(c), 1e-300))).min(), -1.0, 1.0)))
+        r = min([v for v in (form.radius, form.minor) if v] or [float(np.ptp(V[np.unique(F[T])], axis=0).max())])
+        return r * (2.0 * turn) ** 3 >= 200.0 * tolerance
+
+    def flat_anyway(T: np.ndarray) -> SurfaceForm | None:
+        at = np.unique(F[T])
+        c = cross[T].sum(axis=0)
+        form = fitted("plane", V[at], np.broadcast_to(c / max(np.linalg.norm(c), 1e-300), (len(at), 3))).form
+        return form if float(np.abs(distance_to(form, V[at])).max()) <= tolerance else None
 
     def take(form: SurfaceForm, T: np.ndarray) -> None:
         of[T] = len(faces)
@@ -171,50 +205,76 @@ def faces_in_triangles(V: np.ndarray, F: np.ndarray, tolerance: float, lean: flo
             else:
                 form = SurfaceForm("plane", (float(o[0]), float(o[1]), float(o[2])), (float(c[0]), float(c[1]),
                                                                                       float(c[2])))
-            if float(np.abs(distance_to(form, at)).max()) <= tolerance:
+            for _ in range(8):                                 # points that are moved a little break a plane to pieces
+                new = piece(form, int(T[0]))
+                better = flat_anyway(new) if len(new) > len(T) and len(np.unique(F[new])) >= 6 else None
+                if better is None:
+                    break
+                form, T = better, new
+            if float(np.abs(distance_to(form, V[np.unique(F[T])])).max()) <= tolerance:
                 take(form, T)
+    def grown(kind: str, starts: Sequence[np.ndarray], seed: int) -> tuple[SurfaceForm, np.ndarray] | None:
+        """The form that is fitted to the first of some sets of triangles that it fits, and what it takes in the end."""
+        form, T = None, np.zeros(0, np.int64)
+        for T in starts:
+            if kind in ("cylinder", "cone") and _bends_twice(N[T], area[T]):
+                continue
+            form = fit(kind, T)
+            if form is not None:
+                break
+        for _ in range(12):
+            if form is None:
+                return None
+            new = piece(form, seed)
+            if len(new) == len(T) and np.array_equal(new, T):
+                break
+            T, form = new, fit(kind, new) if len(np.unique(flat[new])) >= least else None
+        if form is None or len(np.unique(flat[T])) < least or len(np.unique(F[T])) < _POINTS[kind]:
+            return None
+        level = flat_anyway(T)
+        return (level, T) if level is not None else (form, T) if proven(form, T) and ends(form, T) else None
+
+    def around(g: int) -> list[np.ndarray]:
+        """A flat piece with its free neighbours, and theirs, until there is enough to fit something to; and the same
+        with two and four times as many rounds, since a narrow strip of a cone says little about it."""
+        ring, enough, out = np.array([g]), 0, []
+        for k in range(1, 25):
+            near = np.unique(beside[ring].indices)
+            wider = np.union1d(ring, near[[of[members[k][0]] < 0 for k in near.tolist()]])
+            if not enough and len(wider) > least and len(np.unique(F[np.concatenate([members[k]
+                                                                                     for k in wider.tolist()])])) >= 10:
+                enough = k
+            grew = len(wider) > len(ring)
+            ring = wider
+            if enough and k in (enough, 2 * enough, 4 * enough) or not grew:
+                out.append(ring)
+            if not grew or enough and k == 4 * enough:
+                break
+        return out[::-1]
     planes(True)
-    for kind in [k for k in kinds
-                 if k != "plane"]:                          # the simple ones everywhere before the others
-        found, left = True, tries
+    curved = [k for k in kinds if k != "plane"]
+    for i, kind in enumerate(curved):                                    # the simple ones everywhere before the others
+        found, left, seen = True, tries, np.zeros(n, bool)
         while found and left > 0:
-            found, seen = False, np.zeros(n,
-                                          bool)                            # places where the search has failed already
+            found = False
             for g in np.argsort(-of_flat, kind="stable").tolist():
                 seed = int(members[g][0])
-                if of[seed] >= 0 or left <= 0 or seen[g]:
+                if of[seed] >= 0 or left <= 0 or seen[g]:                       # seen: the search failed here already
                     continue
-                ring = np.array([g])
-                for _ in range(6):
-                    near = np.unique(beside[ring].indices)
-                    ring = np.union1d(ring, near[[of[members[k][0]] < 0 for k in near.tolist()]])
-                    if len(ring) > least and len(np.unique(F[np.concatenate([members[k]
-                                                                             for k in ring.tolist()])])) >= 10:
-                        break
+                rings = around(g)
+                ring = rings[-1]
                 if len(ring) < least:
                     continue
                 left -= 1
                 turn = np.array([float(N[seed] @ N[members[k][0]]) for k in ring.tolist()])
-                form, T = None, np.zeros(0, np.int64)
-                for some in (ring, ring[np.argsort(-turn)[:least]]):
-                    T = np.concatenate([members[k] for k in some.tolist()])
-                    if kind in ("cylinder", "cone") and _bends_twice(N[T], area[T]):
-                        continue
-                    form = fit(kind, T)
-                    if form is not None:
-                        break
-                for _ in range(12):
-                    if form is None:
-                        break
-                    new = piece(form, seed)
-                    if len(new) == len(T) and np.array_equal(new, T):
-                        break
-                    T, form = new, fit(kind, new) if len(np.unique(flat[new])) >= least else None
-                if form is not None and len(np.unique(flat[T])) >= least:
-                    take(form, T)
-                    found = True
-                    seen[:] = False
-                else:
+                got = grown(kind, [np.concatenate([members[k] for k in some.tolist()])
+                                   for some in (*rings, ring[np.argsort(-turn)[:least]])], seed)
+                own = float(area[got[1]].sum()) if got else 0.0
+                more = [grown(k, [got[1]], seed) for k in curved[i + 1:]] if got and got[0].kind != "plane" else []
+                if got and all(q is None or area[q[1]].sum() <= 1.25 * own for q in more):
+                    take(*got)
+                    found, seen[:], left = True, False, tries
+                else:                                                 # nothing, or a part of a form that comes later
                     seen[ring] = True
     planes(False)
     order = sorted(range(len(faces)), key=lambda i: -float(area[faces[i].triangles].sum()))

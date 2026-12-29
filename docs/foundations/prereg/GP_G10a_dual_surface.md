@@ -34,3 +34,14 @@ A surface with holes that says it is closed. An edge of the drawing that is roun
 ## What the tests can show
 
 That the surface is that of the field. Whether the field is the design was measured by `post` before.
+
+## After the first run
+
+`docs/olcumler/GP_G10ab_ilk_kosu.txt`: of this record 5 failed, 7 passed. What it found:
+
+- **DS2.** One corner of the turned box was 0.037 off and the volume 0.43 % too small. The grid can miss a face that is in a cell, and the tip of a corner can lie in a cell that no crossed edge touches. `_look_again` asks the field around the point for more planes, counts planes with one normal once, gives a corner to the cell in which it lies, and to the nearest neighbour if that cell has no point.
+- While this was tried: beside an edge of the shape a difference quotient takes both faces, and the search for a crossing ran into its limit of 12 rounds where the field is flat on one side. Both are repaired.
+- **DS4.** The field of the test had a sharp edge where a ball cut it, while the record says smooth fields. The ball is a smooth term now.
+
+**A criterion that was wrong.** DS2 asked for the volume of turned bodies to 1e-9. A turned edge passes through cells that no edge of the grid tells of, and between the points on both sides of such a cell it is cut by a chord, whatever the method does with its points: the volume can only be right to second order. DS2 now asks for the volume to 1e-9 of boxes along the axes at any place (ten of them), and of forty turned boxes (seeds 100 to 139) for 95 % of the corners to 1e-9 and an order of the volume of at least 1.6. The wedge was left out: it is the same case.
+

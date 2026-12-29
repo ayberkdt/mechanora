@@ -76,9 +76,13 @@ def _tuple(v: np.ndarray) -> tuple[float, float, float]:
 
 
 def _solve(start: np.ndarray, build: Callable[[np.ndarray], SurfaceForm], P: np.ndarray, scale: float) -> SurfaceForm:
+    end = _END[-1]
     r = least_squares(lambda x: distance_to(build(x), P) / scale, start, method="lm" if len(P) >= len(start) else "trf",
-                      xtol=1e-15, ftol=1e-15, gtol=1e-15, max_nfev=400)
+                      xtol=end, ftol=end, gtol=end, max_nfev=400 if end < 1e-9 else 60)
     return build(r.x)
+
+
+_END = [1e-15]                                                         # where the iterations end; a look needs less
 
 
 @cite("pottmann_randrup_1998", note="the axis of a surface of revolution from the lines along its normals")
@@ -106,9 +110,10 @@ def _circle(x: np.ndarray, y: np.ndarray) -> tuple[float, float, float]:
     return float(c[0]), float(c[1]), math.sqrt(max(float(c[2] + c[0] ** 2 + c[1] ** 2), 0.0))
 
 
-def fitted(kind: str, points: Any, normals: Any) -> FittedForm:
+def fitted(kind: str, points: Any, normals: Any, look: bool = False) -> FittedForm:
     """The surface of a kind that is nearest to the points; ``normals``: directions across the surface there, either way
-    round. :class:`ValueError` when the points do not fix one (a cylinder through points on a line)."""
+    round. :class:`ValueError` when the points do not fix one (a cylinder through points on a line). ``look``: a few
+    digits are enough, for less time."""
     P, N = np.asarray(points, float), np.asarray(normals, float)
     if kind not in ORDER:
         raise ValueError(f"kind: one of {', '.join(ORDER)}")
@@ -118,10 +123,13 @@ def fitted(kind: str, points: Any, normals: Any) -> FittedForm:
     mid = P.mean(axis=0)
     X = P - mid
     scale = max(float(np.abs(X).max()), 1e-300)
+    _END.append(1e-6 if look else 1e-15)
     try:
         form = _FIT[kind](X, N, scale)
     except np.linalg.LinAlgError as e:
         raise ValueError(f"these points fix no {kind}") from e
+    finally:
+        _END.pop()
     d = distance_to(form, X)
     o = np.asarray(form.origin, float) + mid
     if form.kind == "cylinder":                                                 # the point of the axis beside the mean
@@ -165,6 +173,27 @@ def _cylinder(X: np.ndarray, N: np.ndarray, scale: float) -> SurfaceForm:
 
 
 def _cone(X: np.ndarray, N: np.ndarray, scale: float) -> SurfaceForm:
+    """From two starts, the better one: the tip where the tangent planes meet, and for a narrow strip, whose tangent
+    planes say little about it, the cylinder through the points with the slope that their distances have along it."""
+    out: list[tuple[float, SurfaceForm]] = []
+    for start in (_tip_of_planes, _tapered):
+        try:
+            tip, a, w = start(X, N, scale)
+        except (ValueError, np.linalg.LinAlgError):
+            continue
+
+        def build(p: np.ndarray, a: np.ndarray = a) -> SurfaceForm:
+            return SurfaceForm("cone", _tuple(p[:3]), _tuple(_turned(a, p[3], p[4])), angle=float(p[5]))
+        form = _solve(np.array([*tip, 0.0, 0.0, w]), build, X, scale)
+        out.append((float(np.abs(distance_to(form, X)).max()), form))
+        if out[-1][0] < 1e-9 * scale:
+            break
+    if not out:
+        raise ValueError("these points fix no cone")
+    return min(out, key=lambda q: q[0])[1]
+
+
+def _tip_of_planes(X: np.ndarray, N: np.ndarray, scale: float) -> tuple[np.ndarray, np.ndarray, float]:
     tip = np.linalg.lstsq(N, np.einsum("ij,ij->i", N, X), rcond=None)[0]
     lines = X - tip
     e = lines / np.maximum(np.linalg.norm(lines, axis=1, keepdims=True), 1e-300)
@@ -174,11 +203,19 @@ def _cone(X: np.ndarray, N: np.ndarray, scale: float) -> SurfaceForm:
     a = a if float(m @ a) >= 0.0 else -a
     w = math.acos(min(1.0, max(-1.0, float((e @ a).mean()))))
     if not 1e-6 < w < 0.5 * math.pi - 1e-6 or float(np.linalg.norm(tip)) > 1e5 * scale:
-        raise ValueError("these points fix no cone")
+        raise ValueError("these planes meet in no tip")
+    return tip, a, w
 
-    def build(p: np.ndarray) -> SurfaceForm:
-        return SurfaceForm("cone", _tuple(p[:3]), _tuple(_turned(a, p[3], p[4])), angle=float(p[5]))
-    return _solve(np.array([*tip, 0.0, 0.0, w]), build, X, scale)
+
+def _tapered(X: np.ndarray, N: np.ndarray, scale: float) -> tuple[np.ndarray, np.ndarray, float]:
+    c = _cylinder(X, N, scale)
+    a, r = np.asarray(c.axis, float), float(c.radius or 0.0)
+    z = (X - np.asarray(c.origin, float)) @ a
+    z0 = float(z.mean())
+    slope = float(np.linalg.lstsq(np.c_[z - z0, np.ones(len(z))], distance_to(c, X), rcond=None)[0][0])
+    slope = slope if abs(slope) > 1e-3 else 1e-3
+    a = a if slope > 0.0 else -a                                                         # from the tip to the wide end
+    return np.asarray(c.origin, float) + z0 * np.asarray(c.axis, float) - a * r / abs(slope), a, math.atan(abs(slope))
 
 
 def _ring(X: np.ndarray, N: np.ndarray, scale: float) -> SurfaceForm:

@@ -174,16 +174,13 @@ def test_sp4_sp5_the_faces_of_the_drawing_come_back(noise: float) -> None:
 
 
 @cad_test
+@pytest.mark.slow
 def test_sp6_what_is_not_there_is_not_found() -> None:
     shares = []
     for seed in range(200, 210):
         phi = waves(seed, most=1.6)
-        s = evened(dual_surface(lambda X, phi=phi: np.maximum(phi(X), -9.0), [-4.6] * 3, [4.6] * 3, 0.25), phi, 5)
-        T = s.triangles()
-        P = s.V[T]
-        inner = np.linalg.norm(P.mean(axis=1), axis=1) < 3.8                                 # the ball around it is one
-        F = T[inner]
-        shares.append(faces_in_triangles(s.V, F, 1e-4 * 8.0).share)
+        s = evened(dual_surface(phi, [-4.6] * 3, [4.6] * 3, 0.25), phi, 5)
+        shares.append(faces_in_triangles(s.V, s.triangles(), 1e-4 * 8.0).share)
     print("SP6", np.round(shares, 4))
     assert max(shares) <= 0.05
 

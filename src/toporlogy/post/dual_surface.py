@@ -10,7 +10,9 @@ surface in it (the pieces are those of marching cubes, the undecided faces are d
 field, Nielson and Hamann 1991, so that both cells beside a face decide alike). The point is the one nearest to the
 tangent planes at the crossings, in the sense of least squares (Ju, Losasso, Schaefer and Warren 2002, dual
 contouring): on an edge or in a corner of the shape it lies on that edge or corner, which triangles between crossings
-cut off. ``rank`` says what a point is: 1 on a smooth piece, 2 on an edge, 3 in a corner.
+cut off. Where the planes in a cell differ, the field is asked again around the point, so that a face of the shape that
+no edge of the grid meets in this cell is not overlooked. ``rank`` says what a point is: 1 on a smooth piece, 2 on an
+edge, 3 in a corner.
 
 The crossings are found on φ itself and not between grid values, so the points are good to second order in the size of
 the cells even where φ is no distance. Where the surface would touch itself in an edge, the face between the two cells
@@ -123,17 +125,23 @@ def _pieces(signs: int, faces: int) -> list[int]:
 
 
 def _crossings(phi: Field, A: np.ndarray, B: np.ndarray, fa: np.ndarray, fb: np.ndarray, rounds: int) -> np.ndarray:
-    """Points of φ = 0 on the segments AB, by the method of Illinois."""
-    ta, tb = np.zeros(len(A)), np.ones(len(A))
-    ga, gb = fa.copy(), fb.copy()
-    t = ta
-    for _ in range(rounds):
-        t = np.clip(tb - gb * (tb - ta) / np.where(gb == ga, 1.0, gb - ga), np.minimum(ta, tb), np.maximum(ta, tb))
-        g = phi(A + t[:, None] * (B - A))
-        keep = g * gb < 0                                                         # the root is between t and tb
-        ta, ga = np.where(keep, tb, ta), np.where(keep, gb, 0.5 * ga)
-        tb, gb = t, g
-        if np.abs(gb).max(initial=0.0) == 0.0:
+    """Points of φ = 0 on the segments AB: the method of Illinois, and every third time the middle, since beside an edge
+    of the shape the field is flat on one side and steep on the other. ``rounds`` for those that need them all."""
+    ta, tb, ga, gb = np.zeros(len(A)), np.ones(len(A)), fa.copy(), fb.copy()
+    t = np.where(np.abs(ga) < np.abs(gb), ta, tb)
+    end = 1e-13 * np.maximum(np.abs(fa), np.abs(fb))
+    on = np.arange(len(A))
+    for k in range(rounds):
+        a, b, u, v = ta[on], tb[on], ga[on], gb[on]
+        c = b - v * (b - a) / np.where(u == v, 1.0, v - u) if k % 3 != 2 else 0.5 * (a + b)
+        c = np.clip(c, np.minimum(a, b), np.maximum(a, b))
+        g = phi(A[on] + c[:, None] * (B[on] - A[on]))
+        t[on] = c
+        beyond = g * v < 0.0                                                               # the root is between c and b
+        ta[on], ga[on] = np.where(beyond, b, a), np.where(beyond, v, 0.5 * u if k % 3 != 2 else u)
+        tb[on], gb[on] = c, g
+        on = on[(np.abs(g) > end[on]) & (np.abs(ta[on] - tb[on]) > 1e-15)]
+        if not len(on):
             break
     return np.asarray(A + t[:, None] * (B - A))
 
@@ -143,10 +151,23 @@ def _normals(phi: Field, P: np.ndarray, step: float) -> np.ndarray:
     return np.asarray(G / np.maximum(np.linalg.norm(G, axis=1, keepdims=True), 1e-300))
 
 
+def _sure_normals(phi: Field, P: np.ndarray, step: float) -> tuple[np.ndarray, np.ndarray]:
+    """Normals, and whether the field has no bend within the step: beside an edge a difference takes both faces. Where
+    it has one, the normal is that of a hundredth of the step."""
+    up, down = (np.stack([phi(P + s * step * e) for e in np.eye(3)], axis=1) for s in (1.0, -1.0))
+    G = up - down
+    size = np.linalg.norm(G, axis=1, keepdims=True)
+    sure = (np.abs(up + down - 2.0 * phi(P)[:, None]) < 0.01 * size).all(axis=1)
+    N = G / np.maximum(size, 1e-300)
+    if not sure.all():
+        N[~sure] = _normals(phi, P[~sure], 0.01 * step)
+    return N, sure
+
+
 @cite("ju_2002", note="points by least squares of tangent planes; from memory")
 @cite("nielson_hamann_1991", note="the saddle of the bilinear field decides an undecided face; from memory")
 def dual_surface(phi: Field, lo: Sequence[float] | np.ndarray, hi: Sequence[float] | np.ndarray, size: float,
-                 sharp: float = 0.1, rounds: int = 12, chunk: int = 200_000) -> DualSurface:
+                 sharp: float = 0.1, rounds: int = 60, chunk: int = 200_000) -> DualSurface:
     """The surface φ = 0 in a box. ``size``: of the cells, made a little smaller so that they fill the box. ``sharp``:
     directions whose share in the tangent planes is below this part of the largest one are left to the mean of the
     crossings; 0 follows every bend, 1 gives rounded edges (surface nets). The surface has to stay inside the box."""
@@ -186,7 +207,7 @@ def dual_surface(phi: Field, lo: Sequence[float] | np.ndarray, hi: Sequence[floa
     P, C, axis, goes_out = (np.concatenate(v) for v in (points, start, axis_of, ids))
     if not len(P):
         raise ValueError("there is no surface in the box")
-    normal = _normals(phi, P, 1e-4 * float(h.min()))
+    normal, _ = _sure_normals(phi, P, 1e-4 * float(h.min()))
     # the four cells around every crossed edge, against the clock seen along the axis, and the edge in each of them
     turn = np.array([[-1, -1], [0, -1], [0, 0], [-1, 0]])
     cell = np.repeat(C[:, None], 4, axis=1)
@@ -206,10 +227,15 @@ def dual_surface(phi: Field, lo: Sequence[float] | np.ndarray, hi: Sequence[floa
     table, turned = _pieces_of_cells(np.stack([S[tuple((c3 + o).T)] for o in _CORNERS], axis=1), cells, c3, n)
     first = np.concatenate([[0], np.cumsum(table.max(axis=1) + 1)])
     vertex = first[at] + np.take_along_axis(table[at.ravel()], local.reshape(-1, 1), axis=1).reshape(at.shape)
-    V, rank = _least_squares(P, normal, vertex, int(first[-1]), sharp)
     home = np.repeat(np.arange(len(cells)), np.diff(first))
     low = a + c3[home] * h
-    V = np.clip(V, low, low + h)
+    owner, e = vertex.ravel(), np.repeat(np.arange(len(P)), 4)
+    planes = P[e], normal[e], owner
+    if sharp >= 1.0:
+        V, rank = _least_squares(*planes, len(home), sharp)
+        V = np.clip(V, low, low + h)
+    else:
+        V, rank = _look_again(phi, planes, low, h, home, sharp, (a, n, cells))
     Q = np.where(goes_out[:, None], vertex, vertex[:, ::-1])
     return DualSurface(V, Q, rank, float(h.max()), {**surface_topology(Q, len(V)), "faces turned": turned})
 
@@ -255,25 +281,117 @@ def _pieces_of_cells(value: np.ndarray, cells: np.ndarray, at: np.ndarray, n: np
     return table, int(done.sum()) // 2
 
 
-def _least_squares(P: np.ndarray, N: np.ndarray, vertex: np.ndarray, n: int, sharp: float
-                   ) -> tuple[np.ndarray, np.ndarray]:
-    """Points nearest to the planes of their crossings, from the mean of these, and how many directions they fix."""
-    where, e = vertex.ravel(), np.repeat(np.arange(len(P)), 4)
-    count = np.bincount(where, minlength=n)[:, None]
-    mean = np.stack([np.bincount(where, P[e, d], n) for d in range(3)], axis=1) / count
-    off = np.einsum("ij,ij->i", N[e], P[e] - mean[where])
+def _least_squares(P: np.ndarray, N: np.ndarray, owner: np.ndarray, n: int, sharp: float, most: int = 3,
+                   per_face: bool = False) -> tuple[np.ndarray, np.ndarray]:
+    """For each of ``n`` owners the point nearest to its planes (place P, normal N), starting from the mean of the
+    places, and how many directions the planes fix, ``most`` at the most. ``per_face``: planes with nearly the same
+    normal count as one together, so that a small face beside large ones is heard."""
+    w = _one_for_each_normal(N, owner, n) if per_face else np.ones(len(P))
+    count = np.bincount(owner, w, n)[:, None]
+    mean = np.stack([np.bincount(owner, w * P[:, d], n) for d in range(3)], axis=1) / count
+    off = w * np.einsum("ij,ij->i", N, P - mean[owner])
     A = np.zeros((n, 3, 3))
     r = np.zeros((n, 3))
     for i in range(3):
-        r[:, i] = np.bincount(where, N[e, i] * off, n)
+        r[:, i] = np.bincount(owner, N[:, i] * off, n)
         for j in range(3):
-            A[:, i, j] = np.bincount(where, N[e, i] * N[e, j], n)
-    w, U = np.linalg.eigh(A / count[:, None])
-    big = w > np.maximum(sharp * w[:, -1:], 1e-12)
+            A[:, i, j] = np.bincount(owner, w * N[:, i] * N[:, j], n)
+    e, U = np.linalg.eigh(A / count[:, None])
+    big = e > np.maximum(sharp * e[:, -1:], 1e-12)
     big[:, -1] = True
-    back = np.where(big, 1.0 / np.where(big, w, 1.0), 0.0)
+    big[:, :3 - most] = False
+    back = np.where(big, 1.0 / np.where(big, e, 1.0), 0.0)
     x = np.einsum("nij,nj,nkj,nk->ni", U, back, U, r / count)
     return mean + x, big.sum(axis=1)
+
+
+def _one_for_each_normal(N: np.ndarray, owner: np.ndarray, n: int, same: float = 0.97) -> np.ndarray:
+    order = np.argsort(owner, kind="stable")
+    number = np.bincount(owner, minlength=n)
+    start = np.concatenate([[0], np.cumsum(number)[:-1]])
+    at = np.arange(len(owner)) - start[owner[order]]
+    table = np.full((n, int(number.max(initial=1)), 3), np.nan)
+    table[owner[order], at] = N[order]
+    with np.errstate(invalid="ignore"):
+        like = np.nansum(np.einsum("nid,njd->nij", table, table) > same, axis=2)
+    out = np.empty(len(owner))
+    out[order] = 1.0 / np.maximum(like[owner[order], at], 1)
+    return out
+
+
+def _look_again(phi: Field, planes: tuple[np.ndarray, np.ndarray, np.ndarray], low: np.ndarray, h: np.ndarray,
+                home: np.ndarray, sharp: float, grid: tuple[np.ndarray, np.ndarray, np.ndarray]
+                ) -> tuple[np.ndarray, np.ndarray]:
+    """Points and ranks of cells, where a face may be in the cell that no edge of the grid meets.
+
+    Where the planes of a cell are not nearly one, the field is asked around the point, closer and closer, for more
+    planes. A corner that lies in another cell is given to that cell; if this has no point of its own, the nearest one
+    that knows of the corner takes it."""
+    P, N, owner = planes
+    single = np.bincount(home)[home] == 1
+    n, small = len(low), float(h.min())
+    V, rank = _least_squares(P, N, owner, n, sharp)
+    V = np.clip(V, low, low + h)
+    mean = np.stack([np.bincount(owner, N[:, d], n) for d in range(3)], axis=1)
+    mean /= np.maximum(np.linalg.norm(mean, axis=1, keepdims=True), 1e-300)
+    lean = np.ones(n)
+    np.minimum.at(lean, owner, np.einsum("ij,ij->i", N, mean[owner]))
+    pick = np.flatnonzero((lean < 0.97) & single)
+    if not len(pick):
+        return V, rank
+    number = np.full(n, -1)
+    number[pick] = np.arange(len(pick))
+    on = number[owner] >= 0
+    P, N, owner = P[on], N[on], number[owner[on]]
+    lo, m, step = low[pick], len(pick), 1e-4 * small
+    x, r = V[pick], rank[pick]
+    ways = np.concatenate([np.eye(3), -np.eye(3)])
+    tip, tip_rank = x, r
+    for reach in (0.35, 0.15, 0.06):
+        Y = np.concatenate([(c[:, None] + reach * ways[None] * h).reshape(-1, 3) for c in (x, tip)])
+        who = np.tile(np.repeat(np.arange(m), 6), 2)
+        for _ in range(3):
+            G = np.stack([phi(Y + step * e) - phi(Y - step * e) for e in np.eye(3)], axis=1) / (2.0 * step)
+            Y = Y - (phi(Y) / np.maximum((G * G).sum(axis=1), 1e-12))[:, None] * G
+        near = (np.abs(Y - lo[who] - 0.5 * h) <= 1.1 * h).all(axis=1) & (np.abs(phi(Y)) < 1e-6 * small)
+        Y, who = Y[near], who[near]
+        T, sure = _sure_normals(phi, Y, step)
+        P, N, owner = np.concatenate([P, Y[sure]]), np.concatenate([N, T[sure]]), np.concatenate([owner, who[sure]])
+        own = (np.abs(P - lo[owner] - 0.5 * h) <= 0.5 * h * (1 + 1e-9)).all(axis=1)
+        x, r = _in_the_cell(P[own], N[own], owner[own], lo, h, sharp)
+        tip, tip_rank = _least_squares(P, N, owner, m, sharp, per_face=True)
+        tip = np.clip(tip, lo - 0.6 * h, lo + 1.6 * h)
+    a, cut, cells = grid
+    V[pick], rank[pick] = x, r
+    single_of = np.full(len(cells), -1)                                                 # the point of a cell with one
+    single_of[home[single]] = np.flatnonzero(single)
+    exact = np.abs(phi(tip)) < 1e-6 * small
+    for kind in (2, 3):                                                           # places on edges first, then corners
+        good = np.flatnonzero(exact & (tip_rank == kind))
+        at = np.clip(np.floor((tip[good] - a) / h).astype(int), 0, cut - 1)
+        there = np.ravel_multi_index(tuple(at.T), tuple(cut))
+        order = np.lexsort((np.linalg.norm(tip[good] - lo[good] - 0.5 * h, axis=1), there))
+        first = order[np.unique(there[order], return_index=True)[1]]                                # one for each cell
+        good, there = good[first], there[first]
+        k = np.minimum(np.searchsorted(cells, there), len(cells) - 1)
+        empty = cells[k] != there
+        V[pick[good[empty]]], rank[pick[good[empty]]] = tip[good[empty]], kind
+        if kind == 3:
+            to = single_of[k[~empty]]
+            V[to[to >= 0]], rank[to[to >= 0]] = tip[good[~empty]][to >= 0], 3
+    return V, rank
+
+
+def _in_the_cell(P: np.ndarray, N: np.ndarray, owner: np.ndarray, lo: np.ndarray, h: np.ndarray, sharp: float
+                 ) -> tuple[np.ndarray, np.ndarray]:
+    """The corner if it is in the cell, otherwise the place on an edge, otherwise that on a face."""
+    x, r = _least_squares(P, N, owner, len(lo), sharp, per_face=True)
+    for most in (2, 1):
+        out = np.flatnonzero((np.abs(x - lo - 0.5 * h) > 0.5 * h * (1 + 1e-9)).any(axis=1) & (r > most))
+        if len(out):
+            y, _ = _least_squares(P, N, owner, len(lo), sharp, most, True)
+            x[out], r[out] = y[out], most
+    return np.clip(x, lo, lo + h), r
 
 
 def evened(s: DualSurface, phi: Field, rounds: int = 10, share: float = 0.5) -> DualSurface:

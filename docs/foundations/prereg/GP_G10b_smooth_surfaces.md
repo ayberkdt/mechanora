@@ -36,3 +36,13 @@ A gap between patches. A cylinder reported where the drawing has none.
 ## What the tests can show
 
 That patches are where the field is. The jumps of the tangent plane beside irregular points are there and are measured; this is no G1 surface everywhere.
+
+## After the first run
+
+`docs/olcumler/GP_G10ab_ilk_kosu.txt`: of this record 5 failed, 9 passed. What it found:
+
+- **SP2.** The patches of a corner with five and more quadrilaterals had no common tangent plane: the poles beside the corner were means of inner poles, which lie in a plane for three and four only. They come from the tangents of the limit surface now (Loop, Schaefer, Ni and Castaño 2009, from memory). The jumps along the edges fell by a half as well.
+- **SP5.** With points moved by 1e-5 of the size, planes were called rings of a radius of 970 and a cone was taken by nine cylinders.
+- **SP6.** 11 to 39 % of random smooth surfaces were called balls, cylinders or rings: near enough, every surface is one. A form has to turn far enough now that another surface would have left the tolerance, its region has to end where the surface turns to something else and not where it drifts away, a plane that fits is preferred, and a form that a more general one takes much further is left to that one. The cone has a second start for narrow strips.
+- SP6 ran on surfaces that a ball had cut; it runs on whole smooth surfaces now, as the record says.
+
