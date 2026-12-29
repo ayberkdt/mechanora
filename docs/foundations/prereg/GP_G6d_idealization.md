@@ -59,3 +59,20 @@ What changed: tubes are now solved harmonic by harmonic with Q9 in the section (
 The parts of seed 2 have been looked at and are no longer held back. **New**: 30 parts of the same families with seed 3, and 12 of the unseen families with seed 1000. Three of these had been computed with the old solids before that run was stopped; nobody looked at their numbers, and the file is gone. Limits as in the table above.
 
 Known before: training parts with the new solids: beams 94.6 % inside, shells 96.5 %; within 5 % 110 answers of beams and 253 of shells accepted, none wrong.
+
+## Second run
+
+`docs/olcumler/GP_G6d_ikinci_kosu.txt`, data `GP_G6d_held_back.json` (seed 3) and `GP_G6d_unseen.json` (seed 1000), all parts computed:
+
+| | answers | inside | rank correlation | within 2 % | within 5 % | within 10 % |
+|---|---|---|---|---|---|---|
+| beam, same families | 210 | 95.7 % | 0.78 | 45 accepted, 0 wrong | 89, 0 | 113, 0 |
+| shell, same families | 203 | 95.1 % | **0.36** (limit 0.4) | 125, 5 wrong, worst 2.6 % | 198, 0 | 202, 0 |
+| beam, never seen | 84 | 98.8 % | 0.67 | 27, 0 | 46, 0 | 58, 0 |
+| shell, never seen | 84 | 81.0 % | 0.25 | 42, 7 wrong, worst 4.5 % | 82, 1 wrong, 5.9 % | 84, 0 |
+
+IM2 and IM3 are met, **IM4 is missed for shells**. Of the unseen families the crosses and the boxes of two cells are off by up to 5.9 % under a pull, more than the doubt says. The cause is one term: walls that cross are counted twice where they do, and the volume that a middle surface has too much is the same share of the flexibility of a bar that is pulled. The weight for it can therefore not be below 1. The fit had 0.33, because no training part had more than 2.7 % of it.
+
+## Third registration
+
+The weight of "no wall" is 1 now, by that reasoning; all others stay. On the parts above, which are used up by this: shells inside 100 % and 97.6 %, rank correlation 0.43 and 0.43, no answer accepted that was wrong. **New parts**: 20 of the same families with seed 4 and 8 of the other four with seed 1001, computed after this commit, limits as before, and for the other four now the same as for the first ten.

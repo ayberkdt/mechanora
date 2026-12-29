@@ -50,8 +50,10 @@ BEAM = ("always", "held ends", "held torsion", "shear", "walls", "curved axis")
 SHELL = ("always", "joints", "narrow walls", "shear", "small radius", "no wall")
 CASES = 40
 WEIGHTS: dict[str, tuple[float, ...]] = {"beam": (0.01, 0.039, 1.1, 0.12, 0.35, 1.0),
-                                         "shell": (0.018, 0.32, 0.01, 1.3, 0.052, 0.33)}
-"""In the order of :data:`BEAM` and :data:`SHELL`. The weight of a curved axis is a guess: no part had one."""
+                                         "shell": (0.018, 0.32, 0.01, 1.3, 0.052, 1.0)}
+"""In the order of :data:`BEAM` and :data:`SHELL`. The weight of a curved axis is a guess: no part had one. That of "no
+wall" is no fit: a share of the volume that the walls have too much or too little is the same share of the flexibility
+of a bar that is pulled."""
 
 
 @dataclass(frozen=True)
