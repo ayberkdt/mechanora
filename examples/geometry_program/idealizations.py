@@ -3,7 +3,8 @@
     python examples/geometry_program/idealizations.py OUT.json SEED NUMBER [KNOWN.json]
 
 Parts are drawn by lot from ten families: bars, angles, channels, Z and I sections, hats, boxes, round tubes, plates with
-ribs, conical tubes. One end is held, the other takes a force of 100 N along each axis; the work of the three loads and
+ribs, conical tubes; with a seed from 1000 on from four others: T and cross sections, channels with lips, boxes of two
+cells. One end is held, the other takes a force of 100 N along each axis; the work of the three loads and
 four natural frequencies are compared. The solids are sections in T6 cells, pushed along the part or turned about its
 axis to T10 cells that are not larger than a wall is thick by much; for some parts cells of 0.7 times the size show what
 they are worth. With KNOWN.json, an earlier file of the same seed, its solids are taken and only the beams and shells
@@ -31,6 +32,8 @@ from toporlogy.workflow.idealize import Question, answer_by
 
 STEEL = Elastic(E=210e3, nu=0.3, rho=7.85e-9)
 FAMILIES = ("bar", "angle", "channel", "zed", "I section", "hat", "box", "round tube", "ribbed plate", "conical tube")
+OTHERS = ("tee", "cross", "lipped channel", "two cells")
+"""Families for seeds from 1000 on: the weights of the doubt have never seen them."""
 
 
 def section(kind: str, rng: Any) -> tuple[list[list[tuple[float, float]]], float]:
@@ -52,6 +55,19 @@ def section(kind: str, rng: Any) -> tuple[list[list[tuple[float, float]]], float
     if kind == "hat":
         f = 0.6 * b
         return [[(0, 0), (f, 0), (f, h - t), (f + b, h - t), (f + b, 0), (2 * f + b, 0), (2 * f + b, t), (f + b + t, t), (f + b + t, h), (f - t, h), (f - t, t), (0, t)]], t
+    if kind == "tee":
+        m = b / 2
+        return [[(0, 0), (b, 0), (b, t), (m + t / 2, t), (m + t / 2, h), (m - t / 2, h), (m - t / 2, t), (0, t)]], t
+    if kind == "cross":
+        m, n = b / 2, h / 2
+        return [[(m - t / 2, 0), (m + t / 2, 0), (m + t / 2, n - t / 2), (b, n - t / 2), (b, n + t / 2), (m + t / 2, n + t / 2), (m + t / 2, h), (m - t / 2, h),
+                 (m - t / 2, n + t / 2), (0, n + t / 2), (0, n - t / 2), (m - t / 2, n - t / 2)]], t
+    if kind == "lipped channel":
+        c = 0.35 * h
+        return [[(0, 0), (b, 0), (b, c), (b - t, c), (b - t, t), (t, t), (t, h - t), (b - t, h - t), (b - t, h - c), (b, h - c), (b, h), (0, h)]], t
+    if kind == "two cells":
+        m = 0.45 * b
+        return [[(0, 0), (b, 0), (b, h), (0, h)], [(t, t), (m, t), (m, h - t), (t, h - t)], [(m + t, t), (b - t, t), (b - t, h - t), (m + t, h - t)]], t
     if kind == "box":
         return [[(0, 0), (b, 0), (b, h), (0, h)], [(t, t), (b - t, t), (b - t, h - t), (t, h - t)]], t
     n = int(rng.integers(1, 4))                                                                       # a plate with ribs
@@ -78,9 +94,14 @@ def drawn(K: Any, loops: list[list[tuple[float, float]]], L: float) -> Any:
     return K.BRepPrimAPI_MakePrism(f.Face(), K.gp_Vec(0.0, 0.0, L)).Shape()
 
 
+def family(seed: int, number: int) -> str:
+    names = OTHERS if seed >= 1000 else FAMILIES
+    return names[number % len(names)]
+
+
 def one(seed: int, number: int, known: dict | None = None) -> dict:
     rng = np.random.default_rng([seed, number])
-    kind = FAMILIES[number % len(FAMILIES)]
+    kind = family(seed, number)
     K = occ()
     if kind in ("round tube", "conical tube"):
         t, R = float(rng.uniform(1.2, 5.0)), float(rng.uniform(12, 35))
@@ -157,7 +178,7 @@ if __name__ == "__main__":
         try:
             r = subprocess.run([sys.executable, __file__, "--one", str(seed), str(i), *sys.argv[4:5]], capture_output=True, text=True, timeout=400, env={**os.environ, "OMP_NUM_THREADS": "1"})
             line = next((x for x in r.stdout.splitlines() if x.startswith("@@")), None)
-            rows.append(json.loads(line[2:]) if line else {"failed": (r.stderr.strip().splitlines() or [str(r.returncode)])[-1][:300], "family": FAMILIES[i % 10]})
+            rows.append(json.loads(line[2:]) if line else {"failed": (r.stderr.strip().splitlines() or [str(r.returncode)])[-1][:300], "family": family(seed, i)})
         except subprocess.TimeoutExpired:
-            rows.append({"failed": "400 s", "family": FAMILIES[i % 10]})
+            rows.append({"failed": "400 s", "family": family(seed, i)})
         target.write_text(json.dumps(rows, indent=1), encoding="utf-8")

@@ -44,12 +44,14 @@ from toporlogy.workflow.meshing import mesh_part
 from toporlogy.workflow.slender import BeamOfPart, beam_of
 from toporlogy.workflow.thin import ShellOfPart, shell_of
 
-__all__ = ["CASES", "Answer", "Chosen", "Question", "answer_by", "simplest"]
+__all__ = ["CASES", "Answer", "Chosen", "Question", "answer_by", "expected", "simplest"]
 
 BEAM = ("always", "held ends", "held torsion", "shear", "walls", "curved axis")
 SHELL = ("always", "joints", "narrow walls", "shear", "small radius", "no wall")
-CASES = 0
-WEIGHTS: dict[str, tuple[float, ...]] = {"beam": (0.01, 1.0, 1.0, 1.0, 1.0, 1.0), "shell": (0.01, 1.0, 1.0, 1.0, 1.0, 1.0)}
+CASES = 40
+WEIGHTS: dict[str, tuple[float, ...]] = {"beam": (0.01, 0.043, 1.3, 0.12, 0.33, 1.0),
+                                         "shell": (0.021, 0.43, 0.01, 1.5, 0.051, 0.2)}
+"""In the order of :data:`BEAM` and :data:`SHELL`. The weight of a curved axis is a guess: no part had one."""
 
 
 @dataclass(frozen=True)
