@@ -29,3 +29,16 @@ A field that another program shows at another place or with another number.
 ## What the tests can show
 
 That VTK, and so ParaView's older reader, sees these numbers. **Not verified:** Code_Aster, which is not at hand, and ParaView itself.
+
+## After the first run
+
+`docs/olcumler/GP_G9d_ilk_kosu.txt`: 3 failed, 15 passed. VTK read everything at once. The three:
+
+- **meshio** stops at a grid alone that has a time, reads mixed meshes of the first degree only, takes single points without the count that XDMF asks for, and has no number of nodes for W15 and P13 (version 5.3.5). A single step is written without a time now, and a mesh with one kind of cells by the name of that kind. FL1 asks meshio for 16 kinds one by one and for a mixture of the first degree; the mixture of all 18 is read by VTK alone.
+- The place of the fields at nodes in the HDF5 file was called "node" and is called "point", as the test said.
+
+## Result
+
+**Second run (`docs/olcumler/GP_G9d_ikinci_kosu.txt`): 50 passed.** All limits are met: VTK 9.7.3 reads points, cells and all fields of 18 kinds of cells in three steps bit by bit from `.xdmf` with `.h5`, from `.xdmf` alone and from `.vtu`; the middle nodes and volumes are right in its own cells; meshio reads single steps with 16 kinds. The `.mail` files keep the rules of the manual and its order of nodes.
+
+**Not verified:** Code_Aster and ParaView, neither is at hand.

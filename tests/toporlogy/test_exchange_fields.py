@@ -106,22 +106,38 @@ def test_fl1_vtk_reads_the_same_numbers(name, data, tmp_path):
         _same_as(grid, f, s)
 
 
+def only(f: FieldSeries, kinds: tuple[str, ...]) -> FieldSeries:
+    """The cells of some kinds, with their fields."""
+    s = f.steps[0]
+    return FieldSeries(f.points, {k: f.cells[k] for k in kinds}, [FieldStep(s.time, s.name, s.point, {
+        n: {k: d[k] for k in kinds} for n, d in s.cell.items()})], f.ids, {k: f.cell_ids[k] for k in kinds})
+
+
+MESHIO = {"V1": "vertex", "L2": "line", "L3": "line3", "T3": "triangle", "T6": "triangle6", "Q4": "quad", "Q8": "quad8", "Q9": "quad9",
+          "T4": "tetra", "T10": "tetra10", "W6": "wedge", "W15": "wedge15", "W18": "wedge18", "P5": "pyramid", "P13": "pyramid13",
+          "H8": "hexahedron", "H20": "hexahedron20", "H27": "hexahedron27"}
+
+
 @pytest.mark.parametrize("data", ["hdf", "xml"])
-def test_fl1_meshio_reads_one_step(data, tmp_path):
+@pytest.mark.parametrize("kinds", [*((k,) for k in KINDS if k not in ("W15", "P13")),
+                                   ("L2", "T3", "Q4", "T4", "P5", "W6", "H8")],
+                         ids=[*(k for k in KINDS if k not in ("W15", "P13")), "of the first degree"])
+def test_fl1_meshio_reads_one_step(kinds, data, tmp_path):
+    """meshio 5.3.5 reads mixed meshes of cells of the first degree only, takes points without the count that XDMF asks
+    for, and stops at W15 and P13. VTK reads them all, see above."""
     meshio = pytest.importorskip("meshio")
     pytest.importorskip("h5py")
-    f = series(1)
+    f = only(series(1), kinds)
     write_fields(tmp_path / "a.xdmf", f, data)
     m = meshio.read(tmp_path / "a.xdmf")
     assert (m.points == f.points).all()
-    assert sum(len(c.data) for c in m.cells) == f.n_cells
-    assert sorted({c.type for c in m.cells}) == sorted({"vertex", "line", "line3", "triangle", "triangle6", "quad", "quad8",
-                                                        "quad9", "tetra", "tetra10", "wedge", "wedge15", "wedge18", "pyramid",
-                                                        "pyramid13", "hexahedron", "hexahedron20", "hexahedron27"})
     for c, (k, own) in zip(m.cells, f.cells.items(), strict=True):
-        assert (np.sort(c.data, axis=1) == np.sort(own, axis=1)).all(), k
+        assert c.type == MESHIO[k] and (np.sort(c.data, axis=1) == np.sort(own, axis=1)).all(), k
     for name, v in f.steps[0].point.items():
         assert (np.asarray(m.point_data[name]).reshape(v.shape) == v).all()
+    for name, d in f.steps[0].cell.items():
+        for own, k in zip(m.cell_data[name], f.cells, strict=True):
+            assert (np.asarray(own).reshape(d[k].shape) == d[k]).all(), (name, k)
 
 
 @pytest.mark.parametrize("name", ["a.xdmf", "a.vtu"])

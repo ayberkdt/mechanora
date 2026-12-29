@@ -3686,6 +3686,48 @@
    "backend": "pyNastran",
    "covers": "GP_G9c NB3: bağımsız okuyucu ve yazıcı",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_exchange_fields.py",
+   "site": "xdmf = pytest.importorskip(\"vtkmodules.vtkIOXdmf2\")",
+   "backend": "vtk",
+   "covers": "GP_G9d FL1, FL2: VTK'nin .xdmf dosyalarını okuması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_exchange_fields.py",
+   "site": "io = pytest.importorskip(\"vtkmodules.vtkIOXML\")",
+   "backend": "vtk",
+   "covers": "GP_G9d FL1, FL2: VTK'nin .vtu dosyalarını okuması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_exchange_fields.py",
+   "site": "pytest.importorskip(\"h5py\")",
+   "backend": "h5py",
+   "covers": "GP_G9d FL1, FL3: HDF5 ile yazılan .xdmf",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_exchange_fields.py",
+   "site": "h5py = pytest.importorskip(\"h5py\")",
+   "backend": "h5py",
+   "covers": "GP_G9d FL3: HDF5 dosyasındaki birimler",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_exchange_fields.py",
+   "site": "meshio = pytest.importorskip(\"meshio\")",
+   "backend": "meshio",
+   "covers": "GP_G9d FL1: meshio'nun .xdmf okuması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_exchange_fields.py",
+   "site": "size = pytest.importorskip(\"vtkmodules.vtkFiltersVerdict\")",
+   "backend": "vtk",
+   "covers": "GP_G9d FL2: VTK'nin hücre hacimleri",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }

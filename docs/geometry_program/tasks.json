@@ -1923,15 +1923,38 @@
    "missing": "XDMF with HDF5, mixed cells, MED or .mail for Code_Aster",
    "do": "XDMF/HDF5, .vtu with all fields, .mail",
    "accept": "meshio and VTK read the same numbers; Code_Aster is not at hand: NOT VERIFIED",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G9d_fields"
+   ],
+   "code": [
+    "exchange/fields.py:write_fields",
+    "exchange/fields.py:fields_of",
+    "exchange/fields.py:write_mail"
+   ],
+   "tests": [
+    "test_exchange_fields.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "write_fields puts a mesh of any cells with fields for many steps or modes into XDMF 3 with HDF5, into XDMF alone, .vtu or .pvd; units stand at the arrays. VTK reads 18 kinds of cells and all fields bit by bit, meshio 16 kinds in single steps. write_mail writes meshes, groups and sides for Code_Aster by its manual.",
+   "limits": [
+    "Code_Aster and ParaView are not at hand: NOT VERIFIED",
+    "The command file of Code_Aster (materials, loads) is not written",
+    "H27, W18 and P14 have no .mail"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_exchange_fields.py",
+     "what": "fields of a solved model"
+    },
+    {
+     "level": 2,
+     "test": "test_exchange_fields.py",
+     "what": "VTK and meshio read the same numbers"
+    }
+   ]
   },
   {
    "id": "G10.1",

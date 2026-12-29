@@ -137,6 +137,12 @@ def fields_of(m: EngineeringModel, *answers: Answer) -> FieldSeries:
 _XDMF = {"V1": 1, "L2": 2, "T3": 4, "Q4": 5, "T4": 6, "P5": 7, "W6": 8, "H8": 9, "L3": 34, "Q9": 35, "T6": 36, "Q8": 37,
          "T10": 38, "P13": 39, "P14": 39, "W15": 40, "W18": 41, "H20": 48, "H27": 50}
 """Numbers of the cells in a mixed topology of XDMF; points and lines are followed by how many nodes they have."""
+_XDMF_NAMES = {"V1": "Polyvertex", "L2": "Polyline", "T3": "Triangle", "Q4": "Quadrilateral", "T4": "Tetrahedron",
+               "P5": "Pyramid", "W6": "Wedge", "H8": "Hexahedron", "L3": "Edge_3", "Q9": "Quadrilateral_9",
+               "T6": "Triangle_6",
+               "Q8": "Quadrilateral_8", "T10": "Tetrahedron_10", "P13": "Pyramid_13", "P14": "Pyramid_13",
+               "W15": "Wedge_15",
+               "W18": "Wedge_18", "H20": "Hexahedron_20", "H27": "Hexahedron_27"}
 
 
 def _vtk(kind: str, c: np.ndarray) -> tuple[int, np.ndarray]:
@@ -180,10 +186,16 @@ def _one_vtu(p: Path, f: FieldSeries, s: FieldStep) -> Path:
 
 
 def _xdmf(p: Path, f: FieldSeries, data: str) -> list[Path]:
-    top = np.concatenate([np.column_stack([np.full(len(c), _XDMF[k]), *([np.full(len(c), c.shape[1])] if k in ("V1",
-                                                                                                               "L2")
-                                                                       else []), _vtk(k, c)[1]]).ravel()
-                          for k, c in f.cells.items()])
+    if len(f.cells) == 1:
+        kind, own = next(iter(f.cells.items()))
+        top = _vtk(kind, own)[1]
+        head = {"TopologyType": _XDMF_NAMES[kind], **({"NodesPerElement": str(top.shape[1])} if kind in ("V1",
+                                                                                                         "L2") else {})}
+    else:
+        head = {"TopologyType": "Mixed"}
+        top = np.concatenate([np.column_stack([np.full(len(c), _XDMF[k]), *(
+            [np.full(len(c), c.shape[1])] if k in ("V1", "L2") else []), _vtk(k, c)[1]]).ravel() for k, c in
+            f.cells.items()])
     store = p.with_suffix(".h5")
     file: Any = None
     if data == "hdf":
@@ -218,22 +230,24 @@ def _xdmf(p: Path, f: FieldSeries, data: str) -> list[Path]:
         length = str(f.meta.get("units", {}).get("length", "")) if isinstance(f.meta.get("units"), dict) else ""
         for i, s in enumerate(f.steps):
             grid = ET.SubElement(home, "Grid", {"Name": s.name or f"step {i}", "GridType": "Uniform"})
-            ET.SubElement(grid, "Time", {"Value": repr(float(s.time))})
-            t = ET.SubElement(grid, "Topology", {"TopologyType": "Mixed", "NumberOfElements": str(f.n_cells)})
+            if len(f.steps) > 1:                                            # a grid alone has no time for some readers
+                ET.SubElement(grid, "Time", {"Value": repr(float(s.time))})
+            t = ET.SubElement(grid, "Topology", {**head, "NumberOfElements": str(f.n_cells)})
             put(t, "mesh/cells", top, "",
-                "for each cell: its number in XDMF, for points and lines how many nodes, the nodes")
+                "nodes of every cell in the order of VTK; in a mixed mesh behind the number of its "
+                "kind in XDMF and, for points and lines, how many they are")
             put(ET.SubElement(grid, "Geometry", {"GeometryType": "XYZ"}), "mesh/points", f.points, length, "places")
             both = [("Node", n, np.asarray(v)) for n, v in s.point.items()] + [
                 ("Cell", n, np.concatenate([d[k] for k in f.cells])) for n, d in s.cell.items()]
             both += [("Node", "node", f.ids)] if f.ids is not None else []
-            both += [("Cell", "element", np.concatenate([f.cell_ids[k]
-                                                         for k in f.cells]))] if f.cell_ids is not None else []
+            if f.cell_ids is not None:
+                both.append(("Cell", "element", np.concatenate([f.cell_ids[k] for k in f.cells])))
             for at, n, v in both:
                 k = 1 if v.ndim == 1 else v.shape[1]
                 kind = {1: "Scalar", 3: "Vector", 9: "Tensor"}.get(k, "Matrix")
                 a = ET.SubElement(grid, "Attribute", {"Name": n, "AttributeType": kind, "Center": at})
-                place = f"mesh/{n}" if n in ("node",
-                                             "element") else f"steps/{i:05d}/{at.lower()}/{re.sub(r'[/.]', '_', n)}"
+                folder = f"steps/{i:05d}/{'point' if at == 'Node' else 'cell'}"
+                place = f"mesh/{n}" if n in ("node", "element") else f"{folder}/{re.sub(r'[/.]', '_', n)}"
                 put(a, place, v, s.units.get(n, ""), s.name)
         ET.indent(root)
         ET.ElementTree(root).write(p, encoding="utf-8", xml_declaration=True)
@@ -307,16 +321,16 @@ def write_mail(path: str | Path, m: EngineeringModel) -> dict[str, str]:
                 raise ValueError(f"{name}: sides of shells and plane parts are not written")
             k, local = faces(kind)[side]
             skin.setdefault(k, []).append([nodes[j] for j in local])
-        own: list[str] = []
+        mine: list[str] = []
         for k, some in skin.items():
             out.append(_ASTER[k])
             for corners in some:
                 count += 1
-                own.append(f"M{count}")
+                mine.append(f"M{count}")
                 out += rows(f" M{count}", [ids[v] for v in corners])
             out.append("FINSF")
-        if own:
-            sets.append(("GROUP_MA", name, own))
+        if mine:
+            sets.append(("GROUP_MA", name, mine))
     for word, name, members in sets:
         out += [f"{word} NOM={group(name)}", *rows(" ", members), "FINSF"]
     if count >= 10 ** 7 or len(ids) >= 10 ** 7:
