@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import contextlib
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -46,7 +46,8 @@ class ThroughWay:
 class Wall:
     """``sheets``: numbers in the :class:`~toporlogy.cad.sheets.Surfaces` of the part, the same twice when a surface is
     its own back (a rod); ``faces``: of both; ``thickness``: by formula when ``exact``, the median of the rays
-    otherwise; ``low`` and ``high``: of the rays; ``area``: of the wall, with its standard error."""
+    otherwise; ``low`` and ``high``: of the rays; ``area``: of the wall, with its standard error; ``places`` (n, 3) and
+    ``ways`` (n, 3): where the rays began and how they ran to the other side."""
 
     sheets: tuple[int, int]
     faces: tuple[tuple[int, ...], tuple[int, ...]]
@@ -57,6 +58,8 @@ class Wall:
     high: float
     area: float
     area_error: float
+    places: np.ndarray = field(default_factory=lambda: np.zeros((0, 3)), repr=False, compare=False)
+    ways: np.ndarray = field(default_factory=lambda: np.zeros((0, 3)), repr=False, compare=False)
 
     @property
     def reach(self) -> float:
@@ -142,21 +145,21 @@ def walls(part: CadPart, rays: int = 60, surfaces: Surfaces | None = None, seed:
     if not part.solids:
         raise ValueError(f"{part.name} has no solid: there is nothing between its faces")
     s = surfaces or Surfaces(part)
-    met: dict[tuple[int, int], list[tuple[float, int]]] = {}
+    met: dict[tuple[int, int], list[tuple[float, np.ndarray, np.ndarray]]] = {}
     count: dict[int, dict[int, int]] = {}
     for f, P in enumerate(places_on(part, rays, seed)):
         X, N = _outwards(part, f, P)
         way = ways_through(part, X, -N)
-        for d, g in zip(way.distance, way.face, strict=True):
+        for d, g, x, n in zip(way.distance, way.face, X, N, strict=True):
             if g < 0:
                 continue
             a, b = s.of[f], s.of[int(g)]
-            met.setdefault((min(a, b), max(a, b)), []).append((float(d), f))
+            met.setdefault((min(a, b), max(a, b)), []).append((float(d), x, -d * n))
             count.setdefault(f, {}).setdefault(b, 0)
             count[f][b] += 1
     out = []
     for (a, b), got in met.items():
-        ways = np.array([d for d, _ in got])
+        ways = np.array([d for d, *_ in got])
         exact = _apart(s, s.sheets[a], s.sheets[b])
         # the area as seen from either side, each a sum over its faces with the variance of a share
         sides = []
@@ -175,7 +178,8 @@ def walls(part: CadPart, rays: int = 60, surfaces: Surfaces | None = None, seed:
         kind = WORDS.get(next(iter(kinds)), "free") if len(kinds) == 1 else "free"
         out.append(Wall((a, b), (s.sheets[a].faces, s.sheets[b].faces), kind,
                         float(np.median(ways)) if exact is None else exact, exact is not None, float(ways.min()),
-                        float(ways.max()), float(area), float(math.sqrt(1 / weight))))
+                        float(ways.max()), float(area), float(math.sqrt(1 / weight)), np.array([x for _, x, _ in got]),
+                        np.array([v for *_, v in got])))
     return tuple(sorted(out, key=lambda w: -w.area))
 
 

@@ -1,0 +1,41 @@
+# GP_G7e: fields from one mesh to another, and what each way loses
+
+Geometry programme, task G7.4. Branch `geometry/program`. Code: `toporlogy.fem.mesh.carrying`.
+
+## Need
+
+The state of a plastic part could be moved (`fem/mesh/transfer.py`), and displacements could be read off at the nodes. Temperatures, velocities and densities had no way that keeps heat, momentum or volume.
+
+## Method
+
+Notes of the module: values at the nodes; the nearest field in ∫ w (·)², corrected by a linear function to the integrals of the old field; the same cut to bounds with the rest given to those that have room; means over cells; forces by the transpose.
+
+## Sources
+
+None read. The projection is the usual one; cutting and giving away what is missing is known as "clip and assured sum" in remapping (from memory).
+
+## Known before this commit
+
+One trial of rates with a smooth field on T3, T6, Q4, T4 and T10 meshes: errors against the true function fall by 4 (T3), 8 (T6) per halving for both ways, integrals after "mass" within 1e-14 of the old ones, 1e-3 to 1e-8 off after "nodes".
+
+## Checks
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| CF1 | "mass" keeps ∫ w u and ∫ w x u for noise on the nodes, weights that jump, all pairs of T3, T6, Q4, Q9 and of T4, T10, H8 | 1e-11 of ∫ w abs u | conservation is exact by construction |
+| CF2 | a field of the new mesh's own space is found again: linear for the first degree, quadratic for the second | 1e-10 | consistency |
+| CF3 | rates of the distance from a smooth function | 2 and 3, within 0.25 | nothing is lost in the order |
+| CF4 | "bounded": 200 fields that jump between 0 and 1, all values in [0, 1], integral kept | 0 below and above; 1e-11 | densities, damage |
+| CF5 | to and fro 40 times between two meshes of the same size: what is left of ∫ u² by "nodes" and by "mass" | "mass" loses less than a fifth of what "nodes" loses; both reported | the reason to use it |
+| CF6 | kinetic energy, momentum and moment of momentum of a turning, vibrating plate with a density that jumps | momentum and moment 1e-11; the energy never grows by more than 1e-6 and the loss is reported | artificial energy |
+| CF7 | cells: densities of a design to a finer and a coarser mesh; volume and bounds | 1e-12; [0, 1] | the same for one value per cell |
+| CF8 | forces: work on random displacements of the new mesh, resultant, moment | 1e-12 | duality |
+| CF9 | refused: other dimension, "bounded" on second-degree cells, bounds that cannot hold the integral, a mesh of another part | all | no silent answer |
+
+## Falsifiers
+
+An integral that drifts. A density outside of [0, 1].
+
+## What the tests can show
+
+What each way keeps and loses on meshes of the same part. Not stresses with their law (that is `transfer.py`), not meshes whose curved borders differ by more than a cell.

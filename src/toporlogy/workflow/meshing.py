@@ -11,8 +11,8 @@ a million cells come from. Away from the faces the size grows with ``growth``.
 
 **Layers.** A size is a wish; whether two cells lie one behind the other in a wall depends on the mesh program.
 :func:`layers_through` counts them: the least number of edges of cells on a way from one face to the other.
-:func:`mesh_with_layers` counts after meshing, makes the places finer where there are too few, and says in the end what
-there is.
+:func:`mesh_with_layers` counts after meshing, cuts edges in two where there are too few, and says in the end what there
+is.
 
 Numbers: "face 7" is face 7 of :class:`~toporlogy.cad.model.CadPart`. That the mesh program counts in the same order is
 checked for every face by its area and its centre, for every mesh."""
@@ -41,6 +41,7 @@ from toporlogy.fem.mesh.locate import inverse_map, locate
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.mesh_report import MeshReport, mesh_report
 from toporlogy.fem.mesh.reference import get
+from toporlogy.fem.mesh.splitting import split_edges
 
 __all__ = ["Layers", "PartMesh", "SizeRule", "field_at", "layers_through", "mesh_part", "mesh_with_layers", "report_of",
            "size_plan", "weights_at"]
@@ -56,6 +57,8 @@ class SizeRule:
     places: np.ndarray | None = None
 
     def __str__(self) -> str:
+        if not self.faces:
+            return self.why
         at = "at" if self.places is None else f"at {len(self.places)} places between"
         return f"{self.size:.4g} mm {at} faces {' '.join(map(str, self.faces))}: {self.why}"
 
@@ -117,9 +120,17 @@ def size_plan(found: PartFeatures, size: float, cells: int = 3, through: int = 2
             t = f.measures["thickness"]
             rule(f.faces, t / through, f"rib {t:.4g} thick, {through} layers")
     for w in walls:
-        if w.thin:
-            t = w.thickness if w.exact else w.low
-            rule(sorted({*w.faces[0], *w.faces[1]}), t / through, f"wall {t:.4g} thick, {through} layers")
+        both = sorted({*w.faces[0], *w.faces[1]})
+        if w.thin and w.exact:
+            rule(both, w.thickness / through, f"wall {w.thickness:.4g} thick, {through} layers")
+        elif not w.exact and w.low / through < size:                               # thin here and thick there: by place
+            t = np.linalg.norm(w.ways, axis=1)
+            step = np.floor(np.log(np.maximum(t / through, least) / least) / math.log(1.3)).astype(int)
+            for k in np.unique(step[t / through < size]).tolist():
+                on = step == k
+                out.append(SizeRule(tuple(both), float(max(t[on].min() / through, least)),
+                                    f"{t[on].min():.4g} to {t[on].max():.4g} mm thick, {through} layers",
+                                    np.concatenate([w.places[on], (w.places + 0.5 * w.ways)[on]])))
     known = {frozenset((a, b)) for w in walls if w.thin for a in w.faces[0] for b in w.faces[1]}
     for n in near:
         if n.inside and frozenset(n.faces) not in known and n.distance / through < size:
@@ -166,53 +177,62 @@ def _same_faces(part: CadPart, solid: CadSolid) -> None:
 
 def layers_through(pm: PartMesh, a: Sequence[int], b: Sequence[int], asked: int = 2, width: float = math.nan) -> Layers:
     """The cells between two groups of faces: from every corner of a cell on one of them the least number of edges to
-    the other, counted up to ``asked``. Faces with a common edge have none there and are not asked for."""
-    m = pm.mesh
-    ref = m.ref
-    e = np.array(CELL_EDGES[ref.cell])
-    pairs = m.cells[:, e].reshape(-1, 2)
-    G = sp.coo_matrix((np.ones(len(pairs), bool), (pairs[:, 0], pairs[:, 1])), (m.n_nodes, m.n_nodes)).tocsr()
-    G = (G + G.T).astype(bool)
+    the other, counted up to ``asked``. Faces with a common edge have none there and are an error."""
+    ways = _short_ways(pm, a, b, asked)
+    places = [0.5 * (pm.mesh.points[e[:, 0]] + pm.mesh.points[e[:, 1]]) for _, e in ways]
+    return Layers((tuple(a), tuple(b)), float(width), asked, min((k for k, _ in ways), default=asked),
+                  np.concatenate(places) if places else np.zeros((0, 3)))
 
-    def corners(faces: Sequence[int]) -> np.ndarray:
-        out = np.zeros(m.n_nodes, bool)
+
+def _short_ways(pm: PartMesh, a: Sequence[int], b: Sequence[int], asked: int) -> list[tuple[int, np.ndarray]]:
+    """Ways from one group of faces to the other over fewer than ``asked`` edges: for every length that occurs the
+    longest edges on these ways, one on each."""
+    m = pm.mesh
+    pairs = np.unique(np.sort(m.cells[:, np.array(CELL_EDGES[m.ref.cell])].reshape(-1, 2), axis=1), axis=0)
+    G = sp.coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), (m.n_nodes, m.n_nodes)).tocsr()
+    G = G + G.T
+
+    def far(faces: Sequence[int]) -> np.ndarray:
+        """Edges to the faces, ``asked`` for that many and more."""
+        d = np.full(m.n_nodes, asked)
+        on = np.zeros(m.n_nodes)
         for f in faces:
             q = m.facet_sets.get(f"face {f}")
             if q is not None:
-                out[m.facet_nodes(q)[:, :3 if ref.cell == "tet" else 4]] = True
-        return out
-    start, end = corners(a), corners(b)
-    if (start & end).any():
+                on[m.facet_nodes(q)[:, :3 if m.ref.cell == "tet" else 4]] = 1.0
+        for k in range(asked):
+            d[(on > 0) & (d == asked)] = k
+            on = (G @ on > 0).astype(float)
+        return d
+    A, B = far(a), far(b)
+    if ((A == 0) & (B == 0)).any():
         raise ValueError(f"the faces {tuple(a)} and {tuple(b)} have a common edge")
-    came, reached = np.where(start, 0, -1), start.copy()
-    root = np.arange(m.n_nodes)
-    front, least = np.flatnonzero(start), asked
-    short: list[np.ndarray] = []
+    out = []
+    way = np.concatenate([pairs, pairs[:, ::-1]])
+    whole = A[way[:, 0]] + 1 + B[way[:, 1]]
+    ahead = A[way[:, 1]] == A[way[:, 0]] + 1
     for k in range(1, asked):
-        rows, cols = G[front].nonzero()
-        new = ~reached[cols]
-        nodes, first = np.unique(cols[new], return_index=True)
-        root[nodes] = root[front[rows[new][first]]]
-        reached[nodes], came[nodes] = True, k
-        hit = nodes[end[nodes]]
-        if len(hit):
-            least = min(least, k)
-            short.append(0.5 * (m.points[hit] + m.points[root[hit]]))
-        front = nodes
-    return Layers((tuple(a), tuple(b)), float(width), asked, least,
-                  np.concatenate(short) if short else np.zeros((0, 3)))
+        on = way[(whole == k) & (ahead | (k == 1))]
+        if not len(on):
+            continue
+        L = np.linalg.norm(m.points[on[:, 0]] - m.points[on[:, 1]], axis=1)
+        level = A[on[:, 0]]
+        best = max(range(k), key=lambda q: float(L[level == q].mean()) if (level == q).any() else -1.0)
+        out.append((k, np.unique(np.sort(on[level == best], axis=1), axis=0)))
+    return out
 
 
 def mesh_with_layers(part: CadPart, size: float, through: int = 2, cells: int = 3, element: str = "T10",
                      smallest: float | None = None, growth: float = 0.3, arc: float | None = 30.0,
-                     rounds: int = 5, most: float = 200_000, wait: float = 900.0) -> PartMesh:
-    """:func:`mesh_part` with the plan of the part's own features, walls and narrow places, repeated with finer places
-    until at least ``through`` layers are counted between all of them, at most ``rounds`` times. ``layers`` of the
-    answer says what was reached; places thinner than ``through`` times ``smallest`` are left to that size."""
+                     most: float = 200_000, wait: float = 900.0) -> PartMesh:
+    """:func:`mesh_part` with the plan of the part's own features, walls and narrow places. Where fewer than ``through``
+    cells lie between two faces the edges that go through are cut in two until there are as many. ``layers`` of the
+    answer says what was counted afterwards, and ``plan`` how many edges were cut; places thinner than ``through`` times
+    ``smallest`` are left to that size."""
     least = size / 100.0 if smallest is None else float(smallest)
     found, thick = find_features(part), [w for w in walls_of(part) if w.sheets[0] != w.sheets[1]]
     near = near_faces(part, through * size)
-    plan = list(size_plan(found, size, cells, through, least, thick, near))
+    plan = size_plan(found, size, cells, through, least, thick, near)
     asked: dict[tuple[tuple[int, ...], tuple[int, ...]], float] = {}
     for w in thick:
         t = w.thickness if w.exact else w.low
@@ -220,20 +240,22 @@ def mesh_with_layers(part: CadPart, size: float, through: int = 2, cells: int = 
             asked[w.faces] = t
     done = {frozenset((a, b)) for f in asked for a in f[0] for b in f[1]}
     asked |= {((n.faces[0],), (n.faces[1],)): n.distance for n in near if n.inside and frozenset(n.faces) not in done}
-    neighbours = [set(part.neighbours(f.id)) for f in part.faces]
-    pairs = {(a, b): t for (a, b), t in asked.items() if t >= through * least and not
-             any(q in neighbours[p] or q == p for p in a for q in b)}
-    for k in range(rounds):
-        pm = mesh_part(part, size, element, plan, growth, arc, most, wait)
-        got = tuple(layers_through(pm, a, b, through, t) for (a, b), t in pairs.items())
-        few = [q for q in got if len(q.places)]
-        if not few or k == rounds - 1:
+    neighbours = [{*part.neighbours(f.id), f.id} for f in part.faces]
+    pairs = {(a, b): t for (a, b), t in asked.items() if t >= through * least and
+             not any(q in neighbours[p] for p in a for q in b)}
+    pm = mesh_part(part, size, element, plan, growth, arc, most, wait)
+    cut = 0
+    for _ in range(4 * through):
+        few = [e for a, b in pairs for _, e in _short_ways(pm, a, b, through)[:1]]
+        if not few:
             break
-        for q in few:
-            h = max(q.width / through * 0.75 ** (k + 1), least)
-            why = f"{q.least} instead of {through} layers in round {k + 1}"
-            plan.append(SizeRule((*q.faces[0], *q.faces[1]), h, why, q.places))
-    return replace(pm, layers=got)
+        edges = np.unique(np.concatenate(few), axis=0)
+        cut += len(edges)
+        pm = replace(pm, mesh=split_edges(pm.mesh, edges))
+    if cut:
+        pm = replace(pm, plan=(*plan, SizeRule((), 0.0, f"{cut} edges cut in two for {through} layers",
+                                               np.zeros((0, 3)))))
+    return replace(pm, layers=tuple(layers_through(pm, a, b, through, t) for (a, b), t in pairs.items()))
 
 
 def report_of(pm: PartMesh) -> MeshReport:

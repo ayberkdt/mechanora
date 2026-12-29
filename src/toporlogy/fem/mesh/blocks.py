@@ -39,7 +39,7 @@ from toporlogy.fem.mesh.model import Elastic
 from toporlogy.fem.mesh.quadrature import QuadratureRule, rule
 from toporlogy.fem.structure import Unknowns
 
-__all__ = ["BlockMesh", "BlockModel", "Facets", "support", "transition"]
+__all__ = ["BlockMesh", "BlockModel", "Facets", "support", "swept", "transition"]
 
 Facets = dict[str, np.ndarray]
 """{kind of cell: (f, 2) cell and local face}."""
@@ -229,6 +229,48 @@ class BlockMesh:
             return {_SECOND[k][full]: v for k, v in d.items()}
         return BlockMesh(np.concatenate(X), cells, named(self.tags), dict(self.regions),
                          {n: named(f) for n, f in self.facet_sets.items()}, dict(self.node_sets))
+
+
+def swept(m: Mesh, stations: Any, place: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+          full: bool = True, closed: bool = False) -> BlockMesh:
+    """A plane mesh T3, T6, Q4 or Q9 pushed through ``stations`` (rows + 1 increasing numbers s): prisms and bricks of
+    its degree. ``place(X, s)`` puts the points X (n, 2) at the stations s (n,) into space, (X, s) → (x, y, s) if
+    nothing is given; the nodes of the second degree are placed by it, too, so that a round part gets round cells.
+    ``full`` as in :meth:`BlockMesh.second_degree`. ``closed``: the last station is the first one again. Regions stay;
+    facet sets get the names of the plane mesh, and "start" and "end" are the two ends of an open part."""
+    kinds = {"T3": ("W6", "W6"), "Q4": ("H8", "H8"), "T6": ("W15", "W18"), "Q9": ("H20", "H27")}
+    if m.element not in kinds or m.dim != 2:
+        raise ValueError(f"a plane mesh {', '.join(kinds)} is needed, got {m.element}")
+    s = np.asarray(stations, float)
+    if s.ndim != 1 or len(s) < 2 or (np.diff(s) <= 0).any():
+        raise ValueError("stations: increasing numbers, one more than rows")
+    r, e, rows = m.ref.degree, cell_kind(kinds[m.element][full]), len(s) - 1
+    t = s if r == 1 else np.sort(np.concatenate([s, 0.5 * (s[1:] + s[:-1])]))
+    layers = len(t) - (1 if closed else 0)
+    X, S = np.tile(m.points, (layers, 1)), np.repeat(t[:layers], m.n_nodes)
+    P = np.column_stack([X, S]) if place is None else np.asarray(place(X, S), float)
+    # the node of the plane cell and the layer of every node of the solid cell; prisms and bricks have z in [−1, 1]
+    flat = np.array([int(np.linalg.norm(m.ref.nodes - v[:2], axis=1).argmin()) for v in e.nodes])
+    level = np.rint((e.nodes[:, 2] + 1.0) * 0.5 * r).astype(int)
+    middle = e.grad(e.nodes[:e.n_vertices].mean(axis=0)[None])[0]
+    for high in (level, r - level):                                  # a place that mirrors: the cell stands on its head
+        k = (np.arange(rows)[:, None] * r + high) % layers if closed else np.arange(rows)[:, None] * r + high
+        cells = (k[:, None, :] * m.n_nodes + m.cells[:, flat][None]).reshape(-1, e.n_nodes)
+        if np.linalg.det(np.einsum("ni,nj->ij", P[cells[0]], middle)) > 0:
+            break
+    n, corners = m.n_cells, CELL_FACES[e.cell]
+    sides = [next(j for j, g in enumerate(corners) if {int(flat[v]) for v in g} == set(f[:2])) for f in m.ref.facets]
+    sets = {name: {e.name: np.stack([(f[:, 0] + n * np.arange(rows)[:, None]).ravel(),
+                                     np.tile(np.array(sides)[f[:, 1]], rows)], axis=1)}
+            for name, f in m.facet_sets.items() if len(f)}
+    if not closed:
+        first, last = (next(j for j, g in enumerate(corners) if all(high[v] == q for v in g)) for q in (0, r))
+        sets |= {"start": {e.name: np.column_stack([np.arange(n), np.full(n, first)])},
+                 "end": {e.name: np.column_stack([np.arange(n) + n * (rows - 1), np.full(n, last)])}}
+    used = np.unique(cells)
+    new = np.full(len(P), -1)
+    new[used] = np.arange(len(used))
+    return BlockMesh(P[used], {e.name: new[cells]}, {e.name: np.tile(m.cell_tags, rows)}, dict(m.regions), sets)
 
 
 def transition(m: Mesh, tets: np.ndarray) -> BlockMesh:
