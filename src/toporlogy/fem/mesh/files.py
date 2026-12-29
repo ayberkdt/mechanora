@@ -36,7 +36,7 @@ from toporlogy.fem.mesh.mesh import Mesh, unbubbled
 from toporlogy.fem.mesh.reference import ELEMENTS, get
 
 __all__ = ["MeshFile", "MeshFileError", "read_blocks", "read_mesh", "read_mesh_file", "side_numbers", "vtk_cells",
-           "write_blocks", "write_mesh"]
+           "write_blocks", "inp_words", "write_mesh"]
 
 
 class MeshFileError(ValueError):
@@ -477,34 +477,36 @@ def _msh4(lines: list[str], at: dict[str, tuple[int, int]], group: Callable[[int
 
 
 # ------------------------------------------------------------------------------------------------ Abaqus, CalculiX
-def _inp_blocks(text: str) -> Iterable[tuple[str, dict[str, str], list[str]]]:
-    """(keyword, parameters, data lines); comments removed, continued keyword lines joined."""
+def inp_words(text: str) -> Iterable[tuple[str, dict[str, str], list[str], int]]:
+    """(keyword in capitals, its parameters, its data lines, number of its line) of an input file of Abaqus or CalculiX;
+    comments removed, keyword lines that go on in the next line joined."""
     key: str | None = None
     params: dict[str, str] = {}
     data: list[str] = []
-    joined: list[str] = []
-    for line in text.splitlines():
+    joined: list[tuple[str, int]] = []
+    for n, line in enumerate(text.splitlines(), 1):
         s = line.strip()
         if not s or s.startswith("**"):
             continue
-        if joined and joined[-1].startswith("*") and joined[-1].endswith(",") and not s.startswith("*"):
-            joined[-1] += s
+        if joined and joined[-1][0].startswith("*") and joined[-1][0].endswith(",") and not s.startswith("*"):
+            joined[-1] = (joined[-1][0] + s, joined[-1][1])
         else:
-            joined.append(s)
-    for s in joined:
+            joined.append((s, n))
+    at = 0
+    for s, n in joined:
         if s.startswith("*"):
             if key is not None:
-                yield key, params, data
+                yield key, params, data, at
             head, *rest = [v.strip() for v in s[1:].split(",")]
-            key, data, params = " ".join(head.upper().split()), [], {}
+            key, data, params, at = " ".join(head.upper().split()), [], {}, n
             for r in rest:
                 k, _, v = r.partition("=")
                 if k:
-                    params[k.strip().upper()] = v.strip().strip('"')
+                    params[" ".join(k.upper().split())] = v.strip().strip('"')
         else:
             data.append(s)
     if key is not None:
-        yield key, params, data
+        yield key, params, data, at
 
 
 def _set_members(data: list[str], params: dict[str, str], sets: Mapping[str, np.ndarray]) -> np.ndarray:
@@ -533,7 +535,7 @@ def _read_inp(text: str) -> _Raw:
     elsets: dict[str, np.ndarray] = {}
     label: dict[str, str] = {}
     instances = 0
-    for key, params, data in _inp_blocks(text):
+    for key, params, data, _ in inp_words(text):
         if key == "INCLUDE":
             raise MeshFileError("*INCLUDE is not followed; put everything into one file")
         if key == "INSTANCE":

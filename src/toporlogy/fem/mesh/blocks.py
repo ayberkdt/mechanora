@@ -22,7 +22,7 @@ are rational: no rule is exact, constant stresses still are (patch tests to 1e-1
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 from typing import Any
 
@@ -34,12 +34,13 @@ from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.assembly import Pattern, assemble_vector
 from toporlogy.fem.mesh.cells import CELL_EDGES, CELL_FACES, QUAD_FACES, SOLID_CELLS, cell_kind, cell_kinds, faces
 from toporlogy.fem.mesh.constraints import LinearConstraints, Reduction
+from toporlogy.fem.mesh.directions import turned_stiffness, turned_strain
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import Elastic
 from toporlogy.fem.mesh.quadrature import QuadratureRule, rule
 from toporlogy.fem.structure import Unknowns
 
-__all__ = ["BlockMesh", "BlockModel", "Facets", "cell_support", "swept", "transition"]
+__all__ = ["BlockMesh", "BlockModel", "Facets", "FlatModel", "cell_support", "swept", "transition"]
 
 Facets = dict[str, np.ndarray]
 """{kind of cell: (f, 2) cell and local face}."""
@@ -49,12 +50,14 @@ _SECOND = {"L2": ("L3", "L3"), "T3": ("T6", "T6"), "Q4": ("Q8", "Q9"), "T4": ("T
 
 def cell_support() -> dict[str, dict[str, bool]]:
     """For every kind of cell what this library does with it: ``stored`` in a :class:`BlockMesh`, ``integrated``
-    (functions and points), ``solid`` (a formulation in :class:`BlockModel`), ``one kind`` (a :class:`Mesh` of it alone,
-    with all that :class:`~toporlogy.fem.mesh.model.ElasticModel` has), ``shell``
+    (functions and points), ``solid`` (a formulation in :class:`BlockModel`), ``plane`` (in :class:`FlatModel`), ``one
+    kind`` (a :class:`Mesh` of it alone, with all that :class:`~toporlogy.fem.mesh.model.ElasticModel` has), ``shell``
     (:class:`~toporlogy.fem.laminated_shell.LaminatedShell` for Q4,
-    :class:`~toporlogy.fem.shell_triangles.TriangleShell` for T3)."""
+    :class:`~toporlogy.fem.shell_triangles.TriangleShell` for T3 and
+    :class:`~toporlogy.fem.shell_triangles.SixNodeShell` for T6)."""
     from toporlogy.fem.mesh.reference import ELEMENTS
-    return {k: {"stored": True, "integrated": True, "solid": k in SOLID_CELLS, "shell": k in ("T3", "Q4"),
+    return {k: {"stored": True, "integrated": True, "solid": k in SOLID_CELLS, "plane": cell_kind(k).dim == 2,
+                "shell": k in ("T3", "Q4", "T6"),
                 "one kind": k in ELEMENTS and k[0] != "L"} for k in cell_kinds()}
 
 
@@ -313,16 +316,31 @@ def transition(m: Mesh, tets: np.ndarray) -> BlockMesh:
 class BlockModel:
     """A part on the solid cells of a :class:`BlockMesh` (notes of the module). ``materials``: one, or {region:
     material}; ``finer``: degree of the points of integration beyond the usual one, for cells that are far from affine
-    (there the products of two gradients are rational and no rule is exact)."""
+    (there the products of two gradients are rational and no rule is exact). ``axes``: {kind: (cells, 3, 3)} directions
+    1, 2, 3 of the material in every cell, as rows; ``D`` and ``alpha`` are then given in them. ``points``: {kind: rule}
+    that is taken for everything instead of the usual one, as another program does it. ``incompatible``: kinds of cells
+    (H8) that get the modes 1 − ξ², 1 − η², 1 − ζ² for each displacement, so that they bend without shear (Taylor,
+    Beresford and Wilson 1976: with the Jacobian of the middle, which keeps the patch test). ``folded``: cells whose
+    Jacobian is negative at a node are taken if it is positive at the points of integration, as other programs take
+    them; the solution near such a cell is not to be trusted."""
 
     kind = "spd"
     grounded = False
 
-    def __init__(self, mesh: BlockMesh, materials: Elastic | Mapping[str, Elastic], finer: int = 0) -> None:
-        self.mesh, self.n, self.finer = mesh, 3 * mesh.n_nodes, int(finer)
+    def __init__(self, mesh: BlockMesh, materials: Elastic | Mapping[str, Elastic], finer: int = 0,
+                 axes: Mapping[str, np.ndarray] | None = None, points: Mapping[str, QuadratureRule] | None = None,
+                 incompatible: Sequence[str] = (), folded: bool = False) -> None:
+        self.mesh, self.n, self.finer, self.folded = mesh, 3 * mesh.n_nodes, int(finer), bool(folded)
+        self.axes = {k: np.asarray(v, float) for k, v in (axes or {}).items()}
+        self.points, self.incompatible = dict(points or {}), tuple(incompatible)
+        if set(self.incompatible) - {"H8"}:
+            raise ValueError("incompatible modes are for H8 cells")
         other = [k for k in mesh.cells if k not in mesh.solids]
         if other or not mesh.solids:
             raise ValueError(f"solid cells are needed; the mesh has {', '.join(other) or 'none'}")
+        odd = [k for k, v in self.axes.items() if v.shape != (len(mesh.cells.get(k, ())), 3, 3)]
+        if odd:
+            raise ValueError(f"axes: three directions for each cell of the kind {odd[0]}")
         if isinstance(materials, Elastic):
             self._of = {k: [(materials, np.arange(len(c)))] for k, c in mesh.cells.items()}
         else:
@@ -339,7 +357,28 @@ class BlockModel:
 
     def _geometry(self, kind: str, cells: np.ndarray, degree: int) -> kn.Geometry:
         e = cell_kind(kind)
-        return kn.geometry(e, self.mesh.points[self.mesh.cells[kind][cells]], rule(e.cell, degree + self.finer), cells)
+        q = self.points.get(kind) or rule(e.cell, degree + self.finer)
+        X = self.mesh.points[self.mesh.cells[kind][cells]]
+        g = kn.geometry(e, X, q, cells, check=not self.folded)
+        if self.folded:
+            kn.check_jacobian(g.detJ, kn.element_scale(e, X), cells)
+        return g
+
+    def _matrix(self, k: str, q: Elastic, cells: np.ndarray) -> np.ndarray:
+        """(6, 6), or one for each cell."""
+        D = q.matrix(3, "strain")
+        return turned_stiffness(D, self.axes[k][cells]) if k in self.axes else D
+
+    def _modes(self, k: str, cells: np.ndarray, g: kn.Geometry) -> np.ndarray:
+        """(cells, points, 6, 9): the strains of the incompatible modes."""
+        e, X = cell_kind(k), self.mesh.points[self.mesh.cells[k][cells]]
+        at = self.points.get(k) or rule(e.cell, 2 * e.degree + self.finer)
+        middle = e.nodes.mean(axis=0)
+        J = np.einsum("eni,nj->eij", X, e.grad(middle[None])[0])
+        here = np.linalg.det(np.einsum("eni,qnj->eqij", X, e.grad(at.points)))
+        d = -2.0 * (at.points - middle)[:, :, None] * np.eye(3)                                    # ∂(1 − ξ²)/∂ξ, …
+        d = np.einsum("qmj,eji->eqmi", d, np.linalg.inv(J))
+        return kn.strain_matrix(d * (np.linalg.det(J)[:, None] / here)[:, :, None, None])
 
     def _together(self, block: Callable[[str, Elastic, np.ndarray], np.ndarray]) -> sp.csr_matrix:
         out = sp.csr_matrix((self.n, self.n))
@@ -353,8 +392,14 @@ class BlockModel:
 
     def stiffness(self) -> sp.csr_matrix:
         def one(k: str, q: Elastic, cells: np.ndarray) -> np.ndarray:
-            g = self._geometry(k, cells, 2 * cell_kind(k).degree)
-            return np.asarray(kn.btcb(kn.strain_matrix(g.dNdx), q.matrix(3, "strain"), g.dV))
+            g, D = self._geometry(k, cells, 2 * cell_kind(k).degree), self._matrix(k, q, cells)
+            B = kn.strain_matrix(g.dNdx)
+            K = np.asarray(kn.btcb(B, D, g.dV))
+            if k in self.incompatible:
+                own = self._modes(k, cells, g)
+                side = kn.btcb(own, D, g.dV, left=B)
+                K = K - side @ np.linalg.solve(kn.btcb(own, D, g.dV), side.transpose(0, 2, 1))
+            return K
         return self._together(one)
 
     def mass(self) -> sp.csr_matrix:
@@ -396,10 +441,73 @@ class BlockModel:
             f += assemble_vector(self.n, (3 * c[:, :, None] + np.arange(3)).reshape(len(c), -1), kn.body_load(g, b, 3))
         return self
 
+    def acceleration(self, a: Any, case: str = "load", cells: Mapping[str, np.ndarray] | None = None) -> BlockModel:
+        """A field of force per mass, (3,) or a function of places (n, 3), on all ``cells`` or on {kind: numbers}."""
+        f = self._cases.setdefault(case, np.zeros(self.n))
+        for k, parts in self._of.items():
+            for q, on in parts:
+                on = on if cells is None else np.intersect1d(on, cells.get(k, np.zeros(0, np.int64)))
+                if len(on) and q.rho:
+                    c = self.mesh.cells[k][on]
+                    g = self._geometry(k, on, 2 * cell_kind(k).degree + 1)
+                    f += assemble_vector(self.n, (3 * c[:, :, None] + np.arange(3)).reshape(len(c), -1),
+                                         q.rho * kn.body_load(g, a, 3))
+        return self
+
     def gravity(self, g: Any, case: str = "load") -> BlockModel:
-        """A field of force per mass."""
-        self._cases[case] = self._cases.get(case, np.zeros(self.n)) + np.asarray(
-            self.mass() @ np.tile(np.asarray(g, float), self.mesh.n_nodes))
+        """An even field of force per mass on all cells."""
+        return self.acceleration(np.asarray(g, float), case)
+
+    def pressure(self, facets: Mapping[str, np.ndarray], p: Any, case: str = "load") -> BlockModel:
+        """Against the faces: one number, or {kind: one for each of its rows}."""
+        f = self._cases.setdefault(case, np.zeros(self.n))
+        for k, q in facets.items():
+            c = self.mesh.points[self.mesh.cells[k][np.asarray(q)[:, 0]][:, :cell_kind(k).n_vertices]].mean(axis=1)
+            size = np.broadcast_to(np.asarray(p[k] if isinstance(p, Mapping) else p, float), (len(q),))
+            for name, on, nodes in self.mesh.facet_nodes(k, q):
+                e = cell_kind(name)
+                g = kn.facet_geometry(e, self.mesh.points[nodes], c[on], 2 * e.degree + 2)
+                dofs = (3 * nodes[:, :, None] + np.arange(3)).reshape(len(nodes), -1)
+                f += assemble_vector(self.n, dofs, size[on, None] * kn.facet_load(g, pressure=1.0))
+        return self
+
+    def _warm(self, k: str, q: Elastic, cells: np.ndarray, change: np.ndarray, g: kn.Geometry) -> np.ndarray:
+        """(cells, points, 6) stress that would hold back the thermal strain of a change of temperature (cells, points).
+        """
+        e = q.expansion(3, "strain")
+        s = np.asarray(q.matrix(3, "strain") @ e)
+        if k in self.axes:
+            s = np.einsum("eij,ej->ei", self._matrix(k, q, cells), turned_strain(e, self.axes[k][cells]))
+        return change[..., None] * (s if s.ndim == 1 else s[:, None])
+
+    def expand(self, region: str, strain: tuple[float, ...]) -> BlockModel:
+        """Give a region another thermal strain per degree along 1, 2, 3."""
+        tag = self.mesh.regions[region]
+        for k, parts in self._of.items():
+            self._of[k] = [(replace(q, alpha=strain) if len(c) and self.mesh.tags[k][c[0]] == tag else q, c)
+                           for q, c in parts]
+        return self
+
+    def warmth(self, change: Any, case: str = "load") -> BlockModel:
+        """A change of temperature: one number for each node, or {region: such a list}."""
+        f = self._cases.setdefault(case, np.zeros(self.n))
+        names = {v: n for n, v in self.mesh.regions.items()}
+        for k, parts in self._of.items():
+            for q, cells in parts:
+                if not len(cells) or not np.any(q.alpha):
+                    continue
+                c = self.mesh.cells[k][cells]
+                T = change[names[int(self.mesh.tags[k][cells[0]])]] if isinstance(change, Mapping) else change
+                T = np.asarray(T, float)
+                g = self._geometry(k, cells, 2 * cell_kind(k).degree + (k not in self.incompatible))
+                s = self._warm(k, q, cells, np.einsum("qa,ea->eq", g.N, T[c]), g)
+                B = kn.strain_matrix(g.dNdx)
+                F = kn.bts(B, s, g.dV)
+                if k in self.incompatible:
+                    own, D = self._modes(k, cells, g), self._matrix(k, q, cells)
+                    amp = np.linalg.solve(kn.btcb(own, D, g.dV), kn.bts(own, s, g.dV)[..., None])
+                    F = F - (kn.btcb(own, D, g.dV, left=B) @ amp)[..., 0]
+                f += assemble_vector(self.n, (3 * c[:, :, None] + np.arange(3)).reshape(len(c), -1), F)
         return self
 
     def loads(self) -> tuple[list[str], np.ndarray]:
@@ -417,12 +525,16 @@ class BlockModel:
         names, F = self.loads()
         return digest({"points": self.mesh.points, "cells": self.mesh.cells, "tags": self.mesh.tags,
                        "materials": [[q.matrix(3, "strain"), q.rho or 0.0, c] for v in self._of.values() for q, c in v],
+                       "axes": self.axes, "incompatible": list(self.incompatible),
+                       "rules": {k: [q.points, q.weights] for k, q in self.points.items()},
                        "held": [[k, v] for k, v in sorted(self._held.items())], "cases": names, "F": F,
-                       "finer": self.finer})
+                       "finer": self.finer, "folded": self.folded})
 
-    def stresses(self, u: np.ndarray) -> dict[str, np.ndarray]:
-        """{kind: (cells, 6)} stress (xx yy zz yz xz xy) at the middle of every cell for displacements (n,)."""
+    def stresses(self, u: np.ndarray, change: Any = None) -> dict[str, np.ndarray]:
+        """{kind: (cells, 6)} stress (xx yy zz yz xz xy) at the middle of every cell for displacements (n,). ``change``
+        of temperature as in :meth:`warmth`. The incompatible modes have no strain there."""
         U = np.asarray(u, float).reshape(-1, 3)
+        names = {v: n for n, v in self.mesh.regions.items()}
         out = {}
         for k, parts in self._of.items():
             e = cell_kind(k)
@@ -431,8 +543,145 @@ class BlockModel:
             for q, cells in parts:
                 if len(cells):
                     c = self.mesh.cells[k][cells]
-                    g = kn.geometry(e, self.mesh.points[c], mid, cells)
-                    B = kn.strain_matrix(g.dNdx)[:, 0]
-                    s[cells] = np.einsum("ij,ejk,ek->ei", q.matrix(3, "strain"), B, U[c].reshape(len(c), -1))
+                    g = kn.geometry(e, self.mesh.points[c], mid, cells, check=not self.folded)
+                    strain = np.einsum("ejk,ek->ej", kn.strain_matrix(g.dNdx)[:, 0], U[c].reshape(len(c), -1))
+                    D = self._matrix(k, q, cells)
+                    s[cells] = strain @ D.T if D.ndim == 2 else np.einsum("eij,ej->ei", D, strain)
+                    if change is not None and np.any(q.alpha):
+                        T = np.asarray(change[names[int(self.mesh.tags[k][cells[0]])]] if isinstance(change, Mapping)
+                                       else change, float)
+                        s[cells] -= self._warm(k, q, cells, np.einsum("qa,ea->eq", g.N, T[c]), g)[:, 0]
             out[k] = s
         return out
+
+    def stress_stiffness(self, u: np.ndarray, change: Any = None) -> sp.csr_matrix:
+        """What the stresses under the displacements ``u`` (n,) add to the stiffness, ∫ ∂N_a/∂x_i σ_ij ∂N_b/∂x_j dV;
+        ``change`` of temperature as in :meth:`warmth`. The incompatible modes are left out of it."""
+        U = np.asarray(u, float).reshape(-1, 3)
+        names = {v: n for n, v in self.mesh.regions.items()}
+
+        def one(k: str, q: Elastic, cells: np.ndarray) -> np.ndarray:
+            g, D, c = self._geometry(k, cells, 2 * cell_kind(k).degree), self._matrix(k, q, cells), self.mesh.cells[k]
+            strain = np.einsum("eqjk,ek->eqj", kn.strain_matrix(g.dNdx), U[c[cells]].reshape(len(cells), -1))
+            s = strain @ D.T if D.ndim == 2 else np.einsum("eij,eqj->eqi", D, strain)
+            if change is not None and np.any(q.alpha):
+                T = change[names[int(self.mesh.tags[k][cells[0]])]] if isinstance(change, Mapping) else change
+                s = s - self._warm(k, q, cells, np.einsum("qa,ea->eq", g.N, np.asarray(T, float)[c[cells]]), g)
+            return kn.prestress_stiffness(g.dNdx, s, g.dV)
+        return self._together(one)
+
+
+class FlatModel:
+    """A plane part, or one of revolution, on cells of any kind with two dimensions: T3, T6, Q4, Q8, Q9, together in one
+    mesh. ``mesh``: a :class:`BlockMesh` of these cells in the plane z = 0; ``plane``: stress, strain or axisymmetric
+    (x: distance from the axis, y: along it; forces are those of the whole circle); ``materials`` and ``points`` as in
+    :class:`BlockModel`. A :class:`~toporlogy.fem.structure.LinearStructure` with two unknowns for each node. What
+    :class:`~toporlogy.fem.mesh.model.ElasticModel` does beyond this it does for one kind of cell."""
+
+    kind = "spd"
+    grounded = False
+
+    def __init__(self, mesh: BlockMesh, materials: Elastic | Mapping[str, Elastic], plane: str = "stress",
+                 thickness: float = 1.0, points: Mapping[str, QuadratureRule] | None = None) -> None:
+        if plane not in ("stress", "strain", "axisymmetric"):
+            raise ValueError(f"plane: stress | strain | axisymmetric, got {plane!r}")
+        odd = [k for k in mesh.cells if cell_kind(k).dim != 2]
+        if odd or np.ptp(mesh.points[:, 2]) > 1e-9 * max(float(np.ptp(mesh.points, axis=0).max()), 1e-300):
+            raise ValueError("triangles and quadrilaterals in a plane z = constant are needed")
+        self.mesh, self.plane, self.points, self.n = mesh, plane, dict(points or {}), 2 * mesh.n_nodes
+        self.around = plane == "axisymmetric"
+        self.thickness = 1.0 if self.around else float(thickness)
+        table = {None: materials} if isinstance(materials, Elastic) else dict(materials)
+        self._of = {k: [(q, np.arange(len(c)) if n is None else np.flatnonzero(mesh.tags[k] == mesh.regions[n]))
+                        for n, q in table.items()] for k, c in mesh.cells.items()}
+        if mesh.n_cells != sum(len(i) for v in self._of.values() for _, i in v):
+            raise ValueError("every cell needs one material")
+        self._cases: dict[str, np.ndarray] = {}
+        self._held: dict[int, float] = {}
+
+    def _geometry(self, k: str, cells: np.ndarray, degree: int) -> kn.Geometry:
+        e = cell_kind(k)
+        q = self.points.get(k) or rule(e.cell, degree + self.around * (1 if e.kind == "Q" else 2))
+        g = kn.geometry(e, self.mesh.points[self.mesh.cells[k][cells]][:, :, :2], q, cells)
+        return kn.all_around(g) if self.around else g
+
+    def _numbers(self, nodes: np.ndarray) -> np.ndarray:
+        return np.asarray((2 * nodes[:, :, None] + np.arange(2)).reshape(len(nodes), -1))
+
+    def _together(self, block: Callable[[str, Elastic, np.ndarray], np.ndarray]) -> sp.csr_matrix:
+        out = sp.csr_matrix((self.n, self.n))
+        for k, parts in self._of.items():
+            for q, cells in parts:
+                if len(cells):
+                    out = out + Pattern(self._numbers(self.mesh.cells[k][cells]), (self.n, self.n)).assemble(
+                        block(k, q, cells))
+        return sp.csr_matrix(0.5 * (out + out.T))
+
+    def stiffness(self) -> sp.csr_matrix:
+        def one(k: str, q: Elastic, cells: np.ndarray) -> np.ndarray:
+            g = self._geometry(k, cells, 2 * cell_kind(k).degree - (k[0] == "T"))
+            B = kn.ring_strain_matrix(g) if self.around else kn.strain_matrix(g.dNdx)
+            return np.asarray(kn.btcb(B, q.matrix(2, self.plane), g.dV * self.thickness))
+        return self._together(one)
+
+    def mass(self) -> sp.csr_matrix:
+        def one(k: str, q: Elastic, cells: np.ndarray) -> np.ndarray:
+            g = self._geometry(k, cells, 2 * cell_kind(k).degree + 1)
+            return np.asarray(kn.mass(g, q.rho or 0.0, 2, self.thickness))
+        return self._together(one)
+
+    def unknowns(self) -> tuple[Unknowns, ...]:
+        return (Unknowns("displacement", ("r" if self.around else "x", "y"), "length", self.mesh.points[:, :2]),)
+
+    def fix(self, nodes: Any, components: Sequence[int] = (0, 1), value: float = 0.0) -> FlatModel:
+        for k in np.asarray(nodes, np.int64).tolist():
+            for c in components:
+                self._held[2 * k + c] = float(value)
+        return self
+
+    def acceleration(self, a: Any, case: str = "load", cells: Mapping[str, np.ndarray] | None = None) -> FlatModel:
+        """A field of force per mass, (2,) or a function of places (n, 2), on all ``cells`` or on {kind: numbers}."""
+        f = self._cases.setdefault(case, np.zeros(self.n))
+        for k, parts in self._of.items():
+            for q, on in parts:
+                on = on if cells is None else np.intersect1d(on, cells.get(k, np.zeros(0, np.int64)))
+                if len(on) and q.rho:
+                    g = self._geometry(k, on, 2 * cell_kind(k).degree + 1)
+                    f += assemble_vector(self.n, self._numbers(self.mesh.cells[k][on]),
+                                         q.rho * kn.body_load(g, a, 2, self.thickness))
+        return self
+
+    def pressure(self, edges: Mapping[str, np.ndarray], p: Any, case: str = "load") -> FlatModel:
+        """Against edges {kind: (m, 2) cell and local edge}: one number, or {kind: one for each row}."""
+        f = self._cases.setdefault(case, np.zeros(self.n))
+        X = self.mesh.points[:, :2]
+        for k, q in edges.items():
+            size = np.broadcast_to(np.asarray(p[k] if isinstance(p, Mapping) else p, float), (len(q),))
+            middle = X[self.mesh.cells[k][np.asarray(q)[:, 0]][:, :cell_kind(k).n_vertices]].mean(axis=1)
+            for name, on, nodes in self.mesh.facet_nodes(k, q):
+                e = cell_kind(name)
+                g = kn.facet_geometry(e, X[nodes], middle[on], 2 * e.degree + 2)
+                g = kn.facets_all_around(g) if self.around else g
+                f += assemble_vector(self.n, self._numbers(nodes), size[on, None] * kn.facet_load(
+                    g, pressure=1.0, thickness=self.thickness))
+        return self
+
+    def loads(self) -> tuple[list[str], np.ndarray]:
+        if not self._cases:
+            return ["load"], np.zeros((self.n, 1))
+        return list(self._cases), np.stack(list(self._cases.values()), axis=1)
+
+    def reduce(self, cases: Sequence[str]) -> Reduction:
+        used = np.unique(np.concatenate([c.ravel() for c in self.mesh.cells.values()]))
+        dofs = np.array(sorted(self._held), np.int64)
+        return LinearConstraints.fix(self.n, dofs, np.array([self._held[d] for d in dofs.tolist()])).eliminate(
+            (2 * used[:, None] + np.arange(2)).ravel())
+
+    def fingerprint(self) -> str:
+        names, F = self.loads()
+        return digest({"points": self.mesh.points, "cells": self.mesh.cells, "plane": self.plane, "cases": names,
+                       "F": F,
+                       "thickness": self.thickness, "rules": {k: [q.points, q.weights] for k, q in self.points.items()},
+                       "materials": [[q.matrix(2, self.plane), q.rho or 0.0, c] for v in self._of.values() for q,
+                                     c in v],
+                       "held": [[k, v] for k, v in sorted(self._held.items())]})

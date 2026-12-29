@@ -14,7 +14,7 @@ from toporlogy.fem.mesh.blocks import cell_support
 from toporlogy.fem.mesh.cells import cell_kind, cell_kinds
 from toporlogy.fem.modal_analysis import modal_analysis, structural_model
 from toporlogy.fem.shell import ShellMesh, parametric_surface
-from toporlogy.fem.shell_triangles import TriangleShell, smooth_directors
+from toporlogy.fem.shell_triangles import SixNodeShell, TriangleShell, smooth_directors
 from toporlogy.fem.structure import MatrixStructure, ShellStructure, check_structure, static_solution
 
 PLY = ElasticTensor.orthotropic(171.42, 9.08, 9.08, 5.29, 5.29, 9.08 / 2.9, 0.32, 0.32, 0.45)
@@ -214,7 +214,8 @@ def test_ts8_the_table_of_cells_is_true():
         X = np.zeros((e.n_nodes, 3))
         X[:, :e.dim] = e.nodes
         cell, took = np.arange(e.n_nodes)[None], False
-        for make in (lambda c, X=X: TriangleShell(X, c, sec), lambda c, X=X: LaminatedShell(ShellMesh(X, c), sec)):
+        for make in (lambda c, X=X: TriangleShell(X, c, sec), lambda c, X=X: SixNodeShell(X, c, sec),
+                     lambda c, X=X: LaminatedShell(ShellMesh(X, c), sec)):
             try:
                 make(cell)
                 took = e.dim == 2

@@ -31,6 +31,7 @@ LAYER_OF = {
     "post": "postprocessing",
     "workflow": "workflow",
     "configuration": "configuration",
+    "exchange": "exchange",
     "__main__": "execution", "execution": "execution",
     "": "package",                                          # toporlogy/__init__.py
 }
@@ -48,8 +49,9 @@ ALLOWED = {
                  "postprocessing"},
     "configuration": {"base", "geometry", "solvers", "physics", "design", "boundary", "optimization",
                       "postprocessing", "package"},
+    "exchange": {"base", "solvers", "physics", "configuration"},                 # models of other programs, no CAD
     "execution": {"base", "geometry", "cad", "solvers", "physics", "design", "boundary", "optimization", "postprocessing",
-                  "workflow", "configuration", "package"},
+                  "workflow", "configuration", "exchange", "package"},
     "package": {"base", "solvers", "physics", "design", "optimization", "execution"},   # flattens the core names
 }
 # (importer, imported) known violations; docs/gelistirme_plani.md §4.3. Remove entries as they are fixed.

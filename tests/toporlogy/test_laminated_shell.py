@@ -120,7 +120,7 @@ def test_ls2_one_isotropic_layer_is_the_flat_shell_of_the_library() -> None:
     iso = LaminateSection.isotropic(1.0, 0.3, 0.05)
     mesh = cylinder_surface(1.0, 2.0, 12, 6, angle=2.0)
     old = FlatShell(mesh, 0.05, 0.3).KE
-    for membrane in MEMBRANES:                                       # flat elements: both membranes are the same
+    for membrane in ("mitc", "bilinear"):                            # flat elements: both membranes are the same
         new = LaminatedShell(mesh, iso, axis=(0, 0, 1), directors="facet", shear="one_point", membrane=membrane).KE
         assert np.abs(new - old).max() <= 1e-12 * np.abs(old).max()
     other = LaminatedShell(mesh, iso, axis=(0, 0, 1)).KE             # control: the default element is another one
@@ -157,6 +157,26 @@ def test_ls3_patch_test_of_an_unsymmetric_laminate(membrane: str) -> None:
             assert (np.abs(ui - u[i]) / scale[i % 6]).max() <= 1e-7
             r = shell.resultants(np.where(np.isin(np.arange(shell.ndof), i), 0, u) + np.bincount(i, ui, shell.ndof))
             assert np.abs(r - s.matrix @ e).max() <= 1e-6 * np.abs(s.matrix @ e).max()
+
+
+def test_ls3_enhanced_membrane_bends_in_its_plane() -> None:
+    """GP_G9a TS9: a cantilever of rectangles, one over its height, against the closed form with shear; the plain
+    membrane is a control, distorted elements a second look."""
+    E, nu, t, L, h, P = 210e3, 0.3, 2.0, 100.0, 10.0, 5.0
+    want = P * L ** 3 / (3.0 * E * t * h ** 3 / 12.0) + 1.2 * P * L / (E / 2.0 / (1.0 + nu) * t * h)
+    out = {}
+    for membrane, lean in (("enhanced", 0.0), ("enhanced", 3.0), ("mitc", 0.0)):
+        m = flat_rectangle(L, h, 10, 1)
+        X = m.nodes.copy()
+        inner = (X[:, 0] > 1e-9) & (X[:, 0] < L - 1e-9)
+        X[inner, 0] += lean * (X[inner, 1] / h - 0.5) * np.where(np.rint(X[inner, 0] / 10.0) % 2, 1.0, -1.0)
+        mesh = ShellMesh(X, m.facets, m.node_sets)
+        shell = LaminatedShell(mesh, LaminateSection.isotropic(E, nu, t), held(mesh, {"left": tuple(range(6))}),
+                               membrane=membrane)
+        u = shell.solve(1.0, shell.line_load(mesh.node_sets["right"], (0.0, P, 0.0))).numpy()
+        out[membrane, lean] = float(u[6 * mesh.node_sets["right"] + 1].mean() / want)
+    print("LS3 enhanced", out)
+    assert abs(out["enhanced", 0.0] - 1.0) <= 0.02 and out["enhanced", 3.0] > 0.75 and out["mitc", 0.0] < 0.75
 
 
 # ------------------------------------------------------------------------------------------------- LS4, LS5 closed forms
