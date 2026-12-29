@@ -1352,15 +1352,46 @@
    "missing": "Prisms and pyramids, and a mesh of blocks",
    "do": "Blocks of cells with formulations of their own over common nodes; prisms and pyramids of first and second degree; reading and writing them",
    "accept": "Patch tests, rigid motions and rates for every new element; tetrahedra, pyramids and hexahedra in one part with the rate of the lowest; a table that tells what is read from what is solved",
-   "now": "ARCHITECTURAL_LIMITATION",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G7a_mixed_cells"
+   ],
+   "code": [
+    "fem/mesh/cells.py:cell_kind",
+    "fem/mesh/blocks.py:BlockMesh",
+    "fem/mesh/blocks.py:BlockModel",
+    "fem/mesh/blocks.py:transition",
+    "fem/mesh/files.py:read_blocks",
+    "core/vtu.py:write_blocks_vtu"
+   ],
+   "tests": [
+    "test_mixed_cells.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "One mesh of lines, triangles, quadrilaterals, tetrahedra, prisms, pyramids and bricks of the first and second degree, with regions and sets (`BlockMesh`), and an elastic part on its solid cells (`BlockModel`). Functions equal to those of gmsh to 1e-11, patches to 1e-10, energies equal to NGSolve to 1e-10, rates of the theory for every kind alone and for all together. `.msh` in and out, `.vtu` out. `support()` tells what is stored from what is solved.",
+   "limits": [
+    "Plain displacement elements with small strains; no contact, plasticity or incompressible material on mixed meshes",
+    "The points of integration are not exact on cells that are not affine: 1e-4 of the energy on strongly moved nodes",
+    "VTK has no pyramid with 14 nodes; it is written with 13"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_mixed_cells.py",
+     "what": "functions, points of integration, rigid motions, loads"
+    },
+    {
+     "level": 2,
+     "test": "test_mixed_cells.py",
+     "what": "functions of gmsh, energies of NGSolve, files read by gmsh and VTK"
+    },
+    {
+     "level": 3,
+     "test": "test_mixed_cells.py",
+     "what": "patches and rates"
+    }
+   ]
   },
   {
    "id": "G7.2",

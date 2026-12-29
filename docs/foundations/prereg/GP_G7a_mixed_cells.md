@@ -50,3 +50,11 @@ Added before the second run:
 |---|---|---|---|
 | MC8 | the table of what is stored and what is solved against the code; six rigid motions and no more for every solid cell | 1e-9 | storing a cell is not a formulation |
 | MC9 | files: `.msh` out and in again with regions, sets of faces, a sheet beside the solid, mirrored cells; gmsh opens them and integrates the same volumes; VTK reads the `.vtu` | bit for bit; 1e-12; 1e-6 for VTK, which cuts cells into tetrahedra | other programs |
+
+## Result
+
+**Second run (`docs/olcumler/GP_G7a_ikinci_kosu.txt`): 51 of 51 passed** (with the older tests of mesh files and `.vtu` files 100). Functions of all twelve elements equal to those of gmsh to 1e-11; patches to 1e-10; energy against NGSolve to 1e-10 for pyramids and below 1e-13 for the others.
+
+Rates of the energy norm and of the displacement on the last pair of meshes: first degree 1.00 and 1.99 to 2.00 (prisms, pyramids, bricks and all four together), second degree 1.99 and 3.00 to 3.02, together 2.09 and 3.12. The points of the usual degree change the energy by 3e-5 to 8e-5 on a mesh of 27 cells whose nodes were moved by a fifth of a cell; `BlockModel(finer=…)` adds points.
+
+**Not shown**: prisms and pyramids near ν = 1/2, in contact, with plasticity; curved pyramids.
