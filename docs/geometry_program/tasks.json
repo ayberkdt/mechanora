@@ -1775,7 +1775,7 @@
     "exchange/model.py:EngineeringModel",
     "exchange/model.py:load_model",
     "exchange/model.py:differences",
-    "exchange/solving.py:answer"
+    "exchange/solving.py:solve_step"
    ],
    "tests": [
     "test_exchange_inp.py"
@@ -1827,7 +1827,7 @@
     "exchange/abaqus.py:read_inp",
     "exchange/abaqus.py:write_inp",
     "exchange/compatibility.py:Compatibility",
-    "exchange/solving.py:answer",
+    "exchange/solving.py:solve_step",
     "fem/shell_triangles.py:TriangleShell",
     "fem/shell_triangles.py:SixNodeShell",
     "fem/mesh/blocks.py:FlatModel"

@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.cad_step_text_step_text_read",
+ "summary": "References ---------- .. [iso_10303_21] ISO (2016). Industrial automation systems and integration, product data representation and exchange, part 21: clear text encoding of the exchange structure. Int",
+ "implementations": [
+  {
+   "symbol": "toporlogy.cad.step_text.StepText.read"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-ISO-10303-21",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "clear text encoding, from memory and from files; reading: not read"
+  }
+ ]
+}

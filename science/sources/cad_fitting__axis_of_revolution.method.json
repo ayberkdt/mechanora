@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.cad_fitting__axis_of_revolution",
+ "summary": "A point and the direction of the line that all normals meet. ``P`` about its mean.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.cad.fitting._axis_of_revolution"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-POTTMANN-RANDRUP-1998",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the axis of a surface of revolution from the lines along its normals; reading: not read"
+  }
+ ]
+}

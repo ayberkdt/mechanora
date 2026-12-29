@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_cross_section_cross_section",
+ "summary": "The constants of a section from its mesh (T3, T6, Q4 or Q9; T6 is meant), one material.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.cross_section.cross_section"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-COWPER-1966",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "shear by the energy of the exact stress for a Poisson ratio of zero, not his mean rotation; reading: abstract only"
+  }
+ ]
+}

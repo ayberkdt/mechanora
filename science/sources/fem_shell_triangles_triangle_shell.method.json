@@ -1,0 +1,32 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_shell_triangles_triangle_shell",
+ "summary": "``points`` (n, 3) of the whole surface, ``triangles`` (m, 3) rows of them; ``sections``, ``section_of``, ``axis`` and ``drill`` as in :class:`~toporlogy.fem.laminated_shell.LaminatedShell`; ``director",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.shell_triangles.TriangleShell.stiffness"
+  },
+  {
+   "symbol": "toporlogy.fem.shell_triangles.TriangleShell.mass"
+  },
+  {
+   "symbol": "toporlogy.fem.shell_triangles.TriangleShell.resultants"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-LEE-LEE-BATHE-2014",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "bubble and interpolation of the transverse shear of the default; reading: not read"
+  },
+  {
+   "reference_id": "REF-LEE-BATHE-2004",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "interpolation of the transverse shear in the triangle; reading: not read"
+  }
+ ]
+}

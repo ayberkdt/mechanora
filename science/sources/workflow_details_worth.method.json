@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.workflow_details_worth",
+ "summary": "The worth of the features that were left out of a part. ``solution``: of the bare part, one material, no temperature; ``goals``: linear ones (:mod:`toporlogy.fem.mesh.goals`), frequencies and buckling",
+ "implementations": [
+  {
+   "symbol": "toporlogy.workflow.details.worth"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-GENDRE-2009",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "one step of the exchange between the whole and a piece, for the second estimate; reading: not read"
+  }
+ ]
+}

@@ -92,6 +92,13 @@
    "review": "pending",
    "relation": "background",
    "note": "shear strains tied at the middles of the edges; the element is derived here, the paper was not read in this session; reading: no record"
+  },
+  {
+   "reference_id": "REF-SIMO-RIFAI-1990",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "strains with amplitudes of their own: membrane='enhanced'; reading: not read"
   }
  ]
 }

@@ -698,7 +698,7 @@ Records: [GP_G8b_assembly_model](../foundations/prereg/GP_G8b_assembly_model.md)
 * Contact and large displacements are described and handed on, but not solved from this description
 * The schema is that of statics, modes and buckling; heat, fluids and electricity have no place in it
 
-Records: [GP_G9b_input_files](../foundations/prereg/GP_G9b_input_files.md). Code: `exchange/model.py:EngineeringModel`, `exchange/model.py:load_model`, `exchange/model.py:differences`, `exchange/solving.py:answer`. Tests: `test_exchange_inp.py`. Claims: none.
+Records: [GP_G9b_input_files](../foundations/prereg/GP_G9b_input_files.md). Code: `exchange/model.py:EngineeringModel`, `exchange/model.py:load_model`, `exchange/model.py:differences`, `exchange/solving.py:solve_step`. Tests: `test_exchange_inp.py`. Claims: none.
 
 ### G9.2 Abaqus and CalculiX input files
 
@@ -716,7 +716,7 @@ Records: [GP_G9b_input_files](../foundations/prereg/GP_G9b_input_files.md). Code
 * 297 of the 387 files are reported and not solved: contact, large displacements, plasticity, heat, fluids, cyclic symmetry
 * Shells and beams of CalculiX are solids inside: 1 to 1.5 % apart on fine meshes, twisted beams with corners 13 to 22 %
 
-Records: [GP_G9b_input_files](../foundations/prereg/GP_G9b_input_files.md). Code: `exchange/abaqus.py:read_inp`, `exchange/abaqus.py:write_inp`, `exchange/compatibility.py:Compatibility`, `exchange/solving.py:answer`, `fem/shell_triangles.py:TriangleShell`, `fem/shell_triangles.py:SixNodeShell`, `fem/mesh/blocks.py:FlatModel`. Tests: `test_exchange_inp.py`, `test_shell_triangles.py`, `test_block_fields.py`. Claims: none.
+Records: [GP_G9b_input_files](../foundations/prereg/GP_G9b_input_files.md). Code: `exchange/abaqus.py:read_inp`, `exchange/abaqus.py:write_inp`, `exchange/compatibility.py:Compatibility`, `exchange/solving.py:solve_step`, `fem/shell_triangles.py:TriangleShell`, `fem/shell_triangles.py:SixNodeShell`, `fem/mesh/blocks.py:FlatModel`. Tests: `test_exchange_inp.py`, `test_shell_triangles.py`, `test_block_fields.py`. Claims: none.
 
 ### G9.3 Nastran bulk data
 
