@@ -1,12 +1,13 @@
 """Small models of every kind for the tests of files (GP_G9b, GP_G9c)."""
 from __future__ import annotations
 
+from copy import deepcopy
+
 import numpy as np
 
 from toporlogy.exchange.model import (Axes, Block, EngineeringModel, Equation, Held, Layer, Load, Material, Nodes, Rigid,
                                       Section, Side, Step, Tie, Units)
 from toporlogy.fem.mesh.blocks import BlockMesh, transition
-from toporlogy.fem.mesh.cells import cell_kind, faces
 from toporlogy.fem.mesh.mesh import Mesh
 
 STEEL = Material(values={"E": 210e3, "nu": 0.3}, density=7.85e-9, expansion=np.full(3, 1.2e-5))
@@ -73,8 +74,8 @@ def solid(kind: str, asked: str = "", material: Material = STEEL, axes: Axes | N
              Load("force", b, values=force), Load("gravity", values=np.array([[0.0, 0.0, -9.81e6]])),
              Load("spin", values=np.array([[4e4, -30.0, 5.0, 4.0, 0.0, 0.0, 1.0]]))]
     return EngineeringModel(
-        Nodes(10 * np.arange(m.n_nodes) + 10, m.points), blocks, f"block of {kind}", units=UNITS, element_sets=sets,
-        axes={} if axes is None else {"own": axes}, materials={"the material": material},
+        Nodes(10 * np.arange(m.n_nodes) + 10, m.points), blocks, f"block of {kind}", units=deepcopy(UNITS),
+        element_sets=sets, axes={} if axes is None else {"own": axes}, materials={"the material": deepcopy(material)},
         sections=[Section("solid", k, "the material", axes="" if axes is None else "own") for k in sets],
         steps=[Step("bent", "static", [held], loads), Step("swings", "modes", [held], count=5)])
 
@@ -116,13 +117,11 @@ def flat(kind: str, role: str = "shell", asked: str = "", n: int = 12, layers: b
         s = Section("shell", "plate", "" if layers else "steel", 0.0 if layers else 2.0, axes="ply" if layers else "", layers=[
             Layer("fibres", 0.5, 0.0), Layer("fibres", 0.5, 90.0), Layer("fibres", 0.5, 45.0)] if layers else [])
     else:
-        edge = m.facets_with(np.zeros((0, 3), np.int64))[0] if False else None
-        assert edge is None
         s = Section(role, "plate", "steel", 3.0)
     steps = [Step("bent", "static", [held], loads)] + ([Step("swings", "modes", [held], count=4)] if role == "shell" else [])
     return EngineeringModel(Nodes(np.arange(1, m.n_nodes + 1), m.points), [Block(kind, ids, c + 1, asked)], f"plate of {kind}",
-                            units=UNITS, element_sets={"plate": ids}, axes={"ply": Axes()} if layers else {},
-                            materials={"fibres": FIBRES} if layers else {"steel": STEEL}, sections=[s], steps=steps)
+                            units=deepcopy(UNITS), element_sets={"plate": ids}, axes={"ply": Axes()} if layers else {},
+                            materials={"fibres": deepcopy(FIBRES)} if layers else {"steel": deepcopy(STEEL)}, sections=[s], steps=steps)
 
 
 def frame(kind: str = "L2", shape: str = "rectangle", values: dict[str, float] | None = None, n: int = 20
@@ -139,8 +138,8 @@ def frame(kind: str = "L2", shape: str = "rectangle", values: dict[str, float] |
     tip = int(np.argmax(X[:, 1])) + 1
     held = Held(np.ones(6), np.arange(6), np.zeros(6))
     return EngineeringModel(
-        Nodes(np.arange(1, len(X) + 1), X), [Block(kind, ids, C + 1)], "bent beam", units=UNITS, element_sets={"beam": ids},
-        materials={"steel": STEEL}, sections=[Section("beam", "beam", "steel", values=v, shape=shape, up=[0.0, 0.0, 1.0])],
+        Nodes(np.arange(1, len(X) + 1), X), [Block(kind, ids, C + 1)], "bent beam", units=deepcopy(UNITS), element_sets={"beam": ids},
+        materials={"steel": deepcopy(STEEL)}, sections=[Section("beam", "beam", "steel", values=v, shape=shape, up=[0.0, 0.0, 1.0])],
         steps=[Step("bent", "static", [held], [Load("force", [tip], values=[[3.0, 0.0, -10.0, 0.0, 0.0, 0.0]])]),
                Step("swings", "modes", [held], count=4)])
 
@@ -167,7 +166,3 @@ def everything() -> EngineeringModel:
     m.steps[0].loads[0].history = "ramp"
     m.steps[0].settings = {"CONTROLS": ["PARAMETERS=TIME INCREMENTATION", "4, 8"]}
     return m
-
-
-def corner_faces(kind: str) -> int:
-    return len(faces(kind)) if cell_kind(kind).dim == 3 else 0

@@ -125,7 +125,7 @@ class ShiftedPencil:
                 raise ShiftError(f"the factorisation of K − σM fails at σ = {sigma:.6g}")
             x = np.linalg.qr(x / size)[0]
         G, H = x.T @ np.asarray(M @ x), x.T @ np.asarray(A @ x)
-        mu, V = sla.eigh(0.5 * (H + H.T), 0.5 * (G + G.T))
+        mu, V = _dense_modes(0.5 * (H + H.T), 0.5 * (G + G.T))
         i = int(np.argmin(np.abs(mu)))
         y = x @ V[:, i]                                                       # M-normalised
         Ay = np.asarray(A @ y)
@@ -209,12 +209,26 @@ class BandModes:
     missed: int
 
 
+def _dense_modes(K: np.ndarray, M: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """All eigenpairs with a finite value. Motions that move no mass follow the others without a force."""
+    m, Q = np.linalg.eigh(0.5 * (M + M.T))
+    on = m > 1e-13 * max(float(m[-1]), 0.0)
+    if on.all():
+        lam, V = sla.eigh(K, M)
+        return np.asarray(lam), np.asarray(V)
+    A, B = Q[:, on] / np.sqrt(m[on]), Q[:, ~on]
+    T = A - B @ np.linalg.solve(B.T @ K @ B, B.T @ K @ A)
+    H = T.T @ K @ T
+    lam, V = np.linalg.eigh(0.5 * (H + H.T))
+    return lam, T @ V
+
+
 def _nearest_modes(c: SpectrumCounter, p: ShiftedPencil, k: int, tol: float) -> tuple[np.ndarray, np.ndarray, int]:
     """The ``k`` eigenpairs nearest to the shift of ``p``, repeated ones included: (λ, Φ, missed)."""
     K, M, n = c.K, c.M, c.K.shape[0]
     s = p.sigma
     if k >= n - 1 or n <= 60:
-        lam, V = sla.eigh(K.toarray(), M.toarray())
+        lam, V = _dense_modes(K.toarray(), M.toarray())
         near = np.argsort(np.abs(lam - s), kind="stable")[:k]
         return lam[near], V[:, near], 0
     v0 = np.random.default_rng(0).standard_normal(n)
@@ -432,6 +446,9 @@ def certified_modes(K: Any, M: Any, k: int, order: np.ndarray | None = None, blo
     n = c.K.shape[0]
     if not 1 <= k <= n - 2:
         raise ValueError(f"k must lie in [1, {n - 2}], got {k}")
+    massive = int(np.count_nonzero(np.asarray(abs(c.M).sum(axis=0)).ravel()))   # unknowns without mass have no mode
+    if k > massive:
+        raise ValueError(f"only {massive} unknowns have a mass, and so there are no {k} modes")
     size = float(abs(c.K).sum(axis=0).max()) / max(float(abs(c.M).sum(axis=0).max()), 1e-300)
     shift = 0.0
     while True:                                                             # a shift with nothing below it
@@ -446,12 +463,12 @@ def certified_modes(K: Any, M: Any, k: int, order: np.ndarray | None = None, blo
             raise ShiftError("no shift below the spectrum was found: is M positive definite?")
     more = 2
     while True:
-        want = min(k + more, n)
+        want = min(k + more, massive)
         lam, Phi, _ = _nearest_modes(c, p, want, tol)
         up = np.argsort(lam, kind="stable")
         lam, Phi = lam[up], Phi[:, up]
-        if want == n:
-            m, s = n, math.inf
+        if want == massive:
+            m, s = massive, math.inf
             break
         width = np.diff(lam[k - 1:])
         end = np.flatnonzero(width > gap * np.maximum(np.abs(lam[k:]), 1e-9 * size))

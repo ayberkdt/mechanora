@@ -34,7 +34,7 @@ from toporlogy.exchange.model import (Axes, Block, Contact, EngineeringModel, Eq
 from toporlogy.fem.mesh.cells import CELL_FACES, cell_kind
 from toporlogy.fem.mesh.files import inp_words
 
-__all__ = ["ELEMENTS", "WORDS", "InputFileError", "read_inp", "write_inp"]
+__all__ = ["ELEMENTS", "WORDS", "WRITTEN", "InputFileError", "read_inp", "write_inp"]
 
 
 class InputFileError(ValueError):
@@ -135,12 +135,13 @@ ELEMENTS: dict[str, tuple[str, str, str]] = {
     "SPRINGA": ("L2", "spring", ""), "SPRING2": ("L2", "spring", ""), "SPRING1": ("V1", "spring", ""),
     "MASS": ("V1", "mass", ""), "DCOUP3D": ("V1", "none", "")}
 """Names of elements that are read."""
-_WRITE = {("solid", "T4"): "C3D4", ("solid", "T10"): "C3D10", ("solid", "H8"): "C3D8", ("solid", "H20"): "C3D20",
+WRITTEN = {("solid", "T4"): "C3D4", ("solid", "T10"): "C3D10", ("solid", "H8"): "C3D8", ("solid", "H20"): "C3D20",
           ("solid", "W6"): "C3D6", ("solid", "W15"): "C3D15", ("solid", "P5"): "C3D5", ("solid", "P13"): "C3D13",
           **{(r, k): p + n for r, p in (("plane stress", "CPS"), ("plane strain", "CPE"), ("axisymmetric", "CAX"),
                                        ("shell", "S"), ("membrane", "M3D")) for n, k in _FLAT.items()},
           ("beam", "L2"): "B31", ("beam", "L3"): "B32", ("bar", "L2"): "T3D2", ("bar", "L3"): "T3D3",
           ("spring", "L2"): "SPRINGA", ("spring", "V1"): "SPRING1", ("mass", "V1"): "MASS", ("none", "V1"): "DCOUP3D"}
+"""{(what it is, kind of cell): the name that is written where the model has none}."""
 _ORDER = {"T10": [0, 1, 2, 3, 4, 5, 6, 7, 9, 8], "L3": [0, 2, 1],
           "H20": [*range(8), 8, 11, 13, 9, 16, 18, 19, 17, 10, 12, 14, 15],
           "W15": [*range(6), 6, 9, 7, 12, 14, 13, 8, 10, 11],
@@ -1144,6 +1145,11 @@ def _rows(words: Iterable[Any], n: int) -> list[str]:
     return [", ".join(w[i:i + n]) for i in range(0, len(w), n)]
 
 
+_LOAD_WORDS = {"force": "CLOAD", "temperature": "TEMPERATURE", "pressure": "DLOAD", "traction": "DLOAD",
+               "gravity": "DLOAD",
+               "spin": "DLOAD"}
+
+
 def _said(held: Sequence[Held]) -> list[Any]:
     """Conditions as plain data, to be compared."""
     return [[h.nodes.tolist(), h.components.tolist(), h.values.tolist(), h.history] for h in held]
@@ -1188,7 +1194,10 @@ class _Writer:
             for role in dict.fromkeys(roles):
                 on = np.array([r == role for r in roles])
                 asked = b.asked if b.asked in ELEMENTS and ELEMENTS[b.asked][0] == b.kind else \
-                    _WRITE.get((role, b.kind), "")
+                    WRITTEN.get((role, b.kind), "")
+                if role == "beam" and b.kind == "L3" and self.dialect == "calculix" and any(
+                        self.section(int(e)).shape in ("tube", "box") for e in b.ids[on][:1]):
+                    asked = "B32R"                                              # the only one that has these sections
                 if role == "spring" and b.kind == "L2" and not b.asked:
                     asked = "SPRING2" if "component" in self.section(int(b.ids[on][0])).values else "SPRINGA"
                 if not asked or (self.dialect == "calculix" and b.kind[0] == "P"):
@@ -1443,6 +1452,9 @@ class _Writer:
                     self.add(f"*{word}" + (f", {lines[0]}" if lines and lines[0] else ""), *lines[1:])
             if i and _said(s.held) != _said(self.m.steps[i - 1].held):
                 self.held(s, ", OP=NEW")
+            before = {_LOAD_WORDS[w.kind] for w in self.m.steps[i - 1].loads} if i else set()
+            for word in sorted(before - {_LOAD_WORDS[w.kind] for w in s.loads}):
+                self.add(f"*{word}, OP=NEW")                                        # what acted before and does not now
             for w in s.loads:
                 self.load(w)
             self.add("*NODE FILE", "U", "*END STEP")

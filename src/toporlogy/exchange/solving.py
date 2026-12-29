@@ -13,7 +13,8 @@ What the model says and this package cannot do, or what only the user can decide
 the findings, and ``accept`` names those with which the user goes on. The solution is linear; the loads are those at the
 end of the step.
 
-* ``like``: "calculix" takes its points of integration, so that solids are the same formulation down to the numbers.
+* ``like``: "calculix" takes its points of integration, so that solids are the same formulation down to the numbers, and
+  ties nodes to faces as it does. Without it ties hold in the mean over both meshes where that is possible.
 * Shells of eight nodes are cut into four of four nodes, with one more node in the middle; those of six nodes keep their
   quadratic field in the plane of the wall. Beams with three nodes become two straight ones. They converge to the same
   shells and beams as the elements of the other program and are not equal to them on a given mesh.
@@ -35,6 +36,7 @@ from toporlogy.core.digest import digest
 from toporlogy.core.laminate import Laminate, Ply
 from toporlogy.core.laminate_section import LaminateSection
 from toporlogy.core.linear_elastic import ElasticTensor
+from toporlogy.exchange.abaqus import WRITTEN
 from toporlogy.exchange.compatibility import Compatibility, Finding
 from toporlogy.exchange.model import Axes, EngineeringModel, Load, Material, Section, Step
 from toporlogy.fem.buckling import largest_inverse_factors
@@ -46,7 +48,7 @@ from toporlogy.fem.mesh.cells import cell_kind, faces
 from toporlogy.fem.mesh.constraints import LinearConstraints, Reduction
 from toporlogy.fem.mesh.linear import Factorization
 from toporlogy.fem.mesh.model import Elastic
-from toporlogy.fem.mesh.mortar import nearest_on_facets
+from toporlogy.fem.mesh.mortar import mortar_weights, nearest_on_facets
 from toporlogy.fem.mesh.quadrature import QuadratureRule, rule
 from toporlogy.fem.modal_analysis import modal_analysis, structural_model
 from toporlogy.fem.shell import ShellMesh
@@ -250,7 +252,7 @@ class _Whole:
                 on = np.isin(b.ids, ids)
                 if on.any():
                     rows = self.m.rows(b.nodes[on])
-                    key = f"{b.asked or b.kind}/{len(got)}"
+                    key = f"{b.asked or WRITTEN.get((s.kind, b.kind), b.kind)}/{len(got)}"
                     got[key] = (b.ids[on], rows, b.kind)
             if got:
                 out.append((s, got))
@@ -820,38 +822,65 @@ class _Whole:
             own = 6 * lead + c if c < 3 or not g.turning else int(turns[c - 3])
             rows.append((np.concatenate([[own], at[on]]), np.concatenate([[1.0], -v.ravel()[on]]), 0.0, "mean"))
 
-    def _tie(self, t: Any, rows: list[tuple[np.ndarray, np.ndarray, float, str]]) -> None:
-        a, b = self.m.surfaces[t.slave], self.m.surfaces[t.master]
-        X = self.X[0]
-        faces_of: dict[str, list[np.ndarray]] = {}
-        for e, f in zip(b.elements.tolist(), b.sides.tolist(), strict=True):
+    def _faces_of(self, name: str) -> dict[str, np.ndarray]:
+        """{kind of face: (m, nodes) rows} of a surface; for one of nodes the free faces of solids that have no
+        other."""
+        s, out = self.m.surfaces[name], {}                                                       # type: ignore[var-annotated]
+        for e, f in zip(s.elements.tolist(), s.sides.tolist(), strict=True):
             q, i = self.elements[e]
-            name, local = faces(q.kind)[f] if q.kind[0] in "THWP" and q.kind not in ("T3", "T6") else (
-                q.kind, list(range(cell_kind(q.kind).n_nodes)))
-            faces_of.setdefault(name, []).append(self.m.rows(q.nodes[i][list(local)]))
-        slave = self.m.rows(a.nodes) if len(a.nodes) else np.unique(np.concatenate([self.m.rows(q.nodes[i][list(
-            faces(q.kind)[f][1])]) if q.kind[0] in "THWP" and q.kind not in ("T3", "T6") else self.m.rows(q.nodes[i])
-            for (q, i), f in ((self.elements[e], f) for e, f in zip(a.elements.tolist(), a.sides.tolist(),
-                                                                    strict=True))]))
-        slave = np.setdiff1d(slave, np.concatenate([np.concatenate(v) for v in faces_of.values()]))
+            solid = cell_kind(q.kind).dim == 3
+            kind, local = faces(q.kind)[f] if solid else (q.kind, range(cell_kind(q.kind).n_nodes))
+            out.setdefault(kind, []).append(self.m.rows(q.nodes[i][list(local)]))
+        if len(s.nodes) and self.solids is not None:
+            on = np.zeros(self.n_nodes, bool)
+            on[self.m.rows(s.nodes)] = True
+            for k, f in self.solids.mesh.boundary.items():
+                for kind, _, nodes in self.solids.mesh.facet_nodes(k, f):
+                    out.setdefault(kind, []).extend(nodes[on[nodes].all(axis=1)])
+        return {k: np.stack(v) for k, v in out.items() if len(v)}
+
+    def _tie(self, t: Any, rows: list[tuple[np.ndarray, np.ndarray, float, str]]) -> None:
+        """The displacement of the slave is that of the master in the mean over both meshes (mortar) where their faces
+        are of one kind and touch, so that an even stress passes; like the other programs, and where that is not so,
+        each node of the slave follows the point of the master next to it."""
+        master, X = self._faces_of(t.master), self.X[0]
+        if not master:
+            raise NotTakenIn([Finding("tie", "unsupported", f"{t.master} has no faces")])
+        own = self._faces_of(t.slave)
+        a = self.m.surfaces[t.slave]
+        slave = self.m.rows(a.nodes) if len(a.nodes) else np.unique(np.concatenate([f.ravel() for f in own.values()]))
+        inside = np.unique(np.concatenate([f.ravel() for f in master.values()]))
+        slave = np.setdiff1d(slave, inside)
         if not len(slave):
             return
+        if not self.like and len(own) == len(master) == 1 and own.keys() == master.keys() and next(iter(own)) != "Q8":
+            kind = next(iter(own))
+            F, G = own[kind], master[kind]
+            size = float(np.linalg.norm(np.ptp(X[F[:, :3]], axis=1), axis=1).max())
+            nodes, i, j, w, gap, _ = mortar_weights(kind, X, F, X, G, t.reach if t.reach >= 0 else 0.05 * size)
+            if len(np.intersect1d(nodes, slave)) == len(slave) and gap <= 1e-6 * size:
+                for k in np.flatnonzero(~np.isin(nodes, inside)).tolist():
+                    on = i == k
+                    for c in range(3):
+                        rows.append((np.concatenate([[6 * nodes[k] + c], 6 * j[on] + c]), np.concatenate([[1.0],
+                                                                                                          -w[on]]),
+                                     0.0, "tie"))
+                return
         best = np.full(len(slave), np.inf)
         found: list[Any] = [None] * len(slave)
-        for name, v in faces_of.items():
-            F = np.stack(v)
+        for name, F in master.items():
             P = X[F]
             if name == "Q8":                       # the serendipity functions: nine nodes, that in the middle dependent
                 P = np.concatenate([P, 0.5 * P[:, 4:].sum(axis=1, keepdims=True) - 0.25 * P[:, :4].sum(
                     axis=1, keepdims=True)], axis=1)
-            which, N, d, size = nearest_on_facets("Q9" if name == "Q8" else name, P, X[slave])
+            which, N, d, sizes = nearest_on_facets("Q9" if name == "Q8" else name, P, X[slave])
             if name == "Q8":
                 N = N[:, :8] + N[:, 8:] * np.array([-0.25] * 4 + [0.5] * 4)
             for i in np.flatnonzero(d < best).tolist():
-                best[i], found[i] = d[i], (F[which[i]], N[i], size[i])
+                best[i], found[i] = d[i], (F[which[i]], N[i], sizes[i])
         far = 0
         for r, d, (nodes, N, size) in zip(slave.tolist(), best.tolist(), found, strict=True):
-            if d > (t.reach if t.reach >= 0 else 0.025 * 2.0 * size):
+            if d > (t.reach if t.reach >= 0 else 0.05 * size):
                 far += 1
                 continue
             on = np.abs(N) > 1e-13
@@ -921,7 +950,8 @@ def answer(model: EngineeringModel, said: Compatibility | None = None, step: int
             before = structure_of(model, said, q.after, accept, like)
             s.added = before.stress_stiffness(_at_rest(before, method).U[:, 0])
         dynamic = structural_model(s)
-        k = min(q.count + (6 if q.lowest > 0.0 else 0), int(dynamic.K.shape[0]) - 1)
+        massive = int(np.count_nonzero(np.asarray(abs(dynamic.M).sum(axis=0)).ravel()))
+        k = min(q.count + (6 if q.lowest > 0.0 else 0), int(dynamic.K.shape[0]) - 2, massive)
         report = modal_analysis(dynamic, k)
         on = (report.frequency >= (q.lowest or -np.inf)) & (report.frequency <= (q.highest or np.inf))
         on &= np.cumsum(on) <= q.count
