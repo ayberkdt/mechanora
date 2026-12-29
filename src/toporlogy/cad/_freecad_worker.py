@@ -235,7 +235,7 @@ class Shapes:
 
 
 def used(o, own=()):
-    """A shape that another shape was made from is no result of its own. ``own``: objects of studies: they only point."""
+    """A shape that another shape was made from is no result of its own. ``own``: objects of studies only point."""
     return any(p.TypeId.startswith(("Part::", "PartDesign::", "App::Link")) or getattr(p, "Proxy", None) is not None
                for p in o.InList if p.Name not in own and p.TypeId not in (
                    "App::Part", "Assembly::AssemblyObject", "PartDesign::Body"))
