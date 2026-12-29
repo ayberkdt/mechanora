@@ -162,7 +162,6 @@ def test_sz4_fewer_unknowns_for_the_same_error(name: str) -> None:
     from toporlogy.cad.kernel import occ
     from toporlogy.cad.model import cad_part
     from toporlogy.fem.mesh.recovery import recover_stress
-    from toporlogy.fem.structure import static_solution
     from toporlogy.workflow.meshing import mesh_part, mesh_with_layers
     p = cad_part(parts(occ())[name], name)
     axis, F = (1, (0.0, 100.0, 0.0)) if name == "two holes" else (0, (100.0, 0.0, 0.0))
@@ -172,12 +171,12 @@ def test_sz4_fewer_unknowns_for_the_same_error(name: str) -> None:
 
     def run(pm: Any) -> tuple[int, float, float]:
         m = ElasticModel(pm.mesh, STEEL).fix(f"face {a}").force(f"face {b}", F)
-        s = static_solution(m, "direct")
-        S = recover_stress(m.solve()).nodal
+        s = m.solve()
+        S = recover_stress(s).cells
         X = pm.mesh.points
         on = np.abs(np.linalg.norm(X[:, :2] - where[0], axis=1) - where[1]) < 0.02
-        return m.n_total, float(s.F[:, 0] @ s.U[:, 0]), float(np.abs(S[on][:, axis]).max())
-    ref = run(mesh_with_layers(p, 2.5, through=4, cells=8))
+        return m.n_total, float(s.F[:, 0] @ s.U[:, 0]), float(np.abs(S[on[pm.mesh.cells]][:, axis]).max())
+    ref = run(mesh_with_layers(p, 3.5, through=4, cells=7))
     uniform = [run(mesh_part(p, h, arc=None)) for h in (7.0, 5.0, 3.5, 2.5, 1.8)]
     planned = [run(mesh_with_layers(p, h, through=t, cells=c)) for h, t, c in ((7.0, 2, 3), (5.0, 3, 4))]
     print(name, "reference", ref)

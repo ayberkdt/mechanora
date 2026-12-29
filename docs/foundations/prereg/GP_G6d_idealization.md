@@ -76,3 +76,20 @@ IM2 and IM3 are met, **IM4 is missed for shells**. Of the unseen families the cr
 ## Third registration
 
 The weight of "no wall" is 1 now, by that reasoning; all others stay. On the parts above, which are used up by this: shells inside 100 % and 97.6 %, rank correlation 0.43 and 0.43, no answer accepted that was wrong. **New parts**: 20 of the same families with seed 4 and 8 of the other four with seed 1001, computed after this commit, limits as before, and for the other four now the same as for the first ten.
+
+## Result
+
+**Third run (`docs/olcumler/GP_G6d_ucuncu_kosu.txt`): all checks met on parts that no weight had seen.**
+
+| | answers | inside | rank correlation | within 2 % | within 5 % | within 10 % |
+|---|---|---|---|---|---|---|
+| beam, same families (seed 4) | 140 | 96.4 % | 0.72 | 24 accepted, 0 wrong | 55, 1 wrong, 9.2 % | 69, 0 |
+| shell, same families | 133 | 94.0 % | 0.43 | 65, 1 wrong, 2.7 % | 124, 0 | 132, 0 |
+| beam, other families (seed 1001) | 56 | 100 % | 0.82 | 20, 0 | 26, 0 | 31, 0 |
+| shell, other families | 56 | 100 % | 0.41 | 20, 0 | 48, 0 | 56, 0 |
+
+By parts, for three loads and two frequencies: within 5 % a simple model was chosen for 25 of the 28 parts (4 beams, 21 shells), and none of them missed the tolerance; within 10 % for all 28, none wrong; within 2 % for 2, and solids for the rest.
+
+**What it is worth**: a beam is taken for closed or stout sections, a shell for open and thin ones, and the doubt is right in 19 of 20 answers of parts of this kind. It is careful: of the answers that are within 5 % it accepts six of ten for beams and nine of ten for shells. The first two rounds are part of the result: they found solids that were 8 % off, and one weight that had to be reasoned and not fitted.
+
+**Not shown**: other supports, holes, curved axes, stresses.

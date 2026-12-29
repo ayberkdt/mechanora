@@ -66,11 +66,13 @@ def table(name: str) -> dict[str, dict[str, Any]]:
 def test_im_training_parts() -> None:
     t = table("GP_G6d_training.json")
     assert sum(1 for _ in json.loads((HERE / "GP_G6d_training.json").read_text(encoding="utf-8"))) == CASES
-    assert t["beam"]["inside"] == pytest.approx(0.946, abs=0.005) and t["shell"]["inside"] == pytest.approx(0.965, abs=0.005)
+    assert t["beam"]["inside"] == pytest.approx(0.946, abs=0.005) and t["shell"]["inside"] == pytest.approx(0.973, abs=0.005)
 
 
-def test_im2_im3_held_back() -> None:
-    t = table("GP_G6d_held_back.json")
+@pytest.mark.parametrize("name", ["GP_G6d_held_back.json", "GP_G6d_unseen.json"])
+def test_im2_im3_held_back(name: str) -> None:
+    """Parts of the same families (seed 4), and of four that the fit has never seen (seed 1001)."""
+    t = table(name)
     for kind in ("beam", "shell"):
         q = t[kind]
         assert q["inside"] >= 0.88, (kind, q)
@@ -78,14 +80,15 @@ def test_im2_im3_held_back() -> None:
             assert bad <= 0.05 * n and worst <= 2 * tol, (kind, tol, q)
 
 
-@pytest.mark.parametrize(("kind", "least"), [("beam", 0.6), pytest.param("shell", 0.4, marks=pytest.mark.xfail(strict=True, reason="rank correlation 0.36: the errors of shells are small and nearly all of one size"))])
+@pytest.mark.parametrize(("kind", "least"), [("beam", 0.6), ("shell", 0.4)])
 def test_im4_the_doubt_orders_the_errors(kind: str, least: float) -> None:
     assert table("GP_G6d_held_back.json")[kind]["correlation"] >= least
 
 
-def test_im5_families_that_were_never_seen() -> None:
-    t = table("GP_G6d_unseen.json")
-    assert t["beam"]["answers"] > 0 and t["shell"]["answers"] > 0
+def test_im5_the_rounds_before() -> None:
+    """What the first two rounds said, with the weights of today: reported."""
+    for name in ("GP_G6d_first_held_back.json", "GP_G6d_second_held_back.json", "GP_G6d_second_unseen.json"):
+        assert table(name)["beam"]["answers"] > 0
 
 
 @cad_test

@@ -1329,15 +1329,38 @@
    "missing": "No measure of what an idealization costs",
    "do": "Indicators of the error of shells and beams against the solid, and a choice of models under a given tolerance",
    "accept": "Indicator against the true error on at least 30 cases; the chosen model keeps the tolerance on held-back cases, with the share that fails reported",
-   "now": "RESEARCH_REQUIRED",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G6d_idealization"
+   ],
+   "code": [
+    "workflow/idealize.py:answer_by",
+    "workflow/idealize.py:simplest"
+   ],
+   "tests": [
+    "test_workflow_idealize.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "`answer_by` gives a beam, shell or solid answer with a range from reasons that are read off the simple solution (warping and narrowing held at the ends, shear, walls that bend, joints, volume that the walls miss), and `simplest` takes the first kind of model that is good enough. Weights fitted to 40 parts, judged on 28 new ones (385 answers): inside of their range 94 to 100 %, two accepted answers off by more than the tolerance and none by more than twice as much.",
+   "limits": [
+    "Bars, open and closed sections, tubes and ribbed plates with one held end and a load over the other: elsewhere the doubt is a hint",
+    "The weights are a fit; that of a curved axis is a guess",
+    "Nothing is said about stresses",
+    "Careful: of the beam answers within 5 % it accepts six of ten"
+   ],
+   "evidence": [
+    {
+     "level": 3,
+     "test": "test_workflow_idealize.py",
+     "what": "ranges, 385 answers of 28 held-back parts against prisms and against tubes by harmonics"
+    },
+    {
+     "level": 5,
+     "test": "test_workflow_idealize.py",
+     "what": "the choice for a bar, a channel and a block"
+    }
+   ]
   },
   {
    "id": "G7.1",
