@@ -81,6 +81,12 @@ REFERENCES: tuple[Reference, ...] = (
               note="the space P_r + sum (xy/(1-z))^(r-k) P_k(x, y) on pyramids; from memory, checked against the "
                    "functions of gmsh and by patches on affine cells",
               read="not read"),
+    Reference("loseille_alauzet_2011", "A. Loseille, F. Alauzet", 2011, "Continuous mesh framework part I: well-posed "
+              "continuous interpolation error", "SIAM Journal on Numerical Analysis 49(1):38-60",
+              doi="10.1137/090754078",
+              note="the metric (det|H|)^(-1/(2p+d)) |H| that is best for the interpolation error in L^p; from memory, "
+                   "derived again in GP_G7d and checked by the errors",
+              read="not read"),
     # --- parts and calculations ---------------------------------------------------------------
     Reference("gendre_2009", "L. Gendre, O. Allix, P. Gosselet, F. Comte", 2009, "Non-intrusive and exact global/local "
               "techniques for structural problems with local plasticity", "Computational Mechanics 44(2):233-245",

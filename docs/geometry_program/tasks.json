@@ -1466,7 +1466,7 @@
    ],
    "tests": [
     "test_carrying.py",
-    "test_transfer.py"
+    "test_state_transfer.py"
    ],
    "claims": [],
    "result": "Nodal fields go to another mesh by values at the nodes, by the nearest field that keeps the integral and the first moments, or within bounds with the integral kept; cell fields by means within bounds; forces with the same work, resultant and moment. The answer lists integral, moments, square, extremes and distance before and after, and says when the weights of the two meshes differ. Integrals 1e-15 for 25 pairs of elements; after 40 transfers the square of a bump is 0.993 of the first, by values at the nodes 0.65.",
