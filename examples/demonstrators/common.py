@@ -58,8 +58,9 @@ class Value:
 class Demonstrator:
     """Numbers and targets of ``<name>.yaml``; what the stages put; the report."""
 
-    def __init__(self, name: str, reduced: bool = False, out: str | Path | None = None) -> None:
-        text = (HERE / f"{name}.yaml").read_text(encoding="utf-8")
+    def __init__(self, name: str, reduced: bool = False, out: str | Path | None = None, here: Path | None = None
+                 ) -> None:
+        text = ((here or HERE) / f"{name}.yaml").read_text(encoding="utf-8")
         self.name, self.reduced = name, reduced
         self.frozen: dict[str, Any] = _numbers(yaml.safe_load(text))
         self.digest = hashlib.sha256(text.encode()).hexdigest()[:16]
