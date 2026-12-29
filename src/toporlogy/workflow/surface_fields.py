@@ -5,7 +5,6 @@
     h = f.sample(seed=3)                                                     # heights along the normals at f.nodes
     rough = f.moved(h)                                                       # the mesh with this surface
     bent = f.moved(h, whole=True)                                            # a wall that is not flat: both sides go
-    along
 
 The deviation is a Gaussian field with the covariance size² · ρ(d / length) of the distance d in space (the chord, which
 gives a covariance on every surface; along a strongly bent face it is shorter than the way on it): ``gauss``
@@ -72,8 +71,7 @@ class SurfaceField:
             d, i = cKDTree(self.mesh.points[self.nodes]).query(self.mesh.points, k=min(3, len(self.nodes)))
             d, i = d.reshape(self.mesh.n_nodes, -1), i.reshape(self.mesh.n_nodes, -1)
             near = d[:, 0]
-            w = np.where(d <= near[:, None] * (1 + 1e-9) + 1e-12, 1.0,
-                         0.0)                      # a tie: the mean of both
+            w = np.where(d <= near[:, None] * (1 + 1e-9) + 1e-12, 1.0, 0.0)                    # a tie: the mean of both
             ways = np.einsum("nk,nkd->nd", w / w.sum(axis=1, keepdims=True), V[i])
             for s in still:
                 ways[np.asarray(s, int)] = 0.0
@@ -108,7 +106,7 @@ def surface_field(mesh: Mesh, facets: np.ndarray, length: float, size: float, ke
     at, N, A = _normals(mesh, np.asarray(facets, np.int64).reshape(-1, 2))
     X = mesh.points[at]
     C = size ** 2 * KERNELS[kernel](cdist(X, X) / length)
-    mean = np.zeros(len(at))
+    mean, held = np.zeros(len(at)), np.zeros(0, int)
     if given is not None:
         who, h = np.asarray(given[0], int), np.asarray(given[1], float)
         i = np.searchsorted(at, who)
@@ -116,10 +114,12 @@ def surface_field(mesh: Mesh, facets: np.ndarray, length: float, size: float, ke
             raise ValueError("a height is given at a node that is not on the faces")
         B = C[np.ix_(i, i)] + 1e-10 * size ** 2 * np.eye(len(i))
         G = sla.solve(B, C[i], assume_a="pos")
-        mean, C = G.T @ h, C - C[i].T @ G
+        mean, C, held = G.T @ h, C - C[i].T @ G, i
+        mean[held] = h
     r = np.sqrt(A)
     lam, W = sla.eigh(r[:, None] * C * r)
     lam, W = np.maximum(lam[::-1], 0.0), W[:, ::-1]
     k = int(np.searchsorted(np.cumsum(lam), share * lam.sum() * (1 - 1e-12))) + 1
-    return SurfaceField(mesh, at, N, A, mean, W[:, :k] * np.sqrt(lam[:k]) / r[:, None],
-                        float(lam[:k].sum() / lam.sum()))
+    shapes = W[:, :k] * np.sqrt(lam[:k]) / r[:, None]
+    shapes[held] = 0.0                                             # nothing is random where a height was measured
+    return SurfaceField(mesh, at, N, A, mean, shapes, float(lam[:k].sum() / lam.sum()))

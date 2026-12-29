@@ -1,7 +1,8 @@
 """Run an analysis file and write what came out: ``python -m toporlogy analyse FILE [--out DIR]``.
 
 The folder gets ``results.json`` (every number of the summary), ``fields.vtu`` (displacements, smooth stresses and
-estimated errors for ParaView) and ``report.html`` (:mod:`toporlogy.execution.analysis_report`).
+estimated errors for ParaView) and ``report.html`` (:mod:`toporlogy.execution.analysis_report`); with
+``output: {store: true}`` also ``results.h5`` (:mod:`toporlogy.execution.stored_results`).
 
 **Problems.** Everything that is wrong with a file, its mesh or its model comes as one
 :class:`~toporlogy.configuration.registry.ConfigError` with the place in the file: unknown keys and values out of range,
@@ -1714,6 +1715,9 @@ def analyse(file: str | Path, out: str | Path | None = None, say: Callable[[str]
     if o["points"]:
         arrays: dict[str, Any] = outcome.at_points()
         np.savez_compressed(folder / "points.npz", **arrays)
+    if o["store"]:
+        from toporlogy.execution.stored_results import store_outcome
+        store_outcome(folder / "results.h5", outcome, replace=True)
     if o["report"]:
         from toporlogy.execution.analysis_report import write_analysis_report
         write_analysis_report(folder / "report.html", outcome)

@@ -28,7 +28,9 @@ def test_rf1_the_covariance_that_was_asked_for() -> None:
     bent = plate.points.copy()                                                          # the plate rolled to a piece of a tube
     r, a = 40.0 + bent[:, 2], bent[:, 0] / 40.0
     tube = Mesh(np.column_stack([r * np.sin(a), bent[:, 1], r * np.cos(a)]), plate.cells, "H8")
-    for name, m, f in (("plate", plate, _on(plate, 2, 4.0)), ("tube", tube, _on(plate, 2, 4.0))):
+    u, v, w = plate.points[:, 0] / 50.0 - 0.8, plate.points[:, 1] / 50.0 - 0.5, 50.0 + plate.points[:, 2]              # a cap
+    ball = Mesh(w[:, None] * np.column_stack([np.cos(v) * np.sin(u), np.sin(v), np.cos(v) * np.cos(u)]), plate.cells, "H8")
+    for name, m, f in (("plate", plate, _on(plate, 2, 4.0)), ("tube", tube, _on(plate, 2, 4.0)), ("ball", ball, _on(plate, 2, 4.0))):
         for kernel in ("gauss", "exponential"):
             q = surface_field(m, f, 25.0, 0.3, kernel, share=0.9999 if kernel == "gauss" else 1.0)
             n = 6000
@@ -73,13 +75,13 @@ def test_rf3_through_measured_heights() -> None:
     C = 0.09 * np.exp(-(np.linalg.norm(X[:, None] - m.points[who][None], axis=2) / 25.0) ** 2)
     mean = C @ np.linalg.solve(C[at] + 1e-10 * 0.09 * np.eye(10), h)
     print("RF3", off, np.abs(q.mean - mean).max())
-    assert off < 3e-5 and np.abs(q.mean - mean).max() < 1e-6 * 0.3 * 10
+    assert off < 1e-6 * 0.3 and np.abs(q.mean - mean).max() < 1e-6 * 0.3
 
 
 @lru_cache(maxsize=1)
 def _column() -> tuple[Any, np.ndarray, np.ndarray]:
     """The straight strip, its lowest factors in its weak plane for 1 N, and the nodes of its middle line."""
-    m = box(40, 2, 2, L, B, T, element="H20")
+    m = box(40, 2, 2, L, B, T, element="T10")
     X = m.points
     line = np.flatnonzero((np.abs(X[:, 2] - T / 2) < 1e-9) & (np.abs(X[:, 1] - B / 2) < 1e-9))
     b = buckling(_model(m).solve(), "unit", 4)
@@ -87,13 +89,13 @@ def _column() -> tuple[Any, np.ndarray, np.ndarray]:
 
 
 def _model(m: Any) -> ElasticModel:
-    X0 = box(40, 2, 2, L, B, T, element="H20").points                                       # the sets are those of the straight one
+    X0 = box(40, 2, 2, L, B, T, element="T10").points                                       # the sets are those of the straight one
     e = ElasticModel(m, Elastic(E=E, nu=0.3))
     middle = np.abs(X0[:, 2] - T / 2) < 1e-9
     ends = np.flatnonzero(middle & ((X0[:, 0] < 1e-9) | (X0[:, 0] > L - 1e-9)))
     half = np.flatnonzero(middle & (np.abs(X0[:, 0] - L / 2) < 1e-9))
     e.fix(ends, [2]).fix(half, [0]).fix(half[:1], [1]).fix(ends[:1], [1])
-    straight = box(40, 2, 2, L, B, T, element="H20")
+    straight = box(40, 2, 2, L, B, T, element="T10")
     e.force(_on(straight, 0, 0.0), (1.0, 0.0, 0.0), case="unit").force(_on(straight, 0, L), (-1.0, 0.0, 0.0), case="unit")
     return e
 
@@ -134,10 +136,13 @@ def test_rf4_deflection_of_a_bent_column() -> None:
     assert worst < 0.03
 
 
-def test_rf5_strength_by_perrys_formula() -> None:
+@lru_cache(maxsize=1)
+def _strengths() -> np.ndarray:
+    """For 12 columns: the load at which the fibre stress reaches 235 MPa by K + P G, by Perry's formula with the first shape
+    of the bow and by the same with four shapes; the largest load of a straight one."""
     _, P, line = _column()
     A, I, y = B * T, B * T ** 3 / 12, 235.0
-    ratio, down = [], []
+    out = []
     for seed in range(20, 32):
         bent, x, w, a = _bent(seed, 0.3)
 
@@ -145,14 +150,28 @@ def test_rf5_strength_by_perrys_formula() -> None:
             u = _second_order(bent, load)[line, 2]
             return float(load / A + load * np.abs(w + u).max() * T / 2 / I) - y
 
-        def perry(load: float, a1: float = abs(a[0])) -> float:
-            return load / A + load * a1 / (1 - load / P[0]) * T / 2 / I - y
-        top = 0.999 * P[0]
-        got, want = brentq(fibre, 0.02 * P[0], top, xtol=2.0), brentq(perry, 0.02 * P[0], top, xtol=2.0)
-        ratio.append(got / want)
-        down.append(got / min(P[0], y * A))
-    print("RF5 over Perry", np.round(ratio, 4), "knock-down", np.round(down, 3), "mean", np.mean(down))
-    assert np.abs(np.array(ratio) - 1).max() < 0.04 and np.mean(down) < 0.95
+        def perry(load: float, n: int, x: np.ndarray = x, a: np.ndarray = a) -> float:
+            bow = sum(a[k] / (1 - load / P[k]) * np.sin((k + 1) * np.pi * x / L) for k in range(n))
+            return float(load / A + load * np.abs(bow).max() * T / 2 / I - y)
+        lo, hi = 0.02 * P[0], 0.999 * P[0]
+        out.append([brentq(fibre, lo, hi, xtol=2.0), brentq(perry, lo, hi, args=(1,), xtol=2.0), brentq(perry, lo, hi, args=(4,), xtol=2.0),
+                    min(P[0], y * A)])
+    return np.array(out)
+
+
+@pytest.mark.xfail(strict=True, reason="GP_G12b RF5: a bow with a small first shape is weaker than Perry's formula with that shape says")
+def test_rf5_strength_by_perrys_formula() -> None:
+    s = _strengths()
+    print("RF5 over Perry", np.round(s[:, 0] / s[:, 1], 4))
+    assert np.abs(s[:, 0] / s[:, 1] - 1).max() < 0.04
+
+
+def test_rf5_strength_with_four_shapes() -> None:
+    """Added after the first run: the formula with the first four shapes of the same bow."""
+    s = _strengths()
+    down = s[:, 0] / s[:, 3]
+    print("RF5 over four shapes", np.round(s[:, 0] / s[:, 2], 4), "knock-down", np.round(down, 3), "mean", down.mean())
+    assert np.abs(s[:, 0] / s[:, 2] - 1).max() < 0.04 and down.mean() < 0.95
 
 
 def test_rf6_what_cannot_be() -> None:

@@ -34,3 +34,7 @@ An interval that is too narrow.
 ## What the tests can show
 
 That the sums are right for the distributions that are given. No shop was asked for its distributions.
+
+## After the first run
+
+`docs/olcumler/GP_G12ab_ilk_kosu.txt`: TL1 failed because the test compared 0.013000000000000001 with 0.013; the comparison allows 1e-15 now. TL2 to TL6 passed as written.

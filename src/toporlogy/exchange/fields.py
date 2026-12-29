@@ -21,7 +21,7 @@ from __future__ import annotations
 import json
 import re
 import xml.etree.ElementTree as ET
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -35,7 +35,7 @@ from toporlogy.exchange.solving import StepAnswer, ShapeOfNodes
 from toporlogy.fem.mesh.cells import cell_kind, faces
 from toporlogy.fem.mesh.files import vtk_block
 
-__all__ = ["FieldSeries", "FieldStep", "fields_of", "write_fields", "write_mail"]
+__all__ = ["FieldSeries", "FieldStep", "fields_of", "write_fields", "write_mail", "xdmf_cells"]
 
 
 @dataclass
@@ -185,17 +185,22 @@ def _one_vtu(p: Path, f: FieldSeries, s: FieldStep) -> Path:
     return p
 
 
-def _xdmf(p: Path, f: FieldSeries, data: str) -> list[Path]:
-    if len(f.cells) == 1:
-        kind, own = next(iter(f.cells.items()))
+def xdmf_cells(cells: Mapping[str, np.ndarray]) -> tuple[dict[str, str], np.ndarray]:
+    """What the element Topology of XDMF says of these cells, and their nodes in the order of VTK: rows for one kind,
+    all in one row behind the number of their kind for several."""
+    if not set(cells) <= set(_XDMF):
+        raise ValueError(f"cells of the kind {', '.join(sorted(set(cells) - set(_XDMF)))} are not known to XDMF")
+    if len(cells) == 1:
+        kind, own = next(iter(cells.items()))
         top = _vtk(kind, own)[1]
-        head = {"TopologyType": _XDMF_NAMES[kind], **({"NodesPerElement": str(top.shape[1])} if kind in ("V1",
-                                                                                                         "L2") else {})}
-    else:
-        head = {"TopologyType": "Mixed"}
-        top = np.concatenate([np.column_stack([np.full(len(c), _XDMF[k]), *(
-            [np.full(len(c), c.shape[1])] if k in ("V1", "L2") else []), _vtk(k, c)[1]]).ravel() for k, c in
-            f.cells.items()])
+        line = {"NodesPerElement": str(top.shape[1])} if kind in ("V1", "L2") else {}
+        return {"TopologyType": _XDMF_NAMES[kind], **line}, top
+    return {"TopologyType": "Mixed"}, np.concatenate([np.column_stack([np.full(len(c), _XDMF[k]), *(
+        [np.full(len(c), c.shape[1])] if k in ("V1", "L2") else []), _vtk(k, c)[1]]).ravel() for k, c in cells.items()])
+
+
+def _xdmf(p: Path, f: FieldSeries, data: str) -> list[Path]:
+    head, top = xdmf_cells(f.cells)
     store = p.with_suffix(".h5")
     file: Any = None
     if data == "hdf":

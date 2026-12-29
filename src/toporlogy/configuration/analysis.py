@@ -431,7 +431,7 @@ _IMPERFECTION = _table(_p("case", None, _TEXT), _p("held", None, _TEXT),
 _RESIDUAL = _table(_p("file", None, _TEXT), _p("region", None, _TEXT), _p("factor", 1.0, _ANY),
                    *(_p(k, None, _ANY, _P) for k in STRESS_NAMES))
 _OUTPUT = _table(_p("folder", "runs", _TEXT), _p("vtu", True, bool), _p("report", True, bool),
-                 _p("points", False, bool))
+                 _p("points", False, bool), _p("store", False, bool))
 _CRACK = _table(_p("face", None, _TEXT), _p("between", None, Words(2)),
                 _p("where", None, Table(Numbers(2), "x, y or z"), _L),
                 _p("radii", None, Numbers(None, POSITIVE), _L))

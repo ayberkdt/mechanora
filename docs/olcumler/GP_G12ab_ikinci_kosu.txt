@@ -1,0 +1,37 @@
+RF1 plate gauss shapes 38 beyond 4 0.0 largest 1.822214815727106 share 0.9999085586720574
+RF1 plate exponential shapes 187 beyond 4 0.0 largest 3.348029605440046 share 1.0
+RF1 tube gauss shapes 43 beyond 4 0.0 largest 2.318989935704577 share 0.9999142945585509
+RF1 tube exponential shapes 187 beyond 4 0.0 largest 2.449115924013051 share 1.0
+RF1 ball gauss shapes 43 beyond 4 0.0 largest 2.2722615885713204 share 0.9999132081224467
+RF1 ball exponential shapes 187 beyond 4 0.0 largest 2.3352381224516736 share 1.0
+.RF2 [-0.0004898  -0.00086187 -0.00126497 -0.00162854 -0.0019362 ]
+.RF3 0.0 1.7367368654319648e-10
+.RF4 factors over Euler [0.99861595 0.99266699 0.97896479 0.95606043] worst 0.02160185496473533
+.RF5 over Perry [0.9911 0.99   0.9172 0.9471 0.9953 0.9889 0.9617 0.9826 0.9845 0.9987
+ 0.9607 0.9948]
+xRF5 over four shapes [1.0034 1.004  1.0005 1.0022 1.0036 1.003  1.0016 1.0014 1.002  1.0009
+ 1.0022 1.0028] knock-down [0.546 0.507 0.689 0.726 0.511 0.671 0.466 0.825 0.723 0.916 0.499 0.655] mean 0.6444030471018758
+..TL1 -0.04562234917713137 0.15280965955248216
+.TL2 uniform exact 0.023871624228395057 inside 39 of 40; by a normal sum 0.02510614110143915
+.TL2 normal exact 0.00023911594513641363 inside 40 of 40; by a normal sum 0.0002932763996491268
+.TL3 0.2775 (0.23415761681548405, 0.32416988152062204) exact 0.2493522087772961 refused 0
+.TL4 {(64, 'mc'): (0.0857, 0.0226), (64, 'sobol'): (0.00257, 0.0124), (512, 'mc'): (0.0369, 0.00639), (512, 'sobol'): (7.43e-05, 0.00455), (4096, 'mc'): (0.0135, 0.00276), (4096, 'sobol'): (2.85e-05, 0.00112)}
+.TL5 mass spread 0.012780598315505636 0.012824041937280312 mean 0.9977273810019649 0.9976936867126255 shares {'thickness': 0.931065815871145, 'hole': 0.0034195706775254986, 'at': 1.6593493383840825e-11, 'width': 0.06551461343473601} {'thickness': 0.9306957707106248, 'hole': 0.0037424525263168337, 'at': 1.3781383557063537e-09, 'width': 0.06556177538492}
+TL5 compliance spread 0.013743263697725406 0.014051078976244129 mean 1.006194690276781 1.0066080539033415 shares {'thickness': 0.8115946837598164, 'hole': 0.021972532991254977, 'at': 2.06999401427905e-05, 'width': 0.16641208330878593} {'thickness': 0.8094744458783971, 'hole': 0.024347114150084132, 'at': 7.407405430980383e-05, 'width': 0.16610436591720878}
+.TL6 refused 43 of 128 ['ring has no volume'] 0.3359375
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      2 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_surface_fields.py::test_rf5_strength_by_perrys_formula - GP_G12b RF5: a bow with a small first shape is weaker than Perry's formula with that shape says
+13 passed, 1 xfailed in 115.37s (0:01:55)

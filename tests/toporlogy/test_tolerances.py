@@ -23,7 +23,8 @@ def test_tl1_grades_and_zones() -> None:
     off = [grade_width(r, g) / grade_formula(r, g) - 1.0 for g in GRADES for r in RANGES]
     print("TL1", min(off), max(off))
     assert max(map(abs, off)) < 0.16
-    assert deviations(30.0, "H7") == (0.0, 0.021) and deviations(20.0, "h6") == (-0.013, 0.0)
+    assert deviations(30.0, "H7") == pytest.approx((0.0, 0.021), abs=1e-15)
+    assert deviations(20.0, "h6") == pytest.approx((-0.013, 0.0), abs=1e-15)
     assert deviations(8.0, "js9") == pytest.approx((-0.018, 0.018), abs=1e-15)
     assert grade_width(3.0, 7) == 0.010 and grade_width(3.01, 7) == 0.012                       # the ends of a range belong to it
     for bad in ("g6", "H", "H21"):
