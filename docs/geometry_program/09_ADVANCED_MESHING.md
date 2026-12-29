@@ -10,12 +10,13 @@ Records: [GP_G7a_mixed_cells](../foundations/prereg/GP_G7a_mixed_cells.md), [GP_
 |:---|:---:|:---:|:---:|:---:|:---:|
 | L2, L3 | yes | yes | - | - | - |
 | T3, Q4 | yes | yes | - | in the plane | yes |
-| T6, Q9 | yes | yes | - | in the plane | - |
-| Q8 | yes | yes | - | - | - |
+| T6 | yes | yes | - | in the plane | yes |
+| Q9 | yes | yes | - | in the plane | - |
+| Q8 | yes | yes | - | - (plane parts by `FlatModel`) | - |
 | T4, T10, H8 | yes | yes | yes | yes | - |
 | W6, W15, W18, P5, P13, P14, H20, H27 | yes | yes | yes | - | - |
 
-Functions as in gmsh to 1e-11, patches to 1e-10, energies as in NGSolve to 1e-10, rates of the theory for every kind and for all together. `transition` puts pyramids between bricks and tetrahedra, `swept` pushes a plane mesh along a line or round an axis.
+Functions as in gmsh to 1e-11, patches to 1e-10, energies as in NGSolve to 1e-10, rates of the theory for every kind and for all together. `BlockModel` takes directions of the material, pressure, temperature, rotation, incompatible modes for bricks and the stiffness by stresses; `FlatModel` is the same for plane parts and bodies of revolution on mixed cells. Triangles for shells are `TriangleShell` and `SixNodeShell` ([GP_G9a_triangle_shell](../foundations/prereg/GP_G9a_triangle_shell.md)). `transition` puts pyramids between bricks and tetrahedra, `swept` pushes a plane mesh along a line or round an axis.
 
 ## Sizes from the geometry
 
