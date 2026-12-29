@@ -36,3 +36,10 @@ A frequency of the unreduced system outside of its bounds.
 ## What the tests can show
 
 That the bounds hold for glued parts. Not contact, bolts with play, or damping in joints; and not that the reduction is faster: it pays when many answers are asked of one assembly.
+
+## After the first run
+
+`docs/olcumler/GP_G8b_ilk_kosu.txt`: 3 passed, 2 failed.
+
+- **AV1**, the box of ribs: the first frequency of the unreduced system, 109.1008785 Hz (also with a residual in 80 bits), lies 3e-8 of itself below its lower bound. The proof is about exact numbers. The reduced stiffness has entries up to 3e9, whose last digit is as large as 1e-7 of the stiffness of this mode, so my allowance of 1e-8 was too small by reasoning, and a bound that has to be read with an allowance is no bound. `JoinedParts.frequencies` now moves both bounds outwards by ε ‖K‖ xᵀx/xᵀKx, the most that rounding K can change. The check stays as it is.
+- **AV3**: the test asked `mesh_part` for a compound of bodies that touch; it refuses them because the mesh program cuts their common faces. The mesh is now made by `cad_mesh`.

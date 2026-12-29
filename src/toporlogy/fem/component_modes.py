@@ -263,16 +263,19 @@ class JoinedParts:
     def frequencies(self, k: int) -> tuple[np.ndarray, np.ndarray]:
         """(lower, upper) bounds of the ``k`` lowest natural frequencies (cycles per time) of the parts together,
         unreduced (module notes). ``upper`` are the frequencies of the small model; 0 stands for no lower bound, above
-        the cutoff."""
+        the cutoff. Both are moved outwards by what rounding K can change, ε ‖K‖ xᵀx / xᵀKx of the eigenvalue: 1e-6 for
+        a soft body of stiff cells, more than the bounds are apart if hardly anything was left out."""
         K, M = self.model.K.toarray(), self.model.M.toarray()
         R = np.asarray(sum(self.left_out(i) for i in range(len(self.parts))))
-        theta = sla.eigh(K, M, eigvals_only=True)[:k]
+        theta, x = sla.eigh(K, M, subset_by_index=[0, min(k, len(K)) - 1])
         floor = 1e-9 * abs(theta[-1])
         low = np.zeros(len(theta))
         for j, t in enumerate(theta):
             if floor < t < self.cutoff * (1.0 - 1e-9):
                 low[j] = sla.eigh(K, M + t / (1.0 - t / self.cutoff) * R, eigvals_only=True, subset_by_index=[j, j])[0]
-        a, b = (np.sqrt(np.maximum(v, 0.0)) / (2.0 * np.pi) for v in (low, theta))
+        round_ = np.finfo(float).eps * float(np.linalg.norm(K, 2)) * (x ** 2).sum(axis=0)       # xᵀMx = 1
+        a, b = (np.sqrt(np.maximum(v, 0.0)) / (2.0 * np.pi) for v in (np.where(low > 0, low - round_, 0.0),
+                                                                      theta + round_))
         return a, b
 
     def change_of_response(self, omega: Any, forces: Any, places: Any, moduli: Sequence[Any] | None = None,

@@ -60,20 +60,21 @@ def test_av1_av2_av4_a_frame() -> None:
 
 
 @cad_test
-def test_av3_against_one_mesh() -> None:
+def test_av3_against_one_mesh(tmp_path: Any) -> None:
+    from toporlogy.cad.files import write_cad
     from toporlogy.cad.kernel import occ
     from toporlogy.cad.model import cad_part
+    from toporlogy.fem.mesh.cad import cad_mesh
     from toporlogy.fem.mesh.model import ElasticModel
-    from toporlogy.workflow.meshing import mesh_part
     a = frame()
     whole = cad_part(compound(occ(), *(a.placed(i.path).shape for i in a.instances)), "whole")
-    pm = mesh_part(whole, 7.0)
-    mid = pm.mesh.points[pm.mesh.cells].mean(axis=1)
-    pm.mesh.cell_tags = (mid[:, 2] > 6.0).astype(np.int64)
-    pm.mesh.regions = {"plate": 0, "brackets": 1}
-    m = ElasticModel(pm.mesh, {"plate": AL, "brackets": STEEL})
-    b = pm.mesh.boundary_facets()
-    m.fix(b[pm.mesh.points[pm.mesh.facet_nodes(b)[:, :3]].mean(axis=1)[:, 0] < 1e-9])
+    mesh, _ = cad_mesh(write_cad(whole, tmp_path / "whole.brep"), 7.0, "T10")                # cuts and joins the bodies
+    mid = mesh.points[mesh.cells].mean(axis=1)
+    mesh.cell_tags = (mid[:, 2] > 6.0).astype(np.int64)
+    mesh.regions = {"plate": 0, "brackets": 1}
+    m = ElasticModel(mesh, {"plate": AL, "brackets": STEEL})
+    b = mesh.boundary_facets()
+    m.fix(b[mesh.points[mesh.facet_nodes(b)[:, :3]].mean(axis=1)[:, 0] < 1e-9])
     one, v = m.modes(5)[0], solved()[1]
     print("one mesh", np.round(one, 2), "parts", v.high[:5].round(2), "off", np.round(v.high[:5] / one - 1, 4))
     assert np.abs(v.high[:5] / one - 1).max() < 0.015
