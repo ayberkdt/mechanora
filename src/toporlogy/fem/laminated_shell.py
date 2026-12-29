@@ -220,9 +220,10 @@ class LaminatedShell:
         kn.check_jacobian(self._signed_areas(pts), self.area, what=" of the shell")
         beside = np.array([s.offset for s in self.sections])[self.section_of]
         for p in pts if beside.any() else ():                    # the spin of the middle of the laminate, u + offset φ
+            lean = 0.5 * (np.cross(p["dd"][:, 0], p["R"][:, 1]) - np.cross(p["dd"][:, 1], p["R"][:, 0]))
             for i in range(4):
-                p["drill"][:, 6 * i + 3:6 * i + 6] += beside[:, None] * np.cross(self.directors[:, i],
-                                                                                 p["drill"][:, 6 * i:6 * i + 3])
+                p["drill"][:, 6 * i + 3:6 * i + 6] += beside[:, None] * (np.cross(
+                    self.directors[:, i], p["drill"][:, 6 * i:6 * i + 3]) + p["N"][i] * lean)
         self.B = np.stack([self._strain_matrix(p) for p in pts], axis=1)               # (ne, 4, 8, 24)
         self.Bd = np.stack([p["drill"] for p in pts], axis=1)                          # (ne, 4, 24)
         self._pts = pts

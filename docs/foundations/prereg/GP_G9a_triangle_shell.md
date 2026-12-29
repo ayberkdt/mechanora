@@ -36,3 +36,9 @@ A thin plate with some pattern of diagonals that locks. A zero-energy motion tha
 ## What the tests can show
 
 That thin and thick plates and two curved shells are right. Not that the cell is as good as the best ones, and not how it behaves for large rotations or buckling: it has no stress stiffness.
+
+## After the first run
+
+`docs/olcumler/GP_G9a_ilk_kosu.txt`: 26 passed, 1 failed.
+
+- **TS1** found a mistake that is older than this cell: a shell with an **offset** on a **curved** surface resisted a rigid rotation by 1e-6 to 1e-5 of its stiffness. The drilling term compared the rotation with the spin of the middle of the wall, u + offset φ, measured on the surface of reference instead of on the middle surface. `LaminatedShell` had it since offsets were added in this programme (G6.2); flat walls and walls without an offset were never touched by it. Both cells have the missing part now, N_i offset ½ (d,x × e₂ − d,y × e₁), and the motions are free to 1e-16. A test for the quadrilateral was added (`test_laminated_shell.py`, LS1).

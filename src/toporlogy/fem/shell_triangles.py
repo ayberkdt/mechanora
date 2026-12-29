@@ -133,12 +133,14 @@ class TriangleShell:
         self.shear, self._g = shear, g
         spin = 0.5 * (g[:, 0, :, None] * self.frames[:, 1, None] - g[:, 1, :, None] * self.frames[:, 0, None])
         beside = np.array([s.offset for s in self.sections])[self.section_of]
-        self.Bd = np.zeros((m, 3, 18))
+        dd = np.einsum("ean,eni->eai", g, self.directors)
+        lean = 0.5 * (np.cross(dd[:, 0], self.frames[:, 1]) - np.cross(dd[:, 1], self.frames[:, 0]))
+        self.Bd = np.zeros((m, 3, 18))                    # as in LaminatedShell: against the spin of u + offset φ
         for q, (r, s) in enumerate(_AT):
             for i, N in enumerate((1.0 - r - s, r, s)):
                 self.Bd[:, q, 6 * i:6 * i + 3] = -spin[:, i]
-                self.Bd[:, q, 6 * i + 3:6 * i + 6] = N * e3 - beside[:, None] * np.cross(self.directors[:, i],
-                                                                                        spin[:, i])
+                self.Bd[:, q, 6 * i + 3:6 * i + 6] = N * e3 + beside[:, None] * (
+                    N * lean - np.cross(self.directors[:, i], spin[:, i]))
         self._cases: dict[str, np.ndarray] = {}
         self._held: dict[int, float] = {}
 

@@ -51,7 +51,8 @@ def cell_support() -> dict[str, dict[str, bool]]:
     """For every kind of cell what this library does with it: ``stored`` in a :class:`BlockMesh`, ``integrated``
     (functions and points), ``solid`` (a formulation in :class:`BlockModel`), ``one kind`` (a :class:`Mesh` of it alone,
     with all that :class:`~toporlogy.fem.mesh.model.ElasticModel` has), ``shell``
-    (:class:`~toporlogy.fem.laminated_shell.ShellModel`)."""
+    (:class:`~toporlogy.fem.laminated_shell.LaminatedShell` for Q4,
+    :class:`~toporlogy.fem.shell_triangles.TriangleShell` for T3)."""
     from toporlogy.fem.mesh.reference import ELEMENTS
     return {k: {"stored": True, "integrated": True, "solid": k in SOLID_CELLS, "shell": k in ("T3", "Q4"),
                 "one kind": k in ELEMENTS and k[0] != "L"} for k in cell_kinds()}

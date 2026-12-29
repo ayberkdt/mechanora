@@ -1,0 +1,167 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venvfull/bin/python
+hypothesis profile 'default'
+toporlogy git b868c15e6de6e8c2e6c768819cc5cedf43b7d4c1 | python 3.13.18 | numpy 2.5.3 | scipy 1.17.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh 5.0.0, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve 6.2.2608, PanelAero -, ykn 0.0.1.dev0, cadquery-ocp-novtk 8.0.1.2.0 | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: ykn-0.0.1.dev0, platformdirs-4.16.0, timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 27 items
+
+tests/toporlogy/test_shell_triangles.py::test_ts1_rigid_motions_and_the_rules_of_structures FAILED [  3%]
+tests/toporlogy/test_shell_triangles.py::test_ts2_patch[triangles] PASSED [  7%]
+tests/toporlogy/test_shell_triangles.py::test_ts2_patch[with quadrilaterals] PASSED [ 11%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-clamped-one way] PASSED [ 14%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-clamped-crossed] PASSED [ 18%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-clamped-by lot] PASSED [ 22%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-simple-one way] PASSED [ 25%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-simple-crossed] PASSED [ 29%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-simple-by lot] PASSED [ 33%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-clamped-one way] PASSED [ 37%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-clamped-crossed] PASSED [ 40%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-clamped-by lot] PASSED [ 44%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-simple-one way] PASSED [ 48%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-simple-crossed] PASSED [ 51%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-simple-by lot] PASSED [ 55%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-clamped-one way] PASSED [ 59%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-clamped-crossed] PASSED [ 62%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-clamped-by lot] PASSED [ 66%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-simple-one way] PASSED [ 70%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-simple-crossed] PASSED [ 74%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-simple-by lot] PASSED [ 77%]
+tests/toporlogy/test_shell_triangles.py::test_ts4_the_control_locks PASSED [ 81%]
+tests/toporlogy/test_shell_triangles.py::test_ts5_roof_and_hemisphere PASSED [ 85%]
+tests/toporlogy/test_shell_triangles.py::test_ts6_mass_and_frequency PASSED [ 88%]
+tests/toporlogy/test_shell_triangles.py::test_ts7_both_kinds_share_their_nodes[plate] PASSED [ 92%]
+tests/toporlogy/test_shell_triangles.py::test_ts7_both_kinds_share_their_nodes[half cylinder] PASSED [ 96%]
+tests/toporlogy/test_shell_triangles.py::test_ts8_the_table_of_cells_is_true PASSED [100%]
+
+=================================== FAILURES ===================================
+______________ test_ts1_rigid_motions_and_the_rules_of_structures ______________
+
+    def test_ts1_rigid_motions_and_the_rules_of_structures():
+        m = parametric_surface(lambda s, t: (np.sin(1.2 * s), 2 * t, np.cos(1.2 * s) + 0.3 * s * t), 5, 4)
+        X = m.nodes + 0.03 * np.random.default_rng(0).normal(size=m.nodes.shape)
+        for shear in ("mitc3+", "mitc3"):
+            s = TriangleShell(X, halves(m.facets, "by lot", 5), UNSYMMETRIC, axis=(0, 1, 0), shear=shear)
+            val = np.linalg.eigvalsh(s.stiffness().toarray())
+            assert np.abs(val[:6]).max() <= 1e-10 * val[-1] and val[6] > 1e3 * np.abs(val[:6]).max(), val[:8] / val[-1]
+        s.fix(m.node_sets["left"]).pressure(1.0)
+        found = check_structure(s)
+>       assert found and all(f.ok for f in found.values()), found
+E       AssertionError: {'numbers': LawFinding(value=0.0, limit=0.0, ok=True, note=''), 'symmetric': LawFinding(value=0.0, limit=1e-12, ok=True, note=''), 'rigid motions': LawFinding(value=5.570933316503317e-07, limit=1e-12, ok=False, note=''), 'positive': LawFinding(value=0.0021293397541237036, limit=1e-13, ok=True, note='smallest pivot of the matrix with a unit diagonal'), ...}
+E       assert ({'numbers': LawFinding(value=0.0, limit=0.0, ok=True, note=''), 'symmetric': LawFinding(value=0.0, limit=1e-12, ok=True, note=''), 'rigid motions': LawFinding(value=5.570933316503317e-07, limit=1e-12, ok=False, note=''), 'positive': LawFinding(value=0.0021293397541237036, limit=1e-13, ok=True, note='smallest pivot of the matrix with a unit diagonal'), ...} and False)
+E        +  where False = all(<generator object test_ts1_rigid_motions_and_the_rules_of_structures.<locals>.<genexpr> at 0x7f63956cbf40>)
+
+tests/toporlogy/test_shell_triangles.py:53: AssertionError
+==================================== PASSES ====================================
+__________________ test_ts3_no_locking[100.0-clamped-one way] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 clamped one way 100: -1.69e-02 -3.77e-03, order 2.16
+__________________ test_ts3_no_locking[100.0-clamped-crossed] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 clamped crossed 100: -1.92e-02 -4.07e-03, order 2.24
+__________________ test_ts3_no_locking[100.0-clamped-by lot] ___________________
+----------------------------- Captured stdout call -----------------------------
+TS3 clamped by lot 100: -1.98e-02 -3.95e-03, order 2.32
+__________________ test_ts3_no_locking[100.0-simple-one way] ___________________
+----------------------------- Captured stdout call -----------------------------
+TS3 simple one way 100: -1.05e-02 -2.56e-03, order 2.03
+__________________ test_ts3_no_locking[100.0-simple-crossed] ___________________
+----------------------------- Captured stdout call -----------------------------
+TS3 simple crossed 100: -1.20e-02 -2.87e-03, order 2.06
+___________________ test_ts3_no_locking[100.0-simple-by lot] ___________________
+----------------------------- Captured stdout call -----------------------------
+TS3 simple by lot 100: -1.15e-02 -2.74e-03, order 2.07
+_________________ test_ts3_no_locking[1000.0-clamped-one way] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 clamped one way 1000: -1.79e-02 -4.29e-03, order 2.06
+_________________ test_ts3_no_locking[1000.0-clamped-crossed] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 clamped crossed 1000: -2.05e-02 -5.07e-03, order 2.02
+__________________ test_ts3_no_locking[1000.0-clamped-by lot] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 clamped by lot 1000: -2.10e-02 -4.78e-03, order 2.14
+__________________ test_ts3_no_locking[1000.0-simple-one way] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 simple one way 1000: -1.06e-02 -2.59e-03, order 2.03
+__________________ test_ts3_no_locking[1000.0-simple-crossed] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 simple crossed 1000: -1.22e-02 -3.07e-03, order 2.00
+__________________ test_ts3_no_locking[1000.0-simple-by lot] ___________________
+----------------------------- Captured stdout call -----------------------------
+TS3 simple by lot 1000: -1.18e-02 -2.91e-03, order 2.01
+_________________ test_ts3_no_locking[10000.0-clamped-one way] _________________
+----------------------------- Captured stdout call -----------------------------
+TS3 clamped one way 10000: -1.80e-02 -4.31e-03, order 2.06
+_________________ test_ts3_no_locking[10000.0-clamped-crossed] _________________
+----------------------------- Captured stdout call -----------------------------
+TS3 clamped crossed 10000: -2.06e-02 -5.08e-03, order 2.02
+_________________ test_ts3_no_locking[10000.0-clamped-by lot] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 clamped by lot 10000: -2.11e-02 -4.80e-03, order 2.14
+_________________ test_ts3_no_locking[10000.0-simple-one way] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 simple one way 10000: -1.07e-02 -2.60e-03, order 2.04
+_________________ test_ts3_no_locking[10000.0-simple-crossed] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 simple crossed 10000: -1.23e-02 -3.07e-03, order 2.00
+__________________ test_ts3_no_locking[10000.0-simple-by lot] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 simple by lot 10000: -1.18e-02 -2.92e-03, order 2.02
+_________________________ test_ts5_roof_and_hemisphere _________________________
+----------------------------- Captured stdout call -----------------------------
+TS5 roof -4.00e-03, hemisphere -2.17e-03
+_________________________ test_ts6_mass_and_frequency __________________________
+----------------------------- Captured stdout call -----------------------------
+TS6 frequency +1.79e-02 +4.33e-03
+_________________ test_ts7_both_kinds_share_their_nodes[plate] _________________
+----------------------------- Captured stdout call -----------------------------
+TS7 plate {'quadrilaterals': 0.019633865912243927, 'both': 0.019710993731379967, 'triangles': 0.019811116852117595}
+_____________ test_ts7_both_kinds_share_their_nodes[half cylinder] _____________
+----------------------------- Captured stdout call -----------------------------
+TS7 half cylinder {'quadrilaterals': 0.003580245347839058, 'both': 0.0036040187890874105, 'triangles': 0.003639236378971138}
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      NOT VERIFIED  no test of this backend was selected
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts2_patch[triangles]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts2_patch[with quadrilaterals]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-clamped-one way]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-clamped-crossed]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-clamped-by lot]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-simple-one way]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-simple-crossed]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-simple-by lot]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-clamped-one way]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-clamped-crossed]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-clamped-by lot]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-simple-one way]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-simple-crossed]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-simple-by lot]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-clamped-one way]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-clamped-crossed]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-clamped-by lot]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-simple-one way]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-simple-crossed]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-simple-by lot]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts4_the_control_locks
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts5_roof_and_hemisphere
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts6_mass_and_frequency
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts7_both_kinds_share_their_nodes[plate]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts7_both_kinds_share_their_nodes[half cylinder]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts8_the_table_of_cells_is_true
+FAILED tests/toporlogy/test_shell_triangles.py::test_ts1_rigid_motions_and_the_rules_of_structures
+========================= 1 failed, 26 passed in 7.47s =========================

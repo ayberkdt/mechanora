@@ -105,6 +105,17 @@ def test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain(own: bool, directors:
     assert np.abs(val[:6]).max() <= 1e-12 * val[-1] < 1e-3 * val[6], (val[:8] / val[-1])
 
 
+def test_ls1_an_offset_wall_on_a_curved_surface_turns_freely() -> None:
+    """Found by GP_G9a: the drilling term measured the spin of the middle of the wall on the surface of reference."""
+    m = parametric_surface(lambda s, t: (np.sin(1.2 * s), 2 * t, np.cos(1.2 * s) + 0.3 * s * t), 5, 4)
+    X = m.nodes + 0.03 * np.random.default_rng(0).normal(size=m.nodes.shape)
+    s = section([0, 35, -60, 90], 0.02)
+    shell = LaminatedShell(ShellMesh(X, m.facets), LaminateSection(s.laminate, offset=0.03), axis=(0, 1, 0))
+    w = np.random.default_rng(1).normal(size=3)
+    u = np.concatenate([np.cross(w, X), np.tile(w, (len(X), 1))], 1).ravel()
+    assert np.abs(np.einsum("eqj,ej->eq", shell.Bd, u[shell.edof])).max() <= 1e-12
+
+
 def test_ls2_one_isotropic_layer_is_the_flat_shell_of_the_library() -> None:
     iso = LaminateSection.isotropic(1.0, 0.3, 0.05)
     mesh = cylinder_surface(1.0, 2.0, 12, 6, angle=2.0)

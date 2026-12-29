@@ -74,6 +74,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_cad_contacts.py": ("U", "AN"),
     "test_workflow_assembly.py": ("U", "IS", "OG"),
     "test_mixed_cells.py": ("U", "EL", "AN", "IS"),
+    "test_shell_triangles.py": ("U", "EL", "AN"),
     "test_mesh_report.py": ("U", "EL", "AN", "IS"),
     "test_geometry_program.py": ("IC",),
     "test_rubber.py": ("MP", "EL", "AN", "IS", "E2E", "IC"),
