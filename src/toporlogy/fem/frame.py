@@ -183,6 +183,16 @@ class Section:
         B = self._arms()
         return np.asarray(B.T @ S @ B)
 
+    def energies(self, q: np.ndarray, m: Elastic) -> np.ndarray:
+        """(…, 4) strain energy per length of section forces ``q`` (…, 6): of the axial force, the shear forces, the
+        torque about the shear centre and the bending moments."""
+        E, G = float(m.E), float(m.E) / (2.0 * (1.0 + float(m.nu)))
+        p = np.asarray(q, float) @ self._arms().T
+        V = np.array([[1.0 / self.ky, self.kyz], [self.kyz, 1.0 / self.kz]]) / (G * self.A)
+        M = np.linalg.inv(E * np.array([[self.Iy, -self.Iyz], [-self.Iyz, self.Iz]]))
+        shear, bend = (np.einsum("...i,ij,...j", v, A, v) for v, A in ((p[..., 1:3], V), (p[..., 4:], M)))
+        return 0.5 * np.stack([p[..., 0] ** 2 / (E * self.A), shear, p[..., 3] ** 2 / (G * self.J), bend], axis=-1)
+
     def inertia(self, rho: float) -> np.ndarray:
         """(6, 6) mass per length for the motion (u, v, w, θ_x, θ_y, θ_z) of the reference line."""
         yc, zc = self.centroid

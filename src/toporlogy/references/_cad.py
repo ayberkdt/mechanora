@@ -74,6 +74,13 @@ REFERENCES: tuple[Reference, ...] = (
               note="recursion of B-spline basis functions and of their derivatives; from memory, checked against the "
                    "kernel and against differences",
               read="not read"),
+    # --- cells ----------------------------------------------------------------------------------
+    Reference("bergot_cohen_durufle_2010", "M. Bergot, G. Cohen, M. Duruflé", 2010, "Higher-order finite elements for "
+              "hybrid meshes using new nodal pyramidal elements", "Journal of Scientific Computing 42(3):345-381",
+              doi="10.1007/s10915-009-9334-9",
+              note="the space P_r + sum (xy/(1-z))^(r-k) P_k(x, y) on pyramids; from memory, checked against the "
+                   "functions of gmsh and by patches on affine cells",
+              read="not read"),
     # --- parts and calculations ---------------------------------------------------------------
     Reference("gendre_2009", "L. Gendre, O. Allix, P. Gosselet, F. Comte", 2009, "Non-intrusive and exact global/local "
               "techniques for structural problems with local plasticity", "Computational Mechanics 44(2):233-245",

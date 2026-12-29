@@ -73,6 +73,17 @@ class CrossSection:
         v = V[:, 1] if V[0, 1] > 0.0 or (V[0, 1] == 0.0 and V[1, 1] > 0.0) else -V[:, 1]
         return float(w[1]), float(w[0]), math.atan2(v[1], v[0])
 
+    @property
+    def wall(self) -> tuple[float, float]:
+        """Mean thickness of the walls, from 2 A = t · border, and the length of a wall between two corners or a corner
+        and an edge, as if the section were made of four of them, border/8, but no less than the thickness."""
+        X = self.mesh.points
+        b = self.mesh.boundary_facets()
+        n = self.mesh.facet_nodes(b)
+        border = float(np.linalg.norm(X[n[:, 1]] - X[n[:, 0]], axis=1).sum())
+        t = 2.0 * self.section.A / border
+        return t, max(border / 8.0, t)
+
     def stress(self, q: Any) -> np.ndarray:
         """(n, 3) σ_x, τ_xy, τ_xz at the nodes for section forces (N, V_y, V_z, T, M_y, M_z) about the origin of the
         coordinates, in the signs of a frame. Mean over the cells around a node."""

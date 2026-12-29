@@ -29,6 +29,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from functools import cached_property
 from itertools import combinations
 from typing import Any
 
@@ -110,6 +111,16 @@ class MiddleSurface:
         def area(d: np.ndarray) -> np.ndarray:
             return np.asarray((1.0 + bend[:, 0] * d) * (1.0 + bend[:, 1] * d))
         return AtMiddle(a + b, e, n, area(e), np.stack([area(a), area(-b)], axis=1))
+
+    @cached_property
+    def widths(self) -> tuple[float, ...]:
+        """How wide the wall behind each face is: twice the area over its border, flat and bent parts together."""
+        return tuple(_widths(self.surface, [self.walls[w].form for w in self.wall_of]).tolist())
+
+    def bends(self, face: int) -> np.ndarray:
+        """(2,) the principal curvatures at the middle of a face."""
+        q = at_face(self.surface, face, np.asarray(self.surface.faces[face].centre)[None]).point
+        return _bends(self.walls[self.wall_of[face]].form, q)[0]
 
     @property
     def joints(self) -> dict[int, tuple[int, ...]]:
@@ -672,8 +683,8 @@ def _widths(q: CadPart, forms: Sequence[SurfaceForm]) -> np.ndarray:
 def _thick(m: MiddleSurface) -> list[str]:
     """Walls for which a shell is a rough model: hardly wider than thick, or far from their sheet on a curve."""
     q, out = m.surface, []
-    wide = _widths(q, [m.walls[w].form for w in m.wall_of])
-    for v in dict.fromkeys(wide.tolist()):
+    wide = m.widths
+    for v in dict.fromkeys(wide):
         own = [i for i in range(len(q.faces)) if wide[i] == v]
         area = sum(q.faces[i].area for i in own)
         t = sum(q.faces[i].area * m.walls[m.wall_of[i]].wall.thickness for i in own) / area

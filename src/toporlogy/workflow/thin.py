@@ -81,6 +81,22 @@ class ShellOfPart:
         return LaminatedShell(self.mesh, sections, fixed, of.reshape(-1), axis=X[F[:, 1]] - X[F[:, 0]],
                               directors=self.directors)
 
+    @cached_property
+    def beside_joints(self) -> np.ndarray:
+        """(ne,) half the thickness of another wall that meets the element's at an angle, over the way across the
+        element: a strip of this share of it lies in the joint."""
+        X, F = self.mesh.nodes, self.mesh.facets
+        out = np.zeros(len(F))
+        area = 0.5 * np.linalg.norm(np.cross(X[F[:, 2]] - X[F[:, 0]], X[F[:, 3]] - X[F[:, 1]]), axis=1)
+        for e, cells in _shared_edges(F):
+            turn = np.linalg.norm(np.cross(self.normal[cells][:, None], self.normal[cells][None]), axis=-1)
+            for k, i in enumerate(cells):
+                across = np.flatnonzero(turn[k] >= 0.17)
+                if len(across):
+                    high = area[i] / float(np.linalg.norm(X[e[1]] - X[e[0]]))
+                    out[i] += 0.5 * float(self.thickness[cells[across]].max()) / high
+        return out
+
     # ------------------------------------------------------------------------------------------ places
     @cached_property
     def _free_edges(self) -> np.ndarray:
@@ -235,19 +251,21 @@ def joint_zone(own: float, other: float, ends: bool, fillet: float = 0.0) -> flo
     return sharp + k * r * r / (r * r + q) * (fillet / own) ** p * fillet
 
 
-def _in_joints(m: MiddleSurface, X: np.ndarray, F: np.ndarray, face_of: np.ndarray, normal: np.ndarray, t: np.ndarray
-               ) -> np.ndarray:
-    """(ne,) share of each element that lies in the zone of a joint and does not bend."""
+def _shared_edges(F: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
+    """The edges of two and more elements: their nodes and the elements."""
     e = np.sort(np.concatenate([F[:, [i, (i + 1) % 4]] for i in range(4)]), axis=1)
     cell = np.tile(np.arange(len(F)), 4)
     order = np.lexsort((e[:, 1], e[:, 0]))
     e, cell = e[order], cell[order]
     start = np.flatnonzero(np.r_[True, (e[1:] != e[:-1]).any(axis=1)])
+    return [(e[a], cell[a:b]) for a, b in zip(start, np.r_[start[1:], len(e)], strict=True) if b - a > 1]
+
+
+def _in_joints(m: MiddleSurface, X: np.ndarray, F: np.ndarray, face_of: np.ndarray, normal: np.ndarray, t: np.ndarray
+               ) -> np.ndarray:
+    """(ne,) share of each element that lies in the zone of a joint and does not bend."""
     zones: dict[int, list[tuple[int, int, float]]] = {}
-    for a, b in zip(start, np.r_[start[1:], len(e)], strict=True):
-        c = cell[a:b]
-        if len(c) < 2:
-            continue
+    for e, c in _shared_edges(F):
         turn = np.linalg.norm(np.cross(normal[c][:, None], normal[c][None]), axis=-1)            # sines of the angles
         for k, i in enumerate(c):
             across = np.flatnonzero(turn[k] >= 0.17)                                             # one wall: 10 degrees
@@ -262,7 +280,7 @@ def _in_joints(m: MiddleSurface, X: np.ndarray, F: np.ndarray, face_of: np.ndarr
                 share = min(len(radii), 2) / 2 if ends else 1.0
                 zone += (joint_zone(t[i], t[other], ends, max(radii)) - zone) * share
             zone *= float(turn[k, across].max())
-            zones.setdefault(int(face_of[i]), []).append((int(e[a, 0]), int(e[a, 1]), zone))
+            zones.setdefault(int(face_of[i]), []).append((int(e[0]), int(e[1]), zone))
     out = np.zeros(len(F))
     mid = X[F].mean(axis=1)
     size = np.linalg.norm(X[F] - mid[:, None], axis=2).max(axis=1)
