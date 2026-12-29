@@ -1,0 +1,196 @@
+.F..................x....x...                                            [100%]
+=================================== FAILURES ===================================
+__________________________ test_av3_against_one_mesh ___________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2936/test_av3_against_one_mesh0')
+
+    @cad_test
+    def test_av3_against_one_mesh(tmp_path: Any) -> None:
+        from toporlogy.cad.files import write_cad
+        from toporlogy.cad.kernel import occ
+        from toporlogy.cad.model import cad_part
+        from toporlogy.fem.mesh.cad import cad_mesh
+        from toporlogy.fem.mesh.model import ElasticModel
+        a = frame()
+        whole = cad_part(compound(occ(), *(a.placed(i.path).shape for i in a.instances)), "whole")
+        mesh, _ = cad_mesh(write_cad(whole, tmp_path / "whole.brep"), 7.0, "T10")                # cuts and joins the bodies
+        mid = mesh.points[mesh.cells].mean(axis=1)
+        mesh.cell_tags = (mid[:, 2] > 6.0).astype(np.int64)
+        mesh.regions = {"plate": 0, "brackets": 1}
+        m = ElasticModel(mesh, {"plate": AL, "brackets": STEEL})
+        b = mesh.boundary_facets()
+        m.fix(b[mesh.points[mesh.facet_nodes(b)[:, :3]].mean(axis=1)[:, 0] < 1e-9])
+        one, v = m.modes(5)[0], solved()[1]
+        print("one mesh", np.round(one, 2), "parts", v.high[:5].round(2), "off", np.round(v.high[:5] / one - 1, 4))
+>       assert np.abs(v.high[:5] / one - 1).max() < 0.015
+E       AssertionError: assert np.float64(0.0259861002522932) < 0.015
+E        +  where np.float64(0.0259861002522932) = <built-in method max of numpy.ndarray object at 0x7f6483df0ed0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f6483df0ed0> = array([0.00215164, 0.0259861 , 0.0080367 , 0.01052137, 0.00093203]).max
+E        +      where array([0.00215164, 0.0259861 , 0.0080367 , 0.01052137, 0.00093203]) = <ufunc 'absolute'>(((array([ 250.70874507,  916.96943283, 1177.92878596, 2046.81349791,\n       2564.7277365 ]) / array([ 251.24934413,  941.43362129, 1187.47214702, 2068.57777617,\n       2567.12037498])) - 1))
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_workflow_assembly.py:80: AssertionError
+----------------------------- Captured stdout call -----------------------------
+one mesh [ 251.25  941.43 1187.47 2068.58 2567.12] parts [ 250.71  916.97 1177.93 2046.81 2564.73] off [-0.0022 -0.026  -0.008  -0.0105 -0.0009]
+==================================== PASSES ====================================
+___________________________ test_av1_av2_av4_a_frame ___________________________
+----------------------------- Captured stdout call -----------------------------
+low [ 250.707  916.963 1177.921 2046.796 2564.072 3420.816] high [ 250.709  916.969 1177.929 2046.813 2564.728 3421.234] whole [ 250.708  916.963 1177.921 2046.796 2564.073 3420.818] sizes [807, 535, 535] of 14706
+____________________________ test_av1_a_box_of_ribs ____________________________
+----------------------------- Captured stdout call -----------------------------
+box [109.101 305.811 375.546 409.05 ] [109.101 305.831 375.565 409.088] whole [109.101 305.811 375.546 409.05 ] unknowns 13131 reduced 1058
+___________________________ test_cb1_static_answers ____________________________
+----------------------------- Captured stdout call -----------------------------
+CB1 47 1008 [3.70664934e-11 3.71844727e-11 3.61541160e-11]
+____________________________ test_cb2_rigid_motions ____________________________
+----------------------------- Captured stdout call -----------------------------
+CB2 6.061660379990436e-11
+CB2 frequencies [-4.87062007e-03 -4.75628591e-03 -4.62063194e-03 -3.70646890e-03
+ -2.14875564e-03  1.81937006e-03  1.39541137e+03  2.77261251e+03] [1395.26486155 2769.23630465]
+__________________________ test_cb3_cb10_bounds[0-H8] __________________________
+----------------------------- Captured stdout call -----------------------------
+CB3 H8 0 45 of 1125, cutoff 665 too high by % [  4.73774   5.42978  51.79454  15.35491  50.93777  65.23402 305.91647
+ 426.02805 772.58342 972.04756 752.65386 971.93563] lower bound too low by % [  0.48102   4.68889 100.      100.      100.      100.      100.
+ 100.      100.      100.      100.      100.     ]
+_________________________ test_cb3_cb10_bounds[0-T10] __________________________
+----------------------------- Captured stdout call -----------------------------
+CB3 T10 0 45 of 882, cutoff 530 too high by % [  5.23084   5.55878  57.44511  15.26809  52.26921  98.08398 245.01556
+ 242.77353 591.73745 965.28044 703.81101 896.90195] lower bound too low by % [  0.59066  12.45962 100.      100.      100.      100.      100.
+ 100.      100.      100.      100.      100.     ]
+________________________ test_cb3_cb10_bounds[0-three] _________________________
+----------------------------- Captured stdout call -----------------------------
+CB3 three 0 81 of 819, cutoff 1710 too high by % [  0.56811   0.72494   8.81669   3.84869  10.51388  28.66123   4.24065
+  26.69     30.77465  93.06876  79.80806 107.02512] lower bound too low by % [6.59000e-03 5.04800e-02 3.58912e+00 1.00000e+02 1.00000e+02 1.00000e+02
+ 1.00000e+02 1.00000e+02 1.00000e+02 1.00000e+02 1.00000e+02 1.00000e+02]
+__________________________ test_cb3_cb10_bounds[3-H8] __________________________
+----------------------------- Captured stdout call -----------------------------
+CB3 H8 3 51 of 1125, cutoff 4022 too high by % [9.210000e-03 1.408000e-02 1.971540e+00 9.755000e-02 2.717060e+00
+ 2.382659e+01 1.569420e+01 3.011560e+00 2.562830e+01 7.589380e+01
+ 2.645558e+01 8.923409e+01] lower bound too low by % [0.0000e+00 1.3000e-04 1.0771e-01 4.1880e-02 1.7976e+00 1.0000e+02
+ 1.0000e+02 1.0000e+02 1.0000e+02 1.0000e+02 1.0000e+02 1.0000e+02]
+_________________________ test_cb3_cb10_bounds[3-T10] __________________________
+----------------------------- Captured stdout call -----------------------------
+CB3 T10 3 51 of 882, cutoff 3700 too high by % [3.400000e-04 1.450000e-02 8.126000e-02 1.466065e+01 3.077200e+00
+ 1.183100e-01 1.570677e+01 7.067480e+00 2.604763e+01 7.247962e+01
+ 4.952061e+01 8.393040e+01] lower bound too low by % [0.00000e+00 1.50000e-04 7.40000e-03 8.53315e+00 2.21775e+00 3.03020e-01
+ 1.00000e+02 1.00000e+02 1.00000e+02 1.00000e+02 1.00000e+02 1.00000e+02]
+________________________ test_cb3_cb10_bounds[3-three] _________________________
+----------------------------- Captured stdout call -----------------------------
+CB3 three 3 90 of 819, cutoff 8642 too high by % [2.540000e-03 5.590000e-03 3.750000e-02 4.368000e-02 9.118000e-02
+ 1.829180e+00 4.240650e+00 1.227800e-01 3.175470e+00 8.623400e+00
+ 3.254790e+00 1.205207e+01] lower bound too low by % [0.000000e+00 1.000000e-05 4.300000e-04 2.880000e-03 7.230000e-03
+ 2.719700e-01 2.539410e+00 2.252490e+00 1.517810e+00 1.086457e+01
+ 1.000000e+02 1.000000e+02]
+__________________________ test_cb3_cb10_bounds[8-H8] __________________________
+----------------------------- Captured stdout call -----------------------------
+CB3 H8 8 61 of 1125, cutoff 14917 too high by % [5.0000e-05 7.0000e-04 1.3100e-02 1.4840e-02 1.4358e-01 1.2740e-02
+ 9.8090e-02 3.4090e-01 9.5730e-02 3.9330e-01 3.7610e-02 4.6778e-01] lower bound too low by % [0.000e+00 0.000e+00 7.000e-05 2.300e-04 2.200e-03 6.400e-04 1.172e-02
+ 6.074e-02 1.519e-02 8.171e-02 3.374e-02 5.857e-01]
+_________________________ test_cb3_cb10_bounds[8-T10] __________________________
+----------------------------- Captured stdout call -----------------------------
+CB3 T10 8 61 of 882, cutoff 14580 too high by % [5.00000e-05 7.70000e-04 1.24400e-02 1.22400e-02 1.53140e-01 1.41000e-02
+ 1.02300e-01 3.99020e-01 1.10590e-01 2.93060e-01 6.18810e-01 1.43918e+00] lower bound too low by % [0.00000e+00 0.00000e+00 5.00000e-05 2.10000e-04 2.16000e-03 4.90000e-04
+ 1.30400e-02 5.93800e-02 1.64000e-02 6.11800e-02 4.56120e-01 4.13073e+00]
+________________________ test_cb3_cb10_bounds[8-three] _________________________
+----------------------------- Captured stdout call -----------------------------
+CB3 three 8 105 of 819, cutoff 31985 too high by % [4.0000e-05 3.2000e-04 5.5000e-04 7.3700e-03 1.2890e-02 1.2450e-02
+ 4.5490e-02 3.3080e-02 1.1023e-01 7.8500e-03 2.3904e-01 8.1530e-02] lower bound too low by % [2.000e-05 1.000e-05 0.000e+00 2.000e-05 5.000e-05 1.500e-04 8.500e-04
+ 1.220e-03 2.150e-03 3.900e-04 1.956e-02 1.109e-02]
+_________________________ test_cb3_cb10_bounds[20-H8] __________________________
+----------------------------- Captured stdout call -----------------------------
+CB3 H8 20 85 of 1125, cutoff 56775 too high by % [1.000e-05 1.000e-05 4.400e-04 5.500e-04 1.570e-03 1.150e-03 4.730e-03
+ 1.254e-02 3.930e-03 6.760e-03 3.200e-04 2.558e-02] lower bound too low by % [1.0e-05 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 2.0e-05 7.0e-05 3.0e-05
+ 5.0e-05 0.0e+00 6.2e-04]
+_________________________ test_cb3_cb10_bounds[20-T10] _________________________
+----------------------------- Captured stdout call -----------------------------
+CB3 T10 20 85 of 882, cutoff 55667 too high by % [2.000e-05 1.000e-05 2.000e-04 8.300e-04 1.220e-03 5.900e-04 5.730e-03
+ 2.850e-03 3.280e-03 1.977e-02 1.338e-02 1.485e-02] lower bound too low by % [1.0e-05 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 3.0e-05 1.0e-05 2.0e-05
+ 1.0e-04 2.5e-04 2.7e-04]
+________________________ test_cb3_cb10_bounds[20-three] ________________________
+----------------------------- Captured stdout call -----------------------------
+CB3 three 20 141 of 819, cutoff 81945 too high by % [6.00e-05 2.00e-05 9.00e-05 1.70e-04 2.40e-04 5.30e-04 4.61e-03 7.50e-04
+ 1.44e-03 2.10e-04 3.93e-03 6.12e-03] lower bound too low by % [6.e-05 1.e-05 0.e+00 0.e+00 0.e+00 0.e+00 1.e-05 0.e+00 0.e+00 0.e+00
+ 1.e-05 2.e-05]
+_______________________ test_cb4_what_the_estimate_tells _______________________
+----------------------------- Captured stdout call -----------------------------
+CB4 {'up_to': np.float64(34301.37114904613)} 49 [6.88421173e-06 1.46413554e-04 3.24175112e-03 1.89397996e-03
+ 3.16917517e-02] 0.12847518538869496 35 [1.00066916 1.00151449 1.00193897 1.00256558 1.00330594 1.00414762
+ 1.00507525 1.00606235 1.00706599 1.00803199 1.00890873 1.00966864
+ 1.01031306 1.01085701 1.01130536 1.01163705 1.01179733 1.01169156
+ 1.01117154 1.01000558 1.00781565 1.00394052 0.99710658 0.98450605
+ 0.95855232 1.14485365 1.12860715 1.12023662 1.11547653 1.11227791
+ 1.10920137 1.07271877 1.05781302 1.04222866 1.02362777]
+________________________ test_cb4b_a_band_with_a_proof _________________________
+----------------------------- Captured stdout call -----------------------------
+CB4 {'band': np.float64(17150.685574523064), 'error': 0.0002} 70 [7.11661969e-08 2.96260320e-07 1.52351707e-05 1.63837069e-05
+ 7.54820777e-05] 0.0003847413990401916 36 [1.00018732 1.000205   1.00027717 1.00022982 1.00005049 1.0005022
+ 1.0010309  1.00085523 1.00081409 1.0008117  1.00082488 1.00084413
+ 1.00086408 1.00088057 1.00088932 1.00088649 1.00086988 1.00083956
+ 1.00079803 1.00074876 1.00069329 1.00062671 1.00053087 1.00035197
+ 0.99993087 1.00145103 1.00203071 1.00169769 1.00157876 1.00154244
+ 1.00154513 1.00156981 1.00160875 1.00165784 1.00171497 1.00177871]
+______________________ test_cb5_a_free_beam_of_two_halves ______________________
+----------------------------- Captured stdout call -----------------------------
+CB5 18 [-0.00013518 -0.00039243 -0.00036818 -0.00093374]
+________________________ test_cb6_a_plate_on_four_legs _________________________
+----------------------------- Captured stdout call -----------------------------
+CB6 40 1206 [ 35.79540338  35.79540338  53.92513477 109.21566526 187.12439935
+ 187.12439936 196.00147633 354.52819478 383.76307029 383.76307029] [4.70709982e-05 4.70709595e-05 4.61510173e-05 6.14599564e-05
+ 2.35584259e-04 2.35584256e-04 2.89775982e-04 6.53529440e-04
+ 1.70069671e-02 1.70069671e-02] [-9.87640526e-08 -9.87965139e-08 -2.03325928e-07 -7.18017444e-07
+ -1.04030657e-05 -1.04030696e-05 -1.16267309e-05 -1.01113050e-04
+ -2.61095661e-03 -2.61095661e-03]
+_______________________ test_cb7_one_part_at_two_places ________________________
+----------------------------- Captured stdout call -----------------------------
+CB7 0.0
+________________________ test_cb8_two_dampings[proven] _________________________
+----------------------------- Captured stdout call -----------------------------
+CB8 2.560976964074855e-05
+________________________ test_cb9_across_the_interface _________________________
+----------------------------- Captured stdout call -----------------------------
+CB9 0 4.3425960840398144e-11
+CB9 1 5.2371563055457613e-11
+CB9 2 1.2248392990636796e-11
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     FAILED        4 passed, 1 FAILED
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        4 passed, 1 FAILED
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_workflow_assembly.py::test_av1_av2_av4_a_frame
+PASSED tests/toporlogy/test_workflow_assembly.py::test_av5_shapes
+PASSED tests/toporlogy/test_workflow_assembly.py::test_av1_a_box_of_ribs
+PASSED tests/toporlogy/test_workflow_assembly.py::test_av6_nothing_by_itself
+PASSED tests/toporlogy/test_component_modes.py::test_cb1_static_answers
+PASSED tests/toporlogy/test_component_modes.py::test_cb2_rigid_motions
+PASSED tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[0-H8]
+PASSED tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[0-T10]
+PASSED tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[0-three]
+PASSED tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[3-H8]
+PASSED tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[3-T10]
+PASSED tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[3-three]
+PASSED tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[8-H8]
+PASSED tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[8-T10]
+PASSED tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[8-three]
+PASSED tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[20-H8]
+PASSED tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[20-T10]
+PASSED tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[20-three]
+PASSED tests/toporlogy/test_component_modes.py::test_cb4_what_the_estimate_tells
+PASSED tests/toporlogy/test_component_modes.py::test_cb4b_a_band_with_a_proof
+PASSED tests/toporlogy/test_component_modes.py::test_cb5_a_free_beam_of_two_halves
+PASSED tests/toporlogy/test_component_modes.py::test_cb6_a_plate_on_four_legs
+PASSED tests/toporlogy/test_component_modes.py::test_cb7_one_part_at_two_places
+PASSED tests/toporlogy/test_component_modes.py::test_cb8_two_dampings[proven]
+PASSED tests/toporlogy/test_component_modes.py::test_cb9_across_the_interface
+PASSED tests/toporlogy/test_component_modes.py::test_cb11_what_it_refuses
+XFAIL tests/toporlogy/test_component_modes.py::test_cb4_the_band - missed as registered: with all modes up to twice the band the fifth frequency is 3.2 % too high and the response with a loss factor of 0.02 is off by 13 % of its largest value; the rule of thumb is no proof (FD_D02)
+XFAIL tests/toporlogy/test_component_modes.py::test_cb8_two_dampings[twice] - missed as registered: with all modes up to twice the band and loss factors of 0.005 and 0.1 the response is off by 3.6 % of its largest value (FD_D02)
+FAILED tests/toporlogy/test_workflow_assembly.py::test_av3_against_one_mesh
+1 failed, 26 passed, 2 xfailed in 53.91s

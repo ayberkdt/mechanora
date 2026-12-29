@@ -43,3 +43,15 @@ That the bounds hold for glued parts. Not contact, bolts with play, or damping i
 
 - **AV1**, the box of ribs: the first frequency of the unreduced system, 109.1008785 Hz (also with a residual in 80 bits), lies 3e-8 of itself below its lower bound. The proof is about exact numbers. The reduced stiffness has entries up to 3e9, whose last digit is as large as 1e-7 of the stiffness of this mode, so my allowance of 1e-8 was too small by reasoning, and a bound that has to be read with an allowance is no bound. `JoinedParts.frequencies` now moves both bounds outwards by ε ‖K‖ xᵀx/xᵀKx, the most that rounding K can change. The check stays as it is.
 - **AV3**: the test asked `mesh_part` for a compound of bodies that touch; it refuses them because the mesh program cuts their common faces. The mesh is now made by `cad_mesh`.
+
+## After the second run
+
+`docs/olcumler/GP_G8b_ikinci_kosu.txt`: AV1 holds. AV3 failed with 2.6 % for the second frequency (limit 1.5 %). The table asks for the same size of cells; the test had 7 mm in the one mesh and 9 mm in the plate of the other. Both go to the same values, from above:
+
+| cells | one mesh | glued parts |
+|---|---|---|
+| 7 mm; 9 and 7 | 941.4 Hz | 917.0 Hz |
+| 5 mm; 6 and 5 | 937.1 | 930.5 |
+| 3.6 mm; 4.5 and 3.6 | 929.9 | 928.3 |
+
+The test takes 5 mm for both now. If the brackets follow the plate instead of the plate the brackets, the joint is stiffer (954.6, 943.9, 938.7 Hz): the face with the finer mesh should be named first, as the notes of `glue` say.

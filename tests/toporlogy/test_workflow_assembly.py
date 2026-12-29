@@ -30,9 +30,9 @@ def frame(turn: np.ndarray | None = None) -> Any:
         CadNode("right", placement(np.diag([-1.0, -1.0, 1.0]), (110, 60, 6.0)), "bracket"))))
 
 
-def joined(turn: np.ndarray | None = None) -> Any:
+def joined(turn: np.ndarray | None = None, sizes: tuple[float, float] = (9.0, 7.0)) -> Any:
     from toporlogy.workflow.assembly_model import AssemblyModel
-    m = AssemblyModel(frame(turn), {"plate": AL, "bracket": STEEL}, {"plate": 9.0, "bracket": 7.0})
+    m = AssemblyModel(frame(turn), {"plate": AL, "bracket": STEEL}, dict(zip(("plate", "bracket"), sizes, strict=True)))
     for c in m.candidates(0.1):
         m.glue(c)
     return m.fix("frame/plate", "seat")
@@ -68,16 +68,16 @@ def test_av3_against_one_mesh(tmp_path: Any) -> None:
     from toporlogy.fem.mesh.model import ElasticModel
     a = frame()
     whole = cad_part(compound(occ(), *(a.placed(i.path).shape for i in a.instances)), "whole")
-    mesh, _ = cad_mesh(write_cad(whole, tmp_path / "whole.brep"), 7.0, "T10")                # cuts and joins the bodies
+    mesh, _ = cad_mesh(write_cad(whole, tmp_path / "whole.brep"), 5.0, "T10")                # cuts and joins the bodies
     mid = mesh.points[mesh.cells].mean(axis=1)
     mesh.cell_tags = (mid[:, 2] > 6.0).astype(np.int64)
     mesh.regions = {"plate": 0, "brackets": 1}
     m = ElasticModel(mesh, {"plate": AL, "brackets": STEEL})
     b = mesh.boundary_facets()
     m.fix(b[mesh.points[mesh.facet_nodes(b)[:, :3]].mean(axis=1)[:, 0] < 1e-9])
-    one, v = m.modes(5)[0], solved()[1]
-    print("one mesh", np.round(one, 2), "parts", v.high[:5].round(2), "off", np.round(v.high[:5] / one - 1, 4))
-    assert np.abs(v.high[:5] / one - 1).max() < 0.015
+    one, parts = m.modes(5)[0], joined(sizes=(5.0, 5.0)).whole(5)
+    print("one mesh", np.round(one, 2), "parts", parts.round(2), "off", np.round(parts / one - 1, 4))
+    assert np.abs(parts / one - 1).max() < 0.015
 
 
 @cad_test
