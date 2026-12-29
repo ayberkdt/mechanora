@@ -35,3 +35,19 @@ A lift that a spar feels. A speed that the loss factor lowers for a motion of be
 ## What the tests can show
 
 The structure of such a wing and its coupling to a flat lattice. The air knows nothing of the thickness of the wing or of the box under it, and nothing here was measured.
+
+## Result
+
+`docs/olcumler/GP_G7f_G17f_ilk_kosu.txt`: all checks met at the first run that counts.
+
+| | Found |
+|---|---|
+| BW1 | the same speeds to the last digit, divergence at 21.5 m/s for plies at 12°, flutter at 47.5 m/s for 40° |
+| BW2 | the air touches 140 of the 175 nodes of the skin and none of the spars; a turn arrives to 1.5e-15 |
+| BW3 | frequencies 7.44, 46.2, 59.4, 126.9 Hz against 7.30, 45.8, 59.0, 126.7 of the beam; flutter 139.8 against 142.8 m/s; divergence 158.0 against 163.8 m/s |
+| BW4 | derivatives of the ratio of speeds by six thicknesses to 4e-8 and 1e-8 |
+| BW5 | refused with the reason |
+| BW6 | g = 0.02: 140.04 against 139.91 m/s, g = 0.1: 151.86 against 151.73 m/s, without 136.95; dU/dg to 1e-6 |
+| BW7 | without a loss factor the first motion that grows is the bending in the plane of the wing at 104.1 m/s, 99.5 % of its energy lies there; with g = 0.01 it is gone, and flutter begins at 141.9 m/s |
+
+BW7 is the finding: a structure without any damping can seem to flutter a quarter too early in a motion that the air hardly feels.

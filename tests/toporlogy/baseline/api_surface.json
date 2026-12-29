@@ -15168,9 +15168,9 @@
   }
  },
  "toporlogy.workflow.cad_motion": {
-  "Motions": {
+  "NodeMotions": {
    "attrs": [],
-   "class": "Motions"
+   "class": "NodeMotions"
   },
   "TopologyChanged": {
    "attrs": [],
@@ -15178,7 +15178,7 @@
   },
   "faces_again": "faces_again(a,b)",
   "motions": "motions(design,made,pm,names,step,steps,check)",
-  "moved": "moved(mesh,m,change)",
+  "moved_mesh": "moved_mesh(mesh,m,change)",
   "surface_speed": "surface_speed(part,mesh,others)"
  },
  "toporlogy.workflow.details": {
@@ -15287,6 +15287,7 @@
     "cells_of_interest",
     "judge",
     "model_of",
+    "peak",
     "run",
     "slopes",
     "step"
@@ -15295,6 +15296,8 @@
   },
   "PartValues": {
    "attrs": [
+    "around",
+    "notes",
     "worst"
    ],
    "class": "PartValues"
@@ -15384,32 +15387,7 @@
    "attrs": [],
    "class": "CannotKeep"
   },
-  "ResultStore": {
-   "attrs": [
-    "get",
-    "put",
-    "record",
-    "records",
-    "size",
-    "trim",
-    "used"
-   ],
-   "class": "ResultStore"
-  },
-  "StepRecord": {
-   "attrs": [
-    "size"
-   ],
-   "class": "StepRecord"
-  },
-  "StepState": {
-   "attrs": [
-    "sure",
-    "why"
-   ],
-   "class": "StepState"
-  },
-  "Thread": {
+  "DigitalThread": {
    "attrs": [
     "after",
     "again",
@@ -15424,7 +15402,32 @@
     "state",
     "step"
    ],
-   "class": "Thread"
+   "class": "DigitalThread"
+  },
+  "KeptStep": {
+   "attrs": [
+    "size"
+   ],
+   "class": "KeptStep"
+  },
+  "ResultStore": {
+   "attrs": [
+    "get",
+    "put",
+    "record",
+    "records",
+    "size",
+    "trim",
+    "used"
+   ],
+   "class": "ResultStore"
+  },
+  "StepState": {
+   "attrs": [
+    "sure",
+    "why"
+   ],
+   "class": "StepState"
   },
   "value_digest": "value_digest(x)"
  },

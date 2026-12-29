@@ -243,9 +243,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.stability is not the code of the confirmed run"
+   ]
   },
   {
    "id": "part_beyond_limit",
@@ -1441,9 +1443,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.shell_nonlinear is not the code of the confirmed run"
+   ]
   },
   {
    "id": "base_motion",
@@ -3957,6 +3961,7 @@
    "state": "stale",
    "label": "NOT VERIFIED",
    "reasons": [
+    "toporlogy.optimization.shape is not the code of the confirmed run",
     "toporlogy.fem.frame is not the code of the confirmed run"
    ]
   },
@@ -4224,9 +4229,13 @@
    "not_shown": "No measured flutter speed was compared. The plies have continuous thicknesses. A design is a local optimum, and none of this is a clearance for flight.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.optimization.flutter is not the code of the confirmed run",
+    "toporlogy.fem.aeroelastic is not the code of the confirmed run",
+    "toporlogy.fem.flexible_wing is not the code of the confirmed run"
+   ]
   },
   {
    "id": "sound_as_a_limit",
@@ -4585,9 +4594,11 @@
    "not_shown": "No wind-tunnel test was compared. A hump that rises and falls between two of the speeds looked at is not seen; the report names them.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.aeroelastic is not the code of the confirmed run"
+   ]
   },
   {
    "id": "lift_of_wings",
@@ -4698,9 +4709,12 @@
    "not_shown": "The one experiment looked at, AGARD 445.6 at M = 0.499, flutters 6.1 % earlier and with a 16 % lower frequency; its speed and profile were taken from memory. No transonic flow.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.flexible_wing is not the code of the confirmed run",
+    "toporlogy.fem.aeroelastic is not the code of the confirmed run"
+   ]
   },
   {
    "id": "pressed_laminate",
@@ -5249,9 +5263,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.stability is not the code of the confirmed run"
+   ]
   },
   {
    "id": "effective_cells",
@@ -5550,9 +5566,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.touching is not the code of the confirmed run"
+   ]
   },
   {
    "id": "bolts_keep_their_length",
@@ -6569,9 +6587,12 @@
    "not_shown": "LE10 is 1.8 % away on the mesh of the file. The target of LE11 is itself 0.6 % away from the converged value. Benchmarks for plasticity, contact and shells.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.execution.analyse is not the code of the confirmed run",
+    "toporlogy.configuration.analysis is not the code of the confirmed run"
+   ]
   },
   {
    "id": "heat_in_parts",
@@ -6812,9 +6833,11 @@
    "not_shown": "Creep and other laws that act over time in a hot part; a Poisson's ratio that changes; a measured part.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.configuration.analysis is not the code of the confirmed run"
+   ]
   },
   {
    "id": "part_life",

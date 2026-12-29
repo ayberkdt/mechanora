@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.workflow_surface_fields_surface_field",
+ "summary": "The field on ``facets`` (cell, facet). ``size``: its standard deviation; ``given``: nodes and their heights.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.workflow.surface_fields.surface_field"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-GHANEM-SPANOS-1991",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the expansion of a random field; from memory; reading: not read"
+  }
+ ]
+}

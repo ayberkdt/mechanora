@@ -223,8 +223,8 @@ class PartStudy:
                 places, there = (*places, there), where
                 if k == self.resolve - 1:
                     p = ", ".join(f"{v:.4g}" for v in where[0].mean(axis=0))
-                    notes.append(f"the largest stress still changes by {100 * change:.2g} % with cells of half the size "
-                                 f"near ({p}); at a sharp inner corner it has no limit")
+                    notes.append(f"the largest stress still changes by {100 * change:.2g} % with cells of half the "
+                                 f"size near ({p}); at a sharp inner corner it has no limit")
             numbers["stress"] = top
         used = {k: (v / numbers[k]) ** 2 if k == "frequency" else v / numbers[k] if k == "buckling" else numbers[k] / v
                 for k, v in self.limits.items()}

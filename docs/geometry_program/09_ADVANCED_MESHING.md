@@ -30,6 +30,10 @@ for q in pm.layers: print(q)     # 2 layers through 1.5 mm between faces 6 and 7
 
 Curvature, walls, narrow places between faces, grooves and ribs give sizes with a reason each. Then the layers are **counted**: the least number of edges of cells between two faces; where there are too few, edges are cut in two and nothing is moved. Six parts, two and three layers: reached between all pairs of faces, checked by 40 000 lines through the walls. For the stress in a narrow place uniform meshes need 21 to 105 times the unknowns; for the energy 1.7 to 1.9 times where the place matters for it and as many where it does not (one missed limit).
 
+## Where a mesh fails
+
+Two faces that meet at a small angle, or lie closer to each other than the bow of an edge, cross in their facets; a face that is mostly a hole comes out with another area. `mesh_part` asks the mesh program again with a quarter of the size at the place that it names, up to `again` times, and `plan` of the answer says what was done. Nothing of the geometry is changed, and the checks of the finished mesh stay. Of the 27 parts of others that had no mesh before, 20 have one with straight cells and 16 with curved ones ([meshed_again.json](meshed_again.json), record [GP_G7f](../foundations/prereg/GP_G7f_finer_where_it_failed.md)).
+
 ## Triangles that follow a direction
 
 ```python

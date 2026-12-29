@@ -2,7 +2,7 @@
  "what": "Parts of others that did not become a mesh: tried again with finer cells where the mesh failed (record GP_G7f, AG5).",
  "limits": {
   "seconds": 300.0,
-  "bytes": 6442450944,
+  "bytes": 15032385536,
   "cells": 200000
  },
  "machine": "x86_64, 2 processors, Python 3.13.18",
@@ -394,8 +394,8 @@
    },
    "T10": {
     "outcome": "stopped",
-    "why": "the process ended with 2",
-    "seconds": 54.8
+    "why": "the process ended with -9",
+    "seconds": 77.0
    }
   },
   "Industrial Design/Hand tools/Measuring tools/Digital_caliper/Digital_caliper.step": {
@@ -555,8 +555,8 @@
    },
    "T10": {
     "outcome": "stopped",
-    "why": "the process ended with 2",
-    "seconds": 62.3
+    "why": "the process ended with -9",
+    "seconds": 48.0
    }
   },
   "Symbols/Recycling Codes/PLA.stp": {

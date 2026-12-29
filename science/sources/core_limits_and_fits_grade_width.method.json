@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_limits_and_fits_grade_width",
+ "summary": "Width of the tolerance zone of a grade (5 to 14) for a nominal size, in mm.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.limits_and_fits.grade_width"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-ISO-286-1",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "widths of the grades IT5 to IT14, from memory; reading: not read"
+  }
+ ]
+}

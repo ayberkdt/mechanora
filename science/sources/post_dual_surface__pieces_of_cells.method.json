@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.post_dual_surface__pieces_of_cells",
+ "summary": "(m, 12) piece of surface at every edge of every cell, and the number of faces decided against the saddle.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.post.dual_surface._pieces_of_cells"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-WENGER-2013",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "an undecided face is decided the other way where the surface would touch itself; from memory; reading: not read"
+  }
+ ]
+}

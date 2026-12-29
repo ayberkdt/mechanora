@@ -500,7 +500,9 @@
     "1": [
      "test_workflow_sizes.py: planted distances; volume, sets and quadratic fields under cutting; layers crossed by straight lines"
     ],
-    "2": [],
+    "2": [
+     "test_finer_where_it_failed.py: 27 parts of others that were no mesh: areas and volumes against those of the kernel"
+    ],
     "3": [
      "test_workflow_sizes.py: energy and stress against a fine solution, unknowns against uniform meshes"
     ],

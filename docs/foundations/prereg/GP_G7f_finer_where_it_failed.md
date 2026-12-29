@@ -33,3 +33,18 @@ A mesh that is accepted with a wrong area or volume. A part that was a mesh befo
 ## What the tests can show
 
 That a failure at a place is often cured there. Not that every sound part becomes a mesh.
+
+## Result
+
+`docs/olcumler/GP_G7f_G17f_ilk_kosu.txt`: all checks met at the first run that counts.
+
+| | Found |
+|---|---|
+| AG1 | walls of 0.02 and 0.005 mm: refused at (9.55, 2.89, 2.50) and (9.48, 3.15, 0.83), where the ring is thin; a mesh after one and three smaller sizes, volume 0.94 % and 0.49 % off, edges of 3.2 mm where the ring is thick |
+| AG2 | the frame: area of a face 11.8 % off, a mesh after two sizes at its two faces |
+| AG3, AG4 | equal; three further tries and the error |
+| AG5 | 27 parts of others: 20 are a mesh with straight cells (7 at once), 16 with curved ones (7 at once); volumes within 3.0 % and 0.18 % |
+
+**What is still no mesh** (`docs/geometry_program/meshed_again.json`): one part asks for more than 200 000 cells at every size; in three gmsh sees other faces than the kernel that wrote the file; in one a group of facets belongs to no cell; one surface fails without a place; one has cells without a volume in a wall that is nothing; two push buttons keep a wrong area on a face of 4.5 mm² after five sizes; two parts ran out of the memory that was left on the machine while other measurements ran.
+
+A place that fails is not always the only one: the crank of GP_G10d with patches of 2 mm needed two.

@@ -1433,19 +1433,23 @@
    "now": "EXISTING_PARTIAL",
    "decision": "PARTIAL",
    "record": [
-    "GP_G7c_sizes"
+    "GP_G7c_sizes",
+    "GP_G7f_finer_where_it_failed"
    ],
    "code": [
     "cad/nearness.py:near_faces",
     "workflow/meshing.py:size_plan",
     "workflow/meshing.py:mesh_with_layers",
-    "fem/mesh/splitting.py:split_edges"
+    "fem/mesh/splitting.py:split_edges",
+    "fem/mesh/cad.py:FailedAt",
+    "workflow/meshing.py:mesh_part"
    ],
    "tests": [
-    "test_workflow_sizes.py"
+    "test_workflow_sizes.py",
+    "test_finer_where_it_failed.py"
    ],
    "claims": [],
-   "result": "Sizes come from curvature, walls, narrow places between faces, grooves and ribs, each with a reason and a place; the asked number of layers is counted through every thin wall and reached by cutting edges, on six parts with two and three layers. For the stress in a narrow place uniform meshes need 21 to 105 times the unknowns. For the strain energy 1.7 to 1.9 times on one part and 0.99 on the other: that criterion is missed.",
+   "result": "Sizes come from curvature, walls, narrow places between faces, grooves and ribs, each with a reason and a place; the asked number of layers is counted through every thin wall and reached by cutting edges, on six parts with two and three layers. For the stress in a narrow place uniform meshes need 21 to 105 times the unknowns. For the strain energy 1.7 to 1.9 times on one part and 0.99 on the other: that criterion is missed. A mesh that fails at a place or a face is tried again with finer cells there: of the 27 parts of others that had no mesh in GP_G2, 20 have one with straight cells and 16 with curved ones.",
    "limits": [
     "Strain energy of a plate with a bridge that hardly bends: as many unknowns as a uniform mesh",
     "Layers by cutting edges have mean ratios down to 0.26",
@@ -1461,6 +1465,11 @@
      "level": 3,
      "test": "test_workflow_sizes.py",
      "what": "energy and stress against a fine solution, unknowns against uniform meshes"
+    },
+    {
+     "level": 2,
+     "test": "test_finer_where_it_failed.py",
+     "what": "27 parts of others that were no mesh: areas and volumes against those of the kernel"
     }
    ]
   },

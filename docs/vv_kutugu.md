@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Bir xfail ancak karşılaştırmasında ya da işaretinde adı yazılı istisnayla kalabilir: başka nedenle bozulan test kayıtlı bir kaçan sınır değil, kalmış bir testtir. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 295 strict xfail (50 tanesi yavaş pakette), 115 atlama noktası.
+Toplam 297 strict xfail (51 tanesi yavaş pakette), 117 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -305,6 +305,8 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_exchange_bdf.py::test_nb5_missed[beam_modes/broken/beam_modes.dat]` | pre-registered check failed | MSC Nastran | GP_G9c NB5: beş frekanstan biri (burulma) %26 sapıyor; Nastran CBAR'ın kendi ekseni etrafındaki eylemsizliğini saymıyor, burada sayılıyor | low | Öbür dört frekans %1.5 içinde; rapor bu farkı satır olarak söylüyor | docs/foundations/prereg/GP_G9c_nastran.md | — |
 | `test_exchange_bdf.py::test_nb5_missed[sol_101_elements/mode_solid_shell_bar.bdf]` | pre-registered check failed | MSC Nastran | GP_G9c NB5: her türden tek hücreli modelde üç frekans %14 sapıyor; orada kütle düğümlere toplanıyor, payı ölçülmedi | medium | Toplanmış kütleyle aynı modeli çözüp payı ayırmak | docs/foundations/prereg/GP_G9c_nastran.md | — |
 | `test_exchange_bdf.py::test_nb5_missed[unit/pload4/cpenta.bdf]` | pre-registered check failed | NX Nastran | GP_G9c NB5: tek bir CPENTA6 hücresi %5-75 sapıyor; Nastran'ın prizmasında kilitlenmeye karşı ek terimler var, buradakinde yok | medium | W6 hücresine uyumsuz kipler eklemek; ikinci dereceden prizma kullanmak | docs/foundations/prereg/GP_G9c_nastran.md | — |
+| `test_surface_fields.py::test_rf5_strength_by_perrys_formula` | pre-registered check failed | fem.mesh, workflow.surface_fields | GP_G12b RF5: rastgele eğriliğin ilk sinüs şekli küçükken Perry formülü dayanımı %8.3 ve %5.3 fazla söylüyor; ilk dört şekille aynı hesap %4 içinde | low | Bir çubuğun rastgele eğriliğinde ilk dört şekli kullanmak (test_rf5_strength_with_four_shapes) | docs/foundations/prereg/GP_G12b_surface_fields.md | — |
+| `test_cad_motion.py::test_cm4_against_new_meshes[bracket-rib]` | pre-registered check failed | workflow.cad_motion, gmsh | GP_G11b CM4: destek parçasında kaburga boyutunun etkisi milimetrede %1.8; beş ağın saçılması bu eğimin %6'sı, frekansta %20'si, karşılaştırma bu yüzden tutmuyor | low | Daha geniş aralıkta dokuz ağ ve üçüncü derece eğri (kayıtta ölçüldü, sınır içinde) | docs/foundations/prereg/GP_G11b_derivatives_by_dimensions.md | evet |
 
 ## 2. Atlama noktaları
 
@@ -425,3 +427,5 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_result_store.py | `pytest.importorskip("gmsh")` | gmsh | GP_G13a RS5: CAD parçasının ağı | NOT VERIFIED |
 | test_result_store.py | `@pytest.mark.skipif(sys.platform != "linux", reason="the limit of the memory is that of Linux")` | linux | GP_G13a RS2: bellek sınırı Linux'un setrlimit çağrısıyla konur | NOT VERIFIED |
 | test_result_store.py | `@pytest.mark.skipif(sys.platform == "win32", reason="kills a process by a signal")` | posix | GP_G13a RS4: süreç sinyalle öldürülür | NOT VERIFIED |
+| _cad_samples.py | `meshed_by_gmsh = [pytest.mark.gmsh, pytest.mark.skipif(importlib.util.find_spec("gmsh") is None, reason="gmsh not installed")]` | gmsh | GP_G11b, GP_G14b: CAD parçasının ağıyla çalışan dosyalar | NOT VERIFIED |
+| _cad_samples.py | `pytest.importorskip(p, reason=f"{p} not installed")` | gmsh / ngsolve / OCP | geometri programının ağ kuran ve başka programla karşılaştıran testleri (GP_G7f, GP_G10c–d, GP_G11c, GP_G12a, GP_G15b, GP_G17a–d) | NOT VERIFIED |

@@ -57,7 +57,7 @@ The number of tests behind each task by level; the names are in `validation_matr
 | G6.3 Solids, shells and beams in one model | 1 |  | 1 |  |  |  | PASS |
 | G6.4 The simplest model that is good enough |  |  | 1 |  | 1 |  | PASS |
 | G7.1 Meshes of several kinds of cells | 1 | 1 | 1 |  |  |  | PASS |
-| G7.2 Cell sizes from the geometry | 1 |  | 1 |  |  |  | PARTIAL |
+| G7.2 Cell sizes from the geometry | 1 | 1 | 1 |  |  |  | PARTIAL |
 | G7.3 Cells that follow a direction | 1 |  | 1 |  |  |  | PASS |
 | G7.4 Fields from mesh to mesh | 1 |  | 1 |  |  |  | PASS |
 | G7.5 A report on the quality of a mesh | 1 | 1 |  |  |  |  | PASS |

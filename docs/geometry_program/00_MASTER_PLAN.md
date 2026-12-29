@@ -561,7 +561,7 @@ Records: [GP_G7a_mixed_cells](../foundations/prereg/GP_G7a_mixed_cells.md). Code
 
 **Criterion.** At least the asked number of cells through every thin wall; same error with fewer unknowns than a uniform mesh, with the numbers.
 
-**Found.** Sizes come from curvature, walls, narrow places between faces, grooves and ribs, each with a reason and a place; the asked number of layers is counted through every thin wall and reached by cutting edges, on six parts with two and three layers. For the stress in a narrow place uniform meshes need 21 to 105 times the unknowns. For the strain energy 1.7 to 1.9 times on one part and 0.99 on the other: that criterion is missed.
+**Found.** Sizes come from curvature, walls, narrow places between faces, grooves and ribs, each with a reason and a place; the asked number of layers is counted through every thin wall and reached by cutting edges, on six parts with two and three layers. For the stress in a narrow place uniform meshes need 21 to 105 times the unknowns. For the strain energy 1.7 to 1.9 times on one part and 0.99 on the other: that criterion is missed. A mesh that fails at a place or a face is tried again with finer cells there: of the 27 parts of others that had no mesh in GP_G2, 20 have one with straight cells and 16 with curved ones.
 
 **Missed or missing.**
 
@@ -569,7 +569,7 @@ Records: [GP_G7a_mixed_cells](../foundations/prereg/GP_G7a_mixed_cells.md). Code
 * Layers by cutting edges have mean ratios down to 0.26
 * Sizes at contact faces and crack fronts are not derived from the drawing
 
-Records: [GP_G7c_sizes](../foundations/prereg/GP_G7c_sizes.md). Code: `cad/nearness.py:near_faces`, `workflow/meshing.py:size_plan`, `workflow/meshing.py:mesh_with_layers`, `fem/mesh/splitting.py:split_edges`. Tests: `test_workflow_sizes.py`. Claims: none.
+Records: [GP_G7c_sizes](../foundations/prereg/GP_G7c_sizes.md), [GP_G7f_finer_where_it_failed](../foundations/prereg/GP_G7f_finer_where_it_failed.md). Code: `cad/nearness.py:near_faces`, `workflow/meshing.py:size_plan`, `workflow/meshing.py:mesh_with_layers`, `fem/mesh/splitting.py:split_edges`, `fem/mesh/cad.py:FailedAt`, `workflow/meshing.py:mesh_part`. Tests: `test_workflow_sizes.py`, `test_finer_where_it_failed.py`. Claims: none.
 
 ### G7.3 Cells that follow a direction
 

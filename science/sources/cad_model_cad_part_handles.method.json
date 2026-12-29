@@ -1,7 +1,7 @@
 {
  "schema_version": "1.3",
  "method_id": "toporlogy.sources.cad_model_cad_part_handles",
- "summary": "G of the formula of Euler and Poincaré: how many tunnels go through the part.",
+ "summary": "G of the formula of Euler and Poincaré: how many tunnels go through the part. Wires of a face that meet at a vertex, such as a circle that touches the outline, are one border of it.",
  "implementations": [
   {
    "symbol": "toporlogy.cad.model.CadPart.handles"

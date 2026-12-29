@@ -1,0 +1,33 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.cad_patches_patch_operator",
+ "summary": "(16 m, n): pole 4 u + v of quadrilateral q from the points of the net.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.cad.patches.patch_operator"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-CATMULL-CLARK-1978",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "limit point; from memory; reading: not read"
+  },
+  {
+   "reference_id": "REF-LOOP-SCHAEFER-NI-CASTANO-2009",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "poles beside the corners from the tangents of the limit surface; from memory; reading: not read"
+  },
+  {
+   "reference_id": "REF-LOOP-SCHAEFER-2008",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "inner poles of the approximate patches; from memory; reading: not read"
+  }
+ ]
+}

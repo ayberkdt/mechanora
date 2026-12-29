@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.post_dual_surface_dual_surface",
+ "summary": "The surface φ = 0 in a box. ``size``: of the cells, made a little smaller so that they fill the box. ``sharp``: directions whose share in the tangent planes is below this part of the largest one are l",
+ "implementations": [
+  {
+   "symbol": "toporlogy.post.dual_surface.dual_surface"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-NIELSON-HAMANN-1991",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the saddle of the bilinear field decides an undecided face; from memory; reading: not read"
+  },
+  {
+   "reference_id": "REF-JU-2002",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "points by least squares of tangent planes; from memory; reading: not read"
+  }
+ ]
+}
