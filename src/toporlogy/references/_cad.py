@@ -74,6 +74,32 @@ REFERENCES: tuple[Reference, ...] = (
               note="recursion of B-spline basis functions and of their derivatives; from memory, checked against the "
                    "kernel and against differences",
               read="not read"),
+    # --- surfaces of designs --------------------------------------------------------------------
+    Reference("ju_2002", "T. Ju, F. Losasso, S. Schaefer, J. Warren", 2002, "Dual contouring of Hermite data",
+              "ACM Transactions on Graphics 21(3):339-346", doi="10.1145/566654.566586",
+              note="one point per cell by least squares of the tangent planes at the crossings; from memory, checked on "
+                   "boxes, bores and balls",
+              read="not read"),
+    Reference("wenger_2013", "R. Wenger", 2013, "Isosurfaces: geometry, topology, and algorithms", "A K Peters/CRC Press",
+              note="dual surfaces without edges of four quadrilaterals: the undecided face between two cells is decided "
+                   "the other way; from memory, checked by counting",
+              read="not read"),
+    Reference("nielson_hamann_1991", "G. M. Nielson, B. Hamann", 1991, "The asymptotic decider: resolving the "
+              "ambiguity in marching cubes", "Proceedings of IEEE Visualization '91, 83-91",
+              doi="10.1109/VISUAL.1991.175782",
+              note="the value at the saddle of the bilinear field on an undecided face; from memory, both cells beside "
+                   "a face decide alike, which the closed surfaces show",
+              read="not read"),
+    Reference("catmull_clark_1978", "E. Catmull, J. Clark", 1978, "Recursively generated B-spline surfaces on "
+              "arbitrary topological meshes", "Computer-Aided Design 10(6):350-355", doi="10.1016/0010-4485(78)90110-0",
+              note="limit of a point with n neighbours, (n^2 v + 4 sum e + sum f) / (n (n + 5)); from memory, checked "
+                   "against subdivision",
+              read="not read"),
+    Reference("loop_schaefer_2008", "C. Loop, S. Schaefer", 2008, "Approximating Catmull-Clark subdivision surfaces "
+              "with bicubic patches", "ACM Transactions on Graphics 27(1):8", doi="10.1145/1330511.1330519",
+              note="one bicubic patch for each quadrilateral, exact where four meet; from memory, derived again in "
+                   "cad/reconstruct.py and checked against the uniform B-spline",
+              read="not read"),
     # --- cells ----------------------------------------------------------------------------------
     Reference("bergot_cohen_durufle_2010", "M. Bergot, G. Cohen, M. Duruflé", 2010, "Higher-order finite elements for "
               "hybrid meshes using new nodal pyramidal elements", "Journal of Scientific Computing 42(3):345-381",

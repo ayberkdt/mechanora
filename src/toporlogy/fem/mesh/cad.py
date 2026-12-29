@@ -166,7 +166,7 @@ def cad_mesh(source: str | Path | Sequence[Mapping[str, Any]], size: float, elem
         raise MeshingError(f"gmsh made {mesh.element} cells instead of {element}")
     mesh = _sound(mesh)
     turn = np.radians(arc or 60.0)
-    _complete(mesh, solid, _WRONG + (0.0 if element == "T10" else 1.0 - float(np.sin(turn) / turn)))
+    _complete(mesh, solid, _WRONG + (0.0 if element == "T10" else 1.0 - float(np.sin(turn) / turn)), size * size)
     return mesh, solid
 
 
@@ -250,12 +250,14 @@ def _areas(mesh: Mesh, facets: np.ndarray) -> np.ndarray:
     return np.asarray(g.dS.sum(axis=1))
 
 
-def _complete(mesh: Mesh, solid: CadSolid, wrong: float = _WRONG) -> None:
-    """Every face and every body is there with its size, but for a part ``wrong`` of it."""
+def _complete(mesh: Mesh, solid: CadSolid, wrong: float = _WRONG, cell: float = 0.0) -> None:
+    """Every face and every body is there with its size, but for a part ``wrong`` of it. Of a face that is smaller than
+    a ``cell`` (the area of one), but for this part of the cell: a splinter between large faces has one or two bent
+    triangles, and its own area says little about them."""
     area = {k: float(_areas(mesh, v).sum()) for k, v in mesh.facet_sets.items()}
     for f in solid.faces:
         a = area.get(f.name, 0.0)
-        if abs(a - f.area) > wrong * f.area:
+        if a == 0.0 or abs(a - f.area) > wrong * max(f.area, cell):
             raise MeshingError(f"{f}: {'it has no cells' if a == 0.0 else f'an area of {a:.6g}'} in the mesh")
     volume = kn.geometry(mesh.ref, mesh.cell_points(), rule(mesh.ref.cell, 2 * mesh.ref.degree)).dV.sum(axis=1)
     for name, v in solid.bodies.items():

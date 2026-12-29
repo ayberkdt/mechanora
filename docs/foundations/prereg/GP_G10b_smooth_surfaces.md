@@ -1,0 +1,38 @@
+# GP_G10b — Smooth surfaces: forms found in triangles, patches elsewhere
+
+## Need
+
+A CAD face is a plane, a cylinder, or a spline, not thousands of facets. Where a mesh came from a drawing its faces should come back; where a surface is free, it needs patches that join without gaps.
+
+## Method
+
+`cad.triangle_faces`: flat pieces, then every form fitted to a piece and its neighbours, the simplest first, grown and fitted again. `cad.patches`: one bicubic Bézier patch per quadrilateral (Loop and Schaefer 2008), poles linear in the points of the net, so that borders are equal by construction; the net is fitted by least squares with places on the surface that only change where the patch is near and seen from the same side. `tangent_jumps` measures what is left of an angle.
+
+## Sources
+
+Loop and Schaefer 2008 and Catmull and Clark 1978 from memory; the fitting of forms is `cad.fitting` of G4.
+
+## Known before this commit
+
+Trials: every plane, cylinder, cone, sphere and torus of 14 sample parts was found with distances up to 4e-15; the side of an elliptic prism, which is none of these, stays free. Patches over a ball of radius 1 with 132, 546 and 1944 quadrilaterals: 3.95e-3, 9.0e-4, 1.76e-4 off, jumps of 2.7°, 2.3° and 1.2°. A regular net has jumps of 3e-13 and the poles of the uniform B-spline to 2e-15. A first fit that took the nearest point of the surface for every point of a patch turned patches over in thin walls; the one above does not.
+
+## Checks
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| SP1 | a net where four quadrilaterals meet everywhere (a closed ring): poles against the uniform bicubic B-spline by knot insertion; jumps; curvature across edges | 1e-12; 1e-9°; 1e-9 relative | the regular case is that spline |
+| SP2 | nets of random closed surfaces with corners of 3 to 7 quadrilaterals: poles on common borders from both sides; tangent planes of all patches around a point | 1e-13; 1e-9 rad | closed and with one plane in every corner |
+| SP3 | ball, ring and ellipsoid, three sizes: order of the largest distance; jumps fall | ≥ 1.8; smaller for each | convergence |
+| SP4 | triangles of the 14 sample parts: every analytic face found, its axis, place, radius and angle against the drawing | 1e-6 of the size | the accept of G10.2 |
+| SP5 | the same with points moved at random by 1e-5 of the size (seed 7), tolerance 5e-5: kinds; axis, place, radius | the same kinds; 1e-3 | a scan or a rounded file; ten times the noise over a face that is a tenth of the part |
+| SP6 | ten random smooth surfaces with no such form, tolerance 1e-4 of the size: share of the area that is called a plane, a cylinder, a cone, a ball or a ring | ≤ 5 % | what is not there is not found |
+| SP7 | free surfaces of the five designs, patches of one voxel: share of the area within 0.2 mm (a tenth of a voxel); largest distance and jump are reported | ≥ 98.5 % | creases of the field cannot be followed by smooth patches, and the number says how much |
+| SP8 | nets that are open, turned, or have a point with two quadrilaterals | errors that say so | no silent repair |
+
+## Falsifiers
+
+A gap between patches. A cylinder reported where the drawing has none.
+
+## What the tests can show
+
+That patches are where the field is. The jumps of the tangent plane beside irregular points are there and are measured; this is no G1 surface everywhere.

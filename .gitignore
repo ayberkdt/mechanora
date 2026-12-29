@@ -45,5 +45,6 @@ runs/
 *.pkl
 *.npy
 *.npz
+!/tests/toporlogy/data/designs.npz
 .science/
 .ykn/

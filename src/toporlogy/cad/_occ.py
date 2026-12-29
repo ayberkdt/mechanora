@@ -52,7 +52,13 @@ from OCP.BRepPrimAPI import (
 from OCP.BRepTools import BRepTools, BRepTools_WireExplorer
 from OCP.GC import GC_MakeArcOfCircle, GC_MakeArcOfEllipse
 from OCP.GCPnts import GCPnts_AbscissaPoint
-from OCP.Geom import Geom_BSplineSurface, Geom_CylindricalSurface, Geom_Plane, Geom_RectangularTrimmedSurface
+from OCP.Geom import (
+    Geom_BezierSurface,
+    Geom_BSplineSurface,
+    Geom_CylindricalSurface,
+    Geom_Plane,
+    Geom_RectangularTrimmedSurface,
+)
 from OCP.GeomAbs import GeomAbs_CurveType, GeomAbs_Shape, GeomAbs_SurfaceType
 from OCP.GeomAPI import GeomAPI_ProjectPointOnCurve, GeomAPI_ProjectPointOnSurf
 from OCP.gp import (
@@ -131,6 +137,21 @@ def shape_list(shapes: object) -> object:
         out = importlib.import_module("OCP.TopTools").TopTools_ListOfShape()
     for s in shapes:  # type: ignore[attr-defined]
         out.Append(s)
+    return out
+
+
+def point_grid(points: object) -> object:
+    """The kernel's own array of points from (n, m, 3) numbers, whose class has moved too."""
+    import importlib
+    try:
+        make = importlib.import_module("OCP.collections").Array2_gp_Pnt
+    except (ImportError, AttributeError):
+        make = importlib.import_module("OCP.TColgp").TColgp_Array2OfPnt
+    rows = [[tuple(map(float, p)) for p in r] for r in points]  # type: ignore[attr-defined]
+    out = make(1, len(rows), 1, len(rows[0]))
+    for i, r in enumerate(rows, 1):
+        for j, p in enumerate(r, 1):
+            out.SetValue(i, j, gp_Pnt(*p))
     return out
 
 
