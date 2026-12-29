@@ -493,8 +493,9 @@ def middle_of(part: CadPart, least: float = 5.0, rays: int = 60, seed: int = 0) 
 
 def _fillets(s: Surfaces, walled: Sequence[MiddleWall]) -> dict[tuple[int, int], tuple[float, ...]]:
     out: dict[tuple[int, int], tuple[float, ...]] = {}
-    for b in s.blends.values():
-        if b.kind != "fillet":
+    bends = {k for w in walled for k in w.wall.sheets}
+    for sheet, b in s.blends.items():
+        if b.kind != "fillet" or sheet in bends:                               # the inside of a bend is in the sheet
             continue
         for i, j in combinations(range(len(walled)), 2):
             p, q = walled[i].wall.sheets, walled[j].wall.sheets

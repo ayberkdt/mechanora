@@ -2836,6 +2836,36 @@
    "resolution": "Eğilme, çekme ve birinci frekans %0,2 içinde; beam_of açık ince kesitlerde bunu notlarında ve etkilenen uzunlukla birlikte söyler; çarpılma sabiti hesaplanır ama kirişte kullanılmaz.",
    "record": "docs/foundations/prereg/GP_G6_sections.md",
    "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_middle.py::test_ms3_another_program_sees_the_same_sheet[pipe tee]",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1, gmsh 5.0.0",
+   "reason": "gmsh kesik kenarlı bir yüzün alanını 3e-6 göreli hatayla veriyor (sınır 1e-6).",
+   "risk": "low",
+   "resolution": "Kendi alanımız kapalı formla 2e-11 uyuşuyor; fark diğer programın sayısal integralinden.",
+   "record": "docs/foundations/prereg/GP_G6b_middle_surfaces.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[flanged pipe]",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1, gmsh, T10 ve MITC4",
+   "reason": "Flanşlı boruda eksenel yük altında kabuk katıdan %5,2 yumuşak, ilk frekans %3,2 düşük (sınır %2): cidar flanşın yanında yalnız 3,5 kalınlık boyunca eğiliyor.",
+   "risk": "medium",
+   "resolution": "Yanal yüklerde fark %0,7; birleşim bölgesi düzeltmesi farkı %7,7'den indirdi; idealleştirme göstergesi (G6.4) bu tür yerleri adıyla söyler.",
+   "record": "docs/foundations/prereg/GP_G6b_middle_surfaces.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[pocketed panel]",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1, gmsh, T10 ve MITC4",
+   "reason": "Cepli panelin uç duvarına dik kuvvette kabuk %16 yumuşak (sınır %2): duvarın iki ucundaki 2,5 kalınlık yarıçaplı köşeler orta yüzeyde yok.",
+   "risk": "medium",
+   "resolution": "Panelin bütününü eğen yüklerde ve frekanslarda fark %3,6 içinde; not yuvarlak köşeleri adıyla söyler; bölge düzeltmesi farkı %47'den indirdi.",
+   "record": "docs/foundations/prereg/GP_G6b_middle_surfaces.md",
+   "slow": true
   }
  ],
  "skips": [

@@ -1,0 +1,164 @@
+.....................F.F...x....x.....                                   [100%]
+=================================== FAILURES ===================================
+____________ test_ms3_another_program_sees_the_same_sheet[pipe tee] ____________
+
+name = 'pipe tee'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2923/test_ms3_another_program_sees_2')
+
+    @pytest.mark.gmsh
+    @pytest.mark.parametrize("name", ["grid panel", "vessel", "pipe tee", "bent sheet"])
+    def test_ms3_another_program_sees_the_same_sheet(name: str, tmp_path: Path) -> None:
+        from toporlogy.cad.files import write_cad
+        from toporlogy.cad.middle import middle_of
+        from toporlogy.fem.mesh.cad import cad_sheet
+        q = next(p for p in thin_parts(kernel()) if p.name == name)
+        m = middle_of(moved(q.shape, name, 7))
+        g = cad_sheet(write_cad(m.surface, tmp_path / "m.brep"), 6.0)
+        assert len(g.areas) == len(m.surface.faces)
+        long = np.linalg.norm(m.surface.box[1] - m.surface.box[0])
+        for a, c in zip(g.areas, g.centres, strict=True):
+>           assert min(abs(f.area / a - 1) + np.linalg.norm(np.array(f.centre) - c) / long for f in m.surface.faces) < 1e-6
+E           assert np.float64(3.1258131953690797e-06) < 1e-06
+E            +  where np.float64(3.1258131953690797e-06) = min(<generator object test_ms3_another_program_sees_the_same_sheet.<locals>.<genexpr> at 0x7f9281bb5940>)
+
+tests/toporlogy/test_cad_middle.py:108: AssertionError
+______________________ test_ms5_what_is_not_thin_is_said _______________________
+
+    def test_ms5_what_is_not_thin_is_said() -> None:
+        from OCP.BRepOffsetAPI import BRepOffsetAPI_ThruSections
+    
+        from toporlogy.cad.middle import NotThin, middle_of
+        from toporlogy.cad.model import cad_part
+        K = kernel()
+        with pytest.raises(NotThin):
+            middle_of(cad_part(box(K, 30, 20, 25), "block"))
+        bar = cad_part(box(K, 10, 10, 400), "bar")
+        try:
+            notes = middle_of(bar).notes
+        except NotThin:
+            notes = ("as wide as it is thick",)
+        assert any("as wide as it is thick" in q for q in notes)
+        angle = middle_of(cad_part(cut(K, box(K, 24, 24, 100), box(K, 21, 21, 120, (3, 3, -5))), "short legs"))
+        assert any("as wide as it is thick" in q for q in angle.notes)
+        # a plate that stands on a block: the block is the rest
+        m = middle_of(cad_part(fuse(K, box(K, 40, 40, 40), box(K, 120, 40, 3, (40, 0, 18))), "plate on a block"))
+        assert m.rest == pytest.approx(64000 / (64000 + 120 * 40 * 3), abs=0.02)
+        # a skin between two free surfaces
+        s = BRepOffsetAPI_ThruSections(True, False)
+        for z in (0.0, 50.0, 100.0):
+            w = K.BRepBuilderAPI_MakePolygon()
+            for x, y in ((0, 0.2 * (z / 10) ** 2), (80, 0), (80, 3), (0, 0.2 * (z / 10) ** 2 + 3)):
+                w.Add(K.gp_Pnt(float(x), float(y), z))
+            w.Close()
+            s.AddWire(w.Wire())
+        s.Build()
+        part = cad_part(s.Shape(), "skin")
+        try:
+            said = " ".join(middle_of(part).notes)
+        except NotThin as e:
+            said = str(e)
+        assert "middle by formula" in said
+        # a thick neighbour: five times the thickness is not in the sheet of the thin one
+        m = middle_of(cad_part(fuse(K, box(K, 60, 60, 2), box(K, 60, 60, 12, (60, 0, 0))), "one to six"))
+>       assert len(m.walls) == 2 and any("touch" in q for q in m.notes)
+E       AssertionError: assert (1 == 2)
+E        +  where 1 = len((MiddleWall(wall=Wall(sheets=(1, 6), faces=((1,), (6,)), kind='flat', thickness=2.0, exact=True, low=2.0, high=2.0, ar...gin=(60.0, 30.0, 1.0), axis=(-0.0, -0.0, -1.0), radius=None, minor=None, angle=None, degrees=None, poles=None), up=1),))
+E        +    where (MiddleWall(wall=Wall(sheets=(1, 6), faces=((1,), (6,)), kind='flat', thickness=2.0, exact=True, low=2.0, high=2.0, ar...gin=(60.0, 30.0, 1.0), axis=(-0.0, -0.0, -1.0), radius=None, minor=None, angle=None, degrees=None, poles=None), up=1),) = MiddleSurface(part=CadPart(name='one to six', vertices=(BrepVertex(id=0, point=(0.0, 0.0, 2.0), tolerance=1e-07), Brep...inor=None, angle=None, degrees=None, poles=None), up=1),), wall_of=(0,), rest=0.8571428571428572, notes=(), fillets={}).walls
+
+tests/toporlogy/test_cad_middle.py:153: AssertionError
+==================================== PASSES ====================================
+__________________ test_ms4_shells_against_solids[tee panel] ___________________
+----------------------------- Captured stdout call -----------------------------
+tee panel elements 2107 cells 23142 {'x': '-0.40%', 'field x': '+0.74%', 'y': '+0.51%', 'field y': '+0.27%', 'z': '+0.06%', 'field z': '+0.32%', 'f1': '-0.25%', 'f2': '-0.40%', 'f3': '-0.33%', 'f4': '-0.43%'} rest -0.005 ()
+__________________ test_ms4_shells_against_solids[bent sheet] __________________
+----------------------------- Captured stdout call -----------------------------
+bent sheet elements 4089 cells 12833 {'x': '+0.28%', 'field x': '+0.20%', 'y': '+0.24%', 'field y': '+0.22%', 'z': '+0.09%', 'field z': '+6.83%', 'f1': '-0.10%', 'f2': '-0.16%', 'f3': '-0.21%', 'f4': '-0.25%'} rest 0.0 ('round inner corners up to radius 3 at 1 pairs of walls are not in the sheet; walls between them are stiffer than those of a shell',)
+_________________ test_ms4_shells_against_solids[tapered tube] _________________
+----------------------------- Captured stdout call -----------------------------
+tapered tube elements 1150 cells 13680 {'x': '-0.01%', 'field x': '+0.28%', 'y': '-0.01%', 'field y': '+0.28%', 'z': '+0.11%', 'field z': '+0.38%', 'f1': '+0.01%', 'f2': '+0.01%', 'f3': '-0.03%', 'f4': '-0.03%'} rest -0.0 ()
+_________________ test_ms4_shells_against_solids[half vessel] __________________
+----------------------------- Captured stdout call -----------------------------
+half vessel elements 4056 cells 15960 {'pressure': '-3.34%', 'field pressure': '+1.90%', 'gravity': '-0.06%', 'field gravity': '+0.12%', 'f1': '-0.01%', 'f2': '-0.01%', 'f3': '-0.44%', 'f4': '-0.43%'} rest 0.0001 ()
+_____________________ test_ms4_shells_against_solids[hat] ______________________
+----------------------------- Captured stdout call -----------------------------
+hat elements 2601 cells 25704 {'x': '+0.31%', 'field x': '+0.24%', 'y': '+1.06%', 'field y': '+0.81%', 'z': '+0.11%', 'field z': '+0.28%', 'f1': '-0.19%', 'f2': '-0.34%', 'f3': '-0.56%', 'f4': '-0.69%'} rest 0.0 ()
+________________ test_ms4_shells_against_solids[stepped plate] _________________
+----------------------------- Captured stdout call -----------------------------
+stepped plate elements 782 cells 9120 {'x': '-0.26%', 'field x': '+0.14%', 'y': '-0.16%', 'field y': '+0.88%', 'z': '+0.05%', 'field z': '+0.16%', 'f1': '-0.09%', 'f2': '+0.21%', 'f3': '+0.52%', 'f4': '+0.41%'} rest 0.0 ()
+___________________ test_ms4_shells_against_solids[pipe tee] ___________________
+----------------------------- Captured stdout call -----------------------------
+pipe tee elements 5028 cells 19005 {'x': '+0.37%', 'field x': '+1.20%', 'y': '+0.39%', 'field y': '+1.40%', 'z': '+0.60%', 'field z': '+2.15%', 'f1': '-0.34%', 'f2': '-0.20%', 'f3': '-0.60%', 'f4': '-0.35%'} rest -0.0001 ()
+_________________________ test_ms4_held_back[channel] __________________________
+----------------------------- Captured stdout call -----------------------------
+channel elements 1517 cells 17388 {'x': '+0.82%', 'field x': '+0.64%', 'y': '+1.67%', 'field y': '+1.61%', 'z': '+0.10%', 'field z': '+0.31%', 'f1': '-0.79%', 'f2': '-0.83%', 'f3': '-0.59%', 'f4': '-0.87%'} rest 0.0 ()
+__________________________ test_ms4_held_back[cross] ___________________________
+----------------------------- Captured stdout call -----------------------------
+cross elements 1560 cells 20088 {'x': '+1.98%', 'field x': '+3.28%', 'y': '+0.68%', 'field y': '+0.93%', 'z': '-2.00%', 'field z': '+1.95%', 'f1': '-0.49%', 'f2': '-1.56%', 'f3': '-0.51%', 'f4': '-2.35%'} rest -0.0217 ('thin flat wall of 4 mm between faces 8 and 10, 5813 mm2 is 7.9 times as wide as it is thick; below 10 a shell is a rough model of it', 'thin flat wall of 4 mm between faces 2 and 4, 5813 mm2 is 7.9 times as wide as it is thick; below 10 a shell is a rough model of it')
+__________________________ test_ms10_zones_of_joints ___________________________
+----------------------------- Captured stdout call -----------------------------
+zones, formula against plane elasticity: [-0.007, -0.019, -0.023, -0.002, -0.001, -0.004, -0.007, 0.011, 0.022, -0.007, 0.001, -0.028, -0.019, -0.054, 0.027, -0.005, -0.011, -0.025, 0.0, 0.003, 0.08, -0.005, 0.037, -0.011, 0.016, -0.012, 0.065, -0.009, -0.027, -0.008, -0.114, -0.004, 0.027, 0.016, 0.039]
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     FAILED        13 passed, 1 FAILED
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        32 passed, 2 FAILED
+freecad  NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+107.78s call     tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[pocketed panel]
+73.39s call     tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[hat]
+52.51s call     tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[pipe tee]
+51.02s call     tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[tee panel]
+39.13s call     tests/toporlogy/test_workflow_thin.py::test_ms4_held_back[cross]
+26.53s call     tests/toporlogy/test_workflow_thin.py::test_ms4_held_back[channel]
+25.87s call     tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[half vessel]
+25.03s call     tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[flanged pipe]
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[plate]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[plate with a hole]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[tube]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[cone]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[ball]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[ring]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[angle]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[box tube]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[tee panel]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[grid panel]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[I beam]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[vessel]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[flanged pipe]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[bent sheet]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[hat]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[stepped plate]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[plate with a pad]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[pipe tee]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms2_thickness_and_offset_at_places
+PASSED tests/toporlogy/test_cad_middle.py::test_ms3_another_program_sees_the_same_sheet[grid panel]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms3_another_program_sees_the_same_sheet[vessel]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms3_another_program_sees_the_same_sheet[bent sheet]
+PASSED tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[tee panel]
+PASSED tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[bent sheet]
+PASSED tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[tapered tube]
+PASSED tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[half vessel]
+PASSED tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[hat]
+PASSED tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[stepped plate]
+PASSED tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[pipe tee]
+PASSED tests/toporlogy/test_workflow_thin.py::test_ms4_held_back[channel]
+PASSED tests/toporlogy/test_workflow_thin.py::test_ms4_held_back[cross]
+PASSED tests/toporlogy/test_workflow_thin.py::test_ms10_zones_of_joints
+PASSED tests/toporlogy/test_workflow_thin.py::test_ms6_a_reference_surface_beside_the_middle
+PASSED tests/toporlogy/test_workflow_thin.py::test_ms7_loads_and_supports_by_the_faces_of_the_solid
+XFAIL tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[flanged pipe] - GP_G6b MS4 missed: the corner of a pipe and its flange is stiffer than two sheets that meet: +5 % under an axial load
+XFAIL tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[pocketed panel] - GP_G6b MS4 missed: a force on a wall between round corners of 2.5 thicknesses bends the shell 16 % more
+FAILED tests/toporlogy/test_cad_middle.py::test_ms3_another_program_sees_the_same_sheet[pipe tee]
+FAILED tests/toporlogy/test_cad_middle.py::test_ms5_what_is_not_thin_is_said
+2 failed, 34 passed, 2 xfailed in 461.48s (0:07:41)
+
+real	7m44.594s
+user	9m11.538s
+sys	0m14.500s

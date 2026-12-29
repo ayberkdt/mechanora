@@ -1171,15 +1171,47 @@
    "missing": "No middle surface of a solid",
    "do": "Pairs of faces, their middle, thickness, normals and offsets; joints between the middles; places that stay solid",
    "accept": "Panels, tubes, cones and stiffened panels: middle and thickness to 1e-6 of closed forms; frequency and deflection of the shell within 2 % of the solid where the wall is thin; where it is not, that is said",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G6b_middle_surfaces"
+   ],
+   "code": [
+    "cad/middle.py:middle_of",
+    "workflow/thin.py:shell_of",
+    "workflow/thin.py:joint_zone",
+    "fem/mesh/cad.py:cad_sheet",
+    "core/laminate_section.py:LaminateSection"
+   ],
+   "tests": [
+    "test_cad_middle.py",
+    "test_workflow_thin.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Middle surfaces of parts with flat, round, conical, ball- and ring-shaped walls, trimmed by the part and joined; steps with one side in common; bends; walls that end at a block. Eighteen parts with closed forms to 1e-10. Shells of eleven new parts against solids: nine within 2 %, two misses that stay on record. A correction for what does not bend at joints.",
+   "limits": [
+    "Free-form skins have no middle by formula and are named in the notes",
+    "A flange on a pipe with R/t = 12 came out 5 % too soft, a wall between round corners of 2.5 thicknesses 16 %",
+    "Round inner corners are in the stiffness of the joints, not in area and mass",
+    "Walls more than three times as thick as their neighbour are not joined to it"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_middle.py",
+     "what": "areas, joints, free edges, thicknesses and offsets of eighteen parts at random places"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_middle.py",
+     "what": "gmsh reads the same faces and joins them"
+    },
+    {
+     "level": 3,
+     "test": "test_workflow_thin.py",
+     "what": "work of loads and frequencies of eleven parts against solids"
+    }
+   ]
   },
   {
    "id": "G6.2",

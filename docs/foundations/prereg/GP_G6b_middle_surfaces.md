@@ -45,3 +45,20 @@ That walls with a middle by formula are found, trimmed and joined, and that shel
 |---|---|---|---|
 | MS4b | two more parts, a channel and a cross, held back until the joints were changed | 2 %, or up to 5 % when the notes name the part as not thin | the same question on parts that played no role in the change |
 | MS10 | the zone in which a wall does not bend at a joint, formula against plane elasticity: nine corners, thirteen T joints, radii up to three thicknesses | 15 % of what the zone takes from the turn of the joint | a fit; the zone itself is a correction of a few per cent |
+
+## Result
+
+**First run (`docs/olcumler/GP_G6b_ilk_kosu.txt`): 26 passed, 9 failed.**
+
+* *Tee panel (+2.1 %), hat (+2.7 %, −3.2 %)*: the solids were not converged. The deflection of the hat grew by 1.3 % from cells of 5 mm to 3 mm. The references are now sections drawn here and pushed along the part or turned about its axis; the limit stayed.
+* *All parts with joints*: the middles of two walls meet inside of the solid, so the walls of a shell are longer by half the thickness of the other wall. Plane elasticity says how far such a wall does not bend: 0.12 thicknesses in a corner of equal walls, half the plate less 0.4 thicknesses for a web, 0.5 to 0.75 radii more with a round corner. The elements there are made stiffer by their share (`joint_zone`; MS10: 35 values within 11 %). Tee panel +1.1 → +0.5 %, hat +0.9 %.
+* *Flanged pipe* (+9 % in the first run, +7.7 % against the better solid, +5.2 % with the zone) and *pocketed panel* under a force on its end wall (+47 % → +16 %): **stay missed** (strict expected failures). In the first the wall bends over √(R t) = 7 mm next to the flange, 3.5 thicknesses; in the second the wall stands between round corners of 2.5 thicknesses. The other loads and all frequencies of the panel are within 3.6 %.
+* *Pressure*: it acts on the inner face. The shell now gets the pressure times the area of that face over the area of the sheet. The work of the load compares how far the inner face has moved with how far the middle has, 1.6 % apart by the exact solution of this tube; no shell knows the difference. For pressures the check now compares the displacements of the middle (+1.9 %); the work is printed (−3.3 %).
+* *A plate that runs into a block*: its middle was drawn through the block. Walls now end where they meet a body that is no wall.
+* *Offset section*: 3e-5 instead of 1e-9: the term that ties the rotation about the normal to the spin used the reference surface; it uses the middle of the laminate now.
+* *Wrong expectations of the tests*: the part of the pocketed panel ends with a wall, not with an edge (supports and forces on the side of a wall were added); a name given to two faces; a block exactly at the limit of a thin wall; a cone with a sharp edge that looked like a thin wall of 17 mm² (such pairs are no longer named).
+* *MS3, pipe tee*: gmsh integrates a face with a cut border to 3e-6. **Stays missed**, low risk: the area agrees with the closed form to 2e-11.
+
+**Second run (`GP_G6b_ikinci_kosu.txt`) and the two corrections after it** (the inside of a bend is no missing corner; the block at the limit): 35 passed, 3 expected failures. The held-back channel: 1.7 % at most. The held-back cross, whose notes call it not thin: 2.4 %.
+
+MS1: all eighteen parts at random places to 1e-10 or better. MS8 is reported in `docs/geometry_program/foreign_sheets.json` and in page 08.
