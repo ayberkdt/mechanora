@@ -160,6 +160,7 @@ class PartStudy:
         h = self.size * self.finer if size is None else float(size)
         pm = self._mesh(part, h)
         m = self.model_of(pm)
+        first = float(m.modes(1)[0][0]) if "frequency" in self.limits else None        # one factorisation at a time
         s = m.solve()
         numbers: dict[str, float] = {}
         used: dict[str, float] = {}
@@ -174,11 +175,11 @@ class PartStudy:
             elif k == "compliance":
                 numbers[k] = float(sum(s.F[:, i] @ s.U[:, i] for i in range(len(cases))))
                 used[k] = numbers[k] / limit
-            elif k == "frequency":
-                numbers[k] = float(m.modes(1)[0][0])
-                used[k] = (limit / numbers[k]) ** 2
+            elif first is not None and k == "frequency":
+                numbers[k] = first
+                used[k] = (limit / first) ** 2
             else:
-                numbers[k] = min(float(buckling(s, c, 1).factors[0]) for c in cases)
+                numbers[k] = min(float(buckling(s, c, 1, count=False).factors[0]) for c in cases)
                 used[k] = limit / numbers[k]
         m.forget()
         return PartValues(mass, used, numbers, s)

@@ -253,10 +253,12 @@ def _limits_of_the_model(m: ElasticModel, added: _Added, turning: bool) -> list[
 
 
 @cite("cook_2002", note="stress stiffness (ch. 18); the terms of the loads are derived in the notes of the module")
-def buckling(solution: ModelSolution, case: str | None = None, n: int = 3, held: str | None = None) -> Buckling:
+def buckling(solution: ModelSolution, case: str | None = None, n: int = 3, held: str | None = None,
+             count: bool = True) -> Buckling:
     """The ``n`` smallest factors of a load case or a combination at which the part buckles, while the case ``held``
     acts with its full size; fewer if there are not so many (a tie has none, or very large ones). See the module notes.
-    """
+    ``count=False`` leaves out the count that shows that none was missed; it takes a second factorisation, which is most
+    of the memory of a large part."""
     m = solution.model
     n = int(n)
     if n < 1:
@@ -311,7 +313,7 @@ def buckling(solution: ModelSolution, case: str | None = None, n: int = 3, held:
                             f"their faces and {first[False]:.4g} with pressures that keep their direction; the smaller "
                             "one counts"))
     groups = _groups(lam)
-    counted = _count(m, A, B, red.masters, lam, groups)
+    counted = _count(m, A, B, red.masters, lam, groups) if count else None
     # the shapes that were asked for; the one more only shows whether the last group goes on
     lam, Phi = lam[:n], Phi[:, :n]
     if groups and groups[-1][0] < n <= groups[-1][-1]:

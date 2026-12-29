@@ -130,7 +130,11 @@ def rebuild(result: Any, size: float, change: Change | None = None, volume: floa
         except RuntimeError as e:
             refused.append(f"{s:.4g}: {e}")
             continue
-        got = len(made.part.solids), made.part.handles() if made.part.closed else None
+        try:
+            handles = made.part.handles() if made.part.closed else None
+        except ValueError:                                         # shells that touch at an edge or a corner
+            handles = None
+        got = len(made.part.solids), handles
         made.report.update({"handles": got[1], "same topology": got == (t["pieces"], t["handles"]), "refused": refused})
         if made.report["same topology"]:
             return made

@@ -28,8 +28,10 @@ import numpy as np
 from scipy import ndimage
 from scipy.spatial import cKDTree
 
+from toporlogy.cad.model import CadPart
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import Elastic, ElasticModel, ModelSolution
+from toporlogy.fem.mesh.planar import MeshingError
 from toporlogy.fem.mesh.quality import cell_quality
 from toporlogy.fem.mesh.recovery import von_mises_of
 from toporlogy.fem.mesh.stability import buckling
@@ -95,10 +97,21 @@ def mechanics_of(made: Rebuilt, duty: Duty, size: float, ask: Sequence[str] = AL
     if lost:
         raise ValueError(f"{made.part.name}: no such region of the part: {', '.join(lost)}; there are "
                          f"{', '.join(k for k, v in made.regions.items() if v.there)}")
-    mesh = mesh_part(made.part, size, arc=arc).mesh
+    mesh = _meshed(made.part, size, arc)
     where = {r: np.concatenate([mesh.facet_sets[f"face {f}"] for f in made.regions[r].faces]) for r in duty.regions}
     free = [mesh.facet_sets[f"face {f}"] for f in made.free_faces]
     return _calculated(mesh, where, np.concatenate(free) if free else np.zeros((0, 2), int), duty, ask)
+
+
+def _meshed(part: CadPart, size: float, arc: float | None) -> Mesh:
+    """With cells of ``size``, or smaller ones where these do not follow a face."""
+    for k in (1.0, 0.8, 0.64):
+        try:
+            return mesh_part(part, k * size, arc=arc).mesh
+        except MeshingError:
+            if k < 0.7:
+                raise
+    raise AssertionError
 
 
 def mechanics_of_field(result: Any, duty: Duty, size: float, ask: Sequence[str] = ALL) -> Mechanics:
@@ -172,6 +185,8 @@ def _calculated(mesh: Mesh, where: Mapping[str, np.ndarray], free: np.ndarray, d
     for case, loads in duty.cases.items():
         for r, force in loads:
             m.force(where[r], force, case=case)
+    # one factorisation at a time: they take most of the memory
+    first = float(m.modes(1)[0][0]) if "frequency" in ask else None
     s = m.solve()
     compliance = {c: float(s.F[:, s._c(c)] @ s.U[:, s._c(c)]) for c in duty.cases}
     weight = {c: float(duty.weights.get(c, 1.0)) for c in duty.cases}
@@ -188,9 +203,8 @@ def _calculated(mesh: Mesh, where: Mapping[str, np.ndarray], free: np.ndarray, d
                                - nu * trace * trace) / E
     at = (energy * g.dV).sum(axis=1) / g.dV.sum(axis=1)
     fg, _ = m.problem.facet_geometry(free) if len(free) else (None, None)
-    first = float(m.modes(1)[0][0]) if "frequency" in ask else None
-    factors = {c: float(buckling(s, c, 1).factors[0]) for c in duty.cases} if "buckling" in ask else None
-    m.forget()                                                                     # the factors take most of the memory
+    factors = {c: float(buckling(s, c, 1, count=False).factors[0]) for c in duty.cases} if "buckling" in ask else None
+    m.forget()
     return Mechanics(
         compliance, sum(weight[c] * v for c, v in compliance.items()), stress if "stress" in ask else None,
         first, factors,

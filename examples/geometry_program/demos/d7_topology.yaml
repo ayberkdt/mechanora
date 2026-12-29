@@ -1,0 +1,37 @@
+# Frozen before the first run (docs/foundations/prereg/GP_G17_demonstrators.md). Units: mm, N, s, t (1e3 kg).
+title: "D7. Camera arm: from a block with three bolts and a bore to a CAD part that others calculate"
+part:
+  voxels: [32, 16, 18]
+  voxel: 2.0
+  bolts: [[8, 8], [24, 8], [16, 28]]                     # y, z of the three bolts on the wall x = 0
+  boss: {radius: 6.0, bolt: 3.0, depth: 3.0}
+  bore: {at: [56, 12], outer: 7.0, inner: 4.0}           # x, z; along y through the whole width
+  aluminium: {E: 71.0e3, nu: 0.33, rho: 2.8e-9, yield: 460.0}
+  cases: {down: [0, 0, -900], side: [250, 350, 0]}       # N at the bore
+  share: 0.26                                            # of the block
+  factor: 3.0                                            # yield over the stress of the working load
+  lowest: 900.0                                          # Hz
+sizes:
+  full: {rounds: 45, patch: 3.0, cells: 2.5, corrections: 4, netgen: 2.6, finer: 2.0}
+  reduced: {rounds: 20, patch: 4.0, cells: 4.0, corrections: 1, netgen: 5.0, finer: 4.0}
+targets:
+  - {id: T1, what: "CAD solid: number of closed bodies", value: bodies, against: 1.0, within: 0.0, reason: "one valid part"}
+  - {id: T2, what: "errors that the examination of the CAD part finds", value: errors, upper: 0.0, reason: "a drawing that others can use"}
+  - {id: T3, what: "exact faces (bolts, bore, bosses): largest distance or difference of radius from the drawn ones", value: exact faces off, upper: 1.0e-6, reason: "these are machined"}
+  - {id: T4, what: "volume of the CAD part over that of the finished density", value: volume kept, against: 1.0, within: 0.02, reason: "mass is what was optimized"}
+  - {id: T5, what: "volume that FreeCAD measures on the STEP file over ours", value: volume in FreeCAD, against: 1.0, within: 1.0e-5, reason: "another program reads the file"}
+  - {id: T6, what: "compliance of the CAD part without correction over that of the density: what smoothing costs", value: cost of the CAD part, upper: 1.05, reason: "five per cent is what a designer would take"}
+  - {id: T7, what: "compliance with the corrected surface over that without", value: gain, upper: 0.97, reason: "GP_G10d found more"}
+  - {id: T8, what: "compliance of the final part in Netgen and NGSolve over ours, larger difference of the two cases", value: other compliance off, upper: 0.01, reason: "another mesh from the STEP file and another solver"}
+  - {id: T9, what: "first natural frequency in Netgen and NGSolve over ours", value: other frequency, against: frequency, within: 0.01, reason: "as T8"}
+  - {id: T10, what: "compliance in NGSolve on a finer mesh and on this one", value: other compliance fine, against: other compliance, within: 0.01, reason: "convergence of the judge"}
+  - {id: T11, what: "stress of the working loads that a thousandth of the volume exceeds, times the factor, over the yield stress", value: strength used, upper: 1.0, reason: "what the part has to have; single points at sharp corners of the bolts are not judged"}
+  - {id: T12, what: "lowest frequency over the required one", value: frequency margin, lower: 1.0, reason: "what the part has to have"}
+  - {id: T13, what: "compliance of a plain ribbed arm of the same mass over that of the final part", value: plain over final, lower: 1.3, reason: "otherwise optimization is not worth it"}
+assumed:
+  - "Linear material, small motions; bolts hold the walls of their holes completely; the camera is a load, not a mass."
+  - "The part is printed: overhang and supports are measured, not limited."
+open:
+  - "Fatigue of printed aluminium, surface finish, bolts as bodies with preload."
+  - "The camera's mass on the arm, which lowers the frequency."
+  - "Nothing was built or measured."
