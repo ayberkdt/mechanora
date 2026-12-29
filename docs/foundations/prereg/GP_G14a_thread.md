@@ -40,3 +40,12 @@ One result that is used and not true.
 ## What the tests can show
 
 That the changes which the notes of the module name are seen. What they say cannot be seen stays unseen: the environment, the clock, programs outside of Python, files that a step opens by itself.
+
+## After the first run
+
+`docs/olcumler/GP_G14ab_ilk_kosu.txt`: 13 passed, 5 failed (three here, two in GP_G14b).
+
+* **DT1**: a helper function was changed to and fro between two, so a graph came back to a state that the store still had, and it said so. The changes are new ones every time now; that a value may be set back is what the store is for.
+* **DT4**: the test wanted another object for bytes, which nobody can change.
+* **DT5**: the function of the test stands in a module outside of this library, where its compiled code counts and not the text of its module; so a comment changes nothing and the module `numpy`, which it does not name, is not in its key. The record above said "with a"; the test changes the code in `a` and, for the comment, wants the same key. A file edited within some milliseconds after the start was not seen, since the clocks of file systems are coarse: two seconds are allowed for now, on the safe side.
+

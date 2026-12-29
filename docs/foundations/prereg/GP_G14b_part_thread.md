@@ -29,3 +29,8 @@ A report that is not that of a fresh run.
 ## What the tests can show
 
 One kind of chain on parts of this repository; other steps can be added by whoever uses it.
+
+## After the first run
+
+PT1 and PT4 failed in the first run: the test asked for features of a kind "hole", which are called "through hole" and "round", so nothing was left out; and the list of features was a step that no report needed, so it was never made. The report counts the features by kind now.
+
