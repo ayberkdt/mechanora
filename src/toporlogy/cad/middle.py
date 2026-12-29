@@ -683,6 +683,9 @@ def _open(s: Surfaces, found: Sequence[Wall], layers: Sequence[_Layer], m: Middl
     for j, k in combinations(range(len(layers)), 2):
         a, b = ({x for i in layers[q].walls for x in found[i].sheets} for q in (j, k))
         edge = next((x.edge for i in a for x in s.links(i) if x.to in b and x.over is None), None)
+        if edge is None and a & b:                                                 # one common side and a step between
+            edge = next((x.edge for i in a - b for x in s.links(i) if x.to >= 0
+                         and {q.to for q in s.links(x.to)} & (b - a)), None)
         if edge is not None and (j, k) not in meet and j in layer and k in layer:
             at = ", ".join(f"{v:.4g}" for v in at_edge(s.part, edge, 0.5).point[0])
             out.append(f"two walls touch at ({at}), and their sheets do not: {found[layers[j].walls[0]]}; "
