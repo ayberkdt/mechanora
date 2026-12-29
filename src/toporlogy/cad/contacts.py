@@ -298,14 +298,15 @@ def pin_candidates(assembly: CadAssembly, found: tuple[ContactCandidate, ...]) -
 def stack_candidates(assembly: CadAssembly, found: tuple[ContactCandidate, ...], whole: float = 0.999, tol: float = 1e-6
                      ) -> tuple[StackCandidate, ...]:
     """Plates on each other, from the candidates of :func:`contact_candidates`. Two of them belong together where they
-    touch over the share ``whole`` of both faces; a plate has a face of the same size on its other side. What touches a
-    third part besides, or only with a part of a face, is no stack."""
+    touch over the share ``whole`` of both faces; a plate has a face of the same size on its other side and is not
+    thicker than that face is wide (four times its area over its circumference), so that bars end to end are none. What
+    touches a third part besides, or only with a part of a face, is no stack."""
     parts = {i.path: assembly.placed(i.path) for i in assembly.instances}
     low, high = assembly.box()
     size = float(np.linalg.norm(high - low))
 
     def other_side(path: str, face: int) -> int | None:
-        """The parallel face of the same area that looks the other way."""
+        """The parallel face of the same area that looks the other way, not farther away than the face is wide."""
         p, f = parts[path], parts[path].faces[face]
         a = np.asarray(f.form.axis)
         same = [g.id for g in p.faces if g.kind == "plane" and g.id != face and
@@ -313,6 +314,9 @@ def stack_candidates(assembly: CadAssembly, found: tuple[ContactCandidate, ...],
         across = np.asarray(f.centre) - a * float(np.asarray(f.centre) @ a)
         same = [g for g in same if np.linalg.norm(np.asarray(p.faces[g].centre) - a * float(
             np.asarray(p.faces[g].centre) @ a) - across) < tol * size]
+        rim = sum(p.edges[e].length for e, _ in p.wires[f.wires[0]].edges)
+        same = [g for g in same if abs(float((np.asarray(p.faces[g].centre) - np.asarray(f.centre)) @ a))
+                <= 4.0 * f.area / rim]
         return same[0] if len(same) == 1 else None
     next_to: dict[tuple[str, int], list[tuple[str, int, ContactCandidate]]] = {}
     for c in found:
