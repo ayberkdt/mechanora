@@ -179,8 +179,9 @@ def test_si2_some_of_them(K):
         rest = sorted((f.kind, round(max(f.measures.values()), 6)) for i, f in enumerate(found.items) if i in set(whole) - set(pick))
         assert rest == sorted((f.kind, round(max(f.measures.values()), 6)) for f in after.items if f.part_of is None and f.kind not in ("fillet", "round", "chamfer")), seed
         plain = [i for i in pick if not any(f.part_of == i for f in found.items) and "fillet" not in " ".join(g.kind for j, g in enumerate(found.items) if set(g.faces) & {n for x in found.items[i].faces for n in found.part.neighbours(x)})]
-        if set(plain) == set(pick) and pick:
-            want = sum(feature_volume(found.items[i]) for i in pick)
+        volumes = [feature_volume(found.items[i]) for i in pick]                                # None for a hole of three steps
+        if set(plain) == set(pick) and pick and None not in volumes:
+            want = sum(volumes)
             assert abs(s.part.volume - found.part.volume - want) < 1e-9 * found.part.volume, seed
             counted += 1
     assert counted >= 5

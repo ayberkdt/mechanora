@@ -29,6 +29,7 @@ LAYER_OF = {
     "boundary": "boundary",
     "optimizers": "optimization", "optimization": "optimization",
     "post": "postprocessing",
+    "workflow": "workflow",
     "configuration": "configuration",
     "__main__": "execution", "execution": "execution",
     "": "package",                                          # toporlogy/__init__.py
@@ -43,10 +44,12 @@ ALLOWED = {
     "boundary": {"base", "geometry", "physics", "solvers", "optimization"},   # BodyForceCompliance is a response
     "optimization": {"base", "geometry", "design", "physics", "solvers", "boundary"},
     "postprocessing": {"base", "geometry", "physics", "solvers"},
+    "workflow": {"base", "geometry", "cad", "solvers", "physics", "optimization",   # ADR-006: both sides meet here
+                 "postprocessing"},
     "configuration": {"base", "geometry", "solvers", "physics", "design", "boundary", "optimization",
                       "postprocessing", "package"},
     "execution": {"base", "geometry", "cad", "solvers", "physics", "design", "boundary", "optimization", "postprocessing",
-                  "configuration", "package"},
+                  "workflow", "configuration", "package"},
     "package": {"base", "solvers", "physics", "design", "optimization", "execution"},   # flattens the core names
 }
 # (importer, imported) known violations; docs/gelistirme_plani.md §4.3. Remove entries as they are fixed.

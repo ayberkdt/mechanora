@@ -4,6 +4,8 @@
 ``time steps``: a path in finite steps. ``input``: scatter of the numbers that went in. ``measurement``: of what the
 number is compared with. ``model form``: what the equations leave out. A share is known, by a bound, an estimate or a
 judgement with its reason, or it is *unknown*, and then it says so; it is never zero because nobody looked.
+``geometry``: what was left out of the drawing or changed in it; it stands in a budget only when something was
+(:data:`SOMETIMES`).
 
 **Adding.** Shares are added as they are. Errors of one calculation have no reason to cancel, and nothing here is a
 standard deviation. Shares that are independent of each other may be put together as the root of the sum of their
@@ -41,9 +43,10 @@ import numpy as np
 
 from toporlogy.core.verdict import FAIL, PASS, UNVERIFIED
 
-__all__ = ["AGREE", "KNOWN_BY", "SOURCES", "ErrorBudget", "MeshStudy", "Share", "mesh_study"]
+__all__ = ["AGREE", "KNOWN_BY", "SOMETIMES", "SOURCES", "ErrorBudget", "MeshStudy", "Share", "mesh_study"]
 
 SOURCES = ("discretization", "algebraic", "time steps", "input", "measurement", "model form")
+SOMETIMES = ("geometry",)
 KNOWN_BY = ("bound", "estimate", "judged", "unknown")
 AGREE = 0.25
 _SAME = 1e-10                                                         # of the size of the numbers: rounding
@@ -60,8 +63,8 @@ class Share:
     basis: str
 
     def __post_init__(self) -> None:
-        if self.source not in SOURCES:
-            raise ValueError(f"a share of the error is one of {', '.join(SOURCES)}, got {self.source!r}")
+        if self.source not in SOURCES + SOMETIMES:
+            raise ValueError(f"a share of the error is one of {', '.join(SOURCES + SOMETIMES)}, got {self.source!r}")
         if self.known not in KNOWN_BY or (self.known == "unknown") != (self.size is None):
             raise ValueError(f"{self.source}: known by {', '.join(KNOWN_BY[:3])} with a size, or unknown without one")
         if self.size is not None and not (math.isfinite(self.size) and self.size >= 0.0):
@@ -92,7 +95,7 @@ class ErrorBudget:
         there = {s.source: s for s in self.shares}
         missing = tuple(Share.unknown(k, "nobody has looked") for k in SOURCES if k not in there)
         object.__setattr__(self, "shares", tuple(sorted((*self.shares, *missing),
-                                                        key=lambda s: SOURCES.index(s.source))))
+                                                        key=lambda s: (SOURCES + SOMETIMES).index(s.source))))
         if self.independent is not None:
             who, why = self.independent
             if len(who) < 2 or who - {s.source for s in self.shares if s.size is not None} or len(why.strip()) < 10:
