@@ -10,16 +10,15 @@ Measures of every cell with two or three dimensions; the arrows say which way is
 * ``mean_ratio`` ↑, ``scaled_jacobian`` ↑, ``condition`` ↓, ``edge_ratio`` ↓, ``certified`` (the determinant is positive
   everywhere in the cell): :mod:`toporlogy.fem.mesh.quality`;
 * ``skewness`` ↓: the largest of (θ − θ₀)/(180° − θ₀) and (θ₀ − θ)/θ₀ over the corners θ of its faces, θ₀ = 60° in
-triangles
-  and 90° in quadrilaterals: 0 for the regular cell, 1 for a flat one. It does not see a tetrahedron that is flat with
-  regular faces; ``mean_ratio`` does;
+  triangles and 90° in quadrilaterals, in tetrahedra also over the angles between two faces, θ₀ = 70.53° (as in
+  Verdict): 0 for the regular cell, 1 for a flat one;
 * ``orthogonality`` ↑: the smallest cosine between the normal of a face and the line from the middle of the cell to that
 of
   the face or of the neighbour: 1 for bricks in a grid; methods with fluxes between cells ask for it;
 * ``approximation`` ↓: how much worse than on the regular cell of the same volume the gradient of a function is
-  interpolated, in the worst case over all polynomials one degree above the element. The largest eigenvalue of a small
-  problem on each cell, not a rule of thumb: in a needle with a right angle it grows with the length only, with an angle
-  near 180° much faster;
+  interpolated, in the worst case over all polynomials one degree above the element
+  (:func:`interpolation_constant`). The largest eigenvalue of a small problem on each cell, not a rule of thumb: in a
+  needle with a right angle it grows with the length only, with an angle near 180° much faster;
 * ``size``: the edge of the square or cube with its measure.
 
 With ``surface``, a function that gives for places (n, 3) the distances from the true surface and its unit normals, or
@@ -33,7 +32,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from itertools import combinations_with_replacement
-from math import factorial
+from math import factorial, prod
 from typing import Any
 
 import numpy as np
@@ -154,15 +153,36 @@ def skewness(ref: ReferenceElement, X: np.ndarray) -> np.ndarray:
         t = np.degrees(np.arccos(np.clip(c, -1.0, 1.0)))
         s = np.maximum((t - ideal) / (180.0 - ideal), (ideal - t) / ideal).max(axis=1)
         worst = np.maximum(worst, np.nan_to_num(s, nan=1.0))
+    if ref.cell == "tet":
+        n = np.stack([np.cross(X[:, b] - X[:, a], X[:, c] - X[:, a]) for a, b, c in CELL_FACES["tet"]], axis=1)
+        n /= np.maximum(np.linalg.norm(n, axis=2), 1e-300)[..., None]
+        t = 180.0 - np.degrees(np.arccos(np.clip(np.stack([(n[:, i] * n[:, j]).sum(axis=1) for i in range(4)
+                                                          for j in range(i)], axis=1), -1.0, 1.0)))
+        ideal = np.degrees(np.arccos(1.0 / 3.0))
+        worst = np.maximum(worst, np.maximum((t - ideal) / (180.0 - ideal), (ideal - t) / ideal).max(axis=1))
     return worst
 
 
 def interpolation_constant(ref: ReferenceElement, X: np.ndarray) -> np.ndarray:
-    """(cells,) the smallest C with ‖∇(u − I u)‖ ≤ C h^r |u|_{r+1} on the cell for all polynomials u of degree r + 1, r
-    the degree of the element, h³ (h²) its volume (area), |u|_{r+1} the L2 norm of all derivatives of order r + 1.
-    ``X``: (cells, nodes, dim) with dim the dimension of the cell."""
+    """(cells,) the smallest C with ‖∇(u − I u)‖² ≤ C² V Σ_k h^(2k−2) |D^k u|², k = r and r + 1, on the cell for all
+    polynomials u of degree r + 1: r the degree of the element, V its volume (area), h³ = V (h² = V), D^k u the
+    derivatives of order k in the middle of its nodes. On affine cells those of order r do no harm and h^r |D^(r+1) u|
+    is left; a curved cell of the second degree does not hold all parabolas, and pays for it here. ``X``: (cells, nodes,
+    dim) with dim the dimension of the cell. Exact on affine cells; on the others the integrals are of rational
+    functions, with points of degree 4 r + 2."""
+    X, r = np.asarray(X, float), ref.degree
+    J = np.einsum("eni,qnj->eqij", X, ref.grad(rule(ref.cell, 2 * r + 1).points))
+    bent = np.abs(J - J[:, :1]).max(axis=(1, 2, 3)) > 1e-9 * np.abs(J).max(axis=(1, 2, 3))
+    out = np.empty(len(X))
+    for on, degree in ((np.flatnonzero(~bent), 2 * r), (np.flatnonzero(bent), 4 * r + 2)):
+        for i in range(0, len(on), 2000):
+            out[on[i:i + 2000]] = _interpolation(ref, X[on[i:i + 2000]], degree)
+    return out
+
+
+def _interpolation(ref: ReferenceElement, X: np.ndarray, degree: int) -> np.ndarray:
     d, r = ref.dim, ref.degree
-    q = rule(ref.cell, 3 * r + 1)
+    q = rule(ref.cell, degree)
     N, dN = ref.shape(q.points), ref.grad(q.points)
     J = np.einsum("eni,qnj->eqij", X, dN)
     det = np.linalg.det(J)
@@ -173,7 +193,8 @@ def interpolation_constant(ref: ReferenceElement, X: np.ndarray) -> np.ndarray:
         G = np.einsum("qnj,eqji->eqni", dN, np.linalg.inv(np.where(np.abs(det)[..., None, None] > 0, J, np.eye(d))))
     G, w = G * size[:, None, None, None], w / size[:, None] ** d
     x = np.einsum("qn,eni->eqi", N, Y)
-    powers = [tuple(c.count(i) for i in range(d)) for c in combinations_with_replacement(range(d), r + 1)]
+    powers = [tuple(c.count(i) for i in range(d)) for k in range(max(r, 2), r + 2)
+              for c in combinations_with_replacement(range(d), k)]
     E = np.empty((len(X), len(q.weights), len(powers), d))
     for k, p in enumerate(powers):
         at = np.prod(Y ** np.array(p), axis=2)                                                         # at the nodes
@@ -182,9 +203,9 @@ def interpolation_constant(ref: ReferenceElement, X: np.ndarray) -> np.ndarray:
             e = np.array(p)
             e[i] -= 1
             E[:, :, k, i] = (p[i] * np.prod(x ** e, axis=2) if p[i] else 0.0) - own[..., i]
-        # u = x^p / p! has the one derivative 1 of order r + 1, which occurs (r + 1)!/p! times
-        fac = np.prod([factorial(i) for i in p])
-        E[:, :, k] /= fac * np.sqrt(factorial(r + 1) / fac)
+        # u = x^p / p! has one derivative of order |p| in the middle, 1, and it occurs |p|!/p! times
+        fac = prod(factorial(i) for i in p)
+        E[:, :, k] /= fac * np.sqrt(factorial(sum(p)) / fac)
     A = np.einsum("eqki,eqli,eq->ekl", E, E, w)
     return np.asarray(np.sqrt(np.maximum(np.linalg.eigvalsh(A)[:, -1], 0.0)))
 
