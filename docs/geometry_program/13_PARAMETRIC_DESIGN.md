@@ -19,7 +19,7 @@ design.make(r.values, save="bracket_final.FCStd")                        # back 
 1. **Draw.** A template in Python or a document of FreeCAD gives a part, or the reasons why there is none. 40 random sets of values of four templates give the same part in another process; of 60 sets with far too wide bounds every refused one has a reason and no exception ends the study.
 2. **Move.** `motions` compares the faces of the part drawn with a little more and a little less of a dimension and tells every node its speed. Faces that come or go within the step are an error with the name of the dimension: there is no derivative there.
 3. **Improve on one mesh.** Compliance, volume, stress, natural frequencies and buckling factors with one adjoint each; a few steps of GCMMA within a trust.
-4. **Draw again, mesh again, judge.** No number of a mesh that was pulled along is believed. The largest stress is looked for on meshes that are made finer where it is, until it stays.
+4. **Draw again, mesh again, judge.** No number of a mesh that was pulled along is believed. The largest stress is looked for on meshes that are made finer where it is, until it stays. Parts of thin walls go two to four times as fast with `solver="direct"` (108 663 unknowns: 5.3 s and 19.1 s).
 
 ## Derivatives
 

@@ -21,7 +21,12 @@ Hypothesis H2, set down after frames 0 to 9 and before frames 10 to 19: H1 fails
 model, where a member that is much too soft has taken nearly all of the energy. The section forces are what the cheap
 model knows; under given forces the flexibilities add up. With q the sum of share times e/(1 + e), which is the part of
 the flexibility that the beams have made up, the error of the works is q/(1 - q) and that of the squares of the
-frequencies -q. Measured and falsified in the same way."""
+frequencies -q. Measured and falsified in the same way.
+
+Hypothesis H3, set down before frames 11 to 19 (frame 10 had been calculated for H1 and H2; none of its errors reaches 1
+percent, so that it does not count): in frames 1 and 3 a member moves by itself between two blocks that stand. The section
+forces at its ends are opposite there and their mean is nothing. For a frequency the member alone has to be loaded by the
+force at its end and by its own inertia, as they are in the cheap model; otherwise as H2."""
 from __future__ import annotations
 
 import json
@@ -32,6 +37,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.sparse.linalg import splu
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tests" / "toporlogy"), str(ROOT / "examples" / "geometry_program")]
@@ -95,17 +101,30 @@ def named_part(f: dict[str, Any]) -> Any:
     return named(cad_part(f["shape"], "frame"), rules)
 
 
-def alone(piece: Any, a: int, b: int, w: np.ndarray, at: np.ndarray, steel: Any) -> np.ndarray:
-    """Work of the end forces ``w`` (cases, 6) at the face ``b`` of a solid member that is held at the face ``a``."""
+def alone(piece: Any, a: int, b: int, w: np.ndarray, X: np.ndarray, motions: list[tuple[np.ndarray, np.ndarray, float]], steel: Any
+          ) -> tuple[np.ndarray, np.ndarray]:
+    """A solid member that is held at the face ``a``. First the work of end forces ``w`` (cases, 6) at the face ``b``; then
+    that of end forces together with the inertia of a motion (nodes of the beam, 6) with the square of its frequency."""
+    from toporlogy.fem.mesh.linear import Factorization
     from toporlogy.fem.mesh.model import ElasticModel
     from toporlogy.workflow.meshing import mesh_part
     m = ElasticModel(mesh_part(piece, CELL).mesh, steel)
     m.fix(f"face {a}")
-    m.remote("end", f"face {b}", at=at, rigid=True)
-    for k, v in enumerate(w):
-        m.load_remote("end", v[:3], v[3:], case=str(k))
-    s = m.solve()
-    return np.array([float(s.remote("end", str(k)) @ v) for k, v in enumerate(w)])
+    m.remote("end", f"face {b}", at=X[-1], rigid=True)
+    K, M, red = m.stiffness(), m.mass(), m.reduce(["load"])
+    x, first, n = m.mesh.points, m.points["end"].first, len(w)
+    F = np.zeros((K.shape[0], n + len(motions)))
+    F[first:first + 6, :n] = w.T
+    t = (X[-1] - X[0]) / np.linalg.norm(X[-1] - X[0])
+    s, at = (x - X[0]) @ t, (X - X[0]) @ t
+    for k, (end, u, w2) in enumerate(motions):
+        v = np.column_stack([np.interp(s, at, c) for c in u.T])
+        moved = v[:, :3] + np.cross(v[:, 3:], x - X[0] - s[:, None] * t)
+        F[:, n + k] = w2 * (M[:, :x.size] @ moved.ravel())
+        F[first:first + 6, n + k] += end
+    z = Factorization(red.reduce_matrix(K).tocsr(), "spd").solve(red.reduce_load(K, F))
+    work = np.einsum("ij,ij->j", F, red.expand(z))
+    return work[:n], work[n:]
 
 
 def one(number: int) -> dict[str, Any]:
@@ -154,7 +173,7 @@ def one(number: int) -> dict[str, Any]:
     M = m.structure.mass()
     K = m.structure.stiffness()
     whole = np.array([*(2 * cheap[k] / 2 for k in range(3)), *(float(shapes[:, k] @ (K @ shapes[:, k])) for k in range(2))])
-    clock, share, wrong = time.time(), np.zeros((len(middle), 5)), np.zeros((len(middle), 5))
+    clock, share, wrong, within = time.time(), np.zeros((len(middle), 5)), np.zeros((len(middle), 5)), np.zeros((len(middle), 2))
     for i, k in enumerate(which):
         if k is None:
             continue
@@ -169,22 +188,24 @@ def one(number: int) -> dict[str, Any]:
         carried = np.column_stack([-near[:, :3], -near[:, 3:] - np.cross(X[0] - X[-1], near[:, :3])])
         load6 = 0.5 * (far + carried)                                                   # equal but for the inertia of the member
         a, b = beam.axis.caps
-        rigid = alone(cut.pieces[i], a, b, load6, X[-1], STEEL)
+        rigid, moving = alone(cut.pieces[i], a, b, load6, X, [(far[q], u[:, q].reshape(-1, 6), w2[q]) for q in (3, 4)], STEEL)
         free = np.arange(6, Kb.shape[0])                                               # the same as a beam
-        F = np.zeros((Kb.shape[0], 5))
-        F[e:e + 6] = load6.T
-        import scipy.sparse.linalg as sl
-        soft = np.einsum("ij,ij->j", F[free], sl.splu(Kb[free][:, free].tocsc()).solve(F[free]))
-        wrong[k] = soft / rigid - 1.0
+        F = np.zeros((Kb.shape[0], 7))
+        F[e:e + 6] = np.column_stack([load6.T, far[3:].T])
+        F[:, 5:] += (Mb @ u[:, 3:]) * w2[3:]
+        soft = np.einsum("ij,ij->j", F[free], splu(Kb[free][:, free].tocsc()).solve(F[free]))
+        wrong[k], within[k] = soft[:5] / rigid - 1.0, soft[5:] / moving - 1.0
     seconds["parts alone"] = time.time() - clock
     del M
     said = (share * wrong).sum(axis=0)
     said[3:] = 1.0 / (1.0 + said[3:]) - 1.0
     q = (share * wrong / (1.0 + wrong)).sum(axis=0)
     forces = np.array([*(q[:3] / (1.0 - q[:3])), *(-q[3:])])
+    inertia = np.array([*forces[:3], *(-(share[:, 3:] * within / (1.0 + within)).sum(axis=0))])
     real = np.array([*(cheap / truth - 1.0), *((np.asarray(fz[:2]) / hz) ** 2 - 1.0)])
     return {"number": number, "both ends": f["both"], "members": [{q: v for q, v in x.items() if q not in ("from", "to")} for x in f["members"]],
             "answers": ["work x", "work y", "work z", "f1 squared", "f2 squared"], "true error": real.tolist(), "predicted": said.tolist(), "predicted from the forces": forces.tolist(),
+            "predicted with their inertia": inertia.tolist(), "error alone with inertia": within.tolist(),
             "share": share.tolist(), "error alone": wrong.tolist(), "hertz": hz.tolist(), "seconds": {k: round(v, 1) for k, v in seconds.items()}, "unknowns": unknowns}
 
 
@@ -219,6 +240,7 @@ if __name__ == "__main__":
         target.write_text(json.dumps({"what": __doc__.splitlines()[0], "rows": rows}, indent=1) + "\n", encoding="utf-8")
         print(i, [round(100 * v, 1) for v in rows[-1]["true error"]], [round(100 * v, 1) for v in rows[-1]["predicted"]], rows[-1]["seconds"], flush=True)
     result = {"what": __doc__.splitlines()[0], "by the shares of the cheap model (H1)": judge(rows, "predicted"),
-              "from the forces of the cheap model (H2)": judge(rows, "predicted from the forces"), "rows": rows}
+              "from the forces of the cheap model (H2)": judge(rows, "predicted from the forces"),
+              "from its forces and the inertia of the members (H3)": judge(rows, "predicted with their inertia"), "rows": rows}
     target.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in result.items() if k != "rows"}, indent=1))
