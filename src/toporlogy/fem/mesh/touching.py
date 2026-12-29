@@ -136,6 +136,33 @@ class ContactSolution(ModelSolution):
         return self.by.solution()
 
 
+class _Entries:
+    """A square matrix with few entries in every row, collected bit by bit."""
+
+    def __init__(self, m: int) -> None:
+        self.m = m
+        self.rows: list[np.ndarray] = []
+        self.columns: list[np.ndarray] = []
+        self.values: list[np.ndarray] = []
+
+    def add(self, rows: np.ndarray, columns: np.ndarray, values: np.ndarray) -> None:
+        self.rows.append(rows)
+        self.columns.append(columns)
+        self.values.append(values)
+
+    def one(self, at: np.ndarray, right: np.ndarray) -> np.ndarray:
+        """Ones on the diagonal; hands the right side through."""
+        self.add(at, at, np.ones(len(at)))
+        return right
+
+    def matrix(self) -> sp.coo_matrix:
+        """Every place once."""
+        out = sp.coo_matrix((np.concatenate(self.values), (np.concatenate(self.rows), np.concatenate(self.columns))),
+                            shape=(self.m, self.m))
+        out.sum_duplicates()
+        return out
+
+
 class _Condensed:
     """The condensed system of a model (module notes) and the states that were calculated with it."""
 
@@ -269,14 +296,14 @@ class _Condensed:
             lam = x + y
             status = np.zeros(m, np.int8)
             # rows of the Newton system: G_l dλ + G_y dy = −res with dλ = (1 − C) dx, dy = −C dx
-            Gl, Gy, res = np.zeros((m, m)), np.zeros((m, m)), np.zeros(m)
+            Gl, Gy, res = _Entries(m), _Entries(m), np.zeros(m)
             for p, i, parts in self.pairs:
                 n = len(p.nodes)
                 at = np.arange(i, i + n)
                 trial = lam[at] + kappa * (y[at] - self.gap0[at])
                 on = (trial > 0.0) | (fresh and k == 0) & (self.gap0[at] <= 1e-9 * size)
-                Gy[at[on], at[on]], res[at[on]] = 1.0, y[at[on]] - self.gap0[at[on]]
-                Gl[at[~on], at[~on]], res[at[~on]] = 1.0, lam[at[~on]]
+                res[at[on]] = Gy.one(at[on], y[at[on]] - self.gap0[at[on]])
+                res[at[~on]] = Gl.one(at[~on], lam[at[~on]])
                 status[at[on]] = STICKS
                 if parts == 1:
                     continue
@@ -287,25 +314,25 @@ class _Condensed:
                 stick = on & ((long <= bound) | (fresh and k == 0))
                 slide = on & ~stick
                 for t in T:
-                    Gy[t[stick], t[stick]], res[t[stick]] = 1.0, y[t[stick]] - before[t[stick]]
-                    Gl[t[~on], t[~on]], res[t[~on]] = 1.0, lam[t[~on]]
+                    res[t[stick]] = Gy.one(t[stick], y[t[stick]] - before[t[stick]])
+                    res[t[~on]] = Gl.one(t[~on], lam[t[~on]])
                 e = pt[:, slide] / long[slide]
                 q = bound[slide] / long[slide]
                 for u, tu in enumerate(T):
                     r = tu[slide]
                     res[r] = lam[r] - bound[slide] * e[u]
-                    Gl[r, r] += 1.0
+                    Gl.add(r, r, np.ones(len(r)))
                     for v, tv in enumerate(T):
                         D = q * ((u == v) - e[u] * e[v])
-                        Gl[r, tv[slide]] -= D
-                        Gy[r, tv[slide]] -= kappa * D
-                    Gl[r, at[slide]] -= p.mu * e[u]
-                    Gy[r, at[slide]] -= p.mu * e[u] * kappa
+                        Gl.add(r, tv[slide], -D)
+                        Gy.add(r, tv[slide], -kappa * D)
+                    Gl.add(r, at[slide], -p.mu * e[u])
+                    Gy.add(r, at[slide], -p.mu * e[u] * kappa)
                 status[at[slide]] = SLIDES
             b = self.bolt_rows
             tight = pull != 0.0
-            Gl[b[tight], b[tight]], res[b[tight]] = 1.0, lam[b[tight]] + pull[tight] / self.r[b[tight]]
-            Gy[b[~tight], b[~tight]], res[b[~tight]] = 1.0, y[b[~tight]] - lock[~tight]
+            res[b[tight]] = Gl.one(b[tight], lam[b[tight]] + pull[tight] / self.r[b[tight]])
+            res[b[~tight]] = Gy.one(b[~tight], y[b[~tight]] - lock[~tight])
             key = status.tobytes()
             off = float(np.abs(res).max())
             again = key == last and off <= _AGAIN * size        # the equations of this choice are solved; once more ...
@@ -323,7 +350,9 @@ class _Condensed:
                 if not 1e-6 < kappa < 1e6:
                     break
             seen.add(key)
-            J = Gl - (Gl + Gy) @ C
+            own = Gl.matrix()
+            J = -np.asarray((own + Gy.matrix()) @ C)                                       # few entries in every row
+            J[own.row, own.col] += own.data
             J[np.diag_indices(m)] += 1e-10                         # a part that nothing holds now goes far, not nowhere
             with np.errstate(all="ignore"):
                 try:
