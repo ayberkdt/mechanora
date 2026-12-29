@@ -15,6 +15,7 @@ straight edges. Otherwise there is no mesh but a :class:`~toporlogy.fem.mesh.pla
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -33,7 +34,7 @@ from toporlogy.fem.mesh.quadrature import rule
 from toporlogy.fem.mesh.quality import cell_quality
 from toporlogy.fem.mesh.reference import get
 
-__all__ = ["CadFace", "CadSolid", "NoKernel", "SHAPES", "SheetMesh", "cad_mesh", "cad_sheet", "cad_solid"]
+__all__ = ["CadFace", "CadSolid", "FailedAt", "NoKernel", "SHAPES", "SheetMesh", "cad_mesh", "cad_sheet", "cad_solid"]
 
 SHAPES = ("box", "ball", "cylinder", "cone", "torus")
 """Shapes that the kernel builds."""
@@ -44,6 +45,16 @@ class NoKernel(MeshingError):
     """gmsh is not there, or it does not run."""
 
     code = "no_kernel"
+
+
+class FailedAt(MeshingError):
+    """The mesh failed at a ``place`` (unit of the caller) or at a ``face`` (number of the mesh program): two surfaces
+    that are closer to each other than the bow of an edge, or a face whose cells have another area. Smaller cells there
+    often help, and :func:`toporlogy.workflow.meshing.mesh_part` tries them."""
+
+    def __init__(self, said: str, place: np.ndarray | None = None, face: int | None = None) -> None:
+        super().__init__(said)
+        self.place, self.face = place, face
 
 
 @dataclass(frozen=True)
@@ -93,6 +104,9 @@ def _ask(request: Mapping[str, Any], folder: Path, wait: float) -> dict[str, Any
         if last.startswith("import: "):
             raise NoKernel("this needs gmsh, which is not installed for this Python: pip install \"toporlogy[mesh]\" "
                            f"({last.removeprefix('import: ')})")
+        crossed = re.search(r"(?:overlapping facets\).* near|intersect at point) \(([^()]+)\)", last)
+        if crossed:
+            raise FailedAt(f"gmsh: {last}", np.array([float(v) for v in crossed.group(1).split(",")]))
         raise MeshingError(f"gmsh: {last}")
     return dict(json.loads(a.read_text(encoding="utf-8")))
 
@@ -157,7 +171,10 @@ def cad_mesh(source: str | Path | Sequence[Mapping[str, Any]], size: float, elem
                "around": [{"points": (np.asarray(x, float).reshape(-1, 3) / factor).tolist(), "size": float(h) / factor}
                           for x, h in around],
                "arc": arc, "order": 1 if element == "T4" else 2, "background": background, "most": most}
-        got = _ask(ask, folder, wait)
+        try:
+            got = _ask(ask, folder, wait)
+        except FailedAt as e:
+            raise FailedAt(str(e), None if e.place is None else e.place * factor, e.face) from None
         solid = _said(got, factor)
         if "too many" in got:
             raise TooManyCells(most, "larger cells help")
@@ -238,8 +255,9 @@ def _sound(mesh: Mesh) -> Mesh:
             if not len(bad):
                 break
     if len(bad):
-        at = ", ".join(f"{v:.4g}" for v in mesh.points[mesh.cells[bad[0]]].mean(axis=0))
-        raise MeshingError(f"{len(bad)} cell(s) are turned inside out, the first near ({at}); smaller cells help")
+        place = mesh.points[mesh.cells[bad[0]]].mean(axis=0)
+        at = ", ".join(f"{v:.4g}" for v in place)
+        raise FailedAt(f"{len(bad)} cell(s) are turned inside out, the first near ({at}); smaller cells help", place)
     return mesh
 
 
@@ -258,7 +276,8 @@ def _complete(mesh: Mesh, solid: CadSolid, wrong: float = _WRONG, cell: float = 
     for f in solid.faces:
         a = area.get(f.name, 0.0)
         if a == 0.0 or abs(a - f.area) > wrong * max(f.area, cell):
-            raise MeshingError(f"{f}: {'it has no cells' if a == 0.0 else f'an area of {a:.6g}'} in the mesh")
+            raise FailedAt(f"{f}: {'it has no cells' if a == 0.0 else f'an area of {a:.6g}'} in the mesh",
+                           face=f.number)
     volume = kn.geometry(mesh.ref, mesh.cell_points(), rule(mesh.ref.cell, 2 * mesh.ref.degree)).dV.sum(axis=1)
     for name, v in solid.bodies.items():
         own = float(volume[mesh.cell_tags == mesh.regions[name]].sum()) if name in mesh.regions else 0.0

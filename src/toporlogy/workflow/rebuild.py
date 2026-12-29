@@ -20,6 +20,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from functools import partial
 from typing import Any
 
 import numpy as np
@@ -36,6 +37,8 @@ from toporlogy.post.sdf import solid_volume
 __all__ = ["Rebuilt", "free_patches", "rebuild", "tools_of_roles"]
 
 Change = Callable[[np.ndarray], np.ndarray]
+SPECK = 0.1
+"""An island of an exact face, or an opening in one, that is narrower than this part of a patch is smoothed away."""
 
 
 @dataclass(frozen=True, eq=False)
@@ -115,6 +118,11 @@ def rebuild(result: Any, size: float, change: Change | None = None, volume: floa
     :func:`~toporlogy.cad.patches.fitted_net`; ``even``: rounds that even out the quadrilaterals. Pieces with less than
     ``least`` of the volume are dropped, and ``report`` says so.
 
+    **Specks.** Where the free surface only just reaches an exact face it leaves an island there, or an opening, of any
+    small size, and no mesher follows a gap of a thousandth of a cell. An island or opening smaller than
+    (:data:`SPECK` · size)² is smoothed away: the free surface is moved by a fiftieth of the size there, to the side on
+    which it closes. ``report["specks"]`` says how many were, ``report["specks left"]`` how many three rounds left.
+
     The solid has to have as many bodies and handles as the finished surface. If it has not, if the surface does not
     close or the kernel fails, the size is made a tenth smaller, ``tries`` times altogether; ``report["refused"]`` says
     what happened. If the topology is never right, the last solid comes back with ``same topology`` False; if there is
@@ -126,7 +134,8 @@ def rebuild(result: Any, size: float, change: Change | None = None, volume: floa
     for k in range(tries):
         s = size * 0.9 ** k
         try:
-            made = _rebuilt(result, s, change, asked, fair, even, rounds, least, accuracy, name)
+            made = _without_specks(partial(_rebuilt, result, s, asked=asked, fair=fair, even=even, rounds=rounds,
+                                           least=least, accuracy=accuracy, name=name), change, list(result.roles))
         except RuntimeError as e:
             refused.append(f"{s:.4g}: {e}")
             continue
@@ -142,6 +151,53 @@ def rebuild(result: Any, size: float, change: Change | None = None, volume: floa
     if made is None:
         raise RuntimeError("; ".join(refused))
     return made
+
+
+def _without_specks(make: Callable[[Change | None], Rebuilt], change: Change | None, roles: Sequence[Role]
+                    ) -> Rebuilt:
+    """Made again, up to three times, with the free surface moved a little where it left specks."""
+    made, away, there = make(change), 0, []
+    for _ in range(3):
+        there = _specks(made, roles)
+        if not there:
+            break
+        away += len(there)
+        s = made.size
+        P, sign = np.array([p for p, _ in there]), np.array([q for _, q in there])
+
+        def nudged(X: np.ndarray, before: Change | None = change, P: np.ndarray = P, sign: np.ndarray = sign,
+                   s: float = s) -> np.ndarray:
+            d = ((np.atleast_2d(X)[:, None] - P[None]) ** 2).sum(axis=2) / (s * s)
+            own = 0.02 * s * np.clip((sign * np.exp(-d)).sum(axis=1), -1.0, 1.0)
+            return np.asarray(own if before is None else own + before(X))
+        change = nudged
+        made = make(change)
+        there = _specks(made, roles)
+    made.report.update({"specks": away, "specks left": len(there)})
+    return made
+
+
+def _specks(made: Rebuilt, roles: Sequence[Role]) -> list[tuple[np.ndarray, float]]:
+    """Places of specks, with +1 where material has to go and -1 where it has to come."""
+    p, small, out = made.part, SPECK * made.size, []
+    kept = {t.named(side) for r, t in tools_of_roles(roles, 1.0) if isinstance(r, Keep) for side in t.sides}
+    # an island on the envelope or in a bore is free material; one on a kept part is where free material leaves it bare
+    sign: dict[int, float] = {}
+    of: dict[int, float] = {}
+    for name in sorted(made.regions, key=lambda k: k not in kept):
+        for i in made.regions[name].faces:
+            sign[i] = -1.0 if name in kept else 1.0
+            of[i] = max(of.get(i, 0.0), made.regions[name].area)
+    for i, body in sign.items():
+        f = p.faces[i]
+        if f.area < small * small and of[i] > 10.0 * f.area:
+            out.append((np.asarray(f.centre), body))
+        for w in f.wires[1:]:
+            rim = [p.edges[e] for e, _ in p.wires[w].edges]
+            if sum(e.length for e in rim) < 4.0 * small:
+                at = [p.vertices[v].point for e in rim for v in (e.start, e.end) if v is not None]
+                out.append((np.mean(at, axis=0), -body))
+    return out
 
 
 class _Setting:

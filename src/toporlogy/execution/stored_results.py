@@ -88,7 +88,8 @@ def store_outcome(path: str | Path, o: Outcome, geometry: str = "", replace: boo
         states = o.heat_states()
         if states:
             w.steps("heat", "case")
-            one = field("temperature", "node", "heat", u["temperature"] if a.units else "", next(iter(states.values())).T)
+            one = field("temperature", "node", "heat", u["temperature"] if a.units else "",
+                        next(iter(states.values())).T)
             for i, (name, q) in enumerate(states.items()):
                 one.append(float(i), q.T, name)
     return Path(path)

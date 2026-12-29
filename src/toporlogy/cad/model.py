@@ -238,9 +238,19 @@ class CadPart:
 
     @cite("mantyla_1988", note="Euler and Poincaré with loops, shells and handles")
     def handles(self) -> int:
-        """G of the formula of Euler and Poincaré: how many tunnels go through the part."""
+        """G of the formula of Euler and Poincaré: how many tunnels go through the part. Wires of a face that meet at a
+        vertex, such as a circle that touches the outline, are one border of it."""
         n = self.counts
-        twice = 2 * n["shells"] - (n["vertices"] - n["edges"] + n["faces"] - (n["wires"] - n["faces"]))
+
+        def borders(f: BrepFace) -> int:
+            groups: list[set[int]] = []
+            for w in f.wires:
+                here = {v for e, _ in self.wires[w].edges for v in (self.edges[e].start, self.edges[e].end)
+                        if v is not None}
+                groups = [here.union(*(g for g in groups if g & here)), *(g for g in groups if not g & here)]
+            return len(groups)
+        inner = sum(borders(f) - 1 for f in self.faces if len(f.wires) > 1)
+        twice = 2 * n["shells"] - (n["vertices"] - n["edges"] + n["faces"] - inner)
         if not self.closed or twice % 2:
             raise ValueError("handles are counted on closed solids whose shells have no edge or vertex in common")
         return twice // 2

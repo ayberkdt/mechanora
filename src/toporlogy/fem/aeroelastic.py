@@ -161,7 +161,8 @@ class Critical:
 @dataclass(frozen=True, eq=False)
 class EdgeChange:
     """An edge at ``speed`` and ``omega`` with its vectors ``right`` (n,) and ``left`` (n,), and the ``factor`` κ of the
-    module notes; ``residual``: ‖Z x‖ over the size of its terms."""
+    module notes; ``residual``: ‖Z x‖ over the size of its terms; ``stiff``: what K stands there with, 1 + ig in a
+    structure with the loss factor g."""
 
     speed: float
     omega: float
@@ -169,11 +170,12 @@ class EdgeChange:
     left: np.ndarray
     factor: complex
     residual: float
+    stiff: complex = 1.0
 
     def change(self, dK: Any = None, dM: Any = None, dC: Any = None) -> float:
         """The change of the speed for small changes of the stiffness, the mass and the damping."""
         out = 0.0 + 0.0j
-        for c, d in ((1.0, dK), (-self.omega ** 2, dM), (1j * self.omega, dC)):
+        for c, d in ((self.stiff, dK), (-self.omega ** 2, dM), (1j * self.omega, dC)):
             if d is not None:
                 out += c * complex(self.left.conj() @ (d @ self.right))
         return float(np.real(self.factor * out))

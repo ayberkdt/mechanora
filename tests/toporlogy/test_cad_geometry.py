@@ -123,6 +123,20 @@ def test_gt2_handles_by_the_formula_and_by_the_triangles(parts, name):
 
 
 @cad_test
+@pytest.mark.parametrize("y", [10.0, 8.5])
+def test_gt2_a_circle_that_touches_the_outline_of_its_face(K, y):
+    """The circle of the rod touches the side of the plate at one corner of the other box: both wires are one border."""
+    from toporlogy.cad.model import cad_part
+    from toporlogy.cad.tessellation import triangles_of
+    p = cad_part(K.BRepAlgoAPI_Fuse(box(K, 20.0, 20.0, 5.0), rod(K, 3.0, 5.0, (3.0, y, 0.0))).Shape(), "plate and rod")
+    two = [f for f in p.faces if len(f.wires) > 1]
+    touching = [f for f in two if len({v for w in f.wires for e, _ in p.wires[w].edges for v in (p.edges[e].start, p.edges[e].end)})
+                < sum(len({v for e, _ in p.wires[w].edges for v in (p.edges[e].start, p.edges[e].end)}) for w in f.wires)]
+    assert touching and triangles_of(p, 0.05).euler == 2                       # otherwise the case is none
+    assert p.handles() == 0
+
+
+@cad_test
 @pytest.mark.parametrize("name", NAMES)
 def test_gt3_every_edge_is_used_once_in_each_sense(parts, name):
     _, p = parts[name]

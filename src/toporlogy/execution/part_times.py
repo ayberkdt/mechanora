@@ -89,7 +89,8 @@ def part_times(path: str | Path, cells: float = 20_000, stages: tuple[str, ...] 
         return f
     stage("examine", (), looked, lambda f: f"{len(f)} findings")
     if len(a.instances) > 1:
-        stage("contacts", (), lambda: contact_candidates(a, d / 1000.0), lambda c: f"{len(c)} of {len(a.instances)} instances")
+        stage("contacts", (), lambda: contact_candidates(a, d / 1000.0),
+              lambda c: f"{len(c)} of {len(a.instances)} instances")
     stage("triangles", (), lambda: triangles_of(part, d / 1000.0), lambda q: f"{len(q.cells)} triangles")
     stage("repair", ("examine",), lambda: repair(part, d * 1e-4, unify=True), lambda r: f"{len(r.part.faces)} faces")
     stage("features", ("repair",), lambda: find_features(have["repair"].part), lambda f: f"{len(f)} features")

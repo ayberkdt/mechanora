@@ -35,7 +35,7 @@ from toporlogy.cad.nearness import NearFaces, near_faces
 from toporlogy.cad.queries import at_face
 from toporlogy.cad.walls import Wall
 from toporlogy.cad.walls import walls as walls_of
-from toporlogy.fem.mesh.cad import CadSolid, cad_mesh
+from toporlogy.fem.mesh.cad import CadSolid, FailedAt, cad_mesh
 from toporlogy.fem.mesh.cells import CELL_EDGES
 from toporlogy.fem.mesh.locate import inverse_map, locate
 from toporlogy.fem.mesh.mesh import Mesh
@@ -141,9 +141,14 @@ def size_plan(found: PartFeatures, size: float, cells: int = 3, through: int = 2
 
 def mesh_part(part: CadPart, size: float, element: str = "T10", plan: Sequence[SizeRule] = (), growth: float = 0.3,
               arc: float | None = 30.0, most: float = 200_000, wait: float = 900.0,
-              around: Sequence[tuple[np.ndarray, float]] = ()) -> PartMesh:
+              around: Sequence[tuple[np.ndarray, float]] = (), again: int = 5) -> PartMesh:
     """Tetrahedra of a part with one or more solids, made by gmsh from the exact shape. ``around``: places (n, 3) and
-    the size there."""
+    the size there.
+
+    **Where it fails.** Two faces that meet at a small angle, or lie closer to each other than the bow of an edge,
+    cross in their facets, a small face can come out with another area, and a curved cell inside out. The mesh program
+    is then asked again with smaller cells at that place or face, up to ``again`` times; ``plan`` of the answer holds
+    these sizes, too."""
     near: dict[tuple[int, ...], float] = {}
     around = list(around)
     for q in plan:
@@ -152,10 +157,20 @@ def mesh_part(part: CadPart, size: float, element: str = "T10", plan: Sequence[S
             continue
         key = tuple(f + 1 for f in q.faces)
         near[key] = min(q.size, near.get(key, math.inf))
+    finer: list[SizeRule] = []
     with tempfile.TemporaryDirectory() as d:
         f = write_cad(replace(part, name="part"), Path(d) / "part.brep")
-        mesh, solid = cad_mesh(f, size, element, near=near or None, growth=growth, arc=arc, most=most, wait=wait,
-                               around=around)
+        while True:
+            own = {tuple(i + 1 for i in q.faces): q.size for q in finer if q.places is None}
+            try:
+                mesh, solid = cad_mesh(f, size, element, near={**near, **own} or None, growth=growth, arc=arc,
+                                       most=most, wait=wait, around=[*around, *((q.places, q.size) for q in finer
+                                                                                if q.places is not None)])
+                break
+            except FailedAt as e:
+                if len(finer) >= again:
+                    raise
+                finer.append(_finer(part, e, size, near, finer))
     _same_faces(part, solid)
     sets = {f"face {int(k[4:]) - 1}": v for k, v in mesh.facet_sets.items() if k[:4] == "face" and k[4:].isdigit()}
     named: dict[str, list[np.ndarray]] = {}
@@ -163,7 +178,22 @@ def mesh_part(part: CadPart, size: float, element: str = "T10", plan: Sequence[S
         if face.name is not None and f"face {face.id}" in sets:
             named.setdefault(face.name, []).append(sets[f"face {face.id}"])
     whole = replace(mesh, facet_sets={**sets, **{k: np.concatenate(v) for k, v in named.items()}})
-    return PartMesh(part, whole, tuple(plan), solid.by)
+    return PartMesh(part, whole, (*plan, *finer), solid.by)
+
+
+def _finer(part: CadPart, e: FailedAt, size: float, near: dict[tuple[int, ...], float], finer: Sequence[SizeRule]
+           ) -> SizeRule:
+    """The size for another try where the mesh program failed: a quarter of what it was there."""
+    if e.face is not None:
+        face = part.faces[e.face - 1]
+        before = [q.size for q in finer if q.places is None and face.id in q.faces]
+        before += [h for k, h in near.items() if e.face in k]
+        h = 0.25 * min([size, 2.0 * math.sqrt(face.area), *before])
+        return SizeRule((face.id,), h, "the mesh came out with another area")
+    here = np.asarray(e.place)
+    before = [q.size for q in finer if q.places is not None and np.linalg.norm(q.places[0] - here) < 4.0 * q.size]
+    return SizeRule((), 0.25 * min([size, *before]), f"{0.25 * min([size, *before]):.4g} mm at ({here[0]:.5g}, "
+                    f"{here[1]:.5g}, {here[2]:.5g}), where larger ones failed", here[None])
 
 
 def _same_faces(part: CadPart, solid: CadSolid) -> None:

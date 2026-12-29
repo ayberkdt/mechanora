@@ -88,6 +88,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_faster_geometry.py": ("U", "MP", "PF"), "test_spinning_frame.py": ("U", "AN", "IS"),
     "test_second_opinion.py": ("U", "AN", "IS"), "test_touching_parts.py": ("U", "AN", "IS"),
     "test_mixed_buckling.py": ("U", "AN", "IS"), "test_stack_candidates.py": ("U", "MP", "AN"),
+    "test_wing_with_spars.py": ("U", "AN", "OG", "IC"), "test_finer_where_it_failed.py": ("U", "AN", "IC"),
     "test_block_fields.py": ("U", "EL", "AN"),
     "test_mesh_report.py": ("U", "EL", "AN", "IS"),
     "test_geometry_program.py": ("IC",),

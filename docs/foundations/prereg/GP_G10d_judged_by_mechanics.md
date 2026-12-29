@@ -18,6 +18,8 @@ The derivative of the compliance for a free surface: from memory (any book on sh
 
 Trials on the cantilever: compliance 45.84, 45.71, 45.91 and 45.87 with patches of 4, 3, 2 and 1.5 mm at equal volume, so that the patches cost less than half a per cent. The triangles of the field, meshed with cells of 2.5, 1.7 and 1.3 mm, have 48.33, 47.25 and 47.11 with volumes that are 1.6, 1.0 and 0.7 % too small. The correction in steps of 0.6 mm: 45.66, 42.90, 41.23, 40.42. Netgen and NGSolve on the uncorrected solid: 45.62 and 45.67 (quadratic), 45.75 (cubic), first frequency 1911 and 1907 Hz against 1909.5. The other four designs have been rebuilt, none was calculated.
 
+The five designs were calculated once with an earlier state of the code to see that the chain runs. The cantilever was complete: compliance 16.016 on the triangles of the field, 15.208 without and 12.944 with the correction, Netgen and NGSolve 15.203 and 12.943. The other four stopped, none for its numbers: too little memory for our own frequencies and buckling after the mesh of the others, for which every stage has a process of its own now; one handle too many for the bracket; and no mesh for the crank with patches of 2 mm (both in GP_G10c). All five are calculated again for the first run that counts.
+
 ## Checks
 
 | ID | Check | Limit | Reason |
