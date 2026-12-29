@@ -37,3 +37,9 @@ A planted contact that is not found. A candidate for faces that do not look at e
 ## What the tests can show
 
 That contacts of planes, cylinders and balls are found with their gap. Not contacts of free surfaces that touch in several places at once, and never what holds the parts together.
+
+## Result
+
+**First run (`docs/olcumler/GP_G8a_ilk_kosu.txt`): 8 of 8 passed.** Gaps of 60 pairs of blocks and 40 shafts by formula to 1e-9; counted areas of shafts within 0.7 standard errors; every contact of the bolted joint, the bolt with its three bores and its head, nothing else. 64 bricks gave their 112 joints in 41 s, because places were spread over planes that cannot face each other; pairs of planes are now judged by their normals first (2.1 s, second run `GP_G8a_ikinci_kosu.txt`, the same results).
+
+**Not shown**: free surfaces that touch in several places; assemblies of thousands of parts.

@@ -1575,15 +1575,36 @@
    "missing": "Levels, instances, materials per part, meshes of their own",
    "do": "Assembly with instances, materials and total mass, centre and inertia",
    "accept": "Mass, centre and inertia of nested assemblies against closed forms to 1e-9; repeated parts are stored once",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G8a_candidates"
+   ],
+   "code": [
+    "cad/assembly.py:CadAssembly",
+    "workflow/assembly_model.py:AssemblyModel"
+   ],
+   "tests": [
+    "test_cad_contacts.py",
+    "test_cad_files.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "An assembly is a tree of places over parts that are stored once, with density by part; mass, centre and inertia of 20 assemblies by lot with three levels and turned places are those of closed forms to 1e-9. Each part has a material and a mesh of its own in `AssemblyModel`.",
+   "limits": [
+    "Mass is that of solids; coatings, glue and fasteners that are not drawn are not in it"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_contacts.py",
+     "what": "mass, centre and inertia of nested assemblies"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_files.py",
+     "what": "assemblies through STEP files and FreeCAD"
+    }
+   ]
   },
   {
    "id": "G8.2",
@@ -1599,15 +1620,39 @@
    "missing": "No candidates",
    "do": "Near faces by boxes, gap distribution, interference volume, coaxial cylinders; what they may be, apart from what they are",
    "accept": "Planted contacts, gaps and interferences are found with their gap to 1e-9; no candidate becomes a condition by itself",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G8a_candidates"
+   ],
+   "code": [
+    "cad/contacts.py:contact_candidates",
+    "cad/contacts.py:pin_candidates",
+    "cad/nearness.py:near_faces"
+   ],
+   "tests": [
+    "test_cad_contacts.py",
+    "test_workflow_assembly.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Faces of different parts that look at each other within a distance are listed with their gap (negative for an overlap), the area over which they do, the shared volume and what is built like this; bolts and pins are recognised by the bores they go through. Planted gaps to 1e-9 in 60 + 40 cases, nothing invented. No candidate becomes a condition by itself.",
+   "limits": [
+    "Areas of all pairs but planes are counted at 200 places",
+    "Free surfaces that touch in several places are one candidate with one gap",
+    "Threads are cylinders"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_contacts.py",
+     "what": "planted gaps, overlaps, areas and volumes; a bolted joint; neighbours that do not touch"
+    },
+    {
+     "level": 5,
+     "test": "test_workflow_assembly.py",
+     "what": "candidates that lead to a model only when they are named"
+    }
+   ]
   },
   {
    "id": "G8.3",
@@ -1623,15 +1668,43 @@
    "missing": "Nothing leads from a CAD assembly to them",
    "do": "Meshes per part, conditions chosen from candidates, reduction per part",
    "accept": "Frequencies of assemblies by reduced parts against the whole model within the bounds that are known; repeated parts reduced once",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G8b_assembly_model"
+   ],
+   "code": [
+    "workflow/assembly_model.py:AssemblyModel",
+    "fem/component_modes.py:synthesis"
+   ],
+   "tests": [
+    "test_workflow_assembly.py",
+    "test_component_modes.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "`AssemblyModel` meshes every distinct part once, joins the faces that the user names by the mortar map, holds others, and gives the natural frequencies below a band between two proven bounds from parts that are reduced once however often they occur. The unreduced system lies within the bounds; a mesh with common nodes agrees to 0.6 %.",
+   "limits": [
+    "Joints are glued or held; bolts with play, contact and friction are not linear and not here",
+    "The unknowns of the joints are not reduced: small assemblies are faster without reduction",
+    "The bounds do not cover the error of the meshes"
+   ],
+   "evidence": [
+    {
+     "level": 3,
+     "test": "test_workflow_assembly.py",
+     "what": "bounds against the unreduced system, turned in space"
+    },
+    {
+     "level": 2,
+     "test": "test_workflow_assembly.py",
+     "what": "one mesh by gmsh whose bodies share their nodes"
+    },
+    {
+     "level": 5,
+     "test": "test_workflow_assembly.py",
+     "what": "box of two spars and five ribs from the drawing to its frequencies"
+    }
+   ]
   },
   {
    "id": "G9.1",

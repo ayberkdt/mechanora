@@ -55,3 +55,9 @@ That the bounds hold for glued parts. Not contact, bolts with play, or damping i
 | 3.6 mm; 4.5 and 3.6 | 929.9 | 928.3 |
 
 The test takes 5 mm for both now. If the brackets follow the plate instead of the plate the brackets, the joint is stiffer (954.6, 943.9, 938.7 Hz): the face with the finer mesh should be named first, as the notes of `glue` say.
+
+## Result
+
+**Third run (`docs/olcumler/GP_G8b_ucuncu_kosu.txt`): 5 of 5 passed.** Six frequencies of a plate with two brackets and four of a box of seven parts lie between bounds that are at most 2.6e-4 apart; two reductions for three and for seven parts. Against one mesh with common nodes 0.6 % at most.
+
+**What it costs**: the reduced plate with brackets took 22 s, the whole system 1.4 s. The reduction is for assemblies of which many things are asked, not for five frequencies of a small one; the unknowns of the joints stay, and with many joints they are most of the reduced model.
