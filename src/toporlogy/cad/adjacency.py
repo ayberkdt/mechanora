@@ -24,6 +24,7 @@ from toporlogy.cad.fitting import recognised
 from toporlogy.cad.kernel import occ
 from toporlogy.cad.model import ANALYTIC, CadPart, SurfaceForm
 from toporlogy.cad.queries import _by_kernel, at_edge, at_face
+from toporlogy.core.digest import digest
 
 __all__ = ["EdgeAngle", "FaceGraph", "true_form"]
 
@@ -109,8 +110,23 @@ def true_form(part: CadPart, face: int, tolerance: float | None = None, points: 
     P = _places(part, face, points)
     if len(P) < 12:
         return f.form
-    got = recognised(P, _by_kernel(part, face, P).normal, tolerance or 1e-6 * math.sqrt(f.area))
-    return f.form if got is None else got.form
+    got = _seen_before(P, _by_kernel(part, face, P).normal, tolerance or 1e-6 * math.sqrt(f.area))
+    return f.form if got is None else got
+
+
+_SEEN: dict[str, SurfaceForm | None] = {}
+
+
+def _seen_before(P: np.ndarray, N: np.ndarray, tolerance: float) -> SurfaceForm | None:
+    """The answer for the same points again without a second fit: the features, the walls and the repair of a part ask
+    for the same faces."""
+    key = digest(P, N, tolerance, length=32)
+    if key not in _SEEN:
+        if len(_SEEN) > 20_000:
+            _SEEN.clear()
+        got = recognised(P, N, tolerance)
+        _SEEN[key] = None if got is None else got.form
+    return _SEEN[key]
 
 
 def _places(part: CadPart, face: int, n: int) -> np.ndarray:
