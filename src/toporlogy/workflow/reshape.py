@@ -49,7 +49,7 @@ class Duty:
 
     held: tuple[str, ...]
     cases: Mapping[str, Sequence[tuple[str, tuple[float, float, float]]]]
-    material: Elastic = field(default_factory=lambda: Elastic(E=1.0, nu=0.3, rho=1.0))
+    material: Any = field(default_factory=lambda: Elastic(E=1.0, nu=0.3, rho=1.0))
     weights: Mapping[str, float] = field(default_factory=dict)
 
     def __post_init__(self) -> None:

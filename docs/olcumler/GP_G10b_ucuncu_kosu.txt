@@ -1,0 +1,103 @@
+SP1 poles 8.881784197001252e-16 jump 4.335043948975502e-13 curvature 2.2743231047604428e-14
+.SP2 corners with [3, 4, 5, 6, 7, 8] quadrilaterals
+.SP3 ball [0.001966559978467594, 0.0009734387964415299, 0.000254937959568072] [3.6229276594109163, 1.9313898143599655, 0.8961609660670399] order 1.9329440717119708
+.SP3 ring [0.011729251910108955, 0.0035122548521896416, 0.0011333519799761659] [5.227016646202654, 3.8657226916617495, 2.208189972145788] order 1.6318015498537795
+FSP3 ellipsoid [0.0037442553336302854, 0.0015821645771488574, 0.0005426558117237157] [4.011186554995583, 2.30871263669098, 1.2431645960679103] order 1.5437903366953936
+FSP4 83 faces, worst part of the size 9.930136612989092e-16
+.SP5 83 faces, worst part of the size 3.847130053950684e-05
+.SP6 [0.     0.0014 0.0009 0.0016 0.0009 0.     0.     0.0018 0.0011 0.    ]
+.SP7 cantilever patches 2786 within 0.2 mm 0.9998217707080158 within 0.1 mm 0.9897518157109121 rms 0.020511980714469018 worst 0.20274646881403116 jump 8.360219697775884 patches with a jump over 5 degrees 0.02297200287150036
+.SP7 bridge patches 3132 within 0.2 mm 0.9987450192953283 within 0.1 mm 0.9807046716656731 rms 0.030764260575744017 worst 0.5919646678070201 jump 12.105502975287944 patches with a jump over 5 degrees 0.034482758620689655
+.SP7 bracket patches 3102 within 0.2 mm 0.9937249254191955 within 0.1 mm 0.9676576483900833 rms 0.04370394975989039 worst 1.4219817901866127 jump 23.86302883748678 patches with a jump over 5 degrees 0.04609929078014184
+.SP7 stool patches 3134 within 0.2 mm 0.9980155448982967 within 0.1 mm 0.9895485364643625 rms 0.026484345635625586 worst 0.5002725271585112 jump 21.635758713752868 patches with a jump over 5 degrees 0.04977664326738992
+.SP7 crank patches 2272 within 0.2 mm 0.9992613869511695 within 0.1 mm 0.9913828477636438 rms 0.022318391525552306 worst 0.3154343611427678 jump 9.102039613637686 patches with a jump over 5 degrees 0.035211267605633804
+..
+=================================== FAILURES ===================================
+_______________________ test_sp3_patches_converge[ring] ________________________
+
+shape = 'ring'
+
+    @pytest.mark.parametrize("shape", ["ball", "ring", "ellipsoid"])
+    def test_sp3_patches_converge(shape: str) -> None:
+        axes = np.array([1.0, 0.8, 1.3])
+    
+        def phi(X: np.ndarray) -> np.ndarray:
+            if shape == "ball":
+                return np.asarray(np.linalg.norm(X, axis=1) - 1.0)
+            if shape == "ring":
+                return np.asarray(np.hypot(np.hypot(X[:, 0], X[:, 1]) - 1.0, X[:, 2]) - 0.45)
+            return np.asarray((X * X / axes ** 2).sum(axis=1) - 1.0) * 0.5
+    
+        def slope(X: np.ndarray) -> np.ndarray:
+            return np.stack([phi(X + 1e-5 * e) - phi(X - 1e-5 * e) for e in np.eye(3)], axis=1) / 2e-5
+    
+        def onto(X: np.ndarray) -> np.ndarray:
+            for _ in range(4):
+                G = slope(X)
+                X = X - (phi(X) / (G * G).sum(axis=1))[:, None] * G
+            return X
+        worst, jump = [], []
+        for h in (0.4, 0.2, 0.1):
+            s = evened(dual_surface(phi, [-1.7] * 3, [1.75] * 3, h), phi, 10)
+            f = fitted_net(s.V, s.Q, onto, lambda X: slope(X) / np.linalg.norm(slope(X), axis=1, keepdims=True), fair=1e-3)
+            worst.append(f.worst)
+            jump.append(f.jump)
+        print("SP3", shape, worst, jump, "order", math.log2(worst[1] / worst[2]))
+>       assert math.log2(worst[1] / worst[2]) >= 1.8 and jump[0] > jump[1] > jump[2]
+E       assert (1.6318015498537795 >= 1.8)
+E        +  where 1.6318015498537795 = <built-in function log2>((0.0035122548521896416 / 0.0011333519799761659))
+E        +    where <built-in function log2> = math.log2
+
+tests/toporlogy/test_cad_patches.py:119: AssertionError
+_____________________ test_sp3_patches_converge[ellipsoid] _____________________
+
+shape = 'ellipsoid'
+
+    @pytest.mark.parametrize("shape", ["ball", "ring", "ellipsoid"])
+    def test_sp3_patches_converge(shape: str) -> None:
+        axes = np.array([1.0, 0.8, 1.3])
+    
+        def phi(X: np.ndarray) -> np.ndarray:
+            if shape == "ball":
+                return np.asarray(np.linalg.norm(X, axis=1) - 1.0)
+            if shape == "ring":
+                return np.asarray(np.hypot(np.hypot(X[:, 0], X[:, 1]) - 1.0, X[:, 2]) - 0.45)
+            return np.asarray((X * X / axes ** 2).sum(axis=1) - 1.0) * 0.5
+    
+        def slope(X: np.ndarray) -> np.ndarray:
+            return np.stack([phi(X + 1e-5 * e) - phi(X - 1e-5 * e) for e in np.eye(3)], axis=1) / 2e-5
+    
+        def onto(X: np.ndarray) -> np.ndarray:
+            for _ in range(4):
+                G = slope(X)
+                X = X - (phi(X) / (G * G).sum(axis=1))[:, None] * G
+            return X
+        worst, jump = [], []
+        for h in (0.4, 0.2, 0.1):
+            s = evened(dual_surface(phi, [-1.7] * 3, [1.75] * 3, h), phi, 10)
+            f = fitted_net(s.V, s.Q, onto, lambda X: slope(X) / np.linalg.norm(slope(X), axis=1, keepdims=True), fair=1e-3)
+            worst.append(f.worst)
+            jump.append(f.jump)
+        print("SP3", shape, worst, jump, "order", math.log2(worst[1] / worst[2]))
+>       assert math.log2(worst[1] / worst[2]) >= 1.8 and jump[0] > jump[1] > jump[2]
+E       assert (1.5437903366953936 >= 1.8)
+E        +  where 1.5437903366953936 = <built-in function log2>((0.0015821645771488574 / 0.0005426558117237157))
+E        +    where <built-in function log2> = math.log2
+
+tests/toporlogy/test_cad_patches.py:119: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      8 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_cad_patches.py::test_sp3_patches_converge[ring]
+FAILED tests/toporlogy/test_cad_patches.py::test_sp3_patches_converge[ellipsoid]
+2 failed, 12 passed in 305.88s (0:05:05)

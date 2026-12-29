@@ -24,4 +24,60 @@ RB4 pad +z 1 area 96.0 drawn 96.0
 RB5 shaft 1 area 502.65482457436696 in the boss 502.6548245743669
 .RB6 FreeCAD cantilever 1 solid True 1.3658237874025758e-07 560 faces
 .RB6 FreeCAD bridge 1 solid True 1.8629438436335022e-07 757 faces
-.
+.RB6 FreeCAD bracket 1 solid True 5.938283353934537e-08 1701 faces
+.RB6 FreeCAD stool 1 solid True -4.788200835825762e-09 895 faces
+.RB6 FreeCAD crank 1 solid True -5.729409924271067e-08 477 faces
+.RB6 gmsh cantilever 21653 1.1089804863306796e-06
+RB6 Netgen cantilever 22498 -2.7604353525889636e-05
+.RB6 gmsh bridge 49502 5.221858147885783e-06
+meshed area = 0.0123308
+maximal area = 0.00444835
+GIVING UP
+meshed area = 0.0364387
+maximal area = 0.0072961
+GIVING UP
+RB6 Netgen bridge 68335 2.012580081034443e-05
+.RB6 gmsh bracket 106174 0.00010137931221998464
+RB6 Netgen bracket 73291 2.3290293485134228e-05
+.RB6 gmsh stool 41293 -2.535640719614207e-07
+RB6 Netgen stool 39093 1.8195522706987433e-05
+.RB6 gmsh crank 24779 1.0662689801987923e-05
+RB6 Netgen crank 18544 3.4898911618563844e-05
+..
+=================================== FAILURES ===================================
+______________________ test_rb3_rb4_rb5_designs[bracket] _______________________
+
+name = 'bracket'
+
+    @cad_test
+    @pytest.mark.parametrize("name", some)
+    def test_rb3_rb4_rb5_designs(name: str) -> None:
+        r, m = finished(name), rebuilt(name)
+        lo, hi = np.round(r.V.min(axis=0), 3), np.round(r.V.max(axis=0), 3)
+        true = counted_volume(r.implicit, lo, hi, 0.2)
+        areas = np.array([f.area for f in m.part.faces])
+        print("RB3", name, {k: v for k, v in m.report.items() if k != "surface"}, "volume against counting", m.part.volume / true - 1,
+              "faces below 0.1 mm2", int((areas < 0.1).sum()), sorted({f.code for f in examine(m.part)}))
+>       assert not _worst(m.part) and m.part.closed and len(m.part.solids) == 1 and m.report["same topology"]
+E       AssertionError: assert (not [] and False)
+E        +  where [] = _worst(CadPart(name='bracket', vertices=(BrepVertex(id=0, point=(54.122753343004696, 10.442256570055939, 12.564754626037303),...1700, 1)), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None))
+E        +    where CadPart(name='bracket', vertices=(BrepVertex(id=0, point=(54.122753343004696, 10.442256570055939, 12.564754626037303),...1700, 1)), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None) = Rebuilt(part=CadPart(name='bracket', vertices=(BrepVertex(id=0, point=(54.122753343004696, 10.442256570055939, 12.5647... and 8', '2.43: 1 bodies and None handles instead of 1 and 8', '2.187: 1 bodies and None handles instead of 1 and 8']}).part
+E        +  and   False = CadPart(name='bracket', vertices=(BrepVertex(id=0, point=(54.122753343004696, 10.442256570055939, 12.564754626037303),...1700, 1)), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None).closed
+E        +    where CadPart(name='bracket', vertices=(BrepVertex(id=0, point=(54.122753343004696, 10.442256570055939, 12.564754626037303),...1700, 1)), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None) = Rebuilt(part=CadPart(name='bracket', vertices=(BrepVertex(id=0, point=(54.122753343004696, 10.442256570055939, 12.5647... and 8', '2.43: 1 bodies and None handles instead of 1 and 8', '2.187: 1 bodies and None handles instead of 1 and 8']}).part
+
+tests/toporlogy/test_rebuild.py:103: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        17 passed, 1 FAILED
+freecad  VERIFIED      5 passed
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_rebuild.py::test_rb3_rb4_rb5_designs[bracket] - A...
+1 failed, 17 passed in 1987.91s (0:33:07)

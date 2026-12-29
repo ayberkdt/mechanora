@@ -218,7 +218,8 @@ def _without_loose_edges(K: Any, shape: Any) -> Any:
     """Where a cylinder touches a plane from inside, the kernel leaves the line of contact in the plane face as an edge
     that is no border of anything."""
     border = (K.TopAbs_Orientation.TopAbs_FORWARD, K.TopAbs_Orientation.TopAbs_REVERSED)
-    used, loose = [], []
+    used: list[Any] = []
+    loose: list[Any] = []
     faces = K.TopExp_Explorer(shape, K.TopAbs_ShapeEnum.TopAbs_FACE)
     while faces.More():
         edges = K.TopExp_Explorer(faces.Current().Oriented(border[0]), K.TopAbs_ShapeEnum.TopAbs_EDGE)

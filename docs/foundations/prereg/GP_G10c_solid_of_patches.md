@@ -35,3 +35,10 @@ A bore whose axis is not that of the drawing. A solid that another program refus
 ## What the tests can show
 
 That the solid is one, that it has the drawing's faces and the design's volume. What it does under load is the matter of GP_G10d.
+
+## After the first run
+
+`docs/olcumler/GP_G10c_ilk_kosu.txt`: 1 failed, 17 passed (33 minutes). All limits are met but for one design:
+
+- **RB3, bracket.** The upper boss touches the envelope from inside along a line, and the kernel leaves this line in the plane face as an edge that borders nothing. The solid was right but did not count as closed, and the size was made smaller four times for nothing. `with_exact_faces` takes such edges out now.
+

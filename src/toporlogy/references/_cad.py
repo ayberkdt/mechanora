@@ -81,7 +81,7 @@ REFERENCES: tuple[Reference, ...] = (
               read="not read"),
     Reference("wenger_2013", "R. Wenger", 2013, "Isosurfaces: geometry, topology, and algorithms",
               "A K Peters/CRC Press",
-              note="dual surfaces without edges of four quadrilaterals: the undecided face between two cells is decided "
+              note="dual surfaces without edges of four quadrilaterals: an undecided face is decided "
                    "the other way; from memory, checked by counting",
               read="not read"),
     Reference("nielson_hamann_1991", "G. M. Nielson, B. Hamann", 1991, "The asymptotic decider: resolving the "

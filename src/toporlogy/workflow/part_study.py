@@ -1,0 +1,255 @@
+"""The dimensions of a CAD part as the variables of an optimization
+(``docs/foundations/prereg/GP_G11c_parts_by_dimensions.md``).
+
+    duty = Duty(held=("root",), cases={"pull": (("bore", (0.0, 0.0, -900.0)),)}, material=aluminium)
+    s = PartStudy(design, duty, size=4.0, limits={"stress": 120.0, "frequency": 90.0})
+    r = s.run({"thickness": 6.0})
+    r.values, r.part, r.checked, r.history
+
+The least mass of a part under limits: ``stress`` (von Mises, without the cells beside supports and loads),
+``compliance`` (sum over the cases), ``frequency`` (none below), ``buckling`` (no factor below, one per case).
+
+**A round.** The part is drawn and meshed. :func:`~toporlogy.workflow.cad_motion.motions` tells how its nodes move with
+each dimension, and a :func:`~toporlogy.optimization.shape.shape_study` with GCMMA takes a few steps on this mesh,
+within a range that is the *trust*. The part is drawn with what came out, meshed again, once with finer cells, and
+calculated. If the mass fell without a limit being broken, or the largest violation fell, the round is taken and the
+trust grows; otherwise it is taken back and the trust is halved. So no number is believed that comes from a mesh that
+was pulled along. What a coarse mesh or a p-norm gets wrong is corrected in the next round by the ratio of the two, and
+what the last round promised and did not keep makes its limits narrower.
+
+**What can go wrong is an answer.** Values that give no part, a part whose faces change within a step, a mesh that
+cannot be made: the round is taken back, and the reason stands in the history.
+"""
+from __future__ import annotations
+
+import time
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from toporlogy.cad.model import CadPart
+from toporlogy.cad.parameters import CadDesign, DesignHistory, Made
+from toporlogy.fem.mesh.model import ElasticModel, ModelSolution
+from toporlogy.fem.mesh.planar import MeshingError
+from toporlogy.fem.mesh.recovery import recover_stress
+from toporlogy.fem.mesh.stability import buckling
+from toporlogy.optimization.local import Aggregated
+from toporlogy.optimization.responses import Compliance, Response
+from toporlogy.optimization.shape import ShapeModel, ShapeStress, ShapeVolume, shape_study
+from toporlogy.optimization.shape_modes import ShapeBuckling, ShapeFrequency
+from toporlogy.optimization.study import Constraint, Study
+from toporlogy.optimizers.gcmma import GCMMA
+from toporlogy.workflow.cad_motion import TopologyChanged, motions
+from toporlogy.workflow.meshing import PartMesh, mesh_part
+from toporlogy.workflow.reshape import Duty
+
+__all__ = ["PartResult", "PartStudy", "PartValues"]
+
+LIMITS = ("stress", "compliance", "frequency", "buckling")
+
+
+@dataclass(frozen=True, eq=False)
+class PartValues:
+    """What a part does: ``mass``; ``used``: for every limit how much of it is used up, 1 at the limit; the numbers
+    themselves in ``numbers``."""
+
+    mass: float
+    used: dict[str, float]
+    numbers: dict[str, float]
+    solution: ModelSolution
+
+    @property
+    def worst(self) -> float:
+        return max(self.used.values(), default=0.0)
+
+
+@dataclass(frozen=True, eq=False)
+class PartResult:
+    """``values`` and ``part`` of the best design; ``checked``: on the finer mesh; ``history``: every part that was
+    asked for with its results; ``rounds``; ``why`` it ended."""
+
+    values: dict[str, float]
+    part: CadPart
+    checked: PartValues
+    history: DesignHistory
+    rounds: int
+    why: str
+    seconds: float
+
+
+class PartStudy:
+    """``size`` of the cells of the study; the check uses ``finer`` times this. ``quiet``: names of regions whose
+    neighbourhood (one and a half cells) says nothing about the stress, besides those that are held or loaded."""
+
+    def __init__(self, design: CadDesign, duty: Duty, size: float, limits: Mapping[str, float], finer: float = 0.6,
+                 quiet: tuple[str, ...] = (), power: float = 12.0, element: str = "T10",
+                 mesh: Callable[[CadPart, float], PartMesh] | None = None, path: Path | None = None) -> None:
+        if not limits or set(limits) - set(LIMITS) or not all(v > 0.0 for v in limits.values()):
+            raise ValueError(f"limits: positive numbers for some of {', '.join(LIMITS)}")
+        if not 0.0 < finer <= 1.0:
+            raise ValueError("finer: a part of the size, at most 1")
+        self.design, self.duty, self.limits = design, duty, dict(limits)
+        self.size, self.finer = float(size), float(finer)
+        self.quiet, self.power = tuple(dict.fromkeys([*duty.regions, *quiet])), float(power)
+        self._mesh = mesh or (lambda part, h: mesh_part(part, h, element))
+        self.history = DesignHistory(getattr(design, "name", type(design).__name__), path=path)
+
+    # ------------------------------------------------------------------------------------------ one part
+    def model_of(self, pm: PartMesh) -> ElasticModel:
+        m = ElasticModel(pm.mesh, self.duty.material)
+        for r in self.duty.held:
+            m.fix(self._on(pm, r))
+        for case, loads in self.duty.cases.items():
+            for r, force in loads:
+                m.force(self._on(pm, r), force, case=case)
+        return m
+
+    def _on(self, pm: PartMesh, region: str) -> np.ndarray:
+        faces = pm.part.faces_called(region)
+        if not faces:
+            raise ValueError(f"{pm.part.name} has no face called {region!r}")
+        return np.concatenate([pm.mesh.facet_sets[f"face {f}"] for f in faces])
+
+    def cells_of_interest(self, pm: PartMesh, size: float) -> np.ndarray:
+        """Cells away from supports and loads, where the stress of the model has no limit."""
+        from scipy.spatial import cKDTree
+        near = np.unique(np.concatenate([pm.mesh.facet_nodes(self._on(pm, r)).ravel() for r in self.quiet]))
+        d = cKDTree(pm.mesh.points[near]).query(pm.mesh.points[pm.mesh.cells[:, :4]].reshape(-1, 3))[0].reshape(-1, 4)
+        return np.flatnonzero(d.min(axis=1) > 1.5 * size)
+
+    def judge(self, part: CadPart, size: float | None = None) -> PartValues:
+        """The part on a mesh of its own."""
+        h = self.size * self.finer if size is None else float(size)
+        pm = self._mesh(part, h)
+        m = self.model_of(pm)
+        s = m.solve()
+        numbers: dict[str, float] = {}
+        used: dict[str, float] = {}
+        rho = np.array([q.rho for q in m.materials])[m.material_of]
+        mass = float(rho @ m.problem.geom.dV.sum(axis=1))
+        cases = list(self.duty.cases)
+        for k, limit in self.limits.items():
+            if k == "stress":
+                at = self.cells_of_interest(pm, self.size)
+                numbers[k] = max(float(recover_stress(s, c).von_mises()[at].max()) for c in cases)
+                used[k] = numbers[k] / limit
+            elif k == "compliance":
+                numbers[k] = float(sum(s.F[:, i] @ s.U[:, i] for i in range(len(cases))))
+                used[k] = numbers[k] / limit
+            elif k == "frequency":
+                numbers[k] = float(m.modes(1)[0][0])
+                used[k] = (limit / numbers[k]) ** 2
+            else:
+                numbers[k] = min(float(buckling(s, c, 1).factors[0]) for c in cases)
+                used[k] = limit / numbers[k]
+        return PartValues(mass, used, numbers, s)
+
+    # ------------------------------------------------------------------------------------------ one round
+    def step(self, made: Made, seen: PartValues, trust: Mapping[str, float], inner: int,
+             tight: Mapping[str, float] | None = None) -> tuple[dict[str, float], dict[str, float]]:
+        """New values after a few steps on one mesh, and how much of every limit they should use. What this mesh and a
+        p-norm say about ``made`` is compared with what was ``seen`` of it on a finer one, and the limits of these steps
+        are set by the ratio; ``tight``: by how much the last promise was wrong."""
+        pm = self._mesh(made.part(), self.size)
+        free = {p.name: p for p in self.design.parameters if p.driven_by is None and not p.whole and p.lower < p.upper}
+        lower = {k: max(p.lower - made.values[k], -trust[k]) for k, p in free.items()}
+        upper = {k: min(p.upper - made.values[k], trust[k]) for k, p in free.items()}
+        names = [k for k in free if upper[k] - lower[k] > 1e-9 * max(trust[k], 1e-300)]
+        ways = motions(self.design, made, pm, names, check=False)
+        m = self.model_of(pm)
+        cases, F = m.loads()
+        rho = np.array([q.rho for q in m.materials])[m.material_of]
+        fixed = np.unique(np.concatenate([(3 * m.nodes(self._on(pm, r))[:, None] + np.arange(3)).ravel()
+                                          for r in self.duty.held]))
+        shape = ShapeModel(pm.mesh, m.problem.D, fixed, ways.fields, [lower[k] for k in names],
+                           [upper[k] for k in names], least_quality=0.02)
+        found: list[tuple[str, Response]] = []
+        for k, limit in self.limits.items():
+            if k == "stress":
+                field_ = ShapeStress(limit, self.cells_of_interest(pm, self.size))
+                found.append((k, Aggregated(field_, "pnorm", self.power, weighted=True, name=k)))
+            elif k == "compliance":
+                found.append((k, Compliance(np.full(len(cases), 1.0 / limit))))
+            elif k == "frequency":
+                found.append((k, ShapeFrequency(limit, rho, 3)))
+            else:
+                found += [(k, ShapeBuckling(limit, i)) for i in range(len(cases))]
+        x0 = np.array([-lower[k] / (upper[k] - lower[k]) for k in names])
+
+        def study(most: Mapping[str, float]) -> Study:
+            return shape_study(shape, F, ShapeVolume(rho), [Constraint(r, most[k], name=f"{k} {i}") for i, (k, r) in
+                                                         enumerate(found)], GCMMA(max_inner=6))
+        def of(g: np.ndarray, most: Mapping[str, float]) -> dict[str, float]:
+            return {k: max(most[k] * (1.0 + float(v)) for (q, _), v in zip(found, g, strict=True) if q == k)
+                    for k in self.limits}
+        plain = dict.fromkeys(self.limits, 1.0)
+        own = of(study(plain).evaluate(x0, gradients=False).g, plain)
+        ratio = {k: seen.used[k] / own[k] for k in self.limits}
+        most = {k: 1.0 / (ratio[k] * float((tight or {}).get(k, 1.0))) for k in self.limits}
+        last = study(most)
+        got = last.run(x0, max_iter=inner, tol=1e-3, feasibility_tol=1e-3)
+        x = np.asarray(got.x)
+        end = of(last.evaluate(x, gradients=False).g, most)
+        return ({**made.values, **{k: made.values[k] + lower[k] + float(x[i]) * (upper[k] - lower[k])
+                                   for i, k in enumerate(names)}}, {k: end[k] * ratio[k] for k in self.limits})
+
+    # ------------------------------------------------------------------------------------------ all rounds
+    def run(self, start: Mapping[str, float] | None = None, rounds: int = 12, inner: int = 6, trust: float = 0.15,
+            enough: float = 2e-3, slack: float = 1e-3, tell: Callable[[dict[str, Any]], None] | None = None
+            ) -> PartResult:
+        """``trust``: how far a value may move in the first round, as a part of its range (of its value if it has no
+        bounds). Ends when two rounds in a row change the mass by less than ``enough``, when the trust is used up, or
+        after ``rounds``. ``slack``: how much a limit may be exceeded."""
+        t = time.perf_counter()
+        made = self.design.make(start)
+        if not made.ok:
+            self.history.add(made)
+            raise ValueError(f"the first design gives no part: {'; '.join(made.why)}")
+        best, now = made, self.judge(made.part())
+        self._keep(made, now, 0, True, tell)
+        range_ = {p.name: (p.upper - p.lower) if np.isfinite(p.upper - p.lower) else abs(p.value) or 1.0
+                  for p in self.design.parameters if p.driven_by is None}
+        share, still, why, k = float(trust), 0, "all rounds are done", 0
+        tight: dict[str, float] = {}
+        for k in range(1, rounds + 1):
+            reason = ""
+            said: dict[str, float] = {}
+            try:
+                values, said = self.step(best, now, {n: share * r for n, r in range_.items()}, inner, tight)
+                trial = self.design.make(values)
+                seen = self.judge(trial.part()) if trial.ok else None
+                if not trial.ok:
+                    reason = "; ".join(trial.why)
+            except (TopologyChanged, MeshingError, RuntimeError) as e:
+                trial, seen, reason = best, None, f"{type(e).__name__}: {e}"
+            good = seen is not None and (seen.mass < now.mass * (1.0 - 1e-6) and seen.worst <= 1.0 + slack
+                                         or now.worst > 1.0 + slack and seen.worst < now.worst)
+            self._keep(trial, seen, k, good, tell, reason, share)
+            if seen is not None:                                      # what was promised and what came of it
+                tight = {q: float(np.clip(seen.used[q] / v, 0.7, 1.5)) for q, v in said.items() if v > 0.0}
+            if good and seen is not None:
+                small = abs(seen.mass / now.mass - 1.0) < enough and seen.worst <= 1.0 + slack
+                best, now, share = trial, seen, min(1.6 * share, 0.5)
+                still = still + 1 if small else 0
+                if still == 2:
+                    why = "the mass does not change any more"
+                    break
+            else:
+                share *= 0.5
+                if share < 2e-3:
+                    why = "no step helps any more"
+                    break
+        return PartResult(best.values, best.part(), now, self.history, k, why, time.perf_counter() - t)
+
+    def _keep(self, made: Made, v: PartValues | None, k: int, taken: bool, tell: Callable[[dict[str, Any]],
+                                                                                          None] | None,
+              reason: str = "", share: float = 0.0) -> None:
+        more = {} if v is None else {"mass": v.mass, **v.numbers, **{f"used {q}": u for q, u in v.used.items()}}
+        row = self.history.add(made, round=k, taken=str(taken), trust=share, reason=reason, **more)
+        if tell:
+            tell(row)
+
+

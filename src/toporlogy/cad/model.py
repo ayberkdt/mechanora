@@ -348,6 +348,11 @@ class CadPart:
             raise ValueError(f"no such faces: {bad}" if bad else "a name is given twice")
         return replace(self, faces=tuple(replace(f, name=names.get(f.id, f.name)) for f in self.faces))
 
+    def faces_called(self, name: str) -> tuple[int, ...]:
+        """The faces with a name, or with the name and a number, "top (1)", "top (2)", where one came out in pieces."""
+        return tuple(f.id for f in self.faces if f.name is not None and (
+            f.name == name or f.name[:len(name) + 2] == f"{name} (" and f.name[-1] == ")"))
+
     def face(self, name: str | int) -> BrepFace:
         if isinstance(name, int):
             return self.faces[name]
