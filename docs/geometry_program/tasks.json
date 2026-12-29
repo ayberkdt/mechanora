@@ -2223,15 +2223,44 @@
    "missing": "Large results by pieces, frequencies, modes, complex and internal values, faces of the geometry",
    "do": "HDF5 with chunks and lazy reading",
    "accept": "A result larger than the memory that is allowed is written and read by pieces; every field knows its model, mesh and unit",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G13a_result_store"
+   ],
+   "code": [
+    "exchange/result_store.py:ResultWriter",
+    "exchange/result_store.py:ResultFile",
+    "exchange/result_store.py:Origin",
+    "execution/stored_results.py:store_outcome"
+   ],
+   "tests": [
+    "test_result_store.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "exchange.result_store holds fields at nodes, cells, points of integration, CAD faces, parts and the model over times, frequencies, modes, factors and load cases, real or complex, in chunks of an HDF5 file; it is written and read by pieces. Every field knows its mesh, unit and steps, the file its model, geometry, material, solver, assumptions, warnings and status. An .xdmf points into it for ParaView, and analysis files write it with output: {store: true}.",
+   "limits": [
+    "ParaView and the FEM workbench of FreeCAD were not at hand: NOT VERIFIED",
+    "One writer at a time; no writing from several processes",
+    "Digests tell models apart, they do not protect against deceit"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_result_store.py",
+     "what": "what is written comes back bit by bit, within a memory smaller than the field"
+    },
+    {
+     "level": 2,
+     "test": "test_result_store.py",
+     "what": "VTK reads the same numbers from the same file"
+    },
+    {
+     "level": 3,
+     "test": "test_result_store.py",
+     "what": "the virtual work of the stored stresses is the load"
+    }
+   ]
   },
   {
    "id": "G14.1",

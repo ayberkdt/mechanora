@@ -1,0 +1,31 @@
+# GP_G14b — A CAD part from its drawing to its numbers, with all that was done on the way
+
+## Need
+
+The programme asks that every study records the hash of the CAD file, dimensions, repairs, features, what was left out, sizes and quality of the mesh, material, loads and where they are, solver, results and checks, and that a change of the drawing shows which of them are no longer true.
+
+## Method
+
+`workflow.part_thread` builds the usual chain of the functions that are there (`read_cad`, `examine`, `remember`, `repair`, `find_features`, `simplify`, `find_again`, `mesh_part`, `ElasticModel`, `recover_stress`) as a `Thread` of 14 steps.
+
+## Known before this commit
+
+One run on the hanger.
+
+## Checks
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| PT1 | a STEP file of a part with holes, small fillets and a divided face; ten changes: size, load, modulus, number of modes, limit for small features, repairs, a dimension in the file, places of the roles, element, the text of one module of the library: steps that are not true against those that follow in the graph; report and answers after the change against a fresh run in an empty store | the same sets; the same digests | the accept of G14.1 and G14.2 |
+| PT2 | the file written again by the kernel at another time | the step `part` runs, nothing behind it | the header of a STEP file has a date |
+| PT3 | time of the ten changes with and without the store, on one machine | measured; less than 70 % | it is worth it |
+| PT4 | the record: everything that the programme lists for a study that this chain has; readable as JSON; digests of two runs in two folders equal | all there; equal | reproducible |
+| PT5 | a dimension so that a face with a load is gone; a point for a role between two faces | `FacesLost` with the name of the role, nothing calculated behind it | no load on another face |
+
+## Falsifiers
+
+A report that is not that of a fresh run.
+
+## What the tests can show
+
+One kind of chain on parts of this repository; other steps can be added by whoever uses it.

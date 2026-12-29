@@ -3728,6 +3728,41 @@
    "backend": "vtk",
    "covers": "GP_G9d FL2: VTK'nin hücre hacimleri",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_result_store.py",
+   "site": "h5py = pytest.importorskip(\"h5py\")",
+   "backend": "h5py",
+   "covers": "GP_G13a: sonuç deposu HDF5 ister",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_result_store.py",
+   "site": "xdmf = pytest.importorskip(\"vtkmodules.vtkIOXdmf2\")",
+   "backend": "vtk",
+   "covers": "GP_G13a RS3: dizinin VTK ile okunması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_result_store.py",
+   "site": "pytest.importorskip(\"gmsh\")",
+   "backend": "gmsh",
+   "covers": "GP_G13a RS5: CAD parçasının ağı",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_result_store.py",
+   "site": "@pytest.mark.skipif(sys.platform != \"linux\", reason=\"the limit of the memory is that of Linux\")",
+   "backend": "linux",
+   "covers": "GP_G13a RS2: bellek sınırı Linux'un setrlimit çağrısıyla konur",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_result_store.py",
+   "site": "@pytest.mark.skipif(sys.platform == \"win32\", reason=\"kills a process by a signal\")",
+   "backend": "posix",
+   "covers": "GP_G13a RS4: süreç sinyalle öldürülür",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }

@@ -1,0 +1,24 @@
+RS1 72 fields
+.RS2 whole: 2 MemoryError. Reduce the program's memory use. If the program was reading an untrusted file, the file may be malformed. pieces: start 654.49984; size 1.89634444; history True; part True; extreme True; peak 679.759872;  
+.RS3 read 3 kinds
+..RS4 killed: opened, ['the writing was not finished']
+.RS5 pull through the root [-6.00000000e+03  9.02744546e-12 -2.27373675e-11] load (6000.0, 0.0, 0.0) rest 2.540908485621931e-10
+RS5 side through the root [ 1.35557343e-10 -9.00000000e+02 -1.20845556e-11] load (0.0, 900.0, 0.0) rest 7.079784774982012e-10
+...RS8 plane ok
+RS8 solid ok
+RS8 metal ok
+RS8 modes ok
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      1 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+9 passed in 24.66s

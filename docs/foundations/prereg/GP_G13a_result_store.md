@@ -48,3 +48,8 @@ That numbers come back, with their origin. The digests tell models apart; they a
 * **RS2**: on this machine a process that asks for too much is stopped and gets no error, so the whole array is asked for in a process of its own.
 * **RS5**: the force through the held face was first estimated from the mean stresses of the cells beside it: 1.8 % off for the pull and 5.1 % for the side load, more than the limit, at a clamped face where the stress is singular. The test takes the virtual work of the stresses in the file now, which is what the force at a node is; it gives the load to 2e-14. The limit stays 3 %.
 
+## Result
+
+**Second run (`docs/olcumler/GP_G13a_ikinci_kosu.txt`): 9 passed.** All limits are met. 72 fields of all places and kinds come back bit by bit. A field of 1.90 GB was written and read by a process that had taken 654 MB for its imports (torch comes with the package) and grew by 25 MB; the same process is stopped when it asks for the whole field at once. Its largest memory was 680 MB, below the limit of 700; since the start depends on the build of torch, the test holds the growth below 350 MB and the whole below half of the file. VTK reads the index of the file with three kinds of cells, tensors and complex values bit by bit. A mesh with one coordinate changed by one unit in the last place, a field put on another mesh, and files whose writer was stopped or killed are named by `check()`.
+
+**Not verified:** ParaView itself and the FEM workbench of FreeCAD (the build here has no module `Fem`); both read `.vtu`, which VTK reads here.

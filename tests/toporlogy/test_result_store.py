@@ -112,7 +112,8 @@ def test_rs2_larger_than_the_memory(tmp_path: Path) -> None:
     assert whole.returncode != 0 and "fits" not in whole.stdout and "allocate" in whole.stderr
     said = dict(line.rsplit(" ", 1) for line in p.stdout.splitlines())
     assert p.returncode == 0 and float(said["size"]) > 1.5
-    assert said["history"] == said["part"] == said["extreme"] == "True" and float(said["peak"]) < 700.0
+    assert said["history"] == said["part"] == said["extreme"] == "True"
+    assert float(said["peak"]) - float(said["start"]) < 350.0 and float(said["peak"]) < 1e3 * float(said["size"]) / 2     # see the record
 
 
 def test_rs3_vtk_reads_the_index(tmp_path: Path) -> None:
