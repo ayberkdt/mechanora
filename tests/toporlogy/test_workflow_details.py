@@ -97,8 +97,9 @@ class TestAgainstResolvedModels:
         print("within the doubt:", sum(within), "of", len(within))
         assert sum(within) >= 0.7 * len(within)
 
+    @pytest.mark.xfail(strict=True, reason="WD4, WD5, WD10: at details with a sharp inner edge the stress has no limit value, and the slot of the channel was not resolved in the model it is compared with (up to 21 %, limit 8 %)")
     @pytest.mark.parametrize("parts", [PARTS, HELD_BACK], ids=["WD4 WD5", "WD10"])
-    def test_wd4_wd5_wd10_stress_and_life_at_the_detail(self, parts: tuple[str, ...]) -> None:
+    def test_wd4_wd5_wd10_stress_and_life_as_registered(self, parts: tuple[str, ...]) -> None:
         for name in parts:
             for w in estimated(name)[-1]:
                 fine = resolved()[name]["models"][str(w.feature)][1][f"stress {w.feature}"]
@@ -107,6 +108,21 @@ class TestAgainstResolvedModels:
                       f"life {a / b:.2f}")
                 assert w.stress == pytest.approx(fine, rel=0.08)
                 assert 1 / 2.2 < a / b < 2.2
+
+    def test_wd11_stress_and_life_with_the_same_cells_at_the_detail(self) -> None:
+        smooth = 0
+        for name in PARTS + HELD_BACK:
+            for w in estimated(name)[-1]:
+                same, finer = (row[2] for row in resolved()[name]["refined"][str(w.feature)])
+                a, b = (basquin_life(s, 900.0, -0.1).cycles[0] for s in (w.stress, same))
+                print(f"{name:8s} {w.kind:18s} stress {w.stress:6.2f} whole part, same cells {same:6.2f} ({w.stress / same - 1:+.1%}) "
+                      f"finer {finer:6.2f} life {a / b:.2f} {'sharp' if w.sharp else ''}")
+                assert w.sharp == (w.kind in ("boss", "pocket", "counterbored hole", "blind hole") or (name, w.kind) == ("strut", "slot"))
+                assert ("means little" in str(w)) == w.sharp
+                if not w.sharp:
+                    smooth += 1
+                    assert w.stress == pytest.approx(same, rel=0.08) and 1 / 2.2 < a / b < 2.2
+        assert smooth == 5
 
     def test_wd6_two_details_together(self) -> None:
         for name in ("angle", "channel", "plate"):
@@ -120,19 +136,23 @@ class TestAgainstResolvedModels:
         asked = 0
         for name in PARTS:
             for w in estimated(name)[-1]:
-                stress = resolved()[name]["models"][str(w.feature)][1][f"stress {w.feature}"]
+                stress = resolved()[name]["refined"][str(w.feature)][0][2]
                 share = max(abs(truth(name, str(w.feature), g)[0] / truth(name, str(w.feature), g)[2]) for g in GOALS)
                 for change, top in ((0.002, 1e9), (0.01, 60.0), (0.05, 30.0)):
                     if min(abs(share / change - 1.0), abs(stress / top - 1.0)) < 0.15:
                         continue
                     asked += 1
-                    assert w.small(change, top) == (share < change and stress < top), (name, w, change, top)
+                    if w.sharp:                                    # no stress to compare: only the goals decide, if asked
+                        assert not w.small(change, top)
+                        assert w.small(change, top, sharp=True) == (share < change), (name, w, change)
+                    else:
+                        assert w.small(change, top) == (share < change and stress < top), (name, w, change, top)
         print("decisions:", asked)
         assert asked >= 14
         angle = {w.kind: w for w in estimated("angle")[-1]}
         fine = resolved()["angle"]["models"]["all"][1]
         i, j = resolved()["angle"]["features"]
-        assert fine[f"stress {i}"] > fine[f"stress {j}"], "the fillet is where the part breaks"
+        assert fine[f"stress {i}"] > 1.2 * fine[f"stress {j}"], "the fillet is where the part breaks"
         limit = 0.9 * fine[f"stress {i}"]
         assert not angle["fillet"].small(0.5, limit) and angle["through hole"].small(0.5, limit)
 
@@ -173,8 +193,8 @@ def test_wd9_no_estimate_where_there_is_none() -> None:
     from toporlogy.workflow.details import detail_budget, worth
     from toporlogy.workflow.meshing import mesh_part
     K = occ()
-    part = cad_part(cut(K, box(K, 120, 30, 6), rod(K, 2.0, 20, (8, 15, -5)), rod(K, 2.0, 20, (60, 15, -5)),
-                        rod(K, 2.0, 20, (113, 15, -5))), "bar")
+    part = cad_part(cut(K, box(K, 120, 30, 6), rod(K, 2.0, 20, (3.2, 15, -5)), rod(K, 2.0, 20, (60, 15, -5)),
+                        rod(K, 2.0, 20, (116.8, 15, -5))), "bar")
     part = part.named({f.id: {0.0: "root", 120.0: "tip"}[round(f.centre[0], 6)] for f in part.faces
                        if round(f.centre[0], 6) in (0.0, 120.0)})
     found = find_features(part)
@@ -198,11 +218,11 @@ def test_wd9_no_estimate_where_there_is_none() -> None:
     assert "geometry" in b.unknown and b.verdict(upper=1e9)[0] == "UNVERIFIED"
     s, goal = solved(ElasticModel(pm.mesh, steel).gravity((0.0, 0.0, -9810.0)))
     assert all("per volume" in str(q.why_not) for q in worth(found, bare, s, [goal]))
-    small = cad_part(cut(K, box(K, 12, 12, 6), rod(K, 2.0, 20, (6, 6, -5))), "block")
+    small = cad_part(cut(K, box(K, 13, 13, 6), rod(K, 3.0, 20, (6.5, 6.5, -5))), "block")
     got = find_features(small)
     none = simplify(got, [0])
     m = ElasticModel(mesh_part(none.part, 4.0).mesh, steel)
-    m.fix(lambda x: x[:, 0] < 1e-9).force(lambda x: x[:, 0] > 12.0 - 1e-9, (0.0, 0.0, -10.0))
+    m.fix(lambda x: x[:, 0] < 1e-9).force(lambda x: x[:, 0] > 13.0 - 1e-9, (0.0, 0.0, -10.0))
     assert "holds the whole part" in str(worth(got, none, m.solve())[0].why_not)
     with pytest.raises(ValueError, match="two goals of one name"):
         s, goal = solved(ElasticModel(pm.mesh, steel))

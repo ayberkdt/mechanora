@@ -69,3 +69,27 @@ The four parts of the checks were seen by the first run (their failures, not the
 | WD10 | the two held-back parts, 16 pairs and four stresses | as WD2, WD4, WD5 | the same question, asked once |
 
 WD1 now covers the first estimate only, because the second one of the first form is gone.
+
+## Result
+
+**Second run (`docs/olcumler/GP_G5b_ikinci_kosu.txt`): 8 passed, 1 failed, and the two rows of WD4 and WD5 missed as registered.** The one failure was an expectation of WD9: a hole 6 mm from the support has an estimate now, because the block shrinks; the holes of the test were moved to where no block fits (1.2 mm).
+
+**WD2: all 28 pairs within the limit.** For ten of eleven details the error is 0 to 5 % of the change for changes above 0.2 % of the value: the pocket +12.62 % against +12.56 %, the hole in the tube +3.678 % against +3.678 %. The exception is the fillet of the angle, −3.6 % against −4.3 % (deflection) and +3.8 % against +4.4 % (buckling): the bare part has a sharp inner corner there, and its own coarse mesh misses 1.4 % of the deflection. The estimate starts from that mesh. The first estimate, without the exchange, was off by up to 24 % of the change (pocket).
+
+**WD10, the two held-back parts: all 16 pairs within the limit**, 14 of them to 5 % of the change, the boss on the half ring to 12 %.
+
+**WD3**: 25 of 28 pairs within the doubt. The three others are those of the fillet, whose error lies in the mesh of the bare part; the doubt does not see it.
+
+**WD4 and WD5 missed**, as registered, for five of eleven details (up to +21 %). Two reasons, found afterwards: a pocket, a boss, a blind hole and a counterbore with sharp inner edges have no largest elastic stress, every finer mesh gives more; and the slot of the channel had 4 cells for a quarter of its circle but only 2.5 through its wall in the model that was called resolved: 7.53 MPa there, 8.54 with finer cells, 8.54 by the estimate. The two rows stay as expected failures. Added after the run:
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| WD11 | the stress at each detail without a sharp inner edge against the whole part with the same cells at the detail; the life as WD5 | 8 %, a factor of 2.2 | as WD4, but the same question to both sides |
+
+It passed: 0 to 1.6 % for the five. For those with sharp edges the numbers of both sides are printed (0 to 11 %), and the answer says that they mean little.
+
+WD6: sums of two details within 1 to 4 % of the change (channel, plate), 18 % for the angle, for the reason above. WD7: 16 decisions, all as the resolved models would have them; for a detail with a sharp inner edge the criterion refuses unless the caller says that its stress shall not count. The fillet of the angle, where the part breaks, is kept at any limit on the deflection. WD8: on 483 cells the geometry was put at 4.1e-3 mm (truth 5.5e-3), the mesh at 5.7e-3 mm (truth 4.0e-3); the two have opposite signs, so the sum of sizes, 9.8e-3 mm, is six times the true error of 1.6e-3 mm: a budget of sizes is an upper value.
+
+**Cost**: 8 to 50 s for a detail and four goals on two cores, against 60 to 160 s for one resolved model of the whole part with four goals. For one detail and one goal a new mesh of the part is not slower; the gain lies in many details on one solution of the bare part, and in the statement of the doubt.
+
+**What it does not do.** Details at which loads or supports act; weight; several materials; plasticity and contact; details nearer to each other than their size (each is looked at alone).

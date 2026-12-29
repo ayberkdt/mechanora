@@ -200,7 +200,9 @@
     "1": [
      "test_cad_freecad.py: volumes of 32 random designs of eight documents against closed forms to 1e-9; seven planted failures"
     ],
-    "2": [],
+    "2": [
+     "test_cad_freecad.py: twelve random designs recomputed by FreeCAD and drawn again by us from the same numbers: volume, area, principal moments and box to 1e-9"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -225,22 +227,30 @@
   },
   "G3.4": {
    "title": "A workbench in FreeCAD",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
+    "1": [
+     "test_freecad_workbench.py: two blocks under pressure against p L/E; a cantilever against a beam"
+    ],
     "2": [],
     "3": [],
-    "4": [],
+    "4": [
+     "test_freecad_workbench.py: the study solved by CalculiX: 2.5e-8 with the same integration points"
+    ],
     "5": [],
     "6": []
    }
   },
   "G3.5": {
    "title": "Exchange in both directions",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_cad_freecad.py: assemblies written for FreeCAD and opened again: places and measures to 1e-9"
+    ],
+    "2": [
+     "test_freecad_workbench.py: the analysis file made inside FreeCAD and the one read from the archive are equal to 1e-12; after a change of the drawing supports and loads are on the right faces"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -365,11 +375,17 @@
   },
   "G5.2": {
    "title": "Leaving details out",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
-    "3": [],
+    "1": [
+     "test_cad_healing.py: 712 features of 60 random plates: the volume of the bare plate to 1e-9; ring with a radial hole and a boss against an integral"
+    ],
+    "2": [
+     "test_cad_healing.py: gmsh reads and meshes the parts that are left"
+    ],
+    "3": [
+     "test_workflow_details.py: 16 decisions as resolved models would have them"
+    ],
     "4": [],
     "5": [],
     "6": []
@@ -377,11 +393,15 @@
   },
   "G5.3": {
    "title": "What a detail is worth: a budget of errors",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
+    "1": [
+     "test_workflow_details.py: the first estimate is never above the truth for the work of the loads, proved and tried on 400 matrices"
+    ],
     "2": [],
-    "3": [],
+    "3": [
+     "test_workflow_details.py: 44 changes against resolved models, 16 of them on held-back parts"
+    ],
     "4": [],
     "5": [],
     "6": []

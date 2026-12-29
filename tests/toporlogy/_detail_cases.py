@@ -151,10 +151,35 @@ def resolve(name: str, shares: tuple[float, ...] = (1.45, 1.0)) -> dict[str, Any
     return out
 
 
+def refine(name: str, shares: tuple[float, ...] = (4.0, 5.6)) -> dict[str, Any]:
+    """The largest stress at each detail in the whole part with small cells at it: number of cells for the smallest size
+    of its faces, cells of the mesh, stress."""
+    from toporlogy.cad.simplify import simplify
+    from toporlogy.fem.mesh.recovery import recover_stress, von_mises_of
+    from toporlogy.workflow.details import _smallest
+    from toporlogy.workflow.meshing import SizeRule, mesh_part
+    case = details_of(name)
+    found, ids = left_out(case)
+    out: dict[str, Any] = {}
+    for i in ids:
+        part = simplify(found, [k for k in ids if k != i]).part if len(ids) > 1 else case.part
+        at = [found.part.faces[f].centre for f in found.items[i].faces]
+        own = [f.id for f in part.faces if min(np.linalg.norm(np.subtract(f.centre, c)) for c in at) < 1e-6]
+        least = min(_smallest(part, f) for f in own)
+        for share in shares:
+            pm = mesh_part(part, 2.0 * case.size, plan=[SizeRule(tuple(own), least / share, "the detail")], growth=0.5)
+            nodal = recover_stress(model_of(pm.mesh, case.along).solve(), "load").nodal()
+            on = np.unique(np.concatenate([pm.mesh.facet_nodes(pm.facets(f)).ravel() for f in own]))
+            out.setdefault(str(i), []).append([share, pm.mesh.n_cells, float(von_mises_of(nodal[on]).max())])
+            print(name, i, found.items[i].kind, out[str(i)][-1], flush=True)
+    return out
+
+
 if __name__ == "__main__":
     sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "src"), str(Path(__file__).resolve().parent)]
     target = Path(sys.argv[1])
     done = json.loads(target.read_text(encoding="utf-8")) if target.is_file() else {}
-    for which in sys.argv[2:] or ("angle", "channel", "plate", "tube", "strut", "hoop"):
-        done[which] = resolve(which)
+    finer = "--stress" in sys.argv
+    for which in [a for a in sys.argv[2:] if a != "--stress"] or ("angle", "channel", "plate", "tube", "strut", "hoop"):
+        done[which] = {**done[which], "refined": refine(which)} if finer else resolve(which)
         target.write_text(json.dumps(done, indent=1) + "\n", encoding="utf-8")

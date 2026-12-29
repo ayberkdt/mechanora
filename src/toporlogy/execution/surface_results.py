@@ -22,7 +22,7 @@ from toporlogy.configuration.registry import ConfigError
 from toporlogy.execution.analyse import Outcome, analyse
 from toporlogy.fem.mesh.mesh import Mesh
 
-__all__ = ["outer_triangles", "surface_results"]
+__all__ = ["outer_triangles", "run_for_drawing", "surface_results"]
 
 
 def outer_triangles(mesh: Mesh) -> tuple[np.ndarray, np.ndarray]:
@@ -82,7 +82,7 @@ def _plain(v: Any) -> Any:
     return v.tolist() if isinstance(v, np.ndarray) else v.item() if isinstance(v, np.generic) else str(v)
 
 
-def main(argv: Sequence[str] | None = None, say: Callable[[str], None] | None = None) -> int:
+def run_for_drawing(argv: Sequence[str] | None = None, say: Callable[[str], None] | None = None) -> int:
     def line(text: str) -> None:
         print(text, flush=True)
     say, args = say or line, list(sys.argv[1:] if argv is None else argv)
@@ -105,4 +105,4 @@ def main(argv: Sequence[str] | None = None, say: Callable[[str], None] | None = 
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run_for_drawing())

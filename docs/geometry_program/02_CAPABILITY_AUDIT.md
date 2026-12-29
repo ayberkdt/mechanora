@@ -64,12 +64,12 @@ Read in the code and tried on files. The class says how much of the item is ther
 
 | Class | Meaning | Before | Now |
 |:---|:---|---:|---:|
-| EXISTING_VERIFIED | there, with evidence that does not come from itself | 0 | 19 |
+| EXISTING_VERIFIED | there, with evidence that does not come from itself | 0 | 23 |
 | EXISTING_PARTIAL | part of it is there | 31 | 24 |
 | EXISTING_UNVERIFIED | there, without independent evidence | 1 | 0 |
-| MISSING | not there | 29 | 18 |
+| MISSING | not there | 29 | 15 |
 | ARCHITECTURAL_LIMITATION | the present design cannot hold it | 1 | 1 |
-| RESEARCH_REQUIRED | nobody has a finished method | 10 | 10 |
+| RESEARCH_REQUIRED | nobody has a finished method | 10 | 9 |
 
 | Task | Title | Before | Now | Decision |
 |:---|:---|:---|:---|:---|
@@ -87,8 +87,8 @@ Read in the code and tried on files. The class says how much of the item is ther
 | G3.1 | FreeCAD without its window | MISSING | EXISTING_VERIFIED | PASS |
 | G3.2 | Parameters of a FreeCAD document as design variables | MISSING | EXISTING_VERIFIED | PASS |
 | G3.3 | Faces that are found again | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
-| G3.4 | A workbench in FreeCAD | MISSING | MISSING |  |
-| G3.5 | Exchange in both directions | MISSING | MISSING |  |
+| G3.4 | A workbench in FreeCAD | MISSING | EXISTING_VERIFIED | PASS |
+| G3.5 | Exchange in both directions | MISSING | EXISTING_VERIFIED | PASS |
 | G3.6 | Looking into an FCStd file before opening it | MISSING | EXISTING_VERIFIED | PASS |
 | G4.1 | How faces meet | MISSING | EXISTING_VERIFIED | PASS |
 | G4.2 | Holes, shafts and hollow sections | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
@@ -96,8 +96,8 @@ Read in the code and tried on files. The class says how much of the item is ther
 | G4.4 | Thin walls, flanges and patterns | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
 | G4.5 | What a feature may mean | MISSING | EXISTING_VERIFIED | PASS |
 | G5.1 | Repairs that are written down | MISSING | EXISTING_VERIFIED | PASS |
-| G5.2 | Leaving details out | MISSING | MISSING |  |
-| G5.3 | What a detail is worth: a budget of errors | RESEARCH_REQUIRED | RESEARCH_REQUIRED |  |
+| G5.2 | Leaving details out | MISSING | EXISTING_VERIFIED | PASS |
+| G5.3 | What a detail is worth: a budget of errors | RESEARCH_REQUIRED | EXISTING_VERIFIED | PASS |
 | G6.1 | Middle surfaces of thin parts | MISSING | MISSING |  |
 | G6.2 | Axes and sections of slender parts | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
 | G6.3 | Solids, shells and beams in one model | EXISTING_PARTIAL | EXISTING_PARTIAL |  |

@@ -39,10 +39,10 @@ The number of tests behind each task by level; the names are in `validation_matr
 | G2.4 Round trips and other readers | 1 | 2 |  |  |  |  | PARTIAL |
 | G2.5 Files that others have drawn |  | 1 |  |  |  |  | PASS |
 | G3.1 FreeCAD without its window | 1 | 1 |  |  |  |  | PASS |
-| G3.2 Parameters of a FreeCAD document as design variables | 1 |  |  |  |  |  | PASS |
+| G3.2 Parameters of a FreeCAD document as design variables | 1 | 1 |  |  |  |  | PASS |
 | G3.3 Faces that are found again | 1 | 1 |  |  |  |  | PASS |
-| G3.4 A workbench in FreeCAD |  |  |  |  |  |  |  |
-| G3.5 Exchange in both directions |  |  |  |  |  |  |  |
+| G3.4 A workbench in FreeCAD | 1 |  |  | 1 |  |  | PASS |
+| G3.5 Exchange in both directions | 1 | 1 |  |  |  |  | PASS |
 | G3.6 Looking into an FCStd file before opening it |  | 2 |  |  |  |  | PASS |
 | G4.1 How faces meet | 2 | 1 |  |  |  |  | PASS |
 | G4.2 Holes, shafts and hollow sections | 2 | 1 |  |  |  |  | PASS |
@@ -50,8 +50,8 @@ The number of tests behind each task by level; the names are in `validation_matr
 | G4.4 Thin walls, flanges and patterns | 2 | 1 |  |  |  |  | PASS |
 | G4.5 What a feature may mean | 1 | 1 |  |  |  |  | PASS |
 | G5.1 Repairs that are written down | 2 | 1 |  |  |  |  | PASS |
-| G5.2 Leaving details out |  |  |  |  |  |  |  |
-| G5.3 What a detail is worth: a budget of errors |  |  |  |  |  |  |  |
+| G5.2 Leaving details out | 1 | 1 | 1 |  |  |  | PASS |
+| G5.3 What a detail is worth: a budget of errors | 1 |  | 1 |  |  |  | PASS |
 | G6.1 Middle surfaces of thin parts |  |  |  |  |  |  |  |
 | G6.2 Axes and sections of slender parts |  |  |  |  |  |  |  |
 | G6.3 Solids, shells and beams in one model |  |  |  |  |  |  |  |

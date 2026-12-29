@@ -19,9 +19,9 @@ Audited commit `742cc92a`, 29 December 2026.
 | G0 | Audit and decisions | 2 | 2 | 0 | 0 | open |
 | G1 | Canonical geometry | 4 | 3 | 1 | 0 | open with limits |
 | G2 | CAD import and export | 5 | 4 | 1 | 0 | open with limits |
-| G3 | FreeCAD | 6 | 4 | 0 | 0 | at work |
+| G3 | FreeCAD | 6 | 6 | 0 | 0 | open |
 | G4 | Features | 5 | 5 | 0 | 0 | open |
-| G5 | Repair and simplification | 3 | 1 | 0 | 0 | at work |
+| G5 | Repair and simplification | 3 | 3 | 0 | 0 | open |
 | G6 | Structural idealization | 4 | 0 | 0 | 0 | not begun |
 | G7 | Meshes | 5 | 0 | 0 | 0 | not begun |
 | G8 | Assemblies | 3 | 0 | 0 | 0 | not begun |
@@ -38,7 +38,7 @@ Audited commit `742cc92a`, 29 December 2026.
 
 PASS: every criterion is kept. PARTIAL: works, and a criterion was missed or a part is not there. FAIL: tried and not reached.
 
-Tasks whose needs are met: G7.1, G9.1, G8.1, G10.1, G3.5, G5.2, G6.1, G6.2, G7.2, G11.1, G16.1.
+Tasks whose needs are met: G7.1, G9.1, G8.1, G10.1, G6.1, G6.2, G7.2, G11.1, G16.1, R3.
 
 ## G0: Audit and decisions
 
@@ -264,19 +264,38 @@ Records: [GP_G3_identity](../foundations/prereg/GP_G3_identity.md). Code: `cad/i
 
 ### G3.4 A workbench in FreeCAD
 
-*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G3.2, G3.3, G9.1
+*Before* MISSING · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G3.2, G3.3, G9.1
 
 **To do.** An addon with studies, supports, forces, pressures, contact, materials, named groups, mesh settings; the solver as a process of its own with progress, cancelling and a log; results on the part.
 
 **Criterion.** In a real FreeCAD on a virtual screen: a part is drawn, a study set up, solved and shown by the commands of the workbench; the window goes on answering during a solution; cancelling ends the process; pictures are looked at.
 
+**Found.** An addon for FreeCAD: study, material, supports, forces, pressures, weight, contact, named faces and mesh sizes as objects of the document; the solver as a process of its own with its lines shown, stopped within 0.1 s; stresses, modes and buckling shapes on the part; results that are out of date say so. Driven in a real FreeCAD on a virtual screen, pictures looked at.
+
+**Missed or missing.**
+
+* FreeCAD 1.1.4 as built here, Linux, Qt 5, software renderer; no other version was tried
+* One material, no temperatures, no nonlinear materials in the window
+* No user has tried it
+
+Records: [GP_G3_workbench](../foundations/prereg/GP_G3_workbench.md). Code: `freecad/Mechanora/InitGui.py`, `execution/surface_results.py:surface_results`. Tests: `test_freecad_workbench.py`. Claims: none.
+
 ### G3.5 Exchange in both directions
 
-*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G3.2, G3.3
+*Before* MISSING · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G3.2, G3.3
 
 **To do.** Geometry, parameters, regions, placements, materials and loads from FreeCAD; geometry, parameters, fields and reports to it; FreeCAD's own FEM objects kept apart from ours.
 
 **Criterion.** Every path has a numerical check of its own: measures, positions, forces and field values after the way back.
+
+**Found.** From FreeCAD: shapes, parameters, trees with places, materials, and whole studies with faces, supports, loads, contacts and mesh sizes, read from the saved document without FreeCAD. To FreeCAD: shapes with places, cells, changed parameters, reports, and stresses and displacements on the part. Each way has a check of its own numbers.
+
+**Missed or missing.**
+
+* Objects of FreeCAD's FEM workbench are listed and not translated
+* Results stay in files beside the document; the document knows their folder and digest
+
+Records: [GP_G3_freecad](../foundations/prereg/GP_G3_freecad.md), [GP_G3_workbench](../foundations/prereg/GP_G3_workbench.md). Code: `cad/freecad_studies.py:freecad_studies`, `cad/freecad.py:write_freecad`, `cad/freecad.py:read_by_freecad`, `execution/surface_results.py:surface_results`. Tests: `test_cad_freecad.py`, `test_freecad_workbench.py`. Claims: none.
 
 ### G3.6 Looking into an FCStd file before opening it
 
@@ -403,19 +422,39 @@ Records: [GP_G5_repairs](../foundations/prereg/GP_G5_repairs.md). Code: `cad/hea
 
 ### G5.2 Leaving details out
 
-*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G4.3, G5.1
+*Before* MISSING · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G4.3, G5.1
 
 **To do.** Remove holes, fillets, chamfers and small pockets by name; protected features; criteria that ask the analysis and not the size alone.
 
 **Criterion.** What is left is a sound solid with the volume that the closed form says; a protected feature is never removed; a small fillet at the largest stress is kept by the criterion.
 
+**Found.** Holes, slots, pockets, bosses, ribs, notches, fillets, rounds, chamfers and cavities are left out by name. What is left is a sound solid whose volume is that of the closed form; protected faces never change. Whether a detail may go is asked with a goal and a stress: the fillet where a part breaks is kept.
+
+**Missed or missing.**
+
+* Shafts, discs, flanges, recesses and ring grooves are refused
+* On curved faces the change of volume is only held to within half of what the measures say
+* A detail with a sharp inner edge is kept unless the caller says that its stress shall not count
+
+Records: [GP_G5_repairs](../foundations/prereg/GP_G5_repairs.md), [GP_G5b_details](../foundations/prereg/GP_G5b_details.md). Code: `cad/simplify.py:simplify`, `cad/simplify.py:pick_features`, `workflow/details.py:DetailWorth`. Tests: `test_cad_healing.py`, `test_workflow_details.py`. Claims: none.
+
 ### G5.3 What a detail is worth: a budget of errors
 
-*Before* RESEARCH_REQUIRED · *now* RESEARCH_REQUIRED · *decision* none yet · *needs* G5.2, G11.2
+*Before* RESEARCH_REQUIRED · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G5.2, G11.2
 
 **To do.** The first-order effect of a detail on a goal from the state and the adjoint of the simple part, apart from the error of the mesh, the solver and the model.
 
 **Criterion.** On stress concentration, buckling, vibration and fatigue: the estimate against the difference of two resolved models, with its quality reported; the parts of the budget add up.
+
+**Found.** What leaving a detail out does to a deflection, a frequency, a buckling factor, the stress and the life at it, from the solution of the part without it: a block with the detail is exchanged for one without. 44 changes of eleven details against resolved models: 0 to 5 % of the change for most, 18 % for a fillet at a corner that the bare mesh does not resolve. The share stands in the error budget as geometry.
+
+**Missed or missing.**
+
+* The registered check of the stress was missed (up to 21 %): sharp inner edges have no largest stress, and one model was not resolved; with equal cells five details without sharp edges agree to 1.6 %
+* The doubt does not see the error of the mesh of the bare part
+* Not for details with loads, weight, several materials, plasticity or contact
+
+Records: [GP_G5b_details](../foundations/prereg/GP_G5b_details.md). Code: `workflow/details.py:worth`, `workflow/details.py:detail_budget`, `core/error_budget.py:ErrorBudget`. Tests: `test_workflow_details.py`. Claims: none.
 
 ## G6: Structural idealization
 

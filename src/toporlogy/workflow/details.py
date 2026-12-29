@@ -51,6 +51,7 @@ from typing import Any
 import numpy as np
 import scipy.linalg as sla
 import scipy.sparse as sp
+from scipy.optimize import linear_sum_assignment
 
 from toporlogy.cad.features import PartFeatures
 from toporlogy.cad.kernel import occ
@@ -108,7 +109,8 @@ class DetailWorth:
     """``changes``: goal to how much its value grows by the detail (real part less bare part); ``firsts``: the same with
     the cuts moving as in the bare part; ``doubts``: what finer meshes of the pieces changed; ``values``: the goals on
     the bare part; ``stress``: the largest von Mises stress on the faces of the detail, ``at`` its place;
-    ``elsewhere``: the largest one in the bare part; ``why_not``: when there is no estimate, the reason."""
+    ``elsewhere``: the largest one in the bare part; ``why_not``: when there is no estimate, the reason; ``sharp``: it
+    has an inner edge without a radius, where an elastic stress has no size."""
 
     feature: int
     kind: str
@@ -121,11 +123,16 @@ class DetailWorth:
     why_not: str | None = None
     firsts: Mapping[str, float] = field(default_factory=dict)
     doubts: Mapping[str, float] = field(default_factory=dict)
+    sharp: bool = False
 
-    def small(self, change: float, stress: float) -> bool:
+    def small(self, change: float, stress: float, sharp: bool = False) -> bool:
         """Whether the detail may be left out: every goal changes by no more than the share ``change``, the doubt
-        included, and the stress at it stays below ``stress``. Without an estimate the answer is no."""
-        return self.why_not is None and self.stress < stress and all(
+        included, and the stress at it stays below ``stress``. Without an estimate the answer is no, and also for a
+        detail with a sharp inner edge, whose elastic stress grows with every finer mesh, unless ``sharp`` says that it
+        shall not count."""
+        if self.why_not is not None or (self.sharp and not sharp):
+            return False
+        return (self.sharp or self.stress < stress) and all(
             abs(d) + self.doubts[k] <= change * abs(self.values[k]) for k, d in self.changes.items())
 
     def __str__(self) -> str:
@@ -133,7 +140,8 @@ class DetailWorth:
             return f"feature {self.feature} ({self.kind}): no estimate, {self.why_not}"
         told = ", ".join(f"{k} {d / self.values[k]:+.2%}" if self.values[k] else f"{k} {d:+.3g}"
                          for k, d in self.changes.items())
-        return f"feature {self.feature} ({self.kind}): {told}; stress {self.stress:.4g} at it"
+        return f"feature {self.feature} ({self.kind}): {told}; stress {self.stress:.4g} at it" + (
+            ", which means little: it has a sharp inner edge" if self.sharp else "")
 
 
 def _form(found: PartFeatures, feature: int) -> tuple[np.ndarray, np.ndarray, float]:
@@ -376,49 +384,89 @@ class _Swap:
         return tuple(-sign * float(r @ self.cuts(u)) for u in (self.displacement(g.case),          # type: ignore[return-value]
                                                                self.bare.field(g.case)))
 
-    def quotient(self, shape: np.ndarray, B: Any, dK: np.ndarray, dB: np.ndarray, sign: float, rounds: int = 4
-                 ) -> tuple[float, float]:
-        """x of K v + sign · x · B v = 0 for the shape of the bare part: after ``rounds`` corrections, and with the
-        shape alone. ``dK``, ``dB``: what the pieces change in the energies of K and B."""
+    def quotients(self, shapes: np.ndarray, B: Any, dK: np.ndarray, dB: np.ndarray, sign: float, lowest: bool,
+                  rounds: int = 4) -> tuple[np.ndarray, np.ndarray]:
+        """x of K v + sign · x · B v = 0 for the shapes (n, k) of the bare part: after ``rounds`` corrections of each,
+        and with the shapes alone. ``dK``, ``dB``: what the pieces change in the energies of K and B. ``lowest``: the
+        smallest values, whatever their shapes; otherwise those whose shapes are like the given ones."""
         V: list[np.ndarray] = []
         KV: list[np.ndarray] = []
         BV: list[np.ndarray] = []
-        new, found = shape, []
+        new, found = list(shapes.T), []
         for _ in range(rounds + 1):
-            size = float(np.abs(new).max())
-            if size == 0.0:
-                break
-            v = new / size
-            c = self.cuts(v)
-            V.append(v)
-            KV.append(self.bare.times(self.bare.s.K, v) + self.back(dK @ c))
-            BV.append(self.bare.times(B, v) + self.back(dB @ c))
-            k, b = np.array(V) @ np.array(KV).T, np.array(V) @ np.array(BV).T
+            for v in new:
+                for _ in range(2):                                                       # square to those before in K
+                    for w, Kw in zip(V, KV, strict=True):
+                        v = v - float(Kw @ v) / float(Kw @ w) * w
+                size = float(np.abs(v).max())
+                if not size > 1e-9 * max(1.0, float(np.abs(new[0]).max())):
+                    continue
+                v = v / size
+                c = self.cuts(v)
+                V.append(v)
+                KV.append(self.bare.times(self.bare.s.K, v) + self.back(dK @ c))
+                BV.append(self.bare.times(B, v) + self.back(dB @ c))
+            K, P, Q = np.array(V), np.array(KV), np.array(BV)
+            k, b = K @ P.T, K @ Q.T
             w, Y = sla.eigh(-sign * 0.5 * (b + b.T), 0.5 * (k + k.T))                    # 1/x, because K is definite
-            i = int(np.argmax(np.abs(Y.T @ k[:, 0])))                                    # the one that is like it
-            found.append(1.0 / float(w[i]))
-            new = -self.bare.answer(Y[:, i] @ (np.array(KV) + sign * found[-1] * np.array(BV)))
+            n = shapes.shape[1]
+            if lowest:
+                at = np.argsort(-w)[:n]
+            else:
+                rows, columns = linear_sum_assignment(-np.abs(Y.T @ k[:, :n]))
+                at = rows[np.argsort(columns)]
+            found.append(1.0 / w[at])
+            new = [-self.bare.answer(Y[:, i] @ (P + sign / w[i] * Q)) for i in at]
         return found[-1], found[0]
 
-    def frequency(self, g: ModeOf) -> tuple[float, float]:
-        lam = (2.0 * math.pi * g.frequency) ** 2
+    def frequencies(self, goals: Sequence[ModeOf]) -> list[tuple[float, float]]:
+        """Changes of frequencies that are nearly the same in the bare part. Which of them is which nobody can say, and
+        so they are sorted."""
+        f = np.array([g.frequency for g in goals])
+        lam = (2.0 * math.pi * float(f.mean())) ** 2
         M = [p.model.mass().tocsr() for _, p in self.pair]
         E = [p.inside(b, (p.K - lam * m).tocsr()) for (_, p), b, m in zip(self.pair, self.basis, M, strict=True)]
-        a, b = (math.sqrt(max(x, 0.0)) / (2.0 * math.pi) - g.frequency for x in self.quotient(
-            np.asarray(g.shape, float).reshape(-1), self.bare.mass, self._less([p.K for _, p in self.pair], E),
-            self._less(M, E), -1.0))
-        return a, b
+        got = self.quotients(np.column_stack([np.asarray(g.shape, float).reshape(-1) for g in goals]), self.bare.mass,
+                             self._less([p.K for _, p in self.pair], E), self._less(M, E), -1.0, False)
+        a, b = (np.sort(np.sqrt(np.maximum(x, 0.0))) / (2.0 * math.pi) for x in got)
+        rank = np.argsort(np.argsort(f, kind="stable"), kind="stable")
+        return [(float(a[r] - g.frequency), float(b[r] - g.frequency)) for r, g in zip(rank, goals, strict=True)]
 
-    def buckling(self, g: BucklingOf) -> tuple[float, float]:
-        U = self.displacement(g.case)
+    def buckling(self, goals: Sequence[BucklingOf]) -> list[tuple[float, float]]:
+        """Changes of the lowest factors of one load case. A shape more, made by lot, looks for a lower factor whose
+        shape was not given, as in a tube that may buckle to every side."""
+        case, first = goals[0].case, min(g.factor for g in goals)
+        U = self.displacement(case)
         G = [added_stiffness(p.solution(E @ self.cuts(U))) for (_, p), E in zip(self.pair, self.at_rest, strict=True)]
-        E = [p.inside(b, (p.K + g.factor * q).tocsr()) for (_, p), b, q in zip(self.pair, self.basis, G, strict=True)]
-        a, b = self.quotient(np.asarray(g.shape, float).reshape(-1), self.bare.stressed(g.case, U),
-                             self._less([p.K for _, p in self.pair], E), self._less(G, E), 1.0)
-        return a - g.factor, b - g.factor
+        E = [p.inside(b, (p.K + first * q).tocsr()) for (_, p), b, q in zip(self.pair, self.basis, G, strict=True)]
+        B = self.bare.stressed(case, U)
+        lot = np.random.default_rng(0).standard_normal((self.bare.m.n, 1))
+        for _ in range(3):
+            lot = -self.bare.answer(self.bare.times(B, lot[:, 0]))[:, None]
+        shapes = np.column_stack([*(np.asarray(g.shape, float).reshape(-1) for g in goals), lot[:, 0]])
+        a, b = (np.sort(x) for x in self.quotients(shapes, B, self._less([p.K for _, p in self.pair], E),
+                                                   self._less(G, E), 1.0, True))
+        rank = np.argsort(np.argsort([g.factor for g in goals], kind="stable"), kind="stable")
+        return [(float(a[r] - g.factor), float(b[r] - g.factor)) for r, g in zip(rank, goals, strict=True)]
 
-    def change(self, g: Goal | ModeOf | BucklingOf) -> tuple[float, float]:
-        return self.goal(g) if isinstance(g, Goal) else self.frequency(g) if isinstance(g, ModeOf) else self.buckling(g)
+    def changes(self, goals: Sequence[Goal | ModeOf | BucklingOf]) -> dict[str, tuple[float, float]]:
+        """Name of a goal to its change and to the first estimate of it."""
+        out = {g.name: self.goal(g) for g in goals if isinstance(g, Goal)}
+        same: list[list[ModeOf]] = []
+        for g in sorted((g for g in goals if isinstance(g, ModeOf)), key=lambda g: g.frequency):
+            if same and g.frequency <= 1.01 * same[-1][0].frequency:
+                same[-1].append(g)
+            else:
+                same.append([g])
+        for few in same:
+            out |= {g.name: c for g, c in zip(few, self.frequencies(few), strict=True)}
+        loads: dict[str | None, list[BucklingOf]] = {}
+        for q in goals:
+            if isinstance(q, BucklingOf):
+                loads.setdefault(q.case, []).append(q)
+        for own in loads.values():
+            out |= {q.name: c for q, c in zip(own, self.buckling(own), strict=True)}
+        return out
 
     def stress(self, case: str | None) -> tuple[float, tuple[float, float, float]]:
         """The largest von Mises stress on the faces of the detail, and its place."""
@@ -427,6 +475,12 @@ class _Swap:
         k = int(np.argmax(v))
         x = self.real.pm.mesh.points[self.on[k]]
         return float(v[k]), (float(x[0]), float(x[1]), float(x[2]))
+
+
+def _sharp(found: PartFeatures, feature: int) -> bool:
+    """Whether a face of the detail meets another one in an inner edge without a radius."""
+    s = found.surfaces
+    return any(q.kind == "concave" for i in {s.of[f] for f in _with_it(found, feature)} for q in s.links(i))
 
 
 def _thinned(X: np.ndarray, h: float) -> np.ndarray:
@@ -496,11 +550,11 @@ def worth(found: PartFeatures, bare: Simplified, solution: ModelSolution,
             out.append(none(f"the displacements at the cuts are not smooth ({fine.rough(case):.1%} is no polynomial)"))
             continue
         coarse = _Swap(base, block, cells / 1.4)
-        changes = {g.name: (*fine.change(g), coarse.change(g)[0]) for g in goals}
+        now, less = fine.changes(goals), coarse.changes(goals)
         top_here, at = fine.stress(case)
-        out.append(DetailWorth(i, kind, {n: c[0] for n, c in changes.items()}, values, top_here, at, top,
-                               fine.real.pm.mesh.n_cells, firsts={n: c[1] for n, c in changes.items()},
-                               doubts={n: abs(c[0] - c[2]) for n, c in changes.items()}))
+        out.append(DetailWorth(i, kind, {n: c[0] for n, c in now.items()}, values, top_here, at, top,
+                               fine.real.pm.mesh.n_cells, firsts={n: c[1] for n, c in now.items()},
+                               doubts={n: abs(c[0] - less[n][0]) for n, c in now.items()}, sharp=_sharp(found, i)))
     return tuple(out)
 
 

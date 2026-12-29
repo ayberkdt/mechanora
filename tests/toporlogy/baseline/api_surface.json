@@ -1639,6 +1639,22 @@
   "read_by_freecad": "read_by_freecad(path,program,timeout)",
   "write_freecad": "write_freecad(what,path,cells,texts,program,timeout,sheet)"
  },
+ "toporlogy.cad.freecad_studies": {
+  "FcStudy": {
+   "attrs": [
+    "others",
+    "why_not",
+    "write"
+   ],
+   "class": "FcStudy"
+  },
+  "StudyError": {
+   "attrs": [],
+   "class": "StudyError"
+  },
+  "WORKBENCH": "<str>",
+  "freecad_studies": "freecad_studies(path)"
+ },
  "toporlogy.cad.healing": {
   "CadChange": {
    "attrs": [],
@@ -6244,6 +6260,11 @@
   "verdict_of": "verdict_of(summary)",
   "write_resolved": "write_resolved(resolved,folder,source,overrides)",
   "write_sweep_csv": "write_sweep_csv(path,rows,keys)"
+ },
+ "toporlogy.execution.surface_results": {
+  "outer_triangles": "outer_triangles(mesh)",
+  "run_for_drawing": "run_for_drawing(argv,say)",
+  "surface_results": "surface_results(o)"
  },
  "toporlogy.execution.vibration": {
   "Shaken": {
@@ -14316,7 +14337,7 @@
   },
   "DetailWorth": {
    "attrs": [
-    "doubt",
+    "sharp",
     "small",
     "why_not"
    ],

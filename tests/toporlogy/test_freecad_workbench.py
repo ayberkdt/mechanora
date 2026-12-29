@@ -185,7 +185,7 @@ def test_wb8_the_study_without_freecad(driven: Any, tmp_path: Path) -> None:
 def test_wb9_the_study_follows_the_drawing(driven: Any, tmp_path: Path) -> None:
     from toporlogy.cad.freecad import FreeCadDesign
     from toporlogy.cad.freecad_studies import freecad_studies
-    from toporlogy.execution.surface_results import main
+    from toporlogy.execution.surface_results import run_for_drawing
     out, g = driven
     d = FreeCadDesign(out / "bar.FCStd", {"length": "Bar.Length"})
     longer = tmp_path / "longer.FCStd"
@@ -198,7 +198,7 @@ def test_wb9_the_study_follows_the_drawing(driven: Any, tmp_path: Path) -> None:
     assert [part.faces[k - 1].centre[0] for k in names["load"]] == pytest.approx([130.0])
     assert all(part.faces[k - 1].kind == "cylinder" for k in names["group"])
     lines: list[str] = []
-    assert main([str(s.write(tmp_path / "study")), str(tmp_path / "results")], lines.append) in (0, 1), lines[-3:]
+    assert run_for_drawing([str(s.write(tmp_path / "study")), str(tmp_path / "results")], lines.append) in (0, 1), lines[-3:]
     _, now = _results(str(tmp_path / "results"))
     _, was = _results(g["folder"])
     ratio = _tip(now, "bend", 130.0) / _tip(was, "bend", 100.0)

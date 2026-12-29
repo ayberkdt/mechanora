@@ -566,6 +566,11 @@
      "level": 1,
      "test": "test_cad_freecad.py",
      "what": "volumes of 32 random designs of eight documents against closed forms to 1e-9; seven planted failures"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_freecad.py",
+     "what": "twelve random designs recomputed by FreeCAD and drawn again by us from the same numbers: volume, area, principal moments and box to 1e-9"
     }
    ]
   },
@@ -630,15 +635,37 @@
    "missing": "No way to set up a study in a CAD program",
    "do": "An addon with studies, supports, forces, pressures, contact, materials, named groups, mesh settings; the solver as a process of its own with progress, cancelling and a log; results on the part",
    "accept": "In a real FreeCAD on a virtual screen: a part is drawn, a study set up, solved and shown by the commands of the workbench; the window goes on answering during a solution; cancelling ends the process; pictures are looked at",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G3_workbench"
+   ],
+   "code": [
+    "freecad/Mechanora/InitGui.py",
+    "execution/surface_results.py:surface_results"
+   ],
+   "tests": [
+    "test_freecad_workbench.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "An addon for FreeCAD: study, material, supports, forces, pressures, weight, contact, named faces and mesh sizes as objects of the document; the solver as a process of its own with its lines shown, stopped within 0.1 s; stresses, modes and buckling shapes on the part; results that are out of date say so. Driven in a real FreeCAD on a virtual screen, pictures looked at.",
+   "limits": [
+    "FreeCAD 1.1.4 as built here, Linux, Qt 5, software renderer; no other version was tried",
+    "One material, no temperatures, no nonlinear materials in the window",
+    "No user has tried it"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_freecad_workbench.py",
+     "what": "two blocks under pressure against p L/E; a cantilever against a beam"
+    },
+    {
+     "level": 4,
+     "test": "test_freecad_workbench.py",
+     "what": "the study solved by CalculiX: 2.5e-8 with the same integration points"
+    }
+   ]
   },
   {
    "id": "G3.5",
@@ -654,15 +681,40 @@
    "missing": "No transfer of names, loads, materials or results",
    "do": "Geometry, parameters, regions, placements, materials and loads from FreeCAD; geometry, parameters, fields and reports to it; FreeCAD's own FEM objects kept apart from ours",
    "accept": "Every path has a numerical check of its own: measures, positions, forces and field values after the way back",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G3_freecad",
+    "GP_G3_workbench"
+   ],
+   "code": [
+    "cad/freecad_studies.py:freecad_studies",
+    "cad/freecad.py:write_freecad",
+    "cad/freecad.py:read_by_freecad",
+    "execution/surface_results.py:surface_results"
+   ],
+   "tests": [
+    "test_cad_freecad.py",
+    "test_freecad_workbench.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "From FreeCAD: shapes, parameters, trees with places, materials, and whole studies with faces, supports, loads, contacts and mesh sizes, read from the saved document without FreeCAD. To FreeCAD: shapes with places, cells, changed parameters, reports, and stresses and displacements on the part. Each way has a check of its own numbers.",
+   "limits": [
+    "Objects of FreeCAD's FEM workbench are listed and not translated",
+    "Results stay in files beside the document; the document knows their folder and digest"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_freecad.py",
+     "what": "assemblies written for FreeCAD and opened again: places and measures to 1e-9"
+    },
+    {
+     "level": 2,
+     "test": "test_freecad_workbench.py",
+     "what": "the analysis file made inside FreeCAD and the one read from the archive are equal to 1e-12; after a change of the drawing supports and loads are on the right faces"
+    }
+   ]
   },
   {
    "id": "G3.6",
@@ -1019,15 +1071,45 @@
    "missing": "No removal of features",
    "do": "Remove holes, fillets, chamfers and small pockets by name; protected features; criteria that ask the analysis and not the size alone",
    "accept": "What is left is a sound solid with the volume that the closed form says; a protected feature is never removed; a small fillet at the largest stress is kept by the criterion",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G5_repairs",
+    "GP_G5b_details"
+   ],
+   "code": [
+    "cad/simplify.py:simplify",
+    "cad/simplify.py:pick_features",
+    "workflow/details.py:DetailWorth"
+   ],
+   "tests": [
+    "test_cad_healing.py",
+    "test_workflow_details.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Holes, slots, pockets, bosses, ribs, notches, fillets, rounds, chamfers and cavities are left out by name. What is left is a sound solid whose volume is that of the closed form; protected faces never change. Whether a detail may go is asked with a goal and a stress: the fillet where a part breaks is kept.",
+   "limits": [
+    "Shafts, discs, flanges, recesses and ring grooves are refused",
+    "On curved faces the change of volume is only held to within half of what the measures say",
+    "A detail with a sharp inner edge is kept unless the caller says that its stress shall not count"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_healing.py",
+     "what": "712 features of 60 random plates: the volume of the bare plate to 1e-9; ring with a radial hole and a boss against an integral"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_healing.py",
+     "what": "gmsh reads and meshes the parts that are left"
+    },
+    {
+     "level": 3,
+     "test": "test_workflow_details.py",
+     "what": "16 decisions as resolved models would have them"
+    }
+   ]
   },
   {
    "id": "G5.3",
@@ -1043,15 +1125,38 @@
    "missing": "No estimate of what leaving a detail out does to a goal",
    "do": "The first-order effect of a detail on a goal from the state and the adjoint of the simple part, apart from the error of the mesh, the solver and the model",
    "accept": "On stress concentration, buckling, vibration and fatigue: the estimate against the difference of two resolved models, with its quality reported; the parts of the budget add up",
-   "now": "RESEARCH_REQUIRED",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G5b_details"
+   ],
+   "code": [
+    "workflow/details.py:worth",
+    "workflow/details.py:detail_budget",
+    "core/error_budget.py:ErrorBudget"
+   ],
+   "tests": [
+    "test_workflow_details.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "What leaving a detail out does to a deflection, a frequency, a buckling factor, the stress and the life at it, from the solution of the part without it: a block with the detail is exchanged for one without. 44 changes of eleven details against resolved models: 0 to 5 % of the change for most, 18 % for a fillet at a corner that the bare mesh does not resolve. The share stands in the error budget as geometry.",
+   "limits": [
+    "The registered check of the stress was missed (up to 21 %): sharp inner edges have no largest stress, and one model was not resolved; with equal cells five details without sharp edges agree to 1.6 %",
+    "The doubt does not see the error of the mesh of the bare part",
+    "Not for details with loads, weight, several materials, plasticity or contact"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_workflow_details.py",
+     "what": "the first estimate is never above the truth for the work of the loads, proved and tried on 400 matrices"
+    },
+    {
+     "level": 3,
+     "test": "test_workflow_details.py",
+     "what": "44 changes against resolved models, 16 of them on held-back parts"
+    }
+   ]
   },
   {
    "id": "G6.1",

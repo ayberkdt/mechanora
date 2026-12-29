@@ -2806,6 +2806,26 @@
    "resolution": "Bizim kodda değil: gmsh'ın kullandığı integral (GP_G1'de çekirdekte de ölçüldü).",
    "record": "docs/foundations/prereg/GP_G2_files.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_workflow_details.py::TestAgainstResolvedModels::test_wd4_wd5_wd10_stress_and_life_as_registered[WD4 WD5]",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1, gmsh, T10",
+   "reason": "Bir ayrıntının bulunduğu yerdeki en büyük gerilme, karşılaştırılan ince modelden %21'e kadar farklı (sınır %8): keskin iç kenarda elastik gerilmenin sınır değeri yoktur, U kesitli parçanın oluğunda ise karşılaştırılan model yeterince ince değildi.",
+   "risk": "medium",
+   "resolution": "Aynı hücre boyuyla yapılan karşılaştırma (WD11) keskin kenarı olmayan beş ayrıntıda %1,6 içinde; keskin kenarlı ayrıntıda sonuç bunu söyler ve ölçüt varsayılan olarak ayrıntıyı bırakmaz.",
+   "record": "docs/foundations/prereg/GP_G5b_details.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_workflow_details.py::TestAgainstResolvedModels::test_wd4_wd5_wd10_stress_and_life_as_registered[WD10]",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1, gmsh, T10",
+   "reason": "Bir ayrıntının bulunduğu yerdeki en büyük gerilme, karşılaştırılan ince modelden %21'e kadar farklı (sınır %8): keskin iç kenarda elastik gerilmenin sınır değeri yoktur, U kesitli parçanın oluğunda ise karşılaştırılan model yeterince ince değildi.",
+   "risk": "medium",
+   "resolution": "Aynı hücre boyuyla yapılan karşılaştırma (WD11) keskin kenarı olmayan beş ayrıntıda %1,6 içinde; keskin kenarlı ayrıntıda sonuç bunu söyler ve ölçüt varsayılan olarak ayrıntıyı bırakmaz.",
+   "record": "docs/foundations/prereg/GP_G5b_details.md",
+   "slow": true
   }
  ],
  "skips": [
