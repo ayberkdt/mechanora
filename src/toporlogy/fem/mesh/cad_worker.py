@@ -117,6 +117,58 @@ def _sizes(gmsh: Any, q: dict[str, Any], faces: list[dict[str, Any]]) -> None:
         gmsh.option.setNumber(f"Mesh.{key}", value)
 
 
+def run_sheet(q: dict[str, Any]) -> dict[str, Any]:
+    """Quadrilaterals on faces that share their edges: rows and columns on a face with four sides, others free. Where
+    triangles are left over, cells of twice the size are cut into quadrilaterals instead."""
+    import gmsh
+    gmsh.initialize(["-noenv"], readConfigFiles=False)
+    try:
+        for key, value in (("General.Terminal", 0), ("General.NumThreads", 1), ("Mesh.Algorithm", 8),
+                           ("Mesh.RecombineAll", 1), ("Mesh.MeshSizeMin", 0.0), ("Mesh.MeshSizeFromPoints", 0),
+                           ("Mesh.MeshSizeExtendFromBoundary", 1)):
+            gmsh.option.setNumber(key, value)
+        gmsh.model.add("sheet")
+        gmsh.model.occ.importShapes(q["step"], highestDimOnly=False)
+        gmsh.model.occ.synchronize()
+        faces = _faces(gmsh)
+        if not faces:
+            raise ValueError("there is no face in it")
+        around = math.ceil(360.0 / q["arc"] - 1e-9)
+        for way, cut, wide in ((3, 0, 1), (1, 1, 2)):
+            gmsh.model.mesh.clear()
+            for key, value in (("RecombinationAlgorithm", way), ("SubdivisionAlgorithm", cut),
+                               ("MeshSizeMax", wide * q["size"]), ("MeshSizeFromCurvature", math.ceil(around / wide))):
+                gmsh.option.setNumber(f"Mesh.{key}", value)
+            if q["rows"]:                                                      # counts the cells by the sizes just set
+                gmsh.model.mesh.setTransfiniteAutomatic([(2, v["number"]) for v in faces], 2.35, True)
+            gmsh.model.mesh.generate(2)
+            got = _quads(gmsh, faces, q["most"])
+            if "too many" in got or not got["odd"]:
+                break
+        return {"by": f"gmsh {gmsh.option.getString('General.Version')}", "faces": faces, **got}
+    finally:
+        gmsh.finalize()
+
+
+def _quads(gmsh: Any, faces: list[dict[str, Any]], most: float) -> dict[str, Any]:
+    tags, X, _ = gmsh.model.mesh.getNodes()
+    number = {int(t): i for i, t in enumerate(tags)}
+    cells: list[list[int]] = []
+    face, odd = [], 0
+    for v in faces:
+        for kind, _, nodes in zip(*gmsh.model.mesh.getElements(2, v["number"]), strict=True):
+            n = gmsh.model.mesh.getElementProperties(kind)[3]
+            if n != 4:
+                odd += len(nodes) // n
+                continue
+            for k in range(0, len(nodes), 4):
+                cells.append([number[int(t)] for t in nodes[k:k + 4]])
+                face.append(v["number"])
+            if len(cells) > most:
+                return {"too many": len(cells)}
+    return {"odd": odd, "points": [float(x) for x in X], "cells": cells, "face": face}
+
+
 def run(q: dict[str, Any]) -> dict[str, Any]:
     import gmsh
     t0 = time.perf_counter()
@@ -158,7 +210,8 @@ def run(q: dict[str, Any]) -> dict[str, Any]:
 if __name__ == "__main__":
     request, answer = (Path(p) for p in sys.argv[1:3])
     try:
-        got = run(json.loads(request.read_text(encoding="utf-8")))
+        wish = json.loads(request.read_text(encoding="utf-8"))
+        got = run_sheet(wish) if wish.get("sheet") else run(wish)
     except ImportError as e:
         sys.exit(f"import: {e}")
     except Exception as e:  # noqa: BLE001 - every failure of the kernel is one sentence for the caller

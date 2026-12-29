@@ -8,11 +8,13 @@ from OCP.Bnd import Bnd_Box, Bnd_OBB
 from OCP.BRep import BRep_Builder, BRep_Tool
 from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Curve2d, BRepAdaptor_Surface
 from OCP.BRepAlgoAPI import (
+    BRepAlgoAPI_BuilderAlgo,
     BRepAlgoAPI_Common,
     BRepAlgoAPI_Cut,
+    BRepAlgoAPI_Defeaturing,
     BRepAlgoAPI_Fuse,
     BRepAlgoAPI_Section,
-    BRepAlgoAPI_Defeaturing,
+    BRepAlgoAPI_Splitter,
 )
 from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepBuilderAPI import (
@@ -58,6 +60,8 @@ from OCP.gp import (
     gp_Ax2,
     gp_Ax3,
     gp_Circ,
+    gp_Cone,
+    gp_Cylinder,
     gp_Dir,
     gp_Elips,
     gp_GTrsf,
@@ -67,6 +71,8 @@ from OCP.gp import (
     gp_Pnt,
     gp_Pnt2d,
     gp_Quaternion,
+    gp_Sphere,
+    gp_Torus,
     gp_Trsf,
     gp_Vec,
     gp_Vec2d,
@@ -114,6 +120,18 @@ def label_sequence() -> object:
         return importlib.import_module("OCP.collections").Sequence_TDF_Label()
     except (ImportError, AttributeError):
         return importlib.import_module("OCP.TDF").TDF_LabelSequence()
+
+
+def shape_list(shapes: object) -> object:
+    """The kernel's own list of shapes, whose class has moved too."""
+    import importlib
+    try:
+        out = importlib.import_module("OCP.collections").List_TopoDS_Shape()
+    except (ImportError, AttributeError):
+        out = importlib.import_module("OCP.TopTools").TopTools_ListOfShape()
+    for s in shapes:  # type: ignore[attr-defined]
+        out.Append(s)
+    return out
 
 
 def _cast(name: str) -> object:

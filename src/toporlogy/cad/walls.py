@@ -14,6 +14,7 @@ smallest, the median and the largest way are given.
 ``rays`` = 60 for each face makes it about a tenth; a pair that covers less than a sixtieth of a face can be missed."""
 from __future__ import annotations
 
+import contextlib
 import math
 from dataclasses import dataclass
 from typing import Any
@@ -26,7 +27,7 @@ from toporlogy.cad.queries import at_face
 from toporlogy.cad.sheets import Sheet, Surfaces
 from toporlogy.cad.tessellation import NotClose, triangles_of
 
-__all__ = ["Wall", "ThroughWay", "ways_through", "walls"]
+__all__ = ["ThroughWay", "Wall", "places_on", "walls", "ways_through"]
 
 THIN = 5.0
 """A wall is called thin when a square of its area is at least this many times as wide as it is thick."""
@@ -91,7 +92,7 @@ def ways_through(part: CadPart, points: Any, directions: Any) -> ThroughWay:
     return ThroughWay(d, f)
 
 
-def _spread(part: CadPart, rays: int, seed: int) -> list[np.ndarray]:
+def places_on(part: CadPart, rays: int, seed: int = 0) -> list[np.ndarray]:
     """``rays`` places on every face, evenly by area."""
     lo, hi = part.box
     size = float(np.linalg.norm(hi - lo))
@@ -119,6 +120,20 @@ def _spread(part: CadPart, rays: int, seed: int) -> list[np.ndarray]:
     return out
 
 
+def _outwards(part: CadPart, face: int, P: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Places on a face and its normals there, without those at a tip or a pole that has none."""
+    try:
+        q = at_face(part, face, P)
+        return q.point, q.normal
+    except ValueError:
+        got = []
+        for p in P:
+            with contextlib.suppress(ValueError):
+                q = at_face(part, face, p[None])
+                got.append((q.point[0], q.normal[0]))
+    return np.array([a for a, _ in got]).reshape(-1, 3), np.array([b for _, b in got]).reshape(-1, 3)
+
+
 def walls(part: CadPart, rays: int = 60, surfaces: Surfaces | None = None, seed: int = 0) -> tuple[Wall, ...]:
     """All pairs of surfaces that lie back to back somewhere, the largest first."""
     if not part.solids:
@@ -126,9 +141,9 @@ def walls(part: CadPart, rays: int = 60, surfaces: Surfaces | None = None, seed:
     s = surfaces or Surfaces(part)
     met: dict[tuple[int, int], list[tuple[float, int]]] = {}
     count: dict[int, dict[int, int]] = {}
-    for f, P in enumerate(_spread(part, rays, seed)):
-        at = at_face(part, f, P)
-        way = ways_through(part, at.point, -at.normal)
+    for f, P in enumerate(places_on(part, rays, seed)):
+        X, N = _outwards(part, f, P)
+        way = ways_through(part, X, -N)
         for d, g in zip(way.distance, way.face, strict=True):
             if g < 0:
                 continue

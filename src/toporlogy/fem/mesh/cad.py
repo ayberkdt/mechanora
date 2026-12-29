@@ -33,7 +33,7 @@ from toporlogy.fem.mesh.quadrature import rule
 from toporlogy.fem.mesh.quality import cell_quality
 from toporlogy.fem.mesh.reference import get
 
-__all__ = ["CadFace", "CadSolid", "NoKernel", "SHAPES", "cad_mesh", "cad_solid"]
+__all__ = ["CadFace", "CadSolid", "NoKernel", "SHAPES", "SheetMesh", "cad_mesh", "cad_sheet", "cad_solid"]
 
 SHAPES = ("box", "ball", "cylinder", "cone", "torus")
 """Shapes that the kernel builds."""
@@ -168,6 +168,48 @@ def cad_mesh(source: str | Path | Sequence[Mapping[str, Any]], size: float, elem
     turn = np.radians(arc or 60.0)
     _complete(mesh, solid, _WRONG + (0.0 if element == "T10" else 1.0 - float(np.sin(turn) / turn)))
     return mesh, solid
+
+
+@dataclass(frozen=True, eq=False)
+class SheetMesh:
+    """``points`` (n, 3), ``quads`` (m, 4) and ``face`` (m,): the number of the face each is on, as in the file;
+    ``areas`` of the faces, which the file gives."""
+
+    points: np.ndarray
+    quads: np.ndarray
+    face: np.ndarray
+    areas: np.ndarray
+    centres: np.ndarray
+    by: str
+
+
+def cad_sheet(source: str | Path, size: float, arc: float = 15.0, rows: bool = True, most: float = 200_000,
+              wait: float = 600.0) -> SheetMesh:
+    """Quadrilaterals on the faces of a BREP or STEP file, joined where faces share an edge. ``rows``: in rows and
+    columns on faces with four sides; ``arc``: largest angle of an arc in one of them, degrees. Lengths are in mm."""
+    if not (np.isfinite(size) and size > 0.0 and 0.0 < arc <= 90.0):
+        raise ValueError(f"size > 0 and arc in (0, 90], got {size!r}, {arc!r}")
+    p = Path(source).resolve()
+    if not p.is_file():
+        raise MeshingError(f"there is no file {p}")
+    with tempfile.TemporaryDirectory() as d:
+        got = _ask({"sheet": True, "step": str(p), "size": size, "arc": arc, "rows": rows, "most": most}, Path(d), wait)
+    if "too many" in got:
+        raise TooManyCells(most, "larger cells help")
+    if got["odd"]:
+        raise MeshingError(f"{got['odd']} cells on the faces are triangles; another size helps")
+    X, q, f = np.array(got["points"]).reshape(-1, 3), np.array(got["cells"], np.int64), np.array(got["face"], np.int64)
+    used, q = np.unique(q, return_inverse=True)
+    out = SheetMesh(X[used], q.reshape(-1, 4), f, np.array([v["area"] for v in got["faces"]]),
+                    np.array([v["centre"] for v in got["faces"]]), got["by"])
+    a, b = X[used][out.quads[:, 2]] - X[used][out.quads[:, 0]], X[used][out.quads[:, 3]] - X[used][out.quads[:, 1]]
+    area = 0.5 * np.linalg.norm(np.cross(a, b), axis=1)
+    own = np.array([area[f == v["number"]].sum() for v in got["faces"]])
+    turn = np.radians(arc)
+    bad = np.flatnonzero(np.abs(own - out.areas) > (_WRONG + 1.0 - (np.sin(turn / 2) / (turn / 2)) ** 2) * out.areas)
+    if len(bad):
+        raise MeshingError(f"face {bad[0] + 1} has the area {out.areas[bad[0]]:.6g}, and {own[bad[0]]:.6g} in the mesh")
+    return out
 
 
 def _write_sizes(path: Path, last: Mesh, h: np.ndarray, factor: float) -> None:

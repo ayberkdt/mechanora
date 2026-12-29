@@ -1,6 +1,7 @@
 """Axes and sections of slender parts (docs/foundations/prereg/GP_G6_sections.md)."""
 from __future__ import annotations
 
+import contextlib
 import json
 import math
 from math import pi, sqrt
@@ -341,10 +342,8 @@ def test_sc6_axes() -> None:
     assert any("below ten" in q for q in b.notes) and not any("volume" in q for q in b.notes)
     fork = cad_part(fuse(K, box(K, 60, 10, 10), box(K, 140, 10, 10, (60, 0, 0)), box(K, 10, 40, 10, (50, 10, 0)), box(K, 100, 10, 10, (60, 40, 0))), "fork")
     two = [k for k, f in enumerate(fork.faces) if abs(f.centre[0]) < 1e-9 or abs(f.centre[0] - 200) < 1e-9]
-    try:
+    with contextlib.suppress(NoAxis):
         assert any("volume" in q for q in beam_of(fork, Elastic(E=210e3, nu=0.3), 8, caps=(two[0], two[1])).notes)
-    except NoAxis:
-        pass
 
 
 @needs_cad
