@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 
 from _cad_samples import cad_test
-from _cad_templates import P, box, cut, joined, named, rod, rounded
+from _cad_templates import P, box, cut, named, rod, rounded
 from toporlogy.cad.files import write_cad
 from toporlogy.cad.identity import FacesLost
 from toporlogy.cad.kernel import occ
@@ -28,8 +28,8 @@ pytest.importorskip("gmsh")
 def clip(length: float = 60.0, hole: float = 5.0, small: float = 1.0) -> CadPart:
     """A plate with an upright end, a bore, two small holes, small fillets, and a top that is divided in two faces."""
     K = occ()
-    foot = joined(K, box(K, (0, 0, 0), (length / 2, 24, 6)), box(K, (length / 2, 0, 0), (length, 24, 6)))
-    s = joined(K, foot, box(K, (length - 8, 0, 6), (length, 24, 30)))
+    foot = K.BRepAlgoAPI_Fuse(box(K, (0, 0, 0), (length / 2, 24, 6)), box(K, (length / 2, 0, 0), (length, 24, 6))).Shape()
+    s = K.BRepAlgoAPI_Fuse(foot, box(K, (length - 8, 0, 6), (length, 24, 30))).Shape()
     s = cut(K, s, rod(K, (length - 9, 12, 20), (1, 0, 0), hole, 12), rod(K, (12, 5, -1), (0, 0, 1), small, 8), rod(K, (12, 19, -1), (0, 0, 1), small, 8))
     s = rounded(K, s, 1.2, lambda p, q: abs(p[2] - 30) < 1e-6 and abs(q[2] - 30) < 1e-6 and abs(p[0] - q[0]) < 1e-6)
     return cad_part(s, "clip")
@@ -50,7 +50,7 @@ REPAIRS = {"most": 0.01, "unify": True}
 
 
 def ask(store: Path, drawing: Path, **more: Any) -> Thread:
-    said: dict[str, Any] = {"roles": roles(), "duty": duty(), "size": 6.0, "repairs": REPAIRS, "leave_out": ("hole", "fillet"), "below": 2.5, "modes": 1,
+    said: dict[str, Any] = {"roles": roles(), "duty": duty(), "size": 6.0, "repairs": REPAIRS, "leave_out": ("through hole", "round"), "below": 2.5, "modes": 1,
                             **more}
     return part_thread(store, drawing, said.pop("roles"), said.pop("duty"), said.pop("size"), **said)
 

@@ -26,6 +26,7 @@ Steps can be added with :meth:`~toporlogy.workflow.thread.Thread.step`, or taken
 """
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -151,7 +152,8 @@ def _checks(solution: ModelSolution) -> tuple[Finding, ...]:
     return (*check_mesh(solution.model.mesh), *check_model(solution.model), *check_solution(solution, None, top))
 
 
-def _report(part: CadPart, findings: Sequence[CadFinding], repaired: Repaired, simplified: Simplified | None,
+def _report(part: CadPart, findings: Sequence[CadFinding], repaired: Repaired, feature_list: Sequence[Feature],
+            simplified: Simplified | None,
             shape: CadPart, faces: Mapping[str, FaceFound], mesh_report: Any, answers: Mapping[str, Any],
             checks: Sequence[Finding], solution: ModelSolution, duty: Duty) -> dict[str, Any]:
     cases = {}
@@ -163,6 +165,7 @@ def _report(part: CadPart, findings: Sequence[CadFinding], repaired: Repaired, s
     return {"drawing": {"faces": len(part.faces), "volume": part.volume, "fingerprint": part.fingerprint,
                         "errors": sum(f.level == "error" for f in findings)},
             "repairs": [str(s) for s in repaired.steps],
+            "features": dict(sorted(Counter(f.kind for f in feature_list).items())),
             "simplified": None if simplified is None else {
                 "features out": len(simplified.removed), "volume": simplified.change.volume,
                 "farthest": simplified.change.farthest, "kept": dict(simplified.kept)},
@@ -170,7 +173,8 @@ def _report(part: CadPart, findings: Sequence[CadFinding], repaired: Repaired, s
                            "roles": {k: [f.face, shape.faces[int(f.face or 0)].area, f.confidence]
                                      for k, f in faces.items()}},
             "mesh": {"cells": int(answers["cells"]), "volume": answers["volume"], "unknowns": answers["unknowns"],
-                     **{f"worst {k}": mesh_report.worst(k, 1)[0].value for k in ("mean_ratio", "skewness", "edge_ratio")},
+                     **{f"worst {k}": mesh_report.worst(k, 1)[0].value for k in ("mean_ratio", "skewness",
+                                                                                 "edge_ratio")},
                      "every cell certified": bool(mesh_report.values["certified"].all())},
             "mass": answers["volume"] * float(duty.material.rho), "cases": cases,
             "frequencies": [float(v) for v in answers["frequencies"]],
@@ -219,5 +223,5 @@ def part_thread(store: ResultStore | str | Path, source: str | Path | TemplateDe
     t.step("solution", _solution, keep=False)
     t.step("answers", _answers)
     t.step("checks", _checks)
-    t.step("report", _report, mesh_report="mesh report")
+    t.step("report", _report, mesh_report="mesh report", feature_list="feature list")
     return t

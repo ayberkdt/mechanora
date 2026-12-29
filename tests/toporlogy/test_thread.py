@@ -29,12 +29,10 @@ def mixed(*parts: Any) -> int:
     return int.from_bytes(hashlib.sha256(json.dumps(parts).encode()).digest()[:6], "big")
 
 
-def one_more(x: int) -> int:
-    return mixed("more", x)
-
-
-def two_more(x: int) -> int:
-    return mixed("two", x)
+def helper_of(k: int) -> Callable[[int], int]:
+    def more(x: int) -> int:
+        return mixed("more", k, x)
+    return more
 
 
 def _maker(i: int, names: list[str], constant: Any, helper: Callable[[int], int]) -> Callable[..., int]:
@@ -56,7 +54,7 @@ def test_dt1_random_graphs(block: int, tmp_path: Path) -> None:
         for i in range(n):
             there = [*sources, *steps]
             takes = sorted(rng.choice(there, size=min(len(there), int(rng.integers(1, 4))), replace=False).tolist())
-            steps[f"t{i}"] = {"i": i, "takes": takes, "constant": [int(rng.integers(0, 99)), {"a": 1.5}], "helper": one_more}
+            steps[f"t{i}"] = {"i": i, "takes": takes, "constant": [int(rng.integers(0, 99)), {"a": 1.5}], "helper": helper_of(0)}
         order = rng.permutation(n)                                                     # the steps are given in any order
 
         def built(folder: Path, sources: dict[str, Any] = sources, steps: dict[str, dict[str, Any]] = steps, order: np.ndarray = order) -> Thread:
@@ -75,15 +73,15 @@ def test_dt1_random_graphs(block: int, tmp_path: Path) -> None:
             what = int(rng.integers(0, 5))
             who = str(rng.choice([*sources])) if what == 0 else str(rng.choice([*steps]))
             if what == 0:
-                sources[who] += 1
+                sources[who] += 1000 + k                                                          # never a value that was there
             elif what == 1:
-                steps[who]["constant"] = [steps[who]["constant"][0] + 1, {"a": 1.5}]
+                steps[who]["constant"] = [steps[who]["constant"][0] + 100 + k, {"a": 1.5}]
             elif what == 2:
                 steps[who]["constant"] = [steps[who]["constant"][0], {"a": np.nextafter(steps[who]["constant"][1]["a"], 9.0)}]
             elif what == 3:
-                steps[who]["i"] += 1000
+                steps[who]["i"] += 1000 + k
             else:
-                steps[who]["helper"] = two_more if steps[who]["helper"] is one_more else one_more
+                steps[who]["helper"] = helper_of(k + 1)
             t = built(folder)
             follow = set() if who in sources else {who}                                                   # the oracle: by hand
             grown = True
@@ -94,8 +92,7 @@ def test_dt1_random_graphs(block: int, tmp_path: Path) -> None:
             wrong = {q for q, s in t.state().items() if not s.true}
             assert wrong == follow and t.after(who) == follow - {who}, (g, k, what, who)
             got = t.run(*steps)
-            # a value may be set back to one that was there before: then the store has it, and that is right
-            assert set(t.counted) <= follow and (what == 4 or set(t.counted) == follow)
+            assert t.counted == dict.fromkeys(follow, 1)
             fresh = built(tmp_path / "fresh")
             assert got == fresh.run(*steps)
             shutil.rmtree(tmp_path / "fresh")
@@ -165,7 +162,7 @@ def test_dt4_values_come_back(tmp_path: Path) -> None:
         t.step(f"copy of {k}", lambda v: v, v=k)
         assert _same(t.run(f"copy of {k}"), v), k
         x = t.run(k)
-        assert _same(x, v) and (x is not v or isinstance(v, int))
+        assert _same(x, v) and (x is not v or isinstance(v, bytes))
     a = np.arange(3.0)                                                              # changed from outside after it was given
     t.given("a", a)
     t.step("sum", lambda a: float(a.sum()))
@@ -219,16 +216,18 @@ def test_dt5_code(tmp_path: Path) -> None:
         p = subprocess.run([sys.executable, "-B", "-c", code], capture_output=True, text=True, check=True)
         return dict(json.loads(p.stdout.splitlines()[-1]))
     first = key()
-    assert first == key() and {"pkg_dt5.a", "pkg_dt5.b", "pkg_dt5.c", "pkg_dt5.late", "pkg_dt5.worker", "pkg_dt5/table.json", "numpy", "python"} <= set(first)
+    assert first == key() and {"code of f", "pkg_dt5.b", "pkg_dt5.c", "pkg_dt5.late", "pkg_dt5.worker", "pkg_dt5/table.json", "python"} <= set(first)
     assert not {"pkg_dt5.alone", "pkg_dt5.typed"} & set(first)
     for k, seen in (("a.py", True), ("b.py", True), ("c.py", True), ("late.py", True), ("worker.py", True), ("table.json", True), ("alone.py", False),
                     ("typed.py", False)):
-        (pkg / k).write_text(texts[k] + ("# more\n" if k.endswith(".py") else "\n"))
+        (pkg / k).write_text(texts[k].replace("g()\n", "g() + 0\n") if k == "a.py" else texts[k] + ("# more\n" if k.endswith(".py") else "\n"))
         now = key()
         assert (now != first) == seen, k
         (pkg / k).write_text(texts[k])
+    (pkg / "a.py").write_text(texts["a.py"] + "# another comment\n")                       # of the function itself the code counts
+    assert key() == first
     late = key(f"import os; p = {str(pkg / 'c.py')!r}\nimport toporlogy.core.code_digest\nos.utime(p)")
-    assert "edited while process" in late["pkg_dt5.c"] and late["pkg_dt5.a"] == first["pkg_dt5.a"]
+    assert "edited while process" in late["pkg_dt5.c"] and late["code of f"] == first["code of f"]
 
     f, g = (lambda x: x + 1), (lambda x: x + 2)
     assert code_of(f) != code_of(g)                                                                         # both in one line

@@ -2,10 +2,14 @@
 ``docs/olcumler/GP_G10d_tasarimlar.json``."""
 from __future__ import annotations
 
+import ctypes
+import gc
 import json
+import multiprocessing
 import sys
 import tempfile
 import time
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -27,10 +31,14 @@ def duty(name: str) -> Duty:
 
 
 def second(made: Rebuilt, d: Duty, size: float = 2.5, order: int = 2) -> dict[str, Any]:
-    """Netgen and NGSolve on the STEP file."""
+    """Netgen and NGSolve on the STEP file, in a process of their own that gives its memory back."""
     where = {k: [(made.part.faces[f].centre, made.part.faces[f].area) for f in made.regions[k].faces] for k in d.regions}
-    with tempfile.TemporaryDirectory() as t:
-        return by_others(write_cad(made.part, Path(t) / "part.step"), where, d.held, d.cases, STEEL.E, STEEL.nu, STEEL.rho, size, order, 1)
+    gc.collect()
+    if sys.platform == "linux":
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    with tempfile.TemporaryDirectory() as t, ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn")) as other:
+        return other.submit(by_others, write_cad(made.part, Path(t) / "part.step"), where, d.held, d.cases, STEEL.E, STEEL.nu, STEEL.rho,
+                            size, order, 1).result()
 
 
 def look(made: Rebuilt, d: Duty) -> dict[str, Any]:
