@@ -173,7 +173,9 @@ def simplify(found: PartFeatures, leave_out: Iterable[int], protect: Sequence[in
         if all(v is not None for v in want) and all(not _mixed(found, i) for i in which):
             total = math.fsum(v for v in want if v is not None)
             grown = new.volume - now.volume
-            if abs(grown - total) > 1e-6 * math.fsum(abs(v) for v in want if v is not None) + 1e-12 * now.volume:
+            # a hole or a boss on a curved face ends in that face and not in a plane: its measures say the size only
+            near = 1e-6 if all(_flat(found, i) for i in which) else 0.5
+            if abs(grown - total) > near * math.fsum(abs(v) for v in want if v is not None) + 1e-12 * now.volume:
                 return f"the volume changed by {grown:.6g} mm3 and not by {total:.6g}, which its measures say"
         return new
     cavities = [i for i in groups if found.items[i].kind == "cavity"]
@@ -215,6 +217,13 @@ def _mixed(found: PartFeatures, i: int) -> bool:
     others = {s.of[x] for j, g in enumerate(found.items) if j != i and g.part_of != i and f.part_of != j
               and g.kind not in ("shaft", "disc", "hollow section") for x in g.faces} - {s.of[a] for a in f.faces}
     return any(b in others for r in rims for b in r.beyond)
+
+
+def _flat(found: PartFeatures, i: int) -> bool:
+    """Whether the faces around the mouth of a feature are planes."""
+    s = found.surfaces
+    own = {s.of[f] for f in _with_it(found, i)}
+    return all(s.sheets[b].kind == "plane" for x in own for r in s.sheets[x].rims for b in r.beyond if b not in own)
 
 
 def _without_shells(part: CadPart, faces: set[int]) -> Any:

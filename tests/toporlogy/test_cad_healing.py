@@ -254,3 +254,31 @@ def test_si4_cavities_and_roundings(K):
     s = simplify(f, [i for i, x in enumerate(f.items) if x.kind == "fillet"])
     assert len(s.removed) == 1 and abs(s.part.volume - 250 * 20) < 1e-9 and abs(s.change.volume + 20 * 9 * (1 - pi / 4)) < 1e-9
     assert abs(s.change.farthest - 3.0 * (math.sqrt(2) - 1)) < 1e-6                             # the corner, from the arc
+
+
+@cad_test
+def test_si5_holes_and_bosses_on_curved_faces() -> None:
+    """Found while GP_G5b was prepared: the depth of a radial hole in a ring times its area is not its volume, and the
+    part was refused for it."""
+    from scipy.integrate import quad
+
+    from toporlogy.cad.features import find_features
+    from toporlogy.cad.kernel import occ
+    from toporlogy.cad.model import cad_part
+    from toporlogy.cad.simplify import simplify
+    K = occ()
+    ring = cut(K, rod(K, 40.0, 20.0, (0, 0, 0), (0.0, 1.0, 0.0)), rod(K, 32.0, 30.0, (0, -5, 0), (0.0, 1.0, 0.0)), box(K, 100, 40, 50, (-50, -10, -50)))
+    whole = np.pi * (40 ** 2 - 32 ** 2) / 2 * 20
+    drilled = cad_part(cut(K, ring, rod(K, 3.0, 60.0, (0, 10, 0))), "ring")
+    # the hole lies along a radius: at the distance y from its axis the wall is sqrt(R^2 - y^2) - sqrt(r^2 - y^2) thick
+    gone = quad(lambda y: 2 * np.sqrt(9 - y * y) * (np.sqrt(1600 - y * y) - np.sqrt(1024 - y * y)), -3, 3, epsabs=1e-12)[0]
+    assert drilled.volume == pytest.approx(whole - gone, rel=1e-9)
+    found = find_features(drilled)
+    i = next(k for k, f in enumerate(found.items) if f.kind == "through hole")
+    got = simplify(found, [i])
+    assert got.removed == (i,) and got.part.volume == pytest.approx(whole, rel=1e-9)
+    bossed = cad_part(fuse(K, ring, rod(K, 4.0, 14.0, (0, 10, 34))), "ring")
+    found = find_features(bossed)
+    i = next(k for k, f in enumerate(found.items) if f.kind == "boss")
+    got = simplify(found, [i])
+    assert got.removed == (i,) and got.part.volume == pytest.approx(whole, rel=1e-9)

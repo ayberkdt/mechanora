@@ -8,6 +8,7 @@ import os
 import sys
 import time
 import traceback
+import types
 
 import FreeCAD as App
 import Part
@@ -168,8 +169,8 @@ def measures(s):
 class Shapes:
     """The visible results of a document as a tree; shapes that repeat are written once."""
 
-    def __init__(self, folder, only):
-        self.folder, self.only, self.parts = folder, only, {}
+    def __init__(self, folder, only, show=()):
+        self.folder, self.only, self.show, self.parts = folder, only, set(show), {}
 
     def leaf(self, o, name=None):
         s = Part.getShape(o, "", needSubElement=False, transform=True)
@@ -189,7 +190,7 @@ class Shapes:
         return {"name": name or o.Label, "object": o.Name, "place": matrix(place), "part": key}
 
     def node(self, o):
-        if self.only is None and not getattr(o, "Visibility", True):
+        if self.only is None and not getattr(o, "Visibility", True) and o.Name not in self.show:
             return None
         if o.TypeId in ("App::Part", "Assembly::AssemblyObject") or (
                 hasattr(o, "Group") and o.TypeId.startswith("App::DocumentObjectGroup")):
@@ -233,20 +234,25 @@ class Shapes:
         return self.leaf(o)
 
 
-def used(o):
-    """A shape that another shape was made from is no result of its own."""
+def used(o, own=()):
+    """A shape that another shape was made from is no result of its own. ``own``: objects of studies, which only point."""
     return any(p.TypeId.startswith(("Part::", "PartDesign::", "App::Link")) or getattr(p, "Proxy", None) is not None
-               for p in o.InList if p.TypeId not in ("App::Part", "Assembly::AssemblyObject", "PartDesign::Body"))
+               for p in o.InList if p.Name not in own and p.TypeId not in (
+                   "App::Part", "Assembly::AssemblyObject", "PartDesign::Body"))
 
 
 def export(doc, step):
-    s = Shapes(step["folder"], step.get("objects"))
+    s = Shapes(step["folder"], step.get("objects"), step.get("show", ()))
     if s.only is not None:
         top = [doc.getObject(n) for n in s.only]
         if None in top:
             raise Failed("there is no object " + s.only[top.index(None)])
     else:
-        top = [o for o in doc.RootObjects if not (o.TypeId.startswith("Part::") and used(o))]
+        # a study of our workbench points at the part, which is a result of its own all the same
+        own = set(step.get("studies", ()))
+        roots = [o for o in doc.Objects if o.Name not in own and all(p.Name in own for p in o.InList)] if own else \
+            doc.RootObjects
+        top = [o for o in roots if not (o.TypeId.startswith("Part::") and used(o, own))]
     nodes = [n for n in (s.node(o) for o in top) if n is not None]
     return {"tree": nodes, "parts": s.parts}
 
@@ -331,9 +337,26 @@ STEPS = {"inspect": inspect, "set": set_values, "recompute": recompute, "export"
          "bring": bring}
 
 
+def keep_studies():
+    """Studies of our workbench go through this process unharmed. The class of their objects lives in an addon that is
+    not loaded here, and FreeCAD would save them without it; a class of the same name keeps what it is given."""
+    class Thing:
+        def loads(self, state):
+            self.state = state
+
+        def dumps(self):
+            return self.state
+    package, module = types.ModuleType("mechanora_fc"), types.ModuleType("mechanora_fc.objects")
+    Thing.__module__, Thing.__qualname__ = module.__name__, "Thing"
+    vars(module)["Thing"], vars(package)["objects"] = Thing, module
+    sys.modules.setdefault("mechanora_fc", package)
+    sys.modules.setdefault("mechanora_fc.objects", module)
+
+
 def _main():
     with open(os.path.join(FOLDER, "request.json"), encoding="utf-8") as fh:
         ask = json.load(fh)
+    keep_studies()
     answer = {"version": App.Version()[:3], "kernel": Part.OCC_VERSION, "steps": []}
     at = "open"
     try:

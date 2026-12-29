@@ -60,12 +60,23 @@ def details_of(name: str) -> Case:
         shape = cut(K, ring, rod(K, 4.0, 20.0, (45, 0, 0)))
         case = Case(name, cad_part(shape, name), ("through hole",), "z", 2.6)
         root, tip = (0, 0.0), (0, 150.0)
+    elif name == "strut":
+        side = box(K, 22, 10, 7, (60, -5, 4))
+        shape = cut(K, box(K, 110, 24, 14), rod(K, 4.5, 20.0, (35, 12, 6)), side)
+        case = Case(name, cad_part(shape, name), ("blind hole", "slot"), "z", 2.4)
+        root, tip = (0, 0.0), (0, 110.0)
+    elif name == "hoop":
+        d = (0.0, 1.0, 0.0)
+        ring = cut(K, rod(K, 40.0, 20.0, (0, 0, 0), d), rod(K, 32.0, 30.0, (0, -5, 0), d), box(K, 100, 40, 50, (-50, -10, -50)))
+        shape = fuse(K, cut(K, ring, rod(K, 3.0, 60.0, (0, 10, 0), (0.6, 0.0, 0.8))), rod(K, 4.0, 14.0, (-20, 10, 28), (-0.5812381937, 0.0, 0.8137334712)))
+        case = Case(name, cad_part(shape, name), ("through hole", "boss"), "z", 1.9)
+        root, tip = (0, -36.0), (0, 36.0)
     else:
         raise ValueError(name)
     ends = {}
     for f in case.part.faces:
         for word, (k, x) in (("root", root), ("tip", tip)):
-            if f.kind == "plane" and abs(f.centre[k] - x) < 1e-9:
+            if f.kind == "plane" and abs(f.centre[k] - x) < 1e-9 and f.area > 100.0:
                 ends[f.id] = word
     assert sorted(ends.values()) == ["root", "tip"], ends
     case.part = case.part.named(ends)
@@ -144,6 +155,6 @@ if __name__ == "__main__":
     sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "src"), str(Path(__file__).resolve().parent)]
     target = Path(sys.argv[1])
     done = json.loads(target.read_text(encoding="utf-8")) if target.is_file() else {}
-    for which in sys.argv[2:] or ("angle", "channel", "plate", "tube"):
+    for which in sys.argv[2:] or ("angle", "channel", "plate", "tube", "strut", "hoop"):
         done[which] = resolve(which)
         target.write_text(json.dumps(done, indent=1) + "\n", encoding="utf-8")

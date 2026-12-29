@@ -118,11 +118,9 @@ def cantilever():
     find.apply(res[0].ViewObject.Proxy.root)
     P = find.getPath().getTail().point
     data = show.surface(s.Folder)
-    state = next(q for q in data["states"] if q["name"] == res[0].Shown)
     k = max(range(P.getNum()), key=lambda i: sum((a - b) ** 2 for a, b in zip(P[i].getValue(), data["points"][i])))
     move = [a - b for a, b in zip(P[k].getValue(), data["points"][k])]
-    got["shown"]["scene"] = {"points": P.getNum(), "of": len(data["points"]),
-                             "move over displacement": [a / b for a, b in zip(move, state["displacement"][k]) if abs(b) > 1e-6]}
+    got["shown"]["scene"] = {"points": P.getNum(), "of": len(data["points"]), "point": k, "move": move}
     res[0].Shown = "mode 1"
     picture("mode.png")
     res[0].Shown = "buckling of push, 1"

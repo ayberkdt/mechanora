@@ -94,10 +94,10 @@ def test_wb3_what_is_shown(driven: Any) -> None:
     shown = g["shown"]
     assert shown["n"] == 1 and shown["part is hidden"] and shown["states"] == [q["name"] for q in s["states"]]
     assert shown["scene"]["points"] == shown["scene"]["of"] == len(s["points"])
-    ratio = np.array(shown["scene"]["move over displacement"])
     size = np.linalg.norm(np.ptp(np.array(s["points"]), axis=0))
     U = np.array(s["states"][0]["displacement"])
-    assert ratio == pytest.approx(0.05 * size / np.linalg.norm(U, axis=1).max(), rel=1e-3)
+    move = 0.05 * size / np.linalg.norm(U, axis=1).max() * U[shown["scene"]["point"]]
+    assert np.linalg.norm(np.array(shown["scene"]["move"]) - move) < 1e-3 * np.linalg.norm(move)
     v = np.array(s["states"][0]["von_mises"])
     k = int(v.argmax())
     x, y, z = s["points"][k]
@@ -137,11 +137,9 @@ def test_wb7_two_blocks(driven: Any) -> None:
     assert u[top, 2] == pytest.approx(np.full(top.sum(), -50.0 * 20.0 / 210e3), rel=1e-3)
     assert np.array(s["states"][0]["von_mises"]) == pytest.approx(np.full(len(P), 50.0), rel=1e-3)
     r = json.loads((Path(g["stack"]["folder"]) / "results.json").read_text())
-    touch = next(v for k, v in r["cases"]["load"].items() if "contact" in k)
-    print(touch)
-    row = touch["contact"] if isinstance(touch, dict) and "contact" in touch else touch
-    said = row[0] if isinstance(row, list) else row
-    assert said["pressure"] == pytest.approx(50.0, rel=1e-3) if "pressure" in said else said["largest pressure"] == pytest.approx(50.0, rel=1e-3)
+    touch = r["contacts"]["load"]["contact"]
+    assert touch["largest pressure"] == pytest.approx(50.0, rel=1e-3) and touch["normal force"] == pytest.approx(20000.0, rel=1e-3)
+    assert touch["closed"] == pytest.approx(1.0)
 
 
 def _same(a: Any, b: Any) -> bool:
@@ -211,7 +209,7 @@ def test_wb9_the_study_follows_the_drawing(driven: Any, tmp_path: Path) -> None:
 @pytest.mark.calculix
 @pytest.mark.skipif(shutil.which("ccx") is None, reason="CalculiX (ccx) not installed")
 def test_wb10_by_another_solver(driven: Any, tmp_path: Path) -> None:
-    from toporlogy.execution.calculix import run_calculix
+    from toporlogy.execution.calculix import run_calculix, with_its_points
     from toporlogy.fem.mesh.cad import cad_mesh
     from toporlogy.fem.mesh.model import Elastic, ElasticModel
     _, g = driven
@@ -221,5 +219,7 @@ def test_wb10_by_another_solver(driven: Any, tmp_path: Path) -> None:
     end = np.abs(mesh.points[:, 0] - 100.0) < 1e-6
     _, s = _results(g["folder"])
     other = float(r.displacement[end, 2].mean())
-    print("tip by CalculiX", other, "by us", _tip(s, "bend", 100.0))
-    assert other == pytest.approx(_tip(s, "bend", 100.0), rel=1e-6)
+    # CalculiX takes four points in every cell; the curved ones at the hole have more here
+    own = float(with_its_points(m).solve().displacement("bend")[end, 2].mean())
+    print("tip by CalculiX", other, "with its points", own, "in the window", _tip(s, "bend", 100.0))
+    assert other == pytest.approx(own, rel=1e-6) and other == pytest.approx(_tip(s, "bend", 100.0), rel=1e-5)

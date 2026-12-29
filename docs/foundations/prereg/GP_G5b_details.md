@@ -45,3 +45,27 @@ A pair of WD2 whose estimate has the wrong sign although the change is above 0.1
 ## What the tests can show
 
 That the estimates are good enough for the question "may this go?" on seven details of parts of a few centimetres in linear elasticity, and how good. Details at which loads act, plasticity, contact and details that touch each other are outside.
+
+## After the first run (29 December 2026)
+
+**First run (`docs/olcumler/GP_G5b_ilk_kosu.txt`): 2 passed, 6 failed.** Two causes:
+
+1. The hole of the angle had no estimate: its block of 2.5 sizes reached the loaded face. One missing estimate failed five checks.
+2. **WD4 missed**: the stress at the fillet of the angle was 28.2 MPa instead of 33.4 (−16 %, limit 8 %). The second estimate lets the rest of the part follow once and goes too far for a detail that adds stiffness; the truth lay between the two estimates, as the proved statement says it may.
+
+**What was changed.** The method, not the limits:
+
+* The exchange between the bare part and the two pieces is carried on until it stands (conjugate gradients with the stiffness of the bare part as preconditioner) instead of once. Frequencies and buckling factors come from quotients over the shape and four corrections (Davidson). What was the second estimate is now the solution; the first one is still reported.
+* A trial of this on the plate of the earlier trials did not converge: the two pieces have different meshes on their cuts, and rough displacements cost different energies in them. The cuts now move by polynomials of degree 4 of the place, the same in both pieces. How much of the displacements they miss is measured, and above 5 % there is no estimate. Degrees 3 to 6 gave the same changes to 1 % of them.
+* The block becomes smaller (by 1.4 at a time, down to 0.8 sizes) until no load and no support lies in it.
+* The doubt is now what finer meshes of the two pieces (1.4 : 1) change; a second estimate to compare with no longer exists.
+
+On the four trials the changes now were: hole +1.40, −0.47, −0.90, −1.71 % (resolved +1.41, −0.47, −0.92, −1.71); blind hole +1.27, −0.42, −0.91, −1.54 (+1.25, −0.42, −0.89, −1.52); boss −0.50, 0.01, 0.28, 0.61 (−0.53, 0.02, 0.30, 0.65); fillet −1.94, 0.26, 0.70, 1.93 (−2.02, 0.29, 0.76, 2.02).
+
+The four parts of the checks were seen by the first run (their failures, not their numbers). Therefore two more were drawn after the method had its present form: a strut with a blind hole and a slot in its side, and half a ring with a radial hole and a boss.
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| WD10 | the two held-back parts, 16 pairs and four stresses | as WD2, WD4, WD5 | the same question, asked once |
+
+WD1 now covers the first estimate only, because the second one of the first form is gone.

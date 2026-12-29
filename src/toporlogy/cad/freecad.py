@@ -226,7 +226,9 @@ def _work(path: str | Path, values: Mapping[str, tuple[float, str]], program: Fr
         steps.append({"step": "recompute", "all": not values})
         steps.append({"step": "inspect"})
         if shapes:
-            steps.append({"step": "export", "folder": str(folder), "objects": objects})
+            own = [o for o in look.objects if o.script == WORKBENCH]
+            steps.append({"step": "export", "folder": str(folder), "objects": objects, "studies": [o.name for o in own],
+                          "show": [o.properties["Part"] for o in own if o.properties.get("Part")]})
         if save is not None:
             steps.append({"step": "save", "path": str(folder / "saved.FCStd")})
         got = _ask(program, {"document": str(copy), "steps": steps}, folder, timeout, addons)

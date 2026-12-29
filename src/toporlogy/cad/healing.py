@@ -415,14 +415,27 @@ def _join(part: CadPart) -> tuple[Any, int, str]:
 
 def without_faces(part: CadPart, faces: Sequence[int]) -> Any | None:
     """The shape without some faces of its solids, the faces around them extended until they meet; None when the kernel
-    finds no way to do that."""
+    finds no way to do that. Where an edge between two faces of one surface ends at such a face (the seam of a half
+    cylinder that a hole cuts), the kernel leaves everything as it is; the faces of one surface are joined first
+    then."""
     K = occ()
-    d = K.BRepAlgoAPI_Defeaturing()
-    d.SetShape(part.shape)
-    for f in faces:
-        d.AddFaceToRemove(part.parts_of_shape["faces"][f])
-    d.SetRunParallel(False)
-    d.Build()
-    if not d.IsDone() or d.Shape() is None or d.Shape().IsNull():
-        return None
-    return d.Shape()
+
+    def without(shape: Any, drop: Sequence[Any]) -> Any | None:
+        d = K.BRepAlgoAPI_Defeaturing()
+        d.SetShape(shape)
+        for f in drop:
+            d.AddFaceToRemove(f)
+        d.SetRunParallel(False)
+        d.Build()
+        if not d.IsDone() or d.Shape() is None or d.Shape().IsNull():
+            return None
+        left = cad_part(d.Shape(), part.name).parts_of_shape["faces"]
+        return None if any(x.IsSame(f) for x in left for f in drop) else d.Shape()
+    own = [part.parts_of_shape["faces"][f] for f in faces]
+    got = without(part.shape, own)
+    if got is not None:
+        return got
+    u = K.ShapeUpgrade_UnifySameDomain(part.shape, True, True, False)
+    u.Build()
+    after = [list(u.History().Modified(f)) or [f] for f in own]
+    return without(u.Shape(), [K.as_face(f) for q in after for f in q])

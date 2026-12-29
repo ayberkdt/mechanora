@@ -14,38 +14,29 @@ from _detail_cases import GOALS, RESOLVED, answers, details_of, left_out, model_
 from toporlogy.core.fatigue import basquin_life
 
 PARTS = ("angle", "channel", "plate", "tube")
+HELD_BACK = ("strut", "hoop")                             # drawn and solved after the method had its present form
 WHOLE = 0.0005
 needs = [needs_cad, pytest.mark.cad, pytest.mark.gmsh, pytest.mark.slow]
 
 
-def test_wd1_the_two_estimates_and_the_truth_for_the_work_of_the_loads() -> None:
+def test_wd1_the_first_estimate_is_never_above_the_truth_for_the_work_of_the_loads() -> None:
     rng = np.random.default_rng(20261229)
 
     def spd(n: int, rank: int, size: float) -> np.ndarray:
         q = rng.standard_normal((n, rank))
         return np.asarray(size * q @ q.T / rank)
-    seen = [0, 0, 0]
+    above = 0
     for trial in range(400):
         n = int(rng.integers(3, 12))
         rest, bare = spd(n, int(rng.integers(1, n + 1)), 1.0) + 1e-3 * np.eye(n), spd(n, n + 2, 1.0)
-        kind = trial % 3
         plus, minus = spd(n, 2, rng.uniform(0.01, 3.0)), rng.uniform(0.05, 0.95) * bare
-        D = plus if kind == 0 else -minus if kind == 1 else plus - 0.5 * minus
-        u0 = rng.standard_normal(n)
-        first = -float(u0 @ D @ u0)
-        truth = first + float(D @ u0 @ np.linalg.solve(bare + D + rest, D @ u0))
-        second = first + float(D @ u0 @ np.linalg.solve(bare + rest, D @ u0))
-        # the truth by its definition: the forces of the rest and of the real piece balance the load
-        f = (bare + rest) @ u0
-        assert truth == pytest.approx(f @ np.linalg.solve(bare + D + rest, f) - f @ u0, rel=1e-6, abs=1e-6)
-        small = 1e-9 * (abs(first) + abs(second) + abs(truth))
-        assert first <= truth + small and first <= second + small
-        if kind == 0:
-            assert truth <= second + small
-        elif kind == 1:
-            assert second <= truth + small
-        seen[kind] += 1
-    assert min(seen) > 130
+        D = (plus, -minus, plus - 0.5 * minus)[trial % 3]
+        f = rng.standard_normal(n)
+        u0, u = np.linalg.solve(bare + rest, f), np.linalg.solve(bare + D + rest, f)
+        first, truth = -float(u0 @ D @ u0), float(f @ u - f @ u0)
+        assert first <= truth + 1e-9 * (abs(first) + abs(truth))
+        above += truth > 0.0
+    assert 100 < above < 300
 
 
 @cache
@@ -74,24 +65,25 @@ def estimated(name: str) -> tuple[Any, ...]:
     return case, found, bare, s, goals, worth(found, bare, s, goals, case="load")
 
 
-def of_pairs() -> list[tuple[str, int, str, float, float, float, float, float]]:
-    """(part, feature, goal, second estimate, doubt, truth, noise, value) of the 28 pairs."""
+def of_pairs(parts: tuple[str, ...] = PARTS) -> list[tuple[str, int, str, float, float, float, float, float]]:
+    """(part, feature, goal, estimate, doubt, truth, noise, value) of the pairs of detail and goal."""
     out = []
-    for name in PARTS:
+    for name in parts:
         for w in estimated(name)[-1]:
             assert w.why_not is None, w
             for g in GOALS:
                 t, noise, value = truth(name, str(w.feature), g)
-                out.append((name, w.feature, g, w.changes[g], w.doubt(g), t, noise, value))
+                out.append((name, w.feature, g, w.changes[g], w.doubts[g], t, noise, value))
     return out
 
 
 class TestAgainstResolvedModels:
     pytestmark = needs
 
-    def test_wd2_the_estimate(self) -> None:
-        rows = of_pairs()
-        assert len(rows) == 28
+    @pytest.mark.parametrize("parts", [PARTS, HELD_BACK], ids=["WD2", "WD10"])
+    def test_wd2_wd10_the_estimate(self, parts: tuple[str, ...]) -> None:
+        rows = of_pairs(parts)
+        assert len(rows) == (28 if parts is PARTS else 16)
         for name, i, g, e, d, t, noise, v in rows:
             print(f"{name:8s} {i} {g:9s} estimate {100 * e / v:+7.3f} % doubt {100 * d / abs(v):6.3f} % truth "
                   f"{100 * t / v:+7.3f} % noise {100 * noise / abs(v):6.3f} %")
@@ -105,8 +97,9 @@ class TestAgainstResolvedModels:
         print("within the doubt:", sum(within), "of", len(within))
         assert sum(within) >= 0.7 * len(within)
 
-    def test_wd4_wd5_stress_and_life_at_the_detail(self) -> None:
-        for name in PARTS:
+    @pytest.mark.parametrize("parts", [PARTS, HELD_BACK], ids=["WD4 WD5", "WD10"])
+    def test_wd4_wd5_wd10_stress_and_life_at_the_detail(self, parts: tuple[str, ...]) -> None:
+        for name in parts:
             for w in estimated(name)[-1]:
                 fine = resolved()[name]["models"][str(w.feature)][1][f"stress {w.feature}"]
                 a, b = (basquin_life(s, 900.0, -0.1).cycles[0] for s in (w.stress, fine))
