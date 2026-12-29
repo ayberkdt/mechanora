@@ -63,7 +63,7 @@ from toporlogy.fem.modal_analysis import StructuralModel, structural_model
 from toporlogy.references import cite
 
 __all__ = ["SAME", "Buckling", "added_stiffness", "arms_stiffness", "buckling", "deviated", "mode_errors",
-           "modes_under", "turned_pressures", "vibrating", "yielded_before"]
+           "modes_under", "stress_matrix", "turned_pressures", "vibrating", "yielded_before"]
 
 SAME = 1e-3
 """Factors that differ by less than this part are one: any mixture of their shapes is a buckling shape, too."""
@@ -123,18 +123,20 @@ def added_stiffness(solution: ModelSolution, case: str | None = None, turning: b
     return _added(solution, case).all(turning)
 
 
+def stress_matrix(m: ElasticModel, stress: np.ndarray) -> sp.csr_matrix:
+    """∫ ∇Nᵀ σ ∇N dV (n_total, n_total) of a Voigt stress (cells, points, k) at the points of the stiffness."""
+    w = m.problem.geom.dV * (m.thickness if m.dim == 2 else 1.0)
+    size = m.mesh.ref.n_nodes * m.dim
+    return _grown(m.problem.pattern.assemble_parts(m.problem.prestress(stress[b], w[b], b)
+                                                   for b in kn.cell_blocks(m.mesh.n_cells, 8 * size * size)), m.n_total)
+
+
 def _added(solution: ModelSolution, case: str | None) -> _Added:
     m = solution.model
     _refuse(solution)
     c = solution._c(case)
     name = solution.names[c]
-    t = m.thickness if m.dim == 2 else 1.0
-    g, s = m.problem.geom, solution.stress(name)
-    w = g.dV * t
-    size = m.mesh.ref.n_nodes * m.dim
-    G = m.problem.pattern.assemble_parts(m.problem.prestress(s[b], w[b], b)
-                                         for b in kn.cell_blocks(m.mesh.n_cells, 8 * size * size))
-    out = _Added(_grown(G, m.n_total))
+    out = _Added(stress_matrix(m, solution.stress(name)))
     out.fixed = sp.csr_matrix(out.fixed + arms_stiffness(solution, c))
     weights = solution.made_of[name]
     for a in m.acts:

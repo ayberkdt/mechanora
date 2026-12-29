@@ -5,6 +5,7 @@
     m.fix("root").push("tip", (0, 0, -200.0))
     m.solve().values("displacement", owner="piece 2")
     m.modes(6)[0]
+    m.buckling(3)[0]                                           # factors of the load, for solids and shells
 
 The part is cut by planes, each piece gets a model of its kind, and at each cut the two are joined without a stiffness
 of its own (:mod:`toporlogy.fem.joined`): the edge of a shell follows the face of a solid, the end of a beam the mean
@@ -22,10 +23,14 @@ from functools import cached_property
 from typing import Any
 
 import numpy as np
+import scipy.sparse as sp
 
 from toporlogy.cad.pieces import CutParts
+from toporlogy.fem.buckling import largest_inverse_factors
 from toporlogy.fem.joined import JoinedStructure
+from toporlogy.fem.mesh.linear import Factorization
 from toporlogy.fem.mesh.model import Elastic, ElasticModel
+from toporlogy.fem.mesh.stability import stress_matrix
 from toporlogy.fem.structure import LinearStructure, StaticSolution, static_solution
 from toporlogy.workflow.meshing import mesh_part
 from toporlogy.workflow.slender import BeamOfPart, beam_of
@@ -168,6 +173,33 @@ class MixedPart:
     def modes(self, k: int = 6) -> tuple[np.ndarray, np.ndarray]:
         """Frequencies in Hz and shapes over all unknowns."""
         return self.structure.modes(k)
+
+    def buckling(self, k: int = 3, case: str | None = None) -> tuple[np.ndarray, np.ndarray]:
+        """The lowest positive factors of a load case at which the part can leave its shape, and these motions over all
+        unknowns (n, k). Solids and shells are there with the stress that they have under the case; beams have none
+        here, and a part with a beam is refused. Loads keep their direction."""
+        if any(isinstance(m, BeamOfPart) for m in self.models):
+            raise ValueError("a piece that is a beam has no stress stiffness here; make it a shell or a solid")
+        s = self.structure
+        a = static_solution(s, "direct")
+        c = a.cases[a._case(case)]
+        U, blocks = a.U[:, a.cases.index(c)], []
+        for i, m in enumerate(self.models):
+            first = s.first[f"piece {i + 1}"]
+            if isinstance(m, ElasticModel):
+                p = m.problem
+                e = p.strain_of(p.geom, U[first:first + m.n].reshape(-1, 3)[m.mesh.cells], slice(None))
+                blocks.append(stress_matrix(m, np.asarray(e @ np.swapaxes(p.D, -1, -2))))
+            elif isinstance(m, ShellOfPart):
+                shell = m.structure.shell
+                N = shell.resultants(U[first:first + shell.ndof], at="gauss")[..., :3]
+                blocks.append(shell.geometric_matrix(N))
+        red = s.reduce([c])
+        K, G = (sp.csr_matrix(red.reduce_matrix(A)) for A in (s.stiffness(), sp.block_diag(blocks, format="csr")))
+        f = Factorization(sp.csr_matrix(0.5 * (K + K.T)), "spd")
+        mu, z = largest_inverse_factors(K, sp.csr_matrix(0.5 * (G + G.T)), lambda b: f.solve(b).reshape(-1), k)
+        keep = mu > 1e-12 * max(float(np.abs(mu).max(initial=0.0)), 1e-300)
+        return 1.0 / mu[keep], np.asarray(red.T @ z[:, keep])
 
     @property
     def unknowns(self) -> int:

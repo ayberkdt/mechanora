@@ -30,6 +30,8 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
+import scipy.sparse as sp
+from scipy.sparse.linalg import spsolve
 
 from toporlogy.fem.laminated_shell import LaminatedShell
 from toporlogy.fem.mesh import kernels as kn
@@ -53,13 +55,19 @@ class EquilibriumPoint:
 
 class NonlinearShell:
     """The shell of the module notes. ``load``: the forces f (6 nn,) that λ multiplies; ``dead``: f₀, constant forces;
-    ``dT0``, ``dT1``: temperature change ΔT₀ + z ΔT₁ of the elements, constant."""
+    ``dT0``, ``dT1``: temperature change ΔT₀ + z ΔT₁ of the elements, constant. ``motions`` (6 nn, m): u = T x instead
+    of one unknown for every displacement that is not held, for edges that move as one, such as those of a panel
+    between the plates of a testing machine; its rows of held displacements have to be zero."""
 
-    def __init__(self, shell: LaminatedShell, load: Any, dead: Any = None, dT0: Any = 0.0, dT1: Any = 0.0) -> None:
+    def __init__(self, shell: LaminatedShell, load: Any, dead: Any = None, dT0: Any = 0.0, dT1: Any = 0.0,
+                 motions: Any = None) -> None:
         self.shell, n = shell, shell.ndof
+        self.T: sp.csr_matrix | None = None if motions is None else sp.csr_matrix(motions)
+        if self.T is not None and (self.T.shape[0] != n or self.T[shell.fixed].nnz):
+            raise ValueError(f"motions: a matrix with {n} rows, those of held displacements zero")
         self.f = np.asarray(load, float).reshape(n)
         self.f0 = np.zeros(n) if dead is None else np.asarray(dead, float).reshape(n)
-        self.load = self.f[shell.free]
+        self.load = self._down(self.f)
         if not np.any(self.load):
             raise ValueError("NonlinearShell: the load has no component on a free degree of freedom")
         T0, T1 = (np.broadcast_to(np.asarray(v, float), (shell.mesh.ne,)) for v in (dT0, dT1))
@@ -108,24 +116,44 @@ class NonlinearShell:
         return fe, Ke
 
     # ------------------------------------------------------------------------------------------ problem for the solvers
+    def _down(self, f: np.ndarray) -> np.ndarray:
+        """Forces on all displacements as forces on the unknowns."""
+        return np.asarray(f[self.shell.free] if self.T is None else self.T.T @ f)
+
     def full(self, x: np.ndarray) -> np.ndarray:
+        if self.T is not None:
+            return np.asarray(self.T @ x)
         u = np.zeros(self.shell.ndof)
         u[self.shell.free] = x
         return u
+
+    def _own(self, start: EquilibriumPoint | None) -> np.ndarray:
+        """The unknowns that belong to a point."""
+        if start is None:
+            return np.zeros(len(self.load))
+        if self.T is None:
+            return np.asarray(start.u[self.shell.free])
+        return np.asarray(spsolve(sp.csc_matrix(self.T.T @ self.T), self.T.T @ start.u))
 
     def linearize(self, x: np.ndarray, lam: float = 1.0) -> Linearization:
         s = self.shell
         fe, Ke = self._element(self.full(x))
         R = assemble_vector(s.ndof, s.edof, fe) - lam * self.f - self.f0
-        K = s.assemble(Ke)[s.free][:, s.free].tocsr()
+        K = s.assemble(Ke)
+        K = K[s.free][:, s.free].tocsr() if self.T is None else sp.csr_matrix(self.T.T @ K @ self.T)
         K = ((K + K.T) * 0.5).tocsr()
-        return Linearization(R[s.free], K, float(abs(K).sum(axis=0).max()), None, {})
+        return Linearization(self._down(R), K, float(abs(K).sum(axis=0).max()), None, {})
+
+    def _factor(self, K: sp.csr_matrix, least: int) -> Factorization:
+        if self.T is not None:
+            return Factorization(K, "symmetric_indefinite")
+        return Factorization(K, "symmetric_indefinite", order=self.shell._order, unknowns=self.shell.free,
+                             min_size=least)
 
     def solve(self, lin: Linearization, rhs: np.ndarray) -> np.ndarray:
         if "factor" not in lin.aux:
             try:
-                lin.aux["factor"] = Factorization(lin.matrix, "symmetric_indefinite", order=self.shell._order,
-                                                  unknowns=self.shell.free, min_size=self.shell._min_ordered)
+                lin.aux["factor"] = self._factor(lin.matrix, self.shell._min_ordered)
             except RuntimeError as e:
                 raise LinearSolveFailure(str(e)) from e
         out = np.asarray(lin.aux["factor"].solve(np.asarray(rhs, float)))
@@ -136,10 +164,7 @@ class NonlinearShell:
     def stable(self, point: EquilibriumPoint) -> bool:
         """True when the tangent at the displacements and the factor of ``point`` has no negative eigenvalue: a small
         push under this dead load makes a small deflection."""
-        lin = self.linearize(point.u[self.shell.free], point.factor)
-        f = Factorization(lin.matrix, "symmetric_indefinite", order=self.shell._order, unknowns=self.shell.free,
-                          min_size=1)
-        return f.report.negative == 0
+        return self._factor(self.linearize(self._own(point), point.factor).matrix, 1).report.negative == 0
 
     # ------------------------------------------------------------------------------------------ paths
     def _point(self, x: np.ndarray, lam: float) -> EquilibriumPoint:
@@ -155,7 +180,7 @@ class NonlinearShell:
                    start: EquilibriumPoint | None = None) -> list[EquilibriumPoint]:
         """Equilibria at the load ``factors``, one after the other, from rest or from the point ``start``. Raises where
         there is none."""
-        x, out = np.zeros(len(self.shell.free)) if start is None else start.u[self.shell.free], []
+        x, out = self._own(start), []
         size = float(np.linalg.norm(self.load))
         # what is there without the load, at the supports too: constant forces, and the thrust of a heated held shell
         s = self.shell
@@ -175,19 +200,23 @@ class NonlinearShell:
 
     def along(self, dof: int, values: Sequence[float], start: EquilibriumPoint | None = None,
               tol: float = 1e-9) -> list[EquilibriumPoint]:
-        """The path on which the displacement ``dof`` takes the ``values`` one after the other; λ is an unknown."""
-        k = np.flatnonzero(self.shell.free == int(dof))
+        """The path on which the displacement ``dof`` takes the ``values`` one after the other; λ is an unknown. With
+        ``motions`` it has to be one of the unknowns, alone or together with others that move as much."""
+        if self.T is None:
+            k = np.flatnonzero(self.shell.free == int(dof))
+        else:
+            row = self.T[int(dof)]
+            k = row.indices[row.data == 1.0] if row.nnz == 1 else np.zeros(0, np.int64)
         if not k.size:
-            raise ValueError(f"degree of freedom {dof} is held")
-        x0 = np.zeros(len(self.shell.free)) if start is None else start.u[self.shell.free]
+            raise ValueError(f"degree of freedom {dof} is held" + ("" if self.T is None else " or no unknown"))
         lam = 0.0 if start is None else start.factor
-        return self._points(displacement_control(self, x0, lam, int(k[0]), values, rtol=tol, eta_tol=1e-13))
+        return self._points(displacement_control(self, self._own(start), lam, int(k[0]), values, rtol=tol,
+                                                 eta_tol=1e-13))
 
     def path(self, ds: float, stop: Callable[[EquilibriumPoint], bool], max_steps: int = 200, tol: float = 1e-9,
              start: EquilibriumPoint | None = None, largest: float | None = None) -> list[EquilibriumPoint]:
         """The path by arc length with the first step ``ds`` (norm of the displacement increment) until ``stop``."""
-        x0 = np.zeros(len(self.shell.free)) if start is None else start.u[self.shell.free]
-        lam = 0.0 if start is None else start.factor
+        x0, lam = self._own(start), 0.0 if start is None else start.factor
         s = ArcLengthSettings(ds, ds_max=ds if largest is None else largest, max_steps=max_steps, rtol=tol,
                               eta_tol=1e-13)
         return self._points(arc_length(self, x0, lam, s, lambda x, f: stop(self._point(x, f))))
