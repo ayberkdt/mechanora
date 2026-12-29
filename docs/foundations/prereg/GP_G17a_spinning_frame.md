@@ -34,3 +34,8 @@ A backward whirl that rises with the rate.
 ## What the tests can show
 
 Small motions of beams at a constant rate. What the spin does to the stiffness of a disc is left out, and SF5 shows how much that is for one rotor.
+
+## After the first run
+
+`docs/olcumler/GP_G17a_ilk_kosu.txt`: SF1 and SF2 passed, the other three did not start, `mass_at` takes three moments of inertia and not a matrix. Then SF3 found a fault: turning about the axis has a frequency too, and its whirl was a quotient of rounding errors, so a torsion could stand among the forward critical speeds. Motions that move nothing across the axis have the whirl zero now. SF5 needs more memory than the other measurements left and ran later.
+

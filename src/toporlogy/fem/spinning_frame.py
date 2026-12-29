@@ -109,14 +109,18 @@ class SpinningFrame:
 
     def whirl(self, shapes: np.ndarray) -> np.ndarray:
         """2 Im Σ ū_a u_b/Σ(|u_a|² + |u_b|²) over the points, a, b across the axis with a × b along it, for e^{+iωt};
-        a motion that runs around in the sense of the spin has u_b behind u_a by a quarter: +1."""
+        a motion that runs around in the sense of the spin has u_b behind u_a by a quarter: +1. 0 for a motion along the
+        axis or about it, which moves nothing across."""
         e = np.eye(3)[int(np.argmin(np.abs(self.axis)))]
         a = np.cross(self.axis, e)
         a /= np.linalg.norm(a)
         b = np.cross(self.axis, a)
         ua, ub = (np.einsum("nik,i->nk", shapes[:, :3], v) for v in (a, b))
         size = (np.abs(ua) ** 2 + np.abs(ub) ** 2).sum(axis=0)
-        return np.asarray(-2.0 * (ua.conj() * ub).imag.sum(axis=0) / np.maximum(size, 1e-300))
+        far = float(np.linalg.norm(np.ptp(self.frame.X, axis=0)))
+        whole = (np.abs(shapes[:, :3]) ** 2 + far ** 2 * np.abs(shapes[:, 3:]) ** 2).sum(axis=(0, 1))
+        turned = -2.0 * (ua.conj() * ub).imag.sum(axis=0) / np.maximum(size, 1e-300)
+        return np.asarray(np.where(size > 1e-16 * whole, turned, 0.0))
 
     def modes(self, rate: float, k: int = 6) -> SpinningModes:
         """The ``k`` motions with the smallest frequency at the rate Ω."""

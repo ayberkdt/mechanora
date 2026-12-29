@@ -52,7 +52,7 @@ def test_sf3_overhung_disc(thick: float) -> None:
     m = RHO * math.pi * R * R * thick
     Id, Ip = m * (3 * R * R + thick * thick) / 12, m * R * R / 2
     f = Frame([[0, 0, 0], [l, 0, 0]], [[0, 1]], Section.tube(D), Elastic(E=E, nu=NU), shear=False).fix(0)
-    f.mass_at(1, m, np.diag([Ip, Id, Id]))
+    f.mass_at(1, m, [Ip, Id, Id])
     s = SpinningFrame(f, discs={1: Ip})
     EI = E * math.pi * D ** 4 / 64
     k = np.array([[12 * EI / l ** 3, -6 * EI / l ** 2], [-6 * EI / l ** 2, 4 * EI / l]])                    # deflection, tilt
@@ -75,7 +75,7 @@ def test_sf3_overhung_disc(thick: float) -> None:
 def test_sf4_bearings_that_differ() -> None:
     m, ky, kz = 5e-3, 2000.0, 5000.0                                                    # tonnes, N/mm for each of two bearings
     f = Frame([[0, 0, 0], [100, 0, 0], [200, 0, 0]], [[0, 1], [1, 2]], Section.tube(60.0), Elastic(E=1e9, nu=0.0), shear=False)
-    f.fix(0, ["x", "rx"]).spring([0, 2], {"y": ky, "z": kz}).mass_at(1, m, 1e-3 * np.eye(3))
+    f.fix(0, ["x", "rx"]).spring([0, 2], {"y": ky, "z": kz}).mass_at(1, m, 1e-3)
     s = SpinningFrame(f)
     EI = 1e9 * math.pi * 60.0 ** 4 / 64
     soft = 200.0 ** 3 / (48 * EI)
