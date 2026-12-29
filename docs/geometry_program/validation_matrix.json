@@ -739,10 +739,14 @@
   },
   "G11.1": {
    "title": "Parameters of a design",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_part_parameters.py: 40 parts drawn again in another process have equal fingerprints"
+    ],
+    "2": [
+     "test_part_parameters.py: a FreeCAD document answers as a template does"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -751,11 +755,17 @@
   },
   "G11.2": {
    "title": "Derivatives with respect to a CAD parameter",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
-    "3": [],
+    "1": [
+     "test_cad_motion.py: Taylor remainders of second order for five responses on four parts"
+    ],
+    "2": [
+     "test_cad_motion.py: derivative of the mesh volume against differences of the kernel's volume"
+    ],
+    "3": [
+     "test_cad_motion.py: block in tension by closed form; new meshes of the same drawing"
+    ],
     "4": [],
     "5": [],
     "6": []
@@ -763,13 +773,19 @@
   },
   "G11.3": {
    "title": "Optimization of a CAD part",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
     "2": [],
-    "3": [],
-    "4": [],
-    "5": [],
+    "3": [
+     "test_part_study.py: mass of the column against ϱLF/σ, its buckling against Euler"
+    ],
+    "4": [
+     "test_part_study.py: every limit of five final parts by Netgen and NGSolve: at most 1.0008 of it"
+    ],
+    "5": [
+     "test_part_study.py: histories: the best values drawn again give the part"
+    ],
     "6": []
    }
   },
@@ -829,25 +845,33 @@
   },
   "G14.1": {
    "title": "What depends on what",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
+    "1": [
+     "test_thread.py: 400 changes in 40 random graphs: exactly the steps after a change are not true"
+    ],
     "2": [],
     "3": [],
     "4": [],
-    "5": [],
+    "5": [
+     "test_part_thread.py: ten changes of a CAD part, its file, its loads and the code: report equal to that of a fresh run"
+    ],
     "6": []
    }
   },
   "G14.2": {
    "title": "Reusing what is still true",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
+    "1": [
+     "test_thread.py: no stale result over all planted changes, 30 of 30 damaged entries noticed"
+    ],
     "2": [],
     "3": [],
     "4": [],
-    "5": [],
+    "5": [
+     "test_part_thread.py: ten changes with and without the store: equal digests, 173 s against 408 s"
+    ],
     "6": []
    }
   },

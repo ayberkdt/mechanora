@@ -1,13 +1,14 @@
 """How far beams and shells are off, against solids (record GP_G6d).
 
-    python examples/geometry_program/idealizations.py OUT.json SEED NUMBER
+    python examples/geometry_program/idealizations.py OUT.json SEED NUMBER [--both-ends]
 
 A part that failed (no memory, no time) is tried again when the command is given once more; the others stay.
 
 Parts are drawn by lot from ten families: bars, angles, channels, Z and I sections, hats, boxes, round tubes, plates
 with ribs, conical tubes; with a seed from 1000 on from four others: T and cross sections, channels with lips, boxes of
 two cells. One end is held, the other takes a force of 100 N along each axis; the work of the three loads and four
-natural frequencies are compared.
+natural frequencies are compared. With ``--both-ends`` both ends are held and only the frequencies are compared: supports
+that the weights of the doubt have never seen (research direction R1).
 
 **The solids.** Parts with straight walls are sections in T6 cells that are pushed along the part to prisms with 15
 nodes, and once more with a quarter more rows and prisms of 18 nodes. Tubes are solids of
@@ -109,7 +110,7 @@ def family(seed: int, number: int) -> str:
     return names[number % len(names)]
 
 
-def tube(R: float, R2: float, t: float, L: float, m: Elastic, across: int, along: int, modes: int = 4) -> tuple[dict[str, float], int]:
+def tube(R: float, R2: float, t: float, L: float, m: Elastic, across: int, along: int, modes: int = 4, both: bool = False) -> tuple[dict[str, float], int]:
     """A tube of outer radius R at the held end and R2 at the other, wall t (across the axis), as a solid of revolution:
     u_r, u_z ~ cos nθ and u_θ ~ sin nθ, Q9 in the section, the strains of cylindrical coordinates. Works of 100 N across
     ("x", "y": n = 1) and along ("z": n = 0), frequencies of n = 0 … 9, from n = 1 on twice each."""
@@ -127,7 +128,7 @@ def tube(R: float, R2: float, t: float, L: float, m: Elastic, across: int, along
     D = np.diag([2 * mu] * 3 + [mu] * 3) + np.pad(np.full((3, 3), lam), (0, 3))
     dofs = (3 * c[:, :, None] + np.arange(3)).reshape(len(c), -1)
     n_all = 3 * q.n_nodes
-    free = np.setdiff1d(np.arange(n_all), (3 * np.flatnonzero(z < 1e-9)[:, None] + np.arange(3)).ravel())
+    free = np.setdiff1d(np.arange(n_all), (3 * np.flatnonzero((z < 1e-9) | (both & (z > 1 - 1e-9)))[:, None] + np.arange(3)).ravel())
     rows, cols = np.repeat(dofs, 27, axis=1).ravel(), np.tile(dofs, (1, 27)).ravel()
     out: dict[str, float] = {}
     hz: list[float] = []
@@ -148,7 +149,7 @@ def tube(R: float, R2: float, t: float, L: float, m: Elastic, across: int, along
         k = min(modes + 2, 12)
         v = eigsh(K, k, M, sigma=0.0, which="LM", OPinv=LinearOperator(K.shape, lu.solve))[0]
         hz += np.repeat(np.sqrt(v) / 2 / np.pi, 1 if n == 0 else 2).tolist()
-        if n < 2:                                                     # 100 N spread over the ring at the end
+        if n < 2 and not both:                                        # 100 N spread over the ring at the end
             e = rule("line", 7)
             x = 0.5 * t * (e.points[:, 0] + 1) + R2 - t
             side = np.array([[u * (u - 1) / 2, (1 - u) * (1 + u), u * (u + 1) / 2] for u in e.points[:, 0]])
@@ -169,10 +170,10 @@ def tube(R: float, R2: float, t: float, L: float, m: Elastic, across: int, along
             work = float(f[free] @ lu.solve(f[free]))
             out |= {"z": work} if n == 0 else {"x": work, "y": work}
     out |= {f"f{i + 1}": v for i, v in enumerate(sorted(hz)[:modes])}
-    return {k: out[k] for k in ("x", "y", "z", *(f"f{i + 1}" for i in range(modes)))}, n_all
+    return {k: out[k] for k in (*(() if both else ("x", "y", "z")), *(f"f{i + 1}" for i in range(modes)))}, n_all
 
 
-def one(seed: int, number: int) -> dict:
+def one(seed: int, number: int, both: bool = False) -> dict:
     rng = np.random.default_rng([seed, number])
     kind = family(seed, number)
     K = occ()
@@ -186,7 +187,7 @@ def one(seed: int, number: int) -> dict:
         shape = K.BRepAlgoAPI_Cut(body(R, R2), body(R - t, R2 - t)).Shape()
 
         def truth(h: float) -> tuple[dict[str, float], int]:
-            return tube(R, R2, t, L, STEEL, round(2 / h), round(60 / h))
+            return tube(R, R2, t, L, STEEL, round(2 / h), round(60 / h), both=both)
         d = 2 * R
     else:
         loops, t = section(kind, rng)
@@ -203,6 +204,9 @@ def one(seed: int, number: int) -> dict:
             rows = round(max(18, min(28, L / (2.5 * size))) / h)
             m = swept(mesh_outline(o, size, "T6", layers=1.0), np.linspace(0, L, rows + 1), full=h < 1.0)
             e = BlockModel(m, STEEL).fix(m.facet_sets["start"])
+            if both:
+                e.fix(m.facet_sets["end"])
+                return {f"f{i + 1}": float(x) for i, x in enumerate(JoinedStructure({"solid": e}).modes(4)[0])}, e.n
             A = sum(m.measure().values()) / L
             for i, c in enumerate("xyz"):
                 e.traction(m.facet_sets["end"], 100.0 / A * np.eye(3)[i], c)
@@ -212,7 +216,7 @@ def one(seed: int, number: int) -> dict:
     p = cad_part(shape, kind)
     ends = {at: next(f.id for f in p.faces if f.kind == "plane" and abs(abs(f.form.axis[2]) - 1) < 1e-9 and abs(f.centre[2] - at) < 1e-6) for at in (0.0, L)}
     p = p.named({ends[0.0]: "root", ends[L]: "tip"})
-    q = Question(("root",), {c: [("tip", 100.0 * np.eye(3)[i])] for i, c in enumerate("xyz")}, 4)
+    q = Question(("root", "tip"), {}, 4) if both else Question(("root",), {c: [("tip", 100.0 * np.eye(3)[i])] for i, c in enumerate("xyz")}, 4)
     out: dict = {"family": kind, "length": L, "size": d, "thickness": t, "answers": {}}
 
     clock = time.time()
@@ -233,8 +237,9 @@ def one(seed: int, number: int) -> dict:
 
 
 if __name__ == "__main__":
+    both = ["--both-ends"] * ("--both-ends" in sys.argv)
     if sys.argv[1] == "--one":
-        print("@@" + json.dumps(one(int(sys.argv[2]), int(sys.argv[3]))))
+        print("@@" + json.dumps(one(int(sys.argv[2]), int(sys.argv[3]), bool(both))))
         sys.exit()
     target, seed, n = Path(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
     rows = json.loads(target.read_text(encoding="utf-8")) if target.exists() else []
@@ -242,7 +247,7 @@ if __name__ == "__main__":
         if i < len(rows) and "failed" not in rows[i]:
             continue
         try:
-            r = subprocess.run([sys.executable, __file__, "--one", str(seed), str(i)], capture_output=True, text=True, timeout=400, env={**os.environ, "OMP_NUM_THREADS": "1"})
+            r = subprocess.run([sys.executable, __file__, "--one", str(seed), str(i), *both], capture_output=True, text=True, timeout=400, env={**os.environ, "OMP_NUM_THREADS": "1"})
             line = next((x for x in r.stdout.splitlines() if x.startswith("@@")), None)
             new = json.loads(line[2:]) if line else {"failed": (r.stderr.strip().splitlines() or [str(r.returncode)])[-1][:300], "family": family(seed, i)}
         except subprocess.TimeoutExpired:

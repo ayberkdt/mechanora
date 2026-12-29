@@ -320,6 +320,7 @@ class FlexibleWing:
         P, seen = self._seen(b, k)
         K, M = sp.csr_matrix(self.s.K), sp.csr_matrix(self.s.M)
         U, w, one, stiff = edge.speed, edge.omega, np.eye(P.shape[1]), 1.0 + 1j * loss if loss else 1.0
+        best, idle = math.inf, 0
         for _ in range(40):
             S = LinearSolver(sp.csr_matrix(stiff * K - w * w * M), "complex_symmetric" if loss else
                              "symmetric_indefinite", "direct")
@@ -336,8 +337,12 @@ class FlexibleWing:
             kappa = edge_factor(by_speed, by_omega, w)
             step = -np.linalg.solve(J, [float(s[-1]), 0.0])
             most = max(abs(step[0]) / U, abs(step[1]) / w)
-            if most <= rtol:
+            if most <= rtol or (most < 1e-9 and most > 0.25 * best):                       # the rest is rounding
                 break
+            idle = 0 if most < 0.5 * best else idle + 1
+            best = min(best, most)
+            if idle == 8:
+                raise ValueError("the whole wing has no edge near the one of these modes: more modes")
             step *= min(1.0, 0.05 / most)
             U, w = U + float(step[0]), w + float(step[1])
             if not (0.5 * edge.speed < U < 2.0 * edge.speed and w > 0.0):

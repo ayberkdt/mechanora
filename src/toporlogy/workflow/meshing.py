@@ -164,8 +164,8 @@ def mesh_part(part: CadPart, size: float, element: str = "T10", plan: Sequence[S
             own = {tuple(i + 1 for i in q.faces): q.size for q in finer if q.places is None}
             try:
                 mesh, solid = cad_mesh(f, size, element, near={**near, **own} or None, growth=growth, arc=arc,
-                                       most=most, wait=wait, around=[*around, *((q.places, q.size) for q in finer
-                                                                                if q.places is not None)])
+                                       most=most, wait=wait, areas=[q.area for q in part.faces], around=[
+                                           *around, *((q.places, q.size) for q in finer if q.places is not None)])
                 break
             except FailedAt as e:
                 if len(finer) >= again:
@@ -201,7 +201,8 @@ def _same_faces(part: CadPart, solid: CadSolid) -> None:
         raise RuntimeError(f"{part.name} has {len(part.faces)} faces, and the mesh program sees {len(solid.faces)}")
     size = float(np.linalg.norm(part.box[1] - part.box[0]))
     for a, b in zip(solid.faces, part.faces, strict=True):
-        if abs(a.area - b.area) > 1e-2 * max(a.area, b.area) or math.dist(a.centre, b.centre) > 1e-2 * size:
+        off, far = abs(a.area - b.area) / max(a.area, b.area), math.dist(a.centre, b.centre) / size
+        if far > 1e-2 or off > 0.1 or (off > 1e-2 and far > 1e-3):   # its areas of cut splines can be off by a per cent
             raise RuntimeError(f"{part.name}: the mesh program counts the faces in another order (face {b.id})")
 
 

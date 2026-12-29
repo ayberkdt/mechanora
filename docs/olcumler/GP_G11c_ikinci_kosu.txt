@@ -1,0 +1,212 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venvfull/bin/python
+hypothesis profile 'default'
+toporlogy git 903a51e92540fa55f2a1c10b9592337da8fbc25e | python 3.13.18 | numpy 2.5.3 | scipy 1.17.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh 5.0.0, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve 6.2.2608, PanelAero 2025.8, ykn 0.0.1.dev0, cadquery-ocp-novtk 8.0.1.2.0 | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: ykn-0.0.1.dev0, platformdirs-4.16.0, timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 19 items
+
+tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[A] PS1 A mass 7.486223181455975e-05 from 9.554143352576098e-05 {'at': 42.13306721767427, 'bore': 7.0, 'hole': 4.629336205205734, 'length': 110.0, 'thickness': 6.490579022141488, 'width': 41.40824173712644} {'stress': 0.9801225732910526} all rounds are done 10 rounds
+PS2 A {'mass': 7.486220521663062e-05, 'stress': 0.9828651962450631, 'stress anywhere': 0.9606119243151567, 'stress there': 0.9828651962450631, 'unknowns': 34959}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[B] PS1 B mass 5.15685275103724e-05 from 0.00011043435445445507 {'base': 3.030112344780886, 'corner': 2.9614550535221276, 'reach': 21.96086035943034, 'rib': 4.4826275576902175, 'wall': 3.0} {'frequency': 0.1450237852242762, 'stress': 0.18505073812248723} all rounds are done 10 rounds
+PS2 B {'frequency': 0.1474532001103016, 'mass': 5.156820869830954e-05, 'stress': 0.18399171646947296, 'stress anywhere': 0.16798999353752928, 'stress there': 0.18399171646947296, 'unknowns': 50172}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[C] PS1 C mass 0.0006114518872511475 from 0.0010550400000000004 {'depth': 28.398692944824575, 'flange': 2.4406028893293574, 'height': 300.0, 'web': 2.167600900498606, 'width': 42.748318817329455} {'buckling': 0.9993039651579185, 'stress': 1.000623131473059} all rounds are done 10 rounds
+PS2 C {'buckling': 0.9998497095060369, 'mass': 0.0006114518872510875, 'stress': 1.0007729606873823, 'stress anywhere': 0.9976376886267697, 'stress there': 1.0007729606873823, 'unknowns': 50925}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[D] PS1 D mass 0.0003884098676142483 from 0.0008757425064200703 {'corner': 4.281170785908033, 'large': 30.0, 'shoulder': 44.003679552759465, 'small': 20.287118671569836} {'stress': 0.9562525405219664} all rounds are done 10 rounds
+PS2 D {'mass': 0.0003884222790919467, 'stress': 0.9693914803435152, 'stress anywhere': 0.9385066272598699, 'stress there': 0.9693914803435152, 'unknowns': 46083}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[E] PS1 E mass 4.0763981524883196e-05 from 5.889999999999997e-05 {'cover': 1.7862453634912057, 'length': 100.0, 'overlap': 31.174308378386513, 'thick': 5.92989670521036} {'compliance': 0.6231558104105682, 'stress': 0.9978162079365486} all rounds are done 10 rounds
+PS2 E {'compliance': 0.6241674352537341, 'mass': 4.0763981524886096e-05, 'stress': 0.9839825798474182, 'stress anywhere': 0.9469153927665963, 'stress there': 0.9839825798474182, 'unknowns': 15162}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps3_lighter_than_the_start_and_a_lottery[A] PS3 A 7.486223181455975e-05 {'lightest': 7.561855193516849e-05, 'tried': 40, 'values': {'at': 36.762713617737205, 'hole': 5.42779607068398, 'thickness': 6.491143021094712, 'width': 42.02645332331861}}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps3_lighter_than_the_start_and_a_lottery[B] PASSED
+tests/toporlogy/test_part_study.py::test_ps3_lighter_than_the_start_and_a_lottery[C] PS3 C 0.0006114518872511475 {'lightest': 0.0008984049093127628, 'tried': 40, 'values': {'depth': 25.760905646992654, 'flange': 2.3715214108907157, 'web': 5.590352643944229, 'width': 55.658578071853064}}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps3_lighter_than_the_start_and_a_lottery[D] PASSED
+tests/toporlogy/test_part_study.py::test_ps3_lighter_than_the_start_and_a_lottery[E] PASSED
+tests/toporlogy/test_part_study.py::test_ps4_the_column_against_statics PS4 mass over the bound 1.0169228131919297 Euler 3.0509913999002363 solid 3.0020895589320657 {'depth': 28.398692944824575, 'flange': 2.4406028893293574, 'height': 300.0, 'web': 2.167600900498606, 'width': 42.748318817329455}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[A] PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[B] PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[C] PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[D] PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[E] PASSED
+tests/toporlogy/test_part_study.py::test_ps6_the_largest_stress_settles_or_says_why_not PS6 hole {'stress': 122.76819815329934} one mesh {'stress': 101.4671015774511} cells of 7 degrees {'stress': 122.17669673788374} [(10, 1.323471505801428), (37, 0.9263680900488963), (81, 0.6348120157151853)] ()
+PS6 corner {'stress': 320.7758518474935} ('the largest stress still changes by 43 % with cells of half the size near (50, 7.071, 8); at a sharp inner corner it has no limit',)
+PASSED
+tests/toporlogy/test_part_study.py::test_ps1_again_from_the_start FAILED
+tests/toporlogy/test_part_study.py::test_ps_limits_are_checked PASSED
+
+=================================== FAILURES ===================================
+________________________ test_ps1_again_from_the_start _________________________
+
+    @cad_test
+    @pytest.mark.slow
+    def test_ps1_again_from_the_start() -> None:
+        """Problem C with six rounds, calculated now, and its end by the other program."""
+        here("gmsh", "ngsolve")
+        r = PROBLEMS["C"].study().run(rounds=6, inner=8)
+>       other = by_ngsolve("C", r.part, 2)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_part_study.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'C'
+part = CadPart(name='column', vertices=(BrepVertex(id=0, point=(-21.374159408664728, -14.199346472412287, 0.0), tolerance=1.0... (13, 1)), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None)
+order = 2, size = None
+
+    def by_ngsolve(name: str, part: CadPart, order: int = 3, size: float | None = None) -> dict[str, float]:
+        """The limits of a problem by Netgen and NGSolve: how much of each is used."""
+        import ngsolve as ng
+        from netgen import occ
+        from netgen.meshing import MeshingParameters as netgen_sizes
+        from scipy.spatial import cKDTree
+        q = PROBLEMS[name]
+        with tempfile.TemporaryDirectory() as t:
+            shape = occ.OCCGeometry(str(write_cad(part, Path(t) / "part.step"))).shape
+        if len(part.solids) > 1:
+            shape = occ.Glue(list(shape.solids))
+        word = {r: f"r{i}" for i, r in enumerate(q.duty.regions)}
+        faces = list(shape.faces)
+        centre, area = np.array([[f.center[i] for i in range(3)] for f in faces]), np.array([f.mass for f in faces])
+        for f in faces:
+            f.name = "free"
+        for r in q.duty.regions:
+            for k in part.faces_called(r):
+                g = part.faces[k]
+                i = int((np.linalg.norm(centre - np.asarray(g.centre), axis=1) + np.abs(area - g.area) / 100).argmin())
+                assert np.linalg.norm(centre[i] - np.asarray(g.centre)) < 1e-3 and abs(area[i] / g.area - 1) < 1e-4
+                faces[i].name = word[r]
+        solids = list(shape.solids)
+        mats = [q.duty.material] if not isinstance(q.duty.material, dict) else list(q.duty.material.values())
+        own = [part.solid_volumes[i].centre for i in range(len(part.solids))]
+        for s in solids:
+            s.name = f"m{int(np.linalg.norm(np.array(own) - np.array([s.center[i] for i in range(3)]), axis=1).argmin())}"
+        study = q.study()
+        seen = study.judge(part)
+        fine = netgen_sizes(maxh=size or q.size, grading=0.35)
+        for places, h in seen.around:                                       # cubic cells there, twice as large as our last ones
+            for X in places:
+                fine.RestrictH(x=float(X[0]), y=float(X[1]), z=float(X[2]), h=float(h))
+        mesh = ng.Mesh(occ.OCCGeometry(shape).GenerateMesh(fine))
+        mesh.Curve(order)
+        V = ng.VectorH1(mesh, order=order, dirichlet="|".join(word[r] for r in q.duty.held))
+        u, v = V.TnT()
+    
+        def of(value: Any) -> Any:
+            return mesh.MaterialCF({f"m{i}": float(value(m)) for i, m in enumerate(mats)})
+        lam = of(lambda m: m.E * m.nu / ((1 + m.nu) * (1 - 2 * m.nu)))
+        mu, rho = of(lambda m: m.E / (2 * (1 + m.nu))), of(lambda m: m.rho)
+    
+        def eps(w: Any) -> Any:
+            return 0.5 * (ng.Grad(w) + ng.Grad(w).trans)
+    
+        def sigma(w: Any) -> Any:
+            return 2 * mu * eps(w) + lam * ng.Trace(eps(w)) * ng.Id(3)
+        a = ng.BilinearForm(V, symmetric=True)
+        a += ng.InnerProduct(sigma(u), eps(v)) * ng.dx
+        a.Assemble()
+        inv = a.mat.Inverse(V.FreeDofs(), inverse="sparsecholesky")
+        out: dict[str, float] = {"unknowns": V.ndof, "mass": float(ng.Integrate(rho, mesh))}
+        states = []
+        for loads in q.duty.cases.values():
+            f = ng.LinearForm(V)
+            for r, force in loads:
+                A = ng.Integrate(ng.CoefficientFunction(1.0), mesh, definedon=mesh.Boundaries(word[r]))
+                f += ng.InnerProduct(ng.CoefficientFunction(tuple(float(x) / A for x in force)), v) * ng.ds(word[r])
+            f.Assemble()
+            x = ng.GridFunction(V)
+            x.vec.data = inv * f.vec
+            states.append((x, float(ng.InnerProduct(f.vec, x.vec))))
+        if "stress" in q.limits:                          # where this library finds the largest stresses, and anywhere else
+            pm = study._mesh(part, q.size * study.finer, seen.around)
+            s = study.model_of(pm).solve()
+            cells = study.cells_of_interest(pm, q.size)
+            still = np.unique(np.concatenate([pm.mesh.facet_nodes(study._on(pm, r)).ravel() for r in study.quiet]))
+            inner = pm.mesh.points[pm.mesh.cells[cells]].mean(axis=1)
+            points = mesh.MapToAllElements(ng.IntegrationRule(ng.TET, 4), ng.VOL)
+            away = cKDTree(pm.mesh.points[still]).query(ng.CoefficientFunction((ng.x, ng.y, ng.z))(points))[0] > (1.5 + 0.5 * study.finer) * q.size
+            there = anywhere = 0.0
+            for c, (x, _) in zip(q.duty.cases, states, strict=True):
+                vm = recover_stress(s, c).von_mises()
+                nodes = pm.mesh.cells[cells].ravel()
+                top = np.unique(nodes[np.argsort(-vm[cells].ravel())[:800]])
+                t = sigma(x)
+                d = t - ng.Trace(t) / 3 * ng.Id(3)
+                f = ng.sqrt(1.5 * ng.InnerProduct(d, d))
+                anywhere = max(anywhere, float(np.asarray(f(points)).ravel()[away].max()))
+                for X in pm.mesh.points[top]:
+                    near = X + 1e-4 * (inner[np.linalg.norm(inner - X, axis=1).argmin()] - X)          # a little inside
+                    try:
+                        there = max(there, float(f(mesh(*near))))
+                    except Exception:                                      # noqa: BLE001, S112 - a point outside of the other mesh
+                        continue
+            out["stress"], out["stress there"], out["stress anywhere"] = (v / q.limits["stress"] for v in (max(there, anywhere), there, anywhere))
+        if "compliance" in q.limits:
+            out["compliance"] = sum(c for _, c in states) / q.limits["compliance"]
+        if "frequency" in q.limits:
+            b = ng.BilinearForm(V, symmetric=True)
+            b += rho * ng.InnerProduct(u, v) * ng.dx
+            b.Assemble()
+            ev, _ = ng.solvers.PINVIT(a.mat, b.mat, inv, num=3, maxit=20, printrates=False)
+            out["frequency"] = (q.limits["frequency"] / (float(np.sqrt(ev[0])) / (2 * np.pi))) ** 2
+        if "buckling" in q.limits:
+            S = sigma(states[0][0])
+            g = ng.BilinearForm(V, symmetric=True)
+            g += -ng.InnerProduct(ng.Grad(u) * S, ng.Grad(v)) * ng.dx
+            g.Assemble()
+            # the largest mu of G x = mu A x, by iteration with A's inverse on a few vectors
+            rng = np.random.default_rng(1)
+            X = [x.vec.CreateVector() for x, _ in states[:1] for _ in range(6)]
+            for w in X:
+                w.FV().NumPy()[:] = rng.normal(size=V.ndof)
+            mu_ = np.zeros(1)
+            for _ in range(60):
+                Y = []
+                for w in X:
+                    r, z = w.CreateVector(), w.CreateVector()
+                    r.data = g.mat * w
+                    z.data = inv * r
+                    Y.append(z)
+                n = len(Y)
+                Ay = [y.CreateVector() for y in Y]
+                Gy = [y.CreateVector() for y in Y]
+                for y, p, r in zip(Y, Ay, Gy, strict=True):
+                    p.data = a.mat * y
+>                   r.data = g.mat * y
+                    ^^^^^^
+E                   Failed: Timeout (>900.0s) from pytest-timeout.
+
+tests/toporlogy/_part_problems.py:189: Failed
+=============================== warnings summary ===============================
+tests/toporlogy/test_part_study.py::test_ps1_again_from_the_start
+  /home/claude/toporlogy/src/toporlogy/optimization/aggregates.py:53: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+    if bool((w < 0).any()) or float(w.sum()) <= 0:
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        6 passed, 1 FAILED
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_part_study.py::test_ps1_again_from_the_start - Fa...
+============= 1 failed, 18 passed, 1 warning in 1010.94s (0:16:50) =============

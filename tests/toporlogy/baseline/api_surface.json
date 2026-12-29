@@ -8200,9 +8200,10 @@
    "attrs": [],
    "class": "SheetMesh"
   },
-  "cad_mesh": "cad_mesh(source,size,element,factor,near,growth,around,arc,sizes,last,most,wait)",
+  "cad_mesh": "cad_mesh(source,size,element,factor,near,growth,around,arc,sizes,last,most,wait,areas)",
   "cad_sheet": "cad_sheet(source,size,arc,rows,most,wait)",
-  "cad_solid": "cad_solid(source,factor,wait)"
+  "cad_solid": "cad_solid(source,factor,wait)",
+  "straightened": "straightened(mesh,rounds)"
  },
  "toporlogy.fem.mesh.cad_worker": {
   "annotations": "<_Feature>",
@@ -10092,6 +10093,7 @@
  "toporlogy.fem.rotating": {
   "Bearing": {
    "attrs": [
+    "at",
     "damping",
     "split",
     "stiffness"

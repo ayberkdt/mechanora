@@ -61,6 +61,10 @@ is built by [`test_readme_workflow.py`](tests/toporlogy/test_readme_workflow.py)
   that come and go on metals that yield and rubber, buckling, crooked parts, limit loads and what comes after them;
   parts that touch, slide, are bolted or hit each other; vibration of assemblies; cracks that grow and parts that
   break; what a result may be off by, source by source ([below](#analysing-a-part));
+- **CAD files:** exact faces, edges and solids of STEP, BREP, IGES and FreeCAD documents with their units, names and
+  faults; holes, ribs, fillets and thin walls found again; solids, shells and beams from one drawing with an estimate of
+  what the simpler model costs; assemblies with contacts and bolts; input files of Abaqus, CalculiX and Nastran; a finished
+  density back to a CAD solid; dimensions, tolerances and digests of a drawing ([below](#from-a-cad-file-and-back));
 - **frames:** bars and beams with shear, oblique sections and pinned ends (`fem.frame`);
 - **heat and flow:** steady conduction with convection and radiation from surfaces that follow the design, transient
   heat, laminar flow, conjugate heat transfer, and thermoelasticity with the temperature of the design;
@@ -106,7 +110,7 @@ expected failure (see [Verification](#verification-and-validation)).
 | Developed and tested on | Windows 11 and Linux, CPU; CUDA for the multigrid solver |
 
 **Contents:** [Gallery](#what-it-looks-like) · [Inside](#what-is-inside) · [Install](#install) ·
-[Quickstart](#quickstart) · [Analysing a part](#analysing-a-part) · [Configuration](#configuration) · [Python API](#python-api) ·
+[Quickstart](#quickstart) · [Analysing a part](#analysing-a-part) · [CAD files](#from-a-cad-file-and-back) · [Configuration](#configuration) · [Python API](#python-api) ·
 [Architecture](#architecture) · [Materials](#materials-and-tensors) · [Physics](#physics) ·
 [Heat, flow, service](#heat-flow-and-design-for-service) · [Dynamics](#structural-dynamics) · [Stress](#stress) · [Buckling](#buckling) ·
 [Load histories](#load-histories-on-general-meshes) · [Composites](#laminated-and-sandwich-shells) ·
@@ -117,14 +121,16 @@ expected failure (see [Verification](#verification-and-validation)).
 
 ```bash
 pip install -e .                       # core: numpy, scipy, torch, pyyaml
-pip install -e ".[post,fast,mesh,dev]" # everything
+pip install -e ".[post,fast,mesh,cad,exchange,dev]" # everything but the other codes
 ```
 
 | Extra | Adds | Needed for |
 |:---|:---|:---|
 | `post` | pyvista, vtk, numba | surfaces, manufacturing checks, STL/PLY/OBJ and faceted STEP export |
 | `fast` | pypardiso | MKL PARDISO direct solver (SuperLU otherwise) |
-| `mesh` | gmsh | tetrahedral (T10) re-analysis of the finished part |
+| `mesh` | gmsh | tetrahedral (T10) re-analysis of the finished part, meshes of CAD parts |
+| `cad` | cadquery-ocp-novtk (OpenCASCADE 8) | exact geometry: STEP, BREP, IGES, features, reconstruction. FreeCAD is optional and only started as a program (`FreeCADCmd` or `TOPORLOGY_FREECADCMD`) |
+| `exchange` | h5py | results over many steps in one HDF5 file with an XDMF index |
 | `plot` | matplotlib | plots |
 | `oracle`, `reference` | neml (Python 3.11), pyfe3d; ngsolve | tests against independent codes; CalculiX (`ccx`) comes from the system |
 | `dev` | pytest, pytest-timeout, pytest-xdist, hypothesis, mypy, ruff, scikit-fem | tests and static checks |
@@ -315,6 +321,52 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
 39 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
 [`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`. What was built for this in
 which order, against which registered limits and with which misses: [`docs/foundation_plan/`](docs/foundation_plan/README.md).
+
+## From a CAD file and back
+
+```bash
+pip install -e ".[cad,mesh]"                      # OpenCASCADE's kernel and gmsh; FreeCAD is optional and only started as a program
+python -m toporlogy times bracket.step            # read, examined, features, walls, meshed, calculated: and how long each took
+```
+
+```python
+from toporlogy.cad.features import find_features
+from toporlogy.cad.files import read_cad
+from toporlogy.cad.queries import nearest_on
+from toporlogy.fem.mesh.model import Elastic
+from toporlogy.workflow.idealize import Question, simplest
+
+part = read_cad("bracket.step").one()                                    # exact faces, units, names, what was left out
+print(find_features(part).text())                                        # holes, ribs, pockets, fillets, sections, patterns
+root, tip = nearest_on(part, [(0, 0, 0), (200, 0, 0)]).face
+question = Question((root,), {"up": [(tip, (0, 0, 90.0))]}, modes=2)
+c = simplest(part, Elastic(E=210e3, nu=0.3, rho=7.85e-9), question, tolerance=0.05, size=4.0)
+c.kind, c.answer.values, c.answer.within                                 # beam, shell or solid, and how far it may be off
+```
+
+STEP, BREP, IGES, STL and FreeCAD documents come in with their units, names and faults; nothing is repaired without being
+said, and no document runs code. Bodies become solids, middle surfaces, beams or a mixture in one model; assemblies come
+with candidates for contacts and bolts that somebody has to confirm. Input files of Abaqus, CalculiX and Nastran are read
+and written with a report of every keyword that is not understood. A finished density goes back to a CAD solid with the
+exact planes and bores of the drawing, dimensions of a FreeCAD document are variables of an optimization, tolerances are
+random dimensions, and every result knows the drawing it came from.
+
+| What was checked | Against | Result | Record |
+|:---|:---|:---|:---|
+| Volume, area, centre, inertia of 14 parts | closed forms; the kernel's own numbers | 1e-11; the kernel is wrong by up to 4e-3 on splines and says 1e-16 | [`GP_G1`](docs/foundations/prereg/GP_G1_geometry.md) |
+| 171 CAD files of others | their own text, read without a kernel | 169 arrive completely; 145 are sound, 118 became a mesh at once and 138 with smaller cells where it failed | [`04`](docs/geometry_program/04_CAD_INTEROPERABILITY.md), [`09`](docs/geometry_program/09_ADVANCED_MESHING.md) |
+| Faces of a FreeCAD drawing after 800 changes | the roles known by construction | 95.6 % found again, no wrong one | [`05`](docs/geometry_program/05_FREECAD_INTEGRATION.md) |
+| 2742 planted holes, ribs, fillets, pockets | the drawing | all found, none invented | [`06`](docs/geometry_program/06_FEATURE_RECOGNITION.md) |
+| Beams and shells instead of solids, 385 answers of 28 held-back parts | fine solids | 94 to 100 % inside the range that is given with the answer | [`08`](docs/geometry_program/08_STRUCTURAL_IDEALIZATION.md) |
+| Input files of CalculiX and Nastran | CalculiX 2.21; results of MSC and NX Nastran | 59 steps to 2.2e-3 or better, most to seven digits; sums of supports to 1.3e-7 | [`11`](docs/geometry_program/11_CAE_INTEROPERABILITY.md) |
+| Five parts made lighter by their dimensions | Netgen and NGSolve on the final STEP file | every limit kept (at most 1.0008 of it) | [`13`](docs/geometry_program/13_PARAMETRIC_DESIGN.md) |
+
+What was missed is in the records, and what is not known is in [`20_LIMITATIONS.md`](docs/geometry_program/20_LIMITATIONS.md).
+No part of this was built or measured.
+
+The programme behind it, gate by gate, with everything that was missed:
+[`docs/geometry_program`](docs/geometry_program/00_MASTER_PLAN.md). Eight demonstrators from a drawing to a changed drawing
+and a second program: [`18_DEMONSTRATORS.md`](docs/geometry_program/18_DEMONSTRATORS.md).
 
 ## Configuration
 
@@ -531,6 +583,9 @@ module, class and config component has one name: there are no alias modules and 
 |:---|:---|:---|
 | Tensors and materials | `core` (`tensor`, `linear_elastic`, `anisotropy`, `material`, `material_field`, `constitutive`, `laminate`, `mass_properties`, `vtu`; `material_data`, `material_selection`, `johnson_cook`, `crystal`, `lattice`, `heat_transfer`, `bolted_joint`, `random_vibration`, `shock`; `rigid_motion`, `damping`, `cross_spectra`, `stress_peaks`, `irregular_noise`, `critical_plane`, `spectral_fatigue`; `laminate_section`, `lamination`, `sandwich`, `sublaminate`, `ply_damage`, `cohesive`) | tensor algebra, linear elastic family, directional analysis, failure strengths, phase material fields, the constitutive protocol (SVK, neo-Hooke, J2 plasticity), lamination theory, mass properties, VTU I/O; sourced material records and Ashby indices, high-rate strength, texture, lattice laws; relations for thermal boundary conditions, bolts, vibration, shock, rotation, damping and fatigue that need no mesh; sections, instabilities and damage of laminates and sandwiches |
 | Geometry | `geometry` | CSG primitives, STL voxelisation with partial volumes, bore detection |
+| Exact geometry | `cad` (`model`, `files`, `findings`, `healing`, `features`, `identity`, `simplify`, `assembly`, `contacts`, `middle`, `sheets`, `cross_sections`, `patches`, `triangle_faces`, `reconstruct`, `makeable`, `parameters`, `freecad`) | faces, edges and solids as plain data beside OpenCASCADE's own; files with units, names and faults; features; middle surfaces, axes and sections; faces for a finished density; FreeCAD as a program of its own |
+| From a drawing to an answer | `workflow` | meshes with sizes by feature and thickness, estimates for left-out details, solids, shells and beams in one model, assemblies, studies over dimensions and tolerances, rebuilt designs, results that know which drawing they came from |
+| Other programs | `exchange`, `execution` (`second_opinion`, `stored_results`) | Abaqus, CalculiX and Nastran files with a report of what is not understood; HDF5 with XDMF, VTU; the same part calculated by CalculiX |
 | Boundary conditions | `boundary` | 18 geometric selectors; 5 support types (fixed, roller, symmetry, pinned bore, springs); nodal and 9 distributed load types incl. bearing and remote loads; load cases and combinations; resultant and rigid-body checks |
 | Design chain | `design` (`chain`, `pde_filter`, `interp`, `phases`, `manufacturing`) | cone density filter, Helmholtz (PDE) filter, tanh projection, keep/void regions; SIMP, RAMP, Hashin–Shtrikman and multi-phase interpolation; AM overhang filter, symmetry, extrusion and pattern tying, casting/milling pull direction |
 | Physics | `fem`, `solvers` | Q4, Q4IM, H8 and H8IM elasticity with any material D (per element if needed) or element tensors (`tensor_elastic`); geometrically non-linear elasticity; heat conduction, steady and transient (`transient_heat`); thermoelasticity (`thermoelastic`, also as Study physics `physics: {type: thermoelastic, alpha, delta_T}` with compliance F_totᵀ U); Newmark dynamics (`dynamics_newmark`); modal analysis; linear buckling; periodic homogenisation (`homogenization`, large voxel cells `homogenization_fft`); steady heat with convection and radiation (`steady_heat`); laminar flow and conjugate heat (`flow`); `thermomechanical`; harmonic and random vibration (`harmonic`, `random_response`); Mindlin–Reissner plate bending (`plate`, Q4 with reduced shear); layered shells (`laminated_shell`, `shell_nonlinear`) and structures on moving supports (`base_motion`); [structural dynamics](#structural-dynamics) (`modal_analysis`, `body_motion`, `free_body`, `frequency_response`, `resonance`, `transient`, `multi_axis_random`, `rotating`, `cubic_model`, `bloch`, `koiter`, `imperfect`); the general-mesh package `fem.mesh`; direct (SuperLU, supernodal Cholesky), multigrid, Newton and arc-length solvers (`solvers.newton`, `solvers.continuation`) |

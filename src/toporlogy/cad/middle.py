@@ -390,6 +390,24 @@ def _smooth(s: Surfaces, a: int, b: int) -> bool:
     return any(x.to == b and x.kind == "smooth" for x in s.links(a))
 
 
+def _upright(s: Surfaces, w: Wall, form: SurfaceForm, places: int = 16) -> bool:
+    """Whether a pair of surfaces is no wall but one seen from its edge, as the upper and lower side of a long box are
+    where a spar stands between them: half a thickness to the left or to the right the material ends or another surface
+    lies behind it."""
+    P = (w.places + 0.5 * w.ways)[:: math.ceil(len(w.places) / places)]
+    n = _normal(form, P)
+    a = _unit(np.cross(n, np.eye(3)[np.abs(n).argmin(axis=1)]))
+    b = np.cross(n, a)
+    pair, inside = tuple(sorted(w.sheets)), np.zeros((len(P), 4, 2), bool)
+    for i, turn in enumerate(np.arange(4) * math.pi / 4.0):
+        for j, side in enumerate((-0.5, 0.5)):
+            Q = P + side * w.thickness * (math.cos(turn) * a + math.sin(turn) * b)
+            up, down = ways_through(s.part, Q, n), ways_through(s.part, Q, -n)
+            inside[:, i, j] = [f >= 0 and g >= 0 and tuple(sorted((s.of[int(f)], s.of[int(g)]))) == pair
+                               for f, g in zip(up.face, down.face, strict=True)]
+    return bool((~inside).any(axis=(1, 2)).mean() > 1.0 / BAR)
+
+
 def _chosen(s: Surfaces, found: Sequence[Wall], least: float) -> tuple[list[int], dict[int, SurfaceForm]]:
     """The thin walls that have a middle, bends between them, and thicker neighbours with one side in common."""
     forms = {}
@@ -398,7 +416,9 @@ def _chosen(s: Surfaces, found: Sequence[Wall], least: float) -> tuple[list[int]
             f = _middle_form(s, s.sheets[w.sheets[0]], s.sheets[w.sheets[1]])
             if f is not None:
                 forms[i] = f
-    good = [i for i in forms if found[i].reach >= least]
+    # what is much longer than thick can have a large area and be narrow; far above ``least`` it would be very long
+    good = [i for i, f in forms.items() if found[i].reach >= least
+            and (found[i].reach >= 4.0 * least or not _upright(s, found[i], f))]
     while True:
         more = []
         for i in forms:

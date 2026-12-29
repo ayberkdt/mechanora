@@ -49,3 +49,15 @@ That the changes which the notes of the module name are seen. What they say cann
 * **DT4**: the test wanted another object for bytes, which nobody can change.
 * **DT5**: the function of the test stands in a module outside of this library, where its compiled code counts and not the text of its module; so a comment changes nothing and the module `numpy`, which it does not name, is not in its key. The record above said "with a"; the test changes the code in `a` and, for the comment, wants the same key. A file edited within some milliseconds after the start was not seen, since the clocks of file systems are coarse: two seconds are allowed for now, on the safe side.
 
+## Result
+
+Second run `docs/olcumler/GP_G14ab_ikinci_kosu.txt`: 18 passed, of both records together. One number in it was not what this record asks for: of the 30 damaged entries 29 were said to be noticed. The value was right every time, but a changed byte in the record of an entry (its time, its duration) was not seen, since only the value was covered by a digest; and the test counted a step that ran in any case. The record of an entry has a digest of its own now, and the test looks at the step whose entry was damaged and asks for all 30. Third run: `docs/olcumler/GP_G14ab_ucuncu_kosu.txt`.
+
+| | Found |
+|---|---|
+| DT1 | 400 changes in 40 graphs: exactly the steps after the change are not true, exactly these are calculated, results as without a store |
+| DT2 | nothing behind a step with an equal result is calculated |
+| DT3, DT4 | 36 nearly equal values with 36 digests; tables, arrays, files, meshes and four CAD parts come back bit by bit |
+| DT5, DT6 | the key follows the code of the function and of every module that it imports, a worker and a table beside them, and nothing else; objects without a digest are errors |
+| DT7 | 30 of 30 damaged entries noticed and calculated again |
+| DT8, DT9, DT10 | dates and folders do not matter, bytes do; four processes in one store; foreign classes, functions and pickled arrays are refused |

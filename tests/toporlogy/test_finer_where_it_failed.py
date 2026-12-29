@@ -1,5 +1,5 @@
 """A mesh that fails somewhere is tried again with finer cells there (docs/foundations/prereg/GP_G7f_finer_where_it_failed.md,
-AG1 to AG5)."""
+AG1 to AG6)."""
 from __future__ import annotations
 
 import json
@@ -111,3 +111,35 @@ def test_ag5_parts_of_others_that_were_no_mesh():
     print("AG5", len(d["files"]), {e: (len(at_once[e]), len(good[e])) for e in good}, off, {k: v["T10"]["why"] for k, v in d["files"].items() if k not in good["T10"]})
     assert all(len(good[e]) >= 15 for e in good) and max(off.values()) < 0.05
     assert all(v[e]["why"] for v in d["files"].values() for e in good if v[e]["outcome"] != "meshed")
+
+
+# ------------------------------------------------------------------------------------------------- AG6
+@cad_test
+def test_ag6_a_face_is_the_same_one_although_its_area_was_counted_badly(K, tmp_path):
+    """gmsh gave 1.3808 mm² for a cut spline face of 1.4010 mm² on the bridge of GP_G10d, at the same place."""
+    from dataclasses import replace
+
+    from toporlogy.cad.files import write_cad
+    from toporlogy.cad.model import cad_part
+    from toporlogy.fem.mesh.cad import cad_mesh, cad_solid
+    from toporlogy.workflow.meshing import _same_faces
+    p = cad_part(box(K, 30.0, 20.0, 10.0), "block")
+    solid = cad_solid(write_cad(p, tmp_path / "block.brep"))
+
+    def told(i: int, **k):
+        return replace(solid, faces=tuple(replace(f, **k) if n == i else f for n, f in enumerate(solid.faces)))
+    a, c = solid.faces[2].area, solid.faces[2].centre
+    _same_faces(p, solid)
+    _same_faces(p, told(2, area=0.985 * a, centre=(c[0] + 0.01, c[1], c[2])))
+    other = list(solid.faces)
+    other[2], other[3] = other[3], other[2]
+    for wrong in (told(2, area=0.985 * a, centre=(c[0] + 0.1, c[1], c[2])), told(2, area=0.85 * a), replace(solid, faces=tuple(other))):
+        with pytest.raises(RuntimeError, match="counts the faces in another order"):
+            _same_faces(p, wrong)
+    # areas of the caller are used where they can be those of the same face
+    with pytest.raises(FailedAt, match="an area of"):
+        cad_mesh(tmp_path / "block.brep", 5.0, areas=[1.05 * q.area for q in p.faces])
+    for asked in ([1.5 * q.area for q in p.faces], [q.area for q in p.faces[:-1]]):       # another part, another number of faces
+        _, said = cad_mesh(tmp_path / "block.brep", 5.0, areas=asked)
+        assert [f.area for f in said.faces] == [f.area for f in solid.faces]
+    print("AG6", a, c)

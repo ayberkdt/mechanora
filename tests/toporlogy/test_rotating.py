@@ -404,9 +404,36 @@ def test_ro11_a_bearing_does_not_feel_the_turning() -> None:
         spin = np.zeros(d.ndof)
         X = d.node_coords() - np.array(c)
         spin[0::3], spin[1::3] = -X[:, 1], X[:, 0]
-        felt = max(float(np.abs(P @ spin[s.free]).max()) for P in s._feel)
+        felt = max(float(np.abs(P @ spin[s.free]).max()) for P in s.feels)
         out[name] = (felt, s._loose.shape[1], float(s.critical_speeds(1)[0][0]))
     beside = float(np.abs((d.node_coords()[some[0]] - np.array(c))[:, :2].mean(axis=0)).max())
     print("RO11", out, "plain mean beside the axis", beside)
     assert beside > 0.1 and all(v[0] < 1e-13 and v[1] == 2 for v in out.values())
     assert out["some"][2] == pytest.approx(out["all"][2], rel=0.02)
+
+
+def test_ro12_the_place_of_a_bearing_along_the_axis() -> None:
+    """Found by demonstrator D6 (docs/foundations/prereg/GP_G17_demonstrators.md): a journal whose mesh has more nodes on one half was held 3 mm
+    beside its middle, and the critical speed followed the mesh."""
+    d = Domain((4, 4, 16), h=1.0)
+    m = Modal(d, np.zeros(0, np.int64), nu=0.3, element="H8IM", sigma=-1.0)
+    E, rho, c = np.ones(m.n_elements), np.ones(m.n_elements), (2.0, 2.0, 0.0)
+    X = d.node_coords()
+    sides = np.isin(X[:, 0], (0.0, 4.0)) | np.isin(X[:, 1], (0.0, 4.0))
+    low, high = (np.flatnonzero(sides & np.isin(X[:, 2], z)) for z in ((0.0, 1.0, 2.0, 6.0), (10.0, 14.0, 15.0, 16.0)))
+    plain = X[low, 2].mean()
+
+    def structure(a: float | None, b: float | None) -> RotatingStructure:
+        return RotatingStructure(m, E, rho, (0, 0, 1), c, [Bearing(low, 50.0, at=a), Bearing(high, 50.0, at=b)])
+    out = {}
+    for name, (a, b) in {"mean": (None, None), "given": (3.0, 13.0), "where the mean lies": (plain, 16.0 - plain)}.items():
+        s = structure(a, b)
+        tilt = np.zeros(d.ndof)
+        tilt[0::3] = X[:, 2] - (plain if a is None else a)
+        out[name] = (float(np.abs(s.feels[0] @ tilt[s.free]).max()), float(s.critical_speeds(1)[0][0]))
+    print("RO12", out, "mean at", plain)
+    assert abs(plain - 3.0) > 0.5 and all(v[0] < 1e-13 for v in out.values())
+    assert out["where the mean lies"][1] == pytest.approx(out["mean"][1], rel=1e-12)
+    assert out["given"][1] < 0.97 * out["mean"][1] or out["given"][1] > 1.03 * out["mean"][1]
+    with pytest.raises(ValueError, match="cannot have their centre at 3 along the axis"):
+        structure(3.0, 13.0) and RotatingStructure(m, E, rho, (0, 0, 1), c, [Bearing(nodes_of(d, z=0), 50.0, at=3.0)])

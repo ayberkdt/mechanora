@@ -27,10 +27,10 @@ Audited commit `742cc92a`, 29 December 2026.
 | G8 | Assemblies | 3 | 3 | 0 | 0 | open |
 | G9 | Exchange of models | 4 | 4 | 0 | 0 | open |
 | G10 | Reconstruction of CAD | 5 | 0 | 0 | 0 | not begun |
-| G11 | Parametric and differentiable CAD | 3 | 0 | 0 | 0 | not begun |
+| G11 | Parametric and differentiable CAD | 3 | 3 | 0 | 0 | open |
 | G12 | Uncertain geometry and manufacture | 3 | 0 | 0 | 0 | not begun |
 | G13 | Results | 1 | 1 | 0 | 0 | open |
-| G14 | Digital thread | 2 | 0 | 0 | 0 | not begun |
+| G14 | Digital thread | 2 | 2 | 0 | 0 | open |
 | G15 | Performance | 2 | 0 | 0 | 0 | not begun |
 | G16 | Verification | 1 | 0 | 0 | 0 | not begun |
 | G17 | Demonstrators | 8 | 0 | 0 | 0 | not begun |
@@ -38,7 +38,7 @@ Audited commit `742cc92a`, 29 December 2026.
 
 PASS: every criterion is kept. PARTIAL: works, and a criterion was missed or a part is not there. FAIL: tried and not reached.
 
-Tasks whose needs are met: G10.1, G11.1, G16.1, G17.3, G17.4, G17.6, R3, R1, R6.
+Tasks whose needs are met: G10.1, G16.1, G12.1, G17.3, G17.5, G17.4, G17.6, R5, G17.2, R3, R1, R6.
 
 ## G0: Audit and decisions
 
@@ -801,27 +801,56 @@ Records: [GP_G9d_fields](../foundations/prereg/GP_G9d_fields.md). Code: `exchang
 
 ### G11.1 Parameters of a design
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G3.2
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G3.2
 
 **To do.** Named parameters over CAD templates or FreeCAD documents, geometry that fails handled as a result.
 
 **Criterion.** Snapshots give the same solid again (digest of its measures); failed geometry never stops a study.
 
+**Found.** Dimensions with units, bounds, dependence and whole numbers; templates in Python and documents of FreeCAD answer the same questions with a part or with the reasons why there is none. The history keeps every question; the same numbers give the same fingerprint in another process.
+
+**Missed or missing.**
+
+* The same kernel is assumed; another version may number faces in another way
+* Names of faces do not come through FreeCAD's shape: roles are found again by form and place
+
+Records: [GP_G11a_parameters](../foundations/prereg/GP_G11a_parameters.md). Code: `cad/parameters.py:CadParameter`, `cad/parameters.py:TemplateDesign`, `cad/freecad.py:FreeCadDesign`, `cad/parameters.py:DesignHistory`. Tests: `test_part_parameters.py`. Claims: none.
+
 ### G11.2 Derivatives with respect to a CAD parameter
 
-*Before* RESEARCH_REQUIRED · *now* RESEARCH_REQUIRED · *decision* none yet · *needs* G11.1
+*Before* RESEARCH_REQUIRED · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G11.1
 
 **To do.** Motion of the surface from the kernel by differences of the same face, motion of the nodes, adjoint of the state.
 
 **Criterion.** Taylor remainders of second order; against differences with meshes of their own; a change of topology is noticed and refused.
 
+**Found.** workflow.cad_motion gives every node the speed that a dimension gives its face, by a central difference of the surfaces and not of meshes; the discrete responses (volume, compliance, stress, frequencies, buckling factors) are differentiated along it with one adjoint each. Changes of topology within the step are refused with the name of the dimension.
+
+**Missed or missing.**
+
+* MISSED: the rib of the bracket against five new meshes (11 % and 45 %, 5 % asked): the meshes scatter by more than the rib changes; nine meshes over a wider range come to the slope
+* Derivatives hold within one topology
+* The mesh follows small changes; larger ones need a new mesh (the trust of the study)
+
+Records: [GP_G11b_derivatives_by_dimensions](../foundations/prereg/GP_G11b_derivatives_by_dimensions.md). Code: `workflow/cad_motion.py:motions`, `optimization/shape_modes.py:ShapeFrequency`, `optimization/shape_modes.py:ShapeBuckling`. Tests: `test_cad_motion.py`. Claims: none.
+
 ### G11.3 Optimization of a CAD part
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G11.2
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G11.2
 
 **To do.** Sizes, shapes and several parts under stress, frequency, buckling and life, with new meshes on the way.
 
 **Criterion.** Five problems: constraints hold on the CAD solid calculated again by another program; the history is kept.
+
+**Found.** workflow.part_study draws, meshes, differentiates and improves a part within a trust, then draws and meshes it again and judges it on meshes that are made finer where the stress is largest until it stays. Five problems (stress of two load cases, frequency, buckling, ten million turns, two solids) end within their limits, and Netgen and NGSolve agree on the final STEP files.
+
+**Missed or missing.**
+
+* Local minima; a lottery of forty designs came within 1 % of one of two problems
+* The first run ended with parts that were too light: one mesh with twelve cells around a hole shows four fifths of the stress there
+* One topology: no hole opens or closes
+
+Records: [GP_G11c_parts_by_dimensions](../foundations/prereg/GP_G11c_parts_by_dimensions.md). Code: `workflow/part_study.py:PartStudy`, `workflow/part_study.py:PartValues`. Tests: `test_part_study.py`. Claims: none.
 
 ## G12: Uncertain geometry and manufacture
 
@@ -873,19 +902,36 @@ Records: [GP_G13a_result_store](../foundations/prereg/GP_G13a_result_store.md). 
 
 ### G14.1 What depends on what
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G13.1, G11.1
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G13.1, G11.1
 
 **To do.** Steps with inputs, outputs and digests; what a change makes invalid.
 
 **Criterion.** Every planted change makes exactly the steps after it invalid, and none before.
 
+**Found.** workflow.thread builds a graph of sources and steps; the key of a step is the SHA-256 of its inputs and of its code (the function, every module it imports, workers and tables beside them, versions of packages). state() says after any change which steps are not true any more and why. workflow.part_thread is the chain of a CAD part in 14 steps from the file to the report, with everything in its record that the programme lists.
+
+**Missed or missing.**
+
+* Environment variables, the clock, programs outside of Python and files that a step opens by itself are not seen; a step can be told to run again
+* Digests tell states apart; they do not protect against deceit
+
+Records: [GP_G14a_thread](../foundations/prereg/GP_G14a_thread.md), [GP_G14b_part_thread](../foundations/prereg/GP_G14b_part_thread.md). Code: `core/code_digest.py:code_of`, `workflow/thread.py:DigitalThread`, `workflow/part_thread.py:part_thread`. Tests: `test_thread.py`, `test_part_thread.py`. Claims: none.
+
 ### G14.2 Reusing what is still true
 
-*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G14.1
+*Before* MISSING · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G14.1
 
 **To do.** A store by digest of all inputs and versions.
 
 **Criterion.** No stale result over all planted changes; time saved is measured.
+
+**Found.** Results are kept by key as JSON with arrays, exact CAD shapes and files, never as pickled objects, and are used again only for the same key. A step whose new result equals the old one leaves what follows true. Damaged entries are noticed and calculated again; hostile ones are refused.
+
+**Missed or missing.**
+
+* The time saved belongs to one chain and one part (42 % of the time for ten changes)
+
+Records: [GP_G14a_thread](../foundations/prereg/GP_G14a_thread.md), [GP_G14b_part_thread](../foundations/prereg/GP_G14b_part_thread.md). Code: `workflow/thread.py:ResultStore`, `workflow/thread.py:DigitalThread`. Tests: `test_thread.py`, `test_part_thread.py`. Claims: none.
 
 ## G15: Performance
 

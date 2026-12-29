@@ -34,7 +34,8 @@ from toporlogy.fem.mesh.quadrature import rule
 from toporlogy.fem.mesh.quality import cell_quality
 from toporlogy.fem.mesh.reference import get
 
-__all__ = ["CadFace", "CadSolid", "FailedAt", "NoKernel", "SHAPES", "SheetMesh", "cad_mesh", "cad_sheet", "cad_solid"]
+__all__ = ["CadFace", "CadSolid", "FailedAt", "NoKernel", "SHAPES", "SheetMesh", "cad_mesh", "cad_sheet", "cad_solid",
+           "straightened"]
 
 SHAPES = ("box", "ball", "cylinder", "cone", "torus")
 """Shapes that the kernel builds."""
@@ -149,8 +150,10 @@ def cad_mesh(source: str | Path | Sequence[Mapping[str, Any]], size: float, elem
              factor: float = 1.0, near: Mapping[tuple[int, ...], float] | None = None, growth: float = 0.3,
              around: Sequence[tuple[np.ndarray, float]] = (), arc: float | None = 30.0,
              sizes: Callable[[np.ndarray], np.ndarray] | None = None,
-             last: Mesh | None = None, most: float = 200_000, wait: float = 900.0) -> tuple[Mesh, CadSolid]:
-    """The mesh (module notes) and what it is a mesh of.
+             last: Mesh | None = None, most: float = 200_000, wait: float = 900.0,
+             areas: Sequence[float] | None = None) -> tuple[Mesh, CadSolid]:
+    """The mesh (module notes) and what it is a mesh of. ``areas`` of the faces, for a caller who has integrated them
+    with a bound: gmsh's own are off by a per cent on some splines with a cut border.
 
     ``near``: {numbers of faces: size}. ``around``: places (n, 3) and the size there, for an edge or a point of
     interest that is no face. ``sizes`` with ``last``: the wanted size as a function of the place, taken at
@@ -181,7 +184,10 @@ def cad_mesh(source: str | Path | Sequence[Mapping[str, Any]], size: float, elem
         mesh = read_mesh(folder / "part.msh", factor)
     if mesh.element != element:
         raise MeshingError(f"gmsh made {mesh.element} cells instead of {element}")
-    mesh = _sound(mesh)
+    mesh = straightened(mesh)
+    if areas is not None and len(areas) == len(solid.faces):
+        solid = replace(solid, faces=tuple(replace(f, area=float(a)) if abs(f.area - a) <= 0.1 * a else f
+                                           for f, a in zip(solid.faces, areas, strict=True)))
     turn = np.radians(arc or 60.0)
     _complete(mesh, solid, _WRONG + (0.0 if element == "T10" else 1.0 - float(np.sin(turn) / turn)), size * size)
     return mesh, solid
@@ -241,13 +247,14 @@ def _write_sizes(path: Path, last: Mesh, h: np.ndarray, factor: float) -> None:
         f.write("};\n")
 
 
-def _sound(mesh: Mesh) -> Mesh:
-    """The mesh, with straight edges where curved ones turn a cell inside out."""
+def straightened(mesh: Mesh, rounds: int = 3) -> Mesh:
+    """The mesh, with straight edges where curved ones turn a cell inside out; that may turn a neighbour, so this is
+    done at most ``rounds`` times."""
     q = cell_quality(mesh)
     bad = np.flatnonzero(q.scaled_jacobian_min <= 0.0)
     if len(bad) and mesh.element == "T10":
         X, ends = mesh.points.copy(), np.array(mesh.ref._edges)
-        for _ in range(3):                                                    # neighbours of a straightened cell, too
+        for _ in range(rounds):
             c = mesh.cells[bad]
             X[c[:, 4:]] = 0.5 * (X[c[:, ends[:, 0]]] + X[c[:, ends[:, 1]]])
             mesh = replace(mesh, points=X.copy())

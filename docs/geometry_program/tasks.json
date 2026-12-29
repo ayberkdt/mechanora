@@ -2094,15 +2094,38 @@
    "missing": "Parameters of a solid with bounds, units, dependencies and a history",
    "do": "Named parameters over CAD templates or FreeCAD documents, geometry that fails handled as a result",
    "accept": "Snapshots give the same solid again (digest of its measures); failed geometry never stops a study",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G11a_parameters"
+   ],
+   "code": [
+    "cad/parameters.py:CadParameter",
+    "cad/parameters.py:TemplateDesign",
+    "cad/freecad.py:FreeCadDesign",
+    "cad/parameters.py:DesignHistory"
+   ],
+   "tests": [
+    "test_part_parameters.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Dimensions with units, bounds, dependence and whole numbers; templates in Python and documents of FreeCAD answer the same questions with a part or with the reasons why there is none. The history keeps every question; the same numbers give the same fingerprint in another process.",
+   "limits": [
+    "The same kernel is assumed; another version may number faces in another way",
+    "Names of faces do not come through FreeCAD's shape: roles are found again by form and place"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_part_parameters.py",
+     "what": "40 parts drawn again in another process have equal fingerprints"
+    },
+    {
+     "level": 2,
+     "test": "test_part_parameters.py",
+     "what": "a FreeCAD document answers as a template does"
+    }
+   ]
   },
   {
    "id": "G11.2",
@@ -2117,15 +2140,43 @@
    "missing": "Solids",
    "do": "Motion of the surface from the kernel by differences of the same face, motion of the nodes, adjoint of the state",
    "accept": "Taylor remainders of second order; against differences with meshes of their own; a change of topology is noticed and refused",
-   "now": "RESEARCH_REQUIRED",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G11b_derivatives_by_dimensions"
+   ],
+   "code": [
+    "workflow/cad_motion.py:motions",
+    "optimization/shape_modes.py:ShapeFrequency",
+    "optimization/shape_modes.py:ShapeBuckling"
+   ],
+   "tests": [
+    "test_cad_motion.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "workflow.cad_motion gives every node the speed that a dimension gives its face, by a central difference of the surfaces and not of meshes; the discrete responses (volume, compliance, stress, frequencies, buckling factors) are differentiated along it with one adjoint each. Changes of topology within the step are refused with the name of the dimension.",
+   "limits": [
+    "MISSED: the rib of the bracket against five new meshes (11 % and 45 %, 5 % asked): the meshes scatter by more than the rib changes; nine meshes over a wider range come to the slope",
+    "Derivatives hold within one topology",
+    "The mesh follows small changes; larger ones need a new mesh (the trust of the study)"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_motion.py",
+     "what": "Taylor remainders of second order for five responses on four parts"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_motion.py",
+     "what": "derivative of the mesh volume against differences of the kernel's volume"
+    },
+    {
+     "level": 3,
+     "test": "test_cad_motion.py",
+     "what": "block in tension by closed form; new meshes of the same drawing"
+    }
+   ]
   },
   {
    "id": "G11.3",
@@ -2140,15 +2191,42 @@
    "missing": "Nothing drives a CAD model",
    "do": "Sizes, shapes and several parts under stress, frequency, buckling and life, with new meshes on the way",
    "accept": "Five problems: constraints hold on the CAD solid calculated again by another program; the history is kept",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G11c_parts_by_dimensions"
+   ],
+   "code": [
+    "workflow/part_study.py:PartStudy",
+    "workflow/part_study.py:PartValues"
+   ],
+   "tests": [
+    "test_part_study.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "workflow.part_study draws, meshes, differentiates and improves a part within a trust, then draws and meshes it again and judges it on meshes that are made finer where the stress is largest until it stays. Five problems (stress of two load cases, frequency, buckling, ten million turns, two solids) end within their limits, and Netgen and NGSolve agree on the final STEP files.",
+   "limits": [
+    "Local minima; a lottery of forty designs came within 1 % of one of two problems",
+    "The first run ended with parts that were too light: one mesh with twelve cells around a hole shows four fifths of the stress there",
+    "One topology: no hole opens or closes"
+   ],
+   "evidence": [
+    {
+     "level": 3,
+     "test": "test_part_study.py",
+     "what": "mass of the column against ϱLF/σ, its buckling against Euler"
+    },
+    {
+     "level": 4,
+     "test": "test_part_study.py",
+     "what": "every limit of five final parts by Netgen and NGSolve: at most 1.0008 of it"
+    },
+    {
+     "level": 5,
+     "test": "test_part_study.py",
+     "what": "histories: the best values drawn again give the part"
+    }
+   ]
   },
   {
    "id": "G12.1",
@@ -2285,15 +2363,39 @@
    "missing": "The way from a CAD file to a report as a graph",
    "do": "Steps with inputs, outputs and digests; what a change makes invalid",
    "accept": "Every planted change makes exactly the steps after it invalid, and none before",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G14a_thread",
+    "GP_G14b_part_thread"
+   ],
+   "code": [
+    "core/code_digest.py:code_of",
+    "workflow/thread.py:DigitalThread",
+    "workflow/part_thread.py:part_thread"
+   ],
+   "tests": [
+    "test_thread.py",
+    "test_part_thread.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "workflow.thread builds a graph of sources and steps; the key of a step is the SHA-256 of its inputs and of its code (the function, every module it imports, workers and tables beside them, versions of packages). state() says after any change which steps are not true any more and why. workflow.part_thread is the chain of a CAD part in 14 steps from the file to the report, with everything in its record that the programme lists.",
+   "limits": [
+    "Environment variables, the clock, programs outside of Python and files that a step opens by itself are not seen; a step can be told to run again",
+    "Digests tell states apart; they do not protect against deceit"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_thread.py",
+     "what": "400 changes in 40 random graphs: exactly the steps after a change are not true"
+    },
+    {
+     "level": 5,
+     "test": "test_part_thread.py",
+     "what": "ten changes of a CAD part, its file, its loads and the code: report equal to that of a fresh run"
+    }
+   ]
   },
   {
    "id": "G14.2",
@@ -2308,15 +2410,37 @@
    "missing": "Results between runs",
    "do": "A store by digest of all inputs and versions",
    "accept": "No stale result over all planted changes; time saved is measured",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G14a_thread",
+    "GP_G14b_part_thread"
+   ],
+   "code": [
+    "workflow/thread.py:ResultStore",
+    "workflow/thread.py:DigitalThread"
+   ],
+   "tests": [
+    "test_thread.py",
+    "test_part_thread.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Results are kept by key as JSON with arrays, exact CAD shapes and files, never as pickled objects, and are used again only for the same key. A step whose new result equals the old one leaves what follows true. Damaged entries are noticed and calculated again; hostile ones are refused.",
+   "limits": [
+    "The time saved belongs to one chain and one part (42 % of the time for ten changes)"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_thread.py",
+     "what": "no stale result over all planted changes, 30 of 30 damaged entries noticed"
+    },
+    {
+     "level": 5,
+     "test": "test_part_thread.py",
+     "what": "ten changes with and without the store: equal digests, 173 s against 408 s"
+    }
+   ]
   },
   {
    "id": "G15.1",

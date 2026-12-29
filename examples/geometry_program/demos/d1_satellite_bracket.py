@@ -47,10 +47,15 @@ class Named:
             return m
         p = m.part()
         names: dict[int, str] = {}
+
+        def bore(f: Any, k: int) -> bool:
+            """A whole cylinder along an axis: its middle lies on its axis, that of a round root does not."""
+            off = np.delete(np.asarray(f.centre) - np.asarray(f.form.origin), k) if f.kind == "cylinder" else np.ones(2)
+            return f.kind == "cylinder" and f.inside is False and abs(f.form.axis[k]) > 0.99 and float(np.abs(off).max()) < 1e-6
         for f in p.faces:
-            if f.kind == "cylinder" and f.inside is False and abs(f.form.axis[2]) > 0.99:
+            if bore(f, 2):
                 names[f.id] = f"bolt ({len(names) + 1})"
-        wall = [f for f in p.faces if f.kind == "cylinder" and f.inside is False and abs(f.form.axis[0]) > 0.99]
+        wall = [f for f in p.faces if bore(f, 0)]
         z = 0.5 * (min(f.centre[2] for f in wall) + max(f.centre[2] for f in wall))
         for f in wall:
             names[f.id] = f"{'low' if f.centre[2] < z else 'high'} {'left' if f.centre[1] < 0 else 'right'}"
@@ -112,6 +117,11 @@ def by_hand(D: dict[str, float]) -> float:
     k = (z1 - z0) / (x1 - x0)
     low, high = tw, x1 - (tb - z0) / k                                                 # above the base, beyond the wall
     rib = D["rib_t"] * (0.5 * k * (high - low) ** 2 - r * r * (1 - math.pi / 4))
+    # its round roots on both sides, a square less a quarter of a circle pushed along base, corner and wall: area times the way of its centroid
+    q = D["root"]
+    c = q * (10 - 3 * math.pi) / (12 - 3 * math.pi)
+    way = (x0 + (z1 - tb - c) / k - tw - r) + 0.5 * math.pi * (r - c) + (z1 - k * (tw + c - x0) - tb - r)
+    rib += 2 * q * q * (1 - math.pi / 4) * way
     return angle + rib - math.pi / 4 * 4 * (D["bolt"] ** 2 * tb + D["screw"] ** 2 * tw)
 
 
@@ -120,7 +130,7 @@ def run(d: CadDemonstrator) -> None:
     with d.stage("the document, drawn by FreeCAD"):
         by_freecad("d1_draw.py", d.folder)
         source = d.file(d.folder / "bracket.FCStd")
-        fixed = ("base", "width", "height", "bolt", "screw", "x1", "x2", "y", "z1", "z2")
+        fixed = ("base", "width", "height", "root", "bolt", "screw", "x1", "x2", "y", "z1", "z2")
         design = Named(FreeCadDesign(source, {k: (f"Sizes.{k}", *map(float, v)) for k, v in P["bounds"].items()}))
         made = design.make()
         part = made.part()
@@ -143,13 +153,15 @@ def run(d: CadDemonstrator) -> None:
         d.put("first stress used", first.used["stress"])
         d.put("first compliance used", first.used["compliance"])
         d.put("first frequency with equipment", with_equipment(P, study, study._mesh(part, S["cells"] * S["finer"], ())), "Hz")
+    def thicker(k: float) -> CadPart:
+        return design.make({t: min(k * cells[t], P["bounds"][t][1]) for t in ("base_t", "wall_t", "rib_t")}).part()
     with d.stage("thicker by one factor, as by hand"):
         lo, hi = 1.0, 2.0                                                                          # of the three thicknesses
-        for _ in range(6):
+        for _ in range(S["halvings"]):
             k = 0.5 * (lo + hi)
-            q = study.judge(design.make({t: min(k * cells[t], P["bounds"][t][1]) for t in ("base_t", "wall_t", "rib_t")}).part())
+            q = study.judge(thicker(k), around=first.around)
             lo, hi = (k, hi) if q.worst > 1.0 else (lo, k)
-        q = study.judge(design.make({t: min(hi * cells[t], P["bounds"][t][1]) for t in ("base_t", "wall_t", "rib_t")}).part())
+        q = study.judge(thicker(hi), around=first.around)
         d.put("factor of the thicknesses", hi)
         d.put("mass by hand", q.mass * 1e6, "g")
     with d.stage("its dimensions as variables"):

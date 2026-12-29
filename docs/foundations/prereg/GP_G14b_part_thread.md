@@ -6,7 +6,7 @@ The programme asks that every study records the hash of the CAD file, dimensions
 
 ## Method
 
-`workflow.part_thread` builds the usual chain of the functions that are there (`read_cad`, `examine`, `remember`, `repair`, `find_features`, `simplify`, `find_again`, `mesh_part`, `ElasticModel`, `recover_stress`) as a `Thread` of 14 steps.
+`workflow.part_thread` builds the usual chain of the functions that are there (`read_cad`, `examine`, `remember`, `repair`, `find_features`, `simplify`, `find_again`, `mesh_part`, `ElasticModel`, `recover_stress`) as a `DigitalThread` of 14 steps.
 
 ## Known before this commit
 
@@ -34,3 +34,13 @@ One kind of chain on parts of this repository; other steps can be added by whoev
 
 PT1 and PT4 failed in the first run: the test asked for features of a kind "hole", which are called "through hole" and "round", so nothing was left out; and the list of features was a step that no report needed, so it was never made. The report counts the features by kind now.
 
+## Result
+
+Second run `docs/olcumler/GP_G14ab_ikinci_kosu.txt`: all checks met (third run after the change of the store in GP_G14a: `docs/olcumler/GP_G14ab_ucuncu_kosu.txt`).
+
+| | Found |
+|---|---|
+| PT1 | ten changes; steps that are calculated again: size of the cells 6, load, modulus and number of modes 4 each, limit for small features 9, repairs 12 allowed and one needed (its result was the same), dimension in the file 15, places of the roles 10 allowed and one needed, element 6, a line of code in one module 15; report and answers have the digests of a fresh run |
+| PT2 | a file written again at another time: one step runs, nothing behind it |
+| PT3 | the ten changes take 173 s with the store and 408 s without, 42 %, on two shared cores |
+| PT4, PT5 | everything of the list of the programme is in the record; digests of two folders agree; a lost face stops the chain with the name of its role |

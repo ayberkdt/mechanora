@@ -78,7 +78,7 @@ def by_freecad(script: str, folder: Path, **said: str) -> str:
         raise NotInstalled(str(e)) from e
     env = {**os.environ, "DEMO_FOLDER": str(folder), "FREECAD_USER_HOME": str(folder), "QT_QPA_PLATFORM": "offscreen", **said}
     r = subprocess.run([program.path, str(HERE / script)], env=env, capture_output=True, text=True, timeout=600)
-    if r.returncode or "Traceback" in r.stdout + r.stderr:
+    if r.returncode or "Traceback" in r.stdout + r.stderr or "Exception while processing" in r.stdout + r.stderr:
         raise RuntimeError(f"FreeCAD: {(r.stdout + r.stderr)[-800:]}")
     return r.stdout
 

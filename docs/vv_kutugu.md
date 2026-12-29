@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Bir xfail ancak karşılaştırmasında ya da işaretinde adı yazılı istisnayla kalabilir: başka nedenle bozulan test kayıtlı bir kaçan sınır değil, kalmış bir testtir. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 297 strict xfail (51 tanesi yavaş pakette), 117 atlama noktası.
+Toplam 303 strict xfail (52 tanesi yavaş pakette), 117 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -307,6 +307,12 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_exchange_bdf.py::test_nb5_missed[unit/pload4/cpenta.bdf]` | pre-registered check failed | NX Nastran | GP_G9c NB5: tek bir CPENTA6 hücresi %5-75 sapıyor; Nastran'ın prizmasında kilitlenmeye karşı ek terimler var, buradakinde yok | medium | W6 hücresine uyumsuz kipler eklemek; ikinci dereceden prizma kullanmak | docs/foundations/prereg/GP_G9c_nastran.md | — |
 | `test_surface_fields.py::test_rf5_strength_by_perrys_formula` | pre-registered check failed | fem.mesh, workflow.surface_fields | GP_G12b RF5: rastgele eğriliğin ilk sinüs şekli küçükken Perry formülü dayanımı %8.3 ve %5.3 fazla söylüyor; ilk dört şekille aynı hesap %4 içinde | low | Bir çubuğun rastgele eğriliğinde ilk dört şekli kullanmak (test_rf5_strength_with_four_shapes) | docs/foundations/prereg/GP_G12b_surface_fields.md | — |
 | `test_cad_motion.py::test_cm4_against_new_meshes[bracket-rib]` | pre-registered check failed | workflow.cad_motion, gmsh | GP_G11b CM4: destek parçasında kaburga boyutunun etkisi milimetrede %1.8; beş ağın saçılması bu eğimin %6'sı, frekansta %20'si, karşılaştırma bu yüzden tutmuyor | low | Daha geniş aralıkta dokuz ağ ve üçüncü derece eğri (kayıtta ölçüldü, sınır içinde) | docs/foundations/prereg/GP_G11b_derivatives_by_dimensions.md | evet |
+| `test_dual_surface.py::test_ds1_second_order[axes0]` | pre-registered check failed | post.dual_surface | GP_G10a DS1: kürede en büyük uzaklığın mertebesi 1.885 (istenen 1.9); hücre 0.05'te uzaklık 6.7e-4 | low | Yok: ölçülen değer kayıtta; elipsoitte 1.94 | docs/foundations/prereg/GP_G10a_dual_surface.md | — |
+| `test_dual_surface.py::test_ds4_no_quadrilateral_looks_inwards[0.5]` | pre-registered check failed | post.dual_surface | GP_G10a DS4: 38 788 dörtgenin 3'ü alanın eğimine ters bakıyor (istenen 0); yüzeyler kapalı | low | Ters dörtgenin çevresinde hücreyi bölmek | docs/foundations/prereg/GP_G10a_dual_surface.md | — |
+| `test_dual_surface.py::test_ds4_no_quadrilateral_looks_inwards[0.25]` | pre-registered check failed | post.dual_surface | GP_G10a DS4: 149 028 dörtgenin 1'i alanın eğimine ters bakıyor (istenen 0); yüzeyler kapalı | low | Ters dörtgenin çevresinde hücreyi bölmek | docs/foundations/prereg/GP_G10a_dual_surface.md | — |
+| `test_dual_surface.py::test_ds5_fewer_faces_of_the_stool` | pre-registered check failed | post.dual_surface | GP_G10a DS5: taburenin 0.6 mm duvarları çeyrek voksellik hücre istiyor; yüz sayısı üçgenlerin yarısı (istenen 2.5 kat az) | low | Hücre boyutunun duvar kalınlığına göre değişmesi | docs/foundations/prereg/GP_G10a_dual_surface.md | evet |
+| `test_cad_patches.py::test_sp3_patches_converge[ring]` | pre-registered check failed | cad.patches | GP_G10b SP3: halkada en büyük uzaklığın mertebesi 1.63 (istenen 1.8) | low | Üçlü ve beşli köşelerin yanında başka yama; mertebe orada düşüyor | docs/foundations/prereg/GP_G10b_smooth_surfaces.md | — |
+| `test_cad_patches.py::test_sp3_patches_converge[ellipsoid]` | pre-registered check failed | cad.patches | GP_G10b SP3: elipsoitte en büyük uzaklığın mertebesi 1.54 (istenen 1.8) | low | Üçlü ve beşli köşelerin yanında başka yama; mertebe orada düşüyor | docs/foundations/prereg/GP_G10b_smooth_surfaces.md | — |
 
 ## 2. Atlama noktaları
 

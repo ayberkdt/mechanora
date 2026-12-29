@@ -33,7 +33,7 @@ from __future__ import annotations
 import copy
 import math
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -67,12 +67,15 @@ class CriticalSpeed:
 @dataclass(frozen=True, eq=False)
 class Search:
     """What :meth:`DesignedWing.search` has found: ``speeds`` ascending with their ``changes``; ``left_out``: speeds at
-    which the modes see a motion begin that the whole structure does not have near them; ``report``: the count."""
+    which the modes see a motion begin that the whole structure does not have near them; ``slow``: the same for motions
+    below the first reduced frequency at which the air was solved, where the modes see the divergence that the whole
+    structure has at rest; ``report``: the count."""
 
     speeds: list[CriticalSpeed]
     changes: list[EdgeChange]
     left_out: list[float]
     report: FlutterReport
+    slow: list[float] = field(default_factory=list)
 
 
 class DesignedWing:
@@ -186,12 +189,14 @@ class DesignedWing:
                              "loss factor of the structure ends that if the air hardly feels the motion"))
         found: list[tuple[CriticalSpeed, EdgeChange]] = []
         left_out: list[float] = []
+        slow: list[float] = []
+        ref, solved = w._reduced(self.b, self.k)
         for c in r.points:
             if c.begins and c.kind == "flutter":
                 try:
                     e = w.whole(c, self.rho, self.b, self.k, loss=self.loss)
                 except ValueError:
-                    left_out.append(c.speed)
+                    (slow if len(solved) and c.omega * ref < solved[1] * c.speed else left_out).append(c.speed)
                     continue
                 if not any(abs(e.speed / q.speed - 1.0) + abs(e.omega / q.omega - 1.0) < 1e-9 for _, q in found):
                     found.append((CriticalSpeed("flutter", e.speed, e.omega, c.speed), e))
@@ -202,7 +207,7 @@ class DesignedWing:
                 found.append((CriticalSpeed("divergence", U, 0.0, U), EdgeChange(
                     U, 0.0, d.free[:, i], d.left[:, i], 0.5 * U / (float(q) * float(d.size[i])), 0.0)))
         found.sort(key=lambda v: v[0].speed)
-        return Search([c for c, _ in found], [e for _, e in found], left_out, r)
+        return Search([c for c, _ in found], [e for _, e in found], left_out, r, slow)
 
     def damping(self, design: Any, speeds: Sequence[float], rho: float | None = None) -> np.ndarray:
         """Smallest damping −Re p/|p| of all motions at each of the ``speeds`` (negative: one grows), by the modes."""

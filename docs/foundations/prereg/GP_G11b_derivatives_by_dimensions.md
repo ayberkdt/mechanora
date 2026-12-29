@@ -48,3 +48,15 @@ Derivatives within one topology. Where faces come and go nothing is differentiab
 * **CM3, column**: the order of the frequency ratio was 1.01 with an error of the slope of 3.7e-7, that is inside its limit. An eigenvalue is found to about 5e-9; with steps down to 6e-4 the remainder is smaller than that. Steps from 0.1 down to 6e-3 give 1.990 (the limits stay).
 * **CM6**: the example was wrong. A width of 26.03 that loses 0.02 still leaves 0.005 beside a hole of radius 13. The difference takes 0.04 now, and the hole comes out at the sides.
 * **CM4, rib of the bracket: missed, 11 % for the compliance and 45 % for the frequency.** This stays a failed check (strict xfail). The rib changes the compliance by 1.8 % per millimetre, and five meshes within 4 % of its thickness scatter by 3e-4 around any curve, which is 6 % of that slope and 20 % of that of the frequency. Nine meshes within 20 % and a cubic, measured afterwards: −0.01669 against −0.01758 on 9798 nodes, −0.01753 against −0.01716 on 13611 nodes; frequency 0.00283 against 0.00330 and 0.00341 against 0.00316. So the reference comes to the slope and not the other way round, but the check as it was written does not show it.
+
+## Result
+
+Second run `docs/olcumler/GP_G11ab_ikinci_kosu.txt`: all checks but one.
+
+| | Found | |
+|---|---|---|
+| CM1 | derivatives of the volume against the kernel's own differences, within 2e-3 of the largest | met |
+| CM2 | speeds along the normal against a drawing board: 1.7e-8 | met |
+| CM3 | four parts, five responses: orders of the Taylor remainders 1.99 to 2.00, errors of the slope at most 3.7e-7 | met |
+| CM4 | plate, hanger, column, journal against five new meshes; **the rib of the bracket: 11 % for the compliance, 45 % for the frequency** | **missed for the rib** (5 % asked): the five meshes scatter by more than the rib changes |
+| CM5, CM6, CM7 | closed form to 1e-8; three changes of topology refused with the name of the dimension; one-sided differences at a bound | met |

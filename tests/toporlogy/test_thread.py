@@ -304,8 +304,9 @@ def test_dt7_damage(tmp_path: Path) -> None:
         if k % 2 == 0:                                                                          # b is right, a has to be read
             t.step("b", lambda a: float(a["x"].sum() + a["y"].sum() + 0 * len(a)))
         assert t.run("b") == right and np.array_equal(t.run("a")["x"], np.arange(50) ** 2), (k, how, f.name)
-        noticed += bool(t.counted)
+        noticed += "ab"[k % 2] in t.counted
     print("DT7 noticed", noticed, "of 30")
+    assert noticed == 30
     assert not list(tmp_path.glob("??/.new*"))
 
 

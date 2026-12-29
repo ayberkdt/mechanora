@@ -63,3 +63,19 @@ All five problems are run again from their starts with this judge; limits and ch
 | ID | Check | Limit | Reason |
 |---|---|---|---|
 | PS6 | a plate with a hole and one with a sharp inner corner, one coarse mesh to begin with: the settled stress against the same part with cells of 7° everywhere; the corner gets a note with its place | 3 %; the note | twice what the judge allows itself, and a statement instead of a number |
+
+## Result
+
+Second run of the five problems from their starts, `docs/olcumler/GP_G11c_parcalar.json`, tests `docs/olcumler/GP_G11c_ikinci_kosu.txt`: **all checks met.** (The slow repetition of problem C ran into the 900 s of the test runner beside two other measurements; it has a limit of its own now and is repeated in `GP_G11c_ucuncu_kosu.txt`.)
+
+| | Mass at the start → end (g) | By this library, as a share of what is allowed | By Netgen and NGSolve | Lightest of 40 by lot (g) |
+|---|---|---|---|---|
+| A hanger | 95.5 → 74.9 | stress 0.980 | 0.983 | 75.6 |
+| B bracket | 110.4 → 51.6 | stress 0.185, frequency 0.145 | 0.184, 0.147 | |
+| C column | 1055 → 611 | stress 1.000, buckling 0.999 | 1.0008, 0.9998 | 898 |
+| D journal | 876 → 388 | stress 0.956 | 0.969 | |
+| E strip with a cover | 58.9 → 40.8 | stress 0.998, compliance 0.623 | 0.984, 0.624 | |
+
+PS4: the column weighs 1.7 % more than ϱLF/σ, and the buckling factor of the solid is 1.6 % below Euler's formula with the section of the solid. PS6: 122.77 against 122.18 MPa with cells of 7° everywhere, where one mesh had said 101.5; the corner gets its note.
+
+What the new judge changed: A ends with 74.9 g instead of 57.8 g and D with 388 g instead of what broke its limit by 19 %. The lottery came within 1 % of A, a problem with four dimensions and one limit. B is not limited by its loads at all: all rounds are used up while its walls run towards their lower bounds, so this problem says little about limits.

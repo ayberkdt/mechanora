@@ -28,3 +28,7 @@ Two parts with one digest that differ.
 ## What the tests can show
 
 Repetition with this kernel on this machine. Another version of the kernel may number the faces otherwise.
+
+## Result
+
+Second run `docs/olcumler/GP_G11ab_ikinci_kosu.txt`: all checks met, as in the first run. PM1: 40 parts of four templates have the same fingerprint when another process draws them again from the history file. PM2: 60 sets of values with far too wide bounds: no exception, a reason for every set that gives no part. PM3 and PM4: units, dependent dimensions and whole numbers; a FreeCAD document by the same questions.

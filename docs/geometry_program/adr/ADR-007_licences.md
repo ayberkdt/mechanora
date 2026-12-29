@@ -19,7 +19,7 @@ Proprietary, all rights reserved (`LICENSE`). Nothing of it may be mixed with co
 | CalculiX 2.21 | GPL version 2 | a process of its own, files in and out | not copied |
 | pyNastran, meshio | BSD-3-Clause, MIT | tests only | not copied |
 | h5py (extra `results`) | BSD-3-Clause | imported when needed | not copied |
-| NGSolve, Netgen | LGPL-2.1 | tests only | not copied |
+| NGSolve, Netgen | LGPL-2.1 | imported when a second opinion is asked for (`execution.second_opinion`), and in tests | not copied |
 | FreeCAD-library (parts) | CC-BY 3.0, authors in its commits | parts are read in tests outside the repository | none copied; the list of files is in `docs/geometry_program/corpus.json` |
 
 ## Decision

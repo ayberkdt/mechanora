@@ -11,7 +11,7 @@ part:
   solid_between: [150.0, 270.0]                          # of the mixed model: beams outside of these planes
 sizes:
   full: {members: 84, size: 9.0, coarser: 14.0, beam: 10.0, solid: 9.0}
-  reduced: {members: 42, size: 16.0, coarser: 22.0, beam: 15.0, solid: 14.0}
+  reduced: {members: 84, size: 16.0, coarser: 22.0, beam: 15.0, solid: 14.0}
 targets:
   - {id: S1, what: "axis found in the STEP file: largest distance from the drawn one", value: axis off, upper: 1.0e-6, reason: "a body of revolution has its centroids on the axis"}
   - {id: S2, what: "sections found: largest error of area, moment of inertia and torsion constant of the four diameters", value: sections off, upper: 0.002, reason: "sections are meshed; rings have closed forms"}

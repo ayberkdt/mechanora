@@ -233,7 +233,7 @@ def one(name: str) -> dict[str, Any]:
 
 if __name__ == "__main__":
     warnings.filterwarnings("ignore")
-    got = json.loads(STORE.read_text()) if STORE.is_file() else {}
     for n in sys.argv[1:] or PROBLEMS:
-        got[n] = one(n)
-        STORE.write_text(json.dumps(got, indent=1, sort_keys=True) + "\n")
+        found = one(n)
+        got = json.loads(STORE.read_text()) if STORE.is_file() else {}                             # others may have written since
+        STORE.write_text(json.dumps({**got, n: found}, indent=1, sort_keys=True) + "\n")

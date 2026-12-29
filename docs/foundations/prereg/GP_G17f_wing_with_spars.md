@@ -51,3 +51,9 @@ The structure of such a wing and its coupling to a flat lattice. The air knows n
 | BW7 | without a loss factor the first motion that grows is the bending in the plane of the wing at 104.1 m/s, 99.5 % of its energy lies there; with g = 0.01 it is gone, and flutter begins at 141.9 m/s |
 
 BW7 is the finding: a structure without any damping can seem to flutter a quarter too early in a motion that the air hardly feels.
+
+## Added later: a search that ends (BW8)
+
+Found with demonstrator D2. `FlexibleWing.whole` asked for a step below 1e-12 of the speed; rounding leaves 1e-11, so every edge took all 40 rounds, each with a factorization, although six were enough. Where the whole structure has no edge near the one that some modes see, it went on for 40 rounds, too. It stops now when a step below 1e-9 does not get smaller any more, and gives up after eight rounds without a gain. Speeds are the same to 1e-10.
+
+A second thing: shortly before the divergence some modes see a motion begin that is slower than any at which the air was solved. The whole structure has no such edge; what it has is the divergence, which is calculated at rest. `Search.slow` holds these speeds, and `SpeedRatio` does not take them for an error of the modes.

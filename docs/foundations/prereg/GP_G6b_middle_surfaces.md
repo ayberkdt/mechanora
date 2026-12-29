@@ -62,3 +62,9 @@ That walls with a middle by formula are found, trimmed and joined, and that shel
 **Second run (`GP_G6b_ikinci_kosu.txt`) and the two corrections after it** (the inside of a bend is no missing corner; the block at the limit): 35 passed, 3 expected failures. The held-back channel: 1.7 % at most. The held-back cross, whose notes call it not thin: 2.4 %.
 
 MS1: all eighteen parts at random places to 1e-10 or better. MS8 is reported in `docs/geometry_program/foreign_sheets.json` and in page 08.
+
+## Added later: a spar seen from its edge (MS6)
+
+Demonstrator D2 with a span of 2 m fell apart: its first frequencies came in pairs near zero. The upper and the lower side of the box lie back to back wherever a spar stands between them. This pair has the area of the two edges of the spars, 0.8 mm × 2 m each, and the root of its area is more than five times the height of the box as soon as the box is longer than 1.1 m. So it was taken for a thin wall of 10 mm, its middle cut the spars, and the skins lost their joints. The part said so in its notes ("no sheet for this wall", "bars, not walls"), but it was returned.
+
+A pair counts as a wall now only if the material goes on for half a thickness to both sides at a fair share of its places, in four directions across it, which is the rule for bars (`BAR`) before anything is cut. MS6: boxes of 0.9, 1.6 and 3 m, six walls each, the area by hand to 1e-9, no notes; a plate only 7.5 times as wide as thick is still a wall. The other tests of this record and of GP_G6c give the same results (42 passed, 4 expected failures).

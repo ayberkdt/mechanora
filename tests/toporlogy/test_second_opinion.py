@@ -168,3 +168,21 @@ def test_two_kernels_in_the_wrong_order_are_noticed():
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=300)
     said = r.stdout.strip().splitlines()[-1]
     assert ("REFUSED" in said and "before importing" in said) if "FACES" not in said else said == "FACES 6"
+
+
+@cad_test
+def test_cells_that_netgen_has_folded():
+    """Found by demonstrator D1 (docs/foundations/prereg/GP_G17_demonstrators.md): two cells beside a round root of the bracket were inside out."""
+    from _cad_samples import cut, rod
+
+    from toporlogy.execution.second_opinion import SecondOpinion
+    from toporlogy.fem.mesh.quality import cell_quality
+    part = drawn(lambda K: cut(K, rod(K, 10, 20), rod(K, 8.6, 30, (0, 0, -5))))
+    own = math.pi * (10.0 ** 2 - 8.6 ** 2) * 20.0
+    for size, some in ((6.0, True), (3.0, False)):
+        o = SecondOpinion(part, {}, Elastic(E, 0.3), size)
+        mesh, _, _ = o.as_mesh()
+        off = volumes(mesh).sum() / own - 1
+        print("folded", size, len(mesh.cells), "moved", o.moved, "volume", off)
+        assert cell_quality(mesh).scaled_jacobian_min.min() > 0.0 and (o.moved > 0) is some
+        assert abs(off) < (0.05 if some else 1e-3)

@@ -7,8 +7,8 @@ import Part
 import Sketcher
 
 V, C = App.Vector, Sketcher.Constraint
-CELLS = [("base", 80), ("width", 60), ("base_t", 5), ("wall_t", 5), ("height", 70), ("corner", 4), ("rib_t", 4), ("rib_x", 64), ("rib_z", 60),
-         ("bolt", 6.6), ("screw", 5.5), ("x1", 22), ("x2", 66), ("y", 22), ("z1", 30), ("z2", 56)]
+CELLS = [("base", 80), ("width", 60), ("base_t", 5), ("wall_t", 5), ("height", 70), ("corner", 5), ("rib_t", 4), ("rib_x", 64), ("rib_z", 60),
+         ("root", 3), ("bolt", 6.6), ("screw", 5.5), ("x1", 22), ("x2", 66), ("y", 22), ("z1", 30), ("z2", 56)]
 doc = App.newDocument("bracket")
 sheet = doc.addObject("Spreadsheet::Sheet", "Sizes")
 for i, (name, value) in enumerate(CELLS, 1):
@@ -80,7 +80,15 @@ size(t, C("DistanceX", -1, 1, 0, 1, tw / 2), "x0", "Sizes.wall_t / 2")
 size(t, C("DistanceY", -1, 1, 0, 1, tb / 2), "z0", "Sizes.base_t / 2")
 size(t, C("DistanceX", -1, 1, 0, 2, D["rib_x"]), "reach", "Sizes.rib_x")
 size(t, C("DistanceY", -1, 1, 1, 2, D["rib_z"]), "rise", "Sizes.rib_z")
-both_ways("Pad", "Rib", t, "Sizes.rib_t")
+rib = both_ways("Pad", "Rib", t, "Sizes.rib_t")
+roots = [f"Edge{i}" for i, e in enumerate(rib.Shape.Edges, 1) if all(abs(abs(v.y) - D["rib_t"] / 2) < 1e-6 for v in e.discretize(3))
+         and all(min(abs(v.z - tb), abs(v.x - tw), abs(((v.x - middle.x) ** 2 + (v.z - middle.y) ** 2) ** 0.5 - r)) < 1e-6
+                 and tw - 1e-6 < v.x and tb - 1e-6 < v.z for v in e.discretize(3))]
+assert len(roots) == 6, roots                                              # base, corner and wall on both sides of the rib
+round_ = body.newObject("PartDesign::Fillet", "Roots")
+round_.Base = (rib, roots)
+round_.setExpression("Radius", "Sizes.root")
+doc.recompute()
 
 
 def holes(name, plane, places, radius, length):

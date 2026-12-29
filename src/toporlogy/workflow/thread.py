@@ -236,10 +236,16 @@ class ResultStore:
         return self.folder / key[:2] / key
 
     def record(self, key: str) -> KeptStep | None:
+        """What is written about an entry; None when there is none, or when it was changed since it was written."""
         try:
-            return KeptStep(**json.loads((self._at(key) / "record.json").read_text(encoding="utf-8")))
-        except (OSError, ValueError, TypeError):
+            said = json.loads((self._at(key) / "record.json").read_text(encoding="utf-8"))
+            return KeptStep(**said) if said.pop("sum") == self._sum(said) else None
+        except (AttributeError, KeyError, OSError, TypeError, ValueError):
             return None
+
+    @staticmethod
+    def _sum(said: dict[str, Any]) -> str:
+        return _sha(json.dumps(said, ensure_ascii=False, sort_keys=True).encode())
 
     def put(self, r: KeptStep, packed: tuple[str, bytes, list[bytes]]) -> KeptStep:
         value, tree, blobs = packed
@@ -251,7 +257,8 @@ class ResultStore:
             (new / "tree.json").write_bytes(tree)
             for i, b in enumerate(blobs):
                 (new / f"{i}.bin").write_bytes(b)
-            (new / "record.json").write_text(json.dumps(r.__dict__, ensure_ascii=False, indent=1), encoding="utf-8")
+            said = {**r.__dict__, "sum": self._sum(json.loads(json.dumps(r.__dict__)))}
+            (new / "record.json").write_text(json.dumps(said, ensure_ascii=False, indent=1), encoding="utf-8")
             if at.exists():
                 shutil.rmtree(at, ignore_errors=True)
             try:

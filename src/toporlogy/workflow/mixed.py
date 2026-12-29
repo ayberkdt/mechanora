@@ -42,10 +42,11 @@ KINDS_OF_PIECES = ("solid", "shell", "beam")
 
 
 class MixedPart:
-    """Pieces of a part as solids, shells and beams (notes of the module). ``models``: the model of each piece."""
+    """Pieces of a part as solids, shells and beams (notes of the module). ``models``: the model of each piece.
+    ``arc``: of the solid ones, as in :func:`~toporlogy.workflow.meshing.mesh_part`."""
 
     def __init__(self, cut: CutParts, material: Elastic, kinds: Sequence[str], sizes: Sequence[float],
-                 element: str = "T10") -> None:
+                 element: str = "T10", arc: float | None = 30.0) -> None:
         n = len(cut.pieces)
         if len(kinds) != n or len(sizes) != n or any(k not in KINDS_OF_PIECES for k in kinds):
             raise ValueError(f"there are {n} pieces; each needs a size and a kind out of {', '.join(KINDS_OF_PIECES)}")
@@ -56,7 +57,7 @@ class MixedPart:
         self.models: list[ElasticModel | ShellOfPart | BeamOfPart] = []
         for i, (p, kind, size) in enumerate(zip(cut.pieces, kinds, sizes, strict=True)):
             if kind == "solid":
-                self.models.append(ElasticModel(mesh_part(p, size, element).mesh, material))
+                self.models.append(ElasticModel(mesh_part(p, size, element, arc=arc).mesh, material))
             elif kind == "shell":
                 self.models.append(shell_of(p, material, size))
             else:

@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 import re
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +35,9 @@ from toporlogy.workflow.meshing import mesh_part
 from toporlogy.workflow.mixed import MixedPart
 from toporlogy.workflow.slender import BeamOfPart, beam_of
 
+JOURNALS = (1, 7)
+"""Which of the steps run in bearings."""
+
 
 def drawn(P: dict[str, Any]) -> CadPart:
     K = occ()
@@ -51,7 +55,7 @@ class Solid:
     """The rotor of tetrahedra with its journals."""
 
     def __init__(self, P: dict[str, Any], part: CadPart, size: float) -> None:
-        self.P, self.pm = P, mesh_part(part, size)
+        self.P, self.pm = P, mesh_part(part, size, arc=60.0)                       # six quadratic cells around the bore: it hardly bends
         self.mesh: Mesh = self.pm.mesh
         d = P["steps"][1][2]
         faces = sorted((f for f in part.faces if f.kind == "cylinder" and abs(2 * (f.form.radius or 0) - d) < 1e-6),
@@ -62,8 +66,8 @@ class Solid:
         self.modal = MeshModal(MeshElasticity(MeshDomain(self.mesh), D_iso(P["steel"]["nu"]), np.zeros(0, np.int64)), sigma=-1.0)
 
     def turning(self, E: Any) -> RotatingStructure:
-        return RotatingStructure(self.modal, E, self.P["steel"]["rho"], bearings=[Bearing(n, self.P["bearing"]) for n in self.journals],
-                                 point=(0.0, 0.0, 0.0))
+        return RotatingStructure(self.modal, E, self.P["steel"]["rho"], point=(0.0, 0.0, 0.0), bearings=[
+            Bearing(n, self.P["bearing"], at=0.5 * sum(self.P["steps"][k][:2])) for n, k in zip(self.journals, JOURNALS, strict=True)])
 
     def temperature(self) -> Any:
         h = HeatModel(self.mesh, self.P["steel"]["k"])
@@ -90,7 +94,7 @@ def beams(P: dict[str, Any], part: CadPart, members: int) -> tuple[BeamOfPart, S
     b = beam_of(part, Elastic(S["E"], S["nu"], rho=S["rho"]), members)
     up = b.frame.X[-1, 2] > b.frame.X[0, 2]
     z = b.frame.X[:, 2]
-    at = [int(np.argmin(np.abs(z - 0.5 * (P["steps"][k][0] + P["steps"][k][1])))) for k in (1, 7)]
+    at = [int(np.argmin(np.abs(z - 0.5 * sum(P["steps"][k][:2])))) for k in JOURNALS]
     b.frame.fix(0 if up else b.end, ["z", "rz"]).spring(at, {"x": P["bearing"], "y": P["bearing"]})
     return b, SpinningFrame(b.frame, axis=(0.0, 0.0, 1.0))
 
@@ -102,9 +106,9 @@ def whirls(m: Any) -> np.ndarray:
     return np.sort(w)[:2]
 
 
-def in_calculix(s: Solid, rate: float, folder: Path) -> np.ndarray:
+def in_calculix(s: Solid, feels: Sequence[Any], rate: float, folder: Path) -> np.ndarray:
     """Frequencies (rad/s, as the shaft feels them) with the turning: spin, modes under its stress, Coriolis forces.
-    Each bearing is a node that has the mean motion of its journal and hangs on two springs."""
+    Each bearing is a node that has the mean motion of its journal, by the weights ``feels``, and hangs on two springs."""
     try:
         ccx = calculix_program()
     except NotAvailable as e:
@@ -117,11 +121,10 @@ def in_calculix(s: Solid, rate: float, folder: Path) -> np.ndarray:
         terms = sorted((t for t in terms if abs(t[2]) > 1e-12), key=lambda t: -abs(t[2]))
         return f"*EQUATION\n{len(terms)}\n" + "\n".join(f"{i}, {c}, {w:.12e}" for i, c, w in terms)
     for k, nodes in enumerate(s.journals):
-        own = n + 1 + k
-        cards.append(f"*NODE\n{own}, 0., 0., {X[nodes, 2].mean():.9e}")
+        own, w = n + 1 + k, feels[k].toarray()[0].reshape(-1, 3)[nodes, 0]
+        cards.append(f"*NODE\n{own}, 0., 0., {X[nodes, 2].mean():.9e}\n*BOUNDARY\n{own}, 3, 3")            # no spring holds it there
         for c in (1, 2):
-            cards.append(equation([(int(i) + 1, c, 1.0 / len(nodes)) for i in nodes] + [(own, c, -1.0)]).replace(
-                "*EQUATION", "*EQUATION", 1))
+            cards.append(equation([(int(i) + 1, c, float(v)) for i, v in zip(nodes, w, strict=True)] + [(own, c, -1.0)]))
             e = cells + 2 * k + c
             cards.append(f"*ELEMENT, TYPE=SPRING1, ELSET=B{k}{c}\n{e}, {own}\n*SPRING, ELSET=B{k}{c}\n{c}\n{s.P['bearing']:.9e}")
     low = s.journals[0]
@@ -180,13 +183,13 @@ def run(d: CadDemonstrator) -> None:
         d.put("margin cold", top / P["running"])
         d.put("beams over solid", first / top)
     with d.stage("whirl in CalculiX"):
-        theirs = in_calculix(solid, P["running"], d.folder / "calculix")
+        theirs = in_calculix(solid, cold.feels, P["running"], d.folder / "calculix")
         ours = np.sort(m.lam.imag[np.abs(m.whirl) > 0.5])[:2]
         d.put("calculix whirl", max(float(np.abs(theirs / w - 1.0).min()) for w in ours), by=OTHER)
     with d.stage("beams joined to a solid disc"):
         steel = Elastic(S["E"], S["nu"], rho=S["rho"])
         cut = cut_into_pieces(part, [((0, 0, z), (0, 0, 1)) for z in P["solid_between"]])
-        mixed = MixedPart(cut, steel, ("beam", "solid", "beam"), (Z["beam"], Z["solid"], Z["beam"]))
+        mixed = MixedPart(cut, steel, ("beam", "solid", "beam"), (Z["beam"], Z["solid"], Z["beam"]), arc=60.0)
         f = mixed.modes(10)[0]
         d.put("free mixed", f[f > 1.0][0], "Hz")
         whole = ElasticModel(solid.mesh, steel).modes(10)[0]

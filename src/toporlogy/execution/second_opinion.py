@@ -25,6 +25,7 @@ import numpy as np
 from toporlogy.cad.files import write_cad
 from toporlogy.cad.model import CadPart
 from toporlogy.execution.independent_codes import NotAvailable
+from toporlogy.fem.mesh.cad import straightened
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import Elastic
 from toporlogy.fem.mesh.reference import get
@@ -82,6 +83,7 @@ class SecondOpinion:
         self.mu, self.rho = of(lambda m: m.E / (2 * (1 + m.nu))), of(lambda m: m.rho)
         self.volume = float(ng.Integrate(ng.CoefficientFunction(1.0), self.mesh))
         self.mass = float(ng.Integrate(self.rho, self.mesh))
+        self.moved = 0
         self.compliance: dict[str, float] = {}
         self.reaction: dict[str, dict[str, np.ndarray]] = {}
         self.states: dict[str, Any] = {}
@@ -143,7 +145,9 @@ class SecondOpinion:
 
     def as_mesh(self) -> tuple[Mesh, dict[str, np.ndarray], np.ndarray]:
         """The mesh of Netgen as cells of ten nodes; facets of every region, by Netgen's own marks; the material of each
-        cell (number of the solid in the part)."""
+        cell (number of the solid in the part). Netgen bends the sides without a look at the cells: those that are
+        folded by it, in a thin wall or beside a small round corner, get straight ones, and ``moved`` says how many
+        middle nodes left the surface for it."""
         n = self.mesh.ngmesh
         if self.order != 2:
             raise ValueError("cells of ten nodes need order 2")
@@ -166,7 +170,9 @@ class SecondOpinion:
         used = np.unique(cells)
         new = np.full(len(X), -1)
         new[used] = np.arange(len(used))
-        mesh = Mesh(X[used], new[cells], "T10")
+        bent = Mesh(X[used], new[cells], "T10")
+        mesh = straightened(bent, rounds=12)
+        self.moved = int((mesh.points != bent.points).any(axis=1).sum())
         mats = np.array([int(n.GetMaterial(e.index)[1:]) for e in solid])
         marks: dict[tuple[int, ...], str] = {}
         for t in n.Elements2D():

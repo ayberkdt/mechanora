@@ -2976,6 +2976,66 @@
    "resolution": "Daha geniş aralıkta dokuz ağ ve üçüncü derece eğri (kayıtta ölçüldü, sınır içinde)",
    "record": "docs/foundations/prereg/GP_G11b_derivatives_by_dimensions.md",
    "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_dual_surface.py::test_ds1_second_order[axes0]",
+   "kind": "pre-registered check failed",
+   "model_backend": "post.dual_surface",
+   "reason": "GP_G10a DS1: kürede en büyük uzaklığın mertebesi 1.885 (istenen 1.9); hücre 0.05'te uzaklık 6.7e-4",
+   "risk": "low",
+   "resolution": "Yok: ölçülen değer kayıtta; elipsoitte 1.94",
+   "record": "docs/foundations/prereg/GP_G10a_dual_surface.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_dual_surface.py::test_ds4_no_quadrilateral_looks_inwards[0.5]",
+   "kind": "pre-registered check failed",
+   "model_backend": "post.dual_surface",
+   "reason": "GP_G10a DS4: 38 788 dörtgenin 3'ü alanın eğimine ters bakıyor (istenen 0); yüzeyler kapalı",
+   "risk": "low",
+   "resolution": "Ters dörtgenin çevresinde hücreyi bölmek",
+   "record": "docs/foundations/prereg/GP_G10a_dual_surface.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_dual_surface.py::test_ds4_no_quadrilateral_looks_inwards[0.25]",
+   "kind": "pre-registered check failed",
+   "model_backend": "post.dual_surface",
+   "reason": "GP_G10a DS4: 149 028 dörtgenin 1'i alanın eğimine ters bakıyor (istenen 0); yüzeyler kapalı",
+   "risk": "low",
+   "resolution": "Ters dörtgenin çevresinde hücreyi bölmek",
+   "record": "docs/foundations/prereg/GP_G10a_dual_surface.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_dual_surface.py::test_ds5_fewer_faces_of_the_stool",
+   "kind": "pre-registered check failed",
+   "model_backend": "post.dual_surface",
+   "reason": "GP_G10a DS5: taburenin 0.6 mm duvarları çeyrek voksellik hücre istiyor; yüz sayısı üçgenlerin yarısı (istenen 2.5 kat az)",
+   "risk": "low",
+   "resolution": "Hücre boyutunun duvar kalınlığına göre değişmesi",
+   "record": "docs/foundations/prereg/GP_G10a_dual_surface.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_patches.py::test_sp3_patches_converge[ring]",
+   "kind": "pre-registered check failed",
+   "model_backend": "cad.patches",
+   "reason": "GP_G10b SP3: halkada en büyük uzaklığın mertebesi 1.63 (istenen 1.8)",
+   "risk": "low",
+   "resolution": "Üçlü ve beşli köşelerin yanında başka yama; mertebe orada düşüyor",
+   "record": "docs/foundations/prereg/GP_G10b_smooth_surfaces.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_patches.py::test_sp3_patches_converge[ellipsoid]",
+   "kind": "pre-registered check failed",
+   "model_backend": "cad.patches",
+   "reason": "GP_G10b SP3: elipsoitte en büyük uzaklığın mertebesi 1.54 (istenen 1.8)",
+   "risk": "low",
+   "resolution": "Üçlü ve beşli köşelerin yanında başka yama; mertebe orada düşüyor",
+   "record": "docs/foundations/prereg/GP_G10b_smooth_surfaces.md",
+   "slow": false
   }
  ],
  "skips": [

@@ -46,3 +46,19 @@ That patches are where the field is. The jumps of the tangent plane beside irreg
 - **SP6.** 11 to 39 % of random smooth surfaces were called balls, cylinders or rings: near enough, every surface is one. A form has to turn far enough now that another surface would have left the tolerance, its region has to end where the surface turns to something else and not where it drifts away, a plane that fits is preferred, and a form that a more general one takes much further is left to that one. The cone has a second start for narrow strips.
 - SP6 ran on surfaces that a ball had cut; it runs on whole smooth surfaces now, as the record says.
 
+## Result
+
+Third run `docs/olcumler/GP_G10b_ucuncu_kosu.txt`: 12 passed, 2 failed.
+
+| | Found | |
+|---|---|---|
+| SP1 | poles of the uniform spline to 9e-16, jumps 4e-13°, curvature to 2e-14 | met |
+| SP2 | corners with 3 to 8 quadrilaterals: common borders and one tangent plane in every corner | met |
+| SP3 | orders of the largest distance: ball 1.93, **ring 1.63, ellipsoid 1.54**; the jumps fall for all three (3.6° → 0.9°, 5.2° → 2.2°, 4.0° → 1.2°) | **missed for ring and ellipsoid** (1.8 asked) |
+| SP4 | all 83 analytic faces of 14 parts, worst number 1e-15 of the size | met |
+| SP5 | the same with noise of 1e-5 of the size: same kinds, 3.8e-5 | met |
+| SP6 | at most 0.18 % of the area of a random smooth surface is called a plane, a cylinder, a cone, a ball or a ring | met |
+| SP7 | share of the area within 0.2 mm: 99.98, 99.87, 99.37, 99.80, 99.93 % (cantilever, bridge, bracket, stool, crank); largest distance 0.2 to 1.4 mm where the field has a crease; largest jump of the tangent plane 8° to 24°, 2 to 5 % of the patches have one above 5° | met |
+| SP8 | errors that say so | met |
+
+The order between 1.5 and 1.6 is that of the largest distance. It lies beside corners with three or five quadrilaterals, whose patches are fitted and do not reproduce a quadratic surface.

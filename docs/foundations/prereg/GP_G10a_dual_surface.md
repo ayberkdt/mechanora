@@ -45,3 +45,27 @@ That the surface is that of the field. Whether the field is the design was measu
 
 **A criterion that was wrong.** DS2 asked for the volume of turned bodies to 1e-9. A turned edge passes through cells that no edge of the grid tells of, and between the points on both sides of such a cell it is cut by a chord, whatever the method does with its points: the volume can only be right to second order. DS2 now asks for the volume to 1e-9 of boxes along the axes at any place (ten of them), and of forty turned boxes (seeds 100 to 139) for 95 % of the corners to 1e-9 and an order of the volume of at least 1.6. The wedge was left out: it is the same case.
 
+## Result
+
+Second run `docs/olcumler/GP_G10ab_ikinci_kosu.txt`; the four missed limits have tests of their own since then (strict expected failures).
+
+| | Found | |
+|---|---|---|
+| DS1 | ellipsoid: order 1.94, largest distance 1.1e-3 with cells of 0.05; **ball: order 1.885** from 2.47e-3 to 6.7e-4 | **missed for the ball** |
+| DS2 | boxes along the axes to 1e-9; forty turned boxes: 318 of 320 corners to 1e-9, order of the volume 1.67 | met |
+| DS3 | plates with 1 to 3 holes, hollow box, two links: pieces and handles; volumes within 0.17 % | met |
+| DS4 | all forty random fields give closed surfaces with cells of 0.5 and of 0.25, without an open edge or a pinched point; **3 of 38 788 and 1 of 149 028 quadrilaterals look against the slope of the field** | **missed: none was asked for** |
+| DS5 | see the table; **the stool has 34 862 quadrilaterals for 70 012 triangles** | **missed for the stool** (2.5 times fewer asked) |
+| DS6 | errors that say so; a surface that is not closed says it | met |
+
+Five designs, triangles of `finalize` / quadrilaterals:
+
+| Design | Cells (mm) | Faces | Volume (%) | Distance, rms (mm) | Largest distance (mm) | Wall that 1 % of the area is below (mm) |
+|---|---:|---|---|---|---|---|
+| cantilever | 0.99 | 58 968 / 7 260 | −0.41 / −0.14 | 0.020 / 0.020 | 0.24 / 0.33 | 1.52 / 1.19 |
+| bridge | 0.99 | 70 216 / 8 726 | −0.16 / −0.08 | 0.018 / 0.017 | 0.44 / 0.25 | 3.00 / 2.98 |
+| bracket | 0.99 | 88 184 / 10 904 | −0.11 / −0.23 | 0.020 / 0.024 | 0.42 / 1.20 | 0.77 / 1.46 |
+| stool | 0.50 | 70 012 / 34 862 | −0.28 / −0.09 | 0.018 / 0.010 | 0.36 / 0.65 | 0.62 / 0.58 |
+| crank | 0.99 | 54 920 / 6 854 | −0.17 / −0.09 | 0.020 / 0.016 | 0.41 / 0.42 | 2.01 / 2.24 |
+
+Pieces and handles are the same for both. The stool has walls of 0.6 mm; only cells of a quarter of a voxel give it the right number of handles. The largest distances lie where a feature is smaller than a cell.

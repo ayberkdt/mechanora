@@ -26,6 +26,7 @@ from toporlogy.workflow.reshape import ALL, Duty, _calculated, _meshed, correcte
 
 STORE = Path(__file__).resolve().parents[2] / "docs" / "olcumler" / "GP_G10d_tasarimlar.json"
 STEEL = Elastic(E=210e3, nu=0.3, rho=7.85e-9)
+WORK = STORE.parents[2] / "runs" / "rebuild"
 SIZE, CELLS = 3.0, 2.5
 
 
@@ -107,15 +108,25 @@ def alone(f: Any, *a: Any) -> Any:
 
 
 def both(name: str) -> dict[str, Any]:
-    """Shapes, then our own calculation and that of the others, each with the whole memory of the machine."""
-    with tempfile.TemporaryDirectory() as t:
-        out: dict[str, Any] = alone(shapes, name, Path(t))
-        for key in ("without", "with"):
-            for who, f in (("here", ours), ("others", others)):
-                out[key][who] = alone(f, name, key, Path(t))
-                print(name, key, who, out[key][who], flush=True)
-        if name == "crank":
-            out["cubic"] = alone(others, name, "with", Path(t), 3.0, 3)
+    """Shapes, then our own calculation and that of the others, each with the whole memory of the machine. What a stage
+    has found stands in ``runs/rebuild``; a run that was stopped goes on from there."""
+    folder = WORK / name
+    folder.mkdir(parents=True, exist_ok=True)
+    at = folder / "stages.json"
+    done: dict[str, Any] = json.loads(at.read_text()) if at.is_file() else {}
+
+    def stage(key: str, f: Any, *a: Any) -> Any:
+        if key not in done:
+            done[key] = alone(f, *a)
+            at.write_text(json.dumps(done))
+            print(name, "stage", key, "is done", flush=True)
+        return done[key]
+    out: dict[str, Any] = dict(stage("shapes", shapes, name, folder))
+    for key in ("without", "with"):
+        out[key] = {**out[key], "here": stage(f"{key} here", ours, name, key, folder), "others": stage(f"{key} others", others, name, key, folder)}
+        print(name, key, out[key]["here"], out[key]["others"], flush=True)
+    if name == "crank":
+        out["cubic"] = stage("cubic", others, name, "with", folder, 3.0, 3)
     return out
 
 

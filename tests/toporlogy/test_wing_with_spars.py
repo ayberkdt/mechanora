@@ -1,5 +1,5 @@
 """A wing whose skin stands on spars, with air on the skin alone (docs/foundations/prereg/GP_G17f_wing_with_spars.md, BW1 to
-BW7)."""
+BW8)."""
 from __future__ import annotations
 
 import sys
@@ -188,3 +188,40 @@ def test_bw7_the_motion_in_the_plane_of_the_wing_ends_with_a_little_damping() ->
     print("BW7", out, want.speed, want.omega)
     assert out[0.0][0].speed < 0.8 * want.speed                                                 # in its own plane
     assert abs(out[0.01][0].speed / want.speed - 1) < 0.05 and abs(out[0.01][0].omega / want.omega - 1) < 0.05
+
+
+# ------------------------------------------------------------------------------------------------- BW8
+def test_bw8_the_search_in_the_whole_structure_ends(monkeypatch) -> None:
+    """An edge is found in a few rounds and not in forty; where the whole structure has none, that is said after some rounds; a motion that is
+    slower than any at which the air was solved is the divergence as some modes see it."""
+    from dataclasses import replace
+
+    import toporlogy.fem.flexible_wing as fw
+    rounds, solver = [], fw.LinearSolver
+    monkeypatch.setattr(fw, "LinearSolver", lambda *a, **k: rounds.append(1) or solver(*a, **k))
+    _, wing, _ = box_wing(metal(), loss=0.02)
+    q = np.full(3, 0.5 * WALL)
+    a = wing.wing(q).in_stream(wing.modes, damping=0.5 * wing.loss)
+    c = next(p for p in a.flutter(RHO, wing.speeds).points if p.begins and p.kind == "flutter")
+    w = wing.wing(q)
+    rounds.clear()
+    e = w.whole(c, RHO, loss=wing.loss)
+    needed = len(rounds)
+    rounds.clear()
+    with pytest.raises(ValueError, match="more modes"):
+        w.whole(replace(c, omega=1e-3 * c.omega), RHO, loss=wing.loss)
+    print("BW8 speed", e.speed, "by modes", c.speed, "rounds", needed, "without an edge", len(rounds), "left over", e.residual)
+    assert needed <= 10 and len(rounds) <= 20 and e.residual < 1e-9
+    whole = fw.FlexibleWing.whole
+
+    def never(self, edge, *b, **k):
+        if edge.kind == "flutter":
+            raise ValueError("no")
+        return whole(self, edge, *b, **k)
+    monkeypatch.setattr(fw.FlexibleWing, "whole", never)
+    r = wing.search(q)
+    assert r.left_out and not r.slow
+    flutter = type(a).flutter
+    monkeypatch.setattr(type(a), "flutter", lambda self, *b: (lambda f: replace(f, points=[replace(p, omega=1e-3 * p.omega) for p in f.points]))(flutter(self, *b)))
+    r = wing.search(q)
+    assert r.slow and not r.left_out

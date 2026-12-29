@@ -48,3 +48,7 @@ That a failure at a place is often cured there. Not that every sound part become
 **What is still no mesh** (`docs/geometry_program/meshed_again.json`): one part asks for more than 200 000 cells at every size; in three gmsh sees other faces than the kernel that wrote the file; in one a group of facets belongs to no cell; one surface fails without a place; one has cells without a volume in a wall that is nothing; two push buttons keep a wrong area on a face of 4.5 mm² after five sizes; two parts ran out of the memory that was left on the machine while other measurements ran.
 
 A place that fails is not always the only one: the crank of GP_G10d with patches of 2 mm needed two.
+
+## Added later
+
+AG6 (no limit was registered; the numbers are those of the first failure). The bridge of GP_G10d with patches of 2 mm was refused after its mesh was made: "the mesh program counts the faces in another order (face 349)". The order was right. gmsh gave 1.3808 mm² for a spline face with a cut border, 1.4 % less than the kernel, whose integral has a bound, and its centre was 0.012 mm away in a part of 80 mm. A face now counts as the same one if its centre lies within a thousandth of the part and its area within a tenth, or as before within a hundredth of both; and the areas of a mesh are compared with those of the kernel, not with gmsh's own. No part that was accepted before is refused by this, and two faces that are exchanged still are.

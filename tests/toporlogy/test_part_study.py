@@ -85,6 +85,7 @@ def test_ps6_the_largest_stress_settles_or_says_why_not() -> None:
 
 @cad_test
 @pytest.mark.slow
+@pytest.mark.timeout(3600)
 def test_ps1_again_from_the_start() -> None:
     """Problem C with six rounds, calculated now, and its end by the other program."""
     here("gmsh", "ngsolve")

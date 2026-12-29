@@ -73,15 +73,15 @@ The number of tests behind each task by level; the names are in `validation_matr
 | G10.3 A solid that CAD takes |  |  |  |  |  |  |  |
 | G10.4 Faces that must not change |  |  |  |  |  |  |  |
 | G10.5 A reconstruction judged by its mechanics |  |  |  |  |  |  |  |
-| G11.1 Parameters of a design |  |  |  |  |  |  |  |
-| G11.2 Derivatives with respect to a CAD parameter |  |  |  |  |  |  |  |
-| G11.3 Optimization of a CAD part |  |  |  |  |  |  |  |
+| G11.1 Parameters of a design | 1 | 1 |  |  |  |  | PASS |
+| G11.2 Derivatives with respect to a CAD parameter | 1 | 1 | 1 |  |  |  | PASS |
+| G11.3 Optimization of a CAD part |  |  | 1 | 1 | 1 |  | PASS |
 | G12.1 Tolerances |  |  |  |  |  |  |  |
 | G12.2 Surfaces that are not as drawn |  |  |  |  |  |  |  |
 | G12.3 Designs that can be made |  |  |  |  |  |  |  |
 | G13.1 One place for results | 1 | 1 | 1 |  |  |  | PASS |
-| G14.1 What depends on what |  |  |  |  |  |  |  |
-| G14.2 Reusing what is still true |  |  |  |  |  |  |  |
+| G14.1 What depends on what | 1 |  |  |  | 1 |  | PASS |
+| G14.2 Reusing what is still true | 1 |  |  |  | 1 |  | PASS |
 | G15.1 Time and memory from CAD to result |  |  |  |  |  |  |  |
 | G15.2 Faster where it counts |  |  |  |  |  |  |  |
 | G16.1 Levels of evidence |  |  |  |  |  |  |  |

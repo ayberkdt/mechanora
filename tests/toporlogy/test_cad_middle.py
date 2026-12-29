@@ -154,3 +154,23 @@ def test_ms5_what_is_not_thin_is_said() -> None:
     assert len(m.walls) == 2 and any("touch" in q for q in m.notes)
 
 
+def test_ms6_a_spar_seen_from_its_edge_is_no_wall() -> None:
+    """Found by demonstrator D2: the upper and the lower side of a long box with a spar between them were taken for a wall as thick as
+    the box is high, and the skins fell apart along the spars."""
+    from toporlogy.cad.middle import middle_of
+    from toporlogy.cad.model import cad_part
+    K, t = kernel(), 0.8
+    for long in (900.0, 1600.0, 3000.0):
+        shape = box(K, 180.0, long, t, (0.0, 0.0, 10.0 - t))
+        for q in (box(K, 108.0, long, t, (27.0, 0.0, 0.0)), box(K, t, long, 10.0, (27.0, 0.0, 0.0)), box(K, t, long, 10.0, (135.0 - t, 0.0, 0.0))):
+            shape = fuse(K, shape, q)
+        m = middle_of(cad_part(shape, "box"))
+        own = long * (180.0 + (108.0 - t) + 2.0 * (10.0 - t))
+        area = sum(f.area for f in m.surface.faces)
+        touching = {frozenset((i, j)) for i, v in m.joints.items() for j in v}
+        print("MS6", long, len(m.walls), len(m.surface.faces), area / own - 1, m.notes, len(touching))
+        assert len(m.walls) == 6 and area == pytest.approx(own, rel=1e-9) and not any("no sheet" in q or "bars" in q for q in m.notes)
+        assert sorted({round(w.wall.thickness, 9) for w in m.walls}) == [t]
+    # a plate that is short and thick stays a wall although it is not much wider than thick
+    m = middle_of(cad_part(box(K, 60.0, 60.0, 8.0), "thick plate"))
+    assert len(m.walls) == 1 and m.walls[0].wall.thickness == pytest.approx(8.0)
