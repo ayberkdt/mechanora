@@ -20,7 +20,7 @@ One trial of all checks; no limit was changed.
 
 | ID | Check | Limit | Reason |
 |---|---|---|---|
-| SK1 | five plates of four drawings, one of them used twice, given in any order, the assembly turned in space: order, thickness of each, outer faces | 1e-9 | planes |
+| SK1 | five plates of four drawings, one of them used twice, given in any order, the assembly turned in space: order, thickness of each, outer faces | 1e-9 | planes in double precision |
 | SK2 | a plate that is smaller than its neighbour, a gap of 0.01 mm, a wedge, three plates of which the middle one carries a fourth beside: no stack, or only the part that is one | exact | half a layer is no layer |
 | SK3 | two sandwiches beside each other in one assembly | two stacks | |
 

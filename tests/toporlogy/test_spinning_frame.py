@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from _cad_samples import cad_test
+from _cad_samples import cad_test, here
 from toporlogy.fem.frame import Frame, Section
 from toporlogy.fem.mesh.model import Elastic, ModelError
 from toporlogy.fem.spinning_frame import SpinningFrame
@@ -96,7 +96,7 @@ def test_sf4_bearings_that_differ() -> None:
 @cad_test
 @pytest.mark.slow
 def test_sf5_beside_the_solid() -> None:
-    pytest.importorskip("gmsh")
+    here("gmsh")
     from _cad_templates import cut, joined, rod
     from toporlogy.cad.kernel import occ
     from toporlogy.cad.model import cad_part

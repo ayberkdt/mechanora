@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import pytest
 
 Where = Mapping[str, Sequence[tuple[tuple[float, float, float], float]]]                 # region: (centre, area) of its faces
 
@@ -15,8 +14,8 @@ Where = Mapping[str, Sequence[tuple[tuple[float, float, float], float]]]        
 def by_others(step: Path, where: Where, held: Sequence[str], cases: Mapping[str, Sequence[tuple[str, Sequence[float]]]], E: float,
               nu: float, rho: float, size: float, order: int = 2, modes: int = 0) -> dict[str, Any]:
     """Compliance of every case, volume, number of tetrahedra and unknowns, the first frequencies."""
-    ng = pytest.importorskip("ngsolve")
-    occ = pytest.importorskip("netgen.occ")
+    import ngsolve as ng
+    from netgen import occ
     shape = occ.OCCGeometry(str(step)).shape
     faces = list(shape.faces)
     centre, area = np.array([[q.center[i] for i in range(3)] for q in faces]), np.array([q.mass for q in faces])

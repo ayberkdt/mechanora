@@ -8,7 +8,7 @@ import sys
 
 import numpy as np
 import pytest
-from _cad_samples import box, cad_test, cut, rod
+from _cad_samples import box, cad_test, cut, here, rod
 
 from toporlogy.fem.mesh.model import Elastic, ElasticModel
 
@@ -20,7 +20,7 @@ def drawn(make):                                                                
     from toporlogy.cad.kernel import occ
     from toporlogy.cad.model import cad_part
     K = occ()                                                                               # before netgen: SO6
-    pytest.importorskip("ngsolve", reason="ngsolve is not installed")
+    here("ngsolve")
     return cad_part(make(K), "part")
 
 
@@ -159,7 +159,7 @@ def test_mesh_of_netgen_in_our_solver():
 @cad_test
 def test_two_kernels_in_the_wrong_order_are_noticed():
     """SO6"""
-    pytest.importorskip("ngsolve", reason="ngsolve is not installed")
+    here("ngsolve")
     code = ("import os, netgen\n"
             "from toporlogy.cad.kernel import NoCadKernel, occ\n"
             "try:\n    K = occ()\nexcept NoCadKernel as e:\n    print('REFUSED', e, flush=True)\n    os._exit(0)\n"

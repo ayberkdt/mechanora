@@ -1,0 +1,36 @@
+# Frozen before the first run of the full size (docs/foundations/prereg/GP_G17_demonstrators.md). The drawing in mm; everything else in SI units.
+title: "D2. A composite half wing: skin and box from CAD, shells and a beam, plies, vibration, flutter, thinner plies, back to CAD"
+part:
+  drawing: {span: 1000, chord: 180, front: 45, rear: 99, height: 10, upper: 0.4, lower: 0.4, spar: 0.4}
+  metal: {E: 70.0e9, nu: 0.33, rho: 2700.0}               # only to hold the shells and the beam against solids
+  required: 60.0                                          # m/s: no flutter and no divergence below
+  load: 150.0                                             # Pa on the upper skin
+  tip: 0.10                                               # m, under this load
+  plies: [0.012, 0.25]                                    # mm: half the thickness of all plies of one kind, thinnest and thickest
+  air: 1.225
+  loss: 0.01                                              # loss factor of the structure
+sizes:
+  full: {shell: 24.0, finer: 16.0, solid: 22.0, order: 3, members: 24, panels: [6, 14], modes: 8, iterations: 30, speeds: 12}
+  reduced: {shell: 45.0, finer: 36.0, solid: 60.0, order: 3, members: 12, panels: [4, 8], modes: 6, iterations: 3, speeds: 8}
+targets:
+  - {id: W1, what: "volume of the document as drawn against the section by hand times the span", value: volume, against: volume by hand, within: 1.0e-9, reason: "the drawing arrives"}
+  - {id: W2, what: "walls that were found: skin before, over and behind the box, lower skin, two spars", value: walls, against: 6.0, within: 0.0, reason: "as drawn"}
+  - {id: W3, what: "area of the middle surfaces against that by hand", value: middle area, against: middle area by hand, within: 1.0e-9, reason: "walls end in the middle of the others"}
+  - {id: W4, what: "in metal: first three frequencies of the shells against solids in Netgen and NGSolve, largest difference", value: metal apart, upper: 0.03, reason: "the walls are 2000 times as long as thick"}
+  - {id: W5, what: "in metal: first bending frequency of the beam against the shells", value: beam bending, against: shell bending, within: 0.05, reason: "a beam does not know that the skin behind the box lags"}
+  - {id: W6, what: "first bending frequency with plies against a beam with the moduli of the laminates by hand", value: ply bending, against: ply bending by hand, within: 0.06, reason: "as W5"}
+  - {id: W7, what: "lowest critical speed of the final wing on a finer mesh, with finer air and its own middle surfaces, over the required one", value: speed used, lower: 0.97, reason: "two lattices differ by 2 percent (FD_E03)"}
+  - {id: W8, what: "deflection of the tip of the final wing over the one allowed", value: tip used, upper: 1.03, reason: "as W7"}
+  - {id: W9, what: "mass of the final wing over that of even plies thickened by one factor until they keep both limits", value: mass ratio, upper: 0.90, reason: "what somebody would do by hand"}
+  - {id: W10, what: "flutter speed with the doublets of PanelAero on the same panels", value: flutter, against: flutter by PanelAero, within: 0.02, reason: "another program for the air"}
+  - {id: W11, what: "walls of the final document against the plies, largest error of a thickness", value: thickness off, upper: 1.0e-6, reason: "mm; the CAD model is what is built"}
+  - {id: W12, what: "volume of the document that FreeCAD saved with the final walls over that by hand", value: saved volume, against: final volume by hand, within: 1.0e-9, reason: "the design returns to where it came from"}
+assumed:
+  - "Stiffnesses of IM7/8552 as measured in the source of the data file; density and two constants through the thickness are round numbers."
+  - "Plies of any thickness; 0, 45 and -45 degrees, symmetric; the angle counts from the span."
+  - "Air without viscosity on a flat plate: the box under the skin does not disturb it. A loss factor of 1 percent, a round number: without any the wing can seem to flutter in its own plane (GP_G17f)."
+  - "The root is held completely."
+open:
+  - "Ribs, joints between skin and spars, buckling of the walls under the lift, strength, holes, a tip mass."
+  - "Whole plies: a lay-up that can be made."
+  - "No measured flutter speed of a wing like this one: nothing here is validated, and it is no clearance for flight."

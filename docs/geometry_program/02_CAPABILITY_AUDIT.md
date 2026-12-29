@@ -64,8 +64,8 @@ Read in the code and tried on files. The class says how much of the item is ther
 
 | Class | Meaning | Before | Now |
 |:---|:---|---:|---:|
-| EXISTING_VERIFIED | there, with evidence that does not come from itself | 0 | 38 |
-| EXISTING_PARTIAL | part of it is there | 31 | 15 |
+| EXISTING_VERIFIED | there, with evidence that does not come from itself | 0 | 39 |
+| EXISTING_PARTIAL | part of it is there | 31 | 14 |
 | EXISTING_UNVERIFIED | there, without independent evidence | 1 | 0 |
 | MISSING | not there | 29 | 11 |
 | ARCHITECTURAL_LIMITATION | the present design cannot hold it | 1 | 0 |
@@ -125,7 +125,7 @@ Read in the code and tried on files. The class says how much of the item is ther
 | G12.1 | Tolerances | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
 | G12.2 | Surfaces that are not as drawn | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
 | G12.3 | Designs that can be made | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
-| G13.1 | One place for results | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
+| G13.1 | One place for results | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
 | G14.1 | What depends on what | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
 | G14.2 | Reusing what is still true | MISSING | MISSING |  |
 | G15.1 | Time and memory from CAD to result | EXISTING_PARTIAL | EXISTING_PARTIAL |  |

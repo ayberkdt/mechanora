@@ -809,11 +809,17 @@
   },
   "G13.1": {
    "title": "One place for results",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
-    "3": [],
+    "1": [
+     "test_result_store.py: what is written comes back bit by bit, within a memory smaller than the field"
+    ],
+    "2": [
+     "test_result_store.py: VTK reads the same numbers from the same file"
+    ],
+    "3": [
+     "test_result_store.py: the virtual work of the stored stresses is the load"
+    ],
     "4": [],
     "5": [],
     "6": []

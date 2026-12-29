@@ -11,7 +11,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from _cad_samples import cad_test
+from _cad_samples import cad_test, here
 from toporlogy.cad import fitting as ft
 from toporlogy.fem.mesh import locate as lc
 from toporlogy.fem.mesh.mesh import Mesh, box, rectangle
@@ -171,7 +171,7 @@ def test_tp1_tp2_the_table_of_times() -> None:
 
 @cad_test
 def test_tp_one_part(tmp_path: Path) -> None:
-    pytest.importorskip("gmsh")
+    here("gmsh")
     from _cad_templates import DESIGNS
     from toporlogy.cad.files import write_cad
     from toporlogy.execution.part_times import STAGES, growth, part_times

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from _cad_samples import box, cad_test, rod
+from _cad_samples import box, cad_test, here, rod
 
 from toporlogy.fem.mesh.cad import FailedAt
 from toporlogy.fem.mesh.planar import MeshingError
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.fixture(scope="module")
 def K():
-    pytest.importorskip("gmsh", reason="gmsh is not installed")
+    here("gmsh")
     from toporlogy.cad.kernel import occ
     return occ()
 

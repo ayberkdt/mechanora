@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Bir xfail ancak karşılaştırmasında ya da işaretinde adı yazılı istisnayla kalabilir: başka nedenle bozulan test kayıtlı bir kaçan sınır değil, kalmış bir testtir. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 295 strict xfail (50 tanesi yavaş pakette), 110 atlama noktası.
+Toplam 295 strict xfail (50 tanesi yavaş pakette), 115 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -420,3 +420,8 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_exchange_fields.py | `h5py = pytest.importorskip("h5py")` | h5py | GP_G9d FL3: HDF5 dosyasındaki birimler | NOT VERIFIED |
 | test_exchange_fields.py | `meshio = pytest.importorskip("meshio")` | meshio | GP_G9d FL1: meshio'nun .xdmf okuması | NOT VERIFIED |
 | test_exchange_fields.py | `size = pytest.importorskip("vtkmodules.vtkFiltersVerdict")` | vtk | GP_G9d FL2: VTK'nin hücre hacimleri | NOT VERIFIED |
+| test_result_store.py | `h5py = pytest.importorskip("h5py")` | h5py | GP_G13a: sonuç deposu HDF5 ister | NOT VERIFIED |
+| test_result_store.py | `xdmf = pytest.importorskip("vtkmodules.vtkIOXdmf2")` | vtk | GP_G13a RS3: dizinin VTK ile okunması | NOT VERIFIED |
+| test_result_store.py | `pytest.importorskip("gmsh")` | gmsh | GP_G13a RS5: CAD parçasının ağı | NOT VERIFIED |
+| test_result_store.py | `@pytest.mark.skipif(sys.platform != "linux", reason="the limit of the memory is that of Linux")` | linux | GP_G13a RS2: bellek sınırı Linux'un setrlimit çağrısıyla konur | NOT VERIFIED |
+| test_result_store.py | `@pytest.mark.skipif(sys.platform == "win32", reason="kills a process by a signal")` | posix | GP_G13a RS4: süreç sinyalle öldürülür | NOT VERIFIED |

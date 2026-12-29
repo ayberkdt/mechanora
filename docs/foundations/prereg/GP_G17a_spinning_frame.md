@@ -21,11 +21,11 @@ One trial on a round shaft on two pins: the first three pairs of whirl frequenci
 | ID | Check | Limit | Reason |
 |---|---|---|---|
 | SF1 | round shaft on two pins without shear, 24 members, three rates: forward and backward whirl of the first three orders, (ρA + ρIβ²)ω² ∓ 2ρIβ²Ωω = EIβ⁴ | 2e-3 | the third order bends over eight members |
-| SF2 | its critical speeds √(EIβ⁴/(ρA − ρIβ²)), three orders | 1e-4 | |
+| SF2 | its critical speeds √(EIβ⁴/(ρA − ρIβ²)), three orders | 1e-4 | 24 members with cubic functions carry three waves |
 | SF3 | overhung disc on a shaft without mass, thin and thick discs: whirl at five rates against the roots of the 2 × 2 determinant; critical speeds; a thin disc has one forward critical speed, a thick one two | 1e-9 | exact with one member |
 | SF4 | disc in the middle on bearings that differ in two directions: two critical speeds, orbit under an unbalance below, between and above them (forward, backward, forward) | 1e-9; sense of the orbit | the classic picture |
 | SF5 | a stepped shaft with a disc, CAD part → `beam_of` → beams, against the solid of T10 cells that turns: first critical speed; whirl at 0.8 of it | 3 % | beams do not know the root of the disc |
-| SF6 | spin the other way, axis turned in space, members given the other way round | the same frequencies to 1e-9, whirl with the other sign | |
+| SF6 | spin the other way, axis turned in space, members given the other way round | the same frequencies to 1e-9, whirl with the other sign | the same equations in other axes |
 
 ## Falsifiers
 

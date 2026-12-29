@@ -79,7 +79,7 @@ The number of tests behind each task by level; the names are in `validation_matr
 | G12.1 Tolerances |  |  |  |  |  |  |  |
 | G12.2 Surfaces that are not as drawn |  |  |  |  |  |  |  |
 | G12.3 Designs that can be made |  |  |  |  |  |  |  |
-| G13.1 One place for results |  |  |  |  |  |  |  |
+| G13.1 One place for results | 1 | 1 | 1 |  |  |  | PASS |
 | G14.1 What depends on what |  |  |  |  |  |  |  |
 | G14.2 Reusing what is still true |  |  |  |  |  |  |  |
 | G15.1 Time and memory from CAD to result |  |  |  |  |  |  |  |

@@ -29,7 +29,7 @@ Audited commit `742cc92a`, 29 December 2026.
 | G10 | Reconstruction of CAD | 5 | 0 | 0 | 0 | not begun |
 | G11 | Parametric and differentiable CAD | 3 | 0 | 0 | 0 | not begun |
 | G12 | Uncertain geometry and manufacture | 3 | 0 | 0 | 0 | not begun |
-| G13 | Results | 1 | 0 | 0 | 0 | not begun |
+| G13 | Results | 1 | 1 | 0 | 0 | open |
 | G14 | Digital thread | 2 | 0 | 0 | 0 | not begun |
 | G15 | Performance | 2 | 0 | 0 | 0 | not begun |
 | G16 | Verification | 1 | 0 | 0 | 0 | not begun |
@@ -38,7 +38,7 @@ Audited commit `742cc92a`, 29 December 2026.
 
 PASS: every criterion is kept. PARTIAL: works, and a criterion was missed or a part is not there. FAIL: tried and not reached.
 
-Tasks whose needs are met: G13.1, G10.1, G11.1, G16.1, G17.3, G17.4, G17.6, R3, R1, R6.
+Tasks whose needs are met: G10.1, G11.1, G16.1, G17.3, G17.4, G17.6, R3, R1, R6.
 
 ## G0: Audit and decisions
 
@@ -853,11 +853,21 @@ Records: [GP_G9d_fields](../foundations/prereg/GP_G9d_fields.md). Code: `exchang
 
 ### G13.1 One place for results
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G9.4
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G9.4
 
 **To do.** HDF5 with chunks and lazy reading.
 
 **Criterion.** A result larger than the memory that is allowed is written and read by pieces; every field knows its model, mesh and unit.
+
+**Found.** exchange.result_store holds fields at nodes, cells, points of integration, CAD faces, parts and the model over times, frequencies, modes, factors and load cases, real or complex, in chunks of an HDF5 file; it is written and read by pieces. Every field knows its mesh, unit and steps, the file its model, geometry, material, solver, assumptions, warnings and status. An .xdmf points into it for ParaView, and analysis files write it with output: {store: true}.
+
+**Missed or missing.**
+
+* ParaView and the FEM workbench of FreeCAD were not at hand: NOT VERIFIED
+* One writer at a time; no writing from several processes
+* Digests tell models apart, they do not protect against deceit
+
+Records: [GP_G13a_result_store](../foundations/prereg/GP_G13a_result_store.md). Code: `exchange/result_store.py:ResultWriter`, `exchange/result_store.py:ResultFile`, `exchange/result_store.py:Origin`, `execution/stored_results.py:store_outcome`. Tests: `test_result_store.py`. Claims: none.
 
 ## G14: Digital thread
 

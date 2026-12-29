@@ -24,6 +24,16 @@ def cad_test(f: Any) -> Any:
     return pytest.mark.cad(needs_cad(f))
 
 
+meshed_by_gmsh = [pytest.mark.gmsh, pytest.mark.skipif(importlib.util.find_spec("gmsh") is None, reason="gmsh not installed")]
+"""``pytestmark`` of a file whose tests all mesh a CAD part."""
+
+
+def here(*packages: str) -> None:
+    """Skips the test where one of the packages is not installed."""
+    for p in packages:
+        pytest.importorskip(p, reason=f"{p} not installed")
+
+
 def _freecad() -> str | None:
     given = os.environ.get("TOPORLOGY_FREECADCMD")
     return given if given and os.path.isfile(given) else shutil.which("FreeCADCmd") or shutil.which("freecadcmd")

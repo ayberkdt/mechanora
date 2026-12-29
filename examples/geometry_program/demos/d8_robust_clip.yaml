@@ -1,0 +1,35 @@
+# Frozen before the first run of the full size (docs/foundations/prereg/GP_G17_demonstrators.md). Units: mm, N, MPa, t (1e3 kg).
+title: "D8. A spring clip that has to hold but not too hard: tolerances, large deflections, reliability, robust sizes, FreeCAD, NGSolve"
+part:
+  drawing: {pad: 18, seat: 24, under: 4, length: 55, width: 14, thick: 1.2, corner: 2.5, hole: 4.3, pitch: 14}
+  alloy: {E: 128.0e3, nu: 0.3, rho: 8.3e-9}               # a copper-beryllium spring alloy, round numbers
+  install: 8.0                                            # how far the tip is bent when the clip is mounted
+  force: [32.0, 48.0]                                     # N: what the clip may press with
+  stress: 700.0                                           # MPa: exceeded by no more than a thousandth of the volume
+  tolerances: {thick: 0.05, width: 0.2, length: 0.4, install: 0.4}      # +- mm; normal, three standard deviations, ends cut
+  beta: 3.0                                               # distance from every one of the three limits in standard deviations
+  explored: {thick: [0.9, 1.6], width: [8.0, 22.0], length: [54.0, 56.0]}      # range in which parts are calculated
+  bounds: {thick: [0.95, 1.55], width: [9.0, 21.0]}       # the design
+  form: {deviation: 0.008, length: 8.0}                   # mm: standard deviation and correlation length of the faces of the leaf
+sizes:
+  full: {size: 3.0, parts: 32, top: 1.5, steps: 4, drawn: 32, faces: 10, finer: 2.0, netgen: 2.5}
+  reduced: {size: 5.0, parts: 16, top: 1.5, steps: 2, drawn: 4, faces: 2, finer: 4.0, netgen: 5.0}
+targets:
+  - {id: R1, what: "volume of the document as drawn against the sum of its pieces by hand", value: volume, against: volume by hand, within: 1.0e-9, reason: "the drawing arrives"}
+  - {id: R2, what: "force of the drawn clip on a finer mesh", value: force, against: force finer, within: 0.01, reason: "convergence"}
+  - {id: R3, what: "force and stress of parts that the fitted surface has not seen, largest error", value: surface error, upper: 0.03, reason: "leave one part out; a third of the smallest distance to a limit"}
+  - {id: R4, what: "share of parts at the optimum without tolerances that miss a limit, among parts drawn and calculated one by one", value: nominal missed, lower: 0.3, reason: "an optimum lies on its limits"}
+  - {id: R5, what: "probability that a part of the robust design misses a limit, upper end of the interval, by the fitted surface", value: robust probability, upper: 4.5e-3, reason: "three limits with 3 standard deviations each: 3 x 1.35e-3, and a tenth for the curvature"}
+  - {id: R6, what: "parts of the robust design that miss a limit, among those drawn and calculated one by one", value: robust missed, upper: 0.0, reason: "none is expected in so few"}
+  - {id: R7, what: "spread of the force among these parts against the fitted surface", value: spread drawn, against: spread fitted, within: 0.5, reason: "the scatter of a standard deviation from few draws"}
+  - {id: R8, what: "mass of the robust clip over that of the optimum without tolerances", value: price, upper: 1.5, reason: "what safety may cost"}
+  - {id: R9, what: "force of the robust clip in Netgen and NGSolve, large deflections written out there again, against ours", value: force by others, against: force of the robust clip, within: 0.015, reason: "another mesh and another program"}
+  - {id: R10, what: "volume of the document that FreeCAD saved with the final sizes over that of the part that was judged", value: saved volume, against: final volume, within: 1.0e-9, reason: "the design returns to where it came from"}
+  - {id: R11, what: "spread of the force from the form of the faces over that from the sizes", value: form over sizes, upper: 1.0, reason: "the drawing's tolerances have to be the ones that count, or the wrong things are controlled"}
+assumed:
+  - "Sizes are normal, centred on the drawing, with the tolerance at three standard deviations, and independent of each other."
+  - "The alloy is elastic with a Saint Venant-Kirchhoff law; the force at the tip keeps its direction."
+  - "The pad does not move at all. The hook is a force on the end face."
+open:
+  - "Scatter of the modulus, relaxation, fatigue, contact at the hook, friction."
+  - "A shop's real distribution: the probability is one of this model. No clip was measured."

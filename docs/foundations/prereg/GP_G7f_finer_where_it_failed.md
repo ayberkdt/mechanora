@@ -23,7 +23,7 @@ Trials on the 27 parts with an earlier state of this code: with straight cells 7
 | AG1 | a ring whose bore leaves a wall of 0.02 or 0.005 mm in the middle of an edge: refused without another try, and the place lies where it is thin; with it a mesh with the volume π (R² − r²) h, cells where it is thick as large as before | 2 %; median edge above 1 mm | what `cad_mesh` allows of a curved mesh; the rest of the part does not pay |
 | AG2 | a square frame around a bore, straight cells: refused for the area of a face, then a mesh | 6.5 % of the volume | what `cad_mesh` allows straight edges |
 | AG3 | a part that was a mesh before: the same nodes and cells, no entry in the plan | equal | nothing changes where nothing failed |
-| AG4 | a mesh program that always fails: as many tries as asked for, each at a quarter of the size, then the error | 3 further tries | it ends |
+| AG4 | a mesh program that always fails: as many tries as asked for, each at a quarter of the size, then the error | 3 further tries | it has to end somewhere |
 | AG5 | the 27 parts of others (`examples/geometry_program/foreign_meshes.py`): how many are a mesh with straight and with curved cells, their volumes; a reason for each of the others | at least 15 of 27 for each; 5 % | half and a little more; a limit below the trial, since cells inside out are tried again now, too |
 
 ## Falsifiers

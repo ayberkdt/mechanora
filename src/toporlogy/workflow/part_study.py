@@ -17,13 +17,19 @@ trust grows; otherwise it is taken back and the trust is halved. So no number is
 was pulled along. What a coarse mesh or a p-norm gets wrong is corrected in the next round by the ratio of the two, and
 what the last round promised and did not keep makes its limits narrower.
 
+**The largest stress** of one mesh is worth little: twelve cells around a hole miss a quarter of it. So the part is
+meshed again with cells of half the size where the stress was high, and again, until the largest one stays within
+``settled``. If it does not, as at a sharp inner corner, where it has no limit, the answer has a note that says where;
+the ``quiet`` regions are there for such places.
+
 **What can go wrong is an answer.** Values that give no part, a part whose faces change within a step, a mesh that
 cannot be made: the round is taken back, and the reason stands in the history.
 """
 from __future__ import annotations
 
+import math
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -49,17 +55,21 @@ from toporlogy.workflow.reshape import Duty
 __all__ = ["PartResult", "PartStudy", "PartValues"]
 
 LIMITS = ("stress", "compliance", "frequency", "buckling")
+Places = Sequence[tuple[np.ndarray, float]]
 
 
 @dataclass(frozen=True, eq=False)
 class PartValues:
     """What a part does: ``mass``; ``used``: for every limit how much of it is used up, 1 at the limit; the numbers
-    themselves in ``numbers``."""
+    themselves in ``numbers``; ``around``: places with smaller cells, and their size, that the largest stress needed;
+    ``notes``."""
 
     mass: float
     used: dict[str, float]
     numbers: dict[str, float]
     solution: ModelSolution
+    around: tuple[tuple[np.ndarray, float], ...] = ()
+    notes: tuple[str, ...] = ()
 
     @property
     def worst(self) -> float:
@@ -111,16 +121,21 @@ class _OnOneMesh:
 class PartStudy:
     """``size`` of the cells of the study; the check uses ``finer`` times this. ``quiet``: names of regions whose
     neighbourhood (one and a half cells) says nothing about the stress, besides those that are held or loaded.
-    ``margins``: the share of a limit that is kept free, for what the tolerances do."""
+    ``margins``: the share of a limit that is kept free, for what the tolerances do. ``settled``: by how much the
+    largest stress may still change with a finer mesh there; at most ``resolve`` such meshes are made. ``mesh``: a
+    mesher of one's own, called with the part, the size and the places with smaller cells."""
 
     def __init__(self, design: CadDesign, duty: Duty, size: float, limits: Mapping[str, float], finer: float = 0.6,
                  quiet: tuple[str, ...] = (), power: float = 12.0, element: str = "T10",
-                 margins: Mapping[str, float] | None = None,
-                 mesh: Callable[[CadPart, float], PartMesh] | None = None, path: Path | None = None) -> None:
+                 margins: Mapping[str, float] | None = None, settled: float = 0.02, resolve: int = 5,
+                 mesh: Callable[[CadPart, float, Places], PartMesh] | None = None, path: Path | None = None
+                 ) -> None:
         if not limits or set(limits) - set(LIMITS) or not all(v > 0.0 for v in limits.values()):
             raise ValueError(f"limits: positive numbers for some of {', '.join(LIMITS)}")
         if not 0.0 < finer <= 1.0:
             raise ValueError("finer: a part of the size, at most 1")
+        if not settled > 0.0 or resolve < 0:
+            raise ValueError("settled > 0 and resolve >= 0 are required")
         if set(margins or {}) - set(limits) or not all(0.0 <= v < 1.0 for v in (margins or {}).values()):
             raise ValueError("margins: from 0 up to, and without, 1, for some of the limits")
         self.design, self.duty, self.asked, self.margins = design, duty, dict(limits), dict(margins or {})
@@ -129,7 +144,11 @@ class PartStudy:
                        else v * (1.0 - self.margins.get(k, 0.0)) for k, v in limits.items()}
         self.size, self.finer = float(size), float(finer)
         self.quiet, self.power = tuple(dict.fromkeys([*duty.regions, *quiet])), float(power)
-        self._mesh = mesh or (lambda part, h: mesh_part(part, h, element))
+        self.settled, self.resolve = float(settled), int(resolve)
+
+        def own(part: CadPart, h: float, around: Places) -> PartMesh:
+            return mesh_part(part, h, element, around=around)
+        self._mesh = mesh or own
         self.history = DesignHistory(getattr(design, "name", type(design).__name__), path=path)
 
     # ------------------------------------------------------------------------------------------ one part
@@ -155,39 +174,66 @@ class PartStudy:
         d = cKDTree(pm.mesh.points[near]).query(pm.mesh.points[pm.mesh.cells[:, :4]].reshape(-1, 3))[0].reshape(-1, 4)
         return np.flatnonzero(d.min(axis=1) > 1.5 * size)
 
-    def judge(self, part: CadPart, size: float | None = None) -> PartValues:
-        """The part on a mesh of its own."""
+    def peak(self, pm: PartMesh, s: ModelSolution) -> tuple[float, tuple[np.ndarray, float]]:
+        """The largest von Mises stress of all cases away from the quiet regions, the places that have nine tenths of
+        it and more, and half the size of the cells there."""
+        at = self.cells_of_interest(pm, self.size)
+        vm = np.max([recover_stress(s, c).von_mises()[at] for c in self.duty.cases], axis=0)
+        top = float(vm.max())
+        high = vm >= 0.9 * top
+        cells = pm.mesh.cells[at]
+        X = pm.mesh.points[cells[high.any(axis=1)][:, :4]]
+        size = 0.5 * float(np.median([np.linalg.norm(X[:, i] - X[:, j], axis=1) for i in range(4) for j in range(i)]))
+        P = pm.mesh.points[np.unique(cells[high])]
+        P = P[np.unique(np.floor(P / size).astype(np.int64), axis=0, return_index=True)[1]]         # one in a box
+        return top, (P[:: math.ceil(len(P) / 200)], size)
+
+    def judge(self, part: CadPart, size: float | None = None, around: Places = ()) -> PartValues:
+        """The part on meshes of its own. ``around``: where the cells are smaller from the first mesh on, such as that
+        of a part that was like this one."""
         h = self.size * self.finer if size is None else float(size)
-        pm = self._mesh(part, h)
+        places: tuple[tuple[np.ndarray, float], ...] = tuple(around)
+        pm = self._mesh(part, h, places)
         m = self.model_of(pm)
         first = float(m.modes(1)[0][0]) if "frequency" in self.limits else None        # one factorisation at a time
         s = m.solve()
         numbers: dict[str, float] = {}
-        used: dict[str, float] = {}
         rho = np.array([q.rho for q in m.materials])[m.material_of]
         mass = float(rho @ m.problem.geom.dV.sum(axis=1))
         cases = list(self.duty.cases)
-        for k, limit in self.limits.items():
-            if k == "stress":
-                at = self.cells_of_interest(pm, self.size)
-                numbers[k] = max(float(recover_stress(s, c).von_mises()[at].max()) for c in cases)
-                used[k] = numbers[k] / limit
-            elif k == "compliance":
-                numbers[k] = float(sum(s.F[:, i] @ s.U[:, i] for i in range(len(cases))))
-                used[k] = numbers[k] / limit
-            elif first is not None and k == "frequency":
-                numbers[k] = first
-                used[k] = (limit / first) ** 2
-            else:
-                numbers[k] = min(float(buckling(s, c, 1, count=False).factors[0]) for c in cases)
-                used[k] = limit / numbers[k]
+        if first is not None:
+            numbers["frequency"] = first
+        if "compliance" in self.limits:
+            numbers["compliance"] = float(sum(s.F[:, i] @ s.U[:, i] for i in range(len(cases))))
+        if "buckling" in self.limits:
+            numbers["buckling"] = min(float(buckling(s, c, 1, count=False).factors[0]) for c in cases)
         m.forget()
-        return PartValues(mass, used, numbers, s)
+        notes: list[str] = []
+        if "stress" in self.limits:
+            top, there = self.peak(pm, s)
+            for k in range(self.resolve):
+                pm = self._mesh(part, h, (*places, there))
+                m = self.model_of(pm)
+                s = m.solve()
+                m.forget()
+                new, where = self.peak(pm, s)
+                change, top = new / top - 1.0, new
+                if abs(change) <= self.settled:
+                    break
+                places, there = (*places, there), where
+                if k == self.resolve - 1:
+                    p = ", ".join(f"{v:.4g}" for v in where[0].mean(axis=0))
+                    notes.append(f"the largest stress still changes by {100 * change:.2g} % with cells of half the size "
+                                 f"near ({p}); at a sharp inner corner it has no limit")
+            numbers["stress"] = top
+        used = {k: (v / numbers[k]) ** 2 if k == "frequency" else v / numbers[k] if k == "buckling" else numbers[k] / v
+                for k, v in self.limits.items()}
+        return PartValues(mass, used, numbers, s, places, tuple(notes))
 
     # ------------------------------------------------------------------------------------------ one round
     def _here(self, made: Made, seen: PartValues, trust: Mapping[str, float]) -> _OnOneMesh:
         """The study on a mesh of a design, its numbers from 0 to 1 within the trust."""
-        pm = self._mesh(made.part(), self.size)
+        pm = self._mesh(made.part(), self.size, [(P, 2.0 * h) for P, h in seen.around])
         free = {p.name: p for p in self.design.parameters if p.driven_by is None and not p.whole and p.lower < p.upper}
         lower = {k: max(p.lower - made.values[k], -trust[k]) for k, p in free.items()}
         upper = {k: min(p.upper - made.values[k], trust[k]) for k, p in free.items()}
@@ -267,7 +313,7 @@ class PartStudy:
             try:
                 values, said = self.step(best, now, {n: share * r for n, r in range_.items()}, inner, tight)
                 trial = self.design.make(values)
-                seen = self.judge(trial.part()) if trial.ok else None
+                seen = self.judge(trial.part(), around=now.around) if trial.ok else None
                 if not trial.ok:
                     reason = "; ".join(trial.why)
             except (TopologyChanged, MeshingError, RuntimeError) as e:

@@ -2956,6 +2956,26 @@
    "resolution": "W6 hücresine uyumsuz kipler eklemek; ikinci dereceden prizma kullanmak",
    "record": "docs/foundations/prereg/GP_G9c_nastran.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_surface_fields.py::test_rf5_strength_by_perrys_formula",
+   "kind": "pre-registered check failed",
+   "model_backend": "fem.mesh, workflow.surface_fields",
+   "reason": "GP_G12b RF5: rastgele eğriliğin ilk sinüs şekli küçükken Perry formülü dayanımı %8.3 ve %5.3 fazla söylüyor; ilk dört şekille aynı hesap %4 içinde",
+   "risk": "low",
+   "resolution": "Bir çubuğun rastgele eğriliğinde ilk dört şekli kullanmak (test_rf5_strength_with_four_shapes)",
+   "record": "docs/foundations/prereg/GP_G12b_surface_fields.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_motion.py::test_cm4_against_new_meshes[bracket-rib]",
+   "kind": "pre-registered check failed",
+   "model_backend": "workflow.cad_motion, gmsh",
+   "reason": "GP_G11b CM4: destek parçasında kaburga boyutunun etkisi milimetrede %1.8; beş ağın saçılması bu eğimin %6'sı, frekansta %20'si, karşılaştırma bu yüzden tutmuyor",
+   "risk": "low",
+   "resolution": "Daha geniş aralıkta dokuz ağ ve üçüncü derece eğri (kayıtta ölçüldü, sınır içinde)",
+   "record": "docs/foundations/prereg/GP_G11b_derivatives_by_dimensions.md",
+   "slow": true
   }
  ],
  "skips": [
@@ -3762,6 +3782,20 @@
    "site": "@pytest.mark.skipif(sys.platform == \"win32\", reason=\"kills a process by a signal\")",
    "backend": "posix",
    "covers": "GP_G13a RS4: süreç sinyalle öldürülür",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/_cad_samples.py",
+   "site": "meshed_by_gmsh = [pytest.mark.gmsh, pytest.mark.skipif(importlib.util.find_spec(\"gmsh\") is None, reason=\"gmsh not installed\")]",
+   "backend": "gmsh",
+   "covers": "GP_G11b, GP_G14b: CAD parçasının ağıyla çalışan dosyalar",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/_cad_samples.py",
+   "site": "pytest.importorskip(p, reason=f\"{p} not installed\")",
+   "backend": "gmsh / ngsolve / OCP",
+   "covers": "geometri programının ağ kuran ve başka programla karşılaştıran testleri (GP_G7f, GP_G10c–d, GP_G11c, GP_G12a, GP_G15b, GP_G17a–d)",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

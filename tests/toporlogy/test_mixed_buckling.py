@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 import scipy.sparse as sp
-from _cad_samples import box, cad_test, fuse
+from _cad_samples import box, cad_test, fuse, here
 
 from toporlogy.core.laminate_section import LaminateSection
 from toporlogy.fem.buckling import largest_inverse_factors
@@ -55,7 +55,7 @@ def test_strap_of_three_pieces_as_a_column() -> None:
 @pytest.mark.gmsh
 def test_plate_between_bars_against_another_program() -> None:
     """MB2, MB3"""
-    pytest.importorskip("ngsolve", reason="ngsolve is not installed")
+    here("ngsolve")
     from toporlogy.cad.kernel import occ
     from toporlogy.cad.model import cad_part
     from toporlogy.cad.pieces import cut_into_pieces

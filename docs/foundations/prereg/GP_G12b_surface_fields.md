@@ -20,7 +20,7 @@ Nothing was calculated with it.
 
 | ID | Check | Limit | Reason |
 |---|---|---|---|
-| RF1 | covariance of 6000 samples on a plate, a cylinder and a ball at 300 pairs of nodes against the one asked for | 4 standard errors at 99 % of the pairs; none beyond 6 | samples |
+| RF1 | covariance of 6000 samples on a plate, a cylinder and a ball at 300 pairs of nodes against the one asked for | 4 standard errors at 99 % of the pairs; none beyond 6 | the scatter of 6000 samples |
 | RF2 | exponential covariance on a long narrow strip: the first five eigenvalues against the roots of the closed form on a line | 1.5 % | the strip is no line, and the nodes are 60 over five lengths |
 | RF3 | given heights at ten nodes: every sample goes through them; the mean between them is that of the solution of the normal equations | 1e-6 of the size | the condition |
 | RF4 | a strip column with a random bow (`whole`): deflection at half its Euler load by the second-order equation (K + P G) u = F on the bent mesh, against Σ a_k (P/P_k)/(1 − P/P_k) over the first four sine shapes of its bow, 12 samples | 3 % | the known shapes carry the effect |

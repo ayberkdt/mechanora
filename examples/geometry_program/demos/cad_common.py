@@ -1,7 +1,7 @@
 """What the eight demonstrators of the geometry programme (GP_G17) share, on top of ``examples/demonstrators/common.py``:
 frozen numbers and targets in a YAML file of the same name, written before the first run, stages, a report that does not
 flatter. New here: the CAD files that come out are kept beside the report with their digests, a chain of steps
-(:class:`~toporlogy.workflow.thread.Thread`) can be kept, and the machine is named.
+(:class:`~toporlogy.workflow.thread.DigitalThread`) can be kept, and the machine is named.
 
     python examples/geometry_program/demos/d6_shaft.py              # full size, into runs/d6_shaft
     python examples/geometry_program/demos/d6_shaft.py --reduced

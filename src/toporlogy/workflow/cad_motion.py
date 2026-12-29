@@ -36,7 +36,7 @@ from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.optimization.shape import motion_field
 from toporlogy.workflow.meshing import PartMesh
 
-__all__ = ["Motions", "TopologyChanged", "faces_again", "motions", "moved", "surface_speed"]
+__all__ = ["NodeMotions", "TopologyChanged", "faces_again", "motions", "moved_mesh", "surface_speed"]
 
 
 class TopologyChanged(ValueError):
@@ -44,7 +44,7 @@ class TopologyChanged(ValueError):
 
 
 @dataclass(frozen=True, eq=False)
-class Motions:
+class NodeMotions:
     """``fields``: name → (n, 3) way of every node per unit of the parameter (in its own unit); ``steps``: how far each
     was changed; ``doubt``: name → largest difference to the speeds from half the step, over the largest speed."""
 
@@ -138,7 +138,7 @@ def _inside(mesh: Mesh, on: np.ndarray, V: np.ndarray) -> np.ndarray:
 
 
 def motions(design: CadDesign, made: Made, pm: PartMesh, names: Sequence[str] | None = None, step: float = 1e-4,
-            steps: Mapping[str, float] | None = None, check: bool = True) -> Motions:
+            steps: Mapping[str, float] | None = None, check: bool = True) -> NodeMotions:
     """Motions of the nodes of ``pm``, the mesh of ``made``, for the free parameters ``names`` of the design (all those
     that take any number and have a range).
 
@@ -184,10 +184,10 @@ def motions(design: CadDesign, made: Made, pm: PartMesh, names: Sequence[str] | 
             doubt[name] = float(np.abs(V - W).max(initial=0.0)) / top if top > 0.0 else 0.0
             V = W
         fields[name], used[name] = _inside(pm.mesh, on, V), h
-    return Motions(fields, used, doubt, time.perf_counter() - t)
+    return NodeMotions(fields, used, doubt, time.perf_counter() - t)
 
 
-def moved(mesh: Mesh, m: Motions, change: Mapping[str, float]) -> Mesh:
+def moved_mesh(mesh: Mesh, m: NodeMotions, change: Mapping[str, float]) -> Mesh:
     """The mesh when the parameters change by ``change``."""
     X = mesh.points.copy()
     for k, d in change.items():

@@ -1,4 +1,4 @@
-"""The usual way of one CAD part from its drawing to numbers, as a :class:`~toporlogy.workflow.thread.Thread`
+"""The usual way of one CAD part from its drawing to numbers, as a :class:`~toporlogy.workflow.thread.DigitalThread`
 (``docs/foundations/prereg/GP_G14b_part_thread.md``).
 
     t = part_thread("store", "bracket.step", {"root": (0, 5, 5), "bore": "hole 1"},
@@ -22,7 +22,7 @@
 ``report``         the numbers of all that
 =================  ==================================================================================================
 
-Steps can be added with :meth:`~toporlogy.workflow.thread.Thread.step`, or taken by others through their names.
+Steps can be added with :meth:`~toporlogy.workflow.thread.DigitalThread.step`, or taken by others through their names.
 """
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ from toporlogy.fem.mesh.model import ElasticModel, ModelSolution
 from toporlogy.fem.mesh.recovery import recover_stress
 from toporlogy.workflow.meshing import PartMesh, mesh_part, report_of, size_plan
 from toporlogy.workflow.reshape import Duty
-from toporlogy.workflow.thread import ResultStore, Thread
+from toporlogy.workflow.thread import ResultStore, DigitalThread
 
 __all__ = ["part_thread"]
 
@@ -185,7 +185,7 @@ def part_thread(store: ResultStore | str | Path, source: str | Path | TemplateDe
                 duty: Duty, size: float, *, values: Mapping[str, float] | None = None,
                 repairs: Mapping[str, Any] | None = None, leave_out: Sequence[str] = (), below: float | None = None,
                 element: str = "T10", cells: int = 3, arc: float | None = 30.0, method: str = "auto", modes: int = 0,
-                name: str = "part", say: Callable[[str], None] = lambda s: None) -> Thread:
+                name: str = "part", say: Callable[[str], None] = lambda s: None) -> DigitalThread:
     """``source``: a CAD file with one part, or a design with ``values`` of its dimensions. ``roles``: {name: face, name
     of a face, or a point on it} for the names in ``duty``. ``repairs``: arguments of
     :func:`~toporlogy.cad.healing.repair`. ``leave_out``: kinds of features to take out, ``below`` a size. ``cells``:
@@ -193,7 +193,7 @@ def part_thread(store: ResultStore | str | Path, source: str | Path | TemplateDe
     lost = [r for r in duty.regions if r not in roles]
     if lost:
         raise ValueError(f"roles: no face is given for {', '.join(lost)}")
-    t = Thread(store, name, say)
+    t = DigitalThread(store, name, say)
     if isinstance(source, TemplateDesign):
         draw, driven, pieces = source.draw, tuple(sorted(source.driven.items())), source.pieces
         rows: tuple[CadParameter, ...] = tuple(p for p in source.parameters if p.driven_by is None)

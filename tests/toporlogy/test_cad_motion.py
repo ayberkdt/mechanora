@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from _cad_samples import cad_test
+from _cad_samples import cad_test, meshed_by_gmsh
 from _cad_templates import DESIGNS, P, box, cut, flat, named, rod, round_, rounded
 from toporlogy.cad.kernel import occ
 from toporlogy.cad.model import CadPart, cad_part
@@ -24,10 +24,10 @@ from toporlogy.optimization.shape import ShapeModel, ShapeStress, ShapeVolume, s
 from toporlogy.optimization.shape_modes import ShapeBuckling, ShapeFrequency
 from toporlogy.optimization.study import Constraint
 from toporlogy.optimizers.gcmma import GCMMA
-from toporlogy.workflow.cad_motion import TopologyChanged, motions, moved
+from toporlogy.workflow.cad_motion import TopologyChanged, motions, moved_mesh
 from toporlogy.workflow.meshing import PartMesh, mesh_part
 
-pytest.importorskip("gmsh")
+pytestmark = meshed_by_gmsh
 STEEL = Elastic(E=210e3, nu=0.3, rho=7.85e-9)
 
 
@@ -63,7 +63,7 @@ def test_cm1_volume_by_every_dimension(name: str) -> None:
         if p.lower == p.upper:
             continue
         e = 1e-3
-        here[p.name] = (volume(moved(pm.mesh, m, {p.name: e})) - volume(moved(pm.mesh, m, {p.name: -e}))) / (2 * e)
+        here[p.name] = (volume(moved_mesh(pm.mesh, m, {p.name: e})) - volume(moved_mesh(pm.mesh, m, {p.name: -e}))) / (2 * e)
         kernel[p.name] = (d.make({p.name: p.value + e}).part().volume - d.make({p.name: p.value - e}).part().volume) / (2 * e)
     top = max(abs(v) for v in kernel.values())
     off = {k: abs(here[k] - kernel[k]) / top for k in kernel}

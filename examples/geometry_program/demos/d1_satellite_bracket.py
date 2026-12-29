@@ -142,7 +142,7 @@ def run(d: CadDemonstrator) -> None:
         d.put("first mass", first.mass * 1e6, "g")
         d.put("first stress used", first.used["stress"])
         d.put("first compliance used", first.used["compliance"])
-        d.put("first frequency with equipment", with_equipment(P, study, study._mesh(part, S["cells"] * S["finer"])), "Hz")
+        d.put("first frequency with equipment", with_equipment(P, study, study._mesh(part, S["cells"] * S["finer"], ())), "Hz")
     with d.stage("thicker by one factor, as by hand"):
         lo, hi = 1.0, 2.0                                                                          # of the three thicknesses
         for _ in range(6):
@@ -164,7 +164,7 @@ def run(d: CadDemonstrator) -> None:
         d.put("stress used", seen.used["stress"])
         d.put("compliance used", seen.used["compliance"])
         d.put("final volume", r.part.volume, "mm3")
-        fine = study._mesh(r.part, S["check"])
+        fine = study._mesh(r.part, S["check"], ())
         f = with_equipment(P, study, fine)
         d.put("frequency with equipment", f, "Hz")
         d.put("frequency margin", f / P["frequency"])

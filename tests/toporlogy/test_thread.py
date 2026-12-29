@@ -19,7 +19,7 @@ import scipy.sparse as sp
 
 from _cad_samples import cad_test
 from toporlogy.core.code_digest import HiddenInput, code_of
-from toporlogy.workflow.thread import CannotKeep, ResultStore, Thread, value_digest
+from toporlogy.workflow.thread import CannotKeep, ResultStore, DigitalThread, value_digest
 
 SRC = str(Path(__file__).resolve().parents[2] / "src")
 
@@ -57,8 +57,8 @@ def test_dt1_random_graphs(block: int, tmp_path: Path) -> None:
             steps[f"t{i}"] = {"i": i, "takes": takes, "constant": [int(rng.integers(0, 99)), {"a": 1.5}], "helper": helper_of(0)}
         order = rng.permutation(n)                                                     # the steps are given in any order
 
-        def built(folder: Path, sources: dict[str, Any] = sources, steps: dict[str, dict[str, Any]] = steps, order: np.ndarray = order) -> Thread:
-            t = Thread(folder)
+        def built(folder: Path, sources: dict[str, Any] = sources, steps: dict[str, dict[str, Any]] = steps, order: np.ndarray = order) -> DigitalThread:
+            t = DigitalThread(folder)
             for k, v in sources.items():
                 t.given(k, v)
             for i in order:
@@ -101,7 +101,7 @@ def test_dt1_random_graphs(block: int, tmp_path: Path) -> None:
 
 
 def test_dt2_the_same_result_again(tmp_path: Path) -> None:
-    t = Thread(tmp_path)
+    t = DigitalThread(tmp_path)
     t.given("x", 3.4)
     t.step("whole", lambda x: round(x))
     t.step("next", lambda whole: whole * 2)
@@ -156,7 +156,7 @@ def test_dt4_values_come_back(tmp_path: Path) -> None:
               "sparse": sp.random(30, 20, 0.2, "csr", rng=1) if "rng" in sp.random.__code__.co_varnames else sp.random(30, 20, 0.2, "csr", random_state=1),
               "mesh": box(3, 2, 2, 3.0, 2.0, 1.0, element="T10"), "duty": Duty(("a",), {"c": (("b", (1.0, 0.0, 2.0)),)}, Elastic(E=1.0, nu=0.3, rho=2.0)),
               "bytes": b"\x00\xff", "sets": [{1, 2}, frozenset({"a"})]}
-    t = Thread(tmp_path)
+    t = DigitalThread(tmp_path)
     for k, v in values.items():
         t.given(k, v)
         t.step(f"copy of {k}", lambda v: v, v=k)
@@ -183,7 +183,7 @@ def test_dt4_values_come_back(tmp_path: Path) -> None:
 @cad_test
 def test_dt4_cad_parts_come_back(tmp_path: Path) -> None:
     from _cad_templates import DESIGNS
-    t = Thread(tmp_path)
+    t = DigitalThread(tmp_path)
     for name, d in DESIGNS.items():
         p = d.make().part()
         t.given(name, p)
@@ -252,11 +252,11 @@ ODD = Odd()
 
 
 def test_dt6_hidden(tmp_path: Path) -> None:
-    t = Thread(tmp_path)
+    t = DigitalThread(tmp_path)
     t.step("bad", lambda: str(ODD))
     with pytest.raises(HiddenInput, match="ODD"):
         t.run("bad")
-    t = Thread(tmp_path)
+    t = DigitalThread(tmp_path)
     t.step("lot", lambda: float(np.random.random()))                                                               # noqa: NPY002
     t.step("seed", lambda: float(np.random.default_rng(3).random()))
     assert not t.again("lot") and t.again("seed")
@@ -266,7 +266,7 @@ def test_dt6_hidden(tmp_path: Path) -> None:
     t.step("object", lambda: Odd(), keep=False)
     t.step("after", lambda object: type(object).__name__)
     assert t.run("after") == "Odd" and t.counted["object"] == 2
-    n = Thread(tmp_path)
+    n = DigitalThread(tmp_path)
     n.step("object", lambda: Odd(), keep=False)
     n.step("after", lambda object: type(object).__name__)
     with pytest.raises(KeyError, match="nothing"):
@@ -276,8 +276,8 @@ def test_dt6_hidden(tmp_path: Path) -> None:
 def test_dt7_damage(tmp_path: Path) -> None:
     rng = np.random.default_rng(7)
 
-    def build() -> Thread:
-        t = Thread(tmp_path)
+    def build() -> DigitalThread:
+        t = DigitalThread(tmp_path)
         t.given("n", 50)
         t.step("a", lambda n: {"x": np.arange(n) ** 2, "y": np.ones(n)})
         t.step("b", lambda a: float(a["x"].sum() + a["y"].sum()))
@@ -314,8 +314,8 @@ def test_dt8_files(tmp_path: Path) -> None:
     a.parent.mkdir()
     a.write_text("12")
 
-    def ask(p: Path) -> Thread:
-        t = Thread(tmp_path / "store")
+    def ask(p: Path) -> DigitalThread:
+        t = DigitalThread(tmp_path / "store")
         t.file("f", p)
         t.step("n", lambda f: int(f.read_text()))
         return t
@@ -338,8 +338,8 @@ def test_dt9_processes_together(tmp_path: Path) -> None:
     code = textwrap.dedent("""
         import sys, time
         import numpy as np
-        from toporlogy.workflow.thread import Thread
-        t = Thread(sys.argv[1])
+        from toporlogy.workflow.thread import DigitalThread
+        t = DigitalThread(sys.argv[1])
         t.given("n", 200)
         for i in range(12):
             t.step(f"s{i}", (lambda q, i=i: {"v": np.sort(np.cos(q["v"] + i))}) if i else (lambda n: {"v": np.arange(n) * 1.0}),

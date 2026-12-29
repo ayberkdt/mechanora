@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 from scipy.stats import norm
 
-from _cad_samples import cad_test
+from _cad_samples import cad_test, here
 from _cad_templates import DESIGNS, P, box, cut, rod
 from _part_problems import ALU
 from toporlogy.cad.kernel import occ
@@ -79,7 +79,7 @@ def test_tl2_a_stack_in_a_gap(spread: str) -> None:
 
 def test_tl3_a_bolt_that_does_not_go_in() -> None:
     """Hole 9, bolt 8.6, both axes meet but for a misalignment: it goes in if the axes are not farther apart than 0.2."""
-    pytest.importorskip("OCP")
+    here("OCP")
     from toporlogy.cad.queries import common_part
 
     def plate(x: float, y: float) -> CadPart:
@@ -125,7 +125,7 @@ def test_tl4_points_that_know_each_other() -> None:
 @cad_test
 @pytest.mark.slow
 def test_tl5_spread_by_derivatives_and_by_parts() -> None:
-    pytest.importorskip("gmsh")
+    here("gmsh")
     from toporlogy.workflow.part_study import PartStudy
     d = DESIGNS["hanger"]
     s = PartStudy(d, Duty(("root",), {"pull": (("bore", (6000.0, 1500.0, 0.0)),)}, ALU), 7.0, {"compliance": 1000.0}, finer=1.0)

@@ -8,8 +8,9 @@ from typing import Any
 
 import pytest
 
-from _cad_samples import cad_test
-from _part_problems import PROBLEMS, STEEL, STORE, by_ngsolve
+from _cad_samples import cad_test, here
+from _cad_templates import DESIGNS
+from _part_problems import ALU, PROBLEMS, STEEL, STORE, by_ngsolve
 from toporlogy.workflow.part_study import PartStudy
 
 
@@ -64,11 +65,29 @@ def test_ps5_the_history_tells_it_again(name: str) -> None:
 
 
 @cad_test
+def test_ps6_the_largest_stress_settles_or_says_why_not() -> None:
+    here("gmsh")
+    from toporlogy.workflow.meshing import mesh_part
+    from toporlogy.workflow.reshape import Duty
+    d = DESIGNS["hanger"]
+    pull = Duty(("root",), {"pull": (("bore", (9000.0, 0.0, 0.0)),)}, ALU)
+    part = d.make({"hole": 5.0, "thickness": 6.0, "width": 40.0}).part()
+    fine = PartStudy(d, pull, 6.0, {"stress": 110.0}, resolve=0, mesh=lambda p, h, around: mesh_part(p, h, arc=7.0))
+    seen, once, want = PartStudy(d, pull, 6.0, {"stress": 110.0}).judge(part), PartStudy(d, pull, 6.0, {"stress": 110.0}, resolve=0).judge(part), fine.judge(part)
+    print("PS6 hole", seen.numbers, "one mesh", once.numbers, "cells of 7 degrees", want.numbers, [(len(p), h) for p, h in seen.around], seen.notes)
+    assert abs(seen.numbers["stress"] / want.numbers["stress"] - 1.0) < 0.03 and not seen.notes
+    assert once.numbers["stress"] < 0.85 * want.numbers["stress"]                                      # what the first run believed
+    e = PROBLEMS["E"]
+    sharp = PartStudy(e.design, e.duty, e.size, {"stress": 100.0}).judge(e.design.make().part())
+    print("PS6 corner", sharp.numbers, sharp.notes)
+    assert len(sharp.notes) == 1 and "sharp inner corner" in sharp.notes[0] and "(50," in sharp.notes[0]
+
+
+@cad_test
 @pytest.mark.slow
 def test_ps1_again_from_the_start() -> None:
     """Problem C with six rounds, calculated now, and its end by the other program."""
-    pytest.importorskip("gmsh")
-    pytest.importorskip("ngsolve")
+    here("gmsh", "ngsolve")
     r = PROBLEMS["C"].study().run(rounds=6, inner=8)
     other = by_ngsolve("C", r.part, 2)
     print("PS1 again", r.values, r.checked.used, r.checked.mass, other)

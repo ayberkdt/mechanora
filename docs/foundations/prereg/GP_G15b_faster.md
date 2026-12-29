@@ -22,7 +22,7 @@ Trials: 157 spline faces of foreign parts, the same kinds, radii equal to 6e-12 
 | FF2 | planted forms with noise of nothing, cut out pieces of 30° to 360°: found with their numbers; free surfaces: none | 1e-9 of the size; as before | what recognition is for |
 | FF3 | Λ for T6, T7, T10, T11 against a search from 10 000 random points; the true deviation of random curved cells against B | never above | a bound |
 | FF4 | points made by x(ξ) in random cells of nine kinds, straight and curved: their cell and ξ; points outside: none | the cell or one that shares the place; 1e-10; none | inverse of the map |
-| FF5 | 200 000 points in one call: largest memory that Python holds during it | below 200 MB | groups |
+| FF5 | 200 000 points in one call: largest memory that Python holds during it | below 200 MB | the points are taken in groups |
 | FF6 | old and new module side by side on 100 spline faces of foreign parts and on meshes of ten foreign parts (`examples/geometry_program/same_answers.py`) | same kinds and cells; 1e-9; factor of time reported with both states named | the accept of G15.2 |
 
 ## Falsifiers

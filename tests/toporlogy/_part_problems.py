@@ -13,7 +13,7 @@ from typing import Any
 
 import numpy as np
 
-from _cad_templates import DESIGNS, P, patch_pair
+from _cad_templates import DESIGNS, P, flat, patch_pair
 from toporlogy.cad.files import write_cad
 from toporlogy.cad.model import CadPart
 from toporlogy.cad.parameters import TemplateDesign
@@ -34,6 +34,8 @@ def covered(length: float, thick: float, cover: float, overlap: float) -> CadPar
             names[f.id] = f"root ({len(names) + 1})"
         if f.kind == "plane" and abs(f.centre[0] - length) < 1e-9:
             names[f.id] = "end"
+        if flat(0, overlap)(f):
+            names[f.id] = "lip"                                          # ends in a sharp corner between two materials
     return p.named(names)
 
 
@@ -63,13 +65,15 @@ PROBLEMS = {
     "E": Problem(TemplateDesign(covered, [P("length", 100.0, "mm", 100.0, 100.0), P("thick", 8.0, "mm", 3.0, 12.0),
                                           P("cover", 2.0, "mm", 0.8, 4.0), P("overlap", 50.0, "mm", 15.0, 90.0)], pieces=2),
                  Duty(("root",), {"tip": (("end", (0.0, 0.0, -150.0)),)}, {"body1": ALU, "body2": STEEL}), 5.0,
-                 {"stress": 100.0, "compliance": 260.0})}
+                 {"stress": 100.0, "compliance": 260.0}, quiet=("lip",))}
 
 
 def by_ngsolve(name: str, part: CadPart, order: int = 3, size: float | None = None) -> dict[str, float]:
     """The limits of a problem by Netgen and NGSolve: how much of each is used."""
     import ngsolve as ng
     from netgen import occ
+    from netgen.meshing import MeshingParameters as netgen_sizes
+    from scipy.spatial import cKDTree
     q = PROBLEMS[name]
     with tempfile.TemporaryDirectory() as t:
         shape = occ.OCCGeometry(str(write_cad(part, Path(t) / "part.step"))).shape
@@ -91,7 +95,13 @@ def by_ngsolve(name: str, part: CadPart, order: int = 3, size: float | None = No
     own = [part.solid_volumes[i].centre for i in range(len(part.solids))]
     for s in solids:
         s.name = f"m{int(np.linalg.norm(np.array(own) - np.array([s.center[i] for i in range(3)]), axis=1).argmin())}"
-    mesh = ng.Mesh(occ.OCCGeometry(shape).GenerateMesh(maxh=size or q.size, grading=0.35))
+    study = q.study()
+    seen = study.judge(part)
+    fine = netgen_sizes(maxh=size or q.size, grading=0.35)
+    for places, h in seen.around:                                       # cubic cells there, twice as large as our last ones
+        for X in places:
+            fine.RestrictH(x=float(X[0]), y=float(X[1]), z=float(X[2]), h=float(h))
+    mesh = ng.Mesh(occ.OCCGeometry(shape).GenerateMesh(fine))
     mesh.Curve(order)
     V = ng.VectorH1(mesh, order=order, dirichlet="|".join(word[r] for r in q.duty.held))
     u, v = V.TnT()
@@ -121,28 +131,30 @@ def by_ngsolve(name: str, part: CadPart, order: int = 3, size: float | None = No
         x = ng.GridFunction(V)
         x.vec.data = inv * f.vec
         states.append((x, float(ng.InnerProduct(f.vec, x.vec))))
-    study = q.study()
-    if "stress" in q.limits:                          # where this library finds the largest stresses, and all around there
-        pm = study._mesh(part, q.size * study.finer)
-        m = study.model_of(pm)
-        s = m.solve()
+    if "stress" in q.limits:                          # where this library finds the largest stresses, and anywhere else
+        pm = study._mesh(part, q.size * study.finer, seen.around)
+        s = study.model_of(pm).solve()
         cells = study.cells_of_interest(pm, q.size)
-        worst = 0.0
+        still = np.unique(np.concatenate([pm.mesh.facet_nodes(study._on(pm, r)).ravel() for r in study.quiet]))
+        inner = pm.mesh.points[pm.mesh.cells[cells]].mean(axis=1)
+        points = mesh.MapToAllElements(ng.IntegrationRule(ng.TET, 4), ng.VOL)
+        away = cKDTree(pm.mesh.points[still]).query(ng.CoefficientFunction((ng.x, ng.y, ng.z))(points))[0] > (1.5 + 0.5 * study.finer) * q.size
+        there = anywhere = 0.0
         for c, (x, _) in zip(q.duty.cases, states, strict=True):
             vm = recover_stress(s, c).von_mises()
             nodes = pm.mesh.cells[cells].ravel()
             top = np.unique(nodes[np.argsort(-vm[cells].ravel())[:800]])
-            inner = pm.mesh.points[pm.mesh.cells[cells]].mean(axis=1)
             t = sigma(x)
             d = t - ng.Trace(t) / 3 * ng.Id(3)
             f = ng.sqrt(1.5 * ng.InnerProduct(d, d))
+            anywhere = max(anywhere, float(np.asarray(f(points)).ravel()[away].max()))
             for X in pm.mesh.points[top]:
                 near = X + 1e-4 * (inner[np.linalg.norm(inner - X, axis=1).argmin()] - X)          # a little inside
                 try:
-                    worst = max(worst, float(f(mesh(*near))))
+                    there = max(there, float(f(mesh(*near))))
                 except Exception:                                      # noqa: BLE001, S112 - a point outside of the other mesh
                     continue
-        out["stress"] = worst / q.limits["stress"]
+        out["stress"], out["stress there"], out["stress anywhere"] = (v / q.limits["stress"] for v in (max(there, anywhere), there, anywhere))
     if "compliance" in q.limits:
         out["compliance"] = sum(c for _, c in states) / q.limits["compliance"]
     if "frequency" in q.limits:
@@ -196,7 +208,7 @@ def one(name: str) -> dict[str, Any]:
               round(time.time() - t), "s", flush=True)
     r: PartResult = s.run(q.start, rounds=q.rounds, inner=8, tell=tell)
     out: dict[str, Any] = {"values": r.values, "mass": r.checked.mass, "used": r.checked.used, "numbers": r.checked.numbers, "why": r.why,
-                           "rounds": r.rounds, "start": s.history.rows[0]["results"], "seconds": round(time.time() - t),
+                           "notes": list(r.checked.notes), "rounds": r.rounds, "start": s.history.rows[0]["results"], "seconds": round(time.time() - t),
                            "history": [{"values": h["values"], "ok": h["ok"], "why": h["why"], **h["results"]} for h in s.history.rows]}
     out["others"] = by_ngsolve(name, r.part)
     print(name, "Netgen and NGSolve", out["others"], round(time.time() - t), "s", flush=True)

@@ -9,7 +9,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from _cad_samples import cad_test, freecad_test
+from _cad_samples import cad_test, freecad_test, here
 from _designs import DUTY, NAMES, finished
 from test_dual_surface import counted_volume
 from toporlogy.cad.files import read_cad, write_cad
@@ -139,7 +139,7 @@ def test_rb6_other_programs_take_it(name: str, tmp_path: Path) -> None:
 @cad_test
 @pytest.mark.parametrize("name", some)
 def test_rb6_two_meshers(name: str, tmp_path: Path) -> None:
-    pytest.importorskip("gmsh")
+    here("gmsh")
     from toporlogy.fem.mesh import kernels as kn
     from toporlogy.fem.mesh.quadrature import rule
     from toporlogy.workflow.meshing import mesh_part
@@ -148,7 +148,8 @@ def test_rb6_two_meshers(name: str, tmp_path: Path) -> None:
     V = float(kn.geometry(mesh.ref, mesh.cell_points(), rule("tet", 4)).dV.sum())
     print("RB6 gmsh", name, mesh.n_cells, V / m.part.volume - 1)
     assert abs(V / m.part.volume - 1) < 1e-3
-    ng = pytest.importorskip("ngsolve")
+    here("ngsolve")
+    import ngsolve as ng
     from netgen.occ import OCCGeometry
     other = ng.Mesh(OCCGeometry(str(write_cad(m.part, tmp_path / "part.step"))).GenerateMesh(maxh=2.5, grading=0.4))
     other.Curve(2)

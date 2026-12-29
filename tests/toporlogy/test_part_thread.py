@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from _cad_samples import cad_test
+from _cad_samples import cad_test, meshed_by_gmsh
 from _cad_templates import P, box, cut, named, rod, rounded
 from toporlogy.cad.files import write_cad
 from toporlogy.cad.identity import FacesLost
@@ -20,9 +20,9 @@ from toporlogy.core import code_digest
 from toporlogy.fem.mesh.model import Elastic
 from toporlogy.workflow.part_thread import part_thread
 from toporlogy.workflow.reshape import Duty
-from toporlogy.workflow.thread import Thread, value_digest
+from toporlogy.workflow.thread import DigitalThread, value_digest
 
-pytest.importorskip("gmsh")
+pytestmark = meshed_by_gmsh
 
 
 def clip(length: float = 60.0, hole: float = 5.0, small: float = 1.0) -> CadPart:
@@ -49,7 +49,7 @@ def duty(F: float = 300.0, E: float = 71e3) -> Duty:
 REPAIRS = {"most": 0.01, "unify": True}
 
 
-def ask(store: Path, drawing: Path, **more: Any) -> Thread:
+def ask(store: Path, drawing: Path, **more: Any) -> DigitalThread:
     said: dict[str, Any] = {"roles": roles(), "duty": duty(), "size": 6.0, "repairs": REPAIRS, "leave_out": ("through hole", "round"), "below": 2.5, "modes": 1,
                             **more}
     return part_thread(store, drawing, said.pop("roles"), said.pop("duty"), said.pop("size"), **said)

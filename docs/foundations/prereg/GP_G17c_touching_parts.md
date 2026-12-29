@@ -22,7 +22,7 @@ The cut bolt keeps its volume and has one connected mesh. Trials of all tests. T
 
 | ID | Check | Limit | Reason |
 |---|---|---|---|
-| TP1 | two blocks without lateral strain, two materials, meshes that do not fit, pressed: contact force, displacements against the closed form; pushed aside below the friction: sticks; glued instead: closed form; nothing named: the candidate is in the notes | 1e-9 | exact |
+| TP1 | two blocks without lateral strain, two materials, meshes that do not fit, pressed: contact force, displacements against the closed form; pushed aside below the friction: sticks; glued instead: closed form; nothing named: the candidate is in the notes | 1e-9 | the cells hold the exact solution |
 | TP2 | two round plates on one bolt, drawn in the CAD kernel, against demonstrator E's body of revolution, without friction: shortening of the tightened bolt; tension that a pull of 0.75 of the preload adds; forces under head, nut and between the plates; equilibrium of all | 5 %; 5 %; 1e-6; 1e-8 | another model of the same joint on other cells |
 | TP3 | one drawing of a bolt in two places, one of them turned over: tension of each; shortening of both | 1e-9; 2 % | the mesh is not a mirror image |
 | TP4 | a pin without seats, one bolt named twice, no friction or no material given, a name given twice: refused | refused | |

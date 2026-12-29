@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from _cad_samples import cad_test
+from _cad_samples import cad_test, here
 from _designs import DUTY, NAMES, finished
 from _rebuild_cases import CELLS, SIZE, STORE, duty, second
 from toporlogy.workflow.reshape import Duty, _Motion, corrected, mechanics_of
@@ -22,7 +22,7 @@ def stored(name: str) -> dict[str, Any]:
 @cad_test
 @pytest.mark.slow
 def test_mj1_the_motion_is_a_derivative() -> None:
-    pytest.importorskip("gmsh")
+    here("gmsh")
     from toporlogy.workflow.rebuild import rebuild
     r, d = finished("crank"), duty("crank")
     first = rebuild(r, SIZE)
@@ -102,7 +102,7 @@ def test_mj6_cost_in_patches(name: str) -> None:
 @pytest.mark.slow
 def test_mj3_again_from_the_start() -> None:
     """Two rounds of the crank, calculated now, by both programs."""
-    pytest.importorskip("gmsh")
+    here("gmsh")
     r, d = finished("crank"), duty("crank")
     c = corrected(r, d, SIZE, CELLS, rounds=2, ask=())
     a, b = second(c.first, d), second(c.best, d)

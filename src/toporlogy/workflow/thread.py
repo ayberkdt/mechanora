@@ -1,7 +1,7 @@
 """The way from a CAD file to a report: what depends on what, what is still true, and what was done
 (``docs/foundations/prereg/GP_G14a_thread.md``).
 
-    t = Thread("study")                                            # a folder that keeps results by their digest
+    t = DigitalThread("study")                                            # a folder that keeps results by their digest
     t.file("drawing", "bracket.step")
     t.given("size", 4.0)
     t.step("part", lambda drawing: read_cad(drawing).one())        # its arguments are the names of what it takes
@@ -48,7 +48,7 @@ import scipy.sparse as sp
 
 from toporlogy.core.code_digest import changed, code_of
 
-__all__ = ["CannotKeep", "ResultStore", "StepRecord", "StepState", "Thread", "value_digest"]
+__all__ = ["CannotKeep", "ResultStore", "KeptStep", "StepState", "DigitalThread", "value_digest"]
 
 _MARK = "~"
 
@@ -209,7 +209,7 @@ def value_digest(x: Any) -> str:
 
 # ------------------------------------------------------------------------------------------------ the store
 @dataclass(frozen=True)
-class StepRecord:
+class KeptStep:
     """What is known of one calculation: ``inputs`` {argument: [what, digest]}, ``code`` {module: digest or version},
     ``value``: digest of the result; ``kept``: whether the store has it."""
 
@@ -235,13 +235,13 @@ class ResultStore:
     def _at(self, key: str) -> Path:
         return self.folder / key[:2] / key
 
-    def record(self, key: str) -> StepRecord | None:
+    def record(self, key: str) -> KeptStep | None:
         try:
-            return StepRecord(**json.loads((self._at(key) / "record.json").read_text(encoding="utf-8")))
+            return KeptStep(**json.loads((self._at(key) / "record.json").read_text(encoding="utf-8")))
         except (OSError, ValueError, TypeError):
             return None
 
-    def put(self, r: StepRecord, packed: tuple[str, bytes, list[bytes]]) -> StepRecord:
+    def put(self, r: KeptStep, packed: tuple[str, bytes, list[bytes]]) -> KeptStep:
         value, tree, blobs = packed
         r = replace(r, value=value, kept=True, size=len(tree) + sum(map(len, blobs)))
         at = self._at(r.key)
@@ -274,7 +274,7 @@ class ResultStore:
             raise ValueError(f"{r.step}: the entry {key[:12]} was damaged")
         return _read(json.loads(tree), lambda i: at / f"{i}.bin")
 
-    def records(self) -> Iterator[StepRecord]:
+    def records(self) -> Iterator[KeptStep]:
         for p in sorted(self.folder.glob("??/*/record.json")):
             r = self.record(p.parent.name)
             if r is not None:
@@ -345,7 +345,7 @@ class _Step:
     about: str
 
 
-class Thread:
+class DigitalThread:
     """Sources and steps. ``store``: a folder or a :class:`ResultStore`."""
 
     def __init__(self, store: ResultStore | str | Path, name: str = "study",
@@ -519,7 +519,7 @@ class Thread:
         r = self.store.record(key)
         return (self._calculate(name, key, inputs) if r is None else r).value
 
-    def _calculate(self, name: str, key: str, inputs: Mapping[str, Sequence[str]]) -> StepRecord:
+    def _calculate(self, name: str, key: str, inputs: Mapping[str, Sequence[str]]) -> KeptStep:
         s = self.steps[name]
         args = {a: self._value(q) for a, q in s.takes.items()}
         self.say(f"{name} ...")
@@ -527,7 +527,7 @@ class Thread:
         value = s.function(**args)
         seconds = time.perf_counter() - t
         self.counted[name] = self.counted.get(name, 0) + 1
-        r = StepRecord(name, key, inputs, self.code(name), _by(key), False, seconds,
+        r = KeptStep(name, key, inputs, self.code(name), _by(key), False, seconds,
                        time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
         self.say(f"{name}: {seconds:.3g} s")
         if s.keep:
