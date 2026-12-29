@@ -208,6 +208,8 @@ class _Whole:
         self.elements = {int(e): (b, i) for b in m.blocks for i, e in enumerate(b.ids.tolist())}
         self.sections = {int(e): s for s in m.sections for e in m.element_sets[s.elements].tolist()}
         self._parts: list[tuple[str, Any, Any]] = []
+        self.masses: list[tuple[int, int,
+                                float]] = []                                   # element, row of its node, mass
         self._build()
 
     # ------------------------------------------------------------------------------------------ temperature
@@ -293,7 +295,7 @@ class _Whole:
                                                    else a.at(mid))
         rules = rules_of(self.like)
         points = {k: rules[next(iter(v))] for k, v in names.items() if len(v) == 1 and next(iter(v)) in rules}
-        soft = [k for k, v in names.items() if k == "H8" and v <= {"C3D8I"}]
+        soft = [k for k, v in names.items() if k == "H8" and v <= {"C3D8I", "CHEXA8"}]
         mesh = BlockMesh(self.X[0], {k: np.concatenate(v) for k, v in cells.items()},
                          {k: np.concatenate(v) for k, v in tags.items()}, regions)
         self.solid_ids = {k: np.concatenate(v) for k, v in ids.items()}
@@ -430,12 +432,24 @@ class _Whole:
         self.used.append((6 * used[:, None] + np.arange(3)).ravel())
         self.used.append((6 * np.unique(M[bent])[:, None] + np.arange(6)).ravel())
 
+    def _component(self, r: int, c: int, turn: dict[int, np.ndarray], own: Axes | None = None
+                   ) -> tuple[np.ndarray, np.ndarray]:
+        """Component c of a node (row r) in a system, or in the directions of the node: global unknowns and factors."""
+        R = turn.get(r) if own is None else own.at(self.X[0][r])[0]
+        if R is None:
+            return np.array([6 * r + c]), np.ones(1)
+        on = np.abs(R[c % 3]) > 1e-14
+        return 6 * r + 3 * (c // 3) + np.flatnonzero(on), R[c % 3][on]
+
     def _points(self) -> None:
         r, c, v, w, on = [], [], [], [], []                                                     # type: ignore[var-annotated]
+        turn = self._turns()
         for s, table in self._by_kind(("spring", "mass")):
             q = s.values
-            for name, (_, rows, _) in table.items():
+            for name, (numbers, rows, _) in table.items():
                 if s.kind == "mass":
+                    self.masses += [(int(e), k, q["m"]) for e, k in zip(numbers.tolist(), rows[:, 0].tolist(),
+                                                                        strict=True)]
                     I = np.zeros((6, 6))
                     I[range(3), range(3)] = q["m"]
                     J = np.array([[q.get("Ixx", 0.0), q.get("Ixy", 0.0), q.get("Ixz", 0.0)],
@@ -449,13 +463,15 @@ class _Whole:
                 each = {i: q[f"k{i}"] for i in range(6) if q.get(f"k{i}")}
                 if "component" in q:
                     each = {int(q["component"]): q["k"]}
+                own = self._axes(s)
                 for row in rows.tolist():
                     if each:
                         for i, k in each.items():
-                            j = int(q.get("other", i))
-                            ends = np.array([6 * row[0] + i] + ([6 * row[1] + j] if len(row) > 1 else []))
+                            pair = [self._component(b, int(a), turn, own)
+                                    for b, a in zip(row, (i, q.get("other", i)), strict=False)]
                             self.grounded |= len(row) == 1
-                            g = np.array([1.0, -1.0][:len(ends)])
+                            ends = np.concatenate([a for a, _ in pair])
+                            g = np.concatenate([f * w for f, (_, w) in zip((1.0, -1.0), pair, strict=False)])
                             self._stiff(r, c, v, ends, k * np.outer(g, g))
                             on.append(ends)
                     else:
@@ -604,6 +620,9 @@ class _Whole:
         X = np.concatenate(self.X)
         at = np.zeros((self.size, 6))
         at[:, :3] = np.broadcast_to(field(X) if callable(field) else field, X.shape)
+        for e, r, mass in self.masses:
+            if e in chosen:
+                F[6 * r:6 * r + 3] += mass * at[r, :3]
         for i, (name, part, numbers) in enumerate(self._parts):
             if part is self.solids:
                 continue
@@ -757,15 +776,6 @@ class _Whole:
         turn = self._turns()
         rows: list[tuple[np.ndarray, np.ndarray, float, str]] = []
 
-        def local(r: int, c: int) -> tuple[np.ndarray, np.ndarray]:
-            """Component c of a node in its own directions, by global unknowns."""
-            R = turn.get(r)
-            if R is None:
-                return np.array([6 * r + c]), np.ones(1)
-            at = 3 * (c // 3)
-            v = R[c % 3]
-            on = np.abs(v) > 1e-14
-            return 6 * r + at + np.flatnonzero(on), v[on]
         held: dict[tuple[int, int], float] = {}
         for h in self.step.held:
             f = self._factor(h.history)
@@ -773,7 +783,7 @@ class _Whole:
                 held[r, c] = f * v
         missing = 0
         for (r, c), v in held.items():
-            at, w = local(r, c)
+            at, w = self._component(r, c, turn)
             if not exists[at].all():
                 missing += 1
                 continue
@@ -781,7 +791,8 @@ class _Whole:
         if missing:
             self.notes.append(f"{missing} conditions on unknowns that no element has are left out")
         for e in self.m.equations:
-            both = [local(r, c) for r, c in zip(self.m.rows(e.nodes).tolist(), e.components.tolist(), strict=True)]
+            both = [self._component(r, c, turn) for r, c in zip(self.m.rows(e.nodes).tolist(), e.components.tolist(),
+                                                                strict=True)]
             at = np.concatenate([a for a, _ in both])
             w = np.concatenate([f * b for (_, b), f in zip(both, e.factors.tolist(), strict=True)])
             rows.append((at, w, e.value, "equation"))
@@ -877,16 +888,17 @@ class _Whole:
             which, N, d, sizes = nearest_on_facets("Q9" if name == "Q8" else name, P, X[slave])
             if name == "Q8":
                 N = N[:, :8] + N[:, 8:] * np.array([-0.25] * 4 + [0.5] * 4)
-            for i in np.flatnonzero(d < best).tolist():
-                best[i], found[i] = d[i], (F[which[i]], N[i], sizes[i])
+            for s in np.flatnonzero(d < best).tolist():
+                best[s], found[s] = d[s], (F[which[s]], N[s], sizes[s])
         far = 0
-        for row, d, (near, share, size) in zip(slave.tolist(), best.tolist(), found, strict=True):
-            if d > (t.reach if t.reach >= 0 else 0.05 * size):
+        for row, away, (near, share, size) in zip(slave.tolist(), best.tolist(), found, strict=True):
+            if away > (t.reach if t.reach >= 0 else 0.05 * size):
                 far += 1
                 continue
             on = np.abs(share) > 1e-13
             for c in range(3):
-                rows.append((np.concatenate([[6 * row + c], 6 * near[on] + c]), np.concatenate([[1.0], -share[on]]), 0.0,
+                rows.append((np.concatenate([[6 * row + c], 6 * near[on] + c]), np.concatenate([[1.0], -share[on]]),
+                             0.0,
                              "tie"))
         if far:
             self.notes.append(f"{far} nodes of {t.slave} are farther from {t.master} than the tolerance and are free")
