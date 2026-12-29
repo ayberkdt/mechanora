@@ -1,16 +1,18 @@
-"""The two modules that GP_G15b made faster, beside their state of before, on parts that others have drawn.
+"""The modules that GP_G15b made faster, beside their state of before, on parts that others have drawn.
 
     git worktree add --detach BEFORE 0fa92c7
     python examples/geometry_program/same_answers.py LIBRARY BEFORE/src OUT.json
 
 LIBRARY as in ``foreign_parts.py``. Spline faces are asked for their form; points of a second mesh are looked for in the
-cells of a first. Times are of the two functions alone, one after the other in one process."""
+cells of a first; a mesh with a set of facets for every face of its part is read from its file and looked over. Times are
+of the functions alone, one after the other in one process."""
 from __future__ import annotations
 
 import importlib.util
 import json
 import math
 import sys
+import tempfile
 import time
 import warnings
 from pathlib import Path
@@ -29,6 +31,17 @@ def old(source: Path, module: str) -> ModuleType:
     return m
 
 
+def read_and_seen(files: ModuleType, cad: ModuleType, path: Path) -> tuple[float, str]:
+    """Seconds for reading a mesh and for what :func:`cad_mesh` looks at in it, and a digest of all that came out."""
+    from toporlogy.core.digest import digest
+    t = time.perf_counter()
+    m = files.read_mesh(path)
+    m = cad.straightened(m) if hasattr(cad, "straightened") else cad._sound(m)
+    area = {k: float(cad._areas(m, v).sum()) for k, v in m.facet_sets.items()}
+    t = time.perf_counter() - t
+    return t, digest([m.points, m.cells, {k: m.facet_sets[k] for k in sorted(m.facet_sets)}, {k: m.node_sets[k] for k in sorted(m.node_sets)}, area])
+
+
 def main() -> None:
     warnings.filterwarnings("ignore")
     library, source, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
@@ -39,11 +52,12 @@ def main() -> None:
     from toporlogy.cad.adjacency import _by_kernel, _places
     from toporlogy.cad.files import read_cad
     from toporlogy.cad.model import ANALYTIC
-    from toporlogy.fem.mesh import locate
+    from toporlogy.fem.mesh import cad, files, locate
     from toporlogy.workflow.meshing import mesh_part
-    fit0, loc0 = old(source, "cad/fitting"), old(source, "fem/mesh/locate")
+    fit0, loc0, files0, cad0 = (old(source, k) for k in ("cad/fitting", "fem/mesh/locate", "fem/mesh/files", "fem/mesh/cad"))
     faces: dict = {"faces": 0, "before": 0.0, "after": 0.0, "kinds": {}, "different kinds": 0, "largest difference": 0.0}
     cells: list = []
+    meshes: list = []
     rng = np.random.default_rng(15)
     for n, name in picked(40):
         a = read_cad(library / name)
@@ -88,8 +102,13 @@ def main() -> None:
                           "other cells": int((q.cell != r.cell).sum()), "other states": int((q.status != r.status).sum()),
                           "other hits": int((q.n_hits != r.n_hits).sum()), "largest difference": float(np.abs(q.xi[both] - r.xi[both]).max())})
             print(cells[-1], flush=True)
+            with tempfile.TemporaryDirectory() as d:
+                files.write_mesh(Path(d) / "part.msh", m)
+                (before, one), (after, other) = (read_and_seen(a, b, Path(d) / "part.msh") for a, b in ((files0, cad0), (files, cad)))
+            meshes.append({"part": name, "faces": len(part.faces), "cells": m.n_cells, "before": before, "after": after, "same": one == other})
+            print(meshes[-1], flush=True)
     print(faces, flush=True)
-    out.write_text(json.dumps({"forms": faces, "points": cells}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    out.write_text(json.dumps({"forms": faces, "points": cells, "meshes": meshes}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -12,7 +12,15 @@ from toporlogy.core.drawing import Outline, path, polygon
 from toporlogy.fem.mesh import ElasticProblem, box, rectangle
 from toporlogy.fem.mesh.model import Elastic, ElasticModel
 from toporlogy.fem.mesh.planar import mesh_outline
-from toporlogy.fem.mesh.recovery import adapt, estimate_error, goal_error, recover_stress, refined_sizes, von_mises_of
+from toporlogy.fem.mesh.recovery import (
+    adapt,
+    estimate_error,
+    goal_error,
+    recover_stress,
+    recover_stresses,
+    refined_sizes,
+    von_mises_of,
+)
 from toporlogy.fem.mesh.solid import extrude
 from toporlogy.fem.mesh.stuffing import tetrahedra
 from toporlogy.geometry import Ball, Box, Cylinder, HalfSpace
@@ -289,3 +297,18 @@ def test_an13_one_layer_of_cells(name, mesh, fine):
     e, s = energy(1)
     true = np.sqrt(1.0 - e / energy(fine)[0])
     assert 0.5 < estimate_error(s).relative / true < 1.5
+
+
+def test_all_cases_at_once():
+    """Several load cases share the polynomials of a patch; the stresses are those of the cases one by one."""
+    m = ElasticModel(box(4, 3, 2, 40.0, 20.0, 10.0, "T10"), Elastic(210e3, 0.3))
+    m.fix("left")
+    for i, c in enumerate("xyz"):
+        m.force("right", 100.0 * np.eye(3)[i], case=c)
+    s = m.solve()
+    both = recover_stresses(s)
+    assert list(both) == ["x", "y", "z"] and list(recover_stresses(s, ["z"])) == ["z"]
+    for c, v in both.items():
+        one = recover_stress(s, c)
+        assert np.abs(v.cells - one.cells).max() <= 1e-13 * np.abs(one.cells).max()
+        assert abs(v.largest()[0] / one.largest()[0] - 1.0) < 1e-13

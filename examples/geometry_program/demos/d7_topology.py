@@ -122,7 +122,7 @@ def run(d: CadDemonstrator) -> None:
         there = [best.regions[q] for q in (*duty.regions, *(f"boss {i} -x" for i in (1, 2, 3))) if q in best.regions]
         d.put("exact faces off", max(max(q.turn, q.shift, q.radius) for q in there), "mm")
     with d.stage("mechanics of the final part"):
-        m = mechanics_of(best, duty, S["cells"])
+        m = mechanics_of(best, duty, S["cells"], ("stress", "frequency"))
         d.put("mass", best.part.volume * a["rho"] * 1e6, "g")
         d.put("compliance", m.total, "N mm")
         d.put("frequency", m.frequency or np.nan, "Hz")

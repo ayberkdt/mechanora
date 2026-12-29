@@ -79,3 +79,7 @@ Second run of the five problems from their starts, `docs/olcumler/GP_G11c_parcal
 PS4: the column weighs 1.7 % more than ϱLF/σ, and the buckling factor of the solid is 1.6 % below Euler's formula with the section of the solid. PS6: 122.77 against 122.18 MPa with cells of 7° everywhere, where one mesh had said 101.5; the corner gets its note.
 
 What the new judge changed: A ends with 74.9 g instead of 57.8 g and D with 388 g instead of what broke its limit by 19 %. The lottery came within 1 % of A, a problem with four dimensions and one limit. B is not limited by its loads at all: all rounds are used up while its walls run towards their lower bounds, so this problem says little about limits.
+
+## Added later
+
+PS7: a mesh with a flat cell as a start. The study refused designs whose cells are flatter than a mean ratio of 0.02, also when the mesh came like that from the mesher, and stopped with an error (demonstrator D1, 0.0145). The limit is half of the flattest cell of the first mesh now, 0.02 at most, and a step that no mesh can follow is taken back like any other. `PartStudy(solver="direct")` for parts of thin walls: 108 663 unknowns in 5.3 s instead of 19.1 s.

@@ -144,6 +144,12 @@ def test_ff6_beside_the_state_of_before() -> None:
     assert len(c) == 10 and all(q["other cells"] == q["other states"] == q["other hits"] == 0 and q["largest difference"] < 1e-9 for q in c)
 
 
+def test_ff7_meshes_read_beside_the_state_of_before() -> None:
+    m = json.loads((DOCS / "same_answers.json").read_text(encoding="utf-8"))["meshes"]
+    print("FF7", [(q["faces"], q["cells"], round(q["before"], 2), round(q["after"], 2)) for q in m])
+    assert len(m) == 10 and all(q["same"] for q in m) and sum(q["after"] for q in m) < 0.5 * sum(q["before"] for q in m)
+
+
 def _times(name: str) -> dict[str, Any]:
     return dict(json.loads((DOCS / name).read_text(encoding="utf-8")))
 

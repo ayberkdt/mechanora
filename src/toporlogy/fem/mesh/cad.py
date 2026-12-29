@@ -31,7 +31,7 @@ from toporlogy.fem.mesh.files import read_mesh
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.planar import MeshingError, TooManyCells
 from toporlogy.fem.mesh.quadrature import rule
-from toporlogy.fem.mesh.quality import cell_quality
+from toporlogy.fem.mesh.quality import sampled_detj
 from toporlogy.fem.mesh.reference import get
 
 __all__ = ["CadFace", "CadSolid", "FailedAt", "NoKernel", "SHAPES", "SheetMesh", "cad_mesh", "cad_sheet", "cad_solid",
@@ -250,15 +250,14 @@ def _write_sizes(path: Path, last: Mesh, h: np.ndarray, factor: float) -> None:
 def straightened(mesh: Mesh, rounds: int = 3) -> Mesh:
     """The mesh, with straight edges where curved ones turn a cell inside out; that may turn a neighbour, so this is
     done at most ``rounds`` times."""
-    q = cell_quality(mesh)
-    bad = np.flatnonzero(q.scaled_jacobian_min <= 0.0)
+    bad = np.flatnonzero(sampled_detj(mesh)[0].min(axis=1) <= 0.0)
     if len(bad) and mesh.element == "T10":
         X, ends = mesh.points.copy(), np.array(mesh.ref._edges)
         for _ in range(rounds):
             c = mesh.cells[bad]
             X[c[:, 4:]] = 0.5 * (X[c[:, ends[:, 0]]] + X[c[:, ends[:, 1]]])
             mesh = replace(mesh, points=X.copy())
-            bad = np.flatnonzero(cell_quality(mesh).scaled_jacobian_min <= 0.0)
+            bad = np.flatnonzero(sampled_detj(mesh)[0].min(axis=1) <= 0.0)
             if not len(bad):
                 break
     if len(bad):
@@ -270,8 +269,8 @@ def straightened(mesh: Mesh, rounds: int = 3) -> Mesh:
 
 def _areas(mesh: Mesh, facets: np.ndarray) -> np.ndarray:
     ref = get(mesh.ref.facet_element)
-    g = kn.facet_geometry(ref, mesh.points[mesh.facet_nodes(facets)], mesh.cell_centroids()[facets[:, 0]],
-                          2 * ref.degree + 2)
+    inside = mesh.points[mesh.cells[facets[:, 0], :mesh.ref.n_vertices]].mean(axis=1)
+    g = kn.facet_geometry(ref, mesh.points[mesh.facet_nodes(facets)], inside, 2 * ref.degree + 2)
     return np.asarray(g.dS.sum(axis=1))
 
 

@@ -154,13 +154,14 @@ def _assemble(raw: _Raw, scale: float) -> MeshFile:
     element = next(iter(kinds))
     notes = list(raw.notes)
     order = np.argsort(raw.nodes, kind="stable")
-    if (np.diff(raw.nodes[order]) == 0).any():
+    ordered = raw.nodes[order]
+    if (np.diff(ordered) == 0).any():
         raise MeshFileError("a node number is used twice")
 
     def index(numbers: np.ndarray) -> np.ndarray:
         """Row of ``raw.X`` for node numbers of the file."""
-        at = np.searchsorted(raw.nodes[order], numbers)
-        bad = (at >= len(order)) | (raw.nodes[order[np.minimum(at, len(order) - 1)]] != numbers)
+        at = np.searchsorted(ordered, numbers)
+        bad = (at >= len(order)) | (ordered[np.minimum(at, len(order) - 1)] != numbers)
         if bad.any():
             raise MeshFileError(f"an element or a set names node {int(np.asarray(numbers)[bad].flat[0])}, which the "
                                 "file does not hold")
@@ -320,19 +321,21 @@ def _facets(raw: _Raw, mesh: Mesh, dim: int, dims: list[int], index: Any, new: n
     pairs, keys = mesh._all_facets()
     nv = keys.shape[1]
     base = mesh.n_nodes + 1
-    code = keys @ base ** np.arange(nv) if base ** nv < 2 ** 62 else None
+    short = base ** nv < 2 ** 62                                                   # the nodes of a facet as one number
+    code = keys @ base ** np.arange(nv) if short else np.zeros(0, np.int64)
+    order = np.argsort(code, kind="stable") if short else np.arange(len(keys))
+    ordered = code[order] if short else code
+    table = {} if short else {tuple(r): i for i, r in reversed(list(enumerate(keys.tolist())))}
 
     def find(k: np.ndarray, name: str) -> np.ndarray:
         k = np.sort(k, axis=1)
-        if code is not None:
-            order = np.argsort(code, kind="stable")
+        if short:
             want = k @ base ** np.arange(nv)
-            at = np.minimum(np.searchsorted(code[order], want), len(code) - 1)
-            hit = (code[order[at]] == want) & (k >= 0).all(axis=1)
+            at = np.minimum(np.searchsorted(ordered, want), len(code) - 1)
+            hit = (ordered[at] == want) & (k >= 0).all(axis=1)
         else:
-            table = {tuple(r): i for i, r in reversed(list(enumerate(keys.tolist())))}
             at = np.array([table.get(tuple(r), -1) for r in k.tolist()])
-            hit, order = at >= 0, np.arange(len(keys))
+            hit = at >= 0
         if not hit.all():
             raise MeshFileError(f"{int((~hit).sum())} facet(s) of the group {name!r} are not a facet of any cell")
         return np.asarray(pairs[order[at]])

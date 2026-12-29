@@ -38,9 +38,11 @@ import numpy as np
 
 from toporlogy.cad.model import CadPart
 from toporlogy.cad.parameters import CadDesign, DesignHistory, Made
+from toporlogy.fem.mesh.history import StepRejected
 from toporlogy.fem.mesh.model import ElasticModel, ModelSolution
 from toporlogy.fem.mesh.planar import MeshingError
-from toporlogy.fem.mesh.recovery import recover_stress
+from toporlogy.fem.mesh.quality import cell_quality
+from toporlogy.fem.mesh.recovery import recover_stresses
 from toporlogy.fem.mesh.stability import buckling
 from toporlogy.optimization.local import Aggregated
 from toporlogy.optimization.responses import Compliance, Response
@@ -123,13 +125,15 @@ class PartStudy:
     neighbourhood (one and a half cells) says nothing about the stress, besides those that are held or loaded.
     ``margins``: the share of a limit that is kept free, for what the tolerances do. ``settled``: by how much the
     largest stress may still change with a finer mesh there; at most ``resolve`` such meshes are made. ``mesh``: a
-    mesher of one's own, called with the part, the size and the places with smaller cells."""
+    mesher of one's own, called with the part, the size and the places with smaller cells. ``solver``: as in
+    :meth:`~toporlogy.fem.mesh.model.ElasticModel.solve`; for parts of thin walls ``"direct"`` is two to four times as
+    fast as what ``"auto"`` takes above 100 000 unknowns."""
 
     def __init__(self, design: CadDesign, duty: Duty, size: float, limits: Mapping[str, float], finer: float = 0.6,
                  quiet: tuple[str, ...] = (), power: float = 12.0, element: str = "T10",
                  margins: Mapping[str, float] | None = None, settled: float = 0.02, resolve: int = 5,
-                 mesh: Callable[[CadPart, float, Places], PartMesh] | None = None, path: Path | None = None
-                 ) -> None:
+                 mesh: Callable[[CadPart, float, Places], PartMesh] | None = None, path: Path | None = None,
+                 solver: str = "auto") -> None:
         if not limits or set(limits) - set(LIMITS) or not all(v > 0.0 for v in limits.values()):
             raise ValueError(f"limits: positive numbers for some of {', '.join(LIMITS)}")
         if not 0.0 < finer <= 1.0:
@@ -144,7 +148,7 @@ class PartStudy:
                        else v * (1.0 - self.margins.get(k, 0.0)) for k, v in limits.items()}
         self.size, self.finer = float(size), float(finer)
         self.quiet, self.power = tuple(dict.fromkeys([*duty.regions, *quiet])), float(power)
-        self.settled, self.resolve = float(settled), int(resolve)
+        self.settled, self.resolve, self.solver = float(settled), int(resolve), solver
 
         def own(part: CadPart, h: float, around: Places) -> PartMesh:
             return mesh_part(part, h, element, around=around)
@@ -178,7 +182,7 @@ class PartStudy:
         """The largest von Mises stress of all cases away from the quiet regions, the places that have nine tenths of
         it and more, and half the size of the cells there."""
         at = self.cells_of_interest(pm, self.size)
-        vm = np.max([recover_stress(s, c).von_mises()[at] for c in self.duty.cases], axis=0)
+        vm = np.max([v.von_mises()[at] for v in recover_stresses(s).values()], axis=0)
         top = float(vm.max())
         high = vm >= 0.9 * top
         cells = pm.mesh.cells[at]
@@ -195,8 +199,9 @@ class PartStudy:
         places: tuple[tuple[np.ndarray, float], ...] = tuple(around)
         pm = self._mesh(part, h, places)
         m = self.model_of(pm)
-        first = float(m.modes(1)[0][0]) if "frequency" in self.limits else None        # one factorisation at a time
-        s = m.solve()
+        # one factorisation at a time
+        first = float(m.modes(1, method=self.solver)[0][0]) if "frequency" in self.limits else None
+        s = m.solve(self.solver)
         numbers: dict[str, float] = {}
         rho = np.array([q.rho for q in m.materials])[m.material_of]
         mass = float(rho @ m.problem.geom.dV.sum(axis=1))
@@ -214,7 +219,7 @@ class PartStudy:
             for k in range(self.resolve):
                 pm = self._mesh(part, h, (*places, there))
                 m = self.model_of(pm)
-                s = m.solve()
+                s = m.solve(self.solver)
                 m.forget()
                 new, where = self.peak(pm, s)
                 change, top = new / top - 1.0, new
@@ -244,8 +249,9 @@ class PartStudy:
         rho = np.array([q.rho for q in m.materials])[m.material_of]
         fixed = np.unique(np.concatenate([(3 * m.nodes(self._on(pm, r))[:, None] + np.arange(3)).ravel()
                                           for r in self.duty.held]))
+        flat = float(cell_quality(pm.mesh).mean_ratio_min.min())          # the mesh itself was good enough to be judged
         shape = ShapeModel(pm.mesh, m.problem.D, fixed, ways.fields, [lower[k] for k in names],
-                           [upper[k] for k in names], least_quality=0.02)
+                           [upper[k] for k in names], least_quality=min(0.02, 0.5 * flat))
         found: list[tuple[str, Response]] = []
         for k, limit in self.limits.items():
             if k == "stress":
@@ -316,7 +322,7 @@ class PartStudy:
                 seen = self.judge(trial.part(), around=now.around) if trial.ok else None
                 if not trial.ok:
                     reason = "; ".join(trial.why)
-            except (TopologyChanged, MeshingError, RuntimeError) as e:
+            except (TopologyChanged, MeshingError, RuntimeError, StepRejected) as e:
                 trial, seen, reason = best, None, f"{type(e).__name__}: {e}"
             good = seen is not None and (seen.mass < now.mass * (1.0 - 1e-6) and seen.worst <= 1.0 + slack
                                          or now.worst > 1.0 + slack and seen.worst < now.worst)

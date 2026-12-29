@@ -207,14 +207,16 @@ if __name__ == "__main__":
     if sys.argv[1] == "--one":
         print("@@" + json.dumps(one(int(sys.argv[2]))))
         sys.exit()
-    target, rows = Path(sys.argv[1]), []
+    target = Path(sys.argv[1])
+    rows = json.loads(target.read_text(encoding="utf-8"))["rows"] if target.is_file() else []                # a run that was stopped goes on
     start = int(sys.argv[3]) if len(sys.argv) > 3 else 0
-    for i in range(start, start + int(sys.argv[2])):
+    for i in range(start + len(rows), start + int(sys.argv[2])):
         r = subprocess.run([sys.executable, __file__, "--one", str(i)], capture_output=True, text=True, timeout=1500)
         line = next((x for x in r.stdout.splitlines() if x.startswith("@@")), None)
         if line is None:
-            raise SystemExit(f"frame {i}: {r.stderr[-1500:]}")
+            raise SystemExit(f"frame {i} ended with {r.returncode}: {r.stderr[-1500:]}")
         rows.append(json.loads(line[2:]))
+        target.write_text(json.dumps({"what": __doc__.splitlines()[0], "rows": rows}, indent=1) + "\n", encoding="utf-8")
         print(i, [round(100 * v, 1) for v in rows[-1]["true error"]], [round(100 * v, 1) for v in rows[-1]["predicted"]], rows[-1]["seconds"], flush=True)
     result = {"what": __doc__.splitlines()[0], "by the shares of the cheap model (H1)": judge(rows, "predicted"),
               "from the forces of the cheap model (H2)": judge(rows, "predicted from the forces"), "rows": rows}

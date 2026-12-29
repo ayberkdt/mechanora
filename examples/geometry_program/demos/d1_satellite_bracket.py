@@ -146,7 +146,7 @@ def run(d: CadDemonstrator) -> None:
         d.put("ribs", len(found.of("rib")))
         d.kept["features"] = {k: int(v) for k, v in found.count.items()}
     own = duty(P, part)
-    study = PartStudy(design, own, S["cells"], {"stress": a["yield"] / P["factor"], "compliance": P["compliance"]}, finer=S["finer"])
+    study = PartStudy(design, own, S["cells"], {"stress": a["yield"] / P["factor"], "compliance": P["compliance"]}, finer=S["finer"], solver="direct")
     with d.stage("the first part"):
         first = study.judge(part)
         d.put("first mass", first.mass * 1e6, "g")

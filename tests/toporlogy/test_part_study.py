@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 import math
+from dataclasses import replace
 from typing import Any
 
+import numpy as np
 import pytest
 
 from _cad_samples import cad_test, here
@@ -94,6 +96,39 @@ def test_ps1_again_from_the_start() -> None:
     print("PS1 again", r.values, r.checked.used, r.checked.mass, other)
     assert r.checked.worst <= 1.001 and other["stress"] <= 1.03 and other["buckling"] <= 1.02
     assert r.checked.mass < 0.8 * r.history.rows[0]["results"]["mass"]
+
+
+@cad_test
+def test_ps7_a_flat_cell_in_the_first_mesh() -> None:
+    """A mesh that was good enough to be judged is good enough to start from. The mesh of demonstrator D1 had a cell with a mean ratio of
+    0.0145, and the study stopped with an error before its first step."""
+    here("gmsh")
+    from toporlogy.fem.mesh.quality import cell_quality
+    from toporlogy.workflow.meshing import PartMesh, mesh_part
+    from toporlogy.workflow.reshape import Duty
+    seen = []
+
+    def flattened(p: Any, h: float, around: Any) -> PartMesh:
+        pm = mesh_part(p, h, around=around)
+        m, X = pm.mesh, pm.mesh.points
+        corners, ends = m.cells[:, :4], np.array(m.ref._edges)
+        for v in np.setdiff1d(corners, m.boundary_nodes()):
+            for c in np.flatnonzero((corners == v).any(axis=1)):
+                Y, g = X.copy(), X[np.setdiff1d(corners[c], v)].mean(axis=0)
+                Y[v] = g + 1e-3 * (X[v] - g)
+                on = m.cells[(corners == v).any(axis=1)]
+                Y[on[:, 4:]] = 0.5 * (Y[on[:, ends[:, 0]]] + Y[on[:, ends[:, 1]]])
+                q = cell_quality(replace(m, points=Y))
+                if not len(q.inverted) and q.mean_ratio_min.min() > 1e-3:
+                    seen.append(float(q.mean_ratio_min.min()))
+                    return replace(pm, mesh=replace(m, points=Y))
+        raise AssertionError("no cell could be made flat")
+    d = DESIGNS["bracket"]
+    s = PartStudy(d, Duty(("bolts",), {"down": (("bore", (0.0, 0.0, -300.0)),)}, ALU), 9.0, {"compliance": 1.0}, mesh=flattened)
+    s = PartStudy(d, s.duty, 9.0, {"compliance": 1.2 * s.judge(d.make().part()).numbers["compliance"]}, mesh=flattened)
+    r = s.run(rounds=2, inner=3)
+    print("PS7", min(seen), r.values, r.checked.used, [(w["results"]["round"], w["results"]["taken"], w["results"]["reason"]) for w in r.history.rows])
+    assert max(seen) < 0.02 and r.checked.worst <= 1.001 and r.checked.mass < r.history.rows[0]["results"]["mass"]
 
 
 def test_ps_limits_are_checked() -> None:

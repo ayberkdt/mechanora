@@ -24,7 +24,7 @@ place, instead of a number that means nothing.
 """
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -41,7 +41,8 @@ from toporlogy.fem.mesh.reference import get
 from toporlogy.references import cite
 
 __all__ = ["Adapted", "AdaptStep", "ErrorEstimate", "RecoveredStress", "adapt", "estimate_error", "goal_error",
-           "cell_size", "local_spread", "recover_stress", "refined_sizes", "smooth_field", "von_mises_of"]
+           "cell_size", "local_spread", "recover_stress", "recover_stresses", "refined_sizes", "smooth_field",
+           "von_mises_of"]
 
 # degree of the rule whose points are the good ones for the stresses of an element
 _SAMPLES = {"T3": 1, "T6": 2, "T7": 2, "Q4": 1, "Q9": 3, "T4": 1, "T10": 2, "T11": 2, "H8": 1}
@@ -129,6 +130,19 @@ def recover_stress(solution: ModelSolution, case: str | None = None) -> Recovere
     if m.dim == 2 and m.plane == "strain":
         across, v = v[..., 2], v[..., [0, 1, 3]]
     return RecoveredStress(m.mesh, v, m.plane, nu, across)
+
+
+def recover_stresses(solution: ModelSolution, cases: Sequence[str] | None = None) -> dict[str, RecoveredStress]:
+    """The smooth stresses of several load cases, all of them if nothing is given. The polynomials of a patch are fitted
+    for all cases at once, so that ten cases take little longer than one."""
+    m = solution.model
+    names = list(solution.names if cases is None else cases)
+    if m.problem.thin is not None or m.dim == 2 or len(names) < 2:
+        return {c: recover_stress(solution, c) for c in names}
+    s = np.concatenate([solution.full_stress(c, _SAMPLES[m.mesh.element]) for c in names], axis=2)
+    v, k = _recover(m.mesh, s, m.material_of), s.shape[2] // len(names)
+    nu = np.array([a.nu for a in m.materials])[m.material_of]
+    return {c: RecoveredStress(m.mesh, v[..., i * k:(i + 1) * k], m.plane, nu) for i, c in enumerate(names)}
 
 
 def _beside_thin(solution: ModelSolution, case: str | None) -> np.ndarray:
@@ -263,21 +277,18 @@ def _fit(P: sp.csr_matrix, X: np.ndarray, s: np.ndarray, centre: np.ndarray, e: 
     row = np.repeat(np.arange(n), np.diff(P.indptr))
     r = X[P.indices] - centre[row][:, None]                                           # (pairs, points, dim)
     d = np.linalg.norm(r, axis=2)
-    h = np.zeros(n)
-    np.maximum.at(h, row, d.max(axis=1))
-    h = np.maximum(h, 1e-300)
+    h = np.maximum(np.maximum.reduceat(d.max(axis=1), P.indptr[:-1]), 1e-300)
     # axes in which the points spread equally in all directions: one layer of cells is a long, thin patch
     count = np.bincount(row, minlength=n) * nq
-    C = np.zeros((n, r.shape[2], r.shape[2]))
-    np.add.at(C, row, np.einsum("pqi,pqj->pij", r, r))
+    first = P.indptr[:-1]                                                             # every patch has a cell at least
+    C = np.add.reduceat(np.einsum("pqi,pqj->pij", r, r), first)
     lam, Q = np.linalg.eigh(C / np.maximum(count, 1)[:, None, None])
     lam = np.maximum(lam, 1e-8 * np.maximum(lam[:, -1:], 1e-300))
     T = Q / (2.0 * np.sqrt(lam))[:, None, :]
     M = _monomials(np.einsum("pqi,pij->pqj", r, T[row]), e)
     W = M * np.exp(-(near * d / h[row][:, None]) ** 2)[..., None]
-    A, b = np.zeros((n, len(e), len(e))), np.zeros((n, len(e), s.shape[2]))
-    np.add.at(A, row, np.einsum("pqa,pqb->pab", W, M))
-    np.add.at(b, row, np.einsum("pqa,pqk->pak", W, s[P.indices]))
+    A = np.add.reduceat(np.einsum("pqa,pqb->pab", W, M), first)
+    b = np.add.reduceat(np.einsum("pqa,pqk->pak", W, s[P.indices]), first)
     w = np.linalg.eigvalsh(A)
     good = (count >= len(e) + (len(e) > 1)) & (w[:, 0] > 1e-5 * w[:, -1])
     c = np.zeros_like(b)

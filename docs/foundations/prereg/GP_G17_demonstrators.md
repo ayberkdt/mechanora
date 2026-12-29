@@ -55,6 +55,8 @@ Verdicts of the last reduced runs before this commit:
 
 D1 has run in all its stages, the last one (CalculiX) apart from the others after the repair of the mesh; D7 up to its corrected solid. Both run once more at the reduced size before their full one. Should that change their targets or sizes, it is said below and committed before the full run.
 
+Changed after that commit and before the first run of the full size of D1 and D7; no target and no full size was touched. The reduced D1 takes four rounds of four steps instead of one of three, since one round ends a third above the limit of the compliance; D1 solves with factors instead of iterations, which takes a third of the time in its thin walls. Its study stopped with an error where the first mesh had one flat cell (mean ratio 0.0145): a mesh that was good enough to be judged is good enough to start from now (PS7 in `test_part_study.py`). D7 leaves out the buckling factor that no target asks for: it took more than 4 GB.
+
 ## Checks
 
 | ID | Check | Limit | Reason |

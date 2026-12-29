@@ -1,8 +1,8 @@
-# GP_G15b — The two slowest steps made faster
+# GP_G15b — The slowest steps made faster
 
 ## Need
 
-GP_G15a: finding the form of free surfaces, and looking for the cells that hold points.
+GP_G15a: finding the form of free surfaces, and looking for the cells that hold points. Added before the first run that counts: reading the mesh of a part with hundreds of faces, found while the topology-optimized arm of GP_G17 was calculated.
 
 ## Method
 
@@ -10,9 +10,11 @@ GP_G15a: finding the form of free surfaces, and looking for the cells that hold 
 
 **Cells that hold points** (`fem.mesh.locate`): a simplex is flat or deviates from the flat one through its corners by no more than B = Λ max|δ|, with δ the ways of its other nodes and Λ the largest sum of their shape functions. Flat cells are done with one product; a curved cell is dropped if one coordinate of the flat one falls short by more than B |∇λ|, which is a bound and no guess; Newton's method is left for the few others. Pairs come from the kernel of SciPy without lists, points in groups of 40 000, so the memory does not grow with their number.
 
+**Meshes with a set for every face** (`fem.mesh.files`, `fem.mesh.cad`): the facets of all cells were sorted, and the middles of all cells were calculated, once for every face of the part. Both are done once now, or only for the cells beside the face. Whether a cell is folded is asked of the determinants alone and not of its condition number, too.
+
 ## Known before this commit
 
-Trials: 157 spline faces of foreign parts, the same kinds, radii equal to 6e-12 of the size, 29.7 s and 1.6 s. Points in 27 meshes of nine kinds of cells: the same cells, states and numbers of hits, coordinates equal to 1.5e-15. The end stop: carrying took 0.96 s instead of 15.5 s and 12 MB instead of 760 MB.
+Trials: 157 spline faces of foreign parts, the same kinds, radii equal to 6e-12 of the size, 29.7 s and 1.6 s. Points in 27 meshes of nine kinds of cells: the same cells, states and numbers of hits, coordinates equal to 1.5e-15. The end stop: carrying took 0.96 s instead of 15.5 s and 12 MB instead of 760 MB. A rebuilt part of 945 faces in 59 973 cells: 56.0 s and 12.8 s for the whole mesh, 6.7 s of it in gmsh, with the same nodes, cells and sets.
 
 ## Checks
 
@@ -23,6 +25,7 @@ Trials: 157 spline faces of foreign parts, the same kinds, radii equal to 6e-12 
 | FF3 | Λ for T6, T7, T10, T11 against a search from 10 000 random points; the true deviation of random curved cells against B | never above | a bound |
 | FF4 | points made by x(ξ) in random cells of nine kinds, straight and curved: their cell and ξ; points outside: none | the cell or one that shares the place; 1e-10; none | inverse of the map |
 | FF5 | 200 000 points in one call: largest memory that Python holds during it | below 200 MB | the points are taken in groups |
+| FF7 | the old and the new way to read a mesh and to look it over, on the ten meshes of FF6 | the same nodes, cells, sets and areas, bit for bit; less than half of the time altogether | nothing but the order of the work has changed |
 | FF6 | old and new module side by side on 100 spline faces of foreign parts and on meshes of ten foreign parts (`examples/geometry_program/same_answers.py`) | same kinds and cells; 1e-9; factor of time reported with both states named | the accept of G15.2 |
 
 ## Falsifiers
