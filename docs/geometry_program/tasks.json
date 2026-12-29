@@ -1431,14 +1431,38 @@
    "do": "A size field from curvature, walls, gaps and features of a B-rep",
    "accept": "At least the asked number of cells through every thin wall; same error with fewer unknowns than a uniform mesh, with the numbers",
    "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "decision": "PARTIAL",
+   "record": [
+    "GP_G7c_sizes"
+   ],
+   "code": [
+    "cad/nearness.py:near_faces",
+    "workflow/meshing.py:size_plan",
+    "workflow/meshing.py:mesh_with_layers",
+    "fem/mesh/splitting.py:split_edges"
+   ],
+   "tests": [
+    "test_workflow_sizes.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Sizes come from curvature, walls, narrow places between faces, grooves and ribs, each with a reason and a place; the asked number of layers is counted through every thin wall and reached by cutting edges, on six parts with two and three layers. For the stress in a narrow place uniform meshes need 21 to 105 times the unknowns. For the strain energy 1.7 to 1.9 times on one part and 0.99 on the other: that criterion is missed.",
+   "limits": [
+    "Strain energy of a plate with a bridge that hardly bends: as many unknowns as a uniform mesh",
+    "Layers by cutting edges have mean ratios down to 0.26",
+    "Sizes at contact faces and crack fronts are not derived from the drawing"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_workflow_sizes.py",
+     "what": "planted distances; volume, sets and quadratic fields under cutting; layers crossed by straight lines"
+    },
+    {
+     "level": 3,
+     "test": "test_workflow_sizes.py",
+     "what": "energy and stress against a fine solution, unknowns against uniform meshes"
+    }
+   ]
   },
   {
    "id": "G7.3",

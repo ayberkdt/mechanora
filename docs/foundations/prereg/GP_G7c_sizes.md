@@ -42,3 +42,18 @@ That the number of layers is reached and that sizes from the geometry pay on par
 
 - **SZ1**: all distances were right; for one slot of sixty the way through empty space was taken for material. The two nearest points lay at the end of the slot, so that the middle between them is on a surface. The way is now judged by the normal at its ends. Behind this the test hid a wrong expectation of its own: the plane faces of a hub end at the rim of its bore, and are as near to the shaft as the bore is.
 - **SZ4** (`GP_G7c_ilk_kosu_SZ4.txt`): one of eight gains is 0.99. In the plate with two holes the narrow bridge hardly matters for the energy, and the planned mesh has the energy error of a uniform one with as many unknowns. **This stays missed** (strict expected failure). All others are above 1, those of the stress in the narrow place 21 to 105.
+
+## Result
+
+**Second run (`docs/olcumler/GP_G7c_ikinci_kosu.txt`): 21 passed, 1 strict expected failure.**
+
+| part, quantity | planned mesh: unknowns, error | uniform meshes need so many times the unknowns |
+|---|---|---|
+| hole near an edge, energy | 18 711, 1.9e-3 and 63 603, 6.0e-4 | 1.9 and 1.7 |
+| hole near an edge, stress in the bridge | the same meshes, 2.6e-2 and 3.9e-3 | 21 and 105 |
+| two holes, energy | 18 327, 2.3e-3 and 58 554, 6.0e-4 | 0.99 and 1.02 (**limit missed**) |
+| two holes, stress in the bridge | the same meshes, 3.0e-3 and 1.2e-3 | 30 and 30 |
+
+Where the planned mesh is better than the finest uniform one, the gain is read off a straight line in logarithms, that is, extrapolated: all four gains for the stress are estimates of this kind.
+
+**Not shown**: that the sizes are the best ones. For the energy of a part whose narrow places do not matter they are not.
