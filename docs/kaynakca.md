@@ -2,11 +2,11 @@
 
 Bu sayfa `python -m toporlogy.configuration.bibliography --write docs` ile yazılır, elle değiştirilmez.
 
-Kütüphanenin andığı 290 kaynak var. Bunların 5 tanesi baştan sona, 20 tanesi bölüm bölüm okundu; 19 tanesinin yalnız özeti görüldü. 185 tanesi okunmadı, 61 tanesi için ise okunup okunmadığı yazılmamış.
+Kütüphanenin andığı 291 kaynak var. Bunların 5 tanesi baştan sona, 20 tanesi bölüm bölüm okundu; 19 tanesinin yalnız özeti görüldü. 186 tanesi okunmadı, 61 tanesi için ise okunup okunmadığı yazılmamış.
 
 **Okunmamış bir kaynak denklemin dayanağı değildir.** Fikrin kime ait olduğunu söyler; denklem kütüphanede yeniden türetilmiş ya da bağımsız bir sonuçla denenmiştir. Bir kaynağı okuduğunda `src/toporlogy/references/` altındaki kaydında `read` alanını değiştir.
 
-Kaynakların 116 tanesinin DOI'si var. DOI'lerin doğruluğu bir kayıtla karşılaştırılmadı: ağ erişimi olan bir bilgisayarda `ykn refs verify --online --cache .science/refs` bunu yapar, CI da haftada bir çalıştırır (`.github/workflows/sources.yml`). Aynı kayıtlar BibTeX olarak [kaynakca.bib](kaynakca.bib) dosyasında.
+Kaynakların 117 tanesinin DOI'si var. DOI'lerin doğruluğu bir kayıtla karşılaştırılmadı: ağ erişimi olan bir bilgisayarda `ykn refs verify --online --cache .science/refs` bunu yapar, CI da haftada bir çalıştırır (`.github/workflows/sources.yml`). Aynı kayıtlar BibTeX olarak [kaynakca.bib](kaynakca.bib) dosyasında.
 
 | Kaynak | Okunma | Kullanıldığı yer |
 |:---|:---|:---|
@@ -103,6 +103,7 @@ Kaynakların 116 tanesinin DOI'si var. DOI'lerin doğruluğu bir kayıtla karş�
 | **forman_kearney_1967**: R. G. Forman, V. E. Kearney, R. M. Engle (1967). Numerical analysis of crack propagation in cyclic-loaded structures. Journal of Basic Engineering 89(3). | okunup okunmadığı yazılmamış | `toporlogy.core.crack_growth.GrowthLaw` |
 | **friedman_kosmatka_1993**: Z. Friedman, J. B. Kosmatka (1993). An improved two-node Timoshenko beam finite element. Computers & Structures 47(3):473-481. doi:10.1016/0045-7949(93)90243-7.<br>mass and loads from the displacements that belong to the exact stiffness; only the abstract was read, fem.frame derives them from the section forces | yalnız özeti okundu | `toporlogy.fem.frame.Frame`; `src/toporlogy/configuration/catalog.py` |
 | **gangl_2026**: P. Gangl, B. Keith, D. Kim, B. S. Lazarov, T. M. Surowiec (2026). The SiMPL method for density-based multi-material topology optimization. arXiv:2605.11994. <https://arxiv.org/abs/2605.11994>.<br>recursive multi-phase SIMP E^(j) = E^(j-1)[1 - (eta_j/S_j)^p] + E_j (eta_j/S_j)^p (Sec. 6.1); HTML v2 read by a sub-agent on 25 Nov 2026 (docs/olcumler/cok_malzeme.md) | bölümleri okundu | `toporlogy.design.phases.MultiPhaseSIMP`; `docs/olcumler/cok_malzeme.md` |
+| **gendre_2009**: L. Gendre, O. Allix, P. Gosselet, F. Comte (2009). Non-intrusive and exact global/local techniques for structural problems with local plasticity. Computational Mechanics 44(2):233-245. doi:10.1007/s00466-009-0372-9.<br>a coarse model of the whole and a fine one of a piece that exchange displacements and the forces that are left over; from memory, the one step that is used is derived in workflow/details.py | okunmadı | `toporlogy.workflow.details.worth` |
 | **george_1973**: A. George (1973). Nested dissection of a regular finite element mesh. SIAM J. Numer. Anal. 10(2):345-363. doi:10.1137/0710032.<br>geometric nested dissection on grids (solvers.ordering); details from memory, not checked | okunmadı | `toporlogy.solvers.ordering.mesh_dissection`; `toporlogy.solvers.ordering.nested_dissection_nodes`; `claim mesh_factorisation`; `src/toporlogy/configuration/claims.py` |
 | **gersborg_hansen_2005**: A. Gersborg-Hansen, O. Sigmund, R. B. Haber (2005). Topology optimization of channel flow problems. Structural and Multidisciplinary Optimization 30(3):181-192. doi:10.1007/s00158-004-0508-7.<br>Navier-Stokes extension, as cited in alexandersen_2022; record only, text not read | okunmadı | `src/toporlogy/fem/flow.py` |
 | **gibson_ashby_1997**: L. J. Gibson, M. F. Ashby (1997). Cellular Solids: Structure and Properties. 2nd ed. Cambridge University Press.<br>power laws of relative density; memory, not confirmed | okunmadı | `toporlogy.core.lattice.LatticeLaw.fit` |

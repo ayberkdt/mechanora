@@ -7557,7 +7557,7 @@
    "class": "NoKernel"
   },
   "SHAPES": "<tuple>",
-  "cad_mesh": "cad_mesh(source,size,element,factor,near,growth,arc,sizes,last,most,wait)",
+  "cad_mesh": "cad_mesh(source,size,element,factor,near,growth,around,arc,sizes,last,most,wait)",
   "cad_solid": "cad_solid(source,factor,wait)"
  },
  "toporlogy.fem.mesh.cad_worker": {
@@ -14310,8 +14310,13 @@
    ],
    "class": "BucklingOf"
   },
+  "DetailBlock": {
+   "attrs": [],
+   "class": "DetailBlock"
+  },
   "DetailWorth": {
    "attrs": [
+    "doubt",
     "small",
     "why_not"
    ],
@@ -14321,12 +14326,8 @@
    "attrs": [],
    "class": "ModeOf"
   },
-  "Patch": {
-   "attrs": [],
-   "class": "Patch"
-  },
+  "block_of": "block_of(found,bare,feature,reach)",
   "detail_budget": "detail_budget(solution,goal,details,others)",
-  "patch_of": "patch_of(found,feature,reach)",
   "worth": "worth(found,bare,solution,goals,features,reach,cells,case)"
  },
  "toporlogy.workflow.meshing": {
@@ -14341,7 +14342,8 @@
    "class": "SizeRule"
   },
   "field_at": "field_at(mesh,nodal,points,slack)",
-  "mesh_part": "mesh_part(part,size,element,plan,growth,arc,most,wait)",
-  "size_plan": "size_plan(found,size,cells,through,smallest,walls)"
+  "mesh_part": "mesh_part(part,size,element,plan,growth,arc,most,wait,around)",
+  "size_plan": "size_plan(found,size,cells,through,smallest,walls)",
+  "weights_at": "weights_at(mesh,points,slack)"
  }
 }

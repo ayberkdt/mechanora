@@ -33,6 +33,7 @@ from typing import Any
 import numpy as np
 
 from toporlogy.cad.assembly import CadAssembly, CadNode
+from toporlogy.cad.freecad_studies import WORKBENCH
 from toporlogy.cad.fcstd import FcDocument, look_into
 from toporlogy.cad.files import CadSource, write_cad
 from toporlogy.cad.kernel import brep_shape, cad_kernel
@@ -187,8 +188,10 @@ class FreeCadDocument:
 
 def _checked(path: str | Path, allow_code: bool) -> FcDocument:
     look = look_into(path)
-    if not look.safe and not allow_code:
-        why = [*look.runs_code[:4], *(f"it opens {f}" for f in look.other_files[:4])]
+    # the objects of our own workbench hold numbers and links; without addons FreeCAD does not even find their class
+    code = [s for s in look.runs_code if not s.endswith(f" {WORKBENCH}")]
+    if (code or look.other_files) and not allow_code:
+        why = [*code[:4], *(f"it opens {f}" for f in look.other_files[:4])]
         raise FreeCadError(f"{Path(path).name} was not opened: " + "; ".join(why)
                            + ". If you trust it: allow_code=True", "refused")
     return look

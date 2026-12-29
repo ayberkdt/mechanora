@@ -54,3 +54,28 @@ A volume from the text that differs from the kernel's on a sound part. A face in
 ## What the tests can show
 
 RT1 and RT2 use the same kernel as the writer (gmsh the same version, FreeCAD an older one). They show that our files are complete and that other programs open them; they do not show that the kernel is right. FR4 and RT3 do, for the analytic surfaces.
+
+## Result
+
+**First run (`docs/olcumler/GP_G2_ilk_kosu.txt`): 103 passed, 3 failed.**
+
+* **FR2 missed**: the places of an assembly come back to 3.9e-12 mm at 103 mm, the limit was 1e-12 mm. The kernel writes directions with 12 to 13 digits. The test stays an expected failure; names, tree, colours and materials are as planted.
+* **RT1 missed for one of fourteen parts**: gmsh gives a ball made of rational splines 4.4e-4 less volume than it has. The kernel's plain integration does the same to the shape that we wrote (GP_G1); our own integration and the text agree with the closed form to 1e-13. An expected failure.
+* FD1: a wrong expectation of the test (the size of a cavity that comes out), mended.
+
+**Changed after the first run**, with the reason: a document that names entities it does not hold is refused as damaged (FR5 expected it to be read); FR8 and FR9 were added for numbers with a hundred digits, which stop the kernel's reader for ever, and for cut files; FD2 has a limit of patience for faces that look like threads. A fuzz of 120 damaged files hung the reader four times and killed the process seven times before, and never after with `read_cad(..., limit=)`, which reads in a process of its own.
+
+**RC1, 171 files of the FreeCAD library** (`docs/geometry_program/corpus.json`, `examples/geometry_program/foreign_parts.py`). The caller never crashed.
+
+| Outcome | Files |
+|---|---|
+| read, sound, meshed with the right area of every face | 118 |
+| read, but with faults that a mesh would inherit (solids that overlap, open or crossing faces) | 20 |
+| read and sound, but the mesh was refused: a small curved face lost more than 5 % of its area at a size of a fifteenth of the part, or more than 200 000 cells | 27 |
+| stopped after 240 s | 6 |
+
+169 of 171 arrived completely; of the two others the message says how many solids came as open faces. The volume by the text, without a kernel, could be had for 131 files: median difference 4.6e-14, largest 1.2e-06. **2 files are above the limit of 1e-6**, two sizes of one cylinder written by SolidWorks 2010 whose edges do not lie on their surfaces more exactly than that. The meshes have the volume to 1.3e-03 (median) and 3.4e-02 (largest).
+
+Before the present form two mistakes of ours were found by these files: the text measure of a housing was 8.8 % off, because its cavities are written with the opposite sense, and one file filled the memory.
+
+**What it does not do.** Six files need more than four minutes, nearly all of it in the search for faces that cross each other. Tolerances, notes and drawings of AP242 are counted and named, not read.

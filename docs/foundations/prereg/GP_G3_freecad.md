@@ -52,3 +52,13 @@ A value that is set and does not reach the shape. A document that starts a progr
 ## What the tests can show
 
 That the adapter works with FreeCAD 1.1.4 as it was built here (OpenCASCADE 7.6.3, Python 3.12), without FEM, BIM and CAM. Not that documents with scripted objects of addons work; those need the addons.
+
+## Result
+
+**First run (`docs/olcumler/GP_G3_ilk_kosu.txt`): 26 passed, 1 failed.** FP3: a division by zero in an expression gives an infinite number, which FreeCAD keeps without a word; the reader of parameters refused the document with a wrong message. Now the design is returned as failed with the reason, and the last sound one is named. All other lines within their limits: volumes, areas, centres and inertias of eleven documents by FreeCAD, by us and by closed forms to 1e-9; eight documents with four random sets of values each to 1e-9; the digest of the original never changed.
+
+FE10 (features of parts drawn by FreeCAD, in the record GP_G4_features) and AD5 (names against the drawing, GP_G3_identity) were added later as evidence by another program.
+
+**FS3, 120 foreign documents without FreeCAD** (`docs/geometry_program/corpus.json`): all were opened; 6867 objects; 46 documents hold scripted objects, which are named and not run; none links to another file; 2373 stored shapes with 6296 solids, 0 could not be read. 3 documents were stopped after 120 s while their shapes were measured. One document held a line of numbers with a hundred digits, on which the kernel's reader never ended; such numbers are shortened now.
+
+**What it does not do.** Only FreeCAD 1.1.4 was tried (built here with OpenCASCADE 7.6.3, without FEM, BIM and CAM); the release 26.3 was not. Scripted objects of addons work only with those addons.

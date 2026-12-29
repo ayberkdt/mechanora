@@ -33,17 +33,17 @@ The number of tests behind each task by level; the names are in `validation_matr
 | G1.2 Canonical topology: vertex, edge, wire, face, shell, solid | 1 | 1 |  |  |  |  | PASS |
 | G1.3 Measures and queries on exact geometry | 1 | 1 |  |  |  |  | PARTIAL |
 | G1.4 From exact to approximate, with the error | 1 | 1 |  |  |  |  | PASS |
-| G2.1 Reading STEP with assemblies, names, units and placements |  |  |  |  |  |  |  |
-| G2.2 Writing CAD and surface files |  |  |  |  |  |  |  |
-| G2.3 What is wrong with a file |  |  |  |  |  |  |  |
-| G2.4 Round trips and other readers |  |  |  |  |  |  |  |
-| G2.5 Files that others have drawn |  |  |  |  |  |  |  |
-| G3.1 FreeCAD without its window |  |  |  |  |  |  |  |
-| G3.2 Parameters of a FreeCAD document as design variables |  |  |  |  |  |  |  |
+| G2.1 Reading STEP with assemblies, names, units and placements | 1 | 1 |  |  |  |  | PASS |
+| G2.2 Writing CAD and surface files | 1 | 2 |  |  |  |  | PASS |
+| G2.3 What is wrong with a file | 1 | 1 |  |  |  |  | PASS |
+| G2.4 Round trips and other readers | 1 | 2 |  |  |  |  | PARTIAL |
+| G2.5 Files that others have drawn |  | 1 |  |  |  |  | PASS |
+| G3.1 FreeCAD without its window | 1 | 1 |  |  |  |  | PASS |
+| G3.2 Parameters of a FreeCAD document as design variables | 1 |  |  |  |  |  | PASS |
 | G3.3 Faces that are found again | 1 | 1 |  |  |  |  | PASS |
 | G3.4 A workbench in FreeCAD |  |  |  |  |  |  |  |
 | G3.5 Exchange in both directions |  |  |  |  |  |  |  |
-| G3.6 Looking into an FCStd file before opening it |  |  |  |  |  |  |  |
+| G3.6 Looking into an FCStd file before opening it |  | 2 |  |  |  |  | PASS |
 | G4.1 How faces meet | 2 | 1 |  |  |  |  | PASS |
 | G4.2 Holes, shafts and hollow sections | 2 | 1 |  |  |  |  | PASS |
 | G4.3 Fillets, chamfers, slots, pockets, bosses and ribs | 2 | 1 |  |  |  |  | PASS |

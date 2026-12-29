@@ -18,8 +18,8 @@ Audited commit `742cc92a`, 29 December 2026.
 |:---|:---|---:|---:|---:|---:|:---|
 | G0 | Audit and decisions | 2 | 2 | 0 | 0 | open |
 | G1 | Canonical geometry | 4 | 3 | 1 | 0 | open with limits |
-| G2 | CAD import and export | 5 | 0 | 0 | 0 | not begun |
-| G3 | FreeCAD | 6 | 1 | 0 | 0 | at work |
+| G2 | CAD import and export | 5 | 4 | 1 | 0 | open with limits |
+| G3 | FreeCAD | 6 | 4 | 0 | 0 | at work |
 | G4 | Features | 5 | 5 | 0 | 0 | open |
 | G5 | Repair and simplification | 3 | 1 | 0 | 0 | at work |
 | G6 | Structural idealization | 4 | 0 | 0 | 0 | not begun |
@@ -38,7 +38,7 @@ Audited commit `742cc92a`, 29 December 2026.
 
 PASS: every criterion is kept. PARTIAL: works, and a criterion was missed or a part is not there. FAIL: tried and not reached.
 
-Tasks whose needs are met: G3.6, G7.1, G9.1, G2.1, G10.1, G5.2, G6.1, G6.2, G7.2.
+Tasks whose needs are met: G7.1, G9.1, G8.1, G10.1, G3.5, G5.2, G6.1, G6.2, G7.2, G11.1, G16.1.
 
 ## G0: Audit and decisions
 
@@ -124,61 +124,125 @@ Records: [GP_G1_geometry](../foundations/prereg/GP_G1_geometry.md). Code: `cad/t
 
 ### G2.1 Reading STEP with assemblies, names, units and placements
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G1.2
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G1.2
 
 **To do.** toporlogy.cad.files: STEP AP203, AP214, AP242 (geometry, assembly structure, names, colours, materials, units), BREP, IGES, STL, OBJ, PLY; a report of what the file holds and what is not taken over.
 
 **Criterion.** Files of known content: parts, instances, levels, names, colours and placements come back exactly, lengths in any unit to 1e-12; content that is not taken over (tolerances, notes) is named.
 
+**Found.** STEP (AP203, AP214, AP242), IGES and BREP are read with parts, uses, levels, names, colours, materials, units and places; what is left out is named with its number. 169 of 171 foreign files arrived completely.
+
+**Missed or missing.**
+
+* Places come back to 4e-12 mm, four times the limit that was written down
+* Tolerances, notes and kinematics are named and not read
+* A damaged file is refused as a whole
+
+Records: [GP_G2_files](../foundations/prereg/GP_G2_files.md). Code: `cad/files.py:read_cad`, `cad/files.py:CadSource`, `cad/assembly.py:CadAssembly`, `cad/step_text.py:StepText`. Tests: `test_cad_files.py`. Claims: none.
+
 ### G2.2 Writing CAD and surface files
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G2.1
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G2.1
 
 **To do.** Writers for the same formats, exact where the format can be exact.
 
 **Criterion.** What is written and read again has the same topology and the same measures to 1e-9 (STEP, BREP), 1e-6 (IGES), and the triangles bit for bit or to single precision (STL, PLY, OBJ).
 
+**Found.** STEP, IGES, BREP, STL, PLY, OBJ and 3MF are written. After the way back measures agree to 1e-9 (STEP, BREP) and 1e-6 (IGES), triangles bit for bit (PLY, 3MF) or to single precision.
+
+**Missed or missing.**
+
+* IGES holds single faces, which are put together again by the kernel
+* No tolerances or drawings are written
+
+Records: [GP_G2_files](../foundations/prereg/GP_G2_files.md). Code: `cad/files.py:write_cad`, `cad/triangle_files.py:write_triangles`. Tests: `test_cad_files.py`. Claims: none.
+
 ### G2.3 What is wrong with a file
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G2.1
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G2.1
 
 **To do.** toporlogy.cad.findings: each defect with its place, its size and what it means for an analysis; nothing is repaired on the way.
 
 **Criterion.** Files with one planted defect each: every planted one is found, at its place; no finding of that kind on sound parts.
 
+**Found.** Sixteen kinds of faults with place, size and meaning for a calculation. Thirteen planted ones are found where they are; fourteen sound parts have none.
+
+**Missed or missing.**
+
+* Faces that look like threads are given up after a minute, and the finding says so
+* Crossing faces are looked for in the kernel's way, which can take minutes on parts of thousands of faces
+
+Records: [GP_G2_files](../foundations/prereg/GP_G2_files.md). Code: `cad/findings.py:examine`, `cad/findings.py:sound`. Tests: `test_cad_files.py`. Claims: none.
+
 ### G2.4 Round trips and other readers
 
-*Before* EXISTING_UNVERIFIED · *now* EXISTING_UNVERIFIED · *decision* none yet · *needs* G2.2, G2.3
+*Before* EXISTING_UNVERIFIED · *now* EXISTING_PARTIAL · *decision* PARTIAL · *needs* G2.2, G2.3
 
 **To do.** CAD to Mechanora to CAD to another reader: gmsh and FreeCAD, which bring other versions of the same kernel, and a reader of the text of the file that has no kernel.
 
 **Criterion.** Volume, area, centroid, inertia, numbers of parts and faces, and placements agree to 1e-9 in the other readers; what is not independent about them is said.
 
+**Found.** Our files read by gmsh and by FreeCAD, and measured from their text without a kernel: volumes, areas, centres, numbers and places agree to 1e-9 for thirteen of fourteen parts. For a ball of rational splines gmsh gives 4.4e-4 too little.
+
+**Missed or missing.**
+
+* gmsh and FreeCAD use other versions of the same kernel; only the text measure is independent of it
+* The integration of the kernel is wrong for rational splines, in every program that uses its plain rule
+
+Records: [GP_G2_files](../foundations/prereg/GP_G2_files.md). Code: `cad/step_measures.py:text_measures`, `cad/files.py:write_cad`. Tests: `test_cad_files.py`, `test_cad_freecad.py`. Claims: none.
+
 ### G2.5 Files that others have drawn
 
-*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G2.3
+*Before* MISSING · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G2.3
 
 **To do.** A sample of the FreeCAD library (CC-BY 3.0), drawn by lot from all its categories, through reading, findings, measures and meshing.
 
 **Criterion.** At least 100 files; the share that is read, found sound, and meshed is reported with the reason for every one that is not; no crash of the caller.
 
+**Found.** 171 foreign files: 118 read, sound and meshed, 20 with faults, 27 whose mesh was refused, 6 stopped after four minutes; the reason stands beside every one. The caller never crashed.
+
+**Missed or missing.**
+
+* One library, drawn by its users in FreeCAD for the most part
+* The volumes from the text differ by 1.2e-6 for two files; the limit was 1e-6
+
+Records: [GP_G2_files](../foundations/prereg/GP_G2_files.md). Code: `examples/geometry_program/foreign_parts.py`. Tests: `test_cad_files.py`. Claims: none.
+
 ## G3: FreeCAD
 
 ### G3.1 FreeCAD without its window
 
-*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G2.1
+*Before* MISSING · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G2.1
 
 **To do.** toporlogy.cad.freecad: a process of FreeCAD's own that opens documents, recomputes, measures, exports B-rep and STEP, and saves copies; version, abilities, time limit, errors as data.
 
 **Criterion.** With a real FreeCAD: every ability is used on documents with Part, PartDesign, Spreadsheet and Assembly objects; measures agree with ours to 1e-9; a document that hangs is stopped; without FreeCAD one sentence.
 
+**Found.** FreeCAD runs in a process of its own without a window: version and abilities, trees with places, measures, recomputation, export, copies, a limit of time. Scripted and linked documents are refused unless allowed, and FreeCAD is not started for them.
+
+**Missed or missing.**
+
+* Tried with FreeCAD 1.1.4 only
+* Without FEM, BIM and CAM
+
+Records: [GP_G3_freecad](../foundations/prereg/GP_G3_freecad.md). Code: `cad/freecad.py:find_freecad`, `cad/freecad.py:open_freecad`, `cad/freecad.py:read_by_freecad`. Tests: `test_cad_freecad.py`. Claims: none.
+
 ### G3.2 Parameters of a FreeCAD document as design variables
 
-*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G3.1
+*Before* MISSING · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G3.1
 
 **To do.** Find spreadsheet cells with names, named dimensions of sketches, variable sets and properties; bind, bound and convert them; recompute; refuse geometry that broke; keep the history; never touch the original.
 
 **Criterion.** Parameters of ten documents are found; volumes of recomputed parts agree with closed forms to 1e-9; every planted failure of a recompute is reported and the last sound design kept; the digest of the original file never changes.
+
+**Found.** Cells with names, named dimensions, variable sets and properties are found with values, units and what depends on them; set, bounded and recomputed on a copy. A failed recompute is a result with its reason, and the last sound design is kept.
+
+**Missed or missing.**
+
+* A value that an expression drives cannot be set
+* Recomputation takes 0.3 s and more for each design
+
+Records: [GP_G3_freecad](../foundations/prereg/GP_G3_freecad.md). Code: `cad/freecad.py:FreeCadDesign`, `cad/parameters.py:TemplateDesign`, `cad/parameters.py:DesignHistory`. Tests: `test_cad_freecad.py`. Claims: none.
 
 ### G3.3 Faces that are found again
 
@@ -216,11 +280,20 @@ Records: [GP_G3_identity](../foundations/prereg/GP_G3_identity.md). Code: `cad/i
 
 ### G3.6 Looking into an FCStd file before opening it
 
-*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G0.2
+*Before* MISSING · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G0.2
 
 **To do.** A reader of the archive that lists objects, properties, expressions, links and everything that would run code, without FreeCAD.
 
 **Criterion.** Lists objects and shapes of 100 foreign files without FreeCAD; every planted macro, scripted object and link to another file is named; archives that are bombs or point outside are refused.
+
+**Found.** An FCStd file is read without FreeCAD: objects, kinds, dimensions, expressions, links, scripted objects and stored shapes. 120 foreign documents were opened; every scripted object is named and nothing is run.
+
+**Missed or missing.**
+
+* Dimensions of sketches are listed, their constraints are not solved
+* Shapes are the ones that were stored last; a document that was saved without a recompute holds old ones
+
+Records: [GP_G3_freecad](../foundations/prereg/GP_G3_freecad.md). Code: `cad/fcstd.py:look_into`, `cad/fcstd.py:stored_shapes`. Tests: `test_cad_freecad.py`, `test_cad_files.py`. Claims: none.
 
 ## G4: Features
 

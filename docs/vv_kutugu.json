@@ -3452,6 +3452,20 @@
    "backend": "gmsh",
    "covers": "onarılan ve sadeleştirilen parçaların gmsh ile okunması ve ağa bölünmesi",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_freecad_workbench.py",
+   "site": "pytest.mark.skipif(_window() is None, reason=\"no FreeCAD with a window, or no Xvfb (xvfb-run)\")]",
+   "backend": "FreeCAD",
+   "covers": "çalışma tezgâhı: gerçek FreeCAD penceresinde çalışma kurma, çözme, durdurma, sonuç gösterme; belgeden çalışmayı FreeCAD olmadan okuma",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_freecad_workbench.py",
+   "site": "@pytest.mark.skipif(shutil.which(\"ccx\") is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX",
+   "covers": "tezgâhta kurulan çalışmanın bağımsız çözücüyle hesabı",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }

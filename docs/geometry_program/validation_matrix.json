@@ -99,10 +99,14 @@
   },
   "G2.1": {
    "title": "Reading STEP with assemblies, names, units and placements",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_cad_files.py: seven files of known content in four units and three schemas"
+    ],
+    "2": [
+     "test_cad_files.py: names, uses, places and numbers by the text of the file, without the kernel"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -111,10 +115,15 @@
   },
   "G2.2": {
    "title": "Writing CAD and surface files",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_cad_files.py: fourteen parts and an assembly against closed forms after the way back"
+    ],
+    "2": [
+     "test_cad_files.py: gmsh reads our STEP and BREP files",
+     "test_cad_freecad.py: FreeCAD with OpenCASCADE 7.6.3 reads them"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -123,10 +132,14 @@
   },
   "G2.3": {
    "title": "What is wrong with a file",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_cad_files.py: thirteen planted faults with known place and size; none on sound parts"
+    ],
+    "2": [
+     "test_cad_healing.py: repaired parts are read and meshed by gmsh"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -135,10 +148,15 @@
   },
   "G2.4": {
    "title": "Round trips and other readers",
-   "decision": null,
+   "decision": "PARTIAL",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_cad_files.py: measures from the text against closed forms, twelve parts to 1e-10"
+    ],
+    "2": [
+     "test_cad_files.py: gmsh",
+     "test_cad_freecad.py: FreeCAD 1.1.4"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -147,10 +165,12 @@
   },
   "G2.5": {
    "title": "Files that others have drawn",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
-    "2": [],
+    "2": [
+     "test_cad_files.py: 131 foreign parts measured with and without the kernel (docs/geometry_program/corpus.json)"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -159,10 +179,14 @@
   },
   "G3.1": {
    "title": "FreeCAD without its window",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_cad_freecad.py: eleven documents against closed forms"
+    ],
+    "2": [
+     "test_cad_freecad.py: the measures of FreeCAD's own kernel against ours to 1e-9"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -171,9 +195,11 @@
   },
   "G3.2": {
    "title": "Parameters of a FreeCAD document as design variables",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
+    "1": [
+     "test_cad_freecad.py: volumes of 32 random designs of eight documents against closed forms to 1e-9; seven planted failures"
+    ],
     "2": [],
     "3": [],
     "4": [],
@@ -223,10 +249,13 @@
   },
   "G3.6": {
    "title": "Looking into an FCStd file before opening it",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
-    "2": [],
+    "2": [
+     "test_cad_freecad.py: the look into eleven documents against what FreeCAD itself says",
+     "test_cad_files.py: 120 foreign documents (docs/geometry_program/corpus.json)"
+    ],
     "3": [],
     "4": [],
     "5": [],

@@ -13,6 +13,8 @@ programs; they are listed all the same, because they can read other documents.
 :func:`stored_shapes` hands out the shapes that are kept in the file, as they were when it was saved."""
 from __future__ import annotations
 
+import base64
+import json
 import re
 import zipfile
 from collections.abc import Iterator, Mapping
@@ -146,11 +148,19 @@ def _object(d: ElementTree.Element, kind: str) -> FcObject:
             continue
         if first.tag in _PLAIN and first.get("value") is not None:
             values[name] = _PLAIN[first.tag](first.get("value"))                                  # type: ignore[operator]
+            words = [e.get("value") for e in p.iterfind("CustomEnumList/Enum")]
+            if words and 0 <= values[name] < len(words):
+                values[name] = words[values[name]]
         elif first.tag == "LinkList":
             values[name] = tuple(x.get("value") for x in first)
+        elif first.tag == "LinkSubList":
+            values[name] = tuple((x.get("obj"), x.get("sub")) for x in first)
+        elif first.tag == "PropertyVector":
+            values[name] = tuple(float(first.get(f"value{c}", "nan")) for c in "XYZ")
         elif first.tag == "ExpressionEngine":
             expressions |= {str(x.get("path")): str(x.get("expression")) for x in first}
         elif first.tag == "Python":
+            values[name] = _state(first)
             if first.get("module") or first.get("class"):
                 script = f"{first.get('module')}.{first.get('class')}"
         elif first.tag == "Part" and name == "Shape":
@@ -163,6 +173,16 @@ def _object(d: ElementTree.Element, kind: str) -> FcObject:
             values[name] = first.get("uuid")
     return FcObject(d.get("name", ""), str(values.get("Label") or d.get("name", "")), kind, values, types, expressions,
                     script, shape or None, place)
+
+
+def _state(e: ElementTree.Element) -> str | None:
+    """What a scripted object has written down about itself, if it is a text. It is read as JSON and nothing else."""
+    try:
+        raw = e.get("value", "")
+        got = json.loads(base64.b64decode(raw, validate=True) if e.get("encoded") == "yes" else raw)
+    except (ValueError, UnicodeDecodeError):
+        return None
+    return got if isinstance(got, str) else None
 
 
 def _placement(e: ElementTree.Element) -> np.ndarray:

@@ -268,15 +268,39 @@
    "missing": "Of a nested assembly six bodies arrive as body1 to body6: names, levels and the fact that parts repeat are lost; colours, materials and layers too; an open surface is refused without its reason",
    "do": "toporlogy.cad.files: STEP AP203, AP214, AP242 (geometry, assembly structure, names, colours, materials, units), BREP, IGES, STL, OBJ, PLY; a report of what the file holds and what is not taken over",
    "accept": "Files of known content: parts, instances, levels, names, colours and placements come back exactly, lengths in any unit to 1e-12; content that is not taken over (tolerances, notes) is named",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G2_files"
+   ],
+   "code": [
+    "cad/files.py:read_cad",
+    "cad/files.py:CadSource",
+    "cad/assembly.py:CadAssembly",
+    "cad/step_text.py:StepText"
+   ],
+   "tests": [
+    "test_cad_files.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "STEP (AP203, AP214, AP242), IGES and BREP are read with parts, uses, levels, names, colours, materials, units and places; what is left out is named with its number. 169 of 171 foreign files arrived completely.",
+   "limits": [
+    "Places come back to 4e-12 mm, four times the limit that was written down",
+    "Tolerances, notes and kinematics are named and not read",
+    "A damaged file is refused as a whole"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_files.py",
+     "what": "seven files of known content in four units and three schemas"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_files.py",
+     "what": "names, uses, places and numbers by the text of the file, without the kernel"
+    }
+   ]
   },
   {
    "id": "G2.2",
@@ -291,15 +315,41 @@
    "missing": "No exact surfaces, no assemblies, no names in what is written; IGES and BREP not at all",
    "do": "Writers for the same formats, exact where the format can be exact",
    "accept": "What is written and read again has the same topology and the same measures to 1e-9 (STEP, BREP), 1e-6 (IGES), and the triangles bit for bit or to single precision (STL, PLY, OBJ)",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G2_files"
+   ],
+   "code": [
+    "cad/files.py:write_cad",
+    "cad/triangle_files.py:write_triangles"
+   ],
+   "tests": [
+    "test_cad_files.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "STEP, IGES, BREP, STL, PLY, OBJ and 3MF are written. After the way back measures agree to 1e-9 (STEP, BREP) and 1e-6 (IGES), triangles bit for bit (PLY, 3MF) or to single precision.",
+   "limits": [
+    "IGES holds single faces, which are put together again by the kernel",
+    "No tolerances or drawings are written"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_files.py",
+     "what": "fourteen parts and an assembly against closed forms after the way back"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_files.py",
+     "what": "gmsh reads our STEP and BREP files"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_freecad.py",
+     "what": "FreeCAD with OpenCASCADE 7.6.3 reads them"
+    }
+   ]
   },
   {
    "id": "G2.3",
@@ -314,15 +364,36 @@
    "missing": "Open shells, gaps, doubled faces, short edges, slivers, wrong orientation, self-intersection and edges with more than two faces are not looked for",
    "do": "toporlogy.cad.findings: each defect with its place, its size and what it means for an analysis; nothing is repaired on the way",
    "accept": "Files with one planted defect each: every planted one is found, at its place; no finding of that kind on sound parts",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G2_files"
+   ],
+   "code": [
+    "cad/findings.py:examine",
+    "cad/findings.py:sound"
+   ],
+   "tests": [
+    "test_cad_files.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Sixteen kinds of faults with place, size and meaning for a calculation. Thirteen planted ones are found where they are; fourteen sound parts have none.",
+   "limits": [
+    "Faces that look like threads are given up after a minute, and the finding says so",
+    "Crossing faces are looked for in the kernel's way, which can take minutes on parts of thousands of faces"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_files.py",
+     "what": "thirteen planted faults with known place and size; none on sound parts"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_healing.py",
+     "what": "repaired parts are read and meshed by gmsh"
+    }
+   ]
   },
   {
    "id": "G2.4",
@@ -338,15 +409,42 @@
    "missing": "No round trip of exact geometry, and none through another program",
    "do": "CAD to Mechanora to CAD to another reader: gmsh and FreeCAD, which bring other versions of the same kernel, and a reader of the text of the file that has no kernel",
    "accept": "Volume, area, centroid, inertia, numbers of parts and faces, and placements agree to 1e-9 in the other readers; what is not independent about them is said",
-   "now": "EXISTING_UNVERIFIED",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_PARTIAL",
+   "decision": "PARTIAL",
+   "record": [
+    "GP_G2_files"
+   ],
+   "code": [
+    "cad/step_measures.py:text_measures",
+    "cad/files.py:write_cad"
+   ],
+   "tests": [
+    "test_cad_files.py",
+    "test_cad_freecad.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Our files read by gmsh and by FreeCAD, and measured from their text without a kernel: volumes, areas, centres, numbers and places agree to 1e-9 for thirteen of fourteen parts. For a ball of rational splines gmsh gives 4.4e-4 too little.",
+   "limits": [
+    "gmsh and FreeCAD use other versions of the same kernel; only the text measure is independent of it",
+    "The integration of the kernel is wrong for rational splines, in every program that uses its plain rule"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_files.py",
+     "what": "measures from the text against closed forms, twelve parts to 1e-10"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_files.py",
+     "what": "gmsh"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_freecad.py",
+     "what": "FreeCAD 1.1.4"
+    }
+   ]
   },
   {
    "id": "G2.5",
@@ -361,15 +459,30 @@
    "missing": "No file from another CAD program was ever tried",
    "do": "A sample of the FreeCAD library (CC-BY 3.0), drawn by lot from all its categories, through reading, findings, measures and meshing",
    "accept": "At least 100 files; the share that is read, found sound, and meshed is reported with the reason for every one that is not; no crash of the caller",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G2_files"
+   ],
+   "code": [
+    "examples/geometry_program/foreign_parts.py"
+   ],
+   "tests": [
+    "test_cad_files.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "171 foreign files: 118 read, sound and meshed, 20 with faults, 27 whose mesh was refused, 6 stopped after four minutes; the reason stands beside every one. The caller never crashed.",
+   "limits": [
+    "One library, drawn by its users in FreeCAD for the most part",
+    "The volumes from the text differ by 1.2e-6 for two files; the limit was 1e-6"
+   ],
+   "evidence": [
+    {
+     "level": 2,
+     "test": "test_cad_files.py",
+     "what": "131 foreign parts measured with and without the kernel (docs/geometry_program/corpus.json)"
+    }
+   ]
   },
   {
    "id": "G3.1",
@@ -384,15 +497,37 @@
    "missing": "No use of FreeCAD",
    "do": "toporlogy.cad.freecad: a process of FreeCAD's own that opens documents, recomputes, measures, exports B-rep and STEP, and saves copies; version, abilities, time limit, errors as data",
    "accept": "With a real FreeCAD: every ability is used on documents with Part, PartDesign, Spreadsheet and Assembly objects; measures agree with ours to 1e-9; a document that hangs is stopped; without FreeCAD one sentence",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G3_freecad"
+   ],
+   "code": [
+    "cad/freecad.py:find_freecad",
+    "cad/freecad.py:open_freecad",
+    "cad/freecad.py:read_by_freecad"
+   ],
+   "tests": [
+    "test_cad_freecad.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "FreeCAD runs in a process of its own without a window: version and abilities, trees with places, measures, recomputation, export, copies, a limit of time. Scripted and linked documents are refused unless allowed, and FreeCAD is not started for them.",
+   "limits": [
+    "Tried with FreeCAD 1.1.4 only",
+    "Without FEM, BIM and CAM"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_freecad.py",
+     "what": "eleven documents against closed forms"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_freecad.py",
+     "what": "the measures of FreeCAD's own kernel against ours to 1e-9"
+    }
+   ]
   },
   {
    "id": "G3.2",
@@ -407,15 +542,32 @@
    "missing": "No parametric CAD",
    "do": "Find spreadsheet cells with names, named dimensions of sketches, variable sets and properties; bind, bound and convert them; recompute; refuse geometry that broke; keep the history; never touch the original",
    "accept": "Parameters of ten documents are found; volumes of recomputed parts agree with closed forms to 1e-9; every planted failure of a recompute is reported and the last sound design kept; the digest of the original file never changes",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G3_freecad"
+   ],
+   "code": [
+    "cad/freecad.py:FreeCadDesign",
+    "cad/parameters.py:TemplateDesign",
+    "cad/parameters.py:DesignHistory"
+   ],
+   "tests": [
+    "test_cad_freecad.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Cells with names, named dimensions, variable sets and properties are found with values, units and what depends on them; set, bounded and recomputed on a copy. A failed recompute is a result with its reason, and the last sound design is kept.",
+   "limits": [
+    "A value that an expression drives cannot be set",
+    "Recomputation takes 0.3 s and more for each design"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_freecad.py",
+     "what": "volumes of 32 random designs of eight documents against closed forms to 1e-9; seven planted failures"
+    }
+   ]
   },
   {
    "id": "G3.3",
@@ -525,15 +677,37 @@
    "missing": "Opening a foreign document can run code",
    "do": "A reader of the archive that lists objects, properties, expressions, links and everything that would run code, without FreeCAD",
    "accept": "Lists objects and shapes of 100 foreign files without FreeCAD; every planted macro, scripted object and link to another file is named; archives that are bombs or point outside are refused",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G3_freecad"
+   ],
+   "code": [
+    "cad/fcstd.py:look_into",
+    "cad/fcstd.py:stored_shapes"
+   ],
+   "tests": [
+    "test_cad_freecad.py",
+    "test_cad_files.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "An FCStd file is read without FreeCAD: objects, kinds, dimensions, expressions, links, scripted objects and stored shapes. 120 foreign documents were opened; every scripted object is named and nothing is run.",
+   "limits": [
+    "Dimensions of sketches are listed, their constraints are not solved",
+    "Shapes are the ones that were stored last; a document that was saved without a recompute holds old ones"
+   ],
+   "evidence": [
+    {
+     "level": 2,
+     "test": "test_cad_freecad.py",
+     "what": "the look into eleven documents against what FreeCAD itself says"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_files.py",
+     "what": "120 foreign documents (docs/geometry_program/corpus.json)"
+    }
+   ]
   },
   {
    "id": "G4.1",

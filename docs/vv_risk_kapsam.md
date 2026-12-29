@@ -4,12 +4,12 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 125/1574 | 8/80 | 2/21 | 16/198 | 95/1125 | 28/315 | 61/721 | 16/183 | 53/619 | 29/315 | 8/113 | — |
+| U unit / property | 126/1582 | 8/80 | 2/21 | 16/198 | 96/1133 | 28/315 | 61/721 | 16/183 | 53/619 | 29/315 | 8/113 | — |
 | MP material point | 77/967 | — | — | 11/163 | 44/499 | 5/93 | 26/303 | 10/155 | 13/184 | 6/88 | 4/55 | — |
 | EL element patch / quadrature | 45/595 | 3/43 | — | 3/32 | 54/716 | 5/98 | 8/101 | 4/48 | 17/287 | 14/236 | 3/40 | — |
 | AS assembly / BC / reactions | 76/1023 | 1/23 | 8/87 | 4/93 | 86/1152 | 16/224 | 13/208 | 4/87 | 25/429 | 18/324 | 1/20 | — |
-| AN analytical / MMS | 191/2436 | 5/69 | 1/11 | 18/284 | 195/2421 | 35/445 | 87/1043 | 27/349 | 90/1245 | 57/825 | 5/81 | 1/18 |
-| IS independent solver / implementation | 142/1805 | 3/35 | 2/24 | 9/159 | 138/1844 | 33/455 | 47/559 | 12/165 | 59/894 | 38/603 | 4/69 | 1/18 |
+| AN analytical / MMS | 192/2444 | 5/69 | 1/11 | 18/284 | 196/2429 | 35/445 | 87/1043 | 27/349 | 90/1245 | 57/825 | 5/81 | 1/18 |
+| IS independent solver / implementation | 143/1813 | 3/35 | 2/24 | 9/159 | 139/1852 | 33/455 | 47/559 | 12/165 | 59/894 | 38/603 | 4/69 | 1/18 |
 | OG optimization / KKT / gradient | 71/825 | 1/8 | 4/40 | 32/385 | 95/1038 | 12/144 | 103/1074 | 45/521 | 59/696 | 21/267 | 4/69 | 1/18 |
 | E2E end-to-end geometry | 67/872 | 10/96 | — | 12/140 | 79/1043 | 7/102 | 44/470 | 15/174 | 74/936 | 59/783 | 13/114 | 1/18 |
 | IC integration / compatibility | 76/953 | 5/82 | 5/40 | 18/197 | 84/1074 | 10/143 | 53/533 | 18/183 | 98/1166 | 61/764 | 5/57 | 2/29 |
@@ -441,6 +441,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_wet_structures.py`: AS, AN, IS, IC
 - `test_whole_plies.py`: U, AN, IS, IC, OG, E2E
 - `test_wings_as_a_design.py`: AN, OG, E2E
+- `test_workflow_details.py`: U, AN, IS
 - `test_wrong_files.py`: U, IC
 - `test_yaml_research_responses.py`: OG, IC
 - `test_ykn_contracts.py`: U, AN, E2E

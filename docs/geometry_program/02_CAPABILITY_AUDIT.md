@@ -64,10 +64,10 @@ Read in the code and tried on files. The class says how much of the item is ther
 
 | Class | Meaning | Before | Now |
 |:---|:---|---:|---:|
-| EXISTING_VERIFIED | there, with evidence that does not come from itself | 0 | 12 |
-| EXISTING_PARTIAL | part of it is there | 31 | 26 |
-| EXISTING_UNVERIFIED | there, without independent evidence | 1 | 1 |
-| MISSING | not there | 29 | 22 |
+| EXISTING_VERIFIED | there, with evidence that does not come from itself | 0 | 19 |
+| EXISTING_PARTIAL | part of it is there | 31 | 24 |
+| EXISTING_UNVERIFIED | there, without independent evidence | 1 | 0 |
+| MISSING | not there | 29 | 18 |
 | ARCHITECTURAL_LIMITATION | the present design cannot hold it | 1 | 1 |
 | RESEARCH_REQUIRED | nobody has a finished method | 10 | 10 |
 
@@ -79,17 +79,17 @@ Read in the code and tried on files. The class says how much of the item is ther
 | G1.2 | Canonical topology: vertex, edge, wire, face, shell, solid | MISSING | EXISTING_VERIFIED | PASS |
 | G1.3 | Measures and queries on exact geometry | EXISTING_PARTIAL | EXISTING_PARTIAL | PARTIAL |
 | G1.4 | From exact to approximate, with the error | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
-| G2.1 | Reading STEP with assemblies, names, units and placements | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
-| G2.2 | Writing CAD and surface files | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
-| G2.3 | What is wrong with a file | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
-| G2.4 | Round trips and other readers | EXISTING_UNVERIFIED | EXISTING_UNVERIFIED |  |
-| G2.5 | Files that others have drawn | MISSING | MISSING |  |
-| G3.1 | FreeCAD without its window | MISSING | MISSING |  |
-| G3.2 | Parameters of a FreeCAD document as design variables | MISSING | MISSING |  |
+| G2.1 | Reading STEP with assemblies, names, units and placements | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
+| G2.2 | Writing CAD and surface files | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
+| G2.3 | What is wrong with a file | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
+| G2.4 | Round trips and other readers | EXISTING_UNVERIFIED | EXISTING_PARTIAL | PARTIAL |
+| G2.5 | Files that others have drawn | MISSING | EXISTING_VERIFIED | PASS |
+| G3.1 | FreeCAD without its window | MISSING | EXISTING_VERIFIED | PASS |
+| G3.2 | Parameters of a FreeCAD document as design variables | MISSING | EXISTING_VERIFIED | PASS |
 | G3.3 | Faces that are found again | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
 | G3.4 | A workbench in FreeCAD | MISSING | MISSING |  |
 | G3.5 | Exchange in both directions | MISSING | MISSING |  |
-| G3.6 | Looking into an FCStd file before opening it | MISSING | MISSING |  |
+| G3.6 | Looking into an FCStd file before opening it | MISSING | EXISTING_VERIFIED | PASS |
 | G4.1 | How faces meet | MISSING | EXISTING_VERIFIED | PASS |
 | G4.2 | Holes, shafts and hollow sections | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
 | G4.3 | Fillets, chamfers, slots, pockets, bosses and ribs | MISSING | EXISTING_VERIFIED | PASS |

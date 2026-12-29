@@ -6,8 +6,8 @@ What each part of the library holds, what it hands on, and what it does not know
 
 | | Type | What it is | Exact? |
 |:---|:---|:---|:---|
-| Exact geometry | `cad.model.Part`, `cad.model.Assembly` | vertices, edges, wires, faces, shells and solids of a CAD file, as plain data beside the kernel's own object | surfaces are formulas; they meet within the kernel's tolerance (1e-7 mm unless the file says otherwise) |
-| Approximate geometry | `geometry.Shape`, triangles (`cad.tessellate`, `post`) | a signed distance or a surface of triangles | within a deviation that is stated and measured |
+| Exact geometry | `cad.model.CadPart`, `cad.assembly.CadAssembly` | vertices, edges, wires, faces, shells and solids of a CAD file, as plain data beside the kernel's own object | surfaces are formulas; they meet within the kernel's tolerance (1e-7 mm unless the file says otherwise) |
+| Approximate geometry | `geometry.Shape`, triangles (`cad.tessellation`, `post`) | a signed distance or a surface of triangles | within a deviation that is stated and measured |
 | Mesh | `fem.mesh.Mesh` | nodes, cells, named faces and regions | within the size of its cells |
 | Physical model | `fem.mesh.ElasticModel`, `fem.structure` | supports, loads, materials on a mesh, a shell, a frame or a mixture | as good as its assumptions |
 | State | result objects of the solvers | displacements, stresses, modes | within the error of the mesh and of the solver |

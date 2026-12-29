@@ -240,6 +240,35 @@ def test_fp2_other_values_give_the_shape_of_the_formula(docs, name):
 
 
 @freecad_test
+@pytest.mark.parametrize("name", ["bracket", "block", "shaft", "tray"])
+def test_fp6_the_same_design_drawn_twice(docs, name):
+    """FreeCAD recomputes a document; we draw the same shape with our kernel from the same numbers (added after the first
+    run, as evidence by another program)."""
+    from _cad_samples import box, cut, rod
+
+    from toporlogy.cad.freecad import FreeCadDesign
+    from toporlogy.cad.kernel import occ
+    from toporlogy.cad.model import cad_part
+    K = occ()
+    draw = {
+        "bracket": lambda v: cut(K, box(K, v["width"], v["depth"], v["thick"]), *(rod(K, v["hole"] / 2, 60, (x, v["depth"] / 2, -20)) for x in (10.0, v["width"] - 10))),
+        "block": lambda v: cut(K, box(K, v["Length"], v["Width"], v["Height"]), rod(K, v["Radius"], 60, (15, 10, -20))),
+        "shaft": lambda v: rod(K, v["width"], v["depth"]),
+        "tray": lambda v: cut(K, box(K, v["Length"], v["Width"], v["Height"]), box(K, v["Length"] - 4, v["Width"] - 4, 60, (2, 2, 2)))}
+    d = FreeCadDesign(docs / f"{name}.FCStd", BIND[name])
+    rng = np.random.default_rng(100 + len(name))
+    for _ in range(3):
+        x = {p.name: round(float(rng.uniform(p.lower, p.upper)), 3) for p in d.parameters}
+        a, b = d.make(x).part(), cad_part(draw[name](x), name)
+        assert abs(a.volume / b.volume - 1) < 1e-9 and abs(a.area / b.area - 1) < 1e-9, x
+        assert sorted(f.kind for f in a.faces if f.area > 1e-9) == sorted(f.kind for f in b.faces)
+        for own, other in zip(a.mass().principal.moments, b.mass().principal.moments, strict=True):
+            assert own == pytest.approx(other, rel=1e-9)
+        size = b.box[1] - b.box[0]
+        assert np.abs((a.box[1] - a.box[0]) / (size[[0, 2, 1]] if name == "shaft" and abs(a.box[1][2] - a.box[0][2] - size[2]) > 1e-6 else size) - 1).max() < 1e-9
+
+
+@freecad_test
 def test_fp3_failures_are_answers_with_reasons(docs, tmp_path):
     from toporlogy.cad.freecad import FreeCadDesign
     from toporlogy.cad.parameters import DesignHistory

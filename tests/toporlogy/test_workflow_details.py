@@ -15,8 +15,7 @@ from toporlogy.core.fatigue import basquin_life
 
 PARTS = ("angle", "channel", "plate", "tube")
 WHOLE = 0.0005
-needs = [needs_cad, pytest.mark.cad, pytest.mark.gmsh, pytest.mark.slow,
-         pytest.mark.skipif(not RESOLVED.is_file(), reason="the resolved models were not solved")]
+needs = [needs_cad, pytest.mark.cad, pytest.mark.gmsh, pytest.mark.slow]
 
 
 def test_wd1_the_two_estimates_and_the_truth_for_the_work_of_the_loads() -> None:
