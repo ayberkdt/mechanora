@@ -19,7 +19,7 @@ import numpy as np
 
 from toporlogy.cad.kernel import occ
 from toporlogy.cad.model import CadPart
-from toporlogy.cad.queries import inside_part
+from toporlogy.cad.queries import at_face, inside_part
 
 __all__ = ["NearFaces", "near_faces"]
 
@@ -82,4 +82,9 @@ def near_faces(part: CadPart, within: float, other: CadPart | None = None) -> tu
     if other is not None or not part.solids or not found:
         return tuple(NearFaces((i, j), d, P, None) for i, j, d, P in found)
     side = inside_part(part, np.array([P.mean(axis=0) for *_, P in found]))
-    return tuple(NearFaces((i, j), d, P, bool(s >= 0)) for (i, j, d, P), s in zip(found, side, strict=True))
+    out = []
+    for (i, j, d, P), s in zip(found, side, strict=True):
+        away = [float(at_face(part, f, P[k][None]).normal[0] @ (P[1 - k] - P[k])) / d for k, f in ((0, i), (1, j))]
+        way = max(away, key=abs)
+        out.append(NearFaces((i, j), d, P, way < 0 if abs(way) > 0.1 else bool(s >= 0)))
+    return tuple(out)

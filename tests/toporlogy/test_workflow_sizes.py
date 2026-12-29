@@ -46,8 +46,9 @@ def test_sz1_distances() -> None:
     for off in (0.0, 0.03):
         shaft = cad_part(rod(K, 9.95, 40, (off, 0, 0)))
         hub = cad_part(cut(K, block(K, 40, 40, 20, (-20, -20, 5)), rod(K, 10, 40)))
-        n = near_faces(shaft, 0.2, hub)[0]
-        assert abs(n.distance - (0.05 - off)) < 1e-9 and n.inside is None and hub.faces[n.faces[1]].kind == "cylinder"
+        n = near_faces(shaft, 0.2, hub)
+        assert all(abs(q.distance - (0.05 - off)) < 1e-9 and q.inside is None for q in n)          # the bore and its two rims
+        assert sorted(hub.faces[q.faces[1]].kind for q in n) == ["cylinder", "plane", "plane"]
 
 
 def volume(m: Mesh) -> float:

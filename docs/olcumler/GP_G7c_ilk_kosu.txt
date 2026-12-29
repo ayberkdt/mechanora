@@ -1,0 +1,98 @@
+F.................                                                       [100%]
+=================================== FAILURES ===================================
+______________________________ test_sz1_distances ______________________________
+
+    @cad_test
+    def test_sz1_distances() -> None:
+        from toporlogy.cad.kernel import occ
+        from toporlogy.cad.model import cad_part
+        from toporlogy.cad.nearness import near_faces
+        K, rng = occ(), np.random.default_rng(17)
+        for _ in range(60):
+            r1, r2, t, w = rng.uniform(3, 7), rng.uniform(3, 7), rng.uniform(0.3, 3), rng.uniform(0.4, 2.5)
+            x1 = 15.0
+            x2 = x1 + r1 + t + r2
+            x3 = x2 + r2 + rng.uniform(3.5, 6)                                                     # a slot from below, w wide
+            s = cut(K, block(K, x3 + 15, 30, 8), rod(K, r1, 8, (x1, 15, 0)), rod(K, r2, 8, (x2, 15, 0)), block(K, w, 22, 10, (x3, -1, -1)))
+            p = cad_part(s)
+            holes = [f.id for f in p.faces if f.kind == "cylinder"]
+            sides = [f.id for f in p.faces if f.kind == "plane" and abs(f.form.axis[0]) > 0.9 and x3 - 1e-6 < f.centre[0] < x3 + w + 1e-6]
+            near = {frozenset(n.faces): n for n in near_faces(p, 3.2)}
+            bridge, slot = near[frozenset(holes)], near[frozenset(sides)]
+            assert abs(bridge.distance - t) < 1e-9 and bridge.inside is True
+>           assert abs(slot.distance - w) < 1e-9 and slot.inside is False
+E           assert (6.661338147750939e-16 < 1e-09 and True is False)
+E            +  where 6.661338147750939e-16 = abs((1.172967877494969 - 1.1729678774949697))
+E            +    where 1.172967877494969 = NearFaces(faces=(5, 8), distance=1.172967877494969, points=array([[34.51134909, 21.        ,  0.        ],\n       [35.68431696, 21.        ,  0.        ]]), inside=True).distance
+E            +  and   True = NearFaces(faces=(5, 8), distance=1.172967877494969, points=array([[34.51134909, 21.        ,  0.        ],\n       [35.68431696, 21.        ,  0.        ]]), inside=True).inside
+
+tests/toporlogy/test_workflow_sizes.py:42: AssertionError
+==================================== PASSES ====================================
+_________________________ test_sz3_layers[two holes-2] _________________________
+----------------------------- Captured stdout call -----------------------------
+two holes 2 3289 cells; 86 edges cut in two for 2 layers ; pairs 7 ; lines 1554 least cells crossed 2 ; least mean ratio 0.336
+_________________________ test_sz3_layers[two holes-3] _________________________
+----------------------------- Captured stdout call -----------------------------
+two holes 3 10972 cells; 693 edges cut in two for 3 layers ; pairs 8 ; lines 2019 least cells crossed 3 ; least mean ratio 0.282
+_____________________ test_sz3_layers[hole near an edge-2] _____________________
+----------------------------- Captured stdout call -----------------------------
+hole near an edge 2 3451 cells; 102 edges cut in two for 2 layers ; pairs 2 ; lines 564 least cells crossed 2 ; least mean ratio 0.321
+_____________________ test_sz3_layers[hole near an edge-3] _____________________
+----------------------------- Captured stdout call -----------------------------
+hole near an edge 3 12853 cells; 943 edges cut in two for 3 layers ; pairs 3 ; lines 806 least cells crossed 3 ; least mean ratio 0.273
+______________________ test_sz3_layers[crossing bores-2] _______________________
+----------------------------- Captured stdout call -----------------------------
+crossing bores 2 13624 cells; 1421 edges cut in two for 2 layers ; pairs 6 ; lines 1153 least cells crossed 2 ; least mean ratio 0.245
+______________________ test_sz3_layers[crossing bores-3] _______________________
+----------------------------- Captured stdout call -----------------------------
+crossing bores 3 38670 cells; 5574 edges cut in two for 3 layers ; pairs 8 ; lines 1614 least cells crossed 3 ; least mean ratio 0.125
+___________________________ test_sz3_layers[tray-2] ____________________________
+----------------------------- Captured stdout call -----------------------------
+tray 2 42089 cells; 30 edges cut in two for 2 layers ; pairs 23 ; lines 3682 least cells crossed 2 ; least mean ratio 0.343
+___________________________ test_sz3_layers[tray-3] ____________________________
+----------------------------- Captured stdout call -----------------------------
+tray 3 169383 cells; 7619 edges cut in two for 3 layers ; pairs 27 ; lines 4135 least cells crossed 4 ; least mean ratio 0.238
+__________________________ test_sz3_layers[slotted-2] __________________________
+----------------------------- Captured stdout call -----------------------------
+slotted 2 7918 cells; 231 edges cut in two for 2 layers ; pairs 67 ; lines 10770 least cells crossed 2 ; least mean ratio 0.307
+__________________________ test_sz3_layers[slotted-3] __________________________
+----------------------------- Captured stdout call -----------------------------
+slotted 3 23392 cells; 1808 edges cut in two for 3 layers ; pairs 88 ; lines 12259 least cells crossed 3 ; least mean ratio 0.277
+_______________________ test_sz3_layers[ball in a box-2] _______________________
+----------------------------- Captured stdout call -----------------------------
+ball in a box 2 11702 cells; 752 edges cut in two for 2 layers ; pairs 6 ; lines 820 least cells crossed 2 ; least mean ratio 0.242
+_______________________ test_sz3_layers[ball in a box-3] _______________________
+----------------------------- Captured stdout call -----------------------------
+ball in a box 3 29288 cells; 2475 edges cut in two for 3 layers ; pairs 6 ; lines 893 least cells crossed 3 ; least mean ratio 0.241
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     VERIFIED      12 passed
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        13 passed, 1 FAILED
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz2_cutting_edges[T3]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz2_cutting_edges[T6]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz2_cutting_edges[T4]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz2_cutting_edges[T10]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[two holes-2]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[two holes-3]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[hole near an edge-2]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[hole near an edge-3]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[crossing bores-2]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[crossing bores-3]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[tray-2]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[tray-3]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[slotted-2]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[slotted-3]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[ball in a box-2]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[ball in a box-3]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz5_the_plan_says_why
+FAILED tests/toporlogy/test_workflow_sizes.py::test_sz1_distances - assert (6...
+1 failed, 17 passed, 2 deselected in 435.87s (0:07:15)

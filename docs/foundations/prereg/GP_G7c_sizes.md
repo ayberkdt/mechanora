@@ -35,3 +35,9 @@ A line through a wall that crosses fewer cells than were counted. A uniform mesh
 ## What the tests can show
 
 That the number of layers is reached and that sizes from the geometry pay on parts with a narrow place. Not that they are the best sizes: that takes an error estimate (`toporlogy.fem.mesh.goals`).
+
+## After the first run
+
+`docs/olcumler/GP_G7c_ilk_kosu.txt` (all but SZ4, which needs the machine for itself): 17 passed, 1 failed.
+
+- **SZ1**: all distances were right; for one slot of sixty the way through empty space was taken for material. The two nearest points lay at the end of the slot, so that the middle between them is on a surface. The way is now judged by the normal at its ends. Behind this the test hid a wrong expectation of its own: the plane faces of a hub end at the rim of its bore, and are as near to the shaft as the bore is.
