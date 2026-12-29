@@ -99,13 +99,23 @@ def surface_speed(part: CadPart, mesh: Mesh, others: Sequence[tuple[float, CadPa
     order = np.argsort(who, kind="stable")
     N, v = N[order], v[order]
     start = np.concatenate([[0], np.cumsum(count[on])])
-    V = np.zeros((len(on), 3))
-    for k in np.unique(count[on]).tolist():
-        pick = np.flatnonzero(count[on] == k)
-        rows = start[pick][:, None] + np.arange(k)
-        A, b = N[rows], v[rows]                                      # faces that are tangent there say the same twice
-        V[pick] = np.einsum("nij,nj->ni", np.linalg.pinv(A, rcond=1e-3), b)
-    return on, V
+    V = np.zeros((n, 3))
+
+    def follow(pick: np.ndarray) -> None:
+        for k in np.unique(count[on[pick]]).tolist():
+            some = pick[count[on[pick]] == k]
+            rows = start[some][:, None] + np.arange(k)
+            A = N[rows]                                              # faces that are tangent there say the same twice
+            b = v[rows] - np.einsum("nij,nj->ni", A, V[on[some]])
+            V[on[some]] += np.einsum("nij,nj->ni", np.linalg.pinv(A, rcond=1e-3), b)
+    middle = np.zeros(n, bool)
+    if mesh.element == "T10":
+        ends = np.array(mesh.ref._edges)
+        middle[mesh.cells[:, 4:]] = True
+        follow(np.flatnonzero(~middle[on]))
+        V[mesh.cells[:, 4:]] = 0.5 * (V[mesh.cells[:, ends[:, 0]]] + V[mesh.cells[:, ends[:, 1]]])
+    follow(np.flatnonzero(middle[on] | (mesh.element != "T10")))
+    return on, V[on]
 
 
 def _inside(mesh: Mesh, on: np.ndarray, V: np.ndarray) -> np.ndarray:

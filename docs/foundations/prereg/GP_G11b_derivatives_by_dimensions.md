@@ -18,6 +18,8 @@ Derivatives of eigenvalues and of functionals by the boundary: from memory, stan
 
 Trial on a plate with a hole and two roundings: volume derivatives against closed forms within 5e-4 of the largest (the roundings of the mesh), speeds from two steps differ by 3.5e-7 at most.
 
+Trial of CM3 on the column: the compliance was off by 1.4e-5 and the first frequency by 2.9e-3, whatever the step. The cause was older than this work: `ShapeModel` integrated the stiffness of T10 cells with the rule for straight cells in one place and with that for curved cells in the other, since a motion bends straight edges a little. It takes one rule for all designs now. A node in the middle of an edge follows the mean of its ends where its faces are plane.
+
 ## Checks
 
 | ID | Check | Limit | Reason |

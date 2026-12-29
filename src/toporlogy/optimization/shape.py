@@ -39,6 +39,7 @@ from toporlogy.core.tensor import voigt_pairs
 from toporlogy.design.chain import Chain, Embed
 from toporlogy.fem.mesh import ElasticProblem, Mesh
 from toporlogy.fem.mesh.history import StepRejected
+from toporlogy.fem.mesh.kernels import stiffness_degree
 from toporlogy.fem.mesh.quadrature import QuadratureRule, rule
 from toporlogy.fem.mesh.quality import CellQuality, cell_quality
 from toporlogy.fem.mesh.reference import ReferenceElement
@@ -171,7 +172,9 @@ class ShapeModel:
         self.D, self.thickness = np.asarray(D, float), float(thickness)
         self.fixed = np.unique(np.asarray(fixed, np.int64))
         self.least_quality = float(least_quality)
-        self.rule = ElasticProblem(mesh, self.D, thickness=self.thickness).rule
+        # one rule for all designs: that of curved cells for tetrahedra whose straight edges the motion may bend
+        self.degree = stiffness_degree(mesh.ref) + 1 if mesh.element == "T10" else None
+        self.rule = ElasticProblem(mesh, self.D, thickness=self.thickness, degree=self.degree).rule
         self.pressure: list[list[tuple[np.ndarray, np.ndarray, float]]] = [
             [self._face(f, p) for f, p in (case or ())] for case in (pressure or ())]
         self._fields = torch.from_numpy(self.fields)
@@ -215,7 +218,7 @@ class ShapeModel:
         return m
 
     def problem(self, p: Any) -> ElasticProblem:
-        return ElasticProblem(self.mesh(p), self.D, thickness=self.thickness)
+        return ElasticProblem(self.mesh(p), self.D, thickness=self.thickness, degree=self.degree)
 
 
 class _ShapeSolve(torch.autograd.Function):
