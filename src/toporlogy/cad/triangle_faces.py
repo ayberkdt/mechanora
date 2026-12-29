@@ -104,10 +104,10 @@ def _bends_twice(N: np.ndarray, area: np.ndarray) -> bool:
 
 
 def faces_in_triangles(V: np.ndarray, F: np.ndarray, tolerance: float, lean: float = 8.0, least: int = 4,
-                       kinds: tuple[str, ...] = ORDER, sharp: float = 40.0, tries: int = 60) -> FacesInTriangles:
+                       kinds: tuple[str, ...] = ORDER, sharp: float = 40.0, tries: int = 100) -> FacesInTriangles:
     """The faces by formula in a mesh of triangles with common points. ``lean`` in degrees: between a triangle and the
     form at its middle. ``sharp`` in degrees: edges that bend more than this are borders between faces. ``tries``: how
-    many places in a row may give nothing before the rest is called free."""
+    many fits of a kind in a row may give nothing before the rest is called free."""
     V, F = np.asarray(V, float), np.asarray(F, np.int64)
     if not tolerance > 0.0:
         raise ValueError("tolerance: a positive length")
@@ -213,12 +213,15 @@ def faces_in_triangles(V: np.ndarray, F: np.ndarray, tolerance: float, lean: flo
                 form, T = better, new
             if float(np.abs(distance_to(form, V[np.unique(F[T])])).max()) <= tolerance:
                 take(form, T)
+    left = [tries]
+
     def grown(kind: str, starts: Sequence[np.ndarray], seed: int) -> tuple[SurfaceForm, np.ndarray] | None:
         """The form that is fitted to the first of some sets of triangles that it fits, and what it takes in the end."""
         form, T = None, np.zeros(0, np.int64)
         for T in starts:
-            if kind in ("cylinder", "cone") and _bends_twice(N[T], area[T]):
+            if kind != "torus" and _bends_twice(N[T], area[T]) != (kind == "sphere"):
                 continue
+            left[0] -= 1
             form = fit(kind, T)
             if form is not None:
                 break
@@ -254,18 +257,17 @@ def faces_in_triangles(V: np.ndarray, F: np.ndarray, tolerance: float, lean: flo
     planes(True)
     curved = [k for k in kinds if k != "plane"]
     for i, kind in enumerate(curved):                                    # the simple ones everywhere before the others
-        found, left, seen = True, tries, np.zeros(n, bool)
-        while found and left > 0:
+        found, left[0], seen = True, tries, np.zeros(n, bool)
+        while found and left[0] > 0:
             found = False
             for g in np.argsort(-of_flat, kind="stable").tolist():
                 seed = int(members[g][0])
-                if of[seed] >= 0 or left <= 0 or seen[g]:                       # seen: the search failed here already
+                if of[seed] >= 0 or left[0] <= 0 or seen[g]:                      # seen: the search failed here already
                     continue
                 rings = around(g)
                 ring = rings[-1]
                 if len(ring) < least:
                     continue
-                left -= 1
                 turn = np.array([float(N[seed] @ N[members[k][0]]) for k in ring.tolist()])
                 got = grown(kind, [np.concatenate([members[k] for k in some.tolist()])
                                    for some in (*rings, ring[np.argsort(-turn)[:least]])], seed)
@@ -273,7 +275,7 @@ def faces_in_triangles(V: np.ndarray, F: np.ndarray, tolerance: float, lean: flo
                 more = [grown(k, [got[1]], seed) for k in curved[i + 1:]] if got and got[0].kind != "plane" else []
                 if got and all(q is None or area[q[1]].sum() <= 1.25 * own for q in more):
                     take(*got)
-                    found, seen[:], left = True, False, tries
+                    found, seen[:], left[0] = True, False, tries
                 else:                                                 # nothing, or a part of a form that comes later
                     seen[ring] = True
     planes(False)

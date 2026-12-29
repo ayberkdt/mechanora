@@ -202,7 +202,7 @@ def with_exact_faces(part: CadPart, keep: Sequence[ToolSolid] = (), within: Sequ
         shape = run(K.BRepAlgoAPI_Fuse, [shape], added, "add " + ", ".join(t.name for t in keep))
     if cut:
         shape = run(K.BRepAlgoAPI_Cut, [shape], [t.shape for t in cut], "take out " + ", ".join(t.name for t in cut))
-    solids = _solids_of(K, shape)
+    solids = _solids_of(K, _without_loose_edges(K, shape))
     volumes = [size(s) for s in solids]
     all_ = sum(volumes)
     if not solids or all_ > (free + sum(own)) * (1 + 1e-6) or not cut and all_ < max([free, *own]) * (1 - 1e-6):
@@ -212,6 +212,28 @@ def with_exact_faces(part: CadPart, keep: Sequence[ToolSolid] = (), within: Sequ
     lost = len(solids) - len(good)
     return cad_part(good[0] if len(good) == 1 else _together(K, good), part.name + (f", without {lost} pieces" if lost
                                                                                    else ""))
+
+
+def _without_loose_edges(K: Any, shape: Any) -> Any:
+    """Where a cylinder touches a plane from inside, the kernel leaves the line of contact in the plane face as an edge
+    that is no border of anything."""
+    border = (K.TopAbs_Orientation.TopAbs_FORWARD, K.TopAbs_Orientation.TopAbs_REVERSED)
+    used, loose = [], []
+    faces = K.TopExp_Explorer(shape, K.TopAbs_ShapeEnum.TopAbs_FACE)
+    while faces.More():
+        edges = K.TopExp_Explorer(faces.Current().Oriented(border[0]), K.TopAbs_ShapeEnum.TopAbs_EDGE)
+        while edges.More():
+            (used if edges.Current().Orientation() in border else loose).append(edges.Current())
+            edges.Next()
+        faces.Next()
+    known = {hash(e) for e in used}
+    loose = [e for e in loose if hash(e) not in known]
+    if not loose:
+        return shape
+    r = K.BRepTools_ReShape()
+    for e in loose:
+        r.Remove(e)
+    return r.Apply(shape)
 
 
 @dataclass(frozen=True)

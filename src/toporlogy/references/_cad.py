@@ -77,7 +77,7 @@ REFERENCES: tuple[Reference, ...] = (
     # --- surfaces of designs --------------------------------------------------------------------
     Reference("ju_2002", "T. Ju, F. Losasso, S. Schaefer, J. Warren", 2002, "Dual contouring of Hermite data",
               "ACM Transactions on Graphics 21(3):339-346", doi="10.1145/566654.566586",
-              note="one point per cell by least squares of the tangent planes; from memory, checked on boxes and balls",
+              note="one point per cell by least squares of tangent planes; from memory, checked on boxes and balls",
               read="not read"),
     Reference("wenger_2013", "R. Wenger", 2013, "Isosurfaces: geometry, topology, and algorithms",
               "A K Peters/CRC Press",

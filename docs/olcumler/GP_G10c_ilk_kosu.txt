@@ -1,0 +1,27 @@
+RB1 ball {'vertices': 224, 'wires': 222, 'faces': 222, 'shells': 1, 'solids': 1, 'edges': 444} -4.3615369328176e-05 []
+RB1 ring {'vertices': 608, 'wires': 608, 'faces': 608, 'shells': 1, 'solids': 1, 'edges': 1216} -1.9459584646108752e-05 []
+RB1 spokes {'pieces': 2, 'euler': -6, 'handles': 5, 'open edges': 0, 'crowded edges': 0, 'pinched points': 0, 'faces turned': 0} {'vertices': 5784, 'wires': 5790, 'faces': 5790, 'shells': 2, 'solids': 2, 'edges': 11580} 5
+.RB2 {'plate -x': (1, 47.999744128145885, 0.0, 0.0, 0.0), 'plate +x': (1, 47.99917496410069, 0.0, 0.0, 0.0), 'plate -y': (1, 47.999744128145785, 0.0, 0.0, 0.0), 'plate +y': (1, 47.9991749641007, 0.0, 0.0, 0.0), 'plate -z': (4, 30.797625410203267, 0.0, 0.0, 0.0), 'plate +z': (1, 124.36504591506379, 0.0, 0.0, 0.0), 'floor': (1, 215.75273332314725, 0.0, 0.0, 0.0), 'bore': (1, 267.0353755551324, 0.0, 0.0, 0.0)} []
+.RB3 cantilever {'size': 3.0, 'volume': 8361.581555048797, 'volume error': -0.0006500652116877559, 'patches': 1506, 'faces': 560, 'bodies': 1, 'pieces dropped': False, 'distance rms': 0.037900427484331645, 'distance worst': 0.5251987847319972, 'tangent jump': 7.669295876581639, 'level': -0.0018592986718251705, 'volume of the corners': 4.741069198105155, 'kernel passes': 1, 'handles': 5, 'same topology': True, 'refused': []} volume against counting -0.0003142719819534401 faces below 0.1 mm2 6 ['short_edge', 'sliver']
+RB4 clamp plate -x 1 area 480.0 drawn 480.0
+RB4 load pad +x 1 area 80.0 drawn 80.0
+.RB3 bridge {'size': 3.0, 'volume': 14170.732834706383, 'volume error': -0.00030931358034103074, 'patches': 1626, 'faces': 757, 'bodies': 1, 'pieces dropped': False, 'distance rms': 0.05337597036699284, 'distance worst': 0.4260024231582948, 'tangent jump': 13.517502288504541, 'level': -0.004443926786301949, 'volume of the corners': 14.2563072796938, 'kernel passes': 1, 'handles': 5, 'same topology': True, 'refused': []} volume against counting -0.00042243065291069914 faces below 0.1 mm2 35 ['short_edge', 'sliver']
+RB4 deck +z 1 area 1440.0 drawn 1440.0
+RB4 foot left -z 1 area 120.0 drawn 120.0
+RB4 foot right -z 1 area 120.0 drawn 120.0
+.RB3 bracket {'size': 2.1870000000000003, 'volume': 15738.01897062816, 'volume error': 5.0439398175283756e-05, 'patches': 2676, 'faces': 1701, 'bodies': 1, 'pieces dropped': False, 'distance rms': 0.03755303721324761, 'distance worst': 1.1260057039940519, 'tangent jump': 19.074794870094166, 'level': 0.0025850305919218023, 'volume of the corners': -10.831939440747323, 'kernel passes': 2, 'handles': None, 'same topology': False, 'refused': ['3: 1 bodies and None handles instead of 1 and 8', '2.7: 1 bodies and None handles instead of 1 and 8', '2.43: 1 bodies and None handles instead of 1 and 8', '2.187: 1 bodies and None handles instead of 1 and 8']} volume against counting 0.0009782949287941989 faces below 0.1 mm2 39 ['short_edge', 'sliver']
+FRB3 stool {'size': 2.7, 'volume': 9965.070104540213, 'volume error': -0.00033827730682234325, 'patches': 1966, 'faces': 895, 'bodies': 1, 'pieces dropped': False, 'distance rms': 0.033263679422209036, 'distance worst': 0.2743829412751694, 'tangent jump': 10.353084516918063, 'level': -0.002842994300943383, 'volume of the corners': 8.527771034546504, 'kernel passes': 1, 'handles': 0, 'same topology': True, 'refused': ['3: 1 bodies and 4 handles instead of 1 and 0']} volume against counting -0.0003814356253168949 faces below 0.1 mm2 16 ['short_edge', 'sliver']
+RB4 foot 1 -z 2 area 36.0 drawn 36.0
+RB4 foot 2 -z 2 area 36.0 drawn 36.0
+RB4 foot 3 -z 2 area 36.00000000000001 drawn 36.0
+RB4 foot 4 -z 2 area 35.99999999999997 drawn 36.0
+RB4 seat +x 3 area 95.99999999999999 drawn 96.0
+RB4 seat +z 1 area 1024.0 drawn 1024.0
+RB4 seat -x 3 area 95.99999999999999 drawn 96.0
+.RB3 crank {'size': 3.0, 'volume': 10849.002693568398, 'volume error': -0.000586751742821634, 'patches': 1016, 'faces': 477, 'bodies': 1, 'pieces dropped': False, 'distance rms': 0.07504710638870998, 'distance worst': 1.7403437965585757, 'tangent jump': 23.45300293553771, 'level': 0.006288133275785305, 'volume of the corners': -16.3173030968566, 'kernel passes': 1, 'handles': 2, 'same topology': True, 'refused': []} volume against counting -0.0003018507474594756 faces below 0.1 mm2 4 ['short_edge', 'sliver']
+RB4 end +x 2 area 64.0 drawn 64.0
+RB4 pad +z 1 area 96.0 drawn 96.0
+RB5 shaft 1 area 502.65482457436696 in the boss 502.6548245743669
+.RB6 FreeCAD cantilever 1 solid True 1.3658237874025758e-07 560 faces
+.RB6 FreeCAD bridge 1 solid True 1.8629438436335022e-07 757 faces
+.
