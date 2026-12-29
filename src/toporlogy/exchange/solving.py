@@ -397,7 +397,8 @@ class _Whole:
         got = self._by_kind(("beam", "bar"))
         if not got:
             return
-        members, sections, materials, of, up, bars = [], [], [], [], [], []           # type: ignore[var-annotated]
+        sections, materials, of, up, bars = [], [], [], [], []
+        members: list[np.ndarray] = []
         for i, (s, table) in enumerate(got):
             sections.append(BeamSection(s.values["A"]) if s.kind == "bar" else _beam(s))
             materials.append(_elastic(self.material(s.material, self.m.element_sets[s.elements])))
@@ -405,7 +406,7 @@ class _Whole:
                 if kind == "L3" and s.kind == "bar":
                     raise NotTakenIn([Finding(name.split("/")[0], "unsupported", "a bar with a node in its middle")])
                 q = np.stack([rows[:, [0, 2]], rows[:, [2, 1]]], axis=1) if kind == "L3" else rows[:, None]
-                first = int(sum(map(len, members)))
+                first = sum(len(a) for a in members)
                 members.append(q.reshape(-1, 2))
                 of.append(np.full(len(members[-1]), i))
                 d = self.X[0][members[-1][:, 1]] - self.X[0][members[-1][:, 0]]
@@ -879,13 +880,13 @@ class _Whole:
             for i in np.flatnonzero(d < best).tolist():
                 best[i], found[i] = d[i], (F[which[i]], N[i], sizes[i])
         far = 0
-        for r, d, (nodes, N, size) in zip(slave.tolist(), best.tolist(), found, strict=True):
+        for row, d, (near, share, size) in zip(slave.tolist(), best.tolist(), found, strict=True):
             if d > (t.reach if t.reach >= 0 else 0.05 * size):
                 far += 1
                 continue
-            on = np.abs(N) > 1e-13
+            on = np.abs(share) > 1e-13
             for c in range(3):
-                rows.append((np.concatenate([[6 * r + c], 6 * nodes[on] + c]), np.concatenate([[1.0], -N[on]]), 0.0,
+                rows.append((np.concatenate([[6 * row + c], 6 * near[on] + c]), np.concatenate([[1.0], -share[on]]), 0.0,
                              "tie"))
         if far:
             self.notes.append(f"{far} nodes of {t.slave} are farther from {t.master} than the tolerance and are free")

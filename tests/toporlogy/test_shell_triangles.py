@@ -207,6 +207,89 @@ def test_ts7_both_kinds_share_their_nodes(shape):
     assert lo * 0.995 <= out["both"] <= hi * 1.005
 
 
+def six(X: np.ndarray, T: np.ndarray, move: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
+    """Triangles with a node in the middle of every edge, moved by ``move`` of its length."""
+    edges = np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), axis=1)
+    one, back = np.unique(edges, axis=0, return_inverse=True)
+    mid = X[one].mean(axis=1)
+    if move:
+        inner = np.bincount(back.ravel()) == 2
+        d = np.random.default_rng(7).uniform(-move, move, (len(one), 1)) * (X[one[:, 1]] - X[one[:, 0]])
+        mid[inner] += d[inner]
+    return np.concatenate([X, mid]), np.column_stack([T, len(X) + back.reshape(3, -1).T])
+
+
+def test_ts10_six_nodes_rigid_patch_mass():
+    m = parametric_surface(lambda s, t: (np.sin(1.2 * s), 2 * t, np.cos(1.2 * s) + 0.3 * s * t), 4, 3)
+    X, c = six(m.nodes + 0.03 * np.random.default_rng(0).normal(size=m.nodes.shape), halves(m.facets, "by lot", 4))
+    val = np.linalg.eigvalsh(SixNodeShell(X, c, UNSYMMETRIC, axis=(0, 1, 0)).stiffness().toarray())
+    assert np.abs(val[:6]).max() <= 1e-10 * val[-1] and val[6] > 1e3 * np.abs(val[:6]).max(), val[:8] / val[-1]
+    m = square(4, 0.2, 0.35)
+    X, c = six(m.nodes, halves(m.facets, "by lot", 4), 0.08)
+    s = SixNodeShell(X, c, UNSYMMETRIC)
+    K = s.stiffness().tocsr()
+    rim = np.flatnonzero((np.abs(X[:, :2] - 0.1) > 0.1 - 1e-9).any(axis=1))
+    b = (6 * rim[:, None] + np.arange(6)).ravel()
+    i = np.setdiff1d(np.arange(6 * len(X)), b)
+    for k in range(6):
+        u = _constant(X, 1e-3 * np.eye(6)[k])
+        ui = np.linalg.solve(K[i][:, i].toarray(), -K[i][:, b] @ u[b])
+        scale = np.abs(u.reshape(-1, 6)).max(axis=0)
+        scale = np.where(scale > 0, scale, np.abs(u).max())
+        assert (np.abs(ui - u[i]) / scale[i % 6]).max() <= 1e-7, k
+        v = u.copy()
+        v[i] = ui
+        W = 0.5 * v @ (K @ v)
+        assert pytest.approx(0.5 * 0.04 * 1e-6 * UNSYMMETRIC.matrix[k, k], rel=1e-6) == W
+    M = s.mass()
+    move = np.zeros((len(X), 6))
+    move[:, 2] = 1.0
+    turn = np.column_stack([-X[:, 1], X[:, 0], 0 * X[:, 0], 0 * X[:, 0], 0 * X[:, 0], 0 * X[:, 0]])
+    rho_t = 4 * 0.005
+    assert move.ravel() @ (M @ move.ravel()) == pytest.approx(rho_t * 0.04, rel=1e-12)
+    assert turn.ravel() @ (M @ turn.ravel()) == pytest.approx(rho_t * 0.04 * 2 * 0.04 / 3, rel=1e-12)
+
+
+def plate_six(n: int, t: float, edge: str, way: str) -> float:
+    E, nu = 200e3, 0.3
+    m = square(n)
+    X, c = six(m.nodes, halves(m.facets, way, n))
+    s = SixNodeShell(X, c, LaminateSection.isotropic(E, nu, t))
+    for k in range(2):
+        on = np.flatnonzero(np.abs(X[:, k] - 0.5) > 0.5 - 1e-9)
+        s.fix(on, range(6) if edge == "clamped" else (0, 1, 2, 3 + k))
+    s.pressure(1.0)
+    w = static_solution(s).values("displacement")[np.argmin(((X[:, :2] - 0.5) ** 2).sum(axis=1)), 2]
+    D, Gk = E * t ** 3 / 12.0 / (1.0 - nu ** 2), 5.0 / 6.0 * E / 2.0 / (1.0 + nu) * t
+    return float(w / ((0.00126532 if edge == "clamped" else 0.00406235) / D + 0.0737 / Gk))
+
+
+@pytest.mark.parametrize("way", ["one way", "crossed", "by lot"])
+@pytest.mark.parametrize("edge", ["clamped", "simple"])
+@pytest.mark.parametrize("slender", [1e2, 1e3, 1e4])
+def test_ts11_six_nodes_do_not_lock(slender, edge, way):
+    e = [plate_six(n, 1.0 / slender, edge, way) - 1.0 for n in (8, 16)]
+    order = math.log2(abs(e[0] / e[1]))
+    print(f"TS11 {edge} {way} {slender:g}: {e[0]:+.2e} {e[1]:+.2e}, order {order:.2f}")
+    assert abs(e[1]) <= 0.01 and order >= 1.7
+
+
+def test_ts12_six_nodes_bend_in_their_plane():
+    E, nu, t, L, h, P = 210e3, 0.3, 2.0, 100.0, 10.0, 5.0
+    want = P * L ** 3 / (3.0 * E * t * h ** 3 / 12.0) + 1.2 * P * L / (E / 2.0 / (1.0 + nu) * t * h)
+    m = parametric_surface(lambda a, b: (L * a, h * b, 0 * a), 10, 1)
+    X, c = six(m.nodes, halves(m.facets, "one way", 10))
+    s = SixNodeShell(X, c, LaminateSection.isotropic(E, nu, t))
+    s.fix(np.flatnonzero(X[:, 0] < 1e-9))
+    end = np.flatnonzero(X[:, 0] > L - 1e-9)
+    part = np.where(np.abs(X[end, 1] - 0.5 * h) < 1e-9, 4.0, 1.0) / 6.0
+    for k, q in zip(end, part):
+        s.force([k], [0.0, P * q, 0.0, 0.0, 0.0, 0.0])
+    v = static_solution(s).values("displacement")[end, 1] @ part / want
+    print(f"TS12: {v:.4f}")
+    assert abs(v - 1.0) <= 0.03
+
+
 def test_ts8_the_table_of_cells_is_true():
     sec, table = LaminateSection.isotropic(1.0, 0.3, 0.1), cell_support()
     for k in cell_kinds():

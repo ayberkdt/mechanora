@@ -1,0 +1,321 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venvfull/bin/python
+hypothesis profile 'default'
+toporlogy git 71940036a4c106317f65463f0428a75713285b11 | python 3.13.18 | numpy 2.5.3 | scipy 1.17.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh 5.0.0, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve 6.2.2608, PanelAero -, ykn 0.0.1.dev0, cadquery-ocp-novtk 8.0.1.2.0 | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: ykn-0.0.1.dev0, platformdirs-4.16.0, timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 77 items
+
+tests/toporlogy/test_block_fields.py::test_ts13_patch[T3 Q4-stress] PASSED [  1%]
+tests/toporlogy/test_block_fields.py::test_ts13_patch[T3 Q4-strain] PASSED [  2%]
+tests/toporlogy/test_block_fields.py::test_ts13_patch[T6 Q8-stress] PASSED [  3%]
+tests/toporlogy/test_block_fields.py::test_ts13_patch[T6 Q8-strain] PASSED [  5%]
+tests/toporlogy/test_block_fields.py::test_ts13_patch[T6 Q9-stress] PASSED [  6%]
+tests/toporlogy/test_block_fields.py::test_ts13_patch[T6 Q9-strain] PASSED [  7%]
+tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[stress-T3] PASSED [  9%]
+tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[stress-T6] PASSED [ 10%]
+tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[stress-Q4] PASSED [ 11%]
+tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[stress-Q9] PASSED [ 12%]
+tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[strain-T3] PASSED [ 14%]
+tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[strain-T6] PASSED [ 15%]
+tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[strain-Q4] PASSED [ 16%]
+tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[strain-Q9] PASSED [ 18%]
+tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[axisymmetric-T3] PASSED [ 19%]
+tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[axisymmetric-T6] PASSED [ 20%]
+tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[axisymmetric-Q4] PASSED [ 22%]
+tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[axisymmetric-Q9] PASSED [ 23%]
+tests/toporlogy/test_block_fields.py::test_ts14_tube_and_disc PASSED     [ 24%]
+tests/toporlogy/test_block_fields.py::test_ts15_pressure_and_rotation[H8] PASSED [ 25%]
+tests/toporlogy/test_block_fields.py::test_ts15_pressure_and_rotation[H20] PASSED [ 27%]
+tests/toporlogy/test_block_fields.py::test_ts15_pressure_and_rotation[H27] PASSED [ 28%]
+tests/toporlogy/test_block_fields.py::test_ts15_free_warmth_leaves_no_stress[H8] PASSED [ 29%]
+tests/toporlogy/test_block_fields.py::test_ts15_free_warmth_leaves_no_stress[H8 with modes] PASSED [ 31%]
+tests/toporlogy/test_block_fields.py::test_ts15_free_warmth_leaves_no_stress[H20] PASSED [ 32%]
+tests/toporlogy/test_block_fields.py::test_ts15_a_held_bar PASSED        [ 33%]
+tests/toporlogy/test_block_fields.py::test_ts16_spin_of_a_stressed_body[H8] PASSED [ 35%]
+tests/toporlogy/test_block_fields.py::test_ts16_spin_of_a_stressed_body[H20] PASSED [ 36%]
+tests/toporlogy/test_block_fields.py::test_ts16_spin_of_a_stressed_body[H27] PASSED [ 37%]
+tests/toporlogy/test_block_fields.py::test_ts17_incompatible_modes PASSED [ 38%]
+tests/toporlogy/test_shell_triangles.py::test_ts1_rigid_motions_and_the_rules_of_structures PASSED [ 40%]
+tests/toporlogy/test_shell_triangles.py::test_ts2_patch[triangles] PASSED [ 41%]
+tests/toporlogy/test_shell_triangles.py::test_ts2_patch[with quadrilaterals] PASSED [ 42%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-clamped-one way] PASSED [ 44%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-clamped-crossed] PASSED [ 45%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-clamped-by lot] PASSED [ 46%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-simple-one way] PASSED [ 48%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-simple-crossed] PASSED [ 49%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-simple-by lot] PASSED [ 50%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-clamped-one way] PASSED [ 51%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-clamped-crossed] PASSED [ 53%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-clamped-by lot] PASSED [ 54%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-simple-one way] PASSED [ 55%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-simple-crossed] PASSED [ 57%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-simple-by lot] PASSED [ 58%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-clamped-one way] PASSED [ 59%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-clamped-crossed] PASSED [ 61%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-clamped-by lot] PASSED [ 62%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-simple-one way] PASSED [ 63%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-simple-crossed] PASSED [ 64%]
+tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-simple-by lot] PASSED [ 66%]
+tests/toporlogy/test_shell_triangles.py::test_ts4_the_control_locks PASSED [ 67%]
+tests/toporlogy/test_shell_triangles.py::test_ts5_roof_and_hemisphere PASSED [ 68%]
+tests/toporlogy/test_shell_triangles.py::test_ts6_mass_and_frequency PASSED [ 70%]
+tests/toporlogy/test_shell_triangles.py::test_ts7_both_kinds_share_their_nodes[plate] PASSED [ 71%]
+tests/toporlogy/test_shell_triangles.py::test_ts7_both_kinds_share_their_nodes[half cylinder] PASSED [ 72%]
+tests/toporlogy/test_shell_triangles.py::test_ts10_six_nodes_rigid_patch_mass PASSED [ 74%]
+tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[100.0-clamped-one way] PASSED [ 75%]
+tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[100.0-clamped-crossed] PASSED [ 76%]
+tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[100.0-clamped-by lot] PASSED [ 77%]
+tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[100.0-simple-one way] PASSED [ 79%]
+tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[100.0-simple-crossed] PASSED [ 80%]
+tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[100.0-simple-by lot] PASSED [ 81%]
+tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[1000.0-clamped-one way] PASSED [ 83%]
+tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[1000.0-clamped-crossed] PASSED [ 84%]
+tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[1000.0-clamped-by lot] PASSED [ 85%]
+tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[1000.0-simple-one way] PASSED [ 87%]
+tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[1000.0-simple-crossed] PASSED [ 88%]
+tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[1000.0-simple-by lot] PASSED [ 89%]
+tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[10000.0-clamped-one way] PASSED [ 90%]
+tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[10000.0-clamped-crossed] PASSED [ 92%]
+tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[10000.0-clamped-by lot] PASSED [ 93%]
+tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[10000.0-simple-one way] PASSED [ 94%]
+tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[10000.0-simple-crossed] PASSED [ 96%]
+tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[10000.0-simple-by lot] PASSED [ 97%]
+tests/toporlogy/test_shell_triangles.py::test_ts12_six_nodes_bend_in_their_plane PASSED [ 98%]
+tests/toporlogy/test_shell_triangles.py::test_ts8_the_table_of_cells_is_true PASSED [100%]
+
+==================================== PASSES ====================================
+___________________________ test_ts14_tube_and_disc ____________________________
+----------------------------- Captured stdout call -----------------------------
+TS14: tube 1.9e-05, disc 6.4e-04
+____________________ test_ts16_spin_of_a_stressed_body[H8] _____________________
+----------------------------- Captured stdout call -----------------------------
+TS16 H8: 1.1e-15
+____________________ test_ts16_spin_of_a_stressed_body[H20] ____________________
+----------------------------- Captured stdout call -----------------------------
+TS16 H20: 9.6e-15
+____________________ test_ts16_spin_of_a_stressed_body[H27] ____________________
+----------------------------- Captured stdout call -----------------------------
+TS16 H27: 1.3e-14
+_________________________ test_ts17_incompatible_modes _________________________
+----------------------------- Captured stdout call -----------------------------
+TS17 {('H8',): 0.9999999999997613, (): 0.6666666666664264}
+__________________ test_ts3_no_locking[100.0-clamped-one way] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 clamped one way 100: -1.69e-02 -3.77e-03, order 2.16
+__________________ test_ts3_no_locking[100.0-clamped-crossed] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 clamped crossed 100: -1.92e-02 -4.07e-03, order 2.24
+__________________ test_ts3_no_locking[100.0-clamped-by lot] ___________________
+----------------------------- Captured stdout call -----------------------------
+TS3 clamped by lot 100: -1.98e-02 -3.95e-03, order 2.32
+__________________ test_ts3_no_locking[100.0-simple-one way] ___________________
+----------------------------- Captured stdout call -----------------------------
+TS3 simple one way 100: -1.05e-02 -2.56e-03, order 2.03
+__________________ test_ts3_no_locking[100.0-simple-crossed] ___________________
+----------------------------- Captured stdout call -----------------------------
+TS3 simple crossed 100: -1.20e-02 -2.87e-03, order 2.06
+___________________ test_ts3_no_locking[100.0-simple-by lot] ___________________
+----------------------------- Captured stdout call -----------------------------
+TS3 simple by lot 100: -1.15e-02 -2.74e-03, order 2.07
+_________________ test_ts3_no_locking[1000.0-clamped-one way] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 clamped one way 1000: -1.79e-02 -4.29e-03, order 2.06
+_________________ test_ts3_no_locking[1000.0-clamped-crossed] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 clamped crossed 1000: -2.05e-02 -5.07e-03, order 2.02
+__________________ test_ts3_no_locking[1000.0-clamped-by lot] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 clamped by lot 1000: -2.10e-02 -4.78e-03, order 2.14
+__________________ test_ts3_no_locking[1000.0-simple-one way] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 simple one way 1000: -1.06e-02 -2.59e-03, order 2.03
+__________________ test_ts3_no_locking[1000.0-simple-crossed] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 simple crossed 1000: -1.22e-02 -3.07e-03, order 2.00
+__________________ test_ts3_no_locking[1000.0-simple-by lot] ___________________
+----------------------------- Captured stdout call -----------------------------
+TS3 simple by lot 1000: -1.18e-02 -2.91e-03, order 2.01
+_________________ test_ts3_no_locking[10000.0-clamped-one way] _________________
+----------------------------- Captured stdout call -----------------------------
+TS3 clamped one way 10000: -1.80e-02 -4.31e-03, order 2.06
+_________________ test_ts3_no_locking[10000.0-clamped-crossed] _________________
+----------------------------- Captured stdout call -----------------------------
+TS3 clamped crossed 10000: -2.06e-02 -5.08e-03, order 2.02
+_________________ test_ts3_no_locking[10000.0-clamped-by lot] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 clamped by lot 10000: -2.11e-02 -4.80e-03, order 2.14
+_________________ test_ts3_no_locking[10000.0-simple-one way] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 simple one way 10000: -1.07e-02 -2.60e-03, order 2.04
+_________________ test_ts3_no_locking[10000.0-simple-crossed] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 simple crossed 10000: -1.23e-02 -3.07e-03, order 2.00
+__________________ test_ts3_no_locking[10000.0-simple-by lot] __________________
+----------------------------- Captured stdout call -----------------------------
+TS3 simple by lot 10000: -1.18e-02 -2.92e-03, order 2.02
+_________________________ test_ts5_roof_and_hemisphere _________________________
+----------------------------- Captured stdout call -----------------------------
+TS5 roof -4.00e-03, hemisphere -2.17e-03
+_________________________ test_ts6_mass_and_frequency __________________________
+----------------------------- Captured stdout call -----------------------------
+TS6 frequency +1.79e-02 +4.33e-03
+_________________ test_ts7_both_kinds_share_their_nodes[plate] _________________
+----------------------------- Captured stdout call -----------------------------
+TS7 plate {'quadrilaterals': 0.019633865912243927, 'both': 0.019710993731379967, 'triangles': 0.019811116852117595}
+_____________ test_ts7_both_kinds_share_their_nodes[half cylinder] _____________
+----------------------------- Captured stdout call -----------------------------
+TS7 half cylinder {'quadrilaterals': 0.003580245347839058, 'both': 0.0036040187890874105, 'triangles': 0.003639236378971137}
+____________ test_ts11_six_nodes_do_not_lock[100.0-clamped-one way] ____________
+----------------------------- Captured stdout call -----------------------------
+TS11 clamped one way 100: -1.69e-02 -3.77e-03, order 2.16
+____________ test_ts11_six_nodes_do_not_lock[100.0-clamped-crossed] ____________
+----------------------------- Captured stdout call -----------------------------
+TS11 clamped crossed 100: -1.86e-02 -4.01e-03, order 2.21
+____________ test_ts11_six_nodes_do_not_lock[100.0-clamped-by lot] _____________
+----------------------------- Captured stdout call -----------------------------
+TS11 clamped by lot 100: -1.69e-02 -4.25e-03, order 1.99
+____________ test_ts11_six_nodes_do_not_lock[100.0-simple-one way] _____________
+----------------------------- Captured stdout call -----------------------------
+TS11 simple one way 100: -1.05e-02 -2.56e-03, order 2.03
+____________ test_ts11_six_nodes_do_not_lock[100.0-simple-crossed] _____________
+----------------------------- Captured stdout call -----------------------------
+TS11 simple crossed 100: -1.11e-02 -2.70e-03, order 2.04
+_____________ test_ts11_six_nodes_do_not_lock[100.0-simple-by lot] _____________
+----------------------------- Captured stdout call -----------------------------
+TS11 simple by lot 100: -1.09e-02 -2.70e-03, order 2.01
+___________ test_ts11_six_nodes_do_not_lock[1000.0-clamped-one way] ____________
+----------------------------- Captured stdout call -----------------------------
+TS11 clamped one way 1000: -1.79e-02 -4.29e-03, order 2.06
+___________ test_ts11_six_nodes_do_not_lock[1000.0-clamped-crossed] ____________
+----------------------------- Captured stdout call -----------------------------
+TS11 clamped crossed 1000: -1.99e-02 -4.80e-03, order 2.05
+____________ test_ts11_six_nodes_do_not_lock[1000.0-clamped-by lot] ____________
+----------------------------- Captured stdout call -----------------------------
+TS11 clamped by lot 1000: -1.81e-02 -4.94e-03, order 1.87
+____________ test_ts11_six_nodes_do_not_lock[1000.0-simple-one way] ____________
+----------------------------- Captured stdout call -----------------------------
+TS11 simple one way 1000: -1.06e-02 -2.59e-03, order 2.03
+____________ test_ts11_six_nodes_do_not_lock[1000.0-simple-crossed] ____________
+----------------------------- Captured stdout call -----------------------------
+TS11 simple crossed 1000: -1.13e-02 -2.83e-03, order 2.00
+____________ test_ts11_six_nodes_do_not_lock[1000.0-simple-by lot] _____________
+----------------------------- Captured stdout call -----------------------------
+TS11 simple by lot 1000: -1.11e-02 -2.79e-03, order 1.98
+___________ test_ts11_six_nodes_do_not_lock[10000.0-clamped-one way] ___________
+----------------------------- Captured stdout call -----------------------------
+TS11 clamped one way 10000: -1.80e-02 -4.31e-03, order 2.06
+___________ test_ts11_six_nodes_do_not_lock[10000.0-clamped-crossed] ___________
+----------------------------- Captured stdout call -----------------------------
+TS11 clamped crossed 10000: -2.00e-02 -4.82e-03, order 2.06
+___________ test_ts11_six_nodes_do_not_lock[10000.0-clamped-by lot] ____________
+----------------------------- Captured stdout call -----------------------------
+TS11 clamped by lot 10000: -1.82e-02 -4.95e-03, order 1.88
+___________ test_ts11_six_nodes_do_not_lock[10000.0-simple-one way] ____________
+----------------------------- Captured stdout call -----------------------------
+TS11 simple one way 10000: -1.07e-02 -2.60e-03, order 2.04
+___________ test_ts11_six_nodes_do_not_lock[10000.0-simple-crossed] ____________
+----------------------------- Captured stdout call -----------------------------
+TS11 simple crossed 10000: -1.14e-02 -2.84e-03, order 2.00
+____________ test_ts11_six_nodes_do_not_lock[10000.0-simple-by lot] ____________
+----------------------------- Captured stdout call -----------------------------
+TS11 simple by lot 10000: -1.11e-02 -2.80e-03, order 1.99
+___________________ test_ts12_six_nodes_bend_in_their_plane ____________________
+----------------------------- Captured stdout call -----------------------------
+TS12: 0.9841
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      NOT VERIFIED  no test of this backend was selected
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_block_fields.py::test_ts13_patch[T3 Q4-stress]
+PASSED tests/toporlogy/test_block_fields.py::test_ts13_patch[T3 Q4-strain]
+PASSED tests/toporlogy/test_block_fields.py::test_ts13_patch[T6 Q8-stress]
+PASSED tests/toporlogy/test_block_fields.py::test_ts13_patch[T6 Q8-strain]
+PASSED tests/toporlogy/test_block_fields.py::test_ts13_patch[T6 Q9-stress]
+PASSED tests/toporlogy/test_block_fields.py::test_ts13_patch[T6 Q9-strain]
+PASSED tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[stress-T3]
+PASSED tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[stress-T6]
+PASSED tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[stress-Q4]
+PASSED tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[stress-Q9]
+PASSED tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[strain-T3]
+PASSED tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[strain-T6]
+PASSED tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[strain-Q4]
+PASSED tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[strain-Q9]
+PASSED tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[axisymmetric-T3]
+PASSED tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[axisymmetric-T6]
+PASSED tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[axisymmetric-Q4]
+PASSED tests/toporlogy/test_block_fields.py::test_ts13_the_same_matrices[axisymmetric-Q9]
+PASSED tests/toporlogy/test_block_fields.py::test_ts14_tube_and_disc
+PASSED tests/toporlogy/test_block_fields.py::test_ts15_pressure_and_rotation[H8]
+PASSED tests/toporlogy/test_block_fields.py::test_ts15_pressure_and_rotation[H20]
+PASSED tests/toporlogy/test_block_fields.py::test_ts15_pressure_and_rotation[H27]
+PASSED tests/toporlogy/test_block_fields.py::test_ts15_free_warmth_leaves_no_stress[H8]
+PASSED tests/toporlogy/test_block_fields.py::test_ts15_free_warmth_leaves_no_stress[H8 with modes]
+PASSED tests/toporlogy/test_block_fields.py::test_ts15_free_warmth_leaves_no_stress[H20]
+PASSED tests/toporlogy/test_block_fields.py::test_ts15_a_held_bar
+PASSED tests/toporlogy/test_block_fields.py::test_ts16_spin_of_a_stressed_body[H8]
+PASSED tests/toporlogy/test_block_fields.py::test_ts16_spin_of_a_stressed_body[H20]
+PASSED tests/toporlogy/test_block_fields.py::test_ts16_spin_of_a_stressed_body[H27]
+PASSED tests/toporlogy/test_block_fields.py::test_ts17_incompatible_modes
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts1_rigid_motions_and_the_rules_of_structures
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts2_patch[triangles]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts2_patch[with quadrilaterals]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-clamped-one way]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-clamped-crossed]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-clamped-by lot]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-simple-one way]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-simple-crossed]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[100.0-simple-by lot]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-clamped-one way]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-clamped-crossed]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-clamped-by lot]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-simple-one way]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-simple-crossed]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[1000.0-simple-by lot]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-clamped-one way]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-clamped-crossed]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-clamped-by lot]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-simple-one way]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-simple-crossed]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts3_no_locking[10000.0-simple-by lot]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts4_the_control_locks
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts5_roof_and_hemisphere
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts6_mass_and_frequency
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts7_both_kinds_share_their_nodes[plate]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts7_both_kinds_share_their_nodes[half cylinder]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts10_six_nodes_rigid_patch_mass
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[100.0-clamped-one way]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[100.0-clamped-crossed]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[100.0-clamped-by lot]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[100.0-simple-one way]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[100.0-simple-crossed]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[100.0-simple-by lot]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[1000.0-clamped-one way]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[1000.0-clamped-crossed]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[1000.0-clamped-by lot]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[1000.0-simple-one way]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[1000.0-simple-crossed]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[1000.0-simple-by lot]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[10000.0-clamped-one way]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[10000.0-clamped-crossed]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[10000.0-clamped-by lot]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[10000.0-simple-one way]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[10000.0-simple-crossed]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts11_six_nodes_do_not_lock[10000.0-simple-by lot]
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts12_six_nodes_bend_in_their_plane
+PASSED tests/toporlogy/test_shell_triangles.py::test_ts8_the_table_of_cells_is_true
+============================= 77 passed in 13.15s ==============================

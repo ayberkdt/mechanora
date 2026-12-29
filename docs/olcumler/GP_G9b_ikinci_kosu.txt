@@ -1,0 +1,277 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venvfull/bin/python
+hypothesis profile 'default'
+toporlogy git 71940036a4c106317f65463f0428a75713285b11 | python 3.13.18 | numpy 2.5.3 | scipy 1.17.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh 5.0.0, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve 6.2.2608, PanelAero -, ykn 0.0.1.dev0, cadquery-ocp-novtk 8.0.1.2.0 | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: ykn-0.0.1.dev0, platformdirs-4.16.0, timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 76 items
+
+tests/toporlogy/test_exchange_inp.py::test_em1_saved_and_read_without_a_difference PASSED [  1%]
+tests/toporlogy/test_exchange_inp.py::test_em1_every_field_has_a_meaning PASSED [  2%]
+tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-schema] PASSED [  3%]
+tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model] PASSED [  5%]
+tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model.steps[0].kind] PASSED [  6%]
+tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model.materials[the material]] PASSED [  7%]
+tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model.blocks[0]] PASSED [  9%]
+tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model.sections[] PASSED [ 10%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a node twice] PASSED [ 11%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a place that is no number] PASSED [ 13%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[an element with a node that is not there] PASSED [ 14%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[an element with a node twice] PASSED [ 15%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[an element number twice] PASSED [ 17%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a kind that is not there] PASSED [ 18%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a set with a wrong number] PASSED [ 19%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a side too many] PASSED [ 21%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[axes that are not at right angles] PASSED [ 22%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[axes that are not there] PASSED [ 23%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[Poisson's ratio] PASSED [ 25%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a missing modulus] PASSED [ 26%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a negative density] PASSED [ 27%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a material that is not there] PASSED [ 28%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a section that is not there] PASSED [ 30%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a section for the wrong element] PASSED [ 31%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a set that is not there] PASSED [ 32%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[an equation of nothing] PASSED [ 34%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a seventh component] PASSED [ 35%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a tie to nothing] PASSED [ 36%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a history that goes back] PASSED [ 38%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a load without a history] PASSED [ 39%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a load of the wrong shape] PASSED [ 40%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[units that do not fit] PASSED [ 42%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D4] PASSED   [ 43%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D10] PASSED  [ 44%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D8] PASSED   [ 46%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D20] PASSED  [ 47%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D20R] PASSED [ 48%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D6] PASSED   [ 50%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D15] PASSED  [ 51%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_fibres_in_their_own_directions[turned] PASSED [ 52%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_fibres_in_their_own_directions[cylindrical] PASSED [ 53%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_conditions_in_turned_axes_and_warmth PASSED [ 55%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_plane_strain[CPE3] PASSED [ 56%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_plane_strain[CPE6] PASSED [ 57%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_plane_strain[CPE8] PASSED [ 59%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_plane_strain[CPE8R] PASSED [ 60%]
+tests/toporlogy/test_exchange_inp.py::test_in1_plane_stress[CPS3] PASSED [ 61%]
+tests/toporlogy/test_exchange_inp.py::test_in1_plane_stress[CPS4] PASSED [ 63%]
+tests/toporlogy/test_exchange_inp.py::test_in1_plane_stress[CPS6] PASSED [ 64%]
+tests/toporlogy/test_exchange_inp.py::test_in1_plane_stress[CPS8R] PASSED [ 65%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S3-24-0.0] XFAIL [ 67%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S4-16-0.0] PASSED [ 68%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S6-8-0.0] PASSED [ 69%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S8R-8-0.0] PASSED [ 71%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S8R-8-8.0] PASSED [ 72%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S6-12-8.0] PASSED [ 73%]
+tests/toporlogy/test_exchange_inp.py::test_in3_the_triangle_against_the_better_shell PASSED [ 75%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_layers PASSED         [ 76%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-rectangle-values0] XFAIL [ 77%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-rod-values1] PASSED [ 78%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L2-rectangle-values2] XFAIL [ 80%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-tube-values3] PASSED [ 81%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-box-values4] XFAIL [ 82%]
+tests/toporlogy/test_exchange_inp.py::test_in3_the_bent_beam_by_formula[rectangle-values0] PASSED [ 84%]
+tests/toporlogy/test_exchange_inp.py::test_in3_the_bent_beam_by_formula[box-values1] PASSED [ 85%]
+tests/toporlogy/test_exchange_inp.py::test_in1_beams_by_numbers_for_abaqus PASSED [ 86%]
+tests/toporlogy/test_exchange_inp.py::test_in4_every_word_is_in_the_report PASSED [ 88%]
+tests/toporlogy/test_exchange_inp.py::test_in4_the_table_of_words_has_one_answer_for_each PASSED [ 89%]
+tests/toporlogy/test_exchange_inp.py::test_in5_springs_masses_amplitudes_and_steps PASSED [ 90%]
+tests/toporlogy/test_exchange_inp.py::test_in5_rigid_body_with_a_turning_node PASSED [ 92%]
+tests/toporlogy/test_exchange_inp.py::test_in5_mean_motion_with_weights PASSED [ 93%]
+tests/toporlogy/test_exchange_inp.py::test_in5_tie_of_meshes_that_do_not_match PASSED [ 94%]
+tests/toporlogy/test_exchange_inp.py::test_in5_values_that_change_with_the_temperature PASSED [ 96%]
+tests/toporlogy/test_exchange_inp.py::test_in6_files_are_data PASSED     [ 97%]
+tests/toporlogy/test_exchange_inp.py::test_in7_models_of_others FAILED   [ 98%]
+tests/toporlogy/test_exchange_inp.py::test_in1_the_numbers_of_the_file_are_those_of_the_model PASSED [100%]
+
+=================================== FAILURES ===================================
+__________________________ test_in7_models_of_others ___________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2987/test_in7_models_of_others0')
+
+    @pytest.mark.slow
+    def test_in7_models_of_others(tmp_path):
+        files = _foreign()
+        if not files:
+            pytest.skip("no foreign input files: TOPORLOGY_CCX_TESTS and TOPORLOGY_FREECAD_INP are not set")
+        solved, solids, beams, words = 0, {}, {}, 0
+        for path in files:
+            try:
+                m, said = read_inp(path)
+            except InputFileError as e:
+                print(f"IN7 {path.name}: not read, {e}")
+                continue
+            text = path.read_text(errors="replace")
+            used = {"".join(w.strip().split(",")[0].upper().split()) for w in text.splitlines()
+                    if w.strip().startswith("*") and not w.strip().startswith("**")}
+            got = {"".join(w.split(",")[0].upper().split()) for w in said.words()}
+            got |= {w.split("P")[0] for w in got if w.startswith("*DLOAD")}
+>           assert not {u for u in used if u not in got and not any(g.startswith(u) for g in got)}, path.name
+E           AssertionError: boxprofile.inp
+E           assert not {'*BEAMGENERALSECTION'}
+
+tests/toporlogy/test_exchange_inp.py:485: AssertionError
+----------------------------- Captured stdout call -----------------------------
+IN7 axial.inp: MechanismError, the structure can move without strain (2 ways): displacement y at (1, -4.657e-10, 0). Add supports or connections
+IN7 beamread.inp: not read, beamread.inp: no *NODE
+==================================== PASSES ====================================
+__________________________ test_in1_in2_solids[C3D4] ___________________________
+----------------------------- Captured stdout call -----------------------------
+IN2 C3D4: displacements 2.5e-07, frequencies 1.3e-07
+__________________________ test_in1_in2_solids[C3D10] __________________________
+----------------------------- Captured stdout call -----------------------------
+IN2 C3D10: displacements 6.6e-08, frequencies 2.4e-07
+__________________________ test_in1_in2_solids[C3D8] ___________________________
+----------------------------- Captured stdout call -----------------------------
+IN2 C3D8: displacements 1.4e-07, frequencies 1.6e-07
+__________________________ test_in1_in2_solids[C3D20] __________________________
+----------------------------- Captured stdout call -----------------------------
+IN2 C3D20: displacements 7.0e-08, frequencies 1.8e-07
+_________________________ test_in1_in2_solids[C3D20R] __________________________
+----------------------------- Captured stdout call -----------------------------
+IN2 C3D20R: displacements 6.9e-08, frequencies 1.2e-07
+__________________________ test_in1_in2_solids[C3D6] ___________________________
+----------------------------- Captured stdout call -----------------------------
+IN2 C3D6: displacements 9.7e-08, frequencies 1.1e-07
+__________________________ test_in1_in2_solids[C3D15] __________________________
+----------------------------- Captured stdout call -----------------------------
+IN2 C3D15: displacements 6.9e-08, frequencies 2.6e-07
+_____________ test_in1_in2_fibres_in_their_own_directions[turned] ______________
+----------------------------- Captured stdout call -----------------------------
+IN2 fibres: 1.2e-07
+______________ test_in1_in2_conditions_in_turned_axes_and_warmth _______________
+----------------------------- Captured stdout call -----------------------------
+IN2 warmth, tilted: 1.8e-07
+_______________________ test_in1_in2_plane_strain[CPE3] ________________________
+----------------------------- Captured stdout call -----------------------------
+IN2 CPE3: 3.7e-07
+_______________________ test_in1_in2_plane_strain[CPE6] ________________________
+----------------------------- Captured stdout call -----------------------------
+IN2 CPE6: 4.4e-07
+_______________________ test_in1_in2_plane_strain[CPE8] ________________________
+----------------------------- Captured stdout call -----------------------------
+IN2 CPE8: 4.3e-07
+_______________________ test_in1_in2_plane_strain[CPE8R] _______________________
+----------------------------- Captured stdout call -----------------------------
+IN2 CPE8R: 4.1e-07
+________________________ test_in1_in3_shells[S4-16-0.0] ________________________
+----------------------------- Captured stdout call -----------------------------
+IN3 S4 bow 0.0: displacements 4.6e-04, frequencies 1.2e-03
+________________________ test_in1_in3_shells[S6-8-0.0] _________________________
+----------------------------- Captured stdout call -----------------------------
+IN3 S6 bow 0.0: displacements 1.2e-02, frequencies 6.4e-03
+________________________ test_in1_in3_shells[S8R-8-0.0] ________________________
+----------------------------- Captured stdout call -----------------------------
+IN3 S8R bow 0.0: displacements 1.1e-02, frequencies 6.2e-03
+________________________ test_in1_in3_shells[S8R-8-8.0] ________________________
+----------------------------- Captured stdout call -----------------------------
+IN3 S8R bow 8.0: displacements 1.5e-02, frequencies 4.3e-03
+________________________ test_in1_in3_shells[S6-12-8.0] ________________________
+----------------------------- Captured stdout call -----------------------------
+IN3 S6 bow 8.0: displacements 1.0e-02, frequencies 1.8e-03
+________________ test_in3_the_triangle_against_the_better_shell ________________
+----------------------------- Captured stdout call -----------------------------
+IN3 T3 here, S8R there: +1.2e-02, frequencies 6.4e-03
+_____________________________ test_in1_in3_layers ______________________________
+----------------------------- Captured stdout call -----------------------------
+IN3 layers: 1.8e-03
+______________________ test_in1_in3_beams[L3-rod-values1] ______________________
+----------------------------- Captured stdout call -----------------------------
+IN3 L3 rod: 1.2e-02
+_____________________ test_in1_in3_beams[L3-tube-values3] ______________________
+----------------------------- Captured stdout call -----------------------------
+IN3 L3 tube: 4.1e-03
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      NOT VERIFIED  no test of this backend was selected
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_exchange_inp.py::test_em1_saved_and_read_without_a_difference
+PASSED tests/toporlogy/test_exchange_inp.py::test_em1_every_field_has_a_meaning
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-schema]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model.steps[0].kind]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model.materials[the material]]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model.blocks[0]]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model.sections[]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a node twice]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a place that is no number]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[an element with a node that is not there]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[an element with a node twice]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[an element number twice]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a kind that is not there]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a set with a wrong number]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a side too many]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[axes that are not at right angles]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[axes that are not there]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[Poisson's ratio]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a missing modulus]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a negative density]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a material that is not there]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a section that is not there]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a section for the wrong element]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a set that is not there]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[an equation of nothing]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a seventh component]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a tie to nothing]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a history that goes back]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a load without a history]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a load of the wrong shape]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[units that do not fit]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D4]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D10]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D8]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D20]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D20R]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D6]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D15]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in2_fibres_in_their_own_directions[turned]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in2_fibres_in_their_own_directions[cylindrical]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in2_conditions_in_turned_axes_and_warmth
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in2_plane_strain[CPE3]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in2_plane_strain[CPE6]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in2_plane_strain[CPE8]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in2_plane_strain[CPE8R]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_plane_stress[CPS3]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_plane_stress[CPS4]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_plane_stress[CPS6]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_plane_stress[CPS8R]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S4-16-0.0]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S6-8-0.0]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S8R-8-0.0]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S8R-8-8.0]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S6-12-8.0]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in3_the_triangle_against_the_better_shell
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in3_layers
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-rod-values1]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-tube-values3]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in3_the_bent_beam_by_formula[rectangle-values0]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in3_the_bent_beam_by_formula[box-values1]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_beams_by_numbers_for_abaqus
+PASSED tests/toporlogy/test_exchange_inp.py::test_in4_every_word_is_in_the_report
+PASSED tests/toporlogy/test_exchange_inp.py::test_in4_the_table_of_words_has_one_answer_for_each
+PASSED tests/toporlogy/test_exchange_inp.py::test_in5_springs_masses_amplitudes_and_steps
+PASSED tests/toporlogy/test_exchange_inp.py::test_in5_rigid_body_with_a_turning_node
+PASSED tests/toporlogy/test_exchange_inp.py::test_in5_mean_motion_with_weights
+PASSED tests/toporlogy/test_exchange_inp.py::test_in5_tie_of_meshes_that_do_not_match
+PASSED tests/toporlogy/test_exchange_inp.py::test_in5_values_that_change_with_the_temperature
+PASSED tests/toporlogy/test_exchange_inp.py::test_in6_files_are_data
+PASSED tests/toporlogy/test_exchange_inp.py::test_in1_the_numbers_of_the_file_are_those_of_the_model
+XFAIL tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S3-24-0.0] - IN3 missed: 31 % from the S3 of CalculiX, which is a solid prism that locks; its own S8R agrees with ours, see test_in3_the_triangle_against_the_better_shell
+XFAIL tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-rectangle-values0] - IN3 missed: 13 to 22 %, because the bent beam is twisted and CalculiX has one solid brick across a section that is not round; the closed form is on our side, see test_in3_the_bent_beam_by_formula
+XFAIL tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L2-rectangle-values2] - IN3 missed: 13 to 22 %, because the bent beam is twisted and CalculiX has one solid brick across a section that is not round; the closed form is on our side, see test_in3_the_bent_beam_by_formula
+XFAIL tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-box-values4] - IN3 missed: 13 to 22 %, because the bent beam is twisted and CalculiX has one solid brick across a section that is not round; the closed form is on our side, see test_in3_the_bent_beam_by_formula
+FAILED tests/toporlogy/test_exchange_inp.py::test_in7_models_of_others - Asse...
+=================== 1 failed, 71 passed, 4 xfailed in 18.53s ===================

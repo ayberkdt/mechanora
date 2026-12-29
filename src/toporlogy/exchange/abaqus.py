@@ -202,11 +202,13 @@ class _Reader:
         self.interaction = ""
         self.last_static = False
         self.instances = 0
+        self.word, self.heard = "", False
         self.left_out: set[int] = set()                                                    # elements that are not read
         self.perturbation = False
 
     # ------------------------------------------------------------------------------------------ small things
     def say(self, word: str, level: str, why: str = "", times: int = 1) -> None:
+        self.heard = True
         self.said.add("*" + word if not word.startswith("*") else word, level, why, self.line, times)
 
     def error(self, text: str) -> InputFileError:
@@ -487,7 +489,7 @@ class _Reader:
             s.values = {"A": v or 1.0}
         elif "solid" not in roles:
             s.thickness = v or 1.0
-        self._section(s, ("solid", "plane stress", "plane strain", "axisymmetric", "bar"), "SOLID SECTION")
+        self._section(s, ("solid", "plane stress", "plane strain", "axisymmetric", "bar"), self.word)
 
     def shell_section(self, p: dict[str, str], data: list[str]) -> None:
         o = p.get("OFFSET", "0").upper()
@@ -538,11 +540,11 @@ class _Reader:
         elif kind == "GENERAL" and len(v) >= 5:
             s.values = {"A": v[0], "Iy": v[1], "Iyz": v[2], "Iz": v[3], "J": v[4]}
         else:
-            self.say(f"BEAM SECTION, SECTION={kind}", "unsupported",
+            self.say(f"{self.word}, SECTION={kind}", "unsupported",
                      "rectangles, rods, tubes, boxes with one wall and general "
                      "ones are read")
             return
-        self._section(s, ("beam",), "BEAM SECTION")
+        self._section(s, ("beam",), self.word)
 
     def orientation(self, p: dict[str, str], data: list[str]) -> None:
         name, kind = self._name(p.get("NAME", "")), p.get("SYSTEM", "RECTANGULAR").upper()
@@ -805,18 +807,11 @@ class _Reader:
                 if label == "P":
                     if not roles <= {"shell", "membrane"}:
                         raise self.error("a pressure on a solid needs its side, P1 … P6")
-                    sides = np.ones(len(on),
-                                    np.int64)                        # pushes along the normal: on the side below
+                    sides = np.ones(len(on), np.int64)                   # pushes along the normal, on the side below it
                 else:
                     sides = self._sides(on, label)
                 self.loads.append(Load("pressure", elements=on, sides=sides, values=np.full(len(on), _number(q[2])),
                                        history=history))
-            elif re.fullmatch(r"B[XYZ]", label):
-                self.loads.append(Load("gravity", elements=on, values=_number(q[2]) *
-                                       np.eye(3)["XYZ".index(label[1])][None],
-                                       history=history))
-                self.say(f"DLOAD {label}", "unsupported", "a force per volume; it was read as one per mass")
-                self.loads.pop()
             elif re.fullmatch(r"ED(NOR|SHR|TRA|MOM)\d", label):
                 self._edge(on, label, _number(q[2]), history)
             else:
@@ -1007,7 +1002,8 @@ class _Reader:
         words = [w for w in words if w[0] in first] + [w for w in words if w[0] not in first]
         for key, p, data, line in words:
             self.line = line
-            word = key
+            word = self.word = key
+            self.heard = False
             what = WORDS.get(word, "")
             if word == "INCLUDE":
                 name = p.get("INPUT", "")
@@ -1049,6 +1045,8 @@ class _Reader:
                 self.say(word, "unsupported", "not read")
             else:
                 self.say(word, "unknown", "a word that this reader does not know")
+            if not self.heard:
+                self.say(word, "supported", "without any data")
 
     def finish(self) -> EngineeringModel:
         if not self.ids:

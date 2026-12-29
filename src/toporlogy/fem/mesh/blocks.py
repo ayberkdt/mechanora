@@ -599,10 +599,12 @@ class FlatModel:
         self._cases: dict[str, np.ndarray] = {}
         self._held: dict[int, float] = {}
 
-    def _geometry(self, k: str, cells: np.ndarray, degree: int) -> kn.Geometry:
-        e = cell_kind(k)
-        q = self.points.get(k) or rule(e.cell, degree + self.around * (1 if e.kind == "Q" else 2))
-        g = kn.geometry(e, self.mesh.points[self.mesh.cells[k][cells]][:, :, :2], q, cells)
+    def _geometry(self, k: str, cells: np.ndarray, degree: int | None = None) -> kn.Geometry:
+        """``degree``: of the polynomials that are integrated, None: what the stiffness needs."""
+        e, X = cell_kind(k), self.mesh.points[self.mesh.cells[k][cells]][:, :, :2]
+        q = self.points.get(k) or (kn.cell_rule(e, X, self.around) if degree is None else
+                                   rule(e.cell, degree + self.around * (1 if e.kind == "Q" else 2)))
+        g = kn.geometry(e, X, q, cells)
         return kn.all_around(g) if self.around else g
 
     def _numbers(self, nodes: np.ndarray) -> np.ndarray:
@@ -619,7 +621,7 @@ class FlatModel:
 
     def stiffness(self) -> sp.csr_matrix:
         def one(k: str, q: Elastic, cells: np.ndarray) -> np.ndarray:
-            g = self._geometry(k, cells, 2 * cell_kind(k).degree - (k[0] == "T"))
+            g = self._geometry(k, cells)
             B = kn.ring_strain_matrix(g) if self.around else kn.strain_matrix(g.dNdx)
             return np.asarray(kn.btcb(B, q.matrix(2, self.plane), g.dV * self.thickness))
         return self._together(one)

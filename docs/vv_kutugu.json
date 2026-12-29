@@ -2886,6 +2886,46 @@
    "resolution": "Aynı parçada dar yerdeki gerilme için kazanç 29,6; diğer parçada enerji 1,7–1,9, gerilme 21–105.",
    "record": "docs/foundations/prereg/GP_G7c_sizes.md",
    "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S3-24-0.0]",
+   "kind": "pre-registered check failed",
+   "model_backend": "calculix S3",
+   "reason": "GP_G9b IN3: CalculiX'in S3 kabuğu kilitleniyor, %31 sapıyor; kendi S8R'si buradaki üçgenle %1.2 içinde aynı",
+   "risk": "low",
+   "resolution": "CalculiX'in S3'ü ile karşılaştırma ölçüt olmaz; S6/S8R kullanılır",
+   "record": "docs/foundations/prereg/GP_G9b_input_files.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-rectangle-values0]",
+   "kind": "pre-registered check failed",
+   "model_backend": "calculix B32R",
+   "reason": "GP_G9b IN3: CalculiX kesit boyunca tek katı tuğla koyuyor, burulan dikdörtgen/kutu kesitli kirişte %13-22 sapıyor; kapalı çözüm bizim tarafımızda",
+   "risk": "low",
+   "resolution": "Yuvarlak kesitler ve kapalı çözümle karşılaştırma",
+   "record": "docs/foundations/prereg/GP_G9b_input_files.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L2-rectangle-values2]",
+   "kind": "pre-registered check failed",
+   "model_backend": "calculix B31",
+   "reason": "GP_G9b IN3: CalculiX kesit boyunca tek katı tuğla koyuyor, burulan dikdörtgen/kutu kesitli kirişte %13-22 sapıyor; kapalı çözüm bizim tarafımızda",
+   "risk": "low",
+   "resolution": "Yuvarlak kesitler ve kapalı çözümle karşılaştırma",
+   "record": "docs/foundations/prereg/GP_G9b_input_files.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-box-values4]",
+   "kind": "pre-registered check failed",
+   "model_backend": "calculix B32R",
+   "reason": "GP_G9b IN3: CalculiX kesit boyunca tek katı tuğla koyuyor, burulan dikdörtgen/kutu kesitli kirişte %13-22 sapıyor; kapalı çözüm bizim tarafımızda",
+   "risk": "low",
+   "resolution": "Yuvarlak kesitler ve kapalı çözümle karşılaştırma",
+   "record": "docs/foundations/prereg/GP_G9b_input_files.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -3580,6 +3620,20 @@
    "site": "vtk = pytest.importorskip(\"vtk\")",
    "backend": "vtk",
    "covers": "MC9: VTK'nin .vtu dosyalarını okuması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/_ccx_files.py",
+   "site": "pytest.skip(\"CalculiX (ccx) not installed\")",
+   "backend": "calculix",
+   "covers": "GP_G9b IN2, IN3: aynı dosyanın CalculiX çözümü",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_exchange_inp.py",
+   "site": "pytest.skip(\"no foreign input files: TOPORLOGY_CCX_TESTS and TOPORLOGY_FREECAD_INP are not set\")",
+   "backend": "foreign files",
+   "covers": "GP_G9b IN7: CalculiX ve FreeCAD'in 387 dosyası; klasörler TOPORLOGY_CCX_TESTS ve TOPORLOGY_FREECAD_INP ile verilir",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

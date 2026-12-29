@@ -349,13 +349,15 @@ class SixNodeShell(SurfaceCells):
             push[:, k, p] = self.small._push.reshape(m, 4, 3, 3)[:, k]
         self._share, self._push = share.sum(axis=1), push.sum(axis=1)
 
-    def _membrane(self, xi: np.ndarray) -> np.ndarray:
-        """(m, 3, 36): the strains of the quadratic field at a point, along the ply axes there."""
+    def _membrane(self, xi: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """(m, 3, 36): the strains of the quadratic field at a point, along the ply axes there; (m,): the area of the
+        curved cell there for one of the reference."""
         ref = cell_kind("T6")
         dN, X = ref.grad(xi[None])[0], self.points[self.cells]
         T = np.einsum("na,eni->eai", dN, X)
         e3 = np.cross(T[:, 0], T[:, 1])
-        e3 /= np.linalg.norm(e3, axis=1)[:, None]
+        size = np.linalg.norm(e3, axis=1)
+        e3 /= size[:, None]
         e1 = self.axis - np.einsum("ei,ei->e", self.axis, e3)[:, None] * e3
         e1 /= np.linalg.norm(e1, axis=1)[:, None]
         e2 = np.cross(e3, e1)
@@ -364,26 +366,33 @@ class SixNodeShell(SurfaceCells):
         for i in range(6):
             u, gx, gy = slice(6 * i, 6 * i + 3), g[:, 0, i, None], g[:, 1, i, None]
             B[:, 0, u], B[:, 1, u], B[:, 2, u] = gx * e1, gy * e2, gy * e1 + gx * e2
-        return B
+        return B, size
 
     @cached_property
     def _whole(self) -> np.ndarray:
-        """(m, 36, 36)."""
+        """(m, 36, 36). The membrane strains are summed with the weights of the flat pieces like the rest; one constant
+        for each cell makes their sum that of the curved cell, or a middle node beside the middle would break the patch
+        test."""
         m, t, q = len(self.cells), self.small, rule("tri", 5)
         field, corners = t._shear_field(), cell_kind("T6").nodes
         spin = kn.btcb(t.Bd[:, :, None, :], (t.drill * t.C[:, 2, 2])[:, None, None],
                        np.repeat(t.area[:, None] / 3.0, 3, axis=1)).reshape(m, 4, 18, 18)
         B = np.stack([t._strains(r, s, field) for r, s in q.points.tolist()], axis=1).reshape(m, 4, -1, 8, 20)
+        w = 2.0 * t.area.reshape(m, 4)[:, :, None] * q.weights                                    # of the flat pieces
+        R = np.stack([np.ones(len(q.weights)) - q.points.sum(axis=1), *q.points.T], axis=1)
+        flat = [self._membrane(x) for p in self.PIECES for x in R @ corners[list(p)]]
+        S = np.stack([a for a, _ in flat], axis=1).reshape(m, 4, -1, 3, 36)
+        true = np.stack([a for _, a in flat], axis=1).reshape(m, 4, -1) * 0.25 * q.weights         # of the curved cell
+        S = S + (np.einsum("ekq,ekqij->eij", true - w, S) / self.area[:, None, None])[:, None, None]
         K = np.zeros((m, 36, 36))
         for k, p in enumerate(self.PIECES):
             at = np.append((6 * np.array(p)[:, None] + np.arange(6)).ravel(), [36, 37])
             b = np.zeros((m, len(q.weights), 8, 38))
-            for j, (r, s) in enumerate(q.points):
+            for j in range(len(q.weights)):
                 b[:, j][:, :, at] = B[:, k, j]
                 b[:, j, :3] = 0.0
-                b[:, j, :3, :36] = self._membrane((1.0 - r - s) * corners[p[0]] + r * corners[p[1]] + s * corners[p[2]])
-            w = 2.0 * t.area.reshape(m, 4)[:, k, None] * q.weights
-            A = kn.btcb(b, self.C, w)
+            b[:, :, :3, :36] = S[:, k]
+            A = kn.btcb(b, self.C, w[:, k])
             K += A[:, :36, :36] - A[:, :36, 36:] @ np.linalg.solve(A[:, 36:, 36:], A[:, 36:, :36])
             K[np.ix_(np.arange(m), at[:18], at[:18])] += spin[:, k]
         return K
