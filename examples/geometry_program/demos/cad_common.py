@@ -21,7 +21,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "demonstrators"))
 from common import CLOSED, OTHER, OURS, Demonstrator, NotInstalled  # noqa: E402
 
-__all__ = ["CLOSED", "OTHER", "OURS", "CadDemonstrator", "NotInstalled", "main"]
+__all__ = ["CLOSED", "OTHER", "OURS", "CadDemonstrator", "NotInstalled", "by_freecad", "in_calculix", "main", "stress_at"]
 
 HERE = Path(__file__).resolve().parent
 
@@ -81,6 +81,36 @@ def by_freecad(script: str, folder: Path, **said: str) -> str:
     if r.returncode or "Traceback" in r.stdout + r.stderr:
         raise RuntimeError(f"FreeCAD: {(r.stdout + r.stderr)[-800:]}")
     return r.stdout
+
+
+def stress_at(solution: Any, points: Any, case: str, displacement: Any = None) -> Any:
+    """Von Mises stress at places in the material, from the smoothed stress of a solution. ``displacement``: of another
+    program on the same mesh, instead of ours."""
+    from dataclasses import replace
+
+    import numpy as np
+
+    from toporlogy.fem.mesh.locate import interpolate, locate
+    from toporlogy.fem.mesh.recovery import recover_stress, von_mises_of
+    if displacement is not None:
+        U = solution.U.copy()
+        U[:solution.model.n, solution.names.index(case)] = np.asarray(displacement).ravel()
+        solution = replace(solution, U=U)
+    mesh = solution.model.mesh
+    got = von_mises_of(interpolate(mesh, recover_stress(solution, case).nodal(), locate(mesh, np.asarray(points, float))))
+    if np.isnan(got).any():
+        raise ValueError(f"{int(np.isnan(got).sum())} of {len(got)} places lie outside the material")
+    return got
+
+
+def in_calculix(model: Any, folder: Path, case: str, modes: int = 0) -> Any:
+    """One load case, or natural frequencies, of a model in CalculiX."""
+    from toporlogy.execution.calculix import run_calculix
+    from toporlogy.execution.independent_codes import NotAvailable
+    try:
+        return run_calculix(model, folder, case, modes=modes)
+    except NotAvailable as e:
+        raise NotInstalled(str(e)) from e
 
 
 def main(name: str, run: Callable[[CadDemonstrator], None], argv: Sequence[str] | None = None) -> dict[str, Any]:
