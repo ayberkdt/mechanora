@@ -1,0 +1,34 @@
+# GP_G15b — The two slowest steps made faster
+
+## Need
+
+GP_G15a: finding the form of free surfaces, and looking for the cells that hold points.
+
+## Method
+
+**Forms through points** (`cad.fitting`): the distances get their derivatives by the parameters in closed form instead of differences; a form that a quick fit leaves farther than a thousandth of the size from a point is not fitted to the last digit. `cad.adjacency.true_form` keeps the answer for the same points, since repair, features and walls ask for the same faces.
+
+**Cells that hold points** (`fem.mesh.locate`): a simplex is flat or deviates from the flat one through its corners by no more than B = Λ max|δ|, with δ the ways of its other nodes and Λ the largest sum of their shape functions. Flat cells are done with one product; a curved cell is dropped if one coordinate of the flat one falls short by more than B |∇λ|, which is a bound and no guess; Newton's method is left for the few others. Pairs come from the kernel of SciPy without lists, points in groups of 40 000, so the memory does not grow with their number.
+
+## Known before this commit
+
+Trials: 157 spline faces of foreign parts, the same kinds, radii equal to 6e-12 of the size, 29.7 s and 1.6 s. Points in 27 meshes of nine kinds of cells: the same cells, states and numbers of hits, coordinates equal to 1.5e-15. The end stop: carrying took 0.96 s instead of 15.5 s and 12 MB instead of 760 MB.
+
+## Checks
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| FF1 | derivatives of the distances by all parameters of ball, cylinder, cone (also beyond its tip) and ring against differences, 200 random cases | 1e-6 relative | central differences |
+| FF2 | planted forms with noise of nothing, cut out pieces of 30° to 360°: found with their numbers; free surfaces: none | 1e-9 of the size; as before | what recognition is for |
+| FF3 | Λ for T6, T7, T10, T11 against a search from 10 000 random points; the true deviation of random curved cells against B | never above | a bound |
+| FF4 | points made by x(ξ) in random cells of nine kinds, straight and curved: their cell and ξ; points outside: none | the cell or one that shares the place; 1e-10; none | inverse of the map |
+| FF5 | 200 000 points in one call: largest memory that Python holds during it | below 200 MB | groups |
+| FF6 | old and new module side by side on 100 spline faces of foreign parts and on meshes of ten foreign parts (`examples/geometry_program/same_answers.py`) | same kinds and cells; 1e-9; factor of time reported with both states named | the accept of G15.2 |
+
+## Falsifiers
+
+One point in another cell; one face with another form.
+
+## What the tests can show
+
+That both give the answers of before, faster. Other slow stages stay as they are and are listed in page 16.
