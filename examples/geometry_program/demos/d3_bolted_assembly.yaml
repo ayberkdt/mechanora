@@ -1,0 +1,47 @@
+# Frozen before the first run of the full size (docs/foundations/prereg/GP_G17_demonstrators.md). Units: mm, N, MPa.
+title: "D3. An angle on a base with two bolts: assembly from FreeCAD, contacts and bolts found, tightened, pulled, fatigue, CalculiX"
+part:
+  drawing:
+    base: {length: 110, width: 70, thick: 14, behind: 25}
+    angle: {foot: 60, foot_t: 12, wall_t: 14, corner: 6, height: 80}
+    bolt: {shank: 10, hole: 11, head: 17, head_t: 7, nut_t: 8, x: 38, y: 18}      # round head and nut in one piece with the shank
+  aluminium: {E: 70.0e3, nu: 0.33, rho: 2.7e-9}           # base
+  steel: {E: 205.0e3, nu: 0.3, rho: 7.85e-9}              # angle and bolts
+  preload: 28.0e3                                        # N for each bolt
+  loose: 15.0e3                                          # N, the same joint tightened by feel, to see what the preload is for
+  friction: 0.2
+  pull: 6.0e3                                            # N at the upper end of the wall, towards the bolts, so that the heel opens
+  shares: [0.25, 0.5, 0.75, 1.0]
+  fatigue:
+    ultimate: 510.0                                      # MPa of the angle
+    uniform_material_law: {strength: 1.5, exponent: 0.087}      # sigma_f' = 1.5 R_m, b = -0.087 (Baeumel and Seeger 1990, from memory)
+    bolt: {detail: 50.0, area: 58.0, minor: 8.16}        # MPa at 2e6 cycles with slope 3 (EN 1993-1-9, from memory); mm2 and mm of an M10 thread
+sizes:
+  full: {base: 12.0, angle: 9.0, bolt: 4.0, coarser: 1.4, calculix: 1}
+  reduced: {base: 20.0, angle: 16.0, bolt: 7.0, coarser: 1.2, calculix: 0}      # its contact takes a quarter of an hour
+targets:
+  - {id: C1, what: "mass of the assembly against the sum of its pieces by hand", value: mass, against: mass by hand, within: 1.0e-9, reason: "the drawing arrives, with one bolt in two places"}
+  - {id: C2, what: "pairs of planes that touch", value: planes that touch, against: 5.0, within: 0.0, reason: "angle on base, two heads, two nuts"}
+  - {id: C3, what: "bolts that were recognized, each through two holes with a seat at both ends", value: bolts, against: 2.0, within: 0.0, reason: "as drawn"}
+  - {id: C4, what: "area over which angle and base touch", value: seam, against: seam by hand, within: 1.0e-9, reason: "foot less two holes"}
+  - {id: C5, what: "tension of the tightened bolts", value: tension tightened, against: preload, within: 1.0e-6, reason: "the force that is given"}
+  - {id: C6, what: "forces and moments that are left over, worst state", value: balance error, upper: 1.0e-7, reason: "equilibrium"}
+  - {id: C7, what: "how deep a face lies in another, over the largest displacement", value: deepest, upper: 1.0e-7, reason: "faces do not go through each other"}
+  - {id: C8, what: "force between the plates against preload of both bolts, tightened", value: force between the plates, against: both preloads, within: 1.0e-6, reason: "nothing else presses them"}
+  - {id: C9, what: "moments on the angle alone in every state: load, heads and seam, what is left over the largest of them", value: moment left over, upper: 1.0e-3, reason: "equilibrium from the forces of the contacts, each taken at the place of its node"}
+  - {id: C10, what: "rise of the bolt tension at full pull against cells of 1.4 times the size", value: rise of the tension, against: rise coarser, within: 0.10, reason: "convergence of a small difference"}
+  - {id: C11, what: "displacements in CalculiX with its own contact, tightened and pulled: largest difference over the largest", value: calculix displacement, upper: 0.03, reason: "its contact is a stiff spring, ours is not"}
+  - {id: C12, what: "tension of the pulled bolt in CalculiX", value: tension pulled, against: tension pulled in CalculiX, within: 0.01, reason: "as C11"}
+  - {id: C13, what: "fully reversed amplitude that does the same at the worst place of the angle: search over planes against the direction in which the stress changes most, by hand", value: amplitude that counts, against: amplitude by hand, within: 0.02, reason: "the stress at a free surface is nearly in one direction"}
+  - {id: C14, what: "life of the angle, pulled and let go", value: life of the angle, lower: 1.0e6, reason: "what the joint has to have"}
+  - {id: C15, what: "life of the bolt from range of tension and bending on the area of the thread", value: life of the bolt, lower: 1.0e6, reason: "what the joint has to have"}
+  - {id: C16, what: "stress range in the thread of the loose joint over that of the tight one", value: range loose over tight, lower: 2.0, reason: "a joint that opens hands the load to its bolts"}
+assumed:
+  - "Head, shank and nut are one piece; threads and washers are left out."
+  - "Friction is Coulomb's with one number on all faces."
+  - "The curve of the angle is estimated from its tensile strength, the class of the thread is that of a standard; both are from memory and stand for no measured part."
+  - "Small rotations; the faces keep the partners that they have on the drawing."
+open:
+  - "Loosening, embedding, scatter of the preload by a torque, corrosion."
+  - "The shank does not reach the hole at this load; if it did, that contact would have to be named, too (the model says so)."
+  - "Nothing here was measured on a joint."

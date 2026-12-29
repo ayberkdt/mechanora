@@ -103,12 +103,12 @@ def stress_at(solution: Any, points: Any, case: str, displacement: Any = None) -
     return got
 
 
-def in_calculix(model: Any, folder: Path, case: str, modes: int = 0) -> Any:
+def in_calculix(model: Any, folder: Path, case: str, modes: int = 0, **more: Any) -> Any:
     """One load case, or natural frequencies, of a model in CalculiX."""
     from toporlogy.execution.calculix import run_calculix
     from toporlogy.execution.independent_codes import NotAvailable
     try:
-        return run_calculix(model, folder, case, modes=modes)
+        return run_calculix(model, folder, case, modes=modes, **more)
     except NotAvailable as e:
         raise NotInstalled(str(e)) from e
 

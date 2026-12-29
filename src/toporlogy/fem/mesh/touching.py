@@ -224,6 +224,7 @@ class _Condensed:
         self._last = np.zeros(0, np.int8)
         self.states: dict[str, dict[str, Any]] = {}
         self.none: dict[str, str] = {}                                                # names without a state, and why
+        self.passed: dict[tuple[tuple[str, float], ...], tuple[Any, ...]] = {}        # cases in a row → where they led
         for name in self.names if like is None else ():
             self._try(name)
 
@@ -244,13 +245,17 @@ class _Condensed:
             self.none[name] = str(e)
 
     def _way(self, name: str) -> dict[str, Any]:
-        """The cases of a name one after the other, each in steps."""
-        w = np.zeros(len(self.names))
+        """The cases of a name one after the other, each in steps. What another name has gone through in the same way
+        is not calculated again."""
         slid = any(p.mu > 0.0 for p, _, _ in self.pairs)
-        tau, met = np.zeros(self.m), np.zeros(self.m)
-        lock = np.zeros(len(self.bolts))
-        rounds = 0
-        for case, factor in self.made[name].items():
+        row = list(self.made[name].items())
+        done = next((k for k in range(len(row), 0, -1) if tuple(row[:k]) in self.passed), 0)
+        w, tau, met, lock, rounds, self._last = self.passed[tuple(row[:done])] if done else (
+            np.zeros(len(self.names)), np.zeros(self.m), np.zeros(self.m), np.zeros(len(self.bolts)), 0,
+            np.zeros(0, np.int8))
+        span = float(np.ptp(self.model.mesh.points, axis=0).max())
+        flat = all(float(np.abs(p.gap).max(initial=0.0)) <= 1e-12 * span for p, _, _ in self.pairs)
+        for i, (case, factor) in enumerate(row[done:], done):
             c = self.names.index(case)
             pull = self.tight[:, c] * factor
             start, w0, target = met.copy(), w.copy(), w.copy()
@@ -263,7 +268,8 @@ class _Condensed:
                 except ContactStuck:
                     halved, good = halved + 1, 0
                     step *= 0.5
-                    if halved > _HALVED:
+                    # from nothing, with all faces on each other, a smaller load is the same problem in another scale
+                    if halved > _HALVED or flat and t == 0.0 and i == 0:
                         raise
                     continue
                 tau, met, t, good = new, info["y"], now, good + 1
@@ -273,6 +279,7 @@ class _Condensed:
             w = target
             tightened = pull != 0.0
             lock = np.where(tightened, met[self.bolt_rows], lock)
+            self.passed[tuple(row[:i + 1])] = w, tau, met, lock, rounds, self._last
         y = self._y(w, tau)
         return {"w": w, "tau": tau, "y": y, "rounds": rounds, "status": self._last, "by": self, "slid": None}
 
