@@ -33,3 +33,16 @@ A robust part that fails as often as the nominal one.
 ## What the tests can show
 
 That these rules find what they are about, and that the margin works for four dimensions with these tolerances. No shop has seen the parts.
+
+## Result
+
+The first run (`docs/olcumler/GP_G12c_ilk_kosu.txt`, 5 passed) used an optimum that was wrong: its judge missed a fifth of the stress at the hole (GP_G11c). Everything was calculated again with the new judge, `docs/olcumler/GP_G12c_saglam.json`; second run `docs/olcumler/GP_G12c_ikinci_kosu.txt`: 5 passed, one limit missed.
+
+| | Found | |
+|---|---|---|
+| MK1 | six kinds of planted faults in 24 blocks: all found, nothing said of the ten blocks without one | met |
+| MK2, MK3 | overhang and support of planes to 1e-9, of a ball 2.6 and 4.9 % (triangles) | met |
+| MK4 | sheets of 8 mm, 40 mm wide, hole 4.7 mm: the lightest of eight combinations that keeps the limit, 18.7 % heavier than the optimum; with 6 mm the stress is 4 to 10 % too high | met |
+| MK5 | the nominal optimum (74.9 g) uses 98 % of its limit: **6 of 48 parts within the tolerances break it, 12.5 %**, the worst by 1.9 %; first-order mean and spread say 20 % (95 % interval of 6 in 48: 5 to 25 %). The optimum with a margin of 5.8 % (76.7 g, 2.4 % more): none of 48, the largest use is 0.968 | **the 20 % for the nominal part are missed**; the rest is met |
+
+The expectation of 20 % supposed that an optimum lies on its limit. With a judge that lets the stress settle within 2 % it ends up to 2 % below. The thickness makes 88 % of the variance.

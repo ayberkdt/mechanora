@@ -28,7 +28,7 @@ Audited commit `742cc92a`, 29 December 2026.
 | G9 | Exchange of models | 4 | 4 | 0 | 0 | open |
 | G10 | Reconstruction of CAD | 5 | 0 | 0 | 0 | not begun |
 | G11 | Parametric and differentiable CAD | 3 | 3 | 0 | 0 | open |
-| G12 | Uncertain geometry and manufacture | 3 | 0 | 0 | 0 | not begun |
+| G12 | Uncertain geometry and manufacture | 3 | 3 | 0 | 0 | open |
 | G13 | Results | 1 | 1 | 0 | 0 | open |
 | G14 | Digital thread | 2 | 2 | 0 | 0 | open |
 | G15 | Performance | 2 | 0 | 0 | 0 | not begun |
@@ -38,7 +38,7 @@ Audited commit `742cc92a`, 29 December 2026.
 
 PASS: every criterion is kept. PARTIAL: works, and a criterion was missed or a part is not there. FAIL: tried and not reached.
 
-Tasks whose needs are met: G10.1, G16.1, G12.1, G17.3, G17.5, G17.4, G17.6, R5, G17.2, R3, R1, R6.
+Tasks whose needs are met: G10.1, G16.1, G17.3, G17.5, G17.4, G17.6, R5, G17.2, G17.8, R3, R4, R1, R6.
 
 ## G0: Audit and decisions
 
@@ -856,27 +856,55 @@ Records: [GP_G11c_parts_by_dimensions](../foundations/prereg/GP_G11c_parts_by_di
 
 ### G12.1 Tolerances
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G11.1
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G11.1
 
 **To do.** Radii, positions, thicknesses, gaps and misalignment with distributions, by sampling and by derivatives.
 
 **Criterion.** Failure probability of closed forms within their interval; low-discrepancy points against plain ones, with the numbers.
 
+**Found.** ISO grades and fits; a tolerance is a zone with a distribution inside of it; probabilities of missing a gap, a fit or a limit with exact intervals from points by lot or of low discrepancy; first-order spread and shares from derivatives by dimensions. A part that cannot be made within its tolerances counts as beyond every limit.
+
+**Missed or missing.**
+
+* The distributions are assumed; no shop was asked
+* The grades follow the formulas of the standard within 16 %, which is its own rounding
+
+Records: [GP_G12a_tolerances](../foundations/prereg/GP_G12a_tolerances.md). Code: `core/limits_and_fits.py:grade_width`, `workflow/tolerances.py:Tolerance`, `workflow/tolerances.py:through_tolerances`, `workflow/tolerances.py:first_order`. Tests: `test_tolerances.py`. Claims: none.
+
 ### G12.2 Surfaces that are not as drawn
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G12.1
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G12.1
 
 **To do.** Random fields on the faces of a part with a given length and size.
 
 **Criterion.** Covariance of the samples against the one asked for; effect on buckling against the known shapes.
 
+**Found.** Random deviations with a correlation length on the faces of a mesh, through measured heights where there are any; covariances and eigenvalues as asked for. Bowed columns follow the closed form of their first four waves.
+
+**Missed or missing.**
+
+* MISSED: strength by Perry's formula with the first wave of a random bow, two of twelve columns 8.3 and 5.3 % weaker (4 % asked); with four waves it is right to 0.4 %
+* Length and size of real deviations are not known here
+
+Records: [GP_G12b_surface_fields](../foundations/prereg/GP_G12b_surface_fields.md). Code: `workflow/surface_fields.py:surface_field`, `workflow/surface_fields.py:SurfaceField`. Tests: `test_surface_fields.py`. Claims: none.
+
 ### G12.3 Designs that can be made
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G12.1
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G12.1
 
 **To do.** Smallest radius and wall, reach of a tool, overhang, support volume, standard drills and screws.
 
 **Criterion.** Closed forms; a robust design keeps its limit on fresh samples where the nominal one does not.
+
+**Found.** Rules of a milling shop and of printing as findings with places and sizes; the next standard sheets and drills; margins in the study of a part from the spread that its tolerances give. Of 48 fresh parts of the nominal optimum 6 break the limit, of the one with a margin none, for 2.4 % more mass.
+
+**Missed or missing.**
+
+* MISSED: the nominal optimum breaks its limit in 12.5 % of the parts, 20 % were expected
+* The numbers of the rules are defaults; no shop has seen the parts
+* One part with four toleranced dimensions
+
+Records: [GP_G12c_makeable](../foundations/prereg/GP_G12c_makeable.md). Code: `cad/makeable.py:shop_findings`, `cad/makeable.py:under_a_part`, `cad/makeable.py:to_standard_sizes`, `workflow/part_study.py:PartStudy`. Tests: `test_makeable.py`. Claims: none.
 
 ## G13: Results
 

@@ -1,0 +1,74 @@
+# GP_G17 — Eight demonstrators from a drawing and back
+
+## Need
+
+Every piece of the programme has its own checks. Whether they work together on a part that somebody would build, and whether the part that comes out is good when another program looks at it, is what the programme asks for in G17.
+
+## Method
+
+`examples/geometry_program/demos`: for each demonstrator a script for FreeCAD that draws the part with its sizes in a spreadsheet, a YAML file with the numbers of the part, the sizes of the calculation, the **targets** with their limits and reasons, what is assumed and what stays open, and a script that goes the way from the document to the changed document and to another program. The frame is that of `examples/demonstrators` (FD_V08): a number that is not there makes a target NOT VERIFIED and never PASS, and the digest of the YAML file stands in every report. New are the digests of the CAD files that come out, the machine, and further numbers that no target judges.
+
+| | Way | The other judge |
+|---|---|---|
+| D1 satellite bracket | FreeCAD document → STEP → holes and ribs recognized → stress, stiffness, frequency → six dimensions as variables → document | CalculiX on a mesh that Netgen makes of the final STEP file |
+| D2 composite wing | document → middle surfaces of skin and spars → shells and a beam → plies → vibration, divergence, flutter → thinnest plies → walls of the document | solids of hexahedra in NGSolve (in metal); PanelAero for the air |
+| D3 bolted joint | assembly → contacts and bolts found → tightened, pulled, let go, with friction → life of angle and bolts | CalculiX with its own contact |
+| D4 stiffened panel | document → middle surfaces → solid ends and shells in one model → buckling → deviations from the drawing → two thicknesses → document | Netgen and NGSolve, solid all through |
+| D5 sandwich panel | assembly → layers in their order → sound through the panel → three thicknesses at equal mass → document | NGSolve, sound and panel, from the final STEP file |
+| D6 turbopump rotor | body of revolution → axis and sections → beams, solid, both joined → whirl → heat → critical speed cold and warm | CalculiX for the whirl; heat and strain energy by hand |
+| D7 camera arm | density → surface → patches → solid with exact bores → correction | FreeCAD reads and measures the STEP file; Netgen meshes it, NGSolve calculates it |
+| D8 spring clip | document → tolerances of sizes and faces → large deflections → probability of a miss → robust sizes → document | NGSolve with large deflections written out there again |
+
+**Full and reduced.** Every script has two sizes. The reduced one takes minutes; it is what the slow tests repeat. Targets are judged at the full size. The reduced report is kept with its verdicts, also where a coarse mesh misses a target.
+
+## Sources
+
+Those of the methods, named in the YAML files. Numbers from memory say so there.
+
+## Known before this commit
+
+The scripts were debugged at the reduced size, and nobody had run the full size when this was committed. What changed because of these runs:
+
+- **D1**: the rib had sharp roots, where a stress has no limit; it has round ones with a radius of 3 mm now, and the volume by hand knows them. The largest stress is found on meshes that are made finer until it stays (GP_G11c). Two of 15 451 cells that Netgen had bent around these roots were inside out: `SecondOpinion.as_mesh` straightens the sides of such cells and says how many middle nodes it moved.
+- **D2**, the most:
+  - The solids that should judge the shells were too stiff: tetrahedra of degree 3 with a side of 60, 40, 30 and 18 mm in a skin of 0.4 mm gave 66.5, 62.9, 58.8 and 52.0 Hz for the second frequency, hexahedra of degree 3 and 4 between the corners of the STEP file 46.9 Hz, and shells of 45 to 8 mm 48.6 to 46.8 Hz. The hexahedra are the judge now.
+  - With six modes the lowest flutter speed was 60 m/s, with 24 it was 20 to 70 m/s, depending on the wing: the skin between and behind the spars has motions of its own at 100 to 240 Hz, and the wing first drawn (skin of 0.4 mm, 81 mm behind the box) would have fluttered at a third of the speed that it was designed for. The section is another one now (longer, thicker walls, box to three quarters of the chord), a V-g scan of many motions with air up to a reduced frequency of 3.5 judges every turn of the design, and target W13 was added for the final wing.
+  - Middle surfaces of a box longer than 1.1 m came out in pieces, since its upper and lower side with a spar between them were taken for one wall of 10 mm (GP_G6b, added later).
+  - The search for an edge of the whole structure went on for 40 rounds when it had nothing left to gain (GP_G17f, added later).
+  - A loss factor of 1 % for the structure; limits on the mesh of the design are moved by what a finer one says; the part is drawn again in every turn.
+- **D3**: wall of 14 mm, a pull of 6 kN towards the bolts, a preload of 28 kN and a loose one of 15 kN, so that the loose joint opens and the tight one does not; the moment left over on the angle 1e-3 instead of 1e-6, because forces are taken at nodes; the amplitude by hand on the direction of the largest change, 2 %.
+- **D4**: with an evenly spread force the solid end tilts and the blades buckle at a quarter of the load. That is real, the load was not on the centroid. The ends sit on plates now that stay straight. NGSolve needs cubic functions here: with quadratic ones the thin walls were 50 % too stiff.
+- **D5**: nothing but the sizes.
+- **D6**: the bearings of the solid rotor sat 3 mm beside the middle of their journals, where the mean of the nodes of an irregular mesh lies, and the critical speed followed the mesh by 2.5 %. `Bearing` has a place along the axis now (`at`), and the speed changes by 0.1 % with the mesh. The nodes that carry the bearings in the input file for CalculiX were free along the axis. Six quadratic cells around the bore instead of twelve, for the memory.
+- **D8**: the tip was moved and is loaded now, because a moved end face that may not turn doubles the force at large deflections.
+
+Verdicts of the last reduced runs before this commit:
+
+| | Targets kept | |
+|---|---|---|
+| D2 | 13 of 13 | |
+| D3 | 14 of 16 | the two with CalculiX are left out at this size, its contact takes a quarter of an hour |
+| D4 | 13 of 13 | |
+| D5 | 11 of 11 | |
+| D6 | 16 of 16 | |
+| D8 | 10 of 11 | R4: one of four drawn parts misses a limit where 30 % are asked for; four parts are too few to tell |
+
+D1 has run in all its stages, the last one (CalculiX) apart from the others after the repair of the mesh; D7 up to its corrected solid. Both run once more at the reduced size before their full one. Should that change their targets or sizes, it is said below and committed before the full run.
+
+## Checks
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| GD1 | eight reports of the full size: at least ten targets and five stages each, a number of another program, CAD files with digests, the machine, what is assumed and open | all there | the list of G17 |
+| GD2 | the YAML files against the digests in both reports of each demonstrator | equal | no target moves after its run |
+| GD3 | every target of the full size | the limits in the YAML files, each with its reason there | a target that is missed is a failed check |
+| GD4 | the CAD files in `docs/geometry_program/demos/cad` against the digests of the reports | equal | the part that was judged is the part that is given |
+| GD5 | the reduced size once more: numbers and verdicts | 1e-3; 5 % for what comes out of a search; the same verdicts | another run of the whole chain |
+
+## Falsifiers
+
+A final part that breaks a limit in the other program. A target that passes because a number is missing.
+
+## What the tests can show
+
+That these eight chains hold together and end in parts that another program agrees with. Nothing here was built or measured. None of the parts is cleared for use.

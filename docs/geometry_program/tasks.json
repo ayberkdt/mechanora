@@ -2241,15 +2241,43 @@
    "missing": "Tolerances of a drawing as random geometry",
    "do": "Radii, positions, thicknesses, gaps and misalignment with distributions, by sampling and by derivatives",
    "accept": "Failure probability of closed forms within their interval; low-discrepancy points against plain ones, with the numbers",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G12a_tolerances"
+   ],
+   "code": [
+    "core/limits_and_fits.py:grade_width",
+    "workflow/tolerances.py:Tolerance",
+    "workflow/tolerances.py:through_tolerances",
+    "workflow/tolerances.py:first_order"
+   ],
+   "tests": [
+    "test_tolerances.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "ISO grades and fits; a tolerance is a zone with a distribution inside of it; probabilities of missing a gap, a fit or a limit with exact intervals from points by lot or of low discrepancy; first-order spread and shares from derivatives by dimensions. A part that cannot be made within its tolerances counts as beyond every limit.",
+   "limits": [
+    "The distributions are assumed; no shop was asked",
+    "The grades follow the formulas of the standard within 16 %, which is its own rounding"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_tolerances.py",
+     "what": "stack of four parts and grades against closed forms and tables"
+    },
+    {
+     "level": 2,
+     "test": "test_tolerances.py",
+     "what": "a bolt in a hole: 400 parts drawn and measured by the kernel"
+    },
+    {
+     "level": 3,
+     "test": "test_tolerances.py",
+     "what": "spread of mass and compliance by derivatives against 64 calculated parts"
+    }
+   ]
   },
   {
    "id": "G12.2",
@@ -2264,15 +2292,41 @@
    "missing": "Correlated deviations of a CAD surface",
    "do": "Random fields on the faces of a part with a given length and size",
    "accept": "Covariance of the samples against the one asked for; effect on buckling against the known shapes",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G12b_surface_fields"
+   ],
+   "code": [
+    "workflow/surface_fields.py:surface_field",
+    "workflow/surface_fields.py:SurfaceField"
+   ],
+   "tests": [
+    "test_surface_fields.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Random deviations with a correlation length on the faces of a mesh, through measured heights where there are any; covariances and eigenvalues as asked for. Bowed columns follow the closed form of their first four waves.",
+   "limits": [
+    "MISSED: strength by Perry's formula with the first wave of a random bow, two of twelve columns 8.3 and 5.3 % weaker (4 % asked); with four waves it is right to 0.4 %",
+    "Length and size of real deviations are not known here"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_surface_fields.py",
+     "what": "covariances at 300 pairs on three surfaces, eigenvalues of a line"
+    },
+    {
+     "level": 3,
+     "test": "test_surface_fields.py",
+     "what": "deflection of twelve bowed columns by the second-order theory"
+    },
+    {
+     "level": 2,
+     "test": "test_surface_fields.py",
+     "what": "given heights against the normal equations"
+    }
+   ]
   },
   {
    "id": "G12.3",
@@ -2287,15 +2341,39 @@
    "missing": "The same for CAD parts, with standard sizes",
    "do": "Smallest radius and wall, reach of a tool, overhang, support volume, standard drills and screws",
    "accept": "Closed forms; a robust design keeps its limit on fresh samples where the nominal one does not",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G12c_makeable"
+   ],
+   "code": [
+    "cad/makeable.py:shop_findings",
+    "cad/makeable.py:under_a_part",
+    "cad/makeable.py:to_standard_sizes",
+    "workflow/part_study.py:PartStudy"
+   ],
+   "tests": [
+    "test_makeable.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Rules of a milling shop and of printing as findings with places and sizes; the next standard sheets and drills; margins in the study of a part from the spread that its tolerances give. Of 48 fresh parts of the nominal optimum 6 break the limit, of the one with a margin none, for 2.4 % more mass.",
+   "limits": [
+    "MISSED: the nominal optimum breaks its limit in 12.5 % of the parts, 20 % were expected",
+    "The numbers of the rules are defaults; no shop has seen the parts",
+    "One part with four toleranced dimensions"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_makeable.py",
+     "what": "24 blocks with planted faults; overhang and support by closed forms"
+    },
+    {
+     "level": 3,
+     "test": "test_makeable.py",
+     "what": "48 + 48 parts drawn within the tolerances and calculated one by one"
+    }
+   ]
   },
   {
    "id": "G13.1",

@@ -3036,6 +3036,16 @@
    "resolution": "Üçlü ve beşli köşelerin yanında başka yama; mertebe orada düşüyor",
    "record": "docs/foundations/prereg/GP_G10b_smooth_surfaces.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_makeable.py::test_mk5_the_nominal_one_breaks_often",
+   "kind": "pre-registered check failed",
+   "model_backend": "workflow.part_study, workflow.tolerances",
+   "reason": "GP_G12c MK5: anma ölçülü en iyi parça sınırının %98'ini kullanıyor; toleranslı 48 parçanın 6'sı (%12.5) sınırı aşıyor, beklenen en az %20'ydi. Paylı tasarımda aşan yok",
+   "risk": "low",
+   "resolution": "Yok: beklenti en iyinin tam sınırda olduğunu varsayıyordu; kayıtta açıklandı",
+   "record": "docs/foundations/prereg/GP_G12c_makeable.md",
+   "slow": false
   }
  ],
  "skips": [

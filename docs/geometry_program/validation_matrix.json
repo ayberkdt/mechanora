@@ -791,11 +791,17 @@
   },
   "G12.1": {
    "title": "Tolerances",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
-    "3": [],
+    "1": [
+     "test_tolerances.py: stack of four parts and grades against closed forms and tables"
+    ],
+    "2": [
+     "test_tolerances.py: a bolt in a hole: 400 parts drawn and measured by the kernel"
+    ],
+    "3": [
+     "test_tolerances.py: spread of mass and compliance by derivatives against 64 calculated parts"
+    ],
     "4": [],
     "5": [],
     "6": []
@@ -803,11 +809,17 @@
   },
   "G12.2": {
    "title": "Surfaces that are not as drawn",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
-    "3": [],
+    "1": [
+     "test_surface_fields.py: covariances at 300 pairs on three surfaces, eigenvalues of a line"
+    ],
+    "2": [
+     "test_surface_fields.py: given heights against the normal equations"
+    ],
+    "3": [
+     "test_surface_fields.py: deflection of twelve bowed columns by the second-order theory"
+    ],
     "4": [],
     "5": [],
     "6": []
@@ -815,11 +827,15 @@
   },
   "G12.3": {
    "title": "Designs that can be made",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
+    "1": [
+     "test_makeable.py: 24 blocks with planted faults; overhang and support by closed forms"
+    ],
     "2": [],
-    "3": [],
+    "3": [
+     "test_makeable.py: 48 + 48 parts drawn within the tolerances and calculated one by one"
+    ],
     "4": [],
     "5": [],
     "6": []

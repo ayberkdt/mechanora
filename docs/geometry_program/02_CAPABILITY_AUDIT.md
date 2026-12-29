@@ -64,8 +64,8 @@ Read in the code and tried on files. The class says how much of the item is ther
 
 | Class | Meaning | Before | Now |
 |:---|:---|---:|---:|
-| EXISTING_VERIFIED | there, with evidence that does not come from itself | 0 | 44 |
-| EXISTING_PARTIAL | part of it is there | 31 | 11 |
+| EXISTING_VERIFIED | there, with evidence that does not come from itself | 0 | 47 |
+| EXISTING_PARTIAL | part of it is there | 31 | 8 |
 | EXISTING_UNVERIFIED | there, without independent evidence | 1 | 0 |
 | MISSING | not there | 29 | 10 |
 | ARCHITECTURAL_LIMITATION | the present design cannot hold it | 1 | 0 |
@@ -122,9 +122,9 @@ Read in the code and tried on files. The class says how much of the item is ther
 | G11.1 | Parameters of a design | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
 | G11.2 | Derivatives with respect to a CAD parameter | RESEARCH_REQUIRED | EXISTING_VERIFIED | PASS |
 | G11.3 | Optimization of a CAD part | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
-| G12.1 | Tolerances | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
-| G12.2 | Surfaces that are not as drawn | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
-| G12.3 | Designs that can be made | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
+| G12.1 | Tolerances | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
+| G12.2 | Surfaces that are not as drawn | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
+| G12.3 | Designs that can be made | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
 | G13.1 | One place for results | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
 | G14.1 | What depends on what | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
 | G14.2 | Reusing what is still true | MISSING | EXISTING_VERIFIED | PASS |

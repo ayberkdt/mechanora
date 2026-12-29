@@ -42,3 +42,7 @@ That a field has the statistics that it is told, and that its effect on a column
 * **RF5: missed, two of twelve columns, 8.3 % and 5.3 % weaker than Perry's formula with the first shape says.** It stays a failed check (strict xfail). A bow with a small first shape and larger second and third ones bends more than that shape alone. The same formula with the first four shapes of each bow is within 0.4 % for all twelve; that test was added afterwards. So the formula with one amplitude is not on the safe side for deviations of any form.
 * **RF3**: the test had a limit of 3e-5 where this record says 1e-6 of the size, and the samples missed the given heights by 3e-5 of the size, from the small number that keeps the equations regular. The heights are held exactly now, and the test has the limit of the record.
 * **RF1** ran on a plate and on a tube only; the ball was added.
+
+## Result
+
+Second run `docs/olcumler/GP_G12ab_ikinci_kosu.txt`: all checks but one. RF1: covariances on plate, tube and ball at 300 pairs, none beyond four standard errors. RF2: eigenvalues within 0.2 %. RF3: given heights to 2e-10. RF4: deflection of bowed columns against their first four sine shapes within 2.2 %. **RF5 missed**: two of twelve columns are 8.3 and 5.3 % weaker than Perry's formula with the first shape says (4 % asked); with four shapes the same formula is within 0.4 %.

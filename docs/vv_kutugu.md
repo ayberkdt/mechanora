@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Bir xfail ancak karşılaştırmasında ya da işaretinde adı yazılı istisnayla kalabilir: başka nedenle bozulan test kayıtlı bir kaçan sınır değil, kalmış bir testtir. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 303 strict xfail (52 tanesi yavaş pakette), 117 atlama noktası.
+Toplam 304 strict xfail (52 tanesi yavaş pakette), 117 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -313,6 +313,7 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_dual_surface.py::test_ds5_fewer_faces_of_the_stool` | pre-registered check failed | post.dual_surface | GP_G10a DS5: taburenin 0.6 mm duvarları çeyrek voksellik hücre istiyor; yüz sayısı üçgenlerin yarısı (istenen 2.5 kat az) | low | Hücre boyutunun duvar kalınlığına göre değişmesi | docs/foundations/prereg/GP_G10a_dual_surface.md | evet |
 | `test_cad_patches.py::test_sp3_patches_converge[ring]` | pre-registered check failed | cad.patches | GP_G10b SP3: halkada en büyük uzaklığın mertebesi 1.63 (istenen 1.8) | low | Üçlü ve beşli köşelerin yanında başka yama; mertebe orada düşüyor | docs/foundations/prereg/GP_G10b_smooth_surfaces.md | — |
 | `test_cad_patches.py::test_sp3_patches_converge[ellipsoid]` | pre-registered check failed | cad.patches | GP_G10b SP3: elipsoitte en büyük uzaklığın mertebesi 1.54 (istenen 1.8) | low | Üçlü ve beşli köşelerin yanında başka yama; mertebe orada düşüyor | docs/foundations/prereg/GP_G10b_smooth_surfaces.md | — |
+| `test_makeable.py::test_mk5_the_nominal_one_breaks_often` | pre-registered check failed | workflow.part_study, workflow.tolerances | GP_G12c MK5: anma ölçülü en iyi parça sınırının %98'ini kullanıyor; toleranslı 48 parçanın 6'sı (%12.5) sınırı aşıyor, beklenen en az %20'ydi. Paylı tasarımda aşan yok | low | Yok: beklenti en iyinin tam sınırda olduğunu varsayıyordu; kayıtta açıklandı | docs/foundations/prereg/GP_G12c_makeable.md | — |
 
 ## 2. Atlama noktaları
 

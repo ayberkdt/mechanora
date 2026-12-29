@@ -38,3 +38,7 @@ That the sums are right for the distributions that are given. No shop was asked 
 ## After the first run
 
 `docs/olcumler/GP_G12ab_ilk_kosu.txt`: TL1 failed because the test compared 0.013000000000000001 with 0.013; the comparison allows 1e-15 now. TL2 to TL6 passed as written.
+
+## Result
+
+Second run `docs/olcumler/GP_G12ab_ikinci_kosu.txt`: all checks met. The probability of a stack without clearance and of a bolt that does not go in lie in their intervals as often as they should, the second one with 400 parts that the kernel drew and measured. Points of low discrepancy: errors of the mean at 4096 at least ten times smaller than by lot, of a probability at least 1.5 times. The spread of mass and compliance of a hanger by first derivatives is that of 64 drawn and calculated parts within 12 %.
