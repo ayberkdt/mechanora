@@ -13,7 +13,7 @@ from toporlogy.fem.joined import JoinedStructure
 from toporlogy.fem.laminated_shell import LaminatedShell
 from toporlogy.fem.mesh.mesh import box
 from toporlogy.fem.mesh.model import Elastic, ElasticModel
-from toporlogy.fem.shell import ShellMesh, flat_rectangle
+from toporlogy.fem.shell import ShellMesh, edge_load, flat_rectangle
 from toporlogy.fem.structure import ShellStructure, check_structure, motions_of_the_whole, resultant, static_solution
 
 A, B, T = 40.0, 30.0, 3.0
@@ -131,7 +131,8 @@ def test_js1_js2_laws_of_a_structure(name: str) -> None:
 @pytest.mark.parametrize("field", ["tension", "shear", "bending", "twist"])
 def test_js3_patches_of_a_shell_on_a_solid(field: str) -> None:
     nu = 0.3 if field in ("tension", "shear") else 0.0
-    free, m, s, R, t = shell_on_solid(6, nu, held=False)
+    j, m, s, R, t = shell_on_solid(6, nu, held=False)
+    G = STEEL.E / 2 / (1 + nu)
 
     def u(X: np.ndarray, z: Any) -> np.ndarray:
         x, y = X[:, 0], X[:, 1]
@@ -142,29 +143,50 @@ def test_js3_patches_of_a_shell_on_a_solid(field: str) -> None:
         if field == "bending":
             return 1e-4 * np.stack([-x * z, 0 * x, x ** 2 / 2], axis=1)
         return 1e-4 * np.stack([-y * z, -x * z, x * y], axis=1)
-    X = (m.mesh.points - t) @ R
-    Y = (s.mesh.nodes - t) @ R
-    exact = np.zeros(free.n)
+
+    def stress(X: np.ndarray, z: Any) -> np.ndarray:
+        """In the plane of the plate."""
+        out = np.zeros((len(X), 3, 3))
+        if field in ("tension", "bending"):
+            out[:, 0, 0] = STEEL.E * (1e-3 if field == "tension" else -1e-4 * z)
+        else:
+            out[:, 0, 1] = out[:, 1, 0] = G * (1e-3 if field == "shear" else -2e-4 * z)
+        return out
+    X, Y = (m.mesh.points - t) @ R, (s.mesh.nodes - t) @ R
+    exact = np.zeros(j.n)
     exact[:3 * len(X)] = (u(X, X[:, 2] - T / 2) @ R.T).ravel()
-    first = free.first["plate"]
-    turns = {"tension": 0 * Y, "shear": np.stack([0 * Y[:, 0], 0 * Y[:, 0], -0.5e-3 + 0 * Y[:, 0]], axis=1), "bending": 1e-4 * np.stack([0 * Y[:, 0], -Y[:, 0], 0 * Y[:, 0]], axis=1),
-             "twist": 1e-4 * np.stack([Y[:, 0], -Y[:, 1], 0 * Y[:, 0]], axis=1)}[field]
-    exact[first:] = np.concatenate([u(Y, 0 * Y[:, 0]) @ R.T, turns @ R.T], axis=1).ravel()
-    for a, label in free._rows:
-        assert np.abs(a @ exact).max() < 1e-12 * max(1.0, np.abs(exact).max()) * 100, label
-    # in the mean of the equations nothing is left over at places without load
-    red = free.reduce(["load"])
-    r = np.asarray(red.T.T @ (free.stiffness() @ exact))
-    whole = np.concatenate([g.places.repeat(3, axis=0) for g in free.unknowns()])
-    order = np.concatenate([g.numbers().ravel() for g in free.unknowns()])
-    place = np.empty((free.n, 3))
-    place[order] = (whole - t) @ R
-    at = place[red.masters]
-    inner = (at[:, 0] > 1e-6) & (at[:, 0] < 2 * A - 1e-6) & (at[:, 1] > 1e-6) & (at[:, 1] < B - 1e-6)
-    if field == "bending":                                                          # nothing pulls at the sides either
-        inner = (at[:, 0] > 1e-6) & (at[:, 0] < 2 * A - 1e-6)
-    scale = np.abs(free.stiffness() @ exact).max()
-    assert inner.sum() > 50 and np.abs(r[inner]).max() < 1e-8 * scale, np.abs(r[inner]).max() / scale
+    o = 0 * Y[:, 0]
+    turns = {"tension": np.stack([o, o, o], axis=1), "shear": np.stack([o, o, o - 0.5e-3], axis=1), "bending": 1e-4 * np.stack([o, -Y[:, 0], o], axis=1),
+             "twist": 1e-4 * np.stack([Y[:, 0], -Y[:, 1], o], axis=1)}[field]
+    first = j.first["plate"]
+    exact[first:] = np.concatenate([u(Y, o) @ R.T, turns @ R.T], axis=1).ravel()
+    for a, label in j._rows:
+        assert np.abs(a @ exact).max() < 1e-12, label
+    # the loads of this state of stress: on the ends and sides of the solid, on three edges of the plate
+    f = np.zeros(j.n)
+    b = m.mesh.boundary_facets()
+    mid = (m.mesh.points[m.mesh.facet_nodes(b)[:, :3]].mean(axis=1) - t) @ R
+    for side, at, sign in ((0, 0.0, -1.0), (1, 0.0, -1.0), (1, B, 1.0), (2, 0.0, -1.0), (2, T, 1.0)):
+        way = sign * np.eye(3)[side]
+        g = b[np.abs(mid[:, side] - at) < 1e-9]
+        f[:3 * len(X)] += np.asarray(m.problem.traction(g, lambda P, way=way: np.einsum("nij,j->ni", stress((P - t) @ R, ((P - t) @ R)[:, 2] - T / 2), way) @ R.T)).ravel()
+    for edge, n, long in (("right", (1, 0, 0), B), ("bottom", (0, -1, 0), A), ("top", (0, 1, 0), A)):
+        one = np.zeros((1, 3))
+        N = stress(one, np.zeros(1))[0] @ np.array(n, float) * T * long
+        slope = (stress(one, np.ones(1)) - stress(one, np.zeros(1)))[0] @ np.array(n, float) * T ** 3 / 12 * long
+        f[first:] += edge_load(s.mesh, s.mesh.node_sets[edge], N @ R.T, np.cross([0, 0, 1.0], slope) @ R.T)
+    red = j.reduce(["load"])
+    K = np.asarray((red.T.T @ j.stiffness() @ red.T).todense())
+    V = motions_of_the_whole(j.unknowns())
+    V, _ = np.linalg.qr((V / np.abs(V).max(axis=0))[red.masters])
+    r = red.T.T @ f
+    assert np.abs(V.T @ r).max() < 1e-9 * np.abs(r).sum()                                     # loads in balance
+    z = np.linalg.solve(np.block([[K, V], [V.T, np.zeros((6, 6))]]), np.concatenate([r, np.zeros(6)]))[:-6]
+    got = np.asarray(red.T @ z)
+    W = motions_of_the_whole(j.unknowns())
+    off = got - exact
+    off = off - W @ np.linalg.lstsq(W, off, rcond=None)[0]
+    assert np.abs(off).max() < 1e-8 * np.abs(exact).max(), np.abs(off).max() / np.abs(exact).max()
 
 
 @pytest.mark.parametrize("what", ["solid", "walls"])
@@ -174,7 +196,7 @@ def test_js4_patches_of_a_beam(what: str) -> None:
     L = 40.0 + 75.0 if what == "solid" else 60.0 + 120.0
     E, M, N = STEEL.E, 5000.0, 2000.0
     # the shell knows the bending of its own walls, which a beam has in I: exact
-    for k, (F, W, want) in enumerate([(N * R[:, 0], None, N * L / E / s.A * R[:, 0]), (None, M * R[:, 1], -M * L ** 2 / 2 / E / s.Iy * R[:, 2]), (None, M * R[:, 2], M * L ** 2 / 2 / E / s.Iz * R[:, 1])]):
+    for k, (F, W, want) in enumerate([(N * R[:, 0], None, N * L / E / s.A * R[:, 0]), (None, M * R[:, 1], -M * L ** 2 / 2 / E / s.Iz * R[:, 2]), (None, M * R[:, 2], M * L ** 2 / 2 / E / s.Iy * R[:, 1])]):
         j.force(("beam", 3), F, W, case=str(k))
         u = static_solution(j, "direct")
         got = j.values(u, "beam", case=str(k))[3]
@@ -185,7 +207,7 @@ def test_js4_patches_of_a_beam(what: str) -> None:
         G = E / 2
         j.force(("beam", 3), 100.0 * R[:, 2], case="v")
         w = j.values(static_solution(j, "direct"), "beam", case="v")[3] @ R[:, 2]
-        assert w == pytest.approx(100 * L ** 3 / 3 / E / s.Iy + 100 * L / (G * s.A * 5 / 6), rel=5e-3)
+        assert w == pytest.approx(100 * L ** 3 / 3 / E / s.Iz + 100 * L / (G * s.A * 5 / 6), rel=5e-3)
 
 
 def test_js6_springs_masses_and_hinges() -> None:
@@ -197,10 +219,13 @@ def test_js6_springs_masses_and_hinges() -> None:
     k = {"ux": 3e4, "uy": 2e4, "uz": 1e4, "rx": 1e7, "ry": 4e6, "rz": 5e6}
     j = JoinedStructure({"a": one, "b": two}).spring(("a", "p"), ("b", "q"), k).force(("b", "q"), (100.0, 0, 0), None, "x").force(("b", "q"), (0, 0, 100.0), None, "z")
     s = static_solution(j, "direct")
-    q = [np.concatenate([j.values(s, "b", quantity, c, "q")[0] for quantity in ("displacement", "rotation")]) for c in ("x", "z")]
-    assert q[0][0] == pytest.approx(100 / 3e4, rel=1e-5)
+    q = []
+    for c in ("x", "z"):                                                       # how q moves as seen from p
+        (up, tp), (uq, tq) = ((j.values(s, part, "displacement", c, at)[0], j.values(s, part, "rotation", c, at)[0]) for part, at in (("a", "p"), ("b", "q")))
+        q.append(np.concatenate([uq - up - np.cross(tp, [20.0, 0, 0]), tq - tp]))
+    assert q[0][0] == pytest.approx(100 / 3e4, rel=1e-9)
     # a force at q, 10 beyond the middle of the spring: it turns by 100 · 10 / k_ry and moves by the arm of 10
-    assert q[1][2] == pytest.approx(100 / 1e4 + 100 * 10 * 10 / 4e6, rel=1e-5) and q[1][4] == pytest.approx(-100 * 10 / 4e6, rel=1e-5)
+    assert q[1][2] == pytest.approx(100 / 1e4 + 100 * 10 * 10 / 4e6, rel=1e-9) and q[1][4] == pytest.approx(-100 * 10 / 4e6, rel=1e-9)
     # a mass on a spring to the ground
     bar = Frame([(0, 0, 0), (50, 0, 0)], [(0, 1)], Section.tube(10.0), replace(STEEL, rho=1e-15, E=STEEL.E * 1e4))
     j = JoinedStructure({"bar": bar}).spring(("bar", 0), None, {"ux": 500.0, "uy": 1e9, "uz": 1e9, "rx": 1e9, "ry": 1e9, "rz": 1e9}).weight(("bar", 1), 2e-3, (1.0, 2.0, 3.0))

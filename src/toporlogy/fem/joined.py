@@ -43,6 +43,7 @@ import scipy.sparse as sp
 from toporlogy.core.digest import digest
 from toporlogy.fem.mesh.constraints import LinearConstraints, Reduction
 from toporlogy.fem.mesh.linear import Factorization
+from toporlogy.fem.mesh.quadrature import rule
 from toporlogy.fem.mesh.reference import get
 from toporlogy.fem.modal import lowest_modes
 from toporlogy.fem.modal_analysis import structural_model
@@ -73,6 +74,70 @@ def _cross(r: np.ndarray) -> np.ndarray:
     return out
 
 
+def _breaks(n: int, index: np.ndarray, X: np.ndarray, reach: float) -> list[tuple[np.ndarray, np.ndarray, float]]:
+    """Planes across a row of edges at its inner nodes, where the shape functions have a kink: point, normal, reach."""
+    at: list[list[int]] = [[] for _ in range(n)]
+    for e, (a, b) in enumerate(index):
+        at[a].append(e)
+        at[b].append(e)
+    way = X[:, 1] - X[:, 0]
+    way = way / np.linalg.norm(way, axis=1)[:, None]
+    out = []
+    for i, both in enumerate(at):
+        if len(both) == 2 and abs(float(way[both[0]] @ way[both[1]])) > 0.9:
+            t = way[both[0]] + np.sign(way[both[0]] @ way[both[1]]) * way[both[1]]
+            p = X[both[0], 0 if index[both[0], 0] == i else 1]
+            out.append((p, t / np.linalg.norm(t), 1.5 * reach))
+    return out
+
+
+def _samples(ref: Any, X: np.ndarray, breaks: Sequence[tuple[np.ndarray, np.ndarray, float]]
+             ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Points, weights, shape functions and facet numbers on facets with the nodes ``X`` (m, nodes, 3), cut along the
+    planes ``breaks``, so that functions with a kink there are integrated without an error."""
+    nv = 3 if ref.kind != "Q" else 4
+    start = np.asarray(ref.nodes[:nv], float)
+    g = rule("tri", 2 * ref.degree + 3)
+    xi, w, face = [], [], []
+    size = np.linalg.norm(X - X.mean(axis=1, keepdims=True), axis=2).max(axis=1)
+    mid = X.mean(axis=1)
+    for i in range(len(X)):
+        pieces = [start]
+        for p, t, reach in breaks:
+            if abs(float((mid[i] - p) @ t)) >= size[i] or float(np.linalg.norm(mid[i] - p)) > reach + size[i]:
+                continue
+            cut = []
+            for q in pieces:
+                d = (ref.shape(q) @ X[i] - p) @ t
+                if d.min() > -1e-9 * size[i] or d.max() < 1e-9 * size[i]:
+                    cut.append(q)
+                    continue
+                for sign in (1.0, -1.0):
+                    v = []
+                    for a in range(len(q)):
+                        b = (a + 1) % len(q)
+                        if sign * d[a] >= 0.0:
+                            v.append(q[a])
+                        if d[a] * d[b] < 0.0:
+                            v.append(q[a] + d[a] / (d[a] - d[b]) * (q[b] - q[a]))
+                    if len(v) > 2:
+                        cut.append(np.array(v))
+            pieces = cut
+        for q in pieces:
+            for k in range(1, len(q) - 1):
+                a, b, c = q[0], q[k] - q[0], q[k + 1] - q[0]
+                area = abs(float(b[0] * c[1] - b[1] * c[0]))
+                if area > 1e-14:
+                    xi.append(a + g.points[:, :1] * b + g.points[:, 1:2] * c)
+                    w.append(g.weights * area)
+                    face.append(np.full(len(g.weights), i))
+    at, f = np.concatenate(xi), np.concatenate(face)
+    N, dN = ref.shape(at), ref.grad(at)
+    x = np.einsum("pn,pni->pi", N, X[f])
+    J = np.einsum("pna,pni->pai", dN, X[f])
+    return x, np.concatenate(w) * np.linalg.norm(np.cross(J[:, 0], J[:, 1]), axis=1), N, f
+
+
 class JoinedStructure:
     """Parts by name, and what holds them together (notes of the module). Every method that joins returns the object."""
 
@@ -92,6 +157,7 @@ class JoinedStructure:
             n += int(p.stiffness().shape[0])
         self.n = n
         self._rows: list[tuple[sp.csr_matrix, str]] = []
+        self._follow: list[np.ndarray] = []
         self._K: list[tuple[np.ndarray, np.ndarray]] = []
         self._M: list[tuple[np.ndarray, np.ndarray]] = []
         self._to_ground = False
@@ -120,11 +186,12 @@ class JoinedStructure:
         return PlaceOfPart(np.asarray(g.places[i], float), first + g.numbers([i])[0],
                            np.zeros(0, np.int64) if r is None else first + r.numbers([i])[0])
 
-    def _equations(self, C: np.ndarray, dofs: np.ndarray, label: str) -> JoinedStructure:
-        """Dense rows over the unknowns ``dofs`` of the whole."""
+    def _equations(self, C: np.ndarray, dofs: np.ndarray, label: str, follow: np.ndarray) -> JoinedStructure:
+        """Dense rows over the unknowns ``dofs`` of the whole, those of ``follow`` expressed by the others."""
         r, c = np.nonzero(np.abs(C) > 1e-15 * np.abs(C).max(axis=1, keepdims=True))
         A = sp.csr_matrix((C[r, c], (r, dofs[c])), shape=(len(C), self.n))
         self._rows.append((A, label))
+        self._follow.append(follow)
         return self
 
     # ------------------------------------------------------------------------------------------ connections
@@ -143,11 +210,12 @@ class JoinedStructure:
             raise ValueError("two places without rotations have to be at the same point")
         arm = _cross(r) if len(p.turns) else np.zeros((3, 0))                        # θ × r = [arm] θ
         C = np.concatenate([np.eye(3), -np.eye(3), -arm], axis=1)
-        self._equations(C, np.concatenate([q.moves, p.moves, p.turns]), f"tie {a} {b}")
+        self._equations(C, np.concatenate([q.moves, p.moves, p.turns]), f"tie {a} {b}", q.moves)
         keep = [k for k in range(3) if _MOTIONS[3 + k] not in free]
         if len(p.turns) and len(q.turns) and keep:
             E = np.eye(3)[keep]
-            self._equations(np.concatenate([E, -E], axis=1), np.concatenate([q.turns, p.turns]), f"turn {a} {b}")
+            self._equations(np.concatenate([E, -E], axis=1), np.concatenate([q.turns, p.turns]), f"turn {a} {b}",
+                            q.turns)
         return self
 
     def _shell(self, name: str) -> Any:
@@ -178,44 +246,45 @@ class JoinedStructure:
         if problem is None or getattr(m, "dim", 3) != 3:
             raise ValueError(f"{solid} is no solid on a mesh")
         f = m.facets(where)                                                                 # type: ignore[attr-defined]
-        g, _ = problem.facet_geometry(f, 2 * get(problem.mesh.ref.facet_element).degree + 2)
-        x, w = g.x.reshape(-1, 3), g.dS.reshape(-1)
-        # the nearest edge for every point of the face
-        P, way = q["X"][:, 0], q["X"][:, 1] - q["X"][:, 0]
-        long = np.einsum("ei,ei->e", way, way)
-        s = np.clip(np.einsum("pei,ei->pe", x[:, None] - P[None], way) / long, 0.0, 1.0)
-        near = np.linalg.norm(x[:, None] - P[None] - s[..., None] * way, axis=2)
-        e = np.argmin(near, axis=1)
-        s = s[np.arange(len(x)), e]
-        reach = 0.5 * q["t"] + np.abs(q["off"])
-        if (near[np.arange(len(x)), e] > 1.3 * reach[e] + 0.1 * np.sqrt(long[e])).any():
-            i = int(np.argmax(near[np.arange(len(x)), e] - reach[e]))
-            raise ValueError(f"the face of {solid} goes beyond the wall of {shell}: at {np.round(x[i], 4).tolist()} it "
-                             f"is {near[i, e[i]]:.4g} away from its middle; cut the solid where the shell begins")
         own, index = np.unique(q["ends"], return_inverse=True)
         index = index.reshape(-1, 2)
+        P, way = q["X"][:, 0], q["X"][:, 1] - q["X"][:, 0]
+        long = np.einsum("ei,ei->e", way, way)
+        reach = 0.5 * q["t"] + np.abs(q["off"])
+        x, w, N, face = _samples(get(problem.mesh.ref.facet_element), problem.mesh.points[problem.mesh.facet_nodes(f)],
+                                 _breaks(len(own), index, q["X"], float(reach.max())))
+        # the nearest edge for every point of the face
+        s = np.clip(np.einsum("pei,ei->pe", x[:, None] - P[None], way) / long, 0.0, 1.0)
+        near = np.linalg.norm(x[:, None] - P[None] - s[..., None] * way, axis=2)
+        e, row = np.argmin(near, axis=1), np.arange(len(x))
+        s, near = s[row, e], near[row, e]
+        if (near > 1.3 * reach[e] + 0.1 * np.sqrt(long[e])).any():
+            i = int(np.argmax(near - reach[e]))
+            raise ValueError(f"the face of {solid} goes beyond the wall of {shell}: at {np.round(x[i], 4).tolist()} it "
+                             f"is {near[i]:.4g} away from its middle; cut the solid where the shell begins")
         # two directions of rotation at every node, across the mean of its directors
         d = np.zeros((len(own), 3))
-        lead = q["d"][0, 0]
         for k in range(2):
             v = q["d"][:, k]
-            np.add.at(d, index[:, k], v * np.sign(np.einsum("ei,i->e", v, lead) + 1e-300)[:, None])
+            np.add.at(d, index[:, k], v * np.where(np.einsum("ei,i->e", v, q["d"][0, 0]) < 0.0, -1.0, 1.0)[:, None])
         d /= np.linalg.norm(d, axis=1)[:, None]
         t1 = np.cross(d, np.eye(3)[np.abs(d).argmin(axis=1)])
         t1 /= np.linalg.norm(t1, axis=1)[:, None]
         T = np.stack([t1, np.cross(d, t1)], axis=1)                                              # (nodes, 2, 3)
         r = x - (P[e] + s[:, None] * way[e])
-        N = np.stack([1.0 - s, s], axis=1)
-        k = 5 * len(own)
-        B = np.zeros((len(x), 3, k))                                             # motions of the edge at the points
-        row = np.arange(len(x))
+        along = np.stack([1.0 - s, s], axis=1)
+        k, n = 5 * len(own), len(own)
+        # the motions of the edge at the points, five for each node, and one more: the wall becomes thicker. A shell
+        # does not know that one; it is there so that it is not taken for another
+        B = np.zeros((len(x), 3, k + n))
         for a in range(2):
-            n = index[e, a]
+            i = index[e, a]
             for c in range(3):
-                B[row, c, 5 * n + c] += N[:, a]
+                B[row, c, 5 * i + c] += along[:, a]
             for c in range(2):
-                B[row, :, 5 * n + 3 + c] += N[:, a, None] * np.cross(T[n, c], r)
-        A = np.einsum("pik,pil,p->kl", B, B, w)
+                B[row, :, 5 * i + 3 + c] += along[:, a, None] * np.cross(T[i, c], r)
+            B[row, :, k + i] += (along[:, a] * np.einsum("pi,pi->p", r, d[i]))[:, None] * d[i]
+        A = np.einsum("pik,pil,p->kl", B, B, w, optimize=True)
         scale = 1.0 / np.sqrt(np.maximum(A.diagonal(), 1e-300))
         if np.linalg.cond(A * scale * scale[:, None]) > 1e10:
             raise ValueError(f"the face of {solid} does not say how all nodes of the edge of {shell} move: it covers "
@@ -223,20 +292,19 @@ class JoinedStructure:
         solid_dofs = problem.facet_dofs(f)
         used, at = np.unique(solid_dofs, return_inverse=True)
         at = at.reshape(solid_dofs.shape)
-        G = np.zeros((k, len(used)))
-        nq = g.x.shape[1]
+        G = np.zeros((k + n, len(used)))
         for i in range(len(f)):
-            p = slice(i * nq, (i + 1) * nq)
-            G[:, at[i]] += np.einsum("pik,pa,p->kai", B[p], np.asarray(g.N), w[p]).reshape(k, -1)
-        S = sla.solve(A * scale * scale[:, None], G * scale[:, None], assume_a="pos") * scale[:, None]
+            p = np.flatnonzero(face == i)
+            G[:, at[i]] += np.einsum("pik,pa,p->kai", B[p], N[p], w[p], optimize=True).reshape(k + n, -1)
+        S = (sla.solve(A * scale * scale[:, None], G * scale[:, None], assume_a="pos") * scale[:, None])[:k]
         # equations: the motions of the edge in global components
-        first = self.first[shell]
-        C = np.zeros((k, 6 * len(own)))
-        for n in range(len(own)):
-            C[5 * n:5 * n + 3, 6 * n:6 * n + 3] = np.eye(3)
-            C[5 * n + 3:5 * n + 5, 6 * n + 3:6 * n + 6] = T[n]
-        dofs = np.concatenate([(first + 6 * own[:, None] + np.arange(6)).ravel(), self.first[solid] + used])
-        return self._equations(np.concatenate([C, -S], axis=1), dofs, f"edge of {shell} on {solid}")
+        C = np.zeros((k, 6 * n))
+        for i in range(n):
+            C[5 * i:5 * i + 3, 6 * i:6 * i + 3] = np.eye(3)
+            C[5 * i + 3:5 * i + 5, 6 * i + 3:6 * i + 6] = T[i]
+        mine = (self.first[shell] + 6 * own[:, None] + np.arange(6)).ravel()
+        return self._equations(np.concatenate([C, -S], axis=1), np.concatenate([mine, self.first[solid] + used]),
+                               f"edge of {shell} on {solid}", mine)
 
     def section(self, a: tuple[str, int | str], shell: str, nodes: Any = None, cells: Any = None) -> JoinedStructure:
         """Place ``a`` follows the mean motion of the free edges between ``nodes`` of a shell, or of its elements
@@ -295,7 +363,8 @@ class JoinedStructure:
             raise ValueError(f"this piece of {shell} does not say how {a} turns")
         S = np.linalg.solve(A * scale * scale[:, None], G * scale[:, None]) * scale[:, None]
         numbers = np.concatenate([p.moves, p.turns, (first + 6 * dofs[:, None] + np.arange(6)).ravel()])
-        return self._equations(np.concatenate([np.eye(6), -S], axis=1), numbers, f"{a} on a section of {shell}")
+        return self._equations(np.concatenate([np.eye(6), -S], axis=1), numbers, f"{a} on a section of {shell}",
+                               numbers[:6])
 
     # ------------------------------------------------------------------------------------------ springs, masses, loads
     def spring(self, a: tuple[str, int | str], b: tuple[str, int | str] | None, stiffness: Mapping[str, float]
@@ -417,12 +486,14 @@ class JoinedStructure:
         R = sp.csr_matrix(C @ T)
         R.data[np.abs(R.data) < 1e-14 * float(np.abs(R.data).max(initial=0.0))] = 0.0
         R.eliminate_zeros()
-        red = LinearConstraints(R, -np.asarray(C @ u0), names).eliminate(np.arange(len(masters)), redundant="drop")
+        lead = np.flatnonzero(np.isin(masters, np.concatenate(self._follow)))
+        red = LinearConstraints(R, -np.asarray(C @ u0), names).eliminate(np.arange(len(masters)), redundant="drop",
+                                                                        lead=lead)
         T2 = sp.csr_matrix(T @ red.T)
         z0 = np.broadcast_to(red.u0, (len(masters), wide))
         kept = [int(i) for i in red.rows]
-        lead = masters[red.masters]
-        return Reduction(self.n, universe, lead, np.setdiff1d(universe, lead), T2, np.asarray(T @ z0) + u0, False,
+        free = masters[red.masters]
+        return Reduction(self.n, universe, free, np.setdiff1d(universe, free), T2, np.asarray(T @ z0) + u0, False,
                          sp.csr_matrix(sp.vstack([C0, C[kept]], format="csr")),
                          np.concatenate([d0, np.zeros((len(kept), wide))]), labels + [names[i] for i in kept],
                          list(range(C0.shape[0] + len(kept))), [int(i) for i in red.dropped])

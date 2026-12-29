@@ -232,9 +232,18 @@ def axis_of(part: CadPart, stations: int = 9, caps: tuple[int | str, int | str] 
             raise NoAxis(f"{part.name}: face {k} is not flat")
         return np.asarray(f.centre), f.sense * np.asarray(f.form.axis)
     (x, n0), (end, n1) = cap(first), cap(last)
-    t = -n0
     small = min(part.faces[first].area, part.faces[last].area)
     h, reach = step * math.sqrt(small), 4.0 * part.volume / small                  # no axis is much longer than V/A
+
+    def along(x: np.ndarray, n: np.ndarray) -> np.ndarray:
+        """The way of the axis at a cap: square to it, or where it is cut at an angle, towards the middles of sections
+        parallel to it, seen from the cap."""
+        near = [_centre(part, x + w * h * n, n) - x for w in (0.1, 0.2)]
+        d = 2.0 * near[0] / np.linalg.norm(near[0]) - near[1] / np.linalg.norm(near[1])
+        d /= np.linalg.norm(d)
+        return n if float(d @ n) > math.cos(math.radians(0.5)) else np.asarray(d)
+    caps_ = (-n0, n1)
+    t, n1 = along(x, -n0), -along(end, -n1)
     X, D, short, bent = [x], [t], h, None
     while (left := float((end - X[-1]) @ n1)) > 1.05 * h or float(D[-1] @ n1) < 0.5:
         x, t = _next(part, X[-1], D[-1], short)
@@ -268,7 +277,8 @@ def axis_of(part: CadPart, stations: int = 9, caps: tuple[int | str, int | str] 
             p = _centre(part, p, t)
             c = cut_through(part, p, t, y)
         else:                                                        # the plane of a cap gives no piece: just behind it
-            c = cut_through(part, p + (1.0 if k == 0 else -1.0) * 1e-4 * h * t, t, y)
+            n, way_in = (caps_[0], 1.0) if k == 0 else (caps_[1], -1.0)
+            c = cut_through(part, p + way_in * 1e-4 * h * n, n, y)
         c = c.only(_nearest(c, p)) if c.outlines else c
         points.append(p)
         tangents.append(t)

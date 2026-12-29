@@ -85,7 +85,10 @@ def ways_through(part: CadPart, points: Any, directions: Any) -> ThroughWay:
     numbers = {hash(s): i for i, s in enumerate(part.parts_of_shape["faces"])}
     d, f = np.full(len(P), math.inf), np.full(len(P), -1)
     for i, (p, w) in enumerate(zip(P, D, strict=True)):
-        find.Perform(K.gp_Lin(K.gp_Pnt(*p.tolist()), K.gp_Dir(*w.tolist())), 1e-6 * size, 1.01 * size)
+        try:
+            find.Perform(K.gp_Lin(K.gp_Pnt(*p.tolist()), K.gp_Dir(*w.tolist())), 1e-6 * size, 1.01 * size)
+        except Exception:  # noqa: BLE001, S112 - the kernel's own errors, on broken surfaces: this ray meets nothing
+            continue
         for k in range(1, find.NbPnt() + 1) if find.IsDone() else ():
             if find.WParameter(k) < d[i]:
                 d[i], f[i] = find.WParameter(k), numbers.get(hash(find.Face(k)), -1)
@@ -97,7 +100,7 @@ def places_on(part: CadPart, rays: int, seed: int = 0) -> list[np.ndarray]:
     lo, hi = part.box
     size = float(np.linalg.norm(hi - lo))
     rng = np.random.default_rng(seed)
-    for share in (5e-3, 2e-2, 1e-1):
+    for share in (1e-2, 5e-2, 2e-1, 1.0):
         try:
             t = triangles_of(part, share * size, angle=0.6)
             break

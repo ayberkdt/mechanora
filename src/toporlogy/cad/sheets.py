@@ -318,7 +318,10 @@ class Surfaces:
             return None, False, None
         # a free surface: a ball that rolls along two others leaves one curvature that is the same everywhere
         P = np.concatenate([self._fine(e) for r in s.rims for e in r.edges])[::7]
-        at = at_face(self.part, s.faces[0], P[:40])
+        try:
+            at = at_face(self.part, s.faces[0], P[:40])
+        except ValueError:                                                         # it runs into a point without normal
+            return None, False, None
         big = np.where(np.abs(at.bends[:, 0]) > np.abs(at.bends[:, 1]), at.bends[:, 0], at.bends[:, 1])
         k = float(np.median(big))
         if abs(k) < 1e-12 or float(np.ptp(big)) > 0.02 * abs(k):

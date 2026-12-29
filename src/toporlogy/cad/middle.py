@@ -49,6 +49,8 @@ STEP = 3.0
 """A wall that is up to this many times as thick as its neighbour with one side in common lies in the same sheet."""
 WIDE = 10.0
 """A wall that is less than this many times as wide as thick is named in the notes."""
+BAR = 1.3
+"""What is less than this many times as wide as thick is no wall."""
 _KEPT = 0.25
 
 
@@ -463,13 +465,19 @@ def middle_of(part: CadPart, least: float = 5.0, rays: int = 60, seed: int = 0) 
         parts += [p for p, w in zip(pieces, _behind(s, pieces, layer.form, seen, rays, seed), strict=True)
                   if w is not None]
     parts = _together(parts)
-    for _ in range(3):
+    bars = 0
+    for turn in range(4):
         if not parts:
             raise NotThin(f"{part.name}: no piece of a middle surface lies between the two sides of a wall")
         whole = _sheet(part, parts)
         own = _own(s, whole, layers, seen, rays, seed)
         keep = [i for i, (w, share) in enumerate(own) if w is not None and share >= _KEPT]
         if len(keep) == len(own):
+            # what is no wider than thick is a bar: it would be found once as a wall upright and once lying down
+            wide = _widths(whole, [layers[w[1]].form for w, _ in own if w is not None])
+            keep = [i for i, (w, _) in enumerate(own) if w is not None and wide[i] >= BAR * found[w[0]].thickness]
+            bars += len(own) - len(keep)
+        if len(keep) == len(own) or turn == 3:
             break
         parts = [whole.parts_of_shape["faces"][i] for i in keep]
     out: list[MiddleWall] = []
@@ -484,6 +492,8 @@ def middle_of(part: CadPart, least: float = 5.0, rays: int = 60, seed: int = 0) 
         wall_of.append(numbers[i, k])
     m = MiddleSurface(part, whole, tuple(out), tuple(wall_of), 0.0, (), _fillets(s, out))
     notes += _open(s, found, layers, m) + _thick(m)
+    if bars:
+        notes.append(f"{bars} pieces are hardly wider than thick and were left out: bars, not walls")
     lost = [str(w) for i, w in enumerate(found) if w.thin and i not in good and w.sheets[0] != w.sheets[1]
             and not set(w.sheets) & set(s.blends)
             and w.area > 0.05 * min(s.sheets[k].area for k in w.sheets)]                # and not just a sharp edge
@@ -634,9 +644,9 @@ def _volume(m: MiddleSurface) -> float:
     return total
 
 
-def _thick(m: MiddleSurface) -> list[str]:
-    """Walls for which a shell is a rough model: hardly wider than thick, or far from their sheet on a curve."""
-    q, out = m.surface, []
+def _widths(q: CadPart, forms: Sequence[SurfaceForm]) -> np.ndarray:
+    """(faces,) twice the area over the length of the border: how wide a wall is. Flat and bent parts that go over into
+    each other without an edge count together."""
     root = list(range(len(q.faces)))
 
     def top(i: int) -> int:
@@ -647,18 +657,28 @@ def _thick(m: MiddleSurface) -> list[str]:
     for e, f in enumerate(q.edge_faces):                                       # flat and bent parts count together
         if len(f) == 2 and f[0] != f[1]:
             P = at_edge(q, e, [0.3, 0.7]).point
-            n = [m.at(k, P).normal for k in f]
+            n = [_normal(forms[k], P) for k in f]
             if float(np.abs(np.einsum("ni,ni->n", *n)).min()) > math.cos(math.radians(1.0)):
                 root[top(f[0])] = top(f[1])
                 inner.add(e)
+    out = np.zeros(len(q.faces))
     for r in dict.fromkeys(top(i) for i in range(len(q.faces))):
         own = [i for i in range(len(q.faces)) if top(i) == r]
         rim = sum(q.edges[e].length for i in own for e in q.face_edges[i] if e not in inner)
+        out[own] = 2.0 * sum(q.faces[i].area for i in own) / rim if rim else math.inf
+    return out
+
+
+def _thick(m: MiddleSurface) -> list[str]:
+    """Walls for which a shell is a rough model: hardly wider than thick, or far from their sheet on a curve."""
+    q, out = m.surface, []
+    wide = _widths(q, [m.walls[w].form for w in m.wall_of])
+    for v in dict.fromkeys(wide.tolist()):
+        own = [i for i in range(len(q.faces)) if wide[i] == v]
         area = sum(q.faces[i].area for i in own)
         t = sum(q.faces[i].area * m.walls[m.wall_of[i]].wall.thickness for i in own) / area
-        wide = 2.0 * area / rim if rim else math.inf
-        if wide < WIDE * t:
-            out.append(f"{m.walls[m.wall_of[own[0]]].wall} is {wide / t:.2g} times as wide as it is thick; below "
+        if v < WIDE * t:
+            out.append(f"{m.walls[m.wall_of[own[0]]].wall} is {v / t:.2g} times as wide as it is thick; below "
                        f"{WIDE:g} a shell is a rough model of it")
     for i in range(len(q.faces)):
         at = m.at(i, at_face(q, i, np.asarray(q.faces[i].centre)[None]).point)

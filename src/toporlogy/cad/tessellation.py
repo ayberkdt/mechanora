@@ -77,16 +77,21 @@ def triangles_of(part: CadPart, deviation: float, angle: float = 0.35, rounds: i
     if need > most:
         raise ValueError(f"{part.name}: a deviation of {deviation:.3g} mm takes about {need:.1g} triangles "
                          f"(most: {most:.1g})")
-    K, wish, best = occ(), float(deviation), math.inf
+    K, wish, best, stuck = occ(), float(deviation), math.inf, 0
     for _ in range(rounds):
         # a copy: triangles would stay attached to the kernel's faces and show up in files that are written later
         copy = K.BRepBuilderAPI_Copy(part.shape, True, False).Shape()
         K.BRepMesh_IncrementalMesh(copy, wish, False, float(angle), False)
         X, T, F, off = _gather(part, copy)
+        stuck = stuck + 1 if off > 0.95 * best else 0
         best = min(best, off)
         if off <= deviation:
             return CadTriangles(X, T, F, float(deviation), off)
-        wish *= max(0.1, min(0.6, 0.7 * deviation / off))
+        finer = max(0.1, min(0.6, 0.7 * deviation / off))
+        # a surface that no number of triangles comes close to
+        if stuck > 1 or len(T) / finer > max(50.0 * need, 1e6):
+            break
+        wish *= finer
     raise NotClose(f"{part.name}: triangles stay {best:.3g} mm from the faces, {deviation:.3g} mm were asked for")
 
 
