@@ -49,8 +49,8 @@ __all__ = ["CASES", "Answer", "Chosen", "Question", "answer_by", "expected", "si
 BEAM = ("always", "held ends", "held torsion", "shear", "walls", "curved axis")
 SHELL = ("always", "joints", "narrow walls", "shear", "small radius", "no wall")
 CASES = 40
-WEIGHTS: dict[str, tuple[float, ...]] = {"beam": (0.01, 0.043, 1.3, 0.12, 0.33, 1.0),
-                                         "shell": (0.021, 0.43, 0.01, 1.5, 0.051, 0.2)}
+WEIGHTS: dict[str, tuple[float, ...]] = {"beam": (0.01, 0.039, 1.1, 0.12, 0.35, 1.0),
+                                         "shell": (0.018, 0.32, 0.01, 1.3, 0.052, 0.33)}
 """In the order of :data:`BEAM` and :data:`SHELL`. The weight of a curved axis is a guess: no part had one."""
 
 

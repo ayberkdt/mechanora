@@ -66,7 +66,7 @@ def table(name: str) -> dict[str, dict[str, Any]]:
 def test_im_training_parts() -> None:
     t = table("GP_G6d_training.json")
     assert sum(1 for _ in json.loads((HERE / "GP_G6d_training.json").read_text(encoding="utf-8"))) == CASES
-    assert t["beam"]["inside"] == pytest.approx(0.954, abs=0.005) and t["shell"]["inside"] == pytest.approx(0.954, abs=0.005)
+    assert t["beam"]["inside"] == pytest.approx(0.946, abs=0.005) and t["shell"]["inside"] == pytest.approx(0.965, abs=0.005)
 
 
 def test_im2_im3_im4_held_back() -> None:

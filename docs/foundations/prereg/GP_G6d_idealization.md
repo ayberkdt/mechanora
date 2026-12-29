@@ -40,3 +40,22 @@ An answer that is off by more than twice its accepted tolerance. A rank correlat
 ## What the tests can show
 
 How often the doubt is too small on parts of this kind: one held end, a load over the other. Not other supports, not parts with holes, not stresses.
+
+## First run: the solids were wrong
+
+30 parts with seed 2 against solids of T10 cells (`docs/olcumler/GP_G6d_first_held_back.json`, weights of that time from `GP_G6d_first_training.json`):
+
+| | answers | inside | rank correlation | within 2 % | within 5 % | within 10 % |
+|---|---|---|---|---|---|---|
+| beam | 210 | 98.6 % | 0.72 | 50 accepted, 0 wrong | 89, 0 | 110, 0 |
+| shell | 203 | 96.1 % | **0.37** (limit 0.4) | 80, 2 wrong, worst **8.4 %** (limit 4 %) | 196, 2, 8.4 % | 201, 0 |
+
+**IM3 and IM4 missed for shells.** The two wrong answers are the first pair of ovalling modes of a tube (radius 29, wall 1.7, length 433): solid 1486 Hz, shell 1371 Hz. The solid is the one that is off. Bricks H27 gave 1654, 1433, 1384 Hz for 16, 24, 32 cells around, and the solution by harmonics around the axis 1359 Hz: curved walls one cell thick are too stiff in these modes, also in cells of the second degree. The check that solids "changed by at most 0.4 %" was worth little: for walls of one layer the smaller size had given the same mesh.
+
+What changed: tubes are now solved harmonic by harmonic with Q9 in the section (within 5e-4 of twice as many cells), parts with straight walls by prisms with 15 nodes and once more with 18 nodes and a quarter more rows. No solution of the 40 training parts changed by more than 0.31 %. The weights were fitted again with the same method; they moved by up to a quarter.
+
+## Second registration
+
+The parts of seed 2 have been looked at and are no longer held back. **New**: 30 parts of the same families with seed 3, and 12 of the unseen families with seed 1000, of which none has been computed to the end or looked at. Limits as in the table above.
+
+Known before: training parts with the new solids: beams 94.6 % inside, shells 96.5 %; within 5 % 110 answers of beams and 253 of shells accepted, none wrong.
