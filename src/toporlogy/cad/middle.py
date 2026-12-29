@@ -72,19 +72,22 @@ class MiddleWall:
 @dataclass(frozen=True, eq=False)
 class AtMiddle:
     """At places on the sheet: ``thickness`` across it; ``offset`` of the middle of the wall along ``normal``;
-    ``stretch``: area of the wall's middle over that of the sheet, 1 where the two are the same."""
+    ``stretch``: area of the wall's middle over that of the sheet, 1 where the two are the same; ``sides`` (n, 2): the
+    same for the side above and the one below."""
 
     thickness: np.ndarray
     offset: np.ndarray
     normal: np.ndarray
     stretch: np.ndarray
+    sides: np.ndarray
 
 
 @dataclass(frozen=True, eq=False)
 class MiddleSurface:
     """``surface``: the sheet; ``wall_of[face]``: number in ``walls`` of the wall behind each of its faces; ``rest``:
     the share of the volume of the part that is in no wall, negative when walls overlap more than that at their joints;
-    ``notes``: what is left open."""
+    ``notes``: what is left open; ``fillets[a, b]`` (a < b): radii of the round inner corners between two walls, which
+    are not in the sheet."""
 
     part: CadPart
     surface: CadPart
@@ -92,6 +95,7 @@ class MiddleSurface:
     wall_of: tuple[int, ...]
     rest: float
     notes: tuple[str, ...]
+    fillets: dict[tuple[int, int], tuple[float, ...]]
 
     def at(self, face: int, points: Any) -> AtMiddle:
         w = self.walls[self.wall_of[face]]
@@ -100,7 +104,10 @@ class MiddleSurface:
         a, b = _way(w.above, P, n), _way(w.below, P, -n)
         e = 0.5 * (a - b)
         bend = w.up * _bends(w.form, P)
-        return AtMiddle(a + b, e, n, (1.0 + bend[:, 0] * e) * (1.0 + bend[:, 1] * e))
+
+        def area(d: np.ndarray) -> np.ndarray:
+            return np.asarray((1.0 + bend[:, 0] * d) * (1.0 + bend[:, 1] * d))
+        return AtMiddle(a + b, e, n, area(e), np.stack([area(a), area(-b)], axis=1))
 
     @property
     def joints(self) -> dict[int, tuple[int, ...]]:
@@ -457,14 +464,14 @@ def middle_of(part: CadPart, least: float = 5.0, rays: int = 60, seed: int = 0) 
                   if w is not None]
     parts = _together(parts)
     for _ in range(3):
+        if not parts:
+            raise NotThin(f"{part.name}: no piece of a middle surface lies between the two sides of a wall")
         whole = _sheet(part, parts)
         own = _own(s, whole, layers, seen, rays, seed)
         keep = [i for i, (w, share) in enumerate(own) if w is not None and share >= _KEPT]
         if len(keep) == len(own):
             break
         parts = [whole.parts_of_shape["faces"][i] for i in keep]
-        if not parts:
-            raise NotThin(f"{part.name}: no piece of a middle surface lies between the two sides of a wall")
     out: list[MiddleWall] = []
     wall_of = []
     numbers: dict[tuple[int, int], int] = {}
@@ -475,31 +482,49 @@ def middle_of(part: CadPart, least: float = 5.0, rays: int = 60, seed: int = 0) 
             numbers[i, k] = len(out)
             out.append(_seen_from(s, found[i], layers[k].form))
         wall_of.append(numbers[i, k])
-    m = MiddleSurface(part, whole, tuple(out), tuple(wall_of), 0.0, ())
+    m = MiddleSurface(part, whole, tuple(out), tuple(wall_of), 0.0, (), _fillets(s, out))
     notes += _open(s, found, layers, m) + _thick(m)
     lost = [str(w) for i, w in enumerate(found) if w.thin and i not in good and w.sheets[0] != w.sheets[1]
-            and not set(w.sheets) & set(s.blends)]
+            and not set(w.sheets) & set(s.blends)
+            and w.area > 0.05 * min(s.sheets[k].area for k in w.sheets)]                # and not just a sharp edge
     notes += [f"no middle by formula: {q}" for q in lost]
     return replace(m, rest=1.0 - _volume(m) / part.volume, notes=tuple(notes))
 
 
+def _fillets(s: Surfaces, walled: Sequence[MiddleWall]) -> dict[tuple[int, int], tuple[float, ...]]:
+    out: dict[tuple[int, int], tuple[float, ...]] = {}
+    for b in s.blends.values():
+        if b.kind != "fillet":
+            continue
+        for i, j in combinations(range(len(walled)), 2):
+            p, q = walled[i].wall.sheets, walled[j].wall.sheets
+            if (b.between[0] in p and b.between[1] in q) or (b.between[1] in p and b.between[0] in q):
+                out[i, j] = (*out.get((i, j), ()), float(b.size))
+    return out
+
+
 def _cuts(s: Surfaces, found: Sequence[Wall], good: Sequence[int]) -> dict[int, list[Any]]:
-    """Cuts across the walls: where one goes over into another without an edge, and at the steps of the thinner one."""
+    """Cuts across the walls: where one goes over into another without an edge, at the steps of the thinner one, and
+    where a wall ends at a body that is no wall."""
     part = s.part
     out: dict[int, list[Any]] = {}
+    walled = {k for i in good for k in found[i].sheets}
     for i in good:
         w = found[i]
         mine: list[Any] = []
         for k in w.sheets:
             for x in s.links(k):
-                if x.to < 0 or x.over is not None:
+                if x.to < 0:
                     continue
+                if x.over is not None and x.to in walled:                       # a round corner between two walls
+                    continue
+                body = x.kind == "concave" and x.to not in walled
                 bend = x.kind == "smooth" and any(j != i and x.to in found[j].sheets for j in good)
                 other = {q.to for q in s.links(x.to)} - {k}
                 step = x.kind != "smooth" and any(
                     j != i and len(set(found[j].sheets) & set(w.sheets) - {k}) == 1 and set(found[j].sheets) & other
                     and w.thickness < found[j].thickness for j in good)
-                if bend or step:
+                if bend or step or body:
                     face = next(f for f in s.sheets[k].faces if x.edge in part.face_edges[f])
                     got = _strip(part, x.edge, face, w.thickness)
                     if got is not None:
@@ -639,6 +664,11 @@ def _thick(m: MiddleSurface) -> list[str]:
         if abs(float(at.stretch[0]) - 1.0) > 0.005:
             out.append(f"{m.walls[m.wall_of[i]].wall} lies {abs(float(at.offset[0])):.4g} off its sheet, whose area is "
                        f"{abs(float(at.stretch[0]) - 1.0):.1%} {'smaller' if at.stretch[0] > 1 else 'larger'}")
+    large = {(a, b): max(r) for (a, b), r in m.fillets.items()
+             if max(r) > 1.5 * min(m.walls[a].wall.thickness, m.walls[b].wall.thickness)}
+    if large:
+        out.append(f"round inner corners up to radius {max(large.values()):.4g} at {len(large)} pairs of walls are not "
+                   "in the sheet; walls between them are stiffer than those of a shell")
     return list(dict.fromkeys(out))
 
 

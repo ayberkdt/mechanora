@@ -38,3 +38,10 @@ A sheet whose walls explain more than the volume of the part by more than their 
 ## What the tests can show
 
 That walls with a middle by formula are found, trimmed and joined, and that shells on them follow solids for bending, stretching and the lowest frequencies. Not the stress at joints, not free-form skins, not walls whose thickness jumps by more than three.
+
+## Added after the first run
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| MS4b | two more parts, a channel and a cross, held back until the joints were changed | 2 %, or up to 5 % when the notes name the part as not thin | the same question on parts that played no role in the change |
+| MS10 | the zone in which a wall does not bend at a joint, formula against plane elasticity: nine corners, thirteen T joints, radii up to three thicknesses | 15 % of what the zone takes from the turn of the joint | a fit; the zone itself is a correction of a few per cent |

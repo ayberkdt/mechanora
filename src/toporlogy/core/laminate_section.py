@@ -239,12 +239,14 @@ class LaminateSection:
     """The section of one :class:`~toporlogy.core.laminate.Laminate`: ``matrix`` C (8, 8), ``mass`` [∫ρ dz, ∫ρz dz,
     ∫ρz² dz] (None when a ply has no density) and the recovery of ply stresses. ``shear``: :data:`SHEAR_MODELS`.
     ``offset``: how far the middle of the laminate lies above the surface that strains and resultants belong to; for a
-    curved surface it has to be small against the radius."""
+    curved surface it has to be small against the radius. ``rigid``: the share of an element that does not bend, because
+    it lies inside of another wall; the rest of it bends the more, 1/(1 − rigid) times the mean curvature."""
 
     laminate: Laminate
     shear: str = "energy"
     k: float = SHEAR_CORRECTION
     offset: float = 0.0
+    rigid: float = 0.0
     matrix: np.ndarray = field(init=False)
     flow: ShearFlow = field(init=False, repr=False)
     _stress: np.ndarray = field(init=False, repr=False)
@@ -253,8 +255,13 @@ class LaminateSection:
         lam = self.laminate
         Qb, t = lam.Qbar, lam.thicknesses
         Gb = rotated_shear(np.array([ply_transverse_shear(p.material) for p in lam.plies]), lam.angles)
-        T = self._shift
-        object.__setattr__(self, "matrix", T.T @ np.asarray(section_matrix(Qb, Gb, t, self.shear, self.k)) @ T)
+        T, C = self._shift, np.asarray(section_matrix(Qb, Gb, t, self.shear, self.k))
+        if self.rigid:
+            if not 0.0 < self.rigid < 1.0 or np.abs(C[:3, 3:6]).max() > 1e-9 * t.sum() * np.abs(C[:3, :3]).max():
+                raise ValueError("rigid: a share below 1, for a laminate whose stretching and bending are not coupled")
+            C = C.copy()
+            C[3:, 3:] /= 1.0 - self.rigid
+        object.__setattr__(self, "matrix", T.T @ C @ T)
         object.__setattr__(self, "flow", shear_flow(Qb, t))
         object.__setattr__(self, "_stress", np.asarray(ply_stress_matrix(lam.Q_plies, lam.angles, t)))
 
@@ -267,10 +274,11 @@ class LaminateSection:
 
     @classmethod
     def isotropic(cls, E: float, nu: float, thickness: float, alpha: float | None = None,
-                  rho: float | None = None, offset: float = 0.0) -> LaminateSection:
+                  rho: float | None = None, offset: float = 0.0, rigid: float = 0.0) -> LaminateSection:
         """One homogeneous isotropic layer (the shear factor of both models is 5/6)."""
         a = None if alpha is None else (alpha, alpha)
-        return cls(Laminate.from_angles(ElasticTensor.isotropic(E, nu), [0.0], thickness, a, rho=rho), offset=offset)
+        return cls(Laminate.from_angles(ElasticTensor.isotropic(E, nu), [0.0], thickness, a, rho=rho), offset=offset,
+                   rigid=rigid)
 
     @property
     def thickness(self) -> float:
@@ -301,7 +309,8 @@ class LaminateSection:
         return np.array([(r * (z[1:] ** p - z[:-1] ** p) / p).sum() for p in (1, 2, 3)])
 
     def thermal(self, dT0: float, dT1: float = 0.0) -> np.ndarray:
-        """r_T (8,) for the temperature change ΔT0 + z ΔT1, z from the middle of the laminate."""
+        """r_T (8,) for the temperature change ΔT0 + z ΔT1, z from the middle of the laminate. The share of an element
+        that does not bend does not bend by heat either: the moment that holds it is the same."""
         return np.asarray(self._shift.T @ np.concatenate([*self.laminate.thermal_resultants(dT0, dT1), np.zeros(2)]))
 
     def strains(self, r: Any, dT0: float = 0.0, dT1: float = 0.0) -> np.ndarray:
@@ -315,7 +324,9 @@ class LaminateSection:
         Torch in, Torch out."""
         xp = _ns(e)
         ee = e if xp is not np else np.asarray(e, float)
-        out = xp.einsum("ksij,...j->...ksi", _like(xp, self._stress @ self._shift[:6, :6], ee), ee[..., :6])
+        T = self._shift[:6, :6].copy()
+        T[3:, 3:] /= 1.0 - self.rigid
+        out = xp.einsum("ksij,...j->...ksi", _like(xp, self._stress @ T, ee), ee[..., :6])
         if np.any(np.asarray(dT0) != 0.0) or np.any(np.asarray(dT1) != 0.0):
             lam, z = self.laminate, self.laminate.z
             a = np.array([p.alpha for p in lam.plies], float) if lam.alpha_bar is not None else np.zeros((0, 2))

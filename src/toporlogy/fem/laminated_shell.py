@@ -218,6 +218,11 @@ class LaminatedShell:
         self.dA = np.stack([p["J"] for p in pts], axis=1)                              # (ne, 4), Gauss weights 1
         self.area = self.dA.sum(axis=1)
         kn.check_jacobian(self._signed_areas(pts), self.area, what=" of the shell")
+        beside = np.array([s.offset for s in self.sections])[self.section_of]
+        for p in pts if beside.any() else ():                    # the spin of the middle of the laminate, u + offset φ
+            for i in range(4):
+                p["drill"][:, 6 * i + 3:6 * i + 6] += beside[:, None] * np.cross(self.directors[:, i],
+                                                                                 p["drill"][:, 6 * i:6 * i + 3])
         self.B = np.stack([self._strain_matrix(p) for p in pts], axis=1)               # (ne, 4, 8, 24)
         self.Bd = np.stack([p["drill"] for p in pts], axis=1)                          # (ne, 4, 24)
         self._pts = pts

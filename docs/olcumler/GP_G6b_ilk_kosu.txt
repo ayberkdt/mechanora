@@ -1,0 +1,466 @@
+...F.................F.FF..FFF..FF.                                      [100%]
+=================================== FAILURES ===================================
+_________________________ test_ms1_closed_forms[cone] __________________________
+
+name = 'cone'
+
+    @pytest.mark.parametrize("name", NAMES)
+    def test_ms1_closed_forms(name: str) -> None:
+        from toporlogy.cad.middle import middle_of
+        q = next(p for p in thin_parts(kernel()) if p.name == name)
+        m = middle_of(moved(q.shape, name, NAMES.index(name)))
+        u, thick = m.surface, {}
+        for i, f in enumerate(u.faces):
+            t = round(m.walls[m.wall_of[i]].wall.thickness, 6)
+            thick[t] = thick.get(t, 0.0) + f.area
+        assert sum(f.area for f in u.faces) == pytest.approx(q.area, rel=1e-6)
+        assert thick == pytest.approx({round(t, 6): a for t, a in q.thick.items()}, rel=1e-6)
+        joints = sum(u.edges[e].length for e, f in enumerate(u.edge_faces) if len(f) > 2)
+        if name == "pipe tee":                                             # two faces meet there: the window is gone
+            joints = sum(u.edges[e].length for e, f in enumerate(u.edge_faces) if len({m.wall_of[k] for k in f}) > 1)
+        assert joints == pytest.approx(q.joints, rel=1e-6, abs=1e-6)
+        assert sum(u.edges[e].length for e, f in enumerate(u.edge_faces) if len(f) == 1) == pytest.approx(q.free, rel=1e-6, abs=1e-6)
+        if name == "pipe tee":
+            assert m.rest == pytest.approx(1.0 - 2.0 * q.area / m.part.volume, abs=1e-4)
+        else:
+            assert m.rest == pytest.approx(q.rest, abs=1e-4)
+>       assert not any("touch" in x or "no sheet" in x or "no middle" in x for x in m.notes)
+E       assert not True
+E        +  where True = any(<generator object test_ms1_closed_forms.<locals>.<genexpr> at 0x7ff95df0e740>)
+
+tests/toporlogy/test_cad_middle.py:50: AssertionError
+____________ test_ms3_another_program_sees_the_same_sheet[pipe tee] ____________
+
+name = 'pipe tee'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2922/test_ms3_another_program_sees_2')
+
+    @pytest.mark.gmsh
+    @pytest.mark.parametrize("name", ["grid panel", "vessel", "pipe tee", "bent sheet"])
+    def test_ms3_another_program_sees_the_same_sheet(name: str, tmp_path: Path) -> None:
+        from toporlogy.cad.files import write_cad
+        from toporlogy.cad.middle import middle_of
+        from toporlogy.fem.mesh.cad import cad_sheet
+        q = next(p for p in thin_parts(kernel()) if p.name == name)
+        m = middle_of(moved(q.shape, name, 7))
+        g = cad_sheet(write_cad(m.surface, tmp_path / "m.brep"), 6.0)
+        assert len(g.areas) == len(m.surface.faces)
+        long = np.linalg.norm(m.surface.box[1] - m.surface.box[0])
+        for a, c in zip(g.areas, g.centres, strict=True):
+>           assert min(abs(f.area / a - 1) + np.linalg.norm(np.array(f.centre) - c) / long for f in m.surface.faces) < 1e-6
+E           assert np.float64(3.1258131953690797e-06) < 1e-06
+E            +  where np.float64(3.1258131953690797e-06) = min(<generator object test_ms3_another_program_sees_the_same_sheet.<locals>.<genexpr> at 0x7ff9669d2440>)
+
+tests/toporlogy/test_cad_middle.py:108: AssertionError
+______________________ test_ms5_what_is_not_thin_is_said _______________________
+
+    def test_ms5_what_is_not_thin_is_said() -> None:
+        from OCP.BRepOffsetAPI import BRepOffsetAPI_ThruSections
+    
+        from toporlogy.cad.middle import NotThin, middle_of
+        from toporlogy.cad.model import cad_part
+        K = kernel()
+        with pytest.raises(NotThin):
+            middle_of(cad_part(box(K, 30, 20, 25), "block"))
+        bar = cad_part(box(K, 10, 10, 400), "bar")
+        try:
+            notes = middle_of(bar).notes
+        except NotThin:
+            notes = ("as wide as it is thick",)
+        assert any("as wide as it is thick" in q for q in notes)
+        angle = middle_of(cad_part(cut(K, box(K, 24, 24, 100), box(K, 21, 21, 120, (3, 3, -5))), "short legs"))
+        assert any("as wide as it is thick" in q for q in angle.notes)
+        # a plate that stands on a block: the block is the rest
+        m = middle_of(cad_part(fuse(K, box(K, 40, 40, 40), box(K, 120, 40, 3, (40, 0, 18))), "plate on a block"))
+>       assert m.rest == pytest.approx(64000 / (64000 + 120 * 40 * 3), abs=0.02)
+E       assert 0.7551020408163265 == 0.8163265306122449 ± 0.02
+E         
+E         comparison failed
+E         Obtained: 0.7551020408163265
+E         Expected: 0.8163265306122449 ± 0.02
+
+tests/toporlogy/test_cad_middle.py:135: AssertionError
+__________________ test_ms4_shells_against_solids[tee panel] ___________________
+
+name = 'tee panel'
+
+    @needs_cad
+    @pytest.mark.cad
+    @pytest.mark.gmsh
+    @pytest.mark.slow
+    @pytest.mark.parametrize("name", ["tee panel", "bent sheet", "tapered tube", "flanged pipe", "half vessel", "hat", "stepped plate", "pipe tee", "pocketed panel"])
+    def test_ms4_shells_against_solids(name: str) -> None:
+        from toporlogy.cad.kernel import occ
+        from toporlogy.cad.model import cad_part
+        from toporlogy.workflow.meshing import mesh_part
+        from toporlogy.workflow.thin import shell_of
+        shape, axis, root, tip, h, H = new_parts(occ())[name]
+        p = cad_part(shape, name)
+    
+        def across(at: float) -> list[int]:
+            return [f.id for f in p.faces if f.kind == "plane" and abs(abs(f.form.axis[axis]) - 1) < 1e-9 and abs(f.centre[axis] - at) < 1e-9]
+        ends = {k: "root" for k in across(root)}
+        if name == "half vessel":
+            ends |= {f.id: "inside" for f in p.faces if f.inside is False and f.kind in ("sphere", "cylinder")}
+        elif name == "flanged pipe":
+            ends |= {f.id: "rim" for f in p.faces if f.kind == "cylinder" and abs(f.form.radius - 60) < 1e-9}
+        else:
+            ends |= {k: "tip" for k in across(tip)}
+        p = p.named(ends)
+        s = shell_of(p, ALU, h).fix("root")
+        m = ElasticModel(mesh_part(p, H).mesh, ALU).fix("root")
+        far = {"flanged pipe": "rim"}.get(name, "tip")
+        if name == "half vessel":
+            s.press("inside", 0.5, "pressure").accelerate((0, 9810.0, 0), "gravity")
+            m.pressure("inside", 0.5, case="pressure").gravity((0, 9810.0, 0), case="gravity")
+        else:
+            for i, c in enumerate("xyz"):
+                s.push(far, np.eye(3)[i] * 100.0, c)
+                m.force(far, np.eye(3)[i] * 100.0, case=c)
+        a, b = s.solve(), static_solution(m)
+        off = {}
+        for c in a.cases:
+            i, j = a.cases.index(c), b.cases.index(c)
+            off[c] = float(a.F[:, i] @ a.U[:, i]) / float(b.F[:, j] @ b.U[:, j]) - 1
+        off |= {f"f{i + 1}": x / y - 1 for i, (x, y) in enumerate(zip(s.modes(4)[0], m.modes(4)[0], strict=True))}
+        print(name, "elements", s.mesh.ne, "cells", m.mesh.n_cells, {k: f"{v:+.2%}" for k, v in off.items()}, "rest", round(s.middle.rest, 4), s.middle.notes)
+        assert s.mass / (ALU.rho * p.volume) == pytest.approx(1 - s.middle.rest, abs=0.005)
+>       assert max(abs(v) for v in off.values()) < 0.02, off
+E       AssertionError: {'x': -0.004263395721603835, 'y': 0.02080909398725561, 'z': 0.014364405437279792, 'f1': np.float64(-0.0054157163091587135), ...}
+E       assert 0.02080909398725561 < 0.02
+E        +  where 0.02080909398725561 = max(<generator object test_ms4_shells_against_solids.<locals>.<genexpr> at 0x7ff95d3f9150>)
+
+tests/toporlogy/test_workflow_thin.py:80: AssertionError
+----------------------------- Captured stdout call -----------------------------
+tee panel elements 2107 cells 9708 {'x': '-0.43%', 'y': '+2.08%', 'z': '+1.44%', 'f1': '-0.54%', 'f2': '-1.25%', 'f3': '-0.55%', 'f4': '-1.06%'} rest -0.005 ()
+_________________ test_ms4_shells_against_solids[flanged pipe] _________________
+
+name = 'flanged pipe'
+
+    @needs_cad
+    @pytest.mark.cad
+    @pytest.mark.gmsh
+    @pytest.mark.slow
+    @pytest.mark.parametrize("name", ["tee panel", "bent sheet", "tapered tube", "flanged pipe", "half vessel", "hat", "stepped plate", "pipe tee", "pocketed panel"])
+    def test_ms4_shells_against_solids(name: str) -> None:
+        from toporlogy.cad.kernel import occ
+        from toporlogy.cad.model import cad_part
+        from toporlogy.workflow.meshing import mesh_part
+        from toporlogy.workflow.thin import shell_of
+        shape, axis, root, tip, h, H = new_parts(occ())[name]
+        p = cad_part(shape, name)
+    
+        def across(at: float) -> list[int]:
+            return [f.id for f in p.faces if f.kind == "plane" and abs(abs(f.form.axis[axis]) - 1) < 1e-9 and abs(f.centre[axis] - at) < 1e-9]
+        ends = {k: "root" for k in across(root)}
+        if name == "half vessel":
+            ends |= {f.id: "inside" for f in p.faces if f.inside is False and f.kind in ("sphere", "cylinder")}
+        elif name == "flanged pipe":
+            ends |= {f.id: "rim" for f in p.faces if f.kind == "cylinder" and abs(f.form.radius - 60) < 1e-9}
+        else:
+            ends |= {k: "tip" for k in across(tip)}
+        p = p.named(ends)
+        s = shell_of(p, ALU, h).fix("root")
+        m = ElasticModel(mesh_part(p, H).mesh, ALU).fix("root")
+        far = {"flanged pipe": "rim"}.get(name, "tip")
+        if name == "half vessel":
+            s.press("inside", 0.5, "pressure").accelerate((0, 9810.0, 0), "gravity")
+            m.pressure("inside", 0.5, case="pressure").gravity((0, 9810.0, 0), case="gravity")
+        else:
+            for i, c in enumerate("xyz"):
+                s.push(far, np.eye(3)[i] * 100.0, c)
+                m.force(far, np.eye(3)[i] * 100.0, case=c)
+        a, b = s.solve(), static_solution(m)
+        off = {}
+        for c in a.cases:
+            i, j = a.cases.index(c), b.cases.index(c)
+            off[c] = float(a.F[:, i] @ a.U[:, i]) / float(b.F[:, j] @ b.U[:, j]) - 1
+        off |= {f"f{i + 1}": x / y - 1 for i, (x, y) in enumerate(zip(s.modes(4)[0], m.modes(4)[0], strict=True))}
+        print(name, "elements", s.mesh.ne, "cells", m.mesh.n_cells, {k: f"{v:+.2%}" for k, v in off.items()}, "rest", round(s.middle.rest, 4), s.middle.notes)
+        assert s.mass / (ALU.rho * p.volume) == pytest.approx(1 - s.middle.rest, abs=0.005)
+>       assert max(abs(v) for v in off.values()) < 0.02, off
+E       AssertionError: {'x': 0.008923285559248484, 'y': 0.009020387705668709, 'z': 0.09140085559451028, 'f1': np.float64(-0.05394883620512292), ...}
+E       assert 0.09140085559451028 < 0.02
+E        +  where 0.09140085559451028 = max(<generator object test_ms4_shells_against_solids.<locals>.<genexpr> at 0x7ff95dff39f0>)
+
+tests/toporlogy/test_workflow_thin.py:80: AssertionError
+----------------------------- Captured stdout call -----------------------------
+flanged pipe elements 4576 cells 10962 {'x': '+0.89%', 'y': '+0.90%', 'z': '+9.14%', 'f1': '-5.39%', 'f2': '-5.40%', 'f3': '-5.38%', 'f4': '-4.16%'} rest -0.0001 ()
+_________________ test_ms4_shells_against_solids[half vessel] __________________
+
+name = 'half vessel'
+
+    @needs_cad
+    @pytest.mark.cad
+    @pytest.mark.gmsh
+    @pytest.mark.slow
+    @pytest.mark.parametrize("name", ["tee panel", "bent sheet", "tapered tube", "flanged pipe", "half vessel", "hat", "stepped plate", "pipe tee", "pocketed panel"])
+    def test_ms4_shells_against_solids(name: str) -> None:
+        from toporlogy.cad.kernel import occ
+        from toporlogy.cad.model import cad_part
+        from toporlogy.workflow.meshing import mesh_part
+        from toporlogy.workflow.thin import shell_of
+        shape, axis, root, tip, h, H = new_parts(occ())[name]
+        p = cad_part(shape, name)
+    
+        def across(at: float) -> list[int]:
+            return [f.id for f in p.faces if f.kind == "plane" and abs(abs(f.form.axis[axis]) - 1) < 1e-9 and abs(f.centre[axis] - at) < 1e-9]
+        ends = {k: "root" for k in across(root)}
+        if name == "half vessel":
+            ends |= {f.id: "inside" for f in p.faces if f.inside is False and f.kind in ("sphere", "cylinder")}
+        elif name == "flanged pipe":
+            ends |= {f.id: "rim" for f in p.faces if f.kind == "cylinder" and abs(f.form.radius - 60) < 1e-9}
+        else:
+            ends |= {k: "tip" for k in across(tip)}
+>       p = p.named(ends)
+            ^^^^^^^^^^^^^
+
+tests/toporlogy/test_workflow_thin.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = CadPart(name='half vessel', vertices=(BrepVertex(id=0, point=(40.0, -9.797174393178826e-15, 70.0), tolerance=1e-07), B... (4, -1)), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None)
+names = {1: 'root', 3: 'inside', 4: 'inside'}
+
+    def named(self, names: dict[int, str]) -> CadPart:
+        """The same part with names on some faces."""
+        bad = [k for k in names if not 0 <= k < len(self.faces)]
+        if bad or len(set(names.values())) != len(names):
+>           raise ValueError(f"no such faces: {bad}" if bad else "a name is given twice")
+E           ValueError: a name is given twice
+
+src/toporlogy/cad/model.py:348: ValueError
+_____________________ test_ms4_shells_against_solids[hat] ______________________
+
+name = 'hat'
+
+    @needs_cad
+    @pytest.mark.cad
+    @pytest.mark.gmsh
+    @pytest.mark.slow
+    @pytest.mark.parametrize("name", ["tee panel", "bent sheet", "tapered tube", "flanged pipe", "half vessel", "hat", "stepped plate", "pipe tee", "pocketed panel"])
+    def test_ms4_shells_against_solids(name: str) -> None:
+        from toporlogy.cad.kernel import occ
+        from toporlogy.cad.model import cad_part
+        from toporlogy.workflow.meshing import mesh_part
+        from toporlogy.workflow.thin import shell_of
+        shape, axis, root, tip, h, H = new_parts(occ())[name]
+        p = cad_part(shape, name)
+    
+        def across(at: float) -> list[int]:
+            return [f.id for f in p.faces if f.kind == "plane" and abs(abs(f.form.axis[axis]) - 1) < 1e-9 and abs(f.centre[axis] - at) < 1e-9]
+        ends = {k: "root" for k in across(root)}
+        if name == "half vessel":
+            ends |= {f.id: "inside" for f in p.faces if f.inside is False and f.kind in ("sphere", "cylinder")}
+        elif name == "flanged pipe":
+            ends |= {f.id: "rim" for f in p.faces if f.kind == "cylinder" and abs(f.form.radius - 60) < 1e-9}
+        else:
+            ends |= {k: "tip" for k in across(tip)}
+        p = p.named(ends)
+        s = shell_of(p, ALU, h).fix("root")
+        m = ElasticModel(mesh_part(p, H).mesh, ALU).fix("root")
+        far = {"flanged pipe": "rim"}.get(name, "tip")
+        if name == "half vessel":
+            s.press("inside", 0.5, "pressure").accelerate((0, 9810.0, 0), "gravity")
+            m.pressure("inside", 0.5, case="pressure").gravity((0, 9810.0, 0), case="gravity")
+        else:
+            for i, c in enumerate("xyz"):
+                s.push(far, np.eye(3)[i] * 100.0, c)
+                m.force(far, np.eye(3)[i] * 100.0, case=c)
+        a, b = s.solve(), static_solution(m)
+        off = {}
+        for c in a.cases:
+            i, j = a.cases.index(c), b.cases.index(c)
+            off[c] = float(a.F[:, i] @ a.U[:, i]) / float(b.F[:, j] @ b.U[:, j]) - 1
+        off |= {f"f{i + 1}": x / y - 1 for i, (x, y) in enumerate(zip(s.modes(4)[0], m.modes(4)[0], strict=True))}
+        print(name, "elements", s.mesh.ne, "cells", m.mesh.n_cells, {k: f"{v:+.2%}" for k, v in off.items()}, "rest", round(s.middle.rest, 4), s.middle.notes)
+        assert s.mass / (ALU.rho * p.volume) == pytest.approx(1 - s.middle.rest, abs=0.005)
+>       assert max(abs(v) for v in off.values()) < 0.02, off
+E       AssertionError: {'x': 0.00884350415986579, 'y': 0.02685495895836798, 'z': 0.0007451220659235869, 'f1': np.float64(-0.00659009419259704), ...}
+E       assert np.float64(0.031724393977587306) < 0.02
+E        +  where np.float64(0.031724393977587306) = max(<generator object test_ms4_shells_against_solids.<locals>.<genexpr> at 0x7ff95d3f85f0>)
+
+tests/toporlogy/test_workflow_thin.py:80: AssertionError
+----------------------------- Captured stdout call -----------------------------
+hat elements 2601 cells 10347 {'x': '+0.88%', 'y': '+2.69%', 'z': '+0.07%', 'f1': '-0.66%', 'f2': '-1.15%', 'f3': '-2.47%', 'f4': '-3.17%'} rest 0.0 ()
+________________ test_ms4_shells_against_solids[pocketed panel] ________________
+
+name = 'pocketed panel'
+
+    @needs_cad
+    @pytest.mark.cad
+    @pytest.mark.gmsh
+    @pytest.mark.slow
+    @pytest.mark.parametrize("name", ["tee panel", "bent sheet", "tapered tube", "flanged pipe", "half vessel", "hat", "stepped plate", "pipe tee", "pocketed panel"])
+    def test_ms4_shells_against_solids(name: str) -> None:
+        from toporlogy.cad.kernel import occ
+        from toporlogy.cad.model import cad_part
+        from toporlogy.workflow.meshing import mesh_part
+        from toporlogy.workflow.thin import shell_of
+        shape, axis, root, tip, h, H = new_parts(occ())[name]
+        p = cad_part(shape, name)
+    
+        def across(at: float) -> list[int]:
+            return [f.id for f in p.faces if f.kind == "plane" and abs(abs(f.form.axis[axis]) - 1) < 1e-9 and abs(f.centre[axis] - at) < 1e-9]
+        ends = {k: "root" for k in across(root)}
+        if name == "half vessel":
+            ends |= {f.id: "inside" for f in p.faces if f.inside is False and f.kind in ("sphere", "cylinder")}
+        elif name == "flanged pipe":
+            ends |= {f.id: "rim" for f in p.faces if f.kind == "cylinder" and abs(f.form.radius - 60) < 1e-9}
+        else:
+            ends |= {k: "tip" for k in across(tip)}
+        p = p.named(ends)
+>       s = shell_of(p, ALU, h).fix("root")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_workflow_thin.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/workflow/thin.py:142: in fix
+    self.fixed |= {int(6 * n + c) for n in self.nodes_on(f) for c in components}
+                                           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ShellOfPart(middle=MiddleSurface(part=CadPart(name='pocketed panel', vertices=(BrepVertex(id=0, point=(0.0, 0.0, 32.0)...       [-1.,  0.,  0.],
+        [-1.,  0.,  0.],
+        [-1.,  0.,  0.]]], shape=(2332, 4, 3)), fixed=set(), cases={})
+face = 'root'
+
+    def nodes_on(self, face: int | str) -> np.ndarray:
+        """Nodes of the sheet's edges that lie on a face of the solid."""
+        K, part = occ(), self.middle.part
+        ids = [f.id for f in part.faces if f.name == face] if isinstance(face, str) else [int(face)]
+        if not ids:
+            raise ValueError(f"{part.name} has no face with the name {face!r}")
+        N = np.unique(self._joint_edges)
+        X = self.mesh.nodes[N]
+        tol = 1e-6 * float(np.linalg.norm(part.box[1] - part.box[0]))
+        hit = np.zeros(len(N), bool)
+        for i in ids:
+            f = part.parts_of_shape["faces"][i]
+            ex = K.BRepExtrema_DistShapeShape()
+            ex.LoadS2(f)
+            for k in np.flatnonzero(~hit):
+                ex.LoadS1(K.BRepBuilderAPI_MakeVertex(K.gp_Pnt(*X[k].tolist())).Vertex())
+                if ex.Perform() and ex.Value() < tol:
+                    hit[k] = True
+        if not hit.any():
+>           raise ValueError(f"{part.name}: no edge of the middle surface lies on the face {face!r}; a face of a wall "
+                             "itself is a side of its elements")
+E           ValueError: pocketed panel: no edge of the middle surface lies on the face 'root'; a face of a wall itself is a side of its elements
+
+src/toporlogy/workflow/thin.py:118: ValueError
+________________ test_ms6_a_reference_surface_beside_the_middle ________________
+
+    def test_ms6_a_reference_surface_beside_the_middle() -> None:
+        E, nu, t, rho = 70e3, 0.3, 2.0, 2.7e-9
+        mesh = flat_rectangle(100.0, 60.0, 10, 6)
+        held = np.concatenate([6 * mesh.node_sets["left"] + c for c in range(6)])
+        got = []
+        for e in (0.0, 2.0, -1.3):
+            cut_ = LaminateSection.isotropic(E, nu, t, alpha=2e-5, rho=rho, offset=e)
+            s = LaminatedShell(mesh, cut_, held)
+            f = np.zeros(s.ndof)
+            tip = mesh.node_sets["right"]
+            F = np.array([300.0, 20.0, 10.0])
+            # at the middle of the wall, which lies e above the nodes
+            f.reshape(-1, 6)[tip, :3] = F
+            f.reshape(-1, 6)[tip, 3:] = np.cross([0, 0, e], F)
+            f += s.thermal_load(50.0, 5.0)
+            u = np.asarray(s.solve(1.0, f))
+            U = u.reshape(-1, 6)
+            middle = U[:, :3] + np.cross(U[:, 3:], [0, 0, e])
+            stress = s.ply_stresses(u, 50.0, 5.0)[0]
+            got.append((middle, U[:, 3:], stress, s.modes(6)[0], s.mass))
+        for q in got[1:]:
+            for a, b in zip(q, got[0], strict=True):
+>               assert np.abs(np.asarray(a) - np.asarray(b)).max() < 1e-7 * np.abs(np.asarray(b)).max()
+E               AssertionError: assert np.float64(0.0002009319300316642) < (1e-07 * np.float64(7.390970248930346))
+E                +  where np.float64(0.0002009319300316642) = <built-in method max of numpy.ndarray object at 0x7ff95d3bbc30>()
+E                +    where <built-in method max of numpy.ndarray object at 0x7ff95d3bbc30> = array([[0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [4.34223534e-06, 2.50388616e-05, 1.62056999e-04],\n    ...05],\n       [5.88085246e-06, 4.76464642e-07, 2.79097244e-05],\n       [6.47060854e-06, 3.29330925e-06, 2.63045172e-05]]).max
+E                +      where array([[0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [4.34223534e-06, 2.50388616e-05, 1.62056999e-04],\n    ...05],\n       [5.88085246e-06, 4.76464642e-07, 2.79097244e-05],\n       [6.47060854e-06, 3.29330925e-06, 2.63045172e-05]]) = <ufunc 'absolute'>((array([[ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00],\n       [ 1.07069263e-02, -1.70750398e-02,  7.05381366e-02]...      [ 1.08513739e-01,  4.76157469e-02,  6.19882217e+00],\n       [ 1.22955284e-01,  4.89141643e-02,  7.30245669e+00]]) - array([[ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00],\n       [ 1.07025840e-02, -1.70500009e-02,  7.07001936e-02]...      [ 1.08519620e-01,  4.76162233e-02,  6.19885008e+00],\n       [ 1.22961754e-01,  4.89108710e-02,  7.30248299e+00]])))
+E                +        where <ufunc 'absolute'> = np.abs
+E                +        and   array([[ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00],\n       [ 1.07069263e-02, -1.70750398e-02,  7.05381366e-02]...      [ 1.08513739e-01,  4.76157469e-02,  6.19882217e+00],\n       [ 1.22955284e-01,  4.89141643e-02,  7.30245669e+00]]) = <built-in function asarray>(array([[ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00],\n       [ 1.07069263e-02, -1.70750398e-02,  7.05381366e-02]...      [ 1.08513739e-01,  4.76157469e-02,  6.19882217e+00],\n       [ 1.22955284e-01,  4.89141643e-02,  7.30245669e+00]]))
+E                +          where <built-in function asarray> = np.asarray
+E                +        and   array([[ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00],\n       [ 1.07025840e-02, -1.70500009e-02,  7.07001936e-02]...      [ 1.08519620e-01,  4.76162233e-02,  6.19885008e+00],\n       [ 1.22961754e-01,  4.89108710e-02,  7.30248299e+00]]) = <built-in function asarray>(array([[ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00],\n       [ 1.07025840e-02, -1.70500009e-02,  7.07001936e-02]...      [ 1.08519620e-01,  4.76162233e-02,  6.19885008e+00],\n       [ 1.22961754e-01,  4.89108710e-02,  7.30248299e+00]]))
+E                +          where <built-in function asarray> = np.asarray
+E                +  and   np.float64(7.390970248930346) = <built-in method max of numpy.ndarray object at 0x7ff95d3b9650>()
+E                +    where <built-in method max of numpy.ndarray object at 0x7ff95d3b9650> = array([[0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [1.07025840e-02, 1.70500009e-02, 7.07001936e-02],\n    ...00],\n       [1.08519620e-01, 4.76162233e-02, 6.19885008e+00],\n       [1.22961754e-01, 4.89108710e-02, 7.30248299e+00]]).max
+E                +      where array([[0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [1.07025840e-02, 1.70500009e-02, 7.07001936e-02],\n    ...00],\n       [1.08519620e-01, 4.76162233e-02, 6.19885008e+00],\n       [1.22961754e-01, 4.89108710e-02, 7.30248299e+00]]) = <ufunc 'absolute'>(array([[ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00],\n       [ 1.07025840e-02, -1.70500009e-02,  7.07001936e-02]...      [ 1.08519620e-01,  4.76162233e-02,  6.19885008e+00],\n       [ 1.22961754e-01,  4.89108710e-02,  7.30248299e+00]]))
+E                +        where <ufunc 'absolute'> = np.abs
+E                +        and   array([[ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00],\n       [ 1.07025840e-02, -1.70500009e-02,  7.07001936e-02]...      [ 1.08519620e-01,  4.76162233e-02,  6.19885008e+00],\n       [ 1.22961754e-01,  4.89108710e-02,  7.30248299e+00]]) = <built-in function asarray>(array([[ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00],\n       [ 1.07025840e-02, -1.70500009e-02,  7.07001936e-02]...      [ 1.08519620e-01,  4.76162233e-02,  6.19885008e+00],\n       [ 1.22961754e-01,  4.89108710e-02,  7.30248299e+00]]))
+E                +          where <built-in function asarray> = np.asarray
+
+tests/toporlogy/test_workflow_thin.py:105: AssertionError
+==================================== PASSES ====================================
+__________________ test_ms4_shells_against_solids[bent sheet] __________________
+----------------------------- Captured stdout call -----------------------------
+bent sheet elements 4089 cells 10088 {'x': '+0.90%', 'y': '+0.77%', 'z': '+0.11%', 'f1': '-0.31%', 'f2': '-0.63%', 'f3': '-0.40%', 'f4': '-0.55%'} rest 0.0 ()
+_________________ test_ms4_shells_against_solids[tapered tube] _________________
+----------------------------- Captured stdout call -----------------------------
+tapered tube elements 1150 cells 7867 {'x': '+0.24%', 'y': '+0.27%', 'z': '+0.26%', 'f1': '+0.06%', 'f2': '+0.06%', 'f3': '-0.16%', 'f4': '-0.18%'} rest -0.0 ()
+________________ test_ms4_shells_against_solids[stepped plate] _________________
+----------------------------- Captured stdout call -----------------------------
+stepped plate elements 782 cells 4347 {'x': '+0.39%', 'y': '+0.09%', 'z': '+0.64%', 'f1': '-0.38%', 'f2': '-0.27%', 'f3': '-0.38%', 'f4': '-0.03%'} rest 0.0 ()
+___________________ test_ms4_shells_against_solids[pipe tee] ___________________
+----------------------------- Captured stdout call -----------------------------
+pipe tee elements 5028 cells 10877 {'x': '+0.58%', 'y': '+0.58%', 'z': '+0.75%', 'f1': '-0.64%', 'f2': '-0.42%', 'f3': '-0.77%', 'f4': '-0.45%'} rest -0.0001 ()
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     FAILED        8 passed, 6 FAILED
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        26 passed, 8 FAILED
+freecad  NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+19.49s call     tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[flanged pipe]
+18.50s call     tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[pipe tee]
+16.42s call     tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[hat]
+15.86s call     tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[tee panel]
+14.31s call     tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[bent sheet]
+10.97s call     tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[tapered tube]
+4.22s call     tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[stepped plate]
+1.51s call     tests/toporlogy/test_cad_middle.py::test_ms3_another_program_sees_the_same_sheet[grid panel]
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[plate]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[plate with a hole]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[tube]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[ball]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[ring]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[angle]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[box tube]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[tee panel]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[grid panel]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[I beam]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[vessel]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[flanged pipe]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[bent sheet]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[hat]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[stepped plate]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[plate with a pad]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[pipe tee]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms2_thickness_and_offset_at_places
+PASSED tests/toporlogy/test_cad_middle.py::test_ms3_another_program_sees_the_same_sheet[grid panel]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms3_another_program_sees_the_same_sheet[vessel]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms3_another_program_sees_the_same_sheet[bent sheet]
+PASSED tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[bent sheet]
+PASSED tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[tapered tube]
+PASSED tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[stepped plate]
+PASSED tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[pipe tee]
+PASSED tests/toporlogy/test_workflow_thin.py::test_ms7_loads_and_supports_by_the_faces_of_the_solid
+FAILED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[cone] - asse...
+FAILED tests/toporlogy/test_cad_middle.py::test_ms3_another_program_sees_the_same_sheet[pipe tee]
+FAILED tests/toporlogy/test_cad_middle.py::test_ms5_what_is_not_thin_is_said
+FAILED tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[tee panel]
+FAILED tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[flanged pipe]
+FAILED tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[half vessel]
+FAILED tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[hat]
+FAILED tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[pocketed panel]
+FAILED tests/toporlogy/test_workflow_thin.py::test_ms6_a_reference_surface_beside_the_middle
+9 failed, 26 passed in 112.64s (0:01:52)
+
+real	1m55.504s
+user	1m51.509s
+sys	0m3.655s
