@@ -37,3 +37,16 @@ A rate below that of the lowest degree in the mixed mesh. An energy that differs
 ## What the tests can show
 
 That these cells can be used together for linear elasticity. Not incompressible material, not contact or plasticity, not curved pyramids.
+
+## After the first run
+
+`docs/olcumler/GP_G7a_ilk_kosu.txt`: 31 passed, 1 failed (MC5 for prisms: 3.1e-5 against 1e-9). The cause is the points of integration: on prisms that are not affine the integrals are rational and the two programs use different points of the usual degree. The energies of both come nearer to each other with finer points (from 3e-5 to 5e-14 for twelve more degrees), so MC5 now compares them with eight more degrees on both sides, and what the usual points leave out is printed and held below 2e-4. This is a change of the test, not of its limit.
+
+Added before the second run:
+
+- the elements without nodes in the middle of faces: H20, W15, P13 and the face Q8, in all of MC1 to MC4 and MC7; prisms in the mixed mesh, which had none;
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| MC8 | the table of what is stored and what is solved against the code; six rigid motions and no more for every solid cell | 1e-9 | storing a cell is not a formulation |
+| MC9 | files: `.msh` out and in again with regions, sets of faces, a sheet beside the solid, mirrored cells; gmsh opens them and integrates the same volumes; VTK reads the `.vtu` | bit for bit; 1e-12; 1e-6 for VTK, which cuts cells into tetrahedra | other programs |

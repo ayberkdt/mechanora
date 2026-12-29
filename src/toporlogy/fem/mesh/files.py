@@ -15,6 +15,9 @@ number of them is noted. Refused with the reason, never repaired in silence: mix
 library does not have (8-node quadrilaterals, 20-node bricks, prisms, shells), binary files, a facet of a group that
 belongs to no cell, a node that an element names and the file does not hold.
 
+:func:`read_blocks` and :func:`write_blocks` do the same for a :class:`~toporlogy.fem.mesh.blocks.BlockMesh`, which
+takes all of gmsh's cells of the first and second degree together, also lines and surfaces in space.
+
 Coordinates are written with all digits: writing and reading gives the same numbers, bit for bit.
 """
 from __future__ import annotations
@@ -27,10 +30,13 @@ from typing import Any
 
 import numpy as np
 
+from toporlogy.fem.mesh.blocks import BlockMesh, Facets
+from toporlogy.fem.mesh.cells import cell_kind
 from toporlogy.fem.mesh.mesh import Mesh, unbubbled
-from toporlogy.fem.mesh.reference import get
+from toporlogy.fem.mesh.reference import ELEMENTS, get
 
-__all__ = ["MeshFile", "MeshFileError", "read_mesh", "read_mesh_file", "side_numbers", "vtk_cells", "write_mesh"]
+__all__ = ["MeshFile", "MeshFileError", "read_blocks", "read_mesh", "read_mesh_file", "side_numbers", "vtk_cells",
+           "write_blocks", "write_mesh"]
 
 
 class MeshFileError(ValueError):
@@ -50,16 +56,17 @@ class MeshFile:
     notes: tuple[str, ...]
 
 
-# gmsh type → (element of the library or None, dimension, nodes, name)
-_GMSH: dict[int, tuple[str | None, int, int, str]] = {
+# gmsh type → (element, dimension, nodes, name)
+_GMSH: dict[int, tuple[str, int, int, str]] = {
     1: ("L2", 1, 2, "2-node line"), 2: ("T3", 2, 3, "3-node triangle"), 3: ("Q4", 2, 4, "4-node quadrilateral"),
-    4: ("T4", 3, 4, "4-node tetrahedron"), 5: ("H8", 3, 8, "8-node hexahedron"), 6: (None, 3, 6, "6-node prism"),
-    7: (None, 3, 5, "5-node pyramid"), 8: ("L3", 1, 3, "3-node line"), 9: ("T6", 2, 6, "6-node triangle"),
+    4: ("T4", 3, 4, "4-node tetrahedron"), 5: ("H8", 3, 8, "8-node hexahedron"), 6: ("W6", 3, 6, "6-node prism"),
+    7: ("P5", 3, 5, "5-node pyramid"), 8: ("L3", 1, 3, "3-node line"), 9: ("T6", 2, 6, "6-node triangle"),
     10: ("Q9", 2, 9, "9-node quadrilateral"), 11: ("T10", 3, 10, "10-node tetrahedron"),
-    12: (None, 3, 27, "27-node hexahedron"), 13: (None, 3, 18, "18-node prism"), 14: (None, 3, 14, "14-node pyramid"),
-    15: ("point", 0, 1, "point"), 16: (None, 2, 8, "8-node quadrilateral"), 17: (None, 3, 20, "20-node hexahedron"),
-    18: (None, 3, 15, "15-node prism"), 19: (None, 3, 13, "13-node pyramid")}
-_GMSH_CODE = {v[0]: k for k, v in _GMSH.items() if v[0]}
+    12: ("H27", 3, 27, "27-node hexahedron"), 13: ("W18", 3, 18, "18-node prism"),
+    14: ("P14", 3, 14, "14-node pyramid"),
+    15: ("point", 0, 1, "point"), 16: ("Q8", 2, 8, "8-node quadrilateral"), 17: ("H20", 3, 20, "20-node hexahedron"),
+    18: ("W15", 3, 15, "15-node prism"), 19: ("P13", 3, 13, "13-node pyramid")}
+_GMSH_CODE = {v[0]: k for k, v in _GMSH.items()}
 
 _ABAQUS: dict[str, str] = {
     **dict.fromkeys(("CPS3", "CPE3", "CAX3", "DC2D3", "DCAX3"), "T3"),
@@ -75,7 +82,14 @@ _SHELL = re.compile(r"^(S[34]R?5?|S8R5?|STRI|M3D|SC\d)")
 _SIDES = {"tri": ((0, 1), (1, 2), (2, 0)), "quad": ((0, 1), (1, 2), (2, 3), (3, 0)),
           "tet": ((0, 1, 2), (0, 3, 1), (1, 3, 2), (2, 3, 0)),
           "hex": ((0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0))}
-_VTK = {"T3": 5, "Q4": 9, "T4": 10, "H8": 12, "T6": 22, "T10": 24, "Q9": 28}
+_VTK = {"T3": 5, "Q4": 9, "T4": 10, "H8": 12, "T6": 22, "T10": 24, "Q9": 28, "L2": 3, "L3": 21, "Q8": 23, "W6": 13,
+        "W15": 26, "W18": 32, "P5": 14, "P13": 27, "H20": 25, "H27": 29}
+# order of VTK for the cells whose edges and faces it counts in another way than gmsh
+_VTK_ORDER = {"H20": [*range(8), 8, 11, 13, 9, 16, 18, 19, 17, 10, 12, 14, 15],
+              "H27": [*range(8), 8, 11, 13, 9, 16, 18, 19, 17, 10, 12, 14, 15, 22, 23, 21, 24, 20, 25, 26],
+              "W15": [0, 1, 2, 3, 4, 5, 6, 9, 7, 12, 14, 13, 8, 10, 11],
+              "W18": [0, 1, 2, 3, 4, 5, 6, 9, 7, 12, 14, 13, 8, 10, 11, 15, 17, 16],
+              "P13": [0, 1, 2, 3, 4, 5, 8, 10, 6, 7, 9, 11, 12]}
 _SWAP = [0, 1, 2, 3, 4, 5, 6, 7, 9, 8]            # T10: gmsh and this library against Abaqus and VTK
 # exchange of two vertices turns a cell over; the other nodes follow
 _TURN = {"T3": [0, 2, 1], "T6": [0, 2, 1, 5, 4, 3], "Q4": [0, 3, 2, 1], "Q9": [0, 3, 2, 1, 7, 6, 5, 4, 8],
@@ -119,6 +133,12 @@ def read_mesh_file(path: str | Path, scale: float = 1.0) -> MeshFile:
 
 # ------------------------------------------------------------------------------------------------ from raw to a mesh
 def _assemble(raw: _Raw, scale: float) -> MeshFile:
+    for kind, ids, _, _ in raw.blocks:
+        if kind not in ELEMENTS and kind != "point":
+            what = _GMSH[_GMSH_CODE[kind]][3]
+            raise MeshFileError(f"{len(ids)} {what}(s): the library has no such element; it takes 3- and 6-node "
+                                "triangles, 4- and 9-node quadrilaterals, 4- and 10-node tetrahedra and 8-node "
+                                "hexahedra (a part on several kinds of cells: read_blocks)")
     dims = [0 if b[0] == "point" else get(b[0]).dim for b in raw.blocks]
     dim = max(dims, default=0)
     if dim < 2:
@@ -177,6 +197,88 @@ def _assemble(raw: _Raw, scale: float) -> MeshFile:
         if len(rows):
             mesh.node_sets[name] = np.union1d(mesh.node_sets.get(name, np.zeros(0, np.int64)), rows)
     return MeshFile(mesh, raw.nodes[used], numbers, tuple(notes))
+
+
+def read_blocks(path: str | Path, scale: float = 1.0) -> tuple[BlockMesh, tuple[str, ...]]:
+    """All cells of a ``.msh`` file, and notes. Lines and surfaces that are edges or faces of the solid cells become the
+    facet sets of their groups; the others are cells of their own, with the group as region (beams and shells beside
+    solids). Cells that are numbered left-handed are turned and counted in the notes."""
+    p = Path(path)
+    if p.suffix.lower() != ".msh":
+        raise MeshFileError(f"{p.name}: only .msh files are read into blocks")
+    data = p.read_bytes()
+    if b"\x00" in data[:4096]:
+        raise MeshFileError(f"{p.name} is a binary file; save it as ASCII (gmsh: Mesh.Binary = 0)")
+    raw = _read_msh(data.decode("utf-8", errors="replace"))
+    order = np.argsort(raw.nodes, kind="stable")
+    if (np.diff(raw.nodes[order]) == 0).any():
+        raise MeshFileError(f"{p.name}: a node number is used twice")
+
+    def index(n: np.ndarray) -> np.ndarray:
+        at = np.minimum(np.searchsorted(raw.nodes[order], n), len(order) - 1)
+        if (raw.nodes[order[at]] != n).any():
+            raise MeshFileError(f"{p.name}: an element names a node that the file does not hold")
+        return np.asarray(order[at])
+    blocks = [(k, index(c), g) for k, _, c, g in raw.blocks]
+    X, notes = raw.X * scale, list(raw.notes)
+    top: dict[str, list[tuple[np.ndarray, tuple[str, ...]]]] = {}
+    rest = []
+    for k, c, g in blocks:
+        if cell_kind(k).dim == 3:
+            e = cell_kind(k)
+            v = X[c]
+            m = e.nodes[:e.n_vertices].mean(axis=0)[None]
+            bad = np.linalg.det(np.einsum("eni,qnj->eqij", v, e.grad(m)))[:, 0] < 0.0
+            if bad.any():
+                c = c.copy()
+                c[bad] = c[bad][:, _turned(k)]
+                notes.append(f"{int(bad.sum())} {k} cell(s) were numbered left-handed and turned")
+            top.setdefault(k, []).append((c, g))
+        else:
+            rest.append((k, c, g))
+    regions: dict[str, int] = {}
+    facets: dict[str, Facets] = {}
+    probe = BlockMesh(X, {k: np.concatenate([c for c, _ in v]) for k, v in top.items()}) if top else None
+    for k, c, g in rest:
+        if probe is not None and cell_kind(k).dim == 2 and g:
+            found, missing = probe.facets_with(c[:, :cell_kind(k).n_vertices])
+            if not missing.any():
+                for name in g:
+                    old = facets.setdefault(name, {})
+                    for kind, f in found.items():
+                        old[kind] = np.unique(np.concatenate([old[kind], f]), axis=0) if kind in old else f
+                continue
+            if not missing.all():
+                notes.append(f"{int(missing.sum())} of {len(c)} cells of {', '.join(g)} are no faces of solid cells; "
+                             "all of them are kept as cells")
+        top.setdefault(k, []).append((c, g))
+    cells, tags = {}, {}
+    for k, parts in top.items():
+        cells[k] = np.concatenate([c for c, _ in parts])
+        for _, g in parts:
+            if len(g) > 1:
+                raise MeshFileError(f"{p.name}: cells in several regions at once: {', '.join(g)}")
+        tags[k] = np.concatenate([np.full(len(c), regions.setdefault(g[0], len(regions) + 1) if g else 0)
+                                  for c, g in parts])
+    if not cells:
+        raise MeshFileError(f"{p.name}: no cells")
+    used = np.unique(np.concatenate([c.ravel() for c in cells.values()]))
+    new = np.full(len(X), -1)
+    new[used] = np.arange(len(used))
+    if len(used) < len(X):
+        notes.append(f"{len(X) - len(used)} node(s) that no cell uses were left out")
+    sets = {n: new[index(np.unique(v))] for n, v in raw.node_sets.items()}
+    return BlockMesh(X[used], {k: new[c] for k, c in cells.items()}, tags, regions, facets,
+                     {n: v[v >= 0] for n, v in sets.items()}), tuple(notes)
+
+
+def _turned(kind: str) -> list[int]:
+    """Order of the nodes of a solid cell seen in a mirror."""
+    e = cell_kind(kind)
+    M = {"tet": [[0, 1, 0], [1, 0, 0], [0, 0, 1]], "wedge": [[0, 1, 0], [1, 0, 0], [0, 0, 1]]}.get(
+        e.cell, [[0, 1, 0], [1, 0, 0], [0, 0, 1]])
+    Y = e.nodes @ np.array(M, float)
+    return [int(np.linalg.norm(e.nodes - y, axis=1).argmin()) for y in Y]
 
 
 def _left_handed(element: str, X: np.ndarray, cells: np.ndarray) -> np.ndarray:
@@ -297,18 +399,15 @@ _ENTITY = ("point", "curve", "surface", "volume")
 
 
 def _add_block(raw: _Raw, kind: int, ids: np.ndarray, conn: np.ndarray, groups: tuple[str, ...]) -> None:
-    element, dim, _, what = _GMSH[kind]
+    element = _GMSH[kind][0]
     if element == "point":
         for name in groups:
             raw.node_sets[name] = np.union1d(raw.node_sets.get(name, np.zeros(0, np.int64)), conn.ravel())
         return
-    if element is None:
-        raise MeshFileError(f"{len(ids)} {what}(s): the library has no such element; it takes 3- and 6-node "
-                            "triangles, 4- and 9-node quadrilaterals, 4- and 10-node tetrahedra and 8-node hexahedra")
     raw.blocks.append((element, ids, conn, groups))
 
 
-def _known(kind: int) -> tuple[str | None, int, int, str]:
+def _known(kind: int) -> tuple[str, int, int, str]:
     if kind not in _GMSH:
         raise MeshFileError(f"elements of gmsh type {kind}: the library has no such element")
     return _GMSH[kind]
@@ -553,9 +652,67 @@ def write_mesh(path: str | Path, mesh: Mesh, point_data: Mapping[str, Any] | Non
     return p
 
 
+def write_blocks(path: str | Path, mesh: BlockMesh, point_data: Mapping[str, Any] | None = None,
+                 cell_data: Mapping[str, Mapping[str, Any]] | None = None, meta: Mapping[str, Any] | None = None
+                 ) -> Path:
+    """Write a :class:`~toporlogy.fem.mesh.blocks.BlockMesh` as ``.msh`` (gmsh, ASCII 2.2, with regions, facet and node
+    sets) or ``.vtu``. ``cell_data``: {name: {kind of cell: rows}}. VTK has no pyramid with a node in the middle of its
+    base: P14 is written as P13, the node stays in the file for no cell."""
+    p = Path(path)
+    kind = p.suffix.lower()
+    if kind == ".vtu":
+        from toporlogy.core.vtu import write_blocks_vtu
+        blocks = []
+        for k, c in mesh.cells.items():
+            k, c = ("P13", c[:, :13]) if k == "P14" else (k, c)
+            c = c[:, _SWAP] if k == "T10" else c[:, _VTK_ORDER[k]] if k in _VTK_ORDER else c
+            blocks.append((_VTK[k], c))
+        rows = {n: np.concatenate([np.asarray(d[k]) for k in mesh.cells]) for n, d in
+                {"region": mesh.tags, **(cell_data or {})}.items()}
+        write_blocks_vtu(p, mesh.points, blocks, point_data, rows, meta)
+        return p
+    if point_data or cell_data or meta:
+        raise ValueError("fields are written to .vtu files only")
+    if kind != ".msh":
+        raise ValueError(f"{p.name}: .msh or .vtu")
+    tags = {t for v in mesh.tags.values() for t in np.unique(v).tolist()}
+    regions = _names_of(mesh.regions, tags)
+    dims = {(cell_kind(k).dim, t) for k, v in mesh.tags.items() for t in np.unique(v).tolist() if t}
+    phys = [(d, t, regions[t]) for d, t in sorted(dims)]
+    high = max(regions, default=0)
+    phys += [(2, high + i, n) for i, n in enumerate(mesh.facet_sets, 1)]
+    phys += [(0, i, n) for i, n in enumerate(mesh.node_sets, 1)]
+    out = ["$MeshFormat", "2.2 0 8", "$EndMeshFormat"]
+    if phys:
+        out += ["$PhysicalNames", str(len(phys)), *(f'{d} {t} "{n}"' for d, t, n in phys), "$EndPhysicalNames"]
+    out += ["$Nodes", str(mesh.n_nodes), *(f"{i} {x!r} {y!r} {z!r}" for i, (x, y, z) in
+                                           enumerate(mesh.points.tolist(), 1)), "$EndNodes"]
+    lines: list[str] = []
+
+    def add(code: int, tag: int, conn: np.ndarray) -> None:
+        for r in (np.asarray(conn) + 1).tolist():
+            lines.append(f"{len(lines) + 1} {code} 2 {tag} {tag} " + " ".join(map(str, r)))
+    for i, nodes in enumerate(mesh.node_sets.values(), 1):
+        add(15, i, np.asarray(nodes)[:, None])
+    for i, sides in enumerate(mesh.facet_sets.values(), 1):
+        for k, f in sides.items():
+            for name, _, nodes in mesh.facet_nodes(k, f):
+                add(_GMSH_CODE[name], high + i, nodes)
+    for k, c in mesh.cells.items():
+        for t in np.unique(mesh.tags[k]).tolist():
+            add(_GMSH_CODE[k], t, c[mesh.tags[k] == t])
+    p.write_text("\n".join([*out, "$Elements", str(len(lines)), *lines, "$EndElements", ""]), encoding="utf-8",
+                 newline="\n")
+    return p
+
+
 def _region_names(mesh: Mesh) -> dict[int, str]:
-    names = {int(t): str(k) for k, t in mesh.regions.items()}
-    for t in np.unique(mesh.cell_tags).tolist():
+    return _names_of(mesh.regions, np.unique(mesh.cell_tags).tolist())
+
+
+def _names_of(regions: Mapping[str, int], tags: Iterable[int]) -> dict[int, str]:
+    names = {int(t): str(k) for k, t in regions.items()}
+    for t in sorted(tags):
         if t:
             names.setdefault(int(t), f"region_{t}")
     return names
