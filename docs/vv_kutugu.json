@@ -2866,6 +2866,16 @@
    "resolution": "Panelin bütününü eğen yüklerde ve frekanslarda fark %3,6 içinde; not yuvarlak köşeleri adıyla söyler; bölge düzeltmesi farkı %47'den indirdi.",
    "record": "docs/foundations/prereg/GP_G6b_middle_surfaces.md",
    "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_workflow_mixed.py::test_js5_mixed_parts_against_solids[I beam]",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1, gmsh, T10",
+   "reason": "Kabuk ve kirişten kurulan I kesitli parçada kesiti döndüren ikinci frekans katıdan %12, yanal çökme %1,35 düşük (sınır %1): kirişin çarpılma için bilinmeyeni yok.",
+   "risk": "medium",
+   "resolution": "Diğer frekanslar %0,7, diğer yükler %0,45 içinde; notlar parçayı ince ve açık diye adlandırır; uzun açık kesitlerde kabuk parçası uzatılabilir.",
+   "record": "docs/foundations/prereg/GP_G6c_joined.md",
+   "slow": true
   }
  ],
  "skips": [

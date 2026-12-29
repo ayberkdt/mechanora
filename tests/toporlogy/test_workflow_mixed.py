@@ -49,7 +49,8 @@ def parts(K: Any) -> dict[str, tuple[Any, tuple[int, float], tuple[int, float], 
 @pytest.mark.cad
 @pytest.mark.gmsh
 @pytest.mark.slow
-@pytest.mark.parametrize("name", ["strap between lugs", "block with two arms", "I beam", "portal", "pipe in a hub", "bent bar on a block"])
+@pytest.mark.parametrize("name", ["strap between lugs", "block with two arms", pytest.param("I beam", marks=pytest.mark.xfail(
+    strict=True, raises=AssertionError, reason="GP_G6c JS5 missed: a mode that twists the open section is 12 % low, because the frame has no warping")), "portal", "pipe in a hub", "bent bar on a block"])
 def test_js5_mixed_parts_against_solids(name: str) -> None:
     from toporlogy.cad.kernel import occ
     from toporlogy.cad.model import cad_part

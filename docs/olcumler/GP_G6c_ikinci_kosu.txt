@@ -1,0 +1,85 @@
+...............x...........................x.                            [100%]
+==================================== PASSES ====================================
+___________ test_js5_mixed_parts_against_solids[strap between lugs] ____________
+----------------------------- Captured stdout call -----------------------------
+strap between lugs unknowns 11244 against 43179 {'x': '-0.32%', 'y': '-0.90%', 'z': '-0.57%', 'f1': '+0.32%', 'f2': '+0.54%', 'f3': '+0.46%', 'f4': '+0.54%'} ('piece 2: thin flat wall of 3 mm between faces 2 and 4, 2460 mm2 is 7.3 times as wide as it is thick; below 10 a shell is a rough model of it',)
+___________ test_js5_mixed_parts_against_solids[block with two arms] ___________
+----------------------------- Captured stdout call -----------------------------
+block with two arms unknowns 13749 against 54000 {'x': '-0.13%', 'y': '-0.78%', 'z': '-0.45%', 'f1': '+0.27%', 'f2': '+0.38%', 'f3': '+0.39%', 'f4': '+0.57%'} ('piece 1: the part is 7.42 times as long as its section is large; below ten the ends count, where a beam does not know the stresses', 'piece 3: thin flat wall of 3 mm between faces 1 and 3, 3200 mm2 is 8.9 times as wide as it is thick; below 10 a shell is a rough model of it')
+_________________ test_js5_mixed_parts_against_solids[portal] __________________
+----------------------------- Captured stdout call -----------------------------
+portal unknowns 21357 against 54888 {'x': '-0.10%', 'y': '-0.45%', 'z': '-0.30%', 'f1': '+0.17%', 'f2': '+0.22%', 'f3': '-0.25%', 'f4': '+0.17%'} ()
+______________ test_js5_mixed_parts_against_solids[pipe in a hub] ______________
+----------------------------- Captured stdout call -----------------------------
+pipe in a hub unknowns 54864 against 120675 {'x': '-0.57%', 'y': '-0.57%', 'z': '-0.04%', 'f1': '+0.71%', 'f2': '+0.71%', 'f3': '+0.22%', 'f4': '+0.22%'} ()
+___________ test_js5_mixed_parts_against_solids[bent bar on a block] ___________
+----------------------------- Captured stdout call -----------------------------
+bent bar on a block unknowns 13050 against 24393 {'x': '-0.02%', 'y': '+0.65%', 'z': '-0.04%', 'f1': '-0.11%', 'f2': '+0.18%', 'f3': '+0.45%', 'f4': '-0.11%'} ('piece 2: the axis has a radius of 90, 6.99 times the size of the section; the stresses are not those of a straight beam',)
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     VERIFIED      9 passed
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      30 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+============================= slowest 4 durations ==============================
+85.88s call     tests/toporlogy/test_workflow_mixed.py::test_js5_mixed_parts_against_solids[pipe in a hub]
+80.39s call     tests/toporlogy/test_workflow_mixed.py::test_js5_mixed_parts_against_solids[I beam]
+20.85s call     tests/toporlogy/test_workflow_mixed.py::test_js5_mixed_parts_against_solids[block with two arms]
+15.44s call     tests/toporlogy/test_workflow_mixed.py::test_js5_mixed_parts_against_solids[portal]
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_joined.py::test_js1_js2_laws_of_a_structure[shell on solid]
+PASSED tests/toporlogy/test_joined.py::test_js1_js2_laws_of_a_structure[shell beside its middle]
+PASSED tests/toporlogy/test_joined.py::test_js1_js2_laws_of_a_structure[beam on solid]
+PASSED tests/toporlogy/test_joined.py::test_js1_js2_laws_of_a_structure[beam on walls]
+PASSED tests/toporlogy/test_joined.py::test_js1_js2_laws_of_a_structure[beam on a patch]
+PASSED tests/toporlogy/test_joined.py::test_js3_patches_of_a_shell_on_a_solid[tension]
+PASSED tests/toporlogy/test_joined.py::test_js3_patches_of_a_shell_on_a_solid[shear]
+PASSED tests/toporlogy/test_joined.py::test_js3_patches_of_a_shell_on_a_solid[bending]
+PASSED tests/toporlogy/test_joined.py::test_js3_patches_of_a_shell_on_a_solid[twist]
+PASSED tests/toporlogy/test_joined.py::test_js4_patches_of_a_beam[solid]
+PASSED tests/toporlogy/test_joined.py::test_js4_patches_of_a_beam[walls]
+PASSED tests/toporlogy/test_joined.py::test_js6_springs_masses_and_hinges
+PASSED tests/toporlogy/test_joined.py::test_js8_what_does_not_fit
+PASSED tests/toporlogy/test_workflow_mixed.py::test_js5_mixed_parts_against_solids[strap between lugs]
+PASSED tests/toporlogy/test_workflow_mixed.py::test_js5_mixed_parts_against_solids[block with two arms]
+PASSED tests/toporlogy/test_workflow_mixed.py::test_js5_mixed_parts_against_solids[portal]
+PASSED tests/toporlogy/test_workflow_mixed.py::test_js5_mixed_parts_against_solids[pipe in a hub]
+PASSED tests/toporlogy/test_workflow_mixed.py::test_js5_mixed_parts_against_solids[bent bar on a block]
+PASSED tests/toporlogy/test_workflow_mixed.py::test_js7_pieces_of_a_part
+PASSED tests/toporlogy/test_workflow_mixed.py::test_js8_pieces_that_do_not_fit
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[plate]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[plate with a hole]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[tube]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[cone]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[ball]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[ring]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[angle]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[box tube]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[tee panel]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[grid panel]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[I beam]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[vessel]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[flanged pipe]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[bent sheet]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[hat]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[stepped plate]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[plate with a pad]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms1_closed_forms[pipe tee]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms2_thickness_and_offset_at_places
+PASSED tests/toporlogy/test_cad_middle.py::test_ms3_another_program_sees_the_same_sheet[grid panel]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms3_another_program_sees_the_same_sheet[vessel]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms3_another_program_sees_the_same_sheet[bent sheet]
+PASSED tests/toporlogy/test_cad_middle.py::test_ms5_what_is_not_thin_is_said
+XFAIL tests/toporlogy/test_workflow_mixed.py::test_js5_mixed_parts_against_solids[I beam] - GP_G6c JS5 missed: a mode that twists the open section is 12 % low, because the frame has no warping
+XFAIL tests/toporlogy/test_cad_middle.py::test_ms3_another_program_sees_the_same_sheet[pipe tee] - GP_G6b MS3 missed: gmsh integrates a face with a cut border to 3e-6, the closed form agrees with ours to 1e-11
+43 passed, 2 xfailed in 239.95s (0:03:59)
+
+real	4m3.331s
+user	4m10.158s
+sys	0m8.506s

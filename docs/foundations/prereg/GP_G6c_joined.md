@@ -38,3 +38,16 @@ A connection that adds energy. A mixed part beyond 1 % whose notes are empty.
 ## What the tests can show
 
 That forces, moments and work pass, and that pieces in the right model give the answers of the whole solid for the lowest modes. Not the stresses at the joints: there each kind of connection leaves out what a solid would do over about one thickness.
+
+## Result
+
+**First run (`docs/olcumler/GP_G6c_ilk_kosu.txt`): 13 passed, 8 failed.**
+
+* *Patches of a shell on a solid* (four): two causes. The shape functions of the edge have kinks at its nodes, and the points on the solid's facets integrated across them: forces between neighbours off by 1e-3. The facets are now cut at the nodes of the edge. And a wall that becomes thinner under tension was taken for something the edge can do; the projection knows this motion now and leaves it out. The test itself judged forces near the sides, where the stress of the field acts from outside; it now applies all loads and solves. All four pass to 1e-8.
+* *Pipe in a hub*: equations fulfilled to 1.6e-10 only. The elimination dropped small coefficients (below 1e-10) of rows that it kept, and chose unknowns of the solid to follow. It keeps them now, and the unknowns of the shell or beam follow.
+* *Beam on a solid*, *spring with an arm*: wrong expectations of the tests (the axis of the section; the blocks are not quite rigid, so the motion is measured from one end of the spring to the other).
+* *I beam, second frequency −12 %, deflection −1.35 %*: **stays missed** (strict expected failure): the mode twists the open section, and the frame has no warping (as in GP_G6a). The notes name the piece.
+
+**Found on the way**: the end of a beam that is cut at an angle, as at a plane through a bent bar, was taken for square; the axis started in a wrong direction (its radius came out as 30 instead of 90). `axis_of` now looks along sections parallel to the cap.
+
+**Second run (`GP_G6c_ikinci_kosu.txt`): 43 passed, 2 expected failures** (the I beam, and the area of gmsh of GP_G6b). Mixed parts with 5000 to 55 000 unknowns against solids with 24 000 to 121 000: work of the loads within 0.90 %, four frequencies within 0.71 %.

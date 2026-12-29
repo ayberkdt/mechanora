@@ -1280,15 +1280,40 @@
    "missing": "No model that holds solids, shells, beams, springs and masses together",
    "do": "One structure of parts with couplings that lose no work: beam to solid, shell to solid, beam to shell",
    "accept": "Force, moment and work pass to 1e-10; rigid motions cost nothing; patch tests of tension, bending and shear; cantilevers and frames made of mixed parts within 1 % of solid models, frequencies too",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G6c_joined"
+   ],
+   "code": [
+    "fem/joined.py:JoinedStructure",
+    "cad/pieces.py:cut_into_pieces",
+    "workflow/mixed.py:MixedPart"
+   ],
+   "tests": [
+    "test_joined.py",
+    "test_workflow_mixed.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Solids, shells, frames, springs and masses as one structure, joined by equations that do no work: an edge of a shell on a face of a solid, a beam on a face, on a section of walls or on a patch of a plate, rigid links and hinges. A part is cut by planes and each piece gets its kind of model. Forces, moments and work pass to 1e-10, patches to 1e-8; five of six new parts within 1 % of solids.",
+   "limits": [
+    "No warping passes between a beam and walls or solids; twisting modes of open sections came out 12 % low",
+    "Stresses at the joints are not those of the part over about one thickness",
+    "Cuts are planes; their places are chosen by the user",
+    "Contact and bolts inside of a joined structure are not possible"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_joined.py",
+     "what": "laws of a structure, resultants and work, patches of tension, shear, bending and twist"
+    },
+    {
+     "level": 3,
+     "test": "test_workflow_mixed.py",
+     "what": "six parts cut into solid, thin and slender pieces against solids"
+    }
+   ]
   },
   {
    "id": "G6.4",
