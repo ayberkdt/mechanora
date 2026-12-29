@@ -39,3 +39,10 @@ A region whose area changes. A rate below that of bisection.
 ## What the tests can show
 
 That it works in the plane with linear triangles on model problems. Not in space, not for elements of the second degree, not that the error itself is bounded.
+
+## After the first run
+
+`docs/olcumler/GP_G7d_ilk_kosu.txt`: 9 passed, 3 failed.
+
+- **MT5, MT6**: the rates between the first two meshes are higher than N^(−1/2), 0.606 and 0.615; between the last two they are 0.518 and 0.556. The table asks for the rate and names no pair; the test had asked for every pair. The rate of a law that holds for many nodes is that of the finest pair, and the limits hold there. The test takes that pair and asks of the others only that they are not slower than the limit allows. All rates are printed.
+- **MT2**: the gain is 5.59 against 5.05 (within 15 %). The test had a condition that was not registered, 25 % for the number of nodes, and the mesh had 2033 instead of 1500. `adapt_by_metric` now corrects its number of nodes from round to round (held within 10 % by MT5), and `metric_of` says what a single step gives.

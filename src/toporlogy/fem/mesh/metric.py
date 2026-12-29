@@ -99,7 +99,8 @@ def _areas(mesh: Mesh) -> np.ndarray:
 @cite("loseille_alauzet_2011", note="the metric that is best for the interpolation error in L^p")
 def metric_of(mesh: Mesh, H: np.ndarray, nodes: float, p: float = 2.0, smallest: float | None = None,
               largest: float | None = None, growth: float | None = 1.6) -> np.ndarray:
-    """The metric of the module notes for about ``nodes`` nodes. ``growth``: neighbouring cells differ in size by no
+    """The metric of the module notes for about ``nodes`` nodes: so many if every edge had the length 1. Meshes have
+    edges between 1/√2 and √2, and came out with 5 to 40 % more. ``growth``: neighbouring cells differ in size by no
     more than this factor per cell; None leaves jumps."""
     _t3(mesh)
     X = mesh.points
@@ -543,16 +544,18 @@ def adapt_by_metric(solve: Callable[[Mesh], np.ndarray], mesh: Mesh, nodes: floa
     of :func:`metric_of`."""
     out: list[MetricLevel] = []
     seen: tuple[float, float, float] | None = None
+    ask = float(nodes)
     for _ in range(rounds):
         u = np.asarray(solve(mesh), float).reshape(-1)
         out.append(MetricLevel(mesh, u, seen))
-        M = metric_of(mesh, hessian_of(mesh, u), nodes, **bounds) if dual is None else \
-            goal_metric(mesh, u, np.asarray(dual(mesh), float).reshape(-1), nodes, **bounds)
+        M = metric_of(mesh, hessian_of(mesh, u), ask, **bounds) if dual is None else \
+            goal_metric(mesh, u, np.asarray(dual(mesh), float).reshape(-1), ask, **bounds)
         new = follow_metric(mesh, M, shape=shape)
         cell, xi, _ = _around(mesh, new.points)
         N = np.clip(np.column_stack([1 - xi.sum(axis=1), xi]), 0.0, 1.0)
         at = _exp(np.einsum("nk,nkij->nij", N / N.sum(axis=1)[:, None], _log(M)[mesh.cells[cell]]))
         q = np.quantile(metric_lengths(new, at), [0.05, 0.5, 0.95])
         mesh, seen = new, (float(q[0]), float(q[1]), float(q[2]))
+        ask *= min(1.0, max(0.7, nodes / new.n_nodes)) if new.n_nodes > nodes else min(1.3, nodes / new.n_nodes)
     out.append(MetricLevel(mesh, np.asarray(solve(mesh), float).reshape(-1), seen))
     return out
