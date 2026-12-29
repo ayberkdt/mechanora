@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, replace
-from functools import cached_property
+from functools import cached_property, partial
 from typing import Any
 
 import numpy as np
@@ -35,7 +35,7 @@ from scipy.spatial import ConvexHull
 from toporlogy.core.drawing import Outline
 from toporlogy.fem.frame import Section
 from toporlogy.fem.mesh.mesh import Mesh
-from toporlogy.fem.mesh.planar import mesh_outline
+from toporlogy.fem.mesh.planar import TooManyCells, mesh_outline
 from toporlogy.fem.mesh.problem import Dirichlet, HeatProblem
 from toporlogy.references import cite
 
@@ -214,19 +214,39 @@ def cross_section(mesh: Mesh) -> CrossSection:
     return CrossSection(mesh, s, (low, high), C, w, Cw, psi, sharp)
 
 
-def section_of(outline: Outline, rtol: float = 1e-3, name: str | None = None, most: float = 60_000) -> CrossSection:
-    """The constants of a drawn section, on meshes that become finer until the torsion constant is known to ``rtol``
-    (half the distance of its two bounds) or the next mesh would have more than ``most`` cells."""
+def section_of(outline: Outline, rtol: float = 1e-3, name: str | None = None, most: int = 60_000) -> CrossSection:
+    """The constants of a drawn section, on meshes that become finer, most of all at the sharp inner corners, until the
+    torsion constant is known to ``rtol`` (half the distance of its two bounds) and the last mesh has changed neither
+    the shear nor the warping constant by more, or until the next mesh would have more than ``most`` cells: then the
+    bounds of the result say how far it came."""
     P = np.concatenate([[q.a for q in loop.sides] for loop in outline.loops])
     size = float(np.ptp(P, axis=0).max()) / 6.0
-    got, layers = None, 2.0
+    got: CrossSection | None = None
+    layers, tip = 2.0, size
     while True:
-        mesh = mesh_outline(outline, size, "T6", arc=30.0 if got is None else 15.0, layers=layers, most=2.0 * most)
-        if got is not None and mesh.n_cells > most:
+        h: Any = size
+        if got is not None and len(got.sharp):
+            h = partial(_near_corners, np.array(got.sharp), size, tip)
+        try:
+            mesh = mesh_outline(outline, h, "T6", arc=30.0 if got is None else 15.0, layers=layers, most=most)
+        except TooManyCells:
+            if got is None:
+                raise
             break
-        got = cross_section(mesh)
+        before, got = got, cross_section(mesh)
         low, high = got.torsion
-        if high - low <= 2.0 * rtol * got.section.J:
+        if high - low <= 2.0 * rtol * got.section.J and before is not None and _settled(before, got, rtol):
             break
-        size, layers = size / 1.6, layers * 1.6
+        # a cell of degree two gives h⁴ of the energy where the stress is smooth and h^(4/3) at a corner of 270 degrees
+        size, layers, tip = size / 1.6, layers * 1.6, min(tip, size / 4.0) / 4.0
     return replace(got, section=replace(got.section, name=name)) if name else got
+
+
+def _settled(a: CrossSection, b: CrossSection, rtol: float) -> bool:
+    shear = float(np.abs(b.shear - a.shear).max()) <= rtol * float(np.trace(b.shear))
+    return shear and abs(b.Cw - a.Cw) <= rtol * max(b.Cw, 1e-3 * b.polar * b.section.A)
+
+
+def _near_corners(corners: np.ndarray, size: float, tip: float, X: np.ndarray) -> np.ndarray:
+    away = np.linalg.norm(X[:, None] - corners[None], axis=-1).min(axis=1)
+    return np.minimum(size, tip + 0.3 * away)

@@ -42,3 +42,19 @@ A torsion constant outside of its bounds on an outline with straight sides. A pa
 ## What the tests can show
 
 That the constants are right for one material and small strains, and that beams of such sections follow slender solids. Not the stresses at ends and corners, not sections of several materials, not the torsion of open sections whose warping is held.
+
+## Result
+
+**First run (`docs/olcumler/GP_G6a_ilk_kosu.txt`): 15 passed, 7 failed.** Three failures were wrong expectations of the tests, three were faults of the code, one is a limit that stays missed.
+
+* *Hexagon, −0.30 %.* The number 0.1154 d⁴ was given from memory. The two bounds, 4e-4 apart, exclude it. The test now computes the value from a series that is zero on the sides: 18408.1 against 18408.1 (1.0e-6).
+* *Slit tube, warping constant −0.12 %.* The formula was that of a closed slit; the slit as drawn, a thousandth of a radian, takes 0.12 % away. With the formula of an open arc: −1.5e-5.
+* *Parabola of shear.* The force stood in the corner of the drawing and twisted the section; it stands in the middle now.
+* *Ellipse, warping constant −0.23 %.* The meshes were refined for the torsion constant alone. Now the shear and the warping constant have to be settled too.
+* *S bar, length 2.3e-5 instead of 1e-8.* The step across the joint of two arcs is on no circle, and its wrong tangent was carried on. Now the tangent is the direction between two sections beside the station, and steps become smaller where the curvature jumps: 3e-12.
+* *Turned drawings.* The meshes were refined everywhere for the sake of the inner corners until there were too many cells. Now they become finer at the corners: an I section to 1e-4 with 2500 cells in 0.4 s.
+* *Z bar, second frequency −14 %.* **Stays missed** (strict expected failure): this mode turns the section, its warping is held at the root, and the frame has no unknown for warping. `beam_of` says so in its notes. The other four parts and all other quantities: within 0.7 %.
+
+**Found on the way**: the kernel cuts nothing at all with a plane that is parallel to the axis of a cylinder but for 1e-9. `cut_through` gave an empty section without a word; now it tilts the plane by 1e-5 or raises an error when corners of the part lie on both sides. An arm beside another one (a U bar, a helix) had made two pieces and was refused; the nearest piece counts now, and `beam_of` compares the sum of the sections with the volume.
+
+**Second run, with cases that were added after these changes** (a flat ellipse turned by 25 degrees, a ring open by 0.9 rad, a bar with two bends in two planes, a U bar): 23 passed, 1 expected failure (`GP_G6a_ikinci_kosu.txt`). Largest error of a constant with a closed form 1.6e-4; six sections against the other program within what its own finer mesh still changed.

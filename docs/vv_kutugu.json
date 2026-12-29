@@ -2826,6 +2826,16 @@
    "resolution": "Aynı hücre boyuyla yapılan karşılaştırma (WD11) keskin kenarı olmayan beş ayrıntıda %1,6 içinde; keskin kenarlı ayrıntıda sonuç bunu söyler ve ölçüt varsayılan olarak ayrıntıyı bırakmaz.",
    "record": "docs/foundations/prereg/GP_G5b_details.md",
    "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cross_sections.py::test_sc7_beams_and_solids[Z bar]",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1, gmsh, T10",
+   "reason": "Z kesitli çubuğun ikinci özfrekansı katı modelden %14 düşük (sınır %1): bu şekil kesiti döndürür, ankastrede çarpılma tutulur ve çerçevenin çarpılma için bir bilinmeyeni yoktur.",
+   "risk": "medium",
+   "resolution": "Eğilme, çekme ve birinci frekans %0,2 içinde; beam_of açık ince kesitlerde bunu notlarında ve etkilenen uzunlukla birlikte söyler; çarpılma sabiti hesaplanır ama kirişte kullanılmaz.",
+   "record": "docs/foundations/prereg/GP_G6_sections.md",
+   "slow": true
   }
  ],
  "skips": [

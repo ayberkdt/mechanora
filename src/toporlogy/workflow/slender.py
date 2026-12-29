@@ -10,8 +10,8 @@ shear centre from solutions on a mesh of that section (:mod:`toporlogy.fem.mesh.
 is. The number of members decides how well a curved axis and a taper are followed.
 
 ``notes`` says where a beam is a poor model of the part: a length below ten times the size of the section, an axis with
-a radius below ten times its height, an open thin section whose warping is held at a support. These are rules of thumb;
-how large the error is, :mod:`toporlogy.workflow.idealize` asks."""
+a radius below ten times its height, an open thin section whose warping is held at a support, sections that do not add
+up to the volume. These are rules of thumb; how large the error is, :mod:`toporlogy.workflow.idealize` asks."""
 from __future__ import annotations
 
 import math
@@ -77,6 +77,11 @@ def beam_of(part: CadPart, material: Elastic, members: int = 12, caps: tuple[int
 
 def _doubts(line: PartAxis, sections: Sequence[CrossSection]) -> tuple[str, ...]:
     out = []
+    share = sum(line.cuts[k].areas[0] * (line.way[k + 1] - line.way[k - 1]) for k in range(1, len(line.way), 2)
+                ) / line.part.volume
+    if abs(share - 1.0) > 0.02:
+        out.append(f"the sections along the axis make up {share:.1%} of the volume: steps between the stations, or an "
+                   "arm that is not in the beam")
     if line.slenderness < 10.0:
         out.append(f"the part is {line.slenderness:.3g} times as long as its section is large; below ten the ends "
                    "count, where a beam does not know the stresses")

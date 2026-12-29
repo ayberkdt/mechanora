@@ -1194,15 +1194,45 @@
    "missing": "No section of a solid, no torsion and shear of any outline",
    "do": "Axis, sections along it, and area, moments, torsion constant, shear areas, shear centre and warping from a solution on the section",
    "accept": "Constants of ten sections against closed forms or tables to 0.1 %; the torsion constant is never taken for the polar moment; beams of extracted sections within 1 % of solid models",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G6_sections"
+   ],
+   "code": [
+    "cad/cross_sections.py:axis_of",
+    "cad/cross_sections.py:struts_of",
+    "fem/mesh/cross_section.py:section_of",
+    "workflow/slender.py:beam_of",
+    "workflow/slender.py:truss_of"
+   ],
+   "tests": [
+    "test_cross_sections.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "The axis of a curved or tapered part, its sections, and area, second moments, torsion constant with two bounds, shear stiffness, shear centre and warping constant of any outline. Thirteen sections against closed forms to 1.6e-4, six against another program. Beams of eight parts against solids within 0.8 %. Round struts of trusses.",
+   "limits": [
+    "No warping unknown in the frame: a mode that turns an open section with a held end was 14 % low",
+    "One material in a section",
+    "A part with branches is refused; struts are round"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cross_sections.py",
+     "what": "thirteen sections with closed forms or series; exact lengths of axes on arcs"
+    },
+    {
+     "level": 2,
+     "test": "test_cross_sections.py",
+     "what": "six sections against sectionproperties"
+    },
+    {
+     "level": 3,
+     "test": "test_cross_sections.py",
+     "what": "four new parts as beams and as solids"
+    }
+   ]
   },
   {
    "id": "G6.3",

@@ -10,10 +10,10 @@ with x the normal, from ``origin``. Lines and circles stay what they are; other 
 within 1e-6 of the size of the section.
 
 **An axis** joins the centroids of the sections square to it. It starts at an end cap, a flat face that is a whole
-section, and goes on in steps. The next section is looked for along the tangent and turned until the chord between the
-two centroids makes the same angle with both normals. On a circle this is exact, and on a smooth curve the error falls
-with the third power of the step. It ends at the other cap. A part that branches has no single axis and is refused, and
-so is one whose sections come in several pieces.
+section, and goes on in steps. The next section is looked for along the tangent; its normal is the direction between
+the centroids of the sections just before and just behind it, which is exact on a circle. Where the curvature jumps the
+steps become smaller. It ends at the other cap. A part that branches has no single axis and is refused, and so is one
+whose sections come in several pieces.
 
 **Round struts** of a truss or a lattice (:func:`struts_of`) are found by their cylinders. Axes that pass each other
 closer than a radius meet in a node."""
@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from itertools import pairwise
 from typing import Any
 
 import numpy as np
@@ -53,6 +54,9 @@ class PlaneCut:
         """The centroid of a piece in space."""
         return np.asarray(self.origin + self.centres[i] @ self.axes[1:])
 
+    def only(self, i: int) -> PlaneCut:
+        return PlaneCut((self.outlines[i],), (self.areas[i],), self.centres[[i]], self.origin, self.axes)
+
 
 def _axes(normal: Any, up: Any) -> np.ndarray:
     n = np.asarray(normal, float)
@@ -73,8 +77,35 @@ def _axes(normal: Any, up: Any) -> np.ndarray:
 def cut_through(part: CadPart, origin: Any, normal: Any, up: Any = None) -> PlaneCut:
     """The section of a part by a plane (notes of the module). A plane that misses the part, or lies in one of its
     faces, gives no piece."""
-    K = occ()
     o, A = np.asarray(origin, float), _axes(normal, up)
+    got = _section(part, o, A)
+    if not got.outlines and _on_both_sides(part, o, A[0]):
+        # a plane parallel to the axis of a cylinder but for 1e-9 is one that the kernel does not cut with
+        for k in range(4):
+            tilted = A + 1e-5 * (math.cos(k * math.pi / 2 + 0.3) * np.outer([1.0, 0, 0], A[1])
+                                 + math.sin(k * math.pi / 2 + 0.3) * np.outer([1.0, 0, 0], A[2]))
+            got = _section(part, o, _axes(tilted[0], A[1]))
+            if got.outlines:
+                return got
+        raise RuntimeError(f"{part.name}: the kernel finds no section at {np.round(o, 6).tolist()}, where the part has "
+                           "corners on both sides of the plane")
+    return got
+
+
+def _on_both_sides(part: CadPart, o: np.ndarray, n: np.ndarray) -> bool:
+    """A solid has corners on both sides of the plane: then it has a section."""
+    tol = 1e-6 * float(np.linalg.norm(part.box[1] - part.box[0]))
+    for s in part.solids:
+        ends = {v for f in part.solid_faces(s.id) for loop in part.loops(f) for e, _ in loop
+                for v in (part.edges[e].start, part.edges[e].end) if v is not None}
+        w = [float((np.asarray(part.vertices[v].point) - o) @ n) for v in ends]
+        if w and min(w) < -tol and max(w) > tol:
+            return True
+    return False
+
+
+def _section(part: CadPart, o: np.ndarray, A: np.ndarray) -> PlaneCut:
+    K = occ()
     lo, hi = part.box
     R = 2.0 * float(np.linalg.norm(np.maximum(np.abs(hi - o), np.abs(lo - o)))) + 1.0
     plane = K.gp_Pln(K.gp_Ax3(K.gp_Pnt(*o.tolist()), K.gp_Dir(*A[0].tolist()), K.gp_Dir(*A[1].tolist())))
@@ -165,14 +196,14 @@ def _corners(o: Outline) -> np.ndarray:
 
 
 def end_caps(part: CadPart) -> tuple[int, ...]:
-    """Flat faces that are a whole section of the part: just behind them it has one piece of the same area."""
+    """Flat faces that are a whole section of an arm of the part: just behind them it has a piece of the same area."""
     out = []
     size = float(np.linalg.norm(part.box[1] - part.box[0]))
     for f in part.faces:
         if f.kind == "plane" and f.form.axis is not None:
             n = f.sense * np.asarray(f.form.axis)
             c = cut_through(part, np.asarray(f.centre) - 1e-3 * min(size, math.sqrt(f.area)) * n, n)
-            if len(c.areas) == 1 and abs(c.areas[0] - f.area) < 0.02 * f.area:
+            if c.outlines and abs(c.areas[_nearest(c, np.asarray(f.centre))] - f.area) < 0.02 * f.area:
                 out.append(f.id)
     return tuple(out)
 
@@ -202,14 +233,20 @@ def axis_of(part: CadPart, stations: int = 9, caps: tuple[int | str, int | str] 
         return np.asarray(f.centre), f.sense * np.asarray(f.form.axis)
     (x, n0), (end, n1) = cap(first), cap(last)
     t = -n0
-    h = step * math.sqrt(min(part.faces[first].area, part.faces[last].area))
-    reach = 50.0 * float(np.linalg.norm(part.box[1] - part.box[0]))
-    X, D = [x], [t]
+    small = min(part.faces[first].area, part.faces[last].area)
+    h, reach = step * math.sqrt(small), 4.0 * part.volume / small                  # no axis is much longer than V/A
+    X, D, short, bent = [x], [t], h, None
     while (left := float((end - X[-1]) @ n1)) > 1.05 * h or float(D[-1] @ n1) < 0.5:
-        x, t = _next(part, X[-1], D[-1], h)
+        x, t = _next(part, X[-1], D[-1], short)
+        bend = np.cross(D[-1], t) / short                                     # the same vector all along a circle
+        # where the curvature jumps the arc over a step is wrong in its length by about this
+        if bent is not None and short > h / 64 and short ** 3 * float((bend - bent) @ (bend - bent)) > 1e-6 * h:
+            short *= 0.5
+            continue
         X.append(x)
         D.append(t)
-        if len(X) * h > reach or (left < -h and float(D[-1] @ n1) > 0.5):
+        bent, short = bend, min(h, 2.0 * short)
+        if sum(math.dist(a, b) for a, b in pairwise(X)) > reach or (left < -h and float(D[-1] @ n1) > 0.5):
             raise NoAxis(f"{part.name}: the axis from face {first} does not lead to face {last}")
     if len(X) > 1 and left < 0.3 * h:                                                 # no short piece at the end
         X, D = X[:-1], D[:-1]
@@ -228,12 +265,11 @@ def axis_of(part: CadPart, stations: int = 9, caps: tuple[int | str, int | str] 
         u = (w - s[i]) / arc[i]
         p, t = _hermite(P[i], P[i + 1], T[i], T[i + 1], arc[i], u)
         if 0 < k < stations - 1:
+            p = _centre(part, p, t)
             c = cut_through(part, p, t, y)
-            p, c = c.place(_nearest(c, p)), cut_through(part, c.place(_nearest(c, p)), t, y)
         else:                                                        # the plane of a cap gives no piece: just behind it
             c = cut_through(part, p + (1.0 if k == 0 else -1.0) * 1e-4 * h * t, t, y)
-        if len(c.outlines) != 1:
-            raise NoAxis(f"{part.name}: the section at {np.round(p, 6).tolist()} has {len(c.outlines)} pieces")
+        c = c.only(_nearest(c, p)) if c.outlines else c
         points.append(p)
         tangents.append(t)
         cuts.append(c)
@@ -242,24 +278,38 @@ def axis_of(part: CadPart, stations: int = 9, caps: tuple[int | str, int | str] 
 
 
 def _nearest(c: PlaneCut, p: np.ndarray) -> int:
-    if not c.outlines:
-        raise NoAxis(f"the part ends at {np.round(p, 6).tolist()}")
     return int(np.argmin([np.linalg.norm(c.place(i) - p) for i in range(len(c.outlines))]))
 
 
 def _next(part: CadPart, x: np.ndarray, t: np.ndarray, h: float) -> tuple[np.ndarray, np.ndarray]:
-    """The centroid and the tangent one step farther."""
+    """The centroid and the tangent one step farther: first the chord makes the same angle with the tangents at both
+    ends, which is exact on a circle; then the direction between the sections just before and behind, so that no error
+    is carried on."""
     p, n = x + h * t, t
     for _ in range(6):
-        c = cut_through(part, p, n)
-        q = c.place(_nearest(c, p))
+        q = _centre(part, p, n)
         d = (q - x) / np.linalg.norm(q - x)
-        turned = 2.0 * float(d @ t) * d - t                                    # the same angle at both ends of a chord
-        done = float(np.linalg.norm(turned - n)) < 1e-9 and float(np.linalg.norm(q - p)) < 1e-9 * h
+        turned = 2.0 * float(d @ t) * d - t
+        done = float(np.linalg.norm(turned - n)) < 1e-4
         p, n = q, turned / np.linalg.norm(turned)
         if done:
             break
+    for _ in range(6):
+        d = _centre(part, p + 0.05 * h * n, n) - _centre(part, p - 0.05 * h * n, n)
+        d /= np.linalg.norm(d)
+        done = float(np.linalg.norm(d - n)) < 1e-6
+        p, n = _centre(part, p, d), d
+        if done:
+            break
     return p, n
+
+
+def _centre(part: CadPart, p: np.ndarray, n: np.ndarray) -> np.ndarray:
+    """The centroid of the section at p."""
+    c = cut_through(part, p, n)
+    if not c.outlines:
+        raise NoAxis(f"{part.name}: the part ends at {np.round(p, 6).tolist()}")
+    return c.place(_nearest(c, p))
 
 
 def _hermite(a: np.ndarray, b: np.ndarray, ta: np.ndarray, tb: np.ndarray, L: float, u: float
