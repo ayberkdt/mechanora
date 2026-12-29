@@ -409,11 +409,17 @@
   },
   "G6.1": {
    "title": "Middle surfaces of thin parts",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
-    "3": [],
+    "1": [
+     "test_cad_middle.py: areas, joints, free edges, thicknesses and offsets of eighteen parts at random places"
+    ],
+    "2": [
+     "test_cad_middle.py: gmsh reads the same faces and joins them"
+    ],
+    "3": [
+     "test_workflow_thin.py: work of loads and frequencies of eleven parts against solids"
+    ],
     "4": [],
     "5": [],
     "6": []
@@ -421,11 +427,17 @@
   },
   "G6.2": {
    "title": "Axes and sections of slender parts",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
-    "3": [],
+    "1": [
+     "test_cross_sections.py: thirteen sections with closed forms or series; exact lengths of axes on arcs"
+    ],
+    "2": [
+     "test_cross_sections.py: six sections against sectionproperties"
+    ],
+    "3": [
+     "test_cross_sections.py: four new parts as beams and as solids"
+    ],
     "4": [],
     "5": [],
     "6": []
@@ -433,11 +445,15 @@
   },
   "G6.3": {
    "title": "Solids, shells and beams in one model",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
+    "1": [
+     "test_joined.py: laws of a structure, resultants and work, patches of tension, shear, bending and twist"
+    ],
     "2": [],
-    "3": [],
+    "3": [
+     "test_workflow_mixed.py: six parts cut into solid, thin and slender pieces against solids"
+    ],
     "4": [],
     "5": [],
     "6": []
@@ -445,23 +461,33 @@
   },
   "G6.4": {
    "title": "The simplest model that is good enough",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
     "2": [],
-    "3": [],
+    "3": [
+     "test_workflow_idealize.py: ranges, 385 answers of 28 held-back parts against prisms and against tubes by harmonics"
+    ],
     "4": [],
-    "5": [],
+    "5": [
+     "test_workflow_idealize.py: the choice for a bar, a channel and a block"
+    ],
     "6": []
    }
   },
   "G7.1": {
    "title": "Meshes of several kinds of cells",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
-    "3": [],
+    "1": [
+     "test_mixed_cells.py: functions, points of integration, rigid motions, loads"
+    ],
+    "2": [
+     "test_mixed_cells.py: functions of gmsh, energies of NGSolve, files read by gmsh and VTK"
+    ],
+    "3": [
+     "test_mixed_cells.py: patches and rates"
+    ],
     "4": [],
     "5": [],
     "6": []
@@ -481,11 +507,15 @@
   },
   "G7.3": {
    "title": "Cells that follow a direction",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
+    "1": [
+     "test_metric_mesh.py: second derivatives of parabolas, areas, borders, interfaces"
+    ],
     "2": [],
-    "3": [],
+    "3": [
+     "test_metric_mesh.py: best shape for a parabola, rates on a front and at a corner, a goal"
+    ],
     "4": [],
     "5": [],
     "6": []
@@ -493,11 +523,15 @@
   },
   "G7.4": {
    "title": "Fields from mesh to mesh",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
+    "1": [
+     "test_carrying.py: integrals, moments, own fields, bounds, duality of forces"
+    ],
     "2": [],
-    "3": [],
+    "3": [
+     "test_carrying.py: rates, forty transfers, momentum and kinetic energy"
+    ],
     "4": [],
     "5": [],
     "6": []
@@ -505,10 +539,14 @@
   },
   "G7.5": {
    "title": "A report on the quality of a mesh",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_mesh_report.py: closed forms, supremum over polynomials, planted cells"
+    ],
+    "2": [
+     "test_mesh_report.py: Verdict in VTK, determinants of gmsh"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -517,10 +555,14 @@
   },
   "G8.1": {
    "title": "Assemblies: parts, places, masses",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_cad_contacts.py: mass, centre and inertia of nested assemblies"
+    ],
+    "2": [
+     "test_cad_files.py: assemblies through STEP files and FreeCAD"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -529,25 +571,35 @@
   },
   "G8.2": {
    "title": "Which faces may touch",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
+    "1": [
+     "test_cad_contacts.py: planted gaps, overlaps, areas and volumes; a bolted joint; neighbours that do not touch"
+    ],
     "2": [],
     "3": [],
     "4": [],
-    "5": [],
+    "5": [
+     "test_workflow_assembly.py: candidates that lead to a model only when they are named"
+    ],
     "6": []
    }
   },
   "G8.3": {
    "title": "From an assembly to its vibration",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
-    "2": [],
-    "3": [],
+    "2": [
+     "test_workflow_assembly.py: one mesh by gmsh whose bodies share their nodes"
+    ],
+    "3": [
+     "test_workflow_assembly.py: bounds against the unreduced system, turned in space"
+    ],
     "4": [],
-    "5": [],
+    "5": [
+     "test_workflow_assembly.py: box of two spars and five ribs from the drawing to its frequencies"
+    ],
     "6": []
    }
   },

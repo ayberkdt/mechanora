@@ -278,7 +278,7 @@ def test_sc6_axes() -> None:
     from OCP.BRepPrimAPI import BRepPrimAPI_MakeRevol
     from OCP.gp import gp_Ax1, gp_Dir, gp_Pnt
 
-    from toporlogy.cad.cross_sections import NoAxis, axis_of, end_caps
+    from toporlogy.cad.cross_sections import NoAxis, part_axis, end_caps
     from toporlogy.cad.kernel import occ
     from toporlogy.cad.model import cad_part
     K = occ()
@@ -286,12 +286,12 @@ def test_sc6_axes() -> None:
                 if abs(cad_part(f, "f").faces[0].centre[2]) < 1e-9 and cad_part(f, "f").faces[0].area > 100)
     ring = cad_part(BRepPrimAPI_MakeRevol(face, gp_Ax1(gp_Pnt(0, 0, 0), gp_Dir(0, 1, 0)), pi / 2).Shape(), "ring")
     assert len(end_caps(ring)) >= 2
-    a = axis_of(ring, 7)
+    a = part_axis(ring, 7)
     r = 30 + (20 * 20 * 10 - 17 * 14 * 11.5) / 162
     assert a.length == pytest.approx(r * pi / 2, rel=1e-8) and np.hypot(a.points[:, 0], a.points[:, 2]) == pytest.approx(np.full(7, r), rel=1e-8)
     assert a.points[:, 1] == pytest.approx(np.full(7, 10.0), rel=1e-8) and a.even < 1e-6
     bar = cad_part(s_bar(K, 10.0, 14.0), "S")
-    a = axis_of(bar, 9)
+    a = part_axis(bar, 9)
     assert a.length == pytest.approx(2 * 120 * pi / 3, rel=1e-8)
     s = a.way - a.length / 2
     way = np.where(s < 0, 0, 1)
@@ -308,7 +308,7 @@ def test_sc6_axes() -> None:
     p2 = np.array([40 + R1 * math.sin(1.0), 0.0, R1 * (1 - math.cos(1.0))])
     arc = [tuple((p2 + R2 * math.sin(g) * d1 + R2 * (1 - math.cos(g)) * up).tolist()) for g in (0.4, 0.8)]
     K_ = swept(K, [(0.0, 0.0, 0.0), (40.0, 0.0, 0.0), ("arc", p1, tuple(p2.tolist())), ("arc", *arc)], face_across_x(K, [(-4, -4), (4, -4), (4, 4), (-4, 4)]))
-    a = axis_of(cad_part(K_, "two bends"), 9)
+    a = part_axis(cad_part(K_, "two bends"), 9)
     assert a.length == pytest.approx(40 + R1 + 0.8 * R2, rel=1e-8)
     # a helix: one turn, rise 60 on a radius of 80
     from OCP.BRepOffsetAPI import BRepOffsetAPI_MakePipe
@@ -326,17 +326,17 @@ def test_sc6_axes() -> None:
     way0 = np.array([R, 0.0, rise / (2 * pi)])
     disc = K.BRepBuilderAPI_MakeFace(K.BRepBuilderAPI_MakeWire(K.BRepBuilderAPI_MakeEdge(K.gp_Circ(K.gp_Ax2(K.gp_Pnt(0, 0, 0), K.gp_Dir(*way0.tolist())), 5.0)).Edge()).Wire()).Face()
     helix = cad_part(BRepOffsetAPI_MakePipe(spine, disc).Shape(), "helix")
-    a = axis_of(helix, 17)
+    a = part_axis(helix, 17)
     assert a.length == pytest.approx(0.8 * math.hypot(2 * pi * R, rise), rel=1e-3)
     assert np.hypot(a.points[:, 0], a.points[:, 1] - R) == pytest.approx(np.full(17, R), abs=1e-3 * a.length)
     # two legs side by side, a plane through one cap cuts both
     hoop = [(0.0, 0.0, 0.0), (90.0, 0.0, 0.0), ("arc", (130.0, 0.0, 40.0), (90.0, 0.0, 80.0)), (0.0, 0.0, 80.0)]
     u_bar = cad_part(swept(K, hoop, face_across_x(K, [(-5, -3), (5, -3), (5, 3), (-5, 3)])), "U")
-    assert axis_of(u_bar, 9).length == pytest.approx(180 + 40 * pi, rel=1e-8)
+    assert part_axis(u_bar, 9).length == pytest.approx(180 + 40 * pi, rel=1e-8)
     # three ends, and a lump
     tee = cad_part(fuse(K, box(K, 100, 8, 8), box(K, 8, 60, 8, (46, 0, 0))), "tee")
     with pytest.raises(NoAxis):
-        axis_of(tee, 5)
+        part_axis(tee, 5)
     from toporlogy.workflow.slender import beam_of
     b = beam_of(cad_part(box(K, 20, 20, 20), "cube"), Elastic(E=210e3, nu=0.3), 2)
     assert any("below ten" in q for q in b.notes) and not any("volume" in q for q in b.notes)

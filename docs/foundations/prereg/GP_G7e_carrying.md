@@ -29,7 +29,7 @@ One trial of rates with a smooth field on T3, T6, Q4, T4 and T10 meshes: errors 
 | CF5 | to and fro 40 times between two meshes of the same size: what is left of ∫ u² by "nodes" and by "mass" | "mass" loses less than a fifth of what "nodes" loses; both reported | the reason to use it |
 | CF6 | kinetic energy, momentum and moment of momentum of a turning, vibrating plate with a density that jumps | momentum and moment 1e-11; the energy never grows by more than 1e-6 and the loss is reported | artificial energy |
 | CF7 | cells: densities of a design to a finer and a coarser mesh; volume and bounds | 1e-12; [0, 1] | the same for one value per cell |
-| CF8 | forces: work on random displacements of the new mesh, resultant, moment | 1e-12 | duality |
+| CF8 | forces: work on random displacements of the new mesh, resultant, moment | 1e-12 | forces are dual to motions |
 | CF9 | refused: other dimension, "bounded" on second-degree cells, bounds that cannot hold the integral, a mesh of another part | all | no silent answer |
 
 ## Falsifiers

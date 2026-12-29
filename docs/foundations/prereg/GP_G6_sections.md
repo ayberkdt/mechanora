@@ -9,7 +9,7 @@ A rod, a spar or a stiffener of a CAD part is a beam to an engineer, but a beam 
 ## Method
 
 * `cut_through`: the kernel cuts the solid with a plane; lines and circles stay lines and circles in the drawing of the section.
-* `axis_of`: from one end cap to the other in steps; a step ends where the chord between two centroids makes the same angle with both sections, which is exact on a circle.
+* `part_axis`: from one end cap to the other in steps; a step ends where the chord between two centroids makes the same angle with both sections, which is exact on a circle.
 * `cross_section`: Saint-Venant's torsion by the warping function (from above) and by the stress function (from below) on the same mesh; shear by the stress function of flexure for a Poisson ratio of zero; the energy gives a (2, 2) compliance; the shear centre from the torque of the shear stress; the warping constant.
 * `beam_of`: a frame whose members have the sections at their middles. `struts_of`: round bars of a truss by their cylinders.
 

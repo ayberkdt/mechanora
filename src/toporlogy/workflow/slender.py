@@ -4,7 +4,7 @@
     b.frame.fix(0).force(b.end, (0, 0, -500.0))
     b.frame.solve().displacement()[b.end]
 
-The axis joins the centroids of the sections (:func:`toporlogy.cad.cross_sections.axis_of`). Every member is straight
+The axis joins the centroids of the sections (:func:`toporlogy.cad.cross_sections.part_axis`). Every member is straight
 between two stations and has the section of its middle, with area, second moments, torsion constant, shear areas and
 shear centre from solutions on a mesh of that section (:mod:`toporlogy.fem.mesh.cross_section`), whatever its outline
 is. The number of members decides how well a curved axis and a taper are followed.
@@ -20,7 +20,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from toporlogy.cad.cross_sections import PartAxis, axis_of, struts_of
+from toporlogy.cad.cross_sections import PartAxis, part_axis, struts_of
 from toporlogy.cad.model import CadPart
 from toporlogy.fem.frame import Frame, Section
 from toporlogy.fem.mesh.cross_section import CrossSection, section_of
@@ -49,7 +49,7 @@ def beam_of(part: CadPart, material: Elastic, members: int = 12, caps: tuple[int
     """A part as a row of beams (notes of the module). ``rtol``: of the torsion constants."""
     if members < 1:
         raise ValueError("one member at least")
-    line = axis_of(part, 2 * members + 1, caps, up)
+    line = part_axis(part, 2 * members + 1, caps, up)
     points, middle = line.points[::2], range(1, 2 * members, 2)
     found: list[CrossSection] = []
     keys: list[np.ndarray] = []

@@ -64,12 +64,12 @@ Read in the code and tried on files. The class says how much of the item is ther
 
 | Class | Meaning | Before | Now |
 |:---|:---|---:|---:|
-| EXISTING_VERIFIED | there, with evidence that does not come from itself | 0 | 23 |
-| EXISTING_PARTIAL | part of it is there | 31 | 24 |
+| EXISTING_VERIFIED | there, with evidence that does not come from itself | 0 | 34 |
+| EXISTING_PARTIAL | part of it is there | 31 | 18 |
 | EXISTING_UNVERIFIED | there, without independent evidence | 1 | 0 |
-| MISSING | not there | 29 | 15 |
-| ARCHITECTURAL_LIMITATION | the present design cannot hold it | 1 | 1 |
-| RESEARCH_REQUIRED | nobody has a finished method | 10 | 9 |
+| MISSING | not there | 29 | 12 |
+| ARCHITECTURAL_LIMITATION | the present design cannot hold it | 1 | 0 |
+| RESEARCH_REQUIRED | nobody has a finished method | 10 | 8 |
 
 | Task | Title | Before | Now | Decision |
 |:---|:---|:---|:---|:---|
@@ -98,18 +98,18 @@ Read in the code and tried on files. The class says how much of the item is ther
 | G5.1 | Repairs that are written down | MISSING | EXISTING_VERIFIED | PASS |
 | G5.2 | Leaving details out | MISSING | EXISTING_VERIFIED | PASS |
 | G5.3 | What a detail is worth: a budget of errors | RESEARCH_REQUIRED | EXISTING_VERIFIED | PASS |
-| G6.1 | Middle surfaces of thin parts | MISSING | MISSING |  |
-| G6.2 | Axes and sections of slender parts | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
-| G6.3 | Solids, shells and beams in one model | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
-| G6.4 | The simplest model that is good enough | RESEARCH_REQUIRED | RESEARCH_REQUIRED |  |
-| G7.1 | Meshes of several kinds of cells | ARCHITECTURAL_LIMITATION | ARCHITECTURAL_LIMITATION |  |
+| G6.1 | Middle surfaces of thin parts | MISSING | EXISTING_VERIFIED | PASS |
+| G6.2 | Axes and sections of slender parts | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
+| G6.3 | Solids, shells and beams in one model | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
+| G6.4 | The simplest model that is good enough | RESEARCH_REQUIRED | EXISTING_VERIFIED | PASS |
+| G7.1 | Meshes of several kinds of cells | ARCHITECTURAL_LIMITATION | EXISTING_VERIFIED | PASS |
 | G7.2 | Cell sizes from the geometry | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
-| G7.3 | Cells that follow a direction | MISSING | MISSING |  |
-| G7.4 | Fields from mesh to mesh | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
-| G7.5 | A report on the quality of a mesh | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
-| G8.1 | Assemblies: parts, places, masses | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
-| G8.2 | Which faces may touch | MISSING | MISSING |  |
-| G8.3 | From an assembly to its vibration | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
+| G7.3 | Cells that follow a direction | MISSING | EXISTING_VERIFIED | PASS |
+| G7.4 | Fields from mesh to mesh | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
+| G7.5 | A report on the quality of a mesh | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
+| G8.1 | Assemblies: parts, places, masses | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
+| G8.2 | Which faces may touch | MISSING | EXISTING_VERIFIED | PASS |
+| G8.3 | From an assembly to its vibration | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
 | G9.1 | One description of an engineering model | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
 | G9.2 | Abaqus and CalculiX input files | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
 | G9.3 | Nastran bulk data | MISSING | MISSING |  |

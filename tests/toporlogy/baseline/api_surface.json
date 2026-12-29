@@ -1517,6 +1517,47 @@
   },
   "assembled": "assembled(name,parts)"
  },
+ "toporlogy.cad.contacts": {
+  "ContactCandidate": {
+   "attrs": [],
+   "class": "ContactCandidate"
+  },
+  "PinCandidate": {
+   "attrs": [],
+   "class": "PinCandidate"
+  },
+  "contact_candidates": "contact_candidates(assembly,within,tol,rays)",
+  "pin_candidates": "pin_candidates(assembly,found)"
+ },
+ "toporlogy.cad.cross_sections": {
+  "NoAxis": {
+   "attrs": [],
+   "class": "NoAxis"
+  },
+  "PartAxis": {
+   "attrs": [
+    "even",
+    "length",
+    "slenderness"
+   ],
+   "class": "PartAxis"
+  },
+  "PlaneCut": {
+   "attrs": [
+    "only",
+    "place"
+   ],
+   "class": "PlaneCut"
+  },
+  "RoundStruts": {
+   "attrs": [],
+   "class": "RoundStruts"
+  },
+  "cut_through": "cut_through(part,origin,normal,up)",
+  "end_caps": "end_caps(part)",
+  "part_axis": "part_axis(part,stations,caps,up,step)",
+  "struts_of": "struts_of(part,least)"
+ },
  "toporlogy.cad.fcstd": {
   "FcDocument": {
    "attrs": [
@@ -1722,6 +1763,26 @@
   "solid_moments": "solid_moments(faces,senses,origin,rtol)",
   "spline_surface": "spline_surface(face)"
  },
+ "toporlogy.cad.middle": {
+  "MiddleSurface": {
+   "attrs": [
+    "at",
+    "bends",
+    "joints",
+    "widths"
+   ],
+   "class": "MiddleSurface"
+  },
+  "MiddleWall": {
+   "attrs": [],
+   "class": "MiddleWall"
+  },
+  "NotThin": {
+   "attrs": [],
+   "class": "NotThin"
+  },
+  "middle_of": "middle_of(part,least,rays,seed)"
+ },
  "toporlogy.cad.model": {
   "BrepEdge": {
    "attrs": [
@@ -1813,6 +1874,13 @@
   "placement": "placement(R,t)",
   "placement_error": "placement_error(T)"
  },
+ "toporlogy.cad.nearness": {
+  "NearFaces": {
+   "attrs": [],
+   "class": "NearFaces"
+  },
+  "near_faces": "near_faces(part,within,other)"
+ },
  "toporlogy.cad.parameters": {
   "CadDesign": {
    "attrs": [
@@ -1877,6 +1945,13 @@
    "class": "FeaturePattern"
   },
   "patterns": "patterns(found)"
+ },
+ "toporlogy.cad.pieces": {
+  "CutParts": {
+   "attrs": [],
+   "class": "CutParts"
+  },
+  "cut_into_pieces": "cut_into_pieces(part,planes)"
  },
  "toporlogy.cad.queries": {
   "AtEdge": {
@@ -2079,6 +2154,7 @@
    ],
    "class": "Wall"
   },
+  "places_on": "places_on(part,rays,seed)",
   "walls": "walls(part,rays,surfaces,seed)",
   "ways_through": "ways_through(part,points,directions)"
  },
@@ -4399,7 +4475,9 @@
     "isotropic",
     "k",
     "mass",
+    "offset",
     "ply_stresses",
+    "rigid",
     "shear",
     "shear_from_gradients",
     "shear_stiffness",
@@ -5664,10 +5742,13 @@
   "VTK_TETRA": "<int>",
   "VTK_TRIANGLE": "<int>",
   "VtuData": {
-   "attrs": [],
+   "attrs": [
+    "blocks"
+   ],
    "class": "VtuData"
   },
   "read_vtu": "read_vtu(path)",
+  "write_blocks_vtu": "write_blocks_vtu(path,points,blocks,point_data,cell_data,meta)",
   "write_cells_vtu": "write_cells_vtu(path,points,cells,cell_type,point_data,cell_data,meta)",
   "write_vtu": "write_vtu(path,domain,point_data,cell_data,meta)"
  },
@@ -6521,7 +6602,7 @@
   "join_parts": "join_parts(parts,links)",
   "link": "link(to,source,T,rows,columns)",
   "reduce_part": "reduce_part(structure,boundary,modes,up_to,motions,loads)",
-  "synthesis": "synthesis(structures,links,modes,up_to,also,loads,band,error)"
+  "synthesis": "synthesis(structures,links,modes,up_to,also,loads,band,error,of)"
  },
  "toporlogy.fem.cubic_model": {
   "CubicModel": {
@@ -6857,8 +6938,10 @@
     "centroid",
     "compliance",
     "corners",
+    "energies",
     "inertia",
     "ky",
+    "kyz",
     "kz",
     "name",
     "normal_stress",
@@ -7046,6 +7129,34 @@
    "class": "MeshFace"
   },
   "interface_map": "interface_map(kind,to,source,options)"
+ },
+ "toporlogy.fem.joined": {
+  "JoinedStructure": {
+   "attrs": [
+    "edge_on_face",
+    "fingerprint",
+    "force",
+    "grounded",
+    "kind",
+    "loads",
+    "mass",
+    "modes",
+    "place",
+    "reduce",
+    "section",
+    "spring",
+    "stiffness",
+    "tie",
+    "unknowns",
+    "values",
+    "weight"
+   ],
+   "class": "JoinedStructure"
+  },
+  "PlaceOfPart": {
+   "attrs": [],
+   "class": "PlaceOfPart"
+  }
  },
  "toporlogy.fem.koiter": {
   "CriticalState": {
@@ -7539,6 +7650,47 @@
   "mms_case": "mms_case(method,n,nu,fixed,variant,distort,seed,dim,plane)",
   "moduli": "moduli(nu,fixed)"
  },
+ "toporlogy.fem.mesh.blocks": {
+  "BlockMesh": {
+   "attrs": [
+    "alone",
+    "boundary",
+    "facet_nodes",
+    "facets_where",
+    "facets_with",
+    "measure",
+    "n_cells",
+    "n_nodes",
+    "nodes_on",
+    "of",
+    "second_degree",
+    "solids"
+   ],
+   "class": "BlockMesh"
+  },
+  "BlockModel": {
+   "attrs": [
+    "body_force",
+    "fingerprint",
+    "fix",
+    "gravity",
+    "grounded",
+    "kind",
+    "loads",
+    "mass",
+    "reduce",
+    "stiffness",
+    "stresses",
+    "traction",
+    "unknowns"
+   ],
+   "class": "BlockModel"
+  },
+  "Facets": "<GenericAlias>",
+  "cell_support": "cell_support()",
+  "swept": "swept(m,stations,place,full,closed)",
+  "transition": "transition(m,tets)"
+ },
  "toporlogy.fem.mesh.breaking": {
   "Breaking": {
    "attrs": [
@@ -7578,12 +7730,48 @@
    "class": "NoKernel"
   },
   "SHAPES": "<tuple>",
+  "SheetMesh": {
+   "attrs": [],
+   "class": "SheetMesh"
+  },
   "cad_mesh": "cad_mesh(source,size,element,factor,near,growth,around,arc,sizes,last,most,wait)",
+  "cad_sheet": "cad_sheet(source,size,arc,rows,most,wait)",
   "cad_solid": "cad_solid(source,factor,wait)"
  },
  "toporlogy.fem.mesh.cad_worker": {
   "annotations": "<_Feature>",
-  "run": "run(q)"
+  "run": "run(q)",
+  "run_sheet": "run_sheet(q)"
+ },
+ "toporlogy.fem.mesh.carrying": {
+  "CarriedField": {
+   "attrs": [],
+   "class": "CarriedField"
+  },
+  "carry_cells": "carry_cells(old,values,new,weight,bounds)",
+  "carry_field": "carry_field(old,u,new,way,weight,bounds)",
+  "carry_forces": "carry_forces(old,f,new)"
+ },
+ "toporlogy.fem.mesh.cells": {
+  "CELL_EDGES": "<dict>",
+  "CELL_FACES": "<dict>",
+  "SOLID_CELLS": "<tuple>",
+  "SpanElement": {
+   "attrs": [
+    "bubble",
+    "face_elements",
+    "grad",
+    "highest",
+    "n_nodes",
+    "powers",
+    "shape",
+    "vertex_weights"
+   ],
+   "class": "SpanElement"
+  },
+  "cell_kind": "cell_kind(name)",
+  "cell_kinds": "cell_kinds()",
+  "faces": "faces(name)"
  },
  "toporlogy.fem.mesh.constraints": {
   "AlternativeSolution": {
@@ -7704,6 +7892,20 @@
   "facet_normals": "facet_normals(f,X,tri,h)",
   "sharpen": "sharpen(f,mesh,h,angle,worst)"
  },
+ "toporlogy.fem.mesh.cross_section": {
+  "CrossSection": {
+   "attrs": [
+    "polar",
+    "principal",
+    "sharp",
+    "stress",
+    "wall"
+   ],
+   "class": "CrossSection"
+  },
+  "cross_section": "cross_section(mesh)",
+  "section_of": "section_of(outline,rtol,name,most)"
+ },
  "toporlogy.fem.mesh.cure_slab": {
   "CureSlab": {
    "attrs": [
@@ -7823,10 +8025,12 @@
    ],
    "class": "MeshFileError"
   },
+  "read_blocks": "read_blocks(path,scale)",
   "read_mesh": "read_mesh(path,scale)",
   "read_mesh_file": "read_mesh_file(path,scale)",
   "side_numbers": "side_numbers(mesh)",
   "vtk_cells": "vtk_cells(mesh)",
+  "write_blocks": "write_blocks(path,mesh,point_data,cell_data,meta)",
   "write_mesh": "write_mesh(path,mesh,point_data,cell_data,meta)"
  },
  "toporlogy.fem.mesh.findings": {
@@ -8308,6 +8512,40 @@
   "straighten": "straighten(mesh)",
   "unbubbled": "unbubbled(mesh)"
  },
+ "toporlogy.fem.mesh.mesh_report": {
+  "BadCell": {
+   "attrs": [],
+   "class": "BadCell"
+  },
+  "BadMesh": {
+   "attrs": [],
+   "class": "BadMesh"
+  },
+  "QualityReport": {
+   "attrs": [
+    "beyond",
+    "lines",
+    "require",
+    "worst"
+   ],
+   "class": "QualityReport"
+  },
+  "interpolation_constant": "interpolation_constant(ref,X)",
+  "mesh_report": "mesh_report(mesh,surface)",
+  "skewness": "skewness(ref,X)"
+ },
+ "toporlogy.fem.mesh.metric": {
+  "MetricLevel": {
+   "attrs": [],
+   "class": "MetricLevel"
+  },
+  "adapt_by_metric": "adapt_by_metric(solve,mesh,nodes,rounds,dual,shape,bounds)",
+  "follow_metric": "follow_metric(mesh,metric,rounds,shape)",
+  "goal_metric": "goal_metric(mesh,u,z,nodes,bounds)",
+  "hessian_of": "hessian_of(mesh,u)",
+  "metric_lengths": "metric_lengths(mesh,M)",
+  "metric_of": "metric_of(mesh,H,nodes,p,smallest,largest,growth)"
+ },
  "toporlogy.fem.mesh.mixed": {
   "MixedElasticity": {
    "attrs": [
@@ -8764,6 +9002,7 @@
    "class": "CellQuality"
   },
   "cell_quality": "cell_quality(mesh)",
+  "determinant_bound": "determinant_bound(ref,X,levels)",
   "flag_cells": "flag_cells(quality,mean_ratio)",
   "ideal_jacobian": "ideal_jacobian(ref)",
   "quality_from_nodes": "quality_from_nodes(ref,X)",
@@ -8926,6 +9165,9 @@
   },
   "thickness_axis": "thickness_axis(X)",
   "wall_axis": "wall_axis(X,cells)"
+ },
+ "toporlogy.fem.mesh.splitting": {
+  "split_edges": "split_edges(mesh,edges)"
  },
  "toporlogy.fem.mesh.stability": {
   "Buckling": {
@@ -14324,6 +14566,28 @@
   "largest_eigenvalue": "largest_eigenvalue(K,m,elements)"
  },
  "toporlogy.workflow": {},
+ "toporlogy.workflow.assembly_model": {
+  "AssemblyModel": {
+   "attrs": [
+    "candidates",
+    "fix",
+    "glue",
+    "notes",
+    "open",
+    "unknowns",
+    "vibration",
+    "whole"
+   ],
+   "class": "AssemblyModel"
+  },
+  "AssemblyModes": {
+   "attrs": [
+    "notes",
+    "shape"
+   ],
+   "class": "AssemblyModes"
+  }
+ },
  "toporlogy.workflow.details": {
   "BucklingOf": {
    "attrs": [
@@ -14351,20 +14615,103 @@
   "detail_budget": "detail_budget(solution,goal,details,others)",
   "worth": "worth(found,bare,solution,goals,features,reach,cells,case)"
  },
+ "toporlogy.workflow.idealize": {
+  "Answer": {
+   "attrs": [
+    "doubt",
+    "notes",
+    "within"
+   ],
+   "class": "Answer"
+  },
+  "CASES": "<int>",
+  "Chosen": {
+   "attrs": [
+    "kind"
+   ],
+   "class": "Chosen"
+  },
+  "Question": {
+   "attrs": [
+    "modes"
+   ],
+   "class": "Question"
+  },
+  "answer_by": "answer_by(kind,part,material,q,size)",
+  "expected": "expected(kind,values,reasons,weights)",
+  "simplest": "simplest(part,material,q,tolerance,size,kinds)"
+ },
  "toporlogy.workflow.meshing": {
+  "Layers": {
+   "attrs": [],
+   "class": "Layers"
+  },
   "PartMesh": {
    "attrs": [
-    "facets"
+    "facets",
+    "layers"
    ],
    "class": "PartMesh"
   },
   "SizeRule": {
-   "attrs": [],
+   "attrs": [
+    "places"
+   ],
    "class": "SizeRule"
   },
   "field_at": "field_at(mesh,nodal,points,slack)",
+  "layers_through": "layers_through(pm,a,b,asked,width)",
   "mesh_part": "mesh_part(part,size,element,plan,growth,arc,most,wait,around)",
-  "size_plan": "size_plan(found,size,cells,through,smallest,walls)",
+  "mesh_with_layers": "mesh_with_layers(part,size,through,cells,element,smallest,growth,arc,most,wait)",
+  "report_of": "report_of(pm)",
+  "size_plan": "size_plan(found,size,cells,through,smallest,walls,near)",
   "weights_at": "weights_at(mesh,points,slack)"
+ },
+ "toporlogy.workflow.mixed": {
+  "KINDS_OF_PIECES": "<tuple>",
+  "MixedPart": {
+   "attrs": [
+    "accelerate",
+    "fix",
+    "modes",
+    "notes",
+    "push",
+    "solve",
+    "structure",
+    "unknowns"
+   ],
+   "class": "MixedPart"
+  }
+ },
+ "toporlogy.workflow.slender": {
+  "BeamOfPart": {
+   "attrs": [
+    "end"
+   ],
+   "class": "BeamOfPart"
+  },
+  "beam_of": "beam_of(part,material,members,caps,up,rtol)",
+  "truss_of": "truss_of(part,material,bars)"
+ },
+ "toporlogy.workflow.thin": {
+  "ShellOfPart": {
+   "attrs": [
+    "accelerate",
+    "beside_joints",
+    "fix",
+    "mass",
+    "modes",
+    "nodes_on",
+    "press",
+    "push",
+    "shell",
+    "sides",
+    "solve",
+    "structure"
+   ],
+   "class": "ShellOfPart"
+  },
+  "joint_zone": "joint_zone(own,other,ends,fillet)",
+  "shell_of": "shell_of(part,material,size,middle,arc,rows,joints,most)"
  }
 }

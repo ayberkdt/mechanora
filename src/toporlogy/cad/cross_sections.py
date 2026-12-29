@@ -2,7 +2,7 @@
 
     c = cut_through(part, (50, 0, 0), (1, 0, 0), up=(0, 0, 1))
     c.outlines[0]                                    # lines, arcs and curves in (y, z), for a mesh of the section
-    line = axis_of(part, stations=9)
+    line = part_axis(part, stations=9)
     line.points, line.tangents, line.cuts           # where the axis runs, and the section at every station
 
 **A cut** has the drawing of each of its pieces in the coordinates y (the part of ``up`` in the plane) and z = x × y
@@ -32,7 +32,7 @@ from toporlogy.cad.queries import at_edge
 from toporlogy.cad.sheets import Surfaces
 from toporlogy.core.drawing import Outline, Side, circle, spline
 
-__all__ = ["NoAxis", "PartAxis", "PlaneCut", "RoundStruts", "axis_of", "cut_through", "end_caps", "struts_of"]
+__all__ = ["NoAxis", "PartAxis", "PlaneCut", "RoundStruts", "part_axis", "cut_through", "end_caps", "struts_of"]
 
 
 class NoAxis(ValueError):
@@ -208,7 +208,7 @@ def end_caps(part: CadPart) -> tuple[int, ...]:
     return tuple(out)
 
 
-def axis_of(part: CadPart, stations: int = 9, caps: tuple[int | str, int | str] | None = None, up: Any = None,
+def part_axis(part: CadPart, stations: int = 9, caps: tuple[int | str, int | str] | None = None, up: Any = None,
             step: float = 0.5) -> PartAxis:
     """The axis of a long part (notes of the module). ``caps``: the faces at its ends; otherwise the two caps that are
     farthest apart, measured by the size of their sections. ``step``: of the search, over the square root of the

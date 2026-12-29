@@ -2845,7 +2845,7 @@
    "risk": "low",
    "resolution": "Kendi alanımız kapalı formla 2e-11 uyuşuyor; fark diğer programın sayısal integralinden.",
    "record": "docs/foundations/prereg/GP_G6b_middle_surfaces.md",
-   "slow": true
+   "slow": false
   },
   {
    "nodeid": "tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[flanged pipe]",
@@ -2875,6 +2875,16 @@
    "risk": "medium",
    "resolution": "Diğer frekanslar %0,7, diğer yükler %0,45 içinde; notlar parçayı ince ve açık diye adlandırır; uzun açık kesitlerde kabuk parçası uzatılabilir.",
    "record": "docs/foundations/prereg/GP_G6c_joined.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_workflow_sizes.py::test_sz4_fewer_unknowns_for_the_same_error[two holes-energy]",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1, gmsh, T10",
+   "reason": "İki deliği arasında dar köprü olan plakada planlı ağ, aynı enerji hatası için tekdüze ağ kadar bilinmeyen istiyor (kazanç 0,99; sınır 1'in üstü): dar yer enerjiyi hemen hiç etkilemiyor.",
+   "risk": "low",
+   "resolution": "Aynı parçada dar yerdeki gerilme için kazanç 29,6; diğer parçada enerji 1,7–1,9, gerilme 21–105.",
+   "record": "docs/foundations/prereg/GP_G7c_sizes.md",
    "slow": true
   }
  ],
@@ -3535,6 +3545,41 @@
    "site": "@pytest.mark.skipif(shutil.which(\"ccx\") is None, reason=\"CalculiX (ccx) not installed\")",
    "backend": "CalculiX",
    "covers": "tezgâhta kurulan çalışmanın bağımsız çözücüyle hesabı",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_mesh_report.py",
+   "site": "gmsh = pytest.importorskip(\"gmsh\")",
+   "backend": "gmsh",
+   "covers": "QR4: gmsh'in en küçük determinantı ile sertifikanın karşılaştırılması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_mesh_report.py",
+   "site": "vtk = pytest.importorskip(\"vtk\")",
+   "backend": "vtk",
+   "covers": "QR4: Verdict'in nitelik ölçüleriyle karşılaştırma",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_mixed_cells.py",
+   "site": "gmsh = pytest.importorskip(\"gmsh\")",
+   "backend": "gmsh",
+   "covers": "MC2 ve MC9: gmsh'in şekil işlevleri ve ağ dosyaları",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_mixed_cells.py",
+   "site": "pytest.importorskip(\"ngsolve\")",
+   "backend": "ngsolve",
+   "covers": "MC5: aynı ağlarda NGSolve enerjisi",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_mixed_cells.py",
+   "site": "vtk = pytest.importorskip(\"vtk\")",
+   "backend": "vtk",
+   "covers": "MC9: VTK'nin .vtu dosyalarını okuması",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

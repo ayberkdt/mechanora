@@ -8,7 +8,7 @@
 
 **The mesh** (:class:`BlockMesh`) holds points in space and any of the cells of
 :func:`~toporlogy.fem.mesh.cells.cell_kinds`: lines, triangles, quadrilaterals, tetrahedra, prisms, pyramids, bricks.
-That a cell can be stored, read or written does not say that anything can be calculated on it: :func:`support` says
+That a cell can be stored, read or written does not say that anything can be calculated on it: :func:`cell_support` says
 which can.
 
 Solid cells fit together if the faces they share are the same: triangles T3 with quadrilaterals Q4, or T6 with one of Q8
@@ -39,7 +39,7 @@ from toporlogy.fem.mesh.model import Elastic
 from toporlogy.fem.mesh.quadrature import QuadratureRule, rule
 from toporlogy.fem.structure import Unknowns
 
-__all__ = ["BlockMesh", "BlockModel", "Facets", "support", "swept", "transition"]
+__all__ = ["BlockMesh", "BlockModel", "Facets", "cell_support", "swept", "transition"]
 
 Facets = dict[str, np.ndarray]
 """{kind of cell: (f, 2) cell and local face}."""
@@ -47,7 +47,7 @@ _SECOND = {"L2": ("L3", "L3"), "T3": ("T6", "T6"), "Q4": ("Q8", "Q9"), "T4": ("T
            "P5": ("P13", "P14"), "H8": ("H20", "H27")}
 
 
-def support() -> dict[str, dict[str, bool]]:
+def cell_support() -> dict[str, dict[str, bool]]:
     """For every kind of cell what this library does with it: ``stored`` in a :class:`BlockMesh`, ``integrated``
     (functions and points), ``solid`` (a formulation in :class:`BlockModel`), ``one kind`` (a :class:`Mesh` of it alone,
     with all that :class:`~toporlogy.fem.mesh.model.ElasticModel` has), ``shell``

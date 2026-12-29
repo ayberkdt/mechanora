@@ -1,0 +1,999 @@
+{
+"library": "FreeCAD-library (parts of many authors, CC-BY 3.0)",
+"parts": {
+"Generic objects/Foundation/Block_and_3_pile_assembly.step": {
+"part": "Bloco_and_3_pile_assembly",
+"faces": 14,
+"solids": 1,
+"not thin": "Bloco_and_3_pile_assembly: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.0,
+"outcome": "not thin"
+},
+"Generic objects/Foundation/Block_and_5_piles_assembly.step": {
+"part": "Block_and_5_piles_assembly",
+"faces": 16,
+"solids": 1,
+"not thin": "Block_and_5_piles_assembly: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.0,
+"outcome": "not thin"
+},
+"Architectural Parts/Construction blocks/Concrete block 9x39x19.step": {
+"part": "LinearPattern",
+"faces": 22,
+"solids": 1,
+"sheet": 7,
+"rest": -0.0534,
+"pieces": 3,
+"notes": 4,
+"seconds": 0.2,
+"quads": 3255,
+"mesh seconds": 0.1,
+"outcome": "partly thin"
+},
+"Mechanical Parts/Fasteners/Bolt Clearance Hole Cylinders/Metric/Normal/M90/M90NormalMax.step": {
+"part": "Cylinder",
+"faces": 3,
+"solids": 1,
+"sheet": 1,
+"rest": 0.0,
+"pieces": 1,
+"notes": 1,
+"seconds": 0.0,
+"quads": 3222,
+"mesh seconds": 0.2,
+"outcome": "whole sheet"
+},
+"Electronics Parts/Switch/THT/slide-sw-spdt-right-angle.step": {
+"part": "body",
+"faces": 47,
+"solids": 1,
+"not thin": "body: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.2,
+"outcome": "not thin"
+},
+"Electrical Parts/Batteries/yuasa_np7_12/Yuasa_NP7-12_F1.step": {
+"part": "Open CASCADE STEP translator 7.8 1",
+"faces": 63,
+"solids": 6,
+"sheet": 2,
+"rest": 1.0,
+"pieces": 2,
+"notes": 4,
+"seconds": 0.3,
+"outcome": "partly thin"
+},
+"Generic objects/cup.step": {
+"failed": "RuntimeError: middle of Fillet003: no triangles to spread places on",
+"outcome": "failed"
+},
+"Electronics Parts/Headers/2.54mm-pitch/female/1x10-female-pin-header.step": {
+"part": "body",
+"faces": 96,
+"solids": 1,
+"not thin": "body: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.5,
+"outcome": "not thin"
+},
+"Electro-pneumatic/Cylinders/PM-8-50-CYLINDER.STEP": {
+"part": "8   Վ   KAPAK",
+"faces": 43,
+"solids": 1,
+"not thin": "8   Վ   KAPAK: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.3,
+"outcome": "not thin"
+},
+"Electro-pneumatic/Cylinders/PM-16-125-CYLINDER.STEP": {
+"part": "12-16 Mil",
+"faces": 25,
+"solids": 1,
+"not thin": "12-16 Mil: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.1,
+"outcome": "not thin"
+},
+"Architectural Parts/Doors/Metal/Elevator doors.step": {
+"part": "Elevator_doors",
+"faces": 22,
+"solids": 3,
+"sheet": 5,
+"rest": 0.0,
+"pieces": 3,
+"notes": 2,
+"seconds": 0.1,
+"quads": 3535,
+"mesh seconds": 0.1,
+"outcome": "whole sheet"
+},
+"Pipes and tubes/Water tank 500L.step": {
+"part": "Fillet001",
+"faces": 13,
+"solids": 1,
+"not thin": "Fillet001: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.0,
+"outcome": "not thin"
+},
+"Industrial Design/Coffee Tables/Lumber_coffee_table/Lumber_coffe_table-Coffee table.step": {
+"part": "Cuerpo001",
+"faces": 6,
+"solids": 1,
+"sheet": 1,
+"rest": 0.0,
+"pieces": 1,
+"notes": 0,
+"seconds": 0.0,
+"quads": 3195,
+"mesh seconds": 0.1,
+"outcome": "whole sheet"
+},
+"Mechanical Parts/Soporte Spinner/Archivos/Spinner.step": {
+"part": "Base_spinner",
+"faces": 29,
+"solids": 1,
+"not thin": "Base_spinner: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.1,
+"outcome": "not thin"
+},
+"Mechanical Parts/Pulleys/GT2Pulley-V2.stp": {
+"part": "PoleaGT2",
+"faces": 54,
+"solids": 1,
+"sheet": 4,
+"rest": 0.6529,
+"pieces": 3,
+"notes": 8,
+"seconds": 0.7,
+"outcome": "partly thin"
+},
+"Electronics Parts/Resistors/R_Array_4x0603.step": {
+"part": "central-body",
+"faces": 38,
+"solids": 1,
+"not thin": "central-body: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.1,
+"outcome": "not thin"
+},
+"Generic objects/pushpins/pushpin-model-I.step": {
+"part": "Handle",
+"faces": 8,
+"solids": 1,
+"not thin": "Handle: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.1,
+"outcome": "not thin"
+},
+"Electrical Parts/fans/fan-40x40mm.step": {
+"part": "fan-40x40mm-final",
+"faces": 172,
+"solids": 1,
+"sheet": 2,
+"rest": 0.8141,
+"pieces": 1,
+"notes": 26,
+"seconds": 14.9,
+"outcome": "partly thin"
+},
+"Electronics Parts/Buttons/THT/cherry-mx-basic.step": {
+"part": "cherry-body",
+"faces": 75,
+"solids": 1,
+"not thin": "cherry-body: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.6,
+"outcome": "not thin"
+},
+"Industrial Design/Tables/Wooden Folding Table.step": {
+"part": "p5",
+"faces": 6,
+"solids": 1,
+"sheet": 1,
+"rest": 0.0,
+"pieces": 1,
+"notes": 1,
+"seconds": 0.0,
+"quads": 3219,
+"mesh seconds": 0.1,
+"outcome": "whole sheet"
+},
+"Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN7-12x-Block.step": {
+"part": "MGN7C",
+"faces": 178,
+"solids": 1,
+"not thin": "MGN7C: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 1.4,
+"outcome": "not thin"
+},
+"Architectural Parts/Hydro equipment/WallHungToilet.step": {
+"part": "WallHungToilet",
+"faces": 27,
+"solids": 1,
+"not thin": "WallHungToilet: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.2,
+"outcome": "not thin"
+},
+"Industrial Design/Storage/GenericDrawers_1000x600x900mm.step": {
+"part": "Drawers_1000x600x900mm",
+"faces": 57,
+"solids": 1,
+"not thin": "Drawers_1000x600x900mm: no piece of a middle surface lies between the two sides of a wall",
+"seconds": 0.3,
+"outcome": "not thin"
+},
+"Electronics Parts/Rotary resistors/rotary-resistor-M64W103KB40.step": {
+"part": "Pad002",
+"faces": 18,
+"solids": 1,
+"not thin": "Pad002: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.0,
+"outcome": "not thin"
+},
+"Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 8x3,0/Sprocket ISO606 simplex 8x3,0 z37.step": {
+"part": "Hole",
+"faces": 267,
+"solids": 1,
+"sheet": 1,
+"rest": 0.5444,
+"pieces": 1,
+"notes": 1,
+"seconds": 28.9,
+"outcome": "partly thin"
+},
+"Electrical Parts/Breakers/Schneider_EZ9F16110_MCB/Schneider_EZ9F16110_MCB.step": {
+"part": "Open CASCADE STEP translator 7.8 1",
+"faces": 104,
+"solids": 5,
+"not thin": "Open CASCADE STEP translator 7.8 1: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.6,
+"outcome": "not thin"
+},
+"Electrical Parts/Endstop/endstop.stp": {
+"part": "Superior",
+"faces": 19,
+"solids": 1,
+"not thin": "Superior: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.0,
+"outcome": "not thin"
+},
+"Mechanical Parts/Carpentry iron profile/Perfil_R_5851.step": {
+"part": "Pad",
+"faces": 12,
+"solids": 1,
+"sheet": 5,
+"rest": -0.011,
+"pieces": 1,
+"notes": 4,
+"seconds": 0.1,
+"quads": 11094,
+"mesh seconds": 0.2,
+"outcome": "whole sheet"
+},
+"Symbols/Recycling Codes/PLA.stp": {
+"part": "Sign_PLA",
+"faces": 122,
+"solids": 7,
+"not thin": "Sign_PLA: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 11.7,
+"outcome": "not thin"
+},
+"Architectural Parts/Construction blocks/Concrete block 14x39x19.step": {
+"part": "LinearPattern",
+"faces": 22,
+"solids": 1,
+"sheet": 4,
+"rest": 0.5353,
+"pieces": 4,
+"notes": 3,
+"seconds": 0.1,
+"outcome": "partly thin"
+},
+"Electronics Parts/IC/SMD/WSON-6.step": {
+"part": "body",
+"faces": 8,
+"solids": 1,
+"not thin": "body: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.0,
+"outcome": "not thin"
+},
+"Electrical Parts/Motors/DC motor/Motors/Motor-CC-12V-MITSUMI.step": {
+"part": "motor",
+"faces": 16,
+"solids": 1,
+"not thin": "motor: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.0,
+"outcome": "not thin"
+},
+"Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN9H.step": {
+"part": "Body",
+"faces": 28,
+"solids": 1,
+"sheet": 1,
+"rest": 0.7331,
+"pieces": 1,
+"notes": 4,
+"seconds": 0.1,
+"outcome": "partly thin"
+},
+"Electrical Parts/Servos/SpringRC-SM-S4303R/SM-S4303R-2-arms-small-horn.stp": {
+"part": "horn-final001",
+"faces": 40,
+"solids": 1,
+"sheet": 4,
+"rest": 0.8695,
+"pieces": 2,
+"notes": 5,
+"seconds": 0.4,
+"outcome": "partly thin"
+},
+"Electronics Parts/Fuses/THT/fuse-MF-R500.step": {
+"part": "fuse-MR-R500-final",
+"faces": 56,
+"solids": 1,
+"sheet": 1,
+"rest": 0.1169,
+"pieces": 1,
+"notes": 1,
+"seconds": 0.3,
+"quads": 4361,
+"mesh seconds": 0.3,
+"outcome": "partly thin"
+},
+"Electronics Parts/Fiducials/Fiducial-1.step": {
+"part": "Pad",
+"faces": 4,
+"solids": 1,
+"sheet": 1,
+"rest": 0.0,
+"pieces": 1,
+"notes": 0,
+"seconds": 0.0,
+"quads": 3291,
+"mesh seconds": 0.1,
+"outcome": "whole sheet"
+},
+"Electronics Parts/Capacitors/SMD/capsmd4x3.step": {
+"part": "capsmd4x3",
+"faces": 41,
+"solids": 4,
+"not thin": "capsmd4x3: no piece of a middle surface lies between the two sides of a wall",
+"seconds": 0.2,
+"outcome": "not thin"
+},
+"Sensors/Ultrasonic Sensors/MaxSonar/MB1010/MaxSonar-MB1010.step": {
+"part": "Pocket",
+"faces": 14,
+"solids": 1,
+"sheet": 1,
+"rest": 0.773,
+"pieces": 1,
+"notes": 1,
+"seconds": 0.1,
+"outcome": "partly thin"
+},
+"Generic objects/KeyChains/STEP/Terminal.step": {
+"part": "Pad",
+"faces": 15,
+"solids": 1,
+"sheet": 1,
+"rest": 0.0,
+"pieces": 1,
+"notes": 1,
+"seconds": 0.1,
+"quads": 3700,
+"mesh seconds": 0.2,
+"outcome": "whole sheet"
+},
+"Electronics Parts/Buttons/THT/pushbutton-mini.step": {
+"part": "pushbutton-mini",
+"faces": 136,
+"solids": 6,
+"not thin": "pushbutton-mini: no piece of a middle surface lies between the two sides of a wall",
+"seconds": 1.0,
+"outcome": "not thin"
+},
+"Mechanical Parts/Mountings/Slot_T_nuts/T_type_square_nut-20S-M5.step": {
+"part": "Nut",
+"faces": 42,
+"solids": 1,
+"not thin": "Nut: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 3.3,
+"outcome": "not thin"
+},
+"Electrical Parts/Push buttons/Black mushroom head push button - 22 mm.step": {
+"part": "Botoeira Cogumelo de Acionamento Preta",
+"faces": 293,
+"solids": 1,
+"sheet": 2,
+"rest": 0.9968,
+"pieces": 2,
+"notes": 2,
+"seconds": 4.5,
+"outcome": "partly thin"
+},
+"Architectural Parts/Hydro equipment/WallHungBidet.step": {
+"part": "Bidet",
+"faces": 24,
+"solids": 1,
+"sheet": 1,
+"rest": 0.8822,
+"pieces": 1,
+"notes": 1,
+"seconds": 0.3,
+"outcome": "partly thin"
+},
+"Mechanical Parts/Profiles EN/EN10056 Equal Angle Bars/Angle Bar L65x65x7 EN10056 S235JR.step": {
+"part": "Angle_Bar_L65x65x7_EN10056_S235JR",
+"faces": 11,
+"solids": 1,
+"sheet": 2,
+"rest": 0.0118,
+"pieces": 1,
+"notes": 1,
+"seconds": 0.1,
+"quads": 3010,
+"mesh seconds": 0.2,
+"outcome": "whole sheet"
+},
+"Generic objects/lego_brick.step": {
+"part": "Cut001",
+"faces": 31,
+"solids": 1,
+"sheet": 6,
+"rest": 0.2456,
+"pieces": 2,
+"notes": 2,
+"seconds": 0.2,
+"outcome": "partly thin"
+},
+"Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 6x2,8/Sprocket ISO606 simplex 6x2,8 z27.step": {
+"part": "Hole",
+"faces": 196,
+"solids": 1,
+"sheet": 1,
+"rest": 0.7454,
+"pieces": 1,
+"notes": 1,
+"seconds": 17.3,
+"outcome": "partly thin"
+},
+"Electronics Parts/Antennas/Antenna-GNSS-STA-901A.step": {
+"part": "Body",
+"faces": 179,
+"solids": 1,
+"not thin": "Body: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 27.1,
+"outcome": "not thin"
+},
+"Mechanical Parts/Profiles EN/EN10058 Flat steel bars/Flat Bar 80x12 EN10058 S235JR.step": {
+"part": "Flat_Bar_80x12_EN10058_S235JR",
+"faces": 6,
+"solids": 1,
+"sheet": 1,
+"rest": 0.0,
+"pieces": 1,
+"notes": 1,
+"seconds": 0.0,
+"quads": 3195,
+"mesh seconds": 0.2,
+"outcome": "whole sheet"
+},
+"Electrical Parts/Motors/Stepper/28BYJ-48/28BYJ-48_gear_horn.step": {
+"part": "28BYJ-48_gear_horn",
+"faces": 109,
+"solids": 1,
+"not thin": "28BYJ-48_gear_horn: no piece of a middle surface lies between the two sides of a wall",
+"seconds": 11.4,
+"outcome": "not thin"
+},
+"Industrial Design/Jewelry/Diamond/Diamond 2mm.step": {
+"part": "part",
+"faces": 59,
+"solids": 1,
+"not thin": "part: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.2,
+"outcome": "not thin"
+},
+"Industrial Design/Chairs/IkeaLikeChair.step": {
+"part": "Open CASCADE STEP translator 6.8 1.1.2",
+"faces": 10,
+"solids": 1,
+"sheet": 3,
+"rest": 0.0,
+"pieces": 1,
+"notes": 0,
+"seconds": 0.1,
+"quads": 3293,
+"mesh seconds": 0.1,
+"outcome": "whole sheet"
+},
+"Generic objects/Scale Models/Bourjault ballpoint/Complex model/body.stp": {
+"part": "Body",
+"faces": 4,
+"solids": 1,
+"sheet": 2,
+"rest": -0.0,
+"pieces": 1,
+"notes": 0,
+"seconds": 0.0,
+"quads": 3318,
+"mesh seconds": 0.1,
+"outcome": "whole sheet"
+},
+"Generic objects/Lac Cans/Lac-Can-400ml-cap.step": {
+"part": "Clone_of_Cap",
+"faces": 7,
+"solids": 1,
+"sheet": 5,
+"rest": 0.0,
+"pieces": 1,
+"notes": 0,
+"seconds": 0.4,
+"quads": 32304,
+"mesh seconds": 0.5,
+"outcome": "whole sheet"
+},
+"Logistics/Shipping Containers/Euro Palettes/Type 2/euro-palette-type2.step": {
+"part": "Euro Palette Type 2",
+"faces": 138,
+"solids": 1,
+"sheet": 56,
+"rest": 0.4689,
+"pieces": 24,
+"notes": 36,
+"seconds": 3.0,
+"outcome": "partly thin"
+},
+"Electronics Parts/Capacitors/SMD/C_0603.step": {
+"part": "body",
+"faces": 10,
+"solids": 1,
+"not thin": "body: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.0,
+"outcome": "not thin"
+},
+"Electronics Parts/Photoresistor/Photoresistor.step": {
+"part": "LDR",
+"faces": 52,
+"solids": 1,
+"not thin": "LDR: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.2,
+"outcome": "not thin"
+},
+"Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 5x2,5/Sprocket ISO606 simplex 5x2,5 z26.step": {
+"part": "Hole",
+"faces": 189,
+"solids": 1,
+"sheet": 1,
+"rest": 0.7799,
+"pieces": 1,
+"notes": 1,
+"seconds": 16.9,
+"outcome": "partly thin"
+},
+"Architectural Parts/Windows/Maxim-Air/Maxim Air double fixed glass and bind.step": {
+"part": "Open CASCADE STEP translator 6.8 2.1.1",
+"faces": 14,
+"solids": 1,
+"not thin": "Open CASCADE STEP translator 6.8 2.1.1: no piece of a middle surface lies between the two sides of a wall",
+"seconds": 0.2,
+"outcome": "not thin"
+},
+"Electronics Parts/Transistors/TO-92.step": {
+"part": "Head",
+"faces": 8,
+"solids": 1,
+"not thin": "Head: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.0,
+"outcome": "not thin"
+},
+"Sensors/Cameras/Wide-170-Angle-Raspi-Camera.step": {
+"part": "Zylinder005",
+"faces": 3,
+"solids": 1,
+"not thin": "Zylinder005: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.0,
+"outcome": "not thin"
+},
+"Electrical Parts/Servos/SpringRC-SM-S4303R/SM-S4303R-4-arms-horn.stp": {
+"part": "horn-final",
+"faces": 58,
+"solids": 1,
+"sheet": 5,
+"rest": 0.204,
+"pieces": 3,
+"notes": 3,
+"seconds": 0.5,
+"outcome": "partly thin"
+},
+"Electronics Parts/LEDs/led-3mm-short.step": {
+"part": "led_head",
+"faces": 5,
+"solids": 1,
+"not thin": "led_head: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.0,
+"outcome": "not thin"
+},
+"Electrical Parts/Servos/SpringRC-SM-S4303R/SM-S4303R-bottom-screws.step": {
+"part": "bottom-screw-final",
+"faces": 18,
+"solids": 1,
+"not thin": "bottom-screw-final: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.1,
+"outcome": "not thin"
+},
+"Mechanical Parts/Wheels/Wheel-RC-1-8-17mm-hex/hex_coupler/Hex_Coupler_6mm_12hex_18L.step": {
+"part": "Open CASCADE STEP translator 7.8 1",
+"faces": 22,
+"solids": 1,
+"sheet": 2,
+"rest": 0.5535,
+"pieces": 1,
+"notes": 2,
+"seconds": 0.2,
+"outcome": "partly thin"
+},
+"Medical Parts/01 Biomedical/Respirador ResistenciaTeam/Reespirator23 v7.step": {
+"part": "balloon",
+"faces": 8,
+"solids": 1,
+"not thin": "balloon: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.4,
+"outcome": "not thin"
+},
+"HVAC/Ducts/Rectangular_circular/Square_round_transition_duct.step": {
+"part": "Clone_of_02-Insulation001",
+"faces": 16,
+"solids": 1,
+"not thin": "Clone_of_02-Insulation001: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 4.7,
+"outcome": "not thin"
+},
+"Computing/Storage/HDD/3-5inch-Disk-Drive-SATA.step": {
+"part": "BottomHoles",
+"faces": 39,
+"solids": 1,
+"sheet": 4,
+"rest": 0.9996,
+"pieces": 2,
+"notes": 2,
+"seconds": 0.2,
+"outcome": "partly thin"
+},
+"Mechanical Parts/cable-chain-links/cable-chain-link-25_5x16x12_5mm.step": {
+"part": "cable-chain-link-1",
+"faces": 29,
+"solids": 1,
+"sheet": 8,
+"rest": 0.3156,
+"pieces": 1,
+"notes": 8,
+"seconds": 0.5,
+"outcome": "partly thin"
+},
+"Mechanical Parts/Fasteners/Bolts & Screws/Metric/ISO4762 Hexagon socket head cap screws/Screw M8x18 ISO4762 8,8 A2K.step": {
+"part": "Screw_M8x18_ISO4762_8,8_A2K",
+"faces": 15,
+"solids": 1,
+"not thin": "Screw_M8x18_ISO4762_8,8_A2K: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.0,
+"outcome": "not thin"
+},
+"Electronics Parts/Optical/SHARP/0A41SK/SHARP-0A41SK.step": {
+"part": "Pad004",
+"faces": 46,
+"solids": 1,
+"not thin": "Pad004: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.2,
+"outcome": "not thin"
+},
+"Mechanical Parts/Profiles EN/DIN1025-3 HE-A-Profiles/HE-A-Profile 1000 DIN1025-3 S235JR.step": {
+"part": "HE-A-Profile_1000_DIN1025-3_S235JR",
+"faces": 18,
+"solids": 1,
+"sheet": 1,
+"rest": 0.5871,
+"pieces": 1,
+"notes": 1,
+"seconds": 0.1,
+"outcome": "partly thin"
+},
+"Industrial Design/Chairs/Adirondack Chair.step": {
+"part": "base",
+"faces": 21,
+"solids": 1,
+"sheet": 1,
+"rest": -0.0,
+"pieces": 1,
+"notes": 1,
+"seconds": 0.1,
+"quads": 3463,
+"mesh seconds": 0.2,
+"outcome": "whole sheet"
+},
+"Electronics Parts/Diodes/SMD/SOD-323.step": {
+"part": "body",
+"faces": 16,
+"solids": 1,
+"not thin": "body: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.3,
+"outcome": "not thin"
+},
+"Electrical Parts/Motor Drivers/L298N/L298N.step": {
+"part": "Heatsink",
+"faces": 30,
+"solids": 1,
+"sheet": 7,
+"rest": 0.4422,
+"pieces": 7,
+"notes": 2,
+"seconds": 0.3,
+"outcome": "partly thin"
+},
+"Industrial Design/Shelf/Cloud_shelf.step": {
+"part": "Fillet",
+"faces": 164,
+"solids": 5,
+"sheet": 7,
+"rest": 0.0006,
+"pieces": 3,
+"notes": 2,
+"seconds": 25.8,
+"quads": 165416,
+"mesh seconds": 3.3,
+"outcome": "whole sheet"
+},
+"Mechanical Parts/Coupling/Hirth-joint/Hirth-joint-sample_D20x8_T16x60.step": {
+"part": "HirthJoint",
+"faces": 67,
+"solids": 1,
+"not thin": "HirthJoint: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 3.7,
+"outcome": "not thin"
+},
+"Electro-pneumatic/Fixings/PM-8-AB-FM.STEP": {
+"part": "8   AB-FM",
+"faces": 20,
+"solids": 1,
+"sheet": 2,
+"rest": -0.0179,
+"pieces": 1,
+"notes": 2,
+"seconds": 0.1,
+"quads": 3330,
+"mesh seconds": 0.2,
+"outcome": "whole sheet"
+},
+"Electrical Parts/Hotend/j-head.step": {
+"part": "cuerpo_j-head",
+"faces": 235,
+"solids": 1,
+"not thin": "cuerpo_j-head: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 5.1,
+"outcome": "not thin"
+},
+"Pipes and tubes/PVC Tee 32mm.step": {
+"part": "PVC_Tee_32mm",
+"faces": 25,
+"solids": 1,
+"sheet": 21,
+"rest": 0.5238,
+"pieces": 2,
+"notes": 11,
+"seconds": 2.2,
+"outcome": "partly thin"
+},
+"Sports/Archery/Arrow Rest.step": {
+"part": "Arrow Rest",
+"faces": 26,
+"solids": 1,
+"sheet": 3,
+"rest": -0.0458,
+"pieces": 1,
+"notes": 3,
+"seconds": 0.2,
+"quads": 3708,
+"mesh seconds": 0.2,
+"outcome": "whole sheet"
+},
+"Industrial Design/Beds/SingleBed_900x2000mm.step": {
+"part": "SingleBed_900x2000mm",
+"faces": 55,
+"solids": 2,
+"sheet": 3,
+"rest": 0.1958,
+"pieces": 2,
+"notes": 5,
+"seconds": 0.5,
+"outcome": "partly thin"
+},
+"Mechanical Parts/Mountings/T8_screw_nut/Flange_nut/T8_Flange_nut.step": {
+"part": "Body",
+"faces": 60,
+"solids": 1,
+"sheet": 2,
+"rest": 0.8259,
+"pieces": 1,
+"notes": 9,
+"seconds": 8.9,
+"outcome": "partly thin"
+},
+"Industrial Design/Appliances/LaundryMachine_600mm.step": {
+"part": "LaundryMachine_600mm",
+"faces": 31,
+"solids": 1,
+"not thin": "LaundryMachine_600mm: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.1,
+"outcome": "not thin"
+},
+"Electronics Parts/IC/SMD/Xtal-3_2x2_5.step": {
+"part": "body",
+"faces": 6,
+"solids": 1,
+"not thin": "body: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.0,
+"outcome": "not thin"
+},
+"Electronics Parts/IC/SMD/QFN16.step": {
+"part": "body",
+"faces": 8,
+"solids": 1,
+"not thin": "body: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.0,
+"outcome": "not thin"
+},
+"Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 6x2,8/Sprocket ISO606 simplex 6x2,8 z33.step": {
+"part": "Hole",
+"faces": 238,
+"solids": 1,
+"sheet": 1,
+"rest": 0.6208,
+"pieces": 1,
+"notes": 1,
+"seconds": 22.4,
+"outcome": "partly thin"
+},
+"Generic objects/Scale Models/Bourjault ballpoint/Simplified model/ink.stp": {
+"part": "Body",
+"faces": 3,
+"solids": 1,
+"not thin": "Body: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.0,
+"outcome": "not thin"
+},
+"Generic objects/soft-drink-can.step": {
+"part": "final-can",
+"faces": 53,
+"solids": 1,
+"not thin": "final-can: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.4,
+"outcome": "not thin"
+},
+"Electronics Parts/Connectors/dupont-connectors/dupont-2_54mm-female-conn-1x1.step": {
+"part": "Case",
+"faces": 29,
+"solids": 1,
+"sheet": 5,
+"rest": 0.1854,
+"pieces": 1,
+"notes": 5,
+"seconds": 0.2,
+"outcome": "partly thin"
+},
+"Architectural Parts/Building Construction/Slab adjustable scaffolder.step": {
+"part": "Pad006",
+"faces": 31,
+"solids": 1,
+"sheet": 2,
+"rest": 0.9547,
+"pieces": 2,
+"notes": 5,
+"seconds": 0.2,
+"outcome": "partly thin"
+},
+"Architectural Parts/Windows/Maxim-Air/Maxim Air with fixed glass.step": {
+"part": "Maxim_Air_with_fixed_glass",
+"faces": 56,
+"solids": 6,
+"sheet": 9,
+"rest": 0.0412,
+"pieces": 1,
+"notes": 11,
+"seconds": 0.6,
+"quads": 13434,
+"mesh seconds": 0.3,
+"outcome": "whole sheet"
+},
+"Mechanical Parts/Fasteners/Bolt Clearance Hole Cylinders/Unified/Loose/U_Number_3/U_Number_3LooseMin.step": {
+"part": "Cylinder",
+"faces": 3,
+"solids": 1,
+"not thin": "Cylinder: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.0,
+"outcome": "not thin"
+},
+"Architectural Parts/Doors/Wood/Double sliding doors with windows and trims.step": {
+"part": "Double_sliding_doors_with_windows",
+"faces": 66,
+"solids": 9,
+"sheet": 7,
+"rest": 0.0033,
+"pieces": 3,
+"notes": 2,
+"seconds": 0.4,
+"quads": 8296,
+"mesh seconds": 0.3,
+"outcome": "whole sheet"
+},
+"Mechanical Parts/Fasteners/Bolt Clearance Hole Cylinders/Unified/Normal/U_7s16/U_7s16NormalMean.step": {
+"part": "Cylinder",
+"faces": 3,
+"solids": 1,
+"not thin": "Cylinder: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.0,
+"outcome": "not thin"
+},
+"HVAC/Pipes/Conections/Round_bend_reduction.step": {
+"part": "Clone_of_02-Insulation_001",
+"faces": 4,
+"solids": 1,
+"sheet": 2,
+"rest": -0.0,
+"pieces": 1,
+"notes": 1,
+"seconds": 0.1,
+"quads": 3182,
+"mesh seconds": 0.1,
+"outcome": "whole sheet"
+},
+"Generic objects/KeyChains/STEP/Manjaro1.step": {
+"part": "Pad001",
+"faces": 41,
+"solids": 1,
+"not thin": "Pad001: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.1,
+"outcome": "not thin"
+},
+"Electronics Parts/Buzzers/Buzzer.step": {
+"part": "Buzzer",
+"faces": 50,
+"solids": 1,
+"sheet": 8,
+"rest": -0.0099,
+"pieces": 2,
+"notes": 5,
+"seconds": 0.4,
+"quads": 13502,
+"mesh seconds": 0.3,
+"outcome": "whole sheet"
+},
+"Mechanical Parts/Profiles EN/EN10058 Flat steel bars/Flat Bar 140x25 EN10058 S235JR.step": {
+"part": "Flat_Bar_140x25_EN10058_S235JR",
+"faces": 6,
+"solids": 1,
+"not thin": "Flat_Bar_140x25_EN10058_S235JR: no two surfaces lie back to back that make a thin wall with a middle by formula",
+"seconds": 0.0,
+"outcome": "not thin"
+},
+"Mechanical Parts/Profiles EN/EN10219 Square Hollow Sections/Square hollow section 350x350x12.5 EN10219 S235JRH.step": {
+"part": "Square_hollow_section_350x350x12.5_EN10219_S235JRH",
+"faces": 18,
+"solids": 1,
+"sheet": 4,
+"rest": -0.01,
+"pieces": 1,
+"notes": 3,
+"seconds": 0.1,
+"quads": 3212,
+"mesh seconds": 0.1,
+"outcome": "whole sheet"
+},
+"Generic objects/key-model-1.step": {
+"part": "key-model-1",
+"faces": 44,
+"solids": 1,
+"sheet": 1,
+"rest": -0.0694,
+"pieces": 1,
+"notes": 2,
+"seconds": 3.0,
+"mesh refused": "face 1 has the area 673.992, and 0 in the mesh",
+"mesh seconds": 0.4,
+"outcome": "mesh refused"
+}
+}
+}

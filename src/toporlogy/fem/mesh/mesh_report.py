@@ -26,7 +26,7 @@ With ``surface``, a function that gives for places (n, 3) the distances from the
 on the border ``gap`` (the largest distance of its points from the surface, over its size) and ``tilt``
 (the largest angle between the normals, degrees).
 
-Nothing is changed here. :meth:`MeshReport.require` refuses; what to do is up to the caller."""
+Nothing is changed here. :meth:`QualityReport.require` refuses; what to do is up to the caller."""
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator, Mapping
@@ -45,7 +45,7 @@ from toporlogy.fem.mesh.quadrature import rule
 from toporlogy.fem.mesh.quality import ideal_jacobian, quality_from_nodes
 from toporlogy.fem.mesh.reference import ReferenceElement
 
-__all__ = ["BadCell", "BadMesh", "MeshReport", "interpolation_constant", "mesh_report", "skewness"]
+__all__ = ["BadCell", "BadMesh", "QualityReport", "interpolation_constant", "mesh_report", "skewness"]
 
 Surface = Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]
 _DOWN = ("condition", "edge_ratio", "skewness", "approximation", "gap", "tilt")
@@ -73,7 +73,7 @@ class BadCell:
 
 
 @dataclass(frozen=True)
-class MeshReport:
+class QualityReport:
     """``values``: {measure: one value per cell}; the cells in the order of the blocks: ``kinds``, ``cells`` (number in
     the block), ``places`` (middles). ``border``: the same for faces on the border if a surface was given (``cells``
     then the cell of the face)."""
@@ -111,7 +111,7 @@ class MeshReport:
         return self._list(measure, rows[np.argsort(np.nan_to_num(-v if measure in _DOWN else v, nan=-np.inf)[rows],
                                                    kind="stable")])
 
-    def require(self, **limits: float) -> MeshReport:
+    def require(self, **limits: float) -> QualityReport:
         """Refuse the mesh if any cell is beyond a limit, e.g. ``mean_ratio=0.1, skewness=0.95, certified=True``."""
         lines, cells = [], []
         for k, limit in limits.items():
@@ -286,7 +286,7 @@ def _border(m: BlockMesh, surface: Surface | Mapping[str, Surface]) -> dict[str,
             "cells": np.concatenate(cells), "places": np.concatenate(places)}
 
 
-def mesh_report(mesh: Mesh | BlockMesh, surface: Surface | Mapping[str, Surface] | None = None) -> MeshReport:
+def mesh_report(mesh: Mesh | BlockMesh, surface: Surface | Mapping[str, Surface] | None = None) -> QualityReport:
     """All measures of a mesh (notes of the module). Cells are never refused here, also not inverted ones."""
     m = mesh if isinstance(mesh, BlockMesh) else BlockMesh.of(mesh)
     rows: dict[str, list[Any]] = {}
@@ -311,4 +311,4 @@ def mesh_report(mesh: Mesh | BlockMesh, surface: Surface | Mapping[str, Surface]
         raise ValueError("no cells with two or three dimensions")
     all_ = {k: np.concatenate(v) for k, v in rows.items()}
     kinds, cells, places = all_.pop("kinds"), all_.pop("cells"), all_.pop("places")
-    return MeshReport(all_, kinds, cells, places, _border(m, surface) if surface is not None else {})
+    return QualityReport(all_, kinds, cells, places, _border(m, surface) if surface is not None else {})

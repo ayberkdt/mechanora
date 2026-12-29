@@ -6,7 +6,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from toporlogy.fem.mesh.blocks import BlockMesh, BlockModel, support, transition
+from toporlogy.fem.mesh.blocks import BlockMesh, BlockModel, cell_support, transition
 from toporlogy.fem.mesh.cells import SOLID_CELLS, cell_kind, cell_kinds, faces
 from toporlogy.fem.mesh.files import read_blocks, write_blocks
 from toporlogy.fem.mesh.mesh import box
@@ -313,7 +313,7 @@ def test_mc7_regions_and_loads() -> None:
 
 def test_mc8_what_is_solved() -> None:
     """The table of the module against what the code does."""
-    can = support()
+    can = cell_support()
     assert set(can) == set(cell_kinds()) and {k for k, v in can.items() if v["solid"]} == set(SOLID_CELLS)
     for k in can:
         e = cell_kind(k)

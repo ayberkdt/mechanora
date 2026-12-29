@@ -52,18 +52,18 @@ The number of tests behind each task by level; the names are in `validation_matr
 | G5.1 Repairs that are written down | 2 | 1 |  |  |  |  | PASS |
 | G5.2 Leaving details out | 1 | 1 | 1 |  |  |  | PASS |
 | G5.3 What a detail is worth: a budget of errors | 1 |  | 1 |  |  |  | PASS |
-| G6.1 Middle surfaces of thin parts |  |  |  |  |  |  |  |
-| G6.2 Axes and sections of slender parts |  |  |  |  |  |  |  |
-| G6.3 Solids, shells and beams in one model |  |  |  |  |  |  |  |
-| G6.4 The simplest model that is good enough |  |  |  |  |  |  |  |
-| G7.1 Meshes of several kinds of cells |  |  |  |  |  |  |  |
+| G6.1 Middle surfaces of thin parts | 1 | 1 | 1 |  |  |  | PASS |
+| G6.2 Axes and sections of slender parts | 1 | 1 | 1 |  |  |  | PASS |
+| G6.3 Solids, shells and beams in one model | 1 |  | 1 |  |  |  | PASS |
+| G6.4 The simplest model that is good enough |  |  | 1 |  | 1 |  | PASS |
+| G7.1 Meshes of several kinds of cells | 1 | 1 | 1 |  |  |  | PASS |
 | G7.2 Cell sizes from the geometry |  |  |  |  |  |  |  |
-| G7.3 Cells that follow a direction |  |  |  |  |  |  |  |
-| G7.4 Fields from mesh to mesh |  |  |  |  |  |  |  |
-| G7.5 A report on the quality of a mesh |  |  |  |  |  |  |  |
-| G8.1 Assemblies: parts, places, masses |  |  |  |  |  |  |  |
-| G8.2 Which faces may touch |  |  |  |  |  |  |  |
-| G8.3 From an assembly to its vibration |  |  |  |  |  |  |  |
+| G7.3 Cells that follow a direction | 1 |  | 1 |  |  |  | PASS |
+| G7.4 Fields from mesh to mesh | 1 |  | 1 |  |  |  | PASS |
+| G7.5 A report on the quality of a mesh | 1 | 1 |  |  |  |  | PASS |
+| G8.1 Assemblies: parts, places, masses | 1 | 1 |  |  |  |  | PASS |
+| G8.2 Which faces may touch | 1 |  |  |  | 1 |  | PASS |
+| G8.3 From an assembly to its vibration |  | 1 | 1 |  | 1 |  | PASS |
 | G9.1 One description of an engineering model |  |  |  |  |  |  |  |
 | G9.2 Abaqus and CalculiX input files |  |  |  |  |  |  |  |
 | G9.3 Nastran bulk data |  |  |  |  |  |  |  |

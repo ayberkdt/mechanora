@@ -39,7 +39,7 @@ from toporlogy.fem.mesh.cad import CadSolid, cad_mesh
 from toporlogy.fem.mesh.cells import CELL_EDGES
 from toporlogy.fem.mesh.locate import inverse_map, locate
 from toporlogy.fem.mesh.mesh import Mesh
-from toporlogy.fem.mesh.mesh_report import MeshReport, mesh_report
+from toporlogy.fem.mesh.mesh_report import QualityReport, mesh_report
 from toporlogy.fem.mesh.reference import get
 from toporlogy.fem.mesh.splitting import split_edges
 
@@ -258,7 +258,7 @@ def mesh_with_layers(part: CadPart, size: float, through: int = 2, cells: int = 
     return replace(pm, layers=tuple(layers_through(pm, a, b, through, t) for (a, b), t in pairs.items()))
 
 
-def report_of(pm: PartMesh) -> MeshReport:
+def report_of(pm: PartMesh) -> QualityReport:
     """:func:`~toporlogy.fem.mesh.mesh_report.mesh_report` with the distance of every facet from its own face of the
     part and the angle between the two normals."""
     def true(face: int) -> Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]:

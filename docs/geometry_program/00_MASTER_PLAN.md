@@ -22,9 +22,9 @@ Audited commit `742cc92a`, 29 December 2026.
 | G3 | FreeCAD | 6 | 6 | 0 | 0 | open |
 | G4 | Features | 5 | 5 | 0 | 0 | open |
 | G5 | Repair and simplification | 3 | 3 | 0 | 0 | open |
-| G6 | Structural idealization | 4 | 0 | 0 | 0 | not begun |
-| G7 | Meshes | 5 | 0 | 0 | 0 | not begun |
-| G8 | Assemblies | 3 | 0 | 0 | 0 | not begun |
+| G6 | Structural idealization | 4 | 4 | 0 | 0 | open |
+| G7 | Meshes | 5 | 4 | 0 | 0 | at work |
+| G8 | Assemblies | 3 | 3 | 0 | 0 | open |
 | G9 | Exchange of models | 4 | 0 | 0 | 0 | not begun |
 | G10 | Reconstruction of CAD | 5 | 0 | 0 | 0 | not begun |
 | G11 | Parametric and differentiable CAD | 3 | 0 | 0 | 0 | not begun |
@@ -38,7 +38,7 @@ Audited commit `742cc92a`, 29 December 2026.
 
 PASS: every criterion is kept. PARTIAL: works, and a criterion was missed or a part is not there. FAIL: tried and not reached.
 
-Tasks whose needs are met: G7.1, G9.1, G8.1, G10.1, G6.1, G6.2, G7.2, G11.1, G16.1, R3.
+Tasks whose needs are met: G9.1, G10.1, G7.2, G11.1, G16.1, G17.3, G17.4, G17.6, R3, R1, R6.
 
 ## G0: Audit and decisions
 
@@ -460,45 +460,98 @@ Records: [GP_G5b_details](../foundations/prereg/GP_G5b_details.md). Code: `workf
 
 ### G6.1 Middle surfaces of thin parts
 
-*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G4.4
+*Before* MISSING · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G4.4
 
 **To do.** Pairs of faces, their middle, thickness, normals and offsets; joints between the middles; places that stay solid.
 
 **Criterion.** Panels, tubes, cones and stiffened panels: middle and thickness to 1e-6 of closed forms; frequency and deflection of the shell within 2 % of the solid where the wall is thin; where it is not, that is said.
 
+**Found.** Middle surfaces of parts with flat, round, conical, ball- and ring-shaped walls, trimmed by the part and joined; steps with one side in common; bends; walls that end at a block. Eighteen parts with closed forms to 1e-10. Shells of eleven new parts against solids: nine within 2 %, two misses that stay on record. A correction for what does not bend at joints.
+
+**Missed or missing.**
+
+* Free-form skins have no middle by formula and are named in the notes
+* A flange on a pipe with R/t = 12 came out 5 % too soft, a wall between round corners of 2.5 thicknesses 16 %
+* Round inner corners are in the stiffness of the joints, not in area and mass
+* Walls more than three times as thick as their neighbour are not joined to it
+
+Records: [GP_G6b_middle_surfaces](../foundations/prereg/GP_G6b_middle_surfaces.md). Code: `cad/middle.py:middle_of`, `workflow/thin.py:shell_of`, `workflow/thin.py:joint_zone`, `fem/mesh/cad.py:cad_sheet`, `core/laminate_section.py:LaminateSection`. Tests: `test_cad_middle.py`, `test_workflow_thin.py`. Claims: none.
+
 ### G6.2 Axes and sections of slender parts
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G4.2
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G4.2
 
 **To do.** Axis, sections along it, and area, moments, torsion constant, shear areas, shear centre and warping from a solution on the section.
 
 **Criterion.** Constants of ten sections against closed forms or tables to 0.1 %; the torsion constant is never taken for the polar moment; beams of extracted sections within 1 % of solid models.
 
+**Found.** The axis of a curved or tapered part, its sections, and area, second moments, torsion constant with two bounds, shear stiffness, shear centre and warping constant of any outline. Thirteen sections against closed forms to 1.6e-4, six against another program. Beams of eight parts against solids within 0.8 %. Round struts of trusses.
+
+**Missed or missing.**
+
+* No warping unknown in the frame: a mode that turns an open section with a held end was 14 % low
+* One material in a section
+* A part with branches is refused; struts are round
+
+Records: [GP_G6_sections](../foundations/prereg/GP_G6_sections.md). Code: `cad/cross_sections.py:part_axis`, `cad/cross_sections.py:struts_of`, `fem/mesh/cross_section.py:section_of`, `workflow/slender.py:beam_of`, `workflow/slender.py:truss_of`. Tests: `test_cross_sections.py`. Claims: none.
+
 ### G6.3 Solids, shells and beams in one model
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G6.1, G6.2
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G6.1, G6.2
 
 **To do.** One structure of parts with couplings that lose no work: beam to solid, shell to solid, beam to shell.
 
 **Criterion.** Force, moment and work pass to 1e-10; rigid motions cost nothing; patch tests of tension, bending and shear; cantilevers and frames made of mixed parts within 1 % of solid models, frequencies too.
 
+**Found.** Solids, shells, frames, springs and masses as one structure, joined by equations that do no work: an edge of a shell on a face of a solid, a beam on a face, on a section of walls or on a patch of a plate, rigid links and hinges. A part is cut by planes and each piece gets its kind of model. Forces, moments and work pass to 1e-10, patches to 1e-8; five of six new parts within 1 % of solids.
+
+**Missed or missing.**
+
+* No warping passes between a beam and walls or solids; twisting modes of open sections came out 12 % low
+* Stresses at the joints are not those of the part over about one thickness
+* Cuts are planes; their places are chosen by the user
+* Contact and bolts inside of a joined structure are not possible
+
+Records: [GP_G6c_joined](../foundations/prereg/GP_G6c_joined.md). Code: `fem/joined.py:JoinedStructure`, `cad/pieces.py:cut_into_pieces`, `workflow/mixed.py:MixedPart`. Tests: `test_joined.py`, `test_workflow_mixed.py`. Claims: none.
+
 ### G6.4 The simplest model that is good enough
 
-*Before* RESEARCH_REQUIRED · *now* RESEARCH_REQUIRED · *decision* none yet · *needs* G6.3, G5.3
+*Before* RESEARCH_REQUIRED · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G6.3, G5.3
 
 **To do.** Indicators of the error of shells and beams against the solid, and a choice of models under a given tolerance.
 
 **Criterion.** Indicator against the true error on at least 30 cases; the chosen model keeps the tolerance on held-back cases, with the share that fails reported.
 
+**Found.** `answer_by` gives a beam, shell or solid answer with a range from reasons that are read off the simple solution (warping and narrowing held at the ends, shear, walls that bend, joints, volume that the walls miss), and `simplest` takes the first kind of model that is good enough. Weights fitted to 40 parts, judged on 28 new ones (385 answers): inside of their range 94 to 100 %, two accepted answers off by more than the tolerance and none by more than twice as much.
+
+**Missed or missing.**
+
+* Bars, open and closed sections, tubes and ribbed plates with one held end and a load over the other: elsewhere the doubt is a hint
+* The weights are a fit; that of a curved axis is a guess
+* Nothing is said about stresses
+* Careful: of the beam answers within 5 % it accepts six of ten
+
+Records: [GP_G6d_idealization](../foundations/prereg/GP_G6d_idealization.md). Code: `workflow/idealize.py:answer_by`, `workflow/idealize.py:simplest`. Tests: `test_workflow_idealize.py`. Claims: none.
+
 ## G7: Meshes
 
 ### G7.1 Meshes of several kinds of cells
 
-*Before* ARCHITECTURAL_LIMITATION · *now* ARCHITECTURAL_LIMITATION · *decision* none yet · *needs* G0.2
+*Before* ARCHITECTURAL_LIMITATION · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G0.2
 
 **To do.** Blocks of cells with formulations of their own over common nodes; prisms and pyramids of first and second degree; reading and writing them.
 
 **Criterion.** Patch tests, rigid motions and rates for every new element; tetrahedra, pyramids and hexahedra in one part with the rate of the lowest; a table that tells what is read from what is solved.
+
+**Found.** One mesh of lines, triangles, quadrilaterals, tetrahedra, prisms, pyramids and bricks of the first and second degree, with regions and sets (`BlockMesh`), and an elastic part on its solid cells (`BlockModel`). Functions equal to those of gmsh to 1e-11, patches to 1e-10, energies equal to NGSolve to 1e-10, rates of the theory for every kind alone and for all together. `.msh` in and out, `.vtu` out. `cell_support()` tells what is stored from what is solved.
+
+**Missed or missing.**
+
+* Plain displacement elements with small strains; no contact, plasticity or incompressible material on mixed meshes
+* The points of integration are not exact on cells that are not affine: 1e-4 of the energy on strongly moved nodes
+* VTK has no pyramid with 14 nodes; it is written with 13
+
+Records: [GP_G7a_mixed_cells](../foundations/prereg/GP_G7a_mixed_cells.md). Code: `fem/mesh/cells.py:cell_kind`, `fem/mesh/blocks.py:BlockMesh`, `fem/mesh/blocks.py:BlockModel`, `fem/mesh/blocks.py:transition`, `fem/mesh/files.py:read_blocks`, `core/vtu.py:write_blocks_vtu`. Tests: `test_mixed_cells.py`. Claims: none.
 
 ### G7.2 Cell sizes from the geometry
 
@@ -510,53 +563,113 @@ Records: [GP_G5b_details](../foundations/prereg/GP_G5b_details.md). Code: `workf
 
 ### G7.3 Cells that follow a direction
 
-*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G7.2
+*Before* MISSING · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G7.2
 
 **To do.** Metric from the second derivatives of a goal or a field, in the plane first.
 
 **Criterion.** On layers and singularities: the rate of the error against unknowns, beside isotropic refinement; faces and interfaces stay.
 
+**Found.** In the plane a T3 mesh follows a metric from the second derivatives of the solution, or of a goal: edges cut, merged, turned and moved, borders, interfaces, sets and named nodes kept to 1e-12. A circular front takes 5.8 to 6.7 times fewer nodes than bisection for the same H1 error, a corner about the same number, both with the rate of the theory. The goal's metric gave a mean beside an unimportant sharp ring 5.5 times better.
+
+**Missed or missing.**
+
+* The plane and linear triangles only
+* A heuristic for the solution: the interpolation error is minimised, the error of the solution is not bounded
+* One step gives 5 to 40 % more nodes than asked for; the loop corrects it
+* The metric of a goal is a weighting of two sets of second derivatives, no error estimate
+
+Records: [GP_G7d_metric](../foundations/prereg/GP_G7d_metric.md). Code: `fem/mesh/metric.py:hessian_of`, `fem/mesh/metric.py:metric_of`, `fem/mesh/metric.py:goal_metric`, `fem/mesh/metric.py:follow_metric`, `fem/mesh/metric.py:adapt_by_metric`. Tests: `test_metric_mesh.py`. Claims: none.
+
 ### G7.4 Fields from mesh to mesh
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G7.1
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G7.1
 
 **To do.** L2 and conservative projections beside interpolation, with what each loses.
 
 **Criterion.** Integral, bounds and work before and after, measured; rates of the projections; histories within their limits.
 
+**Found.** Nodal fields go to another mesh by values at the nodes, by the nearest field that keeps the integral and the first moments, or within bounds with the integral kept; cell fields by means within bounds; forces with the same work, resultant and moment. The answer lists integral, moments, square, extremes and distance before and after, and says when the weights of the two meshes differ. Integrals 1e-15 for 25 pairs of elements; after 40 transfers the square of a bump is 0.993 of the first, by values at the nodes 0.65.
+
+**Missed or missing.**
+
+* Points of integration in the new cells do not see every kink of the old field; what this costs is corrected in the integral and the first moments only
+* Bounds for elements of the first degree only
+* Stresses go with their law (`transfer_state`), not here
+* Finding the cells of points takes most of the time: 62 s for 5400 T10 cells
+
+Records: [GP_G7e_carrying](../foundations/prereg/GP_G7e_carrying.md). Code: `fem/mesh/carrying.py:carry_field`, `fem/mesh/carrying.py:carry_cells`, `fem/mesh/carrying.py:carry_forces`, `fem/mesh/transfer.py:transfer_state`. Tests: `test_carrying.py`, `test_state_transfer.py`. Claims: none.
+
 ### G7.5 A report on the quality of a mesh
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G7.1
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G7.1
 
 **To do.** One report with places, held to a mesh of another program.
 
 **Criterion.** Measures against closed forms and against gmsh; planted bad cells are found with their place.
 
+**Found.** One report on a mesh of any kinds of cells: mean ratio, scaled Jacobian, condition, edge ratio, skewness, orthogonality, constant of interpolation, certified determinant, size, and for CAD parts distance and tilt against the exact faces, each with the place of the worst cells; `require` refuses beyond a limit. Equal to Verdict to 1e-15; the certificate was right for 3200 random cells.
+
+**Missed or missing.**
+
+* The certificate is careful: of strongly bent prisms with 18 nodes it certified 4 of 24 that were positive at 4000 places
+* No value is recommended as good enough
+* On cells that are not affine the constant of interpolation is computed with points that change it by up to 1.5e-5
+
+Records: [GP_G7b_mesh_report](../foundations/prereg/GP_G7b_mesh_report.md). Code: `fem/mesh/mesh_report.py:mesh_report`, `fem/mesh/quality.py:determinant_bound`, `workflow/meshing.py:report_of`. Tests: `test_mesh_report.py`, `test_mesh_foundations.py`. Claims: none.
+
 ## G8: Assemblies
 
 ### G8.1 Assemblies: parts, places, masses
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G2.1
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G2.1
 
 **To do.** Assembly with instances, materials and total mass, centre and inertia.
 
 **Criterion.** Mass, centre and inertia of nested assemblies against closed forms to 1e-9; repeated parts are stored once.
 
+**Found.** An assembly is a tree of places over parts that are stored once, with density by part; mass, centre and inertia of 20 assemblies by lot with three levels and turned places are those of closed forms to 1e-9. Each part has a material and a mesh of its own in `AssemblyModel`.
+
+**Missed or missing.**
+
+* Mass is that of solids; coatings, glue and fasteners that are not drawn are not in it
+
+Records: [GP_G8a_candidates](../foundations/prereg/GP_G8a_candidates.md). Code: `cad/assembly.py:CadAssembly`, `workflow/assembly_model.py:AssemblyModel`. Tests: `test_cad_contacts.py`, `test_cad_files.py`. Claims: none.
+
 ### G8.2 Which faces may touch
 
-*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G8.1, G4.2
+*Before* MISSING · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G8.1, G4.2
 
 **To do.** Near faces by boxes, gap distribution, interference volume, coaxial cylinders; what they may be, apart from what they are.
 
 **Criterion.** Planted contacts, gaps and interferences are found with their gap to 1e-9; no candidate becomes a condition by itself.
 
+**Found.** Faces of different parts that look at each other within a distance are listed with their gap (negative for an overlap), the area over which they do, the shared volume and what is built like this; bolts and pins are recognised by the bores they go through. Planted gaps to 1e-9 in 60 + 40 cases, nothing invented. No candidate becomes a condition by itself.
+
+**Missed or missing.**
+
+* Areas of all pairs but planes are counted at 200 places
+* Free surfaces that touch in several places are one candidate with one gap
+* Threads are cylinders
+
+Records: [GP_G8a_candidates](../foundations/prereg/GP_G8a_candidates.md). Code: `cad/contacts.py:contact_candidates`, `cad/contacts.py:pin_candidates`, `cad/nearness.py:near_faces`. Tests: `test_cad_contacts.py`, `test_workflow_assembly.py`. Claims: none.
+
 ### G8.3 From an assembly to its vibration
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G8.2, G6.3
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G8.2, G6.3
 
 **To do.** Meshes per part, conditions chosen from candidates, reduction per part.
 
 **Criterion.** Frequencies of assemblies by reduced parts against the whole model within the bounds that are known; repeated parts reduced once.
+
+**Found.** `AssemblyModel` meshes every distinct part once, joins the faces that the user names by the mortar map, holds others, and gives the natural frequencies below a band between two proven bounds from parts that are reduced once however often they occur. The unreduced system lies within the bounds; a mesh with common nodes agrees to 0.6 %.
+
+**Missed or missing.**
+
+* Joints are glued or held; bolts with play, contact and friction are not linear and not here
+* The unknowns of the joints are not reduced: small assemblies are faster without reduction
+* The bounds do not cover the error of the meshes
+
+Records: [GP_G8b_assembly_model](../foundations/prereg/GP_G8b_assembly_model.md). Code: `workflow/assembly_model.py:AssemblyModel`, `fem/component_modes.py:synthesis`. Tests: `test_workflow_assembly.py`, `test_component_modes.py`. Claims: none.
 
 ## G9: Exchange of models
 
