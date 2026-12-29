@@ -11,7 +11,7 @@ Son onaylı koşu: date 2026-12-28, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`part_stability`](#part_stability) | VERIFIED in its scope | 0.19 %; 0.09 %; 1e-13; 3.3e-7; 0 and 1 | analytic, external_solver, internal_oracle |
 | [`part_beyond_limit`](#part_beyond_limit) | VERIFIED in its scope | 1.1 %; 2.2e-12; 0.9 %; 0.99999; 3.7e-7 | analytic, external_solver |
 | [`mean_stress`](#mean_stress) | VERIFIED in its scope | 0.17 %; 0.54 %; 1.378; 0.26 %; 1.2238 | analytic |
-| [`history_newton`](#history_newton) | VERIFIED in its scope | 1.5e-9; 2.4e-10; 9e-13; 2.9e-12 | internal_oracle, gradient, analytic |
+| [`history_newton`](#history_newton) | NOT VERIFIED | 1.5e-9; 2.4e-10; 9e-13; 2.9e-12 | internal_oracle, gradient, analytic |
 | [`mesh_factorisation`](#mesh_factorisation) | VERIFIED in its scope | 5.4e-13; 5.0e-14; 1.7e-14 | external_solver, internal_oracle |
 | [`chaboche_update`](#chaboche_update) | VERIFIED in its scope | 3.2e-13; 5.6e-9 | external_solver, gradient |
 | [`finite_j2`](#finite_j2) | VERIFIED in its scope | 2.2e-13; 1.1e-12; 3.9e-9; 1.6e-12; 0.4905; 7.0e-12 | analytic, gradient, external_solver, internal_oracle |
@@ -21,7 +21,7 @@ Son onaylı koşu: date 2026-12-28, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`open_hole_strength`](#open_hole_strength) | VERIFIED in its scope | +0.3 %; −1.2 %; 2.1e-14 | experimental, internal_oracle |
 | [`notched_laminate`](#notched_laminate) | VERIFIED in its scope | +7.9; +3.4 %; +0.4 % | experimental, analytic |
 | [`delamination_mixed_mode`](#delamination_mixed_mode) | VERIFIED in its scope | −4.0; 702.63; 5e-4 | analytic |
-| [`laminated_shell`](#laminated_shell) | VERIFIED in its scope | 0.08 %; 682 MPa; 0.1222 in; 0.03 %; 1.1e-8 | analytic, published, external_solver, gradient |
+| [`laminated_shell`](#laminated_shell) | NOT VERIFIED | 0.08 %; 682 MPa; 0.1222 in; 0.03 %; 1.1e-8 | analytic, published, external_solver, gradient |
 | [`stacking_search`](#stacking_search) | VERIFIED in its scope | 242 823.101; 2e-16; 4; 17 | published, internal_oracle |
 | [`delamination_growth`](#delamination_growth) | VERIFIED in its scope | 7e-12; 1.3329; 2.5e-9; 0.96 | analytic, internal_oracle |
 | [`imperfect_panel`](#imperfect_panel) | VERIFIED in its scope | −0.40 %; 0.989; 4.4e-8; +1.7 % | analytic, internal_oracle |
@@ -34,7 +34,7 @@ Son onaylı koşu: date 2026-12-28, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`mass_and_axes`](#mass_and_axes) | VERIFIED in its scope | 1.1e-15; 1.3e-11; 3.9e-15; 6.1e-9 | analytic, internal_oracle, gradient |
 | [`free_rotation`](#free_rotation) | VERIFIED in its scope | 4.3e-10; 5e-15; 4.9e-14 | external_solver, analytic |
 | [`momentum_of_flexible_bodies`](#momentum_of_flexible_bodies) | VERIFIED in its scope | 1.6e-14; −0.095 %; 8.6e-14; −0.018 % | analytic, internal_oracle |
-| [`counted_modes`](#counted_modes) | VERIFIED in its scope | no wrong count; 0.21; 0.007 % | external_solver, published |
+| [`counted_modes`](#counted_modes) | NOT VERIFIED | no wrong count; 0.21; 0.007 % | external_solver, published |
 | [`largest_response_of_a_band`](#largest_response_of_a_band) | VERIFIED in its scope | 9.8e-7; 96 %; 3.7e-15 | analytic, internal_oracle |
 | [`design_for_a_band`](#design_for_a_band) | VERIFIED in its scope | 1.5e-9; 0.232; 0.22 | gradient, internal_oracle |
 | [`linear_transients`](#linear_transients) | VERIFIED in its scope | 3.3e-15; 1.9e-15; 7.7e-15 | analytic |
@@ -47,7 +47,7 @@ Son onaylı koşu: date 2026-12-28, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`cells_designed_where_the_gap_is_narrowest`](#cells_designed_where_the_gap_is_narrowest) | VERIFIED in its scope | 1.6e-5; 3.9 %; 0.0295 | gradient, internal_oracle |
 | [`response_of_a_part`](#response_of_a_part) | VERIFIED in its scope | 3.99; 52 of 52; 1.9 %; 1.8 %; 11 % | analytic, internal_oracle |
 | [`imperfection_sensitivity`](#imperfection_sensitivity) | VERIFIED in its scope | 9.4e-7; 1.00003; 9.2e-9; 6.6e-4 | analytic, gradient, internal_oracle |
-| [`part_analysis`](#part_analysis) | VERIFIED in its scope | 1e-5; 5.6e-8; 6e-14; 1e-9; 0.96 | external_solver, analytic, internal_oracle |
+| [`part_analysis`](#part_analysis) | NOT VERIFIED | 1e-5; 5.6e-8; 6e-14; 1e-9; 0.96 | external_solver, analytic, internal_oracle |
 | [`estimated_error`](#estimated_error) | VERIFIED in its scope | 0.97; 1.0; 2.997 | analytic |
 | [`error_of_a_goal`](#error_of_a_goal) | VERIFIED in its scope | 0.80; 1.14; 0.098 | analytic, internal_oracle |
 | [`error_beyond_yield`](#error_beyond_yield) | VERIFIED in its scope | 0.91; 0.75; 3.96 | analytic, internal_oracle |
@@ -61,9 +61,9 @@ Son onaylı koşu: date 2026-12-28, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`declared_derivatives`](#declared_derivatives) | VERIFIED in its scope | 1e-11; 8e-10; 2.3e-10; 1e-13 | analytic, gradient, external_solver, internal_oracle |
 | [`optimum_and_its_bound`](#optimum_and_its_bound) | VERIFIED in its scope | 1.8e-11; 1e-4; 4.1e-5; 0.210 | analytic, internal_oracle |
 | [`design_for_a_failure_probability`](#design_for_a_failure_probability) | VERIFIED in its scope | 1e-15; 1.7; 1e-6; 95 | analytic, gradient |
-| [`outline_and_sections_as_a_design`](#outline_and_sections_as_a_design) | VERIFIED in its scope | 4e-12; 1.997; 9.2e-5; 1e-10; 1e-10 | analytic, gradient, external_solver |
+| [`outline_and_sections_as_a_design`](#outline_and_sections_as_a_design) | NOT VERIFIED | 4e-12; 1.997; 9.2e-5; 1e-10; 1e-10 | analytic, gradient, external_solver |
 | [`part_of_a_design`](#part_of_a_design) | VERIFIED in its scope | 1.9e-5; 2.8e-13; 3.0e-7; 0.26 | analytic, external_solver, internal_oracle |
-| [`heated_laminates`](#heated_laminates) | VERIFIED in its scope | 6e-11; 0.97; 3e-11; 0.65 | analytic, gradient, internal_oracle |
+| [`heated_laminates`](#heated_laminates) | NOT VERIFIED | 6e-11; 0.97; 3e-11; 0.65 | analytic, gradient, internal_oracle |
 | [`limit_states_of_a_design`](#limit_states_of_a_design) | VERIFIED in its scope | 0.12; 0.10; 1.4e-6; 5.6e-16 | analytic, external_solver, gradient, internal_oracle |
 | [`wings_as_a_design`](#wings_as_a_design) | VERIFIED in its scope | 2.5e-11; 0.26; 3.2e-11; 2.7e-13 | analytic, external_solver, gradient, internal_oracle |
 | [`sound_as_a_limit`](#sound_as_a_limit) | VERIFIED in its scope | 2.6e-6; 0.13; 4.3e-9; 2.0e-11 | analytic, external_solver, gradient, internal_oracle |
@@ -83,10 +83,10 @@ Son onaylı koşu: date 2026-12-28, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`vibration_of_parts`](#vibration_of_parts) | VERIFIED in its scope | 7e-5; 0.77; 2e-6; 0.98 | external_solver, analytic, internal_oracle |
 | [`effective_cells`](#effective_cells) | VERIFIED in its scope | 1.0e-13; 6.5e-14; 2.000006; 5e-14 | analytic, internal_oracle |
 | [`numbers_that_scatter`](#numbers_that_scatter) | VERIFIED in its scope | 0.1238; 5.2; 39 | analytic, internal_oracle |
-| [`order_and_budget`](#order_and_budget) | VERIFIED in its scope | 0.991; 1.091; 0.041 | analytic, published |
+| [`order_and_budget`](#order_and_budget) | NOT VERIFIED | 0.991; 1.091; 0.041 | analytic, published |
 | [`parts_that_touch`](#parts_that_touch) | VERIFIED in its scope | 0.43; 1.29; 1.8e-7; 0.641; 7.5e-4; 2.1e-8 | analytic, external_solver, internal_oracle |
 | [`bolts_keep_their_length`](#bolts_keep_their_length) | VERIFIED in its scope | 4.2e-7; 5.0e-8; 104.9 | analytic, external_solver |
-| [`parts_reduced_one_by_one`](#parts_reduced_one_by_one) | VERIFIED in its scope | 0.093; 1.4; 3.8e-4 | analytic, internal_oracle |
+| [`parts_reduced_one_by_one`](#parts_reduced_one_by_one) | NOT VERIFIED | 0.093; 1.4; 3.8e-4 | analytic, internal_oracle |
 | [`interface_transfer`](#interface_transfer) | VERIFIED in its scope | 2.97; 4e-15; 3e-13 | analytic, internal_oracle |
 | [`walls_that_turn_far`](#walls_that_turn_far) | VERIFIED in its scope | 0.9987; 1.17; 0.14; 1.1547 | published, external_solver, analytic |
 | [`stresses_before_the_loads`](#stresses_before_the_loads) | VERIFIED in its scope | 1.5e-8; 224.3 | analytic, external_solver |
@@ -102,8 +102,8 @@ Son onaylı koşu: date 2026-12-28, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`heat_in_time`](#heat_in_time) | VERIFIED in its scope | 8.8e-8; 0.27; 1.99; 0.13; 4.4e-16; 0.16 | analytic, internal_oracle, external_solver |
 | [`thermal_stress`](#thermal_stress) | VERIFIED in its scope | 8.3e-13; 0.34; 0.30; 0.016; 2.00 | analytic, external_solver |
 | [`part_life`](#part_life) | VERIFIED in its scope | 0; 0; 2.3e-13; 5747; 5.6e-6; 0.9895 | external_solver, internal_oracle, analytic |
-| [`cad_meshes`](#cad_meshes) | VERIFIED in its scope | 1.2e-4; 0.98; 0.166 | analytic, internal_oracle |
-| [`nearly_incompressible`](#nearly_incompressible) | VERIFIED in its scope | 2.2e-14; 0.62; 0.301; 2.1e-15; 0.76 | external_solver, analytic, gradient, internal_oracle |
+| [`cad_meshes`](#cad_meshes) | NOT VERIFIED | 1.2e-4; 0.98; 0.166 | analytic, internal_oracle |
+| [`nearly_incompressible`](#nearly_incompressible) | NOT VERIFIED | 2.2e-14; 0.62; 0.301; 2.1e-15; 0.76 | external_solver, analytic, gradient, internal_oracle |
 
 ## mesh_elements
 
@@ -208,7 +208,7 @@ Sharp corners of a part, where no stress is finite, are found from its cells, an
 
 The step of the nonlinear history solver reaches equilibrium with a consistent tangent, and the state it finds does not depend on the start of the iteration.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.kernels is not the code of the confirmed run
 
 - **Denklem:** r(u) = f_int(u, state) - f = 0, K = dr/du; correction K du = -r with a line search on the residual (`docs/foundations/prereg/SE3_history_newton.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -400,7 +400,7 @@ With the toughness of the present mode ratio, a cohesive layer follows fracture 
 
 The layered shell converges to the closed forms of laminated plates, gives the stresses of published benchmarks, and has the frequencies and buckling loads of another team's element.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.laminated_shell is not the code of the confirmed run; toporlogy.core.laminate_section is not the code of the confirmed run
 
 - **Denklem:** first-order shear theory; transverse shear strain interpolated from the middles of the edges; stresses between the plies from equilibrium, shear stiffness from their energy (`docs/foundations/prereg/SD1_laminated_shell.md`)
 - **Kaynak:** Y. Ko, P.-S. Lee, K.-J. Bathe (2017), abstract only: membrane strains of distorted elements; N. J. Pagano (1970), not read: values quoted by others; P. Krysl (2022), read: limits of the classic shell problems
@@ -656,7 +656,7 @@ A meshed body has the mass, momentum and angular momentum of the continuum, its 
 
 No natural mode below a frequency is missed, repeated ones included, and every computed eigenvalue comes with a bound that holds.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.solvers.eigen_count is not the code of the confirmed run
 
 - **Denklem:** number of negative pivots of K - s M = number of eigenvalues below s; |lambda - theta| <= rho^2/(g - rho) (`docs/foundations/prereg/DY4_eigen_count.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -910,7 +910,7 @@ What an elastic structure carries beyond its critical load and with an imperfect
 
 A part on a general mesh, with supports, ties between meshes that do not fit, weight, pressure and temperature, has the displacements and reactions of another finite element code on the same mesh.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.files is not the code of the confirmed run
 
 - **Denklem:** K u = f with C u = d; tie: integral(m (u_a - u_b)) = 0 for dual multipliers m; f from faces, volume and D alpha dT (`docs/foundations/prereg/GA4_boundary_conditions.md`)
 - **Kaynak:** B. I. Wohlmuth (2000), not read
@@ -1184,7 +1184,7 @@ A design can be asked to miss a limit with a given probability at most; the retu
 
 The outline of a part and the sizes of the sections of a frame can be designed; the derivatives are those of the discrete problem, and a design with folded cells is refused.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.frame is not the code of the confirmed run
 
 - **Denklem:** X(p) = X0 + sum p_i V_i (`docs/foundations/prereg/FD_O02_shape_and_sizes.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1225,7 +1225,7 @@ The part that a design by densities on a general mesh stands for is cut out of t
 
 A laminated shell between supports that do not give way vibrates under the membrane forces of its heat and its loads; the frequencies fall to zero where it buckles, and they have derivatives by the angles and thicknesses of the plies.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.laminated_shell is not the code of the confirmed run
 
 - **Denklem:** (K + K_g(N)) phi = w^2 M phi, N = [A B] e(u) - N_T dT (`docs/foundations/prereg/FD_L06_heated_laminates.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1619,7 +1619,7 @@ Scatter that is stated for the numbers of a file, or read from a table of specim
 
 Three meshes or more whose cells are divided show the order of convergence of a number, and the interval of the grid convergence index holds the true value; where they show no order the error stays unknown.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.core.error_budget is not the code of the confirmed run
 
 - **Denklem:** (f3 - f2)/(f2 - f1) = r21^p (r32^p - 1)/(r21^p - 1); u = 1.25 |f2 - f1|/(r21^p - 1) (`docs/foundations/prereg/FD_V05_error_budget.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1679,7 +1679,7 @@ A bolt tightened by a force keeps its length, not its force, under all other loa
 
 Parts are reduced one by one and joined; every natural frequency of the whole lies between two bounds that need the small matrices only.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.component_modes is not the code of the confirmed run
 
 - **Denklem:** nu_k <= lambda_k <= theta_k; nu_k of (K_V, M_V + theta_k l_c/(l_c - theta_k) R), R = C K_W^-1 C^T (`docs/foundations/prereg/FD_D02_component_modes.md`)
 - **Kaynak:** R. R. Craig, M. C. C. Bampton (1968), not read; R. J. Guyan (1965), not read; K. Elssel, H. Voss (2006), abstract only
@@ -1997,7 +1997,7 @@ The damage of a programme of loads in an elastic part is that of its load cases 
 
 The solid of a STEP file is meshed with its volume, its faces, its bodies and its unit, or not at all; cells whose size changes from place to place reach the same estimated error with a sixth of the unknowns.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.cad is not the code of the confirmed run; toporlogy.fem.mesh.cad_worker is not the code of the confirmed run
 
 - **Denklem:** V_mesh = V, A_mesh(face) = A(face) within 2 % (`docs/foundations/prereg/FD_C05_cad_meshes.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -2016,7 +2016,7 @@ The solid of a STEP file is meshed with its volume, its faces, its bodies and it
 
 Cells whose change of volume is replaced by its projection on a constant (Q4, H8) or a linear function (Q9, T7, T11) stay as accurate when the material hardly changes its volume, at small and at large strains.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.kernels is not the code of the confirmed run
 
 - **Denklem:** Theta = projection of det F in each cell; W(F_bar) with F_bar = (Theta / det F)^(1/3) F; forces and tangent derived from that energy (`docs/foundations/prereg/FD_M03_rubber.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı

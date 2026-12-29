@@ -5,8 +5,8 @@ from copy import deepcopy
 
 import numpy as np
 
-from toporlogy.exchange.model import (Axes, Block, EngineeringModel, Equation, Held, Layer, Load, Material, Nodes, Rigid,
-                                      Section, Side, Step, Tie, Units)
+from toporlogy.exchange.model import (Axes, CellBlock, EngineeringModel, Equation, Held, PlyData, LoadData, Material, Nodes, Rigid,
+                                      SectionData, SideSet, Step, Tie, Units)
 from toporlogy.fem.mesh.blocks import BlockMesh, transition
 from toporlogy.fem.mesh.mesh import Mesh
 
@@ -60,7 +60,7 @@ def solid(kind: str, asked: str = "", material: Material = STEEL, axes: Axes | N
     for k, c in m.cells.items():
         ids = np.arange(first, first + len(c))
         first += len(c)
-        blocks.append(Block(k, ids, 10 * c + 10, asked if k == kind else ""))
+        blocks.append(CellBlock(k, ids, 10 * c + 10, asked if k == kind else ""))
         sets[k] = ids
         if k in top:
             side[0].extend(ids[top[k][:, 0]].tolist())
@@ -70,13 +70,13 @@ def solid(kind: str, asked: str = "", material: Material = STEEL, axes: Axes | N
     held = Held(np.repeat(a, 3), np.tile([0, 1, 2], len(a)), np.zeros(3 * len(a)))
     force = np.zeros((len(b), 6))
     force[:, 1], force[:, 2] = 3.0, -5.0
-    loads = [Load("pressure", elements=side[0], sides=side[1], values=np.full(len(side[0]), 0.7)),
-             Load("force", b, values=force), Load("gravity", values=np.array([[0.0, 0.0, -9.81e6]])),
-             Load("spin", values=np.array([[4e4, -30.0, 5.0, 4.0, 0.0, 0.0, 1.0]]))]
+    loads = [LoadData("pressure", elements=side[0], sides=side[1], values=np.full(len(side[0]), 0.7)),
+             LoadData("force", b, values=force), LoadData("gravity", values=np.array([[0.0, 0.0, -9.81e6]])),
+             LoadData("spin", values=np.array([[4e4, -30.0, 5.0, 4.0, 0.0, 0.0, 1.0]]))]
     return EngineeringModel(
         Nodes(10 * np.arange(m.n_nodes) + 10, m.points), blocks, f"block of {kind}", units=deepcopy(UNITS),
         element_sets=sets, axes={} if axes is None else {"own": axes}, materials={"the material": deepcopy(material)},
-        sections=[Section("solid", k, "the material", axes="" if axes is None else "own") for k in sets],
+        sections=[SectionData("solid", k, "the material", axes="" if axes is None else "own") for k in sets],
         steps=[Step("bent", "static", [held], loads), Step("swings", "modes", [held], count=5)])
 
 
@@ -111,15 +111,15 @@ def flat(kind: str, role: str = "shell", asked: str = "", n: int = 12, layers: b
     held = Held(np.repeat(a, k), np.tile(np.arange(k), len(a)), np.zeros(k * len(a)))
     force = np.zeros((len(b), 6))
     force[:, 2 if role == "shell" else 1] = 2.0 / len(b)
-    loads = [Load("force", b, values=force)]
+    loads = [LoadData("force", b, values=force)]
     if role == "shell":
-        loads.append(Load("pressure", elements=ids, sides=np.ones(len(ids)), values=np.full(len(ids), 1e-3)))
-        s = Section("shell", "plate", "" if layers else "steel", 0.0 if layers else 2.0, axes="ply" if layers else "", layers=[
-            Layer("fibres", 0.5, 0.0), Layer("fibres", 0.5, 90.0), Layer("fibres", 0.5, 45.0)] if layers else [])
+        loads.append(LoadData("pressure", elements=ids, sides=np.ones(len(ids)), values=np.full(len(ids), 1e-3)))
+        s = SectionData("shell", "plate", "" if layers else "steel", 0.0 if layers else 2.0, axes="ply" if layers else "", layers=[
+            PlyData("fibres", 0.5, 0.0), PlyData("fibres", 0.5, 90.0), PlyData("fibres", 0.5, 45.0)] if layers else [])
     else:
-        s = Section(role, "plate", "steel", 3.0)
+        s = SectionData(role, "plate", "steel", 3.0)
     steps = [Step("bent", "static", [held], loads)] + ([Step("swings", "modes", [held], count=4)] if role == "shell" else [])
-    return EngineeringModel(Nodes(np.arange(1, m.n_nodes + 1), m.points), [Block(kind, ids, c + 1, asked)], f"plate of {kind}",
+    return EngineeringModel(Nodes(np.arange(1, m.n_nodes + 1), m.points), [CellBlock(kind, ids, c + 1, asked)], f"plate of {kind}",
                             units=deepcopy(UNITS), element_sets={"plate": ids}, axes={"ply": Axes()} if layers else {},
                             materials={"fibres": deepcopy(FIBRES)} if layers else {"steel": deepcopy(STEEL)}, sections=[s], steps=steps)
 
@@ -138,9 +138,9 @@ def frame(kind: str = "L2", shape: str = "rectangle", values: dict[str, float] |
     tip = int(np.argmax(X[:, 1])) + 1
     held = Held(np.ones(6), np.arange(6), np.zeros(6))
     return EngineeringModel(
-        Nodes(np.arange(1, len(X) + 1), X), [Block(kind, ids, C + 1)], "bent beam", units=deepcopy(UNITS), element_sets={"beam": ids},
-        materials={"steel": deepcopy(STEEL)}, sections=[Section("beam", "beam", "steel", values=v, shape=shape, up=[0.0, 0.0, 1.0])],
-        steps=[Step("bent", "static", [held], [Load("force", [tip], values=[[3.0, 0.0, -10.0, 0.0, 0.0, 0.0]])]),
+        Nodes(np.arange(1, len(X) + 1), X), [CellBlock(kind, ids, C + 1)], "bent beam", units=deepcopy(UNITS), element_sets={"beam": ids},
+        materials={"steel": deepcopy(STEEL)}, sections=[SectionData("beam", "beam", "steel", values=v, shape=shape, up=[0.0, 0.0, 1.0])],
+        steps=[Step("bent", "static", [held], [LoadData("force", [tip], values=[[3.0, 0.0, -10.0, 0.0, 0.0, 0.0]])]),
                Step("swings", "modes", [held], count=4)])
 
 
@@ -150,19 +150,19 @@ def everything() -> EngineeringModel:
     n = m.nodes.ids
     m.name, m.source, m.geometry = "all", {"file": "x"}, {"file": "part.step", "sha256": "0" * 64}
     m.node_sets = {"some": n[:4], "none": np.zeros(0, np.int64)}
-    m.surfaces = {"a": Side([1, 2], [0, 1]), "b": Side(nodes=n[:3])}
+    m.surfaces = {"a": SideSet([1, 2], [0, 1]), "b": SideSet(nodes=n[:3])}
     m.axes = {"round": Axes("cylindrical", [1.0, 2.0, 3.0]), "turned": Axes(angle=30.0, about=1)}
     m.node_axes = {"round": n[-3:]}
-    m.blocks.append(Block("V1", [100], [[n[5]]]))
+    m.blocks.append(CellBlock("V1", [100], [[n[5]]]))
     m.element_sets["point"] = np.array([100])
-    m.sections.append(Section("mass", "point", values={"m": 0.5}))
+    m.sections.append(SectionData("mass", "point", values={"m": 0.5}))
     m.materials["warm"] = Material(values={"E": 1.0, "nu": 0.1}, tables={"elastic": np.array([[0.0, 1.0, 0.1], [9.0, 2.0, 0.2]])},
                                    beyond={"PLASTIC": ["", "250., 0."]})
     m.equations = [Equation(n[:2], [0, 0], [1.0, -1.0], 0.25)]
     m.rigid = [Rigid(int(n[0]), n[1:3], (0, 1, 2)), Rigid(int(n[4]), n[5:8], kind="mean", weights=[1.0, 2.0, 1.0])]
     m.ties = [Tie("a", "b", 0.1)]
     m.histories = {"ramp": [(0.0, 0.0), (1.0, 1.0)]}
-    m.warmth = [Load("temperature", n[:2], values=[20.0, 21.0])]
+    m.warmth = [LoadData("temperature", n[:2], values=[20.0, 21.0])]
     m.steps[0].loads[0].history = "ramp"
     m.steps[0].settings = {"CONTROLS": ["PARAMETERS=TIME INCREMENTATION", "4, 8"]}
     return m

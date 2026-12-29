@@ -14,8 +14,8 @@ from _exchange_models import FIBRES, STEEL, everything, flat, frame, solid
 
 from toporlogy.exchange import model as em
 from toporlogy.exchange.abaqus import ELEMENTS, WORDS, InputFileError, read_inp, write_inp
-from toporlogy.exchange.model import Axes, Block, EngineeringModel, Load, ModelMistake, Side, differences, load_model
-from toporlogy.exchange.solving import NotTakenIn, answer, structure_of
+from toporlogy.exchange.model import Axes, CellBlock, EngineeringModel, LoadData, ModelMistake, SideSet, differences, load_model
+from toporlogy.exchange.solving import NotTakenIn, solve_step, structure_of
 
 
 # ------------------------------------------------------------------------------------------------- EM1, EM2 the model
@@ -36,7 +36,7 @@ def test_em1_every_field_has_a_meaning():
         for f in dataclasses.fields(c):
             assert f"{c.__name__}.{f.name}" in names and len(f.metadata["meaning"]) >= 4, (c, f.name)
     unit = {n: u for n, _, u in em.meanings()}
-    for n in ("Nodes.points", "Material.density", "Material.expansion", "Section.thickness", "Load.values", "Held.values",
+    for n in ("Nodes.points", "Material.density", "Material.expansion", "SectionData.thickness", "LoadData.values", "Held.values",
               "Tie.reach", "Step.time", "Step.lowest", "Equation.value"):
         assert unit[n], n
 
@@ -127,7 +127,7 @@ def test_in1_in2_solids(name, tmp_path):
     m = solid(ELEMENTS[name][0], name)
     _, path = round_trip(m, tmp_path)
     c = solved_by_calculix(path)
-    a, f = answer(m, step=0, like="calculix"), answer(m, step=1, like="calculix")
+    a, f = solve_step(m, step=0, like="calculix"), solve_step(m, step=1, like="calculix")
     d = against(a.shape, c.U[0]), float(np.abs(f.frequencies / c.frequencies[0][:5] - 1.0).max())
     print(f"IN2 {name}: displacements {d[0]:.1e}, frequencies {d[1]:.1e}")
     assert d[0] <= 2e-6 and d[1] <= 1e-4
@@ -139,7 +139,7 @@ def test_in1_in2_fibres_in_their_own_directions(axes, tmp_path):
     q, path = round_trip(m, tmp_path)
     if axes is TURNED:                                           # CalculiX turns the axes at every point of a cell, we in its middle
         c = solved_by_calculix(path)
-        d = against(answer(m, step=0, like="calculix").shape, c.U[0])
+        d = against(solve_step(m, step=0, like="calculix").shape, c.U[0])
         print(f"IN2 fibres: {d:.1e}")
         assert d <= 2e-6
     assert differences(m, q, 1e-12, ("source", "name", "units", "element_sets", "axes", "node_sets", "blocks", "steps",
@@ -152,14 +152,14 @@ def test_in1_in2_conditions_in_turned_axes_and_warmth(tmp_path):
     end = X[:, 0] > 40.0 - 1e-9
     m.axes["tilted"] = TURNED
     m.node_axes = {"tilted": n[end]}
-    m.warmth = [Load("temperature", n, values=np.full(len(n), 20.0))]
+    m.warmth = [LoadData("temperature", n, values=np.full(len(n), 20.0))]
     s = m.steps[0]
     s.held.append(em.Held(n[end], np.zeros(int(end.sum())), np.full(int(end.sum()), 0.01)))        # along the tilted x
-    s.loads = [Load("temperature", n, values=20.0 + 2.0 * X[:, 0] - X[:, 2])]
+    s.loads = [LoadData("temperature", n, values=20.0 + 2.0 * X[:, 0] - X[:, 2])]
     m.steps.pop()
     _, path = round_trip(m, tmp_path)
     c = solved_by_calculix(path)
-    d = against(answer(m, step=0, like="calculix").shape, c.U[0])
+    d = against(solve_step(m, step=0, like="calculix").shape, c.U[0])
     print(f"IN2 warmth, tilted: {d:.1e}")
     assert d <= 2e-6
 
@@ -168,7 +168,7 @@ def test_in1_in2_conditions_in_turned_axes_and_warmth(tmp_path):
 def test_in1_in2_plane_strain(name, tmp_path):
     m = flat(ELEMENTS[name][0], "plane strain", name, 6)
     _, path = round_trip(m, tmp_path)
-    d = against(answer(m, step=0, like="calculix").shape, solved_by_calculix(path).U[0])
+    d = against(solve_step(m, step=0, like="calculix").shape, solved_by_calculix(path).U[0])
     print(f"IN2 {name}: {d:.1e}")
     assert d <= 2e-6
 
@@ -186,8 +186,8 @@ def test_in1_in3_shells(name, n, bow, tmp_path):
     m = flat(ELEMENTS[name][0], "shell", name, n, bow=bow)
     _, path = round_trip(m, tmp_path)
     c = solved_by_calculix(path)
-    d = against(answer(m, step=0).shape, c.U[0])
-    f = float(np.abs(answer(m, step=1).frequencies / c.frequencies[0][:4] - 1.0).max())
+    d = against(solve_step(m, step=0).shape, c.U[0])
+    f = float(np.abs(solve_step(m, step=1).frequencies / c.frequencies[0][:4] - 1.0).max())
     print(f"IN3 {name} bow {bow}: displacements {d:.1e}, frequencies {f:.1e}")
     assert d <= 0.02 and f <= 0.02
 
@@ -198,8 +198,8 @@ def test_in3_the_triangle_against_the_better_shell(tmp_path):
     write_inp(tmp_path / "m.inp", fine)
     c = solved_by_calculix(tmp_path / "m.inp")
     tip = float(np.abs(c.U[0][:, 3]).max())
-    d = np.abs(answer(m, step=0).shape.u[:, 2]).max() / tip - 1.0
-    f = np.abs(answer(m, step=1).frequencies / c.frequencies[0][:4] - 1.0).max()
+    d = np.abs(solve_step(m, step=0).shape.u[:, 2]).max() / tip - 1.0
+    f = np.abs(solve_step(m, step=1).frequencies / c.frequencies[0][:4] - 1.0).max()
     print(f"IN3 T3 here, S8R there: {d:+.1e}, frequencies {f:.1e}")
     assert abs(d) <= 0.02 and f <= 0.02
 
@@ -209,7 +209,7 @@ def test_in1_in3_layers(tmp_path):
     _, path = round_trip(m, tmp_path, "abaqus")
     said = write_inp(path, m)
     assert [f.level for f in said] == ["approximate"]
-    d = against(answer(m, step=0).shape, solved_by_calculix(path).U[0])
+    d = against(solve_step(m, step=0).shape, solved_by_calculix(path).U[0])
     print(f"IN3 layers: {d:.1e}")
     assert d <= 0.02
 
@@ -226,7 +226,7 @@ _TWISTED = pytest.mark.xfail(strict=True, reason=(
 def test_in1_in3_beams(kind, shape, values, tmp_path):
     m = frame(kind, shape, values)
     _, path = round_trip(m, tmp_path)
-    d = against(answer(m, step=0).shape, solved_by_calculix(path).U[0])
+    d = against(solve_step(m, step=0).shape, solved_by_calculix(path).U[0])
     print(f"IN3 {kind} {shape}: {d:.1e}")
     assert d <= 0.02
 
@@ -240,7 +240,7 @@ def test_in3_the_bent_beam_by_formula(shape, values):
     want = F * (a ** 3 + b ** 3) / (3.0 * E * q.Iz) + F * b ** 2 * a / (G * q.J) + F * (a + b) / (G * q.A * q.ky)
     for kind in ("L2", "L3"):
         m = frame(kind, shape, values)
-        assert -answer(m, step=0).shape.u[:, 2].min() == pytest.approx(want, rel=1e-9)
+        assert -solve_step(m, step=0).shape.u[:, 2].min() == pytest.approx(want, rel=1e-9)
 
 
 def test_in1_beams_by_numbers_for_abaqus(tmp_path):
@@ -301,11 +301,11 @@ def test_in4_every_word_is_in_the_report(tmp_path):
     d = json.loads(said.save(tmp_path / "said.json").read_text())
     assert d["worst"] == "unknown" and {f["word"] for f in d["findings"]} == said.words()
     with pytest.raises(NotTakenIn) as e:
-        answer(m, said)
+        solve_step(m, said)
     assert {f.word for f in e.value.findings} == {"*FLUX CAPACITOR", "*PLASTIC", "*STEP, NLGEOM", "*ELEMENT, TYPE=C3D8P"}
     with pytest.raises(NotTakenIn):
-        answer(m, said, accept=("PLASTIC", "STEP, NLGEOM", "ELEMENT"))
-    a = answer(m, said, accept=("PLASTIC", "STEP, NLGEOM", "ELEMENT", "*FLUX CAPACITOR"))
+        solve_step(m, said, accept=("PLASTIC", "STEP, NLGEOM", "ELEMENT"))
+    a = solve_step(m, said, accept=("PLASTIC", "STEP, NLGEOM", "ELEMENT", "*FLUX CAPACITOR"))
     assert a.shape.at([7])[0, 2] > 0.0
     assert m.materials["M"].beyond["PLASTIC"] == ["", "1., 0.", "2., .1"]
     write_inp(tmp_path / "y.inp", m)
@@ -339,12 +339,12 @@ def test_in5_springs_masses_amplitudes_and_steps(tmp_path):
         "1, 2, 3", "2, 2, 3", "3, 2, 3", "*STEP", "*STATIC", "1., 1.", "*CLOAD, AMPLITUDE=A", "3, 1, 6.", "*END STEP",
         "*STEP", "*STATIC", "*CLOAD, OP=NEW", "2, 1, 4.", "*BOUNDARY, OP=NEW", "1, 1, 3", "2, 2, 3", "3, 2, 3", "3, 1, 1, .5",
         "*END STEP", "*STEP", "*FREQUENCY", "1", "*BOUNDARY, OP=NEW", "1, 2, 3", "2, 2, 3", "3, 2, 3", "*END STEP"))
-    a = answer(m, said, 0).shape.at([1, 2, 3])[:, 0]                                  # the amplitude is 1/2 at t = 1
+    a = solve_step(m, said, 0).shape.at([1, 2, 3])[:, 0]                                  # the amplitude is 1/2 at t = 1
     assert a == pytest.approx([3 / 4, 3 / 4 + 3 / 8, 3 / 4 + 6 / 8], rel=1e-12)
-    b = answer(m, said, 1).shape.at([1, 2, 3])[:, 0]
+    b = solve_step(m, said, 1).shape.at([1, 2, 3])[:, 0]
     assert b == pytest.approx([0.0, 0.5 * (0.5 + 4.0 / 8.0), 0.5], rel=1e-12)
     k = 1.0 / (1 / 4 + 2 / 8)
-    assert answer(m, said, 2).frequencies[0] == pytest.approx(np.sqrt(k / 2.0) / 2.0 / np.pi, rel=1e-9)
+    assert solve_step(m, said, 2).frequencies[0] == pytest.approx(np.sqrt(k / 2.0) / 2.0 / np.pi, rel=1e-9)
 
 
 def test_in5_rigid_body_with_a_turning_node(tmp_path):
@@ -358,7 +358,7 @@ def test_in5_rigid_body_with_a_turning_node(tmp_path):
         "*SPRING, ELSET=X", "1", "3.", "*SPRING, ELSET=Y", "2", "3.", "*SPRING, ELSET=Z", "3", "3.", "*NSET, NSET=R, GENERATE",
         f"1, {n}", "*RIGID BODY, NSET=R, REF NODE=20, ROT NODE=21", "*STEP", "*STATIC", "*CLOAD", "20, 1, 36.", "21, 3, 1.8",
         "21, 1, 0.9", "*END STEP"))
-    a = answer(m, said)
+    a = solve_step(m, said)
     assert a.shape.at([20])[0, :3] == pytest.approx([36.0 / (3 * n), 0, 0], abs=1e-12)
     turn = a.shape.at([21])[0, :3]
     assert turn == pytest.approx([0.9 / (3.0 * n / 2.0), 0.0, 1.8 / (3.0 * n)], abs=1e-12)          # Σ k r², Σ k y²
@@ -375,7 +375,7 @@ def test_in5_mean_motion_with_weights(tmp_path):
                                               f"*SPRING, ELSET=S{c}", f"{c + 1}", "7.")),
         "*ELEMENT, TYPE=DCOUP3D, ELSET=D", "50, 9", "*DISTRIBUTING COUPLING, ELSET=D", *(f"{i + 1}, {v!r}" for i, v in enumerate(
             w.tolist())), "*STEP", "*STATIC", "*CLOAD", "9, 1, 2.", "9, 2, -3.", "9, 3, 1.", "9, 5, 4.", "*END STEP"))
-    u = answer(m, said).shape
+    u = solve_step(m, said).shape
     f = 7.0 * u.at([1, 2, 3, 4])[:, :3]                                                    # the forces in the springs
     F, M = np.array([2.0, -3.0, 1.0]), np.array([0.0, 4.0, 0.0])
     assert f.sum(axis=0) == pytest.approx(F, abs=1e-11)
@@ -407,7 +407,7 @@ def test_in5_tie_of_meshes_that_do_not_match(tmp_path):
         "*MATERIAL, NAME=A", "*ELASTIC", "2000., .25", "*SOLID SECTION, ELSET=E, MATERIAL=A", "*BOUNDARY",
         *(f"{i + 1}, 1" for i in np.flatnonzero(X[:, 0] < 1e-9)), "1, 2, 3", f"{int(np.flatnonzero((X == [0, 10, 0]).all(1))[0]) + 1}, 3",
         "*STEP", "*STATIC", "*CLOAD", *(f"{i + 1}, 1, {v!r}" for i, v in zip(end.tolist(), share.tolist(), strict=True)), "*END STEP"))
-    r = answer(m, said)
+    r = solve_step(m, said)
     s = np.array([r.stress[e] for e in sorted(r.stress)])
     assert np.abs(s - [30.0, 0, 0, 0, 0, 0]).max() <= 1e-6 * 30.0 and r.shape.at([int(end[0]) + 1])[0, 0] == pytest.approx(
         80.0 * 30.0 / 2000.0, rel=1e-6)
@@ -422,12 +422,12 @@ def test_in5_values_that_change_with_the_temperature(tmp_path):
             f"{i}, 1, 2.5" for i in (2, 3, 6, 7)), "*END STEP")
     m, said = inp(tmp_path, text)
     grown = 2.2e-3 * 50.0 - 1.4e-3 * 10.0
-    a = answer(m, said)
+    a = solve_step(m, said)
     assert a.shape.at([7])[0, 0] == pytest.approx(grown + 10.0 / 140.0, rel=1e-12)
     assert a.stress[1] == pytest.approx([10.0, 0, 0, 0, 0, 0], abs=1e-9)
     m.steps[0].loads[0].values[0] = 61.0                                                          # not even any more
     with pytest.raises(NotTakenIn):
-        answer(m, said)
+        solve_step(m, said)
 
 
 # ------------------------------------------------------------------------------------------------- IN6 untrusted files
@@ -485,7 +485,7 @@ def test_in7_models_of_others(tmp_path):
         assert not {u for u in used if u not in got and not any(g.startswith(u) for g in got)}, path.name
         words += len(used)
         try:
-            answers = [answer(m, said, step=i, like="calculix") for i in range(len(m.steps))]
+            answers = [solve_step(m, said, step=i, like="calculix") for i in range(len(m.steps))]
         except (NotTakenIn, ModelMistake):
             continue
         except ValueError as e:
@@ -528,10 +528,10 @@ def test_in1_the_numbers_of_the_file_are_those_of_the_model(tmp_path):
     """No number loses a digit that CalculiX could read."""
     m = solid("T4")
     m.nodes.points += np.random.default_rng(4).normal(size=m.nodes.points.shape) * 1e-3
-    m.surfaces["top"] = Side(m.steps[0].loads[0].elements, m.steps[0].loads[0].sides)
-    m.blocks.append(Block("V1", [9999], [[m.nodes.ids[0]]]))
+    m.surfaces["top"] = SideSet(m.steps[0].loads[0].elements, m.steps[0].loads[0].sides)
+    m.blocks.append(CellBlock("V1", [9999], [[m.nodes.ids[0]]]))
     m.element_sets["one"] = np.array([9999])
-    m.sections.append(em.Section("mass", "one", values={"m": 0.1 + 0.2}))
+    m.sections.append(em.SectionData("mass", "one", values={"m": 0.1 + 0.2}))
     q, _ = round_trip(m, tmp_path)
     assert np.abs(q.nodes.points / m.nodes.points - 1.0)[m.nodes.points != 0].max() <= 1e-13 and q.sections[-1].values["m"] == 0.1 + 0.2
     assert np.array_equal(q.surfaces["top"].sides, m.surfaces["top"].sides) and q.materials["the_material"].values == STEEL.values

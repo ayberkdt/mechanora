@@ -34,10 +34,11 @@ from toporlogy.configuration.units import UnitError, parse_quantity
 from toporlogy.core.digest import digest
 from toporlogy.fem.mesh.cells import cell_kind, cell_kinds, faces
 
-__all__ = ["LOADS", "PROCEDURES", "SCHEMA", "SECTIONS", "SHAPES", "Axes", "Block", "Contact", "EngineeringModel",
+__all__ = ["LOADS", "PROCEDURES", "SCHEMA", "SECTIONS", "SHAPES", "Axes", "CellBlock", "Contact", "EngineeringModel",
            "Equation",
-           "Held", "Layer", "Load", "Material", "Mistake", "ModelMistake", "Nodes", "Result", "Rigid", "Section",
-           "Side", "Step", "Tie", "Units", "differences", "load_model", "meanings"]
+           "Held", "PlyData", "LoadData", "Material", "Mistake", "ModelMistake", "Nodes", "ForeignResult", "Rigid",
+           "SectionData",
+           "SideSet", "Step", "Tie", "Units", "differences", "load_model", "meanings"]
 
 SCHEMA = "1.0"
 SECTIONS = {"solid": (), "plane stress": (), "plane strain": (), "axisymmetric": (), "shell": (), "membrane": (),
@@ -125,7 +126,7 @@ class Nodes(_Data):
 
 
 @dataclass(eq=False)
-class Block(_Data):
+class CellBlock(_Data):
     """Elements of one kind."""
 
     kind: str = _is("kind of cell: V1 (a point), L2, L3, T3, T6, Q4, Q8, Q9, T4, T10, H8, H20, H27, W6, W15, W18, P5, "
@@ -136,7 +137,7 @@ class Block(_Data):
 
 
 @dataclass(eq=False)
-class Side(_Data):
+class SideSet(_Data):
     """A surface: sides of elements, or nodes."""
 
     elements: np.ndarray = _is("numbers of elements, (m,)", factory=_no_ints, of=int)
@@ -240,14 +241,14 @@ class Material(_Data):
 
 
 @dataclass(eq=False)
-class Layer(_Data):
+class PlyData(_Data):
     material: str = _is("name of its material")
     thickness: float = _is("its thickness", "length")
     angle: float = _is("direction 1 from the first axis of the section, about the normal", "degree", default=0.0)
 
 
 @dataclass(eq=False)
-class Section(_Data):
+class SectionData(_Data):
     """What the elements of a set are."""
 
     kind: str = _is(" | ".join(SECTIONS))
@@ -255,7 +256,7 @@ class Section(_Data):
     material: str = _is("name of a material", default="")
     thickness: float = _is("thickness of a shell, a membrane or a plane part", "length", default=0.0)
     offset: float = _is("from the nodes to the middle of the wall, along the normal", "length", default=0.0)
-    layers: list[Layer] = _is("plies from the side 1 to the side 0", factory=list)
+    layers: list[PlyData] = _is("plies from the side 1 to the side 0", factory=list)
     axes: str = _is("name of a coordinate system for the directions of the material", default="")
     values: dict[str, float] = _is(
         "beam: A, Iy = ∫z², Iz = ∫y², Iyz, J, ky, kz (shear areas over A), and shape with its dimensions; bar: A; "
@@ -277,7 +278,7 @@ class Held(_Data):
 
 
 @dataclass(eq=False)
-class Load(_Data):
+class LoadData(_Data):
     """force: ``nodes``, ``values`` (m, 6) force and moment. pressure: ``elements``, ``sides``, ``values`` (m,),
     positive against the side. traction: (m, 3) force per area of a side, per length for an edge of a shell, or for a
     beam with the side 0. gravity: ``elements``, ``values`` (1, 3) acceleration. spin: ``values`` (1, 7): ω², a point of
@@ -361,7 +362,7 @@ class Step(_Data):
     name: str = _is("its name", default="")
     kind: str = _is(" | ".join(PROCEDURES), default="static")
     held: list[Held] = _is("displacements that are given", factory=list)
-    loads: list[Load] = _is("loads", factory=list)
+    loads: list[LoadData] = _is("loads", factory=list)
     count: int = _is("number of modes or of factors", default=0)
     after: str = _is("name of the static step before whose stresses are there already, or empty", default="")
     lowest: float = _is("modes below this frequency are not counted", "1/time", default=0.0)
@@ -372,7 +373,7 @@ class Step(_Data):
 
 
 @dataclass(eq=False)
-class Result(_Data):
+class ForeignResult(_Data):
     """Numbers of a program for one step."""
 
     step: str = _is("name of the step")
@@ -409,28 +410,28 @@ class EngineeringModel(_Data):
     """See the notes of the module."""
 
     nodes: Nodes = _is("the nodes")
-    blocks: list[Block] = _is("the elements", factory=list)
+    blocks: list[CellBlock] = _is("the elements", factory=list)
     name: str = _is("title", default="")
     source: dict[str, str] = _is("file, program, sha256 of the file", factory=dict)
     geometry: dict[str, str] = _is("CAD file that the mesh belongs to, and its sha256", factory=dict)
     units: Units = _is("units of all numbers", factory=Units)
     node_sets: dict[str, np.ndarray] = _is("name and numbers of nodes", factory=dict)
     element_sets: dict[str, np.ndarray] = _is("name and numbers of elements", factory=dict)
-    surfaces: dict[str, Side] = _is("name and sides", factory=dict)
+    surfaces: dict[str, SideSet] = _is("name and sides", factory=dict)
     axes: dict[str, Axes] = _is("coordinate systems", factory=dict)
     node_axes: dict[str, np.ndarray] = _is(
         "name of a coordinate system and the nodes whose conditions, forces and equations are given in it",
         factory=dict)
     materials: dict[str, Material] = _is("materials", factory=dict)
-    sections: list[Section] = _is("what the elements are", factory=list)
+    sections: list[SectionData] = _is("what the elements are", factory=list)
     equations: list[Equation] = _is("linear equations between displacements", factory=list)
     rigid: list[Rigid] = _is("rigid bodies and mean motions", factory=list)
     ties: list[Tie] = _is("glued surfaces", factory=list)
     contacts: list[Contact] = _is("surfaces that may touch", factory=list)
     histories: dict[str, list[tuple[float, float]]] = _is("name, times and factors", "time, 1", factory=dict)
-    warmth: list[Load] = _is("temperatures at the beginning", "temperature", factory=list)
+    warmth: list[LoadData] = _is("temperatures at the beginning", "temperature", factory=list)
     steps: list[Step] = _is("the analyses, one after another", factory=list)
-    results: list[Result] = _is("results that came with the model", factory=list)
+    results: list[ForeignResult] = _is("results that came with the model", factory=list)
 
     # ------------------------------------------------------------------------------------------ finding things
     def rows(self, ids: Any) -> np.ndarray:
@@ -626,7 +627,7 @@ class EngineeringModel(_Data):
                 bad(place, f"element {e} ({k}) has the sides 0 to {n - 1}, not {s}")
                 return
 
-    def _load(self, place: str, w: Load, nodes: np.ndarray, ids: np.ndarray, kind_of: dict[int, str], bad: Any,
+    def _load(self, place: str, w: LoadData, nodes: np.ndarray, ids: np.ndarray, kind_of: dict[int, str], bad: Any,
               known: Any) -> None:
         shape = {"force": (len(w.nodes), 6), "pressure": (len(w.elements),), "traction": (len(w.elements), 3),
                  "gravity": (1, 3), "spin": (1, 7), "temperature": (len(w.nodes),)}
@@ -698,9 +699,11 @@ def _wrong_material(m: Material) -> list[str]:
 
 
 # ------------------------------------------------------------------------------------------------ plain data and back
-_TYPES: dict[str, type] = {c.__name__: c for c in (Units, Nodes, Block, Side, Axes, Material, Layer, Section, Held,
-                                                   Load,
-                                                   Equation, Rigid, Tie, Contact, Step, Result, EngineeringModel)}
+_TYPES: dict[str, type] = {c.__name__: c for c in (Units, Nodes, CellBlock, SideSet, Axes, Material, PlyData,
+                                                   SectionData, Held,
+                                                   LoadData,
+                                                   Equation, Rigid, Tie, Contact, Step, ForeignResult,
+                                                   EngineeringModel)}
 
 
 def _plain(v: Any) -> Any:

@@ -495,11 +495,15 @@
   },
   "G7.2": {
    "title": "Cell sizes from the geometry",
-   "decision": null,
+   "decision": "PARTIAL",
    "levels": {
-    "1": [],
+    "1": [
+     "test_workflow_sizes.py: planted distances; volume, sets and quadratic fields under cutting; layers crossed by straight lines"
+    ],
     "2": [],
-    "3": [],
+    "3": [
+     "test_workflow_sizes.py: energy and stress against a fine solution, unknowns against uniform meshes"
+    ],
     "4": [],
     "5": [],
     "6": []
@@ -605,46 +609,66 @@
   },
   "G9.1": {
    "title": "One description of an engineering model",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
+    "1": [
+     "test_exchange_inp.py: no difference after a round trip; planted mistakes; meanings and units"
+    ],
     "2": [],
-    "3": [],
-    "4": [],
+    "3": [
+     "test_exchange_inp.py: closed forms for rigid bodies, mean motions, springs, masses, ties and steps"
+    ],
+    "4": [
+     "test_exchange_inp.py: the same models in CalculiX"
+    ],
     "5": [],
     "6": []
    }
   },
   "G9.2": {
    "title": "Abaqus and CalculiX input files",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
+    "1": [
+     "test_exchange_inp.py: matrices, loads and conditions after a round trip"
+    ],
     "2": [],
     "3": [],
-    "4": [],
+    "4": [
+     "test_exchange_inp.py: CalculiX on models built here and on foreign files"
+    ],
     "5": [],
     "6": []
    }
   },
   "G9.3": {
    "title": "Nastran bulk data",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_exchange_bdf.py: round trips; closed forms for offsets, bushes and masses"
+    ],
+    "2": [
+     "test_exchange_bdf.py: pyNastran reads and writes the same models"
+    ],
     "3": [],
-    "4": [],
+    "4": [
+     "test_exchange_bdf.py: results of MSC and NX Nastran for 26 files"
+    ],
     "5": [],
     "6": []
    }
   },
   "G9.4": {
    "title": "Results and meshes for other programs",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_exchange_fields.py: fields of a solved model"
+    ],
+    "2": [
+     "test_exchange_fields.py: VTK and meshio read the same numbers"
+    ],
     "3": [],
     "4": [],
     "5": [],

@@ -1,7 +1,7 @@
 """A model of another program as a structure of this library (``docs/foundations/prereg/GP_G9b_input_files.md``).
 
     s = structure_of(model, said, step=0)              # a LinearStructure over all nodes of the file
-    a = answer(model, said, step=0)                    # displacements, forces of the supports, frequencies, stresses
+    a = solve_step(model, said, step=0)                # displacements, forces of the supports, frequencies, stresses
 
 All elements are put into one system over the nodes of the file with their displacements and, where shells, beams,
 springs or rigid bodies have them, their rotations. The parts are those of this library: solids
@@ -19,7 +19,7 @@ end of the step.
   quadratic field in the plane of the wall. Beams with three nodes become two straight ones. They converge to the same
   shells and beams as the elements of the other program and are not equal to them on a given mesh.
 * Rotations about the normal of a shell, and those of a node that has solids only, are no unknowns of the other
-  programs in the same sense; conditions on rotations that do not exist here are left out, and :attr:`Answer.notes`
+  programs in the same sense; conditions on rotations that do not exist here are left out, and :attr:`StepAnswer.notes`
   counts them.
 """
 from __future__ import annotations
@@ -37,11 +37,11 @@ from toporlogy.core.laminate import Laminate, Ply
 from toporlogy.core.laminate_section import LaminateSection
 from toporlogy.core.linear_elastic import ElasticTensor
 from toporlogy.exchange.abaqus import WRITTEN
-from toporlogy.exchange.compatibility import Compatibility, Finding
-from toporlogy.exchange.model import Axes, EngineeringModel, Load, Material, Section, Step
+from toporlogy.exchange.compatibility import Compatibility, WordFinding
+from toporlogy.exchange.model import Axes, EngineeringModel, LoadData, Material, SectionData, Step
 from toporlogy.fem.buckling import largest_inverse_factors
 from toporlogy.fem.frame import Frame
-from toporlogy.fem.frame import Section as BeamSection
+from toporlogy.fem.frame import Section
 from toporlogy.fem.laminated_shell import LaminatedShell
 from toporlogy.fem.mesh.blocks import BlockMesh, BlockModel, FlatModel
 from toporlogy.fem.mesh.cells import cell_kind, faces
@@ -55,7 +55,7 @@ from toporlogy.fem.shell import ShellMesh
 from toporlogy.fem.shell_triangles import SixNodeShell, TriangleShell, smooth_directors
 from toporlogy.fem.structure import ShellStructure, StaticSolution, Unknowns, static_solution
 
-__all__ = ["Answer", "NotTakenIn", "ShapeOfNodes", "answer", "rules_of", "structure_of"]
+__all__ = ["StepAnswer", "NotTakenIn", "ShapeOfNodes", "solve_step", "rules_of", "structure_of"]
 
 _STOP = ("unknown", "unsupported", "decision")
 _SHELLS = ("ShellStructure", "TriangleShell", "SixNodeShell")
@@ -64,14 +64,14 @@ _SHELLS = ("ShellStructure", "TriangleShell", "SixNodeShell")
 class NotTakenIn(ValueError):
     """The model has parts that this package does not calculate; ``findings`` lists them."""
 
-    def __init__(self, findings: Sequence[Finding]) -> None:
+    def __init__(self, findings: Sequence[WordFinding]) -> None:
         self.findings = tuple(findings)
         super().__init__("not calculated: " + "; ".join(map(str, findings[:6])) + (
             f"; and {len(findings) - 6} more" if len(findings) > 6 else "")
             + ". Name the words in `accept` to go on without them")
 
 
-def _stops(said: Compatibility | None, accept: Iterable[str]) -> list[Finding]:
+def _stops(said: Compatibility | None, accept: Iterable[str]) -> list[WordFinding]:
     ok = {a.upper().lstrip("*") for a in accept}
     out = []
     for f in said.of(*_STOP) if said is not None else ():
@@ -124,7 +124,7 @@ class ShapeOfNodes:
 
 
 @dataclass
-class Answer:
+class StepAnswer:
     """``shape``: displacements of a static step; ``held``: force and moment of all supports about the origin;
     ``frequencies`` (Hz) or ``factors`` of buckling with ``modes``; ``stress``: {number of a solid element: (6,)} at its
     middle; ``energy`` ½ uᵀ K u; ``notes``: what was left out."""
@@ -164,18 +164,18 @@ def _ply(m: Material) -> ElasticTensor:
     if m.kind == "orthotropic":
         return ElasticTensor.orthotropic(*(v[k] for k in ("E1", "E2", "E3", "G12", "G13", "G23", "nu12", "nu13",
                                                           "nu23")))
-    raise NotTakenIn([Finding("shell", "unsupported", f"of a {m.kind} material")])
+    raise NotTakenIn([WordFinding("shell", "unsupported", f"of a {m.kind} material")])
 
 
-def _beam(s: Section) -> BeamSection:
+def _beam(s: SectionData) -> Section:
     v = s.values
     if s.shape == "rectangle":
-        return BeamSection.rectangle(v["b"], v["h"])
+        return Section.rectangle(v["b"], v["h"])
     if s.shape in ("tube", "rod"):
-        return BeamSection.tube(v["d"], v.get("t") or None)
+        return Section.tube(v["d"], v.get("t") or None)
     if s.shape == "box":
-        return BeamSection.box(v["b"], v["h"], v["t"])
-    return BeamSection(v["A"], v.get("Iz", 0.0), v.get("Iy", 0.0), v.get("J", 0.0), v.get("Iyz", 0.0),
+        return Section.box(v["b"], v["h"], v["t"])
+    return Section(v["A"], v.get("Iz", 0.0), v.get("Iy", 0.0), v.get("J", 0.0), v.get("Iyz", 0.0),
                        v.get("ky") or 5.0 / 6.0, v.get("kz") or 5.0 / 6.0)
 
 
@@ -237,12 +237,12 @@ class _Whole:
             T = self.warm[1][np.concatenate([self.m.rows(b.nodes[np.isin(b.ids, elements)]).ravel()
                                              for b in self.m.blocks])]
         if np.ptp(T) > 1e-9 * max(float(np.abs(T).max()), 1.0):
-            raise NotTakenIn([Finding("table over temperature", "unsupported",
+            raise NotTakenIn([WordFinding("table over temperature", "unsupported",
                                       f"{name} is not equally warm everywhere")])
         return q.at(float(T.mean()))
 
     # ------------------------------------------------------------------------------------------ the parts
-    def _by_kind(self, kinds: Sequence[str]) -> list[tuple[Section, dict[str, tuple[np.ndarray, np.ndarray, str]]]]:
+    def _by_kind(self, kinds: Sequence[str]) -> list[tuple[SectionData, dict[str, tuple[np.ndarray, np.ndarray, str]]]]:
         """[(section, {name of element: (numbers, rows of nodes, kind of cell)})]."""
         out = []
         for s in self.m.sections:
@@ -260,7 +260,7 @@ class _Whole:
                 out.append((s, got))
         return out
 
-    def _axes(self, s: Section) -> Axes | None:
+    def _axes(self, s: SectionData) -> Axes | None:
         return self.m.axes[s.axes] if s.axes else None
 
     def _build(self) -> None:
@@ -328,7 +328,7 @@ class _Whole:
             part = FlatModel(mesh, _elastic(q, True), s.kind.split()[-1], s.thickness or 1.0, points)
             self._add(part, (6 * used[:, None] + np.arange(2)).ravel(), used, 2)
 
-    def _wall(self, s: Section) -> LaminateSection:
+    def _wall(self, s: SectionData) -> LaminateSection:
         if s.layers:
             plies = [Ply(_ply(self.m.materials[y.material]), y.angle, y.thickness, None,
                          self.m.materials[y.material].density) for y in s.layers]
@@ -341,7 +341,7 @@ class _Whole:
     def _shells(self) -> None:
         got = self._by_kind(("shell",))
         if any(s.kind == "membrane" for s in self.m.sections):
-            raise NotTakenIn([Finding("membrane", "unsupported", "membranes are not calculated")])
+            raise NotTakenIn([WordFinding("membrane", "unsupported", "membranes are not calculated")])
         if not got:
             return
         X, n, more = self.X[0], self.n_nodes, []
@@ -402,11 +402,12 @@ class _Whole:
         sections, materials, of, up, bars = [], [], [], [], []
         members: list[np.ndarray] = []
         for i, (s, table) in enumerate(got):
-            sections.append(BeamSection(s.values["A"]) if s.kind == "bar" else _beam(s))
+            sections.append(Section(s.values["A"]) if s.kind == "bar" else _beam(s))
             materials.append(_elastic(self.material(s.material, self.m.element_sets[s.elements])))
             for name, (e, rows, kind) in table.items():
                 if kind == "L3" and s.kind == "bar":
-                    raise NotTakenIn([Finding(name.split("/")[0], "unsupported", "a bar with a node in its middle")])
+                    raise NotTakenIn([WordFinding(name.split("/")[0], "unsupported",
+                                                  "a bar with a node in its middle")])
                 q = np.stack([rows[:, [0, 2]], rows[:, [2, 1]]], axis=1) if kind == "L3" else rows[:, None]
                 first = sum(len(a) for a in members)
                 members.append(q.reshape(-1, 2))
@@ -581,7 +582,7 @@ class _Whole:
     def _warmth(self, F: np.ndarray) -> None:
         """The strain α(T) (T − T₀) − α(T₁) (T₁ − T₀) from the temperature T₁ at the beginning to T."""
         if self.solids is None or len(self._parts) > 1:
-            raise NotTakenIn([Finding("temperature", "unsupported", "only in solids")])
+            raise NotTakenIn([WordFinding("temperature", "unsupported", "only in solids")])
         assert self.warm is not None
         change, (start, now) = {}, self.warm
         for i, (s, table) in enumerate(self._by_kind(("solid",)), 1):
@@ -591,7 +592,7 @@ class _Whole:
                 on = np.unique(np.concatenate([r.ravel() for _, r, _ in table.values()]))
                 T, T1 = float(now[on].mean()), float(start[on].mean())
                 if np.ptp(start[on]) > 1e-9 * max(abs(T1), 1.0):
-                    raise NotTakenIn([Finding("table over temperature", "unsupported", "uneven at the beginning")])
+                    raise NotTakenIn([WordFinding("table over temperature", "unsupported", "uneven at the beginning")])
                 strain = q.at(T).expansion * (T - q.reference) - q.at(T1).expansion * (T1 - q.reference)
                 self.solids.expand(name, tuple(strain.tolist()))
                 change[name] = np.ones(self.n_nodes)
@@ -600,7 +601,7 @@ class _Whole:
         self._onto(self.solids, self.solids.warmth(change, "t")._cases["t"], F)
         self.solids._cases.clear()
 
-    def _body(self, w: Load, f: float, F: np.ndarray) -> None:
+    def _body(self, w: LoadData, f: float, F: np.ndarray) -> None:
         v = w.values[0]
         if w.kind == "gravity":
             field: Any = f * v
@@ -640,7 +641,7 @@ class _Whole:
             if name == "Frame":                                       # M a, for a field that is linear over an element
                 own = [e in chosen for e, (a, _, _) in self.where.items() if a == "frame"]
                 if any(own) and not all(own):
-                    raise NotTakenIn([Finding(w.kind, "unsupported", "on some of the beams only")])
+                    raise NotTakenIn([WordFinding(w.kind, "unsupported", "on some of the beams only")])
                 M = part.mass() if any(own) else None
             else:
                 kind = {"ShellStructure": "Q4", "TriangleShell": "T3", "SixNodeShell": "T6"}[name]
@@ -652,7 +653,7 @@ class _Whole:
             if M is not None:
                 self._onto(part, np.asarray(M @ at.ravel()[numbers]), F)
 
-    def _surface(self, w: Load, f: float, F: np.ndarray) -> None:
+    def _surface(self, w: LoadData, f: float, F: np.ndarray) -> None:
         solid: dict[str, list[tuple[int, int, float]]] = {}
         X = np.concatenate(self.X)
         for i, (e, side) in enumerate(zip(w.elements.tolist(), w.sides.tolist(), strict=True)):
@@ -703,7 +704,7 @@ class _Whole:
                 part.pressure({self.where[e][1]: np.array([[self.where[e][2], side - 2]])}, f * float(w.values[i]), "p")
                 self._onto(part, part._cases.pop("p"), F)
             else:
-                raise NotTakenIn([Finding(w.kind, "unsupported", f"on side {side} of element {e}")])
+                raise NotTakenIn([WordFinding(w.kind, "unsupported", f"on side {side} of element {e}")])
         if solid:
             assert self.solids is not None
             facets = {k: np.array([[a, b] for a, b, _ in v]) for k, v in solid.items()}
@@ -713,7 +714,7 @@ class _Whole:
             self.solids._cases.clear()
 
     @staticmethod
-    def _quad(P: np.ndarray, q: np.ndarray, w: Load, f: float, i: int, side: int, F: np.ndarray) -> None:
+    def _quad(P: np.ndarray, q: np.ndarray, w: LoadData, f: float, i: int, side: int, F: np.ndarray) -> None:
         g = 1.0 / math.sqrt(3.0)
         for a in (-g, g):
             for b in (-g, g):
@@ -742,7 +743,7 @@ class _Whole:
                 part.nodal.clear()
                 A = part.stiffness_of_tension(self._tension(u))
             else:
-                raise NotTakenIn([Finding("stresses that are there", "unsupported", f"in a {name}")])
+                raise NotTakenIn([WordFinding("stresses that are there", "unsupported", f"in a {name}")])
             A = sp.coo_matrix(A)
             out = out + sp.coo_matrix((A.data, (numbers[A.row], numbers[A.col])), (n, n)).tocsr()
         return sp.csr_matrix(0.5 * (out + out.T))
@@ -871,7 +872,7 @@ class _Whole:
         each node of the slave follows the point of the master next to it."""
         master, X = self._faces_of(t.master), self.X[0]
         if not master:
-            raise NotTakenIn([Finding("tie", "unsupported", f"{t.master} has no faces")])
+            raise NotTakenIn([WordFinding("tie", "unsupported", f"{t.master} has no faces")])
         own = self._faces_of(t.slave)
         a = self.m.surfaces[t.slave]
         slave = self.m.rows(a.nodes) if len(a.nodes) else np.unique(np.concatenate([f.ravel() for f in own.values()]))
@@ -954,8 +955,9 @@ def _at_rest(s: Any, method: str) -> StaticSolution:
     return StaticSolution(s.unknowns(), tuple(names), zero, F, zero.copy(), red, s.fingerprint())
 
 
-def answer(model: EngineeringModel, said: Compatibility | None = None, step: int | str = 0, accept: Iterable[str] = (),
-           like: str = "", method: str = "auto") -> Answer:
+def solve_step(model: EngineeringModel, said: Compatibility | None = None, step: int | str = 0,
+               accept: Iterable[str] = (),
+           like: str = "", method: str = "auto") -> StepAnswer:
     """Solve one step: ``static``, ``modes`` (also with the stresses of a static step before), ``buckling``."""
     s = structure_of(model, said, step, accept, like)
     q = model.step(step)
@@ -966,7 +968,7 @@ def answer(model: EngineeringModel, said: Compatibility | None = None, step: int
         return ShapeOfNodes(ids, a[:, :3].copy(), a[:, 3:].copy())
     if q.kind == "static":
         r = _at_rest(s, method)
-        out = Answer(q.name, q.kind, shape(r.U[:, 0]), r.held(about=np.zeros(3)), shape(r.conditions[:, 0]),
+        out = StepAnswer(q.name, q.kind, shape(r.U[:, 0]), r.held(about=np.zeros(3)), shape(r.conditions[:, 0]),
                      energy=r.energy(), unknowns=len(r.reduction.masters))
         if s.solids is not None:
             u = r.U[:, 0].reshape(-1, 6)[:n, :3].ravel()
@@ -982,7 +984,7 @@ def answer(model: EngineeringModel, said: Compatibility | None = None, step: int
         report = modal_analysis(dynamic, k)
         on = (report.frequency >= (q.lowest or -np.inf)) & (report.frequency <= (q.highest or np.inf))
         on &= np.cumsum(on) <= q.count
-        out = Answer(q.name, q.kind, frequencies=np.asarray(report.frequency)[on], modes=[
+        out = StepAnswer(q.name, q.kind, frequencies=np.asarray(report.frequency)[on], modes=[
             shape(v) for v in np.asarray(report.modes)[:, on].T], unknowns=int(dynamic.K.shape[0]))
     elif q.kind == "buckling" and not q.after:
         r = static_solution(s, method)
@@ -992,10 +994,10 @@ def answer(model: EngineeringModel, said: Compatibility | None = None, step: int
         mu, phi = largest_inverse_factors(K, G, lambda b: np.asarray(fact.solve(b)).reshape(-1),
                                           min(q.count, K.shape[0] - 2))
         on = mu > 1e-12 * max(float(np.abs(mu).max(initial=0.0)), 1e-300)
-        out = Answer(q.name, q.kind, factors=1.0 / mu[on], unknowns=K.shape[0],
+        out = StepAnswer(q.name, q.kind, factors=1.0 / mu[on], unknowns=K.shape[0],
                      modes=[shape(np.asarray(r.reduction.T @ v)) for v in phi[:, on].T])
     else:
-        raise NotTakenIn([Finding(q.kind, "unsupported", "a kind of step that is not calculated here"
+        raise NotTakenIn([WordFinding(q.kind, "unsupported", "a kind of step that is not calculated here"
                                   if not q.after else
                                   "buckling with stresses that are there already")])
     out.notes = tuple(dict.fromkeys(s.notes))

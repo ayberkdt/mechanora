@@ -11,11 +11,11 @@ import pytest
 from _exchange_models import FIBRES, STEEL, bricks, flat, frame, solid
 from _nastran_files import decks, models, old_names, results
 from toporlogy.exchange.bulk_data import KNOWN_ONLY, SILENT_CARDS, BulkDataError, bulk_cards, real_number, real_text
-from toporlogy.exchange.model import (Axes, Block, EngineeringModel, Equation, Held, Layer, Load, Material, Rigid, Section,
+from toporlogy.exchange.model import (Axes, CellBlock, EngineeringModel, Equation, Held, PlyData, LoadData, Material, Rigid, SectionData,
                                       Step, differences)
 from toporlogy.exchange.nastran import CARDS, read_bdf
 from toporlogy.exchange.nastran_write import write_bdf
-from toporlogy.exchange.solving import NotTakenIn, answer, structure_of
+from toporlogy.exchange.solving import NotTakenIn, solve_step, structure_of
 from toporlogy.fem.mesh.cells import cell_kind
 
 TURNED = Axes.through((0.0, 0.0, 0.0), (1.0, 0.4, 0.2), (-0.3, 1.0, 0.1))
@@ -101,7 +101,7 @@ def alike(a: EngineeringModel, b: EngineeringModel, step: int) -> tuple[float, f
         out = max(out, abs(A - B).max() / abs(A).max() if abs(A).max() else abs(B).max())
     F, G = s.loads()[1][:6 * n], t.loads()[1][rows]
     out = max(out, float(np.abs(F - G).max() / np.abs(F).max()) if np.abs(F).max() else float(np.abs(G).max()))
-    x, y = answer(a, step=step), answer(b, step=step)
+    x, y = solve_step(a, step=step), solve_step(b, step=step)
     if x.shape is not None and y.shape is not None:
         u, v = x.shape.at(a.nodes.ids), y.shape.at(a.nodes.ids)
         return out, float(np.abs(u - v)[:, :3].max() / np.abs(u[:, :3]).max())
@@ -151,8 +151,8 @@ def test_nb2_fibres_and_warmth(tmp_path):
     there_and_back(solid("H20", material=FIBRES, axes=TURNED), tmp_path)
     m = solid("T10")
     n = m.nodes.ids
-    m.warmth = [Load("temperature", n, values=np.full(len(n), 20.0))]
-    m.steps[0].loads.append(Load("temperature", n, values=20.0 + m.nodes.points[:, 0]))
+    m.warmth = [LoadData("temperature", n, values=np.full(len(n), 20.0))]
+    m.steps[0].loads.append(LoadData("temperature", n, values=20.0 + m.nodes.points[:, 0]))
     there_and_back(m, tmp_path)
 
 
@@ -186,8 +186,8 @@ def test_nb2_plies_without_directions(tmp_path):
         "A": 60.0, "Iy": 180.0, "Iz": 500.0, "Iyz": 40.0, "J": 450.0, "ky": 0.7, "kz": 0.6})])
 def test_nb2_beams(shape, values, tmp_path):
     m = frame("L2", shape, values)
-    m.steps[0].loads.append(Load("traction", elements=[3, 4], sides=[0, 0], values=[[0.1, 0.2, -0.3], [0.0, 0.0, 0.4]]))
-    m.steps[0].loads.append(Load("gravity", values=[[0.0, 0.0, -9.81e6]]))
+    m.steps[0].loads.append(LoadData("traction", elements=[3, 4], sides=[0, 0], values=[[0.1, 0.2, -0.3], [0.0, 0.0, 0.4]]))
+    m.steps[0].loads.append(LoadData("gravity", values=[[0.0, 0.0, -9.81e6]]))
     there_and_back(m, tmp_path)
 
 
@@ -201,15 +201,15 @@ def truss() -> EngineeringModel:
     tip = int(m.steps[0].loads[0].nodes[0])
     a, b, c, d, e = range(len(X) - 4, len(X) + 1)
     e1 = n + 1
-    m.blocks += [Block("L2", [e1], [[a, tip]]), Block("L2", [e1 + 1], [[d, e]]), Block("V1", [e1 + 2], [[b]]),
-                 Block("V1", [e1 + 3], [[c]]), Block("L2", [e1 + 4], [[a, 2]])]
+    m.blocks += [CellBlock("L2", [e1], [[a, tip]]), CellBlock("L2", [e1 + 1], [[d, e]]), CellBlock("V1", [e1 + 2], [[b]]),
+                 CellBlock("V1", [e1 + 3], [[c]]), CellBlock("L2", [e1 + 4], [[a, 2]])]
     m.element_sets |= {k: np.array([e1 + i]) for i, k in enumerate(("rod", "spring", "ground", "ball", "axial"))}
-    m.sections += [Section("bar", "rod", next(iter(m.materials)), values={"A": 3.0}),
-                   Section("spring", "spring", values={"k0": 40.0, "k1": 50.0, "k2": 60.0, "k3": 7e3, "k4": 8e3, "k5": 9e3},
+    m.sections += [SectionData("bar", "rod", next(iter(m.materials)), values={"A": 3.0}),
+                   SectionData("spring", "spring", values={"k0": 40.0, "k1": 50.0, "k2": 60.0, "k3": 7e3, "k4": 8e3, "k5": 9e3},
                            axes="own"),
-                   Section("spring", "ground", values={"k": 25.0, "component": 2.0}),
-                   Section("mass", "ball", values={"m": 2e-4, "Ixx": 0.02, "Iyy": 0.03, "Izz": 0.04, "Ixy": 0.001, "Ixz": -0.002,
-                                                   "Iyz": 0.003}), Section("spring", "axial", values={"k": 90.0})]
+                   SectionData("spring", "ground", values={"k": 25.0, "component": 2.0}),
+                   SectionData("mass", "ball", values={"m": 2e-4, "Ixx": 0.02, "Iyy": 0.03, "Izz": 0.04, "Ixy": 0.001, "Ixz": -0.002,
+                                                   "Iyz": 0.003}), SectionData("spring", "axial", values={"k": 90.0})]
     m.axes["own"] = TURNED
     m.rigid = [Rigid(tip, [b, c]), Rigid(d, [3, 4, 5], kind="mean", weights=[1.0, 2.0, 1.0])]
     m.equations = [Equation([2, 3, 4], [1, 1, 1], [1.0, -2.0, 1.0])]
@@ -217,7 +217,7 @@ def truss() -> EngineeringModel:
     more = Held(np.concatenate([np.full(3, a), np.full(6, e)]), np.concatenate([np.arange(3), np.arange(6)]), np.zeros(9))
     for s in m.steps:
         s.held = [held, more]
-    m.steps[0].loads.append(Load("gravity", values=[[0.0, 0.0, -9.81e6]]))
+    m.steps[0].loads.append(LoadData("gravity", values=[[0.0, 0.0, -9.81e6]]))
     m.name = "truss"
     return m
 
@@ -472,7 +472,7 @@ def compared(path: Path, m: EngineeringModel, said: Any) -> tuple[list[tuple[int
     numbers = sorted(set(r.moved) | set(r.frequencies))
     for i, s in enumerate(m.steps):
         n = numbers[i] if len(numbers) == len(m.steps) else i + 1
-        a = answer(m, said, step=i)
+        a = solve_step(m, said, step=i)
         if s.kind == "static" and n in r.moved:
             ids, u = r.moved[n]
             on = np.isin(ids, m.nodes.ids)
@@ -610,7 +610,7 @@ ENDDATA
 """
     (tmp_path / "a.bdf").write_text(text)
     m, said = read_bdf(tmp_path / "a.bdf")
-    a = answer(m, said)
+    a = solve_step(m, said)
     E, A, I, L, y = 2e5, 100.0, 1000.0, 100.0, 5.0
     tip = a.shape.at([2])[0]
     turn = 1000.0 * y * L / (E * I)                                   # the force passes the axis at a distance of 5 mm
@@ -637,11 +637,11 @@ ENDDATA
 """
     (tmp_path / "b.bdf").write_text(text)
     m, said = read_bdf(tmp_path / "b.bdf")
-    tip = answer(m, said).shape.at([2])[0]
+    tip = solve_step(m, said).shape.at([2])[0]
     arm = 7.0                                                         # the spring sits at 3 of 10
     assert tip[5] == pytest.approx(5.0 * arm / 6e4, rel=1e-9)
     assert tip[1] == pytest.approx(5.0 / 200.0 + 5.0 * arm ** 2 / 6e4, rel=1e-9)
 
 
 def test_nb2_materials_and_steel():
-    assert STEEL.values["E"] == 210e3 and isinstance(FIBRES, Material) and Layer("a", 1.0).angle == 0.0
+    assert STEEL.values["E"] == 210e3 and isinstance(FIBRES, Material) and PlyData("a", 1.0).angle == 0.0

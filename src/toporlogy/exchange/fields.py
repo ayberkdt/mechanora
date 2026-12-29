@@ -1,6 +1,6 @@
 """Meshes with fields for ParaView, and meshes for Code_Aster (``docs/foundations/prereg/GP_G9d_fields.md``).
 
-    f = fields_of(model, answer(model, said, step=0), answer(model, said, step=1))
+    f = fields_of(model, solve_step(model, said, step=0), solve_step(model, said, step=1))
     write_fields("bracket.xdmf", f)            # with bracket.h5 beside it; also .vtu (one step) and .pvd (many)
     write_mail("bracket.mail", model)          # mesh and groups for Code_Aster
 
@@ -31,7 +31,7 @@ import numpy as np
 from toporlogy.core.vtu import write_blocks_vtu
 from toporlogy.exchange.bulk_data import nastran_order
 from toporlogy.exchange.model import EngineeringModel
-from toporlogy.exchange.solving import Answer, ShapeOfNodes
+from toporlogy.exchange.solving import StepAnswer, ShapeOfNodes
 from toporlogy.fem.mesh.cells import cell_kind, faces
 from toporlogy.fem.mesh.files import vtk_block
 
@@ -94,7 +94,7 @@ def _tensor(s: np.ndarray) -> np.ndarray:
     return np.asarray(s[:, [0, 5, 4, 5, 1, 3, 4, 3, 2]])
 
 
-def fields_of(m: EngineeringModel, *answers: Answer) -> FieldSeries:
+def fields_of(m: EngineeringModel, *answers: StepAnswer) -> FieldSeries:
     """The mesh of a model with the displacements, rotations, reactions and stresses of answers to its steps."""
     cells: dict[str, list[np.ndarray]] = {}
     ids: dict[str, list[np.ndarray]] = {}

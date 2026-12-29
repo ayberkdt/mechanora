@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Bir xfail ancak karşılaştırmasında ya da işaretinde adı yazılı istisnayla kalabilir: başka nedenle bozulan test kayıtlı bir kaçan sınır değil, kalmış bir testtir. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 288 strict xfail (50 tanesi yavaş pakette), 99 atlama noktası.
+Toplam 295 strict xfail (50 tanesi yavaş pakette), 110 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -298,6 +298,13 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_workflow_thin.py::test_ms4_shells_against_solids[pocketed panel]` | pre-registered check failed | OpenCASCADE 8.0.1, gmsh, T10 ve MITC4 | Cepli panelin uç duvarına dik kuvvette kabuk %16 yumuşak (sınır %2): duvarın iki ucundaki 2,5 kalınlık yarıçaplı köşeler orta yüzeyde yok. | medium | Panelin bütününü eğen yüklerde ve frekanslarda fark %3,6 içinde; not yuvarlak köşeleri adıyla söyler; bölge düzeltmesi farkı %47'den indirdi. | docs/foundations/prereg/GP_G6b_middle_surfaces.md | evet |
 | `test_workflow_mixed.py::test_js5_mixed_parts_against_solids[I beam]` | pre-registered check failed | OpenCASCADE 8.0.1, gmsh, T10 | Kabuk ve kirişten kurulan I kesitli parçada kesiti döndüren ikinci frekans katıdan %12, yanal çökme %1,35 düşük (sınır %1): kirişin çarpılma için bilinmeyeni yok. | medium | Diğer frekanslar %0,7, diğer yükler %0,45 içinde; notlar parçayı ince ve açık diye adlandırır; uzun açık kesitlerde kabuk parçası uzatılabilir. | docs/foundations/prereg/GP_G6c_joined.md | evet |
 | `test_workflow_sizes.py::test_sz4_fewer_unknowns_for_the_same_error[two holes-energy]` | pre-registered check failed | OpenCASCADE 8.0.1, gmsh, T10 | İki deliği arasında dar köprü olan plakada planlı ağ, aynı enerji hatası için tekdüze ağ kadar bilinmeyen istiyor (kazanç 0,99; sınır 1'in üstü): dar yer enerjiyi hemen hiç etkilemiyor. | low | Aynı parçada dar yerdeki gerilme için kazanç 29,6; diğer parçada enerji 1,7–1,9, gerilme 21–105. | docs/foundations/prereg/GP_G7c_sizes.md | evet |
+| `test_exchange_inp.py::test_in1_in3_shells[S3-24-0.0]` | pre-registered check failed | calculix S3 | GP_G9b IN3: CalculiX'in S3 kabuğu kilitleniyor, %31 sapıyor; kendi S8R'si buradaki üçgenle %1.2 içinde aynı | low | CalculiX'in S3'ü ile karşılaştırma ölçüt olmaz; S6/S8R kullanılır | docs/foundations/prereg/GP_G9b_input_files.md | — |
+| `test_exchange_inp.py::test_in1_in3_beams[L3-rectangle-values0]` | pre-registered check failed | calculix B32R | GP_G9b IN3: CalculiX kesit boyunca tek katı tuğla koyuyor, burulan dikdörtgen/kutu kesitli kirişte %13-22 sapıyor; kapalı çözüm bizim tarafımızda | low | Yuvarlak kesitler ve kapalı çözümle karşılaştırma | docs/foundations/prereg/GP_G9b_input_files.md | — |
+| `test_exchange_inp.py::test_in1_in3_beams[L2-rectangle-values2]` | pre-registered check failed | calculix B31 | GP_G9b IN3: CalculiX kesit boyunca tek katı tuğla koyuyor, burulan dikdörtgen/kutu kesitli kirişte %13-22 sapıyor; kapalı çözüm bizim tarafımızda | low | Yuvarlak kesitler ve kapalı çözümle karşılaştırma | docs/foundations/prereg/GP_G9b_input_files.md | — |
+| `test_exchange_inp.py::test_in1_in3_beams[L3-box-values4]` | pre-registered check failed | calculix B32R | GP_G9b IN3: CalculiX kesit boyunca tek katı tuğla koyuyor, burulan dikdörtgen/kutu kesitli kirişte %13-22 sapıyor; kapalı çözüm bizim tarafımızda | low | Yuvarlak kesitler ve kapalı çözümle karşılaştırma | docs/foundations/prereg/GP_G9b_input_files.md | — |
+| `test_exchange_bdf.py::test_nb5_missed[beam_modes/broken/beam_modes.dat]` | pre-registered check failed | MSC Nastran | GP_G9c NB5: beş frekanstan biri (burulma) %26 sapıyor; Nastran CBAR'ın kendi ekseni etrafındaki eylemsizliğini saymıyor, burada sayılıyor | low | Öbür dört frekans %1.5 içinde; rapor bu farkı satır olarak söylüyor | docs/foundations/prereg/GP_G9c_nastran.md | — |
+| `test_exchange_bdf.py::test_nb5_missed[sol_101_elements/mode_solid_shell_bar.bdf]` | pre-registered check failed | MSC Nastran | GP_G9c NB5: her türden tek hücreli modelde üç frekans %14 sapıyor; orada kütle düğümlere toplanıyor, payı ölçülmedi | medium | Toplanmış kütleyle aynı modeli çözüp payı ayırmak | docs/foundations/prereg/GP_G9c_nastran.md | — |
+| `test_exchange_bdf.py::test_nb5_missed[unit/pload4/cpenta.bdf]` | pre-registered check failed | NX Nastran | GP_G9c NB5: tek bir CPENTA6 hücresi %5-75 sapıyor; Nastran'ın prizmasında kilitlenmeye karşı ek terimler var, buradakinde yok | medium | W6 hücresine uyumsuz kipler eklemek; ikinci dereceden prizma kullanmak | docs/foundations/prereg/GP_G9c_nastran.md | — |
 
 ## 2. Atlama noktaları
 
@@ -402,3 +409,14 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_mixed_cells.py | `gmsh = pytest.importorskip("gmsh")` | gmsh | MC2 ve MC9: gmsh'in şekil işlevleri ve ağ dosyaları | NOT VERIFIED |
 | test_mixed_cells.py | `pytest.importorskip("ngsolve")` | ngsolve | MC5: aynı ağlarda NGSolve enerjisi | NOT VERIFIED |
 | test_mixed_cells.py | `vtk = pytest.importorskip("vtk")` | vtk | MC9: VTK'nin .vtu dosyalarını okuması | NOT VERIFIED |
+| _ccx_files.py | `pytest.skip("CalculiX (ccx) not installed")` | calculix | GP_G9b IN2, IN3: aynı dosyanın CalculiX çözümü | NOT VERIFIED |
+| test_exchange_inp.py | `pytest.skip("no foreign input files: TOPORLOGY_CCX_TESTS and TOPORLOGY_FREECAD_INP are not set")` | foreign files | GP_G9b IN7: CalculiX ve FreeCAD'in 387 dosyası; klasörler TOPORLOGY_CCX_TESTS ve TOPORLOGY_FREECAD_INP ile verilir | NOT VERIFIED |
+| _nastran_files.py | `pytest.skip("no files of Nastran: TOPORLOGY_NASTRAN_MODELS is not set")` | foreign files | GP_G9c NB3–NB6: pyNastran'ın 83 dosyası ve MSC/NX sonuçları | NOT VERIFIED |
+| _nastran_files.py | `op2 = pytest.importorskip("pyNastran.op2.op2")` | pyNastran | GP_G9c NB4, NB5: MSC/NX sonuç dosyalarının okunması | NOT VERIFIED |
+| test_exchange_bdf.py | `bdf = pytest.importorskip("pyNastran.bdf.bdf")` | pyNastran | GP_G9c NB3: bağımsız okuyucu ve yazıcı | NOT VERIFIED |
+| test_exchange_fields.py | `xdmf = pytest.importorskip("vtkmodules.vtkIOXdmf2")` | vtk | GP_G9d FL1, FL2: VTK'nin .xdmf dosyalarını okuması | NOT VERIFIED |
+| test_exchange_fields.py | `io = pytest.importorskip("vtkmodules.vtkIOXML")` | vtk | GP_G9d FL1, FL2: VTK'nin .vtu dosyalarını okuması | NOT VERIFIED |
+| test_exchange_fields.py | `pytest.importorskip("h5py")` | h5py | GP_G9d FL1, FL3: HDF5 ile yazılan .xdmf | NOT VERIFIED |
+| test_exchange_fields.py | `h5py = pytest.importorskip("h5py")` | h5py | GP_G9d FL3: HDF5 dosyasındaki birimler | NOT VERIFIED |
+| test_exchange_fields.py | `meshio = pytest.importorskip("meshio")` | meshio | GP_G9d FL1: meshio'nun .xdmf okuması | NOT VERIFIED |
+| test_exchange_fields.py | `size = pytest.importorskip("vtkmodules.vtkFiltersVerdict")` | vtk | GP_G9d FL2: VTK'nin hücre hacimleri | NOT VERIFIED |

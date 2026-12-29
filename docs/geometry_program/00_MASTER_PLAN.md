@@ -23,9 +23,9 @@ Audited commit `742cc92a`, 29 December 2026.
 | G4 | Features | 5 | 5 | 0 | 0 | open |
 | G5 | Repair and simplification | 3 | 3 | 0 | 0 | open |
 | G6 | Structural idealization | 4 | 4 | 0 | 0 | open |
-| G7 | Meshes | 5 | 4 | 0 | 0 | at work |
+| G7 | Meshes | 5 | 4 | 1 | 0 | open with limits |
 | G8 | Assemblies | 3 | 3 | 0 | 0 | open |
-| G9 | Exchange of models | 4 | 0 | 0 | 0 | not begun |
+| G9 | Exchange of models | 4 | 4 | 0 | 0 | open |
 | G10 | Reconstruction of CAD | 5 | 0 | 0 | 0 | not begun |
 | G11 | Parametric and differentiable CAD | 3 | 0 | 0 | 0 | not begun |
 | G12 | Uncertain geometry and manufacture | 3 | 0 | 0 | 0 | not begun |
@@ -38,7 +38,7 @@ Audited commit `742cc92a`, 29 December 2026.
 
 PASS: every criterion is kept. PARTIAL: works, and a criterion was missed or a part is not there. FAIL: tried and not reached.
 
-Tasks whose needs are met: G9.1, G10.1, G7.2, G11.1, G16.1, G17.3, G17.4, G17.6, R3, R1, R6.
+Tasks whose needs are met: G13.1, G10.1, G11.1, G16.1, G17.3, G17.4, G17.6, R3, R1, R6.
 
 ## G0: Audit and decisions
 
@@ -555,11 +555,21 @@ Records: [GP_G7a_mixed_cells](../foundations/prereg/GP_G7a_mixed_cells.md). Code
 
 ### G7.2 Cell sizes from the geometry
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G4.2, G4.4
+*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* PARTIAL · *needs* G4.2, G4.4
 
 **To do.** A size field from curvature, walls, gaps and features of a B-rep.
 
 **Criterion.** At least the asked number of cells through every thin wall; same error with fewer unknowns than a uniform mesh, with the numbers.
+
+**Found.** Sizes come from curvature, walls, narrow places between faces, grooves and ribs, each with a reason and a place; the asked number of layers is counted through every thin wall and reached by cutting edges, on six parts with two and three layers. For the stress in a narrow place uniform meshes need 21 to 105 times the unknowns. For the strain energy 1.7 to 1.9 times on one part and 0.99 on the other: that criterion is missed.
+
+**Missed or missing.**
+
+* Strain energy of a plate with a bridge that hardly bends: as many unknowns as a uniform mesh
+* Layers by cutting edges have mean ratios down to 0.26
+* Sizes at contact faces and crack fronts are not derived from the drawing
+
+Records: [GP_G7c_sizes](../foundations/prereg/GP_G7c_sizes.md). Code: `cad/nearness.py:near_faces`, `workflow/meshing.py:size_plan`, `workflow/meshing.py:mesh_with_layers`, `fem/mesh/splitting.py:split_edges`. Tests: `test_workflow_sizes.py`. Claims: none.
 
 ### G7.3 Cells that follow a direction
 
@@ -675,35 +685,75 @@ Records: [GP_G8b_assembly_model](../foundations/prereg/GP_G8b_assembly_model.md)
 
 ### G9.1 One description of an engineering model
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G0.2
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G0.2
 
 **To do.** A versioned schema of nodes, elements, sections, materials, sets, conditions, loads, steps and results.
 
 **Criterion.** Written and read again without a difference; every field has a unit and a meaning; a model with a mistake is refused with its place.
 
+**Found.** exchange.model: nodes, blocks of cells, sets, sides, axes, materials, sections, equations, rigid and mean motions, ties, contacts, steps, histories and results as plain data with a version; each field says what it means and in which unit. A model with one of everything comes back from its file without a difference, and 24 planted mistakes are each refused with their place.
+
+**Missed or missing.**
+
+* Contact and large displacements are described and handed on, but not solved from this description
+* The schema is that of statics, modes and buckling; heat, fluids and electricity have no place in it
+
+Records: [GP_G9b_input_files](../foundations/prereg/GP_G9b_input_files.md). Code: `exchange/model.py:EngineeringModel`, `exchange/model.py:load_model`, `exchange/model.py:differences`, `exchange/solving.py:answer`. Tests: `test_exchange_inp.py`. Claims: none.
+
 ### G9.2 Abaqus and CalculiX input files
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G9.1, G7.1
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G9.1, G7.1
 
 **To do.** Import by keyword with a report: supported, approximately, recognised but not supported, unknown, needs a decision.
 
 **Criterion.** At least ten foreign models: solved here and by CalculiX, displacements and frequencies compared; every keyword of the file appears in the report; export and import again give the same matrices.
 
+**Found.** read_inp and write_inp know more than 150 keywords; each word of a file gets a line in the report. 90 of 387 foreign files (test suite of CalculiX, FreeCAD) are solved here and by CalculiX: 59 steps with the same formulation agree to 2.2e-3 or better, most to seven digits. Written and read again they give the same matrices, and CalculiX prints the same digits for the written files.
+
+**Missed or missing.**
+
+* Abaqus is not at hand: nothing was compared with it
+* 297 of the 387 files are reported and not solved: contact, large displacements, plasticity, heat, fluids, cyclic symmetry
+* Shells and beams of CalculiX are solids inside: 1 to 1.5 % apart on fine meshes, twisted beams with corners 13 to 22 %
+
+Records: [GP_G9b_input_files](../foundations/prereg/GP_G9b_input_files.md). Code: `exchange/abaqus.py:read_inp`, `exchange/abaqus.py:write_inp`, `exchange/compatibility.py:Compatibility`, `exchange/solving.py:answer`, `fem/shell_triangles.py:TriangleShell`, `fem/shell_triangles.py:SixNodeShell`, `fem/mesh/blocks.py:FlatModel`. Tests: `test_exchange_inp.py`, `test_shell_triangles.py`, `test_block_fields.py`. Claims: none.
+
 ### G9.3 Nastran bulk data
 
-*Before* MISSING · *now* MISSING · *decision* none yet · *needs* G9.1, G7.1
+*Before* MISSING · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G9.1, G7.1
 
 **To do.** The common cards of statics and modes, small, large and free fields.
 
 **Criterion.** Files written here are read by pyNastran, and files written by it here, with the same content; solutions against the published results of at least three examples.
 
+**Found.** read_bdf takes fields of 8, of 16 and between commas, 71 cards of statics, modes and buckling, and names every other card in its report; write_bdf writes the model back. pyNastran reads the written files to all digits, and 77 of 83 foreign files give the same model after pyNastran has written them again. Against results of MSC and NX Nastran: 80 sums of supports agree to 1.3e-7; displacements of tetrahedra, bars, rods and bushes to 2e-7; meshes of shells and bricks to 1.8 %.
+
+**Missed or missing.**
+
+* Nastran is not at hand: that it reads the written files is not shown
+* Three limits against its results are missed: a twist frequency, frequencies of a model of single cells, single prisms of the first degree
+* Membranes and warm shells are read, but not calculated
+* The cards are from memory and from 83 files, not from the manual
+
+Records: [GP_G9c_nastran](../foundations/prereg/GP_G9c_nastran.md). Code: `exchange/nastran.py:read_bdf`, `exchange/nastran_write.py:write_bdf`, `exchange/bulk_data.py:bulk_cards`. Tests: `test_exchange_bdf.py`. Claims: none.
+
 ### G9.4 Results and meshes for other programs
 
-*Before* EXISTING_PARTIAL · *now* EXISTING_PARTIAL · *decision* none yet · *needs* G9.1
+*Before* EXISTING_PARTIAL · *now* EXISTING_VERIFIED · *decision* PASS · *needs* G9.1
 
 **To do.** XDMF/HDF5, .vtu with all fields, .mail.
 
 **Criterion.** meshio and VTK read the same numbers; Code_Aster is not at hand: NOT VERIFIED.
+
+**Found.** write_fields puts a mesh of any cells with fields for many steps or modes into XDMF 3 with HDF5, into XDMF alone, .vtu or .pvd; units stand at the arrays. VTK reads 18 kinds of cells and all fields bit by bit, meshio 16 kinds in single steps. write_mail writes meshes, groups and sides for Code_Aster by its manual.
+
+**Missed or missing.**
+
+* Code_Aster and ParaView are not at hand: NOT VERIFIED
+* The command file of Code_Aster (materials, loads) is not written
+* H27, W18 and P14 have no .mail
+
+Records: [GP_G9d_fields](../foundations/prereg/GP_G9d_fields.md). Code: `exchange/fields.py:write_fields`, `exchange/fields.py:fields_of`, `exchange/fields.py:write_mail`. Tests: `test_exchange_fields.py`. Claims: none.
 
 ## G10: Reconstruction of CAD
 

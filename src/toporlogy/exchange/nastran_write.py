@@ -16,8 +16,8 @@ import numpy as np
 
 from toporlogy.exchange.bulk_data import NASTRAN_CELLS, RIGID_IN_SHEAR, nastran_order, real_text
 from toporlogy.exchange.compatibility import Compatibility
-from toporlogy.exchange.model import EngineeringModel, Layer, Load, Section, Step
-from toporlogy.fem.frame import Section as Beam
+from toporlogy.exchange.model import EngineeringModel, PlyData, LoadData, SectionData, Step
+from toporlogy.fem.frame import Section
 from toporlogy.fem.mesh.cells import cell_kind, faces
 
 __all__ = ["write_bdf"]
@@ -175,7 +175,7 @@ class _Writer:
             elif s.kind != "none":
                 self.lost(s.kind, f"parts in a plane are not written ({s.elements})", len(ids))
 
-    def solids(self, i: int, s: Section, ids: list[int]) -> None:
+    def solids(self, i: int, s: SectionData, ids: list[int]) -> None:
         if (s.material, True) not in self.law:
             return
         turned = s.axes and self.m.materials[s.material].kind != "isotropic"
@@ -191,8 +191,8 @@ class _Writer:
                 c[there] = nodes[own]
             self.card(name, e, i, *c)
 
-    def shells(self, i: int, s: Section, ids: list[int]) -> None:
-        plies = s.layers or [Layer(s.material, s.thickness, 0.0)]
+    def shells(self, i: int, s: SectionData, ids: list[int]) -> None:
+        plies = s.layers or [PlyData(s.material, s.thickness, 0.0)]
         if any((y.material, False) not in self.law for y in plies):
             return
         even = not s.layers and self.m.materials[s.material].kind == "isotropic"
@@ -231,7 +231,7 @@ class _Writer:
             self.card("CORD2R", self.system[""], None, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0)
         return self.system[""]
 
-    def members(self, i: int, s: Section, ids: list[int]) -> None:
+    def members(self, i: int, s: SectionData, ids: list[int]) -> None:
         if (s.material, False) not in self.law:
             return
         law, v = self.law[s.material, False], s.values
@@ -240,8 +240,8 @@ class _Writer:
             self.card("PROD", i, law, v["A"])
         else:
             if s.shape:
-                b = {"rectangle": lambda: Beam.rectangle(v["b"], v["h"]), "rod": lambda: Beam.tube(v["d"]),
-                     "tube": lambda: Beam.tube(v["d"], v["t"]), "box": lambda: Beam.box(v["b"], v["h"], v["t"])}[
+                b = {"rectangle": lambda: Section.rectangle(v["b"], v["h"]), "rod": lambda: Section.tube(v["d"]),
+                     "tube": lambda: Section.tube(v["d"], v["t"]), "box": lambda: Section.box(v["b"], v["h"], v["t"])}[
                          s.shape]()
                 v = {"A": b.A, "Iy": b.Iy, "Iz": b.Iz, "J": b.J, "ky": b.ky, "kz": b.kz}
                 self.said.add(f"beam of the shape {s.shape}", "supported", "written by its numbers")
@@ -269,7 +269,7 @@ class _Writer:
                     continue
                 self.card("CBEAM" if beside else "CBAR", n, i, *p, *self.in_axes(p[0], self.y_of(s, p)))
 
-    def y_of(self, s: Section, p: list[int]) -> np.ndarray:
+    def y_of(self, s: SectionData, p: list[int]) -> np.ndarray:
         if len(s.up):
             return s.up
         d = self.place[p[1]] - self.place[p[0]]
@@ -280,7 +280,7 @@ class _Writer:
         t = self.turn.get(node)
         return [float(x) for x in (v if t is None else self.m.axes[t].at(self.place[node])[0] @ v)]
 
-    def springs(self, i: int, s: Section, ids: list[int]) -> None:
+    def springs(self, i: int, s: SectionData, ids: list[int]) -> None:
         v = s.values
         for e in ids:
             nodes = self.kind[e][1]
@@ -441,7 +441,7 @@ class _Writer:
             self.card("FORCE", i, n, 0, 1.0, *v)
         return len(self.bulk) > first
 
-    def surface(self, i: int, w: Load, f: float, extra: dict[int, np.ndarray]) -> None:
+    def surface(self, i: int, w: LoadData, f: float, extra: dict[int, np.ndarray]) -> None:
         for e, side, v in zip(w.elements.tolist(), w.sides.tolist(), f * w.values, strict=True):
             kind, nodes = self.kind[e]
             role = self.section_of[e].kind

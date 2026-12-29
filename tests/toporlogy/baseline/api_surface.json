@@ -6015,6 +6015,280 @@
   "phase_report": "phase_report(interp,xphys,domain,lo,hi)",
   "phase_start": "phase_start(n_fields,n_design,fractions)"
  },
+ "toporlogy.exchange": {},
+ "toporlogy.exchange.abaqus": {
+  "ELEMENTS": "<dict>",
+  "InputFileError": {
+   "attrs": [],
+   "class": "InputFileError"
+  },
+  "WORDS": "<dict>",
+  "WRITTEN": "<dict>",
+  "read_inp": "read_inp(path,units)",
+  "write_inp": "write_inp(path,m,dialect)"
+ },
+ "toporlogy.exchange.bulk_data": {
+  "BulkDataError": {
+   "attrs": [],
+   "class": "BulkDataError"
+  },
+  "Card": {
+   "attrs": [
+    "get",
+    "reals",
+    "text",
+    "whole"
+   ],
+   "class": "Card"
+  },
+  "ELASTIC_CARDS": "<tuple>",
+  "KNOWN_ONLY": "<dict>",
+  "NASTRAN_CELLS": "<dict>",
+  "OUTPUT_REQUESTS": "<set>",
+  "PARAMETERS": "<set>",
+  "RIGID_IN_SHEAR": "<float>",
+  "SHELL_CARDS": "<tuple>",
+  "SILENT_CARDS": "<dict>",
+  "SOLUTIONS": "<dict>",
+  "bulk_cards": "bulk_cards(lines)",
+  "component_digits": "component_digits(text,c)",
+  "nastran_order": "nastran_order(kind)",
+  "numbers_of_rectangles": "numbers_of_rectangles(q)",
+  "real_number": "real_number(text)",
+  "real_text": "real_text(v,width)",
+  "section_rectangles": "section_rectangles(kind,d)"
+ },
+ "toporlogy.exchange.compatibility": {
+  "Compatibility": {
+   "attrs": [
+    "add",
+    "file",
+    "lines",
+    "merged",
+    "of",
+    "program",
+    "save",
+    "to_dict",
+    "words",
+    "worst"
+   ],
+   "class": "Compatibility"
+  },
+  "Finding": {
+   "attrs": [
+    "lines",
+    "times",
+    "why"
+   ],
+   "class": "Finding"
+  },
+  "LEVELS": "<tuple>"
+ },
+ "toporlogy.exchange.fields": {
+  "FieldSeries": {
+   "attrs": [
+    "cell_ids",
+    "ids",
+    "n_cells"
+   ],
+   "class": "FieldSeries"
+  },
+  "FieldStep": {
+   "attrs": [
+    "name",
+    "time"
+   ],
+   "class": "FieldStep"
+  },
+  "fields_of": "fields_of(m,answers)",
+  "write_fields": "write_fields(path,f,data)",
+  "write_mail": "write_mail(path,m)"
+ },
+ "toporlogy.exchange.model": {
+  "Axes": {
+   "attrs": [
+    "about",
+    "angle",
+    "at",
+    "kind",
+    "through"
+   ],
+   "class": "Axes"
+  },
+  "Block": {
+   "attrs": [
+    "asked"
+   ],
+   "class": "Block"
+  },
+  "Contact": {
+   "attrs": [],
+   "class": "Contact"
+  },
+  "EngineeringModel": {
+   "attrs": [
+    "elements_of",
+    "fingerprint",
+    "mistakes",
+    "name",
+    "require",
+    "rows",
+    "save",
+    "section_kinds",
+    "step",
+    "to_dict"
+   ],
+   "class": "EngineeringModel"
+  },
+  "Equation": {
+   "attrs": [
+    "value"
+   ],
+   "class": "Equation"
+  },
+  "Held": {
+   "attrs": [
+    "history"
+   ],
+   "class": "Held"
+  },
+  "LOADS": "<tuple>",
+  "Layer": {
+   "attrs": [
+    "angle"
+   ],
+   "class": "Layer"
+  },
+  "Load": {
+   "attrs": [
+    "history"
+   ],
+   "class": "Load"
+  },
+  "Material": {
+   "attrs": [
+    "at",
+    "density",
+    "kind",
+    "reference",
+    "stiffness"
+   ],
+   "class": "Material"
+  },
+  "Mistake": {
+   "attrs": [],
+   "class": "Mistake"
+  },
+  "ModelMistake": {
+   "attrs": [],
+   "class": "ModelMistake"
+  },
+  "Nodes": {
+   "attrs": [],
+   "class": "Nodes"
+  },
+  "PROCEDURES": "<tuple>",
+  "Result": {
+   "attrs": [
+    "components",
+    "program"
+   ],
+   "class": "Result"
+  },
+  "Rigid": {
+   "attrs": [
+    "components",
+    "kind",
+    "mean",
+    "turning"
+   ],
+   "class": "Rigid"
+  },
+  "SCHEMA": "<str>",
+  "SECTIONS": "<dict>",
+  "SHAPES": "<dict>",
+  "Section": {
+   "attrs": [
+    "axes",
+    "material",
+    "offset",
+    "shape",
+    "thickness"
+   ],
+   "class": "Section"
+  },
+  "Side": {
+   "attrs": [],
+   "class": "Side"
+  },
+  "Step": {
+   "attrs": [
+    "after",
+    "count",
+    "highest",
+    "kind",
+    "large",
+    "lowest",
+    "name",
+    "time"
+   ],
+   "class": "Step"
+  },
+  "Tie": {
+   "attrs": [
+    "reach"
+   ],
+   "class": "Tie"
+  },
+  "Units": {
+   "attrs": [
+    "force",
+    "known",
+    "length",
+    "mass",
+    "mistake",
+    "temperature",
+    "time"
+   ],
+   "class": "Units"
+  },
+  "differences": "differences(a,b,rtol,leave)",
+  "load_model": "load_model(path)",
+  "meanings": "meanings()"
+ },
+ "toporlogy.exchange.nastran": {
+  "CARDS": "<dict>",
+  "read_bdf": "read_bdf(path,units)"
+ },
+ "toporlogy.exchange.nastran_write": {
+  "write_bdf": "write_bdf(path,m,fields)"
+ },
+ "toporlogy.exchange.solving": {
+  "Answer": {
+   "attrs": [
+    "energy",
+    "held",
+    "notes",
+    "reactions",
+    "shape",
+    "unknowns"
+   ],
+   "class": "Answer"
+  },
+  "NotTakenIn": {
+   "attrs": [],
+   "class": "NotTakenIn"
+  },
+  "ShapeOfNodes": {
+   "attrs": [
+    "at"
+   ],
+   "class": "ShapeOfNodes"
+  },
+  "answer": "answer(model,said,step,accept,like,method)",
+  "rules_of": "rules_of(program)",
+  "structure_of": "structure_of(model,said,step,accept,like)"
+ },
  "toporlogy.execution": {},
  "toporlogy.execution.analyse": {
   "LINE_PARTS": "<tuple>",
@@ -7670,7 +7944,9 @@
   },
   "BlockModel": {
    "attrs": [
+    "acceleration",
     "body_force",
+    "expand",
     "fingerprint",
     "fix",
     "gravity",
@@ -7678,15 +7954,34 @@
     "kind",
     "loads",
     "mass",
+    "pressure",
     "reduce",
     "stiffness",
+    "stress_stiffness",
     "stresses",
     "traction",
-    "unknowns"
+    "unknowns",
+    "warmth"
    ],
    "class": "BlockModel"
   },
   "Facets": "<GenericAlias>",
+  "FlatModel": {
+   "attrs": [
+    "acceleration",
+    "fingerprint",
+    "fix",
+    "grounded",
+    "kind",
+    "loads",
+    "mass",
+    "pressure",
+    "reduce",
+    "stiffness",
+    "unknowns"
+   ],
+   "class": "FlatModel"
+  },
   "cell_support": "cell_support()",
   "swept": "swept(m,stations,place,full,closed)",
   "transition": "transition(m,tets)"
@@ -8025,10 +8320,12 @@
    ],
    "class": "MeshFileError"
   },
+  "inp_words": "inp_words(text)",
   "read_blocks": "read_blocks(path,scale)",
   "read_mesh": "read_mesh(path,scale)",
   "read_mesh_file": "read_mesh_file(path,scale)",
   "side_numbers": "side_numbers(mesh)",
+  "vtk_block": "vtk_block(kind,cells)",
   "vtk_cells": "vtk_cells(mesh)",
   "write_blocks": "write_blocks(path,mesh,point_data,cell_data,meta)",
   "write_mesh": "write_mesh(path,mesh,point_data,cell_data,meta)"
@@ -9744,6 +10041,61 @@
    "class": "NonlinearShell"
   },
   "imperfect": "imperfect(mesh,shape,amplitude)"
+ },
+ "toporlogy.fem.shell_triangles": {
+  "SixNodeShell": {
+   "attrs": [
+    "PIECES",
+    "fingerprint",
+    "fix",
+    "force",
+    "grounded",
+    "kind",
+    "loads",
+    "mass",
+    "pressure",
+    "reduce",
+    "stiffness",
+    "traction",
+    "unknowns"
+   ],
+   "class": "SixNodeShell"
+  },
+  "SurfaceCells": {
+   "attrs": [
+    "fingerprint",
+    "fix",
+    "force",
+    "grounded",
+    "kind",
+    "loads",
+    "pressure",
+    "reduce",
+    "traction",
+    "unknowns"
+   ],
+   "class": "SurfaceCells"
+  },
+  "TRIANGLE_SHEARS": "<tuple>",
+  "TriangleShell": {
+   "attrs": [
+    "fingerprint",
+    "fix",
+    "force",
+    "grounded",
+    "kind",
+    "loads",
+    "mass",
+    "pressure",
+    "reduce",
+    "resultants",
+    "stiffness",
+    "traction",
+    "unknowns"
+   ],
+   "class": "TriangleShell"
+  },
+  "smooth_directors": "smooth_directors(points,cells,crease)"
  },
  "toporlogy.fem.steady_heat": {
   "FaceSet": {

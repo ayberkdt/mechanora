@@ -29,8 +29,9 @@ import numpy as np
 
 from toporlogy.core.digest import file_digest
 from toporlogy.exchange.compatibility import Compatibility
-from toporlogy.exchange.model import (Axes, Block, Contact, EngineeringModel, Equation, Held, Layer, Load, Material,
-                                      Nodes, Rigid, Section, Side, Step, Tie, Units)
+from toporlogy.exchange.model import (Axes, CellBlock, Contact, EngineeringModel, Equation, Held, PlyData, LoadData,
+                                      Material,
+                                      Nodes, Rigid, SectionData, SideSet, Step, Tie, Units)
 from toporlogy.fem.mesh.cells import CELL_FACES, cell_kind
 from toporlogy.fem.mesh.files import inp_words
 
@@ -182,7 +183,7 @@ class _Reader:
         self.said = Compatibility(path.name, "Abaqus or CalculiX input file")
         self.ids: list[np.ndarray] = []
         self.X: list[np.ndarray] = []
-        self.blocks: list[Block] = []
+        self.blocks: list[CellBlock] = []
         self.kind_of: dict[int, str] = {}                                                 # element -> name in the file
         self.sets: dict[str, dict[str, list[np.ndarray]]] = {"NSET": {}, "ELSET": {}}
         self.label: dict[str, str] = {}
@@ -192,8 +193,8 @@ class _Reader:
         self.coupling: dict[str, Any] = {}
         self.base: list[Held] = []                                                       # conditions outside of steps
         self.held: list[Held] = []
-        self.loads: list[Load] = []
-        self.warm: list[Load] = []
+        self.loads: list[LoadData] = []
+        self.warm: list[LoadData] = []
         self.step: Step | None = None
         self.given: dict[str, bool] = {}                                              # OP=NEW was seen in this step
         self.line = 0
@@ -289,7 +290,7 @@ class _Reader:
             theirs = nodes.copy()
             nodes = np.empty_like(theirs)
             nodes[:, _ORDER[kind]] = theirs
-        self.blocks.append(Block(kind, V[:, 0], nodes, name))
+        self.blocks.append(CellBlock(kind, V[:, 0], nodes, name))
         self.kind_of.update(dict.fromkeys(V[:, 0].tolist(), name))
         if p.get("ELSET"):
             self._add("ELSET", p["ELSET"], V[:, 0])
@@ -350,7 +351,7 @@ class _Reader:
 
     def surface(self, p: dict[str, str], data: list[str]) -> None:
         name, kind = p.get("NAME", "surface"), p.get("TYPE", "ELEMENT").upper()
-        s = self.m.surfaces.setdefault(self._name(name), Side())
+        s = self.m.surfaces.setdefault(self._name(name), SideSet())
         if kind == "NODE":
             s.nodes = np.unique(np.concatenate([s.nodes, *(self.members(line.split(",")[0], "NSET") for line in data)]))
         elif kind == "ELEMENT":
@@ -460,7 +461,7 @@ class _Reader:
                 out.setdefault(ELEMENTS[self.kind_of[e]][1], []).append(e)
         return {k: np.array(v) for k, v in out.items()}
 
-    def _section(self, s: Section, roles: Iterable[str], word: str) -> None:
+    def _section(self, s: SectionData, roles: Iterable[str], word: str) -> None:
         """One section for the elements of its set that are of these kinds."""
         have = self._roles(s.elements)
         for role, ids in have.items():
@@ -481,7 +482,7 @@ class _Reader:
             self.say("SOLID SECTION, COMPOSITE", "unsupported", "layers in solids are not read")
             return
         v = _number(data[0].split(",")[0]) if data else 0.0
-        s = Section("solid", p["ELSET"], self._material_name(p), axes=self._name(p["ORIENTATION"])
+        s = SectionData("solid", p["ELSET"], self._material_name(p), axes=self._name(p["ORIENTATION"])
                     if p.get("ORIENTATION")
                     else "")
         roles = self._roles(p["ELSET"])
@@ -495,7 +496,7 @@ class _Reader:
         o = p.get("OFFSET", "0").upper()
         offset = {"SPOS": 0.5, "SNEG": -0.5, "MIDDLE SURFACE": 0.0}.get(o)
         offset = _number(o) if offset is None else offset
-        s = Section("shell", p["ELSET"], self._material_name(p), axes=self._name(p["ORIENTATION"])
+        s = SectionData("shell", p["ELSET"], self._material_name(p), axes=self._name(p["ORIENTATION"])
                     if p.get("ORIENTATION")
                     else "")
         if "COMPOSITE" in p:
@@ -510,7 +511,7 @@ class _Reader:
                             self.say("SHELL SECTION, COMPOSITE", "unsupported",
                                      "layers with coordinate systems of their own")
                         s.axes = s.axes or self._name(v[3])
-                s.layers.append(Layer(self._name(v[2]), _number(v[0]), turn))
+                s.layers.append(PlyData(self._name(v[2]), _number(v[0]), turn))
             s.material = ""
             t = sum(y.thickness for y in s.layers)
         else:
@@ -519,14 +520,14 @@ class _Reader:
         self._section(s, ("shell",), "SHELL SECTION")
 
     def membrane_section(self, p: dict[str, str], data: list[str]) -> None:
-        s = Section("membrane", p["ELSET"], self._material_name(p), _number(data[0].split(",")[0]) if data else 0.0)
+        s = SectionData("membrane", p["ELSET"], self._material_name(p), _number(data[0].split(",")[0]) if data else 0.0)
         self._section(s, ("membrane",), "MEMBRANE SECTION")
 
     def beam_section(self, p: dict[str, str], data: list[str]) -> None:
         kind = p.get("SECTION", "GENERAL").upper()
         v = [_number(x) for x in data[0].rstrip(", ").split(",")] if data else []
         n1 = [_number(x) for x in data[1].rstrip(", ").split(",")][:3] if len(data) > 1 else [0.0, 0.0, -1.0]
-        s = Section("beam", p["ELSET"], self._material_name(p), up=np.array((n1 + [0.0] * 3)[:3]))
+        s = SectionData("beam", p["ELSET"], self._material_name(p), up=np.array((n1 + [0.0] * 3)[:3]))
         if _number(p.get("OFFSET1", "0")) or _number(p.get("OFFSET2", "0")):
             self.say("BEAM SECTION", "unsupported", "an offset of the axis")
         if kind == "RECT":
@@ -650,7 +651,7 @@ class _Reader:
         self.m.rigid.append(Rigid(lead, n[n != lead], tuple(sorted(c)) or tuple(range(6)), kind))
         self.say(word, "supported")
 
-    def _nodes_of(self, s: Side) -> np.ndarray:
+    def _nodes_of(self, s: SideSet) -> np.ndarray:
         if len(s.nodes):
             return s.nodes
         got = []
@@ -773,10 +774,10 @@ class _Reader:
             nodes, at = np.unique(np.concatenate(n), return_inverse=True)
             total = np.zeros((len(nodes), 6))
             np.add.at(total, at.reshape(-1), np.concatenate(F))
-            self._once(Load("force", nodes, values=total, history=history))
+            self._once(LoadData("force", nodes, values=total, history=history))
         self.say("CLOAD", "supported")
 
-    def _once(self, w: Load) -> None:
+    def _once(self, w: LoadData) -> None:
         """A force of a step replaces the one that the step before put on the same node and direction."""
         if self.last_static:
             for old in self.loads:
@@ -795,9 +796,9 @@ class _Reader:
             on = on[np.array([int(e) in self.kind_of for e in on.tolist()], bool)]
             if label == "GRAV":
                 g = np.array([_number(x) for x in q[3:6]])
-                self.loads.append(Load("gravity", elements=on, values=(_number(q[2]) * g)[None], history=history))
+                self.loads.append(LoadData("gravity", elements=on, values=(_number(q[2]) * g)[None], history=history))
             elif label == "CENTRIF":
-                self.loads.append(Load("spin", elements=on, values=np.array([[_number(x) for x in q[2:9]]]),
+                self.loads.append(LoadData("spin", elements=on, values=np.array([[_number(x) for x in q[2:9]]]),
                                        history=history))
             elif re.fullmatch(r"P\d?", label):
                 roles = {ELEMENTS[self.kind_of[int(e)]][1] for e in on.tolist()}
@@ -810,7 +811,7 @@ class _Reader:
                     sides = np.ones(len(on), np.int64)                   # pushes along the normal, on the side below it
                 else:
                     sides = self._sides(on, label)
-                self.loads.append(Load("pressure", elements=on, sides=sides, values=np.full(len(on), _number(q[2])),
+                self.loads.append(LoadData("pressure", elements=on, sides=sides, values=np.full(len(on), _number(q[2])),
                                        history=history))
             elif re.fullmatch(r"ED(NOR|SHR|TRA|MOM)\d", label):
                 self._edge(on, label, _number(q[2]), history)
@@ -835,7 +836,8 @@ class _Reader:
             normal = np.cross(X[1] - X[0], X[nv - 1] - X[0])
             out = np.cross(X[(e + 1) % nv] - X[e], normal)
             values[i] = -q * out / np.linalg.norm(out)
-        self.loads.append(Load("traction", elements=on, sides=np.full(len(on), 2 + e), values=values, history=history))
+        self.loads.append(LoadData("traction", elements=on, sides=np.full(len(on), 2 + e), values=values,
+                                   history=history))
 
     def _places(self, ids: np.ndarray) -> np.ndarray:
         own, X = np.concatenate(self.ids), np.concatenate(self.X)
@@ -850,19 +852,20 @@ class _Reader:
             if s is None or not len(s.elements):
                 raise self.error(f"no surface of elements {q[0]!r}")
             if q[1].upper() == "P":
-                self.loads.append(Load("pressure", elements=s.elements, sides=s.sides, values=np.full(len(s.elements),
+                self.loads.append(LoadData("pressure", elements=s.elements, sides=s.sides,
+                                           values=np.full(len(s.elements),
                                                                                                     _number(q[2])),
                                        history=history))
             elif q[1].upper() == "TRVEC":
                 d = np.array([_number(x) for x in q[3:6]])
-                self.loads.append(Load("traction", elements=s.elements, sides=s.sides, values=np.tile(
+                self.loads.append(LoadData("traction", elements=s.elements, sides=s.sides, values=np.tile(
                     _number(q[2]) * d / np.linalg.norm(d), (len(s.elements), 1)), history=history))
             else:
                 self.say(f"DSLOAD {q[1]}", "unsupported", "pressures and tractions along a vector are read")
                 continue
             self.say("DSLOAD", "supported")
 
-    def _warm(self, p: dict[str, str], data: list[str], history: str = "") -> Load:
+    def _warm(self, p: dict[str, str], data: list[str], history: str = "") -> LoadData:
         n, T = [], []
         for line in data:
             q = line.split(",")
@@ -871,7 +874,7 @@ class _Reader:
         nodes, values = np.concatenate(n), np.concatenate(T)
         u, first = np.unique(nodes[::-1],
                              return_index=True)                                         # the last one counts
-        return Load("temperature", u, values=values[::-1][first], history=history)
+        return LoadData("temperature", u, values=values[::-1][first], history=history)
 
     def temperature(self, p: dict[str, str], data: list[str]) -> None:
         if "FILE" in p or "USER" in p or "SUBMODEL" in p:
@@ -897,7 +900,7 @@ class _Reader:
             return
         first = [int(_number(x)) for x in data[0].split(",") if x.strip()] if len(data) > 1 else []
         k = _number(data[-1].split(",")[0])
-        s = Section("spring", p["ELSET"], values={"k": k})
+        s = SectionData("spring", p["ELSET"], values={"k": k})
         if first:
             s.values["component"] = float(first[0] - 1)
             if len(first) > 1 and first[1] != first[0]:
@@ -905,7 +908,7 @@ class _Reader:
         self._section(s, ("spring",), "SPRING")
 
     def mass(self, p: dict[str, str], data: list[str]) -> None:
-        self._section(Section("mass", p["ELSET"], values={"m": _number(data[0].split(",")[0])}), ("mass",), "MASS")
+        self._section(SectionData("mass", p["ELSET"], values={"m": _number(data[0].split(",")[0])}), ("mass",), "MASS")
 
     # ------------------------------------------------------------------------------------------ steps
     def begin_step(self, p: dict[str, str], data: list[str]) -> None:
@@ -1079,7 +1082,7 @@ class _Reader:
         bare = [e for e in every.tolist() if e not in has]
         if bare:
             m.element_sets["elements without a section"] = np.array(bare)
-            m.sections.append(Section("none", "elements without a section"))
+            m.sections.append(SectionData("none", "elements without a section"))
             self.said.add("elements without a section", "supported" if all(
                 ELEMENTS[self.kind_of[e]][1] == "none" for e in bare) else "approximate", "they are left out", None,
                 len(bare))
@@ -1221,7 +1224,7 @@ class _Writer:
                 self.add(f"*SURFACE, NAME={self.name(n)}, TYPE=ELEMENT", *(
                     f"{e}, {self.side(e, f, 'S')}" for e, f in zip(s.elements.tolist(), s.sides.tolist(), strict=True)))
 
-    def section(self, e: int) -> Section:
+    def section(self, e: int) -> SectionData:
         return next(s for s in self.m.sections if e in self.m.element_sets[s.elements])
 
     def side(self, e: int, f: int, letter: str) -> str:
@@ -1323,7 +1326,7 @@ class _Writer:
                     self.said.add("mass", "approximate", "its moments of inertia are left out")
                 self.add(f"*MASS{head}", _f(v["m"]))
 
-    def layers(self, s: Section) -> list[str]:
+    def layers(self, s: SectionData) -> list[str]:
         out = []
         for y in s.layers:
             turn = ""
@@ -1345,7 +1348,7 @@ class _Writer:
             out.append(f"{_f(y.thickness)}, , {self.name(y.material)}" + (f", {turn}" if turn else ""))
         return out
 
-    def beam(self, s: Section, head: str, mat: str) -> None:
+    def beam(self, s: SectionData, head: str, mat: str) -> None:
         v = s.values
         dims: tuple[float, ...]
         up = ", ".join(_f(x) for x in (s.up if len(s.up) else (0.0, 0.0, -1.0)))
@@ -1457,7 +1460,7 @@ class _Writer:
                 self.load(w)
             self.add("*NODE FILE", "U", "*END STEP")
 
-    def load(self, w: Load) -> None:
+    def load(self, w: LoadData) -> None:
         amp = f", AMPLITUDE={self.name(w.history)}" if w.history else ""
         if w.kind == "force":
             r, c = np.nonzero(w.values)
@@ -1490,7 +1493,7 @@ class _Writer:
         else:
             self.traction(w, amp)
 
-    def traction(self, w: Load, amp: str) -> None:
+    def traction(self, w: LoadData, amp: str) -> None:
         """Across the edges of shells as such, everything else is said."""
         own = {int(i): k for k, i in enumerate(self.m.nodes.ids)}
         rows = []

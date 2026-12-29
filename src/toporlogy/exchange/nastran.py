@@ -40,9 +40,10 @@ from toporlogy.exchange.bulk_data import (ELASTIC_CARDS, KNOWN_ONLY, NASTRAN_CEL
                                           real_number,
                                           section_rectangles)
 from toporlogy.exchange.compatibility import Compatibility
-from toporlogy.exchange.model import (Axes, Block, EngineeringModel, Equation, Held, Layer, Load, Material, Nodes,
-                                      Rigid, Section, Step, Units)
-from toporlogy.fem.frame import Section as Beam
+from toporlogy.exchange.model import (Axes, CellBlock, EngineeringModel, Equation, Held, PlyData, LoadData, Material,
+                                      Nodes,
+                                      Rigid, SectionData, Step, Units)
+from toporlogy.fem.frame import Section
 from toporlogy.fem.mesh.cells import cell_kind, faces
 from toporlogy.fem.mesh.quadrature import rule
 
@@ -411,7 +412,7 @@ class _Reader:
         self._nodes()
         self._materials()
         self.blocks: dict[tuple[str, str], list[tuple[int, list[int]]]] = {}
-        self.sections: dict[str, tuple[Section, list[int]]] = {}
+        self.sections: dict[str, tuple[SectionData, list[int]]] = {}
         self.axes: dict[str, Axes] = {}
         self.rigid: list[Rigid] = []
         self.equations: list[Equation] = []
@@ -449,7 +450,7 @@ class _Reader:
         self.next_element += 1
         return k
 
-    def _put(self, name: str, make: Callable[[], Section], number: int) -> None:
+    def _put(self, name: str, make: Callable[[], SectionData], number: int) -> None:
         if name not in self.sections:
             self.sections[name] = (make(), [])
         self.sections[name][1].append(number)
@@ -501,7 +502,7 @@ class _Reader:
             law = self._lawful(q.whole(1), q)
             system = q.whole(2, 0)
 
-            def make(q: Card = q, law: str = law, system: int = system) -> Section:
+            def make(q: Card = q, law: str = law, system: int = system) -> SectionData:
                 own = ""
                 if self.material[law].kind == "anisotropic":
                     if system == -1:
@@ -510,7 +511,7 @@ class _Reader:
                         own = self._named(system, q)
                 if len(q.fields) > 6 and q.fields[6] not in ("", "SMECH"):
                     self.say("PSOLID", "unsupported", f"of the kind {q.fields[6]}", q.line)
-                return Section("solid", f"PSOLID {q.whole(0)}", law, axes=own)
+                return SectionData("solid", f"PSOLID {q.whole(0)}", law, axes=own)
             self._put(f"PSOLID {q.whole(0)}", make, e)
 
     def _named(self, number: int, c: Card) -> str:
@@ -564,7 +565,8 @@ class _Reader:
                 key += f", {name}"
             made = key
 
-            def make(q: Card = q, own: float = own, off: float = off, name: str = name, made: str = made) -> Section:
+            def make(q: Card = q, own: float = own, off: float = off, name: str = name,
+                     made: str = made) -> SectionData:
                 s = self._wall(q, own if own and q.name == "PSHELL" else 0.0)
                 return replace(s, elements=made, offset=s.offset + off, axes=name)
             if system is not None:
@@ -592,7 +594,7 @@ class _Reader:
                 return s, name
         return Axes("rectangular", np.zeros(3), x, n), f"fibres {sum(v.startswith('fibres') for v in self.axes) + 1}"
 
-    def _wall(self, q: Card, thickness: float) -> Section:
+    def _wall(self, q: Card, thickness: float) -> SectionData:
         if q.name == "PSHELL":
             t = thickness or q.get(2)
             first, second, third = q.whole(1, 0), q.whole(3, 0), q.whole(5, 0)
@@ -606,14 +608,14 @@ class _Reader:
                 self.say("PSHELL", "unsupported", "a bending stiffness beside t^3/12", q.line)
             law = self._heavier(self._lawful(first, q), q.get(7, 0.0) / t, f"NSM of PSHELL {q.whole(0)}")
             if not second:
-                return Section("membrane", "", law, thickness=t)
+                return SectionData("membrane", "", law, thickness=t)
             if not third:
                 self.say("PSHELL", "approximate", "rigid in transverse shear there (MID3 is empty), 5/6 G t here",
                          q.line)
             elif abs(q.get(6, 5.0 / 6.0) - 5.0 / 6.0) > 1e-5:
                 self.say("PSHELL", "approximate", "another shear thickness than 5/6 t, which is taken here", q.line)
-            return Section("shell", "", law, thickness=t)
-        layers: list[Layer] = []
+            return SectionData("shell", "", law, thickness=t)
+        layers: list[PlyData] = []
         ply = q.name == "PCOMPG"
         step, k = (8, 8) if ply else (4, 8)
         mid, t = 0, 0.0
@@ -621,7 +623,7 @@ class _Reader:
             f = k + ply
             if any(q.fields[f:f + 3]):
                 mid, t = q.whole(f, mid), q.get(f + 1, t)
-                layers.append(Layer(self._lawful(mid, q), t, q.get(f + 2, 0.0)))
+                layers.append(PlyData(self._lawful(mid, q), t, q.get(f + 2, 0.0)))
             k += step
         if not layers or not all(y.thickness > 0.0 for y in layers):
             raise BulkDataError(f"line {q.line}: {q.name} {q.whole(0)}: plies need a material and a thickness")
@@ -636,7 +638,7 @@ class _Reader:
             layers = [replace(y, material=self._heavier(y.material, more / total, f"NSM of {q.name} {q.whole(0)}"))
                       for y in layers]
         low = q.get(1, -0.5 * total)
-        return Section("shell", "", offset=low + 0.5 * total, layers=layers)
+        return SectionData("shell", "", offset=low + 0.5 * total, layers=layers)
 
     # ---------------------------------------------------------------------------------------- bars and beams
     def _members(self) -> None:
@@ -653,7 +655,7 @@ class _Reader:
                     raise BulkDataError(f"line {c.line}: {c.name}: there is no property {c.whole(1, e)}")
                 q, law = found, self._lawful(found.whole(1), found)
                 if q.name == "PTUBE":
-                    b = Beam.tube(q.get(2), q.get(3, 0.0) or None)
+                    b = Section.tube(q.get(2), q.get(3, 0.0) or None)
                     A, J, nsm = b.A, b.J, q.get(4, 0.0)
                     if len(q.fields) > 5 and q.fields[5] and abs(q.get(5) / q.get(2) - 1.0) > 1e-9:
                         self.say("PTUBE", "unsupported", "two diameters", q.line)
@@ -662,7 +664,7 @@ class _Reader:
             law = self._heavier(law, nsm / A, f"NSM of {q.name} {q.whole(0)}")
             self._element(e, "L2", c.name, ends, c)
             key = f"{q.name} {q.whole(0)}"
-            self._put(key, partial(Section, "bar", key, law, values={"A": A}), e)
+            self._put(key, partial(SectionData, "bar", key, law, values={"A": A}), e)
             if J > 0.0:
                 self._torsion(c, ends, J, law)
         self._bent()
@@ -684,7 +686,7 @@ class _Reader:
         e = self._another_element()
         self.cell[e] = ("L2" if len(ends) == 2 else "V1", ends)
         self.blocks.setdefault((self.cell[e][0], ""), []).append((e, ends))
-        self._put(name, lambda: Section("spring", name, axes=name, values=values), e)
+        self._put(name, lambda: SectionData("spring", name, axes=name, values=values), e)
 
     def _bent(self) -> None:
         preset = {c.name: c for c in self.of("BAROR", "BEAMOR")}
@@ -740,10 +742,10 @@ class _Reader:
             key = f"{q.name} {q.whole(0)}, y = {', '.join(f'{v + 0.0:.6g}' for v in np.round(y, 9))}"
             self._put(key, partial(self._bar_section, q, key, y), e)
 
-    def _bar_section(self, q: Card, name: str, y: np.ndarray) -> Section:
+    def _bar_section(self, q: Card, name: str, y: np.ndarray) -> SectionData:
         return replace(self._profile(q), elements=name, up=y)
 
-    def _profile(self, q: Card) -> Section:
+    def _profile(self, q: Card) -> SectionData:
         """The numbers of a bar: I1 = ∫y² in the plane of its direction vector, I2 = ∫z²."""
         law, nsm, near = self._lawful(q.whole(1), q), 0.0, ""
         if q.name == "PBAR":
@@ -789,9 +791,10 @@ class _Reader:
                     "J": 2.0 * s * t * ((b - t) * (h - s)) ** 2 / ((b - t) * t + (h - s) * s)}
                 near = "torsion of a thin closed wall"
             elif shape or kind == "TUBE2":
-                size = {"rod": lambda: Beam.tube(2.0 * d[0]), "rectangle": lambda: Beam.rectangle(d[0], d[1]),
-                        "box": lambda: Beam.box(d[0], d[1], d[2]), "tube": lambda: Beam.tube(2.0 * d[0], d[0] - d[1]),
-                        "": lambda: Beam.tube(2.0 * d[0], d[1])}[shape]()
+                size = {"rod": lambda: Section.tube(2.0 * d[0]), "rectangle": lambda: Section.rectangle(d[0], d[1]),
+                        "box": lambda: Section.box(d[0], d[1], d[2]), "tube": lambda: Section.tube(2.0 * d[0],
+                                                                                                   d[0] - d[1]),
+                        "": lambda: Section.tube(2.0 * d[0], d[1])}[shape]()
                 v = {"A": size.A, "Iz": size.Iz, "Iy": size.Iy, "J": size.J, "ky": size.ky, "kz": size.kz}
                 near = "torsion and shear by this library's formulas"
             elif pieces:
@@ -807,7 +810,7 @@ class _Reader:
             self.say(q.name, "approximate", "a stiffness that is empty is 1e-6 of the least one that is given", q.line)
             v |= {k: v[k] if v[k] > 0.0 else least for k in ("Iy", "Iz", "J")}
         law = self._heavier(law, nsm / v["A"], f"NSM of {q.name} {q.whole(0)}")
-        return Section("beam", "", law, values={k: x for k, x in v.items() if x or k in ("A", "Iy", "Iz", "J", "sy",
+        return SectionData("beam", "", law, values={k: x for k, x in v.items() if x or k in ("A", "Iy", "Iz", "J", "sy",
                                                                                          "sz")})
 
     # ---------------------------------------------------------------------------------------- points
@@ -832,7 +835,7 @@ class _Reader:
                 values["other"] = float(held[1][1])
             self._element(e, "L2" if len(held) == 2 else "V1", c.name, [v[0] for v in held], c)
             key = f"{c.name} {e}"
-            self._put(key, partial(Section, "spring", key, values=values), e)
+            self._put(key, partial(SectionData, "spring", key, values=values), e)
         self._bushes()
         for c in self.of("CONM2"):
             e, g, system = c.whole(0), c.whole(1), c.whole(2, 0)
@@ -853,7 +856,7 @@ class _Reader:
                  "Ixz": f * J[0, 2], "Iyz": f * J[1, 2]}
             self._element(e, "V1", "CONM2", [g], c)
             key, v = f"CONM2 {e}", {k: float(q) for k, q in v.items() if q or k == "m"}
-            self._put(key, partial(Section, "mass", key, values=v), e)
+            self._put(key, partial(SectionData, "mass", key, values=v), e)
 
     def _bushes(self) -> None:
         p = {}
@@ -910,7 +913,7 @@ class _Reader:
             self._element(e, "L2" if len(ends) == 2 else "V1", "CBUSH", ends, c)
             self.axes[key] = Axes("rectangular", np.zeros(3), D[0], D[2])
             v = {f"k{i}": float(k) for i, k in enumerate(K) if k}
-            self._put(key, partial(Section, "spring", key, axes=key, values=v), e)
+            self._put(key, partial(SectionData, "spring", key, axes=key, values=v), e)
 
     def _bodies(self) -> None:
         for c in self.of("RBE2"):
@@ -1028,8 +1031,8 @@ class _Reader:
         R = self._own_axes(number)
         return F if R is None else np.concatenate([R @ F[:3], R @ F[3:]])
 
-    def _loads(self) -> dict[int, list[Load]]:
-        out: dict[int, list[Load]] = {}
+    def _loads(self) -> dict[int, list[LoadData]]:
+        out: dict[int, list[LoadData]] = {}
         point: dict[int, dict[int, np.ndarray]] = {}
 
         def push(sid: int, node: int, f: np.ndarray, moment: bool = False) -> None:
@@ -1058,7 +1061,7 @@ class _Reader:
         for c in self.of("GRAV"):
             self._find(c.whole(1, 0), c)
             g = self.directions(c.whole(1, 0), np.zeros(3)).T @ c.reals(3, 3) * c.get(2)
-            out.setdefault(c.whole(0), []).append(Load("gravity", values=g[None]))
+            out.setdefault(c.whole(0), []).append(LoadData("gravity", values=g[None]))
         for c in self.of("RFORCE"):
             g, system = c.whole(1, 0), c.whole(2, 0)
             o = self.at(g, c) if g else np.zeros(3)
@@ -1067,7 +1070,8 @@ class _Reader:
                 self.say("RFORCE", "unsupported", "a rotation that gets faster", c.line)
             size = float(np.linalg.norm(w))
             if size:
-                out.setdefault(c.whole(0), []).append(Load("spin", values=np.concatenate([[size ** 2], o, w / size])[
+                out.setdefault(c.whole(0), []).append(LoadData("spin", values=np.concatenate([[size ** 2], o,
+                                                                                              w / size])[
                     None]))
         for c in self.of("SPCD"):
             for k in (1, 4):
@@ -1076,7 +1080,7 @@ class _Reader:
                                                                                                c),
                                                                   c.get(k + 2)))
         for sid, d in point.items():
-            out.setdefault(sid, []).append(Load("force", np.array(list(d)), values=np.array(list(d.values()))))
+            out.setdefault(sid, []).append(LoadData("force", np.array(list(d)), values=np.array(list(d.values()))))
         return out
 
     def _face(self, c: Card, e: int, g: list[int]) -> int:
@@ -1093,7 +1097,7 @@ class _Reader:
                 return i
         raise BulkDataError(f"line {c.line}: PLOAD4: element {e} has no side with the nodes {g[0]}, {g[1] or 'none'}")
 
-    def _pressure(self, out: dict[int, list[Load]], push: Any, c: Card) -> None:
+    def _pressure(self, out: dict[int, list[LoadData]], push: Any, c: Card) -> None:
         f = list(c.fields) + [""] * (16 - len(c.fields))
         c = replace(c, fields=tuple(f))
         p = np.array([c.get(2, 0.0), *(c.get(k, c.get(2, 0.0)) for k in (3, 4, 5))])
@@ -1118,7 +1122,7 @@ class _Reader:
             self._press(out, push, c, e, p, side, None if way is None else self.directions(
                 system, self.X[self.row[self.cell[e][1][0]]]).T @ way)
 
-    def _press(self, out: dict[int, list[Load]], push: Any, c: Card, e: int, p: np.ndarray, side: int | None,
+    def _press(self, out: dict[int, list[LoadData]], push: Any, c: Card, e: int, p: np.ndarray, side: int | None,
                way: np.ndarray | None) -> None:
         """A pressure on a shell along its normal or on a side of a solid against it, or along ``way``; values at the
         corners."""
@@ -1136,10 +1140,10 @@ class _Reader:
         if np.ptp(p[:n]) <= 1e-12 * max(float(np.abs(p).max()), 1e-300):
             i = int(side) if side is not None else 1
             if way is None:
-                out.setdefault(sid, []).append(Load("pressure", elements=np.array([e]), sides=np.array([i]),
+                out.setdefault(sid, []).append(LoadData("pressure", elements=np.array([e]), sides=np.array([i]),
                                                     values=np.array([p[0]])))
             else:
-                out.setdefault(sid, []).append(Load("traction", elements=np.array([e]), sides=np.array([i]),
+                out.setdefault(sid, []).append(LoadData("traction", elements=np.array([e]), sides=np.array([i]),
                                                     values=(p[0] * way)[None]))
             return
         ref, X = cell_kind(name), np.array([self.at(v, c) for v in at])
@@ -1160,7 +1164,7 @@ class _Reader:
                  "a pressure that varies over a side: the forces at its nodes that do the same work",
                  c.line)
 
-    def _along(self, out: dict[int, list[Load]], push: Any, c: Card) -> None:
+    def _along(self, out: dict[int, list[LoadData]], push: Any, c: Card) -> None:
         """PLOAD1: along a bar."""
         e, word, scale = c.whole(1), c.get(2, "", str).upper(), c.get(3, "LE", str).upper()
         if e not in self.cell or not re.fullmatch(r"[FM][XYZ]E?", word) or scale not in ("LE", "FR", "LEPR", "FRPR"):
@@ -1185,7 +1189,8 @@ class _Reader:
         shorter = float(np.linalg.norm(np.cross(x,
                                                 d))) if scale.endswith("PR") and word[0] == "F" and not point else 1.0
         if word[0] == "F" and not point and x1 <= 1e-9 and x2 >= 1 - 1e-9 and abs(p1 - p2) <= 1e-12 * abs(p1):
-            out.setdefault(c.whole(0), []).append(Load("traction", elements=np.array([e]), sides=np.zeros(1, np.int64),
+            out.setdefault(c.whole(0), []).append(LoadData("traction", elements=np.array([e]), sides=np.zeros(1,
+                                                                                                              np.int64),
                                                        values=(p1 * shorter * d)[None]))
             return
         g, w = np.polynomial.legendre.leggauss(4)
@@ -1214,7 +1219,7 @@ class _Reader:
         self.say("PLOAD1", "supported", "on a part of a bar: the forces and moments at its ends that do the same work",
                  c.line)
 
-    def _temperatures(self) -> dict[int, Load]:
+    def _temperatures(self) -> dict[int, LoadData]:
         base = {c.whole(k): c.get(k + 1) for c in self.of("TEMPD") for k in range(0, len(c.fields), 2) if c.fields[k]}
         own: dict[int, dict[int, float]] = {}
         for c in self.of("TEMP"):
@@ -1226,11 +1231,11 @@ class _Reader:
         for sid in sorted(set(base) | set(own)):
             T = np.array([own.get(sid, {}).get(int(i), base.get(sid, np.nan)) for i in self.ids])
             on = np.isfinite(T)
-            out[sid] = Load("temperature", self.ids[on], values=T[on])
+            out[sid] = LoadData("temperature", self.ids[on], values=T[on])
         return out
 
     # ---------------------------------------------------------------------------------------- steps
-    def _steps(self) -> tuple[list[Step], list[Load]]:
+    def _steps(self) -> tuple[list[Step], list[LoadData]]:
         self.moved: dict[int, list[tuple[int, tuple[int, ...], float]]] = {}
         held, equations, loads, warm = self._held(), self._multi(), self._loads(), self._temperatures()
         sums = {c.whole(0): [(c.get(1) * c.get(k), c.whole(k + 1)) for k in range(2, len(c.fields), 2)
@@ -1258,7 +1263,7 @@ class _Reader:
                     self.say(f"{w} =", "unsupported", f"the value {case[w]!r}")
             return 0
 
-        def acting(sid: int) -> list[Load]:
+        def acting(sid: int) -> list[LoadData]:
             if not sid:
                 return []
             out = []
@@ -1323,7 +1328,7 @@ class _Reader:
             self.equations += equations.get(sid, [])
         return steps, self._start_temperature(warm)
 
-    def _start_temperature(self, warm: dict[int, Load]) -> list[Load]:
+    def _start_temperature(self, warm: dict[int, LoadData]) -> list[LoadData]:
         """The temperature without strain: that of the case control, or the one of the materials."""
         if not warm:
             return []
@@ -1333,7 +1338,7 @@ class _Reader:
                     return [warm[int(case[w])]] if w != "TEMPERATURE(BOTH)" else self._references()
         return self._references()
 
-    def _references(self) -> list[Load]:
+    def _references(self) -> list[LoadData]:
         T = np.zeros(len(self.ids))
         seen = np.zeros(len(self.ids), bool)
         for s, ids in self.sections.values():
@@ -1343,9 +1348,9 @@ class _Reader:
                 if (seen[rows] & (T[rows] != r)).any():
                     self.say("TREF", "unsupported", "materials with different temperatures of reference that touch")
                 T[rows], seen[rows] = r, True
-        return [Load("temperature", self.ids, values=T)] if T.any() else []
+        return [LoadData("temperature", self.ids, values=T)] if T.any() else []
 
-    def _together(self, steps: list[Step], warmth: list[Load]) -> EngineeringModel:
+    def _together(self, steps: list[Step], warmth: list[LoadData]) -> EngineeringModel:
         ids = np.concatenate([self.ids, [k for k, _ in self.new_nodes]]) if self.new_nodes else self.ids
         X = np.concatenate([self.X, [x for _, x in self.new_nodes]]) if self.new_nodes else self.X
         node_axes: dict[str, np.ndarray] = {}
@@ -1360,7 +1365,7 @@ class _Reader:
                 D = self.directions(s, x)
                 self.axes[f"CORD {s} at {k}"] = Axes("rectangular", x, D[0], D[2])
                 node_axes[f"CORD {s} at {k}"] = np.array([k])
-        blocks = [Block(kind, np.array([e for e, _ in v]), np.array([n for _, n in v]), asked)
+        blocks = [CellBlock(kind, np.array([e for e, _ in v]), np.array([n for _, n in v]), asked)
                   for (kind, asked), v in self.blocks.items()]
         sections = [replace(s, elements=name) for name, (s, _) in self.sections.items()]
         used = {n for s in sections for n in ([y.material for y in s.layers] or [s.material]) if n}
@@ -1389,15 +1394,15 @@ def _joined(held: Sequence[Held]) -> list[Held]:
     return [Held(n, c, v)]
 
 
-def _merged(loads: Sequence[Load]) -> list[Load]:
+def _merged(loads: Sequence[LoadData]) -> list[LoadData]:
     """Pressures, tractions and forces of one kind in one list each."""
-    out: list[Load] = []
+    out: list[LoadData] = []
     for kind in ("force", "pressure", "traction"):
         same = [w for w in loads if w.kind == kind]
         if same:
             n, e, s, v = (np.concatenate([getattr(w, f) for w in same]) for f in ("nodes", "elements", "sides",
                                                                                   "values"))
-            out.append(Load(kind, n, e, s, v))
+            out.append(LoadData(kind, n, e, s, v))
     return out + [w for w in loads if w.kind not in ("force", "pressure", "traction")]
 
 

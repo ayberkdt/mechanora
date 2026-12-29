@@ -6,19 +6,19 @@ Records: [GP_G9a_triangle_shell](../foundations/prereg/GP_G9a_triangle_shell.md)
 from toporlogy.exchange.abaqus import read_inp, write_inp
 from toporlogy.exchange.nastran import read_bdf
 from toporlogy.exchange.nastran_write import write_bdf
-from toporlogy.exchange.solving import answer
+from toporlogy.exchange.solving import solve_step
 from toporlogy.exchange.fields import fields_of, write_fields
 
 m, said = read_bdf("wing.bdf")           # the model, and what of the file was understood
 print("\n".join(said.lines()))           # one line for every card
-a = answer(m, said, step=0)              # stops where the report has something that nobody accepted
+a = solve_step(m, said, step=0)              # stops where the report has something that nobody accepted
 write_inp("wing.inp", m)                 # the same model for CalculiX or Abaqus
 write_fields("wing.xdmf", fields_of(m, a))
 ```
 
 ## The report
 
-Every keyword or card of a file has a line with one of five words: *supported*, *approximate* (with the difference), *unsupported* (known, not taken in), *unknown*, *decision* (only the user can say, such as the units). `answer` refuses a model with one of the last three until the word is named in `accept`. **Each format is a part of the language of its program, not all of it.**
+Every keyword or card of a file has a line with one of five words: *supported*, *approximate* (with the difference), *unsupported* (known, not taken in), *unknown*, *decision* (only the user can say, such as the units). `solve_step` refuses a model with one of the last three until the word is named in `accept`. **Each format is a part of the language of its program, not all of it.**
 
 | | Abaqus, CalculiX `.inp` | Nastran `.bdf` |
 |---|---|---|

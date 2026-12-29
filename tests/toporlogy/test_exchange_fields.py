@@ -11,8 +11,8 @@ import pytest
 
 from _exchange_models import STEEL, UNITS, solid, solid_mesh
 from toporlogy.exchange.fields import FieldSeries, FieldStep, fields_of, write_fields, write_mail
-from toporlogy.exchange.model import Block, EngineeringModel, Held, Load, Nodes, Section, Side, Step
-from toporlogy.exchange.solving import answer
+from toporlogy.exchange.model import CellBlock, EngineeringModel, Held, LoadData, Nodes, SectionData, SideSet, Step
+from toporlogy.exchange.solving import solve_step
 from toporlogy.fem.mesh.cells import cell_kind, cell_kinds, faces
 
 KINDS = ("V1", "L2", "L3", "T3", "T6", "Q4", "Q8", "Q9", "T4", "T10", "W6", "W15", "W18", "P5", "P13", "H8", "H20", "H27")
@@ -182,14 +182,14 @@ def mixed_model() -> EngineeringModel:
     ids = n + 1 + np.arange(8)
     m.nodes = Nodes(np.concatenate([m.nodes.ids, ids]), np.concatenate([m.nodes.points, X]))
     e = int(m.blocks[0].ids.max())
-    m.blocks += [Block("Q4", [e + 1, e + 2], ids[[[0, 1, 4, 3], [1, 2, 5, 4]]]), Block("L2", [e + 3], ids[[[6, 7]]])]
+    m.blocks += [CellBlock("Q4", [e + 1, e + 2], ids[[[0, 1, 4, 3], [1, 2, 5, 4]]]), CellBlock("L2", [e + 3], ids[[[6, 7]]])]
     m.element_sets |= {"sheet": np.array([e + 1, e + 2]), "beam": np.array([e + 3])}
-    m.sections += [Section("shell", "sheet", "the material", 1.0),
-                   Section("beam", "beam", "the material", values={"d": 3.0}, shape="rod", up=[0.0, 0.0, 1.0])]
+    m.sections += [SectionData("shell", "sheet", "the material", 1.0),
+                   SectionData("beam", "beam", "the material", values={"d": 3.0}, shape="rod", up=[0.0, 0.0, 1.0])]
     held = Held(np.repeat(ids[[0, 3, 6]], 6), np.tile(np.arange(6), 3), np.zeros(18))
     for s in m.steps:
         s.held.append(held)
-    m.steps[0].loads.append(Load("force", ids[[2, 5, 7]], values=np.tile([3.0, 1.0, 2.0, 0, 0, 0], (3, 1))))
+    m.steps[0].loads.append(LoadData("force", ids[[2, 5, 7]], values=np.tile([3.0, 1.0, 2.0, 0, 0, 0], (3, 1))))
     return m
 
 
@@ -197,7 +197,7 @@ def test_fl3_a_solved_model(tmp_path):
     from vtkmodules.util.numpy_support import vtk_to_numpy
     h5py = pytest.importorskip("h5py")
     m = mixed_model()
-    a, b = answer(m, step=0), answer(m, step=1)
+    a, b = solve_step(m, step=0), solve_step(m, step=1)
     f = fields_of(m, a, b)
     assert [s.name for s in f.steps][0] == "bent" and len(f.steps) == 6 and "Hz" in f.steps[1].name
     write_fields(tmp_path / "a.xdmf", f)
@@ -272,7 +272,7 @@ def test_fl4_code_aster_by_its_manual(kind, tmp_path):
         for e, s in end.get(b.kind, []):
             side[0].append(int(b.ids[e]))
             side[1].append(int(s))
-    m.surfaces["the end of the block, with a long name"] = Side(*side)
+    m.surfaces["the end of the block, with a long name"] = SideSet(*side)
     m.node_sets["held"] = np.unique(m.steps[0].held[0].nodes)
     names = write_mail(tmp_path / "a.mail", m)
     nodes, cells, groups = read_mail(tmp_path / "a.mail")
@@ -331,7 +331,7 @@ def test_fl5_what_is_refused(tmp_path, monkeypatch):
         write_fields(tmp_path / "a.xdmf", f)
     monkeypatch.undo()
     X, cells = zoo()
-    m = EngineeringModel(Nodes(np.arange(len(X)) + 1, X), [Block("H27", [1, 2], cells["H27"] + 1)])
+    m = EngineeringModel(Nodes(np.arange(len(X)) + 1, X), [CellBlock("H27", [1, 2], cells["H27"] + 1)])
     with pytest.raises(ValueError, match="H27 are not written for Code_Aster"):
         write_mail(tmp_path / "a.mail", m)
 

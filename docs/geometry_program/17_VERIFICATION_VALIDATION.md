@@ -57,17 +57,17 @@ The number of tests behind each task by level; the names are in `validation_matr
 | G6.3 Solids, shells and beams in one model | 1 |  | 1 |  |  |  | PASS |
 | G6.4 The simplest model that is good enough |  |  | 1 |  | 1 |  | PASS |
 | G7.1 Meshes of several kinds of cells | 1 | 1 | 1 |  |  |  | PASS |
-| G7.2 Cell sizes from the geometry |  |  |  |  |  |  |  |
+| G7.2 Cell sizes from the geometry | 1 |  | 1 |  |  |  | PARTIAL |
 | G7.3 Cells that follow a direction | 1 |  | 1 |  |  |  | PASS |
 | G7.4 Fields from mesh to mesh | 1 |  | 1 |  |  |  | PASS |
 | G7.5 A report on the quality of a mesh | 1 | 1 |  |  |  |  | PASS |
 | G8.1 Assemblies: parts, places, masses | 1 | 1 |  |  |  |  | PASS |
 | G8.2 Which faces may touch | 1 |  |  |  | 1 |  | PASS |
 | G8.3 From an assembly to its vibration |  | 1 | 1 |  | 1 |  | PASS |
-| G9.1 One description of an engineering model |  |  |  |  |  |  |  |
-| G9.2 Abaqus and CalculiX input files |  |  |  |  |  |  |  |
-| G9.3 Nastran bulk data |  |  |  |  |  |  |  |
-| G9.4 Results and meshes for other programs |  |  |  |  |  |  |  |
+| G9.1 One description of an engineering model | 1 |  | 1 | 1 |  |  | PASS |
+| G9.2 Abaqus and CalculiX input files | 1 |  |  | 1 |  |  | PASS |
+| G9.3 Nastran bulk data | 1 | 1 |  | 1 |  |  | PASS |
+| G9.4 Results and meshes for other programs | 1 | 1 |  |  |  |  | PASS |
 | G10.1 Surfaces of a design |  |  |  |  |  |  |  |
 | G10.2 Smooth surfaces |  |  |  |  |  |  |  |
 | G10.3 A solid that CAD takes |  |  |  |  |  |  |  |

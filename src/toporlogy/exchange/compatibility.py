@@ -19,13 +19,13 @@ from collections.abc import Iterable, Iterator
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-__all__ = ["LEVELS", "Compatibility", "Finding"]
+__all__ = ["LEVELS", "Compatibility", "WordFinding"]
 
 LEVELS = ("supported", "approximate", "unsupported", "unknown", "decision")
 
 
 @dataclass(frozen=True)
-class Finding:
+class WordFinding:
     """``word``: keyword, card or option; ``level``: one of :data:`LEVELS`; ``why``: what is different or missing;
     ``lines``: where in the file (the first few); ``times``: how often."""
 
@@ -53,20 +53,20 @@ class Compatibility:
 
     file: str = ""
     program: str = ""
-    findings: list[Finding] = field(default_factory=list)
+    findings: list[WordFinding] = field(default_factory=list)
 
     def add(self, word: str, level: str, why: str = "", line: int | None = None, times: int = 1) -> None:
         at = () if line is None else (int(line),)
         for i, f in enumerate(self.findings):
             if (f.word, f.level, f.why) == (word, level, why):
-                self.findings[i] = Finding(word, level, why, (f.lines + at)[:5], f.times + times)
+                self.findings[i] = WordFinding(word, level, why, (f.lines + at)[:5], f.times + times)
                 return
-        self.findings.append(Finding(word, level, why, at, times))
+        self.findings.append(WordFinding(word, level, why, at, times))
 
-    def of(self, *levels: str) -> list[Finding]:
+    def of(self, *levels: str) -> list[WordFinding]:
         return [f for f in self.findings if f.level in levels]
 
-    def __iter__(self) -> Iterator[Finding]:
+    def __iter__(self) -> Iterator[WordFinding]:
         return iter(sorted(self.findings, key=lambda f: (-LEVELS.index(f.level), f.word)))
 
     @property

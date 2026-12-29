@@ -487,9 +487,11 @@
    "not_shown": "No path following past a limit load, no contact inside this step, no inertia.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.kernels is not the code of the confirmed run"
+   ]
   },
   {
    "id": "mesh_factorisation",
@@ -1217,9 +1219,12 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.laminated_shell is not the code of the confirmed run",
+    "toporlogy.core.laminate_section is not the code of the confirmed run"
+   ]
   },
   {
    "id": "stacking_search",
@@ -2084,9 +2089,11 @@
    "not_shown": "The frequencies of the continuum: the count is one of the discrete model. The target values of FV32 were read in the manual of another program, not in the NAFEMS report.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.solvers.eigen_count is not the code of the confirmed run"
+   ]
   },
   {
    "id": "largest_response_of_a_band",
@@ -2939,9 +2946,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.files is not the code of the confirmed run"
+   ]
   },
   {
    "id": "estimated_error",
@@ -3945,9 +3954,11 @@
    "not_shown": "A stress limit on a moving outline is as good as the mesh beside it; the returned part has to be meshed anew and calculated again.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.frame is not the code of the confirmed run"
+   ]
   },
   {
    "id": "part_of_a_design",
@@ -4077,9 +4088,11 @@
    "not_shown": "A real panel deviates from its drawing: its frequency does not reach zero at the critical temperature but turns up again. No measured frequency was compared.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.laminated_shell is not the code of the confirmed run"
+   ]
   },
   {
    "id": "limit_states_of_a_design",
@@ -5424,9 +5437,11 @@
    "not_shown": "An estimate is no bound. Meshes of a generator for three sizes follow no order. Time steps of a history with plastic flow seldom do.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.core.error_budget is not the code of the confirmed run"
+   ]
   },
   {
    "id": "parts_that_touch",
@@ -5673,9 +5688,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.component_modes is not the code of the confirmed run"
+   ]
   },
   {
    "id": "interface_transfer",
@@ -6960,9 +6977,12 @@
    "not_shown": "Files of other CAD programs, geometry with gaps, free-form surfaces, thin walls with more than one layer.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.cad is not the code of the confirmed run",
+    "toporlogy.fem.mesh.cad_worker is not the code of the confirmed run"
+   ]
   },
   {
    "id": "nearly_incompressible",
@@ -7059,9 +7079,11 @@
    "not_shown": "A measured piece of rubber. Bodies of revolution at large strains, shells, softening after the first stretch, tearing.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.kernels is not the code of the confirmed run"
+   ]
   }
  ]
 }
