@@ -35,7 +35,8 @@ from toporlogy.fem.mesh.cells import cell_kind
 from toporlogy.fem.mesh.mesh import Mesh, unbubbled
 from toporlogy.fem.mesh.reference import ELEMENTS, get
 
-__all__ = ["MeshFile", "MeshFileError", "read_blocks", "read_mesh", "read_mesh_file", "side_numbers", "vtk_cells",
+__all__ = ["MeshFile", "MeshFileError", "read_blocks", "read_mesh", "read_mesh_file", "side_numbers", "vtk_block",
+           "vtk_cells",
            "write_blocks", "inp_words", "write_mesh"]
 
 
@@ -633,6 +634,15 @@ def vtk_cells(mesh: Mesh) -> tuple[np.ndarray, int]:
     return m.cells[:, _SWAP] if m.element == "T10" else m.cells, _VTK[m.element]
 
 
+def vtk_block(kind: str, cells: np.ndarray) -> tuple[int, np.ndarray]:
+    """VTK's number of a kind of cell, and cells of that kind with their nodes in its order. VTK has no pyramid with a
+    node in the middle of its base: P14 becomes P13."""
+    k, c = ("P13", cells[:, :13]) if kind == "P14" else (kind, cells)
+    if k not in _VTK:
+        raise ValueError(f"cells of the kind {kind} are not known to VTK")
+    return _VTK[k], c[:, _SWAP] if k == "T10" else c[:, _VTK_ORDER[k]] if k in _VTK_ORDER else c
+
+
 def write_mesh(path: str | Path, mesh: Mesh, point_data: Mapping[str, Any] | None = None,
                cell_data: Mapping[str, Any] | None = None, meta: Mapping[str, Any] | None = None) -> Path:
     """Write ``mesh`` as ``.msh`` (gmsh, ASCII 2.2), ``.inp`` (Abaqus, CalculiX) or ``.vtu`` (ParaView). Regions, facet
@@ -664,11 +674,7 @@ def write_blocks(path: str | Path, mesh: BlockMesh, point_data: Mapping[str, Any
     kind = p.suffix.lower()
     if kind == ".vtu":
         from toporlogy.core.vtu import write_blocks_vtu
-        blocks = []
-        for k, c in mesh.cells.items():
-            k, c = ("P13", c[:, :13]) if k == "P14" else (k, c)
-            c = c[:, _SWAP] if k == "T10" else c[:, _VTK_ORDER[k]] if k in _VTK_ORDER else c
-            blocks.append((_VTK[k], c))
+        blocks = [vtk_block(k, c) for k, c in mesh.cells.items()]
         rows = {n: np.concatenate([np.asarray(d[k]) for k in mesh.cells]) for n, d in
                 {"region": mesh.tags, **(cell_data or {})}.items()}
         write_blocks_vtu(p, mesh.points, blocks, point_data, rows, meta)
