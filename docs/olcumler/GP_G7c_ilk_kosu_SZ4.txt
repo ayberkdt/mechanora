@@ -1,1 +1,78 @@
-F
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+____________ test_sz4_fewer_unknowns_for_the_same_error[two holes] _____________
+
+name = 'two holes'
+
+    @cad_test
+    @pytest.mark.slow
+    @pytest.mark.gmsh
+    @pytest.mark.parametrize("name", ["two holes", "hole near an edge"])
+    def test_sz4_fewer_unknowns_for_the_same_error(name: str) -> None:
+        from toporlogy.cad.kernel import occ
+        from toporlogy.cad.model import cad_part
+        from toporlogy.fem.mesh.recovery import recover_stress
+        from toporlogy.workflow.meshing import mesh_part, mesh_with_layers
+        p = cad_part(parts(occ())[name], name)
+        axis, F = (1, (0.0, 100.0, 0.0)) if name == "two holes" else (0, (100.0, 0.0, 0.0))
+        L = p.box[1][axis]
+        a, b = (next(f.id for f in p.faces if f.kind == "plane" and abs(abs(f.form.axis[axis]) - 1) < 1e-9 and abs(f.centre[axis] - v) < 1e-6) for v in (0.0, L))
+        where = (np.array([26.75, 15.0]), 0.75) if name == "two holes" else (np.array([30.0, 0.75]), 0.75)
+    
+        def run(pm: Any) -> tuple[int, float, float]:
+            m = ElasticModel(pm.mesh, STEEL).fix(f"face {a}").force(f"face {b}", F)
+            s = m.solve()
+            S = recover_stress(s).cells
+            X = pm.mesh.points
+            on = np.abs(np.linalg.norm(X[:, :2] - where[0], axis=1) - where[1]) < 0.02
+            return m.n_total, float(s.F[:, 0] @ s.U[:, 0]), float(np.abs(S[on[pm.mesh.cells]][:, axis]).max())
+        ref = run(mesh_with_layers(p, 3.5, through=4, cells=7))
+        uniform = [run(mesh_part(p, h, arc=None)) for h in (7.0, 5.0, 3.5, 2.5, 1.8)]
+        planned = [run(mesh_with_layers(p, h, through=t, cells=c)) for h, t, c in ((7.0, 2, 3), (5.0, 3, 4))]
+        print(name, "reference", ref)
+        gain = {}
+        for q, what in ((1, "energy"), (2, "stress")):
+            n, e = np.array([u[0] for u in uniform], float), np.array([abs(u[q] / ref[q] - 1) for u in uniform])
+            # the rate of uniform meshes by a straight line in logarithms: unknowns that they need for an error
+            k, c0 = np.polyfit(np.log(n), np.log(e), 1)
+            for v in planned:
+                err = abs(v[q] / ref[q] - 1)
+                gain[what, v[0]] = math.exp((math.log(err) - c0) / k) / v[0]
+                print(f"   {what}: planned {v[0]} unknowns, error {err:.2e}; uniform {dict(zip(n.astype(int).tolist(), e.round(5).tolist(), strict=True))}; gain {gain[what, v[0]]:.1f}")
+>       assert min(gain.values()) > 1.0
+E       AssertionError: assert 0.9886612920990548 > 1.0
+E        +  where 0.9886612920990548 = min(dict_values([0.9886612920990548, 1.0201140242979148, 29.61462975886688, 29.561515068256547]))
+E        +    where dict_values([0.9886612920990548, 1.0201140242979148, 29.61462975886688, 29.561515068256547]) = <built-in method values of dict object at 0x7f24b0115c80>()
+E        +      where <built-in method values of dict object at 0x7f24b0115c80> = {('energy', 18327): 0.9886612920990548, ('energy', 58554): 1.0201140242979148, ('stress', 18327): 29.61462975886688, ('stress', 58554): 29.561515068256547}.values
+
+tests/toporlogy/test_workflow_sizes.py:192: AssertionError
+----------------------------- Captured stdout call -----------------------------
+two holes reference (115962, 0.006165969108703064, 2.0955749065252496)
+   energy: planned 18327 unknowns, error 2.30e-03; uniform {3459: 0.01314, 4839: 0.01186, 9708: 0.00424, 20214: 0.00244, 47856: 0.00069}; gain 1.0
+   energy: planned 58554 unknowns, error 5.97e-04; uniform {3459: 0.01314, 4839: 0.01186, 9708: 0.00424, 20214: 0.00244, 47856: 0.00069}; gain 1.0
+   stress: planned 18327 unknowns, error 3.03e-03; uniform {3459: 0.20755, 4839: 0.14641, 9708: 0.0926, 20214: 0.04481, 47856: 0.02311}; gain 29.6
+   stress: planned 58554 unknowns, error 1.15e-03; uniform {3459: 0.20755, 4839: 0.14641, 9708: 0.0926, 20214: 0.04481, 47856: 0.02311}; gain 29.6
+==================================== PASSES ====================================
+________ test_sz4_fewer_unknowns_for_the_same_error[hole near an edge] _________
+----------------------------- Captured stdout call -----------------------------
+hole near an edge reference (130173, 0.021258089775403163, 5.096900753314613)
+   energy: planned 18711 unknowns, error 1.90e-03; uniform {3276: 0.02961, 4731: 0.00989, 9654: 0.00529, 20604: 0.00361, 49398: 0.00142}; gain 1.9
+   energy: planned 63603 unknowns, error 5.97e-04; uniform {3276: 0.02961, 4731: 0.00989, 9654: 0.00529, 20604: 0.00361, 49398: 0.00142}; gain 1.7
+   stress: planned 18711 unknowns, error 2.59e-02; uniform {3276: 0.68428, 4731: 0.43408, 9654: 0.33699, 20604: 0.21123, 49398: 0.09667}; gain 21.3
+   stress: planned 63603 unknowns, error 3.91e-03; uniform {3276: 0.68428, 4731: 0.43408, 9654: 0.33699, 20604: 0.21123, 49398: 0.09667}; gain 105.0
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     FAILED        1 passed, 1 FAILED
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        1 passed, 1 FAILED
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz4_fewer_unknowns_for_the_same_error[hole near an edge]
+FAILED tests/toporlogy/test_workflow_sizes.py::test_sz4_fewer_unknowns_for_the_same_error[two holes]
+1 failed, 1 passed, 18 deselected in 55.82s

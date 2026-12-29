@@ -41,3 +41,4 @@ That the number of layers is reached and that sizes from the geometry pay on par
 `docs/olcumler/GP_G7c_ilk_kosu.txt` (all but SZ4, which needs the machine for itself): 17 passed, 1 failed.
 
 - **SZ1**: all distances were right; for one slot of sixty the way through empty space was taken for material. The two nearest points lay at the end of the slot, so that the middle between them is on a surface. The way is now judged by the normal at its ends. Behind this the test hid a wrong expectation of its own: the plane faces of a hub end at the rim of its bore, and are as near to the shaft as the bore is.
+- **SZ4** (`GP_G7c_ilk_kosu_SZ4.txt`): one of eight gains is 0.99. In the plate with two holes the narrow bridge hardly matters for the energy, and the planned mesh has the energy error of a uniform one with as many unknowns. **This stays missed** (strict expected failure). All others are above 1, those of the stress in the narrow place 21 to 105.
