@@ -87,6 +87,16 @@ REFERENCES: tuple[Reference, ...] = (
               "Computers & Structures 182:404-418", doi="10.1016/j.compstruc.2016.11.004",
               note="assumed membrane strains against the membrane locking of distorted meshes; only the abstract was "
                    "read, the field used in fem.laminated_shell is derived there", read="abstract only"),
+    Reference("lee_bathe_2004", "P.-S. Lee, K.-J. Bathe", 2004,
+              "Development of MITC isotropic triangular shell finite elements",
+              "Computers & Structures 82(11-12):945-962", doi="10.1016/j.compstruc.2004.02.004",
+              note="transverse shear strains of the three-node triangle from the middles of its edges; from memory, "
+                   "derived again in fem.shell_triangles", read="not read"),
+    Reference("lee_lee_bathe_2014", "Y. Lee, P.-S. Lee, K.-J. Bathe", 2014,
+              "The MITC3+ shell element and its performance", "Computers & Structures 138:12-23",
+              doi="10.1016/j.compstruc.2014.02.005",
+              note="triangle with a bubble for the rotations and transverse shear strains from inner points; "
+                   "from memory, tried on clamped plates here", read="not read"),
     Reference("krysl_2022", "P. Krysl", 2022, "Benchmarking computational shell models",
               "Arch. Computat. Methods Eng.", doi="10.1007/s11831-022-09798-5",
               note="limits of the classic shell problems for shear-flexible and shear-rigid theories (read)",
