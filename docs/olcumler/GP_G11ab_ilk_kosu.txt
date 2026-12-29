@@ -1,0 +1,169 @@
+PM1 40 parts, equal 40 different parts 40
+.PM2 refused 16 of 60: ['AssertionError', 'StdFail_NotDone', 'column']
+..PM4 [('Length', 40.0, 'mm')] True
+.CM1 plate {'length': (179.9886, 180.0), 'width': (359.9942, 360.0), 'thick': (1676.179, 1676.1726), 'radius': (-226.1762, -226.1947), 'at': (-0.0023, -0.0), 'fillet': (-25.7358, -25.7522)} worst 1.1025876925026245e-05 doubt 3.5074025306335086e-07
+.CM1 hanger {'width': (879.9964, 880.0), 'thickness': (4423.2192, 4423.1947), 'hole': (-402.091, -402.1239), 'at': (-0.004, 0.0)} worst 7.429647925337936e-06 doubt 6.713407574303458e-08
+.CM1 bracket {'base': (2477.4599, 2477.469), 'wall': (2571.4472, 2571.4602), 'rib': (418.0681, 418.0686), 'reach': (105.0, 105.0), 'corner': (56.6305, 56.6549)} worst 9.496860475129303e-06 doubt 1.3260693265679274e-08
+.CM1 column {'width': (2400.0, 2400.0), 'depth': (1200.0, 1200.0), 'flange': (21600.0, 21600.0), 'web': (9600.0, 9600.0)} worst 4.042198674539812e-12 doubt 1.7763568393980795e-12
+.CM1 journal {'large': (3455.7328, 3455.7519), 'small': (2362.2124, 2362.2622), 'corner': (129.4042, 129.4865), 'shoulder': (813.5968, 813.6725)} worst 2.380140588638113e-05 doubt 6.76579859083042e-07
+.CM2 [np.float64(5.673017611229625e-12), np.float64(0.06766944575555957), np.float64(6.299405441723138e-13), np.float64(3.3976155222603666e-12)]
+FCM3 column compliance 1281.0981293456473 error 1.723416761914156e-09 order 2.0003837361941996 smooth as described
+CM3 column volume 134400.00000000006 error 1.365447175725269e-13 order 2.000000298284986 smooth as described
+CM3 column frequency_ratio 2.5655765012405567 error 3.6931162875158387e-07 order 1.0134988991286382 smooth as described
+FCM3 bracket compliance 33.771751237880615 error 5.077542460824054e-09 order 1.9902658072096893 smooth as described
+CM3 bracket volume 40901.61276090928 error 5.889515557700719e-13 order 1.9999811374615204 smooth as described
+CM3 bracket frequency_ratio 0.24532953924978043 error 1.4118265631281734e-08 order 1.9999721987888446 smooth as described
+CM3 bracket stress_pnorm 1.6262814343465628 error 3.5125912317212517e-09 order 1.9927596594126684 smooth as described
+.CM3 journal compliance 11.59653083838003 error 1.299728324394116e-09 order 2.000079149446394 smooth as described
+CM3 journal volume 111552.59877271755 error 3.624524381396019e-15 order 1.9999822861851049 smooth as described
+CM3 journal frequency_ratio 0.018165202609183285 error 3.585703438116373e-10 order 2.000019313111186 smooth as described
+CM3 journal stress_pnorm 0.31093906764572293 error 3.387245353887774e-10 order 1.9999092135976264 smooth as described
+.CM3 hanger compliance 151.15703883124272 error 1.0107005094328876e-10 order 2.000170050181925 smooth as described
+CM3 hanger volume 35385.69353051836 error 3.265363045792045e-13 order 1.9999811822699447 smooth as described
+CM3 hanger frequency_ratio 0.7489702344063749 error 4.549102843619825e-09 order 1.998761025389912 smooth as described
+CM3 hanger stress_pnorm 1.2911160246187932 error 4.882008743361694e-11 order 2.0001730019300172 smooth as described
+.CM4 hanger thickness compliance -0.12533858111517493 -0.12523753682884836 frequency 0.12288191001416882 0.12226718594903381
+.CM4 bracket rib compliance -0.01757935201212334 -0.015802757198837915 frequency 0.0032971505633583287 0.0022714107649965684
+FCM4 journal small compliance -0.05997548867629198 -0.06018894536537563 frequency -0.014977335661312756 -0.01497944504696914
+.CM4 column flange compliance -0.24863684248643772 -0.24952174730728893 frequency 0.043786601230857244 0.04383269068168434
+.CM5 -9.2148511043888e-15 [1.21547217e-12 1.89182003e-13 1.59872116e-12]
+.FCM7 3.5066176218290224e-07 {'length': 0.006, 'width': 0.003, 'thick': 0.0006000000000000001, 'radius': 0.0006000000000000001, 'at': 0.0025, 'fillet': 0.0005} {'length': 7.009233062293687e-07, 'width': 1.7543661268159432e-07, 'thick': 1.7905635592768173e-11, 'radius': 2.3686275163525532e-11, 'at': 8.459819411685564e-08, 'fillet': 2.1698813513353785e-08}
+.
+=================================== FAILURES ===================================
+______________________ test_cm2_speeds_of_a_drawing_board ______________________
+
+    @cad_test
+    def test_cm2_speeds_of_a_drawing_board() -> None:
+        made = PLATE.make()
+        pm = mesh_part(made.part(), 6.0)
+        m = motions(PLATE, made, pm)
+        X = pm.mesh.points
+        bore = np.unique(pm.mesh.facet_nodes(on(pm, "bore")))
+        inner = bore[(X[bore, 2] > 1e-9) & (X[bore, 2] < 6.0 - 1e-9)]                                         # without the rims
+        out = X[inner, :2] - [25.0, 15.0]
+        out /= np.linalg.norm(out, axis=1, keepdims=True)
+        worst = [np.abs(m.fields["radius"][inner, :2] - out).max()]                                   # grows along its radius
+        worst.append(np.abs(m.fields["at"][inner, :2] - out[:, [0]] * out).max())                     # moves: x along the normal
+        top = np.unique(pm.mesh.facet_nodes(on(pm, "top")))
+        worst.append(np.abs(m.fields["thick"][top, 2] - 1.0).max())
+        rim = np.intersect1d(top, bore)
+        both = m.fields["radius"][rim] + 0.7 * m.fields["thick"][rim]
+        r = X[rim, :2] - [25.0, 15.0]
+        r /= np.linalg.norm(r, axis=1, keepdims=True)
+        worst.append(np.abs(both - np.column_stack([r, np.full(len(rim), 0.7)])).max())
+        print("CM2", worst)
+>       assert len(inner) > 10 and len(rim) > 10 and max(worst) < 1e-6
+E       assert (84 > 10 and 24 > 10 and np.float64(0.06766944575555957) < 1e-06)
+E        +  where 84 = len(array([ 214,  215,  216, 1387, 1388, 1389, 1390, 1391, 1392, 1393, 1394,\n       1395, 1396, 1397, 1398, 1399, 1400, 14...    1450, 1451, 1452, 1453, 1454, 1455, 1456, 1457, 1458, 1459, 1460,\n       1461, 1462, 1463, 1464, 1465, 1466, 1467]))
+E        +  and   24 = len(array([ 13, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192,\n       193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203]))
+E        +  and   np.float64(0.06766944575555957) = max([np.float64(5.673017611229625e-12), np.float64(0.06766944575555957), np.float64(6.299405441723138e-13), np.float64(3.3976155222603666e-12)])
+
+tests/toporlogy/test_cad_motion.py:94: AssertionError
+___________________ test_cm3_taylor_remainders[column-20.0] ____________________
+
+name = 'column', size = 20.0
+
+    @cad_test
+    @pytest.mark.parametrize("name, size", [("column", 20.0), pytest.param("bracket", 14.0, marks=pytest.mark.slow),
+                                            pytest.param("journal", 14.0, marks=pytest.mark.slow),
+                                            pytest.param("hanger", 12.0, marks=pytest.mark.slow)])
+    def test_cm3_taylor_remainders(name: str, size: float) -> None:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            study, names = _study(name, size)
+            found = check_responses(study, np.full(len(names), 0.5), directions=1, span=2e-2, levels=6, tol=1e-5)
+        for c in found:
+            print("CM3", name, c.name, c.value, "error", c.error, "order", c.order, c.label, c.verdict)
+            assert c.verdict == "as described" and c.label == "smooth" and c.error < 1e-5
+>           assert math.isnan(c.order) or c.order >= 1.9
+E           AssertionError: assert (False or 1.0134988991286382 >= 1.9)
+E            +  where False = <built-in function isnan>(1.0134988991286382)
+E            +    where <built-in function isnan> = math.isnan
+E            +    and   1.0134988991286382 = ResponseCheck(name='frequency_ratio', value=2.5655765012405567, meaning=Meaning(quantity='1', derivative='smooth', whe...n', 'whole_clusters')), error=3.6931162875158387e-07, order=1.0134988991286382, label='smooth', verdict='as described').order
+E            +  and   1.0134988991286382 = ResponseCheck(name='frequency_ratio', value=2.5655765012405567, meaning=Meaning(quantity='1', derivative='smooth', whe...n', 'whole_clusters')), error=3.6931162875158387e-07, order=1.0134988991286382, label='smooth', verdict='as described').order
+
+tests/toporlogy/test_cad_motion.py:129: AssertionError
+___________________ test_cm4_against_new_meshes[bracket-rib] ___________________
+
+name = 'bracket', dimension = 'rib'
+
+    @cad_test
+    @pytest.mark.slow
+    @pytest.mark.parametrize("name, dimension", [("hanger", "thickness"), ("bracket", "rib"), ("journal", "small"), ("column", "flange")])
+    def test_cm4_against_new_meshes(name: str, dimension: str) -> None:
+        d = DESIGNS[name]
+        x0 = next(p.value for p in d.parameters if p.name == dimension)
+        size = {"hanger": 5.0, "bracket": 6.0, "journal": 7.0, "column": 9.0}[name]
+        held, load, force = {"column": ("foot", "head", (300.0, 0.0, 0.0)), "bracket": ("bolts", "bore", (0.0, 300.0, -600.0)),
+                             "journal": ("root", "end", (900.0, 0.0, 0.0)), "hanger": ("root", "bore", (9e3, 900.0, 0.0))}[name]
+    
+        def solved(x: float) -> tuple[PartMesh, ElasticModel, Any]:
+            pm = mesh_part(d.make({dimension: x}).part(), size)
+            E = ElasticModel(pm.mesh, STEEL)
+            E.fix(on(pm, held)).force(on(pm, load), force)
+            return pm, E, E.solve()
+        steps = x0 * np.array([-0.04, -0.02, 0.0, 0.02, 0.04])
+        C, f = [], []
+        for h in steps:
+            pm, E, s = solved(x0 + h)
+            C.append(float(s.F[:, 0] @ s.U[:, 0]))
+            f.append(float(E.modes(1)[0][0]))
+        want = [np.polyfit(steps, np.array(q) / q[2], 2)[1] for q in (C, f)]
+        made = d.make({dimension: x0})
+        pm, E, _ = solved(x0)
+        m = motions(d, made, pm, [dimension])
+        fixed = (3 * E.nodes(on(pm, held))[:, None] + np.arange(3)).ravel()
+        s = ShapeModel(pm.mesh, STEEL.matrix(3, "stress"), fixed, m.fields, -0.5, 0.5, least_quality=0.01)
+        freq = ShapeFrequency(1.0, STEEL.rho, 1)
+        e = shape_study(s, E.loads()[1], Compliance(), [Constraint(freq, 1.0)], GCMMA()).evaluate(np.array([0.5]))
+        got = [float(e.df0[0]) / e.f0, -0.5 * float(e.dg[0, 0]) / (float(e.g[0]) + 1.0)]             # (1/f)² was the response
+        print("CM4", name, dimension, "compliance", got[0], want[0], "frequency", got[1], want[1])
+>       assert all(abs(a / b - 1.0) < 0.05 for a, b in zip(got, want, strict=True))
+E       assert False
+E        +  where False = all(<generator object test_cm4_against_new_meshes.<locals>.<genexpr> at 0x7f8e1eb13e60>)
+
+tests/toporlogy/test_cad_motion.py:164: AssertionError
+___________________ test_cm6_a_change_of_topology_is_refused ___________________
+
+    @cad_test
+    def test_cm6_a_change_of_topology_is_refused() -> None:
+        def refused(d: TemplateDesign, values: dict[str, float], name: str) -> None:
+            made = d.make(values)
+            assert made.ok, made.why
+            with pytest.raises(TopologyChanged, match=name):
+                motions(d, made, mesh_part(made.part(), 8.0), [name], steps={name: 0.02})
+>       refused(PLATE, {"radius": 13.0, "width": 26.03, "fillet": 3.0}, "width")                    # the hole comes out at the sides
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_cad_motion.py:195: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+d = <toporlogy.cad.parameters.TemplateDesign object at 0x7f8e383bf5c0>
+values = {'radius': 13.0, 'width': 26.03, 'fillet': 3.0}, name = 'width'
+
+    def refused(d: TemplateDesign, values: dict[str, float], name: str) -> None:
+        made = d.make(values)
+        assert made.ok, made.why
+>       with pytest.raises(TopologyChanged, match=name):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TopologyChanged
+
+tests/toporlogy/test_cad_motion.py:193: Failed
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        17 passed, 4 FAILED
+freecad  VERIFIED      1 passed
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_cad_motion.py::test_cm2_speeds_of_a_drawing_board
+FAILED tests/toporlogy/test_cad_motion.py::test_cm3_taylor_remainders[column-20.0]
+FAILED tests/toporlogy/test_cad_motion.py::test_cm4_against_new_meshes[bracket-rib]
+FAILED tests/toporlogy/test_cad_motion.py::test_cm6_a_change_of_topology_is_refused
+4 failed, 17 passed in 624.06s (0:10:24)

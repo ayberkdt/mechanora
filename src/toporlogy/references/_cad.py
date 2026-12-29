@@ -55,10 +55,20 @@ REFERENCES: tuple[Reference, ...] = (
               read="not read"),
     Reference("3mf_core_2015", "3MF Consortium", 2015, "3D Manufacturing Format, core specification", "3MF Consortium",
               note="package, unit, objects, components, build items; from memory", read="not read"),
+    Reference("iso_286_1", "ISO", 2010, "Geometrical product specifications, ISO code system for tolerances on linear "
+              "sizes, part 1: basis of tolerances, deviations and fits",
+              "International Organization for Standardization, ISO 286-1:2010",
+              note="widths of the grades IT5 to IT14 up to 250 mm; from memory, held to the formula of the tolerance "
+                   "unit", read="not read"),
     Reference("iso_273", "ISO", 1979, "Fasteners, clearance holes for bolts and screws",
               "International Organization for Standardization, ISO 273:1979",
               note="diameters of the fine, medium and coarse series from M3 to M24; from memory", read="not read"),
     # --- surfaces through points --------------------------------------------------------------
+    Reference("ghanem_spanos_1991", "R. G. Ghanem, P. D. Spanos", 1991,
+              "Stochastic finite elements: a spectral approach",
+              "Springer", doi="10.1007/978-1-4612-3094-6",
+              note="expansion of a random field in the eigenvectors of its covariance, closed form for an exponential "
+                   "one on a line; from memory, the eigenvalues derived again in the test", read="not read"),
     Reference("pottmann_randrup_1998", "H. Pottmann, T. Randrup", 1998, "Rotational and helical surface approximation "
               "for reverse engineering", "Computing 60(4):307-322", doi="10.1007/BF02684378",
               note="the normals of a surface of revolution meet its axis: a linear problem in line coordinates; from "

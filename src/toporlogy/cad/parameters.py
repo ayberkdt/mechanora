@@ -158,6 +158,11 @@ class TemplateDesign:
         drawn = (code.co_code, str(code.co_consts), code.co_names) if code is not None else ()
         return digest(self.name, drawn, [(p.name, p.unit, p.lower, p.upper) for p in self._own], sorted(self.driven))
 
+    def beyond_bounds(self, values: Mapping[str, float]) -> Made:
+        """The part for values that a tolerance has moved past the bounds of the design."""
+        wide = tuple(replace(p, lower=-math.inf, upper=math.inf) if p.driven_by is None else p for p in self._own)
+        return TemplateDesign(self.draw, wide, self.driven, self.name, self.pieces).make(values)
+
     def make(self, values: Mapping[str, float] | None = None) -> Made:
         own, t = complete(self._own, values), time.perf_counter()
         native = {p.name: p.at(own[p.name]).native[0] for p in self._own}

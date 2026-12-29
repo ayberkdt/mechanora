@@ -1,0 +1,366 @@
+"""One file for all results of a model, however large, that says where every number comes from
+(``docs/foundations/prereg/GP_G13a_result_store.md``).
+
+    said = Origin(model=m.fingerprint(), units={"length": "mm", "force": "N", "time": "s"})
+    with ResultWriter("bracket.h5", said) as w:
+        w.mesh("part", points, {"T10": cells}, geometry=part.fingerprint, faces={"bore": facets})
+        w.steps("history", "time", "s")
+        u = w.field("displacement", "node", (3,), "mm", mesh="part", steps="history")
+        for t, x in run: u.append(t, x)                            # or in pieces: u.append(t, ((slice(0, n), a), …))
+    with ResultFile("bracket.h5") as r:
+        f = r.field("displacement")
+        f.unit, f.mesh, f.origin.model, f.read(-1, slice(0, 100)), f.history([17, 99]), f.extreme()
+
+HDF5 (needs h5py). A field is a table over steps × rows × components that lies on the disk in chunks of about a
+megabyte. Writing takes one step, or a part of one, at a time; reading takes what is asked for, and :meth:`extreme` goes
+through the file chunk by chunk, so neither needs the whole in memory.
+
+**Rows** are nodes, cells, points of integration (cells × points), faces of the CAD part by their names, whole parts,
+or one for the model. **Steps** are times, frequencies, modes with their frequency or factor, load factors, or one
+static state. Values are real or complex; inner variables of a material are fields at points like any other.
+
+**Origin.** Every field names its mesh and its list of steps; the mesh carries its own digest and that of the geometry
+that it was made from; the file carries the digests of model and material, the settings of the solver, assumptions,
+tolerances, warnings, what was checked, and the versions of the programs. :meth:`ResultFile.expect` refuses a file of
+another model, :meth:`ResultFile.check` calculates the digests of the meshes again and finds files whose writing broke
+off. Names and texts are data; nothing in a file is executed.
+"""
+from __future__ import annotations
+
+import json
+import math
+import time
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from types import TracebackType
+from typing import Any
+
+import numpy as np
+
+from toporlogy.core.digest import digest
+
+__all__ = ["Origin", "ResultFile", "ResultWriter", "StoredField", "WrongModel"]
+
+FORMAT, VERSION = "toporlogy results", 1
+PLACES = ("node", "cell", "point", "face", "part", "model")
+STEPS = ("static", "time", "frequency", "mode", "load factor")
+CHUNK = 1 << 20                                                                                 # bytes
+
+
+class WrongModel(ValueError):
+    """The results belong to another model, mesh or geometry."""
+
+
+def _h5() -> Any:
+    try:
+        import h5py
+    except ImportError as e:
+        raise ImportError("result files need h5py: pip install 'toporlogy[exchange]'") from e
+    return h5py
+
+
+@dataclass(frozen=True)
+class Origin:
+    """Where results come from. ``model``: digest of the calculated model; ``units``: of length, force, time, and more;
+    ``material``: digest or source; ``solver``: its settings; ``status``: what was checked, in words."""
+
+    model: str
+    units: Mapping[str, str]
+    material: str = ""
+    solver: Mapping[str, Any] = field(default_factory=dict)
+    assumptions: tuple[str, ...] = ()
+    tolerances: Mapping[str, float] = field(default_factory=dict)
+    warnings: tuple[str, ...] = ()
+    status: str = "not verified"
+    programs: Mapping[str, str] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if not self.model or not {"length", "force"} <= set(self.units):
+            raise ValueError("a digest of the model and the units of length and force are needed")
+
+
+def _versions() -> dict[str, str]:
+    from importlib.metadata import PackageNotFoundError, version
+    out = {}
+    for name in ("toporlogy", "numpy", "h5py"):
+        try:
+            out[name] = version(name)
+        except PackageNotFoundError:
+            out[name] = "not installed as a package"
+    return out
+
+
+class ResultWriter:
+    """A new file; an existing one is only replaced with ``replace=True``. Use it in a ``with`` block: a file that was
+    not finished says so."""
+
+    def __init__(self, path: str | Path, origin: Origin, replace: bool = False, compress: bool = True) -> None:
+        self.path = Path(path)
+        if self.path.exists() and not replace:
+            raise FileExistsError(f"{self.path} is there already; replace=True writes over it")
+        self.file = _h5().File(self.path, "w")
+        self.compress = compress
+        self.file.attrs.update({"format": FORMAT, "version": VERSION, "complete": False,
+                                "origin": json.dumps(asdict(origin) | {"programs": {**_versions(), **origin.programs}}),
+                                "written": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+        for g in ("meshes", "steps", "fields"):
+            self.file.create_group(g)
+
+    def __enter__(self) -> ResultWriter:
+        return self
+
+    def __exit__(self, kind: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
+        self.close(kind is None)
+
+    def close(self, complete: bool = True) -> None:
+        if self.file:
+            self.file.attrs["complete"] = bool(complete)
+            self.file.close()
+
+    def mesh(self, name: str, points: np.ndarray, cells: Mapping[str, np.ndarray], geometry: str = "",
+             faces: Mapping[str, np.ndarray] | None = None, places: Mapping[str, np.ndarray] | None = None,
+             solver_mesh: str = "") -> str:
+        """Points, cells of any kinds, and for the faces of the CAD part their (cell, facet) pairs. ``places``: name →
+        4 × 4 matrix, where instances of this part stand in an assembly. Returns the digest of the mesh."""
+        g = self._new("meshes", name)
+        X = np.asarray(points, float)
+        own = {k: np.asarray(c, np.int64) for k, c in cells.items()}
+        g.create_dataset("points", data=X, **self._how(X.shape[1:], 8, len(X)))
+        for k, c in own.items():
+            g.create_dataset(f"cells/{k}", data=c)
+        for k, f in (faces or {}).items():
+            g.create_dataset(f"faces/{_key(k)}", data=np.asarray(f, np.int64)).attrs["name"] = k
+        for k, T in (places or {}).items():
+            g.create_dataset(f"places/{_key(k)}", data=np.asarray(T, float).reshape(4, 4)).attrs["name"] = k
+        d = _mesh_digest(X, own)
+        g.attrs.update({"digest": d, "geometry": geometry, "model mesh": solver_mesh})
+        return d
+
+    def steps(self, name: str, kind: str, unit: str = "") -> None:
+        """A list of steps that fields share. The value of a step is given with the first field that reaches it."""
+        if kind not in STEPS:
+            raise ValueError(f"steps: {', '.join(STEPS)}, got {kind!r}")
+        g = self._new("steps", name)
+        g.create_dataset("values", (0,), maxshape=(None,), dtype="f8", chunks=(1024,))
+        g.attrs.update({"kind": kind, "unit": unit})
+
+    def field(self, name: str, place: str, components: Sequence[int] = (), unit: str = "", *, mesh: str = "",
+              steps: str = "", rows: int | None = None, points: int | None = None, dtype: Any = float,
+              labels: Sequence[str] = (), about: str = "") -> _FieldWriter:
+        """A field to be written step by step. ``rows``: how many there are; nodes of the mesh for ``node``, its cells
+        (kinds in the order in which they were given) for ``cell`` and ``point``, the named faces for ``face``, if
+        nothing is given. ``points`` of integration per cell. ``labels`` of the components; ``about``: anything else."""
+        if place not in PLACES:
+            raise ValueError(f"place: {', '.join(PLACES)}, got {place!r}")
+        if place in ("node", "cell", "point", "face") and mesh not in self.file["meshes"]:
+            raise ValueError(f"{name}: no mesh {mesh!r} in the file")
+        if steps and steps not in self.file["steps"]:
+            raise ValueError(f"{name}: no list of steps {steps!r} in the file")
+        if (place == "point") != (points is not None):
+            raise ValueError(f"{name}: points of integration are given for the place 'point' and only there")
+        m = self.file["meshes"][mesh] if mesh else None
+        if rows is None:
+            rows = 1 if m is None else {"node": len(m["points"]), "face": len(m.get("faces", ())),
+                                        "part": 1, "model": 1}.get(place, sum(len(c) for c in m["cells"].values()))
+        shape = (int(rows), *([int(points)] if points is not None else []), *map(int, components))
+        t = np.dtype(dtype)
+        if t.kind not in "fc":
+            raise ValueError(f"{name}: real or complex numbers, got {t}")
+        parent = self.file["fields"]
+        if name in parent:
+            raise ValueError(f"the field {name!r} is there already")
+        d = parent.create_dataset(name, (0, *shape), maxshape=(None, *shape), dtype=t,
+                                  chunks=(1, _rows_of_a_chunk(shape[1:], t.itemsize, shape[0]), *shape[1:]),
+                                  **({"compression": "gzip", "compression_opts": 1, "shuffle": True}
+                                     if self.compress else {}))
+        d.attrs.update({"place": place, "unit": unit, "mesh": mesh, "steps": steps, "labels": json.dumps(list(labels)),
+                        "about": about, "mesh digest": "" if m is None else m.attrs["digest"]})
+        return _FieldWriter(self, d, steps)
+
+    def _new(self, where: str, name: str) -> Any:
+        if not name or "/" in name or name in self.file[where]:
+            raise ValueError(f"{where}: a new name without a slash is needed, got {name!r}")
+        return self.file[where].create_group(name)
+
+    def _how(self, rest: tuple[int, ...], size: int, rows: int) -> dict[str, Any]:
+        if not self.compress or not rows:
+            return {}
+        return {"chunks": (_rows_of_a_chunk(rest, size, rows), *rest), "compression": "gzip", "compression_opts": 1,
+                "shuffle": True}
+
+
+def _rows_of_a_chunk(rest: Sequence[int], size: int, rows: int) -> int:
+    return int(min(max(1, CHUNK // max(size * math.prod(rest), 1)), max(rows, 1)))
+
+
+def _key(name: str) -> str:
+    return name.replace("/", "|")
+
+
+def _mesh_digest(X: np.ndarray, cells: Mapping[str, np.ndarray]) -> str:
+    return digest("mesh", X, sorted(cells), [cells[k] for k in sorted(cells)])
+
+
+class _FieldWriter:
+    def __init__(self, w: ResultWriter, d: Any, steps: str) -> None:
+        self.w, self.d, self.steps = w, d, steps
+
+    def append(self, value: float, data: np.ndarray | Iterable[tuple[slice, np.ndarray]]) -> int:
+        """The next step. ``value``: its time, frequency or factor; it must be the one that other fields gave for this
+        step. ``data``: all rows, or pairs of rows and their values that cover all of them once. Returns its number."""
+        k = self.d.shape[0]
+        if self.steps:
+            v = self.w.file["steps"][self.steps]["values"]
+            if k < len(v) and v[k] != value and not (math.isnan(v[k]) and math.isnan(value)):
+                raise ValueError(f"step {k} of {self.steps!r} is {v[k]!r}, not {value!r}")
+            if k > len(v):
+                raise ValueError(f"step {k} comes before step {len(v)}")
+            if k == len(v):
+                v.resize((k + 1,))
+                v[k] = value
+        elif k:
+            raise ValueError("a field without a list of steps has one step")
+        self.d.resize(k + 1, axis=0)
+        if isinstance(data, np.ndarray):
+            data = ((slice(0, len(data)), data),)
+        done = 0
+        for rows, a in data:
+            a = np.asarray(a)
+            if rows.start != done or a.shape != (rows.stop - rows.start, *self.d.shape[2:]):
+                raise ValueError(f"{self.d.name}: rows {rows} with values {a.shape}; the next row is {done} and a row "
+                                 f"has {self.d.shape[2:]}")
+            self.d[k, rows] = a
+            done = rows.stop
+        if done != self.d.shape[1]:
+            raise ValueError(f"{self.d.name}: {done} of {self.d.shape[1]} rows were given")
+        return int(k)
+
+
+class StoredField:
+    """A field in a file. Nothing is read before it is asked for."""
+
+    def __init__(self, r: ResultFile, d: Any) -> None:
+        self._r, self._d = r, d
+        a = d.attrs
+        self.name = str(d.name).split("/", 2)[2]
+        self.place, self.unit, self.mesh, self.about = (str(a[k]) for k in ("place", "unit", "mesh", "about"))
+        self.labels = tuple(json.loads(a["labels"]))
+        self.shape = tuple(int(v) for v in d.shape)
+        self.origin = r.origin
+        self._steps = str(a["steps"])
+
+    @property
+    def steps(self) -> np.ndarray:
+        """Times, frequencies or factors of the steps, NaN for a field without a list."""
+        return np.array(self._r.file["steps"][self._steps]["values"][:self.shape[0]]) if self._steps else \
+            np.full(self.shape[0], np.nan)
+
+    @property
+    def kind(self) -> str:
+        """What the steps are, and in which unit."""
+        g = self._r.file["steps"][self._steps] if self._steps else None
+        return "static" if g is None else f"{g.attrs['kind']} {g.attrs['unit']}".strip()
+
+    def read(self, step: int = 0, rows: Any = slice(None)) -> np.ndarray:
+        """Some rows of one step (rows ascending)."""
+        return np.asarray(self._d[range(self.shape[0])[step], rows])
+
+    def history(self, rows: Any) -> np.ndarray:
+        """(steps, …) of a row or of some."""
+        return np.asarray(self._d[:, rows])
+
+    def pieces(self) -> Iterable[tuple[int, slice, np.ndarray]]:
+        """Step, rows and values, chunk by chunk."""
+        n = self._d.chunks[1]
+        for k in range(self.shape[0]):
+            for s in range(0, self.shape[1], n):
+                rows = slice(s, min(s + n, self.shape[1]))
+                yield k, rows, np.asarray(self._d[k, rows])
+
+    def extreme(self, of: Callable[[np.ndarray], np.ndarray] | None = None) -> tuple[float, int, int]:
+        """The largest value, its step and its row, over the whole file. ``of``: from the values (n, …) of some rows to
+        one number for each row, the largest absolute component if nothing is given. NaN is passed over."""
+        f = of or (lambda a: np.abs(a.reshape(len(a), -1)).max(axis=1))
+        best = (-math.inf, -1, -1)
+        for k, rows, a in self.pieces():
+            v = np.asarray(f(a), float)
+            if np.isfinite(v).any():
+                i = int(np.nanargmax(np.where(np.isfinite(v), v, np.nan)))
+                if v[i] > best[0]:
+                    best = float(v[i]), k, rows.start + i
+        return best
+
+
+class ResultFile:
+    """An existing file, read only."""
+
+    def __init__(self, path: str | Path) -> None:
+        self.path = Path(path)
+        self.file = _h5().File(self.path, "r")
+        a = self.file.attrs
+        if a.get("format") != FORMAT:
+            self.file.close()
+            raise ValueError(f"{self.path.name} is no file of results of this library")
+        if int(a["version"]) > VERSION:
+            self.file.close()
+            raise ValueError(f"{self.path.name} was written in version {a['version']}; this library reads {VERSION}")
+        said: dict[str, Any] = {k: tuple(v) if isinstance(v, list) else v for k, v in json.loads(a["origin"]).items()}
+        self.origin = Origin(**said)
+        self.complete = bool(a["complete"])
+
+    def __enter__(self) -> ResultFile:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.file.close()
+
+    @property
+    def fields(self) -> tuple[str, ...]:
+        return tuple(self.file["fields"])
+
+    @property
+    def meshes(self) -> tuple[str, ...]:
+        return tuple(self.file["meshes"])
+
+    def field(self, name: str) -> StoredField:
+        if name not in self.file["fields"]:
+            raise KeyError(f"no field {name!r}; there are {', '.join(self.fields)}")
+        return StoredField(self, self.file["fields"][name])
+
+    def mesh(self, name: str) -> tuple[np.ndarray, dict[str, np.ndarray]]:
+        g = self.file["meshes"][name]
+        return np.array(g["points"]), {k: np.array(c) for k, c in g["cells"].items()}
+
+    def named(self, mesh: str, what: str = "faces") -> dict[str, np.ndarray]:
+        """The (cell, facet) pairs of the faces of the CAD part, or the ``places`` of a part in an assembly."""
+        g = self.file["meshes"][mesh].get(what, {})
+        return {str(d.attrs["name"]): np.array(d) for d in g.values()}
+
+    def expect(self, model: str | None = None, geometry: str | None = None, mesh: str | None = None) -> ResultFile:
+        """The file if it belongs to these digests; :class:`WrongModel` if not."""
+        if model is not None and model != self.origin.model:
+            raise WrongModel(f"{self.path.name} has results of the model {self.origin.model}, not of {model}")
+        own = {k: (str(g.attrs["geometry"]), str(g.attrs["digest"])) for k, g in self.file["meshes"].items()}
+        if geometry is not None and geometry not in {a for a, _ in own.values()}:
+            raise WrongModel(f"{self.path.name} has no mesh of the geometry {geometry}")
+        if mesh is not None and mesh not in {b for _, b in own.values()}:
+            raise WrongModel(f"{self.path.name} has no mesh {mesh}")
+        return self
+
+    def check(self) -> list[str]:
+        """What is wrong with the file: writing that broke off, meshes that are not those of their digest, fields of
+        another mesh or with fewer steps than their list."""
+        out = [] if self.complete else ["the writing was not finished"]
+        for k, g in self.file["meshes"].items():
+            if _mesh_digest(*self.mesh(k)) != g.attrs["digest"]:
+                out.append(f"the mesh {k!r} was changed after its digest was made")
+        for name in self.fields:
+            d = self.file["fields"][name]
+            m, s = str(d.attrs["mesh"]), str(d.attrs["steps"])
+            if m and self.file["meshes"][m].attrs["digest"] != d.attrs["mesh digest"]:
+                out.append(f"the field {name!r} belongs to another mesh than {m!r}")
+            n = len(self.file["steps"][s]["values"]) if s else 1
+            if d.shape[0] != n:
+                out.append(f"the field {name!r} has {d.shape[0]} of {n} steps")
+        return out

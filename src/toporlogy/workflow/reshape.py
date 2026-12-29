@@ -188,10 +188,12 @@ def _calculated(mesh: Mesh, where: Mapping[str, np.ndarray], free: np.ndarray, d
                                - nu * trace * trace) / E
     at = (energy * g.dV).sum(axis=1) / g.dV.sum(axis=1)
     fg, _ = m.problem.facet_geometry(free) if len(free) else (None, None)
+    first = float(m.modes(1)[0][0]) if "frequency" in ask else None
+    factors = {c: float(buckling(s, c, 1).factors[0]) for c in duty.cases} if "buckling" in ask else None
+    m.forget()                                                                     # the factors take most of the memory
     return Mechanics(
         compliance, sum(weight[c] * v for c, v in compliance.items()), stress if "stress" in ask else None,
-        float(m.modes(1)[0][0]) if "frequency" in ask else None,
-        {c: float(buckling(s, c, 1).factors[0]) for c in duty.cases} if "buckling" in ask else None,
+        first, factors,
         float(g.dV.sum()), mesh.n_cells, m.n,
         np.zeros((0, 3)) if fg is None else np.einsum("fqi,fq->fi", fg.x, fg.dS) / fg.dS.sum(axis=1)[:, None],
         at[free[:, 0]], np.zeros(0) if fg is None else fg.dS.sum(axis=1), s)

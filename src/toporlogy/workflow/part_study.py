@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -80,18 +80,53 @@ class PartResult:
     seconds: float
 
 
+@dataclass(frozen=True, eq=False)
+class _OnOneMesh:
+    """A study whose shape moves within the trust. ``ratio``: what a finer mesh says over what this one says."""
+
+    shape: ShapeModel
+    F: np.ndarray
+    rho: np.ndarray
+    found: list[tuple[str, Response]]
+    names: list[str]
+    lower: dict[str, float]
+    upper: dict[str, float]
+    ratio: dict[str, float]
+
+    @property
+    def start(self) -> np.ndarray:
+        return np.array([-self.lower[k] / (self.upper[k] - self.lower[k]) for k in self.names])
+
+    def study(self, most: Mapping[str, float]) -> Study:
+        limits = [Constraint(r, most[k], name=f"{k} {i}") for i, (k, r) in enumerate(self.found)]
+        return shape_study(self.shape, self.F, ShapeVolume(self.rho), limits, GCMMA(max_inner=6))
+
+    def used(self, g: np.ndarray, most: Mapping[str, float]) -> dict[str, float]:
+        out: dict[str, float] = {}
+        for (k, _), v in zip(self.found, g, strict=True):
+            out[k] = max(out.get(k, 0.0), most[k] * (1.0 + float(v)))
+        return out
+
+
 class PartStudy:
     """``size`` of the cells of the study; the check uses ``finer`` times this. ``quiet``: names of regions whose
-    neighbourhood (one and a half cells) says nothing about the stress, besides those that are held or loaded."""
+    neighbourhood (one and a half cells) says nothing about the stress, besides those that are held or loaded.
+    ``margins``: the share of a limit that is kept free, for what the tolerances do."""
 
     def __init__(self, design: CadDesign, duty: Duty, size: float, limits: Mapping[str, float], finer: float = 0.6,
                  quiet: tuple[str, ...] = (), power: float = 12.0, element: str = "T10",
+                 margins: Mapping[str, float] | None = None,
                  mesh: Callable[[CadPart, float], PartMesh] | None = None, path: Path | None = None) -> None:
         if not limits or set(limits) - set(LIMITS) or not all(v > 0.0 for v in limits.values()):
             raise ValueError(f"limits: positive numbers for some of {', '.join(LIMITS)}")
         if not 0.0 < finer <= 1.0:
             raise ValueError("finer: a part of the size, at most 1")
-        self.design, self.duty, self.limits = design, duty, dict(limits)
+        if set(margins or {}) - set(limits) or not all(0.0 <= v < 1.0 for v in (margins or {}).values()):
+            raise ValueError("margins: from 0 up to, and without, 1, for some of the limits")
+        self.design, self.duty, self.asked, self.margins = design, duty, dict(limits), dict(margins or {})
+        # a frequency and a buckling factor have to be above their limit
+        self.limits = {k: v / (1.0 - self.margins.get(k, 0.0)) if k in ("frequency", "buckling")
+                       else v * (1.0 - self.margins.get(k, 0.0)) for k, v in limits.items()}
         self.size, self.finer = float(size), float(finer)
         self.quiet, self.power = tuple(dict.fromkeys([*duty.regions, *quiet])), float(power)
         self._mesh = mesh or (lambda part, h: mesh_part(part, h, element))
@@ -145,14 +180,12 @@ class PartStudy:
             else:
                 numbers[k] = min(float(buckling(s, c, 1).factors[0]) for c in cases)
                 used[k] = limit / numbers[k]
+        m.forget()
         return PartValues(mass, used, numbers, s)
 
     # ------------------------------------------------------------------------------------------ one round
-    def step(self, made: Made, seen: PartValues, trust: Mapping[str, float], inner: int,
-             tight: Mapping[str, float] | None = None) -> tuple[dict[str, float], dict[str, float]]:
-        """New values after a few steps on one mesh, and how much of every limit they should use. What this mesh and a
-        p-norm say about ``made`` is compared with what was ``seen`` of it on a finer one, and the limits of these steps
-        are set by the ratio; ``tight``: by how much the last promise was wrong."""
+    def _here(self, made: Made, seen: PartValues, trust: Mapping[str, float]) -> _OnOneMesh:
+        """The study on a mesh of a design, its numbers from 0 to 1 within the trust."""
         pm = self._mesh(made.part(), self.size)
         free = {p.name: p for p in self.design.parameters if p.driven_by is None and not p.whole and p.lower < p.upper}
         lower = {k: max(p.lower - made.values[k], -trust[k]) for k, p in free.items()}
@@ -177,24 +210,37 @@ class PartStudy:
                 found.append((k, ShapeFrequency(limit, rho, 3)))
             else:
                 found += [(k, ShapeBuckling(limit, i)) for i in range(len(cases))]
-        x0 = np.array([-lower[k] / (upper[k] - lower[k]) for k in names])
-
-        def study(most: Mapping[str, float]) -> Study:
-            return shape_study(shape, F, ShapeVolume(rho), [Constraint(r, most[k], name=f"{k} {i}") for i, (k, r) in
-                                                         enumerate(found)], GCMMA(max_inner=6))
-        def of(g: np.ndarray, most: Mapping[str, float]) -> dict[str, float]:
-            return {k: max(most[k] * (1.0 + float(v)) for (q, _), v in zip(found, g, strict=True) if q == k)
-                    for k in self.limits}
+        here = _OnOneMesh(shape, F, rho, found, names, lower, upper, {})
         plain = dict.fromkeys(self.limits, 1.0)
-        own = of(study(plain).evaluate(x0, gradients=False).g, plain)
-        ratio = {k: seen.used[k] / own[k] for k in self.limits}
-        most = {k: 1.0 / (ratio[k] * float((tight or {}).get(k, 1.0))) for k in self.limits}
-        last = study(most)
-        got = last.run(x0, max_iter=inner, tol=1e-3, feasibility_tol=1e-3)
-        x = np.asarray(got.x)
-        end = of(last.evaluate(x, gradients=False).g, most)
-        return ({**made.values, **{k: made.values[k] + lower[k] + float(x[i]) * (upper[k] - lower[k])
-                                   for i, k in enumerate(names)}}, {k: end[k] * ratio[k] for k in self.limits})
+        own = here.used(here.study(plain).evaluate(here.start, gradients=False).g, plain)
+        return replace(here, ratio={k: seen.used[k] / own[k] for k in self.limits})
+
+    def step(self, made: Made, seen: PartValues, trust: Mapping[str, float], inner: int,
+             tight: Mapping[str, float] | None = None) -> tuple[dict[str, float], dict[str, float]]:
+        """New values after a few steps on one mesh, and how much of every limit they should use. What this mesh and a
+        p-norm say about ``made`` is compared with what was ``seen`` of it on a finer one, and the limits of these steps
+        are set by the ratio; ``tight``: by how much the last promise was wrong."""
+        q = self._here(made, seen, trust)
+        most = {k: 1.0 / (q.ratio[k] * float((tight or {}).get(k, 1.0))) for k in self.limits}
+        last = q.study(most)
+        x = np.asarray(last.run(q.start, max_iter=inner, tol=1e-3, feasibility_tol=1e-3).x)
+        end = q.used(last.evaluate(x, gradients=False).g, most)
+        return ({**made.values, **{k: made.values[k] + q.lower[k] + float(x[i]) * (q.upper[k] - q.lower[k])
+                                   for i, k in enumerate(q.names)}}, {k: end[k] * q.ratio[k] for k in self.limits})
+
+    def slopes(self, made: Made, seen: PartValues) -> tuple[dict[str, float], dict[str, dict[str, float]]]:
+        """Derivatives by every free dimension, one adjoint for each: of the mass, and of how much of each limit is used
+        (for several cases, of the one that uses most)."""
+        span = {p.name: 1e-3 * max(abs(p.value), 1.0) for p in self.design.parameters if p.driven_by is None}
+        q = self._here(made, seen, span)
+        plain = dict.fromkeys(self.limits, 1.0)
+        e = q.study(plain).evaluate(q.start)
+        wide = np.array([q.upper[k] - q.lower[k] for k in q.names])
+        out: dict[str, dict[str, float]] = {}
+        for k in self.limits:
+            i = max((i for i, (w, _) in enumerate(q.found) if w == k), key=lambda i: float(e.g[i]))
+            out[k] = {n: float(v) * q.ratio[k] for n, v in zip(q.names, e.dg[i] / wide, strict=True)}
+        return {n: float(v) for n, v in zip(q.names, e.df0 / wide, strict=True)}, out
 
     # ------------------------------------------------------------------------------------------ all rounds
     def run(self, start: Mapping[str, float] | None = None, rounds: int = 12, inner: int = 6, trust: float = 0.15,
