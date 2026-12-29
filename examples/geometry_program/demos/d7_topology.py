@@ -108,14 +108,14 @@ def run(d: CadDemonstrator) -> None:
         d.put("share of the block", x.mean())
     with d.stage("smooth field"):
         done = finalize(domain, x, preserve=own)
-        field = mechanics_of_field(done, duty, 0.6 * S["cells"], ())
-        d.put("compliance of the density", field.total, "N mm")
+        d.put("compliance of the density", mechanics_of_field(done, duty, 0.6 * S["cells"], ()).total, "N mm")
     with d.stage("CAD solid, corrected by its mechanics"):
-        c = corrected(done, duty, S["patch"], S["cells"], rounds=S["corrections"], name="arm")
+        c = corrected(done, duty, S["patch"], S["cells"], rounds=S["corrections"], ask=(), name="arm")
         first, best = c.first, c.best
-        d.put("cost of the CAD part", c.mechanics[0].total / field.total)
+        d.put("cost of the CAD part", c.mechanics[0].total / d["compliance of the density"])
         d.put("gain", c.mechanics[1].total / c.mechanics[0].total)
         d.put("volume kept", best.part.volume / first.volume)
+        del c, first                                                          # their solutions are not needed any more
         d.put("bodies", len(best.part.solids))
         d.put("errors", sum(f.level == "error" for f in examine(best.part)))
         d.put("faces", len(best.part.faces))
