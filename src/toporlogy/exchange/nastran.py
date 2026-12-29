@@ -308,6 +308,14 @@ class _Reader:
                 raise BulkDataError(f"{self.path.name}: GRID that moves in coordinate system {s}, which is not there")
             if s < 0:
                 self.say("GRID", "unsupported", "a point of a fluid (displacement system -1)")
+            if s > 0 and self.system[s][0] != "rectangular":
+                _, o, R = self.system[s]
+                d = (self.X[self.move == s] - o) @ R.T
+                r = np.hypot(d[:, 0], d[:, 1])
+                on = int((r <= 1e-6 * np.abs(d).max(initial=0.0)).sum())
+                if on:
+                    self.say("GRID", "approximate", "on the axis of the system that it moves in: its directions are "
+                             "not defined there", None, on)
         self.next_node = int(self.ids.max()) + 1
         self.new_nodes: list[tuple[int, np.ndarray]] = []
 
@@ -891,7 +899,7 @@ class _Reader:
                 raise BulkDataError(f"line {c.line}: CBUSH {e}: nodes at one place need a coordinate system")
             if c.whole(9, -1) >= 0 or c.reals(10, 3).any():
                 self.say("CBUSH", "unsupported", "a place that is given by a system (OCID)", c.line)
-            if length > 0.0 and len(ends) == 2:
+            if length > 0.0 and len(ends) == 2 and K[[1, 2, 4, 5]].any():
                 mid = P[0] + c.get(8, 0.5) * x
                 new = [self._another_node(mid), self._another_node(mid)]
                 self.rigid += [Rigid(v, np.array([w])) for v, w in zip(ends, new, strict=True)]
@@ -1170,7 +1178,7 @@ class _Reader:
         d = D["XYZ".index(word[1])]
         x1, p1 = c.get(4, 0.0), c.get(5)
         x2 = c.get(6, x1)
-        p2 = c.get(7, p1)
+        p2 = c.get(7, 0.0)                                                      # an empty P2 is zero
         if scale[:2] == "LE":
             x1, x2 = x1 / L, x2 / L
         point = x2 <= x1 + 1e-12
@@ -1299,12 +1307,12 @@ class _Reader:
                                  "without a static subcase before it: buckling under its own "
                                  "loads")
                     step.held, step.loads = list(before.held), list(before.loads)
+            elif kind == "modes" and not how:
+                step.kind = "static"
             elif kind == "modes":
                 step.loads = []
                 if stat and stat in by_number:
                     step.after = by_number[stat].name
-                elif not how:
-                    step.kind = "static"
             while step.name in [s.name for s in steps]:
                 step.name += "'"
             by_number[i] = step
@@ -1359,6 +1367,9 @@ class _Reader:
         if any(s.kind == "modes" for s in steps) and "COUPMASS" not in self.param:
             self.say("mass of elements", "approximate", "lumped at the nodes there unless PARAM, COUPMASS is given; "
                      "consistent here")
+        if any(s.kind == "modes" for s in steps) and any(asked == "CBAR" for _, asked in self.blocks):
+            self.say("CBAR", "approximate", "Nastran leaves out its inertia about its own axis, which turns with a "
+                     "twist; here it counts")
         if not self.units.known:
             self.say("units", "decision", "the file does not say them; pass units=Units('mm', 'N', 't', 's', 'K') or "
                      "others")

@@ -1871,15 +1871,44 @@
    "missing": "Everything",
    "do": "The common cards of statics and modes, small, large and free fields",
    "accept": "Files written here are read by pyNastran, and files written by it here, with the same content; solutions against the published results of at least three examples",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G9c_nastran"
+   ],
+   "code": [
+    "exchange/nastran.py:read_bdf",
+    "exchange/nastran_write.py:write_bdf",
+    "exchange/bulk_data.py:bulk_cards"
+   ],
+   "tests": [
+    "test_exchange_bdf.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "read_bdf takes fields of 8, of 16 and between commas, 60 cards of statics, modes and buckling, and names every other card in its report; write_bdf writes the model back. pyNastran reads the written files to all digits, and 77 of 83 foreign files give the same model after pyNastran has written them again. Against results of MSC and NX Nastran: 80 sums of supports agree to 1.3e-7; displacements of tetrahedra, bars, rods and bushes to 2e-7; meshes of shells and bricks to 1.8 %.",
+   "limits": [
+    "Nastran is not at hand: that it reads the written files is not shown",
+    "Three limits against its results are missed: a twist frequency, frequencies of a model of single cells, single prisms of the first degree",
+    "Membranes and warm shells are read, but not calculated",
+    "The cards are from memory and from 83 files, not from the manual"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_exchange_bdf.py",
+     "what": "round trips; closed forms for offsets, bushes and masses"
+    },
+    {
+     "level": 2,
+     "test": "test_exchange_bdf.py",
+     "what": "pyNastran reads and writes the same models"
+    },
+    {
+     "level": 4,
+     "test": "test_exchange_bdf.py",
+     "what": "results of MSC and NX Nastran for 26 files"
+    }
+   ]
   },
   {
    "id": "G9.4",

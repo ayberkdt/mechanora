@@ -60,9 +60,9 @@ class _Writer:
         wide = width == 16
         for i in range(0, max(len(texts), 1), n):
             row = texts[i:i + n]
-            head = (name if i == 0 else "") + ("*" if wide else "")
+            head = name + "*" * wide if i == 0 else "*" if wide else "+"             # an empty line would be no line
             if self.fields == "free":
-                self.bulk.append(",".join([head, *row]))
+                self.bulk.append(",".join([head, *row]) + "," * (not any(row)))
             else:
                 self.bulk.append((f"{head:<8}" + "".join(f"{t:>{width}}" for t in row)).rstrip())
         if wide and self.fields != "free" and len(range(0, max(len(texts), 1), n)) % 2:
@@ -433,7 +433,6 @@ class _Writer:
                     continue
                 g = self.another_node(v[1:4], "a point of the axis of rotation") if v[1:4].any() else 0
                 if g:
-                    self.card("GRID", g, None, *v[1:4])
                     self.card("SPC1", i, "123456", g)
                 self.card("RFORCE", i, g, 0, math.sqrt(f * v[0]) / (2.0 * math.pi), *(v[4:7] / np.linalg.norm(v[4:7])))
             else:
@@ -480,7 +479,6 @@ class _Writer:
         self.constraints()
         control = self.steps()
         body, self.bulk = self.bulk, []
-        self.points.clear()
         self.nodes()
         params = ["PARAM,POST,-1", "PARAM,AUTOSPC,YES", "PARAM,COUPMASS,1"]
         return "\n".join(["$ written by toporlogy; the units are those of the model", *control, "BEGIN BULK", *params,

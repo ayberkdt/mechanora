@@ -782,12 +782,26 @@ class _Whole:
             for r, c, v in zip(self.m.rows(h.nodes).tolist(), h.components.tolist(), h.values.tolist(), strict=True):
                 held[r, c] = f * v
         missing = 0
+        still = self.step.kind != "static"
+        partly: dict[tuple[int, int], list[tuple[int, float]]] = {}
         for (r, c), v in held.items():
             at, w = self._component(r, c, turn)
-            if not exists[at].all():
+            if exists[at].all():
+                rows.append((at, w, 0.0 if still else v, "support"))
+            elif exists[at].any():
+                partly.setdefault((r, c // 3), []).append((c, 0.0 if still else v))
+            else:
                 missing += 1
-                continue
-            rows.append((at, w, v if self.step.kind == "static" else 0.0, "support"))
+        for (r, half), some in partly.items():             # what they say about the unknowns that there are, alone
+            A = turn[r][[c % 3 for c, _ in some]]
+            there = exists[6 * r + 3 * half + np.arange(3)]
+            _, size, Vt = np.linalg.svd(A[:, ~there].T)
+            for y in Vt[int((size > 1e-12).sum()):]:
+                w = y @ A[:, there]
+                if np.abs(w).max() > 1e-12:
+                    rows.append((6 * r + 3 * half + np.flatnonzero(there), w, float(y @ [v for _, v in some]),
+                                 "support"))
+            missing += 1
         if missing:
             self.notes.append(f"{missing} conditions on unknowns that no element has are left out")
         for e in self.m.equations:

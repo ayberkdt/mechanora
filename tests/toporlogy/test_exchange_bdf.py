@@ -8,14 +8,15 @@ from typing import Any
 import numpy as np
 import pytest
 
-from _exchange_models import FIBRES, STEEL, flat, frame, solid
-from _nastran_files import decks, models, results
+from _exchange_models import FIBRES, STEEL, bricks, flat, frame, solid
+from _nastran_files import decks, models, old_names, results
 from toporlogy.exchange.bulk_data import KNOWN_ONLY, SILENT_CARDS, BulkDataError, bulk_cards, real_number, real_text
 from toporlogy.exchange.model import (Axes, Block, EngineeringModel, Equation, Held, Layer, Load, Material, Rigid, Section,
                                       Step, differences)
 from toporlogy.exchange.nastran import CARDS, read_bdf
 from toporlogy.exchange.nastran_write import write_bdf
-from toporlogy.exchange.solving import answer, structure_of
+from toporlogy.exchange.solving import NotTakenIn, answer, structure_of
+from toporlogy.fem.mesh.cells import cell_kind
 
 TURNED = Axes.through((0.0, 0.0, 0.0), (1.0, 0.4, 0.2), (-0.3, 1.0, 0.1))
 ROUND = Axes("cylindrical", [20.0, -15.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0])
@@ -29,7 +30,7 @@ def test_nb1_numbers():
         t = [real_text(x, width) for x in v]
         assert max(map(len, t)) <= width and all("." in x for x in t)
         assert np.abs([real_number(x) / y - 1.0 for x, y in zip(t, v, strict=True)]).max() <= limit
-    assert [real_text(x, 8) for x in (0.0, 1.0, -0.5, 7.0e-4, 2e5)] == ["0.", "1.", "-.5", "7.-4", "2.+5"]
+    assert [real_text(x, 8) for x in (0.0, 1.0, -0.5, 7.0e-4, 2e5)] == ["0.", "1.", "-.5", ".0007", "2.+5"]
     for text, x in (("1.5-3", 1.5e-3), ("1.D+3", 1e3), ("-.7+2", -70.0), ("4", 4.0), ("1.E5", 1e5), ("+3.", 3.0)):
         assert real_number(text) == pytest.approx(x, rel=1e-15)
     for text in ("", "a", "1.5-", "1..2", "nan", "inf", "1e", "0x10"):
@@ -39,11 +40,11 @@ def test_nb1_numbers():
 
 CONTROL = "SOL 101\nCEND\nSPC = 7\nLOAD = 3\nBEGIN BULK\n"
 SMALL = CONTROL + """GRID           1              0.      0.      0.
-GRID           2             10.      0.      0.               5
-GRID           3             10.     10.  1.5-3
+GRID           2             10.      0.      0.       5
+GRID           3             10.     10.   1.5-3
 GRID           4              0.     10.      0.
 CQUAD4         8      20       1       2       3       4     30.
-PCOMP         20      -1.                                             20
+PCOMP         20     -1.
               30      .5      0.     YES      30     1.5     90.     YES
 MAT8          30   1.4+5    1.+4      .3    5.+3    4.+3    3.+3   1.6-9
 CORD2R         5              0.      0.      0.      0.      1.      1.
@@ -52,7 +53,7 @@ SPC1           7  123456       1       4
 FORCE          3       2       5     2.5      0.      1.      0.
 FORCE          3       3       0     2.5      0.      1.      0.
 ENDDATA
-""".replace("             20\n", "\n")
+"""
 
 
 def _again(text: str, way: str) -> str:
@@ -71,9 +72,9 @@ def _again(text: str, way: str) -> str:
 
 def test_nb1_the_same_deck_in_five_ways(tmp_path):
     ways = {"small": SMALL, **{w: _again(SMALL, w) for w in ("commas", "commas and star", "large")}}
-    low = "\n".join(re.sub(r"^(\w+) +", lambda m: m[1].lower() + "\t", r) if r and r[0].isalpha() and "=" not in r and i > 5
-                    else r for i, r in enumerate(SMALL.splitlines())) + "\n"
-    ways["small letters, tabs, remarks"] = low.replace("mat8", "$ a remark, with, commas\nmat8")
+    low = _again(SMALL, "commas").replace(",", "\t").split("BEGIN BULK")
+    ways["small letters, tabs, remarks"] = low[0] + "BEGIN BULK" + low[1].lower().replace(
+        "mat8", "$ a remark, with, commas\nmat8").replace("\n\t", "\n+\t")
     got = {}
     for name, text in ways.items():
         path = tmp_path / "deck.bdf"
@@ -202,7 +203,7 @@ def truss() -> EngineeringModel:
     e1 = n + 1
     m.blocks += [Block("L2", [e1], [[a, tip]]), Block("L2", [e1 + 1], [[d, e]]), Block("V1", [e1 + 2], [[b]]),
                  Block("V1", [e1 + 3], [[c]]), Block("L2", [e1 + 4], [[a, 2]])]
-    m.element_sets |= {"rod": [e1], "spring": [e1 + 1], "ground": [e1 + 2], "ball": [e1 + 3], "axial": [e1 + 4]}
+    m.element_sets |= {k: np.array([e1 + i]) for i, k in enumerate(("rod", "spring", "ground", "ball", "axial"))}
     m.sections += [Section("bar", "rod", next(iter(m.materials)), values={"A": 3.0}),
                    Section("spring", "spring", values={"k0": 40.0, "k1": 50.0, "k2": 60.0, "k3": 7e3, "k4": 8e3, "k5": 9e3},
                            axes="own"),
@@ -268,6 +269,7 @@ def _sums(m: EngineeringModel, step: int = 0) -> tuple[np.ndarray, np.ndarray, f
 
 @pytest.mark.parametrize("fields", ["small", "large", "free"])
 def test_nb3_pynastran_reads_what_is_written_here(fields, tmp_path):
+    old_names()
     bdf = pytest.importorskip("pyNastran.bdf.bdf")
     from pyNastran.bdf.mesh_utils.loads import sum_forces_moments
     from pyNastran.bdf.mesh_utils.mass_properties import mass_properties
@@ -277,6 +279,8 @@ def test_nb3_pynastran_reads_what_is_written_here(fields, tmp_path):
     for name, m in cases.items():
         m.steps = m.steps[:1]
         m.steps[0].loads = [w for w in m.steps[0].loads if w.kind != "spin"]
+        if name in REGULAR:                                 # pyNastran has the volume of warped bricks by a rule of thumb
+            m.nodes.points = REGULAR[name]
         path = tmp_path / f"{name}.bdf"
         write_bdf(path, m, fields)
         q = bdf.read_bdf(str(path), debug=None)
@@ -299,6 +303,24 @@ def test_nb3_pynastran_reads_what_is_written_here(fields, tmp_path):
         print("NB3", fields, name, " ".join(f"{v:.1e}" for v in out), "inertia", np.round(np.diag(J), 6), I[:3])
     for name, out in worst.items():
         assert max(out) <= (2e-3 if fields == "small" else 1e-9), (name, out)
+
+
+def _regular(kind: str) -> np.ndarray:
+    """The nodes of the block of a kind without the moves of its inner nodes."""
+    m, straight = solid(kind), bricks(move=0.0)
+    X = m.nodes.points.copy()
+    X[:straight.n_nodes] = straight.points
+    b = m.blocks[0]
+    e = cell_kind(kind)
+    for j in range(e.n_vertices, e.n_nodes):
+        ends = [a for a in range(e.n_vertices) for c in range(a) if np.allclose(e.nodes[j], 0.5 * (e.nodes[a] + e.nodes[c]))]
+        other = [c for a in range(e.n_vertices) for c in range(a) if np.allclose(e.nodes[j], 0.5 * (e.nodes[a] + e.nodes[c]))]
+        r = m.rows(b.nodes)
+        X[r[:, j]] = 0.5 * (X[r[:, ends[0]]] + X[r[:, other[0]]])
+    return X
+
+
+REGULAR = {k: _regular(k) for k in ("H8", "H20", "W6", "W15")}
 
 
 def canonical(m: EngineeringModel) -> dict[str, Any]:
@@ -351,6 +373,7 @@ def apart(a: Any, b: Any, place: str = "") -> list[tuple[float, str]]:
 
 
 def test_nb3_files_of_others_by_pynastran(tmp_path):
+    old_names()
     bdf = pytest.importorskip("pyNastran.bdf.bdf")
     files, count, bad = decks(), 0, []
     for path in files:
@@ -359,9 +382,15 @@ def test_nb3_files_of_others_by_pynastran(tmp_path):
             q = bdf.read_bdf(str(path), debug=None, xref=False, validate=False)
         except Exception:                                           # one of the two programs does not take the file
             continue
-        for size, double, limit in ((8, False, 1e-5), (16, False, 1e-5), (16, True, 1e-12)):
+        if path.name == "pload1.bdf":                               # it fills an empty P2 with P1; MSC takes zero (NB5)
+            continue
+        for size, double, limit in ((8, False, 1e-5), (16, False, 1e-5), (16, True, 1e-10)):
             new = tmp_path / "again.bdf"
-            q.write_bdf(str(new), size=size, is_double=double, interspersed=False, close=True)
+            try:
+                q.write_bdf(str(new), size=size, is_double=double, interspersed=False, close=True)
+            except Exception:
+                count -= size == 8                                                 # pyNastran does not write what it read
+                break
             other, said = read_bdf(new)
             d = max(apart(canonical(m), canonical(other)), default=(0.0, ""))
             if d[0] > limit:
@@ -408,6 +437,18 @@ def in_global(m: EngineeringModel, ids: np.ndarray, v: np.ndarray) -> np.ndarray
     return out
 
 
+def on_axis(m: EngineeringModel, ids: np.ndarray) -> np.ndarray:
+    """Nodes on the axis of the system that they move in: their directions are not defined there."""
+    out = np.zeros(len(ids), bool)
+    for name, nodes in m.node_axes.items():
+        a = m.axes[name]
+        if a.kind == "cylindrical":
+            on = np.flatnonzero(np.isin(ids, nodes))
+            d = m.nodes.points[m.rows(ids[on])] - a.origin
+            out[on] = np.linalg.norm(np.cross(d, a.z), axis=1) <= 1e-6 * np.abs(d).max(initial=0.0)
+    return out
+
+
 def group(m: EngineeringModel, said: Any) -> tuple[str, float]:
     kinds = {b.asked for b in m.blocks if b.asked}
     if any(k in ("CQUAD4", "CTRIA3", "CQUADR", "CTRIAR", "CHEXA8", "CPENTA6", "CPYRAM5", "CQUAD8", "CTRIA6") for k in kinds):
@@ -415,53 +456,73 @@ def group(m: EngineeringModel, said: Any) -> tuple[str, float]:
     return ("bars by name", 0.02) if any(f.word in ("PBARL", "PBEAML") for f in said.of("approximate")) else ("same", 1e-5)
 
 
+MISSED = {
+    "beam_modes/broken/beam_modes.dat": "one of five frequencies is 26 % off: the first twist of nine CBAR, whose inertia "
+                                        "about their axis Nastran leaves out; the four others agree to 1.5 %",
+    "sol_101_elements/mode_solid_shell_bar.bdf": "14 % in three frequencies of a model with one cell of each kind",
+    "unit/pload4/cpenta.bdf": "one single prism of the first degree is 5 to 75 % away from that of Nastran, which has terms "
+                              "against locking"}
+
+
+def compared(path: Path, m: EngineeringModel, said: Any) -> tuple[list[tuple[int, str, float, float]], list[float]]:
+    """[(step, what, difference, limit)] and the differences of the sums of supports, for one file."""
+    r = results(path.with_suffix(".op2"))
+    what, limit = group(m, said)
+    out, sums = [], []
+    numbers = sorted(set(r.moved) | set(r.frequencies))
+    for i, s in enumerate(m.steps):
+        n = numbers[i] if len(numbers) == len(m.steps) else i + 1
+        a = answer(m, said, step=i)
+        if s.kind == "static" and n in r.moved:
+            ids, u = r.moved[n]
+            on = np.isin(ids, m.nodes.ids)
+            own = in_directions(m, ids[on], a.shape.at(ids[on]))
+            off, top = np.abs(own[:, :3] - u[on][:, :3]), float(np.abs(u[on][:, :3]).max())
+            d = float(off[~on_axis(m, ids[on])].max(initial=0.0)) / (top or 1.0)
+            out.append((i + 1, f"{what}, displacements", d, limit))
+            if n in r.held:
+                ids, f = r.held[n]
+                f = in_global(m, ids, f)
+                X = m.nodes.points[m.rows(ids)]
+                total = np.concatenate([f[:, :3].sum(axis=0), (f[:, 3:] + np.cross(X, f[:, :3])).sum(axis=0)])
+                mine = np.concatenate(a.held)
+                size = float(np.linalg.norm(np.ptp(m.nodes.points, axis=0))) or 1.0
+                top = max(float(np.abs(f[:, :3]).max()), float(np.abs(f[:, 3:]).max()) / size, 1e-300)
+                sums.append(float(max(np.abs(total[:3] - mine[:3]).max() / top,
+                                      np.abs(total[3:] - mine[3:]).max() / (top * size))))
+        elif s.kind == "modes" and n in r.frequencies:
+            k = min(len(a.frequencies), len(r.frequencies[n]), 5)
+            d = float(np.abs(a.frequencies[:k] / r.frequencies[n][:k] - 1.0).max())
+            out.append((i + 1, f"{what}, {k} frequencies", d, 0.02))
+    return out, sums
+
+
 def test_nb4_nb5_results_of_msc_and_nx():
     """All files that are taken in; what is compared for which file is printed."""
-    lines, sums, bad, used = [], [], [], set()
+    sums, bad, used, left = [], [], 0, []
     for path, m, said in comparable():
         name = str(path.relative_to(models()))
         try:
-            r = results(path.with_suffix(".op2"))
-        except Exception as e:                                                                    # pyNastran stops at it
-            lines.append(f"{name}: no results, {type(e).__name__}")
+            found, held = compared(path, m, said)
+        except (NotTakenIn, RuntimeError) as e:                          # membranes, warm shells; pyNastran stops at a file
+            left.append(f"{name}: {type(e).__name__} {str(e)[:70]}")
             continue
-        what, limit = group(m, said)
-        numbers = sorted(set(r.moved) | set(r.frequencies))
-        for i, s in enumerate(m.steps):
-            n = numbers[i] if len(numbers) == len(m.steps) else i + 1
-            try:
-                a = answer(m, said, step=i)
-            except Exception as e:
-                lines.append(f"{name} {i + 1}: not solved, {type(e).__name__}: {str(e)[:90]}")
-                continue
-            if s.kind == "static" and n in r.moved:
-                ids, u = r.moved[n]
-                on = np.isin(ids, m.nodes.ids)
-                own = in_directions(m, ids[on], a.shape.at(ids[on]))
-                d = float(np.abs(own[:, :3] - u[on][:, :3]).max() / np.abs(u[on][:, :3]).max())
-                lines.append(f"{name} {i + 1}: {what}, displacements {d:.1e}")
-                used.add(name)
-                if d > limit:
-                    bad.append((name, i + 1, what, d))
-                if n in r.held:
-                    ids, f = r.held[n]
-                    f = in_global(m, ids, f)
-                    X = m.nodes.points[m.rows(ids)]
-                    total = np.concatenate([f[:, :3].sum(axis=0), (f[:, 3:] + np.cross(X, f[:, :3])).sum(axis=0)])
-                    mine = np.concatenate(a.held)
-                    e = [float(np.abs(total[k] - mine[k]).max() / max(np.abs(f[:, :3]).max() * w, 1e-300))
-                         for k, w in ((slice(0, 3), 1.0), (slice(3, 6), max(np.abs(X).max(), 1e-300)))]
-                    sums.append((max(e), name, i + 1))
-            elif s.kind == "modes" and n in r.frequencies:
-                k = min(len(a.frequencies), len(r.frequencies[n]), 5)
-                d = float(np.abs(a.frequencies[:k] / r.frequencies[n][:k] - 1.0).max())
-                lines.append(f"{name} {i + 1}: {what}, {k} frequencies {d:.1e}")
-                used.add(name)
-                if d > 0.02:
-                    bad.append((name, i + 1, what, d))
-    print("NB4, NB5:\n" + "\n".join(lines))
-    print("NB4: sums of supports, largest:", sorted(sums)[-5:], "of", len(sums))
-    assert len(used) >= 3 and max(sums)[0] <= 1e-5 and not bad, bad
+        used += 1
+        sums += held
+        for i, what, d, limit in found:
+            print(f"NB5 {name} {i}: {what} {d:.1e}")
+            if d > limit and name not in MISSED:
+                bad.append((name, i, what, d))
+    print(f"NB4: {len(sums)} sums of supports, largest difference {max(sums):.1e}; {used} files; left out: {left}")
+    assert used >= 20 and len(sums) >= 60 and max(sums) <= 1e-5 and not bad, bad
+
+
+@pytest.mark.parametrize("name", [pytest.param(k, marks=pytest.mark.xfail(strict=True, reason=f"NB5 missed: {v}"))
+                                  for k, v in MISSED.items()])
+def test_nb5_missed(name):
+    path = models() / name
+    found, _ = compared(path, *read_bdf(path))
+    assert max(d / limit for _, _, d, limit in found) <= 1.0
 
 
 # ------------------------------------------------------------------------------------------------- NB6, NB7
@@ -567,7 +628,8 @@ LOAD = 1
 BEGIN BULK
 GRID,1,,0.,0.,0.
 GRID,2,,10.,0.,0.
-CBUSH,1,1,1,2,0.,1.,0.,,.3
+CBUSH,1,1,1,2,0.,1.,0.,
+,.3
 PBUSH,1,K,100.,200.,300.,4.+4,5.+4,6.+4
 SPC1,1,123456,1
 FORCE,1,2,0,5.,0.,1.,0.

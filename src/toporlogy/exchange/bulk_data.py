@@ -84,7 +84,10 @@ def bulk_cards(lines: Sequence[tuple[int, str]]) -> Iterator[Card]:
             parts = [p.strip() for p in text.split(",")]
             first, rest = parts[0], parts[1:]
             size = 4 if "*" in first else 8
-            end, rest = (rest[size] if len(rest) > size else ""), rest[:size]
+            end, more, rest = (rest[size] if len(rest) > size else ""), rest[size + 1:], rest[:size]
+            if any(more) or re.match(r"[-.\d]", end):
+                raise BulkDataError(f"line {number}: more than {size} entries between commas; the rest belongs on a "
+                                    "line that begins with a comma")
         else:
             text = text.expandtabs(8)
             first, wide = text[:8].strip(), "*" in text[:8]

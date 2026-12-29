@@ -35,3 +35,39 @@ A card that is left out without a line. A model of tetrahedra or bars that is ca
 ## What the tests can show
 
 That these cards mean here what they mean in two versions of Nastran, for the ways in which the examples use them. **Not** that the files written here run in Nastran: it is not at hand. pyNastran reads them, which is a weaker statement.
+
+## After the first run
+
+`docs/olcumler/GP_G9c_ilk_kosu.txt`: 34 failed, 19 passed. What was found, in the order of its weight:
+
+- **PLOAD1 with an empty P2** was read as an even load; in the results of MSC it goes to zero. The limit of NB4 found it. **pyNastran 1.4.1 makes the same mistake** when it writes such a card again: P2 becomes P1. Its file `pload1.bdf` is left out of NB3 for that reason.
+- An empty line within a card is no line: a card of which eight fields are empty lost them in fields of 8. Continuation lines begin with a plus now.
+- The point of the axis of a rotation was written twice; in a solution 103 the static subcases lost their loads.
+- Conditions in turned directions on a node of which only one rotation exists (a rod that is twisted, along z) were dropped; now they say what they say about the unknown that is there. This was a mistake in `exchange.solving`, for all formats.
+- A bush with a stiffness along its line alone needs no nodes of its own: they made a mechanism of the end of a truss.
+- A line between commas with more than eight entries is refused. NX takes such lines; what it does with the rest is not known here.
+
+**Changes of checks:** the limit for files that pyNastran writes in double precision is 1e-10, not 1e-12: its fields have eleven digits. Bricks and prisms are not moved for the comparison of masses, because pyNastran has the volume of warped cells by a rule of thumb (0.2 to 0.5 % off). Its inertia puts the mass of each element at its middle and is not compared. NB5 says meshes; the test takes single cells, too, and has them as missed limits.
+
+NumPy 2.5 has two names not any more that pyNastran 1.4.1 asks for (`in1d`, `chararray`); the tests give them back to it.
+
+## Result
+
+**Second run (`docs/olcumler/GP_G9c_ikinci_kosu.txt`): 53 passed, 3 strict expected failures.**
+
+| what | result |
+|---|---|
+| models built here, written in three ways, read again | all, within the limits |
+| pyNastran reads files that are written here | places, elements, loads, mass and centre to 1e-15 in fields of 16, 1e-8 in fields of 8 |
+| 77 of 83 files of others, written by pyNastran in three ways | the same model |
+| sums of forces and moments at the supports, MSC and NX | 80 subcases in 26 files, largest difference 1.3e-7 |
+| tetrahedra T4 and T10, bars, beams with an axis beside the centre, rods, bushes | displacements 1e-9 to 2e-7: all digits of the results |
+| bars with sections by name | 2e-8 and 5e-7 |
+| shells, plies, bricks on their meshes (25 to 129 cells) | 8e-4 to 1.8 % |
+| a bar in vibration | bending and stretching 0.1 to 1.5 %, twist 26 %: **limit missed** |
+| a model with one cell of each kind, in vibration | 14 %: **limit missed**; masses are lumped there, the share of that was not measured |
+| one single prism of the first degree | 5 to 75 %: **limit missed**; Nastran has terms against locking in it, the prism here has none |
+
+Four of 83 files are refused with their line (materials for heat alone, a template, a line with too many entries).
+
+**Not shown**: that Nastran reads the files that are written here. Contact, heat, scalar points, shear panels, damping, dynamics and all else in the list of known cards is reported and not taken in.

@@ -2926,6 +2926,36 @@
    "resolution": "Yuvarlak kesitler ve kapalı çözümle karşılaştırma",
    "record": "docs/foundations/prereg/GP_G9b_input_files.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_bdf.py::test_nb5_missed[beam_modes/broken/beam_modes.dat]",
+   "kind": "pre-registered check failed",
+   "model_backend": "MSC Nastran",
+   "reason": "GP_G9c NB5: beş frekanstan biri (burulma) %26 sapıyor; Nastran CBAR'ın kendi ekseni etrafındaki eylemsizliğini saymıyor, burada sayılıyor",
+   "risk": "low",
+   "resolution": "Öbür dört frekans %1.5 içinde; rapor bu farkı satır olarak söylüyor",
+   "record": "docs/foundations/prereg/GP_G9c_nastran.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_bdf.py::test_nb5_missed[sol_101_elements/mode_solid_shell_bar.bdf]",
+   "kind": "pre-registered check failed",
+   "model_backend": "MSC Nastran",
+   "reason": "GP_G9c NB5: her türden tek hücreli modelde üç frekans %14 sapıyor; orada kütle düğümlere toplanıyor, payı ölçülmedi",
+   "risk": "medium",
+   "resolution": "Toplanmış kütleyle aynı modeli çözüp payı ayırmak",
+   "record": "docs/foundations/prereg/GP_G9c_nastran.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_bdf.py::test_nb5_missed[unit/pload4/cpenta.bdf]",
+   "kind": "pre-registered check failed",
+   "model_backend": "NX Nastran",
+   "reason": "GP_G9c NB5: tek bir CPENTA6 hücresi %5-75 sapıyor; Nastran'ın prizmasında kilitlenmeye karşı ek terimler var, buradakinde yok",
+   "risk": "medium",
+   "resolution": "W6 hücresine uyumsuz kipler eklemek; ikinci dereceden prizma kullanmak",
+   "record": "docs/foundations/prereg/GP_G9c_nastran.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -3634,6 +3664,27 @@
    "site": "pytest.skip(\"no foreign input files: TOPORLOGY_CCX_TESTS and TOPORLOGY_FREECAD_INP are not set\")",
    "backend": "foreign files",
    "covers": "GP_G9b IN7: CalculiX ve FreeCAD'in 387 dosyası; klasörler TOPORLOGY_CCX_TESTS ve TOPORLOGY_FREECAD_INP ile verilir",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/_nastran_files.py",
+   "site": "pytest.skip(\"no files of Nastran: TOPORLOGY_NASTRAN_MODELS is not set\")",
+   "backend": "foreign files",
+   "covers": "GP_G9c NB3–NB6: pyNastran'ın 83 dosyası ve MSC/NX sonuçları",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/_nastran_files.py",
+   "site": "op2 = pytest.importorskip(\"pyNastran.op2.op2\")",
+   "backend": "pyNastran",
+   "covers": "GP_G9c NB4, NB5: MSC/NX sonuç dosyalarının okunması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_exchange_bdf.py",
+   "site": "bdf = pytest.importorskip(\"pyNastran.bdf.bdf\")",
+   "backend": "pyNastran",
+   "covers": "GP_G9c NB3: bağımsız okuyucu ve yazıcı",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

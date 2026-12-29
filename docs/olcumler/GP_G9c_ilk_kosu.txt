@@ -1,0 +1,1963 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venvfull/bin/python
+hypothesis profile 'default'
+toporlogy git ddecab098d3b6d94154820bb9c29e806d81eb33c | python 3.13.18 | numpy 2.5.3 | scipy 1.17.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh 5.0.0, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve 6.2.2608, PanelAero -, ykn 0.0.1.dev0, cadquery-ocp-novtk 8.0.1.2.0 | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: ykn-0.0.1.dev0, platformdirs-4.16.0, timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 53 items
+
+tests/toporlogy/test_exchange_bdf.py::test_nb1_numbers FAILED            [  1%]
+tests/toporlogy/test_exchange_bdf.py::test_nb1_the_same_deck_in_five_ways FAILED [  3%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[T4] FAILED         [  5%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[T10] FAILED        [  7%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[H8] FAILED         [  9%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[H20] FAILED        [ 11%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[W6] FAILED         [ 13%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[W15] FAILED        [ 15%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[P5] FAILED         [ 16%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[P13] FAILED        [ 18%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_fibres_and_warmth FAILED  [ 20%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[T3-0.0] FAILED     [ 22%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[T3-8.0] FAILED     [ 24%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[Q4-0.0] FAILED     [ 26%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[Q4-8.0] FAILED     [ 28%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[T6-0.0] FAILED     [ 30%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[T6-8.0] FAILED     [ 32%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[Q8-0.0] FAILED     [ 33%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[Q8-8.0] FAILED     [ 35%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_plies_without_directions FAILED [ 37%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[rectangle-values0] FAILED [ 39%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[rod-values1] FAILED [ 41%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[tube-values2] FAILED [ 43%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[box-values3] FAILED [ 45%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[-values4] FAILED    [ 47%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_points_and_constraints FAILED [ 49%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_buckling_and_modes_under_load FAILED [ 50%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_what_cannot_be_said_is_said FAILED [ 52%]
+tests/toporlogy/test_exchange_bdf.py::test_nb3_pynastran_reads_what_is_written_here[small] FAILED [ 54%]
+tests/toporlogy/test_exchange_bdf.py::test_nb3_pynastran_reads_what_is_written_here[large] FAILED [ 56%]
+tests/toporlogy/test_exchange_bdf.py::test_nb3_pynastran_reads_what_is_written_here[free] FAILED [ 58%]
+tests/toporlogy/test_exchange_bdf.py::test_nb3_files_of_others_by_pynastran FAILED [ 60%]
+tests/toporlogy/test_exchange_bdf.py::test_nb4_nb5_results_of_msc_and_nx FAILED [ 62%]
+tests/toporlogy/test_exchange_bdf.py::test_nb6_every_card_is_in_the_report PASSED [ 64%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text0-no GRID 9] PASSED [ 66%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text1-line 7.*no number] PASSED [ 67%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text2-coordinate system 4] PASSED [ 69%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text3-no material 1] PASSED [ 71%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text4-given 2 times] PASSED [ 73%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text5-is taken] PASSED [ 75%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text6-does not belong] PASSED [ 77%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text7-from 1 to 6] PASSED [ 79%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[SOL 101\nCEND\nSPC = 7\nLOAD = 3\nBEGIN BULK\n  ,1,2\n-continuation without a card] PASSED [ 81%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[SOL 101\nCEND\nSPC = 7\nLOAD = 3\nBEGIN BULK\n-no bulk data] PASSED [ 83%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[SOL 101\nCEND\n-without BEGIN] PASSED [ 84%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text11-on a line] PASSED [ 86%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text12-not a text file] PASSED [ 88%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text13-others are not opened] PASSED [ 90%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text14-others are not opened] PASSED [ 92%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text15-no GRID 5] PASSED [ 94%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_include_beside_the_file PASSED [ 96%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_offsets_masses_and_a_bush_with_a_length FAILED [ 98%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_materials_and_steel PASSED [100%]
+
+=================================== FAILURES ===================================
+_______________________________ test_nb1_numbers _______________________________
+
+    def test_nb1_numbers():
+        rng = np.random.default_rng(1)
+        v = rng.choice([-1.0, 1.0], 4000) * 10.0 ** rng.uniform(-9, 9, 4000)
+        for width, limit in ((8, 5e-4), (16, 1e-10)):
+            t = [real_text(x, width) for x in v]
+            assert max(map(len, t)) <= width and all("." in x for x in t)
+            assert np.abs([real_number(x) / y - 1.0 for x, y in zip(t, v, strict=True)]).max() <= limit
+>       assert [real_text(x, 8) for x in (0.0, 1.0, -0.5, 7.0e-4, 2e5)] == ["0.", "1.", "-.5", "7.-4", "2.+5"]
+E       AssertionError: assert ['0.', '1.', ...0007', '2.+5'] == ['0.', '1.', ...7.-4', '2.+5']
+E         
+E         At index 3 diff: '.0007' != '7.-4'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E               '0.',
+E               '1.',...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/toporlogy/test_exchange_bdf.py:32: AssertionError
+_____________________ test_nb1_the_same_deck_in_five_ways ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb1_the_same_deck_in_five0')
+
+    def test_nb1_the_same_deck_in_five_ways(tmp_path):
+        ways = {"small": SMALL, **{w: _again(SMALL, w) for w in ("commas", "commas and star", "large")}}
+        low = "\n".join(re.sub(r"^(\w+) +", lambda m: m[1].lower() + "\t", r) if r and r[0].isalpha() and "=" not in r and i > 5
+                        else r for i, r in enumerate(SMALL.splitlines())) + "\n"
+        ways["small letters, tabs, remarks"] = low.replace("mat8", "$ a remark, with, commas\nmat8")
+        got = {}
+        for name, text in ways.items():
+            path = tmp_path / "deck.bdf"
+            path.write_text(text)
+>           got[name], said = read_bdf(path)
+                              ^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_bdf.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/exchange/nastran.py:1412: in read_bdf
+    m = r.run()
+        ^^^^^^^
+src/toporlogy/exchange/nastran.py:112: in run
+    return self._model()
+           ^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:414: in _model
+    self._shells()
+src/toporlogy/exchange/nastran.py:564: in _shells
+    self._put(key, make, e)
+src/toporlogy/exchange/nastran.py:446: in _put
+    self.sections[name] = (make(), [])
+                           ^^^^^^
+src/toporlogy/exchange/nastran.py:560: in make
+    s = self._wall(q, own if own and q.name == "PSHELL" else 0.0)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:626: in _wall
+    more = q.get(2, 0.0)
+           ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Card(name='PCOMP', fields=('20', '-1', '.', '', '', '', '', '', '30', '.5', '0.', 'YES', '30', '1.5', '90.', 'YES'), line=11)
+k = 2, default = 0.0, kind = <class 'float'>
+
+    def get(self, k: int, default: Any = None, kind: Callable[[str], Any] = float) -> Any:
+        """Entry k, counted from 0 behind the name; ``default`` where it is empty, an error where there is none."""
+        t = self.fields[k] if k < len(self.fields) else ""
+        if not t:
+            if default is None:
+                raise BulkDataError(f"line {self.line}: {self.name} needs its entry {k + 1}")
+            return default
+        try:
+            return real_number(t) if kind is float else kind(t)
+        except ValueError:
+>           raise BulkDataError(f"line {self.line}: {self.name}, entry {k + 1}: {t!r} is no "
+                                f"{'number' if kind is float else 'whole number'}") from None
+E           toporlogy.exchange.bulk_data.BulkDataError: line 11: PCOMP, entry 3: '.' is no number
+
+src/toporlogy/exchange/bulk_data.py:54: BulkDataError
+_____________________________ test_nb2_solids[T4] ______________________________
+
+kind = 'T4'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_solids_T4_0')
+
+    @pytest.mark.parametrize("kind", ["T4", "T10", "H8", "H20", "W6", "W15", "P5", "P13"])
+    def test_nb2_solids(kind, tmp_path):
+        m = solid(kind, "CHEXA8" if kind == "H8" else "")
+        for b in m.blocks:
+            b.asked = "CHEXA8" if b.kind == "H8" else ""
+>       there_and_back(turned_ends(m, turned=TURNED, round=ROUND), tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_bdf.py:117: in there_and_back
+    q, read = read_bdf(path)
+              ^^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:1412: in read_bdf
+    m = r.run()
+        ^^^^^^^
+src/toporlogy/exchange/nastran.py:112: in run
+    return self._model()
+           ^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:403: in _model
+    self._nodes()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.exchange.nastran._Reader object at 0x7f47f0efe350>
+
+    def _nodes(self) -> None:
+        preset = {k: c.fields[k] for c in self.of("GRDSET") for k in (1, 5, 6) if len(c.fields) > k and c.fields[k]}
+        cards = self.of("GRID")
+        if not cards:
+            raise BulkDataError(f"{self.path.name}: no GRID")
+        self._systems()
+        ids, where, move, self.locked = [], [], [], []
+        X = np.zeros((len(cards), 3))
+        for i, c in enumerate(cards):
+            g = replace(c, fields=tuple((*c.fields, *[""] * 8)[:8])) if len(c.fields) < 8 else c
+            f = list(g.fields)
+            for k, v in preset.items():
+                f[k] = f[k] or v
+            g = replace(g, fields=tuple(f))
+            ids.append(g.whole(0))
+            where.append(g.whole(1, 0))
+            X[i] = g.reals(2, 3)
+            move.append(g.whole(5, 0))
+            if g.fields[6]:
+                self.locked.append((ids[-1], component_digits(g.fields[6], c)))
+        self.ids = np.array(ids, np.int64)
+        if len(np.unique(self.ids)) < len(ids):
+            u, n = np.unique(self.ids, return_counts=True)
+>           raise BulkDataError(f"{self.path.name}: GRID {int(u[n > 1][0])} is given {int(n.max())} times")
+E           toporlogy.exchange.bulk_data.BulkDataError: small.bdf: GRID 451 is given 2 times
+
+src/toporlogy/exchange/nastran.py:283: BulkDataError
+_____________________________ test_nb2_solids[T10] _____________________________
+
+kind = 'T10'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_solids_T10_0')
+
+    @pytest.mark.parametrize("kind", ["T4", "T10", "H8", "H20", "W6", "W15", "P5", "P13"])
+    def test_nb2_solids(kind, tmp_path):
+        m = solid(kind, "CHEXA8" if kind == "H8" else "")
+        for b in m.blocks:
+            b.asked = "CHEXA8" if b.kind == "H8" else ""
+>       there_and_back(turned_ends(m, turned=TURNED, round=ROUND), tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_bdf.py:117: in there_and_back
+    q, read = read_bdf(path)
+              ^^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:1412: in read_bdf
+    m = r.run()
+        ^^^^^^^
+src/toporlogy/exchange/nastran.py:112: in run
+    return self._model()
+           ^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:403: in _model
+    self._nodes()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.exchange.nastran._Reader object at 0x7f47f0eff390>
+
+    def _nodes(self) -> None:
+        preset = {k: c.fields[k] for c in self.of("GRDSET") for k in (1, 5, 6) if len(c.fields) > k and c.fields[k]}
+        cards = self.of("GRID")
+        if not cards:
+            raise BulkDataError(f"{self.path.name}: no GRID")
+        self._systems()
+        ids, where, move, self.locked = [], [], [], []
+        X = np.zeros((len(cards), 3))
+        for i, c in enumerate(cards):
+            g = replace(c, fields=tuple((*c.fields, *[""] * 8)[:8])) if len(c.fields) < 8 else c
+            f = list(g.fields)
+            for k, v in preset.items():
+                f[k] = f[k] or v
+            g = replace(g, fields=tuple(f))
+            ids.append(g.whole(0))
+            where.append(g.whole(1, 0))
+            X[i] = g.reals(2, 3)
+            move.append(g.whole(5, 0))
+            if g.fields[6]:
+                self.locked.append((ids[-1], component_digits(g.fields[6], c)))
+        self.ids = np.array(ids, np.int64)
+        if len(np.unique(self.ids)) < len(ids):
+            u, n = np.unique(self.ids, return_counts=True)
+>           raise BulkDataError(f"{self.path.name}: GRID {int(u[n > 1][0])} is given {int(n.max())} times")
+E           toporlogy.exchange.bulk_data.BulkDataError: small.bdf: GRID 2251 is given 2 times
+
+src/toporlogy/exchange/nastran.py:283: BulkDataError
+_____________________________ test_nb2_solids[H8] ______________________________
+
+kind = 'H8'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_solids_H8_0')
+
+    @pytest.mark.parametrize("kind", ["T4", "T10", "H8", "H20", "W6", "W15", "P5", "P13"])
+    def test_nb2_solids(kind, tmp_path):
+        m = solid(kind, "CHEXA8" if kind == "H8" else "")
+        for b in m.blocks:
+            b.asked = "CHEXA8" if b.kind == "H8" else ""
+>       there_and_back(turned_ends(m, turned=TURNED, round=ROUND), tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_bdf.py:117: in there_and_back
+    q, read = read_bdf(path)
+              ^^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:1412: in read_bdf
+    m = r.run()
+        ^^^^^^^
+src/toporlogy/exchange/nastran.py:112: in run
+    return self._model()
+           ^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:403: in _model
+    self._nodes()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.exchange.nastran._Reader object at 0x7f47f0efd1d0>
+
+    def _nodes(self) -> None:
+        preset = {k: c.fields[k] for c in self.of("GRDSET") for k in (1, 5, 6) if len(c.fields) > k and c.fields[k]}
+        cards = self.of("GRID")
+        if not cards:
+            raise BulkDataError(f"{self.path.name}: no GRID")
+        self._systems()
+        ids, where, move, self.locked = [], [], [], []
+        X = np.zeros((len(cards), 3))
+        for i, c in enumerate(cards):
+            g = replace(c, fields=tuple((*c.fields, *[""] * 8)[:8])) if len(c.fields) < 8 else c
+            f = list(g.fields)
+            for k, v in preset.items():
+                f[k] = f[k] or v
+            g = replace(g, fields=tuple(f))
+            ids.append(g.whole(0))
+            where.append(g.whole(1, 0))
+            X[i] = g.reals(2, 3)
+            move.append(g.whole(5, 0))
+            if g.fields[6]:
+                self.locked.append((ids[-1], component_digits(g.fields[6], c)))
+        self.ids = np.array(ids, np.int64)
+        if len(np.unique(self.ids)) < len(ids):
+            u, n = np.unique(self.ids, return_counts=True)
+>           raise BulkDataError(f"{self.path.name}: GRID {int(u[n > 1][0])} is given {int(n.max())} times")
+E           toporlogy.exchange.bulk_data.BulkDataError: small.bdf: GRID 451 is given 2 times
+
+src/toporlogy/exchange/nastran.py:283: BulkDataError
+_____________________________ test_nb2_solids[H20] _____________________________
+
+kind = 'H20'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_solids_H20_0')
+
+    @pytest.mark.parametrize("kind", ["T4", "T10", "H8", "H20", "W6", "W15", "P5", "P13"])
+    def test_nb2_solids(kind, tmp_path):
+        m = solid(kind, "CHEXA8" if kind == "H8" else "")
+        for b in m.blocks:
+            b.asked = "CHEXA8" if b.kind == "H8" else ""
+>       there_and_back(turned_ends(m, turned=TURNED, round=ROUND), tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_bdf.py:117: in there_and_back
+    q, read = read_bdf(path)
+              ^^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:1412: in read_bdf
+    m = r.run()
+        ^^^^^^^
+src/toporlogy/exchange/nastran.py:112: in run
+    return self._model()
+           ^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:403: in _model
+    self._nodes()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.exchange.nastran._Reader object at 0x7f47f0efe0d0>
+
+    def _nodes(self) -> None:
+        preset = {k: c.fields[k] for c in self.of("GRDSET") for k in (1, 5, 6) if len(c.fields) > k and c.fields[k]}
+        cards = self.of("GRID")
+        if not cards:
+            raise BulkDataError(f"{self.path.name}: no GRID")
+        self._systems()
+        ids, where, move, self.locked = [], [], [], []
+        X = np.zeros((len(cards), 3))
+        for i, c in enumerate(cards):
+            g = replace(c, fields=tuple((*c.fields, *[""] * 8)[:8])) if len(c.fields) < 8 else c
+            f = list(g.fields)
+            for k, v in preset.items():
+                f[k] = f[k] or v
+            g = replace(g, fields=tuple(f))
+            ids.append(g.whole(0))
+            where.append(g.whole(1, 0))
+            X[i] = g.reals(2, 3)
+            move.append(g.whole(5, 0))
+            if g.fields[6]:
+                self.locked.append((ids[-1], component_digits(g.fields[6], c)))
+        self.ids = np.array(ids, np.int64)
+        if len(np.unique(self.ids)) < len(ids):
+            u, n = np.unique(self.ids, return_counts=True)
+>           raise BulkDataError(f"{self.path.name}: GRID {int(u[n > 1][0])} is given {int(n.max())} times")
+E           toporlogy.exchange.bulk_data.BulkDataError: small.bdf: GRID 1411 is given 2 times
+
+src/toporlogy/exchange/nastran.py:283: BulkDataError
+_____________________________ test_nb2_solids[W6] ______________________________
+
+kind = 'W6'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_solids_W6_0')
+
+    @pytest.mark.parametrize("kind", ["T4", "T10", "H8", "H20", "W6", "W15", "P5", "P13"])
+    def test_nb2_solids(kind, tmp_path):
+        m = solid(kind, "CHEXA8" if kind == "H8" else "")
+        for b in m.blocks:
+            b.asked = "CHEXA8" if b.kind == "H8" else ""
+>       there_and_back(turned_ends(m, turned=TURNED, round=ROUND), tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_bdf.py:117: in there_and_back
+    q, read = read_bdf(path)
+              ^^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:1412: in read_bdf
+    m = r.run()
+        ^^^^^^^
+src/toporlogy/exchange/nastran.py:112: in run
+    return self._model()
+           ^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:403: in _model
+    self._nodes()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.exchange.nastran._Reader object at 0x7f47f0efd090>
+
+    def _nodes(self) -> None:
+        preset = {k: c.fields[k] for c in self.of("GRDSET") for k in (1, 5, 6) if len(c.fields) > k and c.fields[k]}
+        cards = self.of("GRID")
+        if not cards:
+            raise BulkDataError(f"{self.path.name}: no GRID")
+        self._systems()
+        ids, where, move, self.locked = [], [], [], []
+        X = np.zeros((len(cards), 3))
+        for i, c in enumerate(cards):
+            g = replace(c, fields=tuple((*c.fields, *[""] * 8)[:8])) if len(c.fields) < 8 else c
+            f = list(g.fields)
+            for k, v in preset.items():
+                f[k] = f[k] or v
+            g = replace(g, fields=tuple(f))
+            ids.append(g.whole(0))
+            where.append(g.whole(1, 0))
+            X[i] = g.reals(2, 3)
+            move.append(g.whole(5, 0))
+            if g.fields[6]:
+                self.locked.append((ids[-1], component_digits(g.fields[6], c)))
+        self.ids = np.array(ids, np.int64)
+        if len(np.unique(self.ids)) < len(ids):
+            u, n = np.unique(self.ids, return_counts=True)
+>           raise BulkDataError(f"{self.path.name}: GRID {int(u[n > 1][0])} is given {int(n.max())} times")
+E           toporlogy.exchange.bulk_data.BulkDataError: small.bdf: GRID 451 is given 2 times
+
+src/toporlogy/exchange/nastran.py:283: BulkDataError
+_____________________________ test_nb2_solids[W15] _____________________________
+
+kind = 'W15'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_solids_W15_0')
+
+    @pytest.mark.parametrize("kind", ["T4", "T10", "H8", "H20", "W6", "W15", "P5", "P13"])
+    def test_nb2_solids(kind, tmp_path):
+        m = solid(kind, "CHEXA8" if kind == "H8" else "")
+        for b in m.blocks:
+            b.asked = "CHEXA8" if b.kind == "H8" else ""
+>       there_and_back(turned_ends(m, turned=TURNED, round=ROUND), tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_bdf.py:117: in there_and_back
+    q, read = read_bdf(path)
+              ^^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:1412: in read_bdf
+    m = r.run()
+        ^^^^^^^
+src/toporlogy/exchange/nastran.py:112: in run
+    return self._model()
+           ^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:403: in _model
+    self._nodes()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.exchange.nastran._Reader object at 0x7f47f0efcb90>
+
+    def _nodes(self) -> None:
+        preset = {k: c.fields[k] for c in self.of("GRDSET") for k in (1, 5, 6) if len(c.fields) > k and c.fields[k]}
+        cards = self.of("GRID")
+        if not cards:
+            raise BulkDataError(f"{self.path.name}: no GRID")
+        self._systems()
+        ids, where, move, self.locked = [], [], [], []
+        X = np.zeros((len(cards), 3))
+        for i, c in enumerate(cards):
+            g = replace(c, fields=tuple((*c.fields, *[""] * 8)[:8])) if len(c.fields) < 8 else c
+            f = list(g.fields)
+            for k, v in preset.items():
+                f[k] = f[k] or v
+            g = replace(g, fields=tuple(f))
+            ids.append(g.whole(0))
+            where.append(g.whole(1, 0))
+            X[i] = g.reals(2, 3)
+            move.append(g.whole(5, 0))
+            if g.fields[6]:
+                self.locked.append((ids[-1], component_digits(g.fields[6], c)))
+        self.ids = np.array(ids, np.int64)
+        if len(np.unique(self.ids)) < len(ids):
+            u, n = np.unique(self.ids, return_counts=True)
+>           raise BulkDataError(f"{self.path.name}: GRID {int(u[n > 1][0])} is given {int(n.max())} times")
+E           toporlogy.exchange.bulk_data.BulkDataError: small.bdf: GRID 1651 is given 2 times
+
+src/toporlogy/exchange/nastran.py:283: BulkDataError
+_____________________________ test_nb2_solids[P5] ______________________________
+
+kind = 'P5'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_solids_P5_0')
+
+    @pytest.mark.parametrize("kind", ["T4", "T10", "H8", "H20", "W6", "W15", "P5", "P13"])
+    def test_nb2_solids(kind, tmp_path):
+        m = solid(kind, "CHEXA8" if kind == "H8" else "")
+        for b in m.blocks:
+            b.asked = "CHEXA8" if b.kind == "H8" else ""
+>       there_and_back(turned_ends(m, turned=TURNED, round=ROUND), tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_bdf.py:117: in there_and_back
+    q, read = read_bdf(path)
+              ^^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:1412: in read_bdf
+    m = r.run()
+        ^^^^^^^
+src/toporlogy/exchange/nastran.py:112: in run
+    return self._model()
+           ^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:403: in _model
+    self._nodes()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.exchange.nastran._Reader object at 0x7f47f0efca50>
+
+    def _nodes(self) -> None:
+        preset = {k: c.fields[k] for c in self.of("GRDSET") for k in (1, 5, 6) if len(c.fields) > k and c.fields[k]}
+        cards = self.of("GRID")
+        if not cards:
+            raise BulkDataError(f"{self.path.name}: no GRID")
+        self._systems()
+        ids, where, move, self.locked = [], [], [], []
+        X = np.zeros((len(cards), 3))
+        for i, c in enumerate(cards):
+            g = replace(c, fields=tuple((*c.fields, *[""] * 8)[:8])) if len(c.fields) < 8 else c
+            f = list(g.fields)
+            for k, v in preset.items():
+                f[k] = f[k] or v
+            g = replace(g, fields=tuple(f))
+            ids.append(g.whole(0))
+            where.append(g.whole(1, 0))
+            X[i] = g.reals(2, 3)
+            move.append(g.whole(5, 0))
+            if g.fields[6]:
+                self.locked.append((ids[-1], component_digits(g.fields[6], c)))
+        self.ids = np.array(ids, np.int64)
+        if len(np.unique(self.ids)) < len(ids):
+            u, n = np.unique(self.ids, return_counts=True)
+>           raise BulkDataError(f"{self.path.name}: GRID {int(u[n > 1][0])} is given {int(n.max())} times")
+E           toporlogy.exchange.bulk_data.BulkDataError: small.bdf: GRID 531 is given 2 times
+
+src/toporlogy/exchange/nastran.py:283: BulkDataError
+_____________________________ test_nb2_solids[P13] _____________________________
+
+kind = 'P13'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_solids_P13_0')
+
+    @pytest.mark.parametrize("kind", ["T4", "T10", "H8", "H20", "W6", "W15", "P5", "P13"])
+    def test_nb2_solids(kind, tmp_path):
+        m = solid(kind, "CHEXA8" if kind == "H8" else "")
+        for b in m.blocks:
+            b.asked = "CHEXA8" if b.kind == "H8" else ""
+>       there_and_back(turned_ends(m, turned=TURNED, round=ROUND), tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_bdf.py:117: in there_and_back
+    q, read = read_bdf(path)
+              ^^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:1412: in read_bdf
+    m = r.run()
+        ^^^^^^^
+src/toporlogy/exchange/nastran.py:112: in run
+    return self._model()
+           ^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:403: in _model
+    self._nodes()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.exchange.nastran._Reader object at 0x7f47f0eff4d0>
+
+    def _nodes(self) -> None:
+        preset = {k: c.fields[k] for c in self.of("GRDSET") for k in (1, 5, 6) if len(c.fields) > k and c.fields[k]}
+        cards = self.of("GRID")
+        if not cards:
+            raise BulkDataError(f"{self.path.name}: no GRID")
+        self._systems()
+        ids, where, move, self.locked = [], [], [], []
+        X = np.zeros((len(cards), 3))
+        for i, c in enumerate(cards):
+            g = replace(c, fields=tuple((*c.fields, *[""] * 8)[:8])) if len(c.fields) < 8 else c
+            f = list(g.fields)
+            for k, v in preset.items():
+                f[k] = f[k] or v
+            g = replace(g, fields=tuple(f))
+            ids.append(g.whole(0))
+            where.append(g.whole(1, 0))
+            X[i] = g.reals(2, 3)
+            move.append(g.whole(5, 0))
+            if g.fields[6]:
+                self.locked.append((ids[-1], component_digits(g.fields[6], c)))
+        self.ids = np.array(ids, np.int64)
+        if len(np.unique(self.ids)) < len(ids):
+            u, n = np.unique(self.ids, return_counts=True)
+>           raise BulkDataError(f"{self.path.name}: GRID {int(u[n > 1][0])} is given {int(n.max())} times")
+E           toporlogy.exchange.bulk_data.BulkDataError: small.bdf: GRID 2431 is given 2 times
+
+src/toporlogy/exchange/nastran.py:283: BulkDataError
+__________________________ test_nb2_fibres_and_warmth __________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_fibres_and_warmth0')
+
+    def test_nb2_fibres_and_warmth(tmp_path):
+>       there_and_back(solid("H20", material=FIBRES, axes=TURNED), tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_bdf.py:117: in there_and_back
+    q, read = read_bdf(path)
+              ^^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:1412: in read_bdf
+    m = r.run()
+        ^^^^^^^
+src/toporlogy/exchange/nastran.py:112: in run
+    return self._model()
+           ^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran.py:403: in _model
+    self._nodes()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.exchange.nastran._Reader object at 0x7f47f0eff890>
+
+    def _nodes(self) -> None:
+        preset = {k: c.fields[k] for c in self.of("GRDSET") for k in (1, 5, 6) if len(c.fields) > k and c.fields[k]}
+        cards = self.of("GRID")
+        if not cards:
+            raise BulkDataError(f"{self.path.name}: no GRID")
+        self._systems()
+        ids, where, move, self.locked = [], [], [], []
+        X = np.zeros((len(cards), 3))
+        for i, c in enumerate(cards):
+            g = replace(c, fields=tuple((*c.fields, *[""] * 8)[:8])) if len(c.fields) < 8 else c
+            f = list(g.fields)
+            for k, v in preset.items():
+                f[k] = f[k] or v
+            g = replace(g, fields=tuple(f))
+            ids.append(g.whole(0))
+            where.append(g.whole(1, 0))
+            X[i] = g.reals(2, 3)
+            move.append(g.whole(5, 0))
+            if g.fields[6]:
+                self.locked.append((ids[-1], component_digits(g.fields[6], c)))
+        self.ids = np.array(ids, np.int64)
+        if len(np.unique(self.ids)) < len(ids):
+            u, n = np.unique(self.ids, return_counts=True)
+>           raise BulkDataError(f"{self.path.name}: GRID {int(u[n > 1][0])} is given {int(n.max())} times")
+E           toporlogy.exchange.bulk_data.BulkDataError: small.bdf: GRID 1411 is given 2 times
+
+src/toporlogy/exchange/nastran.py:283: BulkDataError
+___________________________ test_nb2_shells[T3-0.0] ____________________________
+
+kind = 'T3', bow = 0.0
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_shells_T3_0_0_0')
+
+    @pytest.mark.parametrize("bow", [0.0, 8.0])
+    @pytest.mark.parametrize("kind", ["T3", "Q4", "T6", "Q8"])
+    def test_nb2_shells(kind, bow, tmp_path):
+        m = flat(kind, n=6, bow=bow)
+        m.sections[0].offset = 0.4
+>       there_and_back(turned_ends(m, turned=TURNED), tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
+       18,..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_shells_T3_0_0_0')
+accept = ()
+
+    def there_and_back(m: EngineeringModel, tmp_path: Path, accept: tuple[str, ...] = ()) -> EngineeringModel:
+        q = m
+        for fields in ("small", "free", "large"):
+            path = tmp_path / f"{fields}.bdf"
+            said = write_bdf(path, m, fields)
+            assert not said.of("unsupported", "unknown"), said.lines()
+            q, read = read_bdf(path)
+            assert not read.of("unsupported", "unknown") and q.mistakes() == [], read.lines()
+            assert [s.kind for s in q.steps if s.name[-7:] != ": loads"] == [s.kind for s in m.steps]
+            steps = [i for i, s in enumerate(q.steps) if s.name[-7:] != ": loads"]
+            for i, j in enumerate(steps):
+                other = EngineeringModel(**{**q.__dict__, "steps": [q.steps[k] for k in steps]})
+                d = alike(m, other, i)
+                print(f"NB2 {m.name}, {fields}, step {j}: {d[0]:.1e} {d[1]:.1e}")
+>               assert d[0] <= (2e-3 if fields == "small" else 1e-9) and d[1] <= (1e-2 if fields == "small" else 1e-7)
+E               assert (1.0 <= 0.002)
+
+tests/toporlogy/test_exchange_bdf.py:125: AssertionError
+----------------------------- Captured stdout call -----------------------------
+NB2 plate of T3, small, step 0: 1.0e+00 1.7e-01
+___________________________ test_nb2_shells[T3-8.0] ____________________________
+
+kind = 'T3', bow = 8.0
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_shells_T3_8_0_0')
+
+    @pytest.mark.parametrize("bow", [0.0, 8.0])
+    @pytest.mark.parametrize("kind", ["T3", "Q4", "T6", "Q8"])
+    def test_nb2_shells(kind, bow, tmp_path):
+        m = flat(kind, n=6, bow=bow)
+        m.sections[0].offset = 0.4
+>       there_and_back(turned_ends(m, turned=TURNED), tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
+       18,..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_shells_T3_8_0_0')
+accept = ()
+
+    def there_and_back(m: EngineeringModel, tmp_path: Path, accept: tuple[str, ...] = ()) -> EngineeringModel:
+        q = m
+        for fields in ("small", "free", "large"):
+            path = tmp_path / f"{fields}.bdf"
+            said = write_bdf(path, m, fields)
+            assert not said.of("unsupported", "unknown"), said.lines()
+            q, read = read_bdf(path)
+            assert not read.of("unsupported", "unknown") and q.mistakes() == [], read.lines()
+            assert [s.kind for s in q.steps if s.name[-7:] != ": loads"] == [s.kind for s in m.steps]
+            steps = [i for i, s in enumerate(q.steps) if s.name[-7:] != ": loads"]
+            for i, j in enumerate(steps):
+                other = EngineeringModel(**{**q.__dict__, "steps": [q.steps[k] for k in steps]})
+                d = alike(m, other, i)
+                print(f"NB2 {m.name}, {fields}, step {j}: {d[0]:.1e} {d[1]:.1e}")
+>               assert d[0] <= (2e-3 if fields == "small" else 1e-9) and d[1] <= (1e-2 if fields == "small" else 1e-7)
+E               assert (1.0 <= 0.002)
+
+tests/toporlogy/test_exchange_bdf.py:125: AssertionError
+----------------------------- Captured stdout call -----------------------------
+NB2 plate of T3, small, step 0: 1.0e+00 9.3e-02
+___________________________ test_nb2_shells[Q4-0.0] ____________________________
+
+kind = 'Q4', bow = 0.0
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_shells_Q4_0_0_0')
+
+    @pytest.mark.parametrize("bow", [0.0, 8.0])
+    @pytest.mark.parametrize("kind", ["T3", "Q4", "T6", "Q8"])
+    def test_nb2_shells(kind, bow, tmp_path):
+        m = flat(kind, n=6, bow=bow)
+        m.sections[0].offset = 0.4
+>       there_and_back(turned_ends(m, turned=TURNED), tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
+       18,..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_shells_Q4_0_0_0')
+accept = ()
+
+    def there_and_back(m: EngineeringModel, tmp_path: Path, accept: tuple[str, ...] = ()) -> EngineeringModel:
+        q = m
+        for fields in ("small", "free", "large"):
+            path = tmp_path / f"{fields}.bdf"
+            said = write_bdf(path, m, fields)
+            assert not said.of("unsupported", "unknown"), said.lines()
+            q, read = read_bdf(path)
+            assert not read.of("unsupported", "unknown") and q.mistakes() == [], read.lines()
+            assert [s.kind for s in q.steps if s.name[-7:] != ": loads"] == [s.kind for s in m.steps]
+            steps = [i for i, s in enumerate(q.steps) if s.name[-7:] != ": loads"]
+            for i, j in enumerate(steps):
+                other = EngineeringModel(**{**q.__dict__, "steps": [q.steps[k] for k in steps]})
+                d = alike(m, other, i)
+                print(f"NB2 {m.name}, {fields}, step {j}: {d[0]:.1e} {d[1]:.1e}")
+>               assert d[0] <= (2e-3 if fields == "small" else 1e-9) and d[1] <= (1e-2 if fields == "small" else 1e-7)
+E               assert (1.0 <= 0.002)
+
+tests/toporlogy/test_exchange_bdf.py:125: AssertionError
+----------------------------- Captured stdout call -----------------------------
+NB2 plate of Q4, small, step 0: 1.0e+00 1.8e-01
+___________________________ test_nb2_shells[Q4-8.0] ____________________________
+
+kind = 'Q4', bow = 8.0
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_shells_Q4_8_0_0')
+
+    @pytest.mark.parametrize("bow", [0.0, 8.0])
+    @pytest.mark.parametrize("kind", ["T3", "Q4", "T6", "Q8"])
+    def test_nb2_shells(kind, bow, tmp_path):
+        m = flat(kind, n=6, bow=bow)
+        m.sections[0].offset = 0.4
+>       there_and_back(turned_ends(m, turned=TURNED), tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
+       18,..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_shells_Q4_8_0_0')
+accept = ()
+
+    def there_and_back(m: EngineeringModel, tmp_path: Path, accept: tuple[str, ...] = ()) -> EngineeringModel:
+        q = m
+        for fields in ("small", "free", "large"):
+            path = tmp_path / f"{fields}.bdf"
+            said = write_bdf(path, m, fields)
+            assert not said.of("unsupported", "unknown"), said.lines()
+            q, read = read_bdf(path)
+            assert not read.of("unsupported", "unknown") and q.mistakes() == [], read.lines()
+            assert [s.kind for s in q.steps if s.name[-7:] != ": loads"] == [s.kind for s in m.steps]
+            steps = [i for i, s in enumerate(q.steps) if s.name[-7:] != ": loads"]
+            for i, j in enumerate(steps):
+                other = EngineeringModel(**{**q.__dict__, "steps": [q.steps[k] for k in steps]})
+                d = alike(m, other, i)
+                print(f"NB2 {m.name}, {fields}, step {j}: {d[0]:.1e} {d[1]:.1e}")
+>               assert d[0] <= (2e-3 if fields == "small" else 1e-9) and d[1] <= (1e-2 if fields == "small" else 1e-7)
+E               assert (1.0 <= 0.002)
+
+tests/toporlogy/test_exchange_bdf.py:125: AssertionError
+----------------------------- Captured stdout call -----------------------------
+NB2 plate of Q4, small, step 0: 1.0e+00 1.1e-01
+___________________________ test_nb2_shells[T6-0.0] ____________________________
+
+kind = 'T6', bow = 0.0
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_shells_T6_0_0_0')
+
+    @pytest.mark.parametrize("bow", [0.0, 8.0])
+    @pytest.mark.parametrize("kind", ["T3", "Q4", "T6", "Q8"])
+    def test_nb2_shells(kind, bow, tmp_path):
+        m = flat(kind, n=6, bow=bow)
+        m.sections[0].offset = 0.4
+>       there_and_back(turned_ends(m, turned=TURNED), tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = EngineeringModel(nodes=Nodes(ids=array([  1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,  13,
+        14,  ..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_shells_T6_0_0_0')
+accept = ()
+
+    def there_and_back(m: EngineeringModel, tmp_path: Path, accept: tuple[str, ...] = ()) -> EngineeringModel:
+        q = m
+        for fields in ("small", "free", "large"):
+            path = tmp_path / f"{fields}.bdf"
+            said = write_bdf(path, m, fields)
+            assert not said.of("unsupported", "unknown"), said.lines()
+            q, read = read_bdf(path)
+            assert not read.of("unsupported", "unknown") and q.mistakes() == [], read.lines()
+            assert [s.kind for s in q.steps if s.name[-7:] != ": loads"] == [s.kind for s in m.steps]
+            steps = [i for i, s in enumerate(q.steps) if s.name[-7:] != ": loads"]
+            for i, j in enumerate(steps):
+                other = EngineeringModel(**{**q.__dict__, "steps": [q.steps[k] for k in steps]})
+                d = alike(m, other, i)
+                print(f"NB2 {m.name}, {fields}, step {j}: {d[0]:.1e} {d[1]:.1e}")
+>               assert d[0] <= (2e-3 if fields == "small" else 1e-9) and d[1] <= (1e-2 if fields == "small" else 1e-7)
+E               assert (1.0 <= 0.002)
+
+tests/toporlogy/test_exchange_bdf.py:125: AssertionError
+----------------------------- Captured stdout call -----------------------------
+NB2 plate of T6, small, step 0: 1.0e+00 1.8e-01
+___________________________ test_nb2_shells[T6-8.0] ____________________________
+
+kind = 'T6', bow = 8.0
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_shells_T6_8_0_0')
+
+    @pytest.mark.parametrize("bow", [0.0, 8.0])
+    @pytest.mark.parametrize("kind", ["T3", "Q4", "T6", "Q8"])
+    def test_nb2_shells(kind, bow, tmp_path):
+        m = flat(kind, n=6, bow=bow)
+        m.sections[0].offset = 0.4
+>       there_and_back(turned_ends(m, turned=TURNED), tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = EngineeringModel(nodes=Nodes(ids=array([  1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,  13,
+        14,  ..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_shells_T6_8_0_0')
+accept = ()
+
+    def there_and_back(m: EngineeringModel, tmp_path: Path, accept: tuple[str, ...] = ()) -> EngineeringModel:
+        q = m
+        for fields in ("small", "free", "large"):
+            path = tmp_path / f"{fields}.bdf"
+            said = write_bdf(path, m, fields)
+            assert not said.of("unsupported", "unknown"), said.lines()
+            q, read = read_bdf(path)
+            assert not read.of("unsupported", "unknown") and q.mistakes() == [], read.lines()
+            assert [s.kind for s in q.steps if s.name[-7:] != ": loads"] == [s.kind for s in m.steps]
+            steps = [i for i, s in enumerate(q.steps) if s.name[-7:] != ": loads"]
+            for i, j in enumerate(steps):
+                other = EngineeringModel(**{**q.__dict__, "steps": [q.steps[k] for k in steps]})
+                d = alike(m, other, i)
+                print(f"NB2 {m.name}, {fields}, step {j}: {d[0]:.1e} {d[1]:.1e}")
+>               assert d[0] <= (2e-3 if fields == "small" else 1e-9) and d[1] <= (1e-2 if fields == "small" else 1e-7)
+E               assert (1.0 <= 0.002)
+
+tests/toporlogy/test_exchange_bdf.py:125: AssertionError
+----------------------------- Captured stdout call -----------------------------
+NB2 plate of T6, small, step 0: 1.0e+00 1.1e-01
+___________________________ test_nb2_shells[Q8-0.0] ____________________________
+
+kind = 'Q8', bow = 0.0
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_shells_Q8_0_0_0')
+
+    @pytest.mark.parametrize("bow", [0.0, 8.0])
+    @pytest.mark.parametrize("kind", ["T3", "Q4", "T6", "Q8"])
+    def test_nb2_shells(kind, bow, tmp_path):
+        m = flat(kind, n=6, bow=bow)
+        m.sections[0].offset = 0.4
+>       there_and_back(turned_ends(m, turned=TURNED), tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = EngineeringModel(nodes=Nodes(ids=array([  1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,  13,
+        14,  ..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_shells_Q8_0_0_0')
+accept = ()
+
+    def there_and_back(m: EngineeringModel, tmp_path: Path, accept: tuple[str, ...] = ()) -> EngineeringModel:
+        q = m
+        for fields in ("small", "free", "large"):
+            path = tmp_path / f"{fields}.bdf"
+            said = write_bdf(path, m, fields)
+            assert not said.of("unsupported", "unknown"), said.lines()
+            q, read = read_bdf(path)
+            assert not read.of("unsupported", "unknown") and q.mistakes() == [], read.lines()
+            assert [s.kind for s in q.steps if s.name[-7:] != ": loads"] == [s.kind for s in m.steps]
+            steps = [i for i, s in enumerate(q.steps) if s.name[-7:] != ": loads"]
+            for i, j in enumerate(steps):
+                other = EngineeringModel(**{**q.__dict__, "steps": [q.steps[k] for k in steps]})
+                d = alike(m, other, i)
+                print(f"NB2 {m.name}, {fields}, step {j}: {d[0]:.1e} {d[1]:.1e}")
+>               assert d[0] <= (2e-3 if fields == "small" else 1e-9) and d[1] <= (1e-2 if fields == "small" else 1e-7)
+E               assert (1.0 <= 0.002)
+
+tests/toporlogy/test_exchange_bdf.py:125: AssertionError
+----------------------------- Captured stdout call -----------------------------
+NB2 plate of Q8, small, step 0: 1.0e+00 1.8e-01
+___________________________ test_nb2_shells[Q8-8.0] ____________________________
+
+kind = 'Q8', bow = 8.0
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_shells_Q8_8_0_0')
+
+    @pytest.mark.parametrize("bow", [0.0, 8.0])
+    @pytest.mark.parametrize("kind", ["T3", "Q4", "T6", "Q8"])
+    def test_nb2_shells(kind, bow, tmp_path):
+        m = flat(kind, n=6, bow=bow)
+        m.sections[0].offset = 0.4
+>       there_and_back(turned_ends(m, turned=TURNED), tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = EngineeringModel(nodes=Nodes(ids=array([  1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,  13,
+        14,  ..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_shells_Q8_8_0_0')
+accept = ()
+
+    def there_and_back(m: EngineeringModel, tmp_path: Path, accept: tuple[str, ...] = ()) -> EngineeringModel:
+        q = m
+        for fields in ("small", "free", "large"):
+            path = tmp_path / f"{fields}.bdf"
+            said = write_bdf(path, m, fields)
+            assert not said.of("unsupported", "unknown"), said.lines()
+            q, read = read_bdf(path)
+            assert not read.of("unsupported", "unknown") and q.mistakes() == [], read.lines()
+            assert [s.kind for s in q.steps if s.name[-7:] != ": loads"] == [s.kind for s in m.steps]
+            steps = [i for i, s in enumerate(q.steps) if s.name[-7:] != ": loads"]
+            for i, j in enumerate(steps):
+                other = EngineeringModel(**{**q.__dict__, "steps": [q.steps[k] for k in steps]})
+                d = alike(m, other, i)
+                print(f"NB2 {m.name}, {fields}, step {j}: {d[0]:.1e} {d[1]:.1e}")
+>               assert d[0] <= (2e-3 if fields == "small" else 1e-9) and d[1] <= (1e-2 if fields == "small" else 1e-7)
+E               assert (1.0 <= 0.002)
+
+tests/toporlogy/test_exchange_bdf.py:125: AssertionError
+----------------------------- Captured stdout call -----------------------------
+NB2 plate of Q8, small, step 0: 1.0e+00 1.1e-01
+______________________ test_nb2_plies_without_directions _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_plies_without_directi0')
+
+    def test_nb2_plies_without_directions(tmp_path):
+        """Direction 1 is the global x there; on a wall across x it is the global z."""
+        m = flat("Q4", n=4, layers=True)
+        m.sections[0].axes = ""
+>       there_and_back(m, tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
+       18,..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_plies_without_directi0')
+accept = ()
+
+    def there_and_back(m: EngineeringModel, tmp_path: Path, accept: tuple[str, ...] = ()) -> EngineeringModel:
+        q = m
+        for fields in ("small", "free", "large"):
+            path = tmp_path / f"{fields}.bdf"
+            said = write_bdf(path, m, fields)
+            assert not said.of("unsupported", "unknown"), said.lines()
+            q, read = read_bdf(path)
+            assert not read.of("unsupported", "unknown") and q.mistakes() == [], read.lines()
+            assert [s.kind for s in q.steps if s.name[-7:] != ": loads"] == [s.kind for s in m.steps]
+            steps = [i for i, s in enumerate(q.steps) if s.name[-7:] != ": loads"]
+            for i, j in enumerate(steps):
+                other = EngineeringModel(**{**q.__dict__, "steps": [q.steps[k] for k in steps]})
+                d = alike(m, other, i)
+                print(f"NB2 {m.name}, {fields}, step {j}: {d[0]:.1e} {d[1]:.1e}")
+>               assert d[0] <= (2e-3 if fields == "small" else 1e-9) and d[1] <= (1e-2 if fields == "small" else 1e-7)
+E               assert (1.0 <= 0.002)
+
+tests/toporlogy/test_exchange_bdf.py:125: AssertionError
+----------------------------- Captured stdout call -----------------------------
+NB2 plate of Q4, small, step 0: 1.0e+00 1.0e+00
+______________________ test_nb2_beams[rectangle-values0] _______________________
+
+shape = 'rectangle', values = {'b': 6.0, 'h': 10.0}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_beams_rectangle_value0')
+
+    @pytest.mark.parametrize("shape, values", [("rectangle", {"b": 6.0, "h": 10.0}), ("rod", {"d": 8.0}), ("tube", {
+        "d": 12.0, "t": 1.0}), ("box", {"b": 9.0, "h": 14.0, "t": 1.0}), ("", {
+            "A": 60.0, "Iy": 180.0, "Iz": 500.0, "Iyz": 40.0, "J": 450.0, "ky": 0.7, "kz": 0.6})])
+    def test_nb2_beams(shape, values, tmp_path):
+        m = frame("L2", shape, values)
+        m.steps[0].loads.append(Load("traction", elements=[3, 4], sides=[0, 0], values=[[0.1, 0.2, -0.3], [0.0, 0.0, 0.4]]))
+        m.steps[0].loads.append(Load("gravity", values=[[0.0, 0.0, -9.81e6]]))
+>       there_and_back(m, tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
+       18,..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_beams_rectangle_value0')
+accept = ()
+
+    def there_and_back(m: EngineeringModel, tmp_path: Path, accept: tuple[str, ...] = ()) -> EngineeringModel:
+        q = m
+        for fields in ("small", "free", "large"):
+            path = tmp_path / f"{fields}.bdf"
+            said = write_bdf(path, m, fields)
+            assert not said.of("unsupported", "unknown"), said.lines()
+            q, read = read_bdf(path)
+            assert not read.of("unsupported", "unknown") and q.mistakes() == [], read.lines()
+            assert [s.kind for s in q.steps if s.name[-7:] != ": loads"] == [s.kind for s in m.steps]
+            steps = [i for i, s in enumerate(q.steps) if s.name[-7:] != ": loads"]
+            for i, j in enumerate(steps):
+                other = EngineeringModel(**{**q.__dict__, "steps": [q.steps[k] for k in steps]})
+                d = alike(m, other, i)
+                print(f"NB2 {m.name}, {fields}, step {j}: {d[0]:.1e} {d[1]:.1e}")
+>               assert d[0] <= (2e-3 if fields == "small" else 1e-9) and d[1] <= (1e-2 if fields == "small" else 1e-7)
+E               assert (np.float64(1.743016664685295) <= 0.002)
+
+tests/toporlogy/test_exchange_bdf.py:125: AssertionError
+----------------------------- Captured stdout call -----------------------------
+NB2 bent beam, small, step 0: 1.7e+00 1.0e+00
+_________________________ test_nb2_beams[rod-values1] __________________________
+
+shape = 'rod', values = {'d': 8.0}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_beams_rod_values1_0')
+
+    @pytest.mark.parametrize("shape, values", [("rectangle", {"b": 6.0, "h": 10.0}), ("rod", {"d": 8.0}), ("tube", {
+        "d": 12.0, "t": 1.0}), ("box", {"b": 9.0, "h": 14.0, "t": 1.0}), ("", {
+            "A": 60.0, "Iy": 180.0, "Iz": 500.0, "Iyz": 40.0, "J": 450.0, "ky": 0.7, "kz": 0.6})])
+    def test_nb2_beams(shape, values, tmp_path):
+        m = frame("L2", shape, values)
+        m.steps[0].loads.append(Load("traction", elements=[3, 4], sides=[0, 0], values=[[0.1, 0.2, -0.3], [0.0, 0.0, 0.4]]))
+        m.steps[0].loads.append(Load("gravity", values=[[0.0, 0.0, -9.81e6]]))
+>       there_and_back(m, tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
+       18,..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_beams_rod_values1_0')
+accept = ()
+
+    def there_and_back(m: EngineeringModel, tmp_path: Path, accept: tuple[str, ...] = ()) -> EngineeringModel:
+        q = m
+        for fields in ("small", "free", "large"):
+            path = tmp_path / f"{fields}.bdf"
+            said = write_bdf(path, m, fields)
+            assert not said.of("unsupported", "unknown"), said.lines()
+            q, read = read_bdf(path)
+            assert not read.of("unsupported", "unknown") and q.mistakes() == [], read.lines()
+            assert [s.kind for s in q.steps if s.name[-7:] != ": loads"] == [s.kind for s in m.steps]
+            steps = [i for i, s in enumerate(q.steps) if s.name[-7:] != ": loads"]
+            for i, j in enumerate(steps):
+                other = EngineeringModel(**{**q.__dict__, "steps": [q.steps[k] for k in steps]})
+                d = alike(m, other, i)
+                print(f"NB2 {m.name}, {fields}, step {j}: {d[0]:.1e} {d[1]:.1e}")
+>               assert d[0] <= (2e-3 if fields == "small" else 1e-9) and d[1] <= (1e-2 if fields == "small" else 1e-7)
+E               assert (np.float64(1.1786288903891127) <= 0.002)
+
+tests/toporlogy/test_exchange_bdf.py:125: AssertionError
+----------------------------- Captured stdout call -----------------------------
+NB2 bent beam, small, step 0: 1.2e+00 1.0e+00
+_________________________ test_nb2_beams[tube-values2] _________________________
+
+shape = 'tube', values = {'d': 12.0, 't': 1.0}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_beams_tube_values2_0')
+
+    @pytest.mark.parametrize("shape, values", [("rectangle", {"b": 6.0, "h": 10.0}), ("rod", {"d": 8.0}), ("tube", {
+        "d": 12.0, "t": 1.0}), ("box", {"b": 9.0, "h": 14.0, "t": 1.0}), ("", {
+            "A": 60.0, "Iy": 180.0, "Iz": 500.0, "Iyz": 40.0, "J": 450.0, "ky": 0.7, "kz": 0.6})])
+    def test_nb2_beams(shape, values, tmp_path):
+        m = frame("L2", shape, values)
+        m.steps[0].loads.append(Load("traction", elements=[3, 4], sides=[0, 0], values=[[0.1, 0.2, -0.3], [0.0, 0.0, 0.4]]))
+        m.steps[0].loads.append(Load("gravity", values=[[0.0, 0.0, -9.81e6]]))
+>       there_and_back(m, tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
+       18,..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_beams_tube_values2_0')
+accept = ()
+
+    def there_and_back(m: EngineeringModel, tmp_path: Path, accept: tuple[str, ...] = ()) -> EngineeringModel:
+        q = m
+        for fields in ("small", "free", "large"):
+            path = tmp_path / f"{fields}.bdf"
+            said = write_bdf(path, m, fields)
+            assert not said.of("unsupported", "unknown"), said.lines()
+            q, read = read_bdf(path)
+            assert not read.of("unsupported", "unknown") and q.mistakes() == [], read.lines()
+            assert [s.kind for s in q.steps if s.name[-7:] != ": loads"] == [s.kind for s in m.steps]
+            steps = [i for i, s in enumerate(q.steps) if s.name[-7:] != ": loads"]
+            for i, j in enumerate(steps):
+                other = EngineeringModel(**{**q.__dict__, "steps": [q.steps[k] for k in steps]})
+                d = alike(m, other, i)
+                print(f"NB2 {m.name}, {fields}, step {j}: {d[0]:.1e} {d[1]:.1e}")
+>               assert d[0] <= (2e-3 if fields == "small" else 1e-9) and d[1] <= (1e-2 if fields == "small" else 1e-7)
+E               assert (np.float64(2.4199568578333808) <= 0.002)
+
+tests/toporlogy/test_exchange_bdf.py:125: AssertionError
+----------------------------- Captured stdout call -----------------------------
+NB2 bent beam, small, step 0: 2.4e+00 1.0e+00
+_________________________ test_nb2_beams[box-values3] __________________________
+
+shape = 'box', values = {'b': 9.0, 'h': 14.0, 't': 1.0}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_beams_box_values3_0')
+
+    @pytest.mark.parametrize("shape, values", [("rectangle", {"b": 6.0, "h": 10.0}), ("rod", {"d": 8.0}), ("tube", {
+        "d": 12.0, "t": 1.0}), ("box", {"b": 9.0, "h": 14.0, "t": 1.0}), ("", {
+            "A": 60.0, "Iy": 180.0, "Iz": 500.0, "Iyz": 40.0, "J": 450.0, "ky": 0.7, "kz": 0.6})])
+    def test_nb2_beams(shape, values, tmp_path):
+        m = frame("L2", shape, values)
+        m.steps[0].loads.append(Load("traction", elements=[3, 4], sides=[0, 0], values=[[0.1, 0.2, -0.3], [0.0, 0.0, 0.4]]))
+        m.steps[0].loads.append(Load("gravity", values=[[0.0, 0.0, -9.81e6]]))
+>       there_and_back(m, tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
+       18,..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_beams_box_values3_0')
+accept = ()
+
+    def there_and_back(m: EngineeringModel, tmp_path: Path, accept: tuple[str, ...] = ()) -> EngineeringModel:
+        q = m
+        for fields in ("small", "free", "large"):
+            path = tmp_path / f"{fields}.bdf"
+            said = write_bdf(path, m, fields)
+            assert not said.of("unsupported", "unknown"), said.lines()
+            q, read = read_bdf(path)
+            assert not read.of("unsupported", "unknown") and q.mistakes() == [], read.lines()
+            assert [s.kind for s in q.steps if s.name[-7:] != ": loads"] == [s.kind for s in m.steps]
+            steps = [i for i, s in enumerate(q.steps) if s.name[-7:] != ": loads"]
+            for i, j in enumerate(steps):
+                other = EngineeringModel(**{**q.__dict__, "steps": [q.steps[k] for k in steps]})
+                d = alike(m, other, i)
+                print(f"NB2 {m.name}, {fields}, step {j}: {d[0]:.1e} {d[1]:.1e}")
+>               assert d[0] <= (2e-3 if fields == "small" else 1e-9) and d[1] <= (1e-2 if fields == "small" else 1e-7)
+E               assert (np.float64(2.584578009002443) <= 0.002)
+
+tests/toporlogy/test_exchange_bdf.py:125: AssertionError
+----------------------------- Captured stdout call -----------------------------
+NB2 bent beam, small, step 0: 2.6e+00 1.0e+00
+___________________________ test_nb2_beams[-values4] ___________________________
+
+shape = '', values = {'A': 60.0, 'Iy': 180.0, 'Iz': 500.0, 'Iyz': 40.0, ...}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_beams__values4_0')
+
+    @pytest.mark.parametrize("shape, values", [("rectangle", {"b": 6.0, "h": 10.0}), ("rod", {"d": 8.0}), ("tube", {
+        "d": 12.0, "t": 1.0}), ("box", {"b": 9.0, "h": 14.0, "t": 1.0}), ("", {
+            "A": 60.0, "Iy": 180.0, "Iz": 500.0, "Iyz": 40.0, "J": 450.0, "ky": 0.7, "kz": 0.6})])
+    def test_nb2_beams(shape, values, tmp_path):
+        m = frame("L2", shape, values)
+        m.steps[0].loads.append(Load("traction", elements=[3, 4], sides=[0, 0], values=[[0.1, 0.2, -0.3], [0.0, 0.0, 0.4]]))
+        m.steps[0].loads.append(Load("gravity", values=[[0.0, 0.0, -9.81e6]]))
+>       there_and_back(m, tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
+       18,..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_beams__values4_0')
+accept = ()
+
+    def there_and_back(m: EngineeringModel, tmp_path: Path, accept: tuple[str, ...] = ()) -> EngineeringModel:
+        q = m
+        for fields in ("small", "free", "large"):
+            path = tmp_path / f"{fields}.bdf"
+            said = write_bdf(path, m, fields)
+            assert not said.of("unsupported", "unknown"), said.lines()
+            q, read = read_bdf(path)
+            assert not read.of("unsupported", "unknown") and q.mistakes() == [], read.lines()
+            assert [s.kind for s in q.steps if s.name[-7:] != ": loads"] == [s.kind for s in m.steps]
+            steps = [i for i, s in enumerate(q.steps) if s.name[-7:] != ": loads"]
+            for i, j in enumerate(steps):
+                other = EngineeringModel(**{**q.__dict__, "steps": [q.steps[k] for k in steps]})
+                d = alike(m, other, i)
+                print(f"NB2 {m.name}, {fields}, step {j}: {d[0]:.1e} {d[1]:.1e}")
+>               assert d[0] <= (2e-3 if fields == "small" else 1e-9) and d[1] <= (1e-2 if fields == "small" else 1e-7)
+E               assert (np.float64(1.8696747209028288) <= 0.002)
+
+tests/toporlogy/test_exchange_bdf.py:125: AssertionError
+----------------------------- Captured stdout call -----------------------------
+NB2 bent beam, small, step 0: 1.9e+00 1.0e+00
+_______________________ test_nb2_points_and_constraints ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_points_and_constraint0')
+
+    def test_nb2_points_and_constraints(tmp_path):
+>       q = there_and_back(truss(), tmp_path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_bdf.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_bdf.py:115: in there_and_back
+    said = write_bdf(path, m, fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/nastran_write.py:493: in write_bdf
+    m.require()
+src/toporlogy/exchange/model.py:647: in require
+    found = self.mistakes()
+            ^^^^^^^^^^^^^^^
+src/toporlogy/exchange/model.py:507: in mistakes
+    known(v, ids, f"element_sets[{name}]", "element")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ids = [9], among = array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13])
+place = 'element_sets[rod]', what = 'element'
+
+    def known(ids: np.ndarray, among: np.ndarray, place: str, what: str) -> None:
+>       gone = ids[~np.isin(ids, among)]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: only integer scalar arrays can be converted to a scalar index
+
+src/toporlogy/exchange/model.py:480: TypeError
+____________________ test_nb2_buckling_and_modes_under_load ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_buckling_and_modes_un0')
+
+    def test_nb2_buckling_and_modes_under_load(tmp_path):
+        m = frame("L2", "rectangle", {"b": 6.0, "h": 10.0}, n=8)
+        tip = m.steps[0].loads[0]
+        tip.values = np.array([[0.0, -100.0, 0.0, 0.0, 0.0, 0.0]])
+        m.steps = [Step("gives way", "buckling", m.steps[0].held, [tip], count=2)]
+>       there_and_back(m, tmp_path)
+
+tests/toporlogy/test_exchange_bdf.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17]), points=a...,    0.]]), history='')], count=2, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_buckling_and_modes_un0')
+accept = ()
+
+    def there_and_back(m: EngineeringModel, tmp_path: Path, accept: tuple[str, ...] = ()) -> EngineeringModel:
+        q = m
+        for fields in ("small", "free", "large"):
+            path = tmp_path / f"{fields}.bdf"
+            said = write_bdf(path, m, fields)
+            assert not said.of("unsupported", "unknown"), said.lines()
+            q, read = read_bdf(path)
+            assert not read.of("unsupported", "unknown") and q.mistakes() == [], read.lines()
+            assert [s.kind for s in q.steps if s.name[-7:] != ": loads"] == [s.kind for s in m.steps]
+            steps = [i for i, s in enumerate(q.steps) if s.name[-7:] != ": loads"]
+            for i, j in enumerate(steps):
+                other = EngineeringModel(**{**q.__dict__, "steps": [q.steps[k] for k in steps]})
+                d = alike(m, other, i)
+                print(f"NB2 {m.name}, {fields}, step {j}: {d[0]:.1e} {d[1]:.1e}")
+>               assert d[0] <= (2e-3 if fields == "small" else 1e-9) and d[1] <= (1e-2 if fields == "small" else 1e-7)
+E               assert (np.float64(0.5447402795156456) <= 0.002)
+
+tests/toporlogy/test_exchange_bdf.py:125: AssertionError
+----------------------------- Captured stdout call -----------------------------
+NB2 bent beam, small, step 1: 5.4e-01 2.8e-04
+_____________________ test_nb2_what_cannot_be_said_is_said _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_what_cannot_be_said_i0')
+
+    def test_nb2_what_cannot_be_said_is_said(tmp_path):
+        m = flat("Q4", "plane stress", n=2)
+        said = write_bdf(tmp_path / "a.bdf", m)
+        assert {f.word for f in said.of("unsupported")} >= {"plane stress"}
+        m = truss()
+        m.equations[0].value = 0.1
+        m.steps[0].large = True
+>       said = write_bdf(tmp_path / "a.bdf", m)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_bdf.py:247: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/exchange/nastran_write.py:493: in write_bdf
+    m.require()
+src/toporlogy/exchange/model.py:647: in require
+    found = self.mistakes()
+            ^^^^^^^^^^^^^^^
+src/toporlogy/exchange/model.py:507: in mistakes
+    known(v, ids, f"element_sets[{name}]", "element")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ids = [9], among = array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13])
+place = 'element_sets[rod]', what = 'element'
+
+    def known(ids: np.ndarray, among: np.ndarray, place: str, what: str) -> None:
+>       gone = ids[~np.isin(ids, among)]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: only integer scalar arrays can be converted to a scalar index
+
+src/toporlogy/exchange/model.py:480: TypeError
+_____________ test_nb3_pynastran_reads_what_is_written_here[small] _____________
+
+fields = 'small'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb3_pynastran_reads_what_0')
+
+    @pytest.mark.parametrize("fields", ["small", "large", "free"])
+    def test_nb3_pynastran_reads_what_is_written_here(fields, tmp_path):
+>       bdf = pytest.importorskip("pyNastran.bdf.bdf")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_bdf.py:271: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1340: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<frozen importlib._bootstrap_external>:1027: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+../venvfull/lib/python3.13/site-packages/pyNastran/bdf/bdf.py:31: in <module>
+    in1d = np.in1d
+           ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attr = 'in1d'
+
+    def __getattr__(attr):
+        # Warn for expired attributes
+        import warnings
+    
+        if attr == "linalg":
+            import numpy.linalg as linalg
+            return linalg
+        elif attr == "fft":
+            import numpy.fft as fft
+            return fft
+        elif attr == "dtypes":
+            import numpy.dtypes as dtypes
+            return dtypes
+        elif attr == "random":
+            import numpy.random as random
+            return random
+        elif attr == "polynomial":
+            import numpy.polynomial as polynomial
+            return polynomial
+        elif attr == "ma":
+            import numpy.ma as ma
+            return ma
+        elif attr == "ctypeslib":
+            import numpy.ctypeslib as ctypeslib
+            return ctypeslib
+        elif attr == "exceptions":
+            import numpy.exceptions as exceptions
+            return exceptions
+        elif attr == "testing":
+            import numpy.testing as testing
+            return testing
+        elif attr == "matlib":
+            import numpy.matlib as matlib
+            return matlib
+        elif attr == "f2py":
+            import numpy.f2py as f2py
+            return f2py
+        elif attr == "typing":
+            import numpy.typing as typing
+            return typing
+        elif attr == "rec":
+            import numpy.rec as rec
+            return rec
+        elif attr == "char":
+            import numpy.char as char
+            return char
+        elif attr == "core":
+            import numpy.core as core
+            return core
+        elif attr == "strings":
+            import numpy.strings as strings
+            return strings
+        if attr in __future_scalars__:
+            # And future warnings for those that will change, but also give
+            # the AttributeError
+            warnings.warn(
+                f"In the future `np.{attr}` will be defined as the "
+                "corresponding NumPy scalar.", FutureWarning, stacklevel=2)
+    
+        if attr in __former_attrs__:
+            raise AttributeError(__former_attrs__[attr], name=None)
+    
+        if attr in __expired_attributes__:
+            raise AttributeError(
+                f"`np.{attr}` was removed in the NumPy 2.0 release. "
+                f"{__expired_attributes__[attr]}",
+                name=None
+            )
+    
+>       raise AttributeError(f"module {__name__!r} has no attribute {attr!r}")
+E       AttributeError: module 'numpy' has no attribute 'in1d'. Did you mean: 'int16'?
+
+../venvfull/lib/python3.13/site-packages/numpy/__init__.py:769: AttributeError
+_____________ test_nb3_pynastran_reads_what_is_written_here[large] _____________
+
+fields = 'large'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb3_pynastran_reads_what_1')
+
+    @pytest.mark.parametrize("fields", ["small", "large", "free"])
+    def test_nb3_pynastran_reads_what_is_written_here(fields, tmp_path):
+>       bdf = pytest.importorskip("pyNastran.bdf.bdf")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_bdf.py:271: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1340: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<frozen importlib._bootstrap_external>:1027: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+../venvfull/lib/python3.13/site-packages/pyNastran/bdf/bdf.py:31: in <module>
+    in1d = np.in1d
+           ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attr = 'in1d'
+
+    def __getattr__(attr):
+        # Warn for expired attributes
+        import warnings
+    
+        if attr == "linalg":
+            import numpy.linalg as linalg
+            return linalg
+        elif attr == "fft":
+            import numpy.fft as fft
+            return fft
+        elif attr == "dtypes":
+            import numpy.dtypes as dtypes
+            return dtypes
+        elif attr == "random":
+            import numpy.random as random
+            return random
+        elif attr == "polynomial":
+            import numpy.polynomial as polynomial
+            return polynomial
+        elif attr == "ma":
+            import numpy.ma as ma
+            return ma
+        elif attr == "ctypeslib":
+            import numpy.ctypeslib as ctypeslib
+            return ctypeslib
+        elif attr == "exceptions":
+            import numpy.exceptions as exceptions
+            return exceptions
+        elif attr == "testing":
+            import numpy.testing as testing
+            return testing
+        elif attr == "matlib":
+            import numpy.matlib as matlib
+            return matlib
+        elif attr == "f2py":
+            import numpy.f2py as f2py
+            return f2py
+        elif attr == "typing":
+            import numpy.typing as typing
+            return typing
+        elif attr == "rec":
+            import numpy.rec as rec
+            return rec
+        elif attr == "char":
+            import numpy.char as char
+            return char
+        elif attr == "core":
+            import numpy.core as core
+            return core
+        elif attr == "strings":
+            import numpy.strings as strings
+            return strings
+        if attr in __future_scalars__:
+            # And future warnings for those that will change, but also give
+            # the AttributeError
+            warnings.warn(
+                f"In the future `np.{attr}` will be defined as the "
+                "corresponding NumPy scalar.", FutureWarning, stacklevel=2)
+    
+        if attr in __former_attrs__:
+            raise AttributeError(__former_attrs__[attr], name=None)
+    
+        if attr in __expired_attributes__:
+            raise AttributeError(
+                f"`np.{attr}` was removed in the NumPy 2.0 release. "
+                f"{__expired_attributes__[attr]}",
+                name=None
+            )
+    
+>       raise AttributeError(f"module {__name__!r} has no attribute {attr!r}")
+E       AttributeError: module 'numpy' has no attribute 'in1d'. Did you mean: 'int16'?
+
+../venvfull/lib/python3.13/site-packages/numpy/__init__.py:769: AttributeError
+_____________ test_nb3_pynastran_reads_what_is_written_here[free] ______________
+
+fields = 'free'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb3_pynastran_reads_what_2')
+
+    @pytest.mark.parametrize("fields", ["small", "large", "free"])
+    def test_nb3_pynastran_reads_what_is_written_here(fields, tmp_path):
+>       bdf = pytest.importorskip("pyNastran.bdf.bdf")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_bdf.py:271: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1340: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<frozen importlib._bootstrap_external>:1027: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+../venvfull/lib/python3.13/site-packages/pyNastran/bdf/bdf.py:31: in <module>
+    in1d = np.in1d
+           ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attr = 'in1d'
+
+    def __getattr__(attr):
+        # Warn for expired attributes
+        import warnings
+    
+        if attr == "linalg":
+            import numpy.linalg as linalg
+            return linalg
+        elif attr == "fft":
+            import numpy.fft as fft
+            return fft
+        elif attr == "dtypes":
+            import numpy.dtypes as dtypes
+            return dtypes
+        elif attr == "random":
+            import numpy.random as random
+            return random
+        elif attr == "polynomial":
+            import numpy.polynomial as polynomial
+            return polynomial
+        elif attr == "ma":
+            import numpy.ma as ma
+            return ma
+        elif attr == "ctypeslib":
+            import numpy.ctypeslib as ctypeslib
+            return ctypeslib
+        elif attr == "exceptions":
+            import numpy.exceptions as exceptions
+            return exceptions
+        elif attr == "testing":
+            import numpy.testing as testing
+            return testing
+        elif attr == "matlib":
+            import numpy.matlib as matlib
+            return matlib
+        elif attr == "f2py":
+            import numpy.f2py as f2py
+            return f2py
+        elif attr == "typing":
+            import numpy.typing as typing
+            return typing
+        elif attr == "rec":
+            import numpy.rec as rec
+            return rec
+        elif attr == "char":
+            import numpy.char as char
+            return char
+        elif attr == "core":
+            import numpy.core as core
+            return core
+        elif attr == "strings":
+            import numpy.strings as strings
+            return strings
+        if attr in __future_scalars__:
+            # And future warnings for those that will change, but also give
+            # the AttributeError
+            warnings.warn(
+                f"In the future `np.{attr}` will be defined as the "
+                "corresponding NumPy scalar.", FutureWarning, stacklevel=2)
+    
+        if attr in __former_attrs__:
+            raise AttributeError(__former_attrs__[attr], name=None)
+    
+        if attr in __expired_attributes__:
+            raise AttributeError(
+                f"`np.{attr}` was removed in the NumPy 2.0 release. "
+                f"{__expired_attributes__[attr]}",
+                name=None
+            )
+    
+>       raise AttributeError(f"module {__name__!r} has no attribute {attr!r}")
+E       AttributeError: module 'numpy' has no attribute 'in1d'. Did you mean: 'int16'?
+
+../venvfull/lib/python3.13/site-packages/numpy/__init__.py:769: AttributeError
+____________________ test_nb3_files_of_others_by_pynastran _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb3_files_of_others_by_py0')
+
+    def test_nb3_files_of_others_by_pynastran(tmp_path):
+>       bdf = pytest.importorskip("pyNastran.bdf.bdf")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_bdf.py:354: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1404: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1369: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1340: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<frozen importlib._bootstrap_external>:1027: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+../venvfull/lib/python3.13/site-packages/pyNastran/bdf/bdf.py:31: in <module>
+    in1d = np.in1d
+           ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attr = 'in1d'
+
+    def __getattr__(attr):
+        # Warn for expired attributes
+        import warnings
+    
+        if attr == "linalg":
+            import numpy.linalg as linalg
+            return linalg
+        elif attr == "fft":
+            import numpy.fft as fft
+            return fft
+        elif attr == "dtypes":
+            import numpy.dtypes as dtypes
+            return dtypes
+        elif attr == "random":
+            import numpy.random as random
+            return random
+        elif attr == "polynomial":
+            import numpy.polynomial as polynomial
+            return polynomial
+        elif attr == "ma":
+            import numpy.ma as ma
+            return ma
+        elif attr == "ctypeslib":
+            import numpy.ctypeslib as ctypeslib
+            return ctypeslib
+        elif attr == "exceptions":
+            import numpy.exceptions as exceptions
+            return exceptions
+        elif attr == "testing":
+            import numpy.testing as testing
+            return testing
+        elif attr == "matlib":
+            import numpy.matlib as matlib
+            return matlib
+        elif attr == "f2py":
+            import numpy.f2py as f2py
+            return f2py
+        elif attr == "typing":
+            import numpy.typing as typing
+            return typing
+        elif attr == "rec":
+            import numpy.rec as rec
+            return rec
+        elif attr == "char":
+            import numpy.char as char
+            return char
+        elif attr == "core":
+            import numpy.core as core
+            return core
+        elif attr == "strings":
+            import numpy.strings as strings
+            return strings
+        if attr in __future_scalars__:
+            # And future warnings for those that will change, but also give
+            # the AttributeError
+            warnings.warn(
+                f"In the future `np.{attr}` will be defined as the "
+                "corresponding NumPy scalar.", FutureWarning, stacklevel=2)
+    
+        if attr in __former_attrs__:
+            raise AttributeError(__former_attrs__[attr], name=None)
+    
+        if attr in __expired_attributes__:
+            raise AttributeError(
+                f"`np.{attr}` was removed in the NumPy 2.0 release. "
+                f"{__expired_attributes__[attr]}",
+                name=None
+            )
+    
+>       raise AttributeError(f"module {__name__!r} has no attribute {attr!r}")
+E       AttributeError: module 'numpy' has no attribute 'in1d'. Did you mean: 'int16'?
+
+../venvfull/lib/python3.13/site-packages/numpy/__init__.py:769: AttributeError
+______________________ test_nb4_nb5_results_of_msc_and_nx ______________________
+
+    def test_nb4_nb5_results_of_msc_and_nx():
+        """All files that are taken in; what is compared for which file is printed."""
+        lines, sums, bad, used = [], [], [], set()
+        for path, m, said in comparable():
+            name = str(path.relative_to(models()))
+            try:
+                r = results(path.with_suffix(".op2"))
+            except Exception as e:                                                                    # pyNastran stops at it
+                lines.append(f"{name}: no results, {type(e).__name__}")
+                continue
+            what, limit = group(m, said)
+            numbers = sorted(set(r.moved) | set(r.frequencies))
+            for i, s in enumerate(m.steps):
+                n = numbers[i] if len(numbers) == len(m.steps) else i + 1
+                try:
+                    a = answer(m, said, step=i)
+                except Exception as e:
+                    lines.append(f"{name} {i + 1}: not solved, {type(e).__name__}: {str(e)[:90]}")
+                    continue
+                if s.kind == "static" and n in r.moved:
+                    ids, u = r.moved[n]
+                    on = np.isin(ids, m.nodes.ids)
+                    own = in_directions(m, ids[on], a.shape.at(ids[on]))
+                    d = float(np.abs(own[:, :3] - u[on][:, :3]).max() / np.abs(u[on][:, :3]).max())
+                    lines.append(f"{name} {i + 1}: {what}, displacements {d:.1e}")
+                    used.add(name)
+                    if d > limit:
+                        bad.append((name, i + 1, what, d))
+                    if n in r.held:
+                        ids, f = r.held[n]
+                        f = in_global(m, ids, f)
+                        X = m.nodes.points[m.rows(ids)]
+                        total = np.concatenate([f[:, :3].sum(axis=0), (f[:, 3:] + np.cross(X, f[:, :3])).sum(axis=0)])
+                        mine = np.concatenate(a.held)
+                        e = [float(np.abs(total[k] - mine[k]).max() / max(np.abs(f[:, :3]).max() * w, 1e-300))
+                             for k, w in ((slice(0, 3), 1.0), (slice(3, 6), max(np.abs(X).max(), 1e-300)))]
+                        sums.append((max(e), name, i + 1))
+                elif s.kind == "modes" and n in r.frequencies:
+                    k = min(len(a.frequencies), len(r.frequencies[n]), 5)
+                    d = float(np.abs(a.frequencies[:k] / r.frequencies[n][:k] - 1.0).max())
+                    lines.append(f"{name} {i + 1}: {what}, {k} frequencies {d:.1e}")
+                    used.add(name)
+                    if d > 0.02:
+                        bad.append((name, i + 1, what, d))
+        print("NB4, NB5:\n" + "\n".join(lines))
+        print("NB4: sums of supports, largest:", sorted(sums)[-5:], "of", len(sums))
+>       assert len(used) >= 3 and max(sums)[0] <= 1e-5 and not bad, bad
+E       AssertionError: []
+E       assert (0 >= 3)
+E        +  where 0 = len(set())
+
+tests/toporlogy/test_exchange_bdf.py:464: AssertionError
+----------------------------- Captured stdout call -----------------------------
+NB4, NB5:
+bar_strain_energy/cantilever_ese.bdf: no results, AttributeError
+beam_modes/broken/beam_modes.dat: no results, AttributeError
+grid_point_forces/bar_grid_point_forces.bdf: no results, AttributeError
+msc/cantilever_2014.1.bdf: no results, AttributeError
+msc/cbush_2021/cbush_test.bdf: no results, AttributeError
+msc/failure_indices_strength_ratio/TestStressTemp.bdf: no results, AttributeError
+nx/laminate/laminate_elstrn_fiber_center.bdf: no results, AttributeError
+plate/plate.bdf: no results, AttributeError
+plate/plate_mixed.bdf: no results, AttributeError
+sol_101_elements/mode_solid_shell_bar.bdf: no results, AttributeError
+sol_101_elements/static_solid_shell_bar.bdf: no results, AttributeError
+sol_101_elements/static_solid_shell_bar_fiberdist.bdf: no results, AttributeError
+sol_101_elements/static_solid_shell_bar_fiberdist_shear.bdf: no results, AttributeError
+sol_101_elements/static_solid_shell_bar_global_radial_cd.bdf: no results, AttributeError
+sol_101_elements/static_solid_shell_bar_pload1.bdf: no results, AttributeError
+sol_101_elements/static_solid_shell_bar_radial.bdf: no results, AttributeError
+sol_101_elements/static_solid_shell_bar_xyz.bdf: no results, AttributeError
+solid_bending/solid_bending.bdf: no results, AttributeError
+unit/bars/cbar_orientation.bdf: no results, AttributeError
+unit/bars/pbarl_bar_100.bdf: no results, AttributeError
+unit/cbush/cbush.dat: no results, AttributeError
+unit/pcomp/pcomp_cquad4.bdf: no results, AttributeError
+unit/pcomp/pcomp_ctria3.bdf: no results, AttributeError
+unit/pload4/chexa.bdf: no results, AttributeError
+unit/pload4/cpenta.bdf: no results, AttributeError
+unit/pload4/cquad4.bdf: no results, AttributeError
+unit/pload4/ctetra.bdf: no results, AttributeError
+unit/pload4/ctetra10.bdf: no results, AttributeError
+unit/pload4/ctria3.bdf: no results, AttributeError
+unit/pload4/pload1.bdf: no results, AttributeError
+NB4: sums of supports, largest: [] of 0
+_______________ test_nb2_offsets_masses_and_a_bush_with_a_length _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3018/test_nb2_offsets_masses_and_a_0')
+
+    def test_nb2_offsets_masses_and_a_bush_with_a_length(tmp_path):
+        """Closed forms: a mass beside its node, a bar beside its nodes, a bush whose forces turn its ends."""
+        text = """SOL 101
+    CEND
+    SPC = 1
+    LOAD = 1
+    BEGIN BULK
+    PARAM,WTMASS,2.
+    GRID,1,,0.,0.,0.
+    GRID,2,,100.,0.,0.
+    CBAR,1,1,1,2,0.,1.,0.
+    ,,,0.,5.,0.,0.,5.,0.
+    PBAR,1,1,100.,1000.,2000.,1500.
+    MAT1,1,2.+5,,.25,1.-9
+    CONM2,2,2,,3.-3,0.,0.,4.
+    ,.1,.01,.2,.02,.03,.3
+    SPC1,1,123456,1
+    FORCE,1,2,0,1000.,1.,0.,0.
+    ENDDATA
+    """
+        (tmp_path / "a.bdf").write_text(text)
+        m, said = read_bdf(tmp_path / "a.bdf")
+        a = answer(m, said)
+        E, A, I, L, y = 2e5, 100.0, 1000.0, 100.0, 5.0
+        tip = a.shape.at([2])[0]
+        turn = 1000.0 * y * L / (E * I)                                   # the force passes the axis at a distance of 5 mm
+        assert tip[5] == pytest.approx(turn, rel=1e-9)
+        assert tip[0] == pytest.approx(1000.0 * L / (E * A) + y * turn, rel=1e-9)
+        s = structure_of(m, said)
+        T = s.reduce(["load"]).T
+        M = (T.T @ s.mass() @ T).toarray()
+        F, _, mass, c, J = _sums(EngineeringModel(**{**m.__dict__, "rigid": []}))
+        assert mass == pytest.approx(2.0 * (100.0 * 100.0 * 1e-9 + 3e-3), rel=1e-12) and M.shape == (6, 6)
+        text = """SOL 101
+    CEND
+    SPC = 1
+    LOAD = 1
+    BEGIN BULK
+    GRID,1,,0.,0.,0.
+    GRID,2,,10.,0.,0.
+    CBUSH,1,1,1,2,0.,1.,0.,,.3
+    PBUSH,1,K,100.,200.,300.,4.+4,5.+4,6.+4
+    SPC1,1,123456,1
+    FORCE,1,2,0,5.,0.,1.,0.
+    ENDDATA
+    """
+        (tmp_path / "b.bdf").write_text(text)
+        m, said = read_bdf(tmp_path / "b.bdf")
+        tip = answer(m, said).shape.at([2])[0]
+        arm = 7.0                                                         # the spring sits at 3 of 10
+>       assert tip[5] == pytest.approx(5.0 * arm / 6e4, rel=1e-9)
+E       assert np.float64(0....6666666666676) == 0.00058333333...3334 ± 1.0e-12
+E         
+E         comparison failed
+E         Obtained: 0.0004166666666666676
+E         Expected: 0.0005833333333333334 ± 1.0e-12
+
+tests/toporlogy/test_exchange_bdf.py:580: AssertionError
+==================================== PASSES ====================================
+_____________________ test_nb6_every_card_is_in_the_report _____________________
+----------------------------- Captured stdout call -----------------------------
+NB6: 83 files, 848 names of cards; not read: [('time_thermal_elements.bdf', 'line 37: PSOLID: there is no material 15 that this reader takes in (MAT1, MAT8, MAT9)'), ('time_thermal_elements_sort2_nx.bdf', 'line 36: PSOLID: there is no material 15 that this reader takes in (MAT1, MAT8, MAT9)'), ('plate_openmdao.bdf', "line 26: PSHELL, entry 3: '%t' is no number")]
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      NOT VERIFIED  no test of this backend was selected
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb6_every_card_is_in_the_report
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text0-no GRID 9]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text1-line 7.*no number]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text2-coordinate system 4]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text3-no material 1]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text4-given 2 times]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text5-is taken]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text6-does not belong]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text7-from 1 to 6]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[SOL 101\nCEND\nSPC = 7\nLOAD = 3\nBEGIN BULK\n  ,1,2\n-continuation without a card]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[SOL 101\nCEND\nSPC = 7\nLOAD = 3\nBEGIN BULK\n-no bulk data]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[SOL 101\nCEND\n-without BEGIN]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text11-on a line]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text12-not a text file]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text13-others are not opened]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text14-others are not opened]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text15-no GRID 5]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_include_beside_the_file
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_materials_and_steel
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb1_numbers - AssertionErro...
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb1_the_same_deck_in_five_ways
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[T4] - toporlogy....
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[T10] - toporlogy...
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[H8] - toporlogy....
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[H20] - toporlogy...
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[W6] - toporlogy....
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[W15] - toporlogy...
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[P5] - toporlogy....
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[P13] - toporlogy...
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_fibres_and_warmth - top...
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[T3-0.0] - assert...
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[T3-8.0] - assert...
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[Q4-0.0] - assert...
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[Q4-8.0] - assert...
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[T6-0.0] - assert...
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[T6-8.0] - assert...
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[Q8-0.0] - assert...
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[Q8-8.0] - assert...
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_plies_without_directions
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[rectangle-values0]
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[rod-values1] - as...
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[tube-values2] - a...
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[box-values3] - as...
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[-values4] - asser...
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_points_and_constraints
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_buckling_and_modes_under_load
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_what_cannot_be_said_is_said
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb3_pynastran_reads_what_is_written_here[small]
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb3_pynastran_reads_what_is_written_here[large]
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb3_pynastran_reads_what_is_written_here[free]
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb3_files_of_others_by_pynastran
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb4_nb5_results_of_msc_and_nx
+FAILED tests/toporlogy/test_exchange_bdf.py::test_nb2_offsets_masses_and_a_bush_with_a_length
+======================== 34 failed, 19 passed in 13.95s ========================

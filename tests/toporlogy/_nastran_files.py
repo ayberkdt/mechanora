@@ -17,6 +17,14 @@ def models() -> Path:
     return Path(folder)
 
 
+def old_names() -> None:
+    """pyNastran 1.4.1 asks for two names that NumPy 2.5 has not any more."""
+    if not hasattr(np, "in1d"):
+        np.in1d = np.isin                                                                       # type: ignore[attr-defined]
+    if not hasattr(np, "chararray"):
+        np.chararray = lambda shape, unicode=True: np.empty(shape, "U1")                        # type: ignore[attr-defined]
+
+
 def decks() -> list[Path]:
     root = models()
     return sorted(p for p in root.rglob("*") if p.suffix in (".bdf", ".dat", ".nas"))
@@ -34,6 +42,8 @@ class Results:
 
 def results(path: Path) -> Results:
     """By pyNastran."""
+    old_names()
+
     op2 = pytest.importorskip("pyNastran.op2.op2")
     r = op2.read_op2(str(path), debug=None, load_geometry=False, build_dataframe=False, mode=None)
     out = Results()
