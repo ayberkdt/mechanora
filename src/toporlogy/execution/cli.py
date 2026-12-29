@@ -19,7 +19,7 @@ import math
 import os
 import sys
 import time
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -1203,6 +1203,21 @@ def cmd_evidence(a: argparse.Namespace) -> int:
     return EXIT_FAIL
 
 
+def cmd_times(a: argparse.Namespace) -> int:
+    """Where the time goes for a CAD file, from reading to stresses."""
+    from toporlogy.execution.part_times import part_times
+
+    def tell(name: str, v: Mapping[str, Any]) -> None:
+        said = v.get("what") or v.get("failed", "")
+        print(f"  {name:<16} {v['seconds']:9.3f} s {(v['memory'] or 0) / 1e6:8.0f} MB  {said}", flush=True)
+    r = part_times(a.part, a.cells, tell=tell)
+    late = max(r["stages"].items(), key=lambda q: q[1].get("seconds", 0.0))
+    print(f"{r.get('faces', 0)} faces; the slowest: {late[0]}, {late[1].get('seconds', 0.0):.3g} s")
+    if a.out:
+        Path(a.out).write_text(json.dumps(r, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return EXIT_FAIL if any("failed" in v for v in r["stages"].values()) else EXIT_OK
+
+
 def cmd_ladder(a: argparse.Namespace) -> int:
     """``bench --ladder`` (toporlogy.execution.ladder)."""
     from toporlogy.execution.ladder import ladder_table, run_ladder, write_ladder
@@ -1450,6 +1465,10 @@ def parser() -> argparse.ArgumentParser:
     q = sub.add_parser("assumptions", help="what the methods of the library take for granted, and what rests on one of "
                        "these assumptions")
     q.add_argument("name", nargs="?", help="an assumption, e.g. small_displacements")
+    k = sub.add_parser("times", help="where the time goes for a CAD file, from reading to stresses")
+    k.add_argument("part", help="a .step, .iges or .brep file")
+    k.add_argument("--cells", type=float, default=20_000, help="about how many tetrahedra (20000)")
+    k.add_argument("--out", help="JSON file with the numbers and the machine")
     k = sub.add_parser("benchmarks", help="benchmarks with a reference written down before the run: list, run, keep")
     k.add_argument("name", nargs="*", help="only these, e.g. B01 (default: all)")
     k.add_argument("--folder", default="science/benchmarks", metavar="DIR", help="where the files are "
@@ -1500,7 +1519,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "list": cmd_list, "explore": cmd_explore, "materials": cmd_materials, "report": cmd_report,
                 "bench": cmd_bench, "benchmarks": cmd_benchmarks, "evidence": cmd_evidence,
                 "assumptions": cmd_assumptions, "analyse": cmd_analyse,
-                "calibrate": cmd_calibrate, "crosscheck": cmd_crosscheck, "datasets": cmd_datasets}
+                "calibrate": cmd_calibrate, "crosscheck": cmd_crosscheck, "datasets": cmd_datasets,
+                "times": cmd_times}
     if a.command in ("run", "explore"):
         return _with_torch_threads(lambda: _dispatch(handlers, a))
     return _dispatch(handlers, a)
