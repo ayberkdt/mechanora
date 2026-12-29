@@ -14,12 +14,17 @@ these are its held ends, where a section can neither become narrower nor warp (o
 √(E C_w/G J) for the torque in an open one); the shear; thin walls that bend by themselves, when a load acts on them or
 when their own frequency is near; a curved axis. For a shell: the zones of the joints, where walls run into each other;
 bending of walls that are not much wider than thick; the shear across the wall; walls on a small radius; what is in no
-wall at all.
+wall at all. "always" is 1: what is left when none of the others is there.
 
-The numbers are added with weights. The weights are no theory: they were fitted to :data:`CASES` solids of simple parts
-and tried on others that had been held back (record GP_G6d, with the share of parts for which the doubt was too small).
-Outside of such parts, bars of one section and parts of plates and tubes with one held end, the doubt is a hint. It says
-nothing about stresses."""
+The numbers are added with weights to d, the share of the flexibility that may be wrong: the work of a load lies within
+1 ± d times the answer, a frequency between f/√(1 + d) and f/√(1 − d). The third frequency of the part is the third
+smallest, not the third of the model, so its range goes from the third smallest of all lower ends to the third smallest
+of all upper ends, with some modes more than were asked for. ``doubt`` is the larger distance of the ends from the
+answer, as a share of it.
+
+The weights are no theory: they were fitted to :data:`CASES` solids of simple parts and tried on others that had been
+held back (record GP_G6d, with the share of parts for which the doubt was too small). Outside of such parts, bars of one
+section and parts of plates and tubes with one held end, the doubt is a hint. It says nothing about stresses."""
 from __future__ import annotations
 
 import math
@@ -41,10 +46,10 @@ from toporlogy.workflow.thin import ShellOfPart, shell_of
 
 __all__ = ["CASES", "Answer", "Chosen", "Question", "answer_by", "simplest"]
 
-BEAM = ("held ends", "held torsion", "shear", "walls", "curved axis")
-SHELL = ("joints", "narrow walls", "shear", "small radius", "no wall")
+BEAM = ("always", "held ends", "held torsion", "shear", "walls", "curved axis")
+SHELL = ("always", "joints", "narrow walls", "shear", "small radius", "no wall")
 CASES = 0
-WEIGHTS: dict[str, tuple[float, ...]] = {"beam": (1.0,) * 5, "shell": (1.0,) * 5}
+WEIGHTS: dict[str, tuple[float, ...]] = {"beam": (0.01, 1.0, 1.0, 1.0, 1.0, 1.0), "shell": (0.01, 1.0, 1.0, 1.0, 1.0, 1.0)}
 
 
 @dataclass(frozen=True)
@@ -60,8 +65,9 @@ class Question:
 @dataclass(frozen=True, eq=False)
 class Answer:
     """``values``: the work F·u of every load case and the frequencies ``f1``, ``f2``, … in Hz; ``reasons``: for each of
-    them the shares of the notes of the module by name; ``doubt``: their weighted sum, None for a solid, whose error is
-    that of its mesh."""
+    them, and for the modes in ``more``, the shares of the notes of the module by name; ``within``: the range in which
+    the value of the part is expected; ``doubt``: how far that range goes, as a share of the value. Both are None for a
+    solid, whose error is that of its mesh."""
 
     kind: str
     values: dict[str, float]
@@ -69,18 +75,34 @@ class Answer:
     unknowns: int
     model: Any = field(repr=False)
     notes: tuple[str, ...] = ()
+    more: dict[str, float] = field(default_factory=dict)
+
+    @property
+    def within(self) -> dict[str, tuple[float, float]] | None:
+        return None if self.kind == "solid" else expected(self.kind, {**self.values, **self.more}, self.reasons)
 
     @property
     def doubt(self) -> dict[str, float] | None:
-        if self.kind == "solid":
-            return None
-        w = dict(zip(BEAM if self.kind == "beam" else SHELL, WEIGHTS[self.kind], strict=True))
-        return {g: sum(w[k] * v for k, v in r.items()) * (0.5 if g not in self._cases else 1.0)
-                for g, r in self.reasons.items()}
+        w = self.within
+        return None if w is None else {g: max(w[g][1] / v - 1.0, 1.0 - w[g][0] / v) for g, v in self.values.items()}
 
-    @property
-    def _cases(self) -> set[str]:
-        return {g for g in self.values if not (g[0] == "f" and g[1:].isdigit())}
+
+def _is_mode(name: str) -> bool:
+    return name[0] == "f" and name[1:].isdigit()
+
+
+def expected(kind: str, values: Mapping[str, float], reasons: Mapping[str, Mapping[str, float]],
+             weights: Sequence[float] | None = None) -> dict[str, tuple[float, float]]:
+    """The ranges of :class:`Answer` for the answers of a beam or shell."""
+    w = dict(zip(BEAM if kind == "beam" else SHELL, WEIGHTS[kind] if weights is None else weights, strict=True))
+    d = {g: sum(w[k] * v for k, v in r.items()) for g, r in reasons.items()}
+    out = {g: (v * max(0.0, 1.0 - d[g]), v * (1.0 + d[g])) for g, v in values.items() if not _is_mode(g)}
+    modes = [g for g in values if _is_mode(g)]
+    low = sorted(values[g] / math.sqrt(1.0 + d[g]) for g in modes)
+    high = sorted(values[g] / math.sqrt(1.0 - d[g]) if d[g] < 1.0 else math.inf for g in modes)
+    for k, g in enumerate(sorted(modes, key=lambda g: values[g])):
+        out[g] = (low[k], high[k])
+    return out
 
 
 @dataclass(frozen=True, eq=False)
@@ -154,7 +176,7 @@ def _beam(part: CadPart, material: Elastic, q: Question, size: float | None) -> 
                 f.force(node[k], np.asarray(F, float) / len(ids), case=case)
     values: dict[str, float] = {}
     if q.modes:
-        hz, phi = f.modes(q.modes)
+        hz, phi = f.modes(min(2 * q.modes + 4, f.n - 6))
         values = {f"f{i + 1}": float(v) for i, v in enumerate(hz)}
         M = f.mass()
         for i, v in enumerate(hz):                            # the forces of inertia: they bend it to the same shape
@@ -167,8 +189,9 @@ def _beam(part: CadPart, material: Elastic, q: Question, size: float | None) -> 
         values[c] = float(F0[:, s.base.cases.index(c)] @ U[:, s.base.cases.index(c)])
     reasons = {c: _beam_reasons(b, s, c, [node[k] for k in held], material, values[c] if c not in q.loads else None)
                for c in values}
-    return Answer("beam", {k: values[k] for k in (*q.loads, *(k for k in values if k not in q.loads))}, reasons,
-                  f.n, b, b.notes)
+    asked = (*q.loads, *(f"f{i + 1}" for i in range(q.modes)))
+    return Answer("beam", {k: values[k] for k in asked}, reasons, f.n, b, b.notes,
+                  {k: v for k, v in values.items() if k not in asked})
 
 
 def _beam_reasons(b: BeamOfPart, s: Any, case: str, held: Sequence[int], m: Elastic, hz: float | None
@@ -204,8 +227,8 @@ def _beam_reasons(b: BeamOfPart, s: Any, case: str, held: Sequence[int], m: Elas
         F = s.forces(n - 1, L, case)[0]
         V = float(F[1] ** 2 + F[2] ** 2)
         walls = 0.5 * V * wide ** 3 / (3 * m.E * t ** 3 / 12 * max(wide, x.A / t)) / U
-    return {"held ends": ends / U, "held torsion": torsion / U, "shear": float(whole[1]) / U, "walls": walls,
-            "curved axis": curved}
+    return {"always": 1.0, "held ends": ends / U, "held torsion": torsion / U, "shear": float(whole[1]) / U,
+            "walls": walls, "curved axis": curved}
 
 
 # ------------------------------------------------------------------------------------------------ shells
@@ -233,10 +256,12 @@ def _shell(part: CadPart, material: Elastic, q: Question, size: float | None) ->
             i = a.cases.index(c)
             values[c], shapes[c] = float(a.F[:, i] @ a.U[:, i]), a.U[:, i]
     if q.modes:
-        hz, phi = s.modes(q.modes)
+        hz, phi = s.modes(q.modes + 3)
         for i, v in enumerate(hz):
             values[f"f{i + 1}"], shapes[f"f{i + 1}"] = float(v), phi[:, i]
-    return Answer("shell", values, {c: _shell_reasons(s, u) for c, u in shapes.items()}, 6 * s.mesh.nn, s, m.notes)
+    asked = (*q.loads, *(f"f{i + 1}" for i in range(q.modes)))
+    return Answer("shell", {k: values[k] for k in asked}, {c: _shell_reasons(s, u) for c, u in shapes.items()},
+                  6 * s.mesh.nn, s, m.notes, {k: v for k, v in values.items() if k not in asked})
 
 
 def _shell_reasons(s: ShellOfPart, u: np.ndarray) -> dict[str, float]:
@@ -252,7 +277,7 @@ def _shell_reasons(s: ShellOfPart, u: np.ndarray) -> dict[str, float]:
     curve = np.array([float(np.abs(m.bends(i)).max()) for i in range(len(m.surface.faces))])[s.face_of]
     # the energy per area next to a joint, over a strip half as wide as the other wall is thick
     joints = float(bend @ s.beside_joints)
-    return {"joints": joints / U, "narrow walls": float((bend + shear) @ (t / wide)) / U,
+    return {"always": 1.0, "joints": joints / U, "narrow walls": float((bend + shear) @ (t / wide)) / U,
             "shear": float(shear.sum()) / U, "small radius": float(whole @ (t * curve)) / U, "no wall": abs(m.rest)}
 
 

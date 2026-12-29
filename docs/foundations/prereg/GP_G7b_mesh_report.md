@@ -47,3 +47,11 @@ That the measures are what they say. Not which value is good enough for a calcul
 - **QR5**: the flat tetrahedron of the test was inverted.
 
 Two findings about other programs, held by the tests: VTK 9.7.3 looks for the longest edge of a brick among the first six of twelve only; `minDetJac` of gmsh 5.0.0 on second-degree pyramids lies up to a tenth above determinants that gmsh itself gives inside the cell.
+
+## Result
+
+**Second run (`docs/olcumler/GP_G7b_ikinci_kosu.txt`): 43 of 43 passed**, with the older tests of quality 75.
+
+Skewness, mean ratio, scaled Jacobian and edge ratio are those of Verdict to 1e-15. The bound of the determinant was below 4000 samples in every one of 3200 random cells, in all four depths; with two cuts it certified 59 of 72 second-degree tetrahedra that were positive at all samples, 190 of 198 bricks H27, but only 4 of 24 prisms W18 with strongly moved nodes. Planted cells came first in the lists of their measures, with their places. Largest distance from the CAD surface over the size of a facet, a plate with a hole and 30° per cell: 0.111 for T4, 4.5e-4 for T10.
+
+**Not shown**: which value is good enough for a calculation.

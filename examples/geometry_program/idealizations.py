@@ -1,12 +1,13 @@
 """How far beams and shells are off, against solids (record GP_G6d).
 
-    python examples/geometry_program/idealizations.py OUT.json SEED NUMBER
+    python examples/geometry_program/idealizations.py OUT.json SEED NUMBER [KNOWN.json]
 
 Parts are drawn by lot from ten families: bars, angles, channels, Z and I sections, hats, boxes, round tubes, plates with
 ribs, conical tubes. One end is held, the other takes a force of 100 N along each axis; the work of the three loads and
 four natural frequencies are compared. The solids are sections in T6 cells, pushed along the part or turned about its
-axis to T10 cells that are not larger than a wall is thick by much, and the size is halved once for every tenth part to
-see what they are worth."""
+axis to T10 cells that are not larger than a wall is thick by much; for some parts cells of 0.7 times the size show what
+they are worth. With KNOWN.json, an earlier file of the same seed, its solids are taken and only the beams and shells
+are computed again."""
 from __future__ import annotations
 
 import json
@@ -77,7 +78,7 @@ def drawn(K: Any, loops: list[list[tuple[float, float]]], L: float) -> Any:
     return K.BRepPrimAPI_MakePrism(f.Face(), K.gp_Vec(0.0, 0.0, L)).Shape()
 
 
-def one(seed: int, number: int) -> dict:
+def one(seed: int, number: int, known: dict | None = None) -> dict:
     rng = np.random.default_rng([seed, number])
     kind = FAMILIES[number % len(FAMILIES)]
     K = occ()
@@ -125,10 +126,14 @@ def one(seed: int, number: int) -> dict:
         v = {c: float(s.F[:, s.cases.index(c)] @ s.U[:, s.cases.index(c)]) for c in "xyz"}
         return v | {f"f{i + 1}": float(x) for i, x in enumerate(e.modes(4)[0])}, e.n_total
     clock = time.time()
-    out["solid"], out["unknowns"] = truth(1.0)
-    out["seconds"] = {"solid": round(time.time() - clock, 1)}
-    if number % 10 == 9 or number < 3:
-        out["finer"] = truth(0.7)[0]
+    if known is not None:
+        assert known["family"] == kind and abs(known["length"] - L) < 1e-9 * L
+        out |= {k: known[k] for k in ("solid", "unknowns", "seconds", "finer") if k in known}
+    else:
+        out["solid"], out["unknowns"] = truth(1.0)
+        out["seconds"] = {"solid": round(time.time() - clock, 1)}
+        if number % 10 == 9 or number < 3:
+            out["finer"] = truth(0.7)[0]
     for k in ("beam", "shell"):
         clock = time.time()
         try:
@@ -136,20 +141,21 @@ def one(seed: int, number: int) -> dict:
         except (ValueError, RuntimeError) as err:
             out["answers"][k] = {"refused": str(err)[:200]}
             continue
-        out["answers"][k] = {"values": a.values, "reasons": a.reasons, "unknowns": a.unknowns, "notes": len(a.notes)}
+        out["answers"][k] = {"values": a.values, "reasons": a.reasons, "more": a.more, "unknowns": a.unknowns, "notes": len(a.notes)}
         out["seconds"][k] = round(time.time() - clock, 1)
     return out
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "--one":
-        print("@@" + json.dumps(one(int(sys.argv[2]), int(sys.argv[3]))))
+        old = json.loads(Path(sys.argv[4]).read_text(encoding="utf-8"))[int(sys.argv[3])] if len(sys.argv) > 4 else None
+        print("@@" + json.dumps(one(int(sys.argv[2]), int(sys.argv[3]), old)))
         sys.exit()
     target, seed, n = Path(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
     rows = []
     for i in range(n):
         try:
-            r = subprocess.run([sys.executable, __file__, "--one", str(seed), str(i)], capture_output=True, text=True, timeout=400, env={**os.environ, "OMP_NUM_THREADS": "1"})
+            r = subprocess.run([sys.executable, __file__, "--one", str(seed), str(i), *sys.argv[4:5]], capture_output=True, text=True, timeout=400, env={**os.environ, "OMP_NUM_THREADS": "1"})
             line = next((x for x in r.stdout.splitlines() if x.startswith("@@")), None)
             rows.append(json.loads(line[2:]) if line else {"failed": (r.stderr.strip().splitlines() or [str(r.returncode)])[-1][:300], "family": FAMILIES[i % 10]})
         except subprocess.TimeoutExpired:

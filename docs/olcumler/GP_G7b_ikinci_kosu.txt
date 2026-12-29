@@ -1,0 +1,259 @@
+........................................................................ [ 96%]
+...                                                                      [100%]
+==================================== PASSES ====================================
+__________________ test_qr2_the_constant_of_interpolation[T3] __________________
+----------------------------- Captured stdout call -----------------------------
+T3 largest change by finer points 4.440892098500626e-16
+__________________ test_qr2_the_constant_of_interpolation[T6] __________________
+----------------------------- Captured stdout call -----------------------------
+T6 largest change by finer points 2.239470608955685e-09
+__________________ test_qr2_the_constant_of_interpolation[Q4] __________________
+----------------------------- Captured stdout call -----------------------------
+Q4 largest change by finer points 4.96269692007445e-13
+__________________ test_qr2_the_constant_of_interpolation[Q8] __________________
+----------------------------- Captured stdout call -----------------------------
+Q8 largest change by finer points 3.4814209293188014e-09
+__________________ test_qr2_the_constant_of_interpolation[Q9] __________________
+----------------------------- Captured stdout call -----------------------------
+Q9 largest change by finer points 1.0203105693662451e-08
+__________________ test_qr2_the_constant_of_interpolation[T4] __________________
+----------------------------- Captured stdout call -----------------------------
+T4 largest change by finer points 6.661338147750939e-16
+_________________ test_qr2_the_constant_of_interpolation[T10] __________________
+----------------------------- Captured stdout call -----------------------------
+T10 largest change by finer points 2.1833671537407895e-09
+__________________ test_qr2_the_constant_of_interpolation[W6] __________________
+----------------------------- Captured stdout call -----------------------------
+W6 largest change by finer points 3.946827087375482e-09
+_________________ test_qr2_the_constant_of_interpolation[W15] __________________
+----------------------------- Captured stdout call -----------------------------
+W15 largest change by finer points 2.5112656065751082e-08
+_________________ test_qr2_the_constant_of_interpolation[W18] __________________
+----------------------------- Captured stdout call -----------------------------
+W18 largest change by finer points 1.4627599761007914e-05
+__________________ test_qr2_the_constant_of_interpolation[P5] __________________
+----------------------------- Captured stdout call -----------------------------
+P5 largest change by finer points 3.2552849305034215e-12
+_________________ test_qr2_the_constant_of_interpolation[P13] __________________
+----------------------------- Captured stdout call -----------------------------
+P13 largest change by finer points 2.0205959128105633e-10
+_________________ test_qr2_the_constant_of_interpolation[P14] __________________
+----------------------------- Captured stdout call -----------------------------
+P14 largest change by finer points 5.151034110362218e-08
+__________________ test_qr2_the_constant_of_interpolation[H8] __________________
+----------------------------- Captured stdout call -----------------------------
+H8 largest change by finer points 1.935829274657408e-11
+_________________ test_qr2_the_constant_of_interpolation[H20] __________________
+----------------------------- Captured stdout call -----------------------------
+H20 largest change by finer points 1.2381318192922208e-09
+_________________ test_qr2_the_constant_of_interpolation[H27] __________________
+----------------------------- Captured stdout call -----------------------------
+H27 largest change by finer points 7.133688972871255e-08
+_________________________ test_qr3_the_certificate[T3] _________________________
+----------------------------- Captured stdout call -----------------------------
+T3 199 of 200 cells positive at all places; certified without cuts and with 1, 2, 3: [199, 199, 199, 199]
+_________________________ test_qr3_the_certificate[T6] _________________________
+----------------------------- Captured stdout call -----------------------------
+T6 139 of 200 cells positive at all places; certified without cuts and with 1, 2, 3: [121, 129, 131, 131]
+_________________________ test_qr3_the_certificate[Q4] _________________________
+----------------------------- Captured stdout call -----------------------------
+Q4 200 of 200 cells positive at all places; certified without cuts and with 1, 2, 3: [200, 200, 200, 200]
+_________________________ test_qr3_the_certificate[Q8] _________________________
+----------------------------- Captured stdout call -----------------------------
+Q8 200 of 200 cells positive at all places; certified without cuts and with 1, 2, 3: [200, 200, 200, 200]
+_________________________ test_qr3_the_certificate[Q9] _________________________
+----------------------------- Captured stdout call -----------------------------
+Q9 200 of 200 cells positive at all places; certified without cuts and with 1, 2, 3: [188, 200, 200, 200]
+_________________________ test_qr3_the_certificate[T4] _________________________
+----------------------------- Captured stdout call -----------------------------
+T4 199 of 200 cells positive at all places; certified without cuts and with 1, 2, 3: [199, 199, 199, 199]
+________________________ test_qr3_the_certificate[T10] _________________________
+----------------------------- Captured stdout call -----------------------------
+T10 72 of 200 cells positive at all places; certified without cuts and with 1, 2, 3: [43, 56, 59, 59]
+_________________________ test_qr3_the_certificate[W6] _________________________
+----------------------------- Captured stdout call -----------------------------
+W6 182 of 200 cells positive at all places; certified without cuts and with 1, 2, 3: [174, 174, 174, 174]
+________________________ test_qr3_the_certificate[W15] _________________________
+----------------------------- Captured stdout call -----------------------------
+W15 55 of 200 cells positive at all places; certified without cuts and with 1, 2, 3: [32, 38, 40, 41]
+________________________ test_qr3_the_certificate[W18] _________________________
+----------------------------- Captured stdout call -----------------------------
+W18 24 of 200 cells positive at all places; certified without cuts and with 1, 2, 3: [0, 0, 4, 7]
+_________________________ test_qr3_the_certificate[P5] _________________________
+----------------------------- Captured stdout call -----------------------------
+P5 200 of 200 cells positive at all places; certified without cuts and with 1, 2, 3: [200, 200, 200, 200]
+________________________ test_qr3_the_certificate[P13] _________________________
+----------------------------- Captured stdout call -----------------------------
+P13 193 of 200 cells positive at all places; certified without cuts and with 1, 2, 3: [176, 176, 176, 176]
+________________________ test_qr3_the_certificate[P14] _________________________
+----------------------------- Captured stdout call -----------------------------
+P14 191 of 200 cells positive at all places; certified without cuts and with 1, 2, 3: [161, 167, 169, 169]
+_________________________ test_qr3_the_certificate[H8] _________________________
+----------------------------- Captured stdout call -----------------------------
+H8 200 of 200 cells positive at all places; certified without cuts and with 1, 2, 3: [200, 200, 200, 200]
+________________________ test_qr3_the_certificate[H20] _________________________
+----------------------------- Captured stdout call -----------------------------
+H20 200 of 200 cells positive at all places; certified without cuts and with 1, 2, 3: [193, 194, 194, 194]
+________________________ test_qr3_the_certificate[H27] _________________________
+----------------------------- Captured stdout call -----------------------------
+H27 198 of 200 cells positive at all places; certified without cuts and with 1, 2, 3: [131, 190, 191, 191]
+_____________________________ test_qr4_against_vtk _____________________________
+----------------------------- Captured stdout call -----------------------------
+T3 skewness largest difference 5.828670879282072e-16
+Q4 skewness largest difference 3.3306690738754696e-16
+T4 skewness largest difference 4.996003610813204e-16
+H8 skewness largest difference 3.3306690738754696e-16
+W6 skewness largest difference 4.996003610813204e-16
+P5 skewness largest difference 3.608224830031759e-16
+T4 mean_ratio largest difference 8.881784197001252e-16
+T3 mean_ratio largest difference 8.881784197001252e-16
+H8 scaled_jacobian largest difference 5.551115123125783e-16
+T3 edge_ratio largest difference 8.881784197001252e-16
+Q4 edge_ratio largest difference 6.661338147750939e-16
+T4 edge_ratio largest difference 4.440892098500626e-16
+H8 edge_ratio largest difference 4.440892098500626e-16
+W6 edge_ratio largest difference 4.440892098500626e-16
+____________________ test_qr4_the_least_determinant_of_gmsh ____________________
+----------------------------- Captured stdout call -----------------------------
+T4 bound − gmsh 1.0709825685238078e-15 gmsh − its own samples 3.877336713251438e-16
+T10 bound − gmsh 2.871767173224868e-14 gmsh − its own samples -0.003000979988732908
+W6 bound − gmsh 3.7346053496041025e-15 gmsh − its own samples -0.0005208994181785611
+W15 bound − gmsh 7.631862892201629e-13 gmsh − its own samples -0.0021323640607103125
+W18 bound − gmsh 1.3319541731836638e-12 gmsh − its own samples -0.0031363320186021536
+P5 bound − gmsh 3.328397589157013e-15 gmsh − its own samples -7.740580413644425e-05
+P13 bound − gmsh 0.1748545850255095 gmsh − its own samples 0.1178779929497215
+P14 bound − gmsh 0.21783543359178997 gmsh − its own samples 0.10083330794106746
+H8 bound − gmsh 1.1219290012099962e-14 gmsh − its own samples -0.0004024897620649689
+H20 bound − gmsh 1.5254617540361986e-11 gmsh − its own samples -0.0008476219355797655
+H27 bound − gmsh 1.1766506068252976e-11 gmsh − its own samples -0.00234078230641517
+______________________ test_qr6_facets_and_the_cad_faces _______________________
+----------------------------- Captured stdout call -----------------------------
+largest distance over size {'T4': 0.11140899583355725, 'T10': 0.00045141234402825136}
+_______________ test_m1a_renumbering_gives_the_same_solution[T3] _______________
+----------------------------- Captured stdout call -----------------------------
+M1a T3: solution 3.55e-15, compliance 3.62e-16
+_______________ test_m1a_renumbering_gives_the_same_solution[Q4] _______________
+----------------------------- Captured stdout call -----------------------------
+M1a Q4: solution 5.05e-16, compliance 3.55e-16
+_______________ test_m1a_renumbering_gives_the_same_solution[T6] _______________
+----------------------------- Captured stdout call -----------------------------
+M1a T6: solution 3.28e-15, compliance 2.60e-15
+_______________ test_m1a_renumbering_gives_the_same_solution[T4] _______________
+----------------------------- Captured stdout call -----------------------------
+M1a T4: solution 1.94e-15, compliance 6.02e-16
+_______________ test_m1a_renumbering_gives_the_same_solution[H8] _______________
+----------------------------- Captured stdout call -----------------------------
+M1a H8: solution 1.18e-15, compliance 0.00e+00
+______________ test_m2c_scale_rotation_translation_invariance[T3] ______________
+----------------------------- Captured stdout call -----------------------------
+M2c T3: worst relative change 2.31e-15
+______________ test_m2c_scale_rotation_translation_invariance[Q4] ______________
+----------------------------- Captured stdout call -----------------------------
+M2c Q4: worst relative change 3.03e-15
+______________ test_m2c_scale_rotation_translation_invariance[T4] ______________
+----------------------------- Captured stdout call -----------------------------
+M2c T4: worst relative change 5.75e-15
+______________ test_m2c_scale_rotation_translation_invariance[H8] ______________
+----------------------------- Captured stdout call -----------------------------
+M2c H8: worst relative change 4.43e-15
+________________________ test_m2f_jacobian_certificate _________________________
+----------------------------- Captured stdout call -----------------------------
+M2f: max(bound - dense min)/s_e = 1.231e-14; certified 44152; positive-sampled but inverted cells (uncertified): 2360
+______________ test_m4a_known_reference_coordinates_are_recovered ______________
+----------------------------- Captured stdout call -----------------------------
+M4a: worst xi error 7.77e-16
+________________ test_m4c_affine_field_interpolates_exactly[Q4] ________________
+----------------------------- Captured stdout call -----------------------------
+M4c Q4: interpolation error 3.03e-16
+________________ test_m4c_affine_field_interpolates_exactly[T6] ________________
+----------------------------- Captured stdout call -----------------------------
+M4c T6: interpolation error 3.03e-16
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     VERIFIED      2 passed
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      1 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_mesh_report.py::test_qr1_regular_cells_and_closed_forms
+PASSED tests/toporlogy/test_mesh_report.py::test_qr2_the_constant_of_interpolation[T3]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr2_the_constant_of_interpolation[T6]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr2_the_constant_of_interpolation[Q4]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr2_the_constant_of_interpolation[Q8]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr2_the_constant_of_interpolation[Q9]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr2_the_constant_of_interpolation[T4]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr2_the_constant_of_interpolation[T10]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr2_the_constant_of_interpolation[W6]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr2_the_constant_of_interpolation[W15]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr2_the_constant_of_interpolation[W18]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr2_the_constant_of_interpolation[P5]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr2_the_constant_of_interpolation[P13]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr2_the_constant_of_interpolation[P14]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr2_the_constant_of_interpolation[H8]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr2_the_constant_of_interpolation[H20]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr2_the_constant_of_interpolation[H27]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr3_the_certificate[T3]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr3_the_certificate[T6]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr3_the_certificate[Q4]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr3_the_certificate[Q8]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr3_the_certificate[Q9]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr3_the_certificate[T4]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr3_the_certificate[T10]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr3_the_certificate[W6]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr3_the_certificate[W15]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr3_the_certificate[W18]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr3_the_certificate[P5]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr3_the_certificate[P13]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr3_the_certificate[P14]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr3_the_certificate[H8]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr3_the_certificate[H20]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr3_the_certificate[H27]
+PASSED tests/toporlogy/test_mesh_report.py::test_qr4_against_vtk
+PASSED tests/toporlogy/test_mesh_report.py::test_qr4_the_least_determinant_of_gmsh
+PASSED tests/toporlogy/test_mesh_report.py::test_qr5_planted_cells
+PASSED tests/toporlogy/test_mesh_report.py::test_qr6_facets_on_a_cylinder
+PASSED tests/toporlogy/test_mesh_report.py::test_qr6_facets_and_the_cad_faces
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m1a_renumbering_gives_the_same_solution[T3]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m1a_renumbering_gives_the_same_solution[Q4]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m1a_renumbering_gives_the_same_solution[T6]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m1a_renumbering_gives_the_same_solution[T4]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m1a_renumbering_gives_the_same_solution[H8]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m1b_tags_and_sets_follow_the_renumbering[T3]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m1b_tags_and_sets_follow_the_renumbering[Q4]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m1b_tags_and_sets_follow_the_renumbering[T6]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m1b_tags_and_sets_follow_the_renumbering[T4]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m1b_tags_and_sets_follow_the_renumbering[H8]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m1c_validation_reports_defects_with_ids
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m1d_valid_meshes_report_nothing_and_bad_permutations_are_refused
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m2a_regular_element_has_the_ideal_quality[T3-Xv0]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m2a_regular_element_has_the_ideal_quality[T6-Xv1]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m2a_regular_element_has_the_ideal_quality[T4-Xv2]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m2a_regular_element_has_the_ideal_quality[T10-Xv3]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m2a_regular_element_has_the_ideal_quality[Q4-Xv4]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m2a_regular_element_has_the_ideal_quality[H8-Xv5]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m2b_closed_forms
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m2c_scale_rotation_translation_invariance[T3]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m2c_scale_rotation_translation_invariance[Q4]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m2c_scale_rotation_translation_invariance[T4]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m2c_scale_rotation_translation_invariance[H8]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m2d_flags_use_an_explicit_threshold_and_graded_meshes_match_closed_forms
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m2e_inverted_cells_are_found_by_id
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m2f_jacobian_certificate
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m4a_known_reference_coordinates_are_recovered
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m4b_boundary_outside_and_tie_rules
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m4c_affine_field_interpolates_exactly[Q4]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m4c_affine_field_interpolates_exactly[T6]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m4d_negative_controls
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m5a_mixed_cell_types_are_refused
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m5b_hanging_node_is_a_nonconforming_interface
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m3a_vtu_roundtrip_of_a_renumbered_mesh[T3-5]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m3a_vtu_roundtrip_of_a_renumbered_mesh[Q4-9]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m3a_vtu_roundtrip_of_a_renumbered_mesh[T4-10]
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m3a_vtu_roundtrip_of_a_renumbered_mesh[H8-12]
+75 passed in 43.22s

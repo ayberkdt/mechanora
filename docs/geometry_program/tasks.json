@@ -1476,15 +1476,39 @@
    "missing": "Skewness, orthogonality, distance from the CAD surface, and where the bad cells are",
    "do": "One report with places, held to a mesh of another program",
    "accept": "Measures against closed forms and against gmsh; planted bad cells are found with their place",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G7b_mesh_report"
+   ],
+   "code": [
+    "fem/mesh/mesh_report.py:mesh_report",
+    "fem/mesh/quality.py:determinant_bound",
+    "workflow/meshing.py:report_of"
+   ],
+   "tests": [
+    "test_mesh_report.py",
+    "test_mesh_foundations.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "One report on a mesh of any kinds of cells: mean ratio, scaled Jacobian, condition, edge ratio, skewness, orthogonality, constant of interpolation, certified determinant, size, and for CAD parts distance and tilt against the exact faces, each with the place of the worst cells; `require` refuses beyond a limit. Equal to Verdict to 1e-15; the certificate was right for 3200 random cells.",
+   "limits": [
+    "The certificate is careful: of strongly bent prisms with 18 nodes it certified 4 of 24 that were positive at 4000 places",
+    "No value is recommended as good enough",
+    "On cells that are not affine the constant of interpolation is computed with points that change it by up to 1.5e-5"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_mesh_report.py",
+     "what": "closed forms, supremum over polynomials, planted cells"
+    },
+    {
+     "level": 2,
+     "test": "test_mesh_report.py",
+     "what": "Verdict in VTK, determinants of gmsh"
+    }
+   ]
   },
   {
    "id": "G8.1",
