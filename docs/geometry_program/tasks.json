@@ -1453,15 +1453,41 @@
    "missing": "Conservative transfer with its error, for densities, temperatures and velocities",
    "do": "L2 and conservative projections beside interpolation, with what each loses",
    "accept": "Integral, bounds and work before and after, measured; rates of the projections; histories within their limits",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G7e_carrying"
+   ],
+   "code": [
+    "fem/mesh/carrying.py:carry_field",
+    "fem/mesh/carrying.py:carry_cells",
+    "fem/mesh/carrying.py:carry_forces",
+    "fem/mesh/transfer.py:transfer_state"
+   ],
+   "tests": [
+    "test_carrying.py",
+    "test_transfer.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Nodal fields go to another mesh by values at the nodes, by the nearest field that keeps the integral and the first moments, or within bounds with the integral kept; cell fields by means within bounds; forces with the same work, resultant and moment. The answer lists integral, moments, square, extremes and distance before and after, and says when the weights of the two meshes differ. Integrals 1e-15 for 25 pairs of elements; after 40 transfers the square of a bump is 0.993 of the first, by values at the nodes 0.65.",
+   "limits": [
+    "Points of integration in the new cells do not see every kink of the old field; what this costs is corrected in the integral and the first moments only",
+    "Bounds for elements of the first degree only",
+    "Stresses go with their law (`transfer_state`), not here",
+    "Finding the cells of points takes most of the time: 62 s for 5400 T10 cells"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_carrying.py",
+     "what": "integrals, moments, own fields, bounds, duality of forces"
+    },
+    {
+     "level": 3,
+     "test": "test_carrying.py",
+     "what": "rates, forty transfers, momentum and kinetic energy"
+    }
+   ]
   },
   {
    "id": "G7.5",

@@ -46,3 +46,17 @@ What each way keeps and loses on meshes of the same part. Not stresses with thei
 
 - **CF2**: my test was wrong and pointed at something that the answer did not say. The density jumped at x = 0.6, which is no line of cells in either mesh, so the two meshes did not weigh the same (up to a third less). Then no field keeps both the momentum and a constant velocity; "mass" keeps the momentum. The answer has the weights of both meshes now, and its text says when they differ. The test uses meshes with a common interface, and checks the message on the others.
 - **CF6**: a limit of 1e-3 for the loss of kinetic energy stood in the test and not in the table; it is reported only. The same meshes as in CF2.
+
+## Result
+
+**Second run (`docs/olcumler/GP_G7e_ikinci_kosu.txt`): 46 of 46 passed.**
+
+| | by "nodes" | by "mass" | by "bounded" |
+|---|---|---|---|
+| integral, 25 pairs of elements, weights that jump | not kept (3e-3 on 8 x 8 cells, falls with h²) | 1e-15 | 1e-15 |
+| rates (T3, Q4, T6, T4) | 1.94, 1.95, 2.97, 1.85 | 1.97, 1.97, 2.96, 1.95 | - |
+| a jump from 0 to 1: beyond it by | 0 | up to 0.58 | 0 |
+| a bump, 40 times to and fro: ∫u², integral, highest value | 0.65, 1.08, 0.69 | 0.993, 1.000, 1.05 | 0.976, 1.000, 0.97 |
+| turning plate, density 1 and 7: momentum, moment, kinetic energy | -4e-4, -8e-4, -1.0e-3 | 1e-15, 1e-16, -5e-5 | - |
+
+**Not shown**: meshes whose curved borders differ by more than a cell; second-degree fields within bounds.

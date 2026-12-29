@@ -1,0 +1,98 @@
+..............................................                           [100%]
+==================================== PASSES ====================================
+__________________________ test_cf3_rates[T3-sizes0] ___________________________
+----------------------------- Captured stdout call -----------------------------
+T3 rates {'nodes': [1.95, 1.94], 'mass': [2.0, 1.97]} integral lost by nodes ['3.4e-03', '8.8e-04', '2.2e-04'] errors {'nodes': ['1.6e-02', '4.3e-03', '1.1e-03'], 'mass': ['1.0e-02', '2.6e-03', '6.6e-04']}
+__________________________ test_cf3_rates[Q4-sizes1] ___________________________
+----------------------------- Captured stdout call -----------------------------
+Q4 rates {'nodes': [1.97, 1.95], 'mass': [2.0, 1.97]} integral lost by nodes ['3.9e-03', '1.1e-03', '2.8e-04'] errors {'nodes': ['1.5e-02', '4.0e-03', '1.0e-03'], 'mass': ['9.0e-03', '2.2e-03', '5.7e-04']}
+__________________________ test_cf3_rates[T6-sizes2] ___________________________
+----------------------------- Captured stdout call -----------------------------
+T6 rates {'nodes': [2.64, 2.97], 'mass': [2.78, 2.96]} integral lost by nodes ['1.4e-04', '4.4e-06', '1.9e-06'] errors {'nodes': ['2.3e-03', '3.7e-04', '4.7e-05'], 'mass': ['2.5e-03', '3.6e-04', '4.6e-05']}
+__________________________ test_cf3_rates[T4-sizes3] ___________________________
+----------------------------- Captured stdout call -----------------------------
+T4 rates {'nodes': [1.7, 1.85], 'mass': [1.96, 1.95]} integral lost by nodes ['1.5e-02', '6.1e-03', '2.5e-03'] errors {'nodes': ['7.5e-02', '3.2e-02', '1.3e-02'], 'mass': ['6.2e-02', '2.3e-02', '9.1e-03']}
+____________________________ test_cf4_bounds[T3-T3] ____________________________
+----------------------------- Captured stdout call -----------------------------
+T3 T3 without bounds the values go beyond by up to 0.23370589597567865
+____________________________ test_cf4_bounds[Q4-T3] ____________________________
+----------------------------- Captured stdout call -----------------------------
+Q4 T3 without bounds the values go beyond by up to 0.2500668931537346
+____________________________ test_cf4_bounds[T6-Q4] ____________________________
+----------------------------- Captured stdout call -----------------------------
+T6 Q4 without bounds the values go beyond by up to 0.5798357497596704
+____________________________ test_cf4_bounds[T4-H8] ____________________________
+----------------------------- Captured stdout call -----------------------------
+T4 H8 without bounds the values go beyond by up to 0.46061094681116993
+_____________________________ test_cf5_to_and_fro ______________________________
+----------------------------- Captured stdout call -----------------------------
+after 40 times: (square, integral, highest value) over the first {'nodes': (0.6480761641889783, 1.0765549325106085, 0.6945752899904167), 'mass': (0.993423309977673, 1.0000000000000406, 1.045773662592556), 'bounded': (0.9759803463855731, 1.00000000000002, 0.9700594407566954)}
+_________________________ test_cf6_momentum_and_energy _________________________
+----------------------------- Captured stdout call -----------------------------
+mass momentum 1.0102190110579095e-15 moment of momentum -2.220446049250313e-16 kinetic energy -5.493048103333287e-05 distance 0.0073645927591629535
+nodes momentum 0.0004310358032207319 moment of momentum -0.0008054144322908741 kinetic energy -0.0010112430190596378 distance 0.010276017607704975
+________________________________ test_cf7_cells ________________________________
+----------------------------- Captured stdout call -----------------------------
+cells 384 -> 143 distance 0.616
+cells 384 -> 2574 distance 0.365
+cells 384 -> 40 distance 0.687
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      NOT VERIFIED  no test of this backend was selected
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T3-T3]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T3-T6]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T3-Q4]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T3-Q9]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T6-T3]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T6-T6]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T6-Q4]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T6-Q9]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[Q4-T3]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[Q4-T6]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[Q4-Q4]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[Q4-Q9]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[Q9-T3]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[Q9-T6]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[Q9-Q4]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[Q9-Q9]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T4-T4]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T4-T10]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T4-H8]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T10-T4]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T10-T10]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T10-H8]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[H8-T4]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[H8-T10]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[H8-H8]
+PASSED tests/toporlogy/test_carrying.py::test_cf2_its_own_fields[T3-Q4]
+PASSED tests/toporlogy/test_carrying.py::test_cf2_its_own_fields[T6-T6]
+PASSED tests/toporlogy/test_carrying.py::test_cf2_its_own_fields[Q9-T6]
+PASSED tests/toporlogy/test_carrying.py::test_cf2_its_own_fields[T4-H8]
+PASSED tests/toporlogy/test_carrying.py::test_cf2_its_own_fields[T10-T10]
+PASSED tests/toporlogy/test_carrying.py::test_cf3_rates[T3-sizes0]
+PASSED tests/toporlogy/test_carrying.py::test_cf3_rates[Q4-sizes1]
+PASSED tests/toporlogy/test_carrying.py::test_cf3_rates[T6-sizes2]
+PASSED tests/toporlogy/test_carrying.py::test_cf3_rates[T4-sizes3]
+PASSED tests/toporlogy/test_carrying.py::test_cf4_bounds[T3-T3]
+PASSED tests/toporlogy/test_carrying.py::test_cf4_bounds[Q4-T3]
+PASSED tests/toporlogy/test_carrying.py::test_cf4_bounds[T6-Q4]
+PASSED tests/toporlogy/test_carrying.py::test_cf4_bounds[T4-H8]
+PASSED tests/toporlogy/test_carrying.py::test_cf5_to_and_fro
+PASSED tests/toporlogy/test_carrying.py::test_cf6_momentum_and_energy
+PASSED tests/toporlogy/test_carrying.py::test_cf7_cells
+PASSED tests/toporlogy/test_carrying.py::test_cf8_forces[T3-T6]
+PASSED tests/toporlogy/test_carrying.py::test_cf8_forces[T6-T3]
+PASSED tests/toporlogy/test_carrying.py::test_cf8_forces[T4-T10]
+PASSED tests/toporlogy/test_carrying.py::test_cf8_forces[H8-T4]
+PASSED tests/toporlogy/test_carrying.py::test_cf9_refused
+46 passed in 78.32s (0:01:18)
