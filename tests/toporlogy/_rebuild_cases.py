@@ -14,13 +14,15 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from _designs import DUTY, NAMES, finished
 from _ngsolve_judge import by_others
-from toporlogy.cad.files import write_cad
+
+from toporlogy.cad.files import read_cad, write_cad
 from toporlogy.cad.findings import examine
 from toporlogy.fem.mesh.model import Elastic
 from toporlogy.workflow.rebuild import Rebuilt, rebuild
-from toporlogy.workflow.reshape import Duty, corrected, mechanics_of, mechanics_of_field
+from toporlogy.workflow.reshape import ALL, Duty, _calculated, _meshed, corrected, mechanics_of, mechanics_of_field
 
 STORE = Path(__file__).resolve().parents[2] / "docs" / "olcumler" / "GP_G10d_tasarimlar.json"
 STEEL = Elastic(E=210e3, nu=0.3, rho=7.85e-9)
@@ -50,35 +52,52 @@ def look(made: Rebuilt, d: Duty) -> dict[str, Any]:
                         if made.regions[q].there}}
 
 
-def one(name: str, tell: Any = print, later: Path | None = None) -> dict[str, Any]:
-    """``later``: a folder for what the others shall calculate when this process has given its memory back."""
+def shapes(name: str, folder: Path) -> dict[str, Any]:
+    """The design rebuilt without and with the correction, and with other patches; the solids as files in ``folder``."""
     r, d, t = finished(name), duty(name), time.time()
     out: dict[str, Any] = {"field": mechanics_of_field(r, d, 1.5, ()).summary()}
 
-    def others(key: str, made: Rebuilt, size: float = 2.5, order: int = 2) -> Any:
-        if later is None:
-            return second(made, d, size, order)
-        where = {k: [(made.part.faces[f].centre, made.part.faces[f].area) for f in made.regions[k].faces] for k in d.regions}
-        ask = (str(write_cad(made.part, later / f"{key}.step")), where, d.held, d.cases, STEEL.E, STEEL.nu, STEEL.rho, size, order, 1)
-        (later / f"{key}.pickle").write_bytes(pickle.dumps(ask))
-        return None
-    tell(name, "field", out["field"]["compliance"], out["field"]["volume"], round(time.time() - t), "s", flush=True)
-    c = corrected(r, d, SIZE, CELLS, rounds=5, name=name, tell=lambda h: tell(name, h, round(time.time() - t), "s", flush=True))
+    def tell(*a: Any) -> None:
+        print(name, *a, round(time.time() - t), "s", flush=True)
+
+    def kept(key: str, made: Rebuilt) -> None:
+        write_cad(made.part, folder / f"{key}.brep")
+        write_cad(made.part, folder / f"{key}.step")
+        faces = {k: list(made.regions[k].faces) for k in d.regions}
+        where = {k: [(made.part.faces[f].centre, made.part.faces[f].area) for f in v] for k, v in faces.items()}
+        (folder / f"{key}.pickle").write_bytes(pickle.dumps((faces, where, list(made.free_faces), len(made.part.faces))))
+    tell("field", out["field"]["compliance"], out["field"]["volume"])
+    c = corrected(r, d, SIZE, CELLS, rounds=5, name=name, ask=(), tell=tell)
     out["history"] = c.history
-    for key, made, m in (("without", c.first, c.mechanics[0]), ("with", c.best, c.mechanics[1])):
-        out[key] = {**look(made, d), "here": m.summary(), "others": others(key, made)}
-        tell(name, key, out[key]["here"], out[key]["others"], round(time.time() - t), "s", flush=True)
+    for key, made in (("without", c.first), ("with", c.best)):
+        out[key] = look(made, d)
+        kept(key, made)
     out["patches"] = {}
     for size in (4.0, 3.0, 2.0) if name in ("cantilever", "crank") else (2.0,):
         made = rebuild(r, size, volume=c.first.volume, name=name)
         m = mechanics_of(made, d, CELLS, ())
         out["patches"][str(size)] = {"size": made.size, "patches": made.report["patches"], "faces": len(made.part.faces), "rms": made.net.rms,
                                      "compliance": m.compliance, "total": m.total, "volume": m.volume}
-        tell(name, size, out["patches"][str(size)], round(time.time() - t), "s", flush=True)
-    if name == "crank":
-        out["cubic"] = others("cubic", c.best, 3.0, 3)
+        tell(size, out["patches"][str(size)])
     out["seconds"] = round(time.time() - t)
     return out
+
+
+def ours(name: str, key: str, folder: Path) -> dict[str, float]:
+    """Compliance, stress, frequency and buckling of a solid in ``folder``."""
+    d = duty(name)
+    faces, where, free, n = pickle.loads((folder / f"{key}.pickle").read_bytes())
+    part = read_cad(folder / f"{key}.brep").one()
+    assert len(part.faces) == n and all(abs(part.faces[f].area - a) < 1e-9 * a for k in faces for f, (_, a) in zip(faces[k], where[k], strict=True))
+    mesh = _meshed(part, CELLS, 30.0)
+    on = {k: np.concatenate([mesh.facet_sets[f"face {f}"] for f in v]) for k, v in faces.items()}
+    return _calculated(mesh, on, np.concatenate([mesh.facet_sets[f"face {f}"] for f in free]), d, ALL).summary()
+
+
+def others(name: str, key: str, folder: Path, size: float = 2.5, order: int = 2) -> dict[str, Any]:
+    d = duty(name)
+    where = pickle.loads((folder / f"{key}.pickle").read_bytes())[1]
+    return by_others(folder / f"{key}.step", where, d.held, d.cases, STEEL.E, STEEL.nu, STEEL.rho, size, order, 1)
 
 
 def alone(f: Any, *a: Any) -> Any:
@@ -88,16 +107,15 @@ def alone(f: Any, *a: Any) -> Any:
 
 
 def both(name: str) -> dict[str, Any]:
-    """:func:`one`, and then the others, each with the whole memory of the machine."""
+    """Shapes, then our own calculation and that of the others, each with the whole memory of the machine."""
     with tempfile.TemporaryDirectory() as t:
-        out: dict[str, Any] = alone(one, name, print, Path(t))
-        for q in sorted(Path(t).glob("*.pickle")):
-            got = alone(by_others, *pickle.loads(q.read_bytes()))
-            print(name, q.stem, "others", got, flush=True)
-            if q.stem == "cubic":
-                out["cubic"] = got
-            else:
-                out[q.stem]["others"] = got
+        out: dict[str, Any] = alone(shapes, name, Path(t))
+        for key in ("without", "with"):
+            for who, f in (("here", ours), ("others", others)):
+                out[key][who] = alone(f, name, key, Path(t))
+                print(name, key, who, out[key][who], flush=True)
+        if name == "crank":
+            out["cubic"] = alone(others, name, "with", Path(t), 3.0, 3)
     return out
 
 

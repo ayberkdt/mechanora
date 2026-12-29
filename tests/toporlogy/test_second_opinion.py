@@ -43,6 +43,15 @@ def test_bar_and_two_bars_exactly():
     A = 30.0
     assert o.compliance["pull"] == pytest.approx(900.0 ** 2 * 40 / (E * A), rel=1e-9)
     assert o.compliance["both"] == pytest.approx(o.compliance["pull"], rel=1e-12)
+    g = SecondOpinion(part, r, Elastic(E, 0.3), 4.0).solve(("foot",), {"pull": (("top", (900.0, 0, 0)),)}, {"top": "yz", "side": "z"})
+    P = np.array([[40.0, 3.0, 2.5], [40.0, 1.0, 4.0]])
+    assert all(abs(float(g.states["pull"](g.mesh(*p))[k])) < 1e-15 for p in P for k in (1, 2))                      # guided: along x only
+    assert 0.8 < g.compliance["pull"] / o.compliance["pull"] < 1.0
+    w = SecondOpinion(part, r, SOFT, 4.0).solve(("foot", "top"), {}, moved={"way": {"top": (0.01, 0, 0)}})
+    np.testing.assert_allclose(w.reaction["way"]["top"], [E * A * 0.01 / 40, 0, 0], atol=1e-7)
+    np.testing.assert_allclose(w.von_mises("way", np.array([[20.0, 3.0, 2.5]])), E * 0.01 / 40, rtol=1e-8)
+    with pytest.raises(ValueError, match="held"):
+        SecondOpinion(part, r, SOFT, 6.0).solve(("foot",), {}, moved={"way": {"top": (0.01, 0, 0)}})
     assert o.volume == pytest.approx(1200.0, rel=1e-12) and o.mass == pytest.approx(1200.0 * RHO, rel=1e-12)
     P = np.random.default_rng(3).uniform(0.05, 0.95, (20, 3)) * (40, 6, 5) + part.box[0]
     np.testing.assert_allclose(o.von_mises("pull", P), 30.0, rtol=1e-8)
@@ -81,6 +90,10 @@ def test_slender_beam():
     assert got[:2] == pytest.approx([f[0]] * 2, rel=0.01)
     assert got[2:] == pytest.approx([f[1]] * 2, rel=0.015)                             # shear and turning take a little off
     assert o.buckling("press") == pytest.approx(math.pi ** 2 * E * J / (4 * L ** 2), rel=0.01)
+    c = SecondOpinion(part, r, m, 2.5).solve(("foot", "top"), {}, moved={"press": {"top": (-1e-3, 0, 0)}})
+    load = -c.reaction["press"]["top"][0] * c.buckling("press")
+    euler = 4 * math.pi ** 2 * E * J / L ** 2                                                                       # both ends held
+    assert load == pytest.approx(euler / (1 + euler / (k * G * A)), rel=0.01)                                       # and shear
 
 
 @cad_test

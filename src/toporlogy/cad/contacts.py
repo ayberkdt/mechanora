@@ -34,7 +34,8 @@ from toporlogy.cad.nearness import near_faces
 from toporlogy.cad.queries import at_face, nearest_on
 from toporlogy.cad.walls import places_on
 
-__all__ = ["ContactCandidate", "PinCandidate", "contact_candidates", "pin_candidates"]
+__all__ = ["ContactCandidate", "PinCandidate", "StackCandidate", "contact_candidates", "pin_candidates",
+           "stack_candidates"]
 
 FACING = math.cos(math.radians(10.0))
 """Normals that differ from opposite by less than this belong to faces that look at each other."""
@@ -81,6 +82,20 @@ class PinCandidate:
     head: tuple[int, ...]
     axis: np.ndarray
     may_be: tuple[str, ...]
+
+
+@dataclass(frozen=True, eq=False)
+class StackCandidate:
+    """Flat parts that lie on each other with their whole faces: a sandwich, a laminate, glued plates. ``parts``: paths
+    from one side to the other along ``axis``; ``thickness`` of each; ``joints``: the candidates between them;
+    ``outer``: the two faces outside, (path, face)."""
+
+    parts: tuple[str, ...]
+    thickness: tuple[float, ...]
+    joints: tuple[ContactCandidate, ...]
+    outer: tuple[tuple[str, int], tuple[str, int]]
+    axis: np.ndarray
+    may_be: tuple[str, ...] = ("sandwich", "laminate", "glued plates")
 
 
 def _boxes_near(boxes: np.ndarray, within: float) -> Iterator[tuple[int, int]]:
@@ -277,4 +292,63 @@ def pin_candidates(assembly: CadAssembly, found: tuple[ContactCandidate, ...]) -
             out.append(PinCandidate(path, tuple((h[1], h[2]) for h in holes), float(f.form.radius or 0.0),
                                     tuple(h[3] for h in holes), seats, np.asarray(f.form.axis),
                                     ("bolt", "rivet") if seats else ("pin", "shaft", "hinge")))
+    return tuple(out)
+
+
+def stack_candidates(assembly: CadAssembly, found: tuple[ContactCandidate, ...], whole: float = 0.999, tol: float = 1e-6
+                     ) -> tuple[StackCandidate, ...]:
+    """Plates on each other, from the candidates of :func:`contact_candidates`. Two of them belong together where they
+    touch over the share ``whole`` of both faces; a plate has a face of the same size on its other side. What touches a
+    third part besides, or only with a part of a face, is no stack."""
+    parts = {i.path: assembly.placed(i.path) for i in assembly.instances}
+    low, high = assembly.box()
+    size = float(np.linalg.norm(high - low))
+
+    def other_side(path: str, face: int) -> int | None:
+        """The parallel face of the same area that looks the other way."""
+        p, f = parts[path], parts[path].faces[face]
+        a = np.asarray(f.form.axis)
+        same = [g.id for g in p.faces if g.kind == "plane" and g.id != face and
+                abs(abs(float(np.asarray(g.form.axis) @ a)) - 1.0) < 1e-9 and abs(g.area / f.area - 1.0) < tol]
+        across = np.asarray(f.centre) - a * float(np.asarray(f.centre) @ a)
+        same = [g for g in same if np.linalg.norm(np.asarray(p.faces[g].centre) - a * float(
+            np.asarray(p.faces[g].centre) @ a) - across) < tol * size]
+        return same[0] if len(same) == 1 else None
+    next_to: dict[tuple[str, int], list[tuple[str, int, ContactCandidate]]] = {}
+    for c in found:
+        if c.kind != "plane on plane" or abs(c.gap) > tol * size:
+            continue
+        (a, b), (i, j) = c.parts, c.faces
+        if c.area >= whole * max(parts[a].faces[i].area, parts[b].faces[j].area):
+            next_to.setdefault((a, i), []).append((b, j, c))
+            next_to.setdefault((b, j), []).append((a, i, c))
+    out, done = [], set()
+    for path, p in parts.items():
+        for f in p.faces:
+            back = other_side(path, f.id) if (path, f.id) in next_to and path not in done else None
+            if back is None or (path, back) in next_to or len(next_to[path, f.id]) != 1:
+                continue                                                                       # not an end of a stack
+            row, joints, sides = [path], [], [back, f.id]
+            ends = [(path, back)]
+            here: tuple[str, int] | None = (path, f.id)
+            thick = [abs(float((np.asarray(f.centre) - np.asarray(p.faces[back].centre)) @ np.asarray(f.form.axis)))]
+            while here is not None and len(next_to.get(here, ())) == 1:
+                q, j, c = next_to[here][0]
+                far = other_side(q, j)
+                if far is None or q in row:
+                    row = []
+                    break
+                g, h = parts[q].faces[j], parts[q].faces[far]
+                row.append(q)
+                joints.append(c)
+                thick.append(abs(float((np.asarray(h.centre) - np.asarray(g.centre)) @ np.asarray(g.form.axis))))
+                here = (q, far)
+                sides.append(far)
+            if len(row) < 2 or here is None or here in next_to:
+                continue
+            ends.append(here)
+            way = np.asarray(parts[row[-1]].faces[sides[-1]].centre) - np.asarray(p.faces[back].centre)
+            done.update(row)
+            out.append(StackCandidate(tuple(row), tuple(thick), tuple(joints), (ends[0], ends[1]),
+                                      way / np.linalg.norm(way)))
     return tuple(out)

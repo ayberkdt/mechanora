@@ -1,0 +1,16 @@
+.shortening 0.04512100622112508 0.04666859044567183 tension pulled 18474.36793655122 18482.576788048398
+.{'tension': (7999.999999999995, 7999.999999999995), 'shear': (2.3113642404533485, 1.970869913260273), 'bending': (1983.12455593337, 1984.4666852353998), 'torsion': (-0.28587186918692226, -0.39490305027570055), 'shortening': (0.02458539237252018, 0.02457514366554666)}
+..
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     VERIFIED      4 passed
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      4 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+4 passed in 97.48s (0:01:37)

@@ -83,6 +83,7 @@ class SecondOpinion:
         self.volume = float(ng.Integrate(ng.CoefficientFunction(1.0), self.mesh))
         self.mass = float(ng.Integrate(self.rho, self.mesh))
         self.compliance: dict[str, float] = {}
+        self.reaction: dict[str, dict[str, np.ndarray]] = {}
         self.states: dict[str, Any] = {}
 
     def _strain(self, w: Any) -> Any:
@@ -92,26 +93,48 @@ class SecondOpinion:
         ng, e = self.ng, self._strain(w)
         return 2 * self.mu * e + self.lam * ng.Trace(e) * ng.Id(3)
 
-    def solve(self, held: Sequence[str], cases: Cases) -> SecondOpinion:
-        """``held``: regions that do not move; ``cases``: total forces, spread evenly over their regions."""
+    def solve(self, held: Sequence[str], cases: Cases, guided: Mapping[str, str] | None = None,
+              moved: Mapping[str, Mapping[str, Sequence[float]]] | None = None) -> SecondOpinion:
+        """``held``: regions that do not move; ``guided``: regions that do not move along some axes, such as "yz";
+        ``cases``: total forces, spread evenly over their regions. ``moved``: {case: {region: way}}, regions of
+        ``held`` that are moved in a case; ``reaction[case][region]`` is the force that it takes."""
         ng = self.ng
-        self.V = ng.VectorH1(self.mesh, order=self.order, dirichlet="|".join(self.word[q] for q in held))
+        stop = {a: "|".join(self.word[q] for q in (*held, *(k for k, v in (guided or {}).items() if a in v)))
+                for a in "xyz"}
+        self.V = ng.VectorH1(self.mesh, order=self.order, **{f"dirichlet{a}": v for a, v in stop.items() if v})
         u, v = self.V.TnT()
         self.a = ng.BilinearForm(self.V, symmetric=True)
         self.a += ng.InnerProduct(self._stress(u), self._strain(v)) * ng.dx
         self.a.Assemble()
         self.inverse = self.a.mat.Inverse(self.V.FreeDofs(), inverse="sparsecholesky")
-        for case, loads in cases.items():
+        ways = dict(moved or {})
+        for case in dict.fromkeys([*cases, *ways]):
             f = ng.LinearForm(self.V)
-            for name, force in loads:
+            for name, force in cases.get(case, ()):
                 A = ng.Integrate(ng.CoefficientFunction(1.0), self.mesh,
                                  definedon=self.mesh.Boundaries(self.word[name]))
                 t = ng.CoefficientFunction(tuple(float(q) / A for q in force))
                 f += ng.InnerProduct(t, v) * ng.ds(self.word[name])
             f.Assemble()
             x = ng.GridFunction(self.V)
-            x.vec.data = self.inverse * f.vec
+            for name, way in ways.get(case, {}).items():
+                if name not in held:
+                    raise ValueError(f"{name}: a region that is moved has to be one of those that are held")
+                one = ng.GridFunction(self.V)
+                one.Set(ng.CoefficientFunction(tuple(map(float, way))), definedon=self.mesh.Boundaries(self.word[name]))
+                x.vec.data += one.vec
+            x.vec.data += self.inverse * (f.vec - self.a.mat * x.vec).Evaluate()
             self.states[case], self.compliance[case] = x, float(ng.InnerProduct(f.vec, x.vec))
+            left = (self.a.mat * x.vec - f.vec).Evaluate()
+            self.reaction[case] = {}
+            for name in ways.get(case, {}):
+                rows = []
+                for k in range(3):
+                    unit = ng.GridFunction(self.V)
+                    unit.Set(ng.CoefficientFunction(tuple(float(i == k) for i in range(3))),
+                             definedon=self.mesh.Boundaries(self.word[name]))
+                    rows.append(float(ng.InnerProduct(left, unit.vec)))
+                self.reaction[case][name] = np.array(rows)
         return self
 
     @property

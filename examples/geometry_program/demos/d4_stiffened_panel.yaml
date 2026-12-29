@@ -1,0 +1,35 @@
+# Frozen before the first run of the full size (docs/foundations/prereg/GP_G17_demonstrators.md). Units: mm, N, s, t (1e3 kg).
+title: "D4. Stiffened panel between solid ends: middle surfaces, solid and shell in one model, buckling, imperfections, thicknesses"
+part:
+  drawing: {length: 360, width: 240, skin: 1.6, blade: 2.0, height: 24, pitch: 80, end: 14, tall: 32, below: 5}
+  aluminium: {E: 71.0e3, nu: 0.33, rho: 2.8e-9, yield: 440.0}      # 7075-T6
+  cuts: [2.0, 358.0]                                      # solid outside of these planes, shell between them
+  required: 62.0e3                                        # N: load at which the perfect panel may buckle
+  service: 41.0e3                                         # N: load that the panel with the tolerance below has to carry without yielding
+  tolerance: 0.5                                          # mm: largest deviation from the drawing, in the shape of the first mode
+  bounds: {skin: [0.8, 3.0], blade: [0.8, 4.0]}
+sizes:
+  full: {shell: 7.0, solid: 7.0, coarser: 1.5, study: 9.0, amplitudes: [0.05, 0.2, 0.5, 1.0, 1.6], steps: 40, evaluations: 60, netgen: 12.0, order: 3}
+  reduced: {shell: 11.0, solid: 11.0, coarser: 1.4, study: 13.0, amplitudes: [0.05, 0.5], steps: 24, evaluations: 24, netgen: 20.0, order: 3}
+targets:
+  - {id: P1, what: "volume of the document as drawn against the sum of its pieces by hand", value: volume, against: volume by hand, within: 1.0e-9, reason: "the drawing arrives"}
+  - {id: P2, what: "thickness of skin and blades as found between their two sides, largest error", value: thickness off, upper: 1.0e-9, reason: "planes"}
+  - {id: P3, what: "mass of the joined model against that of the part", value: mass of the model, against: mass of the part, within: 0.01, reason: "blades of a shell reach to the middle of the skin"}
+  - {id: P4, what: "buckling load of the first panel: joined model against cells of 1.5 times the size", value: buckling first, against: buckling coarser, within: 0.03, reason: "convergence"}
+  - {id: P5, what: "shell alone between plates that stay straight against the joined model", value: buckling between plates, against: buckling first, within: 0.02, reason: "the ends are nearly rigid; the study and the imperfect panels use this model"}
+  - {id: P6, what: "load at which a nearly perfect panel loses its stiffness against the linear buckling load", value: knee, against: buckling between plates, within: 0.04, reason: "two theories of one instant"}
+  - {id: P7, what: "load of the first yield with the largest deviation over that with the smallest", value: capacity ratio, lower: 0.85, reason: "a flat panel is stable after its skin has buckled, unlike a cylinder"}
+  - {id: P8, what: "mass between the ends of the final panel over that of the first one with both thicknesses raised by one factor", value: mass ratio, upper: 0.97, reason: "what somebody would do by hand"}
+  - {id: P9, what: "buckling load of the final panel, joined model, over the required one", value: buckling used, lower: 0.98, reason: "the study used another model and a coarser mesh"}
+  - {id: P10, what: "buckling load of the final part in Netgen and NGSolve, solid all through, against the joined model", value: buckling by others, against: buckling final, within: 0.04, reason: "another mesh, another program, another theory of the thin walls"}
+  - {id: P11, what: "shortening of the final part under the service load in Netgen and NGSolve against the joined model", value: shortening by others, against: shortening, within: 0.02, reason: "as P10"}
+  - {id: P12, what: "load of the first yield of the final panel with the tolerated deviation over the service load", value: service used, lower: 1.0, reason: "what the panel has to carry"}
+  - {id: P13, what: "volume of the document that FreeCAD saved with the final thicknesses over that of the part that was judged", value: saved volume, against: final volume, within: 1.0e-9, reason: "the design returns to where it came from"}
+assumed:
+  - "The ends sit on stiff plates that neither turn nor move sideways."
+  - "The deviation has the shape of the first buckling mode. That is a bad shape, not the worst one."
+  - "No residual stress; yielding ends the calculation, the reserve after it is not counted."
+  - "Moderate rotations (von Karman) in the calculation of the panels with a deviation."
+open:
+  - "Failure after yielding, crippling of the blades with plastic strain, damage, fatigue, joints."
+  - "Measured deviations of real panels; nothing here was tested."

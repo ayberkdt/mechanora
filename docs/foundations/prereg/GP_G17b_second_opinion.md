@@ -24,8 +24,8 @@ A hanger of 85 mm: compliance 383.17 against 383.09, first frequency 564.5 again
 
 | ID | Check | Limit | Reason |
 |---|---|---|---|
-| SO1 | bar without lateral strain, pulled: compliance F²L/(EA), stress F/A at 20 places, mass; two materials one behind the other: F²(L₁/E₁ + L₂/E₂)/A; two loads on two faces | 1e-9 | the exact answer is in the space |
-| SO2 | slender beam 100 × 5 × 5: deflection with shear, first two pairs of frequencies, Euler load of the column that is held at its foot | 1 % | a beam is a model; the solid is a little stiffer at its root |
+| SO1 | bar without lateral strain, pulled: compliance F²L/(EA), stress F/A at 20 places, mass; two materials one behind the other: F²(L₁/E₁ + L₂/E₂)/A; two loads on two faces; a face that is guided along one axis moves along no other; a face that is moved, its force EAδ/L (both added for D4 before it was run) | 1e-9 | the exact answer is in the space |
+| SO2 | slender beam 100 × 5 × 5: deflection with shear, first two pairs of frequencies, Euler load of the column that is held at its foot, and with both ends held and pressed by a motion, with the shear of the column (Engesser) | 1 % | a beam is a model; the solid is a little stiffer at its root |
 | SO3 | regions whose names are patterns (`a`, `ab`, `.*`, `a\|b`) keep apart; a face that is not in the file, too many materials, cells of another order: refused | exact | |
 | SO4 | `as_mesh`, volume, area of every region and compliances of our own solution on it against NGSolve's, no cell turned over: a block with a step and a slot; a plate with a hole and round corners, size 6 and 3 | 1e-8 with flat faces; 1e-3 and 1e-4 with round ones | the same functions on the same cells; the two programs curve the sides in two ways |
 | SO5 | `as_mesh` with two solids: the material of each cell, volume of each | 1e-9 | flat faces |
