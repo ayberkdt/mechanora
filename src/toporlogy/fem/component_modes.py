@@ -345,27 +345,38 @@ def _matrix(s: StructuralModel) -> sp.csr_matrix:
 
 def synthesis(structures: Sequence[StructuralModel], links: Sequence[Link], modes: int | None = None,
               up_to: float | None = None, also: Mapping[int, Any] | None = None,
-              loads: Mapping[int, Any] | None = None, band: float | None = None, error: float = 1e-3) -> JoinedParts:
+              loads: Mapping[int, Any] | None = None, band: float | None = None, error: float = 1e-3,
+              of: Sequence[int] | None = None) -> JoinedParts:
     """Reduce every structure with the boundary that the ``links`` need and join them. ``also``: part → further degrees
     of freedom that stay as they are; ``loads``: part → forces (n, m) on its inside whose static answers are kept.
 
     ``modes`` or ``up_to`` as in :func:`reduce_part`, or ``band``, a circular frequency: as many modes as it takes to
     prove that every frequency of the whole below it is known within the part ``error``. A response at a resonance with
     the loss factor η is then wrong by about 2 ``error``/η. The usual rule, all modes up to twice the band, proves
-    nothing and can be wrong by several percent."""
+    nothing and can be wrong by several percent.
+
+    ``of``: for every part the number of its structure, if the same part stands in several places. It is then reduced
+    once, with the boundary that any of its places needs; ``links``, ``also`` and ``loads`` count the parts, and speak
+    of the unknowns that the part has in its own axes."""
+    which = list(range(len(structures))) if of is None else [int(k) for k in of]
     need: list[set[int]] = [set() for _ in structures]
     for q in links:
-        need[q.to].update(q.rows.tolist())
-        need[q.source].update(q.columns.tolist())
+        need[which[q.to]].update(q.rows.tolist())
+        need[which[q.source]].update(q.columns.tolist())
     for i, d in (also or {}).items():
-        need[i].update(np.atleast_1d(np.asarray(d, np.int64)).tolist())
+        need[which[i]].update(np.atleast_1d(np.asarray(d, np.int64)).tolist())
+    given: dict[int, list[np.ndarray]] = {}
+    for i, f in (loads or {}).items():
+        given.setdefault(which[i], []).append(np.asarray(f, float).reshape(structures[which[i]].ndof, -1))
 
     if sum(v is not None for v in (modes, up_to, band)) != 1:
         raise ValueError("one of modes, up_to and band")
-    inside = [_Inside(s, sorted(need[i]), None, (loads or {}).get(i)) for i, s in enumerate(structures)]
+    inside = {k: _Inside(structures[k], sorted(need[k]), None, np.hstack(given[k]) if k in given else None)
+              for k in dict.fromkeys(which)}
 
     def made(modes: int | None, up_to: float | None) -> JoinedParts:
-        return join_parts([p.keep(modes, up_to) for p in inside], links)
+        done = {k: p.keep(modes, up_to) for k, p in inside.items()}
+        return join_parts([done[k] for k in which], links)
     if band is None:
         return made(modes, up_to)
     reach = 1.5

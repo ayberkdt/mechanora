@@ -1,0 +1,38 @@
+# GP_G8b: from an assembly to its vibration, each part reduced once
+
+Geometry programme, task G8.3. Branch `geometry/program`. Code: `toporlogy.workflow.assembly_model`, `toporlogy.fem.component_modes.synthesis` (new argument `of`).
+
+## Need
+
+Parts could be reduced and joined (`fem/component_modes.py`), and assemblies had candidates for contact. Nothing led from the one to the other, and a part that stands in ten places was reduced ten times.
+
+## Method
+
+Notes of the modules. Faces that the user names are joined by the mortar map in the axes of the assembly; the map is then turned into the axes of the two parts, so that the matrices of a part are the same in every place.
+
+## Sources
+
+Craig and Bampton 1968 as in `component_modes`.
+
+## Known before this commit
+
+One trial, a plate with two equal brackets (14 706 unknowns): six frequencies of the whole system between the two bounds, which differ by at most 2.6e-4; two reductions for three parts. Reduced 22.5 s, whole 1.4 s: for so small a system the reduction does not pay.
+
+## Checks
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| AV1 | plate with two brackets; box of two spars and five ribs: frequencies of the unreduced system lie between the bounds | every one, with 1e-8 for rounding | the bounds are proven |
+| AV2 | width of the bounds | the error asked for, 1e-3 | the promise |
+| AV3 | the same plate with brackets as one mesh whose bodies share their nodes (gmsh), T10, the same size of cells | 1.5 % | joined in another way, other meshes |
+| AV4 | each distinct part is reduced once; the whole assembly turned in space gives the same frequencies | exactly; 1e-7 | parts keep their own axes |
+| AV5 | motions of the two sides of a joint agree in the mean of the mortar weights; unit modal mass | 1e-8 | the shapes belong to the assembly |
+| AV6 | without a decision nothing is joined: candidates stay in `open` and in the notes; a part without material, size or place is refused | all | no candidate becomes a condition by itself |
+
+## Falsifiers
+
+A frequency of the unreduced system outside of its bounds.
+
+## What the tests can show
+
+That the bounds hold for glued parts. Not contact, bolts with play, or damping in joints; and not that the reduction is faster: it pays when many answers are asked of one assembly.
