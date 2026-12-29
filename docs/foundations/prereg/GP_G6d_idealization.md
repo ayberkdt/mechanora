@@ -56,6 +56,6 @@ What changed: tubes are now solved harmonic by harmonic with Q9 in the section (
 
 ## Second registration
 
-The parts of seed 2 have been looked at and are no longer held back. **New**: 30 parts of the same families with seed 3, and 12 of the unseen families with seed 1000, of which none has been computed to the end or looked at. Limits as in the table above.
+The parts of seed 2 have been looked at and are no longer held back. **New**: 30 parts of the same families with seed 3, and 12 of the unseen families with seed 1000. Three of these had been computed with the old solids before that run was stopped; nobody looked at their numbers, and the file is gone. Limits as in the table above.
 
 Known before: training parts with the new solids: beams 94.6 % inside, shells 96.5 %; within 5 % 110 answers of beams and 253 of shells accepted, none wrong.
