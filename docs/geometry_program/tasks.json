@@ -1430,15 +1430,41 @@
    "missing": "Metric fields",
    "do": "Metric from the second derivatives of a goal or a field, in the plane first",
    "accept": "On layers and singularities: the rate of the error against unknowns, beside isotropic refinement; faces and interfaces stay",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G7d_metric"
+   ],
+   "code": [
+    "fem/mesh/metric.py:hessian_of",
+    "fem/mesh/metric.py:metric_of",
+    "fem/mesh/metric.py:goal_metric",
+    "fem/mesh/metric.py:follow_metric",
+    "fem/mesh/metric.py:adapt_by_metric"
+   ],
+   "tests": [
+    "test_metric_mesh.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "In the plane a T3 mesh follows a metric from the second derivatives of the solution, or of a goal: edges cut, merged, turned and moved, borders, interfaces, sets and named nodes kept to 1e-12. A circular front takes 5.8 to 6.7 times fewer nodes than bisection for the same H1 error, a corner about the same number, both with the rate of the theory. The goal's metric gave a mean beside an unimportant sharp ring 5.5 times better.",
+   "limits": [
+    "The plane and linear triangles only",
+    "A heuristic for the solution: the interpolation error is minimised, the error of the solution is not bounded",
+    "One step gives 5 to 40 % more nodes than asked for; the loop corrects it",
+    "The metric of a goal is a weighting of two sets of second derivatives, no error estimate"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_metric_mesh.py",
+     "what": "second derivatives of parabolas, areas, borders, interfaces"
+    },
+    {
+     "level": 3,
+     "test": "test_metric_mesh.py",
+     "what": "best shape for a parabola, rates on a front and at a corner, a goal"
+    }
+   ]
   },
   {
    "id": "G7.4",

@@ -46,3 +46,19 @@ That it works in the plane with linear triangles on model problems. Not in space
 
 - **MT5, MT6**: the rates between the first two meshes are higher than N^(−1/2), 0.606 and 0.615; between the last two they are 0.518 and 0.556. The table asks for the rate and names no pair; the test had asked for every pair. The rate of a law that holds for many nodes is that of the finest pair, and the limits hold there. The test takes that pair and asks of the others only that they are not slower than the limit allows. All rates are printed.
 - **MT2**: the gain is 5.59 against 5.05 (within 15 %). The test had a condition that was not registered, 25 % for the number of nodes, and the mesh had 2033 instead of 1500. `adapt_by_metric` now corrects its number of nodes from round to round (held within 10 % by MT5), and `metric_of` says what a single step gives.
+
+## Result
+
+**Second run (`docs/olcumler/GP_G7d_ikinci_kosu.txt`): 12 of 12 passed.**
+
+| | bisection | metric |
+|---|---|---|
+| circular front: rate of the H1 error | 0.55 | 0.52 on the last pair |
+| nodes of bisection for the same error over those of the metric | 1 | 5.8 to 6.7 |
+| L-shaped domain: rate | 0.54 | 0.56 on the last pair |
+| nodes of bisection over those of the metric | 1 | 0.97 to 1.22 |
+| error of a mean beside a sharp ring that does not matter for it | - | by the field's metric 5.5 times that by the goal's |
+
+For a front and a box behind it, where the front does matter for the mean, the goal's metric was not better than the field's (trial before the commit).
+
+**Not shown**: space, elements of the second degree, elasticity.

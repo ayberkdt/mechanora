@@ -1,0 +1,40 @@
+........                                                                 [100%]
+==================================== PASSES ====================================
+_______________________________ test_cc2_shafts ________________________________
+----------------------------- Captured stdout call -----------------------------
+areas off, in standard errors [-0.6 -0.6 -0.4 -0.3 -0.1 -0.1 -0.  -0.   0.   0.   0.   0.   0.   0.
+  0.   0.   0.   0.   0.   0.   0.   0.   0.1  0.4  0.4  0.5  0.5  0.6
+  0.6  0.8  0.8  0.8  0.9  0.9  1.   1.1  1.2  1.5  2.7  3.2]
+___________________________ test_cc3_a_bolted_joint ____________________________
+----------------------------- Captured stdout call -----------------------------
+shaft in bore: 'joint/bolt' face 3, 'joint/nut' face 3, gap 0 mm over 125.7 mm2; may be: fit, bonded, hinge, bearing
+plane on plane: 'joint/high' face 2, 'joint/bolt' face 2, gap 0 mm over 69.12 mm2; may be: bonded, welded, bolted, sliding, spring in between
+plane on plane: 'joint/low' face 2, 'joint/high' face 4, gap 0 mm over 1136 mm2; may be: bonded, welded, bolted, sliding, spring in between
+plane on plane: 'joint/low' face 4, 'joint/nut' face 1, gap 0 mm over 90.32 mm2; may be: bonded, welded, bolted, sliding, spring in between
+shaft in bore: 'joint/high' face 6, 'joint/bolt' face 3, gap 0.5 mm over 169.6 mm2; may be: hinge, bearing, bolt in its hole, sliding, adhesive
+shaft in bore: 'joint/low' face 6, 'joint/bolt' face 3, gap 0.5 mm over 169.6 mm2; may be: hinge, bearing, bolt in its hole, sliding, adhesive
+______________________________ test_cc_many_parts ______________________________
+----------------------------- Captured stdout call -----------------------------
+112 candidates between 64 bricks in 41.32 s
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      8 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_cad_contacts.py::test_as1_mass_of_nested_assemblies
+PASSED tests/toporlogy/test_cad_contacts.py::test_cc1_blocks
+PASSED tests/toporlogy/test_cad_contacts.py::test_cc2_shafts
+PASSED tests/toporlogy/test_cad_contacts.py::test_cc3_a_bolted_joint
+PASSED tests/toporlogy/test_cad_contacts.py::test_cc4_points_and_lines
+PASSED tests/toporlogy/test_cad_contacts.py::test_cc5_nothing_is_invented
+PASSED tests/toporlogy/test_cad_contacts.py::test_cc6_the_sweep
+PASSED tests/toporlogy/test_cad_contacts.py::test_cc_many_parts
+8 passed in 64.22s (0:01:04)

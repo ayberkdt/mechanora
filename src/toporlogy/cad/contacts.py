@@ -165,6 +165,8 @@ def _pair(a: CadPart, i: int, b: CadPart, j: int, within: float, tol: float, ray
             if area <= 1e-9 * min(f.area, g.area):
                 return None
             return "plane on plane", gap, True, (gap, gap), area, 0.0, middle, n
+        if float(n @ m) > -FACING:                                                      # planes have one normal each
+            return None
     same = _coaxial(f, g, tol)
     small, large, turned = (a, b, False) if f.area <= g.area else (b, a, True)
     si, li = (i, j) if not turned else (j, i)
