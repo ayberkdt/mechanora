@@ -56,7 +56,22 @@ def occ() -> Any:
     if not _RANGE[0] <= _numbers(version) < _RANGE[1]:
         raise NoCadKernel(f"OpenCASCADE {version} is outside the range that this library knows (7.8 up to 8.x)")
     _quiet(module)
+    _alone(module)
     return module
+
+
+def _alone(K: Any) -> None:
+    """Netgen brings an OpenCASCADE of its own and opens it to every library that is loaded later. Loaded before this
+    binding, its functions stand in for those of the binding, and a box has a volume but no faces. The other order
+    works."""
+    box = K.BRepPrimAPI_MakeBox(1.0, 2.0, 3.0).Shape()
+    e, faces = K.TopExp_Explorer(box, K.TopAbs_ShapeEnum.TopAbs_FACE), 0
+    while e.More():
+        faces += 1
+        e.Next()
+    if faces != 6 or box.ShapeType() != K.TopAbs_ShapeEnum.TopAbs_SOLID:
+        raise NoCadKernel("another OpenCASCADE was loaded first (netgen and ngsolve bring one), and the two do not "
+                          "work in one program in this order: call toporlogy.cad.kernel.occ() before importing them")
 
 
 def _quiet(K: Any) -> None:

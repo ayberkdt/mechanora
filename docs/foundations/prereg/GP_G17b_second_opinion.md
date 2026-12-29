@@ -1,0 +1,40 @@
+# GP_G17b — A finished CAD part in other hands
+
+## Need
+
+G17 asks for independent reference results of every demonstrator. A comparison on our own mesh cannot see a fault of the mesh or of the CAD file.
+
+## Method
+
+`execution.second_opinion.SecondOpinion`: the part goes out as a STEP file, Netgen reads it and makes a mesh of its own, NGSolve assembles and solves. Faces are found again by their place and size. `as_mesh` returns that mesh with Netgen's own marks on its faces, so that our solvers and CalculiX can work on a mesh that this library did not make.
+
+## Sources
+
+Netgen and NGSolve as programs; closed forms of a bar and a slender beam.
+
+## Known before this commit
+
+**A fault that the first draft of these tests found:** Netgen brings an OpenCASCADE of its own and opens it to all libraries that are loaded later. A script that loaded `ngsolve` before our CAD kernel got parts with a volume but without faces, and no error. The kernel now looks at one box when it is loaded and refuses to work in that order; loaded first, it works beside Netgen, and all numbers here were made in that order.
+
+The first draft of SO4 asked for 1e-6 with round faces, too. That was wrong by reasoning and not only by result: Netgen's `SecondOrder` puts the middle node on the surface, NGSolve's `Curve(2)` fits the side as a whole, so one mesh has two shapes, 2e-5 apart in volume at the size 3. Flat faces keep a sharp limit.
+
+A hanger of 85 mm: compliance 383.17 against 383.09, first frequency 564.5 against 562.9 Hz, buckling 3.905 against 3.890, each on a mesh of its own. A bracket whose Netgen mesh was solved by CalculiX: displacement 0.7 %, frequency 0.2 % beside ours.
+
+## Checks
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| SO1 | bar without lateral strain, pulled: compliance F²L/(EA), stress F/A at 20 places, mass; two materials one behind the other: F²(L₁/E₁ + L₂/E₂)/A; two loads on two faces | 1e-9 | the exact answer is in the space |
+| SO2 | slender beam 100 × 5 × 5: deflection with shear, first two pairs of frequencies, Euler load of the column that is held at its foot | 1 % | a beam is a model; the solid is a little stiffer at its root |
+| SO3 | regions whose names are patterns (`a`, `ab`, `.*`, `a\|b`) keep apart; a face that is not in the file, too many materials, cells of another order: refused | exact | |
+| SO4 | `as_mesh`, volume, area of every region and compliances of our own solution on it against NGSolve's, no cell turned over: a block with a step and a slot; a plate with a hole and round corners, size 6 and 3 | 1e-8 with flat faces; 1e-3 and 1e-4 with round ones | the same functions on the same cells; the two programs curve the sides in two ways |
+| SO5 | `as_mesh` with two solids: the material of each cell, volume of each | 1e-9 | flat faces |
+| SO6 | Netgen loaded before our kernel in a process of its own: refused with the reason, or all six faces of a box are there | exact | never a part without faces |
+
+## Falsifiers
+
+A region that moves to another face without an error.
+
+## What the tests can show
+
+The same linear model in another program. Not that the model describes a real part.

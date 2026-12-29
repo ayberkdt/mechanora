@@ -21,6 +21,7 @@ import toporlogy  # noqa: E402,F401  (side effect: PARDISO before torch)
 
 
 # ---------------------------------------------------------------------------------------------- verification report
+import contextlib  # noqa: E402
 import json  # noqa: E402
 
 import pytest  # noqa: E402
@@ -69,6 +70,10 @@ def _environment_in_the_junit_report(request: pytest.FixtureRequest) -> None:
 
 
 def pytest_collection_finish(session: pytest.Session) -> None:
+    if any(i.get_closest_marker(k) for i in session.items for k in ("cad", "freecad")):
+        from toporlogy.cad.kernel import NoCadKernel, occ
+        with contextlib.suppress(NoCadKernel):
+            occ()                                               # before a test loads netgen, which brings another one
     path = os.environ.get("TOPORLOGY_COLLECT_DUMP")             # test_catalog_ledger.py: collection in a subprocess
     if path:
         with open(path, "w", encoding="utf-8") as fh:

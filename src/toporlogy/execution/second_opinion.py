@@ -3,12 +3,15 @@
     o = SecondOpinion(part, {"root": ["root"], "bore": ["bore"]}, Elastic(E=71e3, nu=0.33, rho=2.8e-9), size=3.0)
     o.solve(("root",), {"pull": (("bore", (9000.0, 0.0, 0.0)),)})
     o.compliance["pull"], o.volume, o.frequencies(3), o.buckling("pull"), o.von_mises("pull", points)
+    mesh, where, material_of = o.as_mesh()          # Netgen's mesh as ours: cells of ten nodes, facets of each region
 
 Nothing but the file goes across: no mesh, no matrix, no load vector of this library. Faces are found again by the
 place and the size that they have in both kernels, and a region that is not found is an error. The same model is solved
 (linear, small motions, loads spread evenly over their faces), so agreement says that CAD file, mesh and solver are
-right, not that the model is. Needs ngsolve and netgen: :class:`~toporlogy.execution.independent_codes.NotAvailable`
-says when they are not there. Used by the demonstrators of the geometry programme (GP_G17)."""
+right, not that the model is. ``as_mesh`` goes the other way: a mesh that this library did not make, for its own
+solvers or for CalculiX (:mod:`toporlogy.execution.calculix`). Needs ngsolve and netgen:
+:class:`~toporlogy.execution.independent_codes.NotAvailable` says when they are not there. Used by the demonstrators of
+the geometry programme (GP_G17); checks: ``docs/foundations/prereg/GP_G17b_second_opinion.md``."""
 from __future__ import annotations
 
 import math
@@ -22,7 +25,9 @@ import numpy as np
 from toporlogy.cad.files import write_cad
 from toporlogy.cad.model import CadPart
 from toporlogy.execution.independent_codes import NotAvailable
+from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import Elastic
+from toporlogy.fem.mesh.reference import get
 
 __all__ = ["SecondOpinion"]
 
@@ -112,6 +117,41 @@ class SecondOpinion:
     @property
     def unknowns(self) -> int:
         return int(self.V.ndof)
+
+    def as_mesh(self) -> tuple[Mesh, dict[str, np.ndarray], np.ndarray]:
+        """The mesh of Netgen as cells of ten nodes; facets of every region, by Netgen's own marks; the material of each
+        cell (number of the solid in the part)."""
+        n = self.mesh.ngmesh
+        if self.order != 2:
+            raise ValueError("cells of ten nodes need order 2")
+        n.SecondOrder()                                          # puts the middle nodes on the surfaces of the CAD part
+        X = np.array([[p[i] for i in range(3)] for p in n.Points()])
+        solid = list(n.Elements3D())
+        cells = np.array([[v.nr - 1 for v in e.points] for e in solid])
+        ref = get("T10")
+        ends = [next((i, j) for i in range(4) for j in range(i + 1, 4)                   # our order of the middle nodes
+                     if np.allclose(ref.nodes[k], 0.5 * (ref.nodes[i] + ref.nodes[j]))) for k in range(4, 10)]
+        c = cells[:, :4]
+        a, b, d = (X[c[:, k]] - X[c[:, 0]] for k in (1, 2, 3))
+        c = np.where((np.einsum("ei,ei->e", np.cross(a, b), d) > 0.0)[:, None], c, c[:, [0, 2, 1, 3]])
+        rest, theirs = np.empty((len(c), 6), int), X[cells[:, 4:]]
+        for k, (i, j) in enumerate(ends):
+            middle = 0.5 * (X[c[:, i]] + X[c[:, j]])                     # theirs: the nearest to the middle of the side
+            near = np.linalg.norm(theirs - middle[:, None], axis=2).argmin(axis=1)
+            rest[:, k] = cells[np.arange(len(c)), 4 + near]
+        cells = np.column_stack([c, rest])
+        used = np.unique(cells)
+        new = np.full(len(X), -1)
+        new[used] = np.arange(len(used))
+        mesh = Mesh(X[used], new[cells], "T10")
+        mats = np.array([int(n.GetMaterial(e.index)[1:]) for e in solid])
+        marks: dict[tuple[int, ...], str] = {}
+        for t in n.Elements2D():
+            marks[tuple(sorted(int(new[v.nr - 1]) for v in t.vertices[:3]))] = str(n.GetBCName(t.index - 1))
+        skin = mesh.boundary_facets()
+        corners = np.sort(mesh.facet_nodes(skin)[:, :3], axis=1)
+        own = np.array([marks.get(tuple(q), "") for q in corners.tolist()])
+        return mesh, {k: skin[own == w] for k, w in self.word.items()}, mats
 
     def _at(self, field: Any, points: np.ndarray, inside: np.ndarray | None) -> np.ndarray:
         out = np.full(len(points), np.nan)
