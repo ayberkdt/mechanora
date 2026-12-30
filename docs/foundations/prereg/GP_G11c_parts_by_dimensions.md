@@ -100,3 +100,17 @@ Known before this commit: D1 at its reduced cell size, ten rounds from its start
 | PS9 | the five problems again from their starts, all checks PS1 to PS5 on the new parts; `left` at the end; mass against the second run | as above; < 1 %; not above by more than 2e-3 | an end that is no optimum has to show |
 
 Two attempts at this run were stopped and count for nothing. Memory ran out beside another calculation, with problems A and E done (71.95 and 36.20 g) and B unfinished; and B showed that a dimension at its bound could get a false derivative (CM8 of GP_G11b), which may have touched any part that ended at a bound. All five start again with that repaired.
+
+## Result of the third run
+
+`docs/olcumler/GP_G11c_parcalar.json`, tests `docs/olcumler/GP_G11c_dorduncu_kosu.txt` (25 passed, 1 deselected, 1 xfailed in 106.89s (0:01:46)). All limits are kept but one.
+
+| | Second run | Third run | By this library, as a share of what is allowed | By Netgen and NGSolve | `left` | Rounds | Lightest of 40 by lot |
+|---|---|---|---|---|---|---:|---|
+| A | 74.9 g | 71.8 g (-4.1 %) | stress 0.998 | stress 1.006 | 0.81 % | 10 | 75.6 g |
+| B | 51.6 g | 47.0 g (-8.8 %) | first frequency 0.414, stress 0.173 | first frequency 0.416, stress 0.171 | 0.00 % | 3 | – |
+| C | 611.5 g | 611.4 g (-0.0 %) | buckling 0.998, stress 1.001 | buckling 0.999, stress 1.001 | 0.00 % | 3 | 898.4 g |
+| D | 388.4 g | 375.6 g (-3.3 %) | stress 0.995 | stress 1.003 | 0.61 % | 10 | – |
+| E | 40.8 g | 36.2 g (-11.2 %) | compliance 0.843, stress 0.998 | compliance 0.845, stress 0.996 | 1.10 % | 10 | – |
+
+The hanger, the bracket, the journal and the strip are 3 to 11 % lighter than what ten rounds of GCMMA had left, the column was at its optimum already; the five studies and their lotteries take 15 minutes instead of 64. B ends with all walls at their lower bounds, and C, too, by itself; both were calculated twice with the same parts, because the first time the program counted a round in which nothing had been drawn. The lottery is 5 % above the hanger now. **PS9, E: missed.** Its ten rounds end with 1.1 % that the derivatives still promise, 1 % was the limit. D cannot go on because its rounding no longer fits beside the shoulder, a limit that no bound of a dimension says: five of its ten rounds gave no part, with the kernel's reason in the history.

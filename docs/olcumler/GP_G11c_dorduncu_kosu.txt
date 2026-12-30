@@ -1,0 +1,76 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venvfull/bin/python
+hypothesis profile 'default'
+toporlogy git 0e8ea2a75af28675832e087703a6a28ac74c7658 | python 3.13.18 | numpy 2.5.3 | scipy 1.17.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh 5.0.0, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve 6.2.2608, PanelAero 2025.8, ykn 0.0.1.dev0, cadquery-ocp-novtk 8.0.1.2.0 | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: ykn-0.0.1.dev0, platformdirs-4.16.0, timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 27 items / 1 deselected / 26 selected
+
+tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[A] PS1 A mass 7.175556315850173e-05 from 9.554143352576098e-05 {'at': 44.7, 'bore': 7.0, 'hole': 4.0, 'length': 110.0, 'thickness': 6.0993199535963925, 'width': 42.02934986970649} {'stress': 0.9979290322096275} all rounds are done 10 rounds
+PS2 A {'mass': 7.17555460449555e-05, 'stress': 1.005618524496908, 'stress anywhere': 0.9881180757388389, 'stress there': 1.005618524496908, 'unknowns': 43065}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[B] PS1 B mass 4.701548654901331e-05 from 0.00011043435445445507 {'base': 3.0, 'corner': 1.0, 'reach': 10.0, 'rib': 2.0, 'wall': 3.0} {'frequency': 0.41386393618257394, 'stress': 0.1726361101168466} the mass does not change any more 3 rounds
+PS2 B {'frequency': 0.41598243280642894, 'mass': 4.701524470882639e-05, 'stress': 0.1713413746428543, 'stress anywhere': 0.16527474139686044, 'stress there': 0.1713413746428543, 'unknowns': 152007}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[C] PS1 C mass 0.0006113726275762324 from 0.0010550400000000004 {'depth': 28.623782637856262, 'flange': 2.4130049866488097, 'height': 300.0, 'web': 2.203057276386056, 'width': 42.92953313418497} {'buckling': 0.9982284937471492, 'stress': 1.000582732255825} the mass does not change any more 3 rounds
+PS2 C {'buckling': 0.9987671302850512, 'mass': 0.0006113726275762983, 'stress': 1.0011816094356207, 'stress anywhere': 0.9972678068830836, 'stress there': 1.0011816094356207, 'unknowns': 51264}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[D] PS1 D mass 0.00037564509049700336 from 0.0008757425064200703 {'corner': 4.2756, 'large': 30.0, 'shoulder': 33.346399999999996, 'small': 21.409118942914052} {'stress': 0.9951270693651446} all rounds are done 10 rounds
+PS2 D {'mass': 0.0003756611589663451, 'stress': 1.0030142893985916, 'stress anywhere': 0.9717747809060361, 'stress there': 1.0030142893985916, 'unknowns': 55680}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[E] PS1 E mass 3.619666173736763e-05 from 5.889999999999997e-05 {'cover': 1.543965234123349, 'length': 100.0, 'overlap': 15.0, 'thick': 6.029745113149472} {'compliance': 0.8428275795598366, 'stress': 0.9984211201028446} all rounds are done 10 rounds
+PS2 E {'compliance': 0.8446520600171017, 'mass': 3.619666173736737e-05, 'stress': 0.9960223125705571, 'stress anywhere': 0.8836437060385931, 'stress there': 0.9960223125705571, 'unknowns': 13365}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps3_lighter_than_the_start_and_a_lottery[A] PS3 A 7.175556315850173e-05 {'lightest': 7.561855193516849e-05, 'tried': 40, 'values': {'at': 36.762713617737205, 'hole': 5.42779607068398, 'thickness': 6.491143021094712, 'width': 42.02645332331861}}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps3_lighter_than_the_start_and_a_lottery[B] PASSED
+tests/toporlogy/test_part_study.py::test_ps3_lighter_than_the_start_and_a_lottery[C] PS3 C 0.0006113726275762324 {'lightest': 0.0008984049093127628, 'tried': 40, 'values': {'depth': 25.760905646992654, 'flange': 2.3715214108907157, 'web': 5.590352643944229, 'width': 55.658578071853064}}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps3_lighter_than_the_start_and_a_lottery[D] PASSED
+tests/toporlogy/test_part_study.py::test_ps3_lighter_than_the_start_and_a_lottery[E] PASSED
+tests/toporlogy/test_part_study.py::test_ps4_the_column_against_statics PS4 mass over the bound 1.0167909941996787 Euler 3.0551327556775045 solid 3.0053239501695677 {'depth': 28.623782637856262, 'flange': 2.4130049866488097, 'height': 300.0, 'web': 2.203057276386056, 'width': 42.92953313418497}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[A] PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[B] PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[C] PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[D] PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[E] PASSED
+tests/toporlogy/test_part_study.py::test_ps6_the_largest_stress_settles_or_says_why_not PS6 hole {'stress': 122.76819815329934} one mesh {'stress': 101.4671015774511} cells of 7 degrees {'stress': 122.17669673788374} [(10, 1.323471505801428), (37, 0.9263680900488963), (81, 0.6348120157151853)] ()
+PS6 corner {'stress': 320.7758518474935} ('the largest stress still changes by 43 % with cells of half the size near (50, 7.071, 8); at a sharp inner corner it has no limit',)
+PASSED
+tests/toporlogy/test_part_study.py::test_ps7_a_flat_cell_in_the_first_mesh PS7 0.003596751545789669 {'base': 7.1506611638446795, 'wall': 3.49, 'rib': 2.0, 'reach': 16.23254593791576, 'corner': 1.44} {'compliance': 0.9774292988188134} [(0.0, 'True', ''), (1.0, 'True', ''), (2.0, 'True', '')]
+PASSED
+tests/toporlogy/test_part_study.py::test_ps8_one_step_where_the_approximations_are_exact PASSED
+tests/toporlogy/test_part_study.py::test_ps10_what_a_round_is_worth PASSED
+tests/toporlogy/test_part_study.py::test_ps9_the_derivatives_promise_little_more[A] PS9 A left 0.008123079158254453 mass 7.175556315850173e-05 in the second run 7.486e-05 10 rounds, all rounds are done
+PASSED
+tests/toporlogy/test_part_study.py::test_ps9_the_derivatives_promise_little_more[B] PS9 B left 0.0 mass 4.701548654901331e-05 in the second run 5.157e-05 3 rounds, the mass does not change any more
+PASSED
+tests/toporlogy/test_part_study.py::test_ps9_the_derivatives_promise_little_more[C] PS9 C left 0.0 mass 0.0006113726275762324 in the second run 0.00061145 3 rounds, the mass does not change any more
+PASSED
+tests/toporlogy/test_part_study.py::test_ps9_the_derivatives_promise_little_more[D] PS9 D left 0.006137314920464477 mass 0.00037564509049700336 in the second run 0.00038841 10 rounds, all rounds are done
+PASSED
+tests/toporlogy/test_part_study.py::test_ps9_the_derivatives_promise_little_more[E] PS9 E left 0.01100259532450391 mass 3.619666173736763e-05 in the second run 4.076e-05 10 rounds, all rounds are done
+XFAIL
+tests/toporlogy/test_part_study.py::test_ps_limits_are_checked PASSED
+
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      7 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_part_study.py::test_ps9_the_derivatives_promise_little_more[E] - missed as registered: ten rounds of problem E end with 1.1 % that the derivatives still promise, where less than 1 % is asked for
+=========== 25 passed, 1 deselected, 1 xfailed in 106.89s (0:01:46) ============

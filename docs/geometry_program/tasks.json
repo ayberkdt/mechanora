@@ -2327,22 +2327,24 @@
     "test_part_study.py"
    ],
    "claims": [],
-   "result": "workflow.part_study draws, meshes, differentiates and improves a part within a trust, then draws and meshes it again and judges it on meshes that are made finer where the stress is largest until it stays. Five problems (stress of two load cases, frequency, buckling, ten million turns, two solids) end within their limits, and Netgen and NGSolve agree on the final STEP files.",
+   "result": "workflow.part_study draws, meshes, differentiates and improves a part within a trust, then draws and meshes it again and judges it on meshes that are made finer where the stress is largest until it stays. Five problems (stress of two load cases, frequency, buckling, ten million turns, two solids) end within their limits, and Netgen and NGSolve agree on the final STEP files. At the end the study says what its derivatives still promise: at most 1.1 %.",
    "limits": [
-    "Local minima; a lottery of forty designs came within 1 % of one of two problems",
+    "MISSED: problem E ends with 1.1 % that the derivatives still promise (1 % asked)",
+    "Local minima; a lottery of forty designs stayed 5 and 47 % above two of the problems",
     "The first run ended with parts that were too light: one mesh with twelve cells around a hole shows four fifths of the stress there",
+    "The second run ended before the optimum: steps that pull the mesh along are held back by thin cells",
     "One topology: no hole opens or closes"
    ],
    "evidence": [
     {
      "level": 3,
      "test": "test_part_study.py",
-     "what": "mass of the column against ϱLF/σ, its buckling against Euler"
+     "what": "mass of the column against ϱLF/σ, its buckling against Euler; the lightest bars by closed form"
     },
     {
      "level": 4,
      "test": "test_part_study.py",
-     "what": "every limit of five final parts by Netgen and NGSolve: at most 1.0008 of it"
+     "what": "every limit of five final parts by Netgen and NGSolve: at most 1.0056 of it"
     },
     {
      "level": 5,

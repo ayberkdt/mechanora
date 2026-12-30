@@ -3086,6 +3086,16 @@
    "resolution": "Yok: yama boyu ile en ince kesitin oranı sonucu belirliyor; kayıtta ve sayfa 12'de yazılı",
    "record": "docs/foundations/prereg/GP_G10d_judged_by_mechanics.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_part_study.py::test_ps9_the_derivatives_promise_little_more[E]",
+   "kind": "pre-registered check failed",
+   "model_backend": "workflow.part_study",
+   "reason": "GP_G11c PS9: E probleminde on turun sonunda türevler hâlâ %1.1 hafifleme öneriyor (sınır %1)",
+   "risk": "low",
+   "resolution": "Daha çok tur; kayıtta tur sayısı on olarak yazılı",
+   "record": "docs/foundations/prereg/GP_G11c_parts_by_dimensions.md",
+   "slow": false
   }
  ],
  "skips": [
