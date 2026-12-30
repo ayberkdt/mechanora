@@ -88,7 +88,7 @@ def surface_speed(part: CadPart, mesh: Mesh, others: Sequence[tuple[float, CadPa
     normals: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
     for f, at in nodes_of.items():
         X = mesh.points[at]
-        # the middle of a side that was made straight lies beside the face, and one-sided weights do not add up to nothing
+        # the middle of a side that was made straight lies beside the face, and one-sided weights do not add up to 0
         here = at_face(part, f, X)
         N = here.normal
         way = np.zeros_like(X)
