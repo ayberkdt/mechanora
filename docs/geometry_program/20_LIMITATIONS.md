@@ -6,6 +6,7 @@ What single tasks missed stands with them in the [master plan](00_MASTER_PLAN.md
 
 * **Measurements.** None were made and none were found for these parts. Everything is verification: closed forms, other kernels, other programs. Nothing is validated, certified or cleared for use.
 * **One kernel.** OpenCASCADE is behind our exact geometry, behind gmsh and Netgen, and behind FreeCAD. Two versions of it (8.0.1 and 7.6.3) and a few checks without any kernel stand against each other; no other kernel (Parasolid, ACIS) was at hand. An error that all versions share is not seen.
+* **Supports and loads.** Another program is given the supports and loads of this library and cannot see that they are wrong. One demonstrator and one design of GP_G10d had bolts that held the part far outside of their bosses, with all programs in agreement, until a formula showed that no body can be so stiff. Where a formula or statics by hand stands beside a result, the page of the task says so; elsewhere this kind of mistake has not been looked for.
 * **One machine.** Linux, two cores, 8 GB, no GPU. Windows, macOS, CUDA and the server's own test runs were not seen by whoever wrote this.
 * **Parts.** The foreign parts come from one library of FreeCAD, 171 files by lot. Most are small and prismatic. No drawing of a company was tried.
 
@@ -19,7 +20,7 @@ What single tasks missed stands with them in the [master plan](00_MASTER_PLAN.md
 * Nothing repairs a part in secret, so some parts stay unsound: of 171 files 118 became a mesh at the first try, 20 more with finer cells where the mesh failed; the others end with a reason.
 * Features are found by form. What a designer meant is not in a STEP file; candidates for bolts, contacts and supports have to be confirmed by a person.
 * Semantic tolerances (PMI) are noticed and named, not used.
-* The free surface of a rebuilt design is a net of patches without dimensions of its own. Where a member is as thin as a patch the solid can lose stiffness, a third of it in one of five designs; volume, topology and distance do not show that, a calculation of the solid does ([page 12](12_CAD_RECONSTRUCTION.md)).
+* The free surface of a rebuilt design is a net of patches without dimensions of its own. Where a member as thin as a patch carries the load the solid can lose stiffness, and volume, topology and distance do not show that; a calculation of the solid does ([page 12](12_CAD_RECONSTRUCTION.md)).
 
 ## Mechanics
 

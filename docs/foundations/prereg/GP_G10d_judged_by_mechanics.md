@@ -50,3 +50,28 @@ What the five designs show about surfaces, patches and two programs is not touch
 | MJ7 | the bracket held in its bosses: compliance times volume with patches of 3 mm against patches of 2 mm, and against the triangles of its field; the correction by both programs; compliance over the least possible one | within 2 %; within 4 %; as MJ3; ≥ 1 | the limits of MJ2 and MJ3; no body is stiffer than possible |
 
 The limits were set before anything of it was calculated, except that one solid with patches of 4 mm was built to see that the kernel keeps the two roles apart (the held walls have 2π · 3 · 6 = 113.10 mm² each).
+
+## Result
+
+First run that counts: `docs/olcumler/GP_G10d_tasarimlar.json` (the designs, every stage in a process of its own), tests `docs/olcumler/GP_G10d_ilk_kosu.txt`.
+
+| Design | Against patches of 2 mm (%) | Against the triangles (%) | Corrected, here / other programs (%) | First frequency (Hz) | Buckling factor | Stress (MPa) |
+|---|---:|---:|---|---|---|---|
+| cantilever | -0.4 | -4.3 | -14.9 / -14.9 | 1939 → 1948 | 273 → 290 | 75.6 → 44.0 |
+| bridge | -0.1 | -2.8 | -9.2 / -9.5 | 6790 → 7501 | 752 → 1054 | 18.5 → 18.4 |
+| bracket | +22.1 | +50.3 | -74.8 / -75.0 | 48014 → 46464 | 1217 → 2095 | 12.1 → 3.8 |
+| stool | -0.2 | -4.4 | -19.5 / -19.4 | 4454 → 5474 | 382 → 528 | 53.0 → 36.5 |
+| crank | +1.1 | +0.5 | -12.3 / -12.3 | 1828 → 1916 | 199 → 180 | 28.3 → 24.4 |
+
+* **MJ1** met: a motion of the surface by its energy density lowers the compliance times volume of the crank by 0.180 of 9.200 N mm where the derivative says 0.168, 7.5 % more (10 % allowed).
+* **MJ2** met by the bridge and the crank, **missed by three**. The cantilever and the stool are 4.3 and 4.4 % stiffer than the triangles of their field (4 % allowed in both directions): the triangles are chords and lose volume and stiffness, and against patches of 2 mm nothing is lost (−0.4 and −0.2 %). **The bracket loses 22 % against patches of 2 mm and 50 % against the triangles** under a duty that it was not made for (the section before this one, MJ7): held along the whole of its holes, its load goes only through the lug around the bore, a ring with a wall of 3 mm, as thick as a patch; 62 % of the energy on its free surface lies there, on 15 % of it. How far the free material reaches around this ring decides the stiffness, and patches of 3 mm round its edge off.
+* **MJ3, MJ4** met: every design becomes stiffer at equal volume, and Netgen with NGSolve sees the same: compliances of the ten solids within 0.53 %, first frequencies within 0.52 %. The bracket ends with a quarter of its compliance, since the correction puts material around the lug; that is no gain on the design, which had been made for other supports.
+* **MJ5** met: the exact faces do not move.
+* **MJ6** met: cantilever +0.2 and −0.4 % with patches of 4 and 3 mm against 2 mm, crank +0.4 and +1.1 %, with 608, 1506 and 2776 patches and 506, 1020 and 2270.
+* **MJ7** met, tests `docs/olcumler/GP_G10d_braket_mesnedi.json`: the bracket held in its bosses loses 3.1 % against the triangles of its field and nothing against patches of 2 mm (−0.1 %); the correction gives 17.0 %, 17.0 % by Netgen and NGSolve; its compliance is 7.3 times the least that a body of its volume can have, and with the correction its first frequency goes from 5794 to 7037 Hz (by NGSolve). So the third of its stiffness was lost to the wrong supports and not to the patches of this design.
+
+The buckling factors in the table are printed and not judged, and they are not converged: these are bulky parts whose lowest mode is a wrinkle beside a load. For the bracket without its correction this library finds 1636 and NGSolve 1217. With the correction only NGSolve was asked, because the factors of 404 thousand unknowns do not fit into 8 GB: 2095. The row of the bracket therefore holds the two numbers of NGSolve.
+
+What follows for use: the volume, the topology and the distance of a rebuilt part say nothing about its stiffness where a member as thin as a patch carries the load. `mechanics_of` does, and it has to be asked. And agreement of two programs says nothing about supports that both were given: the least compliance that any body of the volume can have is one formula, and it would have shown the mistake at once.
+
+A fault that the designs found before this run stands in the record of its module: gmsh's own area of a face with a cut border of splines is up to 1.4 % off, so that a right mesh was refused for the bridge ("counts the faces in another order"); the kernel's areas are used now (GP_G7f, AG6).

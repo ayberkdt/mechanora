@@ -3046,6 +3046,46 @@
    "resolution": "Yok: beklenti en iyinin tam sınırda olduğunu varsayıyordu; kayıtta açıklandı",
    "record": "docs/foundations/prereg/GP_G12c_makeable.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_rebuild.py::test_rb6_other_programs_take_it[stool]",
+   "kind": "pre-registered check failed",
+   "model_backend": "cad.reconstruct, FreeCAD",
+   "reason": "GP_G10c RB6: FreeCAD taburenin hacmini bizimkinden 2.1e-6 farklı buluyor (sınır 1e-6). FreeCAD çekirdeğin düz integral kuralını kullanıyor; aynı dosyada çekirdeğin uyarlamalı kuralı bizimle 1.4e-11 düzeyinde aynı",
+   "risk": "low",
+   "resolution": "Yok: fark, karşılaştırılan programın integral kuralından geliyor",
+   "record": "docs/foundations/prereg/GP_G10c_solid_of_patches.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[cantilever]",
+   "kind": "pre-registered check failed",
+   "model_backend": "workflow.rebuild, workflow.reshape",
+   "reason": "GP_G10d MJ2: konsol, alanının üçgenlerinden %4.3 daha rijit (iki yönde %4 kayıtlı). Üçgenler kiriş olarak hacim ve rijitlik kaybeder; 2 mm yamalara göre fark %-0.4",
+   "risk": "medium",
+   "resolution": "Yok: yama boyu ile en ince kesitin oranı sonucu belirliyor; kayıtta ve sayfa 12'de yazılı",
+   "record": "docs/foundations/prereg/GP_G10d_judged_by_mechanics.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[bracket]",
+   "kind": "pre-registered check failed",
+   "model_backend": "workflow.rebuild, workflow.reshape",
+   "reason": "GP_G10d MJ2: braket 3 mm yamalarla 2 mm yamalara göre %22, alanın üçgenlerine göre %50 yumuşak (sınır %2 ve %4). Yük 3 mm et kalınlıklı bir halkadan geçiyor, yamalar halkanın çevresindeki malzemenin kenarını yuvarlıyor; bu yük durumu cıvata deliklerini parça boyunca tutar, tasarım bunun için yapılmadı (doğru mesnetle MJ7)",
+   "risk": "medium",
+   "resolution": "Yok: yama boyu ile en ince kesitin oranı sonucu belirliyor; kayıtta ve sayfa 12'de yazılı",
+   "record": "docs/foundations/prereg/GP_G10d_judged_by_mechanics.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[stool]",
+   "kind": "pre-registered check failed",
+   "model_backend": "workflow.rebuild, workflow.reshape",
+   "reason": "GP_G10d MJ2: tabure, alanının üçgenlerinden %4.4 daha rijit (iki yönde %4 kayıtlı); 2 mm yamalara göre fark %-0.2",
+   "risk": "medium",
+   "resolution": "Yok: yama boyu ile en ince kesitin oranı sonucu belirliyor; kayıtta ve sayfa 12'de yazılı",
+   "record": "docs/foundations/prereg/GP_G10d_judged_by_mechanics.md",
+   "slow": false
   }
  ],
  "skips": [

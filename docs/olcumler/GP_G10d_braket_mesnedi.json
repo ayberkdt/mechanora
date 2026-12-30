@@ -1,0 +1,427 @@
+{
+ "field": {
+  "buckling": null,
+  "cells": 58037,
+  "compliance": {
+   "pull": 7.189502450693302,
+   "side": 2.6157166242547136
+  },
+  "frequency": null,
+  "stress": null,
+  "total": 9.805219074948017,
+  "unknowns": 287166,
+  "volume": 15665.087420093467
+ },
+ "history": [
+  {
+   "compliance": 10.058003448939449,
+   "faces": 951,
+   "round": 0,
+   "step": 0.0,
+   "taken": true,
+   "volume": 15739.039471368133
+  },
+  {
+   "compliance": 9.350177493425205,
+   "faces": 903,
+   "refused": "",
+   "round": 1,
+   "step": 0.6000000000000001,
+   "taken": true,
+   "volume": 15724.36355292205
+  },
+  {
+   "compliance": 8.922525341401602,
+   "faces": 1084,
+   "refused": "",
+   "round": 2,
+   "step": 0.6000000000000001,
+   "taken": true,
+   "volume": 15737.931891095392
+  },
+  {
+   "compliance": 8.676817959268972,
+   "faces": 925,
+   "refused": "",
+   "round": 3,
+   "step": 0.6000000000000001,
+   "taken": true,
+   "volume": 15733.262608092718
+  },
+  {
+   "compliance": 8.482390113267826,
+   "faces": 945,
+   "refused": "",
+   "round": 4,
+   "step": 0.6000000000000001,
+   "taken": true,
+   "volume": 15724.16150029697
+  },
+  {
+   "compliance": 8.347564525062149,
+   "faces": 974,
+   "refused": "",
+   "round": 5,
+   "step": 0.6000000000000001,
+   "taken": true,
+   "volume": 15736.166463837566
+  }
+ ],
+ "least": 1.1459199304301713,
+ "patches": {
+  "2.0": {
+   "patches": 3100,
+   "size": 2.0,
+   "total": 10.068968623010967,
+   "volume": 15741.415755268521
+  }
+ },
+ "with": {
+  "findings": [
+   "note short_edge",
+   "note sliver"
+  ],
+  "here": {
+   "compliance": {
+    "pull": 6.1843373662430885,
+    "side": 2.16322715881906
+   },
+   "total": 8.347564525062149,
+   "volume": 15736.166463837566
+  },
+  "others": {
+   "areas": {
+    "bolt 1": 113.07974518582616,
+    "bolt 2": 113.0821878043909,
+    "bolt 3": 113.08005321666303,
+    "bore": 458.2587803728076
+   },
+   "cells": 53238,
+   "compliance": {
+    "pull": 6.177113220151896,
+    "side": 2.163473386942817
+   },
+   "frequency": [
+    7037.131580273755
+   ],
+   "unknowns": 271425,
+   "volume": 15736.151727180908
+  },
+  "regions": {
+   "bolt 1": {
+    "area": 113.09733552923255,
+    "faces": 2,
+    "off": 0.0
+   },
+   "bolt 2": {
+    "area": 113.09733552923255,
+    "faces": 2,
+    "off": 0.0
+   },
+   "bolt 3": {
+    "area": 113.09733552923255,
+    "faces": 2,
+    "off": 0.0
+   },
+   "bore": {
+    "area": 458.28435311410357,
+    "faces": 1,
+    "off": 0.0
+   },
+   "boss 1": {
+    "area": 99.49665363251759,
+    "faces": 2,
+    "off": 0.0
+   },
+   "boss 1 end": {
+    "area": 11.66419809797074,
+    "faces": 1,
+    "off": 0.0
+   },
+   "boss 1 start": {
+    "area": 84.82300164692444,
+    "faces": 2,
+    "off": 0.0
+   },
+   "boss 2": {
+    "area": 105.82616566299728,
+    "faces": 2,
+    "off": 0.0
+   },
+   "boss 2 end": {
+    "area": 14.041246102290437,
+    "faces": 1,
+    "off": 0.0
+   },
+   "boss 2 start": {
+    "area": 84.82300164692444,
+    "faces": 2,
+    "off": 0.0
+   },
+   "boss 3": {
+    "area": 80.94893069168472,
+    "faces": 2,
+    "off": 0.0
+   },
+   "boss 3 end": {
+    "area": 0.11102492330949822,
+    "faces": 1,
+    "off": 0.0
+   },
+   "boss 3 start": {
+    "area": 84.82300164692447,
+    "faces": 2,
+    "off": 0.0
+   },
+   "envelope +y": {
+    "area": 320.8085060257218,
+    "faces": 2,
+    "off": 0.0
+   },
+   "envelope +z": {
+    "area": 286.4233761310937,
+    "faces": 1,
+    "off": 0.0
+   },
+   "envelope -x": {
+    "area": 324.1507584835451,
+    "faces": 10,
+    "off": 0.0
+   },
+   "envelope -y": {
+    "area": 308.69523370168343,
+    "faces": 1,
+    "off": 0.0
+   },
+   "envelope -z": {
+    "area": 580.2733137029486,
+    "faces": 1,
+    "off": 0.0
+   },
+   "lug": {
+    "area": 297.01926304316225,
+    "faces": 3,
+    "off": 0.0
+   },
+   "lug end": {
+    "area": 33.53486334702645,
+    "faces": 1,
+    "off": 0.0
+   },
+   "lug start": {
+    "area": 37.06738184339369,
+    "faces": 1,
+    "off": 0.0
+   },
+   "way 1": {
+    "area": 506.0777808899923,
+    "faces": 2,
+    "off": 0.0
+   },
+   "way 2": {
+    "area": 439.65390267224336,
+    "faces": 2,
+    "off": 0.0
+   },
+   "way 3": {
+    "area": 513.8840682228616,
+    "faces": 2,
+    "off": 0.0
+   }
+  },
+  "report": {
+   "bodies": 1,
+   "distance rms": 0.14073963858943475,
+   "distance worst": 3.063228064362438,
+   "faces": 974,
+   "handles": 8,
+   "kernel passes": 2,
+   "level": 0.1086317053715975,
+   "patches": 1498,
+   "pieces dropped": false,
+   "refused": [],
+   "same topology": true,
+   "size": 3.0,
+   "specks": 1,
+   "specks left": 0,
+   "tangent jump": 48.329090055045256,
+   "volume": 15735.641576607779,
+   "volume error": -0.00010062878512917539,
+   "volume of the corners": -64.81504743928546
+  }
+ },
+ "without": {
+  "findings": [
+   "note short_edge",
+   "note sliver"
+  ],
+  "here": {
+   "compliance": {
+    "pull": 7.367580980282227,
+    "side": 2.6904224686572205
+   },
+   "total": 10.058003448939449,
+   "volume": 15739.039471368133
+  },
+  "others": {
+   "areas": {
+    "bolt 1": 113.08205624181619,
+    "bolt 2": 113.08243809655643,
+    "bolt 3": 113.07864682800746,
+    "bore": 559.4041053974703
+   },
+   "cells": 39444,
+   "compliance": {
+    "pull": 7.362056619483714,
+    "side": 2.692356750471568
+   },
+   "frequency": [
+    5794.081730889364
+   ],
+   "unknowns": 204189,
+   "volume": 15738.679061835022
+  },
+  "regions": {
+   "bolt 1": {
+    "area": 113.09733552923255,
+    "faces": 2,
+    "off": 0.0
+   },
+   "bolt 2": {
+    "area": 113.09733552923255,
+    "faces": 2,
+    "off": 0.0
+   },
+   "bolt 3": {
+    "area": 113.09733552923255,
+    "faces": 2,
+    "off": 0.0
+   },
+   "bore": {
+    "area": 559.4323187700192,
+    "faces": 2,
+    "off": 0.0
+   },
+   "boss 1": {
+    "area": 10.52210935969587,
+    "faces": 2,
+    "off": 0.0
+   },
+   "boss 1 end": {
+    "area": 11.907609685912668,
+    "faces": 1,
+    "off": 0.0
+   },
+   "boss 1 start": {
+    "area": 84.82300164692445,
+    "faces": 1,
+    "off": 0.0
+   },
+   "boss 2": {
+    "area": 10.725515774263775,
+    "faces": 2,
+    "off": 0.0
+   },
+   "boss 2 end": {
+    "area": 12.728782483927517,
+    "faces": 1,
+    "off": 0.0
+   },
+   "boss 2 start": {
+    "area": 84.82300164692445,
+    "faces": 1,
+    "off": 0.0
+   },
+   "boss 3": {
+    "area": 5.018384689317631,
+    "faces": 1,
+    "off": 0.0
+   },
+   "boss 3 end": {
+    "area": 3.7589075039267037,
+    "faces": 1,
+    "off": 0.0
+   },
+   "boss 3 start": {
+    "area": 84.82300164692445,
+    "faces": 1,
+    "off": 0.0
+   },
+   "envelope +y": {
+    "area": 415.4639279325513,
+    "faces": 1,
+    "off": 0.0
+   },
+   "envelope +z": {
+    "area": 354.3200904928344,
+    "faces": 1,
+    "off": 0.0
+   },
+   "envelope -x": {
+    "area": 428.5263414859014,
+    "faces": 5,
+    "off": 0.0
+   },
+   "envelope -y": {
+    "area": 424.1381799502771,
+    "faces": 1,
+    "off": 0.0
+   },
+   "envelope -z": {
+    "area": 659.6315172487815,
+    "faces": 1,
+    "off": 0.0
+   },
+   "lug": {
+    "area": 178.07124257731277,
+    "faces": 3,
+    "off": 0.0
+   },
+   "lug end": {
+    "area": 13.276576873784752,
+    "faces": 2,
+    "off": 0.0
+   },
+   "lug start": {
+    "area": 12.886888327503769,
+    "faces": 1,
+    "off": 0.0
+   },
+   "way 1": {
+    "area": 418.9764592584753,
+    "faces": 2,
+    "off": 0.0
+   },
+   "way 2": {
+    "area": 351.09516301311965,
+    "faces": 2,
+    "off": 0.0
+   },
+   "way 3": {
+    "area": 440.6966586063284,
+    "faces": 2,
+    "off": 0.0
+   }
+  },
+  "report": {
+   "bodies": 1,
+   "distance rms": 0.061511108892639076,
+   "distance worst": 1.3552232177432606,
+   "faces": 951,
+   "handles": 8,
+   "kernel passes": 2,
+   "level": 0.0007821655772584438,
+   "patches": 1522,
+   "pieces dropped": false,
+   "refused": [],
+   "same topology": true,
+   "size": 3.0,
+   "specks": 0,
+   "specks left": 0,
+   "tangent jump": 16.733759676608194,
+   "volume": 15738.236856396366,
+   "volume error": 6.428464506691434e-05,
+   "volume of the corners": -3.175461736048149
+  }
+ }
+}
