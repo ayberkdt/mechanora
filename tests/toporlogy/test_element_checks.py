@@ -33,7 +33,7 @@ from toporlogy.fem.shell import ShellMesh
 from toporlogy.fem.structure import MatrixStructure
 
 CASES = cases()
-SLOW = {"mesh:T10 solid", "mesh:T10 heat", "mesh:T4 solid", "mesh:T4 heat"}
+SLOW = {"mesh:T10 solid", "mesh:T10 heat", "mesh:T4 solid", "mesh:T4 heat", "mesh:T11 solid"}          # the last takes 6 GB without PARDISO
 FOLDER = Path(__file__).resolve().parents[2] / "science" / "benchmarks"
 
 
