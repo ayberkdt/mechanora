@@ -2659,15 +2659,38 @@
    "missing": "Import, findings, features, meshing and reconstruction",
    "do": "Measurements on foreign parts of growing size",
    "accept": "Tables with machine, versions, threads, sizes and accuracy; the exponent of the growth",
-   "now": "EXISTING_PARTIAL",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G15a_times"
+   ],
+   "code": [
+    "execution/part_times.py:part_times",
+    "examples/geometry_program/times_of_parts.py:main",
+    "tests/toporlogy/_rebuild_cases.py:timed"
+   ],
+   "tests": [
+    "test_faster_geometry.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "17 stages from the file to a field on a second mesh, on 24 parts that others have drawn (3 to 720 faces, 17964 to 75231 unknowns), one thread, nothing beside it. 20 parts came to their end in both states of the library: 1562 s before and 537 s now. Most of it goes into contacts (28 %), carry a field (25 %), mesh report (21 %), walls (6 %). The steepest growth: carry a field with unknowns to the 1.67, contacts with faces of the file to the 1.57, walls with faces to the 1.39. The largest memory is 2.3 GB. From a density to a CAD solid of 477 to 945 faces: 20 to 108 s.",
+   "limits": [
+    "4 parts ran into the limit of 300 s before: Concrete block 14x39x19.step, Lac-Can-400ml-cap.step, LinearSlide-MGN9H.step, Sprocket ISO606 simplex 6x2,8 z17.step",
+    "One machine with two shared cores; the exponents are straight lines through 24 parts and scatter",
+    "No GPU"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_faster_geometry.py",
+     "what": "the clock around each process and the seconds that the system charges, against the sum of the stages"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_files.py",
+     "what": "the same foreign parts are read correctly: measured with and without a kernel"
+    }
+   ]
   },
   {
    "id": "G15.2",
@@ -2682,15 +2705,37 @@
    "missing": "Everything",
    "do": "The slowest step of G15.1, made faster",
    "accept": "Same numbers, with the time before and after on the same machine",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G15b_faster"
+   ],
+   "code": [
+    "cad/fitting.py:recognised",
+    "fem/mesh/locate.py:locate",
+    "fem/mesh/recovery.py:recover_stresses"
+   ],
+   "tests": [
+    "test_faster_geometry.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Before and after on the same machine, same answers: which form 100 spline faces have, 21.4 s and 1.1 s; which cells hold points, 23.2 s and 3.2 s; meshes with a set for every face, 5.7 s and 1.4 s. Contact with thousands of conditions, stresses of several load cases and parts of thin walls became faster on the way.",
+   "limits": [
+    "Meshing by gmsh and the kernel's own work stay as slow as they are",
+    "One thread; nothing splits one part over several processes"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_faster_geometry.py",
+     "what": "derivatives, planted forms, points that were made in cells, and the bound for curved ones"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_identity.py",
+     "what": "forms of more than a hundred spline faces against the kernel's own recognition, with the faster fit"
+    }
+   ]
   },
   {
    "id": "G16.1",

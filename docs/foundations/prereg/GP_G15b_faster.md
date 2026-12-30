@@ -35,3 +35,11 @@ One point in another cell; one face with another form.
 ## What the tests can show
 
 That both give the answers of before, faster. Other slow stages stay as they are and are listed in page 16.
+
+## Added later
+
+The first run of `same_answers.py` that was to count (30 December 2026) ended without a file: on a mesh of more than 27 000 cells the state of before asked for more memory than the machine has. Meshes of more than 20 000 cells are left out of FF6 and FF7 since then, and the parts are 60 by lot instead of 40, because 40 have only 83 spline faces with twelve points and more. The limits of the checks are those of above.
+
+## Result
+
+Second run (`docs/olcumler/GP_G15_ikinci_kosu.txt`), all checks met. FF1 1.9e-9; FF2 2.9e-15; FF3 at most 0.94 of the bound; FF5 114 MB. FF6: 100 spline faces have the same kinds with numbers equal to 2.8e-12, 21.4 s before and 1.1 s now; points in the cells of ten meshes are in the same cells, 23.2 s and 3.2 s. FF7: ten meshes, the same bit for bit, 5.7 s and 1.4 s. Carrying a field to a second mesh, the slowest stage of GP_G15a, took 1115 s for twenty parts and takes 133 s.

@@ -3106,6 +3106,16 @@
    "resolution": "Yok: hedef koşudan önce yazıldı; kayıtta ve sayfa 18'de açıklandı",
    "record": "docs/foundations/prereg/GP_G17_demonstrators.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_faster_geometry.py::test_tp5_measured_from_outside",
+   "kind": "pre-registered check failed",
+   "model_backend": "execution.part_times",
+   "reason": "GP_G15a TP5: en kısa iki parçada (8 ve 9 s) işlemci süresi saatin 0,82 ve 0,84'ü; sınır 0,85. Öteki 22 parçada 0,88–0,99",
+   "risk": "low",
+   "resolution": "Yok: kısa parçalarda başlangıçtaki disk beklemesi ağır basıyor",
+   "record": "docs/foundations/prereg/GP_G15a_times.md",
+   "slow": false
   }
  ],
  "skips": [

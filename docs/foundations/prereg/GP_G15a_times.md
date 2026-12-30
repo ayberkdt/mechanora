@@ -35,3 +35,19 @@ A number that changes.
 ## What the tests can show
 
 Times on one machine with two cores of a cloud. They say what grows and what is slow beside what, not what another machine needs.
+
+## After the first run
+
+First run of the tests (`docs/olcumler/GP_G15_ilk_kosu.txt`): 19 passed, 4 failed. Two failed because `same_answers.py` had been ended for its memory and had left no file (GP_G15b, added later); TP1 failed because it asked parts that were ended after 300 s for a number that they only say at their end, and the test asks them for what they have said now; TP5 failed as written. The measurements were not repeated.
+
+## Result
+
+Second run (`docs/olcumler/GP_G15_ikinci_kosu.txt`): 22 passed, 1 missed.
+
+* **TP1, TP3**: 24 parts of 6 to 903 faces. In the state of before four of them ran into the limit of 300 s; now none does. The other twenty: 1562 s before, 537 s now, 2.9 times less. The table is on page 16.
+* **TP2**: 346 stages have the same numbers in both states.
+* **TP4**: two parts at a time: 467 s instead of 925 s, the same numbers.
+* **TP5, missed**: start and imports take 2.2 to 6.6 s. The system charges 0.88 to 0.99 of the clock for 22 parts, and 0.82 and 0.84 for the two shortest, which take 9 and 8 s; there the 3 s of the start, in which the process also waits for the disk, count more. 0.85 was asked for.
+* **TP6**: five densities become solids of 477 to 945 faces in 20 to 108 s with at most 1.7 GB.
+
+**Came to light**: the search for contacts of an assembly of 26 bodies ended with an error, and places on a part were spread again for every pair of its faces (CC7 of GP_G8a). Both are repaired after the measurement; the table shows the state before.

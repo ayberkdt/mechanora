@@ -1,0 +1,162 @@
+{
+ "cantilever": {
+  "faces": 560,
+  "patches": 1506,
+  "voxels": 571200,
+  "seconds": {
+   "finished density": 3.93139910697937,
+   "solid": 15.727659225463867
+  },
+  "memory": 1338126336,
+  "machine": {
+   "python": "3.13.18",
+   "numpy": "2.5.3",
+   "scipy": "1.17.1",
+   "torch": "2.16.0+cu132",
+   "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 2,
+   "blas": "scipy-openblas 0.3.34.106.0",
+   "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": null
+   },
+   "torch_threads": 1,
+   "pardiso": {
+    "loaded": true,
+    "tried": true,
+    "reason": "ok"
+   },
+   "git": "9890b83aa4c0250f58e23b6a1a30ff8983c9bcbd-dirty"
+  }
+ },
+ "bridge": {
+  "faces": 757,
+  "patches": 1626,
+  "voxels": 747840,
+  "seconds": {
+   "finished density": 5.437939167022705,
+   "solid": 21.374083757400513
+  },
+  "memory": 1387864064,
+  "machine": {
+   "python": "3.13.18",
+   "numpy": "2.5.3",
+   "scipy": "1.17.1",
+   "torch": "2.16.0+cu132",
+   "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 2,
+   "blas": "scipy-openblas 0.3.34.106.0",
+   "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": null
+   },
+   "torch_threads": 1,
+   "pardiso": {
+    "loaded": true,
+    "tried": true,
+    "reason": "ok"
+   },
+   "git": "9890b83aa4c0250f58e23b6a1a30ff8983c9bcbd-dirty"
+  }
+ },
+ "bracket": {
+  "faces": 945,
+  "patches": 1522,
+  "voxels": 931392,
+  "seconds": {
+   "finished density": 8.092211961746216,
+   "solid": 48.84187602996826
+  },
+  "memory": 1436975104,
+  "machine": {
+   "python": "3.13.18",
+   "numpy": "2.5.3",
+   "scipy": "1.17.1",
+   "torch": "2.16.0+cu132",
+   "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 2,
+   "blas": "scipy-openblas 0.3.34.106.0",
+   "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": null
+   },
+   "torch_threads": 1,
+   "pardiso": {
+    "loaded": true,
+    "tried": true,
+    "reason": "ok"
+   },
+   "git": "9890b83aa4c0250f58e23b6a1a30ff8983c9bcbd-dirty"
+  }
+ },
+ "stool": {
+  "faces": 860,
+  "patches": 1966,
+  "voxels": 705600,
+  "seconds": {
+   "finished density": 7.095314264297485,
+   "solid": 100.6253182888031
+  },
+  "memory": 1671061504,
+  "machine": {
+   "python": "3.13.18",
+   "numpy": "2.5.3",
+   "scipy": "1.17.1",
+   "torch": "2.16.0+cu132",
+   "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 2,
+   "blas": "scipy-openblas 0.3.34.106.0",
+   "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": null
+   },
+   "torch_threads": 1,
+   "pardiso": {
+    "loaded": true,
+    "tried": true,
+    "reason": "ok"
+   },
+   "git": "9890b83aa4c0250f58e23b6a1a30ff8983c9bcbd-dirty"
+  }
+ },
+ "crank": {
+  "faces": 477,
+  "patches": 1020,
+  "voxels": 708032,
+  "seconds": {
+   "finished density": 4.958200216293335,
+   "solid": 68.85700988769531
+  },
+  "memory": 1299980288,
+  "machine": {
+   "python": "3.13.18",
+   "numpy": "2.5.3",
+   "scipy": "1.17.1",
+   "torch": "2.16.0+cu132",
+   "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 2,
+   "blas": "scipy-openblas 0.3.34.106.0",
+   "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": null
+   },
+   "torch_threads": 1,
+   "pardiso": {
+    "loaded": true,
+    "tried": true,
+    "reason": "ok"
+   },
+   "git": "9890b83aa4c0250f58e23b6a1a30ff8983c9bcbd-dirty"
+  }
+ }
+}

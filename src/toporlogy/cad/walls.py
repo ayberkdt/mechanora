@@ -99,7 +99,8 @@ def ways_through(part: CadPart, points: Any, directions: Any) -> ThroughWay:
 
 
 def places_on(part: CadPart, rays: int, seed: int = 0) -> list[np.ndarray]:
-    """``rays`` places on every face, evenly by area."""
+    """``rays`` places on every face, evenly by area; on a face that gets no triangles, since it is too small or broken,
+    its centre."""
     lo, hi = part.box
     size = float(np.linalg.norm(hi - lo))
     rng = np.random.default_rng(seed)
@@ -116,6 +117,9 @@ def places_on(part: CadPart, rays: int, seed: int = 0) -> list[np.ndarray]:
     out = []
     for f in range(len(part.faces)):
         ids = np.flatnonzero(t.face == f)
+        if not len(ids):
+            out.append(np.repeat(np.asarray(part.faces[f].centre, float)[None], rays, axis=0))
+            continue
         # one place in each of equal shares of the area: evener than places that are drawn freely
         total = np.cumsum(area[ids])
         at = np.searchsorted(total, (np.arange(rays) + rng.random(rays)) / rays * total[-1])

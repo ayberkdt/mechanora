@@ -21,6 +21,10 @@ from types import ModuleType
 import numpy as np
 
 
+MOST = 20_000
+"""Cells of a mesh; for larger ones the state of before needs more than 8 GB to look for the points."""
+
+
 def old(source: Path, module: str) -> ModuleType:
     """A module of another state of the library under a name of its own; what it imports comes from this one."""
     spec = importlib.util.spec_from_file_location(f"before_{module.replace('/', '_')}", source / "toporlogy" / f"{module}.py")
@@ -59,7 +63,7 @@ def main() -> None:
     cells: list = []
     meshes: list = []
     rng = np.random.default_rng(15)
-    for n, name in picked(40):
+    for n, name in picked(60):
         a = read_cad(library / name)
         for p in a.parts.values():
             free = [f for f in p.faces if f.kind not in ANALYTIC]
@@ -90,6 +94,9 @@ def main() -> None:
                 m, two = (mesh_part(part, s * h).mesh for s in (1.0, 1.5))
             except Exception as e:                                                     # noqa: BLE001 - another part will do
                 print(name, type(e).__name__, flush=True)
+                continue
+            if m.n_cells > MOST:
+                print(name, m.n_cells, "cells: left out", flush=True)
                 continue
             X = np.concatenate([two.points, two.points[two.cells].mean(axis=1), m.points[m.cells].mean(axis=1)])
             t = time.perf_counter()

@@ -21,7 +21,7 @@ near."""
 from __future__ import annotations
 
 import math
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from typing import Any
 
@@ -39,6 +39,8 @@ __all__ = ["ContactCandidate", "PinCandidate", "StackCandidate", "contact_candid
 
 FACING = math.cos(math.radians(10.0))
 """Normals that differ from opposite by less than this belong to faces that look at each other."""
+Places = list[np.ndarray]
+"""(rays, 3) on every face of a part."""
 
 
 @dataclass(frozen=True, eq=False)
@@ -168,7 +170,7 @@ def _coaxial(a: Any, b: Any, tol: float) -> tuple[float, float, float] | None:
     return (play, off, turn) if off <= max(abs(play), tol) + tol else None
 
 
-def _pair(a: CadPart, i: int, b: CadPart, j: int, within: float, tol: float, rays: int
+def _pair(a: CadPart, i: int, b: CadPart, j: int, within: float, tol: float, places: Callable[[CadPart], Places]
           ) -> tuple[str, float, bool, tuple[float, float], float, float, np.ndarray, np.ndarray] | None:
     """Kind, gap, exact, spread, area with its error, place and normal of two faces that look at each other."""
     f, g = a.faces[i], b.faces[j]
@@ -185,7 +187,8 @@ def _pair(a: CadPart, i: int, b: CadPart, j: int, within: float, tol: float, ray
     same = _coaxial(f, g, tol)
     small, large, turned = (a, b, False) if f.area <= g.area else (b, a, True)
     si, li = (i, j) if not turned else (j, i)
-    X = places_on(small, rays, 0)[si]
+    X = places(small)[si]
+    rays = len(X)
     q = at_face(small, si, X)
     if same is not None:                                                   # by the axes: what lies opposite in the bore
         near = at_face(large, li, q.point)
@@ -250,12 +253,19 @@ def contact_candidates(assembly: CadAssembly, within: float, tol: float = 1e-6, 
     parts = [assembly.placed(i.path) for i in inst]
     boxes = np.array([p.box for p in parts])
     out: list[ContactCandidate] = []
+    known: dict[int, Places] = {}
+
+    def places(p: CadPart) -> Places:
+        """Once for a part and not once for every pair of its faces."""
+        if id(p) not in known:
+            known[id(p)] = places_on(p, rays, 0)
+        return known[id(p)]
     for x, y in sorted(_boxes_near(boxes, within)):
         a, b = parts[x], parts[y]
         found = []
         pairs = {n.faces for n in near_faces(a, within, b)}
         for i, j in sorted(pairs):
-            got = _pair(a, i, b, j, within, tol, rays)
+            got = _pair(a, i, b, j, within, tol, places)
             if got is not None and got[1] <= within:
                 found.append((i, j, got))
         if not found:

@@ -197,3 +197,41 @@ def test_cc_many_parts() -> None:
     print(len(found), "candidates between 64 bricks in", round(time.perf_counter() - t, 2), "s")
     assert sum(c.gap == pytest.approx(0.1, abs=1e-9) for c in found) == 7 * 8 and sum(abs(c.gap) < 1e-9 for c in found) == 8 * 7
     assert len(found) == 112
+
+
+@cad_test
+def test_cc7_a_face_without_triangles(monkeypatch: pytest.MonkeyPatch) -> None:
+    """CC7: such a face, in a drawing of others, ended the whole search (found by GP_G15a). And the places of a part are made once."""
+    from dataclasses import replace
+
+    from _cad_samples import box
+    from toporlogy.cad import contacts, walls
+    from toporlogy.cad.kernel import occ
+    from toporlogy.cad.model import cad_part
+    K = occ()
+    p = cad_part(box(K, 10, 8, 6), "block")
+    whole = walls.places_on(p, 50)
+    real = walls.triangles_of
+
+    def without(part: Any, *a: Any, **k: Any) -> Any:
+        t = real(part, *a, **k)
+        keep = t.face != 2
+        return replace(t, cells=t.cells[keep], face=t.face[keep])
+    monkeypatch.setattr(walls, "triangles_of", without)
+    got = walls.places_on(p, 50)
+    np.testing.assert_allclose(got[2], np.repeat(np.asarray(p.faces[2].centre)[None], 50, axis=0), atol=1e-12)
+    assert len(got) == len(whole) == 6 and all(len(q) == 50 for q in got)
+    monkeypatch.undo()
+    asked: list[str] = []
+
+    def counted(part: Any, *a: Any) -> Any:
+        asked.append(part.name)
+        return walls.places_on(part, *a)
+    monkeypatch.setattr(contacts, "places_on", counted)
+    from toporlogy.cad.assembly import CadAssembly, CadNode
+    from toporlogy.cad.model import placement
+    ball = cad_part(K.BRepPrimAPI_MakeSphere(2.0).Shape(), "ball")
+    a = CadAssembly({"block": p, "ball": ball}, CadNode("j", np.eye(4), children=(
+        CadNode("block", np.eye(4), "block"), CadNode("one", placement(t=(2.5, 4, 8.01)), "ball"), CadNode("two", placement(t=(7.5, 4, 8.01)), "ball"))))
+    found = contacts.contact_candidates(a, 0.1)
+    assert len(found) == 2 and all(abs(c.gap - 0.01) < 1e-9 for c in found) and len(asked) <= 3
