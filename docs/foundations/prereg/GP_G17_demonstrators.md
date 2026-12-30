@@ -77,5 +77,5 @@ That these eight chains hold together and end in parts that another program agre
 
 ## After the first runs of the full size
 
-- **D5**: 11 of 11 targets kept.
-- **D4**: 12 of 13. **P8 missed**: the mass of the final panel was 0.991 of that of the panel made thicker by one factor, 0.97 were asked for. The search by quadratic programming had ended at its limit of steps, zigzagging on the edge where two buckling modes change places; the reduced size had come through by luck (0.961, skin 1.92 mm and blade 1.00 mm, against 1.84 and 1.53). With two variables the edge on which the panel just carries its load can be followed: for one blade after the other the skin that is enough, and the lightest of these pairs. The target and the sizes stay as they were, and D4 runs again.
+- **D2**: 13 of 13 targets kept. **D5**: 11 of 11. **D8**: 11 of 11.
+- **D4**: 12 of 13. **P8 missed**: the mass of the final panel was 0.991 of that of the panel made thicker by one factor, 0.97 were asked for. The search by quadratic programming had ended at its limit of steps, zigzagging on the edge where two buckling modes change places; the reduced size had come through by luck (0.961, skin 1.92 mm and blade 1.00 mm, against 1.84 and 1.53). With two variables the edge on which the panel just carries its load can be followed: for one blade after the other the skin that is enough, and the lightest of these pairs. The target and the sizes stay as they were, and D4 runs again. Second run: 13 of 13, mass 0.950 of that by hand (skin 1.93 mm, blades 0.86 mm).
