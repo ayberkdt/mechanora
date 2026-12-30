@@ -40,7 +40,7 @@ Second run `docs/olcumler/GP_G14ab_ikinci_kosu.txt`: all checks met (third run a
 
 | | Found |
 |---|---|
-| PT1 | ten changes; steps that are calculated again: size of the cells 6, load, modulus and number of modes 4 each, limit for small features 9, repairs 12 allowed and one needed (its result was the same), dimension in the file 15, places of the roles 10 allowed and one needed, element 6, a line of code in one module 15; report and answers have the digests of a fresh run |
+| PT1 | ten changes; steps that are calculated again: size of the cells 6, load, modulus and number of modes 4 each, limit for small features 9, repairs 12 allowed and one needed (its result was the same), dimension in the file 15, places of the roles 10 allowed and one needed, element 6, a line of code in one module 15; report and answers have the digests of a fresh run. Reports that differ from those of a fresh run: 0 |
 | PT2 | a file written again at another time: one step runs, nothing behind it |
 | PT3 | the ten changes take 173 s with the store and 408 s without, 42 %, on two shared cores |
 | PT4, PT5 | everything of the list of the programme is in the record; digests of two folders agree; a lost face stops the chain with the name of its role |

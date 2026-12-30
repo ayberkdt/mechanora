@@ -58,3 +58,7 @@ That the constants are right for one material and small strains, and that beams 
 **Found on the way**: the kernel cuts nothing at all with a plane that is parallel to the axis of a cylinder but for 1e-9. `cut_through` gave an empty section without a word; now it tilts the plane by 1e-5 or raises an error when corners of the part lie on both sides. An arm beside another one (a U bar, a helix) had made two pieces and was refused; the nearest piece counts now, and `beam_of` compares the sum of the sections with the volume.
 
 **Second run, with cases that were added after these changes** (a flat ellipse turned by 25 degrees, a ring open by 0.9 rad, a bar with two bends in two planes, a U bar): 23 passed, 1 expected failure (`GP_G6a_ikinci_kosu.txt`). Largest error of a constant with a closed form 1.6e-4; six sections against the other program within what its own finer mesh still changed.
+
+## Added later
+
+SC3 in numbers: area, second moments, torsion constant and shear factors of the six sections are within 0.26 % of sectionproperties, the warping constant within 0.81 % (D tube, where the other program's finer mesh had changed it by 1.1 %).
