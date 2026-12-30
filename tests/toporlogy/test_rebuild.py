@@ -121,8 +121,12 @@ def test_rb3_rb4_rb5_designs(name: str) -> None:
             assert e.area > least * (1 - 1e-6), q
 
 
+STOOL_OFF = pytest.mark.xfail(strict=True, reason="missed as registered in the second run: FreeCAD's volume of the stool is 2.1e-6 beside "
+                              "ours where 1e-6 is asked for; it is the plain rule of the kernel, whose adaptive rule agrees with ours to 1.4e-11")
+
+
 @freecad_test
-@pytest.mark.parametrize("name", some)
+@pytest.mark.parametrize("name", [pytest.param("stool", marks=[pytest.mark.slow, STOOL_OFF]) if n == "stool" else p for n, p in zip(NAMES, some, strict=True)])
 def test_rb6_other_programs_take_it(name: str, tmp_path: Path) -> None:
     from toporlogy.cad.freecad import read_by_freecad
     m = rebuilt(name)
@@ -134,6 +138,20 @@ def test_rb6_other_programs_take_it(name: str, tmp_path: Path) -> None:
     assert abs(got["volume"] / m.part.volume - 1) < 1e-6
     back = next(iter(read_cad(f).parts.values()))
     assert abs(back.volume / m.part.volume - 1) < 1e-6 and len(back.faces) == len(m.part.faces)
+
+
+@cad_test
+@pytest.mark.slow
+def test_rb6_why_the_stool_is_off(tmp_path: Path) -> None:
+    """After the second run: the miss is in the integration that FreeCAD uses, not in the solid or in the file."""
+    from toporlogy.cad.kernel import occ
+    K = occ()
+    p = read_cad(write_cad(rebuilt("stool").part, tmp_path / "stool.step")).one()
+    plain, adaptive = K.GProp_GProps(), K.GProp_GProps()
+    K.BRepGProp.VolumeProperties_s(p.shape, plain)
+    K.BRepGProp.VolumeProperties_s(p.shape, adaptive, 1e-6, True, False)
+    print("RB6 stool, plain rule", plain.Mass() / p.volume - 1, "adaptive rule", adaptive.Mass() / p.volume - 1)
+    assert 1e-6 < abs(plain.Mass() / p.volume - 1) < 4e-6 and abs(adaptive.Mass() / p.volume - 1) < 1e-9
 
 
 @cad_test
