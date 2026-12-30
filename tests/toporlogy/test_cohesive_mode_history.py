@@ -212,6 +212,7 @@ def test_cm7_finer_meshes() -> None:
 
 
 @pytest.mark.slow
+@pytest.mark.timeout(3600)                                    # 16 and 24 min on two busy cores
 def test_cm7b_finer_meshes_with_a_path_that_follows_the_crack() -> None:
     """Post hoc: the same criterion, with control of the local separation from the start of the growth."""
     m, f = _bend("medium", 0.45, follow=True), _bend("fine", 0.45, follow=True)
