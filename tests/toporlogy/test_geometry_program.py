@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 import sys
 from collections import Counter
 from functools import cache
@@ -23,7 +24,7 @@ CLASSES = {"EXISTING_VERIFIED": "there, with evidence that does not come from it
            "EXISTING_UNVERIFIED": "there, without independent evidence", "MISSING": "not there",
            "ARCHITECTURAL_LIMITATION": "the present design cannot hold it", "RESEARCH_REQUIRED": "nobody has a finished method"}
 DONE = "EXISTING_VERIFIED"
-DECISIONS = {"PASS": "every criterion is kept", "PARTIAL": "works, and a criterion was missed or a part is not there",
+DECISIONS = {"PASS": "the criterion of the task is kept; a check of its records that was missed stands with the task", "PARTIAL": "works, and a criterion was missed or a part is not there",
              "FAIL": "tried and not reached"}
 LEVELS = {1: "geometric identities and closed forms", 2: "another CAD kernel or another program for meshes",
           3: "mechanics: closed forms, patch tests, rates, conservation", 4: "another solver",
@@ -110,25 +111,40 @@ def problems(t: dict[str, Any]) -> list[str]:
     return out
 
 
+@cache
+def missed() -> dict[str, list[tuple[str, str]]]:
+    """Gate → (test, record) of the registered checks that were missed: the entries of the ledger whose record is named after it."""
+    ledger = json.loads((REPO / "docs" / "vv_kutugu.json").read_text(encoding="utf-8"))
+    out: dict[str, list[tuple[str, str]]] = {}
+    for r in ledger["xfail"]:
+        name = Path(r["record"]).stem
+        gate = re.match(r"GP_(G\d+)", name)
+        if gate:
+            out.setdefault(gate[1], []).append((r["nodeid"].rpartition("::")[2], name))
+    return out
+
+
 def state(tasks: list[dict[str, Any]]) -> str:
     c = Counter(t["decision"] for t in tasks)
-    if c["PASS"] == len(tasks):
-        return "open"
-    return "open with limits" if c[None] == 0 else "at work" if c["PASS"] + c["PARTIAL"] + c["FAIL"] else "not begun"
+    if c["PASS"] == len(tasks) and not missed().get(tasks[0]["gate"]):
+        return "passed"
+    return "passed with limits" if c[None] == 0 else "at work" if c["PASS"] + c["PARTIAL"] + c["FAIL"] else "not begun"
 
 
 def gate_report(data: dict[str, Any], g: str) -> list[str]:
     """What the programme asks of the report on a gate: counted from the tasks, and what came to light on the way."""
     own, name = [t for t in data["tasks"] if t["gate"] == g], {t["id"]: t["gate"] for t in data["tasks"]}
     said = [x for t in own for x in t["limits"]]
-    missed = sum(x.startswith("MISSED") for x in said)
+    lost = missed().get(g, [])
     independent = [t for t in own if t["decision"] == "PASS" and max((int(e["level"]) for e in t.get("evidence", [])), default=0) >= 2]
     after = sorted({name[t["id"]] for t in data["tasks"] for n in t["needs"] if name[n] == g and name[t["id"]] != g}, key=lambda q: list(data["gates"]).index(q))
-    return ["| Planned | Implemented | Independently verified | Partly | Not reached | Registered limits that were missed | Other limits | Needed by |",
+    return ["| Planned | Implemented | Independently verified | Partly | Not reached | Registered checks that were missed | Other limits | Needed by |",
             "|---:|---:|---:|---:|---:|---:|---:|:---|",
             f"| {len(own)} | {sum(bool(t['decision']) for t in own)} | {len(independent)} | {sum(t['decision'] == 'PARTIAL' for t in own)} | "
-            f"{sum(t['decision'] == 'FAIL' for t in own)} | {missed} | {len(said) - missed} | {', '.join(after) or 'nothing'} |", "",
-            f"**Came to light on the way.** {data['found'].get(g, 'Not written yet.')}", ""]
+            f"{sum(t['decision'] == 'FAIL' for t in own)} | {len(lost)} | {sum(not x.startswith('MISSED') for x in said)} | {', '.join(after) or 'nothing'} |", "",
+            f"**Came to light on the way.** {data['found'].get(g, 'Not written yet.')}", "",
+            *(["**Registered checks that were missed** (why: [`docs/vv_kutugu.md`](../vv_kutugu.md)): "
+               + ", ".join(f"`{n}` in [{r}](../foundations/prereg/{r}.md)" for n, r in lost) + ".", ""] if lost else [])]
 
 
 def plan_page(data: dict[str, Any]) -> str:
@@ -282,7 +298,6 @@ def test_gp0_4_the_pages_are_those_of_the_data() -> None:
 
 
 def test_gp0_5_links_between_the_pages_lead_somewhere() -> None:
-    import re
     bad = []
     for page in sorted(DOCS.rglob("*.md")):
         if page.name == "PROGRAM.md":

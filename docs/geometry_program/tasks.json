@@ -4,7 +4,7 @@
   "date": "29 December 2026",
   "environment": {
    "machine": "Linux, 2 cores, 8 GB, no GPU",
-   "python": "3.13 (NumPy 2.5, SciPy 1.18, torch 2.16) and 3.11 (NumPy 1.26, SciPy 1.12, torch 2.2)",
+   "python": "3.13 (NumPy 2.5; SciPy 1.17 beside the other programs and 1.18 without them; torch 2.16) and 3.11 (NumPy 1.26, SciPy 1.12, torch 2.2)",
    "kernel": "OpenCASCADE 8.0.1 through cadquery-ocp 8.0.1.2; the same version inside gmsh 5.0.0",
    "FreeCAD": "1.1.4, built here from its source with OpenCASCADE 7.6.3 (its packages cannot be reached from this machine)",
    "other programs": "CalculiX 2.21, NGSolve 6.2, scikit-fem 12, pyNastran 1.4.1, meshio 5.3.5"
@@ -2723,8 +2723,9 @@
    "claims": [],
    "result": "17 stages from the file to a field on a second mesh, on 24 parts that others have drawn (3 to 720 faces, 17964 to 75231 unknowns), one thread, nothing beside it. 20 parts came to their end in both states of the library: 1562 s before and 537 s now. Most of it goes into contacts (28 %), carry a field (25 %), mesh report (21 %), walls (6 %). The steepest growth: carry a field with unknowns to the 1.67, contacts with faces of the file to the 1.57, walls with faces to the 1.39. The largest memory is 2.3 GB. From a density to a CAD solid of 477 to 945 faces: 20 to 108 s.",
    "limits": [
+    "MISSED: TP5, the system charges 0.82 and 0.84 of the clock to the two shortest parts (0.85 asked), 0.88 to 0.99 to the other 22",
     "4 parts ran into the limit of 300 s before: Concrete block 14x39x19.step, Lac-Can-400ml-cap.step, LinearSlide-MGN9H.step, Sprocket ISO606 simplex 6x2,8 z17.step",
-    "One machine with two shared cores; the exponents are straight lines through 24 parts and scatter",
+    "One machine with two shared cores; the exponents are straight lines through twenty parts and scatter",
     "No GPU"
    ],
    "evidence": [
