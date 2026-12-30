@@ -29,6 +29,21 @@ import pytest  # noqa: E402
 import _verification as V  # noqa: E402
 
 
+class _KernelFirst:
+    """Netgen and NGSolve bring an OpenCASCADE of their own, and ours has to be loaded before it (cad/kernel.py). Some
+    test files import NGSolve while they are collected; so the first import of either loads ours."""
+
+    def find_spec(self, name: str, path: object = None, target: object = None) -> None:
+        if name in ("netgen", "ngsolve") and self in sys.meta_path:
+            sys.meta_path.remove(self)
+            from toporlogy.cad.kernel import NoCadKernel, occ
+            with contextlib.suppress(NoCadKernel):
+                occ()
+
+
+sys.meta_path.insert(0, _KernelFirst())
+
+
 def pytest_configure(config: pytest.Config) -> None:
     for b, what in V.BACKENDS.items():
         config.addinivalue_line("markers", f"{b}: needs the optional backend: {what}")
@@ -70,10 +85,6 @@ def _environment_in_the_junit_report(request: pytest.FixtureRequest) -> None:
 
 
 def pytest_collection_finish(session: pytest.Session) -> None:
-    if any(i.get_closest_marker(k) for i in session.items for k in ("cad", "freecad")):
-        from toporlogy.cad.kernel import NoCadKernel, occ
-        with contextlib.suppress(NoCadKernel):
-            occ()                                               # before a test loads netgen, which brings another one
     path = os.environ.get("TOPORLOGY_COLLECT_DUMP")             # test_catalog_ledger.py: collection in a subprocess
     if path:
         with open(path, "w", encoding="utf-8") as fh:

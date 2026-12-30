@@ -42,3 +42,7 @@ The same linear model in another program. Not that the model describes a real pa
 ## Result
 
 First run `docs/olcumler/GP_G17b_ilk_kosu.txt`, second run after the additions of SO1 `docs/olcumler/GP_G17b_ikinci_kosu.txt`: 5 passed, all limits kept. On the mesh of Netgen our own solution and that of NGSolve have the same compliance to 7e-10 (coarse) and 2e-10 (fine), and the same areas of the round faces to 5.6e-5 and 2.7e-5. Cells that Netgen has folded at a small round corner get straight edges, and `moved` says how many middle nodes that took; that was added with demonstrator D1 and has a test of its own.
+
+## Added later: the two kernels in a run of the whole suite
+
+30 December 2026. The tests had been run file by file. In one process for all of them, as the server runs them, `test_rubber.py` imports NGSolve while it is collected, so that Netgen's OpenCASCADE came first: our kernel would have refused its work in every test of the exact geometry, and the process crashed at its end (exit code 139 where 0 stands now). The server's results cannot be seen from here; this was found by collecting the whole suite. `conftest.py` now loads our kernel before the first import of either program, `test_the_suite_loads_our_kernel_first` holds that, and the ledger's test asks for a clean end of the collection.

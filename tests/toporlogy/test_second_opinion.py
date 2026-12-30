@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import subprocess
 import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -168,6 +169,18 @@ def test_two_kernels_in_the_wrong_order_are_noticed():
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=300)
     said = r.stdout.strip().splitlines()[-1]
     assert ("REFUSED" in said and "before importing" in said) if "FACES" not in said else said == "FACES 6"
+
+
+@cad_test
+def test_the_suite_loads_our_kernel_first():
+    """Some test files import NGSolve while they are collected. conftest.py loads our kernel before it; without that the
+    kernel refuses its work in every run of the whole suite, and the process crashes at its end."""
+    here("ngsolve")
+    code = (f"import sys\nsys.path.insert(0, {str(Path(__file__).parent)!r})\nimport conftest, ngsolve, netgen.occ\n"
+            "from toporlogy.cad.kernel import occ\nK = occ()\n"
+            "from toporlogy.cad.model import cad_part\nprint(len(cad_part(K.BRepPrimAPI_MakeBox(1.0, 2.0, 3.0).Shape(), 'box').faces))")
+    p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=300)
+    assert (p.returncode, p.stdout.strip().splitlines()[-1:]) == (0, ["6"]), p.stderr[-2000:]
 
 
 @cad_test
