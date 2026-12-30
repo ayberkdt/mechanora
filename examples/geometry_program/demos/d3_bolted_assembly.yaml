@@ -18,7 +18,7 @@ part:
     bolt: {detail: 50.0, area: 58.0, minor: 8.16}        # MPa at 2e6 cycles with slope 3 (EN 1993-1-9, from memory); mm2 and mm of an M10 thread
 sizes:
   full: {base: 12.0, angle: 9.0, bolt: 4.0, rim: 4.0, corner: 3.0, coarser: 1.4, calculix: 1}      # rim: holes of the bolts; corner: its radius is 6
-  reduced: {base: 20.0, angle: 16.0, bolt: 7.0, rim: 6.0, corner: 6.0, coarser: 1.2, calculix: 0}      # its contact takes a quarter of an hour
+  reduced: {base: 20.0, angle: 16.0, bolt: 7.0, rim: 9.0, corner: 4.0, coarser: 1.2, calculix: 0}      # its contact takes a quarter of an hour
 targets:
   - {id: C1, what: "mass of the assembly against the sum of its pieces by hand", value: mass, against: mass by hand, within: 1.0e-9, reason: "the drawing arrives, with one bolt in two places"}
   - {id: C2, what: "pairs of planes that touch", value: planes that touch, against: 5.0, within: 0.0, reason: "angle on base, two heads, two nuts"}

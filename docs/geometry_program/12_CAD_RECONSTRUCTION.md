@@ -34,7 +34,7 @@ Patches of 3 mm, one and a half voxels. *Lost*: compliance times volume against 
 | stool | 860 | 2.7 | -4.4 % | -0.2 % | -19.5 % | 4454 → 5474 | 382 → 528 | 53 → 36 |
 | crank | 477 | 3 | +0.5 % | +1.1 % | -12.3 % | 1828 → 1916 | 199 → 180 | 28 → 24 |
 
-Netgen meshed the STEP file of every one of the ten solids and NGSolve calculated it: compliances within 0.65 %, first frequencies within 0.52 %. The correction gives 9.2 to 74.8 %, and the other program sees the same.
+Netgen meshed the STEP file of every one of the ten solids and NGSolve calculated it: compliances within 0.53 %, first frequencies within 0.52 %. The correction gives 9.2 to 74.8 %, and the other program sees the same quotients within 0.65 %.
 
 The buckling factors are printed and not judged. These are bulky parts, and a factor of 200 to 2000 belongs to a wrinkle beside a load on a mesh that does not resolve it: for the bracket without its correction this library finds 1636 and NGSolve 1217 (its row holds the two numbers of NGSolve, because the factors of the corrected bracket, 404 thousand unknowns, do not fit into 8 GB here). Only the order of size may be used, which says that none of the five is near its buckling load.
 

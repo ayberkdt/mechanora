@@ -240,7 +240,7 @@ def run(d: CadDemonstrator) -> None:
         d.put("life of the angle", life.life, "cycles")
         d.put("damage of the angle", float(life.damage[1]))
         d.kept["place in the angle"] = places[life.place].tolist()
-        T = [np.array([[v[0], v[3], v[5]], [v[3], v[1], v[4]], [v[5], v[4], v[2]]]) for v in both[:, life.place]]
+        T = [np.array([[v[0], v[5], v[4]], [v[5], v[1], v[3]], [v[4], v[3], v[2]]]) for v in both[:, life.place]]             # xx, yy, zz, yz, xz, xy
         w, Q = np.linalg.eigh(T[1] - T[0])
         n = Q[:, np.abs(w).argmax()]
         a_, b_ = (float(n @ v @ n) for v in T)
