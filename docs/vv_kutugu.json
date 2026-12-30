@@ -3108,10 +3108,10 @@
    "slow": false
   },
   {
-   "nodeid": "tests/toporlogy/test_geometry_demonstrators.py::test_gd5_as_many_rounds_of_the_search[d1_satellite_bracket]",
+   "nodeid": "tests/toporlogy/test_geometry_demonstrators.py::test_gd5_the_search_went_the_same_way[d1_satellite_bracket]",
    "kind": "pre-registered check failed",
    "model_backend": "examples/geometry_program/demos",
-   "reason": "GP_G17 GD5: braketin araması testin sürecinde 8 yerine 7 turda bitiyor (sınır %5). Bulunan parça aynı: aramadan çıkan öteki sayılar sınırın içinde",
+   "reason": "GP_G17 GD5: braketin araması testin sürecinde 8 yerine 7 turda bitiyor, türevlerin sonunda hâlâ vaat ettiği kütle 3,4e-4 yerine 1,1e-4 (sınır %5). Bulunan parça aynı: aramadan çıkan öteki sayılar sınırın içinde",
    "risk": "low",
    "resolution": "Yok: son basamaktaki fark başka bir ağ veriyor, tur sayısı ona bağlı; parçanın sayıları ayrı testte tutuluyor",
    "record": "docs/foundations/prereg/GP_G17_demonstrators.md",

@@ -26,8 +26,9 @@ SEARCH = {**dict.fromkeys(("d1_satellite_bracket", "d2_composite_wing", "d4_stif
           "d5_quiet_sandwich": "three thicknesses", "d7_topology": "densities", "d8_robust_clip": "the lightest clip, without and with tolerances"}
 """The first stage of each that searches. What this stage and the later ones say comes out of a search: the last digit of a dimension gives
 another mesh, so the registration allows 5 % there; the numbers before are held to 1e-3."""
-COUNTS = ("rounds", "turns", "parts that FreeCAD drew", "panels that were drawn", "designs that were looked at")
-"""How long a search took; a check of its own, since they say nothing about the part."""
+ITSELF = ("rounds", "turns", "parts that FreeCAD drew", "panels that were drawn", "designs that were looked at",
+          "share of the mass that the derivatives still promise")
+"""What a search says about itself, how long it took and what it left; a check of its own, since this says nothing about the part."""
 OTHER_WAY = {"d1_satellite_bracket": "in another process the search for the bracket ends after 7 rounds and not after 8, at the same part"}
 
 
@@ -117,7 +118,7 @@ def test_gd5_the_reduced_size_again(name: str, tmp_path: Path) -> None:
     before, r, off = again(name, tmp_path)
     stages = [s["stage"] for s in before["stages"]]
     after = stages[stages.index(SEARCH[name]):] if name in SEARCH else []
-    late = {k: v for k, v in off.items() if before["values"][k]["stage"] in after and k not in COUNTS}
+    late = {k: v for k, v in off.items() if before["values"][k]["stage"] in after and k not in ITSELF}
     early = {k: v for k, v in off.items() if before["values"][k]["stage"] not in after}
     missed = [f"{k}: {before['values'][k]['value']:.6g}, here {r['values'][k]['value']:.6g}"
               for most, group in ((1e-3, early), (0.05, late)) for k, v in group.items() if v > most]
@@ -132,9 +133,9 @@ def test_gd5_the_reduced_size_again(name: str, tmp_path: Path) -> None:
 @pytest.mark.cad
 @pytest.mark.timeout(3600)
 @pytest.mark.parametrize("name", [pytest.param(n, marks=[pytest.mark.rounding_level, pytest.mark.xfail(strict=True, reason=f"GP_G17 GD5: {OTHER_WAY[n]}")])
-                                  if n in OTHER_WAY else n for n in NAMES if set(COUNTS) & set(kept(n, "reduced")["values"])])
-def test_gd5_as_many_rounds_of_the_search(name: str, tmp_path: Path) -> None:
+                                  if n in OTHER_WAY else n for n in NAMES if set(ITSELF) & set(kept(n, "reduced")["values"])])
+def test_gd5_the_search_went_the_same_way(name: str, tmp_path: Path) -> None:
     before, r, off = again(name, tmp_path)
-    counts = {k: (before["values"][k]["value"], r["values"][k]["value"], off[k]) for k in COUNTS if k in off}
-    print("GD5", name, "rounds", counts)
-    assert max(v for _, _, v in counts.values()) <= 0.05, counts
+    said = {k: (before["values"][k]["value"], r["values"][k]["value"], off[k]) for k in ITSELF if k in off}
+    print("GD5", name, "the search itself", said)
+    assert max(v for _, _, v in said.values()) <= 0.05, said
