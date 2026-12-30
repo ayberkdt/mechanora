@@ -41,7 +41,14 @@ def test_mj1_the_motion_is_a_derivative() -> None:
     assert abs(got / said - 1.0) < 0.10
 
 
-@pytest.mark.parametrize("name", NAMES)
+MISSED = {
+    "bracket": "missed as registered: with patches of 3 mm 22 % softer than with patches of 2 mm and 50 % softer than the triangles (2 and 4 % asked); "
+               "a ring as thin as a patch carries the load",
+    "cantilever": "missed as registered: 4.3 % stiffer than the triangles of its field, which are chords (4 % asked in both directions)",
+    "stool": "missed as registered: 4.4 % stiffer than the triangles of its field, which are chords (4 % asked in both directions)"}
+
+
+@pytest.mark.parametrize("name", [pytest.param(n, marks=pytest.mark.xfail(strict=True, reason=MISSED[n])) if n in MISSED else n for n in NAMES])
 def test_mj2_what_patches_cost(name: str) -> None:
     s = stored(name)
     a, b, f = s["without"]["here"], s["patches"]["2.0"], s["field"]
