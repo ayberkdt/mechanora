@@ -169,6 +169,7 @@ def run(d: CadDemonstrator) -> None:
         d.put("rounds", r.rounds)
         d.put("parts that FreeCAD drew", len(design.design.history))
         d.kept["final dimensions"], d.kept["why it ended"] = r.values, r.why
+        d.put("share of the mass that the derivatives still promise", r.left)
     with d.stage("the final part on a finer mesh"):
         seen = study.judge(r.part, S["check"])
         d.put("final mass", seen.mass * 1e6, "g")

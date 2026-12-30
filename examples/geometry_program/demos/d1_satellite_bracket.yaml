@@ -1,4 +1,4 @@
-# Frozen before the first run of the full size (docs/foundations/prereg/GP_G17_demonstrators.md). Units: mm, N, s, t (1e3 kg).
+# Targets frozen before the first run of the full size; two sizes changed after it (docs/foundations/prereg/GP_G17_demonstrators.md). Units: mm, N, s, t (1e3 kg).
 title: "D1. Satellite equipment bracket: a FreeCAD document, its features, stress and stiffness, lighter, back to FreeCAD, CalculiX"
 part:
   aluminium: {E: 68.9e3, nu: 0.33, rho: 2.7e-9, yield: 276.0}      # 6061-T6
@@ -10,8 +10,8 @@ part:
   frequency: 120.0                                       # Hz, with the equipment as a rigid body
   bounds: {base_t: [2.5, 9], wall_t: [2.5, 9], corner: [4, 9], rib_t: [2.5, 9], rib_x: [40, 74], rib_z: [40, 66]}
 sizes:
-  full: {cells: 6.0, finer: 0.6, halvings: 6, rounds: 6, inner: 6, check: 3.0, netgen: 4.0}
-  reduced: {cells: 9.0, finer: 0.8, halvings: 3, rounds: 4, inner: 4, check: 7.0, netgen: 8.0}
+  full: {cells: 6.0, finer: 0.6, halvings: 6, rounds: 10, inner: 6, check: 3.0, netgen: 3.0}
+  reduced: {cells: 9.0, finer: 0.8, halvings: 3, rounds: 8, inner: 4, check: 7.0, netgen: 3.0}
 targets:
   - {id: A1, what: "volume of the document as drawn against the sum of its pieces by hand", value: volume, against: volume by hand, within: 1.0e-6, reason: "the drawing arrives"}
   - {id: A2, what: "volume after STEP out of FreeCAD's shape and back", value: volume from STEP, against: volume, within: 1.0e-7, reason: "exchange"}
