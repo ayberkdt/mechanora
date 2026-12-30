@@ -90,7 +90,9 @@ PS7: a mesh with a flat cell as a start. The study refused designs whose cells a
 
 A step takes one solution with its derivatives now and solves the convex problem of its approximations, linear in the mass and in the reciprocals of the dimensions that help a limit: MMA's approximations with one asymptote where a dimension is zero and the other far away (Fleury and Braibant 1986 and Svanberg 1987, from memory). While the mesh can follow, this is done again at the new place; where it cannot, the part is drawn there all the same, since every round is judged on a new mesh anyway. `left` says at the end what the approximation still promises for moves of a twentieth of the ranges, and the rounds go on while it promises more than what counts as standing still. The old way stays as `way="gcmma"`.
 
-Known before this commit: D1 at its reduced cell size, ten rounds from its start: 144.4 g, compliance 0.9997 of its limit, `left` 0.13 %.
+With longer steps a round ends beside its limit by some per cent, since the largest stress and the p-norm that stands for it do not change alike. Such a round used to be thrown away. It is judged by what it is worth now: its mass, and a price for what it uses beyond a limit, against what the step had promised. The next round goes back to the limit, and the lightest part that keeps every limit is what the study returns.
+
+Known before this commit: D1 at its reduced cell size, ten rounds from its start, without the rule for the worth of a round: 144.4 g, compliance 0.9997 of its limit, `left` 0.13 %. Problem A without that rule: 75.7 g, worse than before; with it 71.95 g, stress 1.0005, `left` 0.08 %.
 
 | ID | Check | Limit | Reason |
 |---|---|---|---|

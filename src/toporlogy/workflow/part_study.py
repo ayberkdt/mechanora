@@ -12,10 +12,10 @@ The least mass of a part under limits: ``stress`` (von Mises, without the cells 
 **A round.** The part is drawn and meshed. :func:`~toporlogy.workflow.cad_motion.motions` tells how its nodes move with
 each dimension, and a :func:`~toporlogy.optimization.shape.shape_study` is improved in a few steps on this mesh, within
 a range that is the *trust*. The part is drawn with what came out, meshed again, once with finer cells, and calculated.
-If the mass fell without a limit being broken, or the largest violation fell, the round is taken and the trust grows;
-otherwise it is taken back and the trust is halved. So no number is believed that comes from a mesh that was pulled
-along. What a coarse mesh or a p-norm gets wrong is corrected in the next round by the ratio of the two, and what the
-last round promised and did not keep makes its limits narrower.
+If it is worth its promise, the round is taken and the trust grows; otherwise it is taken back and the trust is halved.
+A round may end a little beyond a limit when the mass that it saves is worth more; the next one goes back to the limit,
+and what the study returns is the lightest part that keeps all of them. So no number is believed that comes from a mesh
+that was pulled along. What a coarse mesh or a p-norm gets wrong is corrected in the next round by the ratio of the two.
 
 **A step** needs one solution with its derivatives and no more (``way="approximations"``): around the design the mass is
 linear, and so is what a limit loses with a dimension; what it gains goes with the reciprocal of the dimension, as the
@@ -143,6 +143,24 @@ def _lightest(e: Evaluation, x: np.ndarray, p: np.ndarray, wide: np.ndarray) -> 
                      e.df0 / abs(e.f0), e.g, e.dg, move=1.0, raa0=1e-9)
     here = p / np.where(turn, p + wide * (y - x), p)
     return y, np.asarray(e.g + (np.where(e.dg < 0.0, here, 1.0) * e.dg) @ (y - x))
+
+
+def _worth(now: PartValues, seen: PartValues | None, used: float, mass: float, price: float, slack: float
+           ) -> tuple[bool, float, float]:
+    """(is the new design worth going on from, growth of the trust, price). A design costs its mass, and ``price`` times
+    this for what it uses beyond a limit; it is worth it when it gives back a tenth at least of what the step had
+    promised with ``used`` and ``mass``. So a round may end a little beyond a limit, and the next one goes back to it.
+    The price rises until going back pays."""
+    if seen is None:
+        return False, 1.0, price
+    if now.worst > 1.0 + slack and used < now.worst:
+        price = max(price, 2.0 * (mass / now.mass - 1.0) / (now.worst - max(used, 1.0)))
+
+    def cost(m: float, w: float) -> float:
+        return m * (1.0 + price * max(0.0, w - 1.0))
+    hoped, came = cost(now.mass, now.worst) - cost(mass, used), cost(now.mass, now.worst) - cost(seen.mass, seen.worst)
+    good = came > max(0.1 * hoped, 1e-6 * now.mass)
+    return good, 1.6 if came > 0.7 * hoped else 1.0, price
 
 
 class PartStudy:
@@ -298,37 +316,43 @@ class PartStudy:
         return replace(here, ratio={k: seen.used[k] / own[k] for k in self.limits})
 
     def step(self, made: Made, seen: PartValues, trust: Mapping[str, float], inner: int,
-             tight: Mapping[str, float] | None = None) -> tuple[dict[str, float], dict[str, float]]:
-        """New values after at most ``inner`` steps on one mesh, and how much of every limit they should use. What this
-        mesh and a p-norm say about ``made`` is compared with what was ``seen`` of it on a finer one, and the limits of
-        these steps are set by the ratio; ``tight``: by how much the last promise was wrong."""
+             tight: Mapping[str, float] | None = None) -> tuple[dict[str, float], dict[str, float], float]:
+        """New values after at most ``inner`` steps on one mesh, how much of every limit they should use, and the mass
+        that they should have. What this mesh and a p-norm say about ``made`` is compared with what was ``seen`` of it
+        on a finer one, and the limits of these steps are set by the ratio; ``tight``: by how much a promise was
+        wrong."""
         q = self._here(made, seen, trust)
         most = {k: 1.0 / (q.ratio[k] * float((tight or {}).get(k, 1.0))) for k in self.limits}
         last = q.study(most)
         if self.way == "gcmma":
             x = np.asarray(last.run(q.start, max_iter=inner, tol=1e-3, feasibility_tol=1e-3).x)
-            g = last.evaluate(x, gradients=False).g
+            e = last.evaluate(x, gradients=False)
+            g, mass = e.g, e.f0
         else:
-            x, g = self._approximated(q, last, made, inner)
+            x, g, mass = self._approximated(q, last, made, inner)
         end = q.used(g, most)
         return ({**made.values, **{k: made.values[k] + q.lower[k] + float(x[i]) * (q.upper[k] - q.lower[k])
-                                   for i, k in enumerate(q.names)}}, {k: end[k] * q.ratio[k] for k in self.limits})
+                                   for i, k in enumerate(q.names)}},
+                {k: end[k] * q.ratio[k] for k in self.limits}, float(mass))
 
-    def _approximated(self, q: _OnOneMesh, study: Study, made: Made, inner: int) -> tuple[np.ndarray, np.ndarray]:
-        """The best place of the approximations, made again there while the mesh can follow; what the limits become."""
+    def _approximated(self, q: _OnOneMesh, study: Study, made: Made, inner: int
+                      ) -> tuple[np.ndarray, np.ndarray, float]:
+        """The best place of the approximations, made again there while the mesh can follow; what the limits and the
+        mass become."""
         wide = np.array([q.upper[k] - q.lower[k] for k in q.names])
         zero = np.array([made.values[k] + q.lower[k] for k in q.names])
-        x = q.start
-        y, g = _lightest(study.evaluate(x), x, zero + x * wide, wide)
+        x, e = q.start, study.evaluate(q.start)
+        y, g = _lightest(e, x, zero + x * wide, wide)
         for _ in range(inner - 1):
             if float(np.abs(y - x).max(initial=0.0)) < 1e-2:
                 break
-            x = y
             try:
-                y, g = _lightest(study.evaluate(x), x, zero + x * wide, wide)
+                there = study.evaluate(y)
             except StepRejected:                                      # cells that are folded there
                 break
-        return y, g
+            x, e = y, there
+            y, g = _lightest(e, x, zero + x * wide, wide)
+        return y, g, float(e.f0 + e.df0 @ (y - x))
 
     def promise(self, made: Made, seen: PartValues, reach: float = 0.05) -> float:
         """The part of its mass that a design could still lose, says the approximation around it, if every dimension
@@ -370,33 +394,47 @@ class PartStudy:
         if not made.ok:
             self.history.add(made)
             raise ValueError(f"the first design gives no part: {'; '.join(made.why)}")
-        best, now = made, self.judge(made.part())
+        base, now = made, self.judge(made.part())
         self._keep(made, now, 0, True, tell)
+        best, known = base, now                                       # the lightest that keeps every limit
         range_, left = self._ranges(), math.nan
         share, still, why, k = float(trust), 0, "all rounds are done", 0
         tight: dict[str, float] = {}
-        for k in range(1, rounds + 1):
-            reason = ""
-            said: dict[str, float] = {}
+        price = 2.0
+        while k < rounds or self.way != "gcmma" and now.worst > 1.0 + slack and k < rounds + 2:
+            k += 1
+            reason, said, mass = "", dict[str, float](), math.nan
             try:
-                values, said = self.step(best, now, {n: share * r for n, r in range_.items()}, inner, tight)
+                values, said, mass = self.step(base, now, {n: share * r for n, r in range_.items()}, inner, tight)
+                if self.way != "gcmma" and now.worst <= 1.0 + slack and mass > now.mass * (1.0 - 0.25 * enough):
+                    why = "the mass does not change any more" if share >= 0.25 * trust else "no step helps any more"
+                    break
                 trial = self.design.make(values)
                 seen = self.judge(trial.part(), around=now.around) if trial.ok else None
                 if not trial.ok:
                     reason = "; ".join(trial.why)
             except (TopologyChanged, MeshingError, RuntimeError, StepRejected) as e:
-                trial, seen, reason = best, None, f"{type(e).__name__}: {e}"
-            good = seen is not None and (seen.mass < now.mass * (1.0 - 1e-6) and seen.worst <= 1.0 + slack
-                                         or now.worst > 1.0 + slack and seen.worst < now.worst)
+                trial, seen, reason = base, None, f"{type(e).__name__}: {e}"
+            wrong = {} if seen is None else {q: seen.used[q] / v for q, v in said.items() if v > 0.0}
+            if self.way == "gcmma":
+                good = seen is not None and (seen.mass < now.mass * (1.0 - 1e-6) and seen.worst <= 1.0 + slack
+                                             or now.worst > 1.0 + slack and seen.worst < now.worst)
+                tight, grow = {q: float(np.clip(v, 0.7, 1.5)) for q, v in wrong.items()} or tight, 1.6
+            else:
+                good, grow, price = _worth(now, seen, max(said.values(), default=math.inf), mass, price, slack)
+                # the error of a step goes with the square of its length, and the next one is half as long
+                tight = {} if good else {q: 1.0 + 0.25 * float(np.clip(v - 1.0, 0.0, 0.5))
+                                         for q, v in wrong.items()} or tight
             self._keep(trial, seen, k, good, tell, reason, share)
-            if seen is not None:                                      # what was promised and what came of it
-                tight = {q: float(np.clip(seen.used[q] / v, 0.7, 1.5)) for q, v in said.items() if v > 0.0}
             if good and seen is not None:
-                small = abs(seen.mass / now.mass - 1.0) < enough and seen.worst <= 1.0 + slack
-                best, now, share = trial, seen, min(1.6 * share, 0.5)
-                still = still + 1 if small else 0
+                base, now, share = trial, seen, min(grow * share, 0.5)
+                before = known.mass if known.worst <= 1.0 + slack else math.inf
+                if seen.worst <= 1.0 + slack and seen.mass < before or seen.worst < known.worst and before == math.inf:
+                    best, known = trial, seen
+                if seen.worst <= 1.0 + slack:
+                    still = still + 1 if abs(seen.mass / before - 1.0) < enough else 0
                 if still == 2:
-                    left = self._left(best, now)
+                    left = self._left(best, known)
                     if not left > enough:
                         why = "the mass does not change any more"
                         break
@@ -406,8 +444,8 @@ class PartStudy:
                 if share < 2e-3:
                     why = "no step helps any more"
                     break
-        left = self._left(best, now) if math.isnan(left) else left
-        return PartResult(best.values, best.part(), now, self.history, k, why, time.perf_counter() - t, left)
+        left = self._left(best, known) if math.isnan(left) else left
+        return PartResult(best.values, best.part(), known, self.history, k, why, time.perf_counter() - t, left)
 
     def _left(self, made: Made, seen: PartValues) -> float:
         try:
