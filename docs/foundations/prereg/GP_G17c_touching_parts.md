@@ -45,3 +45,11 @@ First run `docs/olcumler/GP_G17c_ilk_kosu.txt`: 4 passed. Second run together wi
 | TP2 | the tightened bolt shortens by 0.0451 mm, as a body of revolution by 0.0467 mm (−3.3 %); tension under the pull 18 474 and 18 483 N | met |
 | TP3 | one drawing in two places: tension 8000.0 and 8000.0 N, shortening 0.024585 and 0.024575 mm | met |
 | TP4 | refused with the reason | met |
+
+## Added later
+
+Sizes of cells at faces of a part (`plans`), needed by the second run of demonstrator D3 (GP_G17).
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| TP5 | the blocks of TP1 with cells of 2 mm at one side of the lower one, glued by pressure: areas of the facets there; displacements against the closed form; a plan for a part that is not there, or for a bolt that is cut | at most those of cells of 2.6 mm; 1e-12 mm; refused | sizes are upper values; one strain everywhere |

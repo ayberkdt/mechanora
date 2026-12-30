@@ -115,6 +115,7 @@ def test_two_places_of_one_bolt() -> None:
     from toporlogy.cad.contacts import contact_candidates, pin_candidates
     from toporlogy.cad.kernel import occ
     from toporlogy.cad.model import cad_part
+    from toporlogy.workflow.meshing import SizeRule
     from toporlogy.workflow.touching_parts import touching_parts
     K = occ()
     plate = cad_part(cut(K, block(K, 80, 40, 10), *(rod(K, 4.4, 12, (x, 20, -1)) for x in (20, 60))), "plate")
@@ -140,8 +141,34 @@ def test_two_places_of_one_bolt() -> None:
         t.tighten("three", 1.0)
     with pytest.raises(ValueError, match="is a bolt already"):
         touching_parts(a, STEEL, 6.0, {}, {"one": pins["j/one"], "again": pins["j/one"]})
+    with pytest.raises(ValueError, match="cut as a bolt"):
+        touching_parts(a, STEEL, 6.0, {}, {"one": pins["j/one"]}, plans={"bolt": (SizeRule((0,), 1.0, "thread"),)})
     loose = touching_parts(a, STEEL, 8.0, {}, {"one": pins["j/one"]})
     assert "two halves" in loose.notes[-1]
+
+
+@cad_test
+def test_smaller_cells_at_faces() -> None:
+    """TP5"""
+    from toporlogy.cad.contacts import contact_candidates
+    from toporlogy.cad.kernel import occ
+    from toporlogy.cad.model import cad_part
+    from toporlogy.workflow.meshing import SizeRule
+    from toporlogy.workflow.touching_parts import touching_parts
+    K = occ()
+    low, high = cad_part(block(K, 20, 20, 10), "low"), cad_part(block(K, 20, 20, 8), "high")
+    a = assembly({"low": low, "high": high}, [("low", "low", (0, 0, 0)), ("high", "high", (0, 0, 10))])
+    found = contact_candidates(a, 0.1)
+    side = at(low, 0, 20.0) if any(abs(f.centre[0] - 20.0) < 1e-9 for f in low.faces) else at(low, 0, 10.0)
+    sizes = {"low": 7.0, "high": 5.0}
+    plain = touching_parts(a, SOFT, sizes, {"seam": found[0]}, friction=0.2)
+    fine = touching_parts(a, SOFT, sizes, {"seam": found[0]}, friction=0.2, plans={"low": (SizeRule((side,), 2.0, "looked at"),)})
+    area = [t.model.problem.facet_geometry(t.mesh.facet_sets[t.face("j/low", side)])[0].dS.sum(axis=1).max() for t in (plain, fine)]
+    assert area[1] < 0.5 * 2.6 ** 2 < area[0] and fine.meshes["high"].mesh.n_cells == plain.meshes["high"].mesh.n_cells
+    fine.model.fix(fine.face("j/low", at(low, 2, 0.0))).pressure(fine.face("j/high", at(high, 2, 8.0)), 30.0)
+    np.testing.assert_allclose(fine.model.solve().displacement()[:, 2], -30 * fine.mesh.points[:, 2] / 70e3, atol=1e-12)
+    with pytest.raises(ValueError, match="no part"):
+        touching_parts(a, SOFT, sizes, {}, plans={"middle": ()})
 
 
 @cad_test

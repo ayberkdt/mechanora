@@ -35,7 +35,7 @@ from toporlogy.cad.model import CadPart, cad_part
 from toporlogy.cad.pieces import cut_into_pieces
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import Elastic, ElasticModel, cut_open
-from toporlogy.workflow.meshing import PartMesh, mesh_part
+from toporlogy.workflow.meshing import PartMesh, SizeRule, mesh_part
 
 __all__ = ["TouchingParts", "touching_parts"]
 
@@ -130,9 +130,11 @@ def touching_parts(assembly: CadAssembly, materials: Elastic | Mapping[str, Elas
                    sizes: float | Mapping[str, float], touch: Mapping[str, ContactCandidate],
                    bolts: Mapping[str, PinCandidate] | None = None, friction: float | Mapping[str, float] = 0.0,
                    glued: Mapping[str, ContactCandidate] | None = None, found: Sequence[ContactCandidate] = (),
-                   element: str = "T10") -> TouchingParts:
+                   element: str = "T10", plans: Mapping[str, Sequence[SizeRule]] | None = None) -> TouchingParts:
     """The model of an assembly (notes of the module). ``materials`` and ``sizes`` for every part by its name;
-    ``friction`` for all contacts or by their names; ``found``: all candidates of the drawing, to tell what was left."""
+    ``friction`` for all contacts or by their names; ``found``: all candidates of the drawing, to tell what was left;
+    ``plans``: smaller cells at faces of a part, by its name (:func:`~toporlogy.workflow.meshing.mesh_part`), but not of
+    a bolt, whose faces are cut."""
     bolts, glued = dict(bolts or {}), dict(glued or {})
     if set(touch) & set(glued) or set(bolts) & (set(touch) | set(glued)):
         raise ValueError("a name is given twice")
@@ -140,6 +142,9 @@ def touching_parts(assembly: CadAssembly, materials: Elastic | Mapping[str, Elas
     lost = [k for k, v in mu.items() if v is None]
     if lost:
         raise ValueError(f"no friction for {', '.join(lost)}")
+    plans = dict(plans or {})
+    if set(plans) - set(assembly.parts):
+        raise ValueError(f"a plan for {', '.join(sorted(set(plans) - set(assembly.parts)))}, which is no part")
     cut_of: dict[str, tuple[str, PinCandidate]] = {}
     for name, p in bolts.items():
         if p.pin in cut_of:
@@ -158,10 +163,12 @@ def touching_parts(assembly: CadAssembly, materials: Elastic | Mapping[str, Elas
         mats[i.path] = mat
         bolt = cut_of.get(i.path)
         key = f"{n} (cut)" if bolt else n
+        if bolt and plans.get(n):
+            raise ValueError(f"{n!r} is cut as a bolt: a plan for its faces does not fit it")
         if bolt and n not in halves:
             halves[n] = _halves(part, bolt[1])
         if key not in meshes:
-            meshes[key] = mesh_part(halves[n][0] if bolt else part, float(size), element)
+            meshes[key] = mesh_part(halves[n][0] if bolt else part, float(size), element, plans.get(n, ()))
         placed.append(_placed(meshes[key], i.path, i.place, halves[n][1] if bolt else None,
                               (halves[n][2], bolt[0]) if bolt else None, part))
     unknown = set(cut_of) - set(mats)

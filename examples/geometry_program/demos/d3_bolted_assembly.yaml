@@ -17,8 +17,8 @@ part:
     uniform_material_law: {strength: 1.5, exponent: 0.087}      # sigma_f' = 1.5 R_m, b = -0.087 (Baeumel and Seeger 1990, from memory)
     bolt: {detail: 50.0, area: 58.0, minor: 8.16}        # MPa at 2e6 cycles with slope 3 (EN 1993-1-9, from memory); mm2 and mm of an M10 thread
 sizes:
-  full: {base: 12.0, angle: 9.0, bolt: 4.0, coarser: 1.4, calculix: 1}
-  reduced: {base: 20.0, angle: 16.0, bolt: 7.0, coarser: 1.2, calculix: 0}      # its contact takes a quarter of an hour
+  full: {base: 12.0, angle: 9.0, bolt: 4.0, rim: 4.0, corner: 3.0, coarser: 1.4, calculix: 1}      # rim: holes of the bolts; corner: its radius is 6
+  reduced: {base: 20.0, angle: 16.0, bolt: 7.0, rim: 6.0, corner: 6.0, coarser: 1.2, calculix: 0}      # its contact takes a quarter of an hour
 targets:
   - {id: C1, what: "mass of the assembly against the sum of its pieces by hand", value: mass, against: mass by hand, within: 1.0e-9, reason: "the drawing arrives, with one bolt in two places"}
   - {id: C2, what: "pairs of planes that touch", value: planes that touch, against: 5.0, within: 0.0, reason: "angle on base, two heads, two nuts"}
@@ -36,6 +36,7 @@ targets:
   - {id: C14, what: "life of the angle, pulled and let go", value: life of the angle, lower: 1.0e6, reason: "what the joint has to have"}
   - {id: C15, what: "life of the bolt from range of tension and bending on the area of the thread", value: life of the bolt, lower: 1.0e6, reason: "what the joint has to have"}
   - {id: C16, what: "stress range in the thread of the loose joint over that of the tight one", value: range loose over tight, lower: 2.0, reason: "a joint that opens hands the load to its bolts"}
+  - {id: C17, what: "amplitude that counts in the angle against cells of 1.4 times the size", value: amplitude that counts, against: "amplitude that counts, coarser", within: 0.10, reason: "the life goes with a high power of it; added after the first run"}
 assumed:
   - "Head, shank and nut are one piece; threads and washers are left out."
   - "Friction is Coulomb's with one number on all faces."

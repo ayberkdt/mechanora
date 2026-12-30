@@ -17,6 +17,7 @@ from cad_common import CLOSED, OTHER, CadDemonstrator, NotInstalled, by_freecad,
 from toporlogy.cad.assembly import CadAssembly
 from toporlogy.cad.contacts import ContactCandidate, PinCandidate, contact_candidates, pin_candidates
 from toporlogy.cad.files import read_cad
+from toporlogy.cad.model import CadPart
 from toporlogy.core.fatigue import LifeCurve
 from toporlogy.execution.calculix import read_tables
 from toporlogy.fem.mesh.files import side_numbers
@@ -24,6 +25,7 @@ from toporlogy.fem.mesh.life import LoadProgramme, part_life
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import Elastic, ElasticModel
 from toporlogy.fem.mesh.recovery import recover_stress
+from toporlogy.workflow.meshing import SizeRule
 from toporlogy.workflow.touching_parts import TouchingParts, touching_parts
 
 
@@ -52,8 +54,14 @@ def named(found: tuple[ContactCandidate, ...]) -> dict[str, ContactCandidate]:
 def model_of(P: dict[str, Any], a: CadAssembly, found: tuple[ContactCandidate, ...], pins: tuple[PinCandidate, ...],
              sizes: dict[str, float]) -> TouchingParts:
     mats = {k: Elastic(P[m]["E"], P[m]["nu"], rho=P[m]["rho"]) for k, m in (("base", "aluminium"), ("angle", "steel"), ("bolt", "steel"))}
-    t = touching_parts(a, mats, sizes, named(found), {f"screw {p.pin.rpartition('/')[2]}": p for p in pins}, P["friction"], found=found)
-    base, angle = a.parts["base"], a.parts["angle"]
+    base, angle, D = a.parts["base"], a.parts["angle"], P["drawing"]
+
+    def round_(part: CadPart, r: float) -> tuple[int, ...]:
+        return tuple(f.id for f in part.faces if f.kind == "cylinder" and abs((f.form.radius or 0.0) - r) < 1e-6)
+    rims = {k: (SizeRule(round_(q, D["bolt"]["hole"] / 2), sizes["rim"], "holes of the bolts"),) for k, q in (("base", base), ("angle", angle))}
+    corner = SizeRule(round_(angle, D["angle"]["corner"]), sizes["corner"], "the round corner, where the angle can crack")
+    t = touching_parts(a, mats, {k: sizes[k] for k in mats}, named(found), {f"screw {p.pin.rpartition('/')[2]}": p for p in pins}, P["friction"],
+                       found=found, plans={"base": rims["base"], "angle": (*rims["angle"], corner)})
     x = [f.centre[0] for f in base.faces]
     for i in (int(np.argmin(x)), int(np.argmax(x))):
         t.model.fix(t.face("joint/base", i))
@@ -141,6 +149,27 @@ def beside(d: CadDemonstrator, t: TouchingParts, s: Any, P: dict[str, Any], stat
     return out
 
 
+def angle_life(t: TouchingParts, s: Any, last: str, P: dict[str, Any], S: dict[str, Any]) -> tuple[Any, np.ndarray, np.ndarray]:
+    """(life of the angle that is pulled and let go, its stresses tightened and pulled (2, places, 6), the places). The edges
+    under the heads and in the holes are left out: one and a half cells of the holes beyond the heads."""
+    f, u, D = P["fatigue"], P["fatigue"]["uniform_material_law"], P["drawing"]
+    curve = LifeCurve.line(u["strength"] * f["ultimate"], 0.5, 1.0 / u["exponent"], (1e3, 1e9), mean="goodman", ultimate=f["ultimate"], source="estimated")
+    cells = t.mesh.region("joint/angle")
+    X = t.mesh.points[t.mesh.cells[cells]].mean(axis=1)
+    far = X[:, 2] > D["angle"]["foot_t"] / 2
+    for p in (-D["bolt"]["y"], D["bolt"]["y"]):
+        far &= np.hypot(X[:, 0] - D["bolt"]["x"], X[:, 1] - p) > D["bolt"]["head"] / 2 + 1.5 * S["rim"]
+    at = t.mesh.cells[cells[far]]
+    nodes, both = np.unique(at), []
+    for q in ("tighten", last):
+        full, count = np.zeros((t.mesh.n_nodes, 6)), np.zeros(t.mesh.n_nodes)
+        np.add.at(full, at.ravel(), recover_stress(s, q).cells[cells[far]].reshape(-1, 6))
+        np.add.at(count, at.ravel(), 1.0)
+        both.append(full[nodes] / count[nodes][:, None])
+    stress = np.stack(both)
+    return part_life(stress, LoadProgramme(("tight", "pulled"), ((1.0, np.eye(2)),)), curve), stress, t.mesh.points[nodes]
+
+
 def run(d: CadDemonstrator) -> None:
     P, S, D = d.part, d.size, d.part["drawing"]
     d.put("preload", P["preload"], "N", by="given")
@@ -164,7 +193,7 @@ def run(d: CadDemonstrator) -> None:
     combos = {f"pull {v:g}": {"tighten": 1.0, "pull": v} for v in P["shares"]}
     last, height = f"pull {P['shares'][-1]:g}", D["angle"]["height"]
     with d.stage("tightened and pulled"):
-        sizes = {k: S[k] for k in ("base", "angle", "bolt")}
+        sizes = {k: S[k] for k in ("base", "angle", "bolt", "rim", "corner")}
         t = model_of(P, a, found, pins, sizes)
         s = t.model.solve().combined(combos)
         one = next(iter(t.bolts))
@@ -192,6 +221,7 @@ def run(d: CadDemonstrator) -> None:
         r = q.model.solve().combined({last: combos[last]})
         d.put("cells, coarser", q.mesh.n_cells)
         d.put("rise coarser", r.bolt(one, last)["tension"] - r.bolt(one, "tighten")["tension"], "N")
+        d.put("amplitude that counts, coarser", angle_life(q, r, last, P, S)[0].cycles[0].equivalent, "MPa")
     with d.stage("tightened by feel"):
         w = model_of({**P, "preload": P["loose"]}, a, found, pins, {k: v * S["coarser"] for k, v in sizes.items()})
         w_ = w.model.solve().combined({last: combos[last]})
@@ -205,29 +235,11 @@ def run(d: CadDemonstrator) -> None:
         d.put("tension tightened in CalculiX", c["tension"][0][0], "N", by=OTHER)
         d.put("tension pulled in CalculiX", c["tension"][1][0], "N", by=OTHER)
     with d.stage("fatigue"):
-        f, u = P["fatigue"], P["fatigue"]["uniform_material_law"]
-        strength, k = u["strength"] * f["ultimate"], 1.0 / u["exponent"]
-        curve = LifeCurve.line(strength, 0.5, k, (1e3, 1e9), mean="goodman", ultimate=f["ultimate"], source="estimated")
-        cells = t.mesh.region("joint/angle")
-        far = np.ones(len(cells), bool)                                   # away from the edges under the heads and in the holes
-        X = t.mesh.points[t.mesh.cells[cells]].mean(axis=1)
-        for p in (-D["bolt"]["y"], D["bolt"]["y"]):
-            far &= np.hypot(X[:, 0] - D["bolt"]["x"], X[:, 1] - p) > D["bolt"]["head"] / 2 + 1.5 * S["angle"]
-        far &= X[:, 2] > D["angle"]["foot_t"] / 2
-        nodes = np.unique(t.mesh.cells[cells[far]])
-        stress = {}
-        for q in ("tighten", last):
-            v = recover_stress(s, q).cells[cells[far]]
-            full = np.zeros((t.mesh.n_nodes, 6))
-            count = np.zeros(t.mesh.n_nodes)
-            np.add.at(full, t.mesh.cells[cells[far]].ravel(), v.reshape(-1, 6))
-            np.add.at(count, t.mesh.cells[cells[far]].ravel(), 1.0)
-            stress[q] = full[nodes] / count[nodes][:, None]
-        both = np.stack([stress["tighten"], stress[last]])                                       # (states, places, 6)
-        life = part_life(both, LoadProgramme(("tight", "pulled"), ((1.0, np.eye(2)),)), curve)
+        f = P["fatigue"]
+        life, both, places = angle_life(t, s, last, P, S)
         d.put("life of the angle", life.life, "cycles")
         d.put("damage of the angle", float(life.damage[1]))
-        d.kept["place in the angle"] = t.mesh.points[nodes[life.place]].tolist()
+        d.kept["place in the angle"] = places[life.place].tolist()
         T = [np.array([[v[0], v[3], v[5]], [v[3], v[1], v[4]], [v[5], v[4], v[2]]]) for v in both[:, life.place]]
         w, Q = np.linalg.eigh(T[1] - T[0])
         n = Q[:, np.abs(w).argmax()]
