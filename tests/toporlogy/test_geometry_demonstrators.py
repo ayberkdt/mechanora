@@ -22,9 +22,10 @@ import cad_common  # noqa: E402
 MISSED: dict[tuple[str, str], str] = {
     ("d3_bolted_assembly", "C11"): "CalculiX is 3.2 um (6.5 %) apart at four nodes on the rims of the seats when the bolts are only tightened, 0.4 % under the pull"}
 """Targets of the full size that were missed, and why."""
-SEARCHED = 0.05
-"""Numbers behind an optimization follow rounding errors of other versions; the others are held to 1e-3."""
-ENDS = ("robust", "nominal", "price", "surface", "spread", "gain", "mass", "final", "factor", "designs", "rounds", "parts that", "probability", "form over")
+SEARCH = {**dict.fromkeys(("d1_satellite_bracket", "d2_composite_wing", "d4_stiffened_panel"), "thicker by one factor, as by hand"),
+          "d5_quiet_sandwich": "three thicknesses", "d7_topology": "densities", "d8_robust_clip": "the lightest clip, without and with tolerances"}
+"""The first stage of each that searches. What this stage and the later ones say comes out of a search: the last digit of a dimension gives
+another mesh, so the registration allows 5 % there; the numbers before are held to 1e-3."""
 
 
 def kept(name: str, size: str) -> dict[str, Any]:
@@ -91,17 +92,21 @@ def test_gd5_the_reduced_size_again(name: str, tmp_path: Path) -> None:
     script["run"](d)
     r = d.report()
     small = {t["value"] for t in d.frozen["targets"] if isinstance(t.get("upper"), float) and t["upper"] <= 0.01}
-    missed = []
+    stages = [s["stage"] for s in before["stages"]]
+    after = stages[stages.index(SEARCH[name]):] if name in SEARCH else []
+    missed, most = [], {False: (0.0, ""), True: (0.0, "")}
     for k, v in before["values"].items():
         if k in small:                                                 # an error is no number to compare; its verdict is, below
             continue
         if k not in r["values"]:
             assert any(s["left out"] for s in r["stages"]), k                                       # a program that is not here
             continue
-        a, b = v["value"], r["values"][k]["value"]
-        if abs(a - b) > (SEARCHED if k.startswith(ENDS) else 1e-3) * max(abs(a), abs(b), 1e-6):
+        a, b, late = v["value"], r["values"][k]["value"], v["stage"] in after
+        off = abs(a - b) / max(abs(a), abs(b), 1e-6)
+        most[late] = max(most[late], (off, k))
+        if off > (0.05 if late else 1e-3):
             missed.append(f"{k}: {a:.6g}, here {b:.6g}")
     verdicts = {t["id"]: t["verdict"] for t in before["targets"]}
     missed += [f"{t['id']} {verdicts[t['id']]}, here {t['verdict']}" for t in r["targets"] if t["verdict"] not in (verdicts[t["id"]], "NOT VERIFIED")]
-    print("GD5", name, missed)
+    print("GD5", name, "largest differences: before a search", most[False], "after it", most[True], "missed", missed)
     assert not missed, missed[:5]

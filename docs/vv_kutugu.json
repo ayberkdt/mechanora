@@ -3944,6 +3944,13 @@
    "backend": "freecad",
    "covers": "GP_G17: gösterimlerin çizimleri FreeCAD ister",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/_verification.py",
+   "site": "i.add_marker(pytest.mark.skip(reason=\"gmsh not installed\"))",
+   "backend": "gmsh",
+   "covers": "gmsh işaretli her test; kendi atlama satırı olmayanlar da (GP_G6b–c, GP_G7b–f, GP_G8b, GP_G11b, GP_G17c)",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }

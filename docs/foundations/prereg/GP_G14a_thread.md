@@ -61,3 +61,7 @@ Second run `docs/olcumler/GP_G14ab_ikinci_kosu.txt`: 18 passed, of both records 
 | DT5, DT6 | the key follows the code of the function and of every module that it imports, a worker and a table beside them, and nothing else; objects without a digest are errors |
 | DT7 | 30 of 30 damaged entries noticed and calculated again |
 | DT8, DT9, DT10 | dates and folders do not matter, bytes do; four processes in one store; foreign classes, functions and pickled arrays are refused |
+
+## Under another version of Python
+
+The files of this programme were run once more with Python 3.11 and NumPy 1.26. DT7 stopped there: it looked for the entry to damage by the name of its step, and the step `b` that every other turn changes leaves an entry of the same name. Which of the two came first depended on their keys, and these on the version (the compiled code of a function is part of them). So the damage could hit an entry that nobody reads any more, and the next turn of the test could not read its record. The store was right, the test was not. It damages the entry that the thread is going to read now; the limit is the same, and 30 of 30 are noticed under both versions.

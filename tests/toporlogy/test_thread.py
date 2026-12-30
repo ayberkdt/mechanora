@@ -286,8 +286,7 @@ def test_dt7_damage(tmp_path: Path) -> None:
     noticed = 0
     for k in range(30):
         t = build()
-        entries = sorted((p.parent for p in tmp_path.glob("??/*/record.json")), key=lambda q: json.loads((q / "record.json").read_text())["step"])
-        at = entries[k % 2]
+        at = t.store._at(t._known()[1]["ab"[k % 2]])                                              # there may be an older one of the same step
         files = sorted(at.iterdir())
         f = files[int(rng.integers(0, len(files)))]
         b = bytearray(f.read_bytes())

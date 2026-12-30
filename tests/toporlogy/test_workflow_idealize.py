@@ -92,6 +92,7 @@ def test_im5_the_rounds_before() -> None:
 
 
 @cad_test
+@pytest.mark.gmsh
 def test_im6_the_choice() -> None:
     from _cad_samples import box, cut
 

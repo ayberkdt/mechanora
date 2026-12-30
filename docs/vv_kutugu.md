@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Bir xfail ancak karşılaştırmasında ya da işaretinde adı yazılı istisnayla kalabilir: başka nedenle bozulan test kayıtlı bir kaçan sınır değil, kalmış bir testtir. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 311 strict xfail (53 tanesi yavaş pakette), 118 atlama noktası.
+Toplam 311 strict xfail (53 tanesi yavaş pakette), 119 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -444,3 +444,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | _cad_samples.py | `meshed_by_gmsh = [pytest.mark.gmsh, pytest.mark.skipif(importlib.util.find_spec("gmsh") is None, reason="gmsh not installed")]` | gmsh | GP_G11b, GP_G14b: CAD parçasının ağıyla çalışan dosyalar | NOT VERIFIED |
 | _cad_samples.py | `pytest.importorskip(p, reason=f"{p} not installed")` | gmsh / ngsolve / OCP | geometri programının ağ kuran ve başka programla karşılaştıran testleri (GP_G7f, GP_G10c–d, GP_G11c, GP_G12a, GP_G15b, GP_G17a–d) | NOT VERIFIED |
 | test_geometry_demonstrators.py | `pytest.skip(f"the drawings need FreeCAD: {e}")` | freecad | GP_G17: gösterimlerin çizimleri FreeCAD ister | NOT VERIFIED |
+| _verification.py | `i.add_marker(pytest.mark.skip(reason="gmsh not installed"))` | gmsh | gmsh işaretli her test; kendi atlama satırı olmayanlar da (GP_G6b–c, GP_G7b–f, GP_G8b, GP_G11b, GP_G17c) | NOT VERIFIED |
