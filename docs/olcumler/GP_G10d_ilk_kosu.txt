@@ -1,0 +1,133 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venvfull/bin/python
+hypothesis profile 'default'
+toporlogy git d24245c2d9098b1fa4c494f7cba1dcb79944a2da | python 3.13.18 | numpy 2.5.3 | scipy 1.17.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh 5.0.0, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve 6.2.2608, PanelAero 2025.8, ykn 0.0.1.dev0, cadquery-ocp-novtk 8.0.1.2.0 | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: ykn-0.0.1.dev0, platformdirs-4.16.0, timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 25 items
+
+tests/toporlogy/test_reshape.py::test_mj1_the_motion_is_a_derivative MJ1 predicted -0.1675355652232098 got -0.1800873116181183 of 9.19973419373669
+PASSED
+tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[cantilever] MJ2 cantilever against patches of 2 mm -0.003595774925659656 against the triangles of the field -0.04271746405800847
+FAILED
+tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[bridge] MJ2 bridge against patches of 2 mm -0.0012970775840138726 against the triangles of the field -0.02843120306128699
+PASSED
+tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[bracket] MJ2 bracket against patches of 2 mm 0.22136459569870204 against the triangles of the field 0.5026791804866559
+FAILED
+tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[stool] MJ2 stool against patches of 2 mm -0.0017579868650325903 against the triangles of the field -0.0440192282241767
+FAILED
+tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[crank] MJ2 crank against patches of 2 mm 0.011471778572389901 against the triangles of the field 0.004605153084167091
+PASSED
+tests/toporlogy/test_reshape.py::test_mj3_the_correction_by_two_programs[cantilever] MJ3 cantilever ours 0.8511933733348066 Netgen and NGSolve 0.8514780525453041 volume 0.00018400073204993816
+PASSED
+tests/toporlogy/test_reshape.py::test_mj3_the_correction_by_two_programs[bridge] MJ3 bridge ours 0.9075603625089368 Netgen and NGSolve 0.9051450292459293 volume 5.550519630803663e-05
+PASSED
+tests/toporlogy/test_reshape.py::test_mj3_the_correction_by_two_programs[bracket] MJ3 bracket ours 0.25165872009640317 Netgen and NGSolve 0.25003331453227917 volume 0.00015391754951621373
+PASSED
+tests/toporlogy/test_reshape.py::test_mj3_the_correction_by_two_programs[stool] MJ3 stool ours 0.8052981898034219 Netgen and NGSolve 0.8056633120115144 volume 0.00027619049598137657
+PASSED
+tests/toporlogy/test_reshape.py::test_mj3_the_correction_by_two_programs[crank] MJ3 crank ours 0.8765494635595623 Netgen and NGSolve 0.8770595403192819 volume -0.000196888519603311
+PASSED
+tests/toporlogy/test_reshape.py::test_mj4_frequency_by_two_programs[cantilever] MJ4 cantilever without frequency 1938.953900538764 1940.2001575333863 stress {'tip': 75.61520413573942} buckling {'tip': 272.8636427636717}
+MJ4 cantilever with frequency 1947.5843984156243 1947.6963103321218 stress {'tip': 44.001055203901366} buckling {'tip': 289.57704328506674}
+PASSED
+tests/toporlogy/test_reshape.py::test_mj4_frequency_by_two_programs[bridge] MJ4 bridge without frequency 6789.598414027372 6782.552583153215 stress {'deck': 18.479048637844883, 'side': 14.726313298725524} buckling {'deck': 751.7000678912974, 'side': 2837.675122858488}
+MJ4 bridge with frequency 7501.0205012885735 7510.210758043464 stress {'deck': 18.352352829823023, 'side': 13.195873590719756} buckling {'deck': 1053.930266451545, 'side': 3575.2663201710407}
+PASSED
+tests/toporlogy/test_reshape.py::test_mj4_frequency_by_two_programs[bracket] MJ4 bracket without frequency 48014.103586625315 47764.04228690322 stress {'pull': 12.146737533664092, 'side': 5.30685227372852} buckling {'pull': 1636.3480307901796, 'side': 4118.991217698952}
+MJ4 bracket with frequency 46463.587005979825 46596.440592172374 stress {'pull': 3.764172006097546, 'side': 2.5825473561924306} buckling {'pull': 2095.4872276811825, 'side': 5003.613763187959}
+PASSED
+tests/toporlogy/test_reshape.py::test_mj4_frequency_by_two_programs[stool] MJ4 stool without frequency 4453.8124580560125 4465.685890071703 stress {'down': 52.97847697271728, 'turn': 48.95841262700135} buckling {'down': 382.3045106681003, 'turn': 485.48065677888115}
+MJ4 stool with frequency 5473.697625206722 5485.011211938537 stress {'down': 36.45975558436608, 'turn': 35.278458673310126} buckling {'down': 528.0354377673194, 'turn': 766.6929722147078}
+PASSED
+tests/toporlogy/test_reshape.py::test_mj4_frequency_by_two_programs[crank] MJ4 crank without frequency 1828.437916169889 1830.0211855231844 stress {'lift': 28.319513635649766, 'push': 25.807592310228674} buckling {'lift': 199.36053383252872, 'push': 2337.3025671356286}
+MJ4 crank with frequency 1915.8541824148128 1916.3652260403735 stress {'lift': 23.139307814715465, 'push': 24.413979079906994} buckling {'lift': 180.2281299320428, 'push': 2229.963852472166}
+PASSED
+tests/toporlogy/test_reshape.py::test_mj5_protected_faces_stay[cantilever] PASSED
+tests/toporlogy/test_reshape.py::test_mj5_protected_faces_stay[bridge] PASSED
+tests/toporlogy/test_reshape.py::test_mj5_protected_faces_stay[bracket] PASSED
+tests/toporlogy/test_reshape.py::test_mj5_protected_faces_stay[stool] PASSED
+tests/toporlogy/test_reshape.py::test_mj5_protected_faces_stay[crank] PASSED
+tests/toporlogy/test_reshape.py::test_mj6_cost_in_patches[cantilever] MJ6 cantilever 4.0 608 patches 329 faces, loss 0.0017897205033572394
+MJ6 cantilever 3.0 1506 patches 560 faces, loss -0.003595774925659656
+PASSED
+tests/toporlogy/test_reshape.py::test_mj6_cost_in_patches[crank] MJ6 crank 4.0 506 patches 346 faces, loss 0.004024620775889831
+MJ6 crank 3.0 1020 patches 477 faces, loss 0.011471778572389901
+PASSED
+tests/toporlogy/test_reshape.py::test_mj3_again_from_the_start MJ3 again [9.19973419373669, 8.634860226614574, 8.34970562917963] {'push': 4.166908320318131, 'lift': 5.027264859993958} {'push': 3.940682418414871, 'lift': 4.407821947874236}
+PASSED
+tests/toporlogy/test_reshape.py::test_mj_duties_are_checked PASSED
+
+=================================== FAILURES ===================================
+____________________ test_mj2_what_patches_cost[cantilever] ____________________
+
+name = 'cantilever'
+
+    @pytest.mark.parametrize("name", NAMES)
+    def test_mj2_what_patches_cost(name: str) -> None:
+        s = stored(name)
+        a, b, f = s["without"]["here"], s["patches"]["2.0"], s["field"]
+        fine = a["total"] * a["volume"] / (b["total"] * b["volume"]) - 1.0
+        field = a["total"] * a["volume"] / (f["total"] * f["volume"]) - 1.0
+        print("MJ2", name, "against patches of 2 mm", fine, "against the triangles of the field", field)
+>       assert abs(fine) < 0.02 and abs(field) < 0.04
+E       assert (0.003595774925659656 < 0.02 and 0.04271746405800847 < 0.04)
+E        +  where 0.003595774925659656 = abs(-0.003595774925659656)
+E        +  and   0.04271746405800847 = abs(-0.04271746405800847)
+
+tests/toporlogy/test_reshape.py:51: AssertionError
+_____________________ test_mj2_what_patches_cost[bracket] ______________________
+
+name = 'bracket'
+
+    @pytest.mark.parametrize("name", NAMES)
+    def test_mj2_what_patches_cost(name: str) -> None:
+        s = stored(name)
+        a, b, f = s["without"]["here"], s["patches"]["2.0"], s["field"]
+        fine = a["total"] * a["volume"] / (b["total"] * b["volume"]) - 1.0
+        field = a["total"] * a["volume"] / (f["total"] * f["volume"]) - 1.0
+        print("MJ2", name, "against patches of 2 mm", fine, "against the triangles of the field", field)
+>       assert abs(fine) < 0.02 and abs(field) < 0.04
+E       assert (0.22136459569870204 < 0.02)
+E        +  where 0.22136459569870204 = abs(0.22136459569870204)
+
+tests/toporlogy/test_reshape.py:51: AssertionError
+______________________ test_mj2_what_patches_cost[stool] _______________________
+
+name = 'stool'
+
+    @pytest.mark.parametrize("name", NAMES)
+    def test_mj2_what_patches_cost(name: str) -> None:
+        s = stored(name)
+        a, b, f = s["without"]["here"], s["patches"]["2.0"], s["field"]
+        fine = a["total"] * a["volume"] / (b["total"] * b["volume"]) - 1.0
+        field = a["total"] * a["volume"] / (f["total"] * f["volume"]) - 1.0
+        print("MJ2", name, "against patches of 2 mm", fine, "against the triangles of the field", field)
+>       assert abs(fine) < 0.02 and abs(field) < 0.04
+E       assert (0.0017579868650325903 < 0.02 and 0.0440192282241767 < 0.04)
+E        +  where 0.0017579868650325903 = abs(-0.0017579868650325903)
+E        +  and   0.0440192282241767 = abs(-0.0440192282241767)
+
+tests/toporlogy/test_reshape.py:51: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      2 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[cantilever]
+FAILED tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[bracket]
+FAILED tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[stool] - a...
+=================== 3 failed, 22 passed in 587.46s (0:09:47) ===================
