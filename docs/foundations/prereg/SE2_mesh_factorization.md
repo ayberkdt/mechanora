@@ -101,3 +101,7 @@ the same code. Factor 0.82 GB, largest working set 0.92 GB.
 **Limits.** Row exchanges stay inside a block, so an indefinite or unsymmetric matrix can need the step down to SuperLU, which then costs
 what it cost before. Fronts are held in memory; nothing is written to disk. PARDISO was not loaded on this machine: that an
 `"spd"` system stays with it is code reading, NOT VERIFIED.
+
+## Found later: an entry that cancels on one side
+
+30 December 2026, with NumPy 1.26 and SciPy 1.12: `modes_under` of a small assembly stopped with "the matrix is declared 'symmetric_indefinite' but the largest |A - A^T| is inf of the largest entry". The reduction Tᵀ K T of SciPy does not store an entry that cancels to zero exactly, and at three places the mirror had kept 1.8e-12, which is 1.6e-19 of the largest entry. So the pattern was not symmetric although the matrix is. Newer versions sum in another order and did not show it on this model; nothing prevents them from it on another one. A place of which only one side is stored counts as a zero on the other now, and the difference of the two is judged by the limit that is there for all entries. FA6b in the tests: 1e-19 of the largest entry on one side is taken, 1e-3 is refused, by both kinds of declared symmetry. Matrices whose pattern is symmetric take the same way as before, bit by bit.

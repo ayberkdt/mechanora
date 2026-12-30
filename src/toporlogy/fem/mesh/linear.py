@@ -21,7 +21,9 @@ step down is recorded with its reason in ``report`` (:class:`~toporlogy.solvers.
 system stays with PARDISO where that is loaded.
 
 A matrix that is declared symmetric is checked to be so on every path, since the solvers of such a system read one
-triangle only (:func:`asymmetry_probe`, ``docs/foundations/prereg/SE9_pardiso.md``).
+triangle only (:func:`asymmetry_probe`, ``docs/foundations/prereg/SE9_pardiso.md``). Sums and products of sparse
+matrices do not store an entry that cancels to zero, and its mirror may have kept a rounding error; such a place counts
+as a zero and not as a matrix of another structure.
 """
 from __future__ import annotations
 
@@ -76,6 +78,15 @@ def asymmetry_probe(A: sp.csr_matrix) -> float:
     return abs(float(v @ (A @ w)) - float(w @ (A @ v))) / size if size > 0.0 else 0.0
 
 
+def _with_mirrors(A: sp.csr_matrix) -> sp.csr_matrix:
+    """A with a stored zero wherever only the mirror of an entry is stored."""
+    i, j = np.repeat(np.arange(A.shape[0], dtype=A.indices.dtype), np.diff(A.indptr)), A.indices
+    both = (np.concatenate([i, j]), np.concatenate([j, i]))
+    B = sp.csr_matrix((np.concatenate([A.data, np.zeros(A.nnz)]), both), shape=A.shape)
+    B.sort_indices()
+    return B
+
+
 class Factorization:
     """Direct factorisation of a square sparse matrix A (full storage) of a declared structure.
 
@@ -127,6 +138,9 @@ class Factorization:
         t0 = time.perf_counter()
         before = order.n_analyses
         p = order.pattern(A, unknowns)
+        if not p.symmetric and self.structure != "general":
+            A = self.A = _with_mirrors(A)
+            p = order.pattern(A, unknowns)
         rep = self.report = FactorReport(self.n, int(A.nnz), "", "nested dissection", asymmetry=p.asymmetry(A.data),
                                          reused=order.n_analyses == before)
         assert rep.asymmetry is not None
