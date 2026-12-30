@@ -1,0 +1,495 @@
+{
+ "name": "d8_robust_clip",
+ "title": "D8. A spring clip that has to hold but not too hard: tolerances, large deflections, reliability, robust sizes, FreeCAD, NGSolve",
+ "reduced": true,
+ "digest": "63e8f20cf18c5a1f",
+ "made with": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.17.1"
+ },
+ "targets": [
+  {
+   "id": "R1",
+   "what": "volume of the document as drawn against the sum of its pieces by hand",
+   "reason": "the drawing arrives",
+   "value": 3038.148735474047,
+   "unit": "mm3",
+   "beside": 3038.1487354740475,
+   "by": "closed form",
+   "off": -1.1102230246251565e-16,
+   "limit": "within 1e-09",
+   "verdict": "PASS"
+  },
+  {
+   "id": "R2",
+   "what": "force of the drawn clip on a finer mesh",
+   "reason": "convergence",
+   "value": 41.8904158780605,
+   "unit": "N",
+   "beside": 41.5073282353504,
+   "by": "this library",
+   "off": 0.009229397771351566,
+   "limit": "within 0.01",
+   "verdict": "PASS"
+  },
+  {
+   "id": "R3",
+   "what": "force and stress of parts that the fitted surface has not seen, largest error",
+   "reason": "leave one part out; a third of the smallest distance to a limit",
+   "value": 0.02648627093477629,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.03",
+   "verdict": "PASS"
+  },
+  {
+   "id": "R4",
+   "what": "share of parts at the optimum without tolerances that miss a limit, among parts drawn and calculated one by one",
+   "reason": "an optimum lies on its limits",
+   "value": 0.25,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at least 0.3",
+   "verdict": "FAIL"
+  },
+  {
+   "id": "R5",
+   "what": "probability that a part of the robust design misses a limit, upper end of the interval, by the fitted surface",
+   "reason": "three limits with 3 standard deviations each: 3 x 1.35e-3, and a tenth for the curvature",
+   "value": 0.0021322603742262324,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.0045",
+   "verdict": "PASS"
+  },
+  {
+   "id": "R6",
+   "what": "parts of the robust design that miss a limit, among those drawn and calculated one by one",
+   "reason": "none is expected in so few",
+   "value": 0.0,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0",
+   "verdict": "PASS"
+  },
+  {
+   "id": "R7",
+   "what": "spread of the force among these parts against the fitted surface",
+   "reason": "the scatter of a standard deviation from few draws",
+   "value": 1.6462822219519049,
+   "unit": "N",
+   "beside": 1.489093344412157,
+   "by": "this library",
+   "off": 0.10556012363469436,
+   "limit": "within 0.5",
+   "verdict": "PASS"
+  },
+  {
+   "id": "R8",
+   "what": "mass of the robust clip over that of the optimum without tolerances",
+   "reason": "what safety may cost",
+   "value": 1.0172001705706881,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1.5",
+   "verdict": "PASS"
+  },
+  {
+   "id": "R9",
+   "what": "force of the robust clip in Netgen and NGSolve, large deflections written out there again, against ours",
+   "reason": "another mesh and another program",
+   "value": 35.77368878620386,
+   "unit": "N",
+   "beside": 36.077883907067225,
+   "by": "this library",
+   "off": -0.008431623141948563,
+   "limit": "within 0.015",
+   "verdict": "PASS"
+  },
+  {
+   "id": "R10",
+   "what": "volume of the document that FreeCAD saved with the final sizes over that of the part that was judged",
+   "reason": "the design returns to where it came from",
+   "value": 2818.7376871782303,
+   "unit": "mm3",
+   "beside": 2818.7376871782303,
+   "by": "this library",
+   "off": 0.0,
+   "limit": "within 1e-09",
+   "verdict": "PASS"
+  },
+  {
+   "id": "R11",
+   "what": "spread of the force from the form of the faces over that from the sizes",
+   "reason": "the drawing's tolerances have to be the ones that count, or the wrong things are controlled",
+   "value": 0.40248403951414263,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1",
+   "verdict": "PASS"
+  }
+ ],
+ "values": {
+  "volume": {
+   "value": 3038.148735474047,
+   "unit": "mm3",
+   "by": "this library",
+   "stage": "the document, drawn by FreeCAD",
+   "error": null
+  },
+  "volume by hand": {
+   "value": 3038.1487354740475,
+   "unit": "mm3",
+   "by": "closed form",
+   "stage": "the document, drawn by FreeCAD",
+   "error": null
+  },
+  "force": {
+   "value": 41.8904158780605,
+   "unit": "N",
+   "by": "this library",
+   "stage": "the drawn clip is mounted",
+   "error": null
+  },
+  "stress": {
+   "value": 508.4472744149147,
+   "unit": "MPa",
+   "by": "this library",
+   "stage": "the drawn clip is mounted",
+   "error": null
+  },
+  "force of the linear theory": {
+   "value": 40.739240156056724,
+   "unit": "N",
+   "by": "this library",
+   "stage": "the drawn clip is mounted",
+   "error": null
+  },
+  "force finer": {
+   "value": 41.5073282353504,
+   "unit": "N",
+   "by": "this library",
+   "stage": "the drawn clip is mounted",
+   "error": null
+  },
+  "surface error": {
+   "value": 0.02648627093477629,
+   "unit": "",
+   "by": "this library",
+   "stage": "clips all over the range",
+   "error": null
+  },
+  "thick, nominal": {
+   "value": 1.2775453395930363,
+   "unit": "mm",
+   "by": "this library",
+   "stage": "the lightest clip, without and with tolerances",
+   "error": null
+  },
+  "width, nominal": {
+   "value": 9.0,
+   "unit": "mm",
+   "by": "this library",
+   "stage": "the lightest clip, without and with tolerances",
+   "error": null
+  },
+  "thick, robust": {
+   "value": 1.3306247324409812,
+   "unit": "mm",
+   "by": "this library",
+   "stage": "the lightest clip, without and with tolerances",
+   "error": null
+  },
+  "width, robust": {
+   "value": 9.000000000000004,
+   "unit": "mm",
+   "by": "this library",
+   "stage": "the lightest clip, without and with tolerances",
+   "error": null
+  },
+  "price": {
+   "value": 1.0172001705706881,
+   "unit": "",
+   "by": "this library",
+   "stage": "the lightest clip, without and with tolerances",
+   "error": null
+  },
+  "nominal probability": {
+   "value": 0.5034137688490495,
+   "unit": "",
+   "by": "this library",
+   "stage": "the lightest clip, without and with tolerances",
+   "error": null
+  },
+  "robust probability": {
+   "value": 0.0021322603742262324,
+   "unit": "",
+   "by": "this library",
+   "stage": "the lightest clip, without and with tolerances",
+   "error": null
+  },
+  "nominal missed": {
+   "value": 0.25,
+   "unit": "",
+   "by": "this library",
+   "stage": "parts drawn from the tolerances, one by one",
+   "error": null
+  },
+  "robust missed": {
+   "value": 0.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "parts drawn from the tolerances, one by one",
+   "error": null
+  },
+  "spread drawn": {
+   "value": 1.6462822219519049,
+   "unit": "N",
+   "by": "this library",
+   "stage": "parts drawn from the tolerances, one by one",
+   "error": null
+  },
+  "spread fitted": {
+   "value": 1.489093344412157,
+   "unit": "N",
+   "by": "this library",
+   "stage": "parts drawn from the tolerances, one by one",
+   "error": null
+  },
+  "final volume": {
+   "value": 2818.7376871782303,
+   "unit": "mm3",
+   "by": "this library",
+   "stage": "the robust clip, back in FreeCAD",
+   "error": null
+  },
+  "saved volume": {
+   "value": 2818.7376871782303,
+   "unit": "mm3",
+   "by": "another program",
+   "stage": "the robust clip, back in FreeCAD",
+   "error": null
+  },
+  "mass": {
+   "value": 23.39552280357931,
+   "unit": "g",
+   "by": "this library",
+   "stage": "the robust clip, back in FreeCAD",
+   "error": null
+  },
+  "force of the robust clip": {
+   "value": 36.077883907067225,
+   "unit": "N",
+   "by": "this library",
+   "stage": "the robust clip, back in FreeCAD",
+   "error": null
+  },
+  "stress of the robust clip": {
+   "value": 549.4168320667486,
+   "unit": "MPa",
+   "by": "this library",
+   "stage": "the robust clip, back in FreeCAD",
+   "error": null
+  },
+  "spread from the form": {
+   "value": 0.5993363044726294,
+   "unit": "N",
+   "by": "this library",
+   "stage": "faces that are not flat",
+   "error": null
+  },
+  "form over sizes": {
+   "value": 0.40248403951414263,
+   "unit": "",
+   "by": "this library",
+   "stage": "faces that are not flat",
+   "error": null
+  },
+  "force by others": {
+   "value": 35.77368878620386,
+   "unit": "N",
+   "by": "another program",
+   "stage": "Netgen and NGSolve on the robust STEP file",
+   "error": null
+  }
+ },
+ "stages": [
+  {
+   "stage": "the document, drawn by FreeCAD",
+   "seconds": 1.4,
+   "left out": ""
+  },
+  {
+   "stage": "the drawn clip is mounted",
+   "seconds": 20.9,
+   "left out": ""
+  },
+  {
+   "stage": "clips all over the range",
+   "seconds": 180.7,
+   "left out": ""
+  },
+  {
+   "stage": "the lightest clip, without and with tolerances",
+   "seconds": 38.8,
+   "left out": ""
+  },
+  {
+   "stage": "parts drawn from the tolerances, one by one",
+   "seconds": 66.4,
+   "left out": ""
+  },
+  {
+   "stage": "the robust clip, back in FreeCAD",
+   "seconds": 8.5,
+   "left out": ""
+  },
+  {
+   "stage": "faces that are not flat",
+   "seconds": 15.6,
+   "left out": ""
+  },
+  {
+   "stage": "Netgen and NGSolve on the robust STEP file",
+   "seconds": 5.8,
+   "left out": ""
+  }
+ ],
+ "assumed": [
+  "Sizes are normal, centred on the drawing, with the tolerance at three standard deviations, and independent of each other.",
+  "The alloy is elastic with a Saint Venant-Kirchhoff law; the force at the tip keeps its direction.",
+  "The pad does not move at all. The hook is a force on the end face."
+ ],
+ "open": [
+  "Scatter of the modulus, relaxation, fatigue, contact at the hook, friction.",
+  "A shop's real distribution: the probability is one of this model. No clip was measured."
+ ],
+ "verdict": "FAIL",
+ "files": {
+  "clip.FCStd": "375f12cabeb9d6fb",
+  "first.step": "8225d039aacf4731",
+  "clip_robust.FCStd": "d98f09e17737be75",
+  "robust.step": "61b44a0b277fda5e"
+ },
+ "kept": {
+  "nominal probability, interval": [
+   0.49902619578723667,
+   0.50122,
+   0.5034137688490495
+  ],
+  "robust probability, interval": [
+   0.001742402001202489,
+   0.00193,
+   0.0021322603742262324
+  ],
+  "nominal drawn": {
+   "sizes": [
+    [
+     1.2383435849601725,
+     8.980715901513781,
+     54.81587381673989,
+     7.999300564301278
+    ],
+    [
+     1.2754039829835269,
+     9.035898006634596,
+     54.92944040701872,
+     8.041059120385734
+    ],
+    [
+     1.2800926790780731,
+     8.911006885955127,
+     54.691137987464835,
+     7.9601781606961906
+    ],
+    [
+     1.2985197039738836,
+     8.874809243730049,
+     55.23381824675931,
+     8.08765562599963
+    ]
+   ],
+   "force and stress": [
+    [
+     29.58695586784948,
+     517.4402531904502
+    ],
+    [
+     32.410767250367606,
+     534.4109404287254
+    ],
+    [
+     32.30667770967718,
+     534.9381562557655
+    ],
+    [
+     32.984821738545165,
+     540.0139022511092
+    ]
+   ]
+  },
+  "robust drawn": {
+   "sizes": [
+    [
+     1.2914229778081174,
+     8.980715901513785,
+     54.81587381673989,
+     7.999300564301278
+    ],
+    [
+     1.3284833758314718,
+     9.0358980066346,
+     54.92944040701872,
+     8.041059120385734
+    ],
+    [
+     1.333172071926018,
+     8.91100688595513,
+     54.691137987464835,
+     7.9601781606961906
+    ],
+    [
+     1.3515990968218285,
+     8.874809243730052,
+     55.23381824675931,
+     8.08765562599963
+    ]
+   ],
+   "force and stress": [
+    [
+     33.368936159766484,
+     539.3888498290645
+    ],
+    [
+     36.462570202810525,
+     555.8136394902979
+    ],
+    [
+     36.30582332903157,
+     553.8211896167828
+    ],
+    [
+     37.03531157159986,
+     561.7713022239604
+    ]
+   ]
+  }
+ },
+ "machine": {
+  "cores": 2,
+  "threads": "1"
+ }
+}

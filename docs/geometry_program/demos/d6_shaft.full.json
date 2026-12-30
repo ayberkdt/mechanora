@@ -1,0 +1,467 @@
+{
+ "name": "d6_shaft",
+ "title": "D6. Rotor of a small turbopump: axis and sections from CAD, beams and solid, whirl, heat, critical speed",
+ "reduced": false,
+ "digest": "0cbd9b60a9d6c9b6",
+ "made with": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.17.1"
+ },
+ "targets": [
+  {
+   "id": "S1",
+   "what": "axis found in the STEP file: largest distance from the drawn one",
+   "reason": "a body of revolution has its centroids on the axis",
+   "value": 2.1326599673585105e-14,
+   "unit": "mm",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1e-06",
+   "verdict": "PASS"
+  },
+  {
+   "id": "S2",
+   "what": "sections found: largest error of area, moment of inertia and torsion constant of the four diameters",
+   "reason": "sections are meshed; rings have closed forms",
+   "value": 1.6316791781822992e-05,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.002",
+   "verdict": "PASS"
+  },
+  {
+   "id": "S3",
+   "what": "volume of the beams over that of the part",
+   "reason": "steps lie on stations",
+   "value": 0.9999971465874756,
+   "unit": "",
+   "beside": 1.0,
+   "by": "closed form",
+   "off": -2.853412524372878e-06,
+   "limit": "within 0.001",
+   "verdict": "PASS"
+  },
+  {
+   "id": "S4",
+   "what": "first critical speed: beams against the solid",
+   "reason": "beams do not know the root of the disc and the shoulders",
+   "value": 1759.5063931891489,
+   "unit": "rad/s",
+   "beside": 1703.4167520450555,
+   "by": "this library",
+   "off": 0.032927726627529186,
+   "limit": "within 0.04",
+   "verdict": "PASS"
+  },
+  {
+   "id": "S5",
+   "what": "first critical speed: solid on a coarser mesh",
+   "reason": "convergence",
+   "value": 1703.4167520450555,
+   "unit": "rad/s",
+   "beside": 1704.7259630430633,
+   "by": "this library",
+   "off": -0.0007679891234076974,
+   "limit": "within 0.01",
+   "verdict": "PASS"
+  },
+  {
+   "id": "S6",
+   "what": "forward and backward whirl at the running speed: beams against the solid, larger error",
+   "reason": "as S4, with the gyroscope",
+   "value": 0.032796697015689436,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.04",
+   "verdict": "PASS"
+  },
+  {
+   "id": "S7",
+   "what": "whirl at the running speed in CalculiX: largest difference of the first two",
+   "reason": "the same mesh, its own integration and its own bearings",
+   "value": 0.001417960767291504,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.01",
+   "verdict": "PASS"
+  },
+  {
+   "id": "S8",
+   "what": "first bending frequency of the free rotor: beams and solid joined against the solid",
+   "reason": "the disc is solid in both",
+   "value": 929.2990487171854,
+   "unit": "Hz",
+   "beside": 930.0878134218545,
+   "by": "this library",
+   "off": -0.0008480540152087102,
+   "limit": "within 0.02",
+   "verdict": "PASS"
+  },
+  {
+   "id": "S9",
+   "what": "unknowns of the joined model over those of the solid one",
+   "reason": "otherwise it is not worth it",
+   "value": 0.6398258977149075,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.85",
+   "verdict": "PASS"
+  },
+  {
+   "id": "S10",
+   "what": "hottest place of the shaft beside the disc against heat that flows along two bars",
+   "reason": "the shoulders spread the flow",
+   "value": 183.12245122215447,
+   "unit": "K",
+   "beside": 182.4305671804334,
+   "by": "closed form",
+   "off": 0.0037925883387555093,
+   "limit": "within 0.1",
+   "verdict": "PASS"
+  },
+  {
+   "id": "S11",
+   "what": "heat that enters less heat that leaves, share",
+   "reason": "one linear system",
+   "value": 7.941708070097178e-14,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1e-08",
+   "verdict": "PASS"
+  },
+  {
+   "id": "S12",
+   "what": "critical speed warm over cold against the first-order change of the strain energy",
+   "reason": "the change is a few per cent",
+   "value": 0.9774561992636267,
+   "unit": "",
+   "beside": 0.9781012945909499,
+   "by": "closed form",
+   "off": -0.0006595383636548435,
+   "limit": "within 0.005",
+   "verdict": "PASS"
+  },
+  {
+   "id": "S13",
+   "what": "critical speed cold over the running speed",
+   "reason": "what the design has to have",
+   "value": 1.4812319583000484,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at least 1.2",
+   "verdict": "PASS"
+  },
+  {
+   "id": "S14",
+   "what": "critical speed warm over the running speed",
+   "reason": "what the design has to have",
+   "value": 1.4478393601877841,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at least 1.2",
+   "verdict": "PASS"
+  },
+  {
+   "id": "S15",
+   "what": "von Mises stress under spin and heat over the yield stress",
+   "reason": "a factor of 1.5",
+   "value": 0.14452709733355992,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.6667",
+   "verdict": "PASS"
+  },
+  {
+   "id": "S16",
+   "what": "stress under spin and heat: this mesh and the coarser one",
+   "reason": "convergence at the bore of the disc",
+   "value": 0.14452709733355992,
+   "unit": "",
+   "beside": 0.14975503673506785,
+   "by": "this library",
+   "off": -0.03490994036318584,
+   "limit": "within 0.1",
+   "verdict": "PASS"
+  }
+ ],
+ "values": {
+  "faces": {
+   "value": 20.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "drawing",
+   "error": null
+  },
+  "mass": {
+   "value": 8.245943226797957,
+   "unit": "kg",
+   "by": "this library",
+   "stage": "drawing",
+   "error": null
+  },
+  "axis off": {
+   "value": 2.1326599673585105e-14,
+   "unit": "mm",
+   "by": "this library",
+   "stage": "axis and sections",
+   "error": null
+  },
+  "sections off": {
+   "value": 1.6316791781822992e-05,
+   "unit": "",
+   "by": "this library",
+   "stage": "axis and sections",
+   "error": null
+  },
+  "volume of the beams": {
+   "value": 0.9999971465874756,
+   "unit": "",
+   "by": "this library",
+   "stage": "axis and sections",
+   "error": null
+  },
+  "critical beams": {
+   "value": 1759.5063931891489,
+   "unit": "rad/s",
+   "by": "this library",
+   "stage": "rotor of beams",
+   "error": null
+  },
+  "backward whirl, beams": {
+   "value": 1755.9295176751123,
+   "unit": "rad/s",
+   "by": "this library",
+   "stage": "rotor of beams",
+   "error": null
+  },
+  "forward whirl, beams": {
+   "value": 1758.7944861780152,
+   "unit": "rad/s",
+   "by": "this library",
+   "stage": "rotor of beams",
+   "error": null
+  },
+  "critical solid": {
+   "value": 1703.4167520450555,
+   "unit": "rad/s",
+   "by": "this library",
+   "stage": "rotor of tetrahedra",
+   "error": null
+  },
+  "unknowns of the solid": {
+   "value": 63411.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "rotor of tetrahedra",
+   "error": null
+  },
+  "whirl off": {
+   "value": 0.032796697015689436,
+   "unit": "",
+   "by": "this library",
+   "stage": "rotor of tetrahedra",
+   "error": null
+  },
+  "critical coarser": {
+   "value": 1704.7259630430633,
+   "unit": "rad/s",
+   "by": "this library",
+   "stage": "rotor of tetrahedra",
+   "error": null
+  },
+  "margin cold": {
+   "value": 1.4812319583000484,
+   "unit": "",
+   "by": "this library",
+   "stage": "rotor of tetrahedra",
+   "error": null
+  },
+  "beams over solid": {
+   "value": 1.0329277266275292,
+   "unit": "",
+   "by": "this library",
+   "stage": "rotor of tetrahedra",
+   "error": null
+  },
+  "calculix whirl": {
+   "value": 0.001417960767291504,
+   "unit": "",
+   "by": "another program",
+   "stage": "whirl in CalculiX",
+   "error": null
+  },
+  "free mixed": {
+   "value": 929.2990487171854,
+   "unit": "Hz",
+   "by": "this library",
+   "stage": "beams joined to a solid disc",
+   "error": null
+  },
+  "free solid": {
+   "value": 930.0878134218545,
+   "unit": "Hz",
+   "by": "this library",
+   "stage": "beams joined to a solid disc",
+   "error": null
+  },
+  "unknowns share": {
+   "value": 0.6398258977149075,
+   "unit": "",
+   "by": "this library",
+   "stage": "beams joined to a solid disc",
+   "error": null
+  },
+  "hub temperature": {
+   "value": 183.12245122215447,
+   "unit": "K",
+   "by": "this library",
+   "stage": "heat",
+   "error": null
+  },
+  "hub temperature by hand": {
+   "value": 182.4305671804334,
+   "unit": "K",
+   "by": "closed form",
+   "stage": "heat",
+   "error": null
+  },
+  "heat balance": {
+   "value": 7.941708070097178e-14,
+   "unit": "",
+   "by": "this library",
+   "stage": "heat",
+   "error": null
+  },
+  "hottest place": {
+   "value": 221.53187727709852,
+   "unit": "K",
+   "by": "this library",
+   "stage": "heat",
+   "error": null
+  },
+  "warm over cold": {
+   "value": 0.9774561992636267,
+   "unit": "",
+   "by": "this library",
+   "stage": "warm rotor",
+   "error": null
+  },
+  "warm over cold by energy": {
+   "value": 0.9781012945909499,
+   "unit": "",
+   "by": "closed form",
+   "stage": "warm rotor",
+   "error": null
+  },
+  "margin warm": {
+   "value": 1.4478393601877841,
+   "unit": "",
+   "by": "this library",
+   "stage": "warm rotor",
+   "error": null
+  },
+  "stress used": {
+   "value": 0.14452709733355992,
+   "unit": "",
+   "by": "this library",
+   "stage": "spin and heat",
+   "error": null
+  },
+  "stress used coarser": {
+   "value": 0.14975503673506785,
+   "unit": "",
+   "by": "this library",
+   "stage": "spin and heat",
+   "error": null
+  }
+ },
+ "stages": [
+  {
+   "stage": "drawing",
+   "seconds": 0.8,
+   "left out": ""
+  },
+  {
+   "stage": "axis and sections",
+   "seconds": 3.4,
+   "left out": ""
+  },
+  {
+   "stage": "rotor of beams",
+   "seconds": 30.2,
+   "left out": ""
+  },
+  {
+   "stage": "rotor of tetrahedra",
+   "seconds": 316.7,
+   "left out": ""
+  },
+  {
+   "stage": "whirl in CalculiX",
+   "seconds": 38.6,
+   "left out": ""
+  },
+  {
+   "stage": "beams joined to a solid disc",
+   "seconds": 23.7,
+   "left out": ""
+  },
+  {
+   "stage": "heat",
+   "seconds": 0.7,
+   "left out": ""
+  },
+  {
+   "stage": "warm rotor",
+   "seconds": 68.5,
+   "left out": ""
+  },
+  {
+   "stage": "spin and heat",
+   "seconds": 10.5,
+   "left out": ""
+  }
+ ],
+ "assumed": [
+  "Bearings are springs that act on the mean motion of a journal; oil films have cross-coupling and depend on the speed.",
+  "Steel that loses the same share of its modulus for every kelvin; no creep, no plasticity.",
+  "Heat enters evenly at the rim and leaves at the journals only."
+ ],
+ "open": [
+  "Blades, seals, unbalance limits, transients through a critical speed.",
+  "No rotor like this one was run: nothing here is validated."
+ ],
+ "verdict": "PASS",
+ "files": {
+  "rotor.step": "6a90ede9911580fb"
+ },
+ "kept": {
+  "place of the largest stress": [
+   -4.59389136589608,
+   -1.973869833181876,
+   198.2983402763131
+  ]
+ },
+ "machine": {
+  "cores": 2,
+  "threads": "2"
+ }
+}
