@@ -39,3 +39,6 @@ Small motions of beams at a constant rate. What the spin does to the stiffness o
 
 `docs/olcumler/GP_G17a_ilk_kosu.txt`: SF1 and SF2 passed, the other three did not start, `mass_at` takes three moments of inertia and not a matrix. Then SF3 found a fault: turning about the axis has a frequency too, and its whirl was a quotient of rounding errors, so a torsion could stand among the forward critical speeds. Motions that move nothing across the axis have the whirl zero now. SF5 needs more memory than the other measurements left and ran later.
 
+## Result
+
+Second run `docs/olcumler/GP_G17a_ikinci_kosu.txt`: 6 passed, all limits kept. SF1 1.7e-5 (2e-3 allowed), SF2 at most 1.6e-5 for the third order (1e-4), SF3 5e-13, SF4 2e-10 with the orbit forward, backward and forward. SF5: the beams give a first critical speed of 1540 rad/s where the solid that turns gives 1503, 2.4 % more, and both whirls at 0.8 of it 2.4 % more (3 % allowed). That is what the root of the disc costs, which beams do not know.
