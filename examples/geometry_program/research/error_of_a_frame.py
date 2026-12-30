@@ -101,6 +101,16 @@ def named_part(f: dict[str, Any]) -> Any:
     return named(cad_part(f["shape"], "frame"), rules)
 
 
+def solids_of(part: Any, f: dict[str, Any]) -> Any:
+    """T10 cells of ``CELL``; a block of more than 60 mm gets larger ones away from the members. Two frames of the second
+    sample (11 and 14, blocks of 84 mm) did not fit into 8 GB otherwise."""
+    from toporlogy.workflow.meshing import SizeRule, mesh_part
+    if f["block"] <= 60.0:
+        return mesh_part(part, CELL).mesh
+    own = tuple(q.id for q in part.faces if not any(np.abs(q.centre - b).max() <= f["block"] / 2 + 1e-6 for b in f["blocks"]))
+    return mesh_part(part, f["block"] / 10, plan=(SizeRule(own, CELL, "members"),)).mesh
+
+
 def alone(piece: Any, a: int, b: int, w: np.ndarray, X: np.ndarray, motions: list[tuple[np.ndarray, np.ndarray, float]], steel: Any
           ) -> tuple[np.ndarray, np.ndarray]:
     """A solid member that is held at the face ``a``. First the work of end forces ``w`` (cases, 6) at the face ``b``; then
@@ -132,14 +142,13 @@ def one(number: int) -> dict[str, Any]:
 
     from toporlogy.cad.pieces import cut_into_pieces
     from toporlogy.fem.mesh.model import ElasticModel
-    from toporlogy.workflow.meshing import mesh_part
     from toporlogy.workflow.mixed import MixedPart
     f = frame(number)
     part = named_part(f)
     load = "load" if f["both"] else "tip"
     held = ("root", "tip") if f["both"] else ("root",)
     clock = time.time()
-    solid = ElasticModel(mesh_part(part, CELL).mesh, STEEL)
+    solid = ElasticModel(solids_of(part, f), STEEL)
     face = {q.name: q.id for q in part.faces if q.name}
     for h in held:
         solid.fix(f"face {face[h]}")
@@ -161,7 +170,7 @@ def one(number: int) -> dict[str, Any]:
         k = int(np.argmin(near))
         which.append(k if k < len(middle) else None)
     assert sorted(k for k in which if k is not None) == list(range(len(middle)))
-    m = MixedPart(cut, STEEL, ["solid" if k is None else "beam" for k in which], [CELL + 1 if k is None else f["members"][k]["length"] / 8 for k in which])
+    m = MixedPart(cut, STEEL, ["solid" if k is None else "beam" for k in which], [(CELL + 1 if f["block"] <= 60.0 else f["block"] / 10) if k is None else f["members"][k]["length"] / 8 for k in which])
     m.fix(*held)
     for k, e in enumerate(np.eye(3)):
         m.push(load, 100.0 * e, str(k))

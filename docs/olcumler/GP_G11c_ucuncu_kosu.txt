@@ -1,0 +1,43 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venvfull/bin/python
+hypothesis profile 'default'
+toporlogy git 5a89be48f5c4df6d3d9ade41ac4f6fc69338ac15 | python 3.13.18 | numpy 2.5.3 | scipy 1.17.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh 5.0.0, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve 6.2.2608, PanelAero 2025.8, ykn 0.0.1.dev0, cadquery-ocp-novtk 8.0.1.2.0 | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: ykn-0.0.1.dev0, platformdirs-4.16.0, timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 20 items / 13 deselected / 7 selected
+
+tests/toporlogy/test_part_study.py::test_ps4_the_column_against_statics PS4 mass over the bound 1.0169228131919297 Euler 3.0509913999002363 solid 3.0020895589320657 {'depth': 28.398692944824575, 'flange': 2.4406028893293574, 'height': 300.0, 'web': 2.167600900498606, 'width': 42.748318817329455}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[A] PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[B] PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[C] PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[D] PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[E] PASSED
+tests/toporlogy/test_part_study.py::test_ps1_again_from_the_start PS1 again {'height': 300.0, 'width': 42.721487132046626, 'depth': 28.426258226154353, 'flange': 2.443182752734409, 'web': 2.170620242572905} {'stress': 0.9990397357151372, 'buckling': 1.0000956883114973} 0.0006119443213164712 {'unknowns': 17307, 'mass': 0.0006119443213158941, 'stress': 1.0045253819722726, 'stress there': 1.0045253819722726, 'stress anywhere': 1.0041631782041116, 'buckling': 0.9989745165034779}
+PASSED
+
+=============================== warnings summary ===============================
+tests/toporlogy/test_part_study.py::test_ps1_again_from_the_start
+  /home/claude/toporlogy/src/toporlogy/optimization/aggregates.py:53: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+    if bool((w < 0).any()) or float(w.sum()) <= 0:
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      6 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+=========== 7 passed, 13 deselected, 1 warning in 471.14s (0:07:51) ============

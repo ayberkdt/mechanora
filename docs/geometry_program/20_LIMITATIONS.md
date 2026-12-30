@@ -19,7 +19,7 @@ What single tasks missed stands with them in the [master plan](00_MASTER_PLAN.md
 * Nothing repairs a part in secret, so some parts stay unsound: of 171 files 118 became a mesh at the first try, 20 more with finer cells where the mesh failed; the others end with a reason.
 * Features are found by form. What a designer meant is not in a STEP file; candidates for bolts, contacts and supports have to be confirmed by a person.
 * Semantic tolerances (PMI) are noticed and named, not used.
-* The free surface of a rebuilt design is a net of patches without dimensions of its own.
+* The free surface of a rebuilt design is a net of patches without dimensions of its own. Where a member is as thin as a patch the solid can lose stiffness, a third of it in one of five designs; volume, topology and distance do not show that, a calculation of the solid does ([page 12](12_CAD_RECONSTRUCTION.md)).
 
 ## Mechanics
 
