@@ -3946,7 +3946,7 @@
    "status_when_skipped": "NOT VERIFIED"
   },
   {
-   "file": "tests/toporlogy/_verification.py",
+   "file": "tests/toporlogy/_cad_samples.py",
    "site": "i.add_marker(pytest.mark.skip(reason=\"gmsh not installed\"))",
    "backend": "gmsh",
    "covers": "gmsh işaretli her test; kendi atlama satırı olmayanlar da (GP_G6b–c, GP_G7b–f, GP_G8b, GP_G11b, GP_G17c)",

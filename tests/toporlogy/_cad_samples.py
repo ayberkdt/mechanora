@@ -28,6 +28,14 @@ meshed_by_gmsh = [pytest.mark.gmsh, pytest.mark.skipif(importlib.util.find_spec(
 """``pytestmark`` of a file whose tests all mesh a CAD part."""
 
 
+def without_gmsh(items: list[pytest.Item]) -> None:
+    """The mark ``gmsh`` is enough: such a test is skipped where gmsh is not installed, and need not say so itself."""
+    if importlib.util.find_spec("gmsh") is None:
+        for i in items:
+            if i.get_closest_marker("gmsh"):
+                i.add_marker(pytest.mark.skip(reason="gmsh not installed"))
+
+
 def here(*packages: str) -> None:
     """Skips the test where one of the packages is not installed."""
     for p in packages:

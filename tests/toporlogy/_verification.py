@@ -98,17 +98,6 @@ def missed_by_comparison(items: list[Any]) -> None:
                             if m.name == "xfail" else m for m in i.own_markers]
 
 
-def without_gmsh(items: list[Any]) -> None:
-    """The mark ``gmsh`` is enough: such a test is skipped where gmsh is not installed, and need not say so itself."""
-    import importlib.util
-
-    import pytest
-    if importlib.util.find_spec("gmsh") is None:
-        for i in items:
-            if i.get_closest_marker("gmsh"):
-                i.add_marker(pytest.mark.skip(reason="gmsh not installed"))
-
-
 def item_record(item: Any) -> dict[str, Any]:
     strict_default = bool(item.config.getini("xfail_strict"))
     xf = [{"strict": bool(m.kwargs.get("strict", strict_default)), "reason": str(m.kwargs.get("reason", ""))}

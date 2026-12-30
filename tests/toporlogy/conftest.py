@@ -27,6 +27,7 @@ import json  # noqa: E402
 import pytest  # noqa: E402
 
 import _verification as V  # noqa: E402
+from _cad_samples import without_gmsh  # noqa: E402
 
 
 class _KernelFirst:
@@ -55,7 +56,7 @@ def pytest_configure(config: pytest.Config) -> None:
 def pytest_collection_modifyitems(session: pytest.Session, config: pytest.Config, items: list[pytest.Item]) -> None:
     V.COLLECTED[:] = [V.item_record(i) for i in items]          # before -m / -k deselection (strict-xfail ledger)
     V.missed_by_comparison(items)
-    V.without_gmsh(items)
+    without_gmsh(items)
     if config.pluginmanager.hasplugin("ykn.evidence") or config.pluginmanager.hasplugin("ykn.evidence.pytest_plugin"):
         from toporlogy.configuration.ykn_contracts import claim_marks
         marks = claim_marks()                                   # ykn test: the tests that the claims rest on
