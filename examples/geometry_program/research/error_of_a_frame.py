@@ -240,14 +240,19 @@ if __name__ == "__main__":
     target = Path(sys.argv[1])
     rows = json.loads(target.read_text(encoding="utf-8"))["rows"] if target.is_file() else []                # a run that was stopped goes on
     start = int(sys.argv[3]) if len(sys.argv) > 3 else 0
-    for i in range(start + len(rows), start + int(sys.argv[2])):
-        r = subprocess.run([sys.executable, __file__, "--one", str(i)], capture_output=True, text=True, timeout=1500)
+    asked = list(range(start, start + int(sys.argv[2])))
+    now = [int(v) for v in sys.argv[4].split(",")] if len(sys.argv) > 4 else asked                           # some of them only, in this order
+    for i in [k for k in now if k not in {r["number"] for r in rows}]:
+        r = subprocess.run([sys.executable, __file__, "--one", str(i)], capture_output=True, text=True, timeout=6000)
         line = next((x for x in r.stdout.splitlines() if x.startswith("@@")), None)
         if line is None:
             raise SystemExit(f"frame {i} ended with {r.returncode}: {r.stderr[-1500:]}")
-        rows.append(json.loads(line[2:]))
+        rows = sorted([*rows, json.loads(line[2:])], key=lambda r: r["number"])
         target.write_text(json.dumps({"what": __doc__.splitlines()[0], "rows": rows}, indent=1) + "\n", encoding="utf-8")
-        print(i, [round(100 * v, 1) for v in rows[-1]["true error"]], [round(100 * v, 1) for v in rows[-1]["predicted"]], rows[-1]["seconds"], flush=True)
+        q = next(r for r in rows if r["number"] == i)
+        print(i, [round(100 * v, 1) for v in q["true error"]], [round(100 * v, 1) for v in q["predicted"]], q["seconds"], flush=True)
+    if [r["number"] for r in rows] != asked:
+        raise SystemExit(f"frames {sorted(set(asked) - {r['number'] for r in rows})} are still to be calculated")
     result = {"what": __doc__.splitlines()[0], "by the shares of the cheap model (H1)": judge(rows, "predicted"),
               "from the forces of the cheap model (H2)": judge(rows, "predicted from the forces"),
               "from its forces and the inertia of the members (H3)": judge(rows, "predicted with their inertia"), "rows": rows}
