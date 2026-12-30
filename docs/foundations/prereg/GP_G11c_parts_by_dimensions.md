@@ -98,3 +98,5 @@ Known before this commit: D1 at its reduced cell size, ten rounds from its start
 |---|---|---|---|
 | PS8 | the lightest bars Σap under Σc/p ≤ 1, 200 random cases with two to seven bars: one step from anywhere against p = √(c/a) Σ√(ac) | mass and limit within 3e-3 | the approximations are exact there, but for a thousandth of the other kind that MMA adds |
 | PS9 | the five problems again from their starts, all checks PS1 to PS5 on the new parts; `left` at the end; mass against the second run | as above; < 1 %; not above by more than 2e-3 | an end that is no optimum has to show |
+
+Two attempts at this run were stopped and count for nothing. Memory ran out beside another calculation, with problems A and E done (71.95 and 36.20 g) and B unfinished; and B showed that a dimension at its bound could get a false derivative (CM8 of GP_G11b), which may have touched any part that ended at a bound. All five start again with that repaired.

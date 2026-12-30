@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 import warnings
+from dataclasses import replace
 from typing import Any
 
 import numpy as np
@@ -221,3 +222,25 @@ def test_cm7_at_a_bound() -> None:
     worst = max(float(np.abs(a.fields[k] - b.fields[k]).max()) for k in a.fields)
     print("CM7", worst, a.steps, b.doubt)
     assert set(a.fields) == set(b.fields) and worst < 1e-5
+
+
+@cad_test
+def test_cm8_at_a_bound_with_a_side_that_was_made_straight() -> None:
+    """Found with problem B of GP_G11c: where a mesher or ``straightened`` puts the middle of a side on its chord, that node lies beside the
+    face. The one-sided weights of a bound do not add up to nothing, and its distance over the step became a speed of 764 mm for 1 mm."""
+    d = DESIGNS["bracket"]
+    low = {p.name: p.lower for p in d.parameters if p.name == "corner"}
+    made = d.make(low)
+    pm = mesh_part(made.part(), 6.0)
+    round_ones = [f.id for f in made.part().faces if f.kind == "cylinder" and abs(f.form.radius - low["corner"]) < 1e-9]
+    X, moved = pm.mesh.points.copy(), 0
+    on = np.unique(np.concatenate([pm.mesh.facet_nodes(pm.mesh.facet_sets[f"face {f}"]) for f in round_ones]))
+    for i, (a, b) in enumerate(np.array(pm.mesh.ref._edges)):
+        m, p, q = pm.mesh.cells[:, 4 + i], pm.mesh.cells[:, a], pm.mesh.cells[:, b]
+        k = np.isin(m, on) & (np.linalg.norm(0.5 * (X[p] + X[q]) - X[m], axis=1) > 1e-3)
+        moved += len(np.unique(m[k]))
+        X[m[k]] = 0.5 * (X[p[k]] + X[q[k]])
+    beside = replace(pm, mesh=replace(pm.mesh, points=X))
+    a, b = (motions(d, made, q, ["corner"], check=False).fields["corner"] for q in (pm, beside))
+    print("CM8", moved, "middles made straight, largest speeds", np.abs(a).max(), np.abs(b).max(), "apart", np.abs(a - b).max())
+    assert moved > 5 and np.abs(b).max() < 1.05 * np.abs(a).max() and np.abs(a - b).max() < 0.25 * np.abs(a).max()
