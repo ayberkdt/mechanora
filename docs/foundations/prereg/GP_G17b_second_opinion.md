@@ -38,3 +38,7 @@ A region that moves to another face without an error.
 ## What the tests can show
 
 The same linear model in another program. Not that the model describes a real part.
+
+## Result
+
+First run `docs/olcumler/GP_G17b_ilk_kosu.txt`, second run after the additions of SO1 `docs/olcumler/GP_G17b_ikinci_kosu.txt`: 5 passed, all limits kept. On the mesh of Netgen our own solution and that of NGSolve have the same compliance to 7e-10 (coarse) and 2e-10 (fine), and the same areas of the round faces to 5.6e-5 and 2.7e-5. Cells that Netgen has folded at a small round corner get straight edges, and `moved` says how many middle nodes that took; that was added with demonstrator D1 and has a test of its own.

@@ -34,3 +34,14 @@ A bolt whose tension is not the one that was given; a candidate that disappears 
 ## What the tests can show
 
 That the way from the drawing to the contact model puts the right faces together. Threads, washers and yielding are not in the model.
+
+## Result
+
+First run `docs/olcumler/GP_G17c_ilk_kosu.txt`: 4 passed. Second run together with the older tests of contact, after the changes of the search for touching faces, `docs/olcumler/GP_G17c_ikinci_kosu.txt`: 64 passed, 6 registered misses of older records.
+
+| | Found | |
+|---|---|---|
+| TP1 | contact force and displacements of the pressed blocks by the closed form; pushed aside they stick | met |
+| TP2 | the tightened bolt shortens by 0.0451 mm, as a body of revolution by 0.0467 mm (−3.3 %); tension under the pull 18 474 and 18 483 N | met |
+| TP3 | one drawing in two places: tension 8000.0 and 8000.0 N, shortening 0.024585 and 0.024575 mm | met |
+| TP4 | refused with the reason | met |

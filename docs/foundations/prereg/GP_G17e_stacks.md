@@ -35,3 +35,7 @@ Flat layers only. Curved sandwiches are not found.
 ## After the first run
 
 `docs/olcumler/GP_G17e_ilk_kosu.txt`: SK1 and SK3 passed, SK2 did not: a small plate that stood beside a layer, end to end, made a second stack of two, along the panel. Two bars end to end touch with their whole faces as well. A layer is not thicker than its face is wide now, with four times area over circumference as the width; no limit was changed. The section "Known before this commit" said that the trial had passed, and that was wrong: the last line of its output was not read.
+
+## Result
+
+Second run `docs/olcumler/GP_G17e_ikinci_kosu.txt`: 3 passed, all limits kept.

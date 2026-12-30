@@ -34,3 +34,7 @@ A factor of the hybrid far below that of the solid: a mode in the joint.
 ## What the tests can show
 
 Elastic bifurcation under loads that keep their direction.
+
+## Result
+
+First run `docs/olcumler/GP_G17d_ilk_kosu.txt`: 4 passed, all limits kept. The strap of solid, shell and solid buckles at 68.140 N where Euler has 68.133 N. The plate between solid bars: factor 0.23569, by Netgen and NGSolve with solids all through 0.23621. After buckling the square plate keeps 0.4087 of its stiffness, 0.408 is the classic number.
