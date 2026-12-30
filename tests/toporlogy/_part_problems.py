@@ -207,7 +207,7 @@ def one(name: str) -> dict[str, Any]:
         print(name, {k: (float(f"{v:.5g}") if isinstance(v, float) else v) for k, v in {**h["values"], **h["results"]}.items()},
               round(time.time() - t), "s", flush=True)
     r: PartResult = s.run(q.start, rounds=q.rounds, inner=8, tell=tell)
-    out: dict[str, Any] = {"values": r.values, "mass": r.checked.mass, "used": r.checked.used, "numbers": r.checked.numbers, "why": r.why,
+    out: dict[str, Any] = {"values": r.values, "mass": r.checked.mass, "used": r.checked.used, "numbers": r.checked.numbers, "why": r.why, "left": r.left,
                            "notes": list(r.checked.notes), "rounds": r.rounds, "start": s.history.rows[0]["results"], "seconds": round(time.time() - t),
                            "history": [{"values": h["values"], "ok": h["ok"], "why": h["why"], **h["results"]} for h in s.history.rows]}
     out["others"] = by_ngsolve(name, r.part)

@@ -24,7 +24,7 @@ WIDTHS = tuple(float(v) for v in range(20, 81, 2))
 
 def study(margins: dict[str, float] | None = None) -> PartStudy:
     q = PROBLEMS["A"]
-    return PartStudy(q.design, q.duty, q.size, q.limits, margins=margins)
+    return PartStudy(q.design, q.duty, q.size, q.limits, margins=margins, way="gcmma")          # as the numbers of the record were made
 
 
 def main() -> dict[str, Any]:

@@ -33,7 +33,7 @@ from toporlogy.fem.mesh.locate import locate
 from toporlogy.fem.mesh.mesh import box, perturb, rectangle
 from toporlogy.fem.mesh.model import Elastic, ElasticModel, ModelError
 from toporlogy.fem.mesh.planar import mesh_outline
-from toporlogy.fem.mesh.sections import linearized, section_forces, stress_tensor
+from toporlogy.fem.mesh.sections import linearized, section_forces, stress_at_points, stress_tensor
 from toporlogy.fem.mesh.solid import extrude, joined
 
 E, NU, RHO = 210e3, 0.3, 7.85e-9
@@ -511,3 +511,24 @@ def test_tl10_small_cells_far_from_the_origin():
         spot = locate(far, P)
         assert (spot.cell == cell).all(), (shift, int((spot.cell != cell).sum()))
         assert np.abs(spot.xi - xi).max() < 1e-13 + 1e-15 * shift / 0.05
+
+
+def test_stress_at_places_of_the_part():
+    """Added with demonstrator D1: a bar that is bent by a moment of its own faces has a stress that is linear over the height, which cells of
+    ten nodes hold exactly; the cells of a place give it without any smoothing. A place outside of the part is refused."""
+    E = 70e3
+    m = ElasticModel(perturb(box(6, 2, 2, 30.0, 4.0, 6.0, "T10"), 0.1, seed=2), Elastic(E, 0.0))
+    X = m.mesh.points
+    U = np.zeros_like(X)
+    k = 1e-4                                                                                    # curvature
+    U[:, 0], U[:, 2] = -k * X[:, 0] * (X[:, 2] - 3.0), 0.5 * k * X[:, 0] ** 2
+    m.fix("left")
+    m.force("right", (0.0, 0.0, 1.0), case="any")
+    s = dataclasses.replace(m.solve(), U=U.reshape(-1, 1))
+    P = np.random.default_rng(5).uniform((1.0, 0.5, 0.5), (29.0, 3.5, 5.5), (40, 3))
+    got = stress_at_points(s, P, "any")
+    want = np.zeros((40, 6))
+    want[:, 0] = -E * k * (P[:, 2] - 3.0)
+    np.testing.assert_allclose(got, want, atol=1e-8 * E * k)
+    with pytest.raises(ModelError, match="no cell holds"):
+        stress_at_points(s, [[31.0, 2.0, 3.0]])

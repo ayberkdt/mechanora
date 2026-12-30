@@ -10,12 +10,21 @@ The least mass of a part under limits: ``stress`` (von Mises, without the cells 
 ``compliance`` (sum over the cases), ``frequency`` (none below), ``buckling`` (no factor below, one per case).
 
 **A round.** The part is drawn and meshed. :func:`~toporlogy.workflow.cad_motion.motions` tells how its nodes move with
-each dimension, and a :func:`~toporlogy.optimization.shape.shape_study` with GCMMA takes a few steps on this mesh,
-within a range that is the *trust*. The part is drawn with what came out, meshed again, once with finer cells, and
-calculated. If the mass fell without a limit being broken, or the largest violation fell, the round is taken and the
-trust grows; otherwise it is taken back and the trust is halved. So no number is believed that comes from a mesh that
-was pulled along. What a coarse mesh or a p-norm gets wrong is corrected in the next round by the ratio of the two, and
-what the last round promised and did not keep makes its limits narrower.
+each dimension, and a :func:`~toporlogy.optimization.shape.shape_study` is improved in a few steps on this mesh, within
+a range that is the *trust*. The part is drawn with what came out, meshed again, once with finer cells, and calculated.
+If the mass fell without a limit being broken, or the largest violation fell, the round is taken and the trust grows;
+otherwise it is taken back and the trust is halved. So no number is believed that comes from a mesh that was pulled
+along. What a coarse mesh or a p-norm gets wrong is corrected in the next round by the ratio of the two, and what the
+last round promised and did not keep makes its limits narrower.
+
+**A step** needs one solution with its derivatives and no more (``way="approximations"``): around the design the mass is
+linear, and so is what a limit loses with a dimension; what it gains goes with the reciprocal of the dimension, as the
+stiffness of a wall does. The best design of this small convex problem is the next place. Where the mesh cannot follow
+it, the part is drawn there all the same. ``way="gcmma"`` moves the mesh in every trial instead: thin cells hold it back
+to small steps, and with several dimensions it can creep along a limit and end before the optimum.
+
+**The end** is not only that the mass stays: ``left`` is what the approximation still promises for moves of a twentieth
+of the ranges, and the rounds go on while it promises more than ``enough``.
 
 **The largest stress** of one mesh is worth little: twelve cells around a hole miss a quarter of it. So the part is
 meshed again with cells of half the size where the stress was high, and again, until the largest one stays within
@@ -48,7 +57,8 @@ from toporlogy.optimization.local import Aggregated
 from toporlogy.optimization.responses import Compliance, Response
 from toporlogy.optimization.shape import ShapeModel, ShapeStress, ShapeVolume, shape_study
 from toporlogy.optimization.shape_modes import ShapeBuckling, ShapeFrequency
-from toporlogy.optimization.study import Constraint, Study
+from toporlogy.optimization.study import Constraint, Evaluation, Study
+from toporlogy.optimizers._mma_core import mma_multi
 from toporlogy.optimizers.gcmma import GCMMA
 from toporlogy.workflow.cad_motion import TopologyChanged, motions
 from toporlogy.workflow.meshing import PartMesh, mesh_part
@@ -81,7 +91,8 @@ class PartValues:
 @dataclass(frozen=True, eq=False)
 class PartResult:
     """``values`` and ``part`` of the best design; ``checked``: on the finer mesh; ``history``: every part that was
-    asked for with its results; ``rounds``; ``why`` it ended."""
+    asked for with its results; ``rounds``; ``why`` it ended; ``left``: the part of the mass that the derivatives at the
+    end still promise for moves of a twentieth of the ranges, nearly nothing at an optimum."""
 
     values: dict[str, float]
     part: CadPart
@@ -90,6 +101,7 @@ class PartResult:
     rounds: int
     why: str
     seconds: float
+    left: float = math.nan
 
 
 @dataclass(frozen=True, eq=False)
@@ -120,6 +132,19 @@ class _OnOneMesh:
         return out
 
 
+def _lightest(e: Evaluation, x: np.ndarray, p: np.ndarray, wide: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(best x in [0, 1], what the limits g ≤ 0 become there) of the approximations around ``x``, where the dimensions
+    have the values ``p`` and x has the scale ``wide``: linear in a dimension that a limit suffers from, linear in the
+    reciprocal of one that helps it. If no x keeps every limit, the one that breaks them least. These are the
+    approximations of MMA with one asymptote where the dimension is zero and the other far away."""
+    far = 1e3
+    turn = p - x * wide > 0.0                                                        # no reciprocal of what can be zero
+    y, _ = mma_multi(x, np.zeros_like(x), np.ones_like(x), np.where(turn, x - p / wide, x - far), x + far,
+                     e.df0 / abs(e.f0), e.g, e.dg, move=1.0, raa0=1e-9)
+    here = p / np.where(turn, p + wide * (y - x), p)
+    return y, np.asarray(e.g + (np.where(e.dg < 0.0, here, 1.0) * e.dg) @ (y - x))
+
+
 class PartStudy:
     """``size`` of the cells of the study; the check uses ``finer`` times this. ``quiet``: names of regions whose
     neighbourhood (one and a half cells) says nothing about the stress, besides those that are held or loaded.
@@ -127,17 +152,21 @@ class PartStudy:
     largest stress may still change with a finer mesh there; at most ``resolve`` such meshes are made. ``mesh``: a
     mesher of one's own, called with the part, the size and the places with smaller cells. ``solver``: as in
     :meth:`~toporlogy.fem.mesh.model.ElasticModel.solve`; for parts of thin walls ``"direct"`` is two to four times as
-    fast as what ``"auto"`` takes above 100 000 unknowns."""
+    fast as what ``"auto"`` takes above 100 000 unknowns. ``way``: how a step is found, ``"approximations"`` or
+    ``"gcmma"``."""
 
     def __init__(self, design: CadDesign, duty: Duty, size: float, limits: Mapping[str, float], finer: float = 0.6,
                  quiet: tuple[str, ...] = (), power: float = 12.0, element: str = "T10",
                  margins: Mapping[str, float] | None = None, settled: float = 0.02, resolve: int = 5,
                  mesh: Callable[[CadPart, float, Places], PartMesh] | None = None, path: Path | None = None,
-                 solver: str = "auto") -> None:
+                 solver: str = "auto", way: str = "approximations") -> None:
         if not limits or set(limits) - set(LIMITS) or not all(v > 0.0 for v in limits.values()):
             raise ValueError(f"limits: positive numbers for some of {', '.join(LIMITS)}")
         if not 0.0 < finer <= 1.0:
             raise ValueError("finer: a part of the size, at most 1")
+        if way not in ("approximations", "gcmma"):
+            raise ValueError('way: "approximations" or "gcmma"')
+        self.way = way
         if not settled > 0.0 or resolve < 0:
             raise ValueError("settled > 0 and resolve >= 0 are required")
         if set(margins or {}) - set(limits) or not all(0.0 <= v < 1.0 for v in (margins or {}).values()):
@@ -270,16 +299,49 @@ class PartStudy:
 
     def step(self, made: Made, seen: PartValues, trust: Mapping[str, float], inner: int,
              tight: Mapping[str, float] | None = None) -> tuple[dict[str, float], dict[str, float]]:
-        """New values after a few steps on one mesh, and how much of every limit they should use. What this mesh and a
-        p-norm say about ``made`` is compared with what was ``seen`` of it on a finer one, and the limits of these steps
-        are set by the ratio; ``tight``: by how much the last promise was wrong."""
+        """New values after at most ``inner`` steps on one mesh, and how much of every limit they should use. What this
+        mesh and a p-norm say about ``made`` is compared with what was ``seen`` of it on a finer one, and the limits of
+        these steps are set by the ratio; ``tight``: by how much the last promise was wrong."""
         q = self._here(made, seen, trust)
         most = {k: 1.0 / (q.ratio[k] * float((tight or {}).get(k, 1.0))) for k in self.limits}
         last = q.study(most)
-        x = np.asarray(last.run(q.start, max_iter=inner, tol=1e-3, feasibility_tol=1e-3).x)
-        end = q.used(last.evaluate(x, gradients=False).g, most)
+        if self.way == "gcmma":
+            x = np.asarray(last.run(q.start, max_iter=inner, tol=1e-3, feasibility_tol=1e-3).x)
+            g = last.evaluate(x, gradients=False).g
+        else:
+            x, g = self._approximated(q, last, made, inner)
+        end = q.used(g, most)
         return ({**made.values, **{k: made.values[k] + q.lower[k] + float(x[i]) * (q.upper[k] - q.lower[k])
                                    for i, k in enumerate(q.names)}}, {k: end[k] * q.ratio[k] for k in self.limits})
+
+    def _approximated(self, q: _OnOneMesh, study: Study, made: Made, inner: int) -> tuple[np.ndarray, np.ndarray]:
+        """The best place of the approximations, made again there while the mesh can follow; what the limits become."""
+        wide = np.array([q.upper[k] - q.lower[k] for k in q.names])
+        zero = np.array([made.values[k] + q.lower[k] for k in q.names])
+        x = q.start
+        y, g = _lightest(study.evaluate(x), x, zero + x * wide, wide)
+        for _ in range(inner - 1):
+            if float(np.abs(y - x).max(initial=0.0)) < 1e-2:
+                break
+            x = y
+            try:
+                y, g = _lightest(study.evaluate(x), x, zero + x * wide, wide)
+            except StepRejected:                                      # cells that are folded there
+                break
+        return y, g
+
+    def promise(self, made: Made, seen: PartValues, reach: float = 0.05) -> float:
+        """The part of its mass that a design could still lose, says the approximation around it, if every dimension
+        moved by at most ``reach`` of its range (of its value, if it has none) and every limit was kept."""
+        q = self._here(made, seen, {n: reach * r for n, r in self._ranges().items()})
+        e = q.study({k: 1.0 / q.ratio[k] for k in self.limits}).evaluate(q.start)
+        y, _ = _lightest(e, q.start, np.array([made.values[k] for k in q.names]),
+                         np.array([q.upper[k] - q.lower[k] for k in q.names]))
+        return max(0.0, -float(e.df0 @ (y - q.start)) / float(e.f0))
+
+    def _ranges(self) -> dict[str, float]:
+        return {p.name: (p.upper - p.lower) if np.isfinite(p.upper - p.lower) else abs(p.value) or 1.0
+                for p in self.design.parameters if p.driven_by is None}
 
     def slopes(self, made: Made, seen: PartValues) -> tuple[dict[str, float], dict[str, dict[str, float]]]:
         """Derivatives by every free dimension, one adjoint for each: of the mass, and of how much of each limit is used
@@ -300,8 +362,9 @@ class PartStudy:
             enough: float = 2e-3, slack: float = 1e-3, tell: Callable[[dict[str, Any]], None] | None = None
             ) -> PartResult:
         """``trust``: how far a value may move in the first round, as a part of its range (of its value if it has no
-        bounds). Ends when two rounds in a row change the mass by less than ``enough``, when the trust is used up, or
-        after ``rounds``. ``slack``: how much a limit may be exceeded."""
+        bounds). Ends when two rounds in a row change the mass by less than ``enough`` and the derivatives do not
+        promise more either (:meth:`promise`), when the trust is used up, or after ``rounds``. ``slack``: how much a
+        limit may be exceeded."""
         t = time.perf_counter()
         made = self.design.make(start)
         if not made.ok:
@@ -309,8 +372,7 @@ class PartStudy:
             raise ValueError(f"the first design gives no part: {'; '.join(made.why)}")
         best, now = made, self.judge(made.part())
         self._keep(made, now, 0, True, tell)
-        range_ = {p.name: (p.upper - p.lower) if np.isfinite(p.upper - p.lower) else abs(p.value) or 1.0
-                  for p in self.design.parameters if p.driven_by is None}
+        range_, left = self._ranges(), math.nan
         share, still, why, k = float(trust), 0, "all rounds are done", 0
         tight: dict[str, float] = {}
         for k in range(1, rounds + 1):
@@ -334,14 +396,24 @@ class PartStudy:
                 best, now, share = trial, seen, min(1.6 * share, 0.5)
                 still = still + 1 if small else 0
                 if still == 2:
-                    why = "the mass does not change any more"
-                    break
+                    left = self._left(best, now)
+                    if not left > enough:
+                        why = "the mass does not change any more"
+                        break
+                    still, share, left = 0, max(share, trust), math.nan           # it creeps: go on with larger steps
             else:
                 share *= 0.5
                 if share < 2e-3:
                     why = "no step helps any more"
                     break
-        return PartResult(best.values, best.part(), now, self.history, k, why, time.perf_counter() - t)
+        left = self._left(best, now) if math.isnan(left) else left
+        return PartResult(best.values, best.part(), now, self.history, k, why, time.perf_counter() - t, left)
+
+    def _left(self, made: Made, seen: PartValues) -> float:
+        try:
+            return self.promise(made, seen)
+        except (TopologyChanged, MeshingError, RuntimeError, StepRejected):
+            return math.nan
 
     def _keep(self, made: Made, v: PartValues | None, k: int, taken: bool, tell: Callable[[dict[str, Any]],
                                                                                           None] | None,

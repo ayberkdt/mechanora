@@ -13,7 +13,11 @@ import pytest
 from _cad_samples import cad_test, here
 from _cad_templates import DESIGNS
 from _part_problems import ALU, PROBLEMS, STEEL, STORE, by_ngsolve
-from toporlogy.workflow.part_study import PartStudy
+from toporlogy.optimization.study import Evaluation
+from toporlogy.workflow.part_study import PartStudy, _lightest
+
+SECOND = {"A": 7.486e-5, "B": 5.157e-5, "C": 6.1145e-4, "D": 3.8841e-4, "E": 4.076e-5}
+"""Masses (t) of the second run, with ten rounds of GCMMA."""
 
 
 def stored(name: str) -> dict[str, Any]:
@@ -129,6 +133,35 @@ def test_ps7_a_flat_cell_in_the_first_mesh() -> None:
     r = s.run(rounds=2, inner=3)
     print("PS7", min(seen), r.values, r.checked.used, [(w["results"]["round"], w["results"]["taken"], w["results"]["reason"]) for w in r.history.rows])
     assert max(seen) < 0.02 and r.checked.worst <= 1.001 and r.checked.mass < r.history.rows[0]["results"]["mass"]
+
+
+def test_ps8_one_step_where_the_approximations_are_exact() -> None:
+    """The lightest bars, sum a p, under a limit of their softness, sum c / p <= 1: p = sqrt(c / a) sum sqrt(a c). The mass is linear and
+    the limit linear in the reciprocals, so that one step from anywhere has to arrive."""
+    rng = np.random.default_rng(3)
+    for _ in range(200):
+        n = int(rng.integers(2, 8))
+        a, c = rng.uniform(0.2, 3.0, n), rng.uniform(0.2, 3.0, n)
+        best = np.sqrt(c / a) * np.sqrt(a * c).sum()
+        low = best * rng.uniform(0.3, 0.9, n)
+        wide = best * rng.uniform(1.1, 3.0, n) - low
+        x = rng.uniform(0.0, 1.0, n)
+        p = low + x * wide
+        e = Evaluation(float(a @ p), a * wide, np.array([(c / p).sum() - 1.0]), (-(c / p ** 2) * wide)[None], x, None, {})
+        y, g = _lightest(e, x, p, wide)
+        q = low + y * wide
+        # the approximations of MMA carry a thousandth of the other kind
+        assert abs(a @ q / (a @ best) - 1.0) < 3e-3 and abs((c / q).sum() - 1.0) < 3e-3 and abs(g[0] - ((c / q).sum() - 1.0)) < 1e-9
+    e = Evaluation(1.0, np.ones(2), np.array([1.0]), np.array([[-0.2, -0.1]]), np.full(2, 0.5), None, {})                 # out of reach
+    y, g = _lightest(e, np.full(2, 0.5), np.array([1.0, 1.0]), np.array([0.2, 0.2]))
+    assert y == pytest.approx([1.0, 1.0]) and g[0] > 0.8
+
+
+@pytest.mark.parametrize("name", PROBLEMS)
+def test_ps9_the_derivatives_promise_little_more(name: str) -> None:
+    s = stored(name)
+    print("PS9", name, "left", s["left"], "mass", s["mass"], "in the second run", SECOND[name], s["rounds"], "rounds,", s["why"])
+    assert s["left"] < 0.01 and s["mass"] < SECOND[name] * (1.0 + 2e-3)
 
 
 def test_ps_limits_are_checked() -> None:

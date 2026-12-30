@@ -84,23 +84,19 @@ def by_freecad(script: str, folder: Path, **said: str) -> str:
 
 
 def stress_at(solution: Any, points: Any, case: str, displacement: Any = None) -> Any:
-    """Von Mises stress at places in the material, from the smoothed stress of a solution. ``displacement``: of another
+    """Von Mises stress at places in the material, as the cell that holds a place has it. ``displacement``: of another
     program on the same mesh, instead of ours."""
     from dataclasses import replace
 
     import numpy as np
 
-    from toporlogy.fem.mesh.locate import interpolate, locate
-    from toporlogy.fem.mesh.recovery import recover_stress, von_mises_of
+    from toporlogy.fem.mesh.recovery import von_mises_of
+    from toporlogy.fem.mesh.sections import stress_at_points
     if displacement is not None:
         U = solution.U.copy()
         U[:solution.model.n, solution.names.index(case)] = np.asarray(displacement).ravel()
         solution = replace(solution, U=U)
-    mesh = solution.model.mesh
-    got = von_mises_of(interpolate(mesh, recover_stress(solution, case).nodal(), locate(mesh, np.asarray(points, float))))
-    if np.isnan(got).any():
-        raise ValueError(f"{int(np.isnan(got).sum())} of {len(got)} places lie outside the material")
-    return got
+    return von_mises_of(stress_at_points(solution, points, case))
 
 
 def in_calculix(model: Any, folder: Path, case: str, modes: int = 0, **more: Any) -> Any:

@@ -203,7 +203,8 @@ def run(d: CadDemonstrator) -> None:
         far = np.linspace(v["rib_t"] / 2 + 8, cells["width"] / 2 - 5, 12)
         at = np.array([(v["wall_t"] + v["corner"] - k * (v["corner"] + 0.4), side * y, v["base_t"] + v["corner"] - k * (v["corner"] + 0.4))
                        for side in (-1, 1) for y in far])
-        d.put("our stress there", stress_at(seen.solution, at, "z").mean(), "MPa")
+        near = study._mesh(r.part, S["check"], ((at, v["corner"] / 4),))                               # four cells along its radius
+        d.put("our stress there", stress_at(study.model_of(near).solve(method="direct"), at, "z").mean(), "MPa")
         d.put("calculix stress", stress_at(m.solve(), at, "z", c.displacement).mean(), "MPa", by=OTHER)
 
 

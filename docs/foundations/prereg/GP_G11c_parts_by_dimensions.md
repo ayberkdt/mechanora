@@ -66,7 +66,7 @@ All five problems are run again from their starts with this judge; limits and ch
 
 ## Result
 
-Second run of the five problems from their starts, `docs/olcumler/GP_G11c_parcalar.json`, tests `docs/olcumler/GP_G11c_ikinci_kosu.txt`: **all checks met.** (The slow repetition of problem C ran into the 900 s of the test runner beside two other measurements; it has a limit of its own now and is repeated in `GP_G11c_ucuncu_kosu.txt`.)
+Second run of the five problems from their starts, `docs/olcumler/GP_G11c_parcalar_ikinci.json`, tests `docs/olcumler/GP_G11c_ikinci_kosu.txt`: **all checks met.** (The slow repetition of problem C ran into the 900 s of the test runner beside two other measurements; it has a limit of its own now and is repeated in `GP_G11c_ucuncu_kosu.txt`.)
 
 | | Mass at the start → end (g) | By this library, as a share of what is allowed | By Netgen and NGSolve | Lightest of 40 by lot (g) |
 |---|---|---|---|---|
@@ -83,3 +83,16 @@ What the new judge changed: A ends with 74.9 g instead of 57.8 g and D with 388 
 ## Added later
 
 PS7: a mesh with a flat cell as a start. The study refused designs whose cells are flatter than a mean ratio of 0.02, also when the mesh came like that from the mesher, and stopped with an error (demonstrator D1, 0.0145). The limit is half of the flattest cell of the first mesh now, 0.02 at most, and a step that no mesh can follow is taken back like any other. `PartStudy(solver="direct")` for parts of thin walls: 108 663 unknowns in 5.3 s instead of 19.1 s.
+
+## Third registration: a study that ended too early
+
+30 December 2026. The first full run of demonstrator D1 ended after six rounds with "the mass does not change any more" at 154.2 g, and missed its target for the mass. The derivatives at that place say that it was no optimum: one per cent of compliance could be bought for 0.18 g with the round corner, 0.34 and 0.36 g with the reach of the rib, 0.41 g with the wall, and was paid with 0.62 g of rib and 0.86 g of base; at an optimum these prices are equal. The reason is the way of a step. GCMMA pulls the mesh along in every trial, thin cells fold after a small way, and what is left are small steps along the limit: six more of them took off 0.013 g on one mesh. The first step of a method with larger steps folded a cell at once (mean ratio −0.12). All five parts above ended by their number of rounds, so they may have the same fault.
+
+A step takes one solution with its derivatives now and solves the convex problem of its approximations, linear in the mass and in the reciprocals of the dimensions that help a limit: MMA's approximations with one asymptote where a dimension is zero and the other far away (Fleury and Braibant 1986 and Svanberg 1987, from memory). While the mesh can follow, this is done again at the new place; where it cannot, the part is drawn there all the same, since every round is judged on a new mesh anyway. `left` says at the end what the approximation still promises for moves of a twentieth of the ranges, and the rounds go on while it promises more than what counts as standing still. The old way stays as `way="gcmma"`.
+
+Known before this commit: D1 at its reduced cell size, ten rounds from its start: 144.4 g, compliance 0.9997 of its limit, `left` 0.13 %.
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| PS8 | the lightest bars Σap under Σc/p ≤ 1, 200 random cases with two to seven bars: one step from anywhere against p = √(c/a) Σ√(ac) | mass and limit within 3e-3 | the approximations are exact there, but for a thousandth of the other kind that MMA adds |
+| PS9 | the five problems again from their starts, all checks PS1 to PS5 on the new parts; `left` at the end; mass against the second run | as above; < 1 %; not above by more than 2e-3 | an end that is no optimum has to show |

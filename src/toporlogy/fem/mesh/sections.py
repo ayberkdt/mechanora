@@ -54,7 +54,7 @@ from toporlogy.fem.mesh.quadrature import QuadratureRule
 from toporlogy.fem.mesh.recovery import RecoveredStress, recover_stress
 
 __all__ = ["LineStress", "SectionForces", "layer_of", "linearized", "points_through", "section_forces",
-           "stress_tensor"]
+           "stress_at_points", "stress_tensor"]
 
 _ACROSS = 0.87                                             # cos 30°: a face with a normal that near to n lies across it
 _CORNER = 0.5445                                  # stresses at an inner corner of 90° grow as r^(λ − 1), sin(3πλ/2) = λ
@@ -431,6 +431,17 @@ def points_through(mesh: Mesh, a: Any, b: Any, panels: int = 60
         out = P[int(np.argmin(spot.cell))]
         raise ModelError(f"the line leaves the part at ({', '.join(f'{v:.4g}' for v in out)})")
     return A, B, s, (np.diff(edge)[:, None] * 0.5 * v).ravel(), spot
+
+
+def stress_at_points(solution: ModelSolution, points: Any, case: str | None = None) -> np.ndarray:
+    """(p, k) full stress at places of the part, from the derivatives of the displacements in the cell that holds each.
+    Nothing is smoothed: under a curved surface with cells as large as its radius a smoothed stress is too low."""
+    P = np.asarray(points, float).reshape(-1, solution.model.mesh.dim)
+    spot = locate(solution.model.mesh, P)
+    if (spot.cell < 0).any():
+        out = P[int(np.argmin(spot.cell))]
+        raise ModelError(f"no cell holds the place ({', '.join(f'{v:.4g}' for v in out)})")
+    return _at_points(solution, spot.cell, spot.xi, case)
 
 
 def _at_points(solution: ModelSolution, cell: np.ndarray, xi: np.ndarray, case: str | None) -> np.ndarray:
