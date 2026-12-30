@@ -154,8 +154,9 @@ def one(number: int) -> dict[str, Any]:
         solid.fix(f"face {face[h]}")
     for k, e in enumerate(np.eye(3)):
         solid.force(f"face {face[load]}", 100.0 * e, case=str(k))
-    hz = np.sort(np.asarray(solid.modes(2)[0]))[:2]
-    s = solid.solve()
+    # iterations come to no end on walls as thin as these; the usual shift lies far above the lowest squares of a slender frame
+    hz = np.sort(np.asarray(solid.modes(2, shift=1e3, method="direct")[0]))[:2]
+    s = solid.solve("direct")
     truth = np.array([float(s.F[:, s._c(str(k))] @ s.U[:, s._c(str(k))]) for k in range(3)])
     seconds, unknowns = {"solids": time.time() - clock}, {"solids": int(solid.n)}
     solid.forget()

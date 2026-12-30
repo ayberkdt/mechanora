@@ -68,11 +68,11 @@ The number of tests behind each task by level; the names are in `validation_matr
 | G9.2 Abaqus and CalculiX input files | 1 |  |  | 1 |  |  | PASS |
 | G9.3 Nastran bulk data | 1 | 1 |  | 1 |  |  | PASS |
 | G9.4 Results and meshes for other programs | 1 | 1 |  |  |  |  | PASS |
-| G10.1 Surfaces of a design |  |  |  |  |  |  |  |
-| G10.2 Smooth surfaces |  |  |  |  |  |  |  |
-| G10.3 A solid that CAD takes |  |  |  |  |  |  |  |
-| G10.4 Faces that must not change |  |  |  |  |  |  |  |
-| G10.5 A reconstruction judged by its mechanics |  |  |  |  |  |  |  |
+| G10.1 Surfaces of a design | 1 | 1 |  |  |  |  | PASS |
+| G10.2 Smooth surfaces | 1 | 1 |  |  |  |  | PASS |
+| G10.3 A solid that CAD takes | 1 | 1 |  |  |  |  | PASS |
+| G10.4 Faces that must not change | 1 | 1 |  |  |  |  | PASS |
+| G10.5 A reconstruction judged by its mechanics | 1 |  |  | 1 |  |  | PASS |
 | G11.1 Parameters of a design | 1 | 1 |  |  |  |  | PASS |
 | G11.2 Derivatives with respect to a CAD parameter | 1 | 1 | 1 |  |  |  | PASS |
 | G11.3 Optimization of a CAD part |  |  | 1 | 1 | 1 |  | PASS |
@@ -82,22 +82,22 @@ The number of tests behind each task by level; the names are in `validation_matr
 | G13.1 One place for results | 1 | 1 | 1 |  |  |  | PASS |
 | G14.1 What depends on what | 1 |  |  |  | 1 |  | PASS |
 | G14.2 Reusing what is still true | 1 |  |  |  | 1 |  | PASS |
-| G15.1 Time and memory from CAD to result |  |  |  |  |  |  |  |
-| G15.2 Faster where it counts |  |  |  |  |  |  |  |
-| G16.1 Levels of evidence |  |  |  |  |  |  |  |
-| G17.1 Satellite equipment bracket |  |  |  |  |  |  |  |
-| G17.2 Composite wing |  |  |  |  |  |  |  |
-| G17.3 Bolted assembly |  |  |  |  |  |  |  |
-| G17.4 Stiffened thin panel |  |  |  |  |  |  |  |
-| G17.5 Sandwich panel and its sound |  |  |  |  |  |  |  |
-| G17.6 Shaft and bearings |  |  |  |  |  |  |  |
-| G17.7 Topology-optimized part |  |  |  |  |  |  |  |
-| G17.8 Part that keeps its strength with its tolerances |  |  |  |  |  |  |  |
-| R1 Error-controlled choice of solid, shell and beam |  |  |  |  |  |  |  |
-| R2 Reconstruction that keeps the mechanics |  |  |  |  |  |  |  |
-| R3 Simplifying geometry for a goal |  |  |  |  |  |  |  |
-| R4 Robust optimization of CAD parts |  |  |  |  |  |  |  |
-| R5 Derivatives through new meshes and new topology |  |  |  |  |  |  |  |
-| R6 Choice of models for large assemblies |  |  |  |  |  |  |  |
+| G15.1 Time and memory from CAD to result | 1 | 1 |  |  |  |  | PASS |
+| G15.2 Faster where it counts | 1 | 1 |  |  |  |  | PASS |
+| G16.1 Levels of evidence |  |  |  |  |  |  | PASS |
+| G17.1 Satellite equipment bracket |  |  |  | 1 | 1 |  | PASS |
+| G17.2 Composite wing |  |  |  | 1 | 1 |  | PASS |
+| G17.3 Bolted assembly |  |  |  | 1 | 1 |  | PASS |
+| G17.4 Stiffened thin panel |  |  |  | 1 | 1 |  | PASS |
+| G17.5 Sandwich panel and its sound |  |  |  | 1 | 1 |  | PASS |
+| G17.6 Shaft and bearings |  |  |  | 1 | 1 |  | PASS |
+| G17.7 Topology-optimized part |  |  |  | 1 | 1 |  | PASS |
+| G17.8 Part that keeps its strength with its tolerances |  |  |  | 1 | 1 |  | PASS |
+| R1 Error-controlled choice of solid, shell and beam |  |  | 1 |  |  |  | PASS |
+| R2 Reconstruction that keeps the mechanics |  |  |  | 1 |  |  | PASS |
+| R3 Simplifying geometry for a goal |  |  | 1 |  |  |  | PASS |
+| R4 Robust optimization of CAD parts |  |  | 1 |  |  |  | PASS |
+| R5 Derivatives through new meshes and new topology |  |  | 1 |  |  |  | PASS |
+| R6 Choice of models for large assemblies |  |  | 1 |  |  |  | PASS |
 
 <!-- end of the written part -->

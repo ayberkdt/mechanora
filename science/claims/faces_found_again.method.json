@@ -1,0 +1,85 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.faces_found_again",
+ "summary": "the face whose form, place, size and neighbours fit within what the change allows, if it is the only one",
+ "implementations": [
+  {
+   "symbol": "toporlogy.cad.identity.find_again"
+  },
+  {
+   "symbol": "toporlogy.cad.identity.remember"
+  },
+  {
+   "symbol": "toporlogy.cad.adjacency.true_form"
+  },
+  {
+   "symbol": "toporlogy.cad.identity.FaceMemory.find"
+  },
+  {
+   "symbol": "toporlogy.cad.identity.FaceMemory.bind"
+  },
+  {
+   "symbol": "toporlogy.cad.identity.FaceMemory.to_json"
+  },
+  {
+   "symbol": "toporlogy.cad.identity.FaceMemory.from_json"
+  },
+  {
+   "symbol": "toporlogy.cad.adjacency.FaceGraph.between"
+  },
+  {
+   "symbol": "toporlogy.cad.adjacency.FaceGraph.beside"
+  },
+  {
+   "symbol": "toporlogy.cad.adjacency.FaceGraph.words"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.sound_geometry",
+   "kind": "intended_use",
+   "description": "The geometry of the CAD file is sound. Otherwise: Gaps, overlaps and faces that cross each other give no mesh or a wrong one.",
+   "checker": null
+  },
+  {
+   "id": "A.kernel_of_opencascade",
+   "kind": "intended_use",
+   "description": "OpenCASCADE's kernel is installed, and its surfaces are those of the file within its tolerance. Otherwise: Without it no exact geometry is read; the rest of the library works.",
+   "checker": null
+  },
+  {
+   "id": "A.faces_known_by_form_and_place",
+   "kind": "empirical",
+   "description": "A face is known by its form, its place, its size and its neighbours. Otherwise: Two faces that fit equally well are refused, and somebody has to name one.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: dimensions that change, holes that come and go, faces that are divided or joined. Not shown: 95.6 % of the faces were found; the others were refused, and somebody has to name them again. Free-form faces that all look alike."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.faces_found_again#main",
+   "proposition": "A face that was named once is found again after the drawing has changed, or it is refused; it is never taken for another one. So a load does not move to an unrelated face.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_cad_identity.py::test_id1_no_wrong_face_in_random_changes[plate with four holes]",
+      "test_cad_identity.py::test_id1_no_wrong_face_in_random_changes[angle bracket]",
+      "test_cad_identity.py::test_id1_no_wrong_face_in_random_changes[stepped shaft]",
+      "test_cad_identity.py::test_id1_no_wrong_face_in_random_changes[channel with a rib]",
+      "test_cad_identity.py::test_id1_no_wrong_face_in_random_changes[housing]",
+      "test_cad_identity.py::test_id1_no_wrong_face_in_random_changes[five sides]",
+      "test_cad_identity.py::test_id1_no_wrong_face_in_random_changes[flange]",
+      "test_cad_identity.py::test_id1_no_wrong_face_in_random_changes[slotted tee]",
+      "test_cad_identity.py::test_id5_the_names_of_freecad"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

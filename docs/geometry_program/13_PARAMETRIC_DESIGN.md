@@ -47,6 +47,6 @@ Until 30 December 2026 a study could end with "the mass does not change any more
 
 ## Limits
 
-* One topology: nothing here opens or closes a hole (research direction R5).
+* One topology: nothing here opens or closes a hole (research direction R5, [page 19](19_RESEARCH_OPPORTUNITIES.md)).
 * Local minima. A lottery of forty designs was never better; that is no proof.
 * The kernel of FreeCAD hands on no names of faces through STEP; roles are found again by form and place.

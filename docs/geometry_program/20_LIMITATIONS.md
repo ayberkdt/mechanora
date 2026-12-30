@@ -25,7 +25,8 @@ What single tasks missed stands with them in the [master plan](00_MASTER_PLAN.md
 ## Mechanics
 
 * Mixed models of solids, shells and beams are linear. A beam's end knows no warping, and near a joint a shell has no stress of the part over about one thickness.
-* The doubt about a simpler model was fitted to parts with one held end and no holes.
+* The doubt about a simpler model was fitted to parts with one held end and no holes. For frames of beams the error of the whole was within a factor of two of what the members say one by one, on ten frames ([page 19](19_RESEARCH_OPPORTUNITIES.md), R6); shells, bolts and contact were not tried.
+* The direct method for natural frequencies is slow for large slender parts, because its shift lies far above their lowest squares; `modes(..., shift=...)` helps.
 * The largest stress at a sharp inner corner has no limit. Programs here say so where they notice it; a finer mesh is no answer there.
 * Assemblies keep the partners that their faces have on the drawing. Loosening, embedding, wear and corrosion are nowhere.
 * With one cell across the seat of a nut the pressure there is not resolved. The forces of the bolts agree with CalculiX within 0.7 %, single nodes on the rim of the hole are up to 3 µm apart (target C11 of D3, missed).

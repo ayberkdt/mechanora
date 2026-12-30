@@ -1,5 +1,119 @@
 {
  "what": "R6: the error of an assembly from the errors of its parts, each calculated alone.",
+ "by the shares of the cheap model (H1)": {
+  "answers": 50,
+  "with an error of 1 percent or more": 23,
+  "outside of a factor of two": 4,
+  "quotient": [
+   0.007199246903050331,
+   0.6335207741891324,
+   1.058221017205885,
+   1.2950199501734743,
+   2.3093425402945713
+  ],
+  "left after the prediction is taken off": {
+   "largest": 1.465227842652867,
+   "median": 0.003505169833303947
+  },
+  "true error": {
+   "largest": 4.486848929438679,
+   "median": 0.007733254187261562
+  },
+  "beams for 2 percent": {
+   "may be": 36,
+   "wrong by the prediction": 3,
+   "wrong by a slenderness of 10": 36,
+   "wrong by a slenderness of 5": 30
+  },
+  "beams for 5 percent": {
+   "may be": 39,
+   "wrong by the prediction": 2,
+   "wrong by a slenderness of 10": 39,
+   "wrong by a slenderness of 5": 31
+  },
+  "beams for 10 percent": {
+   "may be": 40,
+   "wrong by the prediction": 1,
+   "wrong by a slenderness of 10": 40,
+   "wrong by a slenderness of 5": 32
+  }
+ },
+ "from the forces of the cheap model (H2)": {
+  "answers": 50,
+  "with an error of 1 percent or more": 23,
+  "outside of a factor of two": 2,
+  "quotient": [
+   0.0071973847803869,
+   0.6277137747930774,
+   1.043925403228486,
+   1.164833694550768,
+   1.2023966174490759
+  ],
+  "left after the prediction is taken off": {
+   "largest": 0.9081230463233956,
+   "median": 0.003411190083959341
+  },
+  "true error": {
+   "largest": 4.486848929438679,
+   "median": 0.007733254187261562
+  },
+  "beams for 2 percent": {
+   "may be": 36,
+   "wrong by the prediction": 2,
+   "wrong by a slenderness of 10": 36,
+   "wrong by a slenderness of 5": 30
+  },
+  "beams for 5 percent": {
+   "may be": 39,
+   "wrong by the prediction": 1,
+   "wrong by a slenderness of 10": 39,
+   "wrong by a slenderness of 5": 31
+  },
+  "beams for 10 percent": {
+   "may be": 40,
+   "wrong by the prediction": 1,
+   "wrong by a slenderness of 10": 40,
+   "wrong by a slenderness of 5": 32
+  }
+ },
+ "from its forces and the inertia of the members (H3)": {
+  "answers": 50,
+  "with an error of 1 percent or more": 23,
+  "outside of a factor of two": 0,
+  "quotient": [
+   0.6238338975311357,
+   0.8142815850927225,
+   1.0762859222474175,
+   1.164833694550768,
+   1.2565428755545334
+  ],
+  "left after the prediction is taken off": {
+   "largest": 0.9081230463233956,
+   "median": 0.003309056882107003
+  },
+  "true error": {
+   "largest": 4.486848929438679,
+   "median": 0.007733254187261562
+  },
+  "beams for 2 percent": {
+   "may be": 36,
+   "wrong by the prediction": 0,
+   "wrong by a slenderness of 10": 36,
+   "wrong by a slenderness of 5": 30
+  },
+  "beams for 5 percent": {
+   "may be": 39,
+   "wrong by the prediction": 0,
+   "wrong by a slenderness of 10": 39,
+   "wrong by a slenderness of 5": 31
+  },
+  "beams for 10 percent": {
+   "may be": 40,
+   "wrong by the prediction": 0,
+   "wrong by a slenderness of 10": 40,
+   "wrong by a slenderness of 5": 32
+  }
+ },
  "rows": [
   {
    "number": 10,
@@ -455,6 +569,138 @@
    "unknowns": {
     "solids": 224424,
     "cheap": 41544
+   }
+  },
+  {
+   "number": 14,
+   "both ends": false,
+   "members": [
+    {
+     "kind": "zed",
+     "length": 745.6934586069235,
+     "size": 66.66055390331708,
+     "thickness": 3.731247609709566
+    },
+    {
+     "kind": "zed",
+     "length": 587.209625423087,
+     "size": 59.039011610368334,
+     "thickness": 3.6167263439908757
+    },
+    {
+     "kind": "I section",
+     "length": 299.8639772325085,
+     "size": 32.330544126115726,
+     "thickness": 2.5462275793455706
+    }
+   ],
+   "answers": [
+    "work x",
+    "work y",
+    "work z",
+    "f1 squared",
+    "f2 squared"
+   ],
+   "true error": [
+    0.2634049565845078,
+    0.5049387242579326,
+    0.5289490214788699,
+    -0.3473125329008122,
+    -0.1889615114609624
+   ],
+   "predicted": [
+    0.3061137034012813,
+    0.5343367704108714,
+    0.5545359664836313,
+    -0.35830566034424116,
+    -0.21746924104900134
+   ],
+   "predicted from the forces": [
+    0.29467273049706194,
+    0.5268237852918211,
+    0.5521833205346424,
+    -0.35716275291740607,
+    -0.2085776644138547
+   ],
+   "predicted with their inertia": [
+    0.29467273049706194,
+    0.5268237852918211,
+    0.5521833205346424,
+    -0.35715850724818193,
+    -0.20849181356631435
+   ],
+   "error alone with inertia": [
+    [
+     0.563373732887686,
+     0.0012137127934848113
+    ],
+    [
+     0.0017260353050811972,
+     0.3325388342728115
+    ],
+    [
+     0.004164784288054557,
+     0.002506548309569201
+    ]
+   ],
+   "share": [
+    [
+     0.0992198199203924,
+     0.9738171440413931,
+     0.9923115860077001,
+     0.9910810098054089,
+     0.15274692050128663
+    ],
+    [
+     0.8864780283707157,
+     0.022732624129697825,
+     0.007339707558871199,
+     0.00851637177648218,
+     0.8346312075431798
+    ],
+    [
+     0.011265357121108268,
+     0.002682447413512429,
+     2.9162527448310745e-06,
+     4.307686332500913e-05,
+     0.008826760647523038
+    ]
+   ],
+   "error alone": [
+    [
+     0.0011757364112190416,
+     0.5486617715652509,
+     0.5588184221753807,
+     0.5633843517903774,
+     0.0012325861990143405
+    ],
+    [
+     0.3451541397742732,
+     0.0013340107730936968,
+     0.0019021181703839929,
+     0.0017189846465055503,
+     0.3327153762863806
+    ],
+    [
+     0.0022623104553289863,
+     0.0038045163407125493,
+     0.0036668103655732587,
+     0.004156492380075649,
+     0.002507027285909791
+    ]
+   ],
+   "hertz": [
+    1.168218360269128,
+    2.488448132183619
+   ],
+   "seconds": {
+    "solids": 67.6,
+    "cheap": 39.2,
+    "parts alone": 16.9
+   },
+   "unknowns": {
+    "solids": 523866,
+    "cheap": 88932
    }
   },
   {

@@ -2438,6 +2438,217 @@ CLAIMS: tuple[Claim, ...] = (
         "plane parts and small bodies; bulk modulus up to 1e5 times the shear modulus",
         "A measured piece of rubber. Bodies of revolution at large strains, shells, softening after the first stretch, "
         "tearing."),
+    Claim(
+        "measures_of_a_cad_part",
+        "Volume, area, centre and second moments of a CAD part are those of its exact surfaces, and come with a bound "
+        "that covers their error, also where the kernel's own integration is wrong without saying so.",
+        "V = 1/3 integral(x . n dA) over the trimmed faces, integrated twice with rules of different degree",
+        P + "GP_G1_geometry.md",
+        ("sound_geometry", "kernel_of_opencascade", "perfect_shape"),
+        ("toporlogy.cad.model", "toporlogy.cad.measures", "toporlogy.cad.splines"),
+        (Evidence(T + "test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments", "analytic",
+                  "volume, area, centre and second moments of 14 parts against closed forms, worst", "1e-11",
+                  P + "GP_G1_geometry.md",
+                  ("box", "plate with a hole", "ball", "ring", "frustum", "cone with a tip", "hollow ball", "tube",
+                  "two crossed rods",
+                   "rounded box", "elliptic prism", "ball of splines", "plate with five holes", "two boxes")),
+         Evidence(T + "test_cad_geometry.py::test_gm7_the_error_that_is_said_covers_the_true_one", "analytic",
+                  "parts whose true error is larger than the bound that is given", "0", P + "GP_G1_geometry.md"),
+         Evidence(T + "test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone", "internal_oracle",
+                  "the same measures from the text of the STEP file, without a kernel, worst", "1e-10",
+                  P + "GP_G2_files.md",
+                  ("box", "plate with a hole", "ball", "ring", "frustum", "cone with a tip", "hollow ball", "tube",
+                  "two crossed rods",
+                   "rounded box", "plate with five holes", "two boxes"))),
+        "sound solids of planes, cylinders, cones, balls, rings and splines",
+        "One check stays missed: the area of a face with a cut border of splines against the kernel (GP_G1). Whether "
+        "the "
+        "file is the part that is built."),
+    Claim(
+        "faces_found_again",
+        "A face that was named once is found again after the drawing has changed, or it is refused; it is never "
+        "taken for another one. So a load does not move to an unrelated face.",
+        "the face whose form, place, size and neighbours fit within what the change allows, if it is the only one",
+        P + "GP_G3_identity.md",
+        ("sound_geometry", "kernel_of_opencascade", "faces_known_by_form_and_place"),
+        ("toporlogy.cad.identity", "toporlogy.cad.adjacency"),
+        (Evidence(T + "test_cad_identity.py::test_id1_no_wrong_face_in_random_changes", "analytic",
+                  "wrong faces in 800 random changes of eight drawings whose roles are known by construction", "0",
+                  P + "GP_G3_identity.md",
+                  ("plate with four holes", "angle bracket", "stepped shaft", "channel with a rib", "housing",
+                   "five sides", "flange", "slotted tee")),
+         Evidence(T + "test_cad_identity.py::test_id5_the_names_of_freecad", "external_solver",
+                  "faces with FreeCAD's own names in 30 random brackets that were given to another face", "0",
+                  P + "GP_G3_identity.md")),
+        "dimensions that change, holes that come and go, faces that are divided or joined",
+        "95.6 % of the faces were found; the others were refused, and somebody has to name them again. Free-form faces "
+        "that all look alike."),
+    Claim(
+        "features_of_a_drawing",
+        "Holes, pockets, ribs, bosses, fillets and chamfers of a CAD part are found from its faces with their sizes, "
+        "and "
+        "nothing is called a feature that was not drawn.",
+        "patterns in the graph of the faces, whose edges know the angle of the material",
+        P + "GP_G4_features.md",
+        ("sound_geometry", "kernel_of_opencascade"),
+        ("toporlogy.cad.features", "toporlogy.cad.adjacency", "toporlogy.cad.fitting", "toporlogy.cad.sheets"),
+        (Evidence(T + "test_cad_features.py::test_fe1_random_plates", "analytic",
+                  "features of 200 random plates that were missed or invented, of 2503", "0", P + "GP_G4_features.md",
+                  ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9")),
+         Evidence(T + "test_cad_features.py::test_fe2_random_turned_parts", "analytic",
+                  "features of 100 random turned parts that were missed or invented", "0", P + "GP_G4_features.md")),
+        "17 kinds of features on plates, blocks and turned parts, also written as splines and in quarters",
+        "Features that cross each other in ways that no sample had. On 100 parts of others 40 features were judged by "
+        "eye, not against a drawing."),
+    Claim(
+        "a_simpler_model_and_its_range",
+        "A beam or a shell in the place of a solid comes with a range for its deflections and frequencies, and the "
+        "answer of the solid lies in it for at least nine of ten parts that the rule has never seen.",
+        "doubt = sum of w_i times the share of the strain energy where such a model fails; w fitted to 40 parts",
+        P + "GP_G6d_idealization.md",
+        ("small_displacements", "linear_elastic", "thin_walls_and_long_bars", "kernel_of_opencascade"),
+        ("toporlogy.workflow.idealize", "toporlogy.workflow.thin", "toporlogy.workflow.slender"),
+        (Evidence(T + "test_workflow_idealize.py::test_im2_im3_held_back", "internal_oracle",
+                  "answers of 28 parts that no weight has seen, inside of their range, the lowest share, per cent",
+                  "94",
+                  P + "GP_G6d_idealization.md", ("GP_G6d_held_back.json", "GP_G6d_unseen.json")),
+         Evidence(T + "test_cross_sections.py::test_sc3_six_sections_by_another_program", "external_solver",
+                  "constants of six sections, which the beams stand on, against sectionproperties, worst (warping "
+                  "constant 0.81 %)", "0.26 %", P + "GP_G6_sections.md")),
+        "prismatic and conical parts of 14 families, one end held, deflections and frequencies",
+        "The weights are a fit and no theory. No stresses, no holes, no curved axes; both ends held was tried "
+        "afterwards "
+        "(research direction R1)."),
+    Claim(
+        "input_files_of_other_programs",
+        "Input files of Abaqus and CalculiX and bulk data of Nastran become the same model here, and every word that "
+        "is "
+        "not understood stands in a report.",
+        "K u = f with the numbering, the sections, the equations and the steps of the file",
+        P + "GP_G9b_input_files.md",
+        ("small_displacements", "linear_elastic"),
+        ("toporlogy.exchange.abaqus", "toporlogy.exchange.nastran", "toporlogy.exchange.solving",
+         "toporlogy.exchange.model"),
+        (Evidence(T + "test_exchange_inp.py::test_in1_in2_solids", "external_solver",
+                  "displacements of solids of seven kinds against CalculiX on the same file, at most", "2e-6",
+                  P + "GP_G9b_input_files.md", ("C3D4", "C3D10", "C3D8", "C3D20", "C3D20R", "C3D6", "C3D15")),
+         Evidence(T + "test_exchange_bdf.py::test_nb4_nb5_results_of_msc_and_nx", "published",
+                  "80 sums of supports in result files of MSC and NX Nastran, worst difference", "1.3e-7",
+                  P + "GP_G9c_nastran.md")),
+        "statics, natural frequencies and buckling of solids, shells, beams, springs and masses",
+        "Contact, plasticity and large displacements of a file are read into the model and named, not solved from it. "
+        "Abaqus and Nastran themselves were not at hand."),
+    Claim(
+        "dimensions_as_variables",
+        "The dimensions of a CAD part are variables of an optimization: the responses are differentiated along the "
+        "motion "
+        "that a dimension gives the faces, and the final part keeps its limits in another program on another mesh.",
+        "dR/dp = dR/dX . V(p), V from the difference of the surfaces of two drawings",
+        P + "GP_G11b_derivatives_by_dimensions.md",
+        ("small_displacements", "linear_elastic", "faces_stay_the_same", "kernel_of_opencascade", "elastic_cycles"),
+        ("toporlogy.workflow.cad_motion", "toporlogy.workflow.part_study", "toporlogy.optimization.shape_modes",
+         "toporlogy.cad.parameters"),
+        (Evidence(T + "test_cad_motion.py::test_cm3_taylor_remainders", "gradient",
+                  "lowest order of the Taylor remainder of five responses on four parts", "1.99",
+                  P + "GP_G11b_derivatives_by_dimensions.md",
+                  ("column-20.0", "bracket-14.0", "journal-14.0", "hanger-12.0")),
+         Evidence(T + "test_part_study.py::test_ps1_ps2_limits_by_two_programs", "external_solver",
+                  "largest use of a limit by five final parts in Netgen and NGSolve", "1.0056",
+                  P + "GP_G11c_parts_by_dimensions.md", ("A", "B", "C", "D", "E")),
+         Evidence(T + "test_part_study.py::test_ps4_the_column_against_statics", "analytic",
+                  "mass of the lightest column over the least that equilibrium allows", "1.017",
+                  P + "GP_G11c_parts_by_dimensions.md")),
+        "parts from templates and FreeCAD documents; stress, compliance, frequency, buckling, high cycle fatigue",
+        "Local minima. One derivative stays missed against new meshes, that of a rib (GP_G11b). Holes that open or "
+        "close "
+        "(research direction R5)."),
+    Claim(
+        "a_density_as_a_cad_solid",
+        "A finished density becomes one valid CAD solid with the exact planes and bores of the drawing, whose "
+        "compliance "
+        "and first frequency two other programs calculate alike.",
+        "dual contouring, one bicubic patch for each quadrilateral, exact faces by Boolean operations; v_n = c (e / "
+        "mean e - 1)",
+        P + "GP_G10d_judged_by_mechanics.md",
+        ("small_displacements", "linear_elastic", "grey_is_made_up", "kernel_of_opencascade"),
+        ("toporlogy.workflow.rebuild", "toporlogy.workflow.reshape", "toporlogy.cad.reconstruct",
+         "toporlogy.cad.patches", "toporlogy.post.dual_surface"),
+        (Evidence(T + "test_reshape.py::test_mj3_the_correction_by_two_programs", "external_solver",
+                  "compliances of ten solids in Netgen and NGSolve against ours, worst", "0.53 %",
+                  P + "GP_G10d_judged_by_mechanics.md",
+                  ("cantilever", "bridge", "bracket", "stool", "crank")),
+         Evidence(T + "test_rebuild.py::test_rb6_other_programs_take_it", "external_solver",
+                  "volume of four solids that FreeCAD measures after STEP, worst difference", "3.4e-7",
+                  P + "GP_G10c_solid_of_patches.md",
+                  ("cantilever", "bridge", "bracket", "crank"))),
+        "five small designs with patches of one and a half voxels",
+        "Patches are no features: nobody can change a radius of the free surface in a CAD program. Strength at "
+        "corners. "
+        "Four registered limits of the surfaces stay missed (GP_G10a, GP_G10b), and one of the volumes: FreeCAD's "
+        "plain "
+        "integration is 2.1e-6 off for the stool. Whether the supports that all programs are given are the right ones.",
+        gaps=()),
+    Claim(
+        "what_is_still_true",
+        "After a change of a drawing, a load, a setting or a line of code exactly the results that depend on it are "
+        "called untrue, and exactly these are calculated again.",
+        "key(step) = SHA-256(digests of its inputs, digest of its code and of every module that it imports)",
+        P + "GP_G14a_thread.md",
+        ("code_seen_by_its_text",),
+        ("toporlogy.workflow.thread", "toporlogy.core.code_digest", "toporlogy.workflow.part_thread"),
+        (Evidence(T + "test_thread.py::test_dt1_random_graphs", "analytic",
+                  "changes in 40 random graphs after which a wrong step was called true or untrue, of 400", "0",
+                  P + "GP_G14a_thread.md", ("0", "1", "2", "3")),
+         Evidence(T + "test_part_thread.py::test_pt1_pt3_ten_changes", "internal_oracle",
+                  "ten changes of a CAD part, its file, its loads and the code: reports that differ from a fresh run",
+                  "0",
+                  P + "GP_G14b_part_thread.md"),
+         Evidence(T + "test_thread.py::test_dt7_damage", "analytic",
+                  "damaged entries of the store that were not noticed, of 30", "0", P + "GP_G14a_thread.md")),
+        "steps that are functions of Python with inputs that can be written down",
+        "Environment variables, the clock, programs outside of Python and files that a step opens by itself are not "
+        "seen. The digests are no protection against deceit."),
+    Claim(
+        "parts_within_their_tolerances",
+        "The share of parts that miss a limit because of their tolerances is given with an exact interval, and a "
+        "design "
+        "with a margin from the first-order spread keeps its limit on fresh parts.",
+        "p = P(g(d) > 0), d within its zones; interval of Clopper and Pearson; sigma^2 = sum((dg/dd_i sigma_i)^2)",
+        P + "GP_G12c_makeable.md",
+        ("known_distributions", "linear_elastic", "small_displacements", "kernel_of_opencascade"),
+        ("toporlogy.workflow.tolerances", "toporlogy.core.limits_and_fits", "toporlogy.workflow.part_study"),
+        (Evidence(T + "test_tolerances.py::test_tl2_a_stack_in_a_gap", "analytic",
+                  "samples of a stack of four parts whose interval holds the exact probability, of 40, at least", "35",
+                  P + "GP_G12a_tolerances.md", ("uniform", "normal")),
+         Evidence(T + "test_tolerances.py::test_tl3_a_bolt_that_does_not_go_in", "analytic",
+                  "bolt in a hole beside its place: exact probability in the interval of 400 parts drawn by the kernel",
+                  "inside", P + "GP_G12a_tolerances.md"),
+         Evidence(T + "test_makeable.py::test_mk5_the_robust_one_stays_good", "internal_oracle",
+                  "parts of the design with a margin that break the limit, of 48 (without a margin: 6)", "0",
+                  P + "GP_G12c_makeable.md")),
+        "dimensions with zones and distributions that somebody gives",
+        "No shop was asked for its distributions. The nominal optimum was expected to fail in a fifth of the parts and "
+        "failed in an eighth (GP_G12c)."),
+    Claim(
+        "final_parts_by_another_program",
+        "Five optimizations that begin and end with a CAD document (bracket, stiffened panel, sandwich, printed arm, "
+        "spring clip) have a final part whose displacements, frequencies, buckling load, force and sound another "
+        "program finds again on its own mesh of the CAD file.",
+        "u, f, F_crit, F(delta), TL of the STEP file alone",
+        P + "GP_G17_demonstrators.md",
+        ("kernel_of_opencascade", "linear_elastic", "perfect_shape"),
+        ("toporlogy.execution.second_opinion", "toporlogy.workflow.part_study", "toporlogy.workflow.mixed",
+         "toporlogy.workflow.reshape", "toporlogy.cad.freecad"),
+        (Evidence(T + "test_geometry_demonstrators.py::test_gd3_target", "external_solver",
+                  "largest difference of these answers of the final parts (the sound: 0.014 dB)", "0.7 %",
+                  P + "GP_G17_demonstrators.md",
+                  ("d1_satellite_bracket-A10", "d1_satellite_bracket-A11", "d4_stiffened_panel-P10",
+                   "d4_stiffened_panel-P11", "d5_quiet_sandwich-Q9", "d7_topology-T8",
+                   "d7_topology-T9", "d8_robust_clip-R9")),),
+        "the five demonstrators D1, D4, D5, D7 and D8 at their full size",
+        "None of the parts was built or measured. The other programs share the idealizations: rigid screws, held "
+        "edges, "
+        "a load that keeps its direction, plane strain for the sound."),
 )
 
 

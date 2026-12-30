@@ -9544,6 +9544,7 @@
   "goal_error": "goal_error(solution,goal,case)",
   "local_spread": "local_spread(solution,recovered,case,at)",
   "recover_stress": "recover_stress(solution,case)",
+  "recover_stresses": "recover_stresses(solution,cases)",
   "refined_sizes": "refined_sizes(mesh,error,wanted,shrink,grow)",
   "smooth_field": "smooth_field(mesh,field,region)",
   "von_mises_of": "von_mises_of(s,plane,nu)"
@@ -9596,6 +9597,7 @@
   "linearized": "linearized(solution,a,b,case,recovered,use,panels)",
   "points_through": "points_through(mesh,a,b,panels)",
   "section_forces": "section_forces(solution,at,normal,case,cells,about,up,width)",
+  "stress_at_points": "stress_at_points(solution,points,case)",
   "stress_tensor": "stress_tensor(s,plane,nu)"
  },
  "toporlogy.fem.mesh.self_heating": {
@@ -15281,7 +15283,9 @@
  },
  "toporlogy.workflow.part_study": {
   "PartResult": {
-   "attrs": [],
+   "attrs": [
+    "left"
+   ],
    "class": "PartResult"
   },
   "PartStudy": {
@@ -15290,6 +15294,7 @@
     "judge",
     "model_of",
     "peak",
+    "promise",
     "run",
     "slopes",
     "step"
@@ -15471,6 +15476,6 @@
    ],
    "class": "TouchingParts"
   },
-  "touching_parts": "touching_parts(assembly,materials,sizes,touch,bolts,friction,glued,found,element)"
+  "touching_parts": "touching_parts(assembly,materials,sizes,touch,bolts,friction,glued,found,element,plans)"
  }
 }

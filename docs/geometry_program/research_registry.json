@@ -98,7 +98,7 @@
     {
      "id": "R1-H3",
      "text": "The same weights keep the promise of H1 when both ends are held, a support that they have never seen.",
-     "falsified_if": "as H1",
+     "falsified_if": "as for H1: coverage below 88 %, or more than 5 % wrong",
      "outcome": "held",
      "evidence": "beam: 112 answers, 93 % inside, 15 accepted within 5 %, 0 wrong, worst 2.6 %; shell: 108 answers, 94 % inside, 100 accepted within 5 %, 0 wrong, worst 4.1 % (frequencies only)"
     }
@@ -208,14 +208,14 @@
      "text": "Patches of one and a half voxels lose at most 2 % of the compliance against patches of one voxel at equal volume.",
      "falsified_if": "one design loses more",
      "outcome": "falsified",
-     "evidence": "bracket +22.1 %, bridge -0.1 %, cantilever -0.4 %, crank +1.1 %, stool -0.2 %; against the triangles of the field: bracket +50.3 %, bridge -2.8 %, cantilever -4.3 %, crank +0.5 %, stool -4.4 %. The bracket was held along the whole of its bolt holes there, which it was not made for; held in its bosses it loses -0.1 %, and +3.1 % against its triangles"
+     "evidence": "bracket +22.1 %, bridge -0.1 %, cantilever -0.4 %, crank +1.1 %, stool -0.2 %; against the triangles of the field: bracket +50.3 %, bridge -2.8 %, cantilever -4.3 %, crank +0.5 %, stool -4.4 %. The bracket was held along the whole of its bolt holes there, which it was not made for; held in its bosses it is -0.1 %, and +3.1 % against its triangles."
     },
     {
      "id": "R2-H2",
      "text": "The correction lowers the compliance of every design by at least 1 %, and a second mesher and solver see the same quotient within 0.3 %.",
      "falsified_if": "one design gains less, or the programs differ",
      "outcome": "falsified",
-     "evidence": "bracket -74.8 %, bridge -9.2 %, cantilever -14.9 %, crank -12.3 %, stool -19.5 %; the other programs: bracket -75.0 %, bridge -9.5 %, cantilever -14.9 %, crank -12.3 %, stool -19.4 %"
+     "evidence": "bracket -74.8 %, bridge -9.2 %, cantilever -14.9 %, crank -12.3 %, stool -19.5 %; the other programs: bracket -75.0 %, bridge -9.5 %, cantilever -14.9 %, crank -12.3 %, stool -19.4 %. The quotients of the two sides differ by 0.65 % (bracket), 0.27 % (bridge) and less for the others, so that only the bracket, whose load goes through a thin ring, breaks the statement."
     }
    ],
    "baselines": [
@@ -612,10 +612,24 @@
    "hypotheses": [
     {
      "id": "R6-H1",
-     "text": "The error of a deflection or frequency of an assembly is within a factor of two of the sum of the errors of its parts, each weighted with its share of the strain energy.",
-     "falsified_if": "more than one in twenty answers of the protocol lie outside",
-     "outcome": "not tested",
-     "evidence": "No experiment was made."
+     "text": "The error of a deflection or frequency of an assembly is within a factor of two of the sum of the errors of its parts, each weighted with its share of the strain energy (of the cheap model).",
+     "falsified_if": "more than one in twenty answers with an error of 1 % or more lie outside",
+     "outcome": "falsified",
+     "evidence": "Frames 0 to 9, true errors up to 125 %: of 31 answers with an error of 1 % or more 7 outside, predicted over true error 0.02 to 5.27, middle 1.13. A member that is far too soft as a beam has taken nearly all of the energy there; and a member that swings between two blocks that stand is not seen."
+    },
+    {
+     "id": "R6-H2",
+     "text": "As H1, with the flexibilities of the members added up under the section forces of the cheap model instead.",
+     "falsified_if": "as H1, on ten more frames",
+     "outcome": "falsified",
+     "evidence": "Frames 10 to 19: of 23 answers with an error of 1 % or more 2 outside, predicted over true error 0.01 to 1.20, middle 1.04. (On frames 0 to 9, which led to this rule: of 31 answers with an error of 1 % or more 5 outside, predicted over true error 0.02 to 1.30, middle 1.12.)"
+    },
+    {
+     "id": "R6-H3",
+     "text": "As H2, with the inertia of the members in the motions.",
+     "falsified_if": "as H1, on the frames that had not been seen",
+     "outcome": "held",
+     "evidence": "Frames 10 to 19: of 23 answers with an error of 1 % or more 0 outside, predicted over true error 0.62 to 1.26, middle 1.08. May the members be beams within 5 %? Wrong answers of 50: 0 by this rule, 39 by a slenderness of ten, 31 by one of five."
     }
    ],
    "baselines": [
@@ -631,9 +645,10 @@
     "A part that is nearly rigid as a solid can carry the whole error if its joint is modelled wrongly: a beam that ends in a shell of an I section loses its warping, 11.8 % of the second frequency (GP_G6c).",
     "A wing that is reduced to its six lowest motions flutters at 60 m/s; with 24 motions its skin behind the spars flutters at a third of that speed (demonstrator D2, GP_G17). A cut-off by frequency says nothing about an answer that depends on the coupling of high motions."
    ],
-   "cost": "",
+   "cost": "Twenty frames as solids 1473 s, with beams 670 s (most of it for the solid blocks), their members alone 177 s, one core.",
    "datasets": [
     "docs/geometry_program/research_r6.json",
+    "docs/geometry_program/research_r6_second.json",
     "docs/olcumler/GP_G6b_joint_zones.json"
    ],
    "limitations": [

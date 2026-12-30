@@ -64,12 +64,12 @@ Read in the code and tried on files. The class says how much of the item is ther
 
 | Class | Meaning | Before | Now |
 |:---|:---|---:|---:|
-| EXISTING_VERIFIED | there, with evidence that does not come from itself | 0 | 47 |
-| EXISTING_PARTIAL | part of it is there | 31 | 8 |
+| EXISTING_VERIFIED | there, with evidence that does not come from itself | 0 | 69 |
+| EXISTING_PARTIAL | part of it is there | 31 | 3 |
 | EXISTING_UNVERIFIED | there, without independent evidence | 1 | 0 |
-| MISSING | not there | 29 | 10 |
+| MISSING | not there | 29 | 0 |
 | ARCHITECTURAL_LIMITATION | the present design cannot hold it | 1 | 0 |
-| RESEARCH_REQUIRED | nobody has a finished method | 10 | 7 |
+| RESEARCH_REQUIRED | nobody has a finished method | 10 | 0 |
 
 | Task | Title | Before | Now | Decision |
 |:---|:---|:---|:---|:---|
@@ -114,11 +114,11 @@ Read in the code and tried on files. The class says how much of the item is ther
 | G9.2 | Abaqus and CalculiX input files | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
 | G9.3 | Nastran bulk data | MISSING | EXISTING_VERIFIED | PASS |
 | G9.4 | Results and meshes for other programs | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
-| G10.1 | Surfaces of a design | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
-| G10.2 | Smooth surfaces | MISSING | MISSING |  |
-| G10.3 | A solid that CAD takes | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
-| G10.4 | Faces that must not change | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
-| G10.5 | A reconstruction judged by its mechanics | RESEARCH_REQUIRED | RESEARCH_REQUIRED |  |
+| G10.1 | Surfaces of a design | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
+| G10.2 | Smooth surfaces | MISSING | EXISTING_VERIFIED | PASS |
+| G10.3 | A solid that CAD takes | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
+| G10.4 | Faces that must not change | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
+| G10.5 | A reconstruction judged by its mechanics | RESEARCH_REQUIRED | EXISTING_VERIFIED | PASS |
 | G11.1 | Parameters of a design | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
 | G11.2 | Derivatives with respect to a CAD parameter | RESEARCH_REQUIRED | EXISTING_VERIFIED | PASS |
 | G11.3 | Optimization of a CAD part | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
@@ -128,20 +128,20 @@ Read in the code and tried on files. The class says how much of the item is ther
 | G13.1 | One place for results | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
 | G14.1 | What depends on what | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
 | G14.2 | Reusing what is still true | MISSING | EXISTING_VERIFIED | PASS |
-| G15.1 | Time and memory from CAD to result | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
-| G15.2 | Faster where it counts | MISSING | MISSING |  |
-| G16.1 | Levels of evidence | EXISTING_PARTIAL | EXISTING_PARTIAL |  |
-| G17.1 | Satellite equipment bracket | MISSING | MISSING |  |
-| G17.2 | Composite wing | MISSING | MISSING |  |
-| G17.3 | Bolted assembly | MISSING | MISSING |  |
-| G17.4 | Stiffened thin panel | MISSING | MISSING |  |
-| G17.5 | Sandwich panel and its sound | MISSING | MISSING |  |
-| G17.6 | Shaft and bearings | MISSING | MISSING |  |
-| G17.7 | Topology-optimized part | MISSING | MISSING |  |
-| G17.8 | Part that keeps its strength with its tolerances | MISSING | MISSING |  |
-| R1 | Error-controlled choice of solid, shell and beam | RESEARCH_REQUIRED | RESEARCH_REQUIRED |  |
-| R2 | Reconstruction that keeps the mechanics | RESEARCH_REQUIRED | RESEARCH_REQUIRED |  |
-| R3 | Simplifying geometry for a goal | RESEARCH_REQUIRED | RESEARCH_REQUIRED |  |
-| R4 | Robust optimization of CAD parts | RESEARCH_REQUIRED | RESEARCH_REQUIRED |  |
-| R5 | Derivatives through new meshes and new topology | RESEARCH_REQUIRED | RESEARCH_REQUIRED |  |
-| R6 | Choice of models for large assemblies | RESEARCH_REQUIRED | RESEARCH_REQUIRED |  |
+| G15.1 | Time and memory from CAD to result | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
+| G15.2 | Faster where it counts | MISSING | EXISTING_VERIFIED | PASS |
+| G16.1 | Levels of evidence | EXISTING_PARTIAL | EXISTING_VERIFIED | PASS |
+| G17.1 | Satellite equipment bracket | MISSING | EXISTING_VERIFIED | PASS |
+| G17.2 | Composite wing | MISSING | EXISTING_VERIFIED | PASS |
+| G17.3 | Bolted assembly | MISSING | EXISTING_VERIFIED | PASS |
+| G17.4 | Stiffened thin panel | MISSING | EXISTING_VERIFIED | PASS |
+| G17.5 | Sandwich panel and its sound | MISSING | EXISTING_VERIFIED | PASS |
+| G17.6 | Shaft and bearings | MISSING | EXISTING_VERIFIED | PASS |
+| G17.7 | Topology-optimized part | MISSING | EXISTING_VERIFIED | PASS |
+| G17.8 | Part that keeps its strength with its tolerances | MISSING | EXISTING_VERIFIED | PASS |
+| R1 | Error-controlled choice of solid, shell and beam | RESEARCH_REQUIRED | EXISTING_VERIFIED | PASS |
+| R2 | Reconstruction that keeps the mechanics | RESEARCH_REQUIRED | EXISTING_VERIFIED | PASS |
+| R3 | Simplifying geometry for a goal | RESEARCH_REQUIRED | EXISTING_VERIFIED | PASS |
+| R4 | Robust optimization of CAD parts | RESEARCH_REQUIRED | EXISTING_VERIFIED | PASS |
+| R5 | Derivatives through new meshes and new topology | RESEARCH_REQUIRED | EXISTING_VERIFIED | PASS |
+| R6 | Choice of models for large assemblies | RESEARCH_REQUIRED | EXISTING_VERIFIED | PASS |

@@ -39,7 +39,7 @@ Son onaylı koşu: date 2026-12-28, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`design_for_a_band`](#design_for_a_band) | VERIFIED in its scope | 1.5e-9; 0.232; 0.22 | gradient, internal_oracle |
 | [`linear_transients`](#linear_transients) | VERIFIED in its scope | 3.3e-15; 1.9e-15; 7.7e-15 | analytic |
 | [`random_vibration_on_several_axes`](#random_vibration_on_several_axes) | VERIFIED in its scope | 1.1e-7; 2.6e-14; 1.1 standard errors | analytic, internal_oracle |
-| [`rotating_structures`](#rotating_structures) | VERIFIED in its scope | 4.5e-7; 5.5e-5; 0 wrong counts of 39; 3.9e-6 | analytic, external_solver |
+| [`rotating_structures`](#rotating_structures) | NOT VERIFIED | 4.5e-7; 5.5e-5; 0 wrong counts of 39; 3.9e-6 | analytic, external_solver |
 | [`vibration_with_large_amplitude`](#vibration_with_large_amplitude) | VERIFIED in its scope | 3.9e-12; 7.9e-12; 9e-9 | analytic, external_solver |
 | [`multiaxial_fatigue`](#multiaxial_fatigue) | VERIFIED in its scope | 4e-16; 2.0e-11; 0.76 | analytic, gradient, internal_oracle |
 | [`waves_in_periodic_structures`](#waves_in_periodic_structures) | VERIFIED in its scope | 2.7e-15; 4.4e-13; 0.04 to 1.24 %; 3.6e-9 | analytic, internal_oracle, gradient |
@@ -48,8 +48,8 @@ Son onaylı koşu: date 2026-12-28, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`response_of_a_part`](#response_of_a_part) | VERIFIED in its scope | 3.99; 52 of 52; 1.9 %; 1.8 %; 11 % | analytic, internal_oracle |
 | [`imperfection_sensitivity`](#imperfection_sensitivity) | VERIFIED in its scope | 9.4e-7; 1.00003; 9.2e-9; 6.6e-4 | analytic, gradient, internal_oracle |
 | [`part_analysis`](#part_analysis) | NOT VERIFIED | 1e-5; 5.6e-8; 6e-14; 1e-9; 0.96 | external_solver, analytic, internal_oracle |
-| [`estimated_error`](#estimated_error) | VERIFIED in its scope | 0.97; 1.0; 2.997 | analytic |
-| [`error_of_a_goal`](#error_of_a_goal) | VERIFIED in its scope | 0.80; 1.14; 0.098 | analytic, internal_oracle |
+| [`estimated_error`](#estimated_error) | NOT VERIFIED | 0.97; 1.0; 2.997 | analytic |
+| [`error_of_a_goal`](#error_of_a_goal) | NOT VERIFIED | 0.80; 1.14; 0.098 | analytic, internal_oracle |
 | [`error_beyond_yield`](#error_beyond_yield) | VERIFIED in its scope | 0.91; 0.75; 3.96 | analytic, internal_oracle |
 | [`thin_cells`](#thin_cells) | VERIFIED in its scope | 0.9906; 0.9884; 0.76; 22.60 | analytic, published, external_solver |
 | [`layered_walls`](#layered_walls) | VERIFIED in its scope | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
@@ -104,6 +104,16 @@ Son onaylı koşu: date 2026-12-28, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`part_life`](#part_life) | VERIFIED in its scope | 0; 0; 2.3e-13; 5747; 5.6e-6; 0.9895 | external_solver, internal_oracle, analytic |
 | [`cad_meshes`](#cad_meshes) | NOT VERIFIED | 1.2e-4; 0.98; 0.166 | analytic, internal_oracle |
 | [`nearly_incompressible`](#nearly_incompressible) | NOT VERIFIED | 2.2e-14; 0.62; 0.301; 2.1e-15; 0.76 | external_solver, analytic, gradient, internal_oracle |
+| [`measures_of_a_cad_part`](#measures_of_a_cad_part) | NOT VERIFIED | 1e-11; 0; 1e-10 | analytic, internal_oracle |
+| [`faces_found_again`](#faces_found_again) | NOT VERIFIED | 0; 0 | analytic, external_solver |
+| [`features_of_a_drawing`](#features_of_a_drawing) | NOT VERIFIED | 0; 0 | analytic |
+| [`a_simpler_model_and_its_range`](#a_simpler_model_and_its_range) | NOT VERIFIED | 94; 0.26 % | internal_oracle, external_solver |
+| [`input_files_of_other_programs`](#input_files_of_other_programs) | NOT VERIFIED | 2e-6; 1.3e-7 | external_solver, published |
+| [`dimensions_as_variables`](#dimensions_as_variables) | NOT VERIFIED | 1.99; 1.0056; 1.017 | gradient, external_solver, analytic |
+| [`a_density_as_a_cad_solid`](#a_density_as_a_cad_solid) | NOT VERIFIED | 0.53 %; 3.4e-7 | external_solver |
+| [`what_is_still_true`](#what_is_still_true) | NOT VERIFIED | 0; 0; 0 | analytic, internal_oracle |
+| [`parts_within_their_tolerances`](#parts_within_their_tolerances) | NOT VERIFIED | 35; inside; 0 | analytic, internal_oracle |
+| [`final_parts_by_another_program`](#final_parts_by_another_program) | NOT VERIFIED | 0.7 % | external_solver |
 
 ## mesh_elements
 
@@ -751,7 +761,7 @@ The stresses of a structure that is shaken along several axes at once, with spec
 
 Whirl frequencies, critical speeds and the onset of instability of turning meshes agree with rotor and beam theory, and no whirl frequency is missed.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.rotating is not the code of the confirmed run
 
 - **Denklem:** M x'' + (C + 2 W G) x' + (K + K_s(W^2) - W^2 M_c) x = f, W the rate; det = 0 at a critical speed (`docs/foundations/prereg/DY17_rotating.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -931,7 +941,7 @@ A part on a general mesh, with supports, ties between meshes that do not fit, we
 
 The error that is estimated from the smooth stress follows the true error in energy, and refining where it is large gives the best order also for a solution with a singular corner.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.recovery is not the code of the confirmed run
 
 - **Denklem:** estimate^2 = integral((s* - s_h) : D^-1 : (s* - s_h)), s* from polynomials fitted to patches of cells (`docs/foundations/prereg/GA5_error_and_adaptivity.md`)
 - **Kaynak:** O. C. Zienkiewicz, J. Z. Zhu (1992), not read; O. C. Zienkiewicz, J. Z. Zhu (1987), not read
@@ -950,7 +960,7 @@ The error that is estimated from the smooth stress follows the true error in ene
 
 The error of one wanted number (the mean displacement of a face, the force of a support, the motion of a reference point, a mean stress) is estimated with its sign, and a mesh refined for it reaches the wanted accuracy.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.recovery is not the code of the confirmed run
 
 - **Denklem:** J(u) - J(u_h) = a(e, e*) with a second solution whose load is J; force of a support: R - R_h = -a(e, e*) with the shape of the part when the support moves by one (`docs/foundations/prereg/FD_C06_goals_degrees_histories.md`)
 - **Kaynak:** R. Becker, R. Rannacher (2001), abstract only
@@ -2032,3 +2042,186 @@ Cells whose change of volume is replaced by its projection on a constant (Q4, H8
 | `test_rubber.py::test_ru6_a_spinning_tube` (3 durum) | analytic | mean stress of a turning tube with a Poisson's ratio of 0.4999, T7, percent | 0.301 | `docs/foundations/prereg/FD_M03_rubber.md` |
 | `test_rubber.py::test_ru2_forces_and_tangents_by_other_derivatives` (10 durum) | gradient | forces against derivatives of the energy written again in torch, relative | 2.1e-15 | `docs/foundations/prereg/FD_M03_rubber.md` |
 | `test_rubber.py::test_ru5_the_error_stops_growing` | internal_oracle | stiffness of a bonded pad with a Poisson's ratio of 0.499999 against a fine mesh, Q9, percent | 0.76 | `docs/foundations/prereg/FD_M03_rubber.md` |
+
+## measures_of_a_cad_part
+
+Volume, area, centre and second moments of a CAD part are those of its exact surfaces, and come with a bound that covers their error, also where the kernel's own integration is wrong without saying so.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.cad.model; no confirmed run of toporlogy.cad.measures; no confirmed run of toporlogy.cad.splines; no result of tests/toporlogy/test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[box]; no result of tests/toporlogy/test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[plate with a hole]; no result of tests/toporlogy/test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[ball]; no result of tests/toporlogy/test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[ring]; no result of tests/toporlogy/test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[frustum]; no result of tests/toporlogy/test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[cone with a tip]; no result of tests/toporlogy/test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[hollow ball]; no result of tests/toporlogy/test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[tube]; no result of tests/toporlogy/test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[two crossed rods]; no result of tests/toporlogy/test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[rounded box]; no result of tests/toporlogy/test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[elliptic prism]; no result of tests/toporlogy/test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[ball of splines]; no result of tests/toporlogy/test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[plate with five holes]; no result of tests/toporlogy/test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[two boxes]; no result of tests/toporlogy/test_cad_geometry.py::test_gm7_the_error_that_is_said_covers_the_true_one; no result of tests/toporlogy/test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[box]; no result of tests/toporlogy/test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[plate with a hole]; no result of tests/toporlogy/test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[ball]; no result of tests/toporlogy/test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[ring]; no result of tests/toporlogy/test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[frustum]; no result of tests/toporlogy/test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[cone with a tip]; no result of tests/toporlogy/test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[hollow ball]; no result of tests/toporlogy/test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[tube]; no result of tests/toporlogy/test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[two crossed rods]; no result of tests/toporlogy/test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[rounded box]; no result of tests/toporlogy/test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[plate with five holes]; no result of tests/toporlogy/test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[two boxes]
+
+- **Denklem:** V = 1/3 integral(x . n dA) over the trimmed faces, integrated twice with rules of different degree (`docs/foundations/prereg/GP_G1_geometry.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The geometry of the CAD file is sound. (`sound_geometry`) OpenCASCADE's kernel is installed, and its surfaces are those of the file within its tolerance. (`kernel_of_opencascade`) The part has exactly the shape of the drawing, and the loads act exactly where the file puts them. (`perfect_shape`)
+- **Kod:** `toporlogy.cad.model`, `toporlogy.cad.measures`, `toporlogy.cad.splines`
+- **Gösterildiği yer:** sound solids of planes, cylinders, cones, balls, rings and splines
+- **Göstermediği:** One check stays missed: the area of a face with a cut border of splines against the kernel (GP_G1). Whether the file is the part that is built.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments` (14 durum) | analytic | volume, area, centre and second moments of 14 parts against closed forms, worst | 1e-11 | `docs/foundations/prereg/GP_G1_geometry.md` |
+| `test_cad_geometry.py::test_gm7_the_error_that_is_said_covers_the_true_one` | analytic | parts whose true error is larger than the bound that is given | 0 | `docs/foundations/prereg/GP_G1_geometry.md` |
+| `test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone` (12 durum) | internal_oracle | the same measures from the text of the STEP file, without a kernel, worst | 1e-10 | `docs/foundations/prereg/GP_G2_files.md` |
+
+## faces_found_again
+
+A face that was named once is found again after the drawing has changed, or it is refused; it is never taken for another one. So a load does not move to an unrelated face.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.cad.identity; no confirmed run of toporlogy.cad.adjacency; no result of tests/toporlogy/test_cad_identity.py::test_id1_no_wrong_face_in_random_changes[plate with four holes]; no result of tests/toporlogy/test_cad_identity.py::test_id1_no_wrong_face_in_random_changes[angle bracket]; no result of tests/toporlogy/test_cad_identity.py::test_id1_no_wrong_face_in_random_changes[stepped shaft]; no result of tests/toporlogy/test_cad_identity.py::test_id1_no_wrong_face_in_random_changes[channel with a rib]; no result of tests/toporlogy/test_cad_identity.py::test_id1_no_wrong_face_in_random_changes[housing]; no result of tests/toporlogy/test_cad_identity.py::test_id1_no_wrong_face_in_random_changes[five sides]; no result of tests/toporlogy/test_cad_identity.py::test_id1_no_wrong_face_in_random_changes[flange]; no result of tests/toporlogy/test_cad_identity.py::test_id1_no_wrong_face_in_random_changes[slotted tee]; no result of tests/toporlogy/test_cad_identity.py::test_id5_the_names_of_freecad
+
+- **Denklem:** the face whose form, place, size and neighbours fit within what the change allows, if it is the only one (`docs/foundations/prereg/GP_G3_identity.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The geometry of the CAD file is sound. (`sound_geometry`) OpenCASCADE's kernel is installed, and its surfaces are those of the file within its tolerance. (`kernel_of_opencascade`) A face is known by its form, its place, its size and its neighbours. (`faces_known_by_form_and_place`)
+- **Kod:** `toporlogy.cad.identity`, `toporlogy.cad.adjacency`
+- **Gösterildiği yer:** dimensions that change, holes that come and go, faces that are divided or joined
+- **Göstermediği:** 95.6 % of the faces were found; the others were refused, and somebody has to name them again. Free-form faces that all look alike.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_cad_identity.py::test_id1_no_wrong_face_in_random_changes` (8 durum) | analytic | wrong faces in 800 random changes of eight drawings whose roles are known by construction | 0 | `docs/foundations/prereg/GP_G3_identity.md` |
+| `test_cad_identity.py::test_id5_the_names_of_freecad` | external_solver | faces with FreeCAD's own names in 30 random brackets that were given to another face | 0 | `docs/foundations/prereg/GP_G3_identity.md` |
+
+## features_of_a_drawing
+
+Holes, pockets, ribs, bosses, fillets and chamfers of a CAD part are found from its faces with their sizes, and nothing is called a feature that was not drawn.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.cad.features; no confirmed run of toporlogy.cad.adjacency; no confirmed run of toporlogy.cad.fitting; no confirmed run of toporlogy.cad.sheets; no result of tests/toporlogy/test_cad_features.py::test_fe1_random_plates[0]; no result of tests/toporlogy/test_cad_features.py::test_fe1_random_plates[1]; no result of tests/toporlogy/test_cad_features.py::test_fe1_random_plates[2]; no result of tests/toporlogy/test_cad_features.py::test_fe1_random_plates[3]; no result of tests/toporlogy/test_cad_features.py::test_fe1_random_plates[4]; no result of tests/toporlogy/test_cad_features.py::test_fe1_random_plates[5]; no result of tests/toporlogy/test_cad_features.py::test_fe1_random_plates[6]; no result of tests/toporlogy/test_cad_features.py::test_fe1_random_plates[7]; no result of tests/toporlogy/test_cad_features.py::test_fe1_random_plates[8]; no result of tests/toporlogy/test_cad_features.py::test_fe1_random_plates[9]; no result of tests/toporlogy/test_cad_features.py::test_fe2_random_turned_parts
+
+- **Denklem:** patterns in the graph of the faces, whose edges know the angle of the material (`docs/foundations/prereg/GP_G4_features.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The geometry of the CAD file is sound. (`sound_geometry`) OpenCASCADE's kernel is installed, and its surfaces are those of the file within its tolerance. (`kernel_of_opencascade`)
+- **Kod:** `toporlogy.cad.features`, `toporlogy.cad.adjacency`, `toporlogy.cad.fitting`, `toporlogy.cad.sheets`
+- **Gösterildiği yer:** 17 kinds of features on plates, blocks and turned parts, also written as splines and in quarters
+- **Göstermediği:** Features that cross each other in ways that no sample had. On 100 parts of others 40 features were judged by eye, not against a drawing.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_cad_features.py::test_fe1_random_plates` (10 durum) | analytic | features of 200 random plates that were missed or invented, of 2503 | 0 | `docs/foundations/prereg/GP_G4_features.md` |
+| `test_cad_features.py::test_fe2_random_turned_parts` | analytic | features of 100 random turned parts that were missed or invented | 0 | `docs/foundations/prereg/GP_G4_features.md` |
+
+## a_simpler_model_and_its_range
+
+A beam or a shell in the place of a solid comes with a range for its deflections and frequencies, and the answer of the solid lies in it for at least nine of ten parts that the rule has never seen.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.workflow.idealize; no confirmed run of toporlogy.workflow.thin; no confirmed run of toporlogy.workflow.slender; no result of tests/toporlogy/test_workflow_idealize.py::test_im2_im3_held_back[GP_G6d_held_back.json]; no result of tests/toporlogy/test_workflow_idealize.py::test_im2_im3_held_back[GP_G6d_unseen.json]; no result of tests/toporlogy/test_cross_sections.py::test_sc3_six_sections_by_another_program
+
+- **Denklem:** doubt = sum of w_i times the share of the strain energy where such a model fails; w fitted to 40 parts (`docs/foundations/prereg/GP_G6d_idealization.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`) The material is linear elastic. (`linear_elastic`) Walls that are thin carry as shells do, and pieces that are long as beams do. (`thin_walls_and_long_bars`) OpenCASCADE's kernel is installed, and its surfaces are those of the file within its tolerance. (`kernel_of_opencascade`)
+- **Kod:** `toporlogy.workflow.idealize`, `toporlogy.workflow.thin`, `toporlogy.workflow.slender`
+- **Gösterildiği yer:** prismatic and conical parts of 14 families, one end held, deflections and frequencies
+- **Göstermediği:** The weights are a fit and no theory. No stresses, no holes, no curved axes; both ends held was tried afterwards (research direction R1).
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_workflow_idealize.py::test_im2_im3_held_back` (2 durum) | internal_oracle | answers of 28 parts that no weight has seen, inside of their range, the lowest share, per cent | 94 | `docs/foundations/prereg/GP_G6d_idealization.md` |
+| `test_cross_sections.py::test_sc3_six_sections_by_another_program` | external_solver | constants of six sections, which the beams stand on, against sectionproperties, worst (warping constant 0.81 %) | 0.26 % | `docs/foundations/prereg/GP_G6_sections.md` |
+
+## input_files_of_other_programs
+
+Input files of Abaqus and CalculiX and bulk data of Nastran become the same model here, and every word that is not understood stands in a report.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.exchange.abaqus; no confirmed run of toporlogy.exchange.nastran; no confirmed run of toporlogy.exchange.solving; no confirmed run of toporlogy.exchange.model; no result of tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D4]; no result of tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D10]; no result of tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D8]; no result of tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D20]; no result of tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D20R]; no result of tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D6]; no result of tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D15]; no result of tests/toporlogy/test_exchange_bdf.py::test_nb4_nb5_results_of_msc_and_nx
+
+- **Denklem:** K u = f with the numbering, the sections, the equations and the steps of the file (`docs/foundations/prereg/GP_G9b_input_files.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`) The material is linear elastic. (`linear_elastic`)
+- **Kod:** `toporlogy.exchange.abaqus`, `toporlogy.exchange.nastran`, `toporlogy.exchange.solving`, `toporlogy.exchange.model`
+- **Gösterildiği yer:** statics, natural frequencies and buckling of solids, shells, beams, springs and masses
+- **Göstermediği:** Contact, plasticity and large displacements of a file are read into the model and named, not solved from it. Abaqus and Nastran themselves were not at hand.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_exchange_inp.py::test_in1_in2_solids` (7 durum) | external_solver | displacements of solids of seven kinds against CalculiX on the same file, at most | 2e-6 | `docs/foundations/prereg/GP_G9b_input_files.md` |
+| `test_exchange_bdf.py::test_nb4_nb5_results_of_msc_and_nx` | published | 80 sums of supports in result files of MSC and NX Nastran, worst difference | 1.3e-7 | `docs/foundations/prereg/GP_G9c_nastran.md` |
+
+## dimensions_as_variables
+
+The dimensions of a CAD part are variables of an optimization: the responses are differentiated along the motion that a dimension gives the faces, and the final part keeps its limits in another program on another mesh.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.workflow.cad_motion; no confirmed run of toporlogy.workflow.part_study; no confirmed run of toporlogy.optimization.shape_modes; no confirmed run of toporlogy.cad.parameters; no result of tests/toporlogy/test_cad_motion.py::test_cm3_taylor_remainders[column-20.0]; no result of tests/toporlogy/test_cad_motion.py::test_cm3_taylor_remainders[bracket-14.0]; no result of tests/toporlogy/test_cad_motion.py::test_cm3_taylor_remainders[journal-14.0]; no result of tests/toporlogy/test_cad_motion.py::test_cm3_taylor_remainders[hanger-12.0]; no result of tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[A]; no result of tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[B]; no result of tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[C]; no result of tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[D]; no result of tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[E]; no result of tests/toporlogy/test_part_study.py::test_ps4_the_column_against_statics
+
+- **Denklem:** dR/dp = dR/dX . V(p), V from the difference of the surfaces of two drawings (`docs/foundations/prereg/GP_G11b_derivatives_by_dimensions.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`) The material is linear elastic. (`linear_elastic`) The faces of the drawing stay the same while a dimension changes. (`faces_stay_the_same`) OpenCASCADE's kernel is installed, and its surfaces are those of the file within its tolerance. (`kernel_of_opencascade`) The stresses of the cycles are elastic: fatigue of many cycles. (`elastic_cycles`)
+- **Kod:** `toporlogy.workflow.cad_motion`, `toporlogy.workflow.part_study`, `toporlogy.optimization.shape_modes`, `toporlogy.cad.parameters`
+- **Gösterildiği yer:** parts from templates and FreeCAD documents; stress, compliance, frequency, buckling, high cycle fatigue
+- **Göstermediği:** Local minima. One derivative stays missed against new meshes, that of a rib (GP_G11b). Holes that open or close (research direction R5).
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_cad_motion.py::test_cm3_taylor_remainders` (4 durum) | gradient | lowest order of the Taylor remainder of five responses on four parts | 1.99 | `docs/foundations/prereg/GP_G11b_derivatives_by_dimensions.md` |
+| `test_part_study.py::test_ps1_ps2_limits_by_two_programs` (5 durum) | external_solver | largest use of a limit by five final parts in Netgen and NGSolve | 1.0056 | `docs/foundations/prereg/GP_G11c_parts_by_dimensions.md` |
+| `test_part_study.py::test_ps4_the_column_against_statics` | analytic | mass of the lightest column over the least that equilibrium allows | 1.017 | `docs/foundations/prereg/GP_G11c_parts_by_dimensions.md` |
+
+## a_density_as_a_cad_solid
+
+A finished density becomes one valid CAD solid with the exact planes and bores of the drawing, whose compliance and first frequency two other programs calculate alike.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.workflow.rebuild; no confirmed run of toporlogy.workflow.reshape; no confirmed run of toporlogy.cad.reconstruct; no confirmed run of toporlogy.cad.patches; no confirmed run of toporlogy.post.dual_surface; no result of tests/toporlogy/test_reshape.py::test_mj3_the_correction_by_two_programs[cantilever]; no result of tests/toporlogy/test_reshape.py::test_mj3_the_correction_by_two_programs[bridge]; no result of tests/toporlogy/test_reshape.py::test_mj3_the_correction_by_two_programs[bracket]; no result of tests/toporlogy/test_reshape.py::test_mj3_the_correction_by_two_programs[stool]; no result of tests/toporlogy/test_reshape.py::test_mj3_the_correction_by_two_programs[crank]; no result of tests/toporlogy/test_rebuild.py::test_rb6_other_programs_take_it[cantilever]; no result of tests/toporlogy/test_rebuild.py::test_rb6_other_programs_take_it[bridge]; no result of tests/toporlogy/test_rebuild.py::test_rb6_other_programs_take_it[bracket]; no result of tests/toporlogy/test_rebuild.py::test_rb6_other_programs_take_it[crank]
+
+- **Denklem:** dual contouring, one bicubic patch for each quadrilateral, exact faces by Boolean operations; v_n = c (e / mean e - 1) (`docs/foundations/prereg/GP_G10d_judged_by_mechanics.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`) The material is linear elastic. (`linear_elastic`) A cell that is neither empty nor full has a stiffness made up for the search. (`grey_is_made_up`) OpenCASCADE's kernel is installed, and its surfaces are those of the file within its tolerance. (`kernel_of_opencascade`)
+- **Kod:** `toporlogy.workflow.rebuild`, `toporlogy.workflow.reshape`, `toporlogy.cad.reconstruct`, `toporlogy.cad.patches`, `toporlogy.post.dual_surface`
+- **Gösterildiği yer:** five small designs with patches of one and a half voxels
+- **Göstermediği:** Patches are no features: nobody can change a radius of the free surface in a CAD program. Strength at corners. Four registered limits of the surfaces stay missed (GP_G10a, GP_G10b), and one of the volumes: FreeCAD's plain integration is 2.1e-6 off for the stool. Whether the supports that all programs are given are the right ones.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_reshape.py::test_mj3_the_correction_by_two_programs` (5 durum) | external_solver | compliances of ten solids in Netgen and NGSolve against ours, worst | 0.53 % | `docs/foundations/prereg/GP_G10d_judged_by_mechanics.md` |
+| `test_rebuild.py::test_rb6_other_programs_take_it` (4 durum) | external_solver | volume of four solids that FreeCAD measures after STEP, worst difference | 3.4e-7 | `docs/foundations/prereg/GP_G10c_solid_of_patches.md` |
+
+## what_is_still_true
+
+After a change of a drawing, a load, a setting or a line of code exactly the results that depend on it are called untrue, and exactly these are calculated again.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.workflow.thread; no confirmed run of toporlogy.core.code_digest; no confirmed run of toporlogy.workflow.part_thread; no result of tests/toporlogy/test_thread.py::test_dt1_random_graphs[0]; no result of tests/toporlogy/test_thread.py::test_dt1_random_graphs[1]; no result of tests/toporlogy/test_thread.py::test_dt1_random_graphs[2]; no result of tests/toporlogy/test_thread.py::test_dt1_random_graphs[3]; no result of tests/toporlogy/test_part_thread.py::test_pt1_pt3_ten_changes; no result of tests/toporlogy/test_thread.py::test_dt7_damage
+
+- **Denklem:** key(step) = SHA-256(digests of its inputs, digest of its code and of every module that it imports) (`docs/foundations/prereg/GP_G14a_thread.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** A step depends on its inputs and on the code that it imports, and on nothing else. (`code_seen_by_its_text`)
+- **Kod:** `toporlogy.workflow.thread`, `toporlogy.core.code_digest`, `toporlogy.workflow.part_thread`
+- **Gösterildiği yer:** steps that are functions of Python with inputs that can be written down
+- **Göstermediği:** Environment variables, the clock, programs outside of Python and files that a step opens by itself are not seen. The digests are no protection against deceit.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_thread.py::test_dt1_random_graphs` (4 durum) | analytic | changes in 40 random graphs after which a wrong step was called true or untrue, of 400 | 0 | `docs/foundations/prereg/GP_G14a_thread.md` |
+| `test_part_thread.py::test_pt1_pt3_ten_changes` | internal_oracle | ten changes of a CAD part, its file, its loads and the code: reports that differ from a fresh run | 0 | `docs/foundations/prereg/GP_G14b_part_thread.md` |
+| `test_thread.py::test_dt7_damage` | analytic | damaged entries of the store that were not noticed, of 30 | 0 | `docs/foundations/prereg/GP_G14a_thread.md` |
+
+## parts_within_their_tolerances
+
+The share of parts that miss a limit because of their tolerances is given with an exact interval, and a design with a margin from the first-order spread keeps its limit on fresh parts.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.workflow.tolerances; no confirmed run of toporlogy.core.limits_and_fits; no confirmed run of toporlogy.workflow.part_study; no result of tests/toporlogy/test_tolerances.py::test_tl2_a_stack_in_a_gap[uniform]; no result of tests/toporlogy/test_tolerances.py::test_tl2_a_stack_in_a_gap[normal]; no result of tests/toporlogy/test_tolerances.py::test_tl3_a_bolt_that_does_not_go_in; no result of tests/toporlogy/test_makeable.py::test_mk5_the_robust_one_stays_good
+
+- **Denklem:** p = P(g(d) > 0), d within its zones; interval of Clopper and Pearson; sigma^2 = sum((dg/dd_i sigma_i)^2) (`docs/foundations/prereg/GP_G12c_makeable.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The random numbers have the distributions that they were given. (`known_distributions`) The material is linear elastic. (`linear_elastic`) The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`) OpenCASCADE's kernel is installed, and its surfaces are those of the file within its tolerance. (`kernel_of_opencascade`)
+- **Kod:** `toporlogy.workflow.tolerances`, `toporlogy.core.limits_and_fits`, `toporlogy.workflow.part_study`
+- **Gösterildiği yer:** dimensions with zones and distributions that somebody gives
+- **Göstermediği:** No shop was asked for its distributions. The nominal optimum was expected to fail in a fifth of the parts and failed in an eighth (GP_G12c).
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_tolerances.py::test_tl2_a_stack_in_a_gap` (2 durum) | analytic | samples of a stack of four parts whose interval holds the exact probability, of 40, at least | 35 | `docs/foundations/prereg/GP_G12a_tolerances.md` |
+| `test_tolerances.py::test_tl3_a_bolt_that_does_not_go_in` | analytic | bolt in a hole beside its place: exact probability in the interval of 400 parts drawn by the kernel | inside | `docs/foundations/prereg/GP_G12a_tolerances.md` |
+| `test_makeable.py::test_mk5_the_robust_one_stays_good` | internal_oracle | parts of the design with a margin that break the limit, of 48 (without a margin: 6) | 0 | `docs/foundations/prereg/GP_G12c_makeable.md` |
+
+## final_parts_by_another_program
+
+Five optimizations that begin and end with a CAD document (bracket, stiffened panel, sandwich, printed arm, spring clip) have a final part whose displacements, frequencies, buckling load, force and sound another program finds again on its own mesh of the CAD file.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.execution.second_opinion; no confirmed run of toporlogy.workflow.part_study; no confirmed run of toporlogy.workflow.mixed; no confirmed run of toporlogy.workflow.reshape; no confirmed run of toporlogy.cad.freecad; no result of tests/toporlogy/test_geometry_demonstrators.py::test_gd3_target[d1_satellite_bracket-A10]; no result of tests/toporlogy/test_geometry_demonstrators.py::test_gd3_target[d1_satellite_bracket-A11]; no result of tests/toporlogy/test_geometry_demonstrators.py::test_gd3_target[d4_stiffened_panel-P10]; no result of tests/toporlogy/test_geometry_demonstrators.py::test_gd3_target[d4_stiffened_panel-P11]; no result of tests/toporlogy/test_geometry_demonstrators.py::test_gd3_target[d5_quiet_sandwich-Q9]; no result of tests/toporlogy/test_geometry_demonstrators.py::test_gd3_target[d7_topology-T8]; no result of tests/toporlogy/test_geometry_demonstrators.py::test_gd3_target[d7_topology-T9]; no result of tests/toporlogy/test_geometry_demonstrators.py::test_gd3_target[d8_robust_clip-R9]
+
+- **Denklem:** u, f, F_crit, F(delta), TL of the STEP file alone (`docs/foundations/prereg/GP_G17_demonstrators.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** OpenCASCADE's kernel is installed, and its surfaces are those of the file within its tolerance. (`kernel_of_opencascade`) The material is linear elastic. (`linear_elastic`) The part has exactly the shape of the drawing, and the loads act exactly where the file puts them. (`perfect_shape`)
+- **Kod:** `toporlogy.execution.second_opinion`, `toporlogy.workflow.part_study`, `toporlogy.workflow.mixed`, `toporlogy.workflow.reshape`, `toporlogy.cad.freecad`
+- **Gösterildiği yer:** the five demonstrators D1, D4, D5, D7 and D8 at their full size
+- **Göstermediği:** None of the parts was built or measured. The other programs share the idealizations: rigid screws, held edges, a load that keeps its direction, plane strain for the sound.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_geometry_demonstrators.py::test_gd3_target` (8 durum) | external_solver | largest difference of these answers of the final parts (the sound: 0.014 dB) | 0.7 % | `docs/foundations/prereg/GP_G17_demonstrators.md` |

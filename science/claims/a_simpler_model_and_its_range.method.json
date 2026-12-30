@@ -1,0 +1,100 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.a_simpler_model_and_its_range",
+ "summary": "doubt = sum of w_i times the share of the strain energy where such a model fails; w fitted to 40 parts",
+ "implementations": [
+  {
+   "symbol": "toporlogy.workflow.idealize.answer_by"
+  },
+  {
+   "symbol": "toporlogy.workflow.idealize.expected"
+  },
+  {
+   "symbol": "toporlogy.workflow.idealize.simplest"
+  },
+  {
+   "symbol": "toporlogy.workflow.thin.joint_zone"
+  },
+  {
+   "symbol": "toporlogy.workflow.thin.shell_of"
+  },
+  {
+   "symbol": "toporlogy.workflow.slender.beam_of"
+  },
+  {
+   "symbol": "toporlogy.workflow.slender.truss_of"
+  },
+  {
+   "symbol": "toporlogy.workflow.thin.ShellOfPart.nodes_on"
+  },
+  {
+   "symbol": "toporlogy.workflow.thin.ShellOfPart.sides"
+  },
+  {
+   "symbol": "toporlogy.workflow.thin.ShellOfPart.fix"
+  },
+  {
+   "symbol": "toporlogy.workflow.thin.ShellOfPart.push"
+  },
+  {
+   "symbol": "toporlogy.workflow.thin.ShellOfPart.press"
+  },
+  {
+   "symbol": "toporlogy.workflow.thin.ShellOfPart.accelerate"
+  },
+  {
+   "symbol": "toporlogy.workflow.thin.ShellOfPart.solve"
+  },
+  {
+   "symbol": "toporlogy.workflow.thin.ShellOfPart.modes"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.small_displacements",
+   "kind": "analytic",
+   "description": "The part moves so little that equilibrium can be written for its shape as drawn. Otherwise: A strut that is bent as well moves further, a strip between two walls less far: with a deflection of half its thickness a clamped strip is 12 % stiffer than the linear solution says, after a way of 1 % of its length.",
+   "checker": null
+  },
+  {
+   "id": "A.linear_elastic",
+   "kind": "analytic",
+   "description": "The material is linear elastic. Otherwise: Above its yield stress a metal flows: the displacements get larger, and the largest stress smaller, than the linear solution says.",
+   "checker": null
+  },
+  {
+   "id": "A.thin_walls_and_long_bars",
+   "kind": "analytic",
+   "description": "Walls that are thin carry as shells do, and pieces that are long as beams do. Otherwise: The range that comes with the answer grows; a solid answers without this assumption.",
+   "checker": null
+  },
+  {
+   "id": "A.kernel_of_opencascade",
+   "kind": "intended_use",
+   "description": "OpenCASCADE's kernel is installed, and its surfaces are those of the file within its tolerance. Otherwise: Without it no exact geometry is read; the rest of the library works.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: prismatic and conical parts of 14 families, one end held, deflections and frequencies. Not shown: The weights are a fit and no theory. No stresses, no holes, no curved axes; both ends held was tried afterwards (research direction R1)."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.a_simpler_model_and_its_range#main",
+   "proposition": "A beam or a shell in the place of a solid comes with a range for its deflections and frequencies, and the answer of the solid lies in it for at least nine of ten parts that the rule has never seen.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_workflow_idealize.py::test_im2_im3_held_back[GP_G6d_held_back.json]",
+      "test_workflow_idealize.py::test_im2_im3_held_back[GP_G6d_unseen.json]",
+      "test_cross_sections.py::test_sc3_six_sections_by_another_program"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

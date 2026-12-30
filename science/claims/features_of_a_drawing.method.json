@@ -1,0 +1,108 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.features_of_a_drawing",
+ "summary": "patterns in the graph of the faces, whose edges know the angle of the material",
+ "implementations": [
+  {
+   "symbol": "toporlogy.cad.features.find_features"
+  },
+  {
+   "symbol": "toporlogy.cad.adjacency.true_form"
+  },
+  {
+   "symbol": "toporlogy.cad.fitting.distance_to"
+  },
+  {
+   "symbol": "toporlogy.cad.fitting.fitted"
+  },
+  {
+   "symbol": "toporlogy.cad.fitting.recognised"
+  },
+  {
+   "symbol": "toporlogy.cad.features.PartFeatures.of"
+  },
+  {
+   "symbol": "toporlogy.cad.features.PartFeatures.at"
+  },
+  {
+   "symbol": "toporlogy.cad.features.PartFeatures.text"
+  },
+  {
+   "symbol": "toporlogy.cad.adjacency.FaceGraph.between"
+  },
+  {
+   "symbol": "toporlogy.cad.adjacency.FaceGraph.beside"
+  },
+  {
+   "symbol": "toporlogy.cad.adjacency.FaceGraph.words"
+  },
+  {
+   "symbol": "toporlogy.cad.sheets.Rim.turns"
+  },
+  {
+   "symbol": "toporlogy.cad.sheets.Rim.along"
+  },
+  {
+   "symbol": "toporlogy.cad.sheets.Rim.radius"
+  },
+  {
+   "symbol": "toporlogy.cad.sheets.Surfaces.line"
+  },
+  {
+   "symbol": "toporlogy.cad.sheets.Surfaces.links"
+  },
+  {
+   "symbol": "toporlogy.cad.sheets.Surfaces.across"
+  },
+  {
+   "symbol": "toporlogy.cad.sheets.Surfaces.about"
+  },
+  {
+   "symbol": "toporlogy.cad.sheets.Surfaces.round_rims"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.sound_geometry",
+   "kind": "intended_use",
+   "description": "The geometry of the CAD file is sound. Otherwise: Gaps, overlaps and faces that cross each other give no mesh or a wrong one.",
+   "checker": null
+  },
+  {
+   "id": "A.kernel_of_opencascade",
+   "kind": "intended_use",
+   "description": "OpenCASCADE's kernel is installed, and its surfaces are those of the file within its tolerance. Otherwise: Without it no exact geometry is read; the rest of the library works.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: 17 kinds of features on plates, blocks and turned parts, also written as splines and in quarters. Not shown: Features that cross each other in ways that no sample had. On 100 parts of others 40 features were judged by eye, not against a drawing."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.features_of_a_drawing#main",
+   "proposition": "Holes, pockets, ribs, bosses, fillets and chamfers of a CAD part are found from its faces with their sizes, and nothing is called a feature that was not drawn.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_cad_features.py::test_fe1_random_plates[0]",
+      "test_cad_features.py::test_fe1_random_plates[1]",
+      "test_cad_features.py::test_fe1_random_plates[2]",
+      "test_cad_features.py::test_fe1_random_plates[3]",
+      "test_cad_features.py::test_fe1_random_plates[4]",
+      "test_cad_features.py::test_fe1_random_plates[5]",
+      "test_cad_features.py::test_fe1_random_plates[6]",
+      "test_cad_features.py::test_fe1_random_plates[7]",
+      "test_cad_features.py::test_fe1_random_plates[8]",
+      "test_cad_features.py::test_fe1_random_plates[9]",
+      "test_cad_features.py::test_fe2_random_turned_parts"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

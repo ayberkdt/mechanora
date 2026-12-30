@@ -679,10 +679,14 @@
   },
   "G10.1": {
    "title": "Surfaces of a design",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_dual_surface.py: boxes and balls by formula, pieces and handles of forty random fields"
+    ],
+    "2": [
+     "test_rebuild.py: solids made from these surfaces: volumes by FreeCAD, gmsh and Netgen"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -691,10 +695,14 @@
   },
   "G10.2": {
    "title": "Smooth surfaces",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_cad_patches.py: splines on even grids by formula; planted planes, cylinders, cones, balls and rings"
+    ],
+    "2": [
+     "test_rebuild.py: solids of these patches read and measured by FreeCAD"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -703,10 +711,14 @@
   },
   "G10.3": {
    "title": "A solid that CAD takes",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_rebuild.py: ball, ring and a body with handles by formula"
+    ],
+    "2": [
+     "test_rebuild.py: volume and validity by FreeCAD; meshes by gmsh and Netgen"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -715,10 +727,14 @@
   },
   "G10.4": {
    "title": "Faces that must not change",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_rebuild.py: kinds, axes, places, radii and areas against the drawing"
+    ],
+    "2": [
+     "test_rebuild.py: the same solids in FreeCAD"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -727,12 +743,16 @@
   },
   "G10.5": {
    "title": "A reconstruction judged by its mechanics",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
+    "1": [
+     "test_reshape.py: the motion of the surface against the derivative of the compliance"
+    ],
     "2": [],
     "3": [],
-    "4": [],
+    "4": [
+     "test_reshape.py: compliance and first frequency of ten solids by Netgen and NGSolve"
+    ],
     "5": [],
     "6": []
    }
@@ -778,10 +798,10 @@
     "1": [],
     "2": [],
     "3": [
-     "test_part_study.py: mass of the column against ϱLF/σ, its buckling against Euler"
+     "test_part_study.py: mass of the column against ϱLF/σ, its buckling against Euler; the lightest bars by closed form"
     ],
     "4": [
-     "test_part_study.py: every limit of five final parts by Netgen and NGSolve: at most 1.0008 of it"
+     "test_part_study.py: every limit of five final parts by Netgen and NGSolve: at most 1.0056 of it"
     ],
     "5": [
      "test_part_study.py: histories: the best values drawn again give the part"
@@ -893,10 +913,14 @@
   },
   "G15.1": {
    "title": "Time and memory from CAD to result",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_faster_geometry.py: the clock around each process and the seconds that the system charges, against the sum of the stages"
+    ],
+    "2": [
+     "test_cad_files.py: the same foreign parts are read correctly: measured with and without a kernel"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -905,10 +929,14 @@
   },
   "G15.2": {
    "title": "Faster where it counts",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
-    "1": [],
-    "2": [],
+    "1": [
+     "test_faster_geometry.py: derivatives, planted forms, points that were made in cells, and the bound for curved ones"
+    ],
+    "2": [
+     "test_cad_identity.py: forms of more than a hundred spline faces against the kernel's own recognition, with the faster fit"
+    ],
     "3": [],
     "4": [],
     "5": [],
@@ -917,7 +945,7 @@
   },
   "G16.1": {
    "title": "Levels of evidence",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
     "2": [],
@@ -929,107 +957,141 @@
   },
   "G17.1": {
    "title": "Satellite equipment bracket",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
     "2": [],
     "3": [],
-    "4": [],
-    "5": [],
+    "4": [
+     "test_geometry_demonstrators.py: CalculiX on a mesh that Netgen made of the final STEP file: displacement, frequency, stress (A10 to A13)"
+    ],
+    "5": [
+     "test_geometry_demonstrators.py: the whole chain, 13 of 13 targets kept"
+    ],
     "6": []
    }
   },
   "G17.2": {
    "title": "Composite wing",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
     "2": [],
     "3": [],
-    "4": [],
-    "5": [],
+    "4": [
+     "test_geometry_demonstrators.py: hexahedra in NGSolve for the metal wing (W4), PanelAero for the air (W10)"
+    ],
+    "5": [
+     "test_geometry_demonstrators.py: the whole chain, 13 of 13 targets kept"
+    ],
     "6": []
    }
   },
   "G17.3": {
    "title": "Bolted assembly",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
     "2": [],
     "3": [],
-    "4": [],
-    "5": [],
+    "4": [
+     "test_geometry_demonstrators.py: CalculiX with its own contact: displacements and tension of the bolt (C11, C12)"
+    ],
+    "5": [
+     "test_geometry_demonstrators.py: the whole chain, 16 of 17 targets kept"
+    ],
     "6": []
    }
   },
   "G17.4": {
    "title": "Stiffened thin panel",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
     "2": [],
     "3": [],
-    "4": [],
-    "5": [],
+    "4": [
+     "test_geometry_demonstrators.py: Netgen and NGSolve on the final STEP file, solid all through: buckling load and shortening (P10, P11)"
+    ],
+    "5": [
+     "test_geometry_demonstrators.py: the whole chain, 13 of 13 targets kept"
+    ],
     "6": []
    }
   },
   "G17.5": {
    "title": "Sandwich panel and its sound",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
     "2": [],
     "3": [],
-    "4": [],
-    "5": [],
+    "4": [
+     "test_geometry_demonstrators.py: NGSolve on the layers of the final STEP file: sound over the band (Q9)"
+    ],
+    "5": [
+     "test_geometry_demonstrators.py: the whole chain, 11 of 11 targets kept"
+    ],
     "6": []
    }
   },
   "G17.6": {
    "title": "Shaft and bearings",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
     "2": [],
     "3": [],
-    "4": [],
-    "5": [],
+    "4": [
+     "test_geometry_demonstrators.py: CalculiX with its own integration and bearings: whirl at the running speed (S7)"
+    ],
+    "5": [
+     "test_geometry_demonstrators.py: the whole chain, 16 of 16 targets kept"
+    ],
     "6": []
    }
   },
   "G17.7": {
    "title": "Topology-optimized part",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
     "2": [],
     "3": [],
-    "4": [],
-    "5": [],
+    "4": [
+     "test_geometry_demonstrators.py: Netgen and NGSolve on the final STEP file: compliance and frequency (T8 to T10)"
+    ],
+    "5": [
+     "test_geometry_demonstrators.py: the whole chain, 14 of 14 targets kept"
+    ],
     "6": []
    }
   },
   "G17.8": {
    "title": "Part that keeps its strength with its tolerances",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
     "2": [],
     "3": [],
-    "4": [],
-    "5": [],
+    "4": [
+     "test_geometry_demonstrators.py: Netgen and NGSolve on the final STEP file, large deflections written out again: force (R9)"
+    ],
+    "5": [
+     "test_geometry_demonstrators.py: the whole chain, 11 of 11 targets kept"
+    ],
     "6": []
    }
   },
   "R1": {
    "title": "Error-controlled choice of solid, shell and beam",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
     "2": [],
-    "3": [],
+    "3": [
+     "test_workflow_idealize.py: 28 held back parts and 28 more with both ends held against solids on two meshes"
+    ],
     "4": [],
     "5": [],
     "6": []
@@ -1037,23 +1099,27 @@
   },
   "R2": {
    "title": "Reconstruction that keeps the mechanics",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
     "2": [],
     "3": [],
-    "4": [],
+    "4": [
+     "test_reshape.py: ten solids by Netgen and NGSolve"
+    ],
     "5": [],
     "6": []
    }
   },
   "R3": {
    "title": "Simplifying geometry for a goal",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
     "2": [],
-    "3": [],
+    "3": [
+     "test_workflow_details.py: resolved models with every detail on two meshes"
+    ],
     "4": [],
     "5": [],
     "6": []
@@ -1061,11 +1127,13 @@
   },
   "R4": {
    "title": "Robust optimization of CAD parts",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
     "2": [],
-    "3": [],
+    "3": [
+     "test_makeable.py: 96 parts drawn within their tolerances and calculated"
+    ],
     "4": [],
     "5": [],
     "6": []
@@ -1073,11 +1141,13 @@
   },
   "R5": {
    "title": "Derivatives through new meshes and new topology",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
     "2": [],
-    "3": [],
+    "3": [
+     "test_cad_motion.py: derivatives by dimensions; the plate calculated with and without the hole"
+    ],
     "4": [],
     "5": [],
     "6": []
@@ -1085,11 +1155,13 @@
   },
   "R6": {
    "title": "Choice of models for large assemblies",
-   "decision": null,
+   "decision": "PASS",
    "levels": {
     "1": [],
     "2": [],
-    "3": [],
+    "3": [
+     "test_workflow_mixed.py: twenty frames as solids throughout, beside mixed models"
+    ],
     "4": [],
     "5": [],
     "6": []

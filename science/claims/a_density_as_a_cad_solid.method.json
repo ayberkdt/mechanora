@@ -1,0 +1,127 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.a_density_as_a_cad_solid",
+ "summary": "dual contouring, one bicubic patch for each quadrilateral, exact faces by Boolean operations; v_n = c (e / mean e - 1)",
+ "implementations": [
+  {
+   "symbol": "toporlogy.workflow.rebuild.free_patches"
+  },
+  {
+   "symbol": "toporlogy.workflow.rebuild.rebuild"
+  },
+  {
+   "symbol": "toporlogy.workflow.rebuild.tools_of_roles"
+  },
+  {
+   "symbol": "toporlogy.workflow.reshape.corrected"
+  },
+  {
+   "symbol": "toporlogy.workflow.reshape.mechanics_of"
+  },
+  {
+   "symbol": "toporlogy.workflow.reshape.mechanics_of_field"
+  },
+  {
+   "symbol": "toporlogy.cad.reconstruct.exact_faces_there"
+  },
+  {
+   "symbol": "toporlogy.cad.reconstruct.solid_of_patches"
+  },
+  {
+   "symbol": "toporlogy.cad.reconstruct.tool_solid"
+  },
+  {
+   "symbol": "toporlogy.cad.reconstruct.with_exact_faces"
+  },
+  {
+   "symbol": "toporlogy.cad.patches.fitted_net"
+  },
+  {
+   "symbol": "toporlogy.cad.patches.net_poles"
+  },
+  {
+   "symbol": "toporlogy.cad.patches.patch_operator"
+  },
+  {
+   "symbol": "toporlogy.cad.patches.patch_points"
+  },
+  {
+   "symbol": "toporlogy.cad.patches.tangent_jumps"
+  },
+  {
+   "symbol": "toporlogy.post.dual_surface.dual_surface"
+  },
+  {
+   "symbol": "toporlogy.post.dual_surface.evened"
+  },
+  {
+   "symbol": "toporlogy.post.dual_surface.surface_topology"
+  },
+  {
+   "symbol": "toporlogy.workflow.reshape.Mechanics.summary"
+  },
+  {
+   "symbol": "toporlogy.cad.reconstruct.ToolSolid.named"
+  },
+  {
+   "symbol": "toporlogy.cad.patches.FittedNet.within"
+  },
+  {
+   "symbol": "toporlogy.post.dual_surface.DualSurface.triangles"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.small_displacements",
+   "kind": "analytic",
+   "description": "The part moves so little that equilibrium can be written for its shape as drawn. Otherwise: A strut that is bent as well moves further, a strip between two walls less far: with a deflection of half its thickness a clamped strip is 12 % stiffer than the linear solution says, after a way of 1 % of its length.",
+   "checker": null
+  },
+  {
+   "id": "A.linear_elastic",
+   "kind": "analytic",
+   "description": "The material is linear elastic. Otherwise: Above its yield stress a metal flows: the displacements get larger, and the largest stress smaller, than the linear solution says.",
+   "checker": null
+  },
+  {
+   "id": "A.grey_is_made_up",
+   "kind": "analytic",
+   "description": "A cell that is neither empty nor full has a stiffness made up for the search. Otherwise: The numbers of a design with grey cells are not those of a part that can be made: draw its surface and calculate that.",
+   "checker": null
+  },
+  {
+   "id": "A.kernel_of_opencascade",
+   "kind": "intended_use",
+   "description": "OpenCASCADE's kernel is installed, and its surfaces are those of the file within its tolerance. Otherwise: Without it no exact geometry is read; the rest of the library works.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: five small designs with patches of one and a half voxels. Not shown: Patches are no features: nobody can change a radius of the free surface in a CAD program. Strength at corners. Four registered limits of the surfaces stay missed (GP_G10a, GP_G10b), and one of the volumes: FreeCAD's plain integration is 2.1e-6 off for the stool. Whether the supports that all programs are given are the right ones."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.a_density_as_a_cad_solid#main",
+   "proposition": "A finished density becomes one valid CAD solid with the exact planes and bores of the drawing, whose compliance and first frequency two other programs calculate alike.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_reshape.py::test_mj3_the_correction_by_two_programs[cantilever]",
+      "test_reshape.py::test_mj3_the_correction_by_two_programs[bridge]",
+      "test_reshape.py::test_mj3_the_correction_by_two_programs[bracket]",
+      "test_reshape.py::test_mj3_the_correction_by_two_programs[stool]",
+      "test_reshape.py::test_mj3_the_correction_by_two_programs[crank]",
+      "test_rebuild.py::test_rb6_other_programs_take_it[cantilever]",
+      "test_rebuild.py::test_rb6_other_programs_take_it[bridge]",
+      "test_rebuild.py::test_rb6_other_programs_take_it[bracket]",
+      "test_rebuild.py::test_rb6_other_programs_take_it[crank]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}
