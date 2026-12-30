@@ -14,7 +14,7 @@ from _cad_samples import cad_test, here
 from _cad_templates import DESIGNS
 from _part_problems import ALU, PROBLEMS, STEEL, STORE, by_ngsolve
 from toporlogy.optimization.study import Evaluation
-from toporlogy.workflow.part_study import PartStudy, _lightest
+from toporlogy.workflow.part_study import PartStudy, PartValues, _lightest, _worth
 
 SECOND = {"A": 7.486e-5, "B": 5.157e-5, "C": 6.1145e-4, "D": 3.8841e-4, "E": 4.076e-5}
 """Masses (t) of the second run, with ten rounds of GCMMA."""
@@ -155,6 +155,18 @@ def test_ps8_one_step_where_the_approximations_are_exact() -> None:
     e = Evaluation(1.0, np.ones(2), np.array([1.0]), np.array([[-0.2, -0.1]]), np.full(2, 0.5), None, {})                 # out of reach
     y, g = _lightest(e, np.full(2, 0.5), np.array([1.0, 1.0]), np.array([0.2, 0.2]))
     assert y == pytest.approx([1.0, 1.0]) and g[0] > 0.8
+
+
+def test_ps10_what_a_round_is_worth() -> None:
+    """Added with PS9: a design a little beyond its limit is gone on from when its mass is worth it; the way back always is."""
+    def v(mass: float, used: float) -> PartValues:
+        return PartValues(mass, {"stress": used}, {}, None)                                           # type: ignore[arg-type]
+    assert _worth(v(100, 1.0), v(97, 1.01), 1.0, 97.0, 2.0, 1e-3) == (True, 1.0, 2.0)                  # 98.9: a third of what was promised
+    assert _worth(v(100, 1.0), v(97, 1.0), 1.0, 97.0, 2.0, 1e-3) == (True, 1.6, 2.0)
+    assert _worth(v(100, 1.0), v(97, 1.014), 1.0, 97.0, 2.0, 1e-3)[0] is False                         # 99.7: less than a tenth
+    assert _worth(v(100, 1.0), None, 1.0, 97.0, 2.0, 1e-3) == (False, 1.0, 2.0)
+    good, grow, price = _worth(v(100, 1.1), v(125, 1.0), 1.0, 125.0, 2.0, 1e-3)                        # a quarter more for ten per cent
+    assert good and grow == 1.6 and price == pytest.approx(5.0)
 
 
 @pytest.mark.parametrize("name", PROBLEMS)
