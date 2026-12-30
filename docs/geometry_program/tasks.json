@@ -2731,15 +2731,39 @@
    "missing": "The way from CAD and back",
    "do": "As the programme writes it under D1",
    "accept": "Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
-   "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G17_demonstrators",
+    "GP_G17b_second_opinion",
+    "GP_G11c_parts_by_dimensions"
+   ],
+   "code": [
+    "examples/geometry_program/demos/d1_satellite_bracket.py:run"
+   ],
+   "tests": [
+    "test_geometry_demonstrators.py"
+   ],
+   "claims": [
+    "final_parts_by_another_program"
+   ],
+   "result": "FreeCAD draws the bracket, its features are found in the STEP file, and six dimensions are improved under stress, stiffness and a frequency with the equipment: 142.5 g, 13 % less than one factor for all thicknesses gives. FreeCAD keeps the final document. The first run of the full size missed two of 13 targets; the library was repaired in two places, and the second run kept all.",
+   "limits": [
+    "Static loads one after the other instead of a launch spectrum; no fatigue, no bolts as bodies",
+    "Stress beside the holes is not judged"
+   ],
+   "evidence": [
+    {
+     "level": 5,
+     "test": "test_geometry_demonstrators.py",
+     "what": "the whole chain, 13 of 13 targets kept"
+    },
+    {
+     "level": 4,
+     "test": "test_geometry_demonstrators.py",
+     "what": "CalculiX on a mesh that Netgen made of the final STEP file: displacement, frequency, stress (A10 to A13)"
+    }
+   ]
   },
   {
    "id": "G17.2",
@@ -2757,15 +2781,37 @@
    "missing": "The way from CAD and back",
    "do": "As the programme writes it under D2",
    "accept": "Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G17_demonstrators",
+    "GP_G17f_wing_with_spars",
+    "GP_G6b_middle_surfaces"
+   ],
+   "code": [
+    "examples/geometry_program/demos/d2_composite_wing.py:run"
+   ],
+   "tests": [
+    "test_geometry_demonstrators.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Six walls of a drawn wing are found and become shells with plies; six ply thicknesses keep a flutter speed and a deflection with 12 % less mass than even plies. All 13 targets kept in the first run of the full size, and the document has the final walls.",
+   "limits": [
+    "No ribs, no buckling of the walls under the lift, no strength; plies of any thickness",
+    "Air on a flat plate; no measured flutter speed"
+   ],
+   "evidence": [
+    {
+     "level": 5,
+     "test": "test_geometry_demonstrators.py",
+     "what": "the whole chain, 13 of 13 targets kept"
+    },
+    {
+     "level": 4,
+     "test": "test_geometry_demonstrators.py",
+     "what": "hexahedra in NGSolve for the metal wing (W4), PanelAero for the air (W10)"
+    }
+   ]
   },
   {
    "id": "G17.3",
@@ -2781,15 +2827,38 @@
    "missing": "The way from CAD and back",
    "do": "As the programme writes it under D3",
    "accept": "Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G17_demonstrators",
+    "GP_G17c_touching_parts",
+    "GP_G8a_candidates"
+   ],
+   "code": [
+    "examples/geometry_program/demos/d3_bolted_assembly.py:run"
+   ],
+   "tests": [
+    "test_geometry_demonstrators.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "An assembly drawn by FreeCAD: its five pairs of touching planes and its two bolts are found, the bolts are tightened, and the angle is pulled with contact and friction. The tension of a bolt rises by 0.45 kN of 28; the thread lasts ten million turns, 0.14 million if the joint is tightened by feel, and the angle nine million. The first run of the full size missed two of 16 targets, one of them by a mistake in the calculation by hand; of the 17 of the second run one is missed.",
+   "limits": [
+    "MISSED: C11, displacements in CalculiX with its own contact, tightened and pulled: largest difference over the largest: 0.06549 (at most 0.03)",
+    "No loosening, no embedding, no scatter of the preload",
+    "Curves of fatigue from memory, for no measured part"
+   ],
+   "evidence": [
+    {
+     "level": 5,
+     "test": "test_geometry_demonstrators.py",
+     "what": "the whole chain, 16 of 17 targets kept"
+    },
+    {
+     "level": 4,
+     "test": "test_geometry_demonstrators.py",
+     "what": "CalculiX with its own contact: displacements and tension of the bolt (C11, C12)"
+    }
+   ]
   },
   {
    "id": "G17.4",
@@ -2805,15 +2874,39 @@
    "missing": "The way from CAD and back",
    "do": "As the programme writes it under D4",
    "accept": "Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
-   "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G17_demonstrators",
+    "GP_G17d_mixed_buckling",
+    "GP_G17b_second_opinion"
+   ],
+   "code": [
+    "examples/geometry_program/demos/d4_stiffened_panel.py:run"
+   ],
+   "tests": [
+    "test_geometry_demonstrators.py"
+   ],
+   "claims": [
+    "final_parts_by_another_program"
+   ],
+   "result": "Skin and blades are found, joined as shells with solid ends, and buckle; deviations from the drawing cost 9 % of the load of the first yield at most. The final panel is 5 % lighter than one factor for both thicknesses gives. The first run of the full size missed one of 13 targets, because its search zigzagged; the second kept all.",
+   "limits": [
+    "A deviation in the shape of the first mode, which is a bad shape and not the worst one",
+    "Yielding ends the calculation; no crippling, no damage"
+   ],
+   "evidence": [
+    {
+     "level": 5,
+     "test": "test_geometry_demonstrators.py",
+     "what": "the whole chain, 13 of 13 targets kept"
+    },
+    {
+     "level": 4,
+     "test": "test_geometry_demonstrators.py",
+     "what": "Netgen and NGSolve on the final STEP file, solid all through: buckling load and shortening (P10, P11)"
+    }
+   ]
   },
   {
    "id": "G17.5",
@@ -2829,15 +2922,38 @@
    "missing": "The way from CAD and back",
    "do": "As the programme writes it under D5",
    "accept": "Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
-   "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G17_demonstrators",
+    "GP_G17e_stacks"
+   ],
+   "code": [
+    "examples/geometry_program/demos/d5_quiet_sandwich.py:run"
+   ],
+   "tests": [
+    "test_geometry_demonstrators.py"
+   ],
+   "claims": [
+    "final_parts_by_another_program"
+   ],
+   "result": "Three layers are read from the drawing. With the same mass and the deflection at its limit the panel keeps back 10 dB more over the band. All 11 targets kept in the first run of the full size.",
+   "limits": [
+    "Plane strain and a wave at a right angle",
+    "The loss factor is a guess; no measured transmission loss"
+   ],
+   "evidence": [
+    {
+     "level": 5,
+     "test": "test_geometry_demonstrators.py",
+     "what": "the whole chain, 11 of 11 targets kept"
+    },
+    {
+     "level": 4,
+     "test": "test_geometry_demonstrators.py",
+     "what": "NGSolve on the layers of the final STEP file: sound over the band (Q9)"
+    }
+   ]
   },
   {
    "id": "G17.6",
@@ -2854,15 +2970,37 @@
    "missing": "The way from CAD and back",
    "do": "As the programme writes it under D6",
    "accept": "Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G17_demonstrators",
+    "GP_G17a_spinning_frame",
+    "GP_G6c_joined"
+   ],
+   "code": [
+    "examples/geometry_program/demos/d6_shaft.py:run"
+   ],
+   "tests": [
+    "test_geometry_demonstrators.py"
+   ],
    "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "result": "Axis, sections and bearings are read from the drawing. The shaft turns as beams, as a solid and as both joined, is heated, and keeps 1.45 times its running speed. All 16 targets kept in the first run of the full size.",
+   "limits": [
+    "Bearings are springs without cross-coupling",
+    "No creep, no plasticity, no transients through a critical speed"
+   ],
+   "evidence": [
+    {
+     "level": 5,
+     "test": "test_geometry_demonstrators.py",
+     "what": "the whole chain, 16 of 16 targets kept"
+    },
+    {
+     "level": 4,
+     "test": "test_geometry_demonstrators.py",
+     "what": "CalculiX with its own integration and bearings: whirl at the running speed (S7)"
+    }
+   ]
   },
   {
    "id": "G17.7",
@@ -2877,15 +3015,39 @@
    "missing": "The way from CAD and back",
    "do": "As the programme writes it under D7",
    "accept": "Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
-   "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G17_demonstrators",
+    "GP_G10d_judged_by_mechanics",
+    "GP_G17b_second_opinion"
+   ],
+   "code": [
+    "examples/geometry_program/demos/d7_topology.py:run"
+   ],
+   "tests": [
+    "test_geometry_demonstrators.py"
+   ],
+   "claims": [
+    "final_parts_by_another_program"
+   ],
+   "result": "A density becomes one valid solid of 1708 faces, FreeCAD keeps it, and other programs mesh and calculate it. It is 2.6 times as stiff as a plain arm of its mass. The first drawing held the part along bolts far outside of its bosses and kept every target; it was corrected, a target against a formula was added, and all 14 were kept.",
+   "limits": [
+    "Linear, no fatigue of printed aluminium",
+    "Bolts hold the walls of their holes completely; the camera is a load and no mass"
+   ],
+   "evidence": [
+    {
+     "level": 5,
+     "test": "test_geometry_demonstrators.py",
+     "what": "the whole chain, 14 of 14 targets kept"
+    },
+    {
+     "level": 4,
+     "test": "test_geometry_demonstrators.py",
+     "what": "Netgen and NGSolve on the final STEP file: compliance and frequency (T8 to T10)"
+    }
+   ]
   },
   {
    "id": "G17.8",
@@ -2901,15 +3063,39 @@
    "missing": "The way from CAD and back",
    "do": "As the programme writes it under D8",
    "accept": "Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said",
-   "now": "MISSING",
-   "decision": null,
-   "record": [],
-   "code": [],
-   "tests": [],
-   "claims": [],
-   "result": "",
-   "limits": [],
-   "evidence": []
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G17_demonstrators",
+    "GP_G12c_makeable",
+    "GP_G17b_second_opinion"
+   ],
+   "code": [
+    "examples/geometry_program/demos/d8_robust_clip.py:run"
+   ],
+   "tests": [
+    "test_geometry_demonstrators.py"
+   ],
+   "claims": [
+    "final_parts_by_another_program"
+   ],
+   "result": "Tolerances of four sizes, a form error and large deflections: half of the parts of the optimum without tolerances miss a limit, and none of 32 parts with a margin of three standard deviations, for 1.7 % more mass. All 11 targets kept in the first run of the full size.",
+   "limits": [
+    "Distributions of the sizes are assumed",
+    "No relaxation, no contact at the hook, no friction"
+   ],
+   "evidence": [
+    {
+     "level": 5,
+     "test": "test_geometry_demonstrators.py",
+     "what": "the whole chain, 11 of 11 targets kept"
+    },
+    {
+     "level": 4,
+     "test": "test_geometry_demonstrators.py",
+     "what": "Netgen and NGSolve on the final STEP file, large deflections written out again: force (R9)"
+    }
+   ]
   },
   {
    "id": "R1",

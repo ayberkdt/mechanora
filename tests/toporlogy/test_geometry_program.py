@@ -2,7 +2,7 @@
 file, function, test and claim that they name exists, a class has the evidence that it needs, and what is said about a gate is
 worked out from its tasks (prereg GP_G0_audit.md, GP0-1 to GP0-6).
 
-    python tests/toporlogy/test_geometry_program.py --write     # 00, 02 and the first table of 17, two JSON files
+    python tests/toporlogy/test_geometry_program.py --write     # 00, 02, 19 and the tables of 17, two JSON files
 """
 from __future__ import annotations
 
@@ -29,8 +29,12 @@ LEVELS = {1: "geometric identities and closed forms", 2: "another CAD kernel or 
           3: "mechanics: closed forms, patch tests, rates, conservation", 4: "another solver",
           5: "a whole chain on a realistic part", 6: "measurements"}
 OUT = {"plan": DOCS / "00_MASTER_PLAN.md", "audit": DOCS / "02_CAPABILITY_AUDIT.md", "graph": DOCS / "dependency_graph.json",
-       "matrix": DOCS / "validation_matrix.json", "levels": DOCS / "17_VERIFICATION_VALIDATION.md"}
+       "matrix": DOCS / "validation_matrix.json", "levels": DOCS / "17_VERIFICATION_VALIDATION.md",
+       "research": DOCS / "19_RESEARCH_OPPORTUNITIES.md"}
 MARK = ("<!-- written by tests/toporlogy/test_geometry_program.py -->", "<!-- end of the written part -->")
+OUTCOMES = ("held", "falsified", "not tested")
+DIRECTION = {"open_problem": 60, "gap": 60, "question": 40, "contribution": 15, "here": 60, "cost": 10}
+"""What a research direction has to say, and in how many letters at least."""
 
 
 def load(name: str) -> dict[str, Any]:
@@ -113,6 +117,20 @@ def state(tasks: list[dict[str, Any]]) -> str:
     return "open with limits" if c[None] == 0 else "at work" if c["PASS"] + c["PARTIAL"] + c["FAIL"] else "not begun"
 
 
+def gate_report(data: dict[str, Any], g: str) -> list[str]:
+    """What the programme asks of the report on a gate: counted from the tasks, and what came to light on the way."""
+    own, name = [t for t in data["tasks"] if t["gate"] == g], {t["id"]: t["gate"] for t in data["tasks"]}
+    said = [x for t in own for x in t["limits"]]
+    missed = sum(x.startswith("MISSED") for x in said)
+    independent = [t for t in own if t["decision"] == "PASS" and max((int(e["level"]) for e in t.get("evidence", [])), default=0) >= 2]
+    after = sorted({name[t["id"]] for t in data["tasks"] for n in t["needs"] if name[n] == g and name[t["id"]] != g}, key=lambda q: list(data["gates"]).index(q))
+    return ["| Planned | Implemented | Independently verified | Partly | Not reached | Registered limits that were missed | Other limits | Needed by |",
+            "|---:|---:|---:|---:|---:|---:|---:|:---|",
+            f"| {len(own)} | {sum(bool(t['decision']) for t in own)} | {len(independent)} | {sum(t['decision'] == 'PARTIAL' for t in own)} | "
+            f"{sum(t['decision'] == 'FAIL' for t in own)} | {missed} | {len(said) - missed} | {', '.join(after) or 'nothing'} |", "",
+            f"**Came to light on the way.** {data['found'].get(g, 'Not written yet.')}", ""]
+
+
 def plan_page(data: dict[str, Any]) -> str:
     tasks, base = data["tasks"], data["baseline"]
     L = ["# Master plan", "", "Written from `tasks.json` by `python tests/toporlogy/test_geometry_program.py --write`; the "
@@ -129,9 +147,9 @@ def plan_page(data: dict[str, Any]) -> str:
     done = {t["id"] for t in tasks if t["decision"]}
     ready = [i for i in order(tasks) if i not in done and set({t["id"]: t for t in tasks}[i]["needs"]) <= done]
     L += ["", "PASS: " + DECISIONS["PASS"] + ". PARTIAL: " + DECISIONS["PARTIAL"] + ". FAIL: " + DECISIONS["FAIL"] + ".", "",
-          "Tasks whose needs are met: " + (", ".join(ready) or "none") + ".", ""]
+          "Tasks whose needs are met: " + (", ".join(ready) or "none") + ".", "", "**Regression.** " + data["regression"], ""]
     for g, about in data["gates"].items():
-        L += [f"## {g}: {about}", ""]
+        L += [f"## {g}: {about}", "", *gate_report(data, g)]
         for t in (t for t in tasks if t["gate"] == g):
             L += [f"### {t['id']} {t['title']}", "", f"*Before* {t['before']} · *now* {t['now']} · *decision* {t['decision'] or 'none yet'} · "
                   f"*needs* {', '.join(t['needs']) or 'nothing'}", "", f"**To do.** {t['do']}.", "", f"**Criterion.** {t['accept']}.", ""]
@@ -192,6 +210,39 @@ def levels_table(data: dict[str, Any]) -> str:
     return "\n".join([*L, "", MARK[1]])
 
 
+def not_a_direction(d: dict[str, Any], read: dict[str, str]) -> list[str]:
+    """What is wrong with the record of a research direction."""
+    i, out = d["id"], known(d["id"], {"code": d["code"], "tests": [], "claims": []})
+    out += [f"{i}: {k} says too little" for k, n in DIRECTION.items() if len(d.get(k, "")) < n]
+    out += [f"{i}: no {k}" for k in ("literature", "hypotheses", "baselines", "protocol", "counterexamples", "datasets", "limitations", "records") if not d.get(k)]
+    out += [f"{i}: record {r} does not exist" for r in d["records"] if not (REPO / "docs" / "foundations" / "prereg" / f"{r}.md").is_file()]
+    out += [f"{i}: {p} does not exist" for p in d["datasets"] if not (REPO / p).is_file()]
+    out += [f"{i}: {v['title']}: how far it was read is not said" for v in d["literature"] if v["read"] not in read or not v["where"]]
+    for h in d["hypotheses"]:
+        if not h["outcome"].startswith(OUTCOMES) or len(h["falsified_if"]) < 10 or len(h["evidence"]) < 30:
+            out.append(f"{h['id']}: no outcome, no way to falsify it, or no evidence")
+    words = json.dumps({k: d[k] for k in ("gap", "contribution", "here", "hypotheses")}).lower()
+    return out + [f"{i}: says {w!r}" for w in ("novel", "first time", "breakthrough", "journal", "publishable") if w in words]
+
+
+def research_page(reg: dict[str, Any]) -> str:
+    L = ["# Research directions", "", "Written from `research_registry.json` by `python tests/toporlogy/test_geometry_program.py --write`.", "", reg["what"], "",
+         "How far a source was read: " + "; ".join(f"*{k}*: {v}" for k, v in reg["read"].items()) + ".", "", "| | Direction | Hypotheses |", "|:---|:---|:---|"]
+    L += [f"| {d['id']} | {d['title']} | " + "; ".join(f"{h['id']} {h['outcome']}" for h in d["hypotheses"]) + " |" for d in reg["directions"]]
+    for d in reg["directions"]:
+        L += ["", f"## {d['id']}: {d['title']}", "", f"**Open problem.** {d['open_problem']}", "", "**What others have.**", "",
+              *[f"* {v['who']} ({v['year']}), *{v['title']}*, {v['where']}: {v['said']} [{v['read']}]" for v in d["literature"]], "",
+              f"**What is here.** {d['here']} Records: " + ", ".join(f"[{r}](../foundations/prereg/{r}.md)" for r in d["records"]) + ".", "",
+              f"**Is there a gap?** {d['gap']}", "", f"**Question.** {d['question']}", "", f"**What it could add.** {d['contribution']}", ""]
+        for h in d["hypotheses"]:
+            L += [f"**{h['id']}: {h['outcome']}.** {h['text']} *Falsified if* {h['falsified_if']}. *Evidence:* {h['evidence']}", ""]
+        L += ["**Compared with:** " + "; ".join(d["baselines"]) + ".", "", "**Protocol:** " + "; ".join(d["protocol"]) + ".", "", "**Counterexamples.** " + " ".join(d["counterexamples"]), "",
+              f"**Cost.** {d['cost']}", "", "**Data:** " + ", ".join(f"[{Path(p).name}](../../{p})" for p in d["datasets"]) + ".", "", "**Limits.** " + " ".join(d["limitations"])]
+        if d["abandoned"]:
+            L += ["", "**Tried and given up.** " + " ".join(d["abandoned"])]
+    return "\n".join(L).rstrip("\n") + "\n"
+
+
 def pages() -> dict[Path, str]:
     data = load("tasks.json")
     text = OUT["levels"].read_text(encoding="utf-8")
@@ -199,7 +250,7 @@ def pages() -> dict[Path, str]:
     return {OUT["plan"]: plan_page(data), OUT["audit"]: audit_page(data, load("audit.json")),
             OUT["graph"]: json.dumps(graph(data), indent=1) + "\n",
             OUT["matrix"]: json.dumps(matrix(data), ensure_ascii=False, indent=1) + "\n",
-            OUT["levels"]: head + levels_table(data) + rest}
+            OUT["levels"]: head + levels_table(data) + rest, OUT["research"]: research_page(load("research_registry.json"))}
 
 
 def test_gp0_1_every_task_has_a_criterion_and_every_name_exists() -> None:
@@ -240,6 +291,29 @@ def test_gp0_5_links_between_the_pages_lead_somewhere() -> None:
             if not (page.parent / target).exists():
                 bad.append(f"{page.name}: {target}")
     assert not bad, bad
+
+
+def test_gp0_7_the_directions_of_research() -> None:
+    reg = load("research_registry.json")
+    assert [d["id"] for d in reg["directions"]] == [f"R{i}" for i in range(1, 7)]
+    found = [p for d in reg["directions"] for p in not_a_direction(d, reg["read"])]
+    assert not found, "\n".join(found)
+    d = reg["directions"][0]
+    for change, says in (({"gap": ""}, "too little"), ({"counterexamples": []}, "no counterexamples"), ({"contribution": "a novel method for all"}, "novel"),
+                         ({"hypotheses": [{**d["hypotheses"][0], "outcome": "likely"}]}, "no outcome")):
+        assert any(says in p for p in not_a_direction({**d, **change}, reg["read"])), says
+
+
+def test_gp0_8_every_benchmark_has_its_numbers_and_every_file_a_benchmark() -> None:
+    reg = load("benchmark_registry.json")["benchmarks"]
+    assert len({v["id"] for v in reg}) == len(reg) >= 26
+    data = {p for v in reg for p in v["data"]}
+    lost = [p for p in data if not (REPO / p).is_file()] + [v["id"] for v in reg if not (HERE / v["test"]).is_file() or v["level"] not in LEVELS or not v["reference"]]
+    lost += [f"{v['id']}: {w}" for v in reg for w in v["run"].split() if w.endswith(".py") and not (REPO / w).is_file()]
+    assert not lost, lost
+    own = {"audit.json", "tasks.json", "dependency_graph.json", "validation_matrix.json", "research_registry.json", "benchmark_registry.json"}
+    here = {str(p.relative_to(REPO)) for p in [*DOCS.glob("*.json"), *(DOCS / "demos").glob("*.json"), *(REPO / "docs" / "olcumler").glob("GP_*.json")] if p.name not in own}
+    assert here <= data, sorted(here - data)
 
 
 @pytest.mark.parametrize("change, says", [

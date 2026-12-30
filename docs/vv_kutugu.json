@@ -3096,6 +3096,16 @@
    "resolution": "Daha çok tur; kayıtta tur sayısı on olarak yazılı",
    "record": "docs/foundations/prereg/GP_G11c_parts_by_dimensions.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_geometry_demonstrators.py::test_gd3_target[d3_bolted_assembly-C11]",
+   "kind": "pre-registered check failed",
+   "model_backend": "examples/geometry_program/demos",
+   "reason": "GP_G17 C11: cıvatalar yalnız sıkılmışken CalculiX ile en büyük yer değiştirme farkı %6,5 (sınır %3); somun altındaki delik kenarında 19 068 düğümün dördünde 3,2 µm. Çekme altında %0,4. Fark hücre küçüldükçe azalıyor",
+   "risk": "medium",
+   "resolution": "Yok: hedef koşudan önce yazıldı; kayıtta ve sayfa 18'de açıklandı",
+   "record": "docs/foundations/prereg/GP_G17_demonstrators.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -3916,6 +3926,13 @@
    "site": "pytest.importorskip(p, reason=f\"{p} not installed\")",
    "backend": "gmsh / ngsolve / OCP",
    "covers": "geometri programının ağ kuran ve başka programla karşılaştıran testleri (GP_G7f, GP_G10c–d, GP_G11c, GP_G12a, GP_G15b, GP_G17a–d)",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_geometry_demonstrators.py",
+   "site": "pytest.skip(f\"the drawings need FreeCAD: {e}\")",
+   "backend": "freecad",
+   "covers": "GP_G17: gösterimlerin çizimleri FreeCAD ister",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

@@ -1,0 +1,657 @@
+{
+ "name": "d3_bolted_assembly",
+ "title": "D3. An angle on a base with two bolts: assembly from FreeCAD, contacts and bolts found, tightened, pulled, fatigue, CalculiX",
+ "reduced": false,
+ "digest": "f5862ab7a6c3e65d",
+ "made with": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.17.1"
+ },
+ "targets": [
+  {
+   "id": "C1",
+   "what": "mass of the assembly against the sum of its pieces by hand",
+   "reason": "the drawing arrives, with one bolt in two places",
+   "value": 1274.494253931736,
+   "unit": "g",
+   "beside": 1274.494253931736,
+   "by": "closed form",
+   "off": 0.0,
+   "limit": "within 1e-09",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C2",
+   "what": "pairs of planes that touch",
+   "reason": "angle on base, two heads, two nuts",
+   "value": 5.0,
+   "unit": "",
+   "beside": 5.0,
+   "by": "closed form",
+   "off": 0.0,
+   "limit": "within 0",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C3",
+   "what": "bolts that were recognized, each through two holes with a seat at both ends",
+   "reason": "as drawn",
+   "value": 2.0,
+   "unit": "",
+   "beside": 2.0,
+   "by": "closed form",
+   "off": 0.0,
+   "limit": "within 0",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C4",
+   "what": "area over which angle and base touch",
+   "reason": "foot less two holes",
+   "value": 4009.933644457818,
+   "unit": "mm2",
+   "beside": 4009.9336444578175,
+   "by": "closed form",
+   "off": 2.220446049250313e-16,
+   "limit": "within 1e-09",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C5",
+   "what": "tension of the tightened bolts",
+   "reason": "the force that is given",
+   "value": 27999.99999999998,
+   "unit": "N",
+   "beside": 28000.0,
+   "by": "given",
+   "off": -6.661338147750939e-16,
+   "limit": "within 1e-06",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C6",
+   "what": "forces and moments that are left over, worst state",
+   "reason": "equilibrium",
+   "value": 7.78014059037689e-14,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1e-07",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C7",
+   "what": "how deep a face lies in another, over the largest displacement",
+   "reason": "faces do not go through each other",
+   "value": 3.317479410346741e-16,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1e-07",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C8",
+   "what": "force between the plates against preload of both bolts, tightened",
+   "reason": "nothing else presses them",
+   "value": 55999.99999999932,
+   "unit": "N",
+   "beside": 56000.0,
+   "by": "closed form",
+   "off": -1.2101430968414206e-14,
+   "limit": "within 1e-06",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C9",
+   "what": "moments on the angle alone in every state: load, heads and seam, what is left over the largest of them",
+   "reason": "equilibrium from the forces of the contacts, each taken at the place of its node",
+   "value": 2.6143834165869473e-05,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.001",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C10",
+   "what": "rise of the bolt tension at full pull against cells of 1.4 times the size",
+   "reason": "convergence of a small difference",
+   "value": 454.76036065523294,
+   "unit": "N",
+   "beside": 462.8296900048881,
+   "by": "this library",
+   "off": -0.017434770335433614,
+   "limit": "within 0.1",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C11",
+   "what": "displacements in CalculiX with its own contact, tightened and pulled: largest difference over the largest",
+   "reason": "its contact is a stiff spring, ours is not",
+   "value": 0.06549440019978349,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.03",
+   "verdict": "FAIL"
+  },
+  {
+   "id": "C12",
+   "what": "tension of the pulled bolt in CalculiX",
+   "reason": "as C11",
+   "value": 28454.760360655215,
+   "unit": "N",
+   "beside": 28656.182049559997,
+   "by": "another program",
+   "off": -0.00702890875541029,
+   "limit": "within 0.01",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C13",
+   "what": "fully reversed amplitude that does the same at the worst place of the angle: search over planes against the direction in which the stress changes most, by hand",
+   "reason": "the stress at a free surface is nearly in one direction",
+   "value": 178.41853525780903,
+   "unit": "MPa",
+   "beside": 178.41853525780905,
+   "by": "closed form",
+   "off": -1.1102230246251565e-16,
+   "limit": "within 0.02",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C14",
+   "what": "life of the angle, pulled and let go",
+   "reason": "what the joint has to have",
+   "value": 9244499.444612818,
+   "unit": "cycles",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at least 1e+06",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C15",
+   "what": "life of the bolt from range of tension and bending on the area of the thread",
+   "reason": "what the joint has to have",
+   "value": 10151162.949461913,
+   "unit": "cycles",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at least 1e+06",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C16",
+   "what": "stress range in the thread of the loose joint over that of the tight one",
+   "reason": "a joint that opens hands the load to its bolts",
+   "value": 4.1733988188682085,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at least 2",
+   "verdict": "PASS"
+  },
+  {
+   "id": "C17",
+   "what": "amplitude that counts in the angle against cells of 1.4 times the size",
+   "reason": "the life goes with a high power of it; added after the first run",
+   "value": 178.41853525780903,
+   "unit": "MPa",
+   "beside": 176.73357867815767,
+   "by": "this library",
+   "off": 0.009533879143135415,
+   "limit": "within 0.1",
+   "verdict": "PASS"
+  }
+ ],
+ "values": {
+  "preload": {
+   "value": 28000.0,
+   "unit": "N",
+   "by": "given",
+   "stage": "",
+   "error": null
+  },
+  "mass": {
+   "value": 1274.494253931736,
+   "unit": "g",
+   "by": "this library",
+   "stage": "assembly, drawn by FreeCAD",
+   "error": null
+  },
+  "mass by hand": {
+   "value": 1274.494253931736,
+   "unit": "g",
+   "by": "closed form",
+   "stage": "assembly, drawn by FreeCAD",
+   "error": null
+  },
+  "instances": {
+   "value": 4.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "assembly, drawn by FreeCAD",
+   "error": null
+  },
+  "planes that touch": {
+   "value": 5.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "faces that touch, and bolts",
+   "error": null
+  },
+  "bolts": {
+   "value": 2.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "faces that touch, and bolts",
+   "error": null
+  },
+  "seam": {
+   "value": 4009.933644457818,
+   "unit": "mm2",
+   "by": "this library",
+   "stage": "faces that touch, and bolts",
+   "error": null
+  },
+  "seam by hand": {
+   "value": 4009.9336444578175,
+   "unit": "mm2",
+   "by": "closed form",
+   "stage": "faces that touch, and bolts",
+   "error": null
+  },
+  "cells": {
+   "value": 10432.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "conditions of contact": {
+   "value": 3809.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "tension tightened": {
+   "value": 27999.99999999998,
+   "unit": "N",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "balance error": {
+   "value": 7.78014059037689e-14,
+   "unit": "",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "deepest": {
+   "value": 3.317479410346741e-16,
+   "unit": "",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "force between the plates": {
+   "value": 55999.99999999932,
+   "unit": "N",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "both preloads": {
+   "value": 56000.0,
+   "unit": "N",
+   "by": "closed form",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "moment left over": {
+   "value": 2.6143834165869473e-05,
+   "unit": "",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "tension at pull 0.25": {
+   "value": 27786.762833442368,
+   "unit": "N",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "bending of the shank at pull 0.25": {
+   "value": 847.8721860136804,
+   "unit": "N mm",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "plates touch at pull 0.25": {
+   "value": 0.47380928210576106,
+   "unit": "",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "tension at pull 0.5": {
+   "value": 27724.263183618074,
+   "unit": "N",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "bending of the shank at pull 0.5": {
+   "value": 831.6478897583553,
+   "unit": "N mm",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "plates touch at pull 0.5": {
+   "value": 0.44058956592498777,
+   "unit": "",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "tension at pull 0.75": {
+   "value": 27932.550036660716,
+   "unit": "N",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "bending of the shank at pull 0.75": {
+   "value": 1020.3783071925085,
+   "unit": "N mm",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "plates touch at pull 0.75": {
+   "value": 0.4092245201929964,
+   "unit": "",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "tension at pull 1": {
+   "value": 28454.760360655215,
+   "unit": "N",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "bending of the shank at pull 1": {
+   "value": 1919.5158234758755,
+   "unit": "N mm",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "plates touch at pull 1": {
+   "value": 0.39862413871184366,
+   "unit": "",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "tension pulled": {
+   "value": 28454.760360655215,
+   "unit": "N",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "rise of the tension": {
+   "value": 454.76036065523294,
+   "unit": "N",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "largest pressure of the seam, tightened": {
+   "value": 65.26366911696473,
+   "unit": "MPa",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "displacement of the upper end": {
+   "value": 0.9168555055206116,
+   "unit": "mm",
+   "by": "this library",
+   "stage": "tightened and pulled",
+   "error": null
+  },
+  "cells, coarser": {
+   "value": 8710.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "coarser",
+   "error": null
+  },
+  "rise coarser": {
+   "value": 462.8296900048881,
+   "unit": "N",
+   "by": "this library",
+   "stage": "coarser",
+   "error": null
+  },
+  "amplitude that counts, coarser": {
+   "value": 176.73357867815767,
+   "unit": "MPa",
+   "by": "this library",
+   "stage": "coarser",
+   "error": null
+  },
+  "rise of the tension, loose": {
+   "value": 2359.8419052550016,
+   "unit": "N",
+   "by": "this library",
+   "stage": "tightened by feel",
+   "error": null
+  },
+  "plates touch, loose": {
+   "value": 0.33534990240794355,
+   "unit": "",
+   "by": "this library",
+   "stage": "tightened by feel",
+   "error": null
+  },
+  "calculix displacement": {
+   "value": 0.06549440019978349,
+   "unit": "",
+   "by": "another program",
+   "stage": "CalculiX",
+   "error": null
+  },
+  "tension tightened in CalculiX": {
+   "value": 28138.966333063003,
+   "unit": "N",
+   "by": "another program",
+   "stage": "CalculiX",
+   "error": null
+  },
+  "tension pulled in CalculiX": {
+   "value": 28656.182049559997,
+   "unit": "N",
+   "by": "another program",
+   "stage": "CalculiX",
+   "error": null
+  },
+  "life of the angle": {
+   "value": 9244499.444612818,
+   "unit": "cycles",
+   "by": "this library",
+   "stage": "fatigue",
+   "error": null
+  },
+  "damage of the angle": {
+   "value": 1.0817243334713429e-07,
+   "unit": "",
+   "by": "this library",
+   "stage": "fatigue",
+   "error": null
+  },
+  "amplitude in the angle": {
+   "value": 178.41853525780905,
+   "unit": "MPa",
+   "by": "this library",
+   "stage": "fatigue",
+   "error": null
+  },
+  "mean stress in the angle": {
+   "value": -179.45014902412098,
+   "unit": "MPa",
+   "by": "this library",
+   "stage": "fatigue",
+   "error": null
+  },
+  "amplitude that counts": {
+   "value": 178.41853525780903,
+   "unit": "MPa",
+   "by": "this library",
+   "stage": "fatigue",
+   "error": null
+  },
+  "amplitude by hand": {
+   "value": 178.41853525780905,
+   "unit": "MPa",
+   "by": "closed form",
+   "stage": "fatigue",
+   "error": null
+  },
+  "stress range in the thread": {
+   "value": 29.094310527393418,
+   "unit": "MPa",
+   "by": "this library",
+   "stage": "fatigue",
+   "error": null
+  },
+  "life of the bolt": {
+   "value": 10151162.949461913,
+   "unit": "cycles",
+   "by": "this library",
+   "stage": "fatigue",
+   "error": null
+  },
+  "stress range in the thread, loose": {
+   "value": 121.42216119080857,
+   "unit": "MPa",
+   "by": "this library",
+   "stage": "fatigue",
+   "error": null
+  },
+  "life of the bolt, loose": {
+   "value": 139651.66979226394,
+   "unit": "cycles",
+   "by": "this library",
+   "stage": "fatigue",
+   "error": null
+  },
+  "range loose over tight": {
+   "value": 4.1733988188682085,
+   "unit": "",
+   "by": "this library",
+   "stage": "fatigue",
+   "error": null
+  }
+ },
+ "stages": [
+  {
+   "stage": "assembly, drawn by FreeCAD",
+   "seconds": 1.4,
+   "left out": ""
+  },
+  {
+   "stage": "faces that touch, and bolts",
+   "seconds": 0.6,
+   "left out": ""
+  },
+  {
+   "stage": "tightened and pulled",
+   "seconds": 507.7,
+   "left out": ""
+  },
+  {
+   "stage": "coarser",
+   "seconds": 226.7,
+   "left out": ""
+  },
+  {
+   "stage": "tightened by feel",
+   "seconds": 245.7,
+   "left out": ""
+  },
+  {
+   "stage": "CalculiX",
+   "seconds": 1095.6,
+   "left out": ""
+  },
+  {
+   "stage": "fatigue",
+   "seconds": 2.1,
+   "left out": ""
+  }
+ ],
+ "assumed": [
+  "Head, shank and nut are one piece; threads and washers are left out.",
+  "Friction is Coulomb's with one number on all faces.",
+  "The curve of the angle is estimated from its tensile strength, the class of the thread is that of a standard; both are from memory and stand for no measured part.",
+  "Small rotations; the faces keep the partners that they have on the drawing."
+ ],
+ "open": [
+  "Loosening, embedding, scatter of the preload by a torque, corrosion.",
+  "The shank does not reach the hole at this load; if it did, that contact would have to be named, too (the model says so).",
+  "Nothing here was measured on a joint."
+ ],
+ "verdict": "FAIL",
+ "files": {
+  "joint.FCStd": "a66a624dc2b9f542",
+  "joint.step": "130f5ed60184d885"
+ },
+ "kept": {
+  "candidates": [
+   "plane on plane: 'joint/angle' face 2, 'joint/bolt' face 1, gap 0 mm over 131.9 mm2; may be: bonded, welded, bolted, sliding, spring in between",
+   "plane on plane: 'joint/angle' face 2, 'joint/second' face 1, gap 0 mm over 131.9 mm2; may be: bonded, welded, bolted, sliding, spring in between",
+   "plane on plane: 'joint/base' face 2, 'joint/angle' face 9, gap 0 mm over 4010 mm2; may be: bonded, welded, bolted, sliding, spring in between",
+   "plane on plane: 'joint/base' face 4, 'joint/bolt' face 2, gap 0 mm over 131.9 mm2; may be: bonded, welded, bolted, sliding, spring in between",
+   "plane on plane: 'joint/base' face 4, 'joint/second' face 2, gap 0 mm over 131.9 mm2; may be: bonded, welded, bolted, sliding, spring in between",
+   "shaft in bore: 'joint/angle' face 8, 'joint/bolt' face 0, gap 0.5 mm over 414.7 mm2; may be: hinge, bearing, bolt in its hole, sliding, adhesive",
+   "shaft in bore: 'joint/angle' face 7, 'joint/second' face 0, gap 0.5 mm over 414.7 mm2; may be: hinge, bearing, bolt in its hole, sliding, adhesive",
+   "shaft in bore: 'joint/base' face 6, 'joint/bolt' face 0, gap 0.5 mm over 483.8 mm2; may be: hinge, bearing, bolt in its hole, sliding, adhesive",
+   "shaft in bore: 'joint/base' face 7, 'joint/second' face 0, gap 0.5 mm over 483.8 mm2; may be: hinge, bearing, bolt in its hole, sliding, adhesive"
+  ],
+  "left out": [
+   "not decided, the parts do not feel each other here: shaft in bore: 'joint/angle' face 8, 'joint/bolt' face 0, gap 0.5 mm over 414.7 mm2; may be: hinge, bearing, bolt in its hole, sliding, adhesive",
+   "not decided, the parts do not feel each other here: shaft in bore: 'joint/angle' face 7, 'joint/second' face 0, gap 0.5 mm over 414.7 mm2; may be: hinge, bearing, bolt in its hole, sliding, adhesive",
+   "not decided, the parts do not feel each other here: shaft in bore: 'joint/base' face 6, 'joint/bolt' face 0, gap 0.5 mm over 483.8 mm2; may be: hinge, bearing, bolt in its hole, sliding, adhesive",
+   "not decided, the parts do not feel each other here: shaft in bore: 'joint/base' face 7, 'joint/second' face 0, gap 0.5 mm over 483.8 mm2; may be: hinge, bearing, bolt in its hole, sliding, adhesive"
+  ],
+  "place in the angle": [
+   18.73704671219354,
+   0.7291664206845496,
+   12.13442679759098
+  ]
+ },
+ "machine": {
+  "cores": 2,
+  "threads": "2"
+ }
+}
