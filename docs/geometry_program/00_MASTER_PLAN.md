@@ -1184,7 +1184,7 @@ Records: [GP_G15b_faster](../foundations/prereg/GP_G15b_faster.md). Code: `cad/f
 
 **Criterion.** Every task that is called verified has evidence of level 2 or higher; no measured data are claimed that are not there.
 
-**Found.** Every task names its tests by the six levels of the programme; `validation_matrix.json` and the table of page 17 are worked out from that by a test, which refuses a verified engineering task without evidence of level 2 or higher. 15 entries stand at level 4 (another solver) and 14 at level 5 (a whole chain on a realistic part). Level 6 is empty: no measured data are at hand, and none are claimed. 34 checks that missed their limits stay as strict expected failures.
+**Found.** Every task names its tests by the six levels of the programme; `validation_matrix.json` and the table of page 17 are worked out from that by a test, which refuses a verified engineering task without evidence of level 2 or higher. 15 entries stand at level 4 (another solver) and 14 at level 5 (a whole chain on a realistic part). Level 6 is empty: no measured data are at hand, and none are claimed. 35 checks that missed their limits stay as strict expected failures.
 
 **Missed or missing.**
 
@@ -1197,11 +1197,11 @@ Records: [GP_G0_audit](../foundations/prereg/GP_G0_audit.md). Code: none. Tests:
 
 | Planned | Implemented | Independently verified | Partly | Not reached | Registered checks that were missed | Other limits | Needed by |
 |---:|---:|---:|---:|---:|---:|---:|:---|
-| 8 | 8 | 8 | 0 | 0 | 1 | 16 | nothing |
+| 8 | 8 | 8 | 0 | 0 | 2 | 16 | nothing |
 
 **Came to light on the way.** The demonstrators found more in the library than its tests had: bolts that held a part far outside of their bosses, with all programs in agreement (D7); a study of dimensions that ended before its optimum (D1); a stress smoothed over cells as large as a radius (D1); bearings beside the middle of their journals (D6); a long box whose middle surface came out in pieces (D2); a search that zigzagged where two buckling modes change places (D4); cells that Netgen had folded at small radii (D1).
 
-**Registered checks that were missed** (why: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_gd3_target[d3_bolted_assembly-C11]` in [GP_G17_demonstrators](../foundations/prereg/GP_G17_demonstrators.md).
+**Registered checks that were missed** (why: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_gd3_target[d3_bolted_assembly-C11]` in [GP_G17_demonstrators](../foundations/prereg/GP_G17_demonstrators.md), `test_gd5_as_many_rounds_of_the_search[d1_satellite_bracket]` in [GP_G17_demonstrators](../foundations/prereg/GP_G17_demonstrators.md).
 
 ### G17.1 Satellite equipment bracket
 

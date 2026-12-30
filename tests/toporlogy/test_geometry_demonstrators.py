@@ -26,6 +26,9 @@ SEARCH = {**dict.fromkeys(("d1_satellite_bracket", "d2_composite_wing", "d4_stif
           "d5_quiet_sandwich": "three thicknesses", "d7_topology": "densities", "d8_robust_clip": "the lightest clip, without and with tolerances"}
 """The first stage of each that searches. What this stage and the later ones say comes out of a search: the last digit of a dimension gives
 another mesh, so the registration allows 5 % there; the numbers before are held to 1e-3."""
+COUNTS = ("rounds", "turns", "parts that FreeCAD drew", "panels that were drawn", "designs that were looked at")
+"""How long a search took; a check of its own, since they say nothing about the part."""
+OTHER_WAY = {"d1_satellite_bracket": "in another process the search for the bracket ends after 7 rounds and not after 8, at the same part"}
 
 
 def kept(name: str, size: str) -> dict[str, Any]:
@@ -76,37 +79,62 @@ def test_gd4_the_cad_files_are_those_of_the_report(name: str) -> None:
         assert file_digest(p) == r["files"][f.partition("__")[2]], f
 
 
-@pytest.mark.slow
-@pytest.mark.cad
-@pytest.mark.timeout(3600)
-@pytest.mark.parametrize("name", NAMES)
-def test_gd5_the_reduced_size_again(name: str, tmp_path: Path) -> None:
+RUN: dict[str, tuple[dict[str, Any], dict[str, Any]]] = {}
+
+
+def again(name: str, folder: Path) -> tuple[dict[str, Any], dict[str, Any], dict[str, float]]:
+    """(the report that is kept, the report of the reduced size run now, how far each number is off); run once for all tests."""
     from toporlogy.cad.freecad import NoFreeCad, find_freecad
     try:
         find_freecad()
     except NoFreeCad as e:
         pytest.skip(f"the drawings need FreeCAD: {e}")
     before = kept(name, "reduced")
-    script = runpy.run_path(str(HERE / f"{name}.py"))
-    d = cad_common.CadDemonstrator(name, True, tmp_path)
-    script["run"](d)
-    r = d.report()
-    small = {t["value"] for t in d.frozen["targets"] if isinstance(t.get("upper"), float) and t["upper"] <= 0.01}
-    stages = [s["stage"] for s in before["stages"]]
-    after = stages[stages.index(SEARCH[name]):] if name in SEARCH else []
-    missed, most = [], {False: (0.0, ""), True: (0.0, "")}
+    if name not in RUN:
+        script = runpy.run_path(str(HERE / f"{name}.py"))
+        d = cad_common.CadDemonstrator(name, True, folder)
+        script["run"](d)
+        RUN[name] = d.frozen, d.report()
+    frozen, r = RUN[name]
+    small = {t["value"] for t in frozen["targets"] if isinstance(t.get("upper"), float) and t["upper"] <= 0.01}
+    off = {}
     for k, v in before["values"].items():
         if k in small:                                                 # an error is no number to compare; its verdict is, below
             continue
         if k not in r["values"]:
             assert any(s["left out"] for s in r["stages"]), k                                       # a program that is not here
             continue
-        a, b, late = v["value"], r["values"][k]["value"], v["stage"] in after
-        off = abs(a - b) / max(abs(a), abs(b), 1e-6)
-        most[late] = max(most[late], (off, k))
-        if off > (0.05 if late else 1e-3):
-            missed.append(f"{k}: {a:.6g}, here {b:.6g}")
+        a, b = v["value"], r["values"][k]["value"]
+        off[k] = abs(a - b) / max(abs(a), abs(b), 1e-6)
+    return before, r, off
+
+
+@pytest.mark.slow
+@pytest.mark.cad
+@pytest.mark.timeout(3600)
+@pytest.mark.parametrize("name", NAMES)
+def test_gd5_the_reduced_size_again(name: str, tmp_path: Path) -> None:
+    before, r, off = again(name, tmp_path)
+    stages = [s["stage"] for s in before["stages"]]
+    after = stages[stages.index(SEARCH[name]):] if name in SEARCH else []
+    late = {k: v for k, v in off.items() if before["values"][k]["stage"] in after and k not in COUNTS}
+    early = {k: v for k, v in off.items() if before["values"][k]["stage"] not in after}
+    missed = [f"{k}: {before['values'][k]['value']:.6g}, here {r['values'][k]['value']:.6g}"
+              for most, group in ((1e-3, early), (0.05, late)) for k, v in group.items() if v > most]
     verdicts = {t["id"]: t["verdict"] for t in before["targets"]}
     missed += [f"{t['id']} {verdicts[t['id']]}, here {t['verdict']}" for t in r["targets"] if t["verdict"] not in (verdicts[t["id"]], "NOT VERIFIED")]
-    print("GD5", name, "largest differences: before a search", most[False], "after it", most[True], "missed", missed)
+    for what, group in (("before a search", early), ("out of a search", late)):
+        print("GD5", name, what, len(group), "numbers, at most", max(((v, k) for k, v in group.items()), default=None))
     assert not missed, missed[:5]
+
+
+@pytest.mark.slow
+@pytest.mark.cad
+@pytest.mark.timeout(3600)
+@pytest.mark.parametrize("name", [pytest.param(n, marks=[pytest.mark.rounding_level, pytest.mark.xfail(strict=True, reason=f"GP_G17 GD5: {OTHER_WAY[n]}")])
+                                  if n in OTHER_WAY else n for n in NAMES if set(COUNTS) & set(kept(n, "reduced")["values"])])
+def test_gd5_as_many_rounds_of_the_search(name: str, tmp_path: Path) -> None:
+    before, r, off = again(name, tmp_path)
+    counts = {k: (before["values"][k]["value"], r["values"][k]["value"], off[k]) for k in COUNTS if k in off}
+    print("GD5", name, "rounds", counts)
+    assert max(v for _, _, v in counts.values()) <= 0.05, counts

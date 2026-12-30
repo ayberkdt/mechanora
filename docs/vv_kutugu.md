@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Bir xfail ancak karşılaştırmasında ya da işaretinde adı yazılı istisnayla kalabilir: başka nedenle bozulan test kayıtlı bir kaçan sınır değil, kalmış bir testtir. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 311 strict xfail (53 tanesi yavaş pakette), 119 atlama noktası.
+Toplam 312 strict xfail (54 tanesi yavaş pakette), 119 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -320,6 +320,7 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_reshape.py::test_mj2_what_patches_cost[stool]` | pre-registered check failed | workflow.rebuild, workflow.reshape | GP_G10d MJ2: tabure, alanının üçgenlerinden %4.4 daha rijit (iki yönde %4 kayıtlı); 2 mm yamalara göre fark %-0.2 | medium | Yok: yama boyu ile en ince kesitin oranı sonucu belirliyor; kayıtta ve sayfa 12'de yazılı | docs/foundations/prereg/GP_G10d_judged_by_mechanics.md | — |
 | `test_part_study.py::test_ps9_the_derivatives_promise_little_more[E]` | pre-registered check failed | workflow.part_study | GP_G11c PS9: E probleminde on turun sonunda türevler hâlâ %1.1 hafifleme öneriyor (sınır %1) | low | Daha çok tur; kayıtta tur sayısı on olarak yazılı | docs/foundations/prereg/GP_G11c_parts_by_dimensions.md | — |
 | `test_geometry_demonstrators.py::test_gd3_target[d3_bolted_assembly-C11]` | pre-registered check failed | examples/geometry_program/demos | GP_G17 C11: cıvatalar yalnız sıkılmışken CalculiX ile en büyük yer değiştirme farkı %6,5 (sınır %3); somun altındaki delik kenarında 19 068 düğümün dördünde 3,2 µm. Çekme altında %0,4. Fark hücre küçüldükçe azalıyor | medium | Yok: hedef koşudan önce yazıldı; kayıtta ve sayfa 18'de açıklandı | docs/foundations/prereg/GP_G17_demonstrators.md | — |
+| `test_geometry_demonstrators.py::test_gd5_as_many_rounds_of_the_search[d1_satellite_bracket]` | pre-registered check failed | examples/geometry_program/demos | GP_G17 GD5: braketin araması testin sürecinde 8 yerine 7 turda bitiyor (sınır %5). Bulunan parça aynı: aramadan çıkan öteki sayılar sınırın içinde | low | Yok: son basamaktaki fark başka bir ağ veriyor, tur sayısı ona bağlı; parçanın sayıları ayrı testte tutuluyor | docs/foundations/prereg/GP_G17_demonstrators.md | evet |
 | `test_faster_geometry.py::test_tp5_measured_from_outside` | pre-registered check failed | execution.part_times | GP_G15a TP5: en kısa iki parçada (8 ve 9 s) işlemci süresi saatin 0,82 ve 0,84'ü; sınır 0,85. Öteki 22 parçada 0,88–0,99 | low | Yok: kısa parçalarda başlangıçtaki disk beklemesi ağır basıyor | docs/foundations/prereg/GP_G15a_times.md | — |
 
 ## 2. Atlama noktaları

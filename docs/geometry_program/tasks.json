@@ -2809,7 +2809,7 @@
     "test_geometry_program.py"
    ],
    "claims": [],
-   "result": "Every task names its tests by the six levels of the programme; `validation_matrix.json` and the table of page 17 are worked out from that by a test, which refuses a verified engineering task without evidence of level 2 or higher. 15 entries stand at level 4 (another solver) and 14 at level 5 (a whole chain on a realistic part). Level 6 is empty: no measured data are at hand, and none are claimed. 34 checks that missed their limits stay as strict expected failures.",
+   "result": "Every task names its tests by the six levels of the programme; `validation_matrix.json` and the table of page 17 are worked out from that by a test, which refuses a verified engineering task without evidence of level 2 or higher. 15 entries stand at level 4 (another solver) and 14 at level 5 (a whole chain on a realistic part). Level 6 is empty: no measured data are at hand, and none are claimed. 35 checks that missed their limits stay as strict expected failures.",
    "limits": [
     "No experiment: nothing in this programme is validated",
     "Most evidence of level 2 comes from two versions of one kernel"
