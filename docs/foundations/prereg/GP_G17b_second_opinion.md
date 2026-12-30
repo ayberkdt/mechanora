@@ -46,3 +46,5 @@ First run `docs/olcumler/GP_G17b_ilk_kosu.txt`, second run after the additions o
 ## Added later: the two kernels in a run of the whole suite
 
 30 December 2026. The tests had been run file by file. In one process for all of them, as the server runs them, `test_rubber.py` imports NGSolve while it is collected, so that Netgen's OpenCASCADE came first: our kernel would have refused its work in every test of the exact geometry, and the process crashed at its end (exit code 139 where 0 stands now). The server's results cannot be seen from here; this was found by collecting the whole suite. `conftest.py` now loads our kernel before the first import of either program, `test_the_suite_loads_our_kernel_first` holds that, and the ledger's test asks for a clean end of the collection.
+
+The command of the server's job for the exact geometry was run here afterwards as it stands there, all of its tests in one process and without FreeCAD: 439 passed, 34 skipped (FreeCAD), 4 expected failures, 1 failed, in 21.5 minutes with 3.4 GB at most. The failed one (PS7) belonged to a state of `part_study` between two commits and passes since.
