@@ -22,11 +22,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LIMIT = 300.0
 ONE = """
-import json, sys, warnings
+import json, os, sys, warnings
 warnings.filterwarnings("ignore")
 from toporlogy.execution.part_times import part_times
 r = part_times(sys.argv[1], float(sys.argv[2]), tell=lambda k, v: print("@@" + json.dumps([k, v]), flush=True))
-print("##" + json.dumps({k: v for k, v in r.items() if k != "stages"}), flush=True)
+print("##" + json.dumps({**{k: v for k, v in r.items() if k != "stages"}, "processor seconds": sum(os.times()[:4])}), flush=True)
 """
 
 

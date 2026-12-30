@@ -21,6 +21,13 @@ Two parts looked at while the stages were written: on the end stop (19 faces, 28
 | TP3 | parts that end by the limit of time or memory | named | |
 | TP4 | the same parts two at a time, each in a process of its own: time for all of them over that of one after the other, numbers | reported; the numbers equal | the parts of an assembly can be worked on beside each other; two cores are here |
 
+**Added on 30 December 2026, before the first run that counts:**
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| TP5 | every part that came to its end: seconds of its process, measured from outside, less the sum of its stages; seconds that the operating system charges to the process, over those of the clock | 0.5 to 10 s; 0.85 to 1.1 | start and imports belong to no stage; one thread with the machine to itself is charged what the clock shows |
+| TP6 | the way back: five finished densities to one valid solid each, alone, one thread (`python tests/toporlogy/_rebuild_cases.py --times`) | table with voxels, patches, faces, seconds, memory; as many faces as in the first run of GP_G10c | the programme asks for the time of the reconstruction |
+
 ## Falsifiers
 
 A number that changes.

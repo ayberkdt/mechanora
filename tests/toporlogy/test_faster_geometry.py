@@ -181,6 +181,23 @@ def test_tp4_two_parts_at_a_time() -> None:
     assert two["together"] == 2 and two["parts"] >= 15 and not two["other numbers"] and not two["ended early"]
 
 
+def test_tp5_measured_from_outside() -> None:
+    left, share = [], []
+    for r in _times("times_after.json").values():
+        if r["why"] is None:
+            left.append(r["seconds"] - sum(v["seconds"] for v in r["stages"].values() if "seconds" in v))
+            share.append(r["processor seconds"] / r["seconds"])
+    print("TP5 start and imports", min(left), max(left), "s; charged over clock", min(share), max(share))
+    assert len(left) >= 15 and min(left) >= 0.5 and max(left) <= 10.0 and min(share) >= 0.85 and max(share) <= 1.1
+
+
+def test_tp6_the_way_back() -> None:
+    r = _times("times_rebuilding.json")
+    print("TP6", {n: (q["voxels"], q["patches"], q["faces"], {k: round(v, 1) for k, v in q["seconds"].items()}, round(q["memory"] / 1e9, 2)) for n, q in r.items()})
+    assert {n: q["faces"] for n, q in r.items()} == {"cantilever": 560, "bridge": 757, "bracket": 945, "stool": 860, "crank": 477}
+    assert all(q["machine"]["torch_threads"] == 1 and min(q["seconds"].values()) > 0.0 for q in r.values())
+
+
 @cad_test
 def test_tp_one_part(tmp_path: Path) -> None:
     here("gmsh")

@@ -1,5 +1,6 @@
 """The measurements of GP_G10d (about an hour): ``python tests/toporlogy/_rebuild_cases.py [names]`` writes
-``docs/olcumler/GP_G10d_tasarimlar.json``; with the name "bracket in its bosses" (half an hour) the numbers of MJ7."""
+``docs/olcumler/GP_G10d_tasarimlar.json``; with the name "bracket in its bosses" (half an hour) the numbers of MJ7; with
+``--times`` how long the way from a density to a solid takes (``docs/geometry_program/times_rebuilding.json``)."""
 from __future__ import annotations
 
 import ctypes
@@ -27,6 +28,7 @@ from toporlogy.workflow.reshape import ALL, Duty, _calculated, _meshed, correcte
 STORE = Path(__file__).resolve().parents[2] / "docs" / "olcumler" / "GP_G10d_tasarimlar.json"
 STEEL = Elastic(E=210e3, nu=0.3, rho=7.85e-9)
 AGAIN = STORE.with_name("GP_G10d_braket_mesnedi.json")
+TIMES = STORE.parents[1] / "geometry_program" / "times_rebuilding.json"
 WORK = STORE.parents[2] / "runs" / "rebuild"
 SIZE, CELLS = 3.0, 2.5
 
@@ -162,7 +164,30 @@ def bracket_again() -> dict[str, Any]:
     return out
 
 
+def timed(name: str) -> dict[str, Any]:
+    """Seconds and memory from a finished density to one valid solid, in a process of its own."""
+    import resource
+
+    from toporlogy.execution.record import environment
+    t = [time.time()]
+    r = finished(name)
+    t.append(time.time())
+    made = rebuild(r, SIZE)
+    t.append(time.time())
+    return {"faces": len(made.part.faces), "patches": made.report["patches"], "voxels": int(np.prod(r.grid.shape)),
+            "seconds": {"finished density": t[1] - t[0], "solid": t[2] - t[1]}, "memory": 1024 * resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+            "machine": environment()}
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--times"]:
+        rows = {}
+        for n in NAMES:
+            with ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn")) as alone:
+                rows[n] = alone.submit(timed, n).result()
+            print(n, rows[n], flush=True)
+        TIMES.write_text(json.dumps(rows, indent=1) + "\n")
+        sys.exit()
     if sys.argv[1:] == [BOSSES]:
         AGAIN.write_text(json.dumps(bracket_again(), indent=1, sort_keys=True) + "\n")
         sys.exit()
