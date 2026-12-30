@@ -277,18 +277,21 @@ def _fit(P: sp.csr_matrix, X: np.ndarray, s: np.ndarray, centre: np.ndarray, e: 
     row = np.repeat(np.arange(n), np.diff(P.indptr))
     r = X[P.indices] - centre[row][:, None]                                           # (pairs, points, dim)
     d = np.linalg.norm(r, axis=2)
-    h = np.maximum(np.maximum.reduceat(d.max(axis=1), P.indptr[:-1]), 1e-300)
+    h = np.zeros(n)
+    np.maximum.at(h, row, d.max(axis=1))
+    h = np.maximum(h, 1e-300)
     # axes in which the points spread equally in all directions: one layer of cells is a long, thin patch
     count = np.bincount(row, minlength=n) * nq
-    first = P.indptr[:-1]                                                             # every patch has a cell at least
-    C = np.add.reduceat(np.einsum("pqi,pqj->pij", r, r), first)
+    C = np.zeros((n, r.shape[2], r.shape[2]))
+    np.add.at(C, row, np.einsum("pqi,pqj->pij", r, r))
     lam, Q = np.linalg.eigh(C / np.maximum(count, 1)[:, None, None])
     lam = np.maximum(lam, 1e-8 * np.maximum(lam[:, -1:], 1e-300))
     T = Q / (2.0 * np.sqrt(lam))[:, None, :]
     M = _monomials(np.einsum("pqi,pij->pqj", r, T[row]), e)
     W = M * np.exp(-(near * d / h[row][:, None]) ** 2)[..., None]
-    A = np.add.reduceat(np.einsum("pqa,pqb->pab", W, M), first)
-    b = np.add.reduceat(np.einsum("pqa,pqk->pak", W, s[P.indices]), first)
+    A, b = np.zeros((n, len(e), len(e))), np.zeros((n, len(e), s.shape[2]))
+    np.add.at(A, row, np.einsum("pqa,pqb->pab", W, M))
+    np.add.at(b, row, np.einsum("pqa,pqk->pak", W, s[P.indices]))
     w = np.linalg.eigvalsh(A)
     good = (count >= len(e) + (len(e) > 1)) & (w[:, 0] > 1e-5 * w[:, -1])
     c = np.zeros_like(b)

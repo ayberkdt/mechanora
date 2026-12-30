@@ -175,6 +175,12 @@ def test_tp1_tp2_the_table_of_times() -> None:
     assert same > 300
 
 
+def test_tp4_two_parts_at_a_time() -> None:
+    two = _times("times_together.json")
+    print("TP4", two)
+    assert two["together"] == 2 and two["parts"] >= 15 and not two["other numbers"] and not two["ended early"]
+
+
 @cad_test
 def test_tp_one_part(tmp_path: Path) -> None:
     here("gmsh")

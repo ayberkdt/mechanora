@@ -19,6 +19,7 @@ Two parts looked at while the stages were written: on the end stop (19 faces, 28
 | TP1 | 24 parts, both states of the library (before: `0fa92c7`; after GP_G15b), 6000 cells asked for, 300 s for a part | table with machine, versions, threads, sizes; for every stage the sum, the share, the exponent with its scatter | the accept of G15.1 |
 | TP2 | numbers that a stage gives (findings, features, walls, pairs, removed features, cells, unknowns, largest stress), before and after | equal; the stress to 1e-9 | the accept of G15.2 |
 | TP3 | parts that end by the limit of time or memory | named | |
+| TP4 | the same parts two at a time, each in a process of its own: time for all of them over that of one after the other, numbers | reported; the numbers equal | the parts of an assembly can be worked on beside each other; two cores are here |
 
 ## Falsifiers
 
