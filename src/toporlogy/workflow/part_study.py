@@ -408,6 +408,7 @@ class PartStudy:
                 values, said, mass = self.step(base, now, {n: share * r for n, r in range_.items()}, inner, tight)
                 if self.way != "gcmma" and now.worst <= 1.0 + slack and mass > now.mass * (1.0 - 0.25 * enough):
                     why = "the mass does not change any more" if share >= 0.25 * trust else "no step helps any more"
+                    k -= 1                                                              # nothing was drawn
                     break
                 trial = self.design.make(values)
                 seen = self.judge(trial.part(), around=now.around) if trial.ok else None

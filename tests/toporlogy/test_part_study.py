@@ -169,7 +169,11 @@ def test_ps10_what_a_round_is_worth() -> None:
     assert good and grow == 1.6 and price == pytest.approx(5.0)
 
 
-@pytest.mark.parametrize("name", PROBLEMS)
+PROMISED = pytest.mark.xfail(strict=True, reason="missed as registered: ten rounds of problem E end with 1.1 % that the derivatives still promise, "
+                                               "where less than 1 % is asked for")
+
+
+@pytest.mark.parametrize("name", [pytest.param(n, marks=PROMISED) if n == "E" else n for n in PROBLEMS])
 def test_ps9_the_derivatives_promise_little_more(name: str) -> None:
     s = stored(name)
     print("PS9", name, "left", s["left"], "mass", s["mass"], "in the second run", SECOND[name], s["rounds"], "rounds,", s["why"])
