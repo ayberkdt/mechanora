@@ -1201,7 +1201,7 @@ Records: [GP_G0_audit](../foundations/prereg/GP_G0_audit.md). Code: none. Tests:
 
 **Came to light on the way.** The demonstrators found more in the library than its tests had: bolts that held a part far outside of their bosses, with all programs in agreement (D7); a study of dimensions that ended before its optimum (D1); a stress smoothed over cells as large as a radius (D1); bearings beside the middle of their journals (D6); a long box whose middle surface came out in pieces (D2); a search that zigzagged where two buckling modes change places (D4); cells that Netgen had folded at small radii (D1).
 
-**Registered checks that were missed** (why: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_gd3_target[d3_bolted_assembly-C11]` in [GP_G17_demonstrators](../foundations/prereg/GP_G17_demonstrators.md), `test_gd5_as_many_rounds_of_the_search[d1_satellite_bracket]` in [GP_G17_demonstrators](../foundations/prereg/GP_G17_demonstrators.md).
+**Registered checks that were missed** (why: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_gd3_target[d3_bolted_assembly-C11]` in [GP_G17_demonstrators](../foundations/prereg/GP_G17_demonstrators.md), `test_gd5_the_search_went_the_same_way[d1_satellite_bracket]` in [GP_G17_demonstrators](../foundations/prereg/GP_G17_demonstrators.md).
 
 ### G17.1 Satellite equipment bracket
 
