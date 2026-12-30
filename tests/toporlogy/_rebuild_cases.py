@@ -1,5 +1,5 @@
 """The measurements of GP_G10d (about an hour): ``python tests/toporlogy/_rebuild_cases.py [names]`` writes
-``docs/olcumler/GP_G10d_tasarimlar.json``."""
+``docs/olcumler/GP_G10d_tasarimlar.json``; with the name "bracket in its bosses" (half an hour) the numbers of MJ7."""
 from __future__ import annotations
 
 import ctypes
@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from _designs import DUTY, NAMES, finished
+from _designs import BOSSES, DUTY, NAMES, finished
 from _ngsolve_judge import by_others
 
 from toporlogy.cad.files import read_cad, write_cad
@@ -26,6 +26,7 @@ from toporlogy.workflow.reshape import ALL, Duty, _calculated, _meshed, correcte
 
 STORE = Path(__file__).resolve().parents[2] / "docs" / "olcumler" / "GP_G10d_tasarimlar.json"
 STEEL = Elastic(E=210e3, nu=0.3, rho=7.85e-9)
+AGAIN = STORE.with_name("GP_G10d_braket_mesnedi.json")
 WORK = STORE.parents[2] / "runs" / "rebuild"
 SIZE, CELLS = 3.0, 2.5
 
@@ -130,7 +131,41 @@ def both(name: str) -> dict[str, Any]:
     return out
 
 
+def least_possible(volume: float, reach: float, far: float, loads: list[tuple[float, float, float]]) -> float:
+    """No steel body of this volume that is held at x <= reach only has a lower compliance under the loads, spread evenly
+    around x = far: with the motion (b, a, c) (x - reach) beyond the support, (F . u)^2 <= C . integral(e : D : e)."""
+    G = STEEL.E / (2 * (1 + STEEL.nu))
+    M = STEEL.E * (1 - STEEL.nu) / ((1 + STEEL.nu) * (1 - 2 * STEEL.nu))
+    return sum((far - reach) ** 2 / volume * (f[0] ** 2 / M + (f[1] ** 2 + f[2] ** 2) / G) for f in loads)
+
+
+def bracket_again() -> dict[str, Any]:
+    """MJ7: the bracket with the supports that it was made for."""
+    r, d = finished(BOSSES), duty(BOSSES)
+    f = mechanics_of_field(r, d, 1.5, ())
+    print("field", f.total, f.volume, flush=True)
+    c = corrected(r, d, SIZE, CELLS, rounds=5, name="bracket", ask=(), tell=lambda *a: print(*a, flush=True))
+    out: dict[str, Any] = {"field": f.summary(), "history": c.history}
+    del f
+    fine = rebuild(r, 2.0, volume=c.first.volume, name="bracket")
+    p = mechanics_of(fine, d, CELLS, ())
+    out["patches"] = {"2.0": {"size": fine.size, "patches": fine.report["patches"], "total": p.total, "volume": p.volume}}
+    del p, fine
+    for key, made, m in (("without", c.first, c.mechanics[0]), ("with", c.best, c.mechanics[1])):
+        out[key] = {**look(made, d), "here": {"compliance": m.compliance, "total": m.total, "volume": m.volume}}
+    out["least"] = least_possible(c.first.volume, 6.0, 48.0, [v for q in d.cases.values() for _, v in q])
+    first, best = c.first, c.best
+    del c, m, made
+    for key, made in (("without", first), ("with", best)):
+        out[key]["others"] = second(made, d)
+        print(key, out[key]["here"], out[key]["others"], flush=True)
+    return out
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == [BOSSES]:
+        AGAIN.write_text(json.dumps(bracket_again(), indent=1, sort_keys=True) + "\n")
+        sys.exit()
     for n in sys.argv[1:] or NAMES:
         found = both(n)
         got = json.loads(STORE.read_text()) if STORE.is_file() else {}

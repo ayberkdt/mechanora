@@ -10,7 +10,7 @@ import pytest
 
 from _cad_samples import cad_test, here
 from _designs import DUTY, NAMES, finished
-from _rebuild_cases import CELLS, SIZE, STORE, duty, second
+from _rebuild_cases import AGAIN, CELLS, SIZE, STORE, duty, second
 from toporlogy.workflow.reshape import Duty, _Motion, corrected, mechanics_of
 
 
@@ -96,6 +96,24 @@ def test_mj6_cost_in_patches(name: str) -> None:
         print("MJ6", name, k, p[k]["patches"], "patches", p[k]["faces"], "faces, loss", loss)
         assert abs(loss) < 0.02
     assert p["4.0"]["patches"] < p["3.0"]["patches"] < p["2.0"]["patches"]
+
+
+def test_mj7_the_bracket_held_in_its_bosses() -> None:
+    """After the first run: the bracket of MJ2 to MJ6 is held along the whole of its holes, which it was not made for."""
+    s: dict[str, Any] = json.loads(AGAIN.read_text())
+    a, b, p, f = s["without"], s["with"], s["patches"]["2.0"], s["field"]
+    fine = a["here"]["total"] * a["here"]["volume"] / (p["total"] * p["volume"]) - 1.0
+    field = a["here"]["total"] * a["here"]["volume"] / (f["total"] * f["volume"]) - 1.0
+    ours = b["here"]["total"] / a["here"]["total"]
+    theirs = sum(b["others"]["compliance"].values()) / sum(a["others"]["compliance"].values())
+    print("MJ7 against patches of 2 mm", fine, "against the triangles", field, "corrected here", ours, "by the others", theirs, "over the least", b["here"]["total"] / s["least"])
+    for q in (a, b):
+        assert q["regions"]["bolt 1"]["area"] == pytest.approx(2 * np.pi * 3 * 6, rel=1e-9)
+        for c, v in q["here"]["compliance"].items():
+            assert abs(v / q["others"]["compliance"][c] - 1) < 0.01, (c, v, q["others"]["compliance"][c])
+    assert b["here"]["total"] > s["least"]
+    assert ours <= 0.99 and theirs <= 0.99 and abs(b["here"]["volume"] / a["here"]["volume"] - 1) < 3e-3
+    assert abs(fine) < 0.02 and abs(field) < 0.04
 
 
 @cad_test

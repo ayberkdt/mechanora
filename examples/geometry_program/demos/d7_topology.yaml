@@ -1,11 +1,11 @@
-# Frozen before the first run (docs/foundations/prereg/GP_G17_demonstrators.md). Units: mm, N, s, t (1e3 kg).
+# Frozen before the first run of the full size; what was changed after reduced runs stands in docs/foundations/prereg/GP_G17_demonstrators.md. Units: mm, N, s, t (1e3 kg).
 title: "D7. Camera arm: from a block with three bolts and a bore to a CAD part that others calculate"
 part:
   voxels: [32, 16, 18]
   voxel: 2.0
-  bolts: [[8, 8], [24, 8], [16, 28]]                     # y, z of the three bolts on the wall x = 0
-  boss: {radius: 6.0, bolt: 3.0, depth: 3.0}
-  bore: {at: [56, 12], outer: 7.0, inner: 4.0}           # x, z; along y through the whole width
+  bolts: [[8, 6], [24, 6], [16, 30]]                     # y, z of the three bolts on the wall x = 0
+  boss: {radius: 6.0, bolt: 3.0, depth: 3.0, head: 4.5}  # half of its depth; in front of it stays free what heads and tools need
+  bore: {at: [56, 18], outer: 7.0, inner: 4.0}           # x, z; along y through the whole width
   aluminium: {E: 71.0e3, nu: 0.33, rho: 2.8e-9, yield: 460.0}
   cases: {down: [0, 0, -900], side: [250, 350, 0]}       # N at the bore
   share: 0.26                                            # of the block
@@ -28,8 +28,9 @@ targets:
   - {id: T11, what: "stress of the working loads that a thousandth of the volume exceeds, times the factor, over the yield stress", value: strength used, upper: 1.0, reason: "what the part has to have; single points at sharp corners of the bolts are not judged"}
   - {id: T12, what: "lowest frequency over the required one", value: frequency margin, lower: 1.0, reason: "what the part has to have"}
   - {id: T13, what: "compliance of a plain ribbed arm of the same mass over that of the final part", value: plain over final, lower: 1.3, reason: "otherwise optimization is not worth it"}
+  - {id: T14, what: "compliance of the final part over the least that any body of its volume can have which is held no further out than the bosses reach", value: over the least possible, lower: 1.0, reason: "a part that is stiffer than possible has a wrong support; the reduced runs with the first drawing had one"}
 assumed:
-  - "Linear material, small motions; bolts hold the walls of their holes completely; the camera is a load, not a mass."
+  - "Linear material, small motions; bolts hold the walls of their holes in the bosses completely; the camera is a load, not a mass."
   - "The part is printed: overhang and supports are measured, not limited."
 open:
   - "Fatigue of printed aluminium, surface finish, bolts as bodies with preload."

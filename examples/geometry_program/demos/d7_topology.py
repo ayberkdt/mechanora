@@ -26,13 +26,27 @@ from toporlogy.workflow.reshape import Duty, corrected, mechanics_of, mechanics_
 
 
 def roles(P: dict[str, Any]) -> list[Any]:
+    """Bosses with the holes of their bolts, the lug with its bore, and before every boss a round space for the head and
+    the tool. The hole ends inside of that space, so that its wall is there in the boss only."""
     b, q = P["boss"], P["bore"]
-    width = P["voxels"][1] * P["voxel"]
-    return [*(Keep(CylinderPrimitive((b["depth"], y, z), (1, 0, 0), b["radius"], 2 * b["depth"]), name=f"boss {i}")
-              for i, (y, z) in enumerate(P["bolts"], 1)),
+    long, width = P["voxels"][0] * P["voxel"], P["voxels"][1] * P["voxel"]
+    deep, room = 2 * b["depth"], long + 4.0 - 2 * b["depth"]
+    at = list(enumerate(P["bolts"], 1))
+    return [*(Keep(CylinderPrimitive((b["depth"], y, z), (1, 0, 0), b["radius"], deep), name=f"boss {i}") for i, (y, z) in at),
             Keep(CylinderPrimitive((q["at"][0], width / 2, q["at"][1]), (0, 1, 0), q["outer"], width - 8.0), name="lug"),
-            *(Cut(CylinderPrimitive((b["depth"], y, z), (1, 0, 0), b["bolt"]), name=f"bolt {i}") for i, (y, z) in enumerate(P["bolts"], 1)),
+            *(Cut(CylinderPrimitive((b["depth"], y, z), (1, 0, 0), b["bolt"], deep + 8.0), name=f"bolt {i}") for i, (y, z) in at),
+            *(Cut(CylinderPrimitive((deep + 0.5 * room, y, z), (1, 0, 0), b["head"], room), name=f"head {i}") for i, (y, z) in at),
             Cut(CylinderPrimitive((q["at"][0], width / 2, q["at"][1]), (0, 1, 0), q["inner"]), name="bore")]
+
+
+def least_possible(P: dict[str, Any], volume: float) -> float:
+    """No body of this volume that is held at x <= d only has a lower compliance (all cases together): for the motion
+    u = (b, a, c) (x - d) beyond d and nothing before it, (F . u)^2 <= C . integral(strain : D : strain), with the
+    best b, a and c. The loads lie evenly around the bore."""
+    a = P["aluminium"]
+    G, M = a["E"] / (2 * (1 + a["nu"])), a["E"] * (1 - a["nu"]) / ((1 + a["nu"]) * (1 - 2 * a["nu"]))
+    far = P["bore"]["at"][0] - 2 * P["boss"]["depth"]
+    return float(sum(far ** 2 * (f[0] ** 2 / M + (f[1] ** 2 + f[2] ** 2) / G) / volume for f in P["cases"].values()))
 
 
 def densities(P: dict[str, Any], own: list[Any], rounds: int) -> tuple[Domain, np.ndarray]:
@@ -59,8 +73,8 @@ def densities(P: dict[str, Any], own: list[Any], rounds: int) -> tuple[Domain, n
 
 
 def plain_arm(P: dict[str, Any], volume: float) -> CadPart:
-    """What somebody would draw by hand: a wall plate with the three holes, a web to the lug and a flange below it, with a web
-    as thick as the mass allows."""
+    """What somebody would draw by hand: a wall plate with the three holes, a web to the lug and a flange across it, with
+    a web as thick as the mass allows, and the same space for heads and tools."""
     K = occ()
     W, H = P["voxels"][1] * P["voxel"], P["voxels"][2] * P["voxel"]
     x, z = P["bore"]["at"]
@@ -77,10 +91,11 @@ def plain_arm(P: dict[str, Any], volume: float) -> CadPart:
             web.Add(K.gp_Pnt(float(q[0]), W / 2 - t / 2, float(q[1])))
         web.Close()
         s = K.BRepPrimAPI_MakePrism(K.BRepBuilderAPI_MakeFace(web.Wire()).Face(), K.gp_Vec(0, t, 0)).Shape()
-        for q in (box((0, 0, 0), (4, W, H)), box((0, W / 2 - 6, 1), (x, W / 2 + 6, 4)), rod((x, 4, z), (0, 1, 0), P["bore"]["outer"], W - 8)):
+        for q in (box((0, 0, 0), (4, W, H)), box((0, W / 2 - 6, z - 1.5), (x, W / 2 + 6, z + 1.5)), rod((x, 4, z), (0, 1, 0), P["bore"]["outer"], W - 8)):
             s = K.BRepAlgoAPI_Fuse(s, q).Shape()
         for y, zz in P["bolts"]:
             s = K.BRepAlgoAPI_Cut(s, rod((-1, y, zz), (1, 0, 0), P["boss"]["bolt"], 8)).Shape()
+            s = K.BRepAlgoAPI_Cut(s, rod((4, y, zz), (1, 0, 0), P["boss"]["head"], x + 10)).Shape()
         return cad_part(K.BRepAlgoAPI_Cut(s, rod((x, -1, z), (0, 1, 0), P["bore"]["inner"], W + 2)).Shape(), "plain arm")
     lo, hi = 0.5, W - 9.0
     for _ in range(25):
@@ -119,12 +134,14 @@ def run(d: CadDemonstrator) -> None:
         d.put("bodies", len(best.part.solids))
         d.put("errors", sum(f.level == "error" for f in examine(best.part)))
         d.put("faces", len(best.part.faces))
-        there = [best.regions[q] for q in (*duty.regions, *(f"boss {i} -x" for i in (1, 2, 3))) if q in best.regions]
+        there = [q for q in best.regions.values() if q.there]
+        d.put("exact faces", len(there))
         d.put("exact faces off", max(max(q.turn, q.shift, q.radius) for q in there), "mm")
     with d.stage("mechanics of the final part"):
         m = mechanics_of(best, duty, S["cells"], ("stress", "frequency"))
         d.put("mass", best.part.volume * a["rho"] * 1e6, "g")
         d.put("compliance", m.total, "N mm")
+        d.put("over the least possible", m.total / least_possible(P, best.part.volume))
         d.put("frequency", m.frequency or np.nan, "Hz")
         d.put("strength used", P["factor"] * max(m.stress.values()) / a["yield"])
         d.put("frequency margin", (m.frequency or np.nan) / P["lowest"])

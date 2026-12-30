@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -122,9 +122,27 @@ DUTY: dict[str, tuple[tuple[str, ...], dict[str, tuple[tuple[str, tuple[float, f
     "crank": (("shaft",), {"push": (("pad +z", (900.0, 0.0, -200.0)),), "lift": (("end +x", (0.0, 100.0, 300.0)),)})}
 
 
+BOSSES = "bracket in its bosses"
+
+
+def bracket_in_its_bosses() -> Design:
+    """The bracket once more, with the same densities. ``DUTY`` holds the walls of its holes as far as they go through the
+    part, nearly to the lug; it was made for bolts that hold it in the bosses, x < 6 (found at D7 after the first run of
+    GP_G10d). Here a hole is two roles, one behind the other, and only the first is held."""
+    q = next(d for d in designs() if d.name == "bracket")
+    roles = [r for r in q.roles if not (isinstance(r, Cut) and str(r.name).startswith("bolt"))]
+    for i, (y, z) in enumerate(((8, 8), (24, 8), (16, 26)), 1):
+        roles += [Cut(CylinderPrimitive((-2, y, z), (1, 0, 0), 3.0, 16.0), name=f"bolt {i}"),            # x from -10 to 6
+                  Cut(CylinderPrimitive((44, y, z), (1, 0, 0), 3.0, 80.0), name=f"way {i}")]             # from 4 on
+    return replace(q, name=BOSSES, roles=roles)
+
+
+DUTY[BOSSES] = DUTY["bracket"]
+
+
 def densities(name: str) -> np.ndarray:
     with np.load(STORE) as f:
-        return f[name].astype(float) / 255.0
+        return f["bracket" if name == BOSSES else name].astype(float) / 255.0
 
 
 NAMES = ("cantilever", "bridge", "bracket", "stool", "crank")
@@ -133,7 +151,7 @@ NAMES = ("cantilever", "bridge", "bracket", "stool", "crank")
 @lru_cache(maxsize=1)
 def finished(name: str) -> Any:
     """The design after :func:`toporlogy.post.finalize`, with its exact roles."""
-    q = next(d for d in designs() if d.name == name)
+    q = next(d for d in [*designs(), bracket_in_its_bosses()] if d.name == name)
     d = q.domain()
     return finalize(d, densities(name).reshape(d.shape), preserve=q.roles)
 

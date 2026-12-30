@@ -38,3 +38,15 @@ A correction that only this library's mesh can see. A corrected part whose bore 
 ## What the tests can show
 
 That these five reconstructions carry their loads as well as the designs they come from, or by how much they do not. Nothing about other designs, other objectives, or strength: a peak of the stress in a corner depends on the mesh.
+
+## After the first run: the bracket was held where it should not be
+
+30 December 2026. Demonstrator D7 is a camera arm drawn like the bracket here, and it came out 14 times stiffer than any body of its volume can be that is held at its wall. The reason holds for the bracket as well: the holes of its bolts are cylinders without an end, they go through the whole part, and `DUTY` holds the wall of a hole wherever there is material around it, nearly up to the lug. The densities were made for bolts that hold in the bosses only (x < 6). The least compliance under the two loads for a steel body of 15 739 mm³ that is held at x < 6 is 1.146 N mm (a shear field as the test motion); the table of the first run has 0.289 and 0.073.
+
+What the five designs show about surfaces, patches and two programs is not touched: both programs had the same supports, and the comparisons are between solids under one duty. But the bracket was judged under supports that it was not made for, and what was said about it has to be read so. The numbers stay as they are. A sixth calculation is added with the same densities and holes in two roles, one behind the other, of which only the one in the boss is held:
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| MJ7 | the bracket held in its bosses: compliance times volume with patches of 3 mm against patches of 2 mm, and against the triangles of its field; the correction by both programs; compliance over the least possible one | within 2 %; within 4 %; as MJ3; ≥ 1 | the limits of MJ2 and MJ3; no body is stiffer than possible |
+
+The limits were set before anything of it was calculated, except that one solid with patches of 4 mm was built to see that the kernel keeps the two roles apart (the held walls have 2π · 3 · 6 = 113.10 mm² each).
