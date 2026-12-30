@@ -28,6 +28,7 @@ What single tasks missed stands with them in the [master plan](00_MASTER_PLAN.md
 * The doubt about a simpler model was fitted to parts with one held end and no holes.
 * The largest stress at a sharp inner corner has no limit. Programs here say so where they notice it; a finer mesh is no answer there.
 * Assemblies keep the partners that their faces have on the drawing. Loosening, embedding, wear and corrosion are nowhere.
+* With one cell across the seat of a nut the pressure there is not resolved. The forces of the bolts agree with CalculiX within 0.7 %, single nodes on the rim of the hole are up to 3 µm apart (target C11 of D3, missed).
 * Tolerances are given distributions. No shop was asked for its own.
 
 ## Licences

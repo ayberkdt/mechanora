@@ -353,13 +353,15 @@ random dimensions, and every result knows the drawing it came from.
 
 | What was checked | Against | Result | Record |
 |:---|:---|:---|:---|
-| Volume, area, centre, inertia of 14 parts | closed forms; the kernel's own numbers | 1e-11; the kernel is wrong by up to 4e-3 on splines and says 1e-16 | [`GP_G1`](docs/foundations/prereg/GP_G1_geometry.md) |
+| Volume, area, centre, inertia of 14 parts | closed forms; the kernel's own numbers | 1e-11; the kernel is wrong by up to 4e-3 on splines, its adaptive rule by 1.5e-3 where it reports 1e-16 | [`GP_G1`](docs/foundations/prereg/GP_G1_geometry.md) |
 | 171 CAD files of others | their own text, read without a kernel | 169 arrive completely; 145 are sound, 118 became a mesh at once and 138 with smaller cells where it failed | [`04`](docs/geometry_program/04_CAD_INTEROPERABILITY.md), [`09`](docs/geometry_program/09_ADVANCED_MESHING.md) |
 | Faces of a FreeCAD drawing after 800 changes | the roles known by construction | 95.6 % found again, no wrong one | [`05`](docs/geometry_program/05_FREECAD_INTEGRATION.md) |
 | 2742 planted holes, ribs, fillets, pockets | the drawing | all found, none invented | [`06`](docs/geometry_program/06_FEATURE_RECOGNITION.md) |
 | Beams and shells instead of solids, 385 answers of 28 held-back parts | fine solids | 94 to 100 % inside the range that is given with the answer | [`08`](docs/geometry_program/08_STRUCTURAL_IDEALIZATION.md) |
 | Input files of CalculiX and Nastran | CalculiX 2.21; results of MSC and NX Nastran | 59 steps to 2.2e-3 or better, most to seven digits; sums of supports to 1.3e-7 | [`11`](docs/geometry_program/11_CAE_INTEROPERABILITY.md) |
 | Five parts made lighter by their dimensions | Netgen and NGSolve on the final STEP file | every limit kept (at most 1.006 of it) | [`13`](docs/geometry_program/13_PARAMETRIC_DESIGN.md) |
+| Finished densities of five designs as CAD solids | Netgen and NGSolve on the STEP files | the same compliances within 0.6 %; at equal volume 4 % stiffer to 3 % softer than the density, and 9 to 20 % stiffer again after the correction | [`12`](docs/geometry_program/12_CAD_RECONSTRUCTION.md) |
+| Eight demonstrators from a drawing to a changed drawing | formulas, CalculiX, Netgen and NGSolve, PanelAero | 107 of 108 targets kept in the last runs; three first runs had missed five | [`18`](docs/geometry_program/18_DEMONSTRATORS.md) |
 
 What was missed is in the records, and what is not known is in [`20_LIMITATIONS.md`](docs/geometry_program/20_LIMITATIONS.md).
 No part of this was built or measured.

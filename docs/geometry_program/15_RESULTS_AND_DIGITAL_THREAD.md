@@ -32,7 +32,7 @@ t.record()                                                            # digests,
 
 A step is known by the SHA-256 of its inputs and of its code: the function, all modules that it imports, workers and tables beside them, versions of installed packages. A result is used again only for the same key, and a step whose new result equals the old one leaves what follows true. Nothing is stored as a pickled object, and an entry that names something foreign is refused.
 
-**Measured.** 400 changes in 40 random graphs: exactly the steps after a change were called untrue, and exactly these were calculated. On a CAD part with 14 steps ten kinds of changes (size of the cells, a load, the modulus, the number of modes, a dimension in the STEP file, a line of code in one module, …) gave reports with the digests of a fresh run, in 173 s instead of 408 s. Of 30 entries that were damaged on purpose all were noticed.
+**Measured.** 400 changes in 40 random graphs: exactly the steps after a change were called untrue, and exactly these were calculated. On a CAD part with 14 steps ten kinds of changes (size of the cells, a load, the modulus, the number of modes, a dimension in the STEP file, a line of code in one module, …) gave reports with the digests of a fresh run, in 173 s instead of 408 s, and in 82 s instead of 165 s when less ran beside it. Of 30 entries that were damaged on purpose all were noticed.
 
 ## Limits
 

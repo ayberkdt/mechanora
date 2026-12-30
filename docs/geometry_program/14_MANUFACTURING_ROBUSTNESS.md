@@ -30,7 +30,7 @@ ISO grades IT5 to IT14 with zones H, h and js; a tolerance as a normal distribut
 | Optimum with a margin of 5.8 % | 76.7 g | 0 of 48 | 0.968 |
 | Next standard sizes (sheet of 8 mm) | 88.9 g | not asked | 0.823 as drawn |
 
-The first-order mean and spread of the stress say 20 % for the first one; 12.5 % were found, and the interval of 48 draws reaches from 5 to 25 %. The thickness makes 88 % of the variance.
+Both were found with the older way of a step (`way="gcmma"`), which ends 4 % above the lightest hanger ([page 13](13_PARAMETRIC_DESIGN.md)); both lie at their limits, and that is what is compared here. The first-order mean and spread of the stress say 20 % for the first one; 12.5 % were found, and the interval of 48 draws reaches from 5 to 25 %. The thickness makes 88 % of the variance.
 
 ## Limits
 

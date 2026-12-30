@@ -28,7 +28,7 @@ A `CadPart` holds plain numbered tuples of vertices, edges, wires, faces, shells
 
 ## What was found about the kernel
 
-The integration of OpenCASCADE is wrong by 4e-4 for faces made of rational splines and by up to 1e-3 for some extruded curves, although it reports a small error. Every program that uses its plain rule inherits this, gmsh among them. Our own integration (Gauss points in pieces of the parameter plane, refined where two rules disagree) agrees with closed forms to 1e-13 on the same faces. It gives up after four million values, so that a sliver cannot hold a program for minutes, and then the number carries the larger error.
+The plain integration of OpenCASCADE is wrong by up to 4e-3 on faces made of splines and by up to 2e-3 on 26 of 45 cylinders with free edges in the files of others. Its adaptive rule gives the area of an extruded ellipse with an error of 1.5e-3 and reports 1.7e-16. Every program that uses its plain rule inherits this, gmsh among them. Our own integration (Gauss points in pieces of the parameter plane, refined where two rules disagree) agrees with closed forms to 1e-13 on the same faces. It gives up after four million values, so that a sliver cannot hold a program for minutes, and then the number carries the larger error.
 
 ## What it does not do
 

@@ -1,0 +1,669 @@
+{
+ "Electrical Parts/Servos/SpringRC-SM-S4303R/SM-S4303R-bottom-screws.step": {
+  "asked cells": 6000.0,
+  "diagonal": 33.61187338586582,
+  "edges": 44,
+  "faces": 18,
+  "faces of the file": 18,
+  "file": "SM-S4303R-bottom-screws.step",
+  "machine": {
+   "blas": "scipy-openblas 0.3.34.106.0",
+   "cores": 2,
+   "git": "0fa92c7e6f1c9147b554799f47c7e28709de56d7",
+   "numpy": "2.5.3",
+   "pardiso": {
+    "loaded": true,
+    "reason": "ok",
+    "tried": true
+   },
+   "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "python": "3.13.18",
+   "scipy": "1.17.1",
+   "threads": {
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+   },
+   "torch": "2.16.0+cu132",
+   "torch_threads": 1
+  },
+  "processor seconds": 133.33,
+  "seconds": 135.1,
+  "size": 0.5389975602179683,
+  "stages": {
+   "assemble": {
+    "memory": 1346879488,
+    "seconds": 0.1733911340124905,
+    "what": "26850 unknowns"
+   },
+   "carry a field": {
+    "memory": 2043736064,
+    "seconds": 118.47593639197294,
+    "what": "7877 nodes"
+   },
+   "examine": {
+    "memory": 880091136,
+    "seconds": 0.11078609598916955,
+    "what": "0 findings"
+   },
+   "features": {
+    "memory": 881934336,
+    "seconds": 0.02566949199535884,
+    "what": "6 features"
+   },
+   "mesh": {
+    "memory": 966320128,
+    "seconds": 0.9197478989954107,
+    "what": "4860 T10"
+   },
+   "mesh report": {
+    "memory": 1346879488,
+    "seconds": 8.7513631680049,
+    "what": "all measures"
+   },
+   "narrow places": {
+    "memory": 882380800,
+    "seconds": 0.015604443004122004,
+    "what": "0 pairs"
+   },
+   "read": {
+    "memory": 876605440,
+    "seconds": 0.8381762320059352,
+    "what": "1 parts"
+   },
+   "repair": {
+    "memory": 881856512,
+    "seconds": 0.20863645599456504,
+    "what": "18 faces"
+   },
+   "second mesh": {
+    "memory": 1549393920,
+    "seconds": 0.7137938929954544,
+    "what": "4281 T10"
+   },
+   "simplify": {
+    "memory": 882380800,
+    "seconds": 8.595699910074472e-05,
+    "what": "0 features out"
+   },
+   "solve": {
+    "memory": 1549393920,
+    "seconds": 0.7676811579731293,
+    "what": "direct"
+   },
+   "store": {
+    "memory": 2043736064,
+    "seconds": 0.44922868700814433,
+    "what": "4951734 bytes"
+   },
+   "stresses": {
+    "memory": 1549393920,
+    "seconds": 0.45837453100830317,
+    "what": "0.1814 MPa"
+   },
+   "triangles": {
+    "memory": 881594368,
+    "seconds": 0.008845764008583501,
+    "what": "494 triangles"
+   },
+   "walls": {
+    "memory": 882380800,
+    "seconds": 0.05788318000850268,
+    "what": "30 walls"
+   }
+  },
+  "volume": 112.74385866183238,
+  "why": null
+ },
+ "Generic objects/Foundation/Block_and_3_pile_assembly.step": {
+  "asked cells": 6000.0,
+  "diagonal": 9970.190168696849,
+  "edges": 27,
+  "faces": 14,
+  "faces of the file": 14,
+  "file": "Block_and_3_pile_assembly.step",
+  "machine": {
+   "blas": "scipy-openblas 0.3.34.106.0",
+   "cores": 2,
+   "git": "0fa92c7e6f1c9147b554799f47c7e28709de56d7",
+   "numpy": "2.5.3",
+   "pardiso": {
+    "loaded": true,
+    "reason": "ok",
+    "tried": true
+   },
+   "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "python": "3.13.18",
+   "scipy": "1.17.1",
+   "threads": {
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+   },
+   "torch": "2.16.0+cu132",
+   "torch_threads": 1
+  },
+  "processor seconds": 153.85,
+  "seconds": 156.0,
+  "size": 373.9888938019385,
+  "stages": {
+   "assemble": {
+    "memory": 1357631488,
+    "seconds": 0.27622034700470977,
+    "what": "38604 unknowns"
+   },
+   "carry a field": {
+    "memory": 2236133376,
+    "seconds": 135.0727236669918,
+    "what": "10592 nodes"
+   },
+   "examine": {
+    "memory": 878755840,
+    "seconds": 0.06032403098652139,
+    "what": "0 findings"
+   },
+   "features": {
+    "memory": 880222208,
+    "seconds": 0.027218821021961048,
+    "what": "6 features"
+   },
+   "mesh": {
+    "memory": 1003708416,
+    "seconds": 1.34814798401203,
+    "what": "7227 T10"
+   },
+   "mesh report": {
+    "memory": 1357631488,
+    "seconds": 10.769325321016368,
+    "what": "all measures"
+   },
+   "narrow places": {
+    "memory": 880607232,
+    "seconds": 0.003205881017493084,
+    "what": "0 pairs"
+   },
+   "read": {
+    "memory": 875212800,
+    "seconds": 1.1389228670159355,
+    "what": "1 parts"
+   },
+   "repair": {
+    "memory": 880144384,
+    "seconds": 0.10649037599796429,
+    "what": "14 faces"
+   },
+   "second mesh": {
+    "memory": 1800814592,
+    "seconds": 0.9300940409884788,
+    "what": "5841 T10"
+   },
+   "simplify": {
+    "memory": 880607232,
+    "seconds": 0.00010666900197975338,
+    "what": "0 features out"
+   },
+   "solve": {
+    "memory": 1800814592,
+    "seconds": 1.394386592990486,
+    "what": "direct"
+   },
+   "store": {
+    "memory": 2236133376,
+    "seconds": 0.4763705969962757,
+    "what": "7302488 bytes"
+   },
+   "stresses": {
+    "memory": 1800814592,
+    "seconds": 0.6661470420076512,
+    "what": "29.37 MPa"
+   },
+   "triangles": {
+    "memory": 879894528,
+    "seconds": 0.008919700980186462,
+    "what": "452 triangles"
+   },
+   "walls": {
+    "memory": 880603136,
+    "seconds": 0.03236974700121209,
+    "what": "13 walls"
+   }
+  },
+  "volume": 37662453840.03449,
+  "why": null
+ },
+ "Generic objects/Lac Cans/Lac-Can-400ml-cap.step": {
+  "faces of the file": 7,
+  "seconds": 300.1,
+  "stages": {
+   "assemble": {
+    "memory": 1436647424,
+    "seconds": 1.0224447319924366,
+    "what": "142062 unknowns"
+   },
+   "examine": {
+    "memory": 883527680,
+    "seconds": 0.05709203300648369,
+    "what": "0 findings"
+   },
+   "features": {
+    "memory": 893566976,
+    "seconds": 0.008886134979547933,
+    "what": "4 features"
+   },
+   "mesh": {
+    "memory": 1289543680,
+    "seconds": 3.5940847860183567,
+    "what": "23582 T10"
+   },
+   "mesh report": {
+    "memory": 1436647424,
+    "seconds": 58.648550645972136,
+    "what": "all measures"
+   },
+   "narrow places": {
+    "memory": 893812736,
+    "seconds": 0.05546045600203797,
+    "what": "0 pairs"
+   },
+   "read": {
+    "memory": 879484928,
+    "seconds": 0.518045799981337,
+    "what": "1 parts"
+   },
+   "repair": {
+    "memory": 893485056,
+    "seconds": 0.11293212798773311,
+    "what": "7 faces"
+   },
+   "second mesh": {
+    "memory": 1436647424,
+    "seconds": 2.7713697940052953,
+    "what": "17990 T10"
+   },
+   "simplify": {
+    "memory": 893812736,
+    "seconds": 0.00010789401130750775,
+    "what": "0 features out"
+   },
+   "solve": {
+    "memory": 1436647424,
+    "seconds": 18.540271445002872,
+    "what": "iterative"
+   },
+   "stresses": {
+    "memory": 1436647424,
+    "seconds": 2.3958430039929226,
+    "what": "0.02093 MPa"
+   },
+   "triangles": {
+    "memory": 893300736,
+    "seconds": 0.06070924099185504,
+    "what": "4008 triangles"
+   },
+   "walls": {
+    "memory": 893812736,
+    "seconds": 0.019312487012939528,
+    "what": "7 walls"
+   }
+  },
+  "why": "limit of 300 s"
+ },
+ "Generic objects/pushpins/pushpin-model-I.step": {
+  "asked cells": 6000.0,
+  "diagonal": 17.80196618354276,
+  "edges": 12,
+  "faces": 8,
+  "faces of the file": 12,
+  "file": "pushpin-model-I.step",
+  "machine": {
+   "blas": "scipy-openblas 0.3.34.106.0",
+   "cores": 2,
+   "git": "0fa92c7e6f1c9147b554799f47c7e28709de56d7",
+   "numpy": "2.5.3",
+   "pardiso": {
+    "loaded": true,
+    "reason": "ok",
+    "tried": true
+   },
+   "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "python": "3.13.18",
+   "scipy": "1.17.1",
+   "threads": {
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+   },
+   "torch": "2.16.0+cu132",
+   "torch_threads": 1
+  },
+  "processor seconds": 67.14,
+  "seconds": 69.4,
+  "size": 0.7615191101725196,
+  "stages": {
+   "assemble": {
+    "memory": 1353248768,
+    "seconds": 0.2045568900066428,
+    "what": "26742 unknowns"
+   },
+   "carry a field": {
+    "memory": 2004611072,
+    "seconds": 52.70780298500904,
+    "what": "4484 nodes"
+   },
+   "contacts": {
+    "memory": 884551680,
+    "seconds": 0.07295358201372437,
+    "what": "1 of 2 instances"
+   },
+   "examine": {
+    "memory": 882257920,
+    "seconds": 0.05460036397562362,
+    "what": "0 findings"
+   },
+   "features": {
+    "memory": 896798720,
+    "seconds": 0.11894570797448978,
+    "what": "1 features"
+   },
+   "mesh": {
+    "memory": 975892480,
+    "seconds": 0.9588659509900026,
+    "what": "5205 T10"
+   },
+   "mesh report": {
+    "memory": 1353248768,
+    "seconds": 7.399508573987987,
+    "what": "all measures"
+   },
+   "narrow places": {
+    "memory": 896798720,
+    "seconds": 0.024485264002578333,
+    "what": "0 pairs"
+   },
+   "read": {
+    "memory": 878444544,
+    "seconds": 1.1766461769875605,
+    "what": "2 parts"
+   },
+   "repair": {
+    "memory": 896798720,
+    "seconds": 0.13059414600138552,
+    "what": "8 faces"
+   },
+   "second mesh": {
+    "memory": 1579130880,
+    "seconds": 0.4594671130180359,
+    "what": "2485 T10"
+   },
+   "simplify": {
+    "memory": 896798720,
+    "seconds": 0.0001227750035468489,
+    "what": "0 features out"
+   },
+   "solve": {
+    "memory": 1579130880,
+    "seconds": 0.8881670519767795,
+    "what": "direct"
+   },
+   "store": {
+    "memory": 2004611072,
+    "seconds": 0.48406475101364776,
+    "what": "5204674 bytes"
+   },
+   "stresses": {
+    "memory": 1579130880,
+    "seconds": 0.4335190709971357,
+    "what": "0.007536 MPa"
+   },
+   "triangles": {
+    "memory": 896798720,
+    "seconds": 0.22876570699736476,
+    "what": "3448 triangles"
+   },
+   "walls": {
+    "memory": 896798720,
+    "seconds": 0.14574373699724674,
+    "what": "9 walls"
+   }
+  },
+  "volume": 317.96177699434975,
+  "why": null
+ },
+ "Mechanical Parts/Profiles EN/EN10058 Flat steel bars/Flat Bar 140x25 EN10058 S235JR.step": {
+  "asked cells": 6000.0,
+  "diagonal": 150.74813431681335,
+  "edges": 12,
+  "faces": 6,
+  "faces of the file": 6,
+  "file": "Flat Bar 140x25 EN10058 S235JR.step",
+  "machine": {
+   "blas": "scipy-openblas 0.3.34.106.0",
+   "cores": 2,
+   "git": "0fa92c7e6f1c9147b554799f47c7e28709de56d7",
+   "numpy": "2.5.3",
+   "pardiso": {
+    "loaded": true,
+    "reason": "ok",
+    "tried": true
+   },
+   "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "python": "3.13.18",
+   "scipy": "1.17.1",
+   "threads": {
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+   },
+   "torch": "2.16.0+cu132",
+   "torch_threads": 1
+  },
+  "processor seconds": 24.94,
+  "seconds": 27.5,
+  "size": 6.240726989348755,
+  "stages": {
+   "assemble": {
+    "memory": 974532608,
+    "seconds": 0.19502596897655167,
+    "what": "21033 unknowns"
+   },
+   "carry a field": {
+    "memory": 1853210624,
+    "seconds": 16.696336289023748,
+    "what": "2429 nodes"
+   },
+   "examine": {
+    "memory": 869437440,
+    "seconds": 0.038316638994729146,
+    "what": "0 findings"
+   },
+   "features": {
+    "memory": 870764544,
+    "seconds": 0.006898882973473519,
+    "what": "0 features"
+   },
+   "mesh": {
+    "memory": 940089344,
+    "seconds": 0.7131435630144551,
+    "what": "3993 T10"
+   },
+   "mesh report": {
+    "memory": 974467072,
+    "seconds": 2.1702588479965925,
+    "what": "all measures"
+   },
+   "narrow places": {
+    "memory": 871100416,
+    "seconds": 0.00020839000353589654,
+    "what": "0 pairs"
+   },
+   "read": {
+    "memory": 866557952,
+    "seconds": 0.9496774479921442,
+    "what": "1 parts"
+   },
+   "repair": {
+    "memory": 870629376,
+    "seconds": 0.04657153200241737,
+    "what": "6 faces"
+   },
+   "second mesh": {
+    "memory": 1164853248,
+    "seconds": 0.3051952619862277,
+    "what": "1256 T10"
+   },
+   "simplify": {
+    "memory": 871100416,
+    "seconds": 6.631799624301493e-05,
+    "what": "0 features out"
+   },
+   "solve": {
+    "memory": 1083518976,
+    "seconds": 0.52955783798825,
+    "what": "direct"
+   },
+   "store": {
+    "memory": 1853210624,
+    "seconds": 0.6724800550146028,
+    "what": "1658663 bytes"
+   },
+   "stresses": {
+    "memory": 1164840960,
+    "seconds": 0.33157949199085124,
+    "what": "0.163 MPa"
+   },
+   "triangles": {
+    "memory": 870297600,
+    "seconds": 0.0042826869757846,
+    "what": "12 triangles"
+   },
+   "walls": {
+    "memory": 871100416,
+    "seconds": 0.010590621997835115,
+    "what": "3 walls"
+   }
+  },
+  "volume": 174999.99999999997,
+  "why": null
+ },
+ "Pipes and tubes/DN15_FIG_130.step": {
+  "asked cells": 6000.0,
+  "diagonal": 72.69972510058068,
+  "edges": 30,
+  "faces": 10,
+  "faces of the file": 10,
+  "file": "DN15_FIG_130.step",
+  "machine": {
+   "blas": "scipy-openblas 0.3.34.106.0",
+   "cores": 2,
+   "git": "0fa92c7e6f1c9147b554799f47c7e28709de56d7",
+   "numpy": "2.5.3",
+   "pardiso": {
+    "loaded": true,
+    "reason": "ok",
+    "tried": true
+   },
+   "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "python": "3.13.18",
+   "scipy": "1.17.1",
+   "threads": {
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+   },
+   "torch": "2.16.0+cu132",
+   "torch_threads": 1
+  },
+  "processor seconds": 98.46000000000001,
+  "seconds": 100.2,
+  "size": 2.4211003493455903,
+  "stages": {
+   "assemble": {
+    "memory": 1364312064,
+    "seconds": 0.2852340809768066,
+    "what": "44109 unknowns"
+   },
+   "carry a field": {
+    "memory": 1906167808,
+    "seconds": 69.46570764802163,
+    "what": "6988 nodes"
+   },
+   "examine": {
+    "memory": 893751296,
+    "seconds": 0.8654701869818382,
+    "what": "0 findings"
+   },
+   "features": {
+    "memory": 895688704,
+    "seconds": 0.01830786801292561,
+    "what": "4 features"
+   },
+   "mesh": {
+    "memory": 1011187712,
+    "seconds": 1.4290485800011083,
+    "what": "7305 T10"
+   },
+   "mesh report": {
+    "memory": 1364312064,
+    "seconds": 19.344239661993925,
+    "what": "all measures"
+   },
+   "narrow places": {
+    "memory": 895868928,
+    "seconds": 0.07865673399646766,
+    "what": "0 pairs"
+   },
+   "read": {
+    "memory": 890671104,
+    "seconds": 0.8768624289950822,
+    "what": "1 parts"
+   },
+   "repair": {
+    "memory": 894996480,
+    "seconds": 1.3160067299904767,
+    "what": "7 faces"
+   },
+   "second mesh": {
+    "memory": 1821028352,
+    "seconds": 0.6735071410075761,
+    "what": "3430 T10"
+   },
+   "simplify": {
+    "memory": 895868928,
+    "seconds": 0.00010521101648919284,
+    "what": "0 features out"
+   },
+   "solve": {
+    "memory": 1821028352,
+    "seconds": 1.3575794780044816,
+    "what": "direct"
+   },
+   "store": {
+    "memory": 1906167808,
+    "seconds": 0.6472726890060585,
+    "what": "7426435 bytes"
+   },
+   "stresses": {
+    "memory": 1821028352,
+    "seconds": 0.7200505099899601,
+    "what": "0.03998 MPa"
+   },
+   "triangles": {
+    "memory": 894623744,
+    "seconds": 0.013019531004829332,
+    "what": "934 triangles"
+   },
+   "walls": {
+    "memory": 895864832,
+    "seconds": 0.03136256098514423,
+    "what": "10 walls"
+   }
+  },
+  "volume": 10218.116915449526,
+  "why": null
+ }
+}
