@@ -144,3 +144,23 @@ the increment / 2¹⁰) finds no solution beyond about 1.3797 mm from the states
 uniqueness of the incremental problem or path dependence of the discrete solution, is not established. The strict
 xfails DC03, DC05 and DC06 keep their status, since the preregistered control fails. Their ledger reasons carry this
 correction.
+
+## 31 December 2026: DC03, DC04, DC05 and DC06 taken up again
+
+The cause of the stop, which this record left open, is a snap-back after all, of about 50 nm: when the first quadrature point of
+the interface separates, the opening of the equilibrium path goes from 1.37944 back to 1.37939 mm (seen with steps of 1 nm under
+separation control). The sentence above that it is "not a snap-back in Delta" was wrong; the steps used then were too coarse
+to see it. Under a prescribed opening the specimen falls to the next state, and Newton does not find it.
+
+`CohesiveProblem.step(settle=...)` goes there along a falling energy, and `opening_control` uses it where the smallest substep is
+refused. Results with the registered limits, all held:
+
+| ID | measured | limit |
+|:---|:---|:---|
+| DC03 | elastic slope 3.5e-11; at most 0.20 % from LEFM over 74 steps; growth 11.3 mm; one jump, 5 iterations, 2.3e-8 J of 0.178 J set free | 1e-8; 5 %; 5 mm |
+| DC04 | balance 4.9e-5, no violation of the brackets (with the rule `history="current"`, whose dissipation is exact) | 1e-2 |
+| DC05 | peak load 86.1605, 86.0700, 86.1107 N and load at 2.5 mm 63.4296, 63.5410, 63.4469 N for the three meshes; fine mesh 0.12 % from LEFM; process zone 2.8, 5.4, 11.0 elements | order of the differences, 1 %; 5 %; 3 elements on medium and fine |
+| DC06 | unloading from 3 mm on the secant to 4.6e-10, no dissipation, reloading to 1.6e-10 | 1e-6, 1e-12, 1e-6 |
+
+DC07 and DC07b test the jump. DC03b is gone (DC03 does what it did), DC06b as well (its bound was too strict for the last step of the
+reloading; DC06c has the bound split). The material law of these tests is the default, `history="current"` since this day.

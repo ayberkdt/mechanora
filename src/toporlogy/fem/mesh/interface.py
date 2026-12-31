@@ -20,6 +20,14 @@ ElasticProblem` stiffness) with the cohesive interface by Newton per load step u
 interface state (per quadrature point) is committed on convergence, a failed step raises
 :class:`toporlogy.fem.mesh.history.StepRejected` and leaves u and the state unchanged. Not implemented: contact with
 active sets (only the law's frictionless compression penalty), friction, finite sliding, arc length.
+
+A body that is pulled apart by a prescribed motion can snap back: a point of the interface separates, and up to the
+next state of equilibrium the motion would have to go back a little. Under a motion that only grows the body falls to
+that state, and Newton does not find it, since one point changes between loading and unloading in every iteration.
+``step(..., settle=n)`` goes there by at most n iterations along which the energy of the step falls. The direction is
+Newton's if the energy falls along it, and else that of a stiffness between the tangent and the secant one
+(:meth:`CohesiveLaw.secant`), which is positive definite; its length is halved or doubled by the energy itself. Where
+the law has no energy (another damage curve for each direction) this is a heuristic. What is accepted is the residual.
 """
 from __future__ import annotations
 
@@ -165,9 +173,11 @@ class InterfaceElements:
         return np.einsum("fqrj,fj->fqr", self.B, np.asarray(u, float)[self.dofs]).reshape(-1, 3)
 
     def assemble(self, law: CohesiveLaw, u: np.ndarray, committed: dict[str, np.ndarray],
-                 tangent: bool = True) -> tuple[np.ndarray, sp.csr_matrix | None, Any]:
-        """(f_int, K or None, the law's update) at u from the committed interface state."""
-        upd = law.update(self.separations(u), committed)
+                 tangent: bool = True, secant: bool = False) -> tuple[np.ndarray, sp.csr_matrix | None, Any]:
+        """(f_int, K or None, the law's update) at u from the committed interface state; ``secant``: K holds the damage
+        of this u instead of following its change."""
+        delta = self.separations(u)
+        upd = law.update(delta, committed)
         t = upd.traction.reshape(self.nf, self.nq, 3)
         if self.dim == 2:
             t = t.copy()
@@ -177,7 +187,8 @@ class InterfaceElements:
         K = None
         if tangent:
             assert upd.tangent is not None
-            C = upd.tangent.reshape(self.nf, self.nq, 3, 3).copy()
+            C = law.secant(delta, upd.trial_state["damage"]) if secant else upd.tangent
+            C = C.reshape(self.nf, self.nq, 3, 3).copy()
             if self.dim == 2:
                 C[..., 2, :] = 0.0
                 C[..., :, 2] = 0.0
@@ -239,34 +250,88 @@ class CohesiveProblem:
         return Factorization(A, structure, order=self.order, unknowns=unknowns, min_size=self.min_ordered)
 
     def step(self, prescribed: tuple[np.ndarray, np.ndarray], f_ext: np.ndarray | None = None, tol: float = 1e-10,
-             max_iter: int = 50) -> CohesiveStep:
-        """Newton for one load step (module notes); a law with an unsymmetric tangent gets a general factorisation."""
-        structure = "symmetric_indefinite" if self.law.symmetric_tangent else "general"
+             max_iter: int = 50, settle: int = 0) -> CohesiveStep:
+        """Newton for one load step (module notes); a law with an unsymmetric tangent gets a general factorisation.
+        ``settle``: where Newton does not converge, up to that many iterations along a falling energy go on from the
+        last state to the one that the body falls to."""
         dofs, vals = np.asarray(prescribed[0], np.int64), np.asarray(prescribed[1], float)
         u = self.u.copy()
         u[dofs] = vals
         fixed = np.zeros(self.ndof, bool)
         fixed[dofs] = True
-        free = np.flatnonzero(~fixed)
-        scale = 0.0 if f_ext is None else float(np.abs(f_ext).max())
+        if settle <= 0:
+            return self._iterate(u, fixed, f_ext, tol, max_iter)
+        try:
+            return self._iterate(u, fixed, f_ext, tol, max_iter)
+        except StepRejected:
+            return self._fall(u, fixed, f_ext, tol, settle)
+
+    def _fall(self, u: np.ndarray, fixed: np.ndarray, f_ext: np.ndarray | None, tol: float, most: int) -> CohesiveStep:
+        """The state that the body falls to from u, by iterations along a falling energy (module notes)."""
+        dA, free = self.interface.dA.reshape(-1), np.flatnonzero(~fixed)
+        size, part = 0.0 if f_ext is None else float(np.abs(f_ext).max()), 0.0
+        for it in range(most):
+            r, Kt, upd, size, left = self._residual(u, fixed, f_ext, size)
+            if left <= tol * size:
+                return self._commit(u, fixed, r if f_ext is None else r + f_ext, upd, it)
+            Ks = self.interface.assemble(self.law, u, self.state, secant=True)[1]
+            while True:
+                K = (self.Kb + (1.0 - part) * Kt + part * Ks).tocsr()[free][:, free]
+                du = np.zeros(self.ndof)
+                try:
+                    du[free] = self.factorize((0.5 * (K + K.T)).tocsr(), free, "symmetric_indefinite").solve(-r[free])
+                    down = float(r @ du)
+                except RuntimeError:
+                    down = np.inf
+                if part >= 1.0 or np.isfinite(down) and down < 0.0:
+                    break
+                part = min(1.0, max(0.25, 2.0 * part))
+            Kd = self.Kb @ du
+            slope, curve = float(u @ Kd) - (0.0 if f_ext is None else float(f_ext @ du)), 0.5 * float(du @ Kd)
+
+            def energy(a: float, u: np.ndarray = u, du: np.ndarray = du, s: float = slope, c: float = curve) -> float:
+                new: Any = self.law.update(self.interface.separations(u + a * du), self.state)
+                return a * s + a * a * c + float((new.energy + new.dissipation) @ dA)
+            start = float((upd.energy + upd.dissipation) @ dA)
+            noise = 1e-13 * (abs(start) + 0.5 * abs(float(u @ (self.Kb @ u))))
+            a, now = 1.0, energy(1.0)
+            while not now < start + noise and a > 1e-6:
+                a *= 0.5
+                now = energy(a)
+            while 1.0 <= a < 2.0 ** 20 and (more := energy(2.0 * a)) < now - noise:
+                a, now = 2.0 * a, more
+            part = 0.0 if part < 0.1 else 0.25 * part
+            u = u + a * du
+        raise StepRejected(f"CohesiveProblem.step: no equilibrium after {most} steps along the falling energy")
+
+    def _residual(self, u: np.ndarray, fixed: np.ndarray, f_ext: np.ndarray | None, size: float
+                  ) -> tuple[np.ndarray, sp.csr_matrix, Any, float, float]:
+        """(residual, tangent of the interface, update of the law, size of the forces, largest free residual)."""
+        fi, Ki, upd = self.interface.assemble(self.law, u, self.state)
+        assert Ki is not None
+        fb = self.Kb @ u
+        r = fb + fi if f_ext is None else fb + fi - f_ext
+        size = max(size, float(np.abs(fb).max()), float(np.abs(fi).max()))
+        return r, Ki, upd, size, float(np.abs(r[~fixed]).max(initial=0.0))
+
+    def _commit(self, u: np.ndarray, fixed: np.ndarray, fint: np.ndarray, upd: Any, it: int) -> CohesiveStep:
+        self.u = u
+        self.state = {k: np.array(v, float) for k, v in upd.trial_state.items()}
+        dA = self.interface.dA.reshape(-1)
+        return CohesiveStep(u.copy(), fint * fixed, upd.traction.copy(), self.interface.separations(u),
+                            np.array(self.state["damage"]), 0.5 * float(u @ (self.Kb @ u)),
+                            float(np.sum(upd.energy * dA)), float(np.sum(upd.dissipation * dA)), it)
+
+    def _iterate(self, u: np.ndarray, fixed: np.ndarray, f_ext: np.ndarray | None, tol: float, max_iter: int
+                 ) -> CohesiveStep:
+        free, structure = np.flatnonzero(~fixed), "symmetric_indefinite" if self.law.symmetric_tangent else "general"
+        size = 0.0 if f_ext is None else float(np.abs(f_ext).max())
         for it in range(max_iter + 1):
-            fi, Ki, upd = self.interface.assemble(self.law, u, self.state, tangent=True)
-            fb = self.Kb @ u
-            fint = fb + fi
-            r = fint if f_ext is None else fint - f_ext
-            scale = max(scale, float(np.abs(fb).max()), float(np.abs(fi).max()))
-            rmax = float(np.abs(r[free]).max()) if len(free) else 0.0
-            if rmax <= tol * scale or rmax == 0.0:
-                self.u = u
-                self.state = {k: np.array(v, float) for k, v in upd.trial_state.items()}
-                dA = self.interface.dA.reshape(-1)
-                return CohesiveStep(u.copy(), fint * fixed, upd.traction.copy(),
-                                    self.interface.separations(u), np.array(self.state["damage"]),
-                                    0.5 * float(u @ fb), float(np.sum(upd.energy * dA)),
-                                    float(np.sum(upd.dissipation * dA)), it)
+            r, Ki, upd, size, left = self._residual(u, fixed, f_ext, size)
+            if left <= tol * size or left == 0.0:
+                return self._commit(u, fixed, r if f_ext is None else r + f_ext, upd, it)
             if it == max_iter:
                 break
-            assert Ki is not None
             K = (self.Kb + Ki).tocsr()
             try:
                 du = self.factorize(K[free][:, free], free, structure).solve(-r[free])

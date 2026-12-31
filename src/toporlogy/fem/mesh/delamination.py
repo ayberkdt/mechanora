@@ -15,12 +15,14 @@ Control. :func:`opening_control` prescribes a monotone or general opening histor
 ``max_cuts`` times per requested opening (halving depth: the substep never falls below the requested increment /
 2^max_cuts; once halved, the substep size is kept to the end of that increment; ASM Z3 run 1 defect: the first version
 counted every rejection, including those after successful substeps, and gave up while making progress); every
-accepted step is recorded and the number of rejections per requested opening is kept. There is no arc length:
-a DCB with a crack long enough for stable growth does not snap back under opening control; a snap-back would show as
-a failure to converge after the cuts and is reported, not hidden.
+accepted step is recorded and the number of rejections per requested opening is kept. There is no arc length. Under
+opening control a DCB with a crack long enough for stable growth does not snap back as a whole, but it does by some
+50 nm whenever a point of the interface separates. Where the smallest substep is refused too, the step goes to the
+state that the specimen falls to (``CohesiveProblem.step(settle=...)``); ``DCBPath.jumps`` names these steps and
+``DCBPath.released`` the energy that they set free, which no part of the model takes up (a real specimen would swing).
 
-Local separation control (ASM Z3c; ``docs/foundations/prereg/ASM_Z3c_dcb_separation.md``). Opening control stops
-just past the peak (ASM Z3 Result and its correction). :func:`separation_control` prescribes instead the normal
+Local separation control (ASM Z3c; ``docs/foundations/prereg/ASM_Z3c_dcb_separation.md``). It follows the snap-backs
+instead of jumping over them (ASM Z3 Result and its corrections). :func:`separation_control` prescribes the normal
 separation of one interface quadrature point per step, the leading point: largest normal separation among the points
 with damage < 1 in the committed state. The target is its committed separation plus ``increment`` (halved on
 failure, at most ``max_cuts`` times), and Δ is an unknown. Newton on (u_free, Δ) solves the augmented sparse system
@@ -189,7 +191,7 @@ class DCBPath:
     requested opening (or per separation-controlled step); ``rejected`` the opening at which control failed (None
     if all were reached); ``switch`` the number of opening-controlled steps before :func:`propagate_delamination`
     switched to separation control (None if it did not); ``control`` per separation-controlled step (point index,
-    target separation)."""
+    target separation); ``jumps`` the steps of opening control that fell to a new state."""
 
     opening: list[float] = field(default_factory=list)
     load: list[float] = field(default_factory=list)
@@ -208,6 +210,14 @@ class DCBPath:
     rejected: float | None = None
     switch: int | None = None
     control: list[tuple[int, float]] = field(default_factory=list)
+    jumps: list[int] = field(default_factory=list)
+
+    @property
+    def released(self) -> float:
+        """Energy [J] that the jumps set free: work less stored and dissipated energy, summed over ``jumps``."""
+        a = self.arrays()
+        free = a["work"] - a["bulk_energy"] - a["interface_energy"] - a["dissipation_exact"]
+        return float(np.diff(free, prepend=0.0)[self.jumps].sum())
 
     def arrays(self) -> dict[str, np.ndarray]:
         return {k: np.asarray(getattr(self, k), float) for k in
@@ -242,10 +252,10 @@ def _record(path: DCBPath, model: DCBModel, r: CohesiveStep, opening: float, pre
 
 
 def opening_control(model: DCBModel, openings, tol: float = 1e-9, max_iter: int = 30, max_cuts: int = 10,
-                    path: DCBPath | None = None) -> DCBPath:
+                    path: DCBPath | None = None, settle: int = 300) -> DCBPath:
     """Step through the requested openings from the model's current state (module notes); returns the path (a
-    given ``path`` is extended). Stops at the first opening not reached after ``max_cuts`` halvings and records it
-    in ``rejected``."""
+    given ``path`` is extended). An opening not reached after ``max_cuts`` halvings is reached by a jump of at most
+    ``settle`` iterations (0: none); where that fails too, the path stops and records the opening in ``rejected``."""
     path = DCBPath() if path is None else path
     cur = path.opening[-1] if path.opening else 0.0
     last_react = np.asarray(path.reactions[-1], float) if path.reactions else np.zeros(len(model.dofs))
@@ -260,12 +270,19 @@ def opening_control(model: DCBModel, openings, tol: float = 1e-9, max_iter: int 
             except StepRejected:
                 cuts += 1
                 depth += 1
-                if depth > max_cuts:
+                if depth <= max_cuts:
+                    size *= 0.5
+                    continue
+                try:
+                    if settle <= 0:
+                        raise
+                    r = model.problem.step(model.prescribed(g), tol=tol, max_iter=max_iter, settle=settle)
+                except StepRejected:
                     path.cuts.append(cuts)
                     path.rejected = target
                     return path
-                size *= 0.5
-                continue
+                path.jumps.append(len(path.opening))
+                size, depth = target - g, 0                             # on with the rest of the increment
             _record(path, model, r, g, model.factors * cur, last_react)
             last_react = r.reactions[model.dofs].copy()
             cur = g
@@ -388,7 +405,7 @@ def propagate_delamination(model: DCBModel, openings, opening_max: float, increm
     """Opening control through ``openings`` (``max_cuts`` halvings) until the first opening that cannot be reached,
     then separation control (``sep_cuts`` halvings) to ``opening_max`` (module notes); ``path.switch`` is the number
     of accepted steps before the switch (None if opening control reached every opening)."""
-    path = opening_control(model, openings, tol=tol, max_iter=max_iter, max_cuts=max_cuts)
+    path = opening_control(model, openings, tol=tol, max_iter=max_iter, max_cuts=max_cuts, settle=0)
     if path.rejected is None:
         return path
     path.rejected = None

@@ -27,7 +27,7 @@ K0, N0, S0, GI, GII, ETA = 1e14, 30e6, 60e6, 280.0, 790.0, 2.0
 def law(**kw) -> CohesiveLaw:
     a = dict(penalty=K0, normal_strength=N0, shear_strength=S0, G_Ic=GI, G_IIc=GII, eta=ETA)
     a.update(kw)
-    return CohesiveLaw(**a)
+    return CohesiveLaw(**{"history": "frozen", **a})                    # the rule of ASM Z1; the default is tested in test_cohesive_mode_history.py
 
 
 def rel(a, b) -> float:
@@ -246,7 +246,7 @@ def test_z09b_batch_and_units() -> None:
         eb = max(eb, max(rel(ub.traction[i:i + 1] + 0.0, ui.traction) if np.any(ui.traction) else 0.0
                          for (ub, _, _), (ui, _, _) in zip(wb, wi, strict=True)))
     s = 1e-6
-    mu = CohesiveLaw(K0 * s, N0 * s, S0 * s, GI * s, GII * s, ETA)
+    mu = CohesiveLaw(K0 * s, N0 * s, S0 * s, GI * s, GII * s, ETA, history="frozen")
     wu = walk(mu, path)
     eu = max(rel(uu.traction, s * ua.traction) for (ua, _, _), (uu, _, _) in zip(wb, wu, strict=True)
              if np.any(ua.traction))
