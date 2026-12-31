@@ -74,5 +74,9 @@ paralel çalışmaz. KU5'te bağlı kısıtlar için yakınsama garantisi yok; t
 - KU2'nin öngörülen yan etkisi: `test_result_contract.py`'de uygun olmayan tasarımda `design_change` duruşunun
   `converged` True olduğunu bekleyen test, False bekleyecek biçimde yeniden adlandırıldı; B-06 testi
   `converged is feasible` bekliyor.
+- 1 Ocak 2027: KU2a'nın koşusu artık ilk adımda bitmiyor. Döngü, kısıtını bozan bir tasarımdan küçük bir adımla
+  çıkınca durmuyor (`docs/foundations/prereg/FD_O07_optimality.md`, OP4b), kısıt tutana kadar sürüyor: beş adımda
+  `max_iter`, `feasible` False, `converged` False; elli adımda 13. adımda `design_change`, ikisi de True. Kaydın
+  sorduğu (uygun olmayan tasarım `converged` sayılmaz) değişmedi. Aynı değişiklik `test_result_contract.py`'deki eşinde.
 - KU5'in yan etkisi: `test_simpl.py::test_validation` "exactly one constraint" reddini bekliyordu; şimdi iki
   kısıtlı ama biri hacim türü olmayan girişin "volume-like" reddini bekliyor.

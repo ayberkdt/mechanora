@@ -8659,7 +8659,9 @@
    "class": "StepResult"
   },
   "Trial": {
-   "attrs": [],
+   "attrs": [
+    "stuck"
+   ],
    "class": "Trial"
   },
   "follower_loads": "follower_loads(mesh,u,followers,thickness,around)",

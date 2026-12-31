@@ -67,11 +67,15 @@ def _linear(upper: float) -> Any:
     return build_setup(c).study
 
 
-def test_ku2a_design_change_stop_on_an_infeasible_design_is_not_converged() -> None:
+def test_ku2a_a_run_that_ends_at_an_infeasible_design_is_not_converged() -> None:
+    """The registered run. It ended with its first step (``design_change``, every step is small for tol = 1) until 1 January 2027; since then no small
+    step out of a design that breaks a constraint ends a run (FD_O07, OP4b), and it goes on until the constraint holds."""
     st = _linear(0.3)
     r = st.run(x0=np.full(st.n_var, 0.9), max_iter=5, tol=1.0)
     print(f"KU2a: termination {r.termination}, feasible {r.feasible}, max violation {r.max_violation:.3f}")
-    assert r.termination == "design_change" and r.feasible is False and r.converged is False
+    assert r.termination == "max_iter" and r.feasible is False and r.converged is False
+    r = st.run(x0=np.full(st.n_var, 0.9), max_iter=50, tol=1.0)
+    assert r.termination == "design_change" and 5 < r.iterations < 50 and r.feasible is True and r.converged is True
 
 
 def test_ku2b_design_change_stop_on_a_feasible_design_is_converged() -> None:

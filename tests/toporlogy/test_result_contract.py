@@ -81,12 +81,13 @@ def test_feasibility_uses_the_summary_rule_at_its_boundary():
     assert ok.feasible is True and ok.max_violation == 0.0
 
 
-def test_a_design_change_stop_on_an_infeasible_design_is_not_converged():
-    """A design-change stop does not imply the constraints hold; since kullanilabilirlik_onkayit.md KU2,
-    ``converged`` requires both (this test asserted converged True before that change)."""
+def test_a_run_that_ends_at_an_infeasible_design_is_not_converged():
+    """``converged`` requires that the constraints hold (kullanilabilirlik_onkayit.md KU2; this test asserted converged True
+    before that change). A step that is small for tol = 10 ended this run too, until 1 January 2027: now a step out of a
+    design that breaks a constraint does not (FD_O07, OP4b; there also a run that ends because nothing moves any more)."""
     st = _mbb(T.OC(move=0.2, dv_scale=300.0), vf=0.3)
-    res = st.run(x0=np.full(st.n_var, 0.9), max_iter=1, tol=10.0)     # tol 10: the first step stops the loop
-    assert res.converged is False and res.termination == "design_change"
+    res = st.run(x0=np.full(st.n_var, 0.9), max_iter=1, tol=10.0)
+    assert res.converged is False and res.termination == "max_iter"
     assert res.feasible is False and res.max_violation > 0.5
     v = res.final.values["volume"]
     assert res.max_violation == pytest.approx((v - 0.3) / 0.3, rel=1e-12)

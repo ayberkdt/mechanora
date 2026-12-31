@@ -102,6 +102,8 @@ over broke it by 0.66. With 40 steps more it is feasible and at the optimum, wit
 default criterion now also asks that the design *before* the small step met its constraints (`feasibility_tol`); a run in which nothing moves at
 all ends as before. And `max_violation` and `feasible` counted the violation of a constraint with the limit 0 in units of 1e-12; it is
 counted as it stands now, as the optimizer sees it. Both are held by `test_op4b_a_small_step_out_of_a_design_that_breaks_a_constraint`.
+Two older tests had made a run end with its first step at an infeasible design by a tolerance of 1 and of 10 (KU2a and its twin in `test_result_contract.py`): their runs go on
+now, and an infeasible end still does not count as converged.
 
 <!-- vv_kapanan: generated -->
 ## What became of the misses (2026-12-31)
