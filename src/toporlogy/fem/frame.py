@@ -26,11 +26,14 @@ tension, and σ = N/A + M_y z/I_y − M_z y/I_z for a section with these main ax
 A **bar** carries a force along itself only; a load across it goes to its ends without bending it. Points that are
 joined by bars alone have no rotation. A **hinge** gives the end of a member a rotation of its own.
 
-**Warping.** An open thin section leaves its plane when it is twisted, u_x = θ' ω, and where it cannot, it is far
-stiffer. A section with a warping constant ``Cw`` = ∫ω² gives its member one more unknown at each end, the rate of twist
-θ' there, and Vlasov's theory instead of a twist that grows evenly: E C_w θ⁗ − G J θ″ is the torque per length, solved
-exactly. Members that go on in the next one share the unknown: less than 20° apart, their C_w and J within a factor of
-two. Elsewhere, and at a free end, the section warps freely. :meth:`Frame.fix` holds it where it holds everything.
+**Warping.** A section leaves its plane when it is twisted, u_x = f ω, and where it cannot, the member is stiffer; an
+open thin one by far. A section with a warping constant ``Cw`` = ∫ω² gives its member one more unknown at each end, the
+size f of the warping there. The bimoment B = E C_w f′ changes along the member, and that makes shear: the torque is
+T = G J θ′ + G J_s (θ′ − f) with B′ = −G J_s (θ′ − f), solved exactly. ``Js`` is to torsion what a shear area is to
+bending. It is large where walls are thin and open; without it f = θ′, which is Vlasov's theory. In a closed or full
+section J_s is less than J, and what is held at an end is hardly felt. Members that go on in the next one share the
+unknown: less than 20° apart, their C_w and J within a factor of two. Elsewhere, at a free end, at a hinge and at a
+rigid link the section warps freely. :meth:`Frame.fix` holds it where it holds everything.
 
 Not here: curved members, large rotations, derivatives by the sizes of sections that warp.
 """
@@ -39,6 +42,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from functools import cached_property
 from typing import Any
 
 import numpy as np
@@ -65,8 +69,9 @@ class Section:
     ``ky``, ``kz``: shear areas over A, ``kyz``: what a force along y shears along z, γ_z = kyz V_y/(G A), in a section
     without symmetry; ``centroid`` and ``shear_centre`` (y, z) from the reference line; ``corners``:
     places (y, z) from the reference line where stresses are asked for; ``Wt``: torque over the largest shear stress
-    that it makes (0: not known); ``Cw``: warping constant about the shear centre (0: it is not looked at). A bar needs
-    A alone."""
+    that it makes (0: not known); ``Cw``: warping constant about the shear centre (0: it is not looked at); ``Js``: the
+    torsion constant of the shear that goes with a warping that changes (0: so large that it does not matter). A bar
+    needs A alone."""
 
     A: float
     Iz: float = 0.0
@@ -82,13 +87,14 @@ class Section:
     name: str = "section"
     kyz: float = 0.0
     Cw: float = 0.0
+    Js: float = 0.0
 
     def __post_init__(self) -> None:
         every = (self.A, self.Iz, self.Iy, self.J, self.Iyz, self.ky, self.kz, *self.centroid,
                  *(self.shear_centre or ()), self.Wt, self.kyz)
-        if not all(math.isfinite(v) for v in (*every, self.Cw)) or min(self.A, self.ky, self.kz) <= 0.0 or min(
-                self.Iy, self.Iz, self.J, self.Cw) < 0.0:
-            raise ModelError(f"{self.name}: A, ky, kz > 0 and Iy, Iz, J, Cw >= 0 are required")
+        if not all(math.isfinite(v) for v in (*every, self.Cw, self.Js)) or min(self.A, self.ky, self.kz) <= 0.0 or min(
+                self.Iy, self.Iz, self.J, self.Cw, self.Js) < 0.0:
+            raise ModelError(f"{self.name}: A, ky, kz > 0 and Iy, Iz, J, Cw, Js >= 0 are required")
         if self.Iyz != 0.0 and not self.Iy * self.Iz > self.Iyz ** 2:
             raise ModelError(f"{self.name}: Iy Iz > Iyz^2 is required")
         if self.kyz ** 2 * self.ky * self.kz >= 1.0:
@@ -251,35 +257,84 @@ def _t(A: np.ndarray) -> np.ndarray:
 
 _G = {n: np.polynomial.legendre.leggauss(n) for n in (2, 3, 4, 10)}
 _ON = math.cos(math.radians(20.0))                                            # members that go on in the next one
-_FLAT = 0.002          # k L below which :func:`_twist` takes the cubic: off by (k L)²/200, where round-off is as large
-_FOUR = [3, 12, 9, 13]                                       # θ₁, θ₁', θ₂, θ₂' in the motions of a member that warps
+_FLAT = 0.002           # κ L below which a member twists as if it had no G J: off by (κ L)²/200, as much as round-off
+_FOUR = [3, 12, 9, 13]                                         # θ₁, f₁, θ₂, f₂ in the motions of a member that warps
 
 
-@cite("vlasov_1961", note="torsion of thin open sections with warping that is held; the equation from memory")
-def _twist(x: np.ndarray, L: float, k: float, order: int = 0) -> np.ndarray:
-    """(len(x), 4) the ``order``-th derivative of the twist θ(x) of a member without loads for θ₁, θ₁', θ₂, θ₂', where
-    k² = G J/(E C_w): combinations of 1, x and two exponentials that die away from the ends. For k L < ``_FLAT`` the
-    cubic of a member without G J."""
-    s, a = np.asarray(x, float) / L, k * L
-    if a < _FLAT:
-        P = np.array([[1, 0, -3, 2], [0, 1, -2, 1], [0, 0, 3, -2], [0, 0, -1, 1]], float)
-        f = [math.prod(range(p - order + 1, p + 1)) if p >= order else 0 for p in range(4)]
-        V = np.stack([f[p] * s ** max(p - order, 0) for p in range(4)], axis=1)
-        N = V @ P.T
-    else:
-        e = math.exp(-a)
-        ends = np.array([[1.0, 0.0, 1.0, e], [0.0, 1.0, -a, a * e], [1.0, 1.0, e, 1.0], [0.0, 1.0, -a * e, a]])
-        one, line = float(order == 0), s if order == 0 else np.full_like(s, float(order == 1))
-        V = np.stack([np.full_like(s, one), line, (-a) ** order * np.exp(-a * s), a ** order * np.exp(-a * (1.0 - s))],
-                     axis=1)
-        N = V @ np.linalg.inv(ends)
-    return np.asarray(N * np.array([1.0, L, 1.0, L]) / L ** order)
+@cite("vlasov_1961", note="torsion of thin open sections with warping that is held; the equations from memory, the "
+                          "shear of the warping added by the energy of its stress")
+@dataclass(frozen=True)
+class _Torsion:
+    """A member of length ``L`` that twists by θ(x) and warps by f(x) ω, without loads along it, for θ₁, f₁, θ₂, f₂:
+    T = G J θ′ + G J_s (θ′ − f) and E C_w f″ = −G J_s (θ′ − f), so that f = T/(G J) + A e^(−κx) + B e^(−κ(L − x)) and
+    θ′ = (1 − μ) T/(G J) + μ f with μ = J_s/(J + J_s), κ² = μ G J/(E C_w)."""
+
+    L: float
+    GJ: float
+    ECw: float
+    GJs: float                                                                                         # may be infinite
+
+    @cached_property
+    def mu(self) -> float:
+        return 1.0 / (1.0 + self.GJ / self.GJs)
+
+    @cached_property
+    def a(self) -> float:
+        """κ L."""
+        return self.L * math.sqrt(self.mu * self.GJ / self.ECw)
+
+    @cached_property
+    def soft(self) -> float:
+        """(1 − μ)/(G J): the twist per length of a section that cannot warp, for a torque of one."""
+        return 0.0 if math.isinf(self.GJs) else 1.0 / (self.GJ + self.GJs)
+
+    def _basis(self, s: np.ndarray, order: int) -> tuple[np.ndarray, np.ndarray]:
+        """(len(s), 4) each: four motions, their θ and f L, differentiated ``order`` times by s = x/L."""
+        a, zero, one = self.a, np.zeros_like(s), np.ones_like(s)
+        if a < _FLAT:                                                       # 1, s, s²/2, s³/3 − 2 s E C_w/(G J_s L²)
+            powers = [s ** max(p - order, 0) * (math.perm(p, order) if p >= order else 0) for p in range(4)]
+            lag = 2.0 * self.ECw / (self.GJs * self.L ** 2)
+            return (np.stack([powers[0], powers[1], powers[2] / 2.0, powers[3] / 3.0 - lag * powers[1]], axis=1),
+                    np.stack([zero, *powers[:3]], axis=1))
+        first, last = (-a) ** order * np.exp(-a * s), a ** order * np.exp(-a * (1.0 - s))
+        return (np.stack([one if order == 0 else zero, s if order == 0 else one if order == 1 else zero, first, last],
+                         axis=1),
+                np.stack([zero, one if order == 0 else zero, -a / self.mu * first, a / self.mu * last], axis=1))
+
+    @cached_property
+    def _of_ends(self) -> np.ndarray:
+        """(4, 4) how much of each motion there is for θ₁, f₁, θ₂, f₂."""
+        turn, warp = self._basis(np.array([0.0, 1.0]), 0)
+        return np.asarray(np.linalg.inv(np.stack([turn[0], warp[0], turn[1], warp[1]])) * [1.0, self.L, 1.0, self.L])
+
+    def turn(self, x: np.ndarray, order: int = 0) -> np.ndarray:
+        """(len(x), 4) θ or a derivative of it at x."""
+        return np.asarray(self._basis(np.asarray(x, float) / self.L, order)[0] @ self._of_ends / self.L ** order)
+
+    def warp(self, x: np.ndarray, order: int = 0) -> np.ndarray:
+        """(len(x), 4) f or a derivative of it at x."""
+        return np.asarray(self._basis(np.asarray(x, float) / self.L, order)[1] @ self._of_ends / self.L ** (order + 1))
+
+    @cached_property
+    def stiffness(self) -> np.ndarray:
+        """(4, 4) torque and bimoment at the two ends."""
+        if self.a >= _FLAT:
+            T, B = self.GJ / self.L * self._of_ends[1], self.ECw * self.warp(np.array([0.0, self.L]), 1)
+            K = np.stack([-T, -B[0], T, B[1]])
+            return np.asarray(0.5 * (K + K.T))
+        p, g = _G[4]                                                          # the energy of the motions without G J
+        x = 0.5 * self.L * (1.0 + p)
+        t, f, b = self.turn(x, 1), self.warp(x), self.warp(x, 1)
+        K = self.GJ * (t.T * g) @ t + self.ECw * (b.T * g) @ b
+        if self.soft:
+            K = K + self.GJs * ((t - f).T * g) @ (t - f)
+        return np.asarray(0.5 * self.L * K)
 
 
-def _places(L: float, k: float) -> tuple[np.ndarray, np.ndarray]:
-    """Places and weights along a member for products of :func:`_twist` with polynomials: short pieces near the ends,
-    where the exponentials are, as far as they are more than 1e-15."""
-    step = min(1.0, 4.0 / max(k * L, 1e-300))
+def _places(t: _Torsion) -> tuple[np.ndarray, np.ndarray]:
+    """Places and weights along a member for products of its motions with polynomials: short pieces near the ends, where
+    the exponentials are, as far as they are more than 1e-15."""
+    L, step = t.L, min(1.0, 4.0 / max(t.a, 1e-300))
     d = np.minimum(step * np.arange(10), 1.0)
     cuts = np.unique(np.concatenate([d, 1.0 - d]))
     p, g = _G[10]
@@ -404,46 +459,40 @@ class Frame:
         self.K_warp, self.M_warp = np.zeros((len(w), 14, 14)), np.zeros((len(w), 14, 14))
         even = np.array([[1.0, 0.0, -1.0, 0.0], [0.0] * 4, [-1.0, 0.0, 1.0, 0.0], [0.0] * 4])
         for i, e in enumerate(w.tolist()):
-            s, m, L = self.sections[self.section_of[e]], self.materials[self.material_of[e]], float(self.L[e])
-            GJ, ECw, k = self._torsion(e)
-            ends = np.array([0.0, L])
-            d1, d2, d3 = (_twist(ends, L, k, p) for p in (1, 2, 3))
-            T = GJ * d1 - ECw * d3                                               # the torque, constant along the member
-            K = np.stack([-T[0], -ECw * d2[0], T[1], ECw * d2[1]])
-            if k * L < _FLAT:                                                # the cubic: its energy, not its end forces
-                p, g = _G[4]
-                x = 0.5 * L * (1.0 + p)
-                a, b = _twist(x, L, k, 1), _twist(x, L, k, 2)
-                K = 0.5 * L * (GJ * (a.T * g) @ a + ECw * (b.T * g) @ b)
-            self.K_warp[i][np.ix_(_FOUR, _FOUR)] = 0.5 * (K + K.T) - GJ / L * even
-            x, g = _places(L, k)
-            N, more, rate = np.zeros((len(x), 6, 14)), self._warped(e, x), np.zeros((len(x), 14))
+            s, m, own = self.sections[self.section_of[e]], self.materials[self.material_of[e]], self._torsion(e)
+            self.K_warp[i][np.ix_(_FOUR, _FOUR)] = own.stiffness - own.GJ / own.L * even
+            x, g = _places(own)
+            N, more, size = np.zeros((len(x), 6, 14)), self._warped(e, x), np.zeros((len(x), 14))
             N[:, :, :12] = self._shape(x, np.full(len(x), e))
-            rate[:, _FOUR] = _twist(x, L, k, 1)
+            size[:, _FOUR] = own.warp(x)
             half = np.einsum("p,pia,ij,pjb->ab", g, more, self.I[e], N + 0.5 * more, optimize=True)
-            self.M_warp[i] = half + half.T + float(m.rho) * s.Cw * (rate.T * g) @ rate
+            self.M_warp[i] = half + half.T + float(m.rho) * s.Cw * (size.T * g) @ size
 
-    def rate_of_twist(self, node: int) -> tuple[int, np.ndarray, Section] | None:
-        """The unknown for the rate of twist at a point, the axes (3, 3) of the member that ends there, in rows, and its
+    def warping_unknown(self, node: int) -> tuple[int, np.ndarray, Section] | None:
+        """The unknown f of the warping at a point, the axes (3, 3) of the member that ends there, in rows, and its
         section; None where no section warps. Refused where several of them end that do not go on in each other."""
-        at = [(int(q), e) for e in self.warping.tolist() for q, i in zip(self.warp[e], self.members[e], strict=True)
-              if i == node]
+        at = [(int(self.warp[e, k]), e) for e, k in self._warping_ends(node)]
         if len({q for q, _ in at}) > 1:
             raise ModelError(f"at point {node} several sections end that warp each for itself")
         return (at[0][0], self.T[at[0][1]], self.sections[self.section_of[at[0][1]]]) if at else None
 
-    def _torsion(self, e: int) -> tuple[float, float, float]:
-        """G J, E C_w and k = √(G J/(E C_w)) of a member."""
+    def _warping_ends(self, node: int) -> list[tuple[int, int]]:
+        """Members that warp and end at a point without a hinge, and which end it is."""
+        turns = self.c * node + self.dim
+        return [(e, k) for e in self.warping.tolist() for k in (0, 1)
+                if self.members[e, k] == node and self.numbers[e, self.c * k + self.dim] == turns]
+
+    def _torsion(self, e: int) -> _Torsion:
         s, m = self.sections[self.section_of[e]], self.materials[self.material_of[e]]
-        GJ, ECw = float(m.E) / (2.0 * (1.0 + float(m.nu))) * s.J, float(m.E) * s.Cw
-        return GJ, ECw, math.sqrt(GJ / ECw)
+        E, G = float(m.E), float(m.E) / (2.0 * (1.0 + float(m.nu)))
+        return _Torsion(float(self.L[e]), G * s.J, E * s.Cw, G * s.Js if s.Js else math.inf)
 
     def _warped(self, e: int, x: np.ndarray) -> np.ndarray:
         """(len(x), 6, 14) what the motion of a member that warps has beyond that of :meth:`_shape`."""
         L, out = float(self.L[e]), np.zeros((len(x), 6, 14))
         even = np.stack([1.0 - x / L, 0.0 * x, x / L, 0.0 * x], axis=1)
         way = self.sections[self.section_of[e]]._about_the_shear_centre()
-        out[:, :, _FOUR] = way[:, None] * (_twist(x, L, self._torsion(e)[2]) - even)[:, None]
+        out[:, :, _FOUR] = way[:, None] * (self._torsion(e).turn(x) - even)[:, None]
         return out
 
     def _warping_loads(self, case: str) -> np.ndarray:
@@ -452,9 +501,8 @@ class Frame:
         for line in self.lines.get(case, []):
             for i, e in enumerate(self.warping.tolist()):
                 if line.q1[e].any() or line.q2[e].any():
-                    L = float(self.L[e])
-                    x, g = _places(L, self._torsion(e)[2])
-                    q = line.q1[e] + (x / L)[:, None] * (line.q2[e] - line.q1[e])
+                    x, g = _places(self._torsion(e))
+                    q = line.q1[e] + (x / float(self.L[e]))[:, None] * (line.q2[e] - line.q1[e])
                     out[i] += np.einsum("p,pij,pi->j", g, self._warped(e, x), q)
         return out
 
@@ -662,7 +710,7 @@ class Frame:
         v = np.broadcast_to(np.asarray(value, float), (len(comp),))
         for i in self._nodes(nodes):
             if len(comp) == 6 if warping is None else warping:
-                for q in np.unique(self.warp[(self.members == i) & (self.warp >= 0)]).tolist():
+                for q in sorted({int(self.warp[e, k]) for e, k in self._warping_ends(int(i))}):
                     self.rows.append((np.array([q]), np.ones(1), {}, f"point {i} warping"))
             for k, x in zip(comp, v, strict=True):
                 if x:
@@ -709,6 +757,13 @@ class Frame:
         first = self.n
         self.n += r
         self.numbers[member, own] = first + np.arange(r)
+        q = int(self.warp[member, end])
+        if q >= 0:                                                                 # and warps for itself from now on
+            if np.count_nonzero(self.warp == q) > 1:
+                self.warp[member, end] = self.n
+                self.n += 1
+            else:
+                self.rows = [row for row in self.rows if not (len(row[0]) == 1 and row[0][0] == q)]
         label = f"hinge of member {member}, end {end}"
         self.places.append((label, self.X[node], first))
         if axis is not None:
@@ -824,7 +879,7 @@ class Frame:
                 Unknowns("rotation", turns, "1", self.X, self.dim, self.c),
                 *(Unknowns("rotation", turns, "1", at[None], first, len(turns), label)
                   for label, at, first in self.places),
-                *(Unknowns("rate of twist", ("x",), "1/length", self.X[self.members[e, end]][None], q, 1,
+                *(Unknowns("warping", ("x",), "1/length", self.X[self.members[e, end]][None], q, 1,
                            f"warping {q}") for q, (e, end) in self._first_ends().items()))
 
     def _first_ends(self) -> dict[int, tuple[int, int]]:
@@ -875,7 +930,22 @@ class Frame:
             x = 0.5 * (1.0 + p)
             slope = np.tensordot(np.array([0.0, 1.0, 2.0 * x, 3.0 * x * x]) @ V, at, axes=1) / self.L[:, None, None]
             K += (0.5 * w * self.L * ((1.0 - x) * q[:, 0] + x * q[:, 1]))[:, None, None] * (_t(slope) @ J @ slope)
-        return self._assembled(0.5 * (K + _t(K)))
+        whole = self._assembled(0.5 * (K + _t(K)))
+        if not len(self.warping):
+            return whole
+        out = np.zeros((len(self.warping), 14, 14))
+        for i, e in enumerate(self.warping.tolist()):                           # what the twist has beyond an even one
+            own, L = self._torsion(e), float(self.L[e])
+            z, g = _places(own)
+            a, more = np.zeros((len(z), 3, 14)), np.zeros((len(z), 3, 14))
+            powers = np.stack([0.0 * z, 0.0 * z + 1.0, 2.0 * z / L, 3.0 * (z / L) ** 2], axis=1)
+            a[:, :, :12] = np.tensordot(powers @ V, at[:, e], axes=1) / L
+            way = self.sections[self.section_of[e]]._about_the_shear_centre()[across]
+            more[:, :, _FOUR] = way[:, None] * (own.turn(z, 1) - np.array([-1.0, 0.0, 1.0, 0.0]) / L)[:, None]
+            force = q[e, 0] + z / L * (q[e, 1] - q[e, 0])
+            half = np.einsum("p,pia,ij,pjb->ab", g * force, more, J[e], a + 0.5 * more, optimize=True)
+            out[i] = half + half.T
+        return sp.csr_matrix(whole + self._assembled_warping(out))
 
     def cases(self) -> list[str]:
         return list(dict.fromkeys([*self.nodal, *self.lines])) or ["load"]
@@ -1017,45 +1087,45 @@ class FrameSolution:
         return self._ends[k]
 
     def warping(self, member: int, x: Any = None, case: str | None = None) -> np.ndarray:
-        """(k, 2) at the distances ``x`` (default 21 places) from the first end: the rate of twist θ', and the bimoment
-        E C_w θ″. It makes the normal stress bimoment · ω/C_w, which comes to that of :meth:`stress`, with ω of the
-        :class:`~toporlogy.fem.mesh.cross_section.CrossSection`."""
+        """(k, 2) at the distances ``x`` (default 21 places) from the first end: the size f of the warping and the
+        bimoment E C_w f′. It makes the normal stress bimoment · ω/C_w, which comes to that of :meth:`stress`, with ω of
+        the :class:`~toporlogy.fem.mesh.cross_section.CrossSection`."""
         f, L = self.frame, float(self.frame.L[member])
         s = np.linspace(0.0, L, 21) if x is None else np.atleast_1d(np.asarray(x, float))
         if f.plane or f.warp[member, 0] < 0:
             T = np.zeros(len(s)) if f.plane or f.is_bar[member] else (
                 self.forces(member, s, case) @ f.sections[f.section_of[member]]._arms()[3])
             return np.column_stack([T * f.S[member][3, 3] if T.any() else T, np.zeros(len(s))])
-        rate, _, change = self._twisted(member, s, case)
-        return np.column_stack([rate, f._torsion(member)[1] * change])
+        size, change, *_ = self._twisted(member, s, case)
+        return np.column_stack([size, f._torsion(member).ECw * change])
 
-    def _twisted(self, member: int, x: np.ndarray, case: str | None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """θ', its integral from the first end and θ″ of a member that warps: G J θ' − E C_w θ‴ = T, the torque about
-        the shear centre, which is a parabola at most, with the rates at the two ends."""
-        f, L, P = self.frame, float(self.frame.L[member]), np.polynomial.polynomial
-        GJ, ECw, k = f._torsion(member)
+    def _twisted(self, member: int, x: np.ndarray, case: str | None) -> tuple[np.ndarray, ...]:
+        """f, f′, θ′ and the integral of θ′ from the first end, of a member that warps, and the torque about the shear
+        centre. That is a parabola at most, T(x); f″ = κ² (f − T/(G J)) with f known at the two ends."""
+        f, own, P = self.frame, self.frame._torsion(member), np.polynomial.polynomial
+        L, a, s = own.L, own.a, x / own.L
         ends = self.base.U[:, self.base._case(case)][f.warp[member]]
-        a, s = k * L, x / L
         T0, T1, T2 = self.forces(member, L * np.array([0.0, 0.5, 1.0]), case) @ f.sections[
             f.section_of[member]]._arms()[3]
         T = np.array([T0, 4.0 * T1 - 3.0 * T0 - T2, 2.0 * (T0 + T2) - 4.0 * T1])
-        if a < 0.3:                                                         # d²θ'/ds² = a² θ' − T L²/(E C_w), in rounds
+        if a < 0.3:                                                                                       # in rounds
             p: np.ndarray = np.zeros(1, float)
             for _ in range(7):
-                q = P.polyint(P.polysub(a * a * p, T * L * L / ECw), 2)
+                q = P.polyint(P.polysub(a * a * p, T * own.mu * L * L / own.ECw), 2)
                 p = P.polyadd(q, [ends[0], ends[1] - ends[0] - P.polyval(1.0, q)])
             A = B = 0.0
         else:
-            p, e = (T + np.array([2.0 * T[2] / a ** 2, 0.0, 0.0])) / GJ, math.exp(-a)
+            p, e = (T + np.array([2.0 * T[2] / a ** 2, 0.0, 0.0])) / own.GJ, math.exp(-a)
             A, B = np.linalg.solve([[1.0, e], [e, 1.0]], ends - P.polyval([0.0, 1.0], p))
-        here, there, last = np.exp(-a * s), np.exp(-a * (1.0 - s)), math.exp(-a)
-        return (P.polyval(s, p) + A * here + B * there,
-                L * (P.polyval(s, P.polyint(p)) + (A * (1.0 - here) + B * (there - last)) / a),
-                (P.polyval(s, P.polyder(p)) + a * (B * there - A * here)) / L)
+        here, there, last, torque = np.exp(-a * s), np.exp(-a * (1.0 - s)), math.exp(-a), P.polyval(s, T)
+        size = P.polyval(s, p) + A * here + B * there
+        way = L * (P.polyval(s, P.polyint(p)) + ((A * (1.0 - here) + B * (there - last)) / a if a >= 0.3 else 0.0))
+        return (size, (P.polyval(s, P.polyder(p)) + a * (B * there - A * here)) / L, own.soft * torque + own.mu * size,
+                own.soft * L * P.polyval(s, P.polyint(T)) + own.mu * way, torque)
 
     def energies(self, member: int, x: Any = None, case: str | None = None) -> np.ndarray:
         """(k, 5) strain energy per length at the distances ``x`` (default 21 places): of the axial force, the shear
-        forces, the twist, the bending moments, and of the warping."""
+        forces, the twist, the bending moments, and of the warping with its shear."""
         f, s = self.frame, np.linspace(0.0, float(self.frame.L[member]), 21) if x is None else np.atleast_1d(
             np.asarray(x, float))
         if f.plane:
@@ -1066,8 +1136,9 @@ class FrameSolution:
             return np.column_stack([q[:, 0] ** 2 / (2.0 * float(m.E) * section.A), np.zeros((len(s), 4))])
         out = np.column_stack([section.energies(q, m), np.zeros(len(s))])
         if f.warp[member, 0] >= 0:
-            (GJ, ECw, _), w = f._torsion(member), self.warping(member, s, case)
-            out[:, 2], out[:, 4] = 0.5 * GJ * w[:, 0] ** 2, 0.5 * w[:, 1] ** 2 / ECw
+            own, (_, change, rate, _, torque) = f._torsion(member), self._twisted(member, s, case)
+            out[:, 2] = 0.5 * own.GJ * rate ** 2
+            out[:, 4] = 0.5 * own.ECw * change ** 2 + 0.5 * (torque - own.GJ * rate) ** 2 / own.GJs
         return np.asarray(out)
 
     def tension(self, case: str | None = None) -> np.ndarray:
@@ -1116,8 +1187,8 @@ class FrameSolution:
             even = np.zeros(len(s))
             for p, w in zip(*_G[4], strict=True):
                 T = self.forces(member, 0.5 * s * (1.0 + p), case) @ sec._arms()[3]
-                even += 0.5 * w * s * T / f._torsion(member)[0]
-            d += np.outer(self._twisted(member, s, case)[1] - even, sec._about_the_shear_centre())
+                even += 0.5 * w * s * T / f._torsion(member).GJ
+            d += np.outer(self._twisted(member, s, case)[3] - even, sec._about_the_shear_centre())
         return np.asarray(d @ f.turn[member, :c, :c])
 
     def stress(self, member: int, x: Any = None, case: str | None = None, at: Any = None) -> np.ndarray:

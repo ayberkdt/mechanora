@@ -429,6 +429,37 @@ def test_sc7b_the_twist_of_an_open_section() -> None:
     assert (even[1:4] / solid - 1 > 0.25).all()
 
 
+@pytest.mark.slow
+@pytest.mark.parametrize("name", ["rectangle", "box", "I", "channel"])
+def test_sc7c_bars_between_plates_that_twist(name: str) -> None:
+    """31 December 2026. Short bars whose ends can neither warp nor lose their shape, twice and four times as long as their section is large:
+    the end turns as that of T10 cells does. Without the shear of the warping (J_s) the bars are 6 to 30 % too stiff at the shorter length, and
+    without warping at all the open ones turn twenty times too far."""
+    def rect(a: float, b: float, at: float = 0.0) -> Any:
+        return polygon([(at, at), (a - at, at), (a - at, b - at), (at, b - at)])
+    drawn, h, layers = {"rectangle": (Outline(rect(20, 30)), 4.8, 1.7), "box": (Outline(rect(40, 20)), 4.0, 2.0),
+                        "I": (Outline(polygon([(0, 0), (40, 0), (40, 4), (22, 4), (22, 56), (40, 56), (40, 60), (0, 60), (0, 56), (18, 56), (18, 4), (0, 4)])), 5.0, 2.0),
+                        "channel": (Outline(polygon([(0, 0), (40, 0), (40, 4), (4, 4), (4, 56), (40, 56), (40, 60), (0, 60)])), 5.0, 2.0)}[name]
+    if name == "box":
+        drawn.hole(rect(40, 20, 2.0))
+    s, steel, d = section_of(drawn).section, Elastic(E=210e3, nu=0.3), 40.0 if name == "box" else 30.0 if name == "rectangle" else 60.0
+    T, off = np.array([0.0, 0.0, 1000.0]), {}
+    for r in (2, 4):
+        L = r * d
+        mesh = extrude(mesh_outline(drawn, h, "T6", layers=layers), L, max(round(L / h), 8))
+        m = ElasticModel(mesh, steel).fix("lower").remote("load", "upper", at=(*s.shear_centre, L), rigid=True)
+        k = np.flatnonzero(np.abs(mesh.points[:, 2] - L) < 1e-6)
+        u = m.load_remote("load", np.zeros(3), T).solve("direct").displacement()[k]
+        x, y = (mesh.points[k, :2] - mesh.points[k, :2].mean(axis=0)).T
+        solid = float(np.sum(x * u[:, 1] - y * u[:, 0]) / np.sum(x * x + y * y))
+        for what, q in (("even", replace(s, Cw=0.0)), ("no shear", replace(s, Js=0.0)), ("whole", s)):
+            f = Frame([[0.0, 0.0, 0.0], [0.0, 0.0, L]], [[0, 1]], q, steel, up=(1.0, 0.0, 0.0)).fix(0).fix(1, "z", warping=True)
+            off[r, what] = float(f.force(1, moment=T).solve().rotation()[1, 2]) / solid - 1
+    print("SC7c", name, {k: round(v, 4) for k, v in off.items()})
+    assert abs(off[2, "whole"]) < 0.04 and abs(off[4, "whole"]) < 0.02 and off[2, "no shear"] < -0.05
+    assert off[2, "even"] > (10.0 if name in ("I", "channel") else 0.03)
+
+
 @needs_cad
 @pytest.mark.cad
 def test_sc8_struts() -> None:
@@ -497,3 +528,31 @@ def test_sc10_what_is_no_section() -> None:
         cross_section(replace(m, cells=m.cells[[0, 3]], cell_tags=m.cell_tags[[0, 3]], facet_sets={}))
     with pytest.raises(ModelError, match="kyz"):
         Section(1.0, 1.0, 1.0, 1.0, kyz=2.0)
+
+
+@pytest.mark.parametrize(("a", "b"), [(9.0, 2.0), (6.0, 5.0)])
+def test_sc9_the_shear_of_the_warping_of_an_ellipse(a: float, b: float) -> None:
+    """ω = c y z, and χ = y z (α + β y² + γ z²) has −∇²χ = ω and no slope across the edge for β (3 + a²/b²) = γ (3 + b²/a²) =
+    −α (1/a² + 1/b²), β + γ = −c/6. J_s = C_w²/∫ω χ."""
+    c = (b * b - a * a) / (a * a + b * b)
+    p, q = 3 + a * a / (b * b), 3 + b * b / (a * a)
+    beta = -c / 6 * q / (p + q)
+    gamma, alpha = -c / 6 - beta, -beta * p / (1 / (a * a) + 1 / (b * b))
+    Cw = c * c * pi * (a * b) ** 3 / 24
+    energy = c * pi * (a * b) ** 3 * (alpha / 24 + (beta * a * a + gamma * b * b) / 64)
+    s = section_of(Outline(ellipse((1.0, -2.0), a, b, 20.0))).section
+    print("SC9 ellipse", a, b, s.Js, "closed form", Cw * Cw / energy, "J", s.J)
+    assert s.Js == pytest.approx(Cw * Cw / energy, rel=1e-3) and s.Cw == pytest.approx(Cw, rel=1e-3)
+
+
+def test_sc9_the_shear_of_the_warping_of_an_i_section() -> None:
+    """Thin flanges at the distance h bend in their planes against each other: a force T/h with the shear area 5/6 b t in each, J_s = 5/12 h² b t.
+    A circle and a tube do not warp."""
+    off = []
+    for t in (1.0, 0.5):
+        H, b = 60.0, 40.0
+        w = [(0, 0), (b, 0), (b, t), (b / 2 + t / 2, t), (b / 2 + t / 2, H - t), (b, H - t), (b, H), (0, H), (0, H - t), (b / 2 - t / 2, H - t), (b / 2 - t / 2, t), (0, t)]
+        s = section_of(Outline(polygon(w))).section
+        off.append(s.Js / (5 / 12 * (H - t) ** 2 * b * t) - 1)
+    print("SC9 I section", off)
+    assert 0 < off[1] < 0.6 * off[0] < 0.02 and section_of(Outline(circle((0, 0), 10.0))).section.Js == 0.0

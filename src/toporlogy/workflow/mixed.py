@@ -177,14 +177,14 @@ class MixedPart:
             else:
                 assert isinstance(two, BeamOfPart)
                 a, b = self._node(p, f), self._node(q, g)
-                j.tie((P, a), (Q, b), warping=_go_on(one.frame.rate_of_twist(a), two.frame.rate_of_twist(b)))
+                j.tie((P, a), (Q, b), warping=_go_on(one.frame.warping_unknown(a), two.frame.warping_unknown(b)))
         return j
 
     def _warping(self, i: int, face: int) -> Callable[[np.ndarray], np.ndarray] | None:
         """How the section at the end of a beam warps when it is twisted, where that counts."""
         m, node = self.models[i], self._node(i, face)
         assert isinstance(m, BeamOfPart)
-        return m.sections[0 if node == 0 else -1].warping_at if m.frame.rate_of_twist(node) else None
+        return m.sections[0 if node == 0 else -1].warping_at if m.frame.warping_unknown(node) else None
 
     def solve(self) -> StaticSolution:
         return static_solution(self.structure, "direct")

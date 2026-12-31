@@ -73,16 +73,23 @@ Not independent of each other: FR3 and `fem/frame.py` use the same idea in two c
 
 ## 31 December 2026: warping (FR12)
 
-Two misses of the geometry programme had one cause (SC7 in [GP_G6_sections](GP_G6_sections.md), JS5 in [GP_G6c_joined](GP_G6c_joined.md)): an open thin section leaves its plane when it is twisted, and the frame had no unknown for that. A section with a warping constant `Cw` now gives its member one more unknown at each end, the rate of twist θ′. The member is the exact solution of Vlasov's equation, G J θ″ − E C_w θ⁗ = −m, for a torque m that changes evenly along it; the consistent mass has the same motion and ρ C_w θ′². Members that go on in each other share the unknown (less than 20° apart, C_w and J within a factor of two). `fix` holds the warping where it holds all six motions; `FrameSolution.warping` gives θ′ and the bimoment. The equation is quoted from memory (Vlasov 1961), not read in this session.
+Two misses of the geometry programme had one cause (SC7 in [GP_G6_sections](GP_G6_sections.md), JS5 in [GP_G6c_joined](GP_G6c_joined.md)): a section leaves its plane when it is twisted, an open thin one most of all, and the frame had no unknown for that. A section with a warping constant `Cw` now gives its member one more unknown at each end, the size f of the warping u_x = f ω.
+
+**Equations.** The bimoment is B = E C_w f′. Where it changes the warping stress needs a shear stress, which carries a part of the torque: T = G J θ′ + G J_s (θ′ − f), B′ = −G J_s (θ′ − f). So f = T/(G J) + A e^(−κx) + B e^(−κ(L − x)) and θ′ = (1 − μ) T/(G J) + μ f with μ = J_s/(J + J_s), κ² = μ G J/(E C_w), and the member is the exact solution of this. Without J_s (infinite) f = θ′ and this is Vlasov's equation, quoted from memory (Vlasov 1961) and not read in this session. J_s = C_w²/∫|∇χ|² with −∇²χ = ω comes from the energy of that shear stress on the mesh of the section, as the shear areas do; own derivation. The consistent mass has the same motion and ρ C_w f². What axial forces do to a member (`stiffness_of_tension`) has the same twist.
+
+**Choices.** Members that go on in each other share the unknown (less than 20° apart, C_w and J within a factor of two); a hinge ends that. `fix` holds the warping where it holds all six motions. `FrameSolution.warping` gives f and the bimoment.
+
+**Vlasov's equation alone was not enough.** The first version of this day had f = θ′. Between two plates that keep them from warping, bars twice as long as their section is large came out too stiff against T10 cells: I section 23 %, channel 30 %, rectangle 7 %, box 9 % (SC7c); a box is then worse than without any warping (4 % too soft). With J_s they are 2.3, 3.2, 0.7 and −0.2 % off, and at twice that length 0.9, 1.4, 0.4 and −0.5 %.
 
 | Check | Result |
 |---|---|
-| a torque at the end, one end or both held, free to warp; k L from 0.01 to 60, one member and five | closed forms to 1e-7 |
+| a torque at the end, one end or both held, free to warp; κ L from 0.01 to 60, J_s from 0.1 J to infinite, one member and five | closed forms to 2e-7 |
 | loads along a member that leave the shear centre aside, one member against twelve; an even torque | 1e-9; closed form to 1e-6 |
 | first frequency of torsion against the root of the determinant, 1, 2, 4, 8 members | +5.8e-3, +5.9e-4, +4.0e-5, +2.5e-6: fourth order |
-| energy, balance, rigid motions, the places that a member carries | as for any other structure |
+| columns that turn about themselves, or bend and turn because their shear centre is not their centroid, 16 and 8 members | 1e-7 to 4e-5 above the closed forms, fourth order; with J_s 3e-4, second order, as all beams with shear (FR8) |
+| energy, balance, rigid motions, the places that a member carries, a hinge between two members | as for any other structure; closed form to 1e-7 |
 
-Not here: derivatives by the sizes of such sections (refused), the shear that the warping stresses need, and the stresses themselves in `stress` (bimoment · ω/C_w comes to them).
+Not here: derivatives by the sizes of such sections (refused); what the shear of the warping does together with a shear force in a section without two axes of symmetry; and the warping stresses in `stress` (bimoment · ω/C_w comes to them).
 
 <!-- vv_kapanan: generated -->
 ## What became of the misses (2026-12-31)

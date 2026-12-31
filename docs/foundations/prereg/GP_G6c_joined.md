@@ -56,7 +56,7 @@ That forces, moments and work pass, and that pieces in the right model give the 
 
 Two causes, both removed; JS5 holds as registered, the largest difference is 0.5 %.
 
-* *The second frequency (−12 %).* Beams warp now ([FD_C03_frames](FD_C03_frames.md), FR12), and the joints pass it on: `section(…, warping=ω)` and `warping_on_face` look for θ′ω next to the six motions of a rigid body, in the mean of squares over the section, with ω of the cross-section on a mesh. The bimoment goes back the same way, as stresses that balance themselves. JS9: the end of a channel under a torque, 100 of its 250 as walls or as a solid, turns by +0.6 and +0.4 % beside a single beam. Without passing the warping on it turns by 38 % too much.
+* *The second frequency (−12 %).* Beams warp now ([FD_C03_frames](FD_C03_frames.md), FR12), and the joints pass it on: `section(…, warping=ω)` and `warping_on_face` look for f ω next to the six motions of a rigid body, in the mean of squares over the section, with ω of the cross-section on a mesh. The bimoment goes back the same way, as stresses that balance themselves. JS9: the end of a channel under a torque, 100 of its 250 as walls or as a solid, turns by +0.2 and +0.01 % beside a single beam. Without passing the warping on it turns by 37 % too much.
 * *The deflection (−1.35 %).* Not of the beam but of the shell: the strip of the web inside of the flange was there twice, see [GP_G6b](GP_G6b_middle_surfaces.md).
 
 <!-- vv_kapanan: generated -->

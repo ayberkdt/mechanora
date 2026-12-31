@@ -27,7 +27,7 @@ equations. And such a motion costs nothing.
 * The mean motion of a face of a solid is that of :meth:`~toporlogy.fem.mesh.model.ElasticModel.remote` with
   ``rigid=False``; tie a place to that point.
 * An open thin section also leaves its plane when it is twisted. With ``warping``, the shape ω of that motion over the
-  section, one more is looked for next to those of a rigid body, θ' ω along the axis: :meth:`~JoinedStructure.section`
+  section, one more is looked for next to those of a rigid body, f ω along the axis: :meth:`~JoinedStructure.section`
   and :meth:`~JoinedStructure.warping_on_face` give its size to the member of a :class:`~toporlogy.fem.frame.Frame`,
   and take from it the stresses that go with it. Without, the end of the member warps freely, and the part is softer
   in torsion than it is.
@@ -79,11 +79,11 @@ def _cross(r: np.ndarray) -> np.ndarray:
 
 
 def _motions_of_a_section(r: np.ndarray, warping: Callable[[np.ndarray], np.ndarray] | None,
-                          rate: tuple[int, np.ndarray] | None) -> np.ndarray:
-    """(n, 3, 6 or 7) displacements at the places ``r`` (n, 3) from a point: u = q + θ × r, and θ' ω along the axis."""
+                          size: tuple[int, np.ndarray] | None) -> np.ndarray:
+    """(n, 3, 6 or 7) displacements at the places ``r`` (n, 3) from a point: u = q + θ × r, and f ω along the axis."""
     R = [np.tile(np.eye(3), (len(r), 1, 1)), _cross(r)]
-    if warping is not None and rate is not None:
-        x, y, z = rate[1]
+    if warping is not None and size is not None:
+        x, y, z = size[1]
         R.append((np.asarray(warping(np.stack([r @ y, r @ z], axis=1)), float)[:, None] * x)[:, :, None])
     return np.concatenate(R, axis=2)
 
@@ -209,9 +209,9 @@ class JoinedStructure:
         return self
 
     # ------------------------------------------------------------------------------------------ connections
-    def _rate(self, a: tuple[str, int | str]) -> tuple[int, np.ndarray]:
-        """The number of the rate of twist at a node of a frame, and the axes of its member."""
-        of = getattr(self._part(a[0]), "rate_of_twist", None)
+    def _warping_of(self, a: tuple[str, int | str]) -> tuple[int, np.ndarray]:
+        """The number of the warping at a node of a frame, and the axes of its member."""
+        of = getattr(self._part(a[0]), "warping_unknown", None)
         got = None if of is None or isinstance(a[1], str) else of(int(a[1]))
         if got is None:
             raise ValueError(f"no member with a section that warps ends at {a}")
@@ -224,7 +224,7 @@ class JoinedStructure:
         line, which also warp by the same amount."""
         p, q = self.place(a), self.place(b)
         if warping:
-            pair = np.array([self._rate(b)[0], self._rate(a)[0]])
+            pair = np.array([self._warping_of(b)[0], self._warping_of(a)[0]])
             self._equations(np.array([[1.0, -1.0]]), pair, f"warping {a} {b}", pair[:1])
         odd = [f for f in free if f not in _MOTIONS[3:]]
         if odd:
@@ -339,7 +339,7 @@ class JoinedStructure:
         ``cells``. ``warping``: ω for places (n, 2) in the section of the member that ends at ``a``, from its line
         (:meth:`~toporlogy.fem.mesh.cross_section.CrossSection.warping_at`), which then warps with the shell."""
         p, s, first = self.place(a), self._shell(shell), self.first[shell]
-        rate = None if warping is None else self._rate(a)
+        size = None if warping is None else self._warping_of(a)
         if not len(p.turns):
             raise ValueError(f"{a} has no rotations")
         if (nodes is None) == (cells is None):
@@ -372,7 +372,7 @@ class JoinedStructure:
                 H.append(t)
                 O.append(off)
         x, w, d, h, o, N, on = (np.concatenate(v) for v in (X, W, D, H, O, NN, of))
-        m = 6 if rate is None else 7
+        m = 6 if size is None else 7
         A, dofs = np.zeros((m, m)), np.unique(on)
         G = np.zeros((m, 6 * len(dofs)))
         at = np.searchsorted(dofs, on)
@@ -381,7 +381,7 @@ class JoinedStructure:
             z = o + sign * h / np.sqrt(12.0)
             weight = 0.5 * w * h
             r = x + z[:, None] * d - p.at
-            R = _motions_of_a_section(r, warping, rate)
+            R = _motions_of_a_section(r, warping, size)
             A += np.einsum("pik,pil,p->kl", R, R, weight)
             turn = _cross(z[:, None] * d)
             for b in range(N.shape[1]):
@@ -393,7 +393,7 @@ class JoinedStructure:
         if np.linalg.cond(A * scale * scale[:, None]) > 1e10:
             raise ValueError(f"this piece of {shell} does not say how {a} turns")
         S = np.linalg.solve(A * scale * scale[:, None], G * scale[:, None]) * scale[:, None]
-        numbers = np.concatenate([p.moves, p.turns, [] if rate is None else [rate[0]],
+        numbers = np.concatenate([p.moves, p.turns, [] if size is None else [size[0]],
                                   (first + 6 * dofs[:, None] + np.arange(6)).ravel()]).astype(np.int64)
         return self._equations(np.concatenate([np.eye(m), -S], axis=1), numbers, f"{a} on a section of {shell}",
                                numbers[:m])
@@ -402,20 +402,20 @@ class JoinedStructure:
                         warping: Callable[[np.ndarray], np.ndarray]) -> JoinedStructure:
         """The member that ends at ``a`` warps with the facets ``where`` of a solid; ``warping`` as in :meth:`section`.
         The motion of the face as a whole is not passed on here: :meth:`tie` does that."""
-        p, m, rate = self.place(a), self._part(solid), self._rate(a)
+        p, m, size = self.place(a), self._part(solid), self._warping_of(a)
         problem = getattr(m, "problem", None)
         if problem is None or getattr(m, "dim", 3) != 3:
             raise ValueError(f"{solid} is no solid on a mesh")
         f = m.facets(where)                                                                 # type: ignore[attr-defined]
         fg, _ = problem.facet_geometry(f, 2 * get(problem.mesh.ref.facet_element).degree + 2)
-        R = _motions_of_a_section((fg.x - p.at).reshape(-1, 3), warping, rate).reshape(*fg.x.shape, 7)
+        R = _motions_of_a_section((fg.x - p.at).reshape(-1, 3), warping, size).reshape(*fg.x.shape, 7)
         A = np.einsum("fqik,fqil,fq->kl", R, R, fg.dS, optimize=True)
         G = np.einsum("fqik,qa,fq->kfai", R, fg.N, fg.dS, optimize=True).reshape(7, -1)
         scale = 1.0 / np.sqrt(A.diagonal())
         last = np.linalg.solve(A * scale * scale[:, None], np.eye(7)[6]) * scale * scale[6]
         dofs, at = np.unique(problem.facet_dofs(f), return_inverse=True)
         row = np.bincount(at.ravel(), last @ G, len(dofs))
-        numbers = np.concatenate([[rate[0]], self.first[solid] + dofs])
+        numbers = np.concatenate([[size[0]], self.first[solid] + dofs])
         return self._equations(np.concatenate([[1.0], -row])[None], numbers, f"warping of {a} on {solid}", numbers[:1])
 
     # ------------------------------------------------------------------------------------------ springs, masses, loads

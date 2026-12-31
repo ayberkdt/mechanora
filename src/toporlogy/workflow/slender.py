@@ -94,7 +94,7 @@ def _doubts(line: PartAxis, sections: Sequence[CrossSection]) -> tuple[str, ...]
                    "section; the stresses are not those of a straight beam")
     for s in sections:
         thin = s.section.J / s.polar
-        reach = math.sqrt(2.6 * s.Cw / s.section.J)                             # sqrt(E C_w/(G J)) for nu = 0.3
+        reach = math.sqrt(2.6 * s.Cw * (1.0 / s.section.J + 1.0 / s.section.Js)) if s.section.Js else 0.0  # nu = 0.3
         if thin < 0.1 and reach > 0.1 * line.length:
             out.append(f"the section is open and thin (torsion constant {thin:.2g} of the polar moment): over about "
                        f"{reach:.3g} from where its warping is held a torque also makes normal stress, which "
