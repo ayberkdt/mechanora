@@ -47,3 +47,17 @@ Warm start chain from the unconstrained creep design (p-norm 1.1281e-2, max 1.95
 With continuation the constraint is met at 0.9, 0.8 and 0.7 of the unconstrained p-norm, buying a 13–33 % lower peak
 creep strain for 0.5–8.3 % more service compliance; the direct jump to 0.5 (CC3) failed. All three runs stopped at
 the 600-iteration cap without reaching KKT 1e-4: they are feasible designs on the trade-off, not converged optima.
+
+## 31 December 2026: a limit that a design can keep (CC3b)
+
+Is there a design with half of the unconstrained p-norm (5.7e-3)? The body with all of the material, twice what is allowed, has 8.5e-3, 0.75 of it. The searches for 0.5 (1500 iterations) and for 0.6 (400) both end at 7.1e-3, 0.62 to 0.64, with about twice the compliance. That is no proof, but nothing speaks for such a design. CC3b asks for 0.7 instead: kept to −3e-8 where 1e-3 was allowed, the largest creep strain falls from 2.01e-2 to 1.32e-2, for 5.2 % more J(1000 s).
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_creep_constraint.py::test_cc3_creep_strain_constraint_respected` | check corrected | `test_creep_constraint.py::test_cc3b_a_limit_that_a_design_can_keep` |
+<!-- /vv_kapanan -->

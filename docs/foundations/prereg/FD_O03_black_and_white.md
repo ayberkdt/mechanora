@@ -97,3 +97,17 @@ Runs: `docs/olcumler/fd_o03_ilk_kosu.txt` (four), with the corrections and addit
 **Falsifiers.** None spoke. The part of the triangles has a compliance 2.6 % above that of its densities, the one of the squares 0.2 % below.
 
 **State of O03.** The criteria of the plan are met in the plane: nothing grey inside, walls and gaps measured on the returned part, one piece, limits calculated again on it, and by another program. In space the same holds for a projected design whose walls are measured but not controlled. NOT VERIFIED: whether such a part can be made; supports and tools are not modelled on general meshes.
+
+## 31 December 2026: BW6 with walls of three cells
+
+The eroded design was cut each time the sharpness of the projection was doubled: its compliance went from 33 to 10⁶, and grey cells no longer showed the way back. `robust_continuation` has a `factor` now. With 1.25 every 10 iterations, and no new start of the optimiser at such a small step, the four criteria of BW6 hold: nothing grey inside, one piece, 39.6 % of the volume, the part 5.6 % stiffer than the densities say. Four ways of small steps (1.1 to 1.25 every 6 to 20 iterations) end between 22.6 and 24.1; the start from the projected design ended badly. The test had also asked for a compliance below 20, a number that this page gives to the projected design alone.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_black_and_white.py::test_bw6_in_space[walls]` | check corrected | `test_black_and_white.py::test_bw6b_walls_of_three_cells` |
+<!-- /vv_kapanan -->
