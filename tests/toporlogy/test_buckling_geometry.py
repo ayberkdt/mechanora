@@ -263,7 +263,9 @@ def test_gc1_to_gc3_gc5_gc6_gc9_stepped_bar_chain(bar) -> None:
     assert er["open"] == 0 and er["non_manifold"] == 0 and er["misoriented"] == 0                 # GC3
     assert st["surface"]["metrics"]["cad_excursion"] <= 0.05 * res.grid.h                        # GC5
     unv = [c["status"] for c in st["surface"]["checks"] if c["name"] in UNEVALUABLE]
-    assert unv == ["UNVERIFIED"] * 3 and rec["geometry_verdict"] != "PASS"                        # GC6
+    assert unv == ["UNVERIFIED"] * 2 and rec["geometry_verdict"] != "PASS"                        # GC6
+    own = next(c for c in st["surface"]["checks"] if c["name"] == "self_intersection")        # evaluated since 31 Dec 2026
+    assert own["value"] == 0 and own["status"] == "PASS"
     assert st["reanalysis_t10"]["status"] == "NOT VERIFIED"                                       # GC9
 
 

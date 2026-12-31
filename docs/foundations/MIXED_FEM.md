@@ -41,9 +41,9 @@ Weak form (all v, q): `∫ 2G dev ε(u):ε(v) − ∫ p div v = f(v)`, `−∫ q
   reported). Inf-sup (dense β): T6 0.332 → 0.331 and Q9 0.453 → 0.437 for n = 4 → 16, one zero mode (the constant); equal-order
   Q4–Q1 has 8 zero modes at every n and Q4–P0 has 2 (checkerboard), β falling with n: negative controls.
 * **Solver compatibility.** MINRES with the block-diagonal SPD preconditioner `diag(A_dev,ff, (1/G+1/K) M)` at ν = 0.4999
-  converges in 15 and 9 iterations (n = 8, 16). The plain MINRES control did not reach its tolerance (120 and 148 iterations,
-  true residuals 4e-4, 2e-3): the preregistered growth claim failed (strict xfail, ledger entry), so nothing is claimed about plain MINRES except
-  that it did not converge to 1e-6 in these runs.
+  converges in 15 and 9 iterations (n = 8, 16). The plain MINRES control stopped on its own estimate of the residual (120 and
+  148 iterations, true residuals 4e-4, 2e-3), so the preregistered growth claim failed at first. Since 31 December 2026
+  `krylov_solve(explicit=True)` stops on the residual itself: 382 and 902 iterations to 1e-6, and the claim holds as registered.
 * **Locking vs conditioning (X3).** Cantilever, L/D = 32, plane stress, closed-form energy by quadrature. Q4 deficit
   `d = 1/R − 1` follows the parasitic-shear estimate `d_pred = ((1−ν)/2)(hx/D)²` within a factor 1.1–1.4 (d/d_pred = 1.17, 1.12,
   1.10 at hx/D = 1, 2, 4; d scales ×3.8–3.95 per doubling of hx). Q9 stays at R ≥ 0.998. Q4IM (square elements, ny = 1, 2, 4)

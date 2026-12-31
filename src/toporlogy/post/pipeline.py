@@ -374,7 +374,8 @@ def finalize(domain: Any, xphys: np.ndarray, preserve: Sequence[Role] = (), para
         "opening": _strip(op), "closing": _strip(cl),
         "fillet_radius_ok": bool(cl["r_used"] >= p.r_fillet_min - 1e-12),
         "topology_grid": topo_grid, "topology_mesh": _topo_summary(M.mesh_topology(V, F)),
-        "edges": M.edge_report(F, len(V)), "decimation": dec, "quality": M.quality(V, F),
+        "edges": M.edge_report(F, len(V)), "crossings": int(len(M.crossings(V, F))),
+        "decimation": dec, "quality": M.quality(V, F),
         "quality_raw": M.quality(Vr, Fr), "vs_raw": M.compare(V, F, Vr, Fr),
         "vs_implicit": _implicit_error(V, implicit),
         "interfaces": measure_interfaces(V, F, roles, hf),
@@ -394,7 +395,8 @@ def _volume_of_the_field(V: np.ndarray, F: np.ndarray, feats: SM.Features, volum
                          held: np.ndarray | None = None) -> tuple[np.ndarray, float]:
     """The free surface moved by one small distance along its normals, so that the triangles enclose the volume of the
     field. They are chords: on members of four cells of the fine grid they lose half a per cent. At most a twentieth of
-    a cell; points on functional surfaces stay, and those of ``held``. Returns the distance too."""
+    a cell; points on functional surfaces stay, those of ``held``, and where two sides of a gap would pass each other.
+    Returns the distance too."""
     free = ~feats.locked if feats.assign.size else np.ones(len(V), bool)
     if held is not None:
         free &= ~held
@@ -407,7 +409,7 @@ def _volume_of_the_field(V: np.ndarray, F: np.ndarray, feats: SM.Features, volum
     turn = 1.0 if M.enclosed_volume(V, F) > 0 else -1.0
     out = V.copy()
     out[free] += turn * lost / room * n[free]
-    return out, lost / room
+    return SM.kept_apart(V, out, F), lost / room
 
 
 def _strip(d: dict[str, Any]) -> dict[str, Any]:
@@ -525,51 +527,84 @@ def _with_edges_of_boxes(V: np.ndarray, F: np.ndarray, roles: Sequence[Role], ph
             good[np.flatnonzero(good)[np.isin(which.reshape(-1), bad)]] = False
         V, F = W, G
         held = np.concatenate([held, np.zeros(len(V) - len(held), bool)]) | (side(V) >= 0).any(axis=1)
+        # two triangles beside each other may both have got the same corner: one point, and what lay double goes
+        _, first, which = np.unique(V, axis=0, return_index=True, return_inverse=True)
+        F = first[which.reshape(-1)][F]
+        _, which, times = np.unique(np.sort(F, axis=1), axis=0, return_inverse=True, return_counts=True)
+        F = F[times[which.reshape(-1)] == 1]
     return V, F, held
+
+
+# places of the grid that :func:`remesh` tries, in sixths of a cell: every pair of axes in all its combinations
+_PLACES = ((0, 0, 0), (1, 1, 1), (2, 2, 2), (0, 1, 2), (1, 2, 0), (2, 0, 1), (0, 2, 1), (1, 0, 2), (2, 1, 0))
+
+
+def _start(lo: np.ndarray, e: float, roles: Sequence[Role]) -> np.ndarray:
+    """The first point of a grid of spacing ``e``, less than a cell below ``lo``, whose planes stay as far from the
+    faces of the boxes as they can. A face in a plane of the grid is zero at the points of the grid, and contouring
+    makes of it triangles without a size, which smoothing then turns over at the edge of a wedge."""
+    out = np.array(lo, float)
+    for k in range(3):
+        at = [float(v[k]) for r in roles if isinstance(r.shape, BoxPrimitive) for v in (r.shape.lo, r.shape.hi)]
+        if at:
+            s = np.arange(64) / 64.0
+            away = np.abs(((np.array(at) - lo[k]) / e + s[:, None]) % 1.0 - 0.5).max(axis=1)
+            out[k] -= e * s[int(away.argmin())]
+    return out
 
 
 def remesh(res: PostResult, edge: float | None = None, target_faces: int | None = None, relax_iter: int = 8,
            max_halvings: int = 3) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
     """Isotropic remesh of the finished shape at edge length ``edge`` (or for about ``target_faces`` triangles).
 
-    The implicit shape (cubic-spline free field + exact primitives) is sampled on a grid of spacing ``edge``,
+    The implicit shape (fine field ∧ exact primitives) is sampled on a grid of spacing ``edge`` over its bounding box,
     contoured (flying edges), and the vertices are relaxed tangentially with projection onto the implicit shape and
     the functional primitives. Those beside an edge of the shape are moved onto it: contouring cuts every edge off, and
     the corners of a member carry most of its bending. The mesh has the volume of the finished one. If the topology
-    (bodies, χ) differs from the finished mesh, the spacing is halved (members thinner than the spacing). Unlike
-    decimation this keeps triangles near-equilateral and of one size, which is what a tetrahedral mesher wants.
+    (bodies, χ) differs from the finished mesh, the grid is moved by a part of a cell: where a shape nearly touches
+    itself, it is chance what a grid sees there, at any spacing. If no place of the grid helps, or triangles cut each
+    other, the spacing is halved. Unlike decimation this keeps triangles near-equilateral and of one size, which is
+    what a tetrahedral mesher wants.
     """
     if edge is None:
         if not target_faces:
             raise ValueError("give edge or target_faces")
         edge = float(np.sqrt(4 * M.area(res.V, res.F) / (np.sqrt(3) * target_faces))) * 0.85   # MC: ~1.4 tri/cell
-    t_ref, volume = M.mesh_topology(res.V, res.F), float(res.report.get("volumes", {}).get(
+    ref, volume = M.mesh_topology(res.V, res.F), float(res.report.get("volumes", {}).get(
         "shape", M.enclosed_volume(res.V, res.F)))
-    lo = res.V.min(axis=0) - 2.0 * edge
+    roles = [r for r in res.roles if r.functional]
     hi = res.V.max(axis=0) + 2.0 * edge
     info: dict[str, Any] = {"tries": []}
     e = float(edge)
     for _ in range(max_halvings + 1):
-        shape = tuple(int(np.ceil((hi[k] - lo[k]) / e)) + 1 for k in range(3))
-        g = S.Grid(lo, e, shape)                                    # type: ignore[arg-type]
-        phi = res.implicit(g.points()).reshape(shape)
-        V, F = M.extract(phi, g)
-        feats = SM.Features([r for r in res.roles if r.functional], 0.5 * e, res.params.feature_angle_deg,
-                            rest=res.implicit.without)
-        feats.update(V, F)
-        V = SM.relax(V, F, relax_iter, features=feats, phi=res.implicit, phi_step=1e-3 * e, max_move=e)
-        V = SM.onto_rims(V, F, feats, 1e-3 * e, e, phi=res.implicit)
-        V, F, held = _with_edges_of_boxes(V, F, [r for r in res.roles if r.functional], res.implicit, e)
-        feats.update(V, F)
-        V, _ = _volume_of_the_field(V, F, feats, volume, e, held)
-        V, F = M.clean(V, F)
-        t = M.mesh_topology(V, F)
-        ok = t["bodies"] == t_ref["bodies"] and t["euler"] == t_ref["euler"] and M.is_watertight(F, len(V))
-        info["tries"].append({"edge": e, "faces": int(len(F)), "bodies": t["bodies"], "euler": t["euler"], "ok": ok})
-        if ok:
-            info.update({"edge": e, "faces": int(len(F)), "quality": M.quality(V, F),
-                         "volume": M.enclosed_volume(V, F), "volume_finished": M.enclosed_volume(res.V, res.F)})
-            return V, F, info
+        first, whole = _start(res.V.min(axis=0) - 2.0 * edge, e, roles), 0
+        for part in _PLACES:
+            lo = first - e / 6.0 * np.array(part)
+            shape = tuple(int(np.ceil((hi[k] - lo[k]) / e)) + 1 for k in range(3))
+            g = S.Grid(lo, e, shape)                                    # type: ignore[arg-type]
+            V, F = M.extract(res.implicit(g.points()).reshape(shape), g)
+            t = M.mesh_topology(V, F)
+            row = {"edge": e, "place": part, "faces": int(len(F)), "bodies": t["bodies"], "euler": t["euler"],
+                   "crossings": 0, "ok": False}
+            info["tries"].append(row)
+            if (t["bodies"], t["euler"]) != (ref["bodies"], ref["euler"]) or whole == 3:
+                continue
+            whole += 1                                                  # the rest takes most of the time
+            feats = SM.Features(roles, 0.5 * e, res.params.feature_angle_deg, rest=res.implicit.without)
+            feats.update(V, F)
+            V = SM.relax(V, F, relax_iter, features=feats, phi=res.implicit, phi_step=1e-3 * e, max_move=e)
+            V = SM.onto_rims(V, F, feats, 1e-3 * e, e, phi=res.implicit)
+            V, F, held = _with_edges_of_boxes(V, F, roles, res.implicit, e)
+            feats.update(V, F)
+            V, _ = _volume_of_the_field(V, F, feats, volume, e, held)
+            V, F = M.clean(V, F)
+            t = M.mesh_topology(V, F)
+            row.update({"faces": int(len(F)), "crossings": int(len(M.crossings(V, F))), "euler": t["euler"]})
+            row["ok"] = not row["crossings"] and t["euler"] == ref["euler"] and M.is_watertight(F, len(V))
+            if row["ok"]:
+                info.update({"edge": e, "faces": int(len(F)), "quality": M.quality(V, F),
+                             "volume": M.enclosed_volume(V, F), "volume_finished": M.enclosed_volume(res.V, res.F)})
+                return V, F, info
         e *= 0.5
     info["reason"] = "topology not reproduced at any spacing; finished mesh returned"
     return res.V, res.F, info
@@ -657,7 +692,7 @@ def print_variant(res: PostResult, log: Callable[[str], None] | None = None) -> 
     V = SM.taubin(V, F, res.params.smooth_iter, res.params.lam, res.params.mu, features=feats)
     V, F = M.clean(V, F)
     rep = {"volume": M.enclosed_volume(V, F), "volume_nominal": M.enclosed_volume(res.V, res.F),
-           "edges": M.edge_report(F, len(V)),
+           "edges": M.edge_report(F, len(V)), "crossings": int(len(M.crossings(V, F))),
            "interfaces": measure_interfaces(V, F, new_roles, grid.h),
            "stock": {r.name or r.shape.kind: r.stock for r in roles if r.stock > 0}}
     if log:

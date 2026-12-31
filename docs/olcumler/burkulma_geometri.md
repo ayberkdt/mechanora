@@ -28,7 +28,7 @@ SciPy 1.14.1, torch 2.5.1+cu121, scikit-fem 12.0.2; doğrudan çözücü SuperLU
 | GC3 | PASS | açık / manifold olmayan / ters kenar 0 |
 | GC4 | **FAIL** | boyun orta hattı yerel kalınlığı eşikte 4,08–4,57, son alanda 4,08–4,34 (4 ± 0,5) |
 | GC5 | PASS | zarf dışına taşma 0 |
-| GC6 | PASS | kendi kendini kesme / simetri / delik koruma UNVERIFIED; geometri kararı UNVERIFIED (PASS değil) |
+| GC6 | PASS | kendi kendini kesme / simetri / delik koruma UNVERIFIED; geometri kararı UNVERIFIED (PASS değil). 31 Aralık 2026'dan beri kendi kendini kesme ölçülüyor (birbirini kesen üçgen çiftleri; burada 0, PASS); diğer ikisi UNVERIFIED |
 | GC7 | PASS | aynı voksel ağında toporlogy H8 ile scikit-fem `ElementHex1`: 1,5e-12 |
 | GC8 | **FAIL** | merdiven h = 1/4 uyumu 0,6756, nominal 0,625 (+%8,1; sınır %5); seri NOT CONVERGED (salınımlı) |
 | GC9 | PASS | T10: NOT VERIFIED (gmsh yok) |
@@ -117,7 +117,8 @@ Gerçek tasarım (30 × 10 × 10 konsol, `min_wall = 1,0`): her alan adımında 
 geometri kararı FAIL (mevcut `test_post_cantilever.py` bu ölçütü kapıdan geçirmiyor). Merdiven uyumu
 31,45 / 31,47 / 31,39 ("threshold") ve 31,54 / 31,55 / 31,52 ("final"), NOT CONVERGED (salınımlı); T10 NOT VERIFIED.
 
-Değerlendirilmeyen 06 §3 maddeleri: kendi kendini kesme, simetri, delik koruma, sarkma (ölçülüyor, kapı yok),
+Değerlendirilmeyen 06 §3 maddeleri: kendi kendini kesme (31 Aralık 2026'dan beri ölçülüyor), simetri, delik koruma,
+sarkma (ölçülüyor, kapı yok),
 CAD/B-rep dışa aktarma (yok; STL STEP değildir), malzeme alanı aktarımı (merkez–en yakın / interpolasyon
 karşılaştırması yapılmadı), T10 ağ yakınsaması ve Jacobian / tepki dengesi (gmsh yok). Voksel çözümünde tepki toplamı
 uygulanan yükü 1e-14 düzeyinde dengeliyor (scikit-fem yolu).

@@ -129,7 +129,7 @@ validity.
 | C3 held-strain relaxation n = 1 and n = 3 vs closed form; BE first order (orders 0.99–1.00 for n = 1, 0.98–1.00 for n = 3); tangent vs central FD (2.6e-11) with a negative control (0.15); local residual; high exponent / near-zero stress; dissipation | PASS; one preregistered claim failed (C3g full relaxation, see ledger) |
 | C4 step-average vs `quad` (≤ 4.9e-15), ramp T at fixed stress with 1–8 steps (≤ 3.9e-14); end-point rule is detected as wrong (error 4.0) | PASS |
 | C5 exact increment from t = 0 (1.1e-14), time vs strain hardening vs closed forms and `solve_ivp` (≤ 4.2e-14), NB relaxation first order in Φ, NB tangents vs FD (≤ 8.8e-12) | PASS |
-| C6 long relaxation 1e-6…1e8 s, 325 accepted steps, outputs on the grid; hold–release with exact event (35 steps, p error 6.1e-12) | steps/events PASS; **preregistered global accuracy 1e-3 FAIL** (2.1e-3), strict xfail |
+| C6 long relaxation 1e-6…1e8 s, 325 accepted steps, outputs on the grid; hold–release with exact event (35 steps, p error 6.1e-12) | steps/events PASS; preregistered global accuracy 1e-3 missed at first (2.1e-3); holds since 31 December 2026 (5.0e-5 with the same steps: `extrapolate` joins the whole step with the two halves) |
 | C7 rollback bitwise, rejected steps leave no trace (replay bitwise), restart bitwise (Norton relaxation and NB stress step) | PASS |
 
 ## Not implemented

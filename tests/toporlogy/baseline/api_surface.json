@@ -13819,6 +13819,7 @@
   "clean": "clean(V,F,tol)",
   "compare": "compare(V,F,V0,F0)",
   "components": "components(F,n_vertices)",
+  "crossings": "crossings(V,F)",
   "decimate": "decimate(V,F,target_faces)",
   "edge_report": "edge_report(F,n_vertices)",
   "enclosed_volume": "enclosed_volume(V,F)",
@@ -14113,9 +14114,10 @@
    "class": "Features"
   },
   "curvature_weights": "curvature_weights(V,kappa,radius)",
+  "kept_apart": "kept_apart(V,W,F,rounds)",
   "onto_rims": "onto_rims(V,F,features,step,most,least,rounds,phi)",
   "project_implicit": "project_implicit(V,phi,step,iterations,max_move)",
-  "relax": "relax(V,F,iterations,alpha,features,phi,phi_step,max_move)",
+  "relax": "relax(V,F,iterations,alpha,features,phi,phi_step,max_move,check)",
   "taubin": "taubin(V,F,iterations,lam,mu,features,weights,phi,phi_step,max_move)",
   "umbrella": "umbrella(F,n)",
   "windowed_sinc": "windowed_sinc(V,F,iterations,pass_band,features,phi,phi_step,max_move)"

@@ -24,7 +24,7 @@ import numpy as np
 import scipy.sparse as sp
 
 from toporlogy.references import cite
-from toporlogy.post.mesh import vertex_normals
+from toporlogy.post.mesh import crossings, vertex_normals
 
 __all__ = ["Features", "umbrella", "taubin", "windowed_sinc", "relax", "project_implicit"]
 
@@ -207,19 +207,37 @@ def windowed_sinc(V: np.ndarray, F: np.ndarray, iterations: int = 20, pass_band:
     return P
 
 
+def kept_apart(V: np.ndarray, W: np.ndarray, F: np.ndarray, rounds: int = 12) -> np.ndarray:
+    """``W``, in which the points of triangles that cut each other have gone back to ``V``, and more of those around
+    them until none does."""
+    back = np.zeros(len(V), bool)
+    for _ in range(rounds):
+        cut = crossings(np.where(back[:, None], V, W), F)
+        if not len(cut):
+            break
+        ring = np.unique(F[cut.ravel()])
+        back[ring if not back[ring].all() else np.unique(F[np.isin(F, ring).any(axis=1)])] = True
+    return np.where(back[:, None], V, W)
+
+
 @cite("botsch_kobbelt_2010", note="tangential relaxation step of isotropic remeshing")
 def relax(V: np.ndarray, F: np.ndarray, iterations: int = 5, alpha: float = 0.5, features: Features | None = None,
           phi: Callable[[np.ndarray], np.ndarray] | None = None, phi_step: float = 1e-3,
-          max_move: float | None = None) -> np.ndarray:
-    """Tangential relaxation + projection (surface unchanged, triangles more regular)."""
-    W = umbrella(F, len(V))
-    P = np.asarray(V, float).copy()
-    for _ in range(iterations):
-        n = vertex_normals(P, F)
-        U = W @ P - P
-        U -= np.einsum("ij,ij->i", U, n)[:, None] * n
-        P = P + alpha * U
-        P = _post(P, features, phi, phi_step, max_move)
+          max_move: float | None = None, check: bool = True) -> np.ndarray:
+    """Tangential relaxation + projection (surface unchanged, triangles more regular). Where the shape turns within a
+    triangle, points can pass each other and the triangles cut (``check``): it is then done again, and in every step
+    such points stay where they were."""
+    W, start = umbrella(F, len(V)), np.asarray(V, float)
+    for careful in (False, True):
+        P = start.copy()
+        for _ in range(iterations):
+            n = vertex_normals(P, F)
+            U = W @ P - P
+            U -= np.einsum("ij,ij->i", U, n)[:, None] * n
+            Q = _post(P + alpha * U, features, phi, phi_step, max_move)
+            P = kept_apart(P, Q, F) if careful else Q
+        if not check or not len(crossings(P, F)):
+            break
     return P
 
 
@@ -236,31 +254,37 @@ def onto_rims(V: np.ndarray, F: np.ndarray, features: Features, step: float, mos
               rounds: int = 8, phi: Callable[[np.ndarray], np.ndarray] | None = None) -> np.ndarray:
     """Rim points moved to where their exact surface meets that of the rest (:meth:`Features.slide`), as far as the
     triangles around them keep their angles: none falls below ``least`` degrees, or below what it had. The other points
-    follow by a pass of :func:`relax` after each round."""
+    follow by a pass of :func:`relax` after each round. As there, no triangles that cut each other."""
     if features.rest is None or not features.rim.any():
         return V
-    V, start, rim = V.copy(), V.copy(), features.rim.any(axis=1)
-    for _ in range(rounds):
-        d = features.slide(V, step, most) - V
-        d[np.linalg.norm(V + d - start, axis=1) > most] = 0.0             # no edge within reach: it stays
-        if np.linalg.norm(d, axis=1).max() < 1e-3 * most:
+    start, rim = V.copy(), features.rim.any(axis=1)
+    for careful in (False, True):
+        V = start.copy()
+        for _ in range(rounds):
+            before, d = V, features.slide(V, step, most) - V
+            d[np.linalg.norm(V + d - start, axis=1) > most] = 0.0             # no edge within reach: it stays
+            if np.linalg.norm(d, axis=1).max() < 1e-3 * most:
+                break
+            share, bound = np.ones(len(V)), np.minimum(least_angles(V, F), least) - 1e-9
+            for k in range(8):
+                bad = least_angles(V + share[:, None] * d, F) < bound
+                if not bad.any():
+                    break
+                share[np.unique(F[bad])] *= 0.5 if k < 5 else 0.0
+            V = V + share[:, None] * d
+            W = relax(V, F, 1, features=features, phi=phi, phi_step=step, max_move=most, check=False)
+            W[rim] = V[rim]
+            good = np.ones(len(V), bool)
+            for _ in range(8):
+                bad = least_angles(np.where(good[:, None], W, V), F) < np.minimum(least_angles(V, F), least) - 1e-9
+                if not bad.any():
+                    break
+                good[np.unique(F[bad])] = False
+            V = np.where(good[:, None], W, V)
+            if careful:
+                V = kept_apart(before, V, F)
+        if not len(crossings(V, F)):
             break
-        share, bound = np.ones(len(V)), np.minimum(least_angles(V, F), least) - 1e-9
-        for k in range(8):
-            bad = least_angles(V + share[:, None] * d, F) < bound
-            if not bad.any():
-                break
-            share[np.unique(F[bad])] *= 0.5 if k < 5 else 0.0
-        V = V + share[:, None] * d
-        W = relax(V, F, 1, features=features, phi=phi, phi_step=step, max_move=most)
-        W[rim] = V[rim]
-        good = np.ones(len(V), bool)
-        for _ in range(8):
-            bad = least_angles(np.where(good[:, None], W, V), F) < np.minimum(least_angles(V, F), least) - 1e-9
-            if not bad.any():
-                break
-            good[np.unique(F[bad])] = False
-        V = np.where(good[:, None], W, V)
     return V
 
 
@@ -271,4 +295,4 @@ def curvature_weights(V: np.ndarray, kappa: Callable[[np.ndarray], np.ndarray], 
     return 1.0 / (1.0 + (k * radius) ** 2)
 
 
-__all__ += ["curvature_weights", "onto_rims"]
+__all__ += ["curvature_weights", "kept_apart", "onto_rims"]
