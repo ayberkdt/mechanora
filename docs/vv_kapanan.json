@@ -97,7 +97,7 @@
    "nodeid": "tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r1_cantilever]",
    "as": "corrected",
    "registered": "son işlem kapısı ön kayıtlı ölçütü tutmadı: T10/voksel uyum oranı 1,0h->0,5h arası %12,4 (> %5)",
-   "why": "T10 ağı için yeniden örülen yüzey tasarım kutusunun kenarlarını kesiyordu: kaba ağda bu kenarlardaki malzemenin sekizde biri yoktu. Kenarlar, köşeler ve hacim artık korunuyor, yuvarlak elemanlarda hücreler eğriliğe uyuyor: iki ağ boyu arasındaki fark %12,4 yerine %2,9 (kayıtlı sınır %5). Hausdorff ölçütü, elemanın kutuya dar açıyla girdiği yerde (0,65 h_f) ızgara örneklemesine karşı kuruluydu; orada uzaklık alanın kendisinden ölçülüyor.",
+   "why": "T10 ağı için yeniden örülen yüzey tasarım kutusunun kenarlarını kesiyordu: kaba ağda bu kenarlardaki malzemenin sekizde biri yoktu. Kenarlar, köşeler ve hacim artık korunuyor, yuvarlak elemanlarda hücreler eğriliğe uyuyor, örgü ızgarasının düzlemleri de kutunun yüzlerine değmiyor: iki ağ boyu arasındaki fark %12,4 yerine %0,1 (kayıtlı sınır %5). Hausdorff ölçütü, elemanın kutuya dar açıyla girdiği yerde (0,65 h_f) ızgara örneklemesine karşı kuruluydu; orada uzaklık alanın kendisinden ölçülüyor.",
    "now": [
     "tests/toporlogy/test_sweep_post.py::test_sweep_post_real_with_acute_edges[r1_cantilever]"
    ],
@@ -3799,15 +3799,15 @@
   },
   {
    "nodeid": "tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[cantilever]",
-   "as": "corrected",
+   "as": "fixed",
    "registered": "GP_G10d MJ2: konsol, alanının üçgenlerinden %4.3 daha rijit (iki yönde %4 kayıtlı). Üçgenler kiriş olarak hacim ve rijitlik kaybeder; 2 mm yamalara göre fark %-0.4",
-   "why": "Üçgenler kiriş olduğu için hacim ve rijitlik kaybediyor. 2, 1,5 ve 1 mm'lik ağlardan sıfır boya uzatılınca fark −%0,9 ve −%0,6; kayıtlı iki sınır da tutuyor.",
+   "why": "Fark yamalarda değil, alanın hesaplandığı ağdaydı: yeniden örülen yüzey tasarım kutusunun kenarlarını kesiyor ve kirişlerinin hacmini kaybediyordu. Kenarları ve hacmi koruyan yüzeyle konsol üçgenlerinden %0,1 ayrı (önce %4,3); kayıtlı iki sınır da tutuyor.",
    "now": [
-    "tests/toporlogy/test_reshape.py::test_mj2b_the_cantilever_against_triangles_without_end"
+    "tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[cantilever]"
    ],
    "record": "docs/foundations/prereg/GP_G10d_judged_by_mechanics.md",
    "risk": "medium",
-   "date": "2026-12-31"
+   "date": "2027-01-01"
   },
   {
    "nodeid": "tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[bracket]",
@@ -3824,15 +3824,15 @@
   },
   {
    "nodeid": "tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[stool]",
-   "as": "finding",
+   "as": "fixed",
    "registered": "GP_G10d MJ2: tabure, alanının üçgenlerinden %4.4 daha rijit (iki yönde %4 kayıtlı); 2 mm yamalara göre fark %-0.2",
-   "why": "Taburenin 0,6 mm'lik duvarlarından bir bölümü her ağda kayboluyor: 1,5 mm'den 1,25 mm'ye inince alan %3,9 ters yöne gidiyor, ölçü olamıyor. 3 ve 2 mm'lik yamalar birbirine %0,2 içinde.",
+   "why": "Konsoldaki neden: alanın ağı kenarları kesiyor, 0,6 mm'lik duvarların bir bölümünü de kaybediyordu. Yüzey artık istenen boyda doğru topolojiyle örülüyor; tabure üçgenlerinden %0,5 ayrı (önce %4,4), kayıtlı iki sınır da tutuyor.",
    "now": [
-    "tests/toporlogy/test_reshape.py::test_mj2b_the_triangles_of_the_stool_do_not_settle"
+    "tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[stool]"
    ],
    "record": "docs/foundations/prereg/GP_G10d_judged_by_mechanics.md",
    "risk": "medium",
-   "date": "2026-12-31"
+   "date": "2027-01-01"
   },
   {
    "nodeid": "tests/toporlogy/test_part_study.py::test_ps9_the_derivatives_promise_little_more[E]",

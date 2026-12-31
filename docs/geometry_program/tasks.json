@@ -2218,10 +2218,9 @@
    "claims": [
     "a_density_as_a_cad_solid"
    ],
-   "result": "Five designs, rebuilt without and with a correction of the free surface by its energy density, each judged by this library and by Netgen with NGSolve from the STEP file. The correction gains 9 to 20 % of the compliance at equal volume, and both programs see it. What patches cost: at most 1.2 % against finer ones. The bracket was first judged under supports that it was not made for, where its load goes through a ring as thin as a patch: 22 % lost. Held in its bosses it loses nothing.",
+   "result": "Five designs, rebuilt without and with a correction of the free surface by its energy density, each judged by this library and by Netgen with NGSolve from the STEP file. The correction gains 9 to 19 % of the compliance at equal volume, and both programs see it. What patches cost: at most 1.2 % against finer ones, and the solids are within 1.6 % of the densities. The bracket was first judged under supports that it was not made for, where its load goes through a ring as thin as a patch: 22 % lost. Held in its bosses it loses nothing.",
    "limits": [
-    "MISSED: the bracket, held along the whole of its holes, is 22 % softer than with patches of 2 mm and 50 % softer than the triangles of its field (2 and 4 % asked); held as it was made for, both limits hold (MJ7)",
-    "MISSED as registered: cantilever and stool are 4.3 and 4.4 % stiffer than the triangles (4 % asked in both directions). Against triangles without size the cantilever is 0.9 and 0.6 % softer (MJ2b); the triangles of the stool come to no value",
+    "MISSED: the bracket, held along the whole of its holes, is 22 % softer than with patches of 2 mm and 48 % softer than the triangles of its field (2 and 4 % asked); held as it was made for, both limits hold (MJ7)",
     "Compliance is what the correction follows; frequency, buckling and stress are reported",
     "Local: the correction moves the surface that is there and opens no hole"
    ],

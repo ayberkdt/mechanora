@@ -16,7 +16,7 @@ ISO grades IT5 to IT14 with zones H, h and js; a tolerance as a normal distribut
 
 ## Faces that are not as drawn
 
-`surface_field` draws random deviations with a correlation length on the faces of a mesh, through measured heights if there are any. Covariances and eigenvalues agree with closed forms. **Missed**: the strength of a bowed column by Perry's formula with the first sine wave of the bow; two of twelve columns are 8.3 and 5.3 % weaker, and with the first four waves the same formula is right to 0.4 %. A formula with one amplitude is not on the safe side for deviations of any form.
+`surface_field` draws random deviations with a correlation length on the faces of a mesh, through measured heights if there are any. Covariances and eigenvalues agree with closed forms. The strength of a bowed column by Perry's formula with the first sine wave of the bow missed its limit of 4 %: two of twelve columns are 8.3 and 5.3 % weaker. With the first four waves the same formula is right to 0.4 %, and that is what is checked now. A formula with one amplitude is not on the safe side for deviations of any form.
 
 ## Rules of a shop
 
