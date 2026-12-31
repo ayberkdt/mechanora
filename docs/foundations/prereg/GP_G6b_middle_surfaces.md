@@ -68,3 +68,27 @@ MS1: all eighteen parts at random places to 1e-10 or better. MS8 is reported in 
 Demonstrator D2 with a span of 2 m fell apart: its first frequencies came in pairs near zero. The upper and the lower side of the box lie back to back wherever a spar stands between them. This pair has the area of the two edges of the spars, 0.8 mm × 2 m each, and the root of its area is more than five times the height of the box as soon as the box is longer than 1.1 m. So it was taken for a thin wall of 10 mm, its middle cut the spars, and the skins lost their joints. The part said so in its notes ("no sheet for this wall", "bars, not walls"), but it was returned.
 
 A pair counts as a wall now only if the material goes on for half a thickness to both sides at a fair share of its places, in four directions across it, which is the rule for bars (`BAR`) before anything is cut. MS6: boxes of 0.9, 1.6 and 3 m, six walls each, the area by hand to 1e-9, no notes; a plate only 7.5 times as wide as thick is still a wall. The other tests of this record and of GP_G6c give the same results (42 passed, 4 expected failures).
+
+## 31 December 2026: what two walls share is there once (MS4c)
+
+A web of a shell goes on to the middle of the plate that it stands on, so a strip of half the plate's thickness was there twice; and round inner corners were not there at all. In an I section 40 × 60 × 3 that is 2.2 % of the material and 3 % of the second moment. The elements of the web beside the joint now lose the mass of the strip and the force along it (not across), and get those of the corners, by their share of the strip, whatever their size (`LaminateSection.less`). Of two walls that cross, the thinner one gives way.
+
+| | before | now |
+|---|---|---|
+| mass of I, T and + sections beside the part | +2.2, +1.9, +4.1 % | 1e-15 |
+| I beam of JS5 pushed along the web, beside the solid | −1.35 % | −0.14 % |
+| tee panel of MS4: work under x, y, z | up to 2.1 % | +0.1, +0.5, +0.1 % |
+
+The guard in MS4 that compared the mass of the shell with that of its overlapping walls compares it with that of the part now, to 0.2 %. The two misses of MS4 have another cause and stay what they were (MS4b): where all of the bending is within a few thicknesses of a joint, two sheets are softer than a solid corner.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_cad_middle.py::test_ms3_another_program_sees_the_same_sheet[pipe tee]` | finding | `test_cad_middle.py::test_ms3b_the_cut_tube_of_a_pipe_tee` |
+| `test_workflow_thin.py::test_ms4_shells_against_solids[flanged pipe]` | finding | `test_workflow_thin.py::test_ms4b_what_a_shell_misses_beside_a_joint[flanged pipe-z-0.03-0.08]` |
+| `test_workflow_thin.py::test_ms4_shells_against_solids[pocketed panel]` | finding | `test_workflow_thin.py::test_ms4b_what_a_shell_misses_beside_a_joint[pocketed panel-x-0.1-0.22]` |
+<!-- /vv_kapanan -->

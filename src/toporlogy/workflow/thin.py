@@ -11,9 +11,11 @@ The middle surface comes from :func:`toporlogy.cad.middle.middle_of`, its mesh f
 offset are taken from the two sides of the wall at the middle of every element.
 
 **Joints.** Where walls meet, their middles meet inside of the solid: a web of a shell is longer than the web itself by
-half the thickness of the plate that it stands on, and round inner corners are missing, so that the shell bends more
-than the part. Up to some distance from the joint a wall does not bend (:func:`joint_zone`); the elements there are made
-stiffer by their share of it, whatever their size.
+half the thickness of the plate that it stands on, and round inner corners are missing. So the shell bends more there
+than the part: up to some distance from the joint a wall does not bend (:func:`joint_zone`), and the elements there are
+made stiffer by their share of it, whatever their size. And it has other material along the joint, the strip of the web
+inside of the plate twice and the round corners not at all: the elements of the web lose the mass of that strip and the
+force along it, and get those of the corners.
 
 **Faces of the solid** keep their names. A face across the wall, such as the end of a plate, is an edge of the sheet
 (:meth:`ShellOfPart.nodes_on`); a face of the wall itself is a side of its elements (:meth:`ShellOfPart.sides`)."""
@@ -48,7 +50,9 @@ __all__ = ["ShellOfPart", "joint_zone", "shell_of"]
 class ShellOfPart:
     """``middle``; ``mesh``; ``face_of`` (ne,): the face of the sheet under each element; ``thickness`` and ``offset``
     (ne,); ``stretch`` (ne,): the area of the wall's middle over that of the sheet, which the mass takes into account;
-    ``normal`` (ne, 3) at the middles, on the side that is above. Loads and supports are added one by one."""
+    ``normal`` (ne, 3) at the middles, on the side that is above; ``less`` (ne, 2) and ``ways`` (ne, 2, 3): shares of
+    an element that are in another wall already, below zero for round corners, along two joints at most. Loads and
+    supports are added one by one."""
 
     middle: MiddleSurface
     material: Elastic
@@ -60,6 +64,8 @@ class ShellOfPart:
     normal: np.ndarray
     directors: np.ndarray
     rigid: np.ndarray
+    less: np.ndarray
+    ways: np.ndarray
     fixed: set[int] = field(default_factory=set)
     cases: dict[str, np.ndarray] = field(default_factory=dict)
 
@@ -71,15 +77,20 @@ class ShellOfPart:
     def _elements(self, fixed: Sequence[int]) -> LaminatedShell:
         m = self.material
         nu, E = m.nu, m.E
-        key = np.round(np.stack([self.thickness, self.offset, self.stretch * self.thickness, self.rigid * self.thickness
-                                 ], axis=1) / float(self.thickness.max()), 9)
+        X, F = self.mesh.nodes, self.mesh.facets                                    # any axis does for one material
+        axis = np.where(self.less[:, :1] != 0.0, self.ways[:, 0], X[F[:, 1]] - X[F[:, 0]])
+        turn = np.einsum("ei,ei->e", np.cross(self.ways[:, 0], self.ways[:, 1]), self.normal)
+        angle = np.degrees(np.arctan2(turn, np.einsum("ei,ei->e", self.ways[:, 0], self.ways[:, 1])))
+        key = np.round(np.column_stack([np.stack([self.thickness, self.offset, self.stretch * self.thickness,
+                                                  self.rigid * self.thickness], axis=1) / float(self.thickness.max()),
+                                        self.less, angle]), 9)
         _, first, of = np.unique(key, axis=0, return_index=True, return_inverse=True)
         sections = [LaminateSection.isotropic(
             E, nu, float(self.thickness[i]), rho=None if m.rho is None else m.rho * float(self.stretch[i]),
-            offset=float(self.offset[i]), rigid=float(self.rigid[i])) for i in first]
-        X, F = self.mesh.nodes, self.mesh.facets                                    # any axis does for one material
-        return LaminatedShell(self.mesh, sections, fixed, of.reshape(-1), axis=X[F[:, 1]] - X[F[:, 0]],
-                              directors=self.directors)
+            offset=float(self.offset[i]), rigid=float(self.rigid[i]),
+            less=tuple((float(s), a) for s, a in zip(self.less[i], (0.0, float(angle[i])), strict=True) if s))
+            for i in first]
+        return LaminatedShell(self.mesh, sections, fixed, of.reshape(-1), axis=axis, directors=self.directors)
 
     @cached_property
     def beside_joints(self) -> np.ndarray:
@@ -262,9 +273,11 @@ def _shared_edges(F: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
 
 
 def _in_joints(m: MiddleSurface, X: np.ndarray, F: np.ndarray, face_of: np.ndarray, normal: np.ndarray, t: np.ndarray
-               ) -> np.ndarray:
-    """(ne,) share of each element that lies in the zone of a joint and does not bend."""
-    zones: dict[int, list[tuple[int, int, float]]] = {}
+               ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(ne,) share of each element that lies in the zone of a joint and does not bend; (ne, 2) shares that lie inside
+    of another wall and have their material there, less what round corners add, and (ne, 2, 3) the ways of these joints.
+    """
+    zones: dict[int, list[tuple[int, int, float, float, float]]] = {}
     for e, c in _shared_edges(F):
         turn = np.linalg.norm(np.cross(normal[c][:, None], normal[c][None]), axis=-1)            # sines of the angles
         for k, i in enumerate(c):
@@ -272,21 +285,30 @@ def _in_joints(m: MiddleSurface, X: np.ndarray, F: np.ndarray, face_of: np.ndarr
             if not len(across):
                 continue
             other = c[across[np.argmax(t[c[across]])]]
-            w, v = sorted((m.wall_of[face_of[i]], m.wall_of[face_of[other]]))
-            radii = m.fillets.get((w, v), ())
+            mine, its = m.wall_of[face_of[i]], m.wall_of[face_of[other]]
+            radii = m.fillets.get((min(mine, its), max(mine, its)), ())
             ends = len(across) == len(c) - 1 and len(across) > 1
             zone = joint_zone(t[i], t[other], ends)
             if radii:                                                       # a web may have a fillet on one side only
                 share = min(len(radii), 2) / 2 if ends else 1.0
                 zone += (joint_zone(t[i], t[other], ends, max(radii)) - zone) * share
-            zone *= float(turn[k, across].max())
-            zones.setdefault(int(face_of[i]), []).append((int(e[0]), int(e[1]), zone))
-    out = np.zeros(len(F))
+            sine = float(turn[k, across].max())
+            # of two walls that cross the thinner one gives way; at a corner of two each has half of the round part
+            through = len(across) > 1 and bool((turn[np.ix_(across, across)] + np.eye(len(across))).min() < 0.17)
+            gives = through and (ends or (t[i], mine) < (t[other], its))
+            half = 1.0 if gives and ends else 0.5 if gives or len(c) == 2 else 0.0
+            strip = 0.5 * t[other] / sine
+            more = (strip if gives else 0.0) - half * (1.0 - np.pi / 4.0) * sum(r * r for r in radii) / t[i]
+            strip += max(radii, default=0.0)
+            zones.setdefault(int(face_of[i]), []).append((int(e[0]), int(e[1]), zone * sine, strip, more / strip))
+    out, less, ways = np.zeros(len(F)), np.zeros((len(F), 2)), np.zeros((len(F), 2, 3))
+    ways[:] = np.array([1.0, 0.0, 0.0])
     mid = X[F].mean(axis=1)
     size = np.linalg.norm(X[F] - mid[:, None], axis=2).max(axis=1)
     for f, found in zones.items():
         on = np.flatnonzero(face_of == f)
-        P, Q, reach = X[[q[0] for q in found]], X[[q[1] for q in found]], np.array([q[2] for q in found])
+        P, Q = X[[q[0] for q in found]], X[[q[1] for q in found]]
+        reach, deep, twice = (np.array([q[k] for q in found]) for k in (2, 3, 4))
         way = Q - P
         long = np.linalg.norm(way, axis=1)
         way = way / long[:, None]
@@ -294,25 +316,35 @@ def _in_joints(m: MiddleSurface, X: np.ndarray, F: np.ndarray, face_of: np.ndarr
         d = mid[on][:, None] - P[None]
         along = np.clip(np.einsum("ejk,jk->ej", d, way), 0.0, long)
         away = np.linalg.norm(d - along[..., None] * way, axis=2)
-        near = away < reach + size[on][:, None]
+        near = away < np.maximum(reach, np.where(twice != 0.0, deep, 0.0)) + size[on][:, None]
         for i in np.flatnonzero(near.any(axis=1)):
-            taken: list[np.ndarray] = []
+            taken: list[tuple[np.ndarray, np.ndarray]] = []
+            slots: list[np.ndarray] = []
             for j in np.argsort(away[i]):
-                if not near[i, j] or any(abs(float(way[j] @ w)) > 0.7 for w in taken):
+                side = d[i, j] - along[i, j] * way[j]
+                if not near[i, j] or any(abs(float(way[j] @ w)) > 0.7 and side @ s > 0.0 for w, s in taken):
                     continue
-                taken.append(way[j])
                 r = X[F[on[i]]] - P[j]
                 h = np.linalg.norm(r - (r @ way[j])[:, None] * way[j], axis=1)
                 lo, hi = float(h.min()), float(h.max())
                 out[on[i]] += max(0.0, min(hi, float(reach[j])) - lo) / (hi - lo)
-    return np.minimum(out, 0.9)
+                share = twice[j] * max(0.0, min(hi, float(deep[j])) - lo) / (hi - lo)
+                k = next((k for k, w in enumerate(slots) if abs(float(way[j] @ w)) > 0.7), len(slots))
+                if share and k < 2:
+                    less[on[i], k] += share
+                    if k == len(slots):
+                        ways[on[i], k] = way[j]
+                        slots.append(way[j])
+                taken.append((way[j], side))
+    less /= np.maximum(np.maximum(less, 0.0).sum(axis=1) / 0.9, 1.0)[:, None]
+    return np.minimum(out, 0.9), less, ways
 
 
 def shell_of(part: CadPart, material: Elastic, size: float, middle: MiddleSurface | None = None, arc: float = 10.0,
              rows: bool = True, joints: bool = True, most: float = 200_000) -> ShellOfPart:
     """The shell of a thin part (notes of the module). ``size``: of the elements; ``arc``: largest angle of an arc in
     one; ``rows``: in rows and columns where a face has four sides; ``joints``: what lies inside of another wall does
-    not bend."""
+    not bend and is not there twice."""
     m = middle if middle is not None else middle_of(part)
     with tempfile.TemporaryDirectory() as d:
         g = cad_sheet(write_cad(m.surface, Path(d) / "middle.brep"), size, arc, rows, most)
@@ -342,5 +374,7 @@ def shell_of(part: CadPart, material: Elastic, size: float, middle: MiddleSurfac
         turn = on[np.einsum("ei,ei->e", n[on], q.normal) < 0.0]
         F[turn] = F[turn][:, ::-1]
         directors[on] = m.at(f, X[F[on]].reshape(-1, 3)).normal.reshape(-1, 4, 3)
-    inside = _in_joints(m, X, F, face_of, normal, t) if joints else np.zeros(len(F))
-    return ShellOfPart(m, material, ShellMesh(X, F), face_of, t, off, wide, normal, directors, inside)
+    inside, less, ways = np.zeros(len(F)), np.zeros((len(F), 2)), np.tile([1.0, 0.0, 0.0], (len(F), 2, 1))
+    if joints:
+        inside, less, ways = _in_joints(m, X, F, face_of, normal, t)
+    return ShellOfPart(m, material, ShellMesh(X, F), face_of, t, off, wide, normal, directors, inside, less, ways)

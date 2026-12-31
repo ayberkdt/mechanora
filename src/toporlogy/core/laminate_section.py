@@ -240,13 +240,16 @@ class LaminateSection:
     ∫ρz² dz] (None when a ply has no density) and the recovery of ply stresses. ``shear``: :data:`SHEAR_MODELS`.
     ``offset``: how far the middle of the laminate lies above the surface that strains and resultants belong to; for a
     curved surface it has to be small against the radius. ``rigid``: the share of an element that does not bend, because
-    it lies inside of another wall; the rest of it bends the more, 1/(1 − rigid) times the mean curvature."""
+    it lies inside of another wall; the rest of it bends the more, 1/(1 − rigid) times the mean curvature. ``less``:
+    (share, angle) of strips of an element, the angle in degrees from the first axis, whose material belongs to another
+    wall: their mass and the force along them are taken out. A share below zero adds a strip."""
 
     laminate: Laminate
     shear: str = "energy"
     k: float = SHEAR_CORRECTION
     offset: float = 0.0
     rigid: float = 0.0
+    less: tuple[tuple[float, float], ...] = ()
     matrix: np.ndarray = field(init=False)
     flow: ShearFlow = field(init=False, repr=False)
     _stress: np.ndarray = field(init=False, repr=False)
@@ -256,11 +259,18 @@ class LaminateSection:
         Qb, t = lam.Qbar, lam.thicknesses
         Gb = rotated_shear(np.array([ply_transverse_shear(p.material) for p in lam.plies]), lam.angles)
         T, C = self._shift, np.asarray(section_matrix(Qb, Gb, t, self.shear, self.k))
-        if self.rigid:
-            if not 0.0 < self.rigid < 1.0 or np.abs(C[:3, 3:6]).max() > 1e-9 * t.sum() * np.abs(C[:3, :3]).max():
-                raise ValueError("rigid: a share below 1, for a laminate whose stretching and bending are not coupled")
+        if self.rigid or self.less:
+            if not 0.0 <= self.rigid < 1.0 or sum(max(s, 0.0) for s, _ in self.less) >= 1.0 or np.abs(
+                    C[:3, 3:6]).max() > 1e-9 * t.sum() * np.abs(C[:3, :3]).max():
+                raise ValueError("rigid, less: shares below 1, for a laminate whose stretching and bending are not "
+                                 "coupled")
             C = C.copy()
             C[3:, 3:] /= 1.0 - self.rigid
+            S = np.linalg.inv(C[:3, :3])
+            for share, angle in self.less:                              # N and ε of a strip that only pulls and pushes
+                c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+                v = np.array([c * c, s * s, c * s])
+                C[:3, :3] -= share / float(v @ S @ v) * np.outer(v, v)
         object.__setattr__(self, "matrix", T.T @ C @ T)
         object.__setattr__(self, "flow", shear_flow(Qb, t))
         object.__setattr__(self, "_stress", np.asarray(ply_stress_matrix(lam.Q_plies, lam.angles, t)))
@@ -274,11 +284,12 @@ class LaminateSection:
 
     @classmethod
     def isotropic(cls, E: float, nu: float, thickness: float, alpha: float | None = None,
-                  rho: float | None = None, offset: float = 0.0, rigid: float = 0.0) -> LaminateSection:
+                  rho: float | None = None, offset: float = 0.0, rigid: float = 0.0,
+                  less: tuple[tuple[float, float], ...] = ()) -> LaminateSection:
         """One homogeneous isotropic layer (the shear factor of both models is 5/6)."""
         a = None if alpha is None else (alpha, alpha)
         return cls(Laminate.from_angles(ElasticTensor.isotropic(E, nu), [0.0], thickness, a, rho=rho), offset=offset,
-                   rigid=rigid)
+                   rigid=rigid, less=less)
 
     @property
     def thickness(self) -> float:
@@ -306,7 +317,8 @@ class LaminateSection:
         if any(r is None for r in rho):
             return None
         z, r = self.laminate.z + self.offset, np.array(rho, float)
-        return np.array([(r * (z[1:] ** p - z[:-1] ** p) / p).sum() for p in (1, 2, 3)])
+        here = 1.0 - sum(s for s, _ in self.less)
+        return here * np.array([(r * (z[1:] ** p - z[:-1] ** p) / p).sum() for p in (1, 2, 3)])
 
     def thermal(self, dT0: float, dT1: float = 0.0) -> np.ndarray:
         """r_T (8,) for the temperature change ΔT0 + z ΔT1, z from the middle of the laminate. The share of an element
