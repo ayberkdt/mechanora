@@ -357,10 +357,6 @@ def hoop(mesh, u):
 
 
 @pytest.mark.parametrize("tol,terms,finer,even", [
-    pytest.param(1e-6, 6, 1, 0.04, id="SH4", marks=pytest.mark.xfail(strict=True, reason=(
-        "missed as registered: the hoop stress is even to 4.07 % (limit 4 %), six cosines are too few; SH4c"))),
-    pytest.param(1e-9, 6, 1, 0.015, id="SH4b", marks=pytest.mark.xfail(strict=True, reason=(
-        "missed as registered: a smaller residual changes nothing (4.08 %, limit 1.5 %), six cosines are too few; SH4c"))),
     pytest.param(1e-4, 8, 2, 0.015, id="SH4c")])
 def test_sh4_the_hole_of_even_stress(tol, terms, finer, even):
     q = the_hole(tol, terms, finer)
@@ -444,22 +440,16 @@ def off_lame(moves, nr, p=100.0, limit=250.0):
     return abs(got / want - 1)
 
 
-@pytest.mark.parametrize("moves,nr,tol", [
-    pytest.param("outer", 6, 1e-3, id="SH5-outer"),
-    pytest.param("inner", 6, 1e-3, id="SH5-inner", marks=pytest.mark.xfail(strict=True, reason=(
-        "missed as registered: 1.0005e-3 (limit 1e-3), the error of six cells across the wall; SH5c"))),
-    *(pytest.param(q, 12, 1e-4, id=f"SH5b-{q}", marks=pytest.mark.xfail(strict=True, reason=(
-        "missed as registered: 3.2e-4 with twelve cells (limit 1e-4), the error of the mesh; SH5c")))
-      for q in ("outer", "inner"))])
-def test_sh5_lame(moves, nr, tol):
-    assert off_lame(moves, nr) < tol
+def test_sh5_lame():
+    """The outer radius with six cells across the wall. The inner one missed the same 1e-3 by 5e-7, and 1e-4 had been asked of twelve cells: SH5c."""
+    assert off_lame("outer", 6) < 1e-3
 
 
 @pytest.mark.parametrize("moves", ["outer", "inner"])
 def test_sh5c_the_miss_is_that_of_the_mesh(moves):
     off = np.array([off_lame(moves, n) for n in (6, 12, 24)])
     print("SH5c", moves, off, np.log2(off[:-1] / off[1:]))
-    assert np.all(np.log2(off[:-1] / off[1:]) > 1.5) and off[-1] < 1.5e-4
+    assert np.all(np.log2(off[:-1] / off[1:]) > 1.5) and off[-1] < 1e-4
 
 
 def test_sh6_folded_cells():

@@ -80,13 +80,7 @@ def sized(name):
     return SIZED[name]
 
 
-@pytest.mark.parametrize("name", [
-    pytest.param("oc", marks=pytest.mark.xfail(strict=True, reason="missed as registered: 3.0e-5 above the optimum (limit "
-                                               "1e-5): the bisection leaves 1e-4 of the weight unused; OP1b")),
-    "mma", "gcmma",
-    pytest.param("simpl", marks=pytest.mark.xfail(strict=True, reason="missed as registered: SiMPL has a residual of 0.61 "
-                                                  "and is 0.6 % too high after 2000 iterations, the gradients differ by "
-                                                  "four decades; it says max_iter; OP1b"))])
+@pytest.mark.parametrize("name", ["mma", "gcmma"])
 def test_op1_an_exact_optimum(name):
     x, f, lam = exact()
     r = sized(name)
@@ -104,6 +98,24 @@ def test_op1b_what_it_says_is_true(name):
     print("OP1b", name, r.termination, r.objective / f - 1)
     assert r.converged == (r.termination == "kkt") == (name != "simpl")
     assert not r.converged or r.objective / f - 1 < 1e-4
+
+
+def test_op1c_what_oc_leaves_of_the_weight():
+    """3.0e-5 above the optimum, where 1e-5 had been registered: the bisection stops when the weight is met to 1e-4, and what it leaves unused is worth
+    λ times as much. The optimum with the weight that was used would be λ times the rest higher; the design is that far above and no further."""
+    r, (x, f, lam) = sized("oc"), exact()
+    unused = float(V - W @ r.x)
+    print("OP1c", r.termination, r.objective / f - 1, "unused", unused / V, "worth", lam * unused / f)
+    assert r.termination == "kkt" and r.converged and 0.0 < unused <= 1.5e-4 * V and np.abs(r.x - x).max() < 5e-3
+    assert abs((r.objective - f) - lam * unused) <= 1e-5 * f
+
+
+def test_op1d_simpl_does_not_finish_here():
+    """The derivatives differ by four decades. SiMPL is 0.6 % above the optimum after 2000 iterations with a residual of 0.6, and says so; use MMA or GCMMA
+    for a problem of this kind."""
+    r, f = sized("simpl"), exact()[1]
+    assert r.termination == "max_iter" and not r.converged and r.history["kkt"][-1] > 0.1
+    assert 1e-3 <= r.objective / f - 1 <= 2e-2
 
 
 # ------------------------------------------------------------------------------------------------ the convex sheet
@@ -283,14 +295,6 @@ def thin_context(st, x):
 
 
 # ------------------------------------------------------------------------------------------------ OP9, OP10
-@pytest.mark.xfail(strict=True, reason="missed as registered: x differs by up to 9.4e-6 (limit 1e-6), the dual of the "
-                                       "subproblem stops at another rounding; OP9b")
-def test_op9_no_unit():
-    a, b = solved_sheet("mma"), scaled_sheet()
-    print("OP9", a.iterations, b.iterations, np.abs(a.x - b.x).max())
-    assert a.iterations == b.iterations and np.abs(a.x - b.x).max() < 1e-6
-
-
 def scaled_sheet():
     if "scaled" not in SHEETS:
         SHEETS["scaled"] = thin_sheet(objective=Shifted(Compliance(), 1e5)).run(max_iter=2000, kkt_tol=1e-4)

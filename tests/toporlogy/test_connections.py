@@ -35,7 +35,7 @@ def merged(parts, tags, groups):
     return Mesh(X[keep], back.ravel()[C], parts[0].element, T)
 
 
-def joint(contact=True, F0=1000.0):
+def joint(contact=True, F0=1000.0, stiff=1e7):
     """A body of revolution: shank r < 4 between two plates, sleeve 6 < r < 10 around it, length 20; ν = 0 and stiff
     plates 1 mm thick, on which the pull acts evenly."""
     def part(r0, r1, z0, z1, nr, nz):
@@ -54,7 +54,7 @@ def joint(contact=True, F0=1000.0):
     m = merged(parts, tags, groups)
     m = replace(m, regions={"low": 0, "high": 1, "plate": 2, "sleeve": 3})
     m = open_crack(m, interface_facets(m, "low", "high"), "bolt", below=True)
-    soft, hard = Elastic(E, 0.0, rho=7.85e-9), Elastic(1e7 * E, 0.0, rho=7.85e-9)
+    soft, hard = Elastic(E, 0.0, rho=7.85e-9), Elastic(stiff * E, 0.0, rho=7.85e-9)
     M = ElasticModel(m, {"low": soft, "high": soft, "plate": hard, "sleeve": soft}, plane="axisymmetric")
     f = m.boundary_facets()
     c = m.points[m.facet_nodes(f)].mean(axis=1)
@@ -87,17 +87,19 @@ def test_bj1_a_joint_that_opens():
         assert s.remote("bolt", f"P{i}")[1] == pytest.approx(want, rel=1e-6)
 
 
-@pytest.mark.parametrize("limit", [
-    pytest.param(1e-8, marks=pytest.mark.xfail(strict=True, reason=(
-        "missed as registered: 5.5e-8 and 2.1e-6; the plates of this test are 1e7 times as stiff as the shank, which leaves "
-        "that much to rounding and to their own strain (FD_T04)"))), 1e-5])
-def test_bj2_without_contact(limit):
-    s = joint(contact=False).solve()
-    phi = 16.0 / 80.0
-    print("BJ2", s.bolt("bolt", "tighten")["tension"], s.bolt("bolt", "pull")["tension"] / phi - 1.0, s.remote("bolt", "pull"))
-    assert s.bolt("bolt", "tighten")["tension"] == pytest.approx(1000.0, rel=limit)
-    assert s.bolt("bolt", "pull")["tension"] == pytest.approx(phi, rel=limit)
-    assert abs(s.remote("bolt", "pull")[0]) < 1e-12
+def test_bj2_without_contact():
+    """The closed form is that of rigid plates. Plates a hundred thousand and a million times as stiff as the shank leave 2.4e-4 and 2.4e-5 to their own strain,
+    one tenth for ten times the stiffness; led on to rigid plates, what is left is the square of the first. (1e-8 had been registered with plates
+    1e7 times as stiff, where the rounding of the equations is 5e-8 and the strain of the plates 2e-6.)"""
+    phi, off = 16.0 / 80.0, []
+    for stiff in (1e5, 1e6):
+        s = joint(contact=False, stiff=stiff).solve()
+        off.append(s.bolt("bolt", "pull")["tension"] / phi - 1.0)
+        print("BJ2", stiff, s.bolt("bolt", "tighten")["tension"] / 1000.0 - 1.0, off[-1], s.remote("bolt", "pull"))
+        assert s.bolt("bolt", "tighten")["tension"] == pytest.approx(1000.0, rel=1e-8)
+        assert abs(s.remote("bolt", "pull")[0]) < 1e-12
+    assert off[0] / off[1] == pytest.approx(10.0, rel=0.01) and off[1] < 1e-4
+    assert abs(10.0 * off[1] - off[0]) / 9.0 < 3.0 * off[0] ** 2
 
 
 def rod(cut=True):

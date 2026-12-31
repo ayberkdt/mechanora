@@ -2403,7 +2403,7 @@ CLAIMS: tuple[Claim, ...] = (
                   shares=("gmsh wrote the files that gmsh reads",)),
          Evidence(T + "test_cad_meshes.py::test_cm8_a_hollow_sphere", "analytic",
                   "hoop stress at the inside of a hollow sphere against Lame, worst node, per cent", "0.98",
-                  P + "FD_C05_cad_meshes.md", ("1.0-limits1",)),
+                  P + "FD_C05_cad_meshes.md"),
          Evidence(T + "test_cad_meshes.py::test_cm7_refinement_with_graded_cells", "internal_oracle",
                   "unknowns with graded cells over those with cells of one size, estimated error 3 %", "0.166",
                   P + "FD_C05_cad_meshes.md")),

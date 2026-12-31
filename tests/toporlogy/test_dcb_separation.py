@@ -56,7 +56,7 @@ def medium() -> dict:
     at the recorded point."""
     t0 = time.perf_counter()
     model = dcb_model(SPEC, D2, law(), *MESHES["medium"])
-    path = opening_control(model, OPEN)
+    path = opening_control(model, OPEN, settle=0)
     assert path.rejected is not None
     path.rejected = None
     path.switch = len(path.opening)

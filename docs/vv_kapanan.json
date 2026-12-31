@@ -1219,6 +1219,43 @@
    "date": "2026-12-31"
   },
   {
+   "nodeid": "tests/toporlogy/test_mmb.py::test_EM03_propagation_against_mixed_mode_lefm",
+   "as": "fixed",
+   "registered": "max |P - P_L|/P_L 0.537 in the window (19 steps); no interface point separated by D_MAX = 2.8035 mm (a_sep = a0, P still rising to 274.7 N); the points ahead of the tip start damage in shear with delta_n <= 0 under the bending compression, so the ASM_Z1 history rule freezes B0 = 1 (9 of 14 points B0 > 0.95) and their lambda_f is that of G_IIc; G at D_MAX 616 J/m^2 against G_c(B_LEFM = 0.532) = 445 J/m^2 (LEFM critical load at a0 233.5 N)",
+   "why": "Hasar artık o andaki mod karışımıyla ilerliyor (`history=\"current\"` varsayılan oldu): karışık modda yük, kırılma mekaniğinden %1,8 ayrı, sınır %5.",
+   "now": [
+    "tests/toporlogy/test_mmb.py::test_EM03_propagation_against_mixed_mode_lefm"
+   ],
+   "record": "docs/foundations/prereg/ASM_Z12_mmb.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_mmb.py::test_EM05_onset_mode_mix_against_lefm_partition",
+   "as": "corrected",
+   "registered": "median onset B0 0.980 (min 0.588, max 1.000, 14 points) against the LEFM partition B(a0) 0.532 (interaction integral, ASM L2b), |diff| 0.448 > 0.1; no interface point separated by D_MAX = 2.8035 mm (a_sep = a0, P still rising to 274.7 N); the points ahead of the tip start damage in shear with delta_n <= 0 under the bending compression, so the ASM_Z1 history rule freezes B0 = 1 (9 of 14 points B0 > 0.95) and their lambda_f is that of G_IIc; G at D_MAX 616 J/m^2 against G_c(B_LEFM = 0.532) = 445 J/m^2 (LEFM critical load at a0 233.5 N)",
+   "why": "Hasarın başladığı andaki karışım, çatlağın enerji paylaşımı değil; çatlak ucunun önündeki noktalar her zaman kaymayla başlar. Paylaşımı belirleyen büyüklük, yani ilerleyen çatlağın yükü, sınırların içinde.",
+   "now": [
+    "tests/toporlogy/test_mmb.py::test_EM03_propagation_against_mixed_mode_lefm",
+    "tests/toporlogy/test_mmb.py::test_EM07_mesh_sensitivity"
+   ],
+   "record": "docs/foundations/prereg/ASM_Z12_mmb.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_mmb.py::test_EM07_mesh_sensitivity",
+   "as": "fixed",
+   "registered": "fine vs LEFM 5.36e-1 (as EM03, no separation by D_MAX on coarse, medium or fine); P_max ordering |f-m|/P_f 7.34e-4 <= |m-c|/P_f 7.36e-4 and damaged length 4.5 (medium), 9.1 (fine) elements pass",
+   "why": "Aynı değişiklik: üç ağda da çatlak ilerliyor, ince ağ kırılma mekaniğinden %1,4 ayrı, tepe yükler 2,2e-4 ve 2,0e-3 ile yaklaşıyor.",
+   "now": [
+    "tests/toporlogy/test_mmb.py::test_EM07_mesh_sensitivity"
+   ],
+   "record": "docs/foundations/prereg/ASM_Z12_mmb.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
    "nodeid": "tests/toporlogy/test_friction.py::test_ZF03_pressure_patch_and_slip_zone_against_bar_theory",
    "as": "corrected",
    "registered": "facets_where tests every node of a facet, so the end-face selection y > TS + 1e-12 drops the lower element face of the strip's end and only Q/2 is applied (sum lambda_t = -6000 N/m at Q = 12000 N/m); against the applied load l_s = 19 mm vs Q/2/(mu p) = 20 mm; the sign convention gives sum lambda_t = -Q, not +Q as written; pressure patch 2.1e-14 and step 1 clauses passed",
@@ -1449,6 +1486,78 @@
    "date": "2026-12-31"
   },
   {
+   "nodeid": "tests/toporlogy/test_open_hole.py::test_vo4_smaller_holes_agree_as_well[3.175]",
+   "as": "finding",
+   "registered": "en küçük delikte (3,175 mm) dayanım %9,5 yüksek tahmin ediliyor: 523,6 MPa, ölçüm 478 MPa, bant 40,8 MPa. Makale küçük numunelerde lif sıyrılması bildiriyor; düz tek çatlak modeli bunu içermiyor",
+   "why": "Küçük delikte lif sıyrılması var; düz tek çatlak bunu içermez. Fazla tahmin (%9,5) iki yandan sınanıyor, üç büyük delik sınırın içinde.",
+   "now": [
+    "tests/toporlogy/test_open_hole.py::test_vo4b_the_smallest_hole_is_overestimated"
+   ],
+   "record": "docs/foundations/prereg/SB5_measured_data.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_open_hole.py::test_vo5_calibrated_lengths_carry_over_to_the_other_layup",
+   "as": "finding",
+   "registered": "bir laminatın 6 mm deliğinde ayarlanan uzunluklar öteki laminatın 3,175 mm deliğinde %24 fazla veriyor (6,35 mm'de %8, 12,7 ve 25,4 mm'de en çok %3)",
+   "why": "Bu uzunluklar malzeme sabiti değil: 3,175 mm'de %24, 6,35 mm'de %8, büyük deliklerde %3.",
+   "now": [
+    "tests/toporlogy/test_open_hole.py::test_vo5b_the_calibrated_lengths_are_no_constants_of_the_material"
+   ],
+   "record": "docs/foundations/prereg/SB5_measured_data.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_open_hole.py::test_oh3_limits_of_the_toughness",
+   "as": "corrected",
+   "registered": "küçük toklukta dayanım kenar gerilmesi ölçütünün 0,9991 katı; alt sınır 1 olarak yazılmıştı ve kenar gerilmesinin doğruluğuna (OH1, %0,5–1) yer bırakmıyordu",
+   "why": "Alt sınır tam 1 yazılmıştı; kenar gerilmesinin kendisi %0,5–1 doğru (OH1).",
+   "now": [
+    "tests/toporlogy/test_open_hole.py::test_oh3b_post_hoc_limits_with_the_accuracy_of_the_edge_stress"
+   ],
+   "record": "docs/foundations/prereg/SB5_measured_data.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_in625_orientation.py::test_vi1_the_held_out_angles_lie_in_the_band[60.0]",
+   "as": "finding",
+   "registered": "60°'de tahmin 740,8 MPa, ölçüm 719,0 ± 8,1 MPa; fark 21,8, bant 21,7 MPa",
+   "why": "Bu malzemenin akma gerilmesi yönle Hill 1948'in izin verdiğinden başka türlü değişiyor; ara açılar ölçülmeli. VI5 üç hatayı da iki yandan sınıyor: Hill 23,4, yönden bağımsız yasa 10,2, doğrular 13,9 MPa.",
+   "now": [
+    "tests/toporlogy/test_in625_orientation.py::test_vi5_hill_from_three_angles_misses_the_angles_between"
+   ],
+   "record": "docs/foundations/prereg/SB5b_in625_orientation.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_in625_orientation.py::test_vi2_hill_is_closer_than_an_isotropic_law",
+   "as": "finding",
+   "registered": "30° ve 60°'de ortalama hata 23,4 MPa; yönden bağımsız yasanın hatası 10,2 MPa",
+   "why": "Bu malzemenin akma gerilmesi yönle Hill 1948'in izin verdiğinden başka türlü değişiyor; ara açılar ölçülmeli. VI5 üç hatayı da iki yandan sınıyor: Hill 23,4, yönden bağımsız yasa 10,2, doğrular 13,9 MPa.",
+   "now": [
+    "tests/toporlogy/test_in625_orientation.py::test_vi5_hill_from_three_angles_misses_the_angles_between"
+   ],
+   "record": "docs/foundations/prereg/SB5b_in625_orientation.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_in625_orientation.py::test_vi3_hill_is_closer_than_straight_lines",
+   "as": "finding",
+   "registered": "30° ve 60°'de ortalama hata 23,4 MPa; ayar açıları arasına çekilen doğruların hatası 13,9 MPa",
+   "why": "Bu malzemenin akma gerilmesi yönle Hill 1948'in izin verdiğinden başka türlü değişiyor; ara açılar ölçülmeli. VI5 üç hatayı da iki yandan sınıyor: Hill 23,4, yönden bağımsız yasa 10,2, doğrular 13,9 MPa.",
+   "now": [
+    "tests/toporlogy/test_in625_orientation.py::test_vi5_hill_from_three_angles_misses_the_angles_between"
+   ],
+   "record": "docs/foundations/prereg/SB5b_in625_orientation.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
    "nodeid": "tests/toporlogy/test_history_adjoint.py::test_ha4_taylor_remainder[Drucker-Prager, not associated, stress at the end]",
    "as": "corrected",
    "registered": "en büyük beş adımda ortanca mertebe 1,76 < 1,8. h ≥ 2e-3 için tek bir nokta iki tasarımdan yalnızca birinde akıyor; daha küçük adımlarda serinin ikinci katsayısı üçüncüye göre küçük olduğundan mertebe 1,76 → 1,89 → 1,95 → 1,98 diye 2'ye yaklaşıyor. Merkezi fark 1,3e-8 uyuyor",
@@ -1596,6 +1705,18 @@
    ],
    "record": "docs/foundations/prereg/SD5_sandwich.md",
    "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_ply_damage.py::test_pd9_five_holes",
+   "as": "finding",
+   "registered": "kabul ölçütü beş delikte de %10 idi; 2 mm delikte +%14,5 (çatlak bandı 1,65 mm, deliğin 0,8 katı; gerilme tepesini ortalıyor), 8 mm delikte +%10,2. 4, 6 ve 10 mm: +%1,1, −%0,3, +%5,2",
+   "why": "2 mm delikte çatlak bandı deliğin 0,8 katı ve gerilme tepesini ortalıyor (+%14,5; `NotchedLaminate` uyarıyor), 8 mm'de +%10,2. Öteki üç delik %10 içinde.",
+   "now": [
+    "tests/toporlogy/test_ply_damage.py::test_pd9b_five_holes_and_a_band_as_high_as_the_hole"
+   ],
+   "record": "docs/foundations/prereg/SD3_ply_damage.md",
+   "risk": "medium",
    "date": "2026-12-31"
   },
   {
@@ -1967,6 +2088,878 @@
     "tests/toporlogy/test_cad_meshes.py::test_cm1_volumes_and_areas[octant]"
    ],
    "record": "docs/foundations/prereg/FD_C05_cad_meshes.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_meshes.py::test_cm8_a_hollow_sphere[2.0-limits0]",
+   "as": "corrected",
+   "registered": "863 hücreli içi boş kürede tek tek yer değiştirme %0,8, gerilme %6; sınır %0,5 ve %2",
+   "why": "863 hücre bu sınırlar için az; yarı boy hücrede yer değiştirme %0,10, gerilme %0,98.",
+   "now": [
+    "tests/toporlogy/test_cad_meshes.py::test_cm8_a_hollow_sphere"
+   ],
+   "record": "docs/foundations/prereg/FD_C05_cad_meshes.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_rubber.py::test_ru8_a_pad_pressed_and_sheared_in_ngsolve[H8]",
+   "as": "corrected",
+   "registered": "yapışık yastığın kuvveti H8 ile NGSolve'dan %5,1, sınır %3; NGSolve'un kayıtlı ağı kendi sınır değerinin %15 kadar üstünde",
+   "why": "Karşılaştırılan NGSolve ağı kendi sınır değerinin %15 kadar üstündeydi. Aynı hücrelerle iki program 1e-10 içinde aynı.",
+   "now": [
+    "tests/toporlogy/test_rubber.py::test_ru8_the_same_cells_in_ngsolve[H8]"
+   ],
+   "record": "docs/foundations/prereg/FD_M03_rubber.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_rubber.py::test_ru8_a_pad_pressed_and_sheared_in_ngsolve[T11]",
+   "as": "corrected",
+   "registered": "yapışık yastığın kuvveti T11 ile NGSolve'dan %4,2, sınır %3; NGSolve'un kayıtlı ağı kendi sınır değerinin %15 kadar üstünde",
+   "why": "Karşılaştırılan NGSolve ağı kendi sınır değerinin %15 kadar üstündeydi. Aynı hücrelerle iki program 1e-10 içinde aynı.",
+   "now": [
+    "tests/toporlogy/test_rubber.py::test_ru8_the_same_cells_in_ngsolve[T11]"
+   ],
+   "record": "docs/foundations/prereg/FD_M03_rubber.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_rubber.py::test_ru11_a_tube_that_flows[Q4-full]",
+   "as": "finding",
+   "registered": "hacmini her noktada koruyan Q4 hücreleri büyük şekil değiştirmede sınır basıncının 1,094 katını taşıyor, beklenen en az 1,3 kat",
+   "why": "Hacmini her noktada koruyan hücreler büyük şekil değiştirmede %9 fazla taşıyor; %30 küçük şekil değiştirmenin değeriydi. Varsayılan hücreler %0,4 içinde.",
+   "now": [
+    "tests/toporlogy/test_rubber.py::test_ru11b_cells_that_hold_their_volume_at_every_point"
+   ],
+   "record": "docs/foundations/prereg/FD_M03_rubber.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_matrix_free.py::test_mf4_a_bar_of_blocks[5-1000000.0]",
+   "as": "corrected",
+   "registered": "modüller 1 : 10⁶ iken enerji doğrudan çözücüden 1,4e-8 farklı, sınır 1e-9",
+   "why": "Bu karşıtlıkta doğrudan çözücünün kendisi 3e-9 hatalı. Uzun sayılarla düzeltilmiş çözüme göre iki yol da 2e-8 içinde.",
+   "now": [
+    "tests/toporlogy/test_matrix_free.py::test_mf4_a_contrast_of_a_million"
+   ],
+   "record": "docs/foundations/prereg/FD_S03_matrix_free.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_calibration.py::test_cl4_error_bars_of_curved_laws[j2]",
+   "as": "finding",
+   "registered": "%1,5 saçılmalı tek çekme her çekilişte doyma hızını belirlemiyor; üç çekilişten birinde pekleşme sıfırda bitiyor",
+   "why": "%1,5 saçılmayla tek çekme deneyi doyma hızını belirlemiyor; program bunu adıyla söylüyor ve kart yazmıyor. %0,05 ve %0,2 saçılmada hata payları doğru büyüklükte.",
+   "now": [
+    "tests/toporlogy/test_calibration.py::test_cl4_a_metal_and_the_size_of_its_scatter[0.0005-True]",
+    "tests/toporlogy/test_calibration.py::test_cl4_a_metal_and_the_size_of_its_scatter[0.002-False]"
+   ],
+   "record": "docs/foundations/prereg/FD_M07_calibration.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_state_transfer.py::test_ts5_settling_of_two_cells_across",
+   "as": "finding",
+   "registered": "Taşınan durum 2'den 3 hücreye geçişte yer değiştirmelerin %10'u kadar yerleşiyor; kayıtlı sınır %5",
+   "why": "Başka ağdan gelen durum yeni ağda dengede değildir ve yerleşir: 2, 3, 4 hücrede %10, %4,9, %2,0. Kayıtlı %5 üç hücreden sonra tutuyor; `Transferred.moved` her geçişte söylüyor.",
+   "now": [
+    "tests/toporlogy/test_state_transfer.py::test_ts5_settling_falls_with_the_cells"
+   ],
+   "record": "docs/foundations/prereg/FD_M05_large_plasticity_and_transfer.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T6-6.0]",
+   "as": "finding",
+   "registered": "Keskin köşelerde 6 mm karesel hücrede hedefin hatası 1,42 kata kadar fazla tahmin ediliyor; kayıtlı sınır 1,3",
+   "why": "Keskin köşede kaba karesel hücre: tahmin gerçeğin en çok 1,42 katı, hiçbir zaman 0,7'sinden az değil.",
+   "now": [
+    "tests/toporlogy/test_goals_degrees_histories.py::test_gq2b_large_quadratic_cells_at_sharp_corners_are_overestimated"
+   ],
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_gq2_a_goal_of_two_motions[T6]",
+   "as": "finding",
+   "registered": "İki hareketin karışımı olan hedefte hatalar ters işaretli; tahmin gerçeğin 0,02 ve 3,9 katı",
+   "why": "İki hareketin hataları birbirini götürüyor; işaretli toplam bu yüzden anlamsız. `adapt` parçaların mutlak toplamını da sınırlıyor, dosya tek bileşen kabul ediyor.",
+   "now": [
+    "tests/toporlogy/test_goals_degrees_histories.py::test_gq2c_errors_that_take_each_other_away"
+   ],
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-back]",
+   "as": "finding",
+   "registered": "Yük geri alındıktan sonra kaba ağda tahmin gerçek hatanın 0,50'si; kayıtlı sınır 0,6",
+   "why": "Yük geri alındığında yolda yapılan hata plastik şekil değiştirmede kalır, son gerilmede görünmez. İnceltme bütün durumların en kötüsüne bakıyor.",
+   "now": [
+    "tests/toporlogy/test_goals_degrees_histories.py::test_ha1b_after_unloading_the_estimate_can_be_half_the_error"
+   ],
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_stress_alone_says_too_little[large strains]",
+   "as": "finding",
+   "registered": "Büyük şekil değiştirmede akma yaygın; yalnız gerilmeye bakan tahmin de 0,9 çıkıyor",
+   "why": "Büyük şekil değiştirmede akma yaygın; yalnız gerilmeye bakan tahmin de 0,88–0,95. Beklenti yanlıştı.",
+   "now": [
+    "tests/toporlogy/test_goals_degrees_histories.py::test_ha1c_where_flow_is_spread_wide_the_stress_alone_would_do"
+   ],
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_ha2_refined_from_the_start[plane strain]",
+   "as": "finding",
+   "registered": "Yüzde 3 istenince gerçek hata yüzde 4,27; kayıtlı sınır 4,2",
+   "why": "Tahmin bir üst sınır değil: %3 istenince gerçek hata %4,27. Aynı büyüklükte düzgün ağın hatasının 0,7'sinden az.",
+   "now": [
+    "tests/toporlogy/test_goals_degrees_histories.py::test_ha2b_the_estimate_is_no_bound"
+   ],
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc1_forces_of_any_constant_stress",
+   "as": "finding",
+   "registered": "Düzleminde çarpık hücrede duvara dik sabit gerilmenin düğüm kuvvetleri üçte bire kadar yanlış",
+   "why": "Kayma kenar ortalarından alınır; paralelkenar olmayan hücrede duvar boyunca olmayan sabit gerilmenin kuvvetleri %23'e kadar ayrı. Düzlemdeki gerilme 1e-12, ağ inceldikçe hata ikinci mertebeyle düşüyor (TC1c).",
+   "now": [
+    "tests/toporlogy/test_thin_cells.py::test_tc1b_forces_of_a_stress_through_the_wall"
+   ],
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc1_warped_cells_at_sixteen",
+   "as": "corrected",
+   "registered": "Burulmuş ve kalınlaşan duvarda sabit gerilme 16 hücreyle %1,5; kayıtlı sınır %0,5",
+   "why": "Bu kayıt gerçek bir kusuru saklıyordu: hata 16 hücreden sonra düşmüyor, %3,3'e çıkıyordu (duvara dik gerilmede %17,5). Nedeni kaymanın yalnız orta yükseklikte alınmasıydı; düzeltildi. Şimdi mertebe 1,96 ve kayıtlı %0,5 sınırı 48 hücrede tutuyor (%0,29).",
+   "now": [
+    "tests/toporlogy/test_thin_cells.py::test_tc1c_warped_cells_converge[any stress]",
+    "tests/toporlogy/test_thin_cells.py::test_tc1c_warped_cells_converge[along the wall]",
+    "tests/toporlogy/test_thin_cells.py::test_tc1c_warped_cells_converge[across the wall]"
+   ],
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc2_cantilever_from_10_to_1000[0.3-in]",
+   "as": "finding",
+   "registered": "Bir kenarı ötekinin dört katı olan uzun hücreler düzlemlerinde %26 katı; kayıtlı sınır %10",
+   "why": "Dört köşeli hücre sabit şekil değiştirmeyi tutuyorsa yamukken düzleminde tam eğilemez: tek sırayla %26, iki sırayla %10, dört sırayla %3,5 katı. Model denetimi böyle hücreleri artık adıyla söylüyor (`uneven_thin_cells`).",
+   "now": [
+    "tests/toporlogy/test_thin_cells.py::test_tc2b_uneven_cells_are_too_stiff_in_their_plane"
+   ],
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc5_estimated_error[8]",
+   "as": "finding",
+   "registered": "Tahmin gerçek hatanın 1,47 katı; kayıtlı sınır 1,25",
+   "why": "Kaba ağda tahmin fazla temkinli: 1,47, 1,27, 1,15; her adımda gerçeğe yaklaşıyor, hiç altına inmiyor.",
+   "now": [
+    "tests/toporlogy/test_thin_cells.py::test_tc5b_the_estimate_is_too_careful_on_coarse_meshes"
+   ],
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc5_estimated_error[16]",
+   "as": "finding",
+   "registered": "Tahmin gerçek hatanın 1,27 katı; kayıtlı sınır 1,25",
+   "why": "Kaba ağda tahmin fazla temkinli: 1,47, 1,27, 1,15; her adımda gerçeğe yaklaşıyor, hiç altına inmiyor.",
+   "now": [
+    "tests/toporlogy/test_thin_cells.py::test_tc5b_the_estimate_is_too_careful_on_coarse_meshes"
+   ],
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc6_a_temperature_across_the_wall[1000]",
+   "as": "corrected",
+   "registered": "1/1000 incelikte serbest plakada yuvarlama gerilmesi E α ΔT'nin 6,5e-5'i; kayıtlı sınır 1e-6",
+   "why": "Duvar boyunca ve eğilmedeki rijitlikler inceliğin dördüncü kuvveti kadar ayrı; 1e-9 × incelik ulaşılamaz. Sınır artık testte hesaplanıyor: denklemlerin her sayısının bir kez yuvarlanmasının yapabileceğinin üç katı.",
+   "now": [
+    "tests/toporlogy/test_thin_cells.py::test_tc6_a_temperature_across_the_wall[1 to 10]",
+    "tests/toporlogy/test_thin_cells.py::test_tc6_a_temperature_across_the_wall[1 to 100]",
+    "tests/toporlogy/test_thin_cells.py::test_tc6_a_temperature_across_the_wall[1 to 1000]"
+   ],
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc9_more_layers_come_nearer_to_the_series",
+   "as": "corrected",
+   "registered": "Kalın plakada katman sayısı seriye yaklaştırmıyor: katı çözümün kendisi seriden %0,9 ayrı",
+   "why": "Kalın plakada seri (5/6 katsayılı kuram) yaklaşık olan taraf: T10 katısı da ondan %1 ayrı. Karşılaştırma katıyla yapılıyor, %0,6 içinde.",
+   "now": [
+    "tests/toporlogy/test_thin_cells.py::test_tc9_thick_plates"
+   ],
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90-4-1]",
+   "as": "finding",
+   "registered": "Kalınlığının dört katı uzunlukta 0/90 plaka %5,6 katı; kayıtlı sınır %3",
+   "why": "Kat başına tek sıra hücrede kayma gerilmesi kat içinde tek sayıdır: çok kalın plakada %5,6 katı. Dört sırayla kayıtlı %3 tutuyor (%1,3).",
+   "now": [
+    "tests/toporlogy/test_layered_solids.py::test_lm2b_one_row_per_ply_is_too_stiff_in_a_very_thick_plate",
+    "tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90-4-4]"
+   ],
+   "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90/90/0-4-1]",
+   "as": "finding",
+   "registered": "Kalınlığının dört katı uzunlukta 0/90/90/0 plaka %3,1 katı; kayıtlı sınır %3",
+   "why": "Kat başına tek sıra hücrede kayma gerilmesi kat içinde tek sayıdır: çok kalın plakada %3,1 katı. İki sırayla kayıtlı %3 tutuyor (%1,0).",
+   "now": [
+    "tests/toporlogy/test_layered_solids.py::test_lm2b_one_row_per_ply_is_too_stiff_in_a_very_thick_plate",
+    "tests/toporlogy/test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90/90/0-4-2]"
+   ],
+   "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_layered_solids.py::test_lm3_shear_between_plies_from_smooth_stresses",
+   "as": "corrected",
+   "registered": "Katlar arası kayma yumuşatılmış gerilmeden %5,2 yanlış; kayıtlı sınır %5",
+   "why": "Kat arası gerilme iki yandaki düzgün gerilmeden okunuyordu; o, öteki katı bilmez. `joint_stress` katların birbirine verdiği kuvvetten okur. Tek sırayla da %4 içinde.",
+   "now": [
+    "tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[0/90/90/0-4-12-1]",
+    "tests/toporlogy/test_layered_solids.py::test_lm9_the_stress_of_a_joint[0/90/90/0-4-16-4]",
+    "tests/toporlogy/test_layered_solids.py::test_lm3b_smooth_stresses_are_poor_between_plies"
+   ],
+   "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_layered_solids.py::test_lm5_shear_between_angle_plies_from_smooth_stresses[angles0]",
+   "as": "corrected",
+   "registered": "45/−45 katlar arasında yumuşatılmış gerilme bir yandan %82 yanlış; kayıtlı sınır %6",
+   "why": "Kat arası gerilme iki yandaki düzgün gerilmeden okunuyordu; o, öteki katı bilmez. `joint_stress` katların birbirine verdiği kuvvetten okur. 45/−45'te %2,1.",
+   "now": [
+    "tests/toporlogy/test_layered_solids.py::test_lm5_angle_plies_under_an_oblique_wave[angles0]",
+    "tests/toporlogy/test_layered_solids.py::test_lm5b_smooth_stresses_are_wrong_between_angle_plies"
+   ],
+   "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_layered_solids.py::test_lm5_shear_between_angle_plies_from_smooth_stresses[angles1]",
+   "as": "corrected",
+   "registered": "30/50/−20 katlar arasında yumuşatılmış gerilme %30 yanlış; kayıtlı sınır %6",
+   "why": "Kat arası gerilme iki yandaki düzgün gerilmeden okunuyordu; o, öteki katı bilmez. `joint_stress` katların birbirine verdiği kuvvetten okur. 30/50/−20'de %0,9.",
+   "now": [
+    "tests/toporlogy/test_layered_solids.py::test_lm5_angle_plies_under_an_oblique_wave[angles1]",
+    "tests/toporlogy/test_layered_solids.py::test_lm5b_smooth_stresses_are_wrong_between_angle_plies"
+   ],
+   "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_layered_solids.py::test_lm7_mean_of_the_smooth_stress",
+   "as": "corrected",
+   "registered": "Serbest kenarda yumuşatılmış gerilmenin ortalaması son iki ağ arasında %7,4 değişiyor; kayıtlı sınır %5",
+   "why": "Kat arası gerilme iki yandaki düzgün gerilmeden okunuyordu; o, öteki katı bilmez. `joint_stress` katların birbirine verdiği kuvvetten okur. Serbest kenarda son iki ağ arasında %1,1.",
+   "now": [
+    "tests/toporlogy/test_layered_solids.py::test_lm7_mean_of_the_joint"
+   ],
+   "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[motion-T3]",
+   "as": "finding",
+   "registered": "yüklü eğri yüzdeki hücrelerde iki çözümün hatası da en büyük, düzgün gerilme de en zayıf; tahmin gerçeğin 0,56–0,78'i (T3) ve 0,69–0,77'si (T6), sınır 0,6 ve 0,7",
+   "why": "Yüklü eğri yüzde iki çözümün hatası en büyük, düzgün gerilme en zayıf: tahmin gerçeğin 0,56–0,78'i. İddianın sınırında yazılı.",
+   "now": [
+    "tests/toporlogy/test_goals_degrees_histories.py::test_gq6b_the_motion_of_a_loaded_curved_face_is_underestimated[T3]"
+   ],
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_gq6_a_thick_tube[motion-T6]",
+   "as": "finding",
+   "registered": "yüklü eğri yüzdeki hücrelerde iki çözümün hatası da en büyük, düzgün gerilme de en zayıf; tahmin gerçeğin 0,56–0,78'i (T3) ve 0,69–0,77'si (T6), sınır 0,6 ve 0,7",
+   "why": "Yüklü eğri yüzde iki çözümün hatası en büyük, düzgün gerilme en zayıf: tahmin gerçeğin 0,69–0,77'si. İddianın sınırında yazılı.",
+   "now": [
+    "tests/toporlogy/test_goals_degrees_histories.py::test_gq6b_the_motion_of_a_loaded_curved_face_is_underestimated[T6]"
+   ],
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_component_modes.py::test_cb4_the_band",
+   "as": "finding",
+   "registered": "all modes up to twice the band do not give 2 %: the lowest modes left out move the interface too much",
+   "why": "\"Bandın iki katına kadar bütün modlar\" kuralı bir kanıt değil: dışarıda bıraktığı en alçak modlar ara yüzü çok oynatıyor. `synthesis(band=…, error=…)` isteneni kanıtlayan modları arıyor.",
+   "now": [
+    "tests/toporlogy/test_component_modes.py::test_cb4c_all_modes_up_to_twice_the_band_prove_nothing",
+    "tests/toporlogy/test_component_modes.py::test_cb4b_a_band_with_a_proof"
+   ],
+   "record": "docs/foundations/prereg/FD_D02_component_modes.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_component_modes.py::test_cb8_two_dampings[twice]",
+   "as": "finding",
+   "registered": "all modes up to twice the band do not give 2 % with light damping",
+   "why": "Aynı kural hafif sönümde %3,6 hata bırakıyor; kanıtlı seçim %2 içinde.",
+   "now": [
+    "tests/toporlogy/test_component_modes.py::test_cb8_two_dampings[twice the band]",
+    "tests/toporlogy/test_component_modes.py::test_cb8_two_dampings[proven]"
+   ],
+   "record": "docs/foundations/prereg/FD_D02_component_modes.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_touching.py::test_tf8_friction_in_space[H8-True]",
+   "as": "corrected",
+   "registered": "the slip points 4.8 degrees beside the push; the limit of 2 took the block for rigid, it also widens under the pressure",
+   "why": "Blok rijit değil: basınç altında yana da açılıyor, bu yüzden ortalama kayma itişle aynı yönde olmak zorunda değil. Yasa düğüm düğüm sınanıyor.",
+   "now": [
+    "tests/toporlogy/test_touching.py::test_tf8_friction_in_space[H8]"
+   ],
+   "record": "docs/foundations/prereg/FD_T03_contact.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_touching.py::test_tf8_friction_in_space[T10-True]",
+   "as": "corrected",
+   "registered": "the slip points 3.9 degrees beside the push; the limit of 2 took the block for rigid, it also widens under the pressure",
+   "why": "Blok rijit değil: basınç altında yana da açılıyor, bu yüzden ortalama kayma itişle aynı yönde olmak zorunda değil. Yasa düğüm düğüm sınanıyor.",
+   "now": [
+    "tests/toporlogy/test_touching.py::test_tf8_friction_in_space[T10]"
+   ],
+   "record": "docs/foundations/prereg/FD_T03_contact.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_connections.py::test_bj2_without_contact[1e-08]",
+   "as": "corrected",
+   "registered": "plates 1e7 times as stiff as the shank leave 5.5e-8 to rounding and 2.1e-6 to their own strain",
+   "why": "Kapalı çözüm rijit levhaların; testteki levhalar 1e7 kat rijitti ve yuvarlama 5e-8, kendi şekil değiştirmeleri 2e-6 bırakıyordu. 1e5 ve 1e6 katla sapma onda birine iniyor ve rijit levhaya uzatılınca ilk sapmanın karesi kadar kalıyor.",
+   "now": [
+    "tests/toporlogy/test_connections.py::test_bj2_without_contact"
+   ],
+   "record": "docs/foundations/prereg/FD_T04_connections.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_part_scatter.py::test_up4_draws_and_seeds[50]",
+   "as": "corrected",
+   "registered": "exponent -0.449 where -0.5 +- 0.05 was asked; fifty seeds leave it open by about 0.04",
+   "why": "Elli tohum üssü 0,04 belirsiz bırakır; bin tohumla −0,497.",
+   "now": [
+    "tests/toporlogy/test_part_scatter.py::test_up4_draws_and_seeds"
+   ],
+   "record": "docs/foundations/prereg/FD_V06_scatter.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_rve.py::test_rv9_the_scatter_falls[sizes0-12]",
+   "as": "corrected",
+   "registered": "scatter of cells of 24 to 96 voxels falls with the power -0.21, asked -1 +- 0.4: three discs cannot cluster",
+   "why": "En küçük hücrede üst üste binmeyen üç daire kümelenemez, saçılma bu yüzden küçük. 48–192 (ince ızgarada) hücrede üs −1 ± 0,4.",
+   "now": [
+    "tests/toporlogy/test_rve.py::test_rv9_the_scatter_falls"
+   ],
+   "record": "docs/foundations/prereg/FD_M08_effective_cells.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_crack_growth.py::test_cg5_one_overload[False]",
+   "as": "corrected",
+   "registered": "delay after one overload 2.9e-3 from the closed integral, asked 1e-3: single cycles are no flow",
+   "why": "Kapalı integral çevrimleri sürekli akış sayar; tek tek çevrimlerin toplamında sonraki terim p/2 ln(R/r) = 0,90 çevrim. Onunla 4e-5 içinde.",
+   "now": [
+    "tests/toporlogy/test_crack_growth.py::test_cg5_one_overload"
+   ],
+   "record": "docs/foundations/prereg/FD_F06_crack_growth.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_far_sliding.py::test_fs4_the_force_along_the_wave[24]",
+   "as": "corrected",
+   "registered": "kayıtlı sınır %2, ölçülen %6,0: hafif basılan uç tek düğüme dayanıyor, kuvvet o düğümün normalini alıyor",
+   "why": "Hafif basılan uç tek düğüme dayanır ve kuvvet o düğümün normalini alır: 24 hücrede %6,0, 96 hücrede %1,1 (sınır %2).",
+   "now": [
+    "tests/toporlogy/test_far_sliding.py::test_fs4_the_force_along_the_wave"
+   ],
+   "record": "docs/foundations/prereg/FD_T03_far_sliding.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_sandwich_beam.py::test_sb3_a_core_with_holes[200.0-4]",
+   "as": "finding",
+   "registered": "kayıtlı sınır %5, ölçülen %8,5: yüzler yanlarındaki hücre sırasını tutuyor, tek hücrenin etkin malzemesi bunu bilmiyor",
+   "why": "Yüzler yanlarındaki hücre sırasını tutar; tekrar eden tek hücre bunu bilmez. Kısa kirişte dört hücreyle %8,5, sekizle %5,5; uzun kirişte %4,0 ve %2,4.",
+   "now": [
+    "tests/toporlogy/test_sandwich_beam.py::test_sb3b_few_cells_in_a_short_beam_are_stiffer_than_the_repeated_one",
+    "tests/toporlogy/test_sandwich_beam.py::test_sb3_a_core_with_holes[4]",
+    "tests/toporlogy/test_sandwich_beam.py::test_sb3_a_core_with_holes[8]"
+   ],
+   "record": "docs/foundations/prereg/FD_L04_sandwich_beam.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_ply_damage_compression.py::test_hc3_twice_the_length",
+   "as": "corrected",
+   "registered": "kayıtlı sınır %3, ölçülen %3,9: deliğe üç çap uzakta düzgün gerilme, çenelerin yaptığı şey değil",
+   "why": "Deliğin üç çap ötesinde düzgün gerilme çenelerin yaptığı şey değil; çeneler modele konunca serbest boy %0,7 değiştiriyor.",
+   "now": [
+    "tests/toporlogy/test_ply_damage_compression.py::test_hc9_strips_between_grips"
+   ],
+   "record": "docs/foundations/prereg/FD_L03_compression.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_ply_damage_compression.py::test_hc5_the_laminate_without_a_hole",
+   "as": "finding",
+   "registered": "kayıtlı sınır %10, ölçülen −%12,5: tek yönlü kuponun basma dayanımı laminattakinden düşük",
+   "why": "Tabakalara yalnız tek yönlü kuponun basma dayanımı giriyor; laminattaki tabaka daha çok taşıyor (%12,5).",
+   "now": [
+    "tests/toporlogy/test_ply_damage_compression.py::test_hc5b_the_laminate_without_a_hole_is_stronger_than_its_plies_say"
+   ],
+   "record": "docs/foundations/prereg/FD_L03_compression.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_ply_damage_compression.py::test_hc6_four_holes[25.4]",
+   "as": "finding",
+   "registered": "kayıtlı sınır %10, ölçülen +%13,9: hata delikle büyüyor; tabakalar laminatın ölçülen enerjisinin iki katını harcıyor",
+   "why": "Tabakalar laminatın yarık deneyinde ölçülen enerjisinin iki katını harcıyor; hata delikle büyüyor, 25,4 mm'de +%13,9.",
+   "now": [
+    "tests/toporlogy/test_ply_damage_compression.py::test_hc6b_with_the_energy_of_the_plies_the_largest_hole_is_too_strong"
+   ],
+   "record": "docs/foundations/prereg/FD_L03_compression.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_ply_damage_compression.py::test_hc8_four_holes_with_the_energy_of_slit_tests[6.4]",
+   "as": "finding",
+   "registered": "kayıtlı sınır %10, ölçülen −%11,2: laminatın enerjisiyle büyük delikler tutuyor, bu delik zayıf çıkıyor",
+   "why": "Laminatın enerjisiyle hata artık delikle büyümüyor, ama 6,4 mm %11,2 zayıf çıkıyor: tek takım tabaka değeri dört dayanımı birden vermiyor.",
+   "now": [
+    "tests/toporlogy/test_ply_damage_compression.py::test_hc8b_with_the_energy_of_slit_tests_one_hole_is_too_weak"
+   ],
+   "record": "docs/foundations/prereg/FD_L03_compression.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_laminate_layers.py::test_ld3_stiffness_between_cracks[0.25-0.25]",
+   "as": "finding",
+   "registered": "kayıtlı sınır kaybın %10'u, ölçülen %9,4–13,7: eşit kalın katmanlarda kayma aktarımı kaba",
+   "why": "Eşit kalın katmanlarda tek yer değiştirmeli katman kaybı %9–14 fazla veriyor; kapalı kayma aktarımı da aynısını söylüyor. Kaybın kendisi rijitliğin %1–3'ü.",
+   "now": [
+    "tests/toporlogy/test_laminate_layers.py::test_ld3b_shear_lag_between_layers_of_one_thickness"
+   ],
+   "record": "docs/foundations/prereg/FD_L03_layers.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_laminate_layers.py::test_ld7_strength_and_energy_with_the_size_of_the_cells",
+   "as": "finding",
+   "registered": "kayıtlı sınır %3 ve %10, ölçülen %3,4 ve %27: küçük çatlakların sırası hücrelere bağlı",
+   "why": "Küçük çatlakların sırası hücrelere bağlı: 457, 442, 457 MPa, eğilim yok. Dayanım ±%2 ile okunmalı.",
+   "now": [
+    "tests/toporlogy/test_laminate_layers.py::test_ld7b_strength_and_energy_with_the_size_of_the_cells"
+   ],
+   "record": "docs/foundations/prereg/FD_L03_layers.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_wet_structures.py::test_va13_energy_of_a_very_stiff_slab",
+   "as": "corrected",
+   "registered": "kayıtlı sınır 1e-10, ölçülen 1,8e-8: çelikten on bin kat rijit serbest levhada yuvarlama",
+   "why": "Çelikten on bin kat rijit serbest levha yuvarlamayı büyütüyordu. Gerçek çelik boruda aynı bilanço 2e-13'e kapanıyor, sınır 1e-10.",
+   "now": [
+    "tests/toporlogy/test_wet_structures.py::test_va14_water_hammer"
+   ],
+   "record": "docs/foundations/prereg/FD_A04_wet_structures.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_wet_structures.py::test_va13_the_front_half_a_metre_away",
+   "as": "corrected",
+   "registered": "kayıtlı sınır %2, ölçülen %3,2: ani itişin cephesindeki kırık 50 hücre sonra dağılıyor",
+   "why": "Ani itişin cephesindeki kırık bir zaman adımına sığmaz. Yumuşak itişte kapalı çözüme göre hata %1'in altında, mertebe 1,96–2,00.",
+   "now": [
+    "tests/toporlogy/test_wet_structures.py::test_va17_a_smooth_push"
+   ],
+   "record": "docs/foundations/prereg/FD_A04_wet_structures.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_wet_structures.py::test_va13_order_for_a_push_at_once",
+   "as": "corrected",
+   "registered": "kayıtlı sınır 1,8, ölçülen 1,1: levhanın kendi çınlaması hızın %0,04'ü ve sönmüyor",
+   "why": "Ani itişin cephesindeki kırık bir zaman adımına sığmaz. Yumuşak itişte kapalı çözüme göre hata %1'in altında, mertebe 1,96–2,00.",
+   "now": [
+    "tests/toporlogy/test_wet_structures.py::test_va17_a_smooth_push"
+   ],
+   "record": "docs/foundations/prereg/FD_A04_wet_structures.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_aeroelastic_section.py::test_se16_a_fit_with_three_decays",
+   "as": "corrected",
+   "registered": "kayıtlı sınır 0,05, ölçülen 0,38 (kuvvetler yaklaşık 14): üç terim yetmiyor",
+   "why": "Üç ortak sönüm terimi yetmiyor; altı terimle en büyük kuvvetin 6,3e-4'ü, çırpınma hızı %0,5 içinde.",
+   "now": [
+    "tests/toporlogy/test_aeroelastic_section.py::test_se17_a_fit_with_six_decays"
+   ],
+   "record": "docs/foundations/prereg/FD_E01_section.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_lifting_surface.py::test_ws2_rectangles_against_the_lifting_line[10.0-0.03]",
+   "as": "finding",
+   "registered": "kayıtlı sınır %3, ölçülen %3,6: açıklık oranı 10'da Prandtl çizgisi fazla taşıma veriyor",
+   "why": "Prandtl çizgisinin veteri yok: dikdörtgen kanatta taşıma açıklık oranı 10, 20, 40 için %3,6, %1,6, %0,7 az ve ince ağda aynı. Matrisler PanelAero ile aynı.",
+   "now": [
+    "tests/toporlogy/test_lifting_surface.py::test_ws2b_what_a_line_makes_of_a_short_wing_and_of_square_tips"
+   ],
+   "record": "docs/foundations/prereg/FD_E03_wings.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_lifting_surface.py::test_ws2_drag_of_rectangles",
+   "as": "finding",
+   "registered": "kayıtlı sınır %1, ölçülen %3,3–3,6 az: Prandtl çizgisi kare uçlarda kaba",
+   "why": "Prandtl çizgisi kare uçları fazla yükler; sürükleme her açıklık oranında %3–4 az. Elipste %0,05 içinde.",
+   "now": [
+    "tests/toporlogy/test_lifting_surface.py::test_ws2b_what_a_line_makes_of_a_short_wing_and_of_square_tips",
+    "tests/toporlogy/test_lifting_surface.py::test_ws1_an_ellipse"
+   ],
+   "record": "docs/foundations/prereg/FD_E03_wings.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_lifting_surface.py::test_wf2_two_lattices",
+   "as": "corrected",
+   "registered": "kayıtlı sınır %2, 4×10 ile 6×16 panel arasında ölçülen %2,1",
+   "why": "4×10 panel kaba: %2,1. 6×16 ile 9×28 arasında %1,2, sınır %2.",
+   "now": [
+    "tests/toporlogy/test_lifting_surface.py::test_wf6_finer_lattices"
+   ],
+   "record": "docs/foundations/prereg/FD_E03_wings.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_self_heating.py::test_tm4_early_and_thickness",
+   "as": "corrected",
+   "registered": "kayıtlı sınır %1 ve %0,1, ölçülen %1,7 ve %0,16: birinci mertebeden adımların hatası",
+   "why": "Birinci mertebeden adımların hatası; 320 adımla %0,47 ve %0,05, mertebe 1.",
+   "now": [
+    "tests/toporlogy/test_self_heating.py::test_tm14_layer_with_shorter_steps"
+   ],
+   "record": "docs/foundations/prereg/FD_H04_self_heating.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_self_heating.py::test_tm9_made_up_solution[Q9-3]",
+   "as": "corrected",
+   "registered": "kayıtlı beklenti 3. mertebe sıcaklık, ölçülen 2,0: ısı iletilmiyorsa sıcaklık onu üreten gerilme kadar doğru",
+   "why": "Isı iletilmiyorsa sıcaklık onu üreten gerilme kadar, yani ikinci mertebeden doğrudur. İletim güçlüyken 3.",
+   "now": [
+    "tests/toporlogy/test_self_heating.py::test_tm15_orders_with_and_without_conduction[Q9]"
+   ],
+   "record": "docs/foundations/prereg/FD_H04_self_heating.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_self_heating.py::test_tm9_made_up_solution[T6-3]",
+   "as": "corrected",
+   "registered": "kayıtlı beklenti 3. mertebe sıcaklık, ölçülen 2,3",
+   "why": "Isı iletilmiyorsa sıcaklık onu üreten gerilme kadar, yani ikinci mertebeden doğrudur. İletim güçlüyken 3.",
+   "now": [
+    "tests/toporlogy/test_self_heating.py::test_tm15_orders_with_and_without_conduction[T6]"
+   ],
+   "record": "docs/foundations/prereg/FD_H04_self_heating.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heated_laminates.py::test_lp5_layered_solid",
+   "as": "corrected",
+   "registered": "kayıtlı sınır %2, ölçülen %3,7 (serbest) ve %5,6 (basılı): 16×16 katı hücre ile 24×24 kabuk hücresinin ağ hatası",
+   "why": "İki farklı kaba ağ karşılaştırılıyordu. İki ağdan sınıra uzatılınca %0,17 ve %0,65.",
+   "now": [
+    "tests/toporlogy/test_heated_laminates.py::test_lp9_layered_solid_in_the_limit"
+   ],
+   "record": "docs/foundations/prereg/FD_L06_heated_laminates.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_response_contract.py::test_rc1_energy_as_registered",
+   "as": "corrected",
+   "registered": "kayıtlı sınır 1e-10, ölçülen 3,4e-10: ince kirişin koşul sayısından gelen yuvarlama. L/h = 4 iken sınırın altında (RC1b)",
+   "why": "1e-10, ince kirişin çözümünün yuvarlamasından küçüktü. Sınır artık testte K, u ve makine hassasiyetinden hesaplanıyor (L/h = 20 için 1,2e-8; ölçülen 1e-10–3e-10); L/h = 4'te kayıtlı sınır tutuyor.",
+   "now": [
+    "tests/toporlogy/test_response_contract.py::test_rc1b_energy_of_a_cantilever[4.0]",
+    "tests/toporlogy/test_response_contract.py::test_rc1b_energy_of_a_cantilever[20.0]",
+    "tests/toporlogy/test_response_contract.py::test_rc1b_energy_of_a_cantilever[50.0]"
+   ],
+   "record": "docs/foundations/prereg/FD_O01_responses.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_optimality.py::test_op1_an_exact_optimum[oc]",
+   "as": "corrected",
+   "registered": "kayıtlı sınır 1e-5, ölçülen 3,0e-5: kısıtın kalan payı amaca birinci mertebede giriyor; artık 1e-4 iken beklenen büyüklük",
+   "why": "OC ağırlığı 1e-4 içinde tutar; kullanmadığı pay λ katı kadar değerlidir. Fazlalık (2,994e-5) bu değerle dört basamak aynı.",
+   "now": [
+    "tests/toporlogy/test_optimality.py::test_op1c_what_oc_leaves_of_the_weight"
+   ],
+   "record": "docs/foundations/prereg/FD_O07_optimality.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_optimality.py::test_op1_an_exact_optimum[simpl]",
+   "as": "finding",
+   "registered": "2000 adımda en iyi değerin %0,6 üstünde ve `kkt` ile durmuyor; yakınsamadığını kendisi söylüyor",
+   "why": "Türevler dört ondalık ayrı; SiMPL 2000 adımda bitmiyor (%0,6 üstte) ve bunu kendisi söylüyor. Bu tür problemde MMA ya da GCMMA.",
+   "now": [
+    "tests/toporlogy/test_optimality.py::test_op1d_simpl_does_not_finish_here"
+   ],
+   "record": "docs/foundations/prereg/FD_O07_optimality.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_optimality.py::test_op9_no_unit",
+   "as": "corrected",
+   "registered": "x en çok 9,4e-6 oynuyor (sınır 1e-6): alt problemin ikilisi sonlu hassasiyette çözülüyor",
+   "why": "Tasarım değil amaç ve durma ölçüsü birimden bağımsız olmalı: amaç 1e-8 içinde, adım sayısı aynı.",
+   "now": [
+    "tests/toporlogy/test_optimality.py::test_op9b_no_unit"
+   ],
+   "record": "docs/foundations/prereg/FD_O07_optimality.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_reliability.py::test_rb9_each_is_best_in_its_own_measure",
+   "as": "finding",
+   "registered": "ortalama için bulunan tasarım, yeni çekilişlerde CVaR tasarımından %0,7 geride (sınır %0,5): başka bir yerel en iyi",
+   "why": "Küp cezalı problemin çok yerel en iyisi var; ortalama için bulunan %0,7 geride kaldı. Tek en iyisi olan problemde her tasarım kendi ölçüsünde en iyi (RB9b).",
+   "now": [
+    "tests/toporlogy/test_reliability.py::test_rb9c_with_penalty_a_local_optimum_may_be_beaten",
+    "tests/toporlogy/test_reliability.py::test_rb9b_where_there_is_one_optimum"
+   ],
+   "record": "docs/foundations/prereg/FD_O06_reliability.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shape_and_sizes.py::test_sh4_the_hole_of_even_stress[SH4]",
+   "as": "corrected",
+   "registered": "kenar gerilmesi %4,07 eşit (sınır %4): elips altı kosinüse sığmıyor",
+   "why": "Elips altı kosinüse sığmıyor. Sekiz kosinüs ve yarı boy hücrelerle kenar gerilmesi %0,9 eşit, sınır %1,5.",
+   "now": [
+    "tests/toporlogy/test_shape_and_sizes.py::test_sh4_the_hole_of_even_stress[SH4c]"
+   ],
+   "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shape_and_sizes.py::test_sh4_the_hole_of_even_stress[SH4b]",
+   "as": "corrected",
+   "registered": "artığı küçültmek bir şey değiştirmedi (%4,08, sınır %1,5): neden terim sayısı",
+   "why": "Elips altı kosinüse sığmıyor. Sekiz kosinüs ve yarı boy hücrelerle kenar gerilmesi %0,9 eşit, sınır %1,5.",
+   "now": [
+    "tests/toporlogy/test_shape_and_sizes.py::test_sh4_the_hole_of_even_stress[SH4c]"
+   ],
+   "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shape_and_sizes.py::test_sh5_lame[SH5-inner]",
+   "as": "corrected",
+   "registered": "iç yarıçap 1,0005e-3 yanlış (sınır 1e-3): gerilmenin ağ hatası",
+   "why": "Sınırlar gerilmenin ağ hatasından küçüktü; hata 1,6–1,8 mertebeyle düşüyor ve 24 hücrede kayıtlı 1e-4'ün altında.",
+   "now": [
+    "tests/toporlogy/test_shape_and_sizes.py::test_sh5c_the_miss_is_that_of_the_mesh[inner]"
+   ],
+   "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shape_and_sizes.py::test_sh5_lame[SH5b-outer]",
+   "as": "corrected",
+   "registered": "3,2e-4 (sınır 1e-4): sınır, gerilmenin mertebesine göre fazla sıkı seçilmişti",
+   "why": "Sınırlar gerilmenin ağ hatasından küçüktü; hata 1,6–1,8 mertebeyle düşüyor ve 24 hücrede kayıtlı 1e-4'ün altında.",
+   "now": [
+    "tests/toporlogy/test_shape_and_sizes.py::test_sh5c_the_miss_is_that_of_the_mesh[outer]"
+   ],
+   "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shape_and_sizes.py::test_sh5_lame[SH5b-inner]",
+   "as": "corrected",
+   "registered": "3,2e-4 (sınır 1e-4): sınır, gerilmenin mertebesine göre fazla sıkı seçilmişti",
+   "why": "Sınırlar gerilmenin ağ hatasından küçüktü; hata 1,6–1,8 mertebeyle düşüyor ve 24 hücrede kayıtlı 1e-4'ün altında.",
+   "now": [
+    "tests/toporlogy/test_shape_and_sizes.py::test_sh5c_the_miss_is_that_of_the_mesh[inner]"
+   ],
+   "record": "docs/foundations/prereg/FD_O02_shape_and_sizes.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[1-0.5]",
+   "as": "corrected",
+   "registered": "ilk anda sıcaklıklar 1,6 % ayrı (sınır 1 %); öteki çözücünün 0,5'lik adımı kendi hesabına göre 1,1 % hatalı",
+   "why": "Farkın kaynağı hücre değil, karşılaştırılan çözücünün 0,5'lik zaman adımıydı; 0,1'lik adımla sınırın içinde.",
+   "now": [
+    "tests/toporlogy/test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[1-0.1]"
+   ],
+   "record": "docs/foundations/prereg/FD_H06_heat_as_a_limit.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[2-0.5]",
+   "as": "corrected",
+   "registered": "1,3 %: neden hücre boyu değildi",
+   "why": "Farkın kaynağı hücre değil, karşılaştırılan çözücünün 0,5'lik zaman adımıydı; 0,1'lik adımla sınırın içinde.",
+   "now": [
+    "tests/toporlogy/test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[1-0.1]"
+   ],
+   "record": "docs/foundations/prereg/FD_H06_heat_as_a_limit.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_as_a_limit.py::test_tr6_the_returned_bracket_by_other_solvers[factor-0.05]",
+   "as": "finding",
+   "registered": "46,2'ye karşı 44,0: 5,1 % (sınır 5 %)",
+   "why": "Tasarımın basamaklı kenarındaki hücreler parçadan yumuşak: 44,0'a karşı 46,2. Tasarımın değeri güvenli yanda ve sınırın (3) on beş katı.",
+   "now": [
+    "tests/toporlogy/test_heat_as_a_limit.py::test_tr6b_the_buckling_factor_is_on_the_safe_side"
+   ],
+   "record": "docs/foundations/prereg/FD_H06_heat_as_a_limit.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_sound_of_a_design.py::test_sp9_light_quiet_and_stiff[mass]",
+   "as": "finding",
+   "registered": "levhadan 3,3 % ağır; dört başlangıç da aynı kütlede bitiyor",
+   "why": "Eşit rijitlikte 2 dB sessizlik %3,3 kütle istiyor; düz levha zaten kütlesinin en rijidi.",
+   "now": [
+    "tests/toporlogy/test_sound_of_a_design.py::test_sp9_quiet_and_stiff_costs_mass"
+   ],
+   "record": "docs/foundations/prereg/FD_A06_sound_of_a_design.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_limit_states_of_a_design.py::test_ls1_a_third_each_time",
+   "as": "corrected",
+   "registered": "L/h 100'den 200'e geçerken fark üçte bire değil yarıya iniyor ve işaret değiştiriyor",
+   "why": "L/h 200'de kuramla fark 40 sütunun ağ hatasından küçük. 80 sütunla %0,1'in altında.",
+   "now": [
+    "tests/toporlogy/test_limit_states_of_a_design.py::test_ls1b_on_twice_as_many_cells"
+   ],
+   "record": "docs/foundations/prereg/FD_O04_limit_states.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_limit_states_of_a_design.py::test_ls9_with_their_real_widths_in_calculix[one]",
+   "as": "finding",
+   "registered": "tek genişlikli kemerin tuğlaları % 3,4 fazla taşıyor, sınır % 3'tü",
+   "why": "Geniş şerit eğilirken serbestçe kıvrılamaz: tuğlalar %3,4 fazla taşıyor (güvenli yan). Poisson oranı olmadan fark %0,05.",
+   "now": [
+    "tests/toporlogy/test_limit_states_of_a_design.py::test_ls9_with_their_real_widths_in_calculix[one-0.0-0.05]",
+    "tests/toporlogy/test_limit_states_of_a_design.py::test_ls9b_it_is_the_width[one]"
+   ],
+   "record": "docs/foundations/prereg/FD_O04_limit_states.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_audit_of_a_design.py::test_ma3_beside_the_stiffest_bracket",
+   "as": "finding",
+   "registered": "yalnız katı olan braket sıcaklığı % 2,1, yorulmayı % 3,1 aşıyor; % 5 bekleniyordu",
+   "why": "Dört sınırla tasarlamanın kazancı bu örnekte %2–3; %5'ten çok beklenmişti.",
+   "now": [
+    "tests/toporlogy/test_audit_of_a_design.py::test_ma3b_beside_the_stiffest_bracket"
+   ],
+   "record": "docs/foundations/prereg/FD_O05_audit.md",
    "risk": "low",
    "date": "2026-12-31"
   }

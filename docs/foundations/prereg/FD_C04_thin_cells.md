@@ -71,3 +71,21 @@ First run (`docs/olcumler/fd_c04_ilk_kosu.txt`): 19 passed, 8 failed. (The reaso
 **Falsifiers.** None spoke: six motions, no trend with the thickness, TC4 below 1 %. The buckling fault shows what they were blind to.
 
 **State.** The plan asks for one consistent family of shells, a solid-shell with a table of benchmarks and that it works together with the shell that is there; for a sweep from 10 to 1000 without locking and 3 % on chosen quantities. All met for elastic parts. The four-node shell (`fem/laminated_shell.py`) stays for layered surfaces given by a formula; both are compared with the same references. Not verified by a measurement.
+
+## 31 December 2026: the shear at the height of a point
+
+While the open checks were gone through, the warped and tapered shell of TC1 was tried with more than 16 cells. The table above says that the error falls fourfold with half the size, down to 1.5 % with 16 cells. It did not go on: 2.5, 3.0 and 3.3 % with 24, 32 and 48 cells. For a stress across the wall alone the error rose from 7 % to 17.5 % and stayed there. **The cells did not converge on a wall that grows thicker and whose lines through the thickness lean.**
+
+*Cause.* The shear through the wall was taken from the middles of the edges at mid-height and used at every height, as it is usually written. In a tapered wall the base vector along the cell changes from the lower to the upper face by the slope of the taper times the length of the cell, so this part of the shear is no smaller, compared with the rest, in a small cell than in a large one. The strain that is missing is odd in the height. Where the lines through the wall lean, a part of it is a bending strain of the wall, and its effect on the displacements does not vanish.
+
+*Change.* The shear is taken from the middles of the edges at the height of the point (`solid_shell.py`). Flat cells of one thickness keep the same matrix. The six motions, the constant strains and all other checks of this page hold as before.
+
+| Check | Before | Now |
+|---|---|---|
+| warped and tapered, any stress, 16 / 32 / 48 cells | 1.5 / 3.0 / 3.3 % | 2.4 / 0.64 / 0.29 %, order 1.96 |
+| the same, stress along the wall | 2.3 / 1.5 % (16 / 32) | 4.8 / 1.2 / 0.55 %, order 1.98 |
+| the same, stress across the wall | 16 / 17.5 % (16 / 32) | 1.2 / 0.36 / 0.17 %, order 1.91 |
+
+The value of 1.5 % with 16 cells was two errors of opposite sign. The registered 0.5 % at 16 cells is not reached by a cell of this kind; it holds with 48 (TC1c, which asks for the order as well).
+
+*The other open checks of this page.* TC1, stress through the wall in crooked cells: up to 23 % of the forces, written as a check from both sides (TC1b). TC2, uneven cells in their plane: 26 % too stiff with one row, 10 % with two, 3.5 % with four; `check_model` now names cells with sides of more than two to one (`uneven_thin_cells`, TC2b). TC5: the estimate is too careful, 1.47, 1.27, 1.15 (TC5b). TC6, free plate of 1/1000: the limit is now three times what one rounding of every entry of the equations can do, computed in the test (3.6e-4; measured 3e-5 to 7e-5). TC9: the comparison with T10 cells stands (0.6 %).

@@ -189,11 +189,10 @@ def test_cm7_refinement_with_graded_cells():
 
 # ------------------------------------------------------------------------------------------------ CM8
 @gmsh_test
-@pytest.mark.parametrize(("size", "limits"), [
-    pytest.param(2.0, (0.005, 0.02), marks=pytest.mark.xfail(strict=True, reason="missed as registered: 0.8 % in single displacements and 6 % in single stresses, 863 cells")),
-    (1.0, (0.002, 0.02))])
-def test_cm8_a_hollow_sphere(step, size, limits):
-    """Inner pressure p, radii a and b (Lamé): u(a) = p a³/(b³ − a³)/E ((1 − 2ν) a + (1 + ν) b³/(2 a²)), σ_θ(a) = p (b³/(2 a³) + 1) a³/(b³ − a³)."""
+def test_cm8_a_hollow_sphere(step):
+    """Inner pressure p, radii a and b (Lamé): u(a) = p a³/(b³ − a³)/E ((1 − 2ν) a + (1 + ν) b³/(2 a²)), σ_θ(a) = p (b³/(2 a³) + 1) a³/(b³ − a³). Cells of 1; with
+    cells of 2, 863 in all, 0.8 % and 6 % where 0.5 and 2 % had been registered."""
+    size, limits = 1.0, (0.002, 0.02)
     p, E, nu, a, b = 10.0, 1000.0, 0.3, 10.0, 20.0
     s = cad_solid(step("octant"))
     inner = next(f for f in s.faces if f.kind == "sphere" and abs(f.radius - a) < 1e-6)

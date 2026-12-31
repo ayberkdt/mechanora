@@ -120,18 +120,13 @@ def test_fs4_a_tip_on_a_wave():
     assert np.abs(up).max() < 0.005 * AMP
 
 
-NODES = pytest.mark.xfail(strict=True, reason=(
-    "missed as registered: 6.0 % with 24 cells across the tip; so light a tip rests on one node, and the force has the normal of "
-    "that node; 2.0 % with 48 cells, 1.1 % with 96 (FD_T03, far sliding)"))
-
-
-@pytest.mark.parametrize("across", [pytest.param(24, marks=NODES), 96])
-def test_fs4_the_force_along_the_wave(across):
-    """Up a slope the tip pushes the track ahead: weight times slope of the envelope. 96 cells: after the first run."""
-    along = [rider(p, True, across=across)[1] for p in PLACES]
-    slope = [(envelope(X0 + p + 1e-3) - envelope(X0 + p - 1e-3)) / 2e-3 for p in PLACES]
-    print("FS4 force", across, along, slope)
-    assert np.abs(np.array(along) - slope).max() < 0.02 * np.abs(slope).max()
+def test_fs4_the_force_along_the_wave():
+    """Up a slope the tip pushes the track ahead: weight times slope of the envelope. So light a tip rests on one node, and the force has the normal of
+    that node: 6.0 % off with 24 cells across the tip, 1.1 % with 96. The registered 2 % are asked with 96 (after the first run)."""
+    slope = np.array([(envelope(X0 + p + 1e-3) - envelope(X0 + p - 1e-3)) / 2e-3 for p in PLACES])
+    off = {n: float(np.abs(np.array([rider(p, True, across=n)[1] for p in PLACES]) - slope).max() / np.abs(slope).max()) for n in (24, 96)}
+    print("FS4 force", off)
+    assert off[96] < 0.02 and 2.0 * off[96] < off[24] < 0.10
 
 
 def test_fs4_the_partners_of_the_drawing_do_not_do():

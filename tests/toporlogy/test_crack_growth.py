@@ -75,19 +75,18 @@ def test_cg4_small_cycles_that_wake_up():
     assert g.life == pytest.approx(want, rel=2e-3)
 
 
-@pytest.mark.parametrize("cycles", [pytest.param(False, marks=pytest.mark.xfail(strict=True, reason=(
-    "missed as registered: 306.95 cycles for 306.06 of the closed integral, 2.9e-3 where 1e-3 was asked; cycles are not a continuous flow, "
-    "which costs p/2 ln(R/r) = 0.90 of them (FD_F06)"))), True])
-def test_cg5_one_overload(cycles):
-    """``cycles``: the closed form with the next term of the sum over single cycles."""
+def test_cg5_one_overload():
+    """The closed integral of the delay takes the cycles for a continuous flow: 306.06 cycles, 306.95 are counted, 2.9e-3 more (1e-3 was registered). The next
+    term of the sum over single cycles is p/2 ln(R/r) = 0.90; with it the two agree."""
     k, o, p, n = 15.0, 30.0, 1.3, 200000.0
     w = Retardation(p, 300.0)
     r, R, rate, first = float(w.reach(k)), float(w.reach(o)), float(LAW(0.0, k)), float(LAW(0.0, o))
     delay = (R ** (p + 1.0) - r ** (p + 1.0)) / ((p + 1.0) * r ** p) / rate
     g = grow(lambda a: [(1.0, np.array([[0.0, o]])), (n, np.array([[0.0, k]]))], LAW, 0.0, 0.1, w)
-    want = 1.0 + delay + (0.1 - first - (R - r)) / rate + (0.5 * p * math.log(R / r) if cycles else 0.0)
-    print("CG5", delay, (R - r) / rate, g.life * (n + 1.0), want)
-    assert g.life * (n + 1.0) == pytest.approx(want, rel=1e-3) and delay > 3.0 * (R - r) / rate
+    flow, single = 1.0 + delay + (0.1 - first - (R - r)) / rate, 0.5 * p * math.log(R / r)
+    print("CG5", delay, (R - r) / rate, g.life * (n + 1.0), flow, single)
+    assert g.life * (n + 1.0) == pytest.approx(flow + single, rel=1e-3) and delay > 3.0 * (R - r) / rate
+    assert g.life * (n + 1.0) - flow == pytest.approx(single, rel=0.05)
 
 
 @pytest.mark.parametrize("every", [50, 500])

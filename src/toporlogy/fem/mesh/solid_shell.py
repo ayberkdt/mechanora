@@ -6,7 +6,10 @@ displacements at every point. With natural coordinates r, s in the plane, t thro
 e_ij = g_i · ∂u/∂j + g_j · ∂u/∂i in them (g_i = ∂x/∂i the base vectors):
 
 * transverse shear from the middles of the edges, where bending makes none (Dvorkin and Bathe 1984):
-  e_rt = ½ (1 − s) e_rt(0, −1, 0) + ½ (1 + s) e_rt(0, 1, 0), and e_st likewise;
+  e_rt(r, s, t) = ½ (1 − s) e_rt(0, −1, t) + ½ (1 + s) e_rt(0, 1, t), and e_st likewise. The height t is that of the
+  point. The shear of the middle of the wall, t = 0, is often taken at every height; where a wall grows thicker and the
+  lines through it lean, g_r changes with t as much as the cell is long, and the strains stay wrong by the product of
+  the two slopes however small the cells are (up to 18 % in the check of a warped and tapered shell, FD_C04);
 * thickness strain from the four corners of the middle plane, bilinear between them: a curved shell whose cells are flat
   then does not become thicker when it is bent (Betsch and Stein 1995);
 * eight more strains M α that no displacement makes, among them e_tt = t, which lets the two sides of a bent plate
@@ -113,15 +116,19 @@ def _places(x: np.ndarray, axes: tuple[int, int, int]
     taken and their shares (points of ``x``, places); None: at ``x`` itself."""
     y = x[:, list(axes)]                                                                                # r, s, t
 
-    def at(p: list[list[float]]) -> np.ndarray:
+    def at(p: Any) -> np.ndarray:
         q = np.zeros((len(p), 3))
         q[:, list(axes)] = p
         return q
     corners = 0.25 * (1.0 + y[:, :1] * [-1, 1, 1, -1]) * (1.0 + y[:, 1:2] * [-1, -1, 1, 1])
+    height, level = np.unique(y[:, 2], return_inverse=True)
+    own = np.repeat(level[:, None] == np.arange(len(height)), 2, axis=1)                # places at a point's own height
+    side = np.tile([-1.0, 1.0], len(height))
+    zero, up = np.zeros(len(side)), np.repeat(height, 2)
     return [(0, (0, 0), x, None), (1, (1, 1), x, None), (5, (0, 1), x, None),
             (2, (2, 2), at([[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0]]), corners),
-            (4, (0, 2), at([[0, -1, 0], [0, 1, 0]]), 0.5 * (1.0 + y[:, 1:2] * [-1, 1])),
-            (3, (1, 2), at([[-1, 0, 0], [1, 0, 0]]), 0.5 * (1.0 + y[:, :1] * [-1, 1]))]
+            (4, (0, 2), at(np.column_stack([zero, side, up])), own * 0.5 * (1.0 + y[:, 1:2] * side)),
+            (3, (1, 2), at(np.column_stack([side, zero, up])), own * 0.5 * (1.0 + y[:, :1] * side))]
 
 
 def _to_space(Ji: np.ndarray) -> np.ndarray:
