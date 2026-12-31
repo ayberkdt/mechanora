@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from toporlogy.post.verify import TetMesh, solve_t10, stiffness_t10, tet_mesh
+from toporlogy.post.verify import TetMesh, sizes_on_a_surface, solve_t10, stiffness_t10, tet_mesh
 
 _EDGES = [(0, 1), (1, 2), (2, 0), (3, 0), (3, 2), (3, 1)]
 
@@ -86,3 +86,38 @@ def test_gmsh_tet_mesh_of_sphere() -> None:
     m = tet_mesh(V, F, size=1.2, timeout=120)
     assert m.T.shape[1] == 10 and len(m.T) > 200
     assert abs(m.volume / enclosed_volume(V, F) - 1) < 0.02
+
+
+def test_smaller_cells_on_round_surfaces() -> None:
+    """A tube of radius 2 with flat ends: 2πR over eight cells on its side, the full size on the ends, and its edge does not count."""
+    n, k, R, L = 48, 24, 2.0, 12.0
+    a = 2 * np.pi * np.arange(n) / n
+    ring = np.stack([R * np.cos(a), R * np.sin(a)], axis=1)
+    V = np.concatenate([np.column_stack([ring, np.full(n, L * i / k)]) for i in range(k + 1)] + [[[0, 0, 0], [0, 0, L]]])
+    F = [[n * i + j, n * i + (j + 1) % n, n * (i + 1) + (j + 1) % n] for i in range(k) for j in range(n)]
+    F += [[n * i + j, n * (i + 1) + (j + 1) % n, n * (i + 1) + j] for i in range(k) for j in range(n)]
+    low, high = n * (k + 1), n * (k + 1) + 1
+    F += [[low, (j + 1) % n, j] for j in range(n)] + [[high, n * k + j, n * k + (j + 1) % n] for j in range(n)]
+    h = sizes_on_a_surface(V, np.array(F), 3.0, 8.0)
+    side = (V[:, 2] > 1) & (V[:, 2] < L - 1)
+    print("sizes on a tube", h[side].min(), h[side].max(), "want", 2 * np.pi * R / 8, "on the ends", h[-2:])
+    assert np.allclose(h[side], 2 * np.pi * R / 8, rtol=0.02) and (h[-2:] == 3.0).all()
+    assert sizes_on_a_surface(V, np.array(F), 3.0, 80.0)[side].max() == 0.75                                   # not below a quarter
+
+
+@pytest.mark.gmsh
+def test_cells_follow_the_sizes() -> None:
+    pytest.importorskip("gmsh")
+    m = _box_t10((4, 4, 4), (4.0, 4.0, 4.0))
+    X, F = m.X, m.faces[:, :3]
+    P = X[F]
+    out = np.einsum("fi,fi->f", np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), P.mean(axis=1) - 2.0) < 0
+    F[out] = F[out][:, ::-1]
+    used, G = np.unique(F, return_inverse=True)
+    ball = X[used] - 2.0
+    ball = ball / np.abs(ball).max(axis=1, keepdims=True).clip(1e-9) * 2.0                                               # a cube, moved onto a ball of radius 2
+    ball = 2.0 * ball / np.linalg.norm(ball, axis=1, keepdims=True)
+    G = G.reshape(-1, 3)
+    n = [len(tet_mesh(ball, G, 2.0, per_turn=p, timeout=120).T) for p in (None, 16.0)]
+    print("tets in a ball", n)
+    assert n[1] > 1.5 * n[0]

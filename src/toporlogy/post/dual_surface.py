@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
+from itertools import combinations
 from typing import Any
 
 import numpy as np
@@ -36,6 +37,7 @@ _CORNERS = np.array([(i, j, k) for k in (0, 1) for j in (0, 1) for i in (0, 1)])
 _EDGES = [(a, a + (1 << d)) for d in range(3) for a in range(8)
           if not a >> d & 1]                 # 4 along x, y, z each
 _EDGE_AT = {frozenset(e): i for i, e in enumerate(_EDGES)}
+_SOME = [s for k in (1, 2, 3, 4) for s in combinations(range(4), k)]                       # points of a quadrilateral
 _FACES = [(0, 2, 6, 4), (1, 3, 7, 5), (0, 1, 5, 4), (2, 3, 7, 6), (0, 1, 3, 2), (4, 5, 7,
                                                                                  6)]          # corners in a ring
 
@@ -237,7 +239,53 @@ def dual_surface(phi: Field, lo: Sequence[float] | np.ndarray, hi: Sequence[floa
     else:
         V, rank = _look_again(phi, planes, low, h, home, sharp, (a, n, cells))
     Q = np.where(goes_out[:, None], vertex, vertex[:, ::-1])
-    return DualSurface(V, Q, rank, float(h.max()), {**surface_topology(Q, len(V)), "faces turned": turned})
+    left = _face_outwards(phi, V, rank, Q, planes[0], owner, 1e-4 * float(h.min()))
+    return DualSurface(V, Q, rank, float(h.max()), {**surface_topology(Q, len(V)), "faces turned": turned,
+                                                    "looking inwards": left})
+
+
+def _face_outwards(phi: Field, V: np.ndarray, rank: np.ndarray, Q: np.ndarray, P: np.ndarray, owner: np.ndarray,
+                   step: float, rounds: int = 6) -> int:
+    """Quadrilaterals whose normal goes against the slope of the field at their middle: where the surface bends within
+    a cell, the planes put a point beyond its neighbours. Some of the four points are then set back, in place, to the
+    mean of their crossings or to that of their neighbours, wherever the faces around look less inwards afterwards.
+    The number that is left."""
+    def lean(q: np.ndarray) -> np.ndarray:                                             # cosine to the slope, 1 outwards
+        X = V[q]
+        n, m = np.cross(X[:, 2] - X[:, 0], X[:, 3] - X[:, 1]), X.mean(axis=1)
+        G = np.stack([phi(m + step * e) - phi(m - step * e) for e in np.eye(3)], axis=1)
+        size = np.linalg.norm(n, axis=1) * np.linalg.norm(G, axis=1)
+        return np.asarray(np.einsum("ij,ij->i", n, G) / np.maximum(size, 1e-300))
+    bad = np.flatnonzero(lean(Q) < 0.0)
+    if not len(bad):
+        return 0
+    count = np.maximum(np.bincount(owner, minlength=len(V)), 1)[:, None]
+    mean = np.stack([np.bincount(owner, P[:, d], len(V)) for d in range(3)], axis=1) / count
+    for _ in range(rounds):
+        moved = False
+        for b in bad.tolist():
+            q = Q[b]
+            faces = Q[np.isin(Q, q).any(axis=1)]
+            beside = np.array([V[np.setdiff1d(faces[(faces == v).any(axis=1)], v)].mean(axis=0) for v in q])
+            kept = V[q].copy()
+            least, best = float((np.minimum(lean(faces), 0.0) ** 2).sum()), None
+            if least == 0.0:
+                continue
+            for some in _SOME:
+                for to in (mean[q], beside, 0.5 * (mean[q] + beside)):
+                    new = kept.copy()
+                    new[list(some)] = to[list(some)]
+                    V[q] = new
+                    now = float((np.minimum(lean(faces), 0.0) ** 2).sum())
+                    if now < 0.99 * least:
+                        least, best = now, (new, list(some))
+            V[q] = kept if best is None else best[0]
+            if best is not None:
+                rank[q[best[1]]], moved = 1, True
+        bad = np.flatnonzero(lean(Q) < 0.0)
+        if not moved or not len(bad):
+            break
+    return len(bad)
 
 
 @cite("wenger_2013", note="an undecided face is decided the other way where the surface would touch itself; "

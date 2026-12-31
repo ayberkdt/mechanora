@@ -165,8 +165,10 @@ def ray_thickness(V: np.ndarray, F: np.ndarray, phi: np.ndarray, grid: Any, max_
                   chunk: int = 20000) -> dict[str, Any]:
     """Wall thickness by rays: from every face centre along the inward normal to the first exit (φ > 0, trilinear
     φ on the grid, crossing interpolated linearly). Area-weighted statistics; rays longer than ``max_length``
-    (default 2.2·max inside distance + 2 h) count as ``max_length``. Unlike the inscribed-ball thickness this is not
-    small at sharp convex edges; rays from end faces of long members can be long (that only overstates)."""
+    (default 2.2·max inside distance + 2 h) count as ``max_length``. Beside a sharp edge the interpolated φ is outside
+    for a part of a sample where the shape is not; a ray that is inside within one sample starts there. Unlike the
+    inscribed-ball thickness this is not small at sharp convex edges; rays from end faces of long members can be long
+    (that only overstates)."""
     h = grid.h
     L = float(max_length) if max_length is not None else 2.2 * float(max(-phi.min(), h)) + 2 * h
     n = M.face_normals(V, F)
@@ -183,7 +185,9 @@ def ray_thickness(V: np.ndarray, F: np.ndarray, phi: np.ndarray, grid: Any, max_
         ff = np.hstack([f0, f])
         tt = np.concatenate([[0.0], ts])
         ex = (ff[:, :-1] <= 0) & (ff[:, 1:] > 0)
-        # ignore an exit in the first step if the ray started slightly outside (centre on the surface)
+        began = np.argmax(f <= 0, axis=1)                                      # the first place that is inside
+        late = (f <= 0).any(axis=1) & (began > 0) & (ts[began] <= h)
+        ex[late] &= np.arange(ex.shape[1])[None] > began[late, None]
         has = ex.any(axis=1)
         k = np.argmax(ex, axis=1)
         r = np.arange(len(c))

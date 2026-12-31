@@ -382,7 +382,7 @@ class PartStudy:
         return {n: float(v) for n, v in zip(q.names, e.df0 / wide, strict=True)}, out
 
     # ------------------------------------------------------------------------------------------ all rounds
-    def run(self, start: Mapping[str, float] | None = None, rounds: int = 12, inner: int = 6, trust: float = 0.15,
+    def run(self, start: Mapping[str, float] | None = None, rounds: int = 30, inner: int = 6, trust: float = 0.15,
             enough: float = 2e-3, slack: float = 1e-3, tell: Callable[[dict[str, Any]], None] | None = None
             ) -> PartResult:
         """``trust``: how far a value may move in the first round, as a part of its range (of its value if it has no

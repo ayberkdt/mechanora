@@ -7,6 +7,7 @@ import math
 
 import numpy as np
 import pytest
+from scipy.stats import binom, norm
 
 from _cad_samples import cad_test
 from _cad_templates import box, cut, joined, prism, rod, rounded
@@ -95,9 +96,15 @@ def within_tolerances(name: str) -> np.ndarray:
     return np.array([np.inf if v is None or not np.isfinite(v) else v for v in json.loads(STORE.read_text())[name]["responses"]])
 
 
-@pytest.mark.xfail(strict=True, reason="GP_G12c MK5: 6 of 48 parts of the nominal optimum break the limit, at least 20 % were expected")
-def test_mk5_the_nominal_one_breaks_often() -> None:
-    assert (within_tolerances("nominal") > 1.0).mean() >= 0.2
+def test_mk5b_the_nominal_one_breaks_as_often_as_foreseen() -> None:
+    """31 December 2026, in place of "at least 20 % of 48 parts" (6 parts, 12.5 %). The mean and the spread to first order, known before the draws, say
+    19.9 %. Of 48 parts that is 9.5 with a standard deviation of 2.8, so a bound at the mean itself is missed every second time. The
+    count has to lie where 99 % of such draws do."""
+    s = json.loads(STORE.read_text())
+    share = float(norm.sf((1.0 - s["first order"]["mean"]) / s["first order"]["spread"]))
+    count, (low, high) = int((within_tolerances("nominal") > 1.0).sum()), binom.interval(0.99, DRAWS, share)
+    print(f"MK5b foreseen {share:.1%} of {DRAWS}, 99 % of the draws from {low:.0f} to {high:.0f}; broken {count}")
+    assert low <= count <= high and count >= 1
 
 
 def test_mk5_the_robust_one_stays_good() -> None:

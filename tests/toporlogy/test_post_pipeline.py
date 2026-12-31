@@ -157,3 +157,30 @@ def test_yaml_envelope_cad_needs_a_csg_or_stl_domain() -> None:
     raw["post"] = [{"type": "finalize", "envelope": "cad"}]
     with pytest.raises(ConfigError, match="envelope: cad needs the part geometry"):
         build_setup(raw)
+
+
+@pytest.mark.parametrize("edge", [1.0, 0.5])
+def test_a_new_mesh_has_the_edges_of_its_envelope(edge: float) -> None:
+    """31 December 2026. Contouring cut every edge of the design space off, by up to a cell of the new mesh, and with it the corners of the members that
+    lie along it: of the cantilever r1 of the sweep the first cells of T10 meshes of 1 h had lost 12 % there, and the stiffness hung on their size."""
+    d = Domain((16, 8, 8), h=1.0)
+    c = d.element_centers().reshape(-1, 3)
+    x = np.ones(len(c))
+    x[(np.abs(c[:, 1] - 4) < 2) & (np.abs(c[:, 2] - 4) < 2)] = 0.0                                              # a box tube
+    r = finalize(d, x, params=PostParams(sigma=0.3))
+    from toporlogy.post import mesh as M
+    from toporlogy.post.pipeline import remesh
+    from toporlogy.post.smooth import least_angles
+    V, F, info = remesh(r, edge=edge)
+    assert info["edge"] == edge and M.is_watertight(F, len(V)) and M.mesh_topology(V, F)["euler"] == M.mesh_topology(r.V, r.F)["euler"]
+    lo, hi = np.zeros(3), np.array([16.0, 8.0, 8.0])
+    on = (np.abs(V - lo) < 1e-9) | (np.abs(V - hi) < 1e-9)
+    along = np.sort(V[on[:, 1] & on[:, 2] & (V[:, 1] < 1) & (V[:, 2] < 1)][:, 0])
+    print("box tube, edge", edge, "points along one edge", len(along), "corners", int(on.all(axis=1).sum()), "volume", M.enclosed_volume(V, F) / r.report["volumes"]["shape"] - 1)
+    assert along[0] == 0.0 and along[-1] == 16.0 and np.diff(along).max() < 2.1 * edge and on.all(axis=1).sum() == 8
+    assert abs(M.enclosed_volume(V, F) / r.report["volumes"]["shape"] - 1) < 2e-3 and least_angles(V, F).min() > 10.0
+    # every point of a face lies in it, and the triangles over an edge are gone
+    n = M.face_normals(V, F)
+    whole = np.array([on[f].any(axis=0).any() and np.abs(q).max() > 1 - 1e-9 for f, q in zip(F, n, strict=True)])
+    beside = on[F].any(axis=2).all(axis=1) & ((V[F] - lo < 0.9 * edge) | (hi - V[F] < 0.9 * edge)).all(axis=1).sum(axis=1).__ge__(2)
+    assert whole[beside].all()

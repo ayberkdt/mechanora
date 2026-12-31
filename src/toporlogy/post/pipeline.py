@@ -100,12 +100,29 @@ class Implicit:
         self.grid, self.roles = grid, list(roles)
         self._c = ndimage.spline_filter(np.asarray(phi_free, float), order=3)
 
+    def without(self, role: Role) -> Callable[[np.ndarray], np.ndarray]:
+        """The same shape as if this role were not there."""
+        roles = [r for r in self.roles if r is not role]
+        return lambda X: assemble(self.free(X), roles, X)
+
     def free(self, X: np.ndarray) -> np.ndarray:
         return ndimage.map_coordinates(self._c, self.grid.index_coords(X), order=3, mode="nearest", prefilter=False)
 
     def __call__(self, X: np.ndarray) -> np.ndarray:
         X = np.atleast_2d(X)
         return assemble(self.free(X), self.roles, X)
+
+    def volume(self, phi: np.ndarray, k: int = 3, seed: int = 0) -> float:
+        """Volume of the shape, ``phi`` its field on the grid: cells beside the surface by k³ places, one by lot in each
+        of their parts. The rule of partial volumes, a cell by the distance of its middle, has up to half a per cent too
+        much where a part has many sharp edges."""
+        h, near = self.grid.h, np.argwhere(np.abs(phi) <= self.grid.h)
+        rng, inside = np.random.default_rng(seed), 0
+        part = np.stack(np.meshgrid(*[np.arange(k)] * 3, indexing="ij"), axis=-1).reshape(-1, 3)
+        for s in range(0, len(near), 40_000):
+            c = near[s:s + 40_000, None] + (part[None] + rng.random((len(near[s:s + 40_000]), k ** 3, 3))) / k - 0.5
+            inside += int((self(np.asarray(self.grid.origin, float) + h * c.reshape(-1, 3)) < 0.0).sum())
+        return float(((phi < -h).sum() + inside / k ** 3) * h ** 3)
 
 
 @dataclass
@@ -132,8 +149,25 @@ class PostResult:
         return export_result(self, folder, name, **kw)
 
 
-def _envelope_role(domain: Any, grid: S.Grid, mode: str = "voxel", part: Any = None) -> Role:
-    """Bound role of the design domain's outer boundary on ``grid`` (see the module notes).
+def _explained_by(domain: Any, cuts: Sequence[Role], samples: int = 6) -> bool:
+    """Whether the cells of the domain that are partly empty are those that ``cuts`` take material from: then the
+    domain is a box with exact holes in it."""
+    frac = np.asarray(domain.frac, float).ravel()
+    partly = np.flatnonzero(frac < 1.0)
+    at = np.stack(np.unravel_index(partly, tuple(domain.shape)), axis=1).astype(float)
+    off = (np.stack(np.meshgrid(*[np.arange(samples)] * 3, indexing="ij"), axis=-1).reshape(-1, 3) + 0.5) / samples
+    X = np.asarray(domain.origin, float) + float(domain.h) * (at[:, None] + off[None]).reshape(-1, 3)
+    left = np.ones(len(X), bool)
+    for r in cuts:
+        left &= r.shape.sdf(X) >= 0.0
+    return bool(np.abs(left.reshape(-1, samples ** 3).mean(axis=1) - frac[partly]).max(initial=0.0) <= 0.5 / samples)
+
+
+def _envelope_role(domain: Any, grid: S.Grid, mode: str = "voxel", part: Any = None, cuts: Sequence[Role] = ()
+                   ) -> Role:
+    """Bound role of the design domain's outer boundary on ``grid`` (see the module notes). ``cuts``: exact holes that
+    are put into the part afterwards; a box with nothing but these in it has the box for its envelope, not a field that
+    is rounded where a hole comes out of a face.
 
     ``mode="cad"`` needs ``part``: a :class:`toporlogy.geometry.Shape` (CSG) or a closed triangle surface ``(V, F)``
     in the length unit of the domain. Its signed distance is sampled on the fine grid (exact within 3 h_f of the
@@ -151,7 +185,7 @@ def _envelope_role(domain: Any, grid: S.Grid, mode: str = "voxel", part: Any = N
             V, F = part
             phi = G.mesh_sdf_grid(V, F, grid.origin, grid.h, grid.shape, band=3.0 * grid.h)
         return Bound(GridPrimitive(phi, grid.origin, grid.h, name="envelope"), functional=False, name="envelope")
-    if np.all(np.asarray(domain.frac) >= 1.0):
+    if np.all(np.asarray(domain.frac) >= 1.0) or (cuts and _explained_by(domain, cuts)):
         lo = np.asarray(domain.origin, float)
         return Bound(BoxPrimitive(lo, lo + domain.h * np.asarray(domain.shape)), functional=True, name="envelope")
     return Bound(GridPrimitive(S.envelope_field(domain, grid), grid.origin, grid.h, name="envelope"), functional=False,
@@ -193,7 +227,8 @@ def finalize(domain: Any, xphys: np.ndarray, preserve: Sequence[Role] = (), para
     grid = S.grid_for_domain(domain, p.upsample, pad=max(r_open, r_close) + h)
     hf = grid.h
     X = grid.points()
-    env = envelope if envelope is not None else _envelope_role(domain, grid, p.envelope, part)
+    holes = [r for r in preserve if isinstance(r, Cut) and r.stock == 0.0]
+    env = envelope if envelope is not None else _envelope_role(domain, grid, p.envelope, part, holes)
     roles: list[Role] = [env] + list(preserve)
     cache = _cache(roles, X, grid.shape)
 
@@ -291,8 +326,10 @@ def finalize(domain: Any, xphys: np.ndarray, preserve: Sequence[Role] = (), para
     tic = time.perf_counter()
     Vr, Fr = M.extract(phi, grid)
     implicit = Implicit(grid, phi_c, roles)
+    stages["shape"] = implicit.volume(phi)
     functional = [r for r in roles if r.functional]
-    feats = SM.Features(functional, p.feature_tol if p.feature_tol is not None else 0.75 * hf, p.feature_angle_deg)
+    feats = SM.Features(functional, p.feature_tol if p.feature_tol is not None else 0.75 * hf, p.feature_angle_deg,
+                        rest=implicit.without if p.project_to_implicit else None)
     feats.update(Vr, Fr)
     proj = implicit if p.project_to_implicit else None
     step = 1e-3 * hf
@@ -316,6 +353,10 @@ def finalize(domain: Any, xphys: np.ndarray, preserve: Sequence[Role] = (), para
         if dec.get("applied"):
             feats.update(V, F)
             V = SM.relax(V, F, max(p.relax_iter, 5), features=feats, phi=proj, phi_step=step, max_move=hf)
+    moved = 0.0
+    if p.project_to_implicit:
+        V = SM.onto_rims(V, F, feats, step, hf, phi=proj)
+        V, moved = _volume_of_the_field(V, F, feats, stages["shape"], hf)
     V, F = M.clean(V, F)
     if M.enclosed_volume(V, F) < 0:
         F = F[:, ::-1].copy()
@@ -327,6 +368,7 @@ def finalize(domain: Any, xphys: np.ndarray, preserve: Sequence[Role] = (), para
         "radii": {"r_open_start": r_open, "r_close_start": r_close, "sigma": sigma},
         "threshold_level": float(t_level), "final_level_shift": float(delta),
         "volumes": stages, "volume_mesh": M.enclosed_volume(V, F), "volume_raw_mesh": M.enclosed_volume(Vr, Fr),
+        "moved_for_chords": moved,
         "volume_vs_target": M.enclosed_volume(V, F) / target - 1.0,
         "islands": {"after_threshold": isl, "final": isl2}, "voids": voids,
         "opening": _strip(op), "closing": _strip(cl),
@@ -346,6 +388,26 @@ def finalize(domain: Any, xphys: np.ndarray, preserve: Sequence[Role] = (), para
     if keep_fields:
         kept["final"] = phi
     return PostResult(V, F, Vr, Fr, grid, phi, phi_c, roles, implicit, p, rep, kept)
+
+
+def _volume_of_the_field(V: np.ndarray, F: np.ndarray, feats: SM.Features, volume: float, hf: float,
+                         held: np.ndarray | None = None) -> tuple[np.ndarray, float]:
+    """The free surface moved by one small distance along its normals, so that the triangles enclose the volume of the
+    field. They are chords: on members of four cells of the fine grid they lose half a per cent. At most a twentieth of
+    a cell; points on functional surfaces stay, and those of ``held``. Returns the distance too."""
+    free = ~feats.locked if feats.assign.size else np.ones(len(V), bool)
+    if held is not None:
+        free &= ~held
+    n, corner = M.vertex_normals(V, F), M.area(V, F, per_face=True) / 3.0
+    own = np.bincount(F.ravel(), np.repeat(corner, 3), len(V))
+    room = float(own[free].sum())
+    lost = volume - abs(M.enclosed_volume(V, F))
+    if room <= 0.0 or abs(lost) > 0.05 * hf * room:
+        return V, 0.0
+    turn = 1.0 if M.enclosed_volume(V, F) > 0 else -1.0
+    out = V.copy()
+    out[free] += turn * lost / room * n[free]
+    return out, lost / room
 
 
 def _strip(d: dict[str, Any]) -> dict[str, Any]:
@@ -370,21 +432,119 @@ def _mean_curvature(phi: np.ndarray, h: float) -> np.ndarray:
     return 0.5 * div
 
 
+def _split(V: np.ndarray, F: np.ndarray, cut: np.ndarray, box: np.ndarray, over: np.ndarray
+           ) -> tuple[np.ndarray, np.ndarray]:
+    """Triangles split at the points ``cut`` (nf, 3) of their sides 01, 12, 20 (−1: none). One that is cut on all three,
+    or is one of ``over``, lies over a corner of the ``box`` (2, 3) and gets that corner."""
+    n_cut = (cut >= 0).sum(axis=1)
+    out = [F[(n_cut == 0) & ~over]]
+    for f in np.flatnonzero((n_cut > 0) | over):
+        v, c = F[f], cut[f]
+        if n_cut[f] in (0, 3):
+            off = np.abs(V[c if n_cut[f] else v][:, None] - box[None])                  # (3 points, 2 faces, 3 axes)
+            V = np.concatenate([V, box[off.min(axis=0).argmin(axis=0), np.arange(3)][None]])
+            ring = [v[0], c[0], v[1], c[1], v[2], c[2]] if n_cut[f] else v.tolist()
+            out.append(np.array([[ring[k], ring[(k + 1) % len(ring)], len(V) - 1] for k in range(len(ring))]))
+            continue
+        k = int(np.flatnonzero(c >= 0)[0]) if n_cut[f] == 1 else (int(np.flatnonzero(c < 0)[0]) + 1) % 3
+        v, c = np.roll(v, -k), np.roll(c, -k)
+        if n_cut[f] == 1:                                                                    # the side v0 v1
+            out.append(np.array([[v[0], c[0], v[2]], [c[0], v[1], v[2]]]))
+        else:                                                                             # the sides beside v1
+            short = np.linalg.norm(V[v[0]] - V[c[1]]) < np.linalg.norm(V[c[0]] - V[v[2]])
+            two = [[v[0], c[0], c[1]], [v[0], c[1], v[2]]] if short else [[v[0], c[0], v[2]], [c[0], c[1], v[2]]]
+            out.append(np.array([[c[0], v[1], c[1]], *two]))
+    return V, np.concatenate(out)
+
+
+def _with_edges_of_boxes(V: np.ndarray, F: np.ndarray, roles: Sequence[Role], phi: Callable[[np.ndarray], np.ndarray],
+                         e: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The mesh with the edges and corners of its boxes. Contouring joins a point on one face of a box to one on the
+    next by a side that cuts the edge between them off, by up to a cell ``e``. A point that is nearer to the edge than a
+    third of a cell goes onto it; the other sides that cross it are split there, and a triangle over a corner gets the
+    corner. Only where the edge belongs to the shape, |φ| small. Returns the points on the boxes, too."""
+    near, held = 1e-3 * e, np.zeros(len(V), bool)
+    for r in roles:
+        if not isinstance(r.shape, BoxPrimitive):
+            continue
+        box: np.ndarray = np.array([list(r.shape.lo), list(r.shape.hi)], float)
+
+        def side(X: np.ndarray, box: np.ndarray = box) -> np.ndarray:
+            """(n, 3) on which face of each axis: −1 none, 0 lower, 1 upper."""
+            d = np.abs(X[:, None] - box[None]) < near
+            inside = ((box[0] - near < X) & (box[1] + near > X)).all(axis=1)
+            return np.where(d[:, 1], 1, np.where(d[:, 0], 0, -1)) * inside[:, None] - ~inside[:, None]
+        V, on = V.copy(), side(V)
+        # onto the edge, but never a whole triangle of them
+        one = (on >= 0).sum(axis=1) == 1
+        for axis in range(3):
+            d = np.abs(V[:, axis, None] - box[:, axis].T)
+            k = d.argmin(axis=1)
+            go = np.flatnonzero(one & (on[:, axis] < 0) & (d.min(axis=1) < e / 3.0))
+            P = V[go].copy()
+            P[:, axis] = box[k[go], axis]
+            go, P = go[np.abs(phi(P)) < 0.02 * e], P[np.abs(phi(P)) < 0.02 * e]
+            before = SM.least_angles(V, F)
+            W = V.copy()
+            W[go] = P
+            for _ in range(8):
+                bad = SM.least_angles(W, F) < np.minimum(before, 20.0) - 1e-9
+                if not bad.any():
+                    break
+                back = np.unique(F[bad])
+                W[back] = V[back]
+            V, on = W, side(W)
+            one = (on >= 0).sum(axis=1) == 1
+        s = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), axis=1)
+        s, back_to = np.unique(s, axis=0, return_inverse=True)
+        # sides whose ends lie on no common face: across an edge, or from an edge to the third face over a corner
+        a, b = s.T
+        A, B = on[a] >= 0, on[b] >= 0
+        n = A.sum(axis=1) + B.sum(axis=1)
+        cross = np.flatnonzero(A.any(axis=1) & B.any(axis=1) & ~(A & B).any(axis=1) & (n <= 3))
+        a, b, A, B, n = a[cross], b[cross], A[cross], B[cross], n[cross]
+        wall = np.where(A, np.take_along_axis(box, np.maximum(on[a], 0), axis=0),
+                        np.take_along_axis(box, np.maximum(on[b], 0), axis=0))                    # (…, 3), where A or B
+        away = np.stack([np.linalg.norm(np.where(Q, V[k] - wall, 0.0), axis=1) for k, Q in ((a, B), (b, A))], axis=1)
+        share = away[:, 0] / np.maximum(away.sum(axis=1), 1e-300)
+        P = np.where(A | B, wall, V[a] + share[:, None] * (V[b] - V[a]))
+        good = (away.max(axis=1, initial=0.0) < 2.0 * e) & (np.abs(phi(P)) < 0.02 * e if len(P) else np.zeros(0, bool))
+        # a triangle between the three edges that meet in a corner
+        three = on[F] >= 0
+        over = three.any(axis=2).all(axis=1) & three.any(axis=1).all(axis=1) & ~three.all(axis=1).any(axis=1)
+        for _ in range(6):                                         # without the splits that leave slivers
+            number = np.full(len(s), -1, np.int64)
+            new, which = np.unique(P[good], axis=0, return_inverse=True)                      # a corner only once
+            number[cross[good]] = len(V) + which.reshape(-1)
+            cut = number[back_to.reshape(3, -1).T]
+            W, G = _split(np.concatenate([V, new]), F, cut, box, over & (cut < 0).all(axis=1))
+            bad = np.unique(G[SM.least_angles(W, G) < 10.0]) - len(V)
+            bad = bad[(bad >= 0) & (bad < len(new))]
+            if not len(bad):
+                break
+            good[np.flatnonzero(good)[np.isin(which.reshape(-1), bad)]] = False
+        V, F = W, G
+        held = np.concatenate([held, np.zeros(len(V) - len(held), bool)]) | (side(V) >= 0).any(axis=1)
+    return V, F, held
+
+
 def remesh(res: PostResult, edge: float | None = None, target_faces: int | None = None, relax_iter: int = 8,
            max_halvings: int = 3) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
     """Isotropic remesh of the finished shape at edge length ``edge`` (or for about ``target_faces`` triangles).
 
     The implicit shape (cubic-spline free field + exact primitives) is sampled on a grid of spacing ``edge``,
     contoured (flying edges), and the vertices are relaxed tangentially with projection onto the implicit shape and
-    the functional primitives. If the topology (bodies, χ) differs from the finished mesh, the spacing is halved
-    (members thinner than the spacing). Unlike decimation this keeps triangles near-equilateral and of one size,
-    which is what a tetrahedral mesher wants.
+    the functional primitives. Those beside an edge of the shape are moved onto it: contouring cuts every edge off, and
+    the corners of a member carry most of its bending. The mesh has the volume of the finished one. If the topology
+    (bodies, χ) differs from the finished mesh, the spacing is halved (members thinner than the spacing). Unlike
+    decimation this keeps triangles near-equilateral and of one size, which is what a tetrahedral mesher wants.
     """
     if edge is None:
         if not target_faces:
             raise ValueError("give edge or target_faces")
         edge = float(np.sqrt(4 * M.area(res.V, res.F) / (np.sqrt(3) * target_faces))) * 0.85   # MC: ~1.4 tri/cell
-    t_ref = M.mesh_topology(res.V, res.F)
+    t_ref, volume = M.mesh_topology(res.V, res.F), float(res.report.get("volumes", {}).get(
+        "shape", M.enclosed_volume(res.V, res.F)))
     lo = res.V.min(axis=0) - 2.0 * edge
     hi = res.V.max(axis=0) + 2.0 * edge
     info: dict[str, Any] = {"tries": []}
@@ -394,9 +554,14 @@ def remesh(res: PostResult, edge: float | None = None, target_faces: int | None 
         g = S.Grid(lo, e, shape)                                    # type: ignore[arg-type]
         phi = res.implicit(g.points()).reshape(shape)
         V, F = M.extract(phi, g)
-        feats = SM.Features([r for r in res.roles if r.functional], 0.5 * e, res.params.feature_angle_deg)
+        feats = SM.Features([r for r in res.roles if r.functional], 0.5 * e, res.params.feature_angle_deg,
+                            rest=res.implicit.without)
         feats.update(V, F)
         V = SM.relax(V, F, relax_iter, features=feats, phi=res.implicit, phi_step=1e-3 * e, max_move=e)
+        V = SM.onto_rims(V, F, feats, 1e-3 * e, e, phi=res.implicit)
+        V, F, held = _with_edges_of_boxes(V, F, [r for r in res.roles if r.functional], res.implicit, e)
+        feats.update(V, F)
+        V, _ = _volume_of_the_field(V, F, feats, volume, e, held)
         V, F = M.clean(V, F)
         t = M.mesh_topology(V, F)
         ok = t["bodies"] == t_ref["bodies"] and t["euler"] == t_ref["euler"] and M.is_watertight(F, len(V))

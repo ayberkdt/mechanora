@@ -946,25 +946,101 @@
      "thick": 6.029745113149472
     },
     "why": []
+   },
+   {
+    "compliance": 222.50806734326926,
+    "mass": 3.5712966875535344e-05,
+    "ok": true,
+    "reason": "",
+    "round": 11.0,
+    "stress": 100.00215530256878,
+    "taken": "True",
+    "trust": 0.06144000000000001,
+    "used compliance": 0.8558002590125741,
+    "used stress": 1.0000215530256877,
+    "values": {
+     "cover": 1.3473572341233488,
+     "length": 100.0,
+     "overlap": 15.0,
+     "thick": 6.02591492392127
+    },
+    "why": []
+   },
+   {
+    "compliance": 228.40547897386324,
+    "mass": 3.49824529276177e-05,
+    "ok": true,
+    "reason": "",
+    "round": 12.0,
+    "stress": 99.43266874969198,
+    "taken": "True",
+    "trust": 0.09830400000000002,
+    "used compliance": 0.8784826114379355,
+    "used stress": 0.9943266874969199,
+    "values": {
+     "cover": 1.0327844341233487,
+     "length": 100.0,
+     "overlap": 15.0,
+     "thick": 6.027823256529114
+    },
+    "why": []
+   },
+   {
+    "compliance": 236.22422652908602,
+    "mass": 3.4349855885035295e-05,
+    "ok": true,
+    "reason": "",
+    "round": 13.0,
+    "stress": 100.16441132056306,
+    "taken": "True",
+    "trust": 0.15728640000000005,
+    "used compliance": 0.9085547174195616,
+    "used stress": 1.0016441132056306,
+    "values": {
+     "cover": 0.8,
+     "length": 100.0,
+     "overlap": 15.0,
+     "thick": 6.012195534265798
+    },
+    "why": []
+   },
+   {
+    "compliance": 235.66176973709133,
+    "mass": 3.437682250739725e-05,
+    "ok": true,
+    "reason": "",
+    "round": 14.0,
+    "stress": 100.01041493589253,
+    "taken": "True",
+    "trust": 0.2516582400000001,
+    "used compliance": 0.9063914220657359,
+    "used stress": 1.0001041493589253,
+    "values": {
+     "cover": 0.8,
+     "length": 100.0,
+     "overlap": 15.0,
+     "thick": 6.017189353221714
+    },
+    "why": []
    }
   ],
-  "left": 0.01100259532450391,
-  "mass": 3.619666173736763e-05,
+  "left": 0.0,
+  "mass": 3.437682250739725e-05,
   "notes": [],
   "numbers": {
-   "compliance": 219.1351706855575,
-   "stress": 99.84211201028445
+   "compliance": 235.66176973709133,
+   "stress": 100.01041493589253
   },
   "others": {
-   "compliance": 0.8446520600171017,
-   "mass": 3.619666173736737e-05,
-   "stress": 0.9960223125705571,
-   "stress anywhere": 0.8836437060385931,
-   "stress there": 0.9960223125705571,
-   "unknowns": 13365
+   "compliance": 0.9088273410875239,
+   "mass": 3.437682250739944e-05,
+   "stress": 1.004518423257541,
+   "stress anywhere": 0.9169559231800908,
+   "stress there": 1.004518423257541,
+   "unknowns": 17643
   },
-  "rounds": 10,
-  "seconds": 69,
+  "rounds": 14,
+  "seconds": 136,
   "start": {
    "compliance": 52.32259539796967,
    "mass": 5.889999999999997e-05,
@@ -977,15 +1053,15 @@
    "used stress": 0.613786668799834
   },
   "used": {
-   "compliance": 0.8428275795598366,
-   "stress": 0.9984211201028446
+   "compliance": 0.9063914220657359,
+   "stress": 1.0001041493589253
   },
   "values": {
-   "cover": 1.543965234123349,
+   "cover": 0.8,
    "length": 100.0,
    "overlap": 15.0,
-   "thick": 6.029745113149472
+   "thick": 6.017189353221714
   },
-  "why": "all rounds are done"
+  "why": "the mass does not change any more"
  }
 }

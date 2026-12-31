@@ -65,7 +65,7 @@ PROBLEMS = {
     "E": Problem(TemplateDesign(covered, [P("length", 100.0, "mm", 100.0, 100.0), P("thick", 8.0, "mm", 3.0, 12.0),
                                           P("cover", 2.0, "mm", 0.8, 4.0), P("overlap", 50.0, "mm", 15.0, 90.0)], pieces=2),
                  Duty(("root",), {"tip": (("end", (0.0, 0.0, -150.0)),)}, {"body1": ALU, "body2": STEEL}), 5.0,
-                 {"stress": 100.0, "compliance": 260.0}, quiet=("lip",))}
+                 {"stress": 100.0, "compliance": 260.0}, rounds=25, quiet=("lip",))}       # ten were too few (PS9): it ends by itself
 
 
 def by_ngsolve(name: str, part: CadPart, order: int = 3, size: float | None = None) -> dict[str, float]:

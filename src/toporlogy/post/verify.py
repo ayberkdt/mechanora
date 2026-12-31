@@ -31,7 +31,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -39,10 +39,12 @@ import numpy as np
 import scipy.sparse as sp
 
 from toporlogy.core.tensor import von_mises_squared
+from toporlogy.fem.mesh.mesh import Mesh
+from toporlogy.fem.mesh.quality import cell_quality
 from toporlogy.references import cite
 
-__all__ = ["TetMesh", "tet_mesh", "stiffness_t10", "solve_t10", "voxel_reference", "reverify", "d_iso",
-           "von_mises", "tet_quality", "assess_convergence", "mesh_convergence", "tet_voxel_rows", "CONVERGED",
+__all__ = ["TetMesh", "tet_mesh", "stiffness_t10", "solve_t10", "voxel_reference", "reverify", "onto_the_field",
+           "d_iso", "von_mises", "tet_quality", "assess_convergence", "mesh_convergence", "tet_voxel_rows", "CONVERGED",
            "NOT_CONVERGED"]
 
 _EDGES = [(0, 1), (1, 2), (2, 0), (3, 0), (3, 2), (3, 1)]
@@ -53,6 +55,7 @@ _NODES_NAT = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], [0.5, 0, 0], 
                        [0, 0, 0.5], [0, 0.5, 0.5], [0.5, 0, 0.5]], float)
 
 Select = Callable[[np.ndarray], Any]
+PER_TURN = 8.0                 # cells along a full turn of a round surface, for meshes that a stiffness is asked of
 
 
 def _dN(p: np.ndarray) -> np.ndarray:
@@ -113,9 +116,33 @@ class TetMesh:
         return np.unique(self.faces)
 
 
+def sizes_on_a_surface(V: np.ndarray, F: np.ndarray, size: float, per_turn: float, angle_deg: float = 40.0,
+                       least: float = 0.25) -> np.ndarray:
+    """(len(V),) lengths of edges: ``size``, or ``per_turn`` of them around a round surface, at least ``least`` · size.
+    The curvature |κ₁| + |κ₂| around a vertex is the bend over its edges, Σ |e| θ, over the area beside them; edges that
+    bend by more than ``angle_deg`` are edges of the shape and do not count."""
+    from toporlogy.post import mesh as M
+    n, area = M.face_normals(V, F), M.area(V, F, per_face=True)
+    e = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), axis=1)
+    face = np.tile(np.arange(len(F)), 3)
+    order = np.lexsort((e[:, 1], e[:, 0]))
+    e, face = e[order], face[order]
+    two = np.flatnonzero((e[1:] == e[:-1]).all(axis=1))
+    a, b, e = face[two], face[two + 1], e[two]
+    turn = np.arccos(np.clip(np.einsum("ei,ei->e", n[a], n[b]), -1.0, 1.0))
+    turn[turn > np.radians(angle_deg)] = 0.0
+    bend = turn * np.linalg.norm(V[e[:, 1]] - V[e[:, 0]], axis=1)
+    beside = (area[a] + area[b]) / 3.0
+    top, below = (np.bincount(e.ravel(), np.repeat(q, 2), len(V)) for q in (bend, beside))
+    with np.errstate(divide="ignore"):
+        round_ = 2.0 * np.pi * below / np.maximum(per_turn * top, 1e-300)
+    return np.asarray(np.clip(round_, least * size, size))
+
+
 def tet_mesh(V: np.ndarray, F: np.ndarray, size: float, angle_deg: float = 40.0, timeout: float = 600.0,
-             modes: str = "reparametrize,discrete") -> TetMesh:
-    """10-node tet mesh of the closed surface (V, F) with gmsh in a subprocess (target edge ``size``)."""
+             modes: str = "reparametrize,discrete", per_turn: float | None = None) -> TetMesh:
+    """10-node tet mesh of the closed surface (V, F) with gmsh in a subprocess (target edge ``size``). ``per_turn``:
+    smaller cells on round surfaces, so many along a full turn (:func:`sizes_on_a_surface`)."""
     from toporlogy.geometry import write_stl
     t0 = time.perf_counter()
     with tempfile.TemporaryDirectory() as td:
@@ -125,6 +152,10 @@ def tet_mesh(V: np.ndarray, F: np.ndarray, size: float, angle_deg: float = 40.0,
         env["PYTHONPATH"] = os.pathsep.join([p for p in sys.path if p])
         worker = Path(__file__).with_name("_gmsh_worker.py")
         cmd = [sys.executable, str(worker), str(stl), str(out), repr(float(size)), repr(angle_deg), modes]
+        if per_turn is not None:
+            at = Path(td) / "sizes.npz"
+            np.savez(at, V=V, F=F, size=sizes_on_a_surface(V, F, size, per_turn, angle_deg))
+            cmd.append(str(at))
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)  # noqa: S603
         if r.returncode != 0 or not out.exists():
             raise RuntimeError(f"gmsh worker failed ({r.returncode}): {r.stderr.strip()[-2000:]}")
@@ -152,8 +183,8 @@ def stiffness_t10(m: TetMesh, E: float, nu: float, chunk: int = 20000, elasticit
     (ne, 6, 6); None = isotropic E, ν (module notes)."""
     D = _material(m, E, nu, elasticity)
     ne = len(m.T)
-    edof = (3 * m.T[:, :, None] + np.arange(3)).reshape(ne, 30)
-    rows, cols, vals = [], [], []
+    edof = (3 * m.T[:, :, None] + np.arange(3)).reshape(ne, 30).astype(np.int32)
+    K = sp.csr_matrix((m.ndof, m.ndof))
     for s in range(0, ne, chunk):
         Xe = m.X[m.T[s:s + chunk]]
         Ke = np.zeros((len(Xe), 30, 30))
@@ -166,12 +197,10 @@ def stiffness_t10(m: TetMesh, E: float, nu: float, chunk: int = 20000, elasticit
                 raise ValueError(f"{int((w <= 0).sum())} inverted/degenerate T10 Jacobians")
             Dc = D if D.ndim == 2 else D[s:s + chunk]
             Ke += w[:, None, None] * (B.transpose(0, 2, 1) @ (Dc @ B))     # batched BLAS, not einsum
-        ed = edof[s:s + chunk]
-        rows.append(np.repeat(ed, 30, axis=1).ravel())
-        cols.append(np.tile(ed, (1, 30)).ravel())
-        vals.append(Ke.ravel())
-    return sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
-                         shape=(m.ndof, m.ndof))
+        ed = edof[s:s + chunk]           # added up piece by piece: all triplets at once took 8 GB for 186 000 elements
+        K = K + sp.csr_matrix((Ke.ravel(), (np.repeat(ed, 30, axis=1).ravel(), np.tile(ed, (1, 30)).ravel())),
+                              shape=(m.ndof, m.ndof))
+    return sp.csr_matrix(K)
 
 
 def _bmat(dNx: np.ndarray) -> np.ndarray:
@@ -354,6 +383,31 @@ def voxel_reference(domain: Any, xphys: np.ndarray, supports: Sequence[Any], loa
     return {"cases": out, "solve_s": time.perf_counter() - t0, "volume": float((x * fr).sum()) * domain.h ** 3}
 
 
+def onto_the_field(mesh: Mesh, phi: Callable[[np.ndarray], np.ndarray], most: float) -> Mesh:
+    """Nodes of the boundary moved onto φ = 0, by ``most`` at the most, but for those of cells that this would turn
+    inside out. The sides of the triangles of a surface are chords: thin members lose some per cent of their volume and
+    more of their stiffness, and less with smaller triangles, so that a finer mesh of them came out stiffer."""
+    X = mesh.points.copy()
+    on = mesh.boundary_nodes()
+    step = 1e-3 * most
+    for _ in range(4):
+        P = X[on]
+        G = np.stack([phi(P + step * e) - phi(P - step * e) for e in np.eye(3)], axis=1) / (2.0 * step)
+        d = phi(P) / np.maximum((G * G).sum(axis=1), 0.25)
+        move = X[on] - d[:, None] * G - mesh.points[on]
+        far = np.linalg.norm(move, axis=1)
+        X[on] = mesh.points[on] + move * np.minimum(1.0, most / np.maximum(far, 1e-300))[:, None]
+    new = replace(mesh, points=X)
+    for _ in range(10):
+        bad = np.flatnonzero(cell_quality(new).scaled_jacobian_min <= 0.05)
+        if not len(bad):
+            break
+        back = np.unique(new.cells[bad])
+        X[back] = 0.5 * (X[back] + mesh.points[back])
+        new = replace(mesh, points=X.copy())
+    return new
+
+
 def reverify(res: Any, supports: Sequence[Any], load_cases: Any, E: float, nu: float = 0.3,
              size: float | None = None, exclusions: Sequence[Select] = (), domain: Any = None,
              xphys: np.ndarray | None = None, timeout: float = 600.0, penal: float = 3.0,
@@ -383,7 +437,9 @@ def reverify(res: Any, supports: Sequence[Any], load_cases: Any, E: float, nu: f
             target = int(4 * M.area(V, F) / (np.sqrt(3) * se ** 2))
             if len(F) > 1.5 * target:
                 V, F, dec = M.decimate(V, F, target)
-    m = tet_mesh(V, F, size, timeout=timeout)
+    m = tet_mesh(V, F, size, timeout=timeout, per_turn=PER_TURN)
+    if hasattr(res, "implicit"):
+        m = replace(m, X=onto_the_field(Mesh(m.X, m.T, "T10"), res.implicit, 0.25 * size).points)
     m.info["surface_decimation"] = dec
     el_t10 = elasticity
     if elasticity is not None and np.ndim(elasticity) == 3:
@@ -563,7 +619,7 @@ def mesh_convergence(res: Any, supports: Sequence[Any], load_cases: Any, E: floa
         t0 = time.perf_counter()
         k = max(1, int(np.ceil(base / float(size) - 1e-9))) if subdivide else 1
         Vk, Fk = M.subdivide(V, F, k) if k > 1 else (V, F)
-        m = tet_mesh(Vk, Fk, float(size), timeout=timeout)
+        m = tet_mesh(Vk, Fk, float(size), timeout=timeout, per_turn=PER_TURN)
         sol = solve_t10(m, supports, load_cases, E, nu, exclusions)
         meshes.append({"size": float(size), "elements": sol["elements"], "nodes": sol["nodes"], "dofs": sol["dofs"],
                        "mode": m.info.get("mode"), "volume": sol["volume"], "surface_split": k,

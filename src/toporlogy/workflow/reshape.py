@@ -21,7 +21,7 @@ others; the measurements of the record do so with Netgen and NGSolve.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -32,7 +32,6 @@ from toporlogy.cad.model import CadPart
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import Elastic, ElasticModel, ModelSolution
 from toporlogy.fem.mesh.planar import MeshingError
-from toporlogy.fem.mesh.quality import cell_quality
 from toporlogy.fem.mesh.recovery import von_mises_of
 from toporlogy.fem.mesh.stability import buckling
 from toporlogy.workflow.meshing import mesh_part
@@ -119,10 +118,10 @@ def mechanics_of_field(result: Any, duty: Duty, size: float, ask: Sequence[str] 
     triangles of its surface, with all nodes of the surface moved onto the zero of the field, since chords of thin
     members lose some per cent of the volume. A region is the cells of the surface whose middle lies on it."""
     from toporlogy.post.pipeline import remesh
-    from toporlogy.post.verify import tet_mesh
+    from toporlogy.post.verify import onto_the_field, tet_mesh
     V, F, _ = remesh(result, edge=0.5 * size)
     t = tet_mesh(V, F, size)
-    mesh = _onto_the_field(Mesh(t.X, t.T, "T10"), result.implicit, 0.25 * size)
+    mesh = onto_the_field(Mesh(t.X, t.T, "T10"), result.implicit, 0.25 * size)
     f = mesh.boundary_facets()
     corners = mesh.points[mesh.facet_nodes(f)][:, :3]
     middle = corners.mean(axis=1)
@@ -150,29 +149,6 @@ def mechanics_of_field(result: Any, duty: Duty, size: float, ask: Sequence[str] 
     if lost:
         raise ValueError(f"no such region of the surface: {', '.join(lost)}")
     return _calculated(mesh, {r: where[r] for r in duty.regions}, f[~taken], duty, ask)
-
-
-def _onto_the_field(mesh: Mesh, phi: Callable[[np.ndarray], np.ndarray], most: float) -> Mesh:
-    """Nodes of the boundary on φ = 0, but for those of cells that this would turn inside out."""
-    X = mesh.points.copy()
-    on = mesh.boundary_nodes()
-    step = 1e-3 * most
-    for _ in range(4):
-        P = X[on]
-        G = np.stack([phi(P + step * e) - phi(P - step * e) for e in np.eye(3)], axis=1) / (2.0 * step)
-        d = phi(P) / np.maximum((G * G).sum(axis=1), 0.25)
-        move = X[on] - d[:, None] * G - mesh.points[on]
-        far = np.linalg.norm(move, axis=1)
-        X[on] = mesh.points[on] + move * np.minimum(1.0, most / np.maximum(far, 1e-300))[:, None]
-    new = replace(mesh, points=X)
-    for _ in range(10):
-        bad = np.flatnonzero(cell_quality(new).scaled_jacobian_min <= 0.05)
-        if not len(bad):
-            break
-        back = np.unique(new.cells[bad])
-        X[back] = 0.5 * (X[back] + mesh.points[back])
-        new = replace(mesh, points=X.copy())
-    return new
 
 
 def _calculated(mesh: Mesh, where: Mapping[str, np.ndarray], free: np.ndarray, duty: Duty, ask: Sequence[str]

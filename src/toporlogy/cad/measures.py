@@ -33,7 +33,7 @@ import numpy as np
 from toporlogy.cad.kernel import occ
 from toporlogy.cad.splines import SplineSurface
 
-__all__ = ["FaceIntegrals", "agreed", "face_integrals", "fitted", "plain", "solid_moments", "spline_surface"]
+__all__ = ["FaceIntegrals", "agreed", "face_integrals", "plain", "solid_moments", "splines_on", "spline_surface"]
 
 SIMPLE = ("plane", "cylinder", "cone", "sphere", "torus")
 
@@ -276,7 +276,7 @@ def _is_spline(curve: Any) -> bool:
     return name in ("bsplinecurve", "beziercurve", "offsetcurve", "othercurve")
 
 
-def fitted(face: Any) -> bool:
+def splines_on(face: Any) -> bool:
     """Whether the place of an edge on this face is a spline in the plane of its coordinates (module notes)."""
     K = occ()
     face = K.as_face(face)
@@ -290,7 +290,7 @@ def fitted(face: Any) -> bool:
 
 def plain(kind: str, edges: Any) -> bool:
     """Whether the kernel's plain rule can be believed on a face of this kind with edges of these kinds; "fitted" stands
-    among them for an edge whose place on the face is a spline (:func:`fitted`)."""
+    among them for an edge whose place on the face is a spline (:func:`splines_on`)."""
     return kind in SIMPLE and set(edges) <= {"line", "circle"}
 
 

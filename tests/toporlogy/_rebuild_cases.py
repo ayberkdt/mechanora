@@ -1,6 +1,7 @@
 """The measurements of GP_G10d (about an hour): ``python tests/toporlogy/_rebuild_cases.py [names]`` writes
 ``docs/olcumler/GP_G10d_tasarimlar.json``; with the name "bracket in its bosses" (half an hour) the numbers of MJ7; with
-``--times`` how long the way from a density to a solid takes (``docs/geometry_program/times_rebuilding.json``)."""
+``--times`` how long the way from a density to a solid takes (``docs/geometry_program/times_rebuilding.json``); with
+``--triangles`` the field of two designs with cells of several sizes (``docs/olcumler/GP_G10d_ucgenler.json``, 15 minutes)."""
 from __future__ import annotations
 
 import ctypes
@@ -29,6 +30,7 @@ STORE = Path(__file__).resolve().parents[2] / "docs" / "olcumler" / "GP_G10d_tas
 STEEL = Elastic(E=210e3, nu=0.3, rho=7.85e-9)
 AGAIN = STORE.with_name("GP_G10d_braket_mesnedi.json")
 TIMES = STORE.parents[1] / "geometry_program" / "times_rebuilding.json"
+TRIANGLES = STORE.with_name("GP_G10d_ucgenler.json")
 WORK = STORE.parents[2] / "runs" / "rebuild"
 SIZE, CELLS = 3.0, 2.5
 
@@ -179,7 +181,22 @@ def timed(name: str) -> dict[str, Any]:
             "machine": environment()}
 
 
+def triangles() -> dict[str, dict[str, dict[str, float]]]:
+    """Compliance (sum of the cases), volume and unknowns of the finished field itself by the size of the cells."""
+    out: dict[str, dict[str, dict[str, float]]] = {}
+    for name, sizes in (("cantilever", (2.0, 1.5, 1.0)), ("stool", (2.0, 1.5, 1.25))):
+        r, d = finished(name), duty(name)
+        for h in sizes:
+            q = mechanics_of_field(r, d, h, ()).summary()
+            out.setdefault(name, {})[str(h)] = {k: q[k] for k in ("total", "volume", "unknowns")}
+            print(name, h, out[name][str(h)], flush=True)
+    return out
+
+
 if __name__ == "__main__":
+    if "--triangles" in sys.argv[1:]:
+        TRIANGLES.write_text(json.dumps(triangles(), indent=1, sort_keys=True) + "\n")
+        raise SystemExit
     if sys.argv[1:] == ["--times"]:
         rows = {}
         for n in NAMES:

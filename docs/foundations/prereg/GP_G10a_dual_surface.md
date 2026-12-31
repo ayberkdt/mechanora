@@ -69,3 +69,20 @@ Five designs, triangles of `finalize` / quadrilaterals:
 | crank | 0.99 | 54 920 / 6 854 | −0.17 / −0.09 | 0.020 / 0.016 | 0.41 / 0.42 | 2.01 / 2.24 |
 
 Pieces and handles are the same for both. The stool has walls of 0.6 mm; only cells of a quarter of a voxel give it the right number of handles. The largest distances lie where a feature is smaller than a cell.
+
+## 31 December 2026: DS4
+
+Four quadrilaterals of 187 816 looked into the material, because their point of least squares lay on the wrong side of a neighbour. Such points go back to the mean of their crossings, and if need be to that of their neighbours; the report says how many. None looks inwards now, on both grids.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_dual_surface.py::test_ds1_second_order[axes0]` | check corrected | `test_dual_surface.py::test_ds1b_second_order[ball-axes0]`, `[egg-axes1]` |
+| `test_dual_surface.py::test_ds4_no_quadrilateral_looks_inwards[0.5]` | method fixed | itself |
+| `test_dual_surface.py::test_ds4_no_quadrilateral_looks_inwards[0.25]` | method fixed | itself |
+| `test_dual_surface.py::test_ds5_fewer_faces_of_the_stool` | finding | `test_dual_surface.py::test_ds5b_the_stool_has_walls_thinner_than_the_cells` |
+<!-- /vv_kapanan -->

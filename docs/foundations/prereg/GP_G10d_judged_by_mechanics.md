@@ -75,3 +75,15 @@ The buckling factors in the table are printed and not judged, and they are not c
 What follows for use: the volume, the topology and the distance of a rebuilt part say nothing about its stiffness where a member as thin as a patch carries the load. `mechanics_of` does, and it has to be asked. And agreement of two programs says nothing about supports that both were given: the least compliance that any body of the volume can have is one formula, and it would have shown the mistake at once.
 
 A fault that the designs found before this run stands in the record of its module: gmsh's own area of a face with a cut border of splines is up to 1.4 % off, so that a right mesh was refused for the bridge ("counts the faces in another order"); the kernel's areas are used now (GP_G7f, AG6).
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_reshape.py::test_mj2_what_patches_cost[cantilever]` | check corrected | `test_reshape.py::test_mj2b_the_cantilever_against_triangles_without_end` |
+| `test_reshape.py::test_mj2_what_patches_cost[bracket]` | check corrected | `test_reshape.py::test_mj2b_a_load_through_a_ring_as_thin_as_a_patch`<br>`test_reshape.py::test_mj7_the_bracket_held_in_its_bosses` |
+| `test_reshape.py::test_mj2_what_patches_cost[stool]` | finding | `test_reshape.py::test_mj2b_the_triangles_of_the_stool_do_not_settle` |
+<!-- /vv_kapanan -->
