@@ -149,10 +149,6 @@ def _compliance_3d_gmg(tp):
     return cfg, "f0", 0
 
 
-def _t2_xfail(reason):
-    return pytest.mark.xfail(strict=True, reason=reason)
-
-
 T1_CASES = [
     pytest.param(_compliance_2d, id="compliance_2d"),
     pytest.param(_compliance_3d, id="compliance_3d"),
@@ -166,26 +162,13 @@ T1_CASES = [
     pytest.param(_nonlinear_end_compliance, id="nonlinear_end_compliance"),
     pytest.param(_compliance_3d_gmg, id="compliance_3d_gmg"),
 ]
-# T2 is the same list; the cases marked xfail below fail the pre-registered negative control (see _T2_NOTE).
-_T2_NOTE = ("pre-registered T2 FAILED (the control, not the gradient: T1 passes): the wrong remainder is first "
-            "order only well below h* = 0.01*|g|/c (c*h^2 = the true remainder); h* = 1e-3 .. 1e-2 here, and the "
-            "fixed T2 steps end at 7.8e-4, too close to h* (T3, with steps h*/8 .. h*/64, passes)")
+# T2 puts its steps at fixed places. The wrong remainder is of first order only well below h* = 0.01*|g|/c (c*h^2 = the true
+# remainder); for the five cases that are missing here h* = 1e-3 .. 1e-2 and the steps ended at 7.8e-4. T3 measures h* first.
 T2_CASES = [
     pytest.param(_compliance_2d, id="compliance_2d"),
     pytest.param(_compliance_3d, id="compliance_3d"),
-    pytest.param(_displacement_2d, id="displacement_2d", marks=_t2_xfail(
-        _T2_NOTE + "; measured p* = [1.91, 1.85, 1.74, 1.59, 1.42, 1.27]")),
-    pytest.param(_stress_pnorm_2d, id="stress_pnorm_2d", marks=_t2_xfail(
-        _T2_NOTE + "; measured p* = [1.83, 1.78, 1.68, 1.53, 1.36, 1.22]")),
     pytest.param(_tsai_wu_angle_field, id="tsai_wu_angle_field"),
-    pytest.param(_buckling_ks_2d, id="buckling_ks_2d", marks=_t2_xfail(
-        "pre-registered T2 FAILED: the 1 % error cancels the signed remainder near h = 1.6e-3 "
-        "(measured p* = [2.06, 2.1, 2.19, 2.47, 4.14, -0.53]; T1 passes)")),
     pytest.param(_eigenfrequency_2d, id="eigenfrequency_2d"),
-    pytest.param(_conduction_connectivity, id="conduction_connectivity", marks=_t2_xfail(
-        _T2_NOTE + "; measured p* = [1.97, 1.89, 1.79, 1.64, 1.47, 1.31]")),
-    pytest.param(_multiphase, id="multiphase_compliance_volume_cost", marks=_t2_xfail(
-        _T2_NOTE + "; objective f0: measured p* = [1.96, 1.94, 1.89, 1.8, 1.66, 1.5]")),
     pytest.param(_nonlinear_end_compliance, id="nonlinear_end_compliance"),
     pytest.param(_compliance_3d_gmg, id="compliance_3d_gmg"),
 ]

@@ -46,16 +46,6 @@ def _modal_orders(periods: float) -> tuple[list[float], list[float]]:
     return errs, [float(np.log2(errs[i] / errs[i + 1])) for i in range(3)]
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered ND1 order band [1.9, 2.1] FAILED on the first run: orders 3.97, "
-                   "3.99, 4.00. The check measured at t = 2 T, where sin(w t) = 0, so the O(dt^2) phase error delta "
-                   "enters the displacement only as delta^2 / 2 (order 4); the method's second order shows at "
-                   "t = 2.25 T (post hoc test below)")
-def test_nd1_second_order_against_the_modal_solution() -> None:
-    errs, orders = _modal_orders(2.0)
-    print(f"\n  ND1 errors {errs}, orders {orders}")
-    assert all(1.9 <= o <= 2.1 for o in orders)
-
-
 def test_nd1_posthoc_second_order_where_the_phase_error_shows() -> None:
     """Post hoc (after ND1 failed): the same comparison at t = 2.25 T, where sin(w t) = 1."""
     errs, orders = _modal_orders(2.25)

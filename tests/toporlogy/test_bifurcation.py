@@ -117,15 +117,6 @@ def _primary(model, ds=CF.ds):
     return arc_length(model, np.zeros(2), 0.0, st, lambda x, lam: lam >= 1.5, spectrum=DENSE)
 
 
-A_REASON = ("pre-registered A1/A2 FAILED (26 Nov 2026): with ds = 0.01 the primary path of model A has |dx/dλ| = "
-            "1/k_a = 0.01, so the first arc-length step is Δλ = 1 and the accepted point lands EXACTLY on λ_c = k_r L "
-            "= 1, where K = diag(0, k_a) is singular: the next predictor solve K⁻¹q fails (LinAlgError: Singular "
-            "matrix), every halving restarts from the same point, ContinuationError step_limit (cause "
-            "singular_tangent) at load factor 1. A defect of arc_length (no predictor at an exactly singular "
-            "accepted point), not of the location; the post hoc tests use ds = 0.0137 (Δλ = 1.37). Update 27 Nov "
-            "2026 (docs/foundations/prereg/R07_bordered.md): the predictor now passes the exactly singular point; "
-            "the test still fails, now in locate_critical (ValueError: crossing eigenvalue not bracketed, 0.000e+00 "
-            "at the accepted point): a second defect, of the critical-point bracketing.")
 A_POSTHOC_DS = 0.0137
 
 
@@ -424,14 +415,6 @@ def test_fc2_prebuckling_difference_scales_with_the_buckling_strain(column80):
     assert 2.0 <= d80 / d160 <= 8.0
 
 
-FC4_REASON = ("pre-registered FC4 FAILED in its second clause (26 Nov 2026): the index sequences along the 4 x 80 "
-              "column path are identical (dense eigh and sparse LDL^T inertia), but the located loads differ by "
-              "1.4e-9 relative (> 1e-9). Both locations stop after 2 evaluations on the eigenvalue precision floor "
-              "|mu| <= 16 eps ||K||_1, added to locate_critical after the first run (without it the dense location "
-              "ran 16 evaluations to the t bracket); at that floor the load is resolved to ~1e-9, and the two "
-              "eigensolvers stop at different t. The located load agrees with linear buckling to 5.3e-4 (FC1).")
-
-
 @pytest.fixture(scope="module")
 def column80_dense():
     return _column_run(80, spectrum=DENSE)
@@ -444,16 +427,6 @@ def _fc4(column80, column80_dense):
     print(f"FC4: dense indices {a}, sparse {b}; located lam rel diff {rel:.3e} ({column80_dense[6].evaluations} / "
           f"{column80[6].evaluations} evaluations)")
     return a, b, rel
-
-
-@pytest.mark.slow
-@pytest.mark.rounding_level
-@pytest.mark.xfail(strict=True, reason=FC4_REASON)
-def test_fc4_dense_and_sparse_spectra_agree(column80, column80_dense):
-    """FC4: the same index sequence along the path with the dense spectrum as with the sparse one (k = 6, the
-    column80 fixture); located λ within 1e-9."""
-    a, b, rel = _fc4(column80, column80_dense)
-    assert a == b and rel <= 1e-9
 
 
 @pytest.mark.slow

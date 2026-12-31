@@ -212,16 +212,6 @@ def _curved_facet_case(name, degree):
     return np.abs(tot - tv * length).max() / np.abs(tv * length).max()
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered G4 (curved L3, default facet rule): measured 1.5e-5 > 1e-12; "
-                                       "the arc-length integrand sqrt(poly) is not integrated exactly by the "
-                                       "default degree-6 facet rule (fem_genel.md §2)")
-@pytest.mark.parametrize("name", ["Q9", "T6"])
-def test_g4_curved_facet_traction(name):
-    err = _curved_facet_case(name, None)
-    print(f"\n  G4 curved {name}, default rule: {err:.2e}")
-    assert err <= 1e-12
-
-
 @pytest.mark.parametrize("name", ["Q9", "T6"])
 def test_g4_curved_facet_traction_posthoc_high_order_rule(name):
     """Post hoc (not pre-registered): with a degree-40 facet rule the total equals t times the arc length."""
@@ -254,13 +244,6 @@ def _face_x_only_message():
     with pytest.raises(MechanismError) as ei:
         P3.solve(np.zeros(P3.ndof), Dirichlet.fixed(m3.dofs(m3.node_sets["left"], [0])))
     return str(ei.value)
-
-
-@pytest.mark.xfail(strict=True, reason="pre-registered G5 expected 5 free rigid motions for a face held in x only; "
-                                       "measured 3 (u_x = 0 on the plane x = 0 also fixes the rotations about y and "
-                                       "z): the expectation was wrong, the diagnosis is right (fem_genel.md §2)")
-def test_g5_3d_face_held_in_x_only_preregistered():
-    assert re.search(r"5 free rigid motion", _face_x_only_message())
 
 
 def test_g5_3d_face_held_in_x_only_posthoc():

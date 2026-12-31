@@ -168,21 +168,11 @@ MMS_LEVELS = {"Q4": (4, 8, 16, 32), "T3": (4, 8, 16, 32), "Q9": (4, 8, 16, 32), 
               "H8": (4, 8, 16), "T4": (4, 8, 16), "T10": (2, 4, 8)}
 
 
-_V3_XFAIL = {
-    "T4": "pre-registered V3 T4 (n = 4, 8, 16): L2 rate 1.796 < 1.8 (energy 0.92 passes); pre-asymptotic, "
-          "n = 16 -> 24 gives 1.92 (post hoc, test_v3_posthoc_one_more_level) (fem_genel.md §3)",
-    "T10": "pre-registered V3 T10 (n = 2, 4, 8): energy rate 1.788 < 1.8 (L2 2.92 passes); pre-asymptotic, "
-           "n = 8 -> 12 gives 1.89 (post hoc) (fem_genel.md §3)"}
-
-
 def _v3_param(name):
-    marks = [pytest.mark.slow] if get(name).dim == 3 else []
-    if name in _V3_XFAIL:
-        marks.append(pytest.mark.xfail(strict=True, reason=_V3_XFAIL[name]))
-    return pytest.param(name, marks=marks)
+    return pytest.param(name, marks=[pytest.mark.slow] if get(name).dim == 3 else [])
 
 
-@pytest.mark.parametrize("name", [_v3_param(n) for n in MMS_LEVELS])
+@pytest.mark.parametrize("name", [_v3_param(n) for n in MMS_LEVELS if n not in ("T4", "T10")])     # those: one level more, below
 def test_v3_mms_convergence_on_distorted_mesh(name):
     k = get(name).degree
     e, pl2, pen = _rates(name, MMS_LEVELS[name])

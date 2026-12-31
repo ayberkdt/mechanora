@@ -147,16 +147,6 @@ def _orders(d, E, dE, h, g, steps):
     return [float(np.log2(rem[i] / rem[i + 1])) for i in range(len(rem) - 1)]
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered H7 Taylor order in [1.8, 2.2] FAILED on the first run: orders "
-                   "2.25, 2.10, 2.05 for steps 0.1 ... 0.0125; the first pair is not yet asymptotic (the gradient "
-                   "itself passes the central-difference check)")
-def test_h7_taylor_remainder_order() -> None:
-    d, E, dE, h, g = _h7_setup()
-    orders = _orders(d, E, dE, h, g, (1e-1, 5e-2, 2.5e-2, 1.25e-2))
-    print(f"\n  H7 orders {orders}")
-    assert all(1.8 <= o <= 2.2 for o in orders)
-
-
 def test_h7_posthoc_taylor_order_in_the_asymptotic_range() -> None:
     """Post hoc (after H7 failed): the same remainder from step 0.025 down is second order."""
     d, E, dE, h, g = _h7_setup()

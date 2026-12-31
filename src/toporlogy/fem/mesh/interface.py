@@ -274,7 +274,7 @@ class CohesiveProblem:
             r, Kt, upd, size, left = self._residual(u, fixed, f_ext, size)
             if left <= tol * size:
                 return self._commit(u, fixed, r if f_ext is None else r + f_ext, upd, it)
-            Ks = self.interface.assemble(self.law, u, self.state, secant=True)[1]
+            Ks: Any = self.interface.assemble(self.law, u, self.state, secant=True)[1]
             while True:
                 K = (self.Kb + (1.0 - part) * Kt + part * Ks).tocsr()[free][:, free]
                 du = np.zeros(self.ndof)

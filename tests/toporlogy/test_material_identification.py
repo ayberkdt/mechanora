@@ -117,14 +117,6 @@ def test_D5a_times_far_below_tau_are_flagged_not_recovered():
     assert "A_1000" in rep.describe() and "equilibrium" in rep.describe()
 
 
-@pytest.mark.xfail(strict=True, reason="measured: condition 8.0e8, rank 3 of 4 at RANK_RTOL 1e-8, so std_nominal is None "
-                   "(the preregistered condition estimate was only a lower bound ~1e5; the covariance is undefined at that rank, not > 1)")
-def test_D5a_std_of_the_weak_amplitude_exceeds_the_amplitude():
-    rep = fit_prony_fixed_times(relax_record(np.logspace(-3, -1, 31)), TAUS).report
-    assert rep.std_nominal is not None
-    assert rep.std_nominal[3] / AMPS[2] > 1.0
-
-
 def test_D5a_post_hoc_std_with_a_stricter_rank_tolerance():
     """POST HOC (not preregistered): same design, covariance forced with rank_rtol 1e-12 from a Jacobian written here."""
     t = np.logspace(-3, -1, 31)

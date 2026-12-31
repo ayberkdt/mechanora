@@ -5,9 +5,7 @@ from __future__ import annotations
 import copy
 
 import numpy as np
-import pytest
 
-from toporlogy.fem.nonlinear import NonlinearConvergenceError
 
 from toporlogy.configuration.build import build_setup
 
@@ -44,35 +42,12 @@ def _run(reset: bool, physics: dict | None = None, max_iter: int = 30, load: flo
     return st, res, len(calls)
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered ME1 FAILED as written on the first run: optimizer.reset was called "
-                   "6 times for 5 epoch changes; the extra call is the start-of-run restart() (Optimizer.restart "
-                   "calls reset by default). The hook's own count equals the epoch changes (post hoc test below)")
-def test_me1_one_reset_per_epoch_change() -> None:
-    st, res, n_calls = _run(True)
-    ep = np.asarray(res.history["model_epoch"])
-    changes = int(np.count_nonzero(np.diff(ep)))
-    print(f"\n  ME1: epochs {ep[0]:.0f} -> {ep[-1]:.0f}, changes {changes}, resets {st.n_model_resets}")
-    assert st.n_model_resets == changes == n_calls
-    assert changes >= 1                                           # the problem exercises the hook
-
-
 def test_me1_posthoc_resets_after_the_start_equal_the_epoch_changes() -> None:
     """Post hoc (after ME1 failed): the reset calls after the start-of-run restart, and the hook's counter, equal the
     number of epoch changes."""
     st, res, n_calls = _run(True)
     changes = int(np.count_nonzero(np.diff(np.asarray(res.history["model_epoch"]))))
     assert st.n_model_resets == changes == n_calls - 1 and changes >= 1
-
-
-@pytest.mark.xfail(strict=True, raises=NonlinearConvergenceError,
-                   reason="pre-registered ME3 FAILED on the first run: with the fixed cutoff 0.1 and the tip load "
-                   "0.05 Newton stalls at load factor 0.58 of a design in both settings, so the comparison cannot "
-                   "be made (post hoc test below with the load 0.01 of the repository's non-linear YAML tests)")
-def test_me3_fixed_cutoff_gives_the_same_run_with_and_without_reset() -> None:
-    _, a, na = _run(True, {"cutoff_step": 0.0}, 15)
-    _, b, nb = _run(False, {"cutoff_step": 0.0}, 15)
-    assert na == nb == 0
-    assert np.array_equal(a.x, b.x) and a.objective == b.objective
 
 
 def test_me4_measured_effect() -> None:

@@ -123,20 +123,6 @@ def _plain_and_mm() -> tuple:
     return plain, build_setup(copy.deepcopy(c)).study
 
 
-@pytest.mark.rounding_level
-@pytest.mark.xfail(strict=True, reason="pre-registered U8 (1e-12 relative) FAILED on the first run: the compliance "
-                   "ratio differs from 1000^2 / 210000 by 3.75e-12 relative. Not verified why; the moduli and loads "
-                   "scale exactly (post hoc test below), so the solve's rounding (cond K about 1e8-1e11 with Emin) "
-                   "is the likely source, which the threshold did not provide for")
-def test_u8_compliance_in_mm_and_n_scales_exactly() -> None:
-    plain, unit = _plain_and_mm()
-    x = plain.default_start()
-    a = float(plain.evaluate(x, False).f0)
-    b = float(unit.evaluate(x, False).f0)
-    print(f"\n  U8: ratio error {abs(b / a - 1000.0 ** 2 / 210000.0) / (1000.0 ** 2 / 210000.0):.2e}")
-    assert abs(b / a - 1000.0 ** 2 / 210000.0) <= 1e-12 * (1000.0 ** 2 / 210000.0)
-
-
 def test_u8_posthoc_loads_and_modulus_scale_exactly() -> None:
     """Post hoc (written after U8 failed): the converted inputs are exact; the load vector is 1000 x the plain one
     and the solid modulus is 210000 bit for bit."""

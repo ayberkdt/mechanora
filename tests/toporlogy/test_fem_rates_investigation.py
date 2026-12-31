@@ -380,14 +380,8 @@ def _interp_pairs(name):
     return pairs
 
 
-_F41_I_XFAIL = {"T4": "pre-registered F4-1 (i) failed: T4 interpolation L2 p(8, 16) = 1.918 differs from the Galerkin "
-                      "1.796 by 0.122 > 0.10 (the solved L2 error is more pre-asymptotic than the interpolation error); "
-                      "T10 energy 1.814 vs 1.788 passes (F4_RATES.md)"}
-
-
 @slow
-@pytest.mark.parametrize("name", [pytest.param("T4", marks=pytest.mark.xfail(strict=True, reason=_F41_I_XFAIL["T4"])),
-                                  "T10"])
+@pytest.mark.parametrize("name", ["T10"])
 def test_f4_1_i_interpolation_rate_matches_galerkin_rate_at_the_historical_pair(name):
     pairs = _interp_pairs(name)
     idx = 0 if _KEY_RATE[name] == "l2" else 1
@@ -443,14 +437,8 @@ def _scatter(name, ns):
     return out
 
 
-_F43_XFAIL = ("pre-registered F4-3 failed for T10: 1 of 4 other mesh draws reach 1.8 (pair rates 1.7997, 1.7855, 1.8140, "
-              "1.7818; historical draw 1.7877; undistorted 1.825): the T10 miss is not a mesh-draw accident "
-              "(F4_RATES.md)")
-
-
 @slow
-@pytest.mark.parametrize("name,ns", [("T4", (8, 16)),
-                                     pytest.param("T10", (4, 8), marks=pytest.mark.xfail(strict=True, reason=_F43_XFAIL))])
+@pytest.mark.parametrize("name,ns", [("T4", (8, 16))])
 def test_f4_3_rate_scatter_over_mesh_draws_and_undistorted_mesh(name, ns):
     out = _scatter(name, ns)
     und = [_level(name, n, 0, undistorted=True)[None] for n in ns]

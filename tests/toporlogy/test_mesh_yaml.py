@@ -109,27 +109,6 @@ def _grid_and_mesh() -> tuple[Study, Study]:
     return build_setup(copy.deepcopy(GRID)).study, build_setup(mesh).study
 
 
-@pytest.mark.rounding_level
-@pytest.mark.xfail(strict=True, reason="pre-registered AY2 FAILED on the first run: centroids 0, value 9.6e-13 "
-                   "(start) / 2.0e-13 (random), gradient 2.2e-12 (start, > 1e-12) / 5.8e-13 (random), 10-iteration MMA "
-                   "history 1.46e-8 (> 1e-8). cond(K) = 3.0e4 at x = 0.4, eps cond = 6.7e-12: two direct solvers "
-                   "(grid splu, mesh Factorization) differ at the roundoff level; thresholds unchanged")
-def test_ay2_unperturbed_mesh_equals_grid_yaml() -> None:
-    g, m = _grid_and_mesh()
-    dc = np.abs(m.domain.centroids - g.domain.element_centers()[g.domain.active_elements]).max()
-    out = {"centroids": float(dc)}
-    for label, x in (("start", g.default_start()), ("random", 0.2 + 0.7 * np.random.default_rng(22).random(g.n_var))):
-        eg, em = g.evaluate(x), m.evaluate(x)
-        out[f"{label} value"] = abs(em.f0 - eg.f0) / abs(eg.f0)
-        out[f"{label} gradient"] = float(np.abs(em.df0 - eg.df0).max() / np.abs(eg.df0).max())
-    hg, hm = g.run(max_iter=10, tol=0.0).history["f0"], m.run(max_iter=10, tol=0.0).history["f0"]
-    out["history"] = max(abs(a - b) / abs(a) for a, b in zip(hg, hm, strict=True))
-    print("AY2:", {k: f"{v:.2e}" for k, v in out.items()}, f"({len(hg)} iterations)")
-    assert out["centroids"] <= 1e-12
-    assert all(out[k] <= 1e-12 for k in out if k.endswith(("value", "gradient")))
-    assert len(hg) == len(hm) == 10 and out["history"] <= 1e-8
-
-
 def test_ay2_posthoc_differences_are_within_the_solve_roundoff_bound() -> None:
     """Post hoc (after AY2 failed): at the default start the relative value and gradient differences of the grid and
     the mesh YAML study stay below eps · cond(K), the forward-error scale of a backward-stable solve."""

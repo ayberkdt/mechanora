@@ -337,14 +337,6 @@ def test_c3g_high_exponent_and_near_zero_stress_are_safe() -> None:
     assert cases["low"][0] <= cases["low"][1]
 
 
-@pytest.mark.xfail(strict=True, reason="preregistered claim wrong: for n = 20, q_tr = 10 sigma_ref, dt = 1 s the "
-                   "update does not relax below 1e-3 q_tr; measured q_new = 1.505e7 Pa = 0.15 q_tr (the stress at "
-                   "which the creep rate balances the elastic unloading, see the post hoc check)")
-def test_c3g_prereg_full_relaxation_claim() -> None:
-    _, _, q_new = _c3g_case(10.0 * SREF)
-    assert q_new < 1e-3 * 10.0 * SREF
-
-
 def test_c3g_post_hoc_high_stress_root_against_brentq() -> None:
     """Post hoc (after the claim above failed): q_new of the n = 20, q_tr = 10 sigma_ref update is the root of the
     balance dt A (q/sigma_ref)^n = (q_tr - q)/(3G), found independently by scipy brentq."""

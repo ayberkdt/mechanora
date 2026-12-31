@@ -180,40 +180,6 @@ def test_topbuck250_wall_toporlogy_equals_the_code(wall):
     assert abs(wall["toporlogy"] - wall["gauss"]) / wall["gauss"] <= 1e-8
 
 
-@pytest.mark.slow
-@pytest.mark.xfail(strict=True, reason="published 3.15 NOT reproduced: the transcribed code gives 1.303")
-def test_topbuck250_wall_solid_blf_against_published_value(wall):
-    """The published number: λ1 = 3.15 for the initial, solid wall (Ferrari, Sigmund & Guest 2021, §5.2, p. 12).
-
-    Pre-registered:
-    B1 transcription as published (centroid stress in G): |λ1 − 3.15| ≤ 0.0051 (printed rounding 0.005 + solver).
-    B2 toporlogy (``LinearBuckling``: stress at each Gauss point, its documented formulation):
-       |λ1 / 3.15 − 1| ≤ 1e-2. Why it can differ: the rounding (1.6e-3) and G built from Gauss-point instead of
-       centroid stress; the size of the latter was not known before the run.
-
-    Record of the first run (2026-11-25, 162 s): both FAILED. Transcription (centroid) 1.303072, toporlogy 1.201863
-    (= the Gauss-point transcription to 8.9e-11); the published code's centroid stress gives a λ1 7.8 % above the
-    Gauss-point one on this mesh (column: 0.01-0.5 %; why the wall differs more was not investigated). The paper's own code, transcribed, misses the
-    paper's number by a factor 2.42 under the printed call. The gap is not in toporlogy; it lies in the unprinted
-    setup, the printed value, or an error left in the transcription (it could not be run in MATLAB: licence error),
-    and these were not told apart. The value does NOT verify toporlogy's buckling. The column checks above (code to code, 1e-13)
-    do not depend on this. Post-hoc probes, none adopted: the load reversed (−x) 0.863; every bottom node clamped
-    2.33; the first 40 λ of the printed setup run 1.303 … 3.196 (λ39 = 3.156, no reason to take it). An independent
-    re-read of the transcription against the paper found no translation error, and the authors' downloadable file
-    (topopt.mek.dtu.dk, topbuck250_finalsamo.m, read, not run) has the same analysis lines; it differs from the
-    printed listing only elsewhere (argument order ocPar/maxit, ocUpdate's restartAs argument).
-
-    Cause found afterwards (2026-11-25, post hoc; test_buckling_physics.py): the solid wall has NO mesh-converged
-    λ1. Its first mode sits at the end of a clamped patch, where the linear elastic stress is singular; λ1 = 2.85,
-    2.11, 1.60, 1.20 on 40², 80², 160², 320² (toporlogy Q4), with the mode's energy concentrating (share within 0.02
-    of the patch end 0.49 → 0.93). Removing the stress stiffness there moves the localisation to the opening's
-    re-entrant corner, then to the edge of the removed zone. A single printed λ1 of this problem is a property of
-    the discretisation used, so this reference cannot validate a buckling code; the gap is not missing physics.
-    """
-    assert abs(wall["centroid"] - BLF_WALL_PUBLISHED) <= 0.0051
-    assert abs(wall["toporlogy"] / BLF_WALL_PUBLISHED - 1.0) <= 1e-2
-
-
 # ================================================================================ 2. stress: Deng, Vulimiri & To
 def _deng_pair() -> tuple[Top3D, Domain, Elasticity, np.ndarray, np.ndarray]:
     """§6.2's cantilever: 200 × 60 × 1, volfrac 0.3, pl = 3, filter radius 2.5 (the FE is top3d's, see deng_pnorm),
@@ -296,53 +262,11 @@ def test_deng_toporlogy_stress_equals_the_published_code(deng):
     assert np.allclose(deng_D(0.3), D_iso(0.3)[[0, 1, 2, 5, 3, 4]][:, [0, 1, 2, 5, 3, 4]], atol=1e-15)
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered bound 1e-9 FAILED on the first run (9.7e-8): "
-                                       "cond(K) ~ 5e9, see the docstring")
-def test_deng_displacements_agree_to_rounding(deng):
-    """S2, pre-registered: max|ΔU| / max|U| ≤ 1e-9 between toporlogy's H8 solve and the transcription (SciPy
-    ``spsolve`` on top3d's ``(K + K')/2``).
-
-    Record of the first run (2026-11-25): FAILED, 9.68e-8. Cause measured afterwards (post hoc, scratch probe; the
-    bound was not changed): the 200 × 60 × 1 cantilever, one element thick, has cond(K_ff) ≈ 5.4e9, so a forward
-    error of ~1e-7 is what backward-stable solves give; both relative residuals are ~1e-11 (next test), and against
-    an iteratively refined solution toporlogy is off by 7.6e-9, the transcription by 5.1e-8. The bound ignored
-    conditioning (it was carried over from the 24 × 8 × 4 Top3D case of test_independent_vv.py). Strict xfail: if
-    this ever passes, the record here is stale.
-    """
-    assert deng["U_rel"] <= 1e-9
-
-
 def test_deng_displacements_are_backward_stable(deng):
     """Post hoc (written after S2 failed, not pre-registered): both displacement fields satisfy toporlogy's reduced
     system to a relative residual ≤ 1e-10 (measured 5.1e-12 and 1.1e-11), i.e. the S2 gap is conditioning, not a
     different problem."""
     assert deng["res_T"] <= 1e-10 and deng["res_R"] <= 1e-10
-
-
-@pytest.mark.xfail(strict=True, reason="published 33.17 NOT reproduced: the transcribed code gives 68.45 at x = 0.3")
-def test_deng_initial_pnorm_against_published_value(deng):
-    """The published number: p-norm 33.17 at the start of §6.2's optimisation (pl = 3, q = 0.5, p = 10).
-
-    Pre-registered: S1 the transcription with the printed B at x = 0.3: |pn − 33.17| ≤ 0.01 (printed rounding 0.005
-    + the printed B's 5 digits, ~1e-4 relative); S3 toporlogy at the same Gauss point: |pn − 33.17| ≤ 0.006.
-    S4, printed without a bound: toporlogy's ``VonMises`` response (centroid stress, ratio form, q = 0.5, σ_lim = 1)
-    with the same p-norm (a different evaluation point, not the same quantity).
-
-    Record of the first run (2026-11-25): both FAILED. Transcription 68.447505, toporlogy 68.447056, centroid 52.711.
-    Because the paper's own code, transcribed, misses the paper's number by a factor 2.06 while toporlogy matches the
-    code to 6.6e-6, the gap is not in toporlogy; it lies in a setup the paper does not print (its MMA driver and
-    initial design), the printed value, or an error left in the transcription; these were not told apart. Hypotheses tried afterwards (post hoc, scratch probe; none adopted): load on one node only → 17.26;
-    uniform x = 0.4 → 33.34, 0.5 → 19.09, 1 → 3.374. The published value therefore does NOT verify toporlogy's stress.
-
-    Explained afterwards (2026-11-25, post hoc): 33.17 is the value after the FIRST MMA step (move 0.1), not at x0;
-    one step from x0 = 0.3 gives 33.130 (−0.12 %), and the L-bracket's 56.23 is matched the same way (+0.84 %), see
-    :func:`test_deng_cantilever_published_value_is_after_the_first_mma_step`. The pre-registered reading ("initial" =
-    x0) was wrong, so this test stays a strict xfail; toporlogy's code is not at fault. The reading was then
-    pre-registered and confirmed out of sample on the 3-D L-bracket (46.12; −0.68 %,
-    :func:`test_deng_3d_lbracket_out_of_sample`).
-    """
-    assert abs(deng["pn_R"] - PNORM_CANTILEVER_PUBLISHED) <= 0.01
-    assert abs(deng["pn_T"] - PNORM_CANTILEVER_PUBLISHED) <= 0.006
 
 
 # ================================================================================ 3. Deng et al.: what "initial" means

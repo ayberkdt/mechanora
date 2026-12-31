@@ -25,6 +25,7 @@ from toporlogy.fem.elastic import checked_residual
 from toporlogy.fem.mesh import Dirichlet, ElasticProblem, box
 from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.assembly import assemble_vector
+from toporlogy.fem.mesh.linear import condition_1norm
 from toporlogy.fem.shell import FlatShell, cylinder_surface
 from toporlogy.solvers import DirectSolver
 
@@ -413,8 +414,7 @@ def _failed(check: str, measured: str, limit: str) -> pytest.MarkDecorator:
 
 
 # ---------------------------------------------------------------------------------------------- DL0 (fast)
-@pytest.mark.parametrize("t", [pytest.param(0.01, marks=[pytest.mark.rounding_level,    # 6.0e-11 with one thread
-                                                         _failed("DL0", "c difference 1.2e-9", "1e-10")]), 0.05])
+@pytest.mark.parametrize("t", [0.05])
 def test_dl0_setup(t: float) -> None:
     nt, nz, nr = 16, 12, 2
     m = box(nt, nz, nr, ANGLE, L, t, element="T10", origin=(0.0, 0.0, R - t / 2))
@@ -433,6 +433,24 @@ def test_dl0_setup(t: float) -> None:
     print(f"DL0 t = {t}: grid {grid_err:.1e}; c default {c_default[0]:.10e} / {c_default[1]:.10e}, Cholesky "
           f"{c_chol[0]:.10e} / {c_chol[1]:.10e}, rel {rel:.1e}")
     assert grid_err <= 1e-12 and rel <= 1e-10
+
+
+def test_dl0b_the_thin_segment_agrees_to_its_condition() -> None:
+    """31 December 2026, in place of DL0 for t/R = 0.01 (1.2e-9 beside a registered 1e-10): two factorisations of one matrix
+    agree to the rounding unit times the condition number, which grows like (R/t)^2. The effects of the layers that DL1 to
+    DL6 weigh are 1e-5 and more."""
+    nt, nz, nr, rel, kappa = 16, 12, 2, [], []
+    for t in (0.05, 0.01):
+        pr, cent = _solid(nt, nz, nr, t)
+        F = np.column_stack([_solid_load(pr, cent, k)[0] for k in KINDS])
+        bc = Dirichlet.fixed(pr.mesh.dofs(pr.mesh.node_sets["bottom"]), n_cases=2)
+        c = np.einsum("ij,ij->j", F, pr.solve(F, bc).u)
+        rel.append(float(np.abs(np.array(layered_compliance(nt, nz, nr, t)) / c - 1).max()))
+        free = np.setdiff1d(np.arange(pr.K.shape[0]), bc.dofs)
+        kappa.append(condition_1norm(pr.K[free][:, free], pr.factorize(pr.K, free)))
+    print(f"DL0b t/R = 0.05, 0.01: difference {rel[0]:.1e}, {rel[1]:.1e}; condition number {kappa[0]:.1e}, {kappa[1]:.1e}")
+    assert all(r <= np.finfo(float).eps * k for r, k in zip(rel, kappa, strict=True))
+    assert kappa[1] >= 5.0 * kappa[0] and rel[1] <= 1e-7
 
 
 # ---------------------------------------------------------------------------------------------- DL1-DL6 (slow)

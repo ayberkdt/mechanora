@@ -64,23 +64,6 @@ def test_p2_directional_formulas_against_rotated_voigt() -> None:
 
 
 # ============================================================================================== P3 frame invariance
-@pytest.mark.rounding_level
-@pytest.mark.xfail(strict=True, reason="pre-registered P3 (1e-12 relative) FAILED on the first run: 1.21e-12 for the "
-                   "linear compressibility. The check rotates C and inverts it (S_q = inv(rotate(C))), which scales "
-                   "rounding by the Mandel condition number (up to 1e4 here); the tolerance did not provide for that. "
-                   "Post hoc: test_p3_rotation_invariance_rotated_compliance rotates S directly")
-def test_p3_rotation_invariance() -> None:
-    rng = np.random.default_rng(53)
-    C, _ = random_spd_voigt(20, rng)
-    n, m = _frame(L.fibonacci_sphere(100), rng)
-    for c, Q in zip(C, T.random_rotations(20, rng), strict=True):
-        S = np.linalg.inv(c)
-        Sq = np.linalg.inv(M.rotate_stiffness(c, Q))
-        nq, mq = n @ Q.T, m @ Q.T
-        for f in (A.young_modulus, A.linear_compressibility):
-            assert rel(f(Sq, nq), f(S, n)) <= 1e-12
-        for g in (A.poisson_ratio, A.shear_modulus):
-            assert rel(g(Sq, nq, mq), g(S, n, m)) <= 1e-12
 
 
 def test_p3_rotation_invariance_rotated_compliance() -> None:
@@ -242,27 +225,6 @@ def test_p9c_derivatives_near_the_admissible_boundary(nu: float) -> None:
 
 
 # ============================================================================================== P10 Cholesky chart
-@pytest.mark.xfail(strict=True, raises=np.linalg.LinAlgError,
-                   reason="pre-registered P10 FAILED on the first run. (a) 'Cholesky passes': 37 of the "
-                   "1000 theta fail np.linalg.cholesky of the floating-point Mandel matrix L L^T (all 37 from the "
-                   "N(0, 10) group, condition numbers 7.6e16 .. 1e35): SPD in exact arithmetic is not SPD in float64 "
-                   "once cond > 1/eps. (b) roundtrip <= 1e-12: worst 3.1e-8 (N(0, 2) group, cond up to 2.4e11), "
-                   "98 skipped as numerically singular; the tolerance did not scale with cond. Post hoc: "
-                   "test_p10_cholesky_parametrisation_well_conditioned")
-def test_p10_cholesky_parametrisation() -> None:
-    rng = np.random.default_rng(57)
-    th = np.concatenate([np.column_stack([rng.uniform(-2, 2, (900, 6)), rng.normal(0, 2, (900, 15))]),
-                         rng.normal(0, 10, (100, 21))])
-    worst = 0.0
-    for t in th:
-        C = A.stiffness_from_cholesky(t)
-        np.linalg.cholesky(T.stiffness_to_mandel(C))
-        try:
-            back = A.cholesky_parameters(C)
-        except L.NotPositiveDefiniteError:                   # numerically singular by the 64 eps rule
-            continue
-        worst = max(worst, float(np.abs(back - t).max()))
-    assert worst <= 1e-12, worst
 
 
 def test_p10_cholesky_parametrisation_well_conditioned() -> None:

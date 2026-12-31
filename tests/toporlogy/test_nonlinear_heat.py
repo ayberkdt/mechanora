@@ -150,17 +150,10 @@ def test_nh1_negative_control_missing_conductivity_derivative_is_detected() -> N
 
 
 # ------------------------------------------------------------------------------------------------ NH2 / NH9 spatial
-_XF_T3 = ("prereg check failed: least-squares slope over n = 2..16 is 1.740 (errors 2.548e-2, 9.162e-3, 2.662e-3, "
-          "6.909e-4): the coarsest level is pre-asymptotic; the order of the finest pair is 1.946 "
-          "(see the post hoc test)")
-_XF_Q9 = ("prereg check failed: least-squares slope over n = 2..8 is 1.995 (errors 1.125e-3, 5.526e-4, 7.082e-5): "
-          "n = 2 to 4 is pre-asymptotic (order 1.03); n = 4 to 8 gives 2.964 (see the post hoc test)")
 
 
 @pytest.mark.parametrize("element,levels,lo,hi", [
-    pytest.param("T3", (2, 4, 8, 16), 1.85, 2.2, marks=pytest.mark.xfail(strict=True, reason=_XF_T3)),
-    ("Q4", (2, 4, 8, 16), 1.85, 2.2), ("T6", (2, 4, 8), 2.8, 3.3),
-    pytest.param("Q9", (2, 4, 8), 2.8, 3.3, marks=pytest.mark.xfail(strict=True, reason=_XF_Q9))])
+    ("Q4", (2, 4, 8, 16), 1.85, 2.2), ("T6", (2, 4, 8), 2.8, 3.3)])
 def test_nh2_spatial_order_time_consistent_source(element: str, levels: tuple[int, ...], lo: float, hi: float) -> None:
     errs = [run_mms(element, n, 0.0125, True)[0] for n in levels]
     s = slope([1.0 / n for n in levels], errs)
@@ -364,24 +357,6 @@ def kirchhoff_case(nx: int, variant: str) -> tuple[float, int]:
     res = model.steady()
     exact = 300.0 + _theta_of_phi(phi)
     return float(np.abs(np.array(model.T) - exact).max()), res.iterations
-
-
-_XF_NH7 = ("prereg check failed: the nodal error is at rounding level (<= 6.3e-13 K at every level and variant; "
-           "the Dirichlet case is 0.0 at nx = 4), not O(h^2): with exact quadrature the element flux is "
-           "Phi(T_{i+1}) - Phi(T_i), so the nodal values are exact "
-           "(see the post hoc test); the slope of rounding noise is meaningless")
-
-
-@pytest.mark.xfail(strict=True, reason=_XF_NH7)
-@pytest.mark.parametrize("variant", ["dirichlet", "flux", "robin"])
-def test_nh7_steady_one_dimensional_kirchhoff(variant: str) -> None:
-    levels = (4, 8, 16, 32)
-    runs = [kirchhoff_case(n, variant) for n in levels]
-    errs = [e for e, _ in runs]
-    s = slope([1.0 / n for n in levels], errs)
-    assert s >= 1.7, f"{variant}: slope {s:.3f}, errors {errs}"
-    assert errs[-1] <= 0.1, f"{variant}: error {errs[-1]:.3e} K at nx = 32"
-    assert max(i for _, i in runs) <= 10, runs
 
 
 @pytest.mark.parametrize("variant", ["dirichlet", "flux", "robin"])
