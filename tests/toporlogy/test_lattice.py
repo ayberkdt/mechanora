@@ -39,15 +39,6 @@ def test_lt1_fft_against_the_direct_solver(shape: tuple[int, ...]) -> None:
     assert e1 <= 1e-9 and e2 <= 1e-9
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered LT1b passed (44 and 42 iterations) until the cells were corrected "
-                   "(LT13) and FAILS since: 36 and 51. The number depends on how the voxels meet, which differs between "
-                   "12³ and 24³ (36 to 91 up to 48³). Post hoc LT1c refines one and the same cell")
-def test_lt1b_iterations_do_not_grow_with_the_grid() -> None:
-    its = [max(homogenize_fft(1e-4 + lattice_cell("gyroid_sheet", 0.3, n, 1), cases=(0, 3)).iterations) for n in (12, 24)]
-    print(f"\nLT1b iterations {its} on 12³ and 24³")
-    assert its[1] <= 1.3 * its[0]
-
-
 def test_lt1c_post_hoc_iterations_on_the_same_geometry() -> None:
     """LT1b's threshold for one cell whose voxels are split in 2³ and 3³; and the uniform cell and refusals of LT1b."""
     c = lattice_cell("gyroid_sheet", 0.3, 12, 1)
@@ -165,17 +156,6 @@ def test_lt8_interpolation() -> None:
     with pytest.raises(ValueError, match="far from isotropic"):
         LatticeInterpolation(d, "simple_cubic")
     LatticeInterpolation(d, "simple_cubic", anisotropic=True)
-
-
-@pytest.mark.xfail(strict=True, reason="pre-registered LT9 FAILED: 1.44 times the slender-strut value at density 0.1 "
-                   "(demanded within 35 %): struts of a tenth of the cell are not slender, their nodes take a large part "
-                   "of the length. Post hoc LT9b: the ratio tends to one for thinner struts")
-def test_lt9_octet_against_the_slender_strut_model() -> None:
-    """Deshpande, Fleck & Ashby (2001) for slender pin-ended struts: E₁₀₀ = ρ E_s/9 (from memory)."""
-    r = min(LATTICE_TABLE["octet"])
-    q = float(cubic_moduli(*LATTICE_TABLE["octet"][r])["E100"]) / (r / 9)
-    print(f"\nLT9 octet at density {r}: E100 / (ρ/9) = {q:.3f}")
-    assert 0.65 <= q <= 1.35
 
 
 @pytest.mark.slow

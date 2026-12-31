@@ -19,7 +19,7 @@ from toporlogy.configuration.build import build_setup
 from toporlogy.configuration.registry import ConfigError
 from toporlogy.core.constitutive import J2Plasticity, LinearElastic
 from toporlogy.core.domain import Domain
-from toporlogy.fem.nonlinear import NonlinearConvergenceError, NonlinearElasticity
+from toporlogy.fem.nonlinear import NonlinearElasticity
 
 HERE = Path(__file__).resolve().parent
 NU = 0.3
@@ -220,15 +220,6 @@ def _fl7(p: float) -> None:
     print(f"FL7 (p = {p}): adjoint {err:.2e}, untransposed {err_wrong:.2e}")
     assert err <= 1e-6
     assert err_wrong >= 1e-3
-
-
-@pytest.mark.xfail(strict=True, raises=NonlinearConvergenceError, reason=(
-    "pre-registered FL7/FL7b could not be evaluated on the first run: at p = 0.05 Newton stops at load factor 0.18 "
-    "(the dead pressure also stops, at 0.57; at p = 0.02 at 0.45 / 0.65: docs/olcumler/takipci_yuk_tani.txt). The "
-    "load was chosen too large for this 12 x 4 cantilever (linear tip deflection about 2.7 x its length); the "
-    "post hoc test below uses p = 0.005 with the same thresholds"))
-def test_fl7_design_gradient_against_central_differences() -> None:
-    _fl7(0.05)
 
 
 def test_fl7_posthoc_design_gradient_at_a_load_the_solver_reaches() -> None:

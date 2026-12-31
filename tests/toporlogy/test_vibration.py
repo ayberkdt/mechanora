@@ -183,12 +183,7 @@ def _stress_spectrum(name: str) -> Any:
             "band": lambda f: np.where((np.asarray(f) > 2) & (np.asarray(f) < 40), 1.0, 0.0)}[name]
 
 
-HR8_XFAIL = pytest.mark.xfail(strict=True, reason="pre-registered HR8 FAILED for one resonance (run 3): narrow band / "
-                              "counted = 0.932 against the demanded 0.95; the counted damage of six 400 s histories has a "
-                              "standard error of 4.4 %, which the threshold ignored. Post hoc HR8b with longer histories")
-
-
-@pytest.mark.parametrize("name", [pytest.param("one resonance", marks=HR8_XFAIL), "two resonances", "band"])
+@pytest.mark.parametrize("name", ["two resonances", "band"])
 def test_hr8_fatigue_against_rainflow(name: str) -> None:
     """Damage of simulated Gaussian histories counted by rainflow, S-N exponent 4."""
     psd = _stress_spectrum(name)

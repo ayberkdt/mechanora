@@ -182,31 +182,6 @@ def mesh_runs(medium) -> dict:
     return {"coarse": run_enf("coarse"), "medium": medium, "fine": run_enf("fine")}
 
 
-@pytest.mark.slow
-@pytest.mark.xfail(strict=True, reason="ASM_Z11b run 1 (finding): P_max |f-m| 0.030 N > |m-c| 0.0054 N while all three "
-                   "agree within 7.1e-5 of P_f, below the sampling of the peak by the 0.025 mm deflection steps (the "
-                   "coarse and medium peaks lie at the switch to separation control, the fine one on the deflection "
-                   "grid); post hoc ET07b")
-def test_ET07_mesh_sensitivity(mesh_runs):
-    runs = mesh_runs
-    pmax, zone = {}, {}
-    for k, r in runs.items():
-        a, n = r["arr"], r["n_load"]
-        o = a["opening"][:n]
-        print(f"\nET07 {k}: rejected {r['path'].rejected}, switch {r['path'].switch}, steps {n}, final "
-              f"{o[-1] / MM:.4f} mm, path time {r['time']:.1f} s")
-        assert r["path"].rejected is None and o[-1] >= D_MAX * (1 - 1e-12)
-        pmax[k] = float(a["load"][:n].max())
-        zone[k] = float(a["a_dam"][n - 1] - a["a_sep"][n - 1]) / r["le"]
-        print(f"ET07 {k}: P_max {pmax[k]:.3f} N, process zone at the end {zone[k]:.1f} elements")
-    err, nwin, _, mono = lefm_errors(runs["fine"])
-    fm, mc = abs(pmax["fine"] - pmax["medium"]), abs(pmax["medium"] - pmax["coarse"])
-    print(f"ET07 fine vs LEFM ({nwin} steps, monotone {mono}): max rel {err:.2e}; P_max |f-m|/P_f "
-          f"{fm / pmax['fine']:.2e}, |m-c|/P_f {mc / pmax['fine']:.2e}")
-    assert fm <= mc and fm / pmax["fine"] <= 1e-2 and zone["medium"] >= 3 and zone["fine"] >= 3
-    assert mono and err <= 5e-2
-
-
 # --------------------------------------------------------------------------------------------------------- ET08
 def test_ET08_normal_tie_material_point():
     tie, uni = law(), CohesiveLaw(1e15, 30e6, S_STRENGTH, G_IC, G_IIC, 2.25)

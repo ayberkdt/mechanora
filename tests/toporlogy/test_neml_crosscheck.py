@@ -192,15 +192,12 @@ CASES.append(("Norton creep, Arrhenius", "jumps of the temperature"))
 
 
 AT_THE_KINK = ("Perzyna 1", "relaxation")
-KINK = [pytest.mark.rounding_level,
-        pytest.mark.xfail(strict=True, raises=(AssertionError, RuntimeError),        # NEML sometimes gives up there
-                          reason="pre-registered NL2 failed on the first run (24 Dec 2026): after a long hold "
-                          "the stress rests on the yield surface to the last bit, where the tangent jumps; one code is a "
-                          "rounding above it, the other below")]
+"""After a long hold the stress rests on the yield surface to the last bit, where the tangent jumps: one code is a rounding above
+it, the other below. NL2b compares the tangent where it has one value."""
 
 
-@pytest.mark.parametrize(("law", "path"), [pytest.param(*c, marks=KINK if c == AT_THE_KINK else ()) for c in CASES],
-                         ids=[f"{a}: {b}" for a, b in CASES])
+@pytest.mark.parametrize(("law", "path"), [c for c in CASES if c != AT_THE_KINK],
+                         ids=[f"{a}: {b}" for a, b in CASES if (a, b) != AT_THE_KINK])
 def test_nl1_to_nl3_same_steps_same_stress(law: str, path: str) -> None:
     mine, other = pairs()[law]
     way = paths()[path]

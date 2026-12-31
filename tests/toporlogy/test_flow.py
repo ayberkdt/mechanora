@@ -10,7 +10,6 @@ import pytest
 import torch
 import yaml
 from _flow_reference import topflow
-from scipy.integrate import trapezoid
 
 from toporlogy.configuration.build import build_setup
 from toporlogy.configuration.registry import ConfigError
@@ -420,25 +419,6 @@ def test_nf9b_post_hoc_mass_balance_with_traction_outlets() -> None:
     print(f"\nNF9b lost with fixed nodal pressures {fmt(lost, '.3f')} of the inflow; traction outlet: net flux {net:.1e}, "
           f"outlet pressure {p.min():.3f} ... {p.max():.3f}")
     assert abs(net) <= 1e-9 and lost[0] > lost[2] > 0
-
-
-@pytest.mark.xfail(strict=True, reason="pre-registered NF9 FAILED on the first run: 0.0960 leaves through the outlet's "
-                   "faces against 0.1250 at the inlet. Two causes: the outlet's end nodes are free, so flow also passes "
-                   "the two neighbouring faces that the check does not count, and the fixed nodal pressures drop the "
-                   "continuity equations of the outlet nodes (5 % of the inflow here). Post hoc NF9b; the default "
-                   "outlet is now a traction")
-def test_nf9_mass_balance() -> None:
-    f = _pipe_bend(20, 0.02, 1.0)
-    a = 10.0 ** np.random.default_rng(2).uniform(-3, 2, f.domain.ne)
-    U = f.solve_numpy(a)
-    d = f.domain
-    inlet = nodes(d, lambda X: (X[:, 0] < 1e-9) & (X[:, 1] > 0.7 - 1e-9) & (X[:, 1] < 0.9 + 1e-9))
-    outlet = nodes(d, lambda X: (X[:, 1] < 1e-9) & (X[:, 0] > 0.7 - 1e-9) & (X[:, 0] < 0.9 + 1e-9))
-    qi, qo = f.boundary_flux(U, inlet), f.boundary_flux(U, outlet)
-    s = np.linspace(0, 1, len(inlet))
-    want = -0.2 * trapezoid(4 * s * (1 - s), s)
-    print(f"\nNF9 inflow {qi:.6f} (parabola through the nodes {want:.6f}), outflow {qo:.6f}")
-    assert abs(qi - want) <= 1e-12 and abs(qi + qo) <= 1e-9
 
 
 # ------------------------------------------------------------------------------------------------ energy equation

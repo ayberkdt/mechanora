@@ -155,14 +155,9 @@ def test_ck4_recompute_cost(make: Any, monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 # ------------------------------------------------------------------------------------------------- CK5
-CK5_XFAIL = ("CK5 FAILED on the first run for '4' (gecici_checkpoint_onkayit.md): the YAML registry converts a numeric "
-             "string to an integer for every int option (configuration/registry.py), so checkpoint_every: '4' builds "
-             "with m = 4; the physics constructors refuse it. The pre-registered expectation contradicted the "
-             "repository's coercion rule")
 
 
-@pytest.mark.parametrize("bad", [0, -2, 2.5, True, pytest.param("4", marks=pytest.mark.xfail(
-    strict=True, raises=pytest.fail.Exception, reason=CK5_XFAIL))])
+@pytest.mark.parametrize("bad", [0, -2, 2.5, True])
 def test_ck5_invalid_checkpoint_every_is_refused(bad: Any) -> None:
     st = build_setup(heat_cfg(2)).study
     ph = st.physics

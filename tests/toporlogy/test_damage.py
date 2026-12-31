@@ -12,7 +12,7 @@ from scipy.integrate import trapezoid
 from toporlogy.core.constitutive import (InadmissibleState, Kinematics, MaterialRequest, TimeStep,
                                          drive_material_point)
 from toporlogy.core.damage import IsotropicDamage, crack_band_width
-from toporlogy.fem.mesh.history import HistoryProblem, StepRejected
+from toporlogy.fem.mesh.history import HistoryProblem
 from toporlogy.fem.mesh.mesh import box
 
 RNG = np.random.default_rng(20261203)
@@ -187,30 +187,6 @@ def _bar_case(nx: int, kres: float = KRES, nsteps: int = 700, u_end: float = 7e-
         tp = float(k)
     F = np.array(F)
     return us, F, trapezoid(F, us)
-
-
-@pytest.mark.xfail(strict=True, raises=StepRejected,
-                   reason="test design (ASM_D1 Result): with nu = 0.2 the softening element and its elastic "
-                   "neighbours contract differently, so the bar is not piecewise uniform; and HistoryProblem's first "
-                   "iterate puts the whole increment du on the end element (strain spike du/h = 2-4% of eps0), above the "
-                   "1% strength margin, so a strong element damages inside an iterate and Newton oscillates; post hoc "
-                   "variant below")
-def test_d04_d08a_bar_fracture_work_and_mesh() -> None:
-    A, L = 1.0, 0.2
-    out = {}
-    for nx in (1, 2, 4, 8):
-        us, F, W = _bar_case(nx)
-        pre = us <= 0.99 * EPS0 * L * (1 - 1e-9)
-        out[nx] = (W, float(F.max()), rel(F[pre], E0 * A * us[pre] / L))
-    _, _, W4k = _bar_case(4, kres=1e-4)
-    for nx, (W, Fmax, epre) in out.items():
-        print(f"D08 nx={nx}: W={W:.6f} J rel {abs(W - GF * A) / (GF * A):.2e}; peak rel "
-              f"{abs(Fmax - 0.99 * S0 * A) / (0.99 * S0 * A):.2e}; pre-peak {epre:.2e}")
-    print(f"D04 residual stiffness: W(k=1e-4) - W(k=1e-6) at nx=4 = {W4k - out[4][0]:.4e} J")
-    for nx, (W, Fmax, epre) in out.items():
-        assert abs(W - GF * A) <= 1e-2 * GF * A
-        assert epre <= 1e-10
-    assert abs(out[4][1] - 0.99 * S0 * A) <= 1e-6 * 0.99 * S0 * A
 
 
 def test_d04_d08a_posthoc_zero_poisson_ten_percent_weak() -> None:

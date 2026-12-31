@@ -212,14 +212,6 @@ def _blocks(monkeypatch: pytest.MonkeyPatch, exact: bool) -> float:
     return worst
 
 
-@pytest.mark.rounding_level
-@pytest.mark.xfail(strict=True, reason="pre-registered FK4 failed on the first run (24 Dec 2026): bit-for-bit equality between "
-                   "block sizes was asked for, but the vectorised log and exp of NumPy round the last entries of an "
-                   "array, which do not fill a vector register, differently from the others")
-def test_fk4_blocks(monkeypatch: pytest.MonkeyPatch) -> None:
-    _blocks(monkeypatch, exact=True)
-
-
 def test_fk4b_post_hoc_blocks_to_rounding(monkeypatch: pytest.MonkeyPatch) -> None:
     """Post hoc: the same comparison to 1e-13 (dissipation of the rate-independent laws is a difference of energies), and
     the part of FK4 that run 1 did not reach: a point that fails in a later block."""

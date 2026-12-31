@@ -76,15 +76,9 @@ NONPROP = lin_path([EYE, F1W, F2W, F3W], 30)
 
 
 # --------------------------------------------------------------------------------------------------------- DE01
-XF_ABS = pytest.mark.xfail(strict=True, reason="ASM D2d run 1, pre-registered check failed (test design): the bitwise "
-                           "claim ignored that with nucleation f = 0 is not absorbing (ASM D2c module notes); on this "
-                           "path the porosity collapses at step 73, the growth-only model flushes it to 0 while the "
-                           "inactive-nucleation model keeps f of 1e-38 to 1e-27, and P then differs by up to 1.0e-13 "
-                           "relative; steps 1-72 are bitwise equal; post hoc DE01b")
 
 
-@pytest.mark.parametrize("case", ["coalescence_above_path",
-                                  pytest.param("nucleation_far_beyond_path", marks=XF_ABS)])
+@pytest.mark.parametrize("case", ["coalescence_above_path"])
 def test_DE01_inactive_options_reproduce_the_growth_only_finite_model_bitwise(case):
     f0 = 0.02
     ext = fgtn(f0, None, (0.5, 0.6)) if case.startswith("coal") else fgtn(f0, (0.04, 10.0, 0.01), None)

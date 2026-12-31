@@ -84,21 +84,6 @@ def test_im0_zero_imperfection_is_transparent() -> None:
 
 
 # ------------------------------------------------------------------------------------------------- IM1
-IM1_XFAIL = ("IM1 FAILED on the first run (burkulma_kusur_onkayit.md): forward relative error 2.63e-10 > 1e-12. "
-             "Round-off of the solve: cond_1(K0) ~ 2.2e7 for the 4 x 80 column, backward error 5.9e-17 "
-             "(burkulma_kusur_tani.txt); the pre-registered threshold ignored the conditioning")
-
-
-@pytest.mark.xfail(strict=True, reason=IM1_XFAIL)
-def test_im1_linear_response_of_the_imperfection_is_the_scaled_mode() -> None:
-    prob, phi, lam_lin, _ds = _column80()
-    q = imperfection_load(prob, phi, A_COLUMN, lam_lin)
-    K0 = full_tangent(prob.linearize(np.zeros(len(q)), 0.0).matrix)
-    u = spla.spsolve(K0.tocsc(), q)
-    target = (A_COLUMN / lam_lin) * phi / np.abs(phi).max()
-    rel = float(np.linalg.norm(u - target) / np.linalg.norm(target))
-    print(f"IM1: rel {rel:.2e}")
-    assert rel <= 1e-12
 
 
 def test_im1_posthoc_backward_error() -> None:

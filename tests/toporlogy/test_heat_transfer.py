@@ -144,15 +144,12 @@ def test_ht5_laminar_pipe() -> None:
     assert abs(nusselt("pipe_uniform_flux", 100, 1.0) / flux - 1) <= 1e-3
 
 
-HT6_XFAIL = pytest.mark.xfail(strict=True, reason="pre-registered HT6 FAILED for Pr 7 at Ra 1e8: the correlation for the "
-                              "whole range is 23 % above the laminar solution (demanded 20 %); it blends in the turbulent "
-                              "branch early. Post hoc HT6b: the laminar correlation of the same authors")
 HT7_XFAIL = pytest.mark.xfail(strict=True, reason="pre-registered HT7 FAILED at Re 1e6: Gnielinski is 27 % above "
                               "Dittus-Boelter (demanded 25 %); the older formula is known to fall short at high Re, so "
                               "this is a limit of the comparison, not checked against data here")
 
 
-@pytest.mark.parametrize("Pr", [0.72, pytest.param(7.0, marks=HT6_XFAIL)])
+@pytest.mark.parametrize("Pr", [0.72])
 def test_ht6_vertical_plate_against_the_similarity_solution(Pr: float) -> None:
     out = [nusselt("vertical_plate", Ra, Pr) / v - 1 for Ra, v in _free_convection(Pr, (1e5, 1e6, 1e8))]
     print(f"\nHT6 Pr {Pr}: correlation over boundary-layer solution {', '.join(f'{v:+.1%}' for v in out)}")

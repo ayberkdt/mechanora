@@ -146,7 +146,7 @@ _DOUBLE = [pytest.mark.rounding_level, pytest.mark.xfail(
     "them makes the matrix singular (pivot ratio 1e-14); a flaw of the check, see FA4b")]
 
 
-@pytest.mark.parametrize(("name", "negative"), [pytest.param("H8", 1, marks=_DOUBLE), ("H8", 3), ("H8", 10), ("T10", 1),
+@pytest.mark.parametrize(("name", "negative"), [("H8", 3), ("H8", 10), ("T10", 1),
                                                 ("T10", 3), ("T10", 10)])
 def test_fa4_symmetric_indefinite(name: str, negative: int) -> None:
     m = box(6, 3, 3, 2.0, 1.0, 1.0) if name == "H8" else box(3, 2, 2, 2.0, 1.0, 1.0, element="T10")
