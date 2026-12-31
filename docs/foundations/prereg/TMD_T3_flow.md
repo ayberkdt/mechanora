@@ -84,3 +84,15 @@ now (`Flow(stabilisation=24)`). With it the registered NF1 holds: velocity 2.95e
 2.54e-2, 6.98e-3, 1.82e-3 (1.86, 1.94) at ρ = 100, pressure drop 9.8e-4 and 1.3e-3. NF1c measures the same for 12, 24 and 48, and that
 the checkerboard of the pressure is held like 48/s pressure masses over μ (a smooth pressure by at most one). The published
 objectives (NF6) are reproduced with s = 12, as in that code; NF5 (scikit-fem) and all others run with the default.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_flow.py::test_nf1_poiseuille[0.0]` | method fixed | itself |
+| `test_flow.py::test_nf1_poiseuille[100.0]` | method fixed | itself |
+| `test_flow.py::test_nf9_mass_balance` | check corrected | `test_flow.py::test_nf9b_post_hoc_mass_balance_with_traction_outlets` |
+<!-- /vv_kapanan -->

@@ -54,3 +54,13 @@ Run: `python -m pytest tests/toporlogy/test_history_fem.py -q -p no:randomly`. F
   does not apply. Strict xfail with these values; ledger `ledger_additions/H_history.json`.
 * H2b (**post hoc**, added after H2 failed): lateral DOFs held everywhere → uniaxial strain in both cells; reference
   material points with zero lateral strain and σ_xx = F: PASS (rel 1e-8).
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_history_fem.py::test_h2_series_bar_two_materials` | check corrected | `test_history_fem.py::test_h2b_series_bar_lateral_dofs_held_posthoc` |
+<!-- /vv_kapanan -->

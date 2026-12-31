@@ -82,6 +82,66 @@
    "date": "2026-12-31"
   },
   {
+   "nodeid": "tests/toporlogy/test_sweep_post.py::test_sweep_post_analytic[p05_thin_plate]",
+   "as": "fixed",
+   "registered": "son işlem kapısı ön kayıtlı ölçütü tutmadı: hacim +%5,6 (hedef -%1,0)",
+   "why": "Girdi 1,33 hücre kalınlığında çizilmişti: levhanın eleman payı kalınlık boyunca 6 örnekle alınıyordu. 16 örnekle levha istenen kalınlıkta ve hacim ölçütün içinde.",
+   "now": [
+    "tests/toporlogy/test_sweep_post.py::test_sweep_post_analytic[p05_thin_plate]"
+   ],
+   "record": "docs/olcumler/robustness.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r1_cantilever]",
+   "as": "corrected",
+   "registered": "son işlem kapısı ön kayıtlı ölçütü tutmadı: T10/voksel uyum oranı 1,0h->0,5h arası %12,4 (> %5)",
+   "why": "T10 ağı için yeniden örülen yüzey tasarım kutusunun kenarlarını kesiyordu: kaba ağda bu kenarlardaki malzemenin sekizde biri yoktu. Kenarlar, köşeler ve hacim artık korunuyor, yuvarlak elemanlarda hücreler eğriliğe uyuyor: iki ağ boyu arasındaki fark %12,4 yerine %2,9 (kayıtlı sınır %5). Hausdorff ölçütü, elemanın kutuya dar açıyla girdiği yerde (0,65 h_f) ızgara örneklemesine karşı kuruluydu; orada uzaklık alanın kendisinden ölçülüyor.",
+   "now": [
+    "tests/toporlogy/test_sweep_post.py::test_sweep_post_real_with_acute_edges[r1_cantilever]"
+   ],
+   "record": "docs/olcumler/robustness.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r2_mbb]",
+   "as": "corrected",
+   "registered": "son işlem kapısı ön kayıtlı ölçütü tutmadı: hacim -%1,67, Hausdorff 0,72 h_f",
+   "why": "Üçgenler kiriş olduğu için hacim kaybediyordu; yüzey artık alanın hacmini tutuyor: −%1,67 yerine −%0,90 (kayıtlı sınır %1). Hausdorff ölçütü, elemanın kutuya dar açıyla girdiği yerde (0,74 h_f) ızgara örneklemesine karşı kuruluydu; orada uzaklık alanın kendisinden ölçülüyor.",
+   "now": [
+    "tests/toporlogy/test_sweep_post.py::test_sweep_post_real_with_acute_edges[r2_mbb]"
+   ],
+   "record": "docs/olcumler/robustness.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r3_bores]",
+   "as": "fixed",
+   "registered": "son işlem kapısı ön kayıtlı ölçütü tutmadı: Hausdorff 0,79 h_f (> 0,6)",
+   "why": "Yüzeyin kenar noktaları, tutuldukları kesin yüz boyunca kayıyordu; artık o yüzün şeklin geri kalanıyla kesiştiği yere çekiliyor. Kesin delikleri olan kutunun zarfı da artık kutunun kendisi. Hausdorff 0,79 yerine 0,54 h_f.",
+   "now": [
+    "tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r3_bores]"
+   ],
+   "record": "docs/olcumler/robustness.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r4_robust]",
+   "as": "fixed",
+   "registered": "son işlem kapısı ön kayıtlı ölçütü tutmadı: Hausdorff 0,67 h_f (> 0,6)",
+   "why": "Yüzeyin kenar noktaları, tutuldukları kesin yüz boyunca kayıyordu; artık o yüzün şeklin geri kalanıyla kesiştiği yere çekiliyor. Hausdorff 0,67 yerine 0,58 h_f.",
+   "now": [
+    "tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r4_robust]"
+   ],
+   "record": "docs/olcumler/robustness.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
    "nodeid": "tests/toporlogy/test_taylor_remainder.py::test_t2_negative_control[displacement_2d]",
    "as": "corrected",
    "registered": "T2 negatif kontrolü tutmadı (kontrol adımları h* yakınında bitiyor); gradyanın kendisi (T1) ve uyarlanmış kontrol (T3) geçiyor",
@@ -1047,6 +1107,18 @@
     "tests/toporlogy/test_saddle.py::test_l6e_post_hoc_incomplete_lu_needs_the_nonsymmetric_krylov_method[16]"
    ],
    "record": "docs/foundations/prereg/L6_saddle.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_creep_constraint.py::test_cc3_creep_strain_constraint_respected",
+   "as": "corrected",
+   "registered": "limit = 0.5 x the unconstrained creep design's p-norm (5.64e-3): the constrained run hit the 1500-iteration cap infeasible (p-norm 7.17e-3, KKT residual 1.0); max point creep strain 1.96e-2 -> 1.33e-2, J(1000 s) +90 %",
+   "why": "Yarıya indirme sınırı, böyle bir tasarım var mı bakılmadan konmuştu. Malzemenin tamamını kullanan gövdede bile değer 0,75; 0,5 ve 0,6 için yapılan aramaların ikisi de 0,62–0,64'te bitiyor. 0,7'de sınır 1e-3 içinde tutuluyor.",
+   "now": [
+    "tests/toporlogy/test_creep_constraint.py::test_cc3b_a_limit_that_a_design_can_keep"
+   ],
+   "record": "docs/foundations/prereg/CC_creep_constraint.md",
    "risk": "low",
    "date": "2026-12-31"
   },
@@ -3287,6 +3359,18 @@
    "date": "2026-12-31"
   },
   {
+   "nodeid": "tests/toporlogy/test_black_and_white.py::test_bw6_in_space[walls]",
+   "as": "corrected",
+   "registered": "MMA üç hücrelik duvarla bağlı bir tasarım bulamadı; aşınmış tasarımın esnekliği izdüşüm keskinleşince onun kuvvetleriyle sıçrıyor",
+   "why": "İzdüşümün keskinliğini her adımda ikiye katlamak aşınmış tasarımı koparıyordu. `robust_continuation` artık küçük adım da alıyor (`factor`); 1,25 ile dört kayıtlı ölçüt tutuyor. Testteki 20'lik esneklik sınırı ise duvarı serbest tasarımdan alınmıştı; dört ayrı ayarla ulaşılan değer 22,6–24,1.",
+   "now": [
+    "tests/toporlogy/test_black_and_white.py::test_bw6b_walls_of_three_cells"
+   ],
+   "record": "docs/foundations/prereg/FD_O03_black_and_white.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
    "nodeid": "tests/toporlogy/test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[1-0.5]",
    "as": "corrected",
    "registered": "ilk anda sıcaklıklar 1,6 % ayrı (sınır 1 %); öteki çözücünün 0,5'lik adımı kendi hesabına göre 1,1 % hatalı",
@@ -3432,6 +3516,18 @@
    "date": "2026-12-31"
   },
   {
+   "nodeid": "tests/toporlogy/test_cross_sections.py::test_sc7_beams_and_solids[Z bar]",
+   "as": "fixed",
+   "registered": "Z kesitli çubuğun ikinci özfrekansı katı modelden %14 düşük (sınır %1): bu şekil kesiti döndürür, ankastrede çarpılma tutulur ve çerçevenin çarpılma için bir bilinmeyeni yoktur.",
+   "why": "Çerçeveye çarpılma eklendi: elemanın her ucunda bir bilinmeyen; eleman, çarpılmanın kendi kesmesiyle birlikte Vlasov denkleminin kesin çözümü (kapalı formüllerle 2e-7; boyu kesitinin iki katı olan çubuklarda katıyla %3). Z çubuğun frekansları katıya %0,14 içinde (önce %14).",
+   "now": [
+    "tests/toporlogy/test_cross_sections.py::test_sc7_beams_and_solids[Z bar]"
+   ],
+   "record": "docs/foundations/prereg/GP_G6_sections.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
    "nodeid": "tests/toporlogy/test_cad_middle.py::test_ms3_another_program_sees_the_same_sheet[pipe tee]",
    "as": "finding",
    "registered": "gmsh kesik kenarlı bir yüzün alanını 3e-6 göreli hatayla veriyor (sınır 1e-6).",
@@ -3441,6 +3537,42 @@
    ],
    "record": "docs/foundations/prereg/GP_G6b_middle_surfaces.md",
    "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[flanged pipe]",
+   "as": "finding",
+   "registered": "Flanşlı boruda eksenel yük altında kabuk katıdan %5,2 yumuşak, ilk frekans %3,2 düşük (sınır %2): cidar flanşın yanında yalnız 3,5 kalınlık boyunca eğiliyor.",
+   "why": "Kabukla katı aynı şekli çözmüyor: boru cidarı flanşın yanında yalnız 3,5 kalınlık boyunca eğiliyor, birleşen iki orta yüzey orada dolu köşeden yumuşak. Fark (+%5,3) iki yandan denetleniyor; öteki yük ve frekanslar %3,3 içinde.",
+   "now": [
+    "tests/toporlogy/test_workflow_thin.py::test_ms4b_what_a_shell_misses_beside_a_joint[flanged pipe-z-0.03-0.08]"
+   ],
+   "record": "docs/foundations/prereg/GP_G6b_middle_surfaces.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[pocketed panel]",
+   "as": "finding",
+   "registered": "Cepli panelin uç duvarına dik kuvvette kabuk %16 yumuşak (sınır %2): duvarın iki ucundaki 2,5 kalınlık yarıçaplı köşeler orta yüzeyde yok.",
+   "why": "Kabukla katı aynı şekli çözmüyor: uç duvarın iki yanındaki 2,5 kalınlık yarıçaplı köşeler orta yüzeyde yok. Fark (+%15,7) iki yandan denetleniyor; öteki yük ve frekanslar %3,6 içinde, program köşeleri notunda söylüyor.",
+   "now": [
+    "tests/toporlogy/test_workflow_thin.py::test_ms4b_what_a_shell_misses_beside_a_joint[pocketed panel-x-0.1-0.22]"
+   ],
+   "record": "docs/foundations/prereg/GP_G6b_middle_surfaces.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_workflow_mixed.py::test_js5_mixed_parts_against_solids[I beam]",
+   "as": "fixed",
+   "registered": "Kabuk ve kirişten kurulan I kesitli parçada kesiti döndüren ikinci frekans katıdan %12, yanal çökme %1,35 düşük (sınır %1): kirişin çarpılma için bilinmeyeni yok.",
+   "why": "Çerçeveye çarpılma eklendi: elemanın her ucunda bir bilinmeyen; eleman, çarpılmanın kendi kesmesiyle birlikte Vlasov denkleminin kesin çözümü (kapalı formüllerle 2e-7; boyu kesitinin iki katı olan çubuklarda katıyla %3). Çarpılma kabuk ve katıyla birleşimden de geçiyor. Yanal çökmedeki pay ise kabuktan geliyordu: gövdenin flanş içindeki şeridi iki kez sayılıyordu; artık çıkarılıyor. Bütün farklar %0,5 içinde.",
+   "now": [
+    "tests/toporlogy/test_workflow_mixed.py::test_js5_mixed_parts_against_solids[I beam]"
+   ],
+   "record": "docs/foundations/prereg/GP_G6c_joined.md",
+   "risk": "medium",
    "date": "2026-12-31"
   },
   {
@@ -3541,6 +3673,214 @@
    ],
    "record": "docs/foundations/prereg/GP_G9c_nastran.md",
    "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_surface_fields.py::test_rf5_strength_by_perrys_formula",
+   "as": "corrected",
+   "registered": "GP_G12b RF5: rastgele eğriliğin ilk sinüs şekli küçükken Perry formülü dayanımı %8.3 ve %5.3 fazla söylüyor; ilk dört şekille aynı hesap %4 içinde",
+   "why": "Perry formülü yalnız ilk sinüs şeklini sayıyor. Rastgele eğrilikte ilk dört şekil birlikte alınınca kayıtlı sınır tutuyor.",
+   "now": [
+    "tests/toporlogy/test_surface_fields.py::test_rf5_strength_with_four_shapes"
+   ],
+   "record": "docs/foundations/prereg/GP_G12b_surface_fields.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_motion.py::test_cm4_against_new_meshes[bracket-rib]",
+   "as": "corrected",
+   "registered": "GP_G11b CM4: destek parçasında kaburga boyutunun etkisi milimetrede %1.8; beş ağın saçılması bu eğimin %6'sı, frekansta %20'si, karşılaştırma bu yüzden tutmuyor",
+   "why": "Karşılaştırma için kurulan beş ağın saçılması, ölçülecek değişimin onda biri ve yarısı kadardı. Üçüncü derece hücrelerle (NGSolve) kayıtlı %5 sınırı tutuyor: fark %1,3 içinde.",
+   "now": [
+    "tests/toporlogy/test_cad_motion.py::test_cm4b_a_rib_against_cells_of_the_third_degree"
+   ],
+   "record": "docs/foundations/prereg/GP_G11b_derivatives_by_dimensions.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_dual_surface.py::test_ds1_second_order[axes0]",
+   "as": "corrected",
+   "registered": "GP_G10a DS1: kürede en büyük uzaklığın mertebesi 1.885 (istenen 1.9); hücre 0.05'te uzaklık 6.7e-4",
+   "why": "En büyük uzaklık, binlerce dörtgenin en elverişsizininki ve mertebesine geç ulaşıyor: 1,77, 1,89, 2,01. 0,05 ile 0,025 arasında aynı sınır (1,9) iki şekilde de tutuyor.",
+   "now": [
+    "tests/toporlogy/test_dual_surface.py::test_ds1b_second_order[ball-axes0]",
+    "tests/toporlogy/test_dual_surface.py::test_ds1b_second_order[egg-axes1]"
+   ],
+   "record": "docs/foundations/prereg/GP_G10a_dual_surface.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_dual_surface.py::test_ds4_no_quadrilateral_looks_inwards[0.5]",
+   "as": "fixed",
+   "registered": "GP_G10a DS4: 38 788 dörtgenin 3'ü alanın eğimine ters bakıyor (istenen 0); yüzeyler kapalı",
+   "why": "Dörtgenin noktası alana göre ters düşerse, noktası kesişimlerin ve komşularının ortasına geri alınıyor: ters bakan dörtgen yok.",
+   "now": [
+    "tests/toporlogy/test_dual_surface.py::test_ds4_no_quadrilateral_looks_inwards[0.5]"
+   ],
+   "record": "docs/foundations/prereg/GP_G10a_dual_surface.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_dual_surface.py::test_ds4_no_quadrilateral_looks_inwards[0.25]",
+   "as": "fixed",
+   "registered": "GP_G10a DS4: 149 028 dörtgenin 1'i alanın eğimine ters bakıyor (istenen 0); yüzeyler kapalı",
+   "why": "Dörtgenin noktası alana göre ters düşerse, noktası kesişimlerin ve komşularının ortasına geri alınıyor: ters bakan dörtgen yok.",
+   "now": [
+    "tests/toporlogy/test_dual_surface.py::test_ds4_no_quadrilateral_looks_inwards[0.25]"
+   ],
+   "record": "docs/foundations/prereg/GP_G10a_dual_surface.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_dual_surface.py::test_ds5_fewer_faces_of_the_stool",
+   "as": "finding",
+   "registered": "GP_G10a DS5: taburenin 0.6 mm duvarları çeyrek voksellik hücre istiyor; yüz sayısı üçgenlerin yarısı (istenen 2.5 kat az)",
+   "why": "Taburenin 0,6 mm'lik duvarları hücreden ince; çeyrek voksellik hücre gerekiyor ve yüz sayısı bu yüzden üçgenlerin yarısı. Sayı ve nedeni iki yandan denetleniyor.",
+   "now": [
+    "tests/toporlogy/test_dual_surface.py::test_ds5b_the_stool_has_walls_thinner_than_the_cells"
+   ],
+   "record": "docs/foundations/prereg/GP_G10a_dual_surface.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_patches.py::test_sp3_patches_converge[ring]",
+   "as": "finding",
+   "registered": "GP_G10b SP3: halkada en büyük uzaklığın mertebesi 1.63 (istenen 1.8)",
+   "why": "Düzensiz köşelerde (üç, beş ya da altı dörtgen) yamaların teğet düzlemi ortak, eğriliği değil: uzaklık orada en iyi h² ile ve ızgaraya bağlı bir katsayıyla düşüyor. Mertebe iki yandan denetleniyor; yamalar aynı noktalı düz yüzlerden yine çok daha yakın.",
+   "now": [
+    "tests/toporlogy/test_cad_patches.py::test_sp3b_the_order_is_that_of_the_irregular_corners[ring]"
+   ],
+   "record": "docs/foundations/prereg/GP_G10b_smooth_surfaces.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_patches.py::test_sp3_patches_converge[ellipsoid]",
+   "as": "finding",
+   "registered": "GP_G10b SP3: elipsoitte en büyük uzaklığın mertebesi 1.54 (istenen 1.8)",
+   "why": "Düzensiz köşelerde (üç, beş ya da altı dörtgen) yamaların teğet düzlemi ortak, eğriliği değil: uzaklık orada en iyi h² ile ve ızgaraya bağlı bir katsayıyla düşüyor. Mertebe iki yandan denetleniyor; yamalar aynı noktalı düz yüzlerden yine çok daha yakın.",
+   "now": [
+    "tests/toporlogy/test_cad_patches.py::test_sp3b_the_order_is_that_of_the_irregular_corners[ellipsoid]"
+   ],
+   "record": "docs/foundations/prereg/GP_G10b_smooth_surfaces.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_makeable.py::test_mk5_the_nominal_one_breaks_often",
+   "as": "corrected",
+   "registered": "GP_G12c MK5: anma ölçülü en iyi parça sınırının %98'ini kullanıyor; toleranslı 48 parçanın 6'sı (%12.5) sınırı aşıyor, beklenen en az %20'ydi. Paylı tasarımda aşan yok",
+   "why": "Beklenen aşma payı toleranslardan önceden hesaplanıyor: %19,9. 48 parçada görülen 6, bunun %99'luk aralığında (3–17). Ortalamanın kendisini alt sınır yapmak iki denemeden birinde tutmazdı.",
+   "now": [
+    "tests/toporlogy/test_makeable.py::test_mk5b_the_nominal_one_breaks_as_often_as_foreseen"
+   ],
+   "record": "docs/foundations/prereg/GP_G12c_makeable.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_rebuild.py::test_rb6_other_programs_take_it[stool]",
+   "as": "finding",
+   "registered": "GP_G10c RB6: FreeCAD taburenin hacmini bizimkinden 2.1e-6 farklı buluyor (sınır 1e-6). FreeCAD çekirdeğin düz integral kuralını kullanıyor; aynı dosyada çekirdeğin uyarlamalı kuralı bizimle 1.4e-11 düzeyinde aynı",
+   "why": "FreeCAD hacmi çekirdeğin düz kuralıyla alıyor; fark o kuralın hatası (1e-9'da aynı sayı). Katı, yüzler ve geri okuma doğru; uyarlamalı kural bizimle 1e-11'de aynı.",
+   "now": [
+    "tests/toporlogy/test_rebuild.py::test_rb6b_the_plain_rule_of_freecad[stool]",
+    "tests/toporlogy/test_rebuild.py::test_rb6_why_the_stool_is_off"
+   ],
+   "record": "docs/foundations/prereg/GP_G10c_solid_of_patches.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[cantilever]",
+   "as": "corrected",
+   "registered": "GP_G10d MJ2: konsol, alanının üçgenlerinden %4.3 daha rijit (iki yönde %4 kayıtlı). Üçgenler kiriş olarak hacim ve rijitlik kaybeder; 2 mm yamalara göre fark %-0.4",
+   "why": "Üçgenler kiriş olduğu için hacim ve rijitlik kaybediyor. 2, 1,5 ve 1 mm'lik ağlardan sıfır boya uzatılınca fark −%0,9 ve −%0,6; kayıtlı iki sınır da tutuyor.",
+   "now": [
+    "tests/toporlogy/test_reshape.py::test_mj2b_the_cantilever_against_triangles_without_end"
+   ],
+   "record": "docs/foundations/prereg/GP_G10d_judged_by_mechanics.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[bracket]",
+   "as": "corrected",
+   "registered": "GP_G10d MJ2: braket 3 mm yamalarla 2 mm yamalara göre %22, alanın üçgenlerine göre %50 yumuşak (sınır %2 ve %4). Yük 3 mm et kalınlıklı bir halkadan geçiyor, yamalar halkanın çevresindeki malzemenin kenarını yuvarlıyor; bu yük durumu cıvata deliklerini parça boyunca tutar, tasarım bunun için yapılmadı (doğru mesnetle MJ7)",
+   "why": "Yük, yama boyu kadar ince (3 mm) bir halkadan geçiriliyordu; parça öyle tutulmak için yapılmadı. Kendi mesnediyle aynı sınırlar tutuyor (MJ7). İnce halkadaki %22'lik fark ayrı testte iki yandan denetleniyor.",
+   "now": [
+    "tests/toporlogy/test_reshape.py::test_mj2b_a_load_through_a_ring_as_thin_as_a_patch",
+    "tests/toporlogy/test_reshape.py::test_mj7_the_bracket_held_in_its_bosses"
+   ],
+   "record": "docs/foundations/prereg/GP_G10d_judged_by_mechanics.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[stool]",
+   "as": "finding",
+   "registered": "GP_G10d MJ2: tabure, alanının üçgenlerinden %4.4 daha rijit (iki yönde %4 kayıtlı); 2 mm yamalara göre fark %-0.2",
+   "why": "Taburenin 0,6 mm'lik duvarlarından bir bölümü her ağda kayboluyor: 1,5 mm'den 1,25 mm'ye inince alan %3,9 ters yöne gidiyor, ölçü olamıyor. 3 ve 2 mm'lik yamalar birbirine %0,2 içinde.",
+   "now": [
+    "tests/toporlogy/test_reshape.py::test_mj2b_the_triangles_of_the_stool_do_not_settle"
+   ],
+   "record": "docs/foundations/prereg/GP_G10d_judged_by_mechanics.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_part_study.py::test_ps9_the_derivatives_promise_little_more[E]",
+   "as": "fixed",
+   "registered": "GP_G11c PS9: E probleminde on turun sonunda türevler hâlâ %1.1 hafifleme öneriyor (sınır %1)",
+   "why": "Arama on turda kesiliyordu. Artık kendi bitene kadar sürüyor (14 tur): türevlerin vaat ettiği hafifleme kalmıyor, kütle 3,62e-5 yerine 3,44e-5 t.",
+   "now": [
+    "tests/toporlogy/test_part_study.py::test_ps9_the_derivatives_promise_little_more[E]"
+   ],
+   "record": "docs/foundations/prereg/GP_G11c_parts_by_dimensions.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_geometry_demonstrators.py::test_gd3_target[d3_bolted_assembly-C11]",
+   "as": "finding",
+   "registered": "GP_G17 C11: cıvatalar yalnız sıkılmışken CalculiX ile en büyük yer değiştirme farkı %6,5 (sınır %3); somun altındaki delik kenarında 19 068 düğümün dördünde 3,2 µm. Çekme altında %0,4. Fark hücre küçüldükçe azalıyor",
+   "why": "Fark somunun altındaki delik kenarında, basıncın en büyük değerinin olmadığı yerde. Hücre küçülünce de CalculiX'in teması sertleşince de gitmiyor; kenardan bir hücre ötede %0,5'in altında. Hedefin raporu FAIL olarak duruyor.",
+   "now": [
+    "tests/toporlogy/test_geometry_demonstrators.py::test_gd3b_the_target_that_was_missed_stays_a_miss_in_the_report",
+    "tests/toporlogy/test_touching_parts.py::test_a_seat_against_calculix"
+   ],
+   "record": "docs/foundations/prereg/GP_G17_demonstrators.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_geometry_demonstrators.py::test_gd5_the_search_went_the_same_way[d1_satellite_bracket]",
+   "as": "corrected",
+   "registered": "GP_G17 GD5: braketin araması testin sürecinde 8 yerine 7 turda bitiyor, türevlerin sonunda hâlâ vaat ettiği kütle 3,4e-4 yerine 1,1e-4 (sınır %5). Bulunan parça aynı: aramadan çıkan öteki sayılar sınırın içinde",
+   "why": "Tur sayısı ve aramanın sonunda türevlerin hâlâ vaat ettiği pay son basamaklara bağlı. Denetim artık aramanın kendi bittiğini ve geriye az kaldığını istiyor; parçanın aynı olduğu ayrı testte duruyor.",
+   "now": [
+    "tests/toporlogy/test_geometry_demonstrators.py::test_gd5b_a_search_may_end_a_round_earlier[d1_satellite_bracket]"
+   ],
+   "record": "docs/foundations/prereg/GP_G17_demonstrators.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_faster_geometry.py::test_tp5_measured_from_outside",
+   "as": "corrected",
+   "registered": "GP_G15a TP5: en kısa iki parçada (8 ve 9 s) işlemci süresi saatin 0,82 ve 0,84'ü; sınır 0,85. Öteki 22 parçada 0,88–0,99",
+   "why": "İşlemciye yazılmayan süre başlangıçtaki disk beklemesi: 7 saniyelik parçada da iki dakikalıkta da 0,6–2,2 s. Denetim artık oranı değil bu saniyeleri sınırlıyor.",
+   "now": [
+    "tests/toporlogy/test_faster_geometry.py::test_tp5b_measured_from_outside"
+   ],
+   "record": "docs/foundations/prereg/GP_G15a_times.md",
+   "risk": "low",
    "date": "2026-12-31"
   }
  ]

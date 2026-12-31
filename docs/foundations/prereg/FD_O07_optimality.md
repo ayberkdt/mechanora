@@ -92,3 +92,16 @@ Runs: `docs/olcumler/fd_o07_ilk_kosu.txt`, then the corrections and additions ab
 **Falsifiers.** None spoke.
 
 **State of O07.** The criteria of the plan are met: a scaled residual of 1e-4 on smooth convex problems (four optimizers), problems without a solution are named, and with `kkt_tol` no run stops because its steps are small. Without `kkt_tol` the old criterion is still there; the summary gives the residual in any case.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_optimality.py::test_op1_an_exact_optimum[oc]` | check corrected | `test_optimality.py::test_op1c_what_oc_leaves_of_the_weight` |
+| `test_optimality.py::test_op1_an_exact_optimum[simpl]` | finding | `test_optimality.py::test_op1d_simpl_does_not_finish_here` |
+| `test_optimality.py::test_op8_a_front_with_mma` | method fixed | itself |
+| `test_optimality.py::test_op9_no_unit` | check corrected | `test_optimality.py::test_op9b_no_unit` |
+<!-- /vv_kapanan -->

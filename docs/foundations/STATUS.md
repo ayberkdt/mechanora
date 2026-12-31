@@ -3,6 +3,7 @@
 The thermal, materials and mechanical-design slices of 22 Dec 2026 have their own page:
 [`THERMAL_MATERIALS_DESIGN_STATUS.md`](THERMAL_MATERIALS_DESIGN_STATUS.md). The implementation program of 24 Dec 2026
 is tracked in [`BACKLOG.md`](../advanced_mechanics_materials_research/BACKLOG.md); this page is a snapshot of 3 Dec 2026.
+Every strict xfail named on this page was closed on 31 December 2026; [`vv_kapanan.md`](../vv_kapanan.md) says how and why.
 
 Actual HEAD: `f0840eb`  
 Branch / dirty state: `claude/status-after-gaps-round-1` / dirty  

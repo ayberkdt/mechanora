@@ -90,3 +90,13 @@ residuals at the solver tolerance, with alternating minimisation decreasing the 
 L1 (material point, 1-D profiles, homogeneous FE and a small 2-D path). Not shown: P07–P10 structural benchmarks,
 h/ℓ and ℓ sensitivity of structural problems, monolithic Newton, path following, adaptive steps, P3 extensions.
 V: none.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_phase_field.py::test_PF04_split_identities_tangent_and_compression` | check corrected | `test_phase_field.py::test_PF04b_posthoc_fd_relative_to_full_stress_and_stiffness` |
+<!-- /vv_kapanan -->

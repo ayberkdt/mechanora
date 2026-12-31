@@ -1375,7 +1375,7 @@
     {
      "level": 3,
      "test": "test_workflow_idealize.py",
-     "what": "ranges, 385 answers of 28 held-back parts against prisms and against tubes by harmonics"
+     "what": "ranges, 392 answers of 28 held-back parts against prisms and against tubes by harmonics"
     },
     {
      "level": 5,
@@ -3233,7 +3233,7 @@
    "claims": [
     "a_simpler_model_and_its_range"
    ],
-   "result": "A doubt read off the beam or shell model, against solids on parts and supports that it had never seen. R1-H1 held; R1-H2 held for beams, falsified for shells; R1-H3 held. Against the rule of slenderness it gains for beams and nothing for shells.",
+   "result": "A doubt read off the beam or shell model, against solids on parts and supports that it had never seen. R1-H1 held; R1-H2 and R1-H3 held for beams, falsified for shells. Against the rule of slenderness it gains for beams and nothing for shells.",
    "limits": [
     "Fourteen families of straight parts, no holes, no stresses",
     "The weights are a fit and no theory; estimators with proofs exist for narrower problems"
@@ -3473,7 +3473,7 @@
   "G15": "What was slow was mostly our own and not the kernel's or the mesh program's: the form of a spline face was fitted three times over, points were looked for in every cell with Newton's method, and the facets of a mesh were sorted once for every face of the part, which came to light with a part of 945 faces.",
   "G16": "The matrix shows where only this library speaks for itself: decisions and conventions have no independent evidence, and measurements stand nowhere.",
   "G17": "The demonstrators found more in the library than its tests had: bolts that held a part far outside of their bosses, with all programs in agreement (D7); a study of dimensions that ended before its optimum (D1); a stress smoothed over cells as large as a radius (D1); bearings beside the middle of their journals (D6); a long box whose middle surface came out in pieces (D2); a search that zigzagged where two buckling modes change places (D4); cells that Netgen had folded at small radii (D1).",
-  "R": "Others have closed most of R3: estimators with proofs for goals of linear elasticity came out in December 2025. Of eleven hypotheses four were falsified and a fifth for shells; the two that failed in R6 led to a third that held on ten new frames. The direct way to natural frequencies puts its shift far above the lowest squares of a slender part: a frame of 524 thousand unknowns was stopped after 18 minutes and some nine hundred solutions, and with a shift of its own it takes a minute. The default was not changed for that."
+  "R": "Others have closed most of R3: estimators with proofs for goals of linear elasticity came out in December 2025. Of eleven hypotheses four were falsified and two more for shells; the two that failed in R6 led to a third that held on ten new frames. The direct way to natural frequencies puts its shift far above the lowest squares of a slender part: a frame of 524 thousand unknowns was stopped after 18 minutes and some nine hundred solutions, and with a shift of its own it takes a minute. The default was not changed for that."
  },
  "regression": "30 December 2026, Linux with two cores and 8 GB, the state that this page belongs to. **Fast tests** with every optional program (Python 3.13.18, NumPy 2.5.3, SciPy 1.17.1, torch 2.16, OpenCASCADE 8.0.1, gmsh 5.0.0, NGSolve 6.2.2608, CalculiX 2.21, FreeCAD 1.1.4): 10 520 in 460 files; 10 193 passed, 252 expected failures, 5 passed that are recorded as failures at rounding level, 70 skipped, none failed. Each file ran after the last change of a module that it can reach, but for the last one, which only opens a way where the code had stopped with an error before; the 118 files that solve systems of equations ran again after that too. **Slow tests**: 411; 352 passed, 56 expected failures, 2 skipped, none failed, and one was not run, because it needs more memory than this machine has (`test_f4_4b_third_solved_level_when_memory_allows[T4]`). Three had been stopped for memory or by the clock beside other runs and ran again alone. **The server's job `geometry`** in one process: 443 passed, 4 expected failures, 34 skipped (FreeCAD, which is not installed there). **The oldest supported versions** (Python 3.11.18, NumPy 1.26.4, SciPy 1.12.0, torch 2.2.2; no kernel, no gmsh, no NGSolve), the same fast tests: 9 652 passed, 244 expected failures, 3 passed that are recorded as failures at rounding level, 614 skipped, none failed. This run had first stopped at a test of the digital thread that rested on an order that changes with the version, at tests that were not skipped without gmsh, at one that imported the kernel, at a limit on two bounds of a life that rounding cannot keep, at an element whose check takes 6 GB without PARDISO, and at a fault of the library: a symmetric matrix was refused when an entry had cancelled to zero on one side only. All are repaired. **Not seen**: the server's own runs, Windows, macOS, CUDA."
 }

@@ -84,3 +84,13 @@ First run (`docs/olcumler/fd_t01_ilk_kosu.txt`): 9 of 21 tests failed. Final run
 | TL8, TL9, TL10 | | met |
 
 **Uncertainty of such a value.** The registered measure, smooth against raw stress, showed 1.4 % where 2.7 % were missing and 4 % where 10 % were. A second way of the integral was added: in the last cell the stress is continued from the next ones as if there could be a corner of 90° (a + b r + c r^−0.456). It has no constant that was fitted. For four corners from 60° to 135° and three meshes each, what is missing was 0.2 to 1.9 times the difference between the two ways. It is an estimate, not a bound, and it is too careful in a smooth wall with few cells (6 % with eight cells across, 1 % with sixteen).
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_sections.py::test_tl6_membrane_von_mises_in_the_corner` | finding | `test_sections.py::test_tl6_the_uncertainty_shows_what_is_missing[90]`, `[-90]`, `[60]`, `[135]` |
+<!-- /vv_kapanan -->

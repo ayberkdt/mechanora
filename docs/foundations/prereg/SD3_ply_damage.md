@@ -90,3 +90,13 @@ Added after the runs; everything above is as committed before the first one. Log
 **Faults of the tests.** PD1 asked for 80 % of the widest band, where the option for wide bands begins; it now takes 75 %. PD6 measured the last stresses relative to themselves and made steps so large that all cells of the bar softened together. That is a warning for users too: right after the first damage the steps must be small, or the damage does not find the weakest place. PD12 expected tension in a cooled laminate that is held; the fibres put it into compression, and the check is now against `Laminate.thermal_resultants`. While PD1 was repaired, a combination of a very wide band and a weakened matrix turned up for which the kink band has no stable path; it is refused now.
 
 **Conformance suite (added after the complete suite had found the law missing there, 24 Dec 2026).** `core/conformance.py` knew three-dimensional laws only; a law in plane stress now goes along the in-plane part of the same path, with the same limits. `LaminateDamage` passed every check that applies at the first try: tangent 5.6e-12, energy balance 2.9e-5 with 64 steps and 1.1e-6 with 256, no change of the state inside the elastic domain or after a small step back and forth. Three planted faults (plies claimed isotropic, cracks that close by 1e-6 of their size, symmetrised tangent) are found. Its update has no derivative from equations; `update_derivative` refuses it unless differences are asked for.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_ply_damage.py::test_pd9_five_holes` | finding | `test_ply_damage.py::test_pd9b_five_holes_and_a_band_as_high_as_the_hole` |
+<!-- /vv_kapanan -->

@@ -168,3 +168,16 @@ içermiyordu.
 | Hashin (1980); Tsai & Wu (1971) | ölçütlerin kökeni | okunmadı |
 | Saltelli ve ark. (2010), Jansen (1999) tahmincileri; Rockafellar–Uryasev CVaR; min-θ sınırı | formüller | okunmadı, standart biçimden yazıldı; analitik karşılaştırma ve testle doğrulandı |
 | CLT formülleri | Q̄, ABD | ders kitabı biçimi, kaynak okunmadı; iki bağımsız yolla doğrulandı |
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_uq.py::test_u10c_robust_design_beats_the_nominal_one_on_held_out_scenarios` | bulgu | `test_uq.py::test_u10d_a_robust_run_starts_from_the_nominal_design_too` |
+| `test_pareto.py::test_p4c_epsilon_constraint_reaches_the_weighted_point` | bulgu | `test_pareto.py::test_p4d_a_front_from_one_good_design` |
+| `test_rom.py::test_r5b_compliance_gap_equals_the_energy_error` | denetim düzeltildi | `test_rom.py::test_post_hoc_r5_identity_to_rounding_of_the_compliance` |
+| `test_rom.py::test_r6_a_basis_for_one_load_fails_on_another` | denetim düzeltildi | `test_rom.py::test_r6_the_bound_flags_the_untrained_load` |
+<!-- /vv_kapanan -->

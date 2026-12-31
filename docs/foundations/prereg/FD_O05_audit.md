@@ -74,3 +74,13 @@ Runs: `docs/olcumler/fd_o05_ilk_kosu.txt`. No limit was changed.
 **Falsifiers.** None spoke.
 
 **State of O05.** The criteria of the plan are met: every response is calculated anew for the returned design and on its part, errors stand beside the values, derivatives are tested, rivals had the same cost, and a stored value counts for nothing. NOT VERIFIED: any measurement on a designed part.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_audit_of_a_design.py::test_ma3_beside_the_stiffest_bracket` | finding | `test_audit_of_a_design.py::test_ma3b_beside_the_stiffest_bracket` |
+<!-- /vv_kapanan -->

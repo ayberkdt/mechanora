@@ -65,3 +65,16 @@ Runs: `docs/olcumler/fd_l03a_ilk_kosu.txt` (all, one after the other). First run
 | HC7 | as said | met after the correction of the test |
 | HC8 | −7.5, −1.1, +0.3 %; −11.2 % | met for three; missed |
 | HC9 | cells 0.04 %, length 0.7 % | met |
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_ply_damage_compression.py::test_hc3_twice_the_length` | check corrected | `test_ply_damage_compression.py::test_hc9_strips_between_grips` |
+| `test_ply_damage_compression.py::test_hc5_the_laminate_without_a_hole` | finding | `test_ply_damage_compression.py::test_hc5b_the_laminate_without_a_hole_is_stronger_than_its_plies_say` |
+| `test_ply_damage_compression.py::test_hc6_four_holes[25.4]` | finding | `test_ply_damage_compression.py::test_hc6b_with_the_energy_of_the_plies_the_largest_hole_is_too_strong` |
+| `test_ply_damage_compression.py::test_hc8_four_holes_with_the_energy_of_slit_tests[6.4]` | finding | `test_ply_damage_compression.py::test_hc8b_with_the_energy_of_slit_tests_one_hole_is_too_weak` |
+<!-- /vv_kapanan -->

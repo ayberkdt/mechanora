@@ -44,3 +44,14 @@ Added after the runs; everything above is as committed before the first one. Log
 at fault, not the condition. The registered check stays as it is.
 
 **LI4b (post hoc).** Twelve random designs with cells down to 1e-6, solid where they are held and loaded, go through four steps of load, release and reversal at 4e6, where the end deflects by 1 % of the length. This is the case that matters for the optimisation, and there the former condition refused one design in six.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_local_iterations.py::test_li4_beams_with_nearly_empty_cells[T6-PhysicalJ2]` | check corrected | `test_local_iterations.py::test_li4b_random_designs_at_a_load_they_carry[PhysicalJ2]` |
+| `test_local_iterations.py::test_li4_beams_with_nearly_empty_cells[T6-Chaboche]` | check corrected | `test_local_iterations.py::test_li4b_random_designs_at_a_load_they_carry[Chaboche]` |
+<!-- /vv_kapanan -->

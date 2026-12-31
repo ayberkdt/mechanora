@@ -505,3 +505,13 @@ listelerden çıktı (artık destekli; yerlerine AC1–AC6).
 Koşular (`PYTHONPATH=src`, `TMP` / `--basetemp` `.claude/tmp-toporlogy/meshcomb` altında, `-p no:randomly`):
 `test_mesh_yaml_comb test_shell_yaml_comb test_mesh_yaml test_mesh_yaml_ext test_shell_yaml test_shell_yaml_ext test_mesh_topology test_shell_study test_shell test_bc test_registry_features test_api_surface test_catalog test_catalog_ledger test_units test_research_examples test_cli test_architecture` → 364 passed, 1 skipped, 4 xfailed (2 dk 10 s; atlanan: gmsh yok, `test_registry_features.py:497`; xfail'ler önceden var olan AY2, SX1 dikdörtgen, KB3, U8). `pytest -m baseline` → 8 passed (1 dk 56 s), bağıl fark 0,00e+00. ruff (değişen dosyalar) ve mypy (`mesh_build.py`, `constrained.py`, iki yeni test dosyası) temiz; mypy'nin
 `test_vtu.py`'deki (içe aktarılan) ve `test_mesh_yaml.py`'deki (satır 68 ve 118, bu işte değişmeyen satırlar) hataları bu işle gelmedi.
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_mesh_yaml.py::test_ay2_unperturbed_mesh_equals_grid_yaml` | denetim düzeltildi | `test_mesh_yaml.py::test_ay2_posthoc_differences_are_within_the_solve_roundoff_bound` |
+<!-- /vv_kapanan -->

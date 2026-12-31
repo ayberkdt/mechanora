@@ -42,3 +42,13 @@ Run: `python -m pytest tests/toporlogy/test_viscoelastic_robust.py -q -p no:rand
 
 The explanation above that the step-size stop causes the objective gap is refuted by `prereg/KS_kkt_stop.md`: with
 KKT-stopped runs (residual ≤ 1e-4) the same gaps remain; the runs end at different stationary points.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_viscoelastic_robust.py::test_vr1_minmax_worst_case_not_worse` | finding | `test_viscoelastic_robust.py::test_vr1b_minmax_from_the_best_single_design` |
+<!-- /vv_kapanan -->

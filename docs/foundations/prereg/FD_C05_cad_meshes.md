@@ -69,3 +69,14 @@ First run (`docs/olcumler/fd_c05_ilk_kosu.txt`, gmsh 5.0.0): 24 of 28 passed. (T
 **Time.** A bracket with fifteen faces: 0.3 s for its list of faces, 2 s for 4000 T10 cells with reading; the example with one refinement 25 s in all.
 
 **State.** What the plan asks for is there: a gmsh adapter, sizes from place to place, faces and bodies with names that are not lost, curved cells, thin walls that are kept or refused and named, bad meshes that are refused. Without gmsh the solids of the library keep cells of one size. All STEP files of the tests were written by the kernel that reads them; a file of another CAD program was not available here (NOT VERIFIED).
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_cad_meshes.py::test_cm2_straight_cells[octant]` | check corrected | `test_cad_meshes.py::test_cm1_volumes_and_areas[octant]` |
+| `test_cad_meshes.py::test_cm8_a_hollow_sphere[2.0-limits0]` | check corrected | `test_cad_meshes.py::test_cm8_a_hollow_sphere` |
+<!-- /vv_kapanan -->

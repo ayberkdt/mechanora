@@ -8,7 +8,8 @@
 * the ledger lists exactly the skip sites in the test sources (``pytest.skip``, ``importorskip``, ``skipif``);
 * a record leaves the ledger only for ``docs/vv_kapanan.json``, with what had been registered and measured, why it was closed
   and the tests that hold now: ``fixed`` keeps its test and its limit, ``corrected`` and ``finding`` name others instead;
-* ``docs/vv_kutugu.md`` and ``docs/vv_kapanan.md`` are the renderings of the two JSON files.
+* ``docs/vv_kutugu.md`` and ``docs/vv_kapanan.md`` are the renderings of the two JSON files, and the record of every closed miss
+  ends with a table that says what became of it.
 
 The xfail list comes from the conftest hook (``_verification.COLLECTED``, filled before ``-m`` deselection); when this
 session did not collect every test file (e.g. only this file was selected), a ``--collect-only`` subprocess fills it.
@@ -192,6 +193,15 @@ def render(data: dict[str, Any]) -> str:
     return "\n".join(L) + "\n"
 
 
+def _short(nodeids: list[str]) -> str:
+    """Names of tests for a table, the cases of one test in one entry."""
+    cases: dict[str, list[str]] = {}
+    for n in nodeids:
+        name, _, case = n.removeprefix("tests/toporlogy/").partition("[")
+        cases.setdefault(name, []).append(case.removesuffix("]"))
+    return "<br>".join(f"`{name}`" if c == [""] else f"`{name}[{']`, `['.join(c)}]`" for name, c in cases.items())
+
+
 def render_closed(data: dict[str, Any], still: int) -> str:
     closed = data["closed"]
     count = {k: sum(e["as"] == k for e in closed) for k in data["kinds"]}
@@ -207,15 +217,41 @@ def render_closed(data: dict[str, Any], still: int) -> str:
               "|:---|:---|:---|:---|:---|"]
         for e in closed:
             if e["as"] == k:
-                now = "kendisi" if e["now"] == [e["nodeid"]] else "<br>".join(
-                    f"`{n.removeprefix('tests/toporlogy/')}`" for n in e["now"])
+                now = "kendisi" if e["now"] == [e["nodeid"]] else _short(e["now"])
                 L.append(f"| `{e['nodeid'].removeprefix('tests/toporlogy/')}` | {e['registered']} | {e['why']} | {now} | "
                          f"{e['record']} |")
     return "\n".join(L) + "\n"
 
 
+BLOCK = re.compile(r"\n*<!-- vv_kapanan: generated -->.*?<!-- /vv_kapanan -->\n*", re.S)
+AFTER = {False: ("What became of the misses", "Registered checks of this page that did not hold, and how they were closed. The reasons",
+                               "Check", "Closed as", "What holds now", "itself", {"fixed": "method fixed", "corrected": "check corrected", "finding": "finding"}),
+         True: ("Tutmayan denetimlerin sonrası", "Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri",
+                            "Denetim", "Nasıl kapandı", "Bugün tutan", "kendisi", {"fixed": "yöntem düzeldi", "corrected": "denetim düzeltildi", "finding": "bulgu"})}
+
+
+def with_aftermath(record: str) -> str:
+    """The page of a record with the table of its closed misses at the end."""
+    path, mine = REPO / record, [e for e in register()["closed"] if e["record"] == record]
+    text = BLOCK.sub("\n", path.read_text(encoding="utf-8")).rstrip("\n")
+    title, said, *head, itself, how = AFTER[sum(text.count(c) for c in "ışğ") > 0.005 * len(text)]                     # in the language of the page
+    up = "../" * (record.count("/") - 1)
+    L = ["<!-- vv_kapanan: generated -->", f"## {title} ({max(e['date'] for e in mine)})", "",
+         f"{said}: [`docs/vv_kapanan.md`]({up}vv_kapanan.md).", "", f"| {' | '.join(head)} |", "|:---|:---|:---|"]
+    for e in mine:
+        now = itself if e["now"] == [e["nodeid"]] else _short(e["now"])
+        L.append(f"| `{e['nodeid'].removeprefix('tests/toporlogy/')}` | {how[e['as']]} | {now} |")
+    return text + "\n\n" + "\n".join([*L, "<!-- /vv_kapanan -->"]) + "\n"
+
+
 def pages() -> dict[Path, str]:
-    return {RENDERED: render(ledger()), CLOSED_PAGE: render_closed(register(), len(ledger()["xfail"]))}
+    return {RENDERED: render(ledger()), CLOSED_PAGE: render_closed(register(), len(ledger()["xfail"])),
+            **{REPO / r: with_aftermath(r) for r in sorted({e["record"] for e in register()["closed"]})}}
+
+
+def test_records_say_what_became_of_their_misses() -> None:
+    stale = [p.name for p, text in pages().items() if p.read_text(encoding="utf-8") != text]
+    assert not stale, f"python tests/toporlogy/test_catalog_ledger.py --write: {stale}"
 
 
 @pytest.mark.parametrize("page", [RENDERED.name, CLOSED_PAGE.name])
@@ -230,7 +266,7 @@ if __name__ == "__main__":
         sys.exit(f"usage: python {Path(__file__).name} --write")
     for path, text in pages().items():
         path.write_text(text, encoding="utf-8", newline="\n")
-        print(f"wrote {path}")
+    print(f"wrote {len(pages())} pages")
 
 
 # ---------------------------------------------------------------------------------------------- risk coverage matrix

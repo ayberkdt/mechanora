@@ -95,3 +95,14 @@ First run (`docs/olcumler/fd_h01_ilk_kosu.txt`): 20 of 23 passed. HL19 had asked
 **Older results.** The fourteen older example files give the same 1742 numbers; two differ in the sixteenth digit (the sum of the estimated error of the heat).
 
 **State.** The acceptance of the plan is met for slab, pipe, interface and one solid mesh: heat balanced to 4e-11 in every step, converged temperatures within 0.27 % of references, first order in time shown, temperatures outside a law refused with place and time. Conductivity along the axes of the file; turned axes are not there.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_heat_in_time.py::test_hl1_slab_with_a_table[T6]` | check corrected | `test_heat_in_time.py::test_hl1b_triangles_converge` |
+| `test_heat_in_time.py::test_hl13_the_hottest_moment[2.0-2000.0]` | check corrected | `test_heat_in_time.py::test_hl13_the_hottest_moment[0.5-200.0]` |
+<!-- /vv_kapanan -->

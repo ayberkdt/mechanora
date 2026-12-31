@@ -99,3 +99,14 @@ The numbers of the fourteen older examples are the same; the tests of `MeshBuckl
 **Time.** T10 bar, one thread, both kinds of pressure, three factors: 37 179 unknowns 17 s (solution 1 s), 117 975 unknowns 72 s (solution 5.6 s), at most 4.6 GB. Nine tenths are solutions with the factors that are there.
 
 **State.** A file can ask for buckling factors with a held case, for frequencies under load and for a limit on both. **Not there:** imperfections and the way after buckling (T06), bodies of revolution, beams and layered shells from the file, buckling about a state of a history (it only counts), flutter.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_stability.py::test_bk7_on_the_registered_mesh` | check corrected | `test_stability.py::test_bk7_a_narrow_beam_moves_sideways[-10.0-True]`, `[-10.0-False]`, `[0.0-True]`, `[0.0-False]`, `[10.0-True]`, `[10.0-False]` |
+| `test_stability.py::test_bk10_the_same_cells_in_calculix[Q4]` | finding | `test_stability.py::test_bk10_plane_cells_of_four_nodes[0]` |
+<!-- /vv_kapanan -->

@@ -69,3 +69,13 @@ CK5 "4" tanısı: `configuration/registry.py` her `int` seçeneğinde sayısal d
 Öngörüler: CK2 oranı öngörülenden (1/8–1/4) çok küçük: varsayılan yol her adımda `apply_elements`'in eleman düzeyindeki
 tensörlerini de saklıyor, checkpoint yolunda yalnız kesim sınırları ve skaler toplam düğümleri kalıyor. CK1 öngörüsü
 doğru.
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_transient_checkpoint.py::test_ck5_invalid_checkpoint_every_is_refused[4]` | denetim düzeltildi | `test_transient_checkpoint.py::test_ck5_posthoc_numeric_string_follows_the_registry_rule` |
+<!-- /vv_kapanan -->

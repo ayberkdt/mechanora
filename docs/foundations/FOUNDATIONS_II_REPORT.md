@@ -3,7 +3,7 @@
 Branch `foundations/round-3` from `f1ff694` (main after PR #23). Every number below is copied from a
 preregistration record in `docs/foundations/prereg/` (first-result sections) or a log in `docs/foundations/logs/`;
 the record is named in each row. Synthetic parameters throughout; no real material is claimed. Live tracker:
-`STATUS.md` / `status.json`.
+`STATUS.md` / `status.json`. Every strict xfail named on this page was closed on 31 December 2026; [`vv_kapanan.md`](../vv_kapanan.md) says how and why.
 
 ## What was built and verified
 

@@ -141,3 +141,17 @@ köşelerde ağa bağlıdır (yakınsamış gerilme iddiası değil). Denetim: `
 * `CANT` bölümünün ilk denemesi kaba ızgarada yükü hiçbir yüze dağıtamadan (seçim `x > 29 + 1e-9`) NaN ile durdu ve
   merdiven ağlarında yük yaması h'ye bağlı oluyordu; seçim `x ≥ 29` yapıldı. Kaydedilen CANT sonucu düzeltilmiş koşudur
   (ilk deneme hiçbir sonuç yazmadı).
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_buckling_geometry.py::test_rl2b_whole_cluster_aggregate_is_differentiable` | denetim düzeltildi | `test_buckling_geometry.py::test_rl2c_the_two_sides_meet_for_the_whole_cluster_only` |
+| `test_buckling_geometry.py::test_a6_exclusion_result_depends_on_the_zone_size` | bulgu | `test_buckling_geometry.py::test_a6b_the_size_of_the_zone_does_not_matter_and_does_not_help` |
+| `test_buckling_geometry.py::test_sp2_low_stress_exponent_produces_a_spurious_mode` | denetim düzeltildi | `test_buckling_geometry.py::test_sp2b_low_stress_exponent_produces_a_spurious_mode[6]`, `[8]`, `[12]` |
+| `test_buckling_geometry.py::test_gc4_neck_thickness` | denetim düzeltildi | `test_buckling_geometry.py::test_gc4b_the_neck_and_how_far_a_ball_reaches_into_it` |
+| `test_buckling_geometry.py::test_gc8_staircase_compliance_against_the_nominal_series_bar` | denetim düzeltildi | `test_buckling_geometry.py::test_gc8b_staircase_compliance_against_the_exact_shape` |
+<!-- /vv_kapanan -->

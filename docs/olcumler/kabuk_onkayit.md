@@ -811,3 +811,22 @@ bütçe içinde işaret değiştiriyor (referans +%0,27 kayınca d(1e-2) ≈ +0,
 +%2,8). Ayırmak için gereken: düzeltmenin düzlem içi ağdan bağımsız olduğu bir ağ (64 × 48 × 2 ve 64 × 48 × 4; tahmini
 ≥ 2,7 GB, bu koşuda boş bellek 1,1–2,5 GB arasıydı) ya da t = 0,01 radyalde daha sıkı bir düzlem içi referans (dördüncü
 düzlem içi ağ).
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_shell.py::test_kb3_bending_patch_on_unequal_rectangles[0.001]` | denetim düzeltildi | `test_shell.py::test_kb3b_bending_patch_thicker_facets_post_hoc` |
+| `test_shell_drilling.py::test_dr1_static_compliance_spread_on_16x12[0.01-radial]` | bulgu | `test_shell_drilling.py::test_dr1b_the_drilling_stiffness_is_a_spring_in_series_with_the_twist`<br>`test_shell_drilling.py::test_dr1c_the_default_is_on_the_flat_side[0.01-radial-0.02]`<br>`test_laminated_shell.py::test_ls15_the_drilling_scale_does_not_matter[0.01-corner]`, `[0.01-radial]`, `[0.05-corner]`, `[0.05-radial]` |
+| `test_shell_drilling.py::test_dr1_static_compliance_spread_on_16x12[0.05-corner]` | bulgu | `test_shell_drilling.py::test_dr1b_the_drilling_stiffness_is_a_spring_in_series_with_the_twist`<br>`test_shell_drilling.py::test_dr1c_the_default_is_on_the_flat_side[0.05-corner-0.05]`<br>`test_laminated_shell.py::test_ls15_the_drilling_scale_does_not_matter[0.01-corner]`, `[0.01-radial]`, `[0.05-corner]`, `[0.05-radial]` |
+| `test_shell_drilling.py::test_dr1_static_compliance_spread_on_16x12[0.05-radial]` | bulgu | `test_shell_drilling.py::test_dr1b_the_drilling_stiffness_is_a_spring_in_series_with_the_twist`<br>`test_shell_drilling.py::test_dr1c_the_default_is_on_the_flat_side[0.05-radial-0.2]`<br>`test_laminated_shell.py::test_ls15_the_drilling_scale_does_not_matter[0.01-corner]`, `[0.01-radial]`, `[0.05-corner]`, `[0.05-radial]` |
+| `test_shell_drilling.py::test_dr2_optimisation_spread[0.05]` | bulgu | `test_shell_drilling.py::test_dr1b_the_drilling_stiffness_is_a_spring_in_series_with_the_twist`<br>`test_shell_drilling.py::test_dr2b_the_optimum_of_the_thicker_wall_beside_the_default`<br>`test_shell_drilling.py::test_dr1d_the_program_says_where_the_drilling_scale_is_too_small` |
+| `test_shell_yaml_ext.py::test_sx1_two_cases_are_the_weighted_sum_of_one_case_studies[rectangle]` | denetim düzeltildi | `test_shell_yaml_ext.py::test_sx1_posthoc_differences_are_within_the_solve_roundoff_bound` |
+| `test_shell_reference.py::test_dl0_setup[0.01]` | denetim düzeltildi | `test_shell_reference.py::test_dl0b_the_thin_segment_agrees_to_its_condition` |
+| `test_shell_reference.py::test_dl3_layer_correction_independent_of_mesh[0.01-radial]` | denetim düzeltildi | `test_shell_reference.py::test_dl3b_a_solid_of_the_fourth_degree_needs_no_correction_of_layers` |
+| `test_shell_reference.py::test_dl3_layer_correction_independent_of_mesh[0.05-corner]` | denetim düzeltildi | `test_shell_reference.py::test_dl3b_a_solid_of_the_fourth_degree_needs_no_correction_of_layers` |
+| `test_shell_reference.py::test_dl3_layer_correction_independent_of_mesh[0.05-radial]` | denetim düzeltildi | `test_shell_reference.py::test_dl3b_a_solid_of_the_fourth_degree_needs_no_correction_of_layers` |
+<!-- /vv_kapanan -->

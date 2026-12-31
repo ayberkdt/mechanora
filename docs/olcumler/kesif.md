@@ -206,3 +206,17 @@ Gözlemler:
 - N2 ve C6'nın gösterdiği zayıflıklar açık: küçük bütçede ulaşılamazlık kanıtlanamayabilir ve gizli kısıt
   sınırı birkaç kez yoklanabilir.
 - MBB gösterimi tek bir problem, tek bir tohum ve 60 × 20 ağdır. Genelleme iddiası taşımaz.
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_surrogate.py::test_s1_interpolation_without_noise` | yöntem düzeldi | kendisi |
+| `test_surrogate.py::test_s7_leave_one_out_error_matches_held_out_error[branin]` | bulgu | `test_surrogate.py::test_s7b_leave_one_out_is_pessimistic_for_a_spread_design` |
+| `test_exploration.py::test_n2_unreachable_requirement_is_reported_not_raised` | denetim düzeltildi | `test_exploration.py::test_n2b_unreachable_requirement_is_reported_not_raised` |
+| `test_exploration.py::test_c4_two_fidelity_driver` | denetim düzeltildi | `test_exploration.py::test_c4b_two_fidelity_driver` |
+| `test_exploration.py::test_c6_failed_analyses_are_kept_and_avoided` | denetim düzeltildi | `test_exploration.py::test_c6b_failed_analyses_are_kept_and_avoided` |
+<!-- /vv_kapanan -->

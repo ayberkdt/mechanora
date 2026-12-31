@@ -51,3 +51,13 @@ UP8 was a fault of this page and of the test: 368 draws without a miss are neede
 **Falsifiers.** None spoke.
 
 **Found on the way.** The audit said that `uq` had no correlated numbers. It has had them since November (U7).
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_part_scatter.py::test_up4_draws_and_seeds[50]` | check corrected | `test_part_scatter.py::test_up4_draws_and_seeds` |
+<!-- /vv_kapanan -->

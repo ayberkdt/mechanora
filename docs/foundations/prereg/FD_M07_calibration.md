@@ -124,3 +124,12 @@ Two smaller things: a rubber that was tested in one way only gets a remark that 
 
 **What to learn from it.** Invented data that are made with the function that is fitted test the search for the minimum and nothing else. The registration should have asked for data from another way of calculating; it does now.
 
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_calibration.py::test_cl4_error_bars_of_curved_laws[j2]` | finding | `test_calibration.py::test_cl4_a_metal_and_the_size_of_its_scatter[0.0005-True]`, `[0.002-False]` |
+<!-- /vv_kapanan -->

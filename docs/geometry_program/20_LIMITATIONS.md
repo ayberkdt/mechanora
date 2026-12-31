@@ -1,6 +1,6 @@
 # What this programme does not show
 
-What single tasks missed stands with them in the [master plan](00_MASTER_PLAN.md); failed checks are strict expected failures with an entry in [`docs/vv_kutugu.md`](../vv_kutugu.md). This page is about what lies beyond the tasks.
+What single tasks missed stands with them in the [master plan](00_MASTER_PLAN.md), and what became of every missed check in [`docs/vv_kapanan.md`](../vv_kapanan.md). This page is about what lies beyond the tasks.
 
 ## Evidence
 
@@ -24,12 +24,12 @@ What single tasks missed stands with them in the [master plan](00_MASTER_PLAN.md
 
 ## Mechanics
 
-* Mixed models of solids, shells and beams are linear. A beam's end knows no warping, and near a joint a shell has no stress of the part over about one thickness.
-* The doubt about a simpler model was fitted to parts with one held end and no holes. For frames of beams the error of the whole was within a factor of two of what the members say one by one, on ten frames ([page 19](19_RESEARCH_OPPORTUNITIES.md), R6); shells, bolts and contact were not tried.
+* Mixed models of solids, shells and beams are linear. Beams warp, but the stresses that go with it are not in `stress`, and sizes of such sections have no derivatives. Near a joint a shell has no stress of the part over about one thickness.
+* The doubt about a simpler model was fitted to parts with one held end and no holes. For frames of beams the error of the whole was within a factor of two of what the members say one by one, on ten frames ([page 19](19_RESEARCH_OPPORTUNITIES.md), R6), measured before beams could warp; shells, bolts and contact were not tried.
 * The direct method for natural frequencies is slow for large slender parts, because its shift lies far above their lowest squares; `modes(..., shift=...)` helps.
 * The largest stress at a sharp inner corner has no limit. Programs here say so where they notice it; a finer mesh is no answer there.
 * Assemblies keep the partners that their faces have on the drawing. Loosening, embedding, wear and corrosion are nowhere.
-* With one cell across the seat of a nut the pressure there is not resolved. The forces of the bolts agree with CalculiX within 0.7 %, single nodes on the rim of the hole are up to 3 µm apart (target C11 of D3, missed).
+* On the rim of the hole under a nut the pressure is 2 to 3 % of its largest value beside that of CalculiX, with cells of 5 mm as with cells of 2.8 mm; one cell further out it is below 0.5 %. The forces of the bolts agree within 0.7 %, single nodes on the rim are up to 3 µm apart (target C11 of D3, missed).
 * Tolerances are given distributions. No shop was asked for its own.
 
 ## Licences

@@ -54,3 +54,13 @@ First run (`docs/olcumler/fd_m08_ilk_kosu.txt`): 19 passed, 1 failed. No limit w
 **Falsifiers.** None spoke.
 
 **After the run.** The reason for the limit of RV1 was one word when it was registered; it was written out, the limit is the same. The classes were called `Cell` and `Phase` when the tests ran first; both names exist elsewhere in the package, which has every public name once. They are `MaterialCell` and `CellPhase` now, and `isotropic_moduli` is `nearest_isotropic`.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_rve.py::test_rv9_the_scatter_falls[sizes0-12]` | check corrected | `test_rve.py::test_rv9_the_scatter_falls` |
+<!-- /vv_kapanan -->

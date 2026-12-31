@@ -457,15 +457,17 @@
    "quadrature": "exact",
    "physics": [],
    "locking": "none (slenderness 1 to 1e4 measured)",
-   "distortion": "any section: offsets of centroid and shear centre, coupled bending",
+   "distortion": "any section: offsets of centroid and shear centre, coupled bending; warping as a seventh motion of each end, with the shear that it needs (exact)",
    "references": [
     "przemieniecki_1968",
-    "friedman_kosmatka_1993"
+    "friedman_kosmatka_1993",
+    "vlasov_1961"
    ],
    "evidence": [
     "tests/toporlogy/test_element_checks.py::test_c02_2_all_elements",
     "tests/toporlogy/test_frame.py::test_fr2_no_locking",
-    "tests/toporlogy/test_frame.py::test_fr3_a_frame_in_pyfe3d"
+    "tests/toporlogy/test_frame.py::test_fr3_a_frame_in_pyfe3d",
+    "tests/toporlogy/test_frame.py::test_fr12_a_torque_and_an_end_that_cannot_warp"
    ],
    "source": "fem/frame.py (Frame)"
   },
@@ -1188,13 +1190,13 @@
   {
    "id": "timoshenko_order_q4",
    "kind": "analytic",
-   "test": "tests/toporlogy/test_timoshenko_cantilever.py::test_h2_q4_converges_at_second_order",
-   "quantity": "nodal error order (strict xfail)",
+   "test": "tests/toporlogy/test_timoshenko_cantilever.py::test_h6_the_largest_error_has_a_logarithm",
+   "quantity": "largest nodal error: h^2 ln(1/h), at the loaded corners",
    "reference": "timoshenko_goodier_1970",
-   "tolerance": "rates in [1.8, 2.25]",
+   "tolerance": "n = 32 and 64 foreseen from n = 8 and 16 within 2e-2",
    "runtime": "fast",
    "validation": "solution verification",
-   "note": "FAILED pre-registered (ledger)"
+   "note": "second order was registered and missed; it holds away from the corners (H5)"
   },
   {
    "id": "fs2019_q4_column",
@@ -1209,14 +1211,14 @@
   },
   {
    "id": "fs2019_q6_column",
-   "kind": "published",
-   "test": "tests/toporlogy/test_fs2019_column.py::test_published_q6_error_20x2",
-   "quantity": "buckling error Q4IM vs published Q6 (strict xfail)",
-   "reference": "ferrari_sigmund_2019",
-   "tolerance": "|e + 6.6e-3| <= 5e-5",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_fs2019_column.py::test_r1d_both_elements_go_to_the_continuum",
+   "quantity": "buckling error of Q4 and Q4IM against triangles of the sixth degree",
+   "reference": "NGSolve (docs/olcumler/yayimlanmis_degerler.md)",
+   "tolerance": "on 160 x 16: Q4 <= 2.5e-3, Q4IM <= 4e-5; error ratio >= 3.3 per halving",
    "runtime": "fast",
-   "validation": "code verification",
-   "note": "FAILED pre-registered (ledger)"
+   "validation": "solution verification",
+   "note": "the published Q6 column does not say how its K_G was made and goes to another limit than its Q4 column"
   },
   {
    "id": "euler_column_orthotropic",
@@ -1298,13 +1300,13 @@
   {
    "id": "topbuck250_wall",
    "kind": "published",
-   "test": "tests/toporlogy/test_published_values.py::test_topbuck250_wall_solid_blf_against_published_value",
-   "quantity": "solid wall load factor (strict xfail)",
+   "test": "tests/toporlogy/test_published_values.py::test_topbuck250_wall_toporlogy_equals_the_code",
+   "quantity": "load factor of the solid wall against the published code",
    "reference": "ferrari_sigmund_guest_2021 §5.2",
-   "tolerance": "|lambda - 3.15| <= 0.0051",
+   "tolerance": "relative <= 1e-8",
    "runtime": "slow",
    "validation": "code verification",
-   "note": "FAILED (ledger)"
+   "note": "the published 3.15 is a property of one mesh: the mode sits in a corner with singular stress"
   },
   {
    "id": "t10_mesh_convergence",
@@ -1455,7 +1457,7 @@
    "test": "tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress",
    "quantity": "stress, tangent and plastic strain of nine laws along 47 histories",
    "reference": "NEML 1.5.4 (docs/foundations/prereg/SB4_neml.md)",
-   "tolerance": "relative: stress 1e-9, tangent 1e-7, strain 1e-9; one history at a kink of the tangent misses (strict xfail)",
+   "tolerance": "relative: stress 1e-9, tangent 1e-7, strain 1e-9; where the tangent has one value (NL2b)",
    "runtime": "fast (own environment: Python 3.11 and NEML)",
    "validation": "code verification",
    "note": ""
@@ -1466,7 +1468,7 @@
    "test": "tests/toporlogy/test_open_hole.py::test_vo4_smaller_holes_agree_as_well",
    "quantity": "tensile strength of a laminate with holes of 3.2, 6.35 and 12.7 mm, no fitted number",
    "reference": "wisnom_2010 Table 1, one row (docs/foundations/prereg/SB5_measured_data.md)",
-   "tolerance": "band of 2 s from the scatter of tests and model; the hole of 3.2 mm misses it by +9.5 % (strict xfail)",
+   "tolerance": "band of 2 s from the scatter of tests and model; the hole of 3.2 mm is overestimated by 9.5 % (VO4b)",
    "runtime": "fast",
    "validation": "validation",
    "note": ""
@@ -1488,7 +1490,7 @@
    "test": "tests/toporlogy/test_in625_orientation.py::test_vi1_the_held_out_angles_lie_in_the_band",
    "quantity": "yield stress of printed IN625 at 30 and 60 degrees, Hill 1948 from 0, 45 and 90 degrees",
    "reference": "Moser et al. 2024, doi 10.1007/s40192-023-00333-3 (docs/foundations/prereg/SB5b_in625_orientation.md)",
-   "tolerance": "band of 2 s; 60 degrees misses it (strict xfail), and straight lines predict better",
+   "tolerance": "band of 2 s at 30 degrees; at 60 degrees Hill misses it, and straight lines predict better (VI5)",
    "runtime": "fast",
    "validation": "validation",
    "note": ""
@@ -1665,6 +1667,50 @@
    "quantity": "deflection of a cantilever with shear, slenderness 1 to 1e4, one and eight members",
    "reference": "closed form (Timoshenko's beam)",
    "tolerance": "1e-9, 1e-6 above slenderness 100 (measured 2e-13)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "warping_in_closed_form",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_frame.py::test_fr12_a_torque_and_an_end_that_cannot_warp",
+   "quantity": "twist of an open thin-walled bar with one or two ends that cannot warp",
+   "reference": "closed form of Vlasov's equation",
+   "tolerance": "1e-7 at the ends, 1e-6 between them",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "warping_between_two_plates",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_cross_sections.py::test_sc7c_bars_between_plates_that_twist",
+   "quantity": "twist of short bars whose ends cannot warp: rectangle, box, I section, channel",
+   "reference": "T10 cells",
+   "tolerance": "4 % at a length of 2 sections, 2 % at 4 (measured 3.3 and 1.4 %)",
+   "runtime": "slow",
+   "validation": "solution verification",
+   "note": ""
+  },
+  {
+   "id": "columns_that_turn",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_frame.py::test_fr12_a_column_that_bends_and_turns",
+   "quantity": "buckling of a column whose shear centre is not its centroid",
+   "reference": "closed form for pinned ends, one axis of symmetry",
+   "tolerance": "1e-4 with 8 members (measured 4e-5)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "torsional_frequency_with_warping",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_frame.py::test_fr12_frequencies_of_torsion",
+   "quantity": "first frequency of torsion of a cantilever of open section, 1 to 8 members",
+   "reference": "root of the determinant of the closed solution",
+   "tolerance": "order 3.2 to 4.2; 1e-5 with 8 members (measured 2.5e-6)",
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
@@ -9068,7 +9114,7 @@
     "reason": "thicknesses and angles by zone; small strains, linear bifurcation, first ply; gravity on the present design",
     "evidence": [
      "tests/toporlogy/test_laminate_study.py::test_st2_derivatives_of_all_responses",
-     "tests/toporlogy/test_laminate_study.py::test_st6_the_lightest_laminate_that_holds",
+     "tests/toporlogy/test_laminate_study.py::test_st6b_one_constraint_for_every_ply_and_mode",
      "tests/toporlogy/test_sandwich.py::test_sw9_the_lightest_sandwich_plate",
      "tests/toporlogy/test_sublaminate.py::test_dg7_index_and_derivatives",
      "tests/toporlogy/test_laminate_yaml.py::test_yl4_weight_of_the_present_design"

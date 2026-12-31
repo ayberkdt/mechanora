@@ -99,3 +99,14 @@ Runs: `docs/olcumler/fd_o04_ilk_kosu.txt`. No limit was changed.
 **What LS5 says about the densities.** They held every limit, and the part made of them did not: 48 % too much stress. A verdict on densities is no verdict on a part.
 
 **State of O04.** The criteria of the plan are met: the returned design holds its limits with an estimate of the error, the reasons why a run ended are told apart, changes of the branch are named, wrong derivatives are found. NOT VERIFIED: any measured strength, life or collapse of a designed part.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_limit_states_of_a_design.py::test_ls1_a_third_each_time` | check corrected | `test_limit_states_of_a_design.py::test_ls1b_on_twice_as_many_cells` |
+| `test_limit_states_of_a_design.py::test_ls9_with_their_real_widths_in_calculix[one]` | finding | `test_limit_states_of_a_design.py::test_ls9_with_their_real_widths_in_calculix[one-0.0-0.05]`<br>`test_limit_states_of_a_design.py::test_ls9b_it_is_the_width[one]` |
+<!-- /vv_kapanan -->

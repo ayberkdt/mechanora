@@ -74,3 +74,13 @@ alanının VTU / sonuç dosyasına yazılması, lif sürekliliği / üretilebili
   yakınında x'ten çeviriyor, uyum yine de bütün liflerin x boyunca olduğu tasarımdan %17 düşük.
 - Gözlem: FA7'de MMA alt probleminin duali 4 adımda yakınsamadı (`MMASubproblemWarning`). Yön-yalnız tasarımın tek
   kısıtı (hacim ≤ 1) sabit ve gradyanı sıfır; kurulumun özelliği, kontrol bunu ölçmüyor.
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_angle3d.py::test_fa7_direction_only_design_aligns_with_the_bending_stress` | bulgu | `test_angle3d.py::test_fa7c_the_fibres_follow_the_principal_stress` |
+<!-- /vv_kapanan -->

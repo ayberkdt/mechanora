@@ -113,3 +113,13 @@ and asserts the branch.
 The time written in "Amendments before the first run" ("01:50 +0300") is later than the commit that holds the
 amendment (4e2daaa, committer time 01:31 +0300); the text time is not reliable. Order by commit time: prereg 021ffbc
 (01:26) → amendment 4e2daaa (01:31) → code, tests and first results f4018f7 (01:42).
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_viscoplastic.py::test_R3a_time_convergence_against_ode[0.001]` | check corrected | `test_viscoplastic.py::test_R3a_post_hoc_rate_1e3_matches_ode_to_roundoff` |
+<!-- /vv_kapanan -->

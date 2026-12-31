@@ -164,3 +164,17 @@ refused. Results with the registered limits, all held:
 
 DC07 and DC07b test the jump. DC03b is gone (DC03 does what it did), DC06b as well (its bound was too strict for the last step of the
 reloading; DC06c has the bound split). The material law of these tests is the default, `history="current"` since this day.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_dcb.py::test_DC03_load_displacement_against_lefm` | method fixed | itself |
+| `test_dcb.py::test_DC04_energy_balance_and_dissipation_bracket` | method fixed | itself |
+| `test_dcb.py::test_DC06_unload_reload_monotone_crack_refusals` | method fixed | itself |
+| `test_dcb.py::test_DC06b_posthoc_unload_reload_from_reached_opening_refusals` | check corrected | `test_dcb.py::test_DC06c_posthoc_unload_exact_reload_to_newton_tolerance`<br>`test_dcb.py::test_DC06_unload_reload_monotone_crack_refusals` |
+| `test_dcb.py::test_DC05_mesh_sensitivity_process_zone_fine_lefm` | method fixed | itself |
+<!-- /vv_kapanan -->

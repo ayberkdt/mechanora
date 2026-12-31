@@ -21,11 +21,11 @@ Audited commit `742cc921`, 29 December 2026.
 | G2 | CAD import and export | 5 | 4 | 1 | 0 | passed with limits |
 | G3 | FreeCAD | 6 | 6 | 0 | 0 | passed |
 | G4 | Features | 5 | 5 | 0 | 0 | passed |
-| G5 | Repair and simplification | 3 | 3 | 0 | 0 | passed |
+| G5 | Repair and simplification | 3 | 3 | 0 | 0 | passed with limits |
 | G6 | Structural idealization | 4 | 4 | 0 | 0 | passed with limits |
 | G7 | Meshes | 5 | 4 | 1 | 0 | passed with limits |
 | G8 | Assemblies | 3 | 3 | 0 | 0 | passed |
-| G9 | Exchange of models | 4 | 4 | 0 | 0 | passed |
+| G9 | Exchange of models | 4 | 4 | 0 | 0 | passed with limits |
 | G10 | Reconstruction of CAD | 5 | 5 | 0 | 0 | passed with limits |
 | G11 | Parametric and differentiable CAD | 3 | 3 | 0 | 0 | passed with limits |
 | G12 | Uncertain geometry and manufacture | 3 | 3 | 0 | 0 | passed with limits |
@@ -78,9 +78,11 @@ Records: [GP_G0_audit](../foundations/prereg/GP_G0_audit.md). Code: none. Tests:
 
 | Planned | Implemented | Independently verified | Partly | Not reached | Registered checks that were missed | Other limits | Needed by |
 |---:|---:|---:|---:|---:|---:|---:|:---|
-| 4 | 4 | 3 | 1 | 0 | 0 | 1 | G2, G3, G4, G10 |
+| 4 | 4 | 3 | 1 | 0 | 1 | 1 | G2, G3, G4, G10 |
 
 **Came to light on the way.** The kernel's adaptive integration gives the area of an extruded ellipse with an error of 1.5e-3 and reports 1.7e-16; the library integrates over the faces itself and gives a bound. A circle that touches the outline of its face was counted as two borders and made one handle too many.
+
+**Registered checks that were missed** (why, and what holds now: [`docs/vv_kapanan.md`](../vv_kapanan.md); open ones: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_gm5_common_volume_of_two_balls` in [GP_G1_geometry](../foundations/prereg/GP_G1_geometry.md), method fixed.
 
 ### G1.1 Exact kernel as an optional package
 
@@ -138,9 +140,11 @@ Records: [GP_G1_geometry](../foundations/prereg/GP_G1_geometry.md). Code: `cad/t
 
 | Planned | Implemented | Independently verified | Partly | Not reached | Registered checks that were missed | Other limits | Needed by |
 |---:|---:|---:|---:|---:|---:|---:|:---|
-| 5 | 5 | 4 | 1 | 0 | 0 | 11 | G3, G5, G8, G16 |
+| 5 | 5 | 4 | 1 | 0 | 2 | 11 | G3, G5, G8, G16 |
 
 **Came to light on the way.** A line of numbers with a hundred digits stops the kernel's reader for ever, and damaged files killed the process; files of others are read in a process of its own with a limit of time. Cavities that are written with the opposite sense made our own measure from the text 8.8 % wrong until foreign files showed it.
+
+**Registered checks that were missed** (why, and what holds now: [`docs/vv_kapanan.md`](../vv_kapanan.md); open ones: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_fr2_places_to_the_last_digit` in [GP_G2_files](../foundations/prereg/GP_G2_files.md), check corrected; `test_rt1_gmsh_measures_the_ball_of_splines` in [GP_G2_files](../foundations/prereg/GP_G2_files.md), a limit that stays.
 
 ### G2.1 Reading STEP with assemblies, names, units and placements
 
@@ -437,9 +441,11 @@ Records: [GP_G4_features](../foundations/prereg/GP_G4_features.md). Code: `cad/s
 
 | Planned | Implemented | Independently verified | Partly | Not reached | Registered checks that were missed | Other limits | Needed by |
 |---:|---:|---:|---:|---:|---:|---:|:---|
-| 3 | 3 | 3 | 0 | 0 | 0 | 8 | G6, R |
+| 3 | 3 | 3 | 0 | 0 | 2 | 8 | G6, R |
 
 **Came to light on the way.** The change that a fillet in a loaded corner makes cannot be had from the tractions on its faces; the exchange between the bare part and two small meshes has to be carried on until it stands.
+
+**Registered checks that were missed** (why, and what holds now: [`docs/vv_kapanan.md`](../vv_kapanan.md); open ones: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_wd4_wd5_wd10_stress_and_life_as_registered[WD4 WD5]` in [GP_G5b_details](../foundations/prereg/GP_G5b_details.md), check corrected; `test_wd4_wd5_wd10_stress_and_life_as_registered[WD10]` in [GP_G5b_details](../foundations/prereg/GP_G5b_details.md), check corrected.
 
 ### G5.1 Repairs that are written down
 
@@ -498,11 +504,11 @@ Records: [GP_G5b_details](../foundations/prereg/GP_G5b_details.md). Code: `workf
 
 | Planned | Implemented | Independently verified | Partly | Not reached | Registered checks that were missed | Other limits | Needed by |
 |---:|---:|---:|---:|---:|---:|---:|:---|
-| 4 | 4 | 4 | 0 | 0 | 4 | 15 | G8, G17, R |
+| 4 | 4 | 4 | 0 | 0 | 5 | 15 | G8, G17, R |
 
 **Came to light on the way.** Tetrahedra with one layer through a curved wall are 8 % too stiff in the first modes, so that the solids of the first round were wrong and the shells right. The middle surface of a long box was looked for between the wrong sides; found by the wing of G17.
 
-**Registered checks that were missed** (why: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_sc7_beams_and_solids[Z bar]` in [GP_G6_sections](../foundations/prereg/GP_G6_sections.md), `test_ms4_shells_against_solids[flanged pipe]` in [GP_G6b_middle_surfaces](../foundations/prereg/GP_G6b_middle_surfaces.md), `test_ms4_shells_against_solids[pocketed panel]` in [GP_G6b_middle_surfaces](../foundations/prereg/GP_G6b_middle_surfaces.md), `test_js5_mixed_parts_against_solids[I beam]` in [GP_G6c_joined](../foundations/prereg/GP_G6c_joined.md).
+**Registered checks that were missed** (why, and what holds now: [`docs/vv_kapanan.md`](../vv_kapanan.md); open ones: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_sc7_beams_and_solids[Z bar]` in [GP_G6_sections](../foundations/prereg/GP_G6_sections.md), method fixed; `test_ms3_another_program_sees_the_same_sheet[pipe tee]` in [GP_G6b_middle_surfaces](../foundations/prereg/GP_G6b_middle_surfaces.md), a limit that stays; `test_ms4_shells_against_solids[flanged pipe]` in [GP_G6b_middle_surfaces](../foundations/prereg/GP_G6b_middle_surfaces.md), a limit that stays; `test_ms4_shells_against_solids[pocketed panel]` in [GP_G6b_middle_surfaces](../foundations/prereg/GP_G6b_middle_surfaces.md), a limit that stays; `test_js5_mixed_parts_against_solids[I beam]` in [GP_G6c_joined](../foundations/prereg/GP_G6c_joined.md), method fixed.
 
 ### G6.1 Middle surfaces of thin parts
 
@@ -517,8 +523,8 @@ Records: [GP_G5b_details](../foundations/prereg/GP_G5b_details.md). Code: `workf
 **Missed or missing.**
 
 * Free-form skins have no middle by formula and are named in the notes
+* Until 31 December 2026 the strip of a web inside of its plate was there twice, and round inner corners were in the stiffness of the joints alone; mass and the force along the joint now have both right (MS4c)
 * A flange on a pipe with R/t = 12 came out 5 % too soft, a wall between round corners of 2.5 thicknesses 16 %
-* Round inner corners are in the stiffness of the joints, not in area and mass
 * Walls more than three times as thick as their neighbour are not joined to it
 
 Records: [GP_G6b_middle_surfaces](../foundations/prereg/GP_G6b_middle_surfaces.md). Code: `cad/middle.py:middle_of`, `workflow/thin.py:shell_of`, `workflow/thin.py:joint_zone`, `fem/mesh/cad.py:cad_sheet`, `core/laminate_section.py:LaminateSection`. Tests: `test_cad_middle.py`, `test_workflow_thin.py`. Claims: none.
@@ -535,7 +541,7 @@ Records: [GP_G6b_middle_surfaces](../foundations/prereg/GP_G6b_middle_surfaces.m
 
 **Missed or missing.**
 
-* No warping unknown in the frame: a mode that turns an open section with a held end was 14 % low
+* Until 31 December 2026 the frame had no unknown for warping, and a mode that turns an open section with a held end was 14 % low; it has one now (0.1 %). The stresses that go with it are not in `stress`
 * One material in a section
 * A part with branches is refused; struts are round
 
@@ -549,11 +555,11 @@ Records: [GP_G6_sections](../foundations/prereg/GP_G6_sections.md). Code: `cad/c
 
 **Criterion.** Force, moment and work pass to 1e-10; rigid motions cost nothing; patch tests of tension, bending and shear; cantilevers and frames made of mixed parts within 1 % of solid models, frequencies too.
 
-**Found.** Solids, shells, frames, springs and masses as one structure, joined by equations that do no work: an edge of a shell on a face of a solid, a beam on a face, on a section of walls or on a patch of a plate, rigid links and hinges. A part is cut by planes and each piece gets its kind of model. Forces, moments and work pass to 1e-10, patches to 1e-8; five of six new parts within 1 % of solids.
+**Found.** Solids, shells, frames, springs and masses as one structure, joined by equations that do no work: an edge of a shell on a face of a solid, a beam on a face, on a section of walls or on a patch of a plate, rigid links and hinges. A part is cut by planes and each piece gets its kind of model. Forces, moments and work pass to 1e-10, patches to 1e-8; six new parts within 1 % of solids.
 
 **Missed or missing.**
 
-* No warping passes between a beam and walls or solids; twisting modes of open sections came out 12 % low
+* Until 31 December 2026 no warping passed between a beam and walls or solids, and twisting modes of open sections came out 12 % low; it passes now (0.5 %)
 * Stresses at the joints are not those of the part over about one thickness
 * Cuts are planes; their places are chosen by the user
 * Contact and bolts inside of a joined structure are not possible
@@ -568,7 +574,7 @@ Records: [GP_G6c_joined](../foundations/prereg/GP_G6c_joined.md). Code: `fem/joi
 
 **Criterion.** Indicator against the true error on at least 30 cases; the chosen model keeps the tolerance on held-back cases, with the share that fails reported.
 
-**Found.** `answer_by` gives a beam, shell or solid answer with a range from reasons that are read off the simple solution (warping and narrowing held at the ends, shear, walls that bend, joints, volume that the walls miss), and `simplest` takes the first kind of model that is good enough. Weights fitted to 40 parts, judged on 28 new ones (385 answers): inside of their range 94 to 100 %, two accepted answers off by more than the tolerance and none by more than twice as much.
+**Found.** `answer_by` gives a beam, shell or solid answer with a range from reasons that are read off the simple solution (warping and narrowing held at the ends, shear, walls that bend, joints, volume that the walls miss), and `simplest` takes the first kind of model that is good enough. Weights fitted to 40 parts, judged on 28 new ones (392 answers): inside of their range 91 to 97 %, one accepted answer off by more than the tolerance (2.1 % where 2 % were allowed); within 5 % a beam or a shell for every one of the 28 parts, none of them wrong.
 
 **Missed or missing.**
 
@@ -583,9 +589,11 @@ Records: [GP_G6d_idealization](../foundations/prereg/GP_G6d_idealization.md). Co
 
 | Planned | Implemented | Independently verified | Partly | Not reached | Registered checks that were missed | Other limits | Needed by |
 |---:|---:|---:|---:|---:|---:|---:|:---|
-| 5 | 5 | 4 | 1 | 0 | 0 | 17 | G9 |
+| 5 | 5 | 4 | 1 | 0 | 1 | 17 | G9 |
 
 **Came to light on the way.** VTK 9.7.3 looks for the longest edge of a brick among six of its twelve edges; gmsh 5.0.0 gives a smallest determinant for pyramids that lies above determinants of its own. gmsh's area of a spline with a cut border is up to 1.4 % off, which looked like a wrong face.
+
+**Registered checks that were missed** (why, and what holds now: [`docs/vv_kapanan.md`](../vv_kapanan.md); open ones: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_sz4_fewer_unknowns_for_the_same_error[two holes-energy]` in [GP_G7c_sizes](../foundations/prereg/GP_G7c_sizes.md), a limit that stays.
 
 ### G7.1 Meshes of several kinds of cells
 
@@ -743,9 +751,11 @@ Records: [GP_G8b_assembly_model](../foundations/prereg/GP_G8b_assembly_model.md)
 
 | Planned | Implemented | Independently verified | Partly | Not reached | Registered checks that were missed | Other limits | Needed by |
 |---:|---:|---:|---:|---:|---:|---:|:---|
-| 4 | 4 | 4 | 0 | 0 | 0 | 12 | G3, G13 |
+| 4 | 4 | 4 | 0 | 0 | 7 | 12 | G3, G13 |
 
 **Came to light on the way.** A shell with an offset on a curved surface resisted a rigid rotation by 1e-6 to 1e-5 of its stiffness, a mistake older than this programme. pyNastran 1.4.1 turns a load that falls to zero into an even one when it writes `PLOAD1` again. The triangle S3 of CalculiX is 31 % off on a thin plate.
+
+**Registered checks that were missed** (why, and what holds now: [`docs/vv_kapanan.md`](../vv_kapanan.md); open ones: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_in1_in3_shells[S3-24-0.0]` in [GP_G9b_input_files](../foundations/prereg/GP_G9b_input_files.md), a limit that stays; `test_in1_in3_beams[L3-rectangle-values0]` in [GP_G9b_input_files](../foundations/prereg/GP_G9b_input_files.md), a limit that stays; `test_in1_in3_beams[L2-rectangle-values2]` in [GP_G9b_input_files](../foundations/prereg/GP_G9b_input_files.md), a limit that stays; `test_in1_in3_beams[L3-box-values4]` in [GP_G9b_input_files](../foundations/prereg/GP_G9b_input_files.md), a limit that stays; `test_nb5_missed[beam_modes/broken/beam_modes.dat]` in [GP_G9c_nastran](../foundations/prereg/GP_G9c_nastran.md), method fixed; `test_nb5_missed[sol_101_elements/mode_solid_shell_bar.bdf]` in [GP_G9c_nastran](../foundations/prereg/GP_G9c_nastran.md), method fixed; `test_nb5_missed[unit/pload4/cpenta.bdf]` in [GP_G9c_nastran](../foundations/prereg/GP_G9c_nastran.md), a limit that stays.
 
 ### G9.1 One description of an engineering model
 
@@ -795,7 +805,7 @@ Records: [GP_G9b_input_files](../foundations/prereg/GP_G9b_input_files.md). Code
 **Missed or missing.**
 
 * Nastran is not at hand: that it reads the written files is not shown
-* Three limits against its results are missed: a twist frequency, frequencies of a model of single cells, single prisms of the first degree
+* Three limits against its results were missed: a twist frequency, frequencies of a model of single cells, single prisms of the first degree; what they were is in the record since 31 December 2026
 * Membranes and warm shells are read, but not calculated
 * The cards are from memory and from 83 files, not from the manual
 
@@ -827,7 +837,7 @@ Records: [GP_G9d_fields](../foundations/prereg/GP_G9d_fields.md). Code: `exchang
 
 **Came to light on the way.** One of the five designs, the bracket, was held along the whole of its bolt holes, which it was not made for, and both programs agreed on a stiffness that no body held in its bosses can have. It came to light at D7; the case was calculated again with its own supports. FreeCAD's plain integration puts one of the five volumes 2e-6 beside the kernel's adaptive one.
 
-**Registered checks that were missed** (why: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_ds1_second_order[axes0]` in [GP_G10a_dual_surface](../foundations/prereg/GP_G10a_dual_surface.md), `test_ds4_no_quadrilateral_looks_inwards[0.5]` in [GP_G10a_dual_surface](../foundations/prereg/GP_G10a_dual_surface.md), `test_ds4_no_quadrilateral_looks_inwards[0.25]` in [GP_G10a_dual_surface](../foundations/prereg/GP_G10a_dual_surface.md), `test_ds5_fewer_faces_of_the_stool` in [GP_G10a_dual_surface](../foundations/prereg/GP_G10a_dual_surface.md), `test_sp3_patches_converge[ring]` in [GP_G10b_smooth_surfaces](../foundations/prereg/GP_G10b_smooth_surfaces.md), `test_sp3_patches_converge[ellipsoid]` in [GP_G10b_smooth_surfaces](../foundations/prereg/GP_G10b_smooth_surfaces.md), `test_rb6_other_programs_take_it[stool]` in [GP_G10c_solid_of_patches](../foundations/prereg/GP_G10c_solid_of_patches.md), `test_mj2_what_patches_cost[cantilever]` in [GP_G10d_judged_by_mechanics](../foundations/prereg/GP_G10d_judged_by_mechanics.md), `test_mj2_what_patches_cost[bracket]` in [GP_G10d_judged_by_mechanics](../foundations/prereg/GP_G10d_judged_by_mechanics.md), `test_mj2_what_patches_cost[stool]` in [GP_G10d_judged_by_mechanics](../foundations/prereg/GP_G10d_judged_by_mechanics.md).
+**Registered checks that were missed** (why, and what holds now: [`docs/vv_kapanan.md`](../vv_kapanan.md); open ones: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_ds1_second_order[axes0]` in [GP_G10a_dual_surface](../foundations/prereg/GP_G10a_dual_surface.md), check corrected; `test_ds4_no_quadrilateral_looks_inwards[0.5]` in [GP_G10a_dual_surface](../foundations/prereg/GP_G10a_dual_surface.md), method fixed; `test_ds4_no_quadrilateral_looks_inwards[0.25]` in [GP_G10a_dual_surface](../foundations/prereg/GP_G10a_dual_surface.md), method fixed; `test_ds5_fewer_faces_of_the_stool` in [GP_G10a_dual_surface](../foundations/prereg/GP_G10a_dual_surface.md), a limit that stays; `test_sp3_patches_converge[ring]` in [GP_G10b_smooth_surfaces](../foundations/prereg/GP_G10b_smooth_surfaces.md), a limit that stays; `test_sp3_patches_converge[ellipsoid]` in [GP_G10b_smooth_surfaces](../foundations/prereg/GP_G10b_smooth_surfaces.md), a limit that stays; `test_rb6_other_programs_take_it[stool]` in [GP_G10c_solid_of_patches](../foundations/prereg/GP_G10c_solid_of_patches.md), a limit that stays; `test_mj2_what_patches_cost[cantilever]` in [GP_G10d_judged_by_mechanics](../foundations/prereg/GP_G10d_judged_by_mechanics.md), check corrected; `test_mj2_what_patches_cost[bracket]` in [GP_G10d_judged_by_mechanics](../foundations/prereg/GP_G10d_judged_by_mechanics.md), check corrected; `test_mj2_what_patches_cost[stool]` in [GP_G10d_judged_by_mechanics](../foundations/prereg/GP_G10d_judged_by_mechanics.md), a limit that stays.
 
 ### G10.1 Surfaces of a design
 
@@ -841,8 +851,8 @@ Records: [GP_G9d_fields](../foundations/prereg/GP_G9d_fields.md). Code: `exchang
 
 **Missed or missing.**
 
-* MISSED: order of the distance for a ball 1.885 (1.9 asked)
-* MISSED: 4 of 187 816 quadrilaterals of random fields look against the slope of the field (none asked)
+* MISSED as registered: order of the distance for a ball 1.885 (1.9 asked) between cells of 0.1 and 0.05; 2.01 between 0.05 and 0.025 (DS1b)
+* MISSED at first, fixed on 31 December 2026: 4 of 187 816 quadrilaterals of random fields looked against the slope of the field (none asked); none does now
 * MISSED: the stool needs half as many faces as triangles, 2.5 times fewer were asked for; its walls of 0.6 mm need small cells
 * Creases that lie inside of a cell are met as far as the field tells of them
 
@@ -860,7 +870,7 @@ Records: [GP_G10a_dual_surface](../foundations/prereg/GP_G10a_dual_surface.md). 
 
 **Missed or missing.**
 
-* MISSED: order of the largest distance for a ring 1.63 and an ellipsoid 1.54 (1.8 asked), beside corners of three or five quadrilaterals
+* MISSED: order of the largest distance for a ring 1.63 and an ellipsoid 1.54 (1.8 asked), beside corners of three or five quadrilaterals: there the patches have one tangent plane, but not the curvature of the surface (SP3b)
 * Largest jump of the tangent plane 8 to 24 degrees, where a crease runs through a patch
 
 Records: [GP_G10b_smooth_surfaces](../foundations/prereg/GP_G10b_smooth_surfaces.md). Code: `cad/triangle_faces.py:faces_in_triangles`, `cad/patches.py:fitted_net`. Tests: `test_cad_patches.py`. Claims: `a_density_as_a_cad_solid`.
@@ -911,8 +921,8 @@ Records: [GP_G10c_solid_of_patches](../foundations/prereg/GP_G10c_solid_of_patch
 
 **Missed or missing.**
 
-* MISSED: the bracket, held along the whole of its holes, is 22 % softer than with patches of 2 mm and 50 % softer than the triangles of its field (2 and 4 % asked)
-* MISSED: cantilever and stool are 4.3 and 4.4 % stiffer than the triangles (4 % asked in both directions)
+* MISSED: the bracket, held along the whole of its holes, is 22 % softer than with patches of 2 mm and 50 % softer than the triangles of its field (2 and 4 % asked); held as it was made for, both limits hold (MJ7)
+* MISSED as registered: cantilever and stool are 4.3 and 4.4 % stiffer than the triangles (4 % asked in both directions). Against triangles without size the cantilever is 0.9 and 0.6 % softer (MJ2b); the triangles of the stool come to no value
 * Compliance is what the correction follows; frequency, buckling and stress are reported
 * Local: the correction moves the surface that is there and opens no hole
 
@@ -926,7 +936,7 @@ Records: [GP_G10d_judged_by_mechanics](../foundations/prereg/GP_G10d_judged_by_m
 
 **Came to light on the way.** A mesh with twelve cells around a hole misses a fifth of its largest stress: three of five parts that had been called right broke their limit in the other programs. A part is judged on meshes that become finer where the stress is high until it settles; at a sharp corner the answer says that there is no limit value. Differences over new meshes are no reference for the derivative by the thickness of a rib: the meshes scatter more. A study could end long before its optimum without a word, because thin cells held its steps back; it says now what its derivatives still promise. At the bound of a dimension a node beside a curved face got a speed out of its distance from the face, 764 mm per mm in one case, and with it a false derivative.
 
-**Registered checks that were missed** (why: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_cm4_against_new_meshes[bracket-rib]` in [GP_G11b_derivatives_by_dimensions](../foundations/prereg/GP_G11b_derivatives_by_dimensions.md), `test_ps9_the_derivatives_promise_little_more[E]` in [GP_G11c_parts_by_dimensions](../foundations/prereg/GP_G11c_parts_by_dimensions.md).
+**Registered checks that were missed** (why, and what holds now: [`docs/vv_kapanan.md`](../vv_kapanan.md); open ones: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_cm4_against_new_meshes[bracket-rib]` in [GP_G11b_derivatives_by_dimensions](../foundations/prereg/GP_G11b_derivatives_by_dimensions.md), check corrected; `test_ps9_the_derivatives_promise_little_more[E]` in [GP_G11c_parts_by_dimensions](../foundations/prereg/GP_G11c_parts_by_dimensions.md), method fixed.
 
 ### G11.1 Parameters of a design
 
@@ -957,7 +967,7 @@ Records: [GP_G11a_parameters](../foundations/prereg/GP_G11a_parameters.md). Code
 
 **Missed or missing.**
 
-* MISSED: the rib of the bracket against five new meshes (11 % and 45 %, 5 % asked): the meshes scatter by more than the rib changes; nine meshes over a wider range come to the slope
+* MISSED as registered: the rib of the bracket against five new meshes (11 % and 45 %, 5 % asked): the meshes scatter by more than the rib changes; against cells of the third degree 1.3 % (CM4b)
 * Derivatives hold within one topology
 * The mesh follows small changes; larger ones need a new mesh (the trust of the study)
 
@@ -975,7 +985,7 @@ Records: [GP_G11b_derivatives_by_dimensions](../foundations/prereg/GP_G11b_deriv
 
 **Missed or missing.**
 
-* MISSED: problem E ends with 1.1 % that the derivatives still promise (1 % asked)
+* MISSED at first, fixed on 31 December 2026: problem E ended at ten rounds with 1.1 % that the derivatives still promised (1 % asked); it runs until it ends now, with nothing left
 * Local minima; a lottery of forty designs stayed 5 and 47 % above two of the problems
 * The first run ended with parts that were too light: one mesh with twelve cells around a hole shows four fifths of the stress there
 * The second run ended before the optimum: steps that pull the mesh along are held back by thin cells
@@ -991,7 +1001,7 @@ Records: [GP_G11c_parts_by_dimensions](../foundations/prereg/GP_G11c_parts_by_di
 
 **Came to light on the way.** An optimum does not lie on its limit exactly, and fewer parts break it than the first order says. Perry's formula with one amplitude is up to 8.3 % on the unsafe side for a random bow.
 
-**Registered checks that were missed** (why: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_rf5_strength_by_perrys_formula` in [GP_G12b_surface_fields](../foundations/prereg/GP_G12b_surface_fields.md), `test_mk5_the_nominal_one_breaks_often` in [GP_G12c_makeable](../foundations/prereg/GP_G12c_makeable.md).
+**Registered checks that were missed** (why, and what holds now: [`docs/vv_kapanan.md`](../vv_kapanan.md); open ones: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_rf5_strength_by_perrys_formula` in [GP_G12b_surface_fields](../foundations/prereg/GP_G12b_surface_fields.md), check corrected; `test_mk5_the_nominal_one_breaks_often` in [GP_G12c_makeable](../foundations/prereg/GP_G12c_makeable.md), check corrected.
 
 ### G12.1 Tolerances
 
@@ -1039,7 +1049,7 @@ Records: [GP_G12b_surface_fields](../foundations/prereg/GP_G12b_surface_fields.m
 
 **Missed or missing.**
 
-* MISSED: the nominal optimum breaks its limit in 12.5 % of the parts, 20 % were expected
+* MISSED as registered: the nominal optimum breaks its limit in 12.5 % of the parts, 20 % were expected; the tolerances foresee 19.9 % and 48 parts allow anything from 3 to 17 of them (MK5b)
 * The numbers of the rules are defaults; no shop has seen the parts
 * One part with four toleranced dimensions
 
@@ -1120,7 +1130,7 @@ Records: [GP_G14a_thread](../foundations/prereg/GP_G14a_thread.md), [GP_G14b_par
 
 **Came to light on the way.** What was slow was mostly our own and not the kernel's or the mesh program's: the form of a spline face was fitted three times over, points were looked for in every cell with Newton's method, and the facets of a mesh were sorted once for every face of the part, which came to light with a part of 945 faces.
 
-**Registered checks that were missed** (why: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_tp5_measured_from_outside` in [GP_G15a_times](../foundations/prereg/GP_G15a_times.md).
+**Registered checks that were missed** (why, and what holds now: [`docs/vv_kapanan.md`](../vv_kapanan.md); open ones: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_tp5_measured_from_outside` in [GP_G15a_times](../foundations/prereg/GP_G15a_times.md), check corrected.
 
 ### G15.1 Time and memory from CAD to result
 
@@ -1134,7 +1144,7 @@ Records: [GP_G14a_thread](../foundations/prereg/GP_G14a_thread.md), [GP_G14b_par
 
 **Missed or missing.**
 
-* MISSED: TP5, the system charges 0.82 and 0.84 of the clock to the two shortest parts (0.85 asked), 0.88 to 0.99 to the other 22
+* MISSED: TP5, the system charges 0.82 and 0.84 of the clock to the two shortest parts (0.85 asked), 0.88 to 0.99 to the other 22: a wait of 0.6 to 2.2 s for the disk at the start (TP5b)
 * 4 parts ran into the limit of 300 s before: Concrete block 14x39x19.step, Lac-Can-400ml-cap.step, LinearSlide-MGN9H.step, Sprocket ISO606 simplex 6x2,8 z17.step
 * One machine with two shared cores; the exponents are straight lines through twenty parts and scatter
 * No GPU
@@ -1174,7 +1184,7 @@ Records: [GP_G15b_faster](../foundations/prereg/GP_G15b_faster.md). Code: `cad/f
 
 **Criterion.** Every task that is called verified has evidence of level 2 or higher; no measured data are claimed that are not there.
 
-**Found.** Every task names its tests by the six levels of the programme; `validation_matrix.json` and the table of page 17 are worked out from that by a test, which refuses a verified engineering task without evidence of level 2 or higher. 15 entries stand at level 4 (another solver) and 14 at level 5 (a whole chain on a realistic part). Level 6 is empty: no measured data are at hand, and none are claimed. 35 checks that missed their limits stay as strict expected failures.
+**Found.** Every task names its tests by the six levels of the programme; `validation_matrix.json` and the table of page 17 are worked out from that by a test, which refuses a verified engineering task without evidence of level 2 or higher. 15 entries stand at level 4 (another solver) and 14 at level 5 (a whole chain on a realistic part). Level 6 is empty: no measured data are at hand, and none are claimed. 35 checks missed their limits; all were closed on 31 December 2026, each with its reason in `docs/vv_kapanan.md`.
 
 **Missed or missing.**
 
@@ -1191,7 +1201,7 @@ Records: [GP_G0_audit](../foundations/prereg/GP_G0_audit.md). Code: none. Tests:
 
 **Came to light on the way.** The demonstrators found more in the library than its tests had: bolts that held a part far outside of their bosses, with all programs in agreement (D7); a study of dimensions that ended before its optimum (D1); a stress smoothed over cells as large as a radius (D1); bearings beside the middle of their journals (D6); a long box whose middle surface came out in pieces (D2); a search that zigzagged where two buckling modes change places (D4); cells that Netgen had folded at small radii (D1).
 
-**Registered checks that were missed** (why: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_gd3_target[d3_bolted_assembly-C11]` in [GP_G17_demonstrators](../foundations/prereg/GP_G17_demonstrators.md), `test_gd5_the_search_went_the_same_way[d1_satellite_bracket]` in [GP_G17_demonstrators](../foundations/prereg/GP_G17_demonstrators.md).
+**Registered checks that were missed** (why, and what holds now: [`docs/vv_kapanan.md`](../vv_kapanan.md); open ones: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_gd3_target[d3_bolted_assembly-C11]` in [GP_G17_demonstrators](../foundations/prereg/GP_G17_demonstrators.md), a limit that stays; `test_gd5_the_search_went_the_same_way[d1_satellite_bracket]` in [GP_G17_demonstrators](../foundations/prereg/GP_G17_demonstrators.md), check corrected.
 
 ### G17.1 Satellite equipment bracket
 
@@ -1239,7 +1249,7 @@ Records: [GP_G17_demonstrators](../foundations/prereg/GP_G17_demonstrators.md), 
 
 **Missed or missing.**
 
-* MISSED: C11, displacements in CalculiX with its own contact, tightened and pulled: largest difference over the largest: 0.06549 (at most 0.03)
+* MISSED: C11, displacements in CalculiX with its own contact, tightened and pulled: largest difference over the largest: 0.06549 (at most 0.03); at the edge of the hole under the seats, where the pressure has no largest value
 * No loosening, no embedding, no scatter of the preload
 * Curves of fatigue from memory, for no measured part
 
@@ -1336,7 +1346,7 @@ Records: [GP_G17_demonstrators](../foundations/prereg/GP_G17_demonstrators.md), 
 |---:|---:|---:|---:|---:|---:|---:|:---|
 | 6 | 6 | 6 | 0 | 0 | 0 | 12 | nothing |
 
-**Came to light on the way.** Others have closed most of R3: estimators with proofs for goals of linear elasticity came out in December 2025. Of eleven hypotheses four were falsified and a fifth for shells; the two that failed in R6 led to a third that held on ten new frames. The direct way to natural frequencies puts its shift far above the lowest squares of a slender part: a frame of 524 thousand unknowns was stopped after 18 minutes and some nine hundred solutions, and with a shift of its own it takes a minute. The default was not changed for that.
+**Came to light on the way.** Others have closed most of R3: estimators with proofs for goals of linear elasticity came out in December 2025. Of eleven hypotheses four were falsified and two more for shells; the two that failed in R6 led to a third that held on ten new frames. The direct way to natural frequencies puts its shift far above the lowest squares of a slender part: a frame of 524 thousand unknowns was stopped after 18 minutes and some nine hundred solutions, and with a shift of its own it takes a minute. The default was not changed for that.
 
 ### R1 Error-controlled choice of solid, shell and beam
 
@@ -1346,7 +1356,7 @@ Records: [GP_G17_demonstrators](../foundations/prereg/GP_G17_demonstrators.md), 
 
 **Criterion.** The registry has all its fields; known methods are not called new; a negative result is kept.
 
-**Found.** A doubt read off the beam or shell model, against solids on parts and supports that it had never seen. R1-H1 held; R1-H2 held for beams, falsified for shells; R1-H3 held. Against the rule of slenderness it gains for beams and nothing for shells.
+**Found.** A doubt read off the beam or shell model, against solids on parts and supports that it had never seen. R1-H1 held; R1-H2 and R1-H3 held for beams, falsified for shells. Against the rule of slenderness it gains for beams and nothing for shells.
 
 **Missed or missing.**
 

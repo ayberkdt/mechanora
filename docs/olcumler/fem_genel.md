@@ -167,3 +167,19 @@ Q8, H20/H27, kabuk/kiriş; MPC, periyodik ve eğik mesnet genel ağda (açık ha
 çözücüsü (PCG yalnız L4 ölçümünde); geometrik rijitlik; F-bar (04 ile); Cook zarı (yayınlanmış değerler kaynağından
 okunmadı); genel ağ YAML fiziği (yalnız Python API; katalogda `mesh:*` satırları `physics` boş); genel bozulmada
 uyumsuz modlu elemanlar (yalnız ızgarada kalıyor, genel ağda reddediliyor).
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_mesh_assembly.py::test_g4_curved_facet_traction[Q9]` | denetim düzeltildi | `test_mesh_assembly.py::test_g4_curved_facet_traction_posthoc_high_order_rule[Q9]` |
+| `test_mesh_assembly.py::test_g4_curved_facet_traction[T6]` | denetim düzeltildi | `test_mesh_assembly.py::test_g4_curved_facet_traction_posthoc_high_order_rule[T6]` |
+| `test_mesh_assembly.py::test_g5_3d_face_held_in_x_only_preregistered` | denetim düzeltildi | `test_mesh_assembly.py::test_g5_3d_face_held_in_x_only_posthoc` |
+| `test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh[T4]` | denetim düzeltildi | `test_mesh_verification.py::test_v3_posthoc_one_more_level[T4-ns0]` |
+| `test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh[T10]` | denetim düzeltildi | `test_mesh_verification.py::test_v3_posthoc_one_more_level[T10-ns1]` |
+| `test_mesh_locking.py::test_l1b_displacement_elements_lock[T4-6]` | denetim düzeltildi | `test_mesh_locking.py::test_l1b_t4_posthoc_finer_mesh` |
+| `test_mesh_locking.py::test_l4_condition_number_grows_100_fold` | denetim düzeltildi | `test_mesh_locking.py::test_l4_scaling_and_refinement_do_not_remove_locking` |
+<!-- /vv_kapanan -->

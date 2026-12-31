@@ -65,3 +65,14 @@ Benasciutti 0.845 for two peaks and k = 5, which the test keeps in sight), FA6 f
 six spectra and k = 8 and 10: 0.86 to 1.07 for k ≤ 5 and 0.86 to 1.25 for k = 8 and 10; Tovo–Benasciutti down to 0.67, Dirlik down to 0.78.
 The formula was taken from memory and compared with the review of Dirlik and Benasciutti (Metals 2021, 11, 1333), which names the factor
 and the parameter; the paper of 2006 itself was not read.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_multiaxial_fatigue.py::test_fa5_two_peaks_as_registered` | method fixed | itself |
+| `test_multiaxial_fatigue.py::test_fa6_damage_as_registered` | method fixed | itself |
+<!-- /vv_kapanan -->

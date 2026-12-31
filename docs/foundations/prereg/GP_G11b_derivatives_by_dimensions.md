@@ -68,3 +68,13 @@ Second run `docs/olcumler/GP_G11ab_ikinci_kosu.txt`: all checks but one.
 | CM8 | the bracket with its round corner at the lower bound, all middles of sides on the round face put on their chords: speeds by the corner against those of the untouched mesh | a quarter of the largest speed; none larger by more than 5 % | the faces move, the mesh is only where they are read |
 
 Found on 30 December 2026 with problem B of GP_G11c, whose study wanted a larger corner because the part would become lighter, and it does not. At a bound the difference is taken to one side, with the weights 2 and −½ and the place of the node itself as the third point. A mesher, or the straightening of folded cells, puts some middles of sides on the chord of a curved face, and such a node lies beside the face; its distance, over a step of 7e-5 mm, became a speed of 764 mm for 1 mm. The third point is the nearest place on the face now. In the middle of a range the weights add up to nothing and the distance fell out, so that CM1 to CM7 are not touched. With the mistake CM8 gives 803 where the largest speed is 0.35, without it the speeds are apart by 1e-9.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_cad_motion.py::test_cm4_against_new_meshes[bracket-rib]` | check corrected | `test_cad_motion.py::test_cm4b_a_rib_against_cells_of_the_third_degree` |
+<!-- /vv_kapanan -->

@@ -8,7 +8,7 @@ How far a source was read: *summary*: what a program wrote about the text when i
 
 | | Direction | Hypotheses |
 |:---|:---|:---|
-| R1 | Error-controlled choice of solid, shell and beam | R1-H1 held; R1-H2 held for beams, falsified for shells; R1-H3 held |
+| R1 | Error-controlled choice of solid, shell and beam | R1-H1 held; R1-H2 held for beams, falsified for shells; R1-H3 held for beams, falsified for shells |
 | R2 | Reconstruction that keeps the mechanics | R2-H1 falsified; R2-H2 falsified |
 | R3 | Simplifying geometry for a goal | R3-H1 held |
 | R4 | Robust optimization of CAD parts | R4-H1 held |
@@ -37,11 +37,11 @@ How far a source was read: *summary*: what a program wrote about the text when i
 
 **What it could add.** Possible: a measured statement where such a doubt transfers to parts and supports that no weight has seen, with the data. No method is claimed as new.
 
-**R1-H1: held.** On new parts of known and of other families with one held end the range holds at least 88 % of the answers, and of those accepted within 5 % at most one in twenty is wrong. *Falsified if* coverage below 88 %, or more than 5 % wrong, for beams or for shells. *Evidence:* 28 parts: 97 % of the beam answers and 96 % of the shell answers lie inside; accepted within 5 %: 81 beams with 1 wrong, 172 shells with 0 wrong. Two earlier rounds had missed limits (GP_G6d).
+**R1-H1: held.** On new parts of known and of other families with one held end the range holds at least 88 % of the answers, and of those accepted within 5 % at most one in twenty is wrong. *Falsified if* coverage below 88 %, or more than 5 % wrong, for beams or for shells. *Evidence:* 28 parts: 95 % of the beam answers and 94 % of the shell answers lie inside; accepted within 5 %: 108 of 169 beams that are that good and 196 of 196 shells, none wrong. Two earlier rounds had missed limits; this is the fourth, after beams have learned to warp (GP_G6d).
 
-**R1-H2: held for beams, falsified for shells.** The doubt accepts more answers than the rule of slenderness with fewer wrong ones. *Falsified if* for beams or for shells the rule of 10 or of 5 does as well. *Evidence:* Beams within 5 %: length over section from 10 on accepts 14 answers, 0 wrong, the worst 4 % off; from 5 on 98, 29 wrong, worst 327 %; the doubt 81, 1 wrong, worst 8 %. Shells: the rule of 10 accepts 175 with 0 wrong, the doubt 172 with 0: nothing is gained.
+**R1-H2: held for beams, falsified for shells.** The doubt accepts more answers than the rule of slenderness with fewer wrong ones. *Falsified if* for beams or for shells the rule of 10 or of 5 does as well. *Evidence:* Beams within 5 %: length over section from 10 on accepts 28 answers, 0 wrong, the worst 0.9 % off; from 5 on 119, 5 wrong, worst 36 %; the doubt 108, 0 wrong, worst 3.4 %. Shells: the rule of 5 accepts 182 with 0 wrong, the doubt 196 with 0: nothing is gained.
 
-**R1-H3: held.** The same weights keep the promise of H1 when both ends are held, a support that they have never seen. *Falsified if* as for H1: coverage below 88 %, or more than 5 % wrong. *Evidence:* beam: 112 answers, 93 % inside, 15 accepted within 5 %, 0 wrong, worst 2.6 %; shell: 108 answers, 94 % inside, 100 accepted within 5 %, 0 wrong, worst 4.1 % (frequencies only)
+**R1-H3: held for beams, falsified for shells.** The same weights keep the promise of H1 when both ends are held, a support that they have never seen. *Falsified if* as for H1: coverage below 88 %, or more than 5 % wrong. *Evidence:* Beams: 112 answers, 91 % inside, 26 accepted within 5 %, 0 wrong, worst 1.7 %. Shells: 108 answers, only 83 % inside, 102 accepted within 5 %, 0 wrong, worst 3.4 % (frequencies only). The solid is 1 to 3 % stiffer than the shell when both ends are clamped, and the doubt has no reason for that: the ranges are 0.1 to 1.3 % too narrow. In the third round the shells were further off and had wider ranges, 94 % inside.
 
 **Compared with:** slenderness: a beam from length over section 10 (or 5) on, a shell from width over wall 10 (or 5) on; the solid itself, converged.
 
@@ -197,7 +197,7 @@ How far a source was read: *summary*: what a program wrote about the text when i
 
 **Protocol:** a plate with a bore of five radii under two loads; change of the compliance when the bore is gone, against both predictions.
 
-**Counterexamples.** The rib of a bracket: five meshes scatter more than its derivative; a difference over new meshes is no reference there (CM4 of GP_G11b, a strict expected failure).
+**Counterexamples.** The rib of a bracket: five meshes of T10 cells scatter as much as the rib changes the answer; a difference over new meshes is no reference there. With cells of the third degree of another program it is one, and the derivative agrees within 1.3 % (CM4b of GP_G11b).
 
 **Cost.** An estimate takes as long as two small meshes; a derivative one adjoint and two drawings.
 
@@ -236,12 +236,12 @@ How far a source was read: *summary*: what a program wrote about the text when i
 
 **Protocol:** twice ten frames by lot, two or three members with sections of thin walls and solid blocks at the corners, half of them held at both ends; the second ten for the rules that the first ten led to; members as beams against solids throughout: the work of three loads, the squares of two frequencies; each member alone, as a solid and as a beam, under the section forces that it has in the cheap model; the errors weighted with the shares of the elastic energy and summed, against the true error.
 
-**Counterexamples.** A part that is nearly rigid as a solid can carry the whole error if its joint is modelled wrongly: a beam that ends in a shell of an I section loses its warping, 11.8 % of the second frequency (GP_G6c). A wing that is reduced to its six lowest motions flutters at 60 m/s; with 24 motions its skin behind the spars flutters at a third of that speed (demonstrator D2, GP_G17). A cut-off by frequency says nothing about an answer that depends on the coupling of high motions.
+**Counterexamples.** A part that is nearly rigid as a solid can carry the whole error if its joint is modelled wrongly: a beam that ended in a shell of an I section lost its warping, 11.8 % of the second frequency, until beams had an unknown for it (GP_G6c). A wing that is reduced to its six lowest motions flutters at 60 m/s; with 24 motions its skin behind the spars flutters at a third of that speed (demonstrator D2, GP_G17). A cut-off by frequency says nothing about an answer that depends on the coupling of high motions.
 
 **Cost.** Twenty frames as solids 1473 s, with beams 670 s (most of it for the solid blocks), their members alone 177 s, one core.
 
 **Data:** [research_r6.json](../../docs/geometry_program/research_r6.json), [research_r6_second.json](../../docs/geometry_program/research_r6_second.json), [GP_G6b_joint_zones.json](../../docs/olcumler/GP_G6b_joint_zones.json).
 
-**Limits.** Ten small frames with solid blocks at their corners; no bolts, no contact. Only beams in the place of solids; shells were part of the plan and were left out. The members need the forces of a model of the whole; where that model is far off, so are they.
+**Limits.** Ten small frames with solid blocks at their corners; no bolts, no contact. Measured on 30 December 2026 with beams that did not warp. Members of open section are much closer to their solids since then, so the errors would be smaller today; the frames were not calculated again. Only beams in the place of solids; shells were part of the plan and were left out. The members need the forces of a model of the whole; where that model is far off, so are they.
 
 **Tried and given up.** All choices of beam, shell and solid for frames of three to five parts, as first planned: too many solids for this machine.

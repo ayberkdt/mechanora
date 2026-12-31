@@ -112,15 +112,19 @@ def problems(t: dict[str, Any]) -> list[str]:
 
 
 @cache
-def missed() -> dict[str, list[tuple[str, str]]]:
-    """Gate → (test, record) of the registered checks that were missed: the entries of the ledger whose record is named after it."""
-    ledger = json.loads((REPO / "docs" / "vv_kutugu.json").read_text(encoding="utf-8"))
-    out: dict[str, list[tuple[str, str]]] = {}
-    for r in ledger["xfail"]:
+def missed() -> dict[str, list[tuple[str, str, str]]]:
+    """Gate → (test, record, what became of it) of the registered checks that were missed: the entries of the ledger and of the register
+    of closed ones whose record is named after it."""
+    docs = REPO / "docs"
+    entries = [(r, "open") for r in json.loads((docs / "vv_kutugu.json").read_text(encoding="utf-8"))["xfail"]]
+    entries += [(r, {"fixed": "method fixed", "corrected": "check corrected", "finding": "a limit that stays"}[r["as"]])
+                for r in json.loads((docs / "vv_kapanan.json").read_text(encoding="utf-8"))["closed"]]
+    out: dict[str, list[tuple[str, str, str]]] = {}
+    for r, how in entries:
         name = Path(r["record"]).stem
         gate = re.match(r"GP_(G\d+)", name)
         if gate:
-            out.setdefault(gate[1], []).append((r["nodeid"].rpartition("::")[2], name))
+            out.setdefault(gate[1], []).append((r["nodeid"].rpartition("::")[2], name, how))
     return out
 
 
@@ -143,8 +147,9 @@ def gate_report(data: dict[str, Any], g: str) -> list[str]:
             f"| {len(own)} | {sum(bool(t['decision']) for t in own)} | {len(independent)} | {sum(t['decision'] == 'PARTIAL' for t in own)} | "
             f"{sum(t['decision'] == 'FAIL' for t in own)} | {len(lost)} | {sum(not x.startswith('MISSED') for x in said)} | {', '.join(after) or 'nothing'} |", "",
             f"**Came to light on the way.** {data['found'].get(g, 'Not written yet.')}", "",
-            *(["**Registered checks that were missed** (why: [`docs/vv_kutugu.md`](../vv_kutugu.md)): "
-               + ", ".join(f"`{n}` in [{r}](../foundations/prereg/{r}.md)" for n, r in lost) + ".", ""] if lost else [])]
+            *(["**Registered checks that were missed** (why, and what holds now: [`docs/vv_kapanan.md`](../vv_kapanan.md); open ones: "
+               "[`docs/vv_kutugu.md`](../vv_kutugu.md)): "
+               + "; ".join(f"`{n}` in [{r}](../foundations/prereg/{r}.md), {how}" for n, r, how in lost) + ".", ""] if lost else [])]
 
 
 def plan_page(data: dict[str, Any]) -> str:

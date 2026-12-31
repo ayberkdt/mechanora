@@ -69,3 +69,17 @@ Added after the first run: GM7 (the reported bound of area and volume covers the
 Second run: 142 passed, 1 expected failure; the same with Python 3.11 and NumPy 1.26, and beside gmsh and PARDISO.
 
 **Decision.** G1.1, G1.2, G1.4: PASS. G1.3: PARTIAL (GM5).
+
+## 31 December 2026: GM5
+
+The circle in which two balls meet is stored on each ball as a spline that is good to 1e-7, and exactly in space. Our integrals took the first and were 4.4e-9 off; they take the exact edge now, put onto the surface, and are 1e-15 off. The same for cylinders, cones and balls that are cut at an angle (GM5b).
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_cad_geometry.py::test_gm5_common_volume_of_two_balls` | method fixed | itself |
+<!-- /vv_kapanan -->

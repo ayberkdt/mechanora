@@ -246,3 +246,13 @@ Eşiksiz rapor:
 Burkulma (06 §2), geometri aktarımı ve gövdeye uyumlu yeniden analiz (06 §3), T10, Tresca / Drucker-Prager /
 Tsai-Wu için türevlenebilirlik kontrolleri, malzeme arayüzü tekilliği, 3-B tekillik, sonlu şekil değiştirme
 ölçüleri. L-bracket için yöntemler arası karşılaştırma yapılmadı: tasarımlar yükü taşımadığı için anlamlı değil.
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_stress_lbracket.py::test_y2_one_body_gate_on_the_returned_design[augmented_lagrangian]` | yöntem düzeldi | kendisi |
+<!-- /vv_kapanan -->

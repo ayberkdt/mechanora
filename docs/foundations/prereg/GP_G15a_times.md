@@ -51,3 +51,13 @@ Second run (`docs/olcumler/GP_G15_ikinci_kosu.txt`): 22 passed, 1 missed.
 * **TP6**: five densities become solids of 477 to 945 faces in 20 to 108 s with at most 1.7 GB.
 
 **Came to light**: the search for contacts of an assembly of 26 bodies ended with an error, and places on a part were spread again for every pair of its faces (CC7 of GP_G8a). Both are repaired after the measurement; the table shows the state before.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_faster_geometry.py::test_tp5_measured_from_outside` | check corrected | `test_faster_geometry.py::test_tp5b_measured_from_outside` |
+<!-- /vv_kapanan -->

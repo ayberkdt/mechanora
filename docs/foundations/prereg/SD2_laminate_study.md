@@ -57,3 +57,15 @@ A single p-norm is also conservative in a uniform field, by N^(1/p) for N equal 
 **ST7.** The two paths add the same numbers in another order. A shell of this slenderness has a condition number near 1e6, so 1e-10 is what can be expected.
 
 **ST9 found a fault:** a mesh with a single element has no neighbours, and the gradient of the strains stopped with an error of NumPy. It is now zero there.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_laminate_study.py::test_st3_a_double_frequency_has_a_derivative_when_both_modes_are_taken` | check corrected | `test_laminate_study.py::test_st3b_the_same_with_a_response_that_sees_the_pair` |
+| `test_laminate_study.py::test_st6_the_lightest_laminate_that_holds` | finding | `test_laminate_study.py::test_st6b_one_constraint_for_every_ply_and_mode[MMA-0.1]`, `[MMA-0.6]`, `[GCMMA-0.1]`, `[GCMMA-0.6]` |
+| `test_laminate_study.py::test_st7_the_model_is_the_shell_of_its_laminates[as registered]` | check corrected | `test_laminate_study.py::test_st7b_the_model_is_the_shell_of_its_laminates` |
+<!-- /vv_kapanan -->

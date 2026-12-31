@@ -59,3 +59,13 @@ First run (`docs/olcumler/fd_f06_ilk_kosu.txt`): 17 passed, 5 failed. No limit w
 **After the run.** The step between two meshes grows with the crack if the file gives none (a quarter of its length, at most six cells): the example [`growing_crack.yaml`](../../../examples/analysis/growing_crack.yaml) takes 22 meshes and 4 s, and is 0.02 % from steps of 0.5 mm.
 
 **Falsifiers.** None spoke.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_crack_growth.py::test_cg5_one_overload[False]` | check corrected | `test_crack_growth.py::test_cg5_one_overload` |
+<!-- /vv_kapanan -->

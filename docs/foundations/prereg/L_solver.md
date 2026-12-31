@@ -61,3 +61,13 @@ Regression: every test file that uses `Factorization` plus this file: 121 passed
 its pivots (of a second elimination with diagonal pivots where rows were exchanged). Pivots of the size of rounding errors belong
 to a singular matrix and are left to the check of the residual. The registered L2c holds; a plate shifted beyond its first
 eigenvalues is refused on both paths and solved below them.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_solver_diagnostics.py::test_l2c_spd_path_does_not_return_silently_on_indefinite` | method fixed | itself |
+<!-- /vv_kapanan -->

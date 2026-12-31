@@ -60,3 +60,14 @@ Run: `python -m pytest tests/toporlogy/test_heat_transfer.py -q -s -p no:randoml
 | HT8 | constant 2.7155 |
 | HT9 | −1.5 % … +1.0 % |
 | HT10 | −0.5 %, −1.2 % |
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_heat_transfer.py::test_ht6_vertical_plate_against_the_similarity_solution[7.0]` | check corrected | `test_heat_transfer.py::test_ht6b_post_hoc_laminar_correlation[0.72]`, `[7.0]`, `[100.0]` |
+| `test_heat_transfer.py::test_ht7_turbulent_pipe_against_dittus_boelter[1000000.0]` | check corrected | `test_heat_transfer.py::test_ht7b_turbulent_pipe_against_petukhov[10000.0]`, `[100000.0]`, `[1000000.0]` |
+<!-- /vv_kapanan -->

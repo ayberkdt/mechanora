@@ -48,3 +48,13 @@ so the solid stresses are 5–20 MPa. Run: `python -m pytest tests/toporlogy/tes
   F = 2e6, 5e6, 1e7), so the condition "≥ 20 %" cannot be met (the elastic moduli scale with w, the creep law does
   not). A set-up calibration (A = 1e-5, 1e-4; F = 5e6, 1e7: ratios 1.045, 1.17, 1.40, 2.39) was measured before the
   replacement preregistration CO6 (`CO6_creep_topology.md`); no CO5/CO6 optimisation was run before it.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_creep_topology.py::test_co4_detached_history_changes_gradient` | check corrected | `test_creep_topology.py::test_co4b_detached_history_strong_creep_posthoc` |
+<!-- /vv_kapanan -->

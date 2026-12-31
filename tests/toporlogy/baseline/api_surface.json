@@ -1788,7 +1788,8 @@
   "face_integrals": "face_integrals(face,origin,rtol,rounds)",
   "plain": "plain(kind,edges)",
   "solid_moments": "solid_moments(faces,senses,origin,rtol)",
-  "spline_surface": "spline_surface(face)"
+  "spline_surface": "spline_surface(face)",
+  "splines_on": "splines_on(face)"
  },
  "toporlogy.cad.middle": {
   "MiddleSurface": {
@@ -4556,6 +4557,7 @@
     "D",
     "isotropic",
     "k",
+    "less",
     "mass",
     "offset",
     "ply_stresses",
@@ -7331,6 +7333,7 @@
     "fingerprint",
     "fix",
     "force",
+    "force_on_all",
     "gravity",
     "grounded",
     "hinge",
@@ -7348,7 +7351,8 @@
     "stiffness",
     "stiffness_of_tension",
     "temperature",
-    "unknowns"
+    "unknowns",
+    "warping_unknown"
    ],
    "class": "Frame"
   },
@@ -7357,6 +7361,7 @@
     "along",
     "displacement",
     "ends",
+    "energies",
     "energy",
     "forces",
     "largest_stress",
@@ -7364,16 +7369,19 @@
     "rotation",
     "stress",
     "tension",
-    "torsion_stress"
+    "torsion_stress",
+    "warping"
    ],
    "class": "FrameSolution"
   },
   "Section": {
    "attrs": [
+    "Cw",
     "Iy",
     "Iyz",
     "Iz",
     "J",
+    "Js",
     "Wt",
     "box",
     "centroid",
@@ -7590,6 +7598,7 @@
     "tie",
     "unknowns",
     "values",
+    "warping_on_face",
     "weight"
    ],
    "class": "JoinedStructure"
@@ -8368,7 +8377,8 @@
     "principal",
     "sharp",
     "stress",
-    "wall"
+    "wall",
+    "warping_at"
    ],
    "class": "CrossSection"
   },
@@ -10172,6 +10182,10 @@
  },
  "toporlogy.fem.shell": {
   "DRILL": "<float>",
+  "DrillingWarning": {
+   "attrs": [],
+   "class": "DrillingWarning"
+  },
   "FlatShell": {
    "attrs": [
     "line_load",
@@ -10193,6 +10207,7 @@
   "boundary_edges": "boundary_edges(mesh,nodes)",
   "cylinder_surface": "cylinder_surface(radius,length,n_theta,n_z,angle)",
   "drilling_matrix": "drilling_matrix(a,b,t,nu,drill)",
+  "drilling_softening": "drilling_softening(mesh,t,drill)",
   "edge_load": "edge_load(mesh,nodes,force,moment)",
   "facet_frame": "facet_frame(X)",
   "facet_matrix": "facet_matrix(X,t,nu,drill)",
@@ -10973,6 +10988,10 @@
    ],
    "class": "CellOptimizeResult"
   },
+  "GreyCellWarning": {
+   "attrs": [],
+   "class": "GreyCellWarning"
+  },
   "PeriodicDensityFilter": {
    "attrs": [
     "backward"
@@ -11125,6 +11144,7 @@
   "elements_touching_nodes": "elements_touching_nodes(domain,nodes,active_only)",
   "min_cut_cells": "min_cut_cells(solid,a,b,connectivity,frozen)",
   "one_body": "one_body(domain,interfaces,ties,constraint,eta,bound,sink,threshold,repair_section,symmetry,response_kw)",
+  "one_body_cut": "one_body_cut(domain,xphys,interfaces,threshold,least,connectivity)",
   "split_benchmark": "split_benchmark(dim,n,coupling,h)",
   "tie_regions": "tie_regions(domain,groups,section,avoid,keep_cost)",
   "with_keep": "with_keep(domain,extra_keep)"
@@ -12277,7 +12297,7 @@
   "epsilon_constraint": "epsilon_constraint(objectives,primary,epsilon,bounds,n_starts,seed,tol)",
   "nondominated": "nondominated(F,tol)",
   "normalise_weights": "normalise_weights(weights)",
-  "study_front": "study_front(study,constraint,limits,tol,run)",
+  "study_front": "study_front(study,constraint,limits,tol,starts,neighbours,run)",
   "weighted_sum": "weighted_sum(objectives,weights,bounds,ideal,scale,n_starts,seed)"
  },
  "toporlogy.optimization.reliability": {
@@ -13016,6 +13036,10 @@
    ],
    "class": "LeaveOneOut"
   },
+  "SingularCorrelation": {
+   "attrs": [],
+   "class": "SingularCorrelation"
+  },
   "SurrogateDiagnostics": {
    "attrs": [
     "as_dict"
@@ -13560,7 +13584,9 @@
   },
   "Implicit": {
    "attrs": [
-    "free"
+    "free",
+    "volume",
+    "without"
    ],
    "class": "Implicit"
   },
@@ -13705,7 +13731,7 @@
   "reverify": "reverify(res,supports,load_cases,E,nu,size,exclusions,domain,xphys,timeout,penal,surface_edge,elasticity)",
   "sdf_local_thickness": "sdf_local_thickness(phi,h)",
   "solve_t10": "solve_t10(m,supports,load_cases,E,nu,exclusions,elasticity)",
-  "tet_mesh": "tet_mesh(V,F,size,angle_deg,timeout,modes)",
+  "tet_mesh": "tet_mesh(V,F,size,angle_deg,timeout,modes,per_turn)",
   "voxel_reference": "voxel_reference(domain,xphys,supports,load_cases,E,nu,penal,emin_ratio,elasticity)",
   "write_json": "write_json(path,data)",
   "write_obj": "write_obj(path,V,F)",
@@ -13811,7 +13837,9 @@
  "toporlogy.post.pipeline": {
   "Implicit": {
    "attrs": [
-    "free"
+    "free",
+    "volume",
+    "without"
    ],
    "class": "Implicit"
   },
@@ -14078,11 +14106,14 @@
     "angle_deg",
     "locked",
     "project",
+    "rest",
+    "slide",
     "update"
    ],
    "class": "Features"
   },
   "curvature_weights": "curvature_weights(V,kappa,radius)",
+  "onto_rims": "onto_rims(V,F,features,step,most,least,rounds,phi)",
   "project_implicit": "project_implicit(V,phi,step,iterations,max_move)",
   "relax": "relax(V,F,iterations,alpha,features,phi,phi_step,max_move)",
   "taubin": "taubin(V,F,iterations,lam,mu,features,weights,phi,phi_step,max_move)",
@@ -14113,10 +14144,11 @@
   "assess_convergence": "assess_convergence(h,values,min_refinement,gci_tol,order_range,order_spread)",
   "d_iso": "d_iso(E,nu)",
   "mesh_convergence": "mesh_convergence(res,supports,load_cases,E,nu,sizes,exclusions,timeout,surface_edge,subdivide,base_edge,assess)",
+  "onto_the_field": "onto_the_field(mesh,phi,most)",
   "reverify": "reverify(res,supports,load_cases,E,nu,size,exclusions,domain,xphys,timeout,penal,surface_edge,elasticity)",
   "solve_t10": "solve_t10(m,supports,load_cases,E,nu,exclusions,elasticity)",
   "stiffness_t10": "stiffness_t10(m,E,nu,chunk,elasticity)",
-  "tet_mesh": "tet_mesh(V,F,size,angle_deg,timeout,modes)",
+  "tet_mesh": "tet_mesh(V,F,size,angle_deg,timeout,modes,per_turn)",
   "tet_quality": "tet_quality(m)",
   "tet_voxel_rows": "tet_voxel_rows(m,domain)",
   "von_mises": "von_mises(s)",
@@ -14386,7 +14418,7 @@
   "displacement_control": "displacement_control(problem,x0,lam0,dof,targets,max_iter,rtol,eta_tol,max_bisections,spectrum,stop,window)",
   "find_critical": "find_critical(path)",
   "full_tangent": "full_tangent(matrix,storage)",
-  "load_control": "load_control(attempt,x0,start,end,max_step,min_step,commit,keep_points)",
+  "load_control": "load_control(attempt,x0,start,end,max_step,min_step,commit,keep_points,stable)",
   "locate_critical": "locate_critical(problem,path,i,spectrum,settings)",
   "sparse_inertia": "sparse_inertia(A)",
   "switch_branch": "switch_branch(problem,critical,xi,settings,stop,spectrum,critical_settings,stop_at_critical)"

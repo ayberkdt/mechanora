@@ -64,3 +64,13 @@ Added after the runs; everything above is as committed before the first one. Log
 **SW7.** The thin-face formula leaves out the bending stiffness of the core, 0.94 % of the whole here. Allen's formula has a third term for it. (In the first run the test also took a list for an array.)
 
 **SW9.** The test had two faults. `line_load` takes the whole force, not the force per length, so the first plate was loaded 500 times too little and went to its smallest thickness. Then the loaded edges were held in the plane, which adds a transverse compression that the closed form does not have. With edges that move freely the limits are met as registered.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_sandwich.py::test_sw7_allens_strip[as registered]` | check corrected | `test_sandwich.py::test_sw7_allens_strip[complete formula]` |
+<!-- /vv_kapanan -->

@@ -141,3 +141,13 @@ and 3), 27 passed. After the corrections below: 33 passed, 1 xfailed (strict). *
 | R02b | PASS | 40 samples, exact kappa 7.9e13 ... 2.3e36: all SPD by construction; **0 accepted** (also the 4 below 1e15); 0 float-Cholesky failures; 0 stored-matrix non-SPD in mp; map error <= 2.04 u; smallest-eigenvalue relative error from 8e-16 to 5.6e19 |
 
 Interpretation, limits and the accuracy regime table: `docs/foundations/ELASTIC_CONDITIONING.md`.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_elastic_conditioning.py::test_ac2_acoustic_positive_definite_within_proved_bounds[1.0]` | check corrected | `test_elastic_conditioning.py::test_ac2_amended_slack_16u_at_kappa_1` |
+<!-- /vv_kapanan -->

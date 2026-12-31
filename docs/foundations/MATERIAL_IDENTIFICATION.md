@@ -38,7 +38,7 @@ Verified degeneracies (synthetic): relaxation data only on 1e-3 … 1e-1 s with 
 8.0e8; weakest combination ≈ +0.71 A_1000 − 0.70 M∞); Norton data at one temperature (exactly rank 2 of 3; weakest
 combination = the derived (g, 0, −1)/√(1+g²) mixing ln A and Q'). The same designs with well-spaced times (condition 21)
 or two temperatures are identifiable. A derivation that failed: the preregistered expectation of a finite nominal std for
-the first case (the covariance is undefined at that rank; xfail with ledger entry).
+the first case (the covariance is undefined at that rank; [`vv_kapanan.md`](../vv_kapanan.md)).
 
 ## Data records and provenance
 

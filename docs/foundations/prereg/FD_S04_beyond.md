@@ -74,3 +74,14 @@ This also closes a finding that `R07_bordered.md` had left open, a step that end
 **Time.** The example `clicker.yaml` (4138 unknowns, 58 points, one thread) takes 4.3 s with mesh, checks and page.
 
 **State.** What S04 asks for is there: convergence by residual and correction, rollback after a rejected step, paths beyond limit loads for grids, shells and parts, singular cases named. The trust region that the plan calls a pilot was not built: line search and arc length have left no case that asks for it. T06 stays partly open (measured deviations, stresses from the making of the part, a thin shell beside a published collapse load).
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_beyond.py::test_bl8_the_point_after_the_branch` | check corrected | `test_beyond.py::test_bl8_a_branch_is_named` |
+| `test_beyond.py::test_bl8_the_largest_load_with_one_half_wave` | check corrected | `test_beyond.py::test_bl8_a_branch_is_named` |
+<!-- /vv_kapanan -->

@@ -89,3 +89,19 @@ While the open checks were gone through, the warped and tapered shell of TC1 was
 The value of 1.5 % with 16 cells was two errors of opposite sign. The registered 0.5 % at 16 cells is not reached by a cell of this kind; it holds with 48 (TC1c, which asks for the order as well).
 
 *The other open checks of this page.* TC1, stress through the wall in crooked cells: up to 23 % of the forces, written as a check from both sides (TC1b). TC2, uneven cells in their plane: 26 % too stiff with one row, 10 % with two, 3.5 % with four; `check_model` now names cells with sides of more than two to one (`uneven_thin_cells`, TC2b). TC5: the estimate is too careful, 1.47, 1.27, 1.15 (TC5b). TC6, free plate of 1/1000: the limit is now three times what one rounding of every entry of the equations can do, computed in the test (3.6e-4; measured 3e-5 to 7e-5). TC9: the comparison with T10 cells stands (0.6 %).
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_thin_cells.py::test_tc1_forces_of_any_constant_stress` | finding | `test_thin_cells.py::test_tc1b_forces_of_a_stress_through_the_wall` |
+| `test_thin_cells.py::test_tc1_warped_cells_at_sixteen` | check corrected | `test_thin_cells.py::test_tc1c_warped_cells_converge[any stress]`, `[along the wall]`, `[across the wall]` |
+| `test_thin_cells.py::test_tc2_cantilever_from_10_to_1000[0.3-in]` | finding | `test_thin_cells.py::test_tc2b_uneven_cells_are_too_stiff_in_their_plane` |
+| `test_thin_cells.py::test_tc5_estimated_error[8]` | finding | `test_thin_cells.py::test_tc5b_the_estimate_is_too_careful_on_coarse_meshes` |
+| `test_thin_cells.py::test_tc5_estimated_error[16]` | finding | `test_thin_cells.py::test_tc5b_the_estimate_is_too_careful_on_coarse_meshes` |
+| `test_thin_cells.py::test_tc6_a_temperature_across_the_wall[1000]` | check corrected | `test_thin_cells.py::test_tc6_a_temperature_across_the_wall[1 to 10]`, `[1 to 100]`, `[1 to 1000]` |
+| `test_thin_cells.py::test_tc9_more_layers_come_nearer_to_the_series` | check corrected | `test_thin_cells.py::test_tc9_thick_plates` |
+<!-- /vv_kapanan -->

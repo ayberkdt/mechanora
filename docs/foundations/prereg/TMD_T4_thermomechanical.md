@@ -67,3 +67,14 @@ design has 32 % of the volume with both limits active (0.049 of 0.05 mm, 85 of 8
 converged". With move limits that shrink as the projection sharpens (`run.move_beta_ref: 2`, in the example since) it
 converges after 192 iterations at 31.9 %. The pad under the heat source is frozen: without that the optimiser removes metal below heated nodes and the
 temperature there has no bound.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_thermomechanical.py::test_tm2_clamped_plate_stress[3-thermoelastic]` | check corrected | `test_thermomechanical.py::test_tm2b_post_hoc_hydrostatic_stress_in_3d[thermoelastic]` |
+| `test_thermomechanical.py::test_tm2_clamped_plate_stress[3-thermomechanical]` | check corrected | `test_thermomechanical.py::test_tm2b_post_hoc_hydrostatic_stress_in_3d[thermomechanical]` |
+<!-- /vv_kapanan -->

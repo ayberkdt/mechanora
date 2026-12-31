@@ -186,3 +186,13 @@ değişmedi. Ortam: Python 3.12.1, numpy 2.2.6, scipy 1.14.1, Windows 11, CPU.
 - `arc_length` tam tekil bir kabul noktasından ilerleyemiyor (A1/A2); önceki artış yönünü tahmin olarak kullanmak
   sonraki iş.
 - Elastika ikincil yolunun kapalı formla karşılaştırması yapılmadı (FB3 yalnız kararlılık beklentisi).
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_bifurcation.py::test_fc4_dense_and_sparse_spectra_agree` | denetim düzeltildi | `test_bifurcation.py::test_fc4_posthoc_index_sequences_agree`<br>`test_bifurcation.py::test_fc1_fc3_fe_column_bifurcation_matches_linear_buckling` |
+<!-- /vv_kapanan -->

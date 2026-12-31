@@ -135,3 +135,14 @@ Slow tests: first run 2026-11-27 04:47 to 05:09 +0300.
 * F4-4: T4 p(16,24) = 1.9229 PASS; T10 p(8,12) = 1.8888 PASS. Third levels (T4 n = 32, T10 n = 16) skipped by the memory rule (peak working set 3.1 / 3.3 GB at 47 k DOF, 2.9 GB free): not resolvable here.
 
 The F4-1, F4-3, F4-4 tests were then split so that the two xfails do not hide other asserts, and re-run at 2026-11-27 05:25 +0300: 8 passed, 2 skipped, 2 xfailed.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_fem_rates_investigation.py::test_f4_1_i_interpolation_rate_matches_galerkin_rate_at_the_historical_pair[T4]` | check corrected | `test_fem_rates_investigation.py::test_f4_1_ii_iii_interpolation_rate_reaches_the_asymptotic_window[T4]`, `[T10]` |
+| `test_fem_rates_investigation.py::test_f4_3_rate_scatter_over_mesh_draws_and_undistorted_mesh[T10-ns1]` | check corrected | `test_fem_rates_investigation.py::test_f4_4_further_solved_levels[T4]`, `[T10]`<br>`test_fem_rates_investigation.py::test_f4_3b_undistorted_mesh_rate[T10-ns1]` |
+<!-- /vv_kapanan -->

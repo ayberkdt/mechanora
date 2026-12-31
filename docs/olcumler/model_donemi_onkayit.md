@@ -29,3 +29,14 @@ fizikte eklenir).
 | ME4 | ölçüm: 30 iterasyon, 5 epoch değişimi; sıfırlamayla son amaç 0,322404, sıfırlamasız 0,32317 (tek problem; genelleme yok) |
 
 Varsayılan `reset_on_model_change=True` (04 §2'nin istediği). Sabit kesmeli ya da epoch'u olmayan fizikte etkisi yok.
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_model_epoch.py::test_me1_one_reset_per_epoch_change` | denetim düzeltildi | `test_model_epoch.py::test_me1_posthoc_resets_after_the_start_equal_the_epoch_changes` |
+| `test_model_epoch.py::test_me3_fixed_cutoff_gives_the_same_run_with_and_without_reset` | denetim düzeltildi | `test_model_epoch.py::test_me3_posthoc_fixed_cutoff_same_run_at_a_smaller_load` |
+<!-- /vv_kapanan -->

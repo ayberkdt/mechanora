@@ -1,7 +1,8 @@
 # F2 / F4 — causes of the historical T4/T10 rate misses (R04) and the curved T10 patch test (R05)
 
 Preregistration: `prereg/F4_rates.md` (with all first results and times). Tests: `tests/toporlogy/test_fem_rates_investigation.py`.
-Ledger additions: `ledger_additions/F4_rates.json` (two strict xfails). No production code was changed: no defect was found.
+Ledger additions: `ledger_additions/F4_rates.json` (two strict xfails, closed on
+31 December 2026: [`vv_kapanan.md`](../vv_kapanan.md)). No production code was changed: no defect was found.
 All numbers below are from the runs of 2026-11-27 04:45-05:25 +0300 recorded in the preregistration.
 
 ## R05 — curved T10 patch test and the quadrature degree: RESOLVED CAUSE

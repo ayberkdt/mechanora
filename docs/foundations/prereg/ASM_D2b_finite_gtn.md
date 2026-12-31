@@ -92,3 +92,14 @@ volume change, and one homogeneous FE check. The porosity–det Fp identity hold
 The DF07b failure shows that the GTN local solve does not converge for a 5 % strain increment from some states: large
 increments need substepping or a more robust solve (open). Nucleation, coalescence, plastic spin, localisation and
 failure in FE, rate and temperature remain open.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_finite_gtn.py::test_DF07_homogeneous_fe_uniaxial_bar_against_stress_controlled_material_point` | check corrected | `test_finite_gtn.py::test_DF07c_post_hoc_fe_bar_with_a_local_bracket` |
+| `test_finite_gtn.py::test_DF07b_post_hoc_fe_bar_with_a_valid_brentq_tolerance` | check corrected | `test_finite_gtn.py::test_DF07c_post_hoc_fe_bar_with_a_local_bracket` |
+<!-- /vv_kapanan -->

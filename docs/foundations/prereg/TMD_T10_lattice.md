@@ -84,3 +84,14 @@ The gyroid sheet is the only lattice of the table whose Zener ratio stays within
 
 **Example** (`examples/research/graded_gyroid3d.yaml`): a 6061-T6 cantilever, 72 × 36 × 24 mm, graded gyroid with a
 closed skin as an STL.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_lattice.py::test_lt9_octet_against_the_slender_strut_model` | check corrected | `test_lattice.py::test_lt9b_post_hoc_octet_with_thinner_struts` |
+| `test_lattice.py::test_lt1b_iterations_do_not_grow_with_the_grid` | check corrected | `test_lattice.py::test_lt1c_post_hoc_iterations_on_the_same_geometry` |
+<!-- /vv_kapanan -->

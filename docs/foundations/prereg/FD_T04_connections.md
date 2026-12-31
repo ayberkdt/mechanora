@@ -55,3 +55,13 @@ BJ5 had two limits, 1e-9 for the statics and 1e-6 for the rigid joint. The secon
 **Not looked into.** Through tetrahedra the section of CalculiX passed on 166 (C3D4) and 147 (C3D10) of 500 N in the mesh of BJ11; ours carries 500 in all of them.
 
 **Found on the way.** A history stopped when a part had let go of all its loads and only moved: no residual is small beside no force. It counts beside a thousandth of the largest force so far now.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_connections.py::test_bj2_without_contact[1e-08]` | check corrected | `test_connections.py::test_bj2_without_contact` |
+<!-- /vv_kapanan -->

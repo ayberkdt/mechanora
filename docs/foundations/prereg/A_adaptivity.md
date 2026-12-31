@@ -132,3 +132,13 @@ data term is part of the indicator (without it the data interpolation error on t
 by the estimator; not measured here). Wall time was not compared (cost per DOF not measured). Follow-up (separate
 prereg): elasticity (traction jump, κ→(λ, μ) weights, near-incompressible robustness), T6/Q4, goal-oriented
 estimators, curved boundaries.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_adaptivity.py::test_a2d_estimator_detects_the_corner` | check corrected | `test_adaptivity.py::test_a2d_posthoc_marking_measurements` |
+<!-- /vv_kapanan -->

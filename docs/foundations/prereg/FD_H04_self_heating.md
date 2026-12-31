@@ -78,3 +78,15 @@ Runs: `docs/olcumler/fd_h04_ilk_kosu.txt` (first), then the corrections below. F
 **Falsifiers.** None spoke.
 
 **State of H04.** The criteria of the plan are met: each field has its residual, the energy closes to 1e-9 or better in every test, both ways give one answer. NOT VERIFIED: a measured rise of temperature in a tensile test.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_self_heating.py::test_tm4_early_and_thickness` | check corrected | `test_self_heating.py::test_tm14_layer_with_shorter_steps` |
+| `test_self_heating.py::test_tm9_made_up_solution[Q9-3]` | check corrected | `test_self_heating.py::test_tm15_orders_with_and_without_conduction[Q9]` |
+| `test_self_heating.py::test_tm9_made_up_solution[T6-3]` | check corrected | `test_self_heating.py::test_tm15_orders_with_and_without_conduction[T6]` |
+<!-- /vv_kapanan -->

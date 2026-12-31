@@ -53,3 +53,14 @@ Runs: `docs/olcumler/fd_l03b_ilk_kosu.txt` (all, one after the other). First run
 **Falsifiers.** LD2's steady force does not depend on the strength; LD4's order turns with the thickness. LD5's falsifier (cracks that pile up) spoke in the first run and found the fault above.
 
 **State of L03.** The plan asks for closed forms of the criteria, convergence of load and energy, blind errors as they are, and no fitting. The first three are there with the misses named here and in part (a); nothing was fitted. NOT VERIFIED: any laminate in which plies crack and layers come loose, against a measurement.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_laminate_layers.py::test_ld3_stiffness_between_cracks[0.25-0.25]` | finding | `test_laminate_layers.py::test_ld3b_shear_lag_between_layers_of_one_thickness` |
+| `test_laminate_layers.py::test_ld7_strength_and_energy_with_the_size_of_the_cells` | finding | `test_laminate_layers.py::test_ld7b_strength_and_energy_with_the_size_of_the_cells` |
+<!-- /vv_kapanan -->

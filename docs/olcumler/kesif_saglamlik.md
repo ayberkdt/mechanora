@@ -305,3 +305,17 @@ Mypy: 197 kaynak dosyada sorun yok.
 Sıra denetimi: dilim kaynaklarının son değişikliği 16:35:57'de (`surrogate.py`). R0 (16:37), iki mutasyon koşusu
 (16:37'de başlayıp 16:49 ve 17:01'de bitti), K1 ve son koşu (17:06) bundan sonra yapıldı
 ([`kesif_saglamlik_sira.txt`](kesif_saglamlik_sira.txt)).
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_acquisition.py::test_h5_log_h_against_mpmath` | denetim düzeltildi | `test_acquisition.py::test_h5b_log_h_relative_error_against_mpmath` |
+| `test_acquisition.py::test_h6b_expected_improvement_grows_with_the_spread` | denetim düzeltildi | `test_acquisition.py::test_h6c_spread_violations_are_rounding` |
+| `test_history_matching.py::test_h7b_implausibility_is_affine_invariant` | denetim düzeltildi | `test_history_matching.py::test_h7c_affine_invariance_within_the_rounding_of_the_shift` |
+| `test_surrogate.py::test_h9b_affine_output_map` | denetim düzeltildi | `test_surrogate.py::test_h9b_post_hoc_affine_output_map_with_fixed_hyperparameters` |
+| `test_surrogate.py::test_h9c_affine_input_map` | denetim düzeltildi | `test_surrogate.py::test_h9c_post_hoc_affine_input_map_with_fixed_hyperparameters` |
+<!-- /vv_kapanan -->

@@ -54,3 +54,14 @@ Nine failures were faults of tests: six times Hertz got a strip of the round fac
 **Falsifiers.** None spoke.
 
 **Found on the way.** Free strains of a wrong shape were spread over the points of a history without a word: `(8, 3)` for 24 points became strains along x only. They are refused now.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_touching.py::test_tf8_friction_in_space[H8-True]` | check corrected | `test_touching.py::test_tf8_friction_in_space[H8]` |
+| `test_touching.py::test_tf8_friction_in_space[T10-True]` | check corrected | `test_touching.py::test_tf8_friction_in_space[T10]` |
+<!-- /vv_kapanan -->

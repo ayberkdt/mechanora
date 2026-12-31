@@ -23,7 +23,7 @@ design.make(r.values, save="bracket_final.FCStd")                        # back 
 
 ## Derivatives
 
-Orders of the Taylor remainders of five responses on four parts: at least 1.9, errors of the slope below 1e-5. Speeds of nodes against a drawing board: 1.7e-8. One check stays missed: for the rib of a bracket the reference by five meshes scatters more than the rib changes (strict expected failure).
+Orders of the Taylor remainders of five responses on four parts: at least 1.9, errors of the slope below 1e-5. Speeds of nodes against a drawing board: 1.7e-8. For the rib of a bracket the reference by five meshes scatters as much as the rib changes the answer, so another program judges it with cells of the third degree: 1.3 % apart.
 
 ## Five parts
 

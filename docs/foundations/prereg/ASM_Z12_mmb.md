@@ -119,3 +119,15 @@ Status: **PARTIAL**.
 - Not verified: mixed-mode propagation against LEFM, because the cohesive law's toughness does not follow the mode
   mix of the crack. The next step is a variable-mode cohesive law from a read source; the frozen-onset rule of
   ASM_Z1 stays as it is.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_mmb.py::test_EM03_propagation_against_mixed_mode_lefm` | method fixed | itself |
+| `test_mmb.py::test_EM05_onset_mode_mix_against_lefm_partition` | check corrected | `test_mmb.py::test_EM03_propagation_against_mixed_mode_lefm`<br>`test_mmb.py::test_EM07_mesh_sensitivity` |
+| `test_mmb.py::test_EM07_mesh_sensitivity` | method fixed | itself |
+<!-- /vv_kapanan -->

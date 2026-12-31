@@ -95,3 +95,13 @@ in run 1, to 4.3e-13 or better.**
 a real metal follows them.
 
 **Not verified:** the CI job has not run on GitHub yet; the wheel used here is for Linux on x86-64.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Perzyna 1: relaxation]` | check corrected | `test_neml_crosscheck.py::test_nl2b_post_hoc_tangent_where_it_has_one_value` |
+<!-- /vv_kapanan -->

@@ -61,3 +61,15 @@ anisotropy at all. VI1 at 60° misses by 0.1 MPa and alone would mean little; VI
 **Consequences.** The three checks stay in the test suite as expected failures. The notes of `hill48_from_yields` warn of this. The material card of this alloy (`examples/foundations/materials2/in625_lpbf_as_built.yaml`) holds
 the measured table over the angle and no model. A plateau between 30° and 60° is what a texture with a cube axis along the build direction could give; that is a guess to be tested with the crystal model of the library (`core/crystal.py`)
 on data not yet used, for example the flow stresses at 5, 10 and 20 % strain of the same tables, which are stored but were not used here.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_in625_orientation.py::test_vi1_the_held_out_angles_lie_in_the_band[60.0]` | finding | `test_in625_orientation.py::test_vi5_hill_from_three_angles_misses_the_angles_between` |
+| `test_in625_orientation.py::test_vi2_hill_is_closer_than_an_isotropic_law` | finding | `test_in625_orientation.py::test_vi5_hill_from_three_angles_misses_the_angles_between` |
+| `test_in625_orientation.py::test_vi3_hill_is_closer_than_straight_lines` | finding | `test_in625_orientation.py::test_vi5_hill_from_three_angles_misses_the_angles_between` |
+<!-- /vv_kapanan -->

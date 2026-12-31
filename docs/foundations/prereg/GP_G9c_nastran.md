@@ -82,3 +82,15 @@ Four of 83 files are refused with their line (materials for heat alone, a templa
 | one cell of each kind (three) | 14 % | 1.0 % |
 
 So the share of the mass was all of it. Both checks hold now without a mark. The single prism stays as it was: `test_nb5b_a_single_prism_of_the_first_degree` states the differences (4.9, 64.7 and 75.2 %) from both sides.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_exchange_bdf.py::test_nb5_missed[beam_modes/broken/beam_modes.dat]` | method fixed | itself |
+| `test_exchange_bdf.py::test_nb5_missed[sol_101_elements/mode_solid_shell_bar.bdf]` | method fixed | itself |
+| `test_exchange_bdf.py::test_nb5_missed[unit/pload4/cpenta.bdf]` | finding | `test_exchange_bdf.py::test_nb5b_a_single_prism_of_the_first_degree` |
+<!-- /vv_kapanan -->

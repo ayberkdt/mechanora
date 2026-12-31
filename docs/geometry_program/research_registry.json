@@ -86,22 +86,22 @@
      "text": "On new parts of known and of other families with one held end the range holds at least 88 % of the answers, and of those accepted within 5 % at most one in twenty is wrong.",
      "falsified_if": "coverage below 88 %, or more than 5 % wrong, for beams or for shells",
      "outcome": "held",
-     "evidence": "28 parts: 97 % of the beam answers and 96 % of the shell answers lie inside; accepted within 5 %: 81 beams with 1 wrong, 172 shells with 0 wrong. Two earlier rounds had missed limits (GP_G6d)."
+     "evidence": "28 parts: 95 % of the beam answers and 94 % of the shell answers lie inside; accepted within 5 %: 108 of 169 beams that are that good and 196 of 196 shells, none wrong. Two earlier rounds had missed limits; this is the fourth, after beams have learned to warp (GP_G6d)."
     },
     {
      "id": "R1-H2",
      "text": "The doubt accepts more answers than the rule of slenderness with fewer wrong ones.",
      "falsified_if": "for beams or for shells the rule of 10 or of 5 does as well",
      "outcome": "held for beams, falsified for shells",
-     "evidence": "Beams within 5 %: length over section from 10 on accepts 14 answers, 0 wrong, the worst 4 % off; from 5 on 98, 29 wrong, worst 327 %; the doubt 81, 1 wrong, worst 8 %. Shells: the rule of 10 accepts 175 with 0 wrong, the doubt 172 with 0: nothing is gained."
+     "evidence": "Beams within 5 %: length over section from 10 on accepts 28 answers, 0 wrong, the worst 0.9 % off; from 5 on 119, 5 wrong, worst 36 %; the doubt 108, 0 wrong, worst 3.4 %. Shells: the rule of 5 accepts 182 with 0 wrong, the doubt 196 with 0: nothing is gained."
     },
     {
      "id": "R1-H3",
      "text": "The same weights keep the promise of H1 when both ends are held, a support that they have never seen.",
      "falsified_if": "as for H1: coverage below 88 %, or more than 5 % wrong",
-     "outcome": "held",
-     "evidence": "beam: 112 answers, 93 % inside, 15 accepted within 5 %, 0 wrong, worst 2.6 %; shell: 108 answers, 94 % inside, 100 accepted within 5 %, 0 wrong, worst 4.1 % (frequencies only)"
-    }
+     "outcome": "held for beams, falsified for shells",
+     "evidence": "Beams: 112 answers, 91 % inside, 26 accepted within 5 %, 0 wrong, worst 1.7 %. Shells: 108 answers, only 83 % inside, 102 accepted within 5 %, 0 wrong, worst 3.4 % (frequencies only). The solid is 1 to 3 % stiffer than the shell when both ends are clamped, and the doubt has no reason for that: the ranges are 0.1 to 1.3 % too narrow. In the third round the shells were further off and had wider ranges, 94 % inside."
+   }
    ],
    "baselines": [
     "slenderness: a beam from length over section 10 (or 5) on, a shell from width over wall 10 (or 5) on",
@@ -544,7 +544,7 @@
     "change of the compliance when the bore is gone, against both predictions"
    ],
    "counterexamples": [
-    "The rib of a bracket: five meshes scatter more than its derivative; a difference over new meshes is no reference there (CM4 of GP_G11b, a strict expected failure)."
+    "The rib of a bracket: five meshes of T10 cells scatter as much as the rib changes the answer; a difference over new meshes is no reference there. With cells of the third degree of another program it is one, and the derivative agrees within 1.3 % (CM4b of GP_G11b)."
    ],
    "cost": "An estimate takes as long as two small meshes; a derivative one adjoint and two drawings.",
    "datasets": [
@@ -642,7 +642,7 @@
     "each member alone, as a solid and as a beam, under the section forces that it has in the cheap model; the errors weighted with the shares of the elastic energy and summed, against the true error"
    ],
    "counterexamples": [
-    "A part that is nearly rigid as a solid can carry the whole error if its joint is modelled wrongly: a beam that ends in a shell of an I section loses its warping, 11.8 % of the second frequency (GP_G6c).",
+    "A part that is nearly rigid as a solid can carry the whole error if its joint is modelled wrongly: a beam that ended in a shell of an I section lost its warping, 11.8 % of the second frequency, until beams had an unknown for it (GP_G6c).",
     "A wing that is reduced to its six lowest motions flutters at 60 m/s; with 24 motions its skin behind the spars flutters at a third of that speed (demonstrator D2, GP_G17). A cut-off by frequency says nothing about an answer that depends on the coupling of high motions."
    ],
    "cost": "Twenty frames as solids 1473 s, with beams 670 s (most of it for the solid blocks), their members alone 177 s, one core.",
@@ -653,6 +653,7 @@
    ],
    "limitations": [
     "Ten small frames with solid blocks at their corners; no bolts, no contact.",
+    "Measured on 30 December 2026 with beams that did not warp. Members of open section are much closer to their solids since then, so the errors would be smaller today; the frames were not calculated again.",
     "Only beams in the place of solids; shells were part of the plan and were left out.",
     "The members need the forces of a model of the whole; where that model is far off, so are they."
    ],

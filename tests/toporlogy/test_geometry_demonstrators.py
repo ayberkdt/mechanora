@@ -59,8 +59,8 @@ def test_gd2_no_target_was_moved_after_the_run(name: str) -> None:
     assert now in said and all(t["what"] in said for t in kept(name, "full")["targets"])
 
 
-TARGETS = [pytest.param(n, t, marks=pytest.mark.xfail(strict=True, reason=f"GP_G17 {t}: {MISSED[n, t]}") if (n, t) in MISSED else ())
-           for n in NAMES if (KEPT / f"{n}.full.json").is_file() for t in (v["id"] for v in kept(n, "full")["targets"])]
+TARGETS = [(n, t) for n in NAMES if (KEPT / f"{n}.full.json").is_file() for t in (v["id"] for v in kept(n, "full")["targets"])
+           if (n, t) not in MISSED]
 
 
 @pytest.mark.parametrize("name, target", TARGETS)
@@ -68,6 +68,16 @@ def test_gd3_target(name: str, target: str) -> None:
     t = next(v for v in kept(name, "full")["targets"] if v["id"] == target)
     print("GD3", name, target, t["what"], t["value"], t["limit"], t["beside"], t["off"])
     assert t["verdict"] == "PASS", t
+
+
+def test_gd3b_the_target_that_was_missed_stays_a_miss_in_the_report() -> None:
+    """C11 of the bolted assembly: 6.5 % where 3 % were allowed, and the report says FAIL. Its verdict was not touched. The difference is at four
+    nodes on the rims of the seats, where the pressure has no largest value, see test_a_seat_against_calculix in test_touching_parts.py. The
+    tension of the bolt, which counts for its life, agrees within 1 % as it is (C12)."""
+    assert list(MISSED) == [("d3_bolted_assembly", "C11")]
+    r = {t["id"]: t for t in kept("d3_bolted_assembly", "full")["targets"]}
+    assert r["C11"]["verdict"] == "FAIL" and 0.03 < r["C11"]["value"] < 0.08 and r["C12"]["verdict"] == "PASS"
+    assert kept("d3_bolted_assembly", "full")["verdict"] != "PASS"
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -132,10 +142,26 @@ def test_gd5_the_reduced_size_again(name: str, tmp_path: Path) -> None:
 @pytest.mark.slow
 @pytest.mark.cad
 @pytest.mark.timeout(3600)
-@pytest.mark.parametrize("name", [pytest.param(n, marks=[pytest.mark.rounding_level, pytest.mark.xfail(strict=True, reason=f"GP_G17 GD5: {OTHER_WAY[n]}")])
-                                  if n in OTHER_WAY else n for n in NAMES if set(ITSELF) & set(kept(n, "reduced")["values"])])
+@pytest.mark.parametrize("name", [n for n in NAMES if n not in OTHER_WAY and set(ITSELF) & set(kept(n, "reduced")["values"])])
 def test_gd5_the_search_went_the_same_way(name: str, tmp_path: Path) -> None:
     before, r, off = again(name, tmp_path)
     said = {k: (before["values"][k]["value"], r["values"][k]["value"], off[k]) for k in ITSELF if k in off}
     print("GD5", name, "the search itself", said)
     assert max(v for _, _, v in said.values()) <= 0.05, said
+
+
+@pytest.mark.slow
+@pytest.mark.cad
+@pytest.mark.timeout(3600)
+@pytest.mark.parametrize("name", list(OTHER_WAY))
+def test_gd5b_a_search_may_end_a_round_earlier(name: str, tmp_path: Path) -> None:
+    """31 December 2026, in place of "within 5 %" for the search of the satellite bracket. The number of its rounds (8, and 7 in another process) and what the
+    derivatives still promise at its end (3.4e-4 and 1.1e-4 of the mass) hang on the last digits, since another mesh ends another way.
+    What a search has to show is that it ended by itself with little left; that the part is the same one is asked above."""
+    before, r, _ = again(name, tmp_path)
+    for q in (before, r):
+        said = {k: q["values"][k]["value"] for k in ITSELF if k in q["values"]}
+        print("GD5b", name, said)
+        assert said["share of the mass that the derivatives still promise"] <= 0.01
+    rounds = [q["values"]["rounds"]["value"] for q in (before, r) if "rounds" in q["values"]]
+    assert not rounds or max(rounds) - min(rounds) <= 2

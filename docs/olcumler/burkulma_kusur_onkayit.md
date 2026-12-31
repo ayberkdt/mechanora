@@ -100,3 +100,13 @@ sıfır değilse çok küçük a'da yanlış alarm verebilir (modül notları). 
 İkinci koşu (`burkulma_kusur_ikinci_kosu.txt`): 12 passed, 1 xfailed (IM1; `docs/vv_kutugu.json`).
 
 Öngörüler: IM4 doğru (−5,1e-4, FC1'in farkıyla aynı mertebe). IM5 doğru (δ = 11,7, öngörü 10–15); yol 66 noktaya sığdı.
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_imperfection.py::test_im1_linear_response_of_the_imperfection_is_the_scaled_mode` | denetim düzeltildi | `test_imperfection.py::test_im1_posthoc_backward_error` |
+<!-- /vv_kapanan -->

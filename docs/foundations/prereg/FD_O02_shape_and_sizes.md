@@ -100,3 +100,17 @@ Runs: `docs/olcumler/fd_o02_ilk_kosu.txt` (four), with the corrections and addit
 **Falsifiers.** The second one: the designed hole has a compliance 8e-8 below that of the exact ellipse. The plate is finite (0.25 % of its area is the hole), and both numbers come from one mesh; the compliance of the ellipse is not the least one there to more digits than that.
 
 **State of O02.** Constraints hold and the first-order residual is 1e-6 on the smooth known cases; the mesh stays valid; materials keep their identity (`test_multi_material.py`, `test_material_records.py`, unchanged). The pilots are Python only. The published value of the cantilever is from memory; the closed form is derived in the test.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_shape_and_sizes.py::test_sh4_the_hole_of_even_stress[SH4]` | check corrected | `test_shape_and_sizes.py::test_sh4_the_hole_of_even_stress[SH4c]` |
+| `test_shape_and_sizes.py::test_sh4_the_hole_of_even_stress[SH4b]` | check corrected | `test_shape_and_sizes.py::test_sh4_the_hole_of_even_stress[SH4c]` |
+| `test_shape_and_sizes.py::test_sh5_lame[SH5-inner]` | check corrected | `test_shape_and_sizes.py::test_sh5c_the_miss_is_that_of_the_mesh[inner]` |
+| `test_shape_and_sizes.py::test_sh5_lame[SH5b-outer]` | check corrected | `test_shape_and_sizes.py::test_sh5c_the_miss_is_that_of_the_mesh[outer]` |
+| `test_shape_and_sizes.py::test_sh5_lame[SH5b-inner]` | check corrected | `test_shape_and_sizes.py::test_sh5c_the_miss_is_that_of_the_mesh[inner]` |
+<!-- /vv_kapanan -->

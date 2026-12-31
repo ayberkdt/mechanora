@@ -79,3 +79,13 @@ regresyon koşusu mimari testini içermediği için kaçtı. Seçiciden yüz kur
 `boundary.loads.follower_pressure(domain, where, p, name)`'e taşındı; `on_selection` kaldırıldı, bütün çağıranlar
 (YAML fiziği, testler) güncellendi. Sayısal davranış aynı; FL testleri taşımadan sonra yeniden koşuldu
 (`step_cikti_regresyon2.txt`).
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_follower.py::test_fl7_design_gradient_against_central_differences` | denetim düzeltildi | `test_follower.py::test_fl7_posthoc_design_gradient_at_a_load_the_solver_reaches` |
+<!-- /vv_kapanan -->

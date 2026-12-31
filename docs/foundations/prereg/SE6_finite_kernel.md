@@ -66,3 +66,12 @@ Run: `OMP_NUM_THREADS=1 python -m pytest tests/toporlogy/test_finite_kernel.py -
 instead of 3.4. The material is still the largest part (60 %): eigenvalues, inverses and small products of about the same size each, without a
 single dominant cause. A further step would need compiled code for one point.
 
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_finite_kernel.py::test_fk4_blocks` | check corrected | `test_finite_kernel.py::test_fk4b_post_hoc_blocks_to_rounding` |
+<!-- /vv_kapanan -->

@@ -98,3 +98,14 @@ Added after the runs; everything above is as committed before the first one. Log
 **What the element does not do.** With inner nodes moved at random by a quarter of a cell, the interlaminar stress is 4 to 7 % off at 32 × 32 (displacements 0.1 %): the strains at the centres are then only first order accurate. The transverse shear stiffness belongs to the axes of the laminate, not to every direction (derivation above).
 
 **Time and memory** (one core, SuperLU): 256 × 256 elements, 396 294 unknowns: set-up 3.5 s, assembly, factorisation and solution 14.4 s, interlaminar stresses 2.2 s, ply stresses of four plies 0.6 s; peak 4.6 GB of the process, of which the strain matrices are 0.4 GB.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_laminated_shell.py::test_ls6b_stresses_printed_for_the_problem_of_pagano[10]` | check corrected | `test_laminated_shell.py::test_ls6e_the_larger_of_the_two_sides_is_printed[10]` |
+| `test_laminated_shell.py::test_ls11b_buckling_under_uniform_compression[[0, 90]-100]` | check corrected | `test_laminated_shell.py::test_ls11c_every_buckling_mode_against_its_own_closed_form[[0, 90, 90, 0]-10]`, `[[0, 90, 90, 0]-100]`, `[[0, 90]-10]`, `[[0, 90]-100]` |
+<!-- /vv_kapanan -->

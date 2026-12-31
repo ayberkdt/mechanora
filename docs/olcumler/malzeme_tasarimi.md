@@ -162,3 +162,16 @@ dokunmadığı bir değişken, asimptotlar x'ten asymin = 0,01 uzakta tutulunca 
 `test_mma.py`). Aynı problem GCMMA ile (move 0,1, 30 iterasyon): başlangıç 0°, ±45° için açı 9,5e-5°, 3,3e-4°,
 3,0e-4°; c / c_min − 1 = 7,4e-12, 9,0e-11, 7,8e-11 (A6'nın iki ölçütü de tutuyor). Post hoc test
 `test_a6_posthoc_gcmma_reaches_the_sweep_minimum` (yavaş). A6 strict xfail olarak kalır (MMA ile ön kayıtlıydı).
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_material_design.py::test_a2_full_tensor_pi_periodicity` | denetim düzeltildi | `test_material_design.py::test_a2_posthoc_full_tensor_period_needs_a_two_fold_z_axis` |
+| `test_material_design.py::test_a6_global_angle_matches_the_sweep` | yöntem düzeldi | kendisi |
+| `test_material_design.py::test_g2_taylor_remainder[a-recursive]` | denetim düzeltildi | `test_material_design.py::test_g2_posthoc_small_steps[a-recursive]` |
+| `test_material_design.py::test_g2_taylor_remainder[c-density+angle]` | denetim düzeltildi | `test_material_design.py::test_g2_posthoc_small_steps[c-density+angle]` |
+<!-- /vv_kapanan -->

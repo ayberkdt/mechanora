@@ -46,3 +46,13 @@ The first run (`docs/olcumler/GP_G12c_ilk_kosu.txt`, 5 passed) used an optimum t
 | MK5 | the nominal optimum (74.9 g) uses 98 % of its limit: **6 of 48 parts within the tolerances break it, 12.5 %**, the worst by 1.9 %; first-order mean and spread say 20 % (95 % interval of 6 in 48: 5 to 25 %). The optimum with a margin of 5.8 % (76.7 g, 2.4 % more): none of 48, the largest use is 0.968 | **the 20 % for the nominal part are missed**; the rest is met |
 
 The expectation of 20 % supposed that an optimum lies on its limit. With a judge that lets the stress settle within 2 % it ends up to 2 % below. The thickness makes 88 % of the variance.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_makeable.py::test_mk5_the_nominal_one_breaks_often` | check corrected | `test_makeable.py::test_mk5b_the_nominal_one_breaks_as_often_as_foreseen` |
+<!-- /vv_kapanan -->

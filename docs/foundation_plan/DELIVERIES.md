@@ -16,12 +16,12 @@ Planın teslim şablonundaki ([DELIVERY_TEMPLATE](plan/03_EXECUTION/DELIVERY_TEM
 | Ağ, adım ve iterasyon yakınsaması | kayıtta *Result* |
 | Türevler | bu dalda yeni tasarım türevi yok; `V01` listesindeki türevler değişmedi |
 | Süre, bellek | kayıtta *Time*, ölçüldüyse |
-| Kalan xfail ve NOT VERIFIED | [kütük](../vv_kutugu.md), kapı değerlendirmeleri [G0](gates/G0.md), [G1](gates/G1.md), [G2](gates/G2.md), [G3](gates/G3.md), [G4](gates/G4.md), [G5](gates/G5.md), [G6](gates/G6.md) |
+| Kalan xfail ve NOT VERIFIED | [kütük](../vv_kutugu.md), kapananlar [vv_kapanan](../vv_kapanan.md), kapı değerlendirmeleri [G0](gates/G0.md), [G1](gates/G1.md), [G2](gates/G2.md), [G3](gates/G3.md), [G4](gates/G4.md), [G5](gates/G5.md), [G6](gates/G6.md) |
 | İddialar, risk haritası, uyumluluk | [vv_iddialar](../vv_iddialar.md), [vv_risk_kapsam](../vv_risk_kapsam.md), [vv_katalog](../vv_katalog.md) |
 | Karar ve kalan işler | aşağıdaki tablo; [AUDIT.md](AUDIT.md) içinde *Eksik* |
 | Gözden geçiren | atanmadı; kararı depo sahibi verir |
 
-İlk commit, sınırların ve testlerin ilk koşudan önce yazıldığı commit; ikincisi sonucun yazıldığı. "Kaçan" sütunundaki testler ön kayıttaki sınırı tutturamadı ve kesin beklenen başarısızlık olarak duruyor.
+İlk commit, sınırların ve testlerin ilk koşudan önce yazıldığı commit; ikincisi sonucun yazıldığı. "Kaçan" sütunu teslim günündeki durumdur: bu testler ön kayıttaki sınırı tutturamadı. Hepsi 31 Aralık 2026'da kapandı; nedeni ve bugün yerini neyin tuttuğu [vv_kapanan](../vv_kapanan.md) sayfasında.
 
 | Kapı | İş | Kayıt | Önce → sonuç | İlk koşu | Testler | Kaçan | Karar |
 |:---|:---|:---|:---|:---|:---|:---|:---|

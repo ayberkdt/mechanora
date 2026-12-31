@@ -152,3 +152,18 @@ registered 200) and L6c2a for T6 (1.83, registered 2). L6c2b stays a miss of its
 40 had no derivation; L6c2d tests the count against the bound that the computed spectrum gives. L6c4 (the cap of 500 bounded the
 ratio) and L6e (an incomplete LU is not symmetric and no preconditioner for MINRES; refused now) were wrong checks. All in
 `docs/vv_kapanan.md`; no registered number was changed.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_saddle.py::test_l6b1b_condition_number_of_the_preconditioned_schur_complement[0.4999]` | method fixed | itself |
+| `test_saddle.py::test_l6c2a_iteration_ratio_over_the_sweep_is_at_most_two[T6]` | method fixed | itself |
+| `test_saddle.py::test_l6c2b_iteration_count_is_at_most_forty[T6]` | finding | `test_saddle.py::test_l6c2d_minres_is_as_fast_as_the_spectrum_allows[0.4999]`, `[0.5]` |
+| `test_saddle.py::test_l6c4_negative_control_plain_minres_iterations_grow_with_refinement` | check corrected | `test_saddle.py::test_l6c4_post_hoc_plain_minres_explicit_residual_after_a_fixed_budget_grows_with_refinement` |
+| `test_saddle.py::test_l6e_incomplete_lu_block_converges_without_a_mesh_independence_claim[8]` | check corrected | `test_saddle.py::test_l6e_incomplete_lu_is_refused_with_minres`<br>`test_saddle.py::test_l6e_post_hoc_incomplete_lu_needs_the_nonsymmetric_krylov_method[8]` |
+| `test_saddle.py::test_l6e_incomplete_lu_block_converges_without_a_mesh_independence_claim[16]` | check corrected | `test_saddle.py::test_l6e_incomplete_lu_is_refused_with_minres`<br>`test_saddle.py::test_l6e_post_hoc_incomplete_lu_needs_the_nonsymmetric_krylov_method[16]` |
+<!-- /vv_kapanan -->

@@ -64,3 +64,13 @@ thresholds set after the diagnosis.
 Scope: the ASM_D2c options at finite strain by the exponential map, with the reduction unchanged; one property of the
 design is now explicit: with nucleation, a collapsed porosity stays non-absorbing (values below 1e-26 on this path).
 FE use with these options, localisation and failure remain open.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_finite_gtn_nucleation_coalescence.py::test_DE01_inactive_options_reproduce_the_growth_only_finite_model_bitwise[nucleation_far_beyond_path]` | check corrected | `test_finite_gtn_nucleation_coalescence.py::test_DE01b_post_hoc_inactive_nucleation_bitwise_until_the_porosity_collapses` |
+<!-- /vv_kapanan -->

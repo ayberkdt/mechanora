@@ -94,7 +94,7 @@ G1 · **EXISTING_VERIFIED** · önkoşul: C01, V02
 G1 · **MISSING → EXISTING_VERIFIED** · önkoşul: C02
 
 - **Var:** Tek esneklik matrisinden Euler–Bernoulli ve Timoshenko kirişi (eğik kesit, ağırlık ve kayma merkezi kaçıklığı, mafsal, rijit kol, çizgisel yük, sıcaklık, kütle), çubuk, kesit özellikleri, kesit kuvveti ve gerilme; genel ağ hücrelerinde eksenel simetri (2πr, u/r, r = 0 koşulu), ısı iletimi, yapıştırma, hata tahmini ve analiz dosyasında `plane: axisymmetric`; ikisi de ortak yapı sözleşmesini sağlıyor.
-- **Eksik:** çarpılma ve ince açık kesitte burulma, eğri çubuk, büyük dönme; eksen çevresinde değişen yük (Fourier); çerçeve analiz dosyasından kurulamıyor.
+- **Eksik:** çarpılan kesitin gerilmesi ve boyut türevleri (çarpılmanın kendisi 31 Aralık 2026'da eklendi, FR12), eğri çubuk, büyük dönme; eksen çevresinde değişen yük (Fourier); çerçeve analiz dosyasından kurulamıyor.
 - **Bu programda:** Çubuk, kiriş ve eksenel simetrik parça artık var. Kiriş yer değiştirmesi her narinlikte (L/h 1–10⁴) 2e-13 içinde kesin, pyfe3d ile 3e-14 içinde aynı. NAFEMS LE11 yarım kesitte 648 üçgenle NGSolve değerinin %0,013'ü içinde. Kayıtlı bir iddia kaçtı: kaymalı kirişin frekansı dördüncü değil ikinci mertebeden yakınsıyor; nedeni ifadeyle gösterildi. Karar: PASS.
 - Dilim: [FD_C03_frames](../foundations/prereg/FD_C03_frames.md), [FD_C03_revolution](../foundations/prereg/FD_C03_revolution.md)
 - Kod: `fem/frame.py:Frame`, `fem/frame.py:Section`, `fem/mesh/kernels.py:ring_strain_matrix`, `fem/mesh/quadrature.py:symmetric_rule`, `fem/mesh/model.py:ElasticModel`, `execution/independent_codes.py:pyfe3d_frame`, `execution/benchmark_cases.py:cantilever`
@@ -520,7 +520,7 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: F01, C05
 G3 · **EXISTING_VERIFIED** · önkoşul: F03, D03
 
 - **Var:** Kritik düzlem (Findley, Fatemi–Socie, Brown–Miller), Crossland, Sines, Dang Van; bağlı spektrumlarda Tovo–Benasciutti ve Dirlik; benzetilmiş geçmişte sayımla karşılaştırma.
-- **Eksik:** iki ayrık tepeli geniş spektrumda formüller sayımın %76-98'ini veriyor (kayıtlı sıkı xfail); ölçülmüş ömür yok.
+- **Eksik:** iki ayrık tepeli geniş spektrumda formüller sayımın %76-98'ini veriyor (iki yandan denetlenen bulgu); ölçülmüş ömür yok.
 - Kod: `core/critical_plane.py:EnduranceLimits`, `core/spectral_fatigue.py:damage_rate`
 - Test: `test_multiaxial_fatigue.py`
 - İddia: `multiaxial_fatigue`

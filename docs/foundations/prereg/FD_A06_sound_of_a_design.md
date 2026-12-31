@@ -85,3 +85,13 @@ Runs: `docs/olcumler/fd_a06_ilk_kosu.txt`, with the corrections above. No limit 
 **What SP9 says.** A sheet of even thickness is the stiffest one under an even pressure among these panels, or close to it. Two decibels more, at the same stiffness, cost 3.3 % of mass. Without the condition on the stiffness (SP7) the same mass gives 4 dB.
 
 **State of A06.** The criteria of the plan are met: derivatives far below 1e-5, a panel that was calculated again with its real faces, by another mesh and by another program, a band that is not taken for a proof of its maximum. NOT VERIFIED: any measured transmission loss; sound from all directions; plates in space; the loss factor of the example is a guess.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_sound_of_a_design.py::test_sp9_light_quiet_and_stiff[mass]` | finding | `test_sound_of_a_design.py::test_sp9_quiet_and_stiff_costs_mass` |
+<!-- /vv_kapanan -->

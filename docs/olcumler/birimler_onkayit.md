@@ -42,3 +42,13 @@ Komut: `python -m pytest tests/toporlogy/test_units.py -q -p no:randomly` → 22
 İlk denemede bir uygulama hatası çıktı (kontrol eşiği değil): liste parametrelerinde "min"/"max" gibi anahtar
 sözcükler de birim olarak okunmaya çalışıldı; yalnız "sayı + birim" biçimindeki öğeler dönüştürülecek şekilde
 düzeltildi.
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_units.py::test_u8_compliance_in_mm_and_n_scales_exactly` | denetim düzeltildi | `test_units.py::test_u8_posthoc_loads_and_modulus_scale_exactly` |
+<!-- /vv_kapanan -->

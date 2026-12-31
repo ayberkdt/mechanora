@@ -57,3 +57,13 @@ That the number of layers is reached and that sizes from the geometry pay on par
 Where the planned mesh is better than the finest uniform one, the gain is read off a straight line in logarithms, that is, extrapolated: all four gains for the stress are estimates of this kind.
 
 **Not shown**: that the sizes are the best ones. For the energy of a part whose narrow places do not matter they are not.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_workflow_sizes.py::test_sz4_fewer_unknowns_for_the_same_error[two holes-energy]` | finding | `test_workflow_sizes.py::test_sz4b_a_narrow_bridge_hardly_matters_for_the_energy` |
+<!-- /vv_kapanan -->

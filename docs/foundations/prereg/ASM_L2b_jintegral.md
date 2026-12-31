@@ -83,3 +83,13 @@ Per protocol, JI06 is a strict xfail with a ledger entry. Post hoc **JI06b** is 
 
 Status: VERIFIED_SCOPE within the stated scope: 2-D, linear elastic, straight crack along a mesh line. The DCB check
 (JI07) ties J to the global energy release rate of the same discretisation.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_jintegral.py::test_JI06_negative_controls_and_refusals` | check corrected | `test_jintegral.py::test_JI06b_posthoc_negative_controls_roundoff_bound_and_refusals` |
+<!-- /vv_kapanan -->

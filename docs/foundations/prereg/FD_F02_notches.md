@@ -68,3 +68,13 @@ The numbers of the fourteen older examples are the same; `flange.yaml` has the n
 **Time.** 150 means in a part of 6444 T10 cells: 3.6 s for a distance of 1 % of the size of the part, 14 s for 3 %, more than the solution itself (2.7 s).
 
 **State.** The acceptance of the plan is met: hole within 0.2 % of 3, a sharp corner is named and no limit on its stress passes, the mean is documented with its region and its uncertainty and has no default distance. Not there: hot spots of welds and notch sensitivity, for which the plan asks for sourced data.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_notches.py::test_nt5_an_elliptic_hole[28-0.03]` | check corrected | `test_notches.py::test_nt5_an_elliptic_hole[70-0.01]` |
+<!-- /vv_kapanan -->

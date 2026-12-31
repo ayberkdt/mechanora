@@ -109,3 +109,17 @@ Final run after the fixes: 28 passed, 5 xfailed (NH2 T3, NH2 Q9, NH7 x 3), 0 fai
 `python -m pytest tests/toporlogy/test_nonlinear_heat.py -q -p no:randomly`.
 Raw evidence: the test file itself (all values above are reproduced by it; the numerical diagnostics were printed by throwaway scripts in the scratchpad).
 Limitations: backward Euler only; no line search; scalar isotropic k; the NH2/NH3 temporal claims are for the smooth synthetic field above; NH6 transient reference is a regression (shared `HeatProblem.K`, `kernels.mass`).
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_nonlinear_heat.py::test_nh2_spatial_order_time_consistent_source[T3-levels0-1.85-2.2]` | check corrected | `test_nonlinear_heat.py::test_nh2_post_hoc_order_of_the_two_finest_levels[T3-levels0-1.85-2.2]`, `[Q4-levels1-1.85-2.2]`, `[T6-levels2-2.8-3.3]`, `[Q9-levels3-2.8-3.3]` |
+| `test_nonlinear_heat.py::test_nh2_spatial_order_time_consistent_source[Q9-levels3-2.8-3.3]` | check corrected | `test_nonlinear_heat.py::test_nh2_post_hoc_order_of_the_two_finest_levels[T3-levels0-1.85-2.2]`, `[Q4-levels1-1.85-2.2]`, `[T6-levels2-2.8-3.3]`, `[Q9-levels3-2.8-3.3]` |
+| `test_nonlinear_heat.py::test_nh7_steady_one_dimensional_kirchhoff[dirichlet]` | check corrected | `test_nonlinear_heat.py::test_nh7_post_hoc_nodal_values_are_exact[dirichlet]` |
+| `test_nonlinear_heat.py::test_nh7_steady_one_dimensional_kirchhoff[flux]` | check corrected | `test_nonlinear_heat.py::test_nh7_post_hoc_nodal_values_are_exact[flux]` |
+| `test_nonlinear_heat.py::test_nh7_steady_one_dimensional_kirchhoff[robin]` | check corrected | `test_nonlinear_heat.py::test_nh7_post_hoc_nodal_values_are_exact[robin]` |
+<!-- /vv_kapanan -->

@@ -127,3 +127,14 @@ of a step (one full, two half steps) now give 2 y_halves − y_full, which is of
 rtol 1e-4) holds with 5.0e-5 and 4.6e-5 in 323 steps. C6c tests that the error falls like rtol and is below it. The replay of
 the grid by `drive_material_point` (C7b) needs the two half steps and is tested with `extrapolate=False`; that a rejected
 step leaves no trace is tested for both.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_creep.py::test_c3g_prereg_full_relaxation_claim` | check corrected | `test_creep.py::test_c3g_post_hoc_high_stress_root_against_brentq` |
+| `test_creep.py::test_c6a_prereg_global_accuracy_rtol_1e4` | method fixed | itself |
+<!-- /vv_kapanan -->
