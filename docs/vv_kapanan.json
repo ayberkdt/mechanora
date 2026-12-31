@@ -1449,6 +1449,156 @@
    "date": "2026-12-31"
   },
   {
+   "nodeid": "tests/toporlogy/test_history_adjoint.py::test_ha4_taylor_remainder[Drucker-Prager, not associated, stress at the end]",
+   "as": "corrected",
+   "registered": "en büyük beş adımda ortanca mertebe 1,76 < 1,8. h ≥ 2e-3 için tek bir nokta iki tasarımdan yalnızca birinde akıyor; daha küçük adımlarda serinin ikinci katsayısı üçüncüye göre küçük olduğundan mertebe 1,76 → 1,89 → 1,95 → 1,98 diye 2'ye yaklaşıyor. Merkezi fark 1,3e-8 uyuyor",
+   "why": "Büyük adımlarda tek bir nokta iki tasarımdan yalnız birinde akıyor; adım küçüldükçe mertebe 1,89, 1,95, 1,98 diye 2'ye gidiyor. En küçük adım çiftinde 2 ± 0,05.",
+   "now": [
+    "tests/toporlogy/test_history_adjoint.py::test_ha4b_the_order_tends_to_two[Drucker-Prager, not associated]"
+   ],
+   "record": "docs/foundations/prereg/SC2_history_adjoint.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_local_iterations.py::test_li4_beams_with_nearly_empty_cells[T6-PhysicalJ2]",
+   "as": "corrected",
+   "registered": "Voce pekleşmeli J2: yük, kirişin göçme yükünün yedi ila on katı; küçük adımlarla gidildiğinde uç, boyu 3 olan kirişte 18 ile 3 500 arasında yer değiştiriyor. Yerel iterasyon artık durumu reddetmiyor, ama bu yük tek adımda 100 Newton iterasyonunda bulunmuyor",
+   "why": "Yük, kirişin göçme yükünün yedi ila on katıydı: orada denge yok. Taşınabilen yükte on iki rastgele tasarımın hepsi çözülüyor.",
+   "now": [
+    "tests/toporlogy/test_local_iterations.py::test_li4b_random_designs_at_a_load_they_carry[PhysicalJ2]"
+   ],
+   "record": "docs/foundations/prereg/SE11_local_rounding.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_local_iterations.py::test_li4_beams_with_nearly_empty_cells[T6-Chaboche]",
+   "as": "corrected",
+   "registered": "Chaboche: yük, kirişin göçme yükünün yedi ila on katı; küçük adımlarla gidildiğinde uç, boyu 3 olan kirişte 18 ile 3 500 arasında yer değiştiriyor. Yerel iterasyon artık durumu reddetmiyor, ama bu yük tek adımda 100 Newton iterasyonunda bulunmuyor",
+   "why": "Yük, kirişin göçme yükünün yedi ila on katıydı: orada denge yok. Taşınabilen yükte on iki rastgele tasarımın hepsi çözülüyor.",
+   "now": [
+    "tests/toporlogy/test_local_iterations.py::test_li4b_random_designs_at_a_load_they_carry[Chaboche]"
+   ],
+   "record": "docs/foundations/prereg/SE11_local_rounding.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_laminated_shell.py::test_ls6b_stresses_printed_for_the_problem_of_pagano[10]",
+   "as": "corrected",
+   "registered": "σ_y, 90° katmanların üst yüzünde 0,4010, alt yüzünde 0,4026; yük yalnız üst yüze etkidiği için iki değer farklı. Basılı değer (0,403) alt yüzünkü, test üst yüzü okuyordu",
+   "why": "Basılı değer iki yüzün büyüğü (alt yüz, 0,4026); denetim üst yüzü okuyordu (0,4010).",
+   "now": [
+    "tests/toporlogy/test_laminated_shell.py::test_ls6e_the_larger_of_the_two_sides_is_printed[10]"
+   ],
+   "record": "docs/foundations/prereg/SD1_laminated_shell.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_laminated_shell.py::test_ls11b_buckling_under_uniform_compression[[0, 90]-100]",
+   "as": "corrected",
+   "registered": "(4,1) ve (1,1) burkulma biçimlerinin kapalı biçim değerleri arasında %2 var; kaba ağda sıraları değişiyor, bu yüzden 'üçüncü çarpanın' yakınsama mertebesi 1,13 çıkıyor",
+   "why": "(4,1) ve (1,1) biçimlerinin değerleri %2 ayrı ve kaba ağda yer değiştiriyor; üçüncü çarpan hep aynı biçim değil. Her biçim şeklinden tanınıp kendi kapalı biçimiyle karşılaştırılıyor.",
+   "now": [
+    "tests/toporlogy/test_laminated_shell.py::test_ls11c_every_buckling_mode_against_its_own_closed_form[[0, 90, 90, 0]-10]",
+    "tests/toporlogy/test_laminated_shell.py::test_ls11c_every_buckling_mode_against_its_own_closed_form[[0, 90, 90, 0]-100]",
+    "tests/toporlogy/test_laminated_shell.py::test_ls11c_every_buckling_mode_against_its_own_closed_form[[0, 90]-10]",
+    "tests/toporlogy/test_laminated_shell.py::test_ls11c_every_buckling_mode_against_its_own_closed_form[[0, 90]-100]"
+   ],
+   "record": "docs/foundations/prereg/SD1_laminated_shell.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_laminate_study.py::test_st3_a_double_frequency_has_a_derivative_when_both_modes_are_taken",
+   "as": "corrected",
+   "registered": "frekanslar fark oranı alınırken kaydırılmış tasarımda okunuyor (1e-4 fark) ve p = 4 ile çift modun yanıttaki payı 2e-4",
+   "why": "Frekanslar fark oranı alınırken kaydırılmış tasarımda okunuyordu ve p = 4'te ikinci modun payı 2e-4 idi. Frekanslar önceden okununca ve p = 1 ile türev var.",
+   "now": [
+    "tests/toporlogy/test_laminate_study.py::test_st3b_the_same_with_a_response_that_sees_the_pair"
+   ],
+   "record": "docs/foundations/prereg/SD2_laminate_study.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_laminate_study.py::test_st6_the_lightest_laminate_that_holds",
+   "as": "finding",
+   "registered": "en hafif laminat iki kırılma biçiminin birlikte sınıra dayandığı köşede; bütün katman ve biçimleri tek toplulaştırmaya koyunca MMA köşenin çevresinde salınıyor, 200 iterasyonda %7,6 ağır",
+   "why": "En hafif laminat iki kırılma biçiminin birlikte sınırda olduğu köşede; hepsi tek toplulaştırmaya konunca MMA köşenin çevresinde dolanır. Doğru araç `ply_constraints` (katman ve biçim başına kısıt): 5–12 iterasyonda 1e-8.",
+   "now": [
+    "tests/toporlogy/test_laminate_study.py::test_st6b_one_constraint_for_every_ply_and_mode[MMA-0.1]",
+    "tests/toporlogy/test_laminate_study.py::test_st6b_one_constraint_for_every_ply_and_mode[MMA-0.6]",
+    "tests/toporlogy/test_laminate_study.py::test_st6b_one_constraint_for_every_ply_and_mode[GCMMA-0.1]",
+    "tests/toporlogy/test_laminate_study.py::test_st6b_one_constraint_for_every_ply_and_mode[GCMMA-0.6]"
+   ],
+   "record": "docs/foundations/prereg/SD2_laminate_study.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_laminate_study.py::test_st7_the_model_is_the_shell_of_its_laminates[as registered]",
+   "as": "corrected",
+   "registered": "aynı sayılar başka sırayla toplanıyor; koşul sayısı 1e6'ya yakın bir kabukta yer değiştirmeler 2,7e-11 farklı, sınır 1e-11",
+   "why": "Yer değiştirmeler ancak eps·κ kadar aynı olabilir; ST7b κ'yı hesaplıyor (sınır 4,8e-8, ölçülen 2,7e-11). Kesitler 1e-13 içinde aynı.",
+   "now": [
+    "tests/toporlogy/test_laminate_study.py::test_st7b_the_model_is_the_shell_of_its_laminates"
+   ],
+   "record": "docs/foundations/prereg/SD2_laminate_study.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cohesive_mode_history.py::test_cm5_energy_of_a_full_separation",
+   "as": "corrected",
+   "registered": "kayıtlı formül λ₀/λ_f oranını bütün mod oranlarında aynı saydı; saf modlar arasında %6'ya kadar değişiyor, birkaç mod oranından geçen yol %1,7 farklı enerji harcıyor",
+   "why": "Kayıtlı formül λ₀/λ_f oranını bütün mod oranlarında aynı saymıştı; saf modlar arasında %6 değişir. Enerji yasanın sayısal integraliyle 1e-4 içinde.",
+   "now": [
+    "tests/toporlogy/test_cohesive_mode_history.py::test_cm5b_energy_of_a_full_separation_by_quadrature"
+   ],
+   "record": "docs/foundations/prereg/SD4_cohesive_mode_history.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cohesive_mode_history.py::test_cm7_finer_meshes",
+   "as": "corrected",
+   "registered": "ince ağda kol yer değiştirmesiyle denetim küçük bir geri sıçramanın üstünden atlıyor; işin %2,4'ü dengede görünmüyor. Yükler kırılma mekaniğinin %1,1 içinde",
+   "why": "Kol yer değiştirmesiyle denetim küçük bir geri sıçramanın üstünden atlıyor ve işin %2,4'ü açığa çıkıyordu. Çatlağı baştan izleyen denetimle aynı sınır iki ağda da tutuyor (4,4e-3).",
+   "now": [
+    "tests/toporlogy/test_cohesive_mode_history.py::test_cm7b_finer_meshes_with_a_path_that_follows_the_crack"
+   ],
+   "record": "docs/foundations/prereg/SD4_cohesive_mode_history.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cohesive_mode_history.py::test_cm8_other_mode_ratios[0.35]",
+   "as": "corrected",
+   "registered": "enerji dengesi %1,09 > %1: adımlar üzerindeki yamuk kuralının hatası; yükler kırılma mekaniğinin %3,7 içinde",
+   "why": "Denge hatası (%1,09) yolun yamuk kuralının hatası; adımlar yarıya inince 2,8e-3.",
+   "now": [
+    "tests/toporlogy/test_cohesive_mode_history.py::test_cm8b_the_first_ratio_with_steps_half_as_long"
+   ],
+   "record": "docs/foundations/prereg/SD4_cohesive_mode_history.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_sandwich.py::test_sw7_allens_strip[as registered]",
+   "as": "corrected",
+   "registered": "yüz kuvveti %1,015 farklı, sınır %1; kayıtlı ince yüz formülü çekirdeğin eğilme rijitliğini (burada %0,94) atıyor",
+   "why": "Kayıtlı ince yüz formülü çekirdeğin eğilme rijitliğini (%0,94) atıyordu; Allen'ın tam formülüyle fark 8e-4.",
+   "now": [
+    "tests/toporlogy/test_sandwich.py::test_sw7_allens_strip[complete formula]"
+   ],
+   "record": "docs/foundations/prereg/SD5_sandwich.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
    "nodeid": "tests/toporlogy/test_multiaxial_fatigue.py::test_fa5_two_peaks_as_registered",
    "as": "fixed",
    "registered": "iki tepeli spektrumda k = 5 için Tovo–Benasciutti hasarı sayılan hasarın 0,845 katı, istenen 0,85–1,15; on altı adet 400 s geçmişte standart hata %2,7",
@@ -1470,6 +1620,354 @@
    ],
    "record": "docs/foundations/prereg/DY19_fatigue.md",
    "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_structure.py::test_c01_1_displacements_as_registered",
+   "as": "corrected",
+   "registered": "aynı yapının iki kuruluşundan gelen yer değiştirmeler 1,7e-11 ayrılıyor, istenen 1e-12; sınır sistemin koşul sayısını hesaba katmamıştı",
+   "why": "1e-12'lik sınır koşul sayısını saymıyordu. Bir çözümün öteki sistemdeki geri hatası 2e-16.",
+   "now": [
+    "tests/toporlogy/test_structure.py::test_c01_1_grid_and_mesh_are_the_same_structure"
+   ],
+   "record": "docs/foundations/prereg/FD_C01_structure.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_element_checks.py::test_c02_2_t3_on_the_registered_meshes[plane stress]",
+   "as": "corrected",
+   "registered": "bu çözümde T3 elemanının mertebesi kenar başına 4, 8, 16 hücrede görünmüyor: yer değiştirme 1,67, enerji 0,84; istenen 2 ve 1, pay 0,2",
+   "why": "4, 8, 16 hücre bu çözümün asimptotik aralığının dışında; 16, 24, 32 hücrede mertebeler 2 ve 1.",
+   "now": [
+    "tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[mesh:T3 plane stress]"
+   ],
+   "record": "docs/foundations/prereg/FD_C02_elements.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_element_checks.py::test_c02_2_t3_on_the_registered_meshes[plane strain]",
+   "as": "corrected",
+   "registered": "bu çözümde T3 elemanının mertebesi kenar başına 4, 8, 16 hücrede görünmüyor: yer değiştirme 1,63, enerji 0,82; istenen 2 ve 1, pay 0,2",
+   "why": "4, 8, 16 hücre bu çözümün asimptotik aralığının dışında; 16, 24, 32 hücrede mertebeler 2 ve 1.",
+   "now": [
+    "tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[mesh:T3 plane strain]"
+   ],
+   "record": "docs/foundations/prereg/FD_C02_elements.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_material_point.py::test_m01_4_the_registered_path_back",
+   "as": "corrected",
+   "registered": "kayıtlı yolda ortalama gerilme akma gerilmesinin altı katı ve pekleşme modülünden büyük; aynı nominal gerilmeye iki şekil değiştirme karşılık geliyor ve sürücü ötekini buluyor (ikisi de 1e-8 dengede)",
+   "why": "Ortalama gerilme akma gerilmesinin altı katıydı; aynı nominal gerilmeye iki şekil değiştirme karşılık geliyor ve sürücü ötekini buluyor. İki çözüm ayrı bir testte gösteriliyor; tek çözümlü yolda gidiş dönüş 1e-6 içinde.",
+   "now": [
+    "tests/toporlogy/test_material_point.py::test_m01_4_two_deformations_of_one_nominal_stress",
+    "tests/toporlogy/test_material_point.py::test_m01_4_driver"
+   ],
+   "record": "docs/foundations/prereg/FD_M01_point.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_material_point.py::test_m01_6_thin_slab",
+   "as": "corrected",
+   "registered": "ince katı dilim ile düzlem gerilme kuvveti %0,63 ayrı, istenen %0,5: katı hücre düzleme dik gerilmeyi noktada değil hücre ortalamasında sıfırlıyor",
+   "why": "Katı hücre düzleme dik gerilmeyi noktada değil ortalamada sıfırlar; fark hücre boyuyla azalır (%1,04, %0,63, %0,24), kalınlıkla değişmez. CalculiX aynı dilimde %0,03 içinde.",
+   "now": [
+    "tests/toporlogy/test_material_point.py::test_m01_6b_slab_and_size_of_the_cells"
+   ],
+   "record": "docs/foundations/prereg/FD_M01_point.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_frame.py::test_fr8_frequencies_as_registered[2-2]",
+   "as": "finding",
+   "registered": "2. eğilme frekansı 24 elemanla 2,6e-4 yüksek, istenen 2e-4: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "why": "Kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabittir; kendi atalet yükü doğrusal değişen bir kayma ister. Frekans hatası (kh)²/12 · kaymanın enerji payı + (kh)⁴/720; ölçüm bu ifadeye %2 içinde uyuyor. Daha çok eleman yeter.",
+   "now": [
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[12]",
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[24]",
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[48]"
+   ],
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_frame.py::test_fr8_frequencies_as_registered[2-3]",
+   "as": "finding",
+   "registered": "3. eğilme frekansı 24 elemanla 1,1e-3 yüksek, istenen 2e-4: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "why": "Kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabittir; kendi atalet yükü doğrusal değişen bir kayma ister. Frekans hatası (kh)²/12 · kaymanın enerji payı + (kh)⁴/720; ölçüm bu ifadeye %2 içinde uyuyor. Daha çok eleman yeter.",
+   "now": [
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[12]",
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[24]",
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[48]"
+   ],
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_frame.py::test_fr8_frequencies_as_registered[3-2]",
+   "as": "finding",
+   "registered": "2. eğilme frekansı 24 elemanla 2,6e-4 yüksek, istenen 2e-4: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "why": "Kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabittir; kendi atalet yükü doğrusal değişen bir kayma ister. Frekans hatası (kh)²/12 · kaymanın enerji payı + (kh)⁴/720; ölçüm bu ifadeye %2 içinde uyuyor. Daha çok eleman yeter.",
+   "now": [
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[12]",
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[24]",
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[48]"
+   ],
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_frame.py::test_fr8_frequencies_as_registered[3-3]",
+   "as": "finding",
+   "registered": "3. eğilme frekansı 24 elemanla 1,1e-3 yüksek, istenen 2e-4: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "why": "Kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabittir; kendi atalet yükü doğrusal değişen bir kayma ister. Frekans hatası (kh)²/12 · kaymanın enerji payı + (kh)⁴/720; ölçüm bu ifadeye %2 içinde uyuyor. Daha çok eleman yeter.",
+   "now": [
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[12]",
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[24]",
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[48]"
+   ],
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_element_checks.py::test_c02_2_beams_with_shear_of_the_registered_order[beam tube]",
+   "as": "finding",
+   "registered": "iddia edilen mertebe 4, ölçülen 2,58: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "why": "Kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabittir; kendi atalet yükü doğrusal değişen bir kayma ister. Frekans hatası (kh)²/12 · kaymanın enerji payı + (kh)⁴/720; ölçüm bu ifadeye %2 içinde uyuyor. Daha çok eleman yeter.",
+   "now": [
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[12]",
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[24]",
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[48]",
+    "tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[beam tube]"
+   ],
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_element_checks.py::test_c02_2_beams_with_shear_of_the_registered_order[beam rectangle]",
+   "as": "finding",
+   "registered": "iddia edilen mertebe 4, ölçülen 2,58: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "why": "Kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabittir; kendi atalet yükü doğrusal değişen bir kayma ister. Frekans hatası (kh)²/12 · kaymanın enerji payı + (kh)⁴/720; ölçüm bu ifadeye %2 içinde uyuyor. Daha çok eleman yeter.",
+   "now": [
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[12]",
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[24]",
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[48]",
+    "tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[beam rectangle]"
+   ],
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_element_checks.py::test_c02_2_beams_with_shear_of_the_registered_order[beam in the plane]",
+   "as": "finding",
+   "registered": "iddia edilen mertebe 4, ölçülen 2,58: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "why": "Kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabittir; kendi atalet yükü doğrusal değişen bir kayma ister. Frekans hatası (kh)²/12 · kaymanın enerji payı + (kh)⁴/720; ölçüm bu ifadeye %2 içinde uyuyor. Daha çok eleman yeter.",
+   "now": [
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[12]",
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[24]",
+    "tests/toporlogy/test_frame.py::test_fr8_how_frequencies_depend_on_the_members[48]",
+    "tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[beam in the plane]"
+   ],
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_sections.py::test_tl6_membrane_von_mises_in_the_corner",
+   "as": "finding",
+   "registered": "keskin köşeden başlayan çizgide membran von Mises gerilmesi 2, 0,5 ve 0,05 mm hücrelerle %19 ve %7 değişiyor, istenen %5 ve %2: duvara dik gerilmenin ortalaması köşeye kadar bir integral, mertebesi 0,54",
+   "why": "Duvara dik gerilmenin ortalaması keskin köşeye kadar bir integraldir ve yavaş yakınsar (mertebe 0,54). Duvar boyunca gerilme ve kayma ağdan bağımsız; geri kalanın belirsizliği ikinci bir integralle veriliyor.",
+   "now": [
+    "tests/toporlogy/test_sections.py::test_tl6_the_uncertainty_shows_what_is_missing[90]",
+    "tests/toporlogy/test_sections.py::test_tl6_the_uncertainty_shows_what_is_missing[-90]",
+    "tests/toporlogy/test_sections.py::test_tl6_the_uncertainty_shows_what_is_missing[60]",
+    "tests/toporlogy/test_sections.py::test_tl6_the_uncertainty_shows_what_is_missing[135]"
+   ],
+   "record": "docs/foundations/prereg/FD_T01_linear_parts.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_crosscheck.py::test_op2_cells_that_are_not_the_same[stress]",
+   "as": "finding",
+   "registered": "düzlem gerilmede fark ağla en az 6 kat küçülmeliydi; 0,16, 0,21, 0,24 % kalıyor: CalculiX'in bu hücreleri kalınlığı hisseden katılar",
+   "why": "CalculiX'in düzlem gerilme hücreleri aslında kalınlığı hisseden katılar. Karşılaştırma düzlem gerilmeyi eşdeğer sabitlerle aktarıyor (4e-7 içinde aynı).",
+   "now": [
+    "tests/toporlogy/test_crosscheck.py::test_op2_the_thickness_is_what_its_plane_stress_feels"
+   ],
+   "record": "docs/foundations/prereg/FD_V03_other_program.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_crosscheck.py::test_op5_frequencies[T4-1e-05]",
+   "as": "finding",
+   "registered": "T4 frekansları 1e-5 içinde aynı beklenmişti; %3 farklı: CalculiX bu hücrenin kütlesini tek noktayla topluyor",
+   "why": "CalculiX T4'ün kütlesini tek noktayla toplar. Aynı sayıda noktayla bütün hücrelerde 5e-7 içinde aynı.",
+   "now": [
+    "tests/toporlogy/test_crosscheck.py::test_op5_the_mass_is_the_only_difference[T3-1]",
+    "tests/toporlogy/test_crosscheck.py::test_op5_the_mass_is_the_only_difference[T4-1]",
+    "tests/toporlogy/test_crosscheck.py::test_op5_the_mass_is_the_only_difference[T6-3]",
+    "tests/toporlogy/test_crosscheck.py::test_op5_the_mass_is_the_only_difference[T10-4]",
+    "tests/toporlogy/test_crosscheck.py::test_op5_the_mass_is_the_only_difference[Q4-4]",
+    "tests/toporlogy/test_crosscheck.py::test_op5_the_mass_is_the_only_difference[H8-8]"
+   ],
+   "record": "docs/foundations/prereg/FD_V03_other_program.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_part_history.py::test_nh2_newton_converges_quadratically",
+   "as": "corrected",
+   "registered": "artık a sonrası artığın 30 a^1,7'nin altında kalması beklenmişti; ilk çift 1,6e-4 → 1,8e-5 üstünde: sabit, kauçuğun hacim ve kayma modülü oranıyla (500) büyüyor",
+   "why": "Karesel yakınsamanın sabiti kauçuğun hacim ve kayma modülü oranıyla (500) büyür; 30 bir tahmindi. Tanjant farklarla 6e-8 içinde, son artıklar 1,8e-5 → 5,8e-12.",
+   "now": [
+    "tests/toporlogy/test_part_history.py::test_nh2_the_tangent_of_a_step[rubber in the plane]",
+    "tests/toporlogy/test_part_history.py::test_nh2_the_tangent_of_a_step[metal in space]"
+   ],
+   "record": "docs/foundations/prereg/FD_T02_nonlinear_parts.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_stability.py::test_bk7_on_the_registered_mesh",
+   "as": "corrected",
+   "registered": "yana devrilen dar kiriş 36 × 4 hücreyle tek boyutlu problemden %2,3 yüksek, sınır %2",
+   "why": "36 × 4 hücre bu narin kiriş için kaba (%2,3); 60 × 6'da %1,1, daha incede %0,7 ve %0,3.",
+   "now": [
+    "tests/toporlogy/test_stability.py::test_bk7_a_narrow_beam_moves_sideways[-10.0-True]",
+    "tests/toporlogy/test_stability.py::test_bk7_a_narrow_beam_moves_sideways[-10.0-False]",
+    "tests/toporlogy/test_stability.py::test_bk7_a_narrow_beam_moves_sideways[0.0-True]",
+    "tests/toporlogy/test_stability.py::test_bk7_a_narrow_beam_moves_sideways[0.0-False]",
+    "tests/toporlogy/test_stability.py::test_bk7_a_narrow_beam_moves_sideways[10.0-True]",
+    "tests/toporlogy/test_stability.py::test_bk7_a_narrow_beam_moves_sideways[10.0-False]"
+   ],
+   "record": "docs/foundations/prereg/FD_T05_stability.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_stability.py::test_bk10_the_same_cells_in_calculix[Q4]",
+   "as": "finding",
+   "registered": "altı hücrenin de aynı burkulma katsayısını vermesi beklenmişti; CalculiX dört düğümlü düzlem hücrede tam iki katını veriyor",
+   "why": "CalculiX dört düğümlü düzlem hücrede tam iki kat veriyor. Aynı hücrelerin H8 dilimi iki programda da bizim katsayımızı veriyor; karşılaştırma bu hücreyi dışarıda bırakıp söylüyor.",
+   "now": [
+    "tests/toporlogy/test_stability.py::test_bk10_plane_cells_of_four_nodes[0]"
+   ],
+   "record": "docs/foundations/prereg/FD_T05_stability.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_beyond.py::test_bl8_the_point_after_the_branch",
+   "as": "corrected",
+   "registered": "dallanmanın yeri diye ondan sonraki nokta veriliyordu; 60 noktalı yolda kapalı çözümün %35 üstünde, sınır %10",
+   "why": "Dallanmanın yeri diye ondan sonraki nokta veriliyordu. Artık iki yanındaki noktalar veriliyor ve kapalı çözüm aralarında.",
+   "now": [
+    "tests/toporlogy/test_beyond.py::test_bl8_a_branch_is_named"
+   ],
+   "record": "docs/foundations/prereg/FD_S04_beyond.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_beyond.py::test_bl8_the_largest_load_with_one_half_wave",
+   "as": "corrected",
+   "registered": "yüksek kemerin tek yarım dalgayla en büyük yüküne varması beklenmişti; kemer onun 0,42'sinde üç yarım dalgayla veriyor",
+   "why": "Yüksek kemer daha önce, 0,42 katında üç yarım dalgayla burkulur; üçüncü Euler yükünün kapalı çözümüne oranı 0,969.",
+   "now": [
+    "tests/toporlogy/test_beyond.py::test_bl8_a_branch_is_named"
+   ],
+   "record": "docs/foundations/prereg/FD_S04_beyond.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_notches.py::test_nt5_an_elliptic_hole[28-0.03]",
+   "as": "corrected",
+   "registered": "eliptik delikte en büyük gerilme, delikten kenara 28 hücreyle 5'in %4,4 altında, sınır %3",
+   "why": "Bu yarıçap için 28 hücre az (%4,4); 70 hücreyle %0,2, sınır %1.",
+   "now": [
+    "tests/toporlogy/test_notches.py::test_nt5_an_elliptic_hole[70-0.01]"
+   ],
+   "record": "docs/foundations/prereg/FD_F02_notches.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_material_records.py::test_mr18_the_same_part[1e-12]",
+   "as": "corrected",
+   "registered": "aynı parça metre ve inç ile yer değiştirmede 7,4e-12 ayrılıyor, sınır 1e-12",
+   "why": "Başka birimde her sayı başka yuvarlanır ve çözüm bunu koşul sayısı kadar büyütür. Test κ'yı hesaplıyor: sınır 1,0e-10, ölçülen 7,4e-12.",
+   "now": [
+    "tests/toporlogy/test_material_records.py::test_mr18_the_same_part"
+   ],
+   "record": "docs/foundations/prereg/FD_M06_records.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_in_time.py::test_hl1_slab_with_a_table[T6]",
+   "as": "corrected",
+   "registered": "k(T)'li levhada üçgenlerle hata 2,3e-5, sınır 1e-6",
+   "why": "Düğümde tam çözüm yalnız sıralı hücreler için geçerli; üçgenlerde hata 2,91 mertebeyle düşüyor.",
+   "now": [
+    "tests/toporlogy/test_heat_in_time.py::test_hl1b_triangles_converge"
+   ],
+   "record": "docs/foundations/prereg/FD_H01_heat.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_in_time.py::test_hl13_the_hottest_moment[2.0-2000.0]",
+   "as": "corrected",
+   "registered": "2 s'lik adımlarla en sıcak anın hatası 2,0 K, sınıra kalan pay 1,4 K; hüküm FAIL yerine UNVERIFIED",
+   "why": "2 s'lik adımın hatası (2,0 K) sınıra kalan paydan (1,4 K) büyük: UNVERIFIED hükmü doğru, beklenti yanlıştı. 0,5 s ile FAIL ve PASS beklendiği gibi.",
+   "now": [
+    "tests/toporlogy/test_heat_in_time.py::test_hl13_the_hottest_moment[0.5-200.0]"
+   ],
+   "record": "docs/foundations/prereg/FD_H01_heat.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_part_life.py::test_lp9_a_hole",
+   "as": "corrected",
+   "registered": "Kirsch deliğinde ömür, delikte 0,2 yarıçaplık hücrelerle %10,4 kısa, sınır %10",
+   "why": "Gerilmenin %1,85'i ömrün %10,4'ü demek (altıncı kuvvet). Yarı boy hücrede %4, çeyrek boyda %1.",
+   "now": [
+    "tests/toporlogy/test_part_life.py::test_lp9_finer_cells_and_the_interval[1.0-45-2.0-1.0]",
+    "tests/toporlogy/test_part_life.py::test_lp9_finer_cells_and_the_interval[0.4-20-1.0-0.3]",
+    "tests/toporlogy/test_part_life.py::test_lp9_finer_cells_and_the_interval[0.2-10-1.0-0.12]",
+    "tests/toporlogy/test_part_life.py::test_lp9_finer_cells_and_the_interval[0.1-5-1.0-0.05]",
+    "tests/toporlogy/test_part_life.py::test_lp9_finer_cells_and_the_interval[0.05-2.5-1.0-0.02]"
+   ],
+   "record": "docs/foundations/prereg/FD_F03_life.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_meshes.py::test_cm2_straight_cells[octant]",
+   "as": "corrected",
+   "registered": "kürenin düz hücreli ağında hacim %2,4 eksik, sınır %1,3",
+   "why": "Küre iki yönde eğri: düz hücre hacmin 1 − (sin θ/θ)² = %2,3'ünü kaybeder. T10 ile 5e-5.",
+   "now": [
+    "tests/toporlogy/test_cad_meshes.py::test_cm1_volumes_and_areas[octant]"
+   ],
+   "record": "docs/foundations/prereg/FD_C05_cad_meshes.md",
+   "risk": "low",
    "date": "2026-12-31"
   }
  ]

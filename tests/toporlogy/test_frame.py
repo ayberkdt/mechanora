@@ -474,9 +474,7 @@ def above(f: Frame, s: Section, k: int, L: float = 500.0) -> tuple[float, int]:
     return got[i] / want - 1, i
 
 
-@pytest.mark.parametrize("k", [1, pytest.param(2, marks=pytest.mark.xfail(strict=True, reason=(
-    "missed as registered: 2.6e-4 instead of 2e-4 above, because the order is two and not four with shear (FD_C03_frames.md)"))),
-    pytest.param(3, marks=pytest.mark.xfail(strict=True, reason="missed as registered, as for the second"))])
+@pytest.mark.parametrize("k", [1])                                                          # higher ones: the next test
 @pytest.mark.parametrize("dim", [2, 3])
 def test_fr8_frequencies_as_registered(dim, k):
     """First three bending frequencies with shear and rotary inertia, 24 members, from above."""

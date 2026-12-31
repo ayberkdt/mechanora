@@ -9,6 +9,7 @@ from toporlogy.configuration.analysis import read_analysis
 from toporlogy.configuration.registry import ConfigError
 from toporlogy.core.material_data import DATA_SOURCES, ENGINEERING_MATERIALS
 from toporlogy.execution.analyse import analyse, run_analysis
+from toporlogy.fem.mesh.linear import condition_1norm
 
 KSI = 4.4482216152605 * 1000 / 0.0254 ** 2                                                      # Pa
 POUNDS = 0.45359237 / 0.0254 ** 3                                                              # kg/m^3 for 1 lb/in^3
@@ -42,19 +43,21 @@ def test_mr17_at_77_kelvin():
     assert abs(b["E"] / m["E"] - 1) < 1e-12
 
 
-@pytest.mark.parametrize("limit", [pytest.param(1e-12, marks=pytest.mark.xfail(strict=True, reason="missed as registered: other units round otherwise, and the solution makes that 7e-12")), 1e-10])
-def test_mr18_the_same_part(limit):
+def test_mr18_the_same_part():
+    """The same numbers give the same displacements to 1e-12. In other units every number is rounded otherwise, and the solution makes that as
+    many times larger as its condition number says: the limit (the registered 1e-12 was missed with 7e-12)."""
     rec = run_analysis(read({"catalog": "al_6061_t6"}), say=lambda s: None)
     v = {k: q["value"] for k, q in rec.summary["records"]["material"]["values"].items()}
     hand = run_analysis(read({"E": f"{v['E']!r} Pa", "nu": 0.33, "rho": f"{v['rho']!r} kg/m^3", "yield": f"{v['yield']!r} Pa"}), say=lambda s: None)
     size = {"mm": 1.0, "m": 1e3, "in": 25.4}
+    limit = np.finfo(float).eps * condition_1norm(rec.solution.reduction.reduce_matrix(rec.solution.K))
     for units in ({"length": "m", "force": "N"}, {"length": "in", "force": "lbf"}):
         other = run_analysis(read({"catalog": "al_6061_t6"}, units=units), say=lambda s: None)
         for case in ("push", "weight"):
             a, b, c = (o.solution.displacement(case) for o in (rec, hand, other))
             off = np.abs(a - b).max() / np.abs(a).max(), np.abs(a - c * size[units["length"]]).max() / np.abs(a).max()
-            print("MR18", units, case, off)
-            assert off[0] < 1e-12 and max(off) < limit and np.abs(a).max() > 0
+            print("MR18", units, case, off, "limit", limit)
+            assert off[0] < 1e-12 and max(off) < limit <= 1e-9 and np.abs(a).max() > 0
 
 
 def test_mr19_nothing_is_filled_in():

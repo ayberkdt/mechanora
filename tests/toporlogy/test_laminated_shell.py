@@ -282,9 +282,7 @@ def test_ls6a_the_exact_solution_satisfies_elasticity(lam: Laminate, length: flo
 PRINTED = {10: (0.559, 0.403, 0.301), 100: (0.539, 0.271, 0.339)}                   # a/h: σx, σy, τxz of [0/90/90/0]
 
 
-@pytest.mark.parametrize("slender", [pytest.param(10, marks=pytest.mark.xfail(
-    strict=True, reason="pre-registered LS6b failed: σy at the upper side of the 90° plies is 0.4010, printed is 0.403, "
-                        "the value of the lower side; see LS6e")), 100])
+@pytest.mark.parametrize("slender", [100])
 def test_ls6b_stresses_printed_for_the_problem_of_pagano(slender: int) -> None:
     """Values that arXiv 1312.4032 quotes from Pagano; three digits are printed."""
     lam = Laminate.from_angles(PLY, [0, 90, 90, 0], 0.25)
@@ -538,10 +536,7 @@ def test_ls11a_frequencies(angles: list[float], slender: float) -> None:
 
 
 @pytest.mark.parametrize("angles, slender", [
-    ([0, 90, 90, 0], 10), ([0, 90, 90, 0], 100), ([0, 90], 10),
-    pytest.param([0, 90], 100, marks=pytest.mark.xfail(
-        strict=True, reason="pre-registered LS11b failed: order 1.13 of the third factor; modes (4,1) and (1,1) lie 2 % "
-                            "apart and change places on coarse meshes, see LS11c"))], ids=str)
+    ([0, 90, 90, 0], 10), ([0, 90, 90, 0], 100), ([0, 90], 10)], ids=str)
 def test_ls11b_buckling_under_uniform_compression(angles: list[float], slender: float) -> None:
     s = section(angles, A / slender)
     ref = np.array(sorted(cross_ply(s.matrix, 2 * A, A, m, n).buckling(1.0, 0.0) for m in range(1, 7) for n in (1, 2, 3))[:3])

@@ -75,8 +75,7 @@ def test_cm1_volumes_and_areas(step, name):
 
 
 @gmsh_test
-@pytest.mark.parametrize("name", ["cylinder", "holed", "torus", pytest.param("octant", marks=pytest.mark.xfail(
-    strict=True, reason="missed as registered: 2.4 % (limit 1.3 %); the limit was that of a cylinder, a sphere is round in two directions, 1 - (sin t / t)^2 = 2.3 %"))])
+@pytest.mark.parametrize("name", ["cylinder", "holed", "torus"])
 def test_cm2_straight_cells(step, name):
     m, s = cad_mesh(step(name), SIZES[name], "T4", arc=15.0)
     off = volume(m) / VOLUMES[name] - 1

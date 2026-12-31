@@ -81,15 +81,6 @@ def test_c01_1_grid_and_mesh_are_the_same_structure() -> None:
     assert r.max() <= 1e-14
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered C01-1, displacements: 1.7e-11 against 1e-12; the limit left out the condition of "
-                                       "the system (about 1e5 times the rounding of the matrix); see C01-1b (FD_C01_structure.md)")
-def test_c01_1_displacements_as_registered() -> None:
-    a = grid_bracket()
-    u, v = static_solution(a).U, static_solution(mesh_bracket(Mesh.from_domain(a.domain))).U
-    print(f"\n  C01-1 displacements: {np.abs(u - v).max() / np.abs(v).max():.1e}")
-    assert np.abs(u - v).max() <= 1e-12 * np.abs(v).max()
-
-
 def test_c01_2_a_finer_mesh_through_the_same_calls() -> None:
     o = Outline(polygon([(0, 0), (SIZE, 0), (SIZE, LEG), (LEG, LEG), (LEG, SIZE), (0, SIZE)]))
     coarse, fine = tip(grid_bracket()), tip(mesh_bracket(mesh_outline(o, 1.5, "T6")))

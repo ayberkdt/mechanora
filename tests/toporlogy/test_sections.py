@@ -303,12 +303,6 @@ def test_tl6_beside_a_sharp_corner(corners):
     assert q.max() < 0.05 and q[1].max() < 0.02
 
 
-@pytest.mark.xfail(strict=True, reason="missed as registered: the mean of the stress across the wall is an integral up to the corner, order 0.54")
-def test_tl6_membrane_von_mises_in_the_corner(corners):
-    q = np.abs(corners[:, 1] / corners[2, 1] - 1)
-    assert q.max() < 0.05 and q[1] < 0.02
-
-
 CORNERS = {                                                  # outline, line from its corner, held and pulled side, force, λ of the corner
     90: ([(0, 0), (80, 0), (80, 20), (20, 20), (20, 100), (0, 100)], ((20, 20), (0, 20)), 4, 1, (0, -400), 0.5445),
     -90: ([(0, 0), (60, 0), (60, 40), (44, 40), (44, 100), (16, 100), (16, 40), (0, 40)], ((16, 40), (44, 40)), 0, 4, (150, 900), 0.5445),

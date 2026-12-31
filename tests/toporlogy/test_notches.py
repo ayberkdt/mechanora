@@ -197,8 +197,7 @@ def test_nt4_the_largest_stress_of_the_mesh():
 
 
 # ------------------------------------------------------------------------------------------------------ NT5
-@pytest.mark.parametrize(("across", "limit"), [pytest.param(28, 0.03, marks=pytest.mark.xfail(strict=True, reason="missed as registered: 4.4 % below, 28 cells across "
-                                               "are too few for this radius")), (70, 0.01)])
+@pytest.mark.parametrize(("across", "limit"), [(70, 0.01)])
 def test_nt5_an_elliptic_hole(across, limit):
     """Half axes 2 across the load and 1 along it: 1 + 2 * 2 / 1 = 5."""
     m = ring("Q9", 28, 1.0, 60.0, across=across)
