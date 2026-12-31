@@ -9,8 +9,8 @@
 
 The part is cut by planes, each piece gets a model of its kind, and at each cut the two are joined without a stiffness
 of its own (:mod:`toporlogy.fem.joined`): the edge of a shell follows the face of a solid, the end of a beam the mean
-motion of a face or of a section of walls. Two solids side by side, or two shells, are no reason for a cut and are
-refused.
+motion of a face or of a section of walls, and its warping where the section is open and thin. Two solids side by side,
+or two shells, are no reason for a cut and are refused.
 
 ``sizes``: of the cells of a solid, of the elements of a shell, the length of the members of a beam. Loads and supports
 are given at the faces of the whole part, by name or number, and go to the pieces that have an image of them; at a beam
@@ -18,7 +18,7 @@ that is the face of its end."""
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from functools import cached_property
 from typing import Any
 
@@ -27,6 +27,7 @@ import scipy.sparse as sp
 
 from toporlogy.cad.pieces import CutParts
 from toporlogy.fem.buckling import largest_inverse_factors
+from toporlogy.fem.frame import Section
 from toporlogy.fem.joined import JoinedStructure
 from toporlogy.fem.mesh.linear import Factorization
 from toporlogy.fem.mesh.model import Elastic, ElasticModel
@@ -39,6 +40,13 @@ from toporlogy.workflow.thin import ShellOfPart, shell_of
 __all__ = ["KINDS_OF_PIECES", "MixedPart"]
 
 KINDS_OF_PIECES = ("solid", "shell", "beam")
+
+
+def _go_on(a: tuple[int, np.ndarray, Section] | None, b: tuple[int, np.ndarray, Section] | None) -> bool:
+    """Whether two members that meet have the same section along one line, with its height the same way."""
+    if a is None or b is None or abs(a[1][0] @ b[1][0]) < 1.0 - 1e-6 or a[1][1] @ b[1][1] < 1.0 - 1e-6:
+        return False
+    return all(math.isclose(getattr(a[2], k), getattr(b[2], k), rel_tol=0.01) for k in ("A", "Iy", "Iz", "J", "Cw"))
 
 
 class MixedPart:
@@ -162,11 +170,21 @@ class MixedPart:
                 j.edge_on_face(Q, two.nodes_on(g), P, f"face {f}")
             elif isinstance(one, ElasticModel):
                 j.tie((P, points[p, f]), (Q, self._node(q, g)))
+                if warping := self._warping(q, g):
+                    j.warping_on_face((Q, self._node(q, g)), P, f"face {f}", warping)
             elif isinstance(one, ShellOfPart):
-                j.section((Q, self._node(q, g)), P, one.nodes_on(f))
+                j.section((Q, self._node(q, g)), P, one.nodes_on(f), warping=self._warping(q, g))
             else:
-                j.tie((P, self._node(p, f)), (Q, self._node(q, g)))
+                assert isinstance(two, BeamOfPart)
+                a, b = self._node(p, f), self._node(q, g)
+                j.tie((P, a), (Q, b), warping=_go_on(one.frame.rate_of_twist(a), two.frame.rate_of_twist(b)))
         return j
+
+    def _warping(self, i: int, face: int) -> Callable[[np.ndarray], np.ndarray] | None:
+        """How the section at the end of a beam warps when it is twisted, where that counts."""
+        m, node = self.models[i], self._node(i, face)
+        assert isinstance(m, BeamOfPart)
+        return m.sections[0 if node == 0 else -1].warping_at if m.frame.rate_of_twist(node) else None
 
     def solve(self) -> StaticSolution:
         return static_solution(self.structure, "direct")

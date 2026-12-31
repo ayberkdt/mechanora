@@ -4,6 +4,7 @@ from __future__ import annotations
 import contextlib
 import json
 import math
+from dataclasses import replace
 from math import pi, sqrt
 from pathlib import Path
 from typing import Any
@@ -16,6 +17,8 @@ from toporlogy.core.drawing import Outline, Side, circle, ellipse, polygon
 from toporlogy.fem.frame import Frame, Section
 from toporlogy.fem.mesh.cross_section import cross_section, section_of
 from toporlogy.fem.mesh.model import Elastic, ElasticModel
+from toporlogy.fem.mesh.planar import mesh_outline
+from toporlogy.fem.mesh.solid import extrude
 
 ELSEWHERE = Path(__file__).resolve().parents[2] / "docs" / "olcumler" / "GP_G6_sections_elsewhere.json"
 
@@ -350,8 +353,7 @@ def test_sc6_axes() -> None:
 @pytest.mark.cad
 @pytest.mark.gmsh
 @pytest.mark.slow
-@pytest.mark.parametrize("name", ["hexagon with a bore", "S bar", "conical tube", pytest.param("Z bar", marks=pytest.mark.xfail(
-    strict=True, raises=AssertionError, reason="GP_G6a SC7 missed: the second frequency of an open Z section, which turns, is 14 % low; the frame has no warping"))])
+@pytest.mark.parametrize("name", ["hexagon with a bore", "S bar", "conical tube", "Z bar"])
 def test_sc7_beams_and_solids(name: str) -> None:
     from toporlogy.cad.kernel import occ
     from toporlogy.cad.model import cad_part
@@ -384,7 +386,7 @@ def test_sc7_beams_and_solids(name: str) -> None:
     for case, d in (("y", A[1]), ("z", A[2]), ("x", A[0])):
         beam = q.displacement(case)[-1] + np.cross(q.rotation(case)[-1], at - end)
         off[case] = float(beam @ d) / float(s.remote("load", case)[:3] @ d) - 1
-    if name != "Z bar":                                               # an open section whose warping is held at the root
+    if name != "Z bar":                                               # one cell through its walls is too few for torsion: SC7b
         way, turned, mean = b.axis.way, [], []
         for k in (len(way) // 4, 3 * len(way) // 4):
             mesh = b.sections[(k - 1) // 2].mesh
@@ -403,6 +405,28 @@ def test_sc7_beams_and_solids(name: str) -> None:
     off |= {f"f{i + 1}": x / y - 1 for i, (x, y) in enumerate(zip(f.modes(2)[0], m.modes(2)[0], strict=True))}
     print(name, "slenderness", round(b.axis.slenderness, 1), "cells", m.mesh.n_cells, {k: f"{v:+.2%}" for k, v in off.items()}, b.notes)
     assert max(abs(v) for v in off.values()) < 0.01, off
+
+
+@pytest.mark.slow
+def test_sc7b_the_twist_of_an_open_section() -> None:
+    """31 December 2026. The Z bar of SC7 under a torque, its root held, so that it cannot warp there: the beam against T10 cells, two through the
+    walls. With one, as SC7 has them, the solid is 2 % too stiff in torsion."""
+    drawn, L, steel = Outline(polygon([(0, 0), (40, 0), (40, 5), (5, 5), (5, 65), (-35, 65), (-35, 60), (0, 60)])), 900.0, Elastic(E=210e3, nu=0.3)
+    s = section_of(drawn).section
+    f = Frame([[0.0, 0.0, L / 4 * i] for i in range(5)], [[i, i + 1] for i in range(4)], s, steel, up=(1.0, 0.0, 0.0)).fix(0)
+    beam = f.force(4, moment=(0.0, 0.0, 1000.0)).solve().rotation()[:, 2]
+    even = Frame(f.X, f.members, replace(s, Cw=0.0), steel, up=(1.0, 0.0, 0.0)).fix(0).force(4, moment=(0.0, 0.0, 1000.0)).solve().rotation()[:, 2]
+    mesh = extrude(mesh_outline(drawn, 5.0, "T6", layers=2.0), L, 36)
+    m = ElasticModel(mesh, steel).fix("lower").remote("load", "upper", at=(*s.shear_centre, L), rigid=False)
+    u = m.load_remote("load", np.zeros(3), np.array([0.0, 0.0, 1000.0])).solve().displacement()
+    solid = []
+    for z in (L / 4, L / 2, 3 * L / 4):
+        k = np.flatnonzero(np.abs(mesh.points[:, 2] - z) < 1e-6)
+        x, y = (mesh.points[k, :2] - mesh.points[k, :2].mean(axis=0)).T
+        solid.append(float(np.sum(x * u[k, 1] - y * u[k, 0]) / np.sum(x * x + y * y)))
+    print("SC7b beam over solid", beam[1:4] / solid - 1, "with an even twist", even[1:4] / solid - 1)
+    assert np.abs(beam[1:4] / solid - 1).max() < 0.02 and abs(beam[2] / solid[1] - 1) < 0.01 and abs((beam[3] - beam[1]) / (solid[2] - solid[0]) - 1) < 0.01
+    assert (even[1:4] / solid - 1 > 0.25).all()
 
 
 @needs_cad

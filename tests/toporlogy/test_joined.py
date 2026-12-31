@@ -2,17 +2,22 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from functools import lru_cache
 from typing import Any
 
 import numpy as np
 import pytest
 
+from toporlogy.core.drawing import Outline, polygon
 from toporlogy.core.laminate_section import LaminateSection
 from toporlogy.fem.frame import Frame, Section
 from toporlogy.fem.joined import JoinedStructure
 from toporlogy.fem.laminated_shell import LaminatedShell
+from toporlogy.fem.mesh.cross_section import CrossSection, section_of
 from toporlogy.fem.mesh.mesh import box
 from toporlogy.fem.mesh.model import Elastic, ElasticModel
+from toporlogy.fem.mesh.planar import mesh_outline
+from toporlogy.fem.mesh.solid import extrude
 from toporlogy.fem.shell import ShellMesh, edge_load, flat_rectangle
 from toporlogy.fem.structure import ShellStructure, check_structure, motions_of_the_whole, resultant, static_solution
 
@@ -94,7 +99,40 @@ def beam_on_patch(seed: int = 4) -> tuple[JoinedStructure, LaminatedShell, Frame
     return JoinedStructure({"plate": ShellStructure(s), "rod": f}).section(("rod", 0), "plate", cells=np.flatnonzero(np.abs(c[:, :2] - 30.0).max(axis=1) < 5.0)), s, f
 
 
-KINDS = {"shell on solid": lambda: shell_on_solid()[0], "shell beside its middle": lambda: shell_on_solid(5, offset=1.1)[0], "beam on solid": lambda: beam_on_solid()[0],
+CHANNEL = [(0.0, 0.0), (20.0, 0.0), (20.0, 2.0), (2.0, 2.0), (2.0, 38.0), (20.0, 38.0), (20.0, 40.0), (0.0, 40.0)]
+
+
+@lru_cache
+def channel_section() -> CrossSection:
+    return section_of(Outline(polygon(CHANNEL)))
+
+
+def beam_on_channel(seed: int = 6, kind: str = "walls", warping: bool = True, cells: tuple[float, int] = (6.0, 12)) -> tuple[JoinedStructure, Frame, np.ndarray, np.ndarray]:
+    """A channel 40 high, 100 long, of three walls or as a solid, held at its root, and a beam that goes on from it for 150."""
+    R, t = turned(seed)
+    L, c = 100.0, channel_section()
+    X = np.array([[L + 50.0 * i, 0.0, 0.0] for i in range(4)]) @ R.T + t
+    f = Frame(X, [(i, i + 1) for i in range(3)], c.section, STEEL, up=R[:, 1])
+    shape = c.warping_at if warping else None
+    if kind == "solid":
+        m = extrude(mesh_outline(Outline(polygon(CHANNEL)), cells[0], "T6", layers=1.0), L, cells[1])
+        m = ElasticModel(replace(m, points=m.points[:, [2, 0, 1]] @ R.T + t), STEEL).fix("lower")
+        m.remote("end", "upper", at=X[0], rigid=False)
+        j = JoinedStructure({"solid": m, "beam": f}).tie(("solid", "end"), ("beam", 0))
+        return (j.warping_on_face(("beam", 0), "solid", "upper", shape) if shape else j), f, R, t
+    P, F, k = [], [], 0
+    for start, way, size, n in (((0.0, 20.0, 1.0), (0, -1, 0), 19.0, 5), ((0.0, 1.0, 1.0), (0, 0, 1), 38.0, 8), ((0.0, 1.0, 39.0), (0, 1, 0), 19.0, 5)):
+        flat = flat_rectangle(L, size, 24, n)
+        P.append(flat.nodes[:, :1] * [1, 0, 0] + flat.nodes[:, 1:2] * np.array(way) + np.array(start))
+        F.append(flat.facets + k)
+        k += flat.nn
+    Y, inverse = np.unique(np.round(np.concatenate(P), 9), axis=0, return_inverse=True)
+    mesh = ShellMesh(Y @ R.T + t, inverse.reshape(-1)[np.concatenate(F)])
+    s = LaminatedShell(mesh, LaminateSection.isotropic(STEEL.E, STEEL.nu, 2.0, rho=STEEL.rho), np.concatenate([6 * np.flatnonzero(Y[:, 0] < 1e-9) + c for c in range(6)]), axis=R[:, 0], crease=30.0)
+    return JoinedStructure({"walls": ShellStructure(s), "beam": f}).section(("beam", 0), "walls", np.flatnonzero(Y[:, 0] > L - 1e-9), warping=shape), f, R, t
+
+
+KINDS = {"channel on walls": lambda: beam_on_channel()[0], "channel on solid": lambda: beam_on_channel(kind="solid", cells=(20.0, 2))[0], "shell on solid": lambda: shell_on_solid()[0], "shell beside its middle": lambda: shell_on_solid(5, offset=1.1)[0], "beam on solid": lambda: beam_on_solid()[0],
          "beam on walls": lambda: beam_on_walls()[0], "beam on a patch": lambda: beam_on_patch()[0]}
 
 
@@ -210,6 +248,23 @@ def test_js4_patches_of_a_beam(what: str) -> None:
         assert w == pytest.approx(100 * L ** 3 / 3 / E / s.Iz + 100 * L / (G * s.A * 5 / 6), rel=5e-3)
 
 
+@pytest.mark.parametrize("kind", ["walls", "solid"])
+def test_js9_the_warping_goes_on(kind: str) -> None:
+    """31 December 2026. A torque at the end of a channel that is held at its root. As one beam, or the first 100 of 250 as walls or as a solid: the
+    end turns by the same angle. If the joint does not pass the warping on, it turns by a third more or worse, and nothing in the
+    answer says so."""
+    c = channel_section()
+    whole = Frame([[0.0, 0.0, 0.0], [250.0, 0.0, 0.0]], [[0, 1]], c.section, STEEL, up=(0.0, 1.0, 0.0)).fix(0)
+    want = whole.force(1, moment=(2e4, 0.0, 0.0)).solve().rotation()[1, 0]
+    off = []
+    for warping in (True, False):
+        j, _, R, _ = beam_on_channel(9, kind, warping)
+        j.force(("beam", 3), None, 2e4 * R[:, 0])
+        off.append(float(j.values(static_solution(j, "direct"), "beam", "rotation")[3] @ R[:, 0]) / want - 1)
+    print("JS9", kind, "with the warping", off[0], "without", off[1])
+    assert abs(off[0]) < 0.03 and off[1] > 0.3
+
+
 def test_js6_springs_masses_and_hinges() -> None:
     """Two blocks held apart by springs: closed forms."""
     one = ElasticModel(box(1, 1, 1, 10.0, 10.0, 10.0, "H8"), replace(STEEL, E=STEEL.E * 1e4)).remote("p", "right")
@@ -263,6 +318,8 @@ def test_js8_what_does_not_fit() -> None:
         j.force(("solid", 0), None, (1, 0, 0))
     with pytest.raises(ValueError, match="free: some of"):
         j.tie(("plate", 0), ("plate", 1), ("uz",))
+    with pytest.raises(ValueError, match="no member with a section that warps"):
+        beam_on_walls()[0].tie(("beam", 0), ("beam", 1), warping=True)
     with pytest.raises(ValueError, match="same point"):
         JoinedStructure({"a": m, "b": m}).tie(("a", 0), ("b", 5))
     # a solid that covers half of the edge only

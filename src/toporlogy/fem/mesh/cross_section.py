@@ -18,8 +18,8 @@ whose arcs the edges of the cells follow to third order. I_p is J for a circle a
 zero, as the factors 5/6 and 6/7 of rectangle and circle are. The **shear centre** is where V has to act so that ψ
 leaves no torque; torsion turns the section about the same point (Trefftz).
 
-**Warping constant** ∫ω² about the shear centre, with the mean of ω taken out. A :class:`~toporlogy.fem.frame.Frame`
-does not use it: near a clamped end an open thin section is stiffer in torsion than that beam."""
+**Warping constant** ∫ω² about the shear centre, with the mean of ω taken out. Near an end where the warping is held an
+open thin section is far stiffer in torsion than G J says; a :class:`~toporlogy.fem.frame.Frame` reckons with it."""
 from __future__ import annotations
 
 import math
@@ -30,10 +30,11 @@ from typing import Any
 import numpy as np
 import scipy.sparse as sp
 from scipy.sparse.csgraph import connected_components
-from scipy.spatial import ConvexHull
+from scipy.spatial import ConvexHull, cKDTree
 
 from toporlogy.core.drawing import Outline
 from toporlogy.fem.frame import Section
+from toporlogy.fem.mesh.locate import interpolate, locate
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.planar import TooManyCells, mesh_outline
 from toporlogy.fem.mesh.problem import Dirichlet, HeatProblem
@@ -83,6 +84,17 @@ class CrossSection:
         border = float(np.linalg.norm(X[n[:, 1]] - X[n[:, 0]], axis=1).sum())
         t = 2.0 * self.section.A / border
         return t, max(border / 8.0, t)
+
+    def warping_at(self, places: Any) -> np.ndarray:
+        """ω at places (n, 2) of the section; beside the mesh continued from the nearest node."""
+        P = np.asarray(places, float).reshape(-1, 2)
+        out = interpolate(self.mesh, self.warping, locate(self.mesh, P))
+        off = np.flatnonzero(np.isnan(out))
+        if len(off):
+            near = cKDTree(self.mesh.points).query(P[off])[1]
+            G = _gradients(self.mesh, self.warping[:, None])[near, 0]
+            out[off] = self.warping[near] + np.einsum("ni,ni->n", G, P[off] - self.mesh.points[near])
+        return np.asarray(out)
 
     def stress(self, q: Any) -> np.ndarray:
         """(n, 3) σ_x, τ_xy, τ_xz at the nodes for section forces (N, V_y, V_z, T, M_y, M_z) about the origin of the
@@ -221,7 +233,7 @@ def cross_section(mesh: Mesh) -> CrossSection:
     corners = tuple((float(a), float(b)) for a, b in edge[ConvexHull(edge).vertices])
     s = Section(A, float(inertia[0, 0]), float(inertia[1, 1]), J, float(inertia[0, 1]), float(1.0 / (A * C[0, 0])),
                 float(1.0 / (A * C[1, 1])), (float(c[0]), float(c[1])), (float(ys), float(zs)), corners,
-                0.0 if sharp else J / top, f"section of {mesh.n_cells} cells", kyz=float(A * C[0, 1]))
+                0.0 if sharp else J / top, f"section of {mesh.n_cells} cells", kyz=float(A * C[0, 1]), Cw=float(Cw))
     return CrossSection(mesh, s, (low, high), C, w, Cw, psi, sharp)
 
 

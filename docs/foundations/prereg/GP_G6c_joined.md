@@ -51,3 +51,20 @@ That forces, moments and work pass, and that pieces in the right model give the 
 **Found on the way**: the end of a beam that is cut at an angle, as at a plane through a bent bar, was taken for square; the axis started in a wrong direction (its radius came out as 30 instead of 90). `part_axis` now looks along sections parallel to the cap.
 
 **Second run (`GP_G6c_ikinci_kosu.txt`): 43 passed, 2 expected failures** (the I beam, and the area of gmsh of GP_G6b). Mixed parts with 5000 to 55 000 unknowns against solids with 24 000 to 121 000: work of the loads within 0.90 %, four frequencies within 0.71 %.
+
+## 31 December 2026: the I beam of JS5
+
+Two causes, both removed; JS5 holds as registered, the largest difference is 0.5 %.
+
+* *The second frequency (−12 %).* Beams warp now ([FD_C03_frames](FD_C03_frames.md), FR12), and the joints pass it on: `section(…, warping=ω)` and `warping_on_face` look for θ′ω next to the six motions of a rigid body, in the mean of squares over the section, with ω of the cross-section on a mesh. The bimoment goes back the same way, as stresses that balance themselves. JS9: the end of a channel under a torque, 100 of its 250 as walls or as a solid, turns by +0.6 and +0.4 % beside a single beam. Without passing the warping on it turns by 38 % too much.
+* *The deflection (−1.35 %).* Not of the beam but of the shell: the strip of the web inside of the flange was there twice, see [GP_G6b](GP_G6b_middle_surfaces.md).
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_workflow_mixed.py::test_js5_mixed_parts_against_solids[I beam]` | method fixed | itself |
+<!-- /vv_kapanan -->

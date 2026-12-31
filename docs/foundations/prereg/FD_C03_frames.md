@@ -70,3 +70,32 @@ First run (`docs/olcumler/fd_c03_ilk_kosu.txt`): of the 38 tests here 5 failed. 
 | FR10, FR11 | | met |
 
 Not independent of each other: FR3 and `fem/frame.py` use the same idea in two codes. What stands apart from it are the closed forms, the solid and the sections on a mesh.
+
+## 31 December 2026: warping (FR12)
+
+Two misses of the geometry programme had one cause (SC7 in [GP_G6_sections](GP_G6_sections.md), JS5 in [GP_G6c_joined](GP_G6c_joined.md)): an open thin section leaves its plane when it is twisted, and the frame had no unknown for that. A section with a warping constant `Cw` now gives its member one more unknown at each end, the rate of twist θ′. The member is the exact solution of Vlasov's equation, G J θ″ − E C_w θ⁗ = −m, for a torque m that changes evenly along it; the consistent mass has the same motion and ρ C_w θ′². Members that go on in each other share the unknown (less than 20° apart, C_w and J within a factor of two). `fix` holds the warping where it holds all six motions; `FrameSolution.warping` gives θ′ and the bimoment. The equation is quoted from memory (Vlasov 1961), not read in this session.
+
+| Check | Result |
+|---|---|
+| a torque at the end, one end or both held, free to warp; k L from 0.01 to 60, one member and five | closed forms to 1e-7 |
+| loads along a member that leave the shear centre aside, one member against twelve; an even torque | 1e-9; closed form to 1e-6 |
+| first frequency of torsion against the root of the determinant, 1, 2, 4, 8 members | +5.8e-3, +5.9e-4, +4.0e-5, +2.5e-6: fourth order |
+| energy, balance, rigid motions, the places that a member carries | as for any other structure |
+
+Not here: derivatives by the sizes of such sections (refused), the shear that the warping stresses need, and the stresses themselves in `stress` (bimoment · ω/C_w comes to them).
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_frame.py::test_fr8_frequencies_as_registered[2-2]` | finding | `test_frame.py::test_fr8_how_frequencies_depend_on_the_members[12]`, `[24]`, `[48]` |
+| `test_frame.py::test_fr8_frequencies_as_registered[2-3]` | finding | `test_frame.py::test_fr8_how_frequencies_depend_on_the_members[12]`, `[24]`, `[48]` |
+| `test_frame.py::test_fr8_frequencies_as_registered[3-2]` | finding | `test_frame.py::test_fr8_how_frequencies_depend_on_the_members[12]`, `[24]`, `[48]` |
+| `test_frame.py::test_fr8_frequencies_as_registered[3-3]` | finding | `test_frame.py::test_fr8_how_frequencies_depend_on_the_members[12]`, `[24]`, `[48]` |
+| `test_element_checks.py::test_c02_2_beams_with_shear_of_the_registered_order[beam tube]` | finding | `test_frame.py::test_fr8_how_frequencies_depend_on_the_members[12]`, `[24]`, `[48]`<br>`test_element_checks.py::test_c02_2_all_elements[beam tube]` |
+| `test_element_checks.py::test_c02_2_beams_with_shear_of_the_registered_order[beam rectangle]` | finding | `test_frame.py::test_fr8_how_frequencies_depend_on_the_members[12]`, `[24]`, `[48]`<br>`test_element_checks.py::test_c02_2_all_elements[beam rectangle]` |
+| `test_element_checks.py::test_c02_2_beams_with_shear_of_the_registered_order[beam in the plane]` | finding | `test_frame.py::test_fr8_how_frequencies_depend_on_the_members[12]`, `[24]`, `[48]`<br>`test_element_checks.py::test_c02_2_all_elements[beam in the plane]` |
+<!-- /vv_kapanan -->
