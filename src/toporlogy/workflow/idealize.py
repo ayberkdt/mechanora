@@ -10,12 +10,12 @@
 
 **The doubt** of an answer is computed from the simple model alone. Each reason why it can be wrong has a number: the
 share of the strain energy that sits where the model is known to fail, times how badly the model fits there. For a beam
-these are its held ends, where a section cannot become narrower (over about its own size); warping that is held, whose
-own shear the beam does not know; the shear; thin walls that a load bends by themselves; the square of a frequency over
-that of the walls alone, which move with the part when the two are near; a curved axis. For a shell: the zones of the
-joints, where walls run into each other; bending of walls that are not much wider than thick; the shear across the wall;
-walls on a small radius; the volume that the elements have too much or too little. "always" is 1: what is left when none
-of the others is there.
+these are its held ends, where a section cannot become narrower (over about its own size); warping that is held, with
+which thin walls also lose their shape; the shear; thin walls that a load bends by themselves; the square of a frequency
+over that of the walls alone, which move with the part when the two are near; a curved axis. For a shell: the zones of
+the joints, where walls run into each other; bending of walls that are not much wider than thick; the shear across the
+wall; walls on a small radius; the volume that the elements have too much or too little. "always" is 1: what is left
+when none of the others is there.
 
 The numbers are added with weights to d, the share of the flexibility that may be wrong: the work of a load lies within
 1 ± d times the answer, a frequency between f/√(1 + d) and f/√(1 − d). The third frequency of the part is the third
@@ -50,7 +50,7 @@ __all__ = ["CASES", "Answer", "Chosen", "Question", "answer_by", "expected", "si
 BEAM = ("always", "held ends", "held warping", "shear", "walls", "own modes", "curved axis")
 SHELL = ("always", "joints", "narrow walls", "shear", "small radius", "volume")
 CASES = 40
-WEIGHTS: dict[str, tuple[float, ...]] = {"beam": (0.01, 0.12, 0.11, 0.25, 0.019, 18.0, 1.0),
+WEIGHTS: dict[str, tuple[float, ...]] = {"beam": (0.01, 0.12, 0.015, 0.36, 0.017, 15.0, 1.0),
                                          "shell": (0.013, 0.34, 0.0, 1.6, 0.058, 1.0)}
 """In the order of :data:`BEAM` and :data:`SHELL`. The weight of a curved axis is a guess: no part had one. That of the
 volume is no fit: a share of it that the walls have too much or too little is the same share of the flexibility of a bar

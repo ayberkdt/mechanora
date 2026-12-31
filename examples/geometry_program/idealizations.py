@@ -305,4 +305,4 @@ if __name__ == "__main__":
         except subprocess.TimeoutExpired:
             new = {"failed": "400 s", "family": family(seed, i)}
         rows[i:i + 1] = [new]
-        target.write_text(json.dumps(rows, indent=1), encoding="utf-8")
+        target.write_text("[\n" + ",\n".join(map(json.dumps, rows)) + "\n]\n", encoding="utf-8")
