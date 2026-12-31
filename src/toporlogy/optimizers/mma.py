@@ -28,10 +28,19 @@ Defaults and why
 Constraints are passed through as the study gives them (``Constraint.g`` is already a relative violation for a
 volume bound), so their scale is the caller's choice.
 
-Limitation (plain MMA, not GCMMA; measured 13 Nov 2026, ``tests/toporlogy/test_mma.py``): the method is not globally
-convergent. A variable whose optimum is interior and touched by no active constraint (its objective derivative → 0
-there) can end in a 2-cycle around the optimum: on ``min (x − 0.2)²`` amplitude 0.0043, with the asymptotes held at
-asymin = 0.01 from x. Compliance-type problems (∂c/∂x < 0 everywhere, volume constraint active) do not show this.
+``settle = 4``
+    A variable whose optimum lies inside its bounds and is touched by no active constraint has a derivative that goes to
+    zero there. The approximation has no curvature of its own then: its minimum lies at the move limit
+    ``albefa`` from the asymptote, 0.9 times the distance of the asymptote away, however small the derivative is. With
+    the asymptotes held at ``asymin`` = 0.01 from x the variable swings around its optimum for ever, on
+    ``min (x − 0.2)²`` with the amplitude 0.0043. A variable that has turned round this many times in a row therefore
+    may have its asymptotes closer: the least distance shrinks by ``asydecr`` with every further turn and grows back by
+    ``asyincr`` when the variable goes on. Its approximations also get at least the second derivative that the gradients
+    of the last two steps show, so its next step is that of a secant. Variables that do not swing, or whose asymptotes
+    are not yet at ``asymin``, keep the rule of the 2007 code; ``settle = 0`` keeps it for all.
+
+Limitation: MMA is not globally convergent, with or without this. A step may raise the objective, and only GCMMA checks
+its approximations.
 
 :meth:`MMA.reset` forgets the asymptotes, the two previous iterates, the iteration counter and the objective scale;
 :class:`toporlogy.optimization.study.Study` calls it at every β step (the old drivers do the same, ``stress3d``: "the
@@ -51,6 +60,7 @@ from toporlogy.optimizers.base import ObjectiveWeight, Optimizer
 __all__ = ["MMA", "MMASubproblemWarning"]
 
 _NORMALISE = ("first", "current", None)
+_NEAREST = 1e-10                                       # of the range of a variable: the asymptotes come no nearer
 
 
 @cite("svanberg_1987", note="asymptotes (topology.mma_asymptote) and m-constraint subproblem "
@@ -89,9 +99,11 @@ class MMA(Optimizer):
 
     def __init__(self, move: float = 0.2, asyinit: float = 0.5, asydecr: float = 0.7, asyincr: float = 1.2,
                  asymin: float = 0.01, asymax: float = 10.0, albefa: float = 0.1, raa0: float = 1e-5,
-                 c: float = 1000.0, d: float = 1.0, normalise: str | None = "first") -> None:
+                 c: float = 1000.0, d: float = 1.0, normalise: str | None = "first", settle: int = 4) -> None:
         if not 0 < move <= 1:
             raise ValueError("0 < move ≤ 1 is required")
+        if settle < 0:
+            raise ValueError("settle: a number of turns, or 0")
         if normalise not in _NORMALISE:
             raise ValueError(f"normalise: one of {_NORMALISE}")
         if not (0 < asydecr < 1 < asyincr and 0 < asymin < asyinit < asymax):
@@ -100,7 +112,7 @@ class MMA(Optimizer):
         self.asyinit, self.asydecr, self.asyincr = float(asyinit), float(asydecr), float(asyincr)
         self.asymin, self.asymax = float(asymin), float(asymax)
         self.albefa, self.raa0, self.c, self.d = float(albefa), float(raa0), float(c), float(d)
-        self.normalise = normalise
+        self.normalise, self.settle = normalise, int(settle)
         self.n_resets = -1                                  # counts reset() calls after construction
         self.subproblem_failures = 0                        # dual solves that did not converge (this run)
         # residual test of the dual (MMASubproblemWarning), in units of g: 25 × the worst successful solve measured
@@ -131,6 +143,9 @@ class MMA(Optimizer):
         self.xold2: np.ndarray | None = None
         self.low: np.ndarray | None = None
         self.upp: np.ndarray | None = None
+        self.turns: np.ndarray | None = None                       # how often in a row each variable has turned round
+        self.near: np.ndarray | None = None                          # least distance of its asymptotes
+        self.before: np.ndarray | None = None                        # gradients of the last step, (1 + m, n)
         self.f0_scale: float | None = None
         self.weight.reset()
         self.last_lambda: np.ndarray = np.zeros(0)
@@ -144,6 +159,30 @@ class MMA(Optimizer):
         if self.f0_scale is None:
             self.f0_scale = 1.0 / abs(f0) if abs(f0) > 1e-300 else 1.0
         return self.f0_scale
+
+    def _least(self, x: np.ndarray, xold1: np.ndarray, xold2: np.ndarray) -> np.ndarray | float:
+        """Least distance of the asymptotes of every variable (module notes, ``settle``)."""
+        if not self.settle:
+            return self.asymin
+        if self.turns is None or self.near is None:
+            self.turns, self.near = np.zeros(x.size, np.int64), np.full(x.size, self.asymin)
+        way = (x - xold1) * (xold1 - xold2)
+        self.turns = np.where(way < 0, self.turns + 1, 0)
+        self.near = np.where(self.turns >= self.settle, np.maximum(self.near * self.asydecr, _NEAREST),
+                             np.minimum(self.near * self.asyincr, self.asymin))
+        return self.near
+
+    def _curvature(self, x: np.ndarray, xold1: np.ndarray, now: np.ndarray) -> np.ndarray | None:
+        """Second derivatives of objective and constraints along the last step, for the variables that swing with
+        asymptotes as near as the plain rule lets them come."""
+        if self.turns is None or self.before is None or self.before.shape != now.shape or self.low is None:
+            return None
+        on = (self.turns >= self.settle) & (x - self.low <= self.asymin * (1.0 + 1e-9)) & (np.abs(x - xold1) > 0.0)
+        if not on.any():
+            return None
+        out = np.zeros_like(now)
+        out[:, on] = np.maximum((now[:, on] - self.before[:, on]) / (x - xold1)[on], 0.0)
+        return out
 
     def step(self, x: np.ndarray, f0: float, df0: np.ndarray, g: np.ndarray, dg: np.ndarray,
              constraint_fn: Callable[[np.ndarray], np.ndarray] | None = None) -> np.ndarray:
@@ -163,13 +202,18 @@ class MMA(Optimizer):
             self.xold1, self.xold2 = x.copy(), x.copy()
         xmin, xmax = np.zeros(n), np.ones(n)
         self.low, self.upp = mma_asymptote(self.k, x, self.xold1, self.xold2, self.low, self.upp, xmin, xmax,
-                                           self.asyinit, self.asydecr, self.asyincr, self.asymin, self.asymax)
+                                           self.asyinit, self.asydecr, self.asyincr,
+                                           self._least(x, self.xold1, self.xold2), self.asymax)
         info: dict = {}
         df = df0 * self._scale(f0) * self.weight.value
+        now = np.vstack([df0, dg])
+        bent = self._curvature(x, self.xold1, now)
 
         def solve(weight: float) -> tuple[np.ndarray, np.ndarray]:
+            more = None if bent is None else bent * np.r_[self._scale(f0) * self.weight.value * weight,
+                                                          np.ones(g.size)][:, None]
             return mma_multi(x, xmin, xmax, self.low, self.upp, df * weight, g, dg, move=self.move,  # type: ignore[arg-type]
-                             albefa=self.albefa, raa0=self.raa0, c=self.c, d=self.d, info=info)
+                             albefa=self.albefa, raa0=self.raa0, c=self.c, d=self.d, info=info, curvature=more)
         xnew, lam = solve(1.0)
         if self.normalise is not None:
             first = dict(info)
@@ -185,6 +229,6 @@ class MMA(Optimizer):
             warnings.warn(f"MMA step {self.k}: the subproblem dual did not converge ({info.get('message')}, "
                           f"{info.get('nit')} L-BFGS-B iterations, residual {info.get('residual'):.2e} > {tol:.1e}); "
                           f"the step uses the last multipliers", MMASubproblemWarning, stacklevel=2)
-        self.xold2, self.xold1 = self.xold1, x.copy()
+        self.xold2, self.xold1, self.before = self.xold1, x.copy(), now
         self.last_lambda = np.asarray(lam, float)
         return np.clip(xnew, 0.0, 1.0)

@@ -9,7 +9,8 @@ accepted step has ``accepted(x, lam, record)`` in place of ``commit``; both are 
 
 * :func:`load_control`: λ from ``start`` to ``end`` in increments of at most ``max_step``; a failed increment is
   halved (failure below ``min_step`` ends the path with ``ok = False``), two successes in a row grow it by 1.5. It
-  takes the Newton step as a callback (the physics keeps its own Newton loop and records).
+  takes the Newton step as a callback (the physics keeps its own Newton loop and records). With ``stable`` it also
+  refuses equilibria that the body cannot stay in and ends at the critical load, bifurcation or limit point.
 * :func:`displacement_control`: the load factor is an unknown and one unknown x_c, or one linear combination cᵀx of
   them, is prescribed per step (x_c = w_k); the corrector solves the bordered system K δx = −R + δλ q with
   cᵀ(x + δx) = w_k. The reported load is λ q: the work-conjugate "reaction" of the controlled DOF is not a separate
@@ -129,9 +130,15 @@ class LoadControlResult:
 
 def load_control(attempt: Callable[[float, Any], tuple[bool, Any, StepRecord, float, float]], x0: Any,
                  start: float = 0.0, end: float = 1.0, max_step: float = 0.1, min_step: float = 1e-4,
-                 commit: Callable[[float, Any], None] | None = None, keep_points: bool = False) -> LoadControlResult:
+                 commit: Callable[[float, Any], None] | None = None, keep_points: bool = False,
+                 stable: Callable[[float, Any], bool] | None = None) -> LoadControlResult:
     """Step λ from ``start`` to ``end`` (module notes). ``attempt(target, x_start) -> (ok, x, record, rel, eta)``
-    runs Newton at load factor ``target`` from ``x_start``; on failure it returns the start point."""
+    runs Newton at load factor ``target`` from ``x_start``; on failure it returns the start point.
+
+    ``stable(λ, x)``: whether the equilibrium x is one that the body can stay in, a tangent without negative
+    eigenvalues. Newton's method also finds the others: past a bifurcation it follows the symmetric path on which the
+    part has already buckled to one side. A step that ends in such a state counts as failed (code ``unstable``) and is
+    halved, so the path stops at the critical load."""
     lam, dlam, x, streak = start, max_step, x0, 0
     sgn = 1.0 if end >= start else -1.0
     res = LoadControlResult(False, x0, start, dlam, [], [], 0, (0.0, 0.0))
@@ -140,6 +147,9 @@ def load_control(attempt: Callable[[float, Any], tuple[bool, Any, StepRecord, fl
         if abs(end - target) < 1e-12:
             target = end
         ok, xnew, rec, rel, eta = attempt(target, x)
+        if ok and stable is not None and not stable(target, xnew):
+            ok, rec.converged, rec.code = False, False, "unstable"
+            rec.reason = "the equilibrium is not stable: the tangent has a negative eigenvalue"
         res.records.append(rec)
         if ok:
             lam, x, streak = target, xnew, streak + 1

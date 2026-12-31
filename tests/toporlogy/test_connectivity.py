@@ -11,6 +11,7 @@ import time
 import numpy as np
 import pytest
 import torch
+from scipy import ndimage
 
 from toporlogy import (SIMP, BetaContinuation, Compliance, Constraint, Domain, Elasticity, Study, Volume,
                           standard_chain, study_gradcheck)
@@ -18,7 +19,7 @@ from toporlogy.core.bodies import label_bodies
 from toporlogy.optimization.connectivity import (ConductionConnectivity, CouplingCompliance, analyse_connectivity, bridge,
                                        elements_touching_nodes, min_cut_cells, split_benchmark,
                                        tie_regions, with_keep)
-from toporlogy.optimization.connectivity import _nodes_of
+from toporlogy.optimization.connectivity import _nodes_of, one_body_cut
 from toporlogy.fem.heat import ConductivityInterp, HeatConduction
 from toporlogy.optimizers.mma import MMA
 
@@ -247,6 +248,36 @@ def test_bridge_repairs_to_one_body():
     rb = bridge(d, x, ifc, section=1, binary=True)
     assert set(np.unique(rb.xphys)) <= {0.0, 1.0} and rb.added_cells < res.added_cells
     assert analyse_connectivity(d, rb.xphys, ifc, erosion=False).connected
+
+
+def test_one_body_cut():
+    """Two blocks joined by cells of 0.45 and 0.42, and an island of 0.4 that a lower cut would add. Then random fields, against a scan of all their
+    densities."""
+    shape = (20, 9)
+    d = Domain(shape)
+    x = np.zeros(shape)
+    x[:8], x[12:] = 1.0, 0.9
+    x[8:12, 4] = [0.6, 0.45, 0.42, 0.7]
+    x[10, 0] = 0.4                                                                  # touches nothing
+    ifc = {"a": _box(shape, np.s_[0, :]), "b": _box(shape, np.s_[19, :])}
+    assert one_body_cut(d, x, ifc) == pytest.approx(0.42) and one_body_cut(d, x, ifc, least=0.43) is None
+    assert one_body_cut(d, np.where(x > 0.4, 1.0, x), ifc) == 0.5
+    assert one_body_cut(d, x, ifc | {"c": _box(shape, np.s_[10, 8])}) is None                       # an interface in void
+    with pytest.raises(ValueError, match="least"):
+        one_body_cut(d, x, ifc, threshold=0.3, least=0.4)
+    rng, found = np.random.default_rng(5), 0
+    for k in range(60):
+        dim = 2 + k % 2
+        shape = (9, 7) if dim == 2 else (6, 5, 4)
+        d = Domain(shape)
+        x = ndimage.uniform_filter(rng.random(shape), 2) + 0.12 * rng.random(shape)
+        ifc = {"a": _box(shape, np.s_[0]), "b": _box(shape, np.s_[-1])}
+        kind = "face" if k % 3 else "vertex"
+        want = next((float(t) for t in [0.6, *np.sort(np.unique(x[(x < 0.6) & (x >= 0.3)]))[::-1]]
+                     if len(label_bodies(x >= t, kind)[1]) == 1 and all((m & (x >= t)).any() for m in ifc.values())), None)
+        assert one_body_cut(d, x, ifc, 0.6, 0.3, kind) == want
+        found += want is not None and want < 0.6
+    assert found > 20
 
 
 def test_bridge_unreachable_raises():

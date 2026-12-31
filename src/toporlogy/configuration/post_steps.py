@@ -261,13 +261,14 @@ def register_post_steps() -> None:
                           robust_thresholds: Sequence[float] | None = (0.3, 0.7), erosion: bool = True,
                           voids: str = "fail", repair: str = "none", section: int = 2) -> Any:
         """One-body gate (analyse_connectivity) over the interfaces; verdict PASS / FRAGILE / FAIL into
-        summary.json (FAIL: exit 1). repair bridge: on FAIL join the bodies into a repaired variant
+        summary.json (FAIL: exit 1). repair cut: on FAIL take the design at the highest density down to 0.3 at which
+        it is one body (members a little greyer than the threshold); bridge: join the bodies. Both give a variant
         (result_repaired.npz; later geometry steps use it, the optimisation result is not modified), gate it again
         and re-evaluate its objective and constraints ("repaired_design"); a repair that violates a constraint,
         or whose constraints cannot all be evaluated (responses that need the design chain), fails the gate."""
-        from toporlogy.optimization.connectivity import analyse_connectivity, bridge
-        if repair not in ("none", "bridge"):
-            raise ValueError(f'repair: none | bridge, got "{repair}"')
+        from toporlogy.optimization.connectivity import analyse_connectivity, bridge, one_body_cut
+        if repair not in ("none", "bridge", "cut"):
+            raise ValueError(f'repair: none | cut | bridge, got "{repair}"')
         masks = _interfaces(ctx)
         state = _post_state(ctx)
 
@@ -279,20 +280,31 @@ def register_post_steps() -> None:
             x0, label = _design(state, res)
             rep = gate(study.domain, x0)
             out: dict[str, Any] = {"verdict": rep.verdict, "design": label, **_gate_dict(rep)}
-            if rep.verdict == "FAIL" and repair == "bridge":        # FRAGILE is one body already: nothing to join
-                br = bridge(study.domain, x0, masks, threshold=threshold, section=section)
-                rep2 = gate(study.domain, br.xphys)
-                np.savez_compressed(f"{folder}/result_repaired.npz", xphys=br.xphys)
-                state["design"] = {"source": res, "xphys": br.xphys, "label": "repaired"}
+            d, done = study.domain, ""
+            at = one_body_cut(d, x0, masks, threshold, min(0.3, threshold), connectivity
+                              ) if rep.verdict == "FAIL" and repair == "cut" else None
+            if rep.verdict == "FAIL" and (repair == "bridge" or at is not None):   # FRAGILE is one body already
+                if at is not None:
+                    lifted = d.active & (np.reshape(x0, d.shape) < threshold) & (np.reshape(x0, d.shape) >= at)
+                    x1 = np.where(lifted, 1.0, np.reshape(x0, d.shape))
+                    n = int(lifted.sum())
+                    how = {"cut": at, "added_cells": n, "added_volume": float(d.frac[lifted].sum() * d.h ** d.dim
+                                                                              * (d.thickness if d.dim == 2 else 1.0))}
+                    done = f" cut at {at:.3g} instead of {threshold:g}, +{n} cells"
+                else:
+                    br = bridge(d, x0, masks, threshold=threshold, section=section)
+                    x1 = br.xphys
+                    how = {"bridges": br.n_bridges, "added_cells": br.added_cells, "added_volume": br.added_volume,
+                           "removed_cells": br.removed_cells}
+                    done = f" after {br.n_bridges} bridge(s), +{br.added_cells} cells"
+                rep2 = gate(d, x1)
+                np.savez_compressed(f"{folder}/result_repaired.npz", xphys=x1)
+                state["design"] = {"source": res, "xphys": x1, "label": "repaired"}
                 out = {"verdict": rep2.verdict, "verdict_before_repair": rep.verdict, "design": "repaired",
-                       **_gate_dict(rep2),
-                       "repair": {"bridges": br.n_bridges, "added_cells": br.added_cells,
-                                  "added_volume": br.added_volume, "removed_cells": br.removed_cells,
-                                  "file": "result_repaired.npz"},
-                       "repaired_design": _reevaluate(study, br.xphys, ctx.run)}
-                d = study.domain                            # plain volume fraction (information, not a gate)
-                vf = lambda x: float(np.asarray(x)[d.active].sum() / d.n_active)   # noqa: E731
-                out["repaired_design"]["volume_fraction_plain"] = {"optimized": vf(x0), "repaired": vf(br.xphys)}
+                       **_gate_dict(rep2), "repair": {**how, "file": "result_repaired.npz"},
+                       "repaired_design": _reevaluate(study, x1, ctx.run)}
+                vf = lambda x: float(np.asarray(x)[d.active].sum() / d.n_active)   # noqa: E731  (information, no gate)
+                out["repaired_design"]["volume_fraction_plain"] = {"optimized": vf(x0), "repaired": vf(x1)}
             rd = out.get("repaired_design")
             # a repaired design passes only if every constraint was evaluated and holds: responses that need the
             # design chain (robust realisations, eroded-field connectivity) cannot be evaluated on it (None)
@@ -302,8 +314,7 @@ def register_post_steps() -> None:
             unknown = [c["name"] for c in rd["constraints"] if c["verdict"] == "UNVERIFIED"] if rd else []
             out["summary"] = (f"{out['verdict']} ({out['n_bodies']} bod{'y' if out['n_bodies'] == 1 else 'ies'}"
                               f"{', unattached ' + ', '.join(out['unattached']) if out['unattached'] else ''})"
-                              + (f" after {rp['bridges']} bridge(s), +{rp['added_cells']} cells; was "
-                                 f"{out['verdict_before_repair']}" if rp else "")
+                              + (f"{done}; was {out['verdict_before_repair']}" if rp else "")
                               + (f"; repaired design violates {', '.join(bad)}" if bad else "")
                               + (f"; repaired design not verified: {', '.join(unknown)} could not be evaluated"
                                  if unknown and not bad else ""))

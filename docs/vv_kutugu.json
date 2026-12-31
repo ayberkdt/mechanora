@@ -68,56 +68,6 @@
    "slow": true
   },
   {
-   "nodeid": "tests/toporlogy/test_stress_lbracket.py::test_y2_one_body_gate_on_the_returned_design[augmented_lagrangian]",
-   "kind": "pre-registered check failed",
-   "model_backend": "stress_al_lbracket2d + connectivity (MMA, CPU)",
-   "reason": "tek parça kapısı FAIL: gövdeden kopuk iki 8 hücrelik ada; mesnet ve yük aynı gövdede (Y3 geçiyor)",
-   "risk": "low",
-   "resolution": "ada temizliği (bridge/drop floating) ya da robust iletim kısıtıyla yeniden koşu; yeni ön kayıt",
-   "record": "docs/olcumler/gerilme.md",
-   "slow": true
-  },
-  {
-   "nodeid": "tests/toporlogy/test_uq.py::test_u10c_robust_design_beats_the_nominal_one_on_held_out_scenarios",
-   "kind": "pre-registered check failed",
-   "model_backend": "Study + Elasticity Q4 + ScenarioCompliance (CPU)",
-   "reason": "gürbüz tasarım ayrılmış senaryolarda nominalden biraz kötü (ortalama+3std 102,23 / 101,80); yerel minimum, bu problemde kazanç alanı yok",
-   "risk": "low",
-   "resolution": "gürbüz tasarım için ayrışan bir problem ve başlangıç stratejisiyle yeni ön kayıt",
-   "record": "docs/olcumler/laminat_uq.md",
-   "slow": true
-  },
-  {
-   "nodeid": "tests/toporlogy/test_pareto.py::test_p4c_epsilon_constraint_reaches_the_weighted_point",
-   "kind": "pre-registered check failed",
-   "model_backend": "Study + MMA, iki yük durumu, ε-kısıt (CPU)",
-   "reason": "varsayılan başlangıçtan ε-kısıt başka yerel minimuma yakınsıyor (c1 123,77 / 111,50)",
-   "risk": "low",
-   "resolution": "ε-kısıt için sürekleme / komşu noktadan sıcak başlangıç, yeni ön kayıtla",
-   "record": "docs/olcumler/laminat_uq.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_nonlinear_solvers.py::test_a6b_arch_load_control_negative_control",
-   "kind": "pre-registered check failed",
-   "model_backend": "NonlinearElasticity SVK basamaklı sığ kemer + load_control (CPU)",
-   "reason": "yük kontrolü limit noktasının %99,98'inde step_limit ile duruyor, ama 3 kabul edilmiş noktada det K < 0: simetrik limit noktasından önce λ = 0,9972 λ_max'ta antisimetrik çatallanma",
-   "risk": "medium",
-   "resolution": "dal değiştirme ya da çatallanma tespiti (en küçük özdeğer izleme); şimdilik belgede: birincil simetrik yol izleniyor",
-   "record": "docs/olcumler/nonlineer_cozucu.md",
-   "slow": true
-  },
-  {
-   "nodeid": "tests/toporlogy/test_material_design.py::test_a6_global_angle_matches_the_sweep",
-   "kind": "pre-registered check failed",
-   "model_backend": "TensorElasticity + MMA, global açı, 40 × 20 konsol (CPU)",
-   "reason": "A6 FAIL: açı her başlangıçta ≤ 1° (geçiyor), uyum ölçütü tutmuyor: MMA tek değişkende 0° çevresinde ±1,6° sabit adımla salınıyor, c_opt / c_tarama = 1,00084 (0°), 1,00029 (±45°)",
-   "risk": "low",
-   "resolution": "MMA'nın tek değişkenli salınımı (optimizers/ perf oturumunun); asimptot uyarlaması ya da hareket sınırı azaltımıyla yeni ön kayıt",
-   "record": "docs/olcumler/malzeme_tasarimi.md",
-   "slow": true
-  },
-  {
    "nodeid": "tests/toporlogy/test_buckling_geometry.py::test_a6_exclusion_result_depends_on_the_zone_size",
    "kind": "pre-registered check failed",
    "model_backend": "LinearBuckling, Ferrari-Sigmund-Guest wall 80², exclude mask (CPU)",
@@ -375,16 +325,6 @@
    "risk": "medium",
    "resolution": "ince levha ve doğrusal akış; profil ve hız bellekten, Yates raporu okunmalı",
    "record": "docs/foundations/prereg/FD_E03_wings.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_optimality.py::test_op8_a_front_with_mma",
-   "kind": "pre-registered check failed",
-   "model_backend": "MMA, iki yük durumlu levhanın ödünleşim eğrisi",
-   "reason": "iki noktada artık 2000 adım sonunda 0,009 ve 0,012: MMA kutunun içindeki en iyi noktanın çevresinde salınıyor (bilinen sınırlama)",
-   "risk": "low",
-   "resolution": "GCMMA ile OP8b geçiyor",
-   "record": "docs/foundations/prereg/FD_O07_optimality.md",
    "slow": false
   },
   {

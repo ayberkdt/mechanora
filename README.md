@@ -645,8 +645,8 @@ strain and 2.63 in 3-D. So p = 3 is not admissible in 2-D at ν = 0.3. The Hashi
 solves it on Q4 / H8 with the adjoint dJ/dC. In 2-D the fibre angle is a design block
 (`embed: {angle: {location: element | global, rmin}}`), filtered in the doubled-angle representation so that +89°
 and −89° average to 90°. Checked against Voigt/Reuss bars, an independent assembly, the off-axis modulus in closed
-form and a 1-D angle sweep. Plain MMA settles into a 2-cycle on a single angle with no active constraint (the
-documented MMA limitation); GCMMA reaches the sweep minimum. In 3-D the block designs the fibre direction (azimuth
+form and a 1-D angle sweep, whose minimum MMA and GCMMA both reach (a variable that swings around an optimum inside
+its bounds is brought to rest, see `optimizers/mma.py`). In 3-D the block designs the fibre direction (azimuth
 and elevation; `elevation_bounds`, `elevation_start`, `keep_elevation`) of phases transversely isotropic about
 their axis 1. The stiffness depends on a ⊗ a only (Spencer's form), and the filter acts on that orientation
 tensor, so neither the sign of a nor the poles enter

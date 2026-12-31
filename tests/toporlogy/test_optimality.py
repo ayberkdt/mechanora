@@ -217,10 +217,15 @@ def test_op6_an_optimum_inside(name):
     st = numbers(8, f, {"room": (Functional(lambda c: c.xphys.mean(), "room", (), Meaning("1")), 0.9)}, OPTIMIZERS[name]())
     r = st.run(np.linspace(0.3, 0.8, 8), max_iter=200, tol=1e-3, kkt_tol=1e-4)
     print("OP6", name, r.termination, r.iterations, r.stationarity, np.abs(r.x - 0.2).max())
-    if name == "mma":
-        assert not r.converged and r.termination != "kkt" and r.stationarity > 1e-4
-    else:
-        assert r.termination == "kkt" and np.abs(r.x - 0.2).max() < 1e-4
+    assert r.termination == "kkt" and np.abs(r.x - 0.2).max() < 1e-4
+
+
+def test_op6b_the_plain_rule_of_mma_swings_for_ever():
+    """``settle=0``, the rule of the 2007 code and of this library until 31 December 2026: the residual stays above what is asked, and it says so."""
+    f = Functional(lambda c: 1.0 + ((c.xphys - 0.2) ** 2).sum(), "bowl", (), Meaning("1"))
+    st = numbers(8, f, {"room": (Functional(lambda c: c.xphys.mean(), "room", (), Meaning("1")), 0.9)}, MMA(settle=0))
+    r = st.run(np.linspace(0.3, 0.8, 8), max_iter=200, tol=1e-3, kkt_tol=1e-4)
+    assert not r.converged and r.termination != "kkt" and r.stationarity > 1e-4
 
 
 # ------------------------------------------------------------------------------------------------ OP7: several optima
@@ -246,9 +251,6 @@ def two_cases(objective, more=(), optimizer=None):
     return thin_sheet(objective, lambda d: [Constraint(MeshVolume(d), 0.5), *more], optimizer, cases=2)
 
 
-@pytest.mark.xfail(strict=True, reason="missed as registered with MMA: a residual of 0.009 after 2000 iterations at the "
-                                       "first limit (0.012 at the last), 3e-4 above the bound; MMA swings around optima "
-                                       "inside the box; OP8b")
 def test_op8_a_front_with_mma():
     st = two_cases(CaseCompliance(0), [Constraint(CaseCompliance(1), 1.0)])
     q = study_front(st, "compliance_case1", [20.380161714538517], max_iter=2000, kkt_tol=1e-4)[0]
@@ -295,17 +297,20 @@ def thin_context(st, x):
 
 
 # ------------------------------------------------------------------------------------------------ OP9, OP10
-def scaled_sheet():
-    if "scaled" not in SHEETS:
-        SHEETS["scaled"] = thin_sheet(objective=Shifted(Compliance(), 1e5)).run(max_iter=2000, kkt_tol=1e-4)
-    return SHEETS["scaled"]
+def scaled_sheet(unit):
+    if unit not in SHEETS:
+        SHEETS[unit] = thin_sheet(objective=Shifted(Compliance(), unit)).run(max_iter=2000, kkt_tol=1e-4)
+    return SHEETS[unit]
 
 
 def test_op9b_no_unit():
-    a, b = solved_sheet("mma"), scaled_sheet()
-    print("OP9b", b.objective / a.objective / 1e5 - 1, a.stationarity, b.stationarity)
-    assert a.iterations == b.iterations and abs(b.objective / a.objective / 1e5 - 1) < 1e-8
-    assert abs(a.stationarity / b.stationarity - 1) < 0.01
+    """The objective in another unit. A power of two changes no digit of any number, and then the designs are the same to the last one. With 1e5 every
+    number is rounded otherwise; the rounding decides which way a cell goes whose derivative is nearly zero, so the way differs (x by 9.4e-6
+    at the end, where 1e-6 had been registered) and the optimum does not."""
+    a, b, c = solved_sheet("mma"), scaled_sheet(2.0 ** 17), scaled_sheet(1e5)
+    print("OP9b", [(r.iterations, r.termination, r.objective / a.objective / u - 1, r.stationarity) for r, u in ((a, 1.0), (b, 2.0 ** 17), (c, 1e5))])
+    assert a.iterations == b.iterations and np.array_equal(a.x, b.x) and b.objective == a.objective * 2.0 ** 17
+    assert a.termination == c.termination == "kkt" and abs(c.objective / a.objective / 1e5 - 1) < 1e-8
 
 
 def test_op10_the_bounds_hold():

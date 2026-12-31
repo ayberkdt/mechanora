@@ -582,18 +582,9 @@ def test_a6_fe_shallow_arch_arc_length_vs_displacement_control():
     assert err <= 1e-7
 
 
-A6B_REASON = ("pre-registered A6b FAILED (26 Nov 2026): load control to 1.2 x the arc-length maximum ends with "
-              "step_limit at 0.9998 of the maximum (the jump/fail clause holds), but 3 accepted points have "
-              "det K < 0 (lambda/max 0.9975-0.9998). The symmetric arch has an ANTISYMMETRIC bifurcation at "
-              "lambda = 0.9972 lambda_max (w = 2.30) before the symmetric limit point (w = 2.47): the smallest "
-              "eigenvector there is 100 % antisymmetric. Load control (and arc length) stay on the symmetric primary "
-              "path through the bifurcation; the points beyond it are unstable equilibria. No branch switching.")
-
-
-@pytest.mark.slow
-@pytest.mark.xfail(strict=True, reason=A6B_REASON)
-def test_a6b_arch_load_control_negative_control():
-    """A6b: load control to 1.2 × max λ fails or jumps by ≥ w(min λ) − w(max λ) and never accepts det K < 0."""
+def _arch_load_control(checked):
+    """Load control to 1.2 × the largest load of the arc length: (result, largest jump of w, the jump from the largest to the least load,
+    λ/λ_max of the accepted points with det K < 0)."""
     nl, E, F, c, path = _arch_run()
     lam, w = path.lam, -path.component(c)
     kmax = int(np.argmax(lam))
@@ -617,7 +608,8 @@ def test_a6b_arch_load_control_negative_control():
         out = newton(_At(lmb), x, float(np.linalg.norm(lmb * lc.load)), NewtonSettings(rtol=1e-12))
         return out.converged, (out.x if out.converged else x), out.record, out.relative_residual, out.backward_error
 
-    res = load_control(attempt, np.zeros(len(nl.free)), 0.0, target, target / 20, 1e-4 * target, keep_points=True)
+    res = load_control(attempt, np.zeros(len(nl.free)), 0.0, target, target / 20, 1e-4 * target, keep_points=True,
+                       stable=(lambda lm, x: lc.det_sign(lc.linearize(x, lm)) > 0) if checked else None)
     pts += res.points
     wl = np.array([-x[c] for _l, x in pts])
     jumps = np.abs(np.diff(wl))
@@ -625,8 +617,26 @@ def test_a6b_arch_load_control_negative_control():
     kmin = kmax + int(np.argmin(lam[kmax:]))
     print(f"A6b: ok {res.ok}, reached {res.lam / lam.max():.4f} of max, last code {res.records[-1].code}, max jump "
           f"{jumps.max():.3f} (w(min) - w(max) = {w[kmin] - w[kmax]:.3f}), unstable {[round(u, 4) for u in unstable]}")
-    assert (not res.ok) or jumps.max() >= w[kmin] - w[kmax]
+    return res, jumps.max(), w[kmin] - w[kmax], unstable, res.lam / lam.max()
+
+
+@pytest.mark.slow
+def test_a6b_arch_load_control_negative_control():
+    """A6b: load control to 1.2 × max λ fails or jumps by ≥ w(min λ) − w(max λ) and never accepts det K < 0. The path ends where the arch
+    falls to one side."""
+    res, jump, least, unstable, reached = _arch_load_control(True)
+    assert (not res.ok) or jump >= least
     assert not unstable
+    assert res.records[-1].code == "unstable" and 0.996 <= reached <= 0.9973
+
+
+@pytest.mark.slow
+def test_a6c_without_the_question_newton_goes_past_a_bifurcation():
+    """The symmetric arch has an antisymmetric bifurcation at λ = 0.9972 λ_max (w = 2.30), before the symmetric limit point (w = 2.47). Newton's method goes on
+    along the symmetric path: without ``stable`` three accepted points up to 0.9998 λ_max are states that the arch cannot stay in (first run
+    of A6b, 26 Nov 2026)."""
+    res, _, _, unstable, reached = _arch_load_control(False)
+    assert not res.ok and reached > 0.999 and len(unstable) >= 1 and min(unstable) > 0.997
 
 
 # ============================================================================================== E1, T: gradients

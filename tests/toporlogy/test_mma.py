@@ -78,9 +78,7 @@ def test_quadratic_two_constraints_and_bounds():
     Optimum: (0.3, 0.3, 0.5, 0.5, 1, 0): first two constraints active, the third inactive (λ = 0), x5 at its upper
     bound (t5 = 1.4), x6 at its lower bound (t6 = −0.3).
 
-    Not tested on purpose: a variable with an *interior* optimum that no active constraint touches (e.g. t6 = 0.2).
-    Plain MMA (not GCMMA) then ends in a 2-cycle around the optimum, amplitude 0.0043 measured, because the
-    asymptotes are clamped at asymin = 0.01 from x (see the module notes of toporlogy.optimizers.mma)."""
+    A variable whose optimum lies inside the box and that no active constraint touches: the test below."""
     t = np.array([1.0, 1.0, 1.0, 1.0, 1.4, -0.3])
     A = np.array([[1, 1, 0, 0, 0, 0], [0, 0, 1, 1, 0, 0], [0, 0, 0, 0, 1, 1]], float)
     b = np.array([0.6, 1.0, 1.5])
@@ -93,6 +91,39 @@ def test_quadratic_two_constraints_and_bounds():
     np.testing.assert_allclose(x, [0.3, 0.3, 0.5, 0.5, 1.0, 0.0], atol=1e-6)
     lam = opt.last_lambda
     assert lam[0] > 0 and lam[1] > 0 and abs(lam[2]) < 1e-8
+
+
+@pytest.mark.parametrize("scale", [1.0, 100.0])
+def test_optima_inside_the_box(scale):
+    """min Σ a (x − t)² with t inside: until 31 December 2026 every variable went on swinging around t with an amplitude of a third to nine tenths of a
+    per cent of its range, since the asymptotes stay 0.01 away (``settle=0`` is that rule). Now the steps die out."""
+    t = np.linspace(0.05, 0.93, 12)
+
+    def fun(x):
+        return 1.0 + scale * float(np.sum((x - t) ** 2)), 2 * scale * (x - t), np.array([x.mean() - 0.95]), np.full((1, 12), 1 / 12)
+    plain, now = (_run_steps(MMA(settle=k), np.full(12, 0.5), fun, n_iter=120, tol=0.0) for k in (0, 4))
+    print(f"\ninside the box: {np.abs(plain - t).max():.1e} with the plain rule, {np.abs(now - t).max():.1e}")
+    assert np.abs(now - t).max() < 1e-6 and 1e-3 < np.abs(plain - t).max() < 1e-2
+
+
+def test_constraints_that_differ_by_orders_of_magnitude(monkeypatch):
+    """Two thousand random subproblems with gradients of the constraints between 1e-3 and 100. L-BFGS-B leaves one in twenty unfinished, some of
+    them so far that the step breaks a constraint by a tenth, and says that it converged. Newton steps finish them."""
+    from toporlogy.optimizers import _mma_core
+
+    def left(enough):
+        monkeypatch.setattr(_mma_core, "_ENOUGH", enough)
+        rng, out = np.random.default_rng(1), []
+        for _ in range(2000):
+            n, m, q = int(rng.integers(2, 60)), int(rng.integers(1, 9)), {}
+            x, d = rng.uniform(0.02, 0.98, n), 0.5 * 10 ** rng.uniform(-2, 0, n)
+            df, g = rng.normal(size=n) * 10 ** rng.uniform(-4, 1), rng.normal(size=m) * 10 ** rng.uniform(-3, 0.5) - 0.1
+            _mma_core.mma_multi(x, np.zeros(n), np.ones(n), x - d, x + d, df, g, rng.normal(size=(m, n)) * 10 ** rng.uniform(-3, 2, (m, 1)), 0.2, info=q)
+            out.append(q["residual"] / (1.0 + np.abs(g).max()))
+        return np.array(out)
+    before, now = left(np.inf), left(1e-7)
+    print(f"\nunfinished {np.mean(before > 1e-6):.3f}, the worst {before.max():.2g}; now {np.mean(now > 1e-6):.3f}, {now.max():.2g}")
+    assert 0.02 < np.mean(before > 1e-6) < 0.1 and before.max() > 0.01 and now.max() <= 1e-7
 
 
 def test_move_limit_reset_and_validation():
@@ -116,6 +147,8 @@ def test_move_limit_reset_and_validation():
         MMA(move=0.0)
     with pytest.raises(ValueError, match='normalise'):
         MMA(normalise="max")
+    with pytest.raises(ValueError, match='settle'):
+        MMA(settle=-1)
     with pytest.raises(ValueError, match='dg\\ has\\ shape'):
         MMA().step(x, 1.0, df0, np.array([0.0, 0.0]), dg)
 
@@ -241,8 +274,14 @@ def test_subproblem_failure_is_reported(monkeypatch):
         warnings.simplefilter("error", MMASubproblemWarning)
         opt.step(x, 1.0, df0, g, dg)
     assert opt.subproblem_failures == 0 and opt.last_subproblem["residual"] < opt.dual_tol
-    # flag "not success" and multipliers far from the optimum: warned and counted
+    # multipliers far from the optimum: finished by Newton steps, no warning
     monkeypatch.setattr(_mma_core.so, "minimize", lambda *a, **kw: stopped(*a, early=True, **kw))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", MMASubproblemWarning)
+        opt.step(x, 1.0, df0, g, dg)
+    assert opt.subproblem_failures == 0 and opt.last_subproblem["residual"] < opt.dual_tol
+    # flag "not success", far from the optimum, and no Newton steps either: warned and counted
+    monkeypatch.setattr(_mma_core, "sharpened", lambda lam, *a, **kw: lam)
     with pytest.warns(MMASubproblemWarning, match="did not converge"):
         opt.step(x, 1.0, df0, g, dg)
     assert opt.subproblem_failures == 1 and opt.last_subproblem["message"] == "ABNORMAL (injected)"

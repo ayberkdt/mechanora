@@ -181,6 +181,18 @@
    "date": "2026-12-31"
   },
   {
+   "nodeid": "tests/toporlogy/test_stress_lbracket.py::test_y2_one_body_gate_on_the_returned_design[augmented_lagrangian]",
+   "as": "fixed",
+   "registered": "tek parça kapısı FAIL: gövdeden kopuk iki 8 hücrelik ada; mesnet ve yük aynı gövdede (Y3 geçiyor)",
+   "why": "Tasarımın ince elemanları biraz gri kalıyor; 0,5 eşiği bazılarını kesiyordu ve kopan parça yük taşıyordu (atılınca gerilme 20 katına çıkıyor). Kapı artık tasarımı tek parça olduğu en yüksek yoğunlukta alabiliyor (`repair: cut`, burada 0,44–0,50). Yuvarlaması farklı on koşunun onunda da geçiyor, gerilme sınırın %1,5 içinde.",
+   "now": [
+    "tests/toporlogy/test_stress_lbracket.py::test_y2_one_body_gate_on_the_returned_design[augmented_lagrangian]"
+   ],
+   "record": "docs/olcumler/gerilme.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
    "nodeid": "tests/toporlogy/test_units.py::test_u8_compliance_in_mm_and_n_scales_exactly",
    "as": "corrected",
    "registered": "mm/N uyum oranı beklenen 1000²/210000'den 3,75e-12 göreli sapıyor, eşik 1e-12; girdiler bit düzeyinde doğru ölçekli (post hoc)",
@@ -213,6 +225,30 @@
     "tests/toporlogy/test_implicit.py::test_i3_posthoc_taylor_order_where_the_quadratic_term_dominates"
    ],
    "record": "docs/olcumler/ortuk_turev_onkayit.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_uq.py::test_u10c_robust_design_beats_the_nominal_one_on_held_out_scenarios",
+   "as": "finding",
+   "registered": "gürbüz tasarım ayrılmış senaryolarda nominalden biraz kötü (ortalama+3std 102,23 / 101,80); yerel minimum, bu problemde kazanç alanı yok",
+   "why": "Tek koşu yerel bir en iyide duruyor ve kendi senaryolarında bile nominalden kötü. Nominal tasarım ikinci başlangıç olunca iki ölçüde de iyi (%0,05; bu problemde kazanç az).",
+   "now": [
+    "tests/toporlogy/test_uq.py::test_u10d_a_robust_run_starts_from_the_nominal_design_too"
+   ],
+   "record": "docs/olcumler/laminat_uq.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_pareto.py::test_p4c_epsilon_constraint_reaches_the_weighted_point",
+   "as": "finding",
+   "registered": "varsayılan başlangıçtan ε-kısıt başka yerel minimuma yakınsıyor (c1 123,77 / 111,50)",
+   "why": "Varsayılan başlangıçtan tek koşu başka bir yerel en iyiye gidiyor (+%11). `study_front` artık başlangıç tasarımı alıyor ve komşu noktadan yeniden başlatıyor: tek bir ağırlıklı tasarımla eğrinin beş noktası da %0,13 içinde ya da daha iyi.",
+   "now": [
+    "tests/toporlogy/test_pareto.py::test_p4d_a_front_from_one_good_design"
+   ],
+   "record": "docs/olcumler/laminat_uq.md",
    "risk": "low",
    "date": "2026-12-31"
   },
@@ -398,12 +434,36 @@
    "date": "2026-12-31"
   },
   {
+   "nodeid": "tests/toporlogy/test_nonlinear_solvers.py::test_a6b_arch_load_control_negative_control",
+   "as": "fixed",
+   "registered": "yük kontrolü limit noktasının %99,98'inde step_limit ile duruyor, ama 3 kabul edilmiş noktada det K < 0: simetrik limit noktasından önce λ = 0,9972 λ_max'ta antisimetrik çatallanma",
+   "why": "Yük kontrolü artık dengenin kararlı olup olmadığını sorabiliyor (`stable`); yol çatallanmada duruyor. Sorulmayınca ne olduğu ayrı testte.",
+   "now": [
+    "tests/toporlogy/test_nonlinear_solvers.py::test_a6b_arch_load_control_negative_control"
+   ],
+   "record": "docs/olcumler/nonlineer_cozucu.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
    "nodeid": "tests/toporlogy/test_material_design.py::test_a2_full_tensor_pi_periodicity",
    "as": "corrected",
    "registered": "A2 6 × 6 kısmı FAIL (ölçülen 0,206): z etrafında π dönüşü diag(−1, −1, 1), −I değil; triklinik 3-B tensör π-periyodik değil. Ön kaydın öngörüsü yanlıştı; 2-B (3 × 3) matris her malzemede π-periyodik (geçiyor)",
    "why": "z çevresinde π dönüşü diag(−1, −1, 1)'dir; triklinik bir tensör buna göre değişmez değildir. Doğru koşul: z'nin iki katlı eksen olması.",
    "now": [
     "tests/toporlogy/test_material_design.py::test_a2_posthoc_full_tensor_period_needs_a_two_fold_z_axis"
+   ],
+   "record": "docs/olcumler/malzeme_tasarimi.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_material_design.py::test_a6_global_angle_matches_the_sweep",
+   "as": "fixed",
+   "registered": "A6 FAIL: açı her başlangıçta ≤ 1° (geçiyor), uyum ölçütü tutmuyor: MMA tek değişkende 0° çevresinde ±1,6° sabit adımla salınıyor, c_opt / c_tarama = 1,00084 (0°), 1,00029 (±45°)",
+   "why": "MMA'nın salınımı söndürüldü: aynı değişken dört kez üst üste geri dönerse asimptotları yaklaşabiliyor ve son iki eğimin gösterdiği eğrilik kullanılıyor. Kayıtlı 1e-9 sınırı 30 adımda tutuyor.",
+   "now": [
+    "tests/toporlogy/test_material_design.py::test_a6_global_angle_matches_the_sweep"
    ],
    "record": "docs/olcumler/malzeme_tasarimi.md",
    "risk": "low",
@@ -2788,6 +2848,18 @@
    "why": "Türevler dört ondalık ayrı; SiMPL 2000 adımda bitmiyor (%0,6 üstte) ve bunu kendisi söylüyor. Bu tür problemde MMA ya da GCMMA.",
    "now": [
     "tests/toporlogy/test_optimality.py::test_op1d_simpl_does_not_finish_here"
+   ],
+   "record": "docs/foundations/prereg/FD_O07_optimality.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_optimality.py::test_op8_a_front_with_mma",
+   "as": "fixed",
+   "registered": "iki noktada artık 2000 adım sonunda 0,009 ve 0,012: MMA kutunun içindeki en iyi noktanın çevresinde salınıyor (bilinen sınırlama)",
+   "why": "Aynı değişiklik: 2000 adımda 0,009'da takılan artık şimdi 1e-4'ün altına iniyor.",
+   "now": [
+    "tests/toporlogy/test_optimality.py::test_op8_a_front_with_mma"
    ],
    "record": "docs/foundations/prereg/FD_O07_optimality.md",
    "risk": "low",

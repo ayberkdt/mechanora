@@ -203,8 +203,8 @@ def _resolve_connectivity(raw: dict[str, Any], errors: list[tuple[str, str]]) ->
     if c is not None and normalise_name(c) not in ("conduction", "coupling", "none"):
         errors.append(("connectivity.constraint", f'conduction | coupling | none, got "{c}"'))
     cb["constraint"] = None if c is None or normalise_name(c) == "none" else normalise_name(c)
-    if cb.get("repair") not in ("none", "bridge"):
-        errors.append(("connectivity.repair", f'none | bridge, got "{cb.get("repair")}"'))
+    if cb.get("repair") not in ("none", "cut", "bridge"):
+        errors.append(("connectivity.repair", f'none | cut | bridge, got "{cb.get("repair")}"'))
     ifc = cb.get("interfaces")
     if ifc is not None:
         if not isinstance(ifc, dict) or len(ifc) < 2:

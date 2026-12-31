@@ -439,9 +439,6 @@ def _local_minima(c: np.ndarray) -> int:
 
 
 @pytest.mark.slow
-@pytest.mark.xfail(strict=True, reason="A6 FAIL: the angle criterion holds for every start (error <= 1 deg), the "
-                   "compliance criterion does not: MMA oscillates +-1.6 deg about the optimum 0 deg with a constant "
-                   "step (change 9e-3), c_opt / c_sweep_min = 1.00084 (start 0), 1.00029 (starts +-45) > 1 + 1e-9")
 def test_a6_global_angle_matches_the_sweep() -> None:
     angles, cs = sweep_cantilever()
     k = int(np.argmin(cs))

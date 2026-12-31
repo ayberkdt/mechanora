@@ -82,7 +82,7 @@ shared by ``robust_compliance``, ``dilated_volume``, ``local_volume(source: dila
 ``ties`` (section in elements of frozen minimal ties, null / 0 = none; the interface cells are frozen as well,
 otherwise a void interface cell cuts the tie), ``constraint`` (conduction | coupling | none),
 ``eta``, ``bound`` (null = 20 / 2.5), ``sink``, ``options`` (extra response parameters), ``gate`` (adds the
-``connectivity_gate`` post step: verdict in ``summary.json``, exit 1 on FAIL), ``repair`` (bridge | none),
+``connectivity_gate`` post step: verdict in ``summary.json``, exit 1 on FAIL), ``repair`` (cut | bridge | none),
 ``repair_section``, ``threshold``, ``symmetry`` (mirror planes as in the ``symmetry`` link, {x: 500} or
 [[x, 500], [y, mid]]: the frozen ties are placed together with their mirror images; null = the planes of a
 ``symmetry`` link in the chain, else none).
