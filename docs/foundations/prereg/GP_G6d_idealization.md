@@ -109,3 +109,18 @@ This text was committed twice. After the first time the solids of the new parts 
 **New parts**: 20 of the first ten families with seed 6, 8 of the other four with seed 1003. IM2 and IM3 as in the third registration, for both sets.
 
 **IM4 has another measure.** The rank correlation of all answers counts the order among those that are all within 1 %. Nobody needs that order, the solids themselves are known to about 0.3 %, and with better beams these answers are the majority: on the used-up parts of the first ten families the correlation is 0.59 for beams now, just below the old limit of 0.6, though every single number is better than before. What the choice needs is that an answer that is off has the larger doubt than one that is not. **Now**: of all pairs of one answer that is off by more than 2 % and one that is not, the doubt is larger for the first in at least 80 %, for beams and for shells, on the new parts of the first ten families; counted where there are at least three answers of either kind. On the training parts it is 87 and 89 %, on the used-up ones 92 and 93 %. The rank correlation is reported beside it.
+
+## Fourth run: all checks met
+
+`docs/olcumler/GP_G6d_dorduncu_kosu.txt`, data `GP_G6d_held_back.json` (seed 6) and `GP_G6d_unseen.json` (seed 1003), all 28 parts computed.
+
+| | answers | inside | within 2 % | within 5 % | within 10 % | pairs in the right order | rank correlation |
+|---|---|---|---|---|---|---|---|
+| beam, same families (seed 6) | 140 | 97.1 % | 20 accepted, 0 wrong | 73, 0 | 87, 0 | 88 % | 0.55 |
+| shell, same families | 140 | 95.0 % | 99, 1 wrong, 2.1 % | 140, 0 | 140, 0 | 92 % | 0.55 |
+| beam, other families (seed 1003) | 56 | 91.1 % | 9, 0 | 35, 0 | 42, 0 | 92 % | 0.56 |
+| shell, other families | 56 | 92.9 % | 42, 0 | 56, 0 | 56, 0 | 94 % | 0.51 |
+
+By parts, for three loads and two frequencies: within 5 % a simple model is chosen for all 28 parts, 13 beams and 15 shells, and none of them misses the tolerance (third run: 4 beams, 21 shells, 3 solids); within 2 % shells for 12 parts and solids for 16, none wrong; within 10 % 16 beams and 12 shells. A solid took 18 s in the mean, a shell 6 s and a beam 2 s, most of it for the drawing and the sections.
+
+The rank correlation would have missed its old limit for beams (0.6). It says less than the pairs do, see above.

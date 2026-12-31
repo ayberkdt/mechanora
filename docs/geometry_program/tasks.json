@@ -1209,8 +1209,8 @@
    "result": "Middle surfaces of parts with flat, round, conical, ball- and ring-shaped walls, trimmed by the part and joined; steps with one side in common; bends; walls that end at a block. Eighteen parts with closed forms to 1e-10. Shells of eleven new parts against solids: nine within 2 %, two misses that stay on record. A correction for what does not bend at joints.",
    "limits": [
     "Free-form skins have no middle by formula and are named in the notes",
+    "Until 31 December 2026 the strip of a web inside of its plate was there twice, and round inner corners were in the stiffness of the joints alone; mass and the force along the joint now have both right (MS4c)",
     "A flange on a pipe with R/t = 12 came out 5 % too soft, a wall between round corners of 2.5 thicknesses 16 %",
-    "Round inner corners are in the stiffness of the joints, not in area and mass",
     "Walls more than three times as thick as their neighbour are not joined to it"
    ],
    "evidence": [
@@ -1264,7 +1264,7 @@
    ],
    "result": "The axis of a curved or tapered part, its sections, and area, second moments, torsion constant with two bounds, shear stiffness, shear centre and warping constant of any outline. Thirteen sections against closed forms to 1.6e-4, six against another program. Beams of eight parts against solids within 0.8 %. Round struts of trusses.",
    "limits": [
-    "No warping unknown in the frame: a mode that turns an open section with a held end was 14 % low",
+    "Until 31 December 2026 the frame had no unknown for warping, and a mode that turns an open section with a held end was 14 % low; it has one now (0.1 %). The stresses that go with it are not in `stress`",
     "One material in a section",
     "A part with branches is refused; struts are round"
    ],
@@ -1315,9 +1315,9 @@
     "test_workflow_mixed.py"
    ],
    "claims": [],
-   "result": "Solids, shells, frames, springs and masses as one structure, joined by equations that do no work: an edge of a shell on a face of a solid, a beam on a face, on a section of walls or on a patch of a plate, rigid links and hinges. A part is cut by planes and each piece gets its kind of model. Forces, moments and work pass to 1e-10, patches to 1e-8; five of six new parts within 1 % of solids.",
+   "result": "Solids, shells, frames, springs and masses as one structure, joined by equations that do no work: an edge of a shell on a face of a solid, a beam on a face, on a section of walls or on a patch of a plate, rigid links and hinges. A part is cut by planes and each piece gets its kind of model. Forces, moments and work pass to 1e-10, patches to 1e-8; six new parts within 1 % of solids.",
    "limits": [
-    "No warping passes between a beam and walls or solids; twisting modes of open sections came out 12 % low",
+    "Until 31 December 2026 no warping passed between a beam and walls or solids, and twisting modes of open sections came out 12 % low; it passes now (0.5 %)",
     "Stresses at the joints are not those of the part over about one thickness",
     "Cuts are planes; their places are chosen by the user",
     "Contact and bolts inside of a joined structure are not possible"
@@ -1364,7 +1364,7 @@
    "claims": [
     "a_simpler_model_and_its_range"
    ],
-   "result": "`answer_by` gives a beam, shell or solid answer with a range from reasons that are read off the simple solution (warping and narrowing held at the ends, shear, walls that bend, joints, volume that the walls miss), and `simplest` takes the first kind of model that is good enough. Weights fitted to 40 parts, judged on 28 new ones (385 answers): inside of their range 94 to 100 %, two accepted answers off by more than the tolerance and none by more than twice as much.",
+   "result": "`answer_by` gives a beam, shell or solid answer with a range from reasons that are read off the simple solution (warping and narrowing held at the ends, shear, walls that bend, joints, volume that the walls miss), and `simplest` takes the first kind of model that is good enough. Weights fitted to 40 parts, judged on 28 new ones (392 answers): inside of their range 91 to 97 %, one accepted answer off by more than the tolerance (2.1 % where 2 % were allowed); within 5 % a beam or a shell for every one of the 28 parts, none of them wrong.",
    "limits": [
     "Bars, open and closed sections, tubes and ribbed plates with one held end and a load over the other: elsewhere the doubt is a hint",
     "The weights are a fit; that of a curved axis is a guess",
@@ -1931,7 +1931,7 @@
    "result": "read_bdf takes fields of 8, of 16 and between commas, 71 cards of statics, modes and buckling, and names every other card in its report; write_bdf writes the model back. pyNastran reads the written files to all digits, and 77 of 83 foreign files give the same model after pyNastran has written them again. Against results of MSC and NX Nastran: 80 sums of supports agree to 1.3e-7; displacements of tetrahedra, bars, rods and bushes to 2e-7; meshes of shells and bricks to 1.8 %.",
    "limits": [
     "Nastran is not at hand: that it reads the written files is not shown",
-    "Three limits against its results are missed: a twist frequency, frequencies of a model of single cells, single prisms of the first degree",
+    "Three limits against its results were missed: a twist frequency, frequencies of a model of single cells, single prisms of the first degree; what they were is in the record since 31 December 2026",
     "Membranes and warm shells are read, but not calculated",
     "The cards are from memory and from 83 files, not from the manual"
    ],
@@ -2029,8 +2029,8 @@
    ],
    "result": "Quadrilaterals with planes and corners met exactly, by dual contouring, beside the triangles. Forty random fields give closed surfaces; both ways have the same pieces and handles for five designs, volumes within 0.41 and 0.23 %, and thinnest walls that differ by less than 0.7 mm.",
    "limits": [
-    "MISSED: order of the distance for a ball 1.885 (1.9 asked)",
-    "MISSED: 4 of 187 816 quadrilaterals of random fields look against the slope of the field (none asked)",
+    "MISSED as registered: order of the distance for a ball 1.885 (1.9 asked) between cells of 0.1 and 0.05; 2.01 between 0.05 and 0.025 (DS1b)",
+    "MISSED at first, fixed on 31 December 2026: 4 of 187 816 quadrilaterals of random fields looked against the slope of the field (none asked); none does now",
     "MISSED: the stool needs half as many faces as triangles, 2.5 times fewer were asked for; its walls of 0.6 mm need small cells",
     "Creases that lie inside of a cell are met as far as the field tells of them"
    ],
@@ -2077,7 +2077,7 @@
    ],
    "result": "All 83 analytic faces of 14 triangulated parts come back, their numbers to 1e-15 of the size and to 4e-5 with noise. Elsewhere one bicubic patch for each quadrilateral with one tangent plane in every corner; at least 99.3 % of the area of five designs lies within 0.2 mm of the field, and the jumps of the tangent plane are measured.",
    "limits": [
-    "MISSED: order of the largest distance for a ring 1.63 and an ellipsoid 1.54 (1.8 asked), beside corners of three or five quadrilaterals",
+    "MISSED: order of the largest distance for a ring 1.63 and an ellipsoid 1.54 (1.8 asked), beside corners of three or five quadrilaterals: there the patches have one tangent plane, but not the curvature of the surface (SP3b)",
     "Largest jump of the tangent plane 8 to 24 degrees, where a crease runs through a patch"
    ],
    "evidence": [
@@ -2220,8 +2220,8 @@
    ],
    "result": "Five designs, rebuilt without and with a correction of the free surface by its energy density, each judged by this library and by Netgen with NGSolve from the STEP file. The correction gains 9 to 20 % of the compliance at equal volume, and both programs see it. What patches cost: at most 1.2 % against finer ones. The bracket was first judged under supports that it was not made for, where its load goes through a ring as thin as a patch: 22 % lost. Held in its bosses it loses nothing.",
    "limits": [
-    "MISSED: the bracket, held along the whole of its holes, is 22 % softer than with patches of 2 mm and 50 % softer than the triangles of its field (2 and 4 % asked)",
-    "MISSED: cantilever and stool are 4.3 and 4.4 % stiffer than the triangles (4 % asked in both directions)",
+    "MISSED: the bracket, held along the whole of its holes, is 22 % softer than with patches of 2 mm and 50 % softer than the triangles of its field (2 and 4 % asked); held as it was made for, both limits hold (MJ7)",
+    "MISSED as registered: cantilever and stool are 4.3 and 4.4 % stiffer than the triangles (4 % asked in both directions). Against triangles without size the cantilever is 0.9 and 0.6 % softer (MJ2b); the triangles of the stool come to no value",
     "Compliance is what the correction follows; frequency, buckling and stress are reported",
     "Local: the correction moves the surface that is there and opens no hole"
    ],
@@ -2317,7 +2317,7 @@
    ],
    "result": "workflow.cad_motion gives every node the speed that a dimension gives its face, by a central difference of the surfaces and not of meshes; the discrete responses (volume, compliance, stress, frequencies, buckling factors) are differentiated along it with one adjoint each. Changes of topology within the step are refused with the name of the dimension.",
    "limits": [
-    "MISSED: the rib of the bracket against five new meshes (11 % and 45 %, 5 % asked): the meshes scatter by more than the rib changes; nine meshes over a wider range come to the slope",
+    "MISSED as registered: the rib of the bracket against five new meshes (11 % and 45 %, 5 % asked): the meshes scatter by more than the rib changes; against cells of the third degree 1.3 % (CM4b)",
     "Derivatives hold within one topology",
     "The mesh follows small changes; larger ones need a new mesh (the trust of the study)"
    ],
@@ -2369,7 +2369,7 @@
    ],
    "result": "workflow.part_study draws, meshes, differentiates and improves a part within a trust, then draws and meshes it again and judges it on meshes that are made finer where the stress is largest until it stays. Five problems (stress of two load cases, frequency, buckling, ten million turns, two solids) end within their limits, and Netgen and NGSolve agree on the final STEP files. At the end the study says what its derivatives still promise: at most 1.1 %.",
    "limits": [
-    "MISSED: problem E ends with 1.1 % that the derivatives still promise (1 % asked)",
+    "MISSED at first, fixed on 31 December 2026: problem E ended at ten rounds with 1.1 % that the derivatives still promised (1 % asked); it runs until it ends now, with nothing left",
     "Local minima; a lottery of forty designs stayed 5 and 47 % above two of the problems",
     "The first run ended with parts that were too light: one mesh with twelve cells around a hole shows four fifths of the stress there",
     "The second run ended before the optimum: steps that pull the mesh along are held back by thin cells",
@@ -2527,7 +2527,7 @@
    ],
    "result": "Rules of a milling shop and of printing as findings with places and sizes; the next standard sheets and drills; margins in the study of a part from the spread that its tolerances give. Of 48 fresh parts of the nominal optimum 6 break the limit, of the one with a margin none, for 2.4 % more mass.",
    "limits": [
-    "MISSED: the nominal optimum breaks its limit in 12.5 % of the parts, 20 % were expected",
+    "MISSED as registered: the nominal optimum breaks its limit in 12.5 % of the parts, 20 % were expected; the tolerances foresee 19.9 % and 48 parts allow anything from 3 to 17 of them (MK5b)",
     "The numbers of the rules are defaults; no shop has seen the parts",
     "One part with four toleranced dimensions"
    ],
@@ -2723,7 +2723,7 @@
    "claims": [],
    "result": "17 stages from the file to a field on a second mesh, on 24 parts that others have drawn (3 to 720 faces, 17964 to 75231 unknowns), one thread, nothing beside it. 20 parts came to their end in both states of the library: 1562 s before and 537 s now. Most of it goes into contacts (28 %), carry a field (25 %), mesh report (21 %), walls (6 %). The steepest growth: carry a field with unknowns to the 1.67, contacts with faces of the file to the 1.57, walls with faces to the 1.39. The largest memory is 2.3 GB. From a density to a CAD solid of 477 to 945 faces: 20 to 108 s.",
    "limits": [
-    "MISSED: TP5, the system charges 0.82 and 0.84 of the clock to the two shortest parts (0.85 asked), 0.88 to 0.99 to the other 22",
+    "MISSED: TP5, the system charges 0.82 and 0.84 of the clock to the two shortest parts (0.85 asked), 0.88 to 0.99 to the other 22: a wait of 0.6 to 2.2 s for the disk at the start (TP5b)",
     "4 parts ran into the limit of 300 s before: Concrete block 14x39x19.step, Lac-Can-400ml-cap.step, LinearSlide-MGN9H.step, Sprocket ISO606 simplex 6x2,8 z17.step",
     "One machine with two shared cores; the exponents are straight lines through twenty parts and scatter",
     "No GPU"
@@ -2809,7 +2809,7 @@
     "test_geometry_program.py"
    ],
    "claims": [],
-   "result": "Every task names its tests by the six levels of the programme; `validation_matrix.json` and the table of page 17 are worked out from that by a test, which refuses a verified engineering task without evidence of level 2 or higher. 15 entries stand at level 4 (another solver) and 14 at level 5 (a whole chain on a realistic part). Level 6 is empty: no measured data are at hand, and none are claimed. 35 checks that missed their limits stay as strict expected failures.",
+   "result": "Every task names its tests by the six levels of the programme; `validation_matrix.json` and the table of page 17 are worked out from that by a test, which refuses a verified engineering task without evidence of level 2 or higher. 15 entries stand at level 4 (another solver) and 14 at level 5 (a whole chain on a realistic part). Level 6 is empty: no measured data are at hand, and none are claimed. 35 checks missed their limits; all were closed on 31 December 2026, each with its reason in `docs/vv_kapanan.md`.",
    "limits": [
     "No experiment: nothing in this programme is validated",
     "Most evidence of level 2 comes from two versions of one kernel"
@@ -2948,7 +2948,7 @@
    ],
    "result": "An assembly drawn by FreeCAD: its five pairs of touching planes and its two bolts are found, the bolts are tightened, and the angle is pulled with contact and friction. The tension of a bolt rises by 0.45 kN of 28; the thread lasts ten million turns, 0.14 million if the joint is tightened by feel, and the angle nine million. The first run of the full size missed two of 16 targets, one of them by a mistake in the calculation by hand; of the 17 of the second run one is missed.",
    "limits": [
-    "MISSED: C11, displacements in CalculiX with its own contact, tightened and pulled: largest difference over the largest: 0.06549 (at most 0.03)",
+    "MISSED: C11, displacements in CalculiX with its own contact, tightened and pulled: largest difference over the largest: 0.06549 (at most 0.03); at the edge of the hole under the seats, where the pressure has no largest value",
     "No loosening, no embedding, no scatter of the preload",
     "Curves of fatigue from memory, for no measured part"
    ],
