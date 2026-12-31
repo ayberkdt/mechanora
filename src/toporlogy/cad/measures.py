@@ -17,7 +17,12 @@ An integral over the region that the edges of a face cut out of the (u, v) plane
 theorem of Green: ∬ f du dv = ∮ F dv with F(u, v) = ∫ f(s, v) ds from a fixed u. Both integrals use the pair of rules of
 Gauss with 7 and Kronrod with 15 points on pieces that end at the knots. The difference of the two is the error, which
 is far larger than that of the better rule; pieces with too large a difference are halved, along the edges one by one,
-across them all together."""
+across them all together.
+
+**Where an edge lies on its face.** The kernel keeps a curve in (u, v) for it. For a circle in a general position on a
+ball, or an ellipse on a cylinder, that is a spline which it has fitted, right to 1e-7 mm, while the curve in space is
+exact. Then the line, circle or ellipse in space is put into (u, v) by the formula of the surface
+(:class:`_InSpace`); what two balls have in common was 4.4e-9 off with the spline and is right to 1e-15 now (GM5)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -28,7 +33,7 @@ import numpy as np
 from toporlogy.cad.kernel import occ
 from toporlogy.cad.splines import SplineSurface
 
-__all__ = ["FaceIntegrals", "agreed", "face_integrals", "plain", "solid_moments", "spline_surface"]
+__all__ = ["FaceIntegrals", "agreed", "face_integrals", "fitted", "plain", "solid_moments", "spline_surface"]
 
 SIMPLE = ("plane", "cylinder", "cone", "sphere", "torus")
 
@@ -202,8 +207,90 @@ def _by_formula(kind: str, frame: tuple[np.ndarray, tuple[float, ...]], u: np.nd
     return o + (R + r * c) * e + r * s * Z, (R + r * c) * ring, r * (c * Z - s * e)
 
 
+def _places(kind: str, frame: tuple[np.ndarray, tuple[float, ...]], p: np.ndarray, d: np.ndarray
+            ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The other way round: (u, v) of points p on an analytic surface, their derivatives for the tangents d, and the
+    distance from the axis over the size of the surface; u is not known on the axis."""
+    (o, *axes), size = frame
+    x, y, z = ((p - o) @ a for a in axes)
+    dx, dy, dz = (d @ a for a in axes)
+    if kind == "plane":
+        return np.stack([x, y], axis=1), np.stack([dx, dy], axis=1), np.ones(len(p))
+    r = np.hypot(x, y)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        u, du, dr = np.arctan2(y, x), (x * dy - y * dx) / r ** 2, (x * dx + y * dy) / r
+        if kind == "cylinder":
+            v, dv, far = z, dz, np.ones(len(p))
+        elif kind == "cone":
+            v, dv, far = z / np.cos(size[1]), dz / np.cos(size[1]), r / max(float(r.max(initial=0.0)), 1e-300)
+            u = np.where(size[0] + v * np.sin(size[1]) < 0.0, u + np.pi, u)
+        else:
+            q = r - (size[0] if kind == "torus" else 0.0)
+            v, dv, far = np.arctan2(z, q), (q * dz - z * dr) / (q ** 2 + z ** 2), r / size[-1]
+    return np.stack([u, v], axis=1), np.stack([du, dv], axis=1), far
+
+
+class _InSpace:
+    """An edge by its line, circle or ellipse in space, p = o + A cos t + B sin t or o + A t, on an analytic surface.
+    ``near``: places (t, u, v) of the kernel's spline, which say how many turns u and v have made."""
+
+    def __init__(self, edge: Any, spline: Any, a: float, b: float, kind: str, frame: Any) -> None:
+        K = occ()
+        c = K.BRepAdaptor_Curve(edge)
+        name = str(c.GetType()).rsplit("_", 1)[-1].lower()
+        self.kind, self.frame, self.round, self.right = kind, frame, name != "line", False
+        if name not in ("line", "circle", "ellipse") or not K.BRep_Tool.SameParameter_s(edge):
+            return
+        g = {"line": c.Line, "circle": c.Circle, "ellipse": c.Ellipse}[name]()
+        P = g.Position()
+        ways, sizes = [P.Direction()], [1.0]
+        if self.round:
+            ways = [P.XDirection(), P.YDirection()]
+            sizes = [g.Radius(), g.Radius()] if name == "circle" else [g.MajorRadius(), g.MinorRadius()]
+        self.o = np.array([g.Location().X(), g.Location().Y(), g.Location().Z()])
+        self.ways = np.array([[w.X() * s, w.Y() * s, w.Z() * s] for w, s in zip(ways, sizes, strict=True)])
+        t = np.linspace(a, b, 65)
+        q = [spline.Value(x) for x in t.tolist()]
+        self.near = np.column_stack([t, [x.X() for x in q], [x.Y() for x in q]])
+        p, d = self.space(t)
+        off = np.linalg.norm(_by_formula(kind, frame, self.near[:, 1], self.near[:, 2])[0] - p, axis=1).max()
+        far = _places(kind, frame, p, d)[2]
+        self.right = bool(off <= max(1e-6, 10.0 * K.BRep_Tool.Tolerance_s(edge)) and far.min() > 0.01)
+
+    def space(self, t: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        if not self.round:
+            return self.o + t[:, None] * self.ways[0], np.broadcast_to(self.ways[0], (len(t), 3))
+        c, s = np.cos(t)[:, None], np.sin(t)[:, None]
+        return self.o + c * self.ways[0] + s * self.ways[1], c * self.ways[1] - s * self.ways[0]
+
+    def at(self, t: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        X, D, _ = _places(self.kind, self.frame, *self.space(t))
+        for i in {"plane": (), "torus": (0, 1)}.get(self.kind, (0,)):
+            turns = np.interp(t, self.near[:, 0], self.near[:, i + 1]) - X[:, i]
+            X[:, i] += 2.0 * np.pi * np.round(turns / (2.0 * np.pi))
+        return X, D
+
+
+def _is_spline(curve: Any) -> bool:
+    name = str(curve.GetType()).rsplit("_", 1)[-1].lower()
+    return name in ("bsplinecurve", "beziercurve", "offsetcurve", "othercurve")
+
+
+def fitted(face: Any) -> bool:
+    """Whether the place of an edge on this face is a spline in the plane of its coordinates (module notes)."""
+    K = occ()
+    face = K.as_face(face)
+    walk = K.TopExp_Explorer(face, K.TopAbs_ShapeEnum.TopAbs_EDGE)
+    while walk.More():
+        if _is_spline(K.BRepAdaptor_Curve2d(K.as_edge(walk.Current()), face)):
+            return True
+        walk.Next()
+    return False
+
+
 def plain(kind: str, edges: Any) -> bool:
-    """Whether the kernel's plain rule can be believed on a face of this kind with edges of these kinds."""
+    """Whether the kernel's plain rule can be believed on a face of this kind with edges of these kinds; "fitted" stands
+    among them for an edge whose place on the face is a spline (:func:`fitted`)."""
     return kind in SIMPLE and set(edges) <= {"line", "circle"}
 
 
@@ -242,10 +329,10 @@ def _integrands(S: np.ndarray, Su: np.ndarray, Sv: np.ndarray, origin: np.ndarra
 class _Edges:
     """The edges of a face as curves in the (u, v) plane, each with its sense: material on the left."""
 
-    def __init__(self, face: Any) -> None:
+    def __init__(self, face: Any, kind: str = "", frame: Any = None) -> None:
         K = occ()
         forward, back = K.TopAbs_Orientation.TopAbs_FORWARD, K.TopAbs_Orientation.TopAbs_REVERSED
-        self.curves: list[tuple[Any, bool]] = []
+        self.curves: list[tuple[Any, bool | _InSpace]] = []
         self.pieces: list[tuple[int, float, float, float]] = []
         f = K.as_face(face.Oriented(forward))
         walk = K.TopExp_Explorer(f, K.TopAbs_ShapeEnum.TopAbs_EDGE)
@@ -259,8 +346,12 @@ class _Edges:
             T = _reals(n + 1)
             c.Intervals(T, K.GeomAbs_Shape.GeomAbs_CN)
             t = [T.Value(i) for i in range(1, n + 2)]
-            line = str(c.GetType()).endswith("Line")
+            line: bool | _InSpace = str(c.GetType()).endswith("Line")
             sign = -1.0 if e.Orientation() == back else 1.0
+            if frame is not None and _is_spline(c):
+                space = _InSpace(e, c, t[0], t[-1], kind, frame)
+                if space.right:
+                    line, t = space, np.linspace(t[0], t[-1], 5).tolist()
             self.pieces += [(len(self.curves), a, b, sign) for a, b in zip(t, t[1:], strict=False) if b > a]
             self.curves.append((c, line))
 
@@ -272,6 +363,9 @@ class _Edges:
         for c in np.unique(k):
             at = np.flatnonzero(k == c)
             curve, line = self.curves[c]
+            if isinstance(line, _InSpace):
+                X[at], D[at] = line.at(t[at])
+                continue
             if line:
                 curve.D1(float(t[at[0]]), p, d)
                 step = np.array([d.X(), d.Y()])
@@ -289,7 +383,8 @@ def face_integrals(face: Any, origin: Any = None, rtol: float = 1e-9, rounds: in
     is then right to far more digits. After :data:`MOST_WORK` places it stops wherever it is; ``error`` tells."""
     K = occ()
     face = K.as_face(face)
-    s, edges = _Surface(face), _Edges(face)
+    s = _Surface(face)
+    edges = _Edges(face, s.kind, s.frame)
     if not edges.pieces:
         raise ValueError("a face without edges has no integral")
     if origin is None:

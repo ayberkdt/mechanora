@@ -294,7 +294,11 @@ def optimize_viscoelastic(structure: ViscoelasticStructure | RobustViscoelastic,
     volume fraction ≤ ``volume``; centroid density filter of radius ``rmin``; SIMP weights; MMA. Stops after
     ``max_iter`` iterations, when the largest change of the variables is below ``tol``, or — with ``kkt_tol`` — when
     the first-order optimality residual of the current iterate (:func:`~toporlogy.optimization.diagnostics.
-    kkt_estimate` on the normalised problem passed to MMA) is ≤ ``kkt_tol`` (``prereg/KS_kkt_stop.md``)."""
+    kkt_estimate` on the normalised problem passed to MMA) is ≤ ``kkt_tol`` (``prereg/KS_kkt_stop.md``).
+
+    ``x0``: the design to start from (default: the even one). The problem has many stationary points, and a robust or a
+    min-max run from the even design can end at one that is worse, by its own measure, than the design for one sample
+    or one time (by 0.3 % in KS2 and KS3). Start it from that design as well; then it cannot be (KS2b, KS3b, VR1b)."""
     from toporlogy.optimization.diagnostics import kkt_estimate
     from toporlogy.optimization.mesh_topology import MeshDensityFilter
     from toporlogy.optimizers.mma import MMA

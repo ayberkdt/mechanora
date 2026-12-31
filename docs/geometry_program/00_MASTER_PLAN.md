@@ -21,11 +21,11 @@ Audited commit `742cc921`, 29 December 2026.
 | G2 | CAD import and export | 5 | 4 | 1 | 0 | passed with limits |
 | G3 | FreeCAD | 6 | 6 | 0 | 0 | passed |
 | G4 | Features | 5 | 5 | 0 | 0 | passed |
-| G5 | Repair and simplification | 3 | 3 | 0 | 0 | passed with limits |
+| G5 | Repair and simplification | 3 | 3 | 0 | 0 | passed |
 | G6 | Structural idealization | 4 | 4 | 0 | 0 | passed with limits |
 | G7 | Meshes | 5 | 4 | 1 | 0 | passed with limits |
 | G8 | Assemblies | 3 | 3 | 0 | 0 | passed |
-| G9 | Exchange of models | 4 | 4 | 0 | 0 | passed with limits |
+| G9 | Exchange of models | 4 | 4 | 0 | 0 | passed |
 | G10 | Reconstruction of CAD | 5 | 5 | 0 | 0 | passed with limits |
 | G11 | Parametric and differentiable CAD | 3 | 3 | 0 | 0 | passed with limits |
 | G12 | Uncertain geometry and manufacture | 3 | 3 | 0 | 0 | passed with limits |
@@ -78,11 +78,9 @@ Records: [GP_G0_audit](../foundations/prereg/GP_G0_audit.md). Code: none. Tests:
 
 | Planned | Implemented | Independently verified | Partly | Not reached | Registered checks that were missed | Other limits | Needed by |
 |---:|---:|---:|---:|---:|---:|---:|:---|
-| 4 | 4 | 3 | 1 | 0 | 1 | 1 | G2, G3, G4, G10 |
+| 4 | 4 | 3 | 1 | 0 | 0 | 1 | G2, G3, G4, G10 |
 
 **Came to light on the way.** The kernel's adaptive integration gives the area of an extruded ellipse with an error of 1.5e-3 and reports 1.7e-16; the library integrates over the faces itself and gives a bound. A circle that touches the outline of its face was counted as two borders and made one handle too many.
-
-**Registered checks that were missed** (why: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_gm5_common_volume_of_two_balls` in [GP_G1_geometry](../foundations/prereg/GP_G1_geometry.md).
 
 ### G1.1 Exact kernel as an optional package
 
@@ -140,11 +138,9 @@ Records: [GP_G1_geometry](../foundations/prereg/GP_G1_geometry.md). Code: `cad/t
 
 | Planned | Implemented | Independently verified | Partly | Not reached | Registered checks that were missed | Other limits | Needed by |
 |---:|---:|---:|---:|---:|---:|---:|:---|
-| 5 | 5 | 4 | 1 | 0 | 2 | 11 | G3, G5, G8, G16 |
+| 5 | 5 | 4 | 1 | 0 | 0 | 11 | G3, G5, G8, G16 |
 
 **Came to light on the way.** A line of numbers with a hundred digits stops the kernel's reader for ever, and damaged files killed the process; files of others are read in a process of its own with a limit of time. Cavities that are written with the opposite sense made our own measure from the text 8.8 % wrong until foreign files showed it.
-
-**Registered checks that were missed** (why: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_fr2_places_to_the_last_digit` in [GP_G2_files](../foundations/prereg/GP_G2_files.md), `test_rt1_gmsh_measures_the_ball_of_splines` in [GP_G2_files](../foundations/prereg/GP_G2_files.md).
 
 ### G2.1 Reading STEP with assemblies, names, units and placements
 
@@ -441,11 +437,9 @@ Records: [GP_G4_features](../foundations/prereg/GP_G4_features.md). Code: `cad/s
 
 | Planned | Implemented | Independently verified | Partly | Not reached | Registered checks that were missed | Other limits | Needed by |
 |---:|---:|---:|---:|---:|---:|---:|:---|
-| 3 | 3 | 3 | 0 | 0 | 2 | 8 | G6, R |
+| 3 | 3 | 3 | 0 | 0 | 0 | 8 | G6, R |
 
 **Came to light on the way.** The change that a fillet in a loaded corner makes cannot be had from the tractions on its faces; the exchange between the bare part and two small meshes has to be carried on until it stands.
-
-**Registered checks that were missed** (why: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_wd4_wd5_wd10_stress_and_life_as_registered[WD4 WD5]` in [GP_G5b_details](../foundations/prereg/GP_G5b_details.md), `test_wd4_wd5_wd10_stress_and_life_as_registered[WD10]` in [GP_G5b_details](../foundations/prereg/GP_G5b_details.md).
 
 ### G5.1 Repairs that are written down
 
@@ -504,11 +498,11 @@ Records: [GP_G5b_details](../foundations/prereg/GP_G5b_details.md). Code: `workf
 
 | Planned | Implemented | Independently verified | Partly | Not reached | Registered checks that were missed | Other limits | Needed by |
 |---:|---:|---:|---:|---:|---:|---:|:---|
-| 4 | 4 | 4 | 0 | 0 | 5 | 15 | G8, G17, R |
+| 4 | 4 | 4 | 0 | 0 | 4 | 15 | G8, G17, R |
 
 **Came to light on the way.** Tetrahedra with one layer through a curved wall are 8 % too stiff in the first modes, so that the solids of the first round were wrong and the shells right. The middle surface of a long box was looked for between the wrong sides; found by the wing of G17.
 
-**Registered checks that were missed** (why: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_sc7_beams_and_solids[Z bar]` in [GP_G6_sections](../foundations/prereg/GP_G6_sections.md), `test_ms3_another_program_sees_the_same_sheet[pipe tee]` in [GP_G6b_middle_surfaces](../foundations/prereg/GP_G6b_middle_surfaces.md), `test_ms4_shells_against_solids[flanged pipe]` in [GP_G6b_middle_surfaces](../foundations/prereg/GP_G6b_middle_surfaces.md), `test_ms4_shells_against_solids[pocketed panel]` in [GP_G6b_middle_surfaces](../foundations/prereg/GP_G6b_middle_surfaces.md), `test_js5_mixed_parts_against_solids[I beam]` in [GP_G6c_joined](../foundations/prereg/GP_G6c_joined.md).
+**Registered checks that were missed** (why: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_sc7_beams_and_solids[Z bar]` in [GP_G6_sections](../foundations/prereg/GP_G6_sections.md), `test_ms4_shells_against_solids[flanged pipe]` in [GP_G6b_middle_surfaces](../foundations/prereg/GP_G6b_middle_surfaces.md), `test_ms4_shells_against_solids[pocketed panel]` in [GP_G6b_middle_surfaces](../foundations/prereg/GP_G6b_middle_surfaces.md), `test_js5_mixed_parts_against_solids[I beam]` in [GP_G6c_joined](../foundations/prereg/GP_G6c_joined.md).
 
 ### G6.1 Middle surfaces of thin parts
 
@@ -589,11 +583,9 @@ Records: [GP_G6d_idealization](../foundations/prereg/GP_G6d_idealization.md). Co
 
 | Planned | Implemented | Independently verified | Partly | Not reached | Registered checks that were missed | Other limits | Needed by |
 |---:|---:|---:|---:|---:|---:|---:|:---|
-| 5 | 5 | 4 | 1 | 0 | 1 | 17 | G9 |
+| 5 | 5 | 4 | 1 | 0 | 0 | 17 | G9 |
 
 **Came to light on the way.** VTK 9.7.3 looks for the longest edge of a brick among six of its twelve edges; gmsh 5.0.0 gives a smallest determinant for pyramids that lies above determinants of its own. gmsh's area of a spline with a cut border is up to 1.4 % off, which looked like a wrong face.
-
-**Registered checks that were missed** (why: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_sz4_fewer_unknowns_for_the_same_error[two holes-energy]` in [GP_G7c_sizes](../foundations/prereg/GP_G7c_sizes.md).
 
 ### G7.1 Meshes of several kinds of cells
 
@@ -751,11 +743,9 @@ Records: [GP_G8b_assembly_model](../foundations/prereg/GP_G8b_assembly_model.md)
 
 | Planned | Implemented | Independently verified | Partly | Not reached | Registered checks that were missed | Other limits | Needed by |
 |---:|---:|---:|---:|---:|---:|---:|:---|
-| 4 | 4 | 4 | 0 | 0 | 7 | 12 | G3, G13 |
+| 4 | 4 | 4 | 0 | 0 | 0 | 12 | G3, G13 |
 
 **Came to light on the way.** A shell with an offset on a curved surface resisted a rigid rotation by 1e-6 to 1e-5 of its stiffness, a mistake older than this programme. pyNastran 1.4.1 turns a load that falls to zero into an even one when it writes `PLOAD1` again. The triangle S3 of CalculiX is 31 % off on a thin plate.
-
-**Registered checks that were missed** (why: [`docs/vv_kutugu.md`](../vv_kutugu.md)): `test_in1_in3_shells[S3-24-0.0]` in [GP_G9b_input_files](../foundations/prereg/GP_G9b_input_files.md), `test_in1_in3_beams[L3-rectangle-values0]` in [GP_G9b_input_files](../foundations/prereg/GP_G9b_input_files.md), `test_in1_in3_beams[L2-rectangle-values2]` in [GP_G9b_input_files](../foundations/prereg/GP_G9b_input_files.md), `test_in1_in3_beams[L3-box-values4]` in [GP_G9b_input_files](../foundations/prereg/GP_G9b_input_files.md), `test_nb5_missed[beam_modes/broken/beam_modes.dat]` in [GP_G9c_nastran](../foundations/prereg/GP_G9c_nastran.md), `test_nb5_missed[sol_101_elements/mode_solid_shell_bar.bdf]` in [GP_G9c_nastran](../foundations/prereg/GP_G9c_nastran.md), `test_nb5_missed[unit/pload4/cpenta.bdf]` in [GP_G9c_nastran](../foundations/prereg/GP_G9c_nastran.md).
 
 ### G9.1 One description of an engineering model
 

@@ -26,7 +26,7 @@ from typing import Any
 import numpy as np
 
 from toporlogy.cad.kernel import occ
-from toporlogy.cad.measures import agreed, face_integrals, plain, solid_moments
+from toporlogy.cad.measures import agreed, face_integrals, fitted, plain, solid_moments
 from toporlogy.core.digest import digest
 from toporlogy.core.mass_properties import MassDistribution
 from toporlogy.references import cite
@@ -303,7 +303,10 @@ class CadPart:
         return MassDistribution(V, o + c, second - V * np.outer(c, c)), error
 
     def _edge_kinds(self, face: int) -> set[str]:
-        return {self.edges[e].form.kind for e in self.face_edges[face] if not self.edges[e].degenerate}
+        own = {self.edges[e].form.kind for e in self.face_edges[face] if not self.edges[e].degenerate}
+        if self.faces[face].kind in ROUND and own <= {"line", "circle"} and fitted(self.parts_of_shape["faces"][face]):
+            own.add("fitted")
+        return own
 
     def mass(self, density: float = 1.0) -> MassDistribution:
         """Mass, centre and second moments of all solids together; ``density``: mass per mm³."""
@@ -455,6 +458,7 @@ def _volume(solid: Any, adaptive: float | None = None) -> MassDistribution:
     return MassDistribution.from_inertia(p.Mass(), np.array(_xyz(p.CentreOfMass())), 0.5 * (J + J.T))
 
 
+ROUND = ("cylinder", "cone", "sphere", "torus")
 _CURVE_NAME = {"beziercurve": "bezier", "bsplinecurve": "bspline", "offsetcurve": "offset", "othercurve": "other"}
 _SURFACE_NAME = {"beziersurface": "bezier", "bsplinesurface": "bspline", "surfaceofrevolution": "revolution",
                  "surfaceofextrusion": "extrusion", "offsetsurface": "offset", "othersurface": "other"}
@@ -606,6 +610,8 @@ def cad_part(shape: Any, name: str = "part") -> CadPart:
         used = [(wire_of[w], sense(w)) for w in _children(f.Oriented(forward)) if w.ShapeType() == E.TopAbs_WIRE]
         used.sort(key=lambda w: outer.IsNull() or w[0] != wire_of.find(outer))
         border = {edges[e].form.kind for w, _ in used for e, _ in wires[w].edges if not edges[e].degenerate}
+        if _surface_kind(surface) in ROUND and border <= {"line", "circle"} and fitted(f):
+            border.add("fitted")
         area, error, centre = _area(f, _surface_kind(surface), border)
         shaped = _surface_form(surface, centre)
         faces.append(BrepFace(i, shaped, tuple(w for w, _ in used), tuple(s for _, s in used), sense(raw), area,

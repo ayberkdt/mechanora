@@ -12,7 +12,11 @@ K_global = Tᵀ K_local T. In the facet frame:
 * drilling: Hughes–Brezzi type penalty ½ γ_d ∫ (θz − ω)² dA with ω = ½ (∂v/∂x − ∂u/∂y), bilinear θz, 2 × 2 Gauss,
   γ_d = ``drill`` · G · t (G = 1/(2(1 + ν)), default ``drill`` = 1e-1: the value closest to a 3-D solid reference of a
   clamped curved segment, DB0-DB5 in ``docs/olcumler/kabuk_onkayit.md``; it was 1e-3 before). A rigid in-plane rotation
-  (ω = θz) costs no energy; the term keeps θz of a flat sheet from being singular.
+  (ω = θz) costs no energy; the term keeps θz of a flat sheet from being singular. **On a curved wall it is a spring in
+  series with the twist**: the twisting moment M of a facet has the part M κ per area about the normal of the next one,
+  which this term alone carries, so a wall of curvature κ twists more by the share t² κ² / (12 ``drill``), on every mesh
+  (:func:`drilling_softening`, measured on a slit tube in DR1b). A :class:`DrillingWarning` says so above 1 %. The
+  directors of :class:`toporlogy.fem.laminated_shell.LaminatedShell` are smooth across the edges; it has none of this.
 
 Element matrices are for unit modulus; :class:`FlatShell` assembles K = Σ_e E_e K_e⁰ and solves with fixed DOFs as a
 torch autograd function (dc/dE_e = −λ_eᵀ K_e⁰ u_e), so a design gradient is available. Pre-registered checks:
@@ -24,6 +28,7 @@ KB1-KB11 in ``docs/olcumler/kabuk_onkayit.md``. Study: :mod:`toporlogy.optimizat
 """
 from __future__ import annotations
 
+import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -37,9 +42,10 @@ from toporlogy.fem.plate import SHEAR_FACTOR
 
 __all__ = ["ShellMesh", "FlatShell", "facet_frame", "membrane_matrix", "bending_matrix", "drilling_matrix",
            "facet_matrix", "flat_rectangle", "cylinder_surface", "parametric_surface", "boundary_edges", "edge_load",
-           "DRILL"]
+           "drilling_softening", "DrillingWarning", "DRILL"]
 
 DRILL = 1e-1
+_FOLD = np.pi / 4                                   # facets that meet at a larger angle are a fold, no curved wall
 _CORNERS = np.array([[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]])
 _G = 1.0 / np.sqrt(3.0)
 _GAUSS = [(p * _G, q * _G) for p in (-1, 1) for q in (-1, 1)]
@@ -331,6 +337,32 @@ def edge_load(mesh: ShellMesh, nodes: Any, force: Any, moment: Any = (0.0, 0.0, 
     return F
 
 
+class DrillingWarning(UserWarning):
+    """The drilling stiffness of a flat-facet shell makes the twist of its curved wall softer by more than 1 %."""
+
+
+def drilling_softening(mesh: ShellMesh, t: float, drill: float = DRILL) -> float:
+    """t² κ² / (12 drill), the share by which the drilling stiffness makes the twist of the wall softer, where the
+    curvature κ is largest: the angle between the normals of two neighbours over the distance of their centres (module
+    notes). 0.0 for a flat wall; edges where facets meet at more than 45° are folds and are left out."""
+    _check(float(t), 0.0)
+    _check_drill(float(drill))
+    X = mesh.nodes[mesh.facets]
+    n = np.cross(X[:, 2] - X[:, 0], X[:, 3] - X[:, 1])
+    n /= np.linalg.norm(n, axis=1)[:, None]
+    edges = np.sort(np.stack([mesh.facets, np.roll(mesh.facets, -1, axis=1)], axis=-1).reshape(-1, 2), axis=1)
+    of = np.repeat(np.arange(mesh.ne), 4)
+    order = np.lexsort((edges[:, 1], edges[:, 0]))
+    same = np.flatnonzero((edges[order[1:]] == edges[order[:-1]]).all(axis=1))
+    a, b = of[order[same]], of[order[same + 1]]
+    angle = np.arctan2(np.linalg.norm(np.cross(n[a], n[b]), axis=1), np.abs((n[a] * n[b]).sum(axis=1)))
+    kappa = angle / np.linalg.norm(X[a].mean(axis=1) - X[b].mean(axis=1), axis=1)
+    kappa = kappa[(angle > 1e-9) & (angle <= _FOLD)]
+    if not kappa.size:
+        return 0.0
+    return float("inf") if drill == 0 else float(t * t * kappa.max() ** 2 / (12.0 * drill))
+
+
 class _Solve(torch.autograd.Function):
     @staticmethod
     def forward(ctx: Any, E: torch.Tensor, F: torch.Tensor, model: FlatShell) -> torch.Tensor:
@@ -376,6 +408,11 @@ class FlatShell:
             T = np.kron(np.eye(8), R)
             KE[k] = T.T @ local[(a, b)] @ T
         self.KE = KE
+        soft = drilling_softening(mesh, self.t, self.drill)
+        if soft > 0.01:
+            warnings.warn(f"drill = {self.drill:g} makes the twist of this curved wall {soft:.1%} softer, on every "
+                          f"mesh; take drill >= {soft * self.drill / 0.01:.2g} or LaminatedShell", DrillingWarning,
+                          stacklevel=2)
         fx = np.unique(np.asarray(fixed, np.int64))
         if fx.size and (fx.min() < 0 or fx.max() >= self.ndof):
             raise ValueError(f"fixed DOF index out of range [0, {self.ndof})")

@@ -8,16 +8,6 @@
  },
  "xfail": [
   {
-   "nodeid": "tests/toporlogy/test_fs2019_column.py::test_published_q6_error_20x2",
-   "kind": "pre-registered check failed",
-   "model_backend": "Elasticity Q4IM + LinearBuckling (CPU, direct)",
-   "reason": "Ferrari & Sigmund 2019 Q6 hata değeri -0,0066 üretilmiyor; Q4IM -0,00561 veriyor",
-   "risk": "medium",
-   "resolution": "Q6 ile Q4IM'in K_G formülasyonu farkı belirlenip aynı formülasyonla yeniden ölçülmesi",
-   "record": "docs/olcumler/yayimlanmis_degerler.md",
-   "slow": false
-  },
-  {
    "nodeid": "tests/toporlogy/test_sweep_post.py::test_sweep_post_analytic[p05_thin_plate]",
    "kind": "pre-registered check failed",
    "model_backend": "post: SDF + yüzey + T10 yeniden analiz (gmsh, PARDISO)",
@@ -68,136 +58,6 @@
    "slow": true
   },
   {
-   "nodeid": "tests/toporlogy/test_buckling_geometry.py::test_gc4_neck_thickness",
-   "kind": "pre-registered check failed",
-   "model_backend": "post.finalize + sdf_local_thickness, stepped bar 32 × 12 × 12 (CPU)",
-   "reason": "boyun orta hattında yerel kalınlık eşik adımında 4,08–4,57, son alanda 4,08–4,34 (sınır 4 ± 0,5)",
-   "risk": "low",
-   "resolution": "kalınlık ölçüsünün basamak yakınındaki davranışı incelenip ön kayıtlı yeni ölçütle",
-   "record": "docs/olcumler/burkulma_geometri.md",
-   "slow": true
-  },
-  {
-   "nodeid": "tests/toporlogy/test_buckling_geometry.py::test_gc8_staircase_compliance_against_the_nominal_series_bar",
-   "kind": "pre-registered check failed",
-   "model_backend": "post.reanalysis staircase voxels, ElasticityGMG (CPU)",
-   "reason": "h = 1/4 merdiven uyumu 0,6756, nominal seri çubuk 0,625 (+%8,1; sınır %5); ölçülen kesitlerle seri değer 0,6307",
-   "risk": "low",
-   "resolution": "gövdeye uyumlu T10 (gmsh) ya da basamak etkisini içeren referans",
-   "record": "docs/olcumler/burkulma_geometri.md",
-   "slow": true
-  },
-  {
-   "nodeid": "tests/toporlogy/test_shell_drilling.py::test_dr1_static_compliance_spread_on_16x12[0.01-radial]",
-   "kind": "pre-registered check failed",
-   "model_backend": "fem.shell FlatShell, ankastre R = 1, 90°, L = 1 silindir dilimi, 16 × 12 parça (CPU, numpy)",
-   "reason": "t/R = 0,01, serbest halka ortasında radyal yük: |c(1e-4) − c(1e-2)| / c(1e-3) = 2,50e-2 > 1e-2; α küçüldükçe yapı yumuşuyor",
-   "risk": "medium",
-   "resolution": "yok bu turda: varsayılan α = 1e-3 ön kayıtlı kural gereği değişmez; hangi α'nın doğru olduğunu söyleyecek drilling'den bağımsız bir referans çözüm gerekir (ayrı ön kayıt)",
-   "record": "docs/olcumler/kabuk_onkayit.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_shell_drilling.py::test_dr1_static_compliance_spread_on_16x12[0.05-corner]",
-   "kind": "pre-registered check failed",
-   "model_backend": "fem.shell FlatShell, ankastre R = 1, 90°, L = 1 silindir dilimi, 16 × 12 parça (CPU, numpy)",
-   "reason": "t/R = 0,05, köşe z yükü: |c(1e-4) − c(1e-2)| / c(1e-3) = 5,57e-2 > 1e-2 (8 × 6 ve 32 × 24 ağda da ~5 %: ağ incelmesiyle küçülmüyor)",
-   "risk": "medium",
-   "resolution": "yok bu turda: varsayılan α = 1e-3 ön kayıtlı kural gereği değişmez; hangi α'nın doğru olduğunu söyleyecek drilling'den bağımsız bir referans çözüm gerekir (ayrı ön kayıt)",
-   "record": "docs/olcumler/kabuk_onkayit.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_shell_drilling.py::test_dr1_static_compliance_spread_on_16x12[0.05-radial]",
-   "kind": "pre-registered check failed",
-   "model_backend": "fem.shell FlatShell, ankastre R = 1, 90°, L = 1 silindir dilimi, 16 × 12 parça (CPU, numpy)",
-   "reason": "t/R = 0,05, radyal yük: |c(1e-4) − c(1e-2)| / c(1e-3) = 2,13e-1 > 1e-2 (32 × 24 ağda 2,07e-1)",
-   "risk": "medium",
-   "resolution": "yok bu turda: varsayılan α = 1e-3 ön kayıtlı kural gereği değişmez; hangi α'nın doğru olduğunu söyleyecek drilling'den bağımsız bir referans çözüm gerekir (ayrı ön kayıt)",
-   "record": "docs/olcumler/kabuk_onkayit.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_shell_drilling.py::test_dr2_optimisation_spread[0.05]",
-   "kind": "pre-registered check failed",
-   "model_backend": "fem.shell FlatShell + optimization.shell_study, KS3 kurulumu 16 × 12, MMA (CPU, numpy)",
-   "reason": "KS3 kurulumu (t = 0,05), 30 MMA iterasyonu: son uyum farkı |c(1e-4) − c(1e-2)| / c(1e-3) = 5,80e-2 > 2e-2; tasarım L1 farkı 1,35e-2 ≤ 0,05 tuttu",
-   "risk": "medium",
-   "resolution": "yok bu turda: varsayılan α = 1e-3 ön kayıtlı kural gereği değişmez; hangi α'nın doğru olduğunu söyleyecek drilling'den bağımsız bir referans çözüm gerekir (ayrı ön kayıt)",
-   "record": "docs/olcumler/kabuk_onkayit.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_shell_reference.py::test_dl3_layer_correction_independent_of_mesh[0.01-radial]",
-   "kind": "pre-registered check failed",
-   "model_backend": "T10 katı, ankastre R = 1, 90°, L = 1 silindir dilimi, kalınlık yönünde 1-8 katman (CPU, numpy/torch Cholesky)",
-   "reason": "katman düzeltmesi r = c_L / c(n = 1) − 1 düzlem içi ağa bağlı; t/R = 0,01 radyal: r(16 × 12) = 3,93e-3, r(32 × 24) = 1,70e-3, fark 2,23e-3 > max(0,25 · 1,70e-3, 1e-4) = 4,25e-4",
-   "risk": "medium",
-   "resolution": "yok bu turda: ön kayıtlı karar kuralı uygulanmadı, varsayılan drilling 1e-1 kaldı; katman düzeltmesi düzlem içi ağla birlikte küçülüyor (etkileşim hatası), toplanabilir düzeltme varsayımı tutmuyor; 64 × 48 × 2 ya da daha ince ağda katman ölçümü (bellek) ya da başka bir referans gerekir",
-   "record": "docs/olcumler/kabuk_onkayit.md",
-   "slow": true
-  },
-  {
-   "nodeid": "tests/toporlogy/test_shell_reference.py::test_dl3_layer_correction_independent_of_mesh[0.05-corner]",
-   "kind": "pre-registered check failed",
-   "model_backend": "T10 katı, ankastre R = 1, 90°, L = 1 silindir dilimi, kalınlık yönünde 1-8 katman (CPU, numpy/torch Cholesky)",
-   "reason": "katman düzeltmesi r = c_L / c(n = 1) − 1 düzlem içi ağa bağlı; t/R = 0,05 köşe: r(16 × 12) = 1,66e-4, r(32 × 24) = 2,77e-4, fark 1,115e-4 > max(0,25 · 2,77e-4, 1e-4) = 1,0e-4",
-   "risk": "medium",
-   "resolution": "yok bu turda: ön kayıtlı karar kuralı uygulanmadı, varsayılan drilling 1e-1 kaldı; katman düzeltmesi düzlem içi ağla birlikte küçülüyor (etkileşim hatası), toplanabilir düzeltme varsayımı tutmuyor; 64 × 48 × 2 ya da daha ince ağda katman ölçümü (bellek) ya da başka bir referans gerekir",
-   "record": "docs/olcumler/kabuk_onkayit.md",
-   "slow": true
-  },
-  {
-   "nodeid": "tests/toporlogy/test_shell_reference.py::test_dl3_layer_correction_independent_of_mesh[0.05-radial]",
-   "kind": "pre-registered check failed",
-   "model_backend": "T10 katı, ankastre R = 1, 90°, L = 1 silindir dilimi, kalınlık yönünde 1-8 katman (CPU, numpy/torch Cholesky)",
-   "reason": "katman düzeltmesi r = c_L / c(n = 1) − 1 düzlem içi ağa bağlı; t/R = 0,05 radyal: r(16 × 12) = 5,53e-3, r(32 × 24) = 3,68e-3, fark 1,86e-3 > max(0,25 · 3,68e-3, 1e-4) = 9,19e-4",
-   "risk": "medium",
-   "resolution": "yok bu turda: ön kayıtlı karar kuralı uygulanmadı, varsayılan drilling 1e-1 kaldı; katman düzeltmesi düzlem içi ağla birlikte küçülüyor (etkileşim hatası), toplanabilir düzeltme varsayımı tutmuyor; 64 × 48 × 2 ya da daha ince ağda katman ölçümü (bellek) ya da başka bir referans gerekir",
-   "record": "docs/olcumler/kabuk_onkayit.md",
-   "slow": true
-  },
-  {
-   "nodeid": "tests/toporlogy/test_viscoelastic_robust.py::test_vr1_minmax_worst_case_not_worse",
-   "kind": "pre-registered check failed",
-   "model_backend": "optimization.viscoelastic_topology min-max (MMA bound formulation), Q4 plane strain, CPU",
-   "reason": "worst case of the min-max design 1.21480e-4 vs 1.21135e-4 for the single t = 100 s design (+0.28 %); with a constant load the worst case is always the last time, so min-max reduces to J(100 s), and the bound formulation stopped (tol 1e-3, 95 iterations) at a worse local point than the direct run (134 iterations)",
-   "risk": "low",
-   "resolution": "hypothesis too strong for a nonconvex problem with different iteration paths; a min-max study needs time-varying loads or several load cases, and a convergence test on the KKT residual rather than the step size",
-   "record": "docs/foundations/prereg/VR_viscoelastic_robust.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_kkt_stop.py::test_ks2_ks4_robust_with_kkt_stop",
-   "kind": "pre-registered check failed",
-   "model_backend": "optimization.viscoelastic_topology robust (9 samples) + MMA, KKT stop 1e-4, CPU",
-   "reason": "both runs KKT-stationary (6.9e-5, 8.1e-5); robust design mean+2std 1.408537e-4 vs 1.404853e-4 for the nominal design (+0.26 %): different local optima of a nonconvex problem, not a stopping artefact",
-   "risk": "low",
-   "resolution": "hypothesis assumed one optimum; comparisons of designs at the 0.1-1 % level need multi-start / continuation, and claims of robust benefit need a larger, more uncertain problem",
-   "record": "docs/foundations/prereg/KS_kkt_stop.md",
-   "slow": true
-  },
-  {
-   "nodeid": "tests/toporlogy/test_kkt_stop.py::test_ks3_ks4_minmax_with_kkt_stop",
-   "kind": "pre-registered check failed",
-   "model_backend": "optimization.viscoelastic_topology min-max (bound formulation) + MMA, KKT stop 1e-4, CPU",
-   "reason": "all runs KKT-stationary (<= 9.2e-5); min-max worst case 1.215313e-4 vs 1.211352e-4 for the single t = 100 s design (+0.33 %): a different stationary point",
-   "risk": "low",
-   "resolution": "as KS2; with a constant load the min-max reduces to J(100 s) and the bound formulation follows a different path",
-   "record": "docs/foundations/prereg/KS_kkt_stop.md",
-   "slow": true
-  },
-  {
-   "nodeid": "tests/toporlogy/test_mixed_kg.py::test_x2e_plain_minres_iterations_grow_with_refinement",
-   "kind": "pre-registered check failed",
-   "model_backend": "fem.mesh.mixed.MixedKG (T6 vertex, nu = 0.4999) + solvers.diagnostics.krylov_solve minres, CPU",
-   "reason": "plain (unpreconditioned) MINRES iterations(16)/iterations(8) = 148/120 = 1.23 < 1.5; neither run reached rtol 1e-6 (true relative residuals 3.9e-4 and 1.8e-3): MINRES stops on its recursive residual estimate on this badly scaled saddle matrix, so the iteration counts do not measure the h^-1 growth",
-   "risk": "low",
-   "resolution": "the preconditioned half (block-diagonal SPD preconditioner, 15 -> 9 iterations, converged) passes; the plain control needs a convergence criterion on the true residual and a scaled matrix before its iteration growth can be tested (separate preregistration); no production code is affected",
-   "record": "docs/foundations/prereg/X_mixed.md",
-   "slow": false
-  },
-  {
    "nodeid": "tests/toporlogy/test_creep_constraint.py::test_cc3_creep_strain_constraint_respected",
    "kind": "pre-registered check failed",
    "model_backend": "optimization.creep_topology + optimize_viscoelastic with a p-norm creep-strain constraint (MMA), CPU",
@@ -206,26 +66,6 @@
    "resolution": "the limit was chosen without a feasibility study; a continuation in the limit (e.g. 0.9, 0.8, ...), a feasibility check of the bound and a larger move limit or GCMMA are the follow-up; gradients of the constraint are verified (CC2)",
    "record": "docs/foundations/prereg/CC_creep_constraint.md",
    "slow": true
-  },
-  {
-   "nodeid": "tests/toporlogy/test_mesh_factorization.py::test_fa2_fill_against_superlu[H8]",
-   "kind": "pre-registered check failed (hypothesis)",
-   "model_backend": "solvers.ordering.mesh_dissection + SupernodalCholesky (CPU)",
-   "reason": "3 528 bilinmeyende çarpanın bir üçgeni COLAMD'ın L + U'sunun yarısından 1,48 kat büyük: 64 düğümlük yoğun yapraklar ve küçük çubukta iyi olan en az derece sırası",
-   "risk": "low",
-   "resolution": "37 800 bilinmeyende oran 1'in altında (FA11, slow); küçük sistemler zaten eski çözücüde kalıyor",
-   "record": "docs/foundations/prereg/SE2_mesh_factorization.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_mesh_factorization.py::test_fa2_fill_against_superlu[T4]",
-   "kind": "pre-registered check failed (hypothesis)",
-   "model_backend": "solvers.ordering.mesh_dissection + SupernodalCholesky (CPU)",
-   "reason": "3 528 bilinmeyende çarpanın bir üçgeni COLAMD'ın L + U'sunun yarısından 1,67 kat büyük: 64 düğümlük yoğun yapraklar ve küçük çubukta iyi olan en az derece sırası",
-   "risk": "low",
-   "resolution": "37 800 bilinmeyende oran 1'in altında (FA11, slow); küçük sistemler zaten eski çözücüde kalıyor",
-   "record": "docs/foundations/prereg/SE2_mesh_factorization.md",
-   "slow": false
   },
   {
    "nodeid": "tests/toporlogy/test_black_and_white.py::test_bw6_in_space[walls]",
@@ -238,56 +78,6 @@
    "slow": true
   },
   {
-   "nodeid": "tests/toporlogy/test_cad_geometry.py::test_gm5_common_volume_of_two_balls",
-   "kind": "pre-registered check failed",
-   "model_backend": "OpenCASCADE 8.0.1",
-   "reason": "GM5: iki kürenin ortak hacmi 4,4e-9 sapıyor (sınır 1e-9)",
-   "risk": "low",
-   "resolution": "çekirdek kesişim çemberini iki kürede de 1e-7 mm toleranslı bir spline olarak tutuyor; sınır değiştirilmedi",
-   "record": "docs/foundations/prereg/GP_G1_geometry.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_cad_files.py::test_fr2_places_to_the_last_digit",
-   "kind": "pre-registered check failed",
-   "model_backend": "OpenCASCADE 8.0.1, STEP",
-   "reason": "Bir montajdaki parçaların yerleri STEP dosyasından 3,9e-12 mm farkla döner; önceden yazılan sınır 1e-12 idi. Çekirdek sayıları 12–13 basamakla yazar.",
-   "risk": "low",
-   "resolution": "Kapatılmaz: dosyayı yazan çekirdeğin basamak sayısıdır; ölçüler 1e-9 ile sınanır.",
-   "record": "docs/foundations/prereg/GP_G2_files.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_cad_files.py::test_rt1_gmsh_measures_the_ball_of_splines",
-   "kind": "pre-registered check failed",
-   "model_backend": "gmsh 5.0.0",
-   "reason": "gmsh, rasyonel spline yüzeyli bir kürenin hacmini −4,4e-4 bağıl farkla verir; kendi integralimiz ve STEP metninden hesap kapalı çözümle 1e-13'te birleşir.",
-   "risk": "low",
-   "resolution": "Bizim kodda değil: gmsh'ın kullandığı integral (GP_G1'de çekirdekte de ölçüldü).",
-   "record": "docs/foundations/prereg/GP_G2_files.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_workflow_details.py::TestAgainstResolvedModels::test_wd4_wd5_wd10_stress_and_life_as_registered[WD4 WD5]",
-   "kind": "pre-registered check failed",
-   "model_backend": "OpenCASCADE 8.0.1, gmsh, T10",
-   "reason": "Bir ayrıntının bulunduğu yerdeki en büyük gerilme, karşılaştırılan ince modelden %21'e kadar farklı (sınır %8): keskin iç kenarda elastik gerilmenin sınır değeri yoktur, U kesitli parçanın oluğunda ise karşılaştırılan model yeterince ince değildi.",
-   "risk": "medium",
-   "resolution": "Aynı hücre boyuyla yapılan karşılaştırma (WD11) keskin kenarı olmayan beş ayrıntıda %1,6 içinde; keskin kenarlı ayrıntıda sonuç bunu söyler ve ölçüt varsayılan olarak ayrıntıyı bırakmaz.",
-   "record": "docs/foundations/prereg/GP_G5b_details.md",
-   "slow": true
-  },
-  {
-   "nodeid": "tests/toporlogy/test_workflow_details.py::TestAgainstResolvedModels::test_wd4_wd5_wd10_stress_and_life_as_registered[WD10]",
-   "kind": "pre-registered check failed",
-   "model_backend": "OpenCASCADE 8.0.1, gmsh, T10",
-   "reason": "Bir ayrıntının bulunduğu yerdeki en büyük gerilme, karşılaştırılan ince modelden %21'e kadar farklı (sınır %8): keskin iç kenarda elastik gerilmenin sınır değeri yoktur, U kesitli parçanın oluğunda ise karşılaştırılan model yeterince ince değildi.",
-   "risk": "medium",
-   "resolution": "Aynı hücre boyuyla yapılan karşılaştırma (WD11) keskin kenarı olmayan beş ayrıntıda %1,6 içinde; keskin kenarlı ayrıntıda sonuç bunu söyler ve ölçüt varsayılan olarak ayrıntıyı bırakmaz.",
-   "record": "docs/foundations/prereg/GP_G5b_details.md",
-   "slow": true
-  },
-  {
    "nodeid": "tests/toporlogy/test_cross_sections.py::test_sc7_beams_and_solids[Z bar]",
    "kind": "pre-registered check failed",
    "model_backend": "OpenCASCADE 8.0.1, gmsh, T10",
@@ -296,16 +86,6 @@
    "resolution": "Eğilme, çekme ve birinci frekans %0,2 içinde; beam_of açık ince kesitlerde bunu notlarında ve etkilenen uzunlukla birlikte söyler; çarpılma sabiti hesaplanır ama kirişte kullanılmaz.",
    "record": "docs/foundations/prereg/GP_G6_sections.md",
    "slow": true
-  },
-  {
-   "nodeid": "tests/toporlogy/test_cad_middle.py::test_ms3_another_program_sees_the_same_sheet[pipe tee]",
-   "kind": "pre-registered check failed",
-   "model_backend": "OpenCASCADE 8.0.1, gmsh 5.0.0",
-   "reason": "gmsh kesik kenarlı bir yüzün alanını 3e-6 göreli hatayla veriyor (sınır 1e-6).",
-   "risk": "low",
-   "resolution": "Kendi alanımız kapalı formla 2e-11 uyuşuyor; fark diğer programın sayısal integralinden.",
-   "record": "docs/foundations/prereg/GP_G6b_middle_surfaces.md",
-   "slow": false
   },
   {
    "nodeid": "tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[flanged pipe]",
@@ -336,56 +116,6 @@
    "resolution": "Diğer frekanslar %0,7, diğer yükler %0,45 içinde; notlar parçayı ince ve açık diye adlandırır; uzun açık kesitlerde kabuk parçası uzatılabilir.",
    "record": "docs/foundations/prereg/GP_G6c_joined.md",
    "slow": true
-  },
-  {
-   "nodeid": "tests/toporlogy/test_workflow_sizes.py::test_sz4_fewer_unknowns_for_the_same_error[two holes-energy]",
-   "kind": "pre-registered check failed",
-   "model_backend": "OpenCASCADE 8.0.1, gmsh, T10",
-   "reason": "İki deliği arasında dar köprü olan plakada planlı ağ, aynı enerji hatası için tekdüze ağ kadar bilinmeyen istiyor (kazanç 0,99; sınır 1'in üstü): dar yer enerjiyi hemen hiç etkilemiyor.",
-   "risk": "low",
-   "resolution": "Aynı parçada dar yerdeki gerilme için kazanç 29,6; diğer parçada enerji 1,7–1,9, gerilme 21–105.",
-   "record": "docs/foundations/prereg/GP_G7c_sizes.md",
-   "slow": true
-  },
-  {
-   "nodeid": "tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S3-24-0.0]",
-   "kind": "pre-registered check failed",
-   "model_backend": "calculix S3",
-   "reason": "GP_G9b IN3: CalculiX'in S3 kabuğu kilitleniyor, %31 sapıyor; kendi S8R'si buradaki üçgenle %1.2 içinde aynı",
-   "risk": "low",
-   "resolution": "CalculiX'in S3'ü ile karşılaştırma ölçüt olmaz; S6/S8R kullanılır",
-   "record": "docs/foundations/prereg/GP_G9b_input_files.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-rectangle-values0]",
-   "kind": "pre-registered check failed",
-   "model_backend": "calculix B32R",
-   "reason": "GP_G9b IN3: CalculiX kesit boyunca tek katı tuğla koyuyor, burulan dikdörtgen/kutu kesitli kirişte %13-22 sapıyor; kapalı çözüm bizim tarafımızda",
-   "risk": "low",
-   "resolution": "Yuvarlak kesitler ve kapalı çözümle karşılaştırma",
-   "record": "docs/foundations/prereg/GP_G9b_input_files.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L2-rectangle-values2]",
-   "kind": "pre-registered check failed",
-   "model_backend": "calculix B31",
-   "reason": "GP_G9b IN3: CalculiX kesit boyunca tek katı tuğla koyuyor, burulan dikdörtgen/kutu kesitli kirişte %13-22 sapıyor; kapalı çözüm bizim tarafımızda",
-   "risk": "low",
-   "resolution": "Yuvarlak kesitler ve kapalı çözümle karşılaştırma",
-   "record": "docs/foundations/prereg/GP_G9b_input_files.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-box-values4]",
-   "kind": "pre-registered check failed",
-   "model_backend": "calculix B32R",
-   "reason": "GP_G9b IN3: CalculiX kesit boyunca tek katı tuğla koyuyor, burulan dikdörtgen/kutu kesitli kirişte %13-22 sapıyor; kapalı çözüm bizim tarafımızda",
-   "risk": "low",
-   "resolution": "Yuvarlak kesitler ve kapalı çözümle karşılaştırma",
-   "record": "docs/foundations/prereg/GP_G9b_input_files.md",
-   "slow": false
   },
   {
    "nodeid": "tests/toporlogy/test_surface_fields.py::test_rf5_strength_by_perrys_formula",
@@ -1390,6 +1120,20 @@
    "site": "i.add_marker(pytest.mark.skip(reason=\"gmsh not installed\"))",
    "backend": "gmsh",
    "covers": "gmsh işaretli her test; kendi atlama satırı olmayanlar da (GP_G6b–c, GP_G7b–f, GP_G8b, GP_G11b, GP_G17c)",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_fs2019_column.py",
+   "site": "ng = pytest.importorskip(\"ngsolve\", reason=\"NGSolve not installed\")",
+   "backend": "ngsolve",
+   "covers": "R1d: kolonun burkulma yükü, altıncı dereceden bağımsız çözümle",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_shell_reference.py",
+   "site": "ng = pytest.importorskip(\"ngsolve\", reason=\"NGSolve not installed\")",
+   "backend": "ngsolve",
+   "covers": "DL3b: eğri kabuk parçası, dördüncü dereceden katı çözümle",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

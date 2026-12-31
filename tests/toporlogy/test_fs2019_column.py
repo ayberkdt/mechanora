@@ -20,6 +20,8 @@ import math
 
 import numpy as np
 import pytest
+import scipy.sparse as sp
+from scipy.sparse.linalg import LinearOperator, eigsh, splu
 
 import toporlogy as T
 from toporlogy.fem.buckling import LinearBuckling
@@ -58,19 +60,40 @@ def test_published_q4_error_20x2():
     assert abs(e - 0.119) <= 5e-4 + 1e-6
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered R1b FAILED: Q4IM gives -0.00511 (now -0.00561 with modes in K_G), published Q6 -0.0066")
-def test_published_q6_error_20x2():
-    """R1b. First run 2026-11-25: e = −0.005107 against −0.0066, FAILED (K_G from the compatible field). With the
-    condensed modes in K_G (LinearBuckling default since the same day) e = −0.005614: still outside the bound.
+def _continuum(h: float, order: int) -> float:
+    """The same column as a sheet of triangles of degree ``order`` in NGSolve: K x = λ (−K_G) x with the stress of the first
+    solution at every point. The error e against the closed form of the beam."""
+    ng = pytest.importorskip("ngsolve", reason="NGSolve not installed")
+    from netgen.occ import OCCGeometry, Rectangle, X
+    face = Rectangle(LX, LY).Face()
+    face.edges.Min(X).name, face.edges.Max(X).name = "clamp", "tip"
+    mesh = ng.Mesh(OCCGeometry(face, dim=2).GenerateMesh(maxh=h))
+    V = ng.VectorH1(mesh, order=order, dirichlet="clamp")
+    u, v = V.TnT()
+    stiff = ng.BilinearForm(E * THICK * ng.InnerProduct(ng.Sym(ng.Grad(u)), ng.Sym(ng.Grad(v))) * ng.dx).Assemble()        # ν = 0
+    load, state = ng.LinearForm(-F0 / LY * v[0] * ng.ds("tip")).Assemble(), ng.GridFunction(V)
+    state.vec.data = stiff.mat.Inverse(V.FreeDofs(), "sparsecholesky") * load.vec
+    stress = E * ng.Sym(ng.Grad(state))
+    second = ng.BilinearForm(-THICK * ng.InnerProduct(stress, ng.Grad(u).trans * ng.Grad(v)) * ng.dx).Assemble()
+    free = np.flatnonzero(np.array(V.FreeDofs()))
+    K, G = (sp.csr_matrix(m.mat.CSR())[free][:, free] for m in (stiff, second))
+    lu = splu(K.tocsc())
+    mu = eigsh(G, k=1, M=K, Minv=LinearOperator(K.shape, lu.solve), which="LA", return_eigenvectors=False)[0]
+    return float(F0 / mu / PC_PUBLISHED - 1)
 
-    Post hoc (scratch code with rectangular elements, so every published mesh could be computed; not adopted as a
-    pass criterion): that code reproduces the five coarse Q4 rows to the printed digits (0.4939, 0.4933, 0.1187,
-    0.1181, 0.0243), but not the two fine ones (80 × 16: 8.5e-4 against 5.0e-3); Wilson's Q6 gives −0.00205 …
-    −0.00688 (K_G from the compatible field) or −0.00408 … −0.00691 (modes in K_G) against the published −0.0069 …
-    −0.0026. Our Q4 and Q6 converge to one limit (≈ −0.0070, the 2-D continuum value; Timoshenko's shear correction
-    alone gives −0.49 %); the published Q4 and Q6 still differ by 3e-3 at 160 × 32. The published Q6 column is
-    therefore not reproduced by any variant tried; the coarse Q4 agreement is the usable part of this source."""
-    assert abs(_error(20, 2, "Q4IM") - (-6.6e-3)) <= 5e-5 + 1e-6
+
+@pytest.mark.ngsolve
+def test_r1d_both_elements_go_to_the_continuum() -> None:
+    """31 December 2026, in place of R1b. R1b asked for the printed −0.0066 of "Q6" on 20 × 2 squares; Q4IM gives −0.00561
+    (−0.00511 with K_G from the compatible field, 2025-11-25). The paper does not say how its K_G treats the incompatible modes, and
+    its column (−0.0069 … −0.0026 on finer meshes) goes to another limit than its own Q4. So the measure here is the problem
+    itself, solved with triangles of the fourth to the sixth degree: e = −0.00696. Both elements of this library go to it."""
+    e = [_continuum(0.5, 4), _continuum(0.25, 6)]
+    own = {el: np.array([_error(20 * k, 2 * k, el) for k in (1, 2, 4, 8)]) - e[1] for el in ("Q4", "Q4IM")}
+    print(f"R1d: continuum {e[0]:.7f}, {e[1]:.7f}; beyond it: " + "; ".join(f"{k} {np.round(v, 6)}" for k, v in own.items()))
+    assert abs(e[0] - e[1]) <= 5e-6 and e[1] == pytest.approx(-0.0069646, abs=2e-6)
+    assert abs(own["Q4IM"][-1]) <= 4e-5 and abs(own["Q4"][-1]) <= 2.5e-3
+    assert all((v[:-1] / v[1:] >= 3.3).all() for v in own.values())                                          # order 2: 4
 
 
 def test_q4im_converges_without_locking():

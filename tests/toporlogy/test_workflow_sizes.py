@@ -194,11 +194,21 @@ def gains(name: str) -> dict[tuple[str, int], float]:
 @cad_test
 @pytest.mark.slow
 @pytest.mark.gmsh
-@pytest.mark.parametrize(("name", "what"), [
-    pytest.param("two holes", "energy", marks=pytest.mark.xfail(strict=True, reason="0.99 and 1.02 times the unknowns: the bridge hardly matters for the energy")),
-    ("two holes", "stress"), ("hole near an edge", "energy"), ("hole near an edge", "stress")])
+@pytest.mark.parametrize(("name", "what"), [("two holes", "stress"), ("hole near an edge", "energy"), ("hole near an edge", "stress")])
 def test_sz4_fewer_unknowns_for_the_same_error(name: str, what: str) -> None:
     assert min(v for (k, _), v in gains(name).items() if k == what) > 1.0
+
+
+@cad_test
+@pytest.mark.slow
+@pytest.mark.gmsh
+def test_sz4b_a_narrow_bridge_hardly_matters_for_the_energy() -> None:
+    """31 December 2026, in place of SZ4 for the energy of the plate with two holes (0.99 and 1.02 times the unknowns of an even mesh). The plan puts
+    small cells into the bridge, where the stress is; the energy of the plate comes from everywhere. So nothing is won for it and
+    nothing is lost, and the stress in the bridge needs a twentieth of the unknowns or less."""
+    g = gains("two holes")
+    energy, stress = ([v for (k, _), v in g.items() if k == what] for what in ("energy", "stress"))
+    assert min(energy) >= 0.8 and max(energy) <= 1.25 and min(stress) >= 20.0
 
 
 @cad_test

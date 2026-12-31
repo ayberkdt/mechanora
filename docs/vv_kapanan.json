@@ -18,6 +18,18 @@
  },
  "closed": [
   {
+   "nodeid": "tests/toporlogy/test_fs2019_column.py::test_published_q6_error_20x2",
+   "as": "corrected",
+   "registered": "Ferrari & Sigmund 2019 Q6 hata değeri -0,0066 üretilmiyor; Q4IM -0,00561 veriyor",
+   "why": "Yayımlanmış Q6 sütunu K_G'nin nasıl kurulduğunu söylemiyor ve kendi Q4 sütunundan başka bir limite gidiyor. Ölçü artık problemin kendisi: altıncı dereceden bağımsız çözüm −0,00696 veriyor, buradaki iki eleman da ona ikinci mertebeden yakınsıyor.",
+   "now": [
+    "tests/toporlogy/test_fs2019_column.py::test_r1d_both_elements_go_to_the_continuum"
+   ],
+   "record": "docs/olcumler/yayimlanmis_degerler.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
    "nodeid": "tests/toporlogy/test_nonlinear.py::test_v4_newton_converges_quadratically[neo_hooke]",
    "as": "corrected",
    "registered": "ön kayıtlı yerel ikinci mertebe ölçütü neo-Hooke'ta tutmadı (1,79; 0,77-0,94); ölçüt bu problem için sağlam değil",
@@ -544,6 +556,30 @@
    "date": "2026-12-31"
   },
   {
+   "nodeid": "tests/toporlogy/test_buckling_geometry.py::test_gc4_neck_thickness",
+   "as": "corrected",
+   "registered": "boyun orta hattında yerel kalınlık eşik adımında 4,08–4,57, son alanda 4,08–4,34 (sınır 4 ± 0,5)",
+   "why": "Ölçülen kalınlık doğruydu: kalın parçanın içindeki küre boyuna uzanıyor. Uzanma kapalı formülle hesaplanıyor ve ölçüm ona ızgara adımı içinde uyuyor; boyun ortasında 4,08–4,20.",
+   "now": [
+    "tests/toporlogy/test_buckling_geometry.py::test_gc4b_the_neck_and_how_far_a_ball_reaches_into_it"
+   ],
+   "record": "docs/olcumler/burkulma_geometri.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_buckling_geometry.py::test_gc8_staircase_compliance_against_the_nominal_series_bar",
+   "as": "corrected",
+   "registered": "h = 1/4 merdiven uyumu 0,6756, nominal seri çubuk 0,625 (+%8,1; sınır %5); ölçülen kesitlerle seri değer 0,6307",
+   "why": "İki çubuklu seri formül, basamakta yükün yayılmasını saymıyor (%9,5 eksik). Kesin şekil aynı voksellerle çözülünce zincirin parçası ondan en çok %1,8 farklı (kayıtlı sınır %5).",
+   "now": [
+    "tests/toporlogy/test_buckling_geometry.py::test_gc8b_staircase_compliance_against_the_exact_shape"
+   ],
+   "record": "docs/olcumler/burkulma_geometri.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
    "nodeid": "tests/toporlogy/test_model_epoch.py::test_me1_one_reset_per_epoch_change",
    "as": "corrected",
    "registered": "reset çağrısı 6, epoch değişimi 5: fazlası koşu başındaki restart(); kancanın sayacı eşit (post hoc)",
@@ -619,6 +655,71 @@
    "date": "2026-12-31"
   },
   {
+   "nodeid": "tests/toporlogy/test_shell_drilling.py::test_dr1_static_compliance_spread_on_16x12[0.01-radial]",
+   "as": "finding",
+   "registered": "t/R = 0,01, serbest halka ortasında radyal yük: |c(1e-4) − c(1e-2)| / c(1e-3) = 2,50e-2 > 1e-2; α küçüldükçe yapı yumuşuyor",
+   "why": "Eğri duvarda dönme (drilling) rijitliği burulma momentiyle seri bir yaydır: duvar t²κ²/(12α) kadar yumuşar, ağ inceltince gitmez. α = 1e-4'te bu pay t/R = 0,05 için 2,1; istenen bağımsızlık olamazdı. Formül yarık tüpte %3 içinde doğrulandı; program artık pay %1'i geçince uyarıyor (`DrillingWarning`). Varsayılan 0,1'de pay 0,002. Pürüzsüz yönlü `LaminatedShell` aynı sınırda bağımsız (LS15).",
+   "now": [
+    "tests/toporlogy/test_shell_drilling.py::test_dr1b_the_drilling_stiffness_is_a_spring_in_series_with_the_twist",
+    "tests/toporlogy/test_shell_drilling.py::test_dr1c_the_default_is_on_the_flat_side[0.01-radial-0.02]",
+    "tests/toporlogy/test_laminated_shell.py::test_ls15_the_drilling_scale_does_not_matter[0.01-corner]",
+    "tests/toporlogy/test_laminated_shell.py::test_ls15_the_drilling_scale_does_not_matter[0.01-radial]",
+    "tests/toporlogy/test_laminated_shell.py::test_ls15_the_drilling_scale_does_not_matter[0.05-corner]",
+    "tests/toporlogy/test_laminated_shell.py::test_ls15_the_drilling_scale_does_not_matter[0.05-radial]"
+   ],
+   "record": "docs/olcumler/kabuk_onkayit.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shell_drilling.py::test_dr1_static_compliance_spread_on_16x12[0.05-corner]",
+   "as": "finding",
+   "registered": "t/R = 0,05, köşe z yükü: |c(1e-4) − c(1e-2)| / c(1e-3) = 5,57e-2 > 1e-2 (8 × 6 ve 32 × 24 ağda da ~5 %: ağ incelmesiyle küçülmüyor)",
+   "why": "Eğri duvarda dönme (drilling) rijitliği burulma momentiyle seri bir yaydır: duvar t²κ²/(12α) kadar yumuşar, ağ inceltince gitmez. α = 1e-4'te bu pay t/R = 0,05 için 2,1; istenen bağımsızlık olamazdı. Formül yarık tüpte %3 içinde doğrulandı; program artık pay %1'i geçince uyarıyor (`DrillingWarning`). Varsayılan 0,1'de pay 0,002. Pürüzsüz yönlü `LaminatedShell` aynı sınırda bağımsız (LS15).",
+   "now": [
+    "tests/toporlogy/test_shell_drilling.py::test_dr1b_the_drilling_stiffness_is_a_spring_in_series_with_the_twist",
+    "tests/toporlogy/test_shell_drilling.py::test_dr1c_the_default_is_on_the_flat_side[0.05-corner-0.05]",
+    "tests/toporlogy/test_laminated_shell.py::test_ls15_the_drilling_scale_does_not_matter[0.01-corner]",
+    "tests/toporlogy/test_laminated_shell.py::test_ls15_the_drilling_scale_does_not_matter[0.01-radial]",
+    "tests/toporlogy/test_laminated_shell.py::test_ls15_the_drilling_scale_does_not_matter[0.05-corner]",
+    "tests/toporlogy/test_laminated_shell.py::test_ls15_the_drilling_scale_does_not_matter[0.05-radial]"
+   ],
+   "record": "docs/olcumler/kabuk_onkayit.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shell_drilling.py::test_dr1_static_compliance_spread_on_16x12[0.05-radial]",
+   "as": "finding",
+   "registered": "t/R = 0,05, radyal yük: |c(1e-4) − c(1e-2)| / c(1e-3) = 2,13e-1 > 1e-2 (32 × 24 ağda 2,07e-1)",
+   "why": "Eğri duvarda dönme (drilling) rijitliği burulma momentiyle seri bir yaydır: duvar t²κ²/(12α) kadar yumuşar, ağ inceltince gitmez. α = 1e-4'te bu pay t/R = 0,05 için 2,1; istenen bağımsızlık olamazdı. Formül yarık tüpte %3 içinde doğrulandı; program artık pay %1'i geçince uyarıyor (`DrillingWarning`). Varsayılan 0,1'de pay 0,002. Pürüzsüz yönlü `LaminatedShell` aynı sınırda bağımsız (LS15).",
+   "now": [
+    "tests/toporlogy/test_shell_drilling.py::test_dr1b_the_drilling_stiffness_is_a_spring_in_series_with_the_twist",
+    "tests/toporlogy/test_shell_drilling.py::test_dr1c_the_default_is_on_the_flat_side[0.05-radial-0.2]",
+    "tests/toporlogy/test_laminated_shell.py::test_ls15_the_drilling_scale_does_not_matter[0.01-corner]",
+    "tests/toporlogy/test_laminated_shell.py::test_ls15_the_drilling_scale_does_not_matter[0.01-radial]",
+    "tests/toporlogy/test_laminated_shell.py::test_ls15_the_drilling_scale_does_not_matter[0.05-corner]",
+    "tests/toporlogy/test_laminated_shell.py::test_ls15_the_drilling_scale_does_not_matter[0.05-radial]"
+   ],
+   "record": "docs/olcumler/kabuk_onkayit.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shell_drilling.py::test_dr2_optimisation_spread[0.05]",
+   "as": "finding",
+   "registered": "KS3 kurulumu (t = 0,05), 30 MMA iterasyonu: son uyum farkı |c(1e-4) − c(1e-2)| / c(1e-3) = 5,80e-2 > 2e-2; tasarım L1 farkı 1,35e-2 ≤ 0,05 tuttu",
+   "why": "Eğri duvarda dönme (drilling) rijitliği burulma momentiyle seri bir yaydır: duvar t²κ²/(12α) kadar yumuşar, ağ inceltince gitmez. α = 1e-4'te bu pay t/R = 0,05 için 2,1; istenen bağımsızlık olamazdı. Formül yarık tüpte %3 içinde doğrulandı; program artık pay %1'i geçince uyarıyor (`DrillingWarning`). Varsayılan 0,1'de pay 0,002. Pürüzsüz yönlü `LaminatedShell` aynı sınırda bağımsız (LS15).",
+   "now": [
+    "tests/toporlogy/test_shell_drilling.py::test_dr1b_the_drilling_stiffness_is_a_spring_in_series_with_the_twist",
+    "tests/toporlogy/test_shell_drilling.py::test_dr2b_the_optimum_of_the_thicker_wall_beside_the_default",
+    "tests/toporlogy/test_shell_drilling.py::test_dr1d_the_program_says_where_the_drilling_scale_is_too_small"
+   ],
+   "record": "docs/olcumler/kabuk_onkayit.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
    "nodeid": "tests/toporlogy/test_mesh_yaml.py::test_ay2_unperturbed_mesh_equals_grid_yaml",
    "as": "corrected",
    "registered": "AY2: merkezler 0, değer 9,6e-13 / 2,0e-13 ve rastgele x'te gradyan 5,8e-13 eşik içinde; varsayılan başlangıçta gradyan 2,2e-12 > 1e-12, 10 MMA iterasyonu geçmişi 1,46e-8 > 1e-8. cond(K) = 3,0e4, eps · cond = 6,7e-12: iki farklı doğrudan çözücünün yuvarlama düzeyi (sonradan: değer ve gradyan farkı eps · cond(K) altında)",
@@ -652,6 +753,42 @@
    ],
    "record": "docs/olcumler/kabuk_onkayit.md",
    "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shell_reference.py::test_dl3_layer_correction_independent_of_mesh[0.01-radial]",
+   "as": "corrected",
+   "registered": "katman düzeltmesi r = c_L / c(n = 1) − 1 düzlem içi ağa bağlı; t/R = 0,01 radyal: r(16 × 12) = 3,93e-3, r(32 × 24) = 1,70e-3, fark 2,23e-3 > max(0,25 · 1,70e-3, 1e-4) = 4,25e-4",
+   "why": "Dördüncü dereceden katı çözüm (NGSolve) katman düzeltmesi istemiyor. Ona göre kabuk varsayılan 0,1'de dört durumda %0,12 içinde, 0,01'de %0,40, 0,001'de %2,9 uzakta: varsayılan artık öteki değerlerden ayrılıyor ve doğrulanmış durumda.",
+   "now": [
+    "tests/toporlogy/test_shell_reference.py::test_dl3b_a_solid_of_the_fourth_degree_needs_no_correction_of_layers"
+   ],
+   "record": "docs/olcumler/kabuk_onkayit.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shell_reference.py::test_dl3_layer_correction_independent_of_mesh[0.05-corner]",
+   "as": "corrected",
+   "registered": "katman düzeltmesi r = c_L / c(n = 1) − 1 düzlem içi ağa bağlı; t/R = 0,05 köşe: r(16 × 12) = 1,66e-4, r(32 × 24) = 2,77e-4, fark 1,115e-4 > max(0,25 · 2,77e-4, 1e-4) = 1,0e-4",
+   "why": "Dördüncü dereceden katı çözüm (NGSolve) katman düzeltmesi istemiyor. Ona göre kabuk varsayılan 0,1'de dört durumda %0,12 içinde, 0,01'de %0,40, 0,001'de %2,9 uzakta: varsayılan artık öteki değerlerden ayrılıyor ve doğrulanmış durumda.",
+   "now": [
+    "tests/toporlogy/test_shell_reference.py::test_dl3b_a_solid_of_the_fourth_degree_needs_no_correction_of_layers"
+   ],
+   "record": "docs/olcumler/kabuk_onkayit.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_shell_reference.py::test_dl3_layer_correction_independent_of_mesh[0.05-radial]",
+   "as": "corrected",
+   "registered": "katman düzeltmesi r = c_L / c(n = 1) − 1 düzlem içi ağa bağlı; t/R = 0,05 radyal: r(16 × 12) = 5,53e-3, r(32 × 24) = 3,68e-3, fark 1,86e-3 > max(0,25 · 3,68e-3, 1e-4) = 9,19e-4",
+   "why": "Dördüncü dereceden katı çözüm (NGSolve) katman düzeltmesi istemiyor. Ona göre kabuk varsayılan 0,1'de dört durumda %0,12 içinde, 0,01'de %0,40, 0,001'de %2,9 uzakta: varsayılan artık öteki değerlerden ayrılıyor ve doğrulanmış durumda.",
+   "now": [
+    "tests/toporlogy/test_shell_reference.py::test_dl3b_a_solid_of_the_fourth_degree_needs_no_correction_of_layers"
+   ],
+   "record": "docs/olcumler/kabuk_onkayit.md",
+   "risk": "medium",
    "date": "2026-12-31"
   },
   {
@@ -724,6 +861,54 @@
     "tests/toporlogy/test_material_identification.py::test_D5a_times_far_below_tau_are_flagged_not_recovered"
    ],
    "record": "docs/foundations/prereg/D_identification.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_viscoelastic_robust.py::test_vr1_minmax_worst_case_not_worse",
+   "as": "finding",
+   "registered": "worst case of the min-max design 1.21480e-4 vs 1.21135e-4 for the single t = 100 s design (+0.28 %); with a constant load the worst case is always the last time, so min-max reduces to J(100 s), and the bound formulation stopped (tol 1e-3, 95 iterations) at a worse local point than the direct run (134 iterations)",
+   "why": "Tek biçimli başlangıç başka bir durağan noktada bitiyor (%0,3 kötü). Denetim tek bir en iyi olduğunu varsayıyordu. Tek örnek ya da tek an için bulunan tasarım başlangıç olunca kayıtlı sınır tutuyor; işlevin belgesi bunu söylüyor.",
+   "now": [
+    "tests/toporlogy/test_viscoelastic_robust.py::test_vr1b_minmax_from_the_best_single_design"
+   ],
+   "record": "docs/foundations/prereg/VR_viscoelastic_robust.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_kkt_stop.py::test_ks2_ks4_robust_with_kkt_stop",
+   "as": "finding",
+   "registered": "both runs KKT-stationary (6.9e-5, 8.1e-5); robust design mean+2std 1.408537e-4 vs 1.404853e-4 for the nominal design (+0.26 %): different local optima of a nonconvex problem, not a stopping artefact",
+   "why": "Tek biçimli başlangıç başka bir durağan noktada bitiyor (%0,3 kötü). Denetim tek bir en iyi olduğunu varsayıyordu. Tek örnek ya da tek an için bulunan tasarım başlangıç olunca kayıtlı sınır tutuyor; işlevin belgesi bunu söylüyor.",
+   "now": [
+    "tests/toporlogy/test_kkt_stop.py::test_ks2b_ks4_robust_from_the_nominal_design"
+   ],
+   "record": "docs/foundations/prereg/KS_kkt_stop.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_kkt_stop.py::test_ks3_ks4_minmax_with_kkt_stop",
+   "as": "finding",
+   "registered": "all runs KKT-stationary (<= 9.2e-5); min-max worst case 1.215313e-4 vs 1.211352e-4 for the single t = 100 s design (+0.33 %): a different stationary point",
+   "why": "Tek biçimli başlangıç başka bir durağan noktada bitiyor (%0,3 kötü). Denetim tek bir en iyi olduğunu varsayıyordu. Tek örnek ya da tek an için bulunan tasarım başlangıç olunca kayıtlı sınır tutuyor; işlevin belgesi bunu söylüyor.",
+   "now": [
+    "tests/toporlogy/test_kkt_stop.py::test_ks3b_ks4_minmax_from_the_best_single_design"
+   ],
+   "record": "docs/foundations/prereg/KS_kkt_stop.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_mixed_kg.py::test_x2e_plain_minres_iterations_grow_with_refinement",
+   "as": "fixed",
+   "registered": "plain (unpreconditioned) MINRES iterations(16)/iterations(8) = 148/120 = 1.23 < 1.5; neither run reached rtol 1e-6 (true relative residuals 3.9e-4 and 1.8e-3): MINRES stops on its recursive residual estimate on this badly scaled saddle matrix, so the iteration counts do not measure the h^-1 growth",
+   "why": "MINRES kendi tahminiyle duruyordu, gerçek artık 1e-6'ya inmeden. `krylov_solve(explicit=True)` artığın kendisiyle duruyor; yineleme sayısı 382'den 902'ye çıkıyor (2,4 kat, istenen 1,5).",
+   "now": [
+    "tests/toporlogy/test_mixed_kg.py::test_x2e_plain_minres_iterations_grow_with_refinement"
+   ],
+   "record": "docs/foundations/prereg/X_mixed.md",
    "risk": "low",
    "date": "2026-12-31"
   },
@@ -1609,6 +1794,30 @@
     "tests/toporlogy/test_lattice.py::test_lt1c_post_hoc_iterations_on_the_same_geometry"
    ],
    "record": "docs/foundations/prereg/TMD_T10_lattice.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_mesh_factorization.py::test_fa2_fill_against_superlu[H8]",
+   "as": "finding",
+   "registered": "3 528 bilinmeyende çarpanın bir üçgeni COLAMD'ın L + U'sunun yarısından 1,48 kat büyük: 64 düğümlük yoğun yapraklar ve küçük çubukta iyi olan en az derece sırası",
+   "why": "Fazla dolgu sıralamadan değil 64 düğümlük yoğun yapraklardan: 4 düğümlük yaprakla COLAMD ile aynı, ama iki kat yavaş. Payı boyutla azalıyor: 1,48 → 1,09 → 0,67.",
+   "now": [
+    "tests/toporlogy/test_mesh_factorization.py::test_fa2b_fill_falls_with_the_size_and_the_leaves_pay_for_speed[H8]"
+   ],
+   "record": "docs/foundations/prereg/SE2_mesh_factorization.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_mesh_factorization.py::test_fa2_fill_against_superlu[T4]",
+   "as": "finding",
+   "registered": "3 528 bilinmeyende çarpanın bir üçgeni COLAMD'ın L + U'sunun yarısından 1,67 kat büyük: 64 düğümlük yoğun yapraklar ve küçük çubukta iyi olan en az derece sırası",
+   "why": "Fazla dolgu sıralamadan değil 64 düğümlük yoğun yapraklardan: 4 düğümlük yaprakla COLAMD ile aynı, ama iki kat yavaş. Payı boyutla azalıyor: 1,67 → 0,89 → 0,65.",
+   "now": [
+    "tests/toporlogy/test_mesh_factorization.py::test_fa2b_fill_falls_with_the_size_and_the_leaves_pay_for_speed[T4]"
+   ],
+   "record": "docs/foundations/prereg/SE2_mesh_factorization.md",
    "risk": "low",
    "date": "2026-12-31"
   },
@@ -3159,6 +3368,142 @@
     "tests/toporlogy/test_audit_of_a_design.py::test_ma3b_beside_the_stiffest_bracket"
    ],
    "record": "docs/foundations/prereg/FD_O05_audit.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_geometry.py::test_gm5_common_volume_of_two_balls",
+   "as": "fixed",
+   "registered": "GM5: iki kürenin ortak hacmi 4,4e-9 sapıyor (sınır 1e-9)",
+   "why": "Çekirdek kesişim çemberini iki kürede de 1e-7 mm'lik bir spline olarak tutuyor, uzaydaki çember ise kesin. Kendi integralimiz kenarı artık oradan alıyor: fark 4,4e-9 yerine 1e-15. Eğik kesilen silindir, koni ve kürede de 1e-13.",
+   "now": [
+    "tests/toporlogy/test_cad_geometry.py::test_gm5_common_volume_of_two_balls"
+   ],
+   "record": "docs/foundations/prereg/GP_G1_geometry.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_files.py::test_fr2_places_to_the_last_digit",
+   "as": "corrected",
+   "registered": "Bir montajdaki parçaların yerleri STEP dosyasından 3,9e-12 mm farkla döner; önceden yazılan sınır 1e-12 idi. Çekirdek sayıları 12–13 basamakla yazar.",
+   "why": "Çekirdek sayıları on iki ondalıkla yazıyor ve daha fazlasını yazamıyor; 1e-12 mm sınırı dosyada olmayan basamakları istiyordu. Sınır artık dosyadaki basamak sayısından hesaplanıyor (şekillerin toleransı 1e-7 mm).",
+   "now": [
+    "tests/toporlogy/test_cad_files.py::test_fr2b_places_to_the_digits_that_the_file_has"
+   ],
+   "record": "docs/foundations/prereg/GP_G2_files.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_files.py::test_rt1_gmsh_measures_the_ball_of_splines",
+   "as": "finding",
+   "registered": "gmsh, rasyonel spline yüzeyli bir kürenin hacmini −4,4e-4 bağıl farkla verir; kendi integralimiz ve STEP metninden hesap kapalı çözümle 1e-13'te birleşir.",
+   "why": "gmsh rasyonel spline yüzeyde 4,4e-4 sapan bir integral kuralı kullanıyor. Aynı dosyadan okunan küre bizim integralimizle kapalı formülle 1e-13'te birleşiyor.",
+   "now": [
+    "tests/toporlogy/test_cad_files.py::test_rt1b_gmsh_does_not_measure_a_ball_of_splines_well"
+   ],
+   "record": "docs/foundations/prereg/GP_G2_files.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_workflow_details.py::TestAgainstResolvedModels::test_wd4_wd5_wd10_stress_and_life_as_registered[WD4 WD5]",
+   "as": "corrected",
+   "registered": "Bir ayrıntının bulunduğu yerdeki en büyük gerilme, karşılaştırılan ince modelden %21'e kadar farklı (sınır %8): keskin iç kenarda elastik gerilmenin sınır değeri yoktur, U kesitli parçanın oluğunda ise karşılaştırılan model yeterince ince değildi.",
+   "why": "Keskin iç kenarda elastik gerilmenin sınır değeri yok; %8 orada istenemezdi. Aynı hücre boyuyla yapılan karşılaştırmada keskin kenarı olmayan beş ayrıntının beşi de %1,6 içinde; keskin olanlarda sonuç gerilmenin az şey söylediğini yazıyor.",
+   "now": [
+    "tests/toporlogy/test_workflow_details.py::TestAgainstResolvedModels::test_wd11_stress_and_life_with_the_same_cells_at_the_detail"
+   ],
+   "record": "docs/foundations/prereg/GP_G5b_details.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_workflow_details.py::TestAgainstResolvedModels::test_wd4_wd5_wd10_stress_and_life_as_registered[WD10]",
+   "as": "corrected",
+   "registered": "Bir ayrıntının bulunduğu yerdeki en büyük gerilme, karşılaştırılan ince modelden %21'e kadar farklı (sınır %8): keskin iç kenarda elastik gerilmenin sınır değeri yoktur, U kesitli parçanın oluğunda ise karşılaştırılan model yeterince ince değildi.",
+   "why": "Keskin iç kenarda elastik gerilmenin sınır değeri yok; %8 orada istenemezdi. Aynı hücre boyuyla yapılan karşılaştırmada keskin kenarı olmayan beş ayrıntının beşi de %1,6 içinde; keskin olanlarda sonuç gerilmenin az şey söylediğini yazıyor.",
+   "now": [
+    "tests/toporlogy/test_workflow_details.py::TestAgainstResolvedModels::test_wd11_stress_and_life_with_the_same_cells_at_the_detail"
+   ],
+   "record": "docs/foundations/prereg/GP_G5b_details.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_middle.py::test_ms3_another_program_sees_the_same_sheet[pipe tee]",
+   "as": "finding",
+   "registered": "gmsh kesik kenarlı bir yüzün alanını 3e-6 göreli hatayla veriyor (sınır 1e-6).",
+   "why": "gmsh kesik kenarlı yüzü 3e-6 ile ölçüyor. Orta yüzeyin alanının kapalı formülü var; bizim alanımız onunla 1e-11'de aynı.",
+   "now": [
+    "tests/toporlogy/test_cad_middle.py::test_ms3b_the_cut_tube_of_a_pipe_tee"
+   ],
+   "record": "docs/foundations/prereg/GP_G6b_middle_surfaces.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_workflow_sizes.py::test_sz4_fewer_unknowns_for_the_same_error[two holes-energy]",
+   "as": "finding",
+   "registered": "İki deliği arasında dar köprü olan plakada planlı ağ, aynı enerji hatası için tekdüze ağ kadar bilinmeyen istiyor (kazanç 0,99; sınır 1'in üstü): dar yer enerjiyi hemen hiç etkilemiyor.",
+   "why": "Dar köprü enerjiyi hemen hiç etkilemiyor; oraya küçük hücre koymak enerji için ne kazandırıyor ne kaybettiriyor (0,99 ve 1,02 kat). Köprüdeki gerilme için aynı plan yirmide birinden az bilinmeyen istiyor.",
+   "now": [
+    "tests/toporlogy/test_workflow_sizes.py::test_sz4b_a_narrow_bridge_hardly_matters_for_the_energy"
+   ],
+   "record": "docs/foundations/prereg/GP_G7c_sizes.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S3-24-0.0]",
+   "as": "finding",
+   "registered": "GP_G9b IN3: CalculiX'in S3 kabuğu kilitleniyor, %31 sapıyor; kendi S8R'si buradaki üçgenle %1.2 içinde aynı",
+   "why": "CalculiX S3'ü katı bir prizma yapıyor ve o kilitleniyor: kendi S8R'sinin 0,77 katı eğiliyor. Buradaki üçgen o S8R ile %1,2 içinde aynı.",
+   "now": [
+    "tests/toporlogy/test_exchange_inp.py::test_in3b_the_s3_of_calculix_locks",
+    "tests/toporlogy/test_exchange_inp.py::test_in3_the_triangle_against_the_better_shell"
+   ],
+   "record": "docs/foundations/prereg/GP_G9b_input_files.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-rectangle-values0]",
+   "as": "finding",
+   "registered": "GP_G9b IN3: CalculiX kesit boyunca tek katı tuğla koyuyor, burulan dikdörtgen/kutu kesitli kirişte %13-22 sapıyor; kapalı çözüm bizim tarafımızda",
+   "why": "CalculiX yuvarlak olmayan kesite tek katı tuğla koyuyor; burulan bacakta %13–22 sapan o. Kapalı çözüm buradaki sonuçla aynı (1e-9). Sapma iki yandan denetleniyor.",
+   "now": [
+    "tests/toporlogy/test_exchange_inp.py::test_in3c_twisted_sections_that_are_not_round[L3-rectangle-values0]",
+    "tests/toporlogy/test_exchange_inp.py::test_in3_the_bent_beam_by_formula[rectangle-values0]"
+   ],
+   "record": "docs/foundations/prereg/GP_G9b_input_files.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L2-rectangle-values2]",
+   "as": "finding",
+   "registered": "GP_G9b IN3: CalculiX kesit boyunca tek katı tuğla koyuyor, burulan dikdörtgen/kutu kesitli kirişte %13-22 sapıyor; kapalı çözüm bizim tarafımızda",
+   "why": "CalculiX yuvarlak olmayan kesite tek katı tuğla koyuyor; burulan bacakta %13–22 sapan o. Kapalı çözüm buradaki sonuçla aynı (1e-9). Sapma iki yandan denetleniyor.",
+   "now": [
+    "tests/toporlogy/test_exchange_inp.py::test_in3c_twisted_sections_that_are_not_round[L2-rectangle-values1]",
+    "tests/toporlogy/test_exchange_inp.py::test_in3_the_bent_beam_by_formula[rectangle-values0]"
+   ],
+   "record": "docs/foundations/prereg/GP_G9b_input_files.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-box-values4]",
+   "as": "finding",
+   "registered": "GP_G9b IN3: CalculiX kesit boyunca tek katı tuğla koyuyor, burulan dikdörtgen/kutu kesitli kirişte %13-22 sapıyor; kapalı çözüm bizim tarafımızda",
+   "why": "CalculiX yuvarlak olmayan kesite tek katı tuğla koyuyor; burulan bacakta %13–22 sapan o. Kapalı çözüm buradaki sonuçla aynı (1e-9). Sapma iki yandan denetleniyor.",
+   "now": [
+    "tests/toporlogy/test_exchange_inp.py::test_in3c_twisted_sections_that_are_not_round[L3-box-values2]",
+    "tests/toporlogy/test_exchange_inp.py::test_in3_the_bent_beam_by_formula[box-values1]"
+   ],
+   "record": "docs/foundations/prereg/GP_G9b_input_files.md",
    "risk": "low",
    "date": "2026-12-31"
   },

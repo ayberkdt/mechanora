@@ -304,10 +304,35 @@ LENS = pi * (4 * 3 + 2) * (2 * 3 - 2) ** 2 / 12.0
 
 
 @cad_test
-@pytest.mark.xfail(strict=True, reason="GM5: what two balls have in common is 4.4e-9 off (limit 1e-9); the kernel puts the circle where they meet "
-                                       "as a spline on both of them, right to its tolerance of 1e-7 mm")
 def test_gm5_common_volume_of_two_balls(lens):
+    """Missed by 4.4e-9 until 31 December 2026: the kernel puts the circle where they meet as a spline on both of them, right to its
+    tolerance of 1e-7 mm. The circle in space is exact, and our own integration takes it from there now."""
     assert abs(lens.volume / LENS - 1.0) < 1e-9
+
+
+@cad_test
+@pytest.mark.parametrize("angle", [0.0, 0.1, 0.5, 0.9])
+def test_gm5b_cuts_in_general_positions_against_closed_forms(K, angle):
+    """Circles and ellipses that are no lines of constant u or v on their face: 1e-13, where the fitted splines gave 1e-9."""
+    from toporlogy.cad.model import cad_part, placement
+    from toporlogy.cad.queries import common_part
+    c, s = math.cos(angle), math.sin(angle)
+    M = np.array([[c, 0.0, s], [0.0, 1.0, 0.0], [-s, 0.0, c]])
+    half = cad_part(box(K, 40, 40, 40, (0, 0, 0)), "half")
+
+    def above(shape, foot, turn=1.0):                                    # the part on one side of a plane through ``foot``
+        R = M @ np.diag([1.0, turn, turn])
+        return common_part(cad_part(shape, "part"), half.moved(placement(R, np.asarray(foot) - R @ np.array([20.0, 20.0, 0.0]))))
+    cut = above(rod(K, 2, 10, (0, 0, 0)), (0, 0, 5))
+    assert abs(cut.volume / (20 * pi) - 1) < 1e-13                                                  # a rod cut at an angle
+    assert max(abs(f.area / (20 * pi) - 1) for f in cut.faces if f.kind == "cylinder") < 1e-13
+    assert min(abs(f.area * c / (4 * pi) - 1) for f in cut.faces if f.kind == "plane") < 1e-13
+    cap = above(K.BRepPrimAPI_MakeSphere(3.0).Shape(), M @ np.array([0.0, 0.0, 1.0]))
+    assert abs(cap.volume / (28 * pi / 3) - 1) < 1e-13                                     # a cap of the height 2
+    cone = K.BRepPrimAPI_MakeCone(3.0, 1.0, 6.0).Shape()
+    if angle <= 0.5:                                                                       # two pieces of a cone make it up
+        both = above(cone, (0, 0, 3)).volume + above(cone, (0, 0, 3), -1.0).volume
+        assert abs(both / (26 * pi) - 1) < 1e-13
 
 
 @cad_test
@@ -315,7 +340,7 @@ def test_gm7_the_error_that_is_said_covers_the_true_one(parts, lens):
     for name, (k, p) in parts.items():
         assert abs(p.volume - k.volume) <= p.errors["volume"] + 1e-15 * k.volume and abs(p.area - k.area) <= p.errors["area"] + 1e-15 * k.area, name
         assert p.errors["volume"] < 1e-6 * k.volume and p.errors["area"] < 1e-6 * k.area, name
-    assert 1e-9 < abs(lens.volume / LENS - 1.0) <= lens.errors["volume"] / LENS < 1e-6
+    assert abs(lens.volume / LENS - 1.0) <= lens.errors["volume"] / LENS < 1e-6
 
 
 @cad_test
