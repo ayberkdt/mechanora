@@ -2776,6 +2776,356 @@
    "resolution": "dört sınırla tasarlamanın kazancı bu örnekte 2–3 %; sonuç böyle yazıldı",
    "record": "docs/foundations/prereg/FD_O05_audit.md",
    "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_geometry.py::test_gm5_common_volume_of_two_balls",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1",
+   "reason": "GM5: iki kürenin ortak hacmi 4,4e-9 sapıyor (sınır 1e-9)",
+   "risk": "low",
+   "resolution": "çekirdek kesişim çemberini iki kürede de 1e-7 mm toleranslı bir spline olarak tutuyor; sınır değiştirilmedi",
+   "record": "docs/foundations/prereg/GP_G1_geometry.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_files.py::test_fr2_places_to_the_last_digit",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1, STEP",
+   "reason": "Bir montajdaki parçaların yerleri STEP dosyasından 3,9e-12 mm farkla döner; önceden yazılan sınır 1e-12 idi. Çekirdek sayıları 12–13 basamakla yazar.",
+   "risk": "low",
+   "resolution": "Kapatılmaz: dosyayı yazan çekirdeğin basamak sayısıdır; ölçüler 1e-9 ile sınanır.",
+   "record": "docs/foundations/prereg/GP_G2_files.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_files.py::test_rt1_gmsh_measures_the_ball_of_splines",
+   "kind": "pre-registered check failed",
+   "model_backend": "gmsh 5.0.0",
+   "reason": "gmsh, rasyonel spline yüzeyli bir kürenin hacmini −4,4e-4 bağıl farkla verir; kendi integralimiz ve STEP metninden hesap kapalı çözümle 1e-13'te birleşir.",
+   "risk": "low",
+   "resolution": "Bizim kodda değil: gmsh'ın kullandığı integral (GP_G1'de çekirdekte de ölçüldü).",
+   "record": "docs/foundations/prereg/GP_G2_files.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_workflow_details.py::TestAgainstResolvedModels::test_wd4_wd5_wd10_stress_and_life_as_registered[WD4 WD5]",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1, gmsh, T10",
+   "reason": "Bir ayrıntının bulunduğu yerdeki en büyük gerilme, karşılaştırılan ince modelden %21'e kadar farklı (sınır %8): keskin iç kenarda elastik gerilmenin sınır değeri yoktur, U kesitli parçanın oluğunda ise karşılaştırılan model yeterince ince değildi.",
+   "risk": "medium",
+   "resolution": "Aynı hücre boyuyla yapılan karşılaştırma (WD11) keskin kenarı olmayan beş ayrıntıda %1,6 içinde; keskin kenarlı ayrıntıda sonuç bunu söyler ve ölçüt varsayılan olarak ayrıntıyı bırakmaz.",
+   "record": "docs/foundations/prereg/GP_G5b_details.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_workflow_details.py::TestAgainstResolvedModels::test_wd4_wd5_wd10_stress_and_life_as_registered[WD10]",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1, gmsh, T10",
+   "reason": "Bir ayrıntının bulunduğu yerdeki en büyük gerilme, karşılaştırılan ince modelden %21'e kadar farklı (sınır %8): keskin iç kenarda elastik gerilmenin sınır değeri yoktur, U kesitli parçanın oluğunda ise karşılaştırılan model yeterince ince değildi.",
+   "risk": "medium",
+   "resolution": "Aynı hücre boyuyla yapılan karşılaştırma (WD11) keskin kenarı olmayan beş ayrıntıda %1,6 içinde; keskin kenarlı ayrıntıda sonuç bunu söyler ve ölçüt varsayılan olarak ayrıntıyı bırakmaz.",
+   "record": "docs/foundations/prereg/GP_G5b_details.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cross_sections.py::test_sc7_beams_and_solids[Z bar]",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1, gmsh, T10",
+   "reason": "Z kesitli çubuğun ikinci özfrekansı katı modelden %14 düşük (sınır %1): bu şekil kesiti döndürür, ankastrede çarpılma tutulur ve çerçevenin çarpılma için bir bilinmeyeni yoktur.",
+   "risk": "medium",
+   "resolution": "Eğilme, çekme ve birinci frekans %0,2 içinde; beam_of açık ince kesitlerde bunu notlarında ve etkilenen uzunlukla birlikte söyler; çarpılma sabiti hesaplanır ama kirişte kullanılmaz.",
+   "record": "docs/foundations/prereg/GP_G6_sections.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_middle.py::test_ms3_another_program_sees_the_same_sheet[pipe tee]",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1, gmsh 5.0.0",
+   "reason": "gmsh kesik kenarlı bir yüzün alanını 3e-6 göreli hatayla veriyor (sınır 1e-6).",
+   "risk": "low",
+   "resolution": "Kendi alanımız kapalı formla 2e-11 uyuşuyor; fark diğer programın sayısal integralinden.",
+   "record": "docs/foundations/prereg/GP_G6b_middle_surfaces.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[flanged pipe]",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1, gmsh, T10 ve MITC4",
+   "reason": "Flanşlı boruda eksenel yük altında kabuk katıdan %5,2 yumuşak, ilk frekans %3,2 düşük (sınır %2): cidar flanşın yanında yalnız 3,5 kalınlık boyunca eğiliyor.",
+   "risk": "medium",
+   "resolution": "Yanal yüklerde fark %0,7; birleşim bölgesi düzeltmesi farkı %7,7'den indirdi; idealleştirme göstergesi (G6.4) bu tür yerleri adıyla söyler.",
+   "record": "docs/foundations/prereg/GP_G6b_middle_surfaces.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_workflow_thin.py::test_ms4_shells_against_solids[pocketed panel]",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1, gmsh, T10 ve MITC4",
+   "reason": "Cepli panelin uç duvarına dik kuvvette kabuk %16 yumuşak (sınır %2): duvarın iki ucundaki 2,5 kalınlık yarıçaplı köşeler orta yüzeyde yok.",
+   "risk": "medium",
+   "resolution": "Panelin bütününü eğen yüklerde ve frekanslarda fark %3,6 içinde; not yuvarlak köşeleri adıyla söyler; bölge düzeltmesi farkı %47'den indirdi.",
+   "record": "docs/foundations/prereg/GP_G6b_middle_surfaces.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_workflow_mixed.py::test_js5_mixed_parts_against_solids[I beam]",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1, gmsh, T10",
+   "reason": "Kabuk ve kirişten kurulan I kesitli parçada kesiti döndüren ikinci frekans katıdan %12, yanal çökme %1,35 düşük (sınır %1): kirişin çarpılma için bilinmeyeni yok.",
+   "risk": "medium",
+   "resolution": "Diğer frekanslar %0,7, diğer yükler %0,45 içinde; notlar parçayı ince ve açık diye adlandırır; uzun açık kesitlerde kabuk parçası uzatılabilir.",
+   "record": "docs/foundations/prereg/GP_G6c_joined.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_workflow_sizes.py::test_sz4_fewer_unknowns_for_the_same_error[two holes-energy]",
+   "kind": "pre-registered check failed",
+   "model_backend": "OpenCASCADE 8.0.1, gmsh, T10",
+   "reason": "İki deliği arasında dar köprü olan plakada planlı ağ, aynı enerji hatası için tekdüze ağ kadar bilinmeyen istiyor (kazanç 0,99; sınır 1'in üstü): dar yer enerjiyi hemen hiç etkilemiyor.",
+   "risk": "low",
+   "resolution": "Aynı parçada dar yerdeki gerilme için kazanç 29,6; diğer parçada enerji 1,7–1,9, gerilme 21–105.",
+   "record": "docs/foundations/prereg/GP_G7c_sizes.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S3-24-0.0]",
+   "kind": "pre-registered check failed",
+   "model_backend": "calculix S3",
+   "reason": "GP_G9b IN3: CalculiX'in S3 kabuğu kilitleniyor, %31 sapıyor; kendi S8R'si buradaki üçgenle %1.2 içinde aynı",
+   "risk": "low",
+   "resolution": "CalculiX'in S3'ü ile karşılaştırma ölçüt olmaz; S6/S8R kullanılır",
+   "record": "docs/foundations/prereg/GP_G9b_input_files.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-rectangle-values0]",
+   "kind": "pre-registered check failed",
+   "model_backend": "calculix B32R",
+   "reason": "GP_G9b IN3: CalculiX kesit boyunca tek katı tuğla koyuyor, burulan dikdörtgen/kutu kesitli kirişte %13-22 sapıyor; kapalı çözüm bizim tarafımızda",
+   "risk": "low",
+   "resolution": "Yuvarlak kesitler ve kapalı çözümle karşılaştırma",
+   "record": "docs/foundations/prereg/GP_G9b_input_files.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L2-rectangle-values2]",
+   "kind": "pre-registered check failed",
+   "model_backend": "calculix B31",
+   "reason": "GP_G9b IN3: CalculiX kesit boyunca tek katı tuğla koyuyor, burulan dikdörtgen/kutu kesitli kirişte %13-22 sapıyor; kapalı çözüm bizim tarafımızda",
+   "risk": "low",
+   "resolution": "Yuvarlak kesitler ve kapalı çözümle karşılaştırma",
+   "record": "docs/foundations/prereg/GP_G9b_input_files.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-box-values4]",
+   "kind": "pre-registered check failed",
+   "model_backend": "calculix B32R",
+   "reason": "GP_G9b IN3: CalculiX kesit boyunca tek katı tuğla koyuyor, burulan dikdörtgen/kutu kesitli kirişte %13-22 sapıyor; kapalı çözüm bizim tarafımızda",
+   "risk": "low",
+   "resolution": "Yuvarlak kesitler ve kapalı çözümle karşılaştırma",
+   "record": "docs/foundations/prereg/GP_G9b_input_files.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_bdf.py::test_nb5_missed[beam_modes/broken/beam_modes.dat]",
+   "kind": "pre-registered check failed",
+   "model_backend": "MSC Nastran",
+   "reason": "GP_G9c NB5: beş frekanstan biri (burulma) %26 sapıyor; Nastran CBAR'ın kendi ekseni etrafındaki eylemsizliğini saymıyor, burada sayılıyor",
+   "risk": "low",
+   "resolution": "Öbür dört frekans %1.5 içinde; rapor bu farkı satır olarak söylüyor",
+   "record": "docs/foundations/prereg/GP_G9c_nastran.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_bdf.py::test_nb5_missed[sol_101_elements/mode_solid_shell_bar.bdf]",
+   "kind": "pre-registered check failed",
+   "model_backend": "MSC Nastran",
+   "reason": "GP_G9c NB5: her türden tek hücreli modelde üç frekans %14 sapıyor; orada kütle düğümlere toplanıyor, payı ölçülmedi",
+   "risk": "medium",
+   "resolution": "Toplanmış kütleyle aynı modeli çözüp payı ayırmak",
+   "record": "docs/foundations/prereg/GP_G9c_nastran.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_bdf.py::test_nb5_missed[unit/pload4/cpenta.bdf]",
+   "kind": "pre-registered check failed",
+   "model_backend": "NX Nastran",
+   "reason": "GP_G9c NB5: tek bir CPENTA6 hücresi %5-75 sapıyor; Nastran'ın prizmasında kilitlenmeye karşı ek terimler var, buradakinde yok",
+   "risk": "medium",
+   "resolution": "W6 hücresine uyumsuz kipler eklemek; ikinci dereceden prizma kullanmak",
+   "record": "docs/foundations/prereg/GP_G9c_nastran.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_surface_fields.py::test_rf5_strength_by_perrys_formula",
+   "kind": "pre-registered check failed",
+   "model_backend": "fem.mesh, workflow.surface_fields",
+   "reason": "GP_G12b RF5: rastgele eğriliğin ilk sinüs şekli küçükken Perry formülü dayanımı %8.3 ve %5.3 fazla söylüyor; ilk dört şekille aynı hesap %4 içinde",
+   "risk": "low",
+   "resolution": "Bir çubuğun rastgele eğriliğinde ilk dört şekli kullanmak (test_rf5_strength_with_four_shapes)",
+   "record": "docs/foundations/prereg/GP_G12b_surface_fields.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_motion.py::test_cm4_against_new_meshes[bracket-rib]",
+   "kind": "pre-registered check failed",
+   "model_backend": "workflow.cad_motion, gmsh",
+   "reason": "GP_G11b CM4: destek parçasında kaburga boyutunun etkisi milimetrede %1.8; beş ağın saçılması bu eğimin %6'sı, frekansta %20'si, karşılaştırma bu yüzden tutmuyor",
+   "risk": "low",
+   "resolution": "Daha geniş aralıkta dokuz ağ ve üçüncü derece eğri (kayıtta ölçüldü, sınır içinde)",
+   "record": "docs/foundations/prereg/GP_G11b_derivatives_by_dimensions.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_dual_surface.py::test_ds1_second_order[axes0]",
+   "kind": "pre-registered check failed",
+   "model_backend": "post.dual_surface",
+   "reason": "GP_G10a DS1: kürede en büyük uzaklığın mertebesi 1.885 (istenen 1.9); hücre 0.05'te uzaklık 6.7e-4",
+   "risk": "low",
+   "resolution": "Yok: ölçülen değer kayıtta; elipsoitte 1.94",
+   "record": "docs/foundations/prereg/GP_G10a_dual_surface.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_dual_surface.py::test_ds4_no_quadrilateral_looks_inwards[0.5]",
+   "kind": "pre-registered check failed",
+   "model_backend": "post.dual_surface",
+   "reason": "GP_G10a DS4: 38 788 dörtgenin 3'ü alanın eğimine ters bakıyor (istenen 0); yüzeyler kapalı",
+   "risk": "low",
+   "resolution": "Ters dörtgenin çevresinde hücreyi bölmek",
+   "record": "docs/foundations/prereg/GP_G10a_dual_surface.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_dual_surface.py::test_ds4_no_quadrilateral_looks_inwards[0.25]",
+   "kind": "pre-registered check failed",
+   "model_backend": "post.dual_surface",
+   "reason": "GP_G10a DS4: 149 028 dörtgenin 1'i alanın eğimine ters bakıyor (istenen 0); yüzeyler kapalı",
+   "risk": "low",
+   "resolution": "Ters dörtgenin çevresinde hücreyi bölmek",
+   "record": "docs/foundations/prereg/GP_G10a_dual_surface.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_dual_surface.py::test_ds5_fewer_faces_of_the_stool",
+   "kind": "pre-registered check failed",
+   "model_backend": "post.dual_surface",
+   "reason": "GP_G10a DS5: taburenin 0.6 mm duvarları çeyrek voksellik hücre istiyor; yüz sayısı üçgenlerin yarısı (istenen 2.5 kat az)",
+   "risk": "low",
+   "resolution": "Hücre boyutunun duvar kalınlığına göre değişmesi",
+   "record": "docs/foundations/prereg/GP_G10a_dual_surface.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_patches.py::test_sp3_patches_converge[ring]",
+   "kind": "pre-registered check failed",
+   "model_backend": "cad.patches",
+   "reason": "GP_G10b SP3: halkada en büyük uzaklığın mertebesi 1.63 (istenen 1.8)",
+   "risk": "low",
+   "resolution": "Üçlü ve beşli köşelerin yanında başka yama; mertebe orada düşüyor",
+   "record": "docs/foundations/prereg/GP_G10b_smooth_surfaces.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cad_patches.py::test_sp3_patches_converge[ellipsoid]",
+   "kind": "pre-registered check failed",
+   "model_backend": "cad.patches",
+   "reason": "GP_G10b SP3: elipsoitte en büyük uzaklığın mertebesi 1.54 (istenen 1.8)",
+   "risk": "low",
+   "resolution": "Üçlü ve beşli köşelerin yanında başka yama; mertebe orada düşüyor",
+   "record": "docs/foundations/prereg/GP_G10b_smooth_surfaces.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_makeable.py::test_mk5_the_nominal_one_breaks_often",
+   "kind": "pre-registered check failed",
+   "model_backend": "workflow.part_study, workflow.tolerances",
+   "reason": "GP_G12c MK5: anma ölçülü en iyi parça sınırının %98'ini kullanıyor; toleranslı 48 parçanın 6'sı (%12.5) sınırı aşıyor, beklenen en az %20'ydi. Paylı tasarımda aşan yok",
+   "risk": "low",
+   "resolution": "Yok: beklenti en iyinin tam sınırda olduğunu varsayıyordu; kayıtta açıklandı",
+   "record": "docs/foundations/prereg/GP_G12c_makeable.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_rebuild.py::test_rb6_other_programs_take_it[stool]",
+   "kind": "pre-registered check failed",
+   "model_backend": "cad.reconstruct, FreeCAD",
+   "reason": "GP_G10c RB6: FreeCAD taburenin hacmini bizimkinden 2.1e-6 farklı buluyor (sınır 1e-6). FreeCAD çekirdeğin düz integral kuralını kullanıyor; aynı dosyada çekirdeğin uyarlamalı kuralı bizimle 1.4e-11 düzeyinde aynı",
+   "risk": "low",
+   "resolution": "Yok: fark, karşılaştırılan programın integral kuralından geliyor",
+   "record": "docs/foundations/prereg/GP_G10c_solid_of_patches.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[cantilever]",
+   "kind": "pre-registered check failed",
+   "model_backend": "workflow.rebuild, workflow.reshape",
+   "reason": "GP_G10d MJ2: konsol, alanının üçgenlerinden %4.3 daha rijit (iki yönde %4 kayıtlı). Üçgenler kiriş olarak hacim ve rijitlik kaybeder; 2 mm yamalara göre fark %-0.4",
+   "risk": "medium",
+   "resolution": "Yok: yama boyu ile en ince kesitin oranı sonucu belirliyor; kayıtta ve sayfa 12'de yazılı",
+   "record": "docs/foundations/prereg/GP_G10d_judged_by_mechanics.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[bracket]",
+   "kind": "pre-registered check failed",
+   "model_backend": "workflow.rebuild, workflow.reshape",
+   "reason": "GP_G10d MJ2: braket 3 mm yamalarla 2 mm yamalara göre %22, alanın üçgenlerine göre %50 yumuşak (sınır %2 ve %4). Yük 3 mm et kalınlıklı bir halkadan geçiyor, yamalar halkanın çevresindeki malzemenin kenarını yuvarlıyor; bu yük durumu cıvata deliklerini parça boyunca tutar, tasarım bunun için yapılmadı (doğru mesnetle MJ7)",
+   "risk": "medium",
+   "resolution": "Yok: yama boyu ile en ince kesitin oranı sonucu belirliyor; kayıtta ve sayfa 12'de yazılı",
+   "record": "docs/foundations/prereg/GP_G10d_judged_by_mechanics.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[stool]",
+   "kind": "pre-registered check failed",
+   "model_backend": "workflow.rebuild, workflow.reshape",
+   "reason": "GP_G10d MJ2: tabure, alanının üçgenlerinden %4.4 daha rijit (iki yönde %4 kayıtlı); 2 mm yamalara göre fark %-0.2",
+   "risk": "medium",
+   "resolution": "Yok: yama boyu ile en ince kesitin oranı sonucu belirliyor; kayıtta ve sayfa 12'de yazılı",
+   "record": "docs/foundations/prereg/GP_G10d_judged_by_mechanics.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_part_study.py::test_ps9_the_derivatives_promise_little_more[E]",
+   "kind": "pre-registered check failed",
+   "model_backend": "workflow.part_study",
+   "reason": "GP_G11c PS9: E probleminde on turun sonunda türevler hâlâ %1.1 hafifleme öneriyor (sınır %1)",
+   "risk": "low",
+   "resolution": "Daha çok tur; kayıtta tur sayısı on olarak yazılı",
+   "record": "docs/foundations/prereg/GP_G11c_parts_by_dimensions.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_geometry_demonstrators.py::test_gd3_target[d3_bolted_assembly-C11]",
+   "kind": "pre-registered check failed",
+   "model_backend": "examples/geometry_program/demos",
+   "reason": "GP_G17 C11: cıvatalar yalnız sıkılmışken CalculiX ile en büyük yer değiştirme farkı %6,5 (sınır %3); somun altındaki delik kenarında 19 068 düğümün dördünde 3,2 µm. Çekme altında %0,4. Fark hücre küçüldükçe azalıyor",
+   "risk": "medium",
+   "resolution": "Yok: hedef koşudan önce yazıldı; kayıtta ve sayfa 18'de açıklandı",
+   "record": "docs/foundations/prereg/GP_G17_demonstrators.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_geometry_demonstrators.py::test_gd5_the_search_went_the_same_way[d1_satellite_bracket]",
+   "kind": "pre-registered check failed",
+   "model_backend": "examples/geometry_program/demos",
+   "reason": "GP_G17 GD5: braketin araması testin sürecinde 8 yerine 7 turda bitiyor, türevlerin sonunda hâlâ vaat ettiği kütle 3,4e-4 yerine 1,1e-4 (sınır %5). Bulunan parça aynı: aramadan çıkan öteki sayılar sınırın içinde",
+   "risk": "low",
+   "resolution": "Yok: son basamaktaki fark başka bir ağ veriyor, tur sayısı ona bağlı; parçanın sayıları ayrı testte tutuluyor",
+   "record": "docs/foundations/prereg/GP_G17_demonstrators.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_faster_geometry.py::test_tp5_measured_from_outside",
+   "kind": "pre-registered check failed",
+   "model_backend": "execution.part_times",
+   "reason": "GP_G15a TP5: en kısa iki parçada (8 ve 9 s) işlemci süresi saatin 0,82 ve 0,84'ü; sınır 0,85. Öteki 22 parçada 0,88–0,99",
+   "risk": "low",
+   "resolution": "Yok: kısa parçalarda başlangıçtaki disk beklemesi ağır basıyor",
+   "record": "docs/foundations/prereg/GP_G15a_times.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -3393,6 +3743,223 @@
    "site": "needs_gmsh = [pytest.mark.gmsh, pytest.mark.skipif(importlib.util.find_spec(\"gmsh\") is None, reason=\"gmsh not installed\")]",
    "backend": "gmsh",
    "covers": "taramadaki iki parçanın (r1_cantilever, r2_mbb) ikinci dereceden dörtyüzlülerle yeniden hesabı",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/_cad_samples.py",
+   "site": "needs_cad = pytest.mark.skipif(importlib.util.find_spec(\"OCP\") is None, reason=\"cadquery-ocp-novtk not installed (extra cad)\")",
+   "backend": "OpenCASCADE (extra cad)",
+   "covers": "kesin geometri: topoloji, ölçüler, sorgular, üçgenler",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/_cad_samples.py",
+   "site": "needs_freecad = pytest.mark.skipif(_freecad() is None, reason=\"no FreeCAD (its FreeCADCmd in the path or in TOPORLOGY_FREECADCMD)\")",
+   "backend": "FreeCAD",
+   "covers": "FreeCAD belgelerinin açılması, parametreleri, yüz adları, alışverişi ve çalışma tezgâhı",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_cad_files.py",
+   "site": "@pytest.mark.skipif(importlib.util.find_spec(\"gmsh\") is None, reason=\"gmsh not installed\")",
+   "backend": "gmsh",
+   "covers": "yazdığımız dosyaların gmsh tarafından okunması ve ölçülmesi",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_cad_healing.py",
+   "site": "@pytest.mark.skipif(importlib.util.find_spec(\"gmsh\") is None, reason=\"gmsh not installed\")",
+   "backend": "gmsh",
+   "covers": "onarılan ve sadeleştirilen parçaların gmsh ile okunması ve ağa bölünmesi",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_freecad_workbench.py",
+   "site": "pytest.mark.skipif(_window() is None, reason=\"no FreeCAD with a window, or no Xvfb (xvfb-run)\")]",
+   "backend": "FreeCAD",
+   "covers": "çalışma tezgâhı: gerçek FreeCAD penceresinde çalışma kurma, çözme, durdurma, sonuç gösterme; belgeden çalışmayı FreeCAD olmadan okuma",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_freecad_workbench.py",
+   "site": "@pytest.mark.skipif(shutil.which(\"ccx\") is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX",
+   "covers": "tezgâhta kurulan çalışmanın bağımsız çözücüyle hesabı",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_mesh_report.py",
+   "site": "gmsh = pytest.importorskip(\"gmsh\")",
+   "backend": "gmsh",
+   "covers": "QR4: gmsh'in en küçük determinantı ile sertifikanın karşılaştırılması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_mesh_report.py",
+   "site": "vtk = pytest.importorskip(\"vtk\")",
+   "backend": "vtk",
+   "covers": "QR4: Verdict'in nitelik ölçüleriyle karşılaştırma",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_mixed_cells.py",
+   "site": "gmsh = pytest.importorskip(\"gmsh\")",
+   "backend": "gmsh",
+   "covers": "MC2 ve MC9: gmsh'in şekil işlevleri ve ağ dosyaları",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_mixed_cells.py",
+   "site": "pytest.importorskip(\"ngsolve\")",
+   "backend": "ngsolve",
+   "covers": "MC5: aynı ağlarda NGSolve enerjisi",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_mixed_cells.py",
+   "site": "vtk = pytest.importorskip(\"vtk\")",
+   "backend": "vtk",
+   "covers": "MC9: VTK'nin .vtu dosyalarını okuması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/_ccx_files.py",
+   "site": "pytest.skip(\"CalculiX (ccx) not installed\")",
+   "backend": "calculix",
+   "covers": "GP_G9b IN2, IN3: aynı dosyanın CalculiX çözümü",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_exchange_inp.py",
+   "site": "pytest.skip(\"no foreign input files: TOPORLOGY_CCX_TESTS and TOPORLOGY_FREECAD_INP are not set\")",
+   "backend": "foreign files",
+   "covers": "GP_G9b IN7: CalculiX ve FreeCAD'in 387 dosyası; klasörler TOPORLOGY_CCX_TESTS ve TOPORLOGY_FREECAD_INP ile verilir",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/_nastran_files.py",
+   "site": "pytest.skip(\"no files of Nastran: TOPORLOGY_NASTRAN_MODELS is not set\")",
+   "backend": "foreign files",
+   "covers": "GP_G9c NB3–NB6: pyNastran'ın 83 dosyası ve MSC/NX sonuçları",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/_nastran_files.py",
+   "site": "op2 = pytest.importorskip(\"pyNastran.op2.op2\")",
+   "backend": "pyNastran",
+   "covers": "GP_G9c NB4, NB5: MSC/NX sonuç dosyalarının okunması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_exchange_bdf.py",
+   "site": "bdf = pytest.importorskip(\"pyNastran.bdf.bdf\")",
+   "backend": "pyNastran",
+   "covers": "GP_G9c NB3: bağımsız okuyucu ve yazıcı",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_exchange_fields.py",
+   "site": "xdmf = pytest.importorskip(\"vtkmodules.vtkIOXdmf2\")",
+   "backend": "vtk",
+   "covers": "GP_G9d FL1, FL2: VTK'nin .xdmf dosyalarını okuması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_exchange_fields.py",
+   "site": "io = pytest.importorskip(\"vtkmodules.vtkIOXML\")",
+   "backend": "vtk",
+   "covers": "GP_G9d FL1, FL2: VTK'nin .vtu dosyalarını okuması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_exchange_fields.py",
+   "site": "pytest.importorskip(\"h5py\")",
+   "backend": "h5py",
+   "covers": "GP_G9d FL1, FL3: HDF5 ile yazılan .xdmf",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_exchange_fields.py",
+   "site": "h5py = pytest.importorskip(\"h5py\")",
+   "backend": "h5py",
+   "covers": "GP_G9d FL3: HDF5 dosyasındaki birimler",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_exchange_fields.py",
+   "site": "meshio = pytest.importorskip(\"meshio\")",
+   "backend": "meshio",
+   "covers": "GP_G9d FL1: meshio'nun .xdmf okuması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_exchange_fields.py",
+   "site": "size = pytest.importorskip(\"vtkmodules.vtkFiltersVerdict\")",
+   "backend": "vtk",
+   "covers": "GP_G9d FL2: VTK'nin hücre hacimleri",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_result_store.py",
+   "site": "h5py = pytest.importorskip(\"h5py\")",
+   "backend": "h5py",
+   "covers": "GP_G13a: sonuç deposu HDF5 ister",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_result_store.py",
+   "site": "xdmf = pytest.importorskip(\"vtkmodules.vtkIOXdmf2\")",
+   "backend": "vtk",
+   "covers": "GP_G13a RS3: dizinin VTK ile okunması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_result_store.py",
+   "site": "pytest.importorskip(\"gmsh\")",
+   "backend": "gmsh",
+   "covers": "GP_G13a RS5: CAD parçasının ağı",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_result_store.py",
+   "site": "@pytest.mark.skipif(sys.platform != \"linux\", reason=\"the limit of the memory is that of Linux\")",
+   "backend": "linux",
+   "covers": "GP_G13a RS2: bellek sınırı Linux'un setrlimit çağrısıyla konur",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_result_store.py",
+   "site": "@pytest.mark.skipif(sys.platform == \"win32\", reason=\"kills a process by a signal\")",
+   "backend": "posix",
+   "covers": "GP_G13a RS4: süreç sinyalle öldürülür",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/_cad_samples.py",
+   "site": "meshed_by_gmsh = [pytest.mark.gmsh, pytest.mark.skipif(importlib.util.find_spec(\"gmsh\") is None, reason=\"gmsh not installed\")]",
+   "backend": "gmsh",
+   "covers": "GP_G11b, GP_G14b: CAD parçasının ağıyla çalışan dosyalar",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/_cad_samples.py",
+   "site": "pytest.importorskip(p, reason=f\"{p} not installed\")",
+   "backend": "gmsh / ngsolve / OCP",
+   "covers": "geometri programının ağ kuran ve başka programla karşılaştıran testleri (GP_G7f, GP_G10c–d, GP_G11c, GP_G12a, GP_G15b, GP_G17a–d)",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_geometry_demonstrators.py",
+   "site": "pytest.skip(f\"the drawings need FreeCAD: {e}\")",
+   "backend": "freecad",
+   "covers": "GP_G17: gösterimlerin çizimleri FreeCAD ister",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/_cad_samples.py",
+   "site": "i.add_marker(pytest.mark.skip(reason=\"gmsh not installed\"))",
+   "backend": "gmsh",
+   "covers": "gmsh işaretli her test; kendi atlama satırı olmayanlar da (GP_G6b–c, GP_G7b–f, GP_G8b, GP_G11b, GP_G17c)",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

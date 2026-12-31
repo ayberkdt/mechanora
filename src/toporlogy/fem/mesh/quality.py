@@ -2,7 +2,8 @@
 
 Quality is *sampled*: at the reference nodes and a quadrature rule of degree 2k (k = element degree). With
 ``J = ∂x/∂ξ`` and ``A`` the Jacobian of the map from the reference cell to the ideal regular cell (identity for Q4, Q9,
-H8; equilateral triangle / regular tetrahedron of unit edges for T3, T6 / T4, T10), ``S = J A⁻¹`` and d the dimension:
+H8; equilateral triangle / regular tetrahedron of unit edges for T3, T6 / T4, T10; prism and pyramid with all edges
+equal), ``S = J A⁻¹`` and d the dimension:
 
 * mean ratio ``q = d · sgn(det S) |det S|^{2/d} / ‖S‖_F²``: 1 for the ideal cell, → 0 for a sliver, negative if the
   cell is inverted at that sample;
@@ -16,16 +17,21 @@ q, SJ and κ are invariant under ``x → c R x + t``. No universal acceptance th
 the threshold from the caller.
 
 The *certificate* is separate. detJ is a polynomial of degree m = d(k − 1) in the barycentric coordinates
-(simplices) or n per variable (Q4: 1, Q9: 3, H8: 2); its Bernstein coefficients follow exactly from its values on the
-degree-m lattice and their minimum is a lower bound of detJ over the whole cell. ``certified`` means that bound is
-positive (relative to s_e, above ``DETJ_TOL``): then detJ > 0 everywhere in the cell, not just at the samples. A cell
-whose samples are positive but whose bound is not is *uncertain* (an inversion between sample points is possible).
+(simplices) or n per variable (Q4: 1, Q9: 3, H8: 2, H20 and H27: 5), on prisms the product of both, on pyramids a
+polynomial in the coordinates of the cube that is collapsed to the tip. Its Bernstein coefficients follow exactly from
+its values at as many places and their minimum is a lower bound of detJ over the whole cell. Cells whose bound is not
+positive are cut into parts, twice at most, which brings the bound closer (:func:`determinant_bound`). ``certified``
+means that bound is positive (relative to s_e, above ``DETJ_TOL``): then detJ > 0 everywhere in the cell, not just at
+the samples. A cell whose samples are positive but whose bound is not is *uncertain* (an inversion between sample points
+is possible).
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
-from itertools import product
-from math import comb, factorial
+from functools import cache, cached_property
+from itertools import combinations, product
+from math import comb, factorial, prod
+from typing import Any
 
 import numpy as np
 
@@ -34,13 +40,16 @@ from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.quadrature import rule
 from toporlogy.fem.mesh.reference import ReferenceElement, get
 
-__all__ = ["CellQuality", "cell_quality", "quality_from_nodes", "sampled_detj", "flag_cells", "ideal_jacobian"]
+__all__ = ["CellQuality", "cell_quality", "determinant_bound", "flag_cells", "ideal_jacobian", "quality_from_nodes",
+           "sampled_detj"]
 
 _S3 = np.sqrt(3.0)
 _IDEAL = {
     "quad": np.eye(2), "hex": np.eye(3),
     "tri": np.array([[1.0, 0.5], [0.0, _S3 / 2]]),
     "tet": np.array([[1.0, 0.5, 0.5], [0.0, _S3 / 2, _S3 / 6], [0.0, 0.0, np.sqrt(2.0 / 3.0)]]),
+    "wedge": np.array([[1.0, 0.5, 0.0], [0.0, _S3 / 2, 0.0], [0.0, 0.0, 0.5]]),
+    "pyramid": np.diag([1.0, 1.0, np.sqrt(2.0)]),
 }
 
 
@@ -52,7 +61,11 @@ def ideal_jacobian(ref: ReferenceElement) -> np.ndarray:
 
 
 def _samples(ref: ReferenceElement) -> np.ndarray:
-    return np.vstack([ref.nodes, rule(ref.cell, 2 * ref.degree).points])
+    P = ref.nodes
+    if ref.cell == "pyramid":                              # at the tip J depends on the way there: along the four edges
+        near = 1e-9 * np.array([[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1]], float) + [0.0, 0.0, 1.0]
+        P = np.vstack([np.delete(P, 4, axis=0), near])
+    return np.vstack([P, rule(ref.cell, 2 * ref.degree).points])
 
 
 def _jacobians(ref: ReferenceElement, X: np.ndarray, xi: np.ndarray) -> np.ndarray:
@@ -110,37 +123,118 @@ def _edge_ratio(ref: ReferenceElement, X: np.ndarray) -> np.ndarray:
 
 
 # ---------------------------------------------------------------------------------------- Bernstein lower bound
-def _bernstein_lattice(ref: ReferenceElement) -> tuple[np.ndarray, np.ndarray]:
-    """(reference points of the lattice (nl, dim), Bernstein basis matrix (nl, nl)) for the polynomial degree of
-    detJ on this element."""
-    d = ref.dim
-    if ref.kind == "P":
-        m = d * (ref.degree - 1)
-        if m == 0:
-            return np.full((1, d), 1.0 / (d + 1)), np.ones((1, 1))
-        alphas = [a for a in product(range(m + 1), repeat=d + 1) if sum(a) == m]
-        lam = np.array(alphas, float) / m
-        B = np.empty((len(alphas), len(alphas)))
-        for j, a in enumerate(alphas):
-            coef = factorial(m) / np.prod([factorial(i) for i in a])
-            B[:, j] = coef * np.prod(lam ** np.array(a), axis=1)
-        return lam[:, 1:], B
-    n = {1: 1, 2: 3}[ref.degree] if d == 2 else 2
-    t = np.linspace(0.0, 1.0, n + 1)
-    idx = list(product(range(n + 1), repeat=d))
-    pts = np.array([[t[i] for i in ix] for ix in idx])
-    B = np.empty((len(idx), len(idx)))
-    for j, ix in enumerate(idx):
-        B[:, j] = np.prod([comb(n, i) * pts[:, k] ** i * (1 - pts[:, k]) ** (n - i) for k, i in enumerate(ix)], axis=0)
-    return 2.0 * pts - 1.0, B
+def _multinomial(a: Any) -> float:
+    return float(factorial(int(sum(a))) / prod(factorial(int(i)) for i in a))
 
 
-def _bernstein_bound(ref: ReferenceElement, X: np.ndarray) -> np.ndarray:
-    """(ne,) min Bernstein coefficient of detJ (a lower bound of detJ over the cell)."""
-    xi, B = _bernstein_lattice(ref)
-    det = np.linalg.det(_jacobians(ref, X, xi))                       # (ne, nl)
-    coef = np.linalg.solve(B[None], det[:, :, None])[..., 0]
-    return coef.min(axis=1)
+@dataclass(frozen=True)
+class _Bernstein:
+    """Polynomials on a simplex (``simplex`` corners, degree m; 0 corners: none) times intervals [0, 1] (degrees n)."""
+
+    simplex: int
+    m: int
+    n: tuple[int, ...]
+
+    @cached_property
+    def _exponents(self) -> np.ndarray:
+        return np.array([a for a in product(range(self.m + 1), repeat=self.simplex) if sum(a) == self.m])
+
+    @cached_property
+    def places(self) -> np.ndarray:
+        """As many places as functions, inside: (places, simplex + len(n))."""
+        lam = (self._exponents + 1.0) / (self.m + self.simplex) if self.simplex else np.zeros((1, 0))
+        ts = [(np.arange(n + 1) + 0.5) / (n + 1) for n in self.n]
+        T = np.stack([g.ravel() for g in np.meshgrid(*ts, indexing="ij")], axis=1) if ts else np.zeros((1, 0))
+        return np.concatenate([np.repeat(lam, len(T), axis=0), np.tile(T, (len(lam), 1))], axis=1)
+
+    def at(self, P: np.ndarray) -> np.ndarray:
+        """(places, functions)."""
+        out = np.ones((len(P), 1))
+        if self.simplex:
+            L = P[:, :self.simplex]
+            out = np.stack([_multinomial(a) * np.prod(L ** a, axis=1) for a in self._exponents], axis=1)
+        for k, n in enumerate(self.n):
+            t = P[:, self.simplex + k]
+            line = np.stack([comb(n, i) * t ** i * (1 - t) ** (n - i) for i in range(n + 1)], axis=1)
+            out = (out[:, :, None] * line[:, None, :]).reshape(len(P), -1)
+        return out
+
+    @cached_property
+    def inverse(self) -> np.ndarray:
+        return np.asarray(np.linalg.inv(self.at(self.places)))
+
+    @cached_property
+    def halves(self) -> np.ndarray:
+        """(parts, functions, functions): the coefficients on the 2^d parts of the cell from those on the whole."""
+        corners = np.eye(self.simplex)
+        mid = {(a, b): 0.5 * (corners[a] + corners[b]) for a, b in combinations(range(self.simplex), 2)}
+        if self.simplex == 0:
+            parts = [np.zeros((0, 0))]
+        elif self.simplex == 3:
+            parts = [np.array(v) for v in ((corners[0], mid[0, 1], mid[0, 2]), (mid[0, 1], corners[1], mid[1, 2]),
+                                           (mid[0, 2], mid[1, 2], corners[2]), (mid[0, 1], mid[1, 2], mid[0, 2]))]
+        else:
+            parts = [np.array(v) for v in (
+                (corners[0], mid[0, 1], mid[0, 2], mid[0, 3]), (mid[0, 1], corners[1], mid[1, 2], mid[1, 3]),
+                (mid[0, 2], mid[1, 2], corners[2], mid[2, 3]), (mid[0, 3], mid[1, 3], mid[2, 3], corners[3]),
+                *((mid[0, 1], mid[2, 3], *pair) for pair in ((mid[0, 2], mid[1, 2]), (mid[1, 2], mid[1, 3]),
+                                                             (mid[1, 3], mid[0, 3]), (mid[0, 3], mid[0, 2]))))]
+        out, P = [], self.places
+        for V in parts:
+            for k in product((0.0, 0.5), repeat=len(self.n)):
+                T = 0.5 * P[:, self.simplex:] + np.array(k)
+                out.append(self.inverse @ self.at(np.concatenate([P[:, :self.simplex] @ V, T], axis=1)))
+        return np.array(out)
+
+
+@cache
+def _det_space(cell: str, degree: int) -> _Bernstein:
+    """The polynomials that hold detJ of an element."""
+    r = degree
+    if cell in ("tri", "tet"):
+        d = 2 if cell == "tri" else 3
+        return _Bernstein(d + 1, d * (r - 1), ())
+    if cell == "wedge":
+        return _Bernstein(3, 3 * r - 2, (3 * r - 1,))
+    n: dict[str, tuple[tuple[int, ...], tuple[int, ...]]] = {
+        "quad": ((1, 1), (3, 3)), "hex": ((2, 2, 2), (5, 5, 5)), "pyramid": ((2, 2, 0), (5, 5, 3))}
+    return _Bernstein(0, 0, n[cell][r - 1])
+
+
+def _det_coefficients(ref: ReferenceElement, X: np.ndarray) -> np.ndarray:
+    """(cells, functions) Bernstein coefficients of detJ."""
+    b = _det_space(ref.cell, ref.degree)
+    P = b.places
+    if ref.cell in ("tri", "tet"):
+        xi = P[:, 1:]
+    elif ref.cell == "wedge":
+        xi = np.column_stack([P[:, 1:3], 2 * P[:, 3] - 1])
+    elif ref.cell == "pyramid":
+        xi = np.column_stack([(2 * P[:, 0] - 1) * (1 - P[:, 2]), (2 * P[:, 1] - 1) * (1 - P[:, 2]), P[:, 2]])
+    else:
+        xi = 2 * P - 1
+    return np.asarray(np.linalg.det(_jacobians(ref, X, xi)) @ b.inverse.T)
+
+
+def determinant_bound(ref: ReferenceElement, X: np.ndarray, levels: int = 0) -> np.ndarray:
+    """(cells,) a lower bound of detJ over each cell: the smallest Bernstein coefficient. Where it is not positive the
+    cell is cut into 2^d parts, whose coefficients lie closer to the values, up to ``levels`` times."""
+    c = _det_coefficients(ref, np.asarray(X, float))
+    low = c.min(axis=1)
+    if levels and c.shape[1] > 1:
+        H = _det_space(ref.cell, ref.degree).halves
+        for i in np.flatnonzero(low <= 0.0).tolist():
+            parts, sure = c[i][None], np.inf
+            for _ in range(levels):
+                parts = np.einsum("pab,cb->cpa", H, parts).reshape(-1, c.shape[1])
+                least = parts.min(axis=1)
+                done = least > 0.0
+                sure = min(sure, float(least[done].min(initial=np.inf)))
+                parts = parts[~done]
+                if not len(parts):
+                    break
+            low[i] = min(sure, float(parts.min(initial=np.inf)))
+    return np.asarray(low)
 
 
 def quality_from_nodes(ref: ReferenceElement, X: np.ndarray) -> CellQuality:
@@ -160,7 +254,7 @@ def quality_from_nodes(ref: ReferenceElement, X: np.ndarray) -> CellQuality:
         kappa = np.where(sv[..., -1] > 0, sv[..., 0] / np.where(sv[..., -1] > 0, sv[..., -1], 1.0), np.inf)
     scale = element_scale(ref, X)
     dj = np.linalg.det(J)
-    bound = _bernstein_bound(ref, X) / scale
+    bound = determinant_bound(ref, X, levels=2) / scale
     return CellQuality(ref.name, q.min(axis=1), sj.min(axis=1), kappa.max(axis=1), _edge_ratio(ref, X),
                        dj.min(axis=1) / scale, bound, bound > DETJ_TOL)
 

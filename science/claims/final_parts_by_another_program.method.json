@@ -1,0 +1,147 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.final_parts_by_another_program",
+ "summary": "u, f, F_crit, F(delta), TL of the STEP file alone",
+ "implementations": [
+  {
+   "symbol": "toporlogy.workflow.reshape.corrected"
+  },
+  {
+   "symbol": "toporlogy.workflow.reshape.mechanics_of"
+  },
+  {
+   "symbol": "toporlogy.workflow.reshape.mechanics_of_field"
+  },
+  {
+   "symbol": "toporlogy.cad.freecad.find_freecad"
+  },
+  {
+   "symbol": "toporlogy.cad.freecad.open_freecad"
+  },
+  {
+   "symbol": "toporlogy.cad.freecad.read_by_freecad"
+  },
+  {
+   "symbol": "toporlogy.cad.freecad.write_freecad"
+  },
+  {
+   "symbol": "toporlogy.execution.second_opinion.SecondOpinion.solve"
+  },
+  {
+   "symbol": "toporlogy.execution.second_opinion.SecondOpinion.as_mesh"
+  },
+  {
+   "symbol": "toporlogy.execution.second_opinion.SecondOpinion.displacement"
+  },
+  {
+   "symbol": "toporlogy.execution.second_opinion.SecondOpinion.von_mises"
+  },
+  {
+   "symbol": "toporlogy.execution.second_opinion.SecondOpinion.frequencies"
+  },
+  {
+   "symbol": "toporlogy.execution.second_opinion.SecondOpinion.buckling"
+  },
+  {
+   "symbol": "toporlogy.workflow.part_study.PartStudy.model_of"
+  },
+  {
+   "symbol": "toporlogy.workflow.part_study.PartStudy.cells_of_interest"
+  },
+  {
+   "symbol": "toporlogy.workflow.part_study.PartStudy.peak"
+  },
+  {
+   "symbol": "toporlogy.workflow.part_study.PartStudy.judge"
+  },
+  {
+   "symbol": "toporlogy.workflow.part_study.PartStudy.step"
+  },
+  {
+   "symbol": "toporlogy.workflow.part_study.PartStudy.promise"
+  },
+  {
+   "symbol": "toporlogy.workflow.part_study.PartStudy.slopes"
+  },
+  {
+   "symbol": "toporlogy.workflow.part_study.PartStudy.run"
+  },
+  {
+   "symbol": "toporlogy.workflow.mixed.MixedPart.fix"
+  },
+  {
+   "symbol": "toporlogy.workflow.mixed.MixedPart.push"
+  },
+  {
+   "symbol": "toporlogy.workflow.mixed.MixedPart.accelerate"
+  },
+  {
+   "symbol": "toporlogy.workflow.mixed.MixedPart.solve"
+  },
+  {
+   "symbol": "toporlogy.workflow.mixed.MixedPart.modes"
+  },
+  {
+   "symbol": "toporlogy.workflow.mixed.MixedPart.buckling"
+  },
+  {
+   "symbol": "toporlogy.workflow.reshape.Mechanics.summary"
+  },
+  {
+   "symbol": "toporlogy.cad.freecad.FreeCadDesign.make"
+  },
+  {
+   "symbol": "toporlogy.cad.freecad.FreeCadDocument.assembly"
+  },
+  {
+   "symbol": "toporlogy.cad.freecad.FreeCadDocument.parameter"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.kernel_of_opencascade",
+   "kind": "intended_use",
+   "description": "OpenCASCADE's kernel is installed, and its surfaces are those of the file within its tolerance. Otherwise: Without it no exact geometry is read; the rest of the library works.",
+   "checker": null
+  },
+  {
+   "id": "A.linear_elastic",
+   "kind": "analytic",
+   "description": "The material is linear elastic. Otherwise: Above its yield stress a metal flows: the displacements get larger, and the largest stress smaller, than the linear solution says.",
+   "checker": null
+  },
+  {
+   "id": "A.perfect_shape",
+   "kind": "analytic",
+   "description": "The part has exactly the shape of the drawing, and the loads act exactly where the file puts them. Otherwise: Thin parts that are a little crooked move further and carry less than the first buckling load.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: the five demonstrators D1, D4, D5, D7 and D8 at their full size. Not shown: None of the parts was built or measured. The other programs share the idealizations: rigid screws, held edges, a load that keeps its direction, plane strain for the sound."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.final_parts_by_another_program#main",
+   "proposition": "Five optimizations that begin and end with a CAD document (bracket, stiffened panel, sandwich, printed arm, spring clip) have a final part whose displacements, frequencies, buckling load, force and sound another program finds again on its own mesh of the CAD file.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_geometry_demonstrators.py::test_gd3_target[d1_satellite_bracket-A10]",
+      "test_geometry_demonstrators.py::test_gd3_target[d1_satellite_bracket-A11]",
+      "test_geometry_demonstrators.py::test_gd3_target[d4_stiffened_panel-P10]",
+      "test_geometry_demonstrators.py::test_gd3_target[d4_stiffened_panel-P11]",
+      "test_geometry_demonstrators.py::test_gd3_target[d5_quiet_sandwich-Q9]",
+      "test_geometry_demonstrators.py::test_gd3_target[d7_topology-T8]",
+      "test_geometry_demonstrators.py::test_gd3_target[d7_topology-T9]",
+      "test_geometry_demonstrators.py::test_gd3_target[d8_robust_clip-R9]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

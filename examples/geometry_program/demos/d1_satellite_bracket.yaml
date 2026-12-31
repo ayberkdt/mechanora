@@ -1,0 +1,35 @@
+# Targets frozen before the first run of the full size; two sizes changed after it (docs/foundations/prereg/GP_G17_demonstrators.md). Units: mm, N, s, t (1e3 kg).
+title: "D1. Satellite equipment bracket: a FreeCAD document, its features, stress and stiffness, lighter, back to FreeCAD, CalculiX"
+part:
+  aluminium: {E: 68.9e3, nu: 0.33, rho: 2.7e-9, yield: 276.0}      # 6061-T6
+  equipment: {mass: 3.5e-3, arm: 45.0, level: 43.0}      # t; mm before the wall and above the ground
+  acceleration: 25.0                                     # g, one axis after the other
+  gravity: 9810.0
+  factor: 1.5                                            # yield over stress, away from the holes
+  compliance: 420.0                                      # N mm, all three cases together
+  frequency: 120.0                                       # Hz, with the equipment as a rigid body
+  bounds: {base_t: [2.5, 9], wall_t: [2.5, 9], corner: [4, 9], rib_t: [2.5, 9], rib_x: [40, 74], rib_z: [40, 66]}
+sizes:
+  full: {cells: 6.0, finer: 0.6, halvings: 6, rounds: 10, inner: 6, check: 3.0, netgen: 3.0}
+  reduced: {cells: 9.0, finer: 0.8, halvings: 3, rounds: 8, inner: 4, check: 7.0, netgen: 3.0}
+targets:
+  - {id: A1, what: "volume of the document as drawn against the sum of its pieces by hand", value: volume, against: volume by hand, within: 1.0e-6, reason: "the drawing arrives"}
+  - {id: A2, what: "volume after STEP out of FreeCAD's shape and back", value: volume from STEP, against: volume, within: 1.0e-7, reason: "exchange"}
+  - {id: A3, what: "through holes that were recognized", value: holes, against: 8.0, within: 0.0, reason: "four bolts, four screws"}
+  - {id: A4, what: "ribs that were recognized", value: ribs, lower: 1.0, reason: "one is drawn"}
+  - {id: A5, what: "mass of the final part over that of the first one with all three thicknesses raised by one factor until it keeps the limits", value: mass ratio, upper: 0.92, reason: "what somebody would do by hand; the first part itself breaks the limit of stiffness"}
+  - {id: A6, what: "largest stress away from holes, times the factor, over the yield stress, on a finer mesh", value: stress used, upper: 1.02, reason: "two per cent for the change of mesh"}
+  - {id: A7, what: "compliance of the three cases over the limit, on a finer mesh", value: compliance used, upper: 1.01, reason: "as A6"}
+  - {id: A8, what: "first frequency with the equipment over the required one", value: frequency margin, lower: 1.0, reason: "what the part has to have"}
+  - {id: A9, what: "volume of the document that FreeCAD saved with the final dimensions over that of the part that was judged", value: saved volume, against: final volume, within: 1.0e-6, reason: "the design returns to where it came from"}
+  - {id: A10, what: "displacements in CalculiX on a mesh that Netgen made of the final STEP file: largest one against ours", value: calculix displacement, against: our displacement, within: 0.02, reason: "another mesher and another solver"}
+  - {id: A11, what: "natural frequency of the bare part in CalculiX on that mesh against ours", value: calculix frequency, against: bare frequency, within: 0.01, reason: "as A10"}
+  - {id: A12, what: "stresses of the cells that CalculiX prints against ours on the same mesh: largest difference over the largest stress", value: stress of the cells apart, upper: 1.0e-3, reason: "the same cells"}
+  - {id: A13, what: "von Mises stress along the round corner between base and wall, mean of 24 places: CalculiX's displacements on Netgen's mesh against ours", value: calculix stress, against: our stress there, within: 0.04, reason: "stresses converge more slowly than displacements"}
+assumed:
+  - "The equipment is a rigid body that pushes on four screws like a plate on springs; the bolts to the panel hold their holes completely."
+  - "Static loads of 25 g one after the other instead of a launch spectrum; no margin policy of an agency is claimed."
+  - "Stress within one and a half cells of the holes is not judged: bolts are not modelled."
+open:
+  - "Random vibration and fatigue, bearing stress in the holes, preload, thermal expansion against the panel."
+  - "The part was not built or shaken."

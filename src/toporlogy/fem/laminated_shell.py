@@ -31,6 +31,12 @@ element locks. In a flat one x_d = c_r x_r + c_s x_s, and there
 e_ss, e₂ from the strains at the middles of the edges and e_rs from the centre. That is the idea of the MITC4+ element
 of Ko, Lee and Bathe (2017), derived here again. Flat elements are the same with ``"bilinear"``, the control.
 
+``membrane="enhanced"`` adds to this the four strains E_ξξ = ξ α₁, E_ηη = η α₂, 2 E_ξη = ξ α₃ + η α₄ with amplitudes
+that are eliminated in the element (Simo and Rifai 1990: components at the middle of the element, times J₀/J, so that
+they do nothing under a constant stress). A wall that is bent in its own plane then needs one element over its height
+instead of many. The strains at the middle of an element do not change; there are no derivatives with respect to the
+sections.
+
 **Directors.** ``"smooth"``: the normals that the mesh brings (:class:`~toporlogy.fem.shell.ShellMesh`), otherwise the
 mean of the corner normals of the elements around a node, weighted with their corner angles; elements that meet at
 more than ``crease`` degrees keep normals of their own, so an edge stays an edge. ``"facet"``: the normal of every
@@ -56,8 +62,8 @@ field, which is taken out again with the slopes of the slopes; what the gradient
 the element is added with the distribution F(z). On meshes with distorted cells the strains at the centres are only
 first order accurate, and so is this stress.
 
-Not here: large rotations, stress stiffness of moments, warping of thick sections beyond the first-order theory, a
-better in-plane bending than that of the bilinear element. Checks: ``docs/foundations/prereg/SD1_laminated_shell.md``.
+Not here: large rotations, stress stiffness of moments, warping of thick sections beyond the first-order theory. Checks:
+``docs/foundations/prereg/SD1_laminated_shell.md``.
 """
 from __future__ import annotations
 
@@ -82,7 +88,7 @@ from toporlogy.solvers.ordering import MeshOrder
 __all__ = ["SHEARS", "MEMBRANES", "DIRECTORS", "corner_directors", "LaminatedShell"]
 
 SHEARS = ("mitc", "one_point", "full")
-MEMBRANES = ("mitc", "bilinear")
+MEMBRANES = ("mitc", "bilinear", "enhanced")
 DIRECTORS = ("smooth", "facet")
 _C = np.array([[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]])
 _G = 1.0 / np.sqrt(3.0)
@@ -171,6 +177,7 @@ class _ShellSolve(torch.autograd.Function):
         return (torch.from_numpy(dE), torch.from_numpy(dC * ctx.E[:, None, None]), torch.from_numpy(lam), None)
 
 
+@cite("simo_rifai_1990", note="strains with amplitudes of their own: membrane='enhanced'")
 @cite("bathe_dvorkin_1985", note="shear strains tied at the middles of the edges; the element is derived here, the "
                                  "paper was not read in this session")
 class LaminatedShell:
@@ -213,11 +220,17 @@ class LaminatedShell:
                 raise ValueError(f"directors must be ({mesh.ne}, 4, 3), got {self.directors.shape}")
         a = np.asarray(axis, float)
         self.axis, self.crease = np.broadcast_to(a, (mesh.ne, 3)), float(crease)
-        self._assumed = self._membrane_modes() if membrane == "mitc" else None
+        self._assumed = self._membrane_modes() if membrane != "bilinear" else None
         pts = [self._point(xi, eta) for xi, eta in _GAUSS]
         self.dA = np.stack([p["J"] for p in pts], axis=1)                              # (ne, 4), Gauss weights 1
         self.area = self.dA.sum(axis=1)
         kn.check_jacobian(self._signed_areas(pts), self.area, what=" of the shell")
+        beside = np.array([s.offset for s in self.sections])[self.section_of]
+        for p in pts if beside.any() else ():                    # the spin of the middle of the laminate, u + offset φ
+            lean = 0.5 * (np.cross(p["dd"][:, 0], p["R"][:, 1]) - np.cross(p["dd"][:, 1], p["R"][:, 0]))
+            for i in range(4):
+                p["drill"][:, 6 * i + 3:6 * i + 6] += beside[:, None] * (np.cross(
+                    self.directors[:, i], p["drill"][:, 6 * i:6 * i + 3]) + p["N"][i] * lean)
         self.B = np.stack([self._strain_matrix(p) for p in pts], axis=1)               # (ne, 4, 8, 24)
         self.Bd = np.stack([p["drill"] for p in pts], axis=1)                          # (ne, 4, 24)
         self._pts = pts
@@ -226,6 +239,7 @@ class LaminatedShell:
         if fx.size and (fx.min() < 0 or fx.max() >= self.ndof):
             raise ValueError(f"fixed DOF index out of range [0, {self.ndof})")
         self.fixed, self.free = fx, np.setdiff1d(np.arange(self.ndof), fx)
+        self._more = self._enhanced(pts) if membrane == "enhanced" else None
         self.matrices = np.stack([s.matrix for s in self.sections])
         self.C = self.matrices[self.section_of]                                        # (ne, 8, 8)
         self.KE = self.element_stiffness(self.C)
@@ -310,6 +324,20 @@ class LaminatedShell:
         ed = (cr * e1 + cs * e2 - cr ** 2 * r - cs ** 2 * s - 2.0 * cr * cs * rs) / (1.0 - cr ** 2 - cs ** 2)
         return r - ed, e1, s - ed, e2, rs, ed
 
+    def _enhanced(self, pts: Sequence[dict[str, np.ndarray]]) -> np.ndarray:
+        """(ne, 4, 8, 4): the strains of ``membrane="enhanced"`` at the points."""
+        middle = self._point(0.0, 0.0)
+        a1, a2, b1, b2 = (middle["inv"][:, i, j] for i in (0, 1) for j in (0, 1))
+        G = np.zeros((self.mesh.ne, len(pts), 8, 4))
+        for q, p in enumerate(pts):
+            xi, eta = p["xi"]
+            E = np.array([[xi, 0, 0, 0], [0, eta, 0, 0], [0, 0, 0.5 * xi, 0.5 * eta]])                      # 11, 22, 12
+            rows = ((a1 ** 2, a2 ** 2, 2.0 * a1 * a2), (b1 ** 2, b2 ** 2, 2.0 * b1 * b2),
+                    (2.0 * a1 * b1, 2.0 * a2 * b2, 2.0 * (a1 * b2 + a2 * b1)))
+            T = np.stack([np.stack(r, axis=1) for r in rows], axis=1)
+            G[:, q, :3] = (middle["J"] / p["J"])[:, None, None] * (T @ E)
+        return G
+
     def _strain_matrix(self, p: dict[str, np.ndarray]) -> np.ndarray:
         """(ne, 8, 24) at a point of :meth:`_point`."""
         g, dd = p["g"], p["dd"]
@@ -347,6 +375,9 @@ class LaminatedShell:
     def element_stiffness(self, C: np.ndarray) -> np.ndarray:
         """(ne, 24, 24) for sections C (ne, 8, 8), the drilling term included."""
         K = kn.btcb(self.B, C, self.dA)
+        if self._more is not None:
+            side = kn.btcb(self._more, C, self.dA, left=self.B)
+            K = K - side @ np.linalg.solve(kn.btcb(self._more, C, self.dA), side.transpose(0, 2, 1))
         K += kn.btcb(self.Bd[:, :, None, :], (self.drill * C[:, 2, 2])[:, None, None], self.dA)
         return K
 
@@ -399,6 +430,8 @@ class LaminatedShell:
     def solve(self, E: Any, F: Any, C: Any = None) -> torch.Tensor:
         """Displacements (6 nn,) or (6 nn, k) for the element factors ``E`` (ne,) or one number, the loads ``F`` and
         optionally sections ``C`` (ne, 8, 8) instead of those of the object; differentiable in all three."""
+        if self._more is not None and any(isinstance(v, torch.Tensor) and v.requires_grad for v in (E, C)):
+            raise ValueError("membrane='enhanced' has no derivatives with respect to factors and sections")
         Et = torch.as_tensor(E, dtype=torch.float64)
         Et = Et.expand(self.mesh.ne) if Et.ndim == 0 else Et
         Ct = torch.from_numpy(self.C) if C is None else torch.as_tensor(C, dtype=torch.float64)
@@ -695,6 +728,8 @@ class LaminatedShell:
     def stiffness_form(self, C: torch.Tensor, phi: Any) -> torch.Tensor:
         """φᵀ K(C) φ (k,) of the shapes ``phi`` (6 nn, k) for sections ``C`` (ne, 8, 8), differentiable in C. With the
         two forms below it gives the derivatives of eigenvalues: those of the Rayleigh quotient of a fixed mode."""
+        if self._more is not None:
+            raise ValueError("membrane='enhanced' has no derivatives with respect to the sections")
         p = self._shape_values(phi)
         s = np.einsum("eqij,ejk->eqik", self.B, p)
         W = np.einsum("eqik,eqjk,eq->ekij", s, s, self.dA)

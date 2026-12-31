@@ -1,0 +1,628 @@
+{
+ "name": "d2_composite_wing",
+ "title": "D2. A composite half wing: skin and box from CAD, shells and a beam, plies, vibration, flutter, thinner plies, back to CAD",
+ "reduced": false,
+ "digest": "0ce761bb0082d2c5",
+ "made with": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.17.1"
+ },
+ "targets": [
+  {
+   "id": "W1",
+   "what": "volume of the document as drawn against the section by hand times the span",
+   "reason": "the drawing arrives",
+   "value": 418879.9999999999,
+   "unit": "mm3",
+   "beside": 418879.99999999994,
+   "by": "closed form",
+   "off": -1.1102230246251565e-16,
+   "limit": "within 1e-09",
+   "verdict": "PASS"
+  },
+  {
+   "id": "W2",
+   "what": "walls that were found: skin before, over and behind the box, lower skin, two spars",
+   "reason": "as drawn",
+   "value": 6.0,
+   "unit": "",
+   "beside": 6.0,
+   "by": "closed form",
+   "off": 0.0,
+   "limit": "within 0",
+   "verdict": "PASS"
+  },
+  {
+   "id": "W3",
+   "what": "area of the middle surfaces against that by hand",
+   "reason": "walls end in the middle of the others",
+   "value": 599800.0,
+   "unit": "mm2",
+   "beside": 599800.0000000001,
+   "by": "closed form",
+   "off": -2.220446049250313e-16,
+   "limit": "within 1e-09",
+   "verdict": "PASS"
+  },
+  {
+   "id": "W4",
+   "what": "in metal: first three frequencies of the shells against solids in NGSolve, hexahedra on the corners of the STEP file, largest difference",
+   "reason": "the walls are 2000 times as long as thick",
+   "value": 0.010012170976094747,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.03",
+   "verdict": "PASS"
+  },
+  {
+   "id": "W5",
+   "what": "in metal: first bending frequency of the beam against the shells",
+   "reason": "a beam does not know that the skin behind the box lags",
+   "value": 2.137422415179729,
+   "unit": "Hz",
+   "beside": 2.1654827885444132,
+   "by": "this library",
+   "off": -0.01295802188460038,
+   "limit": "within 0.05",
+   "verdict": "PASS"
+  },
+  {
+   "id": "W6",
+   "what": "first bending frequency with plies against a beam with the moduli of the laminates by hand",
+   "reason": "as W5",
+   "value": 2.8762664321450924,
+   "unit": "Hz",
+   "beside": 2.8210207797125175,
+   "by": "closed form",
+   "off": 0.019583568058014977,
+   "limit": "within 0.06",
+   "verdict": "PASS"
+  },
+  {
+   "id": "W7",
+   "what": "lowest critical speed of the final wing on a finer mesh, with finer air and its own middle surfaces, over the required one",
+   "reason": "two lattices differ by 2 percent (FD_E03)",
+   "value": 1.004734356835609,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at least 0.97",
+   "verdict": "PASS"
+  },
+  {
+   "id": "W8",
+   "what": "deflection of the tip of the final wing over the one allowed",
+   "reason": "as W7",
+   "value": 0.9703932757847423,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1.03",
+   "verdict": "PASS"
+  },
+  {
+   "id": "W9",
+   "what": "mass of the final wing over that of even plies thickened by one factor until they keep all limits, the scan of many motions included",
+   "reason": "what somebody would do by hand",
+   "value": 0.8787992194859559,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.9",
+   "verdict": "PASS"
+  },
+  {
+   "id": "W10",
+   "what": "flutter speed of the wing thickened by hand, by a V-g scan: our doublets against those of PanelAero on the same panels",
+   "reason": "another program for the air",
+   "value": 56.11465757062301,
+   "unit": "m/s",
+   "beside": 56.22112062353796,
+   "by": "another program",
+   "off": -0.0018936487166066884,
+   "limit": "within 0.02",
+   "verdict": "PASS"
+  },
+  {
+   "id": "W11",
+   "what": "walls of the final document against the plies, largest error of a thickness",
+   "reason": "mm; the CAD model is what is built",
+   "value": 2.4868995751603507e-14,
+   "unit": "mm",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1e-06",
+   "verdict": "PASS"
+  },
+  {
+   "id": "W12",
+   "what": "volume of the document that FreeCAD saved with the final walls over that by hand",
+   "reason": "the design returns to where it came from",
+   "value": 317183.296335864,
+   "unit": "mm3",
+   "beside": 317183.2963358642,
+   "by": "closed form",
+   "off": -5.551115123125783e-16,
+   "limit": "within 1e-09",
+   "verdict": "PASS"
+  },
+  {
+   "id": "W13",
+   "what": "lowest speed at which any of many motions of the final wing flutters, by a V-g scan with finer air, over the required one",
+   "reason": "the design looks at the lowest motions only, and the skin between and behind the spars has motions of its own",
+   "value": 1.0444835878918748,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at least 0.97",
+   "verdict": "PASS"
+  }
+ ],
+ "values": {
+  "volume": {
+   "value": 418879.9999999999,
+   "unit": "mm3",
+   "by": "this library",
+   "stage": "the document, drawn by FreeCAD",
+   "error": null
+  },
+  "volume by hand": {
+   "value": 418879.99999999994,
+   "unit": "mm3",
+   "by": "closed form",
+   "stage": "the document, drawn by FreeCAD",
+   "error": null
+  },
+  "walls": {
+   "value": 6.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "skin and spars",
+   "error": null
+  },
+  "middle area": {
+   "value": 599800.0,
+   "unit": "mm2",
+   "by": "this library",
+   "stage": "skin and spars",
+   "error": null
+  },
+  "middle area by hand": {
+   "value": 599800.0000000001,
+   "unit": "mm2",
+   "by": "closed form",
+   "stage": "skin and spars",
+   "error": null
+  },
+  "shell bending": {
+   "value": 2.1654827885444132,
+   "unit": "Hz",
+   "by": "this library",
+   "stage": "shells and a beam in metal",
+   "error": null
+  },
+  "beam bending": {
+   "value": 2.137422415179729,
+   "unit": "Hz",
+   "by": "this library",
+   "stage": "shells and a beam in metal",
+   "error": null
+  },
+  "unknowns of the others": {
+   "value": 44496.0,
+   "unit": "",
+   "by": "another program",
+   "stage": "shells and a beam in metal",
+   "error": null
+  },
+  "metal apart": {
+   "value": 0.010012170976094747,
+   "unit": "",
+   "by": "another program",
+   "stage": "shells and a beam in metal",
+   "error": null
+  },
+  "ply bending": {
+   "value": 2.8762664321450924,
+   "unit": "Hz",
+   "by": "this library",
+   "stage": "plies, vibration, air",
+   "error": null
+  },
+  "ply bending by hand": {
+   "value": 2.8210207797125175,
+   "unit": "Hz",
+   "by": "closed form",
+   "stage": "plies, vibration, air",
+   "error": null
+  },
+  "first speed": {
+   "value": 60.29644163451999,
+   "unit": "m/s",
+   "by": "this library",
+   "stage": "plies, vibration, air",
+   "error": null
+  },
+  "first mass": {
+   "value": 659.1801999999968,
+   "unit": "g",
+   "by": "this library",
+   "stage": "plies, vibration, air",
+   "error": null
+  },
+  "first tip": {
+   "value": 0.1833792325510307,
+   "unit": "m",
+   "by": "this library",
+   "stage": "plies, vibration, air",
+   "error": null
+  },
+  "factor by hand": {
+   "value": 0.8640625,
+   "unit": "",
+   "by": "this library",
+   "stage": "thicker by one factor, as by hand",
+   "error": null
+  },
+  "mass by hand": {
+   "value": 569.5728915624974,
+   "unit": "g",
+   "by": "this library",
+   "stage": "thicker by one factor, as by hand",
+   "error": null
+  },
+  "speed by hand": {
+   "value": 55.7485313753612,
+   "unit": "m/s",
+   "by": "this library",
+   "stage": "thicker by one factor, as by hand",
+   "error": null
+  },
+  "lowest flutter of many motions by hand": {
+   "value": 56.73011719008641,
+   "unit": "m/s",
+   "by": "this library",
+   "stage": "thicker by one factor, as by hand",
+   "error": null
+  },
+  "designs that were looked at": {
+   "value": 53.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "the thinnest plies that keep the speed",
+   "error": null
+  },
+  "turns": {
+   "value": 2.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "the thinnest plies that keep the speed",
+   "error": null
+  },
+  "feasible": {
+   "value": 1.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "the thinnest plies that keep the speed",
+   "error": null
+  },
+  "mass": {
+   "value": 500.54021254548167,
+   "unit": "g",
+   "by": "this library",
+   "stage": "the thinnest plies that keep the speed",
+   "error": null
+  },
+  "mass ratio": {
+   "value": 0.8787992194859559,
+   "unit": "",
+   "by": "this library",
+   "stage": "the thinnest plies that keep the speed",
+   "error": null
+  },
+  "saved volume": {
+   "value": 317183.296335864,
+   "unit": "mm3",
+   "by": "another program",
+   "stage": "back in FreeCAD, and analysed again from there",
+   "error": null
+  },
+  "final volume by hand": {
+   "value": 317183.2963358642,
+   "unit": "mm3",
+   "by": "closed form",
+   "stage": "back in FreeCAD, and analysed again from there",
+   "error": null
+  },
+  "thickness off": {
+   "value": 2.4868995751603507e-14,
+   "unit": "mm",
+   "by": "this library",
+   "stage": "back in FreeCAD, and analysed again from there",
+   "error": null
+  },
+  "final speed": {
+   "value": 55.2603896259585,
+   "unit": "m/s",
+   "by": "this library",
+   "stage": "back in FreeCAD, and analysed again from there",
+   "error": null
+  },
+  "final speed is flutter": {
+   "value": 1.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "back in FreeCAD, and analysed again from there",
+   "error": null
+  },
+  "speed used": {
+   "value": 1.004734356835609,
+   "unit": "",
+   "by": "this library",
+   "stage": "back in FreeCAD, and analysed again from there",
+   "error": null
+  },
+  "tip used": {
+   "value": 0.9703932757847423,
+   "unit": "",
+   "by": "this library",
+   "stage": "back in FreeCAD, and analysed again from there",
+   "error": null
+  },
+  "lowest flutter of many motions": {
+   "value": 57.44659733405311,
+   "unit": "m/s",
+   "by": "this library",
+   "stage": "every motion of the final wing",
+   "error": null
+  },
+  "many motions used": {
+   "value": 1.0444835878918748,
+   "unit": "",
+   "by": "this library",
+   "stage": "every motion of the final wing",
+   "error": null
+  },
+  "flutter": {
+   "value": 56.11465757062301,
+   "unit": "m/s",
+   "by": "this library",
+   "stage": "another program for the air",
+   "error": null
+  },
+  "flutter by PanelAero": {
+   "value": 56.22112062353796,
+   "unit": "m/s",
+   "by": "another program",
+   "stage": "another program for the air",
+   "error": null
+  }
+ },
+ "stages": [
+  {
+   "stage": "the document, drawn by FreeCAD",
+   "seconds": 1.7,
+   "left out": ""
+  },
+  {
+   "stage": "skin and spars",
+   "seconds": 0.7,
+   "left out": ""
+  },
+  {
+   "stage": "shells and a beam in metal",
+   "seconds": 41.8,
+   "left out": ""
+  },
+  {
+   "stage": "plies, vibration, air",
+   "seconds": 118.9,
+   "left out": ""
+  },
+  {
+   "stage": "thicker by one factor, as by hand",
+   "seconds": 133.2,
+   "left out": ""
+  },
+  {
+   "stage": "the thinnest plies that keep the speed",
+   "seconds": 1138.3,
+   "left out": ""
+  },
+  {
+   "stage": "back in FreeCAD, and analysed again from there",
+   "seconds": 199.2,
+   "left out": ""
+  },
+  {
+   "stage": "every motion of the final wing",
+   "seconds": 13.2,
+   "left out": ""
+  },
+  {
+   "stage": "another program for the air",
+   "seconds": 3.5,
+   "left out": ""
+  }
+ ],
+ "assumed": [
+  "Stiffnesses of IM7/8552 as measured in the source of the data file; density and two constants through the thickness are round numbers.",
+  "Plies of any thickness; 0, 45 and -45 degrees, symmetric; the angle counts from the span.",
+  "Air without viscosity on a flat plate: the box under the skin does not disturb it. A loss factor of 1 percent, a round number: without any the wing can seem to flutter in its own plane (GP_G17f).",
+  "The root is held completely."
+ ],
+ "open": [
+  "Ribs, joints between skin and spars, buckling of the walls under the lift, strength, holes, a tip mass.",
+  "Whole plies: a lay-up that can be made.",
+  "No measured flutter speed of a wing like this one: nothing here is validated, and it is no clearance for flight."
+ ],
+ "verdict": "PASS",
+ "files": {
+  "wing.FCStd": "80b6035763f2edd2",
+  "first.step": "d22ca039ffcea1cd",
+  "wing_final.FCStd": "3d92ef6ac63a4d86",
+  "final.step": "8f02b81f0cac0028"
+ },
+ "kept": {
+  "notes": [
+   "thin flat wall of 0.7 mm between faces 8 and 12, 1.12e+04 mm2 is 9 times as wide as it is thick; below 10 a shell is a rough model of it",
+   "thin flat wall of 0.7 mm between faces 9 and 13, 1.119e+04 mm2 is 9 times as wide as it is thick; below 10 a shell is a rough model of it"
+  ],
+  "metal, shells": [
+   2.1654827885444132,
+   13.455529038279458,
+   32.58091942504931
+  ],
+  "metal, beam": [
+   2.137422415179729,
+   13.26529677458827,
+   32.48268052371467
+  ],
+  "metal, NGSolve": [
+   2.144172520927788,
+   13.322145440362151,
+   32.55352845100736
+  ],
+  "ply bending on the mesh of the design": 3.0535001684140477,
+  "turns": [
+   {
+    "plies, half, mm": [
+     0.04,
+     0.07814339662977893,
+     0.04,
+     0.1257941026582136,
+     0.04,
+     0.3598426118714985
+    ],
+    "mass, g": 478.479926108181,
+    "lowest flutter of many motions, m/s": 60.351647292428055,
+    "Hz": 39.02048636015429,
+    "limits on the mesh of the design": {
+     "speed": 54.71490782908447,
+     "tip": 0.2311997897061132
+    },
+    "kept on the finer mesh": false
+   },
+   {
+    "plies, half, mm": [
+     0.053352441305747254,
+     0.07523942997599017,
+     0.07243447172445186,
+     0.11525339045018014,
+     0.04000207022705198,
+     0.3929534910669794
+    ],
+    "mass, g": 500.54021254548167,
+    "lowest flutter of many motions, m/s": 56.655114300867886,
+    "Hz": 36.630485065274456,
+    "limits on the mesh of the design": {
+     "speed": 54.65251854048581,
+     "tip": 0.18225506451720475
+    },
+    "kept on the finer mesh": true
+   }
+  ],
+  "plies, half, mm": {
+   "upper 0": 0.053352441305747254,
+   "upper 45": 0.07523942997599017,
+   "lower 0": 0.07243447172445186,
+   "lower 45": 0.11525339045018014,
+   "spar 0": 0.04000207022705198,
+   "spar 45": 0.3929534910669794
+  },
+  "walls, mm": {
+   "upper": 0.4076626025154552,
+   "lower": 0.6058825052496243,
+   "spar": 1.6518181047220217
+  },
+  "final frequencies": [
+   3.048887004142553,
+   19.016482801474165,
+   36.717358019273505,
+   52.038352137472614,
+   59.92154288054968
+  ],
+  "lowest flutter of many motions: Hz, reduced frequency": [
+   204.54102147156303,
+   2.0134390554363217
+  ],
+  "frequencies of many motions, Hz": [
+   3.0488869887423045,
+   19.016482800236357,
+   36.71735801920747,
+   52.038352138134954,
+   59.92154288033983,
+   94.19003642455273,
+   107.44842299303396,
+   121.81281169366035,
+   124.55301910601429,
+   131.30468933688488,
+   134.44551205333929,
+   136.05508447366032,
+   139.5293047209021,
+   140.19893486720377,
+   144.19689680307678,
+   145.41506539034617,
+   146.68260982663293,
+   149.50957289303238,
+   155.39917620818736,
+   159.0259823083757,
+   162.056598446372,
+   164.6847258583884,
+   166.34818085184892,
+   169.51834275990345,
+   170.314173682092,
+   174.62878422811045,
+   176.31459687584194,
+   177.64664068746,
+   177.90891639142598,
+   179.51786173344746,
+   180.49300395260548,
+   184.41769521809925,
+   185.44410026650425,
+   187.08821899728665,
+   190.66625745518107,
+   197.24031462159118,
+   197.3765675278609,
+   198.78994349023526,
+   204.89834727309935,
+   208.3465165232598,
+   211.27935466390213,
+   213.5827869944409,
+   220.47358005811458,
+   222.95137577071694,
+   225.96080025366956,
+   226.58860856233952,
+   233.54120506674775,
+   233.648349613365,
+   238.12814851991723,
+   245.17910169218936,
+   247.78921802285487,
+   251.30018901969834,
+   257.8734288459933,
+   260.04771200651345,
+   263.0410628833065,
+   269.08313011353965,
+   271.70650246094834,
+   275.35511006995273,
+   279.3142307262738,
+   279.53462410175155
+  ],
+  "flutter, Hz": [
+   37.25444144065838,
+   37.20095083362898
+  ]
+ },
+ "machine": {
+  "cores": 2,
+  "threads": "1"
+ }
+}

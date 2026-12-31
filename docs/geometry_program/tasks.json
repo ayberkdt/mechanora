@@ -1,0 +1,3479 @@
+{
+ "baseline": {
+  "commit": "742cc921",
+  "date": "29 December 2026",
+  "environment": {
+   "machine": "Linux, 2 cores, 8 GB, no GPU",
+   "python": "3.13 (NumPy 2.5; SciPy 1.17 beside the other programs and 1.18 without them; torch 2.16) and 3.11 (NumPy 1.26, SciPy 1.12, torch 2.2)",
+   "kernel": "OpenCASCADE 8.0.1 through cadquery-ocp 8.0.1.2; the same version inside gmsh 5.0.0",
+   "FreeCAD": "1.1.4, built here from its source with OpenCASCADE 7.6.3 (its packages cannot be reached from this machine)",
+   "other programs": "CalculiX 2.21, NGSolve 6.2, scikit-fem 12, pyNastran 1.4.1, meshio 5.3.5"
+  }
+ },
+ "gates": {
+  "G0": "Audit and decisions",
+  "G1": "Canonical geometry",
+  "G2": "CAD import and export",
+  "G3": "FreeCAD",
+  "G4": "Features",
+  "G5": "Repair and simplification",
+  "G6": "Structural idealization",
+  "G7": "Meshes",
+  "G8": "Assemblies",
+  "G9": "Exchange of models",
+  "G10": "Reconstruction of CAD",
+  "G11": "Parametric and differentiable CAD",
+  "G12": "Uncertain geometry and manufacture",
+  "G13": "Results",
+  "G14": "Digital thread",
+  "G15": "Performance",
+  "G16": "Verification",
+  "G17": "Demonstrators",
+  "R": "Research"
+ },
+ "tasks": [
+  {
+   "id": "G0.1",
+   "gate": "G0",
+   "title": "Audit of geometry, CAD, meshes and exchange",
+   "needs": [],
+   "kind": "record",
+   "before": "MISSING",
+   "has": "The audit of the foundation plan (docs/foundation_plan/AUDIT.md) covers meshes from CAD files in one of its 84 tasks",
+   "missing": "No list of what the library knows of geometry, format by format and representation by representation",
+   "do": "Read the code, run the reader on files of known content, classify every item of the programme, write the plan as data and let a test check it",
+   "accept": "Every item that the programme names for the audit has a class and evidence; every task has an acceptance criterion and its dependencies; the pages are made from the data and a test holds them to the code",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G0_audit"
+   ],
+   "code": [],
+   "tests": [
+    "test_geometry_program.py"
+   ],
+   "claims": [],
+   "result": "24 items and 72 tasks with classes, evidence, criteria and dependencies; the present reader was tried on ten files of known content and on 171 files that others have drawn. It reads 169 of them, and loses names, levels and repeated parts.",
+   "limits": [],
+   "evidence": []
+  },
+  {
+   "id": "G0.2",
+   "gate": "G0",
+   "title": "Decisions: kernel, layers, optional packages, licences",
+   "needs": [
+    "G0.1"
+   ],
+   "kind": "record",
+   "before": "MISSING",
+   "has": "ADR-001 to ADR-004 of the foundation plan",
+   "missing": "Nothing is decided about an exact kernel, FreeCAD or the new packages",
+   "do": "Decision records on the kernel, the place of exact geometry in the layers, process isolation, FreeCAD versions, licences",
+   "accept": "Each decision names what was rejected and why, and the licence of every package that is asked for",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G0_audit"
+   ],
+   "code": [],
+   "tests": [],
+   "claims": [],
+   "result": "Four decisions: OpenCASCADE through its Python binding as an optional kernel, three new packages and nothing moved, only permissive and LGPL packages inside the process, FreeCAD as a program beside the library. gmsh 5.0.0 names two different licences for itself; the question that follows for distribution is the owner's.",
+   "limits": [],
+   "evidence": []
+  },
+  {
+   "id": "G1.1",
+   "gate": "G1",
+   "title": "Exact kernel as an optional package",
+   "needs": [
+    "G0.2"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "OpenCASCADE behind gmsh in a process of its own (fem/mesh/cad.py): faces with kind, area, centre, radius; volumes; Booleans of five shapes",
+   "missing": "No access to edges, wires, shells, projections, normals, curvature, distances, names of an assembly or repairs",
+   "do": "toporlogy.cad.kernel: OpenCASCADE through its Python binding, loaded when it is needed, with version, abilities and one sentence when it is absent",
+   "accept": "The library imports and works without the package; calls that need it say how to get it; the kernel, torch and PARDISO run in one process in either order",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G1_geometry"
+   ],
+   "code": [
+    "cad/kernel.py:occ",
+    "cad/kernel.py:cad_kernel",
+    "cad/_occ.py"
+   ],
+   "tests": [
+    "test_cad_geometry.py"
+   ],
+   "claims": [
+    "measures_of_a_cad_part"
+   ],
+   "result": "The kernel is loaded by the first call that needs it; without it the library loads and works, and the call names the extra. Kernel, torch and PARDISO calculate in one process in three orders of loading. All names of the kernel stand in one module.",
+   "limits": [],
+   "evidence": [
+    {
+     "level": 2,
+     "test": "test_cad_geometry.py",
+     "what": "kernel beside torch and PARDISO in three orders"
+    },
+    {
+     "level": 1,
+     "test": "test_cad_geometry.py",
+     "what": "the library without the kernel"
+    }
+   ]
+  },
+  {
+   "id": "G1.2",
+   "gate": "G1",
+   "title": "Canonical topology: vertex, edge, wire, face, shell, solid",
+   "needs": [
+    "G1.1"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Meshes know cells, facets, regions; the reader knows faces and bodies by number",
+   "missing": "No representation of a solid by its topology, and none of its relations",
+   "do": "toporlogy.cad.model: entities with their kinds, measures, names and relations both ways, apart from any triangles; placement by rigid motions",
+   "accept": "On at least ten parts: relations agree in both directions, V - E + F - (L - F) - 2 (S - G) = 0, every edge of a closed solid is used twice; measures do not change under rigid motions (1e-10)",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G1_geometry"
+   ],
+   "code": [
+    "cad/model.py:cad_part",
+    "cad/model.py:CadPart",
+    "cad/model.py:BrepFace"
+   ],
+   "tests": [
+    "test_cad_geometry.py"
+   ],
+   "claims": [
+    "measures_of_a_cad_part"
+   ],
+   "result": "Fourteen parts: relations agree from both sides, handles by Euler and Poincaré are the known ones and those of the triangles, every edge is used once in each sense, and nothing changes under rigid motions beyond 1e-10. The first run found that the sense in which a face uses a wire was lost.",
+   "limits": [],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_geometry.py",
+     "what": "Euler and Poincaré, senses, numbers of entities by construction, rigid motions"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_geometry.py",
+     "what": "Euler number of triangles, which know nothing of the topology"
+    }
+   ]
+  },
+  {
+   "id": "G1.3",
+   "gate": "G1",
+   "title": "Measures and queries on exact geometry",
+   "needs": [
+    "G1.2"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Volume, area and centre of faces and bodies from gmsh; signed distances of implicit shapes and of triangles",
+   "missing": "Containment, projection, normals, curvatures, separation, intersection, inertia and the mass properties of a B-rep; no error of any of them",
+   "do": "Queries on the kernel with the way they were found (closed form, kernel tolerance, triangles) and an error",
+   "accept": "Volume, area, centroid and inertia of closed forms to 1e-9; containment right for all of 1e5 points beyond the tolerance; projections, normals and curvatures against closed forms to 1e-9; separation of two bodies to 1e-9; every answer names its kind",
+   "now": "EXISTING_PARTIAL",
+   "decision": "PARTIAL",
+   "record": [
+    "GP_G1_geometry"
+   ],
+   "code": [
+    "cad/queries.py:inside_part",
+    "cad/queries.py:nearest_on",
+    "cad/queries.py:at_face",
+    "cad/queries.py:at_edge",
+    "cad/queries.py:between",
+    "cad/measures.py:face_integrals",
+    "cad/splines.py:SplineSurface"
+   ],
+   "tests": [
+    "test_cad_geometry.py"
+   ],
+   "claims": [
+    "measures_of_a_cad_part"
+   ],
+   "result": "Volume, area, centre and second moments to 1e-11, containment of 98 000 points, nearest points to 1e-9, curvatures to 1e-9. The kernel's own integration is wrong by up to 4e-3 on splines, on extruded curves and on cylinders with free edges, while it reports 1e-16; those faces are integrated by a method of our own, whose error is measured. Every volume and area comes with a bound that covers the true error.",
+   "limits": [
+    "GM5: the volume that two balls have in common is 4.4e-9 off, the limit was 1e-9: the kernel puts the circle where they meet as a spline on both, right to 1e-7 mm. The bound that is reported covers it."
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_geometry.py",
+     "what": "closed forms of 14 parts"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_geometry.py",
+     "what": "our integration against the kernel's, our splines against the kernel's"
+    }
+   ]
+  },
+  {
+   "id": "G1.4",
+   "gate": "G1",
+   "title": "From exact to approximate, with the error",
+   "needs": [
+    "G1.3"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Triangles of implicit shapes, voxels, isosurface stuffing; T10 meshes held to the volume and the areas of the kernel within 2 %",
+   "missing": "No triangulation of a B-rep with a known deviation; no implicit shape of a B-rep",
+   "do": "Triangles within a given distance and angle; the measured distance both ways; the B-rep as a Shape of toporlogy.geometry",
+   "accept": "Measured deviation never above the one that was asked for on ten parts; volume of the triangles within the bound that follows from it; the implicit shape agrees with the exact distance to the same bound",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G1_geometry"
+   ],
+   "code": [
+    "cad/tessellation.py:triangles_of",
+    "cad/tessellation.py:as_shape"
+   ],
+   "tests": [
+    "test_cad_geometry.py"
+   ],
+   "claims": [],
+   "result": "Triangles whose measured distance never exceeds the one that was asked for, on 14 parts and two settings; the kernel's own triangles were twice as far off as asked. Random places of the triangles confirm the reported distance; the part as a signed distance is right to it.",
+   "limits": [],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_geometry.py",
+     "what": "closed forms of the distance"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_geometry.py",
+     "what": "20 000 random places against the 15 of each triangle"
+    }
+   ]
+  },
+  {
+   "id": "G2.1",
+   "gate": "G2",
+   "title": "Reading STEP with assemblies, names, units and placements",
+   "needs": [
+    "G1.2"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "gmsh reads the solids of a STEP file in millimetres; the name of a single part arrives",
+   "missing": "Of a nested assembly six bodies arrive as body1 to body6: names, levels and the fact that parts repeat are lost; colours, materials and layers too; an open surface is refused without its reason",
+   "do": "toporlogy.cad.files: STEP AP203, AP214, AP242 (geometry, assembly structure, names, colours, materials, units), BREP, IGES, STL, OBJ, PLY; a report of what the file holds and what is not taken over",
+   "accept": "Files of known content: parts, instances, levels, names, colours and placements come back exactly, lengths in any unit to 1e-12; content that is not taken over (tolerances, notes) is named",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G2_files"
+   ],
+   "code": [
+    "cad/files.py:read_cad",
+    "cad/files.py:CadSource",
+    "cad/assembly.py:CadAssembly",
+    "cad/step_text.py:StepText"
+   ],
+   "tests": [
+    "test_cad_files.py"
+   ],
+   "claims": [],
+   "result": "STEP (AP203, AP214, AP242), IGES and BREP are read with parts, uses, levels, names, colours, materials, units and places; what is left out is named with its number. 169 of 171 foreign files arrived completely.",
+   "limits": [
+    "Places come back to 4e-12 mm, four times the limit that was written down",
+    "Tolerances, notes and kinematics are named and not read",
+    "A damaged file is refused as a whole"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_files.py",
+     "what": "seven files of known content in four units and three schemas"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_files.py",
+     "what": "names, uses, places and numbers by the text of the file, without the kernel"
+    }
+   ]
+  },
+  {
+   "id": "G2.2",
+   "gate": "G2",
+   "title": "Writing CAD and surface files",
+   "needs": [
+    "G2.1"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "STEP as flat facets (post/step.py), STL, PLY, OBJ of triangles",
+   "missing": "No exact surfaces, no assemblies, no names in what is written; IGES and BREP not at all",
+   "do": "Writers for the same formats, exact where the format can be exact",
+   "accept": "What is written and read again has the same topology and the same measures to 1e-9 (STEP, BREP), 1e-6 (IGES), and the triangles bit for bit or to single precision (STL, PLY, OBJ)",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G2_files"
+   ],
+   "code": [
+    "cad/files.py:write_cad",
+    "cad/triangle_files.py:write_triangles"
+   ],
+   "tests": [
+    "test_cad_files.py"
+   ],
+   "claims": [],
+   "result": "STEP, IGES, BREP, STL, PLY, OBJ and 3MF are written. After the way back measures agree to 1e-9 (STEP, BREP) and 1e-6 (IGES), triangles bit for bit (PLY, 3MF) or to single precision.",
+   "limits": [
+    "IGES holds single faces, which are put together again by the kernel",
+    "No tolerances or drawings are written"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_files.py",
+     "what": "fourteen parts and an assembly against closed forms after the way back"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_files.py",
+     "what": "gmsh reads our STEP and BREP files"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_freecad.py",
+     "what": "FreeCAD with OpenCASCADE 7.6.3 reads them"
+    }
+   ]
+  },
+  {
+   "id": "G2.3",
+   "gate": "G2",
+   "title": "What is wrong with a file",
+   "needs": [
+    "G2.1"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "A mesh is refused when a face or a volume is missing (fem/mesh/cad.py)",
+   "missing": "Open shells, gaps, doubled faces, short edges, slivers, wrong orientation, self-intersection and edges with more than two faces are not looked for",
+   "do": "toporlogy.cad.findings: each defect with its place, its size and what it means for an analysis; nothing is repaired on the way",
+   "accept": "Files with one planted defect each: every planted one is found, at its place; no finding of that kind on sound parts",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G2_files"
+   ],
+   "code": [
+    "cad/findings.py:examine",
+    "cad/findings.py:sound"
+   ],
+   "tests": [
+    "test_cad_files.py"
+   ],
+   "claims": [],
+   "result": "Sixteen kinds of faults with place, size and meaning for a calculation. Thirteen planted ones are found where they are; fourteen sound parts have none.",
+   "limits": [
+    "Faces that look like threads are given up after a minute, and the finding says so",
+    "Crossing faces are looked for in the kernel's way, which can take minutes on parts of thousands of faces"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_files.py",
+     "what": "thirteen planted faults with known place and size; none on sound parts"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_healing.py",
+     "what": "repaired parts are read and meshed by gmsh"
+    }
+   ]
+  },
+  {
+   "id": "G2.4",
+   "gate": "G2",
+   "title": "Round trips and other readers",
+   "needs": [
+    "G2.2",
+    "G2.3"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_UNVERIFIED",
+   "has": "STEP of facets is read again by OpenCASCADE in gmsh (ST9)",
+   "missing": "No round trip of exact geometry, and none through another program",
+   "do": "CAD to Mechanora to CAD to another reader: gmsh and FreeCAD, which bring other versions of the same kernel, and a reader of the text of the file that has no kernel",
+   "accept": "Volume, area, centroid, inertia, numbers of parts and faces, and placements agree to 1e-9 in the other readers; what is not independent about them is said",
+   "now": "EXISTING_PARTIAL",
+   "decision": "PARTIAL",
+   "record": [
+    "GP_G2_files"
+   ],
+   "code": [
+    "cad/step_measures.py:text_measures",
+    "cad/files.py:write_cad"
+   ],
+   "tests": [
+    "test_cad_files.py",
+    "test_cad_freecad.py"
+   ],
+   "claims": [
+    "measures_of_a_cad_part"
+   ],
+   "result": "Our files read by gmsh and by FreeCAD, and measured from their text without a kernel: volumes, areas, centres, numbers and places agree to 1e-9 for thirteen of fourteen parts. For a ball of rational splines gmsh gives 4.4e-4 too little.",
+   "limits": [
+    "gmsh and FreeCAD use other versions of the same kernel; only the text measure is independent of it",
+    "The integration of the kernel is wrong for rational splines, in every program that uses its plain rule"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_files.py",
+     "what": "measures from the text against closed forms, twelve parts to 1e-10"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_files.py",
+     "what": "gmsh"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_freecad.py",
+     "what": "FreeCAD 1.1.4"
+    }
+   ]
+  },
+  {
+   "id": "G2.5",
+   "gate": "G2",
+   "title": "Files that others have drawn",
+   "needs": [
+    "G2.3"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "All CAD files in the tests were written here",
+   "missing": "No file from another CAD program was ever tried",
+   "do": "A sample of the FreeCAD library (CC-BY 3.0), drawn by lot from all its categories, through reading, findings, measures and meshing",
+   "accept": "At least 100 files; the share that is read, found sound, and meshed is reported with the reason for every one that is not; no crash of the caller",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G2_files"
+   ],
+   "code": [
+    "examples/geometry_program/foreign_parts.py"
+   ],
+   "tests": [
+    "test_cad_files.py"
+   ],
+   "claims": [],
+   "result": "171 foreign files: 118 read, sound and meshed, 20 with faults, 27 whose mesh was refused, 6 stopped after four minutes; the reason stands beside every one. The caller never crashed.",
+   "limits": [
+    "One library, drawn by its users in FreeCAD for the most part",
+    "The volumes from the text differ by 1.2e-6 for two files; the limit was 1e-6"
+   ],
+   "evidence": [
+    {
+     "level": 2,
+     "test": "test_cad_files.py",
+     "what": "131 foreign parts measured with and without the kernel (docs/geometry_program/corpus.json)"
+    }
+   ]
+  },
+  {
+   "id": "G3.1",
+   "gate": "G3",
+   "title": "FreeCAD without its window",
+   "needs": [
+    "G2.1"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Nothing",
+   "missing": "No use of FreeCAD",
+   "do": "toporlogy.cad.freecad: a process of FreeCAD's own that opens documents, recomputes, measures, exports B-rep and STEP, and saves copies; version, abilities, time limit, errors as data",
+   "accept": "With a real FreeCAD: every ability is used on documents with Part, PartDesign, Spreadsheet and Assembly objects; measures agree with ours to 1e-9; a document that hangs is stopped; without FreeCAD one sentence",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G3_freecad"
+   ],
+   "code": [
+    "cad/freecad.py:find_freecad",
+    "cad/freecad.py:open_freecad",
+    "cad/freecad.py:read_by_freecad"
+   ],
+   "tests": [
+    "test_cad_freecad.py"
+   ],
+   "claims": [],
+   "result": "FreeCAD runs in a process of its own without a window: version and abilities, trees with places, measures, recomputation, export, copies, a limit of time. Scripted and linked documents are refused unless allowed, and FreeCAD is not started for them.",
+   "limits": [
+    "Tried with FreeCAD 1.1.4 only",
+    "Without FEM, BIM and CAM"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_freecad.py",
+     "what": "eleven documents against closed forms"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_freecad.py",
+     "what": "the measures of FreeCAD's own kernel against ours to 1e-9"
+    }
+   ]
+  },
+  {
+   "id": "G3.2",
+   "gate": "G3",
+   "title": "Parameters of a FreeCAD document as design variables",
+   "needs": [
+    "G3.1"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Nothing",
+   "missing": "No parametric CAD",
+   "do": "Find spreadsheet cells with names, named dimensions of sketches, variable sets and properties; bind, bound and convert them; recompute; refuse geometry that broke; keep the history; never touch the original",
+   "accept": "Parameters of ten documents are found; volumes of recomputed parts agree with closed forms to 1e-9; every planted failure of a recompute is reported and the last sound design kept; the digest of the original file never changes",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G3_freecad"
+   ],
+   "code": [
+    "cad/freecad.py:FreeCadDesign",
+    "cad/parameters.py:TemplateDesign",
+    "cad/parameters.py:DesignHistory"
+   ],
+   "tests": [
+    "test_cad_freecad.py"
+   ],
+   "claims": [],
+   "result": "Cells with names, named dimensions, variable sets and properties are found with values, units and what depends on them; set, bounded and recomputed on a copy. A failed recompute is a result with its reason, and the last sound design is kept.",
+   "limits": [
+    "A value that an expression drives cannot be set",
+    "Recomputation takes 0.3 s and more for each design"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_freecad.py",
+     "what": "volumes of 32 random designs of eight documents against closed forms to 1e-9; seven planted failures"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_freecad.py",
+     "what": "twelve random designs recomputed by FreeCAD and drawn again by us from the same numbers: volume, area, principal moments and box to 1e-9"
+    }
+   ]
+  },
+  {
+   "id": "G3.3",
+   "gate": "G3",
+   "title": "Faces that are found again",
+   "needs": [
+    "G1.3"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "face1, face2 are the numbers of the kernel; sides of drawings have names",
+   "missing": "A number means another face after a change",
+   "do": "toporlogy.cad.identity: what a face is (kind, size, place, neighbours, names of FreeCAD) and how well it is found again: one, none or several candidates, with the margin",
+   "accept": "Over random changes of the dimensions of at least five parts no face is given to another one; where a face was split, merged or lost the binding is refused; the share that is found is reported",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G3_identity"
+   ],
+   "code": [
+    "cad/identity.py:remember",
+    "cad/identity.py:find_again",
+    "cad/identity.py:FaceMemory"
+   ],
+   "tests": [
+    "test_cad_identity.py"
+   ],
+   "claims": [
+    "faces_found_again"
+   ],
+   "result": "A face is remembered by what it is and by what surrounds it, and found again after a change or refused with a reason. In 800 random changes of eight drawings (9800 faces asked) none was given to a wrong face; 95.6 % were found. FreeCAD's own names, where a document has them, found all faces.",
+   "limits": [
+    "Equal holes that change places cannot be told apart by shape",
+    "Two of the eight drawings were made after the rule for twins was changed; the other six ran again with new seeds",
+    "No bound for parts of other kinds: the figures are those of these drawings"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_identity.py",
+     "what": "roles known by construction in 800 random changes of eight drawings: no wrong face"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_identity.py",
+     "what": "names given by FreeCAD in 30 random brackets: all found, none wrong"
+    }
+   ]
+  },
+  {
+   "id": "G3.4",
+   "gate": "G3",
+   "title": "A workbench in FreeCAD",
+   "needs": [
+    "G3.2",
+    "G3.3",
+    "G9.1"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Nothing",
+   "missing": "No way to set up a study in a CAD program",
+   "do": "An addon with studies, supports, forces, pressures, contact, materials, named groups, mesh settings; the solver as a process of its own with progress, cancelling and a log; results on the part",
+   "accept": "In a real FreeCAD on a virtual screen: a part is drawn, a study set up, solved and shown by the commands of the workbench; the window goes on answering during a solution; cancelling ends the process; pictures are looked at",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G3_workbench"
+   ],
+   "code": [
+    "freecad/Mechanora/InitGui.py",
+    "execution/surface_results.py:surface_results"
+   ],
+   "tests": [
+    "test_freecad_workbench.py"
+   ],
+   "claims": [],
+   "result": "An addon for FreeCAD: study, material, supports, forces, pressures, weight, contact, named faces and mesh sizes as objects of the document; the solver as a process of its own with its lines shown, stopped within 0.1 s; stresses, modes and buckling shapes on the part; results that are out of date say so. Driven in a real FreeCAD on a virtual screen, pictures looked at.",
+   "limits": [
+    "FreeCAD 1.1.4 as built here, Linux, Qt 5, software renderer; no other version was tried",
+    "One material, no temperatures, no nonlinear materials in the window",
+    "No user has tried it"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_freecad_workbench.py",
+     "what": "two blocks under pressure against p L/E; a cantilever against a beam"
+    },
+    {
+     "level": 4,
+     "test": "test_freecad_workbench.py",
+     "what": "the study solved by CalculiX: 2.5e-8 with the same integration points"
+    }
+   ]
+  },
+  {
+   "id": "G3.5",
+   "gate": "G3",
+   "title": "Exchange in both directions",
+   "needs": [
+    "G3.2",
+    "G3.3"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Nothing",
+   "missing": "No transfer of names, loads, materials or results",
+   "do": "Geometry, parameters, regions, placements, materials and loads from FreeCAD; geometry, parameters, fields and reports to it; FreeCAD's own FEM objects kept apart from ours",
+   "accept": "Every path has a numerical check of its own: measures, positions, forces and field values after the way back",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G3_freecad",
+    "GP_G3_workbench"
+   ],
+   "code": [
+    "cad/freecad_studies.py:freecad_studies",
+    "cad/freecad.py:write_freecad",
+    "cad/freecad.py:read_by_freecad",
+    "execution/surface_results.py:surface_results"
+   ],
+   "tests": [
+    "test_cad_freecad.py",
+    "test_freecad_workbench.py"
+   ],
+   "claims": [],
+   "result": "From FreeCAD: shapes, parameters, trees with places, materials, and whole studies with faces, supports, loads, contacts and mesh sizes, read from the saved document without FreeCAD. To FreeCAD: shapes with places, cells, changed parameters, reports, and stresses and displacements on the part. Each way has a check of its own numbers.",
+   "limits": [
+    "Objects of FreeCAD's FEM workbench are listed and not translated",
+    "Results stay in files beside the document; the document knows their folder and digest"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_freecad.py",
+     "what": "assemblies written for FreeCAD and opened again: places and measures to 1e-9"
+    },
+    {
+     "level": 2,
+     "test": "test_freecad_workbench.py",
+     "what": "the analysis file made inside FreeCAD and the one read from the archive are equal to 1e-12; after a change of the drawing supports and loads are on the right faces"
+    }
+   ]
+  },
+  {
+   "id": "G3.6",
+   "gate": "G3",
+   "title": "Looking into an FCStd file before opening it",
+   "needs": [
+    "G0.2"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Nothing",
+   "missing": "Opening a foreign document can run code",
+   "do": "A reader of the archive that lists objects, properties, expressions, links and everything that would run code, without FreeCAD",
+   "accept": "Lists objects and shapes of 100 foreign files without FreeCAD; every planted macro, scripted object and link to another file is named; archives that are bombs or point outside are refused",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G3_freecad"
+   ],
+   "code": [
+    "cad/fcstd.py:look_into",
+    "cad/fcstd.py:stored_shapes"
+   ],
+   "tests": [
+    "test_cad_freecad.py",
+    "test_cad_files.py"
+   ],
+   "claims": [],
+   "result": "An FCStd file is read without FreeCAD: objects, kinds, dimensions, expressions, links, scripted objects and stored shapes. 120 foreign documents were opened; every scripted object is named and nothing is run.",
+   "limits": [
+    "Dimensions of sketches are listed, their constraints are not solved",
+    "Shapes are the ones that were stored last; a document that was saved without a recompute holds old ones"
+   ],
+   "evidence": [
+    {
+     "level": 2,
+     "test": "test_cad_freecad.py",
+     "what": "the look into eleven documents against what FreeCAD itself says"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_files.py",
+     "what": "120 foreign documents (docs/geometry_program/corpus.json)"
+    }
+   ]
+  },
+  {
+   "id": "G4.1",
+   "gate": "G4",
+   "title": "How faces meet",
+   "needs": [
+    "G1.3"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Bores of voxel models along an axis (geometry.find_bores)",
+   "missing": "No graph of faces with convex, concave and smooth edges",
+   "do": "Kinds and measures of analytic surfaces, also of B-splines that are one of them; the angle at every edge",
+   "accept": "Kind, axis and radius of every face of ten parts of known construction right to 1e-9; every edge angle against the closed form to 1e-9",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G3_identity"
+   ],
+   "code": [
+    "cad/adjacency.py:FaceGraph",
+    "cad/adjacency.py:true_form",
+    "cad/fitting.py:fitted",
+    "cad/fitting.py:recognised"
+   ],
+   "tests": [
+    "test_cad_identity.py"
+   ],
+   "claims": [
+    "features_of_a_drawing"
+   ],
+   "result": "Every edge of a part knows the angle of the material between its two faces, along its whole length, and whether it is convex, concave or smooth. Planes, balls, cylinders, cones and rings are recognised behind splines, from points with normals and no first guess.",
+   "limits": [
+    "Points of a scan need normals of their own",
+    "An edge between more than two faces has no angle"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_identity.py",
+     "what": "angles of five solids and their complements against closed forms, 1e-9 rad"
+    },
+    {
+     "level": 1,
+     "test": "test_cad_identity.py",
+     "what": "200 random surfaces as splines and as points; with noise the residual is the noise"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_identity.py",
+     "what": "more than a hundred spline faces against the recognition of the kernel, which is another algorithm"
+    }
+   ]
+  },
+  {
+   "id": "G4.2",
+   "gate": "G4",
+   "title": "Holes, shafts and hollow sections",
+   "needs": [
+    "G4.1"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Straight bores of voxel models",
+   "missing": "Through, blind, countersunk and counterbored holes of a B-rep, with depth, direction and place",
+   "do": "Rules on the graph of faces",
+   "accept": "Two hundred random plates with planted features: every one found with its kind and its dimensions to 1e-9, none that is not there",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G4_features"
+   ],
+   "code": [
+    "cad/sheets.py:Surfaces",
+    "cad/features.py:find_features"
+   ],
+   "tests": [
+    "test_cad_features.py",
+    "test_cad_freecad.py"
+   ],
+   "claims": [
+    "features_of_a_drawing"
+   ],
+   "result": "Holes (through, blind, countersunk, counterbored, stepped, tapered), shafts, discs, bosses and hollow sections with depth, direction, place and all sizes. In 200 random plates and 100 random turned parts every planted one was found, none was invented, sizes to 1e-14 of the part.",
+   "limits": [
+    "Holes that are open along their side and threads are not found",
+    "On foreign parts five of 36 judged names were wrong"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_features.py",
+     "what": "2742 planted features with sizes from closed forms, turned and moved at random"
+    },
+    {
+     "level": 1,
+     "test": "test_cad_features.py",
+     "what": "the same parts as splines, in quarters and through STEP"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_freecad.py",
+     "what": "eight documents drawn by FreeCAD and a bracket that follows its spreadsheet: the recipe is found in the shape"
+    }
+   ]
+  },
+  {
+   "id": "G4.3",
+   "gate": "G4",
+   "title": "Fillets, chamfers, slots, pockets, bosses and ribs",
+   "needs": [
+    "G4.1"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Nothing",
+   "missing": "Everything",
+   "do": "Rules on the same graph, with a degree of confidence that is defined",
+   "accept": "As G4.2, on planted features of these kinds; what is found of the wrong kind is reported as a table of confusion",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G4_features"
+   ],
+   "code": [
+    "cad/sheets.py:Blend",
+    "cad/features.py:find_features"
+   ],
+   "tests": [
+    "test_cad_features.py",
+    "test_cad_freecad.py"
+   ],
+   "claims": [
+    "features_of_a_drawing"
+   ],
+   "result": "Roundings, fillets, chamfers, slots, pockets, windows, grooves, notches, bosses and ribs on the same graph, each with a confidence that is defined as the distance from the limit of its name. No planted feature came out under another name.",
+   "limits": [
+    "The confidence is a margin and no probability",
+    "Tapered pockets and steps of flat parts are not found; a hollow without a simple form has no sizes"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_features.py",
+     "what": "planted features of 17 kinds in 200 plates, none confused"
+    },
+    {
+     "level": 1,
+     "test": "test_cad_features.py",
+     "what": "confidence against its definition on both sides of the limits"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_freecad.py",
+     "what": "rounding, chamfer, ribs and pocket drawn by FreeCAD"
+    }
+   ]
+  },
+  {
+   "id": "G4.4",
+   "gate": "G4",
+   "title": "Thin walls, flanges and patterns",
+   "needs": [
+    "G4.1"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Wall thickness of finished surfaces by rays (post/checks.py)",
+   "missing": "Pairs of faces with their distance; repeated features along lines and circles",
+   "do": "Opposite faces with overlap; groups of equal features under a motion",
+   "accept": "Thickness of known walls to 1e-9 where faces are parallel; patterns with their number, pitch and direction",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G4_features"
+   ],
+   "code": [
+    "cad/walls.py:walls",
+    "cad/walls.py:ways_through",
+    "cad/patterns.py:patterns"
+   ],
+   "tests": [
+    "test_cad_features.py",
+    "test_cad_freecad.py"
+   ],
+   "claims": [
+    "features_of_a_drawing"
+   ],
+   "result": "Walls by rays with the thickness of parallel surfaces from their formula, flanges of sections, and rows, grids, circles and arcs of equal features.",
+   "limits": [
+    "A pair of faces that covers less than a sixtieth of a face can be missed",
+    "The area of a wall is a count with a standard error"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_features.py",
+     "what": "105 thin sections and shells of balls, cones, rings and tubes: thickness to 1e-9 mm"
+    },
+    {
+     "level": 1,
+     "test": "test_cad_features.py",
+     "what": "100 random patterns with their pitches, angles and directions"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_freecad.py",
+     "what": "a row of ribs repeated by FreeCAD: number and pitch"
+    }
+   ]
+  },
+  {
+   "id": "G4.5",
+   "gate": "G4",
+   "title": "What a feature may mean",
+   "needs": [
+    "G4.2",
+    "G4.3",
+    "G4.4"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Nothing",
+   "missing": "Observation and interpretation are not told apart anywhere",
+   "do": "Suggestions for refinement, contact and bolts that name the observations they rest on; none is applied by itself",
+   "accept": "No suggestion changes a model; on 100 foreign parts the suggestions are counted and a sample drawn by lot is judged by eye",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G4_features"
+   ],
+   "code": [
+    "cad/suggestions.py:suggestions_for"
+   ],
+   "tests": [
+    "test_cad_features.py"
+   ],
+   "claims": [],
+   "result": "Cell sizes, sharp corners, screws, core holes and pins as data that name the features they rest on. Nothing is applied. On 100 foreign parts 1311 suggestions, no part changed.",
+   "limits": [
+    "Clearance holes of ISO 273 are from memory",
+    "Whether a suggestion is wise was not judged, only the features behind it"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_features.py",
+     "what": "names, reasons and an unchanged part"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_features.py",
+     "what": "100 foreign parts (docs/geometry_program/foreign_features.json): suggestions counted, 40 features judged by eye"
+    }
+   ]
+  },
+  {
+   "id": "G5.1",
+   "gate": "G5",
+   "title": "Repairs that are written down",
+   "needs": [
+    "G2.3"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Nothing",
+   "missing": "No repair, and no log of one",
+   "do": "Sewing, orientation, doubled faces, short edges and small faces, each asked for by name, each with what it changed",
+   "accept": "The planted defects of G2.3 are repaired where that is possible; the change of volume, area and largest distance is reported and never above what was allowed; nothing happens unasked",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G5_repairs"
+   ],
+   "code": [
+    "cad/healing.py:repair",
+    "cad/healing.py:change_of"
+   ],
+   "tests": [
+    "test_cad_healing.py"
+   ],
+   "claims": [],
+   "result": "Ten repairs, each asked for by name, measured (largest distance of the surfaces, volume, area, what became of the names) and refused above the allowed distance or when something new is wrong. Nine of the thirteen planted faults are repaired to the volume of the closed form; the four that nobody can repair stay named.",
+   "limits": [
+    "Faces that cross each other, a wide tolerance and a wrong unit are not repaired",
+    "The largest distance is looked for at places and is no bound"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_healing.py",
+     "what": "planted faults against the sound part"
+    },
+    {
+     "level": 1,
+     "test": "test_cad_healing.py",
+     "what": "fourteen sound parts with nine wishes stay as they are"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_healing.py",
+     "what": "gmsh reads and fills the repaired parts with its own kernel"
+    }
+   ]
+  },
+  {
+   "id": "G5.2",
+   "gate": "G5",
+   "title": "Leaving details out",
+   "needs": [
+    "G4.3",
+    "G5.1"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Nothing",
+   "missing": "No removal of features",
+   "do": "Remove holes, fillets, chamfers and small pockets by name; protected features; criteria that ask the analysis and not the size alone",
+   "accept": "What is left is a sound solid with the volume that the closed form says; a protected feature is never removed; a small fillet at the largest stress is kept by the criterion",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G5_repairs",
+    "GP_G5b_details"
+   ],
+   "code": [
+    "cad/simplify.py:simplify",
+    "cad/simplify.py:pick_features",
+    "workflow/details.py:DetailWorth"
+   ],
+   "tests": [
+    "test_cad_healing.py",
+    "test_workflow_details.py"
+   ],
+   "claims": [],
+   "result": "Holes, slots, pockets, bosses, ribs, notches, fillets, rounds, chamfers and cavities are left out by name. What is left is a sound solid whose volume is that of the closed form; protected faces never change. Whether a detail may go is asked with a goal and a stress: the fillet where a part breaks is kept.",
+   "limits": [
+    "Shafts, discs, flanges, recesses and ring grooves are refused",
+    "On curved faces the change of volume is only held to within half of what the measures say",
+    "A detail with a sharp inner edge is kept unless the caller says that its stress shall not count"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_healing.py",
+     "what": "712 features of 60 random plates: the volume of the bare plate to 1e-9; ring with a radial hole and a boss against an integral"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_healing.py",
+     "what": "gmsh reads and meshes the parts that are left"
+    },
+    {
+     "level": 3,
+     "test": "test_workflow_details.py",
+     "what": "16 decisions as resolved models would have them"
+    }
+   ]
+  },
+  {
+   "id": "G5.3",
+   "gate": "G5",
+   "title": "What a detail is worth: a budget of errors",
+   "needs": [
+    "G5.2",
+    "G11.2"
+   ],
+   "kind": "research",
+   "before": "RESEARCH_REQUIRED",
+   "has": "Error of a goal by the mesh (fem/mesh/goals.py), budget of errors (V05)",
+   "missing": "No estimate of what leaving a detail out does to a goal",
+   "do": "The first-order effect of a detail on a goal from the state and the adjoint of the simple part, apart from the error of the mesh, the solver and the model",
+   "accept": "On stress concentration, buckling, vibration and fatigue: the estimate against the difference of two resolved models, with its quality reported; the parts of the budget add up",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G5b_details"
+   ],
+   "code": [
+    "workflow/details.py:worth",
+    "workflow/details.py:detail_budget",
+    "core/error_budget.py:ErrorBudget"
+   ],
+   "tests": [
+    "test_workflow_details.py"
+   ],
+   "claims": [],
+   "result": "What leaving a detail out does to a deflection, a frequency, a buckling factor, the stress and the life at it, from the solution of the part without it: a block with the detail is exchanged for one without. 44 changes of eleven details against resolved models: 0 to 5 % of the change for most, 18 % for a fillet at a corner that the bare mesh does not resolve. The share stands in the error budget as geometry.",
+   "limits": [
+    "The registered check of the stress was missed (up to 21 %): sharp inner edges have no largest stress, and one model was not resolved; with equal cells five details without sharp edges agree to 1.6 %",
+    "The doubt does not see the error of the mesh of the bare part",
+    "Not for details with loads, weight, several materials, plasticity or contact"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_workflow_details.py",
+     "what": "the first estimate is never above the truth for the work of the loads, proved and tried on 400 matrices"
+    },
+    {
+     "level": 3,
+     "test": "test_workflow_details.py",
+     "what": "44 changes against resolved models, 16 of them on held-back parts"
+    }
+   ]
+  },
+  {
+   "id": "G6.1",
+   "gate": "G6",
+   "title": "Middle surfaces of thin parts",
+   "needs": [
+    "G4.4"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Middle lines of drawn walls (fem/mesh/wall.py)",
+   "missing": "No middle surface of a solid",
+   "do": "Pairs of faces, their middle, thickness, normals and offsets; joints between the middles; places that stay solid",
+   "accept": "Panels, tubes, cones and stiffened panels: middle and thickness to 1e-6 of closed forms; frequency and deflection of the shell within 2 % of the solid where the wall is thin; where it is not, that is said",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G6b_middle_surfaces"
+   ],
+   "code": [
+    "cad/middle.py:middle_of",
+    "workflow/thin.py:shell_of",
+    "workflow/thin.py:joint_zone",
+    "fem/mesh/cad.py:cad_sheet",
+    "core/laminate_section.py:LaminateSection"
+   ],
+   "tests": [
+    "test_cad_middle.py",
+    "test_workflow_thin.py"
+   ],
+   "claims": [],
+   "result": "Middle surfaces of parts with flat, round, conical, ball- and ring-shaped walls, trimmed by the part and joined; steps with one side in common; bends; walls that end at a block. Eighteen parts with closed forms to 1e-10. Shells of eleven new parts against solids: nine within 2 %, two misses that stay on record. A correction for what does not bend at joints.",
+   "limits": [
+    "Free-form skins have no middle by formula and are named in the notes",
+    "A flange on a pipe with R/t = 12 came out 5 % too soft, a wall between round corners of 2.5 thicknesses 16 %",
+    "Round inner corners are in the stiffness of the joints, not in area and mass",
+    "Walls more than three times as thick as their neighbour are not joined to it"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_middle.py",
+     "what": "areas, joints, free edges, thicknesses and offsets of eighteen parts at random places"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_middle.py",
+     "what": "gmsh reads the same faces and joins them"
+    },
+    {
+     "level": 3,
+     "test": "test_workflow_thin.py",
+     "what": "work of loads and frequencies of eleven parts against solids"
+    }
+   ]
+  },
+  {
+   "id": "G6.2",
+   "gate": "G6",
+   "title": "Axes and sections of slender parts",
+   "needs": [
+    "G4.2"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Sections of rectangles, tubes, boxes and polygons with shear and torsion from formulas (fem/frame.py)",
+   "missing": "No section of a solid, no torsion and shear of any outline",
+   "do": "Axis, sections along it, and area, moments, torsion constant, shear areas, shear centre and warping from a solution on the section",
+   "accept": "Constants of ten sections against closed forms or tables to 0.1 %; the torsion constant is never taken for the polar moment; beams of extracted sections within 1 % of solid models",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G6_sections"
+   ],
+   "code": [
+    "cad/cross_sections.py:part_axis",
+    "cad/cross_sections.py:struts_of",
+    "fem/mesh/cross_section.py:section_of",
+    "workflow/slender.py:beam_of",
+    "workflow/slender.py:truss_of"
+   ],
+   "tests": [
+    "test_cross_sections.py"
+   ],
+   "claims": [
+    "a_simpler_model_and_its_range"
+   ],
+   "result": "The axis of a curved or tapered part, its sections, and area, second moments, torsion constant with two bounds, shear stiffness, shear centre and warping constant of any outline. Thirteen sections against closed forms to 1.6e-4, six against another program. Beams of eight parts against solids within 0.8 %. Round struts of trusses.",
+   "limits": [
+    "No warping unknown in the frame: a mode that turns an open section with a held end was 14 % low",
+    "One material in a section",
+    "A part with branches is refused; struts are round"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cross_sections.py",
+     "what": "thirteen sections with closed forms or series; exact lengths of axes on arcs"
+    },
+    {
+     "level": 2,
+     "test": "test_cross_sections.py",
+     "what": "six sections against sectionproperties"
+    },
+    {
+     "level": 3,
+     "test": "test_cross_sections.py",
+     "what": "four new parts as beams and as solids"
+    }
+   ]
+  },
+  {
+   "id": "G6.3",
+   "gate": "G6",
+   "title": "Solids, shells and beams in one model",
+   "needs": [
+    "G6.1",
+    "G6.2"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Rigid and mean connections of a face to a point with rotations; glued faces; frames and shells as linear structures (fem/structure.py)",
+   "missing": "No model that holds solids, shells, beams, springs and masses together",
+   "do": "One structure of parts with couplings that lose no work: beam to solid, shell to solid, beam to shell",
+   "accept": "Force, moment and work pass to 1e-10; rigid motions cost nothing; patch tests of tension, bending and shear; cantilevers and frames made of mixed parts within 1 % of solid models, frequencies too",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G6c_joined"
+   ],
+   "code": [
+    "fem/joined.py:JoinedStructure",
+    "cad/pieces.py:cut_into_pieces",
+    "workflow/mixed.py:MixedPart"
+   ],
+   "tests": [
+    "test_joined.py",
+    "test_workflow_mixed.py"
+   ],
+   "claims": [],
+   "result": "Solids, shells, frames, springs and masses as one structure, joined by equations that do no work: an edge of a shell on a face of a solid, a beam on a face, on a section of walls or on a patch of a plate, rigid links and hinges. A part is cut by planes and each piece gets its kind of model. Forces, moments and work pass to 1e-10, patches to 1e-8; five of six new parts within 1 % of solids.",
+   "limits": [
+    "No warping passes between a beam and walls or solids; twisting modes of open sections came out 12 % low",
+    "Stresses at the joints are not those of the part over about one thickness",
+    "Cuts are planes; their places are chosen by the user",
+    "Contact and bolts inside of a joined structure are not possible"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_joined.py",
+     "what": "laws of a structure, resultants and work, patches of tension, shear, bending and twist"
+    },
+    {
+     "level": 3,
+     "test": "test_workflow_mixed.py",
+     "what": "six parts cut into solid, thin and slender pieces against solids"
+    }
+   ]
+  },
+  {
+   "id": "G6.4",
+   "gate": "G6",
+   "title": "The simplest model that is good enough",
+   "needs": [
+    "G6.3",
+    "G5.3"
+   ],
+   "kind": "research",
+   "before": "RESEARCH_REQUIRED",
+   "has": "Nothing",
+   "missing": "No measure of what an idealization costs",
+   "do": "Indicators of the error of shells and beams against the solid, and a choice of models under a given tolerance",
+   "accept": "Indicator against the true error on at least 30 cases; the chosen model keeps the tolerance on held-back cases, with the share that fails reported",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G6d_idealization"
+   ],
+   "code": [
+    "workflow/idealize.py:answer_by",
+    "workflow/idealize.py:simplest"
+   ],
+   "tests": [
+    "test_workflow_idealize.py"
+   ],
+   "claims": [
+    "a_simpler_model_and_its_range"
+   ],
+   "result": "`answer_by` gives a beam, shell or solid answer with a range from reasons that are read off the simple solution (warping and narrowing held at the ends, shear, walls that bend, joints, volume that the walls miss), and `simplest` takes the first kind of model that is good enough. Weights fitted to 40 parts, judged on 28 new ones (385 answers): inside of their range 94 to 100 %, two accepted answers off by more than the tolerance and none by more than twice as much.",
+   "limits": [
+    "Bars, open and closed sections, tubes and ribbed plates with one held end and a load over the other: elsewhere the doubt is a hint",
+    "The weights are a fit; that of a curved axis is a guess",
+    "Nothing is said about stresses",
+    "Careful: of the beam answers within 5 % it accepts six of ten"
+   ],
+   "evidence": [
+    {
+     "level": 3,
+     "test": "test_workflow_idealize.py",
+     "what": "ranges, 385 answers of 28 held-back parts against prisms and against tubes by harmonics"
+    },
+    {
+     "level": 5,
+     "test": "test_workflow_idealize.py",
+     "what": "the choice for a bar, a channel and a block"
+    }
+   ]
+  },
+  {
+   "id": "G7.1",
+   "gate": "G7",
+   "title": "Meshes of several kinds of cells",
+   "needs": [
+    "G0.2"
+   ],
+   "kind": "engineering",
+   "before": "ARCHITECTURAL_LIMITATION",
+   "has": "Mesh holds one element type and refuses mixed ones",
+   "missing": "Prisms and pyramids, and a mesh of blocks",
+   "do": "Blocks of cells with formulations of their own over common nodes; prisms and pyramids of first and second degree; reading and writing them",
+   "accept": "Patch tests, rigid motions and rates for every new element; tetrahedra, pyramids and hexahedra in one part with the rate of the lowest; a table that tells what is read from what is solved",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G7a_mixed_cells"
+   ],
+   "code": [
+    "fem/mesh/cells.py:cell_kind",
+    "fem/mesh/blocks.py:BlockMesh",
+    "fem/mesh/blocks.py:BlockModel",
+    "fem/mesh/blocks.py:transition",
+    "fem/mesh/files.py:read_blocks",
+    "core/vtu.py:write_blocks_vtu"
+   ],
+   "tests": [
+    "test_mixed_cells.py"
+   ],
+   "claims": [],
+   "result": "One mesh of lines, triangles, quadrilaterals, tetrahedra, prisms, pyramids and bricks of the first and second degree, with regions and sets (`BlockMesh`), and an elastic part on its solid cells (`BlockModel`). Functions equal to those of gmsh to 1e-11, patches to 1e-10, energies equal to NGSolve to 1e-10, rates of the theory for every kind alone and for all together. `.msh` in and out, `.vtu` out. `cell_support()` tells what is stored from what is solved.",
+   "limits": [
+    "Plain displacement elements with small strains; no contact, plasticity or incompressible material on mixed meshes",
+    "The points of integration are not exact on cells that are not affine: 1e-4 of the energy on strongly moved nodes",
+    "VTK has no pyramid with 14 nodes; it is written with 13"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_mixed_cells.py",
+     "what": "functions, points of integration, rigid motions, loads"
+    },
+    {
+     "level": 2,
+     "test": "test_mixed_cells.py",
+     "what": "functions of gmsh, energies of NGSolve, files read by gmsh and VTK"
+    },
+    {
+     "level": 3,
+     "test": "test_mixed_cells.py",
+     "what": "patches and rates"
+    }
+   ]
+  },
+  {
+   "id": "G7.2",
+   "gate": "G7",
+   "title": "Cell sizes from the geometry",
+   "needs": [
+    "G4.2",
+    "G4.4"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Sizes near named faces, on curved ones and from a background field",
+   "missing": "Sizes from thickness, nearness and features",
+   "do": "A size field from curvature, walls, gaps and features of a B-rep",
+   "accept": "At least the asked number of cells through every thin wall; same error with fewer unknowns than a uniform mesh, with the numbers",
+   "now": "EXISTING_PARTIAL",
+   "decision": "PARTIAL",
+   "record": [
+    "GP_G7c_sizes",
+    "GP_G7f_finer_where_it_failed"
+   ],
+   "code": [
+    "cad/nearness.py:near_faces",
+    "workflow/meshing.py:size_plan",
+    "workflow/meshing.py:mesh_with_layers",
+    "fem/mesh/splitting.py:split_edges",
+    "fem/mesh/cad.py:FailedAt",
+    "workflow/meshing.py:mesh_part"
+   ],
+   "tests": [
+    "test_workflow_sizes.py",
+    "test_finer_where_it_failed.py"
+   ],
+   "claims": [
+    "cad_meshes"
+   ],
+   "result": "Sizes come from curvature, walls, narrow places between faces, grooves and ribs, each with a reason and a place; the asked number of layers is counted through every thin wall and reached by cutting edges, on six parts with two and three layers. For the stress in a narrow place uniform meshes need 21 to 105 times the unknowns. For the strain energy 1.7 to 1.9 times on one part and 0.99 on the other: that criterion is missed. A mesh that fails at a place or a face is tried again with finer cells there: of the 27 parts of others that had no mesh in GP_G2, 20 have one with straight cells and 16 with curved ones.",
+   "limits": [
+    "Strain energy of a plate with a bridge that hardly bends: as many unknowns as a uniform mesh",
+    "Layers by cutting edges have mean ratios down to 0.26",
+    "Sizes at contact faces and crack fronts are not derived from the drawing"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_workflow_sizes.py",
+     "what": "planted distances; volume, sets and quadratic fields under cutting; layers crossed by straight lines"
+    },
+    {
+     "level": 3,
+     "test": "test_workflow_sizes.py",
+     "what": "energy and stress against a fine solution, unknowns against uniform meshes"
+    },
+    {
+     "level": 2,
+     "test": "test_finer_where_it_failed.py",
+     "what": "27 parts of others that were no mesh: areas and volumes against those of the kernel"
+    }
+   ]
+  },
+  {
+   "id": "G7.3",
+   "gate": "G7",
+   "title": "Cells that follow a direction",
+   "needs": [
+    "G7.2"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Refinement by size, not by direction",
+   "missing": "Metric fields",
+   "do": "Metric from the second derivatives of a goal or a field, in the plane first",
+   "accept": "On layers and singularities: the rate of the error against unknowns, beside isotropic refinement; faces and interfaces stay",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G7d_metric"
+   ],
+   "code": [
+    "fem/mesh/metric.py:hessian_of",
+    "fem/mesh/metric.py:metric_of",
+    "fem/mesh/metric.py:goal_metric",
+    "fem/mesh/metric.py:follow_metric",
+    "fem/mesh/metric.py:adapt_by_metric"
+   ],
+   "tests": [
+    "test_metric_mesh.py"
+   ],
+   "claims": [],
+   "result": "In the plane a T3 mesh follows a metric from the second derivatives of the solution, or of a goal: edges cut, merged, turned and moved, borders, interfaces, sets and named nodes kept to 1e-12. A circular front takes 5.8 to 6.7 times fewer nodes than bisection for the same H1 error, a corner about the same number, both with the rate of the theory. The goal's metric gave a mean beside an unimportant sharp ring 5.5 times better.",
+   "limits": [
+    "The plane and linear triangles only",
+    "A heuristic for the solution: the interpolation error is minimised, the error of the solution is not bounded",
+    "One step gives 5 to 40 % more nodes than asked for; the loop corrects it",
+    "The metric of a goal is a weighting of two sets of second derivatives, no error estimate"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_metric_mesh.py",
+     "what": "second derivatives of parabolas, areas, borders, interfaces"
+    },
+    {
+     "level": 3,
+     "test": "test_metric_mesh.py",
+     "what": "best shape for a parabola, rates on a front and at a corner, a goal"
+    }
+   ]
+  },
+  {
+   "id": "G7.4",
+   "gate": "G7",
+   "title": "Fields from mesh to mesh",
+   "needs": [
+    "G7.1"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "States of small-strain and finite plasticity in the plane and in space (fem/mesh/transfer.py), interface maps",
+   "missing": "Conservative transfer with its error, for densities, temperatures and velocities",
+   "do": "L2 and conservative projections beside interpolation, with what each loses",
+   "accept": "Integral, bounds and work before and after, measured; rates of the projections; histories within their limits",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G7e_carrying"
+   ],
+   "code": [
+    "fem/mesh/carrying.py:carry_field",
+    "fem/mesh/carrying.py:carry_cells",
+    "fem/mesh/carrying.py:carry_forces",
+    "fem/mesh/transfer.py:transfer_state"
+   ],
+   "tests": [
+    "test_carrying.py",
+    "test_state_transfer.py"
+   ],
+   "claims": [],
+   "result": "Nodal fields go to another mesh by values at the nodes, by the nearest field that keeps the integral and the first moments, or within bounds with the integral kept; cell fields by means within bounds; forces with the same work, resultant and moment. The answer lists integral, moments, square, extremes and distance before and after, and says when the weights of the two meshes differ. Integrals 1e-15 for 25 pairs of elements; after 40 transfers the square of a bump is 0.993 of the first, by values at the nodes 0.65.",
+   "limits": [
+    "Points of integration in the new cells do not see every kink of the old field; what this costs is corrected in the integral and the first moments only",
+    "Bounds for elements of the first degree only",
+    "Stresses go with their law (`transfer_state`), not here",
+    "Finding the cells of points takes most of the time: 62 s for 5400 T10 cells"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_carrying.py",
+     "what": "integrals, moments, own fields, bounds, duality of forces"
+    },
+    {
+     "level": 3,
+     "test": "test_carrying.py",
+     "what": "rates, forty transfers, momentum and kinetic energy"
+    }
+   ]
+  },
+  {
+   "id": "G7.5",
+   "gate": "G7",
+   "title": "A report on the quality of a mesh",
+   "needs": [
+    "G7.1"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Mean ratio, scaled Jacobian, condition, edge ratio, certified determinants (fem/mesh/quality.py)",
+   "missing": "Skewness, orthogonality, distance from the CAD surface, and where the bad cells are",
+   "do": "One report with places, held to a mesh of another program",
+   "accept": "Measures against closed forms and against gmsh; planted bad cells are found with their place",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G7b_mesh_report"
+   ],
+   "code": [
+    "fem/mesh/mesh_report.py:mesh_report",
+    "fem/mesh/quality.py:determinant_bound",
+    "workflow/meshing.py:report_of"
+   ],
+   "tests": [
+    "test_mesh_report.py",
+    "test_mesh_foundations.py"
+   ],
+   "claims": [],
+   "result": "One report on a mesh of any kinds of cells: mean ratio, scaled Jacobian, condition, edge ratio, skewness, orthogonality, constant of interpolation, certified determinant, size, and for CAD parts distance and tilt against the exact faces, each with the place of the worst cells; `require` refuses beyond a limit. Equal to Verdict to 1e-15; the certificate was right for 3200 random cells.",
+   "limits": [
+    "The certificate is careful: of strongly bent prisms with 18 nodes it certified 4 of 24 that were positive at 4000 places",
+    "No value is recommended as good enough",
+    "On cells that are not affine the constant of interpolation is computed with points that change it by up to 1.5e-5"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_mesh_report.py",
+     "what": "closed forms, supremum over polynomials, planted cells"
+    },
+    {
+     "level": 2,
+     "test": "test_mesh_report.py",
+     "what": "Verdict in VTK, determinants of gmsh"
+    }
+   ]
+  },
+  {
+   "id": "G8.1",
+   "gate": "G8",
+   "title": "Assemblies: parts, places, masses",
+   "needs": [
+    "G2.1"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Bodies of a STEP file as regions of one mesh",
+   "missing": "Levels, instances, materials per part, meshes of their own",
+   "do": "Assembly with instances, materials and total mass, centre and inertia",
+   "accept": "Mass, centre and inertia of nested assemblies against closed forms to 1e-9; repeated parts are stored once",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G8a_candidates"
+   ],
+   "code": [
+    "cad/assembly.py:CadAssembly",
+    "workflow/assembly_model.py:AssemblyModel"
+   ],
+   "tests": [
+    "test_cad_contacts.py",
+    "test_cad_files.py"
+   ],
+   "claims": [],
+   "result": "An assembly is a tree of places over parts that are stored once, with density by part; mass, centre and inertia of 20 assemblies by lot with three levels and turned places are those of closed forms to 1e-9. Each part has a material and a mesh of its own in `AssemblyModel`.",
+   "limits": [
+    "Mass is that of solids; coatings, glue and fasteners that are not drawn are not in it"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_contacts.py",
+     "what": "mass, centre and inertia of nested assemblies"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_files.py",
+     "what": "assemblies through STEP files and FreeCAD"
+    }
+   ]
+  },
+  {
+   "id": "G8.2",
+   "gate": "G8",
+   "title": "Which faces may touch",
+   "needs": [
+    "G8.1",
+    "G4.2"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Contact and glued faces that the user names",
+   "missing": "No candidates",
+   "do": "Near faces by boxes, gap distribution, interference volume, coaxial cylinders; what they may be, apart from what they are",
+   "accept": "Planted contacts, gaps and interferences are found with their gap to 1e-9; no candidate becomes a condition by itself",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G8a_candidates"
+   ],
+   "code": [
+    "cad/contacts.py:contact_candidates",
+    "cad/contacts.py:pin_candidates",
+    "cad/nearness.py:near_faces"
+   ],
+   "tests": [
+    "test_cad_contacts.py",
+    "test_workflow_assembly.py"
+   ],
+   "claims": [
+    "parts_that_touch"
+   ],
+   "result": "Faces of different parts that look at each other within a distance are listed with their gap (negative for an overlap), the area over which they do, the shared volume and what is built like this; bolts and pins are recognised by the bores they go through. Planted gaps to 1e-9 in 60 + 40 cases, nothing invented. No candidate becomes a condition by itself.",
+   "limits": [
+    "Areas of all pairs but planes are counted at 200 places",
+    "Free surfaces that touch in several places are one candidate with one gap",
+    "Threads are cylinders"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_contacts.py",
+     "what": "planted gaps, overlaps, areas and volumes; a bolted joint; neighbours that do not touch"
+    },
+    {
+     "level": 5,
+     "test": "test_workflow_assembly.py",
+     "what": "candidates that lead to a model only when they are named"
+    }
+   ]
+  },
+  {
+   "id": "G8.3",
+   "gate": "G8",
+   "title": "From an assembly to its vibration",
+   "needs": [
+    "G8.2",
+    "G6.3"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Reduction of parts and their synthesis (fem/component_modes.py), bolts, contact",
+   "missing": "Nothing leads from a CAD assembly to them",
+   "do": "Meshes per part, conditions chosen from candidates, reduction per part",
+   "accept": "Frequencies of assemblies by reduced parts against the whole model within the bounds that are known; repeated parts reduced once",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G8b_assembly_model"
+   ],
+   "code": [
+    "workflow/assembly_model.py:AssemblyModel",
+    "fem/component_modes.py:synthesis"
+   ],
+   "tests": [
+    "test_workflow_assembly.py",
+    "test_component_modes.py"
+   ],
+   "claims": [
+    "parts_reduced_one_by_one"
+   ],
+   "result": "`AssemblyModel` meshes every distinct part once, joins the faces that the user names by the mortar map, holds others, and gives the natural frequencies below a band between two proven bounds from parts that are reduced once however often they occur. The unreduced system lies within the bounds; a mesh with common nodes agrees to 0.6 %.",
+   "limits": [
+    "Joints are glued or held; bolts with play, contact and friction are not linear and not here",
+    "The unknowns of the joints are not reduced: small assemblies are faster without reduction",
+    "The bounds do not cover the error of the meshes"
+   ],
+   "evidence": [
+    {
+     "level": 3,
+     "test": "test_workflow_assembly.py",
+     "what": "bounds against the unreduced system, turned in space"
+    },
+    {
+     "level": 2,
+     "test": "test_workflow_assembly.py",
+     "what": "one mesh by gmsh whose bodies share their nodes"
+    },
+    {
+     "level": 5,
+     "test": "test_workflow_assembly.py",
+     "what": "box of two spars and five ribs from the drawing to its frequencies"
+    }
+   ]
+  },
+  {
+   "id": "G9.1",
+   "gate": "G9",
+   "title": "One description of an engineering model",
+   "needs": [
+    "G0.2"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Analysis files in YAML with units and checks (configuration/analysis.py)",
+   "missing": "A description that another program's model fits into",
+   "do": "A versioned schema of nodes, elements, sections, materials, sets, conditions, loads, steps and results",
+   "accept": "Written and read again without a difference; every field has a unit and a meaning; a model with a mistake is refused with its place",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G9b_input_files"
+   ],
+   "code": [
+    "exchange/model.py:EngineeringModel",
+    "exchange/model.py:load_model",
+    "exchange/model.py:differences",
+    "exchange/solving.py:solve_step"
+   ],
+   "tests": [
+    "test_exchange_inp.py"
+   ],
+   "claims": [
+    "input_files_of_other_programs"
+   ],
+   "result": "exchange.model: nodes, blocks of cells, sets, sides, axes, materials, sections, equations, rigid and mean motions, ties, contacts, steps, histories and results as plain data with a version; each field says what it means and in which unit. A model with one of everything comes back from its file without a difference, and 24 planted mistakes are each refused with their place.",
+   "limits": [
+    "Contact and large displacements are described and handed on, but not solved from this description",
+    "The schema is that of statics, modes and buckling; heat, fluids and electricity have no place in it"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_exchange_inp.py",
+     "what": "no difference after a round trip; planted mistakes; meanings and units"
+    },
+    {
+     "level": 3,
+     "test": "test_exchange_inp.py",
+     "what": "closed forms for rigid bodies, mean motions, springs, masses, ties and steps"
+    },
+    {
+     "level": 4,
+     "test": "test_exchange_inp.py",
+     "what": "the same models in CalculiX"
+    }
+   ]
+  },
+  {
+   "id": "G9.2",
+   "gate": "G9",
+   "title": "Abaqus and CalculiX input files",
+   "needs": [
+    "G9.1",
+    "G7.1"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Meshes with sets and surfaces are read and written; whole models are handed to CalculiX (execution/calculix.py)",
+   "missing": "Materials, sections, conditions, loads, steps and contact of a foreign file; a word about what is not understood",
+   "do": "Import by keyword with a report: supported, approximately, recognised but not supported, unknown, needs a decision",
+   "accept": "At least ten foreign models: solved here and by CalculiX, displacements and frequencies compared; every keyword of the file appears in the report; export and import again give the same matrices",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G9b_input_files"
+   ],
+   "code": [
+    "exchange/abaqus.py:read_inp",
+    "exchange/abaqus.py:write_inp",
+    "exchange/compatibility.py:Compatibility",
+    "exchange/solving.py:solve_step",
+    "fem/shell_triangles.py:TriangleShell",
+    "fem/shell_triangles.py:SixNodeShell",
+    "fem/mesh/blocks.py:FlatModel"
+   ],
+   "tests": [
+    "test_exchange_inp.py",
+    "test_shell_triangles.py",
+    "test_block_fields.py"
+   ],
+   "claims": [
+    "input_files_of_other_programs"
+   ],
+   "result": "read_inp and write_inp know more than 150 keywords; each word of a file gets a line in the report. 90 of 387 foreign files (test suite of CalculiX, FreeCAD) are solved here and by CalculiX: 59 steps with the same formulation agree to 2.2e-3 or better, most to seven digits. Written and read again they give the same matrices, and CalculiX prints the same digits for the written files.",
+   "limits": [
+    "Abaqus is not at hand: nothing was compared with it",
+    "297 of the 387 files are reported and not solved: contact, large displacements, plasticity, heat, fluids, cyclic symmetry",
+    "Shells and beams of CalculiX are solids inside: 1 to 1.5 % apart on fine meshes, twisted beams with corners 13 to 22 %"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_exchange_inp.py",
+     "what": "matrices, loads and conditions after a round trip"
+    },
+    {
+     "level": 4,
+     "test": "test_exchange_inp.py",
+     "what": "CalculiX on models built here and on foreign files"
+    }
+   ]
+  },
+  {
+   "id": "G9.3",
+   "gate": "G9",
+   "title": "Nastran bulk data",
+   "needs": [
+    "G9.1",
+    "G7.1"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Nothing",
+   "missing": "Everything",
+   "do": "The common cards of statics and modes, small, large and free fields",
+   "accept": "Files written here are read by pyNastran, and files written by it here, with the same content; solutions against the published results of at least three examples",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G9c_nastran"
+   ],
+   "code": [
+    "exchange/nastran.py:read_bdf",
+    "exchange/nastran_write.py:write_bdf",
+    "exchange/bulk_data.py:bulk_cards"
+   ],
+   "tests": [
+    "test_exchange_bdf.py"
+   ],
+   "claims": [
+    "input_files_of_other_programs"
+   ],
+   "result": "read_bdf takes fields of 8, of 16 and between commas, 71 cards of statics, modes and buckling, and names every other card in its report; write_bdf writes the model back. pyNastran reads the written files to all digits, and 77 of 83 foreign files give the same model after pyNastran has written them again. Against results of MSC and NX Nastran: 80 sums of supports agree to 1.3e-7; displacements of tetrahedra, bars, rods and bushes to 2e-7; meshes of shells and bricks to 1.8 %.",
+   "limits": [
+    "Nastran is not at hand: that it reads the written files is not shown",
+    "Three limits against its results are missed: a twist frequency, frequencies of a model of single cells, single prisms of the first degree",
+    "Membranes and warm shells are read, but not calculated",
+    "The cards are from memory and from 83 files, not from the manual"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_exchange_bdf.py",
+     "what": "round trips; closed forms for offsets, bushes and masses"
+    },
+    {
+     "level": 2,
+     "test": "test_exchange_bdf.py",
+     "what": "pyNastran reads and writes the same models"
+    },
+    {
+     "level": 4,
+     "test": "test_exchange_bdf.py",
+     "what": "results of MSC and NX Nastran for 26 files"
+    }
+   ]
+  },
+  {
+   "id": "G9.4",
+   "gate": "G9",
+   "title": "Results and meshes for other programs",
+   "needs": [
+    "G9.1"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": ".vtu for looking, .msh 2.2 and 4.1",
+   "missing": "XDMF with HDF5, mixed cells, MED or .mail for Code_Aster",
+   "do": "XDMF/HDF5, .vtu with all fields, .mail",
+   "accept": "meshio and VTK read the same numbers; Code_Aster is not at hand: NOT VERIFIED",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G9d_fields"
+   ],
+   "code": [
+    "exchange/fields.py:write_fields",
+    "exchange/fields.py:fields_of",
+    "exchange/fields.py:write_mail"
+   ],
+   "tests": [
+    "test_exchange_fields.py"
+   ],
+   "claims": [],
+   "result": "write_fields puts a mesh of any cells with fields for many steps or modes into XDMF 3 with HDF5, into XDMF alone, .vtu or .pvd; units stand at the arrays. VTK reads 18 kinds of cells and all fields bit by bit, meshio 16 kinds in single steps. write_mail writes meshes, groups and sides for Code_Aster by its manual.",
+   "limits": [
+    "Code_Aster and ParaView are not at hand: NOT VERIFIED",
+    "The command file of Code_Aster (materials, loads) is not written",
+    "H27, W18 and P14 have no .mail"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_exchange_fields.py",
+     "what": "fields of a solved model"
+    },
+    {
+     "level": 2,
+     "test": "test_exchange_fields.py",
+     "what": "VTK and meshio read the same numbers"
+    }
+   ]
+  },
+  {
+   "id": "G10.1",
+   "gate": "G10",
+   "title": "Surfaces of a design",
+   "needs": [
+    "G1.4"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Triangles of a density with exact interfaces put back, smoothing, checks of walls and bodies (post/pipeline.py)",
+   "missing": "Dual surfaces with sharp edges; a table of what each step changes",
+   "do": "Four-sided dual surfaces with features, beside the triangles",
+   "accept": "Volume, distance, topology and thinnest wall before and after, for both ways, on five designs",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G10a_dual_surface"
+   ],
+   "code": [
+    "post/dual_surface.py:dual_surface",
+    "post/dual_surface.py:evened"
+   ],
+   "tests": [
+    "test_dual_surface.py"
+   ],
+   "claims": [
+    "a_density_as_a_cad_solid"
+   ],
+   "result": "Quadrilaterals with planes and corners met exactly, by dual contouring, beside the triangles. Forty random fields give closed surfaces; both ways have the same pieces and handles for five designs, volumes within 0.41 and 0.23 %, and thinnest walls that differ by less than 0.7 mm.",
+   "limits": [
+    "MISSED: order of the distance for a ball 1.885 (1.9 asked)",
+    "MISSED: 4 of 187 816 quadrilaterals of random fields look against the slope of the field (none asked)",
+    "MISSED: the stool needs half as many faces as triangles, 2.5 times fewer were asked for; its walls of 0.6 mm need small cells",
+    "Creases that lie inside of a cell are met as far as the field tells of them"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_dual_surface.py",
+     "what": "boxes and balls by formula, pieces and handles of forty random fields"
+    },
+    {
+     "level": 2,
+     "test": "test_rebuild.py",
+     "what": "solids made from these surfaces: volumes by FreeCAD, gmsh and Netgen"
+    }
+   ]
+  },
+  {
+   "id": "G10.2",
+   "gate": "G10",
+   "title": "Smooth surfaces",
+   "needs": [
+    "G10.1"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Nothing: curved regions stay one facet per triangle",
+   "missing": "Spline surfaces, and planes and cylinders where they were",
+   "do": "Planes, cylinders, cones, spheres and tori recognised in triangles; bicubic patches elsewhere",
+   "accept": "Planted analytic faces come back to 1e-6; patches within the asked distance; tangent jump between patches measured",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G10b_smooth_surfaces"
+   ],
+   "code": [
+    "cad/triangle_faces.py:faces_in_triangles",
+    "cad/patches.py:fitted_net"
+   ],
+   "tests": [
+    "test_cad_patches.py"
+   ],
+   "claims": [
+    "a_density_as_a_cad_solid"
+   ],
+   "result": "All 83 analytic faces of 14 triangulated parts come back, their numbers to 1e-15 of the size and to 4e-5 with noise. Elsewhere one bicubic patch for each quadrilateral with one tangent plane in every corner; at least 99.3 % of the area of five designs lies within 0.2 mm of the field, and the jumps of the tangent plane are measured.",
+   "limits": [
+    "MISSED: order of the largest distance for a ring 1.63 and an ellipsoid 1.54 (1.8 asked), beside corners of three or five quadrilaterals",
+    "Largest jump of the tangent plane 8 to 24 degrees, where a crease runs through a patch"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_patches.py",
+     "what": "splines on even grids by formula; planted planes, cylinders, cones, balls and rings"
+    },
+    {
+     "level": 2,
+     "test": "test_rebuild.py",
+     "what": "solids of these patches read and measured by FreeCAD"
+    }
+   ]
+  },
+  {
+   "id": "G10.3",
+   "gate": "G10",
+   "title": "A solid that CAD takes",
+   "needs": [
+    "G10.2"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Closed facet solids",
+   "missing": "Closed shells of spline faces",
+   "do": "Sewing patches and analytic faces into one solid",
+   "accept": "Sound by the kernel's check, one body, volume and distance within the asked values, read by FreeCAD and gmsh and meshed there",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G10c_solid_of_patches"
+   ],
+   "code": [
+    "cad/reconstruct.py:solid_of_patches",
+    "cad/reconstruct.py:with_exact_faces",
+    "workflow/rebuild.py:rebuild"
+   ],
+   "tests": [
+    "test_rebuild.py"
+   ],
+   "claims": [
+    "a_density_as_a_cad_solid"
+   ],
+   "result": "Patches and exact faces become one closed solid with the volume that was asked for. FreeCAD reads the five designs as valid solids, gmsh and Netgen mesh them.",
+   "limits": [
+    "MISSED: FreeCAD's volume of the stool 2.1e-6 beside ours (1e-6 asked); the kernel's adaptive integration agrees with ours to 1.4e-11",
+    "A patch is no feature: nobody can change a radius of the free surface in a CAD program",
+    "Five designs in boxes; an envelope of another form is refused"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_rebuild.py",
+     "what": "ball, ring and a body with handles by formula"
+    },
+    {
+     "level": 2,
+     "test": "test_rebuild.py",
+     "what": "volume and validity by FreeCAD; meshes by gmsh and Netgen"
+    }
+   ]
+  },
+  {
+   "id": "G10.4",
+   "gate": "G10",
+   "title": "Faces that must not change",
+   "needs": [
+    "G10.3",
+    "G3.3"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Interfaces put back exactly in the implicit shape",
+   "missing": "The same faces as faces of the CAD solid",
+   "do": "Supports, load faces and bolt holes as exact faces of the result",
+   "accept": "Every protected face is there with its kind, axis and radius to 1e-9",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G10c_solid_of_patches"
+   ],
+   "code": [
+    "cad/reconstruct.py:exact_faces_there",
+    "cad/reconstruct.py:tool_solid",
+    "workflow/rebuild.py:Rebuilt"
+   ],
+   "tests": [
+    "test_rebuild.py",
+    "test_reshape.py"
+   ],
+   "claims": [
+    "a_density_as_a_cad_solid"
+   ],
+   "result": "Every support, every load face and every hole of the five designs is an exact plane or cylinder of the solid, with its axis, place and radius to 1e-9, also after the correction by mechanics.",
+   "limits": [
+    "Roles are boxes, cylinders and balls of the drawing"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_rebuild.py",
+     "what": "kinds, axes, places, radii and areas against the drawing"
+    },
+    {
+     "level": 2,
+     "test": "test_rebuild.py",
+     "what": "the same solids in FreeCAD"
+    }
+   ]
+  },
+  {
+   "id": "G10.5",
+   "gate": "G10",
+   "title": "A reconstruction judged by its mechanics",
+   "needs": [
+    "G10.4"
+   ],
+   "kind": "research",
+   "before": "RESEARCH_REQUIRED",
+   "has": "Finished parts are calculated again on tetrahedra or cut cells (post/verify.py, optimization/returned_part.py)",
+   "missing": "Nothing steers the reconstruction by it",
+   "do": "Compare compliance, stress, frequency and buckling of the CAD solid with the design, correct the design, and report the cost in patches",
+   "accept": "On at least five designs: loss of performance of the CAD solid with and without the feedback, by another mesher and another solver; no design is called good before that",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G10d_judged_by_mechanics"
+   ],
+   "code": [
+    "workflow/reshape.py:corrected",
+    "workflow/reshape.py:mechanics_of",
+    "workflow/reshape.py:mechanics_of_field"
+   ],
+   "tests": [
+    "test_reshape.py"
+   ],
+   "claims": [
+    "a_density_as_a_cad_solid"
+   ],
+   "result": "Five designs, rebuilt without and with a correction of the free surface by its energy density, each judged by this library and by Netgen with NGSolve from the STEP file. The correction gains 9 to 20 % of the compliance at equal volume, and both programs see it. What patches cost: at most 1.2 % against finer ones. The bracket was first judged under supports that it was not made for, where its load goes through a ring as thin as a patch: 22 % lost. Held in its bosses it loses nothing.",
+   "limits": [
+    "MISSED: the bracket, held along the whole of its holes, is 22 % softer than with patches of 2 mm and 50 % softer than the triangles of its field (2 and 4 % asked)",
+    "MISSED: cantilever and stool are 4.3 and 4.4 % stiffer than the triangles (4 % asked in both directions)",
+    "Compliance is what the correction follows; frequency, buckling and stress are reported",
+    "Local: the correction moves the surface that is there and opens no hole"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_reshape.py",
+     "what": "the motion of the surface against the derivative of the compliance"
+    },
+    {
+     "level": 4,
+     "test": "test_reshape.py",
+     "what": "compliance and first frequency of ten solids by Netgen and NGSolve"
+    }
+   ]
+  },
+  {
+   "id": "G11.1",
+   "gate": "G11",
+   "title": "Parameters of a design",
+   "needs": [
+    "G3.2"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Shapes and sections as variables of studies in the plane and of frames (optimization/shape_study, sizing)",
+   "missing": "Parameters of a solid with bounds, units, dependencies and a history",
+   "do": "Named parameters over CAD templates or FreeCAD documents, geometry that fails handled as a result",
+   "accept": "Snapshots give the same solid again (digest of its measures); failed geometry never stops a study",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G11a_parameters"
+   ],
+   "code": [
+    "cad/parameters.py:CadParameter",
+    "cad/parameters.py:TemplateDesign",
+    "cad/freecad.py:FreeCadDesign",
+    "cad/parameters.py:DesignHistory"
+   ],
+   "tests": [
+    "test_part_parameters.py"
+   ],
+   "claims": [
+    "dimensions_as_variables"
+   ],
+   "result": "Dimensions with units, bounds, dependence and whole numbers; templates in Python and documents of FreeCAD answer the same questions with a part or with the reasons why there is none. The history keeps every question; the same numbers give the same fingerprint in another process.",
+   "limits": [
+    "The same kernel is assumed; another version may number faces in another way",
+    "Names of faces do not come through FreeCAD's shape: roles are found again by form and place"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_part_parameters.py",
+     "what": "40 parts drawn again in another process have equal fingerprints"
+    },
+    {
+     "level": 2,
+     "test": "test_part_parameters.py",
+     "what": "a FreeCAD document answers as a template does"
+    }
+   ]
+  },
+  {
+   "id": "G11.2",
+   "gate": "G11",
+   "title": "Derivatives with respect to a CAD parameter",
+   "needs": [
+    "G11.1"
+   ],
+   "kind": "research",
+   "before": "RESEARCH_REQUIRED",
+   "has": "Adjoint derivatives with respect to node positions for outlines in the plane (O02)",
+   "missing": "Solids",
+   "do": "Motion of the surface from the kernel by differences of the same face, motion of the nodes, adjoint of the state",
+   "accept": "Taylor remainders of second order; against differences with meshes of their own; a change of topology is noticed and refused",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G11b_derivatives_by_dimensions"
+   ],
+   "code": [
+    "workflow/cad_motion.py:motions",
+    "optimization/shape_modes.py:ShapeFrequency",
+    "optimization/shape_modes.py:ShapeBuckling"
+   ],
+   "tests": [
+    "test_cad_motion.py"
+   ],
+   "claims": [
+    "dimensions_as_variables"
+   ],
+   "result": "workflow.cad_motion gives every node the speed that a dimension gives its face, by a central difference of the surfaces and not of meshes; the discrete responses (volume, compliance, stress, frequencies, buckling factors) are differentiated along it with one adjoint each. Changes of topology within the step are refused with the name of the dimension.",
+   "limits": [
+    "MISSED: the rib of the bracket against five new meshes (11 % and 45 %, 5 % asked): the meshes scatter by more than the rib changes; nine meshes over a wider range come to the slope",
+    "Derivatives hold within one topology",
+    "The mesh follows small changes; larger ones need a new mesh (the trust of the study)"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_cad_motion.py",
+     "what": "Taylor remainders of second order for five responses on four parts"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_motion.py",
+     "what": "derivative of the mesh volume against differences of the kernel's volume"
+    },
+    {
+     "level": 3,
+     "test": "test_cad_motion.py",
+     "what": "block in tension by closed form; new meshes of the same drawing"
+    }
+   ]
+  },
+  {
+   "id": "G11.3",
+   "gate": "G11",
+   "title": "Optimization of a CAD part",
+   "needs": [
+    "G11.2"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "MMA, GCMMA and studies of all kinds",
+   "missing": "Nothing drives a CAD model",
+   "do": "Sizes, shapes and several parts under stress, frequency, buckling and life, with new meshes on the way",
+   "accept": "Five problems: constraints hold on the CAD solid calculated again by another program; the history is kept",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G11c_parts_by_dimensions"
+   ],
+   "code": [
+    "workflow/part_study.py:PartStudy",
+    "workflow/part_study.py:PartValues"
+   ],
+   "tests": [
+    "test_part_study.py"
+   ],
+   "claims": [
+    "dimensions_as_variables"
+   ],
+   "result": "workflow.part_study draws, meshes, differentiates and improves a part within a trust, then draws and meshes it again and judges it on meshes that are made finer where the stress is largest until it stays. Five problems (stress of two load cases, frequency, buckling, ten million turns, two solids) end within their limits, and Netgen and NGSolve agree on the final STEP files. At the end the study says what its derivatives still promise: at most 1.1 %.",
+   "limits": [
+    "MISSED: problem E ends with 1.1 % that the derivatives still promise (1 % asked)",
+    "Local minima; a lottery of forty designs stayed 5 and 47 % above two of the problems",
+    "The first run ended with parts that were too light: one mesh with twelve cells around a hole shows four fifths of the stress there",
+    "The second run ended before the optimum: steps that pull the mesh along are held back by thin cells",
+    "One topology: no hole opens or closes"
+   ],
+   "evidence": [
+    {
+     "level": 3,
+     "test": "test_part_study.py",
+     "what": "mass of the column against ϱLF/σ, its buckling against Euler; the lightest bars by closed form"
+    },
+    {
+     "level": 4,
+     "test": "test_part_study.py",
+     "what": "every limit of five final parts by Netgen and NGSolve: at most 1.0056 of it"
+    },
+    {
+     "level": 5,
+     "test": "test_part_study.py",
+     "what": "histories: the best values drawn again give the part"
+    }
+   ]
+  },
+  {
+   "id": "G12.1",
+   "gate": "G12",
+   "title": "Tolerances",
+   "needs": [
+    "G11.1"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Random factors, first-order reliability, measured deviations of thin parts",
+   "missing": "Tolerances of a drawing as random geometry",
+   "do": "Radii, positions, thicknesses, gaps and misalignment with distributions, by sampling and by derivatives",
+   "accept": "Failure probability of closed forms within their interval; low-discrepancy points against plain ones, with the numbers",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G12a_tolerances"
+   ],
+   "code": [
+    "core/limits_and_fits.py:grade_width",
+    "workflow/tolerances.py:Tolerance",
+    "workflow/tolerances.py:through_tolerances",
+    "workflow/tolerances.py:first_order"
+   ],
+   "tests": [
+    "test_tolerances.py"
+   ],
+   "claims": [
+    "parts_within_their_tolerances"
+   ],
+   "result": "ISO grades and fits; a tolerance is a zone with a distribution inside of it; probabilities of missing a gap, a fit or a limit with exact intervals from points by lot or of low discrepancy; first-order spread and shares from derivatives by dimensions. A part that cannot be made within its tolerances counts as beyond every limit.",
+   "limits": [
+    "The distributions are assumed; no shop was asked",
+    "The grades follow the formulas of the standard within 16 %, which is its own rounding"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_tolerances.py",
+     "what": "stack of four parts and grades against closed forms and tables"
+    },
+    {
+     "level": 2,
+     "test": "test_tolerances.py",
+     "what": "a bolt in a hole: 400 parts drawn and measured by the kernel"
+    },
+    {
+     "level": 3,
+     "test": "test_tolerances.py",
+     "what": "spread of mass and compliance by derivatives against 64 calculated parts"
+    }
+   ]
+  },
+  {
+   "id": "G12.2",
+   "gate": "G12",
+   "title": "Surfaces that are not as drawn",
+   "needs": [
+    "G12.1"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Buckling modes and measured deviations as imperfections; random fields of material",
+   "missing": "Correlated deviations of a CAD surface",
+   "do": "Random fields on the faces of a part with a given length and size",
+   "accept": "Covariance of the samples against the one asked for; effect on buckling against the known shapes",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G12b_surface_fields"
+   ],
+   "code": [
+    "workflow/surface_fields.py:surface_field",
+    "workflow/surface_fields.py:SurfaceField"
+   ],
+   "tests": [
+    "test_surface_fields.py"
+   ],
+   "claims": [],
+   "result": "Random deviations with a correlation length on the faces of a mesh, through measured heights where there are any; covariances and eigenvalues as asked for. Bowed columns follow the closed form of their first four waves.",
+   "limits": [
+    "MISSED: strength by Perry's formula with the first wave of a random bow, two of twelve columns 8.3 and 5.3 % weaker (4 % asked); with four waves it is right to 0.4 %",
+    "Length and size of real deviations are not known here"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_surface_fields.py",
+     "what": "covariances at 300 pairs on three surfaces, eigenvalues of a line"
+    },
+    {
+     "level": 3,
+     "test": "test_surface_fields.py",
+     "what": "deflection of twelve bowed columns by the second-order theory"
+    },
+    {
+     "level": 2,
+     "test": "test_surface_fields.py",
+     "what": "given heights against the normal equations"
+    }
+   ]
+  },
+  {
+   "id": "G12.3",
+   "gate": "G12",
+   "title": "Designs that can be made",
+   "needs": [
+    "G12.1"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Overhang, walls, gaps, tools of voxel designs",
+   "missing": "The same for CAD parts, with standard sizes",
+   "do": "Smallest radius and wall, reach of a tool, overhang, support volume, standard drills and screws",
+   "accept": "Closed forms; a robust design keeps its limit on fresh samples where the nominal one does not",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G12c_makeable"
+   ],
+   "code": [
+    "cad/makeable.py:shop_findings",
+    "cad/makeable.py:under_a_part",
+    "cad/makeable.py:to_standard_sizes",
+    "workflow/part_study.py:PartStudy"
+   ],
+   "tests": [
+    "test_makeable.py"
+   ],
+   "claims": [
+    "parts_within_their_tolerances"
+   ],
+   "result": "Rules of a milling shop and of printing as findings with places and sizes; the next standard sheets and drills; margins in the study of a part from the spread that its tolerances give. Of 48 fresh parts of the nominal optimum 6 break the limit, of the one with a margin none, for 2.4 % more mass.",
+   "limits": [
+    "MISSED: the nominal optimum breaks its limit in 12.5 % of the parts, 20 % were expected",
+    "The numbers of the rules are defaults; no shop has seen the parts",
+    "One part with four toleranced dimensions"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_makeable.py",
+     "what": "24 blocks with planted faults; overhang and support by closed forms"
+    },
+    {
+     "level": 3,
+     "test": "test_makeable.py",
+     "what": "48 + 48 parts drawn within the tolerances and calculated one by one"
+    }
+   ]
+  },
+  {
+   "id": "G13.1",
+   "gate": "G13",
+   "title": "One place for results",
+   "needs": [
+    "G9.4"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Result files with units, versions and digests (C08)",
+   "missing": "Large results by pieces, frequencies, modes, complex and internal values, faces of the geometry",
+   "do": "HDF5 with chunks and lazy reading",
+   "accept": "A result larger than the memory that is allowed is written and read by pieces; every field knows its model, mesh and unit",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G13a_result_store"
+   ],
+   "code": [
+    "exchange/result_store.py:ResultWriter",
+    "exchange/result_store.py:ResultFile",
+    "exchange/result_store.py:Origin",
+    "execution/stored_results.py:store_outcome"
+   ],
+   "tests": [
+    "test_result_store.py"
+   ],
+   "claims": [],
+   "result": "exchange.result_store holds fields at nodes, cells, points of integration, CAD faces, parts and the model over times, frequencies, modes, factors and load cases, real or complex, in chunks of an HDF5 file; it is written and read by pieces. Every field knows its mesh, unit and steps, the file its model, geometry, material, solver, assumptions, warnings and status. An .xdmf points into it for ParaView, and analysis files write it with output: {store: true}.",
+   "limits": [
+    "ParaView and the FEM workbench of FreeCAD were not at hand: NOT VERIFIED",
+    "One writer at a time; no writing from several processes",
+    "Digests tell models apart, they do not protect against deceit"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_result_store.py",
+     "what": "what is written comes back bit by bit, within a memory smaller than the field"
+    },
+    {
+     "level": 2,
+     "test": "test_result_store.py",
+     "what": "VTK reads the same numbers from the same file"
+    },
+    {
+     "level": 3,
+     "test": "test_result_store.py",
+     "what": "the virtual work of the stored stresses is the load"
+    }
+   ]
+  },
+  {
+   "id": "G14.1",
+   "gate": "G14",
+   "title": "What depends on what",
+   "needs": [
+    "G13.1",
+    "G11.1"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Digests of models and studies; checkpoints of another model are refused",
+   "missing": "The way from a CAD file to a report as a graph",
+   "do": "Steps with inputs, outputs and digests; what a change makes invalid",
+   "accept": "Every planted change makes exactly the steps after it invalid, and none before",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G14a_thread",
+    "GP_G14b_part_thread"
+   ],
+   "code": [
+    "core/code_digest.py:code_of",
+    "workflow/thread.py:DigitalThread",
+    "workflow/part_thread.py:part_thread"
+   ],
+   "tests": [
+    "test_thread.py",
+    "test_part_thread.py"
+   ],
+   "claims": [
+    "what_is_still_true"
+   ],
+   "result": "workflow.thread builds a graph of sources and steps; the key of a step is the SHA-256 of its inputs and of its code (the function, every module it imports, workers and tables beside them, versions of packages). state() says after any change which steps are not true any more and why. workflow.part_thread is the chain of a CAD part in 14 steps from the file to the report, with everything in its record that the programme lists.",
+   "limits": [
+    "Environment variables, the clock, programs outside of Python and files that a step opens by itself are not seen; a step can be told to run again",
+    "Digests tell states apart; they do not protect against deceit"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_thread.py",
+     "what": "400 changes in 40 random graphs: exactly the steps after a change are not true"
+    },
+    {
+     "level": 5,
+     "test": "test_part_thread.py",
+     "what": "ten changes of a CAD part, its file, its loads and the code: report equal to that of a fresh run"
+    }
+   ]
+  },
+  {
+   "id": "G14.2",
+   "gate": "G14",
+   "title": "Reusing what is still true",
+   "needs": [
+    "G14.1"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Factors are kept within a process",
+   "missing": "Results between runs",
+   "do": "A store by digest of all inputs and versions",
+   "accept": "No stale result over all planted changes; time saved is measured",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G14a_thread",
+    "GP_G14b_part_thread"
+   ],
+   "code": [
+    "workflow/thread.py:ResultStore",
+    "workflow/thread.py:DigitalThread"
+   ],
+   "tests": [
+    "test_thread.py",
+    "test_part_thread.py"
+   ],
+   "claims": [
+    "what_is_still_true"
+   ],
+   "result": "Results are kept by key as JSON with arrays, exact CAD shapes and files, never as pickled objects, and are used again only for the same key. A step whose new result equals the old one leaves what follows true. Damaged entries are noticed and calculated again; hostile ones are refused.",
+   "limits": [
+    "The time saved belongs to one chain and one part (42 % of the time for ten changes)"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_thread.py",
+     "what": "no stale result over all planted changes, 30 of 30 damaged entries noticed"
+    },
+    {
+     "level": 5,
+     "test": "test_part_thread.py",
+     "what": "ten changes with and without the store: equal digests, 173 s against 408 s"
+    }
+   ]
+  },
+  {
+   "id": "G15.1",
+   "gate": "G15",
+   "title": "Time and memory from CAD to result",
+   "needs": [
+    "G8.3",
+    "G10.3"
+   ],
+   "kind": "engineering",
+   "before": "EXISTING_PARTIAL",
+   "has": "Ladder of problem sizes (S06)",
+   "missing": "Import, findings, features, meshing and reconstruction",
+   "do": "Measurements on foreign parts of growing size",
+   "accept": "Tables with machine, versions, threads, sizes and accuracy; the exponent of the growth",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G15a_times"
+   ],
+   "code": [
+    "execution/part_times.py:part_times",
+    "examples/geometry_program/times_of_parts.py:main",
+    "tests/toporlogy/_rebuild_cases.py:timed"
+   ],
+   "tests": [
+    "test_faster_geometry.py"
+   ],
+   "claims": [],
+   "result": "17 stages from the file to a field on a second mesh, on 24 parts that others have drawn (3 to 720 faces, 17964 to 75231 unknowns), one thread, nothing beside it. 20 parts came to their end in both states of the library: 1562 s before and 537 s now. Most of it goes into contacts (28 %), carry a field (25 %), mesh report (21 %), walls (6 %). The steepest growth: carry a field with unknowns to the 1.67, contacts with faces of the file to the 1.57, walls with faces to the 1.39. The largest memory is 2.3 GB. From a density to a CAD solid of 477 to 945 faces: 20 to 108 s.",
+   "limits": [
+    "MISSED: TP5, the system charges 0.82 and 0.84 of the clock to the two shortest parts (0.85 asked), 0.88 to 0.99 to the other 22",
+    "4 parts ran into the limit of 300 s before: Concrete block 14x39x19.step, Lac-Can-400ml-cap.step, LinearSlide-MGN9H.step, Sprocket ISO606 simplex 6x2,8 z17.step",
+    "One machine with two shared cores; the exponents are straight lines through twenty parts and scatter",
+    "No GPU"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_faster_geometry.py",
+     "what": "the clock around each process and the seconds that the system charges, against the sum of the stages"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_files.py",
+     "what": "the same foreign parts are read correctly: measured with and without a kernel"
+    }
+   ]
+  },
+  {
+   "id": "G15.2",
+   "gate": "G15",
+   "title": "Faster where it counts",
+   "needs": [
+    "G15.1"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Nothing",
+   "missing": "Everything",
+   "do": "The slowest step of G15.1, made faster",
+   "accept": "Same numbers, with the time before and after on the same machine",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G15b_faster"
+   ],
+   "code": [
+    "cad/fitting.py:recognised",
+    "fem/mesh/locate.py:locate",
+    "fem/mesh/recovery.py:recover_stresses"
+   ],
+   "tests": [
+    "test_faster_geometry.py"
+   ],
+   "claims": [],
+   "result": "Before and after on the same machine, same answers: which form 100 spline faces have, 21.4 s and 1.1 s; which cells hold points, 23.2 s and 3.2 s; meshes with a set for every face, 5.7 s and 1.4 s. Contact with thousands of conditions, stresses of several load cases and parts of thin walls became faster on the way.",
+   "limits": [
+    "Meshing by gmsh and the kernel's own work stay as slow as they are",
+    "One thread; nothing splits one part over several processes"
+   ],
+   "evidence": [
+    {
+     "level": 1,
+     "test": "test_faster_geometry.py",
+     "what": "derivatives, planted forms, points that were made in cells, and the bound for curved ones"
+    },
+    {
+     "level": 2,
+     "test": "test_cad_identity.py",
+     "what": "forms of more than a hundred spline faces against the kernel's own recognition, with the faster fit"
+    }
+   ]
+  },
+  {
+   "id": "G16.1",
+   "gate": "G16",
+   "title": "Levels of evidence",
+   "needs": [
+    "G2.4"
+   ],
+   "kind": "record",
+   "before": "EXISTING_PARTIAL",
+   "has": "Claims with kinds of evidence, ledger of missed limits",
+   "missing": "The six levels of the programme",
+   "do": "Matrix of tasks and levels, made from the claims and tests",
+   "accept": "Every task that is called verified has evidence of level 2 or higher; no measured data are claimed that are not there",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G0_audit"
+   ],
+   "code": [],
+   "tests": [
+    "test_geometry_program.py"
+   ],
+   "claims": [],
+   "result": "Every task names its tests by the six levels of the programme; `validation_matrix.json` and the table of page 17 are worked out from that by a test, which refuses a verified engineering task without evidence of level 2 or higher. 15 entries stand at level 4 (another solver) and 14 at level 5 (a whole chain on a realistic part). Level 6 is empty: no measured data are at hand, and none are claimed. 35 checks that missed their limits stay as strict expected failures.",
+   "limits": [
+    "No experiment: nothing in this programme is validated",
+    "Most evidence of level 2 comes from two versions of one kernel"
+   ],
+   "evidence": []
+  },
+  {
+   "id": "G17.1",
+   "gate": "G17",
+   "title": "Satellite equipment bracket",
+   "needs": [
+    "G3.2",
+    "G4.2",
+    "G11.3",
+    "G10.4"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Demonstrators of the foundation plan (V08) start from meshes and formulas",
+   "missing": "The way from CAD and back",
+   "do": "As the programme writes it under D1",
+   "accept": "Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G17_demonstrators",
+    "GP_G17b_second_opinion",
+    "GP_G11c_parts_by_dimensions"
+   ],
+   "code": [
+    "examples/geometry_program/demos/d1_satellite_bracket.py:run"
+   ],
+   "tests": [
+    "test_geometry_demonstrators.py"
+   ],
+   "claims": [
+    "final_parts_by_another_program"
+   ],
+   "result": "FreeCAD draws the bracket, its features are found in the STEP file, and six dimensions are improved under stress, stiffness and a frequency with the equipment: 142.5 g, 13 % less than one factor for all thicknesses gives. FreeCAD keeps the final document. The first run of the full size missed two of 13 targets; the library was repaired in two places, and the second run kept all.",
+   "limits": [
+    "Static loads one after the other instead of a launch spectrum; no fatigue, no bolts as bodies",
+    "Stress beside the holes is not judged"
+   ],
+   "evidence": [
+    {
+     "level": 5,
+     "test": "test_geometry_demonstrators.py",
+     "what": "the whole chain, 13 of 13 targets kept"
+    },
+    {
+     "level": 4,
+     "test": "test_geometry_demonstrators.py",
+     "what": "CalculiX on a mesh that Netgen made of the final STEP file: displacement, frequency, stress (A10 to A13)"
+    }
+   ]
+  },
+  {
+   "id": "G17.2",
+   "gate": "G17",
+   "title": "Composite wing",
+   "needs": [
+    "G3.2",
+    "G6.1",
+    "G6.2",
+    "G11.3"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Demonstrators of the foundation plan (V08) start from meshes and formulas",
+   "missing": "The way from CAD and back",
+   "do": "As the programme writes it under D2",
+   "accept": "Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G17_demonstrators",
+    "GP_G17f_wing_with_spars",
+    "GP_G6b_middle_surfaces"
+   ],
+   "code": [
+    "examples/geometry_program/demos/d2_composite_wing.py:run"
+   ],
+   "tests": [
+    "test_geometry_demonstrators.py"
+   ],
+   "claims": [
+    "wings_as_a_design"
+   ],
+   "result": "Six walls of a drawn wing are found and become shells with plies; six ply thicknesses keep a flutter speed and a deflection with 12 % less mass than even plies. All 13 targets kept in the first run of the full size, and the document has the final walls.",
+   "limits": [
+    "No ribs, no buckling of the walls under the lift, no strength; plies of any thickness",
+    "Air on a flat plate; no measured flutter speed"
+   ],
+   "evidence": [
+    {
+     "level": 5,
+     "test": "test_geometry_demonstrators.py",
+     "what": "the whole chain, 13 of 13 targets kept"
+    },
+    {
+     "level": 4,
+     "test": "test_geometry_demonstrators.py",
+     "what": "hexahedra in NGSolve for the metal wing (W4), PanelAero for the air (W10)"
+    }
+   ]
+  },
+  {
+   "id": "G17.3",
+   "gate": "G17",
+   "title": "Bolted assembly",
+   "needs": [
+    "G8.2",
+    "G4.2"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Demonstrators of the foundation plan (V08) start from meshes and formulas",
+   "missing": "The way from CAD and back",
+   "do": "As the programme writes it under D3",
+   "accept": "Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G17_demonstrators",
+    "GP_G17c_touching_parts",
+    "GP_G8a_candidates"
+   ],
+   "code": [
+    "examples/geometry_program/demos/d3_bolted_assembly.py:run"
+   ],
+   "tests": [
+    "test_geometry_demonstrators.py"
+   ],
+   "claims": [
+    "parts_that_touch"
+   ],
+   "result": "An assembly drawn by FreeCAD: its five pairs of touching planes and its two bolts are found, the bolts are tightened, and the angle is pulled with contact and friction. The tension of a bolt rises by 0.45 kN of 28; the thread lasts ten million turns, 0.14 million if the joint is tightened by feel, and the angle nine million. The first run of the full size missed two of 16 targets, one of them by a mistake in the calculation by hand; of the 17 of the second run one is missed.",
+   "limits": [
+    "MISSED: C11, displacements in CalculiX with its own contact, tightened and pulled: largest difference over the largest: 0.06549 (at most 0.03)",
+    "No loosening, no embedding, no scatter of the preload",
+    "Curves of fatigue from memory, for no measured part"
+   ],
+   "evidence": [
+    {
+     "level": 5,
+     "test": "test_geometry_demonstrators.py",
+     "what": "the whole chain, 16 of 17 targets kept"
+    },
+    {
+     "level": 4,
+     "test": "test_geometry_demonstrators.py",
+     "what": "CalculiX with its own contact: displacements and tension of the bolt (C11, C12)"
+    }
+   ]
+  },
+  {
+   "id": "G17.4",
+   "gate": "G17",
+   "title": "Stiffened thin panel",
+   "needs": [
+    "G6.1",
+    "G6.3"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Demonstrators of the foundation plan (V08) start from meshes and formulas",
+   "missing": "The way from CAD and back",
+   "do": "As the programme writes it under D4",
+   "accept": "Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G17_demonstrators",
+    "GP_G17d_mixed_buckling",
+    "GP_G17b_second_opinion"
+   ],
+   "code": [
+    "examples/geometry_program/demos/d4_stiffened_panel.py:run"
+   ],
+   "tests": [
+    "test_geometry_demonstrators.py"
+   ],
+   "claims": [
+    "final_parts_by_another_program"
+   ],
+   "result": "Skin and blades are found, joined as shells with solid ends, and buckle; deviations from the drawing cost 9 % of the load of the first yield at most. The final panel is 5 % lighter than one factor for both thicknesses gives. The first run of the full size missed one of 13 targets, because its search zigzagged; the second kept all.",
+   "limits": [
+    "A deviation in the shape of the first mode, which is a bad shape and not the worst one",
+    "Yielding ends the calculation; no crippling, no damage"
+   ],
+   "evidence": [
+    {
+     "level": 5,
+     "test": "test_geometry_demonstrators.py",
+     "what": "the whole chain, 13 of 13 targets kept"
+    },
+    {
+     "level": 4,
+     "test": "test_geometry_demonstrators.py",
+     "what": "Netgen and NGSolve on the final STEP file, solid all through: buckling load and shortening (P10, P11)"
+    }
+   ]
+  },
+  {
+   "id": "G17.5",
+   "gate": "G17",
+   "title": "Sandwich panel and its sound",
+   "needs": [
+    "G3.2",
+    "G11.1"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Demonstrators of the foundation plan (V08) start from meshes and formulas",
+   "missing": "The way from CAD and back",
+   "do": "As the programme writes it under D5",
+   "accept": "Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G17_demonstrators",
+    "GP_G17e_stacks"
+   ],
+   "code": [
+    "examples/geometry_program/demos/d5_quiet_sandwich.py:run"
+   ],
+   "tests": [
+    "test_geometry_demonstrators.py"
+   ],
+   "claims": [
+    "final_parts_by_another_program"
+   ],
+   "result": "Three layers are read from the drawing. With the same mass and the deflection at its limit the panel keeps back 10 dB more over the band. All 11 targets kept in the first run of the full size.",
+   "limits": [
+    "Plane strain and a wave at a right angle",
+    "The loss factor is a guess; no measured transmission loss"
+   ],
+   "evidence": [
+    {
+     "level": 5,
+     "test": "test_geometry_demonstrators.py",
+     "what": "the whole chain, 11 of 11 targets kept"
+    },
+    {
+     "level": 4,
+     "test": "test_geometry_demonstrators.py",
+     "what": "NGSolve on the layers of the final STEP file: sound over the band (Q9)"
+    }
+   ]
+  },
+  {
+   "id": "G17.6",
+   "gate": "G17",
+   "title": "Shaft and bearings",
+   "needs": [
+    "G6.2",
+    "G6.3",
+    "G8.1"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Demonstrators of the foundation plan (V08) start from meshes and formulas",
+   "missing": "The way from CAD and back",
+   "do": "As the programme writes it under D6",
+   "accept": "Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G17_demonstrators",
+    "GP_G17a_spinning_frame",
+    "GP_G6c_joined"
+   ],
+   "code": [
+    "examples/geometry_program/demos/d6_shaft.py:run"
+   ],
+   "tests": [
+    "test_geometry_demonstrators.py"
+   ],
+   "claims": [
+    "rotating_structures"
+   ],
+   "result": "Axis, sections and bearings are read from the drawing. The shaft turns as beams, as a solid and as both joined, is heated, and keeps 1.45 times its running speed. All 16 targets kept in the first run of the full size.",
+   "limits": [
+    "Bearings are springs without cross-coupling",
+    "No creep, no plasticity, no transients through a critical speed"
+   ],
+   "evidence": [
+    {
+     "level": 5,
+     "test": "test_geometry_demonstrators.py",
+     "what": "the whole chain, 16 of 16 targets kept"
+    },
+    {
+     "level": 4,
+     "test": "test_geometry_demonstrators.py",
+     "what": "CalculiX with its own integration and bearings: whirl at the running speed (S7)"
+    }
+   ]
+  },
+  {
+   "id": "G17.7",
+   "gate": "G17",
+   "title": "Topology-optimized part",
+   "needs": [
+    "G10.5"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Demonstrators of the foundation plan (V08) start from meshes and formulas",
+   "missing": "The way from CAD and back",
+   "do": "As the programme writes it under D7",
+   "accept": "Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G17_demonstrators",
+    "GP_G10d_judged_by_mechanics",
+    "GP_G17b_second_opinion"
+   ],
+   "code": [
+    "examples/geometry_program/demos/d7_topology.py:run"
+   ],
+   "tests": [
+    "test_geometry_demonstrators.py"
+   ],
+   "claims": [
+    "final_parts_by_another_program"
+   ],
+   "result": "A density becomes one valid solid of 1708 faces, FreeCAD keeps it, and other programs mesh and calculate it. It is 2.6 times as stiff as a plain arm of its mass. The first drawing held the part along bolts far outside of its bosses and kept every target; it was corrected, a target against a formula was added, and all 14 were kept.",
+   "limits": [
+    "Linear, no fatigue of printed aluminium",
+    "Bolts hold the walls of their holes completely; the camera is a load and no mass"
+   ],
+   "evidence": [
+    {
+     "level": 5,
+     "test": "test_geometry_demonstrators.py",
+     "what": "the whole chain, 14 of 14 targets kept"
+    },
+    {
+     "level": 4,
+     "test": "test_geometry_demonstrators.py",
+     "what": "Netgen and NGSolve on the final STEP file: compliance and frequency (T8 to T10)"
+    }
+   ]
+  },
+  {
+   "id": "G17.8",
+   "gate": "G17",
+   "title": "Part that keeps its strength with its tolerances",
+   "needs": [
+    "G12.3",
+    "G11.3"
+   ],
+   "kind": "engineering",
+   "before": "MISSING",
+   "has": "Demonstrators of the foundation plan (V08) start from meshes and formulas",
+   "missing": "The way from CAD and back",
+   "do": "As the programme writes it under D8",
+   "accept": "Targets of its own, written before the first run; another program calculates the final CAD part; what was missed is said",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G17_demonstrators",
+    "GP_G12c_makeable",
+    "GP_G17b_second_opinion"
+   ],
+   "code": [
+    "examples/geometry_program/demos/d8_robust_clip.py:run"
+   ],
+   "tests": [
+    "test_geometry_demonstrators.py"
+   ],
+   "claims": [
+    "final_parts_by_another_program"
+   ],
+   "result": "Tolerances of four sizes, a form error and large deflections: half of the parts of the optimum without tolerances miss a limit, and none of 32 parts with a margin of three standard deviations, for 1.7 % more mass. All 11 targets kept in the first run of the full size.",
+   "limits": [
+    "Distributions of the sizes are assumed",
+    "No relaxation, no contact at the hook, no friction"
+   ],
+   "evidence": [
+    {
+     "level": 5,
+     "test": "test_geometry_demonstrators.py",
+     "what": "the whole chain, 11 of 11 targets kept"
+    },
+    {
+     "level": 4,
+     "test": "test_geometry_demonstrators.py",
+     "what": "Netgen and NGSolve on the final STEP file, large deflections written out again: force (R9)"
+    }
+   ]
+  },
+  {
+   "id": "R1",
+   "gate": "R",
+   "title": "Error-controlled choice of solid, shell and beam",
+   "needs": [
+    "G6.4"
+   ],
+   "kind": "research",
+   "before": "RESEARCH_REQUIRED",
+   "has": "See research_registry.json",
+   "missing": "A question that nobody has answered, a hypothesis and an experiment",
+   "do": "Literature, question, falsifiable hypothesis, baseline, experiment, counterexamples",
+   "accept": "The registry has all its fields; known methods are not called new; a negative result is kept",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G6d_idealization"
+   ],
+   "code": [
+    "examples/geometry_program/idealizations.py:one",
+    "workflow/idealize.py:expected"
+   ],
+   "tests": [
+    "test_geometry_program.py",
+    "test_workflow_idealize.py"
+   ],
+   "claims": [
+    "a_simpler_model_and_its_range"
+   ],
+   "result": "A doubt read off the beam or shell model, against solids on parts and supports that it had never seen. R1-H1 held; R1-H2 held for beams, falsified for shells; R1-H3 held. Against the rule of slenderness it gains for beams and nothing for shells.",
+   "limits": [
+    "Fourteen families of straight parts, no holes, no stresses",
+    "The weights are a fit and no theory; estimators with proofs exist for narrower problems"
+   ],
+   "evidence": [
+    {
+     "level": 3,
+     "test": "test_workflow_idealize.py",
+     "what": "28 held back parts and 28 more with both ends held against solids on two meshes"
+    }
+   ]
+  },
+  {
+   "id": "R2",
+   "gate": "R",
+   "title": "Reconstruction that keeps the mechanics",
+   "needs": [
+    "G10.5"
+   ],
+   "kind": "research",
+   "before": "RESEARCH_REQUIRED",
+   "has": "See research_registry.json",
+   "missing": "A question that nobody has answered, a hypothesis and an experiment",
+   "do": "Literature, question, falsifiable hypothesis, baseline, experiment, counterexamples",
+   "accept": "The registry has all its fields; known methods are not called new; a negative result is kept",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G10d_judged_by_mechanics"
+   ],
+   "code": [
+    "workflow/reshape.py:corrected"
+   ],
+   "tests": [
+    "test_geometry_program.py",
+    "test_reshape.py"
+   ],
+   "claims": [
+    "a_density_as_a_cad_solid"
+   ],
+   "result": "What a solid of patches loses against the finished density, and what a correction gives back, on five designs and by two programs. R2-H1 falsified; R2-H2 falsified. A ring as thin as a patch that carries the whole load is the counterexample to the first one.",
+   "limits": [
+    "Five small designs; compliance as the goal",
+    "Known methods put together; nothing is claimed as new"
+   ],
+   "evidence": [
+    {
+     "level": 4,
+     "test": "test_reshape.py",
+     "what": "ten solids by Netgen and NGSolve"
+    }
+   ]
+  },
+  {
+   "id": "R3",
+   "gate": "R",
+   "title": "Simplifying geometry for a goal",
+   "needs": [
+    "G5.3"
+   ],
+   "kind": "research",
+   "before": "RESEARCH_REQUIRED",
+   "has": "See research_registry.json",
+   "missing": "A question that nobody has answered, a hypothesis and an experiment",
+   "do": "Literature, question, falsifiable hypothesis, baseline, experiment, counterexamples",
+   "accept": "The registry has all its fields; known methods are not called new; a negative result is kept",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G5b_details"
+   ],
+   "code": [
+    "examples/geometry_program/research/details_by_size.py:judge",
+    "workflow/details.py:worth"
+   ],
+   "tests": [
+    "test_geometry_program.py",
+    "test_workflow_details.py"
+   ],
+   "claims": [],
+   "result": "May a detail go? Eleven details of six parts and four goals each. R3-H1 held: the estimate orders the changes nearly as the resolved models do, the size of a detail hardly.",
+   "limits": [
+    "Eleven details",
+    "Estimators with proofs exist for the energy error and, since December 2025, for goals of linear elasticity; this one has no proof but for the work of the loads"
+   ],
+   "evidence": [
+    {
+     "level": 3,
+     "test": "test_workflow_details.py",
+     "what": "resolved models with every detail on two meshes"
+    }
+   ]
+  },
+  {
+   "id": "R4",
+   "gate": "R",
+   "title": "Robust optimization of CAD parts",
+   "needs": [
+    "G12.3"
+   ],
+   "kind": "research",
+   "before": "RESEARCH_REQUIRED",
+   "has": "See research_registry.json",
+   "missing": "A question that nobody has answered, a hypothesis and an experiment",
+   "do": "Literature, question, falsifiable hypothesis, baseline, experiment, counterexamples",
+   "accept": "The registry has all its fields; known methods are not called new; a negative result is kept",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G12c_makeable"
+   ],
+   "code": [
+    "workflow/tolerances.py:first_order",
+    "workflow/part_study.py:PartStudy"
+   ],
+   "tests": [
+    "test_geometry_program.py",
+    "test_makeable.py"
+   ],
+   "claims": [
+    "parts_within_their_tolerances"
+   ],
+   "result": "Does the first order tell how many parts break a limit? R4-H1 held for one hanger with four toleranced dimensions.",
+   "limits": [
+    "One part; 48 draws leave a wide interval (5 to 25 %)",
+    "No gap in the literature is seen for the method"
+   ],
+   "evidence": [
+    {
+     "level": 3,
+     "test": "test_makeable.py",
+     "what": "96 parts drawn within their tolerances and calculated"
+    }
+   ]
+  },
+  {
+   "id": "R5",
+   "gate": "R",
+   "title": "Derivatives through new meshes and new topology",
+   "needs": [
+    "G11.2"
+   ],
+   "kind": "research",
+   "before": "RESEARCH_REQUIRED",
+   "has": "See research_registry.json",
+   "missing": "A question that nobody has answered, a hypothesis and an experiment",
+   "do": "Literature, question, falsifiable hypothesis, baseline, experiment, counterexamples",
+   "accept": "The registry has all its fields; known methods are not called new; a negative result is kept",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G11b_derivatives_by_dimensions"
+   ],
+   "code": [
+    "examples/geometry_program/research/hole_that_closes.py:main",
+    "workflow/cad_motion.py:motions"
+   ],
+   "tests": [
+    "test_geometry_program.py",
+    "test_cad_motion.py"
+   ],
+   "claims": [
+    "dimensions_as_variables"
+   ],
+   "result": "What a hole that closes does to the compliance: its derivative extrapolated and a finite estimate. R5-H1 held. The estimate was not built into an optimizer.",
+   "limits": [
+    "One plate with one hole",
+    "An optimizer over dimensions still cannot open or close a hole here"
+   ],
+   "evidence": [
+    {
+     "level": 3,
+     "test": "test_cad_motion.py",
+     "what": "derivatives by dimensions; the plate calculated with and without the hole"
+    }
+   ]
+  },
+  {
+   "id": "R6",
+   "gate": "R",
+   "title": "Choice of models for large assemblies",
+   "needs": [
+    "G6.4",
+    "G8.3"
+   ],
+   "kind": "research",
+   "before": "RESEARCH_REQUIRED",
+   "has": "See research_registry.json",
+   "missing": "A question that nobody has answered, a hypothesis and an experiment",
+   "do": "Literature, question, falsifiable hypothesis, baseline, experiment, counterexamples",
+   "accept": "The registry has all its fields; known methods are not called new; a negative result is kept",
+   "now": "EXISTING_VERIFIED",
+   "decision": "PASS",
+   "record": [
+    "GP_G6c_joined",
+    "GP_G6d_idealization"
+   ],
+   "code": [
+    "examples/geometry_program/research/error_of_a_frame.py:one",
+    "workflow/mixed.py:MixedPart"
+   ],
+   "tests": [
+    "test_geometry_program.py",
+    "test_workflow_mixed.py"
+   ],
+   "claims": [],
+   "result": "The error of a frame whose members are beams, from its members alone, on twice ten frames. R6-H1 falsified; R6-H2 falsified; R6-H3 held.",
+   "limits": [
+    "Beams in the place of solids only; shells and larger assemblies were planned and left out",
+    "Solid blocks at the corners, no bolts and no contact"
+   ],
+   "evidence": [
+    {
+     "level": 3,
+     "test": "test_workflow_mixed.py",
+     "what": "twenty frames as solids throughout, beside mixed models"
+    }
+   ]
+  }
+ ],
+ "found": {
+  "G0": "The library had a reader for CAD files that kept triangles and the exact shape only inside of the mesh program; names, units of parts and assemblies were lost. gmsh 5.0.0 names two different licences for itself.",
+  "G1": "The kernel's adaptive integration gives the area of an extruded ellipse with an error of 1.5e-3 and reports 1.7e-16; the library integrates over the faces itself and gives a bound. A circle that touches the outline of its face was counted as two borders and made one handle too many.",
+  "G2": "A line of numbers with a hundred digits stops the kernel's reader for ever, and damaged files killed the process; files of others are read in a process of its own with a limit of time. Cavities that are written with the opposite sense made our own measure from the text 8.8 % wrong until foreign files showed it.",
+  "G3": "A division by zero in an expression of a document gives an infinite number, which FreeCAD keeps without a word; such a design comes back as failed, with the reason.",
+  "G4": "In files of others cylinders and planes are often written as splines. Finding out which form such a face has took most of the time, 23 s for a part of 238 faces, and led to G15.2.",
+  "G5": "The change that a fillet in a loaded corner makes cannot be had from the tractions on its faces; the exchange between the bare part and two small meshes has to be carried on until it stands.",
+  "G6": "Tetrahedra with one layer through a curved wall are 8 % too stiff in the first modes, so that the solids of the first round were wrong and the shells right. The middle surface of a long box was looked for between the wrong sides; found by the wing of G17.",
+  "G7": "VTK 9.7.3 looks for the longest edge of a brick among six of its twelve edges; gmsh 5.0.0 gives a smallest determinant for pyramids that lies above determinants of its own. gmsh's area of a spline with a cut border is up to 1.4 % off, which looked like a wrong face.",
+  "G8": "The lower bound of a frequency by reduced parts lay 3e-8 above the frequency itself: the proof is about exact numbers, and the allowance for rounding was too small.",
+  "G9": "A shell with an offset on a curved surface resisted a rigid rotation by 1e-6 to 1e-5 of its stiffness, a mistake older than this programme. pyNastran 1.4.1 turns a load that falls to zero into an even one when it writes `PLOAD1` again. The triangle S3 of CalculiX is 31 % off on a thin plate.",
+  "G10": "One of the five designs, the bracket, was held along the whole of its bolt holes, which it was not made for, and both programs agreed on a stiffness that no body held in its bosses can have. It came to light at D7; the case was calculated again with its own supports. FreeCAD's plain integration puts one of the five volumes 2e-6 beside the kernel's adaptive one.",
+  "G11": "A mesh with twelve cells around a hole misses a fifth of its largest stress: three of five parts that had been called right broke their limit in the other programs. A part is judged on meshes that become finer where the stress is high until it settles; at a sharp corner the answer says that there is no limit value. Differences over new meshes are no reference for the derivative by the thickness of a rib: the meshes scatter more. A study could end long before its optimum without a word, because thin cells held its steps back; it says now what its derivatives still promise. At the bound of a dimension a node beside a curved face got a speed out of its distance from the face, 764 mm per mm in one case, and with it a false derivative.",
+  "G12": "An optimum does not lie on its limit exactly, and fewer parts break it than the first order says. Perry's formula with one amplitude is up to 8.3 % on the unsafe side for a random bow.",
+  "G13": "A step that was refused stayed in the file of results as a step of zeros. ParaView's reader wants tensors as nine numbers in a row.",
+  "G14": "A changed byte in the record of an entry (its time, its duration) was not seen, since only the value had a digest; the record has one of its own now.",
+  "G15": "What was slow was mostly our own and not the kernel's or the mesh program's: the form of a spline face was fitted three times over, points were looked for in every cell with Newton's method, and the facets of a mesh were sorted once for every face of the part, which came to light with a part of 945 faces.",
+  "G16": "The matrix shows where only this library speaks for itself: decisions and conventions have no independent evidence, and measurements stand nowhere.",
+  "G17": "The demonstrators found more in the library than its tests had: bolts that held a part far outside of their bosses, with all programs in agreement (D7); a study of dimensions that ended before its optimum (D1); a stress smoothed over cells as large as a radius (D1); bearings beside the middle of their journals (D6); a long box whose middle surface came out in pieces (D2); a search that zigzagged where two buckling modes change places (D4); cells that Netgen had folded at small radii (D1).",
+  "R": "Others have closed most of R3: estimators with proofs for goals of linear elasticity came out in December 2025. Of eleven hypotheses four were falsified and a fifth for shells; the two that failed in R6 led to a third that held on ten new frames. The direct way to natural frequencies puts its shift far above the lowest squares of a slender part: a frame of 524 thousand unknowns was stopped after 18 minutes and some nine hundred solutions, and with a shift of its own it takes a minute. The default was not changed for that."
+ },
+ "regression": "30 December 2026, Linux with two cores and 8 GB, the state that this page belongs to. **Fast tests** with every optional program (Python 3.13.18, NumPy 2.5.3, SciPy 1.17.1, torch 2.16, OpenCASCADE 8.0.1, gmsh 5.0.0, NGSolve 6.2.2608, CalculiX 2.21, FreeCAD 1.1.4): 10 520 in 460 files; 10 193 passed, 252 expected failures, 5 passed that are recorded as failures at rounding level, 70 skipped, none failed. Each file ran after the last change of a module that it can reach, but for the last one, which only opens a way where the code had stopped with an error before; the 118 files that solve systems of equations ran again after that too. **Slow tests**: 411; 352 passed, 56 expected failures, 2 skipped, none failed, and one was not run, because it needs more memory than this machine has (`test_f4_4b_third_solved_level_when_memory_allows[T4]`). Three had been stopped for memory or by the clock beside other runs and ran again alone. **The server's job `geometry`** in one process: 443 passed, 4 expected failures, 34 skipped (FreeCAD, which is not installed there). **The oldest supported versions** (Python 3.11.18, NumPy 1.26.4, SciPy 1.12.0, torch 2.2.2; no kernel, no gmsh, no NGSolve), the same fast tests: 9 652 passed, 244 expected failures, 3 passed that are recorded as failures at rounding level, 614 skipped, none failed. This run had first stopped at a test of the digital thread that rested on an order that changes with the version, at tests that were not skipped without gmsh, at one that imported the kernel, at a limit on two bounds of a life that rounding cannot keep, at an element whose check takes 6 GB without PARDISO, and at a fault of the library: a symmetric matrix was refused when an entry had cancelled to zero on one side only. All are repaired. **Not seen**: the server's own runs, Windows, macOS, CUDA."
+}

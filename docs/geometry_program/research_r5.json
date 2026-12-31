@@ -1,0 +1,95 @@
+{
+ "what": "R5: what closing a hole does, by the derivative with respect to its radius and by an estimate of the finite change.",
+ "rows": [
+  {
+   "radius": 2.0,
+   "case": "pull",
+   "change": 0.02170641033784399,
+   "extrapolated": 0.044847471485556074,
+   "estimated": 0.021338615340608946,
+   "extrapolated over true": 2.0660934160710513,
+   "estimated over true": 0.9830559271887617
+  },
+  {
+   "radius": 2.0,
+   "case": "across",
+   "change": 0.01758193523236953,
+   "extrapolated": 0.03362431321951341,
+   "estimated": 0.017396604739859742,
+   "extrapolated over true": 1.912435279457109,
+   "estimated over true": 0.9894590390613781
+  },
+  {
+   "radius": 3.0,
+   "case": "pull",
+   "change": 0.05050557080769377,
+   "extrapolated": 0.10660685920553828,
+   "estimated": 0.04986583420877647,
+   "extrapolated over true": 2.1107940668853566,
+   "estimated over true": 0.9873333458332116
+  },
+  {
+   "radius": 3.0,
+   "case": "across",
+   "change": 0.03848470945886701,
+   "extrapolated": 0.07587154432941036,
+   "estimated": 0.038135434763134586,
+   "extrapolated over true": 1.9714724470117908,
+   "estimated over true": 0.9909243255141178
+  },
+  {
+   "radius": 4.0,
+   "case": "pull",
+   "change": 0.09344391078788636,
+   "extrapolated": 0.20363220995509276,
+   "estimated": 0.09283826100027627,
+   "extrapolated over true": 2.1791918621356623,
+   "estimated over true": 0.9935185740568491
+  },
+  {
+   "radius": 4.0,
+   "case": "across",
+   "change": 0.06856402445500429,
+   "extrapolated": 0.14084291168517526,
+   "estimated": 0.06813639662121986,
+   "extrapolated over true": 2.0541809324160165,
+   "estimated over true": 0.993763087316074
+  },
+  {
+   "radius": 5.0,
+   "case": "pull",
+   "change": 0.15329997849830332,
+   "extrapolated": 0.34874022120719567,
+   "estimated": 0.15241452699031144,
+   "extrapolated over true": 2.274887606791513,
+   "estimated over true": 0.9942240598031025
+  },
+  {
+   "radius": 5.0,
+   "case": "across",
+   "change": 0.10947669957235447,
+   "extrapolated": 0.2367402646708358,
+   "estimated": 0.109051600473824,
+   "extrapolated over true": 2.162471700330821,
+   "estimated over true": 0.996116990188862
+  },
+  {
+   "radius": 6.0,
+   "case": "pull",
+   "change": 0.23435561225132812,
+   "extrapolated": 0.5618137237695028,
+   "estimated": 0.23376377801421772,
+   "extrapolated over true": 2.3972701928170657,
+   "estimated over true": 0.9974746316871828
+  },
+  {
+   "radius": 6.0,
+   "case": "across",
+   "change": 0.16405793124075013,
+   "extrapolated": 0.3760504871490374,
+   "estimated": 0.16376743237755753,
+   "extrapolated over true": 2.292181086918587,
+   "estimated over true": 0.9982292909523143
+  }
+ ]
+}

@@ -1,0 +1,547 @@
+{
+ "commit": "742cc921",
+ "date": "29 December 2026",
+ "items": [
+  {
+   "id": "A01",
+   "item": "STEP reader",
+   "class": "EXISTING_PARTIAL",
+   "has": "gmsh in a process of its own reads the solids of a file in millimetres and gives faces with kind, area, centre and radius; the unit of the file is understood",
+   "missing": "Names of parts in an assembly, levels, repeated parts, placements, colours, materials; edges and anything between faces; a word about what was left out",
+   "kind_of_geometry": "exact in the kernel, a list of numbers here",
+   "code": [
+    "fem/mesh/cad.py:cad_solid",
+    "fem/mesh/cad.py:CadSolid"
+   ],
+   "tests": [
+    "test_cad_meshes.py"
+   ],
+   "claims": [
+    "cad_meshes"
+   ],
+   "debt": "Faces are called face1, face2 by the numbers of the kernel: after a change of the drawing the same name can be another face",
+   "tasks": [
+    "G2.1",
+    "G2.3",
+    "G3.3"
+   ]
+  },
+  {
+   "id": "A02",
+   "item": "STEP writer",
+   "class": "EXISTING_PARTIAL",
+   "has": "Closed triangle surfaces are written as an AP214 solid of planar facets, checked by reading them again with OpenCASCADE",
+   "missing": "Curved faces, assemblies, names, colours; AP242",
+   "kind_of_geometry": "facets",
+   "code": [
+    "post/step.py:write_step"
+   ],
+   "tests": [
+    "test_step_export.py"
+   ],
+   "claims": [],
+   "debt": "A design with ten thousand triangles becomes a solid with thousands of faces that a CAD program can open and hardly use",
+   "tasks": [
+    "G2.2",
+    "G10.3"
+   ]
+  },
+  {
+   "id": "A03",
+   "item": "OpenCASCADE",
+   "class": "EXISTING_PARTIAL",
+   "has": "Only behind gmsh, which hides edges, projections, normals, distances and repairs",
+   "missing": "Direct access",
+   "kind_of_geometry": "exact",
+   "code": [
+    "fem/mesh/cad.py:cad_solid",
+    "post/verify.py:tet_mesh"
+   ],
+   "tests": [
+    "test_cad_meshes.py",
+    "test_step_export.py"
+   ],
+   "claims": [],
+   "debt": "",
+   "tasks": [
+    "G1.1"
+   ]
+  },
+  {
+   "id": "A04",
+   "item": "gmsh",
+   "class": "EXISTING_VERIFIED",
+   "has": "Meshes of triangles and tetrahedra of first and second degree with sizes near faces, on curves and from a background field; the worker process keeps a crash away from the caller; volume and areas are held to the kernel within 2 %",
+   "missing": "Hexahedra, prisms, layers near walls, sizes from thickness",
+   "kind_of_geometry": "mesh",
+   "code": [
+    "fem/mesh/cad.py:cad_mesh",
+    "post/verify.py:tet_mesh"
+   ],
+   "tests": [
+    "test_cad_meshes.py",
+    "test_post_verify.py"
+   ],
+   "claims": [
+    "cad_meshes"
+   ],
+   "debt": "The 2 % are a guard and not an error estimate",
+   "tasks": [
+    "G7.1",
+    "G7.2"
+   ]
+  },
+  {
+   "id": "A05",
+   "item": "STL, PLY, OBJ",
+   "class": "EXISTING_PARTIAL",
+   "has": "STL is read and written, PLY and OBJ are written; STL can be voxelized",
+   "missing": "PLY and OBJ cannot be read; no 3MF; no word about holes or wrong normals of a foreign STL",
+   "kind_of_geometry": "triangles",
+   "code": [
+    "geometry.py:read_stl",
+    "geometry.py:write_stl",
+    "post/export.py:write_ply",
+    "post/export.py:write_obj",
+    "geometry.py:voxelize_mesh"
+   ],
+   "tests": [
+    "test_geometry.py",
+    "test_post_pipeline.py"
+   ],
+   "claims": [],
+   "debt": "",
+   "tasks": [
+    "G2.1",
+    "G2.2",
+    "G2.3"
+   ]
+  },
+  {
+   "id": "A06",
+   "item": "Boundary representation",
+   "class": "MISSING",
+   "has": "Closed triangle surfaces with checks of edges and components",
+   "missing": "Vertices, edges, wires, faces, shells and solids with their relations",
+   "kind_of_geometry": "triangles",
+   "code": [
+    "post/mesh.py:is_watertight",
+    "post/mesh.py:mesh_topology"
+   ],
+   "tests": [
+    "test_post_pipeline.py"
+   ],
+   "claims": [],
+   "debt": "",
+   "tasks": [
+    "G1.2"
+   ]
+  },
+  {
+   "id": "A07",
+   "item": "Meshes from CAD files",
+   "class": "EXISTING_VERIFIED",
+   "has": "STEP, BREP and IGES through gmsh to T4 and T10 meshes with named faces and bodies",
+   "missing": "Mixed cells; sizes from features; faces found again after a change",
+   "kind_of_geometry": "mesh",
+   "code": [
+    "fem/mesh/cad.py:cad_mesh"
+   ],
+   "tests": [
+    "test_cad_meshes.py"
+   ],
+   "claims": [
+    "cad_meshes"
+   ],
+   "debt": "",
+   "tasks": [
+    "G7.1",
+    "G7.2",
+    "G3.3"
+   ]
+  },
+  {
+   "id": "A08",
+   "item": "Primitives",
+   "class": "EXISTING_VERIFIED",
+   "has": "Boxes, balls, capsules, half spaces, polygons, cylinders, prisms, slots, tori, cones, extruded and revolved drawings, by distance or by a bound of it",
+   "missing": "Exact faces",
+   "kind_of_geometry": "implicit",
+   "code": [
+    "geometry.py:Shape",
+    "geometry.py:Box",
+    "solids.py:Torus",
+    "solids.py:Drawn",
+    "solids.py:Revolved"
+   ],
+   "tests": [
+    "test_geometry.py",
+    "test_solids.py"
+   ],
+   "claims": [],
+   "debt": "",
+   "tasks": [
+    "G1.4"
+   ]
+  },
+  {
+   "id": "A09",
+   "item": "Booleans",
+   "class": "EXISTING_PARTIAL",
+   "has": "Union, intersection and difference of implicit shapes by minimum and maximum; the result is a bound of the distance near the joins and not the distance",
+   "missing": "Booleans that give faces and edges",
+   "kind_of_geometry": "implicit",
+   "code": [
+    "geometry.py:Union",
+    "geometry.py:csg"
+   ],
+   "tests": [
+    "test_geometry.py"
+   ],
+   "claims": [],
+   "debt": "",
+   "tasks": [
+    "G1.3",
+    "G2.2"
+   ]
+  },
+  {
+   "id": "A10",
+   "item": "Signed distances",
+   "class": "EXISTING_VERIFIED",
+   "has": "Distances of grids with a contract that is tested, opening and closing by balls, redistancing; distance to triangles",
+   "missing": "Distance to an exact face",
+   "kind_of_geometry": "implicit",
+   "code": [
+    "post/sdf.py:redistance",
+    "geometry.py:mesh_sdf_grid",
+    "solids.py:TriangleSurface"
+   ],
+   "tests": [
+    "test_sdf_contract.py",
+    "test_post_sdf.py"
+   ],
+   "claims": [],
+   "debt": "",
+   "tasks": [
+    "G1.3",
+    "G1.4"
+   ]
+  },
+  {
+   "id": "A11",
+   "item": "Voxels",
+   "class": "EXISTING_VERIFIED",
+   "has": "Volume fractions of implicit shapes and of closed triangle surfaces, bores along an axis",
+   "missing": "Bores in other directions",
+   "kind_of_geometry": "voxels",
+   "code": [
+    "geometry.py:voxelize",
+    "geometry.py:voxelize_mesh",
+    "geometry.py:find_bores"
+   ],
+   "tests": [
+    "test_geometry.py"
+   ],
+   "claims": [],
+   "debt": "find_bores calls a round hole a bore; it does not ask what it is for",
+   "tasks": [
+    "G4.2"
+   ]
+  },
+  {
+   "id": "A12",
+   "item": "Mesh format",
+   "class": "ARCHITECTURAL_LIMITATION",
+   "has": "One element type per mesh, 13 types of cells, regions, named facets with sides",
+   "missing": "Several kinds of cells in one mesh; prisms and pyramids",
+   "kind_of_geometry": "mesh",
+   "code": [
+    "fem/mesh/mesh.py:Mesh",
+    "fem/mesh/topology.py:validate_mesh"
+   ],
+   "tests": [
+    "test_mesh_files.py"
+   ],
+   "claims": [],
+   "debt": "Mixed files are refused with a clear sentence",
+   "tasks": [
+    "G7.1"
+   ]
+  },
+  {
+   "id": "A13",
+   "item": "Names of boundaries and regions",
+   "class": "EXISTING_PARTIAL",
+   "has": "Names of facets and regions go through files, meshes, refinement and cutting; sides of drawings are found again on every mesh",
+   "missing": "Names on CAD faces that survive a change of the drawing",
+   "kind_of_geometry": "",
+   "code": [
+    "fem/mesh/files.py:read_mesh_file",
+    "fem/mesh/files.py:renamed",
+    "fem/mesh/cad.py:CadFace"
+   ],
+   "tests": [
+    "test_mesh_files.py",
+    "test_cad_meshes.py"
+   ],
+   "claims": [],
+   "debt": "",
+   "tasks": [
+    "G3.3"
+   ]
+  },
+  {
+   "id": "A14",
+   "item": "Refinement",
+   "class": "EXISTING_PARTIAL",
+   "has": "Newest-vertex bisection of triangles, sizes from estimated errors for drawn parts, solids and CAD solids",
+   "missing": "Refinement by direction; sizes from the geometry",
+   "kind_of_geometry": "mesh",
+   "code": [
+    "fem/mesh/adaptivity.py:refine"
+   ],
+   "tests": [
+    "test_adaptivity.py"
+   ],
+   "claims": [
+    "error_of_a_goal",
+    "estimated_error"
+   ],
+   "debt": "",
+   "tasks": [
+    "G7.2",
+    "G7.3"
+   ]
+  },
+  {
+   "id": "A15",
+   "item": "Post-processing of designs",
+   "class": "EXISTING_VERIFIED",
+   "has": "From densities to a closed surface: threshold by volume, exact interfaces put back, smoothing, walls, bodies, overhang, thinnest wall, with a gate for manufacture",
+   "missing": "Smooth CAD faces",
+   "kind_of_geometry": "triangles",
+   "code": [
+    "post/pipeline.py:finalize",
+    "post/checks.py:manufacturing_checks",
+    "post/regularize.py:adaptive_opening"
+   ],
+   "tests": [
+    "test_post_pipeline.py",
+    "test_post_checks.py"
+   ],
+   "claims": [],
+   "debt": "",
+   "tasks": [
+    "G10.1",
+    "G10.2"
+   ]
+  },
+  {
+   "id": "A16",
+   "item": "Calculating the finished part again",
+   "class": "EXISTING_VERIFIED",
+   "has": "Tetrahedra of second degree by gmsh on the finished surface; for meshes the outline is cut out of the cells",
+   "missing": "The same on a CAD solid with smooth faces, and a way back to the design",
+   "kind_of_geometry": "mesh",
+   "code": [
+    "post/verify.py:reverify",
+    "optimization/returned_part.py:returned_part"
+   ],
+   "tests": [
+    "test_post_verify.py",
+    "test_black_and_white.py"
+   ],
+   "claims": [
+    "part_of_a_design"
+   ],
+   "debt": "",
+   "tasks": [
+    "G10.5"
+   ]
+  },
+  {
+   "id": "A17",
+   "item": "Tests of CAD",
+   "class": "EXISTING_PARTIAL",
+   "has": "Thirteen checks with files that were written here, facet STEP files read by OpenCASCADE",
+   "missing": "A file that somebody else has drawn; another program than gmsh",
+   "kind_of_geometry": "",
+   "code": [],
+   "tests": [
+    "test_cad_meshes.py",
+    "test_step_export.py"
+   ],
+   "claims": [
+    "cad_meshes"
+   ],
+   "debt": "",
+   "tasks": [
+    "G2.4",
+    "G2.5"
+   ]
+  },
+  {
+   "id": "A18",
+   "item": "Other solvers",
+   "class": "EXISTING_PARTIAL",
+   "has": "CalculiX calculates whole models that were set up here; meshes go in and out of .inp and .msh",
+   "missing": "A foreign model with materials, loads and steps; Nastran; a report on what was not understood",
+   "kind_of_geometry": "",
+   "code": [
+    "execution/calculix.py:hand_over",
+    "fem/mesh/files.py:read_mesh_file"
+   ],
+   "tests": [
+    "test_mesh_files.py"
+   ],
+   "claims": [],
+   "debt": "Keywords of a foreign .inp that are not about the mesh are listed as ignored, and nothing says what that means for the model",
+   "tasks": [
+    "G9.1",
+    "G9.2",
+    "G9.3"
+   ]
+  },
+  {
+   "id": "A19",
+   "item": "Assemblies",
+   "class": "EXISTING_PARTIAL",
+   "has": "Bodies of a file as regions of one mesh, tied where they touch, contact between named faces, bolts",
+   "missing": "Levels, instances, meshes of their own, candidates for contact, mass by part",
+   "kind_of_geometry": "",
+   "code": [
+    "fem/mesh/model.py:ElasticModel",
+    "fem/component_modes.py:ReducedPart"
+   ],
+   "tests": [
+    "test_component_modes.py",
+    "test_bolted_joint.py"
+   ],
+   "claims": [
+    "parts_reduced_one_by_one",
+    "bolts_keep_their_length"
+   ],
+   "debt": "",
+   "tasks": [
+    "G8.1",
+    "G8.2",
+    "G8.3"
+   ]
+  },
+  {
+   "id": "A20",
+   "item": "Idealization",
+   "class": "MISSING",
+   "has": "Shells and frames are entered by hand; faces can be tied to a point with rotations",
+   "missing": "Middle surfaces, axes and sections from a solid; mixed models",
+   "kind_of_geometry": "",
+   "code": [
+    "fem/frame.py:Section",
+    "fem/shell.py:FlatShell",
+    "fem/interface_map.py:interface_map"
+   ],
+   "tests": [
+    "test_interface_map.py"
+   ],
+   "claims": [
+    "interface_transfer"
+   ],
+   "debt": "",
+   "tasks": [
+    "G6.1",
+    "G6.2",
+    "G6.3",
+    "G6.4"
+   ]
+  },
+  {
+   "id": "A21",
+   "item": "Repairs and simplification",
+   "class": "MISSING",
+   "has": "Triangle surfaces are cleaned (post/mesh.py)",
+   "missing": "Everything for a CAD solid",
+   "kind_of_geometry": "",
+   "code": [
+    "post/mesh.py:clean"
+   ],
+   "tests": [
+    "test_post_pipeline.py"
+   ],
+   "claims": [],
+   "debt": "",
+   "tasks": [
+    "G5.1",
+    "G5.2",
+    "G5.3"
+   ]
+  },
+  {
+   "id": "A22",
+   "item": "FreeCAD",
+   "class": "MISSING",
+   "has": "Nothing",
+   "missing": "Everything",
+   "kind_of_geometry": "",
+   "code": [],
+   "tests": [],
+   "claims": [],
+   "debt": "",
+   "tasks": [
+    "G3.1",
+    "G3.2",
+    "G3.3",
+    "G3.4",
+    "G3.5",
+    "G3.6"
+   ]
+  },
+  {
+   "id": "A23",
+   "item": "Parameters of a CAD part",
+   "class": "MISSING",
+   "has": "Outlines and sections in the plane are design variables (optimization/shape_study.py)",
+   "missing": "A solid",
+   "kind_of_geometry": "",
+   "code": [],
+   "tests": [
+    "test_shape_and_sizes.py"
+   ],
+   "claims": [
+    "outline_and_sections_as_a_design"
+   ],
+   "debt": "",
+   "tasks": [
+    "G11.1",
+    "G11.2",
+    "G11.3"
+   ]
+  },
+  {
+   "id": "A24",
+   "item": "Results and their origin",
+   "class": "EXISTING_PARTIAL",
+   "has": "Result files carry units, versions and digests of model and study",
+   "missing": "Digest of the CAD file, dependency of steps, large results by pieces",
+   "kind_of_geometry": "",
+   "code": [
+    "core/digest.py:digest"
+   ],
+   "tests": [
+    "test_result_files.py"
+   ],
+   "claims": [],
+   "debt": "",
+   "tasks": [
+    "G13.1",
+    "G14.1",
+    "G14.2"
+   ]
+  }
+ ],
+ "note": "Read in the code and tried on files. The class says how much of the item is there and proven, not how good it is.",
+ "measured": [
+  "Files of known content, read by the reader of `fem/mesh/cad.py`: a plate in millimetres, in inches, as AP203, AP214 and AP242 gives the right volume and seven faces; of a machine with two joints of two plates and a pin each, six bodies called body1 to body6 are left; a hollow ball is right; a box without a lid is refused with \"there is no solid body in it\"",
+  "171 STEP files of the FreeCAD library, drawn by lot from its 106 categories: 169 are read, two reach the time limit of 90 s (5.6 and 51 MB); 74 hold several bodies, and in 52 of these none keeps a name; median 7 s for each"
+ ]
+}

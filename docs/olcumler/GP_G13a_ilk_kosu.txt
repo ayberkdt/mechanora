@@ -1,0 +1,182 @@
+RS1 72 fields
+.RS2  Python was stopped because it couldn't allocate memory. Programs in this sandbox can't catch that as a MemoryError. Reduce the program's memory use. If the program was reading an untrusted file, the file may be malformed.
+
+FF.RS4 killed: opened, ['the writing was not finished']
+.F.FRS8 plane ok
+RS8 solid ok
+RS8 metal ok
+RS8 modes ok
+.
+=================================== FAILURES ===================================
+_______________________ test_rs2_larger_than_the_memory ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3104/test_rs2_larger_than_the_memor0')
+
+    @pytest.mark.slow
+    @pytest.mark.skipif(sys.platform != "linux", reason="the limit of the memory is that of Linux")
+    def test_rs2_larger_than_the_memory(tmp_path: Path) -> None:
+        (tmp_path / "big.py").write_text(BIG)
+        root = Path(__file__).resolve().parents[2]
+        p = subprocess.run([sys.executable, str(tmp_path / "big.py"), str(tmp_path / "big.h5")], capture_output=True, text=True, timeout=900,
+                           env={**os.environ, "PYTHONPATH": str(root / "src"), "OPENBLAS_NUM_THREADS": "1"}, check=False)
+        print("RS2", p.stdout.replace("\n", "; "), p.stderr[-800:])
+        said = dict(line.rsplit(" ", 1) for line in p.stdout.splitlines())
+>       assert p.returncode == 0 and "whole array refused" in p.stdout and float(said["size"]) > 1.5
+E       assert (2 == 0)
+E        +  where 2 = CompletedProcess(args=['/home/claude/venvfull/bin/python', '/tmp/pytest-of-root/pytest-3104/test_rs2_larger_than_the_m...oryError. Reduce the program's memory use. If the program was reading an untrusted file, the file may be malformed.\n").returncode
+
+tests/toporlogy/test_result_store.py:113: AssertionError
+_________________________ test_rs3_vtk_reads_the_index _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3104/test_rs3_vtk_reads_the_index0')
+
+    def test_rs3_vtk_reads_the_index(tmp_path: Path) -> None:
+        xdmf = pytest.importorskip("vtkmodules.vtkIOXdmf2")
+        from vtkmodules.util.numpy_support import vtk_to_numpy
+    
+        from toporlogy.exchange.fields import write_fields
+        from toporlogy.fem.mesh.files import vtk_block
+        X = RNG.normal(size=(40, 3))
+        cells = {"T10": RNG.permuted(np.tile(np.arange(40), (3, 1)), axis=1)[:, :10], "H8": RNG.permuted(np.tile(np.arange(40), (4, 1)), axis=1)[:, :8],
+                 "T3": RNG.permuted(np.tile(np.arange(40), (2, 1)), axis=1)[:, :3]}
+        for kinds in (cells, {"T10": cells["T10"]}):
+            n = sum(map(len, kinds.values()))
+            path = tmp_path / f"r{len(kinds)}.h5"
+            u, z, s = RNG.normal(size=(3, 40, 3)), RNG.normal(size=(3, 40)) + 1j * RNG.normal(size=(3, 40)), RNG.normal(size=(3, n, 3, 3))
+            zc = RNG.normal(size=(3, n, 3)) + 1j * RNG.normal(size=(3, n, 3))
+            with ResultWriter(path, SAID) as w:
+                w.mesh("part", X, kinds)
+                w.steps("f", "frequency", "Hz")
+                for name, a, place in (("u", u, "node"), ("p", z, "node"), ("s", s, "cell"), ("q", zc, "cell")):
+                    q = w.field(name, place, a.shape[2:], "mm", mesh="part", steps="f", dtype=a.dtype)
+                    for k in range(3):
+                        q.append(100.0 + k, a[k])
+            with ResultFile(path) as r:
+                r.index(path.with_suffix(".xdmf"), "part")
+                whole = write_fields(tmp_path / f"copy{len(kinds)}.xdmf", r.series("part"))[0]
+                with pytest.raises(ValueError, match="folder"):
+                    r.index(tmp_path / "elsewhere" / "a.xdmf", "part")
+            for file in (path.with_suffix(".xdmf"), whole):
+                reader = xdmf.vtkXdmfReader()
+                reader.SetFileName(str(file))
+                reader.UpdateInformation()
+                info = reader.GetOutputInformation(0)
+                times = info.Get(type(reader.GetExecutive()).TIME_STEPS())
+                assert list(times) == [100.0, 101.0, 102.0]
+                for k, t in enumerate(times):
+                    reader.UpdateTimeStep(t)
+                    g = reader.GetOutputDataObject(0)
+                    pd, cd = g.GetPointData(), g.GetCellData()
+                    assert np.array_equal(vtk_to_numpy(g.GetPoints().GetData()), X) and g.GetNumberOfCells() == n
+                    at = 0
+                    for kind, c in kinds.items():
+                        code, order = vtk_block(kind, c)
+                        for row in order:
+                            ids = g.GetCell(at).GetPointIds()
+                            assert g.GetCellType(at) == code and [ids.GetId(j) for j in range(len(row))] == row.tolist()
+                            at += 1
+                    assert np.array_equal(vtk_to_numpy(pd.GetArray("u")), u[k])
+                    assert np.array_equal(vtk_to_numpy(pd.GetArray("p (real)")), z[k].real)
+                    assert np.array_equal(vtk_to_numpy(pd.GetArray("p (imaginary)")), z[k].imag)
+>                   assert np.array_equal(vtk_to_numpy(cd.GetArray("s")).reshape(-1, 3, 3), s[k])
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_result_store.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+vtk_array = None
+
+    def vtk_to_numpy(vtk_array):
+        """Converts a VTK data array to a numpy array.
+    
+        Given a subclass of vtkDataArray, this function returns an
+        appropriate numpy array containing the same data -- it actually
+        points to the same data.
+    
+        Parameters
+    
+        vtk_array
+          The VTK data array to be converted.
+    
+        """
+>       typ = vtk_array.GetDataType()
+              ^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'GetDataType'
+
+../venvfull/lib/python3.13/site-packages/vtkmodules/util/numpy_support.py:218: AttributeError
+___________________ test_rs5_a_cad_part_through_its_analyses ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3104/test_rs5_a_cad_part_through_it0')
+
+    @cad_test
+    def test_rs5_a_cad_part_through_its_analyses(tmp_path: Path) -> None:
+        pytest.importorskip("gmsh")
+        from _cad_templates import DESIGNS
+        from toporlogy.fem.mesh.model import Elastic, ElasticModel
+        from toporlogy.fem.mesh.stability import buckling
+        from toporlogy.workflow.meshing import mesh_part
+        part = DESIGNS["hanger"].make().part()
+        pm = mesh_part(part, 6.0)
+        m = pm.mesh
+        E = ElasticModel(m, Elastic(E=210e3, nu=0.3, rho=7.85e-9))
+        root, bore = (np.concatenate([m.facet_sets[f"face {k}"] for k in part.faces_called(q)]) for q in ("root", "bore"))
+        E.fix(root)
+        loads = {"pull": (6000.0, 0.0, 0.0), "side": (0.0, 900.0, 0.0), "push": (-6000.0, 0.0, 0.0)}
+        for k, v in loads.items():
+            E.force(bore, v, case=k)
+        s = E.solve()
+        f, V = E.modes(4)
+        b = buckling(s, "push", 2)
+        omega = np.linspace(0.0, 1.5 * f[0], 5)
+        with ResultWriter(tmp_path / "part.h5", Origin(model=E.fingerprint() if hasattr(E, "fingerprint") else "m", units={"length": "mm", "force": "N",
+                                                                                                                     "time": "s"})) as w:
+>           w.mesh("part", m.points, {m.element: m.cells}, geometry=part.fingerprint(),
+                                                                    ^^^^^^^^^^^^^^^^^^
+                   faces={q: np.concatenate([m.facet_sets[f"face {k}"] for k in part.faces_called(q)]) for q in ("root", "bore")})
+E           TypeError: 'str' object is not callable
+
+tests/toporlogy/test_result_store.py:264: TypeError
+___________________________ test_rs7_what_is_refused ___________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3104/test_rs7_what_is_refused0')
+
+    def test_rs7_what_is_refused(tmp_path: Path) -> None:
+        m = box(2, 2, 2, 1.0, 1.0, 1.0, element="H8")
+        with ResultWriter(tmp_path / "f.h5", SAID) as w:
+            w.mesh("part", m.points, {"H8": m.cells})
+            w.steps("t", "time", "s")
+            f, g = (w.field(n, "node", (3,), mesh="part", steps="t") for n in ("u", "v"))
+            f.append(0.0, m.points)
+            for bad, text in ((lambda: g.append(0.1, m.points), "step 0 of 't'"), (lambda: g.append(0.0, m.points[:, :2]), "v: rows"),
+                              (lambda: g.append(0.0, m.points[:5]), "5 of 27 rows"),
+                              (lambda: f.append(np.nan, m.points), "finite"), (lambda: f.append(1.0, 1j * m.points), "complex"),
+                              (lambda: w.field("u", "node", mesh="part"), "'u'"), (lambda: w.field("a/b", "node", mesh="part"), "slash"),
+                              (lambda: w.field("w", "edge", mesh="part"), "edge"), (lambda: w.field("w", "node", mesh="b"), "no mesh 'b'"),
+                              (lambda: w.field("w", "node", mesh="part", steps="x"), "'x'"), (lambda: w.field("w", "point", mesh="part"), "points"),
+                              (lambda: w.field("w", "node", mesh="part", dtype=int), "real or complex"), (lambda: w.steps("q", "years"), "years"),
+                              (lambda: w.mesh("part", m.points, {"H8": m.cells}), "'part'")):
+>               with pytest.raises(ValueError, match=text):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AssertionError: Regex pattern did not match.
+E                 Expected regex: 'finite'
+E                 Actual message: "step 1 of 't' is 0.0 '', not nan ''"
+
+tests/toporlogy/test_result_store.py:353: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        0 passed, 1 FAILED
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_result_store.py::test_rs2_larger_than_the_memory
+FAILED tests/toporlogy/test_result_store.py::test_rs3_vtk_reads_the_index - A...
+FAILED tests/toporlogy/test_result_store.py::test_rs5_a_cad_part_through_its_analyses
+FAILED tests/toporlogy/test_result_store.py::test_rs7_what_is_refused - Asser...
+4 failed, 5 passed in 11.19s

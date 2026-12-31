@@ -1,0 +1,1915 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venvfull/bin/python
+hypothesis profile 'default'
+toporlogy git b87d893c82517a0ba9226829733a9e80fcffe7e4 | python 3.13.18 | numpy 2.5.3 | scipy 1.17.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh 5.0.0, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve 6.2.2608, PanelAero -, ykn 0.0.1.dev0, cadquery-ocp-novtk 8.0.1.2.0 | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: ykn-0.0.1.dev0, platformdirs-4.16.0, timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 73 items
+
+tests/toporlogy/test_exchange_inp.py::test_em1_saved_and_read_without_a_difference PASSED [  1%]
+tests/toporlogy/test_exchange_inp.py::test_em1_every_field_has_a_meaning PASSED [  2%]
+tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-schema] PASSED [  4%]
+tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model] PASSED [  5%]
+tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model.steps[0].kind] PASSED [  6%]
+tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model.materials[the material]] PASSED [  8%]
+tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model.blocks[0]] PASSED [  9%]
+tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model.sections[] PASSED [ 10%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a node twice] PASSED [ 12%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a place that is no number] PASSED [ 13%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[an element with a node that is not there] PASSED [ 15%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[an element with a node twice] PASSED [ 16%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[an element number twice] PASSED [ 17%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a kind that is not there] PASSED [ 19%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a set with a wrong number] PASSED [ 20%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a side too many] PASSED [ 21%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[axes that are not at right angles] PASSED [ 23%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[axes that are not there] PASSED [ 24%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[Poisson's ratio] PASSED [ 26%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a missing modulus] PASSED [ 27%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a negative density] PASSED [ 28%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a material that is not there] FAILED [ 30%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a section that is not there] FAILED [ 31%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a section for the wrong element] FAILED [ 32%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a set that is not there] FAILED [ 34%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[an equation of nothing] FAILED [ 35%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a seventh component] FAILED [ 36%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a tie to nothing] FAILED [ 38%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a history that goes back] FAILED [ 39%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a load without a history] FAILED [ 41%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a load of the wrong shape] FAILED [ 42%]
+tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[units that do not fit] FAILED [ 43%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D4] FAILED   [ 45%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D10] FAILED  [ 46%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D8] FAILED   [ 47%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D20] FAILED  [ 49%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D20R] FAILED [ 50%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D6] FAILED   [ 52%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D15] FAILED  [ 53%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_fibres_in_their_own_directions[turned] FAILED [ 54%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_fibres_in_their_own_directions[cylindrical] FAILED [ 56%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_conditions_in_turned_axes_and_warmth FAILED [ 57%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_plane_strain[CPE3] FAILED [ 58%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_plane_strain[CPE6] FAILED [ 60%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_plane_strain[CPE8] FAILED [ 61%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in2_plane_strain[CPE8R] FAILED [ 63%]
+tests/toporlogy/test_exchange_inp.py::test_in1_plane_stress[CPS3] FAILED [ 64%]
+tests/toporlogy/test_exchange_inp.py::test_in1_plane_stress[CPS4] FAILED [ 65%]
+tests/toporlogy/test_exchange_inp.py::test_in1_plane_stress[CPS6] FAILED [ 67%]
+tests/toporlogy/test_exchange_inp.py::test_in1_plane_stress[CPS8R] FAILED [ 68%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S3-24-0.0] FAILED [ 69%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S4-16-0.0] FAILED [ 71%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S6-8-0.0] FAILED [ 72%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S8R-8-0.0] FAILED [ 73%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S8R-8-8.0] FAILED [ 75%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S6-12-8.0] FAILED [ 76%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_layers FAILED         [ 78%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-rectangle-values0] FAILED [ 79%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-rod-values1] FAILED [ 80%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L2-rectangle-values2] FAILED [ 82%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-tube-values3] FAILED [ 83%]
+tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-box-values4] FAILED [ 84%]
+tests/toporlogy/test_exchange_inp.py::test_in1_beams_by_numbers_for_abaqus FAILED [ 86%]
+tests/toporlogy/test_exchange_inp.py::test_in4_every_word_is_in_the_report FAILED [ 87%]
+tests/toporlogy/test_exchange_inp.py::test_in4_the_table_of_words_has_one_answer_for_each PASSED [ 89%]
+tests/toporlogy/test_exchange_inp.py::test_in5_springs_masses_amplitudes_and_steps FAILED [ 90%]
+tests/toporlogy/test_exchange_inp.py::test_in5_rigid_body_with_a_turning_node FAILED [ 91%]
+tests/toporlogy/test_exchange_inp.py::test_in5_mean_motion_with_weights PASSED [ 93%]
+tests/toporlogy/test_exchange_inp.py::test_in5_tie_of_meshes_that_do_not_match FAILED [ 94%]
+tests/toporlogy/test_exchange_inp.py::test_in5_values_that_change_with_the_temperature PASSED [ 95%]
+tests/toporlogy/test_exchange_inp.py::test_in6_files_are_data PASSED     [ 97%]
+tests/toporlogy/test_exchange_inp.py::test_in7_models_of_others SKIPPED  [ 98%]
+tests/toporlogy/test_exchange_inp.py::test_in1_the_numbers_of_the_file_are_those_of_the_model FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_em2_planted_mistakes_are_found_where_they_are[a material that is not there] _
+
+name = 'a material that is not there'
+
+    @pytest.mark.parametrize("name", PLANTED)
+    def test_em2_planted_mistakes_are_found_where_they_are(name):
+        m = everything()
+        change, place = PLANTED[name]
+        change(m)
+        found = m.mistakes()
+>       assert found and found[0].place.startswith(place), found
+E       AssertionError: [Mistake(place='materials[the material]', text='E missing'), Mistake(place='sections[0] (solid, H8)', text="there is no material 'wood'")]
+E       assert ([Mistake(place='materials[the material]', text='E missing'), Mistake(place='sections[0] (solid, H8)', text="there is no material 'wood'")] and False)
+E        +  where False = <built-in method startswith of str object at 0x7f8074b845f0>('sections[0]')
+E        +    where <built-in method startswith of str object at 0x7f8074b845f0> = 'materials[the material]'.startswith
+E        +      where 'materials[the material]' = Mistake(place='materials[the material]', text='E missing').place
+
+tests/toporlogy/test_exchange_inp.py:91: AssertionError
+_ test_em2_planted_mistakes_are_found_where_they_are[a section that is not there] _
+
+name = 'a section that is not there'
+
+    @pytest.mark.parametrize("name", PLANTED)
+    def test_em2_planted_mistakes_are_found_where_they_are(name):
+        m = everything()
+        change, place = PLANTED[name]
+        change(m)
+        found = m.mistakes()
+>       assert found and found[0].place.startswith(place), found
+E       AssertionError: [Mistake(place='materials[the material]', text='E missing'), Mistake(place='sections', text='element 1 has no section (and 15 more)')]
+E       assert ([Mistake(place='materials[the material]', text='E missing'), Mistake(place='sections', text='element 1 has no section (and 15 more)')] and False)
+E        +  where False = <built-in method startswith of str object at 0x7f8074bbd230>('sections')
+E        +    where <built-in method startswith of str object at 0x7f8074bbd230> = 'materials[the material]'.startswith
+E        +      where 'materials[the material]' = Mistake(place='materials[the material]', text='E missing').place
+
+tests/toporlogy/test_exchange_inp.py:91: AssertionError
+_ test_em2_planted_mistakes_are_found_where_they_are[a section for the wrong element] _
+
+name = 'a section for the wrong element'
+
+    @pytest.mark.parametrize("name", PLANTED)
+    def test_em2_planted_mistakes_are_found_where_they_are(name):
+        m = everything()
+        change, place = PLANTED[name]
+        change(m)
+        found = m.mistakes()
+>       assert found and found[0].place.startswith(place), found
+E       AssertionError: [Mistake(place='materials[the material]', text='E missing'), Mistake(place='sections[0] (shell, H8)', text='a thickness above zero is needed'), Mistake(place='sections[0] (shell, H8)', text='element 1 is a H8, no shell'), Mistake(place='sections', text='element 1 has no section (and 15 more)')]
+E       assert ([Mistake(place='materials[the material]', text='E missing'), Mistake(place='sections[0] (shell, H8)', text='a thickness above zero is needed'), Mistake(place='sections[0] (shell, H8)', text='element 1 is a H8, no shell'), Mistake(place='sections', text='element 1 has no section (and 15 more)')] and False)
+E        +  where False = <built-in method startswith of str object at 0x7f8074cde530>('sections[0]')
+E        +    where <built-in method startswith of str object at 0x7f8074cde530> = 'materials[the material]'.startswith
+E        +      where 'materials[the material]' = Mistake(place='materials[the material]', text='E missing').place
+
+tests/toporlogy/test_exchange_inp.py:91: AssertionError
+_ test_em2_planted_mistakes_are_found_where_they_are[a set that is not there] __
+
+name = 'a set that is not there'
+
+    @pytest.mark.parametrize("name", PLANTED)
+    def test_em2_planted_mistakes_are_found_where_they_are(name):
+        m = everything()
+        change, place = PLANTED[name]
+        change(m)
+        found = m.mistakes()
+>       assert found and found[0].place.startswith(place), found
+E       AssertionError: [Mistake(place='materials[the material]', text='E missing'), Mistake(place='sections[0] (solid, all)', text="there is no set of elements 'all'"), Mistake(place='sections', text='element 1 has no section (and 15 more)')]
+E       assert ([Mistake(place='materials[the material]', text='E missing'), Mistake(place='sections[0] (solid, all)', text="there is no set of elements 'all'"), Mistake(place='sections', text='element 1 has no section (and 15 more)')] and False)
+E        +  where False = <built-in method startswith of str object at 0x7f8074bbfe70>('sections[0]')
+E        +    where <built-in method startswith of str object at 0x7f8074bbfe70> = 'materials[the material]'.startswith
+E        +      where 'materials[the material]' = Mistake(place='materials[the material]', text='E missing').place
+
+tests/toporlogy/test_exchange_inp.py:91: AssertionError
+__ test_em2_planted_mistakes_are_found_where_they_are[an equation of nothing] __
+
+name = 'an equation of nothing'
+
+    @pytest.mark.parametrize("name", PLANTED)
+    def test_em2_planted_mistakes_are_found_where_they_are(name):
+        m = everything()
+        change, place = PLANTED[name]
+        change(m)
+        found = m.mistakes()
+>       assert found and found[0].place.startswith(place), found
+E       AssertionError: [Mistake(place='materials[the material]', text='E missing'), Mistake(place='equations[0]', text='as many nodes, components and factors, not all zero, are needed')]
+E       assert ([Mistake(place='materials[the material]', text='E missing'), Mistake(place='equations[0]', text='as many nodes, components and factors, not all zero, are needed')] and False)
+E        +  where False = <built-in method startswith of str object at 0x7f807495aab0>('equations[0]')
+E        +    where <built-in method startswith of str object at 0x7f807495aab0> = 'materials[the material]'.startswith
+E        +      where 'materials[the material]' = Mistake(place='materials[the material]', text='E missing').place
+
+tests/toporlogy/test_exchange_inp.py:91: AssertionError
+___ test_em2_planted_mistakes_are_found_where_they_are[a seventh component] ____
+
+name = 'a seventh component'
+
+    @pytest.mark.parametrize("name", PLANTED)
+    def test_em2_planted_mistakes_are_found_where_they_are(name):
+        m = everything()
+        change, place = PLANTED[name]
+        change(m)
+        found = m.mistakes()
+>       assert found and found[0].place.startswith(place), found
+E       AssertionError: [Mistake(place='materials[the material]', text='E missing'), Mistake(place='steps[0] (bent).held[0]', text='components are 0 to 5, got 6'), Mistake(place='steps[1] (swings).held[0]', text='components are 0 to 5, got 6')]
+E       assert ([Mistake(place='materials[the material]', text='E missing'), Mistake(place='steps[0] (bent).held[0]', text='components are 0 to 5, got 6'), Mistake(place='steps[1] (swings).held[0]', text='components are 0 to 5, got 6')] and False)
+E        +  where False = <built-in method startswith of str object at 0x7f8074a74b70>('steps[0] (bent).held[0]')
+E        +    where <built-in method startswith of str object at 0x7f8074a74b70> = 'materials[the material]'.startswith
+E        +      where 'materials[the material]' = Mistake(place='materials[the material]', text='E missing').place
+
+tests/toporlogy/test_exchange_inp.py:91: AssertionError
+_____ test_em2_planted_mistakes_are_found_where_they_are[a tie to nothing] _____
+
+name = 'a tie to nothing'
+
+    @pytest.mark.parametrize("name", PLANTED)
+    def test_em2_planted_mistakes_are_found_where_they_are(name):
+        m = everything()
+        change, place = PLANTED[name]
+        change(m)
+        found = m.mistakes()
+>       assert found and found[0].place.startswith(place), found
+E       AssertionError: [Mistake(place='materials[the material]', text='E missing'), Mistake(place='ties[0]', text="there is no surface 'c'")]
+E       assert ([Mistake(place='materials[the material]', text='E missing'), Mistake(place='ties[0]', text="there is no surface 'c'")] and False)
+E        +  where False = <built-in method startswith of str object at 0x7f8074b765f0>('ties[0]')
+E        +    where <built-in method startswith of str object at 0x7f8074b765f0> = 'materials[the material]'.startswith
+E        +      where 'materials[the material]' = Mistake(place='materials[the material]', text='E missing').place
+
+tests/toporlogy/test_exchange_inp.py:91: AssertionError
+_ test_em2_planted_mistakes_are_found_where_they_are[a history that goes back] _
+
+name = 'a history that goes back'
+
+    @pytest.mark.parametrize("name", PLANTED)
+    def test_em2_planted_mistakes_are_found_where_they_are(name):
+        m = everything()
+        change, place = PLANTED[name]
+        change(m)
+        found = m.mistakes()
+>       assert found and found[0].place.startswith(place), found
+E       AssertionError: [Mistake(place='materials[the material]', text='E missing'), Mistake(place='histories[ramp]', text='times that grow are needed')]
+E       assert ([Mistake(place='materials[the material]', text='E missing'), Mistake(place='histories[ramp]', text='times that grow are needed')] and False)
+E        +  where False = <built-in method startswith of str object at 0x7f8074aab0f0>('histories[ramp]')
+E        +    where <built-in method startswith of str object at 0x7f8074aab0f0> = 'materials[the material]'.startswith
+E        +      where 'materials[the material]' = Mistake(place='materials[the material]', text='E missing').place
+
+tests/toporlogy/test_exchange_inp.py:91: AssertionError
+_ test_em2_planted_mistakes_are_found_where_they_are[a load without a history] _
+
+name = 'a load without a history'
+
+    @pytest.mark.parametrize("name", PLANTED)
+    def test_em2_planted_mistakes_are_found_where_they_are(name):
+        m = everything()
+        change, place = PLANTED[name]
+        change(m)
+        found = m.mistakes()
+>       assert found and found[0].place.startswith(place), found
+E       AssertionError: [Mistake(place='materials[the material]', text='E missing'), Mistake(place='steps[0] (bent).loads[0]', text="there is no history 'gone'")]
+E       assert ([Mistake(place='materials[the material]', text='E missing'), Mistake(place='steps[0] (bent).loads[0]', text="there is no history 'gone'")] and False)
+E        +  where False = <built-in method startswith of str object at 0x7f8074aa2b30>('steps[0] (bent).loads[0]')
+E        +    where <built-in method startswith of str object at 0x7f8074aa2b30> = 'materials[the material]'.startswith
+E        +      where 'materials[the material]' = Mistake(place='materials[the material]', text='E missing').place
+
+tests/toporlogy/test_exchange_inp.py:91: AssertionError
+_ test_em2_planted_mistakes_are_found_where_they_are[a load of the wrong shape] _
+
+name = 'a load of the wrong shape'
+
+    @pytest.mark.parametrize("name", PLANTED)
+    def test_em2_planted_mistakes_are_found_where_they_are(name):
+        m = everything()
+        change, place = PLANTED[name]
+        change(m)
+        found = m.mistakes()
+>       assert found and found[0].place.startswith(place), found
+E       AssertionError: [Mistake(place='materials[the material]', text='E missing'), Mistake(place='steps[0] (bent).loads[1]', text='finite values of the shape (9, 6) are needed for force, got (1, 6)')]
+E       assert ([Mistake(place='materials[the material]', text='E missing'), Mistake(place='steps[0] (bent).loads[1]', text='finite values of the shape (9, 6) are needed for force, got (1, 6)')] and False)
+E        +  where False = <built-in method startswith of str object at 0x7f80749bb5f0>('steps[0] (bent).loads[1]')
+E        +    where <built-in method startswith of str object at 0x7f80749bb5f0> = 'materials[the material]'.startswith
+E        +      where 'materials[the material]' = Mistake(place='materials[the material]', text='E missing').place
+
+tests/toporlogy/test_exchange_inp.py:91: AssertionError
+__ test_em2_planted_mistakes_are_found_where_they_are[units that do not fit] ___
+
+name = 'units that do not fit'
+
+    @pytest.mark.parametrize("name", PLANTED)
+    def test_em2_planted_mistakes_are_found_where_they_are(name):
+        m = everything()
+        change, place = PLANTED[name]
+        change(m)
+        found = m.mistakes()
+>       assert found and found[0].place.startswith(place), found
+E       AssertionError: [Mistake(place='materials[the material]', text='E missing'), Mistake(place='units', text='force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N')]
+E       assert ([Mistake(place='materials[the material]', text='E missing'), Mistake(place='units', text='force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N')] and False)
+E        +  where False = <built-in method startswith of str object at 0x7f8074a4a630>('units')
+E        +    where <built-in method startswith of str object at 0x7f8074a4a630> = 'materials[the material]'.startswith
+E        +      where 'materials[the material]' = Mistake(place='materials[the material]', text='E missing').place
+
+tests/toporlogy/test_exchange_inp.py:91: AssertionError
+__________________________ test_in1_in2_solids[C3D4] ___________________________
+
+name = 'C3D4'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in2_solids_C3D4_0')
+
+    @pytest.mark.parametrize("name", ["C3D4", "C3D10", "C3D8", "C3D20", "C3D20R", "C3D6", "C3D15"])
+    def test_in1_in2_solids(name, tmp_path):
+        m = solid(ELEMENTS[name][0], name)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([ 10,  20,  30,  40,  50,  60,  70,  80,  90, 100, 110, 120, 130,
+       140, 1..., history='')], loads=[], count=5, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[the material]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+__________________________ test_in1_in2_solids[C3D10] __________________________
+
+name = 'C3D10'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in2_solids_C3D10_0')
+
+    @pytest.mark.parametrize("name", ["C3D4", "C3D10", "C3D8", "C3D20", "C3D20R", "C3D6", "C3D15"])
+    def test_in1_in2_solids(name, tmp_path):
+        m = solid(ELEMENTS[name][0], name)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([  10,   20,   30,   40,   50,   60,   70,   80,   90,  100,  110,
+        120,..., history='')], loads=[], count=5, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[the material]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+__________________________ test_in1_in2_solids[C3D8] ___________________________
+
+name = 'C3D8'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in2_solids_C3D8_0')
+
+    @pytest.mark.parametrize("name", ["C3D4", "C3D10", "C3D8", "C3D20", "C3D20R", "C3D6", "C3D15"])
+    def test_in1_in2_solids(name, tmp_path):
+        m = solid(ELEMENTS[name][0], name)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([ 10,  20,  30,  40,  50,  60,  70,  80,  90, 100, 110, 120, 130,
+       140, 1..., history='')], loads=[], count=5, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[the material]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+__________________________ test_in1_in2_solids[C3D20] __________________________
+
+name = 'C3D20'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in2_solids_C3D20_0')
+
+    @pytest.mark.parametrize("name", ["C3D4", "C3D10", "C3D8", "C3D20", "C3D20R", "C3D6", "C3D15"])
+    def test_in1_in2_solids(name, tmp_path):
+        m = solid(ELEMENTS[name][0], name)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([  10,   20,   30,   40,   50,   60,   70,   80,   90,  100,  110,
+        120,..., history='')], loads=[], count=5, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[the material]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+_________________________ test_in1_in2_solids[C3D20R] __________________________
+
+name = 'C3D20R'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in2_solids_C3D20R_0')
+
+    @pytest.mark.parametrize("name", ["C3D4", "C3D10", "C3D8", "C3D20", "C3D20R", "C3D6", "C3D15"])
+    def test_in1_in2_solids(name, tmp_path):
+        m = solid(ELEMENTS[name][0], name)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([  10,   20,   30,   40,   50,   60,   70,   80,   90,  100,  110,
+        120,..., history='')], loads=[], count=5, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[the material]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+__________________________ test_in1_in2_solids[C3D6] ___________________________
+
+name = 'C3D6'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in2_solids_C3D6_0')
+
+    @pytest.mark.parametrize("name", ["C3D4", "C3D10", "C3D8", "C3D20", "C3D20R", "C3D6", "C3D15"])
+    def test_in1_in2_solids(name, tmp_path):
+        m = solid(ELEMENTS[name][0], name)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([ 10,  20,  30,  40,  50,  60,  70,  80,  90, 100, 110, 120, 130,
+       140, 1..., history='')], loads=[], count=5, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[the material]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+__________________________ test_in1_in2_solids[C3D15] __________________________
+
+name = 'C3D15'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in2_solids_C3D15_0')
+
+    @pytest.mark.parametrize("name", ["C3D4", "C3D10", "C3D8", "C3D20", "C3D20R", "C3D6", "C3D15"])
+    def test_in1_in2_solids(name, tmp_path):
+        m = solid(ELEMENTS[name][0], name)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([  10,   20,   30,   40,   50,   60,   70,   80,   90,  100,  110,
+        120,..., history='')], loads=[], count=5, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[the material]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+_____________ test_in1_in2_fibres_in_their_own_directions[turned] ______________
+
+axes = Axes(kind='rectangular', origin=array([0., 0., 0.]), x=array([0.91287093, 0.36514837, 0.18257419]), z=array([-0.14002801, -0.14002801,  0.98019606]), angle=0.0, about=2)
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in2_fibres_in_their_o0')
+
+    @pytest.mark.parametrize("axes", [TURNED, ROUND], ids=["turned", "cylindrical"])
+    def test_in1_in2_fibres_in_their_own_directions(axes, tmp_path):
+        m = solid("H20", "C3D20R", FIBRES, axes)
+>       q, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([  10,   20,   30,   40,   50,   60,   70,   80,   90,  100,  110,
+        120,..., history='')], loads=[], count=5, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+___________ test_in1_in2_fibres_in_their_own_directions[cylindrical] ___________
+
+axes = Axes(kind='cylindrical', origin=array([ 20., -15.,   0.]), x=array([1., 0., 0.]), z=array([0., 0., 1.]), angle=0.0, about=2)
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in2_fibres_in_their_o1')
+
+    @pytest.mark.parametrize("axes", [TURNED, ROUND], ids=["turned", "cylindrical"])
+    def test_in1_in2_fibres_in_their_own_directions(axes, tmp_path):
+        m = solid("H20", "C3D20R", FIBRES, axes)
+>       q, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([  10,   20,   30,   40,   50,   60,   70,   80,   90,  100,  110,
+        120,..., history='')], loads=[], count=5, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+______________ test_in1_in2_conditions_in_turned_axes_and_warmth _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in2_conditions_in_tur0')
+
+    def test_in1_in2_conditions_in_turned_axes_and_warmth(tmp_path):
+        m = solid("H20", "C3D20R")
+        X, n = m.nodes.points, m.nodes.ids
+        end = X[:, 0] > 40.0 - 1e-9
+        m.axes["tilted"] = TURNED
+        m.node_axes = {"tilted": n[end]}
+        m.warmth = [Load("temperature", n, values=np.full(len(n), 20.0))]
+        s = m.steps[0]
+        s.held.append(em.Held(n[end], np.zeros(int(end.sum())), np.full(int(end.sum()), 0.01)))        # along the tilted x
+        s.loads = [Load("temperature", n, values=20.0 + 2.0 * X[:, 0] - X[:, 2])]
+        m.steps.pop()
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:164: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([  10,   20,   30,   40,   50,   60,   70,   80,   90,  100,  110,
+        120,...        ]), history='')], count=0, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[the material]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+_______________________ test_in1_in2_plane_strain[CPE3] ________________________
+
+name = 'CPE3'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in2_plane_strain_CPE30')
+
+    @pytest.mark.parametrize("name", ["CPE3", "CPE6", "CPE8", "CPE8R"])
+    def test_in1_in2_plane_strain(name, tmp_path):
+        m = flat(ELEMENTS[name][0], "plane strain", name, 6)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
+       18,...       ]]), history='')], count=0, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+_______________________ test_in1_in2_plane_strain[CPE6] ________________________
+
+name = 'CPE6'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in2_plane_strain_CPE60')
+
+    @pytest.mark.parametrize("name", ["CPE3", "CPE6", "CPE8", "CPE8R"])
+    def test_in1_in2_plane_strain(name, tmp_path):
+        m = flat(ELEMENTS[name][0], "plane strain", name, 6)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([  1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,  13,
+        14,  ...       ]]), history='')], count=0, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+_______________________ test_in1_in2_plane_strain[CPE8] ________________________
+
+name = 'CPE8'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in2_plane_strain_CPE80')
+
+    @pytest.mark.parametrize("name", ["CPE3", "CPE6", "CPE8", "CPE8R"])
+    def test_in1_in2_plane_strain(name, tmp_path):
+        m = flat(ELEMENTS[name][0], "plane strain", name, 6)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([  1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,  13,
+        14,  ...       ]]), history='')], count=0, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+_______________________ test_in1_in2_plane_strain[CPE8R] _______________________
+
+name = 'CPE8R'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in2_plane_strain_CPE81')
+
+    @pytest.mark.parametrize("name", ["CPE3", "CPE6", "CPE8", "CPE8R"])
+    def test_in1_in2_plane_strain(name, tmp_path):
+        m = flat(ELEMENTS[name][0], "plane strain", name, 6)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([  1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,  13,
+        14,  ...       ]]), history='')], count=0, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+_________________________ test_in1_plane_stress[CPS3] __________________________
+
+name = 'CPS3'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_plane_stress_CPS3_0')
+
+    @pytest.mark.parametrize("name", ["CPS3", "CPS4", "CPS6", "CPS8R"])
+    def test_in1_plane_stress(name, tmp_path):
+>       round_trip(flat(ELEMENTS[name][0], "plane stress", name, 6), tmp_path)
+
+tests/toporlogy/test_exchange_inp.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
+       18,...       ]]), history='')], count=0, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+_________________________ test_in1_plane_stress[CPS4] __________________________
+
+name = 'CPS4'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_plane_stress_CPS4_0')
+
+    @pytest.mark.parametrize("name", ["CPS3", "CPS4", "CPS6", "CPS8R"])
+    def test_in1_plane_stress(name, tmp_path):
+>       round_trip(flat(ELEMENTS[name][0], "plane stress", name, 6), tmp_path)
+
+tests/toporlogy/test_exchange_inp.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
+       18,...       ]]), history='')], count=0, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+_________________________ test_in1_plane_stress[CPS6] __________________________
+
+name = 'CPS6'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_plane_stress_CPS6_0')
+
+    @pytest.mark.parametrize("name", ["CPS3", "CPS4", "CPS6", "CPS8R"])
+    def test_in1_plane_stress(name, tmp_path):
+>       round_trip(flat(ELEMENTS[name][0], "plane stress", name, 6), tmp_path)
+
+tests/toporlogy/test_exchange_inp.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([  1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,  13,
+        14,  ...       ]]), history='')], count=0, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+_________________________ test_in1_plane_stress[CPS8R] _________________________
+
+name = 'CPS8R'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_plane_stress_CPS8R_0')
+
+    @pytest.mark.parametrize("name", ["CPS3", "CPS4", "CPS6", "CPS8R"])
+    def test_in1_plane_stress(name, tmp_path):
+>       round_trip(flat(ELEMENTS[name][0], "plane stress", name, 6), tmp_path)
+
+tests/toporlogy/test_exchange_inp.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([  1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,  13,
+        14,  ...       ]]), history='')], count=0, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+________________________ test_in1_in3_shells[S3-24-0.0] ________________________
+
+name = 'S3', n = 24, bow = 0.0
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in3_shells_S3_24_0_0_0')
+
+    @pytest.mark.parametrize("name, n, bow", [("S3", 24, 0.0), ("S4", 16, 0.0), ("S6", 8, 0.0), ("S8R", 8, 0.0), ("S8R", 8, 8.0),
+                                              ("S6", 12, 8.0)])
+    def test_in1_in3_shells(name, n, bow, tmp_path):
+        m = flat(ELEMENTS[name][0], "shell", name, n, bow=bow)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([   1,    2,    3, ..., 1223, 1224, 1225], shape=(1225,)), points=array([[  0. ..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+________________________ test_in1_in3_shells[S4-16-0.0] ________________________
+
+name = 'S4', n = 16, bow = 0.0
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in3_shells_S4_16_0_0_0')
+
+    @pytest.mark.parametrize("name, n, bow", [("S3", 24, 0.0), ("S4", 16, 0.0), ("S6", 8, 0.0), ("S8R", 8, 0.0), ("S8R", 8, 8.0),
+                                              ("S6", 12, 8.0)])
+    def test_in1_in3_shells(name, n, bow, tmp_path):
+        m = flat(ELEMENTS[name][0], "shell", name, n, bow=bow)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([  1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,  13,
+        14,  ..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+________________________ test_in1_in3_shells[S6-8-0.0] _________________________
+
+name = 'S6', n = 8, bow = 0.0
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in3_shells_S6_8_0_0_0')
+
+    @pytest.mark.parametrize("name, n, bow", [("S3", 24, 0.0), ("S4", 16, 0.0), ("S6", 8, 0.0), ("S8R", 8, 0.0), ("S8R", 8, 8.0),
+                                              ("S6", 12, 8.0)])
+    def test_in1_in3_shells(name, n, bow, tmp_path):
+        m = flat(ELEMENTS[name][0], "shell", name, n, bow=bow)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([  1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,  13,
+        14,  ..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+________________________ test_in1_in3_shells[S8R-8-0.0] ________________________
+
+name = 'S8R', n = 8, bow = 0.0
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in3_shells_S8R_8_0_0_0')
+
+    @pytest.mark.parametrize("name, n, bow", [("S3", 24, 0.0), ("S4", 16, 0.0), ("S6", 8, 0.0), ("S8R", 8, 0.0), ("S8R", 8, 8.0),
+                                              ("S6", 12, 8.0)])
+    def test_in1_in3_shells(name, n, bow, tmp_path):
+        m = flat(ELEMENTS[name][0], "shell", name, n, bow=bow)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([  1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,  13,
+        14,  ..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+________________________ test_in1_in3_shells[S8R-8-8.0] ________________________
+
+name = 'S8R', n = 8, bow = 8.0
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in3_shells_S8R_8_8_0_0')
+
+    @pytest.mark.parametrize("name, n, bow", [("S3", 24, 0.0), ("S4", 16, 0.0), ("S6", 8, 0.0), ("S8R", 8, 0.0), ("S8R", 8, 8.0),
+                                              ("S6", 12, 8.0)])
+    def test_in1_in3_shells(name, n, bow, tmp_path):
+        m = flat(ELEMENTS[name][0], "shell", name, n, bow=bow)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([  1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,  13,
+        14,  ..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+________________________ test_in1_in3_shells[S6-12-8.0] ________________________
+
+name = 'S6', n = 12, bow = 8.0
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in3_shells_S6_12_8_0_0')
+
+    @pytest.mark.parametrize("name, n, bow", [("S3", 24, 0.0), ("S4", 16, 0.0), ("S6", 8, 0.0), ("S8R", 8, 0.0), ("S8R", 8, 8.0),
+                                              ("S6", 12, 8.0)])
+    def test_in1_in3_shells(name, n, bow, tmp_path):
+        m = flat(ELEMENTS[name][0], "shell", name, n, bow=bow)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([   1,    2,    3, ..., 1223, 1224, 1225], shape=(1225,)), points=array([[  0. ..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+_____________________________ test_in1_in3_layers ______________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in3_layers0')
+
+    def test_in1_in3_layers(tmp_path):
+        m = flat("Q8", "shell", "S8R", 8, layers=True)
+>       _, path = round_trip(m, tmp_path, "abaqus")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:199: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([  1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,  13,
+        14,  ..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+___________________ test_in1_in3_beams[L3-rectangle-values0] ___________________
+
+kind = 'L3', shape = 'rectangle', values = {'b': 6.0, 'h': 10.0}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in3_beams_L3_rectangl0')
+
+    @pytest.mark.parametrize("kind, shape, values", [("L3", "rectangle", {"b": 6.0, "h": 10.0}), ("L3", "rod", {"d": 9.0}),
+                                                     ("L2", "rectangle", {"b": 6.0, "h": 10.0}), ("L3", "tube", {"d": 12.0, "t": 1.5}),
+                                                     ("L3", "box", {"b": 10.0, "h": 14.0, "t": 1.0})])
+    def test_in1_in3_beams(kind, shape, values, tmp_path):
+        m = frame(kind, shape, values)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
+       18,..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+______________________ test_in1_in3_beams[L3-rod-values1] ______________________
+
+kind = 'L3', shape = 'rod', values = {'d': 9.0}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in3_beams_L3_rod_valu0')
+
+    @pytest.mark.parametrize("kind, shape, values", [("L3", "rectangle", {"b": 6.0, "h": 10.0}), ("L3", "rod", {"d": 9.0}),
+                                                     ("L2", "rectangle", {"b": 6.0, "h": 10.0}), ("L3", "tube", {"d": 12.0, "t": 1.5}),
+                                                     ("L3", "box", {"b": 10.0, "h": 14.0, "t": 1.0})])
+    def test_in1_in3_beams(kind, shape, values, tmp_path):
+        m = frame(kind, shape, values)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
+       18,..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+___________________ test_in1_in3_beams[L2-rectangle-values2] ___________________
+
+kind = 'L2', shape = 'rectangle', values = {'b': 6.0, 'h': 10.0}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in3_beams_L2_rectangl0')
+
+    @pytest.mark.parametrize("kind, shape, values", [("L3", "rectangle", {"b": 6.0, "h": 10.0}), ("L3", "rod", {"d": 9.0}),
+                                                     ("L2", "rectangle", {"b": 6.0, "h": 10.0}), ("L3", "tube", {"d": 12.0, "t": 1.5}),
+                                                     ("L3", "box", {"b": 10.0, "h": 14.0, "t": 1.0})])
+    def test_in1_in3_beams(kind, shape, values, tmp_path):
+        m = frame(kind, shape, values)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
+       18,..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+_____________________ test_in1_in3_beams[L3-tube-values3] ______________________
+
+kind = 'L3', shape = 'tube', values = {'d': 12.0, 't': 1.5}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in3_beams_L3_tube_val0')
+
+    @pytest.mark.parametrize("kind, shape, values", [("L3", "rectangle", {"b": 6.0, "h": 10.0}), ("L3", "rod", {"d": 9.0}),
+                                                     ("L2", "rectangle", {"b": 6.0, "h": 10.0}), ("L3", "tube", {"d": 12.0, "t": 1.5}),
+                                                     ("L3", "box", {"b": 10.0, "h": 14.0, "t": 1.0})])
+    def test_in1_in3_beams(kind, shape, values, tmp_path):
+        m = frame(kind, shape, values)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
+       18,..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+______________________ test_in1_in3_beams[L3-box-values4] ______________________
+
+kind = 'L3', shape = 'box', values = {'b': 10.0, 'h': 14.0, 't': 1.0}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_in3_beams_L3_box_valu0')
+
+    @pytest.mark.parametrize("kind, shape, values", [("L3", "rectangle", {"b": 6.0, "h": 10.0}), ("L3", "rod", {"d": 9.0}),
+                                                     ("L2", "rectangle", {"b": 6.0, "h": 10.0}), ("L3", "tube", {"d": 12.0, "t": 1.5}),
+                                                     ("L3", "box", {"b": 10.0, "h": 14.0, "t": 1.0})])
+    def test_in1_in3_beams(kind, shape, values, tmp_path):
+        m = frame(kind, shape, values)
+>       _, path = round_trip(m, tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
+       18,..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+_____________________ test_in1_beams_by_numbers_for_abaqus _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_beams_by_numbers_for_0')
+
+    def test_in1_beams_by_numbers_for_abaqus(tmp_path):
+        m = frame("L2", "", {"A": 60.0, "Iy": 180.0, "Iz": 500.0, "Iyz": 40.0, "J": 450.0})
+>       round_trip(m, tmp_path, "abaqus")
+
+tests/toporlogy/test_exchange_inp.py:220: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
+       18,..., history='')], loads=[], count=4, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[steel]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+_____________________ test_in4_every_word_is_in_the_report _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in4_every_word_is_in_the_0')
+
+    def test_in4_every_word_is_in_the_report(tmp_path):
+        p = tmp_path / "x.inp"
+        p.write_text(MIXED)
+        m, said = read_inp(p)
+        level = {f.word: f.level for f in said}
+        assert level["*FLUX CAPACITOR"] == "unknown" and level["*PLASTIC"] == "unsupported" and level["*STEP, NLGEOM"] == "decision"
+        assert level["*ELEMENT, TYPE=C3D8P"] in ("unsupported", "unknown") and level["units"] == "decision"
+        assert level["*SOLID SECTION"] == level["*CLOAD"] == level["*NODE PRINT"] == "supported" and said.worst == "unknown"
+>       assert next(f for f in said if f.word == "*FLUX CAPACITOR").lines == (24,)
+E       AssertionError: assert (23,) == (24,)
+E         
+E         At index 0 diff: 23 != 24
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           (
+E         -     24,
+E         ?      ^...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/toporlogy/test_exchange_inp.py:272: AssertionError
+_________________ test_in5_springs_masses_amplitudes_and_steps _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in5_springs_masses_amplit0')
+
+    def test_in5_springs_masses_amplitudes_and_steps(tmp_path):
+        """k1 to the ground, k2 between: u = F/k1, F/k1 + F/k2; then conditions and loads that are taken back."""
+        m, said = inp(tmp_path, lines(
+            "*NODE", "1, 0., 0., 0.", "2, 5., 0., 0.", "3, 9., 0., 0.", "*ELEMENT, TYPE=SPRING1, ELSET=G", "1, 1",
+            "*ELEMENT, TYPE=SPRINGA, ELSET=B", "2, 1, 2", "3, 2, 3", "*ELEMENT, TYPE=MASS, ELSET=P", "4, 3", "*SPRING, ELSET=G", "1",
+            "4.", "*SPRING, ELSET=B", "", "8.", "*MASS, ELSET=P", "2.", "*AMPLITUDE, NAME=A", "0., 0., 2., 1.", "*BOUNDARY",
+            "1, 2, 3", "2, 2, 3", "3, 2, 3", "*STEP", "*STATIC", "1., 1.", "*CLOAD, AMPLITUDE=A", "3, 1, 6.", "*END STEP",
+            "*STEP", "*STATIC", "*CLOAD, OP=NEW", "2, 1, 4.", "*BOUNDARY, OP=NEW", "1, 1, 3", "2, 2, 3", "3, 2, 3", "3, 1, 1, .5",
+            "*END STEP", "*STEP", "*FREQUENCY", "1", "*BOUNDARY, OP=NEW", "1, 2, 3", "2, 2, 3", "3, 2, 3", "*END STEP"))
+        a = answer(m, said, 0).shape.at([1, 2, 3])[:, 0]                                  # the amplitude is 1/2 at t = 1
+        assert a == pytest.approx([3 / 4, 3 / 4 + 3 / 8, 3 / 4 + 6 / 8], rel=1e-12)
+        b = answer(m, said, 1).shape.at([1, 2, 3])[:, 0]
+        assert b == pytest.approx([0.0, 0.5 * (0.5 + 4.0 / 8.0), 0.5], rel=1e-12)
+        k = 1.0 / (1 / 4 + 2 / 8)
+>       assert answer(m, said, 2).frequencies[0] == pytest.approx(np.sqrt(k / 2.0) / 2.0 / np.pi, rel=1e-9)
+               ^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:319: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/exchange/solving.py:925: in answer
+    report = modal_analysis(dynamic, k)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/modal_analysis.py:267: in modal_analysis
+    c = certified_modes(model.K, model.M, k, model.order, model.blocks, tol)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/solvers/eigen_count.py:439: in certified_modes
+    p = c.at(shift)
+        ^^^^^^^^^^^
+src/toporlogy/solvers/eigen_count.py:181: in at
+    p = ShiftedPencil(A, self.M, sigma, self.order, self.blocks, self._share)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/solvers/eigen_count.py:128: in __init__
+    mu, V = sla.eigh(0.5 * (H + H.T), 0.5 * (G + G.T))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../venvfull/lib/python3.13/site-packages/scipy/_lib/_util.py:1181: in wrapper
+    return f(*arrays, *other_args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = array([[ 1.10344828,  0.44824251, -0.88790602],
+       [ 0.44824251, 24.66177549, -1.38744192],
+       [-0.88790602, -1.38744192, 10.23477624]])
+b = array([[ 1.10344828,  0.44824251, -0.88790602],
+       [ 0.44824251,  0.18208497, -0.36068499],
+       [-0.88790602, -0.36068499,  0.71446675]])
+lower = True, eigvals_only = False, overwrite_a = False, overwrite_b = False
+type = 1, check_finite = True, subset_by_index = None, subset_by_value = None
+driver = 'gvd'
+
+    @_apply_over_batch(('a', 2), ('b', 2))
+    def eigh(a, b=None, *, lower=True, eigvals_only=False, overwrite_a=False,
+             overwrite_b=False, type=1, check_finite=True, subset_by_index=None,
+             subset_by_value=None, driver=None):
+        """
+        Solve a standard or generalized eigenvalue problem for a complex
+        Hermitian or real symmetric matrix.
+    
+        Find eigenvalues array ``w`` and optionally eigenvectors array ``v`` of
+        array ``a``, where ``b`` is positive definite such that for every
+        eigenvalue λ (i-th entry of w) and its eigenvector ``vi`` (i-th column of
+        ``v``) satisfies::
+    
+                          a @ vi = λ * b @ vi
+            vi.conj().T @ a @ vi = λ
+            vi.conj().T @ b @ vi = 1
+    
+        In the standard problem, ``b`` is assumed to be the identity matrix.
+    
+        Parameters
+        ----------
+        a : (M, M) array_like
+            A complex Hermitian or real symmetric matrix whose eigenvalues and
+            eigenvectors will be computed.
+        b : (M, M) array_like, optional
+            A complex Hermitian or real symmetric definite positive matrix in.
+            If omitted, identity matrix is assumed.
+        lower : bool, optional
+            Whether the pertinent array data is taken from the lower or upper
+            triangle of ``a`` and, if applicable, ``b``. (Default: lower)
+        eigvals_only : bool, optional
+            Whether to calculate only eigenvalues and no eigenvectors.
+            (Default: both are calculated)
+        subset_by_index : iterable, optional
+            If provided, this two-element iterable defines the start and the end
+            indices of the desired eigenvalues (ascending order and 0-indexed).
+            To return only the second smallest to fifth smallest eigenvalues,
+            ``[1, 4]`` is used. ``[n-3, n-1]`` returns the largest three. Only
+            available with "evr", "evx", and "gvx" drivers. The entries are
+            directly converted to integers via ``int()``.
+        subset_by_value : iterable, optional
+            If provided, this two-element iterable defines the half-open interval
+            ``(a, b]`` that, if any, only the eigenvalues between these values
+            are returned. Only available with "evr", "evx", and "gvx" drivers. Use
+            ``np.inf`` for the unconstrained ends.
+        driver : str, optional
+            Defines which LAPACK driver should be used. Valid options are "ev",
+            "evd", "evr", "evx" for standard problems and "gv", "gvd", "gvx" for
+            generalized (where b is not None) problems. See the Notes section.
+            The default for standard problems is "evr". For generalized problems,
+            "gvd" is used for full set, and "gvx" for subset requested cases.
+        type : int, optional
+            For the generalized problems, this keyword specifies the problem type
+            to be solved for ``w`` and ``v`` (only takes 1, 2, 3 as possible
+            inputs)::
+    
+                1 =>     a @ v = w @ b @ v
+                2 => a @ b @ v = w @ v
+                3 => b @ a @ v = w @ v
+    
+            This keyword is ignored for standard problems.
+        overwrite_a : bool, optional
+            Whether to overwrite data in ``a`` (may improve performance). Default
+            is False.
+        overwrite_b : bool, optional
+            Whether to overwrite data in ``b`` (may improve performance). Default
+            is False.
+        check_finite : bool, optional
+            Whether to check that the input matrices contain only finite numbers.
+            Disabling may give a performance gain, but may result in problems
+            (crashes, non-termination) if the inputs do contain infinities or NaNs.
+    
+        Returns
+        -------
+        w : (N,) ndarray
+            The N (N<=M) selected eigenvalues, in ascending order, each
+            repeated according to its multiplicity.
+        v : (M, N) ndarray
+            The normalized eigenvector corresponding to the eigenvalue ``w[i]`` is
+            the column ``v[:,i]``. Only returned if ``eigvals_only=False``.
+    
+        Raises
+        ------
+        LinAlgError
+            If eigenvalue computation does not converge, an error occurred, or
+            b matrix is not definite positive. Note that if input matrices are
+            not symmetric or Hermitian, no error will be reported but results will
+            be wrong.
+    
+        See Also
+        --------
+        eigvalsh : eigenvalues of symmetric or Hermitian arrays
+        eig : eigenvalues and right eigenvectors for non-symmetric arrays
+        eigh_tridiagonal : eigenvalues and right eigenvectors for
+            symmetric/Hermitian tridiagonal matrices
+    
+        Notes
+        -----
+        This function does not check the input array for being Hermitian/symmetric
+        in order to allow for representing arrays with only their upper/lower
+        triangular parts. Also, note that even though not taken into account,
+        finiteness check applies to the whole array and unaffected by "lower"
+        keyword.
+    
+        This function uses LAPACK drivers for computations in all possible keyword
+        combinations, prefixed with ``sy`` if arrays are real and ``he`` if
+        complex, e.g., a float array with "evr" driver is solved via
+        "syevr", complex arrays with "gvx" driver problem is solved via "hegvx"
+        etc.
+    
+        As a brief summary, the slowest and the most robust driver is the
+        classical ``<sy/he>ev`` which uses symmetric QR. ``<sy/he>evr`` is seen as
+        the optimal choice for the most general cases. However, there are certain
+        occasions that ``<sy/he>evd`` computes faster at the expense of more
+        memory usage. ``<sy/he>evx``, while still being faster than ``<sy/he>ev``,
+        often performs worse than the rest except when very few eigenvalues are
+        requested for large arrays though there is still no performance guarantee.
+    
+        Note that the underlying LAPACK algorithms are different depending on whether
+        `eigvals_only` is True or False --- thus the eigenvalues may differ
+        depending on whether eigenvectors are requested or not. The difference is
+        generally of the order of machine epsilon times the largest eigenvalue,
+        so is likely only visible for zero or nearly zero eigenvalues.
+    
+        For the generalized problem, normalization with respect to the given
+        type argument::
+    
+                type 1 and 3 :      v.conj().T @ a @ v = w
+                type 2       : inv(v).conj().T @ a @ inv(v) = w
+    
+                type 1 or 2  :      v.conj().T @ b @ v  = I
+                type 3       : v.conj().T @ inv(b) @ v  = I
+    
+    
+        Examples
+        --------
+        >>> import numpy as np
+        >>> from scipy.linalg import eigh
+        >>> A = np.array([[6, 3, 1, 5], [3, 0, 5, 1], [1, 5, 6, 2], [5, 1, 2, 2]])
+        >>> w, v = eigh(A)
+        >>> np.allclose(A @ v - v @ np.diag(w), np.zeros((4, 4)))
+        True
+    
+        Request only the eigenvalues
+    
+        >>> w = eigh(A, eigvals_only=True)
+    
+        Request eigenvalues that are less than 10.
+    
+        >>> A = np.array([[34, -4, -10, -7, 2],
+        ...               [-4, 7, 2, 12, 0],
+        ...               [-10, 2, 44, 2, -19],
+        ...               [-7, 12, 2, 79, -34],
+        ...               [2, 0, -19, -34, 29]])
+        >>> eigh(A, eigvals_only=True, subset_by_value=[-np.inf, 10])
+        array([6.69199443e-07, 9.11938152e+00])
+    
+        Request the second smallest eigenvalue and its eigenvector
+    
+        >>> w, v = eigh(A, subset_by_index=[1, 1])
+        >>> w
+        array([9.11938152])
+        >>> v.shape  # only a single column is returned
+        (5, 1)
+    
+        """
+        # set lower
+        uplo = 'L' if lower else 'U'
+        # Set job for Fortran routines
+        _job = 'N' if eigvals_only else 'V'
+    
+        drv_str = [None, "ev", "evd", "evr", "evx", "gv", "gvd", "gvx"]
+        if driver not in drv_str:
+            raise ValueError('"{}" is unknown. Possible values are "None", "{}".'
+                             ''.format(driver, '", "'.join(drv_str[1:])))
+    
+        a1 = _asarray_validated(a, check_finite=check_finite)
+        if len(a1.shape) != 2 or a1.shape[0] != a1.shape[1]:
+            raise ValueError('expected square "a" matrix')
+    
+        # accommodate square empty matrices
+        if a1.size == 0:
+            w_n, v_n = eigh(np.eye(2, dtype=a1.dtype))
+    
+            w = np.empty_like(a1, shape=(0,), dtype=w_n.dtype)
+            v = np.empty_like(a1, shape=(0, 0), dtype=v_n.dtype)
+            if eigvals_only:
+                return w
+            else:
+                return w, v
+    
+        overwrite_a = overwrite_a or (_datacopied(a1, a))
+        cplx = True if iscomplexobj(a1) else False
+        n = a1.shape[0]
+        drv_args = {'overwrite_a': overwrite_a}
+    
+        if b is not None:
+            b1 = _asarray_validated(b, check_finite=check_finite)
+            overwrite_b = overwrite_b or _datacopied(b1, b)
+            if len(b1.shape) != 2 or b1.shape[0] != b1.shape[1]:
+                raise ValueError('expected square "b" matrix')
+    
+            if b1.shape != a1.shape:
+                raise ValueError(f"wrong b dimensions {b1.shape}, should be {a1.shape}")
+    
+            if type not in [1, 2, 3]:
+                raise ValueError('"type" keyword only accepts 1, 2, and 3.')
+    
+            cplx = True if iscomplexobj(b1) else (cplx or False)
+            drv_args.update({'overwrite_b': overwrite_b, 'itype': type})
+    
+        subset = (subset_by_index is not None) or (subset_by_value is not None)
+    
+        # Both subsets can't be given
+        if subset_by_index and subset_by_value:
+            raise ValueError('Either index or value subset can be requested.')
+    
+        # Check indices if given
+        if subset_by_index:
+            lo, hi = (int(x) for x in subset_by_index)
+            if not (0 <= lo <= hi < n):
+                raise ValueError('Requested eigenvalue indices are not valid. '
+                                 f'Valid range is [0, {n-1}] and start <= end, but '
+                                 f'start={lo}, end={hi} is given')
+            # fortran is 1-indexed
+            drv_args.update({'range': 'I', 'il': lo + 1, 'iu': hi + 1})
+    
+        if subset_by_value:
+            lo, hi = subset_by_value
+            if not (-inf <= lo < hi <= inf):
+                raise ValueError('Requested eigenvalue bounds are not valid. '
+                                 'Valid range is (-inf, inf) and low < high, but '
+                                 f'low={lo}, high={hi} is given')
+    
+            drv_args.update({'range': 'V', 'vl': lo, 'vu': hi})
+    
+        # fix prefix for lapack routines
+        pfx = 'he' if cplx else 'sy'
+    
+        # decide on the driver if not given
+        # first early exit on incompatible choice
+        if driver:
+            if b is None and (driver in ["gv", "gvd", "gvx"]):
+                raise ValueError(f'{driver} requires input b array to be supplied '
+                                 'for generalized eigenvalue problems.')
+            if (b is not None) and (driver in ['ev', 'evd', 'evr', 'evx']):
+                raise ValueError(f'"{driver}" does not accept input b array '
+                                 'for standard eigenvalue problems.')
+            if subset and (driver in ["ev", "evd", "gv", "gvd"]):
+                raise ValueError(f'"{driver}" cannot compute subsets of eigenvalues')
+    
+        # Default driver is evr and gvd
+        else:
+            driver = "evr" if b is None else ("gvx" if subset else "gvd")
+    
+        lwork_spec = {
+                      'syevd': ['lwork', 'liwork'],
+                      'syevr': ['lwork', 'liwork'],
+                      'heevd': ['lwork', 'liwork', 'lrwork'],
+                      'heevr': ['lwork', 'lrwork', 'liwork'],
+                      }
+    
+        if b is None:  # Standard problem
+            drv, drvlw = get_lapack_funcs((pfx + driver, pfx+driver+'_lwork'),
+                                          [a1])
+            clw_args = {'n': n, 'lower': lower}
+            if driver == 'evd':
+                clw_args.update({'compute_v': 0 if _job == "N" else 1})
+    
+            lw = _compute_lwork(drvlw, **clw_args)
+            # Multiple lwork vars
+            if isinstance(lw, tuple):
+                lwork_args = dict(zip(lwork_spec[pfx+driver], lw))
+            else:
+                lwork_args = {'lwork': lw}
+    
+            drv_args.update({'lower': lower, 'compute_v': 0 if _job == "N" else 1})
+            w, v, *other_args, info = drv(a=a1, **drv_args, **lwork_args)
+    
+        else:  # Generalized problem
+            # 'gvd' doesn't have lwork query
+            if driver == "gvd":
+                drv = get_lapack_funcs(pfx + "gvd", [a1, b1])
+                lwork_args = {}
+            else:
+                drv, drvlw = get_lapack_funcs((pfx + driver, pfx+driver+'_lwork'),
+                                              [a1, b1])
+                # generalized drivers use uplo instead of lower
+                lw = _compute_lwork(drvlw, n, uplo=uplo)
+                lwork_args = {'lwork': lw}
+    
+            drv_args.update({'uplo': uplo, 'jobz': _job})
+    
+            w, v, *other_args, info = drv(a=a1, b=b1, **drv_args, **lwork_args)
+    
+        # m is always the first extra argument
+        w = w[:other_args[0]] if subset else w
+        v = v[:, :other_args[0]] if (subset and not eigvals_only) else v
+    
+        # Check if we had a  successful exit
+        if info == 0:
+            if eigvals_only:
+                return w
+            else:
+                return w, v
+        else:
+            if info < -1:
+                raise LinAlgError(f'Illegal value in argument {-info} of internal '
+                                  f'{drv.typecode + pfx + driver}')
+            elif info > n:
+>               raise LinAlgError(f'The leading minor of order {info-n} of B is not '
+                                  'positive definite. The factorization of B '
+                                  'could not be completed and no eigenvalues '
+                                  'or eigenvectors were computed.')
+E               numpy.linalg.LinAlgError: The leading minor of order 2 of B is not positive definite. The factorization of B could not be completed and no eigenvalues or eigenvectors were computed.
+
+../venvfull/lib/python3.13/site-packages/scipy/linalg/_decomp.py:594: LinAlgError
+___________________ test_in5_rigid_body_with_a_turning_node ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in5_rigid_body_with_a_tur0')
+
+    def test_in5_rigid_body_with_a_turning_node(tmp_path):
+        """A ring of springs around a leading node: the moment is given at the turning node."""
+        n = 6
+        t = 2.0 * np.pi * np.arange(n) / n
+>       m, said = inp(tmp_path, lines(
+            "*NODE", *(f"{i + 1}, {np.cos(a)!r}, {np.sin(a)!r}, 0." for i, a in enumerate(t.tolist())), "20, 0., 0., 0.", "21, 9., 9., 9.",
+            "*ELEMENT, TYPE=SPRING1, ELSET=X", *(f"{i + 1}, {i + 1}" for i in range(n)), "*ELEMENT, TYPE=SPRING1, ELSET=Y",
+            *(f"{i + 11}, {i + 1}" for i in range(n)), "*ELEMENT, TYPE=SPRING1, ELSET=Z", *(f"{i + 21}, {i + 1}" for i in range(n)),
+            "*SPRING, ELSET=X", "1", "3.", "*SPRING, ELSET=Y", "2", "3.", "*SPRING, ELSET=Z", "3", "3.", "*NSET, NSET=R, GENERATE",
+            f"1, {n}", "*RIGID BODY, NSET=R, REF NODE=20, ROT NODE=21", "*STEP", "*STATIC", "*CLOAD", "20, 1, 36.", "21, 3, 1.8",
+            "21, 1, 0.9", "*END STEP"))
+
+tests/toporlogy/test_exchange_inp.py:326: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:300: in inp
+    m, said = read_inp(p)
+              ^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1125: in read_inp
+    r.run(p.read_text(encoding="utf-8", errors="replace"))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.exchange.abaqus._Reader object at 0x7f8074bc0a50>
+text = '*NODE\n1, np.float64(1.0), np.float64(0.0), 0.\n2, np.float64(0.5000000000000001), np.float64(0.8660254037844386), 0....*RIGID BODY, NSET=R, REF NODE=20, ROT NODE=21\n*STEP\n*STATIC\n*CLOAD\n20, 1, 36.\n21, 3, 1.8\n21, 1, 0.9\n*END STEP\n'
+depth = 0
+
+    def run(self, text: str, depth: int = 0) -> None:
+        table: dict[str, Callable[[dict[str, str], list[str]], None]] = {
+            "HEADING": self.heading, "NODE": self.node, "ELEMENT": self.element, "NSET": self.nset, "ELSET": self.elset,
+            "SURFACE": self.surface, "MATERIAL": self.new_material, "ELASTIC": self.elastic, "DENSITY": self.density,
+            "EXPANSION": self.expansion, "SOLID SECTION": self.solid_section, "TRUSS SECTION": self.solid_section,
+            "SHELL SECTION": self.shell_section, "MEMBRANE SECTION": self.membrane_section,
+            "BEAM SECTION": self.beam_section, "BEAM GENERAL SECTION": self.beam_section,
+            "ORIENTATION": self.orientation,
+            "TRANSFORM": self.transform, "EQUATION": self.equation, "RIGID BODY": self.rigid_body,
+            "KINEMATIC COUPLING": self.kinematic_coupling, "COUPLING": self.start_coupling, "KINEMATIC": self.kinematic,
+            "DISTRIBUTING": self.distributing, "DISTRIBUTING COUPLING": self.distributing_coupling, "TIE": self.tie,
+            "BOUNDARY": self.boundary, "SPRING": self.spring, "MASS": self.mass, "AMPLITUDE": self.amplitude,
+            "INITIAL CONDITIONS": self.initial_conditions, "STEP": self.begin_step, "END STEP": self.end_step,
+            "STATIC": self.static, "FREQUENCY": self.frequency, "BUCKLE": self.buckle, "CLOAD": self.cload,
+            "DLOAD": self.dload, "DSLOAD": self.dsload, "TEMPERATURE": self.temperature}
+        words = [(_WITHOUT_BLANKS.get(k.replace(" ", ""), k), {q.replace(" ", ""): v for q, v in p.items()}, d, n)
+                 for k, p, d, n in inp_words(text)]
+        first = ("NODE", "ELEMENT", "NSET", "ELSET",
+                 "INCLUDE")                  # a set may be used before it is defined
+        words = [w for w in words if w[0] in first] + [w for w in words if w[0] not in first]
+        for key, p, data, line in words:
+            self.line = line
+            word = key
+            what = WORDS.get(word, "")
+            if word == "INCLUDE":
+                name = p.get("INPUT", "")
+                q = self.path.parent / name
+                if depth > 3 or not name or Path(name).name != name or not q.is_file():
+                    raise self.error(f"*INCLUDE of {name!r}: only files beside this one are followed")
+                self.say("INCLUDE", "supported")
+                self.run(q.read_text(encoding="utf-8", errors="replace"), depth + 1)
+            elif word in ("PART", "END PART", "ASSEMBLY", "END ASSEMBLY", "INSTANCE", "END INSTANCE"):
+                self._flat_parts(word, p, data)
+            elif word in table:
+                try:
+                    table[word](p, data)
+                except (IndexError, KeyError) as e:
+                    raise self.error(f"*{word} is not complete ({e})") from None
+                except ValueError as e:
+                    if isinstance(e, InputFileError):
+                        raise
+>                   raise self.error(f"*{word}: {e}") from None
+E                   toporlogy.exchange.abaqus.InputFileError: t.inp, line 1: *NODE: could not convert string to float: 'np.float64(1.0)'
+
+src/toporlogy/exchange/abaqus.py:1028: InputFileError
+___________________ test_in5_tie_of_meshes_that_do_not_match ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in5_tie_of_meshes_that_do0')
+
+    def test_in5_tie_of_meshes_that_do_not_match(tmp_path):
+        """Two blocks, 3 x 3 and 2 x 2 cells at the joint, under even tension: constant stress on both sides."""
+        from _exchange_models import bricks
+        a, b = bricks((2, 3, 3), move=0.0), bricks((2, 2, 2), move=0.0)
+        na = a.n_nodes
+        X = np.concatenate([a.points, b.points + [40.0, 0.0, 0.0]])
+        ca, cb = a.cells["H8"], b.cells["H8"] + na
+        rows = [f"{i + 1}, {x!r}, {y!r}, {z!r}" for i, (x, y, z) in enumerate(X.tolist())]
+        cells = [", ".join(map(str, [e + 1, *(c + 1)])) for e, c in enumerate(np.concatenate([ca, cb]).tolist() and np.concatenate([ca, cb]))]
+        right = [i + 1 for i in range(na) if X[i, 0] > 40 - 1e-9]
+        left = [i + 1 for i in range(na, len(X)) if X[i, 0] < 40 + 1e-9]
+        end = np.flatnonzero(X[:, 0] > 80 - 1e-9)
+        y, z = X[end, 1], X[end, 2]
+        share = np.where((y % 10 < 1e-9), 0.5, 1.0) * np.where((z % 8 < 1e-9), 0.5, 1.0) * 5.0 * 4.0 * 30.0
+        on_b = [len(ca) + e + 1 for e in range(len(cb)) if (X[cb[e]][:, 0] < 40 + 1e-9).any()]
+        m, said = inp(tmp_path, lines(
+            "*NODE", *rows, "*ELEMENT, TYPE=C3D8, ELSET=E", *cells, "*NSET, NSET=LEFT", *(f"{i}," for i in left), "*SURFACE, NAME=S, "
+            "TYPE=NODE", *(f"{i}," for i in right), "*SURFACE, NAME=M", *(f"{e}, S6" for e in on_b), "*TIE, NAME=T", "S, M",
+            "*MATERIAL, NAME=A", "*ELASTIC", "2000., .25", "*SOLID SECTION, ELSET=E, MATERIAL=A", "*BOUNDARY",
+            *(f"{i + 1}, 1" for i in np.flatnonzero(X[:, 0] < 1e-9)), "1, 2, 3", f"{int(np.flatnonzero((X == [0, 10, 0]).all(1))[0]) + 1}, 3",
+            "*STEP", "*STATIC", "*CLOAD", *(f"{i + 1}, 1, {v!r}" for i, v in zip(end.tolist(), share.tolist(), strict=True)), "*END STEP"))
+        r = answer(m, said)
+        s = np.array([r.stress[e] for e in sorted(r.stress)])
+>       assert np.abs(s - [30.0, 0, 0, 0, 0, 0]).max() <= 1e-6 * 30.0 and r.shape.at([int(end[0]) + 1])[0, 0] == pytest.approx(
+            80.0 * 30.0 / 2000.0, rel=1e-6)
+E       AssertionError: assert (np.float64(0.3105366440686541) <= (1e-06 * 30.0))
+E        +  where np.float64(0.3105366440686541) = <built-in method max of numpy.ndarray object at 0x7f8074a0ed90>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f8074a0ed90> = array([[2.75828516e-02, 4.88298479e-03, 7.52986549e-03, 8.44641659e-04,\n        7.47458048e-02, 8.21541554e-02],\n       [5.68539517e-03, 7.58630377e-03, 9.02326522e-03, 3.11057603e-14,\n        1.18481613e-13, 8.05126026e-02],\n       [2.75828516e-02, 4.88298479e-03, 7.52986549e-03, 8.44641659e-04,\n        7.47458048e-02, 8.21541554e-02],\n       [2.24160619e-02, 2.10849003e-02, 1.37832698e-02, 2.44596010e-14,\n        7.04161164e-02, 1.60982339e-13],\n       [5.41284923e-02, 3.18840316e-02, 2.89389766e-02, 2.81025203e-14,\n        4.56232274e-14, 9.43689571e-14],\n       [2.24160619e-02, 2.10849003e-02, 1.37832698e-02, 6.07153217e-15,\n        7.04161164e-02, 5.55111512e-14],\n       [2.75828516e-02, 4.88298479e-03, 7.52986549e-03, 8.44641659e-04,\n        7.47458048e-02, 8.21541554e-02],\n       [5.68539517e-03, 7.58630377e-03, 9.02326522e-03, 4.23272528e-14,\n        2.05131051e-14, 8.05126026e-02],\n       [2.75828516e-02, 4.88298479e-03, 7.52986549e-03, 8.44641659e-04,\n        7.47458048e-02, 8.21541554e-02],\n       [1.24842020e-01, 5.87150854e-02, 4.73225905e-02, 4.41491574e-03,\n        2.55018305e-01, 3.10536644e-01],\n       [2.41564785e-02, 2.29285365e-02, 3.73013143e-02, 9.37834879e-...225905e-02, 4.41491574e-03,\n        2.55018305e-01, 3.10536644e-01],\n       [2.41564785e-02, 2.29285365e-02, 3.73013143e-02, 1.83880688e-14,\n        1.39211559e-14, 3.04618042e-01],\n       [1.24842020e-01, 5.87150854e-02, 4.73225905e-02, 4.41491574e-03,\n        2.55018305e-01, 3.10536644e-01],\n       [2.13162821e-13, 3.53428506e-02, 2.27319972e-02, 7.46354252e-03,\n        2.44454555e-01, 3.03158939e-01],\n       [3.58824082e-13, 3.53428506e-02, 2.27319972e-02, 7.46354252e-03,\n        2.44454555e-01, 3.03158939e-01],\n       [1.52766688e-13, 3.53428506e-02, 2.27319972e-02, 7.46354252e-03,\n        2.44454555e-01, 3.03158939e-01],\n       [3.19744231e-13, 3.53428506e-02, 2.27319972e-02, 7.46354252e-03,\n        2.44454555e-01, 3.03158939e-01],\n       [4.26325641e-14, 1.21150403e-02, 7.81274968e-03, 6.52261505e-04,\n        4.50695740e-02, 5.31136743e-02],\n       [4.61852778e-14, 1.21150403e-02, 7.81274968e-03, 6.52261505e-04,\n        4.50695740e-02, 5.31136743e-02],\n       [5.68434189e-14, 1.21150403e-02, 7.81274968e-03, 6.52261505e-04,\n        4.50695740e-02, 5.31136743e-02],\n       [7.81597009e-14, 1.21150403e-02, 7.81274968e-03, 6.52261505e-04,\n        4.50695740e-02, 5.31136743e-02]]).max
+E        +      where array([[2.75828516e-02, 4.88298479e-03, 7.52986549e-03, 8.44641659e-04,\n        7.47458048e-02, 8.21541554e-02],\n       [5.68539517e-03, 7.58630377e-03, 9.02326522e-03, 3.11057603e-14,\n        1.18481613e-13, 8.05126026e-02],\n       [2.75828516e-02, 4.88298479e-03, 7.52986549e-03, 8.44641659e-04,\n        7.47458048e-02, 8.21541554e-02],\n       [2.24160619e-02, 2.10849003e-02, 1.37832698e-02, 2.44596010e-14,\n        7.04161164e-02, 1.60982339e-13],\n       [5.41284923e-02, 3.18840316e-02, 2.89389766e-02, 2.81025203e-14,\n        4.56232274e-14, 9.43689571e-14],\n       [2.24160619e-02, 2.10849003e-02, 1.37832698e-02, 6.07153217e-15,\n        7.04161164e-02, 5.55111512e-14],\n       [2.75828516e-02, 4.88298479e-03, 7.52986549e-03, 8.44641659e-04,\n        7.47458048e-02, 8.21541554e-02],\n       [5.68539517e-03, 7.58630377e-03, 9.02326522e-03, 4.23272528e-14,\n        2.05131051e-14, 8.05126026e-02],\n       [2.75828516e-02, 4.88298479e-03, 7.52986549e-03, 8.44641659e-04,\n        7.47458048e-02, 8.21541554e-02],\n       [1.24842020e-01, 5.87150854e-02, 4.73225905e-02, 4.41491574e-03,\n        2.55018305e-01, 3.10536644e-01],\n       [2.41564785e-02, 2.29285365e-02, 3.73013143e-02, 9.37834879e-...225905e-02, 4.41491574e-03,\n        2.55018305e-01, 3.10536644e-01],\n       [2.41564785e-02, 2.29285365e-02, 3.73013143e-02, 1.83880688e-14,\n        1.39211559e-14, 3.04618042e-01],\n       [1.24842020e-01, 5.87150854e-02, 4.73225905e-02, 4.41491574e-03,\n        2.55018305e-01, 3.10536644e-01],\n       [2.13162821e-13, 3.53428506e-02, 2.27319972e-02, 7.46354252e-03,\n        2.44454555e-01, 3.03158939e-01],\n       [3.58824082e-13, 3.53428506e-02, 2.27319972e-02, 7.46354252e-03,\n        2.44454555e-01, 3.03158939e-01],\n       [1.52766688e-13, 3.53428506e-02, 2.27319972e-02, 7.46354252e-03,\n        2.44454555e-01, 3.03158939e-01],\n       [3.19744231e-13, 3.53428506e-02, 2.27319972e-02, 7.46354252e-03,\n        2.44454555e-01, 3.03158939e-01],\n       [4.26325641e-14, 1.21150403e-02, 7.81274968e-03, 6.52261505e-04,\n        4.50695740e-02, 5.31136743e-02],\n       [4.61852778e-14, 1.21150403e-02, 7.81274968e-03, 6.52261505e-04,\n        4.50695740e-02, 5.31136743e-02],\n       [5.68434189e-14, 1.21150403e-02, 7.81274968e-03, 6.52261505e-04,\n        4.50695740e-02, 5.31136743e-02],\n       [7.81597009e-14, 1.21150403e-02, 7.81274968e-03, 6.52261505e-04,\n        4.50695740e-02, 5.31136743e-02]]) = <ufunc 'absolute'>((array([[ 3.00275829e+01,  4.88298479e-03,  7.52986549e-03,\n         8.44641659e-04, -7.47458048e-02, -8.21541554e-02],\n       [ 2.99943146e+01, -7.58630377e-03, -9.02326522e-03,\n        -3.11057603e-14, -1.18481613e-13, -8.05126026e-02],\n       [ 3.00275829e+01,  4.88298479e-03,  7.52986549e-03,\n        -8.44641659e-04,  7.47458048e-02, -8.21541554e-02],\n       [ 2.99775839e+01, -2.10849003e-02, -1.37832698e-02,\n         2.44596010e-14, -7.04161164e-02,  1.60982339e-13],\n       [ 2.99458715e+01, -3.18840316e-02, -2.89389766e-02,\n         2.81025203e-14, -4.56232274e-14,  9.43689571e-14],\n       [ 2.99775839e+01, -2.10849003e-02, -1.37832698e-02,\n         6.07153217e-15,  7.04161164e-02,  5.55111512e-14],\n       [ 3.00275829e+01,  4.88298479e-03,  7.52986549e-03,\n        -8.44641659e-04, -7.47458048e-02,  8.21541554e-02],\n       [ 2.99943146e+01, -7.58630377e-03, -9.02326522e-03,\n         4.23272528e-14, -2.05131051e-14,  8.05126026e-02],\n       [ 3.00275829e+01,  4.88298479e-03,  7.52986549e-03,\n         8.44641659e-04,  7.47458048e-02,  8.21541554e-02],\n       [ 2.98751580e+01, -5.87150854e-02, -4.73225905e-02,\n         4.41491574e-03,  2.55018305e-01,  3.10536644e-01],\n       [...44e-01],\n       [ 3.00241565e+01, -2.29285365e-02, -3.73013143e-02,\n        -1.83880688e-14,  1.39211559e-14, -3.04618042e-01],\n       [ 2.98751580e+01, -5.87150854e-02, -4.73225905e-02,\n         4.41491574e-03, -2.55018305e-01, -3.10536644e-01],\n       [ 3.00000000e+01,  3.53428506e-02,  2.27319972e-02,\n        -7.46354252e-03,  2.44454555e-01,  3.03158939e-01],\n       [ 3.00000000e+01,  3.53428506e-02,  2.27319972e-02,\n         7.46354252e-03, -2.44454555e-01,  3.03158939e-01],\n       [ 3.00000000e+01,  3.53428506e-02,  2.27319972e-02,\n         7.46354252e-03,  2.44454555e-01, -3.03158939e-01],\n       [ 3.00000000e+01,  3.53428506e-02,  2.27319972e-02,\n        -7.46354252e-03, -2.44454555e-01, -3.03158939e-01],\n       [ 3.00000000e+01,  1.21150403e-02,  7.81274968e-03,\n         6.52261505e-04, -4.50695740e-02, -5.31136743e-02],\n       [ 3.00000000e+01,  1.21150403e-02,  7.81274968e-03,\n        -6.52261505e-04,  4.50695740e-02, -5.31136743e-02],\n       [ 3.00000000e+01,  1.21150403e-02,  7.81274968e-03,\n        -6.52261505e-04, -4.50695740e-02,  5.31136743e-02],\n       [ 3.00000000e+01,  1.21150403e-02,  7.81274968e-03,\n         6.52261505e-04,  4.50695740e-02,  5.31136743e-02]]) - [30.0, 0, 0, 0, 0, 0]))
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_exchange_inp.py:384: AssertionError
+___________ test_in1_the_numbers_of_the_file_are_those_of_the_model ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2976/test_in1_the_numbers_of_the_fi0')
+
+    def test_in1_the_numbers_of_the_file_are_those_of_the_model(tmp_path):
+        """No number loses a digit that CalculiX could read."""
+        m = solid("T4")
+        m.nodes.points += np.random.default_rng(4).normal(size=m.nodes.points.shape) * 1e-3
+        m.surfaces["top"] = Side(m.steps[0].loads[0].elements, m.steps[0].loads[0].sides)
+        m.blocks.append(Block("V1", [9999], [[m.nodes.ids[0]]]))
+        m.element_sets["one"] = np.array([9999])
+        m.sections.append(em.Section("mass", "one", values={"m": 0.1 + 0.2}))
+>       q, _ = round_trip(m, tmp_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_inp.py:506: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_exchange_inp.py:112: in round_trip
+    said = write_inp(path, m, dialect)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/exchange/abaqus.py:1518: in write_inp
+    w = _Writer(m.require(), dialect)
+                ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EngineeringModel(nodes=Nodes(ids=array([ 10,  20,  30,  40,  50,  60,  70,  80,  90, 100, 110, 120, 130,
+       140, 1..., history='')], loads=[], count=5, after='', lowest=0.0, highest=0.0, large=False, time=1.0, settings={})], results=[])
+
+    def require(self) -> EngineeringModel:
+        """Itself, or :class:`ModelMistake`."""
+        found = self.mistakes()
+        if found:
+>           raise ModelMistake(found)
+E           toporlogy.exchange.model.ModelMistake: materials[the material]: E missing; units: force is not mass x length / time^2: 1 kg mm/s^2 is 0.001 N
+
+src/toporlogy/exchange/model.py:649: ModelMistake
+==================================== PASSES ====================================
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      NOT VERIFIED  no test of this backend was selected
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_exchange_inp.py::test_em1_saved_and_read_without_a_difference
+PASSED tests/toporlogy/test_exchange_inp.py::test_em1_every_field_has_a_meaning
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-schema]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model.steps[0].kind]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model.materials[the material]]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model.blocks[0]]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_a_file_that_is_not_right_is_refused_with_its_place[<lambda>-model.sections[]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a node twice]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a place that is no number]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[an element with a node that is not there]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[an element with a node twice]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[an element number twice]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a kind that is not there]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a set with a wrong number]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a side too many]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[axes that are not at right angles]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[axes that are not there]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[Poisson's ratio]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a missing modulus]
+PASSED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a negative density]
+PASSED tests/toporlogy/test_exchange_inp.py::test_in4_the_table_of_words_has_one_answer_for_each
+PASSED tests/toporlogy/test_exchange_inp.py::test_in5_mean_motion_with_weights
+PASSED tests/toporlogy/test_exchange_inp.py::test_in5_values_that_change_with_the_temperature
+PASSED tests/toporlogy/test_exchange_inp.py::test_in6_files_are_data
+SKIPPED [1] tests/toporlogy/test_exchange_inp.py:444: no foreign input files: TOPORLOGY_CCX_TESTS and TOPORLOGY_FREECAD_INP are not set
+FAILED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a material that is not there]
+FAILED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a section that is not there]
+FAILED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a section for the wrong element]
+FAILED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a set that is not there]
+FAILED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[an equation of nothing]
+FAILED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a seventh component]
+FAILED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a tie to nothing]
+FAILED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a history that goes back]
+FAILED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a load without a history]
+FAILED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[a load of the wrong shape]
+FAILED tests/toporlogy/test_exchange_inp.py::test_em2_planted_mistakes_are_found_where_they_are[units that do not fit]
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D4] - topo...
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D10] - top...
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D8] - topo...
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D20] - top...
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D20R] - to...
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D6] - topo...
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in2_solids[C3D15] - top...
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in2_fibres_in_their_own_directions[turned]
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in2_fibres_in_their_own_directions[cylindrical]
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in2_conditions_in_turned_axes_and_warmth
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in2_plane_strain[CPE3]
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in2_plane_strain[CPE6]
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in2_plane_strain[CPE8]
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in2_plane_strain[CPE8R]
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_plane_stress[CPS3] - to...
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_plane_stress[CPS4] - to...
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_plane_stress[CPS6] - to...
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_plane_stress[CPS8R] - t...
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S3-24-0.0]
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S4-16-0.0]
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S6-8-0.0] - ...
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S8R-8-0.0]
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S8R-8-8.0]
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in3_shells[S6-12-8.0]
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in3_layers - toporlogy....
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-rectangle-values0]
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-rod-values1]
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L2-rectangle-values2]
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-tube-values3]
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_in3_beams[L3-box-values4]
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_beams_by_numbers_for_abaqus
+FAILED tests/toporlogy/test_exchange_inp.py::test_in4_every_word_is_in_the_report
+FAILED tests/toporlogy/test_exchange_inp.py::test_in5_springs_masses_amplitudes_and_steps
+FAILED tests/toporlogy/test_exchange_inp.py::test_in5_rigid_body_with_a_turning_node
+FAILED tests/toporlogy/test_exchange_inp.py::test_in5_tie_of_meshes_that_do_not_match
+FAILED tests/toporlogy/test_exchange_inp.py::test_in1_the_numbers_of_the_file_are_those_of_the_model
+=================== 47 failed, 25 passed, 1 skipped in 2.75s ===================

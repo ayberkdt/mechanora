@@ -63,7 +63,7 @@ from toporlogy.fem.modal_analysis import StructuralModel, structural_model
 from toporlogy.references import cite
 
 __all__ = ["SAME", "Buckling", "added_stiffness", "arms_stiffness", "buckling", "deviated", "mode_errors",
-           "modes_under", "turned_pressures", "vibrating", "yielded_before"]
+           "modes_under", "stress_matrix", "turned_pressures", "vibrating", "yielded_before"]
 
 SAME = 1e-3
 """Factors that differ by less than this part are one: any mixture of their shapes is a buckling shape, too."""
@@ -123,18 +123,20 @@ def added_stiffness(solution: ModelSolution, case: str | None = None, turning: b
     return _added(solution, case).all(turning)
 
 
+def stress_matrix(m: ElasticModel, stress: np.ndarray) -> sp.csr_matrix:
+    """∫ ∇Nᵀ σ ∇N dV (n_total, n_total) of a Voigt stress (cells, points, k) at the points of the stiffness."""
+    w = m.problem.geom.dV * (m.thickness if m.dim == 2 else 1.0)
+    size = m.mesh.ref.n_nodes * m.dim
+    return _grown(m.problem.pattern.assemble_parts(m.problem.prestress(stress[b], w[b], b)
+                                                   for b in kn.cell_blocks(m.mesh.n_cells, 8 * size * size)), m.n_total)
+
+
 def _added(solution: ModelSolution, case: str | None) -> _Added:
     m = solution.model
     _refuse(solution)
     c = solution._c(case)
     name = solution.names[c]
-    t = m.thickness if m.dim == 2 else 1.0
-    g, s = m.problem.geom, solution.stress(name)
-    w = g.dV * t
-    size = m.mesh.ref.n_nodes * m.dim
-    G = m.problem.pattern.assemble_parts(m.problem.prestress(s[b], w[b], b)
-                                         for b in kn.cell_blocks(m.mesh.n_cells, 8 * size * size))
-    out = _Added(_grown(G, m.n_total))
+    out = _Added(stress_matrix(m, solution.stress(name)))
     out.fixed = sp.csr_matrix(out.fixed + arms_stiffness(solution, c))
     weights = solution.made_of[name]
     for a in m.acts:
@@ -253,10 +255,12 @@ def _limits_of_the_model(m: ElasticModel, added: _Added, turning: bool) -> list[
 
 
 @cite("cook_2002", note="stress stiffness (ch. 18); the terms of the loads are derived in the notes of the module")
-def buckling(solution: ModelSolution, case: str | None = None, n: int = 3, held: str | None = None) -> Buckling:
+def buckling(solution: ModelSolution, case: str | None = None, n: int = 3, held: str | None = None,
+             count: bool = True) -> Buckling:
     """The ``n`` smallest factors of a load case or a combination at which the part buckles, while the case ``held``
     acts with its full size; fewer if there are not so many (a tie has none, or very large ones). See the module notes.
-    """
+    ``count=False`` leaves out the count that shows that none was missed; it takes a second factorisation, which is most
+    of the memory of a large part."""
     m = solution.model
     n = int(n)
     if n < 1:
@@ -311,7 +315,7 @@ def buckling(solution: ModelSolution, case: str | None = None, n: int = 3, held:
                             f"their faces and {first[False]:.4g} with pressures that keep their direction; the smaller "
                             "one counts"))
     groups = _groups(lam)
-    counted = _count(m, A, B, red.masters, lam, groups)
+    counted = _count(m, A, B, red.masters, lam, groups) if count else None
     # the shapes that were asked for; the one more only shows whether the last group goes on
     lam, Phi = lam[:n], Phi[:, :n]
     if groups and groups[-1][0] < n <= groups[-1][-1]:

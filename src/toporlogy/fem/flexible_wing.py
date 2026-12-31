@@ -25,7 +25,9 @@ on the sum of decays.
 whole structure has it. With the motions that the air sees, few as they are, S = K − ω² M and the forces P Q(ω/U) u per
 dynamic pressure, the edge is where I − ½ρU² Q S⁻¹ P loses its rank, a matrix of the size of the panels. The left
 vector of the whole wing comes with it, and so does what a change of the structure does to the speed
-(:class:`~toporlogy.fem.aeroelastic.EdgeChange`).
+(:class:`~toporlogy.fem.aeroelastic.EdgeChange`). With a loss factor g the stiffness is K (1 + ig). Without one a motion
+that the air hardly feels, such as the bending of a wing in its own plane, is neither damped nor driven, and a small
+coupling makes it grow at a speed that no real wing knows.
 
 Small motions about a flat wing, thin, no separation, no shock waves. The steady lift does not change the modes. Checks:
 ``docs/foundations/prereg/FD_E03_wings.md``, the whole wing ``FD_E07_wings_as_a_design.md``.
@@ -303,9 +305,10 @@ class FlexibleWing:
         return self.L.toarray().T, lattice
 
     def whole(self, edge: Critical, rho: float, b: float | None = None, k: Sequence[float] | None = None,
-              rtol: float = 1e-12) -> EdgeChange:
+              rtol: float = 1e-12, loss: float = 0.0) -> EdgeChange:
         """The ``edge`` that :meth:`in_stream` has found with some modes, for the whole structure (module notes), with
-        its vectors on the free unknowns. ``b``, ``k``: as given there. Structures without damping."""
+        its vectors on the free unknowns. ``b``, ``k``: as given there. ``loss``: loss factor g of the structure, twice
+        the damping ratio of a mode at its own frequency."""
         if edge.kind == "divergence":
             d = self.divergence(8)
             if not len(d.q):
@@ -316,15 +319,17 @@ class FlexibleWing:
             return EdgeChange(U, 0.0, d.free[:, i], d.left[:, i], 0.5 * U / (q * float(d.size[i])), 0.0)
         P, seen = self._seen(b, k)
         K, M = sp.csr_matrix(self.s.K), sp.csr_matrix(self.s.M)
-        U, w, one = edge.speed, edge.omega, np.eye(P.shape[1])
+        U, w, one, stiff = edge.speed, edge.omega, np.eye(P.shape[1]), 1.0 + 1j * loss if loss else 1.0
+        best, idle = math.inf, 0
         for _ in range(40):
-            S = LinearSolver(sp.csr_matrix(K - w * w * M), "symmetric_indefinite", "direct")
+            S = LinearSolver(sp.csr_matrix(stiff * K - w * w * M), "complex_symmetric" if loss else
+                             "symmetric_indefinite", "direct")
             Y = np.asarray(S.solve(P).x)
             Q, dQ = seen(w / U)
             q = 0.5 * rho * U * U
             left, s, right = np.linalg.svd(one - q * (Q @ Y))
             v, g = right[-1].conj(), left[:, -1]
-            x, y = Y @ v, np.asarray(S.solve(q * (Q.conj().T @ g)).x)
+            x, y = Y @ v, np.conj(S.solve(q * (Q.T @ g.conj())).x)                          # Sᴴ y = q Qᴴ g, S = Sᵀ
             back = P.T @ y
             by_speed = -complex(back.conj() @ (rho * U * (Q @ x) - q * w / U ** 2 * (dQ @ x)))
             by_omega = -2.0 * w * complex(y.conj() @ (M @ x)) - q / U * complex(back.conj() @ (dQ @ x))
@@ -332,8 +337,12 @@ class FlexibleWing:
             kappa = edge_factor(by_speed, by_omega, w)
             step = -np.linalg.solve(J, [float(s[-1]), 0.0])
             most = max(abs(step[0]) / U, abs(step[1]) / w)
-            if most <= rtol:
+            if most <= rtol or (most < 1e-9 and most > 0.25 * best):                       # the rest is rounding
                 break
+            idle = 0 if most < 0.5 * best else idle + 1
+            best = min(best, most)
+            if idle == 8:
+                raise ValueError("the whole wing has no edge near the one of these modes: more modes")
             step *= min(1.0, 0.05 / most)
             U, w = U + float(step[0]), w + float(step[1])
             if not (0.5 * edge.speed < U < 2.0 * edge.speed and w > 0.0):
@@ -341,9 +350,9 @@ class FlexibleWing:
         else:
             if most > 1e-8:
                 raise ValueError("the edge of the whole wing was not found: more modes")
-        terms = [K @ x, w * w * (M @ x), q * (P @ (Q @ x))]
+        terms = [stiff * (K @ x), w * w * (M @ x), q * (P @ (Q @ x))]
         rest = float(np.linalg.norm(terms[0] - terms[1] - terms[2]) / max(np.linalg.norm(t) for t in terms))
-        return EdgeChange(U, w, x, y, kappa, rest)
+        return EdgeChange(U, w, x, y, kappa, rest, stiff)
 
     def forces(self, Phi: np.ndarray, w: Sequence[float] | np.ndarray) -> np.ndarray:
         """A (len(w), m, m): forces of the lattice on the motions ``Phi`` (free unknowns, m) at ω/U = ``w``."""

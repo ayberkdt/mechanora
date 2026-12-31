@@ -1,0 +1,408 @@
+{
+ "what": "R3: may a detail go? Answered by its size, and by the estimate of ``workflow.details``, against resolved models.",
+ "decisions": [
+  {
+   "limit": 0.002,
+   "may go": 4,
+   "of": 44,
+   "wrong by the best share": 4,
+   "that share": 0.0,
+   "wrong by 5 percent of the diagonal": 4,
+   "wrong by the estimate": 1
+  },
+  {
+   "limit": 0.005,
+   "may go": 11,
+   "of": 44,
+   "wrong by the best share": 9,
+   "that share": 0.06768974440993103,
+   "wrong by 5 percent of the diagonal": 11,
+   "wrong by the estimate": 2
+  },
+  {
+   "limit": 0.01,
+   "may go": 30,
+   "of": 44,
+   "wrong by the best share": 8,
+   "that share": 0.20820640446704286,
+   "wrong by 5 percent of the diagonal": 30,
+   "wrong by the estimate": 1
+  },
+  {
+   "limit": 0.02,
+   "may go": 33,
+   "of": 44,
+   "wrong by the best share": 7,
+   "that share": 0.20820640446704286,
+   "wrong by 5 percent of the diagonal": 33,
+   "wrong by the estimate": 0
+  },
+  {
+   "limit": 0.05,
+   "may go": 39,
+   "of": 44,
+   "wrong by the best share": 5,
+   "that share": 0.20820640446704286,
+   "wrong by 5 percent of the diagonal": 39,
+   "wrong by the estimate": 0
+  }
+ ],
+ "rank correlation with the truth": {
+  "size": 0.3409443269908386,
+  "estimate": 0.997322057787174
+ },
+ "rows": [
+  {
+   "part": "angle",
+   "detail": "fillet",
+   "goal": "tip",
+   "size": 0.4951277765905636,
+   "truth": -0.0428532734886129,
+   "estimate": -0.03619167077175152
+  },
+  {
+   "part": "angle",
+   "detail": "fillet",
+   "goal": "f1",
+   "size": 0.4951277765905636,
+   "truth": 0.0054122637260232385,
+   "estimate": 0.00441543788356333
+  },
+  {
+   "part": "angle",
+   "detail": "fillet",
+   "goal": "f2",
+   "size": 0.4951277765905636,
+   "truth": 0.01858203399014989,
+   "estimate": 0.0172530405259651
+  },
+  {
+   "part": "angle",
+   "detail": "fillet",
+   "goal": "buckling",
+   "size": 0.4951277765905636,
+   "truth": 0.043770671540286195,
+   "estimate": 0.03775126677532088
+  },
+  {
+   "part": "angle",
+   "detail": "through hole",
+   "goal": "tip",
+   "size": 0.0861640436855329,
+   "truth": 0.006524748655955054,
+   "estimate": 0.0065526370978412655
+  },
+  {
+   "part": "angle",
+   "detail": "through hole",
+   "goal": "f1",
+   "size": 0.0861640436855329,
+   "truth": 0.00889203286651173,
+   "estimate": 0.008913259763113237
+  },
+  {
+   "part": "angle",
+   "detail": "through hole",
+   "goal": "f2",
+   "size": 0.0861640436855329,
+   "truth": 0.008274247326207983,
+   "estimate": 0.008317697836649115
+  },
+  {
+   "part": "angle",
+   "detail": "through hole",
+   "goal": "buckling",
+   "size": 0.0861640436855329,
+   "truth": -0.007847842323439982,
+   "estimate": -0.008106282558766505
+  },
+  {
+   "part": "channel",
+   "detail": "slot",
+   "goal": "tip",
+   "size": 0.0815092458511369,
+   "truth": 0.007211048311801955,
+   "estimate": 0.007159086267491987
+  },
+  {
+   "part": "channel",
+   "detail": "slot",
+   "goal": "f1",
+   "size": 0.0815092458511369,
+   "truth": -0.004358441107992817,
+   "estimate": -0.004403731482342007
+  },
+  {
+   "part": "channel",
+   "detail": "slot",
+   "goal": "f2",
+   "size": 0.0815092458511369,
+   "truth": -0.0007964458504148152,
+   "estimate": -0.0007725423006785857
+  },
+  {
+   "part": "channel",
+   "detail": "slot",
+   "goal": "buckling",
+   "size": 0.0815092458511369,
+   "truth": -0.008648987910122344,
+   "estimate": -0.008916115920347757
+  },
+  {
+   "part": "channel",
+   "detail": "boss",
+   "goal": "tip",
+   "size": 0.06768974434224127,
+   "truth": -0.0009631150700281597,
+   "estimate": -0.000880647365664302
+  },
+  {
+   "part": "channel",
+   "detail": "boss",
+   "goal": "f1",
+   "size": 0.06768974434224127,
+   "truth": 0.0019955947774742576,
+   "estimate": 0.001585860060595882
+  },
+  {
+   "part": "channel",
+   "detail": "boss",
+   "goal": "f2",
+   "size": 0.06768974434224127,
+   "truth": 0.00011741287556895651,
+   "estimate": 7.074287612941725e-05
+  },
+  {
+   "part": "channel",
+   "detail": "boss",
+   "goal": "buckling",
+   "size": 0.06768974434224127,
+   "truth": 0.0021524583918617695,
+   "estimate": 0.0015920096800402404
+  },
+  {
+   "part": "plate",
+   "detail": "pocket",
+   "goal": "tip",
+   "size": 0.26485168320299324,
+   "truth": 0.12560414392920458,
+   "estimate": 0.1262374300976857
+  },
+  {
+   "part": "plate",
+   "detail": "pocket",
+   "goal": "f1",
+   "size": 0.26485168320299324,
+   "truth": -0.05140568534237723,
+   "estimate": -0.051856061821733315
+  },
+  {
+   "part": "plate",
+   "detail": "pocket",
+   "goal": "f2",
+   "size": 0.26485168320299324,
+   "truth": -0.09821661048722408,
+   "estimate": -0.09960871782664311
+  },
+  {
+   "part": "plate",
+   "detail": "pocket",
+   "goal": "buckling",
+   "size": 0.26485168320299324,
+   "truth": -0.12135906310504328,
+   "estimate": -0.12195611950880075
+  },
+  {
+   "part": "plate",
+   "detail": "counterbored hole",
+   "goal": "tip",
+   "size": 0.10004548556068736,
+   "truth": 0.008855342979948694,
+   "estimate": 0.00894576308728354
+  },
+  {
+   "part": "plate",
+   "detail": "counterbored hole",
+   "goal": "f1",
+   "size": 0.10004548556068736,
+   "truth": 0.007010820444779957,
+   "estimate": 0.006967460674862404
+  },
+  {
+   "part": "plate",
+   "detail": "counterbored hole",
+   "goal": "f2",
+   "size": 0.10004548556068736,
+   "truth": -0.007620566760495901,
+   "estimate": -0.007733621210737332
+  },
+  {
+   "part": "plate",
+   "detail": "counterbored hole",
+   "goal": "buckling",
+   "size": 0.10004548556068736,
+   "truth": -0.013531128848035073,
+   "estimate": -0.01365364568065242
+  },
+  {
+   "part": "tube",
+   "detail": "through hole",
+   "goal": "tip",
+   "size": 0.054809809486558635,
+   "truth": 0.03678349283657175,
+   "estimate": 0.03678040869597746
+  },
+  {
+   "part": "tube",
+   "detail": "through hole",
+   "goal": "f1",
+   "size": 0.054809809486558635,
+   "truth": -0.016480972349066543,
+   "estimate": -0.016503382193811544
+  },
+  {
+   "part": "tube",
+   "detail": "through hole",
+   "goal": "f2",
+   "size": 0.054809809486558635,
+   "truth": -0.0021311909949619343,
+   "estimate": -0.0021939519695240413
+  },
+  {
+   "part": "tube",
+   "detail": "through hole",
+   "goal": "buckling",
+   "size": 0.054809809486558635,
+   "truth": -0.0386955553987334,
+   "estimate": -0.03869829521954103
+  },
+  {
+   "part": "strut",
+   "detail": "blind hole",
+   "goal": "tip",
+   "size": 0.0793267193493757,
+   "truth": 0.049286802921129906,
+   "estimate": 0.04937899988305013
+  },
+  {
+   "part": "strut",
+   "detail": "blind hole",
+   "goal": "f1",
+   "size": 0.0793267193493757,
+   "truth": -0.02165917819257891,
+   "estimate": -0.02173077034288806
+  },
+  {
+   "part": "strut",
+   "detail": "blind hole",
+   "goal": "f2",
+   "size": 0.0793267193493757,
+   "truth": -0.0039835814612312346,
+   "estimate": -0.004018992054662755
+  },
+  {
+   "part": "strut",
+   "detail": "blind hole",
+   "goal": "buckling",
+   "size": 0.0793267193493757,
+   "truth": -0.05153514511210684,
+   "estimate": -0.051665587958232465
+  },
+  {
+   "part": "strut",
+   "detail": "slot",
+   "goal": "tip",
+   "size": 0.20820640425883644,
+   "truth": 0.0049962239740764715,
+   "estimate": 0.005069394088970925
+  },
+  {
+   "part": "strut",
+   "detail": "slot",
+   "goal": "f1",
+   "size": 0.20820640425883644,
+   "truth": 0.009778544516540465,
+   "estimate": 0.009750190667065452
+  },
+  {
+   "part": "strut",
+   "detail": "slot",
+   "goal": "f2",
+   "size": 0.20820640425883644,
+   "truth": 0.0058332720422193535,
+   "estimate": 0.0057429521798767775
+  },
+  {
+   "part": "strut",
+   "detail": "slot",
+   "goal": "buckling",
+   "size": 0.20820640425883644,
+   "truth": -0.006548526714271059,
+   "estimate": -0.006650058018494076
+  },
+  {
+   "part": "hoop",
+   "detail": "through hole",
+   "goal": "tip",
+   "size": 0.08687305466063382,
+   "truth": 0.003772321262847781,
+   "estimate": 0.0037260179771929154
+  },
+  {
+   "part": "hoop",
+   "detail": "through hole",
+   "goal": "f1",
+   "size": 0.08687305466063382,
+   "truth": 0.00911602007648591,
+   "estimate": 0.009131435404091023
+  },
+  {
+   "part": "hoop",
+   "detail": "through hole",
+   "goal": "f2",
+   "size": 0.08687305466063382,
+   "truth": 0.007926833219416727,
+   "estimate": 0.007963968136655212
+  },
+  {
+   "part": "hoop",
+   "detail": "through hole",
+   "goal": "buckling",
+   "size": 0.08687305466063382,
+   "truth": -0.005721437913052027,
+   "estimate": -0.005652302835848648
+  },
+  {
+   "part": "hoop",
+   "detail": "boss",
+   "goal": "tip",
+   "size": 0.09316568981483715,
+   "truth": -0.009255583902298314,
+   "estimate": -0.009719013354526062
+  },
+  {
+   "part": "hoop",
+   "detail": "boss",
+   "goal": "f1",
+   "size": 0.09316568981483715,
+   "truth": 0.0025315718934589564,
+   "estimate": 0.002807546769820984
+  },
+  {
+   "part": "hoop",
+   "detail": "boss",
+   "goal": "f2",
+   "size": 0.09316568981483715,
+   "truth": 0.005323091064739428,
+   "estimate": 0.005991440621441267
+  },
+  {
+   "part": "hoop",
+   "detail": "boss",
+   "goal": "buckling",
+   "size": 0.09316568981483715,
+   "truth": 0.009972257017325865,
+   "estimate": 0.010431193639272007
+  }
+ ]
+}

@@ -1,0 +1,209 @@
+{
+ "forms": {
+  "faces": 100,
+  "before": 21.401395713997772,
+  "after": 1.1041142409667373,
+  "kinds": {
+   "torus": 33,
+   "none": 47,
+   "cylinder": 2,
+   "plane": 18
+  },
+  "different kinds": 0,
+  "largest difference": 2.813736788852972e-12
+ },
+ "points": [
+  {
+   "part": "Pipes and tubes/DN15_FIG_130.step",
+   "cells": 4848,
+   "points": 11893,
+   "before": 1.8953682099818252,
+   "after": 0.2760425519954879,
+   "other cells": 0,
+   "other states": 0,
+   "other hits": 0,
+   "largest difference": 6.5503158452884236e-15
+  },
+  {
+   "part": "Mechanical Parts/Profiles EN/EN10056 Equal Angle Bars/Angle Bar L65x65x7 EN10056 S235JR.step",
+   "cells": 3999,
+   "points": 11248,
+   "before": 1.4996783120150212,
+   "after": 0.1451974009978585,
+   "other cells": 0,
+   "other states": 0,
+   "other hits": 0,
+   "largest difference": 1.0935696792557792e-14
+  },
+  {
+   "part": "Mechanical Parts/Profiles EN/EN10056 Unequal Angle Bars/Angle Bar 180x90x12 EN10056 S235JR.step",
+   "cells": 3098,
+   "points": 8634,
+   "before": 1.0032515689963475,
+   "after": 0.10716953699011356,
+   "other cells": 0,
+   "other states": 0,
+   "other hits": 0,
+   "largest difference": 1.0297318553398327e-14
+  },
+  {
+   "part": "Generic objects/pushpins/pushpin-model-I.step",
+   "cells": 3316,
+   "points": 8659,
+   "before": 1.379778131027706,
+   "after": 0.15979028400033712,
+   "other cells": 0,
+   "other states": 0,
+   "other hits": 0,
+   "largest difference": 1.3433698597964394e-14
+  },
+  {
+   "part": "Mechanical Parts/Carpentry iron profile/Perfil_R_5851.step",
+   "cells": 3972,
+   "points": 10576,
+   "before": 1.190475128008984,
+   "after": 0.10110564800561406,
+   "other cells": 0,
+   "other states": 0,
+   "other hits": 0,
+   "largest difference": 1.6153745008296028e-14
+  },
+  {
+   "part": "Generic objects/Foundation/Block_and_3_pile_assembly.step",
+   "cells": 6506,
+   "points": 21681,
+   "before": 4.522989616001723,
+   "after": 0.8299051780195441,
+   "other cells": 0,
+   "other states": 0,
+   "other hits": 0,
+   "largest difference": 9.16458576270792e-15
+  },
+  {
+   "part": "Generic objects/KeyChains/STEP/Terminal.step",
+   "cells": 3941,
+   "points": 9134,
+   "before": 1.1340233090159018,
+   "after": 0.08314000102109276,
+   "other cells": 0,
+   "other states": 0,
+   "other hits": 0,
+   "largest difference": 1.509903313490213e-14
+  },
+  {
+   "part": "Generic objects/Scale Models/Sol Expert/1_87/Dir_A.step",
+   "cells": 6240,
+   "points": 19015,
+   "before": 3.256522159004817,
+   "after": 0.42717854300281033,
+   "other cells": 0,
+   "other states": 0,
+   "other hits": 0,
+   "largest difference": 8.743006318923108e-15
+  },
+  {
+   "part": "Electrical Parts/Servos/SpringRC-SM-S4303R/SM-S4303R-bottom-screws.step",
+   "cells": 4322,
+   "points": 16118,
+   "before": 3.708392016007565,
+   "after": 0.6346045389946084,
+   "other cells": 0,
+   "other states": 0,
+   "other hits": 0,
+   "largest difference": 1.582067810090848e-14
+  },
+  {
+   "part": "Electro-pneumatic/Fixings/PM-8-AB-FM.STEP",
+   "cells": 6841,
+   "points": 22585,
+   "before": 3.6506645049958024,
+   "after": 0.3878719550266396,
+   "other cells": 0,
+   "other states": 0,
+   "other hits": 0,
+   "largest difference": 7.133182933216631e-14
+  }
+ ],
+ "meshes": [
+  {
+   "part": "Pipes and tubes/DN15_FIG_130.step",
+   "faces": 10,
+   "cells": 4848,
+   "before": 0.5116574509884231,
+   "after": 0.14087883799220435,
+   "same": true
+  },
+  {
+   "part": "Mechanical Parts/Profiles EN/EN10056 Equal Angle Bars/Angle Bar L65x65x7 EN10056 S235JR.step",
+   "faces": 11,
+   "cells": 3999,
+   "before": 0.527254215994617,
+   "after": 0.11302423101733439,
+   "same": true
+  },
+  {
+   "part": "Mechanical Parts/Profiles EN/EN10056 Unequal Angle Bars/Angle Bar 180x90x12 EN10056 S235JR.step",
+   "faces": 11,
+   "cells": 3098,
+   "before": 0.3245049109973479,
+   "after": 0.08932202099822462,
+   "same": true
+  },
+  {
+   "part": "Generic objects/pushpins/pushpin-model-I.step",
+   "faces": 8,
+   "cells": 3316,
+   "before": 0.3454525349952746,
+   "after": 0.08664962599868886,
+   "same": true
+  },
+  {
+   "part": "Mechanical Parts/Carpentry iron profile/Perfil_R_5851.step",
+   "faces": 12,
+   "cells": 3972,
+   "before": 0.41282043597311713,
+   "after": 0.11806738600716926,
+   "same": true
+  },
+  {
+   "part": "Generic objects/Foundation/Block_and_3_pile_assembly.step",
+   "faces": 14,
+   "cells": 6506,
+   "before": 0.7040210169798229,
+   "after": 0.17704091800260358,
+   "same": true
+  },
+  {
+   "part": "Generic objects/KeyChains/STEP/Terminal.step",
+   "faces": 15,
+   "cells": 3941,
+   "before": 0.44451163601479493,
+   "after": 0.11815756300347857,
+   "same": true
+  },
+  {
+   "part": "Generic objects/Scale Models/Sol Expert/1_87/Dir_A.step",
+   "faces": 17,
+   "cells": 6240,
+   "before": 0.6934003649803344,
+   "after": 0.16312716100947,
+   "same": true
+  },
+  {
+   "part": "Electrical Parts/Servos/SpringRC-SM-S4303R/SM-S4303R-bottom-screws.step",
+   "faces": 18,
+   "cells": 4322,
+   "before": 0.6776493549987208,
+   "after": 0.15509459900204092,
+   "same": true
+  },
+  {
+   "part": "Electro-pneumatic/Fixings/PM-8-AB-FM.STEP",
+   "faces": 20,
+   "cells": 6841,
+   "before": 1.0381692690134514,
+   "after": 0.22115578901139088,
+   "same": true
+  }
+ ]
+}

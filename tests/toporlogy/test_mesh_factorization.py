@@ -258,6 +258,28 @@ def test_fa6_steps_down_with_a_reason() -> None:
         Factorization(A, "spd", order=MeshOrder(np.zeros((len(free), 1)) + np.arange(len(free))[:, None], 1), min_size=1)
 
 
+def test_fa6b_an_entry_that_cancelled_on_one_side() -> None:
+    """Added later (30 December 2026): products of sparse matrices leave out what cancels to zero, but not its mirror."""
+    m = box(6, 4, 4, 2.0, 1.0, 1.0)
+    p, A, free, b = _system(m)
+    order = MeshOrder(m.points, 3)
+    want = Factorization(A, "symmetric_indefinite", order=order, unknowns=free, min_size=1).solve(b)
+    size, lone = np.abs(A.data).max(), A.tolil()
+    i, j = next((i, j) for i in range(len(free)) for j in range(len(free) - 1, i, -1) if A[i, j] == 0.0 and A[j, i] == 0.0)
+    for structure in ("symmetric_indefinite", "spd"):
+        for off, right in ((1e-19, True), (1e-3, False)):
+            lone[i, j] = off * size
+            B = sp.csr_matrix(lone)
+            assert B[i, j] != 0.0 and B[j, i] == 0.0 and not order.pattern(B, free).symmetric
+            if right:
+                f = Factorization(B, structure, order=order, unknowns=free, min_size=1)
+                assert _diff(f.solve(b), want) <= 1e-12
+            else:
+                with pytest.raises(ValueError, match="1.0e-03 of the largest entry|is not symmetric"):
+                    Factorization(B, structure, order=order, unknowns=free, min_size=1)
+    print("FA6b", (i, j), f.method, _diff(f.solve(b), want))
+
+
 def test_fa7_the_cache_compares_entries_not_sizes() -> None:
     m = box(6, 3, 3, 2.0, 1.0, 1.0)
     p = ElasticProblem(m, D3)

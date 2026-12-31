@@ -163,17 +163,20 @@ class LinearConstraints:
         return LinearConstraints(sp.vstack([self.C, other.C]).tocsr(), d, self.labels + other.labels)
 
     # ------------------------------------------------------------------ elimination
-    def eliminate(self, universe: Any = None, rtol: float = 1e-10, redundant: str = "error") -> Reduction:
+    def eliminate(self, universe: Any = None, rtol: float = 1e-10, redundant: str = "error", lead: Any = None
+                  ) -> Reduction:
         """Sparse Gauss-Jordan elimination to ``u = T z + u0`` (see the module docstring).
 
         ``universe``: the DOFs that are unknowns (default all); a constraint on any other DOF is a ``ConstraintError``.
-        ``redundant``: ``"error"`` (default) or ``"drop"`` for consistent dependent rows."""
+        ``redundant``: ``"error"`` (default) or ``"drop"`` for consistent dependent rows. ``lead``: DOFs that are to
+        follow the others where a row allows it (their coefficient is at least a thousandth of the largest)."""
         if redundant not in ("error", "drop"):
             raise ValueError("redundant: 'error' | 'drop'")
         n, k = self.n, self.n_cases
         uni = np.arange(n) if universe is None else np.unique(np.asarray(universe, np.int64))
-        in_uni = np.zeros(n, bool)
+        in_uni, first = np.zeros(n, bool), np.zeros(n, bool)
         in_uni[uni] = True
+        first[np.asarray([] if lead is None else lead, np.int64)] = True
         C = self.C
         terms: dict[int, dict[int, float]] = {}
         const: dict[int, np.ndarray] = {}
@@ -201,8 +204,8 @@ class LinearConstraints:
                 rhs = rhs - a * const[dof]
                 mag = mag + np.abs(a) * np.abs(const[dof])
                 used |= deps[dof]
-            row = {j: v for j, v in row.items() if abs(v) > rtol * cmag}
-            if not row:
+            row = {j: v for j, v in row.items() if abs(v) > 1e-14 * cmag}
+            if not any(abs(v) > rtol * cmag for v in row.values()):
                 others = sorted(used - {i})
                 tol = np.maximum(rtol * mag, dust)
                 if (np.abs(rhs) > tol).any():
@@ -218,7 +221,8 @@ class LinearConstraints:
                         "accepts consistent ones")
                 dropped.append(i)
                 continue
-            p = max(row, key=lambda j: (abs(row[j]), j))
+            most = max(abs(v) for v in row.values())
+            p = max(row, key=lambda j: (first[j] and abs(row[j]) >= 1e-3 * most, abs(row[j]), j))     # noqa: B023
             cp = row.pop(p)
             new_terms = {j: -v / cp for j, v in row.items()}
             new_const = rhs / cp

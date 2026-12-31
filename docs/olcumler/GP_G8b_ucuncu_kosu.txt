@@ -1,0 +1,30 @@
+.....                                                                    [100%]
+==================================== PASSES ====================================
+___________________________ test_av1_av2_av4_a_frame ___________________________
+----------------------------- Captured stdout call -----------------------------
+low [ 250.707  916.963 1177.921 2046.796 2564.072 3420.816] high [ 250.709  916.969 1177.929 2046.813 2564.728 3421.234] whole [ 250.708  916.963 1177.921 2046.796 2564.073 3420.818] sizes [807, 535, 535] of 14706
+__________________________ test_av3_against_one_mesh ___________________________
+----------------------------- Captured stdout call -----------------------------
+one mesh [ 250.01  937.09 1183.68 2059.64 2564.02] parts [ 251.44  932.8  1177.5  2052.65 2563.48] off [ 0.0057 -0.0046 -0.0052 -0.0034 -0.0002]
+____________________________ test_av1_a_box_of_ribs ____________________________
+----------------------------- Captured stdout call -----------------------------
+box [109.101 305.811 375.546 409.05 ] [109.101 305.831 375.565 409.088] whole [109.101 305.811 375.546 409.05 ] unknowns 13131 reduced 1058
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     VERIFIED      5 passed
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      5 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_workflow_assembly.py::test_av1_av2_av4_a_frame
+PASSED tests/toporlogy/test_workflow_assembly.py::test_av3_against_one_mesh
+PASSED tests/toporlogy/test_workflow_assembly.py::test_av5_shapes
+PASSED tests/toporlogy/test_workflow_assembly.py::test_av1_a_box_of_ribs
+PASSED tests/toporlogy/test_workflow_assembly.py::test_av6_nothing_by_itself
+5 passed in 53.04s

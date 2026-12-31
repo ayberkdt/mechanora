@@ -23,6 +23,27 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-3MF-CORE-2015",
+  "aliases": [
+   "3mf_core_2015"
+  ],
+  "kind": "other",
+  "title": "3D Manufacturing Format, core specification",
+  "authors": [
+   "3MF Consortium"
+  ],
+  "year": 2015,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-ADAMS-2003",
   "aliases": [
    "adams_2003"
@@ -573,6 +594,31 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-BERGOT-COHEN-DURUFLE-2010",
+  "aliases": [
+   "bergot_cohen_durufle_2010"
+  ],
+  "kind": "article",
+  "title": "Higher-order finite elements for hybrid meshes using new nodal pyramidal elements",
+  "authors": [
+   "M. Bergot",
+   "G. Cohen",
+   "M. Duruflé"
+  ],
+  "year": 2010,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/s10915-009-9334-9"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-BERMUDEZ-2007",
   "aliases": [
    "bermudez_2007"
@@ -1019,6 +1065,30 @@
   "edition": null,
   "identifiers": {
    "doi": "10.1007/s00211-021-01228-1"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CATMULL-CLARK-1978",
+  "aliases": [
+   "catmull_clark_1978"
+  ],
+  "kind": "article",
+  "title": "Recursively generated B-spline surfaces on arbitrary topological meshes",
+  "authors": [
+   "E. Catmull",
+   "J. Clark"
+  ],
+  "year": 1978,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/0010-4485(78)90110-0"
   },
   "license": null,
   "bibliographic_check": {
@@ -1538,6 +1608,27 @@
   "identifiers": {
    "doi": "10.1109/4235.996017"
   },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DEBOOR-1978",
+  "aliases": [
+   "deboor_1978"
+  ],
+  "kind": "other",
+  "title": "A Practical Guide to Splines",
+  "authors": [
+   "C. de Boor"
+  ],
+  "year": 1978,
+  "edition": null,
+  "identifiers": {},
   "license": null,
   "bibliographic_check": {
    "status": "unchecked",
@@ -2084,6 +2175,32 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-GENDRE-2009",
+  "aliases": [
+   "gendre_2009"
+  ],
+  "kind": "article",
+  "title": "Non-intrusive and exact global/local techniques for structural problems with local plasticity",
+  "authors": [
+   "L. Gendre",
+   "O. Allix",
+   "P. Gosselet",
+   "F. Comte"
+  ],
+  "year": 2009,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/s00466-009-0372-9"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-GEORGE-1973",
   "aliases": [
    "george_1973"
@@ -2122,6 +2239,30 @@
   "edition": null,
   "identifiers": {
    "doi": "10.1007/s00158-004-0508-7"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GHANEM-SPANOS-1991",
+  "aliases": [
+   "ghanem_spanos_1991"
+  ],
+  "kind": "other",
+  "title": "Stochastic finite elements: a spectral approach",
+  "authors": [
+   "R. G. Ghanem",
+   "P. D. Spanos"
+  ],
+  "year": 1991,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/978-1-4612-3094-6"
   },
   "license": null,
   "bibliographic_check": {
@@ -2885,6 +3026,69 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-ISO-10303-21",
+  "aliases": [
+   "iso_10303_21"
+  ],
+  "kind": "other",
+  "title": "Industrial automation systems and integration, product data representation and exchange, part 21: clear text encoding of the exchange structure",
+  "authors": [
+   "ISO"
+  ],
+  "year": 2016,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ISO-273",
+  "aliases": [
+   "iso_273"
+  ],
+  "kind": "other",
+  "title": "Fasteners, clearance holes for bolts and screws",
+  "authors": [
+   "ISO"
+  ],
+  "year": 1979,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ISO-286-1",
+  "aliases": [
+   "iso_286_1"
+  ],
+  "kind": "other",
+  "title": "Geometrical product specifications, ISO code system for tolerances on linear sizes, part 1: basis of tolerances, deviations and fits",
+  "authors": [
+   "ISO"
+  ],
+  "year": 2010,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-JANSEN-2014",
   "aliases": [
    "jansen_2014"
@@ -3010,6 +3214,32 @@
   "year": 1982,
   "edition": null,
   "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-JU-2002",
+  "aliases": [
+   "ju_2002"
+  ],
+  "kind": "article",
+  "title": "Dual contouring of Hermite data",
+  "authors": [
+   "T. Ju",
+   "F. Losasso",
+   "S. Schaefer",
+   "J. Warren"
+  ],
+  "year": 2002,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1145/566654.566586"
+  },
   "license": null,
   "bibliographic_check": {
    "status": "unchecked",
@@ -3554,6 +3784,55 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-LEE-BATHE-2004",
+  "aliases": [
+   "lee_bathe_2004"
+  ],
+  "kind": "article",
+  "title": "Development of MITC isotropic triangular shell finite elements",
+  "authors": [
+   "P.-S. Lee",
+   "K.-J. Bathe"
+  ],
+  "year": 2004,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/j.compstruc.2004.02.004"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LEE-LEE-BATHE-2014",
+  "aliases": [
+   "lee_lee_bathe_2014"
+  ],
+  "kind": "other",
+  "title": "The MITC3+ shell element and its performance",
+  "authors": [
+   "Y. Lee",
+   "P.-S. Lee",
+   "K.-J. Bathe"
+  ],
+  "year": 2014,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/j.compstruc.2014.02.005"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-LERICHE-HAFTKA-1993",
   "aliases": [
    "leriche_haftka_1993"
@@ -3694,6 +3973,80 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-LOOP-SCHAEFER-2008",
+  "aliases": [
+   "loop_schaefer_2008"
+  ],
+  "kind": "article",
+  "title": "Approximating Catmull-Clark subdivision surfaces with bicubic patches",
+  "authors": [
+   "C. Loop",
+   "S. Schaefer"
+  ],
+  "year": 2008,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1145/1330511.1330519"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LOOP-SCHAEFER-NI-CASTANO-2009",
+  "aliases": [
+   "loop_schaefer_ni_castano_2009"
+  ],
+  "kind": "article",
+  "title": "Approximating subdivision surfaces with Gregory patches for hardware tessellation",
+  "authors": [
+   "C. Loop",
+   "S. Schaefer",
+   "T. Ni",
+   "I. Castaño"
+  ],
+  "year": 2009,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1145/1618452.1618497"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LOSEILLE-ALAUZET-2011",
+  "aliases": [
+   "loseille_alauzet_2011"
+  ],
+  "kind": "article",
+  "title": "Continuous mesh framework part I: well-posed continuous interpolation error",
+  "authors": [
+   "A. Loseille",
+   "F. Alauzet"
+  ],
+  "year": 2011,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1137/090754078"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-MA-1993",
   "aliases": [
    "ma_1993"
@@ -3798,6 +4151,27 @@
    "S. S. Manson"
   ],
   "year": 1953,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MANTYLA-1988",
+  "aliases": [
+   "mantyla_1988"
+  ],
+  "kind": "other",
+  "title": "An Introduction to Solid Modeling",
+  "authors": [
+   "M. Mäntylä"
+  ],
+  "year": 1988,
   "edition": null,
   "identifiers": {},
   "license": null,
@@ -4208,6 +4582,30 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-NIELSON-HAMANN-1991",
+  "aliases": [
+   "nielson_hamann_1991"
+  ],
+  "kind": "article",
+  "title": "The asymptotic decider: resolving the ambiguity in marching cubes",
+  "authors": [
+   "G. M. Nielson",
+   "B. Hamann"
+  ],
+  "year": 1991,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1109/VISUAL.1991.175782"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-OLHOFF-DU-2016",
   "aliases": [
    "olhoff_du_2016"
@@ -4384,6 +4782,30 @@
   "edition": null,
   "identifiers": {
    "doi": "10.1137/110848190"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-POTTMANN-RANDRUP-1998",
+  "aliases": [
+   "pottmann_randrup_1998"
+  ],
+  "kind": "article",
+  "title": "Rotational and helical surface approximation for reverse engineering",
+  "authors": [
+   "H. Pottmann",
+   "T. Randrup"
+  ],
+  "year": 1998,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/BF02684378"
   },
   "license": null,
   "bibliographic_check": {
@@ -5990,6 +6412,27 @@
    "P. D. Welch"
   ],
   "year": 1967,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WENGER-2013",
+  "aliases": [
+   "wenger_2013"
+  ],
+  "kind": "other",
+  "title": "Isosurfaces: geometry, topology, and algorithms",
+  "authors": [
+   "R. Wenger"
+  ],
+  "year": 2013,
   "edition": null,
   "identifiers": {},
   "license": null,

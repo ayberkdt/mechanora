@@ -1,0 +1,550 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venvfull/bin/python
+hypothesis profile 'default'
+toporlogy git ddecab098d3b6d94154820bb9c29e806d81eb33c | python 3.13.18 | numpy 2.5.3 | scipy 1.17.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh 5.0.0, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve 6.2.2608, PanelAero -, ykn 0.0.1.dev0, cadquery-ocp-novtk 8.0.1.2.0 | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: ykn-0.0.1.dev0, platformdirs-4.16.0, timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 56 items
+
+tests/toporlogy/test_exchange_bdf.py::test_nb1_numbers PASSED            [  1%]
+tests/toporlogy/test_exchange_bdf.py::test_nb1_the_same_deck_in_five_ways PASSED [  3%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[T4] PASSED         [  5%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[T10] PASSED        [  7%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[H8] PASSED         [  8%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[H20] PASSED        [ 10%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[W6] PASSED         [ 12%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[W15] PASSED        [ 14%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[P5] PASSED         [ 16%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[P13] PASSED        [ 17%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_fibres_and_warmth PASSED  [ 19%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[T3-0.0] PASSED     [ 21%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[T3-8.0] PASSED     [ 23%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[Q4-0.0] PASSED     [ 25%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[Q4-8.0] PASSED     [ 26%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[T6-0.0] PASSED     [ 28%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[T6-8.0] PASSED     [ 30%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[Q8-0.0] PASSED     [ 32%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[Q8-8.0] PASSED     [ 33%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_plies_without_directions PASSED [ 35%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[rectangle-values0] PASSED [ 37%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[rod-values1] PASSED [ 39%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[tube-values2] PASSED [ 41%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[box-values3] PASSED [ 42%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[-values4] PASSED    [ 44%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_points_and_constraints PASSED [ 46%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_buckling_and_modes_under_load PASSED [ 48%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_what_cannot_be_said_is_said PASSED [ 50%]
+tests/toporlogy/test_exchange_bdf.py::test_nb3_pynastran_reads_what_is_written_here[small] PASSED [ 51%]
+tests/toporlogy/test_exchange_bdf.py::test_nb3_pynastran_reads_what_is_written_here[large] PASSED [ 53%]
+tests/toporlogy/test_exchange_bdf.py::test_nb3_pynastran_reads_what_is_written_here[free] PASSED [ 55%]
+tests/toporlogy/test_exchange_bdf.py::test_nb3_files_of_others_by_pynastran PASSED [ 57%]
+tests/toporlogy/test_exchange_bdf.py::test_nb4_nb5_results_of_msc_and_nx PASSED [ 58%]
+tests/toporlogy/test_exchange_bdf.py::test_nb5_missed[beam_modes/broken/beam_modes.dat] XFAIL [ 60%]
+tests/toporlogy/test_exchange_bdf.py::test_nb5_missed[sol_101_elements/mode_solid_shell_bar.bdf] XFAIL [ 62%]
+tests/toporlogy/test_exchange_bdf.py::test_nb5_missed[unit/pload4/cpenta.bdf] XFAIL [ 64%]
+tests/toporlogy/test_exchange_bdf.py::test_nb6_every_card_is_in_the_report PASSED [ 66%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text0-no GRID 9] PASSED [ 67%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text1-line 7.*no number] PASSED [ 69%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text2-coordinate system 4] PASSED [ 71%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text3-no material 1] PASSED [ 73%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text4-given 2 times] PASSED [ 75%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text5-is taken] PASSED [ 76%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text6-does not belong] PASSED [ 78%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text7-from 1 to 6] PASSED [ 80%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[SOL 101\nCEND\nSPC = 7\nLOAD = 3\nBEGIN BULK\n  ,1,2\n-continuation without a card] PASSED [ 82%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[SOL 101\nCEND\nSPC = 7\nLOAD = 3\nBEGIN BULK\n-no bulk data] PASSED [ 83%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[SOL 101\nCEND\n-without BEGIN] PASSED [ 85%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text11-on a line] PASSED [ 87%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text12-not a text file] PASSED [ 89%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text13-others are not opened] PASSED [ 91%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text14-others are not opened] PASSED [ 92%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text15-no GRID 5] PASSED [ 94%]
+tests/toporlogy/test_exchange_bdf.py::test_nb7_include_beside_the_file PASSED [ 96%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_offsets_masses_and_a_bush_with_a_length PASSED [ 98%]
+tests/toporlogy/test_exchange_bdf.py::test_nb2_materials_and_steel PASSED [100%]
+
+==================================== PASSES ====================================
+_____________________________ test_nb2_solids[T4] ______________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 block of T4, small, step 0: 1.9e-07 8.6e-08
+NB2 block of T4, small, step 1: 1.9e-07 1.1e-07
+NB2 block of T4, free, step 0: 1.5e-15 7.0e-14
+NB2 block of T4, free, step 1: 1.5e-15 4.0e-14
+NB2 block of T4, large, step 0: 1.5e-15 7.0e-14
+NB2 block of T4, large, step 1: 1.5e-15 4.0e-14
+_____________________________ test_nb2_solids[T10] _____________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 block of T10, small, step 0: 5.0e-07 1.3e-07
+NB2 block of T10, small, step 1: 5.0e-07 9.1e-09
+NB2 block of T10, free, step 0: 4.4e-15 1.7e-12
+NB2 block of T10, free, step 1: 4.4e-15 4.0e-13
+NB2 block of T10, large, step 0: 4.4e-15 1.7e-12
+NB2 block of T10, large, step 1: 4.4e-15 4.0e-13
+_____________________________ test_nb2_solids[H8] ______________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 block of H8, small, step 0: 2.4e-07 1.3e-07
+NB2 block of H8, small, step 1: 2.4e-07 8.0e-08
+NB2 block of H8, free, step 0: 1.8e-15 3.2e-13
+NB2 block of H8, free, step 1: 1.8e-15 3.2e-13
+NB2 block of H8, large, step 0: 1.8e-15 3.2e-13
+NB2 block of H8, large, step 1: 1.8e-15 3.2e-13
+_____________________________ test_nb2_solids[H20] _____________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 block of H20, small, step 0: 3.8e-07 1.6e-07
+NB2 block of H20, small, step 1: 3.8e-07 2.5e-08
+NB2 block of H20, free, step 0: 4.5e-15 2.0e-13
+NB2 block of H20, free, step 1: 4.5e-15 1.4e-12
+NB2 block of H20, large, step 0: 4.5e-15 2.0e-13
+NB2 block of H20, large, step 1: 4.5e-15 1.4e-12
+_____________________________ test_nb2_solids[W6] ______________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 block of W6, small, step 0: 2.1e-07 1.1e-07
+NB2 block of W6, small, step 1: 2.1e-07 9.3e-08
+NB2 block of W6, free, step 0: 1.9e-15 1.7e-13
+NB2 block of W6, free, step 1: 1.9e-15 5.7e-14
+NB2 block of W6, large, step 0: 1.9e-15 1.7e-13
+NB2 block of W6, large, step 1: 1.9e-15 5.7e-14
+_____________________________ test_nb2_solids[W15] _____________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 block of W15, small, step 0: 2.8e-07 1.7e-07
+NB2 block of W15, small, step 1: 2.8e-07 2.5e-08
+NB2 block of W15, free, step 0: 3.7e-15 6.3e-13
+NB2 block of W15, free, step 1: 3.7e-15 8.5e-13
+NB2 block of W15, large, step 0: 3.7e-15 6.3e-13
+NB2 block of W15, large, step 1: 3.7e-15 8.5e-13
+_____________________________ test_nb2_solids[P5] ______________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 block of P5, small, step 0: 1.6e-07 1.4e-07
+NB2 block of P5, small, step 1: 1.6e-07 1.3e-07
+NB2 block of P5, free, step 0: 2.7e-15 9.6e-14
+NB2 block of P5, free, step 1: 2.7e-15 1.5e-13
+NB2 block of P5, large, step 0: 2.7e-15 9.6e-14
+NB2 block of P5, large, step 1: 2.7e-15 1.5e-13
+_____________________________ test_nb2_solids[P13] _____________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 block of P13, small, step 0: 7.4e-07 1.9e-07
+NB2 block of P13, small, step 1: 7.4e-07 2.2e-08
+NB2 block of P13, free, step 0: 5.9e-15 2.2e-12
+NB2 block of P13, free, step 1: 5.9e-15 8.7e-13
+NB2 block of P13, large, step 0: 5.9e-15 2.2e-12
+NB2 block of P13, large, step 1: 5.9e-15 8.7e-13
+__________________________ test_nb2_fibres_and_warmth __________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 block of H20, small, step 0: 5.0e-07 1.1e-07
+NB2 block of H20, small, step 1: 5.0e-07 2.5e-08
+NB2 block of H20, free, step 0: 6.0e-15 2.3e-13
+NB2 block of H20, free, step 1: 6.0e-15 1.7e-14
+NB2 block of H20, large, step 0: 6.0e-15 2.3e-13
+NB2 block of H20, large, step 1: 6.0e-15 1.7e-14
+NB2 block of T10, small, step 0: 5.0e-07 1.3e-07
+NB2 block of T10, small, step 1: 5.0e-07 9.1e-09
+NB2 block of T10, free, step 0: 4.4e-15 1.3e-12
+NB2 block of T10, free, step 1: 4.4e-15 4.0e-13
+NB2 block of T10, large, step 0: 4.4e-15 1.3e-12
+NB2 block of T10, large, step 1: 4.4e-15 4.0e-13
+___________________________ test_nb2_shells[T3-0.0] ____________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 plate of T3, small, step 0: 4.4e-08 1.7e-07
+NB2 plate of T3, small, step 1: 1.1e-15 3.7e-12
+NB2 plate of T3, free, step 0: 1.1e-15 1.6e-12
+NB2 plate of T3, free, step 1: 1.1e-15 3.7e-12
+NB2 plate of T3, large, step 0: 1.1e-15 1.6e-12
+NB2 plate of T3, large, step 1: 1.1e-15 3.7e-12
+NB2 plate of T3, small, step 0: 4.1e-08 7.4e-08
+NB2 plate of T3, small, step 1: 1.9e-08 2.8e-08
+NB2 plate of T3, free, step 0: 1.2e-15 1.4e-11
+NB2 plate of T3, free, step 1: 1.2e-15 1.2e-11
+NB2 plate of T3, large, step 0: 1.2e-15 1.4e-11
+NB2 plate of T3, large, step 1: 1.2e-15 1.2e-11
+___________________________ test_nb2_shells[T3-8.0] ____________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 plate of T3, small, step 0: 4.4e-08 5.1e-08
+NB2 plate of T3, small, step 1: 6.3e-09 1.8e-08
+NB2 plate of T3, free, step 0: 1.2e-15 2.4e-12
+NB2 plate of T3, free, step 1: 1.2e-15 1.3e-12
+NB2 plate of T3, large, step 0: 1.2e-15 2.4e-12
+NB2 plate of T3, large, step 1: 1.2e-15 1.3e-12
+NB2 plate of T3, small, step 0: 4.1e-08 9.8e-08
+NB2 plate of T3, small, step 1: 2.3e-08 4.8e-08
+NB2 plate of T3, free, step 0: 9.4e-16 4.8e-12
+NB2 plate of T3, free, step 1: 9.4e-16 6.2e-13
+NB2 plate of T3, large, step 0: 9.4e-16 4.8e-12
+NB2 plate of T3, large, step 1: 9.4e-16 6.2e-13
+___________________________ test_nb2_shells[Q4-0.0] ____________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 plate of Q4, small, step 0: 4.6e-08 1.7e-07
+NB2 plate of Q4, small, step 1: 1.4e-15 5.0e-12
+NB2 plate of Q4, free, step 0: 1.4e-15 5.0e-12
+NB2 plate of Q4, free, step 1: 1.4e-15 5.0e-12
+NB2 plate of Q4, large, step 0: 1.4e-15 5.0e-12
+NB2 plate of Q4, large, step 1: 1.4e-15 5.0e-12
+NB2 plate of Q4, small, step 0: 4.3e-08 7.3e-08
+NB2 plate of Q4, small, step 1: 1.3e-08 2.8e-08
+NB2 plate of Q4, free, step 0: 1.4e-15 3.6e-12
+NB2 plate of Q4, free, step 1: 1.4e-15 7.9e-12
+NB2 plate of Q4, large, step 0: 1.4e-15 3.6e-12
+NB2 plate of Q4, large, step 1: 1.4e-15 7.9e-12
+___________________________ test_nb2_shells[Q4-8.0] ____________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 plate of Q4, small, step 0: 4.6e-08 4.8e-08
+NB2 plate of Q4, small, step 1: 7.9e-09 1.9e-08
+NB2 plate of Q4, free, step 0: 1.3e-15 3.2e-13
+NB2 plate of Q4, free, step 1: 1.3e-15 6.7e-13
+NB2 plate of Q4, large, step 0: 1.3e-15 3.2e-13
+NB2 plate of Q4, large, step 1: 1.3e-15 6.7e-13
+NB2 plate of Q4, small, step 0: 4.3e-08 1.1e-07
+NB2 plate of Q4, small, step 1: 2.1e-08 5.1e-08
+NB2 plate of Q4, free, step 0: 1.4e-15 1.5e-12
+NB2 plate of Q4, free, step 1: 1.4e-15 7.2e-13
+NB2 plate of Q4, large, step 0: 1.4e-15 1.5e-12
+NB2 plate of Q4, large, step 1: 1.4e-15 7.2e-13
+___________________________ test_nb2_shells[T6-0.0] ____________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 plate of T6, small, step 0: 2.7e-07 1.8e-07
+NB2 plate of T6, small, step 1: 2.0e-15 3.0e-11
+NB2 plate of T6, free, step 0: 2.0e-15 4.5e-12
+NB2 plate of T6, free, step 1: 2.0e-15 3.0e-11
+NB2 plate of T6, large, step 0: 2.0e-15 4.5e-12
+NB2 plate of T6, large, step 1: 2.0e-15 3.0e-11
+NB2 plate of T6, small, step 0: 2.7e-07 1.8e-07
+NB2 plate of T6, small, step 1: 2.1e-08 2.8e-08
+NB2 plate of T6, free, step 0: 1.9e-15 6.2e-11
+NB2 plate of T6, free, step 1: 1.9e-15 6.1e-11
+NB2 plate of T6, large, step 0: 1.9e-15 6.2e-11
+NB2 plate of T6, large, step 1: 1.9e-15 6.1e-11
+___________________________ test_nb2_shells[T6-8.0] ____________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 plate of T6, small, step 0: 2.7e-07 1.2e-07
+NB2 plate of T6, small, step 1: 5.0e-08 5.2e-08
+NB2 plate of T6, free, step 0: 1.9e-15 2.2e-12
+NB2 plate of T6, free, step 1: 1.9e-15 1.5e-12
+NB2 plate of T6, large, step 0: 1.9e-15 2.2e-12
+NB2 plate of T6, large, step 1: 1.9e-15 1.5e-12
+NB2 plate of T6, small, step 0: 2.7e-07 1.0e-07
+NB2 plate of T6, small, step 1: 6.9e-08 2.8e-08
+NB2 plate of T6, free, step 0: 1.8e-15 1.7e-12
+NB2 plate of T6, free, step 1: 1.8e-15 4.1e-12
+NB2 plate of T6, large, step 0: 1.8e-15 1.7e-12
+NB2 plate of T6, large, step 1: 1.8e-15 4.1e-12
+___________________________ test_nb2_shells[Q8-0.0] ____________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 plate of Q8, small, step 0: 2.8e-07 1.8e-07
+NB2 plate of Q8, small, step 1: 2.4e-15 3.0e-11
+NB2 plate of Q8, free, step 0: 2.4e-15 1.1e-11
+NB2 plate of Q8, free, step 1: 2.4e-15 3.0e-11
+NB2 plate of Q8, large, step 0: 2.4e-15 1.1e-11
+NB2 plate of Q8, large, step 1: 2.4e-15 3.0e-11
+NB2 plate of Q8, small, step 0: 2.8e-07 1.8e-07
+NB2 plate of Q8, small, step 1: 1.5e-08 2.8e-08
+NB2 plate of Q8, free, step 0: 2.5e-15 2.2e-11
+NB2 plate of Q8, free, step 1: 2.5e-15 2.1e-12
+NB2 plate of Q8, large, step 0: 2.5e-15 2.2e-11
+NB2 plate of Q8, large, step 1: 2.5e-15 2.1e-12
+___________________________ test_nb2_shells[Q8-8.0] ____________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 plate of Q8, small, step 0: 2.8e-07 9.7e-08
+NB2 plate of Q8, small, step 1: 5.1e-08 3.3e-08
+NB2 plate of Q8, free, step 0: 2.5e-15 1.4e-12
+NB2 plate of Q8, free, step 1: 2.5e-15 6.4e-13
+NB2 plate of Q8, large, step 0: 2.5e-15 1.4e-12
+NB2 plate of Q8, large, step 1: 2.5e-15 6.4e-13
+NB2 plate of Q8, small, step 0: 2.8e-07 1.4e-07
+NB2 plate of Q8, small, step 1: 5.7e-08 5.2e-08
+NB2 plate of Q8, free, step 0: 2.7e-15 3.4e-12
+NB2 plate of Q8, free, step 1: 2.7e-15 3.8e-12
+NB2 plate of Q8, large, step 0: 2.7e-15 3.4e-12
+NB2 plate of Q8, large, step 1: 2.7e-15 3.8e-12
+______________________ test_nb2_plies_without_directions _______________________
+----------------------------- Captured stdout call -----------------------------
+NB2 plate of Q4, small, step 0: 0.0e+00 0.0e+00
+NB2 plate of Q4, small, step 1: 0.0e+00 0.0e+00
+NB2 plate of Q4, free, step 0: 0.0e+00 0.0e+00
+NB2 plate of Q4, free, step 1: 0.0e+00 0.0e+00
+NB2 plate of Q4, large, step 0: 0.0e+00 0.0e+00
+NB2 plate of Q4, large, step 1: 0.0e+00 0.0e+00
+NB2 plate of Q4, small, step 0: 0.0e+00 0.0e+00
+NB2 plate of Q4, small, step 1: 0.0e+00 0.0e+00
+NB2 plate of Q4, free, step 0: 0.0e+00 0.0e+00
+NB2 plate of Q4, free, step 1: 0.0e+00 0.0e+00
+NB2 plate of Q4, large, step 0: 0.0e+00 0.0e+00
+NB2 plate of Q4, large, step 1: 0.0e+00 0.0e+00
+______________________ test_nb2_beams[rectangle-values0] _______________________
+----------------------------- Captured stdout call -----------------------------
+NB2 bent beam, small, step 0: 2.5e-08 6.3e-08
+NB2 bent beam, small, step 1: 2.5e-08 2.9e-08
+NB2 bent beam, free, step 0: 8.6e-15 8.0e-12
+NB2 bent beam, free, step 1: 1.6e-15 4.5e-12
+NB2 bent beam, large, step 0: 8.6e-15 8.0e-12
+NB2 bent beam, large, step 1: 1.6e-15 4.5e-12
+_________________________ test_nb2_beams[rod-values1] __________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 bent beam, small, step 0: 1.5e-07 5.4e-08
+NB2 bent beam, small, step 1: 1.5e-07 5.0e-08
+NB2 bent beam, free, step 0: 1.0e-14 3.5e-11
+NB2 bent beam, free, step 1: 2.6e-15 7.1e-11
+NB2 bent beam, large, step 0: 1.0e-14 3.5e-11
+NB2 bent beam, large, step 1: 2.6e-15 7.1e-11
+_________________________ test_nb2_beams[tube-values2] _________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 bent beam, small, step 0: 2.1e-07 1.1e-07
+NB2 bent beam, small, step 1: 2.1e-07 8.3e-08
+NB2 bent beam, free, step 0: 9.4e-15 6.2e-12
+NB2 bent beam, free, step 1: 3.6e-15 8.3e-12
+NB2 bent beam, large, step 0: 9.4e-15 6.2e-12
+NB2 bent beam, large, step 1: 3.6e-15 8.3e-12
+_________________________ test_nb2_beams[box-values3] __________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 bent beam, small, step 0: 7.8e-08 1.3e-07
+NB2 bent beam, small, step 1: 7.8e-08 6.1e-08
+NB2 bent beam, free, step 0: 8.0e-15 1.0e-11
+NB2 bent beam, free, step 1: 1.3e-15 3.3e-12
+NB2 bent beam, large, step 0: 8.0e-15 1.0e-11
+NB2 bent beam, large, step 1: 1.3e-15 3.3e-12
+___________________________ test_nb2_beams[-values4] ___________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 bent beam, small, step 0: 7.6e-15 7.0e-12
+NB2 bent beam, small, step 1: 1.5e-15 1.9e-11
+NB2 bent beam, free, step 0: 7.6e-15 7.0e-12
+NB2 bent beam, free, step 1: 1.5e-15 1.9e-11
+NB2 bent beam, large, step 0: 7.6e-15 7.0e-12
+NB2 bent beam, large, step 1: 1.5e-15 1.9e-11
+_______________________ test_nb2_points_and_constraints ________________________
+----------------------------- Captured stdout call -----------------------------
+NB2 truss, small, step 0: 1.1e-08 1.5e-08
+NB2 truss, small, step 1: 1.1e-08 2.8e-08
+NB2 truss, free, step 0: 3.5e-16 6.7e-14
+NB2 truss, free, step 1: 1.1e-16 2.2e-13
+NB2 truss, large, step 0: 3.5e-16 6.7e-14
+NB2 truss, large, step 1: 1.1e-16 2.2e-13
+____________________ test_nb2_buckling_and_modes_under_load ____________________
+----------------------------- Captured stdout call -----------------------------
+NB2 bent beam, small, step 1: 1.4e-08 9.6e-08
+NB2 bent beam, free, step 1: 1.0e-15 5.8e-12
+NB2 bent beam, large, step 1: 1.0e-15 5.8e-12
+NB2 bent beam, small, step 0: 1.4e-08 8.1e-08
+NB2 bent beam, small, step 1: 1.4e-08 2.9e-08
+NB2 bent beam, free, step 0: 1.0e-15 3.3e-12
+NB2 bent beam, free, step 1: 1.0e-15 3.3e-12
+NB2 bent beam, large, step 0: 1.0e-15 3.3e-12
+NB2 bent beam, large, step 1: 1.0e-15 3.3e-12
+_____________ test_nb3_pynastran_reads_what_is_written_here[small] _____________
+----------------------------- Captured stdout call -----------------------------
+NB3 small T4 4.0e-16 4.0e-16 4.4e-16 5.3e-16 inertia [0.000343 0.003483 0.003559] [0.00030009 0.00336101 0.0034268 ]
+NB3 small T10 1.6e-15 9.8e-16 8.9e-16 3.6e-16 inertia [0.000343 0.003483 0.003559] [0.00030009 0.00336101 0.0034268 ]
+NB3 small H8 0.0e+00 1.6e-16 2.2e-16 8.9e-17 inertia [0.000343 0.003483 0.003559] [0.00025748 0.00324048 0.003297  ]
+NB3 small H20 5.4e-16 2.9e-16 2.2e-16 8.9e-17 inertia [0.000343 0.003483 0.003559] [0.00025748 0.00324048 0.003297  ]
+NB3 small W6 1.2e-15 2.4e-16 2.2e-16 5.3e-16 inertia [0.000343 0.003483 0.003559] [0.00027492 0.00331026 0.00338422]
+NB3 small W15 1.3e-15 5.4e-17 2.2e-16 1.8e-16 inertia [0.000343 0.003483 0.003559] [0.00027492 0.00331026 0.00338422]
+NB3 small T3 1.1e-08 1.1e-08 1.3e-09 6.2e-10 inertia [0.036855 0.142014 0.177418] [0.03610409 0.14126613 0.17610718]
+NB3 small Q4 1.1e-08 1.1e-08 1.3e-09 6.2e-10 inertia [0.036855 0.142014 0.177418] [0.03574844 0.14091047 0.17545307]
+NB3 small beam 0.0e+00 0.0e+00 2.2e-16 3.6e-17 inertia [0.361214 0.7193   1.077767] [0.35587835 0.70899206 1.06487041]
+NB3 small plies 1.1e-08 1.1e-08 4.4e-16 1.5e-16 inertia [0.005187 0.020739 0.02592 ] [0.00504  0.020592 0.025632]
+_____________ test_nb3_pynastran_reads_what_is_written_here[large] _____________
+----------------------------- Captured stdout call -----------------------------
+NB3 large T4 9.9e-16 4.0e-16 4.4e-16 4.4e-16 inertia [0.000343 0.003483 0.003559] [0.00030009 0.00336101 0.0034268 ]
+NB3 large T10 2.1e-15 9.8e-16 8.9e-16 2.7e-16 inertia [0.000343 0.003483 0.003559] [0.00030009 0.00336101 0.0034268 ]
+NB3 large H8 0.0e+00 1.6e-16 2.2e-16 8.9e-17 inertia [0.000343 0.003483 0.003559] [0.00025748 0.00324048 0.003297  ]
+NB3 large H20 5.4e-16 2.9e-16 2.2e-16 8.9e-17 inertia [0.000343 0.003483 0.003559] [0.00025748 0.00324048 0.003297  ]
+NB3 large W6 1.2e-15 2.4e-16 2.2e-16 5.3e-16 inertia [0.000343 0.003483 0.003559] [0.00027492 0.00331026 0.00338422]
+NB3 large W15 1.3e-15 5.4e-17 2.2e-16 1.8e-16 inertia [0.000343 0.003483 0.003559] [0.00027492 0.00331026 0.00338422]
+NB3 large T3 1.9e-16 3.0e-18 8.9e-16 4.7e-16 inertia [0.036855 0.142014 0.177418] [0.03610409 0.14126613 0.17610718]
+NB3 large Q4 3.9e-16 2.1e-16 0.0e+00 1.2e-16 inertia [0.036855 0.142014 0.177418] [0.03574844 0.14091047 0.17545307]
+NB3 large beam 0.0e+00 0.0e+00 2.2e-16 3.6e-17 inertia [0.361214 0.7193   1.077767] [0.35587835 0.70899206 1.06487041]
+NB3 large plies 3.9e-16 2.1e-16 4.4e-16 1.5e-16 inertia [0.005187 0.020739 0.02592 ] [0.00504  0.020592 0.025632]
+_____________ test_nb3_pynastran_reads_what_is_written_here[free] ______________
+----------------------------- Captured stdout call -----------------------------
+NB3 free T4 9.9e-16 4.0e-16 4.4e-16 4.4e-16 inertia [0.000343 0.003483 0.003559] [0.00030009 0.00336101 0.0034268 ]
+NB3 free T10 2.1e-15 9.8e-16 8.9e-16 2.7e-16 inertia [0.000343 0.003483 0.003559] [0.00030009 0.00336101 0.0034268 ]
+NB3 free H8 0.0e+00 1.6e-16 2.2e-16 8.9e-17 inertia [0.000343 0.003483 0.003559] [0.00025748 0.00324048 0.003297  ]
+NB3 free H20 5.4e-16 2.9e-16 2.2e-16 8.9e-17 inertia [0.000343 0.003483 0.003559] [0.00025748 0.00324048 0.003297  ]
+NB3 free W6 1.2e-15 2.4e-16 2.2e-16 5.3e-16 inertia [0.000343 0.003483 0.003559] [0.00027492 0.00331026 0.00338422]
+NB3 free W15 1.3e-15 5.4e-17 2.2e-16 1.8e-16 inertia [0.000343 0.003483 0.003559] [0.00027492 0.00331026 0.00338422]
+NB3 free T3 1.9e-16 3.0e-18 8.9e-16 4.7e-16 inertia [0.036855 0.142014 0.177418] [0.03610409 0.14126613 0.17610718]
+NB3 free Q4 3.9e-16 2.1e-16 0.0e+00 1.2e-16 inertia [0.036855 0.142014 0.177418] [0.03574844 0.14091047 0.17545307]
+NB3 free beam 0.0e+00 0.0e+00 2.2e-16 3.6e-17 inertia [0.361214 0.7193   1.077767] [0.35587835 0.70899206 1.06487041]
+NB3 free plies 3.9e-16 2.1e-16 4.4e-16 1.5e-16 inertia [0.005187 0.020739 0.02592 ] [0.00504  0.020592 0.025632]
+____________________ test_nb3_files_of_others_by_pynastran _____________________
+----------------------------- Captured stdout call -----------------------------
+NB3: 77 of 83 files read by both, written by pyNastran in three ways; apart: []
+______________________ test_nb4_nb5_results_of_msc_and_nx ______________________
+----------------------------- Captured stdout call -----------------------------
+WARNING: version.py:88                nx version='2412' is not supported
+WARNING: version.py:88                nx version='2412' is not supported
+NB5 bar_strain_energy/cantilever_ese.bdf 1: same, displacements 3.6e-08
+NB5 bar_strain_energy/cantilever_ese.bdf 2: same, displacements 2.5e-08
+NB5 bar_strain_energy/cantilever_ese.bdf 3: same, displacements 2.5e-08
+WARNING: op2_reader.py:379            No mode was set, assuming 'msc'
+NB5 beam_modes/broken/beam_modes.dat 1: bars by name, 5 frequencies 2.6e-01
+WARNING: subcase.py:683               nwords_to_lsem=1000 nwords_to_lsem//4=250
+WARNING: subcase.py:683               nwords_to_lsem=1000 nwords_to_lsem//4=250
+NB5 grid_point_forces/bar_grid_point_forces.bdf 1: bars by name, displacements 4.7e-07
+NB5 msc/cantilever_2014.1.bdf 1: same, displacements 3.6e-08
+WARNING: subcase.py:683               nwords_to_lsem=1000 nwords_to_lsem//4=250
+WARNING: subcase.py:683               nwords_to_lsem=1000 nwords_to_lsem//4=250
+NB5 msc/cbush_2021/cbush_test.bdf 1: shells and bricks, displacements 3.1e-07
+WARNING: oes.py:6221                  need to vectorize oes_shell_composite; QUAD4LC-composite-95 (numwide=9) OESRT
+WARNING: oes.py:6221                  need to vectorize oes_shell_composite; QUAD4LC-composite-95 (numwide=9) OESRT
+WARNING: oes.py:6221                  need to vectorize oes_shell_composite; QUAD4LC-composite-95 (numwide=9) OESRT
+WARNING: version.py:88                nx version='2306.5' is not supported
+WARNING: read_matrix.py:147           unexpected tout for b'OSTR1ELC': matrix_num=101 form=29 mrows=10 ncols=63 tout=24 nvalues=0 g=1
+NB5 plate/plate.bdf 1: shells and bricks, displacements 8.0e-04
+NB5 plate/plate_mixed.bdf 1: shells and bricks, displacements 1.8e-02
+NB5 sol_101_elements/mode_solid_shell_bar.bdf 1: shells and bricks, 3 frequencies 1.4e-01
+NB5 sol_101_elements/static_solid_shell_bar.bdf 1: shells and bricks, displacements 1.5e-02
+NB5 sol_101_elements/static_solid_shell_bar_global_radial_cd.bdf 1: shells and bricks, displacements 1.5e-02
+NB5 sol_101_elements/static_solid_shell_bar_pload1.bdf 1: shells and bricks, displacements 1.5e-02
+NB5 sol_101_elements/static_solid_shell_bar_radial.bdf 1: shells and bricks, displacements 1.4e-02
+NB5 sol_101_elements/static_solid_shell_bar_xyz.bdf 1: shells and bricks, displacements 1.7e-02
+NB5 solid_bending/solid_bending.bdf 1: same, displacements 5.6e-08
+NB5 unit/bars/cbar_orientation.bdf 1: bars by name, displacements 0.0e+00
+NB5 unit/bars/pbarl_bar_100.bdf 1: bars by name, displacements 2.0e-08
+NB5 unit/cbush/cbush.dat 1: same, displacements 2.5e-09
+NB5 unit/pcomp/pcomp_cquad4.bdf 1: shells and bricks, displacements 1.4e-02
+NB5 unit/pload4/chexa.bdf 1: shells and bricks, displacements 0.0e+00
+NB5 unit/pload4/chexa.bdf 2: shells and bricks, displacements 0.0e+00
+NB5 unit/pload4/chexa.bdf 3: shells and bricks, displacements 0.0e+00
+NB5 unit/pload4/chexa.bdf 4: shells and bricks, displacements 0.0e+00
+NB5 unit/pload4/chexa.bdf 5: shells and bricks, displacements 5.0e-08
+NB5 unit/pload4/chexa.bdf 6: shells and bricks, displacements 5.0e-08
+NB5 unit/pload4/chexa.bdf 7: shells and bricks, displacements 5.0e-08
+NB5 unit/pload4/chexa.bdf 8: shells and bricks, displacements 5.0e-08
+NB5 unit/pload4/chexa.bdf 9: shells and bricks, displacements 9.6e-03
+NB5 unit/pload4/chexa.bdf 10: shells and bricks, displacements 9.6e-03
+NB5 unit/pload4/chexa.bdf 11: shells and bricks, displacements 9.6e-03
+NB5 unit/pload4/chexa.bdf 12: shells and bricks, displacements 9.6e-03
+NB5 unit/pload4/chexa.bdf 13: shells and bricks, displacements 9.6e-03
+NB5 unit/pload4/chexa.bdf 14: shells and bricks, displacements 9.6e-03
+NB5 unit/pload4/chexa.bdf 15: shells and bricks, displacements 9.6e-03
+NB5 unit/pload4/chexa.bdf 16: shells and bricks, displacements 9.6e-03
+NB5 unit/pload4/chexa.bdf 17: shells and bricks, displacements 9.6e-03
+NB5 unit/pload4/chexa.bdf 18: shells and bricks, displacements 9.6e-03
+NB5 unit/pload4/chexa.bdf 19: shells and bricks, displacements 9.6e-03
+NB5 unit/pload4/chexa.bdf 20: shells and bricks, displacements 9.6e-03
+NB5 unit/pload4/chexa.bdf 21: shells and bricks, displacements 9.6e-03
+NB5 unit/pload4/chexa.bdf 22: shells and bricks, displacements 9.6e-03
+NB5 unit/pload4/chexa.bdf 23: shells and bricks, displacements 9.6e-03
+NB5 unit/pload4/chexa.bdf 24: shells and bricks, displacements 9.6e-03
+NB5 unit/pload4/cpenta.bdf 1: shells and bricks, displacements 6.5e-01
+NB5 unit/pload4/cpenta.bdf 2: shells and bricks, displacements 6.5e-01
+NB5 unit/pload4/cpenta.bdf 3: shells and bricks, displacements 6.5e-01
+NB5 unit/pload4/cpenta.bdf 4: shells and bricks, displacements 6.5e-01
+NB5 unit/pload4/cpenta.bdf 5: shells and bricks, displacements 6.5e-01
+NB5 unit/pload4/cpenta.bdf 6: shells and bricks, displacements 6.5e-01
+NB5 unit/pload4/cpenta.bdf 7: shells and bricks, displacements 6.5e-01
+NB5 unit/pload4/cpenta.bdf 8: shells and bricks, displacements 6.5e-01
+NB5 unit/pload4/cpenta.bdf 9: shells and bricks, displacements 6.5e-01
+NB5 unit/pload4/cpenta.bdf 10: shells and bricks, displacements 6.5e-01
+NB5 unit/pload4/cpenta.bdf 11: shells and bricks, displacements 6.5e-01
+NB5 unit/pload4/cpenta.bdf 12: shells and bricks, displacements 6.5e-01
+NB5 unit/pload4/cpenta.bdf 13: shells and bricks, displacements 7.5e-01
+NB5 unit/pload4/cpenta.bdf 14: shells and bricks, displacements 7.5e-01
+NB5 unit/pload4/cpenta.bdf 15: shells and bricks, displacements 7.5e-01
+NB5 unit/pload4/cpenta.bdf 16: shells and bricks, displacements 7.5e-01
+NB5 unit/pload4/cpenta.bdf 17: shells and bricks, displacements 0.0e+00
+NB5 unit/pload4/cpenta.bdf 18: shells and bricks, displacements 0.0e+00
+NB5 unit/pload4/cpenta.bdf 19: shells and bricks, displacements 0.0e+00
+NB5 unit/pload4/cpenta.bdf 20: shells and bricks, displacements 4.9e-02
+NB5 unit/pload4/cpenta.bdf 21: shells and bricks, displacements 4.9e-02
+NB5 unit/pload4/cpenta.bdf 22: shells and bricks, displacements 4.9e-02
+NB5 unit/pload4/ctetra.bdf 1: same, displacements 0.0e+00
+NB5 unit/pload4/ctetra.bdf 2: same, displacements 0.0e+00
+NB5 unit/pload4/ctetra.bdf 3: same, displacements 0.0e+00
+NB5 unit/pload4/ctetra.bdf 4: same, displacements 8.3e-08
+NB5 unit/pload4/ctetra.bdf 5: same, displacements 8.3e-08
+NB5 unit/pload4/ctetra.bdf 6: same, displacements 8.3e-08
+NB5 unit/pload4/ctetra.bdf 7: same, displacements 8.3e-08
+NB5 unit/pload4/ctetra.bdf 8: same, displacements 8.3e-08
+NB5 unit/pload4/ctetra.bdf 9: same, displacements 8.3e-08
+NB5 unit/pload4/ctetra.bdf 10: same, displacements 8.3e-08
+NB5 unit/pload4/ctetra.bdf 11: same, displacements 8.3e-08
+NB5 unit/pload4/ctetra.bdf 12: same, displacements 8.3e-08
+NB5 unit/pload4/ctetra10.bdf 1: same, displacements 8.6e-08
+NB5 unit/pload4/ctetra10.bdf 2: same, displacements 8.6e-08
+NB5 unit/pload4/pload1.bdf 1: same, displacements 2.6e-08
+NB5 unit/pload4/pload1.bdf 2: same, displacements 2.6e-08
+NB5 unit/pload4/pload1.bdf 3: same, displacements 1.0e-07
+NB5 unit/pload4/pload1.bdf 4: same, displacements 9.4e-08
+NB5 unit/pload4/pload1.bdf 5: same, displacements 9.4e-08
+NB5 unit/pload4/pload1.bdf 6: same, displacements 1.8e-07
+NB5 unit/pload4/pload1.bdf 7: same, displacements 2.8e-08
+NB5 unit/pload4/pload1.bdf 8: same, displacements 2.8e-08
+NB5 unit/pload4/pload1.bdf 9: same, displacements 1.4e-07
+NB4: 80 sums of supports, largest difference 1.3e-07; 26 files; left out: ['msc/failure_indices_strength_ratio/TestStressTemp.bdf: NotTakenIn not calculated: unsupported: temperature: only in solids. Name the wor', "nx/laminate/laminate_elstrn_fiber_center.bdf: RuntimeError unexpected tout for b'OSTR1ELC': matrix_num=101 form=29 mrows=10 ncols", 'unit/pload4/cquad4.bdf: NotTakenIn not calculated: unsupported: membrane: membranes are not calculated. N', 'unit/pload4/ctria3.bdf: NotTakenIn not calculated: unsupported: membrane: membranes are not calculated. N']
+_____________________ test_nb6_every_card_is_in_the_report _____________________
+----------------------------- Captured stdout call -----------------------------
+NB6: 83 files, 829 names of cards; not read: [('time_mass_gpforce_nx.bdf', 'line 33: more than 8 entries between commas; the rest belongs on a line that begins with a'), ('time_thermal_elements.bdf', 'line 37: PSOLID: there is no material 15 that this reader takes in (MAT1, MAT8, MAT9)'), ('time_thermal_elements_sort2_nx.bdf', 'line 36: PSOLID: there is no material 15 that this reader takes in (MAT1, MAT8, MAT9)'), ('plate_openmdao.bdf', "line 26: PSHELL, entry 3: '%t' is no number")]
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      NOT VERIFIED  no test of this backend was selected
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb1_numbers
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb1_the_same_deck_in_five_ways
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[T4]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[T10]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[H8]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[H20]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[W6]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[W15]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[P5]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_solids[P13]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_fibres_and_warmth
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[T3-0.0]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[T3-8.0]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[Q4-0.0]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[Q4-8.0]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[T6-0.0]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[T6-8.0]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[Q8-0.0]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_shells[Q8-8.0]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_plies_without_directions
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[rectangle-values0]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[rod-values1]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[tube-values2]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[box-values3]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_beams[-values4]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_points_and_constraints
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_buckling_and_modes_under_load
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_what_cannot_be_said_is_said
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb3_pynastran_reads_what_is_written_here[small]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb3_pynastran_reads_what_is_written_here[large]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb3_pynastran_reads_what_is_written_here[free]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb3_files_of_others_by_pynastran
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb4_nb5_results_of_msc_and_nx
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb6_every_card_is_in_the_report
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text0-no GRID 9]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text1-line 7.*no number]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text2-coordinate system 4]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text3-no material 1]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text4-given 2 times]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text5-is taken]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text6-does not belong]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text7-from 1 to 6]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[SOL 101\nCEND\nSPC = 7\nLOAD = 3\nBEGIN BULK\n  ,1,2\n-continuation without a card]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[SOL 101\nCEND\nSPC = 7\nLOAD = 3\nBEGIN BULK\n-no bulk data]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[SOL 101\nCEND\n-without BEGIN]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text11-on a line]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text12-not a text file]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text13-others are not opened]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text14-others are not opened]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_files_as_untrusted_data[text15-no GRID 5]
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb7_include_beside_the_file
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_offsets_masses_and_a_bush_with_a_length
+PASSED tests/toporlogy/test_exchange_bdf.py::test_nb2_materials_and_steel
+XFAIL tests/toporlogy/test_exchange_bdf.py::test_nb5_missed[beam_modes/broken/beam_modes.dat] - NB5 missed: one of five frequencies is 26 % off: the first twist of nine CBAR, whose inertia about their axis Nastran leaves out; the four others agree to 1.5 %
+XFAIL tests/toporlogy/test_exchange_bdf.py::test_nb5_missed[sol_101_elements/mode_solid_shell_bar.bdf] - NB5 missed: 14 % in three frequencies of a model with one cell of each kind
+XFAIL tests/toporlogy/test_exchange_bdf.py::test_nb5_missed[unit/pload4/cpenta.bdf] - NB5 missed: one single prism of the first degree is 5 to 75 % away from that of Nastran, which has terms against locking
+=================== 53 passed, 3 xfailed in 81.67s (0:01:21) ===================

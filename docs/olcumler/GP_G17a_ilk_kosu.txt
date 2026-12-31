@@ -1,0 +1,141 @@
+SF1 1.653460682216057e-05 SF2 [2.03790836e-07 3.25589401e-06 1.64440100e-05]
+.FFF.
+=================================== FAILURES ===================================
+_________________________ test_sf3_overhung_disc[10.0] _________________________
+
+thick = 10.0
+
+    @pytest.mark.parametrize("thick", [10.0, 300.0])
+    def test_sf3_overhung_disc(thick: float) -> None:
+        R, l = 100.0, 250.0
+        m = RHO * math.pi * R * R * thick
+        Id, Ip = m * (3 * R * R + thick * thick) / 12, m * R * R / 2
+        f = Frame([[0, 0, 0], [l, 0, 0]], [[0, 1]], Section.tube(D), Elastic(E=E, nu=NU), shear=False).fix(0)
+>       f.mass_at(1, m, np.diag([Ip, Id, Id]))
+
+tests/toporlogy/test_spinning_frame.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/frame.py:569: in mass_at
+    J = np.broadcast_to(np.asarray(inertia, float), (self.c - self.dim,))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../venvfull/lib/python3.13/site-packages/numpy/lib/_stride_tricks_impl.py:517: in broadcast_to
+    return _broadcast_to(array, shape, subok=subok, readonly=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+array = array([[12.33075117,  0.        ,  0.        ],
+       [ 0.        ,  6.18592683,  0.        ],
+       [ 0.        ,  0.        ,  6.18592683]])
+shape = (3,), subok = False, readonly = True
+
+    def _broadcast_to(array, shape, subok, readonly):
+        shape = tuple(shape) if np.iterable(shape) else (shape,)
+        array = np.array(array, copy=None, subok=subok)
+        if not shape and array.shape:
+            raise ValueError('cannot broadcast a non-scalar to a scalar array')
+        if any(size < 0 for size in shape):
+            raise ValueError('all elements of broadcast shape must be non-'
+                             'negative')
+        extras = []
+>       it = np.nditer(
+            (array,), flags=['multi_index', 'refs_ok', 'zerosize_ok'] + extras,
+            op_flags=['readonly'], itershape=shape, order='C')
+E       ValueError: input operand has more dimensions than allowed by the axis remapping
+
+../venvfull/lib/python3.13/site-packages/numpy/lib/_stride_tricks_impl.py:456: ValueError
+________________________ test_sf3_overhung_disc[300.0] _________________________
+
+thick = 300.0
+
+    @pytest.mark.parametrize("thick", [10.0, 300.0])
+    def test_sf3_overhung_disc(thick: float) -> None:
+        R, l = 100.0, 250.0
+        m = RHO * math.pi * R * R * thick
+        Id, Ip = m * (3 * R * R + thick * thick) / 12, m * R * R / 2
+        f = Frame([[0, 0, 0], [l, 0, 0]], [[0, 1]], Section.tube(D), Elastic(E=E, nu=NU), shear=False).fix(0)
+>       f.mass_at(1, m, np.diag([Ip, Id, Id]))
+
+tests/toporlogy/test_spinning_frame.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/frame.py:569: in mass_at
+    J = np.broadcast_to(np.asarray(inertia, float), (self.c - self.dim,))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../venvfull/lib/python3.13/site-packages/numpy/lib/_stride_tricks_impl.py:517: in broadcast_to
+    return _broadcast_to(array, shape, subok=subok, readonly=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+array = array([[369.92253496,   0.        ,   0.        ],
+       [  0.        , 739.84506992,   0.        ],
+       [  0.        ,   0.        , 739.84506992]])
+shape = (3,), subok = False, readonly = True
+
+    def _broadcast_to(array, shape, subok, readonly):
+        shape = tuple(shape) if np.iterable(shape) else (shape,)
+        array = np.array(array, copy=None, subok=subok)
+        if not shape and array.shape:
+            raise ValueError('cannot broadcast a non-scalar to a scalar array')
+        if any(size < 0 for size in shape):
+            raise ValueError('all elements of broadcast shape must be non-'
+                             'negative')
+        extras = []
+>       it = np.nditer(
+            (array,), flags=['multi_index', 'refs_ok', 'zerosize_ok'] + extras,
+            op_flags=['readonly'], itershape=shape, order='C')
+E       ValueError: input operand has more dimensions than allowed by the axis remapping
+
+../venvfull/lib/python3.13/site-packages/numpy/lib/_stride_tricks_impl.py:456: ValueError
+________________________ test_sf4_bearings_that_differ _________________________
+
+    def test_sf4_bearings_that_differ() -> None:
+        m, ky, kz = 5e-3, 2000.0, 5000.0                                                    # tonnes, N/mm for each of two bearings
+        f = Frame([[0, 0, 0], [100, 0, 0], [200, 0, 0]], [[0, 1], [1, 2]], Section.tube(60.0), Elastic(E=1e9, nu=0.0), shear=False)
+>       f.fix(0, ["x", "rx"]).spring([0, 2], {"y": ky, "z": kz}).mass_at(1, m, 1e-3 * np.eye(3))
+
+tests/toporlogy/test_spinning_frame.py:78: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/frame.py:569: in mass_at
+    J = np.broadcast_to(np.asarray(inertia, float), (self.c - self.dim,))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../venvfull/lib/python3.13/site-packages/numpy/lib/_stride_tricks_impl.py:517: in broadcast_to
+    return _broadcast_to(array, shape, subok=subok, readonly=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+array = array([[0.001, 0.   , 0.   ],
+       [0.   , 0.001, 0.   ],
+       [0.   , 0.   , 0.001]])
+shape = (3,), subok = False, readonly = True
+
+    def _broadcast_to(array, shape, subok, readonly):
+        shape = tuple(shape) if np.iterable(shape) else (shape,)
+        array = np.array(array, copy=None, subok=subok)
+        if not shape and array.shape:
+            raise ValueError('cannot broadcast a non-scalar to a scalar array')
+        if any(size < 0 for size in shape):
+            raise ValueError('all elements of broadcast shape must be non-'
+                             'negative')
+        extras = []
+>       it = np.nditer(
+            (array,), flags=['multi_index', 'refs_ok', 'zerosize_ok'] + extras,
+            op_flags=['readonly'], itershape=shape, order='C')
+E       ValueError: input operand has more dimensions than allowed by the axis remapping
+
+../venvfull/lib/python3.13/site-packages/numpy/lib/_stride_tricks_impl.py:456: ValueError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      NOT VERIFIED  no test of this backend was selected
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_spinning_frame.py::test_sf3_overhung_disc[10.0]
+FAILED tests/toporlogy/test_spinning_frame.py::test_sf3_overhung_disc[300.0]
+FAILED tests/toporlogy/test_spinning_frame.py::test_sf4_bearings_that_differ
+3 failed, 2 passed, 1 deselected in 2.49s

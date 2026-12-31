@@ -29,9 +29,10 @@ def _examples() -> list[Path]:
     """Every Study / mesh example config. examples/foundations holds material cards (not configs) and history-path
     configs (``analysis: {type: history}``), whose resolution is tested in test_history_yaml.py (HY8);
     examples/analysis holds analyses of parts, read by another module (test_analysis_file.py), examples/calibration
-    tests of materials (test_calibration.py), examples/demonstrators numbers and targets of whole parts
-    (test_demonstrators.py)."""
-    skip = {REPO / "examples" / k for k in ("foundations", "analysis", "calibration", "demonstrators")}
+    tests of materials (test_calibration.py), examples/demonstrators and
+    examples/geometry_program/demos numbers and targets of whole parts (test_demonstrators.py and
+    test_geometry_demonstrators.py)."""
+    skip = {REPO / "examples" / k for k in ("foundations", "analysis", "calibration", "demonstrators", "geometry_program")}
     return sorted(p.relative_to(REPO) for p in (REPO / "examples").glob("**/*.y*ml") if not skip & set(p.parents))
 
 

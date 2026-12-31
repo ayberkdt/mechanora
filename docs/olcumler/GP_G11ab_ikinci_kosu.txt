@@ -1,0 +1,82 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venvfull/bin/python
+hypothesis profile 'default'
+toporlogy git 903a51e92540fa55f2a1c10b9592337da8fbc25e | python 3.13.18 | numpy 2.5.3 | scipy 1.17.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh 5.0.0, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve 6.2.2608, PanelAero 2025.8, ykn 0.0.1.dev0, cadquery-ocp-novtk 8.0.1.2.0 | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: ykn-0.0.1.dev0, platformdirs-4.16.0, timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 21 items
+
+tests/toporlogy/test_part_parameters.py::test_pm1_the_same_numbers_give_the_same_part PM1 40 parts, equal 40 different parts 40
+PASSED
+tests/toporlogy/test_part_parameters.py::test_pm2_what_gives_no_part_is_an_answer PM2 refused 16 of 60: ['AssertionError', 'StdFail_NotDone', 'column']
+PASSED
+tests/toporlogy/test_part_parameters.py::test_pm3_units_and_what_follows PASSED
+tests/toporlogy/test_part_parameters.py::test_pm4_a_document_by_the_same_door PM4 [('Length', 40.0, 'mm')] True
+PASSED
+tests/toporlogy/test_cad_motion.py::test_cm1_volume_by_every_dimension[plate] CM1 plate {'length': (179.9886, 180.0), 'width': (359.9942, 360.0), 'thick': (1676.179, 1676.1726), 'radius': (-226.1762, -226.1947), 'at': (-0.0023, -0.0), 'fillet': (-25.7358, -25.7522)} worst 1.1025876925026245e-05 doubt 3.5074025306335086e-07
+PASSED
+tests/toporlogy/test_cad_motion.py::test_cm1_volume_by_every_dimension[hanger] CM1 hanger {'width': (879.9964, 880.0), 'thickness': (4423.2192, 4423.1947), 'hole': (-402.091, -402.1239), 'at': (-0.004, 0.0)} worst 7.429647925337936e-06 doubt 6.713407574303458e-08
+PASSED
+tests/toporlogy/test_cad_motion.py::test_cm1_volume_by_every_dimension[bracket] CM1 bracket {'base': (2477.4599, 2477.469), 'wall': (2571.4472, 2571.4602), 'rib': (418.0681, 418.0686), 'reach': (105.0, 105.0), 'corner': (56.6305, 56.6549)} worst 9.496860475129303e-06 doubt 1.3260693265679274e-08
+PASSED
+tests/toporlogy/test_cad_motion.py::test_cm1_volume_by_every_dimension[column] CM1 column {'width': (2400.0, 2400.0), 'depth': (1200.0, 1200.0), 'flange': (21600.0, 21600.0), 'web': (9600.0, 9600.0)} worst 4.042198674539812e-12 doubt 1.7763568393980795e-12
+PASSED
+tests/toporlogy/test_cad_motion.py::test_cm1_volume_by_every_dimension[journal] CM1 journal {'large': (3455.7328, 3455.7519), 'small': (2362.2124, 2362.2622), 'corner': (129.4042, 129.4865), 'shoulder': (813.5968, 813.6725)} worst 2.380140588638113e-05 doubt 6.76579859083042e-07
+PASSED
+tests/toporlogy/test_cad_motion.py::test_cm2_speeds_of_a_drawing_board CM2 [np.float64(5.673017611229625e-12), np.float64(1.663380611027776e-08), np.float64(6.299405441723138e-13), np.float64(3.643307877609914e-12)]
+PASSED
+tests/toporlogy/test_cad_motion.py::test_cm3_taylor_remainders[column-20.0] CM3 column compliance 1281.0981293456473 error 4.0771068575355e-10 order 2.0016865514351885 smooth as described
+CM3 column volume 134400.00000000006 error 1.191434963893284e-14 order 2.0000000061601138 smooth as described
+CM3 column frequency_ratio 2.5655765012405567 error 8.912100182435582e-09 order 1.9902423483259901 smooth as described
+CM3 column stress_pnorm 1.2072999569306841 error 4.2851535726752e-09 order 2.0016968745188395 smooth as described
+CM3 column buckling_ratio 0.2455045137528407 error 3.348662857197666e-08 order 2.0017857377491763 smooth as described
+PASSED
+tests/toporlogy/test_cad_motion.py::test_cm3_taylor_remainders[bracket-14.0] CM3 bracket compliance 33.771751237880615 error 5.077542460824054e-09 order 1.9902658072096893 smooth as described
+CM3 bracket volume 40901.61276090928 error 5.889515557700719e-13 order 1.9999811374615204 smooth as described
+CM3 bracket frequency_ratio 0.24532953924978043 error 1.4118265631281734e-08 order 1.9999721987888446 smooth as described
+CM3 bracket stress_pnorm 1.6262814343465628 error 3.5125912317212517e-09 order 1.9927596594126684 smooth as described
+PASSED
+tests/toporlogy/test_cad_motion.py::test_cm3_taylor_remainders[journal-14.0] CM3 journal compliance 11.59653083838003 error 1.299728324394116e-09 order 2.000079149446394 smooth as described
+CM3 journal volume 111552.59877271755 error 3.624524381396019e-15 order 1.9999822861851049 smooth as described
+CM3 journal frequency_ratio 0.018165202609183285 error 3.585703438116373e-10 order 2.000019313111186 smooth as described
+CM3 journal stress_pnorm 0.31093906764572293 error 3.387245353887774e-10 order 1.9999092135976264 smooth as described
+PASSED
+tests/toporlogy/test_cad_motion.py::test_cm3_taylor_remainders[hanger-12.0] CM3 hanger compliance 151.15703883124272 error 1.0107005094328876e-10 order 2.000170050181925 smooth as described
+CM3 hanger volume 35385.69353051836 error 3.265363045792045e-13 order 1.9999811822699447 smooth as described
+CM3 hanger frequency_ratio 0.7489702344063749 error 4.549102843619825e-09 order 1.998761025389912 smooth as described
+CM3 hanger stress_pnorm 1.2911160246187932 error 4.882008743361694e-11 order 2.0001730019300172 smooth as described
+PASSED
+tests/toporlogy/test_cad_motion.py::test_cm4_against_new_meshes[hanger-thickness] CM4 hanger thickness compliance -0.12533858111517493 -0.12523753682884836 frequency 0.12288191001416882 0.12226718594903381
+PASSED
+tests/toporlogy/test_cad_motion.py::test_cm4_against_new_meshes[journal-small] CM4 journal small compliance -0.05997548867629198 -0.06018894536537563 frequency -0.014977335661312756 -0.01497944504696914
+PASSED
+tests/toporlogy/test_cad_motion.py::test_cm4_against_new_meshes[column-flange] CM4 column flange compliance -0.24863684248643772 -0.24952174730728893 frequency 0.043786601230857244 0.04383269068168434
+PASSED
+tests/toporlogy/test_cad_motion.py::test_cm4_against_new_meshes[bracket-rib] CM4 bracket rib compliance -0.01757935201212334 -0.015802757198837915 frequency 0.0032971505633583287 0.0022714107649965684
+XFAIL
+tests/toporlogy/test_cad_motion.py::test_cm5_a_block_in_tension CM5 -9.2148511043888e-15 [1.21547217e-12 1.89182003e-13 1.59872116e-12]
+PASSED
+tests/toporlogy/test_cad_motion.py::test_cm6_a_change_of_topology_is_refused PASSED
+tests/toporlogy/test_cad_motion.py::test_cm7_at_a_bound CM7 3.5066176218290224e-07 {'length': 0.006, 'width': 0.003, 'thick': 0.0006000000000000001, 'radius': 0.0006000000000000001, 'at': 0.0025, 'fillet': 0.0005} {'length': 7.009233062293687e-07, 'width': 1.7543661268159432e-07, 'thick': 1.7905635592768173e-11, 'radius': 2.3686275163525532e-11, 'at': 8.459819411685564e-08, 'fillet': 2.1698813513353785e-08}
+PASSED
+
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     VERIFIED      16 passed
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      20 passed
+freecad  VERIFIED      1 passed
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_cad_motion.py::test_cm4_against_new_meshes[bracket-rib] - GP_G11b CM4: five meshes scatter more than a rib changes
+================== 20 passed, 1 xfailed in 1455.27s (0:24:15) ==================

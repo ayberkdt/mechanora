@@ -1,0 +1,184 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venvfull/bin/python
+hypothesis profile 'default'
+toporlogy git 903a51e92540fa55f2a1c10b9592337da8fbc25e | python 3.13.18 | numpy 2.5.3 | scipy 1.17.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh 5.0.0, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve 6.2.2608, PanelAero 2025.8, ykn 0.0.1.dev0, cadquery-ocp-novtk 8.0.1.2.0 | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: ykn-0.0.1.dev0, platformdirs-4.16.0, timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 70 items
+
+tests/toporlogy/test_touching.py::test_tf1_a_uniform_pressure[H8-] TF1 H8  4.587441537751147e-13 1.0
+PASSED
+tests/toporlogy/test_touching.py::test_tf1_a_uniform_pressure[T4-] TF1 T4  1.0960121699099545e-12 1.0
+PASSED
+tests/toporlogy/test_touching.py::test_tf1_a_uniform_pressure[T10-] TF1 T10  4.275468867831478e-12 1.0
+PASSED
+tests/toporlogy/test_touching.py::test_tf1_a_uniform_pressure[T6-strain] TF1 T6 strain 1.2285727990501982e-12 1.0
+PASSED
+tests/toporlogy/test_touching.py::test_tf1_a_uniform_pressure[Q9-strain] TF1 Q9 strain 7.960299086562372e-13 1.0
+PASSED
+tests/toporlogy/test_touching.py::test_tf1_a_uniform_pressure[Q9-axisymmetric] TF1 Q9 axisymmetric 9.536815781530095e-13 1.0
+PASSED
+tests/toporlogy/test_touching.py::test_tf1_a_uniform_pressure[Q4-axisymmetric] TF1 Q4 axisymmetric 3.5582647939236267e-13 1.0
+PASSED
+tests/toporlogy/test_touching.py::test_tf2_conditions_and_balance TF2 -3.595891012110338e-18 5.609768488760666e-19 7.703609325173928e-14 2.027879005416435e-14 0.18571428571428575
+TF2 swapped 0.010577184764295684
+PASSED
+tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-Q4] TF3 Q4 axisymmetric 24 p0 1.001387304298503 a 0.9454150320897966 cell 0.2778530296358306 {'P': 7}
+TF3 Q4 axisymmetric 40 p0 0.9957485337616886 a 1.0267705239214575 cell 0.2003404738107959 {'P': 8}
+PASSED
+tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-Q9] TF3 Q9 axisymmetric 24 p0 0.9948202987240733 a 1.1367701988259382 cell 0.32773867015570124 {'P': 8}
+TF3 Q9 axisymmetric 40 p0 0.9968623135834441 a 1.055655237730302 cell 0.2223074063591679 {'P': 9}
+PASSED
+tests/toporlogy/test_touching.py::test_tf3_hertz[axisymmetric-T6] TF3 T6 axisymmetric 24 p0 0.9947724965699961 a 0.9864840253983621 cell 0.32773867015570124 {'P': 9}
+TF3 T6 axisymmetric 40 p0 0.9970541139301017 a 1.055655237730302 cell 0.2223074063591679 {'P': 9}
+PASSED
+tests/toporlogy/test_touching.py::test_tf3_hertz[strain-Q4] TF3 Q4 strain 24 p0 1.0045177263422684 a 0.9432448500589099 cell 0.2778530296358306 {'P': 5}
+TF3 Q4 strain 40 p0 0.9995533794886172 a 1.0258559800290201 cell 0.2003404738107959 {'P': 6}
+PASSED
+tests/toporlogy/test_touching.py::test_tf3_hertz[strain-Q9] TF3 Q9 strain 24 p0 0.9945219050867021 a 1.0174204816690184 cell 0.32773867015570124 {'P': 6}
+TF3 Q9 strain 40 p0 0.9988176020699258 a 0.9753270201948473 cell 0.2223074063591679 {'P': 8}
+PASSED
+tests/toporlogy/test_touching.py::test_tf3_hertz[strain-T6] TF3 T6 strain 24 p0 0.9943799293635942 a 1.0174204816690184 cell 0.32773867015570124 {'P': 7}
+TF3 T6 strain 40 p0 0.9986127886242023 a 0.9753270201948473 cell 0.2223074063591679 {'P': 9}
+PASSED
+tests/toporlogy/test_touching.py::test_tf4_partial_slip TF4 0.640778184407881 0.6324555320336759 0.1084379919704036 0.08243014072220795 0.599862154693454
+PASSED
+tests/toporlogy/test_touching.py::test_tf5_nodes_on_nodes TF5 1.0800644563581491e-13 0.3125
+PASSED
+tests/toporlogy/test_touching.py::test_tf6_calculix[0.0-0.01] TF6 0.0 0.0042124330738407155
+PASSED
+tests/toporlogy/test_touching.py::test_tf6_calculix[0.3-0.03] TF6 0.3 0.01288783772552589
+PASSED
+tests/toporlogy/test_touching.py::test_tf7_a_press_fit[Q4-0.005] TF7 Q4 -0.0008926527228623193 0.0016895943083496956
+PASSED
+tests/toporlogy/test_touching.py::test_tf7_a_press_fit[Q9-0.0001] TF7 Q9 9.209994833447865e-08 1.8478896368634423e-07
+PASSED
+tests/toporlogy/test_touching.py::test_tf8_friction_in_space[H8-False] TF8 H8 [-0.216 -0.288  0.   ] 6 1.0000000000000002
+TF8 one step 6 -0.9999999999999999
+PASSED
+tests/toporlogy/test_touching.py::test_tf8_friction_in_space[T10-False] TF8 T10 [-0.216 -0.288  0.   ] 14 0.9700451091581339
+TF8 one step 14 -0.9999999999999998
+PASSED
+tests/toporlogy/test_touching.py::test_tf8_friction_in_space[H8-True] TF8 direction H8 4.764108412662607
+XFAIL
+tests/toporlogy/test_touching.py::test_tf8_friction_in_space[T10-True] TF8 direction T10 3.9302050372945856
+XFAIL
+tests/toporlogy/test_touching.py::test_tf9_what_friction_remembers TF9 [0.0141267 0.       ] [0.00872151 0.        ] 0.014126699966692255 0.014126699971905755 0.1599936911962459 0.9000000000000054
+PASSED
+tests/toporlogy/test_touching.py::test_tf10_from_a_file TF10 {'normal force': 1700.00000000064, 'force': [-156.49507633356464, 1700.0000000006405], 'friction': 156.49507633356464, 'friction used': 0.46027963627501683, 'largest pressure': 10.573153413642794, 'at': [21.42857142857144, 10.0], 'area': 173.8095238095223, 'closed': 0.8690476190476186, 'largest gap': 0.0006617133378762, 'deepest': 2.9434787940374395e-17, 'slides': 0.29761904761904745, 'largest slip': 0.0004850254137752174} [('largest pressure of seat', 10.573153413642794, 'PASS'), ('share that touches of seat', 0.8690476190476186, 'FAIL'), ('share of the friction used of seat', 0.46027963627501683, 'PASS')]
+TF10 refined 0.00459931495966239 335 168
+PASSED
+tests/toporlogy/test_touching.py::test_tf10_refused[from: over.floor-from: over.flor-connections.0-flor] PASSED
+tests/toporlogy/test_touching.py::test_tf10_refused[results: [{contact: seat}]-results: [{contact: seal}]-results.0.contact-no contact "seal"] PASSED
+tests/toporlogy/test_touching.py::test_tf10_refused[results: [{contact: seat}]-limits: [{contact: seat}]-limits.0-needs one of upper] PASSED
+tests/toporlogy/test_touching.py::test_tf10_refused[results: [{contact: seat}]-modes: 2-modes-whose contacts do not open] PASSED
+tests/toporlogy/test_touching.py::test_tf10_refused[results: [{contact: seat}]-buckling: [press]-buckling-whose contacts do not open] PASSED
+tests/toporlogy/test_touching.py::test_tf10_shared_nodes PASSED
+tests/toporlogy/test_touching.py::test_tf11_when_newton_goes_round TF11 9.13383490584298e-14 [50] 8999.999999999993 2.535440814978048e-15 8.683770995736951e-14
+PASSED
+tests/toporlogy/test_contact.py::test_ZC01_patch_test_uniform_pressure[Q4] 
+ZC01 Q4: 5 pairs, active 5, solves 1; nodal pressure error 1.4e-15; displacement vs exact uniaxial 2.1e-15; max |gap|/|u| 0.0e+00
+PASSED
+tests/toporlogy/test_contact.py::test_ZC01_patch_test_uniform_pressure[Q9] 
+ZC01 Q9: 9 pairs, active 9, solves 1; nodal pressure error 6.9e-15; displacement vs exact uniaxial 2.5e-15; max |gap|/|u| 6.5e-17
+PASSED
+tests/toporlogy/test_contact.py::test_ZC01_patch_test_uniform_pressure[H8] 
+ZC01 H8: 9 pairs, active 9, solves 1; nodal pressure error 2.0e-15; displacement vs exact uniaxial 1.7e-15; max |gap|/|u| 5.9e-17
+PASSED
+tests/toporlogy/test_contact.py::test_ZC02_lift_off_rigid_motion 
+ZC02 lift-off: active 0, solves 2; gap/d - 1 8.9e-16; upper block rigid 1.0e-15; lower block |u|/d 0.0e+00
+PASSED
+tests/toporlogy/test_contact.py::test_ZC03_partial_contact_against_dual_nnls[Q4] XFAIL
+tests/toporlogy/test_contact.py::test_ZC03_partial_contact_against_dual_nnls[Q9] 
+ZC03 Q9: 33 pairs, 9 closed, 24 open, solves 11; vs dual NNLS: force 1.9e-01, u 2.9e-03; equilibrium 6.3e-13; |g| closed 0.0e+00; min g open 2.5e-03; min force closed 1.2e-01
+XFAIL
+tests/toporlogy/test_contact.py::test_ZC03_partial_contact_against_dual_nnls[H8] XFAIL
+tests/toporlogy/test_contact.py::test_ZC03b_posthoc_partial_contact_kkt_certificate[Q4] 
+ZC03b Q4: 17 pairs, 5 closed, 12 open, solves 8; stationarity 4.0e-13; prescribed 0.0e+00; min g 0.0e+00; min lambda 0.0e+00; |lambda g| 0.0e+00; equilibrium 3.1e-13
+PASSED
+tests/toporlogy/test_contact.py::test_ZC03b_posthoc_partial_contact_kkt_certificate[Q9] 
+ZC03b Q9: 33 pairs, 9 closed, 24 open, solves 11; stationarity 1.3e-12; prescribed 0.0e+00; min g 0.0e+00; min lambda 0.0e+00; |lambda g| 0.0e+00; equilibrium 6.3e-13
+PASSED
+tests/toporlogy/test_contact.py::test_ZC03b_posthoc_partial_contact_kkt_certificate[H8] 
+ZC03b H8: 27 pairs, 9 closed, 18 open, solves 5; stationarity 1.4e-13; prescribed 0.0e+00; min g 0.0e+00; min lambda 0.0e+00; |lambda g| 6.5e-19; equilibrium 6.8e-13
+PASSED
+tests/toporlogy/test_contact.py::test_ZC04_rigid_translation_invariance 
+ZC04 rigid translation (1e-05, -2e-05): same active set True; force change 1.3e-13; displacement minus translation 6.8e-14
+PASSED
+tests/toporlogy/test_contact.py::test_ZC05_open_pairs_carry_no_force_and_closed_pairs_balance_reactions 
+ZC05 foundation equilibrium with the contact forces 6.2e-15; force on open pairs 0.0
+PASSED
+tests/toporlogy/test_contact.py::test_ZC06_refusals_and_iteration_limit PASSED
+tests/toporlogy/test_far_sliding.py::test_fs1_as_if_drawn_there[Q4] FS1 Q4 8.026539273659405e-09 {'press': 5, 'both': 14}
+PASSED
+tests/toporlogy/test_far_sliding.py::test_fs1_as_if_drawn_there[Q9] FS1 Q9 4.770550634986868e-09 {'press': 5, 'both': 14}
+PASSED
+tests/toporlogy/test_far_sliding.py::test_fs1_as_if_drawn_there[T6] FS1 T6 1.6950597525140006e-07 {'press': 5, 'both': 16}
+PASSED
+tests/toporlogy/test_far_sliding.py::test_fs1_as_if_drawn_there[H8] FS1 H8 1.362214967133227e-08 {'press': 5, 'both': 14}
+PASSED
+tests/toporlogy/test_far_sliding.py::test_fs1_as_if_drawn_there[T10] FS1 T10 2.1306884548735124e-08 {'press': 5, 'both': 14}
+PASSED
+tests/toporlogy/test_far_sliding.py::test_fs2_steady_sliding_forgets_the_way[H8] FS2 H8 8.862104181644059e-08 [-3.00000000e-01 -3.79070580e-10  1.33297663e-07]
+PASSED
+tests/toporlogy/test_far_sliding.py::test_fs2_steady_sliding_forgets_the_way[T10] FS2 T10 1.7212963854619528e-07 [-3.00000000e-01 -1.50013432e-08  2.78770431e-08]
+PASSED
+tests/toporlogy/test_far_sliding.py::test_fs3_there_and_back FS3 {'a': -0.29999986873447865, 'b': -0.29999986862275796, 'c': -0.11034683236679078, 'd': 0.29999986855234684}
+PASSED
+tests/toporlogy/test_far_sliding.py::test_fs4_a_tip_on_a_wave FS4 [-7.45386261e-04 -1.03273126e-04 -2.78487679e-04 -3.10969465e-04
+ -6.41414808e-04 -1.24347352e-04  9.88042125e-05]
+PASSED
+tests/toporlogy/test_far_sliding.py::test_fs4_the_force_along_the_wave[24] FS4 force 24 [0.2731698056326449, 3.996066162053212e-14, -0.2027079176093166, -0.3093366593934461, -0.273169805118125, -0.06676494204307815, 0.30933665856989756] [0.2548617115942786, 0.0, -0.2011139266699935, -0.2945621602918891, -0.2886902481289422, -0.06438422695254076, 0.3033095008146969]
+XFAIL
+tests/toporlogy/test_far_sliding.py::test_fs4_the_force_along_the_wave[96] FS4 force 96 [0.25534065589261484, 1.065736941600351e-13, -0.20270905450411433, -0.2911652656218498, -0.29116527625505156, -0.06676530425831896, 0.30022834950201255] [0.2548617115942786, 0.0, -0.2011139266699935, -0.2945621602918891, -0.2886902481289422, -0.06438422695254076, 0.3033095008146969]
+PASSED
+tests/toporlogy/test_far_sliding.py::test_fs4_the_partners_of_the_drawing_do_not_do FS4 small 5.0 4.621122801993476
+FS4 small 7.3 6.989247634302605
+PASSED
+tests/toporlogy/test_far_sliding.py::test_fs5_a_face_that_touches_itself FS5 0.7742010701411229 642.0864297068574 [np.float64(7.193354768607419e-10), np.float64(0.0)]
+PASSED
+tests/toporlogy/test_far_sliding.py::test_fs6_over_the_end_of_the_base[Q4] FS6 Q4 0.16336311877370804 1.3300132039587398 3.2383885754934533e-09 0.001999999999149682
+PASSED
+tests/toporlogy/test_far_sliding.py::test_fs6_over_the_end_of_the_base[Q9] FS6 Q9 0.05228669004709134 1.3300148675716168 1.240907765244598e-08 0.0020000000003350784
+PASSED
+tests/toporlogy/test_far_sliding.py::test_fs6_over_the_end_of_the_base[T6] FS6 T6 0.05228637258773572 1.330014580576051 2.260566983746969e-09 0.002000000001349869
+PASSED
+tests/toporlogy/test_far_sliding.py::test_fs6_over_the_end_of_the_base[H8] FS6 H8 0.1100063373156916 2.660022081134387 1.9731217683198313e-09 0.004000000000963286
+PASSED
+tests/toporlogy/test_far_sliding.py::test_fs6_over_the_end_of_the_base[T10] FS6 T10 0.028971343078184775 2.6600292194635577 2.5188068221476593e-09 0.0040000000029615365
+PASSED
+tests/toporlogy/test_far_sliding.py::test_fs7_from_a_file FS7 {'value': [5.0, -0.0003396297898196044, 0.0]} ['apart', 'held_edge', 'coarse', 'coarse', 'coarse']
+PASSED
+tests/toporlogy/test_far_sliding.py::test_fs7_a_motion_refuses_it PASSED
+tests/toporlogy/test_touching_parts.py::test_two_blocks_pressed PASSED
+tests/toporlogy/test_touching_parts.py::test_a_tightened_bolt_against_the_body_of_revolution shortening 0.04512100622112508 0.04666859044567183 tension pulled 18474.36793655122 18482.576788048398
+PASSED
+tests/toporlogy/test_touching_parts.py::test_two_places_of_one_bolt {'tension': (7999.999999999995, 7999.999999999995), 'shear': (2.3113642404533485, 1.970869913260273), 'bending': (1983.12455593337, 1984.4666852353998), 'torsion': (-0.28587186918692226, -0.39490305027570055), 'shortening': (0.02458539237252018, 0.02457514366554666)}
+PASSED
+tests/toporlogy/test_touching_parts.py::test_a_pin_without_seats_is_no_bolt PASSED
+
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     VERIFIED      4 passed
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      4 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_touching.py::test_tf8_friction_in_space[H8-True] - missed as registered: the slip points 4.8 (H8) and 3.9 degrees (T10) beside the push; the limit took the block for rigid, but it also widens under the pressure, and not all of it slides (FD_T03)
+XFAIL tests/toporlogy/test_touching.py::test_tf8_friction_in_space[T10-True] - missed as registered: the slip points 4.8 (H8) and 3.9 degrees (T10) beside the push; the limit took the block for rigid, but it also widens under the pressure, and not all of it slides (FD_T03)
+XFAIL tests/toporlogy/test_contact.py::test_ZC03_partial_contact_against_dual_nnls[Q4] - ASM_Z13 run 1 (test design): the dual NNLS reference needs K_ff^-1, but the beam held only by contact floats vertically and rotates without it, so K_ff is singular (Cholesky fails in 3-D, returns a meaningless inverse in 2-D); post hoc ZC03b (KKT certificate)
+XFAIL tests/toporlogy/test_contact.py::test_ZC03_partial_contact_against_dual_nnls[Q9] - ASM_Z13 run 1 (test design): the dual NNLS reference needs K_ff^-1, but the beam held only by contact floats vertically and rotates without it, so K_ff is singular (Cholesky fails in 3-D, returns a meaningless inverse in 2-D); post hoc ZC03b (KKT certificate)
+XFAIL tests/toporlogy/test_contact.py::test_ZC03_partial_contact_against_dual_nnls[H8] - ASM_Z13 run 1 (test design): the dual NNLS reference needs K_ff^-1, but the beam held only by contact floats vertically and rotates without it, so K_ff is singular (Cholesky fails in 3-D, returns a meaningless inverse in 2-D); post hoc ZC03b (KKT certificate)
+XFAIL tests/toporlogy/test_far_sliding.py::test_fs4_the_force_along_the_wave[24] - missed as registered: 6.0 % with 24 cells across the tip; so light a tip rests on one node, and the force has the normal of that node; 2.0 % with 48 cells, 1.1 % with 96 (FD_T03, far sliding)
+================== 64 passed, 6 xfailed in 482.22s (0:08:02) ===================

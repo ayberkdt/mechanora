@@ -63,13 +63,15 @@ _J = np.array([[0.0, -1.0], [1.0, 0.0]])
 @dataclass(frozen=True)
 class Bearing:
     """A support that stands still while the structure turns. It feels the mean motion of ``nodes`` across the axis,
-    with weights whose centre lies on the axis.
+    with weights whose centre lies on the axis. ``at``: its place along the axis, counted from the ``point`` of the
+    structure; None: where the mean of the nodes lies, which in an irregular mesh is not the middle of a journal.
     ``stiffness`` and ``damping``: a number, or (2, 2) along the fixed directions a and b of
     :attr:`RotatingStructure.frame`. Off-diagonal terms of opposite sign are the cross-coupling of a fluid film."""
 
     nodes: Any
     stiffness: Any = 0.0
     damping: Any = 0.0
+    at: float | None = None
 
     @staticmethod
     def split(A: Any) -> tuple[np.ndarray, np.ndarray]:
@@ -168,18 +170,19 @@ class RotatingStructure:
         self.K = sp.csr_matrix(model.stiffness(e_))
         self.load = -np.asarray(self.m @ (Y @ (cross @ cross).T)).reshape(-1)                          # unit rate
         self.bearings = list(bearings)
-        self._feel = [self._mean(np.atleast_1d(np.asarray(b.nodes, np.int64))) for b in self.bearings]
+        #: (2, free) for every bearing: from the unknowns to the mean motion along a and b that it feels
+        self.feels = [self._mean(np.atleast_1d(np.asarray(b.nodes, np.int64)), b.at) for b in self.bearings]
         self._k = [Bearing.split(b.stiffness) for b in self.bearings]
         self._c = [Bearing.split(b.damping) for b in self.bearings]
         self.anisotropic = any(np.abs(p).max() > 0.0 for _, p in [*self._k, *self._c])
         # ---- what holds it, and the static answer to the spin
         hold = sp.csr_matrix(self.K.shape)
-        for P, (k0, _) in zip(self._feel, self._k, strict=True):
+        for P, (k0, _) in zip(self.feels, self._k, strict=True):
             hold = hold + P.T @ sp.csr_matrix(0.5 * (k0 + k0.T)) @ P
         self.held = sp.csr_matrix(self.K + hold)
         R = rigid_motions(Y)
         fixed = np.setdiff1d(self._used_dofs(), fr)
-        rows = [R[fixed]] + [P @ R[fr] for P, (k0, _) in zip(self._feel, self._k, strict=True) if k0[0, 0] > 0.0]
+        rows = [R[fixed]] + [P @ R[fr] for P, (k0, _) in zip(self.feels, self._k, strict=True) if k0[0, 0] > 0.0]
         self._loose = R[fr] @ _null(np.vstack(rows), np.abs(R).max(axis=0)) if rows[0].size or len(rows) > 1 else R[fr]
         f, L = self.load[fr], self._loose
         if L.shape[1]:
@@ -233,17 +236,25 @@ class RotatingStructure:
     def _used_dofs(self) -> np.ndarray:
         return np.unique(self.model.edof)
 
-    def _mean(self, nodes: np.ndarray) -> sp.csr_matrix:
+    def _mean(self, nodes: np.ndarray, at: float | None) -> sp.csr_matrix:
         """(2, free): mean motion of the nodes along a and b. The weights are as even as they can be with their centre
-        on the axis: in an irregular mesh the plain mean would feel the turning itself, which moves no bearing."""
+        on the axis: in an irregular mesh the plain mean would feel the turning itself, which moves no bearing. Their
+        centre along the axis is ``at``, when it is given."""
         if not nodes.size:
             raise ValueError("a bearing needs nodes")
         n, Y = nodes.size, (self.nodes[nodes] - self.point) @ self.frame[:2, :self.dim].T
         A = np.vstack([np.ones(n), Y.T / max(float(np.abs(Y).max()), 1e-300)])
         w, wanted = np.full(n, 1.0 / n), np.array([1.0, 0.0, 0.0])
+        if at is not None:
+            if self.dim == 2:
+                raise ValueError("a bearing of a plane structure has no place along the axis")
+            z = (self.nodes[nodes] - self.point) @ self.frame[2] - float(at)
+            A, wanted = np.vstack([A, z / max(float(np.abs(z).max()), 1e-300)]), np.append(wanted, 0.0)
         even = w + np.linalg.lstsq(A, wanted - A @ w, rcond=None)[0]
         if np.abs(A @ even - wanted).max() < 1e-9:                          # else they lie on one side of the axis
             w = even
+        elif at is not None:
+            raise ValueError(f"the nodes of a bearing cannot have their centre at {at:g} along the axis")
         P = np.zeros((2, self.ndof))
         for c in range(self.dim):
             P[:, nodes * self.dim + c] = self.frame[:2, c][:, None] * w
@@ -266,7 +277,7 @@ class RotatingStructure:
         w = float(rate)
         C = 2.0 * w * self.G + self.internal * self.K
         K = self.K + w * w * (self.KS + self.S)
-        for P, (k, _), (c, _) in zip(self._feel, self._k, self._c, strict=True):
+        for P, (k, _), (c, _) in zip(self.feels, self._k, self._c, strict=True):
             C = C + P.T @ sp.csr_matrix(c) @ P
             K = K + P.T @ sp.csr_matrix(k + w * c @ _J) @ P
         return self.M, sp.csr_matrix(C), sp.csr_matrix(K)
@@ -388,9 +399,9 @@ class RotatingStructure:
     def reduced(self, m: int = 20) -> np.ndarray:
         """(free, r) basis for :meth:`floquet`: ``m`` modes at rest and the shapes that the bearings push."""
         V = certified_modes(self.held, self.M, min(m, self.free.size - 2)).Phi
-        if self._feel:
+        if self.feels:
             r = self._rest
-            B = np.asarray(sp.vstack(self._feel).T.toarray())
+            B = np.asarray(sp.vstack(self.feels).T.toarray())
             W = np.zeros_like(B)
             W[r] = np.asarray(self._static().refined(B[r]))
             V = np.hstack([V, W])
@@ -401,7 +412,7 @@ class RotatingStructure:
         M, C, K = (V.T @ (A @ V) for A in self.matrices(rate))
         n = V.shape[1]
         Cp, Kp = np.zeros((n, n), complex), np.zeros((n, n), complex)
-        for P, (_, k), (_, c) in zip(self._feel, self._k, self._c, strict=True):
+        for P, (_, k), (_, c) in zip(self.feels, self._k, self._c, strict=True):
             Q = np.asarray(P @ V)
             Cp += Q.T @ c @ Q
             Kp += Q.T @ (k + rate * c @ _J) @ Q

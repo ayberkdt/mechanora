@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_metric_metric_of",
+ "summary": "The metric of the module notes for about ``nodes`` nodes: so many if every edge had the length 1. Meshes have edges between 1/√2 and √2, and came out with 5 to 40 % more. ``growth``: neighbouring cell",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.metric.metric_of"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-LOSEILLE-ALAUZET-2011",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the metric that is best for the interpolation error in L^p; reading: not read"
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+...(np.float64(4.5534420016091204e-05), np.float64(6.684256481648276e-10), 5.5952216817312106e-05) (np.float64(3.4172978597757364e-05), np.float64(1.7511270211656438e-10), 2.7453356237217008e-05)
+..
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      5 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+5 passed in 6.83s

@@ -393,7 +393,7 @@ OWN = {"_BandResponse", "BandPeak", "BandMeanSquare", "BandStress", "Functional"
 
 def test_rc8_every_response_says_what_it_is():
     for m in pkgutil.walk_packages(toporlogy.__path__, "toporlogy."):
-        if not m.name.endswith(("cad_worker", "__main__")):
+        if not m.name.endswith(("cad_worker", "__main__", "cad._occ")):                         # the last is the kernel itself, an extra
             importlib.import_module(m.name)
 
     def all_of(c):

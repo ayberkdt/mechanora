@@ -1,0 +1,139 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.measures_of_a_cad_part",
+ "summary": "V = 1/3 integral(x . n dA) over the trimmed faces, integrated twice with rules of different degree",
+ "implementations": [
+  {
+   "symbol": "toporlogy.cad.model.cad_part"
+  },
+  {
+   "symbol": "toporlogy.cad.model.placement"
+  },
+  {
+   "symbol": "toporlogy.cad.model.placement_error"
+  },
+  {
+   "symbol": "toporlogy.cad.measures.agreed"
+  },
+  {
+   "symbol": "toporlogy.cad.measures.face_integrals"
+  },
+  {
+   "symbol": "toporlogy.cad.measures.plain"
+  },
+  {
+   "symbol": "toporlogy.cad.measures.solid_moments"
+  },
+  {
+   "symbol": "toporlogy.cad.measures.spline_surface"
+  },
+  {
+   "symbol": "toporlogy.cad.splines.spline_basis"
+  },
+  {
+   "symbol": "toporlogy.cad.model.CadPart.loops"
+  },
+  {
+   "symbol": "toporlogy.cad.model.CadPart.neighbours"
+  },
+  {
+   "symbol": "toporlogy.cad.model.CadPart.common_edges"
+  },
+  {
+   "symbol": "toporlogy.cad.model.CadPart.solid_faces"
+  },
+  {
+   "symbol": "toporlogy.cad.model.CadPart.handles"
+  },
+  {
+   "symbol": "toporlogy.cad.model.CadPart.mass"
+  },
+  {
+   "symbol": "toporlogy.cad.model.CadPart.moved"
+  },
+  {
+   "symbol": "toporlogy.cad.model.CadPart.named"
+  },
+  {
+   "symbol": "toporlogy.cad.model.CadPart.faces_called"
+  },
+  {
+   "symbol": "toporlogy.cad.model.CadPart.face"
+  },
+  {
+   "symbol": "toporlogy.cad.splines.SplineCurve.at"
+  },
+  {
+   "symbol": "toporlogy.cad.splines.SplineSurface.basis"
+  },
+  {
+   "symbol": "toporlogy.cad.splines.SplineSurface.at"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.sound_geometry",
+   "kind": "intended_use",
+   "description": "The geometry of the CAD file is sound. Otherwise: Gaps, overlaps and faces that cross each other give no mesh or a wrong one.",
+   "checker": null
+  },
+  {
+   "id": "A.kernel_of_opencascade",
+   "kind": "intended_use",
+   "description": "OpenCASCADE's kernel is installed, and its surfaces are those of the file within its tolerance. Otherwise: Without it no exact geometry is read; the rest of the library works.",
+   "checker": null
+  },
+  {
+   "id": "A.perfect_shape",
+   "kind": "analytic",
+   "description": "The part has exactly the shape of the drawing, and the loads act exactly where the file puts them. Otherwise: Thin parts that are a little crooked move further and carry less than the first buckling load.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: sound solids of planes, cylinders, cones, balls, rings and splines. Not shown: One check stays missed: the area of a face with a cut border of splines against the kernel (GP_G1). Whether the file is the part that is built."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.measures_of_a_cad_part#main",
+   "proposition": "Volume, area, centre and second moments of a CAD part are those of its exact surfaces, and come with a bound that covers their error, also where the kernel's own integration is wrong without saying so.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[box]",
+      "test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[plate with a hole]",
+      "test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[ball]",
+      "test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[ring]",
+      "test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[frustum]",
+      "test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[cone with a tip]",
+      "test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[hollow ball]",
+      "test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[tube]",
+      "test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[two crossed rods]",
+      "test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[rounded box]",
+      "test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[elliptic prism]",
+      "test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[ball of splines]",
+      "test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[plate with five holes]",
+      "test_cad_geometry.py::test_gm1_volume_area_centre_and_second_moments[two boxes]",
+      "test_cad_geometry.py::test_gm7_the_error_that_is_said_covers_the_true_one",
+      "test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[box]",
+      "test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[plate with a hole]",
+      "test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[ball]",
+      "test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[ring]",
+      "test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[frustum]",
+      "test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[cone with a tip]",
+      "test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[hollow ball]",
+      "test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[tube]",
+      "test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[two crossed rods]",
+      "test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[rounded box]",
+      "test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[plate with five holes]",
+      "test_cad_files.py::test_fr4_and_rt3_measures_from_the_text_alone[two boxes]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

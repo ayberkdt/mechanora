@@ -1,0 +1,252 @@
+.........................FFFFF.........F......                           [100%]
+=================================== FAILURES ===================================
+________________________ test_cf2_its_own_fields[T3-Q4] ________________________
+
+a = 'T3', b = 'Q4'
+
+    @pytest.mark.parametrize(("a", "b"), [("T3", "Q4"), ("T6", "T6"), ("Q9", "T6"), ("T4", "H8"), ("T10", "T10")])
+    def test_cf2_its_own_fields(a: str, b: str) -> None:
+        old, new = pair(a, b)
+    
+        def f(X: np.ndarray) -> np.ndarray:
+            v = 1 + X @ np.arange(1.0, X.shape[1] + 1)
+            return np.asarray(v + (X[:, 0] ** 2 - 3 * X[:, 0] * X[:, 1] if a in ("T6", "Q9", "T10") else 0.0))
+        for way in ("nodes", "mass", "bounded"):
+            if way == "bounded" and new.ref.degree > 1:
+                continue
+            c = carry_field(old, f(old.points), new, way, (halves(old), halves(new)))
+>           assert np.abs(c.values - f(new.points)).max() < 1e-10, way
+E           AssertionError: mass
+E           assert np.float64(0.5389675440643407) < 1e-10
+E            +  where np.float64(0.5389675440643407) = <built-in method max of numpy.ndarray object at 0x7f1bb4c0f4b0>()
+E            +    where <built-in method max of numpy.ndarray object at 0x7f1bb4c0f4b0> = array([0.3709692 , 0.14348502, 0.08399917, 0.31148336, 0.53896754,\n       0.38496707, 0.16534984, 0.05094586, 0.307075...39, 0.20951226, 0.01456081, 0.22284812, 0.45498036,\n       0.46895425, 0.24147007, 0.01398588, 0.21349831, 0.44098249]).max
+E            +      where array([0.3709692 , 0.14348502, 0.08399917, 0.31148336, 0.53896754,\n       0.38496707, 0.16534984, 0.05094586, 0.307075...39, 0.20951226, 0.01456081, 0.22284812, 0.45498036,\n       0.46895425, 0.24147007, 0.01398588, 0.21349831, 0.44098249]) = <ufunc 'absolute'>((array([1.3709692 , 1.64348502, 1.91600083, 2.18851664, 2.46103246,\n       1.55639564, 1.80599094, 2.09638948, 2.391099...82, 2.76068242, 3.05616825, 3.30368432, 3.57359107,\n       2.66895425, 2.94147007, 3.21398588, 3.48650169, 3.75901751]) - array([1.        , 1.5       , 2.        , 2.5       , 3.        ,\n       1.17142857, 1.6406411 , 2.14733534, 2.698175...43, 2.55117015, 3.07072907, 3.52653244, 4.02857143,\n       2.2       , 2.7       , 3.2       , 3.7       , 4.2       ])))
+E            +        where <ufunc 'absolute'> = np.abs
+E            +        and   array([1.3709692 , 1.64348502, 1.91600083, 2.18851664, 2.46103246,\n       1.55639564, 1.80599094, 2.09638948, 2.391099...82, 2.76068242, 3.05616825, 3.30368432, 3.57359107,\n       2.66895425, 2.94147007, 3.21398588, 3.48650169, 3.75901751]) = CarriedField(values=array([1.3709692 , 1.64348502, 1.91600083, 2.18851664, 2.46103246,\n       1.55639564, 1.80599094, ...w=(array([1.]), array([1.3709692])), high=(array([4.2]), array([3.75901751])), distance=0.09091421524239672, outside=0).values
+E            +        and   array([1.        , 1.5       , 2.        , 2.5       , 3.        ,\n       1.17142857, 1.6406411 , 2.14733534, 2.698175...43, 2.55117015, 3.07072907, 3.52653244, 4.02857143,\n       2.2       , 2.7       , 3.2       , 3.7       , 4.2       ]) = <function test_cf2_its_own_fields.<locals>.f at 0x7f1bb4c671a0>(array([[0.        , 0.        ],\n       [0.        , 0.25      ],\n       [0.        , 0.5       ],\n       [0.        ,...     , 0.25      ],\n       [1.2       , 0.5       ],\n       [1.2       , 0.75      ],\n       [1.2       , 1.        ]]))
+E            +          where array([[0.        , 0.        ],\n       [0.        , 0.25      ],\n       [0.        , 0.5       ],\n       [0.        ,...     , 0.25      ],\n       [1.2       , 0.5       ],\n       [1.2       , 0.75      ],\n       [1.2       , 1.        ]]) = Mesh(points=array([[0.        , 0.        ],\n       [0.        , 0.25      ],\n       [0.        , 0.5       ],\n       ..., 39]), 'bottom': array([ 0,  5, 10, 15, 20, 25, 30, 35]), 'top': array([ 4,  9, 14, 19, 24, 29, 34, 39])}, regions={}).points
+
+tests/toporlogy/test_carrying.py:53: AssertionError
+________________________ test_cf2_its_own_fields[T6-T6] ________________________
+
+a = 'T6', b = 'T6'
+
+    @pytest.mark.parametrize(("a", "b"), [("T3", "Q4"), ("T6", "T6"), ("Q9", "T6"), ("T4", "H8"), ("T10", "T10")])
+    def test_cf2_its_own_fields(a: str, b: str) -> None:
+        old, new = pair(a, b)
+    
+        def f(X: np.ndarray) -> np.ndarray:
+            v = 1 + X @ np.arange(1.0, X.shape[1] + 1)
+            return np.asarray(v + (X[:, 0] ** 2 - 3 * X[:, 0] * X[:, 1] if a in ("T6", "Q9", "T10") else 0.0))
+        for way in ("nodes", "mass", "bounded"):
+            if way == "bounded" and new.ref.degree > 1:
+                continue
+            c = carry_field(old, f(old.points), new, way, (halves(old), halves(new)))
+>           assert np.abs(c.values - f(new.points)).max() < 1e-10, way
+E           AssertionError: mass
+E           assert np.float64(0.0975745134810988) < 1e-10
+E            +  where np.float64(0.0975745134810988) = <built-in method max of numpy.ndarray object at 0x7f1bb4c70990>()
+E            +    where <built-in method max of numpy.ndarray object at 0x7f1bb4c70990> = array([0.06889702, 0.07248171, 0.07606639, 0.07965108, 0.08323577,\n       0.08682045, 0.09040514, 0.09398983, 0.097574...99, 0.03280492, 0.02922024, 0.02563555, 0.02205086,\n       0.01846618, 0.01488149, 0.0112968 , 0.00771212, 0.00412743]).max
+E            +      where array([0.06889702, 0.07248171, 0.07606639, 0.07965108, 0.08323577,\n       0.08682045, 0.09040514, 0.09398983, 0.097574...99, 0.03280492, 0.02922024, 0.02563555, 0.02205086,\n       0.01846618, 0.01488149, 0.0112968 , 0.00771212, 0.00412743]) = <ufunc 'absolute'>((array([1.06889702, 1.32248171, 1.57606639, 1.82965108, 2.08323577,\n       2.33682045, 2.59040514, 2.84398983, 3.097574...22, 3.60719508, 3.41077976, 3.21436445, 3.01794914,\n       2.82153382, 2.62511851, 2.4287032 , 2.23228788, 2.03587257]) - array([1.        , 1.25      , 1.5       , 1.75      , 2.        ,\n       2.25      , 2.5       , 2.75      , 3.      ...22, 3.64      , 3.44      , 3.24      , 3.04      ,\n       2.84      , 2.64      , 2.44      , 2.24      , 2.04      ])))
+E            +        where <ufunc 'absolute'> = np.abs
+E            +        and   array([1.06889702, 1.32248171, 1.57606639, 1.82965108, 2.08323577,\n       2.33682045, 2.59040514, 2.84398983, 3.097574...22, 3.60719508, 3.41077976, 3.21436445, 3.01794914,\n       2.82153382, 2.62511851, 2.4287032 , 2.23228788, 2.03587257]) = CarriedField(values=array([1.06889702, 1.32248171, 1.57606639, 1.82965108, 2.08323577,\n       2.33682045, 2.59040514, ...array([1.]), array([1.06889702])), high=(array([3.64]), array([3.60719508])), distance=0.011497955383509222, outside=0).values
+E            +        and   array([1.        , 1.25      , 1.5       , 1.75      , 2.        ,\n       2.25      , 2.5       , 2.75      , 3.      ...22, 3.64      , 3.44      , 3.24      , 3.04      ,\n       2.84      , 2.64      , 2.44      , 2.24      , 2.04      ]) = <function test_cf2_its_own_fields.<locals>.f at 0x7f1bb4c65f80>(array([[0.        , 0.        ],\n       [0.        , 0.125     ],\n       [0.        , 0.25      ],\n       [0.        ,...     , 0.625     ],\n       [1.2       , 0.75      ],\n       [1.2       , 0.875     ],\n       [1.2       , 1.        ]]))
+E            +          where array([[0.        , 0.        ],\n       [0.        , 0.125     ],\n       [0.        , 0.25      ],\n       [0.        ,...     , 0.625     ],\n       [1.2       , 0.75      ],\n       [1.2       , 0.875     ],\n       [1.2       , 1.        ]]) = Mesh(points=array([[0.        , 0.        ],\n       [0.        , 0.125     ],\n       [0.        , 0.25      ],\n       ..., 126]), 'top': array([  8,  17,  26,  35,  44,  53,  62,  71,  80,  89,  98, 107, 116,\n       125, 134])}, regions={}).points
+
+tests/toporlogy/test_carrying.py:53: AssertionError
+________________________ test_cf2_its_own_fields[Q9-T6] ________________________
+
+a = 'Q9', b = 'T6'
+
+    @pytest.mark.parametrize(("a", "b"), [("T3", "Q4"), ("T6", "T6"), ("Q9", "T6"), ("T4", "H8"), ("T10", "T10")])
+    def test_cf2_its_own_fields(a: str, b: str) -> None:
+        old, new = pair(a, b)
+    
+        def f(X: np.ndarray) -> np.ndarray:
+            v = 1 + X @ np.arange(1.0, X.shape[1] + 1)
+            return np.asarray(v + (X[:, 0] ** 2 - 3 * X[:, 0] * X[:, 1] if a in ("T6", "Q9", "T10") else 0.0))
+        for way in ("nodes", "mass", "bounded"):
+            if way == "bounded" and new.ref.degree > 1:
+                continue
+            c = carry_field(old, f(old.points), new, way, (halves(old), halves(new)))
+>           assert np.abs(c.values - f(new.points)).max() < 1e-10, way
+E           AssertionError: mass
+E           assert np.float64(0.47410787776533114) < 1e-10
+E            +  where np.float64(0.47410787776533114) = <built-in method max of numpy.ndarray object at 0x7f1bb4c72070>()
+E            +    where <built-in method max of numpy.ndarray object at 0x7f1bb4c72070> = array([0.47410788, 0.46521345, 0.45631902, 0.44742459, 0.43853016,\n       0.42963574, 0.42074131, 0.41184688, 0.402952...37, 0.07956302, 0.07066859, 0.06177417, 0.05287974,\n       0.04398531, 0.03509088, 0.02619645, 0.01730202, 0.00840759]).max
+E            +      where array([0.47410788, 0.46521345, 0.45631902, 0.44742459, 0.43853016,\n       0.42963574, 0.42074131, 0.41184688, 0.402952...37, 0.07956302, 0.07066859, 0.06177417, 0.05287974,\n       0.04398531, 0.03509088, 0.02619645, 0.01730202, 0.00840759]) = <ufunc 'absolute'>((array([0.52589212, 0.78478655, 1.04368098, 1.30257541, 1.56146984,\n       1.82036426, 2.07925869, 2.33815312, 2.597047...85, 3.56043698, 3.36933141, 3.17822583, 2.98712026,\n       2.79601469, 2.60490912, 2.41380355, 2.22269798, 2.03159241]) - array([1.        , 1.25      , 1.5       , 1.75      , 2.        ,\n       2.25      , 2.5       , 2.75      , 3.      ...22, 3.64      , 3.44      , 3.24      , 3.04      ,\n       2.84      , 2.64      , 2.44      , 2.24      , 2.04      ])))
+E            +        where <ufunc 'absolute'> = np.abs
+E            +        and   array([0.52589212, 0.78478655, 1.04368098, 1.30257541, 1.56146984,\n       1.82036426, 2.07925869, 2.33815312, 2.597047...85, 3.56043698, 3.36933141, 3.17822583, 2.98712026,\n       2.79601469, 2.60490912, 2.41380355, 2.22269798, 2.03159241]) = CarriedField(values=array([0.52589212, 0.78478655, 1.04368098, 1.30257541, 1.56146984,\n       1.82036426, 2.07925869, ...(array([1.]), array([0.52589212])), high=(array([3.64]), array([3.56043698])), distance=0.08054643384995783, outside=0).values
+E            +        and   array([1.        , 1.25      , 1.5       , 1.75      , 2.        ,\n       2.25      , 2.5       , 2.75      , 3.      ...22, 3.64      , 3.44      , 3.24      , 3.04      ,\n       2.84      , 2.64      , 2.44      , 2.24      , 2.04      ]) = <function test_cf2_its_own_fields.<locals>.f at 0x7f1bb4c65bc0>(array([[0.        , 0.        ],\n       [0.        , 0.125     ],\n       [0.        , 0.25      ],\n       [0.        ,...     , 0.625     ],\n       [1.2       , 0.75      ],\n       [1.2       , 0.875     ],\n       [1.2       , 1.        ]]))
+E            +          where array([[0.        , 0.        ],\n       [0.        , 0.125     ],\n       [0.        , 0.25      ],\n       [0.        ,...     , 0.625     ],\n       [1.2       , 0.75      ],\n       [1.2       , 0.875     ],\n       [1.2       , 1.        ]]) = Mesh(points=array([[0.        , 0.        ],\n       [0.        , 0.125     ],\n       [0.        , 0.25      ],\n       ..., 126]), 'top': array([  8,  17,  26,  35,  44,  53,  62,  71,  80,  89,  98, 107, 116,\n       125, 134])}, regions={}).points
+
+tests/toporlogy/test_carrying.py:53: AssertionError
+________________________ test_cf2_its_own_fields[T4-H8] ________________________
+
+a = 'T4', b = 'H8'
+
+    @pytest.mark.parametrize(("a", "b"), [("T3", "Q4"), ("T6", "T6"), ("Q9", "T6"), ("T4", "H8"), ("T10", "T10")])
+    def test_cf2_its_own_fields(a: str, b: str) -> None:
+        old, new = pair(a, b)
+    
+        def f(X: np.ndarray) -> np.ndarray:
+            v = 1 + X @ np.arange(1.0, X.shape[1] + 1)
+            return np.asarray(v + (X[:, 0] ** 2 - 3 * X[:, 0] * X[:, 1] if a in ("T6", "Q9", "T10") else 0.0))
+        for way in ("nodes", "mass", "bounded"):
+            if way == "bounded" and new.ref.degree > 1:
+                continue
+            c = carry_field(old, f(old.points), new, way, (halves(old), halves(new)))
+>           assert np.abs(c.values - f(new.points)).max() < 1e-10, way
+E           AssertionError: mass
+E           assert np.float64(4.652903101446263) < 1e-10
+E            +  where np.float64(4.652903101446263) = <built-in method max of numpy.ndarray object at 0x7f1bb4da3210>()
+E            +    where <built-in method max of numpy.ndarray object at 0x7f1bb4da3210> = array([2.84622495, 3.22690379, 3.60758263, 3.98826147, 3.17854576,\n       3.5592246 , 3.93990345, 4.32058229, 3.510866...1327781,\n       0.0964379 , 0.28424094, 0.66491978, 1.04559862, 0.23588291,\n       0.61656175, 0.99724059, 1.37791944]).max
+E            +      where array([2.84622495, 3.22690379, 3.60758263, 3.98826147, 3.17854576,\n       3.5592246 , 3.93990345, 4.32058229, 3.510866...1327781,\n       0.0964379 , 0.28424094, 0.66491978, 1.04559862, 0.23588291,\n       0.61656175, 0.99724059, 1.37791944]) = <ufunc 'absolute'>((array([ 3.84622495,  5.22690379,  6.60758263,  7.98826147,  5.17854576,\n        6.5592246 ,  7.93990345,  9.32058229, ...\n        3.1035621 ,  4.48424094,  5.86491978,  7.24559862,  4.43588291,\n        5.81656175,  7.19724059,  8.57791944]) - array([1.        , 2.        , 3.        , 4.        , 2.        ,\n       3.        , 4.        , 5.        , 3.      ...       ,\n       3.2       , 4.2       , 5.2       , 6.2       , 4.2       ,\n       5.2       , 6.2       , 7.2       ])))
+E            +        where <ufunc 'absolute'> = np.abs
+E            +        and   array([ 3.84622495,  5.22690379,  6.60758263,  7.98826147,  5.17854576,\n        6.5592246 ,  7.93990345,  9.32058229, ...\n        3.1035621 ,  4.48424094,  5.86491978,  7.24559862,  4.43588291,\n        5.81656175,  7.19724059,  8.57791944]) = CarriedField(values=array([ 3.84622495,  5.22690379,  6.60758263,  7.98826147,  5.17854576,\n        6.5592246 ,  7.939...=(array([1.]), array([1.77124128])), high=(array([7.2]), array([10.6529031])), distance=0.36466531859087403, outside=0).values
+E            +        and   array([1.        , 2.        , 3.        , 4.        , 2.        ,\n       3.        , 4.        , 5.        , 3.      ...       ,\n       3.2       , 4.2       , 5.2       , 6.2       , 4.2       ,\n       5.2       , 6.2       , 7.2       ]) = <function test_cf2_its_own_fields.<locals>.f at 0x7f1bb4c66200>(array([[0.        , 0.        , 0.        ],\n       [0.        , 0.        , 0.33333333],\n       [0.        , 0.      ...  , 1.        , 0.33333333],\n       [1.2       , 1.        , 0.66666667],\n       [1.2       , 1.        , 1.        ]]))
+E            +          where array([[0.        , 0.        , 0.        ],\n       [0.        , 0.        , 0.33333333],\n       [0.        , 0.      ...  , 1.        , 0.33333333],\n       [1.2       , 1.        , 0.66666667],\n       [1.2       , 1.        , 1.        ]]) = Mesh(points=array([[0.        , 0.        , 0.        ],\n       [0.        , 0.        , 0.33333333],\n       [0.      ...8, 12, 16, 20, 24, 28, 32, 36, 40, 44]), 'front': array([ 3,  7, 11, 15, 19, 23, 27, 31, 35, 39, 43, 47])}, regions={}).points
+
+tests/toporlogy/test_carrying.py:53: AssertionError
+_______________________ test_cf2_its_own_fields[T10-T10] _______________________
+
+a = 'T10', b = 'T10'
+
+    @pytest.mark.parametrize(("a", "b"), [("T3", "Q4"), ("T6", "T6"), ("Q9", "T6"), ("T4", "H8"), ("T10", "T10")])
+    def test_cf2_its_own_fields(a: str, b: str) -> None:
+        old, new = pair(a, b)
+    
+        def f(X: np.ndarray) -> np.ndarray:
+            v = 1 + X @ np.arange(1.0, X.shape[1] + 1)
+            return np.asarray(v + (X[:, 0] ** 2 - 3 * X[:, 0] * X[:, 1] if a in ("T6", "Q9", "T10") else 0.0))
+        for way in ("nodes", "mass", "bounded"):
+            if way == "bounded" and new.ref.degree > 1:
+                continue
+            c = carry_field(old, f(old.points), new, way, (halves(old), halves(new)))
+>           assert np.abs(c.values - f(new.points)).max() < 1e-10, way
+E           AssertionError: mass
+E           assert np.float64(0.8201625257705842) < 1e-10
+E            +  where np.float64(0.8201625257705842) = <built-in method max of numpy.ndarray object at 0x7f1bb4dbce70>()
+E            +    where <built-in method max of numpy.ndarray object at 0x7f1bb4dbce70> = array([0.33618162, 0.27688339, 0.21758515, 0.15828692, 0.09898869,\n       0.03969045, 0.01960778, 0.13604293, 0.076744...24, 0.45183947, 0.51113771, 0.35548699, 0.41478523,\n       0.47408346, 0.53338169, 0.59267993, 0.65197816, 0.71127639]).max
+E            +      where array([0.33618162, 0.27688339, 0.21758515, 0.15828692, 0.09898869,\n       0.03969045, 0.01960778, 0.13604293, 0.076744...24, 0.45183947, 0.51113771, 0.35548699, 0.41478523,\n       0.47408346, 0.53338169, 0.59267993, 0.65197816, 0.71127639]) = <ufunc 'absolute'>((array([0.66381838, 1.22311661, 1.78241485, 2.34171308, 2.90101131,\n       3.46030955, 4.01960778, 1.36395707, 1.923255...24, 5.39183947, 5.95113771, 2.39548699, 2.95478523,\n       3.51408346, 4.07338169, 4.63267993, 5.19197816, 5.75127639]) - array([1.        , 1.5       , 2.        , 2.5       , 3.        ,\n       3.5       , 4.        , 1.5       , 2.      ...  , 4.94      , 5.44      , 2.04      , 2.54      ,\n       3.04      , 3.54      , 4.04      , 4.54      , 5.04      ])))
+E            +        where <ufunc 'absolute'> = np.abs
+E            +        and   array([0.66381838, 1.22311661, 1.78241485, 2.34171308, 2.90101131,\n       3.46030955, 4.01960778, 1.36395707, 1.923255...24, 5.39183947, 5.95113771, 2.39548699, 2.95478523,\n       3.51408346, 4.07338169, 4.63267993, 5.19197816, 5.75127639]) = CarriedField(values=array([0.66381838, 1.22311661, 1.78241485, 2.34171308, 2.90101131,\n       3.46030955, 4.01960778, ...(array([1.]), array([0.66381838])), high=(array([6.64]), array([6.82016253])), distance=0.07469501732169508, outside=0).values
+E            +        and   array([1.        , 1.5       , 2.        , 2.5       , 3.        ,\n       3.5       , 4.        , 1.5       , 2.      ...  , 4.94      , 5.44      , 2.04      , 2.54      ,\n       3.04      , 3.54      , 4.04      , 4.54      , 5.04      ]) = <function test_cf2_its_own_fields.<locals>.f at 0x7f1bb4c66480>(array([[0.        , 0.        , 0.        ],\n       [0.        , 0.        , 0.16666667],\n       [0.        , 0.      ...  , 1.        , 0.66666667],\n       [1.2       , 1.        , 0.83333333],\n       [1.2       , 1.        , 1.        ]]))
+E            +          where array([[0.        , 0.        , 0.        ],\n       [0.        , 0.        , 0.16666667],\n       [0.        , 0.      ...  , 1.        , 0.66666667],\n       [1.2       , 1.        , 0.83333333],\n       [1.2       , 1.        , 1.        ]]) = Mesh(points=array([[0.        , 0.        , 0.        ],\n       [0.        , 0.        , 0.16666667],\n       [0.      ...1, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181,\n       188, 195, 202, 209, 216, 223, 230, 237, 244])}, regions={}).points
+
+tests/toporlogy/test_carrying.py:53: AssertionError
+_________________________ test_cf6_momentum_and_energy _________________________
+
+    def test_cf6_momentum_and_energy() -> None:
+        old, new = pair("T6", "T6", 9)
+        rho = halves(old), halves(new)
+        X = old.points
+        v = np.column_stack([1.0 - 2 * X[:, 1], 0.5 + 2 * X[:, 0]]) + 0.4 * np.column_stack([np.sin(9 * X[:, 1]), np.cos(8 * X[:, 0])])
+        for way in ("mass", "nodes"):
+            c = carry_field(old, v, new, way, rho)
+            p = np.abs(c.integral[1] - c.integral[0]).max() / np.abs(c.integral[0]).max()
+            turn = [float(m[0, 1] - m[1, 0]) for m in c.moment]
+            energy = float(c.square[1].sum() / c.square[0].sum() - 1)
+            print(way, "momentum", p, "moment of momentum", turn[1] / turn[0] - 1, "kinetic energy", energy, "distance", c.distance)
+            if way == "mass":
+                assert p < 1e-11 and abs(turn[1] / turn[0] - 1) < 1e-11 and energy < 1e-6
+>               assert abs(energy) < 1e-3
+E               assert 0.0022509173084023226 < 0.001
+E                +  where 0.0022509173084023226 = abs(-0.0022509173084023226)
+
+tests/toporlogy/test_carrying.py:129: AssertionError
+----------------------------- Captured stdout call -----------------------------
+mass momentum 1.3522130783267463e-15 moment of momentum 4.440892098500626e-16 kinetic energy -0.0022509173084023226 distance 0.004902684444255552
+==================================== PASSES ====================================
+__________________________ test_cf3_rates[T3-sizes0] ___________________________
+----------------------------- Captured stdout call -----------------------------
+T3 rates {'nodes': [1.95, 1.94], 'mass': [2.0, 1.97]} integral lost by nodes ['3.4e-03', '8.8e-04', '2.2e-04'] errors {'nodes': ['1.6e-02', '4.3e-03', '1.1e-03'], 'mass': ['1.0e-02', '2.6e-03', '6.6e-04']}
+__________________________ test_cf3_rates[Q4-sizes1] ___________________________
+----------------------------- Captured stdout call -----------------------------
+Q4 rates {'nodes': [1.97, 1.95], 'mass': [2.0, 1.97]} integral lost by nodes ['3.9e-03', '1.1e-03', '2.8e-04'] errors {'nodes': ['1.5e-02', '4.0e-03', '1.0e-03'], 'mass': ['9.0e-03', '2.2e-03', '5.7e-04']}
+__________________________ test_cf3_rates[T6-sizes2] ___________________________
+----------------------------- Captured stdout call -----------------------------
+T6 rates {'nodes': [2.64, 2.97], 'mass': [2.78, 2.96]} integral lost by nodes ['1.4e-04', '4.4e-06', '1.9e-06'] errors {'nodes': ['2.3e-03', '3.7e-04', '4.7e-05'], 'mass': ['2.5e-03', '3.6e-04', '4.6e-05']}
+__________________________ test_cf3_rates[T4-sizes3] ___________________________
+----------------------------- Captured stdout call -----------------------------
+T4 rates {'nodes': [1.7, 1.85], 'mass': [1.96, 1.95]} integral lost by nodes ['1.5e-02', '6.1e-03', '2.5e-03'] errors {'nodes': ['7.5e-02', '3.2e-02', '1.3e-02'], 'mass': ['6.2e-02', '2.3e-02', '9.1e-03']}
+____________________________ test_cf4_bounds[T3-T3] ____________________________
+----------------------------- Captured stdout call -----------------------------
+T3 T3 without bounds the values go beyond by up to 0.23370589597567865
+____________________________ test_cf4_bounds[Q4-T3] ____________________________
+----------------------------- Captured stdout call -----------------------------
+Q4 T3 without bounds the values go beyond by up to 0.2500668931537346
+____________________________ test_cf4_bounds[T6-Q4] ____________________________
+----------------------------- Captured stdout call -----------------------------
+T6 Q4 without bounds the values go beyond by up to 0.5798357497596704
+____________________________ test_cf4_bounds[T4-H8] ____________________________
+----------------------------- Captured stdout call -----------------------------
+T4 H8 without bounds the values go beyond by up to 0.46061094681116993
+_____________________________ test_cf5_to_and_fro ______________________________
+----------------------------- Captured stdout call -----------------------------
+after 40 times: (square, integral, highest value) over the first {'nodes': (0.6480761641889783, 1.0765549325106085, 0.6945752899904167), 'mass': (0.993423309977673, 1.0000000000000406, 1.045773662592556), 'bounded': (0.9759803463855731, 1.00000000000002, 0.9700594407566954)}
+________________________________ test_cf7_cells ________________________________
+----------------------------- Captured stdout call -----------------------------
+cells 384 -> 143 distance 0.616
+cells 384 -> 2574 distance 0.365
+cells 384 -> 40 distance 0.687
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      NOT VERIFIED  no test of this backend was selected
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T3-T3]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T3-T6]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T3-Q4]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T3-Q9]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T6-T3]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T6-T6]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T6-Q4]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T6-Q9]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[Q4-T3]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[Q4-T6]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[Q4-Q4]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[Q4-Q9]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[Q9-T3]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[Q9-T6]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[Q9-Q4]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[Q9-Q9]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T4-T4]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T4-T10]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T4-H8]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T10-T4]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T10-T10]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[T10-H8]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[H8-T4]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[H8-T10]
+PASSED tests/toporlogy/test_carrying.py::test_cf1_integrals_stay[H8-H8]
+PASSED tests/toporlogy/test_carrying.py::test_cf3_rates[T3-sizes0]
+PASSED tests/toporlogy/test_carrying.py::test_cf3_rates[Q4-sizes1]
+PASSED tests/toporlogy/test_carrying.py::test_cf3_rates[T6-sizes2]
+PASSED tests/toporlogy/test_carrying.py::test_cf3_rates[T4-sizes3]
+PASSED tests/toporlogy/test_carrying.py::test_cf4_bounds[T3-T3]
+PASSED tests/toporlogy/test_carrying.py::test_cf4_bounds[Q4-T3]
+PASSED tests/toporlogy/test_carrying.py::test_cf4_bounds[T6-Q4]
+PASSED tests/toporlogy/test_carrying.py::test_cf4_bounds[T4-H8]
+PASSED tests/toporlogy/test_carrying.py::test_cf5_to_and_fro
+PASSED tests/toporlogy/test_carrying.py::test_cf7_cells
+PASSED tests/toporlogy/test_carrying.py::test_cf8_forces[T3-T6]
+PASSED tests/toporlogy/test_carrying.py::test_cf8_forces[T6-T3]
+PASSED tests/toporlogy/test_carrying.py::test_cf8_forces[T4-T10]
+PASSED tests/toporlogy/test_carrying.py::test_cf8_forces[H8-T4]
+PASSED tests/toporlogy/test_carrying.py::test_cf9_refused
+FAILED tests/toporlogy/test_carrying.py::test_cf2_its_own_fields[T3-Q4] - Ass...
+FAILED tests/toporlogy/test_carrying.py::test_cf2_its_own_fields[T6-T6] - Ass...
+FAILED tests/toporlogy/test_carrying.py::test_cf2_its_own_fields[Q9-T6] - Ass...
+FAILED tests/toporlogy/test_carrying.py::test_cf2_its_own_fields[T4-H8] - Ass...
+FAILED tests/toporlogy/test_carrying.py::test_cf2_its_own_fields[T10-T10] - A...
+FAILED tests/toporlogy/test_carrying.py::test_cf6_momentum_and_energy - asser...
+6 failed, 40 passed in 69.37s (0:01:09)

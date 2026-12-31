@@ -274,12 +274,12 @@ def test_cm10_bad_meshes_are_refused():
     X[k] += [1.4, 0.9, -0.8]
     bad = replace(m, points=X)
     assert cell_quality(bad).scaled_jacobian_min.min() < 0
-    good = cad._sound(bad)
+    good = cad.straightened(bad)
     assert cell_quality(good).scaled_jacobian_min.min() > 0 and np.abs(good.points - m.points).max() < 1e-12
     X = m.points.copy()
     X[m.cells[0, 0]] += [5.0, 5.0, 5.0]
     with pytest.raises(MeshingError, match="turned inside out, the first near"):
-        cad._sound(replace(m, points=X))
+        cad.straightened(replace(m, points=X))
 
 
 # ------------------------------------------------------------------------------------------------ CM11

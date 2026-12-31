@@ -1,0 +1,175 @@
+........................................................................ [ 72%]
+............................                                             [100%]
+==================================== PASSES ====================================
+_____________________________ test_mc4_rates[W6-1] _____________________________
+----------------------------- Captured stdout call -----------------------------
+W6 1 rates of the energy norm [0.99  0.997] and of the displacement [1.97  1.989]
+_____________________________ test_mc4_rates[W6-2] _____________________________
+----------------------------- Captured stdout call -----------------------------
+W6 2 rates of the energy norm [1.968 1.985] and of the displacement [2.996 3.011]
+____________________________ test_mc4_rates[W6-2s] _____________________________
+----------------------------- Captured stdout call -----------------------------
+W6 2s rates of the energy norm [1.969 1.986] and of the displacement [3.008 3.016]
+_____________________________ test_mc4_rates[P5-1] _____________________________
+----------------------------- Captured stdout call -----------------------------
+P5 1 rates of the energy norm [0.997 0.999] and of the displacement [1.997 1.999]
+_____________________________ test_mc4_rates[P5-2] _____________________________
+----------------------------- Captured stdout call -----------------------------
+P5 2 rates of the energy norm [1.99  1.996] and of the displacement [2.996 3.   ]
+____________________________ test_mc4_rates[P5-2s] _____________________________
+----------------------------- Captured stdout call -----------------------------
+P5 2s rates of the energy norm [2.    1.999] and of the displacement [3.043 3.019]
+_____________________________ test_mc4_rates[H8-1] _____________________________
+----------------------------- Captured stdout call -----------------------------
+H8 1 rates of the energy norm [0.996 0.999] and of the displacement [1.993 1.998]
+_____________________________ test_mc4_rates[H8-2] _____________________________
+----------------------------- Captured stdout call -----------------------------
+H8 2 rates of the energy norm [1.989 1.996] and of the displacement [2.999 3.003]
+____________________________ test_mc4_rates[H8-2s] _____________________________
+----------------------------- Captured stdout call -----------------------------
+H8 2s rates of the energy norm [2.011 2.001] and of the displacement [3.056 3.015]
+___________________________ test_mc4_rates[mixed-1] ____________________________
+----------------------------- Captured stdout call -----------------------------
+mixed 1 rates of the energy norm [1.005 1.004] and of the displacement [2.003 2.002]
+___________________________ test_mc4_rates[mixed-2] ____________________________
+----------------------------- Captured stdout call -----------------------------
+mixed 2 rates of the energy norm [2.165 2.093] and of the displacement [3.176 3.117]
+___________________________ test_mc4_rates[mixed-2s] ___________________________
+----------------------------- Captured stdout call -----------------------------
+mixed 2s rates of the energy norm [2.165 2.094] and of the displacement [3.195 3.117]
+_________________________ test_mc5_against_ngsolve[W6] _________________________
+----------------------------- Captured stdout call -----------------------------
+W6 work 8.381072877827304e-05 against NGSolve 1.6653345369377348e-14 with the usual points 7.791729595640895e-05
+_________________________ test_mc5_against_ngsolve[P5] _________________________
+----------------------------- Captured stdout call -----------------------------
+P5 work 8.518760986242443e-05 against NGSolve 1.04087627406102e-10 with the usual points 5.127033679608317e-05
+_________________________ test_mc5_against_ngsolve[H8] _________________________
+----------------------------- Captured stdout call -----------------------------
+H8 work 8.66592934105638e-05 against NGSolve 2.6201263381153694e-14 with the usual points 7.886916284993717e-05
+_________________________ test_mc5_against_ngsolve[T4] _________________________
+----------------------------- Captured stdout call -----------------------------
+T4 work 8.115452109776629e-05 against NGSolve 1.3766765505351941e-14 with the usual points 1.4432899320127035e-14
+_______________________ test_mc5_against_ngsolve[mixed] ________________________
+----------------------------- Captured stdout call -----------------------------
+mixed work 8.323446804874544e-05 against NGSolve 7.94253551816837e-12 with the usual points 3.3288488617166934e-05
+_________________ test_w6_post_step_writes_the_returned_design _________________
+----------------------------- Captured stdout call -----------------------------
+RUN           c -> /tmp/pytest-of-root/pytest-2930/test_w6_post_step_writes_the_r0/run
+problem       12 x 6 Q4 | 72 design elements | 168 free DOFs | 1 load case | MMA | 1 constraint | max 3 it
+post          vtu  result.vtu: 3 cell and 1 point arrays | 0.0 s
+RESULT        not converged | compliance 1.78528e+02 | volume 0.4931 <= 0.5 | 3/3 it | 0.1 s | grey 98.6%
+NEXT          python -m toporlogy run /tmp/pytest-of-root/pytest-2930/test_w6_post_step_writes_the_r0/c.yaml --set run.max_iter=6
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     VERIFIED      3 passed
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix VERIFIED      3 passed
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      NOT VERIFIED  no test of this backend was selected
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc1_functions[T4]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc1_functions[T10]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc1_functions[W6]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc1_functions[W15]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc1_functions[W18]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc1_functions[P5]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc1_functions[P13]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc1_functions[P14]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc1_functions[H8]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc1_functions[H20]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc1_functions[H27]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc1_functions[Q8]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc1_points
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc2_functions_by_gmsh
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc3_patches[1-mixed]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc3_patches[1-W6]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc3_patches[1-P5]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc3_patches[1-H8]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc3_patches[2-mixed]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc3_patches[2-W6]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc3_patches[2-P5]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc3_patches[2-H8]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc3_patches[2s-mixed]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc3_patches[2s-W6]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc3_patches[2s-P5]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc3_patches[2s-H8]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc4_rates[W6-1]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc4_rates[W6-2]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc4_rates[W6-2s]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc4_rates[P5-1]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc4_rates[P5-2]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc4_rates[P5-2s]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc4_rates[H8-1]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc4_rates[H8-2]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc4_rates[H8-2s]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc4_rates[mixed-1]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc4_rates[mixed-2]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc4_rates[mixed-2s]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc5_against_ngsolve[W6]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc5_against_ngsolve[P5]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc5_against_ngsolve[H8]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc5_against_ngsolve[T4]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc5_against_ngsolve[mixed]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc6_transitions
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc7_regions_and_loads
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc8_what_is_solved
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc9_files[1]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc9_files[2]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc9_files[2s]
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc9_gmsh_reads_them
+PASSED tests/toporlogy/test_mixed_cells.py::test_mc9_vtk_reads_them
+PASSED tests/toporlogy/test_mesh_files.py::test_mf1_files_of_gmsh[block_t10_v2.msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf1_files_of_gmsh[block_t10_v4.msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf1_files_of_gmsh[block_t4_v2.msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf1_files_of_gmsh[block_t4_v4.msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf1_files_of_gmsh[brick_h8_v2.msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf1_files_of_gmsh[brick_h8_v4.msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf1_files_of_gmsh[plain_t3_v2.msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf1_files_of_gmsh[plain_t3_v4.msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf1_files_of_gmsh[plate_t6_v2.msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf1_files_of_gmsh[plate_t6_v4.msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf1_files_of_gmsh[quad_q4_v2.msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf1_files_of_gmsh[quad_q4_v4.msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf1_files_of_gmsh[quad_q9_v2.msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf1_files_of_gmsh[quad_q9_v4.msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf2_write_and_read[T3-msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf2_write_and_read[T3-inp]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf2_write_and_read[T6-msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf2_write_and_read[T6-inp]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf2_write_and_read[Q4-msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf2_write_and_read[Q4-inp]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf2_write_and_read[Q9-msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf2_write_and_read[Q9-inp]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf2_write_and_read[T4-msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf2_write_and_read[T4-inp]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf2_write_and_read[T10-msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf2_write_and_read[T10-inp]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf2_write_and_read[H8-msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf2_write_and_read[H8-inp]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf3_abaqus_by_hand
+PASSED tests/toporlogy/test_mesh_files.py::test_mf3_left_handed_cells_are_turned
+PASSED tests/toporlogy/test_mesh_files.py::test_mf4_patch_test_and_pressure[plate_t6_v4.msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf4_patch_test_and_pressure[block_t10_v2.msh]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf9_the_outward_side_of_a_curved_facet
+PASSED tests/toporlogy/test_mesh_files.py::test_mf5_gmsh_reads_our_files
+PASSED tests/toporlogy/test_mesh_files.py::test_mf6_vtu_read_by_vtk[T6]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf6_vtu_read_by_vtk[Q9]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf6_vtu_read_by_vtk[T10]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf6_vtu_read_by_vtk[H8]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf8_calculix_solves_our_file[T4]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf8_calculix_solves_our_file[T10]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf8_calculix_solves_our_file[H8]
+PASSED tests/toporlogy/test_mesh_files.py::test_mf7_refusals
+PASSED tests/toporlogy/test_mesh_files.py::test_mf7_two_groups_on_one_cell
+PASSED tests/toporlogy/test_vtu.py::test_w1_w4_roundtrip_is_exact_and_holds_the_active_elements[2]
+PASSED tests/toporlogy/test_vtu.py::test_w1_w4_roundtrip_is_exact_and_holds_the_active_elements[3]
+PASSED tests/toporlogy/test_vtu.py::test_w2_w3_vtk_reads_the_same_arrays_and_positive_cell_sizes[2]
+PASSED tests/toporlogy/test_vtu.py::test_w2_w3_vtk_reads_the_same_arrays_and_positive_cell_sizes[3]
+PASSED tests/toporlogy/test_vtu.py::test_w5_wrong_shapes_and_convention_fail_and_nan_survives
+PASSED tests/toporlogy/test_vtu.py::test_w6_post_step_writes_the_returned_design
+100 passed in 16.57s

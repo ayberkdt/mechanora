@@ -1,0 +1,151 @@
+..F..FFFF                                                                [100%]
+=================================== FAILURES ===================================
+____________________________ test_wb3_what_is_shown ____________________________
+
+driven = (PosixPath('/tmp/pytest-of-root/pytest-2915/workbench0'), {'version': ['1', '1', '4'], 'steps': ['not complete: Study:...ck', 'Mechanora_Contact', 'Mechanora_Force', 'Mechanora_Group', 'Mechanora_MeshSize', 'Mechanora_NewStudy', ...], ...})
+
+    def test_wb3_what_is_shown(driven: Any) -> None:
+        out, g = driven
+        r, s = _results(g["folder"])
+        shown = g["shown"]
+        assert shown["n"] == 1 and shown["part is hidden"] and shown["states"] == [q["name"] for q in s["states"]]
+        assert shown["scene"]["points"] == shown["scene"]["of"] == len(s["points"])
+        ratio = np.array(shown["scene"]["move over displacement"])
+        size = np.linalg.norm(np.ptp(np.array(s["points"]), axis=0))
+        U = np.array(s["states"][0]["displacement"])
+>       assert ratio == pytest.approx(0.05 * size / np.linalg.norm(U, axis=1).max(), rel=1e-3)
+E       assert array([25.262... 25.26215997]) == 25.262159339043993 ± 0.0252622
+E         
+E         comparison failed
+E         Obtained: [25.26237847 25.2336995  25.26215997]
+E         Expected: 25.262159339043993 ± 0.0252622
+
+tests/toporlogy/test_freecad_workbench.py:100: AssertionError
+_____________________________ test_wb7_two_blocks ______________________________
+
+driven = (PosixPath('/tmp/pytest-of-root/pytest-2915/workbench0'), {'version': ['1', '1', '4'], 'steps': ['not complete: Study:...ck', 'Mechanora_Contact', 'Mechanora_Force', 'Mechanora_Group', 'Mechanora_MeshSize', 'Mechanora_NewStudy', ...], ...})
+
+    def test_wb7_two_blocks(driven: Any) -> None:
+        _, g = driven
+        assert g["stack"]["state"].startswith("calculated"), g["stack"]
+        _, s = _results(g["stack"]["folder"])
+        P, u = np.array(s["points"]), np.array(s["states"][0]["displacement"])
+        top = np.abs(P[:, 2] - 20.0) < 1e-9
+        assert u[top, 2] == pytest.approx(np.full(top.sum(), -50.0 * 20.0 / 210e3), rel=1e-3)
+        assert np.array(s["states"][0]["von_mises"]) == pytest.approx(np.full(len(P), 50.0), rel=1e-3)
+        r = json.loads((Path(g["stack"]["folder"]) / "results.json").read_text())
+>       touch = next(v for k, v in r["cases"]["load"].items() if "contact" in k)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+tests/toporlogy/test_freecad_workbench.py:140: StopIteration
+______________________ test_wb8_the_study_without_freecad ______________________
+
+driven = (PosixPath('/tmp/pytest-of-root/pytest-2915/workbench0'), {'version': ['1', '1', '4'], 'steps': ['not complete: Study:...ck', 'Mechanora_Contact', 'Mechanora_Force', 'Mechanora_Group', 'Mechanora_MeshSize', 'Mechanora_NewStudy', ...], ...})
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2915/test_wb8_the_study_without_fre0')
+
+    def test_wb8_the_study_without_freecad(driven: Any, tmp_path: Path) -> None:
+        from toporlogy.cad.freecad import FreeCadError, open_freecad
+        from toporlogy.cad.freecad_studies import StudyError, freecad_studies
+        out, g = driven
+        doc = out / "bar.FCStd"
+        s, = freecad_studies(doc)
+        assert s.why_not is None and s.part == "Plate" and not s.others
+        assert _same(json.loads(json.dumps(s.specification)), g["spec"])
+        gone, = freecad_studies(_changed(doc, tmp_path / "gone.FCStd", lambda t: t.replace('sub="Face6"', 'sub="Face66"', 1)))
+        assert gone.specification is None and "Face66 of Plate is no face in the document" in str(gone.why_not)
+        with pytest.raises(StudyError, match="Face66"):
+            gone.write(tmp_path)
+        loose, = freecad_studies(_changed(doc, tmp_path / "loose.FCStd", lambda t: t.replace('<Link value="Support"/>', "")))
+        assert "nothing holds the part" in str(loose.why_not)
+        planted = '<Object type="Fem::FemAnalysis" name="Analysis" id="99" />'
+        fem, = freecad_studies(_changed(doc, tmp_path / "fem.FCStd", lambda t: t.replace("</Objects>", planted + "</Objects>", 1).replace(
+            "</ObjectData>", '<Object name="Analysis"><Properties Count="0" TransientCount="0"/></Object></ObjectData>', 1)))
+        assert fem.others == ("Analysis (Fem::FemAnalysis)",) and _same(json.loads(json.dumps(fem.specification)), g["spec"])
+>       assert open_freecad(doc).shape.parts, "our own objects run no code without addons"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'parts'
+
+tests/toporlogy/test_freecad_workbench.py:182: AttributeError
+____________________ test_wb9_the_study_follows_the_drawing ____________________
+
+driven = (PosixPath('/tmp/pytest-of-root/pytest-2915/workbench0'), {'version': ['1', '1', '4'], 'steps': ['not complete: Study:...ck', 'Mechanora_Contact', 'Mechanora_Force', 'Mechanora_Group', 'Mechanora_MeshSize', 'Mechanora_NewStudy', ...], ...})
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2915/test_wb9_the_study_follows_the0')
+
+    def test_wb9_the_study_follows_the_drawing(driven: Any, tmp_path: Path) -> None:
+        from toporlogy.cad.freecad import FreeCadDesign
+        from toporlogy.cad.freecad_studies import freecad_studies
+        from toporlogy.execution.surface_results import main
+        out, g = driven
+        d = FreeCadDesign(out / "bar.FCStd", {"length": "Bar.Length"})
+        longer = tmp_path / "longer.FCStd"
+        made = d.make({"length": 130.0}, save=longer)
+>       assert made.ok, made.why
+E       AssertionError: ('no visible object has faces',)
+E       assert False
+E        +  where False = Made(values={'length': 130.0}, shape=None, why=('no visible object has faces',), seconds=0.22242792699944403, digest='9eec13622c323edf', findings=(), driven={}).ok
+
+tests/toporlogy/test_freecad_workbench.py:195: AssertionError
+_________________________ test_wb10_by_another_solver __________________________
+
+driven = (PosixPath('/tmp/pytest-of-root/pytest-2915/workbench0'), {'version': ['1', '1', '4'], 'steps': ['not complete: Study:...ck', 'Mechanora_Contact', 'Mechanora_Force', 'Mechanora_Group', 'Mechanora_MeshSize', 'Mechanora_NewStudy', ...], ...})
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2915/test_wb10_by_another_solver0')
+
+    @pytest.mark.calculix
+    @pytest.mark.skipif(shutil.which("ccx") is None, reason="CalculiX (ccx) not installed")
+    def test_wb10_by_another_solver(driven: Any, tmp_path: Path) -> None:
+        from toporlogy.execution.calculix import run_calculix
+        from toporlogy.fem.mesh.cad import cad_mesh
+        from toporlogy.fem.mesh.model import Elastic, ElasticModel
+        _, g = driven
+        mesh, _ = cad_mesh(Path(g["folder"]).parent / "part.brep", 6.0, "T10", near={(7,): g["spec"]["mesh"]["near"]["meshsize"]})
+        m = ElasticModel(mesh, Elastic(E=200e3, nu=0.3, rho=7.85e-9)).fix("face1").force("face6", (0.0, 0.0, -200.0), case="bend")
+        r = run_calculix(m, tmp_path, "bend")
+        end = np.abs(mesh.points[:, 0] - 100.0) < 1e-6
+        _, s = _results(g["folder"])
+        other = float(r.displacement[end, 2].mean())
+        print("tip by CalculiX", other, "by us", _tip(s, "bend", 100.0))
+>       assert other == pytest.approx(_tip(s, "bend", 100.0), rel=1e-6)
+E       assert -0.20218844912280703 == -0.20218809185031786 ± 2.0e-07
+E         
+E         comparison failed
+E         Obtained: -0.20218844912280703
+E         Expected: -0.20218809185031786 ± 2.0e-07
+
+tests/toporlogy/test_freecad_workbench.py:225: AssertionError
+----------------------------- Captured stdout call -----------------------------
+tip by CalculiX -0.20218844912280703 by us -0.20218809185031786
+==================================== PASSES ====================================
+_____________________________ test_wb2_the_numbers _____________________________
+----------------------------- Captured stdout call -----------------------------
+tip -0.20218809185031786 -0.20218809185031786 -0.20156000000000002
+__________ test_wb4_the_window_answers_and_the_solver_can_be_stopped ___________
+----------------------------- Captured stdout call -----------------------------
+{'pid': 10263, 'stop is offered': True, 'solve is not': True, 'seconds': 13.249103277999893, 'beats': 633, 'longest gap': 0.1134135829997831} {'was alive': True, 'is alive': False, 'seconds': 0.08862106599917752, 'state': 'stopped by the user', 'results kept': True}
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     FAILED        4 passed, 5 FAILED
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix FAILED        0 passed, 1 FAILED
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        4 passed, 5 FAILED
+freecad  FAILED        4 passed, 5 FAILED
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_freecad_workbench.py::test_wb1_a_study_is_set_up
+PASSED tests/toporlogy/test_freecad_workbench.py::test_wb2_the_numbers
+PASSED tests/toporlogy/test_freecad_workbench.py::test_wb4_the_window_answers_and_the_solver_can_be_stopped
+PASSED tests/toporlogy/test_freecad_workbench.py::test_wb5_wb6_old_results_and_failures_are_said
+FAILED tests/toporlogy/test_freecad_workbench.py::test_wb3_what_is_shown - as...
+FAILED tests/toporlogy/test_freecad_workbench.py::test_wb7_two_blocks - StopI...
+FAILED tests/toporlogy/test_freecad_workbench.py::test_wb8_the_study_without_freecad
+FAILED tests/toporlogy/test_freecad_workbench.py::test_wb9_the_study_follows_the_drawing
+FAILED tests/toporlogy/test_freecad_workbench.py::test_wb10_by_another_solver
+5 failed, 4 passed in 42.11s
+
+real	0m45.735s
+user	0m40.129s
+sys	0m2.899s

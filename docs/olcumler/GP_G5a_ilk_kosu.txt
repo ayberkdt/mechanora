@@ -1,0 +1,58 @@
+.....................F..                                                 [100%]
+=================================== FAILURES ===================================
+____________________________ test_si2_some_of_them _____________________________
+
+K = <module 'toporlogy.cad._occ' from '/home/claude/toporlogy/src/toporlogy/cad/_occ.py'>
+
+    @cad_test
+    def test_si2_some_of_them(K):
+        """A random half goes: the volume changes by the sum of the closed forms, and the other features are still there."""
+        from toporlogy.cad.features import find_features
+        from toporlogy.cad.model import cad_part
+        from toporlogy.cad.simplify import feature_volume, simplify
+        counted = 0
+        for seed in range(5100, 5120):
+            rng = np.random.default_rng(seed)
+            shape, _ = random_plate(K, rng)
+            found = find_features(cad_part(shape, "p"))
+            whole = [i for i, f in enumerate(found.items) if f.part_of is None and f.kind not in ("fillet", "round", "chamfer")]
+            pick = [i for i in whole if rng.integers(2)]
+            s = simplify(found, pick)
+            assert not s.kept and set(s.removed) == set(pick)
+            after = find_features(s.part)
+            rest = sorted((f.kind, round(max(f.measures.values()), 6)) for i, f in enumerate(found.items) if i in set(whole) - set(pick))
+            assert rest == sorted((f.kind, round(max(f.measures.values()), 6)) for f in after.items if f.part_of is None and f.kind not in ("fillet", "round", "chamfer")), seed
+            plain = [i for i in pick if not any(f.part_of == i for f in found.items) and "fillet" not in " ".join(g.kind for j, g in enumerate(found.items) if set(g.faces) & {n for x in found.items[i].faces for n in found.part.neighbours(x)})]
+            if set(plain) == set(pick) and pick:
+>               want = sum(feature_volume(found.items[i]) for i in pick)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+
+tests/toporlogy/test_cad_healing.py:183: TypeError
+==================================== PASSES ====================================
+__________________ test_si1_what_is_left_is_the_bare_plate[0] __________________
+----------------------------- Captured stdout call -----------------------------
+@@ 233 features left out of 20 plates, 0 plates wrong
+__________________ test_si1_what_is_left_is_the_bare_plate[1] __________________
+----------------------------- Captured stdout call -----------------------------
+@@ 257 features left out of 20 plates, 0 plates wrong
+__________________ test_si1_what_is_left_is_the_bare_plate[2] __________________
+----------------------------- Captured stdout call -----------------------------
+@@ 222 features left out of 20 plates, 0 plates wrong
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        23 passed, 1 FAILED
+freecad  NOT VERIFIED  no test of this backend was selected
+1 failed, 23 passed in 55.57s
+
+real	0m59.685s
+user	0m58.960s
+sys	0m0.469s

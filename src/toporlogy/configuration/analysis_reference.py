@@ -305,7 +305,8 @@ SAYS: dict[str, dict[str, str]] = {
                  "material hardly changes it (nu from 0.45 on, rubber) or flows, `full` nowhere, `projected` "
                  "everywhere",
         "output": "folder of the runs, file for ParaView, HTML page; `points`: also `points.npz` with the stresses "
-                  "at the integration points as they were calculated"},
+                  "at the integration points as they were calculated; `store`: also `results.h5` with all fields, "
+                  "their units and their origin, for results that are too large for the memory (needs h5py)"},
 }
 HEADS = {
     "part": ("Parts", "`part: {type: …}`, or `parts: {name: {type: …}, …}` with sets `name.side`"),

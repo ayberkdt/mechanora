@@ -1,0 +1,575 @@
+{
+ "what": "Parts of others that did not become a mesh: tried again with finer cells where the mesh failed (record GP_G7f, AG5).",
+ "limits": {
+  "seconds": 300.0,
+  "bytes": 15032385536,
+  "cells": 200000
+ },
+ "machine": "x86_64, 2 processors, Python 3.13.18",
+ "files": {
+  "Architectural Parts/Roof/steel-sheets-2000mm.step": {
+   "T4": {
+    "outcome": "not meshed",
+    "why": "asks for more than 200000 cells; larger cells help",
+    "seconds": 36.8
+   },
+   "T10": {
+    "outcome": "not meshed",
+    "why": "asks for more than 200000 cells; larger cells help",
+    "seconds": 38.1
+   }
+  },
+  "Electrical Parts/Breakers/Schneider_EZ9F16110_MCB/Schneider_EZ9F16110_MCB.step": {
+   "T4": {
+    "outcome": "not meshed",
+    "why": "RuntimeError: Open CASCADE STEP translator 7.8 1 has 104 faces, and the mesh program sees 103",
+    "seconds": 7.4
+   },
+   "T10": {
+    "outcome": "not meshed",
+    "why": "RuntimeError: Open CASCADE STEP translator 7.8 1 has 104 faces, and the mesh program sees 103",
+    "seconds": 9.2
+   }
+  },
+  "Electrical Parts/Electrical Switches/EmergencyButton-Disk_LAY37.step": {
+   "T4": {
+    "outcome": "not meshed",
+    "why": "MeshFileError: part.msh: 32 facet(s) of the group 'face86' are not a facet of any cell",
+    "seconds": 118.6
+   },
+   "T10": {
+    "outcome": "not meshed",
+    "why": "MeshFileError: part.msh: 32 facet(s) of the group 'face86' are not a facet of any cell",
+    "seconds": 109.9
+   }
+  },
+  "Electrical Parts/Hotend/j-head.step": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 46195,
+    "volume": 0.00011790808712230927,
+    "share": 15.0,
+    "finer": 2,
+    "plan": [
+     "0.7659 mm at faces 10: the mesh came out with another area",
+     "0.7659 mm at faces 13: the mesh came out with another area"
+    ],
+    "seconds": 49.5
+   },
+   "T10": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 42832,
+    "volume": 0.0003366257520660554,
+    "share": 15.0,
+    "finer": 0,
+    "plan": [],
+    "seconds": 32.7
+   }
+  },
+  "Electrical Parts/Hotend/hotend-3d-printer.step": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 51451,
+    "volume": -0.0036316362574213557,
+    "share": 15.0,
+    "finer": 1,
+    "plan": [
+     "1.187 mm at faces 46: the mesh came out with another area"
+    ],
+    "seconds": 13.1
+   },
+   "T10": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 49389,
+    "volume": -1.3371521563110278e-05,
+    "share": 15.0,
+    "finer": 0,
+    "plan": [],
+    "seconds": 18.4
+   }
+  },
+  "Electrical Parts/Push buttons/Black mushroom head push button - 22 mm.step": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 92066,
+    "volume": -0.0014870053058839705,
+    "share": 15.0,
+    "finer": 2,
+    "plan": [
+     "1.64 mm at faces 26: the mesh came out with another area",
+     "1.64 mm at faces 267: the mesh came out with another area"
+    ],
+    "seconds": 54.1
+   },
+   "T10": {
+    "outcome": "not meshed",
+    "why": "FailedAt: face113: plane, area 4.51604, centre (4.5833, 10.2427, -6): an area of 5.58244 in the mesh",
+    "seconds": 196.8
+   }
+  },
+  "Electrical Parts/Push buttons/Blue Push-button - 22 mm.step": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 84470,
+    "volume": -0.0008729598966337182,
+    "share": 15.0,
+    "finer": 2,
+    "plan": [
+     "1.39 mm at faces 23: the mesh came out with another area",
+     "1.39 mm at faces 264: the mesh came out with another area"
+    ],
+    "seconds": 50.4
+   },
+   "T10": {
+    "outcome": "not meshed",
+    "why": "FailedAt: face110: plane, area 4.51604, centre (4.5833, 10.2427, -6): an area of 5.58244 in the mesh",
+    "seconds": 205.4
+   }
+  },
+  "Electrical Parts/fans/fan-40x40mm.step": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 8700,
+    "volume": 0.0017737942149891328,
+    "share": 15.0,
+    "finer": 0,
+    "plan": [],
+    "seconds": 13.7
+   },
+   "T10": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 8700,
+    "volume": 0.0018179354230127842,
+    "share": 15.0,
+    "finer": 0,
+    "plan": [],
+    "seconds": 18.0
+   }
+  },
+  "Electro-pneumatic/Cylinders/PM-16-125-CYLINDER.STEP": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 8668,
+    "volume": -0.030451772929721344,
+    "share": 15.0,
+    "finer": 0,
+    "plan": [],
+    "seconds": 13.3
+   },
+   "T10": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 8668,
+    "volume": -7.636386883635993e-05,
+    "share": 15.0,
+    "finer": 0,
+    "plan": [],
+    "seconds": 16.8
+   }
+  },
+  "Electro-pneumatic/Cylinders/PM-8-50-CYLINDER.STEP": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 5048,
+    "volume": -0.010022348382496382,
+    "share": 15.0,
+    "finer": 0,
+    "plan": [],
+    "seconds": 9.4
+   },
+   "T10": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 11759,
+    "volume": 5.6988797634272e-06,
+    "share": 15.0,
+    "finer": 3,
+    "plan": [
+     "0.572 mm at faces 3: the mesh came out with another area",
+     "0.572 mm at faces 23: the mesh came out with another area",
+     "0.572 mm at faces 28: the mesh came out with another area"
+    ],
+    "seconds": 19.9
+   }
+  },
+  "Electro-pneumatic/Cylinders/PM-8-100-CYLINDER.STEP": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 5048,
+    "volume": -0.010022348382496382,
+    "share": 15.0,
+    "finer": 0,
+    "plan": [],
+    "seconds": 11.1
+   },
+   "T10": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 11759,
+    "volume": 5.6988797634272e-06,
+    "share": 15.0,
+    "finer": 3,
+    "plan": [
+     "0.572 mm at faces 3: the mesh came out with another area",
+     "0.572 mm at faces 23: the mesh came out with another area",
+     "0.572 mm at faces 28: the mesh came out with another area"
+    ],
+    "seconds": 20.5
+   }
+  },
+  "Electro-pneumatic/Manifolds/FESTO/VALVULA 5-2 VIAS PNEUMATICA SIMPLES SOLENOIDE.STEP": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 10614,
+    "volume": 0.000464296508584372,
+    "share": 15.0,
+    "finer": 4,
+    "plan": [
+     "0.7637 mm at faces 7: the mesh came out with another area",
+     "0.7637 mm at faces 32: the mesh came out with another area",
+     "0.7637 mm at faces 34: the mesh came out with another area",
+     "0.7637 mm at faces 36: the mesh came out with another area"
+    ],
+    "seconds": 41.5
+   },
+   "T10": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 7074,
+    "volume": 7.330869935096018e-06,
+    "share": 15.0,
+    "finer": 1,
+    "plan": [
+     "0.7637 mm at faces 7: the mesh came out with another area"
+    ],
+    "seconds": 31.1
+   }
+  },
+  "Electronics Parts/Buzzers/Buzzer.step": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 33416,
+    "volume": 0.0037428939366475067,
+    "share": 15.0,
+    "finer": 1,
+    "plan": [
+     "0.3377 mm at faces 14: the mesh came out with another area"
+    ],
+    "seconds": 6.6
+   },
+   "T10": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 17382,
+    "volume": 0.0007361516564075021,
+    "share": 15.0,
+    "finer": 2,
+    "plan": [
+     "0.3377 mm at (-3.4919, -4.6284, 2.7833), where larger ones failed",
+     "0.3377 mm at faces 6: the mesh came out with another area"
+    ],
+    "seconds": 20.6
+   }
+  },
+  "Electronics Parts/Capacitors/SMD/capsmd4x3.step": {
+   "T4": {
+    "outcome": "not meshed",
+    "why": "RuntimeError: capsmd4x3 has 41 faces, and the mesh program sees 39",
+    "seconds": 9.6
+   },
+   "T10": {
+    "outcome": "not meshed",
+    "why": "RuntimeError: capsmd4x3 has 41 faces, and the mesh program sees 39",
+    "seconds": 32.0
+   }
+  },
+  "Electronics Parts/Diodes/SMD/SOD-323.step": {
+   "T4": {
+    "outcome": "not meshed",
+    "why": "RuntimeError: body: the mesh program counts the faces in another order (face 11)",
+    "seconds": 6.1
+   },
+   "T10": {
+    "outcome": "not meshed",
+    "why": "RuntimeError: body: the mesh program counts the faces in another order (face 11)",
+    "seconds": 6.7
+   }
+  },
+  "Electronics Parts/Fuses/THT/fuse-MF-R500.step": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 84465,
+    "volume": -0.002367758701332212,
+    "share": 15.0,
+    "finer": 0,
+    "plan": [],
+    "seconds": 12.5
+   },
+   "T10": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 84465,
+    "volume": -6.0510015033043985e-06,
+    "share": 15.0,
+    "finer": 0,
+    "plan": [],
+    "seconds": 31.9
+   }
+  },
+  "Generic objects/soft-drink-can.step": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 3950,
+    "volume": -0.009872982322066015,
+    "share": 15.0,
+    "finer": 0,
+    "plan": [],
+    "seconds": 10.1
+   },
+   "T10": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 12438,
+    "volume": 1.0277180829021404e-05,
+    "share": 15.0,
+    "finer": 2,
+    "plan": [
+     "2.473 mm at faces 8: the mesh came out with another area",
+     "1.032 mm at faces 32: the mesh came out with another area"
+    ],
+    "seconds": 20.2
+   }
+  },
+  "Industrial Design/Appliances/LaundryMachine_600mm.step": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 25525,
+    "volume": 6.694412908903047e-06,
+    "share": 15.0,
+    "finer": 1,
+    "plan": [
+     "19.56 mm at faces 26: the mesh came out with another area"
+    ],
+    "seconds": 9.4
+   },
+   "T10": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 25525,
+    "volume": -1.8870242590729447e-08,
+    "share": 15.0,
+    "finer": 1,
+    "plan": [
+     "19.56 mm at faces 26: the mesh came out with another area"
+    ],
+    "seconds": 18.4
+   }
+  },
+  "Industrial Design/Coffee Capsules/Dolce_Gusto_type_capsule.step": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 76567,
+    "volume": -0.0038896880748114926,
+    "share": 15.0,
+    "finer": 0,
+    "plan": [],
+    "seconds": 10.0
+   },
+   "T10": {
+    "outcome": "stopped",
+    "why": "the process ended with -9",
+    "seconds": 77.0
+   }
+  },
+  "Industrial Design/Hand tools/Measuring tools/Digital_caliper/Digital_caliper.step": {
+   "T4": {
+    "outcome": "not meshed",
+    "why": "DegenerateElementError: 213 degenerate cell(s) (|detJ| \u2264 1e-12 s_e), first: [110, 123, 171, 175, 179, 181, 182, 433, 477, 487]",
+    "seconds": 63.8
+   },
+   "T10": {
+    "outcome": "not meshed",
+    "why": "FailedAt: 1 cell(s) are turned inside out, the first near (213.8, -1.981, -4.5); smaller cells help",
+    "seconds": 107.5
+   }
+  },
+  "Industrial Design/Jewelry/Diamond/Diamond 2mm.step": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 6114,
+    "volume": -1.4919868452589746e-05,
+    "share": 15.0,
+    "finer": 1,
+    "plan": [
+     "0.05119 mm at faces 0: the mesh came out with another area"
+    ],
+    "seconds": 6.6
+   },
+   "T10": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 6114,
+    "volume": -1.798047433165806e-08,
+    "share": 15.0,
+    "finer": 1,
+    "plan": [
+     "0.05119 mm at faces 0: the mesh came out with another area"
+    ],
+    "seconds": 8.0
+   }
+  },
+  "Industrial Design/Jewelry/Diamond/Diamond 3mm.step": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 6097,
+    "volume": -1.4934449384607085e-05,
+    "share": 15.0,
+    "finer": 1,
+    "plan": [
+     "0.07679 mm at faces 0: the mesh came out with another area"
+    ],
+    "seconds": 6.3
+   },
+   "T10": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 6097,
+    "volume": -4.1680436879687477e-10,
+    "share": 15.0,
+    "finer": 1,
+    "plan": [
+     "0.07679 mm at faces 0: the mesh came out with another area"
+    ],
+    "seconds": 7.5
+   }
+  },
+  "Mechanical Parts/Racor/Racor.step": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 15447,
+    "volume": -0.002176605901015316,
+    "share": 15.0,
+    "finer": 3,
+    "plan": [
+     "0.4845 mm at faces 18: the mesh came out with another area",
+     "0.4845 mm at faces 21: the mesh came out with another area",
+     "0.4845 mm at faces 30: the mesh came out with another area"
+    ],
+    "seconds": 24.6
+   },
+   "T10": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 11908,
+    "volume": -4.412526105557202e-05,
+    "share": 15.0,
+    "finer": 2,
+    "plan": [
+     "0.4845 mm at faces 18: the mesh came out with another area",
+     "0.4845 mm at faces 1: the mesh came out with another area"
+    ],
+    "seconds": 24.0
+   }
+  },
+  "Mechanical Parts/Soporte Spinner/Archivos/Spinner.step": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 129081,
+    "volume": 0.002391355460543254,
+    "share": 15.0,
+    "finer": 1,
+    "plan": [
+     "2.48 mm at faces 8: the mesh came out with another area"
+    ],
+    "seconds": 14.8
+   },
+   "T10": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 115179,
+    "volume": 4.2768206621746074e-05,
+    "share": 15.0,
+    "finer": 0,
+    "plan": [],
+    "seconds": 35.1
+   }
+  },
+  "Mechanical Parts/Wheels/Wheel-RC-1-8-17mm-hex/hex_coupler/Hex_Coupler_6mm_12hex_18L.step": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 11015,
+    "volume": 0.0023313385054299918,
+    "share": 15.0,
+    "finer": 1,
+    "plan": [
+     "0.4282 mm at faces 5: the mesh came out with another area"
+    ],
+    "seconds": 7.5
+   },
+   "T10": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 4853,
+    "volume": 7.901612222971366e-06,
+    "share": 15.0,
+    "finer": 0,
+    "plan": [],
+    "seconds": 7.6
+   }
+  },
+  "Pipes and tubes/PVC 90d Elbow 32mm.step": {
+   "T4": {
+    "outcome": "meshed",
+    "why": "",
+    "cells": 178058,
+    "volume": 0.00033119584718344086,
+    "share": 15.0,
+    "finer": 2,
+    "plan": [
+     "1.745 mm at faces 13: the mesh came out with another area",
+     "1.745 mm at faces 21: the mesh came out with another area"
+    ],
+    "seconds": 34.6
+   },
+   "T10": {
+    "outcome": "stopped",
+    "why": "the process ended with -9",
+    "seconds": 48.0
+   }
+  },
+  "Symbols/Recycling Codes/PLA.stp": {
+   "T4": {
+    "outcome": "not meshed",
+    "why": "MeshingError: gmsh: Exception: Could not locate node 340 (-nan, -nan) in the initial mesh of surface 20",
+    "seconds": 8.9
+   },
+   "T10": {
+    "outcome": "not meshed",
+    "why": "MeshingError: gmsh: Exception: Could not locate node 340 (-nan, -nan) in the initial mesh of surface 20",
+    "seconds": 4.2
+   }
+  }
+ }
+}

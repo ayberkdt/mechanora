@@ -1,0 +1,115 @@
+............F........................................................... [ 67%]
+............F....................F                                       [100%]
+=================================== FAILURES ===================================
+__________ test_fr2_and_fw2_an_assembly_with_everything_that_is_kept ___________
+
+machine = CadAssembly(parts={'plate': CadPart(name='plate', vertices=(BrepVertex(id=0, point=(0.0, 0.0, 10.0), tolerance=1e-07),...00e+00,  0.00000000e+00,
+         1.00000000e+00]]), part='pin', children=(), colour=None)), colour=None), source=None)
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2883/test_fr2_and_fw2_an_assembly_w0')
+
+    @cad_test
+    def test_fr2_and_fw2_an_assembly_with_everything_that_is_kept(machine, tmp_path):
+        from toporlogy.cad.files import read_cad, write_cad
+        a = read_cad(write_cad(machine, tmp_path / "machine.step"))
+>       same_machine(a, machine, 1e-12)
+
+tests/toporlogy/test_cad_files.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = CadAssembly(parts={'plate': CadPart(name='plate', vertices=(BrepVertex(id=0, point=(0.0, 0.0, 0.0), tolerance=1e-07), ...eftOut(what='notes and drawings', number=4, entities=('DRAUGHTING_PRE_DEFINED_COLOUR',), level='note'),), declared={}))
+b = CadAssembly(parts={'plate': CadPart(name='plate', vertices=(BrepVertex(id=0, point=(0.0, 0.0, 10.0), tolerance=1e-07),...00e+00,  0.00000000e+00,
+         1.00000000e+00]]), part='pin', children=(), colour=None)), colour=None), source=None)
+tol = 1e-12
+
+    def same_machine(a, b, tol):
+        assert list(a.parts) == list(b.parts) and list(a.tree()) == list(b.tree()) and a.used == b.used and a.levels == b.levels == 3
+        for i, j in zip(a.instances, b.instances, strict=True):
+>           assert (i.path, i.part) == (j.path, j.part) and np.abs(i.place - j.place).max() < tol
+E           AssertionError: assert (('machine/joi...per', 'plate') == ('machine/joi...per', 'plate')
+E             
+E             Use -v to get more diff and 3.851141627819743e-12 < 1e-12)
+E            +  where 3.851141627819743e-12 = <built-in method max of numpy.ndarray object at 0x7f75c5d8cf30>()
+E            +    where <built-in method max of numpy.ndarray object at 0x7f75c5d8cf30> = array([[1.03250741e-13, 1.09245946e-13, 3.86080057e-13, 3.85114163e-12],\n       [1.50990331e-14, 8.65973959e-15, 1.595...3194792e-13, 1.42441614e-13, 1.42108547e-12],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00]]).max
+E            +      where array([[1.03250741e-13, 1.09245946e-13, 3.86080057e-13, 3.85114163e-12],\n       [1.50990331e-14, 8.65973959e-15, 1.595...3194792e-13, 1.42441614e-13, 1.42108547e-12],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00]]) = <ufunc 'absolute'>((array([[ 8.32069755e-01, -4.34048830e-01,  3.45342635e-01,\n         1.03453426e+02],\n       [ 4.85719674e-01,  8.70822...44e-01,\n         1.63541144e+01],\n       [ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00,\n         1.00000000e+00]]) - array([[ 8.32069755e-01, -4.34048830e-01,  3.45342635e-01,\n         1.03453426e+02],\n       [ 4.85719674e-01,  8.70822...44e-01,\n         1.63541144e+01],\n       [ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00,\n         1.00000000e+00]])))
+E            +        where <ufunc 'absolute'> = np.abs
+E            +        and   array([[ 8.32069755e-01, -4.34048830e-01,  3.45342635e-01,\n         1.03453426e+02],\n       [ 4.85719674e-01,  8.70822...44e-01,\n         1.63541144e+01],\n       [ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00,\n         1.00000000e+00]]) = CadInstance(path='machine/joint:2/upper', part='plate', place=array([[ 8.32069755e-01, -4.34048830e-01,  3.45342635e-0...   1.63541144e+01],\n       [ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00,\n         1.00000000e+00]]), colour=None).place
+E            +        and   array([[ 8.32069755e-01, -4.34048830e-01,  3.45342635e-01,\n         1.03453426e+02],\n       [ 4.85719674e-01,  8.70822...44e-01,\n         1.63541144e+01],\n       [ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00,\n         1.00000000e+00]]) = CadInstance(path='machine/joint:2/upper', part='plate', place=array([[ 8.32069755e-01, -4.34048830e-01,  3.45342635e-0...   1.63541144e+01],\n       [ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00,\n         1.00000000e+00]]), colour=None).place
+
+tests/toporlogy/test_cad_files.py:86: AssertionError
+__ test_fd1_planted_faults_are_found_where_they_are[a cavity that comes out] ___
+
+K = <module 'toporlogy.cad._occ' from '/home/claude/toporlogy/src/toporlogy/cad/_occ.py'>
+name = 'a cavity that comes out'
+
+    @cad_test
+    @pytest.mark.parametrize("name", FAULTS)
+    def test_fd1_planted_faults_are_found_where_they_are(K, name):
+        from toporlogy.cad.findings import examine, sound
+        from toporlogy.cad.model import cad_part
+        q = next(q for q in planted_faults(K) if q.name == name)
+        found = examine(cad_part(q.shape, q.name))
+        hit = [f for f in found if f.code == q.code]
+        assert hit and hit[0].level == q.level and sound(found) == (q.level != "error" and not any(f.level == "error" for f in found))
+        if q.size is not None:
+            assert abs(hit[0].size / q.size - 1) < 0.01
+        if q.place is not None:
+            d = [a - b for a, b in zip(hit[0].place, q.place, strict=True) if b is not None]
+            reach = {"crossing": 4.0, "short_edge": 2.6, "sliver": 0.01}.get(q.code, 0.01)      # the edge of the rod; the end of the short edge
+>           assert np.linalg.norm(d) < reach
+E           AssertionError: assert 4.0 < 4.0
+E            +  where 4.0 = <function norm at 0x7f76b04ac830>([4.0, -1.7763568394002505e-15, 0.0])
+E            +    where <function norm at 0x7f76b04ac830> = <module 'numpy.linalg' from '/home/claude/venvfull/lib/python3.13/site-packages/numpy/linalg/__init__.py'>.norm
+E            +      where <module 'numpy.linalg' from '/home/claude/venvfull/lib/python3.13/site-packages/numpy/linalg/__init__.py'> = np.linalg
+
+tests/toporlogy/test_cad_files.py:381: AssertionError
+________________________ test_rt1_gmsh_reads_our_files _________________________
+
+parts = {'box': (Known(name='box', shape=<OCP.OCP.TopoDS.TopoDS_Shape object at 0x7f75e1385c70>, volume=12000.0, area=3800.0, ...,), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None)), ...}
+machine = CadAssembly(parts={'plate': CadPart(name='plate', vertices=(BrepVertex(id=0, point=(0.0, 0.0, 10.0), tolerance=1e-07),...00e+00,  0.00000000e+00,
+         1.00000000e+00]]), part='pin', children=(), colour=None)), colour=None), source=None)
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2883/test_rt1_gmsh_reads_our_files0')
+
+    @cad_test
+    @pytest.mark.gmsh
+    @pytest.mark.skipif(importlib.util.find_spec("gmsh") is None, reason="gmsh not installed")
+    def test_rt1_gmsh_reads_our_files(parts, machine, tmp_path):
+        from toporlogy.cad.files import write_cad
+        files = {n: [write_cad(p, tmp_path / f"{i}{s}") for s in (".step", ".brep")] for i, (n, (_, p)) in enumerate(parts.items())}
+        whole = write_cad(machine, tmp_path / "machine.step")
+        r = subprocess.run([sys.executable, "-c", GMSH, *[str(f) for v in files.values() for f in v], str(whole)], capture_output=True, text=True, timeout=300)
+        got = json.loads(r.stdout.split("@@")[-1])
+        for name, two in files.items():
+            k, p = parts[name]
+            tol = 1e-6 if name in FREE else 1e-9
+            for f in two:
+                g = got[str(f)]
+                assert g["solids"] == k.solids and len(g["area"]) == len(p.faces)
+>               assert abs(sum(g["volume"]) / k.volume - 1) < tol, name
+E               AssertionError: ball of splines
+E               assert 0.0004373465616679395 < 1e-06
+E                +  where 0.0004373465616679395 = abs(((113.04787279840504 / 113.09733552923255) - 1))
+E                +    where 113.04787279840504 = sum([113.04787279840504])
+E                +    and   113.09733552923255 = Known(name='ball of splines', shape=<OCP.OCP.TopoDS.TopoDS_Shape object at 0x7f75c9f90170>, volume=113.09733552923255,...lambda> at 0x7f75c69ff880>, distance=<function known_parts.<locals>.<lambda> at 0x7f75c69ff920>, solids=1, counts=None).volume
+
+tests/toporlogy/test_cad_files.py:433: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     FAILED        0 passed, 1 FAILED
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        99 passed, 3 FAILED
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_cad_files.py::test_fr2_and_fw2_an_assembly_with_everything_that_is_kept
+FAILED tests/toporlogy/test_cad_files.py::test_fd1_planted_faults_are_found_where_they_are[a cavity that comes out]
+FAILED tests/toporlogy/test_cad_files.py::test_rt1_gmsh_reads_our_files - Ass...
+3 failed, 103 passed in 10.11s
+
+real	0m16.570s
+user	0m7.871s
+sys	0m0.971s

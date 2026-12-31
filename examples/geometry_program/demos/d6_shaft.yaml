@@ -1,0 +1,38 @@
+# Frozen before the first run (docs/foundations/prereg/GP_G17_demonstrators.md). Units: mm, N, s, t (1e3 kg), K.
+title: "D6. Rotor of a small turbopump: axis and sections from CAD, beams and solid, whirl, heat, critical speed"
+part:
+  steps: [[0, 30, 24], [30, 50, 30], [50, 180, 36], [180, 190, 50], [190, 215, 190], [215, 225, 50], [225, 370, 36], [370, 390, 30], [390, 420, 24]]   # from, to, diameter
+  bore: 10
+  steel: {E: 200000.0, nu: 0.3, rho: 7.85e-9, alpha: 12.0e-6, k: 40.0, yield: 600.0}   # MPa, t/mm^3, 1/K, mW/(mm K)
+  softer: 4.0e-4                                         # share of E that is lost for each K above the bearings
+  bearing: 5.0e4                                         # N/mm for each, the same in all directions
+  running: 1150.0                                        # rad/s
+  heat: 100.0e3                                          # mW that enter at the rim of the disc; the journals stay at theirs
+  solid_between: [150.0, 270.0]                          # of the mixed model: beams outside of these planes
+sizes:
+  full: {members: 84, size: 9.0, coarser: 14.0, beam: 10.0, solid: 9.0}
+  reduced: {members: 84, size: 16.0, coarser: 22.0, beam: 15.0, solid: 14.0}
+targets:
+  - {id: S1, what: "axis found in the STEP file: largest distance from the drawn one", value: axis off, upper: 1.0e-6, reason: "a body of revolution has its centroids on the axis"}
+  - {id: S2, what: "sections found: largest error of area, moment of inertia and torsion constant of the four diameters", value: sections off, upper: 0.002, reason: "sections are meshed; rings have closed forms"}
+  - {id: S3, what: "volume of the beams over that of the part", value: volume of the beams, against: 1.0, within: 1.0e-3, reason: "steps lie on stations"}
+  - {id: S4, what: "first critical speed: beams against the solid", value: critical beams, against: critical solid, within: 0.04, reason: "beams do not know the root of the disc and the shoulders"}
+  - {id: S5, what: "first critical speed: solid on a coarser mesh", value: critical solid, against: critical coarser, within: 0.01, reason: "convergence"}
+  - {id: S6, what: "forward and backward whirl at the running speed: beams against the solid, larger error", value: whirl off, upper: 0.04, reason: "as S4, with the gyroscope"}
+  - {id: S7, what: "whirl at the running speed in CalculiX: largest difference of the first two", value: calculix whirl, upper: 0.01, reason: "the same mesh, its own integration and its own bearings"}
+  - {id: S8, what: "first bending frequency of the free rotor: beams and solid joined against the solid", value: free mixed, against: free solid, within: 0.02, reason: "the disc is solid in both"}
+  - {id: S9, what: "unknowns of the joined model over those of the solid one", value: unknowns share, upper: 0.85, reason: "otherwise it is not worth it"}
+  - {id: S10, what: "hottest place of the shaft beside the disc against heat that flows along two bars", value: hub temperature, against: hub temperature by hand, within: 0.10, reason: "the shoulders spread the flow"}
+  - {id: S11, what: "heat that enters less heat that leaves, share", value: heat balance, upper: 1.0e-8, reason: "one linear system"}
+  - {id: S12, what: "critical speed warm over cold against the first-order change of the strain energy", value: warm over cold, against: warm over cold by energy, within: 0.005, reason: "the change is a few per cent"}
+  - {id: S13, what: "critical speed cold over the running speed", value: margin cold, lower: 1.2, reason: "what the design has to have"}
+  - {id: S14, what: "critical speed warm over the running speed", value: margin warm, lower: 1.2, reason: "what the design has to have"}
+  - {id: S15, what: "von Mises stress under spin and heat over the yield stress", value: stress used, upper: 0.6667, reason: "a factor of 1.5"}
+  - {id: S16, what: "stress under spin and heat: this mesh and the coarser one", value: stress used, against: stress used coarser, within: 0.10, reason: "convergence at the bore of the disc"}
+assumed:
+  - "Bearings are springs that act on the mean motion of a journal; oil films have cross-coupling and depend on the speed."
+  - "Steel that loses the same share of its modulus for every kelvin; no creep, no plasticity."
+  - "Heat enters evenly at the rim and leaves at the journals only."
+open:
+  - "Blades, seals, unbalance limits, transients through a critical speed."
+  - "No rotor like this one was run: nothing here is validated."

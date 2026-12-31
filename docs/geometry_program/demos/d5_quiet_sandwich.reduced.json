@@ -1,0 +1,422 @@
+{
+ "name": "d5_quiet_sandwich",
+ "title": "D5. A sandwich panel that lets less sound through: layers found in CAD, sound, three thicknesses, back to FreeCAD, NGSolve",
+ "reduced": true,
+ "digest": "dd7667da1cb445c8",
+ "made with": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.17.1"
+ },
+ "targets": [
+  {
+   "id": "Q1",
+   "what": "layers that were found, in their order",
+   "reason": "front, core, back",
+   "value": 3.0,
+   "unit": "",
+   "beside": 3.0,
+   "by": "closed form",
+   "off": 0.0,
+   "limit": "within 0",
+   "verdict": "PASS"
+  },
+  {
+   "id": "Q2",
+   "what": "thickness of the layers against the drawing, largest error",
+   "reason": "planes",
+   "value": 0.0,
+   "unit": "mm",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1e-09",
+   "verdict": "PASS"
+  },
+  {
+   "id": "Q3",
+   "what": "sound that the first panel keeps back over the band: one beam against the drawn layers, difference",
+   "reason": "decibels; the study uses the beam",
+   "value": 0.003515014871917188,
+   "unit": "dB",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1",
+   "verdict": "PASS"
+  },
+  {
+   "id": "Q4",
+   "what": "gain of the band against the first panel, same mass, by the beam",
+   "reason": "decibels; clearly heard",
+   "value": 10.01897395992224,
+   "unit": "dB",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at least 6",
+   "verdict": "PASS"
+  },
+  {
+   "id": "Q5",
+   "what": "the same gain with the layers drawn one by one, difference",
+   "reason": "decibels; the study must not have found a fault of its model",
+   "value": 0.02892940676225031,
+   "unit": "dB",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1",
+   "verdict": "PASS"
+  },
+  {
+   "id": "Q6",
+   "what": "sound that the final panel keeps back over the band, at more frequencies than the study looked at: difference",
+   "reason": "decibels; no resonance between two frequencies",
+   "value": 0.005790001696265534,
+   "unit": "dB",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.3",
+   "verdict": "PASS"
+  },
+  {
+   "id": "Q7",
+   "what": "mass of the final panel over that of the first one",
+   "reason": "a limit of the study",
+   "value": 0.9999999999981141,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1.0001",
+   "verdict": "PASS"
+  },
+  {
+   "id": "Q8",
+   "what": "deflection of the final panel over the one that is allowed",
+   "reason": "a limit of the study",
+   "value": 0.9999999999736037,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1.0001",
+   "verdict": "PASS"
+  },
+  {
+   "id": "Q9",
+   "what": "the final panel in NGSolve, layers read from the final STEP file, against the drawn layers here: largest difference over the band",
+   "reason": "decibels; the same physics in another program",
+   "value": 0.01422619945448389,
+   "unit": "dB",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1",
+   "verdict": "PASS"
+  },
+  {
+   "id": "Q10",
+   "what": "power that arrives less what is thrown back, let through and lost in the panel, over the first",
+   "reason": "one linear system",
+   "value": 3.8841032994063607e-10,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1e-06",
+   "verdict": "PASS"
+  },
+  {
+   "id": "Q11",
+   "what": "volume of the document that FreeCAD saved with the final thicknesses over that by hand",
+   "reason": "the design returns to where it came from",
+   "value": 1967321.8841384447,
+   "unit": "mm3",
+   "beside": 1967321.8841384444,
+   "by": "closed form",
+   "off": 2.220446049250313e-16,
+   "limit": "within 1e-09",
+   "verdict": "PASS"
+  }
+ ],
+ "values": {
+  "layers in order": {
+   "value": 3.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "layers of the drawing",
+   "error": null
+  },
+  "thickness off": {
+   "value": 0.0,
+   "unit": "mm",
+   "by": "this library",
+   "stage": "layers of the drawing",
+   "error": null
+  },
+  "band loss first": {
+   "value": 9.518864773894139,
+   "unit": "dB",
+   "by": "this library",
+   "stage": "the first panel is heard",
+   "error": null
+  },
+  "band loss first by layers": {
+   "value": 9.406090510430392,
+   "unit": "dB",
+   "by": "this library",
+   "stage": "the first panel is heard",
+   "error": null
+  },
+  "first apart": {
+   "value": 0.003515014871917188,
+   "unit": "dB",
+   "by": "this library",
+   "stage": "the first panel is heard",
+   "error": null
+  },
+  "least loss first": {
+   "value": 1.8299609912567107,
+   "unit": "dB",
+   "by": "this library",
+   "stage": "the first panel is heard",
+   "error": null
+  },
+  "power balance": {
+   "value": 3.8841032994063607e-10,
+   "unit": "",
+   "by": "this library",
+   "stage": "the final panel, layer by layer",
+   "error": null
+  },
+  "designs that were looked at": {
+   "value": 77.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "three thicknesses",
+   "error": null
+  },
+  "front": {
+   "value": 1.081402165671702,
+   "unit": "mm",
+   "by": "this library",
+   "stage": "three thicknesses",
+   "error": null
+  },
+  "core": {
+   "value": 7.673805089348819,
+   "unit": "mm",
+   "by": "this library",
+   "stage": "three thicknesses",
+   "error": null
+  },
+  "back": {
+   "value": 1.081402165671702,
+   "unit": "mm",
+   "by": "this library",
+   "stage": "three thicknesses",
+   "error": null
+  },
+  "band loss": {
+   "value": 19.53783873381638,
+   "unit": "dB",
+   "by": "this library",
+   "stage": "three thicknesses",
+   "error": null
+  },
+  "gain": {
+   "value": 10.01897395992224,
+   "unit": "dB",
+   "by": "this library",
+   "stage": "three thicknesses",
+   "error": null
+  },
+  "mass ratio": {
+   "value": 0.9999999999981141,
+   "unit": "",
+   "by": "this library",
+   "stage": "three thicknesses",
+   "error": null
+  },
+  "deflection used": {
+   "value": 0.9999999999736037,
+   "unit": "",
+   "by": "this library",
+   "stage": "three thicknesses",
+   "error": null
+  },
+  "least loss": {
+   "value": 13.7699684042481,
+   "unit": "dB",
+   "by": "this library",
+   "stage": "three thicknesses",
+   "error": null
+  },
+  "band loss finer": {
+   "value": 19.543628735512645,
+   "unit": "dB",
+   "by": "this library",
+   "stage": "three thicknesses",
+   "error": null
+  },
+  "finer apart": {
+   "value": 0.005790001696265534,
+   "unit": "dB",
+   "by": "this library",
+   "stage": "three thicknesses",
+   "error": null
+  },
+  "saved volume": {
+   "value": 1967321.8841384447,
+   "unit": "mm3",
+   "by": "another program",
+   "stage": "back in FreeCAD",
+   "error": null
+  },
+  "final volume by hand": {
+   "value": 1967321.8841384444,
+   "unit": "mm3",
+   "by": "closed form",
+   "stage": "back in FreeCAD",
+   "error": null
+  },
+  "band loss by layers": {
+   "value": 19.396135063590382,
+   "unit": "dB",
+   "by": "this library",
+   "stage": "the final panel, layer by layer",
+   "error": null
+  },
+  "gain by layers": {
+   "value": 9.99004455315999,
+   "unit": "dB",
+   "by": "this library",
+   "stage": "the final panel, layer by layer",
+   "error": null
+  },
+  "gains apart": {
+   "value": 0.02892940676225031,
+   "unit": "dB",
+   "by": "this library",
+   "stage": "the final panel, layer by layer",
+   "error": null
+  },
+  "others apart": {
+   "value": 0.01422619945448389,
+   "unit": "dB",
+   "by": "another program",
+   "stage": "NGSolve",
+   "error": null
+  }
+ },
+ "stages": [
+  {
+   "stage": "layers of the drawing",
+   "seconds": 2.4,
+   "left out": ""
+  },
+  {
+   "stage": "the first panel is heard",
+   "seconds": 6.5,
+   "left out": ""
+  },
+  {
+   "stage": "three thicknesses",
+   "seconds": 12.6,
+   "left out": ""
+  },
+  {
+   "stage": "back in FreeCAD",
+   "seconds": 1.0,
+   "left out": ""
+  },
+  {
+   "stage": "the final panel, layer by layer",
+   "seconds": 1.4,
+   "left out": ""
+  },
+  {
+   "stage": "NGSolve",
+   "seconds": 3.7,
+   "left out": ""
+  }
+ ],
+ "assumed": [
+  "Plane strain and a wave that arrives at a right angle: a panel in a room hears sound from all directions and has two widths.",
+  "The ends are held across the panel. The layers stick to each other; nothing in the drawing says so.",
+  "The loss factor stands for all losses and is a guess."
+ ],
+ "open": [
+  "Dilatational modes of the core are in the drawn layers, not in the beam of the study.",
+  "Strength, dimples, fire, price. Measured transmission loss: nothing here is validated."
+ ],
+ "verdict": "PASS",
+ "files": {
+  "sandwich.FCStd": "cf991e15f21a39e4",
+  "first.step": "b737f581c2d206ec",
+  "sandwich_final.FCStd": "23ea2f9289e1f39a",
+  "final.step": "7ab6ca2a028d0aa0"
+ },
+ "kept": {
+  "loss of every start": [
+   19.53783873381638,
+   19.519942593059067
+  ],
+  "thicknesses": {
+   "front": 1.081402165671702,
+   "core": 7.673805089348819,
+   "back": 1.081402165671702
+  },
+  "frequencies": [
+   160.0,
+   180.0,
+   200.0,
+   220.0,
+   240.0,
+   260.0,
+   280.0,
+   300.0,
+   320.0
+  ],
+  "loss first": [
+   7.816352808885907,
+   2.076940427136621,
+   9.258940163853095,
+   13.757037880907298,
+   16.6250700543066,
+   18.700819389504485,
+   20.32278948852458,
+   21.655357374772667,
+   22.789771921066524
+  ],
+  "loss final": [
+   13.732181331074871,
+   16.411188436605798,
+   18.377039129821014,
+   19.93489575591046,
+   21.23382797058653,
+   22.357441585896215,
+   23.35785857209807,
+   24.270871109144455,
+   25.123034180490016
+  ],
+  "loss final by NGSolve": [
+   13.717955131620387,
+   16.39954071495861,
+   18.36692794767149,
+   19.925850121224823,
+   21.225613138816154,
+   22.349941504885727,
+   23.35102369674435,
+   24.26459921018758,
+   25.117703452257718
+  ]
+ },
+ "machine": {
+  "cores": 2,
+  "threads": "1"
+ }
+}

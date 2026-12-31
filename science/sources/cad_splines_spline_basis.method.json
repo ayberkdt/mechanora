@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.cad_splines_spline_basis",
+ "summary": "``first`` (n,) and ``B`` (n, derivatives + 1, degree + 1): B[k, d, j] is the d-th derivative of the basis function first[k] + j at x[k]. Outside the range of the knots the first or the last polynomial",
+ "implementations": [
+  {
+   "symbol": "toporlogy.cad.splines.spline_basis"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-DEBOOR-1978",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "recursion of the basis functions and of their derivatives; reading: not read"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venvfull/bin/python
+hypothesis profile 'default'
+toporlogy git 0975bf16d45c02892fa2f6e6ab7b8af5689d95b8 | python 3.13.18 | numpy 2.5.3 | scipy 1.17.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh 5.0.0, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve 6.2.2608, PanelAero 2025.8, ykn 0.0.1.dev0, cadquery-ocp-novtk 8.0.1.2.0 | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: ykn-0.0.1.dev0, platformdirs-4.16.0, timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 6 items
+
+tests/toporlogy/test_spinning_frame.py::test_sf1_sf2_round_shaft_on_two_pins SF1 1.653460682216057e-05 SF2 [2.03790836e-07 3.25589401e-06 1.64440100e-05]
+PASSED
+tests/toporlogy/test_spinning_frame.py::test_sf3_overhung_disc[10.0] SF3 10.0 4.698463840213662e-13 [1499.98111363] [1499.98111363]
+PASSED
+tests/toporlogy/test_spinning_frame.py::test_sf3_overhung_disc[300.0] SF3 300.0 1.4943601911454607e-13 [ 239.93930699 1165.23246976] [ 239.93930699 1165.23246976]
+PASSED
+tests/toporlogy/test_spinning_frame.py::test_sf4_bearings_that_differ SF4 [-2.06950235e-10 -1.18338117e-10] [1.0, -1.0, 1.0]
+PASSED
+tests/toporlogy/test_spinning_frame.py::test_sf5_beside_the_solid SF5 critical 1539.9240413393652 1503.4230350612527 0.024278599853051697 whirl [0.02420591 0.02414451] volume -2.4495805085456013e-06
+PASSED
+tests/toporlogy/test_spinning_frame.py::test_sf6_other_ways_round PASSED
+
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      1 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+======================== 6 passed in 124.38s (0:02:04) =========================

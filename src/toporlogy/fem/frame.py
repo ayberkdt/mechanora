@@ -56,7 +56,8 @@ _PLANE = np.array([0, 1, 5])
 @dataclass(frozen=True)
 class Section:
     """A cross-section. ``A``; ``Iy`` = ∫z², ``Iz`` = ∫y², ``Iyz`` = ∫yz about the centroid; ``J`` torsion constant;
-    ``ky``, ``kz``: shear areas over A; ``centroid`` and ``shear_centre`` (y, z) from the reference line; ``corners``:
+    ``ky``, ``kz``: shear areas over A, ``kyz``: what a force along y shears along z, γ_z = kyz V_y/(G A), in a section
+    without symmetry; ``centroid`` and ``shear_centre`` (y, z) from the reference line; ``corners``:
     places (y, z) from the reference line where stresses are asked for; ``Wt``: torque over the largest shear stress
     that it makes (0: not known). A bar needs A alone."""
 
@@ -72,15 +73,18 @@ class Section:
     corners: tuple[tuple[float, float], ...] = ()
     Wt: float = 0.0
     name: str = "section"
+    kyz: float = 0.0
 
     def __post_init__(self) -> None:
         every = (self.A, self.Iz, self.Iy, self.J, self.Iyz, self.ky, self.kz, *self.centroid,
-                 *(self.shear_centre or ()), self.Wt)
+                 *(self.shear_centre or ()), self.Wt, self.kyz)
         if not all(math.isfinite(v) for v in every) or min(self.A, self.ky, self.kz) <= 0.0 or min(
                 self.Iy, self.Iz, self.J) < 0.0:
             raise ModelError(f"{self.name}: A, ky, kz > 0 and Iy, Iz, J >= 0 are required")
         if self.Iyz != 0.0 and not self.Iy * self.Iz > self.Iyz ** 2:
             raise ModelError(f"{self.name}: Iy Iz > Iyz^2 is required")
+        if self.kyz ** 2 * self.ky * self.kz >= 1.0:
+            raise ModelError(f"{self.name}: kyz^2 < 1/(ky kz) is required")
 
     @classmethod
     def rectangle(cls, b: float, h: float) -> Section:
@@ -174,9 +178,20 @@ class Section:
         S[0, 0], S[3, 3] = 1.0 / (E * self.A), 1.0 / (G * self.J)
         if shear:
             S[1, 1], S[2, 2] = 1.0 / (G * self.ky * self.A), 1.0 / (G * self.kz * self.A)
+            S[1, 2] = S[2, 1] = self.kyz / (G * self.A)
         S[4:, 4:] = np.linalg.inv(E * np.array([[self.Iy, -self.Iyz], [-self.Iyz, self.Iz]]))
         B = self._arms()
         return np.asarray(B.T @ S @ B)
+
+    def energies(self, q: np.ndarray, m: Elastic) -> np.ndarray:
+        """(…, 4) strain energy per length of section forces ``q`` (…, 6): of the axial force, the shear forces, the
+        torque about the shear centre and the bending moments."""
+        E, G = float(m.E), float(m.E) / (2.0 * (1.0 + float(m.nu)))
+        p = np.asarray(q, float) @ self._arms().T
+        V = np.array([[1.0 / self.ky, self.kyz], [self.kyz, 1.0 / self.kz]]) / (G * self.A)
+        M = np.linalg.inv(E * np.array([[self.Iy, -self.Iyz], [-self.Iyz, self.Iz]]))
+        shear, bend = (np.einsum("...i,ij,...j", v, A, v) for v, A in ((p[..., 1:3], V), (p[..., 4:], M)))
+        return 0.5 * np.stack([p[..., 0] ** 2 / (E * self.A), shear, p[..., 3] ** 2 / (G * self.J), bend], axis=-1)
 
     def inertia(self, rho: float) -> np.ndarray:
         """(6, 6) mass per length for the motion (u, v, w, θ_x, θ_y, θ_z) of the reference line."""

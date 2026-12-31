@@ -1,0 +1,39 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venvfull/bin/python
+hypothesis profile 'default'
+toporlogy git f627810316129d41c42542d07b12213be3b127bb | python 3.13.18 | numpy 2.5.3 | scipy 1.17.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh 5.0.0, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve 6.2.2608, PanelAero 2025.8, ykn 0.0.1.dev0, cadquery-ocp-novtk 8.0.1.2.0 | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: ykn-0.0.1.dev0, platformdirs-4.16.0, timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 6 items
+
+tests/toporlogy/test_makeable.py::test_mk1_planted_faults MK1 faults ['deep_hole', 'long_tool', 'no_drill', 'sharp_inner_corner', 'small_radius', 'thin_wall'] blocks without one 10
+PASSED
+tests/toporlogy/test_makeable.py::test_mk2_mk3_what_hangs_over MK2 ball (0.02633637677377676, 0.04853949409766911)
+PASSED
+tests/toporlogy/test_makeable.py::test_mk4_sizes_that_there_are MK4 {'findings': [], 'mass': 8.888128455339287e-05, 'used': 0.8230455293065588, 'values': {'at': 42.13306721767427, 'bore': 7.0, 'hole': 4.7, 'length': 110.0, 'thickness': 8.0, 'width': 40.0}} optimum 7.486223181455975e-05 1.1872646914075382
+PASSED
+tests/toporlogy/test_makeable.py::test_mk5_the_nominal_one_breaks_often XFAIL
+tests/toporlogy/test_makeable.py::test_mk5_the_robust_one_stays_good MK5 broken 0.125 0.0 largest 1.0188758000530174 0.9683361802552917 margin 0.058416308113020135 {'mean': 0.9867615701974874, 'shares': {'at': 0.0003549802635814362, 'hole': 0.058283600523756994, 'thickness': 0.8834838092459878, 'width': 0.05787760996667379}, 'spread': 0.015643958832994635} mass 1.024050186123408
+PASSED
+tests/toporlogy/test_makeable.py::test_mk_next_sizes PASSED
+
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      3 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_makeable.py::test_mk5_the_nominal_one_breaks_often - GP_G12c MK5: 6 of 48 parts of the nominal optimum break the limit, at least 20 % were expected
+========================= 5 passed, 1 xfailed in 3.26s =========================

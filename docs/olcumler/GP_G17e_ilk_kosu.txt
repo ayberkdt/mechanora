@@ -1,0 +1,43 @@
+.F.
+=================================== FAILURES ===================================
+____________________________ test_what_is_no_stack _____________________________
+
+    @cad_test
+    def test_what_is_no_stack() -> None:
+        """SK2"""
+        from toporlogy.cad.kernel import occ
+        from toporlogy.cad.model import cad_part
+        a, b = plate(2.0, "a"), plate(3.0, "b")
+        small = plate(2.0, "small", 50.0)
+        assert len(stacks(together({"a": a, "b": b}, [("1", "a", (0, 0, 0)), ("2", "b", (0, 0, 2))]))) == 1
+        assert not stacks(together({"a": a, "small": small}, [("1", "a", (0, 0, 0)), ("2", "small", (0, 0, 2))]))
+        assert not stacks(together({"a": a, "b": b}, [("1", "a", (0, 0, 0)), ("2", "b", (0, 0, 2.01))]))
+        assert not stacks(together({"a": a, "b": b}, [("1", "a", (0, 0, 0)), ("2", "b", (4, 0, 2))]))
+        under = cad_part(box(occ(), 60, 2, 40), "under")
+        for far, n in ((3.0, 1), (5.0, 0)):                                                                              # a plate, a wedge
+            upper = cad_part(prism(occ(), [(0, 0), (60, 0), (60, far), (0, 3)], 40.0), "upper")
+            assert len(stacks(together({"under": under, "upper": upper}, [("1", "under", (0, 0, 0)), ("2", "upper", (0, 2, 0))]))) == n
+        side = plate(3.0, "side", 30.0)
+        got = stacks(together({"a": a, "b": b, "side": side}, [("1", "a", (0, 0, 0)), ("2", "b", (0, 0, 2)), ("3", "a", (0, 0, 5)), ("4", "side", (60, 0, 2))]))
+>       assert [len(s.parts) for s in got] == [3]
+E       assert [3, 2] == [3]
+E         
+E         Left contains one more item: 2
+E         Use -v to get more diff
+
+tests/toporlogy/test_stack_candidates.py:69: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        2 passed, 1 FAILED
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_stack_candidates.py::test_what_is_no_stack - asse...
+1 failed, 2 passed in 2.31s

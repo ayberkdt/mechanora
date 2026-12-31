@@ -1,0 +1,239 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venvfull/bin/python
+hypothesis profile 'default'
+toporlogy git 608cd9d25b094e6ee9ba29da7ab60728c2cc0d0b | python 3.13.18 | numpy 2.5.3 | scipy 1.17.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh 5.0.0, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve 6.2.2608, PanelAero -, ykn 0.0.1.dev0, cadquery-ocp-novtk 8.0.1.2.0 | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: ykn-0.0.1.dev0, platformdirs-4.16.0, timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 18 items
+
+tests/toporlogy/test_exchange_fields.py::test_fl1_vtk_reads_the_same_numbers[xdmf with h5] PASSED [  5%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_vtk_reads_the_same_numbers[xdmf alone] PASSED [ 11%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_vtk_reads_the_same_numbers[pvd] PASSED [ 16%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[hdf] FAILED [ 22%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[xml] FAILED [ 27%]
+tests/toporlogy/test_exchange_fields.py::test_fl2_the_order_of_nodes_is_that_of_vtk[a.xdmf] PASSED [ 33%]
+tests/toporlogy/test_exchange_fields.py::test_fl2_the_order_of_nodes_is_that_of_vtk[a.vtu] PASSED [ 38%]
+tests/toporlogy/test_exchange_fields.py::test_fl3_a_solved_model FAILED  [ 44%]
+tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[T4] PASSED [ 50%]
+tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[T10] PASSED [ 55%]
+tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[W6] PASSED [ 61%]
+tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[W15] PASSED [ 66%]
+tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[H8] PASSED [ 72%]
+tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[H20] PASSED [ 77%]
+tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[P5] PASSED [ 83%]
+tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[P13] PASSED [ 88%]
+tests/toporlogy/test_exchange_fields.py::test_fl5_what_is_refused PASSED [ 94%]
+tests/toporlogy/test_exchange_fields.py::test_fl4_every_kind_that_has_a_name PASSED [100%]
+
+=================================== FAILURES ===================================
+_____________________ test_fl1_meshio_reads_one_step[hdf] ______________________
+
+data = 'hdf'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3043/test_fl1_meshio_reads_one_step0')
+
+    @pytest.mark.parametrize("data", ["hdf", "xml"])
+    def test_fl1_meshio_reads_one_step(data, tmp_path):
+        meshio = pytest.importorskip("meshio")
+        pytest.importorskip("h5py")
+        f = series(1)
+        write_fields(tmp_path / "a.xdmf", f, data)
+>       m = meshio.read(tmp_path / "a.xdmf")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_fields.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../venvfull/lib/python3.13/site-packages/meshio/_helpers.py:71: in read
+    return _read_file(Path(filename), file_format)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-3043/test_fl1_meshio_reads_one_step0/a.xdmf')
+file_format = 'xdmf'
+
+    def _read_file(path: Path, file_format: str | None):
+        if not path.exists():
+            raise ReadError(f"File {path} not found.")
+    
+        if file_format:
+            possible_file_formats = [file_format]
+        else:
+            # deduce possible file formats from extension
+            possible_file_formats = _filetypes_from_path(path)
+    
+        for file_format in possible_file_formats:
+            if file_format not in reader_map:
+                raise ReadError(f"Unknown file format '{file_format}' of '{path}'.")
+    
+            try:
+                return reader_map[file_format](str(path))
+            except ReadError as e:
+                print(e)
+    
+        if len(possible_file_formats) == 1:
+            msg = f"Couldn't read file {path} as {possible_file_formats[0]}"
+        else:
+            lst = ", ".join(possible_file_formats)
+            msg = f"Couldn't read file {path} as either of {lst}"
+    
+        error(msg)
+>       sys.exit(1)
+E       SystemExit: 1
+
+../venvfull/lib/python3.13/site-packages/meshio/_helpers.py:114: SystemExit
+----------------------------- Captured stdout call -----------------------------
+Unknown section 'Time'.
+----------------------------- Captured stderr call -----------------------------
+Error: Couldn't read file 
+/tmp/pytest-of-root/pytest-3043/test_fl1_meshio_reads_one_step0/a.xdmf as xdmf
+_____________________ test_fl1_meshio_reads_one_step[xml] ______________________
+
+data = 'xml'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3043/test_fl1_meshio_reads_one_step1')
+
+    @pytest.mark.parametrize("data", ["hdf", "xml"])
+    def test_fl1_meshio_reads_one_step(data, tmp_path):
+        meshio = pytest.importorskip("meshio")
+        pytest.importorskip("h5py")
+        f = series(1)
+        write_fields(tmp_path / "a.xdmf", f, data)
+>       m = meshio.read(tmp_path / "a.xdmf")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_fields.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../venvfull/lib/python3.13/site-packages/meshio/_helpers.py:71: in read
+    return _read_file(Path(filename), file_format)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-3043/test_fl1_meshio_reads_one_step1/a.xdmf')
+file_format = 'xdmf'
+
+    def _read_file(path: Path, file_format: str | None):
+        if not path.exists():
+            raise ReadError(f"File {path} not found.")
+    
+        if file_format:
+            possible_file_formats = [file_format]
+        else:
+            # deduce possible file formats from extension
+            possible_file_formats = _filetypes_from_path(path)
+    
+        for file_format in possible_file_formats:
+            if file_format not in reader_map:
+                raise ReadError(f"Unknown file format '{file_format}' of '{path}'.")
+    
+            try:
+                return reader_map[file_format](str(path))
+            except ReadError as e:
+                print(e)
+    
+        if len(possible_file_formats) == 1:
+            msg = f"Couldn't read file {path} as {possible_file_formats[0]}"
+        else:
+            lst = ", ".join(possible_file_formats)
+            msg = f"Couldn't read file {path} as either of {lst}"
+    
+        error(msg)
+>       sys.exit(1)
+E       SystemExit: 1
+
+../venvfull/lib/python3.13/site-packages/meshio/_helpers.py:114: SystemExit
+----------------------------- Captured stdout call -----------------------------
+Unknown section 'Time'.
+----------------------------- Captured stderr call -----------------------------
+Error: Couldn't read file 
+/tmp/pytest-of-root/pytest-3043/test_fl1_meshio_reads_one_step1/a.xdmf as xdmf
+___________________________ test_fl3_a_solved_model ____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3043/test_fl3_a_solved_model0')
+
+    def test_fl3_a_solved_model(tmp_path):
+        from vtkmodules.util.numpy_support import vtk_to_numpy
+        h5py = pytest.importorskip("h5py")
+        m = mixed_model()
+        a, b = answer(m, step=0), answer(m, step=1)
+        f = fields_of(m, a, b)
+        assert [s.name for s in f.steps][0] == "bent" and len(f.steps) == 6 and "Hz" in f.steps[1].name
+        write_fields(tmp_path / "a.xdmf", f)
+        grids = _grids(tmp_path / "a.xdmf", [s.time for s in f.steps])
+        u = vtk_to_numpy(grids[0].GetPointData().GetArray("displacement"))
+        assert (u == a.shape.at(m.nodes.ids)[:, :3]).all()
+        s = vtk_to_numpy(grids[0].GetCellData().GetArray("stress")).reshape(-1, 3, 3)
+        e = vtk_to_numpy(grids[0].GetCellData().GetArray("element"))
+        for row, k in zip(s, e.tolist(), strict=True):
+            if k in a.stress:
+                xx, yy, zz, yz, xz, xy = a.stress[k]
+                assert (row == [[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]]).all()
+            else:
+                assert np.isnan(row).all()
+        assert np.isnan(s).any() and np.isfinite(s).any()
+        for i in range(5):
+            shape = vtk_to_numpy(grids[1 + i].GetPointData().GetArray("displacement"))
+            assert (shape == b.modes[i].at(m.nodes.ids)[:, :3]).all()
+        only = fields_of(m, b)
+        assert [s.time for s in only.steps] == b.frequencies.tolist()
+        with h5py.File(tmp_path / "a.h5") as h:
+>           d = h["steps/00000/point/displacement"]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_exchange_fields.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../venvfull/lib/python3.13/site-packages/h5py/_hl/group.py:407: in __getitem__
+    return self._get(name)
+           ^^^^^^^^^^^^^^^
+h5py/_objects.pyx:54: in h5py._objects.with_phil.wrapper
+    ???
+h5py/_objects.pyx:55: in h5py._objects.with_phil.wrapper
+    ???
+../venvfull/lib/python3.13/site-packages/h5py/_hl/group.py:421: in _get
+    oid = h5o.open(self.id, self._e(name), lapl=lapl)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+h5py/_objects.pyx:54: in h5py._objects.with_phil.wrapper
+    ???
+h5py/_objects.pyx:55: in h5py._objects.with_phil.wrapper
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'Unable to synchronously open object (component not found)'
+
+h5py/h5o.pyx:255: KeyError
+==================================== PASSES ====================================
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      NOT VERIFIED  no test of this backend was selected
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_vtk_reads_the_same_numbers[xdmf with h5]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_vtk_reads_the_same_numbers[xdmf alone]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_vtk_reads_the_same_numbers[pvd]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl2_the_order_of_nodes_is_that_of_vtk[a.xdmf]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl2_the_order_of_nodes_is_that_of_vtk[a.vtu]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[T4]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[T10]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[W6]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[W15]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[H8]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[H20]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[P5]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[P13]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl5_what_is_refused
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl4_every_kind_that_has_a_name
+FAILED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[hdf]
+FAILED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[xml]
+FAILED tests/toporlogy/test_exchange_fields.py::test_fl3_a_solved_model - Key...
+========================= 3 failed, 15 passed in 1.35s =========================

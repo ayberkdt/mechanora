@@ -8,6 +8,7 @@
 !/science/
 !/docs/
 !/examples/
+!/freecad/
 !/research/
 !/src/
 !/tests/
@@ -31,6 +32,7 @@
 !/docs/advanced_mechanics_materials_research/
 !/docs/structural_dynamics/
 !/docs/foundation_plan/
+!/docs/geometry_program/
 !/docs/vv_*
 !/docs/varsayimlar.md
 !/docs/kaynakca.*
@@ -43,5 +45,6 @@ runs/
 *.pkl
 *.npy
 *.npz
+!/tests/toporlogy/data/designs.npz
 .science/
 .ykn/

@@ -1,0 +1,159 @@
+.FFFFFF.                                                                 [100%]
+=================================== FAILURES ===================================
+_______________ TestAgainstResolvedModels.test_wd2_the_estimate ________________
+
+self = <tests.toporlogy.test_workflow_details.TestAgainstResolvedModels object at 0x7f337b2a5e50>
+
+    def test_wd2_the_estimate(self) -> None:
+>       rows = of_pairs()
+               ^^^^^^^^^^
+
+tests/toporlogy/test_workflow_details.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def of_pairs() -> list[tuple[str, int, str, float, float, float, float, float]]:
+        """(part, feature, goal, second estimate, doubt, truth, noise, value) of the 28 pairs."""
+        out = []
+        for name in PARTS:
+            for w in estimated(name)[-1]:
+>               assert w.why_not is None, w
+E               AssertionError: DetailWorth(feature=0, kind='through hole', changes={}, values={'tip': -0.15031741645673072, 'f1': 635.1064468113207, ..., at=None, elsewhere=29.457225925886725, cells=0, why_not='a load or a support lies in the block around it', firsts={})
+E               assert 'a load or a support lies in the block around it' is None
+E                +  where 'a load or a support lies in the block around it' = DetailWorth(feature=0, kind='through hole', changes={}, values={'tip': -0.15031741645673072, 'f1': 635.1064468113207, ..., at=None, elsewhere=29.457225925886725, cells=0, why_not='a load or a support lies in the block around it', firsts={}).why_not
+
+tests/toporlogy/test_workflow_details.py:82: AssertionError
+_________________ TestAgainstResolvedModels.test_wd3_the_doubt _________________
+
+self = <tests.toporlogy.test_workflow_details.TestAgainstResolvedModels object at 0x7f337b2a5950>
+
+    def test_wd3_the_doubt(self) -> None:
+>       rows = of_pairs()
+               ^^^^^^^^^^
+
+tests/toporlogy/test_workflow_details.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def of_pairs() -> list[tuple[str, int, str, float, float, float, float, float]]:
+        """(part, feature, goal, second estimate, doubt, truth, noise, value) of the 28 pairs."""
+        out = []
+        for name in PARTS:
+            for w in estimated(name)[-1]:
+>               assert w.why_not is None, w
+E               AssertionError: DetailWorth(feature=0, kind='through hole', changes={}, values={'tip': -0.15031741645673072, 'f1': 635.1064468113207, ..., at=None, elsewhere=29.457225925886725, cells=0, why_not='a load or a support lies in the block around it', firsts={})
+E               assert 'a load or a support lies in the block around it' is None
+E                +  where 'a load or a support lies in the block around it' = DetailWorth(feature=0, kind='through hole', changes={}, values={'tip': -0.15031741645673072, 'f1': 635.1064468113207, ..., at=None, elsewhere=29.457225925886725, cells=0, why_not='a load or a support lies in the block around it', firsts={}).why_not
+
+tests/toporlogy/test_workflow_details.py:82: AssertionError
+_____ TestAgainstResolvedModels.test_wd4_wd5_stress_and_life_at_the_detail _____
+
+self = <tests.toporlogy.test_workflow_details.TestAgainstResolvedModels object at 0x7f337b1e96e0>
+
+    def test_wd4_wd5_stress_and_life_at_the_detail(self) -> None:
+        for name in PARTS:
+            for w in estimated(name)[-1]:
+                fine = resolved()[name]["models"][str(w.feature)][1][f"stress {w.feature}"]
+                a, b = (basquin_life(s, 900.0, -0.1).cycles[0] for s in (w.stress, fine))
+                print(f"{name:8s} {w.feature} stress {w.stress:.2f} resolved {fine:.2f} ({w.stress / fine - 1:+.1%}) "
+                      f"life {a / b:.2f}")
+>               assert w.stress == pytest.approx(fine, rel=0.08)
+E               assert 28.191129809103856 == 33.3923410628674 ± 2.67139
+E                 
+E                 comparison failed
+E                 Obtained: 28.191129809103856
+E                 Expected: 33.3923410628674 ± 2.67139
+
+tests/toporlogy/test_workflow_details.py:115: AssertionError
+----------------------------- Captured stdout call -----------------------------
+angle    2 stress 28.19 resolved 33.39 (-15.6%) life 5.44
+___________ TestAgainstResolvedModels.test_wd6_two_details_together ____________
+
+self = <tests.toporlogy.test_workflow_details.TestAgainstResolvedModels object at 0x7f337b1e95b0>
+
+    def test_wd6_two_details_together(self) -> None:
+        for name in ("angle", "channel", "plate"):
+            for g in GOALS:
+                t, noise, v = truth(name, "all", g)
+>               e = sum(w.changes[g] for w in estimated(name)[-1])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_workflow_details.py:122: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x7f335c145ff0>
+
+>   e = sum(w.changes[g] for w in estimated(name)[-1])
+            ^^^^^^^^^^^^
+E   KeyError: 'tip'
+
+tests/toporlogy/test_workflow_details.py:122: KeyError
+_ TestAgainstResolvedModels.test_wd7_the_criterion_decides_as_resolved_models_would _
+
+self = <tests.toporlogy.test_workflow_details.TestAgainstResolvedModels object at 0x7f337b018710>
+
+    def test_wd7_the_criterion_decides_as_resolved_models_would(self) -> None:
+        asked = 0
+        for name in PARTS:
+            for w in estimated(name)[-1]:
+                stress = resolved()[name]["models"][str(w.feature)][1][f"stress {w.feature}"]
+                share = max(abs(truth(name, str(w.feature), g)[0] / truth(name, str(w.feature), g)[2]) for g in GOALS)
+                for change, top in ((0.002, 1e9), (0.01, 60.0), (0.05, 30.0)):
+                    if min(abs(share / change - 1.0), abs(stress / top - 1.0)) < 0.15:
+                        continue
+                    asked += 1
+>                   assert w.small(change, top) == (share < change and stress < top), (name, w, change, top)
+E                   AssertionError: ('angle', DetailWorth(feature=0, kind='through hole', changes={}, values={'tip': -0.15031741645673072, 'f1': 635.10644...sewhere=29.457225925886725, cells=0, why_not='a load or a support lies in the block around it', firsts={}), 0.05, 30.0)
+E                   assert False == ((0.00889203286651173 < 0.05 and 24.083414206248115 < 30.0))
+E                    +  where False = small(0.05, 30.0)
+E                    +    where small = DetailWorth(feature=0, kind='through hole', changes={}, values={'tip': -0.15031741645673072, 'f1': 635.1064468113207, ..., at=None, elsewhere=29.457225925886725, cells=0, why_not='a load or a support lies in the block around it', firsts={}).small
+
+tests/toporlogy/test_workflow_details.py:136: AssertionError
+____________ TestAgainstResolvedModels.test_wd8_the_budget_adds_up _____________
+
+self = <tests.toporlogy.test_workflow_details.TestAgainstResolvedModels object at 0x7f337b2b1d00>
+
+    def test_wd8_the_budget_adds_up(self) -> None:
+        from toporlogy.workflow.details import detail_budget, worth
+        from toporlogy.workflow.meshing import mesh_part
+        case, found, bare, *_ = estimated("angle")
+        m = model_of(mesh_part(bare.part, 9.0).mesh, case.along)
+        s, goals, value = answers(m, case.along)
+        b = detail_budget(s, goals[0], worth(found, bare, s, goals[:1], case="load"))
+        size = {q.source: q.size for q in b.shares}
+        models = resolved()["angle"]["models"]
+        lost, noise, _ = truth("angle", "all", "tip")
+        mesh = value["tip"] - models["bare"][1]["tip"]
+        whole = value["tip"] - models["all"][1]["tip"]
+>       print(f"cells {m.mesh.n_cells} geometry {size['geometry']:.3e} ({abs(lost):.3e}) discretization "
+                                                ^^^^^^^^^^^^^^^^^^^^^^
+              f"{size['discretization']:.3e} ({abs(mesh):.3e}) algebraic {size['algebraic']:.1e} total {b.total:.3e} "
+              f"({abs(whole):.3e})")
+E       TypeError: unsupported format string passed to NoneType.__format__
+
+tests/toporlogy/test_workflow_details.py:158: TypeError
+==================================== PASSES ====================================
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     FAILED        1 passed, 6 FAILED
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        1 passed, 6 FAILED
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_workflow_details.py::test_wd1_the_two_estimates_and_the_truth_for_the_work_of_the_loads
+PASSED tests/toporlogy/test_workflow_details.py::test_wd9_no_estimate_where_there_is_none
+FAILED tests/toporlogy/test_workflow_details.py::TestAgainstResolvedModels::test_wd2_the_estimate
+FAILED tests/toporlogy/test_workflow_details.py::TestAgainstResolvedModels::test_wd3_the_doubt
+FAILED tests/toporlogy/test_workflow_details.py::TestAgainstResolvedModels::test_wd4_wd5_stress_and_life_at_the_detail
+FAILED tests/toporlogy/test_workflow_details.py::TestAgainstResolvedModels::test_wd6_two_details_together
+FAILED tests/toporlogy/test_workflow_details.py::TestAgainstResolvedModels::test_wd7_the_criterion_decides_as_resolved_models_would
+FAILED tests/toporlogy/test_workflow_details.py::TestAgainstResolvedModels::test_wd8_the_budget_adds_up
+6 failed, 2 passed in 20.85s
+
+real	0m23.989s
+user	0m33.077s
+sys	0m1.372s

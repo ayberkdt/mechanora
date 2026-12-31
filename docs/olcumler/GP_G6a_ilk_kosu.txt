@@ -1,0 +1,351 @@
+..F.....F.F.F.F...F.F.                                                   [100%]
+=================================== FAILURES ===================================
+______________________ test_sc1_sc2_closed_forms[ellipse] ______________________
+
+name = 'ellipse'
+
+    @pytest.mark.parametrize("name", list(drawn()))
+    def test_sc1_sc2_closed_forms(name: str) -> None:
+        o, want = drawn()[name]
+        c = section_of(o, 4e-4)
+        s = c.section
+        got = {"J": s.J, "ky": s.ky, "kz": s.kz, "ys": s.shear_centre[0], "zs": s.shear_centre[1], "Cw": c.Cw}
+        P = np.concatenate([[q.a for q in loop.sides] for loop in o.loops])
+        size = float(np.ptp(P, axis=0).max())
+        print(name, {k: f"{got[k]:.6g} ({got[k] / v - 1:+.1e})" if v else f"{got[k]:.2e}" for k, v in want.items()}, "bounds", [f"{b / s.J - 1:+.1e}" for b in c.torsion], "cells", c.mesh.n_cells)
+        for k, v in want.items():
+            scale = size if k in ("ys", "zs") else size ** 6 if k == "Cw" and v == 0.0 else abs(v)
+>           assert abs(got[k] - v) <= 1e-3 * scale, k
+E           AssertionError: Cw
+E           assert 32.59081763560425 <= (0.001 * 14018.866359979189)
+E            +  where 32.59081763560425 = abs((13986.275542343585 - 14018.866359979189))
+
+tests/toporlogy/test_cross_sections.py:82: AssertionError
+----------------------------- Captured stdout call -----------------------------
+ellipse {'J': '4014.9 (-9.6e-05)', 'Cw': '13986.3 (-2.3e-03)'} bounds ['-3.4e-05', '+3.4e-05'] cells 52
+______________________ test_sc1_sc2_closed_forms[hexagon] ______________________
+
+name = 'hexagon'
+
+    @pytest.mark.parametrize("name", list(drawn()))
+    def test_sc1_sc2_closed_forms(name: str) -> None:
+        o, want = drawn()[name]
+        c = section_of(o, 4e-4)
+        s = c.section
+        got = {"J": s.J, "ky": s.ky, "kz": s.kz, "ys": s.shear_centre[0], "zs": s.shear_centre[1], "Cw": c.Cw}
+        P = np.concatenate([[q.a for q in loop.sides] for loop in o.loops])
+        size = float(np.ptp(P, axis=0).max())
+        print(name, {k: f"{got[k]:.6g} ({got[k] / v - 1:+.1e})" if v else f"{got[k]:.2e}" for k, v in want.items()}, "bounds", [f"{b / s.J - 1:+.1e}" for b in c.torsion], "cells", c.mesh.n_cells)
+        for k, v in want.items():
+            scale = size if k in ("ys", "zs") else size ** 6 if k == "Cw" and v == 0.0 else abs(v)
+>           assert abs(got[k] - v) <= 1e-3 * scale, k
+E           AssertionError: J
+E           assert 56.05851600912138 <= (0.001 * 18464.0)
+E            +  where 56.05851600912138 = abs((18407.94148399088 - 18464.0))
+
+tests/toporlogy/test_cross_sections.py:82: AssertionError
+----------------------------- Captured stdout call -----------------------------
+hexagon {'J': '18407.9 (-3.0e-03)', 'ys': '-1.37e-15', 'zs': '-1.15e-05'} bounds ['-2.1e-04', '+2.1e-04'] cells 340
+_____________________ test_sc1_sc2_closed_forms[slit tube] _____________________
+
+name = 'slit tube'
+
+    @pytest.mark.parametrize("name", list(drawn()))
+    def test_sc1_sc2_closed_forms(name: str) -> None:
+        o, want = drawn()[name]
+        c = section_of(o, 4e-4)
+        s = c.section
+        got = {"J": s.J, "ky": s.ky, "kz": s.kz, "ys": s.shear_centre[0], "zs": s.shear_centre[1], "Cw": c.Cw}
+        P = np.concatenate([[q.a for q in loop.sides] for loop in o.loops])
+        size = float(np.ptp(P, axis=0).max())
+        print(name, {k: f"{got[k]:.6g} ({got[k] / v - 1:+.1e})" if v else f"{got[k]:.2e}" for k, v in want.items()}, "bounds", [f"{b / s.J - 1:+.1e}" for b in c.torsion], "cells", c.mesh.n_cells)
+        for k, v in want.items():
+            scale = size if k in ("ys", "zs") else size ** 6 if k == "Cw" and v == 0.0 else abs(v)
+>           assert abs(got[k] - v) <= 1e-3 * scale, k
+E           AssertionError: Cw
+E           assert 199.71398008221877 <= (0.001 * 162089.61011681415)
+E            +  where 199.71398008221877 = abs((161889.89613673193 - 162089.61011681415))
+
+tests/toporlogy/test_cross_sections.py:82: AssertionError
+----------------------------- Captured stdout call -----------------------------
+slit tube {'J': '0.167187 (-1.7e-04)', 'ys': '-19.998 (-1.0e-04)', 'zs': '-2.68e-12', 'Cw': '161890 (-1.2e-03)'} bounds ['-1.0e-04', '+1.0e-04'] cells 1728
+______________________________ test_sc4_stresses _______________________________
+
+    def test_sc4_stresses() -> None:
+        b, h = 6.0, 10.0
+        c = section_of(rect(b, h), 1e-4)
+        y, z = c.mesh.points.T
+        n = c.mesh.used_nodes()
+        s = c.stress([0, 100.0, 0, 0, 0, 0])
+        want = 1.5 * 100.0 / (b * h) * (1 - ((y - h / 2) / (h / 2)) ** 2)
+>       assert np.abs(s[n, 1] - want[n]).max() < 0.01 * 2.5 and np.abs(s[n, 2]).max() < 0.025
+E       AssertionError: assert (np.float64(3.53398796044322) < (0.01 * 2.5))
+E        +  where np.float64(3.53398796044322) = <built-in method max of numpy.ndarray object at 0x7f5131887e70>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f5131887e70> = array([2.11977624e-01, 1.46835690e+00, 2.23258067e+00, 2.72487594e+00,\n       3.05761836e+00, 3.28113101e+00, 3.424536...853e+00, 2.77648853e+00,\n       2.66526876e+00, 2.51976901e+00, 2.30058449e+00, 1.97093344e+00,\n       1.46256812e+00]).max
+E        +      where array([2.11977624e-01, 1.46835690e+00, 2.23258067e+00, 2.72487594e+00,\n       3.05761836e+00, 3.28113101e+00, 3.424536...853e+00, 2.77648853e+00,\n       2.66526876e+00, 2.51976901e+00, 2.30058449e+00, 1.97093344e+00,\n       1.46256812e+00]) = <ufunc 'absolute'>((array([ 2.11977624e-01,  2.05429440e+00,  3.32633067e+00,  4.24831344e+00,\n        4.93261836e+00,  5.42956851e+00,  5...1, -2.91146749e-01,\n       -2.88608981e-01, -3.39410502e-01, -4.01562012e-01, -4.44590655e-01,\n       -4.17583590e-01]) - array([0.        , 0.5859375 , 1.09375   , 1.5234375 , 1.875     ,\n       2.1484375 , 2.34375   , 2.4609375 , 2.5     ...8035851, 2.37665977,\n       2.48534178, 2.48534178, 2.37665977, 2.18035851, 1.89902247,\n       1.52634278, 1.04498453])))
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_cross_sections.py:118: AssertionError
+________________________________ test_sc6_axes _________________________________
+
+    @needs_cad
+    @pytest.mark.cad
+    def test_sc6_axes() -> None:
+        from OCP.BRepPrimAPI import BRepPrimAPI_MakeRevol
+        from OCP.gp import gp_Ax1, gp_Dir, gp_Pnt
+    
+        from toporlogy.cad.cross_sections import NoAxis, axis_of, end_caps
+        from toporlogy.cad.kernel import occ
+        from toporlogy.cad.model import cad_part
+        K = occ()
+        face = next(f for f in faces_of(K, prism(K, [(30, 0), (50, 0), (50, 3), (33, 3), (33, 17), (50, 17), (50, 20), (30, 20)], 1.0))
+                    if abs(cad_part(f, "f").faces[0].centre[2]) < 1e-9 and cad_part(f, "f").faces[0].area > 100)
+        ring = cad_part(BRepPrimAPI_MakeRevol(face, gp_Ax1(gp_Pnt(0, 0, 0), gp_Dir(0, 1, 0)), pi / 2).Shape(), "ring")
+        assert len(end_caps(ring)) >= 2
+        a = axis_of(ring, 7)
+        r = 30 + (20 * 20 * 10 - 17 * 14 * 11.5) / 162
+        assert a.length == pytest.approx(r * pi / 2, rel=1e-8) and np.hypot(a.points[:, 0], a.points[:, 2]) == pytest.approx(np.full(7, r), rel=1e-8)
+        assert a.points[:, 1] == pytest.approx(np.full(7, 10.0), rel=1e-8) and a.even < 1e-6
+        bar = cad_part(s_bar(K, 10.0, 14.0), "S")
+        a = axis_of(bar, 9)
+>       assert a.length == pytest.approx(2 * 120 * pi / 3, rel=1e-8)
+E       assert 251.33323185182857 == 251.32741228718342 ± 2.5e-06
+E         
+E         comparison failed
+E         Obtained: 251.33323185182857
+E         Expected: 251.32741228718342 ± 2.5e-06
+
+tests/toporlogy/test_cross_sections.py:265: AssertionError
+_______________________ test_sc7_beams_and_solids[Z bar] _______________________
+
+name = 'Z bar'
+
+    @needs_cad
+    @pytest.mark.cad
+    @pytest.mark.gmsh
+    @pytest.mark.slow
+    @pytest.mark.parametrize("name", ["hexagon with a bore", "S bar", "conical tube", "Z bar"])
+    def test_sc7_beams_and_solids(name: str) -> None:
+        from toporlogy.cad.kernel import occ
+        from toporlogy.cad.model import cad_part
+        from toporlogy.workflow.meshing import field_at, mesh_part
+        from toporlogy.workflow.slender import beam_of
+        K = occ()
+        steel = Elastic(E=210e3, nu=0.3, rho=7.85e-9)
+        if name == "hexagon with a bore":
+            c = [(2 / sqrt(3) * 12 * math.cos(k * pi / 3), 2 / sqrt(3) * 12 * math.sin(k * pi / 3)) for k in range(6)]
+            shape, h, members = cut(K, prism(K, c, 330.0), rod(K, 6.0, 400.0, (0, 0, -10))), 5.0, 4
+        elif name == "S bar":
+            shape, h, members = s_bar(K, 10.0, 14.0), 3.6, 24
+        elif name == "conical tube":
+            shape = cut(K, K.BRepPrimAPI_MakeCone(20.0, 12.0, 400.0).Shape(), K.BRepPrimAPI_MakeCone(16.0, 8.0, 400.0).Shape())
+            h, members = 5.0, 16
+        else:
+            shape, h, members = prism(K, [(0, 0), (40, 0), (40, 5), (5, 5), (5, 65), (-35, 65), (-35, 60), (0, 60)], 900.0), 9.0, 4
+        part = cad_part(shape, name)
+        b = beam_of(part, steel, members)
+        m = ElasticModel(mesh_part(part.named({b.axis.caps[0]: "root", b.axis.caps[1]: "tip"}), h).mesh, steel)
+        end, A = b.axis.points[-1], b.axis.cuts[-1].axes
+        at = end + np.array(b.sections[-1].section.shear_centre) @ A[1:]
+        m.fix("root").remote("load", "tip", at=at, rigid=False)
+        f = b.frame.fix(0)
+        for case, F, M in (("y", 100 * A[1], None), ("z", 100 * A[2], None), ("x", 1000 * A[0], None), ("twist", np.zeros(3), 1000 * A[0])):
+            m.load_remote("load", F, M, case=case)
+            f.force(b.end, F, np.cross(at - end, F) + (0 if M is None else M), case=case)
+        s, q = m.solve(), f.solve()
+        off = {}
+        for case, d in (("y", A[1]), ("z", A[2]), ("x", A[0])):
+            beam = q.displacement(case)[-1] + np.cross(q.rotation(case)[-1], at - end)
+            off[case] = float(beam @ d) / float(s.remote("load", case)[:3] @ d) - 1
+        if name != "Z bar":                                               # an open section whose warping is held at the root
+            way, turned, mean = b.axis.way, [], []
+            for k in (len(way) // 4, 3 * len(way) // 4):
+                mesh = b.sections[(k - 1) // 2].mesh
+                X = b.axis.points[k] + (mesh.points[mesh.used_nodes()] - b.sections[(k - 1) // 2].section.centroid) @ b.axis.cuts[k].axes[1:]
+                u = field_at(m.mesh, s.displacement("twist"), X)
+                ok = np.isfinite(u).all(axis=1)
+                r = X[ok] - X[ok].mean(axis=0)
+                R = np.zeros((ok.sum(), 3, 6))
+                R[:, :, :3] = np.eye(3)
+                for j in range(3):
+                    R[:, :, 3 + j] = np.cross(np.eye(3)[j], r)
+                w = np.linalg.lstsq(R.reshape(-1, 6), u[ok].ravel(), rcond=None)[0][3:]
+                turned.append(w)
+                mean.append(q.rotation("twist")[k // 2])
+            off["twist"] = float(np.linalg.norm(mean[1] - mean[0]) / np.linalg.norm(turned[1] - turned[0])) - 1
+        off |= {f"f{i + 1}": x / y - 1 for i, (x, y) in enumerate(zip(f.modes(2)[0], m.modes(2)[0], strict=True))}
+        print(name, "slenderness", round(b.axis.slenderness, 1), "cells", m.mesh.n_cells, {k: f"{v:+.2%}" for k, v in off.items()}, b.notes)
+>       assert max(abs(v) for v in off.values()) < 0.01, off
+E       AssertionError: {'y': 0.0018292854111048307, 'z': 0.00016853370264025003, 'x': 0.0011094985258119916, 'f1': np.float64(-0.00143428419080871), ...}
+E       assert np.float64(0.14323527400920832) < 0.01
+E        +  where np.float64(0.14323527400920832) = max(<generator object test_sc7_beams_and_solids.<locals>.<genexpr> at 0x7f510f927370>)
+
+tests/toporlogy/test_cross_sections.py:354: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Z bar slenderness 9.1 cells 11620 {'y': '+0.18%', 'z': '+0.02%', 'x': '+0.11%', 'f1': '-0.14%', 'f2': '-14.32%'} ('the part is 9.07 times as long as its section is large; below ten the ends count, where a beam does not know the stresses', 'the section is open and thin (torsion constant 0.0092 of the polar moment): where its warping is held it is stiffer in torsion over about 207')
+________________ test_sc9_a_drawing_has_no_direction_of_its_own ________________
+
+    def test_sc9_a_drawing_has_no_direction_of_its_own() -> None:
+        P = np.array([(0, 0), (40, 0), (40, 5), (5, 5), (5, 65), (-35, 65), (-35, 60), (0, 60)], float)
+        steel = Elastic(E=210e3, nu=0.3, rho=7.85e-9)
+        seen = []
+        for turn in (0.0, 0.7, 2.2):
+            R = np.array([[math.cos(turn), -math.sin(turn)], [math.sin(turn), math.cos(turn)]])
+>           c = section_of(Outline(polygon([(float(a), float(b)) for a, b in P @ R.T])), 5e-5)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_cross_sections.py:401: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/cross_section.py:224: in section_of
+    mesh = mesh_outline(outline, size, "T6", arc=30.0 if got is None else 15.0, layers=layers, most=2.0 * most)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/planar.py:260: in mesh_outline
+    s.X = np.vstack([s.X, _lattice(unit, s, h, top, triangles)])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+o = <toporlogy.core.drawing.Outline object at 0x7f51318e4d10>
+s = _State(X=array([[0.46666667, 0.        ],
+       [0.46818134, 0.        ],
+       [0.46969601, 0.        ],
+       ......=0.0)], apex=array([False, False, False, ..., False, False, False], shape=(4564,)), lo=array([-35.,   0.]), scale=75.0)
+h = <toporlogy.fem.mesh.planar.SizeField object at 0x7f5119768f50>
+top = 0.0015158243477344513, most = 120000.0
+
+    def _lattice(o: Outline, s: _State, h: SizeField, top: Any, most: float) -> np.ndarray:
+        """Points of a triangular lattice where the size field is (nearly) constant at its largest value."""
+        if callable(top):
+            return np.zeros((0, 2))
+        lo, hi = s.X.min(axis=0), s.X.max(axis=0)
+        d = float(top)
+        nx, ny = int((hi[0] - lo[0]) / d) + 2, int((hi[1] - lo[1]) / (d * np.sqrt(0.75))) + 2
+        if nx * ny > 40_000_000:
+            raise MeshingError(f"the size {d * s.scale:g} asks for about {nx * ny} points; the part is "
+                               f"{np.ptp(s.X) * s.scale:g} long")
+        j, i = np.meshgrid(np.arange(ny), np.arange(nx), indexing="ij")
+        pad = np.array([(hi[0] - lo[0]) - (nx - 2) * d, (hi[1] - lo[1]) - (ny - 2) * d * np.sqrt(0.75)]) / 2.0
+        P = lo + pad + np.stack([(i + 0.5 * (j % 2)) * d, j * d * np.sqrt(0.75)], axis=-1).reshape(-1, 2)
+        P = P[_labelled(o, P)]
+        if 2 * len(P) > most:
+>           raise TooManyCells(most, "larger cells help")
+E           toporlogy.fem.mesh.planar.TooManyCells: asks for more than 120000 cells; larger cells help
+
+src/toporlogy/fem/mesh/planar.py:435: TooManyCells
+==================================== PASSES ====================================
+______________________ test_sc1_sc2_closed_forms[circle] _______________________
+----------------------------- Captured stdout call -----------------------------
+circle {'J': '15706.4 (-1.0e-04)', 'ky': '0.857254 (+1.3e-04)', 'Cw': '2.60e-06'} bounds ['-1.4e-05', '+1.4e-05'] cells 56
+_______________________ test_sc1_sc2_closed_forms[tube] ________________________
+----------------------------- Captured stdout call -----------------------------
+tube {'J': '13672.1 (-5.1e-06)', 'ky': '0.550946 (+2.2e-04)', 'ys': '3 (+0.0e+00)', 'zs': '1 (+4.4e-16)'} bounds ['-3.5e-06', '+3.5e-06'] cells 92
+______________________ test_sc1_sc2_closed_forms[square] _______________________
+----------------------------- Captured stdout call -----------------------------
+square {'J': '1405.75 (-1.1e-05)', 'ky': '0.833345 (+1.4e-05)', 'kz': '0.833343 (+1.1e-05)'} bounds ['-1.2e-04', '+1.2e-04'] cells 208
+___________________ test_sc1_sc2_closed_forms[rectangle 1:2] ___________________
+----------------------------- Captured stdout call -----------------------------
+rectangle 1:2 {'J': '285.849 (-1.0e-05)', 'ky': '0.833336 (+3.0e-06)'} bounds ['-1.1e-04', '+1.1e-04'] cells 234
+___________________ test_sc1_sc2_closed_forms[rectangle 1:5] ___________________
+----------------------------- Captured stdout call -----------------------------
+rectangle 1:5 {'J': '23.3045 (-3.5e-05)', 'ky': '0.833334 (+4.5e-07)'} bounds ['-3.1e-04', '+3.1e-04'] cells 178
+_______________ test_sc1_sc2_closed_forms[equilateral triangle] ________________
+----------------------------- Captured stdout call -----------------------------
+equilateral triangle {'J': '216.502 (-1.9e-05)', 'ys': '5 (-2.2e-16)', 'zs': '2.88679 (+1.2e-05)'} bounds ['-1.3e-04', '+1.3e-04'] cells 84
+__________________ test_sc1_sc2_closed_forms[right triangle] ___________________
+----------------------------- Captured stdout call -----------------------------
+right triangle {'J': '260.894 (-9.1e-06)'} bounds ['-1.7e-04', '+1.7e-04'] cells 210
+____________________ test_sc1_sc2_closed_forms[half circle] ____________________
+----------------------------- Captured stdout call -----------------------------
+half circle {'J': '2975.3 (-9.1e-05)', 'zs': '5.09306 (+2.0e-05)', 'ys': '-3.33e-15'} bounds ['-2.3e-04', '+2.3e-04'] cells 72
+___________________ test_sc3_six_sections_by_another_program ___________________
+----------------------------- Captured stdout call -----------------------------
+angle             A            864 other          864 +4.4e-16, its finer mesh changed -5.6e-16
+angle             Iz        262602 other       262602 +3.8e-15, its finer mesh changed +2.2e-15
+angle             Iy        722682 other       722682 +8.9e-16, its finer mesh changed -4.2e-15
+angle             J        10189.6 other      10195.1 -5.4e-04, its finer mesh changed -1.2e-03
+angle             Cw   4.98879e+06 other  4.98851e+06 +5.6e-05, its finer mesh changed +6.2e-05
+angle             ky      0.323229 other     0.323352 -3.8e-04, its finer mesh changed -6.1e-04
+angle             kz      0.531004 other     0.531069 -1.2e-04, its finer mesh changed -1.9e-04
+channel           A           1216 other         1216 -1.4e-15, its finer mesh changed +1.8e-15
+channel           Iz        291148 other       291148 +7.1e-15, its finer mesh changed +1.8e-15
+channel           Iy   1.83446e+06 other  1.83446e+06 -2.6e-14, its finer mesh changed +1.9e-14
+channel           J        17173.8 other      17185.3 -6.7e-04, its finer mesh changed -1.1e-03
+channel           Cw   4.45826e+08 other  4.45781e+08 +1.0e-04, its finer mesh changed +1.4e-04
+channel           ky      0.350915 other     0.351116 -5.7e-04, its finer mesh changed -8.0e-04
+channel           kz      0.401875 other     0.402003 -3.2e-04, its finer mesh changed -4.5e-04
+I section         A           1304 other         1304 +0.0e+00, its finer mesh changed -8.9e-16
+I section         Iz        188179 other       188179 -1.2e-15, its finer mesh changed -8.9e-16
+I section         Iy   1.95188e+06 other  1.95188e+06 +1.2e-14, its finer mesh changed -3.3e-15
+I section         J          22643 other      22678.5 -1.6e-03, its finer mesh changed -2.6e-03
+I section         Cw   2.78247e+08 other  2.78177e+08 +2.5e-04, its finer mesh changed +4.2e-04
+I section         ky      0.473579 other     0.473886 -6.5e-04, its finer mesh changed -9.5e-04
+I section         kz      0.419155 other     0.419336 -4.3e-04, its finer mesh changed -6.9e-04
+Z section         A            675 other          675 -5.6e-16, its finer mesh changed +6.7e-16
+Z section         Iz        176406 other       176406 +4.9e-15, its finer mesh changed -1.1e-16
+Z section         Iy        430156 other       430156 -3.2e-15, its finer mesh changed +6.0e-15
+Z section         J        5584.26 other      5590.55 -1.1e-03, its finer mesh changed -2.0e-03
+Z section         Cw   9.24323e+07 other  9.24073e+07 +2.7e-04, its finer mesh changed +3.9e-04
+Z section         ky      0.483865 other     0.484111 -5.1e-04, its finer mesh changed -7.4e-04
+Z section         kz      0.422525 other     0.422642 -2.8e-04, its finer mesh changed -4.1e-04
+box of two cells  A           1248 other         1248 -1.2e-15, its finer mesh changed +6.7e-16
+box of two cells  Iz    1.3826e+06 other   1.3826e+06 -2.2e-16, its finer mesh changed -4.0e-15
+box of two cells  Iy        298496 other       298496 -4.7e-15, its finer mesh changed +8.7e-15
+box of two cells  J         777953 other       778494 -7.0e-04, its finer mesh changed -1.2e-03
+box of two cells  Cw   8.14679e+07 other  8.15026e+07 -4.3e-04, its finer mesh changed -1.3e-03
+box of two cells  ky      0.583599 other      0.58397 -6.3e-04, its finer mesh changed -1.4e-03
+box of two cells  kz      0.312318 other     0.312652 -1.1e-03, its finer mesh changed -2.1e-03
+D tube            A        251.625 other      251.625 -1.1e-16, its finer mesh changed -2.2e-16
+D tube            Iz       25456.4 other      25456.4 -6.7e-16, its finer mesh changed +2.7e-15
+D tube            Iy       12827.4 other      12827.4 -8.3e-15, its finer mesh changed +5.1e-15
+D tube            J        28126.9 other      28162.8 -1.3e-03, its finer mesh changed -1.9e-03
+D tube            Cw       58198.6 other      58609.1 -7.0e-03, its finer mesh changed -1.1e-02
+D tube            ky       0.59078 other     0.591383 -1.0e-03, its finer mesh changed -1.7e-03
+D tube            kz      0.319293 other      0.32002 -2.3e-03, its finer mesh changed -3.7e-03
+________________ test_sc7_beams_and_solids[hexagon with a bore] ________________
+----------------------------- Captured stdout call -----------------------------
+hexagon with a bore slenderness 9.0 cells 13871 {'y': '+0.51%', 'z': '+0.51%', 'x': '+0.19%', 'twist': '+0.36%', 'f1': '-0.33%', 'f2': '-0.33%'} ('the part is 9 times as long as its section is large; below ten the ends count, where a beam does not know the stresses',)
+_______________________ test_sc7_beams_and_solids[S bar] _______________________
+----------------------------- Captured stdout call -----------------------------
+S bar slenderness 14.6 cells 4364 {'y': '+0.28%', 'z': '+0.68%', 'x': '+0.38%', 'twist': '+0.49%', 'f1': '-0.40%', 'f2': '-0.16%'} ('the axis has a radius of 70.11, 4.07 times the size of the section; the stresses are not those of a straight beam',)
+___________________ test_sc7_beams_and_solids[conical tube] ____________________
+----------------------------- Captured stdout call -----------------------------
+conical tube slenderness 7.1 cells 10315 {'y': '-0.16%', 'z': '-0.16%', 'x': '+0.05%', 'twist': '-0.10%', 'f1': '+0.13%', 'f2': '+0.13%'} ('the part is 7.07 times as long as its section is large; below ten the ends count, where a beam does not know the stresses',)
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     FAILED        3 passed, 1 FAILED
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        5 passed, 2 FAILED
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[circle]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[tube]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[square]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[rectangle 1:2]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[rectangle 1:5]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[equilateral triangle]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[right triangle]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[half circle]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc3_six_sections_by_another_program
+PASSED tests/toporlogy/test_cross_sections.py::test_sc5_planes_through_solids
+PASSED tests/toporlogy/test_cross_sections.py::test_sc7_beams_and_solids[hexagon with a bore]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc7_beams_and_solids[S bar]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc7_beams_and_solids[conical tube]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc8_struts
+PASSED tests/toporlogy/test_cross_sections.py::test_sc10_what_is_no_section
+FAILED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[ellipse]
+FAILED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[hexagon]
+FAILED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[slit tube]
+FAILED tests/toporlogy/test_cross_sections.py::test_sc4_stresses - AssertionE...
+FAILED tests/toporlogy/test_cross_sections.py::test_sc6_axes - assert 251.333...
+FAILED tests/toporlogy/test_cross_sections.py::test_sc7_beams_and_solids[Z bar]
+FAILED tests/toporlogy/test_cross_sections.py::test_sc9_a_drawing_has_no_direction_of_its_own
+7 failed, 15 passed in 60.46s (0:01:00)
+
+real	1m5.275s
+user	1m25.835s
+sys	0m2.803s

@@ -17,10 +17,13 @@ plot = ["matplotlib>=3.8"]
 post = ["pyvista>=0.43", "vtk>=9.2", "numba>=0.59"]   # numba: post/sdf.py, post/checks.py (module-level import)
 fast = ["pypardiso>=0.4"]
 mesh = ["gmsh>=4.11"]
-# independent codes: constitutive laws (test_neml_crosscheck.py), laminated shells (test_shell_crosscheck.py), counts of
-# load cycles (test_part_life.py), vortices and doublets on wings (test_lifting_surface.py)
+cad = ["cadquery-ocp-novtk>=7.8,<9"]     # exact geometry (toporlogy.cad); tested with 8.0.1
+exchange = ["h5py>=3.10"]                 # .xdmf with .h5 (toporlogy.exchange.fields)
+# independent codes: files (test_exchange_fields.py, test_exchange_bdf.py), constitutive laws (test_neml_crosscheck.py),
+# laminated shells (test_shell_crosscheck.py), counts of load cycles (test_part_life.py), vortices and doublets on wings
+# (test_lifting_surface.py)
 oracle = ["neml==1.5.4; python_version < '3.12'", "pyfe3d==0.12.3", "rainflow==3.3.0", "fatpack==1.3.0",
-          "PanelAero==2025.8"]
+          "PanelAero==2025.8", "meshio>=5.3", "pyNastran==1.4.1"]
 # NGSolve repeats the reference values of the NAFEMS benchmarks (test_fe_benchmarks.py); CalculiX: a system package
 reference = ["ngsolve>=6.2.2404"]
 dev = ["pytest>=8", "pytest-timeout", "pytest-xdist>=3", "hypothesis>=6", "mypy>=1.10", "ruff>=0.5",
@@ -55,6 +58,8 @@ ignore = ["E741", "E731", "S101", "RET504", "SIM108"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "B", "E501"]
+# they draw samples by lot, call git and start themselves again for every foreign file
+"examples/geometry_program/**" = ["S311", "S603", "S607", "E501"]
 # PARDISO must be loaded before torch is imported (duplicate libiomp5md otherwise aborts the process)
 "src/toporlogy/__init__.py" = ["E402"]
 # frozen record: its SHA-256 is pinned in docs/olcumler/kesif_saglamlik_onkayit.sha256, so it is not edited

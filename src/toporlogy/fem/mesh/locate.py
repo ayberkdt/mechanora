@@ -1,11 +1,19 @@
 """Point location by inverse isoparametric map, and interpolation at located points.
 
-For physical points p: candidate cells from a KD-tree on padded per-cell bounding boxes (the box of the cell mapped
-on a reference lattice, padded by 10 % of its size plus 1e-9 of the mesh diameter, so a curved cell that bulges
-between lattice points is still a candidate), then Newton's method on ``r(ξ) = x(ξ) − p`` from the reference
-centroid with step halving, for affine and non-affine cells alike. Let ``g(ξ) = min(ξ₁ … ξ_d, 1 − Σξ)`` (simplices)
-or ``1 − max|ξ_i|`` (tensor cells); ``g > tol`` is interior, ``|g| ≤ tol`` on the boundary, ``g < −tol`` outside
-(``tol`` in reference coordinates, default 1e-10).
+For physical points p: candidate cells from a KD-tree on per-cell boxes, then ξ with x(ξ) = p in each of them.
+
+**Boxes.** A simplex deviates from the flat one through its corners by no more than B = Λ max|δ|, where δ are the ways
+from the flat to the real places of its other nodes and Λ the largest sum of their |N| (3/2 for ten nodes); its box is
+that of the corners and B more. The box of a cell of the tensor kind is taken on a reference lattice and padded by
+10 % of its size. Both get 1e-9 of the mesh diameter more.
+
+**Simplices.** ξ₀ of the flat one is a product with a matrix. A straight cell is done with that. A curved one can hold
+the point only if no coordinate of ξ₀ falls short by more than B times the length of its gradient; the others are
+dropped, which leaves few for Newton.
+
+**Newton's method** on ``r(ξ) = x(ξ) − p`` starts at the reference centroid with step halving. Let ``g(ξ) = min(ξ₁ …
+ξ_d, 1 − Σξ)`` (simplices) or ``1 − max|ξ_i|`` (tensor cells); ``g > tol`` is interior, ``|g| ≤ tol`` on the boundary,
+``g < −tol`` outside (``tol`` in reference coordinates, default 1e-10).
 
 Result per point (deterministic): exactly one interior cell → ``INSIDE``; two or more interior cells (overlapping
 cells, an invalid mesh) → ``AMBIGUOUS``, lowest cell id; only boundary hits (a facet, edge or vertex shared by
@@ -14,6 +22,7 @@ outside: there is no nearest-neighbour extrapolation.
 """
 from __future__ import annotations
 
+import functools
 from dataclasses import dataclass
 from itertools import product
 
@@ -62,46 +71,123 @@ def inverse_map(ref: ReferenceElement, X: np.ndarray, p: np.ndarray,
     xi = np.tile(ref.nodes[:ref.n_vertices].mean(axis=0), (m, 1))
     h = np.linalg.norm(X.max(axis=1) - X.min(axis=1), axis=1)
     step = np.full(m, np.inf)
+    k: np.ndarray = np.arange(m)                                                  # the pairs that still move
     for _ in range(max_iter):
-        x, J = _map(ref, X, xi)
-        r = x - p
-        det = np.linalg.det(J)
-        ok = np.abs(det) > 0
-        if not ok.any():
+        if not len(k):
             break
-        delta = np.zeros_like(xi)
+        Xk, pk, at = X[k], p[k], xi[k]
+        x, J = _map(ref, Xk, at)
+        r = x - pk
+        ok = np.abs(np.linalg.det(J)) > 0
+        delta = np.zeros_like(at)
         delta[ok] = np.linalg.solve(J[ok], r[ok][..., None])[..., 0]
         r0 = np.linalg.norm(r, axis=1)
-        lam: np.ndarray = np.ones(m)
-        new = xi - delta
+        lam: np.ndarray = np.ones(len(k))
+        new = at - delta
+        try_: np.ndarray = np.flatnonzero(ok & (np.linalg.norm(delta, axis=1) > 1e-15))
         for _ in range(10):
-            rn = np.linalg.norm(_map(ref, X, new)[0] - p, axis=1)
-            bad = ok & (rn > r0 * (1 + 1e-12)) & (np.linalg.norm(delta, axis=1) > 1e-15)
-            if not bad.any():
+            rn = np.linalg.norm(_map(ref, Xk[try_], new[try_])[0] - pk[try_], axis=1)
+            try_ = try_[rn > r0[try_] * (1 + 1e-12)]
+            if not len(try_):
                 break
-            lam = np.where(bad, lam * 0.5, lam)
-            new = np.where(bad[:, None], xi - lam[:, None] * delta, new)
-        step = np.abs(new - xi).max(axis=1)
-        xi = new
-        if (step <= 1e-14).all():
-            break
+            lam[try_] *= 0.5
+            new[try_] = at[try_] - lam[try_, None] * delta[try_]
+        step[k] = np.where(ok, np.abs(new - at).max(axis=1), np.inf)
+        xi[k] = new
+        k = k[(step[k] > 1e-14) & ok]
     r = np.linalg.norm(_map(ref, X, xi)[0] - p, axis=1)
     return xi, (step <= 1e-13) & (r <= 1e-9 * np.maximum(h, 1e-300))
 
 
-def _cell_boxes(mesh: Mesh) -> tuple[np.ndarray, np.ndarray]:
-    ref = mesh.ref
+CHUNK = 40_000                                                                      # points that are looked for at once
+
+
+@functools.cache
+def _bulge_factor(element: str) -> float:
+    """Λ: the largest sum of |N| over the nodes of a simplex that are no corners, found on a fine lattice."""
+    ref = get(element)
+    if ref.n_nodes == ref.n_vertices:
+        return 0.0
+    n = 24
+    lat = np.array([c for c in product(range(n + 1), repeat=ref.dim) if sum(c) <= n], float) / n
+    return 1.02 * float(np.abs(ref.shape(lat)[:, ref.n_vertices:]).sum(axis=1).max())
+
+
+@dataclass(frozen=True)
+class _Flat:
+    """For every cell of a mesh of simplices: corner 0, the matrix from p − corner 0 to ξ₀, the bound B, by how much
+    each of the d + 1 coordinates may fall short, and whether the cell is straight."""
+
+    first: np.ndarray
+    inverse: np.ndarray
+    bulge: np.ndarray
+    short: np.ndarray
+    straight: np.ndarray
+
+
+def _flat(ref: ReferenceElement, X: np.ndarray) -> _Flat:
     d = ref.dim
-    if ref.kind == "Q":
-        g = np.linspace(-1.0, 1.0, 5)
-        lat = np.array(list(product(g, repeat=d)))
+    C = X[:, :d + 1]
+    E = np.swapaxes(C[:, 1:] - C[:, :1], 1, 2)                                        # columns: edges from corner 0
+    size = np.abs(E).max(axis=(1, 2))
+    det = np.linalg.det(E)
+    thin = ~(np.abs(det) > 1e-14 * size ** d)                                      # no inverse: Newton says what it is
+    inverse = np.zeros_like(E)
+    inverse[~thin] = np.linalg.inv(E[~thin])
+    if ref.n_nodes > d + 1:
+        N = np.column_stack([1.0 - ref.nodes[d + 1:].sum(axis=1), ref.nodes[d + 1:]])
+        off = np.linalg.norm(X[:, d + 1:] - np.einsum("na,eai->eni", N, C), axis=2).max(axis=1)
     else:
-        g = np.linspace(0.0, 1.0, 7)
-        lat = np.array([c for c in product(g, repeat=d) if sum(c) <= 1.0 + 1e-12])
-    x = np.einsum("qn,eni->eqi", ref.shape(lat), mesh.cell_points())
+        off = np.zeros(len(X))
+    bulge = _bulge_factor(ref.name) * off
+    gradient = np.concatenate([-inverse.sum(axis=1, keepdims=True), inverse], axis=1)
+    short = np.linalg.norm(gradient, axis=2) * bulge[:, None]
+    short[thin] = np.inf
+    return _Flat(C[:, 0], inverse, bulge, short, (bulge <= 1e-14 * size) & ~thin)
+
+
+def _cell_boxes(mesh: Mesh, X: np.ndarray, flat: _Flat | None) -> tuple[np.ndarray, np.ndarray]:
+    ref = mesh.ref
+    more = 1e-9 * float(np.linalg.norm(mesh.points.max(0) - mesh.points.min(0)))
+    if flat is not None:
+        C = X[:, :ref.dim + 1]
+        pad = flat.bulge[:, None] + more
+        return C.min(axis=1) - pad, C.max(axis=1) + pad
+    lat = np.array(list(product(np.linspace(-1.0, 1.0, 5), repeat=ref.dim)))
+    x = np.einsum("qn,eni->eqi", ref.shape(lat), X)
     lo, hi = x.min(axis=1), x.max(axis=1)
-    pad = 0.1 * (hi - lo) + 1e-9 * float(np.linalg.norm(mesh.points.max(0) - mesh.points.min(0)))
+    pad = 0.1 * (hi - lo) + more
     return lo - pad, hi + pad
+
+
+def _candidates(P: np.ndarray, lo: np.ndarray, hi: np.ndarray) -> np.ndarray:
+    """(point, cell) pairs of the points in the boxes of the cells. The cells are asked in classes of similar size: in
+    a mesh with cells of 0.1 and of 10 mm, a cube of the size of the largest would hold thousands of small ones."""
+    r = 0.5 * (hi - lo).max(axis=1) * (1 + 1e-12)
+    c, size = 0.5 * (lo + hi), np.floor(np.log2(np.maximum(r, 1e-300))).astype(int)
+    tree = cKDTree(P)
+    pairs = [np.empty((0, 2), np.int64)]
+    for k in np.unique(size):
+        ids = np.flatnonzero(size == k)
+        near = tree.sparse_distance_matrix(cKDTree(c[ids]), float(r[ids].max()), p=np.inf, output_type="ndarray")
+        i, e = near["i"].astype(np.int64), ids[near["j"]]
+        ok = ((P[i] >= lo[e]) & (P[i] <= hi[e])).all(axis=1)
+        pairs.append(np.stack([i[ok], e[ok]], axis=1))
+    return np.concatenate(pairs)
+
+
+def _in_cells(ref: ReferenceElement, X: np.ndarray, flat: _Flat | None, p: np.ndarray, e: np.ndarray
+              ) -> tuple[np.ndarray, np.ndarray]:
+    """ξ of the points ``p`` in the cells ``e``, and whether it was found; not found for those that cannot be inside."""
+    if flat is None:
+        return inverse_map(ref, X[e], p)
+    xi = np.einsum("mij,mj->mi", flat.inverse[e], p - flat.first[e])
+    done = flat.straight[e].copy()
+    corner = np.column_stack([1.0 - xi.sum(axis=1), xi])
+    rest = np.flatnonzero(~done & (corner >= -flat.short[e] - 1e-9).all(axis=1))
+    if len(rest):
+        xi[rest], done[rest] = inverse_map(ref, X[e[rest]], p[rest])
+    return xi, done
 
 
 def locate(mesh: Mesh, points: np.ndarray, tol: float = 1e-10) -> Location:
@@ -109,39 +195,32 @@ def locate(mesh: Mesh, points: np.ndarray, tol: float = 1e-10) -> Location:
     P = np.asarray(points, float)
     if P.ndim != 2 or P.shape[1] != mesh.dim:
         raise ValueError(f"points must be (n, {mesh.dim}), got {P.shape}")
-    ref = mesh.ref
+    ref, X = mesh.ref, mesh.cell_points()
+    flat = None if ref.kind == "Q" else _flat(ref, X)
+    boxes = _cell_boxes(mesh, X, flat)
     n = len(P)
-    lo, hi = _cell_boxes(mesh)
-    tree = cKDTree(0.5 * (lo + hi))
-    rad = float(np.linalg.norm(0.5 * (hi - lo), axis=1).max()) * (1 + 1e-12)
-    lists = tree.query_ball_point(P, rad)
-    pp: np.ndarray = np.array([(i, c) for i, ls in enumerate(lists) for c in ls], np.int64).reshape(-1, 2)
-    inb = ((P[pp[:, 0]] >= lo[pp[:, 1]]) & (P[pp[:, 0]] <= hi[pp[:, 1]])).all(axis=1)
-    pp = pp[inb]
     cell = np.full(n, -1, np.int64)
     xi_out = np.full((n, mesh.dim), np.nan)
     status = np.full(n, OUTSIDE, np.int8)
     hits: np.ndarray = np.zeros(n, np.int64)
-    if len(pp):
-        xi, conv = inverse_map(ref, mesh.cell_points(pp[:, 1]), P[pp[:, 0]])
+    for start in range(0, n, CHUNK):
+        part = P[start:start + CHUNK]
+        pp = _candidates(part, *boxes)
+        if not len(pp):
+            continue
+        xi, conv = _in_cells(ref, X, flat, part[pp[:, 0]], pp[:, 1])
         g = _inside_measure(ref, xi)
         hit = conv & (g >= -tol)
-        interior = hit & (g > tol)
-        order = np.lexsort((pp[:, 1], pp[:, 0]))             # by point, then by cell id
-        hits = np.bincount(pp[hit, 0], minlength=n).astype(np.int64)
-        # per point: choose interior hits first, then boundary hits, lowest cell id (order is ascending)
-        n_int = np.bincount(pp[interior, 0], minlength=n)
-        for k in order:
-            if not hit[k]:
-                continue
-            i = int(pp[k, 0])
-            want_int = n_int[i] > 0
-            if cell[i] >= 0 or (want_int and not interior[k]):
-                continue
-            cell[i] = pp[k, 1]
-            xi_out[i] = xi[k]
-            status[i] = INSIDE if want_int else BOUNDARY
-        status[n_int >= 2] = AMBIGUOUS
+        inside = (hit & (g > tol))[hit]
+        i, e, x = pp[hit, 0], pp[hit, 1], xi[hit]
+        # for each point an interior hit before one on a boundary, then the lowest cell
+        order = np.lexsort((e, ~inside, i))
+        who, first = np.unique(i[order], return_index=True)
+        best = order[first]
+        cell[start + who], xi_out[start + who] = e[best], x[best]
+        count = np.bincount(i[inside], minlength=len(part))[who]
+        hits[start + who] = np.bincount(i, minlength=len(part))[who]
+        status[start + who] = np.where(count >= 2, AMBIGUOUS, np.where(count == 1, INSIDE, BOUNDARY))
     return Location(cell, xi_out, status, hits)
 
 

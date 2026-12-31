@@ -1,0 +1,67 @@
+.................F.........                                              [100%]
+=================================== FAILURES ===================================
+_________________ test_fp3_a_division_by_zero_in_an_expression _________________
+
+docs = PosixPath('/tmp/pytest-of-root/pytest-2885/docs0')
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2885/test_fp3_a_division_by_zero_in0')
+
+    @freecad_test
+    def test_fp3_a_division_by_zero_in_an_expression(docs, tmp_path):
+        """A cell that divides: width 20 makes the pitch 0; the holes fall together, which FreeCAD draws; a broken formula is reported."""
+        from toporlogy.cad.freecad import FreeCadDesign
+        f = tmp_path / "broken.FCStd"
+        with zipfile.ZipFile(docs / "bracket.FCStd") as a, zipfile.ZipFile(f, "w", zipfile.ZIP_DEFLATED) as b:
+            for n in a.namelist():
+                data = a.read(n)
+                if n == "Document.xml":
+                    assert b"=width - 20 mm" in data
+                    data = data.replace(b"=width - 20 mm", b"=1600 mm^2 / (width - 20 mm)")
+                b.writestr(n, data)
+        d = FreeCadDesign(f, {"width": "Sizes.width"})
+        assert d.make({"width": 60.0}).ok
+>       m = d.make({"width": 20.0})
+            ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_cad_freecad.py:277: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/cad/freecad.py:368: in make
+    doc = _work(self.path, ask, self.program, self.look, self.timeout, self.addons, self.objects, save)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/cad/freecad.py:245: in _work
+    _parameters(by["inspect"]["parameters"]), errors, whole, names,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/cad/freecad.py:201: in _parameters
+    out.append(CadParameter(r["target"], r["value"], r["unit"], target=r["target"], driven_by=r["driven_by"],
+<string>:12: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = CadParameter(name='Sizes.pitch', value=inf, unit='mm', lower=-inf, upper=inf, target='Sizes.pitch', driven_by='1600 (mm ^ 2) / (width - 20 mm)', whole=False, note='')
+
+    def __post_init__(self) -> None:
+        if self.unit not in UNITS:
+            raise ValueError(f"{self.name}: unit {self.unit!r}, known are {', '.join(repr(u) for u in UNITS)}")
+        if not (math.isfinite(self.value) and self.lower <= self.upper):
+>           raise ValueError(f"{self.name}: value {self.value!r}, bounds {self.lower!r} to {self.upper!r}")
+E           ValueError: Sizes.pitch: value inf, bounds -inf to inf
+
+src/toporlogy/cad/parameters.py:53: ValueError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        24 passed, 1 FAILED
+freecad  FAILED        23 passed, 1 FAILED
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_cad_freecad.py::test_fp3_a_division_by_zero_in_an_expression
+1 failed, 26 passed in 58.17s
+
+real	1m4.012s
+user	0m34.931s
+sys	0m4.057s

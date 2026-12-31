@@ -7,6 +7,9 @@
    "symbol": "toporlogy.fem.mesh.cad.cad_mesh"
   },
   {
+   "symbol": "toporlogy.fem.mesh.cad_worker.run_sheet"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.cad_worker.run"
   }
  ],

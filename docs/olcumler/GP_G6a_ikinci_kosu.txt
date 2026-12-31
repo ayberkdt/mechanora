@@ -1,0 +1,142 @@
+....................x...                                                 [100%]
+==================================== PASSES ====================================
+______________________ test_sc1_sc2_closed_forms[circle] _______________________
+----------------------------- Captured stdout call -----------------------------
+circle {'J': '15707.7 (-1.4e-05)', 'ky': '0.857157 (+1.7e-05)', 'Cw': '3.98e-08'} bounds ['-2.0e-06', '+2.0e-06'] cells 152
+_______________________ test_sc1_sc2_closed_forms[tube] ________________________
+----------------------------- Captured stdout call -----------------------------
+tube {'J': '13672.2 (-3.7e-07)', 'ky': '0.550907 (+1.5e-04)', 'ys': '3 (+6.3e-09)', 'zs': '1 (-1.9e-08)'} bounds ['-7.9e-07', '+7.9e-07'] cells 148
+______________________ test_sc1_sc2_closed_forms[ellipse] ______________________
+----------------------------- Captured stdout call -----------------------------
+ellipse {'J': '4015.28 (-2.5e-06)', 'Cw': '14018 (-6.2e-05)'} bounds ['-1.3e-06', '+1.3e-06'] cells 190
+______________________ test_sc1_sc2_closed_forms[square] _______________________
+----------------------------- Captured stdout call -----------------------------
+square {'J': '1405.77 (-2.6e-06)', 'ky': '0.833336 (+2.8e-06)', 'kz': '0.833335 (+2.0e-06)'} bounds ['-2.6e-05', '+2.6e-05'] cells 502
+___________________ test_sc1_sc2_closed_forms[rectangle 1:2] ___________________
+----------------------------- Captured stdout call -----------------------------
+rectangle 1:2 {'J': '285.849 (-1.0e-05)', 'ky': '0.833336 (+3.0e-06)'} bounds ['-1.1e-04', '+1.1e-04'] cells 234
+___________________ test_sc1_sc2_closed_forms[rectangle 1:5] ___________________
+----------------------------- Captured stdout call -----------------------------
+rectangle 1:5 {'J': '23.3053 (+1.0e-08)', 'ky': '0.833333 (+5.2e-08)'} bounds ['-1.5e-05', '+1.5e-05'] cells 854
+_______________ test_sc1_sc2_closed_forms[equilateral triangle] ________________
+----------------------------- Captured stdout call -----------------------------
+equilateral triangle {'J': '216.506 (-4.6e-07)', 'ys': '5 (+3.3e-09)', 'zs': '2.88675 (+8.7e-08)'} bounds ['-2.5e-06', '+2.5e-06'] cells 579
+__________________ test_sc1_sc2_closed_forms[right triangle] ___________________
+----------------------------- Captured stdout call -----------------------------
+right triangle {'J': '260.896 (-3.8e-06)'} bounds ['-3.9e-05', '+3.9e-05'] cells 542
+______________________ test_sc1_sc2_closed_forms[hexagon] ______________________
+----------------------------- Captured stdout call -----------------------------
+hexagon {'J': '18408.1 (-1.0e-06)', 'ys': '1.71e-08', 'zs': '2.96e-08'} bounds ['-4.8e-05', '+4.8e-05'] cells 870
+____________________ test_sc1_sc2_closed_forms[half circle] ____________________
+----------------------------- Captured stdout call -----------------------------
+half circle {'J': '2975.56 (-9.9e-07)', 'zs': '5.09296 (+2.8e-07)', 'ys': '4.01e-08'} bounds ['-5.9e-06', '+5.9e-06'] cells 527
+_____________________ test_sc1_sc2_closed_forms[slit tube] _____________________
+----------------------------- Captured stdout call -----------------------------
+slit tube {'J': '0.167188 (-1.6e-04)', 'ys': '-19.998 (-1.0e-04)', 'zs': '-2.57e-11', 'Cw': '161890 (-1.5e-05)'} bounds ['-5.7e-05', '+5.7e-05'] cells 3234
+___________________ test_sc1_sc2_closed_forms[flat ellipse] ____________________
+----------------------------- Captured stdout call -----------------------------
+flat ellipse {'J': '215.55 (+6.6e-07)', 'Cw': '626.463 (-1.0e-05)', 'ys': '2 (+4.5e-11)', 'zs': '1 (-5.0e-10)'} bounds ['-7.4e-08', '+7.4e-08'] cells 434
+_____________________ test_sc1_sc2_closed_forms[open ring] _____________________
+----------------------------- Captured stdout call -----------------------------
+open ring {'ys': '-18.5417 (-5.6e-05)', 'zs': '1.86e-11', 'Cw': '35979.6 (+4.5e-05)'} bounds ['-5.0e-05', '+5.0e-05'] cells 3692
+___________________ test_sc3_six_sections_by_another_program ___________________
+----------------------------- Captured stdout call -----------------------------
+angle             A            864 other          864 +4.4e-16, its finer mesh changed -5.6e-16
+angle             Iz        262602 other       262602 +6.7e-16, its finer mesh changed +2.2e-15
+angle             Iy        722682 other       722682 +3.8e-15, its finer mesh changed -4.2e-15
+angle             J        10189.7 other      10195.1 -5.3e-04, its finer mesh changed -1.2e-03
+angle             Cw   4.98886e+06 other  4.98851e+06 +6.9e-05, its finer mesh changed +6.2e-05
+angle             ky      0.323203 other     0.323352 -4.6e-04, its finer mesh changed -6.1e-04
+angle             kz       0.53099 other     0.531069 -1.5e-04, its finer mesh changed -1.9e-04
+channel           A           1216 other         1216 -1.3e-15, its finer mesh changed +1.8e-15
+channel           Iz        291148 other       291148 -5.0e-15, its finer mesh changed +1.8e-15
+channel           Iy   1.83446e+06 other  1.83446e+06 -1.7e-14, its finer mesh changed +1.9e-14
+channel           J        17173.5 other      17185.3 -6.8e-04, its finer mesh changed -1.1e-03
+channel           Cw   4.45834e+08 other  4.45781e+08 +1.2e-04, its finer mesh changed +1.4e-04
+channel           ky      0.350879 other     0.351116 -6.8e-04, its finer mesh changed -8.0e-04
+channel           kz      0.401852 other     0.402003 -3.8e-04, its finer mesh changed -4.5e-04
+I section         A           1304 other         1304 +2.2e-16, its finer mesh changed -8.9e-16
+I section         Iz        188179 other       188179 -3.9e-15, its finer mesh changed -8.9e-16
+I section         Iy   1.95188e+06 other  1.95188e+06 +5.3e-15, its finer mesh changed -3.3e-15
+I section         J        22643.4 other      22678.5 -1.5e-03, its finer mesh changed -2.6e-03
+I section         Cw   2.78253e+08 other  2.78177e+08 +2.7e-04, its finer mesh changed +4.2e-04
+I section         ky      0.473554 other     0.473886 -7.0e-04, its finer mesh changed -9.5e-04
+I section         kz       0.41914 other     0.419336 -4.7e-04, its finer mesh changed -6.9e-04
+Z section         A            675 other          675 -3.3e-16, its finer mesh changed +6.7e-16
+Z section         Iz        176406 other       176406 +2.2e-15, its finer mesh changed -1.1e-16
+Z section         Iy        430156 other       430156 -6.9e-15, its finer mesh changed +6.0e-15
+Z section         J        5584.28 other      5590.55 -1.1e-03, its finer mesh changed -2.0e-03
+Z section         Cw   9.24358e+07 other  9.24073e+07 +3.1e-04, its finer mesh changed +3.9e-04
+Z section         ky      0.483833 other     0.484111 -5.8e-04, its finer mesh changed -7.4e-04
+Z section         kz      0.422509 other     0.422642 -3.1e-04, its finer mesh changed -4.1e-04
+box of two cells  A           1248 other         1248 -1.2e-15, its finer mesh changed +6.7e-16
+box of two cells  Iz    1.3826e+06 other   1.3826e+06 +4.4e-15, its finer mesh changed -4.0e-15
+box of two cells  Iy        298496 other       298496 -2.8e-15, its finer mesh changed +8.7e-15
+box of two cells  J         777975 other       778494 -6.7e-04, its finer mesh changed -1.2e-03
+box of two cells  Cw   8.14479e+07 other  8.15026e+07 -6.7e-04, its finer mesh changed -1.3e-03
+box of two cells  ky      0.583519 other      0.58397 -7.7e-04, its finer mesh changed -1.4e-03
+box of two cells  kz      0.312239 other     0.312652 -1.3e-03, its finer mesh changed -2.1e-03
+D tube            A        251.625 other      251.625 -1.1e-16, its finer mesh changed -2.2e-16
+D tube            Iz       25456.4 other      25456.4 -2.7e-15, its finer mesh changed +2.7e-15
+D tube            Iy       12827.4 other      12827.4 +5.3e-15, its finer mesh changed +5.1e-15
+D tube            J        28127.3 other      28162.8 -1.3e-03, its finer mesh changed -1.9e-03
+D tube            Cw       58133.7 other      58609.1 -8.1e-03, its finer mesh changed -1.1e-02
+D tube            ky      0.590676 other     0.591383 -1.2e-03, its finer mesh changed -1.7e-03
+D tube            kz      0.319173 other      0.32002 -2.6e-03, its finer mesh changed -3.7e-03
+________________ test_sc7_beams_and_solids[hexagon with a bore] ________________
+----------------------------- Captured stdout call -----------------------------
+hexagon with a bore slenderness 9.0 cells 13871 {'y': '+0.51%', 'z': '+0.51%', 'x': '+0.19%', 'twist': '+0.34%', 'f1': '-0.33%', 'f2': '-0.33%'} ('the part is 9 times as long as its section is large; below ten the ends count, where a beam does not know the stresses',)
+_______________________ test_sc7_beams_and_solids[S bar] _______________________
+----------------------------- Captured stdout call -----------------------------
+S bar slenderness 14.6 cells 4364 {'y': '+0.28%', 'z': '+0.68%', 'x': '+0.38%', 'twist': '+0.50%', 'f1': '-0.39%', 'f2': '-0.16%'} ('the axis has a radius of 120, 6.97 times the size of the section; the stresses are not those of a straight beam',)
+___________________ test_sc7_beams_and_solids[conical tube] ____________________
+----------------------------- Captured stdout call -----------------------------
+conical tube slenderness 7.1 cells 10315 {'y': '-0.16%', 'z': '-0.16%', 'x': '+0.05%', 'twist': '-0.10%', 'f1': '+0.13%', 'f2': '+0.13%'} ('the part is 7.07 times as long as its section is large; below ten the ends count, where a beam does not know the stresses',)
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     VERIFIED      3 passed
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      6 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+108.49s call     tests/toporlogy/test_cross_sections.py::test_sc6_axes
+12.92s call     tests/toporlogy/test_cross_sections.py::test_sc7_beams_and_solids[hexagon with a bore]
+10.66s call     tests/toporlogy/test_cross_sections.py::test_sc7_beams_and_solids[conical tube]
+8.27s call     tests/toporlogy/test_cross_sections.py::test_sc7_beams_and_solids[Z bar]
+7.10s call     tests/toporlogy/test_cross_sections.py::test_sc9_a_drawing_has_no_direction_of_its_own
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[circle]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[tube]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[ellipse]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[square]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[rectangle 1:2]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[rectangle 1:5]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[equilateral triangle]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[right triangle]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[hexagon]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[half circle]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[slit tube]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[flat ellipse]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc1_sc2_closed_forms[open ring]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc3_six_sections_by_another_program
+PASSED tests/toporlogy/test_cross_sections.py::test_sc4_stresses
+PASSED tests/toporlogy/test_cross_sections.py::test_sc5_planes_through_solids
+PASSED tests/toporlogy/test_cross_sections.py::test_sc6_axes
+PASSED tests/toporlogy/test_cross_sections.py::test_sc7_beams_and_solids[hexagon with a bore]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc7_beams_and_solids[S bar]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc7_beams_and_solids[conical tube]
+PASSED tests/toporlogy/test_cross_sections.py::test_sc8_struts
+PASSED tests/toporlogy/test_cross_sections.py::test_sc9_a_drawing_has_no_direction_of_its_own
+PASSED tests/toporlogy/test_cross_sections.py::test_sc10_what_is_no_section
+XFAIL tests/toporlogy/test_cross_sections.py::test_sc7_beams_and_solids[Z bar] - GP_G6a SC7 missed: the second frequency of an open Z section, which turns, is 14 % low; the frame has no warping
+23 passed, 1 xfailed in 160.30s (0:02:40)
+
+real	2m43.944s
+user	3m8.429s
+sys	0m2.393s

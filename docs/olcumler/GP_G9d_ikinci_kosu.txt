@@ -1,0 +1,129 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venvfull/bin/python
+hypothesis profile 'default'
+toporlogy git 608cd9d25b094e6ee9ba29da7ab60728c2cc0d0b | python 3.13.18 | numpy 2.5.3 | scipy 1.17.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh 5.0.0, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve 6.2.2608, PanelAero -, ykn 0.0.1.dev0, cadquery-ocp-novtk 8.0.1.2.0 | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: ykn-0.0.1.dev0, platformdirs-4.16.0, timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 50 items
+
+tests/toporlogy/test_exchange_fields.py::test_fl1_vtk_reads_the_same_numbers[xdmf with h5] PASSED [  2%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_vtk_reads_the_same_numbers[xdmf alone] PASSED [  4%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_vtk_reads_the_same_numbers[pvd] PASSED [  6%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[V1-hdf] PASSED [  8%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[V1-xml] PASSED [ 10%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[L2-hdf] PASSED [ 12%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[L2-xml] PASSED [ 14%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[L3-hdf] PASSED [ 16%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[L3-xml] PASSED [ 18%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[T3-hdf] PASSED [ 20%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[T3-xml] PASSED [ 22%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[T6-hdf] PASSED [ 24%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[T6-xml] PASSED [ 26%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[Q4-hdf] PASSED [ 28%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[Q4-xml] PASSED [ 30%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[Q8-hdf] PASSED [ 32%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[Q8-xml] PASSED [ 34%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[Q9-hdf] PASSED [ 36%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[Q9-xml] PASSED [ 38%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[T4-hdf] PASSED [ 40%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[T4-xml] PASSED [ 42%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[T10-hdf] PASSED [ 44%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[T10-xml] PASSED [ 46%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[W6-hdf] PASSED [ 48%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[W6-xml] PASSED [ 50%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[W18-hdf] PASSED [ 52%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[W18-xml] PASSED [ 54%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[P5-hdf] PASSED [ 56%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[P5-xml] PASSED [ 58%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[H8-hdf] PASSED [ 60%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[H8-xml] PASSED [ 62%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[H20-hdf] PASSED [ 64%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[H20-xml] PASSED [ 66%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[H27-hdf] PASSED [ 68%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[H27-xml] PASSED [ 70%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[of the first degree-hdf] PASSED [ 72%]
+tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[of the first degree-xml] PASSED [ 74%]
+tests/toporlogy/test_exchange_fields.py::test_fl2_the_order_of_nodes_is_that_of_vtk[a.xdmf] PASSED [ 76%]
+tests/toporlogy/test_exchange_fields.py::test_fl2_the_order_of_nodes_is_that_of_vtk[a.vtu] PASSED [ 78%]
+tests/toporlogy/test_exchange_fields.py::test_fl3_a_solved_model PASSED  [ 80%]
+tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[T4] PASSED [ 82%]
+tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[T10] PASSED [ 84%]
+tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[W6] PASSED [ 86%]
+tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[W15] PASSED [ 88%]
+tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[H8] PASSED [ 90%]
+tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[H20] PASSED [ 92%]
+tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[P5] PASSED [ 94%]
+tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[P13] PASSED [ 96%]
+tests/toporlogy/test_exchange_fields.py::test_fl5_what_is_refused PASSED [ 98%]
+tests/toporlogy/test_exchange_fields.py::test_fl4_every_kind_that_has_a_name PASSED [100%]
+
+==================================== PASSES ====================================
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      NOT VERIFIED  no test of this backend was selected
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_vtk_reads_the_same_numbers[xdmf with h5]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_vtk_reads_the_same_numbers[xdmf alone]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_vtk_reads_the_same_numbers[pvd]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[V1-hdf]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[V1-xml]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[L2-hdf]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[L2-xml]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[L3-hdf]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[L3-xml]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[T3-hdf]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[T3-xml]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[T6-hdf]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[T6-xml]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[Q4-hdf]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[Q4-xml]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[Q8-hdf]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[Q8-xml]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[Q9-hdf]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[Q9-xml]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[T4-hdf]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[T4-xml]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[T10-hdf]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[T10-xml]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[W6-hdf]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[W6-xml]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[W18-hdf]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[W18-xml]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[P5-hdf]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[P5-xml]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[H8-hdf]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[H8-xml]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[H20-hdf]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[H20-xml]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[H27-hdf]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[H27-xml]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[of the first degree-hdf]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl1_meshio_reads_one_step[of the first degree-xml]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl2_the_order_of_nodes_is_that_of_vtk[a.xdmf]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl2_the_order_of_nodes_is_that_of_vtk[a.vtu]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl3_a_solved_model
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[T4]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[T10]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[W6]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[W15]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[H8]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[H20]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[P5]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl4_code_aster_by_its_manual[P13]
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl5_what_is_refused
+PASSED tests/toporlogy/test_exchange_fields.py::test_fl4_every_kind_that_has_a_name
+============================== 50 passed in 1.05s ==============================

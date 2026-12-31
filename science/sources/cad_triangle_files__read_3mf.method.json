@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.cad_triangle_files__read_3mf",
+ "summary": "References ---------- .. [3mf_core_2015] 3MF Consortium (2015). 3D Manufacturing Format, core specification. 3MF Consortium. (unit, objects, components, build items and their 4 × 3 matrices; from memo",
+ "implementations": [
+  {
+   "symbol": "toporlogy.cad.triangle_files._read_3mf"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-3MF-CORE-2015",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "unit, objects, components, build items and their 4 × 3 matrices; from memory; reading: not read"
+  }
+ ]
+}

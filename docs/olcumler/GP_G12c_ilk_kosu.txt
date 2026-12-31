@@ -1,0 +1,36 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venvfull/bin/python
+hypothesis profile 'default'
+toporlogy git 8fd68f50f09d4e6528578cd1195c44ddcc90b662 | python 3.13.18 | numpy 2.5.3 | scipy 1.17.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh 5.0.0, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve 6.2.2608, PanelAero -, ykn 0.0.1.dev0, cadquery-ocp-novtk 8.0.1.2.0 | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: ykn-0.0.1.dev0, platformdirs-4.16.0, timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 5 items
+
+tests/toporlogy/test_makeable.py::test_mk1_planted_faults MK1 faults ['deep_hole', 'long_tool', 'no_drill', 'sharp_inner_corner', 'small_radius', 'thin_wall'] blocks without one 10
+PASSED
+tests/toporlogy/test_makeable.py::test_mk2_mk3_what_hangs_over MK2 ball (0.02633637677377676, 0.04853949409766911)
+PASSED
+tests/toporlogy/test_makeable.py::test_mk4_sizes_that_there_are MK4 {'findings': [], 'mass': 5.984285809965496e-05, 'used': 0.9890745401447041, 'values': {'at': 42.67025567578222, 'bore': 7.0, 'hole': 4.0, 'length': 110.0, 'thickness': 6.0, 'width': 36.0}} optimum 5.777999600517201e-05 1.0357020117186975
+PASSED
+tests/toporlogy/test_makeable.py::test_mk5_the_robust_one_stays_good MK5 broken 0.625 0.0 largest 1.0840008445288065 0.9977907079992776 margin 0.06945720636473009 {'mean': 0.9595142528648933, 'shares': {'at': 0.0016185538973712687, 'hole': 0.05877731910189708, 'thickness': 0.8941490037974055, 'width': 0.04545512320332628}, 'spread': 0.018585281932026396} mass 1.0657235227792003
+PASSED
+tests/toporlogy/test_makeable.py::test_mk_next_sizes PASSED
+
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      3 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+============================== 5 passed in 4.89s ===============================

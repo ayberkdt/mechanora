@@ -1,0 +1,1236 @@
+{
+ "what": "features and suggestions on 100 parts of the FreeCAD library, and 40 features drawn by lot and judged by eye (record GP_G4_features, FE9)",
+ "source": "https://github.com/FreeCAD/FreeCAD-library, CC-BY 3.0, each part by its own author; no part is copied here",
+ "script": "examples/geometry_program/foreign_features.py",
+ "features": {
+  "fillet": 207,
+  "round": 201,
+  "through hole": 156,
+  "boss": 94,
+  "pocket": 68,
+  "groove": 65,
+  "chamfer": 51,
+  "blind hole": 42,
+  "window": 40,
+  "rib": 34,
+  "flange": 32,
+  "notch": 30,
+  "disc": 26,
+  "recess": 18,
+  "shaft": 13,
+  "slot": 10,
+  "ring groove": 7,
+  "counterbored hole": 7,
+  "column": 5,
+  "stepped hole": 4,
+  "tapered hole": 3,
+  "hollow section": 1
+ },
+ "suggestions": {
+  "sharp corner": 866,
+  "cells": 416,
+  "screw": 28,
+  "pin": 1
+ },
+ "patterns": 51,
+ "faces": 5525,
+ "faces_in_no_feature": 2623,
+ "judged": {
+  "right": 31,
+  "wrong name": 5,
+  "cannot be judged": 4
+ },
+ "sample": [
+  {
+   "number": 0,
+   "file": "Mechanical Parts/Mountings/SC8UU/SC8UU.step",
+   "feature": "chamfer (confidence 0.61): width 0.707107, leg 0.5, other leg 0.5, length 30; faces 23",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 1,
+   "file": "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 8x3,0/Sprocket ISO606 simplex 8x3,0 z37.step",
+   "feature": "fillet (confidence 0.44): radius 2.5, length 5.04326; faces 69 72",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 2,
+   "file": "Logistics/Shipping Containers/Euro Palettes/Type 1/Pallet_EUR_1.step",
+   "feature": "groove: width 227.5, length 145, depth 100; faces 15 16 18",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 3,
+   "file": "Industrial Design/Jewelry/Diamond/Diamond 3mm.step",
+   "feature": "chamfer (confidence 0.77): width 0.132439, leg 0.0873728, other leg 0.0873728, length 0.0548579; faces 58",
+   "verdict": "wrong name",
+   "why": "the flat tip of a cut stone between its facets, named chamfer; it is shorter than wide"
+  },
+  {
+   "number": 4,
+   "file": "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 5x2,5/Sprocket ISO606 simplex 5x2,5 z26.step",
+   "feature": "fillet (confidence 0.46): radius 1.6, length 4.31592; faces 39 42",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 5,
+   "file": "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 8x3,0/Sprocket ISO606 simplex 8x3,0 z37.step",
+   "feature": "fillet (confidence 0.44): radius 2.5, length 5.04326; faces 46 47",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 6,
+   "file": "Electrical Parts/Motors/Stepper/28BYJ-48/28BYJ-48_gear_horn.step",
+   "feature": "fillet (confidence 0.53): radius 0.75, length 3; faces 45",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 7,
+   "file": "Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN9H.step",
+   "feature": "chamfer (confidence 0.70): width 0.707107, leg 0.5, other leg 0.5, length 39.9; faces 15",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 8,
+   "file": "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 8x3,0/Sprocket ISO606 simplex 8x3,0 z37.step",
+   "feature": "fillet (confidence 0.44): radius 2.5, length 5.04326; faces 93 96",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 9,
+   "file": "Mechanical Parts/Pulleys/GT2Pulley-V2.stp",
+   "feature": "disc (confidence 0.96): diameter 18, length 0.7; faces 0 1 42 44",
+   "verdict": "wrong name",
+   "why": "a rim of a pulley, named disc although the toothed body stands on it"
+  },
+  {
+   "number": 10,
+   "file": "Generic objects/Foundation/Block_and_3_pile_assembly.step",
+   "feature": "boss: diameter 1000, height 5950; faces 8 11",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 11,
+   "file": "Industrial Design/Storage/GenericDrawers_1000x600x900mm.step",
+   "feature": "blind hole: diameter 70, depth 5; faces 54 56",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 12,
+   "file": "Electronics Parts/Optical/SHARP/0A41SK/SHARP-0A41SK.step",
+   "feature": "rib: thickness 1.2, height 5.45, length 10, bases 1; faces 15 16 17 26",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 13,
+   "file": "Electrical Parts/Push buttons/Blue Push-button - 22 mm.step",
+   "feature": "ring groove (confidence 0.73): diameter 22, width 3, depth 3.5; faces 7 276",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 14,
+   "file": "Generic objects/Foundation/Block_and_3_pile_assembly.step",
+   "feature": "chamfer (confidence 0.23): width 866, leg 866, other leg 866, length 2300; faces 6",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 15,
+   "file": "Electrical Parts/Motors/Stepper/28BYJ-48/28BYJ-48_gear_horn.step",
+   "feature": "round (confidence 0.72): radius 7.5, length 3; faces 46",
+   "verdict": "wrong name",
+   "why": "the flank of a gear tooth, named round"
+  },
+  {
+   "number": 16,
+   "file": "Electrical Parts/Push buttons/Black mushroom head push button - 22 mm.step",
+   "feature": "recess: surfaces 11, floor area 8.32906; faces 120 121 122 123 124 125 126 127 128 129 130",
+   "verdict": "cannot be judged",
+   "why": "not to be seen in the two views"
+  },
+  {
+   "number": 17,
+   "file": "Generic objects/Foundation/Block_and_3_pile_assembly.step",
+   "feature": "boss: diameter 1000, height 5950; faces 9 12",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 18,
+   "file": "Mechanical Parts/cable-chain-links/cable-chain-link-25_5x16x12_5mm.step",
+   "feature": "boss: diameter 4.5, height 1.5; faces 16 25",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 19,
+   "file": "Architectural Parts/Windows/Maxim-Air/Maxim Air with fixed glass.step",
+   "feature": "window (confidence 0.60): width 860, length 1040, area 894400, depth 5; faces 34 35 36 37",
+   "verdict": "cannot be judged",
+   "why": "not to be seen in the two views"
+  },
+  {
+   "number": 20,
+   "file": "Electronics Parts/Antennas/Antenna-GNSS-STA-901A.step",
+   "feature": "disc (confidence 0.97): diameter 40.2, length 1.1; faces 0 1",
+   "verdict": "wrong name",
+   "why": "a rim of a turned body, named disc although the body stands on it"
+  },
+  {
+   "number": 21,
+   "file": "Generic objects/Inserto tapa lboxx.step",
+   "feature": "groove: width 21, length 6, depth 8; faces 46 47 48",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 22,
+   "file": "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 6x2,8/Sprocket ISO606 simplex 6x2,8 z17.step",
+   "feature": "fillet (confidence 0.46): radius 2, length 4.87327; faces 51 54",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 23,
+   "file": "Electronics Parts/Connectors/dupont-connectors/dupont-2_54mm-female-conn-1x5.step",
+   "feature": "window (confidence 0.67): width 0.8, length 0.8, area 0.64, depth 1.5; faces 125 126 127 128",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 24,
+   "file": "Generic objects/KeyChains/STEP/Terminal.step",
+   "feature": "window: area 99, depth 4; faces 1 2 3 4 5 6 7",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 25,
+   "file": "Electrical Parts/Batteries/yuasa_np7_12/Yuasa_NP7-12_F1.step",
+   "feature": "pocket (confidence 0.31): width 49, length 101, area 4949, depth 0.6; faces 22 23 24 25 26",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 26,
+   "file": "Industrial Design/Appliances/Microwave_builtIn.step",
+   "feature": "boss: diameter 40, height 30; faces 0 1 3",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 27,
+   "file": "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 6x2,8/Sprocket ISO606 simplex 6x2,8 z33.step",
+   "feature": "fillet (confidence 0.42): radius 2, length 4.82386; faces 87 90",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 28,
+   "file": "Electronics Parts/Rotatory encoders/rotatory-encoder.step",
+   "feature": "round (confidence 0.79): radius 0.3, length 1.6; faces 162",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 29,
+   "file": "Mechanical Parts/Profiles EN/DIN1025-3 HE-A-Profiles/HE-A-Profile 1000 DIN1025-3 S235JR.step",
+   "feature": "rib (confidence 0.01): thickness 16.5, height 898, length 50, bases 2; faces 0 8 16 17",
+   "verdict": "wrong name",
+   "why": "a bar between two feet, named rib with the confidence 0.01"
+  },
+  {
+   "number": 30,
+   "file": "Logistics/Shipping Containers/Euro Palettes/Type 1/Pallet_EUR_1.step",
+   "feature": "rib (confidence 0.82): thickness 22, height 40, length 145, bases 1; faces 1 16 20 43",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 31,
+   "file": "Electrical Parts/Push buttons/Black mushroom head push button - 22 mm.step",
+   "feature": "notch: width 1, leg 1, other leg 1.5; faces 125 126 127 130",
+   "verdict": "cannot be judged",
+   "why": "not to be seen in the two views"
+  },
+  {
+   "number": 32,
+   "file": "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 8x3,0/Sprocket ISO606 simplex 8x3,0 z37.step",
+   "feature": "fillet (confidence 0.44): radius 2.5, length 5.04326; faces 105 108",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 33,
+   "file": "Electrical Parts/Hotend/j-head.step",
+   "feature": "round (confidence 0.27): radius 4.2, length 2; faces 120",
+   "verdict": "cannot be judged",
+   "why": "not to be seen in the two views"
+  },
+  {
+   "number": 34,
+   "file": "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 8x3,0/Sprocket ISO606 simplex 8x3,0 z37.step",
+   "feature": "fillet (confidence 0.44): radius 2.5, length 5.04326; faces 100 101",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 35,
+   "file": "Computing/Storage/HDD/3-5inch-Disk-Drive-SATA.step",
+   "feature": "blind hole: diameter 3, depth 5; faces 14 33",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 36,
+   "file": "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 8x3,0/Sprocket ISO606 simplex 8x3,0 z37.step",
+   "feature": "fillet (confidence 0.44): radius 2.5, length 5.04326; faces 87 90",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 37,
+   "file": "Mechanical Parts/Bearings/linear_bearings/LMK10luu.step",
+   "feature": "chamfer (confidence 0.47): width 4.24264, leg 3, other leg 3, length 6; faces 6",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 38,
+   "file": "Logistics/Shipping Containers/Euro Palettes/Type 1/Pallet_EUR_1.step",
+   "feature": "groove: width 42, length 145, depth 22; faces 61 69 70",
+   "verdict": "right",
+   "why": ""
+  },
+  {
+   "number": 39,
+   "file": "Industrial Design/Connectors/Ironsmith Parts/SAE380_80_2.step",
+   "feature": "through hole: diameter 4.2, depth 2; faces 59",
+   "verdict": "right",
+   "why": ""
+  }
+ ],
+ "files": {
+  "Generic objects/Foundation/Block_and_5_piles_assembly.step": {
+   "faces": 16,
+   "seconds": 0.02,
+   "features": {
+    "boss": 5
+   }
+  },
+  "Generic objects/Inserto tapa lboxx.step": {
+   "faces": 89,
+   "seconds": 0.27,
+   "features": {
+    "through hole": 10,
+    "window": 1,
+    "groove": 8,
+    "fillet": 10,
+    "round": 6
+   }
+  },
+  "Architectural Parts/Construction blocks/Concrete block 9x39x19.step": {
+   "faces": 22,
+   "seconds": 0.04,
+   "features": {
+    "slot": 2,
+    "fillet": 8
+   }
+  },
+  "Mechanical Parts/Fasteners/Bolt Clearance Hole Cylinders/Unified/Close/U_1s4/U_1s4CloseMax.step": {
+   "faces": 3,
+   "seconds": 0.0,
+   "features": {
+    "shaft": 1
+   }
+  },
+  "Electronics Parts/Transistors/TO-92.step": {
+   "faces": 8,
+   "seconds": 0.01,
+   "features": {
+    "blind hole": 1
+   }
+  },
+  "Electrical Parts/Batteries/yuasa_np7_12/Yuasa_NP7-12_F1.step": {
+   "faces": 63,
+   "seconds": 0.09,
+   "features": {
+    "pocket": 1,
+    "window": 2,
+    "round": 8
+   }
+  },
+  "Generic objects/key-model-1.step": {
+   "faces": 44,
+   "seconds": 4.0,
+   "features": {
+    "through hole": 1,
+    "fillet": 3
+   }
+  },
+  "Electronics Parts/Headers/2.54mm-pitch/female/1x8-female-pin-header.step": {
+   "faces": 158,
+   "seconds": 1.29,
+   "features": {
+    "pocket": 8,
+    "chamfer": 8
+   }
+  },
+  "Electro-pneumatic/Fixings/PM-8-AB-FM.STEP": {
+   "faces": 20,
+   "seconds": 0.06,
+   "features": {
+    "through hole": 3,
+    "fillet": 1,
+    "round": 3
+   }
+  },
+  "Electro-pneumatic/Cylinders/PM-8-100-CYLINDER.STEP": {
+   "faces": 43,
+   "seconds": 0.07,
+   "features": {
+    "through hole": 2,
+    "boss": 2,
+    "ring groove": 1
+   }
+  },
+  "Architectural Parts/Doors/Metal/Elevator doors.step": {
+   "faces": 22,
+   "seconds": 0.03,
+   "features": {
+    "groove": 1,
+    "flange": 2
+   }
+  },
+  "Pipes and tubes/Water tank 500L.step": {
+   "faces": 13,
+   "seconds": 0.03,
+   "features": {
+    "disc": 1,
+    "round": 2
+   }
+  },
+  "Industrial Design/Connectors/Ironsmith Parts/SAE380_80_2.step": {
+   "faces": 66,
+   "seconds": 0.38,
+   "features": {
+    "through hole": 38,
+    "groove": 1,
+    "flange": 4
+   }
+  },
+  "Mechanical Parts/Pulleys/GT2Pulley.stp": {
+   "faces": 50,
+   "seconds": 0.12,
+   "features": {
+    "disc": 2,
+    "through hole": 2,
+    "boss": 2
+   }
+  },
+  "Electronics Parts/Rotary resistors/rotary-resistor-M64W103KB40.step": {
+   "faces": 18,
+   "seconds": 0.04,
+   "features": {
+    "boss": 4,
+    "groove": 1
+   }
+  },
+  "Generic objects/raspberry-vesa-support.step": {
+   "faces": 142,
+   "seconds": 12.57,
+   "features": {
+    "through hole": 7,
+    "window": 2,
+    "pocket": 6,
+    "recess": 2,
+    "round": 13,
+    "fillet": 8
+   }
+  },
+  "Electro-pneumatic/Cylinders/PM-16-125-CYLINDER.STEP": {
+   "faces": 25,
+   "seconds": 0.06,
+   "features": {
+    "shaft": 2,
+    "boss": 1
+   }
+  },
+  "Electronics Parts/Buttons/THT/pushbutton-mini.step": {
+   "faces": 136,
+   "seconds": 0.31,
+   "features": {
+    "boss": 9,
+    "through hole": 5,
+    "round": 29,
+    "fillet": 4
+   }
+  },
+  "Logistics/Shipping Containers/Euro Palettes/Type 1/Pallet_EUR_1.step": {
+   "faces": 78,
+   "seconds": 0.26,
+   "features": {
+    "slot": 2,
+    "groove": 18,
+    "rib": 6,
+    "chamfer": 16
+   }
+  },
+  "Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN9H.step": {
+   "faces": 28,
+   "seconds": 0.06,
+   "features": {
+    "blind hole": 4,
+    "groove": 1,
+    "chamfer": 4
+   }
+  },
+  "Architectural Parts/Hydro equipment/WallHungToilet.step": {
+   "faces": 27,
+   "seconds": 0.17,
+   "features": {
+    "round": 3
+   }
+  },
+  "Industrial Design/Tables/Wooden Folding Table.step": {
+   "faces": 6,
+   "seconds": 0.01,
+   "features": {}
+  },
+  "Electronics Parts/Rotatory encoders/rotatory-encoder.step": {
+   "faces": 208,
+   "seconds": 0.62,
+   "features": {
+    "boss": 1,
+    "ring groove": 1,
+    "flange": 3,
+    "groove": 5,
+    "recess": 1,
+    "round": 13,
+    "fillet": 8
+   }
+  },
+  "Mechanical Parts/Coupling/Hirth-joint/Hirth-joint-sample_D20x8_T16x60.step": {
+   "faces": 67,
+   "seconds": 3.49,
+   "features": {
+    "through hole": 1,
+    "disc": 1
+   }
+  },
+  "Electrical Parts/Breakers/Schneider_EZ9F16110_MCB/Schneider_EZ9F16110_MCB.step": {
+   "faces": 104,
+   "seconds": 0.22,
+   "features": {
+    "through hole": 2,
+    "disc": 2,
+    "pocket": 4,
+    "groove": 1,
+    "notch": 2,
+    "recess": 2,
+    "round": 1
+   }
+  },
+  "Electrical Parts/Endstop/endstop.stp": {
+   "faces": 19,
+   "seconds": 0.04,
+   "features": {
+    "window": 1,
+    "boss": 1
+   }
+  },
+  "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 5x2,5/Sprocket ISO606 simplex 5x2,5 z26.step": {
+   "faces": 189,
+   "seconds": 16.43,
+   "features": {
+    "through hole": 1,
+    "boss": 1,
+    "fillet": 26
+   }
+  },
+  "Symbols/Recycling Codes/PLA.stp": {
+   "faces": 122,
+   "seconds": 11.76,
+   "features": {
+    "window": 3,
+    "rib": 1,
+    "round": 4,
+    "chamfer": 1
+   }
+  },
+  "Architectural Parts/Construction blocks/Concrete block 14x39x19.step": {
+   "faces": 22,
+   "seconds": 0.06,
+   "features": {
+    "window": 2,
+    "rib": 1,
+    "fillet": 8
+   }
+  },
+  "Electronics Parts/IC/SMD/Xtal-3_2x2_5.step": {
+   "faces": 6,
+   "seconds": 0.01,
+   "features": {}
+  },
+  "Electrical Parts/Motors/DC motor/Motors/Motor-CC-12V-MITSUMI.step": {
+   "faces": 16,
+   "seconds": 0.02,
+   "features": {
+    "shaft": 1,
+    "round": 1
+   }
+  },
+  "Mechanical Parts/Carpentry iron profile/Perfil_R_5851.step": {
+   "faces": 12,
+   "seconds": 0.04,
+   "features": {
+    "window": 1
+   }
+  },
+  "Electrical Parts/Servos/SpringRC-SM-S4303R/SM-S4303R-2-arms-small-horn.stp": {
+   "faces": 40,
+   "seconds": 0.1,
+   "features": {
+    "stepped hole": 1,
+    "boss": 2,
+    "through hole": 8,
+    "blind hole": 1,
+    "round": 3
+   }
+  },
+  "Electronics Parts/Headers/2.54mm-pitch/female/1x10-female-pin-header.step": {
+   "faces": 96,
+   "seconds": 0.12,
+   "features": {
+    "pocket": 10,
+    "chamfer": 10
+   }
+  },
+  "Electronics Parts/Fuses/THT/fuse-MF-R500.step": {
+   "faces": 56,
+   "seconds": 0.13,
+   "features": {
+    "boss": 2,
+    "rib": 1,
+    "round": 5,
+    "fillet": 2
+   }
+  },
+  "Electronics Parts/Connectors/dupont-connectors/dupont-2_54mm-female-conn-1x1.step": {
+   "faces": 29,
+   "seconds": 0.12,
+   "features": {
+    "window": 2,
+    "pocket": 1,
+    "groove": 2
+   }
+  },
+  "Sensors/Ultrasonic Sensors/MaxSonar/MB1010/MaxSonar-MB1010.step": {
+   "faces": 14,
+   "seconds": 0.03,
+   "features": {
+    "disc": 1,
+    "column": 2,
+    "through hole": 2,
+    "round": 1
+   }
+  },
+  "Generic objects/Lac Cans/Lac-Can-400ml-cap.step": {
+   "faces": 7,
+   "seconds": 0.01,
+   "features": {
+    "shaft": 1,
+    "blind hole": 1,
+    "round": 1,
+    "fillet": 1
+   }
+  },
+  "Electronics Parts/Buzzers/Buzzer.step": {
+   "faces": 50,
+   "seconds": 0.12,
+   "features": {
+    "stepped hole": 1,
+    "blind hole": 1,
+    "disc": 1,
+    "ring groove": 1,
+    "boss": 1,
+    "pocket": 1,
+    "recess": 1,
+    "round": 1
+   }
+  },
+  "Mechanical Parts/Mountings/T8_screw_nut/Flange_nut/T8_Flange_nut.step": {
+   "faces": 60,
+   "seconds": 8.08,
+   "features": {
+    "through hole": 4,
+    "disc": 1,
+    "flange": 1,
+    "tapered hole": 2
+   }
+  },
+  "Electrical Parts/Push buttons/Black mushroom head push button - 22 mm.step": {
+   "faces": 293,
+   "seconds": 1.0,
+   "features": {
+    "shaft": 1,
+    "flange": 2,
+    "ring groove": 2,
+    "column": 1,
+    "boss": 4,
+    "blind hole": 4,
+    "window": 2,
+    "pocket": 8,
+    "groove": 6,
+    "notch": 8,
+    "recess": 5,
+    "rib": 4,
+    "round": 11,
+    "fillet": 1
+   }
+  },
+  "Architectural Parts/Hydro equipment/WallHungBidet.step": {
+   "faces": 24,
+   "seconds": 0.18,
+   "features": {
+    "through hole": 1,
+    "pocket": 1,
+    "round": 3
+   }
+  },
+  "Mechanical Parts/Profiles EN/EN10056 Unequal Angle Bars/Angle Bar 180x90x12 EN10056 S235JR.step": {
+   "faces": 11,
+   "seconds": 0.02,
+   "features": {
+    "flange": 1,
+    "round": 2,
+    "fillet": 1
+   }
+  },
+  "Generic objects/pushpins/pushpin-model-I.step": {
+   "faces": 8,
+   "seconds": 0.04,
+   "features": {
+    "boss": 1
+   }
+  },
+  "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 6x2,8/Sprocket ISO606 simplex 6x2,8 z33.step": {
+   "faces": 238,
+   "seconds": 23.35,
+   "features": {
+    "through hole": 1,
+    "boss": 1,
+    "fillet": 33
+   }
+  },
+  "Electronics Parts/Buttons/THT/cherry-mx-basic.step": {
+   "faces": 75,
+   "seconds": 0.33,
+   "features": {
+    "blind hole": 3,
+    "pocket": 1,
+    "slot": 2,
+    "notch": 2,
+    "recess": 1
+   }
+  },
+  "Mechanical Parts/Profiles EN/EN10219 Square Hollow Sections/Square hollow section 350x350x12.5 EN10219 S235JRH.step": {
+   "faces": 18,
+   "seconds": 0.06,
+   "features": {
+    "window": 1,
+    "round": 4,
+    "fillet": 4
+   }
+  },
+  "Electrical Parts/Motors/Stepper/28BYJ-48/28BYJ-48_gear_horn.step": {
+   "faces": 109,
+   "seconds": 14.11,
+   "features": {
+    "boss": 1,
+    "pocket": 1,
+    "fillet": 20,
+    "round": 10
+   }
+  },
+  "Industrial Design/Jewelry/Diamond/Diamond 3mm.step": {
+   "faces": 59,
+   "seconds": 0.14,
+   "features": {
+    "disc": 1,
+    "chamfer": 1
+   }
+  },
+  "Industrial Design/Coffee Capsules/Dolce_Gusto_type_capsule.step": {
+   "faces": 18,
+   "seconds": 0.14,
+   "features": {
+    "disc": 2,
+    "tapered hole": 1,
+    "fillet": 1,
+    "round": 4
+   }
+  },
+  "Generic objects/Scale Models/Bourjault ballpoint/Simplified model/ink.stp": {
+   "faces": 3,
+   "seconds": 0.0,
+   "features": {
+    "shaft": 1
+   }
+  },
+  "Generic objects/Scale Models/Bourjault ballpoint/Complex model/body.stp": {
+   "faces": 4,
+   "seconds": 0.01,
+   "features": {
+    "shaft": 1,
+    "through hole": 1,
+    "hollow section": 1
+   }
+  },
+  "Mechanical Parts/Bearings/linear_bearings/LMK10luu.step": {
+   "faces": 33,
+   "seconds": 0.05,
+   "features": {
+    "blind hole": 2,
+    "boss": 3,
+    "counterbored hole": 4,
+    "through hole": 1,
+    "chamfer": 4
+   }
+  },
+  "Electronics Parts/Capacitors/SMD/capsmd4x3.step": {
+   "faces": 41,
+   "seconds": 0.05,
+   "features": {
+    "disc": 1,
+    "notch": 2,
+    "round": 3
+   }
+  },
+  "Electronics Parts/Potentiometer/Potentiometer.step": {
+   "faces": 22,
+   "seconds": 0.03,
+   "features": {
+    "boss": 4,
+    "notch": 1,
+    "round": 4
+   }
+  },
+  "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 6x2,8/Sprocket ISO606 simplex 6x2,8 z17.step": {
+   "faces": 126,
+   "seconds": 8.87,
+   "features": {
+    "through hole": 1,
+    "boss": 1,
+    "fillet": 17
+   }
+  },
+  "Architectural Parts/Windows/Maxim-Air/Maxim Air double fixed glass and bind.step": {
+   "faces": 14,
+   "seconds": 0.03,
+   "features": {
+    "window": 2
+   }
+  },
+  "Generic objects/Foundation/Block_and_3_pile_assembly.step": {
+   "faces": 14,
+   "seconds": 0.03,
+   "features": {
+    "boss": 3,
+    "chamfer": 3
+   }
+  },
+  "Sensors/Cameras/Wide-170-Angle-Raspi-Camera.step": {
+   "faces": 3,
+   "seconds": 0.0,
+   "features": {
+    "disc": 1
+   }
+  },
+  "Electrical Parts/Servos/SpringRC-SM-S4303R/SM-S4303R-4-arms-horn.stp": {
+   "faces": 58,
+   "seconds": 0.24,
+   "features": {
+    "boss": 2,
+    "stepped hole": 1,
+    "through hole": 16,
+    "blind hole": 1,
+    "round": 5,
+    "fillet": 4
+   }
+  },
+  "Electronics Parts/Optical/SHARP/0A41SK/SHARP-0A41SK.step": {
+   "faces": 46,
+   "seconds": 0.13,
+   "features": {
+    "through hole": 2,
+    "rib": 1,
+    "boss": 2
+   }
+  },
+  "Electrical Parts/fans/fan-40x40mm.step": {
+   "faces": 172,
+   "seconds": 11.94,
+   "features": {
+    "disc": 1,
+    "through hole": 5,
+    "pocket": 8,
+    "rib": 8,
+    "round": 4
+   }
+  },
+  "Mechanical Parts/Wheels/Wheel-RC-1-8-17mm-hex/hex_coupler/Hex_Coupler_6mm_12hex_18L.step": {
+   "faces": 22,
+   "seconds": 0.05,
+   "features": {
+    "counterbored hole": 1,
+    "boss": 1,
+    "through hole": 1
+   }
+  },
+  "Medical Parts/01 Biomedical/Respirador ResistenciaTeam/Reespirator23 v7.step": {
+   "faces": 8,
+   "seconds": 0.44,
+   "features": {
+    "disc": 2
+   }
+  },
+  "HVAC/Pipes/Conections/Round_bend_reduction.step": {
+   "faces": 4,
+   "seconds": 0.01,
+   "features": {
+    "window": 1
+   }
+  },
+  "Computing/Storage/HDD/3-5inch-Disk-Drive-SATA.step": {
+   "faces": 39,
+   "seconds": 0.06,
+   "features": {
+    "through hole": 3,
+    "blind hole": 6,
+    "notch": 1,
+    "rib": 2
+   }
+  },
+  "Mechanical Parts/cable-chain-links/cable-chain-link-25_5x16x12_5mm.step": {
+   "faces": 29,
+   "seconds": 0.15,
+   "features": {
+    "boss": 2,
+    "through hole": 2,
+    "window": 1,
+    "groove": 2
+   }
+  },
+  "Mechanical Parts/Mountings/SC8UU/SC8UU.step": {
+   "faces": 35,
+   "seconds": 0.09,
+   "features": {
+    "through hole": 5,
+    "chamfer": 4
+   }
+  },
+  "Electronics Parts/Photoresistor/Photoresistor.step": {
+   "faces": 52,
+   "seconds": 0.1,
+   "features": {
+    "boss": 4,
+    "recess": 1
+   }
+  },
+  "Mechanical Parts/Profiles EN/EN10056 Equal Angle Bars/Angle Bar L65x65x7 EN10056 S235JR.step": {
+   "faces": 11,
+   "seconds": 0.02,
+   "features": {
+    "flange": 1,
+    "round": 2,
+    "fillet": 1
+   }
+  },
+  "Industrial Design/Chairs/IkeaLikeChair.step": {
+   "faces": 10,
+   "seconds": 0.02,
+   "features": {
+    "flange": 1,
+    "round": 1,
+    "fillet": 1
+   }
+  },
+  "Electronics Parts/Displays/TFT/2-4_tft_spi_240x320.step": {
+   "faces": 41,
+   "seconds": 0.12,
+   "features": {
+    "through hole": 8,
+    "window": 1,
+    "pocket": 1,
+    "flange": 2
+   }
+  },
+  "Electrical Parts/Motor Drivers/L298N/L298N.step": {
+   "faces": 30,
+   "seconds": 0.11,
+   "features": {
+    "notch": 6,
+    "rib": 5,
+    "flange": 6
+   }
+  },
+  "Industrial Design/Storage/GenericDrawers_1000x600x900mm.step": {
+   "faces": 57,
+   "seconds": 0.11,
+   "features": {
+    "boss": 6,
+    "blind hole": 3,
+    "pocket": 1,
+    "round": 4
+   }
+  },
+  "Mechanical Parts/Fasteners/Bolt Clearance Hole Cylinders/Metric/Normal/M90/M90NormalMax.step": {
+   "faces": 3,
+   "seconds": 0.0,
+   "features": {
+    "disc": 1
+   }
+  },
+  "Electronics Parts/Antennas/Antenna-GNSS-STA-901A.step": {
+   "faces": 179,
+   "seconds": 16.69,
+   "features": {
+    "disc": 2,
+    "blind hole": 4,
+    "boss": 1
+   }
+  },
+  "Electrical Parts/Hotend/j-head.step": {
+   "faces": 235,
+   "seconds": 0.69,
+   "features": {
+    "shaft": 1,
+    "flange": 1,
+    "ring groove": 1,
+    "counterbored hole": 1,
+    "disc": 1,
+    "through hole": 16,
+    "round": 20
+   }
+  },
+  "Pipes and tubes/PVC Tee 32mm.step": {
+   "faces": 25,
+   "seconds": 0.04,
+   "features": {
+    "boss": 2,
+    "disc": 1,
+    "counterbored hole": 1,
+    "stepped hole": 1
+   }
+  },
+  "Sports/Archery/Arrow Rest.step": {
+   "faces": 26,
+   "seconds": 0.04,
+   "features": {
+    "through hole": 1,
+    "boss": 1,
+    "round": 2
+   }
+  },
+  "Industrial Design/Chairs/Adirondack Chair.step": {
+   "faces": 21,
+   "seconds": 0.04,
+   "features": {}
+  },
+  "Mechanical Parts/Profiles EN/DIN1025-3 HE-A-Profiles/HE-A-Profile 1000 DIN1025-3 S235JR.step": {
+   "faces": 18,
+   "seconds": 0.05,
+   "features": {
+    "groove": 2,
+    "rib": 1,
+    "fillet": 4
+   }
+  },
+  "Industrial Design/Appliances/Microwave_builtIn.step": {
+   "faces": 29,
+   "seconds": 0.24,
+   "features": {
+    "boss": 2,
+    "pocket": 1,
+    "round": 1,
+    "fillet": 1
+   }
+  },
+  "Electronics Parts/Inductors/SMD/L_0805.step": {
+   "faces": 10,
+   "seconds": 0.02,
+   "features": {
+    "round": 4
+   }
+  },
+  "Electronics Parts/IC/SMD/WSON-6.step": {
+   "faces": 8,
+   "seconds": 0.01,
+   "features": {
+    "blind hole": 1
+   }
+  },
+  "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 8x3,0/Sprocket ISO606 simplex 8x3,0 z37.step": {
+   "faces": 267,
+   "seconds": 19.59,
+   "features": {
+    "boss": 1,
+    "through hole": 1,
+    "fillet": 37
+   }
+  },
+  "Generic objects/Scale Models/Sol Expert/1_87/Dir_A.step": {
+   "faces": 17,
+   "seconds": 0.03,
+   "features": {
+    "through hole": 1,
+    "boss": 3,
+    "fillet": 1
+   }
+  },
+  "HVAC/Ducts/Rectangular_circular/Square_round_transition_duct.step": {
+   "faces": 16,
+   "seconds": 3.04,
+   "features": {
+    "window": 1,
+    "round": 1
+   }
+  },
+  "Electronics Parts/Connectors/dupont-connectors/dupont-2_54mm-female-conn-1x5.step": {
+   "faces": 145,
+   "seconds": 0.93,
+   "features": {
+    "window": 10,
+    "pocket": 5,
+    "groove": 10
+   }
+  },
+  "Architectural Parts/Building Construction/Slab adjustable scaffolder.step": {
+   "faces": 31,
+   "seconds": 0.06,
+   "features": {
+    "column": 1,
+    "boss": 4,
+    "shaft": 2
+   }
+  },
+  "Architectural Parts/Windows/Maxim-Air/Maxim Air with fixed glass.step": {
+   "faces": 56,
+   "seconds": 0.13,
+   "features": {
+    "window": 4,
+    "slot": 1
+   }
+  },
+  "Mechanical Parts/Fasteners/Bolt Clearance Hole Cylinders/Unified/Normal/U_7s16/U_7s16NormalMean.step": {
+   "faces": 3,
+   "seconds": 0.0,
+   "features": {
+    "shaft": 1
+   }
+  },
+  "Architectural Parts/Doors/Wood/Double sliding doors with windows and trims.step": {
+   "faces": 66,
+   "seconds": 0.09,
+   "features": {
+    "slot": 2,
+    "groove": 1,
+    "flange": 2
+   }
+  },
+  "Mechanical Parts/Fasteners/Bolts & Screws/Metric/ISO4762 Hexagon socket head cap screws/Screw M10x12 ISO4762 8,8 A2K.step": {
+   "faces": 15,
+   "seconds": 0.02,
+   "features": {
+    "shaft": 1,
+    "pocket": 1,
+    "round": 1
+   }
+  },
+  "Industrial Design/Appliances/LaundryMachine_600mm.step": {
+   "faces": 31,
+   "seconds": 0.06,
+   "features": {
+    "boss": 3,
+    "blind hole": 1,
+    "round": 7,
+    "fillet": 1
+   }
+  },
+  "Generic objects/KeyChains/STEP/Terminal.step": {
+   "faces": 15,
+   "seconds": 0.02,
+   "features": {
+    "disc": 1,
+    "through hole": 1,
+    "window": 1,
+    "slot": 1
+   }
+  },
+  "Electronics Parts/Capacitors/SMD/C_0603.step": {
+   "faces": 10,
+   "seconds": 0.02,
+   "features": {
+    "round": 4
+   }
+  },
+  "Mechanical Parts/Profiles EN/EN10058 Flat steel bars/Flat Bar 80x12 EN10058 S235JR.step": {
+   "faces": 6,
+   "seconds": 0.01,
+   "features": {}
+  },
+  "Mechanical Parts/Pulleys/GT2Pulley-V2.stp": {
+   "faces": 54,
+   "seconds": 0.12,
+   "features": {
+    "disc": 2,
+    "flange": 1,
+    "through hole": 3,
+    "boss": 2
+   }
+  },
+  "Generic objects/lego_brick.step": {
+   "faces": 31,
+   "seconds": 0.08,
+   "features": {
+    "boss": 5,
+    "blind hole": 5,
+    "pocket": 1,
+    "flange": 4
+   }
+  },
+  "Electrical Parts/Push buttons/Blue Push-button - 22 mm.step": {
+   "faces": 287,
+   "seconds": 0.63,
+   "features": {
+    "disc": 1,
+    "ring groove": 1,
+    "flange": 1,
+    "column": 1,
+    "boss": 4,
+    "blind hole": 4,
+    "window": 2,
+    "pocket": 8,
+    "groove": 6,
+    "notch": 8,
+    "recess": 5,
+    "rib": 4,
+    "fillet": 1,
+    "round": 10
+   }
+  }
+ }
+}

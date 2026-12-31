@@ -1,0 +1,81 @@
+.................x....                                                   [100%]
+==================================== PASSES ====================================
+_________________________ test_sz3_layers[two holes-2] _________________________
+----------------------------- Captured stdout call -----------------------------
+two holes 2 3289 cells; 86 edges cut in two for 2 layers ; pairs 7 ; lines 1554 least cells crossed 2 ; least mean ratio 0.336
+_________________________ test_sz3_layers[two holes-3] _________________________
+----------------------------- Captured stdout call -----------------------------
+two holes 3 10972 cells; 693 edges cut in two for 3 layers ; pairs 8 ; lines 2019 least cells crossed 3 ; least mean ratio 0.282
+_____________________ test_sz3_layers[hole near an edge-2] _____________________
+----------------------------- Captured stdout call -----------------------------
+hole near an edge 2 3451 cells; 102 edges cut in two for 2 layers ; pairs 2 ; lines 564 least cells crossed 2 ; least mean ratio 0.321
+_____________________ test_sz3_layers[hole near an edge-3] _____________________
+----------------------------- Captured stdout call -----------------------------
+hole near an edge 3 12853 cells; 943 edges cut in two for 3 layers ; pairs 3 ; lines 806 least cells crossed 3 ; least mean ratio 0.273
+______________________ test_sz3_layers[crossing bores-2] _______________________
+----------------------------- Captured stdout call -----------------------------
+crossing bores 2 13624 cells; 1421 edges cut in two for 2 layers ; pairs 6 ; lines 1153 least cells crossed 2 ; least mean ratio 0.245
+______________________ test_sz3_layers[crossing bores-3] _______________________
+----------------------------- Captured stdout call -----------------------------
+crossing bores 3 38670 cells; 5574 edges cut in two for 3 layers ; pairs 8 ; lines 1614 least cells crossed 3 ; least mean ratio 0.125
+___________________________ test_sz3_layers[tray-2] ____________________________
+----------------------------- Captured stdout call -----------------------------
+tray 2 42089 cells; 30 edges cut in two for 2 layers ; pairs 23 ; lines 3682 least cells crossed 2 ; least mean ratio 0.343
+___________________________ test_sz3_layers[tray-3] ____________________________
+----------------------------- Captured stdout call -----------------------------
+tray 3 169383 cells; 7619 edges cut in two for 3 layers ; pairs 26 ; lines 4084 least cells crossed 4 ; least mean ratio 0.238
+__________________________ test_sz3_layers[slotted-2] __________________________
+----------------------------- Captured stdout call -----------------------------
+slotted 2 7918 cells; 231 edges cut in two for 2 layers ; pairs 68 ; lines 9933 least cells crossed 2 ; least mean ratio 0.307
+__________________________ test_sz3_layers[slotted-3] __________________________
+----------------------------- Captured stdout call -----------------------------
+slotted 3 23360 cells; 1797 edges cut in two for 3 layers ; pairs 81 ; lines 10443 least cells crossed 3 ; least mean ratio 0.277
+_______________________ test_sz3_layers[ball in a box-2] _______________________
+----------------------------- Captured stdout call -----------------------------
+ball in a box 2 11702 cells; 752 edges cut in two for 2 layers ; pairs 6 ; lines 820 least cells crossed 2 ; least mean ratio 0.242
+_______________________ test_sz3_layers[ball in a box-3] _______________________
+----------------------------- Captured stdout call -----------------------------
+ball in a box 3 29288 cells; 2475 edges cut in two for 3 layers ; pairs 6 ; lines 893 least cells crossed 3 ; least mean ratio 0.241
+_____ test_sz4_fewer_unknowns_for_the_same_error[hole near an edge-energy] _____
+----------------------------- Captured stdout call -----------------------------
+hole near an edge reference (130173, 0.021258089775403163, 5.096900753314613)
+   energy: planned 18711 unknowns, error 1.90e-03; uniform {3276: 0.02961, 4731: 0.00989, 9654: 0.00529, 20604: 0.00361, 49398: 0.00142}; gain 1.9
+   energy: planned 63603 unknowns, error 5.97e-04; uniform {3276: 0.02961, 4731: 0.00989, 9654: 0.00529, 20604: 0.00361, 49398: 0.00142}; gain 1.7
+   stress: planned 18711 unknowns, error 2.59e-02; uniform {3276: 0.68428, 4731: 0.43408, 9654: 0.33699, 20604: 0.21123, 49398: 0.09667}; gain 21.3
+   stress: planned 63603 unknowns, error 3.91e-03; uniform {3276: 0.68428, 4731: 0.43408, 9654: 0.33699, 20604: 0.21123, 49398: 0.09667}; gain 105.0
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     VERIFIED      15 passed
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      17 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz1_distances
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz2_cutting_edges[T3]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz2_cutting_edges[T6]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz2_cutting_edges[T4]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz2_cutting_edges[T10]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[two holes-2]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[two holes-3]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[hole near an edge-2]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[hole near an edge-3]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[crossing bores-2]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[crossing bores-3]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[tray-2]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[tray-3]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[slotted-2]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[slotted-3]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[ball in a box-2]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz3_layers[ball in a box-3]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz4_fewer_unknowns_for_the_same_error[two holes-stress]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz4_fewer_unknowns_for_the_same_error[hole near an edge-energy]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz4_fewer_unknowns_for_the_same_error[hole near an edge-stress]
+PASSED tests/toporlogy/test_workflow_sizes.py::test_sz5_the_plan_says_why
+XFAIL tests/toporlogy/test_workflow_sizes.py::test_sz4_fewer_unknowns_for_the_same_error[two holes-energy] - 0.99 and 1.02 times the unknowns: the bridge hardly matters for the energy
+21 passed, 1 xfailed in 480.80s (0:08:00)

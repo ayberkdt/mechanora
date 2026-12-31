@@ -21,11 +21,28 @@ import toporlogy  # noqa: E402,F401  (side effect: PARDISO before torch)
 
 
 # ---------------------------------------------------------------------------------------------- verification report
+import contextlib  # noqa: E402
 import json  # noqa: E402
 
 import pytest  # noqa: E402
 
 import _verification as V  # noqa: E402
+from _cad_samples import without_gmsh  # noqa: E402
+
+
+class _KernelFirst:
+    """Netgen and NGSolve bring an OpenCASCADE of their own, and ours has to be loaded before it (cad/kernel.py). Some
+    test files import NGSolve while they are collected; so the first import of either loads ours."""
+
+    def find_spec(self, name: str, path: object = None, target: object = None) -> None:
+        if name in ("netgen", "ngsolve") and self in sys.meta_path:
+            sys.meta_path.remove(self)
+            from toporlogy.cad.kernel import NoCadKernel, occ
+            with contextlib.suppress(NoCadKernel):
+                occ()
+
+
+sys.meta_path.insert(0, _KernelFirst())
 
 
 def pytest_configure(config: pytest.Config) -> None:
@@ -39,6 +56,7 @@ def pytest_configure(config: pytest.Config) -> None:
 def pytest_collection_modifyitems(session: pytest.Session, config: pytest.Config, items: list[pytest.Item]) -> None:
     V.COLLECTED[:] = [V.item_record(i) for i in items]          # before -m / -k deselection (strict-xfail ledger)
     V.missed_by_comparison(items)
+    without_gmsh(items)
     if config.pluginmanager.hasplugin("ykn.evidence") or config.pluginmanager.hasplugin("ykn.evidence.pytest_plugin"):
         from toporlogy.configuration.ykn_contracts import claim_marks
         marks = claim_marks()                                   # ykn test: the tests that the claims rest on

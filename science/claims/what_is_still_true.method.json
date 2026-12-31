@@ -1,0 +1,109 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.what_is_still_true",
+ "summary": "key(step) = SHA-256(digests of its inputs, digest of its code and of every module that it imports)",
+ "implementations": [
+  {
+   "symbol": "toporlogy.workflow.thread.value_digest"
+  },
+  {
+   "symbol": "toporlogy.core.code_digest.code_of"
+  },
+  {
+   "symbol": "toporlogy.core.code_digest.modules_reached"
+  },
+  {
+   "symbol": "toporlogy.workflow.part_thread.part_thread"
+  },
+  {
+   "symbol": "toporlogy.workflow.thread.ResultStore.record"
+  },
+  {
+   "symbol": "toporlogy.workflow.thread.ResultStore.put"
+  },
+  {
+   "symbol": "toporlogy.workflow.thread.ResultStore.get"
+  },
+  {
+   "symbol": "toporlogy.workflow.thread.ResultStore.records"
+  },
+  {
+   "symbol": "toporlogy.workflow.thread.ResultStore.size"
+  },
+  {
+   "symbol": "toporlogy.workflow.thread.ResultStore.trim"
+  },
+  {
+   "symbol": "toporlogy.workflow.thread.ResultStore.used"
+  },
+  {
+   "symbol": "toporlogy.workflow.thread.DigitalThread.given"
+  },
+  {
+   "symbol": "toporlogy.workflow.thread.DigitalThread.file"
+  },
+  {
+   "symbol": "toporlogy.workflow.thread.DigitalThread.step"
+  },
+  {
+   "symbol": "toporlogy.workflow.thread.DigitalThread.after"
+  },
+  {
+   "symbol": "toporlogy.workflow.thread.DigitalThread.before"
+  },
+  {
+   "symbol": "toporlogy.workflow.thread.DigitalThread.code"
+  },
+  {
+   "symbol": "toporlogy.workflow.thread.DigitalThread.state"
+  },
+  {
+   "symbol": "toporlogy.workflow.thread.DigitalThread.run"
+  },
+  {
+   "symbol": "toporlogy.workflow.thread.DigitalThread.again"
+  },
+  {
+   "symbol": "toporlogy.workflow.thread.DigitalThread.forget"
+  },
+  {
+   "symbol": "toporlogy.workflow.thread.DigitalThread.record"
+  },
+  {
+   "symbol": "toporlogy.workflow.thread.DigitalThread.drawing"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.code_seen_by_its_text",
+   "kind": "intended_use",
+   "description": "A step depends on its inputs and on the code that it imports, and on nothing else. Otherwise: A step that reads the clock, the environment or a file by itself can be called true when it is not.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: steps that are functions of Python with inputs that can be written down. Not shown: Environment variables, the clock, programs outside of Python and files that a step opens by itself are not seen. The digests are no protection against deceit."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.what_is_still_true#main",
+   "proposition": "After a change of a drawing, a load, a setting or a line of code exactly the results that depend on it are called untrue, and exactly these are calculated again.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_thread.py::test_dt1_random_graphs[0]",
+      "test_thread.py::test_dt1_random_graphs[1]",
+      "test_thread.py::test_dt1_random_graphs[2]",
+      "test_thread.py::test_dt1_random_graphs[3]",
+      "test_part_thread.py::test_pt1_pt3_ten_changes",
+      "test_thread.py::test_dt7_damage"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

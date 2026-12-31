@@ -1,0 +1,335 @@
+DS1 (1.0, 1.0, 1.0) [np.float64(0.02747849476311966), np.float64(0.00839637268198199), np.float64(0.002465577960964859), np.float64(0.0006677353383978036)] 1.8845775724513825
+FDS1 (1.0, 0.7, 1.4) [np.float64(0.057950305427870545), np.float64(0.01482144985659552), np.float64(0.00417394433906797), np.float64(0.0010888920680361027)] 1.9385504019013093
+.DS2 0.0365364627755379 -0.00431538216991767
+FDS3 plate 1 {'pieces': 1, 'euler': 0, 'handles': 1, 'open edges': 0, 'crowded edges': 0, 'pinched points': 0, 'faces turned': 0} -0.0012913959728033664
+DS3 plate 3 {'pieces': 1, 'euler': -4, 'handles': 3, 'open edges': 0, 'crowded edges': 0, 'pinched points': 0, 'faces turned': 0} -0.001630596416871688
+.DS4 0.5 closed 40 quadrilaterals seen from the wrong side 47
+FDS4 0.25 closed 40 quadrilaterals seen from the wrong side 122
+FDS5 cantilever cells 0.993 topology (1, 5) {'triangles': {'faces': 58968, 'volume': -0.004131669619014566, 'rms': 0.01991381293313078, 'worst': 0.24311174507539068, 'wall': 1.5182746260196347}, 'quadrilaterals': {'faces': 7260, 'volume': 0.0008506092706999091, 'rms': 0.013967936013213911, 'worst': 0.2889350397263043, 'wall': 1.1236737870864881}}
+.DS5 bridge cells 0.994 topology (1, 5) {'triangles': {'faces': 70216, 'volume': -0.001559014893743993, 'rms': 0.01830373503279887, 'worst': 0.4447851832986048, 'wall': 3.0}, 'quadrilaterals': {'faces': 8726, 'volume': -0.0007460795200727732, 'rms': 0.016176707239664478, 'worst': 0.2642668818474226, 'wall': 2.977106823202366}}
+.DS5 bracket cells 0.994 topology (1, 8) {'triangles': {'faces': 88184, 'volume': -0.001124729579285444, 'rms': 0.020074279608745808, 'worst': 0.4174295402748321, 'wall': 0.7680840222950948}, 'quadrilaterals': {'faces': 10904, 'volume': -0.0022222153147547496, 'rms': 0.02137239504624848, 'worst': 1.2644658273879328, 'wall': 1.4265226970689677}}
+.DS5 stool cells 0.497 topology (1, 0) {'triangles': {'faces': 70012, 'volume': -0.0028327265869949603, 'rms': 0.017853234629447653, 'worst': 0.35932449560846125, 'wall': 0.6176344514891777}, 'quadrilaterals': {'faces': 34862, 'volume': -0.0006136851754650063, 'rms': 0.007547418001612379, 'worst': 0.6097367666068839, 'wall': 0.5570108994102725}}
+FDS5 crank cells 0.994 topology (1, 2) {'triangles': {'faces': 54920, 'volume': -0.0017293562141064145, 'rms': 0.019618630339685535, 'worst': 0.4082352123568096, 'wall': 2.007961440549816}, 'quadrilaterals': {'faces': 6854, 'volume': -0.0002559658988305902, 'rms': 0.014784365764902626, 'worst': 0.2280416353699984, 'wall': 2.098105739612678}}
+.DS6 {'pieces': 405, 'euler': 822, 'handles': -6, 'open edges': 0, 'crowded edges': 12, 'pinched points': 0, 'faces turned': 294} {'pieces': 13, 'euler': -74, 'handles': 50, 'open edges': 0, 'crowded edges': 0, 'pinched points': 0, 'faces turned': 0}
+.SP1 poles 8.881784197001252e-16 jump 3.3727754188743554e-13 curvature 2.2743231047604428e-14
+.FSP3 ball [0.0020683811331664885, 0.0011051627391895095, 0.00023932521037237786] [3.765565775601109, 2.6896335902294832, 1.198480862562014] order 2.2072145446812006
+.SP3 ring [0.013807501752119077, 0.003588171711751287, 0.0011912825517801254] [15.47517987596854, 9.1448096496517, 5.62326020183486] order 1.5907332957006233
+FSP3 ellipsoid [0.005892053459557927, 0.0016899574892312067, 0.0005277169723368194] [7.260225627452115, 4.495219098888599, 2.3431216860824744] order 1.6791506669815566
+FSP4 83 faces, worst part of the size 9.930136612989092e-16
+.FSP6 [0.2273 0.2641 0.3915 0.2176 0.2146 0.1861 0.1061 0.2241 0.3024 0.2991]
+FSP7 cantilever patches 2786 within 0.2 mm 0.9998217548237601 within 0.1 mm 0.9898845862483846 rms 0.02109436519817673 worst 0.23058338497993808 jump 17.584023777050785 patches with a jump over 5 degrees 0.20172290021536252
+.SP7 bridge patches 3132 within 0.2 mm 0.9987448223923685 within 0.1 mm 0.9796975021965608 rms 0.03125177896632865 worst 0.6358374697030472 jump 45.23585843474338 patches with a jump over 5 degrees 0.2161558109833972
+.SP7 bracket patches 3102 within 0.2 mm 0.9935806431701747 within 0.1 mm 0.9673065448634858 rms 0.04432585646406696 worst 1.4956677682083548 jump 54.358666921161856 patches with a jump over 5 degrees 0.26563507414571247
+.SP7 stool patches 3134 within 0.2 mm 0.9982802526705692 within 0.1 mm 0.9899460925356351 rms 0.026325170781690582 worst 0.4585308274607647 jump 20.15278815202134 patches with a jump over 5 degrees 0.2412252712188896
+.SP7 crank patches 2272 within 0.2 mm 0.9991791504206854 within 0.1 mm 0.9911758670223682 rms 0.022581824713567202 worst 0.31980398135139015 jump 26.36918059510544 patches with a jump over 5 degrees 0.2671654929577465
+..
+=================================== FAILURES ===================================
+_________________________ test_ds1_second_order[axes0] _________________________
+
+axes = (1.0, 1.0, 1.0)
+
+    @pytest.mark.parametrize("axes", [(1.0, 1.0, 1.0), (1.0, 0.7, 1.4)])
+    def test_ds1_second_order(axes: tuple[float, float, float]) -> None:
+        a = np.asarray(axes)
+    
+        def phi(X: np.ndarray) -> np.ndarray:                                        # no distance, and steeper on one side
+            return np.asarray((np.linalg.norm(X / a, axis=1) - 1.0) * (1.0 + 0.3 * X[:, 0]))
+        worst = []
+        for h in (0.4, 0.2, 0.1, 0.05):
+            s = dual_surface(phi, [-1.61] * 3, [1.63] * 3, h)
+            assert s.closed and s.report["handles"] == 0 and s.report["pieces"] == 1
+            worst.append(off(phi, s.V, s.triangles()).max())
+        order = math.log2(worst[-2] / worst[-1])
+        print("DS1", axes, worst, order)
+>       assert order >= 1.9
+E       assert 1.8845775724513825 >= 1.9
+
+tests/toporlogy/test_dual_surface.py:49: AssertionError
+_________________________ test_ds2_corners_are_corners _________________________
+
+    def test_ds2_corners_are_corners() -> None:
+        R = turn(3)
+        half = np.array([0.8, 0.55, 0.3])
+    
+        def box(X: np.ndarray) -> np.ndarray:
+            return np.asarray((np.abs(X @ R) - half).max(axis=1))
+        s = dual_surface(box, [-1.2] * 3, [1.2] * 3, 0.13)
+        corners = (np.array(np.meshgrid([-1, 1], [-1, 1], [-1, 1])).reshape(3, -1).T * half) @ R.T
+        got = s.V[s.rank == 3]
+        d = np.linalg.norm(corners[:, None] - got[None], axis=2).min(axis=1)
+        V = volume(s.V, s.triangles())
+        print("DS2", d.max(), V / (8 * half.prod()) - 1)
+>       assert s.closed and len(got) == 8 and d.max() < 1e-9
+E       AssertionError: assert (True and 8 == 8 and np.float64(0.0365364627755379) < 1e-09)
+E        +  where True = DualSurface(V=array([[-0.83019565, -0.20758454,  0.1789459 ],\n       [-0.90774057, -0.31493656,  0.31578947],\n       [...t={'pieces': 1, 'euler': 2, 'handles': 0, 'open edges': 0, 'crowded edges': 0, 'pinched points': 0, 'faces turned': 0}).closed
+E        +  and   8 = len(array([[-0.90774057, -0.31493656,  0.31578947],\n       [-0.94736842,  0.2335052 ,  0.09953141],\n       [-0.2078494 ,  ...2528598, -0.77350893],\n       [ 0.94736842, -0.2335052 , -0.09953141],\n       [ 0.90774057,  0.31493656, -0.31578947]]))
+E        +  and   np.float64(0.0365364627755379) = <built-in method max of numpy.ndarray object at 0x7f13aeb303f0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f13aeb303f0> = array([1.36863296e-02, 1.53439972e-13, 3.65364628e-02, 1.48493457e-02,\n       1.48493457e-02, 3.65364628e-02, 4.59461853e-13, 1.36863296e-02]).max
+
+tests/toporlogy/test_dual_surface.py:66: AssertionError
+_____________ test_ds4_random_fields_give_closed_surfaces[0.5-39] ______________
+
+h = 0.5, least = 39
+
+    @pytest.mark.parametrize("h, least", [(0.5, 39), (0.25, 40)])
+    def test_ds4_random_fields_give_closed_surfaces(h: float, least: int) -> None:
+        closed = turned = 0
+        for seed in range(100, 140):
+            phi = waves(seed)
+            s = dual_surface(phi, [-4.6] * 3, [4.6] * 3, h)
+            assert s.report["open edges"] == 0 and s.report["pinched points"] == 0, seed
+            P = s.V[s.Q]
+            n = np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 1])
+            m = P.mean(axis=1)
+            eps = 1e-3
+            G = np.stack([phi(m + eps * e) - phi(m - eps * e) for e in np.eye(3)], axis=1)
+            turned += int((np.einsum("ij,ij->i", n, G) < -0.5 * np.linalg.norm(n, axis=1) * np.linalg.norm(G, axis=1)).sum())
+            assert volume(s.V, s.triangles()) > 0.0
+            closed += s.closed
+            assert s.closed == (s.report["crowded edges"] == 0)
+        print("DS4", h, "closed", closed, "quadrilaterals seen from the wrong side", turned)
+>       assert closed >= least and turned == 0
+E       assert (40 >= 39 and 47 == 0)
+
+tests/toporlogy/test_dual_surface.py:138: AssertionError
+_____________ test_ds4_random_fields_give_closed_surfaces[0.25-40] _____________
+
+h = 0.25, least = 40
+
+    @pytest.mark.parametrize("h, least", [(0.5, 39), (0.25, 40)])
+    def test_ds4_random_fields_give_closed_surfaces(h: float, least: int) -> None:
+        closed = turned = 0
+        for seed in range(100, 140):
+            phi = waves(seed)
+            s = dual_surface(phi, [-4.6] * 3, [4.6] * 3, h)
+            assert s.report["open edges"] == 0 and s.report["pinched points"] == 0, seed
+            P = s.V[s.Q]
+            n = np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 1])
+            m = P.mean(axis=1)
+            eps = 1e-3
+            G = np.stack([phi(m + eps * e) - phi(m - eps * e) for e in np.eye(3)], axis=1)
+            turned += int((np.einsum("ij,ij->i", n, G) < -0.5 * np.linalg.norm(n, axis=1) * np.linalg.norm(G, axis=1)).sum())
+            assert volume(s.V, s.triangles()) > 0.0
+            closed += s.closed
+            assert s.closed == (s.report["crowded edges"] == 0)
+        print("DS4", h, "closed", closed, "quadrilaterals seen from the wrong side", turned)
+>       assert closed >= least and turned == 0
+E       assert (40 >= 40 and 122 == 0)
+
+tests/toporlogy/test_dual_surface.py:138: AssertionError
+____________________ test_ds5_five_designs_both_ways[stool] ____________________
+
+name = 'stool'
+
+    @pytest.mark.parametrize("name", [n if n in ("cantilever", "crank") else pytest.param(n, marks=pytest.mark.slow) for n in NAMES])
+    def test_ds5_five_designs_both_ways(name: str) -> None:
+        r = finished(name)
+        phi: Field = r.implicit
+        lo, hi = np.round(r.V.min(axis=0), 3), np.round(r.V.max(axis=0), 3)
+        true = counted_volume(phi, lo, hi, 0.2)
+        want = surface_topology(r.F, len(r.V))
+        s: DualSurface | None = None
+        for part in (2, 3, 4):
+            h = 2.0 / part
+            s = dual_surface(phi, lo - 1.37 * h, hi + 1.21 * h, h)
+            if s.closed and (s.report["pieces"], s.report["handles"]) == (want["pieces"], want["handles"]):
+                break
+        assert s is not None and s.closed
+        T = s.triangles()
+        rows = {}
+        for what, V, F, n in (("triangles", r.V, r.F, len(r.F)), ("quadrilaterals", s.V, T, len(s.Q))):
+            d = off(phi, V, F)
+            w = ray_thickness(V, F, r.phi, r.grid)
+            rows[what] = {"faces": n, "volume": volume(V, F) / true - 1.0, "rms": float(np.sqrt((d * d).mean())), "worst": float(d.max()),
+                          "wall": w["p1"]}
+        print("DS5", name, "cells", round(s.size, 3), "topology", (want["pieces"], want["handles"]), rows)
+        assert (s.report["pieces"], s.report["handles"]) == (want["pieces"], want["handles"])
+        for q in rows.values():
+            assert abs(q["volume"]) < 0.006 and q["rms"] < 0.05
+        assert abs(rows["triangles"]["wall"] - rows["quadrilaterals"]["wall"]) < 1.0
+>       assert rows["quadrilaterals"]["faces"] < rows["triangles"]["faces"] / 2.5
+E       assert 34862 < (70012 / 2.5)
+
+tests/toporlogy/test_dual_surface.py:178: AssertionError
+________________ test_sp2_closed_and_one_plane_in_every_corner _________________
+
+    def test_sp2_closed_and_one_plane_in_every_corner() -> None:
+        seen: set[int] = set()
+        for seed in range(8):
+            phi = waves(seed)
+            s = dual_surface(phi, [-4.6] * 3, [4.6] * 3, 0.5)
+            if not s.closed:
+                continue
+            s = evened(s, phi, 6)
+            P = net_poles(s.V, s.Q)
+            side = _borders(P)
+            first: dict[tuple[int, int], np.ndarray] = {}
+            gap = 0.0
+            for q, quad in enumerate(s.Q.tolist()):
+                for i in range(4):
+                    a, b = quad[i], quad[(i + 1) % 4]
+                    if (b, a) in first:
+                        gap = max(gap, float(np.abs(first[b, a][::-1] - side[q, i]).max()))
+                    first[a, b] = side[q, i]
+            corner = np.array([(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)])
+            N = patch_points(P, corner[:, 0], corner[:, 1])[1]                                        # (m, 4, 3)
+            order = np.argsort(s.Q.ravel(), kind="stable")
+            n, at = N.reshape(-1, 3)[order], s.Q.ravel()[order]
+            start = np.flatnonzero(np.diff(at, prepend=-1))
+            ref = np.repeat(n[start], np.diff(np.append(start, len(at))), axis=0)
+            angle = float(np.linalg.norm(np.cross(n, ref), axis=1).max())
+            seen |= set(np.bincount(s.Q.ravel()).tolist())
+>           assert gap < 1e-13 * 8 and angle < 1e-9, (seed, gap, angle)
+E           AssertionError: (0, 0.0, 0.9991327226950182)
+E           assert (0.0 < (1e-13 * 8) and 0.9991327226950182 < 1e-09)
+
+tests/toporlogy/test_cad_patches.py:88: AssertionError
+_______________________ test_sp3_patches_converge[ring] ________________________
+
+shape = 'ring'
+
+    @pytest.mark.parametrize("shape", ["ball", "ring", "ellipsoid"])
+    def test_sp3_patches_converge(shape: str) -> None:
+        axes = np.array([1.0, 0.8, 1.3])
+    
+        def phi(X: np.ndarray) -> np.ndarray:
+            if shape == "ball":
+                return np.asarray(np.linalg.norm(X, axis=1) - 1.0)
+            if shape == "ring":
+                return np.asarray(np.hypot(np.hypot(X[:, 0], X[:, 1]) - 1.0, X[:, 2]) - 0.45)
+            return np.asarray((X * X / axes ** 2).sum(axis=1) - 1.0) * 0.5
+    
+        def slope(X: np.ndarray) -> np.ndarray:
+            return np.stack([phi(X + 1e-5 * e) - phi(X - 1e-5 * e) for e in np.eye(3)], axis=1) / 2e-5
+    
+        def onto(X: np.ndarray) -> np.ndarray:
+            for _ in range(4):
+                G = slope(X)
+                X = X - (phi(X) / (G * G).sum(axis=1))[:, None] * G
+            return X
+        worst, jump = [], []
+        for h in (0.4, 0.2, 0.1):
+            s = evened(dual_surface(phi, [-1.7] * 3, [1.75] * 3, h), phi, 10)
+            f = fitted_net(s.V, s.Q, onto, lambda X: slope(X) / np.linalg.norm(slope(X), axis=1, keepdims=True), fair=1e-3)
+            worst.append(f.worst)
+            jump.append(f.jump)
+        print("SP3", shape, worst, jump, "order", math.log2(worst[1] / worst[2]))
+>       assert math.log2(worst[1] / worst[2]) >= 1.8 and jump[0] > jump[1] > jump[2]
+E       assert (1.5907332957006233 >= 1.8)
+E        +  where 1.5907332957006233 = <built-in function log2>((0.003588171711751287 / 0.0011912825517801254))
+E        +    where <built-in function log2> = math.log2
+
+tests/toporlogy/test_cad_patches.py:119: AssertionError
+_____________________ test_sp3_patches_converge[ellipsoid] _____________________
+
+shape = 'ellipsoid'
+
+    @pytest.mark.parametrize("shape", ["ball", "ring", "ellipsoid"])
+    def test_sp3_patches_converge(shape: str) -> None:
+        axes = np.array([1.0, 0.8, 1.3])
+    
+        def phi(X: np.ndarray) -> np.ndarray:
+            if shape == "ball":
+                return np.asarray(np.linalg.norm(X, axis=1) - 1.0)
+            if shape == "ring":
+                return np.asarray(np.hypot(np.hypot(X[:, 0], X[:, 1]) - 1.0, X[:, 2]) - 0.45)
+            return np.asarray((X * X / axes ** 2).sum(axis=1) - 1.0) * 0.5
+    
+        def slope(X: np.ndarray) -> np.ndarray:
+            return np.stack([phi(X + 1e-5 * e) - phi(X - 1e-5 * e) for e in np.eye(3)], axis=1) / 2e-5
+    
+        def onto(X: np.ndarray) -> np.ndarray:
+            for _ in range(4):
+                G = slope(X)
+                X = X - (phi(X) / (G * G).sum(axis=1))[:, None] * G
+            return X
+        worst, jump = [], []
+        for h in (0.4, 0.2, 0.1):
+            s = evened(dual_surface(phi, [-1.7] * 3, [1.75] * 3, h), phi, 10)
+            f = fitted_net(s.V, s.Q, onto, lambda X: slope(X) / np.linalg.norm(slope(X), axis=1, keepdims=True), fair=1e-3)
+            worst.append(f.worst)
+            jump.append(f.jump)
+        print("SP3", shape, worst, jump, "order", math.log2(worst[1] / worst[2]))
+>       assert math.log2(worst[1] / worst[2]) >= 1.8 and jump[0] > jump[1] > jump[2]
+E       assert (1.6791506669815566 >= 1.8)
+E        +  where 1.6791506669815566 = <built-in function log2>((0.0016899574892312067 / 0.0005277169723368194))
+E        +    where <built-in function log2> = math.log2
+
+tests/toporlogy/test_cad_patches.py:119: AssertionError
+____________ test_sp4_sp5_the_faces_of_the_drawing_come_back[1e-05] ____________
+
+noise = 1e-05
+
+    @cad_test
+    @pytest.mark.parametrize("noise", [0.0, 1e-5])
+    def test_sp4_sp5_the_faces_of_the_drawing_come_back(noise: float) -> None:
+        rng, count, worst = np.random.default_rng(7), 0, 0.0
+        for k in known_parts(occ()):
+            p = cad_part(k.shape, k.name)
+            if not p.solids:
+                continue
+            size = float(np.linalg.norm(p.box[1] - p.box[0]))
+            t = triangles_of(p, 1e-3 * size)
+            V = t.points + noise * size * rng.uniform(-1.0, 1.0, t.points.shape)
+            got = faces_in_triangles(V, t.cells, 1e-7 * size if noise == 0.0 else 5e-5 * size)
+            found = {}
+            for q in got.faces:
+                faces, n = np.unique(t.face[q.triangles], return_counts=True)
+                for f in faces[n > 0.5 * n.sum() / len(faces)]:
+                    found.setdefault(int(f), q)
+            for f in p.faces:
+                if f.kind not in ANALYTIC:
+                    continue
+                assert f.id in found, (k.name, f.id, f.kind)
+                q = found[f.id]
+>               assert q.form.kind == f.kind, (k.name, f.id, f.kind, q.form.kind)
+E               AssertionError: ('plate with a hole', 2, 'plane', 'torus')
+E               assert 'torus' == 'plane'
+E                 
+E                 - plane
+E                 + torus
+
+tests/toporlogy/test_cad_patches.py:167: AssertionError
+___________________ test_sp6_what_is_not_there_is_not_found ____________________
+
+    @cad_test
+    def test_sp6_what_is_not_there_is_not_found() -> None:
+        shares = []
+        for seed in range(200, 210):
+            phi = waves(seed, most=1.6)
+            s = evened(dual_surface(lambda X, phi=phi: np.maximum(phi(X), -9.0), [-4.6] * 3, [4.6] * 3, 0.25), phi, 5)
+            T = s.triangles()
+            P = s.V[T]
+            inner = np.linalg.norm(P.mean(axis=1), axis=1) < 3.8                                 # the ball around it is one
+            F = T[inner]
+            shares.append(faces_in_triangles(s.V, F, 1e-4 * 8.0).share)
+        print("SP6", np.round(shares, 4))
+>       assert max(shares) <= 0.05
+E       assert 0.3915252483326882 <= 0.05
+E        +  where 0.3915252483326882 = max([0.22725720670207356, 0.26407367620154015, 0.3915252483326882, 0.2176476525459857, 0.21457121597370157, 0.18608568679713583, ...])
+
+tests/toporlogy/test_cad_patches.py:188: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        6 passed, 2 FAILED
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_dual_surface.py::test_ds1_second_order[axes0] - a...
+FAILED tests/toporlogy/test_dual_surface.py::test_ds2_corners_are_corners - A...
+FAILED tests/toporlogy/test_dual_surface.py::test_ds4_random_fields_give_closed_surfaces[0.5-39]
+FAILED tests/toporlogy/test_dual_surface.py::test_ds4_random_fields_give_closed_surfaces[0.25-40]
+FAILED tests/toporlogy/test_dual_surface.py::test_ds5_five_designs_both_ways[stool]
+FAILED tests/toporlogy/test_cad_patches.py::test_sp2_closed_and_one_plane_in_every_corner
+FAILED tests/toporlogy/test_cad_patches.py::test_sp3_patches_converge[ring]
+FAILED tests/toporlogy/test_cad_patches.py::test_sp3_patches_converge[ellipsoid]
+FAILED tests/toporlogy/test_cad_patches.py::test_sp4_sp5_the_faces_of_the_drawing_come_back[1e-05]
+FAILED tests/toporlogy/test_cad_patches.py::test_sp6_what_is_not_there_is_not_found
+10 failed, 16 passed in 850.59s (0:14:10)

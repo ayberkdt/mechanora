@@ -1,0 +1,991 @@
+{
+ "A": {
+  "history": [
+   {
+    "mass": 9.554143352576098e-05,
+    "ok": true,
+    "reason": "",
+    "round": 0.0,
+    "stress": 92.7206970154358,
+    "taken": "True",
+    "trust": 0.0,
+    "used stress": 0.8429154274130528,
+    "values": {
+     "at": 42.0,
+     "bore": 7.0,
+     "hole": 8.0,
+     "length": 110.0,
+     "thickness": 8.0,
+     "width": 44.0
+    },
+    "why": []
+   },
+   {
+    "mass": 7.060596477689221e-05,
+    "ok": true,
+    "reason": "",
+    "round": 1.0,
+    "stress": 117.00340801222576,
+    "taken": "True",
+    "trust": 0.15,
+    "used stress": 1.0636673455656886,
+    "values": {
+     "at": 44.4,
+     "bore": 7.0,
+     "hole": 5.6,
+     "length": 110.0,
+     "thickness": 6.383198353577872,
+     "width": 40.1
+    },
+    "why": []
+   },
+   {
+    "mass": 5.9007875321665295e-05,
+    "ok": true,
+    "reason": "",
+    "round": 2.0,
+    "stress": 135.14614785913045,
+    "taken": "False",
+    "trust": 0.15,
+    "used stress": 1.2286013441739132,
+    "values": {
+     "at": 42.0,
+     "bore": 7.0,
+     "hole": 4.0,
+     "length": 110.0,
+     "thickness": 5.881258959154037,
+     "width": 36.2
+    },
+    "why": []
+   },
+   {
+    "mass": 6.813954535222916e-05,
+    "ok": true,
+    "reason": "",
+    "round": 3.0,
+    "stress": 117.46420016907366,
+    "taken": "True",
+    "trust": 0.075,
+    "used stress": 1.067856365173397,
+    "values": {
+     "at": 43.199999999999996,
+     "bore": 7.0,
+     "hole": 4.3999999999999995,
+     "length": 110.0,
+     "thickness": 6.155211295618969,
+     "width": 39.78760000250343
+    },
+    "why": []
+   },
+   {
+    "mass": 6.621521383246455e-05,
+    "ok": true,
+    "reason": "",
+    "round": 4.0,
+    "stress": 120.16262123773934,
+    "taken": "False",
+    "trust": 0.075,
+    "used stress": 1.0923874657976305,
+    "values": {
+     "at": 44.39999999999999,
+     "bore": 7.0,
+     "hole": 4.0,
+     "length": 110.0,
+     "thickness": 5.976432028518179,
+     "width": 39.72251769634524
+    },
+    "why": []
+   },
+   {
+    "mass": 7.048565450620027e-05,
+    "ok": true,
+    "reason": "",
+    "round": 5.0,
+    "stress": 112.2877127508866,
+    "taken": "True",
+    "trust": 0.0375,
+    "used stress": 1.0207973886444237,
+    "values": {
+     "at": 43.8,
+     "bore": 7.0,
+     "hole": 4.0,
+     "length": 110.0,
+     "thickness": 6.189308289941588,
+     "width": 40.76260000250343
+    },
+    "why": []
+   },
+   {
+    "mass": 7.050030898282363e-05,
+    "ok": true,
+    "reason": "",
+    "round": 6.0,
+    "stress": 111.94830135930918,
+    "taken": "True",
+    "trust": 0.0375,
+    "used stress": 1.0177118305391744,
+    "values": {
+     "at": 44.4,
+     "bore": 7.0,
+     "hole": 4.0,
+     "length": 110.0,
+     "thickness": 6.067292798447571,
+     "width": 41.54184986970649
+    },
+    "why": []
+   },
+   {
+    "mass": 7.033302358827012e-05,
+    "ok": true,
+    "reason": "",
+    "round": 7.0,
+    "stress": 112.8681691295822,
+    "taken": "False",
+    "trust": 0.0375,
+    "used stress": 1.0260742648143837,
+    "values": {
+     "at": 45.0,
+     "bore": 7.0,
+     "hole": 4.0,
+     "length": 110.0,
+     "thickness": 5.9381446026220335,
+     "width": 42.29790017509081
+    },
+    "why": []
+   },
+   {
+    "mass": 7.175556315850173e-05,
+    "ok": true,
+    "reason": "",
+    "round": 8.0,
+    "stress": 109.77219354305902,
+    "taken": "True",
+    "trust": 0.01875,
+    "used stress": 0.9979290322096275,
+    "values": {
+     "at": 44.7,
+     "bore": 7.0,
+     "hole": 4.0,
+     "length": 110.0,
+     "thickness": 6.0993199535963925,
+     "width": 42.02934986970649
+    },
+    "why": []
+   },
+   {
+    "mass": 7.102109984499915e-05,
+    "ok": true,
+    "reason": "",
+    "round": 9.0,
+    "stress": 111.4773156475871,
+    "taken": "False",
+    "trust": 0.03,
+    "used stress": 1.0134301422507919,
+    "values": {
+     "at": 44.220000000000006,
+     "bore": 7.0,
+     "hole": 4.0,
+     "length": 110.0,
+     "thickness": 6.000725687032362,
+     "width": 42.26807230320141
+    },
+    "why": []
+   },
+   {
+    "mass": 7.170927747230705e-05,
+    "ok": true,
+    "reason": "",
+    "round": 10.0,
+    "stress": 110.884824580121,
+    "taken": "False",
+    "trust": 0.015,
+    "used stress": 1.0080438598192818,
+    "values": {
+     "at": 44.46,
+     "bore": 7.0,
+     "hole": 4.0,
+     "length": 110.0,
+     "thickness": 6.035957484199322,
+     "width": 42.419349869706494
+    },
+    "why": []
+   }
+  ],
+  "left": 0.008123079158254453,
+  "lottery": {
+   "lightest": 7.561855193516849e-05,
+   "tried": 40,
+   "values": {
+    "at": 36.762713617737205,
+    "hole": 5.42779607068398,
+    "thickness": 6.491143021094712,
+    "width": 42.02645332331861
+   }
+  },
+  "mass": 7.175556315850173e-05,
+  "notes": [],
+  "numbers": {
+   "stress": 109.77219354305902
+  },
+  "others": {
+   "mass": 7.17555460449555e-05,
+   "stress": 1.005618524496908,
+   "stress anywhere": 0.9881180757388389,
+   "stress there": 1.005618524496908,
+   "unknowns": 43065
+  },
+  "rounds": 10,
+  "seconds": 202,
+  "start": {
+   "mass": 9.554143352576098e-05,
+   "reason": "",
+   "round": 0.0,
+   "stress": 92.7206970154358,
+   "taken": "True",
+   "trust": 0.0,
+   "used stress": 0.8429154274130528
+  },
+  "used": {
+   "stress": 0.9979290322096275
+  },
+  "values": {
+   "at": 44.7,
+   "bore": 7.0,
+   "hole": 4.0,
+   "length": 110.0,
+   "thickness": 6.0993199535963925,
+   "width": 42.02934986970649
+  },
+  "why": "all rounds are done"
+ },
+ "B": {
+  "history": [
+   {
+    "frequency": 4041.877325452283,
+    "mass": 0.00011043435445445507,
+    "ok": true,
+    "reason": "",
+    "round": 0.0,
+    "stress": 10.240470976092137,
+    "taken": "True",
+    "trust": 0.0,
+    "used frequency": 0.04958139737955445,
+    "used stress": 0.11378301084546819,
+    "values": {
+     "base": 7.0,
+     "corner": 3.0,
+     "reach": 24.0,
+     "rib": 6.0,
+     "wall": 7.0
+    },
+    "why": []
+   },
+   {
+    "frequency": 3168.71574281571,
+    "mass": 8.884638761350588e-05,
+    "ok": true,
+    "reason": "",
+    "round": 1.0,
+    "stress": 9.049402671403328,
+    "taken": "True",
+    "trust": 0.15,
+    "used frequency": 0.08067118860144246,
+    "used stress": 0.10054891857114809,
+    "values": {
+     "base": 5.65,
+     "corner": 2.4,
+     "reach": 20.4,
+     "rib": 4.2,
+     "wall": 5.65
+    },
+    "why": []
+   },
+   {
+    "frequency": 1844.7541706014865,
+    "mass": 5.478634510551421e-05,
+    "ok": true,
+    "reason": "",
+    "round": 2.0,
+    "stress": 13.234004713693992,
+    "taken": "True",
+    "trust": 0.24,
+    "used frequency": 0.23801702201110164,
+    "used stress": 0.14704449681882212,
+    "values": {
+     "base": 3.49,
+     "corner": 1.44,
+     "reach": 14.639999999999999,
+     "rib": 2.0,
+     "wall": 3.49
+    },
+    "why": []
+   },
+   {
+    "frequency": 1398.9871244031237,
+    "mass": 4.701548654901331e-05,
+    "ok": true,
+    "reason": "",
+    "round": 3.0,
+    "stress": 15.537249910516193,
+    "taken": "True",
+    "trust": 0.384,
+    "used frequency": 0.41386393618257394,
+    "used stress": 0.1726361101168466,
+    "values": {
+     "base": 3.0,
+     "corner": 1.0,
+     "reach": 10.0,
+     "rib": 2.0,
+     "wall": 3.0
+    },
+    "why": []
+   }
+  ],
+  "left": 0.0,
+  "mass": 4.701548654901331e-05,
+  "notes": [],
+  "numbers": {
+   "frequency": 1398.9871244031237,
+   "stress": 15.537249910516193
+  },
+  "others": {
+   "frequency": 0.41598243280642894,
+   "mass": 4.701524470882639e-05,
+   "stress": 0.1713413746428543,
+   "stress anywhere": 0.16527474139686044,
+   "stress there": 0.1713413746428543,
+   "unknowns": 152007
+  },
+  "rounds": 3,
+  "seconds": 145,
+  "start": {
+   "frequency": 4041.877325452283,
+   "mass": 0.00011043435445445507,
+   "reason": "",
+   "round": 0.0,
+   "stress": 10.240470976092137,
+   "taken": "True",
+   "trust": 0.0,
+   "used frequency": 0.04958139737955445,
+   "used stress": 0.11378301084546819
+  },
+  "used": {
+   "frequency": 0.41386393618257394,
+   "stress": 0.1726361101168466
+  },
+  "values": {
+   "base": 3.0,
+   "corner": 1.0,
+   "reach": 10.0,
+   "rib": 2.0,
+   "wall": 3.0
+  },
+  "why": "the mass does not change any more"
+ },
+ "C": {
+  "history": [
+   {
+    "buckling": 4.057393318384743,
+    "mass": 0.0010550400000000004,
+    "ok": true,
+    "reason": "",
+    "round": 0.0,
+    "stress": 137.92460587723477,
+    "taken": "True",
+    "trust": 0.0,
+    "used buckling": 0.7393909745960509,
+    "used stress": 0.5869132164988714,
+    "values": {
+     "depth": 40.0,
+     "flange": 4.0,
+     "height": 300.0,
+     "web": 4.0,
+     "width": 40.0
+    },
+    "why": []
+   },
+   {
+    "buckling": 2.960244540267548,
+    "mass": 0.0007591729677014511,
+    "ok": true,
+    "reason": "",
+    "round": 1.0,
+    "stress": 190.61738950949342,
+    "taken": "True",
+    "trust": 0.15,
+    "used buckling": 1.013429789056839,
+    "used stress": 0.811137827699972,
+    "values": {
+     "depth": 31.75,
+     "flange": 3.1,
+     "height": 300.0,
+     "web": 3.1,
+     "width": 39.21958719960633
+    },
+    "why": []
+   },
+   {
+    "buckling": 3.021897197338676,
+    "mass": 0.0006169223114920836,
+    "ok": true,
+    "reason": "",
+    "round": 2.0,
+    "stress": 232.88133180969652,
+    "taken": "True",
+    "trust": 0.24,
+    "used buckling": 0.9927538245318337,
+    "used stress": 0.9909843906795597,
+    "values": {
+     "depth": 28.813864309735948,
+     "flange": 2.43125251046634,
+     "height": 300.0,
+     "web": 2.227949141490941,
+     "width": 42.89977155843625
+    },
+    "why": []
+   },
+   {
+    "buckling": 3.0053239501695677,
+    "mass": 0.0006113726275762324,
+    "ok": true,
+    "reason": "",
+    "round": 3.0,
+    "stress": 235.13694208011884,
+    "taken": "True",
+    "trust": 0.384,
+    "used buckling": 0.9982284937471492,
+    "used stress": 1.000582732255825,
+    "values": {
+     "depth": 28.623782637856262,
+     "flange": 2.4130049866488097,
+     "height": 300.0,
+     "web": 2.203057276386056,
+     "width": 42.92953313418497
+    },
+    "why": []
+   }
+  ],
+  "left": 0.0,
+  "lottery": {
+   "lightest": 0.0008984049093127628,
+   "tried": 40,
+   "values": {
+    "depth": 25.760905646992654,
+    "flange": 2.3715214108907157,
+    "web": 5.590352643944229,
+    "width": 55.658578071853064
+   }
+  },
+  "mass": 0.0006113726275762324,
+  "notes": [],
+  "numbers": {
+   "buckling": 3.0053239501695677,
+   "stress": 235.13694208011884
+  },
+  "others": {
+   "buckling": 0.9987671302850512,
+   "mass": 0.0006113726275762983,
+   "stress": 1.0011816094356207,
+   "stress anywhere": 0.9972678068830836,
+   "stress there": 1.0011816094356207,
+   "unknowns": 51264
+  },
+  "rounds": 3,
+  "seconds": 143,
+  "start": {
+   "buckling": 4.057393318384743,
+   "mass": 0.0010550400000000004,
+   "reason": "",
+   "round": 0.0,
+   "stress": 137.92460587723477,
+   "taken": "True",
+   "trust": 0.0,
+   "used buckling": 0.7393909745960509,
+   "used stress": 0.5869132164988714
+  },
+  "used": {
+   "buckling": 0.9982284937471492,
+   "stress": 1.000582732255825
+  },
+  "values": {
+   "depth": 28.623782637856262,
+   "flange": 2.4130049866488097,
+   "height": 300.0,
+   "web": 2.203057276386056,
+   "width": 42.92953313418497
+  },
+  "why": "the mass does not change any more"
+ },
+ "D": {
+  "history": [
+   {
+    "mass": 0.0008757425064200703,
+    "ok": true,
+    "reason": "",
+    "round": 0.0,
+    "stress": 72.00065629773064,
+    "taken": "True",
+    "trust": 0.0,
+    "used stress": 0.31484293020930443,
+    "values": {
+     "corner": 3.0,
+     "large": 44.0,
+     "shoulder": 50.0,
+     "small": 30.0
+    },
+    "why": []
+   },
+   {
+    "mass": 0.0006726094410315444,
+    "ok": true,
+    "reason": "",
+    "round": 1.0,
+    "stress": 130.52943580448132,
+    "taken": "True",
+    "trust": 0.15,
+    "used stress": 0.5707763256672632,
+    "values": {
+     "corner": 2.25,
+     "large": 39.5,
+     "shoulder": 45.5,
+     "small": 26.4
+    },
+    "why": []
+   },
+   {
+    "mass": 0.00042050783321735446,
+    "ok": true,
+    "reason": "",
+    "round": 2.0,
+    "stress": 227.61335862220218,
+    "taken": "True",
+    "trust": 0.24,
+    "used stress": 0.9953028273390069,
+    "values": {
+     "corner": 3.45,
+     "large": 32.3,
+     "shoulder": 38.3,
+     "small": 21.307923664982845
+    },
+    "why": []
+   },
+   {
+    "ok": false,
+    "reason": "StdFail_NotDone: BRep_API: command not done",
+    "round": 3.0,
+    "taken": "False",
+    "trust": 0.384,
+    "values": {
+     "corner": 5.37,
+     "large": 30.0,
+     "shoulder": 30.0,
+     "small": 22.0935839803809
+    },
+    "why": [
+     "StdFail_NotDone: BRep_API: command not done"
+    ]
+   },
+   {
+    "ok": false,
+    "reason": "StdFail_NotDone: BRep_API: command not done",
+    "round": 4.0,
+    "taken": "False",
+    "trust": 0.192,
+    "values": {
+     "corner": 4.41,
+     "large": 30.0,
+     "shoulder": 32.54,
+     "small": 21.813245614218026
+    },
+    "why": [
+     "StdFail_NotDone: BRep_API: command not done"
+    ]
+   },
+   {
+    "mass": 0.00038271675726818117,
+    "ok": true,
+    "reason": "",
+    "round": 5.0,
+    "stress": 221.83792249935954,
+    "taken": "True",
+    "trust": 0.096,
+    "used stress": 0.9700481237619542,
+    "values": {
+     "corner": 3.93,
+     "large": 30.0,
+     "shoulder": 35.419999999999995,
+     "small": 21.513235939740834
+    },
+    "why": []
+   },
+   {
+    "ok": false,
+    "reason": "StdFail_NotDone: BRep_API: command not done",
+    "round": 6.0,
+    "taken": "False",
+    "trust": 0.15360000000000001,
+    "values": {
+     "corner": 4.698,
+     "large": 30.0,
+     "shoulder": 32.65950181722235,
+     "small": 21.51877762166651
+    },
+    "why": [
+     "StdFail_NotDone: BRep_API: command not done"
+    ]
+   },
+   {
+    "ok": false,
+    "reason": "StdFail_NotDone: BRep_API: command not done",
+    "round": 7.0,
+    "taken": "False",
+    "trust": 0.07680000000000001,
+    "values": {
+     "corner": 4.314,
+     "large": 30.0,
+     "shoulder": 33.11599999999999,
+     "small": 21.5197903131832
+    },
+    "why": [
+     "StdFail_NotDone: BRep_API: command not done"
+    ]
+   },
+   {
+    "mass": 0.00037768656330439343,
+    "ok": true,
+    "reason": "",
+    "round": 8.0,
+    "stress": 227.12221875062616,
+    "taken": "True",
+    "trust": 0.038400000000000004,
+    "used stress": 0.9931551814110281,
+    "values": {
+     "corner": 4.122,
+     "large": 30.0,
+     "shoulder": 34.267999999999994,
+     "small": 21.39206213522378
+    },
+    "why": []
+   },
+   {
+    "ok": false,
+    "reason": "StdFail_NotDone: BRep_API: command not done",
+    "round": 9.0,
+    "taken": "False",
+    "trust": 0.06144000000000001,
+    "values": {
+     "corner": 4.4292,
+     "large": 30.0,
+     "shoulder": 32.42479999999999,
+     "small": 21.486342667415578
+    },
+    "why": [
+     "StdFail_NotDone: BRep_API: command not done"
+    ]
+   },
+   {
+    "mass": 0.00037564509049700336,
+    "ok": true,
+    "reason": "",
+    "round": 10.0,
+    "stress": 227.5731649629092,
+    "taken": "True",
+    "trust": 0.030720000000000004,
+    "used stress": 0.9951270693651446,
+    "values": {
+     "corner": 4.2756,
+     "large": 30.0,
+     "shoulder": 33.346399999999996,
+     "small": 21.409118942914052
+    },
+    "why": []
+   }
+  ],
+  "left": 0.006137314920464477,
+  "mass": 0.00037564509049700336,
+  "notes": [],
+  "numbers": {
+   "stress": 227.5731649629092
+  },
+  "others": {
+   "mass": 0.0003756611589663451,
+   "stress": 1.0030142893985916,
+   "stress anywhere": 0.9717747809060361,
+   "stress there": 1.0030142893985916,
+   "unknowns": 55680
+  },
+  "rounds": 10,
+  "seconds": 369,
+  "start": {
+   "mass": 0.0008757425064200703,
+   "reason": "",
+   "round": 0.0,
+   "stress": 72.00065629773064,
+   "taken": "True",
+   "trust": 0.0,
+   "used stress": 0.31484293020930443
+  },
+  "used": {
+   "stress": 0.9951270693651446
+  },
+  "values": {
+   "corner": 4.2756,
+   "large": 30.0,
+   "shoulder": 33.346399999999996,
+   "small": 21.409118942914052
+  },
+  "why": "all rounds are done"
+ },
+ "E": {
+  "history": [
+   {
+    "compliance": 52.32259539796967,
+    "mass": 5.889999999999997e-05,
+    "ok": true,
+    "reason": "",
+    "round": 0.0,
+    "stress": 61.378666879983406,
+    "taken": "True",
+    "trust": 0.0,
+    "used compliance": 0.20124075153065257,
+    "used stress": 0.613786668799834,
+    "values": {
+     "cover": 2.0,
+     "length": 100.0,
+     "overlap": 50.0,
+     "thick": 8.0
+    },
+    "why": []
+   },
+   {
+    "compliance": 109.68726114878783,
+    "mass": 4.5157299999999995e-05,
+    "ok": true,
+    "reason": "",
+    "round": 1.0,
+    "stress": 93.66769141686036,
+    "taken": "True",
+    "trust": 0.15,
+    "used compliance": 0.4218740813414916,
+    "used stress": 0.9366769141686037,
+    "values": {
+     "cover": 1.52,
+     "length": 100.0,
+     "overlap": 38.75,
+     "thick": 6.65
+    },
+    "why": []
+   },
+   {
+    "compliance": 190.57331859429715,
+    "mass": 3.836281319312604e-05,
+    "ok": true,
+    "reason": "",
+    "round": 2.0,
+    "stress": 99.0283479968775,
+    "taken": "True",
+    "trust": 0.24,
+    "used compliance": 0.7329743022857582,
+    "used stress": 0.990283479968775,
+    "values": {
+     "cover": 1.7590052341233493,
+     "length": 100.0,
+     "overlap": 20.75,
+     "thick": 6.043039609566797
+    },
+    "why": []
+   },
+   {
+    "compliance": 227.959232274126,
+    "mass": 3.6621960026463125e-05,
+    "ok": true,
+    "reason": "",
+    "round": 3.0,
+    "stress": 104.12103022971361,
+    "taken": "False",
+    "trust": 0.384,
+    "used compliance": 0.8767662779774077,
+    "used stress": 1.0412103022971362,
+    "values": {
+     "cover": 2.038077311818401,
+     "length": 100.0,
+     "overlap": 15.0,
+     "thick": 5.893016288357554
+    },
+    "why": []
+   },
+   {
+    "compliance": 224.33995124421432,
+    "mass": 3.681483830123899e-05,
+    "ok": true,
+    "reason": "",
+    "round": 4.0,
+    "stress": 103.51035696900385,
+    "taken": "False",
+    "trust": 0.192,
+    "used compliance": 0.8628459663239012,
+    "used stress": 1.0351035696900386,
+    "values": {
+     "cover": 2.0485978516185632,
+     "length": 100.0,
+     "overlap": 15.0,
+     "thick": 5.924146363088385
+    },
+    "why": []
+   },
+   {
+    "compliance": 223.9332502273994,
+    "mass": 3.683645854811582e-05,
+    "ok": true,
+    "reason": "",
+    "round": 5.0,
+    "stress": 103.38785146492803,
+    "taken": "False",
+    "trust": 0.096,
+    "used compliance": 0.8612817316438439,
+    "used stress": 1.0338785146492804,
+    "values": {
+     "cover": 2.0493213863480806,
+     "length": 100.0,
+     "overlap": 15.0,
+     "thick": 5.927834570975203
+    },
+    "why": []
+   },
+   {
+    "compliance": 210.0406933944628,
+    "mass": 3.7431250259502847e-05,
+    "ok": true,
+    "reason": "",
+    "round": 6.0,
+    "stress": 99.15693151426095,
+    "taken": "True",
+    "trust": 0.048,
+    "used compliance": 0.8078488207479338,
+    "used stress": 0.9915693151426095,
+    "values": {
+     "cover": 1.9126052341233493,
+     "length": 100.0,
+     "overlap": 17.15,
+     "thick": 5.978049080808154
+    },
+    "why": []
+   },
+   {
+    "compliance": 224.15250964985344,
+    "mass": 3.61469931468381e-05,
+    "ok": true,
+    "reason": "",
+    "round": 7.0,
+    "stress": 101.9096280123247,
+    "taken": "False",
+    "trust": 0.07680000000000001,
+    "used compliance": 0.8621250371148209,
+    "used stress": 1.019096280123247,
+    "values": {
+     "cover": 1.6668452341233493,
+     "length": 100.0,
+     "overlap": 15.0,
+     "thick": 5.966957892681043
+    },
+    "why": []
+   },
+   {
+    "compliance": 221.49845509737534,
+    "mass": 3.64929155830979e-05,
+    "ok": true,
+    "reason": "",
+    "round": 8.0,
+    "stress": 100.89974653085474,
+    "taken": "True",
+    "trust": 0.038400000000000004,
+    "used compliance": 0.8519171349899052,
+    "used stress": 1.0089974653085474,
+    "values": {
+     "cover": 1.7897252341233492,
+     "length": 100.0,
+     "overlap": 15.0,
+     "thick": 5.977428269766188
+    },
+    "why": []
+   },
+   {
+    "compliance": 220.0881895928211,
+    "mass": 3.635264805613425e-05,
+    "ok": true,
+    "reason": "",
+    "round": 9.0,
+    "stress": 100.79804421992357,
+    "taken": "True",
+    "trust": 0.038400000000000004,
+    "used compliance": 0.8464930368954657,
+    "used stress": 1.0079804421992358,
+    "values": {
+     "cover": 1.666845234123349,
+     "length": 100.0,
+     "overlap": 15.0,
+     "thick": 6.005042135143292
+    },
+    "why": []
+   },
+   {
+    "compliance": 219.1351706855575,
+    "mass": 3.619666173736763e-05,
+    "ok": true,
+    "reason": "",
+    "round": 10.0,
+    "stress": 99.84211201028445,
+    "taken": "True",
+    "trust": 0.038400000000000004,
+    "used compliance": 0.8428275795598366,
+    "used stress": 0.9984211201028446,
+    "values": {
+     "cover": 1.543965234123349,
+     "length": 100.0,
+     "overlap": 15.0,
+     "thick": 6.029745113149472
+    },
+    "why": []
+   }
+  ],
+  "left": 0.01100259532450391,
+  "mass": 3.619666173736763e-05,
+  "notes": [],
+  "numbers": {
+   "compliance": 219.1351706855575,
+   "stress": 99.84211201028445
+  },
+  "others": {
+   "compliance": 0.8446520600171017,
+   "mass": 3.619666173736737e-05,
+   "stress": 0.9960223125705571,
+   "stress anywhere": 0.8836437060385931,
+   "stress there": 0.9960223125705571,
+   "unknowns": 13365
+  },
+  "rounds": 10,
+  "seconds": 69,
+  "start": {
+   "compliance": 52.32259539796967,
+   "mass": 5.889999999999997e-05,
+   "reason": "",
+   "round": 0.0,
+   "stress": 61.378666879983406,
+   "taken": "True",
+   "trust": 0.0,
+   "used compliance": 0.20124075153065257,
+   "used stress": 0.613786668799834
+  },
+  "used": {
+   "compliance": 0.8428275795598366,
+   "stress": 0.9984211201028446
+  },
+  "values": {
+   "cover": 1.543965234123349,
+   "length": 100.0,
+   "overlap": 15.0,
+   "thick": 6.029745113149472
+  },
+  "why": "all rounds are done"
+ }
+}

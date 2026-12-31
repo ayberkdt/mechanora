@@ -22,30 +22,36 @@ SRC = REPO / "src" / "toporlogy"
 # prefix (relative to toporlogy) -> layer; the longest matching prefix wins
 LAYER_OF = {
     "references": "base", "core": "base",
-    "geometry": "geometry", "solids": "geometry",
+    "geometry": "geometry", "solids": "geometry", "cad": "cad",
     "solvers": "solvers",
     "fem": "physics",
     "design": "design",
     "boundary": "boundary",
     "optimizers": "optimization", "optimization": "optimization",
     "post": "postprocessing",
+    "workflow": "workflow",
     "configuration": "configuration",
+    "exchange": "exchange",
     "__main__": "execution", "execution": "execution",
     "": "package",                                          # toporlogy/__init__.py
 }
 ALLOWED = {
     "base": set(),
     "geometry": {"base"},
+    "cad": {"base", "geometry"},                                              # ADR-006: no meshes, no loads, no solvers
     "solvers": {"base"},
     "physics": {"base", "solvers"},
     "design": {"base"},
     "boundary": {"base", "geometry", "physics", "solvers", "optimization"},   # BodyForceCompliance is a response
     "optimization": {"base", "geometry", "design", "physics", "solvers", "boundary"},
     "postprocessing": {"base", "geometry", "physics", "solvers"},
+    "workflow": {"base", "geometry", "cad", "solvers", "physics", "optimization",   # ADR-006: both sides meet here
+                 "postprocessing"},
     "configuration": {"base", "geometry", "solvers", "physics", "design", "boundary", "optimization",
                       "postprocessing", "package"},
-    "execution": {"base", "geometry", "solvers", "physics", "design", "boundary", "optimization", "postprocessing",
-                  "configuration", "package"},
+    "exchange": {"base", "solvers", "physics", "configuration"},                 # models of other programs, no CAD
+    "execution": {"base", "geometry", "cad", "solvers", "physics", "design", "boundary", "optimization", "postprocessing",
+                  "workflow", "configuration", "exchange", "package"},
     "package": {"base", "solvers", "physics", "design", "optimization", "execution"},   # flattens the core names
 }
 # (importer, imported) known violations; docs/gelistirme_plani.md §4.3. Remove entries as they are fixed.

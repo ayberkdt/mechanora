@@ -56,7 +56,7 @@ def collected() -> list[dict[str, Any]]:
         env["PYTHONPATH"] = os.pathsep.join(p for p in (str(REPO / "src"), env.get("PYTHONPATH", "")) if p)
         p = subprocess.run([sys.executable, "-m", "pytest", str(HERE), "--collect-only", "-q", "-p", "no:randomly",
                             "-p", "no:cacheprovider"], cwd=REPO, env=env, capture_output=True, text=True, timeout=600)
-        assert dump.is_file(), f"collection failed (exit {p.returncode}):\n{p.stdout[-3000:]}\n{p.stderr[-3000:]}"
+        assert dump.is_file() and p.returncode == 0, f"collection failed (exit {p.returncode}):\n{p.stdout[-3000:]}\n{p.stderr[-3000:]}"
         return list(json.loads(dump.read_text(encoding="utf-8")))
 
 

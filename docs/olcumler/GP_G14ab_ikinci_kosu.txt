@@ -1,0 +1,63 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venvfull/bin/python
+hypothesis profile 'default'
+toporlogy git 903a51e92540fa55f2a1c10b9592337da8fbc25e | python 3.13.18 | numpy 2.5.3 | scipy 1.17.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh 5.0.0, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve 6.2.2608, PanelAero 2025.8, ykn 0.0.1.dev0, cadquery-ocp-novtk 8.0.1.2.0 | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: ykn-0.0.1.dev0, platformdirs-4.16.0, timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 18 items
+
+tests/toporlogy/test_thread.py::test_dt1_random_graphs[0] DT1 100 changes
+PASSED
+tests/toporlogy/test_thread.py::test_dt1_random_graphs[1] DT1 100 changes
+PASSED
+tests/toporlogy/test_thread.py::test_dt1_random_graphs[2] DT1 100 changes
+PASSED
+tests/toporlogy/test_thread.py::test_dt1_random_graphs[3] DT1 100 changes
+PASSED
+tests/toporlogy/test_thread.py::test_dt2_the_same_result_again PASSED
+tests/toporlogy/test_thread.py::test_dt3_nearly_the_same DT3 36 values apart
+PASSED
+tests/toporlogy/test_thread.py::test_dt4_values_come_back PASSED
+tests/toporlogy/test_thread.py::test_dt4_cad_parts_come_back DT4 ['hanger', 'bracket', 'column', 'journal'] bit by bit
+PASSED
+tests/toporlogy/test_thread.py::test_dt5_code PASSED
+tests/toporlogy/test_thread.py::test_dt6_hidden PASSED
+tests/toporlogy/test_thread.py::test_dt7_damage DT7 noticed 29 of 30
+PASSED
+tests/toporlogy/test_thread.py::test_dt8_files PASSED
+tests/toporlogy/test_thread.py::test_dt9_processes_together PASSED
+tests/toporlogy/test_thread.py::test_dt10_a_store_from_somebody_else PASSED
+tests/toporlogy/test_part_thread.py::test_pt1_pt3_ten_changes PT1 size 6 ['answers', 'checks', 'mesh', 'mesh report', 'report', 'solution']
+PT1 load 4 ['answers', 'checks', 'report', 'solution']
+PT1 modulus 4 ['answers', 'checks', 'report', 'solution']
+PT1 modes 4 ['answers', 'checks', 'report', 'solution']
+PT1 details 9 ['answers', 'checks', 'faces', 'features', 'mesh', 'mesh report', 'report', 'shape', 'simplified', 'solution']
+PT1 repairs 12 ['repaired']
+PT1 drawing 15 ['answers', 'checks', 'faces', 'feature list', 'features', 'findings', 'mesh', 'mesh report', 'part', 'repaired', 'report', 'roles', 'shape', 'simplified', 'solution']
+PT1 places 10 ['roles']
+PT1 element 6 ['answers', 'checks', 'mesh', 'mesh report', 'report', 'solution']
+PT1 code 15 ['answers', 'checks', 'faces', 'feature list', 'features', 'mesh', 'mesh report', 'part', 'repaired', 'report', 'roles', 'shape', 'simplified', 'solution']
+PT3 with the store 172.64 s, without 408.49 s, share 0.423
+PASSED
+tests/toporlogy/test_part_thread.py::test_pt2_the_same_part_in_another_file PASSED
+tests/toporlogy/test_part_thread.py::test_pt4_the_record PASSED
+tests/toporlogy/test_part_thread.py::test_pt5_a_face_that_is_gone PASSED
+
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     VERIFIED      4 passed
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      5 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+======================== 18 passed in 766.51s (0:12:46) ========================

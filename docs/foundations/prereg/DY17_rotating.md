@@ -55,3 +55,7 @@ First run: 7 passed, 3 failed; log `docs/olcumler/dy17_ilk_kosu.txt`. Last run: 
 * *The stress stiffness of a disc is part of its gyroscopic moment.* In the turning frame the Coriolis term and the softening alone give wrong whirl speeds for every disc that tilts, however stiff it is, because the resistance to tilting comes from the stress of the spin. `stress=False` is there to show this, not to be used.
 * *An unround shaft between its two critical speeds grows by 0.18 ω₁ per unit of time* on the bearings of RO7: 17 % of a frequency, not a matter of damping.
 * *A body in space has a time constant now.* `core/rigid_motion.spin_verdict` says which axis is safe; `RotatingStructure(...).modes(rate)` gives the rate at which it leaves the unsafe one, from the losses of its own material.
+
+## Added later: the place of a bearing (RO12)
+
+Found with demonstrator D6 of the geometry programme (2026-12-29). A bearing feels the mean motion of the nodes that it is given. The weights kept their centre on the axis, but along the axis it lay where the mean of the nodes lies: in an irregular mesh of a journal from 30 to 50 mm at 43 mm. The critical speed of the rotor changed by 2.5 % between two meshes for this reason alone. `Bearing(…, at=…)` puts the centre of the weights to a place along the axis; without it nothing has changed. RO12: a tilt about this place is not felt (1e-13), and a place that the nodes cannot have is an error. With it the critical speed of D6 changes by 0.1 % between the two meshes.

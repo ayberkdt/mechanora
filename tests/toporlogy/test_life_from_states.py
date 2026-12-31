@@ -52,8 +52,9 @@ fatigue: {duty: {blocks: [{cycles: 500, states: [a, b, c, d]}]}}""").replace("yi
     b = run(tmp_path, file(more="fatigue: {duty: {blocks: [{cycles: 500, loads: {pull: [0.8, 0.1, 1.0, 0.8], side: [0, 1, -0.5, 0]}}]}}"))
     s, t = a.summary["fatigue"][0], b.summary["fatigue"][0]
     print("LH1", s["life"], t["life"], s["least"], t["least"], s["kind"], s["normal"], len(s["cycles"]))
-    for k in ("life", "least", "most"):
-        assert s[k] == pytest.approx(t[k], rel=1e-9)
+    assert s["life"] == pytest.approx(t["life"], rel=1e-9)
+    for k in ("least", "most"):                                 # the plane is known to 1e-8 only, and these follow it in the first power
+        assert s[k] == pytest.approx(t[k], rel=1e-6)
     assert s["at"] == t["at"] and s["kind"] == t["kind"] and s["open"] == []
     np.testing.assert_allclose([[q["amplitude"], q["mean"], q["count"]] for q in s["cycles"]],
                                [[q["amplitude"], q["mean"], q["count"]] for q in t["cycles"]], rtol=1e-7, atol=1e-6)

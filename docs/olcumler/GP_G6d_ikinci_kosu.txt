@@ -1,0 +1,36 @@
+.GP_G6d_training.json beam 280 answers, inside 0.946, rank correlation 0.76, largest error 3.148; within 2%: 62 accepted (144 are that good), 0 wrong, worst 0.009; within 5%: 110 accepted (177 are that good), 0 wrong, worst 0.045; within 10%: 130 accepted (188 are that good), 1 wrong, worst 0.281
+GP_G6d_training.json shell 259 answers, inside 0.965, rank correlation 0.42, largest error 0.052; within 2%: 141 accepted (237 are that good), 0 wrong, worst 0.020; within 5%: 253 accepted (257 are that good), 0 wrong, worst 0.048; within 10%: 258 accepted (259 are that good), 0 wrong, worst 0.052
+.GP_G6d_held_back.json beam 210 answers, inside 0.957, rank correlation 0.78, largest error 3.843; within 2%: 45 accepted (120 are that good), 0 wrong, worst 0.010; within 5%: 89 accepted (139 are that good), 0 wrong, worst 0.035; within 10%: 113 accepted (146 are that good), 0 wrong, worst 0.089
+GP_G6d_held_back.json shell 203 answers, inside 0.951, rank correlation 0.36, largest error 0.047; within 2%: 125 accepted (188 are that good), 5 wrong, worst 0.026; within 5%: 198 accepted (203 are that good), 0 wrong, worst 0.047; within 10%: 202 accepted (203 are that good), 0 wrong, worst 0.047
+.GP_G6d_held_back.json beam 210 answers, inside 0.957, rank correlation 0.78, largest error 3.843; within 2%: 45 accepted (120 are that good), 0 wrong, worst 0.010; within 5%: 89 accepted (139 are that good), 0 wrong, worst 0.035; within 10%: 113 accepted (146 are that good), 0 wrong, worst 0.089
+GP_G6d_held_back.json shell 203 answers, inside 0.951, rank correlation 0.36, largest error 0.047; within 2%: 125 accepted (188 are that good), 5 wrong, worst 0.026; within 5%: 198 accepted (203 are that good), 0 wrong, worst 0.047; within 10%: 202 accepted (203 are that good), 0 wrong, worst 0.047
+.GP_G6d_held_back.json beam 210 answers, inside 0.957, rank correlation 0.78, largest error 3.843; within 2%: 45 accepted (120 are that good), 0 wrong, worst 0.010; within 5%: 89 accepted (139 are that good), 0 wrong, worst 0.035; within 10%: 113 accepted (146 are that good), 0 wrong, worst 0.089
+GP_G6d_held_back.json shell 203 answers, inside 0.951, rank correlation 0.36, largest error 0.047; within 2%: 125 accepted (188 are that good), 5 wrong, worst 0.026; within 5%: 198 accepted (203 are that good), 0 wrong, worst 0.047; within 10%: 202 accepted (203 are that good), 0 wrong, worst 0.047
+xGP_G6d_unseen.json beam 84 answers, inside 0.988, rank correlation 0.67, largest error 3.517; within 2%: 27 accepted (55 are that good), 0 wrong, worst 0.006; within 5%: 46 accepted (65 are that good), 0 wrong, worst 0.042; within 10%: 58 accepted (68 are that good), 0 wrong, worst 0.077
+GP_G6d_unseen.json shell 84 answers, inside 0.810, rank correlation 0.25, largest error 0.059; within 2%: 42 accepted (67 are that good), 7 wrong, worst 0.045; within 5%: 82 accepted (83 are that good), 1 wrong, worst 0.059; within 10%: 84 accepted (84 are that good), 0 wrong, worst 0.059
+.bar beam {'tip': 60.6440253667142, 'f1': 98.80351466725952} {'tip': 0.013955368458121509, 'f1': 0.007650145316130619} ()
+channel shell {'tip': 1.3992913703487546, 'f1': 435.0411159252031} {'tip': 0.032392710391254464, 'f1': 0.01508029193978322} (('beam', 'f1 may be off by 341.0%, most of all for: held torsion'),)
+block solid {'tip': 0.0030464499085057764, 'f1': 7418.131059950044} None (('beam', 'tip may be off by 16.0%, most of all for: held ends'), ('shell', 'block: no two surfaces lie back to back that make a thin wall with a middle by formula'))
+.
+==================================== PASSES ====================================
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      1 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_workflow_idealize.py::test_im1_ranges
+PASSED tests/toporlogy/test_workflow_idealize.py::test_im_training_parts
+PASSED tests/toporlogy/test_workflow_idealize.py::test_im2_im3_held_back
+PASSED tests/toporlogy/test_workflow_idealize.py::test_im4_the_doubt_orders_the_errors[beam-0.6]
+PASSED tests/toporlogy/test_workflow_idealize.py::test_im5_families_that_were_never_seen
+PASSED tests/toporlogy/test_workflow_idealize.py::test_im6_the_choice
+XFAIL tests/toporlogy/test_workflow_idealize.py::test_im4_the_doubt_orders_the_errors[shell-0.4] - rank correlation 0.36: the errors of shells are small and nearly all of one size
+6 passed, 1 xfailed in 17.26s

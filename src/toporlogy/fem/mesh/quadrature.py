@@ -1,7 +1,9 @@
 """Quadrature rules on the reference cells of :mod:`toporlogy.fem.mesh.reference`.
 
 Reference cells: line, quadrilateral and hexahedron are ``[-1, 1]^d``; triangle and tetrahedron are the unit simplex
-(vertices 0, e₁, e₂(, e₃)). The weights of a rule sum to the measure of its cell (2, 4, 8; 1/2, 1/6).
+(vertices 0, e₁, e₂(, e₃)); the prism ("wedge") is the unit triangle times ``[-1, 1]``, the pyramid has the base
+``[-1, 1]²`` at z = 0 and its tip at z = 1. The weights of a rule sum to the measure of its cell (2, 4, 8; 1/2, 1/6; 1,
+4/3).
 
 * Hypercubes: tensor products of Gauss–Legendre points (:func:`numpy.polynomial.legendre.leggauss`); n points per
   direction integrate every monomial of degree ≤ 2n − 1 in each variable.
@@ -11,6 +13,7 @@ Reference cells: line, quadrilateral and hexahedron are ``[-1, 1]^d``; triangle 
   (, p + 2) in r, s (, t), so the number of points per direction is chosen for exactness up to the requested degree.
   The classical centroid rule (degree 1), the 3-point triangle rule at (1/6, 1/6) … (degree 2) and the 4-point Keast
   rule (degree 2, the constants of :mod:`toporlogy.post.verify`) are used where they suffice.
+* Prisms: triangle times line. Pyramids: a cube that is collapsed to the tip, ``x = a(1 − z)``, ``y = b(1 − z)``.
 * The collapsed rules do not treat the corners of a cell alike. An integrand that is no polynomial then depends on the
   corner that a cell begins with; :func:`symmetric_rule` has the triangle with six points (degree 4) for these.
 
@@ -30,8 +33,8 @@ from toporlogy.references import cite
 
 __all__ = ["QuadratureRule", "gauss_legendre", "nodal_rule", "rule", "symmetric_rule", "MEASURE"]
 
-MEASURE = {"line": 2.0, "quad": 4.0, "hex": 8.0, "tri": 0.5, "tet": 1.0 / 6.0}
-_DIM = {"line": 1, "quad": 2, "hex": 3, "tri": 2, "tet": 3}
+MEASURE = {"line": 2.0, "quad": 4.0, "hex": 8.0, "tri": 0.5, "tet": 1.0 / 6.0, "wedge": 1.0, "pyramid": 4.0 / 3.0}
+_DIM = {"line": 1, "quad": 2, "hex": 3, "tri": 2, "tet": 3, "wedge": 3, "pyramid": 3}
 
 
 @dataclass(frozen=True)
@@ -101,6 +104,18 @@ def _rule_cached(cell: str, degree: int) -> QuadratureRule:
         n = max(1, math.ceil((degree + 1) / 2))
         P, W = _tensor(n, dim)
         return QuadratureRule(cell, P, W, 2 * n - 1, f"gauss-legendre {'x'.join([str(n)] * dim)}")
+    if cell == "wedge":
+        t, (x, v) = _rule_cached("tri", degree), gauss_legendre(degree // 2 + 1)
+        P = np.concatenate([np.column_stack([t.points, np.full(len(t.points), z)]) for z in x])
+        return QuadratureRule(cell, P, np.concatenate([t.weights * w for w in v]), degree, f"triangle × {len(x)}")
+    if cell == "pyramid":
+        x, w = gauss_legendre(degree // 2 + 1)
+        z, v = gauss_legendre(degree // 2 + 2)                      # the square shrinks with (1 − z)²: two degrees more
+        z, v = 0.5 * (1.0 + z), 0.5 * v
+        a, b, c = np.meshgrid(x, x, z, indexing="ij")
+        W = w[:, None, None] * w[None, :, None] * v[None, None, :] * (1.0 - c) ** 2
+        P = np.stack([a * (1.0 - c), b * (1.0 - c), c], axis=-1).reshape(-1, 3)
+        return QuadratureRule(cell, P, W.ravel(), degree, f"collapsed cube ({W.size} points)")
     if degree <= 1:
         c = np.full((1, dim), 1.0 / (dim + 1))
         return QuadratureRule(cell, c, np.array([MEASURE[cell]]), 1, "centroid")

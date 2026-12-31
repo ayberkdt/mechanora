@@ -1,0 +1,478 @@
+{
+ "name": "d1_satellite_bracket",
+ "title": "D1. Satellite equipment bracket: a FreeCAD document, its features, stress and stiffness, lighter, back to FreeCAD, CalculiX",
+ "reduced": true,
+ "digest": "1566f4b13da7a249",
+ "made with": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.17.1"
+ },
+ "targets": [
+  {
+   "id": "A1",
+   "what": "volume of the document as drawn against the sum of its pieces by hand",
+   "reason": "the drawing arrives",
+   "value": 48977.05427245607,
+   "unit": "mm3",
+   "beside": 48977.05504294189,
+   "by": "closed form",
+   "off": -1.573156682699306e-08,
+   "limit": "within 1e-06",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A2",
+   "what": "volume after STEP out of FreeCAD's shape and back",
+   "reason": "exchange",
+   "value": 48977.05503773883,
+   "unit": "mm3",
+   "beside": 48977.05427245607,
+   "by": "this library",
+   "off": 1.562533236132424e-08,
+   "limit": "within 1e-07",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A3",
+   "what": "through holes that were recognized",
+   "reason": "four bolts, four screws",
+   "value": 8.0,
+   "unit": "",
+   "beside": 8.0,
+   "by": "closed form",
+   "off": 0.0,
+   "limit": "within 0",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A4",
+   "what": "ribs that were recognized",
+   "reason": "one is drawn",
+   "value": 1.0,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at least 1",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A5",
+   "what": "mass of the final part over that of the first one with all three thicknesses raised by one factor until it keeps the limits",
+   "reason": "what somebody would do by hand; the first part itself breaks the limit of stiffness",
+   "value": 0.8047450136757879,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.92",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A6",
+   "what": "largest stress away from holes, times the factor, over the yield stress, on a finer mesh",
+   "reason": "two per cent for the change of mesh",
+   "value": 0.39426109004116855,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1.02",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A7",
+   "what": "compliance of the three cases over the limit, on a finer mesh",
+   "reason": "as A6",
+   "value": 0.9913146047185347,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 1.01",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A8",
+   "what": "first frequency with the equipment over the required one",
+   "reason": "what the part has to have",
+   "value": 1.191515658895788,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at least 1",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A9",
+   "what": "volume of the document that FreeCAD saved with the final dimensions over that of the part that was judged",
+   "reason": "the design returns to where it came from",
+   "value": 52674.28550056388,
+   "unit": "mm3",
+   "beside": 52674.28550056391,
+   "by": "this library",
+   "off": -5.551115123125783e-16,
+   "limit": "within 1e-06",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A10",
+   "what": "displacements in CalculiX on a mesh that Netgen made of the final STEP file: largest one against ours",
+   "reason": "another mesher and another solver",
+   "value": 0.2085629354971814,
+   "unit": "mm",
+   "beside": 0.20808249867437204,
+   "by": "this library",
+   "off": 0.002308876651665015,
+   "limit": "within 0.02",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A11",
+   "what": "natural frequency of the bare part in CalculiX on that mesh against ours",
+   "reason": "as A10",
+   "value": 1899.127,
+   "unit": "Hz",
+   "beside": 1902.361681740307,
+   "by": "this library",
+   "off": -0.001700350554447616,
+   "limit": "within 0.01",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A12",
+   "what": "stresses of the cells that CalculiX prints against ours on the same mesh: largest difference over the largest stress",
+   "reason": "the same cells",
+   "value": 1.7580821348425547e-07,
+   "unit": "",
+   "beside": null,
+   "by": "",
+   "off": null,
+   "limit": "at most 0.001",
+   "verdict": "PASS"
+  },
+  {
+   "id": "A13",
+   "what": "von Mises stress along the round corner between base and wall, mean of 24 places: CalculiX's displacements on Netgen's mesh against ours",
+   "reason": "stresses converge more slowly than displacements",
+   "value": 27.53875975717094,
+   "unit": "MPa",
+   "beside": 27.485409925827316,
+   "by": "this library",
+   "off": 0.0019410236735633024,
+   "limit": "within 0.04",
+   "verdict": "PASS"
+  }
+ ],
+ "values": {
+  "volume": {
+   "value": 48977.05427245607,
+   "unit": "mm3",
+   "by": "this library",
+   "stage": "the document, drawn by FreeCAD",
+   "error": null
+  },
+  "volume by hand": {
+   "value": 48977.05504294189,
+   "unit": "mm3",
+   "by": "closed form",
+   "stage": "the document, drawn by FreeCAD",
+   "error": null
+  },
+  "volume from STEP": {
+   "value": 48977.05503773883,
+   "unit": "mm3",
+   "by": "this library",
+   "stage": "STEP and features",
+   "error": null
+  },
+  "holes": {
+   "value": 8.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "STEP and features",
+   "error": null
+  },
+  "ribs": {
+   "value": 1.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "STEP and features",
+   "error": null
+  },
+  "first mass": {
+   "value": 132.23886554631642,
+   "unit": "g",
+   "by": "this library",
+   "stage": "the first part",
+   "error": null
+  },
+  "first stress used": {
+   "value": 0.7666550439679232,
+   "unit": "",
+   "by": "this library",
+   "stage": "the first part",
+   "error": null
+  },
+  "first compliance used": {
+   "value": 1.7956654001069803,
+   "unit": "",
+   "by": "this library",
+   "stage": "the first part",
+   "error": null
+  },
+  "first frequency with equipment": {
+   "value": 101.74951147743704,
+   "unit": "Hz",
+   "by": "this library",
+   "stage": "the first part",
+   "error": null
+  },
+  "factor of the thicknesses": {
+   "value": 1.375,
+   "unit": "",
+   "by": "this library",
+   "stage": "thicker by one factor, as by hand",
+   "error": null
+  },
+  "mass by hand": {
+   "value": 176.72945096280043,
+   "unit": "g",
+   "by": "this library",
+   "stage": "thicker by one factor, as by hand",
+   "error": null
+  },
+  "rounds": {
+   "value": 8.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "its dimensions as variables",
+   "error": null
+  },
+  "parts that FreeCAD drew": {
+   "value": 121.0,
+   "unit": "",
+   "by": "this library",
+   "stage": "its dimensions as variables",
+   "error": null
+  },
+  "share of the mass that the derivatives still promise": {
+   "value": 0.00033804253717347626,
+   "unit": "",
+   "by": "this library",
+   "stage": "its dimensions as variables",
+   "error": null
+  },
+  "final mass": {
+   "value": 142.2221444319733,
+   "unit": "g",
+   "by": "this library",
+   "stage": "the final part on a finer mesh",
+   "error": null
+  },
+  "mass ratio": {
+   "value": 0.8047450136757879,
+   "unit": "",
+   "by": "this library",
+   "stage": "the final part on a finer mesh",
+   "error": null
+  },
+  "stress used": {
+   "value": 0.39426109004116855,
+   "unit": "",
+   "by": "this library",
+   "stage": "the final part on a finer mesh",
+   "error": null
+  },
+  "compliance used": {
+   "value": 0.9913146047185347,
+   "unit": "",
+   "by": "this library",
+   "stage": "the final part on a finer mesh",
+   "error": null
+  },
+  "final volume": {
+   "value": 52674.28550056391,
+   "unit": "mm3",
+   "by": "this library",
+   "stage": "the final part on a finer mesh",
+   "error": null
+  },
+  "frequency with equipment": {
+   "value": 142.98187906749456,
+   "unit": "Hz",
+   "by": "this library",
+   "stage": "the final part on a finer mesh",
+   "error": null
+  },
+  "frequency margin": {
+   "value": 1.191515658895788,
+   "unit": "",
+   "by": "this library",
+   "stage": "the final part on a finer mesh",
+   "error": null
+  },
+  "our displacement": {
+   "value": 0.20808249867437204,
+   "unit": "mm",
+   "by": "this library",
+   "stage": "the final part on a finer mesh",
+   "error": null
+  },
+  "bare frequency": {
+   "value": 1902.361681740307,
+   "unit": "Hz",
+   "by": "this library",
+   "stage": "the final part on a finer mesh",
+   "error": null
+  },
+  "saved volume": {
+   "value": 52674.28550056388,
+   "unit": "mm3",
+   "by": "another program",
+   "stage": "back to FreeCAD",
+   "error": null
+  },
+  "cells of Netgen": {
+   "value": 21906.0,
+   "unit": "",
+   "by": "another program",
+   "stage": "CalculiX on a mesh of Netgen",
+   "error": null
+  },
+  "calculix displacement": {
+   "value": 0.2085629354971814,
+   "unit": "mm",
+   "by": "another program",
+   "stage": "CalculiX on a mesh of Netgen",
+   "error": null
+  },
+  "calculix frequency": {
+   "value": 1899.127,
+   "unit": "Hz",
+   "by": "another program",
+   "stage": "CalculiX on a mesh of Netgen",
+   "error": null
+  },
+  "stress of the cells apart": {
+   "value": 1.7580821348425547e-07,
+   "unit": "",
+   "by": "this library",
+   "stage": "CalculiX on a mesh of Netgen",
+   "error": null
+  },
+  "our stress there": {
+   "value": 27.485409925827316,
+   "unit": "MPa",
+   "by": "this library",
+   "stage": "CalculiX on a mesh of Netgen",
+   "error": null
+  },
+  "calculix stress": {
+   "value": 27.53875975717094,
+   "unit": "MPa",
+   "by": "another program",
+   "stage": "CalculiX on a mesh of Netgen",
+   "error": null
+  }
+ },
+ "stages": [
+  {
+   "stage": "the document, drawn by FreeCAD",
+   "seconds": 2.8,
+   "left out": ""
+  },
+  {
+   "stage": "STEP and features",
+   "seconds": 0.3,
+   "left out": ""
+  },
+  {
+   "stage": "the first part",
+   "seconds": 99.1,
+   "left out": ""
+  },
+  {
+   "stage": "thicker by one factor, as by hand",
+   "seconds": 208.8,
+   "left out": ""
+  },
+  {
+   "stage": "its dimensions as variables",
+   "seconds": 800.5,
+   "left out": ""
+  },
+  {
+   "stage": "the final part on a finer mesh",
+   "seconds": 116.7,
+   "left out": ""
+  },
+  {
+   "stage": "back to FreeCAD",
+   "seconds": 1.0,
+   "left out": ""
+  },
+  {
+   "stage": "CalculiX on a mesh of Netgen",
+   "seconds": 64.3,
+   "left out": ""
+  }
+ ],
+ "assumed": [
+  "The equipment is a rigid body that pushes on four screws like a plate on springs; the bolts to the panel hold their holes completely.",
+  "Static loads of 25 g one after the other instead of a launch spectrum; no margin policy of an agency is claimed.",
+  "Stress within one and a half cells of the holes is not judged: bolts are not modelled."
+ ],
+ "open": [
+  "Random vibration and fatigue, bearing stress in the holes, preload, thermal expansion against the panel.",
+  "The part was not built or shaken."
+ ],
+ "verdict": "PASS",
+ "files": {
+  "bracket.FCStd": "a49e3beee6348f24",
+  "first.step": "84fa84ceec01cf4c",
+  "bracket_final.FCStd": "6e18a8b0db5e6090",
+  "final.step": "107311df6e3dc9e9"
+ },
+ "kept": {
+  "first dimensions": {
+   "base": 80.0,
+   "width": 60.0,
+   "height": 70.0,
+   "root": 3.0,
+   "bolt": 6.6,
+   "screw": 5.5,
+   "x1": 22.0,
+   "x2": 66.0,
+   "y": 22.0,
+   "z1": 30.0,
+   "z2": 56.0,
+   "base_t": 5.0,
+   "wall_t": 5.0,
+   "corner": 5.0,
+   "rib_t": 4.0,
+   "rib_x": 64.0,
+   "rib_z": 60.0
+  },
+  "features": {
+   "through hole": 8,
+   "rib": 1,
+   "fillet": 4
+  },
+  "final dimensions": {
+   "base_t": 3.775450117648618,
+   "wall_t": 7.445034554679743,
+   "corner": 9.0,
+   "rib_t": 2.5,
+   "rib_x": 74.0,
+   "rib_z": 66.0
+  },
+  "why it ended": "the mass does not change any more"
+ },
+ "machine": {
+  "cores": 2,
+  "threads": "1"
+ }
+}

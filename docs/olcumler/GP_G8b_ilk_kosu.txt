@@ -1,0 +1,91 @@
+.F.F.                                                                    [100%]
+=================================== FAILURES ===================================
+__________________________ test_av3_against_one_mesh ___________________________
+
+    @cad_test
+    def test_av3_against_one_mesh() -> None:
+        from toporlogy.cad.kernel import occ
+        from toporlogy.cad.model import cad_part
+        from toporlogy.fem.mesh.model import ElasticModel
+        from toporlogy.workflow.meshing import mesh_part
+        a = frame()
+        whole = cad_part(compound(occ(), *(a.placed(i.path).shape for i in a.instances)), "whole")
+>       pm = mesh_part(whole, 7.0)
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_workflow_assembly.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/workflow/meshing.py:159: in mesh_part
+    _same_faces(part, solid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+part = CadPart(name='whole', vertices=(BrepVertex(id=0, point=(0.0, 0.0, 6.0), tolerance=1e-07), BrepVertex(id=1, point=(0.0,...olid(id=1, shells=(1,), name=None), BrepSolid(id=2, shells=(2,), name=None)), colour=None, material=None, density=None)
+solid = CadSolid(faces=(CadFace(number=7, kind='plane', area=1800.0, centre=(10.0, 40.0, 28.5), radius=None, bodies=(2,)), Cad...': 14000.0, 'body3': 14000.0}, lo=(-1e-07, -1e-07, -1e-07), hi=(120.0000001, 80.0000001, 51.00000015), by='gmsh 5.0.0')
+
+    def _same_faces(part: CadPart, solid: CadSolid) -> None:
+        if len(solid.faces) != len(part.faces):
+            raise RuntimeError(f"{part.name} has {len(part.faces)} faces, and the mesh program sees {len(solid.faces)}")
+        size = float(np.linalg.norm(part.box[1] - part.box[0]))
+        for a, b in zip(solid.faces, part.faces, strict=True):
+            if abs(a.area - b.area) > 1e-2 * max(a.area, b.area) or math.dist(a.centre, b.centre) > 1e-2 * size:
+>               raise RuntimeError(f"{part.name}: the mesh program counts the faces in another order (face {b.id})")
+E               RuntimeError: whole: the mesh program counts the faces in another order (face 0)
+
+src/toporlogy/workflow/meshing.py:175: RuntimeError
+____________________________ test_av1_a_box_of_ribs ____________________________
+
+    @cad_test
+    @pytest.mark.slow
+    def test_av1_a_box_of_ribs() -> None:
+        from toporlogy.cad.assembly import CadAssembly, CadNode
+        from toporlogy.cad.kernel import occ
+        from toporlogy.cad.model import cad_part, placement
+        from toporlogy.workflow.assembly_model import AssemblyModel
+        K = occ()
+        spar, rib = cad_part(block(K, 300, 4, 40), "spar"), cad_part(block(K, 3, 60, 40), "rib")
+        whole = CadAssembly({"spar": spar, "rib": rib}, CadNode("box", children=(
+            CadNode("front", placement(t=(0, -4.0, 0)), "spar"), CadNode("rear", placement(t=(0, 60.0, 0)), "spar"),
+            *(CadNode(f"rib {k}", placement(t=(20.0 + 65 * k, 0, 0)), "rib") for k in range(5)))))
+        m = AssemblyModel(whole, AL, {"spar": 14.0, "rib": 12.0})
+        found = m.candidates(0.1)
+        assert len(found) == 10 and all(c.kind == "plane on plane" and c.area == pytest.approx(120, rel=1e-6) for c in found)
+        for c in found:
+            m.glue(c)
+        root = next(f.id for f in spar.faces if f.kind == "plane" and abs(f.form.axis[0]) > 0.9 and f.centre[0] < 1e-6)
+        for s in ("box/front", "box/rear"):
+            m.fix(s, root)
+        v = m.vibration(600.0)
+        w = m.whole(len(v.low))
+        print("box", v.low.round(3), v.high.round(3), "whole", w.round(3), "unknowns", m.unknowns, "reduced", v.reduced.model.free.size)
+>       assert np.all(w >= v.low * (1 - 1e-8)) and np.all(w <= v.high * (1 + 1e-8)) and ((v.high - v.low) / v.high).max() <= 1e-3
+E       assert (np.False_)
+E        +  where np.False_ = <function all at 0x7f7ee6f94af0>(array([109.10087857, 305.81123253, 375.546384  , 409.05027904]) >= (array([109.10088185, 305.81121321, 375.54636311, 409.05021369]) * (1 - 1e-08)))
+E        +    where <function all at 0x7f7ee6f94af0> = np.all
+E        +    and   array([109.10088185, 305.81121321, 375.54636311, 409.05021369]) = AssemblyModes(low=array([109.10088185, 305.81121321, 375.54636311, 409.05021369]), high=array([109.10119173, 305.83055...       [0., 1., 0.],\n       [0., 0., 1.]]), array([[1., 0., 0.],\n       [0., 1., 0.],\n       [0., 0., 1.]])), notes=()).low
+
+tests/toporlogy/test_workflow_assembly.py:122: AssertionError
+----------------------------- Captured stdout call -----------------------------
+box [109.101 305.811 375.546 409.05 ] [109.101 305.831 375.565 409.088] whole [109.101 305.811 375.546 409.05 ] unknowns 13131 reduced 1058
+==================================== PASSES ====================================
+___________________________ test_av1_av2_av4_a_frame ___________________________
+----------------------------- Captured stdout call -----------------------------
+low [ 250.708  916.963 1177.921 2046.796 2564.072 3420.816] high [ 250.708  916.969 1177.929 2046.813 2564.728 3421.234] whole [ 250.708  916.963 1177.921 2046.796 2564.073 3420.818] sizes [807, 535, 535] of 14706
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     FAILED        3 passed, 2 FAILED
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        3 passed, 2 FAILED
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_workflow_assembly.py::test_av1_av2_av4_a_frame
+PASSED tests/toporlogy/test_workflow_assembly.py::test_av5_shapes
+PASSED tests/toporlogy/test_workflow_assembly.py::test_av6_nothing_by_itself
+FAILED tests/toporlogy/test_workflow_assembly.py::test_av3_against_one_mesh
+FAILED tests/toporlogy/test_workflow_assembly.py::test_av1_a_box_of_ribs - as...
+2 failed, 3 passed in 41.09s

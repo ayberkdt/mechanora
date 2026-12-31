@@ -1,0 +1,134 @@
+....................................FF........F...............FF........ [ 57%]
+......................................................                   [100%]
+=================================== FAILURES ===================================
+___________ test_gt3_every_edge_is_used_once_in_each_sense[frustum] ____________
+
+parts = {'box': (Known(name='box', shape=<OCP.OCP.TopoDS.TopoDS_Shape object at 0x7fc318799f70>, volume=12000.0, area=3800.0, ...,), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None)), ...}
+name = 'frustum'
+
+    @needs_cad
+    @pytest.mark.cad
+    @pytest.mark.parametrize("name", NAMES)
+    def test_gt3_every_edge_is_used_once_in_each_sense(parts, name):
+        _, p = parts[name]
+        use = {e.id: 0 for e in p.edges if not e.degenerate}
+        count = dict.fromkeys(use, 0)
+        for f in p.faces:
+            for w in f.wires:
+                assert p.wires[w].closed
+                for e, s in p.wires[w].edges:
+                    if e in use:
+                        use[e] += s * f.sense
+                        count[e] += 1
+>       assert set(count.values()) == {2} and set(use.values()) == {0} and p.closed
+E       assert ({2} == {2}
+E         
+E         Use -v to get more diff and {0, 2} == {0}
+E         
+E         Extra items in the left set:
+E         2
+E         Use -v to get more diff)
+
+tests/toporlogy/test_cad_geometry.py:137: AssertionError
+_______ test_gt3_every_edge_is_used_once_in_each_sense[cone with a tip] ________
+
+parts = {'box': (Known(name='box', shape=<OCP.OCP.TopoDS.TopoDS_Shape object at 0x7fc318799f70>, volume=12000.0, area=3800.0, ...,), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None)), ...}
+name = 'cone with a tip'
+
+    @needs_cad
+    @pytest.mark.cad
+    @pytest.mark.parametrize("name", NAMES)
+    def test_gt3_every_edge_is_used_once_in_each_sense(parts, name):
+        _, p = parts[name]
+        use = {e.id: 0 for e in p.edges if not e.degenerate}
+        count = dict.fromkeys(use, 0)
+        for f in p.faces:
+            for w in f.wires:
+                assert p.wires[w].closed
+                for e, s in p.wires[w].edges:
+                    if e in use:
+                        use[e] += s * f.sense
+                        count[e] += 1
+>       assert set(count.values()) == {2} and set(use.values()) == {0} and p.closed
+E       assert ({2} == {2}
+E         
+E         Use -v to get more diff and {0, 2} == {0}
+E         
+E         Extra items in the left set:
+E         2
+E         Use -v to get more diff)
+
+tests/toporlogy/test_cad_geometry.py:137: AssertionError
+_________________________ test_gt4_numbers_of_entities _________________________
+
+parts = {'box': (Known(name='box', shape=<OCP.OCP.TopoDS.TopoDS_Shape object at 0x7fc318799f70>, volume=12000.0, area=3800.0, ...,), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None)), ...}
+
+    @needs_cad
+    @pytest.mark.cad
+    def test_gt4_numbers_of_entities(parts):
+        known = [(k, p) for k, p in parts.values() if k.counts]
+>       assert len(known) >= 8
+E       AssertionError: assert 7 >= 8
+E        +  where 7 = len([(Known(name='box', shape=<OCP.OCP.TopoDS.TopoDS_Shape object at 0x7fc318799f70>, volume=12000.0, area=3800.0, handles...)), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None)), ...])
+
+tests/toporlogy/test_cad_geometry.py:144: AssertionError
+___________ test_gm1_volume_area_centre_and_seconds[elliptic prism] ____________
+
+parts = {'box': (Known(name='box', shape=<OCP.OCP.TopoDS.TopoDS_Shape object at 0x7fc318799f70>, volume=12000.0, area=3800.0, ...,), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None)), ...}
+name = 'elliptic prism'
+
+    @needs_cad
+    @pytest.mark.cad
+    @pytest.mark.parametrize("name", NAMES)
+    def test_gm1_volume_area_centre_and_seconds(parts, name):
+        k, p = parts[name]
+>       assert abs(p.volume / k.volume - 1.0) < 1e-9 and abs(p.area / k.area - 1.0) < 1e-9
+E       AssertionError: assert (5.821343407319546e-11 < 1e-09 and 0.0010113533922466722 < 1e-09)
+E        +  where 5.821343407319546e-11 = abs(((1507.9644736353168 / 1507.9644737231006) - 1.0))
+E        +    where 1507.9644736353168 = CadPart(name='elliptic prism', vertices=(BrepVertex(id=0, point=(8.0, 0.0, 0.0), tolerance=1.0000000000000002e-07), Br..., (2, 1)), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None).volume
+E        +    and   1507.9644737231006 = Known(name='elliptic prism', shape=<OCP.OCP.TopoDS.TopoDS_Shape object at 0x7fc316b82db0>, volume=1507.9644737231006, ....57368468]])), inside=<function known_parts.<locals>.<lambda> at 0x7fc313f7d120>, distance=None, solids=1, counts=None).volume
+E        +  and   0.0010113533922466722 = abs(((748.7191797932878 / 747.9627251539293) - 1.0))
+E        +    where 748.7191797932878 = CadPart(name='elliptic prism', vertices=(BrepVertex(id=0, point=(8.0, 0.0, 0.0), tolerance=1.0000000000000002e-07), Br..., (2, 1)), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None).area
+E        +    and   747.9627251539293 = Known(name='elliptic prism', shape=<OCP.OCP.TopoDS.TopoDS_Shape object at 0x7fc316b82db0>, volume=1507.9644737231006, ....57368468]])), inside=<function known_parts.<locals>.<lambda> at 0x7fc313f7d120>, distance=None, solids=1, counts=None).area
+
+tests/toporlogy/test_cad_geometry.py:177: AssertionError
+___________ test_gm1_volume_area_centre_and_seconds[ball of splines] ___________
+
+parts = {'box': (Known(name='box', shape=<OCP.OCP.TopoDS.TopoDS_Shape object at 0x7fc318799f70>, volume=12000.0, area=3800.0, ...,), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None)), ...}
+name = 'ball of splines'
+
+    @needs_cad
+    @pytest.mark.cad
+    @pytest.mark.parametrize("name", NAMES)
+    def test_gm1_volume_area_centre_and_seconds(parts, name):
+        k, p = parts[name]
+>       assert abs(p.volume / k.volume - 1.0) < 1e-9 and abs(p.area / k.area - 1.0) < 1e-9
+E       AssertionError: assert (1.1066421112815306e-09 < 1e-09)
+E        +  where 1.1066421112815306e-09 = abs(((113.09733540407427 / 113.09733552923255) - 1.0))
+E        +    where 113.09733540407427 = CadPart(name='ball of splines', vertices=(BrepVertex(id=0, point=(1.8369701987210297e-16, -4.499279347985573e-32, 3.0)...((0, 1),), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None).volume
+E        +    and   113.09733552923255 = Known(name='ball of splines', shape=<OCP.OCP.TopoDS.TopoDS_Shape object at 0x7fc317f87d30>, volume=113.09733552923255,...lambda> at 0x7fc313f7d1c0>, distance=<function known_parts.<locals>.<lambda> at 0x7fc313f7d260>, solids=1, counts=None).volume
+
+tests/toporlogy/test_cad_geometry.py:177: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        120 passed, 5 FAILED
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_cad_geometry.py::test_gt3_every_edge_is_used_once_in_each_sense[frustum]
+FAILED tests/toporlogy/test_cad_geometry.py::test_gt3_every_edge_is_used_once_in_each_sense[cone with a tip]
+FAILED tests/toporlogy/test_cad_geometry.py::test_gt4_numbers_of_entities - A...
+FAILED tests/toporlogy/test_cad_geometry.py::test_gm1_volume_area_centre_and_seconds[elliptic prism]
+FAILED tests/toporlogy/test_cad_geometry.py::test_gm1_volume_area_centre_and_seconds[ball of splines]
+5 failed, 121 passed in 32.64s
+
+real	0m36.544s
+user	0m31.323s
+sys	0m1.661s

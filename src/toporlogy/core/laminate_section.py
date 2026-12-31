@@ -237,11 +237,16 @@ def ply_stress_matrix(Q: Any, angles_deg: Any, thicknesses: Any, places: Sequenc
 @dataclass(frozen=True)
 class LaminateSection:
     """The section of one :class:`~toporlogy.core.laminate.Laminate`: ``matrix`` C (8, 8), ``mass`` [∫ρ dz, ∫ρz dz,
-    ∫ρz² dz] (None when a ply has no density) and the recovery of ply stresses. ``shear``: :data:`SHEAR_MODELS`."""
+    ∫ρz² dz] (None when a ply has no density) and the recovery of ply stresses. ``shear``: :data:`SHEAR_MODELS`.
+    ``offset``: how far the middle of the laminate lies above the surface that strains and resultants belong to; for a
+    curved surface it has to be small against the radius. ``rigid``: the share of an element that does not bend, because
+    it lies inside of another wall; the rest of it bends the more, 1/(1 − rigid) times the mean curvature."""
 
     laminate: Laminate
     shear: str = "energy"
     k: float = SHEAR_CORRECTION
+    offset: float = 0.0
+    rigid: float = 0.0
     matrix: np.ndarray = field(init=False)
     flow: ShearFlow = field(init=False, repr=False)
     _stress: np.ndarray = field(init=False, repr=False)
@@ -250,16 +255,30 @@ class LaminateSection:
         lam = self.laminate
         Qb, t = lam.Qbar, lam.thicknesses
         Gb = rotated_shear(np.array([ply_transverse_shear(p.material) for p in lam.plies]), lam.angles)
-        object.__setattr__(self, "matrix", np.asarray(section_matrix(Qb, Gb, t, self.shear, self.k)))
+        T, C = self._shift, np.asarray(section_matrix(Qb, Gb, t, self.shear, self.k))
+        if self.rigid:
+            if not 0.0 < self.rigid < 1.0 or np.abs(C[:3, 3:6]).max() > 1e-9 * t.sum() * np.abs(C[:3, :3]).max():
+                raise ValueError("rigid: a share below 1, for a laminate whose stretching and bending are not coupled")
+            C = C.copy()
+            C[3:, 3:] /= 1.0 - self.rigid
+        object.__setattr__(self, "matrix", T.T @ C @ T)
         object.__setattr__(self, "flow", shear_flow(Qb, t))
         object.__setattr__(self, "_stress", np.asarray(ply_stress_matrix(lam.Q_plies, lam.angles, t)))
 
+    @property
+    def _shift(self) -> np.ndarray:
+        """From strains of the surface to those of the middle of the laminate, ε + offset · κ."""
+        T = np.eye(8)
+        T[:3, 3:6] = self.offset * np.eye(3)
+        return T
+
     @classmethod
     def isotropic(cls, E: float, nu: float, thickness: float, alpha: float | None = None,
-                  rho: float | None = None) -> LaminateSection:
+                  rho: float | None = None, offset: float = 0.0, rigid: float = 0.0) -> LaminateSection:
         """One homogeneous isotropic layer (the shear factor of both models is 5/6)."""
         a = None if alpha is None else (alpha, alpha)
-        return cls(Laminate.from_angles(ElasticTensor.isotropic(E, nu), [0.0], thickness, a, rho=rho))
+        return cls(Laminate.from_angles(ElasticTensor.isotropic(E, nu), [0.0], thickness, a, rho=rho), offset=offset,
+                   rigid=rigid)
 
     @property
     def thickness(self) -> float:
@@ -286,12 +305,13 @@ class LaminateSection:
         rho = [p.rho for p in self.laminate.plies]
         if any(r is None for r in rho):
             return None
-        z, r = self.laminate.z, np.array(rho, float)
+        z, r = self.laminate.z + self.offset, np.array(rho, float)
         return np.array([(r * (z[1:] ** p - z[:-1] ** p) / p).sum() for p in (1, 2, 3)])
 
     def thermal(self, dT0: float, dT1: float = 0.0) -> np.ndarray:
-        """r_T (8,) for the temperature change ΔT0 + z ΔT1."""
-        return np.concatenate([*self.laminate.thermal_resultants(dT0, dT1), np.zeros(2)])
+        """r_T (8,) for the temperature change ΔT0 + z ΔT1, z from the middle of the laminate. The share of an element
+        that does not bend does not bend by heat either: the moment that holds it is the same."""
+        return np.asarray(self._shift.T @ np.concatenate([*self.laminate.thermal_resultants(dT0, dT1), np.zeros(2)]))
 
     def strains(self, r: Any, dT0: float = 0.0, dT1: float = 0.0) -> np.ndarray:
         """Generalised strains (..., 8) for resultants (..., 8)."""
@@ -304,7 +324,9 @@ class LaminateSection:
         Torch in, Torch out."""
         xp = _ns(e)
         ee = e if xp is not np else np.asarray(e, float)
-        out = xp.einsum("ksij,...j->...ksi", _like(xp, self._stress, ee), ee[..., :6])
+        T = self._shift[:6, :6].copy()
+        T[3:, 3:] /= 1.0 - self.rigid
+        out = xp.einsum("ksij,...j->...ksi", _like(xp, self._stress @ T, ee), ee[..., :6])
         if np.any(np.asarray(dT0) != 0.0) or np.any(np.asarray(dT1) != 0.0):
             lam, z = self.laminate, self.laminate.z
             a = np.array([p.alpha for p in lam.plies], float) if lam.alpha_bar is not None else np.zeros((0, 2))
@@ -328,12 +350,18 @@ class LaminateSection:
         """:func:`equilibrium_shear` of this laminate. With the shear resultants ``Q`` (..., 2) the difference between
         them and those of the gradients, [M_x,x + M_xy,y, M_xy,x + M_y,y], is added with the distribution F(z); it
         vanishes when the gradients are exact."""
+        xp = _ns(e_x, e_y, Q)
+        ref = next((a for a in (e_x, e_y, Q) if _is_torch(a)), None)
+        if self.offset:
+            n = e_x.shape[-1]
+            T = _like(xp, self._shift[:n, :n], ref)
+            e_x, e_y = (xp.einsum("ij,...j->...i", T, _like(xp, e, ref)) for e in (e_x, e_y))
         tau = equilibrium_shear(self.laminate.Qbar, self.laminate.thicknesses, e_x, e_y, places)
         if Q is None:
             return tau
-        xp = _ns(e_x, e_y, Q)
-        ref = next((a for a in (e_x, e_y, Q) if _is_torch(a)), None)
-        K = _like(xp, self.matrix[3:6, :6], ref)
+        own = self._shift.copy()                                      # of the middle itself: C = T⁻ᵀ matrix T⁻¹
+        own[:3, 3:6] *= -1.0
+        K = _like(xp, (own.T @ self.matrix @ own)[3:6, :6], ref)
         mx, my = (xp.einsum("ij,...j->...i", K, _like(xp, e, ref)) for e in (e_x, e_y))
         left = _like(xp, Q, ref) - xp.stack([mx[..., 0] + my[..., 2], mx[..., 2] + my[..., 1]], -1)
         return tau + self.shear_stresses(left, places)

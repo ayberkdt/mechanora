@@ -1,0 +1,83 @@
+RB1 ball {'vertices': 224, 'wires': 222, 'faces': 222, 'shells': 1, 'solids': 1, 'edges': 444} -4.3615369328176e-05 []
+RB1 ring {'vertices': 608, 'wires': 608, 'faces': 608, 'shells': 1, 'solids': 1, 'edges': 1216} -1.9459584646108752e-05 []
+RB1 spokes {'pieces': 2, 'euler': -6, 'handles': 5, 'open edges': 0, 'crowded edges': 0, 'pinched points': 0, 'faces turned': 0} {'vertices': 5784, 'wires': 5790, 'faces': 5790, 'shells': 2, 'solids': 2, 'edges': 11580} 5
+.RB2 {'plate -x': (1, 47.999744128145885, 0.0, 0.0, 0.0), 'plate +x': (1, 47.99917496410069, 0.0, 0.0, 0.0), 'plate -y': (1, 47.999744128145785, 0.0, 0.0, 0.0), 'plate +y': (1, 47.9991749641007, 0.0, 0.0, 0.0), 'plate -z': (4, 30.797625410203267, 0.0, 0.0, 0.0), 'plate +z': (1, 124.36504591506379, 0.0, 0.0, 0.0), 'floor': (1, 215.75273332314725, 0.0, 0.0, 0.0), 'bore': (1, 267.0353755551324, 0.0, 0.0, 0.0)} []
+.RB3 cantilever {'size': 3.0, 'volume': 8361.581555048797, 'volume error': -0.0006500652116877559, 'patches': 1506, 'faces': 560, 'bodies': 1, 'pieces dropped': False, 'distance rms': 0.037900427484331645, 'distance worst': 0.5251987847319972, 'tangent jump': 7.669295876581639, 'level': -0.0018592986718251705, 'volume of the corners': 4.741069198105155, 'kernel passes': 1, 'handles': 5, 'same topology': True, 'refused': []} volume against counting -0.0003142719819534401 faces below 0.1 mm2 6 ['short_edge', 'sliver']
+RB4 clamp plate -x 1 area 480.0 drawn 480.0
+RB4 load pad +x 1 area 80.0 drawn 80.0
+.RB3 bridge {'size': 3.0, 'volume': 14170.732834706383, 'volume error': -0.00030931358034103074, 'patches': 1626, 'faces': 757, 'bodies': 1, 'pieces dropped': False, 'distance rms': 0.05337597036699284, 'distance worst': 0.4260024231582948, 'tangent jump': 13.517502288504541, 'level': -0.004443926786301949, 'volume of the corners': 14.2563072796938, 'kernel passes': 1, 'handles': 5, 'same topology': True, 'refused': []} volume against counting -0.00042243065291069914 faces below 0.1 mm2 35 ['short_edge', 'sliver']
+RB4 deck +z 1 area 1440.0 drawn 1440.0
+RB4 foot left -z 1 area 120.0 drawn 120.0
+RB4 foot right -z 1 area 120.0 drawn 120.0
+.RB3 bracket {'size': 2.1870000000000003, 'volume': 15738.01897062816, 'volume error': 5.0439398175283756e-05, 'patches': 2676, 'faces': 1701, 'bodies': 1, 'pieces dropped': False, 'distance rms': 0.03755303721324761, 'distance worst': 1.1260057039940519, 'tangent jump': 19.074794870094166, 'level': 0.0025850305919218023, 'volume of the corners': -10.831939440747323, 'kernel passes': 2, 'handles': None, 'same topology': False, 'refused': ['3: 1 bodies and None handles instead of 1 and 8', '2.7: 1 bodies and None handles instead of 1 and 8', '2.43: 1 bodies and None handles instead of 1 and 8', '2.187: 1 bodies and None handles instead of 1 and 8']} volume against counting 0.0009782949287941989 faces below 0.1 mm2 39 ['short_edge', 'sliver']
+FRB3 stool {'size': 2.7, 'volume': 9965.070104540213, 'volume error': -0.00033827730682234325, 'patches': 1966, 'faces': 895, 'bodies': 1, 'pieces dropped': False, 'distance rms': 0.033263679422209036, 'distance worst': 0.2743829412751694, 'tangent jump': 10.353084516918063, 'level': -0.002842994300943383, 'volume of the corners': 8.527771034546504, 'kernel passes': 1, 'handles': 0, 'same topology': True, 'refused': ['3: 1 bodies and 4 handles instead of 1 and 0']} volume against counting -0.0003814356253168949 faces below 0.1 mm2 16 ['short_edge', 'sliver']
+RB4 foot 1 -z 2 area 36.0 drawn 36.0
+RB4 foot 2 -z 2 area 36.0 drawn 36.0
+RB4 foot 3 -z 2 area 36.00000000000001 drawn 36.0
+RB4 foot 4 -z 2 area 35.99999999999997 drawn 36.0
+RB4 seat +x 3 area 95.99999999999999 drawn 96.0
+RB4 seat +z 1 area 1024.0 drawn 1024.0
+RB4 seat -x 3 area 95.99999999999999 drawn 96.0
+.RB3 crank {'size': 3.0, 'volume': 10849.002693568398, 'volume error': -0.000586751742821634, 'patches': 1016, 'faces': 477, 'bodies': 1, 'pieces dropped': False, 'distance rms': 0.07504710638870998, 'distance worst': 1.7403437965585757, 'tangent jump': 23.45300293553771, 'level': 0.006288133275785305, 'volume of the corners': -16.3173030968566, 'kernel passes': 1, 'handles': 2, 'same topology': True, 'refused': []} volume against counting -0.0003018507474594756 faces below 0.1 mm2 4 ['short_edge', 'sliver']
+RB4 end +x 2 area 64.0 drawn 64.0
+RB4 pad +z 1 area 96.0 drawn 96.0
+RB5 shaft 1 area 502.65482457436696 in the boss 502.6548245743669
+.RB6 FreeCAD cantilever 1 solid True 1.3658237874025758e-07 560 faces
+.RB6 FreeCAD bridge 1 solid True 1.8629438436335022e-07 757 faces
+.RB6 FreeCAD bracket 1 solid True 5.938283353934537e-08 1701 faces
+.RB6 FreeCAD stool 1 solid True -4.788200835825762e-09 895 faces
+.RB6 FreeCAD crank 1 solid True -5.729409924271067e-08 477 faces
+.RB6 gmsh cantilever 21653 1.1089804863306796e-06
+RB6 Netgen cantilever 22498 -2.7604353525889636e-05
+.RB6 gmsh bridge 49502 5.221858147885783e-06
+meshed area = 0.0123308
+maximal area = 0.00444835
+GIVING UP
+meshed area = 0.0364387
+maximal area = 0.0072961
+GIVING UP
+RB6 Netgen bridge 68335 2.012580081034443e-05
+.RB6 gmsh bracket 106174 0.00010137931221998464
+RB6 Netgen bracket 73291 2.3290293485134228e-05
+.RB6 gmsh stool 41293 -2.535640719614207e-07
+RB6 Netgen stool 39093 1.8195522706987433e-05
+.RB6 gmsh crank 24779 1.0662689801987923e-05
+RB6 Netgen crank 18544 3.4898911618563844e-05
+..
+=================================== FAILURES ===================================
+______________________ test_rb3_rb4_rb5_designs[bracket] _______________________
+
+name = 'bracket'
+
+    @cad_test
+    @pytest.mark.parametrize("name", some)
+    def test_rb3_rb4_rb5_designs(name: str) -> None:
+        r, m = finished(name), rebuilt(name)
+        lo, hi = np.round(r.V.min(axis=0), 3), np.round(r.V.max(axis=0), 3)
+        true = counted_volume(r.implicit, lo, hi, 0.2)
+        areas = np.array([f.area for f in m.part.faces])
+        print("RB3", name, {k: v for k, v in m.report.items() if k != "surface"}, "volume against counting", m.part.volume / true - 1,
+              "faces below 0.1 mm2", int((areas < 0.1).sum()), sorted({f.code for f in examine(m.part)}))
+>       assert not _worst(m.part) and m.part.closed and len(m.part.solids) == 1 and m.report["same topology"]
+E       AssertionError: assert (not [] and False)
+E        +  where [] = _worst(CadPart(name='bracket', vertices=(BrepVertex(id=0, point=(54.122753343004696, 10.442256570055939, 12.564754626037303),...1700, 1)), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None))
+E        +    where CadPart(name='bracket', vertices=(BrepVertex(id=0, point=(54.122753343004696, 10.442256570055939, 12.564754626037303),...1700, 1)), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None) = Rebuilt(part=CadPart(name='bracket', vertices=(BrepVertex(id=0, point=(54.122753343004696, 10.442256570055939, 12.5647... and 8', '2.43: 1 bodies and None handles instead of 1 and 8', '2.187: 1 bodies and None handles instead of 1 and 8']}).part
+E        +  and   False = CadPart(name='bracket', vertices=(BrepVertex(id=0, point=(54.122753343004696, 10.442256570055939, 12.564754626037303),...1700, 1)), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None).closed
+E        +    where CadPart(name='bracket', vertices=(BrepVertex(id=0, point=(54.122753343004696, 10.442256570055939, 12.564754626037303),...1700, 1)), closed=True),), solids=(BrepSolid(id=0, shells=(0,), name=None),), colour=None, material=None, density=None) = Rebuilt(part=CadPart(name='bracket', vertices=(BrepVertex(id=0, point=(54.122753343004696, 10.442256570055939, 12.5647... and 8', '2.43: 1 bodies and None handles instead of 1 and 8', '2.187: 1 bodies and None handles instead of 1 and 8']}).part
+
+tests/toporlogy/test_rebuild.py:103: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      FAILED        17 passed, 1 FAILED
+freecad  VERIFIED      5 passed
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_rebuild.py::test_rb3_rb4_rb5_designs[bracket] - A...
+1 failed, 17 passed in 1987.91s (0:33:07)

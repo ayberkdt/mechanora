@@ -1,0 +1,2307 @@
+{
+ "bracket": {
+  "field": {
+   "buckling": null,
+   "cells": 57007,
+   "compliance": {
+    "pull": 0.13970404194617314,
+    "side": 0.053363749765272646
+   },
+   "frequency": null,
+   "stress": null,
+   "total": 0.19306779171144578,
+   "unknowns": 282054,
+   "volume": 15664.67928569336
+  },
+  "history": [
+   {
+    "compliance": 0.2887535184128116,
+    "faces": 945,
+    "round": 0,
+    "step": 0.0,
+    "taken": true,
+    "volume": 15738.753063599608
+   },
+   {
+    "compliance": 0.12654521742160144,
+    "faces": 939,
+    "refused": "",
+    "round": 1,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 15738.875866071017
+   },
+   {
+    "compliance": 0.10139646295616112,
+    "faces": 948,
+    "refused": "",
+    "round": 2,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 15723.812173129609
+   },
+   {
+    "compliance": 0.08669549415123756,
+    "faces": 921,
+    "refused": "",
+    "round": 3,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 15736.83318422485
+   },
+   {
+    "compliance": 0.07857608877014075,
+    "faces": 939,
+    "refused": "",
+    "round": 4,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 15743.534018099066
+   },
+   {
+    "compliance": 0.07266734086710136,
+    "faces": 941,
+    "refused": "",
+    "round": 5,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 15741.175533903599
+   }
+  ],
+  "patches": {
+   "2.0": {
+    "compliance": {
+     "pull": 0.17406157197547956,
+     "side": 0.06232458607940544
+    },
+    "faces": 1964,
+    "patches": 3100,
+    "rms": 0.04423036939644918,
+    "size": 2.0,
+    "total": 0.236386158054885,
+    "volume": 15740.924551587475
+   }
+  },
+  "seconds": 1667,
+  "with": {
+   "findings": [
+    "note short_edge",
+    "note sliver"
+   ],
+   "here": {
+    "buckling": {
+     "pull": 2095.4872276811825,
+     "side": 5003.613763187959
+    },
+    "buckling by": "Netgen and NGSolve",
+    "cells": 76601,
+    "compliance": {
+     "pull": 0.04701302546770447,
+     "side": 0.025654315399396888
+    },
+    "frequency": 46463.587005979825,
+    "stress": {
+     "pull": 3.764172006097546,
+     "side": 2.5825473561924306
+    },
+    "total": 0.07266734086710136,
+    "unknowns": 403929,
+    "volume": 15741.175533903599,
+    "without the correction by them": {
+     "pull": 1217.0905752209594,
+     "side": 3529.840111252593
+    }
+   },
+   "others": {
+    "areas": {
+     "bolt 1": 543.3458328482665,
+     "bolt 2": 466.25697460844583,
+     "bolt 3": 634.5338210385829,
+     "bore": 788.1548181050924
+    },
+    "cells": 65537,
+    "compliance": {
+     "pull": 0.046938331035508256,
+     "side": 0.02558083554813393
+    },
+    "frequency": [
+     46596.440592172374
+    ],
+    "unknowns": 345090,
+    "volume": 15740.432324529973
+   },
+   "regions": {
+    "bolt 1": {
+     "area": 543.401175400523,
+     "faces": 2,
+     "off": 0.0
+    },
+    "bolt 2": {
+     "area": 466.2969741603313,
+     "faces": 2,
+     "off": 0.0
+    },
+    "bolt 3": {
+     "area": 634.5872412204004,
+     "faces": 1,
+     "off": 0.0
+    },
+    "bore": {
+     "area": 788.2481478139192,
+     "faces": 1,
+     "off": 0.0
+    },
+    "boss 1": {
+     "area": 133.57199296143511,
+     "faces": 2,
+     "off": 0.0
+    },
+    "boss 1 end": {
+     "area": 48.573614220521776,
+     "faces": 1,
+     "off": 0.0
+    },
+    "boss 1 start": {
+     "area": 84.82300164692468,
+     "faces": 3,
+     "off": 0.0
+    },
+    "boss 2": {
+     "area": 138.21094817883838,
+     "faces": 2,
+     "off": 0.0
+    },
+    "boss 2 end": {
+     "area": 52.53274617819942,
+     "faces": 1,
+     "off": 0.0
+    },
+    "boss 2 start": {
+     "area": 84.82300164692482,
+     "faces": 3,
+     "off": 0.0
+    },
+    "boss 3": {
+     "area": 150.39074197908843,
+     "faces": 1,
+     "off": 0.0
+    },
+    "boss 3 end": {
+     "area": 37.454373390840004,
+     "faces": 1,
+     "off": 0.0
+    },
+    "boss 3 start": {
+     "area": 84.82300164692442,
+     "faces": 2,
+     "off": 0.0
+    },
+    "envelope +x": {
+     "area": 168.09010139166307,
+     "faces": 1,
+     "off": 0.0
+    },
+    "envelope +y": {
+     "area": 385.73071901048445,
+     "faces": 1,
+     "off": 0.0
+    },
+    "envelope +z": {
+     "area": 272.2200829490738,
+     "faces": 1,
+     "off": 0.0
+    },
+    "envelope -x": {
+     "area": 347.16189257858287,
+     "faces": 13,
+     "off": 0.0
+    },
+    "envelope -y": {
+     "area": 418.4473260983923,
+     "faces": 1,
+     "off": 0.0
+    },
+    "envelope -z": {
+     "area": 538.6115391070826,
+     "faces": 1,
+     "off": 0.0
+    }
+   },
+   "report": {
+    "bodies": 1,
+    "distance rms": 0.1582263862773289,
+    "distance worst": 2.8777929614255466,
+    "faces": 941,
+    "handles": 8,
+    "kernel passes": 2,
+    "level": 1.556674228431064,
+    "patches": 1554,
+    "pieces dropped": false,
+    "refused": [],
+    "same topology": true,
+    "size": 3.0,
+    "specks": 0,
+    "specks left": 0,
+    "tangent jump": 46.91753562739164,
+    "volume": 15739.649765491171,
+    "volume error": 0.00015406598055300869,
+    "volume of the corners": -162.74499252624835
+   }
+  },
+  "without": {
+   "findings": [
+    "note short_edge",
+    "note sliver"
+   ],
+   "here": {
+    "buckling": {
+     "pull": 1636.3480307901796,
+     "side": 4118.991217698952
+    },
+    "cells": 60052,
+    "compliance": {
+     "pull": 0.21665553643101781,
+     "side": 0.07209798198179382
+    },
+    "frequency": 48014.103586625315,
+    "stress": {
+     "pull": 12.146737533664092,
+     "side": 5.30685227372852
+    },
+    "total": 0.2887535184128116,
+    "unknowns": 308148,
+    "volume": 15738.753063599608
+   },
+   "others": {
+    "areas": {
+     "bolt 1": 494.32404177592224,
+     "bolt 2": 426.44121280056083,
+     "bolt 3": 516.0526263573739,
+     "bore": 559.4041053974755
+    },
+    "cells": 38894,
+    "compliance": {
+     "pull": 0.2178094026223163,
+     "side": 0.07222861378881279
+    },
+    "frequency": [
+     47764.04228690322
+    ],
+    "unknowns": 201705,
+    "volume": 15738.661564360396
+   },
+   "regions": {
+    "bolt 1": {
+     "area": 494.37468294476344,
+     "faces": 1,
+     "off": 0.0
+    },
+    "bolt 2": {
+     "area": 426.49338669928795,
+     "faces": 1,
+     "off": 0.0
+    },
+    "bolt 3": {
+     "area": 516.0948822924952,
+     "faces": 1,
+     "off": 0.0
+    },
+    "bore": {
+     "area": 559.4323187700234,
+     "faces": 2,
+     "off": 0.0
+    },
+    "boss 1": {
+     "area": 10.52210935969127,
+     "faces": 2,
+     "off": 0.0
+    },
+    "boss 1 end": {
+     "area": 11.907609685908412,
+     "faces": 1,
+     "off": 0.0
+    },
+    "boss 1 start": {
+     "area": 84.82300164692445,
+     "faces": 1,
+     "off": 0.0
+    },
+    "boss 2": {
+     "area": 10.725515774260053,
+     "faces": 2,
+     "off": 0.0
+    },
+    "boss 2 end": {
+     "area": 12.728782483923055,
+     "faces": 1,
+     "off": 0.0
+    },
+    "boss 2 start": {
+     "area": 84.82300164692445,
+     "faces": 1,
+     "off": 0.0
+    },
+    "boss 3": {
+     "area": 5.018384689314382,
+     "faces": 1,
+     "off": 0.0
+    },
+    "boss 3 end": {
+     "area": 3.758907503924588,
+     "faces": 1,
+     "off": 0.0
+    },
+    "boss 3 start": {
+     "area": 84.82300164692445,
+     "faces": 1,
+     "off": 0.0
+    },
+    "envelope +y": {
+     "area": 415.46392793256086,
+     "faces": 1,
+     "off": 0.0
+    },
+    "envelope +z": {
+     "area": 354.3200904928398,
+     "faces": 1,
+     "off": 0.0
+    },
+    "envelope -x": {
+     "area": 428.52634148590977,
+     "faces": 5,
+     "off": 0.0
+    },
+    "envelope -y": {
+     "area": 424.13817995028495,
+     "faces": 1,
+     "off": 0.0
+    },
+    "envelope -z": {
+     "area": 659.631517248789,
+     "faces": 1,
+     "off": 0.0
+    },
+    "lug": {
+     "area": 178.07124257700326,
+     "faces": 3,
+     "off": 0.0
+    },
+    "lug end": {
+     "area": 13.276576873778055,
+     "faces": 2,
+     "off": 0.0
+    },
+    "lug start": {
+     "area": 12.886888327501012,
+     "faces": 1,
+     "off": 0.0
+    }
+   },
+   "report": {
+    "bodies": 1,
+    "distance rms": 0.06151110889263604,
+    "distance worst": 1.355223217745337,
+    "faces": 945,
+    "handles": 8,
+    "kernel passes": 2,
+    "level": 0.0007821655773507649,
+    "patches": 1522,
+    "pieces dropped": false,
+    "refused": [],
+    "same topology": true,
+    "size": 3.0,
+    "specks": 0,
+    "specks left": 0,
+    "tangent jump": 16.733759676606606,
+    "volume": 15738.236856396345,
+    "volume error": 6.428464506558207e-05,
+    "volume of the corners": -3.1754617364283177
+   }
+  }
+ },
+ "bridge": {
+  "field": {
+   "buckling": null,
+   "cells": 54493,
+   "compliance": {
+    "deck": 3.625364576734497,
+    "side": 0.9886519907473716
+   },
+   "frequency": null,
+   "stress": null,
+   "total": 4.614016567481869,
+   "unknowns": 262092,
+   "volume": 14130.421456865526
+  },
+  "history": [
+   {
+    "compliance": 4.4700588976217634,
+    "faces": 757,
+    "round": 0,
+    "step": 0.0,
+    "taken": true,
+    "volume": 14170.806832263104
+   },
+   {
+    "compliance": 4.275369983930946,
+    "faces": 678,
+    "refused": "",
+    "round": 1,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 14176.580609573033
+   },
+   {
+    "compliance": 4.19353193133167,
+    "faces": 755,
+    "refused": "",
+    "round": 2,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 14180.924827565508
+   },
+   {
+    "compliance": 4.138173763858022,
+    "faces": 697,
+    "refused": "",
+    "round": 3,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 14181.151919797761
+   },
+   {
+    "compliance": 4.093455991344429,
+    "faces": 732,
+    "refused": "",
+    "round": 4,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 14175.499974183895
+   },
+   {
+    "compliance": 4.056848273561906,
+    "faces": 746,
+    "refused": "",
+    "round": 5,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 14171.593385678172
+   }
+  ],
+  "patches": {
+   "2.0": {
+    "compliance": {
+     "deck": 3.4865665746417376,
+     "side": 0.9886972536664267
+    },
+    "faces": 1482,
+    "patches": 3132,
+    "rms": 0.030742775233136944,
+    "size": 2.0,
+    "total": 4.475263828308164,
+    "volume": 14172.708656954597
+   }
+  },
+  "seconds": 741,
+  "with": {
+   "findings": [
+    "note short_edge",
+    "note sliver"
+   ],
+   "here": {
+    "buckling": {
+     "deck": 1053.930266451545,
+     "side": 3575.2663201710407
+    },
+    "cells": 56266,
+    "compliance": {
+     "deck": 3.2013219637219894,
+     "side": 0.8555263098399162
+    },
+    "frequency": 7501.0205012885735,
+    "stress": {
+     "deck": 18.352352829823023,
+     "side": 13.195873590719756
+    },
+    "total": 4.056848273561906,
+    "unknowns": 285075,
+    "volume": 14171.593385678172
+   },
+   "others": {
+    "areas": {
+     "deck +z": 1439.9999999999934,
+     "foot left -z": 119.99999999999956,
+     "foot right -z": 119.99999999999952
+    },
+    "cells": 45862,
+    "compliance": {
+     "deck": 3.1977045987224164,
+     "side": 0.8535335402696584
+    },
+    "frequency": [
+     7510.210758043464
+    ],
+    "unknowns": 221043,
+    "volume": 14171.689126026127
+   },
+   "regions": {
+    "deck +x": {
+     "area": 60.000000000000014,
+     "faces": 2,
+     "off": 0.0
+    },
+    "deck +y": {
+     "area": 216.0,
+     "faces": 5,
+     "off": 0.0
+    },
+    "deck +z": {
+     "area": 1440.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "deck -x": {
+     "area": 60.00000000000002,
+     "faces": 2,
+     "off": 0.0
+    },
+    "deck -y": {
+     "area": 216.00000000000009,
+     "faces": 6,
+     "off": 0.0
+    },
+    "deck -z": {
+     "area": 618.1234040335246,
+     "faces": 3,
+     "off": 0.0
+    },
+    "envelope +x": {
+     "area": 124.05340574775116,
+     "faces": 5,
+     "off": 0.0
+    },
+    "envelope +y": {
+     "area": 784.7354762312315,
+     "faces": 11,
+     "off": 0.0
+    },
+    "envelope +z": {
+     "area": 1440.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "envelope -x": {
+     "area": 120.98681634881848,
+     "faces": 5,
+     "off": 0.0
+    },
+    "envelope -y": {
+     "area": 792.3493901533266,
+     "faces": 12,
+     "off": 0.0
+    },
+    "envelope -z": {
+     "area": 296.98592314781973,
+     "faces": 4,
+     "off": 0.0
+    },
+    "foot left +y": {
+     "area": 18.0,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot left +z": {
+     "area": 37.04704924041924,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot left -x": {
+     "area": 60.000000000000014,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot left -y": {
+     "area": 18.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot left -z": {
+     "area": 120.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot right +x": {
+     "area": 59.999999999999986,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot right +y": {
+     "area": 18.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot right +z": {
+     "area": 35.22472467579343,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot right -y": {
+     "area": 17.999999999999982,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot right -z": {
+     "area": 120.0,
+     "faces": 1,
+     "off": 0.0
+    }
+   },
+   "report": {
+    "bodies": 1,
+    "distance rms": 0.09425301036301685,
+    "distance worst": 1.4036168208321855,
+    "faces": 746,
+    "handles": 5,
+    "kernel passes": 1,
+    "level": -0.01817612794105656,
+    "patches": 1668,
+    "pieces dropped": false,
+    "refused": [],
+    "same topology": true,
+    "size": 3.0,
+    "specks": 1,
+    "specks left": 0,
+    "tangent jump": 20.16822172475146,
+    "volume": 14171.584104133037,
+    "volume error": -0.0002492597971397448,
+    "volume of the corners": -12.453934907410197
+   }
+  },
+  "without": {
+   "findings": [
+    "note short_edge",
+    "note sliver"
+   ],
+   "here": {
+    "buckling": {
+     "deck": 751.7000678912974,
+     "side": 2837.675122858488
+    },
+    "cells": 49502,
+    "compliance": {
+     "deck": 3.4831804532119452,
+     "side": 0.9868784444098183
+    },
+    "frequency": 6789.598414027372,
+    "stress": {
+     "deck": 18.479048637844883,
+     "side": 14.726313298725524
+    },
+    "total": 4.4700588976217634,
+    "unknowns": 256263,
+    "volume": 14170.806832263104
+   },
+   "others": {
+    "areas": {
+     "deck +z": 1439.999999999993,
+     "foot left -z": 119.99999999999952,
+     "foot right -z": 119.99999999999952
+    },
+    "cells": 68335,
+    "compliance": {
+     "deck": 3.4875332696690715,
+     "side": 0.9882557012620684
+    },
+    "frequency": [
+     6782.552583153215
+    ],
+    "unknowns": 317631,
+    "volume": 14171.018032052752
+   },
+   "regions": {
+    "deck +x": {
+     "area": 60.00000000000004,
+     "faces": 2,
+     "off": 0.0
+    },
+    "deck +y": {
+     "area": 216.0,
+     "faces": 6,
+     "off": 0.0
+    },
+    "deck +z": {
+     "area": 1440.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "deck -x": {
+     "area": 60.000000000000014,
+     "faces": 2,
+     "off": 0.0
+    },
+    "deck -y": {
+     "area": 215.99999999999997,
+     "faces": 6,
+     "off": 0.0
+    },
+    "deck -z": {
+     "area": 383.0400028197669,
+     "faces": 7,
+     "off": 0.0
+    },
+    "envelope +x": {
+     "area": 138.98396900203318,
+     "faces": 5,
+     "off": 0.0
+    },
+    "envelope +y": {
+     "area": 820.7996596986451,
+     "faces": 12,
+     "off": 0.0
+    },
+    "envelope +z": {
+     "area": 1440.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "envelope -x": {
+     "area": 132.2072215018183,
+     "faces": 5,
+     "off": 0.0
+    },
+    "envelope -y": {
+     "area": 821.2336431401473,
+     "faces": 11,
+     "off": 0.0
+    },
+    "envelope -z": {
+     "area": 369.05369863642045,
+     "faces": 4,
+     "off": 0.0
+    },
+    "foot left +y": {
+     "area": 17.999999999999986,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot left +z": {
+     "area": 15.945614997781743,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot left -x": {
+     "area": 60.00000000000001,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot left -y": {
+     "area": 18.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot left -z": {
+     "area": 120.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot right +x": {
+     "area": 60.0,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot right +y": {
+     "area": 18.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot right +z": {
+     "area": 14.013939114717282,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot right -y": {
+     "area": 18.000000000000032,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot right -z": {
+     "area": 120.0,
+     "faces": 1,
+     "off": 0.0
+    }
+   },
+   "report": {
+    "bodies": 1,
+    "distance rms": 0.05337597036699284,
+    "distance worst": 0.4260024231582948,
+    "faces": 757,
+    "handles": 5,
+    "kernel passes": 1,
+    "level": -0.004443926786301949,
+    "patches": 1626,
+    "pieces dropped": false,
+    "refused": [],
+    "same topology": true,
+    "size": 3.0,
+    "specks": 0,
+    "specks left": 0,
+    "tangent jump": 13.517502288504541,
+    "volume": 14170.732834706383,
+    "volume error": -0.00030931358034103074,
+    "volume of the corners": 14.2563072796938
+   }
+  }
+ },
+ "cantilever": {
+  "field": {
+   "buckling": null,
+   "cells": 25655,
+   "compliance": {
+    "tip": 16.015513128369356
+   },
+   "frequency": null,
+   "stress": null,
+   "total": 16.015513128369356,
+   "unknowns": 137160,
+   "volume": 8294.20510219727
+  },
+  "history": [
+   {
+    "compliance": 15.20781611674268,
+    "faces": 560,
+    "round": 0,
+    "step": 0.0,
+    "taken": true,
+    "volume": 8361.59082787958
+   },
+   {
+    "compliance": 14.288097470595929,
+    "faces": 538,
+    "refused": "",
+    "round": 1,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 8363.433986907028
+   },
+   {
+    "compliance": 13.744194647325337,
+    "faces": 535,
+    "refused": "",
+    "round": 2,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 8362.269644178481
+   },
+   {
+    "compliance": 13.432700998072402,
+    "faces": 539,
+    "refused": "",
+    "round": 3,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 8361.308933492403
+   },
+   {
+    "compliance": 13.125306559616298,
+    "faces": 558,
+    "refused": "",
+    "round": 4,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 8364.262763324961
+   },
+   {
+    "compliance": 12.944792301465641,
+    "faces": 574,
+    "refused": "",
+    "round": 5,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 8363.129366713012
+   }
+  ],
+  "patches": {
+   "2.0": {
+    "compliance": {
+     "tip": 15.263871415530666
+    },
+    "faces": 1059,
+    "patches": 2776,
+    "rms": 0.026857135643418625,
+    "size": 2.0,
+    "total": 15.263871415530666,
+    "volume": 8360.94766669262
+   },
+   "3.0": {
+    "compliance": {
+     "tip": 15.20781611674268
+    },
+    "faces": 560,
+    "patches": 1506,
+    "rms": 0.037900427484331645,
+    "size": 3.0,
+    "total": 15.20781611674268,
+    "volume": 8361.59082787958
+   },
+   "4.0": {
+    "compliance": {
+     "tip": 15.276161621265043
+    },
+    "faces": 329,
+    "patches": 608,
+    "rms": 0.12317972392753757,
+    "size": 4.0,
+    "total": 15.276161621265043,
+    "volume": 8369.172712783899
+   }
+  },
+  "seconds": 680,
+  "with": {
+   "findings": [
+    "note short_edge"
+   ],
+   "here": {
+    "buckling": {
+     "tip": 289.57704328506674
+    },
+    "cells": 31275,
+    "compliance": {
+     "tip": 12.944792301465641
+    },
+    "frequency": 1947.5843984156243,
+    "stress": {
+     "tip": 44.001055203901366
+    },
+    "total": 12.944792301465641,
+    "unknowns": 171966,
+    "volume": 8363.129366713012
+   },
+   "others": {
+    "areas": {
+     "clamp plate -x": 479.99999999999835,
+     "load pad +x": 79.99999999999967
+    },
+    "cells": 22036,
+    "compliance": {
+     "tip": 12.944942653369345
+    },
+    "frequency": [
+     1947.6963103321218
+    ],
+    "unknowns": 118161,
+    "volume": 8362.93764696846
+   },
+   "regions": {
+    "clamp plate +x": {
+     "area": 331.81860150131394,
+     "faces": 1,
+     "off": 0.0
+    },
+    "clamp plate +y": {
+     "area": 71.99999999999977,
+     "faces": 2,
+     "off": 0.0
+    },
+    "clamp plate +z": {
+     "area": 60.000000000000085,
+     "faces": 2,
+     "off": 0.0
+    },
+    "clamp plate -x": {
+     "area": 480.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "clamp plate -y": {
+     "area": 71.99999999999983,
+     "faces": 2,
+     "off": 0.0
+    },
+    "clamp plate -z": {
+     "area": 60.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "envelope +x": {
+     "area": 141.0308034014646,
+     "faces": 2,
+     "off": 0.0
+    },
+    "envelope +y": {
+     "area": 957.2841321103081,
+     "faces": 4,
+     "off": 0.0
+    },
+    "envelope +z": {
+     "area": 398.79863837055393,
+     "faces": 4,
+     "off": 0.0
+    },
+    "envelope -x": {
+     "area": 480.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "envelope -y": {
+     "area": 957.8270966127517,
+     "faces": 4,
+     "off": 0.0
+    },
+    "envelope -z": {
+     "area": 771.6798406347283,
+     "faces": 3,
+     "off": 0.0
+    },
+    "load pad +x": {
+     "area": 80.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "load pad +y": {
+     "area": 12.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "load pad +z": {
+     "area": 2.7211228648078007,
+     "faces": 2,
+     "off": 0.0
+    },
+    "load pad -x": {
+     "area": 30.35276723548155,
+     "faces": 1,
+     "off": 0.0
+    },
+    "load pad -y": {
+     "area": 12.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "load pad -z": {
+     "area": 60.0,
+     "faces": 1,
+     "off": 0.0
+    }
+   },
+   "report": {
+    "bodies": 1,
+    "distance rms": 0.05967460970076175,
+    "distance worst": 0.658997001224688,
+    "faces": 574,
+    "handles": 5,
+    "kernel passes": 1,
+    "level": 0.13133706819887092,
+    "patches": 1576,
+    "pieces dropped": false,
+    "refused": [],
+    "same topology": true,
+    "size": 3.0,
+    "specks": 0,
+    "specks left": 0,
+    "tangent jump": 11.019298388786906,
+    "volume": 8363.172864703984,
+    "volume error": -0.0004598768855117452,
+    "volume of the corners": -6.227660677571529
+   }
+  },
+  "without": {
+   "findings": [
+    "note short_edge",
+    "note sliver"
+   ],
+   "here": {
+    "buckling": {
+     "tip": 272.8636427636717
+    },
+    "cells": 21653,
+    "compliance": {
+     "tip": 15.20781611674268
+    },
+    "frequency": 1938.953900538764,
+    "stress": {
+     "tip": 75.61520413573942
+    },
+    "total": 15.20781611674268,
+    "unknowns": 121878,
+    "volume": 8361.59082787958
+   },
+   "others": {
+    "areas": {
+     "clamp plate -x": 479.99999999999824,
+     "load pad +x": 79.9999999999997
+    },
+    "cells": 22498,
+    "compliance": {
+     "tip": 15.202908183802649
+    },
+    "frequency": [
+     1940.2001575333863
+    ],
+    "unknowns": 113562,
+    "volume": 8361.350738995516
+   },
+   "regions": {
+    "clamp plate +x": {
+     "area": 146.34769309797736,
+     "faces": 4,
+     "off": 0.0
+    },
+    "clamp plate +y": {
+     "area": 72.0000000000003,
+     "faces": 2,
+     "off": 0.0
+    },
+    "clamp plate +z": {
+     "area": 60.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "clamp plate -x": {
+     "area": 480.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "clamp plate -y": {
+     "area": 72.00000000000031,
+     "faces": 2,
+     "off": 0.0
+    },
+    "clamp plate -z": {
+     "area": 60.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "envelope +x": {
+     "area": 121.84915342140485,
+     "faces": 2,
+     "off": 0.0
+    },
+    "envelope +y": {
+     "area": 991.1967152046782,
+     "faces": 4,
+     "off": 0.0
+    },
+    "envelope +z": {
+     "area": 432.25351765633553,
+     "faces": 2,
+     "off": 0.0
+    },
+    "envelope -x": {
+     "area": 480.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "envelope -y": {
+     "area": 991.1874580741435,
+     "faces": 4,
+     "off": 0.0
+    },
+    "envelope -z": {
+     "area": 701.2494629081175,
+     "faces": 4,
+     "off": 0.0
+    },
+    "load pad +x": {
+     "area": 80.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "load pad +y": {
+     "area": 12.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "load pad +z": {
+     "area": 12.029985811077161,
+     "faces": 1,
+     "off": 0.0
+    },
+    "load pad -x": {
+     "area": 24.11761718259171,
+     "faces": 2,
+     "off": 0.0
+    },
+    "load pad -y": {
+     "area": 12.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "load pad -z": {
+     "area": 59.99999999999998,
+     "faces": 2,
+     "off": 0.0
+    }
+   },
+   "report": {
+    "bodies": 1,
+    "distance rms": 0.037900427484331645,
+    "distance worst": 0.5251987847319972,
+    "faces": 560,
+    "handles": 5,
+    "kernel passes": 1,
+    "level": -0.0018592986718251705,
+    "patches": 1506,
+    "pieces dropped": false,
+    "refused": [],
+    "same topology": true,
+    "size": 3.0,
+    "specks": 0,
+    "specks left": 0,
+    "tangent jump": 7.669295876581639,
+    "volume": 8361.581555048797,
+    "volume error": -0.0006500652116877559,
+    "volume of the corners": 4.741069198105155
+   }
+  }
+ },
+ "crank": {
+  "cubic": {
+   "areas": {
+    "end +x": 63.999999999999744,
+    "pad +z": 95.99999999999963,
+    "shaft": 502.66518628479577
+   },
+   "cells": 22776,
+   "compliance": {
+    "lift": 4.2578890492347785,
+    "push": 3.817319850802511
+   },
+   "frequency": [
+    1914.540536133981
+   ],
+   "unknowns": 365550,
+   "volume": 10860.363039161037
+  },
+  "field": {
+   "buckling": null,
+   "cells": 32974,
+   "compliance": {
+    "lift": 4.956298997709868,
+    "push": 4.244563267453031
+   },
+   "frequency": null,
+   "stress": null,
+   "total": 9.200862265162899,
+   "unknowns": 163665,
+   "volume": 10811.548526328017
+  },
+  "history": [
+   {
+    "compliance": 9.19973419373669,
+    "faces": 477,
+    "round": 0,
+    "step": 0.0,
+    "taken": true,
+    "volume": 10862.669179578903
+   },
+   {
+    "compliance": 8.634860226614574,
+    "faces": 469,
+    "refused": "",
+    "round": 1,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 10851.144900077255
+   },
+   {
+    "compliance": 8.34970562917963,
+    "faces": 479,
+    "refused": "",
+    "round": 2,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 10855.39957091122
+   },
+   {
+    "compliance": 8.22325844513021,
+    "faces": 467,
+    "refused": "",
+    "round": 3,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 10853.020041096312
+   },
+   {
+    "compliance": 8.149191126168471,
+    "faces": 482,
+    "refused": "",
+    "round": 4,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 10847.50701947216
+   },
+   {
+    "compliance": 8.06402207241046,
+    "faces": 489,
+    "refused": "",
+    "round": 5,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 10860.530444725195
+   }
+  ],
+  "patches": {
+   "2.0": {
+    "compliance": {
+     "lift": 4.927497553999565,
+     "push": 4.177273005137846
+    },
+    "faces": 1145,
+    "patches": 2270,
+    "rms": 0.02334286279059258,
+    "size": 2.0,
+    "total": 9.10477055913741,
+    "volume": 10851.48206679206
+   },
+   "3.0": {
+    "compliance": {
+     "lift": 5.030771420800129,
+     "push": 4.1689627729365615
+    },
+    "faces": 477,
+    "patches": 1020,
+    "rms": 0.0682008132942725,
+    "size": 3.0,
+    "total": 9.19973419373669,
+    "volume": 10862.669179578903
+   },
+   "4.0": {
+    "compliance": {
+     "lift": 4.979565301322574,
+     "push": 4.160493381108491
+    },
+    "faces": 346,
+    "patches": 506,
+    "rms": 0.13749452745279758,
+    "size": 4.0,
+    "total": 9.140058682431064,
+    "volume": 10853.090931693323
+   }
+  },
+  "seconds": 1062,
+  "with": {
+   "findings": [
+    "note short_edge",
+    "note sliver"
+   ],
+   "here": {
+    "buckling": {
+     "lift": 180.2281299320428,
+     "push": 2229.963852472166
+    },
+    "cells": 32259,
+    "compliance": {
+     "lift": 4.253677342724666,
+     "push": 3.810344729685793
+    },
+    "frequency": 1915.8541824148128,
+    "stress": {
+     "lift": 23.139307814715465,
+     "push": 24.413979079906994
+    },
+    "total": 8.06402207241046,
+    "unknowns": 167550,
+    "volume": 10860.530444725195
+   },
+   "others": {
+    "areas": {
+     "end +x": 63.99999999999973,
+     "pad +z": 95.99999999999959,
+     "shaft": 502.6085000467908
+    },
+    "cells": 23129,
+    "compliance": {
+     "lift": 4.25348286954724,
+     "push": 3.8103544335956423
+    },
+    "frequency": [
+     1916.3652260403735
+    ],
+    "unknowns": 119169,
+    "volume": 10860.53036246734
+   },
+   "regions": {
+    "end +x": {
+     "area": 64.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "end +y": {
+     "area": 12.0,
+     "faces": 2,
+     "off": 0.0
+    },
+    "end +z": {
+     "area": 12.276788995270142,
+     "faces": 2,
+     "off": 0.0
+    },
+    "end -x": {
+     "area": 38.64868590741224,
+     "faces": 2,
+     "off": 0.0
+    },
+    "end -y": {
+     "area": 12.000000000000002,
+     "faces": 2,
+     "off": 0.0
+    },
+    "end -z": {
+     "area": 48.00000000000001,
+     "faces": 3,
+     "off": 0.0
+    },
+    "envelope +x": {
+     "area": 106.89042119357023,
+     "faces": 2,
+     "off": 0.0
+    },
+    "envelope +y": {
+     "area": 846.8333578348295,
+     "faces": 8,
+     "off": 0.0
+    },
+    "envelope +z": {
+     "area": 249.6291406460297,
+     "faces": 2,
+     "off": 0.0
+    },
+    "envelope -x": {
+     "area": 318.4793269906669,
+     "faces": 4,
+     "off": 0.0
+    },
+    "envelope -y": {
+     "area": 335.84583864891977,
+     "faces": 10,
+     "off": 0.0
+    },
+    "envelope -z": {
+     "area": 349.07536615176355,
+     "faces": 4,
+     "off": 0.0
+    },
+    "hub": {
+     "area": 268.97662839359543,
+     "faces": 2,
+     "off": 0.0
+    },
+    "hub end": {
+     "area": 122.52211349000194,
+     "faces": 2,
+     "off": 0.0
+    },
+    "hub start": {
+     "area": 122.52211349000251,
+     "faces": 3,
+     "off": 0.0
+    },
+    "pad +y": {
+     "area": 17.999999999999993,
+     "faces": 2,
+     "off": 0.0
+    },
+    "pad +z": {
+     "area": 96.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "pad -x": {
+     "area": 47.99999999999999,
+     "faces": 3,
+     "off": 0.0
+    },
+    "pad -y": {
+     "area": 18.000000000000004,
+     "faces": 2,
+     "off": 0.0
+    },
+    "pad -z": {
+     "area": 27.568870738808826,
+     "faces": 2,
+     "off": 0.0
+    },
+    "shaft": {
+     "area": 502.65482457436696,
+     "faces": 1,
+     "off": 0.0
+    }
+   },
+   "report": {
+    "bodies": 1,
+    "distance rms": 0.10427291696348692,
+    "distance worst": 2.1374577306057176,
+    "faces": 489,
+    "handles": 2,
+    "kernel passes": 2,
+    "level": 0.06170359079543679,
+    "patches": 1020,
+    "pieces dropped": false,
+    "refused": [],
+    "same topology": true,
+    "size": 3.0,
+    "specks": 2,
+    "specks left": 0,
+    "tangent jump": 47.370236697710844,
+    "volume": 10860.406201839163,
+    "volume error": 0.00046374271868021566,
+    "volume of the corners": -40.630947328183936
+   }
+  },
+  "without": {
+   "findings": [
+    "note short_edge"
+   ],
+   "here": {
+    "buckling": {
+     "lift": 199.36053383252872,
+     "push": 2337.3025671356286
+    },
+    "cells": 24335,
+    "compliance": {
+     "lift": 5.030771420800129,
+     "push": 4.168962772936562
+    },
+    "frequency": 1828.437916169889,
+    "stress": {
+     "lift": 28.319513635649766,
+     "push": 25.807592310228674
+    },
+    "total": 9.199734193736692,
+    "unknowns": 129237,
+    "volume": 10862.669179578903
+   },
+   "others": {
+    "areas": {
+     "end +x": 63.99999999999973,
+     "pad +z": 95.99999999999962,
+     "shaft": 502.60813620496737
+    },
+    "cells": 18578,
+    "compliance": {
+     "lift": 5.0272648599963885,
+     "push": 4.166908320318542
+    },
+    "frequency": [
+     1830.0211855231844
+    ],
+    "unknowns": 96087,
+    "volume": 10862.857711679793
+   },
+   "regions": {
+    "end +x": {
+     "area": 64.0,
+     "faces": 2,
+     "off": 0.0
+    },
+    "end +y": {
+     "area": 12.0,
+     "faces": 2,
+     "off": 0.0
+    },
+    "end +z": {
+     "area": 8.035410954908553,
+     "faces": 2,
+     "off": 0.0
+    },
+    "end -x": {
+     "area": 17.71738820976671,
+     "faces": 2,
+     "off": 0.0
+    },
+    "end -y": {
+     "area": 12.0,
+     "faces": 2,
+     "off": 0.0
+    },
+    "end -z": {
+     "area": 47.99999999999999,
+     "faces": 3,
+     "off": 0.0
+    },
+    "envelope +x": {
+     "area": 119.71682676910109,
+     "faces": 3,
+     "off": 0.0
+    },
+    "envelope +y": {
+     "area": 944.2428135059353,
+     "faces": 7,
+     "off": 0.0
+    },
+    "envelope +z": {
+     "area": 272.66823910812457,
+     "faces": 2,
+     "off": 0.0
+    },
+    "envelope -x": {
+     "area": 297.45652480427276,
+     "faces": 4,
+     "off": 0.0
+    },
+    "envelope -y": {
+     "area": 395.524781384596,
+     "faces": 7,
+     "off": 0.0
+    },
+    "envelope -z": {
+     "area": 384.9125221016243,
+     "faces": 4,
+     "off": 0.0
+    },
+    "hub": {
+     "area": 29.330883138731053,
+     "faces": 3,
+     "off": 0.0
+    },
+    "hub end": {
+     "area": 122.52211349000186,
+     "faces": 1,
+     "off": 0.0
+    },
+    "hub start": {
+     "area": 122.52211349000233,
+     "faces": 2,
+     "off": 0.0
+    },
+    "pad +y": {
+     "area": 18.0,
+     "faces": 2,
+     "off": 0.0
+    },
+    "pad +z": {
+     "area": 96.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "pad -x": {
+     "area": 47.99999999999999,
+     "faces": 3,
+     "off": 0.0
+    },
+    "pad -y": {
+     "area": 18.000000000000004,
+     "faces": 2,
+     "off": 0.0
+    },
+    "pad -z": {
+     "area": 8.496314638701502,
+     "faces": 2,
+     "off": 0.0
+    },
+    "shaft": {
+     "area": 502.65482457436696,
+     "faces": 1,
+     "off": 0.0
+    }
+   },
+   "report": {
+    "bodies": 1,
+    "distance rms": 0.0682008132942725,
+    "distance worst": 1.779571639122844,
+    "faces": 477,
+    "handles": 2,
+    "kernel passes": 2,
+    "level": 0.00956368384014124,
+    "patches": 1020,
+    "pieces dropped": false,
+    "refused": [],
+    "same topology": true,
+    "size": 3.0,
+    "specks": 4,
+    "specks left": 0,
+    "tangent jump": 22.93181685965615,
+    "volume": 10862.56277432585,
+    "volume error": 0.0006624067963747482,
+    "volume of the corners": -22.749734332892096
+   }
+  }
+ },
+ "stool": {
+  "field": {
+   "buckling": null,
+   "cells": 105474,
+   "compliance": {
+    "down": 17.818225838076106,
+    "turn": 6.778441379885486
+   },
+   "frequency": null,
+   "stress": null,
+   "total": 24.596667217961592,
+   "unknowns": 507198,
+   "volume": 9939.39140891645
+  },
+  "history": [
+   {
+    "compliance": 23.4507224742649,
+    "faces": 860,
+    "round": 0,
+    "step": 0.0,
+    "taken": true,
+    "volume": 9966.186011049149
+   },
+   {
+    "compliance": 21.572496418892882,
+    "faces": 898,
+    "refused": "",
+    "round": 1,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 9969.852762917937
+   },
+   {
+    "compliance": 20.349722346904976,
+    "faces": 914,
+    "refused": "",
+    "round": 2,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 10042.816108804986
+   },
+   {
+    "compliance": 20.185030102362575,
+    "faces": 1265,
+    "refused": "",
+    "round": 3,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 9968.196257092424
+   },
+   {
+    "compliance": 19.401797977593684,
+    "faces": 982,
+    "refused": "",
+    "round": 4,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 9967.55150987268
+   },
+   {
+    "compliance": 18.88482435810795,
+    "faces": 1332,
+    "refused": "",
+    "round": 5,
+    "step": 0.6000000000000001,
+    "taken": true,
+    "volume": 9968.938576906583
+   }
+  ],
+  "patches": {
+   "2.0": {
+    "compliance": {
+     "down": 16.885351470021146,
+     "turn": 6.605816297266648
+    },
+    "faces": 1483,
+    "patches": 3134,
+    "rms": 0.026298931168085682,
+    "size": 2.0,
+    "total": 23.49116776728779,
+    "volume": 9966.548056048796
+   }
+  },
+  "seconds": 1838,
+  "with": {
+   "findings": [
+    "note short_edge",
+    "note sliver"
+   ],
+   "here": {
+    "buckling": {
+     "down": 528.0354377673194,
+     "turn": 766.6929722147078
+    },
+    "cells": 58290,
+    "compliance": {
+     "down": 14.34159820872291,
+     "turn": 4.54322614938504
+    },
+    "frequency": 5473.697625206722,
+    "stress": {
+     "down": 36.45975558436608,
+     "turn": 35.278458673310126
+    },
+    "total": 18.88482435810795,
+    "unknowns": 312486,
+    "volume": 9968.938576906583
+   },
+   "others": {
+    "areas": {
+     "foot 1 -z": 35.99999999999985,
+     "foot 2 -z": 35.99999999999985,
+     "foot 3 -z": 35.99999999999986,
+     "foot 4 -z": 35.999999999999844,
+     "seat +x": 95.99999999999964,
+     "seat +z": 1023.9999999999951,
+     "seat -x": 95.99999999999963
+    },
+    "cells": 43408,
+    "compliance": {
+     "down": 14.3420228796247,
+     "turn": 4.550394654131554
+    },
+    "frequency": [
+     5485.011211938537
+    ],
+    "unknowns": 219516,
+    "volume": 9969.018187939104
+   },
+   "regions": {
+    "envelope +x": {
+     "area": 734.6701853877603,
+     "faces": 6,
+     "off": 0.0
+    },
+    "envelope +y": {
+     "area": 731.791975075978,
+     "faces": 6,
+     "off": 0.0
+    },
+    "envelope +z": {
+     "area": 1024.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "envelope -x": {
+     "area": 734.7082328652128,
+     "faces": 6,
+     "off": 0.0
+    },
+    "envelope -y": {
+     "area": 732.2075494123319,
+     "faces": 6,
+     "off": 0.0
+    },
+    "envelope -z": {
+     "area": 156.21244756654463,
+     "faces": 16,
+     "off": 0.0
+    },
+    "foot 1 +x": {
+     "area": 9.522642018323685,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 1 +y": {
+     "area": 9.504818013664737,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 1 +z": {
+     "area": 6.868417372433483,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 1 -x": {
+     "area": 18.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 1 -y": {
+     "area": 18.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 1 -z": {
+     "area": 35.99999999999998,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot 2 +x": {
+     "area": 18.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 2 +y": {
+     "area": 9.389693474966858,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 2 +z": {
+     "area": 6.909069823470851,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 2 -x": {
+     "area": 9.4544657725518,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 2 -y": {
+     "area": 18.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 2 -z": {
+     "area": 36.0,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot 3 +x": {
+     "area": 9.407388442200196,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 3 +y": {
+     "area": 18.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 3 +z": {
+     "area": 6.850311961590756,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 3 -x": {
+     "area": 18.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 3 -y": {
+     "area": 9.227590270613454,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 3 -z": {
+     "area": 35.99999999999993,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot 4 +x": {
+     "area": 18.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 4 +y": {
+     "area": 18.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 4 +z": {
+     "area": 6.849618090271303,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 4 -x": {
+     "area": 9.526470856191924,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 4 -y": {
+     "area": 9.154052266656448,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 4 -z": {
+     "area": 36.0,
+     "faces": 2,
+     "off": 0.0
+    },
+    "seat +x": {
+     "area": 95.99999999999996,
+     "faces": 3,
+     "off": 0.0
+    },
+    "seat +y": {
+     "area": 96.00000000000003,
+     "faces": 3,
+     "off": 0.0
+    },
+    "seat +z": {
+     "area": 1024.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "seat -x": {
+     "area": 96.00000000000001,
+     "faces": 3,
+     "off": 0.0
+    },
+    "seat -y": {
+     "area": 96.0,
+     "faces": 3,
+     "off": 0.0
+    },
+    "seat -z": {
+     "area": 564.7986641435699,
+     "faces": 5,
+     "off": 0.0
+    }
+   },
+   "report": {
+    "bodies": 1,
+    "distance rms": 0.03303379715872483,
+    "distance worst": 0.3144242375816247,
+    "faces": 1332,
+    "handles": 0,
+    "kernel passes": 1,
+    "level": 0.024400566830863665,
+    "patches": 2980,
+    "pieces dropped": false,
+    "refused": [
+     "3: 1 bodies and 4 handles instead of 1 and 0",
+     "2.7: the surface does not close with quadrilaterals of 2.667",
+     "2.43: 1 bodies and 4 handles instead of 1 and 0"
+    ],
+    "same topology": true,
+    "size": 2.1870000000000003,
+    "specks": 0,
+    "specks left": 0,
+    "tangent jump": 7.878106880768789,
+    "volume": 9968.916335525873,
+    "volume error": 4.7563420103369225e-05,
+    "volume of the corners": 0.0
+   }
+  },
+  "without": {
+   "findings": [
+    "note short_edge",
+    "note sliver"
+   ],
+   "here": {
+    "buckling": {
+     "down": 382.3045106681003,
+     "turn": 485.48065677888115
+    },
+    "cells": 40068,
+    "compliance": {
+     "down": 16.83714159954055,
+     "turn": 6.613580874724347
+    },
+    "frequency": 4453.8124580560125,
+    "stress": {
+     "down": 52.97847697271728,
+     "turn": 48.95841262700135
+    },
+    "total": 23.4507224742649,
+    "unknowns": 218352,
+    "volume": 9966.186011049149
+   },
+   "others": {
+    "areas": {
+     "foot 1 -z": 35.99999999999986,
+     "foot 2 -z": 35.99999999999984,
+     "foot 3 -z": 35.99999999999985,
+     "foot 4 -z": 35.999999999999886,
+     "seat +x": 95.9999999999996,
+     "seat +z": 1023.9999999999966,
+     "seat -x": 95.99999999999959
+    },
+    "cells": 42279,
+    "compliance": {
+     "down": 16.831853167502246,
+     "turn": 6.617666317985074
+    },
+    "frequency": [
+     4465.685890071703
+    ],
+    "unknowns": 212808,
+    "volume": 9966.341960519056
+   },
+   "regions": {
+    "envelope +x": {
+     "area": 714.8601299240124,
+     "faces": 8,
+     "off": 0.0
+    },
+    "envelope +y": {
+     "area": 711.995370542425,
+     "faces": 8,
+     "off": 0.0
+    },
+    "envelope +z": {
+     "area": 1024.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "envelope -x": {
+     "area": 714.8526268118802,
+     "faces": 8,
+     "off": 0.0
+    },
+    "envelope -y": {
+     "area": 711.9963542486124,
+     "faces": 8,
+     "off": 0.0
+    },
+    "envelope -z": {
+     "area": 144.00000000000003,
+     "faces": 8,
+     "off": 0.0
+    },
+    "foot 1 +x": {
+     "area": 15.141732661834945,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 1 +y": {
+     "area": 15.145040681253246,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 1 +z": {
+     "area": 3.1692256982563682,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 1 -x": {
+     "area": 18.0,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot 1 -y": {
+     "area": 18.0,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot 1 -z": {
+     "area": 35.99999999999999,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot 2 +x": {
+     "area": 18.000000000000004,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot 2 +y": {
+     "area": 15.149206754613232,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 2 +z": {
+     "area": 3.1690736141773326,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 2 -x": {
+     "area": 15.119354338793885,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 2 -y": {
+     "area": 17.999999999999996,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot 2 -z": {
+     "area": 36.000000000000014,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot 3 +x": {
+     "area": 15.146094415249639,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 3 +y": {
+     "area": 17.999999999999996,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot 3 +z": {
+     "area": 3.168974839365596,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 3 -x": {
+     "area": 18.0,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot 3 -y": {
+     "area": 15.12179902885244,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 3 -z": {
+     "area": 36.000000000000014,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot 4 +x": {
+     "area": 18.0,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot 4 +y": {
+     "area": 17.999999999999996,
+     "faces": 2,
+     "off": 0.0
+    },
+    "foot 4 +z": {
+     "area": 3.1692195658089335,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 4 -x": {
+     "area": 15.132103313434511,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 4 -y": {
+     "area": 15.134549072564942,
+     "faces": 1,
+     "off": 0.0
+    },
+    "foot 4 -z": {
+     "area": 36.00000000000001,
+     "faces": 2,
+     "off": 0.0
+    },
+    "seat +x": {
+     "area": 96.0,
+     "faces": 3,
+     "off": 0.0
+    },
+    "seat +y": {
+     "area": 96.00000000000001,
+     "faces": 3,
+     "off": 0.0
+    },
+    "seat +z": {
+     "area": 1024.0,
+     "faces": 1,
+     "off": 0.0
+    },
+    "seat -x": {
+     "area": 96.00000000000004,
+     "faces": 3,
+     "off": 0.0
+    },
+    "seat -y": {
+     "area": 96.0,
+     "faces": 3,
+     "off": 0.0
+    },
+    "seat -z": {
+     "area": 328.2481480823494,
+     "faces": 7,
+     "off": 0.0
+    }
+   },
+   "report": {
+    "bodies": 1,
+    "distance rms": 0.03314540461442713,
+    "distance worst": 0.2750790459881879,
+    "faces": 860,
+    "handles": 0,
+    "kernel passes": 1,
+    "level": -0.0018108704242793304,
+    "patches": 1966,
+    "pieces dropped": false,
+    "refused": [
+     "3: 1 bodies and 4 handles instead of 1 and 0"
+    ],
+    "same topology": true,
+    "size": 2.7,
+    "specks": 16,
+    "specks left": 0,
+    "tangent jump": 10.386924709423159,
+    "volume": 9966.115962738146,
+    "volume error": -0.00023336039235311024,
+    "volume of the corners": 7.120974831277663
+   }
+  }
+ }
+}

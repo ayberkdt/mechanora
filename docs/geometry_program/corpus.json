@@ -1,0 +1,2712 @@
+{
+ "what": "files of the FreeCAD library through reading, examination, two measurements and a mesh (record GP_G2_files, RC1), and its FreeCAD documents read without FreeCAD (record GP_G3_freecad, FS3)",
+ "source": "https://github.com/FreeCAD/FreeCAD-library, CC-BY 3.0, each part by its own author; no part is copied here",
+ "scripts": [
+  "examples/geometry_program/foreign_parts.py",
+  "examples/geometry_program/foreign_documents.py"
+ ],
+ "machine": "2 cores, 8 GB, OpenCASCADE 8.0.1, gmsh 5.0.0; other work ran beside it, so the seconds are upper values",
+ "limits": {
+  "seconds for a part": 240,
+  "seconds for a document": 120,
+  "cells": 200000
+ },
+ "outcomes": {
+  "meshed": 118,
+  "not meshed": 27,
+  "faults": 20,
+  "stopped": 6
+ },
+ "arrived completely": 169,
+ "text against kernel": {
+  "parts": 131,
+  "median": 4.583327697869625e-14,
+  "largest": 1.2079688430952235e-06,
+  "above 1e-6": 2
+ },
+ "volume of the mesh": {
+  "parts": 124,
+  "median": 0.00131225180338701,
+  "largest": 0.034105002735558276
+ },
+ "files": {
+  "Architectural Parts/Building Construction/Slab adjustable scaffolder.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.1 / FreeCAD",
+   "faces": 31,
+   "solids": 1,
+   "seconds": 16.0,
+   "text_against_kernel": 1.0473614358333709e-13,
+   "mesh_volume_error": -0.029830093929294033
+  },
+  "Architectural Parts/Construction blocks/Concrete block 9x39x19.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.1 / FreeCAD",
+   "faces": 22,
+   "solids": 1,
+   "seconds": 11.2,
+   "text_against_kernel": 3.257723132566322e-10,
+   "mesh_volume_error": 0.001400322978228008
+  },
+  "Architectural Parts/Construction blocks/Concrete block 14x39x19.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.1 / FreeCAD",
+   "faces": 22,
+   "solids": 1,
+   "seconds": 11.4,
+   "text_against_kernel": 2.341201303449175e-14,
+   "mesh_volume_error": 0.0011963562075396617
+  },
+  "Architectural Parts/Doors/Wood/Double sliding doors with windows and trims.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 108,
+   "solids": 12,
+   "seconds": 11.3,
+   "text_against_kernel": 1.1773783488383645e-08,
+   "mesh_volume_error": 7.993605777301127e-15
+  },
+  "Architectural Parts/Doors/Metal/Elevator doors.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 22,
+   "solids": 3,
+   "seconds": 10.5,
+   "text_against_kernel": 8.145159033506065e-16,
+   "mesh_volume_error": -3.3306690738754696e-16
+  },
+  "Architectural Parts/Doors/Glass/Simple glass door with handles.step": {
+   "outcome": "faults",
+   "why": "not sound: solids 0 and 1 have 3e+04 mm³ in common at (52, 15, 2083)",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 45,
+   "solids": 9,
+   "seconds": 9.9,
+   "text_against_kernel": 1.6103486958008573e-14,
+   "mesh_volume_error": null
+  },
+  "Architectural Parts/Electric equipment/Air conditionning.stp": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.1 / FreeCAD",
+   "faces": 41,
+   "solids": 1,
+   "seconds": 10.4,
+   "text_against_kernel": 1.3692519233037179e-15,
+   "mesh_volume_error": -3.231290742777837e-05
+  },
+  "Architectural Parts/Hydro equipment/WallHungToilet.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 27,
+   "solids": 1,
+   "seconds": 15.9,
+   "text_against_kernel": null,
+   "mesh_volume_error": -0.004176682799624465
+  },
+  "Architectural Parts/Hydro equipment/WallHungBidet.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 24,
+   "solids": 1,
+   "seconds": 14.0,
+   "text_against_kernel": null,
+   "mesh_volume_error": -0.005022465484154415
+  },
+  "Architectural Parts/Roof/steel-sheets-2000mm.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: TooManyCells: asks for more than 200000 cells; larger cells help",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 62,
+   "solids": 1,
+   "seconds": 65.3,
+   "text_against_kernel": 6.056368528377531e-14,
+   "mesh_volume_error": null
+  },
+  "Architectural Parts/Wikihouse/Mallet.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.1 / FreeCAD",
+   "faces": 48,
+   "solids": 4,
+   "seconds": 9.5,
+   "text_against_kernel": 7.396428710991478e-15,
+   "mesh_volume_error": 7.549516567451064e-15
+  },
+  "Architectural Parts/Windows/Maxim-Air/Maxim Air with fixed glass.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 56,
+   "solids": 6,
+   "seconds": 10.0,
+   "text_against_kernel": 1.5334956441669655e-16,
+   "mesh_volume_error": 1.1102230246251565e-15
+  },
+  "Architectural Parts/Windows/Casement/ThreePartLeft.stp": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.4 / FreeCAD",
+   "faces": 56,
+   "solids": 6,
+   "seconds": 10.5,
+   "text_against_kernel": 2.1397283584747324e-13,
+   "mesh_volume_error": 2.1116441928370477e-13
+  },
+  "Architectural Parts/Windows/Maxim-Air/Maxim Air double fixed glass and bind.step": {
+   "outcome": "faults",
+   "why": "not sound: 6 edges, 1808 mm long together, have one face only at (500, 25, 1149)",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 132,
+   "solids": 6,
+   "seconds": 10.0,
+   "text_against_kernel": 8.021727602200721e-15,
+   "mesh_volume_error": -1.887379141862766e-15
+  },
+  "Computing/SingleBoardComputers/Raspberry/Raspberry Pi 4B/Raspberry Pi 4B.step": {
+   "outcome": "stopped",
+   "why": "stopped: limit of 240 s",
+   "program": "Open CASCADE STEP processor 7.6 / FreeCAD",
+   "faces": 11217,
+   "solids": 89,
+   "seconds": 240.2,
+   "text_against_kernel": null,
+   "mesh_volume_error": null
+  },
+  "Computing/SingleBoardComputers/Shields/smart-lcd-ramps.step": {
+   "outcome": "faults",
+   "why": "not sound: solids 3 and 11 have 0.7537 mm³ in common at (-33.52, 21.04, 2.72)",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 1660,
+   "solids": 86,
+   "seconds": 25.3,
+   "text_against_kernel": null,
+   "mesh_volume_error": null
+  },
+  "Computing/SingleBoardComputers/Shields/nano_expansion_shield.step": {
+   "outcome": "faults",
+   "why": "not sound: solids 0 and 7 have 1.229 mm³ in common at (5, 44.8, 0.75)",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 3726,
+   "solids": 114,
+   "seconds": 44.0,
+   "text_against_kernel": null,
+   "mesh_volume_error": null
+  },
+  "Computing/Storage/SD/Generic_SD_card.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 93,
+   "solids": 1,
+   "seconds": 27.7,
+   "text_against_kernel": 4.9684459994185105e-15,
+   "mesh_volume_error": 3.102584590553015e-05
+  },
+  "Computing/Storage/HDD/3-5inch-Disk-Drive-SATA.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 39,
+   "solids": 1,
+   "seconds": 15.6,
+   "text_against_kernel": 6.895556093419105e-15,
+   "mesh_volume_error": 0.00020392717144335215
+  },
+  "Electrical Parts/Batteries/yuasa_np7_12/Yuasa_NP7-12_F1.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.8 / FreeCAD",
+   "faces": 63,
+   "solids": 6,
+   "seconds": 15.3,
+   "text_against_kernel": 0.0,
+   "mesh_volume_error": -1.9206021528606065e-05
+  },
+  "Electrical Parts/Batteries/battery-holder-8-AAA.step": {
+   "outcome": "faults",
+   "why": "not sound: 14 edges, 34.9 mm long together, have one face only at (-3.76, -15.37, 5.56)",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 1145,
+   "solids": 53,
+   "seconds": 85.7,
+   "text_against_kernel": null,
+   "mesh_volume_error": null
+  },
+  "Electrical Parts/Breakers/Schneider_EZ9F16110_MCB/Schneider_EZ9F16110_MCB.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face124: plane, area 0.46696, centre (3.85027, 34, 41.5): an area of 0.347985 in the mesh",
+   "program": "Open CASCADE STEP processor 7.8 / FreeCAD",
+   "faces": 104,
+   "solids": 5,
+   "seconds": 10.0,
+   "text_against_kernel": 1.4961128914115503e-11,
+   "mesh_volume_error": null
+  },
+  "Electrical Parts/DCDC/LM2596S_Buck_Module_43x21/LM2596S_Buck_Module_43x21.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.8 / FreeCAD",
+   "faces": 146,
+   "solids": 19,
+   "seconds": 31.2,
+   "text_against_kernel": 6.097627483938879e-16,
+   "mesh_volume_error": -0.0005399297927719537
+  },
+  "Electrical Parts/Electrical Switches/EmergencyButton-Disk_LAY37.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshFileError: part.msh: 32 facet(s) of the group 'face86' are not a facet of any cell",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 981,
+   "solids": 10,
+   "seconds": 212.9,
+   "text_against_kernel": null,
+   "mesh_volume_error": null
+  },
+  "Electrical Parts/Endstop/endstop-v1-2-makerbot.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 100,
+   "solids": 1,
+   "seconds": 9.8,
+   "text_against_kernel": 1.2476385457209463e-14,
+   "mesh_volume_error": 0.0022848867680769214
+  },
+  "Electrical Parts/Endstop/endstop.stp": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 66,
+   "solids": 3,
+   "seconds": 9.0,
+   "text_against_kernel": 2.1179639248961856e-13,
+   "mesh_volume_error": 0.0
+  },
+  "Electrical Parts/Hotend/j-head.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face11: plane, area 9.5176, centre (-7.1051, -3.08846e-14, 8): an area of 8.87785 in the mesh",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 249,
+   "solids": 2,
+   "seconds": 43.4,
+   "text_against_kernel": 8.354212941208364e-15,
+   "mesh_volume_error": null
+  },
+  "Electrical Parts/Hotend/hotend-3d-printer.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face47: plane, area 121.937, centre (5.74873e-13, 0.512427, -8): an area of 130.999 in the mesh",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 129,
+   "solids": 1,
+   "seconds": 22.4,
+   "text_against_kernel": 5.2802714362995516e-14,
+   "mesh_volume_error": null
+  },
+  "Electrical Parts/Motor Drivers/L298N/L298N.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.8 / FreeCAD",
+   "faces": 530,
+   "solids": 76,
+   "seconds": 16.1,
+   "text_against_kernel": 1.9831525019691323e-15,
+   "mesh_volume_error": -2.220446049250313e-16
+  },
+  "Electrical Parts/Motors/Stepper/NEMA/NEMA_17_with_connector.step": {
+   "outcome": "faults",
+   "why": "not sound: 2 edges, 15.73 mm long together, have one face only at (0.139, -8.233e-05, -0.475)",
+   "program": "Open CASCADE STEP processor 7.5 / FreeCAD",
+   "faces": 1151,
+   "solids": 6,
+   "seconds": 42.1,
+   "text_against_kernel": 6.488294560192154e-14,
+   "mesh_volume_error": 0.0008705583278849627
+  },
+  "Electrical Parts/Motors/Stepper/28BYJ-48/28BYJ-48_gear_horn.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 109,
+   "solids": 1,
+   "seconds": 13.5,
+   "text_against_kernel": null,
+   "mesh_volume_error": -0.006655630839547899
+  },
+  "Electrical Parts/Motors/DC motor/Motors/Motor-CC-12V-MITSUMI.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 16,
+   "solids": 1,
+   "seconds": 8.4,
+   "text_against_kernel": 4.666196127844389e-15,
+   "mesh_volume_error": -0.009844545438150942
+  },
+  "Electrical Parts/Power Supplies/Switching power supply/Switching power supply.step": {
+   "outcome": "faults",
+   "why": "not sound: 4 edges, 94.87 mm long together, have one face only at (8.007, -5.273, 22.36)",
+   "program": "Open CASCADE STEP processor 7.6 / FreeCAD",
+   "faces": 1573,
+   "solids": 9,
+   "seconds": 146.8,
+   "text_against_kernel": 7.952413582632274e-14,
+   "mesh_volume_error": 0.0002776672438693506
+  },
+  "Electrical Parts/Push buttons/Black mushroom head push button - 22 mm.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face27: plane, area 52.0282, centre (17.5, 68.5, -13.5): an area of 70.7183 in the mesh",
+   "program": "Open CASCADE STEP processor 7.6 / FreeCAD",
+   "faces": 293,
+   "solids": 1,
+   "seconds": 42.4,
+   "text_against_kernel": 1.7967419279772054e-08,
+   "mesh_volume_error": null
+  },
+  "Electrical Parts/Push buttons/Blue Push-button - 22 mm.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face24: plane, area 52.0282, centre (17.5, 68.5, -13.5): an area of 65.8004 in the mesh",
+   "program": "Open CASCADE STEP processor 7.6 / FreeCAD",
+   "faces": 287,
+   "solids": 1,
+   "seconds": 39.7,
+   "text_against_kernel": 1.2808554476118961e-08,
+   "mesh_volume_error": null
+  },
+  "Electrical Parts/Servos/SpringRC-SM-S4303R/SM-S4303R-2-arms-small-horn.stp": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 40,
+   "solids": 1,
+   "seconds": 14.9,
+   "text_against_kernel": 2.1095075744281937e-13,
+   "mesh_volume_error": -0.0008785750633393263
+  },
+  "Electrical Parts/Servos/SpringRC-SM-S4303R/SM-S4303R-bottom-screws.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 18,
+   "solids": 1,
+   "seconds": 9.7,
+   "text_against_kernel": 4.648431562125682e-12,
+   "mesh_volume_error": -0.034105002735558276
+  },
+  "Electrical Parts/Servos/SpringRC-SM-S4303R/SM-S4303R-4-arms-horn.stp": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 58,
+   "solids": 1,
+   "seconds": 12.9,
+   "text_against_kernel": 4.851910816450627e-14,
+   "mesh_volume_error": 0.00027403855216179274
+  },
+  "Electrical Parts/fans/fan-40x40mm.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face3: plane, area 0.00877558, centre (18.9921, -0.750035, 0): an area of 0.013167 in the mesh",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 172,
+   "solids": 1,
+   "seconds": 20.5,
+   "text_against_kernel": null,
+   "mesh_volume_error": null
+  },
+  "Electro-pneumatic/Cylinders/PM-16-125-CYLINDER.STEP": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face14: plane, area 0.204387, centre (-2.56618, -1.72697e-15, 16): an area of 0.152321 in the mesh",
+   "program": "SwSTEP 2.0 / SolidWorks 2010",
+   "faces": 113,
+   "solids": 4,
+   "seconds": 19.6,
+   "text_against_kernel": 3.44810435807075e-07,
+   "mesh_volume_error": null
+  },
+  "Electro-pneumatic/Cylinders/PM-8-50-CYLINDER.STEP": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face39: plane, area 0.593592, centre (16.7, 1, -1.88039): an area of 0.553888 in the mesh",
+   "program": "SwSTEP 2.0 / SolidWorks 2010",
+   "faces": 103,
+   "solids": 4,
+   "seconds": 17.0,
+   "text_against_kernel": 1.2079688430952235e-06,
+   "mesh_volume_error": null
+  },
+  "Electro-pneumatic/Cylinders/PM-8-100-CYLINDER.STEP": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face39: plane, area 0.593592, centre (16.7, 1, -1.88039): an area of 0.553888 in the mesh",
+   "program": "SwSTEP 2.0 / SolidWorks 2010",
+   "faces": 103,
+   "solids": 4,
+   "seconds": 16.0,
+   "text_against_kernel": 1.2079688430952235e-06,
+   "mesh_volume_error": null
+  },
+  "Electro-pneumatic/Fixings/PM-8-AB-FM.STEP": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "SwSTEP 2.0 / SolidWorks 2010",
+   "faces": 20,
+   "solids": 1,
+   "seconds": 8.7,
+   "text_against_kernel": 1.609222691997152e-15,
+   "mesh_volume_error": 0.001355873885323211
+  },
+  "Electro-pneumatic/Manifolds/FESTO/VALVULA 5-2 VIAS PNEUMATICA SIMPLES SOLENOIDE.STEP": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face8: plane, area 37.204, centre (9, -3.9213e-13, -1.58588e-13): an area of 41.8711 in the mesh",
+   "program": "SwSTEP 2.0 / SolidWorks 2017",
+   "faces": 1585,
+   "solids": 22,
+   "seconds": 68.4,
+   "text_against_kernel": 1.1944941156292365e-15,
+   "mesh_volume_error": null
+  },
+  "Electronics Parts/Antennas/Antenna-GNSS-STA-901A.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.8 / FreeCAD",
+   "faces": 179,
+   "solids": 1,
+   "seconds": 81.4,
+   "text_against_kernel": null,
+   "mesh_volume_error": -0.004981641544939519
+  },
+  "Electronics Parts/Buttons/THT/pushbutton-mini.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 136,
+   "solids": 6,
+   "seconds": 15.7,
+   "text_against_kernel": 5.2574492115483916e-15,
+   "mesh_volume_error": -0.0006272022321478499
+  },
+  "Electronics Parts/Buttons/THT/cherry-mx-basic.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.4 / FreeCAD",
+   "faces": 104,
+   "solids": 4,
+   "seconds": 8.3,
+   "text_against_kernel": 7.701168517851754e-14,
+   "mesh_volume_error": 3.956602977739365e-05
+  },
+  "Electronics Parts/Buzzers/Buzzer.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face15: cylinder of radius 5.75, area 2.57378, centre (3.79252e-13, 1.55431e-15, 2.53562): an area of 2.74",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 50,
+   "solids": 1,
+   "seconds": 9.1,
+   "text_against_kernel": 9.885232251725532e-16,
+   "mesh_volume_error": null
+  },
+  "Electronics Parts/Capacitors/SMD/C_0603.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 46,
+   "solids": 3,
+   "seconds": 9.2,
+   "text_against_kernel": 6.019220077565868e-14,
+   "mesh_volume_error": -0.0003272812438870343
+  },
+  "Electronics Parts/Capacitors/SMD/capsmd4x3.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face32: plane, area 0.113411, centre (4.57412e-14, 2.31925e-14, 0.78): an area of 0.234424 in the mesh",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 41,
+   "solids": 4,
+   "seconds": 9.5,
+   "text_against_kernel": 9.637929596968337e-16,
+   "mesh_volume_error": null
+  },
+  "Electronics Parts/Connectors/dupont-connectors/dupont-2_54mm-female-conn-1x5.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 245,
+   "solids": 10,
+   "seconds": 9.1,
+   "text_against_kernel": 7.930919628282457e-16,
+   "mesh_volume_error": 4.440892098500626e-16
+  },
+  "Electronics Parts/Connectors/USB-connectors/mini-usb-b-female-smd.step": {
+   "outcome": "faults",
+   "why": "not sound: solids 0 and 1 have 0.04287 mm³ in common at (-1.6, 1.74, 3.849)",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 477,
+   "solids": 7,
+   "seconds": 10.3,
+   "text_against_kernel": 7.804951303273038e-14,
+   "mesh_volume_error": null
+  },
+  "Electronics Parts/Connectors/dupont-connectors/dupont-2_54mm-female-conn-1x1.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 49,
+   "solids": 2,
+   "seconds": 7.6,
+   "text_against_kernel": 8.67444334343394e-16,
+   "mesh_volume_error": 4.440892098500626e-16
+  },
+  "Electronics Parts/Crystals/xtal-smd-10x4x3mm.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 48,
+   "solids": 4,
+   "seconds": 11.7,
+   "text_against_kernel": null,
+   "mesh_volume_error": -0.004249589302552925
+  },
+  "Electronics Parts/Diodes/SMD/SOD-323.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face12: plane, area 4.76477e-08, centre (-0.714842, -0.804346, 1.1025): an area of 1.22396e-07 in the mesh",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 40,
+   "solids": 3,
+   "seconds": 10.9,
+   "text_against_kernel": 9.31929862663223e-12,
+   "mesh_volume_error": null
+  },
+  "Electronics Parts/Displays/LCD/lcd-4x20-backlight.step": {
+   "outcome": "faults",
+   "why": "not sound: solids 1 and 13 have 244.6 mm³ in common at (-6.936e-14, -18.62, 6.4)",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 176,
+   "solids": 14,
+   "seconds": 10.1,
+   "text_against_kernel": 1.6159683360129442e-13,
+   "mesh_volume_error": null
+  },
+  "Electronics Parts/Displays/TFT/2-4_tft_spi_240x320.step": {
+   "outcome": "faults",
+   "why": "not sound: solids 0 and 14 have 0.7537 mm³ in common at (74.75, -38, 3.32)",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 545,
+   "solids": 29,
+   "seconds": 12.9,
+   "text_against_kernel": 2.474078051889927e-15,
+   "mesh_volume_error": 0.00017181734129434467
+  },
+  "Electronics Parts/Fiducials/Fiducial-1.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 4,
+   "solids": 1,
+   "seconds": 7.7,
+   "text_against_kernel": 2.1793617278470402e-14,
+   "mesh_volume_error": -0.00021905125774857037
+  },
+  "Electronics Parts/Fuses/THT/fuse-MF-R500.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face4: plane, area 0.0782257, centre (-4.94, -1.32, -8.88178e-16): an area of 0.099468 in the mesh",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 56,
+   "solids": 1,
+   "seconds": 15.1,
+   "text_against_kernel": 9.826249772541997e-14,
+   "mesh_volume_error": null
+  },
+  "Electronics Parts/Headers/2.54mm-pitch/male/straight/2x9-male-pin-header.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.1 / FreeCAD",
+   "faces": 720,
+   "solids": 18,
+   "seconds": 15.9,
+   "text_against_kernel": null,
+   "mesh_volume_error": -8.548717289613705e-15
+  },
+  "Electronics Parts/Headers/2.54mm-pitch/female/1x8-female-pin-header.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 158,
+   "solids": 9,
+   "seconds": 8.2,
+   "text_against_kernel": null,
+   "mesh_volume_error": 5.6621374255882984e-14
+  },
+  "Electronics Parts/Headers/2.54mm-pitch/female/1x10-female-pin-header.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 196,
+   "solids": 11,
+   "seconds": 8.1,
+   "text_against_kernel": 7.186594398274524e-14,
+   "mesh_volume_error": 5.6621374255882984e-14
+  },
+  "Electronics Parts/Heatsinks/heat-sink-19x19x5mm.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 212,
+   "solids": 1,
+   "seconds": 20.8,
+   "text_against_kernel": 6.718926592386309e-16,
+   "mesh_volume_error": -0.00024536519458751016
+  },
+  "Electronics Parts/IC/SMD/QFN16.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 119,
+   "solids": 18,
+   "seconds": 7.4,
+   "text_against_kernel": 3.3669833296951944e-16,
+   "mesh_volume_error": 1.79569356899556e-05
+  },
+  "Electronics Parts/IC/SMD/Xtal-3_2x2_5.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 34,
+   "solids": 6,
+   "seconds": 7.1,
+   "text_against_kernel": 6.470793918326066e-14,
+   "mesh_volume_error": -1.1102230246251565e-16
+  },
+  "Electronics Parts/IC/SMD/WSON-6.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 44,
+   "solids": 7,
+   "seconds": 8.0,
+   "text_against_kernel": 0.0,
+   "mesh_volume_error": 3.9925655632711e-06
+  },
+  "Electronics Parts/Inductors/SMD/L_4040.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 128,
+   "solids": 8,
+   "seconds": 9.4,
+   "text_against_kernel": 1.787411896699818e-14,
+   "mesh_volume_error": -0.00027693439939813214
+  },
+  "Electronics Parts/Inductors/SMD/L_0805.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 46,
+   "solids": 3,
+   "seconds": 9.3,
+   "text_against_kernel": 1.032615730971496e-13,
+   "mesh_volume_error": -8.863108586210089e-05
+  },
+  "Electronics Parts/Jumpers/jumper-cap-2.54mm.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 109,
+   "solids": 3,
+   "seconds": 11.3,
+   "text_against_kernel": 2.0731186789020618e-13,
+   "mesh_volume_error": 0.00022204092689448451
+  },
+  "Electronics Parts/LEDs/led-3mm-short.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 26,
+   "solids": 3,
+   "seconds": 8.3,
+   "text_against_kernel": 4.569640183677202e-12,
+   "mesh_volume_error": -0.017853363524034327
+  },
+  "Electronics Parts/LEDs/T1_34.stp": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 102,
+   "solids": 13,
+   "seconds": 11.2,
+   "text_against_kernel": 1.341378548736103e-13,
+   "mesh_volume_error": -0.007276676054167264
+  },
+  "Electronics Parts/Optical/SHARP/0A41SK/SHARP-0A41SK.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 46,
+   "solids": 1,
+   "seconds": 11.1,
+   "text_against_kernel": 8.363766426929689e-11,
+   "mesh_volume_error": 0.00010094346572575574
+  },
+  "Electronics Parts/Photoresistor/Photoresistor.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 52,
+   "solids": 1,
+   "seconds": 12.8,
+   "text_against_kernel": 6.200963989823337e-14,
+   "mesh_volume_error": -0.006730971983420542
+  },
+  "Electronics Parts/Potentiometer/Potentiometer.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 300,
+   "solids": 9,
+   "seconds": 15.8,
+   "text_against_kernel": 1.0247032179616508e-14,
+   "mesh_volume_error": -0.00048376135933103637
+  },
+  "Electronics Parts/Resistors/Resistencia generica.step": {
+   "outcome": "faults",
+   "why": "not sound: solids 0 and 1 have 0.3026 mm³ in common at (-3.7, -9.958, 4)",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 28,
+   "solids": 6,
+   "seconds": 10.4,
+   "text_against_kernel": null,
+   "mesh_volume_error": null
+  },
+  "Electronics Parts/Resistors/R_Array_4x0603.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 112,
+   "solids": 10,
+   "seconds": 12.6,
+   "text_against_kernel": 6.545641984521421e-14,
+   "mesh_volume_error": -2.220446049250313e-16
+  },
+  "Electronics Parts/Rotary resistors/rotary-resistor-M64W103KB40.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 18,
+   "solids": 1,
+   "seconds": 11.2,
+   "text_against_kernel": 5.184081318879847e-15,
+   "mesh_volume_error": -0.00047979962699151724
+  },
+  "Electronics Parts/Rotatory encoders/rotatory-encoder.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 208,
+   "solids": 7,
+   "seconds": 13.6,
+   "text_against_kernel": null,
+   "mesh_volume_error": -0.006927883589878503
+  },
+  "Electronics Parts/Switch/THT/slide-sw-spdt-right-angle.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 104,
+   "solids": 5,
+   "seconds": 133.8,
+   "text_against_kernel": 1.3194207787630824e-12,
+   "mesh_volume_error": -0.0003102366726345229
+  },
+  "Electronics Parts/Switch/Limit switch/Microswitch_SPDT_Horizontal_L.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.5 / FreeCAD",
+   "faces": 213,
+   "solids": 7,
+   "seconds": 11.1,
+   "text_against_kernel": 1.3493062244448179e-12,
+   "mesh_volume_error": 0.007454252590439303
+  },
+  "Electronics Parts/Transistors/mosfet-P55NF06L.step": {
+   "outcome": "faults",
+   "why": "not sound: solids 0 and 4 have 0.2377 mm³ in common at (8.182e-14, -0.65, 8.87)",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 86,
+   "solids": 5,
+   "seconds": 7.7,
+   "text_against_kernel": 7.735874774949086e-15,
+   "mesh_volume_error": null
+  },
+  "Electronics Parts/Transistors/TO-92.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 42,
+   "solids": 4,
+   "seconds": 10.7,
+   "text_against_kernel": 2.09415424708404e-11,
+   "mesh_volume_error": -0.0021474929429459166
+  },
+  "Generic objects/Foundation/Block_and_3_pile_assembly.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 14,
+   "solids": 1,
+   "seconds": 11.0,
+   "text_against_kernel": 2.0054722451219696e-14,
+   "mesh_volume_error": -0.012366135925089727
+  },
+  "Generic objects/Foundation/Block_and_5_piles_assembly.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 16,
+   "solids": 1,
+   "seconds": 11.5,
+   "text_against_kernel": 6.1000638955206956e-15,
+   "mesh_volume_error": -0.0099078242510654
+  },
+  "Generic objects/Inserto tapa lboxx.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 89,
+   "solids": 1,
+   "seconds": 13.1,
+   "text_against_kernel": 6.629536359039045e-12,
+   "mesh_volume_error": 5.9002903712634946e-05
+  },
+  "Generic objects/KeyChains/STEP/Terminal.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.9 / FreeCAD",
+   "faces": 15,
+   "solids": 1,
+   "seconds": 7.1,
+   "text_against_kernel": 6.45372727613561e-14,
+   "mesh_volume_error": -0.0024474462252597196
+  },
+  "Generic objects/KeyChains/STEP/Manjaro1.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.9 / FreeCAD",
+   "faces": 41,
+   "solids": 1,
+   "seconds": 7.8,
+   "text_against_kernel": 5.98375592457052e-15,
+   "mesh_volume_error": 7.182664711824494e-05
+  },
+  "Generic objects/Lac Cans/Lac-Can-400ml-cap.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 7,
+   "solids": 1,
+   "seconds": 7.9,
+   "text_against_kernel": 2.3978338820831098e-14,
+   "mesh_volume_error": -0.004757431176143023
+  },
+  "Generic objects/Lac Cans/Lac-Can-400ml-with-cap.step": {
+   "outcome": "faults",
+   "why": "not sound: solids 0 and 1 have 217.1 mm³ in common at (-1.753e-10, -1.896e-10, 238.3)",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 75,
+   "solids": 3,
+   "seconds": 21.6,
+   "text_against_kernel": null,
+   "mesh_volume_error": null
+  },
+  "Generic objects/Scale Models/Bourjault ballpoint/Complex model/body.stp": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 4,
+   "solids": 1,
+   "seconds": 8.2,
+   "text_against_kernel": 2.354693490245706e-15,
+   "mesh_volume_error": -0.03287129502921182
+  },
+  "Generic objects/Scale Models/Sol Expert/1_87/Dir_A.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 17,
+   "solids": 1,
+   "seconds": 8.7,
+   "text_against_kernel": 5.775401561915593e-14,
+   "mesh_volume_error": -0.00908969940410087
+  },
+  "Generic objects/Scale Models/Bourjault ballpoint/Simplified model/ink.stp": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 3,
+   "solids": 1,
+   "seconds": 8.3,
+   "text_against_kernel": 2.0104246875423715e-16,
+   "mesh_volume_error": -0.03315724444451773
+  },
+  "Generic objects/Soporte Spinner/Archivos/Soporte Spinner.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 23,
+   "solids": 1,
+   "seconds": 10.9,
+   "text_against_kernel": 3.0331863051936276e-15,
+   "mesh_volume_error": -0.001268629721450809
+  },
+  "Generic objects/beer_bottle.step": {
+   "outcome": "faults",
+   "why": "not sound: 4 pairs of faces meet where they have no common edge at (13.55, 4.942e-14, 225.3)",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 40,
+   "solids": 1,
+   "seconds": 26.8,
+   "text_against_kernel": null,
+   "mesh_volume_error": null
+  },
+  "Generic objects/cup.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 129,
+   "solids": 1,
+   "seconds": 237.7,
+   "text_against_kernel": null,
+   "mesh_volume_error": -0.003464689146034372
+  },
+  "Generic objects/euro-coin.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 903,
+   "solids": 22,
+   "seconds": 37.1,
+   "text_against_kernel": 3.859454024950449e-15,
+   "mesh_volume_error": -0.004203810071345626
+  },
+  "Generic objects/key-model-1.step": {
+   "outcome": "stopped",
+   "why": "stopped: limit of 240 s",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 44,
+   "solids": 1,
+   "seconds": 240.2,
+   "text_against_kernel": null,
+   "mesh_volume_error": null
+  },
+  "Generic objects/key-ring-18_9mm.step": {
+   "outcome": "faults",
+   "why": "not sound: 2 pairs of faces meet where they have no common edge at (1.554, -8.814, 1.15)",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 4,
+   "solids": 1,
+   "seconds": 10.9,
+   "text_against_kernel": null,
+   "mesh_volume_error": null
+  },
+  "Generic objects/lego_brick.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.1 / FreeCAD",
+   "faces": 31,
+   "solids": 1,
+   "seconds": 10.9,
+   "text_against_kernel": 6.240117429177317e-15,
+   "mesh_volume_error": -0.004552452603168944
+  },
+  "Generic objects/oven-aluminum-plate.step": {
+   "outcome": "stopped",
+   "why": "stopped: limit of 240 s",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 1478,
+   "solids": 1,
+   "seconds": 240.2,
+   "text_against_kernel": 1.74899205578999e-14,
+   "mesh_volume_error": null
+  },
+  "Generic objects/plastic_bottle.step": {
+   "outcome": "stopped",
+   "why": "stopped: limit of 240 s",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 1114,
+   "solids": 1,
+   "seconds": 240.2,
+   "text_against_kernel": null,
+   "mesh_volume_error": null
+  },
+  "Generic objects/plastic_part_PcBox.step": {
+   "outcome": "faults",
+   "why": "not sound: 2 pairs of faces meet where they have no common edge at (24.85, 0, 7)",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 56,
+   "solids": 1,
+   "seconds": 9.4,
+   "text_against_kernel": 1.239990408518307e-08,
+   "mesh_volume_error": null
+  },
+  "Generic objects/pushpins/pushpin-model-I.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 12,
+   "solids": 2,
+   "seconds": 8.7,
+   "text_against_kernel": 1.751193440264265e-14,
+   "mesh_volume_error": -0.023419997539353865
+  },
+  "Generic objects/raspberry-vesa-support.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 142,
+   "solids": 1,
+   "seconds": 46.6,
+   "text_against_kernel": null,
+   "mesh_volume_error": 0.007946576845158981
+  },
+  "Generic objects/soft-drink-can.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face33: unknown, area 4.25758, centre (-6.13621e-13, 11.6189, 110.35): an area of 7.597 in the mesh",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 53,
+   "solids": 1,
+   "seconds": 9.3,
+   "text_against_kernel": null,
+   "mesh_volume_error": null
+  },
+  "HVAC/Ducts/Rectangular_circular/Rectangular_circular_bend.step": {
+   "outcome": "faults",
+   "why": "not sound: 14 edges, 2659 mm long together, have one face only at (1.26, 5.684e-13, -175.3)",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 28,
+   "solids": 2,
+   "seconds": 9.6,
+   "text_against_kernel": 1.3540327689388518e-13,
+   "mesh_volume_error": null
+  },
+  "HVAC/Ducts/Rectangular_circular/Square_round_transition_duct.step": {
+   "outcome": "faults",
+   "why": "not sound: solids 0 and 1 have 2678 mm³ in common at (299, 0.003748, 0.0002109)",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 46,
+   "solids": 4,
+   "seconds": 63.1,
+   "text_against_kernel": null,
+   "mesh_volume_error": 0.0042043097521715644
+  },
+  "HVAC/Pipes/Conections/Round_bend_reduction.step": {
+   "outcome": "faults",
+   "why": "not sound: solids 0 and 1 have 7.632 mm³ in common at (2.25, -61.52, 0.05208)",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 16,
+   "solids": 4,
+   "seconds": 10.2,
+   "text_against_kernel": 2.137407453399652e-14,
+   "mesh_volume_error": -0.0015216101457694586
+  },
+  "Industrial Design/Appliances/Microwave_builtIn.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 29,
+   "solids": 1,
+   "seconds": 15.4,
+   "text_against_kernel": 9.872298267884357e-10,
+   "mesh_volume_error": 2.5952577114463082e-05
+  },
+  "Industrial Design/Appliances/LaundryMachine_600mm.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face27: plane, area 13430.3, centre (298, 561, 450): an area of 10880.6 in the mesh",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 31,
+   "solids": 1,
+   "seconds": 11.0,
+   "text_against_kernel": 1.1584570970736953e-15,
+   "mesh_volume_error": null
+  },
+  "Industrial Design/Beds/SingleBed_900x2000mm.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 55,
+   "solids": 2,
+   "seconds": 8.1,
+   "text_against_kernel": null,
+   "mesh_volume_error": -0.0035825551897913366
+  },
+  "Industrial Design/Chairs/IkeaLikeChair.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 42,
+   "solids": 2,
+   "seconds": 8.4,
+   "text_against_kernel": 1.8682173066026804e-08,
+   "mesh_volume_error": -0.00147500884494689
+  },
+  "Industrial Design/Chairs/Adirondack Chair.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.6 / FreeCAD",
+   "faces": 113,
+   "solids": 12,
+   "seconds": 4.4,
+   "text_against_kernel": 1.8274780207630636e-13,
+   "mesh_volume_error": -0.0018946305858025259
+  },
+  "Industrial Design/Coffee Capsules/Dolce_Gusto_type_capsule.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face10: cylinder of radius 5, area 3.14159, centre (-3.28626e-13, -7.51135e-16, -1.55): an area of 4.93635",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 18,
+   "solids": 1,
+   "seconds": 7.6,
+   "text_against_kernel": null,
+   "mesh_volume_error": null
+  },
+  "Industrial Design/Coffee Tables/Lumber_coffee_table/Lumber_coffe_table-Coffee table.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.6 / FreeCAD",
+   "faces": 24,
+   "solids": 4,
+   "seconds": 4.4,
+   "text_against_kernel": 2.1399875335833606e-16,
+   "mesh_volume_error": -2.220446049250313e-16
+  },
+  "Industrial Design/Connectors/Ironsmith Parts/SAE380_80_2.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.5 / FreeCAD",
+   "faces": 66,
+   "solids": 1,
+   "seconds": 5.6,
+   "text_against_kernel": 8.984843842229197e-14,
+   "mesh_volume_error": 0.0008340468999170625
+  },
+  "Industrial Design/Connectors/Ironsmith Parts/SAIT250_L64_H93.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 47,
+   "solids": 1,
+   "seconds": 4.9,
+   "text_against_kernel": 2.2980996460314567e-13,
+   "mesh_volume_error": 0.0006392337611320631
+  },
+  "Industrial Design/Hand tools/Measuring tools/Digital_caliper/Digital_caliper.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: DegenerateElementError: 213 degenerate cell(s) (|detJ| ≤ 1e-12 s_e), first: [110, 123, 171, 175, 179, 181, 182, 433, 477",
+   "program": "Open CASCADE STEP processor 7.6 / FreeCAD",
+   "faces": 1625,
+   "solids": 21,
+   "seconds": 85.6,
+   "text_against_kernel": 3.778497898420298e-11,
+   "mesh_volume_error": null
+  },
+  "Industrial Design/Hinge/Rustic hinge/Hinge_200.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 56,
+   "solids": 3,
+   "seconds": 4.6,
+   "text_against_kernel": 8.349185085657018e-13,
+   "mesh_volume_error": -0.005477625709937484
+  },
+  "Industrial Design/Jewelry/Diamond/Diamond 2mm.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face1: cylinder of radius 1, area 0.16952, centre (-1.5028e-08, 2.91446e-09, -0.349034): an area of 0.2052",
+   "program": "Open CASCADE STEP processor 7.5 / FreeCAD",
+   "faces": 59,
+   "solids": 1,
+   "seconds": 5.5,
+   "text_against_kernel": 1.7849273624753622e-08,
+   "mesh_volume_error": null
+  },
+  "Industrial Design/Jewelry/Diamond/Diamond 3mm.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face1: cylinder of radius 1.5, area 0.381421, centre (5.12151e-09, 4.35155e-09, -0.523551): an area of 0.4",
+   "program": "Open CASCADE STEP processor 7.5 / FreeCAD",
+   "faces": 59,
+   "solids": 1,
+   "seconds": 5.1,
+   "text_against_kernel": 3.361600563698618e-10,
+   "mesh_volume_error": null
+  },
+  "Industrial Design/Locks/cabinet_lock_40x42mm.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 18,
+   "solids": 1,
+   "seconds": 4.8,
+   "text_against_kernel": 1.7436933310351105e-15,
+   "mesh_volume_error": -0.00782931253375263
+  },
+  "Industrial Design/Shelf/Cloud_shelf.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 164,
+   "solids": 5,
+   "seconds": 155.1,
+   "text_against_kernel": null,
+   "mesh_volume_error": -0.004855369160128298
+  },
+  "Industrial Design/Storage/GenericDrawers_1000x600x900mm.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 57,
+   "solids": 1,
+   "seconds": 40.5,
+   "text_against_kernel": null,
+   "mesh_volume_error": -8.266997440764534e-05
+  },
+  "Industrial Design/Tables/Wooden Folding Table.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.6 / FreeCAD",
+   "faces": 60,
+   "solids": 7,
+   "seconds": 6.4,
+   "text_against_kernel": 1.4817010276947197e-13,
+   "mesh_volume_error": 0.0
+  },
+  "Logistics/Shipping Containers/Euro Palettes/Type 2/euro-palette-type2.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.6 / FreeCAD",
+   "faces": 138,
+   "solids": 1,
+   "seconds": 9.7,
+   "text_against_kernel": 2.1527970249283716e-14,
+   "mesh_volume_error": -1.63202784619898e-14
+  },
+  "Logistics/Shipping Containers/Euro Palettes/Type 1/Pallet_EUR_1.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.3 / FreeCAD",
+   "faces": 78,
+   "solids": 1,
+   "seconds": 7.1,
+   "text_against_kernel": 4.970814981285062e-16,
+   "mesh_volume_error": 2.220446049250313e-16
+  },
+  "Mechanical Parts/Bearings/linear_bearings/LMK10luu.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 33,
+   "solids": 1,
+   "seconds": 8.8,
+   "text_against_kernel": 3.534453347468771e-14,
+   "mesh_volume_error": -0.013853601596506171
+  },
+  "Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN9H.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.5 / FreeCAD",
+   "faces": 28,
+   "solids": 1,
+   "seconds": 8.8,
+   "text_against_kernel": 3.862240618492447e-16,
+   "mesh_volume_error": 0.00016235516524898408
+  },
+  "Mechanical Parts/Bearings/linear_bearings/LinearSlide-MGN7-12x-Block.step": {
+   "outcome": "stopped",
+   "why": "stopped: limit of 240 s",
+   "program": "Open CASCADE STEP processor 7.6 / FreeCAD",
+   "faces": 178,
+   "solids": 1,
+   "seconds": 240.2,
+   "text_against_kernel": 2.3488605667678606e-14,
+   "mesh_volume_error": null
+  },
+  "Mechanical Parts/Carpentry iron profile/Perfil_R_5851.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 12,
+   "solids": 1,
+   "seconds": 7.7,
+   "text_against_kernel": 8.399646162447382e-15,
+   "mesh_volume_error": -0.00045155467358204415
+  },
+  "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 8x3,0/Sprocket ISO606 simplex 8x3,0 z37.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.4 / FreeCAD",
+   "faces": 267,
+   "solids": 1,
+   "seconds": 20.5,
+   "text_against_kernel": null,
+   "mesh_volume_error": -0.010501359161506962
+  },
+  "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 5x2,5/Sprocket ISO606 simplex 5x2,5 z26.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.4 / FreeCAD",
+   "faces": 189,
+   "solids": 1,
+   "seconds": 18.4,
+   "text_against_kernel": null,
+   "mesh_volume_error": -0.007052653833432787
+  },
+  "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 6x2,8/Sprocket ISO606 simplex 6x2,8 z33.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.4 / FreeCAD",
+   "faces": 238,
+   "solids": 1,
+   "seconds": 26.6,
+   "text_against_kernel": null,
+   "mesh_volume_error": -0.009498776691503008
+  },
+  "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 6x2,8/Sprocket ISO606 simplex 6x2,8 z17.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.4 / FreeCAD",
+   "faces": 126,
+   "solids": 1,
+   "seconds": 12.9,
+   "text_against_kernel": null,
+   "mesh_volume_error": -0.0045734950057997326
+  },
+  "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 6x2,8/Sprocket ISO606 simplex 6x2,8 z27.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.4 / FreeCAD",
+   "faces": 196,
+   "solids": 1,
+   "seconds": 18.2,
+   "text_against_kernel": null,
+   "mesh_volume_error": -0.007713012956854226
+  },
+  "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 6x2,8/Sprocket ISO606 simplex 6x2,8 z37.step": {
+   "outcome": "faults",
+   "why": "not sound: 37 pairs of faces lie in the same place at (-4.535e-06, -33.37, -3.634e-12)",
+   "program": "Open CASCADE STEP processor 7.4 / FreeCAD",
+   "faces": 340,
+   "solids": 1,
+   "seconds": 14.8,
+   "text_against_kernel": null,
+   "mesh_volume_error": null
+  },
+  "Mechanical Parts/Coupling/Hirth-joint/Hirth-joint-sample_D20x8_T16x60.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.5 / FreeCAD",
+   "faces": 67,
+   "solids": 1,
+   "seconds": 30.3,
+   "text_against_kernel": null,
+   "mesh_volume_error": -0.0001440819924601877
+  },
+  "Mechanical Parts/Fasteners/Bolt Clearance Hole Cylinders/Metric/Normal/M90/M90NormalMax.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 3,
+   "solids": 1,
+   "seconds": 6.9,
+   "text_against_kernel": 2.650662429113052e-16,
+   "mesh_volume_error": -0.004185643910696868
+  },
+  "Mechanical Parts/Fasteners/Bolt Clearance Hole Cylinders/Unified/Normal/U_7s16/U_7s16NormalMean.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 3,
+   "solids": 1,
+   "seconds": 6.5,
+   "text_against_kernel": 3.994442554744011e-16,
+   "mesh_volume_error": -0.007820774211276582
+  },
+  "Mechanical Parts/Fasteners/Bolt Clearance Hole Cylinders/Unified/Close/U_1s4/U_1s4CloseMax.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 3,
+   "solids": 1,
+   "seconds": 3.5,
+   "text_against_kernel": 2.021733022071586e-16,
+   "mesh_volume_error": -0.013400838321081965
+  },
+  "Mechanical Parts/Fasteners/Bolt Clearance Hole Cylinders/Unified/Loose/U_Number_3/U_Number_3LooseMin.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 3,
+   "solids": 1,
+   "seconds": 3.2,
+   "text_against_kernel": 3.4235205666720024e-16,
+   "mesh_volume_error": -0.03320424362214991
+  },
+  "Mechanical Parts/Fasteners/Bolts & Screws/Metric/ISO4762 Hexagon socket head cap screws/Screw M10x12 ISO4762 8,8 A2K.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 15,
+   "solids": 1,
+   "seconds": 17.8,
+   "text_against_kernel": 1.4567372006962554e-14,
+   "mesh_volume_error": -0.01028819040635398
+  },
+  "Mechanical Parts/Fasteners/Bolts & Screws/Metric/ISO4762 Hexagon socket head cap screws/Screw M8x18 ISO4762 8,8 A2K.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 15,
+   "solids": 1,
+   "seconds": 19.5,
+   "text_against_kernel": 3.1329592752025583e-14,
+   "mesh_volume_error": -0.018865324648479453
+  },
+  "Mechanical Parts/Mountings/T8_screw_nut/Flange_nut/T8_Flange_nut.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.5 / FreeCAD",
+   "faces": 60,
+   "solids": 1,
+   "seconds": 73.3,
+   "text_against_kernel": null,
+   "mesh_volume_error": -0.0016102779225212194
+  },
+  "Mechanical Parts/Mountings/SC8UU/SC8UU.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.5 / FreeCAD",
+   "faces": 53,
+   "solids": 3,
+   "seconds": 13.5,
+   "text_against_kernel": 4.6229307499412435e-14,
+   "mesh_volume_error": 0.012424648568256424
+  },
+  "Mechanical Parts/Mountings/Slot_T_nuts/T_type_square_nut-20S-M5.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.5 / FreeCAD",
+   "faces": 42,
+   "solids": 1,
+   "seconds": 38.0,
+   "text_against_kernel": null,
+   "mesh_volume_error": 0.006375465205358033
+  },
+  "Mechanical Parts/Profiles EN/DIN1025-3 HE-A-Profiles/HE-A-Profile 1000 DIN1025-3 S235JR.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 18,
+   "solids": 1,
+   "seconds": 10.9,
+   "text_against_kernel": 9.397923426980678e-16,
+   "mesh_volume_error": 0.002184415722526367
+  },
+  "Mechanical Parts/Profiles EN/EN10219 Square Hollow Sections/Square hollow section 350x350x12.5 EN10219 S235JRH.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 18,
+   "solids": 1,
+   "seconds": 10.9,
+   "text_against_kernel": 4.7939247251952125e-14,
+   "mesh_volume_error": -0.0009621865017228615
+  },
+  "Mechanical Parts/Profiles EN/EN10058 Flat steel bars/Flat Bar 80x12 EN10058 S235JR.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 6,
+   "solids": 1,
+   "seconds": 9.8,
+   "text_against_kernel": 1.5158245029548803e-16,
+   "mesh_volume_error": 2.220446049250313e-16
+  },
+  "Mechanical Parts/Profiles EN/EN10058 Flat steel bars/Flat Bar 140x25 EN10058 S235JR.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 6,
+   "solids": 1,
+   "seconds": 9.9,
+   "text_against_kernel": 1.6630760260990688e-16,
+   "mesh_volume_error": 2.220446049250313e-16
+  },
+  "Mechanical Parts/Profiles EN/EN10056 Equal Angle Bars/Angle Bar L65x65x7 EN10056 S235JR.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 11,
+   "solids": 1,
+   "seconds": 10.2,
+   "text_against_kernel": 2.342518497918979e-15,
+   "mesh_volume_error": 0.0009454401370057042
+  },
+  "Mechanical Parts/Profiles EN/EN10056 Unequal Angle Bars/Angle Bar 180x90x12 EN10056 S235JR.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 11,
+   "solids": 1,
+   "seconds": 10.9,
+   "text_against_kernel": 8.02985095544189e-15,
+   "mesh_volume_error": 0.000659166298062619
+  },
+  "Mechanical Parts/Pulleys/GT2Pulley.stp": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 62,
+   "solids": 2,
+   "seconds": 20.0,
+   "text_against_kernel": 5.474972947536302e-13,
+   "mesh_volume_error": 0.00039226684935211864
+  },
+  "Mechanical Parts/Pulleys/GT2Pulley-V2.stp": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 78,
+   "solids": 3,
+   "seconds": 22.8,
+   "text_against_kernel": 1.0283012442009974e-09,
+   "mesh_volume_error": -0.00019752145858487058
+  },
+  "Mechanical Parts/Racor/Racor.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face19: plane, area 15.3488, centre (-1.66533e-15, -3.06459e-12, 14): an area of 17.1388 in the mesh",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 37,
+   "solids": 1,
+   "seconds": 38.5,
+   "text_against_kernel": null,
+   "mesh_volume_error": null
+  },
+  "Mechanical Parts/Soporte Spinner/Archivos/Spinner.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face9: plane, area 1844.71, centre (7.14251e-12, -4.31549e-13, 0): an area of 1971.57 in the mesh",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 53,
+   "solids": 4,
+   "seconds": 26.9,
+   "text_against_kernel": 6.679564041199898e-14,
+   "mesh_volume_error": null
+  },
+  "Mechanical Parts/Wheels/Wheel-RC-1-8-17mm-hex/hex_coupler/Hex_Coupler_6mm_12hex_18L.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face6: plane, area 20.8388, centre (1.66533e-15, -2.60831e-12, 8): an area of 22.245 in the mesh",
+   "program": "Open CASCADE STEP processor 7.8 / FreeCAD",
+   "faces": 22,
+   "solids": 1,
+   "seconds": 13.1,
+   "text_against_kernel": null,
+   "mesh_volume_error": null
+  },
+  "Mechanical Parts/cable-chain-links/cable-chain-link-25_5x16x12_5mm.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.7 / FreeCAD",
+   "faces": 29,
+   "solids": 1,
+   "seconds": 11.5,
+   "text_against_kernel": 9.199989826587375e-14,
+   "mesh_volume_error": -0.0016839057695062776
+  },
+  "Medical Parts/01 Biomedical/Respirador ResistenciaTeam/Reespirator23 v7.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "ST-DEVELOPER v18 / Autodesk Translation Framework v8.12.0.6",
+   "faces": 589,
+   "solids": 13,
+   "seconds": 71.7,
+   "text_against_kernel": 4.396230562369931e-08,
+   "mesh_volume_error": -0.018020421412536236
+  },
+  "Medical Parts/01 Biomedical/Respirador Frax3D/0_V3.STEP": {
+   "outcome": "stopped",
+   "why": "stopped: limit of 240 s",
+   "program": "SwSTEP 2.0 / SolidWorks 2017",
+   "faces": 1380,
+   "solids": 24,
+   "seconds": 240.3,
+   "text_against_kernel": 9.375440840759141e-13,
+   "mesh_volume_error": null
+  },
+  "Pipes and tubes/DN15_FIG_130.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 10,
+   "solids": 1,
+   "seconds": 14.6,
+   "text_against_kernel": 1.7069412741296673e-10,
+   "mesh_volume_error": -0.003950779604162458
+  },
+  "Pipes and tubes/DN15_Stamped_Flange.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 19,
+   "solids": 1,
+   "seconds": 39.1,
+   "text_against_kernel": 7.158685055319659e-14,
+   "mesh_volume_error": 0.00592227939508394
+  },
+  "Pipes and tubes/PVC 90d Elbow 32mm.step": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: face14: plane, area 213.628, centre (17, -6, -2.34716e-14): an area of 236.798 in the mesh",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 22,
+   "solids": 1,
+   "seconds": 28.9,
+   "text_against_kernel": 4.583327697869625e-14,
+   "mesh_volume_error": null
+  },
+  "Pipes and tubes/PVC Tee 32mm.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 25,
+   "solids": 1,
+   "seconds": 16.0,
+   "text_against_kernel": 1.0770026207517847e-08,
+   "mesh_volume_error": -0.00028777580094563326
+  },
+  "Pipes and tubes/Water tank 500L flat.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 30,
+   "solids": 1,
+   "seconds": 13.1,
+   "text_against_kernel": 2.8118764269966014e-14,
+   "mesh_volume_error": -0.00595064883121077
+  },
+  "Pipes and tubes/Water tank 500L.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.8 / FreeCAD",
+   "faces": 13,
+   "solids": 1,
+   "seconds": 14.4,
+   "text_against_kernel": 1.2390374933783864e-13,
+   "mesh_volume_error": -0.00527938104201453
+  },
+  "Sensors/Cameras/Wide-170-Angle-Raspi-Camera.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.1 / FreeCAD",
+   "faces": 315,
+   "solids": 30,
+   "seconds": 29.0,
+   "text_against_kernel": 1.407963623451503e-12,
+   "mesh_volume_error": -0.005829269333585518
+  },
+  "Sensors/Ultrasonic Sensors/MaxSonar/MB1010/MaxSonar-MB1010.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 6.5 / FreeCAD",
+   "faces": 14,
+   "solids": 1,
+   "seconds": 18.9,
+   "text_against_kernel": 2.5403946475660297e-14,
+   "mesh_volume_error": -0.00259483870775723
+  },
+  "Sports/Archery/Arrow Rest.step": {
+   "outcome": "meshed",
+   "why": "",
+   "program": "Open CASCADE STEP processor 7.5 / FreeCAD",
+   "faces": 26,
+   "solids": 1,
+   "seconds": 14.2,
+   "text_against_kernel": 8.627114500836871e-12,
+   "mesh_volume_error": -0.0016579073205486017
+  },
+  "Symbols/Recycling Codes/PLA.stp": {
+   "outcome": "not meshed",
+   "why": "not meshed: MeshingError: gmsh: Exception: Could not locate node 340 (-nan, -nan) in the initial mesh of surface 20",
+   "program": "Open CASCADE STEP processor 7.3 / FreeCAD",
+   "faces": 122,
+   "solids": 7,
+   "seconds": 15.4,
+   "text_against_kernel": null,
+   "mesh_volume_error": null
+  }
+ },
+ "documents": {
+  "read": 120,
+  "stopped": 3,
+  "objects": 6867,
+  "with scripted objects": 46,
+  "stored shapes": 2373,
+  "solids": 6296,
+  "shapes that could not be read": 0,
+  "files": {
+   "Generic objects/LEGO Doll/Lego basic Doll.FCStd": {
+    "program": "0.18.4R",
+    "objects": 162,
+    "scripts": 0,
+    "shapes": 37,
+    "solids": 37,
+    "seconds": 20.2
+   },
+   "Generic objects/Foundation/Block_and_n_piles_assembly.FCStd": {
+    "program": "0.16R6704 (Git)",
+    "objects": 6,
+    "scripts": 2,
+    "shapes": 4,
+    "solids": 11,
+    "seconds": 10.9
+   },
+   "Industrial Design/Jewelry/Diamond/Diamond.FCStd": {
+    "program": "0.19R24276 (Git)",
+    "objects": 50,
+    "scripts": 0,
+    "shapes": 18,
+    "solids": 11,
+    "seconds": 11.9
+   },
+   "Industrial Design/Tables/WoodArt Ejercicio 002.FCStd": {
+    "program": "0.18R4 (GitTag)",
+    "objects": 154,
+    "scripts": 16,
+    "shapes": 34,
+    "solids": 34,
+    "seconds": 12.4
+   },
+   "Architectural Parts/Building Construction/Slab adjustable scaffolder.FCStd": {
+    "program": "0.17R11649 (Git)",
+    "objects": 26,
+    "scripts": 0,
+    "shapes": 10,
+    "solids": 10,
+    "seconds": 16.0
+   },
+   "Electronics Parts/Fiducials/Fiducial-1.fcstd": {
+    "program": "0.16R6703 (Git)",
+    "objects": 2,
+    "scripts": 0,
+    "shapes": 1,
+    "solids": 1,
+    "seconds": 15.7
+   },
+   "Electrical Parts/Hotend/Hotend-3d-printer.fcstd": {
+    "program": "0.15R4671 (Git)",
+    "objects": 34,
+    "scripts": 0,
+    "shapes": 18,
+    "solids": 18,
+    "seconds": 12.5
+   },
+   "Architectural Parts/Bedroom/FCBL_nightstand_wall_hung.FCStd": {
+    "program": "1.1R20260414 (Git shallow)",
+    "objects": 15,
+    "scripts": 1,
+    "shapes": 8,
+    "solids": 21,
+    "seconds": 10.9
+   },
+   "Mechanical Parts/Racor/Racor.fcstd": {
+    "program": "0.14R3702 (Git)",
+    "objects": 27,
+    "scripts": 0,
+    "shapes": 22,
+    "solids": 22,
+    "seconds": 21.7
+   },
+   "Electrical Parts/DCDC/LM2596S_Buck_Module_43x21/LM2596S_Buck_Module_43x21.FCStd": {
+    "program": "1.1R44227 +647 (Git)",
+    "objects": 9,
+    "scripts": 0,
+    "shapes": 9,
+    "solids": 19,
+    "seconds": 8.0
+   },
+   "Symbols/Recycling Codes/PLA.FCStd": {
+    "program": "0.18.4R",
+    "objects": 11,
+    "scripts": 1,
+    "shapes": 10,
+    "solids": 25,
+    "seconds": 14.7
+   },
+   "Electronics Parts/IC/SMD/QFN20-5x4.fcstd": {
+    "program": "0.14R3702 (Git)",
+    "objects": 12,
+    "scripts": 4,
+    "shapes": 11,
+    "solids": 46,
+    "seconds": 10.2
+   },
+   "Electronics Parts/LEDs/led-5mm.fcstd": {
+    "program": "0.16R6703 (Git)",
+    "objects": 8,
+    "scripts": 0,
+    "shapes": 6,
+    "solids": 6,
+    "seconds": 9.5
+   },
+   "Generic objects/lac-can-600ml.fcstd": {
+    "program": "0.16R6710 (Git)",
+    "objects": 39,
+    "scripts": 7,
+    "shapes": 30,
+    "solids": 30,
+    "seconds": 18.0
+   },
+   "Electrical Parts/Endstop/endstop-v1-2-makerbot.fcstd": {
+    "program": "0.15R4671 (Git)",
+    "objects": 18,
+    "scripts": 1,
+    "shapes": 9,
+    "solids": 9,
+    "seconds": 12.6
+   },
+   "Architectural Parts/Doors_Windows/Doors_windows_module_01.FCStd": {
+    "program": "1.0R38641 +468 (Git)",
+    "objects": 496,
+    "scripts": 154,
+    "shapes": 242,
+    "solids": 290,
+    "seconds": 34.6
+   },
+   "Architectural Parts/Doors/Wood/Single door with transom and trims.FCStd": {
+    "program": "0.16R6704 (Git)",
+    "objects": 7,
+    "scripts": 1,
+    "shapes": 4,
+    "solids": 6,
+    "seconds": 11.1
+   },
+   "Mechanical Parts/Carpentry iron profile/Perfil_R_5853.FCStd": {
+    "program": "0.18R16117 (Git)",
+    "objects": 11,
+    "scripts": 0,
+    "shapes": 2,
+    "solids": 2,
+    "seconds": 9.7
+   },
+   "Electro-pneumatic/Cylinders/Guss&Roch/DA-XX-XXX-TCA show.FCStd": {
+    "program": "0.18.4R",
+    "objects": 200,
+    "scripts": 0,
+    "seconds": 120.2,
+    "stopped": "limit of 120 s"
+   },
+   "Mechanical Parts/Enclosures/PL5/LED_holder_plug.FCStd": {
+    "program": "0.15R4671 (Git)",
+    "objects": 9,
+    "scripts": 1,
+    "shapes": 8,
+    "solids": 11,
+    "seconds": 14.1
+   },
+   "Pipes and tubes/Generic siphon.FCStd": {
+    "program": "0.17R8267 (Git)",
+    "objects": 13,
+    "scripts": 0,
+    "shapes": 3,
+    "solids": 3,
+    "seconds": 10.7
+   },
+   "Medical Parts/AerosolBox/AerosolBox.FCStd": {
+    "program": "0.18.4R",
+    "objects": 49,
+    "scripts": 0,
+    "shapes": 8,
+    "solids": 8,
+    "seconds": 12.5
+   },
+   "Architectural Parts/Symbols/People symbols/Group01.FCStd": {
+    "program": "0.18R15444 (Git)",
+    "objects": 1,
+    "scripts": 0,
+    "shapes": 1,
+    "solids": 0,
+    "seconds": 9.4
+   },
+   "Electronics Parts/Heatsinks/heat-sink-8x6x5mm.fcstd": {
+    "program": "0.18R4 (GitTag)",
+    "objects": 18,
+    "scripts": 0,
+    "shapes": 2,
+    "solids": 2,
+    "seconds": 10.4
+   },
+   "Mechanical Parts/Mountings/T8_screw_nut/Anti_backlash_nut/T8_antibacklash_nut.FCStd": {
+    "program": "0.20R28193 (Git)",
+    "objects": 60,
+    "scripts": 0,
+    "shapes": 19,
+    "solids": 19,
+    "seconds": 39.9
+   },
+   "Industrial Design/Locks/cabinet_lock_40x42mm.fcstd": {
+    "program": "0.15R4671 (Git)",
+    "objects": 10,
+    "scripts": 0,
+    "shapes": 10,
+    "solids": 10,
+    "seconds": 13.6
+   },
+   "HVAC/Ducts/Rectangular_circular/Duct_curved_rectangular_circular_complete.FCStd": {
+    "program": "1.0R38641 +468 (Git)",
+    "objects": 34,
+    "scripts": 4,
+    "shapes": 7,
+    "solids": 7,
+    "seconds": 14.1
+   },
+   "Industrial Design/Shelf/IKEA_Kallax_77x42cm.FCStd": {
+    "program": "0.18R16146 (Git)",
+    "objects": 6,
+    "scripts": 0,
+    "shapes": 6,
+    "solids": 6,
+    "seconds": 12.2
+   },
+   "Architectural Parts/Bathroom/Bathroom_cabinet_sink.FCStd": {
+    "program": "1.0R38641 +468 (Git)",
+    "objects": 238,
+    "scripts": 57,
+    "shapes": 116,
+    "solids": 161,
+    "seconds": 78.7
+   },
+   "Electronics Parts/Semiconductors/TO92.FCStd": {
+    "program": "0.16R6704 (Git)",
+    "objects": 3,
+    "scripts": 0,
+    "shapes": 3,
+    "solids": 8,
+    "seconds": 5.3
+   },
+   "Industrial Design/Chairs/SimpleChair.FCStd": {
+    "program": "0.18R16131 (Git)",
+    "objects": 23,
+    "scripts": 0,
+    "shapes": 10,
+    "solids": 10,
+    "seconds": 3.2
+   },
+   "Architectural Parts/Roof/steel-sheets-3000mm.fcstd": {
+    "program": "0.15R4671 (Git)",
+    "objects": 5,
+    "scripts": 0,
+    "shapes": 3,
+    "solids": 3,
+    "seconds": 3.2
+   },
+   "Electronics Parts/Fuses/Fuse_5x20/Assembly.FCStd": {
+    "program": "0.15R4671 (Git)",
+    "objects": 4,
+    "scripts": 0,
+    "shapes": 4,
+    "solids": 6,
+    "seconds": 2.9
+   },
+   "Architectural Parts/Kitchen/Kitchen_cabinet_base.FCStd": {
+    "program": "1.0R38641 +468 (Git)",
+    "objects": 191,
+    "scripts": 52,
+    "shapes": 82,
+    "solids": 122,
+    "seconds": 5.3
+   },
+   "Architectural Parts/Electric equipment/Air conditionning.FCStd": {
+    "program": "0.17R10000 (Git)",
+    "objects": 20,
+    "scripts": 0,
+    "shapes": 7,
+    "solids": 6,
+    "seconds": 5.4
+   },
+   "Mechanical Parts/Coupling/Beam-coupling-8mm-5mm.FCStd": {
+    "program": "0.18.4R",
+    "objects": 94,
+    "scripts": 0,
+    "shapes": 20,
+    "solids": 19,
+    "seconds": 7.5
+   },
+   "Medical Parts/01 Biomedical/OpenLung/Parts/Mount nema23.FCStd": {
+    "program": "0.18R4 (GitTag)",
+    "objects": 26,
+    "scripts": 0,
+    "shapes": 8,
+    "solids": 8,
+    "seconds": 5.8
+   },
+   "Industrial Design/Hand tools/Measuring tools/Digital_caliper/Digital_caliper.FCStd": {
+    "program": "0.21R33694 (Git)",
+    "objects": 340,
+    "scripts": 4,
+    "shapes": 115,
+    "solids": 110,
+    "seconds": 37.6
+   },
+   "Electronics Parts/Antennas/Antenna-GNSS-STA-901A.FCStd": {
+    "program": "1.0R39319 (Git)",
+    "objects": 14,
+    "scripts": 0,
+    "shapes": 4,
+    "solids": 4,
+    "seconds": 10.4
+   },
+   "Pipes and tubes/DN15_FIG_130.FCStd": {
+    "program": "0.16R5914 (Git)",
+    "objects": 5,
+    "scripts": 1,
+    "shapes": 5,
+    "solids": 5,
+    "seconds": 3.2
+   },
+   "Computing/Laptops/cf19_toughbook/cf19_toughbook.FCStd": {
+    "program": "1.1R44227 +647 (Git)",
+    "objects": 53,
+    "scripts": 4,
+    "shapes": 20,
+    "solids": 127,
+    "seconds": 4.5
+   },
+   "Industrial Design/Appliances/Fridge_600x600x2000mm.FCStd": {
+    "program": "0.18R16131 (Git)",
+    "objects": 16,
+    "scripts": 0,
+    "shapes": 6,
+    "solids": 6,
+    "seconds": 3.0
+   },
+   "Generic objects/lego_brick.fcstd": {
+    "program": "0.17R13509 (Git)",
+    "objects": 10,
+    "scripts": 1,
+    "shapes": 8,
+    "solids": 15,
+    "seconds": 4.0
+   },
+   "Generic objects/plastic_bottle.FCStd": {
+    "program": "0.15R4671 (Git)",
+    "objects": 25,
+    "scripts": 1,
+    "shapes": 19,
+    "solids": 28,
+    "seconds": 20.6
+   },
+   "Mechanical Parts/Wheels/Wheel-RC-1-8-17mm-hex/hex_coupler/Hex_Coupler_6mm_12hex_18L.FCStd": {
+    "program": "1.1R44227 +647 (Git)",
+    "objects": 1,
+    "scripts": 0,
+    "shapes": 1,
+    "solids": 1,
+    "seconds": 2.9
+   },
+   "Pipes and tubes/PVC Tee 32mm.FCStd": {
+    "program": "0.16R6706 (Git)",
+    "objects": 25,
+    "scripts": 0,
+    "shapes": 25,
+    "solids": 25,
+    "seconds": 5.8
+   },
+   "Electrical Parts/Power Supplies/IRM-60 ST series power supply/IRM-60 ST power supply.FCStd": {
+    "program": "0.16R6706 (Git)",
+    "objects": 25,
+    "scripts": 0,
+    "shapes": 15,
+    "solids": 15,
+    "seconds": 13.4
+   },
+   "Computing/Routers/linksys_wrt54g/linksys_wrt54g.FCStd": {
+    "program": "1.1R44227 +647 (Git)",
+    "objects": 61,
+    "scripts": 3,
+    "shapes": 21,
+    "solids": 135,
+    "seconds": 6.6
+   },
+   "Electronics Parts/Inductors/SMD/L_4040.fcstd": {
+    "program": "0.16R6703 (Git)",
+    "objects": 15,
+    "scripts": 5,
+    "shapes": 11,
+    "solids": 22,
+    "seconds": 4.8
+   },
+   "Generic objects/pushpins/pushpin-model-I.fcstd": {
+    "program": "0.16R6707 (Git)",
+    "objects": 7,
+    "scripts": 2,
+    "shapes": 4,
+    "solids": 4,
+    "seconds": 5.6
+   },
+   "Generic objects/beer_bottle.FCStd": {
+    "program": "0.15R4671 (Git)",
+    "objects": 12,
+    "scripts": 0,
+    "shapes": 11,
+    "solids": 11,
+    "seconds": 10.2
+   },
+   "Mechanical Parts/Fasteners/Bolts & Screws/Metric/ISO4762 Hexagon socket head cap screws/Screw M16x180 ISO4762 8,8 A2K.FCStd": {
+    "program": "0.15R4671 (Git)",
+    "objects": 4,
+    "scripts": 0,
+    "shapes": 2,
+    "solids": 2,
+    "seconds": 5.7
+   },
+   "Generic objects/key-model-1.fcstd": {
+    "program": "0.15R4556 (Git)",
+    "objects": 10,
+    "scripts": 3,
+    "shapes": 7,
+    "solids": 10,
+    "seconds": 3.7
+   },
+   "Mechanical Parts/Chains/Sprocket/ISO 606/Simplex 5x2,5/Sprocket ISO606 simplex 5x2,5 z21.FCStd": {
+    "program": "0.19R24212 (Git)",
+    "objects": 26,
+    "scripts": 0,
+    "shapes": 6,
+    "solids": 6,
+    "seconds": 5.8
+   },
+   "Generic objects/Shopping Handle/Shopping Handle x2 x3.FCStd": {
+    "program": "0.18.4R",
+    "objects": 46,
+    "scripts": 0,
+    "shapes": 20,
+    "solids": 20,
+    "seconds": 9.8
+   },
+   "Industrial Design/Connectors/Ironsmith Parts/SAET200_L64_H83.fcstd": {
+    "program": "0.15R4671 (Git)",
+    "objects": 8,
+    "scripts": 0,
+    "shapes": 4,
+    "solids": 4,
+    "seconds": 3.0
+   },
+   "Industrial Design/Beds/SingleBed_900x2000mm.FCStd": {
+    "program": "0.18R16131 (Git)",
+    "objects": 32,
+    "scripts": 0,
+    "shapes": 14,
+    "solids": 15,
+    "seconds": 3.0
+   },
+   "Electronics Parts/Photoresistor/Photoresistor.FCStd": {
+    "program": "0.14R3692 (Git)",
+    "objects": 11,
+    "scripts": 0,
+    "shapes": 6,
+    "solids": 6,
+    "seconds": 2.9
+   },
+   "Architectural Parts/Hydro equipment/Faucets/Faucet_Unitas/Faucet_Unitas.FCStd": {
+    "program": "1.0R38641 +468 (Git)",
+    "objects": 2,
+    "scripts": 1,
+    "shapes": 2,
+    "solids": 8,
+    "seconds": 4.3
+   },
+   "Electrical Parts/Winch/Winch-Model1-Parts/Winch-Model1-Cable-Guide.fcstd": {
+    "program": "0.18.4R",
+    "objects": 16,
+    "scripts": 0,
+    "shapes": 8,
+    "solids": 8,
+    "seconds": 3.0
+   },
+   "Sensors/Lidar/hokuyo_ubg04lx_f01.FCStd": {
+    "program": "1.1R44227 +647 (Git)",
+    "objects": 19,
+    "scripts": 0,
+    "shapes": 10,
+    "solids": 26,
+    "seconds": 3.4
+   },
+   "Vehicles/hondaCivic2002.FCStd": {
+    "program": "1.1R44227 +813 (Git)",
+    "objects": 118,
+    "scripts": 0,
+    "shapes": 37,
+    "solids": 77,
+    "seconds": 23.1
+   },
+   "Generic objects/Button_Proudly_made_by_a_Maker.fcstd": {
+    "program": "0.16R6707 (Git)",
+    "objects": 139,
+    "scripts": 20,
+    "seconds": 120.1,
+    "stopped": "limit of 120 s"
+   },
+   "Electronics Parts/Rotary resistors/rotary-resistor-M64W103KB40.fcstd": {
+    "program": "0.16R6698 (Git)",
+    "objects": 8,
+    "scripts": 0,
+    "shapes": 4,
+    "solids": 4,
+    "seconds": 2.9
+   },
+   "Generic objects/key-ring-18_9-mm.fcstd": {
+    "program": "0.15R4556 (Git)",
+    "objects": 3,
+    "scripts": 0,
+    "shapes": 1,
+    "solids": 1,
+    "seconds": 3.8
+   },
+   "Electronics Parts/Diodes/SMD/DO-214AC.fcstd": {
+    "program": "0.16R6703 (Git)",
+    "objects": 18,
+    "scripts": 2,
+    "shapes": 10,
+    "solids": 12,
+    "seconds": 15.1
+   },
+   "Electronics Parts/Switch/Sliding_switch.fcstd": {
+    "program": "0.16R6712 (Git)",
+    "objects": 42,
+    "scripts": 7,
+    "shapes": 36,
+    "solids": 41,
+    "seconds": 3.3
+   },
+   "Electronics Parts/Jumpers/jumper-cap-2.54mm.fcstd": {
+    "program": "0.16R6703 (Git)",
+    "objects": 20,
+    "scripts": 2,
+    "shapes": 12,
+    "solids": 14,
+    "seconds": 3.1
+   },
+   "Pipes and tubes/DN15_Stamped_Flange.FCStd": {
+    "program": "0.16R5794 (Git)",
+    "objects": 5,
+    "scripts": 0,
+    "shapes": 3,
+    "solids": 3,
+    "seconds": 3.0
+   },
+   "Generic objects/euro-coin.fcstd": {
+    "program": "0.15R4671 (Git)",
+    "objects": 82,
+    "scripts": 1,
+    "shapes": 72,
+    "solids": 147,
+    "seconds": 47.0
+   },
+   "Electronics Parts/Rotatory encoders/rotatory-enconder.fcstd": {
+    "program": "0.14R3702 (Git)",
+    "objects": 37,
+    "scripts": 0,
+    "shapes": 24,
+    "solids": 38,
+    "seconds": 4.8
+   },
+   "Generic objects/Scale Models/Cement mixer truck/wood_screw.FCStd": {
+    "program": "0.19R",
+    "objects": 12,
+    "scripts": 0,
+    "shapes": 3,
+    "solids": 3,
+    "seconds": 2.9
+   },
+   "Electronics Parts/Miscellaneous/DaggerPod.FCStd": {
+    "program": "0.16R6704 (Git)",
+    "objects": 1,
+    "scripts": 0,
+    "shapes": 1,
+    "solids": 1,
+    "seconds": 4.0
+   },
+   "Mechanical Parts/4-wire thread/Trapezoidal_nut_cross-section.fcstd": {
+    "program": "0.16R6703 (Git)",
+    "objects": 13,
+    "scripts": 0,
+    "shapes": 7,
+    "solids": 7,
+    "seconds": 4.0
+   },
+   "Industrial Design/Coffee Capsules/Dolce_Gusto_type_capsule.fcstd": {
+    "program": "0.14R3702 (Git)",
+    "objects": 5,
+    "scripts": 0,
+    "shapes": 4,
+    "solids": 4,
+    "seconds": 3.0
+   },
+   "Electrical Parts/Electrical Switches/EmergencyButton_LAY37.fcstd": {
+    "program": "0.16R6707 (Git)",
+    "objects": 88,
+    "scripts": 11,
+    "seconds": 120.2,
+    "stopped": "limit of 120 s"
+   },
+   "Electronics Parts/Capacitors/CO21_470microF_25V.FCStd": {
+    "program": "0.16R6704 (Git)",
+    "objects": 4,
+    "scripts": 0,
+    "shapes": 4,
+    "solids": 6,
+    "seconds": 6.2
+   },
+   "Generic objects/KeyChains/FreeCADpart/Manjaro2.fcstd": {
+    "program": "0.17R13509 (Git)",
+    "objects": 5,
+    "scripts": 0,
+    "shapes": 3,
+    "solids": 3,
+    "seconds": 3.6
+   },
+   "Generic objects/SelfieCAT/SelfieCAT.FCStd": {
+    "program": "0.18.4R",
+    "objects": 35,
+    "scripts": 0,
+    "shapes": 13,
+    "solids": 13,
+    "seconds": 3.7
+   },
+   "Sensors/Ultrasonic Sensors/HC-SR04.FCStd": {
+    "program": "0.16R6706 (Git)",
+    "objects": 83,
+    "scripts": 6,
+    "shapes": 69,
+    "solids": 89,
+    "seconds": 6.1
+   },
+   "Electronics Parts/Buttons/SMD/SW_SPST_FSMSM.fcstd": {
+    "program": "0.16R6707 (Git)",
+    "objects": 18,
+    "scripts": 4,
+    "shapes": 15,
+    "solids": 15,
+    "seconds": 3.9
+   },
+   "Electrical Parts/Breakers/Schneider_EZ9F16110_MCB/Schneider_EZ9F16110_MCB.FCStd": {
+    "program": "1.1R44227 +647 (Git)",
+    "objects": 14,
+    "scripts": 0,
+    "shapes": 5,
+    "solids": 5,
+    "seconds": 3.2
+   },
+   "Electro-pneumatic/Manifolds/Guss&Roch/Cylinders/DA-50-XXX-TCA.FCStd": {
+    "program": "0.17R13509 (Git)",
+    "objects": 67,
+    "scripts": 0,
+    "shapes": 21,
+    "solids": 21,
+    "seconds": 7.9
+   },
+   "Mechanical Parts/Profiles EN/EN10219 Rectangular Hollow Sections/Rectangular hollow section 100x50x3 EN10219 S235JRH.FCStd": {
+    "program": "0.15R4671 (Git)",
+    "objects": 2,
+    "scripts": 0,
+    "shapes": 1,
+    "solids": 1,
+    "seconds": 3.9
+   },
+   "Electronics Parts/Op Amps/LMV358/LMV358IDGKR.FCStd": {
+    "program": "0.18.4R",
+    "objects": 39,
+    "scripts": 0,
+    "shapes": 12,
+    "solids": 12,
+    "seconds": 4.2
+   },
+   "Architectural Parts/Windows/Casement/ThreeSectionTopSidesOpen.FCStd": {
+    "program": "0.19R23578 (Git)",
+    "objects": 2,
+    "scripts": 1,
+    "shapes": 1,
+    "solids": 8,
+    "seconds": 3.0
+   },
+   "Mechanical Parts/cable-chain-links/cable-chain-link-25_5x16x12_5mm.fcstd": {
+    "program": "0.14R3702 (Git)",
+    "objects": 45,
+    "scripts": 0,
+    "shapes": 36,
+    "solids": 38,
+    "seconds": 3.3
+   },
+   "Electronics Parts/Resistors/SFR25_10E.FCStd": {
+    "program": "0.16R6704 (Git)",
+    "objects": 7,
+    "scripts": 0,
+    "shapes": 7,
+    "solids": 20,
+    "seconds": 7.8
+   },
+   "Vehicles/ShopriderTraverso/shoprider_traverso.FCStd": {
+    "program": "1.1R44227 +647 (Git)",
+    "objects": 428,
+    "scripts": 0,
+    "shapes": 193,
+    "solids": 233,
+    "seconds": 39.0
+   },
+   "Electrical Parts/Motors/Stepper/NEMA/NEMA_17_with_connector.FCStd": {
+    "program": "0.18R4 (GitTag)",
+    "objects": 166,
+    "scripts": 4,
+    "shapes": 39,
+    "solids": 39,
+    "seconds": 12.5
+   },
+   "Electronics Parts/Transistors/TO-92.fcstd": {
+    "program": "0.16R6703 (Git)",
+    "objects": 11,
+    "scripts": 2,
+    "shapes": 8,
+    "solids": 14,
+    "seconds": 2.9
+   },
+   "Electrical Parts/Enclosures/RND_455_00135.fcstd": {
+    "program": "0.18R4 (GitTag)",
+    "objects": 103,
+    "scripts": 1,
+    "shapes": 35,
+    "solids": 37,
+    "seconds": 5.6
+   },
+   "Computing/SingleBoardComputers/Raspberry/Raspberry Pi 4B/Raspberry Pi 4B.FCStd": {
+    "program": "0.20R29410 (Git)",
+    "objects": 1,
+    "scripts": 0,
+    "shapes": 1,
+    "solids": 89,
+    "seconds": 30.5
+   },
+   "Robots/R4 Robot Control Board/R4 Robot Control Board.FCStd": {
+    "program": "1.1R44227 +647 (Git)",
+    "objects": 1495,
+    "scripts": 0,
+    "shapes": 154,
+    "solids": 154,
+    "seconds": 18.0
+   },
+   "Electronics Parts/Crystals/xtal-through-hole.fcstd": {
+    "program": "0.14R3702 (Git)",
+    "objects": 12,
+    "scripts": 1,
+    "shapes": 9,
+    "solids": 10,
+    "seconds": 3.1
+   },
+   "Medical Parts/Pressure Bag/PressureBag OpenLung.FCStd": {
+    "program": "0.18R4 (GitTag)",
+    "objects": 35,
+    "scripts": 0,
+    "shapes": 8,
+    "solids": 8,
+    "seconds": 70.1
+   },
+   "Electrical Parts/Push buttons/Green Push-button - 22 mm.FCStd": {
+    "program": "0.22R33894 (Git)",
+    "objects": 1,
+    "scripts": 0,
+    "shapes": 1,
+    "solids": 1,
+    "seconds": 5.2
+   },
+   "Architectural Parts/Lighting/FCBL_light_pendant_TM.FCStd": {
+    "program": "1.1R20260414 (Git shallow)",
+    "objects": 15,
+    "scripts": 1,
+    "shapes": 13,
+    "solids": 33,
+    "seconds": 2.7
+   },
+   "Computing/Webcam/Webcam support/soporte webcam.FCStd": {
+    "program": "0.18.4R",
+    "objects": 39,
+    "scripts": 1,
+    "shapes": 12,
+    "solids": 12,
+    "seconds": 44.3
+   },
+   "Electrical Parts/Relays/ripca-2136-200A-12v/relay-ripca-2136-200A-12v.FCStd": {
+    "program": "1.1R44227 +647 (Git)",
+    "objects": 16,
+    "scripts": 0,
+    "shapes": 7,
+    "solids": 60,
+    "seconds": 4.4
+   },
+   "Architectural Parts/Beams/Profile HEA.FCStd": {
+    "program": "0.21R33694 (Git)",
+    "objects": 11,
+    "scripts": 0,
+    "shapes": 2,
+    "solids": 2,
+    "seconds": 2.7
+   },
+   "Hydraulics/Pump/Vertical Pump/vertical Pump.FCStd": {
+    "program": "0.18R4 (GitTag)",
+    "objects": 125,
+    "scripts": 0,
+    "shapes": 13,
+    "solids": 0,
+    "seconds": 4.6
+   },
+   "Architectural Parts/Miscellaneous/FCBL_curtain.FCStd": {
+    "program": "1.1R20260414 (Git shallow)",
+    "objects": 5,
+    "scripts": 1,
+    "shapes": 3,
+    "solids": 0,
+    "seconds": 2.8
+   },
+   "Pipes and tubes/Water tank 500L.FCStd": {
+    "program": "0.17R8743 (Git)",
+    "objects": 21,
+    "scripts": 0,
+    "shapes": 10,
+    "solids": 10,
+    "seconds": 2.7
+   },
+   "Computing/Storage/HDD/2-5inch-Disk-Drive-7mm-SATA.fcstd": {
+    "program": "0.14R3702 (Git)",
+    "objects": 13,
+    "scripts": 0,
+    "shapes": 7,
+    "solids": 7,
+    "seconds": 3.0
+   },
+   "Architectural Parts/Solar/SolarTubes.FCStd": {
+    "program": "0.19R23578 (Git)",
+    "objects": 13,
+    "scripts": 8,
+    "shapes": 11,
+    "solids": 24,
+    "seconds": 2.7
+   },
+   "Generic objects/soft-drink-can.fcstd": {
+    "program": "0.15R4631 (Git)",
+    "objects": 23,
+    "scripts": 2,
+    "shapes": 13,
+    "solids": 13,
+    "seconds": 3.1
+   },
+   "DummiesAndSculptures/Mannequin_mp/Mannequin_mp-dummy-1850mm-standing-001.FCStd": {
+    "program": "0.21R33771 (Git)",
+    "objects": 296,
+    "scripts": 0,
+    "shapes": 133,
+    "solids": 104,
+    "seconds": 57.6
+   },
+   "Industrial Design/Coffee Tables/IKEA_Lack_900_550_450.FCStd": {
+    "program": "",
+    "objects": 8,
+    "scripts": 0,
+    "shapes": 8,
+    "solids": 9,
+    "seconds": 3.7
+   },
+   "Architectural Parts/Wikihouse/Mallet.FCStd": {
+    "program": "0.17R10402 (Git)",
+    "objects": 5,
+    "scripts": 5,
+    "shapes": 5,
+    "solids": 4,
+    "seconds": 3.0
+   },
+   "Robots/Quadruped robot/Spider robot/01 FCStd/quad_robot_tibia_left.FCStd": {
+    "program": "0.18R4 (GitTag)",
+    "objects": 16,
+    "scripts": 0,
+    "shapes": 0,
+    "solids": 0,
+    "seconds": 2.1
+   },
+   "Generic objects/raspberry-vesa-support.fcstd": {
+    "program": "0.16R4903 (Git)",
+    "objects": 27,
+    "scripts": 0,
+    "shapes": 19,
+    "solids": 19,
+    "seconds": 20.7
+   },
+   "Sensors/GNSS/piksi_rtk_v2_3_1/piksi_rtk_v2_3_1.FCStd": {
+    "program": "1.1R44227 +647 (Git)",
+    "objects": 28,
+    "scripts": 0,
+    "shapes": 19,
+    "solids": 128,
+    "seconds": 4.3
+   },
+   "Pipes and tubes/Water tank 500L flat.FCStd": {
+    "program": "0.17R8761 (Git)",
+    "objects": 18,
+    "scripts": 0,
+    "shapes": 7,
+    "solids": 7,
+    "seconds": 3.0
+   },
+   "Generic objects/Lac Cans/lac-can-600ml.fcstd": {
+    "program": "0.16R6710 (Git)",
+    "objects": 39,
+    "scripts": 7,
+    "shapes": 30,
+    "solids": 30,
+    "seconds": 4.5
+   },
+   "Industrial Design/Hinge/Rustic hinge/Hinge_200.FCStd": {
+    "program": "0.16R6707 (Git)",
+    "objects": 30,
+    "scripts": 7,
+    "shapes": 21,
+    "solids": 21,
+    "seconds": 3.0
+   },
+   "Electrical Parts/Servos/Futaba3003/Futaba3003-4-arms-horn.fcstd": {
+    "program": "0.14R3702 (Git)",
+    "objects": 35,
+    "scripts": 0,
+    "shapes": 21,
+    "solids": 21,
+    "seconds": 4.4
+   },
+   "Generic objects/oven-aluminum-plate.fcstd": {
+    "program": "0.15R4671 (Git)",
+    "objects": 13,
+    "scripts": 2,
+    "shapes": 11,
+    "solids": 2934,
+    "seconds": 6.2
+   },
+   "Generic objects/cup.FCStd": {
+    "program": "0.15R4671 (Git)",
+    "objects": 10,
+    "scripts": 1,
+    "shapes": 9,
+    "solids": 9,
+    "seconds": 8.8
+   },
+   "Sensors/IMU/sparkfun_lsm6dso/sparkfun_lsm6dso.FCStd": {
+    "program": "1.1R44227 +647 (Git)",
+    "objects": 23,
+    "scripts": 0,
+    "shapes": 14,
+    "solids": 61,
+    "seconds": 4.0
+   }
+  }
+ }
+}

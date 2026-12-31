@@ -263,16 +263,19 @@ class JoinedParts:
     def frequencies(self, k: int) -> tuple[np.ndarray, np.ndarray]:
         """(lower, upper) bounds of the ``k`` lowest natural frequencies (cycles per time) of the parts together,
         unreduced (module notes). ``upper`` are the frequencies of the small model; 0 stands for no lower bound, above
-        the cutoff."""
+        the cutoff. Both are moved outwards by what rounding K can change, ε ‖K‖ xᵀx / xᵀKx of the eigenvalue: 1e-6 for
+        a soft body of stiff cells, more than the bounds are apart if hardly anything was left out."""
         K, M = self.model.K.toarray(), self.model.M.toarray()
         R = np.asarray(sum(self.left_out(i) for i in range(len(self.parts))))
-        theta = sla.eigh(K, M, eigvals_only=True)[:k]
+        theta, x = sla.eigh(K, M, subset_by_index=[0, min(k, len(K)) - 1])
         floor = 1e-9 * abs(theta[-1])
         low = np.zeros(len(theta))
         for j, t in enumerate(theta):
             if floor < t < self.cutoff * (1.0 - 1e-9):
                 low[j] = sla.eigh(K, M + t / (1.0 - t / self.cutoff) * R, eigvals_only=True, subset_by_index=[j, j])[0]
-        a, b = (np.sqrt(np.maximum(v, 0.0)) / (2.0 * np.pi) for v in (low, theta))
+        round_ = np.finfo(float).eps * float(np.linalg.norm(K, 2)) * (x ** 2).sum(axis=0)       # xᵀMx = 1
+        a, b = (np.sqrt(np.maximum(v, 0.0)) / (2.0 * np.pi) for v in (np.where(low > 0, low - round_, 0.0),
+                                                                      theta + round_))
         return a, b
 
     def change_of_response(self, omega: Any, forces: Any, places: Any, moduli: Sequence[Any] | None = None,
@@ -345,27 +348,38 @@ def _matrix(s: StructuralModel) -> sp.csr_matrix:
 
 def synthesis(structures: Sequence[StructuralModel], links: Sequence[Link], modes: int | None = None,
               up_to: float | None = None, also: Mapping[int, Any] | None = None,
-              loads: Mapping[int, Any] | None = None, band: float | None = None, error: float = 1e-3) -> JoinedParts:
+              loads: Mapping[int, Any] | None = None, band: float | None = None, error: float = 1e-3,
+              of: Sequence[int] | None = None) -> JoinedParts:
     """Reduce every structure with the boundary that the ``links`` need and join them. ``also``: part → further degrees
     of freedom that stay as they are; ``loads``: part → forces (n, m) on its inside whose static answers are kept.
 
     ``modes`` or ``up_to`` as in :func:`reduce_part`, or ``band``, a circular frequency: as many modes as it takes to
     prove that every frequency of the whole below it is known within the part ``error``. A response at a resonance with
     the loss factor η is then wrong by about 2 ``error``/η. The usual rule, all modes up to twice the band, proves
-    nothing and can be wrong by several percent."""
+    nothing and can be wrong by several percent.
+
+    ``of``: for every part the number of its structure, if the same part stands in several places. It is then reduced
+    once, with the boundary that any of its places needs; ``links``, ``also`` and ``loads`` count the parts, and speak
+    of the unknowns that the part has in its own axes."""
+    which = list(range(len(structures))) if of is None else [int(k) for k in of]
     need: list[set[int]] = [set() for _ in structures]
     for q in links:
-        need[q.to].update(q.rows.tolist())
-        need[q.source].update(q.columns.tolist())
+        need[which[q.to]].update(q.rows.tolist())
+        need[which[q.source]].update(q.columns.tolist())
     for i, d in (also or {}).items():
-        need[i].update(np.atleast_1d(np.asarray(d, np.int64)).tolist())
+        need[which[i]].update(np.atleast_1d(np.asarray(d, np.int64)).tolist())
+    given: dict[int, list[np.ndarray]] = {}
+    for i, f in (loads or {}).items():
+        given.setdefault(which[i], []).append(np.asarray(f, float).reshape(structures[which[i]].ndof, -1))
 
     if sum(v is not None for v in (modes, up_to, band)) != 1:
         raise ValueError("one of modes, up_to and band")
-    inside = [_Inside(s, sorted(need[i]), None, (loads or {}).get(i)) for i, s in enumerate(structures)]
+    inside = {k: _Inside(structures[k], sorted(need[k]), None, np.hstack(given[k]) if k in given else None)
+              for k in dict.fromkeys(which)}
 
     def made(modes: int | None, up_to: float | None) -> JoinedParts:
-        return join_parts([p.keep(modes, up_to) for p in inside], links)
+        done = {k: p.keep(modes, up_to) for k, p in inside.items()}
+        return join_parts([done[k] for k in which], links)
     if band is None:
         return made(modes, up_to)
     reach = 1.5

@@ -1,0 +1,346 @@
+{
+ "what": "Benchmarks of the geometry programme: what is compared with what, where the numbers are, and how to get them again. No benchmark has measured data of a real part.",
+ "levels": "as in 17_VERIFICATION_VALIDATION.md",
+ "benchmarks": [
+  {
+   "id": "GB01",
+   "what": "14 parts with volume, area, centre, second moments, handles and inside in closed form",
+   "reference": "closed forms next to the drawing",
+   "level": 1,
+   "data": [],
+   "run": "python -m pytest tests/toporlogy/test_cad_geometry.py",
+   "test": "test_cad_geometry.py",
+   "note": "drawn in tests/toporlogy/_cad_samples.py"
+  },
+  {
+   "id": "GB02",
+   "what": "171 STEP files of the FreeCAD library by lot: read, examined, measured, meshed",
+   "reference": "text of the file without a kernel; volume of the mesh",
+   "level": 2,
+   "data": [
+    "docs/geometry_program/corpus.json"
+   ],
+   "run": "examples/geometry_program/foreign_parts.py LIBRARY OUT.json",
+   "test": "test_cad_files.py",
+   "note": "CC-BY 3.0, each part by its own author; none is copied"
+  },
+  {
+   "id": "GB03",
+   "what": "features on 100 of these parts, 40 of them judged by eye",
+   "reference": "judgement by eye, before the program's answer was shown",
+   "level": 2,
+   "data": [
+    "docs/geometry_program/foreign_features.json"
+   ],
+   "run": "examples/geometry_program/foreign_features.py LIBRARY CORPUS OUT PICTURES",
+   "test": "test_cad_features.py",
+   "note": "one judge"
+  },
+  {
+   "id": "GB04",
+   "what": "middle surfaces of 100 of these parts",
+   "reference": "volume that the walls explain; mesh of quadrilaterals",
+   "level": 2,
+   "data": [
+    "docs/geometry_program/foreign_sheets.json"
+   ],
+   "run": "examples/geometry_program/foreign_sheets.py LIBRARY CORPUS OUT.json",
+   "test": "test_cad_middle.py",
+   "note": ""
+  },
+  {
+   "id": "GB05",
+   "what": "27 of these parts that were no mesh, tried again with finer cells where it failed",
+   "reference": "areas and volumes of the kernel",
+   "level": 2,
+   "data": [
+    "docs/geometry_program/meshed_again.json"
+   ],
+   "run": "examples/geometry_program/foreign_meshes.py LIBRARY OUT.json",
+   "test": "test_finer_where_it_failed.py",
+   "note": ""
+  },
+  {
+   "id": "GB06",
+   "what": "sections of six shapes",
+   "reference": "sectionproperties 3.10.2",
+   "level": 2,
+   "data": [
+    "docs/olcumler/GP_G6_sections_elsewhere.json"
+   ],
+   "run": "examples/geometry_program/sections_elsewhere.py OUT.json",
+   "test": "test_cross_sections.py",
+   "note": ""
+  },
+  {
+   "id": "GB07",
+   "what": "how far walls do not bend at 22 corners and tees",
+   "reference": "plane elasticity on fine meshes",
+   "level": 3,
+   "data": [
+    "docs/olcumler/GP_G6b_joint_zones.json"
+   ],
+   "run": "examples/geometry_program/joint_zones.py OUT.json",
+   "test": "test_workflow_thin.py",
+   "note": ""
+  },
+  {
+   "id": "GB08",
+   "what": "40 + 58 + 20 parts of 14 families as beams and shells",
+   "reference": "solids on two meshes, tubes by harmonics",
+   "level": 3,
+   "data": [
+    "docs/olcumler/GP_G6d_training.json",
+    "docs/olcumler/GP_G6d_held_back.json",
+    "docs/olcumler/GP_G6d_unseen.json",
+    "docs/olcumler/GP_G6d_first_training.json",
+    "docs/olcumler/GP_G6d_first_held_back.json",
+    "docs/olcumler/GP_G6d_second_held_back.json",
+    "docs/olcumler/GP_G6d_second_unseen.json"
+   ],
+   "run": "examples/geometry_program/idealizations.py OUT.json SEED NUMBER",
+   "test": "test_workflow_idealize.py",
+   "note": "training, held back and unseen parts are kept apart; the first round is kept with its fault"
+  },
+  {
+   "id": "GB09",
+   "what": "eleven details of six parts, four goals each",
+   "reference": "the parts with their details on two fine meshes",
+   "level": 3,
+   "data": [
+    "docs/olcumler/GP_G5b_resolved.json"
+   ],
+   "run": "tests/toporlogy/_detail_cases.py OUT.json",
+   "test": "test_workflow_details.py",
+   "note": ""
+  },
+  {
+   "id": "GB10",
+   "what": "five finished densities as CAD solids, without and with a correction, and one of them again with the supports that it was made for",
+   "reference": "Netgen and NGSolve on the STEP files; the least compliance by a formula",
+   "level": 4,
+   "data": [
+    "docs/olcumler/GP_G10d_tasarimlar.json",
+    "docs/olcumler/GP_G10d_braket_mesnedi.json"
+   ],
+   "run": "tests/toporlogy/_rebuild_cases.py",
+   "test": "test_reshape.py",
+   "note": ""
+  },
+  {
+   "id": "GB11",
+   "what": "five parts of the least mass by their dimensions",
+   "reference": "Netgen and NGSolve on the STEP files; statics; a lottery",
+   "level": 4,
+   "data": [
+    "docs/olcumler/GP_G11c_parcalar.json",
+    "docs/olcumler/GP_G11c_parcalar_ikinci.json"
+   ],
+   "run": "tests/toporlogy/_part_problems.py",
+   "test": "test_part_study.py",
+   "note": ""
+  },
+  {
+   "id": "GB12",
+   "what": "one of these parts with tolerances: 96 parts drawn and calculated, and its standard sizes",
+   "reference": "the drawn parts themselves",
+   "level": 3,
+   "data": [
+    "docs/olcumler/GP_G12c_saglam.json"
+   ],
+   "run": "tests/toporlogy/_robust_part.py",
+   "test": "test_makeable.py",
+   "note": ""
+  },
+  {
+   "id": "GB13",
+   "what": "time and memory of 17 stages on 24 parts of the FreeCAD library, two states of this library, and of five densities on their way to CAD solids",
+   "reference": "the older state, on the same machine",
+   "level": 2,
+   "data": [
+    "docs/geometry_program/times_before.json",
+    "docs/geometry_program/times_after.json",
+    "docs/geometry_program/times_together.json",
+    "docs/geometry_program/same_answers.json",
+    "docs/geometry_program/times_rebuilding.json"
+   ],
+   "run": "examples/geometry_program/times_of_parts.py LIBRARY OUT.json",
+   "test": "test_faster_geometry.py",
+   "note": ""
+  },
+  {
+   "id": "GB14",
+   "what": "input files of CalculiX's own test suite, read, calculated and written",
+   "reference": "results that come with the files; CalculiX 2.21",
+   "level": 4,
+   "data": [],
+   "run": "python -m pytest tests/toporlogy/test_exchange_inp.py",
+   "test": "test_exchange_inp.py",
+   "note": "GPL files of the CalculiX distribution; none is copied"
+  },
+  {
+   "id": "GB15",
+   "what": "bulk data files of pyNastran's models, read and calculated",
+   "reference": "results of MSC and NX Nastran that come with them",
+   "level": 4,
+   "data": [],
+   "run": "TOPORLOGY_NASTRAN_MODELS=FOLDER python -m pytest tests/toporlogy/test_exchange_bdf.py",
+   "test": "test_exchange_bdf.py",
+   "note": "BSD; none is copied"
+  },
+  {
+   "id": "GB16",
+   "what": "28 more parts of the families of GB08 held at both ends (R1)",
+   "reference": "solids on two meshes, tubes by harmonics",
+   "level": 3,
+   "data": [
+    "docs/geometry_program/research_r1_both_ends.json",
+    "docs/geometry_program/research_r1_both_ends_others.json"
+   ],
+   "run": "examples/geometry_program/idealizations.py OUT.json 5 20 --both-ends (others: 1002 8)",
+   "test": "test_geometry_program.py",
+   "note": ""
+  },
+  {
+   "id": "GB17",
+   "what": "may a detail go: by its size and by an estimate (R3)",
+   "reference": "the models of GB09",
+   "level": 3,
+   "data": [
+    "docs/geometry_program/research_r3.json"
+   ],
+   "run": "examples/geometry_program/research/details_by_size.py OUT.json",
+   "test": "test_geometry_program.py",
+   "note": ""
+  },
+  {
+   "id": "GB18",
+   "what": "a hole of five radii that closes, two loads (R5)",
+   "reference": "the plate with and without the hole",
+   "level": 3,
+   "data": [
+    "docs/geometry_program/research_r5.json"
+   ],
+   "run": "examples/geometry_program/research/hole_that_closes.py OUT.json",
+   "test": "test_geometry_program.py",
+   "note": ""
+  },
+  {
+   "id": "GB19",
+   "what": "D1. Satellite equipment bracket: a FreeCAD document, its features, stress and stiffness, lighter, back to FreeCAD, CalculiX",
+   "reference": "CalculiX on a mesh of Netgen",
+   "level": 5,
+   "data": [
+    "docs/geometry_program/demos/d1_satellite_bracket.full.json",
+    "docs/geometry_program/demos/d1_satellite_bracket.reduced.json"
+   ],
+   "run": "examples/geometry_program/demos/d1_satellite_bracket.py [--reduced]",
+   "test": "test_geometry_demonstrators.py",
+   "note": ""
+  },
+  {
+   "id": "GB20",
+   "what": "D2. A composite half wing: skin and box from CAD, shells and a beam, plies, vibration, flutter, thinner plies, back to CAD",
+   "reference": "NGSolve in metal; PanelAero for the air; a beam by hand",
+   "level": 5,
+   "data": [
+    "docs/geometry_program/demos/d2_composite_wing.full.json",
+    "docs/geometry_program/demos/d2_composite_wing.reduced.json"
+   ],
+   "run": "examples/geometry_program/demos/d2_composite_wing.py [--reduced]",
+   "test": "test_geometry_demonstrators.py",
+   "note": ""
+  },
+  {
+   "id": "GB21",
+   "what": "D3. An angle on a base with two bolts: assembly from FreeCAD, contacts and bolts found, tightened, pulled, fatigue, CalculiX",
+   "reference": "CalculiX with its own contact; statics",
+   "level": 5,
+   "data": [
+    "docs/geometry_program/demos/d3_bolted_assembly.full.json",
+    "docs/geometry_program/demos/d3_bolted_assembly.reduced.json"
+   ],
+   "run": "examples/geometry_program/demos/d3_bolted_assembly.py [--reduced]",
+   "test": "test_geometry_demonstrators.py",
+   "note": ""
+  },
+  {
+   "id": "GB22",
+   "what": "D4. Stiffened panel between solid ends: middle surfaces, solid and shell in one model, buckling, imperfections, thicknesses",
+   "reference": "NGSolve, solid all through",
+   "level": 5,
+   "data": [
+    "docs/geometry_program/demos/d4_stiffened_panel.full.json",
+    "docs/geometry_program/demos/d4_stiffened_panel.reduced.json"
+   ],
+   "run": "examples/geometry_program/demos/d4_stiffened_panel.py [--reduced]",
+   "test": "test_geometry_demonstrators.py",
+   "note": ""
+  },
+  {
+   "id": "GB23",
+   "what": "D5. A sandwich panel that lets less sound through: layers found in CAD, sound, three thicknesses, back to FreeCAD, NGSolve",
+   "reference": "NGSolve, sound and panel",
+   "level": 5,
+   "data": [
+    "docs/geometry_program/demos/d5_quiet_sandwich.full.json",
+    "docs/geometry_program/demos/d5_quiet_sandwich.reduced.json"
+   ],
+   "run": "examples/geometry_program/demos/d5_quiet_sandwich.py [--reduced]",
+   "test": "test_geometry_demonstrators.py",
+   "note": ""
+  },
+  {
+   "id": "GB24",
+   "what": "D6. Rotor of a small turbopump: axis and sections from CAD, beams and solid, whirl, heat, critical speed",
+   "reference": "CalculiX for the whirl; statics and heat by hand",
+   "level": 5,
+   "data": [
+    "docs/geometry_program/demos/d6_shaft.full.json",
+    "docs/geometry_program/demos/d6_shaft.reduced.json"
+   ],
+   "run": "examples/geometry_program/demos/d6_shaft.py [--reduced]",
+   "test": "test_geometry_demonstrators.py",
+   "note": ""
+  },
+  {
+   "id": "GB25",
+   "what": "D7. Camera arm: from a block with three bolts and a bore to a CAD part that others calculate",
+   "reference": "Netgen and NGSolve; FreeCAD's measures",
+   "level": 5,
+   "data": [
+    "docs/geometry_program/demos/d7_topology.full.json",
+    "docs/geometry_program/demos/d7_topology.reduced.json"
+   ],
+   "run": "examples/geometry_program/demos/d7_topology.py [--reduced]",
+   "test": "test_geometry_demonstrators.py",
+   "note": ""
+  },
+  {
+   "id": "GB26",
+   "what": "D8. A spring clip that has to hold but not too hard: tolerances, large deflections, reliability, robust sizes, FreeCAD, NGSolve",
+   "reference": "NGSolve with large deflections",
+   "level": 5,
+   "data": [
+    "docs/geometry_program/demos/d8_robust_clip.full.json",
+    "docs/geometry_program/demos/d8_robust_clip.reduced.json"
+   ],
+   "run": "examples/geometry_program/demos/d8_robust_clip.py [--reduced]",
+   "test": "test_geometry_demonstrators.py",
+   "note": ""
+  },
+  {
+   "id": "GB27",
+   "what": "twenty frames of two or three members with thin walls: the error of beams from the errors of the members (R6)",
+   "reference": "solids throughout",
+   "level": 3,
+   "data": [
+    "docs/geometry_program/research_r6.json",
+    "docs/geometry_program/research_r6_second.json"
+   ],
+   "run": "examples/geometry_program/research/error_of_a_frame.py OUT.json 10 [10]",
+   "test": "test_geometry_program.py",
+   "note": ""
+  }
+ ]
+}

@@ -1,0 +1,129 @@
+.F......FF..                                                             [100%]
+=================================== FAILURES ===================================
+____________________ test_mt2_the_best_shape_for_a_parabola ____________________
+
+    def test_mt2_the_best_shape_for_a_parabola() -> None:
+        def g(X: np.ndarray) -> np.ndarray:
+            return np.asarray(0.5 * (X[:, 0] ** 2 + 100 * X[:, 1] ** 2))
+    
+        def dg(X: np.ndarray) -> np.ndarray:
+            return X * [1.0, 100.0]
+        m = rectangle(20, 20, 1.0, 1.0, "T3")
+        out = {}
+        for name, H in (("isotropic", np.eye(2)), ("followed", np.diag([1.0, 100.0]))):
+            q = follow_metric(m, metric_of(m, np.tile(H, (m.n_nodes, 1, 1)), 1500, growth=None))
+            out[name] = (q.n_nodes, errors(q, g(q.points), g, dg)[1])
+        n = [v[0] for v in out.values()]
+        gain = out["isotropic"][1] * n[0] / (out["followed"][1] * n[1])
+        print("nodes and L2 errors", out, "gain at the same number of nodes", gain, "theory", 101 / 20)
+>       assert gain == pytest.approx(101 / 20, rel=0.15) and all(abs(v / 1500 - 1.05) < 0.25 for v in n)
+E       assert (5.59362986334359 == 5.05 ± 0.7575
+E         
+E         comparison failed
+E         Obtained: 5.59362986334359
+E         Expected: 5.05 ± 0.7575 and False)
+E        +  where False = all(<generator object test_mt2_the_best_shape_for_a_parabola.<locals>.<genexpr> at 0x7f73d87f1620>)
+
+tests/toporlogy/test_metric_mesh.py:63: AssertionError
+----------------------------- Captured stdout call -----------------------------
+nodes and L2 errors {'isotropic': (1681, 0.0057530751137013), 'followed': (2033, 0.0008504262438379794)} gain at the same number of nodes 5.59362986334359 theory 5.05
+_______________________________ test_mt5_a_front _______________________________
+
+    @pytest.mark.slow
+    def test_mt5_a_front() -> None:
+        m = rectangle(12, 12, 1.0, 1.0, "T3")
+        bis = [(lv.mesh.n_nodes, errors(lv.mesh, lv.u, front, front_slope)[0]) for lv in solve_adaptive_poisson(
+            newest_vertex_labelling(m), front_source, 1.0, (front, front_slope), max_dofs=30_000, max_iterations=40).levels]
+        own = []
+        for n in (300, 1200, 4800):
+            lv = adapt_by_metric(lambda q: poisson(q, front_source, front), m, n, rounds=5, p=math.inf)[-1]
+            own.append((lv.mesh.n_nodes, errors(lv.mesh, lv.u, front, front_slope)[0]))
+        N, e = np.array(own).T
+        rate = np.log(e[:-1] / e[1:]) / np.log(N[1:] / N[:-1])
+        b = np.array(bis)
+        b = b[b[:, 0] > 400]
+        k, c = np.polyfit(np.log(b[:, 0]), np.log(b[:, 1]), 1)
+        gain = np.exp((np.log(e) - c) / k) / N
+        print("metric", own, "rates", rate.round(3), "; bisection", [(int(n), f"{v:.3g}") for n, v in b[::3]], "rate", round(-k, 3), "; nodes of bisection over those of the metric", gain.round(1))
+>       assert np.abs(rate - 0.5).max() < 0.08 and gain.min() >= 3
+E       AssertionError: assert (np.float64(0.10587823195584689) < 0.08)
+E        +  where np.float64(0.10587823195584689) = <built-in method max of numpy.ndarray object at 0x7f73d87c5290>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f73d87c5290> = array([0.10587823, 0.01840876]).max
+E        +      where array([0.10587823, 0.01840876]) = <ufunc 'absolute'>((array([0.60587823, 0.51840876]) - 0.5))
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_metric_mesh.py:181: AssertionError
+----------------------------- Captured stdout call -----------------------------
+metric [(346, 0.9353208338432349), (1347, 0.41050253148161003), (5230, 0.20319057835274681)] rates [0.606 0.518] ; bisection [(464, '2.33'), (1041, '1.35'), (2794, '0.749'), (7744, '0.439'), (20941, '0.264')] rate 0.547 ; nodes of bisection over those of the metric [5.8 6.7 6.2]
+______________________________ test_mt6_a_corner _______________________________
+
+    @pytest.mark.slow
+    def test_mt6_a_corner() -> None:
+        m = mesh_outline(Outline(polygon([(-1, -1), (0, -1), (0, 0), (1, 0), (1, 1), (-1, 1)])), 0.25, "T3")
+        bis = [(lv.mesh.n_nodes, errors(lv.mesh, lv.u, corner, corner_slope)[0]) for lv in solve_adaptive_poisson(
+            newest_vertex_labelling(m), 0.0, 1.0, (corner, corner_slope), max_dofs=9000, max_iterations=40).levels]
+        own = []
+        for n in (200, 800, 3200):
+            lv = adapt_by_metric(lambda q: poisson(q, 0.0, corner), m, n, rounds=8, p=math.inf, smallest=1e-7)[-1]
+            own.append((lv.mesh.n_nodes, errors(lv.mesh, lv.u, corner, corner_slope)[0]))
+        N, e = np.array(own).T
+        rate = np.log(e[:-1] / e[1:]) / np.log(N[1:] / N[:-1])
+        b = np.array(bis)[4:]
+        k, c = np.polyfit(np.log(b[:, 0]), np.log(b[:, 1]), 1)
+        gain = np.exp((np.log(e) - c) / k) / N
+        print("metric", own, "rates", rate.round(3), "; bisection rate", round(-k, 3), "; nodes of bisection over those of the metric", gain.round(2))
+>       assert np.abs(rate - 0.5).max() < 0.1 and gain.min() >= 0.4
+E       AssertionError: assert (np.float64(0.11517853384302001) < 0.1)
+E        +  where np.float64(0.11517853384302001) = <built-in method max of numpy.ndarray object at 0x7f73d87c76f0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f73d87c76f0> = array([0.11517853, 0.05629658]).max
+E        +      where array([0.11517853, 0.05629658]) = <ufunc 'absolute'>((array([0.61517853, 0.55629658]) - 0.5))
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_metric_mesh.py:210: AssertionError
+----------------------------- Captured stdout call -----------------------------
+metric [(257, 0.06258202367218119), (964, 0.02774908028194203), (3775, 0.012985353359177899)] rates [0.615 0.556] ; bisection rate 0.54 ; nodes of bisection over those of the metric [0.97 1.17 1.22]
+==================================== PASSES ====================================
+_______________________ test_mt3_mt4_a_unit_mesh[tilted] _______________________
+----------------------------- Captured stdout call -----------------------------
+tilted 353 nodes; share of good edges 0.912 quantiles [0.28 0.62 1.06 1.34 1.63] quality 0.389 0.906
+________________________ test_mt3_mt4_a_unit_mesh[wall] ________________________
+----------------------------- Captured stdout call -----------------------------
+wall 318 nodes; share of good edges 0.959 quantiles [0.49 0.72 0.97 1.17 1.32] quality 0.665 0.943
+_____________________ test_mt3_mt4_a_unit_mesh[two walls] ______________________
+----------------------------- Captured stdout call -----------------------------
+two walls 429 nodes; share of good edges 0.969 quantiles [0.53 0.78 0.97 1.13 1.32] quality 0.458 0.958
+________________________ test_mt3_mt4_a_unit_mesh[ring] ________________________
+----------------------------- Captured stdout call -----------------------------
+ring 334 nodes; share of good edges 0.964 quantiles [0.16 0.74 0.99 1.16 1.41] quality 0.271 0.921
+_______________________ test_mt3_mt4_a_unit_mesh[corner] _______________________
+----------------------------- Captured stdout call -----------------------------
+corner 520 nodes; share of good edges 0.959 quantiles [0.54 0.73 0.98 1.19 1.31] quality 0.659 0.935
+_______________________________ test_mt7_a_goal ________________________________
+----------------------------- Captured stdout call -----------------------------
+errors of the mean {'field': ['1.2e-02', '1.1e-02', '9.4e-03', '6.0e-03', '4.3e-03', '2.2e-03', '1.1e-03'], 'goal': ['4.5e-02', '2.3e-04', '2.0e-03', '6.0e-04', '5.8e-04', '3.7e-04', '2.1e-04']} field over goal 5.5
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      NOT VERIFIED  no test of this backend was selected
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_metric_mesh.py::test_mt1_second_derivatives
+PASSED tests/toporlogy/test_metric_mesh.py::test_mt3_mt4_a_unit_mesh[tilted]
+PASSED tests/toporlogy/test_metric_mesh.py::test_mt3_mt4_a_unit_mesh[wall]
+PASSED tests/toporlogy/test_metric_mesh.py::test_mt3_mt4_a_unit_mesh[two walls]
+PASSED tests/toporlogy/test_metric_mesh.py::test_mt3_mt4_a_unit_mesh[ring]
+PASSED tests/toporlogy/test_metric_mesh.py::test_mt3_mt4_a_unit_mesh[corner]
+PASSED tests/toporlogy/test_metric_mesh.py::test_mt4_a_curved_side
+PASSED tests/toporlogy/test_metric_mesh.py::test_mt7_a_goal
+PASSED tests/toporlogy/test_metric_mesh.py::test_mt_refused
+FAILED tests/toporlogy/test_metric_mesh.py::test_mt2_the_best_shape_for_a_parabola
+FAILED tests/toporlogy/test_metric_mesh.py::test_mt5_a_front - AssertionError...
+FAILED tests/toporlogy/test_metric_mesh.py::test_mt6_a_corner - AssertionErro...
+3 failed, 9 passed in 157.51s (0:02:37)

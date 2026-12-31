@@ -24,7 +24,7 @@ place, instead of a number that means nothing.
 """
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -41,7 +41,8 @@ from toporlogy.fem.mesh.reference import get
 from toporlogy.references import cite
 
 __all__ = ["Adapted", "AdaptStep", "ErrorEstimate", "RecoveredStress", "adapt", "estimate_error", "goal_error",
-           "cell_size", "local_spread", "recover_stress", "refined_sizes", "smooth_field", "von_mises_of"]
+           "cell_size", "local_spread", "recover_stress", "recover_stresses", "refined_sizes", "smooth_field",
+           "von_mises_of"]
 
 # degree of the rule whose points are the good ones for the stresses of an element
 _SAMPLES = {"T3": 1, "T6": 2, "T7": 2, "Q4": 1, "Q9": 3, "T4": 1, "T10": 2, "T11": 2, "H8": 1}
@@ -129,6 +130,19 @@ def recover_stress(solution: ModelSolution, case: str | None = None) -> Recovere
     if m.dim == 2 and m.plane == "strain":
         across, v = v[..., 2], v[..., [0, 1, 3]]
     return RecoveredStress(m.mesh, v, m.plane, nu, across)
+
+
+def recover_stresses(solution: ModelSolution, cases: Sequence[str] | None = None) -> dict[str, RecoveredStress]:
+    """The smooth stresses of several load cases, all of them if nothing is given. The polynomials of a patch are fitted
+    for all cases at once, so that ten cases take little longer than one."""
+    m = solution.model
+    names = list(solution.names if cases is None else cases)
+    if m.problem.thin is not None or m.dim == 2 or len(names) < 2:
+        return {c: recover_stress(solution, c) for c in names}
+    s = np.concatenate([solution.full_stress(c, _SAMPLES[m.mesh.element]) for c in names], axis=2)
+    v, k = _recover(m.mesh, s, m.material_of), s.shape[2] // len(names)
+    nu = np.array([a.nu for a in m.materials])[m.material_of]
+    return {c: RecoveredStress(m.mesh, v[..., i * k:(i + 1) * k], m.plane, nu) for i, c in enumerate(names)}
 
 
 def _beside_thin(solution: ModelSolution, case: str | None) -> np.ndarray:

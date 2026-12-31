@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.cad_suggestions_fastener",
+ "summary": "Thread that a hole of this diameter fits, and how: a clearance hole when it goes through, else the core hole of a coarse thread, whose diameter is the nominal one less the pitch.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.cad.suggestions.fastener"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-ISO-273",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "diameters of clearance holes, from memory; reading: not read"
+  }
+ ]
+}

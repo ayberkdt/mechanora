@@ -1,0 +1,123 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/venvfull/bin/python
+hypothesis profile 'default'
+toporlogy git 8fd68f50f09d4e6528578cd1195c44ddcc90b662 | python 3.13.18 | numpy 2.5.3 | scipy 1.17.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh 5.0.0, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve 6.2.2608, PanelAero -, ykn 0.0.1.dev0, cadquery-ocp-novtk 8.0.1.2.0 | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: ykn-0.0.1.dev0, platformdirs-4.16.0, timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 18 items / 1 deselected / 17 selected
+
+tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[A] PS1 A mass 5.777999600517201e-05 from 9.554143352576098e-05 {'at': 42.67025567578222, 'bore': 7.0, 'hole': 4.0, 'length': 110.0, 'thickness': 5.477587348916384, 'width': 37.934773323939496} {'stress': 0.9458128922962424} all rounds are done 10 rounds
+PS2 A {'mass': 5.7779917234494755e-05, 'stress': 1.253223413144556, 'unknowns': 19362}
+FAILED
+tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[B] PS1 B mass 4.701546437786698e-05 from 0.00011043435445445507 {'base': 3.0, 'corner': 1.0, 'reach': 10.0, 'rib': 2.0, 'wall': 3.0} {'frequency': 0.4139788896230363, 'stress': 0.17138676416928883} all rounds are done 10 rounds
+PS2 B {'frequency': 0.4159824328063311, 'mass': 4.701524470882639e-05, 'stress': 0.17134137464285817, 'unknowns': 152007}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[C] PS1 C mass 0.000611137861338095 from 0.0010550400000000004 {'depth': 28.45985949326305, 'flange': 2.437941353742332, 'height': 300.0, 'web': 2.162374486182418, 'width': 42.763361156500316} {'buckling': 0.9994082862668638, 'stress': 1.0003453499496704} the mass does not change any more 10 rounds
+PS2 C {'buckling': 0.9999542777850894, 'mass': 0.0006111378613388732, 'stress': 1.0010900744892723, 'unknowns': 51036}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[D] PS1 D mass 0.00036729747468149684 from 0.0008757425064200703 {'corner': 3.96928107548098, 'large': 30.0, 'shoulder': 43.745077735729446, 'small': 18.82020478825187} {'stress': 0.9803257079102584} all rounds are done 10 rounds
+PS2 D {'mass': 0.00036730884244095483, 'stress': 1.1899634927987002, 'unknowns': 35379}
+FAILED
+tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[E] PS1 E mass 5.27744792247187e-05 from 5.889999999999997e-05 {'cover': 1.9228732628005496, 'length': 100.0, 'overlap': 44.70453944577892, 'thick': 7.2738104695223855} {'compliance': 0.280235271436692, 'stress': 0.9576979440675569} all rounds are done 10 rounds
+PS2 E {'compliance': 0.2807816264609887, 'mass': 5.277447922472093e-05, 'stress': 1.2560683751696018, 'unknowns': 17388}
+FAILED
+tests/toporlogy/test_part_study.py::test_ps3_lighter_than_the_start_and_a_lottery[A] PS3 A 5.777999600517201e-05 {'lightest': 7.561855193516849e-05, 'tried': 40, 'values': {'at': 36.762713617737205, 'hole': 5.42779607068398, 'thickness': 6.491143021094712, 'width': 42.02645332331861}}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps3_lighter_than_the_start_and_a_lottery[B] PASSED
+tests/toporlogy/test_part_study.py::test_ps3_lighter_than_the_start_and_a_lottery[C] PS3 C 0.000611137861338095 {'lightest': 0.0008984049093127628, 'tried': 40, 'values': {'depth': 25.760905646992654, 'flange': 2.3715214108907157, 'web': 5.590352643944229, 'width': 55.658578071853064}}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps3_lighter_than_the_start_and_a_lottery[D] PASSED
+tests/toporlogy/test_part_study.py::test_ps3_lighter_than_the_start_and_a_lottery[E] PASSED
+tests/toporlogy/test_part_study.py::test_ps4_the_column_against_statics PS4 mass over the bound 1.0164005478729818 Euler 3.0508742264189412 solid 3.001776192196724 {'depth': 28.45985949326305, 'flange': 2.437941353742332, 'height': 300.0, 'web': 2.162374486182418, 'width': 42.763361156500316}
+PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[A] PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[B] PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[C] PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[D] PASSED
+tests/toporlogy/test_part_study.py::test_ps5_the_history_tells_it_again[E] PASSED
+tests/toporlogy/test_part_study.py::test_ps_limits_are_checked PASSED
+
+=================================== FAILURES ===================================
+____________________ test_ps1_ps2_limits_by_two_programs[A] ____________________
+
+name = 'A'
+
+    @pytest.mark.parametrize("name", PROBLEMS)
+    def test_ps1_ps2_limits_by_two_programs(name: str) -> None:
+        s = stored(name)
+        print("PS1", name, "mass", s["mass"], "from", s["start"]["mass"], s["values"], s["used"], s["why"], s["rounds"], "rounds")
+        print("PS2", name, s["others"])
+        assert all(v <= 1.001 for v in s["used"].values())
+>       assert set(s["used"]) == set(PROBLEMS[name].limits) and all(s["others"][k] <= 1.02 for k in s["used"])
+E       AssertionError: assert ({'stress'} == {'stress'}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           {
+E               'stress',
+E           } and False)
+E        +  where False = all(<generator object test_ps1_ps2_limits_by_two_programs.<locals>.<genexpr> at 0x7fa35658f850>)
+
+tests/toporlogy/test_part_study.py:27: AssertionError
+____________________ test_ps1_ps2_limits_by_two_programs[D] ____________________
+
+name = 'D'
+
+    @pytest.mark.parametrize("name", PROBLEMS)
+    def test_ps1_ps2_limits_by_two_programs(name: str) -> None:
+        s = stored(name)
+        print("PS1", name, "mass", s["mass"], "from", s["start"]["mass"], s["values"], s["used"], s["why"], s["rounds"], "rounds")
+        print("PS2", name, s["others"])
+        assert all(v <= 1.001 for v in s["used"].values())
+>       assert set(s["used"]) == set(PROBLEMS[name].limits) and all(s["others"][k] <= 1.02 for k in s["used"])
+E       AssertionError: assert ({'stress'} == {'stress'}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           {
+E               'stress',
+E           } and False)
+E        +  where False = all(<generator object test_ps1_ps2_limits_by_two_programs.<locals>.<genexpr> at 0x7fa35658fd30>)
+
+tests/toporlogy/test_part_study.py:27: AssertionError
+____________________ test_ps1_ps2_limits_by_two_programs[E] ____________________
+
+name = 'E'
+
+    @pytest.mark.parametrize("name", PROBLEMS)
+    def test_ps1_ps2_limits_by_two_programs(name: str) -> None:
+        s = stored(name)
+        print("PS1", name, "mass", s["mass"], "from", s["start"]["mass"], s["values"], s["used"], s["why"], s["rounds"], "rounds")
+        print("PS2", name, s["others"])
+        assert all(v <= 1.001 for v in s["used"].values())
+>       assert set(s["used"]) == set(PROBLEMS[name].limits) and all(s["others"][k] <= 1.02 for k in s["used"])
+E       AssertionError: assert ({'compliance', 'stress'} == {'compliance', 'stress'}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           {
+E               'compliance',
+E               'stress',
+E           } and False)
+E        +  where False = all(<generator object test_ps1_ps2_limits_by_two_programs.<locals>.<genexpr> at 0x7fa35658fb90>)
+
+tests/toporlogy/test_part_study.py:27: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+panelaero NOT VERIFIED  no test of this backend was selected
+cad      VERIFIED      5 passed
+freecad  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[A]
+FAILED tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[D]
+FAILED tests/toporlogy/test_part_study.py::test_ps1_ps2_limits_by_two_programs[E]
+================== 3 failed, 14 passed, 1 deselected in 3.06s ==================

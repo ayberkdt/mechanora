@@ -1,5 +1,5 @@
 """The table "From requirements to a checked part" of README.md: every line of YAML in it builds as written ("…" stands
-for the keys added here), and the two commands run. The example of a load history runs as it stands."""
+for the keys added here), and the two commands run. The examples of a load history and of a CAD file run as they stand."""
 from __future__ import annotations
 
 import re
@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 import yaml
 
+from _cad_samples import box, cad_test, cut, rod
 from toporlogy.configuration.build import build_setup
 from toporlogy.core.material_data import ENGINEERING_MATERIALS
 from toporlogy.core.viscoplastic import PhysicalJ2
@@ -122,3 +123,25 @@ def test_the_example_of_a_load_history_runs_as_it_stands() -> None:
     work, tip = given["gradients"]
     assert len(given["values"]) == 2 and work.scale.shape == (mesh.n_cells,) and len(tip.loads) == 3
     assert set(work.parameters) >= {"K", "G", "yield_stress"} and np.abs(work.scale).max() > 0.0
+
+
+@cad_test
+def test_the_example_of_a_cad_file(tmp_path, monkeypatch, capsys) -> None:
+    """A slender bar with a slot along its side and a hole near its tip, as ``bracket.step``."""
+    from toporlogy.cad.files import write_cad
+    from toporlogy.cad.kernel import occ
+    from toporlogy.cad.model import cad_part
+    K = occ()
+    shape = cut(K, box(K, 200.0, 12.0, 20.0, (0.0, -6.0, -10.0)), rod(K, 2.0, 30.0, (180.0, 0.0, -15.0)))
+    write_cad(cad_part(shape, "bracket"), tmp_path / "bracket.step")
+    text = README.split("## From a CAD file and back", 1)[1].split("```python", 1)[1].split("```", 1)[0]
+    monkeypatch.chdir(tmp_path)
+    found: dict[str, Any] = {}
+    exec(compile(text, "README.md", "exec"), found)
+    said = capsys.readouterr().out
+    c = found["c"]
+    print(said, c.kind, c.answer.values, c.answer.within)
+    assert "through hole" in said and c.kind == "beam"
+    up = 90.0 ** 2 * 200.0 ** 3 / (3.0 * 210e3 * 12.0 * 20.0 ** 3 / 12.0)                          # F·u of the bar without its hole
+    lo, hi = c.answer.within["up"]
+    assert abs(c.answer.values["up"] / up - 1) < 0.03 and lo < hi
