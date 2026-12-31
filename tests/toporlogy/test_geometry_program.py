@@ -327,7 +327,7 @@ def test_gp0_8_every_benchmark_has_its_numbers_and_every_file_a_benchmark() -> N
     lost += [f"{v['id']}: {w}" for v in reg for w in v["run"].split() if w.endswith(".py") and not (REPO / w).is_file()]
     assert not lost, lost
     own = {"audit.json", "tasks.json", "dependency_graph.json", "validation_matrix.json", "research_registry.json", "benchmark_registry.json"}
-    here = {str(p.relative_to(REPO)) for p in [*DOCS.glob("*.json"), *(DOCS / "demos").glob("*.json"), *(REPO / "docs" / "olcumler").glob("GP_*.json")] if p.name not in own}
+    here = {p.relative_to(REPO).as_posix() for p in [*DOCS.glob("*.json"), *(DOCS / "demos").glob("*.json"), *(REPO / "docs" / "olcumler").glob("GP_*.json")] if p.name not in own}
     assert here <= data, sorted(here - data)
 
 

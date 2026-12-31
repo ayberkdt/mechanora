@@ -4,7 +4,7 @@ Records: [GP_G2_files](../foundations/prereg/GP_G2_files.md). Code: `cad.files`,
 
 ## Before and now
 
-The first line was measured at `742cc92a`, before this programme ([audit](02_CAPABILITY_AUDIT.md)).
+The first line was measured at `742cc921`, before this programme ([audit](02_CAPABILITY_AUDIT.md)).
 
 | | STEP | IGES | BREP | STL | OBJ | PLY | 3MF | FCStd |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|

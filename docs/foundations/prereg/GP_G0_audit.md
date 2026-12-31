@@ -1,6 +1,6 @@
 # GP_G0: audit of geometry, CAD, meshes and exchange, and the decisions before anything is built
 
-Geometry programme, tasks G0.1 and G0.2. Branch `geometry/program`, audited commit `742cc92a`.
+Geometry programme, tasks G0.1 and G0.2. Branch `geometry/program`, audited commit `742cc921`.
 
 ## Need
 

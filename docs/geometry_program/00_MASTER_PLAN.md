@@ -2,7 +2,7 @@
 
 Written from `tasks.json` by `python tests/toporlogy/test_geometry_program.py --write`; the programme itself is [PROGRAM.md](PROGRAM.md). A test holds the names of code, tests, claims and records to what exists. The documents that gate G0 asks for are [01](01_ARCHITECTURE.md) (architecture), [02](02_CAPABILITY_AUDIT.md) (capabilities and debt), [04](04_CAD_INTEROPERABILITY.md) (exchange) and this page (plan).
 
-Audited commit `742cc92a`, 29 December 2026.
+Audited commit `742cc921`, 29 December 2026.
 
 | | |
 |:---|:---|

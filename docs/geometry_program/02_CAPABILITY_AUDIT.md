@@ -2,7 +2,7 @@
 
 Written from `audit.json` and `tasks.json` by `python tests/toporlogy/test_geometry_program.py --write`.
 
-## What there was at `742cc92a`
+## What there was at `742cc921`
 
 Read in the code and tried on files. The class says how much of the item is there and proven, not how good it is.
 
