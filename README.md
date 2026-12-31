@@ -65,7 +65,7 @@ is built by [`test_readme_workflow.py`](tests/toporlogy/test_readme_workflow.py)
   faults; holes, ribs, fillets and thin walls found again; solids, shells and beams from one drawing with an estimate of
   what the simpler model costs; assemblies with contacts and bolts; input files of Abaqus, CalculiX and Nastran; a finished
   density back to a CAD solid; dimensions, tolerances and digests of a drawing ([below](#from-a-cad-file-and-back));
-- **frames:** bars and beams with shear, oblique sections and pinned ends (`fem.frame`);
+- **frames:** bars and beams with shear, oblique sections, warping and pinned ends (`fem.frame`);
 - **heat and flow:** steady conduction with convection and radiation from surfaces that follow the design, transient
   heat, laminar flow, conjugate heat transfer, and thermoelasticity with the temperature of the design;
 - **design:** a differentiable design chain with density, phase and fibre-angle blocks; four optimisers (OC, MMA,
@@ -359,7 +359,7 @@ random dimensions, and every result knows the drawing it came from.
 | 171 CAD files of others | their own text, read without a kernel | 169 arrive completely; 145 are sound, 118 became a mesh at once and 138 with smaller cells where it failed | [`04`](docs/geometry_program/04_CAD_INTEROPERABILITY.md), [`09`](docs/geometry_program/09_ADVANCED_MESHING.md) |
 | Faces of a FreeCAD drawing after 800 changes | the roles known by construction | 95.6 % found again, no wrong one | [`05`](docs/geometry_program/05_FREECAD_INTEGRATION.md) |
 | 2742 planted holes, ribs, fillets, pockets | the drawing | all found, none invented | [`06`](docs/geometry_program/06_FEATURE_RECOGNITION.md) |
-| Beams and shells instead of solids, 385 answers of 28 held-back parts | fine solids | 94 to 100 % inside the range that is given with the answer | [`08`](docs/geometry_program/08_STRUCTURAL_IDEALIZATION.md) |
+| Beams and shells instead of solids, 392 answers of 28 held-back parts | fine solids | 91 to 97 % inside the range that is given with the answer; within 5 % a simple model for every part | [`08`](docs/geometry_program/08_STRUCTURAL_IDEALIZATION.md) |
 | Input files of CalculiX and Nastran | CalculiX 2.21; results of MSC and NX Nastran | 59 steps to 2.2e-3 or better, most to seven digits; sums of supports to 1.3e-7 | [`11`](docs/geometry_program/11_CAE_INTEROPERABILITY.md) |
 | Five parts made lighter by their dimensions | Netgen and NGSolve on the final STEP file | every limit kept (at most 1.006 of it) | [`13`](docs/geometry_program/13_PARAMETRIC_DESIGN.md) |
 | Finished densities of five designs as CAD solids | Netgen and NGSolve on the STEP files | the same compliances within 0.6 %; at equal volume 4 % stiffer to 3 % softer than the density, and 9 to 20 % stiffer again after the correction | [`12`](docs/geometry_program/12_CAD_RECONSTRUCTION.md) |
