@@ -114,5 +114,13 @@ HN1, HN2, HN3, HN5 and HN7 compare with the old start and now ask for it by name
 
 Since [SE10](SE10_release.md) the start `"tangent"` meets the end of the unloading step of HN7 without any iteration, so its negative control starts from `"boundary"`: rejected without the search, 6 iterations with it. HN12 counts one evaluation more in a first step.
 
+## Addition of 31 December 2026: a secant that fails is not tried again in every step
+
+A wall that turns is stretched by its secant. With the transverse shear of the solid shell taken at the height of the point (FD_C04) the iteration from
+there no longer came back in 25 rounds for the metal gutter of SH1, turned by 2° in a step, and `"auto"` found the state from the tangent in three, after 25 lost
+ones, in each of 50 steps: 278 s where it had been 70 s. `"auto"` now begins with the tangent after a secant has failed, until the tangent fails in its turn; the state
+of a restart knows of it. SH1 takes a quarter of the time that it took before the change of the element, and where no secant fails every iterate is what it was
+(`test_sh1b_after_a_lost_secant_the_steps_begin_with_the_tangent`).
+
 **What stays open:** a body that can still move is solved without a word when its load is balanced (HN14); the smallest pivot is in the
 factorisation report, but no limit is set on it. Splitting a strain increment waits for WP15-T2.

@@ -25,7 +25,9 @@ behind the complete failure of a part all forces can be a millionth of the terms
 iteration makes the residual smaller (``docs/foundations/prereg/SE8_rounding_level.md``). ``step(start=...)`` chooses
 the first iterate (``docs/foundations/prereg/SE3_history_newton.md``):
 
-* ``"auto"`` (default): secant, and tangent when there is no secant or when the iteration from there fails;
+* ``"auto"`` (default): secant, and tangent when there is no secant or when the iteration from there fails. After such
+  a failure the steps begin with the tangent, until that fails: the secant of a thin part that turns stretches it, and
+  the iteration would be lost in every step;
 * ``"secant"``: the last accepted increment, scaled to the new one; refused (→ tangent) without a previous step, when
   the load turns by more than about 18° or changes its size by more than a factor 5;
 * ``"tangent"``: K_ff Δu_f = −(R_f + K_fp Δu_p) with the tangent at the last state, one more factorisation. A body on
@@ -225,7 +227,7 @@ class FollowedPath:
 @dataclass
 class _Increment:
     """The last accepted step: its end displacement and load, their increments, the time step and the largest internal
-    force at its end."""
+    force at its end. ``stuck``: the last iteration from a secant did not converge."""
 
     u: np.ndarray
     f: np.ndarray
@@ -234,6 +236,7 @@ class _Increment:
     dt: float
     fmax: float
     given: np.ndarray                                                                 # change of what was prescribed
+    stuck: bool = False
 
 
 class _Free:
@@ -416,6 +419,7 @@ class Trial:
     outside: tuple[Excess, ...]
     rounds: int
     given: np.ndarray | None                                                 # numbers of prescribed displacements
+    stuck: bool = False
 
 
 class _OwnVolumes(_StepProblem):
@@ -1408,8 +1412,9 @@ class HistoryProblem:
         rec: StepRecord | None = None
         reason = "no start"
         own = self.measure == "finite" and self.soft is not None and self.thin is None and free_strain is None
-        ways = [("tangent", True)] * own + [("secant", False), ("tangent", False)] if start == "auto" else \
-            [(start, False)]
+        stuck = self._last is not None and bool(self._last.stuck)
+        usual = [("tangent", False), ("secant", False)] if stuck else [("secant", False), ("tangent", False)]
+        ways = [("tangent", True)] * own + usual if start == "auto" else [(start, False)]
         ways = [("near", False)] * (near is not None) + ways
         for kind, by_volumes in ways:
             rounds = 0
@@ -1429,7 +1434,9 @@ class HistoryProblem:
             out = newton(prob, x0, 1.0, settings, step.t_next)
             rec = out.record
             if out.converged and (max_iter > 0 or rec.iterations == 0):
+                stuck = stuck and kind != "secant"
                 break
+            stuck = stuck or kind == "secant"
             rmax = rec.residuals[-1] * prob.scale if rec.residuals else math.nan
             reason = (f"no convergence in {max_iter} Newton iterations (residual {rmax:.3e})"
                       if rec.code in ("max_iterations", "converged") else rec.reason)
@@ -1447,18 +1454,18 @@ class HistoryProblem:
                 str(x) for x in outside if policy[x.of] == "stop"), rec, cost)
         negative = self._negative(prob.assemble(out.lin), on, cost) if stability else None
         return Trial(step, u, on, prob, out.lin.aux, en, kind, rec, cost, negative, outside, rounds,
-                     None if conditions is not None else pd)
+                     None if conditions is not None else pd, stuck)
 
     def accept(self, t: Trial) -> StepResult:
         """Take a step that was tried from the present state."""
         done = self._accept(t.step, t.aux, t.on, t.energy, t.kind, t.record, t.prob.scale, t.cost, t.negative,
-                            t.outside)
+                            t.outside, t.stuck)
         done.iterations += t.rounds
         return done if t.given is None else replace(done, reactions=done.reactions[t.given].copy())
 
     def _accept(self, step: TimeStep, aux: tuple[Any, ...], on: _Free | _Through, energy: bool, kind: str,
-                rec: StepRecord, scale: float, cost: StepCost, negative: int | None, outside: tuple[Excess, ...]
-                ) -> StepResult:
+                rec: StepRecord, scale: float, cost: StepCost, negative: int | None, outside: tuple[Excess, ...],
+                stuck: bool = False) -> StepResult:
         """Commit a state that is in equilibrium: the material, the displacements, the time, the last increment."""
         u, r, fint, res, _, f, beside = aux
         self.store.set_trial(r.trial_state)
@@ -1470,7 +1477,7 @@ class HistoryProblem:
         old = self._last
         f_old = old.f if old is not None else np.zeros(self.n_total)
         self._last = _Increment(u, f.copy(), u - self.u, f - f_old, step.dt, float(np.abs(fint).max()),
-                                on.given(self.u))
+                                on.given(self.u), stuck)
         self.u = u.copy()
         self.times.append(step.t_next)
         self.cost.add(cost)
