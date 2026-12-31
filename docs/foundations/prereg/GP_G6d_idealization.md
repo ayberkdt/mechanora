@@ -93,3 +93,15 @@ By parts, for three loads and two frequencies: within 5 % a simple model was cho
 **What it is worth**: a beam is taken for closed or stout sections, a shell for open and thin ones, and the doubt is right in 19 of 20 answers of parts of this kind. It is careful: of the answers that are within 5 % it accepts six of ten for beams and nine of ten for shells. The first two rounds are part of the result: they found solids that were 8 % off, and one weight that had to be reasoned and not fitted.
 
 **Not shown**: other supports, holes, curved axes, stresses.
+
+## Fourth registration (31 December 2026): the simple models have changed
+
+Beams warp now ([FD_C03_frames](FD_C03_frames.md), FR12), and a shell has what two walls share only once ([GP_G6b](GP_G6b_middle_surfaces.md), MS4c). So every answer of a beam or shell on this page is that of an older model, and the weights with them. All of it was done again; the solids do not know of the change and were kept (`idealizations.py … --again`).
+
+**The beams of the training parts.** Within 5 % of the solid: 228 of 280 answers, 177 before. Median error of channels 47 % before and 0.6 % now, of hats 21 % and 0.5 %, of plates with ribs 39 % and 6 %.
+
+**Reasons.** "Held torsion" (the energy of torsion near a held end) has become "held warping", the share of the energy in warping that is held: the beam knows it now, but not the shear that goes with it. "No wall" has become "volume": what the elements of the shell have too much or too little against the part. "Walls" had stood for two things, a force that bends a wall and a frequency near that of a wall alone; with a weight for each ("own modes") the loss of the fit falls from 110 to 68. The weights were fitted as before (`--fit`): beams 0.01, 0.12, 0.11, 0.25, 0.019, 18 and the guess 1 for a curved axis, shells 0.013, 0.34, 0, 1.6, 0.058 and the reasoned 1 for the volume.
+
+**Known before.** With these weights, answers inside of their range, and accepted within 5 %: training, beams 97.5 %, 112 of 228 that are that good, none wrong; shells 96.5 %, 253 of 257, none wrong. The parts of the third run, used up since: beams 97.9 and 92.9 %, 81 accepted, none wrong; shells 93.2 and 100 %, 184 accepted, none wrong; rank correlation on those of the same families 0.62 and 0.46.
+
+**New parts**: 20 of the first ten families with seed 6, 8 of the other four with seed 1003, computed after the commit of this text. Limits as in the third registration: IM2 and IM3 for both sets, IM4 for the first.
