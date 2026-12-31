@@ -7,7 +7,8 @@ the loop of the legacy voxel driver (kept as a regression oracle in ``tests/topo
 2. objective and constraints, gradients by autograd;
 3. optimizer step (OC gets a gradient-free constraint function for its bisection);
 4. change = max|Δx|; schedule update — if it changed the problem (β step) the convergence test is skipped and the
-   optimizer is reset; else stop when change ≤ tol and the schedule is finished.
+   optimizer is reset; else stop when change ≤ tol, the schedule is finished and x met its constraints: a small step
+   out of a design that breaks one says nothing about the next.
 
 **When to stop.** A design that hardly changes is not an optimum: small steps can have other reasons, a move limit or
 asymptotes that have closed in. With ``run(kkt_tol=…)`` the loop stops at a design whose first-order residual
@@ -116,7 +117,7 @@ class Result:
     termination: str = ""
     # Constraint feasibility of the returned design, same rule as the run summary: value <= upper + tol * |upper|.
     feasible: bool | None = None
-    max_violation: float | None = None  # max over constraints of max(0, (value - upper) / |upper|)
+    max_violation: float | None = None  # max over constraints of max(0, (value - upper) / |upper|), or / 1 at upper = 0
     feasibility_tol: float | None = None  # the tol of that rule (Study.run's feasibility_tol)
     # Estimate of the KKT residual at the returned design (optimizers with ``kkt_multipliers``: MMA, OC): max of the
     # relative projected stationarity |s grad f0 + mu^T grad g| (box 0..1) and the complementarity |mu_j g_j|, with
@@ -593,7 +594,8 @@ class Study:
                     continue
                 save()
                 if kkt_tol is None:
-                    if change <= tol and self.schedule.finished:
+                    kept = not ev.g.size or float(ev.g.max()) <= feasibility_tol
+                    if change <= tol and self.schedule.finished and (kept or change <= 1e-12):
                         termination = "design_change"
                         break
                 elif self.schedule.finished and change <= max(tol, 1e-9):
@@ -614,7 +616,7 @@ class Study:
             final = self.evaluate(x, gradients=len(self.constraints) > 0)
             feasible, worst = True, 0.0
             for c in self.constraints:
-                v, scale = final.values[c.key], max(abs(c.upper), 1e-12)
+                v, scale = final.values[c.key], abs(c.upper) or 1.0                       # as in Constraint.factor
                 worst = max(worst, (v - c.upper) / scale)
                 feasible = feasible and bool(v <= c.upper + feasibility_tol * scale)
             kkt = self._kkt_residual(x, final, lam) if with_kkt else None

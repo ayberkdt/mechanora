@@ -182,6 +182,25 @@ def test_op4_small_steps_are_no_optimum():
         thin_sheet().run(kkt_tol=0.0)
 
 
+def test_op4b_a_small_step_out_of_a_design_that_breaks_a_constraint():
+    """31 December 2026. The loop ended with any small step, and handed over a design that broke its constraint: BD4 ended after 21 steps with a natural
+    frequency in the middle of the band that it had to clear, 40 steps before the optimum. The violation was also counted in units of 1e-12 where the limit is 0."""
+    def run(scale, **more):
+        f = Functional(lambda q: ((q.xphys - 0.503) ** 2).sum(), "near", (), Meaning("1"))
+        g = Functional(lambda q: scale * (q.xphys.ravel()[0] ** 2 - 0.25), "steep", (), Meaning("1"))
+        return numbers(2, f, {"steep": (g, 0.0)}, MMA()).run(x0=np.full(2, 0.503), max_iter=60, **more)
+    r = run(1e5)
+    print("OP4b", r.iterations, r.termination, "changes", r.history["change"], "constraint", r.history["steep"], "final", r.final.values["steep"], r.max_violation)
+    assert max(r.history["change"]) < 0.01 and r.history["steep"][0] > 100 and r.iterations >= 2                # every step was small
+    assert r.termination == "design_change" and r.feasible and r.converged and abs(r.x[0] - 0.5) < 1e-7
+    one = run(1e5, tol=1e-12, feasibility_tol=1e-9)
+    assert one.max_violation < 1.0 and (one.feasible == (one.final.values["steep"] <= 1e-9))
+    broken = numbers(2, Functional(lambda q: q.xphys.sum(), "sum", (), Meaning("1")),
+                     {"least": (Functional(lambda q: 3.0 - q.xphys.sum(), "least", (), Meaning("1")), 0.0)}, MMA()).run(max_iter=30)
+    print("     no design keeps it:", broken.termination, broken.iterations, "violation", broken.max_violation)
+    assert not broken.feasible and not broken.converged and abs(broken.max_violation - 1.0) < 1e-3              # two numbers up to 1 reach 2, not 3
+
+
 # ------------------------------------------------------------------------------------------------ OP5: no solution
 def least_compliance(volume):
     st = thin_sheet()
