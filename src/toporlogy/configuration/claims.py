@@ -922,13 +922,13 @@ CLAIMS: tuple[Claim, ...] = (
          Evidence(T + "test_multiaxial_fatigue.py::test_fa8_the_index_of_a_programme", "gradient",
                   "derivative of the index against differences", "2.0e-11", P + "DY19_fatigue.md"),
          Evidence(T + "test_multiaxial_fatigue.py::test_fa5_spectra_against_rainflow_counts", "internal_oracle",
-                  "smallest ratio of the damage from a spectrum to the counted one (two peaks, exponent 10)", "0.76",
+                  "damage from the spectrum over the counted one, three spectra, exponents 3, 5 and 10", "0.96 to 1.16",
                   P + "DY19_fatigue.md")),
         "Findley, Crossland, Sines, Dang Van; Gaussian stresses with one or two peaks and a flat band",
-        "Any measured life. The formulas for wide bands give too little damage for two peaks, by up to a quarter; two "
-        "registered limits were missed for this reason and stand as expected failures.",
+        "Any measured life. The formulas for the damage of a wide band are fits to simulations: over nine spectra the "
+        "default gave 0.86 to 1.25 times the counted damage for exponents up to 10, the two others down to 0.67.",
         (Source("findley_1959"), Source("crossland_1956"),
-         Source("benasciutti_tovo_2005"))),
+         Source("benasciutti_tovo_2006"))),
     Claim(
         "waves_in_periodic_structures",
         "The bands of a periodic cell are complete, and a gap between two of them is proven for all wave vectors, not "

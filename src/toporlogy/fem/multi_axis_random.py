@@ -145,7 +145,8 @@ def random_answer(transfer: Callable[[np.ndarray], tuple[np.ndarray, np.ndarray 
 class RandomStress:
     """RMS von Mises stresses ``rms`` (elements,) and what is needed for their peaks and for fatigue: stresses of the
     ``shapes`` (elements, components, coordinates), covariances of the coordinates and of their rates, and the spectral
-    ``moments`` (4, coordinates, coordinates) ∫f^j Re S df, j = 0, 1, 2, 4."""
+    ``moments`` (6, coordinates, coordinates) ∫f^j Re S df, j out of
+    :data:`~toporlogy.core.spectral_fatigue.ORDERS`."""
 
     rms: np.ndarray
     shapes: np.ndarray
@@ -154,7 +155,7 @@ class RandomStress:
     cross: np.ndarray
     moments: np.ndarray
 
-    def damage(self, C: float, k: float, kind: str = "normal", method: str = "tovo_benasciutti",
+    def damage(self, C: float, k: float, kind: str = "normal", method: str = "alpha_075",
                elements: Any = None) -> PlaneDamage:
         """Damage in a unit of time on the worst plane of every element (or of ``elements``) for the S–N line
         N = C Δs^−k: ``kind`` normal | shear (:mod:`toporlogy.core.spectral_fatigue`)."""
@@ -272,11 +273,12 @@ class MultiAxisRandom:
         if self.motion is not None and not self.strained:
             X[-self.spectra.size:] = 0.0
         Y = X.reshape(len(X), -1)
-        one = np.real((Y * np.tile(self.weight * self.frequency, X.shape[1])) @ Y.conj().T)
+        one, less, more = (np.real((Y * np.tile(self.weight * self.frequency ** j, X.shape[1])) @ Y.conj().T)
+                           for j in (1.0, 0.75, 1.5))
         q = 4.0 * math.pi ** 2
         four = self._covariance(2, 2, self.strained) / q ** 2
         return RandomStress(rms_von_mises(S, C), S, C, rate, self._covariance(0, 1, self.strained),
-                            np.stack([C, one, rate / q, four]))
+                            np.stack([C, one, rate / q, four, less, more]))
 
     # ------------------------------------------------------------------------------------------------ chosen places
     def at(self, places: Any, of: str = "acceleration") -> RandomAnswer:

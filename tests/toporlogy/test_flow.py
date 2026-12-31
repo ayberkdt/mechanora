@@ -57,23 +57,23 @@ def fmt(v: list[float], spec: str = ".3e") -> str:
     return "[" + ", ".join(format(x, spec) for x in v) + "]"
 
 
-def channel(n: int, L: float = 3.0, H: float = 1.0, mu: float = 1.0, rho: float = 0.0, inlet=None) -> Flow:
+def channel(n: int, L: float = 3.0, H: float = 1.0, mu: float = 1.0, rho: float = 0.0, inlet=None, **more) -> Flow:
     d = Domain((round(L / H * n), n), h=H / n)
     wall = nodes(d, lambda X: (X[:, 1] < 1e-12) | (X[:, 1] > H - 1e-9))
     left, right = nodes(d, lambda X: X[:, 0] < 1e-12), nodes(d, lambda X: X[:, 0] > L - 1e-9)
     i = parabolic_inlet(d, left, (1.0, 0.0)) if inlet is None else V(left, (0, 1), np.column_stack([inlet(
         np.asarray(d.node_coords())[left, 1]), np.zeros(len(left))]))
-    return Flow(d, mu, rho, [fix(right, 1), i, fix(wall, 0, 1)], [P(right, 0.0)])
+    return Flow(d, mu, rho, [fix(right, 1), i, fix(wall, 0, 1)], [P(right, 0.0)], **more)
 
 
 # ------------------------------------------------------------------------------------------------ flow, closed forms
-def _poiseuille(rho: float, ns: tuple[int, ...]) -> tuple[list[float], list[float], list[float]]:
+def _poiseuille(rho: float, ns: tuple[int, ...], **more) -> tuple[list[float], list[float], list[float]]:
     """Errors of the velocity (L2, relative), of the pressure drop between x = 1 and 2, and of the nodal velocity in
     the middle third of the channel."""
     L, H, mu = 3.0, 1.0, 1.0
     eu, ep, en = [], [], []
     for n in ns:
-        f = channel(n, L, H, mu, rho)
+        f = channel(n, L, H, mu, rho, **more)
         U = f.solve_numpy(np.zeros(f.domain.ne))
         eu.append(l2(f, U, lambda x: np.column_stack([4 * x[:, 1] * (1 - x[:, 1]), 0 * x[:, 1]]), "u"))
         X = np.asarray(f.domain.node_coords(), float)
@@ -86,16 +86,32 @@ def _poiseuille(rho: float, ns: tuple[int, ...]) -> tuple[list[float], list[floa
     return eu, ep, en
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered NF1 FAILED on the first run: the finest velocity error is 2.8e-3 "
-                   "(threshold 2e-3) and the rates at rho = 100 are 1.71 and 1.81 (band from 1.8). The error comes from "
-                   "the pressure stabilisation, which leaves out the viscous term of the strong residual; post hoc "
-                   "NF1b measures the same quantities up to 64 elements")
 @pytest.mark.parametrize("rho", [0.0, 100.0])
 def test_nf1_poiseuille(rho: float) -> None:
     eu, ep, _ = _poiseuille(rho, (8, 16, 32))
     print(f"\nNF1 rho {rho:g}: velocity {fmt(eu)} rates {fmt(rates(eu), '.2f')}, pressure drop "
           f"{fmt(ep)}")
     assert all(1.8 <= r <= 2.3 for r in rates(eu)) and eu[-1] <= 2e-3 and ep[-1] <= 5e-3
+
+
+def test_nf1c_the_stabilisation_costs_accuracy_and_is_needed() -> None:
+    """The error of the channel for s = 12 (Alexandersen), 24 (the default) and 48; and what the stabilisation is for: the checkerboard of
+    the pressure, which these velocities do not see, is held like 48/s pressure masses over mu, a smooth pressure by the velocities like at
+    most one."""
+    eu, ep, _ = zip(*(_poiseuille(0.0, (16, 32), stabilisation=s) for s in (12.0, 24.0, 48.0)), strict=True)
+    print(f"\nNF1c velocity {[fmt(v) for v in eu]}, pressure drop {[fmt(v) for v in ep]}")
+    assert 1.4 <= eu[0][1] / eu[1][1] <= 1.6 and 1.8 <= ep[0][1] / ep[1][1] <= 2.2 and eu[1][1] / eu[2][1] >= 1.2
+    d = Domain((8, 8), h=0.125)
+    g = np.add.outer(np.arange(9), np.arange(9)).T.ravel()
+    p = np.where(g % 2 == 0, 1.0, -1.0)
+    for s in (12.0, 24.0):
+        f = Flow(d, 0.7, 0.0, [fix(boundary_nodes(d), 0, 1)], stabilisation=s)
+        U = np.concatenate([np.zeros(2 * d.nn), p])
+        R = f.grid.vector(f.element_arrays(np.zeros(d.ne), U, 0.0, tangent=False)[0])
+        mass = float(sum((f.grid.w[q] * (p[f.grid.en] @ f.grid.N[q]) ** 2).sum() for q in range(len(f.grid.w))))
+        held = 0.7 * float(p @ f.pressures(R)) / mass
+        print(f"NF1c s = {s:g}: checkerboard held by {held:.3f} of a mass, 48/s = {48 / s:.3f}")
+        assert abs(held / (48.0 / s) - 1.0) <= 1e-12
 
 
 @pytest.mark.parametrize("rho", [0.0, 100.0])
@@ -221,7 +237,7 @@ def test_nf5_residual_against_scikit_fem(shape: tuple[int, ...]) -> None:
     al = a[sk_el][:, None]
     u0 = vel[f.grid.en].mean(axis=1)[sk_el]
     D = d.h * math.sqrt(dim)
-    t = ((2 * rho * np.linalg.norm(u0, axis=1) / D) ** 2 + (12 * mu / D ** 2) ** 2 + a[sk_el] ** 2)[:, None] ** -0.5
+    t = ((2 * rho * np.linalg.norm(u0, axis=1) / D) ** 2 + (24 * mu / D ** 2) ** 2 + a[sk_el] ** 2)[:, None] ** -0.5
 
     @skf.LinearForm
     def ru(v, w):
@@ -261,10 +277,10 @@ def _double_pipe(nx: int, ny: int, Lx: float, mu: float, rho: float) -> Flow:
     out = np.concatenate(outs)
     return Flow(d, mu, rho, [fix(np.concatenate([left, right]), 1), fix(np.setdiff1d(np.concatenate([left, right]), out), 0),
                              fix(nodes(d, lambda X: (X[:, 1] < e) | (X[:, 1] > 1 - e)), 0, 1),
-                             *(parabolic_inlet(d, n, (1.0, 0.0)) for n in ins)], [P(out, 0.0)], rtol=1e-9)
+                             *(parabolic_inlet(d, n, (1.0, 0.0)) for n in ins)], [P(out, 0.0)], rtol=1e-9, stabilisation=12.0)
 
 
-def _pipe_bend(n: int, mu: float, rho: float, strong: bool = True) -> Flow:
+def _pipe_bend(n: int, mu: float, rho: float, strong: bool = True) -> Flow:                                # s = 12 as in the published code
     d = Domain((n, n), h=1.0 / n)
     e = 1e-9
     inlet = nodes(d, lambda X: (X[:, 0] < e) & (X[:, 1] > 0.7 - e) & (X[:, 1] < 0.9 + e))
@@ -272,7 +288,7 @@ def _pipe_bend(n: int, mu: float, rho: float, strong: bool = True) -> Flow:
     lr = nodes(d, lambda X: (X[:, 0] < e) | (X[:, 0] > 1 - e))
     tb = nodes(d, lambda X: (X[:, 1] < e) | (X[:, 1] > 1 - e))
     return Flow(d, mu, rho, [fix(lr, 0, 1), fix(tb, 0), fix(np.setdiff1d(tb, outlet), 1),
-                             parabolic_inlet(d, inlet, (1.0, 0.0))], [PressureCondition(outlet, 0.0, strong)], rtol=1e-9)
+                             parabolic_inlet(d, inlet, (1.0, 0.0))], [PressureCondition(outlet, 0.0, strong)], rtol=1e-9, stabilisation=12.0)
 
 
 PUBLISHED = {

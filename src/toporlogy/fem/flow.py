@@ -8,10 +8,14 @@ with SUPG and PSPG,
 
     R_u(a) = ∫ α N_a u + μ ∇N_a·(∇u + ∇uᵀ) + ρ N_a (u·∇)u − ∇N_a p + ρ t (u·∇N_a) m,
     R_p(a) = ∫ N_a ∇·u + t ∇N_a·m,        m = α u + ρ (u·∇)u + ∇p,
-    t = ((2ρ|u₀|/d)² + (12μ/d²)² + α²)^(−1/2),   d = h √dim the element diagonal, u₀ the velocity at the centre
+    t = ((2ρ|u₀|/d)² + (sμ/d²)² + α²)^(−1/2),   d = h √dim the element diagonal, u₀ the velocity at the centre
 
-(t = τ/ρ of that paper, so ρ = 0 gives Stokes flow). Written here for quadrilaterals and hexahedra, integrated with 3
-Gauss points per direction, which is exact for every term. The tangent contains the derivative of t.
+(t = τ/ρ of that paper, so ρ = 0 gives Stokes flow). The viscous part of the strong residual, which bilinear shape
+functions do not have, is missing from m; at an inlet and an outlet this acts like a wrong condition for the pressure
+and costs accuracy in proportion to t. s = 24 (``stabilisation``, default) is the diffusive limit of Franca & Frey
+(1992) for linear elements, d²/(24μ); Alexandersen's s = 12 gives twice that t and, in a plane channel, 1.5 times the
+error of the velocity and twice that of the pressure drop (test NF1c). Written here for quadrilaterals and hexahedra,
+integrated with 3 Gauss points per direction, which is exact for every term. The tangent contains the derivative of t.
 
 Heat (:class:`AdvectionHeat`). c u·∇T − ∇·(k∇T) = q with c = ρ c_p per volume, SUPG with
 t_T = ((2c|u₀|/d)² + (12k/d²)²)^(−1/2); linear in T, one-way coupled (forced convection: the properties do not depend
@@ -202,24 +206,29 @@ class _LU:
         return x
 
 
-@cite("alexandersen_2022", "borrvall_petersson_2003", note="SUPG/PSPG weak form and stabilisation parameter; "
-                                                           "Brinkman resistance and the dissipation functional")
+@cite("alexandersen_2022", "borrvall_petersson_2003", "franca_frey_1992",
+      note="SUPG/PSPG weak form and stabilisation parameter; Brinkman resistance and the dissipation functional; the "
+           "diffusive limit of the parameter")
 class Flow:
     """Navier–Stokes–Brinkman flow (module notes) on a grid ``domain``.
 
     ``velocity`` / ``pressure``: conditions, applied in order (a later one replaces an earlier one at the same
     unknown). Boundary nodes without a condition are open (zero traction). When the velocity is prescribed on the whole
     boundary the pressure is fixed at one node (its level is free) and the inflow must balance. ``density`` 0: Stokes.
+    ``stabilisation``: s of the module notes; 12 reproduces Alexandersen's code.
     """
 
     not_the_model = ("newton_steps",)
 
     def __init__(self, domain: Domain, viscosity: float, density: float = 0.0,
                  velocity: Sequence[VelocityCondition] = (), pressure: Sequence[PressureCondition] = (),
-                 rtol: float = 1e-10, max_iter: int = 30) -> None:
+                 rtol: float = 1e-10, max_iter: int = 30, stabilisation: float = 24.0) -> None:
         require_grid(domain, "Flow")
         if not (np.isfinite(viscosity) and viscosity > 0 and np.isfinite(density) and density >= 0):
             raise ValueError(f"viscosity > 0 and density >= 0 are required, got {viscosity}, {density}")
+        if not (np.isfinite(stabilisation) and stabilisation > 0):
+            raise ValueError(f"stabilisation > 0 is required, got {stabilisation}")
+        self.stabilisation = float(stabilisation)
         self.domain, self.dim, self.nn = domain, domain.dim, domain.nn
         self.mu, self.rho = float(viscosity), float(density)
         self.settings = NewtonSettings(rtol=float(rtol), eta_tol=1e-15, max_iter=int(max_iter),
@@ -286,7 +295,7 @@ class Flow:
         """(t, u₀) per element."""
         d = self.grid.diagonal
         u0 = Ue.mean(axis=1)
-        return (4.0 * rho ** 2 * (u0 ** 2).sum(axis=1) / d ** 2 + (12.0 * self.mu / d ** 2) ** 2
+        return (4.0 * rho ** 2 * (u0 ** 2).sum(axis=1) / d ** 2 + (self.stabilisation * self.mu / d ** 2) ** 2
                 + alpha ** 2) ** -0.5, u0
 
     def element_arrays(self, alpha: np.ndarray, U: np.ndarray, rho: float, tangent: bool = True

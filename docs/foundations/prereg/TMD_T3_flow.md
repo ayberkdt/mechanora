@@ -75,3 +75,12 @@ Run: `python -m pytest tests/toporlogy/test_flow.py -q -s -p no:randomly -p no:c
 | NF13 | exact |
 | NF15 | 1.0e-16; units 1.4e-10 |
 | NF17 | dissipation 1.646 → 0.398 |
+
+## 31 December 2026: NF1 taken up again
+
+The error of the plane channel is that of the pressure stabilisation at the inlet and the outlet, in proportion to its parameter t. The
+diffusive limit was that of Alexandersen's code, t = d²/(12μ); Franca and Frey's for linear elements is d²/(24μ), and it is the default
+now (`Flow(stabilisation=24)`). With it the registered NF1 holds: velocity 2.95e-2, 7.43e-3, 1.86e-3 (rates 1.99, 2.00) at ρ = 0 and
+2.54e-2, 6.98e-3, 1.82e-3 (1.86, 1.94) at ρ = 100, pressure drop 9.8e-4 and 1.3e-3. NF1c measures the same for 12, 24 and 48, and that
+the checkerboard of the pressure is held like 48/s pressure masses over μ (a smooth pressure by at most one). The published
+objectives (NF6) are reproduced with s = 12, as in that code; NF5 (scikit-fem) and all others run with the default.

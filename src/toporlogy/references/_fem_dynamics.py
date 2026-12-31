@@ -213,6 +213,12 @@ REFERENCES: tuple[Reference, ...] = (
               "International Journal of Fatigue 27(8):867-877",
               note="weight between narrow-band and range-mean damage; memory, compared with rainflow counts",
               read="not read"),
+    Reference("benasciutti_tovo_2006", "D. Benasciutti, R. Tovo", 2006,
+              "Comparison of spectral methods for fatigue analysis of broad-band Gaussian random processes",
+              "Probabilistic Engineering Mechanics 21(4):287-299",
+              note="factor alpha_0.75^2 of the narrow-band damage; the factor and its bandwidth parameter checked in "
+                   "the review of Dirlik and Benasciutti (Metals 2021, 11, 1333), which cites them; compared with "
+                   "rainflow counts", read="not read"),
     # --- vibrations of large amplitude -----------------------------------------------------------
     Reference("nayfeh_balachandran_1995", "A. H. Nayfeh, B. Balachandran", 1995, "Applied Nonlinear Dynamics",
               "Wiley, New York", note="shooting, monodromy matrix, kinds of loss of stability; memory, not confirmed",
