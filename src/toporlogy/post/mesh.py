@@ -179,43 +179,49 @@ def is_watertight(F: np.ndarray, n_vertices: int | None = None) -> bool:
     return r["open"] == 0 and r["non_manifold"] == 0 and r["misoriented"] == 0 and r["non_manifold_vertices"] == 0
 
 
-def _balls_that_meet(c: np.ndarray, r: np.ndarray) -> np.ndarray:
-    """(k, 2) pairs of balls about ``c`` of radii ``r`` that meet: by classes of size, so that a few large ones do not
-    bring every pair."""
-    k = np.floor(np.log2(np.maximum(r / r.max(), 1e-3)))
-    sets = [np.flatnonzero(k == m) for m in np.unique(k)]
-    trees, out = [cKDTree(c[s]) for s in sets], []
-    for a, s in enumerate(sets):
-        out.append(s[trees[a].query_pairs(2.0 * float(r[s].max()), output_type="ndarray")])
-        for b, q in enumerate(sets[:a]):
-            d = trees[a].sparse_distance_matrix(trees[b], float(r[s].max() + r[q].max()), output_type="ndarray")
-            out.append(np.stack([s[d["i"]], q[d["j"]]], axis=1))
-    pair = np.concatenate(out)
-    return pair[np.linalg.norm(c[pair[:, 0]] - c[pair[:, 1]], axis=1) < r[pair[:, 0]] + r[pair[:, 1]]]
+def _cut(T: np.ndarray, n: np.ndarray, r: np.ndarray, i: np.ndarray, j: np.ndarray) -> np.ndarray:
+    """Which of the pairs ``i``, ``j`` of triangles ``T`` (normals ``n``, radii ``r``) cut through each other: a side of
+    one goes through the inside of the other."""
+    cut = np.zeros(len(i), bool)
+    for a, b in ((i, j), (j, i)):
+        height, small = np.einsum("nki,ni->nk", T[a] - T[b, :1], n[b]), 1e-7 * r[a]
+        for k in range(3):
+            h0, h1 = height[:, k], height[:, (k + 1) % 3]
+            through = np.flatnonzero((h0 * h1 < 0.0) & (np.abs(h0) > small) & (np.abs(h1) > small))
+            s = (h0[through] / (h0[through] - h1[through]))[:, None]
+            x = (1.0 - s) * T[a[through], k] + s * T[a[through], (k + 1) % 3]
+            B, inside = T[b[through]], np.ones(len(through), bool)
+            for m in range(3):
+                side = B[:, (m + 1) % 3] - B[:, m]
+                w = np.einsum("ni,ni->n", np.cross(side, x - B[:, m]), n[b[through]])
+                inside &= w > 1e-7 * r[b[through]] * np.linalg.norm(side, axis=1)
+            cut[through[inside]] = True
+    return cut
 
 
 def crossings(V: np.ndarray, F: np.ndarray) -> np.ndarray:
     """(k, 2) pairs of triangles that cut through each other, and of neighbours that lie on each other back to back. No
     mesher takes such a surface. Triangles in one plane that overlap without being neighbours are not looked for."""
+    if len(F) < 2:
+        return np.zeros((0, 2), int)
     T, n = V[F], face_normals(V, F)
-    r = np.linalg.norm(T - T.mean(axis=1)[:, None], axis=2).max(axis=1)
-    pairs, out = _balls_that_meet(T.mean(axis=1), r), []
-    for part in np.array_split(pairs, len(pairs) // 1_000_000 + 1):
-        cut = np.zeros(len(part), bool)
-        for a, b in (part.T, part.T[::-1]):                              # a side of a goes through the inside of b
-            height, small = np.einsum("nki,ni->nk", T[a] - T[b, :1], n[b]), 1e-7 * r[a]
-            for k in range(3):
-                h0, h1 = height[:, k], height[:, (k + 1) % 3]
-                through = np.flatnonzero((h0 * h1 < 0.0) & (np.abs(h0) > small) & (np.abs(h1) > small))
-                s = (h0[through] / (h0[through] - h1[through]))[:, None]
-                x = (1.0 - s) * T[a[through], k] + s * T[a[through], (k + 1) % 3]
-                B, inside = T[b[through]], np.ones(len(through), bool)
-                for m in range(3):
-                    side = B[:, (m + 1) % 3] - B[:, m]
-                    w = np.einsum("ni,ni->n", np.cross(side, x - B[:, m]), n[b[through]])
-                    inside &= w > 1e-7 * r[b[through]] * np.linalg.norm(side, axis=1)
-                cut[through[inside]] = True
-        out.append(part[cut])
+    c = T.mean(axis=1)
+    r = np.linalg.norm(T - c[:, None], axis=2).max(axis=1)
+    # only triangles whose balls about c meet; by classes of size, so that a few large ones do not bring every pair,
+    # and some at a time, so that the pairs of a large surface need not be held together
+    k = np.floor(np.log2(np.maximum(r / r.max(), 1e-3)))
+    sets, out = [np.flatnonzero(k == m) for m in np.unique(k)], []
+    trees = [cKDTree(c[s]) for s in sets]
+    for a, s in enumerate(sets):
+        for some in np.array_split(s, len(s) // 50_000 + 1):
+            tree = cKDTree(c[some])
+            for b, q in enumerate(sets[:a + 1]):
+                d = tree.sparse_distance_matrix(trees[b], float(r[s].max() + r[q].max()), output_type="ndarray")
+                i, j = some[d["i"]], q[d["j"]]
+                near = (d["v"] < r[i] + r[j]) & ((j < i) | (a != b))
+                i, j = i[near], j[near]
+                cut = _cut(T, n, r, i, j)
+                out.append(np.stack([i[cut], j[cut]], axis=1))
     # neighbours whose third points lie to one side of the side they share, in one plane
     e = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), axis=1)
     o = np.lexsort(e.T[::-1])
