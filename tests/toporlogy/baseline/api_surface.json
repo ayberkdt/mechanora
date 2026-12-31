@@ -3478,6 +3478,7 @@
     "initial_state",
     "name",
     "onset_separation",
+    "secant",
     "state_fields",
     "symmetric_tangent",
     "toughness",
@@ -3757,7 +3758,7 @@
    "class": "NortonCreep"
   },
   "R_GAS": "<float>",
-  "integrate_creep": "integrate_creep(model,control,segments,output_times,t0,temperature0,rtol,atol,dt0,dt_next,dt_max,max_steps,stress_tol,safety,store,strain0)"
+  "integrate_creep": "integrate_creep(model,control,segments,output_times,t0,temperature0,rtol,atol,dt0,dt_next,dt_max,max_steps,stress_tol,safety,store,strain0,extrapolate)"
  },
  "toporlogy.core.creep_plasticity": {
   "CreepPlasticJ2": {
@@ -5386,6 +5387,7 @@
   "spectral_vjp": "spectral_vjp(A,G,f,p)"
  },
  "toporlogy.core.spectral_fatigue": {
+  "ORDERS": "<tuple>",
   "PlaneDamage": {
    "attrs": [],
    "class": "PlaneDamage"
@@ -8447,6 +8449,7 @@
    "attrs": [
     "arrays",
     "rejected",
+    "released",
     "switch"
    ],
    "class": "DCBPath"
@@ -8468,7 +8471,7 @@
   "mmb_compliance": "mmb_compliance(spec,D,law,nx,ny_arm,alpha,cracks,element,tol)",
   "mmb_mode_mix": "mmb_mode_mix(spec,D,E,nu,plane,alpha,nx,ny_arm,cracks,r_in,r_out,element,tol)",
   "mmb_model": "mmb_model(spec,D,law,nx,ny_arm,alpha,element,tol)",
-  "opening_control": "opening_control(model,openings,tol,max_iter,max_cuts,path)",
+  "opening_control": "opening_control(model,openings,tol,max_iter,max_cuts,path,settle)",
   "propagate_delamination": "propagate_delamination(model,openings,opening_max,increment,tol,max_iter,max_cuts,sep_cuts,max_steps,component)",
   "propagate_mmb": "propagate_mmb(model,levers,lever_max,increment,tol,max_iter,max_cuts,sep_cuts,max_steps)",
   "separation_control": "separation_control(model,opening_max,increment,tol,max_iter,max_cuts,max_steps,path,component)"
@@ -14240,6 +14243,7 @@
   "DirectSolver": {
    "attrs": [
     "factor",
+    "lowest_pivot",
     "name",
     "release",
     "solve"
@@ -14449,7 +14453,7 @@
   "condition_1norm_estimate": "condition_1norm_estimate(A)",
   "inertia": "inertia(A,zero_tol)",
   "iterative_refinement": "iterative_refinement(A,b,solve,x0,max_iter)",
-  "krylov_solve": "krylov_solve(A,b,method,structure,M,rtol,maxiter,x0)",
+  "krylov_solve": "krylov_solve(A,b,method,structure,M,rtol,maxiter,x0,explicit)",
   "solve_report": "solve_report(A,x,b,condition,reference)",
   "solve_with_gauge": "solve_with_gauge(A,b,N,rtol)",
   "symmetric_factor": "symmetric_factor(A)",
@@ -14460,6 +14464,7 @@
   "DirectSolver": {
    "attrs": [
     "factor",
+    "lowest_pivot",
     "name",
     "release",
     "solve"
@@ -15053,7 +15058,8 @@
   "block_diagonal_preconditioner": "block_diagonal_preconditioner(A_hat,S_hat,n,m)",
   "block_triangular_preconditioner": "block_triangular_preconditioner(A_hat,S_hat,B)",
   "factorised_solver": "factorised_solver(M,kind,drop_tol,fill_factor)",
-  "saddle_solve": "saddle_solve(op,f,g,preconditioner,S_hat,A_hat,rtol,maxiter,max_restarts,null_vector,gauge_weights)"
+  "saddle_solve": "saddle_solve(op,f,g,preconditioner,S_hat,A_hat,rtol,maxiter,max_restarts,null_vector,gauge_weights)",
+  "schur_from_mass": "schur_from_mass(op,M,shear,bulk)"
  },
  "toporlogy.solvers.sudden_load": {
   "SuddenLoad": {

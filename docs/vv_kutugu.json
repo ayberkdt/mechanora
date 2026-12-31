@@ -688,16 +688,6 @@
    "slow": false
   },
   {
-   "nodeid": "tests/toporlogy/test_solver_diagnostics.py::test_l2c_spd_path_does_not_return_silently_on_indefinite",
-   "kind": "pre-registered check failed",
-   "model_backend": "fem.mesh.linear.Factorization structure spd (DirectSolver SuperLU, CPU)",
-   "reason": "the SPD path solved a symmetric indefinite 6x6 block matrix without an error (relative residual 9.3e-17, solution correct to 2.2e-16): it does not detect that the matrix is not SPD",
-   "risk": "low",
-   "resolution": "the returned solution is residual-checked, so the defect is an unverified structural claim, not a wrong answer; an opt-in SPD verification (inertia or pivot signs) is the follow-up; callers that need definiteness use solvers.diagnostics.inertia; ortak kapı `LinearSolver(A, 'spd')` bu matrisi \"not definite\" diyerek reddediyor (FD_S01, S01-6)",
-   "record": "docs/foundations/prereg/L_solver.md",
-   "slow": false
-  },
-  {
    "nodeid": "tests/toporlogy/test_viscoplastic.py::test_R3a_time_convergence_against_ode[0.001]",
    "kind": "pre-registered check failed",
    "model_backend": "numpy",
@@ -714,16 +704,6 @@
    "reason": "Preregistered claim for n = 20, q_tr = 10 sigma_ref, dt = 1 s: q_new < 1e-3 q_tr. Measured q_new/q_tr = 0.1505 (q_new = 1.505e7 Pa). The production root agrees with an independent scipy brentq root of dt A (q/sigma_ref)^n = (q_tr - q)/(3G) to 1e-10, so the claim itself was wrong (creep stops relaxing where the rate balances the elastic unloading), not the code.",
    "risk": "low",
    "resolution": "Hypothesis was wrong; kept as strict xfail. Replaced by the post hoc check test_c3g_post_hoc_high_stress_root_against_brentq (labelled post hoc) and the residual checks of C3f/C3g that passed.",
-   "record": "docs/foundations/prereg/C_creep.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_creep.py::test_c6a_prereg_global_accuracy_rtol_1e4",
-   "kind": "pre-registered check failed",
-   "model_backend": "numpy",
-   "reason": "Preregistered global accuracy of the adaptive driver for the 1e-6..1e8 s relaxation with rtol = 1e-4: eps_cr relative error <= 1e-3 and |q - q_ref|/q0 <= 1e-3 at all 29 outputs. Measured max eps_cr relative error 2.10e-3 (t = 100 s) and max |q - q_ref|/q0 = 1.16e-3; 325 accepted steps (the step-count bound passed). Step doubling controls the local error only; the global error scales as ~0.2 sqrt(rtol) (2.1e-3, 6.7e-4, 2.1e-4 for rtol 1e-4, 1e-5, 1e-6).",
-   "risk": "low",
-   "resolution": "Threshold not loosened; strict xfail. Post hoc characterisation test_c6a_post_hoc_global_error_decreases_with_rtol (error at rtol 1e-5 <= half the error at 1e-4) passes. The doc states that rtol is a local tolerance.",
    "record": "docs/foundations/prereg/C_creep.md",
    "slow": false
   },
@@ -816,76 +796,6 @@
    "resolution": "T10 energy rate is pre-asymptotic: interpolation energy rate 1.814, 1.899, 1.949, 1.961 for n = 4-8, 8-12, 12-16, 16-24; solved p(8, 12) = 1.889",
    "record": "docs/foundations/prereg/F4_rates.md",
    "slow": true
-  },
-  {
-   "nodeid": "tests/toporlogy/test_fractional.py::test_VF9_prony_error_strictly_decreasing[0.3]",
-   "kind": "pre-registered check failed",
-   "model_backend": "core.fractional.prony_error_budget (non-negative least squares on the fractional Zener relaxation modulus, alpha = 0.3), CPU",
-   "reason": "max-norm relative error e_t is not strictly decreasing over the nested N = 5, 9, 17, 33, 65: e_t = 1.065e-1, 1.081e-2, 1.881e-4, 8.892e-5, 8.980e-5 (N = 65 is 1 % worse than N = 33); the maximum sits at the window edge t = t_lo = 1e-4 s = the smallest branch time, while the weighted L2 residual that the fit minimises still decreases (2.78e-4 -> 2.62e-4); alpha = 0.5 and 0.8 are strictly decreasing and all thresholds e_t(17) <= 5e-2, e_t(33) <= 5e-3, e_t(65) <= 5e-4 pass for all three orders",
-   "risk": "low",
-   "resolution": "hypothesis too strong: the NNLS optimum is in a weighted L2 norm, so the max norm need not decrease monotonically; the error is an edge effect of the branch-time span (smallest tau_i = t_lo). A follow-up with the span extended below t_lo (or a minimax/weighted fit) is a separate preregistration",
-   "record": "docs/foundations/prereg/VF_fractional.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_saddle.py::test_l6b1b_condition_number_of_the_preconditioned_schur_complement[0.4999]",
-   "kind": "pre-registered check failed",
-   "model_backend": "solvers.saddle + fem.mesh.mixed.MixedKG (T6, dense eigh, CPU)",
-   "reason": "pre-registered L6b1: kappa(S_hat^-1 S) <= 200 for S_hat = (1/G + 1/K) M. Measured 3.72e3 / 3.75e3 / 3.75e3 at nu = 0.4999 (n = 4 / 8 / 16); nu = 0.3 gives 2.6 and K = infinity (constant removed) 6.8-6.95. The constant pressure is an exact eigenvector (B^T 1 = 0 on a clamped boundary) with eigenvalue G/(G+K) = 2.0e-4, so the equivalence constant degrades with K/G on that one mode; the rest of the spectrum has kappa' <= 7 (post hoc test passes). lambda_max <= 0.83 < 3 (L6b1a) and kappa growth with refinement <= 1.007 (L6b1c) pass.",
-   "risk": "low",
-   "resolution": "The derivation in the prereg claimed the equivalence on the whole pressure space; it holds on q orthogonal to constants only. Kept as strict xfail; SADDLE_POINT.md states the corrected statement. The single small eigenvalue costs the Krylov method a bounded number of extra iterations (L6c2 post hoc: counts flat in h and equal for nu = 0.4999 and 0.5).",
-   "record": "docs/foundations/prereg/L6_saddle.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_saddle.py::test_l6c2a_iteration_ratio_over_the_sweep_is_at_most_two[T6]",
-   "kind": "pre-registered check failed",
-   "model_backend": "solvers.saddle + fem.mesh.mixed.MixedKG (T6, SuperLU blocks, CPU)",
-   "reason": "pre-registered L6c2: max/min preconditioned MINRES iterations over nu in {0.3, 0.49, 0.4999, 0.5} and n in {8, 16, 32} <= 2.0. Measured T6 47/21 = 2.24 (Q9: 36/19 = 1.89 passes). At fixed nu the count is flat in h (max/min <= 1.12 T6, <= 1.24 Q9); the nu = 0.3 cases need 21-23 iterations, nu >= 0.49 need 38-47.",
-   "risk": "low",
-   "resolution": "Hypothesis too strong in nu (the constant-mode eigenvalue G/(G+K) enters), not in h. Kept as strict xfail; the h-independence and the plateau in nu are covered by the post hoc test test_l6c2_post_hoc_iteration_count_is_flat_in_h_at_fixed_nu (labelled post hoc, threshold set after seeing the counts).",
-   "record": "docs/foundations/prereg/L6_saddle.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_saddle.py::test_l6c2b_iteration_count_is_at_most_forty[T6]",
-   "kind": "pre-registered check failed",
-   "model_backend": "solvers.saddle + fem.mesh.mixed.MixedKG (T6, SuperLU blocks, CPU)",
-   "reason": "pre-registered L6c2: max iterations <= 40 (rtol 1e-8, restarts on the explicit residual included). Measured T6 max 47 (nu = 0.4999 and 0.5, n = 32); Q9 max 36 passes.",
-   "risk": "low",
-   "resolution": "The absolute cap was a guess; the count includes 1-3 restarts forced by the gap between MINRES's recursive preconditioned estimate and the explicit residual. Kept as strict xfail, threshold not changed.",
-   "record": "docs/foundations/prereg/L6_saddle.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_saddle.py::test_l6c4_negative_control_plain_minres_iterations_grow_with_refinement",
-   "kind": "pre-registered check failed",
-   "model_backend": "solvers.saddle (plain MINRES, T6 MixedKG nu = 0.3, CPU)",
-   "reason": "pre-registered L6c4: plain MINRES iterations (cap 500) at n = 32 divided by n = 8 >= 2. Measured 500/308 = 1.62: n = 32 hit the cap, so the statistic is bounded by the cap by construction (the same shape of failure as X2e).",
-   "risk": "low",
-   "resolution": "Statistic badly designed (capped count). Kept as strict xfail. The post hoc test of the explicit residual after a fixed budget of 300 iterations passes (6.2e-5 at n = 8, 4.1e-2 at n = 32, ratio 664) and the L6c3 negative control passes (n = 32, nu = 0.4999: explicit residual 2.4e-2 after 500 iterations).",
-   "record": "docs/foundations/prereg/L6_saddle.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_saddle.py::test_l6e_incomplete_lu_block_converges_without_a_mesh_independence_claim[8]",
-   "kind": "pre-registered check failed",
-   "model_backend": "solvers.saddle (spilu block, MINRES, T6 MixedKG nu = 0.3, CPU)",
-   "reason": "pre-registered L6e: ILU (drop_tol 1e-4, fill 10) as the A-block of the block-diagonal preconditioner in MINRES reaches explicit residual <= 1e-7 within 200 iterations. Measured n = 8: status max_iterations after 18 iterations, explicit residual 1.7e-6.",
-   "risk": "low",
-   "resolution": "Hypothesis fault: an ILU factorisation of an SPD matrix is not symmetric, so it is not a valid MINRES preconditioner. Kept as strict xfail. Post hoc: ILU with the block-triangular preconditioner and GMRES converges (n = 8: 2 iterations, 5.8e-10). SADDLE_POINT.md states that ILU is for GMRES only.",
-   "record": "docs/foundations/prereg/L6_saddle.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_saddle.py::test_l6e_incomplete_lu_block_converges_without_a_mesh_independence_claim[16]",
-   "kind": "pre-registered check failed",
-   "model_backend": "solvers.saddle (spilu block, MINRES, T6 MixedKG nu = 0.3, CPU)",
-   "reason": "pre-registered L6e as above. Measured n = 16: status max_iterations after 17 iterations, explicit residual 1.3e-6.",
-   "risk": "low",
-   "resolution": "Same cause as n = 8 (non-symmetric ILU in MINRES). Post hoc ILU + GMRES at n = 16: 1 iteration, 7.1e-9.",
-   "record": "docs/foundations/prereg/L6_saddle.md",
-   "slow": false
   },
   {
    "nodeid": "tests/toporlogy/test_creep_constraint.py::test_cc3_creep_strain_constraint_respected",
@@ -1198,56 +1108,6 @@
    "resolution": "post hoc test_ZI06b_posthoc_tangent_fd_rollback_refusals_in_softening: load steps 3e-8, 3e-7, 6e-7 m (damage 0.84..0.89 at the FD state); every check and threshold unchanged"
   },
   {
-   "kind": "pre-registered check failed",
-   "model_backend": "fem.mesh.delamination (DCB, opening control) on fem.mesh.interface + core.cohesive.CohesiveLaw (CPU)",
-   "risk": "medium",
-   "record": "docs/foundations/prereg/ASM_Z3_dcb.md",
-   "slow": false,
-   "nodeid": "tests/toporlogy/test_dcb.py::test_DC03_load_displacement_against_lefm",
-   "reason": "opening control stops at a limit point near Delta = 1.3797 mm on the medium Q9 mesh, post-peak (86.07 N at 1.340 mm) right after the first quadrature point separates: from the state at 1.36 mm Newton, with or without a residual line search, converges up to 1.3796 mm and stalls at 1e-4 beyond for any step size (one point 2-cycles between loading and unloading); the preregistration expected no snap-back under opening control and the slice has no path following; the propagation window (Delta >= 1.75 mm) is never reached; correction after ASM_Z3b: local separation control continues from the stop state to 3 mm with increasing opening, so it is not a snap-back in Delta; the preregistered opening control fails there, cause not established",
-   "resolution": "ASM_Z3c local separation control: DCL03 (LEFM 2.22e-3, growth 11.3 mm) passed; ASM_Z3b dissipation control failed; post hoc test_DC03b_posthoc_elastic_slope_peak_and_limit_point checks the elastic slope (9.5e-12) and records the peak and the limit"
-  },
-  {
-   "kind": "pre-registered check failed (test design)",
-   "model_backend": "fem.mesh.delamination (DCB, opening control) on fem.mesh.interface + core.cohesive.CohesiveLaw (CPU)",
-   "risk": "low",
-   "record": "docs/foundations/prereg/ASM_Z3_dcb.md",
-   "slow": false,
-   "nodeid": "tests/toporlogy/test_dcb.py::test_DC04_energy_balance_and_dissipation_bracket",
-   "reason": "the energy balance used the law's per-step dissipation Y(delta_n+1) Delta d (backward Euler, documented in Z1, first order in the step), 15 % above the exact D(kappa) at 1.36 mm (6.69e-3 J vs 5.83e-3 J), balance 1.35e-2 > 1e-2; normalised by W at the last reached opening because of the limit point",
-   "resolution": "post hoc test_DC04b_posthoc_energy_with_exact_dissipation with CohesiveLaw.cumulative_dissipation (added, Z1 unchanged): balance 7.6e-5, bracket holds, far support reaction 4.2e-11"
-  },
-  {
-   "kind": "pre-registered check failed",
-   "model_backend": "fem.mesh.delamination (DCB, opening control) on fem.mesh.interface + core.cohesive.CohesiveLaw (CPU)",
-   "risk": "medium",
-   "record": "docs/foundations/prereg/ASM_Z3_dcb.md",
-   "slow": false,
-   "nodeid": "tests/toporlogy/test_dcb.py::test_DC06_unload_reload_monotone_crack_refusals",
-   "reason": "opening control stops at a limit point near Delta = 1.3797 mm on the medium Q9 mesh, post-peak (86.07 N at 1.340 mm) right after the first quadrature point separates: from the state at 1.36 mm Newton, with or without a residual line search, converges up to 1.3796 mm and stalls at 1e-4 beyond for any step size (one point 2-cycles between loading and unloading); the preregistration expected no snap-back under opening control and the slice has no path following; the unloading from 3 mm is never reached; correction after ASM_Z3b: local separation control continues from the stop state to 3 mm with increasing opening, so it is not a snap-back in Delta; the preregistered opening control fails there, cause not established",
-   "resolution": "ASM_Z3c DCL06 (unload/reload from 3.0044 mm) passed; post hoc test_DC06b (strict xfail, test design) and test_DC06c unload from the last reached opening"
-  },
-  {
-   "kind": "pre-registered check failed (test design)",
-   "model_backend": "fem.mesh.delamination (DCB, opening control) on fem.mesh.interface + core.cohesive.CohesiveLaw (CPU)",
-   "risk": "low",
-   "record": "docs/foundations/prereg/ASM_Z3_dcb.md",
-   "slow": false,
-   "nodeid": "tests/toporlogy/test_dcb.py::test_DC06b_posthoc_unload_reload_from_reached_opening_refusals",
-   "reason": "post hoc test that copied |dD| <= 1e-12 D from DC06: the final reload step returns to Delta_r only to the Newton tolerance (1e-9), so kappa exceeds its committed value by roundoff, dD = 3.4e-14 J = 4.8e-12 D (exactly 0 during the unloading); every other line passed",
-   "resolution": "post hoc test_DC06c_posthoc_unload_exact_reload_to_newton_tolerance: unloading bitwise, reloading |dD| <= 1e-9 D (measured 4.8e-12)"
-  },
-  {
-   "kind": "pre-registered check failed",
-   "model_backend": "fem.mesh.delamination (DCB, opening control) on fem.mesh.interface + core.cohesive.CohesiveLaw (CPU)",
-   "risk": "medium",
-   "record": "docs/foundations/prereg/ASM_Z3_dcb.md",
-   "slow": true,
-   "nodeid": "tests/toporlogy/test_dcb.py::test_DC05_mesh_sensitivity_process_zone_fine_lefm",
-   "reason": "the coarse path stops at a limit point under opening control (rejected at 1.40 mm, run of 336.8 s in asm_z3_slow_kosu.txt), as the medium path does near 1.3797 mm, so P(2.5 mm), the process zone at 2.5 mm and the fine LEFM comparison cannot be evaluated; correction after ASM_Z3b: local separation control continues from the stop state to 3 mm with increasing opening, so it is not a snap-back in Delta; the preregistered opening control fails there, cause not established",
-   "resolution": "ASM_Z3c DCL05 (strict xfail, finding) and post hoc DCL05b (passed); ASM_Z3b dissipation control failed"
-  },
-  {
    "kind": "pre-registered check failed (test design)",
    "model_backend": "fem.mesh.jintegral.domain_integrals on fem.mesh.problem.ElasticProblem (CPU)",
    "risk": "low",
@@ -1395,26 +1255,6 @@
    "risk": "low",
    "resolution": "post hoc test_md1b_post_hoc_rounding_bound (önsel yuvarlama sınırı); fit hatası yüzde 0,5-5 olduğundan kod değişmedi",
    "record": "docs/foundations/prereg/TMD_T2_material_data.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_flow.py::test_nf1_poiseuille[0.0]",
-   "kind": "pre-registered check failed",
-   "model_backend": "fem.flow Q1-Q1 SUPG/PSPG (CPU)",
-   "reason": "en ince ağda hız hatası 2,8e-3 (eşik 2e-3); rho = 100'de mertebeler 1,71 ve 1,81 (alt sınır 1,8). Hata PSPG kararlılaştırmasından: güçlü kalıntıda viskoz terim yok",
-   "risk": "low",
-   "resolution": "post hoc test_nf1b_post_hoc_poiseuille_rates_to_64_elements (64 elemana kadar)",
-   "record": "docs/foundations/prereg/TMD_T3_flow.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_flow.py::test_nf1_poiseuille[100.0]",
-   "kind": "pre-registered check failed",
-   "model_backend": "fem.flow Q1-Q1 SUPG/PSPG (CPU)",
-   "reason": "en ince ağda hız hatası 2,8e-3 (eşik 2e-3); rho = 100'de mertebeler 1,71 ve 1,81 (alt sınır 1,8). Hata PSPG kararlılaştırmasından: güçlü kalıntıda viskoz terim yok",
-   "risk": "low",
-   "resolution": "post hoc test_nf1b_post_hoc_poiseuille_rates_to_64_elements (64 elemana kadar)",
-   "record": "docs/foundations/prereg/TMD_T3_flow.md",
    "slow": false
   },
   {
@@ -1756,26 +1596,6 @@
    "resolution": "sınır belgelendi: bant deliğin yarısından yüksekse ValidityWarning. İkinci laboratuvarın dört deliği kör koşuda −%1,1 ile +%7,9 arasında (PD10). Kayıtlı ölçüt korunuyor",
    "record": "docs/foundations/prereg/SD3_ply_damage.md",
    "slow": true
-  },
-  {
-   "nodeid": "tests/toporlogy/test_multiaxial_fatigue.py::test_fa5_two_peaks_as_registered",
-   "kind": "pre-registered check failed (limit of a published fit)",
-   "model_backend": "core.spectral_fatigue (CPU)",
-   "reason": "iki tepeli spektrumda k = 5 için Tovo–Benasciutti hasarı sayılan hasarın 0,845 katı, istenen 0,85–1,15; on altı adet 400 s geçmişte standart hata %2,7",
-   "risk": "medium",
-   "resolution": "iki tepeli spektrumlar için ayrı bir formül (ör. iki modlu yöntem) ya da simüle edilmiş geçmişte sayım; o güne kadar dar bant hasarı güvenli taraftadır",
-   "record": "docs/foundations/prereg/DY19_fatigue.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_multiaxial_fatigue.py::test_fa6_damage_as_registered",
-   "kind": "pre-registered check failed (limit of a published fit)",
-   "model_backend": "core.spectral_fatigue (CPU)",
-   "reason": "en kötü düzlemdeki kesme gerilmesinin spektral hasarı sayılanın 0,816 katı, istenen 0,85–1,15; düzlem doğru, sapma tek süreç formülünün geniş banttaki sapmasıdır",
-   "risk": "medium",
-   "resolution": "geniş bant için sayımla ölçeklenmiş hasar ya da daha iyi bir formül; düzlemin seçimi etkilenmiyor",
-   "record": "docs/foundations/prereg/DY19_fatigue.md",
-   "slow": false
   },
   {
    "nodeid": "tests/toporlogy/test_structure.py::test_c01_1_displacements_as_registered",

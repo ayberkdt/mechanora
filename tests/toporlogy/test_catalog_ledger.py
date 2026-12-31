@@ -6,12 +6,14 @@
 * the ledger lists exactly the collected strict xfails (slow ones included), each with reason, model/backend, risk,
   resolution condition and an existing record;
 * the ledger lists exactly the skip sites in the test sources (``pytest.skip``, ``importorskip``, ``skipif``);
-* ``docs/vv_kutugu.md`` is the rendering of the JSON.
+* a record leaves the ledger only for ``docs/vv_kapanan.json``, with what had been registered and measured, why it was closed
+  and the tests that hold now: ``fixed`` keeps its test and its limit, ``corrected`` and ``finding`` name others instead;
+* ``docs/vv_kutugu.md`` and ``docs/vv_kapanan.md`` are the renderings of the two JSON files.
 
 The xfail list comes from the conftest hook (``_verification.COLLECTED``, filled before ``-m`` deselection); when this
 session did not collect every test file (e.g. only this file was selected), a ``--collect-only`` subprocess fills it.
 
-    python tests/toporlogy/test_catalog_ledger.py --write       # re-render docs/vv_kutugu.md after editing the JSON
+    python tests/toporlogy/test_catalog_ledger.py --write       # re-render the two pages after editing the JSON files
 """
 from __future__ import annotations
 
@@ -32,13 +34,20 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 LEDGER = REPO / "docs" / "vv_kutugu.json"
 RENDERED = REPO / "docs" / "vv_kutugu.md"
+CLOSED = REPO / "docs" / "vv_kapanan.json"
+CLOSED_PAGE = REPO / "docs" / "vv_kapanan.md"
 FIELDS = ("nodeid", "kind", "model_backend", "reason", "risk", "resolution", "record", "slow")
+CLOSED_FIELDS = ("nodeid", "as", "registered", "why", "now", "record", "risk", "date")
 SKIP_SITE = re.compile(r"pytest\.skip\(|importorskip\(|mark\.skipif\(|mark\.skip\(|pytest\.xfail\(")
 SELF = {"conftest.py", "_verification.py", Path(__file__).name}
 
 
 def ledger() -> dict[str, Any]:
     return json.loads(LEDGER.read_text(encoding="utf-8"))
+
+
+def register() -> dict[str, Any]:
+    return json.loads(CLOSED.read_text(encoding="utf-8"))
 
 
 def _test_files() -> set[str]:
@@ -120,6 +129,26 @@ def test_ledger_entries_are_complete(items: list[dict[str, Any]]) -> None:
                                                    f"{slow[e['nodeid']]}"
 
 
+def test_closed_records_name_the_tests_that_hold_now(items: list[dict[str, Any]]) -> None:
+    data = register()
+    suite = {r["nodeid"]: bool(r["xfail"]) for r in items}
+    still = {e["nodeid"] for e in ledger()["xfail"]}
+    ids = [e["nodeid"] for e in data["closed"]]
+    assert len(ids) == len(set(ids)), "duplicate closed records"
+    for e in data["closed"]:
+        missing = [f for f in CLOSED_FIELDS if not e.get(f)]
+        assert not missing, f"{e.get('nodeid')}: missing {missing}"
+        assert e["as"] in data["kinds"], f"{e['nodeid']}: closed as {e['as']!r}"
+        assert (REPO / e["record"]).is_file(), f"{e['nodeid']}: record {e['record']} does not exist"
+        assert e["nodeid"] not in still, f"{e['nodeid']} is open and closed"
+        gone = [n for n in e["now"] if suite.get(n, True)]
+        assert not gone, f"{e['nodeid']}: these tests do not exist or are xfails: {gone}"
+        if e["as"] == "fixed":
+            assert e["nodeid"] in e["now"], f"{e['nodeid']} was repaired: its own test has to stay, with its limit"
+        else:
+            assert e["nodeid"] not in suite, f"{e['nodeid']}: another criterion needs another name"
+
+
 def skip_sites() -> set[tuple[str, str]]:
     out = set()
     for p in sorted(HERE.glob("*.py")):
@@ -163,16 +192,45 @@ def render(data: dict[str, Any]) -> str:
     return "\n".join(L) + "\n"
 
 
-def test_rendered_ledger_is_current() -> None:
-    assert RENDERED.read_text(encoding="utf-8") == render(ledger()), \
-        "docs/vv_kutugu.md is stale: python tests/toporlogy/test_catalog_ledger.py --write"
+def render_closed(data: dict[str, Any], still: int) -> str:
+    closed = data["closed"]
+    count = {k: sum(e["as"] == k for e in closed) for k in data["kinds"]}
+    L = ["# Kapanan kayıtlar (üretilmiş dosya; kaynak `docs/vv_kapanan.json`)", "",
+         "Eskiden [`docs/vv_kutugu.md`](vv_kutugu.md)'de duran, yani kayıtlı sınırını tutmayan denetimler. Bir kayıt "
+         "sınırı gevşetilerek kapanmaz; ne istendiği, ne ölçüldüğü ve bugün yerini hangi testin tuttuğu burada kalır. "
+         "`tests/toporlogy/test_catalog_ledger.py` adı geçen testlerin var olduğunu ve xfail olmadığını denetler. "
+         f"Kaldırılan testlerin son hâli `{data['last_seen']}` işlemesindedir.", "",
+         f"{len(closed)} kayıt kapandı, {still} kayıt açık.", "", "| Nasıl kapandı | Kayıt | Anlamı |", "|:---|---:|:---|",
+         *(f"| {name} | {count[k]} | {what} |" for k, (name, what) in data["kinds"].items())]
+    for k, (name, _) in data["kinds"].items():
+        L += ["", f"## {name}", "", "| Eski denetim | Ne istendi, ne ölçüldü | Neden kapandı | Bugünkü testler | Kayıt |",
+              "|:---|:---|:---|:---|:---|"]
+        for e in closed:
+            if e["as"] == k:
+                now = "kendisi" if e["now"] == [e["nodeid"]] else "<br>".join(
+                    f"`{n.removeprefix('tests/toporlogy/')}`" for n in e["now"])
+                L.append(f"| `{e['nodeid'].removeprefix('tests/toporlogy/')}` | {e['registered']} | {e['why']} | {now} | "
+                         f"{e['record']} |")
+    return "\n".join(L) + "\n"
+
+
+def pages() -> dict[Path, str]:
+    return {RENDERED: render(ledger()), CLOSED_PAGE: render_closed(register(), len(ledger()["xfail"]))}
+
+
+@pytest.mark.parametrize("page", [RENDERED.name, CLOSED_PAGE.name])
+def test_rendered_page_is_current(page: str) -> None:
+    text = next(t for p, t in pages().items() if p.name == page)
+    assert (REPO / "docs" / page).read_text(encoding="utf-8") == text, \
+        f"docs/{page} is stale: python tests/toporlogy/test_catalog_ledger.py --write"
 
 
 if __name__ == "__main__":
     if "--write" not in sys.argv:
         sys.exit(f"usage: python {Path(__file__).name} --write")
-    RENDERED.write_text(render(ledger()), encoding="utf-8", newline="\n")
-    print(f"wrote {RENDERED}")
+    for path, text in pages().items():
+        path.write_text(text, encoding="utf-8", newline="\n")
+        print(f"wrote {path}")
 
 
 # ---------------------------------------------------------------------------------------------- risk coverage matrix
