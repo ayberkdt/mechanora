@@ -336,8 +336,9 @@ def prony_error_budget(G_inf: float, G1: float, tau: float, alpha: float, n_bran
     """Fit a non-negative Prony series to the fractional Zener relaxation modulus for each entry of ``n_branches`` and
     report the error of each (the memory-approximation error budget).
 
-    Method: relaxation times τ_i log-spaced on ``tau_span`` (default [t_lo, 10 t_hi]; with N−1 a power of two the
-    grids of the successive N are nested), columns {1, e^{-t/τ_i}}, rows at ``n_fit`` log-spaced times of ``window``
+    Method: relaxation times τ_i log-spaced on ``tau_span`` (default [t_lo / 10, 10 t_hi]: with no branch below t_lo
+    the error at that edge of the window stays near 1e-4 for any N; with N−1 a power of two the grids of the successive
+    N are nested), columns {1, e^{-t/τ_i}}, rows at ``n_fit`` log-spaced times of ``window``
     (default [1e-4 τ, 1e4 τ]) weighted by 1/G(t) (relative error), solved by non-negative least squares
     (:mod:`toporlogy.core.least_squares`); G∞' = the coefficient of the constant column. The errors are measured on
     ``n_eval`` times and ``n_omega`` frequencies that are not the fit points. The target is computed once for all N."""
@@ -345,7 +346,7 @@ def prony_error_budget(G_inf: float, G1: float, tau: float, alpha: float, n_bran
     t_lo, t_hi = (1e-4 * tau, 1e4 * tau) if window is None else (float(window[0]), float(window[1]))
     if not (math.isfinite(t_lo) and math.isfinite(t_hi) and 0.0 < t_lo < t_hi):
         raise ValueError("window must be finite with 0 < t_lo < t_hi")
-    s_lo, s_hi = (t_lo, 10.0 * t_hi) if tau_span is None else (float(tau_span[0]), float(tau_span[1]))
+    s_lo, s_hi = (0.1 * t_lo, 10.0 * t_hi) if tau_span is None else (float(tau_span[0]), float(tau_span[1]))
     if not (math.isfinite(s_lo) and math.isfinite(s_hi) and 0.0 < s_lo < s_hi):
         raise ValueError("tau_span must be finite with 0 < tau_lo < tau_hi")
     ns = [int(n) for n in n_branches]

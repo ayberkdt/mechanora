@@ -270,17 +270,7 @@ def budgets():
     return {a: F.prony_error_budget(G_INF, G1, TAU, a, N_SEQ) for a in ALPHAS}
 
 
-def _monotone_param(alpha):
-    if alpha == 0.3:
-        return pytest.param(alpha, marks=pytest.mark.xfail(
-            strict=True, reason="measured: e_t(33) = 8.89e-5 < e_t(65) = 8.98e-5 at alpha = 0.3; the max-norm error "
-                                "sits at the window edge t = t_lo = smallest branch time and reaches a floor, while "
-                                "the weighted L2 fit residual still decreases (2.78e-4 -> 2.62e-4); see "
-                                "prereg/VF_fractional.md"))
-    return alpha
-
-
-@pytest.mark.parametrize("alpha", [_monotone_param(a) for a in ALPHAS])
+@pytest.mark.parametrize("alpha", ALPHAS)
 def test_VF9_prony_error_strictly_decreasing(budgets, alpha):
     e = [f.rel_error_time for f in budgets[alpha]]
     ew = [f.rel_error_modulus for f in budgets[alpha]]

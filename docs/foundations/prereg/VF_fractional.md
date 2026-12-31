@@ -145,3 +145,9 @@ lint-only changes (`functools.cache`, an unused variable, an f-string, removal o
 docstring line was wrapped.
 
 **Final run 06:15 +0300 (clock): 56 passed, 1 xfailed in 31 s. test_viscoelastic.py was started together with it but stopped after 4 min (not needed: viscoelastic.py is unchanged); not run to completion.
+
+## 31 December 2026: VF9 taken up again
+
+The remedy named above was tried: branch times from t_lo / 10 instead of t_lo. e_t falls strictly over N = 5, 9, 17, 33, 65 for
+the three orders (α = 0.3: 1.40e-1, 1.69e-2, 4.19e-4, 3.37e-7, 2.9e-12), all registered thresholds hold, and the default of
+`tau_span` is that now. The hypothesis was right and the span wrong.

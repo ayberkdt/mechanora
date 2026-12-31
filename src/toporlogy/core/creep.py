@@ -420,8 +420,8 @@ class LoadSegment:
 
 @dataclass
 class CreepRun:
-    """Accepted grid of :func:`integrate_creep`: per grid point (the end of each accepted half step) the time, strain
-    and stress (k, 6), creep strain (k, 3, 3), ``p_cr`` (k,), dissipation increment (k,), the targets and temperature
+    """Accepted grid of :func:`integrate_creep`: per grid point (its ``times``) the time, strain and stress (k, 6),
+    creep strain (k, 3, 3), ``p_cr`` (k,), dissipation increment (k,), the targets and temperature
     that drove the step ending there; ``output_index`` the grid indices of the requested output times; counters;
     restart data: ``store`` (committed state), ``strain_final`` (6,), ``t_final``, ``dt_next`` (the step size the
     controller would try next)."""
@@ -450,13 +450,16 @@ def integrate_creep(model: Any, control: Sequence[bool], segments: Sequence[Load
                     rtol: float = 1e-6, atol: float = 1e-12, dt0: float | None = None, dt_next: float | None = None,
                     dt_max: float = math.inf, max_steps: int = 10000, stress_tol: float | None = None,
                     safety: float = 0.9, store: StateStore | None = None,
-                    strain0: Sequence[float] | None = None) -> CreepRun:
+                    strain0: Sequence[float] | None = None, extrapolate: bool = True) -> CreepRun:
     """Integrate a creep material point through piecewise-constant mixed targets with an adaptive physical time step.
 
     Per attempt from t to t + Δt: one full step (on a scratch copy of the committed state) and two half steps (on
     the real store), both through :func:`drive_material_point`. The error estimate is the step-doubling difference of
-    the accumulated creep strain, e = ‖ε_cr(Δt) − ε_cr(Δt/2, Δt/2)‖_F / (rtol ‖ε_cr‖_F + atol); the two-half-steps
-    result is kept when e ≤ 1 (backward Euler is first order: the retained result has about the error e). New step
+    the accumulated creep strain, e = ‖ε_cr(Δt) − ε_cr(Δt/2, Δt/2)‖_F / (rtol ‖ε_cr‖_F + atol); the step is taken when
+    e ≤ 1. With ``extrapolate`` it ends in 2 y(Δt/2, Δt/2) − y(Δt) for the strain, the stress and every state variable:
+    the first-order errors of backward Euler cancel, the targets are met as before (both results meet them and the
+    stress is linear in the strains), and the error over the whole path falls like rtol. Without it the result of the
+    two half steps is kept: its error per step is about e, and over the path it falls only like √rtol. New step
     Δt·clip(``safety``·e^(−1/2), 0.2, 5) (×5 when e = 0). A rejected step (e > 1, or a failed local/mixed-control
     solve) restores the committed state of the store from its checkpoint (``store.restore`` + ``rollback``). Segment
     ends and ``output_times`` are events: a step never crosses one and ends on it exactly (t is then set to the event
@@ -466,9 +469,9 @@ def integrate_creep(model: Any, control: Sequence[bool], segments: Sequence[Load
     ``dt0`` first proposal (default 1e-3 × the time to the first event); ``dt_next`` (a previous run's
     ``dt_next``) overrides it for a restart together with ``store`` (committed state), ``strain0`` (6,), ``t0`` and
     ``temperature0``; the segments of a restart are those after ``t0``. ``stress_tol`` [Pa] is the tolerance of the
-    mixed-control Newton (default 1e-11 × (max |stress target| + G max |strain target|)). The grid ``times`` contains
-    both half-step ends of every accepted attempt, so it can be replayed exactly with one
-    :func:`drive_material_point` call using ``strain_target`` / ``stress_target`` / ``temperature``."""
+    mixed-control Newton (default 1e-11 × (max |stress target| + G max |strain target|)). The grid ``times`` holds the
+    ends of the accepted steps; without ``extrapolate`` the ends of both half steps, so that it can be replayed exactly
+    with one :func:`drive_material_point` call using ``strain_target`` / ``stress_target`` / ``temperature``."""
     ctrl = np.asarray(control, bool).reshape(6)
     segs = list(segments)
     if not segs:
@@ -574,17 +577,30 @@ def integrate_creep(model: Any, control: Sequence[bool], segments: Sequence[Load
         n_acc += 1
         f = 5.0 if err == 0.0 else float(np.clip(safety * err ** -0.5, 0.2, 5.0))
         dtp = max(dt * f, dtp) if (hit and f >= 1.0) else dt * f
-        for h, tt, TT in ((h1, t_mid, T_mid), (h2, t_new, T_new)):
+        e_new, ends_of = h2.strain[-1].copy(), [
+            (tt, TT, h.strain[-1], h.stress[-1], h.states[-1], float(h.dissipation[-1]))
+            for h, tt, TT in ((h1, t_mid, T_mid), (h2, t_new, T_new))]
+        if extrapolate:
+            new = {k: 2.0 * np.asarray(v, float) - hA.states[-1][k] if np.any(v != hA.states[-1][k]) else np.array(v)
+                   for k, v in h2.states[-1].items()}
+            if np.all(new["p_cr"] >= cp["p_cr"]):                      # else the creep is below what atol asks for
+                store.restore(new)
+                e_new = 2.0 * h2.strain[-1] - hA.strain[-1]
+                spent = 2.0 * float(h1.dissipation[-1] + h2.dissipation[-1]) - float(hA.dissipation[-1])
+                ends_of = [(t_new, T_new, e_new, 2.0 * h2.stress[-1] - hA.stress[-1], new, spent)]
+            else:
+                ends_of = [(*ends_of[1][:5], ends_of[0][5] + ends_of[1][5])]
+        for tt, TT, strain, stress, state, spent in ends_of:
             rec["t"].append(tt)
-            rec["e"].append(h.strain[-1])
-            rec["s"].append(h.stress[-1])
-            rec["ecr"].append(h.states[-1]["creep_strain"][0])
-            rec["p"].append(float(h.states[-1]["p_cr"][0]))
-            rec["d"].append(float(h.dissipation[-1]))
+            rec["e"].append(strain)
+            rec["s"].append(stress)
+            rec["ecr"].append(state["creep_strain"][0])
+            rec["p"].append(float(state["p_cr"][0]))
+            rec["d"].append(spent)
             rec["et"].append(tgt_e[0])
             rec["st"].append(tgt_s[0])
             rec["T"].append(np.nan if TT is None else TT)
-        e, t, Tcur = h2.strain[-1].copy(), t_new, T_new
+        e, t, Tcur = e_new, t_new, T_new
     times = np.array(rec["t"])
     oi = np.searchsorted(times, outs) if outs.size else np.zeros(0, int)
     if outs.size and not np.array_equal(times[oi], outs):
