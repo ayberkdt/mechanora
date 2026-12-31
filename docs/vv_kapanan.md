@@ -1,6 +1,6 @@
 # Kapanan kayıtlar (üretilmiş dosya; kaynak `docs/vv_kapanan.json`)
 
-Eskiden [`docs/vv_kutugu.md`](vv_kutugu.md)'de duran, yani kayıtlı sınırını tutmayan denetimler. Bir kayıt sınırı gevşetilerek kapanmaz; ne istendiği, ne ölçüldüğü ve bugün yerini hangi testin tuttuğu burada kalır. `tests/toporlogy/test_catalog_ledger.py` adı geçen testlerin var olduğunu ve xfail olmadığını denetler. Kaldırılan testlerin son hâli `f44959d6` işlemesindedir.
+Eskiden [`docs/vv_kutugu.md`](vv_kutugu.md)'de duran, yani kayıtlı sınırını tutmayan denetimler. Bir kayıt sınırı gevşetilerek kapanmaz; ne istendiği, ne ölçüldüğü ve bugün yerini hangi testin tuttuğu burada kalır. `tests/toporlogy/test_catalog_ledger.py` adı geçen testlerin var olduğunu ve xfail olmadığını denetler. Bu kapanışlarla değişen varsayılanlar: [`degisen_varsayilanlar.md`](degisen_varsayilanlar.md). Kaldırılan testlerin son hâli `f44959d6` işlemesindedir.
 
 312 kayıt kapandı, 0 kayıt açık.
 

@@ -208,7 +208,7 @@ def render_closed(data: dict[str, Any], still: int) -> str:
     L = ["# Kapanan kayıtlar (üretilmiş dosya; kaynak `docs/vv_kapanan.json`)", "",
          "Eskiden [`docs/vv_kutugu.md`](vv_kutugu.md)'de duran, yani kayıtlı sınırını tutmayan denetimler. Bir kayıt "
          "sınırı gevşetilerek kapanmaz; ne istendiği, ne ölçüldüğü ve bugün yerini hangi testin tuttuğu burada kalır. "
-         "`tests/toporlogy/test_catalog_ledger.py` adı geçen testlerin var olduğunu ve xfail olmadığını denetler. "
+         "`tests/toporlogy/test_catalog_ledger.py` adı geçen testlerin var olduğunu ve xfail olmadığını denetler. Bu kapanışlarla değişen varsayılanlar: [`degisen_varsayilanlar.md`](degisen_varsayilanlar.md). "
          f"Kaldırılan testlerin son hâli `{data['last_seen']}` işlemesindedir.", "",
          f"{len(closed)} kayıt kapandı, {still} kayıt açık.", "", "| Nasıl kapandı | Kayıt | Anlamı |", "|:---|---:|:---|",
          *(f"| {name} | {count[k]} | {what} |" for k, (name, what) in data["kinds"].items())]

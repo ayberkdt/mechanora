@@ -716,7 +716,8 @@ models set `physical = True` and the element-modulus FE physics refuse them.
 The parameters in these tests are synthetic, apart from the Johnson–Cook constants and the cards of 6061-T6 (handbook
 minimum values), IM7/8552 and printed IN625 (published tests), whose numbers were copied from tables and not compared
 with the printed page by a second person. Registered checks that fail are strict xfails in `docs/vv_kutugu.json`; those
-that are closed stand in `docs/vv_kapanan.md` with the reason. Live status: `docs/foundations/STATUS.md`.
+that are closed stand in `docs/vv_kapanan.md` with the reason, and [`docs/degisen_varsayilanlar.md`](docs/degisen_varsayilanlar.md)
+lists the defaults that changed with them. Live status: `docs/foundations/STATUS.md`.
 
 ## Physics
 
