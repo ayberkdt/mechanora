@@ -456,23 +456,19 @@ def group(m: EngineeringModel, said: Any) -> tuple[str, float]:
     return ("bars by name", 0.02) if any(f.word in ("PBARL", "PBEAML") for f in said.of("approximate")) else ("same", 1e-5)
 
 
-MISSED = {
-    "beam_modes/broken/beam_modes.dat": "one of five frequencies is 26 % off: the first twist of nine CBAR, whose inertia "
-                                        "about their axis Nastran leaves out; the four others agree to 1.5 %",
-    "sol_101_elements/mode_solid_shell_bar.bdf": "14 % in three frequencies of a model with one cell of each kind",
-    "unit/pload4/cpenta.bdf": "one single prism of the first degree is 5 to 75 % away from that of Nastran, which has terms "
-                              "against locking"}
+LUMPED = ("beam_modes/broken/beam_modes.dat", "sol_101_elements/mode_solid_shell_bar.bdf")
+PRISM = "unit/pload4/cpenta.bdf"
 
 
-def compared(path: Path, m: EngineeringModel, said: Any) -> tuple[list[tuple[int, str, float, float]], list[float]]:
-    """[(step, what, difference, limit)] and the differences of the sums of supports, for one file."""
+def compared(path: Path, m: EngineeringModel, said: Any, like: str = "nastran") -> tuple[list[tuple[int, str, float, float]], list[float]]:
+    """[(step, what, difference, limit)] and the differences of the sums of supports, for one file. ``like``: where the mass of the elements is."""
     r = results(path.with_suffix(".op2"))
     what, limit = group(m, said)
     out, sums = [], []
     numbers = sorted(set(r.moved) | set(r.frequencies))
     for i, s in enumerate(m.steps):
         n = numbers[i] if len(numbers) == len(m.steps) else i + 1
-        a = solve_step(m, said, step=i)
+        a = solve_step(m, said, step=i, like=like)
         if s.kind == "static" and n in r.moved:
             ids, u = r.moved[n]
             on = np.isin(ids, m.nodes.ids)
@@ -511,18 +507,31 @@ def test_nb4_nb5_results_of_msc_and_nx():
         sums += held
         for i, what, d, limit in found:
             print(f"NB5 {name} {i}: {what} {d:.1e}")
-            if d > limit and name not in MISSED:
+            if d > limit and name != PRISM:
                 bad.append((name, i, what, d))
     print(f"NB4: {len(sums)} sums of supports, largest difference {max(sums):.1e}; {used} files; left out: {left}")
     assert used >= 20 and len(sums) >= 60 and max(sums) <= 1e-5 and not bad, bad
 
 
-@pytest.mark.parametrize("name", [pytest.param(k, marks=pytest.mark.xfail(strict=True, reason=f"NB5 missed: {v}"))
-                                  for k, v in MISSED.items()])
+@pytest.mark.parametrize("name", LUMPED)
 def test_nb5_missed(name):
+    """Missed until 31 December 2026, by 26 and 14 %: Nastran puts the mass of the elements on their nodes, and of the inertia of rotation it keeps that
+    of a CBEAM about its axis alone. With the same mass (``like="nastran"``) the first twist of the beam agrees to 4e-6 and all are within
+    1 %; with a consistent mass they are as far off as before."""
     path = models() / name
-    found, _ = compared(path, *read_bdf(path))
-    assert max(d / limit for _, _, d, limit in found) <= 1.0
+    found, own = (compared(path, *read_bdf(path), like)[0] for like in ("nastran", ""))
+    print("NB5", name, found, own)
+    assert max(d / limit for _, _, d, limit in found) <= 1.0 and max(d for _, _, d, _ in own) > 0.1
+
+
+def test_nb5b_a_single_prism_of_the_first_degree():
+    """One CPENTA6 alone is 5 to 75 % away from that of Nastran, whose prism has reduced shear and further terms against locking; the one here has
+    neither. Take prisms of the second degree, or cells small enough."""
+    path = models() / PRISM
+    d = np.array([v for _, _, v, _ in compared(path, *read_bdf(path))[0]])
+    d = d[d > 0.0]                                                                              # some steps have no load
+    print("NB5b", np.unique(np.round(d, 3)))
+    assert len(d) >= 10 and 0.03 <= d.min() <= 0.1 and 0.5 <= d.max() <= 0.9
 
 
 # ------------------------------------------------------------------------------------------------- NB6, NB7

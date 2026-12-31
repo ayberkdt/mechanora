@@ -14,7 +14,9 @@ the findings, and ``accept`` names those with which the user goes on. The soluti
 end of the step.
 
 * ``like``: "calculix" takes its points of integration, so that solids are the same formulation down to the numbers, and
-  ties nodes to faces as it does. Without it ties hold in the mean over both meshes where that is possible.
+  ties nodes to faces as it does. Without it ties hold in the mean over both meshes where that is possible. "nastran"
+  puts the mass of the elements on their nodes, as that program does unless PARAM, COUPMASS is given: no inertia of
+  rotation, but that of a CBEAM about its own axis, half at each end.
 * Shells of eight nodes are cut into four of four nodes, with one more node in the middle; those of six nodes keep their
   quadratic field in the plane of the wall. Beams with three nodes become two straight ones. They converge to the same
   shells and beams as the elements of the other program and are not equal to them on a given mesh.
@@ -208,6 +210,7 @@ class _Whole:
         self.elements = {int(e): (b, i) for b in m.blocks for i, e in enumerate(b.ids.tolist())}
         self.sections = {int(e): s for s in m.sections for e in m.element_sets[s.elements].tolist()}
         self._parts: list[tuple[str, Any, Any]] = []
+        self.turning: list[tuple[int, np.ndarray]] = []        # row of a node, inertia (3, 3) of a CBEAM about its axis
         self.masses: list[tuple[int, int,
                                 float]] = []                                   # element, row of its node, mass
         self._build()
@@ -420,6 +423,11 @@ class _Whole:
                 up.append(u)
                 if s.kind == "bar":
                     bars.append(np.arange(first, first + len(members[-1])))
+                elif name.split("/")[0] == "CBEAM":
+                    sec, L = sections[-1], np.linalg.norm(np.diff(self.X[0][members[-1]], axis=1)[:, 0], axis=1)
+                    own = 0.5 * materials[-1].rho * (sec.Iy + sec.Iz) * L
+                    for ends, a, half in zip(members[-1], d, own, strict=True):
+                        self.turning += [(int(k), half * np.outer(a, a)) for k in ends]
                 each = q.shape[1]
                 self.where.update({int(v): ("frame", kind, first + each * j) for j, v in enumerate(e)})
         M = np.concatenate(members)
@@ -520,7 +528,21 @@ class _Whole:
         return K if self.added is None else sp.csr_matrix(K + self.added)
 
     def mass(self) -> sp.csr_matrix:
-        return self._gather("mass")
+        if self.like != "nastran":
+            return self._gather("mass")
+        n = 6 * self.size
+        share = np.zeros(n)                                       # ∫ ρ N_i dV at the nodes, for the three motions alone
+        for _, part, numbers in self._parts:
+            A = sp.coo_matrix(part.mass())
+            r, c = numbers[A.row], numbers[A.col]
+            on = (r % 6 < 3) & (r % 6 == c % 6)
+            share += np.bincount(r[on], A.data[on], minlength=len(share))
+        out = sp.csr_matrix(sum(self.M, sp.csr_matrix(sp.diags(share))))
+        if self.turning:
+            k = np.array([3 + 6 * r + np.arange(3) for r, _ in self.turning])
+            out = out + sp.coo_matrix((np.array([J for _, J in self.turning]).ravel(), (
+                np.repeat(k, 3, axis=1).ravel(), np.tile(k, 3).ravel())), (n, n)).tocsr()
+        return sp.csr_matrix(out)
 
     def unknowns(self) -> tuple[Unknowns, ...]:
         X = np.concatenate(self.X)

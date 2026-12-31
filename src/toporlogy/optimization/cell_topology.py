@@ -24,7 +24,8 @@ from toporlogy.fem.mesh.homogenization import homogenize_mesh_elasticity
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.problem import ElasticProblem
 
-__all__ = ["PeriodicDensityFilter", "CellOptimizeResult", "CellConstraintWarning", "cell_objective", "optimize_cell",
+__all__ = ["PeriodicDensityFilter", "CellOptimizeResult", "CellConstraintWarning", "GreyCellWarning",
+           "cell_objective", "optimize_cell",
            "CELL_OBJECTIVES"]
 
 CELL_OBJECTIVES = ("bulk", "poisson", "poisson_stress")
@@ -33,6 +34,10 @@ VIOLATION_WARN = 1e-2                                         # relative constra
 
 class CellConstraintWarning(RuntimeWarning):
     """The cell returned by :func:`optimize_cell` violates its volume or stiffness constraints."""
+
+
+class GreyCellWarning(RuntimeWarning):
+    """The returned cell has neither solid nor void anywhere."""
 
 
 class PeriodicDensityFilter:
@@ -313,4 +318,9 @@ def optimize_cell(mesh: Mesh, lattice: Any, D: Any, volume: float, rmin: float, 
         warnings.warn(f"the returned cell violates its constraints by up to {100 * violation:.0f} % (stop: {stop}, "
                       f"{it} iterations). If its load path broke at a large β, use a smaller move limit there, e.g. "
                       "move=[min(0.2, 2 / b) for b in betas]", CellConstraintWarning, stacklevel=2)
+    if penal > 1.0 and xp.min() > 0.1 and xp.max() < 0.9:
+        warnings.warn(f"the returned cell is grey everywhere (densities {xp.min():.2g} to {xp.max():.2g}): an even "
+                      "field is a stationary point of the penalised problem, and starts near it lead back to it. Begin "
+                      "with a cell of solid and void, x0 = 0 in a hole of the wanted size and 1 around it",
+                      GreyCellWarning, stacklevel=2)
     return CellOptimizeResult(x, xp, val, C, vol_f, it, stop, kkt, hist, violation)

@@ -1371,10 +1371,10 @@ class _Reader:
         used = {n for s in sections for n in ([y.material for y in s.layers] or [s.material]) if n}
         if any(s.kind == "modes" for s in steps) and "COUPMASS" not in self.param:
             self.say("mass of elements", "approximate", "lumped at the nodes there unless PARAM, COUPMASS is given; "
-                     "consistent here")
+                     "consistent here, or lumped with solve_step(like=\"nastran\")")
         if any(s.kind == "modes" for s in steps) and any(asked == "CBAR" for _, asked in self.blocks):
             self.say("CBAR", "approximate", "Nastran leaves out its inertia about its own axis, which turns with a "
-                     "twist; here it counts")
+                     "twist; here it counts, unless solve_step(like=\"nastran\")")
         if not self.units.known:
             self.say("units", "decision", "the file does not say them; pass units=Units('mm', 'N', 't', 's', 'K') or "
                      "others")

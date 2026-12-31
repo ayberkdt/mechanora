@@ -518,6 +518,32 @@
    "date": "2026-12-31"
   },
   {
+   "nodeid": "tests/toporlogy/test_buckling_geometry.py::test_a6_exclusion_result_depends_on_the_zone_size",
+   "as": "finding",
+   "registered": "dışlama yarıçapı 0,025 → 0,1: λ1 farkı 9,7e-5 (tahmin ≥ 0,10); mod açıklığın içbükey köşelerine taşınıyor",
+   "why": "Dışlama bölgesini büyütmek yükü değiştirmiyor (iki yarıçap arasında 1e-4), çünkü mod açıklığın başka bir köşesine geçiyor. İki yandan denetleniyor: fark küçük ve mod hâlâ köşede.",
+   "now": [
+    "tests/toporlogy/test_buckling_geometry.py::test_a6b_the_size_of_the_zone_does_not_matter_and_does_not_help"
+   ],
+   "record": "docs/olcumler/burkulma_geometri.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_buckling_geometry.py::test_sp2_low_stress_exponent_produces_a_spurious_mode",
+   "as": "corrected",
+   "registered": "pozitif kontrol çıkmadı: pg = 1 λ1'i 0,768 katına indirdi ama 1. modun düşük yoğunluk payı 0,026",
+   "why": "Sahte mod bu tasarımda yoktu: gri bölgesi yük taşımıyordu. Gri bölgesi gerilme taşıyan bir tasarımla pg = 1 sahte modu üretiyor, pg = 3 üretmiyor; üç ağda aynı.",
+   "now": [
+    "tests/toporlogy/test_buckling_geometry.py::test_sp2b_low_stress_exponent_produces_a_spurious_mode[6]",
+    "tests/toporlogy/test_buckling_geometry.py::test_sp2b_low_stress_exponent_produces_a_spurious_mode[8]",
+    "tests/toporlogy/test_buckling_geometry.py::test_sp2b_low_stress_exponent_produces_a_spurious_mode[12]"
+   ],
+   "record": "docs/olcumler/burkulma_geometri.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
    "nodeid": "tests/toporlogy/test_model_epoch.py::test_me1_one_reset_per_epoch_change",
    "as": "corrected",
    "registered": "reset çağrısı 6, epoch değişimi 5: fazlası koşu başındaki restart(); kancanın sayacı eşit (post hoc)",
@@ -918,6 +944,32 @@
    "date": "2026-12-31"
   },
   {
+   "nodeid": "tests/toporlogy/test_cell_topology.py::test_ih3_square_cell_bulk_modulus",
+   "as": "finding",
+   "registered": "IH3(c): kappa / kappa_HS = 0.341 < 0.80; the design returned to the uniform grey field (x~ = 0.5 everywhere, grey fraction 1.000, kappa = 0.5^3.5 kappa_solid), a stationary point of the bulk objective; 300 iterations, KKT 6.7e-4. IH3(a) volume and IH3(b) kappa <= kappa_HS passed",
+   "why": "Küçük delikli gri başlangıç düzgün gri alana dönüyor; bu, amaç fonksiyonunun durağan bir noktası. Program artık böyle bir sonuçta uyarıyor (`GreyCellWarning`). Belirgin bir delikten başlayınca hücre Hashin–Shtrikman sınırının %84'üne varıyor (istenen %80).",
+   "now": [
+    "tests/toporlogy/test_cell_topology.py::test_ih3b_bulk_modulus_from_a_hole[square]",
+    "tests/toporlogy/test_cell_topology.py::test_ih3c_a_grey_start_leads_back_to_the_even_field[square]"
+   ],
+   "record": "docs/foundations/prereg/IH_inverse_homogenization.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cell_topology.py::test_ih4_rhombic_cell_bulk_modulus",
+   "as": "finding",
+   "registered": "IH4(c): kappa / kappa_HS = 0.341 < 0.80; as IH3, the design returned to a near-uniform grey field (grey fraction 1.000), 300 iterations, KKT 1.0e-2. IH4(a), IH4(b) passed",
+   "why": "Kare hücreyle aynı neden; belirgin delikten başlayınca eşkenar dörtgen hücre de sınırın %84'üne varıyor.",
+   "now": [
+    "tests/toporlogy/test_cell_topology.py::test_ih3b_bulk_modulus_from_a_hole[rhombus]",
+    "tests/toporlogy/test_cell_topology.py::test_ih3c_a_grey_start_leads_back_to_the_even_field[rhombus]"
+   ],
+   "record": "docs/foundations/prereg/IH_inverse_homogenization.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
    "nodeid": "tests/toporlogy/test_surrogate.py::test_s1_interpolation_without_noise",
    "as": "fixed",
    "registered": "enterpolasyon hatası çıktı aralığının 1,34e-6'sı (eşik 1e-6); 1e-10 nugget ve R'nin koşullanması",
@@ -939,6 +991,42 @@
    ],
    "record": "docs/olcumler/kesif.md",
    "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exploration.py::test_n2_unreachable_requirement_is_reported_not_raised",
+   "as": "corrected",
+   "registered": "20 analizden sonra uzayın %0,38'i hâlâ elenmedi (minimumlar yakınında sd ≈ 3,3); rapor istisnasız ama reachable = True",
+   "why": "20 analiz bütçesi uzayın %0,38'ini elenmemiş bırakıyordu; `reachable = True` o durumda doğru cevaptı. Aynı soru bütçeye bağlı olmadan soruluyor: elenmemiş pay analiz sayısıyla küçülüyor ve sıfır olunca rapor istisnasız `reachable = False` diyor.",
+   "now": [
+    "tests/toporlogy/test_exploration.py::test_n2b_unreachable_requirement_is_reported_not_raised"
+   ],
+   "record": "docs/olcumler/kesif.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exploration.py::test_c4_two_fidelity_driver",
+   "as": "corrected",
+   "registered": "en iyi doğrulanan 0,4556, kısıtlı optimum 0,3985 (%14; eşik sıfıra yakın bir optimumun %5'i); öteki iki C4 koşulu tuttu",
+   "why": "Sınır, sıfıra yakın bir optimumun %5'iydi; ölçü artık amaç fonksiyonunun uzaydaki aralığı.",
+   "now": [
+    "tests/toporlogy/test_exploration.py::test_c4b_two_fidelity_driver"
+   ],
+   "record": "docs/olcumler/kesif.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exploration.py::test_c6_failed_analyses_are_kept_and_avoided",
+   "as": "corrected",
+   "registered": "son dalgada çöken pay 1/4, başlangıçta 4/16; sonraki çökenler sınır yoklamaları (x1 = 6,02; 6,26)",
+   "why": "Son dalgada dört analiz var; tek bir çöken analiz payı 1/4 yapıyor, sınır bu sayıyla tutulamazdı. Aynı soru yeterli sayıda analizle soruluyor.",
+   "now": [
+    "tests/toporlogy/test_exploration.py::test_c6b_failed_analyses_are_kept_and_avoided"
+   ],
+   "record": "docs/olcumler/kesif.md",
+   "risk": "medium",
    "date": "2026-12-31"
   },
   {
@@ -1470,6 +1558,33 @@
     "tests/toporlogy/test_heat_transfer.py::test_ht6b_post_hoc_laminar_correlation[100.0]"
    ],
    "record": "docs/foundations/prereg/TMD_T8_heat_transfer.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_transfer.py::test_ht7_turbulent_pipe_against_dittus_boelter[1000000.0]",
+   "as": "corrected",
+   "registered": "Gnielinski, Re 1e6 ve Pr 3 noktasında Dittus-Boelter değerinin %27 üstünde (eşik %25); hangisinin veriye yakın olduğu burada denetlenmedi",
+   "why": "Dittus–Boelter bağıntısı Re 1e6'da kendi geçerlilik ucunda; ölçü olamaz. Gnielinski aynı üç noktada sürtünmeye dayanan Petukhov bağıntısıyla karşılaştırılıyor (−%6,6 … +%4,5).",
+   "now": [
+    "tests/toporlogy/test_heat_transfer.py::test_ht7b_turbulent_pipe_against_petukhov[10000.0]",
+    "tests/toporlogy/test_heat_transfer.py::test_ht7b_turbulent_pipe_against_petukhov[100000.0]",
+    "tests/toporlogy/test_heat_transfer.py::test_ht7b_turbulent_pipe_against_petukhov[1000000.0]"
+   ],
+   "record": "docs/foundations/prereg/TMD_T8_heat_transfer.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_crystal.py::test_cr4_torsion",
+   "as": "corrected",
+   "registered": "burulma için hesaplanan 1,663, bellekten alıntılanan 1,654 değerinden 0,009 farklı; alıntı kaynağından doğrulanamadı. Aynı değer en az kayma ve en büyük iş yollarından ve başka bir yönelim örneğinden geliyor",
+   "why": "1,654 bellekten alıntılanmıştı ve kaynağı bulunamadı. Aynı sayı artık programdan bağımsız bir yolla, akma yüzeyinin köşeleri tek tek sayılarak hesaplanıyor (çekme 3,067, burulma 1,662).",
+   "now": [
+    "tests/toporlogy/test_crystal.py::test_cr4c_by_the_corners_of_the_yield_surface",
+    "tests/toporlogy/test_crystal.py::test_cr4b_post_hoc_torsion"
+   ],
+   "record": "docs/foundations/prereg/TMD_T9_materials.md",
    "risk": "low",
    "date": "2026-12-31"
   },
@@ -2768,6 +2883,18 @@
    "date": "2026-12-31"
   },
   {
+   "nodeid": "tests/toporlogy/test_lifting_surface.py::test_wf5_the_flutter_frequency",
+   "as": "finding",
+   "registered": "kayıtlı sınır %10, ölçülen frekans deneyden %15,9 yüksek; hız %6,1 yüksek",
+   "why": "Doğrusal akış ve ince levha bu kanatta çırpıntı frekansını yüksek veriyor (deneyden %15,9, hız %6,1). Aynı levha verisiyle yayımlanmış bir panel hesabı 24,0 Hz veriyor, buradaki 23,6 Hz; kaynak kayıtta.",
+   "now": [
+    "tests/toporlogy/test_lifting_surface.py::test_wf5b_linear_flow_gives_a_higher_flutter_frequency"
+   ],
+   "record": "docs/foundations/prereg/FD_E03_wings.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
    "nodeid": "tests/toporlogy/test_self_heating.py::test_tm4_early_and_thickness",
    "as": "corrected",
    "registered": "kayıtlı sınır %1 ve %0,1, ölçülen %1,7 ve %0,16: birinci mertebeden adımların hatası",
@@ -3033,6 +3160,42 @@
    ],
    "record": "docs/foundations/prereg/FD_O05_audit.md",
    "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_bdf.py::test_nb5_missed[beam_modes/broken/beam_modes.dat]",
+   "as": "fixed",
+   "registered": "GP_G9c NB5: beş frekanstan biri (burulma) %26 sapıyor; Nastran CBAR'ın kendi ekseni etrafındaki eylemsizliğini saymıyor, burada sayılıyor",
+   "why": "`solve_step(like=\"nastran\")` eleman kütlesini Nastran gibi düğümlere topluyor; burulma frekansı sekiz basamağa kadar aynı, en büyük fark %0,4. Kayıtlı %2 sınırı değişmedi.",
+   "now": [
+    "tests/toporlogy/test_exchange_bdf.py::test_nb5_missed[beam_modes/broken/beam_modes.dat]"
+   ],
+   "record": "docs/foundations/prereg/GP_G9c_nastran.md",
+   "risk": "low",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_bdf.py::test_nb5_missed[sol_101_elements/mode_solid_shell_bar.bdf]",
+   "as": "fixed",
+   "registered": "GP_G9c NB5: her türden tek hücreli modelde üç frekans %14 sapıyor; orada kütle düğümlere toplanıyor, payı ölçülmedi",
+   "why": "Aynı kütle düzeniyle üç frekans %1 içinde (tutarlı kütleyle %14).",
+   "now": [
+    "tests/toporlogy/test_exchange_bdf.py::test_nb5_missed[sol_101_elements/mode_solid_shell_bar.bdf]"
+   ],
+   "record": "docs/foundations/prereg/GP_G9c_nastran.md",
+   "risk": "medium",
+   "date": "2026-12-31"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_exchange_bdf.py::test_nb5_missed[unit/pload4/cpenta.bdf]",
+   "as": "finding",
+   "registered": "GP_G9c NB5: tek bir CPENTA6 hücresi %5-75 sapıyor; Nastran'ın prizmasında kilitlenmeye karşı ek terimler var, buradakinde yok",
+   "why": "Birinci dereceden tek prizma Nastran'ınkinden %5–75 uzakta; oradaki prizmada kilitlenmeye karşı ek terimler var. İki yandan denetleniyor; ikinci dereceden prizma ya da küçük hücre öneriliyor.",
+   "now": [
+    "tests/toporlogy/test_exchange_bdf.py::test_nb5b_a_single_prism_of_the_first_degree"
+   ],
+   "record": "docs/foundations/prereg/GP_G9c_nastran.md",
+   "risk": "medium",
    "date": "2026-12-31"
   }
  ]
