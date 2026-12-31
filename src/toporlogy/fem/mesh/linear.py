@@ -14,11 +14,15 @@ Large systems (``docs/foundations/prereg/SE2_mesh_factorization.md``): with the 
 (``order``, a :class:`~toporlogy.solvers.ordering.MeshOrder`, and the global numbers ``unknowns`` of the rows) a system
 of at least ``min_size`` unknowns goes through dense blocks of a geometric nested dissection. The method follows from
 the matrix, not from the declared structure alone: symmetric values are tried with Cholesky; a matrix that is not
-positive definite is factorised as L D Lᵀ, which also counts its negative eigenvalues; values that are not symmetric
-are factorised as L U and are never symmetrised. The solution must reach a backward error of :data:`ORDERED_TOL`, after
-at most two corrections; if it does not, or a pivot block is singular, SuperLU with full row pivoting takes over. Each
-step down is recorded with its reason in ``report`` (:class:`~toporlogy.solvers.diagnostics.FactorReport`). A ``"spd"``
-system stays with PARDISO where that is loaded.
+positive definite (nor declared so) is factorised as L D Lᵀ, which also counts its negative eigenvalues; values that
+are not symmetric are factorised as L U and are never symmetrised. The solution must reach a backward error of
+:data:`ORDERED_TOL`, after at most two corrections; if it does not, or a pivot block is singular, SuperLU with full row
+pivoting takes over. Each step down is recorded with its reason in ``report``
+(:class:`~toporlogy.solvers.diagnostics.FactorReport`). A ``"spd"`` system stays with PARDISO where that is loaded.
+
+A matrix declared ``"spd"`` that has a negative pivot is refused on every path (ValueError): such a stiffness comes
+from a wrong model (a cell inside out, a load beyond the buckling load), and its solution is no equilibrium anybody
+asked for. Pivots of the size of rounding errors are left to the check of the residual, which names the mechanism.
 
 A matrix that is declared symmetric is checked to be so on every path, since the solvers of such a system read one
 triangle only (:func:`asymmetry_probe`, ``docs/foundations/prereg/SE9_pardiso.md``). Sums and products of sparse
@@ -57,6 +61,8 @@ ORDERED_TOL = 1e-13
 """Largest normwise backward error ‖b − A x‖∞ / (‖A‖∞ ‖x‖∞ + ‖b‖∞) accepted from the supernodal factorisations."""
 PROBE_TOL = 1e-13
 """Largest :func:`asymmetry_probe` of a matrix that is taken for symmetric."""
+_PIVOT = 100.0 * float(np.finfo(float).eps)
+"""Times the number of unknowns: the size a pivot of a singular matrix can have by rounding, over the largest."""
 SOLVERS = ("auto", "dissection", "own")
 """Choices of the mesh problems: the nested dissection from :data:`ORDER_MIN` unknowns, always, never."""
 
@@ -121,6 +127,8 @@ class Factorization:
             self.solver = solver if solver is not None else DirectSolver()
             self.solver.factor(self._upper)
             self.method = getattr(self.solver, "name", "direct")
+            if isinstance(self.solver, DirectSolver):
+                self._definite(self.solver.lowest_pivot())
         else:
             if solver is not None:
                 raise ValueError("a custom solver is accepted for the SPD path only")
@@ -129,6 +137,12 @@ class Factorization:
         self._norm1 = matrix_norm1(self._upper) if structure != "general" else float(abs(A).sum(axis=0).max())
         self.report = FactorReport(self.n, int(A.nnz), "direct" if structure == "spd" else "superlu", "own",
                                    factor_s=time.perf_counter() - t0)
+
+    def _definite(self, lowest: float, count: int = 0) -> None:
+        if lowest < -_PIVOT * self.n:
+            many = f"{count} negative eigenvalue(s)" if count else "it has a negative eigenvalue"
+            raise ValueError(f"the matrix is declared 'spd' but it is not positive definite: {many}, lowest pivot "
+                             f"{lowest:.1e} of its diagonal; declare 'symmetric_indefinite' if that is meant")
 
     # ------------------------------------------------------------------ large systems of a mesh
     def _factor_ordered(self, order: MeshOrder, unknowns: np.ndarray) -> None:
@@ -173,6 +187,9 @@ class Factorization:
                     self.solver = SupernodalLDL(p.order, p.blocks)
                     self.solver.share(p.analysis)
                     self.solver.factor(U)
+                    if self.structure == "spd":
+                        self._definite(self.solver.lowest / float(np.abs(A.diagonal()).max(initial=0.0) or 1.0),
+                                       self.solver.negative)
                     rep.method, rep.negative = "ldl", self.solver.negative
                     rep.reason = f"not positive definite: {self.solver.negative} negative eigenvalue(s)"
             else:

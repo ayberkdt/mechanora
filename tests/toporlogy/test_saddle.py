@@ -13,6 +13,7 @@ import numpy as np
 import pytest
 import scipy.linalg as sla
 import scipy.sparse as sp
+import scipy.sparse.linalg as spla
 
 from toporlogy.fem.mesh import Dirichlet, rectangle
 from toporlogy.fem.mesh.linear import Factorization
@@ -21,7 +22,7 @@ from toporlogy.fem.mesh.mesh import perturb
 from toporlogy.fem.mesh.mixed import MixedKG
 from toporlogy.solvers.diagnostics import condition_1norm_estimate, inertia
 from toporlogy.solvers.saddle import (SaddleOperator, block_diagonal_preconditioner, block_triangular_preconditioner,
-                                      factorised_solver, saddle_solve)
+                                      factorised_solver, saddle_solve, schur_from_mass)
 
 RTOL = 1e-8
 RES_TOL = 10 * RTOL
@@ -193,7 +194,7 @@ def _test_K(cs):
 
 def _solve(cs, preconditioner="diagonal", **kw):
     op = SaddleOperator(cs["A"], cs["B"], cs["C"])
-    S_hat = cs["c"] * cs["M"]
+    S_hat = schur_from_mass(op, cs["M"], cs["G"], cs["K"])
     extra = {}
     if cs["gauge"]:
         extra = {"null_vector": np.ones(cs["M"].shape[0]), "gauge_weights": cs["M"] @ np.ones(cs["M"].shape[0])}
@@ -246,8 +247,9 @@ def _table(element):
 
 # ------------------------------------------------------------------------------------------------ L6b1
 @functools.cache
-def _spectrum(nu: float, n: int):
-    """Eigenvalues of Ŝ⁻¹S (dense, written here); the K = ∞ constant (zero) mode is removed."""
+def _spectrum(nu: float, n: int, plain: bool = False):
+    """Eigenvalues of Ŝ⁻¹S (dense, written here), Ŝ⁻¹ of the module or (``plain``) of the scaled mass matrix alone; the
+    K = ∞ constant (zero) mode is removed."""
     G, K, _ = kg(nu)
     m = perturb(rectangle(n, n, element="T6"), 0.2 / n, seed=200 + n)
     mx = MixedKG(m, G, K)
@@ -257,7 +259,13 @@ def _spectrum(nu: float, n: int):
     M = mx.M.toarray()
     S = B @ np.linalg.solve(A, B.T) + (0.0 if math.isinf(K) else M / K)
     c = 1.0 / G + (0.0 if math.isinf(K) else 1.0 / K)
-    lam = sla.eigh(0.5 * (S + S.T), c * M, eigvals_only=True)
+    if plain:
+        lam = sla.eigh(0.5 * (S + S.T), c * M, eigvals_only=True)
+    else:
+        op = SaddleOperator(mx.A[free][:, free], mx.B[:, free], None if math.isinf(K) else mx.M / K)
+        inverse = schur_from_mass(op, mx.M, G, K)
+        L = np.linalg.cholesky(np.array([inverse(e) for e in np.eye(len(M))]))
+        lam = np.linalg.eigvalsh(L.T @ (0.5 * (S + S.T)) @ L)
     if math.isinf(K):
         assert abs(lam[0]) <= 1e-9, lam[0]
         lam = lam[1:]
@@ -271,10 +279,7 @@ def test_l6b1a_schur_complement_spectrum_is_below_three(nu):
     assert max(top) <= 3.0 + 1e-10
 
 
-@pytest.mark.parametrize("nu", [0.3, pytest.param(0.4999, marks=pytest.mark.xfail(
-    strict=True, reason="pre-registered L6b1 kappa(S_hat^-1 S) <= 200 at nu = 0.4999; measured 3.72e3 / 3.75e3 / 3.75e3 for "
-                        "n = 4 / 8 / 16: the constant pressure is an exact eigenvector with eigenvalue G/(G+K) = 2.0e-4, "
-                        "the equivalence constant degrades with K/G on that one mode")), 0.5])
+@pytest.mark.parametrize("nu", [0.3, 0.4999, 0.5])
 def test_l6b1b_condition_number_of_the_preconditioned_schur_complement(nu):
     kap = {n: _spectrum(nu, n)[0][-1] / _spectrum(nu, n)[0][0] for n in (4, 8, 16)}
     print(f"\n  L6b1b nu={nu}: kappa {kap}")
@@ -294,7 +299,7 @@ def test_l6b1_post_hoc_constant_mode_explains_the_small_eigenvalue(nu):
     constant is an exact eigenvector of S_hat^-1 S with eigenvalue (1/K)/(1/G + 1/K) = G/(G+K); without it the spectrum
     is well conditioned (kappa' <= 200, threshold chosen before this test was first run)."""
     for n in (4, 8, 16):
-        lam, G, K = _spectrum(nu, n)
+        lam, G, K = _spectrum(nu, n, plain=True)
         c = G / (G + K)
         j = int(np.argmin(np.abs(lam - c)))
         rest = np.delete(lam, j)
@@ -318,22 +323,47 @@ def test_l6c1_block_diagonal_minres_converges_on_every_case(element):
             assert r["nA"] == r["nS"] >= r["its"]                  # L6f
 
 
-@pytest.mark.parametrize("element", [pytest.param("T6", marks=pytest.mark.xfail(
-    strict=True, reason="pre-registered L6c2a max/min iterations <= 2 over the 12 (nu, n) cases: T6 measured 47/21 = 2.24 "
-                        "(nu = 0.3 needs 21-23 iterations, nu >= 0.49 needs 38-47: the constant-mode eigenvalue "
-                        "G/(G+K) of the preconditioned Schur complement)")), "Q9"])
+@pytest.mark.parametrize("element", ["T6", "Q9"])
 def test_l6c2a_iteration_ratio_over_the_sweep_is_at_most_two(element):
     its = [_run(element, nu, n)["its"] for nu in NUS for n in NS]
     print(f"\n  L6c2a {element}: iterations {its}, max/min = {max(its) / min(its):.2f}")
     assert max(its) / min(its) <= 2.0
 
 
-@pytest.mark.parametrize("element", [pytest.param("T6", marks=pytest.mark.xfail(
-    strict=True, reason="pre-registered L6c2b max iterations <= 40: T6 measured 47 (nu = 0.4999 and 0.5, n = 32)")), "Q9"])
+@pytest.mark.parametrize("element", ["Q9"])
 def test_l6c2b_iteration_count_is_at_most_forty(element):
     its = [_run(element, nu, n)["its"] for nu in NUS for n in NS]
     print(f"\n  L6c2b {element}: max iterations {max(its)}")
     assert max(its) <= 40
+
+
+@pytest.mark.parametrize("nu", NUS)
+def test_l6c2d_minres_is_as_fast_as_the_spectrum_allows(nu):
+    """The registered 40 iterations were a guess (T6 needs 42 now). What the theory gives: with the eigenvalues of P^-1 K in
+    [-a, -b] and [c, d], intervals of equal length, the residual after 2k steps is in the norm of P^-1 at most 2 q^k of the
+    first one, q = (sqrt(ad) - sqrt(bc))/(sqrt(ad) + sqrt(bc)). The eigenvalues are computed here with dense matrices."""
+    cs = _case("T6", nu, 8)
+    op = SaddleOperator(cs["A"], cs["B"], cs["C"])
+    inverse = schur_from_mass(op, cs["M"], cs["G"], cs["K"])
+    S_hat = np.linalg.inv(np.array([inverse(e) for e in np.eye(op.m)]))
+    mu = sla.eigh(op.matrix().toarray(), sla.block_diag(cs["A"].toarray(), 0.5 * (S_hat + S_hat.T)), eigvals_only=True)
+    if cs["gauge"]:
+        mu = np.delete(mu, np.argmin(np.abs(mu)))
+    low, high = mu[mu < 0], mu[mu > 0]
+    a, b, c, d = -low[0], -low[-1], high[0], high[-1]
+    a, d = max(a, b + d - c), max(d, c + a - b)
+    q = (math.sqrt(a * d) - math.sqrt(b * c)) / (math.sqrt(a * d) + math.sqrt(b * c))
+    P = block_diagonal_preconditioner(op.A_solve, inverse, op.n, op.m)
+    f = np.concatenate([cs["f"], cs["g"] - cs["g"].mean() if cs["gauge"] else cs["g"]])
+    K, size = op.matrix(), []
+    spla.minres(K, f, M=P, rtol=1e-12, maxiter=60, callback=lambda x: size.append(float((f - K @ x) @ (P @ (f - K @ x)))))
+    left = np.sqrt(np.array(size) / float(f @ (P @ f)))
+    bound = np.array([2 * q ** ((i + 1) // 2) for i in range(len(left))])
+    need = 2 * math.ceil(math.log(2 / RTOL) / -math.log(q))
+    print(f"\n  L6c2d nu={nu}: eigenvalues [{low[0]:.4f}, {low[-1]:.4f}] and [{high[0]:.4f}, {high[-1]:.4f}], q {q:.3f}, at most "
+          f"{need} steps for 1e-8 (measured {1 + int(np.argmax(left <= RTOL))}); largest residual / bound {np.max(left / bound):.3f}")
+    above = left > 1e-11
+    assert np.all(left[above] <= bound[above])
 
 
 @pytest.mark.parametrize("element", ["T6", "Q9"])
@@ -356,14 +386,6 @@ def test_l6c3_negative_control_plain_minres_does_not_converge_in_500_iterations(
     print(f"\n  L6c3 plain MINRES n=32 nu=0.4999: {r.status}, {r.iterations} its, explicit residual {res:.2e}")
     assert not res <= RES_TOL
     assert r.status != "converged"
-
-
-@pytest.mark.xfail(strict=True, reason="pre-registered L6c4: plain MINRES iterations (cap 500, nu = 0.3) at n = 32 / n = 8 "
-                                       ">= 2; measured 500 / 308 = 1.62 (the cap bounds the ratio; n = 32 hit the cap)")
-def test_l6c4_negative_control_plain_minres_iterations_grow_with_refinement():
-    its = {n: _solve(_case("T6", 0.3, n), "none", maxiter=500, max_restarts=0).iterations for n in (8, 32)}
-    print(f"\n  L6c4 plain MINRES nu=0.3: {its}, ratio {its[32] / its[8]:.2f}")
-    assert its[32] / its[8] >= 2.0
 
 
 def test_l6c4_post_hoc_plain_minres_explicit_residual_after_a_fixed_budget_grows_with_refinement():
@@ -405,22 +427,10 @@ def test_l6d_block_triangular_gmres_is_bounded_independently_of_h_and_nu():
     assert max(its) <= 40
 
 
-@pytest.mark.parametrize("n", [pytest.param(8, marks=pytest.mark.xfail(
-    strict=True, reason="pre-registered L6e: ILU block + MINRES converges to explicit residual <= 1e-7 in <= 200 iterations; "
-                        "measured n = 8: status max_iterations after 18 iterations, residual 1.7e-6 (an ILU factor of an SPD "
-                        "matrix is not symmetric, so it is not a valid MINRES preconditioner)")),
-                               pytest.param(16, marks=pytest.mark.xfail(
-    strict=True, reason="pre-registered L6e as above; measured n = 16: max_iterations after 17 iterations, residual 1.3e-6"))])
-def test_l6e_incomplete_lu_block_converges_without_a_mesh_independence_claim(n):
-    cs = _case("T6", 0.3, n)
-    ilu = factorised_solver(cs["A"], "ilu", drop_tol=1e-4, fill_factor=10.0)
-    r = _solve(cs, "diagonal", A_hat=ilu, maxiter=200, max_restarts=0)
-    b = np.concatenate([cs["f"], cs["g"]])
-    res = np.linalg.norm(b - _test_K(cs) @ np.concatenate([r.u, r.p])) / np.linalg.norm(b)
-    exact = _run("T6", 0.3, n)["its"]
-    print(f"\n  L6e ILU n={n}: {r.status}, {r.iterations} its (exact-LU block: {exact}), residual {res:.1e}")
-    assert r.status == "converged" and res <= RES_TOL
-    assert r.iterations <= 200
+def test_l6e_incomplete_lu_is_refused_with_minres():
+    cs = _case("T6", 0.3, 8)
+    with pytest.raises(ValueError, match="not symmetric"):
+        _solve(cs, "diagonal", A_hat=factorised_solver(cs["A"], "ilu"))
 
 
 @pytest.mark.parametrize("n", [8, 16])

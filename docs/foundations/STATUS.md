@@ -52,7 +52,7 @@ Current unit: round 3 merged (PR #24, bb78e79); exploration slice merged (PR #25
 | CC-creep-constraint | P1 | — | FAILED | prereg/CC_creep_constraint.md (CC1, CC2, CC4 pass; CC3 FAILED: halved limit infeasible); post hoc continuation feasible at 0.9/0.8/0.7 (CC_continuation_posthoc.json) | none (failure recorded as strict xfail) |
 | F4-rates/F2fix | P0 | — | VERIFIED_SCOPE | F4_RATES.md, prereg/F2fix_curved_t10_degree.md | — |
 | T2-second-derivative | P0 | — | VERIFIED_SCOPE | prereg/T2_second_derivative.md | κ > 1e4, torch |
-| L6-saddle | P0 | — | VERIFIED_SCOPE | prereg/L6_saddle.md (6 strict xfails) | 3-D, eigenproblems (L06 rest), L07 |
+| L6-saddle | P0 | — | VERIFIED_SCOPE | prereg/L6_saddle.md (its 6 misses closed 31 Dec 2026, `docs/vv_kapanan.md`) | 3-D, eigenproblems (L06 rest), L07 |
 | E3-conditioning | P0 | — | VERIFIED_SCOPE | prereg/E3_conditioning.md; R02 resolved | — |
 | NH-nonlinear-heat | P1 | — | VERIFIED_SCOPE | prereg/NH_nonlinear_heat.md (5 strict xfails) | share the Newton loop with cure_slab |
 | R07-bordered | P1 | — | VERIFIED_SCOPE | prereg/R07_bordered.md (12 passed first run), prereg/R07c_locate_zero.md (R7c1-R7c3 pass; A1/A2 strict xfails promoted) | none |

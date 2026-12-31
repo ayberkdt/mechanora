@@ -54,3 +54,10 @@ Run: `python -m pytest tests/toporlogy/test_solver_diagnostics.py -q -p no:rando
   residual-checked and correct; the structural claim is unverified). Follow-up: opt-in SPD verification.
 
 Regression: every test file that uses `Factorization` plus this file: 121 passed, 4 xfailed (historical), exit 0.
+
+## 31 December 2026: L2c taken up again
+
+`Factorization(A, "spd")` refuses a matrix with a negative pivot: PARDISO and the Cholesky by their refusal, SuperLU by the signs of
+its pivots (of a second elimination with diagonal pivots where rows were exchanged). Pivots of the size of rounding errors belong
+to a singular matrix and are left to the check of the residual. The registered L2c holds; a plate shifted beyond its first
+eigenvalues is refused on both paths and solved below them.

@@ -134,6 +134,33 @@ class DirectSolver:
         X[self._order] = np.asarray(self._solver.solve(np.ascontiguousarray(B[self._order]))).reshape(B.shape)
         return X
 
+    def lowest_pivot(self) -> float:
+        """The lowest pivot of the current matrix over its diagonal entry, for an elimination with diagonal pivots:
+        positive exactly when the matrix is positive definite (up to rounding), −inf for a matrix that such an
+        elimination cannot take, NaN for a pivot that is exactly zero. PARDISO and the Cholesky factorise nothing but a
+        positive definite matrix (1). SuperLU's own pivots tell if it exchanged no rows; else the matrix is eliminated
+        once more."""
+        if self._solver is None or self._A is None:
+            raise RuntimeError("factor() first")
+        if self._pp_holds or self.method == "cholesky":
+            return 1.0
+        d, lu = np.asarray(self._A.diagonal()), self._solver
+        if (d <= 0.0).any():
+            return -np.inf
+        if self._order is not None:
+            d = d[self._order]
+        elif not np.array_equal(lu.perm_r, lu.perm_c):
+            full = (self._A + sp.triu(self._A, k=1).T).tocsc()
+            try:
+                lu = spla.splu(full, permc_spec="MMD_AT_PLUS_A", diag_pivot_thresh=0.0, options={"SymmetricMode": True})
+            except RuntimeError:                                       # a pivot that is exactly zero
+                return np.nan
+            if not np.array_equal(lu.perm_r, lu.perm_c):
+                return -np.inf
+        at = np.empty(len(d), np.int64)
+        at[lu.perm_c] = np.arange(len(d))
+        return float(np.min(lu.U.diagonal() / d[at], initial=1.0))
+
     def release(self) -> None:
         if self._pp_holds and self._solver is not None:
             self._solver.free_memory(everything=True)

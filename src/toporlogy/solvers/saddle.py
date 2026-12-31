@@ -16,8 +16,10 @@ Eliminating u = A⁻¹(f − Bᵀp) gives the Schur-complement system ::
 * :func:`block_diagonal_preconditioner` diag(Â⁻¹, Ŝ⁻¹) (SPD, for MINRES) and
   :func:`block_triangular_preconditioner` [[Â, Bᵀ], [0, −Ŝ]]⁻¹ (for GMRES), with Â a factorisation of A (exact LU or
   incomplete LU) and Ŝ the scaled pressure mass matrix.
-* :func:`saddle_solve`: MINRES / GMRES through :func:`toporlogy.solvers.diagnostics.krylov_solve` (explicit residual
-  recomputation and status), restarted on the explicit residual, separate u / p residuals, preconditioner solve counts,
+* :func:`schur_from_mass`: this Ŝ⁻¹ from the mass matrix and the moduli, with the constant pressure set right where the
+  whole boundary is held (its eigenvalue is G/(G + K) otherwise, and the condition number grows with K/G).
+* :func:`saddle_solve`: MINRES / GMRES through :func:`toporlogy.solvers.diagnostics.krylov_solve`, MINRES stopped by the
+  residual itself and GMRES restarted on it, separate u / p residuals, preconditioner solve counts,
   and a known pressure null space (K = ∞ with a fully constrained boundary) handled by compatibility check and
   projection — no diagonal shift.
 
@@ -36,7 +38,7 @@ import scipy.sparse.linalg as spla
 from toporlogy.solvers.diagnostics import krylov_solve
 
 __all__ = ["factorised_solver", "SaddleOperator", "BlockPreconditioner", "block_diagonal_preconditioner",
-           "block_triangular_preconditioner", "SaddleResult", "saddle_solve"]
+           "block_triangular_preconditioner", "SaddleResult", "saddle_solve", "schur_from_mass"]
 
 #: relative tolerance for the null-vector and compatibility checks of a gauge-fixed pressure space
 GAUGE_TOL = 1e-10
@@ -127,6 +129,28 @@ class SaddleOperator:
         return self._A_inv(np.asarray(f, float).reshape(-1) - self.B.T @ np.asarray(p, float).reshape(-1))
 
 
+def schur_from_mass(op: SaddleOperator, M: Any, shear: float, bulk: float) -> Callable:
+    """q ↦ Ŝ⁻¹ q for the Schur complement of a mixed pair with the pressure mass matrix M, shear modulus G and bulk
+    modulus K (``inf`` allowed): Ŝ = (1/G + 1/K) M.
+
+    Where every boundary DOF is held, Bᵀ1 = 0 (checked), so S 1 = M 1/K: the constant pressure is an eigenvector of
+    Ŝ⁻¹S with the eigenvalue G/(G + K), all others lie in a fixed interval. Then, for finite K, a multiple of 1 1ᵀ is
+    added to Ŝ⁻¹ that gives it the eigenvalue one and leaves the others alone, since they are M-orthogonal to 1."""
+    M = sp.csr_matrix(M, dtype=float)
+    if M.shape != (op.m, op.m) or not (shear > 0.0 and bulk > 0.0):
+        raise ValueError(f"schur_from_mass: M must be ({op.m}, {op.m}) and the moduli positive")
+    c = 1.0 / shear + (0.0 if np.isinf(bulk) else 1.0 / bulk)
+    solve, one = factorised_solver(c * M), np.ones(op.m)
+    held = float(np.linalg.norm(op.B.T @ one)) <= GAUGE_TOL * (float(sp.linalg.norm(op.B)) or 1.0) * np.sqrt(op.m)
+    if not held or np.isinf(bulk):
+        return solve
+    more = (bulk - 1.0 / c) / float(one @ (M @ one))
+
+    def corrected(v: np.ndarray) -> np.ndarray:
+        return solve(v) + more * float(np.sum(v))
+    return corrected
+
+
 class BlockPreconditioner(spla.LinearOperator):
     """Block preconditioner as an operator (v ↦ P⁻¹ v) that counts its block solves.
 
@@ -200,13 +224,12 @@ def saddle_solve(op: SaddleOperator, f: np.ndarray, g: np.ndarray, preconditione
     """Solve K [u; p] = [f; g] by preconditioned MINRES (``"diagonal"``, ``"none"``) or GMRES (``"triangular"``).
 
     ``S_hat``: sparse SPD matrix or solve callable for Ŝ (required unless ``preconditioner="none"``); for a stable
-    mixed pair the scaled pressure mass matrix c M with c = 1/G + 1/K_bulk (``docs/foundations/SADDLE_POINT.md``; the
-    spectrum of Ŝ⁻¹S lies in a fixed interval on pressures orthogonal to constants, the constant mode has the eigenvalue
-    G/(G + K_bulk)).
-    ``A_hat``: solve callable or sparse matrix for Â (default: the operator's own A-solve, i.e. exact).
-    ``rtol``: target of the explicit ‖b − K x‖₂/‖b‖₂ (converged when ≤ 10 rtol, the convention of
-    :func:`toporlogy.solvers.diagnostics.krylov_solve`); a Krylov run that stops on its recursive (preconditioned)
-    estimate with a larger explicit residual is restarted from its iterate (``max_restarts``, each with rtol/10).
+    mixed pair :func:`schur_from_mass` (``docs/foundations/SADDLE_POINT.md``).
+    ``A_hat``: solve callable or sparse matrix for Â (default: the operator's own A-solve, i.e. exact). An incomplete LU
+    is not symmetric and is refused with ``"diagonal"``: MINRES would stop on an estimate that is not the residual's.
+    ``rtol``: target of the explicit ‖b − K x‖₂/‖b‖₂. MINRES stops by it (``explicit`` of
+    :func:`toporlogy.solvers.diagnostics.krylov_solve`); a GMRES run that stops on its recursive estimate with an
+    explicit residual above 10 rtol is restarted from its iterate (``max_restarts``, each with rtol/10).
 
     Pressure null space: ``null_vector`` z with Bᵀz = 0 and C z = 0 (checked; K has the null vector (0, z),
     e.g. z = 1 for
@@ -247,6 +270,9 @@ def saddle_solve(op: SaddleOperator, f: np.ndarray, g: np.ndarray, preconditione
     b_eff = np.concatenate([f, g_eff])
     nb = float(np.linalg.norm(b)) or 1.0
     P: BlockPreconditioner | None = None
+    if preconditioner == "diagonal" and getattr(A_hat, "kind", "lu") == "ilu":
+        raise ValueError("an incomplete LU is not symmetric and no preconditioner for MINRES; use "
+                         "preconditioner=\"triangular\" (GMRES)")
     if preconditioner == "diagonal":
         P = block_diagonal_preconditioner(op.A_solve if A_hat is None else A_hat, S_hat, n, m)
     elif preconditioner == "triangular":
@@ -259,7 +285,8 @@ def saddle_solve(op: SaddleOperator, f: np.ndarray, g: np.ndarray, preconditione
     status = "max_iterations"
     tol = rtol
     for k in range(max_restarts + 1):
-        r = krylov_solve(K, b_eff, method, "symmetric_indefinite", M=P, rtol=tol, maxiter=maxiter, x0=x)
+        r = krylov_solve(K, b_eff, method, "symmetric_indefinite", M=P, rtol=tol, maxiter=maxiter, x0=x,
+                         explicit=method == "minres")
         x, its, status = r.x, its + r.iterations, r.status
         hist.extend(r.history)
         if r.residual <= 10.0 * rtol:                # the target is the *original* rtol, not the tightened one

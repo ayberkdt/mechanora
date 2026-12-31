@@ -144,3 +144,11 @@ statement is on q ⟂ constants (the constant's eigenvalue is G/(G+K), small for
 hypothesis, not of the code. The cost is bounded: one small isolated eigenvalue, counts flat in h (≤ 1.12 T6, ≤ 1.24 Q9 at
 fixed ν) and equal for ν = 0.4999 and 0.5; the ν = 0.3 → ν ≥ 0.49 step doubles the count. Ledger entries:
 `docs/foundations/ledger_additions/L6_saddle.json` (6 strict xfails).
+
+## 31 December 2026: the misses taken up again
+
+`schur_from_mass` (constant pressure set right) and a MINRES that stops by the residual itself: L6b1b holds at ν = 0.4999 (κ 9.2,
+registered 200) and L6c2a for T6 (1.83, registered 2). L6c2b stays a miss of its number (42 beside 40) and is closed as a finding: the
+40 had no derivation; L6c2d tests the count against the bound that the computed spectrum gives. L6c4 (the cap of 500 bounded the
+ratio) and L6e (an incomplete LU is not symmetric and no preconditioner for MINRES; refused now) were wrong checks. All in
+`docs/vv_kapanan.md`; no registered number was changed.
