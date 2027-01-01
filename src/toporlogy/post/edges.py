@@ -10,6 +10,9 @@ support.
 triangles around them keep their angles. The other sides that cross it are split there, and a triangle over a corner of
 three faces gets the corner. Then the triangles beside the edges are made better: points move within their faces, sides
 turn, and points that are left too near to another go. All of this only where the edge belongs to the shape.
+
+Where several edges lie closer together than a mesh of this size can follow, triangles may cut each other afterwards, or
+have no height. The surface around such a place is then left as it was, and the rest is done once more.
 """
 from __future__ import annotations
 
@@ -20,6 +23,7 @@ import numpy as np
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
+from toporlogy.post.mesh import crossings
 from toporlogy.post.primitives import BoxPrimitive, CylinderPrimitive, PlanePrimitive, Primitive, SpherePrimitive
 
 __all__ = ["ShapeFace", "exact_faces", "with_edges"]
@@ -105,6 +109,12 @@ def _sides(F: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return s[order[::2]], np.stack([order[::2], order[1::2]], axis=1) % len(F)
 
 
+def _closed(F: np.ndarray) -> bool:
+    """Whether every side belongs to two triangles."""
+    s = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), axis=1)
+    return bool((np.unique(s, axis=0, return_counts=True)[1] == 2).all())
+
+
 class _Around:
     """Triangles around every point."""
 
@@ -123,6 +133,13 @@ class _Work:
     def __init__(self, faces: Sequence[ShapeFace], phi: Places, e: float) -> None:
         self.faces, self.phi, self.e, self.near = faces, phi, e, 1e-3 * e
         self.way = np.ones(len(faces))
+        self.left, self.reach = np.zeros((0, 3)), 0.0                      # places around which nothing is to be done
+
+    def may(self, X: np.ndarray) -> np.ndarray:
+        """Which places are not near one that is to be left alone."""
+        if not len(self.left) or not len(X):
+            return np.ones(len(X), bool)
+        return np.asarray(cKDTree(self.left).query(X)[0] > self.reach)
 
     # ------------------------------------------------------------------------------------------ places and faces
     def lies(self, X: np.ndarray) -> np.ndarray:
@@ -222,7 +239,7 @@ class _Work:
                 sets = np.stack([on[go].argmax(axis=1), np.full(len(go), k)], axis=1)
                 P, good = self.meet(V[go], sets)
                 far = np.linalg.norm(P - V[go], axis=1)
-                good = self.is_edge(P, sets, good & (far < 0.5 * self.e))
+                good = self.is_edge(P, sets, good & (far < 0.5 * self.e) & self.may(P))
                 rows += list(zip(far[good].tolist(), go[good].tolist(), P[good], strict=True))
         around, moved = _Around(F, len(V)), set()
         for _, v, X in sorted(rows, key=lambda r: r[:2]):
@@ -286,7 +303,8 @@ class _Work:
         return corner
 
     def split(self, V: np.ndarray, F: np.ndarray) -> tuple[np.ndarray, np.ndarray, bool]:
-        """The triangles over edges and corners split there, and whether there were any."""
+        """The triangles over edges and corners split there, and whether there were any. A split that would leave the
+        surface open is not made."""
         on, tree = self.lies(V), cKDTree(V)
         s = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), axis=1)
         s, back_to = np.unique(s, axis=0, return_inverse=True)
@@ -294,7 +312,9 @@ class _Work:
         corner = self.over_corners(V, F, on)
         over = ~np.isnan(corner[:, 0])
         good = tree.query(P)[0] > self.near if len(P) else np.zeros(0, bool)           # what is there is not put again
-        over[over] = tree.query(corner[over])[0] > self.near if over.any() else False
+        good &= self.may(P)
+        if over.any():
+            over[over] = (tree.query(corner[over])[0] > self.near) & self.may(corner[over])
         if not good.any() and not over.any():
             return V, F, False
         W, G = V, F
@@ -319,7 +339,8 @@ class _Work:
         first, which = _once(W, self.near)
         G = first[which][G]
         _, which, times = np.unique(np.sort(G, axis=1), axis=0, return_inverse=True, return_counts=True)
-        return W, G[times[which.reshape(-1)] == 1], True
+        G = G[times[which.reshape(-1)] == 1]
+        return (W, G, True) if _closed(G) else (V, F, False)
 
     # ------------------------------------------------------------------------------------- better triangles beside them
     def moved(self, V: np.ndarray, F: np.ndarray, on: np.ndarray) -> np.ndarray:
@@ -332,7 +353,7 @@ class _Work:
             beside[F[beside[F].any(axis=1)]] = True
         used = np.zeros(len(on), bool)
         used[F] = True
-        for v in np.flatnonzero(beside & used & (count > 0) & (count < 3)).tolist():
+        for v in np.flatnonzero(beside & used & (count > 0) & (count < 3) & self.may(V)).tolist():
             tri = around(v)
             T, here = V[F[tri]], F[tri] == v
             q = float(_judged(T, R[tri]).min())
@@ -355,9 +376,10 @@ class _Work:
         """Sides turned between two triangles of one face, where that makes the smallest of their angles larger."""
         F = F.copy()
         for _ in range(5):
-            least = _judged(V[F], self.outwards(V, F, on))
+            least, may = _judged(V[F], self.outwards(V, F, on)), self.may(V)
             s, two = _sides(F)
-            go = np.flatnonzero((least[two].min(axis=1) < 20.0) & ((on[s[:, 0]] & on[s[:, 1]]).sum(axis=1) == 1))
+            go = np.flatnonzero((least[two].min(axis=1) < 20.0) & ((on[s[:, 0]] & on[s[:, 1]]).sum(axis=1) == 1)
+                                & may[s].all(axis=1))
             touched, have = np.zeros(len(F), bool), {tuple(q) for q in s.tolist()}
             for k in go[np.argsort(least[two[go]].min(axis=1))].tolist():
                 (a, b), (f, g) = s[k].tolist(), two[k].tolist()
@@ -383,7 +405,7 @@ class _Work:
         go on to there and better triangles are left."""
         R = self.outwards(V, F, on)
         F, alive, angles = F.copy(), np.ones(len(F), bool), _judged(V[F], R)
-        around, touched = _Around(F, len(V)), np.zeros(len(V), bool)
+        around, touched = _Around(F, len(V)), ~self.may(V)
         for f in np.flatnonzero(angles < least)[np.argsort(angles[angles < least])].tolist():
             v3 = F[f]
             size = np.linalg.norm(V[v3] - V[np.roll(v3, -1)], axis=1)
@@ -461,17 +483,23 @@ def with_edges(V: np.ndarray, F: np.ndarray, shapes: Sequence[Primitive], phi: P
     """The closed surface ``V``, ``F`` of cells of the size ``e`` with the edges and corners between the exact faces of
     ``shapes`` (notes of the module), as far as they are on the surface φ = 0 of the shape. Returns which points lie on
     exact faces, too. Points count as on a face within a thousandth of ``e``."""
-    faces, V = [f for s in shapes for f in exact_faces(s)], np.array(V, float)
+    faces, V0 = [f for s in shapes for f in exact_faces(s)], np.array(V, float)
     if not faces:
-        return V, F, np.zeros(len(V), bool)
-    work = _Work(faces, phi, e)
-    V = work.moved_onto(V, F)
-    for _ in range(4):                           # a side over two edges, or a triangle over a corner, needs two rounds
-        V, F, more = work.split(V, F)
-        if not more:
-            break
-    on = work.lies(V)
-    for _ in range(3):
-        V = work.moved(V, F, on)
-        F = work.without_short_sides(V, work.turned(V, F, on), on)
-    return work.moved(V, F, on), F, on.any(axis=1)
+        return V0, F, np.zeros(len(V0), bool)
+    work, was = _Work(faces, phi, e), min(float(_shapes(V0[F])[0].min()), 5.0)
+    for k in range(6):
+        W, G = work.moved_onto(V0, F), F
+        for _ in range(4):                       # a side over two edges, or a triangle over a corner, needs two rounds
+            W, G, more = work.split(W, G)
+            if not more:
+                break
+        on = work.lies(W)
+        for _ in range(3):
+            W = work.moved(W, G, on)
+            G = work.without_short_sides(W, work.turned(W, G, on), on)
+        W = work.moved(W, G, on)
+        bad = np.union1d(crossings(W, G), np.flatnonzero(_shapes(W[G])[0] < was - 1e-6))
+        if not len(bad):
+            return W, G, on.any(axis=1)
+        work.left, work.reach = np.concatenate([work.left, W[G[bad]].mean(axis=1)]), (1.5 + 0.5 * k) * e
+    return V0, F, work.lies(V0).any(axis=1)

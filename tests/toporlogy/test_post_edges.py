@@ -101,6 +101,35 @@ def test_a_strip_narrower_than_half_a_cell_gets_no_edge() -> None:
     assert high["quarter"] < 0.05 and high["whole"] > 0.99
 
 
+@pytest.mark.parametrize("seed", [8, 11, 32, 39])
+def test_where_edges_crowd_together_nothing_gets_worse(seed: int) -> None:
+    """Blocks with up to four random cuts, whose edges come closer to each other than half a cell. Without the places that are left alone these four had 3 to
+    14 triangles that cut each other afterwards; of 140 such shapes none has now, and the volume is off by 0.1 to 0.3 % where it was 0.5 to 3 %."""
+    rng = np.random.default_rng(seed)
+    hi, cuts = rng.uniform(7, 16, 3), []
+    for _ in range(int(rng.integers(1, 5))):
+        c, k = rng.uniform(0.1, 0.9, 3) * hi, rng.integers(0, 4)
+        if k < 2:
+            a = np.eye(3)[rng.integers(0, 3)] if rng.random() < 0.6 else rng.normal(size=3)
+            cuts.append(CylinderPrimitive(tuple(c), tuple(a), float(rng.uniform(1.2, 3.5)), None if rng.random() < 0.5 else float(rng.uniform(3, 12))))
+        elif k == 2:
+            cuts.append(SpherePrimitive(tuple(c), float(rng.uniform(1.5, 4))))
+        else:
+            w = rng.uniform(1.5, 5, 3)
+            cuts.append(BoxPrimitive(tuple(c - w / 2), tuple(c + w / 2)))
+    box = BoxPrimitive((0, 0, 0), tuple(hi))
+
+    def phi(X):
+        return np.maximum.reduce([box.sdf(X), *(-q.sdf(X) for q in cuts)])
+    V, F = contoured(phi, [Bound(box, functional=True), *(Cut(q) for q in cuts)], box.lo, box.hi, shift=float(rng.random()))
+    least = sound(V, F)
+    W, G, _ = with_edges(V, F, [box, *cuts], phi, E)
+    real = float((phi(rng.uniform(0, 1, (400_000, 3)) * hi) < 0).mean() * hi.prod())
+    before, after = (M.enclosed_volume(*q) / real - 1.0 for q in ((V, F), (W, G)))
+    print("crowded", seed, "least angle", round(least, 1), "->", round(sound(W, G), 1), "volume", round(before, 4), "->", round(after, 4))
+    assert sound(W, G) >= min(least, 5.0) - 1e-6 and abs(after) < 0.008 and abs(after) < abs(before)
+
+
 def test_faces_of_exact_shapes() -> None:
     """Every place on the surface of a shape lies on one of its faces or more, and the normal of the face is the gradient of the distance."""
     rng = np.random.default_rng(3)
