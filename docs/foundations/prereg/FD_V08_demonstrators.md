@@ -111,3 +111,18 @@ Two gaps were found and stay open: no gust on a wing whose strips do not meet it
 **Another environment.** The first try with Python 3.13 had five of the six against it. In B the push was 0.001 in every mode, and the signs of modes are those of the eigenvalue solver: the script was wrong. In C, D and E numbers that are errors themselves, 1e-9 and the like, were held against each other as if they were results; the test now compares their verdicts, and everything else as registered. F is different: its run ends by its count of iterations, and what it has then follows the rounding errors. With other versions the second part has 1.62 times the allowed stress in place of 1.14, and five rounds are needed in place of four. The part that holds has the same area to 0.7 % and the same verdicts, but the 5 % that were registered are missed, and the test says so (xfail with other versions than those of the report).
 
 **State of V08.** The criterion of the plan is met: six demonstrators on frozen numbers, each with numbers from outside, targets met or missed as written, and the fields that are not there named. Simulation only: nothing was built or measured, no data were held back because there are none, and no part may be used on the strength of this.
+
+## Addition, 1 January 2027: A and F again
+
+A consists of thin solid cells. Their shear across the wall is now taken at the height of the point and not in the middle of the cell (`FD_C04_thin_cells.md`), which counts in its bend: the first frequency is 217.9 Hz for 216.6, the second 861 for 844, and since the spectrum falls from 800 Hz on, the box feels 12.4 g along y for 15.8. All 13 targets are met as before.
+
+F solves its subproblems to the end now and was run with Python 3.13, NumPy 2.5 and SciPy 1.17, the versions of its kept report from now on.
+
+| F | Kept until now (Python 3.11) | The same code, Python 3.13 | Subproblems finished, Python 3.13 |
+|---|---|---|---|
+| full: area of the rounds | 0.173, 0.180, 0.181, **0.182** | 0.173, 0.181, 0.181, 0.182, **0.193** | 0.173, 0.181, 0.181, 0.182, **0.196** |
+| full: worst value on the part | 0.90 | 0.91 | 0.87 |
+| full: narrowest gap (F9, at least 1.0 mm) | 1.02 | 0.83, missed | 0.28, missed |
+| reduced: area, worst value | 0.202, 0.93 | 0.201, 0.86 | 0.208, 1.02 |
+
+The first three corrections give the same areas in all three columns. Whether the third one holds or a fourth is needed is decided by where the last notch lies, and that follows the rounding errors, as was said above. So F4 stays missed and F9 is missed too: the width of a gap was never asked of the design. The lightest part that holds is not what such a run finds; it finds one that holds.

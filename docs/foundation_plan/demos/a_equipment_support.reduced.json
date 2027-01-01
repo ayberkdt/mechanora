@@ -6,14 +6,14 @@
  "made with": {
   "python": "3.13.18",
   "numpy": "2.5.3",
-  "scipy": "1.18.1"
+  "scipy": "1.17.1"
  },
  "targets": [
   {
    "id": "A1",
    "what": "15 g along each axis: largest stress times 1.25 over the yield stress",
    "reason": "A-basis yield stress of the record; the error of the mesh is added",
-   "value": 0.0585432265278765,
+   "value": 0.05900041198169949,
    "unit": "",
    "beside": null,
    "by": "",
@@ -25,7 +25,7 @@
    "id": "A2",
    "what": "reactions against mass times acceleration, worst axis",
    "reason": "equilibrium",
-   "value": 2.3734347820436597e-12,
+   "value": 9.049649918324576e-12,
    "unit": "",
    "beside": null,
    "by": "",
@@ -49,7 +49,7 @@
    "id": "A4",
    "what": "mass that the modes below 10 kHz carry, least of three axes",
    "reason": "the usual 90 percent rule",
-   "value": 0.9418334190796862,
+   "value": 0.9421920120362052,
    "unit": "",
    "beside": null,
    "by": "",
@@ -61,11 +61,11 @@
    "id": "A5",
    "what": "first frequency on cells of 1.5 times the size",
    "reason": "convergence",
-   "value": 217.0643806137897,
+   "value": 218.18726322572562,
    "unit": "Hz",
-   "beside": 217.55826230545546,
+   "beside": 218.52206557229852,
    "by": "this library",
-   "off": -0.0022701123204060814,
+   "off": -0.0015321214619496981,
    "limit": "within 0.02",
    "verdict": "PASS"
   },
@@ -73,7 +73,7 @@
    "id": "A6",
    "what": "answer of the box in 20 to 2000 Hz: reduced to 6 + 6 unknowns against all, largest difference over the peak",
    "reason": "modes above twice the band are left out",
-   "value": 3.78268062742359e-06,
+   "value": 1.660301201428438e-06,
    "unit": "",
    "beside": null,
    "by": "",
@@ -85,11 +85,11 @@
    "id": "A7",
    "what": "acceleration of the box by its first mode against Miles' formula",
    "reason": "Miles takes a flat spectrum up to infinity",
-   "value": 8.055259452629741,
+   "value": 8.066017654290881,
    "unit": "g",
-   "beside": 8.064008795034788,
+   "beside": 8.074727874866769,
    "by": "closed form",
-   "off": -0.001084986714105951,
+   "off": -0.0010787014387194649,
    "limit": "within 0.1",
    "verdict": "PASS"
   },
@@ -97,19 +97,19 @@
    "id": "A8",
    "what": "shock: largest acceleration of the box in time against the sum of the shock spectra",
    "reason": "the absolute sum is an upper bound",
-   "value": 49.726240363519146,
+   "value": 49.74862301482755,
    "unit": "g",
    "beside": null,
    "by": "",
    "off": null,
-   "limit": "at most 50.3785",
+   "limit": "at most 50.2755",
    "verdict": "PASS"
   },
   {
    "id": "A9",
    "what": "damage of the random load, three axes, over 1",
    "reason": "a factor of 4 on the time; Dirlik's formula",
-   "value": 1.0197282429794133e-09,
+   "value": 2.83529487747319e-10,
    "unit": "",
    "beside": null,
    "by": "",
@@ -121,7 +121,7 @@
    "id": "A10",
    "what": "lightest support with a first frequency of 120 Hz and the static index: mass over the first design",
    "reason": "the first design was not made for it",
-   "value": 0.4423879431417473,
+   "value": 0.44144612451850823,
    "unit": "",
    "beside": null,
    "by": "",
@@ -133,7 +133,7 @@
    "id": "A11",
    "what": "its first frequency on the finer mesh over 120 Hz",
    "reason": "convergence",
-   "value": 1.0000000039748307,
+   "value": 1.0000000056923717,
    "unit": "",
    "beside": null,
    "by": "",
@@ -145,7 +145,7 @@
    "id": "A12",
    "what": "its static index and its random damage on the finer mesh, the larger",
    "reason": "all limits again on the design that is returned",
-   "value": 0.17720572333996001,
+   "value": 0.1783902966229826,
    "unit": "",
    "beside": null,
    "by": "",
@@ -157,7 +157,7 @@
    "id": "A13",
    "what": "an even thinner wall of the first width with the same first frequency: its mass over that of the design",
    "reason": "otherwise nothing was gained by the second variable",
-   "value": 1.4616092699348,
+   "value": 1.462988592409158,
    "unit": "",
    "beside": null,
    "by": "",
@@ -168,18 +168,18 @@
  ],
  "values": {
   "largest static stress": {
-   "value": 11.301957465923152,
+   "value": 11.390218582701294,
    "unit": "MPa",
    "by": "this library",
    "stage": "static",
-   "error": 1.5772729721672099
+   "error": 1.5531702159797067
   },
   "static index": {
-   "value": 0.0585432265278765,
+   "value": 0.05900041198169949,
    "unit": "",
    "by": "this library",
    "stage": "static",
-   "error": 0.008170146559504834
+   "error": 0.008045296229844182
   },
   "mass of the sheet": {
    "value": 302.0166463401123,
@@ -189,7 +189,7 @@
    "error": null
   },
   "reaction error": {
-   "value": 2.3734347820436597e-12,
+   "value": 9.049649918324576e-12,
    "unit": "",
    "by": "this library",
    "stage": "static",
@@ -203,42 +203,42 @@
    "error": null
   },
   "first frequency": {
-   "value": 217.0643806137897,
+   "value": 218.18726322572562,
    "unit": "Hz",
    "by": "this library",
    "stage": "modes",
    "error": null
   },
   "frequency 2": {
-   "value": 850.6751143034311,
+   "value": 865.2061356748445,
    "unit": "Hz",
    "by": "this library",
    "stage": "modes",
    "error": null
   },
   "frequency 3": {
-   "value": 2006.489345907676,
+   "value": 2043.6701513904204,
    "unit": "Hz",
    "by": "this library",
    "stage": "modes",
    "error": null
   },
   "frequency 4": {
-   "value": 2736.971266068683,
+   "value": 2798.7011447669893,
    "unit": "Hz",
    "by": "this library",
    "stage": "modes",
    "error": null
   },
   "carried mass": {
-   "value": 0.9418334190796862,
+   "value": 0.9421920120362052,
    "unit": "",
    "by": "this library",
    "stage": "modes",
    "error": null
   },
   "first frequency coarser": {
-   "value": 217.55826230545546,
+   "value": 218.52206557229852,
    "unit": "Hz",
    "by": "this library",
    "stage": "modes",
@@ -259,63 +259,63 @@
    "error": null
   },
   "reduced difference": {
-   "value": 3.78268062742359e-06,
+   "value": 1.660301201428438e-06,
    "unit": "",
    "by": "this library",
    "stage": "reduced model",
    "error": null
   },
   "acceleration of the box along x, rms": {
-   "value": 11.769636407287644,
+   "value": 10.76427877988698,
    "unit": "g",
    "by": "this library",
    "stage": "shaken",
    "error": null
   },
   "acceleration of the box along y, rms": {
-   "value": 14.509904022740487,
+   "value": 11.955800707589317,
    "unit": "g",
    "by": "this library",
    "stage": "shaken",
    "error": null
   },
   "acceleration of the box along z, rms": {
-   "value": 22.031785993508603,
+   "value": 22.01677700633582,
    "unit": "g",
    "by": "this library",
    "stage": "shaken",
    "error": null
   },
   "first mode rms": {
-   "value": 8.055259452629741,
+   "value": 8.066017654290881,
    "unit": "g",
    "by": "this library",
    "stage": "shaken",
    "error": null
   },
   "miles rms": {
-   "value": 8.064008795034788,
+   "value": 8.074727874866769,
    "unit": "g",
    "by": "closed form",
    "stage": "shaken",
    "error": null
   },
   "shock in time": {
-   "value": 49.726240363519146,
+   "value": 49.74862301482755,
    "unit": "g",
    "by": "this library",
    "stage": "shaken",
    "error": null
   },
   "shock by the sum of spectra": {
-   "value": 50.37848040355757,
+   "value": 50.27554682451131,
    "unit": "g",
    "by": "this library",
    "stage": "shaken",
    "error": null
   },
   "random damage": {
-   "value": 1.0197282429794133e-09,
+   "value": 2.83529487747319e-10,
    "unit": "",
    "by": "this library",
    "stage": "shaken",
@@ -329,42 +329,42 @@
    "error": null
   },
   "thickness": {
-   "value": 6.3703863812411585,
+   "value": 6.356824193063364,
    "unit": "mm",
    "by": "this library",
    "stage": "lighter",
    "error": null
   },
   "height": {
-   "value": 50.0,
+   "value": 50.00000000002478,
    "unit": "mm",
    "by": "this library",
    "stage": "lighter",
    "error": null
   },
   "lighter mass": {
-   "value": 0.4423879431417473,
+   "value": 0.44144612451850823,
    "unit": "",
    "by": "this library",
    "stage": "lighter",
    "error": null
   },
   "lighter frequency": {
-   "value": 1.0000000039748307,
+   "value": 1.0000000056923717,
    "unit": "",
    "by": "this library",
    "stage": "lighter",
    "error": null
   },
   "lighter index": {
-   "value": 0.17720572333996001,
+   "value": 0.1783902966229826,
    "unit": "",
    "by": "this library",
    "stage": "lighter",
    "error": null
   },
   "baseline mass": {
-   "value": 1.4616092699348,
+   "value": 1.462988592409158,
    "unit": "",
    "by": "this library",
    "stage": "lighter",
@@ -374,32 +374,32 @@
  "stages": [
   {
    "stage": "static",
-   "seconds": 3.2,
-   "left out": ""
-  },
-  {
-   "stage": "another program",
-   "seconds": 3.8,
-   "left out": ""
-  },
-  {
-   "stage": "modes",
    "seconds": 2.0,
    "left out": ""
   },
   {
+   "stage": "another program",
+   "seconds": 2.1,
+   "left out": ""
+  },
+  {
+   "stage": "modes",
+   "seconds": 1.1,
+   "left out": ""
+  },
+  {
    "stage": "reduced model",
-   "seconds": 22.7,
+   "seconds": 10.8,
    "left out": ""
   },
   {
    "stage": "shaken",
-   "seconds": 2.4,
+   "seconds": 1.2,
    "left out": ""
   },
   {
    "stage": "lighter",
-   "seconds": 142.8,
+   "seconds": 68.2,
    "left out": ""
   }
  ],
