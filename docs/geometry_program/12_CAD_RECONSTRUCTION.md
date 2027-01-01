@@ -28,11 +28,11 @@ Patches of 3 mm, one and a half voxels. *Lost*: compliance times volume against 
 
 | Design | Faces | Size | Lost | Patches | Corrected | First frequency | Buckling | Stress |
 |---|---:|---:|---:|---:|---:|---|---|---|
-| cantilever | 560 | 3 | -0.1 % | -0.4 % | -15.0 % | 1939 → 1948 | 271 → 288 | 77 → 44 |
-| bridge | 757 | 3 | +0.7 % | -0.1 % | -9.2 % | 6790 → 7501 | 752 → 1054 | 18 → 18 |
-| bracket | 952 | 3 | +47.5 % | +21.6 % | -74.8 % | 47933 → 49199 | – | 12 → 4 |
-| stool | 860 | 2.7 | -0.5 % | -0.2 % | -19.5 % | 4454 → 5474 | 382 → 528 | 53 → 36 |
-| crank | 477 | 3 | +1.0 % | +1.1 % | -12.3 % | 1828 → 1916 | 199 → 180 | 28 → 24 |
+| cantilever | 560 | 3 | -0.0 % | -0.4 % | -15.0 % | 1939 → 1948 | 271 → 288 | 77 → 44 |
+| bridge | 757 | 3 | +1.0 % | -0.1 % | -9.2 % | 6790 → 7501 | 752 → 1054 | 18 → 18 |
+| bracket | 952 | 3 | +44.0 % | +21.6 % | -74.8 % | 47933 → 49199 | – | 12 → 4 |
+| stool | 860 | 2.7 | -0.6 % | -0.2 % | -19.5 % | 4454 → 5474 | 382 → 528 | 53 → 36 |
+| crank | 477 | 3 | +1.2 % | +1.1 % | -12.3 % | 1828 → 1916 | 199 → 180 | 28 → 24 |
 
 Netgen meshed the STEP file of every one of the ten solids and NGSolve calculated it: compliances within 0.67 %, first frequencies within 0.61 %. The correction gives 9.2 to 74.8 %, and the other program sees the same quotients within 0.77 %.
 
@@ -40,7 +40,7 @@ The buckling factors are printed and not judged. These are bulky parts, and a fa
 
 **The bracket was held where it should not be.** The holes of its bolts go through the whole part, and the duty of this table holds their walls wherever there is material, nearly up to the lug; the densities were made for bolts that hold in the bosses only. Both programs were given these supports, so they agreed. It came to light when demonstrator D7, drawn in the same way, was 14 times stiffer than any body of its volume can be. Its row stays as an example of what can happen: the load goes through a ring with a wall of 3 mm, as thick as a patch, patches round off the material around it, and a third of the stiffness is lost although volume, topology and distance are right.
 
-**Held in its bosses** the same design is within 1.6 % of its triangles and no softer than with patches of 2 mm (-0.1 %); the correction gives 17.0 %, and Netgen with NGSolve see the same within 0.16 %. Its compliance is 7.3 times the least that a body of this volume can have. The other four lose at most 1.1 % to their patches and are within 1.0 % of the triangles of their field. In the first run two of them were 4.3 and 4.4 % stiffer than these: the mesh of the field had lost the edges of the design space and the volume of its chords, and not the solid.
+**Held in its bosses** the same design is within 1.8 % of its triangles and no softer than with patches of 2 mm (-0.1 %); the correction gives 17.0 %, and Netgen with NGSolve see the same within 0.16 %. Its compliance is 7.3 times the least that a body of this volume can have. The other four lose at most 1.1 % to their patches and are within 1.2 % of the triangles of their field. In the first run two of them were 4.3 and 4.4 % stiffer than these: the mesh of the field had lost the edges of the design space and the volume of its chords, and not the solid.
 
 So a rebuilt part has to be calculated, and not only measured, before it is called good; and its supports have to be looked at with a formula, because two programs that are given the same mistake agree.
 

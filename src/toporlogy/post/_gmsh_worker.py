@@ -5,9 +5,9 @@ gmsh hang (seen once after an OpenCASCADE STEP read in metres in the same proces
 gmsh's runtime never meets torch / MKL in one process. Imports only gmsh and numpy.
 
 Modes (comma-separated ``modes``, default ``reparametrize,discrete``, tried in order): "reparametrize" =
-``classifySurfaces`` + ``createGeometry`` (the surface is remeshed at the target size); if that fails, "discrete" =
-the STL triangles are kept as the boundary. ``sizes.npz``: V, F and an edge length at every vertex, which the cells
-follow.
+``classifySurfaces`` + ``createGeometry`` (the surface is remeshed at the target size), split where it bends by more
+than ``angle_deg``, and if two pieces then overlap, by 1.25 or 1.5 times as much; if that fails, "discrete" = the STL
+triangles are kept as the boundary. ``sizes.npz``: V, F and an edge length at every vertex, which the cells follow.
 gmsh 10-node order: vertices 0-3, edges (0,1) (1,2) (2,0) (3,0) (3,2) (3,1).
 """
 from __future__ import annotations
@@ -54,7 +54,8 @@ def main(src: str, dst: str, size: float, angle_deg: float, modes: str = "repara
     import gmsh
     t0 = time.perf_counter()
     last = ""
-    for mode in modes.split(","):
+    tries = [(m, share) for m in modes.split(",") for share in ((1.0, 1.25, 1.5) if m == "reparametrize" else (1.0,))]
+    for mode, share in tries:
         gmsh.initialize()
         try:
             gmsh.option.restoreDefaults()
@@ -62,7 +63,7 @@ def main(src: str, dst: str, size: float, angle_deg: float, modes: str = "repara
             gmsh.option.setNumber("General.NumThreads", 1)
             gmsh.merge(src)
             if mode == "reparametrize":
-                gmsh.model.mesh.classifySurfaces(angle_deg * math.pi / 180, True, True, math.pi)
+                gmsh.model.mesh.classifySurfaces(share * angle_deg * math.pi / 180, True, True, math.pi)
                 gmsh.model.mesh.createGeometry()
             surf = gmsh.model.getEntities(2)
             loop = gmsh.model.geo.addSurfaceLoop([e[1] for e in surf])
@@ -85,7 +86,7 @@ def main(src: str, dst: str, size: float, angle_deg: float, modes: str = "repara
             np.savez(dst, X=X, T=T, faces=Fb, mode=np.array(mode), seconds=np.array(time.perf_counter() - t0))
             return 0
         except Exception as exc:  # noqa: BLE001 - try the next mode
-            last = f"{mode}: {exc}"
+            last = f"{mode} at {share * angle_deg:g} degrees: {exc}"
         finally:
             gmsh.finalize()
     sys.stderr.write(f"gmsh failed: {last}\n")

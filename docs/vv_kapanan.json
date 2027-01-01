@@ -3801,7 +3801,7 @@
    "nodeid": "tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[cantilever]",
    "as": "fixed",
    "registered": "GP_G10d MJ2: konsol, alanının üçgenlerinden %4.3 daha rijit (iki yönde %4 kayıtlı). Üçgenler kiriş olarak hacim ve rijitlik kaybeder; 2 mm yamalara göre fark %-0.4",
-   "why": "Fark yamalarda değil, alanın hesaplandığı ağdaydı: yeniden örülen yüzey tasarım kutusunun kenarlarını kesiyor ve kirişlerinin hacmini kaybediyordu. Kenarları ve hacmi koruyan yüzeyle konsol üçgenlerinden %0,1 ayrı (önce %4,3); kayıtlı iki sınır da tutuyor.",
+   "why": "Fark yamalarda değil, alanın hesaplandığı ağdaydı: yeniden örülen yüzey tasarım kutusunun kenarlarını kesiyor ve kirişlerinin hacmini kaybediyordu. Kenarları ve hacmi koruyan yüzeyle konsol üçgenlerinden %0,02 ayrı (önce %4,3); kayıtlı iki sınır da tutuyor.",
    "now": [
     "tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[cantilever]"
    ],
@@ -3826,7 +3826,7 @@
    "nodeid": "tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[stool]",
    "as": "fixed",
    "registered": "GP_G10d MJ2: tabure, alanının üçgenlerinden %4.4 daha rijit (iki yönde %4 kayıtlı); 2 mm yamalara göre fark %-0.2",
-   "why": "Konsoldaki neden: alanın ağı kenarları kesiyor, 0,6 mm'lik duvarların bir bölümünü de kaybediyordu. Yüzey artık istenen boyda doğru topolojiyle örülüyor; tabure üçgenlerinden %0,5 ayrı (önce %4,4), kayıtlı iki sınır da tutuyor.",
+   "why": "Konsoldaki neden: alanın ağı kenarları kesiyor, 0,6 mm'lik duvarların bir bölümünü de kaybediyordu. Yüzey artık istenen boyda doğru topolojiyle örülüyor; tabure üçgenlerinden %0,6 ayrı (önce %4,4), kayıtlı iki sınır da tutuyor.",
    "now": [
     "tests/toporlogy/test_reshape.py::test_mj2_what_patches_cost[stool]"
    ],

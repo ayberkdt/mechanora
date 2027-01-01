@@ -56,7 +56,7 @@ def test_mj2_what_patches_cost(name: str) -> None:
 
 
 def test_mj2c_the_triangles_by_the_size_of_their_cells() -> None:
-    """1 January 2027. How far the measure of MJ2 can be trusted: the field of the cantilever changes by 0.8 % between cells of 2 and of 1 mm (it was 4.4 % when the new
+    """1 January 2027. How far the measure of MJ2 can be trusted: the field of the cantilever changes by 0.2 % between cells of 2 and of 1 mm (it was 4.4 % when the new
     mesh cut off the edges of the design space), that of the stool, whose thinnest walls measure 0.6 mm, by 3 % (21 %)."""
     of = json.loads(TRIANGLES.read_text())
     for name, most in (("cantilever", 0.01), ("stool", 0.05)):

@@ -80,23 +80,24 @@ A fault that the designs found before this run stands in the record of its modul
 
 The meshes in which the field is calculated cut the edges of the design space off and lost the volume of their chords (`docs/olcumler/robustness.md`,
 31 December 2026), and MJ2 had measured that as well as the patches. The new meshes keep edges, corners and volume and have no triangles that cut each other, and the volume of a
-field is counted by places inside of its cells. All six calculations were repeated with this code, every stage in a process of its own. The solids
+field is counted by places inside of its cells. All six calculations were repeated with this code, every stage in a process of its own; the fields once more when the
+rims of bores had been put back too (`toporlogy.post.edges`: a first form of these meshes had cut them off, and the walls of three bolt holes kept 78 to 85 % of their area). The solids
 of the bridge, the stool and the crank are those of the first run to the last digit; those of the cantilever and the bracket have 0.2 to 0.3 % less volume, which is what
 their densities have.
 
 | Design | Against patches of 2 mm (%) | Against the triangles (%) | Corrected, here / other programs (%) | First frequency (Hz) | Stress (MPa) |
 |---|---:|---:|---|---|---|
-| cantilever | -0.4 | -0.1 | -15.0 / -15.0 | 1939 → 1948 | 76.9 → 44.2 |
-| bridge | -0.1 | +0.7 | -9.2 / -9.5 | 6790 → 7501 | 18.5 → 18.4 |
-| bracket | +21.6 | +47.5 | -74.8 / -75.0 | 47933 → 49199 | 12.2 → 3.8 |
-| stool | -0.2 | -0.5 | -19.5 / -19.4 | 4454 → 5474 | 53.0 → 36.5 |
-| crank | +1.1 | +1.0 | -12.3 / -12.3 | 1828 → 1916 | 28.3 → 24.4 |
+| cantilever | -0.4 | -0.0 | -15.0 / -15.0 | 1939 → 1948 | 76.9 → 44.2 |
+| bridge | -0.1 | +1.0 | -9.2 / -9.5 | 6790 → 7501 | 18.5 → 18.4 |
+| bracket | +21.6 | +44.0 | -74.8 / -75.0 | 47933 → 49199 | 12.2 → 3.8 |
+| stool | -0.2 | -0.6 | -19.5 / -19.4 | 4454 → 5474 | 53.0 → 36.5 |
+| crank | +1.1 | +1.2 | -12.3 / -12.3 | 1828 → 1916 | 28.3 → 24.4 |
 
-* **MJ2 holds as registered for four of the five designs**: no more than 1.0 % between the solid and the triangles of its field, where the first run had 4.3 and 4.4 % for the cantilever and the stool.
+* **MJ2 holds as registered for four of the five designs**: no more than 1.2 % between the solid and the triangles of its field, where the first run had 4.3 and 4.4 % for the cantilever and the stool.
   What was missed there was a fault of the mesh of the field. The bracket, held along its whole holes, is what it was: a ring as thin as a patch.
-* **The triangles by the size of their cells** (`GP_G10d_ucgenler.json`): cells of 2, 1.5 and 1 mm give the cantilever -0.58, 0 and +0.21 %, where it was +2.5 and −1.9 %; cells of 2, 1.5 and 1.25 mm the
-  stool +3.0, 0 and +0.3 % (+21 and +3.9 % before). Its thinnest walls measure 0.6 mm.
-* **MJ7**: the bracket in its bosses -0.1 % against patches of 2 mm, +1.6 % against its triangles; the correction -17.0 %, by Netgen and NGSolve -17.2 %; 8.8 times the least possible compliance before the correction.
+* **The triangles by the size of their cells** (`GP_G10d_ucgenler.json`): cells of 2, 1.5 and 1 mm give the cantilever +0.0, 0 and +0.2 %, where it was +2.5 and −1.9 %; cells of 2, 1.5 and 1.25 mm the
+  stool +3.0, 0 and +0.4 % (+21 and +3.9 % before). Its thinnest walls measure 0.6 mm.
+* **MJ7**: the bracket in its bosses -0.1 % against patches of 2 mm, +1.8 % against its triangles; the correction -17.0 %, by Netgen and NGSolve -17.2 %; 8.8 times the least possible compliance before the correction.
 * **MJ3, MJ4**: compliances of the ten solids within 0.67 %, first frequencies within 0.61 %, the quotients within 0.77 % (bracket).
 * The buckling factors were not calculated again where they are missing in the data: the machine gave 6 GB this time, and they were never judged.
 

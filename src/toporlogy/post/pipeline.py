@@ -49,6 +49,7 @@ from scipy import ndimage
 from toporlogy.post import mesh as M
 from toporlogy.post import sdf as S
 from toporlogy.post import smooth as SM
+from toporlogy.post.edges import with_edges
 from toporlogy.post.primitives import (Bound, BoxPrimitive, Cut, CylinderPrimitive, GridPrimitive, Keep, PlanePrimitive,
                                           Primitive, Role, SpherePrimitive, assemble)
 from toporlogy.post.regularize import adaptive_closing, adaptive_opening, fill_voids, remove_islands
@@ -434,107 +435,6 @@ def _mean_curvature(phi: np.ndarray, h: float) -> np.ndarray:
     return 0.5 * div
 
 
-def _split(V: np.ndarray, F: np.ndarray, cut: np.ndarray, box: np.ndarray, over: np.ndarray
-           ) -> tuple[np.ndarray, np.ndarray]:
-    """Triangles split at the points ``cut`` (nf, 3) of their sides 01, 12, 20 (−1: none). One that is cut on all three,
-    or is one of ``over``, lies over a corner of the ``box`` (2, 3) and gets that corner."""
-    n_cut = (cut >= 0).sum(axis=1)
-    out = [F[(n_cut == 0) & ~over]]
-    for f in np.flatnonzero((n_cut > 0) | over):
-        v, c = F[f], cut[f]
-        if n_cut[f] in (0, 3):
-            off = np.abs(V[c if n_cut[f] else v][:, None] - box[None])                  # (3 points, 2 faces, 3 axes)
-            V = np.concatenate([V, box[off.min(axis=0).argmin(axis=0), np.arange(3)][None]])
-            ring = [v[0], c[0], v[1], c[1], v[2], c[2]] if n_cut[f] else v.tolist()
-            out.append(np.array([[ring[k], ring[(k + 1) % len(ring)], len(V) - 1] for k in range(len(ring))]))
-            continue
-        k = int(np.flatnonzero(c >= 0)[0]) if n_cut[f] == 1 else (int(np.flatnonzero(c < 0)[0]) + 1) % 3
-        v, c = np.roll(v, -k), np.roll(c, -k)
-        if n_cut[f] == 1:                                                                    # the side v0 v1
-            out.append(np.array([[v[0], c[0], v[2]], [c[0], v[1], v[2]]]))
-        else:                                                                             # the sides beside v1
-            short = np.linalg.norm(V[v[0]] - V[c[1]]) < np.linalg.norm(V[c[0]] - V[v[2]])
-            two = [[v[0], c[0], c[1]], [v[0], c[1], v[2]]] if short else [[v[0], c[0], v[2]], [c[0], c[1], v[2]]]
-            out.append(np.array([[c[0], v[1], c[1]], *two]))
-    return V, np.concatenate(out)
-
-
-def _with_edges_of_boxes(V: np.ndarray, F: np.ndarray, roles: Sequence[Role], phi: Callable[[np.ndarray], np.ndarray],
-                         e: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """The mesh with the edges and corners of its boxes. Contouring joins a point on one face of a box to one on the
-    next by a side that cuts the edge between them off, by up to a cell ``e``. A point that is nearer to the edge than a
-    third of a cell goes onto it; the other sides that cross it are split there, and a triangle over a corner gets the
-    corner. Only where the edge belongs to the shape, |φ| small. Returns the points on the boxes, too."""
-    near, held = 1e-3 * e, np.zeros(len(V), bool)
-    for r in roles:
-        if not isinstance(r.shape, BoxPrimitive):
-            continue
-        box: np.ndarray = np.array([list(r.shape.lo), list(r.shape.hi)], float)
-
-        def side(X: np.ndarray, box: np.ndarray = box) -> np.ndarray:
-            """(n, 3) on which face of each axis: −1 none, 0 lower, 1 upper."""
-            d = np.abs(X[:, None] - box[None]) < near
-            inside = ((box[0] - near < X) & (box[1] + near > X)).all(axis=1)
-            return np.where(d[:, 1], 1, np.where(d[:, 0], 0, -1)) * inside[:, None] - ~inside[:, None]
-        V, on = V.copy(), side(V)
-        # onto the edge, but never a whole triangle of them
-        one = (on >= 0).sum(axis=1) == 1
-        for axis in range(3):
-            d = np.abs(V[:, axis, None] - box[:, axis].T)
-            k = d.argmin(axis=1)
-            go = np.flatnonzero(one & (on[:, axis] < 0) & (d.min(axis=1) < e / 3.0))
-            P = V[go].copy()
-            P[:, axis] = box[k[go], axis]
-            go, P = go[np.abs(phi(P)) < 0.02 * e], P[np.abs(phi(P)) < 0.02 * e]
-            before = SM.least_angles(V, F)
-            W = V.copy()
-            W[go] = P
-            for _ in range(8):
-                bad = SM.least_angles(W, F) < np.minimum(before, 20.0) - 1e-9
-                if not bad.any():
-                    break
-                back = np.unique(F[bad])
-                W[back] = V[back]
-            V, on = W, side(W)
-            one = (on >= 0).sum(axis=1) == 1
-        s = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), axis=1)
-        s, back_to = np.unique(s, axis=0, return_inverse=True)
-        # sides whose ends lie on no common face: across an edge, or from an edge to the third face over a corner
-        a, b = s.T
-        A, B = on[a] >= 0, on[b] >= 0
-        n = A.sum(axis=1) + B.sum(axis=1)
-        cross = np.flatnonzero(A.any(axis=1) & B.any(axis=1) & ~(A & B).any(axis=1) & (n <= 3))
-        a, b, A, B, n = a[cross], b[cross], A[cross], B[cross], n[cross]
-        wall = np.where(A, np.take_along_axis(box, np.maximum(on[a], 0), axis=0),
-                        np.take_along_axis(box, np.maximum(on[b], 0), axis=0))                    # (…, 3), where A or B
-        away = np.stack([np.linalg.norm(np.where(Q, V[k] - wall, 0.0), axis=1) for k, Q in ((a, B), (b, A))], axis=1)
-        share = away[:, 0] / np.maximum(away.sum(axis=1), 1e-300)
-        P = np.where(A | B, wall, V[a] + share[:, None] * (V[b] - V[a]))
-        good = (away.max(axis=1, initial=0.0) < 2.0 * e) & (np.abs(phi(P)) < 0.02 * e if len(P) else np.zeros(0, bool))
-        # a triangle between the three edges that meet in a corner
-        three = on[F] >= 0
-        over = three.any(axis=2).all(axis=1) & three.any(axis=1).all(axis=1) & ~three.all(axis=1).any(axis=1)
-        for _ in range(6):                                         # without the splits that leave slivers
-            number = np.full(len(s), -1, np.int64)
-            new, which = np.unique(P[good], axis=0, return_inverse=True)                      # a corner only once
-            number[cross[good]] = len(V) + which.reshape(-1)
-            cut = number[back_to.reshape(3, -1).T]
-            W, G = _split(np.concatenate([V, new]), F, cut, box, over & (cut < 0).all(axis=1))
-            bad = np.unique(G[SM.least_angles(W, G) < 10.0]) - len(V)
-            bad = bad[(bad >= 0) & (bad < len(new))]
-            if not len(bad):
-                break
-            good[np.flatnonzero(good)[np.isin(which.reshape(-1), bad)]] = False
-        V, F = W, G
-        held = np.concatenate([held, np.zeros(len(V) - len(held), bool)]) | (side(V) >= 0).any(axis=1)
-        # two triangles beside each other may both have got the same corner: one point, and what lay double goes
-        _, first, which = np.unique(V, axis=0, return_index=True, return_inverse=True)
-        F = first[which.reshape(-1)][F]
-        _, which, times = np.unique(np.sort(F, axis=1), axis=0, return_inverse=True, return_counts=True)
-        F = F[times[which.reshape(-1)] == 1]
-    return V, F, held
-
-
 # places of the grid that :func:`remesh` tries, in sixths of a cell: every pair of axes in all its combinations
 _PLACES = ((0, 0, 0), (1, 1, 1), (2, 2, 2), (0, 1, 2), (1, 2, 0), (2, 0, 1), (0, 2, 1), (1, 0, 2), (2, 1, 0))
 
@@ -594,7 +494,7 @@ def remesh(res: PostResult, edge: float | None = None, target_faces: int | None 
             feats.update(V, F)
             V = SM.relax(V, F, relax_iter, features=feats, phi=res.implicit, phi_step=1e-3 * e, max_move=e)
             V = SM.onto_rims(V, F, feats, 1e-3 * e, e, phi=res.implicit)
-            V, F, held = _with_edges_of_boxes(V, F, roles, res.implicit, e)
+            V, F, held = with_edges(V, F, [r.shape for r in roles], res.implicit, e)
             feats.update(V, F)
             V, _ = _volume_of_the_field(V, F, feats, volume, e, held)
             V, F = M.clean(V, F)

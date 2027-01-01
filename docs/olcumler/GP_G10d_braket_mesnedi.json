@@ -1,16 +1,16 @@
 {
  "field": {
   "buckling": null,
-  "cells": 175837,
+  "cells": 176399,
   "compliance": {
-   "pull": 7.270808088284316,
-   "side": 2.6585419791775458
+   "pull": 7.259233047969396,
+   "side": 2.6514618693648906
   },
   "frequency": null,
   "stress": null,
-  "total": 9.929350067461861,
-  "unknowns": 817128,
-  "volume": 15681.493720684784
+  "total": 9.910694917334286,
+  "unknowns": 819579,
+  "volume": 15681.291454255572
  },
  "history": [
   {

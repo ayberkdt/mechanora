@@ -2,16 +2,16 @@
  "bracket": {
   "field": {
    "buckling": null,
-   "cells": 175315,
+   "cells": 42223,
    "compliance": {
-    "pull": 0.14330414394552068,
-    "side": 0.05361951939033299
+    "pull": 0.14856387155388637,
+    "side": 0.05353383254417647
    },
    "frequency": null,
    "stress": null,
-   "total": 0.19692366333585368,
-   "unknowns": 815190,
-   "volume": 15682.253736245768
+   "total": 0.20209770409806282,
+   "unknowns": 212475,
+   "volume": 15649.714551814332
   },
   "history": [
    {
@@ -411,16 +411,16 @@
  "bridge": {
   "field": {
    "buckling": null,
-   "cells": 38507,
+   "cells": 39212,
    "compliance": {
-    "deck": 3.46178698752352,
-    "side": 0.9803069634006505
+    "deck": 3.453136071556602,
+    "side": 0.9757694153491915
    },
    "frequency": null,
    "stress": null,
-   "total": 4.44209395092417,
-   "unknowns": 191613,
-   "volume": 14166.519528667266
+   "total": 4.428905486905793,
+   "unknowns": 195453,
+   "volume": 14164.05575367706
   },
   "history": [
    {
@@ -841,15 +841,15 @@
  "cantilever": {
   "field": {
    "buckling": null,
-   "cells": 83596,
+   "cells": 21917,
    "compliance": {
-    "tip": 15.30774195029756
+    "tip": 15.29887174135272
    },
    "frequency": null,
    "stress": null,
-   "total": 15.30774195029756,
-   "unknowns": 418689,
-   "volume": 8337.76773721744
+   "total": 15.29887174135272,
+   "unknowns": 118755,
+   "volume": 8334.065823299748
   },
   "history": [
    {
@@ -1261,16 +1261,16 @@
   },
   "field": {
    "buckling": null,
-   "cells": 28366,
+   "cells": 22178,
    "compliance": {
-    "lift": 4.932256308735578,
-    "push": 4.199942429693343
+    "lift": 4.925108974316141,
+    "push": 4.183952298350908
    },
    "frequency": null,
    "stress": null,
-   "total": 9.132198738428922,
-   "unknowns": 140826,
-   "volume": 10838.126161892125
+   "total": 9.109061272667049,
+   "unknowns": 112194,
+   "volume": 10843.17460925011
   },
   "history": [
    {
@@ -1701,16 +1701,16 @@
  "stool": {
   "field": {
    "buckling": null,
-   "cells": 105340,
+   "cells": 105495,
    "compliance": {
-    "down": 16.944325924196416,
-    "turn": 6.634976292328817
+    "down": 16.945888371027614,
+    "turn": 6.646309157236213
    },
    "frequency": null,
    "stress": null,
-   "total": 23.579302216525235,
-   "unknowns": 517026,
-   "volume": 9963.445129262893
+   "total": 23.592197528263828,
+   "unknowns": 517674,
+   "volume": 9963.026812286827
   },
   "history": [
    {

@@ -362,7 +362,7 @@ random dimensions, and every result knows the drawing it came from.
 | Beams and shells instead of solids, 392 answers of 28 held-back parts | fine solids | 91 to 97 % inside the range that is given with the answer; within 5 % a simple model for every part | [`08`](docs/geometry_program/08_STRUCTURAL_IDEALIZATION.md) |
 | Input files of CalculiX and Nastran | CalculiX 2.21; results of MSC and NX Nastran | 59 steps to 2.2e-3 or better, most to seven digits; sums of supports to 1.3e-7 | [`11`](docs/geometry_program/11_CAE_INTEROPERABILITY.md) |
 | Five parts made lighter by their dimensions | Netgen and NGSolve on the final STEP file | every limit kept (at most 1.006 of it) | [`13`](docs/geometry_program/13_PARAMETRIC_DESIGN.md) |
-| Finished densities of five designs as CAD solids | Netgen and NGSolve on the STEP files | the same compliances within 0.7 %; at equal volume within 1.6 % of the density, and 9 to 19 % stiffer after the correction | [`12`](docs/geometry_program/12_CAD_RECONSTRUCTION.md) |
+| Finished densities of five designs as CAD solids | Netgen and NGSolve on the STEP files | the same compliances within 0.7 %; at equal volume within 1.8 % of the density, and 9 to 19 % stiffer after the correction | [`12`](docs/geometry_program/12_CAD_RECONSTRUCTION.md) |
 | Eight demonstrators from a drawing to a changed drawing | formulas, CalculiX, Netgen and NGSolve, PanelAero | 107 of 108 targets kept in the last runs; three first runs had missed five | [`18`](docs/geometry_program/18_DEMONSTRATORS.md) |
 
 What was missed is in the records, and what is not known is in [`20_LIMITATIONS.md`](docs/geometry_program/20_LIMITATIONS.md).

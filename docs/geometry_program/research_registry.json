@@ -208,7 +208,7 @@
      "text": "Patches of one and a half voxels lose at most 2 % of the compliance against patches of one voxel at equal volume.",
      "falsified_if": "one design loses more",
      "outcome": "falsified",
-     "evidence": "bracket +21.6 %, bridge -0.1 %, cantilever -0.4 %, crank +1.1 %, stool -0.2 %; against the triangles of the field: bracket +47.5 %, bridge +0.7 %, cantilever -0.1 %, crank +1.0 %, stool -0.5 %. The bracket was held along the whole of its bolt holes there, which it was not made for; held in its bosses it is -0.1 %, and +1.6 % against its triangles."
+     "evidence": "bracket +21.6 %, bridge -0.1 %, cantilever -0.4 %, crank +1.1 %, stool -0.2 %; against the triangles of the field: bracket +44.0 %, bridge +1.0 %, cantilever -0.0 %, crank +1.2 %, stool -0.6 %. The bracket was held along the whole of its bolt holes there, which it was not made for; held in its bosses it is -0.1 %, and +1.6 % against its triangles."
     },
     {
      "id": "R2-H2",
