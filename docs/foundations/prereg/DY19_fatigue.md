@@ -61,8 +61,8 @@ First run: 7 passed, 3 failed; log `docs/olcumler/dy19_ilk_kosu.txt`. Last run: 
 
 The misses were those of the formula. Benasciutti and Tovo's later one, α₀.₇₅² D_NB with α₀.₇₅ = λ₀.₇₅/√(λ₀λ₁.₅), needs two more moments
 and is the default now (`alpha_075`). With it the registered 15 % hold: FA5 for the three spectra and k = 3 and 5 0.955 to 1.043 (Tovo and
-Benasciutti 0.845 for two peaks and k = 5, which the test keeps in sight), FA6 for the normal and for the shear stress. FA5b (slow) adds
-six spectra and k = 8 and 10: 0.86 to 1.07 for k ≤ 5 and 0.86 to 1.25 for k = 8 and 10; Tovo–Benasciutti down to 0.67, Dirlik down to 0.78.
+Benasciutti 0.845 for two peaks and k = 5, which the test keeps in sight), FA6 for the normal and for the shear stress. With k = 10 as well
+the three spectra give 0.96 to 1.16; the count itself is known to 10 % only there. FA5b (slow) adds six spectra and k = 8 and 10: 0.86 to 1.07 for k ≤ 5 and 0.86 to 1.25 for k = 8 and 10; Tovo–Benasciutti down to 0.67, Dirlik down to 0.78.
 The formula was taken from memory and compared with the review of Dirlik and Benasciutti (Metals 2021, 11, 1333), which names the factor
 and the parameter; the paper of 2006 itself was not read.
 

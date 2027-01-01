@@ -62,6 +62,10 @@ its pivots (of a second elimination with diagonal pivots where rows were exchang
 to a singular matrix and are left to the check of the residual. The registered L2c holds; a plate shifted beyond its first
 eigenvalues is refused on both paths and solved below them.
 
+**The memory of the check (1 January 2027).** To show its pivots SuperLU copies both of its factors and keeps the copies for as long as
+it lives. For the seven-point Laplacian of a cube with 74 088 unknowns the factor takes 645 MB, with the copies 1319 MB. `DirectSolver`
+reads the pivots and the number of entries once and lets the copies go: 645 MB remain. Nothing is calculated differently.
+
 <!-- vv_kapanan: generated -->
 ## What became of the misses (2026-12-31)
 
