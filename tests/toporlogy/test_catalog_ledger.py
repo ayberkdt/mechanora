@@ -272,8 +272,8 @@ if __name__ == "__main__":
 # ---------------------------------------------------------------------------------------------------------- links
 def test_links_of_the_pages_lead_to_files_of_the_repository() -> None:
     """A page that is there on one machine only is no page: what .gitignore leaves out has to be let in by name."""
-    found = subprocess.run(["git", "ls-files"], cwd=REPO, capture_output=True, text=True, check=False).stdout.split("\n") if (REPO / ".git").exists() else []
-    kept, lost = set(found), []
+    said = subprocess.run(["git", "ls-files", "-z"], cwd=REPO, capture_output=True, check=False).stdout if (REPO / ".git").exists() else b""
+    kept, lost = set(said.decode("utf-8").split("\0")), []
     for page in [REPO / "README.md", *(p for d in ("docs", "examples", "research") for p in (REPO / d).rglob("*.md"))]:
         for to in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", page.read_text(encoding="utf-8")):
             if re.match(r"[a-z]+:", to):
