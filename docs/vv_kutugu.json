@@ -72,6 +72,13 @@
    "status_when_skipped": "NOT VERIFIED"
   },
   {
+   "file": "tests/toporlogy/test_post_edges.py",
+   "site": "pytest.importorskip(\"gmsh\")",
+   "backend": "gmsh",
+   "covers": "cıvata deliğinin duvarı bitmiş tasarımın ağında alanını koruyor",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
    "file": "tests/toporlogy/test_published_values.py",
    "site": "pytest.skip(\"needs CUDA for ElasticityGMG at 948 693 DOFs\")",
    "backend": "CUDA",

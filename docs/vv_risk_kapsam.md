@@ -11,7 +11,7 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | AN analytical / MMS | 203/2518 | 5/78 | 1/10 | 18/285 | 220/2632 | 35/442 | 92/1074 | 29/365 | 90/1255 | 60/855 | 8/105 | 1/18 |
 | IS independent solver / implementation | 150/1876 | 3/41 | 2/23 | 9/153 | 158/2020 | 33/456 | 49/566 | 12/159 | 59/904 | 42/640 | 5/75 | 1/18 |
 | OG optimization / KKT / gradient | 74/836 | 1/8 | 4/39 | 32/384 | 101/1081 | 12/140 | 106/1094 | 47/538 | 59/688 | 21/267 | 4/67 | 1/18 |
-| E2E end-to-end geometry | 73/924 | 10/108 | — | 12/141 | 89/1167 | 7/101 | 47/501 | 16/186 | 74/947 | 60/799 | 16/146 | 1/18 |
+| E2E end-to-end geometry | 73/924 | 10/108 | — | 12/141 | 90/1172 | 7/101 | 47/501 | 16/186 | 74/947 | 60/799 | 17/151 | 1/18 |
 | IC integration / compatibility | 80/979 | 5/91 | 5/38 | 18/192 | 93/1134 | 10/141 | 54/537 | 19/187 | 98/1161 | 62/775 | 6/63 | 2/29 |
 | PF performance | 10/98 | — | 2/25 | 1/14 | 14/149 | 9/105 | 4/29 | 1/14 | 2/22 | 3/24 | — | — |
 
@@ -353,6 +353,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_portability.py`: OG, IC
 - `test_post_cantilever.py`: E2E
 - `test_post_checks.py`: E2E
+- `test_post_edges.py`: E2E
 - `test_post_pipeline.py`: E2E
 - `test_post_sdf.py`: U, E2E
 - `test_post_verify.py`: EL, E2E

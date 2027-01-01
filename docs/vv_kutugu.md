@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Bir xfail ancak karşılaştırmasında ya da işaretinde adı yazılı istisnayla kalabilir: başka nedenle bozulan test kayıtlı bir kaçan sınır değil, kalmış bir testtir. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 0 strict xfail (0 tanesi yavaş pakette), 123 atlama noktası.
+Toplam 0 strict xfail (0 tanesi yavaş pakette), 124 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -24,6 +24,7 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_post_verify.py | `tetfem = pytest.importorskip("aerokit.bracket.tetfem")` | aerokit (depo dışı) | T10 rijitliği eski tetfem'e karşı | NOT VERIFIED |
 | test_post_verify.py | `pytest.importorskip("gmsh")` | gmsh | gmsh tet ağı | NOT VERIFIED |
 | test_post_verify.py | `pytest.importorskip("pyvista")` | pyvista | gmsh tet ağı | NOT VERIFIED |
+| test_post_edges.py | `pytest.importorskip("gmsh")` | gmsh | cıvata deliğinin duvarı bitmiş tasarımın ağında alanını koruyor | NOT VERIFIED |
 | test_published_values.py | `pytest.skip("needs CUDA for ElasticityGMG at 948 693 DOFs")` | CUDA | topbuck250 büyük 3-B (yavaş) | NOT VERIFIED |
 | test_registry_features.py | `pytest.importorskip("gmsh")` | gmsh | reverify son işlem adımı | NOT VERIFIED |
 | test_registry_features.py | `pytest.importorskip("toporlogy.fem.elastic_gmg")` | toporlogy.fem.elastic_gmg (her zaman var) | elasticity_gmg bileşeni | NOT VERIFIED |
